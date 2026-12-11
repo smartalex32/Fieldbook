@@ -11,12 +11,13 @@ export default function Thermal({ scan = 'first' }) {
     choices={[[ 'first', 'First heating' ], [ 'second', 'Second heating after cooling' ]]} />}
     metrics={[
       ['Average oven ramp', rate + ' °C/min'],
+      ['Atmosphere', 'Unspecified'],
       ['Heat absorbed from 80 to 120 °C', number(featureEnergy) + ' J/g'],
       ['Mass loss in this scan', number(loss) + '%'],
     ]}
     headers={['Temperature (°C)', 'Elapsed (s)', 'Corrected flow (mW)', 'Mass (mg)']}
     rows={rows.map(row => [row.tempC, row.timeS, row.flowMw, row.massMg])}
-    interpretation="The two readings use aligned temperature samples and show the first heating feature with no resolved mass loss. A higher-temperature mass loss and heat-flow feature coincide. The record does not identify the evolved material.">
+    interpretation="These synthetic teaching records align heat flow and mass for film N-04 on one temperature programme. The 80–120 °C feature has no resolved mass loss. A higher-temperature heat-flow feature coincides with mass loss. Identifying the material that left would need a separate measurement.">
     <div className="characterization-pair">
       <Plot axes={{ ...sharedAxes, label: 'Synthetic baseline-corrected differential heat flow',
         yLabel: 'Heat flow (mW)', yDomain: [-1, 7], yTicks: [0, 2, 4, 6] }}

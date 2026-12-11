@@ -67,18 +67,30 @@ const diagrams = {
   ],
   'radiographic-inspection': [
     'One projection combines two possible paths',
-    'Original schematic. In view 1 a void and a stationary wall step can project onto the same detector region. The angled view changes the alignment. The labelled source and detector are conceptual.',
+    'Original schematic with parallel rays. A void and a notch in the entry face remove material from the X-ray paths. In view 1 both features project to the same detector band. The angled view projects the wall step and void to separate bands, shown by the solid and dashed rays. Compare the angled view with the known wall shape.',
     <>
-      <rect x="151" y="46" width="173" height="82" className="shaded" />
-      <path d="M279 46v20h45" />
-      <ellipse cx="237" cy="82" rx="18" ry="10" />
-      <circle cx="65" cy="82" r="7" className="primary" />
-      <path className="primary" d="M73 82h343" />
-      <circle cx="86" cy="134" r="7" className="secondary" />
-      <path className="secondary" strokeDasharray="6 4" d="M94 131l323-103" />
-      <path d="M421 22v125" />
-      <text x="30" y="65">View 1</text><text x="32" y="162">View 2</text>
-      <text x="213" y="113">Void</text><text x="395" y="168">Detector</text>
+      <text x="18" y="25">View 1 · Same band</text>
+      <path className="shaded" d="M34 49H172V144H34V110H64V90H34Z" />
+      <ellipse cx="133" cy="100" rx="15" ry="10" />
+      <path className="primary" d="M16 100H220" />
+      <path className="secondary" strokeDasharray="6 5" d="M16 100H220" />
+      <path d="M220 38V145" />
+      <path className="primary detector-band" d="M220 90v20" />
+      <path className="secondary detector-band" strokeDasharray="4 5" d="M220 90v20" />
+      <text x="54" y="133">Wall step</text><text x="117" y="83">Void</text>
+      <text x="168" y="167">Detector</text>
+      <path strokeDasharray="4 5" d="M248 16v150" />
+      <g transform="translate(250)">
+        <text x="18" y="25">View 2 · Separate bands</text>
+        <path className="shaded" d="M34 49H172V144H34V110H64V90H34Z" />
+        <ellipse cx="133" cy="100" rx="15" ry="10" />
+        <path className="primary" d="M16 113.2L220 31.6" />
+        <path className="secondary" strokeDasharray="6 5" d="M16 146.8L220 65.2" />
+        <path d="M220 16V145" />
+        <path className="primary detector-band" d="M220 15.6v32" />
+        <path className="secondary detector-band" d="M220 53.5v23.4" />
+        <text x="168" y="167">Detector</text>
+      </g>
     </>,
   ],
   'compare-delamination-evidence': [

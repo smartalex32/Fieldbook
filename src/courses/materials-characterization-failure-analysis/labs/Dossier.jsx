@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { Lab, Select, number } from './LabParts.jsx';
-import { dossier, dossierCases, echoDelays, echoDepth, retentionGate } from './models.js';
+import { retentionGate } from '../content/composite-case.js';
+import { dossier, dossierCases, echoDelays, echoDepth } from './models.js';
 import { EchoPlot, echoChoices, echoMessages } from './Ultrasound.jsx';
 
 const loadChoices = [[ '216', '216 kN · Returned C-17' ], [ '304', '304 kN · Alternate test' ]];
@@ -21,29 +22,27 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
     <Select label="Case file" value={caseKey} change={setCase}
       choices={Object.entries(dossierCases).map(([key, item]) => [key, item.title])} />
     <Slider name="Evidence step" value={step} min={1} max={4} onChange={setStep}
-      format={value => value + ' of 4 · ' + dossierCases[caseKey].records[value - 1][2]} />
-    <label className="characterization-checkbox">
+      format={value => value + ' of 4 · ' + (composite && value === 3
+        ? 'Opposite-face inspection and load' : dossierCases[caseKey].records[value - 1][2])} />
+    {composite && <label className="characterization-checkbox">
       <input type="checkbox" checked={preload} onChange={event => setPreload(event.target.checked)} />
-      Earlier inspection available
-    </label>
-    {composite && step >= 2 && <Select label="Echo evidence" value={echoKey} change={setEcho} choices={echoChoices} />}
-    {composite && step === 4 && <Select label="Compression record" value={loadKn} change={setLoad} choices={loadChoices} />}
+      Pre-load map available
+    </label>}
+    {caseWithEcho && <Select label="U1 echo evidence" value={echoKey} change={setEcho} choices={echoChoices} />}
+    {composite && step >= 3 && <Select label="Compression record" value={loadKn} change={setLoad} choices={loadChoices} />}
   </>;
-  const visibleRows = result.records.map(([id, time, label, text]) => {
-    const note = caseWithEcho && id === 'C-17-U1' && echoKey !== 'available'
-      ? ' ' + echoMessages[localisation.status] + ' Mapping record and echo localisation are evaluated separately.' : '';
-    return [id, time, id === 'C-17-U1' ? '2' : '1', label, text + note];
-  });
   return <Lab controls={controls} metrics={[
     ['Stage', kind],
-    ['Depth evidence', composite && localisation.depth != null ? number(localisation.depth) + ' mm' :
+    ['U1 depth from face A', composite && localisation.depth != null ? number(localisation.depth) + ' mm' :
       composite ? 'Unavailable' : 'Different inspection method'],
+    ...(composite && step === 4 ? [['Mapped indication change', result.areaChange == null
+      ? 'Unavailable without U1' : '+' + number(result.areaChange) + ' mm²']] : []),
     ['Retention / teaching gate', result.retention == null ? 'Awaiting an applicable result' :
       number(result.retention) + '% / ' + retentionGate + '%'],
   ]}
-    status={step === 4 && composite ? result.disposition : step >= 2 && !preload ? result.timing : undefined}
+    status={step === 4 && composite ? result.disposition : undefined}
     headers={['Record', 'Local time', 'Revision', 'Type', 'Synthetic observation']}
-    rows={visibleRows}
+    rows={result.records.map(([id, time, label, text, revision = 1]) => [id, time, revision, label, text])}
     interpretation={step < 4
       ? 'Proceed to the next record and ask which hypotheses would give the same observation.'
       : result.alternatives + ' ' + result.followup}>
@@ -51,11 +50,15 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
       <h3>{recordId} · {kind}</h3>
       <p>{time} · {result.title}</p>
       <p>{observation}</p>
-      {step === 2 && caseWithEcho && <p>{echoMessages[localisation.status]}</p>}
     </article>
-    {caseWithEcho && <EchoPlot echo={echoKey} />}
-    {step === 4 && <p className="lab-caption">{result.timing} {composite
-      ? 'One reference response checks the setup. Qualification requires independent method and production evidence.'
+    {result.timing && <p className="lab-caption">{result.timing}</p>}
+    {caseWithEcho && <>
+      <p className="lab-caption">The U1 echo control tests what a single trace could localise. The table retains the acquired map and its coverage.</p>
+      {localisation.status !== 'localised' && <p className="lab-caption">{echoMessages[localisation.status]}</p>}
+      <EchoPlot echo={echoKey} />
+    </>}
+    {step === 4 && <p className="lab-caption">{composite
+      ? 'REF-P1 checks setup response. O1 compares against a matched sound insert. Qualification requires independent method and production evidence.'
       : 'The disposition is containment while the cause is investigated.'}</p>}
   </Lab>;
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lab, Plot, Select, number, primary, secondary, warning } from './LabParts.jsx';
-import { compositeEcho, echoDelays, echoDepth } from './models.js';
+import { compositeEcho } from '../content/composite-case.js';
+import { echoDelays, echoDepth } from './models.js';
 
 export const echoChoices = [
   ['available', 'Distinct early return'], ['missing', 'Return missing'], ['wall', 'Overlap with back wall'], ['late', 'Late return outside section'],
@@ -19,17 +20,17 @@ export function EchoPlot({ echo }) {
   const { status } = echoDepth(delay);
   const back = 2 * compositeEcho.thickness / compositeEcho.speed;
   return <Plot axes={{ label: 'Synthetic pulse-echo timings for a 25 mm plate. ' + echoMessages[status],
-    xLabel: 'Corrected time (µs)', yLabel: 'Relative return', xDomain: [0, 24], yDomain: [0, 1.1],
+    xLabel: 'Corrected time (µs)', yLabel: 'Illustrative height', xDomain: [0, 24], yDomain: [0, 1.1],
     xTicks: [0, 6, 12, 18, 24], yTicks: [0, 0.5, 1] }}
-    caption="The solid reference marks the predicted back-wall time. A filled mark shows a recorded synthetic return when distinct.">
+    caption="Mark heights are assigned for illustration. Wall gives the predicted back-wall time. A filled dot marks a separate arrival in time. Wall + return marks coincident timing at 16⅔ µs.">
     {(x, y) => <>
-      <line x1={x(back)} x2={x(back)} y1={y(0)} y2={y(0.9)} stroke={secondary} strokeWidth="2" />
-      <text x={x(back)} y={y(1.02)} textAnchor="middle">Wall</text>
-      {delay != null && <g>
+      <line x1={x(back)} x2={x(back)} y1={y(0)} y2={y(0.9)} stroke={status === 'wall' ? warning : secondary} strokeWidth="2" />
+      <text x={x(back)} y={y(1.02)} textAnchor="middle">{status === 'wall' ? 'Wall + return' : 'Wall'}</text>
+      {delay != null && status !== 'wall' && <g>
         <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
           stroke={status === 'localised' ? primary : warning} strokeWidth="2" />
         <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
-        <text x={x(delay)} y={y(0.53)} textAnchor={status === 'wall' ? 'end' : 'middle'} dx={status === 'wall' ? -7 : 0}>Echo</text>
+        <text x={x(delay)} y={y(0.53)} textAnchor="middle">{status === 'outside' ? 'Late return' : 'Echo'}</text>
       </g>}
     </>}
   </Plot>;

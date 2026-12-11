@@ -25,7 +25,7 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
   const controls = <>
     <Select label="Pattern type" value={view} change={setView} choices={[[ 'diffraction', 'Diffraction' ], [ 'raman', 'Synthetic Raman lines' ]]} />
     <Select label="Candidate mixture" value={pattern} change={setPattern} choices={mixtures} />
-    <Slider name="Peak width" value={widths[widthKey]} min={raman ? 4 : 0.2} max={raman ? 24 : 1} step={raman ? 4 : 0.2}
+    <Slider name="Gaussian component full width at half maximum" value={widths[widthKey]} min={raman ? 4 : 0.2} max={raman ? 24 : 1} step={raman ? 4 : 0.2}
       format={coordinate} onChange={value => setWidths(current => ({ ...current, [widthKey]: value }))} />
     {!raman && <Slider name="Instrument zero offset" value={shift} min={offsets[0]} max={offsets[1]} step={0.1}
       format={coordinate} onChange={setShift} />}
@@ -38,21 +38,21 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
       used?.height ?? 'Not included'];
   });
   return <Lab controls={controls} metrics={[
-    ['Model width at half height', coordinate(model.fwhm)],
+    ['Gaussian component width at half maximum', coordinate(model.fwhm)],
     [raman ? 'Selected first centre' : 'Common model centre', coordinate(model.lines[0].centre)],
     ['Pattern evidence', raman ? 'Neighbouring bands can blend' : 'Shared first line is ambiguous'],
     ['Model signal at ' + coordinate(comparisonX), number(comparisonSignal, 5)],
-  ]} headers={['Assigned reference line', 'Nominal centre', 'Simulated centre', 'Relative height']} rows={rows}
+  ]} headers={['Assigned reference line', 'Nominal centre', 'Simulated centre', 'Simulated component height']} rows={rows}
     interpretation={raman
-      ? 'Solid sticks are assigned references. Widening the dashed synthetic curve can make neighbours hard to separate. Positions alone do not identify a compound.'
-      : 'Solid sticks mark assigned reference lines and the dashed trace is predicted. A shared line can fit both phases. Compare additional lines. The model does not infer composition from peak height.'}>
+      ? 'A wider component can make its neighbour hard to separate on the dashed synthetic curve. Compare additional bands before identifying a compound.'
+      : 'A shared line can fit both phases. Compare additional lines before assigning the phase. Inferring composition from height would require a different model.'}>
     <Plot axes={{ label: raman ? 'Synthetic Raman pattern with assigned candidate line positions' :
       'Synthetic diffraction pattern with an ambiguous common line at ' + coordinate(model.lines[0].centre),
       xLabel: raman ? 'Raman shift (cm⁻¹)' : 'Scattering angle 2θ (°)', yLabel: 'Relative signal',
       xDomain: [xTicks[0], xTicks.at(-1)], yDomain: [0, 1.2], xTicks, yTicks: [0, 0.4, 0.8, 1.2] }}
       series={[{ name: 'Predicted curve', kind: 'predicted', values: model.values }]}
-      caption={raman ? 'Synthetic Raman centres and Gaussian widths. Flat baseline of 0.035 with zero random noise.'
-        : 'First-order powder model at 0.15406 nm. Flat baseline of 0.035 with zero random noise.'}>
+      caption={(raman ? 'Synthetic Raman model.' : 'First-order powder model at 0.15406 nm.') +
+        ' The baseline is 0.035 with zero random noise. Reference sticks mark positions. Their heights are assigned for display.'}>
       {(x, y) => reference.map(line => {
         if (!raman && line.index === 1 && line.candidate === 'B') return null;
         const label = !raman && line.index === 1 ? 'A/B' : line.candidate;

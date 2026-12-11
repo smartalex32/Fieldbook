@@ -1,3 +1,7 @@
+import {
+  baselineAreaMm2, compositeEcho, compositeRecords, compressionRecords, postLoadAreaMm2, referenceLoadKn, retentionGate,
+} from '../content/composite-case.js';
+
 const between = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
 const positive = value => Number.isFinite(value) && value > 0;
 const decimals = (value, digits) => Number(value.toFixed(digits));
@@ -14,13 +18,13 @@ const fields = {
 };
 
 export function microstructure(field = 'A', sample = 'selected') {
-  const active = fields[field] ?? fields.A;
-  const parts = sample === 'both' && active !== fields.B ? [active, fields.B]
-    : sample === 'both' ? [fields.A, active] : [active];
+  const active = Object.hasOwn(fields, field) ? fields[field] : fields.A;
+  const companion = active === fields.B ? fields.A : fields.B;
+  const parts = sample === 'both' ? [active, companion] : [active];
   const usable = parts.filter(part => part.voidCells);
   const counted = usable.length * 100;
   const marked = usable.reduce((total, part) => total + part.voidCells.length, 0);
-  return { active, parts, omitted: parts.length - usable.length, counted, marked,
+  return { active, companion, parts, omitted: parts.length - usable.length, counted, marked,
     fraction: counted ? marked / counted : null };
 }
 
@@ -120,20 +124,21 @@ const fatigueCases = {
   180: [[200000, 'failure'], [300000, 'failure'], [400000, 'failure']],
 };
 
-export function fatigueSummary(amplitudeMpa = 120, records = fatigueCases[amplitudeMpa] ?? fatigueCases[120]) {
-  const valid = records.filter(([cycles, status]) => positive(cycles) && ['failure', 'runout'].includes(status));
-  const failures = valid.filter(([, status]) => status === 'failure').map(([cycles]) => cycles).sort((a, b) => a - b);
-  const complete = valid.length > 0 && valid.length === failures.length;
+export function fatigueSummary(amplitudeMpa = 120, records) {
+  const group = Object.hasOwn(fatigueCases, amplitudeMpa) ? amplitudeMpa : 120;
+  const input = records ?? fatigueCases[group];
+  const rows = input.map(([cycles, status], index) => ({ id: 'A-F' + group + '-' + (index + 1), cycles, status }))
+    .filter(({ cycles, status }) => Number.isSafeInteger(cycles) && cycles > 0 && ['failure', 'runout'].includes(status));
+  const failures = rows.filter(row => row.status === 'failure').map(row => row.cycles).sort((a, b) => a - b);
+  const complete = rows.length > 0 && rows.length === failures.length;
   const hi = Math.floor(failures.length / 2);
   return {
-    rows: valid.map(([cycles, status], index) => ({ id: 'A-F' + (index + 1), cycles, status })),
-    omitted: records.length - valid.length, failures: failures.length,
+    rows, omitted: input.length - rows.length, failures: failures.length,
     median: complete ? (failures[hi] + failures[Math.ceil(failures.length / 2) - 1]) / 2 : null,
   };
 }
 
 export const echoDelays = { available: 10, missing: null, wall: 50 / 3, late: 20 };
-export const compositeEcho = { speed: 3, thickness: 25 };
 
 export function echoDepth(delayUs, { speed, thickness } = compositeEcho) {
   if (delayUs == null) return { status: 'missing', depth: null };
@@ -143,8 +148,6 @@ export function echoDepth(delayUs, { speed, thickness } = compositeEcho) {
   return predicted > thickness ? { status: 'outside', depth: null } : { status: 'localised', depth: predicted };
 }
 
-export const retentionGate = 90;
-
 export function retention(loadKn, referenceKn) {
   return Number.isFinite(loadKn) && loadKn >= 0 && positive(referenceKn) ? 100 * loadKn / referenceKn : null;
 }
@@ -152,18 +155,9 @@ export function retention(loadKn, referenceKn) {
 export const dossierCases = {
   composite: {
     title: 'C-17 composite mounting plate',
-    records: [
-      ['C-17-I1', '08:30', 'Intake', 'Handling report mentions contact near the insert. No measured contact load. The earlier manufacturing scan did not cover this zone.'],
-      ['C-17-U1', '09:15', 'Pre-load inspection', 'Registered pulse-echo map shows 24 mm² of indication around the insert with the recorded threshold.'],
-      ['C-17-O1', '09:50', 'Independent views', 'Opposite-face inspection repeats the location. The representative insert reference lacks that response.'],
-      ['C-17-D1', '12:00', 'Decision record', 'Compare compression with matched control C-18. Document the retention gate separately from the cause.'],
-    ],
-    postLoad: [
-      ['C-17-U2', '11:35', 'Post-load map', 'At the same settings, 60 mm² exceeds the recorded signal threshold.'],
-      ['C-17-S1', '11:35', 'Registered section', 'The cut crosses an interply separation in the mapped region.'],
-    ],
-    alternatives: 'Manufacturing separation, handling damage, normal geometry and coupling effects predict different results before load and on a matched reference.',
-    followup: 'Find a pre-handling scan with insert coverage or inspect retained matching parts before concluding when the separation began.',
+    records: [compositeRecords.intake, compositeRecords.map, compositeRecords.opposite, compositeRecords.decision],
+    alternatives: 'The response could reflect manufacturing separation, handling damage or an inspection artefact. An ordinary insert echo would be expected to repeat on a matched sound insert. A change in coupling could change echo strength and mapped extent.',
+    followup: 'Seek a pre-handling scan with insert coverage to date the earlier response. Compare retained parts or use another view that can distinguish separation from other reflectors.',
   },
   electronics: {
     title: 'E-17 electronics connector',
@@ -189,24 +183,33 @@ export const dossierCases = {
   },
 };
 
-export function dossier(caseId = 'composite', stage = 1, hasPreload = true, loadKn = 216) {
-  const entry = dossierCases[caseId] ?? dossierCases.composite;
+export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, loadKn = 216) {
+  const entry = Object.hasOwn(dossierCases, caseId) ? dossierCases[caseId] : dossierCases.composite;
   const count = Number.isInteger(stage) && between(stage, 1, 4) ? stage : 1;
-  const records = entry.records.slice(0, count).map((record, index) => index === 1 && !hasPreload
-    ? [...record.slice(0, 3), 'Record unavailable. Coverage and timing of that inspection cannot be established.'] : record);
+  const composite = entry === dossierCases.composite;
+  const records = entry.records.slice(0, count);
+  if (composite && count >= 2 && !hasPreloadMap) {
+    const [id, time, kind] = compositeRecords.map;
+    records[1] = [id, time, kind, 'Record withheld. The map delay, coverage and baseline area are unavailable.', 'Unavailable'];
+  }
   const active = records.at(-1);
-  const measured = entry === dossierCases.composite && count === 4 ? retention(loadKn, 320) : null;
-  if (entry.postLoad && count >= 3) records.push(...entry.postLoad);
-  if (measured != null) records.push(
-    [loadKn === 216 ? 'C-17-L1' : 'C-17-L1-alt', '10:20', 'Returned plate compression', 'Peak load ' + loadKn + ' kN.'],
-    ['C-18-L1', '10:20', 'Reference compression', 'Matched fixture, direction and reference peak load of 320 kN.'],
-  );
-  records.sort((left, right) => left[1].localeCompare(right[1]));
+  const hasCompression = composite && count >= 3;
+  const finalCompositeStage = composite && count === 4;
+  const measured = hasCompression ? retention(loadKn, referenceLoadKn) : null;
+  if (composite && count >= 2) records.splice(1, 0, compositeRecords.setup);
+  if (hasCompression) {
+    const compression = compressionRecords(measured == null ? null : loadKn);
+    if (finalCompositeStage) records.splice(-1, 0, ...compression, compositeRecords.postMap, compositeRecords.section);
+    else records.push(...compression);
+  }
+
+  const timing = !composite || count < 2 ? null : count === 2
+    ? hasPreloadMap ? 'U1 records a response before loading.' : 'Awaiting the opposite-face inspection.'
+    : hasPreloadMap ? 'U1 and O1 record responses before the 10:20 load.' : 'O1 still records a response before the 10:20 load.';
   return { active, title: entry.title, alternatives: entry.alternatives, followup: entry.followup, records, retention: measured,
-    timing: count < 2 ? 'Awaiting the earlier inspection record.'
-      : hasPreload ? 'Earlier inspection available. Check exactly which region and time it covers.'
-        : 'Earlier inspection unavailable. Timing remains unresolved.',
-    disposition: measured == null ? 'Release decision pending.'
+    areaChange: finalCompositeStage && hasPreloadMap ? postLoadAreaMm2 - baselineAreaMm2 : null,
+    timing: finalCompositeStage ? timing + ' The later cut establishes local separation at 11:35. Its start time and cause remain open.' : timing,
+    disposition: !finalCompositeStage || measured == null ? 'Release decision pending.'
       : measured < retentionGate ? 'Hold. Retention is below the teaching gate.'
         : 'Retention gate met. Production evidence and release approval remain pending.',
   };

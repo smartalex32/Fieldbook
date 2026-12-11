@@ -10,13 +10,13 @@ export default function Fatigue({ amplitude = 120 }) {
     metrics={[
       ['Specimens / recorded failures', rows.length + ' / ' + failures],
       ['Omitted invalid records', omitted],
-      ['Observed median failure life', median == null ? 'Unresolved' : median.toLocaleString('en-US') + ' cycles'],
+      ['Sample median of failure lives', median == null ? 'Unresolved' : median.toLocaleString('en-US') + ' cycles'],
     ]}
     status={median == null ? 'Runouts bound the life but leave the median unresolved in this group.' : undefined}
     headers={['Specimen', 'Amplitude (MPa)', 'Cycles', 'Outcome', 'Stress ratio']}
     rows={rows.map(record => [record.id, load, record.cycles.toLocaleString('en-US'),
       record.status === 'runout' ? 'Runout · survived through stop' : 'Recorded failure', '0.1'])}
-    interpretation="Both synthetic groups use a stress ratio of 0.1 in dry air at 23 °C and a cycling frequency of 10 Hz. A filled dot marks failure. A circle and rightward arrow mark survival through the stop. These groups do not establish an endurance limit or a production lifetime.">
+    interpretation="Both synthetic groups use a stress ratio of 0.1 in dry air at 23 °C and 10 Hz. A filled dot marks failure. A circle and arrow mark survival through the stop. The lab calculates a sample median only when all included lives end in recorded failures. Other cohorts with runouts can support a survival median if the estimated survival falls to one half. Neither teaching group establishes an endurance limit or a production lifetime.">
     <Plot axes={{ label: 'Fatigue observations at ' + load + ' MPa by specimen and log base 10 cycles',
       xLabel: 'log₁₀(cycles)', yLabel: 'Specimen row', xDomain: [5, 6.25], yDomain: [0.5, 3.5],
       xTicks: [5, 5.5, 6], yTicks: [1, 2, 3] }}

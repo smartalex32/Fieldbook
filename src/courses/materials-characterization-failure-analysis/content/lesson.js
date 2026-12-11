@@ -11,14 +11,14 @@ export function reading({ concepts, ...fields }) {
   };
 }
 
-export function lesson({ concepts, example, practice, check, figureAfter, ...fields }) {
+export function lesson({ concepts, example, practice, check, checkRevision, figureAfter, ...fields }) {
   return {
     markdown: true, minutes: 18, illustration: Boolean(figureAfter), figureAfter,
     ...fields,
     concepts: concepts.map(passage),
     examples: [passage(example)],
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),
-    knowledgeCheck: { id: fields.id + '-check', title: 'Check your understanding',
+    knowledgeCheck: { id: fields.id + '-check', title: 'Check your understanding', revision: checkRevision,
       questions: [item(['apply', fields.id, ...check])] },
   };
 }

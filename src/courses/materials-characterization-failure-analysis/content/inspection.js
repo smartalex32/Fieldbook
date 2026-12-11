@@ -31,12 +31,12 @@ export const inspection = [
     example: ['Locate a return within the section', 'A teaching plate is 25 mm thick, and sound travels through its thickness at 3.0 mm/µs. A reference-corrected delay of 10 µs corresponds to 3.0 × 10 ÷ 2 = 15 mm. A 20 µs record would imply 30 mm, outside the section. Retain that time record and withhold the local depth. This calculation does not identify the reflector.'],
     lab: 'ultrasound',
     labOptions: { echo: 'available' },
-    labPrompt: 'Compare the available echo with the back wall. Select the late arrival and check what remains in the record when in-part localisation is withheld.',
+    labPrompt: 'Compare the available echo with the back wall. Select the wall overlap, then the late arrival. In both cases, check which time stays on the record when a separate in-part location is unavailable.',
     practice: [
       ['A valid isolated echo returns after 2.0 µs in a different section with speed 2.8 mm/µs. What is the depth?', '2.8 mm/µs × 2.0 µs ÷ 2 = 2.8 mm on the assumed straight path.'],
       ['The back-wall echo vanishes when the probe moves across a curved surface. How should you investigate?', 'Repeat with verified coupling and a representative geometry reference. Loss can indicate a flaw or a change in coupling, orientation or geometry.'],
     ],
-    check: ['An echo calculation gives 30 mm in a 25 mm section. Which report is justified?', ['A 30 mm-deep discontinuity is present inside the part.', 'The chosen path does not give an in-section location for that echo.', 'The part now has a measured thickness of 30 mm.'], 1, 'Preserve the delay and check path, calibration and possible geometry echoes before assigning a depth.'],
+    check: ['An echo calculation gives 30 mm in a 25 mm section. Which report is justified?', ['The echo locates a discontinuity 30 mm below the scanned face.', 'The echo establishes that the section thickness is 30 mm.', 'The assumed path gives no location within the section.'], 2, 'Preserve the delay and check path, calibration and possible geometry echoes before assigning a depth.'],
     sources: [sources.nde, sources.damage, sources.ultrasound],
   }),
   lesson({
@@ -57,7 +57,7 @@ export const inspection = [
       ['Can a single reduced-attenuation spot identify the depth of a pore?', 'It shows a feature along a ray path. Depth needs another view, a reconstruction or a complementary depth measurement.'],
       ['Why might pulse echo find a planar separation that radiography misses?', 'A near-normal sound pulse can reflect strongly from the layer interface even when the layer opening removes very little material along an X-ray path.'],
     ],
-    check: ['What makes a second radiographic view most useful for a suspected pore?', ['Known relative view angle and registration to the part geometry.', 'A higher contrast display of the same projection.', 'A larger labelled region around the first view.'], 0, 'A registered change in angle supplies independent geometry along a different path.'],
+    check: ['What makes a second radiographic view most useful for a suspected pore?', ['Register a changed angle to the known part geometry.', 'Adjust the first projection to preserve more contrast near the taper.', 'Repeat at the same angle with finer detector sampling near the taper.'], 0, 'A registered change in angle supplies independent geometry along a different path.'],
     sources: [sources.radiography, sources.nde, sources.damage],
   }),
   lesson({
@@ -74,12 +74,12 @@ export const inspection = [
       ['Combine methods at different scales', 'A mapped ultrasonic return gives an areal indication at a depth range. A radiograph can give evidence of a volumetric flaw or gross geometry. A registered cut section may show where a plane separation crosses the section. A single cut cannot recover its entire shape, and a post-load section alone cannot show when it formed. Compare a matched undamaged plate under compression to quantify performance.'],
     ],
     figureAfter: 'Compare before and after',
-    example: ['Report a change under matched conditions', 'On synthetic plate C-17, the qualified comparison region contains 24 mm² of above-threshold indication after a handling report and before compression. After compression the same mapped region shows 60 mm² at the same threshold and settings. An aligned section afterwards crosses a ply separation. Report a 36 mm² increase in mapped indication and a confirmed separation on the cut plane. The comparison leaves initiation before or during handling open.'],
+    example: ['Report a change under matched conditions', 'On synthetic plate C-17, the registered comparison region contains 24 mm² of above-threshold indication after a handling report and before compression. After compression the same mapped region shows 60 mm² at the same threshold and settings. An aligned section afterwards crosses a ply separation. Report a 36 mm² increase in mapped indication and a confirmed separation on the cut plane. The first scan dates a response. The cut dates the observed separation. When the separation started remains open.'],
     practice: [
-      ['A pre-load scan is missing and the post-load cut shows a delamination. What timing claim is supported?', 'The separation exists at the time of the cut, and its initiation remains unresolved. Find prior registered scans or retained comparison parts.'],
+      ['No pre-load observation covered the region. The post-load cut shows a delamination. What timing claim is supported?', 'The separation exists at the time of the cut, and its initiation remains unresolved. Find prior registered scans or retained comparison parts.'],
       ['Why retain both the scan threshold and unprocessed signal?', 'Another threshold can change the mapped extent. The raw signal and processing history let a reviewer reproduce the comparison.'],
     ],
-    check: ['A registered pre-load indication repeats and a post-load section shows a split between plies. Which inference follows?', ['The handling report proves a dropped tool initiated the split.', 'The entire structure contains identical separations.', 'A response in that region preceded loading, and the cut confirms a later local separation.'], 2, 'The records constrain location and timing separately. A cut after loading cannot date the split’s initiation.'],
+    check: ['A registered pre-load indication repeats and a post-load section shows a split between plies. Which inference follows?', ['The handling event explains the response and dates the split to before loading.', 'The response preceded loading. The later cut confirms local separation.', 'The compression load formed the split and explains the full post-load map.'], 1, 'The records constrain location and timing separately. A cut after loading cannot date the split’s initiation.'],
     sources: [sources.nde, sources.damage],
   }),
 ];

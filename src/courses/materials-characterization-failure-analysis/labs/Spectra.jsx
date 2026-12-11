@@ -21,7 +21,7 @@ export default function Spectra({ mode = 'raman' }) {
     rows={rows.map(item => [item.x, item.specimen, item.blank, item.difference])}
     interpretation="Filled points are synthetic readings. Subtract only within the same method and scale. The difference neither identifies a compound nor estimates a mass fraction.">
     <Plot axes={{ label: 'Synthetic ' + view + ' readings, supported film dots and bare support squares',
-      xLabel: isRaman ? 'Raman shift (cm⁻¹)' : 'IR wavenumber (cm⁻¹)', yLabel: isRaman ? 'Relative signal' : 'Absorbance',
+      xLabel: isRaman ? 'Raman shift (cm⁻¹)' : 'Infrared wavenumber (cm⁻¹)', yLabel: isRaman ? 'Relative signal' : 'Absorbance',
       xDomain: [1300, 1900], yDomain: [0, 0.8], xTicks: [1300, 1500, 1700, 1900], yTicks: [0, 0.2, 0.4, 0.6, 0.8] }}
       series={[{ name: 'Supported film', values: rows.map(item => [item.x, item.specimen]) },
         { name: 'Bare support', tone: secondary, kind: 'reference', values: rows.map(item => [item.x, item.blank]) }]}

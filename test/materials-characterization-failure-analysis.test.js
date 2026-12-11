@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createCatalog } from '../src/catalog.js';
-import { courses } from '../src/courses.js';
+import { catalog, courses } from '../src/courses.js';
 import course from '../src/courses/materials-characterization-failure-analysis/course.js';
 import {
   braggAngle, dossier, echoDepth, engineeringCurve, fatigueSummary, filmSpectrum, massLoss,
@@ -48,8 +47,8 @@ test('the planned curriculum, media, sources and assessment targets match the ma
       }
     }
   }
-  const fixtures = [...courses.filter(definition => definition.id !== course.id), course];
-  const published = createCatalog(fixtures).coursesById.get(course.id);
+  const published = catalog.coursesById.get(course.id);
+  assert.ok(published, 'Course has a permanent catalog route');
   assert.equal(published.assessments.size, 30);
   assert.equal([...published.assessments.values()].flatMap(assessment => assessment.questions).length, 52);
   assert.ok(course.capstone.criteria.length >= 4);
@@ -60,7 +59,7 @@ test('the planned curriculum, media, sources and assessment targets match the ma
     }
   }
   for (const { courseId, lessonId } of routeTargets) {
-    assert.ok(fixtures.find(definition => definition.id === courseId)?.lessonsById.has(lessonId),
+    assert.ok(courses.find(definition => definition.id === courseId)?.lessonsById.has(lessonId),
       `${courseId}/${lessonId}`);
   }
 });
@@ -70,6 +69,9 @@ test('microstructure counts usable cells independently of scale and excludes unr
   assert.equal(microstructure('B').fraction, 0.20);
   const combined = microstructure('A', 'both');
   assert.deepEqual([combined.marked, combined.counted, combined.fraction], [28, 200, 0.14]);
+  assert.equal(microstructure('A').companion.id, 'C-04-B');
+  assert.equal(microstructure('B').companion.id, 'C-04-A');
+  assert.deepEqual(microstructure('B', 'both').parts.map(field => field.id), ['C-04-B', 'C-04-A']);
   assert.equal(microstructure('unscaled').active.widthUm, null);
   assert.equal(microstructure('unscaled').fraction, 0.08);
   assert.equal(microstructure('unusable').fraction, null);
@@ -100,7 +102,8 @@ test('pattern broadening, matched spectral blank and invalid selection behave pr
   assert.deepEqual(narrow.lines.map(line => line.centre), [400, 600, 410, 800]);
   assert.equal(narrow.shift, 0);
   const read = (fixture, x) => fixture.values.find(row => row[0] === x)[1];
-  assert.ok(read(broad, 404) > read(narrow, 404));
+  near(read(narrow, 404), 0.06722656, 5e-9);
+  near(read(broad, 404), 0.91838556, 5e-9);
   assert.equal(filmSpectrum().selected.difference, 0.5);
   assert.equal(filmSpectrum('infrared').selected.x, 1730);
   assert.equal(filmSpectrum('infrared', 20).selected.difference, 0.18);
@@ -139,11 +142,13 @@ test('fatigue preserves right-censoring and rejects invalid logarithmic inputs',
   assert.equal(runouts.failures, 1);
   assert.equal(runouts.median, null);
   assert.deepEqual(runouts.rows.slice(1).map(row => [row.cycles, row.status]), [[1000000, 'runout'], [1000000, 'runout']]);
-  assert.equal(fatigueSummary(180).median, 300000);
-  const invalid = fatigueSummary(120, [[0, 'failure'], [-1, 'runout']]);
-  assert.equal(invalid.omitted, 2);
-  assert.equal(invalid.rows.length, 0);
-  assert.equal(invalid.median, null);
+  const observed = fatigueSummary(180);
+  assert.equal(observed.median, 300000);
+  assert.equal(new Set([...runouts.rows, ...observed.rows].map(row => row.id)).size, 6);
+  const invalid = fatigueSummary(120, [[0, 'failure'], [-1, 'runout'], [1.5, 'failure'], [3, 'failure']]);
+  assert.equal(invalid.omitted, 3);
+  assert.deepEqual(invalid.rows, [{ id: 'A-F120-4', cycles: 3, status: 'failure' }]);
+  assert.equal(invalid.median, 3);
 });
 
 test('pulse echo distinguishes a local depth from missing, back-wall and out-of-part arrivals', () => {
@@ -159,12 +164,44 @@ test('dossier evidence and material decisions remain distinct at and around the 
   assert.equal(dossier('composite', 4).retention, 67.5);
   assert.match(dossier('composite', 4).disposition, /Hold/);
   assert.equal(dossier('composite', 4, false, 304).retention, 95);
-  assert.match(dossier('composite', 4, false, 304).timing, /Timing remains unresolved/);
-  assert.match(dossier('composite', 4, false, 304).records[1][3], /Record unavailable/);
+  assert.match(dossier('composite', 4, false, 304).disposition, /release approval remain pending/);
   assert.match(dossier('composite', 4, true, 288).disposition, /gate met/);
   assert.match(dossier('composite', 4, true, 287.999).disposition, /Hold/);
   assert.equal(dossier('electronics', 4).retention, null);
   assert.equal(dossier('aerospace', 4).retention, null);
   assert.equal(retention(0, 320), 0);
   assert.equal(retention(1, 0), null);
+  assert.equal(retention(-1, 320), null);
+});
+
+test('dossier reveals records in acquisition order and preserves O1 when the U1 map is withheld', () => {
+  const ids = result => result.records.map(([id]) => id);
+  const throughOpposite = ['C-17-I1', 'REF-P1', 'C-17-U1', 'C-17-O1'];
+  assert.deepEqual(ids(dossier('composite', 2)), throughOpposite.slice(0, 3));
+  const throughLoad = [...throughOpposite, 'C-17-L1', 'C-18-L1'];
+  assert.deepEqual(ids(dossier('composite', 3)), throughLoad);
+  const finalIds = [...throughLoad, 'C-17-U2', 'C-17-S1', 'C-17-D1'];
+  const full = dossier('composite', 4);
+  const withdrawn = dossier('composite', 4, false);
+  assert.deepEqual(ids(full), finalIds);
+  assert.deepEqual(ids(withdrawn), finalIds);
+  assert.equal(full.areaChange, 36);
+  assert.equal(withdrawn.areaChange, null);
+  assert.equal(withdrawn.retention, full.retention);
+  assert.match(withdrawn.records[2][3], /Record withheld/);
+  assert.doesNotMatch(withdrawn.records[2][3], /24 mm²/);
+  assert.deepEqual(withdrawn.records[3], full.records[3]);
+  assert.match(withdrawn.records[3][3], /Face B.*10 mm from B.*matched sound insert/);
+  assert.match(withdrawn.timing, /O1 still records a response before the 10:20 load.*separation at 11:35.*start time and cause remain open/);
+  assert.equal(dossier('composite', 3, false).retention, 67.5);
+  assert.equal(dossier('composite', 3, false).disposition, 'Release decision pending.');
+  assert.deepEqual(dossier('electronics', 4, false), dossier('electronics', 4));
+  const oppositeDepth = echoDepth(20 / 3).depth;
+  assert.equal(oppositeDepth, 10);
+  assert.equal(oppositeDepth + echoDepth(10).depth, 25);
+
+  for (const [id, time, kind, observation] of full.records.slice(0, -1)) {
+    assert.ok(course.capstone.task.includes(`| ${id} | ${time} · ${kind}`));
+    assert.ok(course.capstone.task.includes(observation));
+  }
 });

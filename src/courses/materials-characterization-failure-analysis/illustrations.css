@@ -9,6 +9,7 @@
 .characterization-diagram .shaded { fill: var(--chart-blue); fill-opacity: 0.12; }
 .characterization-diagram .primary { stroke: var(--chart-primary); }
 .characterization-diagram .secondary { stroke: var(--chart-secondary); }
+.characterization-diagram .detector-band { stroke-width: 5; }
 .characterization-diagram text {
   fill: var(--text);
   font-family: var(--font-sans, system-ui);

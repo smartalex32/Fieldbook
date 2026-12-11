@@ -10,15 +10,18 @@ const coverage = plan.slice(start, end).replace(/^## Coverage and lesson sequenc
 
 const documents = [
   ['Curriculum anchors', list([sources.iitm, sources.iitg, sources.mit, sources.mechanics, sources.fracture])],
-  ['Measurement and failure evidence', list([sources.uncertainty, sources.nist, sources.npl, sources.eds, sources.backscatter,
-    sources.impact, sources.hardness, sources.nde, sources.damage, sources.ultrasound, sources.radiography,
-    sources.detection, sources.corrosion, sources.surfaces])],
+  ['Measurement and failure evidence', list([sources.uncertainty, sources.pointCount, sources.nist, sources.npl, sources.eds,
+    sources.backscatter, sources.thermogravimetry, sources.impact, sources.hardness, sources.planeStrain, sources.fatigueLife,
+    sources.crackGrowth, sources.censoring, sources.nde, sources.damage, sources.ultrasound, sources.radiography,
+    sources.detection, sources.corrosion, sources.surfaces]) + '\n\n' +
+    'The public standards references describe the scope of each method. The laminate, inspection records and retention gate are synthetic learning examples.'],
   ['Measured tensile data', list([sources.tensileData]) + '\n\n' +
     'Three unaltered rows around the highest recorded engineering stress come from specimen T3 of the NIST v1.0.0 study. ' +
     'Use the [source CSV](https://data.nist.gov/od/ds/mds2-2760/SpecimenT3_stress_strain.csv), ' +
     '[protocol README](https://data.nist.gov/od/ds/mds2-2760/README_AMBench_2022_Tensile_data.txt), ' +
-    '[summary PDF](https://data.nist.gov/od/ds/mds2-2760/SUMMARY_AMBench_2022_Tensile_data.pdf) and ' +
-    '[NIST Open License](https://www.nist.gov/open/license). The 688-record file contains time in seconds, engineering strain in m/m and engineering stress in MPa.'],
+    '[summary, Table 3](https://data.nist.gov/od/ds/mds2-2760/SUMMARY_AMBench_2022_Tensile_data.pdf#page=4) and ' +
+    '[NIST Open License](https://www.nist.gov/open/license). The 688-record file contains time in seconds, engineering strain in m/m and engineering stress in MPa.\n\n' +
+    'Companion publication for the specimen geometry and method\n\n' + list([sources.tensilePaper])],
   ['Lesson coverage', '## Coverage map\n\n' + coverage],
   ['Synthetic data and figures',
     'All browser lab values and all figures are original Fieldbook teaching material. ' +

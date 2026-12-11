@@ -2,33 +2,34 @@ import React, { useState } from 'react';
 import { Lab, Select, number } from './LabParts.jsx';
 import { microstructure } from './models.js';
 
-const fieldChoices = [['A', 'Field A'], ['B', 'Field B'], ['unscaled', 'A copy · scale missing'], ['unusable', 'Field X · unreadable']];
+const fieldChoices = [['A', 'C-04-A'], ['B', 'C-04-B'], ['unscaled', 'C-04-A copy · scale missing'], ['unusable', 'C-04-X · unreadable']];
 
 export default function Microstructure({ field = 'A', overlay = 'annotated', sample = 'selected' }) {
   const [view, setView] = useState(fieldChoices.some(([id]) => id === field) ? field : 'A');
   const [marks, setMarks] = useState(overlay === 'raw' ? 'raw' : 'annotated');
   const [sampling, setSampling] = useState(sample === 'both' ? 'both' : 'selected');
-  const { active, parts, omitted, counted, marked, fraction } = microstructure(view, sampling);
+  const { active, companion, parts, omitted, counted, marked, fraction } = microstructure(view, sampling);
   const controls = <>
     <Select label="Prepared field" value={view} change={setView} choices={fieldChoices} />
     <label className="characterization-checkbox">
       <input type="checkbox" checked={marks === 'annotated'} onChange={event => setMarks(event.target.checked ? 'annotated' : 'raw')} />
       Show annotations
     </label>
-    <Select label="Sample" value={sampling} change={setSampling} choices={[[ 'selected', 'Selected field' ], [ 'both', 'Include second field' ]]} />
+    <Select label="Sample" value={sampling} change={setSampling}
+      choices={[[ 'selected', active.id + ' only' ], [ 'both', active.id + ' + ' + companion.id ]]} />
   </>;
   return <Lab controls={controls} metrics={[
-    ['Annotated points', marked + ' / ' + counted],
+    ['Marked grid centres', marked + ' / ' + counted],
     ['Sampled area fraction', fraction == null ? 'Unavailable' : number(100 * fraction, 1) + '%'],
     ['Fields omitted', omitted],
   ]} status={fraction == null ? 'No usable cells remain. Area fraction is unavailable.' : undefined}
     headers={['Section record', 'Points', 'Marked', 'Field width', 'Preparation']}
     rows={parts.map(part => [part.id, part.voidCells ? '100' : 'Excluded', part.voidCells?.length ?? 'Unavailable',
       part.widthUm == null ? 'Unavailable' : part.widthUm + ' µm', 'Polished synthetic C-04 laminate section, equal-area grid'])}
-    interpretation="Dark openings are assigned to grid cells for this schematic. The fraction applies to the sampled planes. A spatial inference needs representative section locations and a suitable sampling design.">
+    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn dark pixel area has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid.">
     {active.voidCells && <div>
       <svg className="characterization-schematic" viewBox="0 0 260 255" role="img"
-        aria-label={'Synthetic ' + active.id + ', 10 by 10 equal-area sampling grid, ' + active.voidCells.length + ' assigned void cells'}>
+        aria-label={'Synthetic ' + active.id + ', 10 by 10 equal-area sampling grid, ' + active.voidCells.length + ' centres assigned to openings'}>
         <rect x="30" y="12" width="200" height="200" fill="var(--chart-blue)" opacity="0.15" />
         {active.voidCells.map(index => {
           const x = 40 + index % 10 * 20;

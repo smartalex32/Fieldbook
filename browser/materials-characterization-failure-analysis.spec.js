@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
-import { courseHref } from '../src/catalog.js';
+import { assessmentHref, courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 
 const id = 'materials-characterization-failure-analysis';
 const course = catalog.coursesById.get(id);
 const route = lessonId => '/#course/' + id + '/' + lessonId;
 
-if (course) checkCourseExperience(id, { checkConsole: true });
+if (!course) throw new Error('Materials characterization needs its permanent catalog registration.');
+
+checkCourseExperience(id, { checkConsole: true });
 
 test.describe('Materials characterization application', () => {
-  test.skip(!course, 'The integration branch registers the course.');
-
   test('inspection, thermal and mechanical outputs agree with the independent witnesses', async ({ page }) => {
     await page.goto(route('optical-microscopy'));
     const micro = page.getByRole('region', { name: 'Sample prepared microstructure fields' });
@@ -21,6 +21,9 @@ test.describe('Materials characterization application', () => {
     await expect(annotations).not.toBeChecked();
     await micro.getByRole('combobox', { name: 'Sample', exact: true }).selectOption('both');
     await expect(micro.getByText('14%', { exact: true })).toBeVisible();
+    await expect(micro.getByRole('option', { name: 'C-04-A + C-04-B' })).toHaveCount(1);
+    await micro.getByRole('combobox', { name: 'Prepared field' }).selectOption('B');
+    await expect(micro.getByRole('option', { name: 'C-04-B + C-04-A' })).toHaveCount(1);
     await micro.getByRole('combobox', { name: 'Prepared field' }).selectOption('unusable');
     await expect(micro.getByText('20%', { exact: true })).toBeVisible();
     await micro.getByRole('combobox', { name: 'Sample', exact: true }).selectOption('selected');
@@ -54,6 +57,10 @@ test.describe('Materials characterization application', () => {
     await tensile.getByRole('slider', { name: 'Original area' }).press('Home');
     await expect(tensile.locator('[data-point-label="Row 2: 200 MPa"]')).toBeVisible();
     await expect(page.getByRole('cell', { name: '1038.563785', exact: true })).toBeVisible();
+    const tensileCheck = page.locator('#knowledge-check');
+    await tensileCheck.getByRole('radio', { name: 'The maximum load divided by the original cross-sectional area.' }).check();
+    await tensileCheck.getByRole('button', { name: 'Check answers' }).press('Enter');
+    await expect(tensileCheck.getByRole('status')).toHaveText('1 of 1 correct.');
 
     await page.goto(route('fatigue-testing'));
     const fatigue = page.getByRole('region', { name: 'Read fatigue failures and runouts' });
@@ -66,28 +73,83 @@ test.describe('Materials characterization application', () => {
     await page.goto(route('ultrasonic-inspection'));
     const echo = page.getByRole('region', { name: 'Locate a pulse-echo indication' });
     await expect(echo.getByRole('definition').filter({ hasText: /^15 mm$/ })).toBeVisible();
+    await echo.getByRole('combobox', { name: 'Echo evidence' }).selectOption('wall');
+    await expect(echo.getByRole('img').getByText('Wall + return', { exact: true })).toBeVisible();
+    await expect(echo.getByRole('img').locator('circle')).toHaveCount(0);
+    await expect(echo.getByRole('definition').filter({ hasText: /^Unavailable$/ })).toBeVisible();
+    await echo.getByText('Inspect exact values').press('Enter');
+    await expect(echo.getByRole('row', { name: /Recorded echo 16⅔ µs/ })).toBeVisible();
     await echo.getByRole('combobox', { name: 'Echo evidence' }).selectOption('late');
     await expect(echo.locator('p[role=status]')).toContainText('outside the section');
-    await expect(echo.getByRole('definition').filter({ hasText: /^15 mm$/ })).toHaveCount(0);
+    await expect(echo.getByRole('row', { name: /Recorded echo 20 µs/ })).toBeVisible();
+    await expect(echo.getByRole('definition').filter({ hasText: /^Unavailable$/ })).toBeVisible();
   });
 
-  test('the dossier carries missing evidence and keeps qualifications pending even after a passing coupon', async ({ page }) => {
+  test('the dossier releases records in order and preserves O1 when the U1 map is withheld', async ({ page }) => {
     await page.goto(route('trace-the-root-cause'));
     const lab = page.getByRole('region', { name: 'Build a failure dossier' });
     const step = lab.getByRole('slider', { name: 'Evidence step' });
-    await step.press('End');
-    await expect(lab.getByText('67.5% / 90%', { exact: true })).toBeVisible();
-    await expect(lab.locator('p[role=status]')).toContainText('Hold.');
-    await lab.getByRole('checkbox', { name: 'Earlier inspection available' }).press('Space');
-    await expect(lab.getByText(/Timing remains unresolved/)).toBeVisible();
+    const table = lab.getByRole('table');
+    const map = table.getByRole('row', { name: /C-17-U1/ });
+    const opposite = table.getByRole('row', { name: /C-17-O1/ });
     await lab.getByText('Inspect exact values').press('Enter');
-    await expect(lab.getByRole('table').getByText(/Record unavailable/)).toBeVisible();
+    await expect(lab.getByRole('img')).toHaveCount(0);
+    await expect(map).toHaveCount(0);
+    await step.press('ArrowRight');
+    await expect(map).toContainText('24 mm²');
+    await expect(opposite).toHaveCount(0);
+    const echo = lab.getByRole('combobox', { name: 'U1 echo evidence' });
+    await echo.selectOption('wall');
+    await expect(lab.getByRole('img').getByText('Wall + return', { exact: true })).toBeVisible();
+    await expect(lab.getByRole('img').locator('circle')).toHaveCount(0);
+    await expect(lab.getByRole('definition').filter({ hasText: /^Unavailable$/ })).toBeVisible();
+    await echo.selectOption('available');
+    await step.press('ArrowRight');
+    await expect(opposite).toContainText(/09:50.*Face B.*10 mm from B.*matched sound insert/);
+    const loadTimes = table.getByRole('cell', { exact: true, name: '10:20' });
+    await expect(loadTimes).toHaveCount(2);
+    await expect(table.getByRole('cell', { exact: true, name: '11:35' })).toHaveCount(0);
+    await expect(lab.locator('p[role=status]')).toHaveCount(0);
+    await step.press('End');
+    await expect(table.getByRole('cell', { exact: true, name: /^(10:20|11:35)$/ })).toHaveText(['10:20', '10:20', '11:35', '11:35']);
+    await expect(lab.getByText('67.5% / 90%', { exact: true })).toBeVisible();
+    await expect(lab.getByText('+36 mm²', { exact: true })).toBeVisible();
+    await expect(lab.locator('p[role=status]')).toContainText('Hold.');
+    await lab.getByRole('checkbox', { name: 'Pre-load map available' }).press('Space');
+    await expect(lab.getByText(/O1 still records a response before the 10:20 load.*start time and cause remain open/)).toBeVisible();
+    await expect(map).toContainText('Record withheld');
+    await expect(map).not.toContainText('24 mm²');
+    await expect(opposite).toBeVisible();
+    await expect(lab.getByRole('img')).toHaveCount(0);
+    await expect(lab.getByText('Unavailable without U1', { exact: true })).toBeVisible();
     await lab.getByRole('combobox', { name: 'Compression record' }).selectOption('304');
     await expect(lab.locator('p[role=status]')).toContainText('Production evidence and release approval remain pending.');
     await lab.getByRole('combobox', { name: 'Case file' }).selectOption('electronics');
     await expect(lab.getByText(/Hold the return and companion units/).first()).toBeVisible();
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(step).toHaveValue('1');
+
+    await page.goto('/' + assessmentHref(course, course.capstone));
+    await expect(page.getByRole('row', { name: /REF-P1/ })).toContainText('known planar reflector');
+    await expect(page.getByRole('row', { name: /C-17-O1/ })).toContainText('matched sound insert');
+    const timing = page.getByRole('group', { name: /With C-17-U1 withheld/ });
+    await expect(timing.getByRole('radio', { name: /O1 dates the response to before load/ })).toBeVisible();
+  });
+
+  test('radiography shows one shared detector band and two separated bands in the angled view', async ({ page }) => {
+    await page.goto(route('radiographic-inspection'));
+    const figure = page.getByRole('img', { name: 'One projection combines two possible paths' });
+    await expect(figure).toBeVisible();
+    await expect(figure.getByText('View 1 · Same band')).toBeVisible();
+    await expect(figure.getByText('View 2 · Separate bands')).toBeVisible();
+    const bars = figure.locator('.detector-band');
+    await expect(bars).toHaveCount(4);
+    const bands = await bars.evaluateAll(paths => paths.map(path => {
+      const { y, height } = path.getBBox();
+      return [y, y + height];
+    }));
+    expect(bands[0]).toEqual(bands[1]);
+    expect(bands[2][1]).toBeLessThan(bands[3][0]);
   });
 
   test('all orientations lead to practice and figures stay contained at 320px with 200% text', async ({ page }) => {

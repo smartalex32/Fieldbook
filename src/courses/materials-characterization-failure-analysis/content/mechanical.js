@@ -18,6 +18,7 @@ export const mechanical = [
   }),
   lesson({
     id: 'tensile-stress-strain',
+    checkRevision: 2,
     title: 'Read a tensile stress–strain curve',
     summary: 'Convert a load record and identify meaningful parts of its curve.',
     outcome: 'Calculate engineering stress, strain and initial slope from specimen measurements.',
@@ -30,7 +31,7 @@ export const mechanical = [
       ['Read the maximum and what follows', 'Ultimate tensile strength is the maximum engineering stress on the curve. A ductile specimen can form a local neck, a narrowed region, before separating. Engineering stress still divides by original area. True stress divides by the instantaneous area. Once necking starts, the gauge strain is an average and local stress or strain needs separate measurements or a model. Match orientation, strain rate and environment and check fracture location.'],
     ],
     example: ['Read one elastic point', 'Synthetic coupon A-T1 has an original 20 mm² section and a 50 mm gauge. At 2,000 N and 0.025 mm extension, engineering stress is 2,000 ÷ 20 = 100 MPa and strain is 0.025 ÷ 50 = 0.0005, or 0.05%. On the assumed straight line through zero, 100 MPa ÷ 0.0005 = 200,000 MPa = 200 GPa. In a real test, fit the elastic region over several valid points.'],
-    applications: `**Compare with a measured record.** NIST’s AM Bench 2022 specimen T3 is additively manufactured, as-built nickel alloy IN625 tested at room temperature at a nominal strain rate of 0.001 s⁻¹. Stereo digital image correlation, which follows a pattern on the specimen in camera images, gives engineering strain over a 25.4 mm virtual gauge. The machined subsize specimen has a nominal gauge section of 6 mm × 4 mm. The three unaltered rows below surround the maximum in the 688-row record. They retain the published time, strain and stress units.
+    applications: `**Compare with a measured record.** The National Institute of Standards and Technology (NIST) published the result for specimen T3 in its 2022 Additive Manufacturing Benchmark Test Series (AM Bench). The as-built, additively manufactured nickel alloy IN625 specimen was tested at room temperature at a nominal strain rate of 0.001 s⁻¹. Stereo digital image correlation, which follows a pattern on the specimen in camera images, gives engineering strain over a 25.4 mm virtual gauge. The study cites the subsize specimen geometry in ASTM E8/E8M-21. The machined specimen has a nominal gauge section of 6 mm × 4 mm. The three unaltered rows below surround the maximum in the 688-row record. They retain the published time, strain and stress units.
 
 | Time (s) | Engineering strain (m/m) | Engineering stress (MPa) |
 | ---: | ---: | ---: |
@@ -46,8 +47,8 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
       ['A 25 mm² coupon carries 3.0 kN and stretches 0.040 mm over a 40 mm gauge in the linear region. Estimate its modulus.', '3,000 N ÷ 25 mm² = 120 MPa. The strain is 0.040 mm ÷ 40 mm = 0.001. The slope estimate is 120,000 MPa, or 120 GPa.'],
       ['Would dividing the peak force by the necked area give the ultimate engineering strength?', 'Use the original area for ultimate engineering strength. A force divided by the necked area gives an area-average true stress at the same instant.'],
     ],
-    check: ['Which stress is the ultimate tensile strength in an engineering plot?', ['The stress at maximum load divided by original area.', 'The stress at final separation divided by the final neck area.', 'The stress at the end of the initial linear region.'], 0, 'The engineering quantity uses the peak load and the common original-area denominator.'],
-    sources: [sources.mechanics, sources.fracture, sources.tensileData],
+    check: ['Which stress is the ultimate tensile strength in an engineering plot?', ['The maximum load divided by the smallest area of the neck.', 'The load at separation divided by the original cross-sectional area.', 'The maximum load divided by the original cross-sectional area.'], 2, 'The engineering quantity uses the peak load and the common original-area denominator.'],
+    sources: [sources.mechanics, sources.fracture, sources.tensileData, sources.tensilePaper],
   }),
   lesson({
     id: 'compression-hardness-and-impact',
@@ -66,7 +67,7 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
       ['An unsupported laminate coupon bows before maximum force. What should the report distinguish?', 'Report the bowed geometry and support conditions. Compare a suitable compression fixture before interpreting the peak as a material crushing limit.'],
       ['Two records both read 50 on different hardness scales. What information allows a comparison?', 'Identify the scales, force and specimen conditions. Use a supported conversion for that material or repeat the test on a common scale.'],
     ],
-    check: ['Which evidence compares impact response across two bracket lots?', ['An indentation at the same force on each bracket.', 'A Charpy result on matched notched coupons at the same temperature.', 'A tensile curve for a long coupon from each lot.'], 1, 'Matching notch and test temperature isolates the lot comparison for this impact test.'],
+    check: ['Which evidence compares impact response across two bracket lots?', ['A Charpy test on matched notched coupons at the same temperature.', 'A hardness test on matched coupons at the same temperature.', 'A tensile test on matched smooth coupons at the same temperature.'], 0, 'Matching notch and test temperature isolates the lot comparison for this impact test.'],
     sources: [sources.iitg, sources.hardness, sources.impact, sources.damage],
   }),
   lesson({
@@ -88,8 +89,8 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
       ['If crack length quadruples at unchanged stress and geometry factor, how does the driving value change?', 'Its square-root dependence doubles the value. Recheck the small-crack assumption and geometry factor before using the result.'],
       ['Can a thin coupon’s provisional critical value be reported as plane-strain toughness?', 'Check the method’s size and validity limits first. Report a provisional value with the limiting conditions when they are unsatisfied.'],
     ],
-    check: ['Why does a blunt-notch impact result fail to establish a valid plane-strain fracture toughness?', ['It uses an energy measurement in a different geometry and lacks a validated sharp-crack test.', 'Its maximum force is necessarily lower than the tensile coupon force.', 'The nominal stress must be numerically equal to the absorbed energy.'], 0, 'Geometry, crack acuity and validity requirements govern the toughness interpretation.'],
-    sources: [sources.mechanics, sources.fracture, sources.impact],
+    check: ['Why does a blunt-notch impact result fail to establish a valid plane-strain fracture toughness?', ['It lacks a force reading at the end of the initial linear load range.', 'It reports absorbed energy without dividing it by the original area.', 'It measures absorbed impact energy with a different notch and geometry.'], 2, 'Geometry, crack acuity and validity requirements govern the toughness interpretation.'],
+    sources: [sources.mechanics, sources.fracture, sources.planeStrain, sources.impact],
   }),
   lesson({
     id: 'fatigue-testing',
@@ -99,20 +100,20 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
     prerequisites: ['fracture-toughness'],
     intuition: 'A bracket survives one high load, then cracks after thousands of repeated lower loads.',
     concepts: [
-      ['Describe the load cycle', math`Fatigue is damage that develops under repeated loads. The amplitude $\sigma_a=(\sigma_{\max}-\sigma_{\min})/2$ in MPa is half the stress range. The stress ratio $R=\sigma_{\min}/\sigma_{\max}$ is dimensionless for nonzero maximum stress. Report frequency, environment and surface condition too. The same amplitude can have a different mean stress and fatigue response.`],
+      ['Describe the load cycle', math`Fatigue is damage that develops under repeated loads. The amplitude $\sigma_a=(\sigma_{\max}-\sigma_{\min})/2$ is half the stress range. Here $\sigma_{\max}$ is the maximum stress and $\sigma_{\min}$ the minimum stress in the cycle. All three stresses are in MPa. The stress ratio $R=\sigma_{\min}/\sigma_{\max}$ is dimensionless for nonzero maximum stress. Report frequency, environment and surface condition too. The same amplitude can have a different mean stress and fatigue response.`],
       ['Read the cycles axis by ratios', 'A stress–life plot pairs amplitude with cycles to failure. On a logarithmic cycles axis, the step from ten thousand to a hundred thousand takes the same width as the step from a hundred thousand to a million. Both multiply life by ten. Two coupons can fail at different lives under the same nominal loading. Retain those individual results.'],
-      ['Keep runouts and avoid unsupported extrapolation', 'A runout is a test stopped while the specimen still meets the test’s survival definition. Its life is known to exceed the stopping count under that test definition. It is a censored result, meaning only a bound is observed. It neither supplies a failure count nor establishes infinite life. An unnotched stress–life series addresses whole-specimen life, while a crack growth test measures how an existing crack grows per cycle.'],
+      ['Keep runouts and avoid unsupported extrapolation', 'A runout is a test stopped while the specimen still meets the test’s survival definition. Its life is known to exceed the stopping count under that test definition. It is a censored result, meaning only a bound is observed. It neither supplies a failure count nor establishes infinite life. A stress–life test counts cycles to failure or to the stopping point for a specimen. A crack-growth test tracks how much an existing crack extends per cycle.'],
     ],
     example: ['Read a bracket cycle', 'The synthetic maximum stress is 180 MPa and minimum is 20 MPa. The amplitude is (180 − 20) ÷ 2 = 80 MPa and the ratio is 20 ÷ 180 = 0.111. If a coupon survives to 1,000,000 cycles before stopping, report a runout at that count and those conditions. Compare it with failed specimens using a method that includes censoring.'],
     lab: 'fatigue',
     labOptions: { amplitude: 120 },
-    labPrompt: 'Compare 120 MPa with 180 MPa at the same ratio and environment. Follow the runout arrows and compare which group has a directly observed median.',
+    labPrompt: 'Compare 120 MPa with 180 MPa at the same ratio and environment. Follow the runout arrows and compare which group has enough observed failures for the lab’s complete-data sample median.',
     practice: [
       ['A cycle runs from −30 MPa to +90 MPa. What are amplitude and stress ratio?', 'Amplitude is (90 − (−30)) ÷ 2 = 60 MPa. The ratio is −30 ÷ 90 = −0.333.'],
       ['Can a stopped test at 1,000,000 cycles be averaged with failure lives as if it had failed?', 'Its lifetime is bounded below by the stopping count under the test definition. Use a method that accounts for censoring or report it separately.'],
     ],
-    check: ['A coupon at 80 MPa amplitude is a runout at one million cycles. What is the justified reading?', ['The coupon failed at about one million cycles.', 'The material has an endurance limit of 80 MPa.', 'The coupon survived the stated test through one million cycles.'], 2, 'The recorded runout provides a lower bound for that specimen under the test conditions.'],
-    sources: [sources.mechanics, sources.fracture],
+    check: ['A coupon at 80 MPa amplitude is a runout at one million cycles. What is the justified reading?', ['The observed failure count for this coupon is one million cycles.', 'The coupon survived through one million cycles in this test.', 'The group can sustain one million cycles at this amplitude in service.'], 1, 'The recorded runout provides a lower bound for that specimen under the test conditions.'],
+    sources: [sources.mechanics, sources.fatigueLife, sources.crackGrowth, sources.censoring],
   }),
   lesson({
     id: 'creep-testing',
@@ -131,7 +132,7 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
       ['A test holds strain fixed and the recorded stress falls. Which response does it measure?', 'Stress relaxation. A creep test observes deformation during a sustained stress or load.'],
       ['A coupon gains 0.0004 strain in 8 h during a stable hold. What is its mean rate?', '0.0004 ÷ 8 h = 0.00005 h⁻¹, or 0.005 percentage points per hour.'],
     ],
-    check: ['Which follow-up supports a creep claim at service temperature?', ['A single higher-temperature run extended with a straight line.', 'Matched tests at service conditions and a drift check at comparable temperatures.', 'A short hardness measurement on the same alloy.'], 1, 'Direct tests reduce uncertainty about mechanism and distinguish sample strain from instrument drift.'],
+    check: ['Which follow-up supports a creep claim at service temperature?', ['Extend a hotter hold until the deformation rate is nearly constant.', 'Repeat holds at service conditions and check instrument drift.', 'Compare short and long holds at different loads and temperatures.'], 1, 'Direct tests reduce uncertainty about mechanism and distinguish sample strain from instrument drift.'],
     sources: [sources.mechanics, sources.fracture],
   }),
 ];
