@@ -1,0 +1,153 @@
+# AI Evaluation, Assurance & Reliability course plan
+
+Course ID `ai-evaluation-assurance-reliability` · Artificial Intelligence & Data Systems · Batch 18. The approved Course 13 outline and general sections 7–11 set the scope. The [Batch 18 preflight](batch-18/preflight.md) sets the boundaries, published preparation and initial numerical checks.
+
+## Audience and scope
+
+A STEM practitioner can work out a fraction, compare two columns of counts and follow a sequence of calls and decisions. The Foundations opening teaches what evidence a system evaluation needs. Applied work assumes the reader can match passages to claims and follow a table of recorded events. Advanced work builds a probability argument before asking the reader to interpret an interval or a significance result. Use international English and SI units where relevant. All case data are synthetic. Labs require a browser and the capstone can be completed with the course tables and a calculator.
+
+The environmental station assistant answers questions from approved documents and drafts an engineering change note. A draft worker assembles evidence, a review worker checks it, and a human station engineer alone may approve the exact revision. An approval may place a simulated record into a review register. The assistant never changes station equipment. Each evaluation freezes the document set and the versions of the system, tools and evaluation materials. Fixtures are offline records. Boundary observations use trust labels and stub outcomes.
+
+The course owns task sampling, reproducible comparisons, scoring, control checks and release reasoning. Generative AI owns how a language assistant is built, Agentic Design Patterns owns workflow architecture, Knowledge Graphs owns representation and querying, Software Testing owns general test design, Statistics owns inference foundations, Observability owns telemetry engineering, and Verification, Validation & Accreditation owns the broader assurance framework. The course applies those skills to this system without adding peer-course prerequisites.
+
+## Preparation by stage
+
+| First used | Learner can do | Preparation |
+| --- | --- | --- |
+| `start-with-use` | Read a fraction and identify an input, output and decision in a short story | Required entry skills. Explain intended use in the opening. |
+| `define-the-contract` | Separate a specification check from evidence for intended use | Optional refresher in VV&A [Intended use](../src/courses/verification-validation-accreditation/content/foundations.js), `verification-validation-accreditation/intended-use`. |
+| `build-task-suites` | Partition cases and include conditions at the edges of a rule | Optional Software Testing refresher `software-testing-quality-engineering/partitions-boundaries`. |
+| `score-classification` | Form a prediction-versus-reference table and reason about class prevalence | Optional AI & Machine Learning refresher `ai-ml/foundations-sup-eval`. The lesson refreshes the four cells locally. |
+| `measure-retrieval` | Read a ranked list of passages and identify a revision | Optional Generative AI refresher `generative-ai-agentic-systems/ranking-and-retrieval`. |
+| `read-agent-traces` | Read a run identifier, parent-child links and event status | Optional Observability and Agentic Design Patterns refreshers `observability-reliability-engineering/traces-and-dependencies` and `agentic-design-patterns-workflow-engineering/trace-and-evaluate`. |
+| `verify-tool-boundaries` | Trace a decision that requires a named role and approval | Optional Agentic Design Patterns refresher `agentic-design-patterns-workflow-engineering/approval-and-isolation`. |
+| `estimate-and-compare` | Distinguish repeated measurements from independent cases and interpret interval coverage across samples | Local bridge `prepare-comparisons` before the lab and optional Statistics refresher `probability-statistics-data-analysis/confidence-intervals`. |
+
+## Inspected sources
+
+Accessed 11 December 2026. Each source supplies a method or teaching scope. The station data, numeric examples and release thresholds are original teaching fixtures.
+
+- **Curricular anchor A.** Stanford University, *CS 329T Trustworthy Machine Learning: Building and Evaluating Agentic Systems*, Fall 2025. Inspected weeks 1–6, midterm feedback, multimodal session and project fair. The flow from grounding through goals, plans and actions, then judging with and without a reference, informs the applied sequence. [Schedule and syllabus](https://web.stanford.edu/class/cs329t/syllabus.html)
+- **Curricular anchor B.** UC Berkeley RDI, Dawn Song and Xinyun Chen, *CS 294/194-196 Large Language Model Agents*, Fall 2024. Inspected course-description topics and dated syllabus from reasoning, knowledge assistants and compound systems through enterprise workflows, agent measurement and trustworthy agents. Its project work and enterprise tasks support scoped workflow completion and evaluation beyond a single answer. [Course description and syllabus](https://rdi.berkeley.edu/llm-agents/f24)
+- National Institute of Standards and Technology (NIST), *Artificial Intelligence Risk Management Framework 1.0*, NIST AI 100-1, 2023, §3 and Tables 1–4. Intended use, roles, test evidence, limits and monitoring. [AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)
+- Chandler Autio et al., NIST, *Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile*, NIST AI 600-1, 2024, §2 confabulation, Measure 2.3 and 2.5, Appendix A.1.4. Citation review, evidence provenance, pre-deployment test limits and governance. [Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1)
+- Percy Liang et al., *Holistic Evaluation of Language Models*, TMLR, 2023, abstract and scenarios/metrics design. Coverage gaps and multi-metric reporting. [HELM v2](https://arxiv.org/abs/2211.09110v2)
+- Christopher D. Manning, Prabhakar Raghavan and Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008, Chapter 8, pp. 151–175. Test collections, precision and recall, ranks and assessor agreement. [Chapter 8](https://nlp.stanford.edu/IR-book/html/htmledition/information-retrieval-system-evaluation-1.html)
+- Chuan Guo, Geoff Pleiss, Yu Sun and Kilian Q. Weinberger, *On Calibration of Modern Neural Networks*, ICML 2017, pp. 1321–1330, §2. Reliability diagrams and the distinction between confidence and measured correctness. [Paper](https://proceedings.mlr.press/v70/guo17a.html)
+- Sewon Min et al., *FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation*, EMNLP 2023, §2. Atomic claim evaluation motivates the local rubric. [Paper](https://aclanthology.org/2023.emnlp-main.741/)
+- Lianmin Zheng et al., *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*, NeurIPS Datasets and Benchmarks 2023, §3, version 4. Position, verbosity and self-enhancement biases. [Paper v4](https://arxiv.org/abs/2306.05685v4)
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, §7.2.4.1. Wilson score interval for a proportion. [Confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+- Statsmodels developers, *McNemar test of homogeneity*, exact binomial option. The local witness independently enumerates the binomial tail. [McNemar reference](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html)
+- OpenTelemetry authors, *Traces*, sections Traces and Spans. Trace and span structure for observable events. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/)
+
+## Coverage map
+
+| Approved scope | Destination |
+| --- | --- |
+| Evaluation fundamentals, verification and validation, intended use and operational requirements | `start-with-use`, `define-the-contract` |
+| Dataset design, representative tasks, coverage, ground truth and reference answers | `build-task-suites`, `write-reference-answers` |
+| Model, classification and generation metrics | `score-classification`, `score-generated-answers` |
+| Calibration and uncertainty | `calibrate-confidence`, `prepare-comparisons`, `estimate-and-compare` |
+| Factual accuracy, grounding, hallucinations and citation correctness | `score-generated-answers`, `audit-claims-and-citations` |
+| Retrieval evaluation | `measure-retrieval` |
+| Tool-use accuracy, agent task completion, multi-step workflow, trajectory and execution trace analysis | `read-agent-traces`, `verify-tool-boundaries` |
+| Human evaluation, language-model judging and inter-rater agreement | `design-human-review`, `measure-rater-agreement`, `audit-model-judges` |
+| Statistical comparison, nondeterminism, repeated trials, confidence intervals and significance | `prepare-comparisons`, `repeat-under-controlled-conditions`, `estimate-and-compare` |
+| Robustness, distribution shift, defensive adversarial testing, prompt injection resistance, safety and permission boundaries | `verify-tool-boundaries`, `test-shift-and-controls` |
+| Regression, evaluation-driven development, continuous evaluation and AI observability | `test-shift-and-controls`, `version-and-monitor` |
+| Cost, accuracy and latency trade-offs, model and agent version management | `version-and-monitor`, `decide-with-release-evidence` |
+| Assurance cases, release evidence, oversight and residual risk | `decide-with-release-evidence`, capstone |
+
+| Anchor schedule or outline topics | Destination and boundary |
+| --- | --- |
+| Stanford week 1, Berkeley description and 30 Sep · language models, prompting, fine-tuning, grounding and retrieval | `start-with-use` and `follow-the-evidence` for local evaluation scope. Model training and prompt design practice belong to published AI courses. |
+| Stanford week 2 and week 4, Berkeley 9–23 Sep · reasoning, agent architectures and frameworks, goals, plans, actions | `follow-the-evidence`, `read-agent-traces`, `verify-tool-boundaries`. Read externally observable events. Framework implementation belongs to Agentic Design Patterns. |
+| Stanford week 3, feedback weeks and project fair, Berkeley assignment structure · project proposals and iterative work | `build-task-suites`, `version-and-monitor` and the station capstone. |
+| Stanford week 4, Berkeley 14–21 Oct and 25 Nov · judging with and without reference answers, software and enterprise tasks, benchmarks and capability measurement | `write-reference-answers`, `design-human-review`, `audit-model-judges`, `read-agent-traces`. The local bounded station workflow replaces platform-specific benchmarks. |
+| Stanford week 5–6, Berkeley 7 and 28 Oct · data curation, deep model internals, optimisation and multi-stage reasoning | `build-task-suites`, `repeat-under-controlled-conditions`, `version-and-monitor`. Optimiser internals and training agents belong to adjacent courses. |
+| Stanford 30 Oct, Berkeley 18 Nov and 2 Dec · guardrails, privacy, safety and trustworthy agents | `verify-tool-boundaries`, `test-shift-and-controls`, `decide-with-release-evidence`. Use labelled inert records and expected decisions. |
+| Stanford 13 Nov, Berkeley 4 Nov and description · multimodal agents, robotics, scientific and medical applications | Deferred. First establish evaluation methods for the station's document inputs and bounded record review. |
+| Berkeley description · human-agent interaction, personalisation, alignment and multi-agent collaboration | `design-human-review`, `read-agent-traces`, `decide-with-release-evidence`. Personalisation and alignment training are deferred. |
+| Stanford and Berkeley · offensive adversarial methods | Excluded. |
+
+## Prerequisite-first outline
+
+Each unit starts with a six-minute explanation-only reading and ends with a review linking questions to practice. Technical lessons are 14–18 minutes including the example and practice. Unit reviews allow six minutes each and the capstone allows 35. The manifest estimate will sum these values. Follow table order. Every first practice lesson points to its unit opening.
+
+| Stage and unit | Lesson ID | Opening problem, preparation and outcome | Media |
+| --- | --- | --- | --- |
+| Foundations · Define evidence | `start-with-use` | A plausible station answer cites an old limit. Define intended use and evidence before making any measurement. | Station evidence chain figure |
+| | `define-the-contract` | With intended use established, distinguish a required role check from evidence that an engineer can review a note. Write observable requirements. | — |
+| | `build-task-suites` | A suite of easy lookups misses old and missing documents. Partition tasks by document family and condition, freeze test records and distinguish coverage from support. | — |
+| | `write-reference-answers` | Two valid answers use different words. Define allowed answers, missing/ambiguous evidence, adjudication and source provenance after designing the split. | — |
+| Foundations · Score outputs | `read-a-score` | One percentage hides answer errors and extra review. Introduce denominators, positive outcomes and support. | — |
+| | `score-classification` | Decide which requests need review. Use the opening and task references to build a confusion matrix and calculate precision, recall, F1 and accuracy by slice. | Classification dashboard |
+| | `score-generated-answers` | A paraphrase is right and a close-looking value is wrong. Contrast exact match, token overlap, required facets and factual errors. | — |
+| | `calibrate-confidence` | The assistant sounds sure about a bad answer. With labelled outcomes, read confidence bins and separate answer rate from error among answered cases. | Calibration lab |
+| Applied · Follow evidence and authority | `follow-the-evidence` | A plausible result may have failed at the search, claim or approval step. Name retrieval, grounding and observable traces. | — |
+| | `measure-retrieval` | A useful passage ranks too low. With document versions and relevant passage labels, calculate precision, recall and reciprocal rank at a cutoff. | Retrieval and grounding lab |
+| | `audit-claims-and-citations` | A real citation backs only part of a response. Split claims and check support, citation attachment, completeness and conflicting history. | Retrieval and grounding lab |
+| | `read-agent-traces` | A note exists, but a reviewer checked the previous revision. Follow events and define workflow completion alongside per-step accuracy. | Trace inspection lab |
+| | `verify-tool-boundaries` | A found record has a trust label for evidence only. Check tool and argument accuracy, human authority, matching revision, denied calls and observed effects. | Trace inspection lab |
+| Applied · Compare evaluator judgement | `separate-judgement-and-truth` | Two engineers disagree on support. Define rubrics, independent ratings and adjudication. | — |
+| | `design-human-review` | Raters see the model name or use different document versions. Prepare an independent rubric and record ambiguous or unresolved decisions. | — |
+| | `measure-rater-agreement` | Most ratings agree because most cases are easy. Calculate raw agreement and Cohen's kappa on matched ratings. | Rater comparison lab |
+| | `audit-model-judges` | A judge changes preference when answers swap places. Compare with adjudicated human ratings and route disagreement or critical decisions for review. | Rater comparison lab |
+| Advanced · Compare releases under variation | `prepare-comparisons` | Ten runs of one task are easily mistaken for ten tests. Introduce pairing, the experimental unit, uncertainty and discordance before inference. | Pair table figure |
+| | `repeat-under-controlled-conditions` | Runs of the same task differ. Record conditions and run labels, distinguish per-attempt and all-run success, and report per-task stability. | Experiment lab |
+| | `estimate-and-compare` | A candidate gains four tasks on net. Use a Wilson interval for one rate and an exact paired test on discordant independent tasks. | Experiment lab |
+| | `test-shift-and-controls` | New document families and different handling of evidence affect results. Compare slices and verify a permission decision with inert fixtures. | — |
+| Advanced · Make and revisit the release decision | `assemble-release-evidence` | An aggregate improved while a critical control failed. Introduce gates, residual risk, scope and owner. | Release decision figure |
+| | `version-and-monitor` | A parser or corpus change alters output with unchanged weights. Pin versions, make failure cases regression tests and monitor sampled traces with baselines. | — |
+| | `decide-with-release-evidence` | A faster candidate trades cost, quality and control evidence. Apply hard and quantitative gates, record alternatives and write an oversight and rollback plan. | Release decision lab |
+
+## Labs and independent witnesses
+
+The browser displays exact counts and labelled units beside any visual. Preserve empty and missing observations as explicit states. Stable version labels, fixed rows and recorded run indices make the same comparisons reproducible. UI defaults are representative cases, with reset available through the shared lab card. The separate Batch 18 design session will supply integration visual guidance before media finalisation.
+
+| Lab | Default witness and useful limit |
+| --- | --- |
+| Classification | The 100-task threshold cell counts are 32 true positives, 8 false negatives, 4 false positives and 56 true negatives. Precision, recall, F1 and accuracy are 32/36, 32/40, 64/76 and 88/100. Compare a threshold with no positive predictions and an empty slice. |
+| Calibration | Two score bins of five contain two positives at score 0.4 and four at 0.8. Both have zero bin gap. At an answer cutoff of 0.6, coverage is 5/10 and answered error 1/5. Empty answered subset gives an undefined error rate. These are two tiny constructed bins. |
+| Retrieval and grounding | Ranked references are older R-17 rev 2, a distractor, current R-17 rev 3 and I-4 rev 1. The last two are the relevant evidence. At cutoff 3, precision is 1/3, recall is 1/2 and reciprocal rank is 1/3. The first two results give zero of the known relevant passages. A question with an empty known reference set has undefined recall. A claim can cite an existing older source and still lack current support. |
+| Trace inspection | Compare-approved note r2 yields one allowed simulated record with a human approval for r2. Human approval for r1 leaves the r2 request denied and completion false. Missing events leave trace evidence incomplete. A denied proposal with no recorded effect remains distinct from an approved completion. |
+| Raters | Binary matched counts are 3 both supported, 1 A only, 2 B only, 4 both lack support. Agreement 7/10 and chance agreement 0.5 give Cohen's kappa 0.4. No matched rows or complete prevalence in one shared category leaves kappa undefined. |
+| Experiments | Four fixed tasks at three attempt indices have success counts 3, 2, 1, 0, so 6/12 attempt success and 1/4 tasks consistently succeed. Separate paired set has 3 both pass, 6 improve, 2 regress and 1 both fail, so 5/12 baseline, 9/12 candidate and +4/12. Exact two-sided paired p is 74/256. Wilson 95% for 9/12 is about [0.4677, 0.9111]. Zero pairs gives no inferential result. Tied pairs alone give p = 1 with no directional information. |
+| Release | A saved candidate that improves quality and cost can still fail a single observed permission violation. An otherwise qualifying candidate with incomplete trace evidence must hold. Passing recorded gates makes a candidate eligible for named human review. |
+
+The following standalone Python 3 witness uses arithmetic, enumeration and no course implementation or third-party packages. The focused Node tests will assert the corresponding fixed inputs and rate tolerances.
+
+```python
+from itertools import product
+from math import sqrt
+
+tp, fn, fp, tn = 32, 8, 4, 56
+print(tp/(tp+fp), tp/(tp+fn), 2*tp/(2*tp+fn+fp), (tp+tn)/100)
+ranking, relevant = ['R17.2', 'N14.1', 'R17.3', 'I4.1'], {'R17.3', 'I4.1'}
+hits = [i for i, ref in enumerate(ranking[:3], 1) if ref in relevant]
+print(len(hits)/3, len(hits)/len(relevant), 1/hits[0])
+scores, truth = [.4]*5 + [.8]*5, [1,1,0,0,0,1,1,1,1,0]
+answered = [y for x, y in zip(scores, truth) if x >= .6]
+print(len(answered)/len(scores), answered.count(0)/len(answered))
+p_o, p_e = 7/10, (4/10)*(5/10) + (6/10)*(5/10)
+print((p_o-p_e)/(1-p_e))
+patterns = list(product((0, 1), repeat=8))
+print(sum(sum(x) <= 2 or sum(x) >= 6 for x in patterns)/len(patterns))
+n, q, z = 12, 9/12, 1.959963984540054
+d = 1 + z*z/n
+center = (q + z*z/(2*n))/d
+half = z*sqrt(q*(1-q)/n + z*z/(4*n*n))/d
+print(center-half, center+half)
+```
+
+Notation uses TP, FN, FP and TN for counts of classification outcomes, $k$ for a rank cutoff, $p_o$ and $p_e$ for observed and expected rater agreement, $n$ for independent cases, $\hat p$ for a measured proportion, $z$ for the standard normal cutoff and $p$-value for a null-test tail probability. Runtime is in milliseconds. Release cost uses fictional accounting credits per request.
+
+## Assessment and review
+
+Every practice lesson has an original worked example, an exercise with a revealed answer and a scored knowledge check. The six cumulative unit reviews link back to lessons. The capstone asks learners to attach a run manifest, scored evidence, a trace disposition, uncertainty statement and an oversight decision for a station candidate. A learned score measures the closed questions on that assessment.
+
+Plan authored by Codex as implementation fallback. Separate visual direction and independent technical and instructional review are integration handoffs. Human subject-matter expert approval of any live system or engineering threshold is outside the evidence of this course.
+
+## Future candidates and exclusions
+
+Future candidates include multimodal and time-series evidence, live calibration drift studies, real user studies and hierarchical interval methods. These need more data, different protocols or another scope. Excluded topics are exploit or attack replication, prompt payload construction, control evasion, intrusion and autonomous offensive workflows.
