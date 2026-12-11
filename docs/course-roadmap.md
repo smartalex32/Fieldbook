@@ -123,19 +123,19 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 
 ## Future technical course backlog
 
-The entries below reserve course IDs and record scope for the 90-course expansion. Batch 15 is registered. Batches 16, 17 and 18 are authorized to proceed in sequence. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples or scope boundaries. Reserved courses are candidates for further study until they are registered.
+The entries below reserve course IDs and record scope for the 90-course expansion. Batches 15 and 16 are registered on the expansion branch. Batches 17 and 18 are authorized to proceed in sequence. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples or scope boundaries. Reserved courses are candidates for further study until they are registered.
 
 | Catalog reconciliation | Courses |
 | --- | ---: |
 | Registered at the end of Batch 14 | 70 |
 | Registered in Batch 15 | 5 |
 | **Registered after Batch 15** | **75** |
-| Registered on the Batch 16 integration branch | 1 |
-| **Currently registered on the expansion branch** | **76** |
-| Remaining reserved courses in Batches 16–18 | 14 |
+| Registered on the Batch 16 integration branch | 5 |
+| **Currently registered on the expansion branch** | **80** |
+| Remaining reserved courses in Batches 17–18 | 10 |
 | Target after Batch 18 registration | **90** |
 
-The [registry](../src/courses.js) contains the five Batch 15 courses and the first Batch 16 course. The [catalog listings](../src/catalog/planned.js) retain the remaining reservations.
+The [registry](../src/courses.js) contains all five courses from each of Batches 15 and 16. The [catalog listings](../src/catalog/planned.js) retain the remaining reservations.
 
 ### Batch 15 — Advanced Sensing & Networks
 
@@ -155,10 +155,10 @@ Development started on the 75-course baseline. See the [Batch 16 preflight](batc
 
 | Proposed ID | Course | Recommended discipline | Recommended entry skills | Preliminary scope | Dependencies (course IDs) | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `space-mission-operations-ground-systems` | Space Mission Operations & Ground Systems | Space Systems & Orbital Mechanics | Orbital geometry, links and telemetry, basic scheduling and systems thinking | Mission lifecycles, telemetry, tracking and command, ground stations, contact scheduling, mission planning, health monitoring, anomaly management and operational simulation | `orbital-mechanics-space-systems`, `communications-engineering`, `systems-engineering`, `modeling-simulation`, `spacecraft-systems-engineering` | Authorized · in development |
-| `spacecraft-systems-engineering` | Spacecraft Systems Engineering | Space Systems & Orbital Mechanics | Mechanics, electrical and thermal fundamentals, feedback and systems budgets | Spacecraft structures, power, thermal management, avionics, attitude control, propulsion fundamentals, payload integration and coupled subsystem budgets | `systems-engineering`, `orbital-mechanics-space-systems`, `electrical-engineering-fundamentals`, `guidance-navigation-control`, `mechanical-engineering-materials-science` | Authorized · in development |
-| `space-environment-space-weather` | Space Environment & Space Weather | Space Systems & Orbital Mechanics | Orbital mechanics, fields and particle motion, and elementary materials behaviour | Solar activity, magnetospheres and radiation belts, atmospheric drag, spacecraft charging, orbital debris, environmental effects and materials degradation | `orbital-mechanics-space-systems`, `physics-for-engineers`, `rf-electromagnetic-engineering`, `mechanical-engineering-materials-science` | Authorized · in development |
-| `edge-computing-iot-architecture` | Edge Computing & IoT Architecture | Computer Systems, Embedded & Networking | Networking, embedded I/O, distributed state and basic inference | Edge processing, constrained devices and gateways, sensor networks, local inference and edge AI, disconnected operation, synchronization and hybrid edge/cloud design | `infrastructure-cloud-architecture`, `emb`, `distributed-systems`, `computer-networking`, `ai-ml`, `messaging-protocols-event-driven-architecture` | Authorized · in development |
+| `space-mission-operations-ground-systems` | [Space Mission Operations & Ground Systems](space-mission-operations-ground-systems-course-plan.md) | Space Systems & Orbital Mechanics | Orbital geometry, links and telemetry, basic scheduling and systems thinking | Mission lifecycles, telemetry, tracking and command, ground stations, contact scheduling, mission planning, health monitoring, anomaly management and operational simulation | `orbital-mechanics-space-systems`, `communications-engineering`, `systems-engineering`, `modeling-simulation`, `spacecraft-systems-engineering` | Registered on the Batch 16 integration branch · independent AI review in progress · human SME pending |
+| `spacecraft-systems-engineering` | [Spacecraft Systems Engineering](spacecraft-systems-engineering-course-plan.md) | Space Systems & Orbital Mechanics | Mechanics, electrical and thermal fundamentals, feedback and systems budgets | Spacecraft structures, power, thermal management, avionics, attitude control, propulsion fundamentals, payload integration and coupled subsystem budgets | `systems-engineering`, `orbital-mechanics-space-systems`, `electrical-engineering-fundamentals`, `guidance-navigation-control`, `mechanical-engineering-materials-science` | Registered on the Batch 16 integration branch · independent AI review in progress · human SME pending |
+| `space-environment-space-weather` | [Space Environment & Space Weather](space-environment-space-weather-course-plan.md) | Space Systems & Orbital Mechanics | Orbital mechanics, fields and particle motion, and elementary materials behaviour | Solar activity, magnetospheres and radiation belts, atmospheric drag, spacecraft charging, orbital debris, environmental effects and materials degradation | `orbital-mechanics-space-systems`, `physics-for-engineers`, `rf-electromagnetic-engineering`, `mechanical-engineering-materials-science` | Registered on the Batch 16 integration branch · independent AI review in progress · human SME pending |
+| `edge-computing-iot-architecture` | [Edge Computing & IoT Architecture](edge-computing-iot-architecture-course-plan.md) | Computer Systems, Embedded & Networking | Networking, embedded I/O, distributed state and basic inference | Edge processing, constrained devices and gateways, sensor networks, local inference and edge AI, disconnected operation, synchronization and hybrid edge/cloud design | `infrastructure-cloud-architecture`, `emb`, `distributed-systems`, `computer-networking`, `ai-ml`, `messaging-protocols-event-driven-architecture` | Registered on the Batch 16 integration branch · independent AI review in progress · human SME pending |
 | `agentic-design-patterns-workflow-engineering` | [Agentic Design Patterns & Workflow Engineering](agentic-design-patterns-workflow-engineering-course-plan.md) | Artificial Intelligence & Data Systems | Tool-using agents, interface contracts and distributed failure handling | Orchestrator–worker, planner–executor, routing, evaluator–optimizer, blackboard and hierarchical patterns, durable execution, context and tool contracts, checkpointing, provider fallback and recovery | `generative-ai-agentic-systems`, `software-architecture-system-design`, `software-design-patterns`, `distributed-systems`, `observability-reliability-engineering` | Registered on the Batch 16 integration branch · independent AI review addressed · human SME pending |
 
 ### Batch 17 — Advanced Physical Engineering

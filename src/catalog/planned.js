@@ -43,27 +43,6 @@ export const plannedCourses = [
     summary: 'Design measurement chains and evaluate calibration, traceability and uncertainty.',
   },
   {
-    id: 'spacecraft-systems-engineering',
-    title: 'Spacecraft Systems Engineering',
-    discipline: 'space-systems',
-    status: 'In development',
-    summary: 'Connect spacecraft power, thermal, structural and avionics budgets to vehicle and payload requirements.',
-  },
-  {
-    id: 'space-mission-operations-ground-systems',
-    title: 'Space Mission Operations & Ground Systems',
-    discipline: 'space-systems',
-    status: 'In development',
-    summary: 'Plan ground contacts and routine operations, interpret telemetry and respond to anomalies.',
-  },
-  {
-    id: 'space-environment-space-weather',
-    title: 'Space Environment & Space Weather',
-    discipline: 'space-systems',
-    status: 'In development',
-    summary: 'Study how solar activity, radiation, atmospheric drag and debris affect spacecraft.',
-  },
-  {
     id: 'satellite-navigation-precision-timing',
     title: 'Satellite Navigation & Precision Timing',
     discipline: 'space-systems',
@@ -90,12 +69,5 @@ export const plannedCourses = [
     discipline: 'ai-data',
     status: 'Planned',
     summary: 'Design representative evaluations for AI systems and use test results to assess reliability across releases.',
-  },
-  {
-    id: 'edge-computing-iot-architecture',
-    title: 'Edge Computing & IoT Architecture',
-    discipline: 'computer-systems-networking',
-    status: 'In development',
-    summary: 'Place workloads across devices, gateways and cloud services, and manage synchronization during interruptions.',
   },
 ];

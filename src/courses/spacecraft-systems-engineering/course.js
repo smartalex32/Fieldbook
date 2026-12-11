@@ -95,7 +95,7 @@ export default {
       'Trace a science need to spacecraft requirements, modes and subsystem interfaces.',
       'Calculate and check mass, power, thermal, pointing and data estimates under stated assumptions.',
       'Compare launch, propulsion, integration and dependability choices using evidence matched to each requirement.',
-      'Recommend a feasible Larkspur Concept concept and document which assumptions or measurements could change the decision.',
+      'Recommend a feasible Larkspur Concept design and document which assumptions or measurements could change the decision.',
     ],
   },
   curriculum,

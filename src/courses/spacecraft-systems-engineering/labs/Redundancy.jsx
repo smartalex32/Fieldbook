@@ -14,7 +14,7 @@ export default function Redundancy() {
   const [commonRate, setCommon] = useState(1);
   const [selected, setSelected] = useState('1');
   const model = (scheme, time) => redundancyModel({
-    years: time, commonCauseFitsPerHour: commonRate * 1e-6,
+    years: time, commonCauseRatePerHour: commonRate * 1e-6,
     functions: [{ units: scheme.units, needed: scheme.needed, failureRatePerHour: rate * 1e-6 }],
   });
   const results = schemes.map(scheme => model(scheme, years));

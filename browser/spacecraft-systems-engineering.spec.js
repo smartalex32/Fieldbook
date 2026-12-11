@@ -26,6 +26,15 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await expect(requested).toHaveValue('30');
   });
 
+  test('the displayed shared-path survival reflects the common-cause rate', async ({ page }) => {
+    const lab = await openLab(page, 'reliability-and-redundancy');
+    const rate = lab.getByRole('slider', { name: 'Common-cause failure rate' });
+    const survival = lab.locator('dl div').filter({ hasText: 'Shared path survival' }).locator('dd');
+    await expect(survival).toHaveText('95.7%');
+    await rate.press('Home');
+    await expect(survival).toHaveText('100.0%');
+  });
+
   test('the coupled trade reflects array, battery and contact effects in the same budget', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
