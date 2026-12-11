@@ -31,7 +31,7 @@ export const orientation = [
     example: ['Three statements about a dense pass', 'Synthetic observation record. A demo instrument reports 4 × 10⁻¹² kg/m³ at 450 km at 12:00 UTC. An empirical model predicts 3 × 10⁻¹² kg/m³ for the same hour. The team selects 6 × 10⁻¹² kg/m³ as a sizing case by applying a factor of two to the model. The observation remains the datum available to check the prediction.'],
     practice: [['A model gives an orbit life of 4 years. The team sets a 5-year disposal limit. How should the team label the 5-year value?', 'Label it as a requirement or decision threshold. The four-year value is the model result and needs its inputs and uncertainty.']],
     check: ['What information makes a model estimate reproducible?', ['Version, input values and assumptions', 'Decision threshold and responsible team', 'Instrument name and calibration date'], 0, 'Another analyst needs to run the same model under the same conditions.'],
-    sources: [standard('§§7.2, 9.3 and 10.2')], 
+    sources: [standard('§§7.2, 9.3 and 10.2')],
   }),
 ];
 
