@@ -157,7 +157,7 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 - Object Management Group. *Data Distribution Service (DDS) 1.4* (2015), §2.2.3. Inspected for the Messaging course. [Specification](https://www.omg.org/spec/DDS/1.4/)
 - OPC Foundation. *OPC UA Part 1: Overview and Concepts* and *Part 14: PubSub*, version 1.05.06. Contents inspected. [Part 1](https://reference.opcfoundation.org/specs/OPC-10000-1/1) · [Part 14](https://reference.opcfoundation.org/specs/OPC-10000-14/1)
 - ISA. *ISA/IEC 62443 Series of Standards* overview. Inspected. [Overview](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards)
-- ETSI Multi-access Edge Computing (MEC) technical committee overview. Inspected. [ETSI MEC](https://www.etsi.org/technologies/multi-access-edge-computing)
+- ETSI Multi-access Edge Computing (MEC) technical committee overview. Inspected. [ETSI MEC](https://www.etsi.org/technical-groups/mec/)
 - LoRa Alliance. *About LoRaWAN*. Inspected: unlicensed bands, star-of-stars topology. [About LoRaWAN](https://lora-alliance.org/about-lorawan/)
 
 ### Papers
