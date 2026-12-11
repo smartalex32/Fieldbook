@@ -70,7 +70,8 @@ export function PacketLab({ initialPreset, initialSequence }) {
       ['Decoded packet size', header.packetOctets + ' octets'], ['Sequence gaps', gaps.missing + ' missing under ordered delivery'],
     ]} /> : <p role="status">{header.error}</p>}
     <p className="lab-caption">Observed counter example: {counts.join(' → ')}. {gaps.gaps.map(gap =>
-      gap.repeated ? 'Repeated ' + gap.after + '.' : gap.missing + ' absent after ' + gap.after + '.').join(' ') || 'No gaps or repeats.'} This only decodes the primary header. A field value alone cannot establish completeness or a loss cause.</p>
+      gap.repeated ? 'Repeated ' + gap.after + '.' : gap.reordered ? 'Out-of-order or ambiguous count after ' + gap.after + '.' :
+        gap.missing + ' absent after ' + gap.after + '.').join(' ') || 'No gaps or repeats.'} This replay treats backward jumps less than half the counter range as possible reordering. A field value alone cannot establish completeness or a loss cause.</p>
     <Ledger label="Inspect decoded fields" columns={['Field', 'Value']} rows={fields} />
   </div>;
 }

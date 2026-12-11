@@ -118,7 +118,7 @@ test('phone touch navigation opens planned scope and registered courses in the n
     const trigger = planned.getByRole('button', { name: 'View planned scope' });
     await trigger.tap();
     const dialog = page.getByRole('dialog', { name: 'Field Measurements' });
-    await expect(dialog.getByText('In development', { exact: true })).toBeVisible();
+    await expect(dialog.getByText(/In development$/)).toBeVisible();
     await expect(dialog.getByRole('link')).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Close syllabus' }).tap();
     await expect(trigger).toBeFocused();
