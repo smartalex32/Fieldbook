@@ -88,8 +88,19 @@ export function checkLabAcceptance(courseId) {
                 await reset.press('Enter');
                 await expect(select).toHaveValue(initial);
               }
-              const details = lab.locator('details > summary').first();
-              if (await details.count() && !await details.evaluate(summary => summary.parentElement.open)) await details.press('Enter');
+              for (const details of await lab.locator('details').all()) {
+                if (!await details.evaluate(element => element.open)) await details.locator('summary').first().press('Enter');
+                await expect(details).toHaveJSProperty('open', true);
+              }
+              for (const region of await lab.getByRole('region').all()) {
+                const overflows = await region.evaluate(element => element.scrollWidth > element.clientWidth);
+                if (overflows && await region.getByRole('table').count()) {
+                  await region.press('End');
+                  await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+                  await region.press('Home');
+                  await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBe(0);
+                }
+              }
               await expectNoOverflow(page, width);
             });
           }
