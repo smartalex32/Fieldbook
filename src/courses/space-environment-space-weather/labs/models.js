@@ -32,7 +32,6 @@ export const SPECIES = Object.freeze({
 });
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const finite = (value, fallback = 0) => (Number.isFinite(value) ? value : fallback);
 const deg = Math.PI / 180;
 
 // ---------------------------------------------------------------------------
@@ -44,8 +43,9 @@ export const eVToJoule = energyEv => energyEv * q0;
 /** Relativistic kinematics for kinetic energy `energyEv` and rest mass `mass` (kg). */
 export function kinematics(energyEv, mass) {
   const restEnergy = mass * c * c;
-  const gamma = 1 + eVToJoule(Math.max(0, energyEv)) / restEnergy;
-  const beta = Math.sqrt(Math.max(0, 1 - 1 / (gamma * gamma)));
+  const kineticRatio = eVToJoule(Math.max(0, energyEv)) / restEnergy;
+  const gamma = 1 + kineticRatio;
+  const beta = Math.sqrt(kineticRatio * (kineticRatio + 2)) / gamma;
   const speed = beta * c;
   const momentum = gamma * mass * speed;
   return { gamma, beta, speed, momentum };
@@ -181,7 +181,7 @@ export function traceParticle({
 }) {
   const { mass, charge } = SPECIES[species];
   const { gamma, speed } = kinematics(energyEv, mass);
-  const pitch = clamp(pitchDeg, 1, 90) * deg;
+  const pitch = clamp(pitchDeg, 0, 90) * deg;
   const u = gamma * speed;
   const fieldAt = mode === 'uniform'
     ? () => [0, 0, fieldT]
@@ -193,7 +193,7 @@ export function traceParticle({
     : u * mass * Math.sin(pitch) / (Math.abs(charge) * dipoleMagnitude(L, 0));
   let position = mode === 'uniform' ? [0, 0, 0] : [L * RE - Math.sign(charge) * equatorialRadius, 0, 0];
   let momentumPerMass = [0, u * Math.sin(pitch), u * Math.cos(pitch)];
-  const raw = [];
+  const raw = [[0, ...position]];
   let time = 0; let steps = 0; let maxLatitude = 0; let longitude = 0;
   let previousAngle = 0; let lost = false;
   const uniformEnd = gyrations * 2 * Math.PI * gamma * mass / (Math.abs(charge) * fieldT);
@@ -207,8 +207,9 @@ export function traceParticle({
   const dt = 2 * Math.PI * gamma * mass / (Math.abs(charge) * strongest) / stepsPerGyration;
   while (steps < maxSteps) {
     const field = fieldAt(position);
-    ({ position, momentumPerMass } = borisStep(position, momentumPerMass, charge, mass, field, dt));
-    time += dt; steps += 1;
+    const stepTime = mode === 'uniform' ? Math.min(dt, uniformEnd - time) : dt;
+    ({ position, momentumPerMass } = borisStep(position, momentumPerMass, charge, mass, field, stepTime));
+    time += stepTime; steps += 1;
     raw.push([time, position[0], position[1], position[2]]);
     if (mode === 'uniform') {
       if (time >= uniformEnd) break;
@@ -225,8 +226,8 @@ export function traceParticle({
     if (Math.abs(longitude) >= 2 * Math.PI) break;
     if (time > 1.5 * driftEstimate && driftEstimate > 0) break;
   }
-  const stride = Math.max(1, Math.ceil(raw.length / maxPoints));
-  const points = raw.filter((_, index) => index % stride === 0 || index === raw.length - 1);
+  const count = Math.min(raw.length, Math.max(2, maxPoints));
+  const points = Array.from({ length: count }, (_, index) => raw[Math.round(index * (raw.length - 1) / (count - 1))]);
   const finalU = Math.hypot(...momentumPerMass);
   const measuredDriftPeriod = mode === 'dipole' && Math.abs(longitude) > 0.05
     ? 2 * Math.PI * time / Math.abs(longitude) : null;
@@ -237,7 +238,7 @@ export function traceParticle({
     // Positive longitude change is eastward (counter-clockwise viewed from north).
     driftDirection: longitude > 0 ? 'east' : 'west',
     measuredDriftPeriod,
-    relativeSpeedChange: Math.abs(finalU - u) / u,
+    relativeSpeedChange: u === 0 ? 0 : Math.abs(finalU - u) / u,
   };
 }
 
@@ -416,7 +417,7 @@ const SECONDS_PER_YEAR = 365.25 * 86400;
  */
 export function orbitalLifetime({
   startKm = 450, endKm = 150, ballisticCoefficient = 75.8, f107 = 140, ap = 15, cycle = null,
-  stepKm = 1, maxYears = 200, densityAt = null,
+  stepKm = 1, maxYears = 200, densityAt = null, densityFactor = 1,
 }) {
   const density = densityAt ?? ((h, f, a) => thermosphereDensity({ altitudeKm: h, f107: f, ap: a }).value);
   const track = [[0, startKm]];
@@ -425,10 +426,14 @@ export function orbitalLifetime({
     const step = Math.min(stepKm, altitude - endKm);
     const mid = altitude - step / 2;
     const activity = cycle ? cycleF107(years, cycle) : f107;
-    const rate = -decayRate({ densityKgM3: density(mid, activity, ap), altitudeKm: mid, ballisticCoefficient });
-    years += step * 1e3 / rate / SECONDS_PER_YEAR;
+    const rate = -decayRate({ densityKgM3: density(mid, activity, ap) * densityFactor, altitudeKm: mid, ballisticCoefficient });
+    const elapsed = step * 1e3 / rate / SECONDS_PER_YEAR;
+    if (years + elapsed > maxYears) {
+      track.push([maxYears, altitude - rate * (maxYears - years) * SECONDS_PER_YEAR / 1e3]);
+      return { years: maxYears, capped: true, track };
+    }
+    years += elapsed;
     altitude -= step;
-    if (years > maxYears) { track.push([maxYears, altitude]); return { years: maxYears, capped: true, track }; }
     track.push([years, altitude]);
   }
   return { years, capped: false, track };
@@ -531,14 +536,14 @@ export const constrainedThermalStress = (modulusPa, cteMismatch, swingK) => modu
 export function internalChargingField({ currentDensity, resistivity, relativePermittivity = 3, seconds }) {
   const tau = CONSTANTS.vacuumPermittivity * relativePermittivity * resistivity;
   const steady = currentDensity * resistivity;
-  return { field: steady * (1 - Math.exp(-seconds / tau)), steady, timeConstant: tau };
+  return { field: -steady * Math.expm1(-seconds / tau), steady, timeConstant: tau };
 }
 
 // ---------------------------------------------------------------------------
 // Debris and meteoroids
 
 /** Probability of at least one impact: P = 1 − exp(−F A t), flux F per m² per year. */
-export const impactProbability = (fluxPerM2Year, areaM2, years) => 1 - Math.exp(-fluxPerM2Year * areaM2 * years);
+export const impactProbability = (fluxPerM2Year, areaM2, years) => -Math.expm1(-fluxPerM2Year * areaM2 * years);
 
 /** Kinetic energy (J) of a sphere of diameter (m) and density (kg/m³) at speed (m/s). */
 export function impactEnergy({ diameterM, densityKgM3 = 2700, speedMs = 10e3 }) {
@@ -625,17 +630,28 @@ export function lifetimeEnsemble({
   const random = mulberry32(seed);
   const count = clamp(Math.round(samples), 1, 1000);
   const years = [];
+  let capped = 0;
   for (let i = 0; i < count; i += 1) {
     const coefficient = Math.max(5, ballisticCoefficient * (1 + coefficientSpread * normal(random)));
     const activity = clamp(f107 * (1 + f107Spread * normal(random)), 65, 250);
     const index = clamp(ap * (1 + apSpread * normal(random)), 0, 240);
     const phase = random();
-    years.push(orbitalLifetime({
+    const sample = orbitalLifetime({
       startKm, ballisticCoefficient: coefficient, f107: activity, ap: index, stepKm, maxYears: 100,
       cycle: cycle ? { phase } : null,
-    }).years);
+    });
+    years.push(sample.years);
+    if (sample.capped) capped += 1;
   }
-  return summarise(years, limitYears, true);
+  return { ...summarise(years, limitYears, true), capped };
 }
 
-export const safe = finite;
+/** Altitude in km interpolated along a lifetime track; returns the endpoint after a run ends. */
+export function altitudeAtYears(track, years) {
+  const next = track.findIndex(([time]) => time >= years);
+  if (next < 0) return track.at(-1)[1];
+  if (next === 0) return track[0][1];
+  const [t0, h0] = track[next - 1];
+  const [t1, h1] = track[next];
+  return h0 + (h1 - h0) * (years - t0) / (t1 - t0);
+}
