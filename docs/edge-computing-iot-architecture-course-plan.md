@@ -371,14 +371,15 @@ All labs share one lazy component (`labs/EdgeLab.jsx`) and one pure model module
 | `filtering` | Any deadband \(D > 0\) | Maximum hold error below \(D\). At least one message per heartbeat interval |
 | `resources` node | 60 s sampling, 300 s uplink, 10,400 mAh usable | Average current 0.138 mA. Life 75,400 h, about 8.6 years |
 | `resources` node | 10 s sampling, 60 s uplink | Average current 0.717 mA. Life about 1.66 years |
-| `resources` gateway | 6 W load, 60 W panel, 3 peak-sun hours, 0.75 derating, 1,200 Wh battery at 50 % depth of discharge | Generation 135 Wh/day, load 144 Wh/day, deficit 9 Wh/day. Autonomy without sun 600 ÷ 144 ≈ 4.2 days |
+| `resources` gateway | 6 W base and modem load, 60 CPU FP32 inferences an hour at 3.22 J, 60 W panel, 3 peak-sun hours, 0.75 derating, 1,200 Wh battery at 50 % depth of discharge | Inference adds 0.054 W. Load 145.3 Wh/day, generation 135 Wh/day, deficit 10.3 Wh/day. Autonomy without sun 600 ÷ 145.3 ≈ 4.1 days |
 | `resources` flash | 2 GB/day, write amplification 3, 30 TB written rating | 5,000 days, about 13.7 years. At 20 GB/day, about 1.37 years |
 | `inference` | 3.5 M parameters, 1.6 G operations | FP32 14 MB, INT8 3.5 MB. CPU FP32 ≈ 805 ms. CPU INT8 ≈ 272 ms. NPU INT8 ≈ 9 ms |
 | `inference` | Weight range [−0.8, 1.2], 8 bits | Scale 2/255 ≈ 0.00784. Maximum rounding error ≤ 0.00392 |
 | `outage` | 12 h outage, 64 MB spool, 2,004.86 B/s arrivals, drop newest | Spool full after 31,922 s ≈ 8.87 h. 22.6 MB lost |
 | `outage` | Same spool, 256 kbit/s restored link | Drain 64 MB at spare rate 29,995 B/s in about 2,134 s. FIFO delivers the last outage reading after about 2,000 s. Priority drain delivers stored readings and alerts within about 5 s |
-| `reconciliation` | Record-level last-writer-wins, no skew | Gateway record wins entirely. The cloud's turbidity flag and 40 readings are lost. Count 10,360 instead of 10,400 |
-| `reconciliation` | CRDT merge | Count 10,400. Flags {icing, sensor-cleaned, turbidity-spike} under add-wins. Offset shows two concurrent values for a domain decision |
+| `reconciliation` | Record-level last-writer-wins, no skew | The cloud's last edit (minute 100) beats the gateway's (minute 95). The field-measured offset, the cleaning flag and 360 readings are lost. Count 10,040 instead of 10,400 |
+| `reconciliation` | Field-level last-writer-wins, gateway clock 60 min fast | Gateway values win every field. Count 10,360 and the cloud's two flags are lost |
+| `reconciliation` | CRDT merge | Count 10,400. Flags {icing, sensor-cleaned, turbidity-spike} under add-wins, because the cloud re-added icing concurrently. Offset keeps +12 and +9 as concurrent values and the domain rule selects the field measurement, +12 mm |
 
 ### Visual direction
 

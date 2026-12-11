@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  affineQuantize, availability, defaultPlacement, drainSeconds, filterSeries, flashLifetime, gatewayPower,
+  hydrograph, inferenceEstimate, latencyComparison, latencyCurve, mergeStrategies, nodeEnergy, ntpOffset,
+  outagePlan, placementPlan, reconcile, sampleWeights, transmissionSeconds,
+} from '../src/courses/edge-computing-iot-architecture/labs/models.js';
+
+const close = (actual, expected, tolerance, label) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${label ?? ''} expected ${expected} ± ${tolerance}, got ${actual}`);
+
+test('latency model matches the hand-calculated crossover and M/M/1 wait', () => {
+  const idle = latencyComparison({ payloadKb: 120, linkKbps: 1000, rttMs: 120, background: 0, localMs: 800, cloudMs: 50 });
+  close(idle.transmit, 0.96, 1e-12, 'transmission');
+  close(idle.remote, 1.13, 1e-12, 'remote');
+  assert.equal(idle.faster, 'local');
+  close(idle.crossoverKbps, 960 / 0.63, 0.1, 'crossover');
+  const busy = latencyComparison({ payloadKb: 120, linkKbps: 1000, rttMs: 120, background: 0.5, localMs: 800, cloudMs: 50 });
+  close(busy.wait, 0.96, 1e-12, 'wait at rho 0.5');
+  close(busy.crossoverKbps, 2 * 960 / 0.63, 0.1, 'busy crossover');
+  // At the crossover rate the two paths take the same time.
+  const at = latencyComparison({ payloadKb: 120, linkKbps: idle.crossoverKbps, rttMs: 120, localMs: 800, cloudMs: 50 });
+  close(at.remote, at.local, 1e-4, 'equal at crossover');
+  // A gateway faster than the round trip alone never loses, so no crossover exists.
+  assert.equal(latencyComparison({ localMs: 100, rttMs: 120 }).crossoverKbps, null);
+  assert.equal(transmissionSeconds(1000, 0), Infinity);
+  assert.equal(latencyComparison({ linkKbps: 0 }).remote, null);
+  assert.ok(latencyCurve({}).every(point => Number.isFinite(point.remote)));
+});
+
+test('placement reports deadlines, offline behaviour and backhaul volume for the basin', () => {
+  const base = placementPlan();
+  const byId = Object.fromEntries(base.rows.map(row => [row.id, row]));
+  assert.equal(byId.trigger.meets, true);
+  assert.equal(byId.trigger.offline, 'continues');
+  assert.equal(byId.smoke.bytesPerDay, 6_336_000);
+  assert.equal(byId.aggregate.offline, 'deferred');
+  assert.equal(byId.forecast.offline, 'stale');
+  const moved = placementPlan({ placement: { ...defaultPlacement, trigger: 'gateway', smoke: 'cloud' } });
+  const movedById = Object.fromEntries(moved.rows.map(row => [row.id, row]));
+  close(movedById.trigger.latency, 6.005, 1e-9, 'trigger via gateway');
+  assert.equal(movedById.trigger.meets, false);
+  assert.equal(movedById.smoke.bytesPerDay, 345_600_000);
+  assert.equal(movedById.smoke.offline, 'waits');
+  close(moved.capacity, 10_800_000_000, 1, 'link capacity per day');
+  close(movedById.smoke.bytesPerDay / moved.capacity, 0.032, 1e-4, 'smoke utilisation');
+  const impossible = placementPlan({ placement: { ...defaultPlacement, forecast: 'gateway', smoke: 'device' } });
+  assert.ok(impossible.rows.filter(row => !row.feasible).length === 2);
+  assert.ok(impossible.rows.every(row => row.feasible || row.reason));
+  const slow = placementPlan({ placement: { ...defaultPlacement, smoke: 'cloud' }, linkKbps: 32 });
+  assert.ok(slow.utilisation > 1, 'a 32 kbit/s link cannot carry raw images');
+  close(placementPlan({ pricePerGb: 8 }).monthlyCost, base.bytesPerDay * 30 / 1e9 * 8, 1e-9, 'monthly cost');
+});
+
+test('filtering bounds deadband error, honours heartbeats and shows mean aggregation hiding the peak', () => {
+  const series = hydrograph();
+  assert.equal(series.length, 1440);
+  assert.deepEqual(series, hydrograph(), 'seeded series is reproducible');
+  const all = filterSeries({ policy: 'all' });
+  assert.equal(all.messages, 1440);
+  assert.equal(all.maxError, 0);
+  for (const deadband of [1, 2, 5, 20, 50]) {
+    const result = filterSeries({ policy: 'deadband', deadband, heartbeat: 60 });
+    assert.ok(result.maxError < deadband, `hold error stays below ${deadband} mm`);
+    assert.ok(result.messages >= 24, 'heartbeat sends at least once an hour');
+    const gaps = result.sent.slice(1).map((item, index) => item.minute - result.sent[index].minute);
+    assert.ok(gaps.every(gap => gap <= 60));
+  }
+  assert.equal(filterSeries({ policy: 'deadband', deadband: 0 }).messages, 1440);
+  const meanOnly = filterSeries({ policy: 'window', window: 15, includeMax: false });
+  const withMax = filterSeries({ policy: 'window', window: 15, includeMax: true });
+  assert.equal(meanOnly.messages, 96);
+  assert.ok(meanOnly.peakError > 10, 'a 15-minute mean understates the peak');
+  assert.equal(withMax.peakError, 0);
+  assert.equal(withMax.bytes, 96 * 40);
+});
+
+test('resource budgets reproduce the node, gateway and flash witnesses', () => {
+  const normal = nodeEnergy();
+  close(normal.average, 0.138, 1e-9, 'average current');
+  close(normal.years, 8.6, 0.01, 'normal life');
+  close(nodeEnergy({ stormShare: 1 }).average, 0.7166667, 1e-6, 'storm current');
+  close(nodeEnergy({ stormShare: 1 }).years, 1.655, 0.01, 'storm life');
+  const mixed = nodeEnergy({ stormShare: 0.25 });
+  close(mixed.average, 0.75 * 0.138 + 0.25 * 0.7166667, 1e-6, 'weighted current');
+  const solar = gatewayPower();
+  close(solar.generationWh, 135, 1e-9, 'generation');
+  close(solar.loadWh, (6 + 3.22 * 60 / 3600) * 24, 1e-9, 'load');
+  close(solar.balanceWh, -10.288, 1e-3, 'deficit');
+  close(solar.autonomyDays, 600 / solar.loadWh, 1e-9, 'autonomy');
+  assert.ok(solar.daysToEmpty > 50);
+  assert.equal(gatewayPower({ panelW: 120 }).daysToEmpty, null);
+  close(flashLifetime().years, 13.7, 0.01, 'flash at 2 GB/day');
+  close(flashLifetime({ writeGbPerDay: 20 }).years, 1.37, 0.01, 'flash at 20 GB/day');
+  assert.equal(flashLifetime({ writeGbPerDay: 0 }).days, null);
+});
+
+test('inference estimates follow the roofline rule and quantization error stays within half a step', () => {
+  const fp32 = inferenceEstimate({ precision: 'fp32', device: 'cpu' });
+  assert.equal(fp32.weightBytes, 14e6);
+  close(fp32.latencyMs, 805, 1e-9, 'CPU FP32');
+  const int8 = inferenceEstimate({ precision: 'int8', device: 'cpu' });
+  assert.equal(int8.weightBytes, 3.5e6);
+  close(int8.latencyMs, 1.6e9 / 6e9 * 1000 + 5, 1e-9, 'CPU INT8');
+  assert.ok(fp32.latencyMs / int8.latencyMs < 4, 'a quarter of the bytes is not a quarter of the time');
+  close(inferenceEstimate({ precision: 'int8', device: 'npu' }).latencyMs, 9, 1e-9, 'NPU INT8');
+  assert.equal(inferenceEstimate({ precision: 'fp32', device: 'npu' }).supported, false);
+  const memoryBound = inferenceEstimate({ precision: 'int8', device: 'npu', parameters: 60e6, operations: 1e9 });
+  assert.equal(memoryBound.bound, 'memory');
+  assert.equal(inferenceEstimate({ parameters: 600e6, precision: 'fp32', memoryBudgetMb: 512 }).fits, false);
+  const q8 = affineQuantize(sampleWeights, 8);
+  close(q8.scale, 2 / 255, 1e-12, 'scale');
+  assert.equal(q8.zero, 102);
+  assert.ok(q8.maxError <= q8.bound + 1e-12);
+  close(q8.restored[q8.quantized.indexOf(q8.zero)] ?? 0, 0, 1e-12, 'zero is exact');
+  const q4 = affineQuantize(sampleWeights, 4);
+  assert.ok(q4.rms > q8.rms * 10, 'four bits are much coarser');
+  assert.deepEqual(affineQuantize([0, 0, 0]).restored, [0, 0, 0]);
+});
+
+test('outage spool reproduces fill, loss, drain and priority delivery witnesses', () => {
+  const plan = outagePlan({ outageHours: 12, spoolMb: 64, linkKbps: 256, overflow: 'newest', order: 'priority' });
+  close(plan.totalRate, 2004.8556, 1e-4, 'arrival rate');
+  close(plan.fillSeconds, 31_922.5, 0.1, 'fill time');
+  close(plan.lostBytes, 22_609_760, 1, 'lost bytes');
+  close(plan.drainSeconds, 2133.7, 0.1, 'drain time');
+  close(plan.urgentSeconds, 4.84, 0.01, 'priority delivery');
+  close(outagePlan({ order: 'fifo' }).urgentSeconds, 2000, 1e-9, 'FIFO delivery');
+  const evict = outagePlan({ overflow: 'images' });
+  assert.equal(evict.lost.reading, 0);
+  assert.equal(evict.lost.alert, 0);
+  close(evict.lost.image, 22_609_760, 1, 'images absorb the loss');
+  const short = outagePlan({ outageHours: 2 });
+  assert.equal(short.lostBytes, 0);
+  assert.equal(short.fillSeconds, null);
+  assert.equal(outagePlan({ linkKbps: 16 }).drainSeconds, null, 'a link slower than arrivals never drains');
+  assert.equal(outagePlan({ outageHours: 0 }).drainSeconds, 0);
+  assert.ok(outagePlan({ linkKbps: 0 }).samples.every(sample => Number.isFinite(sample.backlog)));
+  close(drainSeconds(2_592_000 * 200, 1000, 120 * 200), 5132.7, 0.1, 'Messaging course witness (about 5,133 s)');
+});
+
+test('reconciliation strategies lose, hold or merge the partition edits as planned', () => {
+  const record = reconcile({ strategy: 'record-lww' });
+  assert.equal(record.merged.winner, 'cloud');
+  assert.equal(record.merged.count, 10_040);
+  assert.deepEqual(record.lostFlags, ['sensor-cleaned']);
+  assert.equal(reconcile({ strategy: 'record-lww', skewMinutes: 10 }).merged.winner, 'gateway');
+  const field = reconcile({ strategy: 'field-lww', skewMinutes: 60 });
+  assert.equal(field.merged.offset, 12);
+  assert.equal(field.merged.count, 10_360);
+  assert.deepEqual(field.lostFlags, ['icing', 'turbidity-spike']);
+  assert.equal(reconcile({ strategy: 'field-lww', skewMinutes: -60 }).merged.offset, 9);
+  const vector = reconcile({ strategy: 'version-vector' });
+  assert.deepEqual(vector.conflicts, ['offset', 'flags', 'count']);
+  assert.equal(vector.converged, false);
+  for (const skew of [-60, 0, 60]) {
+    const crdt = reconcile({ strategy: 'crdt', skewMinutes: skew });
+    assert.equal(crdt.merged.count, 10_400);
+    assert.equal(crdt.countError, 0);
+    assert.deepEqual(crdt.merged.flags, ['icing', 'sensor-cleaned', 'turbidity-spike']);
+    assert.deepEqual(crdt.merged.offsetSiblings, [12, 9]);
+    assert.equal(crdt.merged.offset, 12);
+  }
+  assert.equal(Object.keys(mergeStrategies).length, 4);
+});
+
+test('worked-example helpers match RFC 5905 and availability arithmetic', () => {
+  const sample = ntpOffset({ t1: 0, t2: 2400.06, t3: 2400.07, t4: 0.13 });
+  close(sample.offset, 2400, 1e-9, 'offset');
+  close(sample.delay, 0.12, 1e-9, 'delay');
+  close(availability(97, 3), 0.97, 1e-12, 'availability');
+});

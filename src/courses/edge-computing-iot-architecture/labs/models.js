@@ -1,0 +1,503 @@
+// Pure models for the Edge Computing & IoT Architecture labs.
+// Every number is a synthetic teaching input for the Alder Basin case.
+// Units are stated in each name or comment. No React or DOM imports.
+
+const finite = value => Number.isFinite(value) ? value : null;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const round = (value, digits = 3) => {
+  const scale = 10 ** digits;
+  return Math.round(value * scale) / scale;
+};
+
+export const basin = {
+  nodes: 48,
+  clusterNodes: 12,
+  readingBytes: 24,
+  sampleSeconds: 60,
+  cameras: 2,
+  imageBytes: 120_000,
+  imagesPerDay: 1440,
+  resultBytes: 200,
+  radioHopSeconds: 3,
+  backhaulKbps: 1000,
+  rttMs: 120,
+  pricePerGb: 8,
+};
+
+// Convert a link rate in kbit/s to bytes per second.
+export const kbpsToBytesPerSecond = kbps => kbps * 1000 / 8;
+
+// Transmission time in seconds for a payload of `bytes` on a link of `kbps` kbit/s.
+export function transmissionSeconds(bytes, kbps) {
+  if (!(kbps > 0)) return Infinity;
+  return bytes * 8 / (kbps * 1000);
+}
+
+// ---------------------------------------------------------------------------
+// Latency: local inference versus upload and remote inference.
+// Remote waiting uses the M/M/1 mean wait in queue, Wq = rho / (1 - rho) * S,
+// with S the payload transmission time. rho is background utilisation in [0, 1).
+export function latencyComparison({
+  payloadKb = 120, linkKbps = 1000, rttMs = 120, background = 0, localMs = 800, cloudMs = 50,
+} = {}) {
+  const rho = clamp(background, 0, 0.95);
+  const transmit = transmissionSeconds(payloadKb * 1000, linkKbps);
+  const wait = rho / (1 - rho) * transmit;
+  const remote = rttMs / 1000 + transmit + wait + cloudMs / 1000;
+  const local = localMs / 1000;
+  const slack = local - cloudMs / 1000 - rttMs / 1000;
+  const crossoverKbps = slack > 0 ? payloadKb * 8 / (slack * (1 - rho)) : null;
+  return {
+    transmit: finite(transmit), wait: finite(wait), remote: finite(remote), local,
+    faster: !Number.isFinite(remote) || local <= remote ? 'local' : 'remote',
+    crossoverKbps: crossoverKbps === null ? null : round(crossoverKbps, 1),
+  };
+}
+
+export function latencyCurve(options, maxKbps = 5000, steps = 50) {
+  return Array.from({ length: steps }, (_, index) => {
+    const linkKbps = maxKbps * (index + 1) / steps;
+    const result = latencyComparison({ ...options, linkKbps });
+    return { linkKbps, local: result.local, remote: result.remote };
+  });
+}
+
+// Daily volume in bytes and the share of a link it occupies.
+export function linkUtilisation(bytesPerDay, kbps) {
+  const capacity = kbpsToBytesPerSecond(kbps) * 86_400;
+  return { capacity, utilisation: capacity > 0 ? bytesPerDay / capacity : Infinity };
+}
+
+// ---------------------------------------------------------------------------
+// Placement: five workloads on device, gateway or cloud.
+// What a workload does while the backhaul is down.
+export const offlineModes = {
+  continues: 'Continues on site',
+  deferred: 'Computes on site, delivers later',
+  waits: 'Waits for the link',
+  stale: 'Runs without fresh field data',
+  unavailable: 'Not placed',
+};
+
+export const tiers = { device: 'Field node', gateway: 'Ridge gateway', cloud: 'Regional cloud' };
+
+export const workloads = {
+  trigger: {
+    title: 'Flood-rise trigger', deadline: 5, source: 'device', acts: 'device',
+    compute: { device: 0.01, gateway: 0.005, cloud: 0.001 },
+    inputBytes: 24, results: () => 0, raw: () => 0,
+  },
+  smoke: {
+    title: 'Smoke classifier', deadline: 60, source: 'gateway', acts: 'gateway',
+    compute: { device: null, gateway: 0.8, cloud: 0.05 },
+    inputBytes: 120_000,
+    infeasible: { device: 'Field nodes have no camera and cannot hold the model.' },
+    // Gateway placement uploads one result per image and one image per hour per camera.
+    results: tier => tier === 'cloud'
+      ? basin.cameras * basin.imagesPerDay * basin.imageBytes
+      : basin.cameras * (basin.imagesPerDay * basin.resultBytes + 24 * basin.imageBytes),
+    raw: () => 0,
+  },
+  aggregate: {
+    title: '15-minute summaries', deadline: 3600, source: 'device', acts: 'cloud',
+    compute: { device: 0.02, gateway: 0.01, cloud: 0.001 },
+    inputBytes: 24,
+    // Raw readings always travel to the archive. Summaries add 96 per node per day.
+    results: tier => tier === 'cloud' ? 0 : basin.nodes * 96 * 40,
+    raw: () => basin.nodes * 1440 * basin.readingBytes,
+  },
+  forecast: {
+    title: 'Basin flood forecast', deadline: 900, source: 'cloud', acts: 'cloud',
+    compute: { device: null, gateway: null, cloud: 240 },
+    inputBytes: 0,
+    infeasible: {
+      device: 'Needs basin-wide inputs and a weather feed.',
+      gateway: 'Needs all four clusters and external weather data.',
+    },
+    results: () => 0, raw: () => 0,
+  },
+  retrain: {
+    title: 'Model retraining', deadline: 7 * 86_400, source: 'cloud', acts: 'cloud',
+    compute: { device: null, gateway: null, cloud: 3 * 3600 },
+    inputBytes: 0,
+    infeasible: { device: 'Needs the labelled archive and accelerators.', gateway: 'Needs the labelled archive and accelerators.' },
+    results: () => 0, raw: () => 0,
+  },
+};
+
+export const defaultPlacement = { trigger: 'device', smoke: 'gateway', aggregate: 'gateway', forecast: 'cloud', retrain: 'cloud' };
+
+const tierLevel = { device: 0, gateway: 1, cloud: 2 };
+
+// One-way transfer time between tiers for `bytes`.
+function hopSeconds(from, to, bytes, { linkKbps, rttMs }) {
+  let total = 0;
+  const [low, high] = [Math.min(tierLevel[from], tierLevel[to]), Math.max(tierLevel[from], tierLevel[to])];
+  if (low === 0 && high >= 1) total += basin.radioHopSeconds;
+  if (high === 2 && low <= 1) total += rttMs / 2000 + transmissionSeconds(bytes, linkKbps);
+  return total;
+}
+
+export function placementPlan({ placement = defaultPlacement, linkKbps = basin.backhaulKbps, rttMs = basin.rttMs, outage = false, pricePerGb = basin.pricePerGb } = {}) {
+  const link = { linkKbps, rttMs };
+  const rows = Object.entries(workloads).map(([id, workload]) => {
+    const tier = placement[id] ?? defaultPlacement[id];
+    const compute = workload.compute[tier];
+    if (compute == null) {
+      return { id, title: workload.title, tier, feasible: false, reason: workload.infeasible?.[tier] ?? 'Not available on this tier.',
+        latency: null, meets: false, offline: 'unavailable', bytesPerDay: 0 };
+    }
+    const latency = hopSeconds(workload.source, tier, workload.inputBytes, link) + compute + hopSeconds(tier, workload.acts, 16, link);
+    const places = [workload.source, tier, workload.acts];
+    let offline;
+    if (places.every(place => place !== 'cloud')) offline = 'continues';
+    else if (tier !== 'cloud' && workload.source !== 'cloud') offline = 'deferred';
+    else if (workload.source !== 'cloud') offline = 'waits';
+    else offline = 'stale';
+    const bytesPerDay = workload.results(tier) + workload.raw(tier);
+    return {
+      id, title: workload.title, tier, feasible: true, reason: '',
+      latency: finite(latency), meets: Number.isFinite(latency) && latency <= workload.deadline,
+      offline,
+      bytesPerDay,
+    };
+  });
+  const bytesPerDay = rows.reduce((sum, row) => sum + row.bytesPerDay, 0);
+  const { capacity, utilisation } = linkUtilisation(bytesPerDay, linkKbps);
+  const monthlyGb = bytesPerDay * 30 / 1e9;
+  return {
+    rows, bytesPerDay, capacity, utilisation: finite(utilisation),
+    monthlyGb, monthlyCost: monthlyGb * pricePerGb,
+    outage,
+
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Filtering: a deterministic synthetic hydrograph and three reduction policies.
+function lcg(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+// 1,440 one-minute stage readings in millimetres. Storm rise begins at 12:00 and peaks at 14:00.
+export function hydrograph(seed = 7) {
+  const random = lcg(seed);
+  return Array.from({ length: 1440 }, (_, minute) => {
+    const diurnal = 3 * Math.sin(2 * Math.PI * minute / 1440);
+    let storm = 0;
+    if (minute >= 720 && minute < 840) storm = 380 * ((minute - 720) / 120) ** 2;
+    else if (minute >= 840) storm = 380 * Math.exp(-(minute - 840) / 180);
+    const noise = (random() - 0.5) * 3;
+    return round(420 + diurnal + storm + noise, 2);
+  });
+}
+
+export const filterPolicies = { all: 'Send every reading', deadband: 'Deadband with heartbeat', window: 'Window summary' };
+
+export function filterSeries({ policy = 'deadband', deadband = 5, heartbeat = 60, window = 15, includeMax = true, seed = 7 } = {}) {
+  const series = hydrograph(seed);
+  const truePeak = Math.max(...series);
+  const peakMinute = series.indexOf(truePeak);
+  const sent = [];
+  const reconstructed = [];
+  if (policy === 'window') {
+    const size = Math.max(1, Math.round(window));
+    for (let start = 0; start < series.length; start += size) {
+      const slice = series.slice(start, start + size);
+      const mean = slice.reduce((sum, value) => sum + value, 0) / slice.length;
+      const max = Math.max(...slice);
+      sent.push({ minute: start + slice.length - 1, value: round(mean, 2), max: includeMax ? max : null });
+      for (let index = 0; index < slice.length; index += 1) reconstructed.push(round(mean, 2));
+    }
+  } else {
+    let last = null;
+    let lastMinute = -Infinity;
+    series.forEach((value, minute) => {
+      const sendAll = policy === 'all' || deadband <= 0;
+      const due = minute - lastMinute >= Math.max(1, heartbeat);
+      if (last === null || sendAll || Math.abs(value - last) >= deadband || due) {
+        sent.push({ minute, value, max: null });
+        last = value;
+        lastMinute = minute;
+      }
+      reconstructed.push(last);
+    });
+  }
+  const errors = series.map((value, index) => Math.abs(value - reconstructed[index]));
+  const reportedPeak = Math.max(...sent.map(item => item.max ?? item.value));
+  const bytesPerMessage = policy === 'window' ? (includeMax ? 40 : 32) : basin.readingBytes;
+  return {
+    series, reconstructed, sent,
+    messages: sent.length,
+    reduction: 1 - sent.length / series.length,
+    bytes: sent.length * bytesPerMessage,
+    maxError: round(Math.max(...errors), 3),
+    truePeak, peakMinute, reportedPeak: round(reportedPeak, 2),
+    peakError: round(truePeak - reportedPeak, 2),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Resources: node battery life, gateway solar balance and flash endurance.
+export const nodeCurrents = { sleepMa: 0.01, senseMa: 8, senseSeconds: 0.5, txMa: 40, txSeconds: 0.4, rxMa: 12, rxSeconds: 0.2 };
+
+export function nodeEnergy({ sampleSeconds = 60, uplinkSeconds = 300, capacityMah = 13_000, usable = 0.8, stormSampleSeconds = 10, stormUplinkSeconds = 60, stormShare = 0 } = {}) {
+  const current = (sample, uplink) => {
+    const c = nodeCurrents;
+    const sensing = c.senseMa * c.senseSeconds / sample;
+    const transmit = c.txMa * c.txSeconds / uplink;
+    const receive = c.rxMa * c.rxSeconds / uplink;
+    return { sensing, transmit, receive, sleep: c.sleepMa, total: sensing + transmit + receive + c.sleepMa };
+  };
+  const normal = current(Math.max(1, sampleSeconds), Math.max(1, uplinkSeconds));
+  const storm = current(Math.max(1, stormSampleSeconds), Math.max(1, stormUplinkSeconds));
+  const share = clamp(stormShare, 0, 1);
+  const average = normal.total * (1 - share) + storm.total * share;
+  const hours = capacityMah * usable / average;
+  return { normal, storm, average, hours, years: hours / 8766 };
+}
+
+export function gatewayPower({ baseW = 4.5, modemW = 1.5, inferenceJ = 3.22, inferencesPerHour = 60, panelW = 60, sunHours = 3, derate = 0.75, batteryWh = 1200, depth = 0.5 } = {}) {
+  const inferenceW = inferenceJ * inferencesPerHour / 3600;
+  const loadW = baseW + modemW + inferenceW;
+  const loadWh = loadW * 24;
+  const generationWh = panelW * sunHours * derate;
+  const balanceWh = generationWh - loadWh;
+  const usableWh = batteryWh * depth;
+  return {
+    inferenceW, loadW, loadWh, generationWh, balanceWh, usableWh,
+    autonomyDays: loadWh > 0 ? usableWh / loadWh : Infinity,
+    // Days a full battery lasts while the daily balance is negative.
+    daysToEmpty: balanceWh < 0 ? usableWh / -balanceWh : null,
+  };
+}
+
+export function flashLifetime({ writeGbPerDay = 2, amplification = 3, ratingTb = 30 } = {}) {
+  const physicalGbPerDay = writeGbPerDay * amplification;
+  const days = physicalGbPerDay > 0 ? ratingTb * 1000 / physicalGbPerDay : Infinity;
+  return { physicalGbPerDay, days: finite(days), years: finite(days / 365) };
+}
+
+// ---------------------------------------------------------------------------
+// Inference: size, roofline-style latency and affine quantization error.
+export const precisions = { fp32: 32, fp16: 16, int8: 8, int4: 4 };
+
+// Synthetic effective throughput in operations per second and memory bandwidth in bytes per second.
+export const hardware = {
+  cpu: { title: 'Gateway CPU', ops: { fp32: 2e9, fp16: 2e9, int8: 6e9, int4: 6e9 }, bandwidth: 4e9, watts: 4 },
+  npu: { title: 'Gateway NPU', ops: { fp32: null, fp16: 1e11, int8: 4e11, int4: 4e11 }, bandwidth: 4e9, watts: 1.5 },
+};
+
+export function inferenceEstimate({ parameters = 3.5e6, operations = 1.6e9, precision = 'int8', device = 'cpu', activationBytes = 2e6, overheadMs = 5, memoryBudgetMb = 512 } = {}) {
+  const bits = precisions[precision];
+  const spec = hardware[device];
+  const weightBytes = parameters * bits / 8;
+  const rate = spec.ops[precision];
+  if (!rate) {
+    return { weightBytes, supported: false, latencyMs: null, computeMs: null, memoryMs: null, bound: 'unsupported', energyJ: null, fits: false };
+  }
+  const movedBytes = weightBytes + activationBytes * bits / 32;
+  const computeMs = operations / rate * 1000;
+  const memoryMs = movedBytes / spec.bandwidth * 1000;
+  const latencyMs = Math.max(computeMs, memoryMs) + overheadMs;
+  const residentMb = (weightBytes + activationBytes * bits / 32) / 1e6;
+  return {
+    weightBytes, supported: true, computeMs, memoryMs, latencyMs,
+    bound: computeMs >= memoryMs ? 'compute' : 'memory',
+    energyJ: spec.watts * latencyMs / 1000,
+    residentMb, fits: residentMb <= memoryBudgetMb,
+  };
+}
+
+// A fixed weight vector spanning [-0.8, 1.2].
+export const sampleWeights = Array.from({ length: 64 }, (_, index) => round(-0.8 + 2 * ((index * 37) % 64) / 63, 4));
+
+export function affineQuantize(values, bits = 8) {
+  const levels = 2 ** bits - 1;
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const scale = high > low ? (high - low) / levels : 1;
+  const zero = clamp(Math.round(-low / scale), 0, levels);
+  const quantized = values.map(value => clamp(Math.round(value / scale) + zero, 0, levels));
+  const restored = quantized.map(q => scale * (q - zero));
+  const errors = values.map((value, index) => Math.abs(value - restored[index]));
+  const rms = Math.sqrt(errors.reduce((sum, error) => sum + error * error, 0) / errors.length);
+  return { scale, zero, quantized, restored, maxError: Math.max(...errors), rms, bound: scale / 2 };
+}
+
+// ---------------------------------------------------------------------------
+// Outage: one gateway spool with three priority classes.
+export const spoolClasses = {
+  alert: { title: 'Alerts', rate: 200 / 3600, priority: 0 },
+  reading: { title: 'Readings', rate: basin.clusterNodes * basin.readingBytes / basin.sampleSeconds, priority: 1 },
+  image: { title: 'Images', rate: basin.imageBytes / 60, priority: 2 },
+};
+
+export const overflowPolicies = { newest: 'Drop newest when full', oldest: 'Drop oldest when full', images: 'Evict images first' };
+export const drainOrders = { fifo: 'First in, first out', priority: 'Alerts, then readings, then images' };
+
+export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, overflow = 'newest', order = 'priority' } = {}) {
+  const seconds = Math.max(0, outageHours) * 3600;
+  const capacity = Math.max(0, spoolMb) * 1e6;
+  const classes = Object.entries(spoolClasses);
+  const totalRate = classes.reduce((sum, [, entry]) => sum + entry.rate, 0);
+  const arrived = Object.fromEntries(classes.map(([id, entry]) => [id, entry.rate * seconds]));
+  const totalArrived = totalRate * seconds;
+  const excess = Math.max(0, totalArrived - capacity);
+  const fillSeconds = totalRate > 0 && capacity < totalArrived ? capacity / totalRate : null;
+  let lost;
+  if (overflow === 'images') {
+    const imageLoss = Math.min(arrived.image, excess);
+    const remaining = excess - imageLoss;
+    const readingLoss = Math.min(arrived.reading, remaining);
+    lost = { image: imageLoss, reading: readingLoss, alert: Math.min(arrived.alert, remaining - readingLoss) };
+  } else {
+    // A constant mix means each class loses the same fraction under newest or oldest.
+    const fraction = totalArrived > 0 ? excess / totalArrived : 0;
+    lost = Object.fromEntries(classes.map(([id]) => [id, arrived[id] * fraction]));
+  }
+  const stored = Object.fromEntries(classes.map(([id]) => [id, arrived[id] - lost[id]]));
+  const storedBytes = Object.values(stored).reduce((sum, value) => sum + value, 0);
+  const service = kbpsToBytesPerSecond(linkKbps);
+  const spare = service - totalRate;
+  const drainSeconds = storedBytes === 0 ? 0 : spare > 0 ? storedBytes / spare : null;
+  let urgentSeconds;
+  if (service <= 0) urgentSeconds = null;
+  else if (order === 'fifo') {
+    // The last outage reading waits behind the whole stored backlog.
+    urgentSeconds = storedBytes / service;
+  } else {
+    const urgentRate = spoolClasses.alert.rate + spoolClasses.reading.rate;
+    urgentSeconds = service > urgentRate ? (stored.alert + stored.reading) / (service - urgentRate) : null;
+  }
+  const samples = [];
+  const hours = Math.max(1, Math.ceil(outageHours + (drainSeconds ?? 12 * 3600) / 3600));
+  const end = Math.min(48, hours);
+  for (let step = 0; step <= end * 4; step += 1) {
+    const t = step * 900;
+    let backlog;
+    if (t <= seconds) backlog = Math.min(capacity, totalRate * t);
+    else {
+      const after = t - seconds;
+      backlog = spare > 0 ? Math.max(0, storedBytes - spare * after) : Math.min(capacity, storedBytes - spare * after);
+    }
+    samples.push({ hour: t / 3600, backlog });
+  }
+  return {
+    totalRate, arrived, lost, stored, storedBytes, capacity, fillSeconds,
+    lostBytes: Object.values(lost).reduce((sum, value) => sum + value, 0),
+    service, spare, drainSeconds, urgentSeconds, samples, end,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Reconciliation: two replicas of the N07 record edited during a partition.
+export const baseRecord = { offset: 0, flags: ['icing'], count: 10_000, note: 'Installed 2026-04-02' };
+
+// Times are true minutes after 08:00. The gateway stamps its edits with its own skewed clock.
+export const partitionScript = [
+  { replica: 'gateway', minute: 10, field: 'offset', value: 12, label: 'Technician measures offset +12 mm against the staff gauge', kind: 'observation' },
+  { replica: 'cloud', minute: 40, field: 'flags', add: 'turbidity-spike', label: 'Analyst flags a turbidity spike' },
+  { replica: 'cloud', minute: 50, field: 'flags', add: 'icing', label: 'Frost forecast re-asserts the icing flag' },
+  { replica: 'cloud', minute: 65, field: 'offset', value: 9, label: 'Analyst estimates offset +9 mm from a neighbouring node', kind: 'estimate' },
+  { replica: 'gateway', minute: 90, field: 'flags', remove: 'icing', add: 'sensor-cleaned', label: 'Technician clears ice and cleans the sensor' },
+  { replica: 'gateway', minute: 95, field: 'count', increment: 360, label: 'Gateway ingested 360 readings' },
+  { replica: 'cloud', minute: 100, field: 'count', increment: 40, label: 'Cloud ingested 40 readings by satellite fallback' },
+];
+
+export const mergeStrategies = {
+  'record-lww': 'Whole record, last writer wins',
+  'field-lww': 'Each field, last writer wins',
+  'version-vector': 'Detect conflicts with version vectors',
+  crdt: 'CRDT types with a domain rule',
+};
+
+function replay(replica, skewMinutes) {
+  const state = { offset: baseRecord.offset, flags: new Set(baseRecord.flags), count: 0, stamps: {}, last: -Infinity, edits: 0 };
+  const tags = new Map(baseRecord.flags.map(flag => [flag, new Set([`base:${flag}`])]));
+  const removed = new Set();
+  for (const [index, op] of partitionScript.entries()) {
+    if (op.replica !== replica) continue;
+    const stamp = op.minute + (replica === 'gateway' ? skewMinutes : 0);
+    state.edits += 1;
+    state.last = Math.max(state.last, stamp);
+    if (op.field === 'offset') state.offset = op.value;
+    if (op.field === 'count') state.count += op.increment;
+    if (op.field === 'flags') {
+      if (op.remove) {
+        state.flags.delete(op.remove);
+        for (const tag of tags.get(op.remove) ?? []) removed.add(tag);
+        tags.set(op.remove, new Set());
+      }
+      if (op.add) {
+        state.flags.add(op.add);
+        tags.set(op.add, new Set([...(tags.get(op.add) ?? []), `${replica}:${index}`]));
+      }
+    }
+    state.stamps[op.field] = stamp;
+  }
+  return { ...state, tags, removed };
+}
+
+export function reconcile({ strategy = 'crdt', skewMinutes = 0 } = {}) {
+  const gateway = replay('gateway', skewMinutes);
+  const cloud = replay('cloud', skewMinutes);
+  const truth = { count: baseRecord.count + 400, flags: ['icing', 'sensor-cleaned', 'turbidity-spike'] };
+  const conflicts = [];
+  let merged;
+  const pick = (field, value) => (gateway.stamps[field] ?? -Infinity) >= (cloud.stamps[field] ?? -Infinity) ? value.gateway : value.cloud;
+  if (strategy === 'record-lww') {
+    const winner = gateway.last >= cloud.last ? gateway : cloud;
+    merged = { offset: winner.offset, flags: [...winner.flags].sort(), count: baseRecord.count + winner.count, winner: winner === gateway ? 'gateway' : 'cloud' };
+  } else if (strategy === 'field-lww') {
+    merged = {
+      offset: pick('offset', { gateway: gateway.offset, cloud: cloud.offset }),
+      flags: [...pick('flags', { gateway: gateway.flags, cloud: cloud.flags })].sort(),
+      count: baseRecord.count + pick('count', { gateway: gateway.count, cloud: cloud.count }),
+    };
+  } else if (strategy === 'version-vector') {
+    // Both replicas changed each field since the shared base, so every changed field is concurrent.
+    for (const field of ['offset', 'flags', 'count']) {
+      if (gateway.stamps[field] !== undefined && cloud.stamps[field] !== undefined) conflicts.push(field);
+    }
+    merged = { offset: null, flags: null, count: null, held: conflicts };
+  } else {
+    // Counter: per-replica increments add. Flags: add-wins observed-remove set.
+    // Offset: multi-value register resolved by a domain rule that prefers field observations.
+    const flags = new Set();
+    for (const replica of [gateway, cloud]) {
+      for (const [flag, flagTags] of replica.tags) {
+        const removedElsewhere = [...flagTags].filter(tag => gateway.removed.has(tag) || cloud.removed.has(tag));
+        if (flagTags.size > removedElsewhere.length) flags.add(flag);
+      }
+    }
+    const values = [gateway.offset, cloud.offset].filter((value, index, all) => all.indexOf(value) === index);
+    if (values.length > 1) conflicts.push('offset');
+    const observed = partitionScript.find(op => op.field === 'offset' && op.kind === 'observation');
+    merged = { offset: observed ? observed.value : values[0], offsetSiblings: values, flags: [...flags].sort(), count: baseRecord.count + gateway.count + cloud.count };
+  }
+  const count = merged.count;
+  return {
+    strategy, gateway, cloud, merged, conflicts, truth,
+    countError: count === null ? null : count - truth.count,
+    lostFlags: merged.flags ? truth.flags.filter(flag => !merged.flags.includes(flag)) : [],
+    converged: strategy !== 'version-vector',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Availability and NTP helpers used by worked examples and tests.
+export const availability = (mtbfHours, mttrHours) => mtbfHours / (mtbfHours + mttrHours);
+
+export function ntpOffset({ t1, t2, t3, t4 }) {
+  return { offset: ((t2 - t1) + (t3 - t4)) / 2, delay: (t4 - t1) - (t3 - t2) };
+}
+
+export function drainSeconds(backlogBytes, linkKbps, arrivalBytesPerSecond) {
+  const spare = kbpsToBytesPerSecond(linkKbps) - arrivalBytesPerSecond;
+  return spare > 0 ? backlogBytes / spare : null;
+}
