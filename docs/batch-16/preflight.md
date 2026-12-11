@@ -15,3 +15,9 @@ Keep preparation links directed to published lessons. Use further study for the 
 The integration branch owns shared components, registration, prerequisite routes, compatibility fixtures and integrated browser checks. Each course workstream owns its source inventory, plan, course module and focused model tests. Commit authored work at useful checkpoints so it can be recovered at a provider handoff.
 
 The previous batch identified several general risks. Calculate model witnesses from stated inputs before looking at implementations. Open the primary source and confirm specific claims before assigning provenance. Exercise focus, wide content, progress and lazy loading through the public learner route on a frozen build. Use disposable databases and separate browser server ports for independent runs. [Batch 15 review](../batch-15/README.md#independent-review-and-resolutions) · [Completion checks](../development.md#completion-checks)
+
+## Baseline validation
+
+The 75-course baseline passed all 836 Node tests with disposable PostgreSQL 17.12 databases, 844 Chromium browser tests, four platform browser tests and three Node and Worker runtime smoke tests. Node 26.14.0 and Playwright 1.65.2 were used. Type checking and the production build passed. The build warned about its existing large bundle and third-party module directives.
+
+The catalog probe measured 3,489,304 bytes of compressed JavaScript before navigating to any lesson. Opening the Radar lab added 45,107 bytes of compressed JavaScript. Median time to the first catalog card was 224 ms across five fresh local Chromium contexts. Use the same [catalog probe](../batches-11-14/measure-catalog.mjs) for comparisons.
