@@ -55,7 +55,9 @@ test('Larkspur assessments and published preparation resolve alongside the catal
   assert.equal(course.capstone.questions.length, 4);
   assert.equal(course.capstone.criteria.length, 6);
   for (const item of course.overview.prerequisites.filter(item => item.courseId)) {
-    assert.ok(catalog.coursesById.get(item.courseId).lessons.some(lesson => lesson.id === item.lessonId), item.label);
+    const target = catalog.coursesById.get(item.courseId);
+    assert.ok(target, item.label);
+    if (item.lessonId) assert.ok(target.lessonsById.has(item.lessonId), item.label);
   }
   for (const lesson of lessons) {
     for (const match of (lesson.relevance ?? '').matchAll(/\(#course\/([\w-]+)\/([\w-]+)\)/g)) {

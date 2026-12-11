@@ -99,7 +99,8 @@ test('legacy domain bookmarks retain their original collections', () => {
     'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control', 'lidar-engineering-point-cloud-processing',
     'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
-    'sonar-underwater-acoustics', 'synthetic-aperture-radar-imaging',
+    'sonar-underwater-acoustics', 'space-environment-space-weather', 'space-mission-operations-ground-systems',
+    'spacecraft-systems-engineering', 'synthetic-aperture-radar-imaging',
   ]);
   assert.ok(sensors.domain.courses.includes(radar));
   const energy = catalog.resolveRoute('#domain/energy');
