@@ -25,7 +25,7 @@ export function checkLabAcceptance(courseId) {
     for (const colorScheme of ['light', 'dark']) {
       test(`${courseId} keyboard, limits and enlarged text at ${width}px in ${colorScheme}`,
         { tag: '@course:' + courseId },
-        async ({ page }) => {
+        async ({ page, browserName }) => {
           const { course, lessons } = courseLabs(courseId);
           test.setTimeout(Math.max(30_000, lessons.length * 5_000));
           await page.setViewportSize({ width, height: 800 });
@@ -41,7 +41,8 @@ export function checkLabAcceptance(courseId) {
               await expect(reset).toBeEnabled();
               await expect(lab.locator('.experiment-body :is(input, button, select, textarea, summary):visible').first()).toBeVisible();
               await reset.focus();
-              await page.keyboard.press('Tab');
+              const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+              await page.keyboard.press(tab);
               await expect(lab.locator(':focus')).toHaveCount(1);
               for (const role of controlRoles) {
                 for (const control of await lab.getByRole(role).all()) {
