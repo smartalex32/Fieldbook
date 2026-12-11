@@ -21,6 +21,7 @@ test('pressure resultant balances moments of a triangular and a trapezoidal diag
   assert.equal(zero.force, 0);
   assert.equal(zero.moment, 0);
   assert.equal(zero.pressureDepth, null);
+  assert.equal(zero.centroidDepth, null);
 });
 
 test('upright pontoon matches all preflight witnesses and separates shifts from additions', () => {

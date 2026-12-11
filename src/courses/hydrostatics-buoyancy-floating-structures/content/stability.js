@@ -78,7 +78,7 @@ export const finiteHeel = [
     figure: true,
     concepts: [
       ['Same starting cut, different tops', 'Imagine two rectangular pontoons carrying the same mass at the same height. Their upright drafts and waterplanes match, but one has a lower deck edge. As the boats roll, the deck of the lower one touches the water first. Their underwater shapes then respond differently.'],
-      ['Use two views of the same hull', 'A **body frame** uses axes fixed to the hull. A **world frame** keeps the waterline horizontal and gravity vertical. A point attached to the hull rotates in the world frame. The force arrows keep pointing up and down in that frame. Angles in readouts use degrees. The local slope of the righting arm uses radians, with a half turn equal to π radians.'],
+      ['Use two views of the same hull', 'A **body frame** uses axes fixed to the hull. A **world frame** keeps the waterline horizontal and gravity vertical. A point attached to the hull rotates in the world frame. The force arrows keep pointing up and down in that frame. The **righting arm** is the sideways distance between the two vertical force lines, with a sign for the turning direction. Angles in readouts use degrees. The local slope of this distance uses radians, with a half turn equal to π radians.'],
       ['Balance volume at every angle', 'Imagine holding the model box at a selected angle while letting it rise or sink. Move a trial waterline up if the wet volume is too small and down if it is too large. A **bracket** is the interval between a waterline that is too low and one that is too high. Repeatedly halving this interval brings the waterline close to the required volume.'],
     ],
     sources: [geometry, stability],

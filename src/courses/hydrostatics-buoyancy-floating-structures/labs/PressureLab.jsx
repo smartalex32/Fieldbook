@@ -86,7 +86,7 @@ export default function PressureLab() {
     ]} />
     <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
     <ExactValues title="Inspect pressure and hinge values" columns={['Quantity', 'Value', 'Unit']} rows={[
-      ['Area centre depth', fixed(result.centroidDepth, 4), 'm'],
+      ...(result.centroidDepth === null ? [] : [['Area centre depth', fixed(result.centroidDepth, 4), 'm']]),
       ['Pressure centre depth', value(result.pressureDepth), 'm'],
       ['Pressure centre along panel', value(result.pressureAlongFace), 'm'],
       ['Pressure centre offset below area centre', value(offset), 'm'],

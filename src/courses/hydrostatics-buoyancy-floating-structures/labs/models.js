@@ -12,7 +12,7 @@ export function pressurePanel({ density, topDepth, height, inclination = 90 }) {
   const topPressure = density * gravity * topDepth;
   const bottomPressure = density * gravity * (topDepth + verticalSpan);
   const width = 1;
-  const centroidDepth = topDepth + verticalSpan / 2;
+  const centroidDepth = height > 0 ? topDepth + verticalSpan / 2 : null;
   const force = (topPressure + bottomPressure) * width * height / 2;
   // Take moments of the uniform rectangle and the depth-dependent triangle about the top.
   const moment = width * height ** 2 * (topPressure / 2 + (bottomPressure - topPressure) / 3);
