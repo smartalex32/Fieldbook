@@ -1,53 +1,85 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
+import { ChipToggle, PlotStage } from '../../../components/lab/LabBench.jsx';
 import {
   contactPlan, energyTimeline, recorderTimeline, requestsConflict, schedulePolicies,
   scheduleRequests, scheduleStations, stations,
 } from './models.js';
-import { alert, alternate, clockTime, Ledger, limit, nominal, Scope, SectionPlot, Select, trace } from './LabParts.jsx';
+import {
+  axis, clockTime, Controls, danger, grid, ink, Ledger, muted, niceTicks, OpsLab, pathThrough, plotFill, Scope,
+  secondary, SectionPlot, Select, signal, T, textWidth, wave,
+} from './LabParts.jsx';
 
 const stationOptions = Object.values(stations).map(({ id, name }) => [id, name]);
 const min = value => value + ' min';
 const gbit = value => value + ' Gbit';
 const percent = value => fixed(value * 100, 1) + '%';
-const scheduleX = minute => 120 + 6.8 * minute;
+const priorityTone = { 1: signal, 2: ink, 3: muted };
 
+function scheduleLayout(width) {
+  const narrow = width < 440;
+  const left = narrow ? 8 : 92;
+  const right = width - 12;
+  const header = narrow ? 18 : 4;
+  const row = 25;
+  const lane = header + 3 * row + 10;
+  return { narrow, left, right, header, row, lane, top: 8, height: 8 + 3 * lane + 26 };
+}
+
+// Every bar, guard and label for one request lives in its own group: the bar is the group's first rectangle.
 function SchedulePlot({ served, turnaround }) {
   const hatch = useId();
-  const ticks = [0, 15, 30, 45, 60];
-  return <SectionPlot height={271} label="Station schedule, with booked requests on top and unserved requests below each station lane.">
-    <defs>
-      <pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse">
-        <path d="M0 5L5 0" stroke={limit} />
-      </pattern>
-    </defs>
-    {ticks.map(tick => <g key={tick}>
-      <line x1={scheduleX(tick)} x2={scheduleX(tick)} y1="12" y2="241" stroke="var(--chart-axis)" />
-      <text x={scheduleX(tick)} y="261" textAnchor="middle">{tick} m</text>
-    </g>)}
-    {stationOptions.map(([id, name], index) => {
-      const y = 17 + 76 * index;
-      // The fixture has at most two overlapping requests per station.
-      let firstUnservedRowEnds = 0;
-      return <g key={id}>
-        <text x="12" y={y + 17}>{name}</text>
-        <line x1={scheduleX(0)} x2={scheduleX(60)} y1={y + 71} y2={y + 71} stroke="var(--chart-axis)" />
-        {scheduleRequests.filter(request => request.station === name).sort((a, b) => a.start - b.start).map(request => {
-          const booked = served.has(request.id);
-          const fitsFirstUnservedRow = request.start >= firstUnservedRowEnds;
-          const row = booked ? y : y + (fitsFirstUnservedRow ? 23 : 46);
-          if (!booked && fitsFirstUnservedRow) firstUnservedRowEnds = request.end;
-          return <g key={request.id}>
-            <rect x={scheduleX(request.start)} y={row} width={6.8 * (request.end - request.start)} height="20"
-              fill={booked ? alternate : 'none'} fillOpacity=".18" stroke={booked ? alternate : alert}
-              strokeDasharray={booked ? undefined : '4 3'} />
-            {booked && turnaround > 0 && request.end < 60 && <rect x={scheduleX(request.end)} y={row}
-              width={6.8 * Math.min(turnaround, 60 - request.end)} height="20" fill={`url(#${hatch})`} />}
-            <text x={scheduleX(request.start) + 4} y={row + 16}>{request.id}</text>
+  return <SectionPlot height={width => scheduleLayout(width).height}
+    label="Station schedule, with booked requests on top and unserved requests below each station lane.">
+    {width => {
+      const { narrow, left, right, header, row, lane, top, height } = scheduleLayout(width);
+      const scale = (right - left) / 60;
+      const x = minute => left + scale * minute;
+      const axisY = height - 24;
+      return <>
+        <defs>
+          <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0V6" stroke={signal} strokeWidth="2.2" />
+          </pattern>
+        </defs>
+        {[0, 15, 30, 45, 60].map(tick => <g key={tick}>
+          <line x1={x(tick)} x2={x(tick)} y1={top} y2={axisY} stroke={grid} />
+          <T x={x(tick)} y={axisY + 16} anchor={tick === 0 && narrow ? 'start' : tick === 60 ? 'end' : 'middle'}>{tick} min</T>
+        </g>)}
+        {stationOptions.map(([id, name], index) => {
+          const y = top + lane * index + header;
+          // The fixture has at most two overlapping requests per station.
+          let firstUnservedRowEnds = 0;
+          return <g key={id}>
+            <path d={`M${left} ${y - 2}H${right}V${y + row - 2}H${left}Z`} fill={wave} fillOpacity=".05" />
+            {narrow
+              ? <T x={left} y={y - 6} tone={ink} weight={650}>{name}</T>
+              : <T x={left - 10} y={y + 15} anchor="end" tone={ink} weight={650}>{name}</T>}
+            {!narrow && <T x={left - 10} y={y + row + 15} anchor="end" size={10}>unserved</T>}
+            <line x1={x(0)} x2={x(60)} y1={y + 3 * row + 4} y2={y + 3 * row + 4} stroke={axis} />
+            {scheduleRequests.filter(request => request.station === name).sort((a, b) => a.start - b.start).map(request => {
+              const booked = served.has(request.id);
+              const fitsFirstUnservedRow = request.start >= firstUnservedRowEnds;
+              const rowY = booked ? y : y + (fitsFirstUnservedRow ? row : 2 * row);
+              if (!booked && fitsFirstUnservedRow) firstUnservedRowEnds = request.end;
+              const barWidth = scale * (request.end - request.start);
+              const showPriority = barWidth >= textWidth(request.id) + textWidth('P1') + 14;
+              return <g key={request.id}>
+                {booked
+                  ? <rect x={x(request.start)} y={rowY} width={barWidth} height="20" rx="3" fill={wave} fillOpacity=".24" stroke={wave} strokeWidth="1.4" />
+                  : <rect x={x(request.start)} y={rowY} width={barWidth} height="20" rx="3" fill="none" stroke={danger} strokeWidth="1.4" strokeDasharray="4 3" />}
+                {booked && turnaround > 0 && request.end < 60 && <rect x={x(request.end)} y={rowY}
+                  width={scale * Math.min(turnaround, 60 - request.end)} height="20" fill={`url(#${hatch})`} />}
+                <text x={x(request.start) + 4} y={rowY + 14} style={{ fill: booked ? ink : danger, fontWeight: 650 }}>{request.id}</text>
+                {showPriority && <T x={x(request.end) - 4} y={rowY + 14} anchor="end" tone={priorityTone[request.priority]}
+                  weight={request.priority === 1 ? 700 : 500}>{"P" + request.priority}</T>}
+              </g>;
+            })}
           </g>;
         })}
-      </g>;
-    })}
+        <path d={`M${left} ${axisY}H${right}`} stroke={axis} fill="none" />
+      </>;
+    }}
   </SectionPlot>;
 }
 
@@ -57,20 +89,28 @@ export function ScheduleLab({ initialPolicy, initialTurnaround }) {
   const result = scheduleStations({ policy, turnaroundMin });
   const served = new Set(result.served);
   const acceptedRequests = scheduleRequests.filter(request => served.has(request.id));
-  return <div className="extra-lab">
-    <Scope>Given ten synthetic requests · Model fixed windows and requested volumes · Decision allocation policy and turnaround.</Scope>
-    <div className="ops-controls">
+  const ratio = result.served.length / scheduleRequests.length;
+  return <OpsLab>
+    <PlotStage formula={`score = Σ weight(P) × volume · turnaround ${turnaroundMin} min`}
+      status={`Booked ${result.served.length}/${scheduleRequests.length} · P1 ${result.priorityOneServed}/${result.priorityOneTotal}`}
+      tone={ratio >= 0.7 ? 'success' : ratio >= 0.5 ? 'signal' : 'danger'}
+      captionLeft={schedulePolicies[policy]} captionRight="P1 highest priority · P3 lowest">
+      <SchedulePlot served={served} turnaround={turnaroundMin} />
+    </PlotStage>
+    <Legend items={[['Decision booked (solid, upper row)', wave, 'band'], ['Unserved (dashed, lower rows)', danger, 'dashed'],
+      ['Station turnaround (hatched)', signal, 'band']]} />
+    <Controls>
       <Select name="Scheduling policy" options={Object.entries(schedulePolicies)} value={policy} onChange={setPolicy} />
       <Slider name="Turnaround per station (min)" min={0} max={15} value={turnaroundMin} format={min} onChange={setTurnaround} />
-    </div>
-    <SchedulePlot served={served} turnaround={turnaroundMin} />
-    <Legend items={[[ 'Decision booked (solid, upper)', alternate], ['Unserved (dashed, lower)', alert], ['Turnaround (hatched)', limit]]} />
+    </Controls>
     <Metrics items={[
-      ['Decision requests booked', result.served.length + ' of ' + scheduleRequests.length],
-      ['Model booked volume', gbit(result.volumeGbit)],
+      ['Decision requests booked', result.served.length + ' of ' + scheduleRequests.length, ratio >= 0.7 ? 'success' : ratio >= 0.5 ? 'signal' : 'danger'],
+      ['Model booked volume', gbit(result.volumeGbit), 'primary'],
       ['Model weighted value', result.weightedValue + ' weighted units'],
-      ['Decision highest-priority requests served', result.priorityOneServed + ' of ' + result.priorityOneTotal],
+      ['Decision highest-priority requests served', result.priorityOneServed + ' of ' + result.priorityOneTotal,
+        result.priorityOneServed === result.priorityOneTotal ? 'success' : 'signal'],
     ]} />
+    <Scope>Given ten synthetic requests · Model fixed windows and requested volumes · Decision allocation policy and turnaround.</Scope>
     <p className="lab-caption">Modelled station and spacecraft conflicts both apply. The exhaustive policy maximises the declared score over ten requests. Volumes are assumptions held fixed across policies.</p>
     <Ledger label="Inspect requests and conflicts" columns={['Request', 'Spacecraft', 'Station', 'Start (min)', 'End (min)', 'Priority', 'Volume (Gbit)', 'Decision', 'Conflicts with booked']}
       rows={scheduleRequests.map(request => [
@@ -78,24 +118,69 @@ export function ScheduleLab({ initialPolicy, initialTurnaround }) {
         served.has(request.id) ? 'Booked' : 'Unserved',
         acceptedRequests.filter(accepted => accepted !== request && requestsConflict(request, accepted, turnaroundMin)).map(accepted => accepted.id).join(', ') || '—',
       ])} />
-  </div>;
+  </OpsLab>;
+}
+
+function RecorderGauge({ result, capacity }) {
+  return <SectionPlot height={58} label={`Recorder fill gauge: peak ${fixed(result.peakGbit, 1)} of ${capacity} Gbit, final fill ${fixed(result.endGbit, 1)} Gbit`}>
+    {width => {
+      const left = 12;
+      const right = width - 12;
+      const x = value => left + (right - left) * Math.min(1, value / capacity);
+      const full = result.peakGbit >= capacity - 1e-6;
+      const tone = result.lostGbit > 0 ? danger : full ? signal : wave;
+      const peakText = `Peak ${fixed(result.peakGbit, 0)} / ${capacity} Gbit (${fixed(100 * result.peakGbit / capacity, 0)}%)`;
+      return <>
+        <T x={left} y={16} tone={ink} weight={650}>{peakText}</T>
+        {width > 330 && <T x={right} y={16} anchor="end">final {fixed(result.endGbit, 0)} Gbit</T>}
+        <rect x={left} y={26} width={right - left} height={14} rx="4" fill={grid} />
+        <rect x={left} y={26} width={Math.max(0, x(result.peakGbit) - left)} height={14} rx="4" fill={tone} fillOpacity=".3" />
+        <rect x={left} y={26} width={Math.max(0, x(result.endGbit) - left)} height={14} rx="4" fill={wave} fillOpacity=".85" />
+        <line x1={x(result.peakGbit)} x2={x(result.peakGbit)} y1={22} y2={44} stroke={tone} strokeWidth="2" />
+        <rect x={left} y={26} width={right - left} height={14} rx="4" fill="none" stroke={axis} />
+        <T x={left} y={54} size={10}>0</T>
+        <T x={right} y={54} anchor="end" size={10} tone={signal}>capacity</T>
+      </>;
+    }}
+  </SectionPlot>;
 }
 
 function RecorderPlot({ rows, passes, skipped, capacity, max }) {
-  return <Axes responsive label="Model recorder fill, cumulative overflow, and station windows with a capacity limit"
+  const onset = rows.find(row => row.lostGbit > 0);
+  return <Axes fitContainer height={292} yUnit="Data (Gbit)"
+    label="Model recorder fill as a filled area, cumulative overflow, station windows and the capacity limit, with the missed pass and overflow onset marked"
     xLabel="Elapsed time (h)" yLabel="Data (Gbit)" xDomain={[0, 24]} yDomain={[0, max]} xTicks={[0, 3, 6, 9, 12, 15, 18, 21, 24]}
-    compactXTicks={[0, 6, 12, 18, 24]} yTicks={[0, max / 2, max]}>
-    {(x, y, top, bottom) => <>
-      {passes.map(pass => <rect key={pass.station + pass.start} x={x(pass.start / 3600)} y={top}
-        width={x(pass.end / 3600) - x(pass.start / 3600)} height={bottom - top}
-        fill={pass === skipped ? 'none' : alternate} fillOpacity=".14"
-        stroke={pass === skipped ? alert : alternate} strokeOpacity=".65" strokeDasharray="2 3" />)}
-      <line x1={x(0)} x2={x(24)} y1={y(capacity)} y2={y(capacity)} stroke={limit} strokeDasharray="8 3 2 3" vectorEffect="non-scaling-stroke" />
-      <polyline points={trace(rows, x, y, row => row.t / 3600, row => row.fillGbit)} fill="none"
-        stroke={nominal} strokeWidth="2.1" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
-      <polyline points={trace(rows, x, y, row => row.t / 3600, row => row.lostGbit)} fill="none"
-        stroke={alert} strokeWidth="2.1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-    </>}
+    compactXTicks={[0, 6, 12, 18, 24]} yTicks={niceTicks(0, max, 4)}>
+    {(x, y, top, bottom, left, right) => {
+      const hours = row => row.t / 3600;
+      const stored = pathThrough(rows, x, y, hours, row => row.fillGbit);
+      const skippedX = skipped && (x(skipped.start / 3600) + x(skipped.end / 3600)) / 2;
+      const onsetX = onset && x(onset.t / 3600);
+      return <>
+        {passes.map(pass => pass === skipped ? null : <rect key={pass.station + pass.start} x={x(pass.start / 3600)} y={top}
+          width={Math.max(1.5, x(pass.end / 3600) - x(pass.start / 3600))} height={bottom - top} fill={secondary} fillOpacity=".2" />)}
+        <path d={stored + `L${x(24)} ${y(0)}L${x(0)} ${y(0)}Z`} fill={wave} fillOpacity=".18" />
+        <line x1={left} x2={right} y1={y(capacity)} y2={y(capacity)} stroke={signal} strokeWidth="1.8" strokeDasharray="7 4" />
+        <T x={left + 4} y={y(capacity) - 6} tone={signal} weight={650}>capacity {capacity} Gbit</T>
+        <path d={stored} fill="none" stroke={wave} strokeWidth="2.4" strokeLinejoin="round" />
+        <polyline points={rows.map(row => x(hours(row)) + ',' + y(Math.min(max, row.lostGbit))).join(' ')} fill="none"
+          stroke={danger} strokeWidth="2.2" strokeLinejoin="round" />
+        {skipped && <g>
+          <rect x={x(skipped.start / 3600)} y={top} width={Math.max(2, x(skipped.end / 3600) - x(skipped.start / 3600))} height={bottom - top}
+            fill={danger} fillOpacity=".1" stroke={danger} strokeWidth="1.5" />
+          <T x={Math.min(right - 4, Math.max(left + 4, skippedX))} y={top + 12}
+            anchor={skippedX > right - 70 ? 'end' : skippedX < left + 70 ? 'start' : 'middle'} tone={danger} weight={650}>missed pass</T>
+        </g>}
+        {onset && <g>
+          <line x1={onsetX} x2={onsetX} y1={y(capacity) - 2} y2={bottom} stroke={danger} strokeWidth="1.4" strokeDasharray="3 3" />
+          <circle cx={onsetX} cy={y(capacity)} r="4.5" fill={danger} stroke={plotFill} strokeWidth="2" />
+          <T x={Math.min(right - 4, Math.max(left + 4, onsetX))} y={Math.min(bottom - 8, y(capacity) + 18)}
+            anchor={onsetX > right - 110 ? 'end' : onsetX < left + 110 ? 'start' : 'middle'} tone={danger} weight={650}>
+            overflow from {clockTime(onset.t).slice(0, 5)}
+          </T>
+        </g>}
+      </>;
+    }}
   </Axes>;
 }
 
@@ -110,60 +195,113 @@ export function RecorderLab({ initialImaging, initialRate, initialNetwork, initi
   const longest = passes.reduce((best, pass) => best.durationS >= pass.durationS ? best : pass);
   const skipped = missed ? longest : null;
   const actualStart = Math.min(initialGbit, capacityGbit);
-  const result = recorderTimeline({ imagingMinPerOrbit, downlinkRateBps: rate * 1e6, capacityGbit,
-    initialGbit: actualStart, passes: passes.filter(pass => pass !== skipped) });
+  const result = useMemo(() => recorderTimeline({ imagingMinPerOrbit, downlinkRateBps: rate * 1e6, capacityGbit,
+    initialGbit: actualStart, passes: passes.filter(pass => pass !== skipped) }), [imagingMinPerOrbit, rate, capacityGbit, actualStart, passes, skipped]);
   const rows = [
     { t: 0, fillGbit: actualStart, lostGbit: 0 },
     ...result.rows,
     { t: 86400, fillGbit: result.endGbit, lostGbit: result.lostGbit },
   ];
-  const max = 100 * Math.ceil(Math.max(capacityGbit, result.lostGbit) / 100);
-  return <div className="extra-lab">
-    <Scope>Given recording rate and recorder size · Model 10 s replay at a stable 5° contact mask · Decision imaging duration and contact availability.</Scope>
-    <div className="ops-controls">
+  const max = 100 * Math.ceil(Math.max(capacityGbit * 1.1, result.lostGbit) / 100);
+  const overflow = result.lostGbit > 0;
+  return <OpsLab>
+    <PlotStage formula="fill(t+Δt) = min(C, fill + record − downlink)"
+      status={overflow ? `Overflow · ${fixed(result.lostGbit, 1)} Gbit lost` : `Within capacity · peak ${fixed(100 * result.peakGbit / capacityGbit, 0)}%`}
+      tone={overflow ? 'danger' : result.peakGbit > 0.9 * capacityGbit ? 'signal' : 'success'}
+      captionLeft={missed ? `Missed ${stations[longest.station].name} at ${clockTime(longest.start)}` : 'No missed contact injected'}
+      captionRight={`${passes.length - (skipped ? 1 : 0)} usable windows`}>
+      <div className="ops-stage-stack">
+        <RecorderGauge result={result} capacity={capacityGbit} />
+        <RecorderPlot rows={rows} passes={passes} skipped={skipped} capacity={capacityGbit} max={max} />
+      </div>
+    </PlotStage>
+    <Legend items={[['Model stored (filled)', wave, 'band'], ['Model cumulative overflow', danger], ['Capacity', signal, 'dashed'],
+      ['Contact window', secondary, 'band'], ...(missed ? [['Missed pass', danger, 'band']] : [])]} />
+    <Controls>
       <Slider name="Imaging per orbit (min)" min={0} max={20} value={imagingMinPerOrbit} format={min} onChange={setImaging} />
       <Slider name="Downlink rate (Mbit/s)" min={0} max={150} step={5} value={rate} format={value => value + ' Mbit/s'} onChange={setRate} />
-      <Select name="Downlink stations" options={[[ 'all', 'All three stations'], ...stationOptions]} value={network} onChange={setNetwork} />
+      <Select name="Downlink stations" options={[['all', 'All three stations'], ...stationOptions]} value={network} onChange={setNetwork} />
       <Slider name="Recorder capacity (Gbit)" min={64} max={384} step={16} value={capacityGbit} format={gbit} onChange={setCapacity} />
       <Slider name="Requested starting fill (Gbit)" min={0} max={120} step={5} value={initialGbit} format={gbit} onChange={setInitial} />
-      <label className="lab-toggle"><input type="checkbox" checked={missed} onChange={event => setMissed(event.target.checked)} /> Miss the longest contact</label>
-    </div>
-    <RecorderPlot rows={rows} passes={passes} skipped={skipped} capacity={capacityGbit} max={max} />
-    <Legend items={[[ 'Model stored (dash)', nominal], ['Model overflow (dots)', alert], ['Capacity (dash-dot)', limit], ['Contact window (band)', alternate]]} />
+      <ChipToggle label="Miss the longest contact" checked={missed} onChange={setMissed} />
+    </Controls>
     <Metrics items={[
-      ['Model peak fill', gbit(fixed(result.peakGbit, 1))],
-      ['Model data downlinked', gbit(fixed(result.downlinkedGbit, 1))],
-      ['Model data lost', gbit(fixed(result.lostGbit, 1))],
+      ['Model peak fill', gbit(fixed(result.peakGbit, 1)), result.peakGbit > 0.9 * capacityGbit ? 'signal' : 'primary'],
+      ['Model data downlinked', gbit(fixed(result.downlinkedGbit, 1)), 'success'],
+      ['Model data lost', gbit(fixed(result.lostGbit, 1)), overflow ? 'danger' : undefined],
       ['Model final fill', gbit(fixed(result.endGbit, 1))],
-      ['Decision capacity status', result.lostGbit > 0 ? 'Overflow' : 'Within capacity'],
+      ['Decision capacity status', overflow ? 'Overflow' : 'Within capacity', overflow ? 'danger' : 'success'],
     ]} />
+    <Scope>Given recording rate and recorder size · Model 10 s replay at a stable 5° contact mask · Decision imaging duration and contact availability.</Scope>
     <p className="lab-caption">Starts with {gbit(actualStart)} after applying capacity to the requested starting fill. The model generates {gbit(fixed(result.generatedGbit, 1))}. {missed
       ? 'Missed model contact: ' + stations[longest.station].name + ' at ' + clockTime(longest.start) + '.'
       : 'No missed contact injected.'} Downlink assumes one active link at the selected rate, even in overlapping windows.</p>
     <Ledger label="Inspect recorder replay" columns={['Elapsed time', 'Stored (Gbit)', 'Lost cumulatively (Gbit)']}
       rows={rows.map(row => [clockTime(row.t), fixed(row.fillGbit, 2), fixed(row.lostGbit, 2)])} />
-  </div>;
+  </OpsLab>;
+}
+
+/** Merge consecutive replay intervals that share a flag into [start, end] minute spans. */
+function intervals(rows, flag) {
+  const spans = [];
+  let previous = 0;
+  for (const row of rows) {
+    if (row[flag]) {
+      const last = spans.at(-1);
+      if (last && Math.abs(last[1] - previous) < 1e-6) last[1] = row.t;
+      else spans.push([previous, row.t]);
+    }
+    previous = row.t;
+  }
+  return spans;
 }
 
 function EnergyPlot({ result, orbits }) {
+  const clip = useId();
   const end = orbits * result.periodMin / 60;
   const rows = [{ t: 0, soc: 1 }, ...result.rows];
-  const eclipseHours = result.eclipseMin / 60;
-  const ticks = [0, Number((end / 2).toFixed(1)), Number(end.toFixed(1))];
-  return <Axes responsive label="Battery state of charge through each model eclipse with the 70 percent decision floor"
-    xLabel="Elapsed time (h)" yLabel="Charge (%)" xDomain={[0, Math.max(end, ticks.at(-1))]} yDomain={[0, 100]}
-    xTicks={ticks} compactXTicks={ticks} yTicks={[0, 50, 70, 100]}>
-    {(x, y, top, bottom) => <>
-      {eclipseHours > 0 && Array.from({ length: orbits }, (_, index) => {
-        const middle = (index + 0.5) * result.periodMin / 60;
-        return <rect key={middle} x={x(middle - eclipseHours / 2)} y={top}
-          width={x(eclipseHours) - x(0)} height={bottom - top}
-          fill={alternate} fillOpacity=".14" stroke={alternate} strokeDasharray="2 3" />;
-      })}
-      <polyline points={trace(rows, x, y, row => row.t / 60, row => row.soc * 100)}
-        fill="none" stroke={nominal} strokeWidth="2.1" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
-      <line x1={x(0)} x2={x(end)} y1={y(70)} y2={y(70)} stroke={limit} strokeDasharray="8 3 2 3" vectorEffect="non-scaling-stroke" />
-    </>}
+  const xTicks = niceTicks(0, end, 5).filter(value => value <= end + 1e-9);
+  const lowest = rows.reduce((best, row) => row.soc < best.soc ? row : best, rows[0]);
+  return <Axes fitContainer height={318} yUnit="Charge (%)"
+    label="Battery state of charge through each model eclipse with the 70 percent decision floor, and a strip of eclipse, imaging and downlink intervals below"
+    xLabel="Elapsed time (h)" yLabel="Charge (%)" xDomain={[0, end]} yDomain={[-38, 100]}
+    xTicks={xTicks} compactXTicks={xTicks} yTicks={[0, 25, 50, 75, 100]}>
+    {(x, y, top, bottom, left, right) => {
+      const hours = row => row.t / 60;
+      const curve = pathThrough(rows, x, y, hours, row => row.soc * 100);
+      const eclipse = intervals(result.rows.map(row => ({ ...row, eclipse: !row.sunlit })), 'eclipse');
+      const bands = [['ECL', eclipse, muted], ['IMG', intervals(result.rows, 'imaging'), wave], ['DL', intervals(result.rows, 'downlink'), secondary]];
+      const lowX = x(hours(lowest));
+      return <>
+        <defs>
+          <clipPath id={clip}><rect x={left} y={y(70)} width={right - left} height={y(0) - y(70)} /></clipPath>
+        </defs>
+        {eclipse.map(([start, stop]) => <rect key={start} x={x(start / 60)} y={top} width={Math.max(1, x(stop / 60) - x(start / 60))}
+          height={y(0) - top} fill={ink} fillOpacity=".08" />)}
+        <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke={axis} />
+        <line x1={left} x2={right} y1={y(70)} y2={y(70)} stroke={signal} strokeWidth="1.8" strokeDasharray="7 4" />
+        <T x={right - 4} y={y(70) - 6} anchor="end" tone={signal} weight={650}>70% floor</T>
+        <path d={curve + `L${x(end)} ${y(0)}L${x(0)} ${y(0)}Z`} fill={wave} fillOpacity=".07" />
+        <path d={curve} fill="none" stroke={wave} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d={curve} fill="none" stroke={danger} strokeWidth="2.6" strokeLinejoin="round" clipPath={`url(#${clip})`} />
+        <circle cx={lowX} cy={y(lowest.soc * 100)} r="4" fill={lowest.soc < 0.7 ? danger : wave} stroke={plotFill} strokeWidth="2" />
+        <T x={Math.min(right - 4, Math.max(left + 4, lowX))}
+          y={lowest.soc >= 0.7 && y(70) - y(lowest.soc * 100) < 22 ? y(70) + 16 : y(lowest.soc * 100) + 17}
+          anchor={lowX > right - 60 ? 'end' : lowX < left + 60 ? 'start' : 'middle'} tone={lowest.soc < 0.7 ? danger : ink} weight={650}>
+          min {fixed(lowest.soc * 100, 0)}%
+        </T>
+        {bands.map(([name, spans, tone], index) => {
+          const rowTop = y(-7 - index * 9.5);
+          const rowHeight = y(-14 - index * 9.5) - rowTop;
+          return <g key={name}>
+            <rect x={left} y={rowTop} width={right - left} height={rowHeight} fill={grid} fillOpacity=".6" />
+            {spans.map(([start, stop]) => <rect key={start} x={x(start / 60)} y={rowTop} width={Math.max(1.5, x(stop / 60) - x(start / 60))}
+              height={rowHeight} fill={tone} fillOpacity={name === 'ECL' ? 0.45 : 0.8} />)}
+            <T x={left - 6} y={rowTop + rowHeight / 2 + 3.5} anchor="end" size={9.5} tone={ink} weight={600}>{name}</T>
+          </g>;
+        })}
+      </>;
+    }}
   </Axes>;
 }
 
@@ -174,24 +312,31 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
   const [arrayW, setArray] = useState(initialArray);
   const [orbits, setOrbits] = useState(initialOrbits);
   const result = energyTimeline({ betaDeg, imagingMin, imagingPhase: phase / 100, arrayW, orbits });
-  return <div className="extra-lab">
-    <Scope>Given load, battery capacity and array power · Model cylindrical shadow and constant loads between events · Decision 70% charge floor.</Scope>
-    <div className="ops-controls">
+  const status = result.depleted ? 'Depleted · revise plan' : result.belowFloor ? 'Below 70% floor' : 'At or above 70% floor';
+  const tone = result.depleted ? 'danger' : result.belowFloor ? 'signal' : 'success';
+  return <OpsLab>
+    <PlotStage formula="ΔE = (P_array − P_load) Δt · η" status={`${status} · min ${percent(result.minSoc)}`} tone={tone}
+      captionLeft={result.eclipseMin === 0 ? 'Full sun at this beta angle' : `Eclipse ${fixed(result.eclipseMin, 1)} of ${fixed(result.periodMin, 1)} min`}
+      captionRight="Strip: ECL eclipse · IMG imaging · DL downlink">
+      <EnergyPlot result={result} orbits={orbits} />
+    </PlotStage>
+    <Legend items={[['Model charge', wave], ['Below floor', danger], ['Decision 70% floor', signal, 'dashed'], ['Eclipse', muted, 'band'],
+      ['Imaging', wave, 'band'], ['Downlink', secondary, 'band']]} />
+    <Controls>
       <Slider name="Beta angle (°)" min={0} max={90} value={betaDeg} format={value => value + '°'} onChange={setBeta} />
       <Slider name="Imaging per orbit (min)" min={0} max={40} value={imagingMin} format={min} onChange={setImaging} />
       <Slider name="Imaging starts (% of orbit)" min={0} max={95} value={phase} format={value => value + '%'} onChange={setPhase} />
       <Slider name="Array output in sunlight (W)" min={180} max={600} step={10} value={arrayW} format={value => value + ' W'} onChange={setArray} />
       <Slider name="Orbits replayed" min={1} max={6} value={orbits} onChange={setOrbits} />
-    </div>
-    <EnergyPlot result={result} orbits={orbits} />
-    <Legend items={[[ 'Model charge (dash)', nominal], ['Model eclipse (dotted band)', alternate], ['Decision charge floor (dash-dot)', limit]]} />
+    </Controls>
     <Metrics items={[
       ['Model eclipse each orbit', result.eclipseMin === 0 ? 'Full sun · 0 min' : min(fixed(result.eclipseMin, 2))],
-      ['Model minimum charge', percent(result.minSoc)],
+      ['Model minimum charge', percent(result.minSoc), result.minSoc < 0.7 ? 'danger' : 'primary'],
       ['Model ending charge', percent(result.endSoc)],
-      ['Model unmet demand', fixed(result.unservedWh, 1) + ' Wh'],
-      ['Decision floor check', result.depleted ? 'Depleted · revise plan' : result.belowFloor ? 'Below 70% floor' : 'At or above 70% floor'],
+      ['Model unmet demand', fixed(result.unservedWh, 1) + ' Wh', result.unservedWh > 0 ? 'danger' : undefined],
+      ['Decision floor check', status, tone],
     ]} />
+    <Scope>Given load, battery capacity and array power · Model cylindrical shadow and constant loads between events · Decision 70% charge floor.</Scope>
     <p className="lab-caption">The profile starts with a full battery, uses 90% efficiency on charge and discharge, and carries recurring activities through orbit boundaries. Charge stops at zero. Unmet load accumulates separately. The model omits battery ageing and thermal effects.</p>
     <Ledger label="Inspect energy replay intervals" columns={['Interval ends', 'Lighting', 'Activity', 'Load (W)', 'Energy relative to capacity']}
       rows={result.rows.map(row => [
@@ -199,5 +344,5 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
         [row.imaging ? 'Imaging' : '', row.downlink ? 'Downlink' : ''].filter(Boolean).join(' and ') || 'Base',
         row.loadW, percent(row.soc),
       ])} />
-  </div>;
+  </OpsLab>;
 }

@@ -1,21 +1,87 @@
+/* Static diagrams: Fieldbook sans labels with plot-coloured halos, tone tokens for both themes. */
 .station-diagram {
-  fill: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
+  --tone-primary: var(--chart-blue);
+  --tone-secondary: var(--chart-secondary);
+  --tone-success: var(--green);
+  --tone-warning: var(--chart-warning);
+  --tone-danger: var(--chart-rose);
+  --tone-violet: var(--chart-violet);
+  --tone-cyan: var(--chart-cyan);
 }
+
+.station-diagram text {
+  fill: var(--text);
+  font-weight: 550;
+  paint-order: stroke;
+  stroke: var(--plot);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.station-diagram text.in-box {
+  stroke: none;
+}
+
+.station-diagram text.small {
+  font-size: 11px;
+}
+
+.station-diagram text.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.station-diagram text.muted { fill: var(--muted); }
+.station-diagram text.warning-label { fill: var(--warm, var(--chart-warning)); font-weight: 600; }
+.station-diagram text.danger-label { fill: var(--chart-rose); font-weight: 650; }
+.station-diagram text.success-label { fill: var(--green); font-weight: 600; }
+.station-diagram text.secondary-label { fill: var(--chart-secondary); font-weight: 650; }
+.station-diagram text.primary-label { fill: var(--chart-blue); font-weight: 650; }
+.station-diagram text.violet-label { fill: var(--chart-violet); font-weight: 650; }
+.station-diagram text.cyan-label { fill: var(--chart-cyan); font-weight: 650; }
+.station-diagram text.angle-label { fill: var(--chart-warning); font-size: 13px; font-weight: 700; }
+
+.station-diagram .tone-primary { --tone: var(--tone-primary); }
+.station-diagram .tone-secondary { --tone: var(--tone-secondary); }
+.station-diagram .tone-success { --tone: var(--tone-success); }
+.station-diagram .tone-warning { --tone: var(--tone-warning); }
+.station-diagram .tone-danger { --tone: var(--tone-danger); }
+.station-diagram .tone-violet { --tone: var(--tone-violet); }
+.station-diagram .tone-cyan { --tone: var(--tone-cyan); }
 
 .station-diagram-box {
   fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 1.5;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
 }
 
-.station-diagram-arrow,
+.station-diagram-stripe {
+  fill: var(--tone, var(--chart-primary));
+}
+
+.station-diagram-arrow line {
+  stroke: var(--tone, var(--chart-primary));
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.station-diagram-arrow polygon {
+  fill: var(--tone, var(--chart-primary));
+}
+
 .station-diagram-line,
 .station-diagram-model {
   stroke: var(--chart-primary);
-  stroke-width: 1.6;
+  stroke-width: 1.7;
   fill: none;
+}
+
+.station-diagram-line.thin {
+  stroke-width: 1.2;
+  stroke-dasharray: 2 3;
 }
 
 .station-diagram-model {
@@ -23,6 +89,134 @@
   stroke-dasharray: 5 3;
 }
 
+.station-diagram-shell {
+  fill: none;
+  stroke: var(--chart-warning);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: .7;
+}
+
 .station-diagram-point {
   fill: var(--chart-blue);
+  stroke: var(--plot);
+  stroke-width: 1.5;
+}
+
+.station-diagram-sat .panel {
+  fill: var(--tone, var(--chart-violet));
+  opacity: .85;
+}
+
+.station-diagram-sat .body {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.1;
+}
+
+.station-diagram-antenna path,
+.station-diagram-antenna ellipse {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.3;
+}
+
+.station-diagram-antenna path {
+  fill: none;
+}
+
+.station-diagram-ground {
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.station-diagram-hatch {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  fill: none;
+  opacity: .7;
+}
+
+/* Terrain uses the muted surface and strong line so the ridge reads in Blueprint Dark too. */
+.station-diagram-terrain {
+  fill: var(--surface-muted);
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.station-diagram-earth {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.8;
+}
+
+.station-diagram-ray {
+  stroke: var(--tone, var(--chart-primary));
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.station-diagram-ray.blocked {
+  stroke-dasharray: 4 4;
+  opacity: .7;
+}
+
+.station-diagram-mask {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 3 2 3;
+  fill: none;
+}
+
+.station-diagram-cross {
+  stroke: var(--chart-rose);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.station-diagram-angle {
+  stroke: var(--chart-warning);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.station-diagram-wave {
+  stroke: var(--chart-blue);
+  stroke-width: 1.7;
+  fill: none;
+}
+
+.station-diagram-projection {
+  stroke: var(--chart-warning);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: .45;
+}
+
+.station-diagram-drop {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 3;
+  fill: none;
+}
+
+.station-diagram-square {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  fill: none;
+}
+
+.station-diagram-sightline {
+  stroke: var(--chart-blue);
+  stroke-width: 1;
+  opacity: .5;
+}
+
+.station-diagram-link {
+  stroke: var(--tone, var(--chart-primary));
+  stroke-width: 1.8;
+  stroke-dasharray: 5 3;
+  fill: none;
 }

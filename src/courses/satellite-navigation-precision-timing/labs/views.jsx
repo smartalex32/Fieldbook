@@ -1,16 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Axes } from '../../../components/lab/PlotKit.jsx';
+import { LabInstrument } from '../../../components/lab/LabBench.jsx';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
 import './views.css';
 
-export { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+export { Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+export { ChipToggle, PlaybackBar, PlotStage, StatusBanner, usePlayback } from '../../../components/lab/LabBench.jsx';
+export { svgColors, HaloLabel, Arrow, Dimension } from '../../../components/lab/FigureKit.jsx';
 
-export function Lab({ controls, children }) {
-  return <div className="extra-lab station-lab">
-    <div className="lab-controls">{controls}</div>
+// Visual first, then the controls that drive it, then the status and readouts it explains.
+export function Lab({ visual, controls, status, metrics, children }) {
+  return <LabInstrument className="station-lab">
+    {visual}
+    {controls && <div className="lab-controls station-controls">{controls}</div>}
+    {status}
+    {metrics}
     {children}
-  </div>;
+  </LabInstrument>;
 }
 
 export function Select({ name, value, onChange, options }) {
@@ -23,7 +30,22 @@ export function Select({ name, value, onChange, options }) {
 }
 
 export function Plot(props) {
-  return <Axes responsive {...props} />;
+  return <Axes fitContainer {...props} />;
+}
+
+// Track a figure's CSS width so hand-built SVG keeps true-size text at every viewport.
+export function useMeasuredWidth(fallback = 360, min = 270) {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, Math.max(min, width)];
 }
 
 export function ExactValues({ columns, rows, title = 'Inspect exact values' }) {
