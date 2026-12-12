@@ -178,7 +178,7 @@ Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order
 
 1. State entry skills in `overview.prerequisites`. Use `note` to say when a skill becomes useful and `lessonId` to link a specific refresher. Keep later or reciprocal material in lesson-level relevance or further-study links if a course overview link would create a cycle.
 2. Start every unit with an explanation-only lesson. Use `intro: true`, `concepts`, a study time, and sources. Set `questions: []`. A static figure can help. Put worked examples, labs, applications, and scored checks in the lessons that use those ideas. Use the same structure for a bridge within a unit.
-3. Add the introduction's ID to the first practice lesson's `prerequisites`. Add a bridge's ID to the later lesson that first uses its ideas. Fieldbook displays these earlier lesson IDs as **Recommended first** links. Use `relevance` for preparation notes and `markdown: true` when including Markdown links. Direct lesson links remain available regardless of progress.
+3. Add the introduction's ID to the first practice lesson's `prerequisites`. Add a bridge's ID to the later lesson that first uses its ideas. These IDs record the intended sequence, and learners can revisit earlier lessons through the course navigation. Use `relevance` for preparation notes, such as a refresher in another course, and `markdown: true` when including Markdown links. Direct lesson links remain available regardless of progress.
 4. Keep the unit review after its lessons. Link assessment questions back to the lessons where the learner can revisit the relevant skills. Preserve published IDs when inserting a new reading into an existing course.
 
 ## Optional lesson sections

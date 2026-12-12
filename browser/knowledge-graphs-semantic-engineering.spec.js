@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'knowledge-graphs-semantic-engineering';
 const course = catalog.coursesById.get(id);
@@ -65,7 +66,7 @@ test.describe('Knowledge Graphs', () => {
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
         }
         await page.goto(route(practice.id));
-        await expect(main.locator('.lesson-preparation').getByRole('link', { name: first.title }))
+        await expect((await openCourseUnits(page)).getByRole('link', { name: first.title, exact: true }))
           .toHaveAttribute('href', route(first.id).slice(1));
       }
     }

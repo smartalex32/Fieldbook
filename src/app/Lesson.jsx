@@ -125,12 +125,6 @@ export default function Lesson({
           </div>
         )}
         {lesson.minutes && <p className="lesson-duration">{studyTime(lesson.minutes)}</p>}
-        {lesson.prerequisites?.length > 0 && (
-          <p className="lesson-preparation">Recommended first: {lesson.prerequisites.map((id, index) => {
-            const prerequisite = course.lessonsById.get(id);
-            return <React.Fragment key={id}>{index > 0 && ', '}<a href={courseHref(course, prerequisite)}>{prerequisite.title}</a></React.Fragment>;
-          })}</p>
-        )}
         {lesson.relevance && <LessonProse text={lesson.relevance} markdown={lesson.markdown} />}
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections" ref={tabs}>

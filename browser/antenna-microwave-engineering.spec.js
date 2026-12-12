@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { courseHref } from '../src/catalog.js';
 import course from '../src/courses/antenna-microwave-engineering/course.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
@@ -79,7 +80,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
       const [intro] = unitLessons;
       const practice = unitLessons.find(lesson => !lesson.intro);
       await page.goto('/' + courseHref(course, practice));
-      const preparation = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+      const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
       await expect(preparation).toHaveAttribute('href', courseHref(course, intro));
       await preparation.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
@@ -255,10 +256,17 @@ test('learner Sources and direct-entry preparation resolve at narrow width with 
   await main.getByRole('link', { name: 'radio-telescope front-end review', exact: true }).press('Enter');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Review a teaching radio telescope front end');
 
-  const preparation = main.locator('.lesson-preparation');
   await page.goto('/#course/antenna-microwave-engineering/network-analyser-measurements');
-  await expect(preparation.getByRole('link', { name: 'Cascade networks and move reference planes' })).toBeVisible();
   await expect(main.getByRole('link', { name: /RF measurement/ })).toHaveAttribute('href', '#course/rf-electromagnetic-engineering/rf-measurement');
-  await page.goto('/#course/antenna-microwave-engineering/aperture-patterns-and-beamwidth');
-  await expect(preparation.getByRole('link', { name: /far field/i })).toBeVisible();
+  for (const [practiceId, bridgeId] of [
+    ['network-analyser-measurements', 'cascades-and-reference-planes'],
+    ['aperture-patterns-and-beamwidth', 'field-regions-and-far-field'],
+  ]) {
+    await page.goto('/' + courseHref(course, { id: practiceId }));
+    const navigation = await openCourseUnits(page);
+    const bridge = lessons.find(lesson => lesson.id === bridgeId);
+    await page.getByRole('searchbox', { name: 'Search curriculum' }).fill(bridge.title);
+    await navigation.getByRole('link', { name: bridge.title, exact: true }).press('Enter');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(bridge.title);
+  }
 });

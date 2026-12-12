@@ -112,7 +112,7 @@ test('catalog, preparation, glossary, practice and assessment persist through th
       await expect(main.getByRole('region', { name: course.labs[practice.lab].title }).getByRole('combobox').first()).toBeVisible();
     }
     await page.reload();
-    await expect(main.getByRole('link', { name: intro.title, exact: true })).toHaveAttribute('href', base.slice(1) + intro.id);
+    await expect(main.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute('href', base.slice(1) + intro.id);
   }
 
   const search = page.getByRole('searchbox', { name: 'Search curriculum' });

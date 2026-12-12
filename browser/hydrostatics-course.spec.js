@@ -24,8 +24,7 @@ test.describe('Hydrostatics and floating structures', () => {
         await page.getByRole('main').getByRole('link', { name: 'Next lesson' }).click();
         await expect(page).toHaveURL(route(next.id));
         await page.goto(route(next.id));
-        await expect(page.getByRole('main').getByRole('link', { name: first.title, exact: true })
-          .filter({ visible: true })).toHaveAttribute('href', route(first.id).slice(1));
+        await expect(page.getByRole('main').getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute('href', route(first.id).slice(1));
       }
     }
   });

@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance, reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'satellite-navigation-precision-timing';
 const course = courses.find(entry => entry.id === id);
@@ -19,7 +20,7 @@ test.describe('Satellite Navigation & Precision Timing', () => {
   checkCourseExperience(id, { checkConsole: true });
   checkLabAcceptance(id);
 
-  test('unit introductions lead into practice and preparation appears at a direct route', async ({ page }) => {
+  test('unit introductions and earlier bridge lessons remain reachable from practice', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const main = page.getByRole('main');
     for (const { units } of course.curriculum) {
@@ -30,16 +31,22 @@ test.describe('Satellite Navigation & Precision Timing', () => {
         await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
         await page.goto(route(practice.id));
-        await expect(main.locator('.lesson-preparation').getByRole('link', { name: opening.title }))
-          .toHaveAttribute('href', route(opening.id).slice(1));
+        const units = await openCourseUnits(page);
+        await units.getByRole('link', { name: opening.title, exact: true }).press('Enter');
+        await expect(page).toHaveURL(route(opening.id));
       }
     }
     await page.goto(route('least-squares-fix'));
-    await expect(main.locator('.lesson-preparation').getByRole('link', { name: 'Predict a small range change' }))
-      .toHaveAttribute('href', route('range-rows').slice(1));
+    const navigation = await openCourseUnits(page);
+    const range = course.lessonsById.get('range-rows');
+    await page.getByRole('searchbox', { name: 'Search curriculum' }).fill(range.title);
+    await navigation.getByRole('link', { name: range.title, exact: true }).press('Enter');
+    await expect(page).toHaveURL(route(range.id));
     await page.goto(route('synchronize-stations'));
-    const uncertainty = course.lessons.find(lesson => lesson.id === 'uncertainty-budget');
-    await main.locator('.lesson-preparation').getByRole('link', { name: uncertainty.title }).press('Enter');
+    const uncertainty = course.lessonsById.get('uncertainty-budget');
+    await openCourseUnits(page);
+    await page.getByRole('searchbox', { name: 'Search curriculum' }).fill(uncertainty.title);
+    await navigation.getByRole('link', { name: uncertainty.title, exact: true }).press('Enter');
     await expect(page).toHaveURL(route(uncertainty.id));
   });
 
