@@ -3,32 +3,49 @@
 }
 
 .spacecraft-figure svg text {
-  paint-order: stroke fill;
-  stroke: var(--plot);
-  stroke-width: 2px;
-  stroke-linejoin: round;
+  font-variant-numeric: tabular-nums;
 }
 
 .spacecraft-figure-control {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.9rem;
+  gap: 0.4rem;
   min-inline-size: 0;
   margin: 0.75rem 0 0;
   padding: 0;
   border: 0;
 }
 
+.spacecraft-figure-control legend {
+  margin-bottom: 0.4rem;
+  font: 500 0.72rem/1.3 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .spacecraft-figure-control label {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
+.spacecraft-figure-control label[data-checked="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
 .spacecraft-figure-control input {
-  accent-color: var(--accent);
+  margin: 0;
+  accent-color: var(--chart-blue, var(--accent));
 }
 
 .spacecraft-figure-control input:focus-visible {

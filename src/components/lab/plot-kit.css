@@ -201,18 +201,54 @@
   font-size: 9px;
 }
 
+.extra-plot.fit-axes text,
+.extra-plot.fit-axes .axis-title {
+  font-size: 11px;
+}
+
+.extra-plot.fit-axes .axis-unit {
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--muted);
+}
+
+.extra-plot.fit-axes.square-plot {
+  max-width: none;
+}
+
+.extra-legend-swatch {
+  display: block;
+  flex: none;
+}
+
+.extra-metrics dd[data-tone="primary"] {
+  color: var(--lab-wave, var(--accent));
+}
+
+.extra-metrics dd[data-tone="success"] {
+  color: var(--lab-success, var(--green));
+}
+
+.extra-metrics dd[data-tone="signal"] {
+  color: var(--lab-signal-ink, var(--warm));
+}
+
+.extra-metrics dd[data-tone="danger"] {
+  color: var(--lab-danger, var(--danger));
+}
+
 @media (max-width: 550px) {
-  .extra-plot text,
-  .extra-plot .axis-title {
+  .extra-plot:not(.fit-axes) text,
+  .extra-plot:not(.fit-axes) .axis-title {
     font-size: 15px;
   }
 
-  .extra-plot .axis-title {
+  .extra-plot:not(.fit-axes) .axis-title {
     letter-spacing: -0.3px;
   }
 
-  .square-plot text,
-  .square-plot .axis-title {
+  .square-plot:not(.fit-axes) text,
+  .square-plot:not(.fit-axes) .axis-title {
     font-size: 9.5px;
   }
 }

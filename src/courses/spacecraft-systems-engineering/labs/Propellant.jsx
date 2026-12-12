@@ -1,10 +1,51 @@
-import React, { useState } from 'react';
-import { Lab, Select, Slider, Trace, color, fixed, format, percent, samplesBetween } from './LabParts.jsx';
-import { PROPULSION_CLASSES, propellantMass } from './models.js';
+import React, { useId, useState } from 'react';
+import {
+  DualStage, HaloLabel, Lab, PlotStage, Schematic, Select, Slider, Trace, fixed, format, niceScale, percent, samplesBetween, tone,
+} from './LabParts.jsx';
+import { PROPULSION_CLASSES, STANDARD_GRAVITY, propellantMass } from './models.js';
 
 const classes = Object.entries(PROPULSION_CLASSES);
-const lineStyle = [[color.teal, '2 3'], [color.lime, '6 4'], ['var(--chart-violet)', '9 3 2 3']];
+const classTones = [tone.teal, tone.blue, tone.violet];
+const comparisonPatterns = ['dotted', 'dashed', 'dashdot'];
+const shortNames = { coldGas: 'Cold gas', monopropellant: 'Monoprop.', electric: 'Electric' };
 const kilograms = format('kg', 2);
+
+function TankGauge({ fractions, selected, budgetFraction, masses, initialMassKg }) {
+  const clip = useId().replace(/:/g, '');
+  const scale = niceScale(0, Math.max(budgetFraction, ...fractions) * 100 * 1.12 || 1, 4);
+  const top = 34;
+  const bottom = 186;
+  const y = value => bottom - (bottom - top) * value * 100 / scale.domain[1];
+  const budgetY = y(budgetFraction);
+  return <Schematic width={320} height={250}
+    label={`Propellant share of a ${initialMassKg} kg wet spacecraft for three propulsion classes against a ${percent(budgetFraction)} allocation`}>
+    <HaloLabel x={12} y={18} anchor="start" size={11.5} weight={600} fill={tone.ink}>Propellant share of wet mass, mₚ / m₀</HaloLabel>
+    {scale.ticks.map(tick => <g key={tick}>
+      <line x1={50} x2={308} y1={y(tick / 100)} y2={y(tick / 100)} stroke={tone.grid} />
+      <HaloLabel x={44} y={y(tick / 100) + 4} anchor="end" size={10.5} weight={500} mono fill={tone.muted}>{tick + '%'}</HaloLabel>
+    </g>)}
+    {classes.map(([key], index) => {
+      const cx = 96 + index * 86;
+      const fill = Math.max(0, bottom - y(fractions[index]));
+      const over = fractions[index] > budgetFraction;
+      const active = key === selected;
+      return <g key={key}>
+        <rect x={cx - 26} y={top - 6} width="52" height={bottom - top + 6} rx="18" fill={tone.card}
+          stroke={active ? tone.ink : tone.axis} strokeWidth={active ? 2.4 : 1.4} />
+        <clipPath id={clip + key}>
+          <rect x={cx - 26} y={top - 6} width="52" height={bottom - top + 6} rx="18" />
+        </clipPath>
+        <rect x={cx - 26} y={bottom - fill} width="52" height={fill} fill={over ? tone.danger : classTones[index]}
+          fillOpacity={active ? 0.85 : 0.5} clipPath={`url(#${clip + key})`} />
+        <HaloLabel x={cx} y={bottom + 20} size={12.5} weight={active ? 750 : 600} fill={active ? tone.ink : tone.muted}>{shortNames[key]}</HaloLabel>
+        <HaloLabel x={cx} y={bottom + 36} size={11} mono fill={over ? tone.danger : classTones[index]}>{fixed(masses[index], 2) + ' kg'}</HaloLabel>
+        <HaloLabel x={cx} y={bottom + 51} size={10.5} weight={500} mono fill={tone.muted}>{percent(fractions[index])}</HaloLabel>
+      </g>;
+    })}
+    <line x1={50} x2={308} y1={budgetY} y2={budgetY} stroke={tone.amber} strokeWidth="2" strokeDasharray="8 3 2 3" />
+    <HaloLabel x={308} y={budgetY - 6} anchor="end" size={10.5} mono fill={tone.signal}>{'allocation ' + percent(budgetFraction)}</HaloLabel>
+  </Schematic>;
+}
 
 export default function Propellant() {
   const [key, setClass] = useState('monopropellant');
@@ -13,13 +54,23 @@ export default function Propellant() {
   const [budgetKg, setBudget] = useState(3);
   const calculate = (specificImpulseS, change) => propellantMass({ specificImpulseS, initialMassKg, deltaV: change });
   const value = calculate(PROPULSION_CLASSES[key].specificImpulseS, deltaV);
-  const lines = classes.map(([classKey, { label, specificImpulseS }], index) => ({
-    name: ['Dotted', 'Dashed', 'Dash-dot'][index] + ' · ' + label,
-    data: samplesBetween(0, 250).map(change => [change, calculate(specificImpulseS, change)]),
-    tone: lineStyle[index][0], dash: lineStyle[index][1],
-    marker: classKey === key ? [deltaV, value] : undefined,
-  }));
-  const maximum = Math.ceil(Math.max(budgetKg, ...lines.map(line => line.data.at(-1)[1])) / 5) * 5;
+  const masses = classes.map(([, info]) => calculate(info.specificImpulseS, deltaV));
+  const selectedIndex = classes.findIndex(([classKey]) => classKey === key);
+  const lines = classes.map(([classKey, { label, specificImpulseS }], index) => {
+    const active = classKey === key;
+    return {
+      name: label,
+      data: samplesBetween(0, 250).map(change => [change, calculate(specificImpulseS, change)]),
+      tone: classTones[index], pattern: active ? 'solid' : comparisonPatterns[index],
+      width: active ? 3 : 1.8, opacity: active ? 1 : 0.8,
+      marker: active ? [deltaV, value] : undefined,
+    };
+  });
+  const y = niceScale(0, Math.max(budgetKg, ...lines.map(line => line.data.at(-1)[1])) * 1.04, 5);
+  const allocationDeltaV = budgetKg < initialMassKg
+    ? PROPULSION_CLASSES[key].specificImpulseS * STANDARD_GRAVITY * Math.log(initialMassKg / (initialMassKg - budgetKg))
+    : Infinity;
+  const within = value <= budgetKg;
   return <Lab scope="Input: supplied civilian mission delta-v and illustrative technology classes. Model: ideal rocket equation. Limit: allocated propellant mass."
     controls={<>
       <Slider name="Initial wet mass" min={10} max={110} value={initialMassKg} onChange={setMass} format={format('kg')} />
@@ -28,9 +79,9 @@ export default function Propellant() {
       <Select name="Illustrative propulsion class" value={key} onChange={setClass} choices={classes.map(([option, info]) => [option, info.label])} />
     </>}
     metrics={[
-      ['Ideal propellant', kilograms(value)], ['Ideal wet mass fraction', percent(value / initialMassKg)],
+      ['Ideal propellant', kilograms(value), within ? 'success' : 'danger'], ['Ideal wet mass fraction', percent(value / initialMassKg)],
       ['Mass after this ideal budget', kilograms(initialMassKg - value)],
-      ['Propellant decision', value <= budgetKg ? 'Within selected allocation' : 'Allocation exceeded'],
+      ['Propellant decision', within ? 'Within selected allocation' : 'Allocation exceeded', within ? 'success' : 'danger'],
     ]}
     assumptions="The three curves use fixed illustrative specific impulses. The estimate omits tanks, power processing, integration mass, manoeuvre duration and trajectory losses. Compare class feasibility against civilian mission timing and installed spacecraft resources."
     headers={['Illustrative class', 'Propellant (kg)', 'Propellant fraction']}
@@ -38,9 +89,23 @@ export default function Propellant() {
       const mass = calculate(item.specificImpulseS, deltaV);
       return [item.label, fixed(mass, 3), percent(mass / initialMassKg)];
     })}>
-    <Trace label="Ideal propellant mass versus supplied delta-v for three illustrative civilian technology classes"
-      xLabel="Mission delta-v (m/s)" yLabel="Propellant (kg)" xRange={[0, 250]} yRange={[0, maximum]}
-      xTicks={[0, 50, 100, 150, 200, 250]} yTicks={samplesBetween(0, maximum, 4).map(tick => Number(fixed(tick, 1)))}
-      lines={lines} limits={[{ name: 'Dash-dot · propellant allocation', value: budgetKg }]} />
+    <DualStage>
+      <PlotStage formula="mₚ = m₀(1 − e^(−Δv / g₀I_sp))" status={(within ? 'WITHIN ALLOCATION · ' : 'OVER ALLOCATION · ') + kilograms(value)}
+        tone={within ? 'success' : 'danger'}
+        captionLeft={Number.isFinite(allocationDeltaV) ? 'Allocation used up at ' + fixed(allocationDeltaV, 0) + ' m/s for ' + shortNames[key] : 'Allocation covers the whole wet mass'}>
+        <Trace label="Ideal propellant mass versus supplied delta-v for three illustrative civilian technology classes"
+          xLabel="Mission delta-v (m/s)" yLabel="Propellant (kg)" xRange={[0, 250]} yRange={y.domain}
+          xTicks={[0, 50, 100, 150, 200, 250]} compactXTicks={[0, 125, 250]} yTicks={y.ticks} cursor={deltaV}
+          lines={lines} limits={[
+            { name: 'Propellant allocation', value: budgetKg },
+            ...(allocationDeltaV <= 250 ? [{ name: 'Allocation used up (selected class)', value: allocationDeltaV, vertical: true, tone: tone.danger, pattern: 'dotted' }] : []),
+          ]} />
+      </PlotStage>
+      <PlotStage formula="ζ = mₚ / m₀" status={shortNames[key].toUpperCase() + ' · ' + percent(value / initialMassKg)}
+        tone={within ? 'primary' : 'danger'} captionLeft={'Dry after burn ' + kilograms(initialMassKg - masses[selectedIndex])}>
+        <TankGauge fractions={masses.map(mass => mass / initialMassKg)} masses={masses} selected={key}
+          budgetFraction={budgetKg / initialMassKg} initialMassKg={initialMassKg} />
+      </PlotStage>
+    </DualStage>
   </Lab>;
 }
