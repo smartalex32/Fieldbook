@@ -1,35 +1,47 @@
 .spacecraft-lab {
+  --sc-shade: 0.14;
+  --sc-band: 0.18;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 
+html[data-theme="dark"] .spacecraft-lab {
+  --sc-shade: 0.2;
+  --sc-band: 0.22;
+}
+
+/* Controls sit directly below the visuals and inherit the benchtop sliders and selects. */
 .spacecraft-controls {
   display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
+}
+
+.spacecraft-controls > :is(.lab-control-group, .lab-segmented-field, .spacecraft-wide) {
+  grid-column: 1 / -1;
 }
 
 .spacecraft-select {
-  display: grid;
   align-content: start;
-  gap: 0.35rem;
-  min-width: 0;
 }
 
 .spacecraft-select select {
-  color: var(--text);
-  background: var(--plot);
-  border: 1px solid var(--chart-axis);
-  border-radius: 0.4rem;
-  width: 100%;
-  min-height: 2.75rem;
-  font-size: max(1rem, 16px);
-  padding-inline: 0.45rem;
+  text-overflow: ellipsis;
+}
+
+@media (any-pointer: coarse) {
+  .spacecraft-select select {
+    font-size: max(0.8rem, 16px);
+  }
 }
 
 .spacecraft-lab :is(select, input, summary, .spacecraft-table):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--lab-wave, var(--accent));
   outline-offset: 2px;
 }
 
@@ -37,11 +49,26 @@
   scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
 }
 
-.spacecraft-lab summary {
+.spacecraft-notes {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-axis, var(--line));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
+}
+
+.spacecraft-notes .lab-caption {
+  margin: 0;
+}
+
+.spacecraft-details summary {
   min-height: 2.75rem;
   width: fit-content;
   align-content: center;
   cursor: pointer;
+  font: 500 0.8rem/1.35 var(--mono);
+  color: var(--lab-ink, var(--text));
 }
 
 .spacecraft-table {
@@ -49,28 +76,116 @@
   max-width: 100%;
   overflow-x: auto;
   margin-block: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .spacecraft-table table {
   border-collapse: collapse;
   width: 100%;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.spacecraft-table thead th {
+  background: var(--surface-muted);
+  font: 500 0.7rem/1.35 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .spacecraft-table :is(th, td) {
-  padding: 0.35em 0.7em;
-  border-bottom: 1px solid var(--chart-axis);
+  padding: 0.45em 0.75em;
+  border-bottom: 1px solid var(--line);
 }
 
 .spacecraft-table td {
   white-space: nowrap;
+  font-family: var(--mono);
 }
 
 .spacecraft-lab .lab-metrics dd {
   overflow-wrap: anywhere;
 }
 
-.spacecraft-lab svg text {
-  fill: var(--text);
+/* Plots, bars and schematics */
+.spacecraft-legend {
+  padding: 0.15rem 0.75rem 0.7rem;
+}
+
+.spacecraft-shade {
+  fill-opacity: var(--sc-shade);
+}
+
+.spacecraft-band {
+  fill-opacity: var(--sc-band);
+}
+
+.spacecraft-lab .extra-plot text.spacecraft-tag {
+  font-family: var(--mono);
+}
+
+.spacecraft-bars {
+  margin: 0;
+  min-width: 0;
+}
+
+.spacecraft-bars > svg,
+.spacecraft-schematic {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.spacecraft-schematic {
+  max-width: 470px;
+  margin-inline: auto;
+}
+
+.spacecraft-bars text {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.spacecraft-bars .spacecraft-tick {
+  fill: var(--lab-muted, var(--muted));
+  font-size: 11px;
+}
+
+.spacecraft-bars .spacecraft-unit {
+  font-weight: 600;
+}
+
+.spacecraft-bars .spacecraft-value {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.spacecraft-dual .lab-stage-figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.spacecraft-dual .lab-stage-plot {
+  flex: 1;
+  justify-content: center;
+}
+
+.spacecraft-stage-foot {
+  padding: 0 0.6rem 0.6rem;
+}
+
+.spacecraft-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(272px, 78vw, 344px);
+  touch-action: pan-y;
+}
+
+.spacecraft-view-switch {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
 }
