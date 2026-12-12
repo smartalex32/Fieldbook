@@ -283,7 +283,7 @@ test('the capstone and Sources link the pinned course evidence', async ({ page }
   await expect(main.getByText('including sampling conditions, judge, build, time', { exact: false })).toBeVisible();
 });
 
-test('each unit opening recommends its method before practice', async ({ page }) => {
+test('each unit opening and first practice link to each other', async ({ page }) => {
   const main = page.getByRole('main');
   for (const { lessons: [opening, practice] } of course.curriculum.flatMap(group => group.units)) {
     await page.goto(base + '/' + opening.id);
@@ -291,6 +291,6 @@ test('each unit opening recommends its method before practice', async ({ page })
     await main.getByRole('link', { name: 'Next lesson' }).click();
     await expect(page).toHaveURL(base + '/' + practice.id);
     await page.goto(base + '/' + practice.id);
-    await expect(main.getByRole('link', { name: opening.title, exact: true }).first()).toHaveAttribute('href', base.slice(1) + '/' + opening.id);
+    await expect(main.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute('href', base.slice(1) + '/' + opening.id);
   }
 });

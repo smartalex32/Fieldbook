@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import ethics from '../src/courses/engineering-ethics/course.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const base = '/#course/engineering-ethics/';
 const units = ethics.curriculum.flatMap(group => group.units);
@@ -111,7 +112,7 @@ for (const [width, theme] of [[320, 'dark'], [1280, 'light']]) {
       const [intro, firstPractice] = lessons;
       await page.goto(base + firstPractice.id);
       await expect(lessonHeading(page)).toHaveText(firstPractice.title);
-      await page.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true }).press('Enter');
+      await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter');
       await expect(lessonHeading(page)).toHaveText(intro.title);
       await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
       await expect(lessonHeading(page)).toHaveText(firstPractice.title);

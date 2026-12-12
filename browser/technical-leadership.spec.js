@@ -59,7 +59,7 @@ test('catalog, unit transitions, preparation, concept search, practice and progr
     await expect(title(page)).toHaveText(next.title);
     const practice = unit.lessons.find(lesson => !lesson.intro);
     await page.goto(base + practice.id);
-    await expect(main(page).locator('.lesson-preparation').getByRole('link', { name: opening.title })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Course units' }).getByRole('link', { name: opening.title, exact: true })).toBeVisible();
     const question = main(page).locator('.practice-question').first();
     await question.getByRole('button', { name: 'Reveal answer' }).press('Enter');
     await expect(question.getByRole('button', { name: 'Hide answer' })).toHaveAttribute('aria-expanded', 'true');

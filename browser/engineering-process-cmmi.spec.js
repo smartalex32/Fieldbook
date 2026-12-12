@@ -1,5 +1,6 @@
 import { devices, expect, test } from '@playwright/test';
 import course from '../src/courses/engineering-process-cmmi/course.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const route = '#course/' + course.id;
 const evidenceTitle = course.labs['release-evidence'].title;
@@ -164,7 +165,7 @@ for (const width of [320, 1280]) {
     for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
       const [intro, practice] = lessons;
       await page.goto('/' + route + '/' + practice.id);
-      await main.locator('.lesson-preparation').getByRole('link', { name: intro.title }).press('Enter');
+      await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
       await main.getByRole('link', { name: /Next lesson/ }).press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);

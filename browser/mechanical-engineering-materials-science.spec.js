@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'mechanical-engineering-materials-science';
 
@@ -74,7 +75,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
       const practice = lessons.find(item => !item.intro);
       await page.goto('/' + courseHref(course, practice));
       await expect(heading).toHaveText(practice.title);
-      const link = page.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+      const link = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
       await expect(link).toHaveAttribute('href', courseHref(course, intro));
       await link.focus();
       await expect(link).toBeFocused();

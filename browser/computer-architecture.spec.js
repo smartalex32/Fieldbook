@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'computer-architecture';
 const course = catalog.coursesById.get(id);
@@ -208,7 +209,7 @@ test.describe('Computer Architecture', () => {
       await page.setViewportSize({ width, height: 800 });
       for (const { lessons: [intro, practice] } of course.curriculum.flatMap(group => group.units)) {
         await page.goto('/' + courseHref(course, practice));
-        const preparation = page.locator('.lesson-preparation').getByRole('link', { name: intro.title });
+        const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
         await preparation.press('Enter');
         await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(intro.title);
         await expect(page.locator('.practice-question, .experiment')).toHaveCount(0);

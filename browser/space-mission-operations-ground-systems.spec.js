@@ -1,6 +1,52 @@
 import { expect, test } from '@playwright/test';
 
-const scheduleRoute = '/#course/space-mission-operations-ground-systems/station-scheduling';
+const courseRoute = '/#course/space-mission-operations-ground-systems/';
+const scheduleRoute = courseRoute + 'station-scheduling';
+
+for (const { width, colorScheme, enlarged } of [
+  { width: 1440, colorScheme: 'light' },
+  { width: 390, colorScheme: 'dark' },
+  { width: 320, colorScheme: 'light', enlarged: true },
+  { width: 320, colorScheme: 'dark', enlarged: true },
+  { width: 1440, colorScheme: 'light', enlarged: true },
+  { width: 1440, colorScheme: 'dark', enlarged: true },
+]) {
+  const mobile = width <= 390;
+  test.describe(`lesson header at ${width}px in ${colorScheme}${enlarged ? ' with enlarged text' : ''}`, () => {
+    test.use({ viewport: { width, height: mobile ? 844 : 900 }, colorScheme, isMobile: mobile, hasTouch: mobile });
+
+    test('keeps the description and cross-course refresher above the lesson sections', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const main = page.getByRole('main');
+      const header = main.locator('.page-heading');
+      const previous = main.getByRole('link', { name: 'Previous', exact: true });
+      const activate = control => mobile ? control.tap() : control.press('Enter');
+
+      await page.goto(courseRoute + 'mission-lifecycle');
+      if (enlarged) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      await expect(header.getByRole('heading', { level: 1 })).toHaveText('Mission phases from concept to disposal');
+      await expect(header.getByText('Place operations work in the correct lifecycle phase', { exact: false })).toBeVisible();
+      await expect(header.getByText('Learning outcome', { exact: true })).toBeVisible();
+      await expect(header.getByText('18 min', { exact: true })).toBeVisible();
+      await expect(header.getByText(/Recommended first/)).toHaveCount(0);
+      await expect(header.getByRole('link', { name: 'What do mission operators do?', exact: true })).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+      await expect(previous).toHaveAttribute('href', (courseRoute + 'what-mission-operations-do').slice(1));
+      const refresher = header.getByRole('link', { name: 'Open the refresher', exact: true });
+      await expect(refresher).toHaveAttribute('href', '#course/systems-engineering/system-lifecycle');
+      await activate(refresher);
+      await expect(main.getByRole('heading', { level: 1 })).toHaveText('A system across its lifecycle');
+      await page.goBack();
+      await activate(previous);
+      await expect(main.getByRole('heading', { level: 1 })).toHaveText('What do mission operators do?');
+      await expect(header.getByRole('link', { name: 'Open the refresher', exact: true })).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(errors).toEqual([]);
+    });
+  });
+}
 
 test('station schedule draws all requests and separates overlapping unserved bars', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });

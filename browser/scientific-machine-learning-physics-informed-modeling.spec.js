@@ -47,7 +47,7 @@ for (const unit of units) {
     await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
     await expect(page).toHaveURL(route + next.id);
     await page.goto(route + practice.id);
-    await expect(main.locator('.lesson-preparation').getByRole('link', { name: intro.title })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Course units' }).getByRole('link', { name: intro.title, exact: true })).toBeVisible();
     await main.getByRole('button', { name: 'Practice', exact: true }).click();
     const reveal = main.getByRole('button', { name: 'Reveal answer' }).first();
     await reveal.focus();
