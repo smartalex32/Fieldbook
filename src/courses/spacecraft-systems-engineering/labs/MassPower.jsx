@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BudgetBars, Lab, Select, Slider, color, fixed, format, percent } from './LabParts.jsx';
+import { BudgetBars, Lab, PlotStage, Select, Slider, fixed, format, percent, tone } from './LabParts.jsx';
 import { LARKSPUR_MASS_ITEMS, LARKSPUR_MODES, massBudget, powerModes } from './models.js';
 
 const kg = format('kg', 1);
@@ -19,6 +19,9 @@ function MassView() {
     ...(redundant === 'redundant' ? [{ name: 'Spare avionics and power path', massKg: 1.4, maturity: 'modified' }] : []),
   ];
   const result = massBudget({ items, allocationKg: allocation, requiredMarginFraction: policyPercent / 100 });
+  const met = result.meetsPolicy;
+  const heldKg = Math.max(0, result.marginKg);
+  const marginTone = met ? tone.success : tone.danger;
   return <Lab scope="Input: basic item estimates and allocation. Model: maturity growth allowances. Decision: reserve policy."
     controls={<>
       <Slider name="Radiometer basic mass" min={8} max={28} step={0.5} value={mass} onChange={setMass} format={kg} />
@@ -30,24 +33,36 @@ function MassView() {
       ]} />
     </>}
     metrics={[
-      ['Basic mass', kg(result.basicKg)], ['Growth allowance', kg(result.allowanceKg)],
-      ['Predicted mass', kg(result.predictedKg)], ['Available reserve', kg(result.marginKg) + ' · ' + percent(result.marginFraction)],
-      ['Decision', result.meetsPolicy ? 'Reserve policy met' : 'Reserve below policy'],
+      ['Basic mass', kg(result.basicKg)], ['Growth allowance', kg(result.allowanceKg), 'signal'],
+      ['Predicted mass', kg(result.predictedKg), 'primary'],
+      ['Available reserve', kg(result.marginKg) + ' · ' + percent(result.marginFraction), met ? 'success' : 'danger'],
+      ['Decision', met ? 'Reserve policy met' : 'Reserve below policy', met ? 'success' : 'danger'],
     ]}
-    assumptions="The course adds 5%, 10% or 20% by item maturity. The dashed allowance is a planning amount. It does not express a measured probability or mass uncertainty. This view accounts for spare equipment mass. Check its operating power in the power view."
+    assumptions="The course adds 5%, 10% or 20% by item maturity. The hatched allowance is a planning amount. It does not express a measured probability or mass uncertainty. This view accounts for spare equipment mass. Check its operating power in the power view."
     headers={['Item', 'Basic (kg)', 'Growth (kg)', 'Predicted (kg)']}
     rows={result.rows.map(row => [row.name, fixed(row.massKg, 2), fixed(row.allowanceKg, 2), fixed(row.predictedKg, 2)])}>
-    <BudgetBars label="Predicted mass and required reserve compared with the allocation" unit="kg" max={105} limit={allocation}
-      limitLabel={'Allocation limit · ' + kg(allocation)} bars={[
-        { name: 'Basic mass + growth allowance', parts: [
-          { key: 'basic', value: result.basicKg, tone: color.teal },
-          { key: 'growth', value: result.allowanceKg, tone: color.lime, estimate: true },
-        ] },
-        { name: 'Predicted mass + required reserve', parts: [
-          { key: 'prediction', value: result.predictedKg, tone: color.lime, estimate: true },
-          { key: 'reserve', value: result.requiredMarginKg, tone: color.amber },
-        ] },
-      ]} />
+    <PlotStage formula="m_pred = Σ mᵢ(1 + aᵢ) · m_margin = m_alloc − m_pred"
+      status={(met ? 'MARGIN MET · ' : 'SHORTFALL · ') + kg(result.marginKg)} tone={met ? 'success' : 'danger'}
+      captionLeft={'Required reserve ' + kg(result.requiredMarginKg) + ' (' + policyPercent + '% of allocation)'}
+      captionRight={'Allocation ' + kg(allocation)}>
+      <BudgetBars label="Basic mass, growth allowance and held margin against the allocation, with the required reserve bracket"
+        unit="kg" max={110} limit={allocation} limitTag={'Allocation ' + fixed(allocation, 0) + ' kg'}
+        limitLabel="Allocation limit"
+        bars={[
+          { name: 'Predicted mass', parts: [
+            { key: 'basic', label: 'Basic mass', value: result.basicKg, tone: tone.teal },
+            { key: 'growth', label: 'Growth allowance', value: result.allowanceKg, tone: tone.lime, estimate: true },
+          ] },
+          { name: 'Allocation use', valueTone: marginTone, valueText: 'margin ' + kg(result.marginKg), parts: [
+            { key: 'prediction', label: 'Predicted mass', value: result.predictedKg, tone: tone.blue },
+            { key: 'held', label: 'Held margin', value: heldKg, tone: marginTone, outline: true },
+          ] },
+        ]}
+        brackets={[{
+          row: 1, from: Math.max(0, allocation - result.requiredMarginKg), to: allocation, tone: tone.amber,
+          text: 'required ' + fixed(result.requiredMarginKg, 1) + ' kg', legend: 'Required reserve bracket',
+        }]} />
+    </PlotStage>
   </Lab>;
 }
 
@@ -61,6 +76,7 @@ function PowerView() {
   const result = powerModes({ modes: modes.filter(mode => mode.minutes > 0) });
   const avg = result.orbitAverageW;
   const limit = 60;
+  const within = avg <= limit;
   return <Lab scope="Input: mode durations and constant loads. Model: orbital-average bus power. Decision: illustrative average allowance."
     controls={<>
       <Slider name="Imaging duration per orbit" min={0} max={24} value={imaging} onChange={setImaging} format={min} />
@@ -70,21 +86,26 @@ function PowerView() {
       ]} />
     </>}
     metrics={[
-      ['Energy per orbit', fixed(result.energyWh, 2) + ' Wh'], ['Average load', watts(avg)],
-      ['Peak active load', watts(result.peakW)], ['Average-power decision', avg <= limit ? 'Within allowance' : 'Allowance exceeded'],
+      ['Energy per orbit', fixed(result.energyWh, 2) + ' Wh'], ['Average load', watts(avg), within ? 'success' : 'danger'],
+      ['Peak active load', watts(result.peakW), 'primary'],
+      ['Average-power decision', within ? 'Within allowance' : 'Allowance exceeded', within ? 'success' : 'danger'],
     ]}
     assumptions="The orbit has 60 minutes of sunlight and 35.6 minutes of darkness. Loads are constant in each mode. The 60 W line is an illustrative average load allowance. Array conversion losses and recharge are treated in the power unit."
     headers={['Operating mode', 'Minutes', 'Load (W)', 'Energy (Wh)']}
     rows={modes.map(row => [row.name, fixed(row.minutes), fixed(row.powerW, 0), fixed(row.powerW * row.minutes / 60, 2)])}>
-    <BudgetBars label="Orbit-average loads and peak compared with the average load allowance" unit="W" max={100} limit={limit}
-      limitLabel="Average load allowance · 60 W" bars={[
-        { name: 'Bus average + extra mode loads', parts: [
-          { key: 'bus', value: 48 + spareW, tone: color.teal },
-          { key: 'imaging', value: 42 * imaging / 95.6, tone: color.lime, estimate: true },
-          { key: 'downlink', value: 30 * downlink / 95.6, tone: color.blue, estimate: true },
-        ] },
-        { name: 'Highest active mode load', parts: [{ key: 'peak', value: result.peakW, tone: color.blue }] },
-      ]} />
+    <PlotStage formula="P̄ = Σ Pₖ tₖ / T_orbit" status={(within ? 'WITHIN ALLOWANCE · ' : 'OVER ALLOWANCE · ') + watts(avg)}
+      tone={within ? 'success' : 'danger'} captionLeft="Orbit 95.6 min · 60 min sunlit · 35.6 min eclipse"
+      captionRight={'Peak ' + watts(result.peakW)}>
+      <BudgetBars label="Orbit-average loads and peak compared with the average load allowance" unit="W" max={100} limit={limit}
+        limitTag="Allowance 60 W" limitLabel="Average load allowance" bars={[
+          { name: 'Orbit-average load', valueTone: within ? tone.success : tone.danger, parts: [
+            { key: 'bus', label: 'Bus average', value: 48 + spareW, tone: tone.teal },
+            { key: 'imaging', label: 'Imaging share', value: 42 * imaging / 95.6, tone: tone.lime, estimate: true },
+            { key: 'downlink', label: 'Downlink share', value: 30 * downlink / 95.6, tone: tone.violet, estimate: true },
+          ] },
+          { name: 'Highest active mode', parts: [{ key: 'peak', label: 'Peak mode load', value: result.peakW, tone: tone.blue }] },
+        ]} />
+    </PlotStage>
   </Lab>;
 }
 

@@ -55,3 +55,24 @@ test('a zero-unavailable rollout needs a spare slot to advance', () => {
     minimumAvailable: 2, maximumActive: 4, canAddFirst: false, canRemoveFirst: true,
   });
 });
+
+test('the pull schedule and rollout stepper agree with the first-move budgets', async () => {
+  const { pullTimeline, simulateRollout } = await import('../src/courses/containerization/models.js');
+  const schedule = pullTimeline(1, 20);
+  assert.deepEqual(schedule.map(layer => [layer.cached, layer.start, layer.end]), [[true, 0, 0], [false, 0, 1], [false, 1, 2.5]]);
+  assert.equal(schedule.at(-1).end, estimatePull(1, 20).seconds);
+  for (let replicas = 2; replicas <= 8; replicas++) {
+    for (const unavailable of [0, 1]) {
+      for (const spare of [0, 1, 2]) {
+        const budget = budgetRollout(replicas, unavailable, spare);
+        const { steps, complete } = simulateRollout(replicas, unavailable, spare);
+        assert.equal(complete, budget.canAddFirst || budget.canRemoveFirst);
+        for (const { old, fresh } of steps) {
+          assert.ok(old + fresh >= budget.minimumAvailable && old + fresh <= Math.min(budget.maximumActive, replicas + spare));
+        }
+        if (complete) assert.deepEqual([steps.at(-1).old, steps.at(-1).fresh], [0, replicas]);
+      }
+    }
+  }
+  assert.deepEqual(simulateRollout(3, 1, 0).steps.map(step => step.old + step.fresh), [3, 2, 3, 2, 3, 2, 3]);
+});

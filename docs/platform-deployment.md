@@ -143,7 +143,7 @@ The full Chromium suite uses four parallel shards with four workers each. The `s
 
 Group related fixes in a push and run the affected tests locally first. Synchronize with `main` before starting final validation. The branch must be current before merge, and pushing a new PR head cancels its previous validation. Use the course preview for early feedback while the full suite is running. When comparing CI runs, track the time to the first result, the slowest shard including queue time and total runner minutes.
 
-[Dependabot](../.github/dependabot.yml) opens weekly npm and Actions update PRs. Automated Dependabot PRs skip the PR evidence check and still run automated validation.
+[Dependabot](../.github/dependabot.yml) opens weekly npm and Actions update PRs. It groups CodeQL action updates because `init` and `analyze` must run the same version. Automated Dependabot PRs skip the PR evidence check and still run automated validation.
 
 Configure the `fieldbook-public` environment with the variables `PUBLIC_ORIGIN`, `HYPERDRIVE_ID` and `WORKER_NAME`, and the secrets `NEON_MIGRATION_URL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use the direct Neon connection string for migrations and set provider and session secrets on the Worker. The workflow supports the account's `workers.dev` hostname and a custom domain. A custom domain also requires Workers Routes write access on its zone.
 

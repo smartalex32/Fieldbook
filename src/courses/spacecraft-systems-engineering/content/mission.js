@@ -125,7 +125,7 @@ const mass = lesson({
   prerequisites: [budgetsOpening.id],
   lab: 'mass-power-budget',
   labOptions: { view: 'mass' },
-  labPrompt: 'Start from the default budget with its 95 kg allocation. Change the radiometer\'s maturity from **new** to **existing** and watch the allowance and margin. Then set it back to new and raise its mass to 19 kg. Does the design still meet the 10% margin policy?',
+  labPrompt: 'Start from the default budget with its 95 kg allocation. Change Radiometer maturity from New design (20%) to Existing design (5%) and watch the growth allowance and available reserve. Then set it back to New design (20%) and raise Radiometer basic mass to 19 kg. Does the design still meet the 10% margin policy?',
   labModelNote: 'Growth allowances here are an illustrative course policy of 5, 10 and 20% by maturity. A real project sets its own allowance table and also tracks the uncertainty of each estimate.',
   minutes: 22,
   concepts: [

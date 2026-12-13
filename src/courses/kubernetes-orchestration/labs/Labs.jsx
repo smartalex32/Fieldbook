@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { ChipToggle, ControlGroup, LabInstrument, PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
+import { NetworkStage, ReconciliationStage, RecoveryStage, RolloutStage, SchedulingStage } from './Stages.jsx';
 import { cedarReleases, cedarRequest } from '../cedar.js';
 import { advanceRecovery, startRecovery } from './recovery.js';
 import { placePod, traceRequest } from './topology.js';
@@ -19,6 +21,29 @@ function Ledger({ label, headers, rows }) {
       </table>
     </div>
   </details>;
+}
+
+// One event per beat for reading the trace. The model itself has no wall clock.
+function TracePlayback({ step, initial, transition }) {
+  const [playing, setPlaying] = useState(false);
+  const elapsed = useRef(0);
+  const move = () => {
+    const next = transition(step.state);
+    step.advance(() => next);
+    // Stop after the last distinct event, including a stall or a completed rollout.
+    if (transition(next).event === next.event) setPlaying(false);
+  };
+  usePlayback({ playing, onTick: dt => {
+    elapsed.current += dt;
+    if (elapsed.current >= 1.5) {
+      elapsed.current = 0;
+      move();
+    }
+  } });
+  return <PlaybackBar playing={playing} stepLabel="Advance one step" readout={'Step ' + step.state.index}
+    onStep={() => { setPlaying(false); move(); }}
+    onReset={() => { setPlaying(false); step.restart(initial); }}
+    onTogglePlay={() => { elapsed.current = 0; setPlaying(!playing); }} />;
 }
 
 function useSteps(initial) {
@@ -56,10 +81,13 @@ export function ReconciliationLab() {
   const [desired, setDesired] = useState(3);
   const [apiReachable, setApiReachable] = useState(true);
   const step = useSteps(startReconciliation());
-  return <div className="cedar-lab">
+  return <LabInstrument className="cedar-lab">
     <p><strong>Cedar replica request.</strong> Two Cedar Pods are available at step 0. The default desired count is three.</p>
-    <div className="cedar-controls">
-      <label>Desired replicas{' '}
+    <ReconciliationStage state={step.state} apiReachable={apiReachable} />
+    <TracePlayback key={desired + '-' + apiReachable} step={step} initial={startReconciliation(desired)}
+      transition={state => reconcile(state, apiReachable)} />
+    <ControlGroup title="Replica target">
+      <label className="lab-control">Desired replicas{' '}
         <select value={desired} onChange={event => {
           const count = Number(event.target.value);
           setDesired(count);
@@ -69,16 +97,14 @@ export function ReconciliationLab() {
           <option value="3">3 replicas</option>
         </select>
       </label>
-      <label><input type="checkbox" checked={apiReachable}
-        onChange={event => setApiReachable(event.target.checked)} /> API reachable</label>
-      <button type="button" className="button" onClick={() => step.advance(state => reconcile(state, apiReachable))}>Advance one step</button>
-    </div>
+      <ChipToggle label="API reachable" checked={apiReachable} onChange={setApiReachable} />
+    </ControlGroup>
     <StepReadout {...step} extra={[
       ['API access', apiReachable ? 'Reachable' : 'Unavailable'],
       ['New Pod stage', step.state.stage === 'missing' ? 'No new Pod' : step.state.stage],
     ]} />
     <p className="lab-model-note">One action and immediate observation per step. The trace retains the last 16 entries. Timeouts, stale observations and loss of running copies during the API outage are outside this model. Changing desired replicas starts a fresh trace.</p>
-  </div>;
+  </LabInstrument>;
 }
 
 export function SchedulingLab() {
@@ -86,21 +112,22 @@ export function SchedulingLab() {
   const [memory, setMemory] = useState(512);
   const [location, setLocation] = useState('any');
   const placement = placePod({ cpu, memory, location });
-  return <div className="cedar-lab">
+  return <LabInstrument className="cedar-lab">
     <p><strong>Cedar workers.</strong> Place one additional Pod requesting 500 mCPU and 512 MiB by default. East and West each have resident Pods.</p>
-    <div className="cedar-controls">
+    <SchedulingStage placement={placement} cpu={cpu} memory={memory} location={location} />
+    <ControlGroup title="New Pod requirements">
       <Slider name="CPU request" value={cpu} onChange={setCpu} min={250} max={1500} step={250}
         format={value => value + ' mCPU'} />
       <Slider name="Memory request" value={memory} onChange={setMemory} min={256} max={1536} step={256}
         format={value => value + ' MiB'} />
-      <label>Required location{' '}
+      <label className="lab-control">Required location{' '}
         <select value={location} onChange={event => setLocation(event.target.value)}>
           <option value="any">Any location</option>
           <option value="East">East only</option>
           <option value="West">West only</option>
         </select>
       </label>
-    </div>
+    </ControlGroup>
     <Metrics items={[
       ['Candidate request', `${cpu} mCPU / ${memory} MiB`],
       ['Aggregate spare CPU', `${placement.totalSpareCpu} mCPU`],
@@ -126,23 +153,24 @@ export function SchedulingLab() {
         [node.name + ' headroom', node.spareCpu, node.spareMemory],
       ])} />
     <p className="lab-model-note">This static snapshot compares requests. It uses the first eligible node as a tie-break. It omits measured usage, other scheduler filters, preemption and changing node state.</p>
-  </div>;
+  </LabInstrument>;
 }
 
 export function NetworkLab() {
   const [caseId, setCaseId] = useState('healthy');
   const route = traceRequest({ selectorMatches: caseId !== 'selector', podsReady: caseId !== 'unready' });
-  return <div className="cedar-lab">
+  return <LabInstrument className="cedar-lab">
     <p><strong>Cedar request routing.</strong> Start with two ready Pods behind one ordinary internal Service. Change the selected case and find the first failed check.</p>
-    <div className="cedar-controls">
-      <label>Request case{' '}
+    <NetworkStage key={caseId} route={route} />
+    <ControlGroup title="Forwarding checks">
+      <label className="lab-control">Request case{' '}
         <select value={caseId} onChange={event => setCaseId(event.target.value)}>
           <option value="healthy">Healthy request</option>
           <option value="selector">Wrong Service selector</option>
           <option value="unready">All matched Pods unready</option>
         </select>
       </label>
-    </div>
+    </ControlGroup>
     <Metrics items={[
       ['Matched Pods', route.matched],
       ['Ready backends', route.ready],
@@ -156,7 +184,7 @@ export function NetworkLab() {
     </ol>
     <Ledger label="Backend configuration evidence" headers={['Check', 'Observation']} rows={route.configuration} />
     <p className="lab-model-note">The Service selector matches Pods for EndpointSlice publication. The forwarding implementation watches Service and EndpointSlice state. Both faults leave DNS and ClusterIP stable and cause the same forwarding failure. This two-Pod example assumes ready-only forwarding.</p>
-  </div>;
+  </LabInstrument>;
 }
 
 export function RolloutLab() {
@@ -167,17 +195,18 @@ export function RolloutLab() {
     setOptions(current => ({ ...current, ...change }));
     step.restart(startRollout());
   };
-  return <div className="cedar-lab">
+  return <LabInstrument className="cedar-lab">
     <p><strong>Cedar v1 to v2.</strong> Three available v1 replicas, one allowed surge replica and one physical spare slot at step 0. Changing a setting starts a new trace.</p>
-    <div className="cedar-controls">
+    <RolloutStage state={step.state} options={options} />
+    <TracePlayback key={JSON.stringify(options)} step={step} initial={startRollout()}
+      transition={state => advanceRollout(state, options)} />
+    <ControlGroup title="Update policy">
       <Slider name="Physical spare slots" value={options.spare} min={0} max={2}
         format={value => value + (value === 1 ? ' Pod slot' : ' Pod slots')} onChange={spare => changeCase({ spare })} />
       <Slider name="Allowed unavailable" value={options.unavailable} min={0} max={1}
         format={value => value + (value === 1 ? ' replica' : ' replicas')} onChange={unavailable => changeCase({ unavailable })} />
-      <label><input type="checkbox" checked={options.passesReadiness}
-        onChange={event => changeCase({ passesReadiness: event.target.checked })} /> Replacement passes readiness</label>
-      <button type="button" className="button" onClick={() => step.advance(state => advanceRollout(state, options))}>Advance one step</button>
-    </div>
+      <ChipToggle label="Replacement passes readiness" checked={options.passesReadiness} onChange={passesReadiness => changeCase({ passesReadiness })} />
+    </ControlGroup>
     <p className="lab-model-note">This serial model gives the candidate a free slot first and retains old copies while that assigned candidate awaits readiness. Without a free slot it can retire an old copy within the selected availability budget.</p>
     {options.spare === 1 && options.unavailable === 1 && !options.passesReadiness &&
       <p><strong>Kubernetes v1.37 contrast.</strong> With a floor of two and one unready new replica, the controller may retire one healthy old replica. Four targeted − two required available − one unavailable new = one permitted retirement. This trace retains all three old copies.</p>}
@@ -191,7 +220,7 @@ export function RolloutLab() {
     <p><strong>Baseline {cedarReleases.baseline.revision}.</strong> <code>{cedarReleases.baseline.image}</code></p>
     <p><strong>Target {cedarReleases.release.revision}.</strong> <code>{cedarReleases.release.image}</code></p>
     <p className="lab-model-note">One candidate progresses at a time. A ready copy is immediately available. Pod termination is instantaneous here. Unavailable counts the shortfall from the target. An unready surge Pod can exist while that shortfall is zero. The trace retains the last 16 entries.</p>
-  </div>;
+  </LabInstrument>;
 }
 
 const responseLabel = response => response ? `HTTP ${response.status} · ${response.record} · ${response.index} via ${response.backend}` : 'Untested';
@@ -209,10 +238,11 @@ export function RecoveryLab() {
   const { diagnosed, repaired, response, release, endpoints } = step.state;
   const request = response ? (response.passed ? 'Passed' : 'Failed') : 'Untested';
   const action = !diagnosed ? 'Inspect evidence' : repaired ? 'Verify request' : 'Apply selected repair';
-  return <div className="cedar-lab">
+  return <LabInstrument className="cedar-lab">
     <p><strong>Cedar recovery rehearsal.</strong> Three replicas desired, two available. Gather evidence before applying the selected repair. Changing the fault starts a new trace.</p>
-    <div className="cedar-controls">
-      <label>Simulated fault{' '}
+    <RecoveryStage state={step.state} />
+    <ControlGroup title="Response plan">
+      <label className="lab-control">Simulated fault{' '}
         <select value={fault} onChange={event => {
           const next = event.target.value;
           setFault(next);
@@ -224,13 +254,13 @@ export function RecoveryLab() {
           <option value="worker">Lost worker</option>
         </select>
       </label>
-      <label>Selected repair{' '}
+      <label className="lab-control">Selected repair{' '}
         <select value={repair} disabled={!diagnosed || repaired} onChange={event => setRepair(event.target.value)}>
           <option value="revert">Review and revert template</option>
           <option value="capacity">Restore eligible capacity</option>
         </select>
       </label>
-      {repaired && <label>Simulated index response{' '}
+      {repaired && <label className="lab-control">Simulated index response{' '}
         <select value={responseCase} disabled={Boolean(response)} onChange={event => setResponseCase(event.target.value)}>
           <option value="approved">Approved index</option>
           <option value="stale">Stale index</option>
@@ -239,7 +269,7 @@ export function RecoveryLab() {
       <button type="button" className="button" aria-disabled={Boolean(response)} onClick={() => {
         if (!response) step.advance(state => advanceRecovery(state, repair, responseCase));
       }}>{action}</button>
-    </div>
+    </ControlGroup>
     <StepReadout {...step} evidence={recoveryTraceEvidence} extra={[
       ['Decision', !diagnosed ? 'Observe' : !repaired ? 'Repair' : response ? (response.passed ? 'Verified' : 'Withhold') : 'Verify'],
       ['Representative request', request],
@@ -250,5 +280,5 @@ export function RecoveryLab() {
     <p><strong>Expected.</strong> HTTP {cedarRequest.status}, record {cedarRequest.record}, index {cedarRequest.index}.</p>
     <p><strong>Observed response.</strong> {responseLabel(response)}</p>
     <p className="lab-model-note">The selected repair jumps to the next settled snapshot. The synthetic storage, worker and request observations belong to this rehearsal. The trace retains the last 16 entries.</p>
-  </div>;
+  </LabInstrument>;
 }

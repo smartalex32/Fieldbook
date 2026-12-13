@@ -1,0 +1,85 @@
+.ctr-lab {
+  min-width: 0;
+}
+
+.ctr-lab .system-plot {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Controls sit under the visual. Sliders and selects share one control height so mixed rows line up. */
+.ctr-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  align-items: start;
+  gap: 0.7rem 1rem;
+  min-width: 0;
+  padding: 0.8rem 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised, var(--surface));
+}
+
+.ctr-controls > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ctr-controls .lab-control {
+  grid-template-rows: minmax(1.35rem, auto) auto;
+  align-content: start;
+}
+
+.ctr-controls input[type="range"],
+.ctr-controls select {
+  height: 2.5rem;
+  min-height: 2.5rem;
+}
+
+@media (any-pointer: coarse) {
+  .ctr-controls input[type="range"],
+  .ctr-controls select {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+.ctr-scope {
+  margin: 0;
+  border-inline-start: 3px solid var(--lab-axis, var(--chart-axis));
+  padding-inline-start: 0.75rem;
+}
+
+.ctr-lab > .lab-caption {
+  margin: 0;
+}
+
+.ctr-verdicts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ctr-verdicts li {
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--lab-success);
+  border-radius: var(--radius-sm, var(--radius));
+  background: var(--lab-card);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ctr-verdicts li[data-blocked="true"] {
+  border-inline-start-color: var(--lab-danger);
+}
+
+.ctr-verdicts strong {
+  display: block;
+}

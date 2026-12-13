@@ -1,8 +1,64 @@
 import React, { useState } from 'react';
-import { BudgetBars, Lab, Select, Slider, Trace, color, fixed, format, samplesBetween } from './LabParts.jsx';
+import {
+  Arrow, BudgetBars, ControlGroup, DualStage, HaloLabel, Lab, PlotStage, Schematic, Segmented, Slider, Trace, fixed, format,
+  niceScale, samplesBetween, tone,
+} from './LabParts.jsx';
 import { disturbanceTorques, dumpingDipole, orbitalPeriodMinutes } from './models.js';
 
 const microunit = format('µN·m', 1);
+const sourceTones = [tone.violet, tone.blue, tone.amber, tone.teal];
+
+function LeverArmInset({ offVerticalDeg, offset, area, dipole, field }) {
+  const cx = 150;
+  const cy = 118;
+  const half = 26 + area * 10;
+  const theta = offVerticalDeg * Math.PI / 180;
+  const d = offset / 0.2 * 56;
+  const cpX = cx + d * Math.cos(theta);
+  const cpY = cy + d * Math.sin(theta);
+  const axisLen = half + 26;
+  const zx = cx - axisLen * Math.sin(theta);
+  const zy = cy + axisLen * Math.cos(theta);
+  const arcR = 46;
+  const momentLen = 10 + dipole / 0.4 * 34;
+  const fieldLen = 20 + field / 65 * 44;
+  return <Schematic width={320} height={256}
+    label={`Spacecraft tilted ${offVerticalDeg} degrees from the local vertical with a ${fixed(offset, 2)} m lever arm between centre of mass and centre of pressure, solar pressure and drag forces, and a residual dipole in the magnetic field`}>
+    <line x1={cx} y1={cy} x2={cx} y2={246} stroke={tone.muted} strokeWidth="1.2" strokeDasharray="4 4" />
+    <HaloLabel x={cx + 6} y={244} anchor="start" size={11} weight={600} fill={tone.muted}>nadir</HaloLabel>
+    <line x1={cx} y1={cy} x2={zx} y2={zy} stroke={tone.violet} strokeWidth="1.6" />
+    {offVerticalDeg > 1 && <>
+      <path d={`M${cx} ${cy + arcR} A ${arcR} ${arcR} 0 0 1 ${cx - arcR * Math.sin(theta)} ${cy + arcR * Math.cos(theta)}`}
+        fill="none" stroke={tone.violet} strokeWidth="1.4" />
+      <HaloLabel x={cx - (arcR + 14) * Math.sin(theta / 2) - 4} y={cy + (arcR + 14) * Math.cos(theta / 2) + 4} anchor="end" size={11.5} mono fill={tone.violet}>
+        {'θ ' + fixed(offVerticalDeg, 0) + '°'}
+      </HaloLabel>
+    </>}
+
+    <g transform={`rotate(${offVerticalDeg} ${cx} ${cy})`}>
+      <rect x={cx - half} y={cy - half} width={half * 2} height={half * 2} rx="4" fill={tone.card} stroke={tone.ink} strokeWidth="1.8" />
+      <rect x={cx - half - 26} y={cy - 6} width="24" height="12" fill={tone.teal} fillOpacity="0.8" />
+      <rect x={cx + half + 2} y={cy - 6} width="24" height="12" fill={tone.teal} fillOpacity="0.8" />
+      <Arrow x1={cx - momentLen / 2} y1={cy + half * 0.55} x2={cx + momentLen / 2} y2={cy + half * 0.55} color={tone.violet} width={2.2} head={6.5} />
+    </g>
+
+    {[-16, 0, 16].map(dy => <Arrow key={'s' + dy} x1={18} y1={cpY + dy} x2={cx - half - 32} y2={cpY + dy} color={tone.amber} width={1.8} head={6.5} />)}
+    <HaloLabel x={16} y={cpY - 26} anchor="start" size={11} weight={600} fill={tone.signal}>Sun pressure</HaloLabel>
+    {[-12, 12].map(dy => <Arrow key={'d' + dy} x1={304} y1={cpY + dy} x2={cx + half + 34} y2={cpY + dy} color={tone.cyan} width={1.8} head={6.5} dashed="5 3" />)}
+    <HaloLabel x={304} y={cpY - 22} anchor="end" size={11} weight={600} fill={tone.cyan}>Drag flow</HaloLabel>
+
+    <circle cx={cx} cy={cy} r="5" fill={tone.ink} />
+    <circle cx={cpX} cy={cpY} r="5" fill="none" stroke={tone.danger} strokeWidth="2.2" />
+    {d > 8 && <line x1={cx} y1={cy} x2={cpX} y2={cpY} stroke={tone.danger} strokeWidth="1.6" />}
+    <HaloLabel x={cx - 8} y={cy - 9} anchor="end" size={11} weight={700} fill={tone.ink}>CM</HaloLabel>
+    <HaloLabel x={cpX + 7} y={cpY - 9} anchor="start" size={11} weight={700} fill={tone.danger}>CP</HaloLabel>
+    <HaloLabel x={cx + 8} y={cy + half + 38} anchor="start" size={11} mono fill={tone.danger}>{'d ' + fixed(offset, 2) + ' m'}</HaloLabel>
+
+    <Arrow x1={232} y1={26} x2={232 + fieldLen} y2={26} color={tone.violet} width={2} dashed="6 3" />
+    <HaloLabel x={228} y={30} anchor="end" size={11} mono fill={tone.violet}>{'B ' + field + ' µT'}</HaloLabel>
+    <HaloLabel x={12} y={20} anchor="start" size={11} mono fill={tone.muted}>{'m ' + fixed(dipole, 2) + ' A·m²'}</HaloLabel>
+  </Schematic>;
+}
 
 function TorqueView() {
   const [altitudeKm, setAltitude] = useState(550);
@@ -25,29 +81,47 @@ function TorqueView() {
   ];
   const values = torques.map(([name, value]) => [name, value * 1e6]);
   const peak = Math.max(1, ...values.map(([, value]) => value));
+  const allZero = values.every(([, value]) => value === 0);
+  const largest = allZero ? 'Zero in this case' : values.reduce((best, row) => row[1] > best[1] ? row : best)[0];
   return <Lab scope="Input: orbital environment, geometry and offsets. Model: idealised disturbance magnitudes. Decision: investigate the dominant contributor."
     controls={<>
-      <Slider name="Orbit altitude" min={350} max={1200} step={50} value={altitudeKm} onChange={setAltitude} format={format('km')} />
-      <Slider name="Atmospheric density" min={0} max={10} step={0.5} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 1)} />
-      <Slider name="Magnetic field magnitude" min={5} max={65} value={field} onChange={setField} format={format('µT')} />
-      <Slider name="Residual magnetic dipole" min={0} max={0.4} step={0.01} value={dipole} onChange={setDipole} format={format('A·m²', 2)} />
-      <Slider name="Off-vertical angle" min={0} max={90} value={offVerticalDeg} onChange={setOffVertical} format={format('°')} />
-      <Slider name="Inertia difference" min={0} max={20} value={inertiaDifference} onChange={setInertia} format={format('kg·m²')} />
-      <Slider name="Projected solar and drag area" min={0.1} max={1.6} step={0.1} value={area} onChange={setArea} format={format('m²', 1)} />
-      <Slider name="Solar and drag lever arm" min={0} max={0.20} step={0.01} value={offset} onChange={setOffset} format={format('m', 2)} />
+      <ControlGroup title="Orbit and gravity gradient">
+        <Slider name="Orbit altitude" min={350} max={1200} step={50} value={altitudeKm} onChange={setAltitude} format={format('km')} />
+        <Slider name="Off-vertical angle" min={0} max={90} value={offVerticalDeg} onChange={setOffVertical} format={format('°')} />
+        <Slider name="Inertia difference" min={0} max={20} value={inertiaDifference} onChange={setInertia} format={format('kg·m²')} />
+      </ControlGroup>
+      <ControlGroup title="Magnetic">
+        <Slider name="Magnetic field magnitude" min={5} max={65} value={field} onChange={setField} format={format('µT')} />
+        <Slider name="Residual magnetic dipole" min={0} max={0.4} step={0.01} value={dipole} onChange={setDipole} format={format('A·m²', 2)} />
+      </ControlGroup>
+      <ControlGroup title="Solar pressure and drag">
+        <Slider name="Atmospheric density" min={0} max={10} step={0.5} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 1)} />
+        <Slider name="Projected solar and drag area" min={0.1} max={1.6} step={0.1} value={area} onChange={setArea} format={format('m²', 1)} />
+        <Slider name="Solar and drag lever arm" min={0} max={0.20} step={0.01} value={offset} onChange={setOffset} format={format('m', 2)} />
+      </ControlGroup>
     </>}
     metrics={[
-      ['Largest effect', values.every(([, value]) => value === 0) ? 'Zero in this case' : values.reduce((largest, row) => row[1] > largest[1] ? row : largest)[0]],
+      ['Largest effect', largest, 'primary'],
       ['Sum of magnitudes', microunit(result.total * 1e6)],
-      ['Drag torque at twice the density', microunit(doubled.aerodynamic * 1e6)],
+      ['Drag torque at twice the density', microunit(doubled.aerodynamic * 1e6), 'signal'],
     ]}
     assumptions="The estimates use circular orbital velocity, idealised projected areas, a reflectance of 0.3 and a drag coefficient of 2.2. Density and field are supplied independently. Magnitudes ignore changing directions. Use a signed time history to estimate secular momentum."
     headers={['Source', 'Nominal (µN·m)', 'Twice density (µN·m)']}
     rows={torques.map(([label, value], index) => [label, fixed(value * 1e6, 3), fixed((index === 3 ? doubled.aerodynamic : value) * 1e6, 3)])}>
-    <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={peak * 1.12}
-      limit={peak} limitLabel="Dashed line · largest displayed estimate" bars={values.map(([name, value]) => ({
-        name, parts: [{ key: name, value, tone: color.lime, estimate: true }],
-      }))} />
+    <DualStage>
+      <PlotStage formula="Σ|τ| = τ_gg + τ_mag + τ_sp + τ_aero" status={'LARGEST · ' + largest.toUpperCase()} tone="primary"
+        captionLeft={'Sum ' + microunit(result.total * 1e6)}>
+        <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={peak * 1.1}
+          limit={allZero ? undefined : peak} limitTag="largest" limitLabel={allZero ? undefined : 'Largest displayed estimate'}
+          bars={values.map(([name, value], index) => ({
+            name, valueTone: name === largest ? tone.ink : tone.muted,
+            parts: [{ key: name, value, tone: sourceTones[index], estimate: name !== largest }],
+          }))} />
+      </PlotStage>
+      <PlotStage formula="τ_sp, τ_aero ∝ F · d" status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
+        <LeverArmInset offVerticalDeg={offVerticalDeg} offset={offset} area={area} dipole={dipole} field={field} />
+      </PlotStage>
+    </DualStage>
   </Lab>;
 }
 
@@ -61,35 +135,45 @@ function MomentumView() {
   const plotTime = 6;
   const times = samplesBetween(0, plotTime);
   const ramp = times.map(hours => [hours, hours * 3600 * torque * 1e-6]);
-  const yMax = Math.max(limit * 1.2, ramp.at(-1)[1] * 1.08);
+  const y = niceScale(0, Math.max(limit * 1.2, ramp.at(-1)[1] * 1.05), 5);
+  const saturationH = secondsToSaturation === null ? null : secondsToSaturation / 3600;
+  const saturatesInView = saturationH !== null && saturationH <= plotTime;
   return <Lab scope="Input: supplied signed mean torque and magnetic field magnitude. Model: constant disturbance on one axis. Limit: wheel headroom."
     controls={<>
-      <Slider name="Mean secular torque magnitude" min={0} max={100} step={1} value={torque} onChange={setTorque} format={microunit} />
-      <Slider name="Available wheel momentum" min={0.05} max={0.5} step={0.01} value={limit} onChange={setLimit} format={format('N·m·s', 2)} />
-      <Slider name="Local magnetic field magnitude" min={5} max={65} value={field} onChange={setField} format={format('µT')} />
+      <ControlGroup title="Secular disturbance and wheel">
+        <Slider name="Mean secular torque magnitude" min={0} max={100} step={1} value={torque} onChange={setTorque} format={microunit} />
+        <Slider name="Available wheel momentum" min={0.05} max={0.5} step={0.01} value={limit} onChange={setLimit} format={format('N·m·s', 2)} />
+      </ControlGroup>
+      <ControlGroup title="Magnetic unloading">
+        <Slider name="Local magnetic field magnitude" min={5} max={65} value={field} onChange={setField} format={format('µT')} />
+      </ControlGroup>
     </>}
     metrics={[
-      ['Undumped saturation', secondsToSaturation === null ? 'Never saturates' : fixed(secondsToSaturation / 3600, 2) + ' h'],
+      ['Undumped saturation', secondsToSaturation === null ? 'Never saturates' : fixed(secondsToSaturation / 3600, 2) + ' h', saturatesInView ? 'danger' : 'success'],
       ['Momentum per orbit', fixed(orbitMin * 60 * torque * 1e-6, 3) + ' N·m·s'],
-      ['Ideal dipole for a 10 min unload', fixed(dipole, 2) + ' A·m²'],
+      ['Ideal dipole for a 10 min unload', fixed(dipole, 2) + ' A·m²', 'primary'],
     ]}
     assumptions="The ramp shows the requested storage if no momentum is removed. The dipole estimate unloads 80% of the available momentum at constant perpendicular field in 600 seconds. Real field direction, residual disturbances and pointing reduce practical authority."
     headers={['Time (h)', 'Requested storage (N·m·s)', 'Wheel allowance']}
     rows={ramp.filter((_, index) => index % 10 === 0).map(([time, value]) => [
       fixed(time), fixed(value, 3), value <= limit ? 'Within headroom' : 'Beyond headroom',
     ])}>
-    <Trace label="Undumped accumulated momentum versus the wheel limit" xLabel="Time (h)" yLabel="Momentum (N·m·s)"
-      xRange={[0, plotTime]} yRange={[0, yMax]} xTicks={[0, 1.5, 3, 4.5, 6]}
-      yTicks={samplesBetween(0, yMax, 4).map(value => Number(fixed(value, 2)))}
-      lines={[{ name: 'Dashed · constant disturbance estimate', data: ramp }]}
-      limits={[{ name: 'Dash-dot · wheel momentum limit', value: limit }]} />
+    <PlotStage formula="H(t) = τ̄ t · t_sat = H_max / τ̄"
+      status={saturationH === null ? 'NEVER SATURATES' : 'SATURATES · ' + fixed(saturationH, 2) + ' h'}
+      tone={saturatesInView ? 'danger' : 'success'} captionLeft={'Orbit ' + fixed(orbitMin, 1) + ' min at 550 km'}>
+      <Trace label="Undumped accumulated momentum versus the wheel limit" xLabel="Time (h)" yLabel="Momentum (N·m·s)"
+        xRange={[0, plotTime]} yRange={y.domain} xTicks={[0, 1.5, 3, 4.5, 6]} yTicks={y.ticks}
+        lines={[{ name: 'Constant disturbance estimate', data: ramp, marker: saturatesInView ? [saturationH, limit] : undefined }]}
+        spans={saturatesInView ? [{ from: saturationH, to: plotTime, tone: tone.danger, name: 'Beyond wheel headroom' }] : []}
+        limits={[{ name: 'Wheel momentum limit', value: limit }]} />
+    </PlotStage>
   </Lab>;
 }
 
 export default function Disturbance() {
   const [view, setView] = useState('torques');
-  return <div className="extra-lab spacecraft-lab">
-    <Select name="Disturbance view" value={view} onChange={setView} choices={[
+  return <div className="extra-lab lab-instrument spacecraft-view-switch">
+    <Segmented label="Disturbance view" value={view} onChange={setView} options={[
       ['torques', 'Compare environmental magnitudes'], ['momentum', 'Estimate momentum accumulation'],
     ]} />
     <div hidden={view !== 'torques'}><TorqueView /></div>

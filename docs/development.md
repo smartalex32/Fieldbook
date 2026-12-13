@@ -19,7 +19,7 @@ Use this guide to find the owner of a change and check the interface it crosses.
 | Change the public landing page | [Landing sections](../src/app/landing/), [landing styles](../src/styles/landing.css) and the [design spec](landing-page-spec.md) |
 | Change domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
 | Change prose, glossary tooltips, Markdown or equations | [Shared lesson rendering](../src/components/lesson/) |
-| Change plots, lab controls, figure captions or source document presentation | [Shared components](../src/components/) and [theme styles](../src/styles/) |
+| Change plots, lab controls, figure captions or source document presentation | [Visualisation design language](visualization-design-language.md), [shared components](../src/components/) and [theme styles](../src/styles/) |
 | Change a course's explanation, figures, questions or model | Start at its `src/courses/<course-id>/course.js` and follow the manifest imports. The [roadmap](course-roadmap.md) links to plans and reviews. |
 
 ## Style ownership

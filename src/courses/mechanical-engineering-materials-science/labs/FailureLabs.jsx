@@ -1,11 +1,63 @@
 import React, { useState } from 'react';
-import { color, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import LabPlot, { cyclesText, DataTable, niceTicks, significant } from './LabPlot.jsx';
+import { Slider } from '../../../components/lab/PlotKit.jsx';
+import LabPlot, { cyclesText, niceTicks, significant } from './LabPlot.jsx';
+import {
+  Arrow, Dimension, DualStage, MechLab, PlaybackBar, PlotStage, Schematic, Segmented, Select, Text, clamp, tone, useSweep,
+} from './LabParts.jsx';
 import { criticalCrackLength, fatigueLife, fatigueMaterials, parisCycles, strengthAtLife, stressIntensity } from './models.js';
 
 const cycleCounts = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, fatigueMaterials.aluminium.slopeCycles];
 const cycleLabels = ['10³', '10⁴', '10⁵', '10⁶', '10⁷', '10⁸', '5 × 10⁸'];
 const logTicks = cycleCounts.map(Math.log10);
+
+// ---------------------------------------------------------------- Fatigue
+
+/** Three load cycles: the nominal stress and, with a notch, the corrected local amplitude. */
+function CyclePlot({ amplitude, mean, notch, material, peak }) {
+  const samples = Array.from({ length: 121 }, (_, index) => index / 40);
+  const wave = scale => samples.map(t => [t, mean + scale * Math.sin(2 * Math.PI * t)]);
+  const local = amplitude * notch;
+  const low = Math.min(mean - local, -50);
+  const high = Math.max(material.tensile, mean + local) * 1.05;
+  const yTicks = niceTicks(low, high, 5);
+  const series = [{ data: wave(amplitude), tone: tone.blue, name: 'Nominal stress' }];
+  if (notch > 1) series.push({ data: wave(local), tone: tone.amber, dash: '6 4', name: 'Notch-corrected Kf·σa' });
+  const screened = peak >= material.proof;
+  return <LabPlot label={`Three constant-amplitude cycles about a mean stress of ${mean} megapascals. Nominal amplitude ${amplitude} megapascals${notch > 1 ? `, notch-corrected amplitude ${local.toFixed(0)}` : ''}. The screening peak of ${peak.toFixed(0)} megapascals is ${screened ? 'at or above' : 'below'} the ${material.proof} megapascal proof stress.`}
+    xLabel="Time (load cycles)" yLabel="Stress (MPa)" xTicks={[0, 1, 2, 3]} yTicks={yTicks} height={232}
+    series={series}
+    hlines={[{ y: material.proof, tone: tone.rose, dash: '8 3 2 3' }, { y: mean, tone: tone.muted, dash: '3 3' }]}
+    extraLegend={[['Proof stress screen', tone.rose, 'dashdot'], ['Mean σm', tone.muted, 'dotted']]}
+    overlay={(x, y) => <>
+      <line x1={x(0.25)} x2={x(0.25)} y1={y(mean)} y2={y(mean + local)} stroke={tone.amber} strokeWidth="2" />
+      <text x={x(0.25) + 6} y={(y(mean) + y(mean + local)) / 2 + 4} className="plot-label">{notch > 1 ? 'Kf·σa' : 'σa'}</text>
+    </>} />;
+}
+
+/** Goodman diagram: the operating point, its equivalent fully reversed amplitude and the long-life line. */
+function GoodmanPlot({ amplitude, mean, notch, material, result }) {
+  const tensile = material.tensile;
+  const local = amplitude * notch;
+  const longLife = material.hasLimit ? material.limit : material.slopeStress;
+  const xTicks = niceTicks(0, tensile, 4);
+  const yTicks = niceTicks(0, Math.max(material.baseStress, local) * 1.05, 4);
+  const top = yTicks.at(-1);
+  const series = [
+    { data: [[0, longLife], [tensile, 0]], tone: tone.teal, name: material.hasLimit ? 'Goodman line at the endurance limit' : 'Goodman line at 5 × 10⁸ cycles' },
+    { data: [[0, material.proof], [material.proof, 0]], tone: tone.rose, dash: '8 3 2 3', name: 'σm + Kf·σa = proof' },
+  ];
+  const equivalent = result.equivalent;
+  if (Number.isFinite(equivalent)) {
+    // The line from (σu, 0) through the operating point meets the amplitude axis at σar; clip it at the top.
+    const entry = equivalent > top ? [tensile * (1 - top / equivalent), top] : [0, equivalent];
+    series.push({ data: [entry, [tensile, 0]], tone: tone.amber, dash: '6 4', name: 'Line through the operating point' });
+  }
+  const points = [{ x: mean, y: Math.min(local, top), tone: tone.amber, shape: 'diamond' }];
+  if (Number.isFinite(equivalent) && equivalent <= top) points.push({ x: 0, y: equivalent, tone: tone.amber, shape: 'circle', hollow: true, label: 'σar' });
+  return <LabPlot label={`Goodman diagram for ${material.name}. The operating point has mean ${mean} and corrected amplitude ${local.toFixed(0)} megapascals.${Number.isFinite(equivalent) ? ` A straight line from the tensile strength through it meets the amplitude axis at the equivalent fully reversed amplitude of ${equivalent.toFixed(0)} megapascals.` : ''}`}
+    xLabel="Mean stress σm (MPa)" yLabel="Amplitude Kf·σa (MPa)" xTicks={xTicks} yTicks={yTicks} height={232}
+    series={series} points={points} />;
+}
 
 // Stress-life curves for two metals, with the Goodman and notch corrections applied to the operating point.
 export function FatigueLab({ material: initialMaterial = 'steel' }) {
@@ -28,35 +80,51 @@ export function FatigueLab({ material: initialMaterial = 'steel' }) {
   };
   const boundary = boundaries[result.status];
   const marker = boundary ?? (result.status === 'Finite life' ? { x: Math.log10(result.cycles), shape: 'diamond' } : null);
-  const operating = marker ? [{ ...marker, y: Math.log10(result.equivalent), tone: color.amber, hollow: Boolean(boundary), description: result.status }] : [];
+  const operating = marker ? [{ ...marker, y: Math.log10(result.equivalent), tone: tone.amber, hollow: Boolean(boundary), description: result.status }] : [];
   const rows = cycleCounts.map((cycles, index) => [cycleLabels[index],
     strengthAtLife(fatigueMaterials.steel, cycles).toFixed(0), strengthAtLife(fatigueMaterials.aluminium, cycles).toFixed(0)]);
   const life = boundary?.life ?? (result.cycles === null ? 'No life estimate' : cyclesText(result.cycles));
-  return <div className="extra-lab mech-lab">
-    <label className="lab-control"><span>Material</span>
-      <select value={materialId} onChange={event => setMaterialId(event.target.value)}>
-        {Object.entries(fatigueMaterials).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
-      </select>
-    </label>
-    <Slider name="Nominal stress amplitude σa" value={amplitude} min={10} max={300} step={5} onChange={setAmplitude} format={value => value + ' MPa'} />
-    <Slider name="Mean stress σm" value={appliedMean} min={0} max={meanMaximum} step={10} onChange={setMean} format={value => value + ' MPa'} />
-    <Slider name="Fatigue notch factor Kf" value={notch} min={1} max={4} step={0.1} onChange={setNotch} format={value => value.toFixed(1)} />
-    <LabPlot label={`S–N curves from 10³ to 5 × 10⁸ cycles. ${result.status}. ${result.equivalent === null ? '' : `Equivalent amplitude ${result.equivalent.toFixed(0)} MPa. `}${life}.`}
-      xLabel="Cycles to failure N (log scale)" yLabel="log₁₀ amplitude (MPa)" xTicks={logTicks} xTickLabels={cycleLabels} compactXTicks={[3, 5, 7, logTicks.at(-1)]} yTicks={[1, 1.5, 2, 2.5, 3]}
-      series={['steel', 'aluminium'].map((key, index) => ({ data: curve(key), tone: index === 0 ? color.lime : color.teal, dash: index === 0 ? undefined : '6 4', name: fatigueMaterials[key].name }))}
-      points={operating} />
-    <Metrics items={[
+  const statusTone = result.cycles === null ? 'danger' : result.cycles === Infinity || result.status === 'Above the modelled cycle range' ? 'success' : 'signal';
+  return <MechLab
+    controls={<>
+      <Select name="Material" value={materialId} onChange={setMaterialId} choices={Object.entries(fatigueMaterials).map(([id, item]) => [id, item.name])} />
+      <Slider name="Nominal stress amplitude σa" value={amplitude} min={10} max={300} step={5} onChange={setAmplitude} format={value => value + ' MPa'} />
+      <Slider name="Mean stress σm" value={appliedMean} min={0} max={meanMaximum} step={10} onChange={setMean} format={value => value + ' MPa'} />
+      <Slider name="Fatigue notch factor Kf" value={notch} min={1} max={4} step={0.1} onChange={setNotch} format={value => value.toFixed(1)} />
+    </>}
+    metrics={[
       ['Fatigue amplitude Kf·σa', `${(amplitude * notch).toFixed(0)} MPa`],
-      ['Screening peak / proof stress', `${result.peak.toFixed(0)} / ${material.proof} MPa`],
+      ['Screening peak / proof stress', `${result.peak.toFixed(0)} / ${material.proof} MPa`, result.peak >= material.proof ? 'danger' : undefined],
       ['Equivalent reversed σar', Number.isFinite(result.equivalent) ? `${result.equivalent.toFixed(1)} MPa` : '—'],
-      ['Modelled life', life],
+      ['Modelled life', life, statusTone],
       ['Status', result.status],
-    ]} />
-    <p className="lab-caption">Synthetic reference curves for plain specimens at room temperature under constant amplitude. Steel flattens at 10⁶ cycles. The aluminium fit ends at 5 × 10⁸ cycles. The filled diamond marks a finite life. The hollow square shows steel runout at the knee, the triangle marks the short-life boundary, and the hollow circle marks the long-life boundary.</p>
-    <p className="lab-caption">Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.</p>
-    <DataTable summary="Inspect S–N values" caption="Fully reversed strength at selected lives" columns={['Cycles N', 'Steel (MPa)', 'Aluminium (MPa)']} rows={rows} />
-  </div>;
+    ]}
+    takeaway="Fatigue life depends on how far the stress swings, not just its peak. A notch raises the local swing, and a tensile mean stress makes the same swing more damaging. The Goodman line turns both into one equivalent fully reversed amplitude, which is then read against the S–N curve."
+    notes={[
+      'Synthetic reference curves for plain specimens at room temperature under constant amplitude. Steel flattens at 10⁶ cycles. The aluminium fit ends at 5 × 10⁸ cycles. The filled diamond marks a finite life. The hollow square shows steel runout at the knee, the triangle marks the short-life boundary, and the hollow circle marks the long-life boundary.',
+      'Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.',
+    ]}
+    table={{ summary: 'Inspect S–N values', caption: 'Fully reversed strength at selected lives', columns: ['Cycles N', 'Steel (MPa)', 'Aluminium (MPa)'], rows }}>
+    <DualStage>
+      <PlotStage formula="σ(t) = σm + Kf·σa·sin 2πt" status={`Peak ${result.peak.toFixed(0)} MPa`} tone={result.peak >= material.proof ? 'danger' : 'primary'}
+        captionLeft="Applied load cycles" captionRight={material.name}>
+        <CyclePlot amplitude={amplitude} mean={appliedMean} notch={notch} material={material} peak={result.peak} />
+      </PlotStage>
+      <PlotStage formula="σar = Kf·σa / (1 − σm/σu)" status={Number.isFinite(result.equivalent) ? `σar ${result.equivalent.toFixed(0)} MPa` : 'No equivalent'}
+        tone={Number.isFinite(result.equivalent) ? 'primary' : 'danger'} captionLeft="Goodman mean-stress correction" captionRight={`σu ${material.tensile} MPa`}>
+        <GoodmanPlot amplitude={amplitude} mean={appliedMean} notch={notch} material={material} result={result} />
+      </PlotStage>
+    </DualStage>
+    <PlotStage formula="σar = σ′f (N)^b" status={life} tone={statusTone} captionLeft="Stress–life curves, logarithmic axes" captionRight="Amber marker: equivalent amplitude">
+      <LabPlot label={`S–N curves from 10³ to 5 × 10⁸ cycles. ${result.status}. ${result.equivalent === null ? '' : `Equivalent amplitude ${result.equivalent.toFixed(0)} MPa. `}${life}.`}
+        xLabel="Cycles to failure N (log scale)" yLabel="log₁₀ amplitude (MPa)" xTicks={logTicks} xTickLabels={cycleLabels} compactXTicks={[3, 5, 7, logTicks.at(-1)]} yTicks={[1, 1.5, 2, 2.5, 3]}
+        series={['steel', 'aluminium'].map((key, index) => ({ data: curve(key), tone: index === 0 ? tone.lime : tone.teal, dash: index === 0 ? undefined : '6 4', name: fatigueMaterials[key].name }))}
+        points={operating} />
+    </PlotStage>
+  </MechLab>;
 }
+
+// ---------------------------------------------------------------- Fracture and crack growth
 
 const toughMaterials = {
   al6061: { name: '6061-T6 aluminium', toughness: 30 },
@@ -64,6 +132,59 @@ const toughMaterials = {
   alumina: { name: 'Alumina ceramic', toughness: 4 },
   glass: { name: 'Soda-lime glass', toughness: 0.75 },
 };
+
+/**
+ * Plate under remote tension with a through-crack, drawn 2 px per millimetre across a 120 mm plate.
+ * The crack opening and the plastic-zone ring are exaggerated and grow with K_I/K_Ic.
+ */
+function CrackedPlate({ stress, crackMm, geometry, toughness, criticalMm, stopMm }) {
+  const left = 80;
+  const right = 320;
+  const top = 46;
+  const bottom = 214;
+  const cy = (top + bottom) / 2;
+  const mm = 2;
+  const edge = geometry > 1;
+  const k = stressIntensity(stress, crackMm / 1000, geometry);
+  const ratio = k / toughness;
+  const fractured = ratio >= 1;
+  const start = edge ? left : 200 - crackMm * mm;
+  const end = edge ? left + crackMm * mm : 200 + crackMm * mm;
+  const open = 1.5 + Math.min(1, ratio) * 5;
+  const arrow = 12 + clamp(stress / 400, 0, 1) * 24;
+  const zone = 3 + Math.min(1, ratio) ** 2 * 12;
+  const tips = edge ? [end] : [start, end];
+  const criticalX = edge ? left + criticalMm * mm : 200 + criticalMm * mm;
+  const stopX = stopMm === undefined ? null : edge ? left + stopMm * mm : 200 + stopMm * mm;
+  const label = `${edge ? 'Edge' : 'Centre'} crack in a plate under ${stress} megapascals remote tension. Crack ${edge ? 'length a' : 'half-length a'} is ${crackMm.toFixed(1)} millimetres. Stress intensity ${k.toFixed(1)} megapascal root metres against a toughness of ${toughness}.${fractured ? ' The crack is unstable and the plate fractures.' : ''}`;
+  return <Schematic width={400} height={252} label={label}>
+    <rect x={left} y={top} width={right - left} height={bottom - top} fill={tone.cyan} fillOpacity="0.1" stroke={tone.ink} strokeWidth="1.8" />
+    {[0.1, 0.3, 0.5, 0.7, 0.9].map(share => {
+      const x = left + (right - left) * share;
+      return <g key={share}>
+        <Arrow x1={x} y1={top - 4} x2={x} y2={top - 4 - arrow} color={tone.teal} width={2.4} head={8} />
+        <Arrow x1={x} y1={bottom + 4} x2={x} y2={bottom + 4 + arrow} color={tone.teal} width={2.4} head={8} />
+      </g>;
+    })}
+    <Text x={right + 10} y={top - 10} size={14} mono fill={tone.teal}>{`σ ${stress}`}</Text>
+    <Text x={right + 10} y={bottom + 24} size={14} mono fill={tone.teal}>MPa</Text>
+    {fractured
+      ? <path d={`M${left} ${cy}L${right} ${cy}`} stroke={tone.danger} strokeWidth="3" strokeDasharray="10 3 3 3" />
+      : stopX !== null && <line x1={edge ? left : 400 - stopX} x2={stopX} y1={cy} y2={cy} stroke={tone.muted} strokeWidth="1.4" strokeDasharray="3 3" />}
+    <path d={`M${start} ${cy}Q${(start + end) / 2} ${cy - open * (edge ? 1.4 : 1)} ${end} ${cy}Q${(start + end) / 2} ${cy + open * (edge ? 1.4 : 1)} ${start} ${cy}Z`}
+      fill={tone.plot} stroke={fractured ? tone.danger : tone.ink} strokeWidth="2" />
+    {!fractured && tips.map(x => <circle key={x} cx={x} cy={cy} r={zone} fill={tone.amber} fillOpacity="0.15" stroke={tone.amber} strokeWidth="1.6" strokeDasharray="4 3" />)}
+    {!fractured && criticalX <= right && criticalX > end + 2 && <g>
+      <line x1={criticalX} x2={criticalX} y1={cy - 30} y2={cy + 30} stroke={tone.rose} strokeWidth="2" strokeDasharray="5 3" />
+      <Text x={criticalX} y={cy - 36} anchor="middle" size={14} mono fill={tone.rose}>a_c</Text>
+    </g>}
+    <Dimension x1={edge ? left : 200} y1={cy + 40} x2={end} y2={cy + 40} offset={0} color={tone.ink} label="" />
+    <Text x={edge ? left + 4 : 200} y={cy + 60} anchor={edge ? 'start' : 'middle'} size={14} mono>{`a = ${crackMm.toFixed(1)} mm`}</Text>
+    {fractured && <Text x={200} y={cy - 18} anchor="middle" fill={tone.danger}>K_I ≥ K_Ic: unstable fracture</Text>}
+    <Text x={left} y={24} size={13.5} weight={500} fill={tone.muted}>{edge ? 'edge crack, Y = 1.12' : 'centre crack, Y = 1.00'}</Text>
+    <Text x={left} y={244} size={13.5} weight={500} fill={tone.muted}>120 mm plate · enlarged gap</Text>
+  </Schematic>;
+}
 
 // Through-crack stress intensity, critical crack size, and Paris-law growth in a steel.
 export function FractureLab({ material: initialMaterial = 'al6061', mode: initialMode = 'fracture' }) {
@@ -74,6 +195,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
   const [geometry, setGeometry] = useState(1.12);
   const [range, setRange] = useState(100);
   const [initial, setInitial] = useState(1);
+  const [progress, setProgress] = useState(0);
   const material = toughMaterials[materialId];
   const a = crack / 1000;
   const k = stressIntensity(stress, a, geometry);
@@ -83,6 +205,8 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
   const final = Math.min(growthCritical, 0.05);
   const start = initial / 1000;
   const cycles = growthOk ? parisCycles({ range, initial: start, final, geometry }) : NaN;
+  const crackSweep = useSweep({ value: crack, setValue: value => setCrack(Math.round(value * 10) / 10), from: 0.1, to: 30, seconds: 8, steps: 20 });
+  const lifeSweep = useSweep({ value: progress, setValue: setProgress, from: 0, to: 1, seconds: 7, steps: 10 });
   const maxCrack = 30;
   const kCurve = Array.from({ length: 61 }, (_, index) => {
     const length = 0.1 + (maxCrack - 0.1) * index / 60;
@@ -90,70 +214,93 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
   });
   const topK = Math.max(material.toughness * 1.4, kCurve.at(-1)[1] * 1.02);
   const kTicks = niceTicks(0, topK, 4);
-  const growth = growthOk && cycles > 0 && Number.isFinite(cycles) ? Array.from({ length: 41 }, (_, index) => {
+  const power = 1 - 3 / 2;
+  const factor = 6.9e-12 * power * (geometry * range * Math.sqrt(Math.PI)) ** 3;
+  const lengthAt = used => (start ** power + factor * used) ** (1 / power) * 1000;
+  const canGrow = growthOk && cycles > 0 && Number.isFinite(cycles);
+  const growth = canGrow ? Array.from({ length: 41 }, (_, index) => {
     const used = cycles * index / 40;
-    const power = 1 - 3 / 2;
-    const factor = 6.9e-12 * power * (geometry * range * Math.sqrt(Math.PI)) ** 3;
-    return [used / 1e5, (start ** power + factor * used) ** (1 / power) * 1000];
+    return [used / 1e5, lengthAt(used)];
   }) : [];
   const finalMm = final * 1000;
+  const playCycles = canGrow ? cycles * progress : 0;
+  const playMm = canGrow ? lengthAt(playCycles) : initial;
   const rows = Object.values(toughMaterials).map(item => [item.name, item.toughness, significant(criticalCrackLength(item.toughness, stress, geometry) * 1000)]);
-  return <div className="extra-lab mech-lab">
-    <div className="lab-selects">
-      <label className="lab-control"><span>Material</span>
-        <select value={materialId} onChange={event => setMaterialId(event.target.value)}>
-          {Object.entries(toughMaterials).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
-        </select>
-      </label>
-      <label className="lab-control"><span>View</span>
-        <select value={mode} onChange={event => setMode(event.target.value)}>
-          <option value="fracture">Stress intensity</option>
-          <option value="growth">Crack growth</option>
-        </select>
-      </label>
-      <label className="lab-control"><span>Crack geometry factor Y</span>
-        <select value={geometry} onChange={event => setGeometry(Number(event.target.value))}>
-          <option value={1}>Central crack · 1.00</option>
-          <option value={1.12}>Edge crack · 1.12</option>
-        </select>
-      </label>
-    </div>
-    {mode === 'fracture' ? <>
-      <Slider name="Remote tensile stress σ" value={stress} min={10} max={400} step={5} onChange={setStress} format={value => value + ' MPa'} />
-      <Slider name="Crack length a" value={crack} min={0.1} max={30} step={0.1} onChange={setCrack} format={value => value.toFixed(1) + ' mm'} />
-      <LabPlot label={`Stress intensity factor against crack length at ${stress} megapascals. The dashed line is the fracture toughness of ${material.toughness} megapascal root metres. At ${crack.toFixed(1)} millimetres K is ${k.toFixed(1)}.`}
-        xLabel="Crack length a (mm)" yLabel="K_I (MPa√m)" xTicks={[0, 5, 10, 15, 20, 25, 30]} compactXTicks={[0, 10, 20, 30]} yTicks={kTicks}
-        series={[{ data: kCurve, tone: color.lime, name: 'Stress intensity K_I' }]}
-        hlines={[{ y: material.toughness, tone: color.amber }]}
-        points={[{ x: crack, y: k, tone: color.amber, shape: 'diamond' }]} />
-      <Metrics items={[
-        ['Stress intensity K_I', `${k.toFixed(1)} MPa√m`],
-        ['Toughness K_Ic', `${material.toughness} MPa√m`],
-        ['K_I ÷ K_Ic', `${(k / material.toughness * 100).toFixed(0)}%`],
-        ['Critical crack length a_c', `${significant(critical * 1000)} mm`],
-        ['Status', k >= material.toughness ? 'Fracture predicted' : 'Below toughness'],
-      ]} />
-    </> : <>
-      <Slider name="Stress range Δσ (R = 0)" value={range} min={20} max={300} step={5} onChange={setRange} format={value => value + ' MPa'} />
-      <p className="lab-caption">The stress ratio is R = σmin/σmax. Here R = 0, so the peak stress equals the stress range.</p>
-      <Slider name="Starting crack length a0" value={initial} min={0.2} max={10} step={0.1} onChange={setInitial} format={value => value.toFixed(1) + ' mm'} />
-      {growthOk ? <LabPlot label={`Crack length against cycles for steel at a stress range of ${range} megapascals. The starting length is ${initial.toFixed(1)} millimetres and the stopping length is ${finalMm.toFixed(1)} millimetres.`}
-        xLabel="Cycles (hundreds of thousands)" yLabel="Crack length (mm)" xTicks={niceTicks(0, Math.max(cycles / 1e5, 0.5), 5)} compactXTicks={undefined}
-        yTicks={niceTicks(0, Math.max(finalMm, initial) * 1.1, 4)}
-        series={growth.length ? [{ data: growth, tone: color.lime }] : []}
-        hlines={[{ y: finalMm, tone: color.amber }]} /> : <p className="lab-caption">Paris constants are set only for the steel. Select the high-strength steel to see crack growth.</p>}
-      <Metrics items={[
-        ['Cycles to stopping length', growthOk ? (start >= final ? 'Already critical' : cyclesText(cycles)) : 'Steel growth data only'],
-        ['Stopping length', growthOk ? `${significant(finalMm)} mm (${growthCritical > final ? 'model limit' : 'critical length'})` : 'Steel growth data only'],
-        ['Critical length a_c at peak stress', `${significant(growthCritical * 1000)} mm`],
-        ['Initial ΔK', `${stressIntensity(range, start, geometry).toFixed(1)} MPa√m`],
-        ['Stress range Δσ', `${range} MPa`],
-      ]} />
+  const fracture = mode === 'fracture';
+  const kTone = k >= material.toughness ? 'danger' : k >= 0.7 * material.toughness ? 'signal' : 'success';
+  return <MechLab
+    controls={<>
+      <Segmented label="View" value={mode} onChange={setMode} options={[['fracture', 'Stress intensity'], ['growth', 'Crack growth']]} />
+      <Select name="Material" value={materialId} onChange={setMaterialId} choices={Object.entries(toughMaterials).map(([id, item]) => [id, item.name])} />
+      <Select name="Crack geometry factor Y" value={geometry} onChange={setGeometry} parse={Number}
+        choices={[[1, 'Central crack · 1.00'], [1.12, 'Edge crack · 1.12']]} />
+      {fracture ? <>
+        <Slider name="Remote tensile stress σ" value={stress} min={10} max={400} step={5} onChange={setStress} format={value => value + ' MPa'} />
+        <Slider name="Crack length a" value={crack} min={0.1} max={30} step={0.1} onChange={setCrack} format={value => value.toFixed(1) + ' mm'} />
+      </> : <>
+        <Slider name="Stress range Δσ (R = 0)" value={range} min={20} max={300} step={5} onChange={setRange} format={value => value + ' MPa'} />
+        <Slider name="Starting crack length a0" value={initial} min={0.2} max={10} step={0.1} onChange={setInitial} format={value => value.toFixed(1) + ' mm'} />
+        <p className="lab-caption mech-wide">The stress ratio is R = σmin/σmax. Here R = 0, so the peak stress equals the stress range.</p>
+      </>}
     </>}
-    <p className="lab-caption">Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration.</p>
-    <DataTable summary={mode === 'fracture' ? 'Inspect critical crack lengths' : 'Inspect crack growth samples'}
-      caption={mode === 'fracture' ? 'Critical crack length at the current stress and geometry' : 'Sampled modelled crack length versus cycles'}
-      columns={mode === 'fracture' ? ['Material', 'K_Ic (MPa√m)', 'a_c (mm)'] : ['Cycles', 'Crack length (mm)']}
-      rows={mode === 'fracture' ? rows : growth.filter((_, index) => index % 4 === 0).map(([x, y]) => [significant(x * 1e5), y.toFixed(2)])} />
-  </div>;
+    metrics={fracture ? [
+      ['Stress intensity K_I', `${k.toFixed(1)} MPa√m`, kTone],
+      ['Toughness K_Ic', `${material.toughness} MPa√m`],
+      ['K_I ÷ K_Ic', `${(k / material.toughness * 100).toFixed(0)}%`, kTone],
+      ['Critical crack length a_c', `${significant(critical * 1000)} mm`],
+      ['Status', k >= material.toughness ? 'Fracture predicted' : 'Below toughness', kTone],
+    ] : [
+      ['Cycles to stopping length', growthOk ? (start >= final ? 'Already critical' : cyclesText(cycles)) : 'Steel growth data only'],
+      ['Stopping length', growthOk ? `${significant(finalMm)} mm (${growthCritical > final ? 'model limit' : 'critical length'})` : 'Steel growth data only'],
+      ['Critical length a_c at peak stress', `${significant(growthCritical * 1000)} mm`],
+      ['Initial ΔK', `${stressIntensity(range, start, geometry).toFixed(1)} MPa√m`],
+      ['Stress range Δσ', `${range} MPa`],
+    ]}
+    takeaway={fracture
+      ? 'Stress intensity grows with both the stress and the square root of crack length. When it reaches the material’s toughness the crack runs unstably, so a tough metal tolerates a crack many millimetres long while glass fails from a flaw far smaller than a millimetre.'
+      : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Most of the life is spent while the crack is still short, so finding cracks early buys far more inspection time than finding them late.'}
+    notes={['Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration. The plate drawing is to scale across a 120 mm width; the crack opening and the dashed plastic-zone rings are exaggerated.']}
+    table={{ summary: fracture ? 'Inspect critical crack lengths' : 'Inspect crack growth samples',
+      caption: fracture ? 'Critical crack length at the current stress and geometry' : 'Sampled modelled crack length versus cycles',
+      columns: fracture ? ['Material', 'K_Ic (MPa√m)', 'a_c (mm)'] : ['Cycles', 'Crack length (mm)'],
+      rows: fracture ? rows : growth.filter((_, index) => index % 4 === 0).map(([x, y]) => [significant(x * 1e5), y.toFixed(2)]) }}>
+    {fracture ? <DualStage>
+      <PlotStage formula="K_I = Yσ√(πa)" status={k >= material.toughness ? 'Fracture predicted' : `${(k / material.toughness * 100).toFixed(0)}% of K_Ic`} tone={kTone}
+        captionLeft="Plate under remote tension" captionRight={material.name}>
+        <CrackedPlate stress={stress} crackMm={crack} geometry={geometry} toughness={material.toughness} criticalMm={critical * 1000} />
+        <div className="mech-stage-foot">
+          <PlaybackBar playing={crackSweep.playing} onTogglePlay={crackSweep.toggle} onStep={crackSweep.step} onReset={crackSweep.reset}
+            stepLabel="Lengthen" readout={`Grow the crack · a ${crack.toFixed(1)} mm`} />
+        </div>
+      </PlotStage>
+      <PlotStage formula="a_c = (K_Ic / Yσ)² / π" status={`a_c ${significant(critical * 1000)} mm`} tone={kTone}
+        captionLeft="Stress intensity against crack length" captionRight={`σ = ${stress} MPa`}>
+        <LabPlot label={`Stress intensity factor against crack length at ${stress} megapascals. The dashed line is the fracture toughness of ${material.toughness} megapascal root metres. At ${crack.toFixed(1)} millimetres K is ${k.toFixed(1)}.`}
+          xLabel="Crack length a (mm)" yLabel="K_I (MPa√m)" xTicks={[0, 5, 10, 15, 20, 25, 30]} compactXTicks={[0, 10, 20, 30]} yTicks={kTicks}
+          series={[{ data: kCurve, tone: tone.lime, name: 'Stress intensity K_I' }]}
+          hlines={[{ y: material.toughness, tone: tone.amber }]} extraLegend={[['Toughness K_Ic', tone.amber, 'dashed']]}
+          bands={[{ from: material.toughness, to: kTicks.at(-1), tone: tone.rose }]}
+          points={[{ x: crack, y: k, tone: tone.amber, shape: 'diamond' }]} />
+      </PlotStage>
+    </DualStage> : <DualStage>
+      <PlotStage formula="da/dN = C(ΔK)^m" status={growthOk ? `a ${playMm.toFixed(2)} mm` : 'Steel only'} tone={growthOk ? 'primary' : 'signal'}
+        captionLeft="Crack at the playhead" captionRight="Dotted: stopping length">
+        <CrackedPlate stress={range} crackMm={playMm} geometry={geometry} toughness={material.toughness} criticalMm={growthCritical * 1000} stopMm={growthOk ? finalMm : undefined} />
+        <div className="mech-stage-foot">
+          <PlaybackBar playing={lifeSweep.playing} onTogglePlay={lifeSweep.toggle} onStep={lifeSweep.step} onReset={lifeSweep.reset}
+            disabled={!canGrow} stepLabel="Advance" readout={canGrow ? `Apply cycles · ${cyclesText(playCycles)} of ${cyclesText(cycles)}` : 'No growth to play'} />
+        </div>
+      </PlotStage>
+      <PlotStage formula="N = ∫ da / C(YΔσ√(πa))³" status={growthOk ? (start >= final ? 'Already critical' : cyclesText(cycles) + ' cycles') : 'Steel growth data only'}
+        tone={growthOk ? 'primary' : 'signal'} captionLeft="Crack length against applied cycles" captionRight={`Δσ = ${range} MPa`}>
+        {growthOk ? <LabPlot label={`Crack length against cycles for steel at a stress range of ${range} megapascals. The starting length is ${initial.toFixed(1)} millimetres and the stopping length is ${finalMm.toFixed(1)} millimetres.`}
+          xLabel="Cycles (hundreds of thousands)" yLabel="Crack length (mm)" xTicks={niceTicks(0, Math.max(cycles / 1e5, 0.5), 5)} compactXTicks={undefined}
+          yTicks={niceTicks(0, Math.max(finalMm, initial) * 1.1, 4)}
+          series={growth.length ? [{ data: growth, tone: tone.lime, name: 'Paris-law growth' }] : []}
+          hlines={[{ y: finalMm, tone: tone.amber }]} extraLegend={[['Stopping length', tone.amber, 'dashed']]}
+          points={canGrow ? [{ x: playCycles / 1e5, y: playMm, tone: tone.amber, shape: 'diamond' }] : []} />
+          : <p className="lab-caption mech-stage-message">Paris constants are set only for the steel. Select the high-strength steel to see crack growth.</p>}
+      </PlotStage>
+    </DualStage>}
+  </MechLab>;
 }

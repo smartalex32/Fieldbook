@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { deckContactAngle, heeledPontoon, loadingDefaults, pontoonLoading, wallSidedArm } from './models.js';
-import { Arrow, Curve, degrees, ExactValues, fixed, ink, Label, Limits, Metrics, Plot, Scope, Schematic, Slider, unit } from './views.jsx';
+import {
+  Arrow, Controls, Curve, degrees, ExactValues, fixed, HydroLab, ink, Label, Limits, Metrics, PlaybackBar, Plot, PlotStage, Scope, Schematic, Slider,
+  Takeaway, unit, useSweep,
+} from './views.jsx';
 
 function Section({ point, angle, loading }) {
   const { hull, wetHull, waterline, centreOfGravity, buoyancy } = point;
@@ -16,8 +19,7 @@ function Section({ point, angle, loading }) {
   const km = loading.kb + loading.bm;
   const [mX, mY] = draw([km * Math.sin(phase), km * Math.cos(phase)]);
   const armY = 188;
-  const closeGM = Math.abs(gY - mY) < 14;
-  const labelMOnLeft = closeGM && mX <= gX;
+  const keelLabelY = Math.min(181, Math.max(kY + 21, gY + 24, bY + 19));
   const labelWaterOnRight = gX < 120 && Math.abs(gY - 104) < 16;
   return <Schematic label="To-scale heeled hull section with submerged region, horizontal waterline and vertical weight and buoyancy force lines">
     <polygon points={path(hull)} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
@@ -33,11 +35,12 @@ function Section({ point, angle, loading }) {
     <circle cx={bX} cy={bY} r="4" fill={ink.water} />
     <rect x={gX - 3.5} y={gY - 3.5} width="7" height="7" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
     <Label x={bX - 8} y={bY - 4} textAnchor="end">B</Label>
-    <Label x={closeGM && !labelMOnLeft ? gX - 9 : gX + 9} y={gY + 1} textAnchor={closeGM && !labelMOnLeft ? 'end' : 'start'}>G</Label>
-    <Label x={kX + 8} y={kY + 16}>K</Label>
+    <Label x={gX + 9} y={gY + 1}>G</Label>
+    <path d={`M${kX} ${kY}l8 ${keelLabelY - kY - 5}`} stroke={ink.hull} />
+    <Label x={kX + 10} y={keelLabelY}>K</Label>
     {Math.abs(angle) <= 10 && mY >= 20 && mY < 163 && <>
       <path d={'M' + (mX - 8) + ' ' + mY + 'h16m-8 -8v16'} stroke={ink.exact} strokeWidth="2" />
-      <Label x={mX + (labelMOnLeft ? -9 : 9)} y={mY + 4} textAnchor={labelMOnLeft ? 'end' : 'start'}>M</Label>
+      <Label x={mX - 9} y={mY - 10} textAnchor="end">M</Label>
     </>}
     <Label x={(bX + gX) / 2} y="207" textAnchor="middle">GZ</Label>
   </Schematic>;
@@ -87,10 +90,11 @@ function buildStudy(settings) {
   };
 }
 
-function StabilityResults({ study, settings, angle }) {
+function StabilityResults({ study, settings, angle, controls, sweep, onReset }) {
   const { loading, deckAngle, bilgeAngle, wall, samples } = study;
   const selected = heeledPontoon(settings, angle, loading);
   if (!selected) return <>
+    {controls}
     <Metrics items={[
       ['Target displacement volume', fixed(loading.targetVolume, 3) + ' m³'],
       ['Surface float', loading.status === 'immersed' ? 'Zero reserve at full immersion' : 'Insufficient sealed volume'],
@@ -122,11 +126,22 @@ function StabilityResults({ study, settings, angle }) {
       heel >= 0 ? fixed(area, 5) : '—',
     ];
   });
+  const wet = selected.lowDeckClearance <= 1e-9;
   return <>
     <div className="hydro-visuals">
-      <Section point={selected} angle={angle} loading={loading} />
-      <StabilityCurve study={study} selected={selected} angle={angle} />
+      <PlotStage formula="GZ = gap from G to buoyancy line" status={wet ? 'DECK EDGE WET' : 'DECK EDGE CLEAR'} tone={wet ? 'signal' : 'success'}>
+        <Section point={selected} angle={angle} loading={loading} />
+        <div className="hydro-stage-foot">
+          <PlaybackBar playing={sweep.playing} onTogglePlay={sweep.toggle} onReset={onReset}
+            readout={'Sweep heel from −90° to +90° · now ' + degrees(angle)} />
+        </div>
+      </PlotStage>
+      <PlotStage formula="moment = W · GZ" status={'GZ ' + fixed(selected.rightingArm, 3) + ' m'}
+        tone={selected.rightingArm * angle < 0 ? 'danger' : 'primary'}>
+        <StabilityCurve study={study} selected={selected} angle={angle} />
+      </PlotStage>
     </div>
+    {controls}
     <p className="lab-caption">Solid curve and dot show the sealed model and its selected point. The dashed guide uses the initial slope near level. Dots along the solid curve denote the exact wall-sided check before first corner contact. Dash-dot lines mark deck contact. Fine dotted vertical lines mark bottom-corner emergence.</p>
     <Metrics items={[
       ['Initial metacentric height', fixed(loading.gm) + ' m'],
@@ -135,6 +150,7 @@ function StabilityResults({ study, settings, angle }) {
       ['First deck-edge contact', fixed(deckAngle, 2) + '°'],
       ['Geometry at selected heel', contact],
     ]} />
+    <Takeaway>While the dot sits above zero for right-down heel (or below zero for left-down heel), buoyancy pushes the hull back towards level. For this box the curve usually peaks near the angle where a deck edge goes under, then falls. Where it crosses zero again, the hull has no more righting ability at that angle.</Takeaway>
     <Limits>{initialResponse}. M marks the upright initial metacentre where visible near level. Fixed-load hydrostatics estimates moment at a held angle from −90° to +90°. The sealed model continues through deck contact. Water entry, tank liquid shifts and waves require other models. The 16.05 m maximum package height is exaggerated so the 600 kg package can take the baseline through zero initial stiffness without changing displacement. The table extends the initial guide for comparison. The guide is GM sin θ − x<sub>G,0</sub> cos θ, where GM is initial metacentric height, θ is held heel and x<sub>G,0</sub> is the upright sideways offset of the centre of gravity. The table estimates signed cumulative area from upright by trapezoids in radians.</Limits>
     <ExactValues title="Inspect the selected section" columns={['Quantity', 'Value']} rows={[
       ['Wet area (m²)', fixed(selected.area, 5)],
@@ -157,16 +173,18 @@ export default function StabilityLab({ initialAngle = 0 }) {
   const { beam, hullDepth, payloadHeight, transverse, ballastMass } = settings;
   const study = useMemo(() => buildStudy(settings), [settings]);
   const change = key => value => setSettings(current => ({ ...current, [key]: value }));
-  return <div className="extra-lab hydro-lab">
+  const sweep = useSweep({ value: angle, onChange: setAngle, min: -90, max: 90, rate: 30, round: Math.round });
+  const controls = <Controls>
+    <Slider name="Held heel · right down" value={angle} onChange={value => { sweep.stop(); setAngle(value); }} min={-90} max={90} format={degrees} />
+    <Slider name="Beam" value={beam} onChange={change('beam')} min={2} max={5} step={0.1} format={unit('m')} />
+    <Slider name="Hull depth" value={hullDepth} onChange={change('hullDepth')} min={0.75} max={1.5} step={0.05} format={unit('m')} />
+    <Slider name="Package sideways" value={transverse} onChange={change('transverse')} min={-1.5} max={1.5} step={0.05} format={unit('m')} />
+    <Slider name="Package height above keel" value={payloadHeight} onChange={change('payloadHeight')} min={0.05} max={16.05} step={0.05} format={unit('m')} />
+    <Slider name="Fixed ballast mass" value={ballastMass} onChange={change('ballastMass')} min={0} max={9000} step={50} format={unit('kg', 0)} />
+  </Controls>;
+  return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> Six-metre hull in fresh water with movable fixed loads. Compare a local estimate, an exact wall-sided check and the clipped sealed-box model for teaching.</Scope>
-    <div className="lab-controls">
-      <Slider name="Held heel · right down" value={angle} onChange={setAngle} min={-90} max={90} format={degrees} />
-      <Slider name="Beam" value={beam} onChange={change('beam')} min={2} max={5} step={0.1} format={unit('m')} />
-      <Slider name="Hull depth" value={hullDepth} onChange={change('hullDepth')} min={0.75} max={1.5} step={0.05} format={unit('m')} />
-      <Slider name="Package sideways" value={transverse} onChange={change('transverse')} min={-1.5} max={1.5} step={0.05} format={unit('m')} />
-      <Slider name="Package height above keel" value={payloadHeight} onChange={change('payloadHeight')} min={0.05} max={16.05} step={0.05} format={unit('m')} />
-      <Slider name="Fixed ballast mass" value={ballastMass} onChange={change('ballastMass')} min={0} max={9000} step={50} format={unit('kg', 0)} />
-    </div>
-    <StabilityResults study={study} settings={settings} angle={angle} />
-  </div>;
+    <StabilityResults study={study} settings={settings} angle={angle} controls={controls} sweep={sweep}
+      onReset={() => { sweep.stop(); setAngle(-90); }} />
+  </HydroLab>;
 }

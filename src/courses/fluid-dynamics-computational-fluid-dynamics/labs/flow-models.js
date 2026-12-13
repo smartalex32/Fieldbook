@@ -78,7 +78,10 @@ export function cylinderField(x, y, speed) {
 
 export function cylinderSurface(angle, freestreamSpeed) {
   const ratio = 2 * Math.abs(Math.sin(angle * Math.PI / 180));
-  const coefficient = 1 - ratio ** 2;
+  // At these exact angles the surface speed equals the freestream speed.
+  // Avoid a round-off sign that would label the point as suction or overpressure.
+  const halfTurn = Math.abs(angle % 180);
+  const coefficient = halfTurn === 30 || halfTurn === 150 ? 0 : 1 - ratio ** 2;
   return {
     speed: ratio * freestreamSpeed,
     coefficient,

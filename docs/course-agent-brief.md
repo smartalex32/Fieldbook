@@ -28,7 +28,7 @@ Use this workflow for authorised course development. [Future backlog entries](co
 
 Assign UI design to Gemini, then Claude, then Codex as availability requires. Assign curriculum architecture to Claude, then Gemini, then Codex. Use Gemini or Claude for research when available. Codex is the fallback for every responsibility. Continue with the available provider when access or usage limits interrupt a workstream. Keep review independent of authorship by using a separate reviewer or session.
 
-Keep visual decisions, illustration and lab specifications, and open design questions in the course plan or a linked repository artifact. When ownership changes, pass that artifact and the current work to the incoming provider so they can continue from the established design.
+Use the [visualisation design language](visualization-design-language.md) for new and revised visuals, including work on existing lessons. Keep visual decisions, illustration and lab specifications, and open design questions in the course plan or a linked repository artifact. When ownership changes, pass that artifact and the current work to the incoming provider so they can continue from the established design.
 
 ## Your task
 
@@ -107,7 +107,7 @@ Write each first draft in plain English, in the planned order, using the [manife
 
 ### 5. Build illustrations and labs
 
-Build the static figures and labs the plan calls for. Use `StaticFigure` for figures and PlotKit for lab axes, legends, sliders, metrics, rasters, and colour bars. Use the theme tokens from `src/styles/` for every colour, so figures and labs follow the Fieldbook visual system in light and dark themes. Put each lab's model in a pure JavaScript module beside the lab, so Node tests can check its numbers.
+Follow the [visualisation design language](visualization-design-language.md) and [authoring guide](authoring.md#add-visuals-and-course-sources). Start from the question the learner should answer. Sketch the default view and the change that reveals the relationship. For a revision, try the published lesson’s prompt first. Use shared components and theme tokens. Put each lab’s model in a pure JavaScript module beside the lab so Node tests can check its numbers.
 
 **Done when** every planned figure and lab renders, every lab states its assumptions and limits, and Node tests check the main model behavior and relevant limiting cases.
 
@@ -168,7 +168,7 @@ For each group, give its title and one-line description. For each unit, list les
 For each lesson, give its ID, title, opening problem, concepts in teaching order, first-use terms, prerequisites, and planned figure or lab. Mark explanation-only introductions and bridges. Name the introduction in the first practice lesson's prerequisites.
 
 ## Labs
-For each lab, its title, the relationship it shows, its controls, the lessons that use it, and its model assumptions and limits.
+For each lab, give its title, the relationship it shows, its controls, the lessons that use it, and its model assumptions and limits. Record the default, one revealing change, the expected result and how the views fit on a phone.
 
 ## Future candidates
 Deferred topics with reasons.
@@ -257,7 +257,7 @@ Apply every item to every lesson it touches.
 ### Visual system
 
 - Use shared components and theme tokens for every figure, lab, and source list.
-- Match Radar's figure conventions for line weights, label sizes, and colour roles. The accent colour marks the outgoing or primary quantity, and the green token marks the returning or secondary one.
+- Apply the [visual review checklist](visualization-design-language.md#review-the-actual-lesson) to new and revised visuals. Preserve established colour roles within a course. In Radar, the accent marks the outgoing signal and the secondary colour marks the return.
 
 ### App checks
 

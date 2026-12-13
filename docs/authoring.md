@@ -108,6 +108,8 @@ Courses that keep notation in a separate file can provide a manifest-level `equa
 
 ## Add visuals and course sources
 
+Follow the [visualisation design language](visualization-design-language.md) when adding or changing a figure, chart or lab. It covers visual choices, interaction, responsive layout and acceptance checks.
+
 Keep course-specific assets and components beside the manifest. The following optional fields can be used together or independently. Omit the fields you do not need.
 
 ### Interactive labs
@@ -137,9 +139,13 @@ Export `CycleLab` as the default from `CycleLab.jsx`. It receives `initialPeriod
 
 The shared [PlotKit](../src/components/lab/PlotKit.jsx) provides `Axes` for SVG charts, `Raster` for color grids, and `Slider`, `Metrics`, `Legend`, and `Colorbar` for controls and readouts. Define what each control changes and give each plot an accessible label.
 
+For paired views, put two `PlotStage` components in a `StagePair` inside `LabInstrument`. Derive both views and their readouts from the same model result. See the [shared component guide](visualization-design-language.md#implement-with-the-shared-components) for schematic, chart and playback options.
+
 ### Static illustrations
 
 Set `Illustration: lazy(() => import('./Illustration.jsx'))` in the manifest. The component receives `{ lesson }` and applies to every lesson by default. Use `lesson.id` to select a diagram. Set `illustration: false` on a lesson to skip the static diagram and keep any lab in place. The shared [StaticFigure](../src/components/StaticFigure.jsx) accepts a `title`, `caption`, optional `viewBox`, and SVG children. The wrapper handles the figure layout and accessible caption.
+
+Use [FigureKit](../src/components/lab/FigureKit.jsx) for arrows, dimensions and labels. Check the diagram at its actual size inside the lesson, including figures embedded in a concept. Set `fitPhone` on `StaticFigure` to use more of the available width on phones. Move long explanations into the caption if the labels crowd each other on a phone.
 
 ### Course sources
 

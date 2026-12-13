@@ -18,6 +18,7 @@ Write the explanation in your own words and preserve what the sources establish.
 
 ## In each lesson
 
+- Use the [visualisation design language](visualization-design-language.md) for new and revised diagrams, charts and labs. Explain what to look for and what the observation means. A learner should be able to follow the reasoning with motion paused and without relying on colour alone.
 - Start with a concrete problem and explain the quantity, mechanism or decision the lesson addresses. Define symbols, units and conventions before learners have to use them. When a linked course uses different notation, show how the two match. Use short local refreshers for ideas that can be taught where they arise.
 - Work through one complete example before asking learners to transfer the method. Show where the inputs come from, the intermediate steps a learner would have to reproduce, and what the result means. Reuse the same example across a difficult transition when it makes the connection easier to see.
 - Keep the reasoning needed for required practice on the main path. Put proofs, specialised implementations and extra cases in clearly marked optional material. If a lab or tool is optional, provide enough worked evidence to follow the lesson without running it.
