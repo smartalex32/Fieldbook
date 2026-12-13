@@ -101,7 +101,7 @@ test('preparation, catalog search, glossary, answers and scored progress work th
     await expect(page).toHaveURL(base + firstPractice.id);
     await page.goto(base + firstPractice.id);
     await page.reload();
-    await expect(main.getByRole('link', { name: intro.title, exact: true })).toHaveAttribute('href', '#course/' + course.id + '/' + intro.id);
+    await expect(page.getByRole('navigation', { name: 'Course units' }).getByRole('link', { name: intro.title, exact: true })).toHaveAttribute('href', '#course/' + course.id + '/' + intro.id);
   }
 
   await page.goto(base + 'build-a-work-breakdown');

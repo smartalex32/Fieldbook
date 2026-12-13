@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import writing from '../src/courses/technical-writing-communication/course.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const base = '/#course/' + writing.id + '/';
 const labTitle = 'Parkline claim revision';
@@ -59,7 +60,7 @@ for (const width of [320, 1280]) {
         await page.goto(base + firstPractice.id);
         await expect(lessonTitle(page)).toHaveText(firstPractice.title);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        const prep = page.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+        const prep = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
         await expect(prep).toHaveAttribute('href', base.slice(1) + intro.id);
         await prep.press('Enter');
         await expect(lessonTitle(page)).toHaveText(intro.title);

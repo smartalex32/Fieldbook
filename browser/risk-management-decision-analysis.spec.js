@@ -3,6 +3,7 @@ import { catalog } from '../src/courses.js';
 import { assessmentHref, courseHref } from '../src/catalog.js';
 import { learningRecordKey } from '../src/learning.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'risk-management-decision-analysis';
 const base = '/#course/' + id + '/';
@@ -202,7 +203,7 @@ test('first practice opens its introduction before continuing at 320px', async (
   for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
     const practice = lessons.find(lesson => !lesson.intro);
     await page.goto('/' + courseHref(course, practice));
-    const intro = page.locator('.lesson-preparation').getByRole('link', { name: lessons[0].title, exact: true });
+    const intro = (await openCourseUnits(page)).getByRole('link', { name: lessons[0].title, exact: true });
     await intro.press('Enter');
     await expect(heading).toHaveText(lessons[0].title);
     for (const next of lessons.slice(1, lessons.indexOf(practice) + 1)) {

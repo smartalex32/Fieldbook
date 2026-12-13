@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { assessmentHref, courseHref, courseOverviewHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseIds = [
   'algorithms-data-structures',
@@ -183,9 +184,10 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
         const practice = lessons.find(lesson => !lesson.intro);
         await page.goto('/' + courseHref(course, practice));
         const main = page.getByRole('main');
-        const preparation = main.getByRole('link', { name: intro.title, exact: true }).first();
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
+        const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
         await expect(preparation).toHaveAttribute('href', courseHref(course, intro));
-        await preparation.press('Enter');
+        await preparation.click();
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
         for (const next of lessons.slice(1, lessons.indexOf(practice) + 1)) {
           await main.getByRole('link', { name: 'Next lesson' }).press('Enter');

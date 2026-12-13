@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'photonics-laser-engineering';
 const course = courses.find(entry => entry.id === id);
@@ -27,7 +28,7 @@ test.describe('Photonics', () => {
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
         }
         await page.goto(route(practice.id));
-        await expect(main.locator('.lesson-preparation').getByRole('link', { name: opening.title }))
+        await expect((await openCourseUnits(page)).getByRole('link', { name: opening.title, exact: true }))
           .toHaveAttribute('href', route(opening.id).slice(1));
       }
     }

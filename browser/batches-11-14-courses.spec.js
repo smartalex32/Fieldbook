@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseIds = ['digital-image-signal-compression'];
 
@@ -20,7 +21,7 @@ for (const id of courseIds) {
         const [intro] = lessons;
         const practice = lessons.find(lesson => !lesson.intro);
         await page.goto('/' + courseHref(course, practice));
-        const preparation = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+        const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
         await expect(preparation).toHaveAttribute('href', courseHref(course, intro));
         await preparation.press('Enter');
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);

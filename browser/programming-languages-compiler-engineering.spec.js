@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'programming-languages-compiler-engineering';
 const route = lesson => `/#course/${id}/${lesson}`;
@@ -22,7 +23,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
       const [intro] = lessons;
       const practice = lessons.find(lesson => !lesson.intro);
       await page.goto('/' + courseHref(course, practice));
-      const prepare = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+      const prepare = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
       await expect(prepare).toHaveAttribute('href', courseHref(course, intro));
       await prepare.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);

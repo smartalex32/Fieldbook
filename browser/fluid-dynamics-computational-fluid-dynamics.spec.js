@@ -30,7 +30,7 @@ test('course routes, preparation, exercises and independently persisted scores',
     await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
     await expect(page).toHaveURL(route + first.id);
     await page.goto(route + first.id);
-    await expect(main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute('href', route.slice(1) + intro.id);
     await expect(main.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
     await main.getByRole('button', { name: 'Reveal answer' }).first().press('Enter');
     await expect(main.getByRole('button', { name: 'Hide answer' })).toBeVisible();

@@ -3,6 +3,7 @@ import { catalog } from '../src/courses.js';
 import { assessmentHref, courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const id = 'materials-characterization-failure-analysis';
 const course = catalog.coursesById.get(id);
@@ -166,7 +167,7 @@ test.describe('Materials characterization application', () => {
       await action.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(next.title);
       await page.goto('/' + courseHref(course, firstPractice));
-      await expect(main.getByRole('link', { name: opening.title, exact: true })).toBeVisible();
+      await expect((await openCourseUnits(page)).getByRole('link', { name: opening.title, exact: true })).toBeVisible();
     }
     for (const lesson of course.lessons.filter(lesson => lesson.illustration || lesson.lab)) {
       await page.goto(route(lesson.id));

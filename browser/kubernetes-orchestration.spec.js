@@ -1,6 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import course from '../src/courses/kubernetes-orchestration/course.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const base = '/#course/kubernetes-orchestration/';
 const units = course.curriculum.flatMap(group => group.units);
@@ -75,7 +76,7 @@ for (const width of [320, 1280]) {
       const intro = unit.lessons[0];
       const practice = unit.lessons.find(lesson => !lesson.intro);
       await page.goto(base + practice.id);
-      const preparation = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+      const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
       await preparation.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
       for (const next of unit.lessons.slice(1, unit.lessons.indexOf(practice) + 1)) {

@@ -2,6 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseId = 'instrumentation-measurement-science';
 const course = catalog.coursesById.get(courseId);
@@ -160,7 +161,7 @@ test.describe('instrumentation and measurement', () => {
         const [intro] = unit.lessons;
         const practice = unit.lessons.find(lesson => !lesson.intro);
         await page.goto('/' + courseHref(course, practice));
-        const preparation = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+        const preparation = (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true });
         await expect(preparation).toHaveAttribute('href', courseHref(course, intro));
         await preparation.press('Enter');
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);

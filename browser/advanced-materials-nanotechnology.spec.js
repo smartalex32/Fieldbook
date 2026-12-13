@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseId = 'advanced-materials-nanotechnology';
 const course = catalog.coursesById.get(courseId);
@@ -171,7 +172,7 @@ test.describe('Advanced Materials lab acceptance', () => {
       await action.press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(unit.lessons[1].title);
       await page.goto('/' + courseHref(course, next));
-      await expect(main.getByRole('link', { name: first.title, exact: true })).toHaveAttribute('href', courseHref(course, first));
+      await expect((await openCourseUnits(page)).getByRole('link', { name: first.title, exact: true })).toHaveAttribute('href', courseHref(course, first));
     }
   });
 

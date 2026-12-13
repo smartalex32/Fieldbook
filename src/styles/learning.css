@@ -154,7 +154,6 @@
 .lesson-intuition { margin-bottom: 1rem; }
 
 .lesson-duration,
-.lesson-preparation,
 .lab-model-note { color: var(--muted); }
 
 .page-heading > .lesson-duration {
@@ -162,8 +161,6 @@
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
-
-.lesson-preparation a { color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
 
 .lab-model-note {
   margin-top: 14px;
