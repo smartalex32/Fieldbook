@@ -265,6 +265,21 @@ html[data-theme="dark"] .lab-instrument {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
   }
+
+  /* Keep both headers at the top and use spare height around the drawing. */
+  .lab-stage-pair > .lab-stage-figure {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-stage-pair > .lab-stage-figure > .lab-stage-plot {
+    flex: 1;
+  }
+}
+
+/* The plot is itself a query container, narrower than the pair. */
+.lab-stage-pair > .lab-stage-figure > .lab-stage-plot > :is(svg, .lab-figure) {
+  margin-block: auto;
 }
 
 .lab-canvas {

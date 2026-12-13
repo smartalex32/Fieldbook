@@ -258,6 +258,15 @@
 }
 
 @media (max-width: 520px) {
+  /* A diagram inside a concept already has a 16px gutter on each side. */
+  .concept-list article > .static-illustration[data-fit-phone] {
+    margin-inline: -12px;
+  }
+
+  .static-illustration[data-fit-phone] > svg {
+    padding: 8px 4px;
+  }
+
   .reveal > span {
     position: absolute;
     width: 1px;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lab, Plot, Select, number, primary, secondary, warning } from './LabParts.jsx';
+import { Arrow, DualStage, Lab, PlaybackBar, Plot, PlotStage, Schematic, Select, Tag, Text, number, primary, secondary, tone, usePlayhead, warning } from './LabParts.jsx';
 import { compositeEcho } from '../content/composite-case.js';
 import { echoDelays, echoDepth } from './models.js';
 
@@ -15,25 +15,77 @@ export const echoMessages = {
   invalid: 'Invalid input. Depth is unavailable.',
 };
 
+const back = 2 * compositeEcho.thickness / compositeEcho.speed;
+const top = 68;
+const bottom = 218;
+const statusLabel = {
+  localised: 'Separate return', missing: 'No delay', outside: 'Beyond wall', wall: 'Coincident', invalid: 'Invalid delay',
+};
+
+// Trace a normal pulse with the two legs offset horizontally for clarity.
+function PulsePath({ x, depth, time, color, dashed }) {
+  const length = depth * (bottom - top) / compositeEcho.thickness;
+  const duration = 2 * depth / compositeEcho.speed;
+  const progress = time / duration;
+  const y = top + length * (1 - Math.abs(2 * progress - 1));
+  return <>
+    <Arrow x1={x - 9} y1={top + 3} x2={x - 9} y2={top + length - 3} color={color} dashed={dashed} />
+    <Arrow x1={x + 9} y1={top + length - 3} x2={x + 9} y2={top + 3} color={color} dashed={dashed} />
+    {progress <= 1 && <rect x={x + (progress < 0.5 ? -17 : 1)} y={y - 3} width={16} height={6} rx={2} fill={color} />}
+  </>;
+}
+
 export function EchoPlot({ echo }) {
   const delay = echoDelays[echo];
-  const { status } = echoDepth(delay);
-  const back = 2 * compositeEcho.thickness / compositeEcho.speed;
-  return <Plot axes={{ label: 'Synthetic pulse-echo timings for a 25 mm plate. ' + echoMessages[status],
-    xLabel: 'Corrected time (µs)', yLabel: 'Illustrative height', xDomain: [0, 24], yDomain: [0, 1.1],
-    xTicks: [0, 6, 12, 18, 24], yTicks: [0, 0.5, 1] }}
-    caption="Mark heights are assigned for illustration. Wall gives the predicted back-wall time. A filled dot marks a separate arrival in time. Wall + return marks coincident timing at 16⅔ µs.">
-    {(x, y) => <>
-      <line x1={x(back)} x2={x(back)} y1={y(0)} y2={y(0.9)} stroke={status === 'wall' ? warning : secondary} strokeWidth="2" />
-      <text x={x(back)} y={y(1.02)} textAnchor="middle">{status === 'wall' ? 'Wall + return' : 'Wall'}</text>
-      {delay != null && status !== 'wall' && <g>
-        <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
-          stroke={status === 'localised' ? primary : warning} strokeWidth="2" />
-        <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
-        <text x={x(delay)} y={y(0.53)} textAnchor="middle">{status === 'outside' ? 'Late return' : 'Echo'}</text>
-      </g>}
-    </>}
-  </Plot>;
+  const { status, depth } = echoDepth(delay);
+  const clock = usePlayhead({ duration: 24, rate: 4, step: 2, startAtEnd: true });
+  const wallTone = status === 'wall' ? warning : secondary;
+  return <DualStage>
+    <PlotStage formula="Depth = speed × time ÷ 2" status={statusLabel[status]} tone={depth == null ? 'signal' : 'primary'}
+      captionLeft="Section through the plate. Paths are drawn side by side to show both directions.">
+      <Schematic height={266} label={`Normal pulse from face A through a ${compositeEcho.thickness} mm plate. ${depth == null ? echoMessages[status] : 'Separate return at ' + depth + ' mm.'}`}>
+        <rect x="38" y={top} width="278" height={bottom - top} fill={tone.primary} fillOpacity=".08" stroke={tone.axis} strokeWidth="1.5" />
+        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M38 ${top + (i + 1) * 15}h278`} stroke={tone.axis} opacity=".25" />)}
+        <path d="M169 0v16" stroke={tone.axis} strokeWidth="4" />
+        <rect x="96" y="16" width="146" height="44" rx="6" fill={tone.card} stroke={tone.axis} strokeWidth="2" />
+        <rect x="96" y="58" width="146" height="9" fill={tone.primary} fillOpacity=".6" />
+        <Text x={169} y={42}>Transducer</Text>
+        <Text x={40} y={57} anchor="start">Face A</Text>
+        <path d="M38 218H316" stroke={wallTone} strokeWidth="4" />
+        <PulsePath x={214} depth={compositeEcho.thickness} time={clock.time} color={wallTone} dashed="6 3" />
+        {depth != null && <>
+          <path d={`M98 ${top + depth * (bottom - top) / compositeEcho.thickness}h62`} stroke={primary} strokeWidth="5" strokeLinecap="round" />
+          <PulsePath x={128} depth={depth} time={clock.time} color={primary} />
+          <Text x={90} y={top + depth * (bottom - top) / compositeEcho.thickness + 5} anchor="end" fill={primary}>{depth} mm</Text>
+        </>}
+        <Arrow x1={282} y1={top + 3} x2={282} y2={bottom - 3} doubleEnded color={tone.axis} width={1.5} />
+        <Text x={282} y={147}>{compositeEcho.thickness} mm</Text>
+        <Text x={180} y={243} fill={wallTone}>Face B · back wall</Text>
+      </Schematic>
+      <div className="characterization-stage-foot">
+        <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onReset={clock.reset} onStep={clock.step}
+          stepLabel="+2 µs" readout={clock.time.toFixed(1) + ' µs'} />
+      </div>
+    </PlotStage>
+    <PlotStage formula="Pulse-echo A-scan" status={compositeEcho.speed + ' mm/µs'} captionLeft="The dashed cursor tracks the pulse clock.">
+      <Plot axes={{ label: 'Synthetic pulse-echo timings for a 25 mm plate. ' + echoMessages[status],
+        xLabel: 'Corrected time (µs)', yLabel: 'Illustrative height', xDomain: [0, 24], yDomain: [0, 1.1],
+        xTicks: [0, 6, 12, 18, 24], yTicks: [0, 0.5, 1] }}
+        caption="Mark heights are assigned for illustration. Wall gives the predicted back-wall time. A filled dot marks a separate arrival in time. Wall + return marks coincident timing at 16⅔ µs.">
+        {(x, y) => <>
+          <path d={`M${x(clock.time)} ${y(0)}V${y(1.1)}`} stroke={tone.muted} strokeDasharray="3 3" strokeWidth="1.6" />
+          <line x1={x(back)} x2={x(back)} y1={y(0)} y2={y(0.9)} stroke={wallTone} strokeWidth="2.5" />
+          <Tag x={x(back)} y={y(1.02)} fill={wallTone}>{status === 'wall' ? 'Wall + return' : 'Wall'}</Tag>
+          {delay != null && status !== 'wall' && <g>
+            <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
+              stroke={status === 'localised' ? primary : warning} strokeWidth="2.5" />
+            <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
+            <Tag x={x(delay)} y={y(0.53)} anchor={status === 'outside' ? 'end' : 'middle'}>{status === 'outside' ? 'Late return' : 'Echo'}</Tag>
+          </g>}
+        </>}
+      </Plot>
+    </PlotStage>
+  </DualStage>;
 }
 
 export default function Ultrasound({ echo = 'available' }) {

@@ -13,6 +13,7 @@ import {
   idealWaterFlow,
   oscillatorGain,
   oscillatorPeak,
+  oscillatorPhase,
   projectile,
   soundAt,
 } from '../src/courses/physics-for-engineers/labs/models.js';
@@ -148,6 +149,13 @@ test('equal-mass collision bracket and unequal-mass rebound conserve total momen
   near(unequal.targetAfter, 2);
   near(2 * unequal.incomingAfter + 6 * unequal.targetAfter, 8);
   near(unequal.afterEnergy, 16);
+});
+
+test('oscillator displacement lags the drive by a quarter cycle at the natural frequency', () => {
+  near(oscillatorPhase(5, 0.1, 0), 0);
+  near(oscillatorPhase(5, 0.1, 5), 90);
+  near(oscillatorPhase(5, 0.75, 2.5), 45);
+  near(oscillatorPhase(5, 0.75, 10), 135);
 });
 
 test('oscillator gain recovers static response and locates a damped peak', () => {

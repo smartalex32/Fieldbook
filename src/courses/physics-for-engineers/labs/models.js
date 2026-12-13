@@ -78,3 +78,9 @@ export function soundAt(distance, pathLossDbPerMetre, sourceSpeed) {
     frequency: emittedFrequency * soundSpeed / (soundSpeed - sourceSpeed),
   };
 }
+
+// Steady-state displacement lag behind a sinusoidal force, in degrees from 0 to 180.
+export function oscillatorPhase(naturalHz, dampingRatio, driveHz) {
+  const ratio = driveHz / naturalHz;
+  return Math.atan2(2 * dampingRatio * ratio, 1 - ratio ** 2) * 180 / Math.PI;
+}

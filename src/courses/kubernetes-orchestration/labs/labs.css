@@ -1,44 +1,45 @@
 .cedar-lab {
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.cedar-controls {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  margin-block: 1rem;
+.cedar-lab > *,
+.cedar-lab .lab-control,
+.cedar-lab .lab-control select {
+  min-width: 0;
 }
 
-.cedar-controls label {
-  max-width: 100%;
+.cedar-diagram {
+  display: block;
+  width: 100%;
+  max-width: 37rem;
+  height: auto;
+  margin: auto;
 }
 
-.cedar-controls select {
+.cedar-lab > :is(p, ul, ol) {
+  margin-block: 0;
+}
+
+.cedar-lab .lab-control select {
   color: var(--text);
   background: var(--surface);
+  width: 100%;
   max-width: 100%;
   min-height: 44px;
 }
 
-.cedar-controls input {
-  accent-color: var(--accent);
+.cedar-lab :is(.lab-playback button, .lab-chip-toggle) {
+  min-height: 44px;
+  min-width: 44px;
 }
 
-.cedar-controls input[type='range'] {
-  height: 28px;
-}
-
-.cedar-controls .extra-control {
-  width: 100%;
-}
-
-.cedar-controls button {
+.cedar-lab button {
   white-space: normal;
-  text-align: start;
 }
 
-.cedar-controls [aria-disabled='true'] {
+.cedar-lab button[aria-disabled='true'] {
   opacity: 0.65;
 }
 

@@ -3,7 +3,7 @@ import { ZoomIn, ZoomOut } from 'lucide-react';
 import { LessonText } from './lesson/LessonText.jsx';
 import { scrollHorizontally } from './scroll-horizontal.js';
 
-export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', children }) {
+export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', fitPhone = false, children }) {
   const labelId = useId();
   const descriptionId = useId();
   const expandedDescriptionId = descriptionId + '-large';
@@ -14,7 +14,7 @@ export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', 
   const [zoomed, setZoomed] = useState(false);
 
   return (
-    <figure className="static-illustration">
+    <figure className="static-illustration" data-fit-phone={fitPhone || undefined}>
       <svg viewBox={viewBox} role="img" aria-labelledby={labelId} aria-describedby={descriptionId}
            style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--plot)' }}>
         <title id={labelId}>{title}</title>

@@ -28,7 +28,7 @@ Open `PUBLIC_ORIGIN` from `.env`. The [deployment runbook](docs/platform-deploym
 
 The [course roadmap](docs/course-roadmap.md) tracks development and review. The [course authoring guide](docs/authoring.md) includes a copyable example, the course data structure, and instructions for adding glossaries, equations, illustrations, labs, and sources.
 
-Use the [course agent brief](docs/course-agent-brief.md) to draft a course with an agent or review the teaching material.
+Use the [course agent brief](docs/course-agent-brief.md) to draft a course with an agent or review the teaching material. Follow the [visualisation design language](docs/visualization-design-language.md) when adding or revising illustrations, charts and interactive labs.
 
 ## Develop and validate
 

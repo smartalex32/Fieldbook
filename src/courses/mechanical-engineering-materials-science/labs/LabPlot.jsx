@@ -40,13 +40,21 @@ function Marker({ shape, x, y, tone, hollow }) {
 }
 
 // A line chart with optional markers, vertical guides and halo-backed labels. Colours come from PlotKit tokens.
-export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], xTicks, yTicks, compactXTicks, xTickLabels, ...labels }) {
+// Inside a PlotStage the chart fits its container (one viewBox unit per CSS pixel) and puts the
+// y unit above the axis, so tick labels stay legible at 320 px.
+export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels,
+  xLabel, yLabel, height = 262, overlay, extraLegend = [] }) {
   const named = series.filter(line => line.name);
+  const legend = [...named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone, line.dash ? 'dashed' : 'solid']), ...extraLegend];
   return <>
-    {named.length > 0 && <Legend items={named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone])} />}
-    <Axes responsive label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTicks}
-      xDomain={[xTicks[0], xTicks.at(-1)]} yDomain={[yTicks[0], yTicks.at(-1)]} {...labels}>
-      {(x, y, top, bottom) => <>
+    <Axes fitContainer height={height} label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTicks}
+      xDomain={[xTicks[0], xTicks.at(-1)]} yDomain={[yTicks[0], yTicks.at(-1)]} xLabel={xLabel} yUnit={yLabel}>
+      {(x, y, top, bottom, left, right) => <>
+        {bands.map((band, index) => {
+          const y1 = Math.max(top, y(Math.min(yTicks.at(-1), band.to)));
+          const y2 = Math.min(bottom, y(Math.max(yTicks[0], band.from)));
+          return y2 > y1 && <rect key={'b' + index} x={left} width={right - left} y={y1} height={y2 - y1} fill={band.tone} fillOpacity="0.12" />;
+        })}
         {xTickLabels && xTicks.map((tick, index) => <g key={tick} className={compactXTicks && !compactXTicks.includes(tick) ? 'wide-axis-tick' : undefined}>
           <line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
           <text x={x(tick)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>
@@ -57,15 +65,18 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
           stroke={line.tone} strokeWidth="1.8" strokeDasharray={line.dash ?? '6 4'} />)}
         {series.map((line, index) => <polyline key={index} vectorEffect="non-scaling-stroke"
           points={line.data.map(([u, v]) => `${x(u)},${y(v)}`).join(' ')}
-          fill="none" stroke={line.tone} strokeWidth="2.6" strokeDasharray={line.dash} />)}
+          fill="none" stroke={line.tone} strokeWidth="2.6" strokeDasharray={line.dash} strokeLinejoin="round" />)}
+        {overlay?.(x, y, top, bottom, left, right)}
         {points.map((point, index) => <g key={index}>
           {point.description && <title>{point.description}</title>}
           <Marker shape={point.shape} x={x(point.x)} y={y(point.y)} tone={point.tone} hollow={point.hollow} />
-          {point.label && <text x={x(point.x) + 8} y={y(point.y) - 8} className="plot-label"
+          {point.label && <text x={point.labelBelow ? Math.min(x(point.x), right - 9) : x(point.x) + 8}
+            textAnchor={point.labelBelow ? 'middle' : 'start'} y={y(point.y) + (point.labelBelow ? 24 : -8)} className="plot-label"
             paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3" strokeLinejoin="round">{point.label}</text>}
         </g>)}
       </>}
     </Axes>
+    {legend.length > 0 && <div className="mech-legend"><Legend items={legend} /></div>}
   </>;
 }
 

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { LabInstrument, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
 import './hydrostatics.css';
@@ -53,8 +54,54 @@ export function ExactValues({ title, columns, rows }) {
   </details>;
 }
 
-export function Plot(props) {
-  return <Axes responsive {...props} />;
+/** Benchtop frame shared by every hydrostatics lab. */
+export function HydroLab({ children }) {
+  return <LabInstrument className="hydro-lab">{children}</LabInstrument>;
+}
+
+export function Takeaway({ children }) {
+  return <p className="hydro-takeaway"><strong>What to notice.</strong> {children}</p>;
+}
+
+export function Controls({ children }) {
+  return <div className="lab-controls hydro-controls">{children}</div>;
+}
+
+/** A paused-by-default sweep of one control. The caller owns the value so slider and playback agree. */
+export function useSweep({ value, onChange, min, max, rate, round = v => v }) {
+  const [playing, setPlaying] = useState(false);
+  const current = useRef(value);
+  const exact = useRef(value);
+  if (round(exact.current) !== value) exact.current = value;
+  current.current = value;
+  usePlayback({
+    playing,
+    onTick: dt => {
+      let next = exact.current + dt * rate;
+      if (next >= max) {
+        next = max;
+        setPlaying(false);
+      }
+      exact.current = next;
+      onChange(round(next));
+    },
+  });
+  return {
+    playing,
+    toggle: () => {
+      if (!playing && current.current >= max) {
+        exact.current = min;
+        onChange(min);
+      }
+      setPlaying(on => !on);
+    },
+    stop: () => setPlaying(false),
+  };
+}
+
+/** Container-fitted chart: one SVG unit per CSS pixel with the y unit above the axis. */
+export function Plot({ yLabel, height = 260, ...props }) {
+  return <Axes fitContainer yUnit={yLabel} height={height} {...props} />;
 }
 
 export function Curve({ points, x, y, stroke, dash, width = 2 }) {
@@ -63,7 +110,7 @@ export function Curve({ points, x, y, stroke, dash, width = 2 }) {
 }
 
 export function Schematic({ label, viewBox = '0 0 340 218', children }) {
-  return <figure className="lab-figure extra-plot square-plot hydro-schematic">
+  return <figure className="hydro-schematic">
     <svg viewBox={viewBox} role="img" aria-label={label}>
       {children}
     </svg>
@@ -89,4 +136,4 @@ export function Arrow({ from, to, tone = ink.text, width = 2, head = 8 }) {
   </g>;
 }
 
-export { Metrics, Slider };
+export { Metrics, PlaybackBar, PlotStage, Slider };
