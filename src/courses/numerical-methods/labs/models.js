@@ -100,17 +100,23 @@ export function differenceErrors(step, singlePrecision) {
   const left = observed(Math.exp(-step));
   const forward = (right - 1) / step;
   const central = (right - left) / (2 * step);
-  return { forward, central, forwardError: Math.abs(forward - 1), centralError: Math.abs(central - 1) };
+  return { left, right, forward, central, forwardError: Math.abs(forward - 1), centralError: Math.abs(central - 1) };
 }
 
 // Autonomous test y' = -k y with initial state 1. The RK4 multiplier is its four-stage update.
+export function decayFactors(z) {
+  return {
+    forward: 1 + z,
+    rk4: 1 + z + z ** 2 / 2 + z ** 3 / 6 + z ** 4 / 24,
+    backward: 1 / (1 - z),
+  };
+}
+
 export function decayComparison(rate, steps) {
   const duration = 4;
   const step = duration / steps;
   const z = -rate * step;
-  const forward = 1 + z;
-  const rk4 = 1 + z + z ** 2 / 2 + z ** 3 / 6 + z ** 4 / 24;
-  const backward = 1 / (1 - z);
+  const { forward, rk4, backward } = decayFactors(z);
   const trace = Array.from({ length: steps + 1 }, (_, index) => ({
     time: index * step,
     exact: Math.exp(z * index),
@@ -132,17 +138,18 @@ export function diffuseRod(intervals, largeStep = false) {
   const seed = largeStep ? 1e-4 : 0;
   const highMode = (intervals - 1) * Math.PI;
   const interior = Array.from({ length: intervals - 1 }, (_, index) => (index + 1) * spacing);
-  let state = [0, ...interior.map(x => Math.sin(Math.PI * x) + seed * Math.sin(highMode * x)), 0];
+  const initialAt = x => x === 0 || x === 1 ? 0 : Math.sin(Math.PI * x) + seed * Math.sin(highMode * x);
+  const exactAt = x => x === 0 || x === 1 ? 0 :
+    Math.sin(Math.PI * x) * Math.exp(-diffusivity * Math.PI ** 2 * duration) +
+    seed * Math.sin(highMode * x) * Math.exp(-diffusivity * highMode ** 2 * duration);
+  let state = [0, ...interior.map(initialAt), 0];
   for (let step = 0; step < steps; step++) {
     state = [0, ...interior.map((_, index) => {
       const i = index + 1;
       return (1 - 2 * mu) * state[i] + mu * (state[i - 1] + state[i + 1]);
     }), 0];
   }
-  const exact = [0, ...interior.map(x =>
-    Math.sin(Math.PI * x) * Math.exp(-diffusivity * Math.PI ** 2 * duration) +
-    seed * Math.sin(highMode * x) * Math.exp(-diffusivity * highMode ** 2 * duration)), 0];
-  const profile = state.map((value, i) => ({ x: i * spacing, value, exact: exact[i] }));
+  const profile = state.map((value, i) => ({ x: i * spacing, value, exact: exactAt(i * spacing) }));
   const error = Math.max(...profile.map(({ value, exact: benchmark }) => Math.abs(value - benchmark)));
-  return { profile, error, mu, steps, spacing, updates: steps * interior.length };
+  return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length };
 }

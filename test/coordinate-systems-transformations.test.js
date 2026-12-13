@@ -10,8 +10,8 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/coordinate-systems-transformations/course.js';
 import {
   add, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
-  cartesianFromCylindrical, cartesianFromSpherical, eulerRotation, identity, inverseRigid, multiply, polarJacobian,
-  quaternionRotation, radians, rigidTransform, scale, slerp, subtract, transformCovariance, transpose,
+  cartesianFromCylindrical, cartesianFromSpherical, eulerRotation, identity, inverseRigid, multiply, polarJacobian, project,
+  quaternionRotation, radians, rigidTransform, scale, slerp, subtract, transformCovariance, transpose, yawPaths,
 } from '../src/courses/coordinate-systems-transformations/labs/geometry.js';
 import {
   ecefToEnu, ecefToEnuBasis, ecefToToyInertial, enuToNed, geodeticToEcef, station, wgs84,
@@ -219,4 +219,31 @@ test('covariance rotates and range-bearing uncertainty scales into the transvers
   near(contour[16], [-1, 0]);
   near(contour.at(-1), contour[0]);
   near(transformCovariance(polarJacobian(50, 0), [[0.04, 0], [0, 0.0001]]), [[0.04, 0], [0, 0.25]]);
+});
+
+test('the projected camera preserves up and foreshortens depth from above', () => {
+  const tilt = radians(24);
+  near(project([1, 0, 0], 0), [1, 0]);
+  near(project([0, 1, 0], 0), [0, Math.sin(tilt)]);
+  near(project([0, 1, 0], 90), [1, 0]);
+  for (const view of [-180, -45, 0, 38, 90, 180]) {
+    near(project([0, 0, 10], view), [0, 10 * Math.cos(tilt)]);
+  }
+});
+
+test('SLERP and raw traces sample the same instant across the display boundary', () => {
+  const normal = yawPaths(170, -170, false);
+  const flipped = yawPaths(170, -170, true);
+  near(flipped.endQuaternion, scale(normal.endQuaternion, -1));
+  near(normal.paths[50].short, [-1, 0, 0]);
+  near(normal.paths[50].raw, [1, 0, 0]);
+  for (const [index, sample] of normal.paths.entries()) {
+    near(sample.t, index / 100);
+    near(sample.short, flipped.paths[index].short);
+    near(sample.raw, flipped.paths[index].raw);
+  }
+  for (const index of [0, 100]) near(normal.paths[index].raw, normal.paths[index].short);
+  const full = yawPaths(-180, 180, false);
+  near(full.paths[50].short, [-1, 0, 0]);
+  near(full.paths[50].raw, [1, 0, 0]);
 });

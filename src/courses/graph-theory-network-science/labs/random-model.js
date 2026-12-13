@@ -121,7 +121,7 @@ export function measure(graph) {
 
 // Sweeps for the diagnostic chart. Each point averages three seeds to tame finite-size noise.
 export function erSweep(n, seed) {
-  return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5]
+  return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8]
     .filter(meanDegree => meanDegree <= n - 1)
     .map(meanDegree => {
       const p = n === 1 ? 0 : meanDegree / (n - 1);

@@ -1,8 +1,10 @@
 export function alertOutcomes(prevalence, sensitivity, falsePositiveRate, checks = 10_000) {
-  const trueAlerts = checks * prevalence * sensitivity;
-  const falseAlerts = checks * (1 - prevalence) * falsePositiveRate;
+  const faulty = checks * prevalence;
+  const healthy = checks - faulty;
+  const trueAlerts = faulty * sensitivity;
+  const falseAlerts = healthy * falsePositiveRate;
   const alerts = trueAlerts + falseAlerts;
-  return { trueAlerts, falseAlerts, alerts, posterior: alerts === 0 ? null : trueAlerts / alerts };
+  return { faulty, healthy, trueAlerts, falseAlerts, alerts, posterior: alerts === 0 ? null : trueAlerts / alerts };
 }
 
 // Work outwards from the mode with relative masses, then normalise.
@@ -41,4 +43,22 @@ export function fitLine(points) {
   const crossDeviation = points.reduce((sum, [x, y]) => sum + (x - meanX) * (y - meanY), 0);
   const slope = crossDeviation / spreadX;
   return { slope, intercept: meanY - slope * meanX };
+}
+
+// With an intercept, the added row's leverage is its diagonal entry in the hat matrix.
+export const baselineFit = fitLine(baseline);
+export const predict = (line, load) => line.intercept + line.slope * load;
+
+export function calibrationInfluence(load, offset) {
+  const reading = predict(baselineFit, load) + offset;
+  const observations = [...baseline, [load, reading]];
+  const updated = fitLine(observations);
+  const mean = observations.reduce((sum, [x]) => sum + x, 0) / observations.length;
+  const spread = observations.reduce((sum, [x]) => sum + (x - mean) ** 2, 0);
+  const leverage = 1 / observations.length + (load - mean) ** 2 / spread;
+  return {
+    reading, updated, leverage,
+    slopeChange: updated.slope - baselineFit.slope,
+    residual: reading - predict(updated, load),
+  };
 }

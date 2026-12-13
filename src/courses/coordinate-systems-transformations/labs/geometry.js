@@ -133,3 +133,33 @@ export function polarJacobian(rangeM, bearingRad) {
   const s = Math.sin(bearingRad);
   return [[c, -rangeM * s], [s, rangeM * c]];
 }
+
+// Orthographic camera 24° above the xy plane. The projected reference disk
+// stays circular in the model, regardless of how the viewer turns it.
+export function project([x, y, z], viewDeg) {
+  const azimuth = radians(viewDeg);
+  const tilt = radians(24);
+  const depth = -x * Math.sin(azimuth) + y * Math.cos(azimuth);
+  return [x * Math.cos(azimuth) + y * Math.sin(azimuth), z * Math.cos(tilt) + depth * Math.sin(tilt)];
+}
+
+// The slider and both drawings use the same 101 samples on [0, 1].
+// Angles enter and leave the lab in degrees. A quaternion sign change
+// leaves the end rotation unchanged even across the ±180° display cut.
+export function yawPaths(start, end, negative) {
+  const axis = [0, 0, 1];
+  const xAxis = [1, 0, 0];
+  const a = axisAngleQuaternion(axis, radians(start));
+  const b = scale(axisAngleQuaternion(axis, radians(end)), negative ? -1 : 1);
+  const paths = Array.from({ length: 101 }, (_, i) => {
+    const t = i / 100;
+    const q = slerp(a, b, t);
+    const yaw = start * (1 - t) + end * t;
+    return {
+      t, q, yaw,
+      short: applyMatrix(quaternionRotation(q), xAxis),
+      raw: applyMatrix(axisAngleRotation(axis, radians(yaw)), xAxis),
+    };
+  });
+  return { paths, endQuaternion: b };
+}

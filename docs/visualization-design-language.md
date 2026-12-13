@@ -88,4 +88,4 @@ Use the [completion checks](development.md#completion-checks) and [validation co
 - **Regression checks.** Test model boundaries in Node. In Playwright, check chart text against the SVG frame and nearby labels as well as the page width. Verify a meaningful change and a reset. See the [cross-course visual tests](../browser/physics-cloud-visuals.spec.js) for examples.
 - **Handoff.** Record the routes, widths, themes, input methods, expected result, observed result and any remaining limitations. Include representative screenshots for visual review. Ask an independent reviewer to verify the teaching claim and the drawing against the same example.
 
-The [Physics and Cloud review](physics-cloud-visual-review.md) shows how these decisions apply across eleven courses.
+The [Physics and Cloud review](physics-cloud-visual-review.md) shows how these decisions apply across eleven courses. The [Applied Mathematics review](applied-mathematics-visual-review.md) includes examples of tied solutions, undefined angles and numerical errors that exceed the plot range.

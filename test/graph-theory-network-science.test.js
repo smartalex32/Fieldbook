@@ -4,11 +4,11 @@ import test from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
-import { betweenness, harmonic, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
+import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
-  bridgesOfKonigsberg, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
+  bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
 import {
   bfsDistances, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
@@ -198,6 +198,25 @@ test('path, barbell and mesh verify exact spectral and modularity witnesses', ()
   }
 });
 
+test('spectral layouts and tied centrality scores leave room for labelled vertices', () => {
+  function check(positions) {
+    const points = Object.values(positions);
+    for (const [i, [x, y]] of points.entries()) {
+      // Network stages span x = 0…560 and y = −20…280. Allow 24 units around each vertex.
+      assert.ok(x >= 24 && x <= 536 && y >= 4 && y <= 256);
+      for (const [a, b] of points.slice(i + 1)) assert.ok(Math.hypot(x - a, y - b) >= 48);
+    }
+  }
+  for (const family of ['barbell', 'three', 'path', 'cycle']) {
+    for (let size = 1; size <= 7; size++) check(spectralGraph({ family, size }).positions);
+  }
+  for (const graph of centralityFixtures) {
+    const { scores } = pagerank(graph, 0);
+    for (const value of Object.values(scores)) near(value, 1 / graph.nodes.length);
+    check(layoutPositions(graph, 'radial', scores));
+  }
+});
+
 test('centrality distinguishes hub, centre and broker and ranks the mesh with unit total mass', () => {
   const winners = ['degree', 'closeness', 'betweenness'].map(name => rank(measures[name].score(hubBrokerCentre))[0][0]);
   assert.deepEqual(winners, ['H', 'C', 'B']);
@@ -227,7 +246,9 @@ test('random models are seeded, bounded and distinguish theoretical counts from 
   assert.equal(empty.clustering, 0);
   assert.equal(empty.reachableFraction, 0);
   assert.equal(erdosRenyi(20, 1, 42).edges.length, 190);
-  near(erSweep(20, 3)[0][1], 0.05);
+  const sweep = erSweep(20, 3);
+  near(sweep[0][1], 0.05);
+  assert.equal(sweep.at(-1)[0], 8, 'Sweep covers the entire mean-degree slider');
   const ring = measure(wattsStrogatz(40, 4, 0, 42));
   near(ring.clustering, ringLatticeClustering(4));
   assert.equal(wattsStrogatz(40, 4, 1, 42).edges.length, 80);
