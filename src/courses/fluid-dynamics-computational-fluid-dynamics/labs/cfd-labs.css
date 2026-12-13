@@ -1,5 +1,6 @@
 .cfd-lab {
   grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .cfd-lab .lab-controls {
@@ -118,15 +119,53 @@
 }
 
 .cfd-step-buttons {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.cfd-field svg {
-  max-height: 380px;
+.cfd-schematic {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin-inline: auto;
 }
 
-.cfd-lab .axis-title {
-  font-size: 15px;
+.cfd-stage-foot {
+  padding: 0 0.6rem 0.6rem;
+}
+
+.cfd-stage-foot .cfd-series-key,
+.lab-stage-plot > .cfd-series-key {
+  padding: 0.15rem 0.75rem 0.7rem;
+}
+
+.cfd-takeaway {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-wave, var(--chart-blue));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.cfd-controls {
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
+}
+
+.cfd-lab .extra-plot.fit-axes text {
+  font-size: 12px;
+}
+
+.cfd-lab .extra-plot.fit-axes .axis-title {
+  font-size: 13px;
+}
+
+.cfd-lab .extra-plot.fit-axes .axis-unit {
+  font-size: 12.5px;
 }

@@ -1,11 +1,15 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { heeledPontoon, loadingDefaults, pontoonLoading } from './labs/models.js';
-import { Arrow, ink } from './labs/views.jsx';
+import { AngleArc, Arrow as Vector, Dimension, HaloLabel } from '../../components/lab/FigureKit.jsx';
+import { ink } from './labs/views.jsx';
+
+function Arrow({ from, to, tone, width }) {
+  return <Vector x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} color={tone} width={width} />;
+}
 
 function Mark({ x, y, children, anchor = 'start' }) {
-  return <text className="hydro-static-caption" x={x} y={y} textAnchor={anchor} fontSize="16"
-    fill={ink.text} paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3" strokeLinejoin="round">{children}</text>;
+  return <HaloLabel x={x} y={y} anchor={anchor} size={17.5} weight={650} mono>{children}</HaloLabel>;
 }
 
 function Water({ y = 105, left = 20, right = 540 }) {
@@ -25,7 +29,9 @@ function DeepWindows() {
       <Mark x={358} y={y + 6}>{i === 0 ? 'Upper window' : 'Lower window'}</Mark>
     </g>)}
     <Mark x={24} y={37}>Free surface</Mark>
-    <Mark x={27} y={178}>Gauge pressure rises ↓</Mark>
+    <Dimension x1={60} y1={47} x2={60} y2={146} offset={0} color={ink.water} />
+    <Mark x={80} y={102}>Depth</Mark>
+    <Mark x={27} y={178}>Pressure rises ↓</Mark>
   </>;
 }
 
@@ -43,6 +49,8 @@ function PressurePrism() {
     <Mark x={363} y={107}>Area centre</Mark>
     <Mark x={357} y={160}>Force line</Mark>
     <Mark x={25} y={84}>Pressure prism</Mark>
+    <path d="M130 94L220 119L252 110" fill="none" stroke={ink.hull} strokeWidth="1.6" />
+    <Mark x={25} y={159}>p = ρgh</Mark>
   </>;
 }
 
@@ -61,6 +69,10 @@ function ForceBalance({ submerged = false }) {
     <rect x="275" y={g - 5} width="10" height="10" transform={'rotate(45 280 ' + g + ')'} fill={ink.model} />
     <Mark x={submerged ? 302 : 168} y={b - 6} anchor={submerged ? 'start' : 'end'}>B · buoyancy ↑</Mark>
     <Mark x={submerged ? 168 : 302} y={g + 16} anchor={submerged ? 'end' : 'start'}>G · weight ↓</Mark>
+    {!submerged && <>
+      <Dimension x1={373} y1={115} x2={373} y2={160} offset={-36} color={ink.water} />
+      <Mark x={423} y={145}>Draft</Mark>
+    </>}
     <Mark x={24} y={submerged ? 34 : 105}>Waterline</Mark>
   </>;
 }
@@ -96,7 +108,11 @@ function TwoSections() {
         <Mark x={bX + 10} y={bY + 6}>{angle ? 'B′' : 'B'}</Mark>
         <Mark x={bX + 10} y={mY + 5}>M</Mark>
         <Mark x={kX - 9} y={kY + 19} anchor="end">K</Mark>
-        <Mark x={centre} y={197} anchor="middle">{name}</Mark>
+        {angle > 0 && <>
+          <path d={`M${kX} ${kY}V${kY - 86}`} stroke={ink.hull} strokeDasharray="2 4" />
+          <AngleArc cx={kX} cy={kY} r={69} startDeg={-90} endDeg={-90 + angle} color={ink.guide} width={3} />
+        </>}
+        <Mark x={centre} y={202} anchor="middle">{angle ? name + ' · ' + angle + '°' : name}</Mark>
       </g>;
     })}
   </>;
@@ -111,8 +127,8 @@ function TankCompare() {
     <path d="M46 121H240 M320 124H514" stroke={ink.hull} strokeDasharray="5 4" />
     <Mark x={143} y={60} anchor="middle">One tank</Mark>
     <Mark x={417} y={60} anchor="middle">Two isolated tanks</Mark>
-    <Mark x={143} y={189} anchor="middle">Width b</Mark>
-    <Mark x={417} y={189} anchor="middle">Each width b/2</Mark>
+    <Dimension x1={46} x2={240} y1={162} y2={162} offset={40} label="Width b" size={18} color={ink.text} />
+    {[320, 417].map(x => <Dimension key={x} x1={x} x2={x + 97} y1={162} y2={162} offset={40} label="b/2" size={18} color={ink.text} />)}
   </>;
 }
 
@@ -137,10 +153,10 @@ function Stations() {
     <path d="M35 105H525" stroke={ink.hull} strokeDasharray="4 3" />
     {[[35, 84], [157.5, 59.25], [280, 51], [402.5, 59.25], [525, 84]].map(([x, y], i) => <g key={x}>
       <line x1={x} x2={x} y1={y} y2={210 - y} stroke={ink.exact} strokeWidth="2" />
-      <Mark x={x} y={191} anchor="middle">{(i - 2) * 1.5}</Mark>
+      <Mark x={x} y={187} anchor="middle">{(i - 2) * 1.5}</Mark>
     </g>)}
     <Mark x={280} y={36} anchor="middle">Waterplane plan</Mark>
-    <Mark x={280} y={210} anchor="middle">Station from midlength (m)</Mark>
+    <Mark x={280} y={214} anchor="middle">Station from midlength (m)</Mark>
   </>;
 }
 
@@ -189,5 +205,5 @@ const figures = {
 export default function Illustration({ lesson }) {
   const [Diagram, title, caption] = figures[lesson.id] ?? [];
   if (!Diagram) return null;
-  return <StaticFigure title={title} caption={caption} viewBox="0 0 560 222"><Diagram /></StaticFigure>;
+  return <StaticFigure fitPhone title={title} caption={caption} viewBox="0 0 560 222"><Diagram /></StaticFigure>;
 }

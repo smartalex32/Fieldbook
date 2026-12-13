@@ -1,10 +1,101 @@
-import React, { useState } from 'react';
-import { color, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import React, { useId, useState } from 'react';
+import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { materials } from '../content/materials-data.js';
-import LabPlot, { DataTable, niceTicks, significant } from './LabPlot.jsx';
+import LabPlot, { niceTicks, significant } from './LabPlot.jsx';
+import {
+  ThetaArc, Arrow, ChipToggle, Dimension, DualStage, MechLab, PlaybackBar, PlotStage, Schematic, Select, Text,
+  clamp, tone, useSweep,
+} from './LabParts.jsx';
 import { beamSummary, planeStress, sectionProperties, sections, strainEnergyDensity, tensileCurve, tensileState, trueCurve } from './models.js';
 
 const labMaterials = ['a36', 'al6061', 'ti64', 'alumina'];
+const gaugeMm = 50;
+
+// ---------------------------------------------------------------- Tensile specimen
+
+/** Top-edge half-widths along the specimen, with an optional neck centred in the gauge. */
+function specimenOutline({ left, right, gaugeStart, gaugeEnd, cy, grip, gauge, neck }) {
+  const middle = (gaugeStart + gaugeEnd) / 2;
+  const half = x => {
+    if (x <= gaugeStart - 22) return grip;
+    if (x < gaugeStart) return gauge + (grip - gauge) * ((gaugeStart - x) / 22) ** 2;
+    if (x >= gaugeEnd + 22) return grip;
+    if (x > gaugeEnd) return gauge + (grip - gauge) * ((x - gaugeEnd) / 22) ** 2;
+    return gauge * (1 - neck * Math.exp(-(((x - middle) / 13) ** 2)));
+  };
+  const xs = [];
+  for (let x = left; x < right; x += 3) xs.push(x);
+  xs.push(right);
+  const top = xs.map(x => [x, cy - half(x)]);
+  const bottom = xs.toReversed().map(x => [x, cy + half(x)]);
+  return [...top, ...bottom].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+}
+
+function Grip({ x, y, label, anchor }) {
+  const id = useId().replace(/:/g, '');
+  return <g>
+    <defs>
+      <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke={tone.axis} strokeWidth="2" />
+      </pattern>
+    </defs>
+    <rect x={x} y={y - 40} width="58" height="80" rx="4" fill={`url(#${id})`} stroke={tone.muted} strokeWidth="1.6" />
+    <Text x={anchor === 'start' ? x : x + 58} y={y - 48} anchor={anchor} size={13.5} weight={550} fill={tone.muted}>{label}</Text>
+  </g>;
+}
+
+function TensileSpecimen({ material, strain, maximum, state, showUnload }) {
+  const cy = 108;
+  const gaugeStart = 106;
+  const restGauge = 124;
+  const visualShare = 0.4;
+  const magnification = visualShare / maximum;
+  const stretch = strain * magnification;
+  const unloadedStretch = state.plasticStrain * magnification;
+  const gaugeEnd = gaugeStart + restGauge * (1 + stretch);
+  const fractured = state.regime === 'Fractured';
+  const necking = material.ductile && strain > material.uniformStrain
+    ? 0.42 * clamp((strain - material.uniformStrain) / (material.fractureStrain - material.uniformStrain), 0, 1) : 0;
+  const gauge = 14 / Math.sqrt(1 + stretch);
+  const shape = { cy, grip: 25, gauge, neck: necking, gaugeStart };
+  const gripLeft = 22;
+  const gripRight = gaugeEnd + 26;
+  const middle = (gaugeStart + gaugeEnd) / 2;
+  const gap = fractured ? 7 : 0;
+  const stressShare = clamp(state.stress / 900, 0, 1);
+  const arrowLength = fractured ? 0 : 14 + stressShare * 30;
+  const gaugeNow = gaugeMm * (1 + strain);
+  const decimals = material.ductile ? 1 : 3;
+  const label = `Tensile specimen of ${material.name} held between a fixed grip and a moving crosshead. The 50 millimetre gauge length is now ${gaugeNow.toFixed(decimals)} millimetres at ${(strain * 100).toFixed(2)} percent strain, carrying ${significant(state.stress)} megapascals.${necking > 0 ? ' A neck has formed in the middle of the gauge.' : ''}${fractured ? ' The specimen has fractured.' : ''} Elongation is drawn ${Math.round(magnification)} times larger than scale.`;
+  return <Schematic width={400} height={226} label={label}>
+    {fractured ? <>
+      <polygon points={specimenOutline({ ...shape, left: 30, right: middle - gap, gaugeEnd })} fill={tone.cyan} fillOpacity="0.16" stroke={tone.ink} strokeWidth="1.8" strokeLinejoin="round" />
+      <polygon points={specimenOutline({ ...shape, left: middle + gap, right: gripRight + 50, gaugeEnd })} fill={tone.cyan} fillOpacity="0.16" stroke={tone.ink} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d={material.ductile
+        ? `M${middle - gap} ${cy - gauge * (1 - necking)}l-4 ${gauge * (1 - necking)}l4 ${gauge * (1 - necking)}M${middle + gap} ${cy - gauge * (1 - necking)}l-4 ${gauge * (1 - necking)}l4 ${gauge * (1 - necking)}`
+        : `M${middle - gap} ${cy - gauge}l3 6l-3 6l3 6l-3 6M${middle + gap} ${cy - gauge}l3 6l-3 6l3 6l-3 6`}
+      fill="none" stroke={tone.danger} strokeWidth="2.2" />
+      <Text x={middle} y={cy + 46} anchor="middle" fill={tone.danger}>{material.ductile ? 'cup-and-cone fracture' : 'flat brittle fracture'}</Text>
+    </> : <>
+      {showUnload && unloadedStretch * restGauge > 1.5 && <polygon
+        points={specimenOutline({ ...shape, gauge: 14 / Math.sqrt(1 + unloadedStretch), neck: necking, left: 30, right: gaugeStart + restGauge * (1 + unloadedStretch) + 76, gaugeEnd: gaugeStart + restGauge * (1 + unloadedStretch) })}
+        fill="none" stroke={tone.amber} strokeWidth="1.6" strokeDasharray="8 3 2 3" />}
+      <polygon points={specimenOutline({ ...shape, left: 30, right: gripRight + 50, gaugeEnd })} fill={tone.cyan} fillOpacity="0.16" stroke={tone.ink} strokeWidth="1.8" strokeLinejoin="round" />
+      {necking > 0.02 && <Text x={middle} y={cy + 46} anchor="middle" fill={tone.signal}>neck: local narrowing</Text>}
+    </>}
+    <Grip x={gripLeft} y={cy} label="fixed grip" anchor="start" />
+    <Grip x={gripRight} y={cy} label="crosshead" anchor="end" />
+    {[gaugeStart, gaugeEnd].map(x => <path key={x} d={`M${x} ${cy - 28}l-5 -9h10z`} fill={tone.violet} />)}
+    <Dimension x1={gaugeStart} y1={cy - 40} x2={gaugeEnd} y2={cy - 40} offset={0} color={tone.violet} label="" />
+    <Text x={(gaugeStart + gaugeEnd) / 2} y={cy - 50} anchor="middle" mono fill={tone.violet}>{`gauge ${gaugeNow.toFixed(decimals)} mm`}</Text>
+    {arrowLength > 0 && <>
+      <Arrow x1={gripLeft + 6} y1={cy + 58} x2={gripLeft + 6 - arrowLength * 0.5} y2={cy + 58} color={tone.amber} width={2.6} head={9} />
+      <Arrow x1={gripRight + 52} y1={cy + 58} x2={Math.min(396, gripRight + 52 + arrowLength * 0.5)} y2={cy + 58} color={tone.amber} width={2.6} head={9} />
+    </>}
+    <Text x={200} y={196} anchor="middle" mono>{`σ = F/A₀ = ${significant(state.stress)} MPa`}</Text>
+    <Text x={200} y={216} anchor="middle" size={13.5} weight={500} fill={tone.muted}>{`stretch drawn ×${Math.round(magnification)} · ε = ${(strain * 100).toFixed(material.ductile ? 1 : 3)}%`}</Text>
+  </Schematic>;
+}
 
 // Uniaxial tension: engineering and true curves, the 0.2% offset line and the elastic unloading path.
 export function StressStrainLab({ material: initialMaterial = 'a36', strain: initialStrain = 0.002, showTrue: initialTrue = true, showUnload: initialUnload = true }) {
@@ -17,6 +108,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const steps = Math.ceil(maximum / (material.ductile ? 0.001 : 0.00001));
   const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
   const applied = sliderValue / steps * maximum;
+  const playback = useSweep({ value: Math.min(strain, maximum), setValue: setStrain, from: 0, to: maximum, seconds: 8, steps: 12 });
   const state = tensileState(material, applied);
   const curve = tensileCurve(material, 200).map(([u, v]) => [u * 100, v]);
   const modulusMPa = material.modulus * 1000;
@@ -28,48 +120,75 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const topStress = Math.max(...curve.map(point => point[1]));
   const xTicks = niceTicks(0, maximum * 100, 5);
   const yTicks = niceTicks(0, topStress * 1.05, 5);
-  const series = [{ data: curve, tone: color.lime, name: 'Engineering curve' }];
-  if (showTrue && material.ductile) series.push({ data: trueCurve(material).map(([u, v]) => [u * 100, v]), tone: color.teal, dash: '6 4', name: 'True curve to necking' });
+  const series = [{ data: curve, tone: tone.lime, name: 'Engineering curve' }];
+  if (showTrue && material.ductile) series.push({ data: trueCurve(material).map(([u, v]) => [u * 100, v]), tone: tone.teal, dash: '6 4', name: 'True curve to necking' });
   if (showOffset && material.ductile) {
     const end = yTicks.at(-1);
-    series.push({ data: [[0.2, 0], [0.2 + end / modulusMPa * 100, end]], tone: color.blue, dash: '2 3', name: '0.2% offset line' });
+    series.push({ data: [[0.2, 0], [0.2 + end / modulusMPa * 100, end]], tone: tone.blue, dash: '2 3', name: '0.2% offset line' });
   }
   if (showOffset && state.regime !== 'Fractured' && state.plasticStrain > 1e-4) {
-    series.push({ data: [[applied * 100, state.stress], [state.plasticStrain * 100, 0]], tone: color.amber, dash: '8 3 2 3', name: 'Elastic unloading path' });
+    series.push({ data: [[applied * 100, state.stress], [state.plasticStrain * 100, 0]], tone: tone.amber, dash: '8 3 2 3', name: 'Elastic unloading path' });
   }
   const energy = strainEnergyDensity(material, applied);
   const rows = labMaterials.map(id => {
     const item = materials[id];
     return [item.name, item.modulus, item.ductile ? item.yield : '—', item.tensile, (item.fractureStrain * 100).toFixed(item.ductile ? 0 : 3) + '%', significant(strainEnergyDensity(item, item.fractureStrain), 3)];
   });
-  return <div className="extra-lab mech-lab">
-    <label className="lab-control">
-      <span>Material</span>
-      <select value={materialId} onChange={event => setMaterialId(event.target.value)}>
-        {labMaterials.map(id => <option key={id} value={id}>{materials[id].name}</option>)}
-      </select>
-    </label>
-    <Slider name="Applied engineering strain" value={sliderValue} min={0} max={steps} step={1}
-      onChange={value => setStrain(value / steps * maximum)}
-      format={value => (value / steps * maximum * 100).toFixed(material.ductile ? 1 : 3) + '%'} />
-    <label className="lab-toggle"><input type="checkbox" checked={material.ductile && showTrue} disabled={!material.ductile} onChange={event => setShowTrue(event.target.checked)} /> Overlay true stress–strain up to necking</label>
-    <label className="lab-toggle"><input type="checkbox" checked={material.ductile && showOffset} disabled={!material.ductile} onChange={event => setShowOffset(event.target.checked)} /> Show the 0.2% offset line and the unloading path</label>
-    <LabPlot label={`Stress against strain for ${material.name}. Engineering stress is ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
-      xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
-      series={series} points={[{ x: applied * 100, y: state.stress, tone: color.amber, shape: 'diamond' }]} />
-    <Metrics items={[
+  const fractured = state.regime === 'Fractured';
+  const statusTone = fractured ? 'danger' : state.regime.startsWith('At or above') ? 'signal' : 'success';
+  const stage = fractured ? 'Fractured' : material.ductile && applied > material.uniformStrain ? 'Necking'
+    : state.regime.startsWith('At or above') ? 'Plastic' : 'Elastic';
+  const keyPoints = material.ductile ? [
+    { x: proofStrain * 100, y: material.yield, tone: tone.blue, shape: 'circle', hollow: true, label: 'proof' },
+    { x: material.uniformStrain * 100, y: material.tensile, tone: tone.lime, shape: 'square', hollow: true, label: 'UTS' },
+  ] : [];
+  return <MechLab
+    controls={<>
+      <Select name="Material" value={materialId} onChange={setMaterialId} choices={labMaterials.map(id => [id, materials[id].name])} />
+      <Slider name="Applied engineering strain" value={sliderValue} min={0} max={steps} step={1}
+        onChange={value => setStrain(value / steps * maximum)}
+        format={value => (value / steps * maximum * 100).toFixed(material.ductile ? 1 : 3) + '%'} />
+      <div className="mech-wide mech-chips">
+        <ChipToggle label="Overlay true stress–strain up to necking" checked={material.ductile && showTrue} disabled={!material.ductile} onChange={setShowTrue} />
+        <ChipToggle label="Show the 0.2% offset line and the unloading path" checked={material.ductile && showOffset} disabled={!material.ductile} onChange={setShowOffset} />
+      </div>
+    </>}
+    metrics={[
       ['Young’s modulus E', `${material.modulus} GPa`],
       ['Current stress σ', `${significant(state.stress)} MPa`],
       ['0.2% proof point', proofStrain === null ? 'Brittle preset' : `${material.yield} MPa at ${(proofStrain * 100).toFixed(3)}% strain`],
-      ['Permanent strain εp', state.regime === 'Fractured' ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
+      ['Permanent strain εp', fractured ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
       ['Strain energy density', `${significant(energy)} MJ/m³`],
-      ['Loading state', state.regime],
-    ]} />
-    <p className="lab-caption">Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.</p>
-    <DataTable summary="Inspect material benchmark table" caption="Benchmark values for the four lab materials"
-      columns={['Material', 'E (GPa)', 'σy (MPa)', 'σu (MPa)', 'Fracture strain', 'Toughness (MJ/m³)']} rows={rows} />
-  </div>;
+      ['Loading state', state.regime, statusTone],
+    ]}
+    takeaway={material.ductile
+      ? 'Stretching first follows the straight elastic line. Past the proof point some stretch stays after unloading, the curve climbs to the tensile strength, then a neck forms and the engineering stress falls until the bar breaks.'
+      : 'A brittle ceramic stays on its steep elastic line and breaks with almost no permanent stretch, so it absorbs little energy before fracture.'}
+    notes={[
+      'Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.',
+      'The specimen has a 50 mm gauge length. Its stretch and neck are exaggerated so they can be seen; the dashed amber outline shows the length left after elastic unloading.',
+    ]}
+    table={{ summary: 'Inspect material benchmark table', caption: 'Benchmark values for the four lab materials',
+      columns: ['Material', 'E (GPa)', 'σy (MPa)', 'σu (MPa)', 'Fracture strain', 'Toughness (MJ/m³)'], rows }}>
+    <DualStage>
+      <PlotStage formula="σ = F/A₀ · ε = ΔL/L₀" status={stage} tone={statusTone} captionLeft="Specimen and grips, side view" captionRight="Stretch exaggerated">
+        <TensileSpecimen material={material} strain={applied} maximum={maximum} state={state} showUnload={showOffset && material.ductile} />
+        <div className="mech-stage-foot">
+          <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}
+            stepLabel="Stretch" readout={`Run the test · ε ${(applied * 100).toFixed(material.ductile ? 1 : 3)}%`} />
+        </div>
+      </PlotStage>
+      <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${significant(state.stress)} MPa`} tone={statusTone}
+        captionLeft="Engineering stress against strain" captionRight={material.name}>
+        <LabPlot label={`Stress against strain for ${material.name}. Engineering stress is ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
+          xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
+          series={series} points={[...keyPoints, { x: applied * 100, y: state.stress, tone: tone.amber, shape: 'diamond' }]} />
+      </PlotStage>
+    </DualStage>
+  </MechLab>;
 }
+
+// ---------------------------------------------------------------- Beam
 
 const loadCases = {
   'ss-point': 'Simple span · point load',
@@ -83,28 +202,126 @@ const beamMaterials = {
   aluminium: { name: '6061-T6 aluminium', modulus: 69, yield: 276 },
 };
 
-function BeamSchematic({ kind, position, probe }) {
-  const left = 50;
-  const right = 510;
+function Hatch({ id }) {
+  return <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="6" stroke={tone.axis} strokeWidth="2" />
+  </pattern>;
+}
+
+function BeamElevation({ kind, span, load, position, probe, summary }) {
+  const hatch = useId().replace(/:/g, '');
+  const left = 44;
+  const right = 356;
+  const y0 = 92;
   const cantilever = kind.startsWith('cantilever');
+  const uniform = kind.endsWith('uniform');
   const at = fraction => left + (right - left) * fraction;
-  const arrow = x => <g key={x}><line x1={x} x2={x} y1="10" y2="40" stroke={color.amber} strokeWidth="3" /><path d={`M${x - 6} 34L${x} 46L${x + 6} 34Z`} fill={color.amber} /></g>;
-  const loadX = kind === 'ss-point' ? at(position) : cantilever ? at(1) : undefined;
-  return <figure className="lab-figure extra-plot beam-schematic">
-    <svg viewBox="0 0 560 100" role="img" aria-label={`Beam schematic: ${loadCases[kind]}. A vertical probe marks the position ${(probe * 100).toFixed(0)} percent along the span.`}>
-      <line x1={left} x2={right} y1="50" y2="50" stroke={color.lime} strokeWidth="6" strokeLinecap="round" />
-      {cantilever
-        ? <path d={`M${left - 4} 22V80M${left - 14} 30l10 -8M${left - 14} 44l10 -8M${left - 14} 58l10 -8M${left - 14} 72l10 -8`} stroke={color.muted} strokeWidth="2.5" fill="none" />
-        : <>
-          <path d={`M${left} 53L${left - 12} 76H${left + 12}Z`} fill="none" stroke={color.muted} strokeWidth="2.5" />
-          <circle cx={right} cy="64" r="9" fill="none" stroke={color.muted} strokeWidth="2.5" />
-        </>}
-      {kind.endsWith('uniform')
-        ? Array.from({ length: 9 }, (_, index) => arrow(at((index + 0.5) / 9))) : arrow(loadX)}
-      <line x1={at(probe)} x2={at(probe)} y1="8" y2="92" stroke={color.blue} strokeWidth="2" strokeDasharray="5 4" />
-      <text x={Math.min(at(probe) + 6, 470)} y="92" className="plot-label">probe</text>
-    </svg>
-  </figure>;
+  const realPx = summary.maxDeflectionMm / 1000 * (right - left) / span;
+  const magnification = realPx > 0 ? 30 / realPx : 1;
+  const sag = x => y0 + summary.deflection(x) * (right - left) / span * magnification;
+  const shape = Array.from({ length: 49 }, (_, index) => {
+    const x = span * index / 48;
+    return `${at(index / 48).toFixed(1)},${sag(x).toFixed(1)}`;
+  }).join(' ');
+  const loadFraction = kind === 'ss-point' ? position : 1;
+  const [reactionA, reactionB] = summary.reactions;
+  const fixedMoment = cantilever ? Math.abs(summary.moment(0)) : 0;
+  const probeX = at(probe);
+  const label = `Beam elevation: ${loadCases[kind]}, ${span.toFixed(1)} metre span, ${load} kilonewton ${uniform ? 'total distributed load' : 'load'}. Reactions ${reactionA.toFixed(2)}${cantilever ? ` kilonewtons and a fixed-end moment of ${fixedMoment.toFixed(2)} kilonewton-metres` : ` and ${reactionB.toFixed(2)} kilonewtons`}. The deflected shape is exaggerated ${Math.round(magnification)} times. The probe is at ${(probe * span).toFixed(2)} metres.`;
+  return <Schematic width={400} height={230} label={label}>
+    <defs><Hatch id={hatch} /></defs>
+    <line x1={left} x2={right} y1={y0} y2={y0} stroke={tone.muted} strokeWidth="1.4" strokeDasharray="5 4" />
+    <polyline points={shape} fill="none" stroke={tone.lime} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+    {cantilever ? <>
+      <rect x={left - 16} y={y0 - 44} width="16" height="88" fill={`url(#${hatch})`} stroke={tone.muted} strokeWidth="1.4" />
+      <line x1={left} x2={left} y1={y0 - 44} y2={y0 + 44} stroke={tone.ink} strokeWidth="2" />
+    </> : <>
+      <path d={`M${left} ${y0 + 5}l-12 22h24z`} fill={tone.plot} stroke={tone.muted} strokeWidth="2" />
+      <line x1={left - 18} x2={left + 18} y1={y0 + 30} y2={y0 + 30} stroke={tone.muted} strokeWidth="2" />
+      <path d={`M${right} ${y0 + 5}l-12 18h24z`} fill={tone.plot} stroke={tone.muted} strokeWidth="2" />
+      <circle cx={right - 7} cy={y0 + 27} r="3.5" fill="none" stroke={tone.muted} strokeWidth="1.6" />
+      <circle cx={right + 7} cy={y0 + 27} r="3.5" fill="none" stroke={tone.muted} strokeWidth="1.6" />
+    </>}
+    {uniform ? <>
+      <line x1={left} x2={right} y1={y0 - 42} y2={y0 - 42} stroke={tone.amber} strokeWidth="2" />
+      {Array.from({ length: 9 }, (_, index) => {
+        const fraction = (index + 0.5) / 9;
+        return <Arrow key={index} x1={at(fraction)} y1={y0 - 42} x2={at(fraction)} y2={sag(span * fraction) - 7} color={tone.amber} width={2} head={7} />;
+      })}
+      <Text x={200} y={y0 - 50} anchor="middle" mono fill={tone.signal}>{`q = ${(load / span).toFixed(2)} kN/m`}</Text>
+    </> : <>
+      <Arrow x1={at(loadFraction)} y1={y0 - 58} x2={at(loadFraction)} y2={sag(span * loadFraction) - 6} color={tone.amber} width={3} head={10} />
+      <Text x={clamp(at(loadFraction), 70, 330)} y={y0 - 64} anchor="middle" mono fill={tone.signal}>{`P = ${load} kN`}</Text>
+    </>}
+    <line x1={probeX} x2={probeX} y1={y0 - 34} y2={y0 + 50} stroke={tone.blue} strokeWidth="2" strokeDasharray="5 4" />
+    <Text x={clamp(probeX, 70, 330)} y={y0 + 66} anchor="middle" size={14} mono fill={tone.blue}>{`probe ${(probe * span).toFixed(2)} m`}</Text>
+    {cantilever ? <>
+      <Arrow x1={left + 12} y1={y0 + 72} x2={left + 12} y2={y0 + 10} color={tone.teal} width={2.6} head={9} />
+      <Text x={left + 20} y={y0 + 108} anchor="start" size={14} mono fill={tone.teal}>{`R ${reactionA.toFixed(2)} kN · M ${fixedMoment.toFixed(2)} kN·m`}</Text>
+    </> : <>
+      <Arrow x1={left} y1={y0 + 80} x2={left} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
+      <Arrow x1={right} y1={y0 + 80} x2={right} y2={y0 + 36} color={tone.teal} width={2.6} head={9} />
+      <Text x={left + 8} y={y0 + 108} anchor="start" size={14} mono fill={tone.teal}>{`R_A ${reactionA.toFixed(2)} kN`}</Text>
+      <Text x={right - 8} y={y0 + 108} anchor="end" size={14} mono fill={tone.teal}>{`R_B ${reactionB.toFixed(2)} kN`}</Text>
+    </>}
+    <Dimension x1={left} y1={222} x2={right} y2={222} offset={0} label="" />
+    <Text x={200} y={216} anchor="middle" size={14} mono fill={tone.muted}>{`L = ${span.toFixed(1)} m`}</Text>
+    <Text x={uniform || loadFraction < 0.5 ? right : left} y={20} anchor={uniform || loadFraction < 0.5 ? 'end' : 'start'} size={13} weight={500} fill={tone.muted}>{`sag drawn ×${Math.round(magnification).toLocaleString('en-GB')}`}</Text>
+  </Schematic>;
+}
+
+/** Equal-area cross-section drawn to scale, with the linear bending-stress profile at the probe. */
+function SectionStress({ shape, section, moment, yieldStrength }) {
+  const pxPerMm = 0.72;
+  const cy = 120;
+  const cx = 92;
+  const depth = section.c * 2000;
+  const top = cy - depth / 2 * pxPerMm;
+  const bottom = cy + depth / 2 * pxPerMm;
+  const outer = mm => mm * pxPerMm;
+  let outline;
+  if (shape === 'square') {
+    const side = outer(Math.sqrt(sections.square.area) * 1000);
+    outline = <rect x={cx - side / 2} y={cy - side / 2} width={side} height={side} fill={tone.lime} fillOpacity="0.3" stroke={tone.lime} strokeWidth="2" />;
+  } else if (shape === 'box') {
+    const side = outer(70);
+    const inner = outer(Math.sqrt(0.07 ** 2 - sections.box.area) * 1000);
+    outline = <path d={`M${cx - side / 2} ${cy - side / 2}h${side}v${side}h${-side}zM${cx - inner / 2} ${cy - inner / 2}v${inner}h${inner}v${-inner}z`}
+      fill={tone.lime} fillOpacity="0.3" fillRule="evenodd" stroke={tone.lime} strokeWidth="2" />;
+  } else {
+    const w = outer(100);
+    const f = outer(10);
+    const web = outer(5);
+    outline = <path d={`M${cx - w / 2} ${top}h${w}v${f}h${-(w - web) / 2}v${bottom - top - 2 * f}h${(w - web) / 2}v${f}h${-w}v${-f}h${(w - web) / 2}v${-(bottom - top - 2 * f)}h${-(w - web) / 2}z`}
+      fill={tone.lime} fillOpacity="0.3" stroke={tone.lime} strokeWidth="2" />;
+  }
+  const peak = moment * 1000 * section.c / section.inertia / 1e6; // MPa, positive = tension at the bottom
+  const base = 290;
+  const scale = 82 / yieldStrength;
+  const width = clamp(Math.abs(peak) * scale, 0, 100);
+  const sign = Math.sign(peak) || 1;
+  const topX = base - sign * width;
+  const bottomX = base + sign * width;
+  const over = Math.abs(peak) > yieldStrength;
+  const fmt = value => `${value > 0 ? '+' : ''}${value.toFixed(1)}`;
+  const label = `Cross-section drawn to scale, ${(depth).toFixed(0)} millimetres deep, with the bending stress profile at the probe. Stress varies linearly from ${fmt(-peak)} megapascals at the top to ${fmt(peak)} at the bottom, passing through zero at the neutral axis. Dashed lines mark the ${yieldStrength} megapascal yield strength.`;
+  return <Schematic width={400} height={258} label={label}>
+    <Text x={cx} y={20} anchor="middle" size={14} weight={550} fill={tone.muted}>section to scale</Text>
+    {outline}
+    <line x1={cx - 76} x2={base + 104} y1={cy} y2={cy} stroke={tone.muted} strokeWidth="1.3" strokeDasharray="6 4" />
+    <Text x={cx - 74} y={cy - 6} anchor="start" size={13} weight={500} fill={tone.muted}>neutral axis</Text>
+    <Dimension x1={cx + 62} y1={top} x2={cx + 62} y2={bottom} offset={0} label="" />
+    <Text x={cx + 68} y={bottom + 18} anchor="middle" size={13.5} mono fill={tone.muted}>{`${depth.toFixed(0)} mm`}</Text>
+    {[-1, 1].map(side => <line key={side} x1={base + side * 82} x2={base + side * 82} y1={top - 8} y2={bottom + 8}
+      stroke={tone.danger} strokeWidth="1.4" strokeDasharray="3 3" />)}
+    <line x1={base} x2={base} y1={top - 10} y2={bottom + 10} stroke={tone.ink} strokeWidth="1.6" />
+    <polygon points={`${base},${cy} ${topX},${top} ${base},${top}`} fill={tone.blue} fillOpacity="0.28" stroke={tone.blue} strokeWidth="2" />
+    <polygon points={`${base},${cy} ${bottomX},${bottom} ${base},${bottom}`} fill={tone.amber} fillOpacity="0.28" stroke={tone.amber} strokeWidth="2" />
+    <Text x={base} y={top - 16} anchor="middle" size={14} mono fill={peak >= 0 ? tone.blue : tone.signal}>{`${fmt(-peak)} MPa ${peak >= 0 ? 'compression' : 'tension'}`}</Text>
+    <Text x={base} y={bottom + 26} anchor="middle" size={14} mono fill={peak >= 0 ? tone.signal : tone.blue}>{`${fmt(peak)} MPa ${peak >= 0 ? 'tension' : 'compression'}`}</Text>
+    <Text x={base} y={250} anchor="middle" size={13} weight={500} fill={tone.danger}>dashed red: ± yield strength</Text>
+    {over && <Text x={base} y={cy - 8} anchor="middle" size={13.5} fill={tone.danger}>beyond yield</Text>}
+  </Schematic>;
 }
 
 // Euler–Bernoulli beam: shear, moment and deflection along the span, with the peak stress for one section.
@@ -116,6 +333,7 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
   const [load, setLoad] = useState(10);
   const [position, setPosition] = useState(0.5);
   const [probe, setProbe] = useState(0.5);
+  const playback = useSweep({ value: probe, setValue: value => setProbe(Math.round(value * 20) / 20), from: 0, to: 1, seconds: 6, steps: 20 });
   const section = sectionProperties(shape);
   const beamMaterial = beamMaterials[materialId];
   const summary = beamSummary({ kind, span, load, position, modulus: beamMaterial.modulus, inertia: section.inertia, section, yield: beamMaterial.yield });
@@ -138,50 +356,160 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
     const m = summary.moment(x);
     return [x.toFixed(2), summary.shear(x).toFixed(2), m.toFixed(2), (summary.deflection(x) * 1000).toFixed(2), (Math.abs(m) * 1000 * section.c / section.inertia / 1e6).toFixed(1)];
   });
-  const common = { xLabel: 'Position x (m)', xTicks, compactXTicks: [xTicks[0], xTicks[2], xTicks[4]], vlines: [{ x: probeX, tone: color.blue }] };
-  return <div className="extra-lab mech-lab">
-    <div className="lab-selects">
-      <label className="lab-control"><span>Support and load case</span>
-        <select value={kind} onChange={event => setKind(event.target.value)}>
-          {Object.entries(loadCases).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select>
-      </label>
-      <label className="lab-control"><span>Cross-section (equal area, {sections.square.area * 1e6} mm²)</span>
-        <select value={shape} onChange={event => setShape(event.target.value)}>
-          {Object.entries(sections).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
-        </select>
-      </label>
-      <label className="lab-control"><span>Material</span>
-        <select value={materialId} onChange={event => setMaterialId(event.target.value)}>
-          {Object.entries(beamMaterials).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
-        </select>
-      </label>
-    </div>
-    <Slider name="Span L" value={span} min={1} max={6} step={0.5} onChange={setSpan} format={value => value.toFixed(1) + ' m'} />
-    <Slider name={kind.endsWith('uniform') ? 'Total distributed load qL' : 'Point load P'} value={load} min={2} max={40} step={2} onChange={setLoad} format={value => value + ' kN'} />
-    {kind === 'ss-point' && <Slider name="Load position a/L" value={position} min={0.1} max={0.9} step={0.05} onChange={setPosition} format={value => (value * span).toFixed(2) + ' m from the left'} />}
-    <Slider name="Probe position x/L" value={probe} min={0} max={1} step={0.05} onChange={setProbe} format={value => (value * span).toFixed(2) + ' m'} />
-    <BeamSchematic kind={kind} position={position} probe={probe} />
-    <LabPlot label={`Shear force along the beam in kilonewtons. At the probe, ${summary.shear(probeX).toFixed(2)} kilonewtons.`} yLabel="Shear V (kN)" yTicks={range(shear)}
-      series={[{ data: shear, tone: color.blue }]} {...common} />
-    <LabPlot label={`Bending moment along the beam in kilonewton-metres. At the probe, ${summary.moment(probeX).toFixed(2)} kilonewton-metres. Maximum magnitude ${summary.maxMoment.toFixed(2)}.`} yLabel="Moment M (kN·m)" yTicks={range(moment)}
-      series={[{ data: moment, tone: color.lime }]} {...common} />
-    <LabPlot label={`Deflection along the beam in millimetres, downward positive. At the probe, ${(summary.deflection(probeX) * 1000).toFixed(2)} millimetres. Maximum ${summary.maxDeflectionMm.toFixed(2)}.`} yLabel="Deflection w (mm, down)" yTicks={range(deflection)}
-      series={[{ data: deflection, tone: color.teal, dash: '6 4' }]} {...common} />
-    <Metrics items={[
+  const outside = summary.safetyFactor <= 1 || summary.spanRatio < 20;
+  const probePoint = (value, toneValue) => [{ x: probeX, y: value, tone: toneValue, shape: 'circle' }];
+  const common = { xLabel: 'Position x (m)', xTicks, compactXTicks: [xTicks[0], xTicks[2], xTicks[4]], vlines: [{ x: probeX, tone: tone.blue }], height: 186 };
+  return <MechLab
+    controls={<>
+      <Select name="Support and load case" value={kind} onChange={setKind} choices={Object.entries(loadCases)} />
+      <Select name={`Cross-section (equal area, ${sections.square.area * 1e6} mm²)`} value={shape} onChange={setShape}
+        choices={Object.entries(sections).map(([id, item]) => [id, item.name])} />
+      <Select name="Material" value={materialId} onChange={setMaterialId} choices={Object.entries(beamMaterials).map(([id, item]) => [id, item.name])} />
+      <Slider name="Span L" value={span} min={1} max={6} step={0.5} onChange={setSpan} format={value => value.toFixed(1) + ' m'} />
+      <Slider name={kind.endsWith('uniform') ? 'Total distributed load qL' : 'Point load P'} value={load} min={2} max={40} step={2} onChange={setLoad} format={value => value + ' kN'} />
+      {kind === 'ss-point' && <Slider name="Load position a/L" value={position} min={0.1} max={0.9} step={0.05} onChange={setPosition} format={value => (value * span).toFixed(2) + ' m from the left'} />}
+      <Slider name="Probe position x/L" value={probe} min={0} max={1} step={0.05} onChange={value => setProbe(value)} format={value => (value * span).toFixed(2) + ' m'} />
+    </>}
+    metrics={[
       ['Max |M|', `${summary.maxMoment.toFixed(2)} kN·m`],
       ['Max deflection |w|', `${summary.maxDeflectionMm.toFixed(2)} mm`],
-      ['Peak bending stress σmax', `${summary.stress.toFixed(1)} MPa`],
+      ['Peak bending stress σmax', `${summary.stress.toFixed(1)} MPa`, summary.safetyFactor <= 1 ? 'danger' : undefined],
       ['Preset modulus · yield', `${beamMaterial.modulus} GPa · ${beamMaterial.yield} MPa`],
-      ['Factor of safety vs yield', Number.isFinite(summary.safetyFactor) ? summary.safetyFactor.toFixed(2) : '—'],
-      ['Span ÷ max deflection', Number.isFinite(summary.spanRatio) ? Math.round(summary.spanRatio).toString() : '—'],
+      ['Factor of safety vs yield', Number.isFinite(summary.safetyFactor) ? summary.safetyFactor.toFixed(2) : '—', summary.safetyFactor <= 1 ? 'danger' : summary.safetyFactor < 1.5 ? 'signal' : 'success'],
+      ['Span ÷ max deflection', Number.isFinite(summary.spanRatio) ? Math.round(summary.spanRatio).toString() : '—', summary.spanRatio < 20 ? 'danger' : undefined],
       ['At probe · shear, moment, deflection', `${summary.shear(probeX).toFixed(2)} kN, ${summary.moment(probeX).toFixed(2)} kN·m, ${(summary.deflection(probeX) * 1000).toFixed(2)} mm`],
-    ]} />
-    {(summary.safetyFactor <= 1 || summary.spanRatio < 20) && <p className="lab-caption">This load and section exceed the elastic or small-deflection assumptions. The plots show the linear extrapolation for comparison.</p>}
-    <p className="lab-caption">Synthetic Euler–Bernoulli beam with a constant cross-section, linear elasticity and small deflections. The model omits self-weight, shear deformation and checks for buckling, joints and fatigue. The warning uses yield and a span/20 large-deflection flag for this exercise.</p>
-    <DataTable summary="Inspect beam table at 11 stations" caption="Shear, moment, deflection and peak fibre stress at 11 stations"
-      columns={['x (m)', 'V (kN)', 'M (kN·m)', 'w (mm)', 'σ (MPa)']} rows={rows} />
-  </div>;
+    ]}
+    takeaway="The moment diagram decides where the beam is most stressed, and the section shape decides how big that stress is. A deeper section with material far from the neutral axis gives a larger I, so the same moment causes less stress and less sag. Material stiffness E changes the sag but not the stress."
+    notes={[
+      outside && 'This load and section exceed the elastic or small-deflection assumptions. The plots show the linear extrapolation for comparison.',
+      'Synthetic Euler–Bernoulli beam with a constant cross-section, linear elasticity and small deflections. The model omits self-weight, shear deformation and checks for buckling, joints and fatigue. The warning uses yield and a span/20 large-deflection flag for this exercise.',
+    ]}
+    table={{ summary: 'Inspect beam table at 11 stations', caption: 'Shear, moment, deflection and peak fibre stress at 11 stations',
+      columns: ['x (m)', 'V (kN)', 'M (kN·m)', 'w (mm)', 'σ (MPa)'], rows }}>
+    <DualStage>
+      <PlotStage formula="w″ = −M/EI" status={outside ? 'Outside elastic model' : `FS ${Number.isFinite(summary.safetyFactor) ? summary.safetyFactor.toFixed(2) : '—'}`}
+        tone={outside ? 'danger' : summary.safetyFactor < 1.5 ? 'signal' : 'success'} captionLeft="Elevation, loads and reactions" captionRight="Sag exaggerated">
+        <BeamElevation kind={kind} span={span} load={load} position={position} probe={probe} summary={summary} />
+        <div className="mech-stage-foot">
+          <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}
+            stepLabel="Move probe" readout={`Sweep the probe · x ${probeX.toFixed(2)} m`} />
+        </div>
+      </PlotStage>
+      <PlotStage formula="σ = M·y / I" status={`${Math.abs(summary.moment(probeX) * 1000 * section.c / section.inertia / 1e6).toFixed(1)} MPa at probe`}
+        tone={summary.safetyFactor <= 1 ? 'danger' : 'primary'} captionLeft={`I = ${(section.inertia * 1e8).toFixed(0)} cm⁴ · c = ${(section.c * 1000).toFixed(0)} mm`} captionRight={beamMaterial.name}>
+        <SectionStress shape={shape} section={section} moment={summary.moment(probeX)} yieldStrength={beamMaterial.yield} />
+      </PlotStage>
+    </DualStage>
+    <PlotStage formula="dM/dx = V · dV/dx = −q" status={`x = ${probeX.toFixed(2)} m`} captionLeft="Shear, moment and deflection share the position axis" captionRight="Deflection is positive downward">
+      <div className="mech-stack">
+        <LabPlot label={`Shear force along the beam in kilonewtons. At the probe, ${summary.shear(probeX).toFixed(2)} kilonewtons.`} yLabel="Shear V (kN)" yTicks={range(shear)}
+          series={[{ data: shear, tone: tone.blue }]} points={probePoint(summary.shear(probeX), tone.blue)} {...common} />
+        <LabPlot label={`Bending moment along the beam in kilonewton-metres. At the probe, ${summary.moment(probeX).toFixed(2)} kilonewton-metres. Maximum magnitude ${summary.maxMoment.toFixed(2)}.`} yLabel="Moment M (kN·m)" yTicks={range(moment)}
+          series={[{ data: moment, tone: tone.lime }]} points={probePoint(summary.moment(probeX), tone.lime)} {...common} />
+        <LabPlot label={`Deflection along the beam in millimetres, downward positive. At the probe, ${(summary.deflection(probeX) * 1000).toFixed(2)} millimetres. Maximum ${summary.maxDeflectionMm.toFixed(2)}.`} yLabel="Deflection w (mm, down)" yTicks={range(deflection)}
+          series={[{ data: deflection, tone: tone.teal, dash: '6 4' }]} points={probePoint(summary.deflection(probeX) * 1000, tone.teal)} {...common} />
+      </div>
+    </PlotStage>
+  </MechLab>;
+}
+
+// ---------------------------------------------------------------- Plane stress
+
+/** The stress element turned by θ, with face arrows scaled to the transformed stresses. */
+function StressElement({ theta, sx, sy, txy }) {
+  const cx = 200;
+  const cy = 132;
+  const half = 40;
+  const radians = theta * Math.PI / 180;
+  const c = Math.cos(radians);
+  const s = Math.sin(radians);
+  const ex = [c, -s];
+  const ey = [-s, -c];
+  const point = (u, v) => [cx + u * ex[0] + v * ey[0], cy + u * ex[1] + v * ey[1]];
+  const corners = [point(-half, -half), point(half, -half), point(half, half), point(-half, half)];
+  const length = value => 10 + Math.min(1, Math.abs(value) / 150) * 38;
+  const normal = (axis, sign, value, colour, name) => {
+    if (Math.abs(value) < 0.5) return null;
+    const dir = axis === 'x' ? ex : ey;
+    const near = half + 4;
+    const far = near + length(value);
+    const a = [cx + dir[0] * sign * near, cy + dir[1] * sign * near];
+    const b = [cx + dir[0] * sign * far, cy + dir[1] * sign * far];
+    const [from, to] = value > 0 ? [a, b] : [b, a];
+    const labelPoint = [cx + dir[0] * sign * (far + 16), cy + dir[1] * sign * (far + 16) + 5];
+    return <g key={axis + sign}>
+      <Arrow x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} color={colour} width={2.6} head={9} />
+      {sign > 0 && <Text x={labelPoint[0]} y={labelPoint[1]} anchor="middle" size={14} mono fill={colour}>{`${name} ${value.toFixed(0)}`}</Text>}
+    </g>;
+  };
+  const shear = (axis, sign) => {
+    if (Math.abs(txy) < 0.5) return null;
+    // On the +x′ face τ acts along +y′; on the +y′ face along +x′. Opposite faces carry the opposite sense.
+    const faceDir = axis === 'x' ? ex : ey;
+    const along = axis === 'x' ? ey : ex;
+    const offset = half + 10;
+    const middle = [cx + faceDir[0] * sign * offset, cy + faceDir[1] * sign * offset];
+    const reach = Math.min(half * 0.85, 12 + Math.abs(txy) / 100 * 22);
+    const sense = Math.sign(txy) * sign;
+    return <Arrow key={'t' + axis + sign} x1={middle[0] - along[0] * reach * sense} y1={middle[1] - along[1] * reach * sense}
+      x2={middle[0] + along[0] * reach * sense} y2={middle[1] + along[1] * reach * sense} color={tone.amber} width={2.2} head={8} />;
+  };
+
+  const label = `Stress element turned ${theta.toFixed(1)} degrees anticlockwise. Normal stress on the x-prime face ${sx.toFixed(1)} megapascals, on the y-prime face ${sy.toFixed(1)}, and shear ${txy.toFixed(1)} megapascals. Arrows pointing outward show tension and inward show compression.`;
+  return <Schematic width={400} height={270} label={label}>
+    <Arrow x1={44} y1={232} x2={96} y2={232} color={tone.muted} width={1.6} head={7} />
+    <Arrow x1={44} y1={232} x2={44} y2={180} color={tone.muted} width={1.6} head={7} />
+    <Text x={102} y={237} size={13.5} mono fill={tone.muted}>x</Text>
+    <Text x={50} y={182} size={13.5} mono fill={tone.muted}>y</Text>
+    <line x1={cx} x2={cx + 86} y1={cy} y2={cy} stroke={tone.muted} strokeWidth="1.2" strokeDasharray="3 3" />
+    {Math.abs(theta) > 1 && <ThetaArc cx={cx} cy={cy} r={24} theta={theta} />}
+    <Text x={14} y={24} size={14} mono fill={tone.signal}>{`θ = ${theta.toFixed(1)}°`}</Text>
+    <polygon points={corners.map(p => p.join(',')).join(' ')} fill={tone.lime} fillOpacity="0.16" stroke={tone.lime} strokeWidth="2.6" strokeLinejoin="round" />
+    {normal('x', 1, sx, tone.teal, 'σx′')}{normal('x', -1, sx, tone.teal)}
+    {normal('y', 1, sy, tone.violet, 'σy′')}{normal('y', -1, sy, tone.violet)}
+    {shear('x', 1)}{shear('x', -1)}{shear('y', 1)}{shear('y', -1)}
+    {Math.abs(txy) >= 0.5 && <Text x={386} y={24} anchor="end" size={14} mono fill={tone.signal}>{`τ ${txy.toFixed(0)}`}</Text>}
+    <Text x={392} y={262} anchor="end" size={13} weight={500} fill={tone.muted}>MPa · outward = tension</Text>
+  </Schematic>;
+}
+
+function MohrCircle({ sigmaX, sigmaY, tau, state }) {
+  const size = 340;
+  const middle = size / 2;
+  const reach = Math.max(100, Math.abs(state.centre) + state.radius);
+  const ticks = niceTicks(-reach, reach, 4);
+  const extent = Math.max(Math.abs(ticks[0]), ticks.at(-1));
+  const scale = (middle - 34) / extent;
+  const px = value => middle + value * scale;
+  const py = value => middle - 6 + value * scale;
+  const label = `Mohr's circle with centre ${state.centre.toFixed(1)} megapascals and radius ${state.radius.toFixed(1)}. Principal stresses ${state.sigma1.toFixed(1)} and ${state.sigma2.toFixed(1)} megapascals. Horizontal axis is normal stress and the vertical axis is shear stress, positive downward.`;
+  const shown = ticks.filter(tick => Math.abs(tick) <= extent);
+  return <Schematic width={size} height={size} label={label}>
+    {shown.map(tick => <g key={tick}>
+      <line x1={px(tick)} x2={px(tick)} y1={py(-extent)} y2={py(extent)} stroke={tone.grid} />
+      <line y1={py(tick)} y2={py(tick)} x1={px(-extent)} x2={px(extent)} stroke={tone.grid} />
+      {tick !== 0 && <Text x={px(tick)} y={py(extent) + 18} anchor="middle" size={12.5} weight={500} mono fill={tone.muted}>{tick}</Text>}
+      {tick !== 0 && <Text x={px(-extent) - 4} y={py(tick) + 4} anchor="end" size={12.5} weight={500} mono fill={tone.muted}>{tick}</Text>}
+    </g>)}
+    <line x1={px(-extent)} x2={px(extent)} y1={py(0)} y2={py(0)} stroke={tone.axis} strokeWidth="1.6" />
+    <line x1={px(0)} x2={px(0)} y1={py(-extent)} y2={py(extent)} stroke={tone.axis} strokeWidth="1.6" />
+    <circle cx={px(state.centre)} cy={py(0)} r={state.radius * scale} fill={tone.lime} fillOpacity="0.08" stroke={tone.lime} strokeWidth="2.6" />
+    <line x1={px(sigmaX)} y1={py(tau)} x2={px(sigmaY)} y2={py(-tau)} stroke={tone.muted} strokeWidth="1.8" strokeDasharray="5 4" />
+    <line x1={px(state.sigmaXPrime)} y1={py(state.tauPrime)} x2={px(state.sigmaYPrime)} y2={py(-state.tauPrime)} stroke={tone.blue} strokeWidth="2.6" />
+    <circle cx={px(sigmaX)} cy={py(tau)} r="5" fill={tone.muted} />
+    <rect x={px(sigmaY) - 5} y={py(-tau) - 5} width="10" height="10" fill={tone.muted} />
+    <circle cx={px(state.sigmaXPrime)} cy={py(state.tauPrime)} r="6.5" fill={tone.plot} stroke={tone.blue} strokeWidth="2.6" />
+    <rect x={px(state.sigmaYPrime) - 6} y={py(-state.tauPrime) - 6} width="12" height="12" fill={tone.plot} stroke={tone.blue} strokeWidth="2.6" />
+    {[state.sigma1, state.sigma2].map((value, index) => <path key={index}
+      d={`M${px(value)} ${py(0) - 8}l8 8l-8 8l-8 -8z`} fill={tone.teal} />)}
+    <Text x={px(sigmaX) + 9} y={py(tau) - 9} size={14} fill={tone.muted}>X</Text>
+    <Text x={px(sigmaY) + 9} y={py(-tau) + 18} size={14} fill={tone.muted}>Y</Text>
+    <Text x={px(state.sigmaXPrime) - 10} anchor="end" y={py(state.tauPrime) + (state.tauPrime > 0 ? 20 : -10)} size={14} fill={tone.blue}>X′</Text>
+    <Text x={px(state.sigma1) + 8} y={py(0) - 10} size={14} fill={tone.teal}>σ1</Text>
+    <Text x={px(state.sigma2) - 8} y={py(0) - 10} anchor="end" size={14} fill={tone.teal}>σ2</Text>
+    <Text x={px(extent)} y={336} anchor="end" size={13} weight={550} fill={tone.ink}>σ (MPa)</Text>
+    <Text x={px(-extent)} y={18} size={13} weight={550} fill={tone.ink}>τ (MPa, down +)</Text>
+  </Schematic>;
 }
 
 // A plane-stress element and its Mohr circle. Positive shear is plotted downward, as in most textbooks.
@@ -190,60 +518,44 @@ export function MohrLab() {
   const [sigmaY, setSigmaY] = useState(-20);
   const [tau, setTau] = useState(40);
   const [theta, setTheta] = useState(0);
+  const playback = useSweep({ value: theta, setValue: value => setTheta(Math.round(value * 10) / 10), from: 0, to: 90, seconds: 9, steps: 18 });
   const state = planeStress(sigmaX, sigmaY, tau, theta);
-  const scale = 0.52;
-  const cx = 150;
-  const px = value => cx + value * scale;
-  const py = value => 150 + value * scale;
-  const ticks = [-200, -100, 0, 100, 200];
-  const halo = { paintOrder: 'stroke', stroke: 'var(--chart-halo)', strokeWidth: 3, strokeLinejoin: 'round' };
-  const labelText = (x, y, text) => <text x={x} y={y} fontSize="12" {...halo}>{text}</text>;
   const rows = [
     ['Centre (σx + σy)/2', state.centre.toFixed(2)], ['Radius', state.radius.toFixed(2)], ['σ1', state.sigma1.toFixed(2)], ['σ2', state.sigma2.toFixed(2)],
     ['τmax in plane', state.tauMax.toFixed(2)], ['Principal angle (°)', state.principalAngle?.toFixed(2) ?? 'Any angle'], ['σx′', state.sigmaXPrime.toFixed(2)],
     ['τx′y′', state.tauPrime.toFixed(2)], ['von Mises', state.vonMises.toFixed(2)], ['Tresca', state.tresca.toFixed(2)],
   ];
-  return <div className="extra-lab mech-lab">
-    <Slider name="Normal stress σx" value={sigmaX} min={-150} max={150} step={5} onChange={setSigmaX} format={value => value + ' MPa'} />
-    <Slider name="Normal stress σy" value={sigmaY} min={-150} max={150} step={5} onChange={setSigmaY} format={value => value + ' MPa'} />
-    <Slider name="Shear stress τxy" value={tau} min={-100} max={100} step={5} onChange={setTau} format={value => value + ' MPa'} />
-    <Slider name="Element rotation θ (anticlockwise)" value={theta} min={-90} max={90} step={0.1} onChange={setTheta} format={value => value + '°'} />
-    <figure className="lab-figure extra-plot mohr-plot" style={{ maxWidth: 440, margin: '0 auto', width: '100%' }}>
-      <svg viewBox="0 0 300 300" role="img"
-        aria-label={`Mohr's circle with centre ${state.centre.toFixed(1)} megapascals and radius ${state.radius.toFixed(1)}. Principal stresses ${state.sigma1.toFixed(1)} and ${state.sigma2.toFixed(1)} megapascals. Horizontal axis is normal stress and the vertical axis is shear stress, positive downward.`}>
-        {ticks.map(tick => <g key={tick}>
-          <line className="gridline" x1={px(tick)} x2={px(tick)} y1="14" y2="286" />
-          <line className="gridline" y1={py(tick)} y2={py(tick)} x1="14" x2="286" />
-          <text x={px(tick)} y="298" textAnchor="middle" fontSize="11">{tick}</text>
-          <text x="12" y={py(tick) + 4} textAnchor="end" fontSize="11" transform="translate(14 0)">{tick}</text>
-        </g>)}
-        <line className="axisline" x1="14" x2="286" y1="150" y2="150" />
-        <line className="axisline" x1={cx} x2={cx} y1="14" y2="286" />
-        <circle cx={px(state.centre)} cy="150" r={state.radius * scale} fill="none" stroke={color.lime} strokeWidth="2.6" />
-        <line x1={px(sigmaX)} y1={py(tau)} x2={px(sigmaY)} y2={py(-tau)} stroke={color.muted} strokeWidth="1.8" strokeDasharray="5 4" />
-        <line x1={px(state.sigmaXPrime)} y1={py(state.tauPrime)} x2={px(state.sigmaYPrime)} y2={py(-state.tauPrime)} stroke={color.blue} strokeWidth="2.6" />
-        <circle cx={px(sigmaX)} cy={py(tau)} r="5" fill={color.muted} />
-        <rect x={px(sigmaY) - 5} y={py(-tau) - 5} width="10" height="10" fill={color.muted} />
-        <circle cx={px(state.sigmaXPrime)} cy={py(state.tauPrime)} r="6" fill="none" stroke={color.blue} strokeWidth="2.6" />
-        <rect x={px(state.sigmaYPrime) - 6} y={py(-state.tauPrime) - 6} width="12" height="12" fill="none" stroke={color.blue} strokeWidth="2.6" />
-        <path d={`M${px(state.sigma1)} 142L${px(state.sigma1) + 7} 150L${px(state.sigma1)} 158L${px(state.sigma1) - 7} 150Z`} fill={color.teal} />
-        <path d={`M${px(state.sigma2)} 142L${px(state.sigma2) + 7} 150L${px(state.sigma2)} 158L${px(state.sigma2) - 7} 150Z`} fill={color.teal} />
-        {labelText(px(sigmaX) + 8, py(tau) - 8, 'X')}
-        {labelText(px(sigmaY) + 8, py(-tau) + 16, 'Y')}
-        {labelText(px(state.sigma1) + 6, 138, 'σ1')}
-        {labelText(px(state.sigma2) - 22, 138, 'σ2')}
-        <text x="292" y="146" textAnchor="end" fontSize="11">σ (MPa)</text>
-        <text x={cx + 6} y="24" fontSize="11">τ (MPa, down)</text>
-      </svg>
-    </figure>
-    <Metrics items={[
+  const onPrincipal = Math.abs(state.tauPrime) < 0.5;
+  return <MechLab
+    controls={<>
+      <Slider name="Normal stress σx" value={sigmaX} min={-150} max={150} step={5} onChange={setSigmaX} format={value => value + ' MPa'} />
+      <Slider name="Normal stress σy" value={sigmaY} min={-150} max={150} step={5} onChange={setSigmaY} format={value => value + ' MPa'} />
+      <Slider name="Shear stress τxy" value={tau} min={-100} max={100} step={5} onChange={setTau} format={value => value + ' MPa'} />
+      <Slider name="Element rotation θ (anticlockwise)" value={theta} min={-90} max={90} step={0.1} onChange={setTheta} format={value => value + '°'} />
+    </>}
+    metrics={[
       ['Principal σ1, σ2', `${state.sigma1.toFixed(1)}, ${state.sigma2.toFixed(1)} MPa`],
       ['Principal angle θp', state.principalAngle === null ? 'Any angle' : `${state.principalAngle.toFixed(1)}°`],
       ['Max in-plane shear', `${state.tauMax.toFixed(1)} MPa`],
-      ['Rotated (σx′, τx′y′)', `${state.sigmaXPrime.toFixed(1)}, ${state.tauPrime.toFixed(1)} MPa`],
+      ['Rotated (σx′, τx′y′)', `${state.sigmaXPrime.toFixed(1)}, ${state.tauPrime.toFixed(1)} MPa`, onPrincipal ? 'success' : undefined],
       ['von Mises σvm (Tresca)', `${state.vonMises.toFixed(1)} (${state.tresca.toFixed(1)}) MPa`],
-    ]} />
-    <p className="lab-caption">Plane stress with no stress through the thickness, in a linear elastic isotropic material. The circle point X shows the x face and Y the y face. Rotating the element by θ turns the blue diameter by 2θ. The von Mises and Tresca values compare with a uniaxial yield strength of ductile metal. They do not predict brittle fracture.</p>
-    <DataTable summary="Inspect stress transformation values" caption="Values behind the circle at the current inputs" columns={['Quantity', 'Value (MPa unless stated)']} rows={rows} />
-  </div>;
+    ]}
+    takeaway="Turning the element does not change the stress state, only how it is split between normal and shear stress on the faces. Every orientation is a point on one circle. At the principal angle the shear on the faces is zero and the normal stresses reach their largest and smallest values."
+    notes={['Plane stress with no stress through the thickness, in a linear elastic isotropic material. The circle point X shows the x face and Y the y face. Rotating the element by θ turns the blue diameter by 2θ. The von Mises and Tresca values compare with a uniaxial yield strength of ductile metal. They do not predict brittle fracture.']}
+    table={{ summary: 'Inspect stress transformation values', caption: 'Values behind the circle at the current inputs', columns: ['Quantity', 'Value (MPa unless stated)'], rows }}>
+    <DualStage>
+      <PlotStage formula="σx′ = C + R·cos(2θ − 2θp)" status={onPrincipal ? 'Principal planes · τ = 0' : `θ = ${theta.toFixed(1)}°`} tone={onPrincipal ? 'success' : 'primary'}
+        captionLeft="Element turned by θ" captionRight="Arrow length ∝ stress">
+        <StressElement theta={theta} sx={state.sigmaXPrime} sy={state.sigmaYPrime} txy={state.tauPrime} />
+        <div className="mech-stage-foot">
+          <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}
+            stepLabel="Turn 5°" readout={`Rotate the element · θ ${theta.toFixed(1)}°`} />
+        </div>
+      </PlotStage>
+      <PlotStage formula="C = (σx + σy)/2 · R = √(((σx − σy)/2)² + τ²)" status={`R ${state.radius.toFixed(1)} MPa`}
+        captionLeft="Blue diameter turns by 2θ" captionRight="Grey: original x–y faces">
+        <MohrCircle sigmaX={sigmaX} sigmaY={sigmaY} tau={tau} state={state} />
+      </PlotStage>
+    </DualStage>
+  </MechLab>;
 }

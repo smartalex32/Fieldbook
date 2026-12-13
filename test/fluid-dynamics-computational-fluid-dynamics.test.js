@@ -97,6 +97,10 @@ test('Blasius air reference, zero-Mach limit, and cylinder pressure witnesses', 
   assert.equal(cylinderField(0, 0, 0.5), null);
   assert.deepEqual(cylinderField(1, 0, 0.5), { u: 0, v: -0 });
   assert.deepEqual(cylinderSurface(90, 0.5), { coefficient: -3, relativePressure: -375, speed: 1 });
+  for (const angle of [30, 150, 210, 330]) {
+    assert.equal(cylinderSurface(angle, 0.5).coefficient, 0);
+    assert.equal(cylinderSurface(angle, 0.5).relativePressure, 0);
+  }
   near(cylinderSurface(0, 0.5).coefficient, cylinderSurface(180, 0.5).coefficient);
 });
 

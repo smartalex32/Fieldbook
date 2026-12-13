@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { denserWater, freshwater, floodedPontoon, loadingDefaults, pontoonLoading } from './models.js';
-import { ExactValues, fixed, ink, Label, Limits, Metrics, Scope, Schematic, Select, Slider, unit } from './views.jsx';
+import {
+  Arrow, Controls, Curve, ExactValues, fixed, HydroLab, ink, Label, Limits, Metrics, Plot, PlotStage, Scope, Schematic, Select, Slider, Takeaway, unit,
+} from './views.jsx';
 
 const waterOptions = [[freshwater, 'Fresh water · 1,000 kg/m³'], [denserWater, 'Denser water · 1,025 kg/m³']];
 const tanks = [['fixed', 'Fixed ballast'], ['slack', 'One broad slack tank'], ['split', 'Two isolated half-width tanks']];
@@ -56,6 +58,13 @@ function UprightSection({ result, hullDepth, beam, tank, showMetacentre }) {
         <Label x="154" y={mY + 4} textAnchor="end">M</Label>
       </>}
     </>}
+    {upright && <Arrow from={[170, bottom - result.kb * scale]} to={[170, bottom - result.kb * scale - 24]} tone={ink.water} />}
+    <Arrow from={[gX, gY]} to={[gX, gY + 24]} tone={ink.model} />
+    {upright && <>
+      <path d={'M' + (left + width + 14) + ' ' + water + 'V' + bottom + 'M' + (left + width + 9) + ' ' + water + 'h10M' + (left + width + 9) + ' ' + bottom + 'h10'}
+        stroke={ink.water} strokeWidth="1.6" fill="none" />
+      <Label x={left + width + 22} y={(water + bottom) / 2 + 5} style={{ fontSize: 13 }}>{'T ' + fixed(result.draft, 2)}</Label>
+    </>}
     <rect x={gX - 4} y={gY - 4} width="8" height="8" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
     <Label x={gX + 12} y={gY + 4}>G</Label>
     <Label x="175" y="185">K</Label>
@@ -64,6 +73,13 @@ function UprightSection({ result, hullDepth, beam, tank, showMetacentre }) {
 }
 
 const metres = unit('m', 3);
+const takeaways = {
+  draft: 'Every kilogram added must be matched by a kilogram of displaced water, so draft rises in a straight line with mass. Denser water needs less volume, so the same load floats higher.',
+  weights: 'The combined centre of gravity is a mass-weighted average. A 600 kg package moves it only one-fifteenth as far as the package itself moves.',
+  metacentre: 'Raising the package lifts G towards the fixed metacentre M. When G reaches M the hull has no initial stiffness, and above it the upright hull would lean over.',
+  trim: 'The hull is twice as long as it is wide, so it resists pitch far more than roll. The same package shift gives a small trim but a larger list.',
+  ballast: 'Liquid that can slosh shifts towards the low side and acts like a raised weight. Splitting one tank into two halves cuts that loss of stiffness to a quarter.',
+};
 const tiltDegrees = value => fixed(value, 2) + '°';
 const localEstimate = (value, format) => value === null ? 'Outside local estimate' : format(value);
 const syntheticLever = 'The package height reaches an exaggerated 16.05 m so the 600 kg package can take the baseline through zero initial stiffness without changing displacement.';
@@ -75,29 +91,131 @@ function FloodingView() {
   const [permeability, setPermeability] = useState(0.95);
   const result = floodedPontoon({ density, hullDepth, floodedLength, permeability });
   const floating = result.status === 'floating';
-  return <div className="extra-lab hydro-lab">
+  const lengths = Array.from({ length: 41 }, (_, i) => i * 0.15);
+  const sweep = lengths.map(length => [length, floodedPontoon({ density, hullDepth, floodedLength: length, permeability })])
+    .filter(([, run]) => run.status === 'floating').map(([length, run]) => [length, run.draft]);
+  return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> A level 9,000 kg rectangular pontoon with one full-width, centred compartment in free communication with still water. Use the result as a lost-buoyancy illustration.</Scope>
-    <div className="lab-controls">
+    <div className="hydro-visuals">
+      <PlotStage formula="T = m / (ρ (A − μ ℓ B))" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'DECK LIMIT'} tone={floating ? 'primary' : 'danger'}>
+        <Profile hullDepth={hullDepth} draft={result.draft} intactDraft={result.intactDraft} floodedLength={permeability > 0 ? floodedLength : 0} />
+      </PlotStage>
+      <PlotStage formula="sinkage grows with lost waterplane" status={'INTACT T ' + fixed(result.intactDraft, 2) + ' m'}>
+        <Plot label="Flooded draft versus flooded length with the deck height as the limit" xLabel="Flooded length (m)" yLabel="Draft (m)"
+          xDomain={[0, 6]} yDomain={[0, 1.6]} xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
+          {(x, y, top, bottom) => <>
+            <Curve points={[[0, hullDepth], [6, hullDepth]]} x={x} y={y} stroke={ink.limit} dash="8 3 2 3" />
+            <Curve points={[[0, result.intactDraft], [6, result.intactDraft]]} x={x} y={y} stroke={ink.water} />
+            <Curve points={sweep} x={x} y={y} stroke={ink.model} dash="6 4" width={2.4} />
+            <line x1={x(floodedLength)} x2={x(floodedLength)} y1={top} y2={bottom} stroke={ink.text} strokeOpacity="0.45" strokeDasharray="4 3" />
+            {floating && <circle cx={x(floodedLength)} cy={y(result.draft)} r="5" fill={ink.model} stroke="var(--plot)" strokeWidth="2" />}
+          </>}
+        </Plot>
+      </PlotStage>
+    </div>
+    <Controls>
       <Select name="Ambient liquid" value={density} onChange={value => setDensity(Number(value))} options={waterOptions} />
       <Slider name="Flooded length" value={floodedLength} onChange={setLength} min={0} max={6} step={0.15} format={unit('m')} />
       <Slider name="Hull depth" value={hullDepth} onChange={setDepth} min={0.75} max={1.5} step={0.05} format={unit('m')} />
       <Slider name="Compartment permeability" value={permeability} onChange={setPermeability} min={0} max={1} step={0.05} format={value => Math.round(value * 100) + '%'} />
-    </div>
-    <Profile hullDepth={hullDepth} draft={result.draft} intactDraft={result.intactDraft} floodedLength={permeability > 0 ? floodedLength : 0} />
+    </Controls>
     <Metrics items={[
       ['Intact draft', metres(result.intactDraft)],
       ['Flooded draft', floating ? metres(result.draft) : 'Deck limit reached'],
       ['Freeboard', floating ? metres(result.freeboard) : 'No below-deck balance'],
       ['Effective buoyant waterplane', fixed(result.effectiveArea, 3) + ' m²'],
     ]} />
-    <Limits>Solid line marks intact draft. The dashed line follows the flooded balance or stops at the deck. The compartment is symmetric, so this example uses parallel sinkage with no heel or trim. A reach to the deck ends this below-deck model. Real ingress, closures and progressive flooding require vessel-specific analysis.</Limits>
+    <Takeaway>Flooding a compartment open to the sea removes its waterplane from the buoyant hull, so the rest of the hull must sink deeper to carry the same mass. When the required draft reaches the deck, this simple balance has no answer.</Takeaway>
+    <Limits>Solid line marks intact draft. On the chart the dash-dot line is the deck height. The dashed line follows the flooded balance or stops at the deck. The compartment is symmetric, so this example uses parallel sinkage with no heel or trim. A reach to the deck ends this below-deck model. Real ingress, closures and progressive flooding require vessel-specific analysis.</Limits>
     <ExactValues title="Inspect flooding and sinkage values" columns={['Quantity', 'Value']} rows={[
       ['Intact draft (m)', fixed(result.intactDraft, 4)],
       ...(floating ? [['Flooded draft (m)', fixed(result.draft, 4)], ['Increase in draft (m)', fixed(result.draft - result.intactDraft, 4)]] : []),
       ['Volume lost at intact draft (m³)', fixed(result.lostAtIntactDraft, 4)],
       ['Effective waterplane (m²)', fixed(result.effectiveArea, 4)],
     ]} />
-  </div>;
+  </HydroLab>;
+}
+
+const range = (start, end, count) => Array.from({ length: count + 1 }, (_, i) => start + (end - start) * i / count);
+const runs = (settings, key, values) => values.map(value => [value, pontoonLoading({ ...settings, [key]: value })]);
+const afloat = rows => rows.filter(([, run]) => run.status === 'floating');
+
+/** A sweep of the control this lesson is about, drawn from the same model as the section. */
+function LoadChart({ mode, settings, result }) {
+  const { hullDepth, payloadHeight, longitudinal, ballastMass } = settings;
+  const cursor = (x, top, bottom, value) => <line x1={x(value)} x2={x(value)} y1={top} y2={bottom}
+    stroke={ink.text} strokeOpacity="0.45" strokeDasharray="4 3" />;
+  const dot = (cx, cy) => <circle cx={cx} cy={cy} r="5" fill={ink.model} stroke="var(--plot)" strokeWidth="2" />;
+  const floating = result.status === 'floating';
+  if (mode === 'weights' || mode === 'metacentre') {
+    const sweep = afloat(runs(settings, 'payloadHeight', range(0.05, 16.05, 64)));
+    const pick = run => mode === 'weights' ? run.gravityPoint.z : run.effectiveGM;
+    const values = sweep.map(([, run]) => pick(run));
+    const lo = Math.floor(Math.min(0, ...values) * 2) / 2;
+    const hi = Math.ceil(Math.max(1, ...values) * 2) / 2;
+    return <PlotStage formula={mode === 'weights' ? 'KG = Σ m z / Σ m' : 'GM = KB + BM − KG'}
+      status={floating ? (mode === 'weights' ? 'KG ' : 'GM ') + fixed(pick(result), 3) + ' m' : 'NO BALANCE'}
+      tone={mode === 'metacentre' && floating && result.effectiveGM < 0 ? 'danger' : 'primary'}>
+      <Plot label={mode === 'weights' ? 'Combined centre of gravity height versus package height' : 'Initial stiffness versus package height with the zero line'}
+        xLabel="Package height above keel (m)" yLabel={mode === 'weights' ? 'Gravity above keel (m)' : 'Initial GM (m)'}
+        xDomain={[0, 16.05]} yDomain={[lo, hi]} xTicks={[0, 4, 8, 12, 16]} yTicks={range(lo, hi, Math.round((hi - lo) * 2)).map(value => Number(value.toFixed(2)))}>
+        {(x, y, top, bottom) => <>
+          {mode === 'metacentre' && <Curve points={[[0, 0], [16.05, 0]]} x={x} y={y} stroke={ink.limit} dash="8 3 2 3" />}
+          <Curve points={sweep.map(([value, run]) => [value, pick(run)])} x={x} y={y} stroke={ink.model} dash="6 4" width={2.4} />
+          {cursor(x, top, bottom, payloadHeight)}
+          {floating && dot(x(payloadHeight), y(pick(result)))}
+        </>}
+      </Plot>
+    </PlotStage>;
+  }
+  if (mode === 'trim') {
+    const sweep = runs(settings, 'longitudinal', range(-3, 3, 48)).filter(([, run]) => run.status === 'floating' && run.bowDraft !== null);
+    const deck = Math.max(1.6, hullDepth);
+    return <PlotStage formula="trim = KG_long offset / GM_L" status={floating && result.trimAngle !== null ? 'TRIM ' + fixed(result.trimAngle, 2) + '°' : 'OUTSIDE ESTIMATE'}
+      tone={floating && result.trimAngle !== null ? 'primary' : 'signal'}>
+      <Plot label="Estimated bow and stern drafts versus package position along the hull" xLabel="Package towards bow (m)" yLabel="End draft (m)"
+        xDomain={[-3, 3]} yDomain={[0, deck]} xTicks={[-3, -2, -1, 0, 1, 2, 3]} compactXTicks={[-3, 0, 3]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
+        {(x, y, top, bottom) => <>
+          <Curve points={[[-3, hullDepth], [3, hullDepth]]} x={x} y={y} stroke={ink.limit} dash="8 3 2 3" />
+          <Curve points={sweep.map(([value, run]) => [value, run.bowDraft])} x={x} y={y} stroke={ink.model} width={2.4} />
+          <Curve points={sweep.map(([value, run]) => [value, run.sternDraft])} x={x} y={y} stroke={ink.water} dash="6 4" width={2.4} />
+          {cursor(x, top, bottom, longitudinal)}
+        </>}
+      </Plot>
+      <p className="hydro-key">Solid: bow · dashed: stern · dash-dot: deck</p>
+    </PlotStage>;
+  }
+  const masses = range(0, 9000, 60);
+  if (mode === 'ballast') {
+    const arrangements = [['fixed', ink.model, undefined], ['slack', ink.flood, '6 4'], ['split', ink.pressure, '2 3']];
+    const curves = arrangements.map(([tank, stroke, dash]) =>
+      [tank, stroke, dash, afloat(runs({ ...settings, tank }, 'ballastMass', masses)).map(([mass, run]) => [mass, run.effectiveGM])]);
+    return <PlotStage formula="GM_eff = GM − ρ_t i_t / m" status={floating ? 'GM_eff ' + fixed(result.effectiveGM, 3) + ' m' : 'NO BALANCE'}>
+      <Plot label="Effective initial stiffness versus ballast mass for fixed, slack and split tanks" xLabel="Ballast mass (kg)" yLabel="Effective GM (m)"
+        xDomain={[0, 9000]} yDomain={[0, 1.5]} xTicks={[0, 3000, 6000, 9000]} yTicks={[0, 0.5, 1, 1.5]}>
+        {(x, y, top, bottom) => <>
+          {curves.map(([tank, stroke, dash, points]) => <Curve key={tank} points={points} x={x} y={y} stroke={stroke} dash={dash} width={2.4} />)}
+          {cursor(x, top, bottom, ballastMass)}
+          {floating && dot(x(ballastMass), y(result.effectiveGM))}
+        </>}
+      </Plot>
+      <p className="hydro-key">Solid: fixed · dashed: one slack tank · dotted: two half-width tanks</p>
+    </PlotStage>;
+  }
+  const sweep = afloat(runs(settings, 'ballastMass', masses));
+  const deck = Math.max(1.6, hullDepth);
+  return <PlotStage formula="T = m / (ρ L B)" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'NO FREEBOARD'} tone={floating ? 'primary' : 'danger'}>
+    <Plot label="Upright draft versus ballast mass with the deck height as the limit" xLabel="Ballast mass (kg)" yLabel="Upright draft (m)"
+      xDomain={[0, 9000]} yDomain={[0, deck]} xTicks={[0, 3000, 6000, 9000]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
+      {(x, y, top, bottom) => <>
+        <Curve points={[[0, hullDepth], [9000, hullDepth]]} x={x} y={y} stroke={ink.limit} dash="8 3 2 3" />
+        <Curve points={sweep.map(([mass, run]) => [mass, run.draft])} x={x} y={y} stroke={ink.model} dash="6 4" width={2.4} />
+        {cursor(x, top, bottom, ballastMass)}
+        {floating && dot(x(ballastMass), y(result.draft))}
+      </>}
+    </Plot>
+    <p className="hydro-key">Dashed: draft · dash-dot: deck height</p>
+  </PlotStage>;
 }
 
 function LoadView({ mode, initialBallast }) {
@@ -115,13 +233,22 @@ function LoadView({ mode, initialBallast }) {
   const stabilityStatus = !floating ? (result.status === 'overloaded' ? 'No surface balance' : 'Zero reserve') :
     Math.abs(result.effectiveGM) < 1e-10 ? 'Zero initial stiffness' :
       result.effectiveGM > 0 ? 'Positive initial stiffness' : 'Negative initial stiffness';
-  return <div className="extra-lab hydro-lab">
+  return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> A 6 m × 3 m box in still water with a 600 kg package.
       {weights && ' Move the package sideways or change its height to see how the combined centre of gravity moves.'}
       {trim && ' Move the package fore and aft or sideways to compare separate estimates near level.'}
       {ballast && ' Compare fixed ballast with the same mass carried partly as water in slack tanks.'}
     </Scope>
-    <div className="lab-controls">
+    <div className="hydro-visuals">
+      <PlotStage formula={trim ? 'Stern left · bow right' : 'K keel · B buoyancy · G gravity'}
+        status={floating ? 'T ' + fixed(result.draft, 3) + ' m' : 'NO SURFACE BALANCE'} tone={floating ? 'primary' : 'danger'}>
+        {trim ? <Profile hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft}
+          showEstimate={floating && result.trimAngle !== null} /> :
+          <UprightSection result={result} hullDepth={hullDepth} beam={settings.beam} tank={tank} showMetacentre={showMetacentre} />}
+      </PlotStage>
+      <LoadChart mode={mode} settings={settings} result={result} />
+    </div>
+    <Controls>
       <Select name="Ambient liquid" value={density} onChange={value => change('density')(Number(value))} options={waterOptions} />
       {(weights || metacentre || trim) &&
         <Slider name="Package height above keel" value={payloadHeight} onChange={change('payloadHeight')} min={0.05} max={16.05} step={0.05} format={unit('m')} />}
@@ -132,10 +259,7 @@ function LoadView({ mode, initialBallast }) {
         <Slider name="Ballast mass" value={ballastMass} onChange={change('ballastMass')} min={0} max={9000} step={50} format={unit('kg', 0)} />
       </>}
       {ballast && ballastMass >= 1000 && <Select name="Ballast arrangement" value={tank} onChange={change('tank')} options={tanks} />}
-    </div>
-    {trim ? <Profile hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft}
-      showEstimate={floating && result.trimAngle !== null} /> :
-      <UprightSection result={result} hullDepth={hullDepth} beam={settings.beam} tank={tank} showMetacentre={showMetacentre} />}
+    </Controls>
     <Metrics items={[
       ['Displacement mass', fixed(result.mass, 0) + ' kg'],
       ['Upright draft', floating ? metres(result.draft) : 'No partly emerged state'],
@@ -156,6 +280,7 @@ function LoadView({ mode, initialBallast }) {
         ['Estimated stern draft', localEstimate(result.sternDraft, metres)],
       ] : []),
     ]} />
+    <Takeaway>{takeaways[mode]}</Takeaway>
     <Limits>
       {trim ? 'The solid line gives the upright draft. The dashed line shows the estimated end drafts when both ends cut the water between keel and deck. List and trim are independent estimates within 10° and require positive stiffness on their respective axes.' :
         'K marks the keel, B the centre of buoyancy and G the centre of gravity. The diagram holds the hull upright.'}
@@ -191,7 +316,7 @@ function LoadView({ mode, initialBallast }) {
           ['Effective longitudinal metacentric height (m)', fixed(result.effectiveLongitudinalGM, 4)],
         ] : []),
       ]} />
-  </div>;
+  </HydroLab>;
 }
 
 export default function LoadingLab({ mode = 'draft', initialBallast = 0 }) {

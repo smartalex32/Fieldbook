@@ -29,19 +29,17 @@
   outline-offset: 2px;
 }
 
-.mech-lab .lab-selects {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 13px;
-}
 
 .mech-lab .plot-label {
   fill: var(--text);
   font-size: 11px;
 }
 
-.mech-lab .compact-axes .wide-axis-tick {
-  display: none;
+/* Custom log-cycle tick labels thin out on narrow stages, matching the shared axes' compact layout. */
+@container (max-width: 499px) {
+  .mech-lab .wide-axis-tick {
+    display: none;
+  }
 }
 
 .extra-plot .plot-label {
@@ -97,7 +95,104 @@
   text-align: left;
 }
 
-.mech-lab .beam-schematic text,
-.mech-lab .mohr-plot text {
-  fill: var(--text);
+
+/* Benchtop layout: visuals, then controls, readouts, takeaway, notes and the exact table. */
+.mech-lab {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mech-controls {
+  display: grid;
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
+}
+
+.mech-controls > :is(.lab-segmented-field, .mech-wide) {
+  grid-column: 1 / -1;
+}
+
+.mech-controls .lab-caption {
+  margin: 0;
+}
+
+.mech-select {
+  align-content: start;
+}
+
+.mech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mech-dual .lab-stage-figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.mech-dual .lab-stage-plot {
+  flex: 1;
+  justify-content: center;
+}
+
+.mech-schematic {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.mech-schematic text {
+  font-variant-numeric: tabular-nums;
+}
+
+.mech-stage-foot {
+  padding: 0 0.6rem 0.6rem;
+}
+
+.mech-legend {
+  padding: 0 0.6rem 0.55rem;
+}
+
+.mech-stack {
+  display: grid;
+  min-width: 0;
+}
+
+.mech-stage-message {
+  margin: 0;
+  padding: 1.5rem 1rem;
+}
+
+.mech-takeaway {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--lab-primary-line, var(--line));
+  border-radius: var(--radius-lg, 10px);
+  background: var(--lab-primary-soft, var(--surface-muted));
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.mech-notes {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-axis, var(--line));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
+}
+
+.mech-notes:empty {
+  display: none;
+}
+
+.mech-notes .lab-caption {
+  margin: 0;
 }

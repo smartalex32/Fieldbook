@@ -1,11 +1,15 @@
 .characterization-lab { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 
-.characterization-controls,
-.characterization-pair {
+/* Controls sit below the visual stages and inherit the benchtop sliders and selects. */
+.characterization-controls {
   display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
 }
 
 .characterization-select {
@@ -25,9 +29,10 @@
   border: 1px solid var(--chart-axis);
   border-radius: 0.4rem;
   font: inherit;
+  text-overflow: ellipsis;
 }
 
-.characterization-lab :is(select, input, summary, .characterization-table) {
+.characterization-lab :is(select, input, summary, button, .characterization-table) {
   scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
 }
 
@@ -37,30 +42,61 @@
 }
 
 .characterization-lab :is(summary, input[type="range"]) { min-height: 2.75rem; }
-.characterization-lab summary { align-content: center; width: fit-content; cursor: pointer; }
+.characterization-lab summary {
+  align-content: center;
+  width: fit-content;
+  cursor: pointer;
+  font: 500 0.8rem/1.35 var(--mono);
+}
 .characterization-lab .lab-metrics dd { overflow-wrap: anywhere; }
 
-.characterization-table { max-width: 100%; overflow-x: auto; margin-block: 0.4rem; }
-.characterization-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.characterization-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.characterization-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
+.characterization-table thead th {
+  background: var(--surface-muted);
+  font: 500 0.7rem/1.35 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .characterization-table :is(th, td) {
-  padding: 0.35em 0.65em;
-  border-bottom: 1px solid var(--chart-axis);
+  padding: 0.4em 0.7em;
+  border-bottom: 1px solid var(--line);
 }
 .characterization-table td { font-variant-numeric: tabular-nums; }
 .characterization-table th[scope="row"] { overflow-wrap: anywhere; }
 .characterization-table td:last-child { min-width: 3.5ch; }
-.characterization-lab .evidence-record { border-inline-start: 3px solid var(--chart-primary); padding-inline-start: 0.65rem; }
-.characterization-lab .evidence-record :is(h3, p) { margin-block: 0.3em; }
+
 .characterization-lab .lab-caption { margin: 0; }
 .characterization-lab .characterization-status { margin: 0; }
-.characterization-plot { min-width: 0; display: grid; gap: 0.3rem; }
-.characterization-plot .axis-title { font-size: 14px; }
-.characterization-lab .characterization-schematic {
-  width: min(100%, 29rem);
-  display: block;
-  margin-inline: auto;
-  background: var(--plot);
+.characterization-note {
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-axis, var(--line));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
 }
+
+/* Stages, plots and drawings */
+.characterization-plot { min-width: 0; display: grid; gap: 0.3rem; }
+.characterization-legend { padding: 0.1rem 0.75rem 0.2rem; }
+.characterization-plot-caption { padding: 0 0.75rem 0.6rem; }
+.characterization-lab .extra-plot text.characterization-tag { font-family: var(--mono); }
+
+.characterization-lab .characterization-schematic {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.characterization-stage-foot { padding: 0 0.6rem 0.6rem; }
 
 .characterization-checkbox {
   display: flex;
@@ -69,3 +105,104 @@
   min-height: 2.75rem;
   min-width: 0;
 }
+
+/* Evidence record and dossier timeline */
+.characterization-lab .evidence-record { border-inline-start: 3px solid var(--chart-primary); padding-inline-start: 0.65rem; }
+.characterization-lab .evidence-record :is(h3, p) { margin-block: 0.3em; }
+
+.dossier-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--lab-plot, var(--plot));
+}
+
+.dossier-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 0.15rem 0.75rem;
+  padding: 0.45rem 0 0.45rem 1.35rem;
+  min-width: 0;
+}
+
+.dossier-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0.32rem;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--lab-axis, var(--line));
+}
+
+.dossier-timeline li:first-child::before { top: 0.9rem; }
+.dossier-timeline li:last-child::before { bottom: calc(100% - 0.9rem); }
+
+.dossier-timeline li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--lab-plot, var(--plot));
+  border: 2px solid var(--chart-primary);
+}
+
+.dossier-timeline li[data-state="locked"]::after { border-style: dashed; border-color: var(--lab-axis, var(--line)); }
+.dossier-timeline li[data-state="active"]::after { background: var(--chart-primary); }
+.dossier-timeline li[data-state="withheld"]::after { border-color: var(--chart-warning); border-style: dashed; }
+
+.dossier-time {
+  overflow-wrap: anywhere;
+  font: 600 0.78rem/1.4 var(--mono);
+  color: var(--lab-muted, var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-entry { min-width: 0; font-size: 0.86rem; line-height: 1.4; overflow-wrap: anywhere; }
+.dossier-entry strong { font-family: var(--mono); font-size: 0.8rem; }
+.dossier-timeline li[data-state="locked"] .dossier-entry { color: var(--lab-muted, var(--muted)); }
+.dossier-timeline li[data-state="active"] .dossier-entry strong { color: var(--chart-primary); }
+
+.dossier-gate {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--lab-plot, var(--plot));
+  font: 500 0.78rem/1.35 var(--mono);
+}
+
+.dossier-gate-track {
+  position: relative;
+  height: 0.9rem;
+  border-radius: 4px;
+  background: var(--lab-card, var(--surface-muted));
+  overflow: hidden;
+}
+
+.dossier-gate-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--chart-blue);
+  opacity: 0.75;
+}
+
+.dossier-gate-fill[data-pass="false"] { background: var(--chart-rose); }
+
+.dossier-gate-mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border-left: 3px dashed var(--chart-warning);
+}
+
+.dossier-gate-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.75rem; color: var(--lab-muted, var(--muted)); }

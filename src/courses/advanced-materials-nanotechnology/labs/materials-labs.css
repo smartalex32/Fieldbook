@@ -1,12 +1,18 @@
 .materials-lab {
   grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
+/* Controls sit directly below the visual stages and inherit the benchtop sliders and selects. */
 .materials-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem 1rem;
   min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
 }
 
 .materials-select {
@@ -26,9 +32,10 @@
   border: 1px solid var(--chart-axis);
   border-radius: 0.4rem;
   font-size: max(1rem, 16px);
+  text-overflow: ellipsis;
 }
 
-.materials-lab :is(select, input, summary, .materials-table) {
+.materials-lab :is(select, input, summary, button, .materials-table) {
   scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
 }
 
@@ -45,23 +52,43 @@
   align-content: center;
   width: fit-content;
   cursor: pointer;
+  font: 500 0.8rem/1.35 var(--mono);
+}
+
+.materials-scope {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-axis, var(--line));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
 }
 
 .materials-table {
   max-width: 100%;
   overflow-x: auto;
   margin-block: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .materials-table table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  font-size: 0.86rem;
+}
+
+.materials-table thead th {
+  background: var(--surface-muted);
+  font: 500 0.7rem/1.35 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .materials-table :is(th, td) {
-  padding: 0.35em 0.65em;
-  border-bottom: 1px solid var(--chart-axis);
+  padding: 0.4em 0.7em;
+  border-bottom: 1px solid var(--line);
 }
 
 .materials-table td {
@@ -72,16 +99,29 @@
   overflow-wrap: anywhere;
 }
 
-.materials-lab .square-plot {
-  width: min(100%, 24rem);
-  justify-self: center;
+/* Stages, schematics and plot annotations */
+.materials-schematic {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-inline: auto;
 }
 
-.materials-lab .axis-title {
-  font-size: 14px;
+.materials-legend {
+  padding: 0.15rem 0.75rem 0.7rem;
+}
+
+.materials-lab .extra-plot text.materials-tag {
+  font-family: var(--mono);
+}
+
+.materials-stage-foot {
+  padding: 0 0.6rem 0.6rem;
 }
 
 .materials-lab .materials-decision {
+  margin: 0;
   border-inline-start: 3px solid var(--chart-warning);
   padding-inline-start: 0.6rem;
 }

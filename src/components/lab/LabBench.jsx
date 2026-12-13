@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
 export function LabInstrument({ className, children }) {
@@ -7,6 +7,10 @@ export function LabInstrument({ className, children }) {
       {children}
     </div>
   );
+}
+
+export function StagePair({ children }) {
+  return <div className="lab-dual-stage lab-stage-pair">{children}</div>;
 }
 
 export function PlotStage({
@@ -126,6 +130,52 @@ export function ControlGroup({ title, children }) {
       <div className="lab-control-group-body">{children}</div>
     </fieldset>
   );
+}
+
+/** Playback clock that starts paused, so reset and reduced motion stay calm. */
+export function usePlayhead({ duration, rate = 1, step, loop = false, startAtEnd = false, initial = startAtEnd ? duration : 0, disabled = false }) {
+  const span = Math.max(duration, 1e-9);
+  const canAdvance = !disabled && duration > 0 && rate > 0;
+  const [time, setTime] = useState(initial);
+  const [playing, setPlaying] = useState(false);
+  const current = useRef(initial);
+  const set = value => {
+    current.current = value;
+    setTime(value);
+  };
+  if (playing && !canAdvance) setPlaying(false);
+  usePlayback({
+    playing: playing && canAdvance,
+    onTick: dt => {
+      let next = current.current + dt * rate;
+      if (next >= span) {
+        if (loop) next %= span;
+        else {
+          next = span;
+          setPlaying(false);
+        }
+      }
+      set(next);
+    },
+  });
+  return {
+    time: Math.min(time, span),
+    disabled: !canAdvance,
+    playing,
+    toggle: () => {
+      if (!playing && !loop && current.current >= span) set(0);
+      setPlaying(value => !value);
+    },
+    step: () => {
+      setPlaying(false);
+      const next = (current.current >= span ? 0 : current.current) + (step ?? span / 20);
+      set(loop ? next % span : Math.min(span, next));
+    },
+    reset: () => {
+      setPlaying(false);
+      set(0);
+    },
+  };
 }
 
 export function ChipToggle({ label, checked, onChange, disabled = false }) {

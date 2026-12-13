@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { denserWater, freshwater, panelDefaults, pressurePanel } from './models.js';
-import { Arrow, Curve, degrees, ExactValues, fixed, ink, Label, Limits, Metrics, Plot, Scope, Schematic, Select, Slider, unit } from './views.jsx';
+import {
+  Arrow, Controls, Curve, degrees, ExactValues, fixed, HydroLab, ink, Label, Limits, Metrics, Plot, PlotStage, Scope, Schematic, Select, Slider, Takeaway, unit,
+} from './views.jsx';
 
 const liquidOptions = [
   [freshwater, 'Fresh water · 1,000 kg/m³'],
@@ -28,9 +30,15 @@ function PressurePrism({ topDepth, height, inclination, result }) {
   const centroid = along(height / 2);
   const pressurePoint = along(result.pressureAlongFace ?? 0);
   const arrowLength = 43;
+  // Depth ruler at the drawing scale, labelled every 1, 2 or 3 m so labels never crowd.
+  const rulerDepths = Array.from({ length: Math.floor(142 / scale) + 1 }, (_, d) => d);
+  const labelStep = scale >= 22 ? 1 : scale >= 11 ? 2 : 3;
   return <Schematic label={hasResultant ? 'Flat panel with arrows normal to the face, an open square at its area centroid and a diamond at the centre of pressure' : 'Flat panel with zero length and no resultant force'}>
     <path d="M18 40H322" stroke={ink.water} strokeWidth="2" />
-    <Label x="18" y="30">Water surface</Label>
+    <path d={'M46 40V182' + rulerDepths.map(d => 'M41 ' + (40 + scale * d) + 'h10').join('')} stroke={ink.hull} strokeWidth="1.2" fill="none" />
+    {rulerDepths.filter(d => d > 0 && d % labelStep === 0).map(d => (
+      <Label key={d} x="37" y={40 + scale * d + 5} textAnchor="end" style={{ fontSize: 13 }}>{d + ' m'}</Label>
+    ))}
     {hasResultant && <polygon points={[top, bottom, tip(height, result.bottomPressure), tip(0, result.topPressure)]
       .map(point => point.join(',')).join(' ')} fill={ink.pressure} fillOpacity=".16" stroke={ink.pressure} strokeDasharray="5 3" />}
     {hasResultant && [0, 0.25, 0.5, 0.75, 1].map(fraction => {
@@ -65,32 +73,39 @@ export default function PressureLab() {
     return [depth, point.pressureDepth - point.centroidDepth];
   });
   const value = n => n === null ? 'No resultant' : fixed(n, 4);
-  return <div className="extra-lab hydro-lab">
+  const hasForce = result.force > 0;
+  return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> Uniform density and a 1 m wide plate. The pressure prism is a static calculation for teaching calculations on plane surfaces.</Scope>
-    <div className="lab-controls">
+    <div className="hydro-visuals">
+      <PlotStage formula="p = ρ g h" status={'F ' + fixed(result.force / 1000, 2) + ' kN'} tone={hasForce ? 'primary' : 'signal'}>
+        <PressurePrism {...settings} result={result} />
+      </PlotStage>
+      {hasForce && <PlotStage formula="y_P − y_C = I / (A y_C)" status={'OFFSET ' + fixed(offset, 3) + ' m'}>
+        <Plot label="Centre of pressure offset decreases with top-edge depth"
+          xLabel="Top-edge depth (m)" yLabel="Pressure centre offset (m)" xDomain={[0, 6]} yDomain={[0, 0.55]}
+          xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.1, 0.2, 0.3, 0.4, 0.5]}>
+          {(x, y, top, bottom) => <>
+            <line x1={x(topDepth)} x2={x(topDepth)} y1={top} y2={bottom} stroke={ink.text} strokeOpacity="0.45" strokeDasharray="4 3" />
+            <Curve points={offsets} x={x} y={y} stroke={ink.model} dash="6 4" width={2.4} />
+            <circle cx={x(topDepth)} cy={y(offset)} r="5" fill={ink.model} stroke="var(--plot)" strokeWidth="2" />
+          </>}
+        </Plot>
+      </PlotStage>}
+    </div>
+    <Controls>
       <Slider name="Top-edge depth" value={topDepth} onChange={setTopDepth} min={0} max={6} step={0.25} format={unit('m')} />
       <Slider name="Length along panel" value={height} onChange={setHeight} min={0} max={3} step={0.25} format={unit('m')} />
       <Slider name="Tilt from horizontal" value={inclination} onChange={setInclination} min={30} max={90} step={5} format={degrees} />
       <Select name="Model liquid" value={density} onChange={value => setDensity(Number(value))} options={liquidOptions} />
-    </div>
-    <div className="hydro-visuals">
-      <PressurePrism {...settings} result={result} />
-      {result.force > 0 && <Plot label="Centre of pressure offset decreases with top-edge depth"
-        xLabel="Top-edge depth (m)" yLabel="Vertical offset (m)" xDomain={[0, 6]} yDomain={[0, 0.55]}
-        xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.1, 0.3, 0.5]}>
-        {(x, y) => <>
-          <Curve points={offsets} x={x} y={y} stroke={ink.model} dash="6 4" />
-          <circle cx={x(topDepth)} cy={y(offset)} r="4" fill={ink.model} stroke="var(--plot)" />
-        </>}
-      </Plot>}
-    </div>
+    </Controls>
     <Metrics items={[
       ['Top gauge pressure', fixed(result.topPressure / 1000, 2) + ' kPa'],
       ['Bottom gauge pressure', fixed(result.bottomPressure / 1000, 2) + ' kPa'],
       ['Resultant force', fixed(result.force / 1000, 2) + ' kN'],
       ['Centre of pressure depth', result.pressureDepth === null ? 'No resultant' : fixed(result.pressureDepth, 3) + ' m'],
     ]} />
-    <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
+    <Takeaway>Pressure grows in a straight line with depth, so the arrows lengthen down the panel. The force acts at the diamond, below the area centre, because the deep part pushes harder. Lower the whole panel and the pressures become more even, so the diamond moves towards the square.</Takeaway>
+    <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The ruler gives depth below the surface at the drawing scale. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
     <ExactValues title="Inspect pressure and hinge values" columns={['Quantity', 'Value', 'Unit']} rows={[
       ...(result.centroidDepth === null ? [] : [['Area centre depth', fixed(result.centroidDepth, 4), 'm']]),
       ['Pressure centre depth', value(result.pressureDepth), 'm'],
@@ -98,5 +113,5 @@ export default function PressureLab() {
       ['Pressure centre offset below area centre', value(offset), 'm'],
       ['Hinge moment about top edge', fixed(result.moment / 1000, 4), 'kN·m'],
     ]} />
-  </div>;
+  </HydroLab>;
 }

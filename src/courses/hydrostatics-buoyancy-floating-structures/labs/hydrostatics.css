@@ -56,20 +56,85 @@
   min-width: 0;
 }
 
-@container (min-width: 780px) {
+@container (min-width: 680px) {
   .hydro-visuals {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
   }
+}
+
+.hydro-lab {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.hydro-schematic {
+  margin: 0;
+  min-width: 0;
+}
+
+.hydro-schematic > svg {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin-inline: auto;
 }
 
 .hydro-schematic .hydro-svg-label {
   fill: var(--text);
+  font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 650;
 }
 
-.hydro-static-caption {
-  fill: var(--text);
-  font-family: var(--mono);
-  font-weight: 650;
+.hydro-controls {
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--surface-muted);
+}
+
+.hydro-takeaway {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--lab-wave, var(--chart-blue));
+  background: color-mix(in srgb, var(--surface-muted) 60%, transparent);
+  border-radius: 0 6px 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.hydro-stage-foot {
+  padding: 0 0.6rem 0.6rem;
+}
+
+.hydro-visuals .lab-stage-figure {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.hydro-visuals .lab-stage-plot {
+  flex: 1;
+  justify-content: center;
+}
+
+.hydro-lab .extra-plot.fit-axes text {
+  font-size: 12px;
+}
+
+.hydro-lab .extra-plot.fit-axes .axis-title {
+  font-size: 13px;
+}
+
+.hydro-lab .extra-plot.fit-axes .axis-unit {
+  font-size: 12.5px;
+}
+
+.hydro-key {
+  margin: 0;
+  padding: 0.15rem 0.75rem 0.7rem;
+  color: var(--lab-muted, var(--muted));
+  font: 500 0.75rem/1.4 var(--mono);
+  overflow-wrap: anywhere;
 }
