@@ -105,9 +105,15 @@ test('advancing completes lessons and passing the unit assessment reveals the ne
 });
 
 test('keyboard keeps a definition visible when late content moves the focused term', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 760 });
+  const viewport = { width: 320, height: 760 };
+  await page.setViewportSize(viewport);
   await page.goto('/#course/computer-networking/network-paths');
   const term = page.locator('#concepts article .definition-term').first();
+  // Let the real lesson finish loading before injecting the two layout shifts.
+  const lab = page.getByRole('region', { name: 'Trace a packet across two networks' });
+  await expect(lab.getByRole('button', { name: 'Next step' })).toBeVisible();
+  await term.waitFor();
+  await page.evaluate(() => document.fonts.ready);
   await term.scrollIntoViewIfNeeded();
   await term.focus();
   await expect(term).toBeInViewport();
@@ -129,6 +135,7 @@ test('keyboard keeps a definition visible when late content moves the focused te
   });
   await page.keyboard.press('Enter');
   await expect(term).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#concepts .lesson-intuition')).toHaveCSS('min-height', viewport.height * 4 + 'px');
   const tooltip = page.getByRole('tooltip');
   await expect(tooltip).toBeVisible();
   await expect(term).toBeInViewport();
