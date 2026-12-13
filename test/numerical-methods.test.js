@@ -153,6 +153,10 @@ test('difference truncation has the expected orders and finite sample precision 
   close(coarse.centralError / fine.centralError, 4, 0.001);
   assert.equal(differenceErrors(1e-9, true).central, 0);
   assert.ok(differenceErrors(1e-9, false).centralError < 1e-6);
+  const partial = differenceErrors(1e-16, false);
+  assert.equal(partial.right, 1);
+  assert.ok(partial.left < 1 && partial.central > 0);
+  assert.equal(partial.forward, 0);
   assert.equal(differenceErrors(1e-18, false).forwardError, 1);
   assert.equal(Math.fround(2 ** 24 + 1), 2 ** 24);
 });
@@ -196,4 +200,17 @@ test('diffusion matches the analytic discrete sine mode and exposes an unstable 
   close(unstable.mu, 0.55);
   assert.ok(unstable.error > 8);
   assert.ok(unstable.profile.some(({ value }) => value < 0));
+});
+
+test('the continuous rod references include the short wave and obey both fixed ends', () => {
+  const rod = diffuseRod(8, true);
+  for (const x of [0, 1]) {
+    assert.equal(rod.initialAt(x), 0);
+    assert.equal(rod.exactAt(x), 0);
+  }
+  const x = 1 / 14;
+  close(rod.initialAt(x), Math.sin(Math.PI * x) + 0.0001);
+  const exponent = -0.01 * Math.PI ** 2 * 3.4375;
+  close(rod.exactAt(x), Math.sin(Math.PI * x) * Math.exp(exponent) + 0.0001 * Math.exp(49 * exponent));
+  for (const node of rod.profile) close(rod.exactAt(node.x), node.exact);
 });

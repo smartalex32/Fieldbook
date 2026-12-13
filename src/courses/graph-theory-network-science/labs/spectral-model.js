@@ -15,9 +15,14 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
     const edges = nodes.slice(1).map((node, i) => [nodes[i], node]);
     if (family === 'cycle' && n > 2) edges.push([nodes[n - 1], nodes[0]]);
     const positions = Object.fromEntries(nodes.map((node, i) => {
-      if (family === 'path') return [node, [40 + (480 * i) / (n - 1), 130]];
+      if (family === 'path') {
+        // Fold the longest paths once so neighbouring labels stay separate.
+        const across = n <= 9 ? n : n / 2;
+        const col = i < across ? i : n - 1 - i;
+        return [node, [40 + 480 * col / (across - 1), n <= 9 ? 130 : i < across ? 70 : 190]];
+      }
       const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      return [node, [280 + 190 * Math.cos(angle), 130 + 100 * Math.sin(angle)]];
+      return [node, [280 + 190 * Math.cos(angle), 130 + 118 * Math.sin(angle)]];
     }));
     return { ...makeGraph(nodes, edges), positions, planted: Object.fromEntries(nodes.map((node, i) => [node, i < n / 2 ? 0 : 1])) };
   }
@@ -28,7 +33,7 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
   const planted = {};
   const positions = {};
   for (let b = 0; b < blocks; b++) {
-    const centre = blocks === 2 ? [b === 0 ? 150 : 410, 130] : [[110, 170], [280, 70], [450, 170]][b];
+    const centre = blocks === 2 ? [b === 0 ? 150 : 410, 130] : [[100, 178], [280, 82], [460, 178]][b];
     for (let i = 0; i < k; i++) {
       const name = String.fromCharCode(65 + b) + (i + 1);
       nodes.push(name);

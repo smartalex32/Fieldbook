@@ -121,7 +121,8 @@ export function layoutPositions(graph, layout, scores) {
     const ordered = rank(scores);
     const top = ordered[0][1] || 1;
     return Object.fromEntries(ordered.map(([node, value], i) => {
-      const radius = 20 + 95 * (1 - value / top);
+      // Reserve room for tied leaders, even with nine equally ranked vertices.
+      const radius = 78 + 32 * (1 - value / top);
       const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
       return [node, [280 + radius * 2 * Math.cos(angle), 130 + radius * Math.sin(angle)]];
     }));

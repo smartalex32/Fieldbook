@@ -1,28 +1,30 @@
 import React, { useState } from 'react';
-import { Axes, color, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { evaluateMix } from './linear-model.js';
+import { Axes, color, Slider } from '../../../components/lab/PlotKit.jsx';
+import { ControlGroup } from '../../../components/lab/LabBench.jsx';
+import { bindingRows, evaluateMix, largestTotal, regionShape } from './linear-model.js';
+import { Arrow, OptLab, Tag, clipLine, num, plotLabels } from './OptLab.jsx';
 
 const domain = [0, 8];
 const ticks = [0, 2, 4, 6, 8];
-const decimal = value => Number(value.toFixed(3)).toString();
+const point = ([x, y]) => `(${num(x)}, ${num(y)})`;
+const signed = value => (value > 1e-9 ? '+' : '') + num(value);
 
-const lineStyles = {
-  operator: { label: 'Operator (solid)', tone: color.blue, dash: '' },
-  instrument: { label: 'Instrument (dashed)', tone: color.teal, dash: '7 4' },
-  minimum: { label: 'Minimum total (dotted)', tone: color.amber, dash: '2 4' },
-  'repair-limit': { label: 'Repair limit (dash-dot)', tone: color.muted, dash: '9 3 2 3' },
-  objective: { label: 'Best score (long dash)', tone: 'var(--text)', dash: '12 5' },
+const rowStyles = {
+  operator: { name: 'Operator', legend: 'Operator 2x + y ≤ 8 (solid)', tone: color.blue, dash: undefined, pattern: undefined },
+  instrument: { name: 'Instrument', legend: 'Instrument x + 2y ≤ c (dashed)', tone: color.teal, dash: '7 4', pattern: 'dashed' },
+  minimum: { name: 'Minimum', legend: 'Minimum x + y ≥ m (dotted)', tone: color.amber, dash: '2 4', pattern: 'dotted' },
+  'repair-limit': { name: 'Repair cap', legend: 'Repair cap y ≤ r (dash-dot)', tone: color.muted, dash: '9 3 2 3', pattern: 'dashdot' },
 };
 
-// Keep the intersections of the equality line with the plot's four edges.
-function boundary({ a, b, limit }) {
-  const [min, max] = domain;
-  const atXEdges = b === 0 ? [] : domain.map(x => [x, (limit - a * x) / b]);
-  const atYEdges = a === 0 ? [] : domain.map(y => [(limit - b * y) / a, y]);
-  return [
-    ...atXEdges,
-    ...atYEdges,
-  ].filter(([x, y]) => min <= x && x <= max && min <= y && y <= max);
+const shapeStatus = {
+  empty: ['Empty · no feasible mix', 'danger'],
+  point: ['Single feasible point', 'signal'],
+  segment: ['Feasible segment · no area', 'signal'],
+};
+
+function names(ids) {
+  const words = ids.map(id => rowStyles[id]?.name ?? id);
+  return words.length > 2 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words.join(' and ');
 }
 
 export default function FeasibleRegion({ initialCapacity = 8 }) {
@@ -30,40 +32,150 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
   const [minimum, setMinimum] = useState(0);
   const [maxRepairs, setMaxRepairs] = useState(8);
   const [inspectionValue, setInspectionValue] = useState(3);
-  const { rows, objective, vertices, maximizers, score } = evaluateMix({ capacity, minimum, maxRepairs, inspectionValue });
-  const chartRows = rows.filter(({ id }) => Object.hasOwn(lineStyles, id));
-  if (score !== null) chartRows.push({ ...objective, limit: score });
-  const boundaries = chartRows.map(row => ({ ...lineStyles[row.id], points: boundary(row) }));
+  const inputs = { capacity, minimum, maxRepairs, inspectionValue };
+  const { rows, vertices, maximizers, score } = evaluateMix(inputs);
+  const shape = regionShape(vertices);
+  const edge = maximizers.length > 1;
+  const binding = maximizers.length === 1 ? bindingRows(rows, maximizers[0]) : [];
+  const instrumentSlack = maximizers.length
+    ? Math.min(...maximizers.map(([x, y]) => capacity - x - 2 * y))
+    : null;
+  const scoreAt = hours => evaluateMix({ ...inputs, capacity: hours }).score;
+  const lower = score === null || capacity === 0 ? null : scoreAt(capacity - 1);
+  const upper = score === null ? null : scoreAt(capacity + 1);
+  const marginal = [lower === null ? '—' : signed(lower - score), upper === null ? '—' : signed(upper - score)];
+  const capacityOnly = evaluateMix({ ...inputs, minimum: 0 }).vertices;
+  const maximumTotal = largestTotal({ capacity, maxRepairs });
 
-  return <div className="extra-lab">
-    <div className="lab-controls">
-      <Slider name="Instrument capacity (h)" min={0} max={18} value={capacity} onChange={setCapacity} />
-      <Slider name="Minimum total (batches)" min={0} max={8} step={0.25} value={minimum} onChange={setMinimum} />
-      <Slider name="Maximum repairs (batches)" min={0} max={8} step={0.5} value={maxRepairs} onChange={setMaxRepairs} />
-      <Slider name="Value of one inspection batch" min={1} max={6} step={0.5} value={inspectionValue} onChange={setInspectionValue} />
-    </div>
-    <Axes square label="Feasible mix, resource constraints and best objective contour"
-      xLabel="Inspections (batches)" yLabel="Repairs (batches)"
-      xDomain={domain} yDomain={domain} xTicks={ticks} yTicks={ticks}>
-      {(x, y) => {
-        const points = values => values.map(([a, b]) => `${x(a)},${y(b)}`).join(' ');
+  const drawn = rows.filter(({ id }) => id in rowStyles)
+    .filter(({ id }) => (id !== 'minimum' || minimum > 0) && (id !== 'repair-limit' || maxRepairs < 8));
+  const contour = score === null ? null : clipLine(inspectionValue, 2, score, domain, domain);
+
+  let status = edge ? `Optimal edge · score ${num(score)}` : `Unique optimum · score ${num(score ?? 0)}`;
+  let tone = edge ? 'signal' : 'success';
+  if (shape in shapeStatus) {
+    const [label, shapeTone] = shapeStatus[shape];
+    status = shape === 'empty' ? label : `${label} · score ${num(score)}`;
+    tone = shapeTone;
+  }
+
+  let finding;
+  if (shape === 'empty') {
+    finding = `No mix meets every row. The capacity rows allow a total of at most ${num(maximumTotal)} batches`
+      + (maxRepairs >= 8 && capacity <= 16 && capacity >= 4 ? ` (add them: 3x + 3y ≤ 8 + ${capacity})` : '')
+      + `, but the minimum asks for ${num(minimum)}. An empty set has no optimum.`;
+  } else {
+    const where = shape === 'point'
+      ? `Only one mix, ${point(vertices[0])}, meets every row. The region has no area but is still feasible.`
+      : shape === 'segment'
+        ? `The feasible mixes form a line from ${point(vertices[0])} to ${point(vertices[1])}. It has no area, yet every point on it is feasible.`
+        : '';
+    const best = edge
+      ? `Every point on the edge from ${point(maximizers[0])} to ${point(maximizers[1])} scores ${num(score)}, because the score contour lies along ${names(bindingRows(rows, maximizers[0]).filter(id => bindingRows(rows, maximizers[1]).includes(id)))}. The entire edge is optimal.`
+      : `The best score, ${num(score)}, is at ${point(maximizers[0])}${binding.length ? `, where ${names(binding)} ${binding.length > 1 ? 'are' : 'is'} binding` : ''}. Moving along the arrow raises the score but leaves the region.`;
+    const degenerate = binding.length > 2
+      ? ` ${binding.length} constraints bind at this vertex. Compare the changes on each side separately.`
+      : '';
+    const slack = instrumentSlack > 1e-7
+      ? ` At least ${num(instrumentSlack)} instrument hours remain unused at every optimum.`
+      : edge ? ' The instrument limit meets the optimal edge.' : '';
+    const reduction = lower !== null
+      ? ` One hour less changes the score by ${marginal[0]}.`
+      : capacity > 0 ? ' One hour less leaves no feasible mix.' : '';
+    const hours = `${slack}${reduction} One more instrument hour changes the score by ${marginal[1]}.`;
+    finding = `${where} ${best}${degenerate}${hours}`.trim();
+  }
+
+  return <OptLab
+    formula={`max ${num(inspectionValue)}x + 2y · x + 2y ≤ ${capacity} h`}
+    status={status} tone={tone}
+    caption="x inspections, y repairs (batches) · equal scales"
+    legend={[
+      ['Feasible mixes', color.lime, 'band'],
+      ...drawn.map(({ id }) => [rowStyles[id].legend, rowStyles[id].tone, rowStyles[id].pattern]),
+      ...(contour ? [['Best score contour (long dash)', 'var(--text)', 'dashdot']] : []),
+      ...(edge ? [['Optimal edge (thick)', color.amber]] : []),
+      ...(shape === 'empty' ? [['Capacity rows only (outline)', color.muted, 'dotted']] : []),
+    ]}
+    finding={finding}
+    controls={<>
+      <ControlGroup title="Constraint rows">
+        <Slider name="Instrument capacity (h)" min={0} max={18} value={capacity} onChange={setCapacity} />
+        <Slider name="Minimum total (batches)" min={0} max={8} step={0.25} value={minimum} onChange={setMinimum} />
+        <Slider name="Maximum repairs (batches)" min={0} max={8} step={0.5} value={maxRepairs} onChange={setMaxRepairs} />
+      </ControlGroup>
+      <ControlGroup title="Objective">
+        <Slider name="Value of one inspection batch" min={1} max={6} step={0.5} value={inspectionValue} onChange={setInspectionValue} />
+      </ControlGroup>
+    </>}
+    metrics={[
+      ['Status', score === null ? 'Infeasible' : 'Optimal by vertices', score === null ? 'danger' : undefined],
+      ['Feasible set', shape === 'polygon' ? `Area, ${vertices.length} vertices` : shape === 'segment' ? 'Segment, 2 end points' : shape === 'point' ? 'Single point' : 'Empty', shape === 'empty' ? 'danger' : undefined],
+      ['Best score (points)', score === null ? '—' : num(score)],
+      ['Best vertices', maximizers.length ? maximizers.map(point).join(' and ') : '—', edge ? 'signal' : undefined],
+      ['Binding rows', maximizers.length === 1 ? names(binding) || 'Sign rows only' : edge ? 'Tie along an edge' : '—'],
+      ['Score change for −1 h / +1 h instrument', score === null ? '—' : `${marginal[0]} / ${marginal[1]}`],
+    ]}>
+    <Axes square fitContainer label={`Feasible mix and best score contour. ${status}.`}
+      xLabel="Inspections x (batches)" yUnit="Repairs y (batches)"
+      xDomain={domain} yDomain={domain} xTicks={ticks} compactXTicks={ticks} yTicks={ticks}>
+      {(x, y, top, bottom, left, right) => {
+        const toPoints = values => values.map(([a, b]) => `${x(a)},${y(b)}`).join(' ');
+        const optimum = maximizers.length
+          ? [maximizers.reduce((sum, [a]) => sum + a, 0) / maximizers.length, maximizers.reduce((sum, [, b]) => sum + b, 0) / maximizers.length]
+          : null;
+        const direction = Math.hypot(inspectionValue, 2);
+        const [ux, uy] = [inspectionValue / direction, -2 / direction];
+        // Draw the improving direction at the optimum when it fits; otherwise show it in the empty top-right corner.
+        const room = optimum ? Math.min(46, (y(optimum[1]) - top - 8) / -uy, (right - 30 - x(optimum[0])) / ux) : 0;
+        const arrowStart = room >= 24 ? [x(optimum[0]), y(optimum[1])] : [right - 96, top + 66];
+        const arrowLength = room >= 24 ? room : 40;
+        const arrowEnd = [arrowStart[0] + arrowLength * ux, arrowStart[1] + arrowLength * uy];
+        const place = plotLabels(left, right, top, bottom, maximizers.map(([a, b]) => [x(a), y(b)]));
+        const message = shape === 'empty' ? 'Empty set' : shape === 'point' ? 'Only one feasible point'
+          : shape === 'segment' ? 'Feasible segment' : null;
+        const messageLabel = message && place(message, [[x(4.6), y(7.2)], [x(4), y(7)]]);
+        const rowLabels = drawn.flatMap(row => {
+          const line = clipLine(row.a, row.b, row.limit, domain, domain);
+          if (!line) return [];
+          const style = rowStyles[row.id];
+          const [[a, b], [c, d]] = line;
+          const candidates = [
+            [(x(a) + x(c)) / 2 + 8, (y(b) + y(d)) / 2 + 4, 'start'],
+            [x(a) + 5, y(b) - 7, 'start'], [x(c) - 4, y(d) - 8, 'end'],
+            [x(a) + 5, y(b) + 17, 'start'], [x(c) - 4, y(d) + 17, 'end'],
+          ];
+          if (row.id === 'operator') candidates.unshift([x(1.25) + 8, y(5.5), 'start']);
+          if (row.id === 'instrument' && row.limit >= 7.1) candidates.unshift([x(7.1) + 8, y((row.limit - 7.1) / 2) - 9, 'end']);
+          return [{ id: row.id, line, ...style, label: place(style.name, candidates) }];
+        });
+        const [ax, ay] = arrowEnd;
+        const scoreLabel = place('score ↑', [[ax + 6, ay + 4, 'start'], [ax, ay - 8], [ax, ay + 18], [ax - 6, ay + 4, 'end']]);
         return <>
-          {vertices.length > 1 && <polygon points={points(vertices)} fill={color.lime}
-            fillOpacity="0.17" stroke={color.lime} strokeWidth="3" />}
-          {boundaries.map(({ label, points: line, tone, dash }) => <polyline key={label}
-            points={points(line)} fill="none" stroke={tone} strokeDasharray={dash} strokeWidth="1.5" />)}
-          {vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="2.5" fill={color.lime} />)}
-          {maximizers.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="5"
-            stroke="var(--text)" strokeWidth="1.5" fill={color.lime} />)}
+          {shape === 'empty' && capacityOnly.length > 2 && <polygon points={toPoints(capacityOnly)} fill="none"
+            stroke={color.muted} strokeWidth="1.5" strokeDasharray="2 4" />}
+          {shape === 'polygon' && <polygon points={toPoints(vertices)} fill={color.lime} fillOpacity="0.2"
+            stroke={color.lime} strokeWidth="2.5" strokeLinejoin="round" />}
+          {rowLabels.map(({ id, line, tone, dash, name, label }) => <g key={id}>
+            <line x1={x(line[0][0])} y1={y(line[0][1])} x2={x(line[1][0])} y2={y(line[1][1])}
+              stroke={tone} strokeWidth="2" strokeDasharray={dash} />
+            {label && <Tag {...label} tone={tone} size={11.5}>{name}</Tag>}
+          </g>)}
+          {contour && <line x1={x(contour[0][0])} y1={y(contour[0][1])} x2={x(contour[1][0])} y2={y(contour[1][1])}
+            stroke="var(--text)" strokeWidth="1.6" strokeDasharray="12 5" />}
+          {shape === 'segment' && <polyline points={toPoints(vertices)} stroke={color.lime} strokeWidth="6" strokeLinecap="round" />}
+          {shape !== 'empty' && vertices.map(([a, b]) => <circle key={`${a},${b}`} cx={x(a)} cy={y(b)} r="3" fill={color.lime} />)}
+          {edge && <line x1={x(maximizers[0][0])} y1={y(maximizers[0][1])} x2={x(maximizers[1][0])} y2={y(maximizers[1][1])}
+            stroke={color.amber} strokeWidth="7" strokeLinecap="round" opacity="0.85" />}
+          {maximizers.map(([a, b]) => <circle key={`best-${a},${b}`} cx={x(a)} cy={y(b)} r="6"
+            stroke="var(--text)" strokeWidth="2" fill={color.lime} />)}
+          {optimum && <>
+            <Arrow x1={arrowStart[0]} y1={arrowStart[1]} x2={arrowEnd[0]} y2={arrowEnd[1]} color="var(--text)" width={1.8} />
+            {scoreLabel && <Tag {...scoreLabel} size={11.5}>score ↑</Tag>}
+          </>}
+          {messageLabel && <Tag {...messageLabel} tone={shape === 'empty' ? color.rose : color.lime} size={13}>{message}</Tag>}
         </>;
       }}
     </Axes>
-    <Legend items={[['Feasible region and vertices', color.lime], ...boundaries.map(({ label, tone }) => [label, tone])]} />
-    <Metrics items={[
-      ['Status', score === null ? 'Infeasible' : 'Optimal by vertices'],
-      ['Feasible vertices', vertices.length],
-      ['Best score (points)', score === null ? '—' : decimal(score)],
-      ['Best vertices', maximizers.length ? maximizers.map(point => `(${point.map(decimal).join(', ')})`).join(' and ') : '—'],
-    ]} />
-  </div>;
+  </OptLab>;
 }

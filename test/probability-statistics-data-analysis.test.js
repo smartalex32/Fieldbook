@@ -5,7 +5,7 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/probability-statistics-data-analysis/course.js';
 import {
-  alertOutcomes, baseline, binomialMasses, fitLine, proportionStandardError,
+  alertOutcomes, baseline, binomialMasses, calibrationInfluence, fitLine, proportionStandardError,
 } from '../src/courses/probability-statistics-data-analysis/labs/models.js';
 
 const { resolveRoute, courses: [indexed] } = createCatalog([course]);
@@ -144,4 +144,20 @@ test('capstone’s keyed bounds follow from the supplied pilot and rule', () => 
   assert.ok(keyed('audit-bound').includes((100 * upper).toFixed(2) + '%'));
   assert.ok(mean - margin < 4 && upper > 0.05);
   assert.match(keyed('adoption'), /^Defer adoption/);
+});
+
+test('an added point at the mean shifts only the intercept and leverage explains the residual', () => {
+  const centre = calibrationInfluence(3, 5);
+  near(centre.leverage, 1 / 6);
+  near(centre.slopeChange, 0);
+  near(centre.residual, 25 / 6);
+  for (const load of [2, 3, 5, 10]) {
+    for (const offset of [-5, 0, 5, 7]) {
+      const { leverage, residual, slopeChange } = calibrationInfluence(load, offset);
+      near(residual, offset * (1 - leverage));
+      if (!offset) near(slopeChange, 0);
+    }
+  }
+  const far = calibrationInfluence(10, 5);
+  assert.ok(far.residual < centre.residual && far.slopeChange > 0);
 });

@@ -1,12 +1,19 @@
-import React, { useMemo, useState } from 'react';
-import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import React, { useMemo, useRef, useState } from 'react';
+import { LabInstrument, PlotStage, StagePair, PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
+import { Axes, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { degrees, format } from './graph-core.js';
 import { orderParameter, processFixtures, processModes, processSeries } from './process-model.js';
-import { ChartLines, DataTable, GraphView, Select, Toggle } from './lab-kit.jsx';
+import { ChartLines, DataTable, GraphView, Select, Toggle, tones } from './lab-kit.jsx';
 
 const steps = 24;
 const sirLabels = ['Susceptible', 'Infectious', 'Recovered'];
-const sirShapes = [0, 2, 1];
+const keys = {
+  walk: 'A full ring represents probability one. The table compares each vertex with its stationary weight.',
+  consensus: 'Each ring runs from 10 to 14 °C. Watch the readings approach their common mean.',
+  sir: 'Circles are susceptible, squares are infectious and diamonds are recovered. Letters identify vertices.',
+  cascade: 'Squares are active and circles are waiting. Count active neighbours before advancing one step.',
+  synchrony: 'The dot marks phase, measured anticlockwise from the right. Alignment raises the order parameter.',
+};
 const percent = value => `${Math.round(value * 100)}%`;
 const stateCount = (values, state) => values.filter(value => value === state).length;
 const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -24,6 +31,20 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
   const [mode, setMode] = useState(initialMode);
   const [id, setFixture] = useState(initialFixture);
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const elapsed = useRef(0);
+  function seek(nextStep) {
+    setPlaying(false);
+    elapsed.current = 0;
+    setStep(nextStep);
+  }
+  usePlayback({ playing, onTick: seconds => {
+    elapsed.current += seconds;
+    if (elapsed.current < 0.5) return;
+    elapsed.current -= 0.5;
+    if (step + 1 >= steps) seek(steps);
+    else setStep(step + 1);
+  } });
   const [lazy, setLazy] = useState(false);
   const [infection, setInfection] = useState(0.45);
   const [seed, setSeed] = useState(4);
@@ -37,22 +58,36 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
   const values = history[step];
   const degree = Object.values(degrees(fixture)).map(entry => entry.total);
   const degreeMomentRatio = degree.reduce((sum, k) => sum + k * k, 0) / degree.reduce((sum, k) => sum + k, 0);
-  const graphGroups = Object.fromEntries(fixture.nodes.map((node, i) => [node,
-    mode === 'sir' ? sirShapes[values[i]] : mode === 'cascade' ? values[i] : undefined]));
-  const graphLabels = Object.fromEntries(fixture.nodes.map((node, i) => [node,
-    mode === 'sir' ? `${node} ${sirLabels[values[i]][0]}` : mode === 'cascade' ? `${node}${values[i] ? ' ✓' : ''}` : node]));
+  const discrete = mode === 'sir' || mode === 'cascade';
+  const byVertex = Object.fromEntries(fixture.nodes.map((node, i) => [node, values[i]]));
   const stateLabel = {
     walk: 'Probability', consensus: 'Reading (°C)', sir: 'State', cascade: 'Status', synchrony: 'Phase (radians)',
   }[mode];
   const viewValue = value => mode === 'sir' ? sirLabels[value] : mode === 'cascade' ? (value ? 'Active' : 'Waiting') : format(value, 4);
   const series = processReadouts(mode, history, stationary);
 
-  return <div className="graph-lab">
-    <div className="graph-controls">
-      <Select name="Process" value={mode} onChange={value => { setStep(0); setMode(value); }} options={Object.entries(processModes)} />
-      <Select name="Fixture" value={id} onChange={value => { setStep(0); setFixture(value); }}
-        options={processFixtures.map(entry => [entry.id, entry.name])} />
-      <Slider name="Time step (updates)" min={0} max={steps} value={step} onChange={setStep} />
+  return <LabInstrument className="graph-lab">
+    <StagePair>
+      <PlotStage formula={mode === 'sir' ? 'SIR' : processModes[mode]} status={'Step ' + step + ' / ' + steps}
+        captionLeft={keys[mode]}>
+        <GraphView label={`${fixture.name} at step ${step}. Vertex readings are available in the table.`}
+          nodes={fixture.nodes} positions={fixture.positions} edges={fixture.edges}
+          group={discrete ? byVertex : {}} overlay={node => discrete ? null : <Reading mode={mode} value={byVertex[node]} />} />
+      </PlotStage>
+      <PlotStage formula="History" status={mode === 'synchrony' ? format(step * stepSeconds) + ' s' : 'Step ' + step}
+        captionLeft="The cursor and network show the same step. The rest of the run stays visible for comparison.">
+        <ProcessPlot series={series} step={step} mode={mode} />
+      </PlotStage>
+    </StagePair>
+    <PlaybackBar playing={playing} onTogglePlay={() => {
+      if (step === steps) setStep(0);
+      setPlaying(!playing);
+    }} onStep={() => seek(step === steps ? 0 : step + 1)} onReset={() => seek(0)} readout={`Step ${step} of ${steps}`} />
+    <div className="graph-controls" onChangeCapture={() => setPlaying(false)}>
+      <Select name="Process" value={mode} onChange={value => { seek(0); setMode(value); }} options={Object.entries(processModes).map(([key, label]) => [key, key === 'sir' ? 'SIR' : label])} />
+      <Select name="Fixture" value={id} onChange={value => { seek(0); setFixture(value); }}
+        options={processFixtures.map(entry => [entry.id, entry.name.split(' (')[0]])} />
+      <Slider name="Time step (updates)" min={0} max={steps} value={step} onChange={seek} />
       {mode === 'walk' && <Toggle checked={lazy} onChange={setLazy}>Lazy walk</Toggle>}
       {mode === 'sir' && <>
         <Slider name="Infection chance (per neighbour per step)" min={0} max={1} step={0.05} value={infection} format={percent} onChange={setInfection} />
@@ -61,11 +96,6 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       {mode === 'cascade' && <Slider name="Adoption threshold (neighbour share)" min={0} max={1} step={0.05} value={threshold} format={percent} onChange={setThreshold} />}
       {mode === 'synchrony' && <Slider name="Coupling (radians/second)" min={0} max={4} step={0.1} value={coupling} onChange={setCoupling} />}
     </div>
-    <GraphView label={`${fixture.name} at step ${step}. Vertex readings are available in the table.`}
-      nodes={fixture.nodes} positions={fixture.positions} edges={fixture.edges} group={graphGroups} marks={graphLabels} />
-    {mode === 'sir' && <p>Circles S: susceptible. Diamonds I: infectious. Squares R: recovered.</p>}
-    {mode === 'cascade' && <p>Square and check mark: active. Circle: waiting.</p>}
-    <ProcessPlot series={series} step={step} />
     <Metrics items={[
       ...series.map(({ label, data }) => [label, format(data[step][1], 4)]),
       ...(mode === 'sir' ? [[ 'Ever infected (vertices)', values.length - stateCount(values, 0) ],
@@ -77,7 +107,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       rows={fixture.nodes.map((node, i) => [node, viewValue(values[i]), ...(mode === 'walk' ? [format(stationary[i], 4)] : [])])} />
     <DataTable label="Process history" columns={['Step', ...series.map(entry => entry.label)]}
       rows={history.map((_, t) => [t, ...series.map(entry => format(entry.data[t][1], 5))])} />
-  </div>;
+  </LabInstrument>;
 }
 
 function processReadouts(mode, history, stationary) {
@@ -93,17 +123,35 @@ function processReadouts(mode, history, stationary) {
   ];
 }
 
-function ProcessPlot({ series, step }) {
+function Reading({ mode, value }) {
+  if (mode === 'synchrony') {
+    return <>
+      <circle r={33} fill="none" stroke="var(--chart-axis)" strokeWidth={2} />
+      <circle cx={33 * Math.cos(value)} cy={-33 * Math.sin(value)} r={7} fill={tones[0]} stroke="var(--plot)" strokeWidth={2} />
+    </>;
+  }
+  const fraction = mode === 'walk' ? value : (value - 10) / 4;
+  return <>
+    <circle r={31} fill="none" stroke="var(--lab-track)" strokeWidth={7} />
+    <circle r={31} fill="none" stroke={tones[0]} strokeWidth={7} pathLength={1}
+      strokeDasharray={`${fraction} 1`} transform="rotate(-90)" />
+  </>;
+}
+
+function ProcessPlot({ series, step, mode }) {
+  const unit = { walk: 'Probability / distance', consensus: 'Temperature (°C)', sir: 'Vertices', cascade: 'Vertices', synchrony: 'Order parameter' }[mode];
   const top = Math.max(1, Math.ceil(Math.max(...series.flatMap(entry => entry.data.map(([, value]) => value))) / 0.5) * 0.5);
   return <>
-    <Axes label={`Step history for ${series.map(entry => entry.label).join(', ')}`} responsive
-      xLabel="Time step" yLabel="Readout" xTicks={[0, 6, 12, 18, 24]} xDomain={[0, steps]}
+    <Axes label={`Step history for ${series.map(entry => entry.label).join(', ')}`} fitContainer height={222}
+      xLabel="Time step" yUnit={unit} xTicks={[0, 6, 12, 18, 24]} xDomain={[0, steps]}
       yTicks={[0, top / 2, top]} yDomain={[0, top * 1.05]}>
       {(x, y, plotTop, plotBottom) => <>
         <line x1={x(step)} x2={x(step)} y1={plotTop} y2={plotBottom} stroke="var(--muted)" strokeWidth={1} />
         <ChartLines series={series} x={x} y={y} />
+        {series.map(({ label, index, data }) => <circle key={label} cx={x(step)} cy={y(data[step][1])}
+          r={4} fill={tones[index]} stroke="var(--plot)" strokeWidth={1.5} />)}
       </>}
     </Axes>
-    <p>{series.map((entry, i) => `${['Solid', 'Dashed', 'Dotted'][i]}: ${entry.label}`).join('. ')}.</p>
+    <Legend items={series.map(({ label, index }) => [label, tones[index], ['solid', 'dashed', 'dotted'][index]])} />
   </>;
 }

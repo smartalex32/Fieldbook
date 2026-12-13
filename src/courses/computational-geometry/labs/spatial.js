@@ -80,10 +80,13 @@ function rectangle(centre, u, v) {
     .map(([s, t]) => axes.map(i => centre[i] + s * u[i] + t * v[i]));
 }
 
-function projectionGap(a, b, axis) {
-  const first = a.map(point => dot(point, axis));
-  const second = b.map(point => dot(point, axis));
-  return Math.max(Math.min(...first) - Math.max(...second), Math.min(...second) - Math.max(...first));
+function projectBoxes(a, b, axis) {
+  const intervals = [a, b].map(box => {
+    const projected = box.map(point => dot(point, axis));
+    return [Math.min(...projected), Math.max(...projected)];
+  });
+  const [[aMin, aMax], [bMin, bMax]] = intervals;
+  return { intervals, gap: Math.max(aMin - bMax, bMin - aMax) };
 }
 
 // Positions are integer centimetres. Offset steps correspond to 0.1 m.
@@ -97,13 +100,16 @@ export function collisionFixture(mode, offsetSteps) {
   const centre = rotated ? [-8 * offsetSteps, 6 * offsetSteps] : [10 * offsetSteps, 0];
   const first = rectangle([0, 0], u, v);
   const second = rectangle(centre, u, v);
-  const candidate = unitAxes.every(axis => projectionGap(first, second, axis) <= 0);
-  const gaps = (rotated ? rotatedAxes : unitAxes).map(axis => projectionGap(first, second, axis));
-  const gap = Math.max(...gaps);
+  const candidate = unitAxes.every(axis => projectBoxes(first, second, axis).gap <= 0);
+  const projections = (rotated ? rotatedAxes : unitAxes).map(axis => projectBoxes(first, second, axis));
+  const index = projections[0].gap >= projections[1].gap ? 0 : 1;
+  const { intervals, gap } = projections[index];
+  const unitsPerMetre = rotated ? 500 : 100;
   const toMetres = points => points.map(point => point.map(value => value / 100));
   return {
     first: toMetres(first), second: toMetres(second), candidate, kind: gap > 0 ? 'separated' : gap === 0 ? 'touch' : 'overlap',
-    gapMetres: gap / (rotated ? 500 : 100),
-    axis: (rotated ? ['Long axis', 'Short axis'] : ['x axis', 'y axis'])[gaps.indexOf(gap)],
+    gapMetres: gap / unitsPerMetre,
+    intervalsMetres: intervals.map(interval => interval.map(value => value / unitsPerMetre)),
+    axis: (rotated ? ['Long axis', 'Short axis'] : ['x axis', 'y axis'])[index],
   };
 }

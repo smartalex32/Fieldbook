@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Lab, Mark, Plane, Segment, Select, Slider, color, polygonPoints } from './GeometryLab.jsx';
+import { svgColors as c } from '../../../components/lab/FigureKit.jsx';
+import { Axes } from '../../../components/lab/PlotKit.jsx';
+import { SectionPlot, T } from '../../../components/lab/SystemPlot.jsx';
+import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
 import { quadrilateralDelaunay, voronoiCells } from './planar.js';
 import { buildPointTree, collisionFixture, queryPointTree } from './spatial.js';
 
@@ -12,7 +15,15 @@ export function ProximityLab({ initialView = 'both' }) {
   const sites = [[-2, -2], [2, -2], [2, 2], [-2, height]];
   const cells = voronoiCells(sites, -4, 4);
   const result = quadrilateralDelaunay(sites);
-  return <Lab
+  const tie = result.choices.length > 1;
+  const chosen = diagonalName(result.diagonal);
+  return <Lab formula={view === 'cells' ? 'Voronoi cells' : 'Delaunay mesh'}
+    status={tie ? 'Four-site tie' : 'Unique diagonal'}
+    finding={tie
+      ? 'The four sites lie on one empty circle. The cells meet at its centre. Either diagonal works, but only ' + chosen + ' enters the mesh.'
+      : 'Moving D changes the closest site in part of the square. Only ' + chosen + ' passes the empty-circle test.'}
+    legend={view === 'cells' ? null : [['Chosen ' + chosen, c.primary, 'dashed'],
+      ...(tie ? [['Alternative ' + diagonalName(result.choices[1]), c.accent, 'dotted']] : [])]}
     controls={<>
       <Select name="Diagram layers" value={view} onChange={setView}
         options={ [['cells', 'Voronoi cells'], ['triangles', 'Delaunay edges'], ['both', 'Both']] } />
@@ -30,10 +41,17 @@ export function ProximityLab({ initialView = 'both' }) {
       domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]}>
       {(x, y) => <g>
         {view !== 'triangles' && cells.map((cell, id) => <polygon key={id} points={polygonPoints(cell, x, y)}
-          fill={color.teal} fillOpacity={id % 2 ? '.15' : '.06'} stroke={color.teal} strokeWidth="1" />)}
+          fill={c.secondary} fillOpacity={id % 2 ? .17 : .04} stroke={c.secondary} strokeWidth="1.5" />)}
+        {tie && <>
+          <circle cx={x(0)} cy={y(0)} r={x(Math.hypot(...sites[0])) - x(0)}
+            fill="none" stroke={c.muted} strokeWidth="1.5" />
+          <circle cx={x(0)} cy={y(0)} r="6" fill={c.plot} stroke={c.ink} strokeWidth="2" />
+        </>}
         {view !== 'cells' && <>
           <polygon points={polygonPoints(result.hull.map(id => sites[id]), x, y)} fill="none"
-            stroke={color.lime} strokeWidth="2" />
+            stroke={c.primary} strokeWidth="2" />
+          {tie && <polyline points={polygonPoints(result.choices[1].map(id => sites[id]), x, y)}
+            fill="none" stroke={c.accent} strokeWidth="2.5" strokeDasharray="2 3" />}
           <Segment points={result.diagonal.map(id => sites[id])} x={x} y={y} width={3} dashed />
         </>}
         {sites.map((site, i) => <Mark key={i} point={site} x={x} y={y} label={names[i]} square={i === 3} />)}
@@ -55,7 +73,12 @@ export function QueryLab() {
   const nearest = mode === 'nearest';
   const matches = nearest ? result.nearest : result.hits;
   const visited = nearest ? result.nearestVisited : result.rangeVisited;
-  return <Lab
+  const tied = nearest && matches.length > 1;
+  return <Lab formula={nearest ? 'Nearest sensors' : 'Closed range'} status={tied ? 'Nearest tie' : matches.length + ' found'}
+    finding={tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
+      : nearest ? (result.squaredDistance === 0 ? 'The square query lies directly on the nearest sensor.' : 'The nearest sensor is joined to the square query by a dashed line.')
+        : 'Every sensor on or inside the square counts. ' + (matches.length ? 'Rings show the returned sensors.' : 'The search found no matches.')}
+    legend={[['Tested', c.primary, 'dot'], ['Skipped', c.muted, 'dot']]}
     controls={<>
       <Select name="Query type" value={mode} onChange={setMode}
         options={ [['nearest', 'Nearest'], ['range', 'Closed range']] } />
@@ -68,21 +91,23 @@ export function QueryLab() {
       ['Tested nodes', visited.length + ' / ' + sensorPoints.length],
       ['Nearest squared distance', result.squaredDistance + ' m²'],
     ]}
-    note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. A square marker denotes the query; rings identify the returned sensors."
+    note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. The square marks the query. Hollow dots are skipped sensors and rings identify matches."
   >
     <Plane label={(nearest ? 'Nearest query' : 'Closed range query') + ' returns ' + matches.length + ' sensors'}
       domain={[-7, 7]} ticks={[-6, -3, 0, 3, 6]}>
       {(x, y) => <g>
         {!nearest && <rect x={x(px - halfWidth)} y={y(py + halfWidth)} width={x(px + halfWidth) - x(px - halfWidth)}
-          height={y(py - halfWidth) - y(py + halfWidth)} fill={color.teal} fillOpacity=".15" stroke={color.teal} strokeWidth="2" />}
-        {nearest && matches.map(id => <Segment key={id} points={[point, sensorPoints[id]]} x={x} y={y} tone={color.teal} dashed />)}
+          height={y(py - halfWidth) - y(py + halfWidth)} fill={c.secondary} fillOpacity=".15" stroke={c.secondary} strokeWidth="2" />}
+        {nearest && matches.map(id => <Segment key={id} points={[point, sensorPoints[id]]} x={x} y={y} tone={c.secondary} dashed />)}
         {sensorPoints.map((sensor, id) => <g key={id}>
-          <Mark point={sensor} x={x} y={y} label={'S' + (id + 1)} tone={color.muted} />
+          <Mark point={sensor} x={x} y={y} label={'S' + (id + 1)}
+            below={sensor[1] < py}
+            hollow={!visited.includes(id)} tone={visited.includes(id) ? c.primary : c.muted} />
           {matches.includes(id) && <circle cx={x(sensor[0])} cy={y(sensor[1])}
-            r="8" fill="none" stroke={color.lime} strokeWidth="2" />}
+            r="8" fill="none" stroke={c.accent} strokeWidth="2" />}
         </g>)}
-        <Mark point={point} x={x} y={y} label={sensorPoints.some(([sx, sy]) => sx === px && sy === py) ? undefined : 'Q'}
-          tone={color.teal} square />
+        <rect x={x(px) - 5} y={y(py) - 5} width={10} height={10} fill={c.plot} fillOpacity=".3"
+          stroke={c.secondary} strokeWidth="2.5" />
       </g>}
     </Plane>
   </Lab>;
@@ -94,14 +119,46 @@ function Envelope({ points, x, y }) {
   const left = x(Math.min(...xs));
   const top = y(Math.max(...ys));
   return <rect x={left} y={top} width={x(Math.max(...xs)) - left} height={y(Math.min(...ys)) - top}
-    fill="none" stroke={color.muted} strokeDasharray="4 3" />;
+    fill="none" stroke={c.muted} strokeDasharray="4 3" />;
+}
+
+function Projection({ result }) {
+  const [a, b] = result.intervalsMetres;
+  const gap = result.gapMetres;
+  const title = result.axis + ' · ' + (gap === 0 ? 'contact' : Math.abs(gap).toFixed(2) + (gap > 0 ? ' m gap' : ' m overlap'));
+  return <SectionPlot height={108} label={'Box projections on the ' + title}>
+    {width => {
+      // One fixed scale covers both fixtures and the entire offset slider.
+      const x = value => 30 + (value + 1) * (width - 48) / 5.5;
+      return <>
+        <T x={12} y={16} tone={c.ink} weight={650}>{title}</T>
+        {result.intervalsMetres.map(([start, end], i) => <g key={i}>
+          <T x={10} y={41 + i * 24}>{i ? 'B' : 'A'}</T>
+          <rect x={x(start)} y={30 + i * 24} width={x(end) - x(start)} height={14} fill={i ? c.secondary : c.primary}
+            fillOpacity=".25" stroke={i ? c.secondary : c.primary} strokeWidth="2" strokeDasharray={i ? '5 3' : undefined} />
+        </g>)}
+        <path d={`M${x(a[1])} 26V76M${x(b[0])} 26V76`} stroke={c.accent} strokeDasharray="3 2" strokeWidth={1.5} />
+        <line x1={x(-1)} x2={x(4.5)} y1={78} y2={78} stroke={c.muted} />
+        {[-1, 0, 1, 2, 3, 4].map(t => <T key={t} x={x(t)} y={96} anchor="middle">{t}</T>)}
+        <T x={width - 9} y={96} anchor="end">m</T>
+      </>;
+    }}
+  </SectionPlot>;
 }
 
 export function CollisionLab() {
   const [mode, setMode] = useState('aligned');
   const [offset, setOffset] = useState(14);
   const result = collisionFixture(mode, offset);
-  return <Lab
+  // Each preset keeps the same viewport at all offsets, with equal spans in x and y.
+  const axes = mode === 'aligned'
+    ? { xDomain: [-2, 5], yDomain: [-3.5, 3.5], xTicks: [-2, 0, 2, 4], yTicks: [-3, -2, -1, 0, 1, 2, 3] }
+    : { xDomain: [-4, 2], yDomain: [-2, 4], xTicks: [-4, -2, 0, 2], yTicks: [-2, 0, 2, 4] };
+  return <Lab formula="Separating axis" status={result.kind}
+    finding={!result.candidate ? 'The dashed bounds are already disjoint. The boxes cannot meet.'
+      : result.kind === 'separated' ? 'The dashed bounds overlap, but the short-axis projections leave a gap. The boxes are separate.'
+        : result.kind === 'touch' ? 'The projection endpoints coincide on one axis. The boxes touch with no overlap in area.'
+          : 'The projected intervals overlap on both box axes. The rectangles share some area.'}
     controls={<>
       <Select name="Box preset" value={mode}
         onChange={value => { setMode(value); setOffset(value === 'rotated' ? 10 : 14); }}
@@ -115,18 +172,19 @@ export function CollisionLab() {
       ['Largest projected gap', result.gapMetres.toFixed(2) + ' m'],
       ['Gap axis', result.axis],
     ]}
-    note="Dashed rectangles are axis-aligned bounding boxes (AABBs). The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation; zero with no positive gap is contact. The offset is along x or, for rotated boxes, along their short axis."
+    note="Box A stays fixed and dashed box B moves. Fine dashed rectangles show axis-aligned bounding boxes (AABBs). Each preset has its own fixed scale. The separating-axis test (SAT) uses integer centimetres and shared box axes in each preset. A positive gap proves separation; zero with no positive gap is contact. The offset is along x or, for rotated boxes, along their short axis."
   >
-    <Plane label={'Box comparison. Broad-phase candidate: ' + (result.candidate ? 'yes' : 'no') + '. Narrow phase: ' + result.kind}
-      domain={[-5, 5]} ticks={[-4, -2, 0, 2, 4]}>
+    <Axes square fitContainer {...axes} xLabel="x (m)" yUnit="y (m)"
+      label={'Box comparison. Broad-phase candidate: ' + (result.candidate ? 'yes' : 'no') + '. Narrow phase: ' + result.kind}>
       {(x, y) => <g>
         <Envelope points={result.first} x={x} y={y} />
         <Envelope points={result.second} x={x} y={y} />
-        <polygon points={polygonPoints(result.first, x, y)} fill={color.lime} fillOpacity=".16"
-          stroke={color.lime} strokeWidth="2" />
-        <polygon points={polygonPoints(result.second, x, y)} fill={color.teal} fillOpacity=".16"
-          stroke={color.teal} strokeWidth="2" strokeDasharray="7 2" />
+        <polygon points={polygonPoints(result.first, x, y)} fill={c.primary} fillOpacity=".16"
+          stroke={c.primary} strokeWidth="2" />
+        <polygon points={polygonPoints(result.second, x, y)} fill={c.secondary} fillOpacity=".16"
+          stroke={c.secondary} strokeWidth="2" strokeDasharray="7 2" />
       </g>}
-    </Plane>
+    </Axes>
+    <Projection result={result} />
   </Lab>;
 }

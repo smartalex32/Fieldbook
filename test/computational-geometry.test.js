@@ -5,7 +5,7 @@ import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computational-geometry/course.js';
 import {
-  convexHull, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
+  containmentTrace, convexHull, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
   segmentIntersection, triangulateEars, twiceArea, voronoiCells,
 } from '../src/courses/computational-geometry/labs/planar.js';
 import { buildPointTree, collisionFixture, queryPointTree } from '../src/courses/computational-geometry/labs/spatial.js';
@@ -155,6 +155,17 @@ test('containment resolves edges, vertex-height rays and hole policy on valid ri
   assert.equal(polygonContainment([2, 2], square, [hole, hole]), 'invalid');
 });
 
+test('the parity drawing counts both parcel and hole edges and skips a boundary query', () => {
+  const hole = [[1, 1], [3, 1], [3, 3], [1, 3]];
+  const trace = point => containmentTrace(point, square, [hole]);
+  assert.deepEqual(trace([2, 2]), { kind: 'outside', crossings: [[4, 2], [3, 2]] });
+  assert.deepEqual(trace([1, 2]), { kind: 'boundary', crossings: [] });
+  assert.deepEqual(trace([2, 0]), { kind: 'boundary', crossings: [] });
+  assert.equal(trace([-1, 3]).crossings.length, 2);
+  assert.equal(trace([-1, 1]).crossings.length, 4);
+  assert.deepEqual(containmentTrace([3, 3], bowTie), { kind: 'invalid', crossings: [] });
+});
+
 test('monotone hull excludes duplicate, interior and collinear non-extreme sites', () => {
   assert.deepEqual(convexHull([square[2], [2, 2], ...square, [2, 0]]), square);
   assert.deepEqual(convexHull([[2, 2], [0, 0], [1, 1], [0, 0]]), [[0, 0], [2, 2]]);
@@ -252,6 +263,14 @@ test('rotated bounding boxes can be candidates with an exact half-metre gap', ()
   assert.equal(fixture.kind, 'separated');
   assert.equal(fixture.axis, 'Short axis');
   assert.equal(fixture.gapMetres, 0.5);
+  assert.deepEqual(fixture.intervalsMetres, [[-0.25, 0.25], [0.75, 1.25]]);
+  for (const mode of ['rotated', 'aligned']) {
+    for (let step = 0; step <= 35; step++) {
+      const { intervalsMetres: [a, b], gapMetres } = collisionFixture(mode, step);
+      close(b[0] - a[1], gapMetres);
+      close(b[1] - b[0], a[1] - a[0]);
+    }
+  }
   assert.equal(collisionFixture('rotated', 36), null);
 });
 

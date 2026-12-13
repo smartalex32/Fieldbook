@@ -195,3 +195,21 @@ test('capstone peak limits and the elevated volume ledger agree with the calcula
   close(inVolume, 195);
   close(outVolume, 99.4, 0.05);
 });
+
+test('the basin marker identifies the first capped instant and both curves fit the fixed axes', () => {
+  close(storagePulse({ inflow: 0.65, coefficient: 0.5, capped: true }).capTime, 200 * Math.log(2.2));
+  for (let i = 20; i <= 80; i += 5) {
+    for (let k = 25; k <= 100; k += 5) {
+      for (const capped of [false, true]) {
+        const model = storagePulse({ inflow: i / 100, coefficient: k / 100, capped });
+        assert.ok(model.peakDepth <= 2 && model.peakDischarge <= 0.8);
+        if (!capped || model.peakDischarge < basin.cap) assert.equal(model.capTime, null);
+        else {
+          assert.ok(model.capTime > 0 && model.capTime <= basin.pulseDuration);
+          close(model.sample(model.capTime).discharge, basin.cap);
+          assert.ok(model.sample(model.capTime - 0.01).discharge < basin.cap);
+        }
+      }
+    }
+  }
+});

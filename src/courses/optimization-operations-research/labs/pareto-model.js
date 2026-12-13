@@ -24,3 +24,13 @@ export function selectDesigns({ rule, costWeight, emissionsCap }) {
   const best = Math.min(...feasible.map(score));
   return { score: best, selected: feasible.filter(design => score(design) - best < 1e-9) };
 }
+
+// An efficient design is supported when some nonnegative weighting selects it.
+// In two objectives that fails exactly when it lies strictly above a segment joining two other designs.
+export function isSupported(design, candidates = designs) {
+  return !candidates.some(left => candidates.some(right => {
+    if (!(left.cost < design.cost && design.cost < right.cost)) return false;
+    const t = (design.cost - left.cost) / (right.cost - left.cost);
+    return design.emissions > left.emissions + t * (right.emissions - left.emissions) + 1e-9;
+  }));
+}

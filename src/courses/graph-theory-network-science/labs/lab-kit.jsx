@@ -1,6 +1,8 @@
 import React, { useId } from 'react';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
+import { HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx';
+import { ChipToggle } from '../../../components/lab/LabBench.jsx';
 import './graph-labs.css';
 
 export const tones = ['var(--chart-secondary)', 'var(--chart-blue)', 'var(--chart-warning)', 'var(--danger)'];
@@ -15,8 +17,7 @@ export function Select({ name, value, onChange, options }) {
 }
 
 export function Toggle({ checked, onChange, children }) {
-  return <label className="graph-toggle"><input type="checkbox" checked={checked}
-    onChange={event => onChange(event.target.checked)} />{children}</label>;
+  return <ChipToggle checked={checked} label={children} onChange={onChange} />;
 }
 
 export function DataTable({ label, columns, rows }) {
@@ -41,17 +42,20 @@ export function circlePositions(nodes, cx = 280, cy = 130, rx = 200, ry = 98) {
 }
 
 function NodeShape({ shape, ...style }) {
-  if (shape === 1) return <rect x={-19} y={-19} width={38} height={38} rx={3} {...style} />;
-  if (shape === 2) return <path d="M0 -25 23 0 0 25 -23 0Z" {...style} />;
-  if (shape === 3) return <path d="M0 -23 19 -12 19 12 0 23 -19 12 -19 -12Z" {...style} />;
-  return <circle r={20} {...style} />;
+  if (shape === 1) return <rect x={-21} y={-21} width={42} height={42} rx={4} {...style} />;
+  if (shape === 2) return <path d="M0 -27 26 0 0 27 -26 0Z" {...style} />;
+  if (shape === 3) return <path d="M0 -25 21 -12 21 12 0 25 -21 12 -21 -12Z" {...style} />;
+  return <circle r={22} {...style} />;
 }
 
-export function GraphMarks({ nodes, edges, positions, directed = false, group = {}, selected, marks = {}, edgeStyle, compact = false }) {
+export function GraphMarks({
+  nodes, edges, positions, directed = false, group = {}, selected, marks = {}, edgeStyle, compact = false, overlay,
+}) {
   const arrow = useId();
   const copies = new Map();
-  return <g className="graph-marks">
-    {directed && <defs><marker id={arrow} viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto">
+  return <g>
+    {directed && <defs><marker id={arrow} viewBox="0 0 10 10" markerWidth="12" markerHeight="12"
+      markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto">
       <path d="M0 0 10 5 0 10Z" fill="context-stroke" />
     </marker></defs>}
     {edges.map(([u, v, label], index) => {
@@ -63,40 +67,57 @@ export function GraphMarks({ nodes, edges, positions, directed = false, group = 
       const key = [u, v].sort().join('–');
       const copy = copies.get(key) ?? 0;
       copies.set(key, copy + 1);
-      const offset = copy * 30;
-      const radius = compact ? 4 : 22;
-      const pad = Math.min(radius, distance * 0.35);
-      const midX = (x1 + x2) / 2 - offset * dy / distance;
-      const midY = (y1 + y2) / 2 + offset * dx / distance;
-      const style = edgeStyle?.(u, v) ?? {};
-      const path = `M${x1 + pad * dx / distance} ${y1 + pad * dy / distance}Q${midX} ${midY} ${x2 - pad * dx / distance} ${y2 - pad * dy / distance}`;
+      const style = edgeStyle?.(u, v, index) ?? {};
+      const bend = style.bend ?? copy * 44;
+      const midX = (x1 + x2) / 2 - bend * dy / distance;
+      const midY = (y1 + y2) / 2 + bend * dx / distance;
+      // Trim along the end tangents so arrowheads meet the node even on curved links.
+      const pad = Math.min(compact ? 4 : directed ? 25 : 20, distance * 0.35);
+      const end = (x, y) => {
+        const amount = pad / (Math.hypot(midX - x, midY - y) || 1);
+        return [x + (midX - x) * amount, y + (midY - y) * amount];
+      };
       return <g key={index}>
-        <path d={path} fill="none" stroke={style.stroke ?? 'var(--muted)'} opacity={style.opacity ?? 0.8}
-          strokeWidth={style.strokeWidth ?? (compact ? 0.8 : 2)} strokeDasharray={style.strokeDasharray}
+        <path d={`M${end(x1, y1)}Q${midX} ${midY} ${end(x2, y2)}`} fill="none"
+          stroke={style.stroke ?? c.muted} opacity={style.opacity ?? (compact ? 0.58 : 0.88)}
+          strokeWidth={style.strokeWidth ?? (compact ? 1.25 : 2.7)} strokeDasharray={style.strokeDasharray}
           markerEnd={directed ? `url(#${arrow})` : undefined} />
-        {label !== undefined && <text x={midX} y={midY - 9} textAnchor="middle" className="graph-halo">{label}</text>}
+        {label !== undefined && <HaloLabel x={(x1 + 2 * midX + x2) / 4 + (style.labelX ?? 0)}
+          y={(y1 + 2 * midY + y2) / 4 + (style.labelY ?? -10)} size={22} strokeWidth={6}>{label}</HaloLabel>}
       </g>;
     })}
     {nodes.map(node => {
       const [x, y] = positions[node];
       const category = group[node];
-      const label = marks[node] ?? node;
-      const tone = category === undefined ? 'var(--muted)' : tones[category % tones.length];
+      const tone = category === undefined ? c.primary : tones[category % tones.length];
       return <g key={node} transform={`translate(${x} ${y})`}>
-        {compact ? <circle r={3.8} fill={tone} stroke="var(--text)" strokeWidth={0.7} /> : <>
-          {selected === node && <circle r={25} fill="none" stroke="var(--text)" strokeWidth={2.5} strokeDasharray="4 3" />}
-          <NodeShape shape={category === undefined ? 0 : category % tones.length} fill="var(--plot)" stroke={tone} strokeWidth={2.5} />
-          <text textAnchor="middle" y="6" className="graph-halo" style={{ fontSize: label.length > 3 ? 14 : 19 }}>{label}</text>
+        {compact ? <circle r={nodes.length > 80 ? 3 : 5} fill={tone} stroke={c.plot} strokeWidth={0.8} /> : <>
+          {selected === node && <circle r={29} fill="none" stroke={c.ink} strokeWidth={2.5} strokeDasharray="5 4" />}
+          <NodeShape shape={category} fill={c.plot} stroke={tone} strokeWidth={3} />
+          <NodeShape shape={category} fill={tone} fillOpacity={0.1} />
+          <HaloLabel y={8} x={0} size={22} strokeWidth={0}>{marks[node] ?? node}</HaloLabel>
         </>}
+        {overlay?.(node)}
       </g>;
     })}
   </g>;
 }
 
-export function GraphView({ label, ...marks }) {
-  return <figure className="lab-figure graph-view"><svg viewBox="0 0 560 260" role="img" aria-label={label}>
+export function GraphView({ label, children, viewBox = "0 -20 560 300", ...marks }) {
+  return <svg className="graph-view" viewBox={viewBox} role="img" aria-label={label}>
     <GraphMarks {...marks} />
-  </svg></figure>;
+    {children}
+  </svg>;
+}
+
+export function ScoreBars({ label, rows, maximum, selected }) {
+  return <ol className="graph-score-list" aria-label={label}>
+    {rows.map(([id, value, text]) => <li key={id} data-selected={id === selected}>
+      <strong>{id}</strong>
+      <span className="graph-track"><span style={{ width: (maximum && Number.isFinite(value) ? 100 * value / maximum : 0) + '%' }} /></span>
+      <span>{text ?? value}</span>
+    </li>)}
+  </ol>;
 }
 
 export function ChartLines({ series, x, y }) {

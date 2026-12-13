@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
+import { Axes, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { format } from './graph-core.js';
 import {
   barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, measure, poissonCcdf, wattsStrogatz, wsSweep,
 } from './random-model.js';
-import { ChartLines, DataTable, GraphView, Select, circlePositions } from './lab-kit.jsx';
+import { ChartLines, DataTable, GraphView, Select, circlePositions, tones } from './lab-kit.jsx';
 
 const generators = [
   ['er', 'Erdős–Rényi'], ['ws', 'Watts–Strogatz'], ['ba', 'Barabási–Albert'],
@@ -26,7 +27,22 @@ export default function RandomNetworks({ initialModel = 'er' }) {
   const result = useMemo(() => measure(graph), [graph]);
   const expected = expectedEdges(model, { n, p, k, m });
 
-  return <div className="graph-lab">
+  const sweep = useMemo(() => model === 'er' ? erSweep(n, seed) : model === 'ws' ? wsSweep(n, k, seed) : null, [model, n, seed, k]);
+  const observed = model === 'ba' ? ccdf(result.histogram, n) : null;
+  const reference = model === 'ba' ? poissonCcdf(result.meanDegree, result.maxDegree) : null;
+
+  return <LabInstrument className="graph-lab">
+    <StagePair>
+      <PlotStage formula={generators.find(([key]) => key === model)[1]} status={result.m + ' edges'}
+        captionLeft={result.m ? `Seed ${seed} · ${n} vertices in ${result.componentCount} connected ${result.componentCount === 1 ? 'component' : 'components'}.` :
+          'All vertices are isolated. No distinct pair has a path, so no mean distance can be measured.'}>
+        <GraphView label={`Seeded graph draw in circular vertex order with ${result.m} edges`} nodes={graph.nodes}
+          positions={circlePositions(graph.nodes, 280, 130, 230, 133)} edges={graph.edges.map(([u, v]) => [u, v])} compact />
+      </PlotStage>
+      {model === 'er' ? <ErSweep data={sweep} mean={mean} share={result.giantFraction} /> :
+        model === 'ws' ? <WsSweep data={sweep} rewire={rewire} /> :
+          <DegreeTail observed={observed} reference={reference} high={result.maxDegree} />}
+    </StagePair>
     <div className="graph-controls">
       <Select name="Random model" value={model} onChange={setModel} options={generators} />
       <Slider name="Graph size (vertices)" min={20} max={120} step={10} value={n} onChange={setSize} />
@@ -38,8 +54,6 @@ export default function RandomNetworks({ initialModel = 'er' }) {
       </>}
       {model === 'ba' && <Slider name="New edges per vertex" min={1} max={5} value={m} onChange={setNewEdges} />}
     </div>
-    <GraphView label="Seeded graph draw in circular vertex order" nodes={graph.nodes} positions={circlePositions(graph.nodes)}
-      edges={graph.edges.map(([u, v]) => [u, v])} compact />
     <Metrics items={[
       ['Edges in this draw', result.m], [model === 'er' ? 'Expected edges' : 'Fixed edge count', format(expected)],
       ['Observed mean degree', format(result.meanDegree)], ['Largest component share', format(result.giantFraction)],
@@ -47,59 +61,63 @@ export default function RandomNetworks({ initialModel = 'er' }) {
       ['Reachable pairs (share)', format(result.reachableFraction)],
       ...(model === 'er' ? [['Mean-degree-one edge probability', format(1 / (n - 1), 4)]] : []),
     ]} />
-    {model === 'er' ? <ErSweep n={n} seed={seed} /> : model === 'ws' ? <WsSweep n={n} k={k} seed={seed} />
-      : <DegreeTail result={result} />}
-    <p className="lab-model-note">These are synthetic, loopless simple graphs. The drawing is circular. Mean distance averages all reachable distinct pairs, with their share reported. A finite seeded draw can differ from the large-graph model.</p>
+    <p className="lab-model-note">These are synthetic, loopless simple graphs. The drawing is circular. Mean distance averages all reachable distinct pairs, with their share reported. Local clustering counts as zero below degree two. A finite draw can differ from the large-graph model.</p>
     <DataTable label="Vertex degrees" columns={['Vertex', 'Degree']} rows={graph.nodes.map(node => [node, result.degree[node]])} />
-  </div>;
+    {model === 'er' ? <DataTable label="Erdős–Rényi sweep" columns={['Expected mean degree', 'Mean largest share']}
+      rows={sweep.map(([x, y]) => [x, format(y, 4)])} />
+      : model === 'ws' ? <DataTable label="Rewiring sweep" columns={['Sample', 'Rewiring probability', 'Clustering ratio', 'Distance ratio']}
+        rows={sweep.map(row => [row.index, row.p, format(row.clusteringRatio, 4), format(row.pathRatio, 4)])} />
+        : <DataTable label="Degree tail" columns={['At least degree', 'Observed share', 'Poisson share']}
+          rows={observed.map(([degree, value], i) => [degree, format(value, 5), format(reference[i][1], 5)])} />}
+  </LabInstrument>;
 }
 
-function ErSweep({ n, seed }) {
-  const data = useMemo(() => erSweep(n, seed), [n, seed]);
-  return <>
-    <Axes label="Largest component share against mean degree. Dotted line marks mean degree one." responsive
-      xLabel="Expected mean degree" yLabel="Largest component share" xTicks={[0, 1, 2, 3, 4, 5]} xDomain={[0, 5]} yTicks={[0, 0.5, 1]} yDomain={[0, 1]}>
+function ErSweep({ data, mean, share }) {
+  return <PlotStage formula="Largest component" status={format(100 * share, 1) + '% in draw'}
+    captionLeft="The solid line averages three draws at each step. The dotted line at one is a large-graph reference.">
+    <Axes label="Largest component share against expected degree, with a dot for the selected draw" fitContainer height={235}
+      xLabel="Expected mean degree" yUnit="Share" xTicks={[0, 1, 2, 4, 6, 8]} compactXTicks={[0, 1, 4, 8]}
+      xDomain={[0, 8]} yTicks={[0, 0.5, 1]} yDomain={[0, 1]}>
       {(x, y, top, bottom) => <>
         <line x1={x(1)} x2={x(1)} y1={top} y2={bottom} stroke="var(--text)" strokeDasharray="3 4" />
         <ChartLines x={x} y={y} series={[{ label: 'Largest component', data }]} />
+        <circle cx={x(mean)} cy={y(share)} r={5} fill="var(--chart-primary)" stroke="var(--plot)" strokeWidth={1.5} />
       </>}
     </Axes>
-    <p>Solid line averages three seeded draws at each point. The dotted mean-degree-one line marks the large-graph reference.</p>
-    <DataTable label="Erdős–Rényi sweep" columns={['Expected mean degree', 'Mean largest share']}
-      rows={data.map(([x, y]) => [x, format(y, 4)])} />
-  </>;
+    <Legend items={[[ 'Three-draw mean', tones[0], 'solid' ], [ 'This draw', 'var(--chart-primary)', 'dot' ]]} />
+  </PlotStage>;
 }
 
-function WsSweep({ n, k, seed }) {
-  const data = useMemo(() => wsSweep(n, k, seed), [n, k, seed]);
+function WsSweep({ data, rewire }) {
   const high = Math.max(1, ...data.map(row => Math.max(row.clusteringRatio, row.pathRatio ?? 0)));
-  return <>
-    <Axes label="Clustering and distance relative to the ring at sampled rewiring settings" responsive
-      xLabel="Rewiring sample index" yLabel="Ratio to ring" xTicks={[0, 1, 2, 3, 4, 5]} xDomain={[0, 5]} yTicks={[0, 0.5, 1]} yDomain={[0, high * 1.04]}>
-      {(x, y) => <ChartLines x={x} y={y} series={[
-        { label: 'Clustering ratio', data: data.map(row => [row.index, row.clusteringRatio]) },
-        { label: 'Distance ratio', data: data.map(row => [row.index, row.pathRatio]), index: 1 },
-      ]} />}
+  const current = data.find(row => Math.abs(row.p - rewire) < 1e-8);
+  return <PlotStage formula="Relative to ring" status={current ? 'Sample ' + current.index : 'Between samples'}
+    captionLeft="Samples 0–5 use rewiring probabilities 0, 0.01, 0.03, 0.1, 0.3 and 1. The cursor appears at sampled settings.">
+    <Axes label="Clustering and distance relative to the ring at sampled rewiring settings" fitContainer height={235}
+      xLabel="Rewiring sample index" yUnit="Ratio to ring" xTicks={[0, 1, 2, 3, 4, 5]} compactXTicks={[0, 1, 2, 3, 4, 5]}
+      xDomain={[0, 5]} yTicks={[0, 0.5, 1]} yDomain={[0, high * 1.04]}>
+      {(x, y, top, bottom) => <>
+        {current && <line x1={x(current.index)} x2={x(current.index)} y1={top} y2={bottom} stroke="var(--text)" />}
+        <ChartLines x={x} y={y} series={[
+          { label: 'Clustering ratio', data: data.map(row => [row.index, row.clusteringRatio]) },
+          { label: 'Distance ratio', data: data.map(row => [row.index, row.pathRatio]), index: 1 },
+        ]} />
+      </>}
     </Axes>
-    <p>Solid: clustering. Dashed: distance. Samples 0–5 use rewiring probabilities 0, 0.01, 0.03, 0.1, 0.3 and 1.</p>
-    <DataTable label="Rewiring sweep" columns={['Sample', 'Rewiring probability', 'Clustering ratio', 'Distance ratio']}
-      rows={data.map(row => [row.index, row.p, format(row.clusteringRatio, 4), format(row.pathRatio, 4)])} />
-  </>;
+    <Legend items={[[ 'Clustering', tones[0], 'solid' ], [ 'Distance', tones[1], 'dashed' ]]} />
+  </PlotStage>;
 }
 
-function DegreeTail({ result }) {
-  const observed = ccdf(result.histogram, result.n);
-  const reference = poissonCcdf(result.meanDegree, result.maxDegree);
-  const high = result.maxDegree;
-  return <>
-    <Axes label="Degree tail for preferential attachment and comparable Poisson reference" responsive
-      xLabel="Degree threshold" yLabel="Fraction at or above" xTicks={[0, Math.floor(high / 2), high]} xDomain={[0, high]} yTicks={[0, 0.5, 1]} yDomain={[0, 1]}>
+function DegreeTail({ observed, reference, high }) {
+  return <PlotStage formula="P(K ≥ k)" status={'Max degree ' + high}
+    captionLeft="Each point counts the share at or above the degree threshold. The Poisson model uses this draw’s mean degree.">
+    <Axes label="Degree tail for preferential attachment and comparable Poisson reference" fitContainer height={235}
+      xLabel="Degree threshold" yUnit="Fraction at or above" xTicks={[0, Math.floor(high / 2), high]}
+      xDomain={[0, high]} yTicks={[0, 0.5, 1]} yDomain={[0, 1]}>
       {(x, y) => <ChartLines x={x} y={y} series={[
         { label: 'Observed', data: observed }, { label: 'Poisson', data: reference, index: 1 },
       ]} />}
     </Axes>
-    <p>Solid: observed degree tail. Dashed: Poisson reference matched to observed mean degree.</p>
-    <DataTable label="Degree tail" columns={['At least degree', 'Observed share', 'Poisson share']}
-      rows={observed.map(([degree, value], i) => [degree, format(value, 5), format(reference[i][1], 5)])} />
-  </>;
+    <Legend items={[[ 'Observed', tones[0], 'solid' ], [ 'Poisson', tones[1], 'dashed' ]]} />
+  </PlotStage>;
 }

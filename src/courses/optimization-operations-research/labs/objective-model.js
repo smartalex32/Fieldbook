@@ -7,12 +7,19 @@ export const surfaces = {
     value: (x, y) => x ** 2 + 2 * y ** 2,
     gradient: (x, y) => [2 * x, 4 * y],
     minimum: [0, 0, 0],
+    stationary: [{ point: [0, 0], kind: 'global' }],
   },
   wells: {
     label: 'Unequal double well',
     value: (x, y) => (x ** 2 - 1) ** 2 + x ** 3 / 3 - x + 2 * y ** 2,
     gradient: (x, y) => [(x ** 2 - 1) * (4 * x + 1), 4 * y],
     minimum: [1, 0, -2 / 3],
+    // The x-gradient vanishes at x = ±1 and x = −1/4. At −1/4 the curvature in x is negative.
+    stationary: [
+      { point: [1, 0], kind: 'global' },
+      { point: [-1, 0], kind: 'local' },
+      { point: [-0.25, 0], kind: 'saddle' },
+    ],
   },
 };
 
@@ -38,4 +45,11 @@ export function descend(surface, start, stepSize, stepBudget) {
   const gradientNorm = Math.hypot(...gradient(...end));
   if (gradientNorm <= 1e-5) status = 'Near stationary';
   return { path, status, gradientNorm, value: value(...end), minimum };
+}
+
+// Name the stationary point the search stopped at, if any, so a saddle is never reported as a minimum.
+export function stoppingPoint(surface, result, radius = 0.02) {
+  if (result.status !== 'Near stationary') return null;
+  const [x, y] = result.path.at(-1);
+  return surfaces[surface].stationary.find(({ point: [u, v] }) => Math.hypot(x - u, y - v) <= radius) ?? null;
 }

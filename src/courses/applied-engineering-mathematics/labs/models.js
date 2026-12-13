@@ -36,6 +36,13 @@ export function sensorFit(highOffset) {
 export const basin = { area: 100, initialDepth: 0.20, pulseDuration: 300, cap: 0.40 };
 export const screeningLimits = { depth: 1.20, discharge: 0.40 };
 
+// During a constant pulse, the linear response first reaches the outlet limit here.
+function timeToCap(depth, capDepth, equilibrium, tau) {
+  return equilibrium > capDepth
+    ? tau * Math.log1p((capDepth - depth) / (equilibrium - capDepth))
+    : Infinity;
+}
+
 function constantInput({ area, depth, inflow, coefficient, cap, seconds }) {
   const capDepth = cap / coefficient;
   const equilibrium = inflow / coefficient;
@@ -63,9 +70,7 @@ function constantInput({ area, depth, inflow, coefficient, cap, seconds }) {
     return { depth: after.depth, outVolume: cap * crossing + after.outVolume };
   }
 
-  const crossing = equilibrium > capDepth
-    ? tau * Math.log1p((capDepth - depth) / (equilibrium - capDepth))
-    : Infinity;
+  const crossing = timeToCap(depth, capDepth, equilibrium, tau);
   if (crossing >= seconds) return linearStep(depth, seconds);
   const before = linearStep(depth, crossing);
   const after = cappedStep(capDepth, seconds - crossing);
@@ -98,5 +103,8 @@ export function storagePulse({ inflow, coefficient, capped = false }) {
 
   // Depth is monotone during constant input and decreases during drawdown.
   const peakDepth = Math.max(initialDepth, end.depth);
-  return { sample, peakDepth, peakDischarge: Math.min(coefficient * peakDepth, cap) };
+  const crossing = initialDepth * coefficient >= cap ? 0
+    : timeToCap(initialDepth, cap / coefficient, inflow / coefficient, area / coefficient);
+  const capTime = crossing <= pulseDuration ? crossing : null;
+  return { sample, capTime, peakDepth, peakDischarge: Math.min(coefficient * peakDepth, cap) };
 }

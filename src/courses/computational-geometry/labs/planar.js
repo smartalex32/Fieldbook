@@ -84,7 +84,9 @@ function isSimpleRing(ring) {
   return true;
 }
 
-function ringContainment(point, ring) {
+// The drawing uses the same half-open edge test as the exact decision.
+// Keep intersections as endpoint pairs until we need floating-point screen coordinates.
+function ringContainment(point, ring, crossings) {
   let inside = false;
   for (let i = 0; i < ring.length; i += 1) {
     const a = ring[i];
@@ -92,7 +94,10 @@ function ringContainment(point, ring) {
     if (pointOnSegment(point, a, b)) return 'boundary';
     if ((a[1] > point[1]) !== (b[1] > point[1])) {
       const side = sign(determinant(a, b, point));
-      if (side === Math.sign(b[1] - a[1])) inside = !inside;
+      if (side === Math.sign(b[1] - a[1])) {
+        inside = !inside;
+        if (crossings) crossings.push([a, b]);
+      }
     }
   }
   return inside ? 'inside' : 'outside';
@@ -103,7 +108,7 @@ function ringsMeet(a, b) {
     segmentIntersection(point, a[(i + 1) % a.length], other, b[(j + 1) % b.length]).kind !== 'disjoint'));
 }
 
-export function polygonContainment(point, outer, holes = []) {
+function classify(point, outer, holes, crossings) {
   if (!isGridPoint(point) || !isSimpleRing(outer) || !Array.isArray(holes) || ![...holes].every(isSimpleRing)) return 'invalid';
   for (let i = 0; i < holes.length; i += 1) {
     const hole = holes[i];
@@ -113,14 +118,28 @@ export function polygonContainment(point, outer, holes = []) {
           || ringContainment(other[0], hole) !== 'outside') return 'invalid';
     }
   }
-  const exterior = ringContainment(point, outer);
-  if (exterior !== 'inside') return exterior;
+  const exterior = ringContainment(point, outer, crossings);
+  if (exterior === 'boundary') return 'boundary';
+  let inside = exterior === 'inside';
   for (const hole of holes) {
-    const location = ringContainment(point, hole);
+    const location = ringContainment(point, hole, crossings);
     if (location === 'boundary') return 'boundary';
-    if (location === 'inside') return 'outside';
+    if (location === 'inside') inside = false;
   }
-  return 'inside';
+  return inside ? 'inside' : 'outside';
+}
+
+export function polygonContainment(point, outer, holes = []) {
+  return classify(point, outer, holes);
+}
+
+export function containmentTrace(point, outer, holes = []) {
+  const edges = [];
+  const kind = classify(point, outer, holes, edges);
+  if (kind === 'boundary' || kind === 'invalid') return { kind, crossings: [] };
+  const y = point[1];
+  const crossings = edges.map(([[x0, y0], [x1, y1]]) => [x0 + (x1 - x0) * (y - y0) / (y1 - y0), y]);
+  return { kind, crossings };
 }
 
 export function convexHull(points) {

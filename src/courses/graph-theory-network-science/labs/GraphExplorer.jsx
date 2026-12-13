@@ -1,25 +1,28 @@
 import React, { useState } from 'react';
+import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import {
   adjacencyMatrix, bfsDistances, bipartition, bridgesAndCutVertices, components, condensation, degrees,
   distanceSummary, eulerStatus, format, greedyColoring, makeGraph,
 } from './graph-core.js';
 import { explorerFixtures } from './fixtures.js';
-import { DataTable, GraphView, Select, Toggle } from './lab-kit.jsx';
+import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
 
-const fixtureOptions = explorerFixtures.map(({ id, name }) => [id, name]);
+const fixtureOptions = explorerFixtures.map(({ id, name }) => [id, name.split(' (')[0]]);
+const shortNames = { North: 'N', South: 'S', Island: 'I', East: 'E', app: 'A', web: 'W', db: 'D', http: 'H', json: 'J', tls: 'T', crypto: 'C' };
+// Route optional shortcuts around the intervening vertices in the fixed fixtures.
+const bends = { 'A-H': -240, 'A-D': 135, 'tls-web': 107, 'crypto-app': -240, 'North-South': 118, 'J1-J4': -100 };
 const labels = (edges, arrow) => edges.map(([u, v]) => `${u}${arrow}${v}`).join(', ') || 'None';
 
 export default function GraphExplorer({ initialFixture = 'mesh' }) {
   const [id, setId] = useState(initialFixture);
   const fixture = explorerFixtures.find(entry => entry.id === id);
-  return <div className="graph-lab">
-    <Select name="Fixture" value={id} onChange={setId} options={fixtureOptions} />
-    <Explorer key={id} fixture={fixture} />
-  </div>;
+  return <LabInstrument className="graph-lab">
+    <Explorer key={id} fixture={fixture} onFixture={setId} />
+  </LabInstrument>;
 }
 
-function Explorer({ fixture }) {
+function Explorer({ fixture, onFixture }) {
   const [directed, setDirected] = useState(fixture.directed);
   const [source, setSource] = useState(fixture.nodes[0]);
   const [extras, setExtras] = useState([]);
@@ -34,8 +37,51 @@ function Explorer({ fixture }) {
   const euler = eulerStatus(graph);
   const arrow = directed ? '→' : '–';
 
+  const reachable = graph.nodes.filter(node => Number.isFinite(distances[node]));
+  const unreachable = graph.nodes.filter(node => !Number.isFinite(distances[node]));
+  const parity = !directed && fixture.id === 'konigsberg';
+  const colouring = !directed && fixture.id === 'workers';
+  const cycle = colouring && !split.bipartite ? split.oddCycle : [];
+  const group = Object.fromEntries(graph.nodes.map(node => {
+    if (parity) return [node, euler.odd.includes(node) ? 1 : 0];
+    if (colouring) return [node, colours.colour[node]];
+    return [node, reachable.includes(node) ? 0 : 1];
+  }));
+  const edgeStyle = (u, v) => {
+    const bend = bends[u + '-' + v];
+    if (directed && scc.groups.some(members => members.includes(u) && members.includes(v))) {
+      return { stroke: 'var(--chart-secondary)', strokeWidth: 5, bend };
+    }
+    if (cycle.some((node, i) => {
+      const next = cycle[(i + 1) % cycle.length];
+      return (node === u && next === v) || (node === v && next === u);
+    })) return { stroke: 'var(--chart-primary)', strokeWidth: 5, bend };
+    if (!directed && !colouring && cuts.bridges.some(([a, b]) => a === u && b === v)) {
+      return { stroke: 'var(--chart-primary)', strokeWidth: 5, strokeDasharray: '9 5', bend };
+    }
+    return { bend, opacity: reachable.includes(u) ? 0.9 : 0.45 };
+  };
+  let key = 'Heavy dashed links are bridges.';
+  if (directed) key = 'Squares are unreachable. Heavy arrows join vertices that can reach each other.';
+  if (parity) key = `Squares have odd degree. ${euler.status}.`;
+  if (colouring) key = `Shapes show greedy colours. ${cycle.length ? 'Heavy links trace an odd cycle.' : 'Two groups suffice.'}`;
   return <>
+    <StagePair>
+      <PlotStage formula={directed ? 'Directed edges' : 'Undirected edges'} status={graph.edges.length + ' edges'}
+        captionLeft={'The ring marks the source. ' + key}>
+        <GraphView label={`${fixture.name}, ${directed ? 'directed' : 'undirected'} reading from ${source}`}
+          nodes={graph.nodes} edges={graph.edges.map(([u, v]) => [u, v])} positions={fixture.positions}
+          directed={directed} selected={source} marks={shortNames} edgeStyle={edgeStyle} group={group} />
+      </PlotStage>
+      <PlotStage formula={'Hops from ' + source} status={reachable.length + ' of ' + graph.nodes.length + ' reached'}
+        captionLeft={`Full bar · ${graph.nodes.length - 1} hops. ${unreachable.length ?
+          'No route to ' + unreachable.join(', ') + '.' : 'The source is zero hops away.'}`}>
+        <ScoreBars label="Minimum hops from the source" maximum={graph.nodes.length - 1} selected={source}
+          rows={graph.nodes.map(node => [node, distances[node], format(distances[node])])} />
+      </PlotStage>
+    </StagePair>
     <div className="graph-controls">
+      <Select name="Fixture" value={fixture.id} onChange={onFixture} options={fixtureOptions} />
       <Select name="Read edges as" value={directed ? 'directed' : 'undirected'} onChange={value => setDirected(value === 'directed')}
         options={[[ 'directed', 'Directed' ], [ 'undirected', 'Undirected' ]]} />
       <Select name="Source vertex" value={source} onChange={setSource} options={graph.nodes.map(node => [node, node])} />
@@ -44,9 +90,8 @@ function Explorer({ fixture }) {
         {u}{arrow}{v}
       </Toggle>)}</fieldset>
     </div>
-    <GraphView label={`${fixture.name}, ${directed ? 'directed' : 'undirected'} reading`}
-      nodes={graph.nodes} edges={graph.edges.map(([u, v]) => [u, v])} positions={fixture.positions}
-      directed={directed} selected={source} />
+    <p className="lab-caption">{graph.nodes.some(node => shortNames[node]) && 'Vertices use the initials of the names in the hop chart. '}
+      Each of the {graph.edges.length} edges contributes two ends. The total degree is {2 * graph.edges.length}.</p>
     <Metrics items={[
       ['Edges', graph.edges.length], ['Degree sum (ends)', Object.values(degree).reduce((total, item) => total + item.total, 0)],
       ['Components ignoring arrows', components(graph).length], ['Diameter (hops)', format(diameter)],

@@ -4,9 +4,9 @@ import test from 'node:test';
 import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import definition from '../src/courses/optimization-operations-research/course.js';
-import { evaluateMix } from '../src/courses/optimization-operations-research/labs/linear-model.js';
-import { descend, surfaces } from '../src/courses/optimization-operations-research/labs/objective-model.js';
-import { dominates, designs, paretoFront, selectDesigns } from '../src/courses/optimization-operations-research/labs/pareto-model.js';
+import { bindingRows, evaluateMix, largestTotal, regionShape } from '../src/courses/optimization-operations-research/labs/linear-model.js';
+import { descend, stoppingPoint, surfaces } from '../src/courses/optimization-operations-research/labs/objective-model.js';
+import { dominates, designs, isSupported, paretoFront, selectDesigns } from '../src/courses/optimization-operations-research/labs/pareto-model.js';
 import { jobs, searchSchedule } from '../src/courses/optimization-operations-research/labs/schedule-model.js';
 
 const course = indexCatalog([definition]).courses[0];
@@ -160,4 +160,37 @@ test('Pareto selection keeps ties, respects caps and exposes an unsupported effi
   assert.deepEqual(cap(6), [b]);
   assert.deepEqual(cap(5.5), [c]);
   assert.deepEqual(cap(1.5), []);
+});
+
+test('lab readouts classify region shape, binding rows and the empty-set certificate', () => {
+  const solve = overrides => evaluateMix({ capacity: 8, minimum: 0, inspectionValue: 3, ...overrides });
+  const normal = solve();
+  assert.equal(regionShape(normal.vertices), 'polygon');
+  assert.deepEqual(bindingRows(normal.rows, normal.maximizers[0]).sort(), ['instrument', 'operator']);
+  assert.equal(regionShape(solve({ minimum: 6 }).vertices), 'empty');
+  near(largestTotal({ capacity: 8 }), 16 / 3);
+  assert.equal(regionShape(solve({ minimum: 16 / 3 }).vertices), 'point');
+  assert.equal(regionShape(solve({ minimum: 1, maxRepairs: 0 }).vertices), 'segment');
+  // Either side of capacity 16 the instrument row is worth 1/3 point per hour, then nothing.
+  const score = capacity => solve({ capacity }).score;
+  near(score(16) - score(15), 1 / 3);
+  near(score(17) - score(16), 0);
+  assert.ok(!bindingRows(solve({ capacity: 17 }).rows, solve({ capacity: 17 }).maximizers[0]).includes('instrument'));
+});
+
+test('descent stops are classified so a saddle is never reported as a minimum', () => {
+  for (const { point } of surfaces.wells.stationary) {
+    const [gx, gy] = surfaces.wells.gradient(...point);
+    near(Math.hypot(gx, gy), 0);
+  }
+  assert.equal(stoppingPoint('wells', descend('wells', [-0.25, 0], 0.1, 20)).kind, 'saddle');
+  assert.equal(stoppingPoint('wells', descend('wells', [-1.2, 0.5], 0.1, 5)), null);
+  assert.equal(stoppingPoint('wells', descend('wells', [0.7, 0.5], 0.1, 400)).kind, 'global');
+  assert.equal(stoppingPoint('wells', descend('wells', [-1.2, 0.5], 0.1, 400)).kind, 'local');
+  assert.equal(stoppingPoint('bowl', descend('bowl', [1, 0.5], 0.1, 400)).kind, 'global');
+});
+
+test('only B is efficient but unsupported by every weighted sum', () => {
+  const [a, b, c] = designs;
+  assert.deepEqual([a, b, c].map(design => isSupported(design)), [true, false, true]);
 });

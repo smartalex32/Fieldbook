@@ -42,3 +42,24 @@ export function evaluateMix({ capacity, minimum, maxRepairs = 8, inspectionValue
   const score = Math.max(...vertices.map(value));
   return { rows, objective, vertices, maximizers: vertices.filter(p => score - value(p) <= tolerance), score };
 }
+
+// Classify the feasible set by its dimension: empty, a single point, a segment or an area.
+export function regionShape(vertices) {
+  if (!vertices.length) return 'empty';
+  if (vertices.length === 1) return 'point';
+  const [[x0, y0], [x1, y1]] = vertices;
+  const collinear = vertices.every(([x, y]) => Math.abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) <= 1e-7);
+  return collinear ? 'segment' : 'polygon';
+}
+
+// Rows that hold with equality at a point, excluding the sign rows.
+export function bindingRows(rows, [x, y]) {
+  return rows.filter(({ id, a, b, limit }) => !id.endsWith('-domain') && Math.abs(a * x + b * y - limit) <= 1e-7)
+    .map(({ id }) => id);
+}
+
+// The largest total x + y allowed by the capacity rows alone, which certifies an empty region.
+export function largestTotal({ capacity, maxRepairs = 8 }) {
+  const { vertices } = evaluateMix({ capacity, minimum: 0, maxRepairs, inspectionValue: 2 });
+  return Math.max(...vertices.map(([x, y]) => x + y));
+}
