@@ -56,7 +56,9 @@ export default {
     },
   ],
   labs: {
+    'route-and-report': { title: 'Route a request and check a report', Component: lazy(() => import('./labs/RouteLab.jsx')) },
     'pattern-comparison': { title: 'Compare workflow schedules', Component: lazy(() => import('./labs/PatternLab.jsx')) },
+    'review-rounds': { title: 'Follow a bounded review loop', Component: lazy(() => import('./labs/ReviewLoopLab.jsx')) },
     'context-selection': { title: 'Fit evidence into a worker’s context', Component: lazy(() => import('./labs/ContextLab.jsx')) },
     'recovery-and-fallback': { title: 'Recover an interrupted run', Component: lazy(() => import('./labs/RecoveryLab.jsx')) },
     'reviewing-a-revision': { title: 'Review the exact revision', Component: lazy(() => import('./labs/ReviewLab.jsx')) },

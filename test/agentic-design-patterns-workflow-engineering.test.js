@@ -5,6 +5,7 @@ import { createCatalog } from '../src/catalog.js';
 import courseDefinition from '../src/courses/agentic-design-patterns-workflow-engineering/course.js';
 import {
   cappedReview, chooseProvider, comparePatterns, fixtureTrace, handoffTokens, integrationDecision, recoverWrite, selectEvidence,
+  reviewRounds, routeRequest, runReportChain, scheduleChecks,
 } from '../src/courses/agentic-design-patterns-workflow-engineering/labs/models.js';
 
 test('the curriculum follows the source-backed plan and prepares each unit before practice', async () => {
@@ -36,6 +37,37 @@ test('the curriculum follows the source-backed plan and prepares each unit befor
   }
 });
 
+test('a router selects one lane, while a failed unit check stops later steps', () => {
+  for (const [request, destination] of [
+    ['data', 'Fixture review'], ['documentation', 'Source review'], ['uncertain', 'Maintainer triage'],
+  ]) {
+    const result = routeRequest(request);
+    assert.equal(result.destination, destination);
+    assert.deepEqual(result.branches.filter(branch => branch.selected).map(branch => branch.request), [request]);
+  }
+  assert.throws(() => routeRequest('constructor'), RangeError);
+  assert.equal(runReportChain({ unit: 'mm' }).accepted, true);
+  for (const unit of [null, 'unknown']) {
+    const result = runReportChain({ unit });
+    assert.equal(result.blockedAt, 'gate');
+    assert.equal(result.steps.find(step => step.id === 'format').status, 'Not reached');
+  }
+});
+
+test('the schedule places the join after the last required result', () => {
+  for (const [workers, fixtureSeconds, joinStart, laterBranch] of [
+    [2, 6, 6, 'fixture'], [2, 4, 4, 'tie'], [2, 1, 4, 'source'], [1, 6, 10, 'fixture'],
+  ]) {
+    const schedule = scheduleChecks({ sourceSeconds: 4, fixtureSeconds, joinSeconds: 2, workers });
+    assert.equal(schedule.laterBranch, laterBranch);
+    assert.equal(schedule.joinStart, joinStart);
+    assert.equal(schedule.finish, joinStart + 2);
+    const tasks = schedule.lanes.flatMap(lane => lane.segments);
+    assert.equal(tasks.find(segment => segment.task === 'fixture').start, workers === 1 ? 4 : 0);
+    assert.equal(tasks.find(segment => segment.task === 'join').start, joinStart);
+  }
+});
+
 test('a join waits for both branches, with no savings when one worker is available', () => {
   assert.deepEqual(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 6, joinSeconds: 2, workers: 2 }), {
     serial: 12, parallel: 8, saved: 4,
@@ -47,10 +79,21 @@ test('a join waits for both branches, with no savings when one worker is availab
   }
 });
 
+test('only failed reviews reach the next round and the last failure stays unverified', () => {
+  const review = reviewRounds({ passProbability: 0.6, rounds: 3 });
+  const thousandths = value => Math.round(value * 1000);
+  assert.deepEqual(review.rows.map(row => thousandths(row.reach)), [1000, 400, 160]);
+  assert.deepEqual(review.rows.map(row => thousandths(row.pass)), [600, 240, 96]);
+  assert.equal(thousandths(review.stoppedAtCap), 64);
+  assert.equal(reviewRounds({ passProbability: 0, rounds: 5 }).stoppedAtCap, 1);
+  assert.equal(reviewRounds({ passProbability: 1, rounds: 5 }).rows[1].reach, 0);
+});
+
 test('a bounded review loop models independent attempts and handles certain and impossible success', () => {
   const result = cappedReview({ passProbability: 0.6, rounds: 3 });
   assert.ok(Math.abs(result.success - 0.936) < 1e-12);
   assert.ok(Math.abs(result.expectedRounds - 1.56) < 1e-12);
+  assert.deepEqual(cappedReview({ passProbability: 0.6, rounds: 1 }), { expectedRounds: 1, success: 0.6 });
   assert.deepEqual(cappedReview({ passProbability: 0, rounds: 3 }), { expectedRounds: 3, success: 0 });
   assert.deepEqual(cappedReview({ passProbability: 1, rounds: 3 }), { expectedRounds: 1, success: 1 });
   assert.throws(() => cappedReview({ passProbability: 2, rounds: 3 }), RangeError);

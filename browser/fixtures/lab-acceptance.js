@@ -138,14 +138,15 @@ export function checkLabAcceptance(courseId) {
           await expect(reset).toBeEnabled();
           const checkbox = lab.getByRole('checkbox').first();
           const slider = lab.getByRole('slider').first();
-          await expect(checkbox.or(slider).first()).toBeVisible();
+          const select = lab.getByRole('combobox').first();
+          await expect(checkbox.or(slider).or(select).first()).toBeVisible();
           if (await checkbox.count() && await checkbox.isEnabled()) {
             const initial = await checkbox.isChecked();
             await checkbox.tap();
             await expect(checkbox).toBeChecked({ checked: !initial });
             await reset.tap();
             await expect(checkbox).toBeChecked({ checked: initial });
-          } else {
+          } else if (await slider.count()) {
             await expect(slider).toBeEnabled();
             const initial = await slider.inputValue();
             const [min, max] = await slider.evaluate(input => [input.min || '0', input.max || '100']);
@@ -156,6 +157,14 @@ export function checkLabAcceptance(courseId) {
             await expect(slider).toHaveValue(changed);
             await reset.tap();
             await expect(slider).toHaveValue(initial);
+          } else {
+            const initial = await select.inputValue();
+            const alternate = await select.locator('option:enabled:not(:checked)').first().getAttribute('value');
+            await select.tap();
+            await select.selectOption(alternate);
+            await expect(select).toHaveValue(alternate);
+            await reset.tap();
+            await expect(select).toHaveValue(initial);
           }
           await expect(lab).not.toContainText(invalidNumbers);
           await expectNoOverflow(page, phone.viewport.width);

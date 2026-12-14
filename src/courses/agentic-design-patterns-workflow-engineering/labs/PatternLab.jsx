@@ -1,57 +1,160 @@
-import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { cappedReview, comparePatterns } from './models.js';
+import React, { useId, useState } from 'react';
+import { ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
+import { Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import {
+  axis, grid, ink, Ledger, muted, SectionPlot, secondary, signal, SystemLab, T, Takeaway, textWidth, wave,
+} from '../../../components/lab/SystemPlot.jsx';
+import { scheduleChecks } from './models.js';
+
+const sourceSeconds = 4;
+const joinSeconds = 2;
+const maxSeconds = 18;
+const tasks = {
+  source: { code: 'S', name: 'Source', tone: wave },
+  fixture: { code: 'F', name: 'Fixture', tone: secondary },
+  join: { code: 'J', name: 'Join', tone: signal },
+  wait: { code: '…', name: 'Waits' },
+  idle: { code: '', name: 'Idle' },
+};
+
+function laneSummary(lane) {
+  if (!lane.available) return 'unavailable';
+  return lane.segments.map(segment => segment.task === 'wait' ? `waits ${segment.end - segment.start} s`
+    : segment.task === 'idle' ? 'idle' : tasks[segment.task].name.toLowerCase()).join(' → ');
+}
+
+function Segment({ segment, sx, y, height, faded, hatch }) {
+  const x = sx(segment.start);
+  const width = sx(segment.end) - x;
+  const seconds = segment.end - segment.start;
+  const task = tasks[segment.task];
+  if (segment.task === 'idle') {
+    return <g>
+      <line x1={x + 2} x2={x + width - 2} y1={y + height / 2} y2={y + height / 2} stroke={muted} strokeWidth="1.5" strokeDasharray="2 4" />
+      {width >= 36 && <T x={x + width / 2} y={y + height / 2 - 5} anchor="middle" size={11}>idle</T>}
+    </g>;
+  }
+  if (segment.task === 'wait') {
+    const full = `waits ${seconds} s`;
+    const text = textWidth(full, 11) + 8 <= width ? full : textWidth('wait', 11) + 6 <= width ? 'wait' : '';
+    return <g>
+      <rect x={x + 1} y={y + 1} width={Math.max(0, width - 2)} height={height - 2} rx="3" fill={`url(#${hatch})`} stroke={muted} strokeWidth="1.3" strokeDasharray="4 3" />
+      {text && <T x={x + width / 2} y={y + height / 2 + 4} anchor="middle" size={11} tone={ink}>{text}</T>}
+    </g>;
+  }
+  const full = `${task.name} ${seconds} s`;
+  const text = textWidth(full, 11) + 8 <= width ? full : task.code;
+  // Fade only the reference bar, so its label keeps full contrast.
+  return <g>
+    <rect x={x + 1} y={y + 1} width={Math.max(0, width - 2)} height={height - 2} rx="3" fill={task.tone} fillOpacity={faded ? 0.13 : 0.28}
+      stroke={task.tone} strokeOpacity={faded ? 0.45 : 1} strokeWidth="1.8" />
+    <text x={x + width / 2} y={y + height / 2 + 4} textAnchor="middle"
+      style={{ fill: ink, stroke: 'none', fontSize: 11, fontWeight: 700 }}>{text}</text>
+  </g>;
+}
+
+function ScheduleDrawing({ schedule, reference }) {
+  const hatch = useId().replace(/:/g, '');
+  const description = schedule.lanes.map(lane => `${lane.label}: ${laneSummary(lane)}`).join('; ');
+  return <SectionPlot height={262}
+    label={`Schedule on one clock from 0 to ${maxSeconds} s. ${description}. Join starts at ${schedule.joinStart} s and the result is ready at ${schedule.finish} s. Series reference finishes at ${reference.finish} s.`}>
+    {width => {
+      const left = 12;
+      const right = width - 14;
+      const sx = t => left + t * (right - left) / maxSeconds;
+      const laneY = index => 62 + index * 58;
+      const barH = 26;
+      const wide = width >= 440;
+      const lanes = [...schedule.lanes, { ...reference.lanes[0], id: 'reference', label: 'Series reference', reference: true }];
+      const workerBottom = laneY(1) + 8 + barH + 6;
+      const markerAnchor = x => x > (left + right) / 2 ? 'end' : 'start';
+      const markerX = x => x > (left + right) / 2 ? x - 5 : x + 5;
+      const joinX = sx(schedule.joinStart);
+      const finishX = sx(schedule.finish);
+      const joinText = schedule.workers === 2 && schedule.laterBranch === 'tie'
+        ? (wide ? `Both finish · join starts ${schedule.joinStart} s` : `Both done · join ${schedule.joinStart} s`)
+        : `Join starts · ${schedule.joinStart} s`;
+      const axisY = laneY(2) + 8 + barH + 10;
+      return <>
+        <defs>
+          <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke={muted} strokeWidth="1.4" strokeOpacity="0.55" />
+          </pattern>
+        </defs>
+        {Array.from({ length: maxSeconds / 2 + 1 }, (_, index) => index * 2).map(t => <line key={t} x1={sx(t)} x2={sx(t)} y1={42} y2={axisY} stroke={grid} />)}
+        <line x1={left} x2={right} y1={laneY(2) - 16} y2={laneY(2) - 16} stroke={axis} strokeDasharray="3 4" />
+        {/* Marker lines sit behind the lane labels and bars. */}
+        <line x1={joinX} x2={joinX} y1={36} y2={workerBottom} stroke={ink} strokeWidth="1.6" strokeDasharray="5 3" />
+        <line x1={finishX} x2={finishX} y1={30} y2={workerBottom} stroke={ink} strokeWidth="2.2" />
+
+        {lanes.map((lane, index) => {
+          const y = laneY(index);
+          const summary = lane.reference ? `ready at ${reference.finish} s` : laneSummary(lane);
+          return <g key={lane.id}>
+            <T x={left} y={y} size={12} weight={700} tone={ink}>{lane.label}</T>
+            {(wide || !lane.available || lane.reference) &&
+              <T x={left + textWidth(lane.label, 12) + 10} y={y} size={11} tone={lane.reference ? ink : undefined}>{summary}</T>}
+            {lane.available === false
+              ? <g>
+                <rect x={sx(0) + 1} y={y + 8} width={sx(maxSeconds) - sx(0) - 2} height={barH} rx="3" fill="none" stroke={muted} strokeDasharray="5 4" />
+                <T x={(left + right) / 2} y={y + 8 + barH / 2 + 4} anchor="middle" size={11}>No second worker</T>
+              </g>
+              : lane.segments.map(segment => <Segment key={segment.task + segment.start} segment={segment} sx={sx}
+                y={y + 8} height={barH} faded={lane.reference} hatch={hatch} />)}
+          </g>;
+        })}
+
+        <T x={markerX(joinX)} y={18} anchor={markerAnchor(joinX)} size={12} weight={650} tone={ink}>{joinText}</T>
+        <T x={markerX(finishX)} y={34} anchor={markerAnchor(finishX)} size={12} weight={650} tone={ink}>{`Result · ${schedule.finish} s`}</T>
+
+        <line x1={left} x2={right} y1={axisY} y2={axisY} stroke={axis} />
+        {Array.from({ length: maxSeconds / 2 + 1 }, (_, index) => index * 2)
+          .filter(t => wide || t % 4 === 0 || t === maxSeconds)
+          .map(t => <T key={t} x={sx(t)} y={axisY + 16} anchor={t === 0 ? 'start' : t === maxSeconds ? 'end' : 'middle'}>{t}</T>)}
+        <T x={(left + right) / 2} y={axisY + 34} anchor="middle" tone={ink} weight={600}>Elapsed time (s)</T>
+      </>;
+    }}
+  </SectionPlot>;
+}
+
+function statusText(schedule) {
+  if (schedule.workers === 1) {
+    return `One worker runs the checks in series. The join starts at ${schedule.joinStart} s and the result is ready at ${schedule.finish} s, the same as the series reference.`;
+  }
+  const lead = schedule.laterBranch === 'fixture'
+    ? `Worker 1 waits ${schedule.joinStart - sourceSeconds} s for the fixture check, which finishes at ${schedule.joinStart} s.`
+    : schedule.laterBranch === 'source'
+      ? `The fixture check finishes first and Worker 2 sits idle. The join waits for the source check at ${schedule.joinStart} s.`
+      : `Both checks finish at ${schedule.joinStart} s, so neither worker waits.`;
+  return `${lead} The result is ready at ${schedule.finish} s, ${schedule.saved} s sooner than in series.`;
+}
 
 export default function PatternLab() {
   const [fixtureSeconds, setFixtureSeconds] = useState(6);
   const [workers, setWorkers] = useState(2);
-  const [request, setRequest] = useState('data');
-  const [passPercent, setPassPercent] = useState(60);
-  const [rounds, setRounds] = useState(3);
-  const sourceSeconds = 4;
-  const joinSeconds = 2;
-  const result = comparePatterns({ sourceSeconds, fixtureSeconds, joinSeconds, workers });
-  const serial = [[0, sourceSeconds, color.lime, 'S'], [sourceSeconds, sourceSeconds + fixtureSeconds, color.teal, 'F'], [result.serial - joinSeconds, result.serial, color.amber, 'J']];
-  const parallel = workers === 1 ? serial : [[0, sourceSeconds, color.lime, 'S'], [0, fixtureSeconds, color.teal, 'F'], [result.parallel - joinSeconds, result.parallel, color.amber, 'J']];
-  const route = { data: 'Fixture review', documentation: 'Source review', uncertain: 'Triage by a maintainer' }[request];
-  const review = cappedReview({ passProbability: passPercent / 100, rounds });
+  const schedule = scheduleChecks({ sourceSeconds, fixtureSeconds, joinSeconds, workers });
+  const reference = scheduleChecks({ sourceSeconds, fixtureSeconds, joinSeconds, workers: 1 });
 
-  return <div className="extra-lab">
-    <p className="lab-caption">Synthetic schedule and independent-round probability model</p>
-    <div className="lab-controls">
-      <Slider name="Fixture check duration (s)" min={1} max={12} value={fixtureSeconds} onChange={setFixtureSeconds} />
+  return <SystemLab>
+    <PlotStage formula={workers === 2
+      ? `later check ${schedule.joinStart} s + join ${joinSeconds} s`
+      : `${sourceSeconds} s + ${fixtureSeconds} s + ${joinSeconds} s in series`}
+      status={`Result at ${schedule.finish} s`} captionLeft={`${workers} worker${workers === 1 ? '' : 's'} · source ${sourceSeconds} s · join ${joinSeconds} s`}
+      captionRight="Setup costs ignored">
+      <ScheduleDrawing schedule={schedule} reference={reference} />
+    </PlotStage>
+    <Legend items={[['S · Source check', wave], ['F · Fixture check', secondary], ['J · Join', signal], ['Waiting for the later check', muted, 'dashed']]} />
+    <ControlGroup title="Schedule">
       <Slider name="Available workers" min={1} max={2} value={workers} onChange={setWorkers} />
-      <label className="lab-control extra-control">
-        Request type
-        <select value={request} onChange={event => setRequest(event.target.value)}>
-          <option value="data">Data change</option><option value="documentation">Documentation change</option><option value="uncertain">Uncertain</option>
-        </select>
-      </label>
-    </div>
-    <Axes label="Sequential and overlapping execution timelines" xLabel="Elapsed time (s)" yLabel="Schedule"
-      xDomain={[0, 18]} xTicks={[0, 4, 8, 12, 16, 18]} yDomain={[0.5, 3.5]} yTicks={[1, 2, 3]} responsive>
-      {(x, y) => [
-        ...serial.map(interval => [3, ...interval]),
-        ...parallel.map((interval, index) => [workers > 1 && index === 1 ? 1 : 2, ...interval]),
-      ].map(([row, start, stop, tone, label]) => (
-        <g key={row + label}>
-          <rect x={x(start)} y={y(row) - 6} width={x(stop) - x(start)} height="12" fill={tone} />
-          <text x={x((start + stop) / 2)} y={y(row) - 10} textAnchor="middle">{label}</text>
-        </g>
-      ))}
-    </Axes>
-    <Legend items={[[ 'S · Source check', color.lime], ['F · Fixture check', color.teal], ['J · Join', color.amber]]} />
-    <p>Row 3 runs one check after the other. Rows 1 and 2 show how the same work fits with the selected worker count.</p>
-    <Metrics items={[[ 'Sequential', result.serial + ' s'], ['Selected workers', result.parallel + ' s'], ['Time saved', result.saved + ' s'], ['Route', route]]} />
-    <p>The checks are independent and take fixed times. Integration takes 2 s after both finish. The diagram omits scheduling overhead. Changing the request type demonstrates a separate routing decision.</p>
-    <details>
-      <summary>Compare a bounded review loop</summary>
-      <div className="lab-controls">
-        <Slider name="Assumed pass chance per round (%)" min={0} max={100} step={5} value={passPercent} onChange={setPassPercent} />
-        <Slider name="Maximum review rounds" min={1} max={5} value={rounds} onChange={setRounds} />
-      </div>
-      <Metrics items={[[ 'Modelled success', (review.success * 100).toFixed(1) + '%'], ['Average rounds', review.expectedRounds.toFixed(2)]]} />
-      <p>This model assumes the same pass chance each round and independent outcomes. Real retries can share mistakes. The numbers show what that assumption implies and do not estimate a model’s real reliability.</p>
-    </details>
-  </div>;
+      <Slider name="Fixture check duration (s)" min={1} max={12} value={fixtureSeconds} onChange={setFixtureSeconds} />
+    </ControlGroup>
+    <p role="status" className="system-status">{statusText(schedule)}</p>
+    <Metrics items={[['Sequential', schedule.serial + ' s'], ['Selected workers', schedule.finish + ' s'], ['Time saved', schedule.saved + ' s'], ['Join starts', schedule.joinStart + ' s']]} />
+    <Takeaway>With two workers the join cannot start until the later check finishes. A second worker saves the time of the shorter check, and the total work stays the same.</Takeaway>
+    <Ledger label="Schedule by lane" columns={['Lane', 'Task', 'Start (s)', 'End (s)']}
+      rows={[...schedule.lanes, { ...reference.lanes[0], label: 'Series reference' }].flatMap(lane => lane.available === false
+        ? [[lane.label, 'Unavailable', '—', '—']]
+        : lane.segments.map(segment => [lane.label, tasks[segment.task].name, segment.start, segment.end]))} />
+    <p className="lab-caption">The checks are independent and take fixed times. Worker 1 runs the 2 s join after both checks finish. The schedule ignores setup, queueing and shared-file contention.</p>
+  </SystemLab>;
 }
