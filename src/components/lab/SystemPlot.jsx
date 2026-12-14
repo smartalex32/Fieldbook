@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { scrollHorizontally } from '../scroll-horizontal.js';
 import { LabInstrument } from './LabBench.jsx';
 import { color } from './PlotKit.jsx';
 import './system-plot.css';
@@ -104,7 +105,7 @@ export function chartFrame({ width, height, x, y, left = 50, right = 14, top = 2
 export function Ledger({ label, columns, rows }) {
   return <details className="system-ledger">
     <summary>{label}</summary>
-    <div className="system-table-scroll" role="region" aria-label={label} tabIndex={0}>
+    <div className="system-table-scroll" role="region" aria-label={label} tabIndex={0} onKeyDown={scrollHorizontally}>
       <table>
         <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
         <tbody>{rows.map(([first, ...rest], index) => <tr key={index}>

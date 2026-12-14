@@ -20,8 +20,8 @@ const cases = [
   {
     course: 'agentic-design-patterns-workflow-engineering',
     lesson: 'chains-and-routes',
-    component: 'PatternLab',
-    lab: 'Compare workflow schedules',
+    component: 'RouteLab',
+    lab: 'Route a request and check a report',
     control: 'Request type',
     width: 320,
   },

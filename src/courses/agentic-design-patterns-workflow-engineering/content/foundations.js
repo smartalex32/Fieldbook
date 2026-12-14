@@ -90,8 +90,8 @@ const chain = practice({
   example: ['Default to triage', 'The team receives 20 tickets. Rules recognise 12 data changes and six documentation edits. The remaining two have no usable labels. The router sends the 18 known cases to their designated checks and records two triage tickets without choosing an unsupported class.'],
   exercise: ['A report generator requires a location and observation date. What should the chain do with an extraction result missing the date?', 'Stop at the gate before generating the report and preserve the available location. Ask for the missing date or route the record for review.'],
   check: { prompt: 'What distinguishes routing from a chain?', choices: ['Routing chooses a path from the input class', 'Routing always runs the same checks in order', 'Routing prevents uncertain classifications'], correct: 0, explanation: 'A router chooses among named paths. Uncertain cases still need an explicit default.' },
-  lab: 'pattern-comparison',
-  labPrompt: 'Set request type to Uncertain and read the route. Compare that decision with the independent scheduling controls.',
+  lab: 'route-and-report',
+  labPrompt: 'Change Request type from Data change to Documentation change, then to Uncertain. Which branch does each request follow? In the report chain, change Extracted unit to inches. Which steps never run?',
   references: ['patterns'],
 });
 
@@ -114,7 +114,7 @@ Here \(T\) is total elapsed time, \(t_s\) is source check time, \(t_f\) is fixtu
   exercise: ['Two independent checks take 3 s and 11 s, with a 2 s join. How much elapsed time does a second worker save under the same assumptions?', 'One worker takes 3 + 11 + 2 = 16 s. Two workers take 11 + 2 = 13 s. The saving is 3 s, the shorter branch time.'],
   check: { prompt: 'Two branches take 2 s and 9 s and the required join takes 1 s. Both start together. When does the result become available?', choices: ['3 s after starting', '10 s after starting', '12 s after starting'], correct: 1, explanation: 'The join waits 9 s for the later branch and then takes 1 s.' },
   lab: 'pattern-comparison',
-  labPrompt: 'Change the number of workers from two to one. Read the elapsed times and identify which check the second worker could overlap.',
+  labPrompt: 'Which check is Worker 1 waiting for? Reduce Available workers to one and see when the join starts. Switch back to two workers, then adjust Fixture check duration until both checks finish together.',
   equationNotation: { T: 'Total elapsed time in seconds.', 't_s': 'Source check duration in seconds.', 't_f': 'Fixture check duration in seconds.', 't_j': 'Join duration in seconds.' },
   references: ['patterns', 'workflow'],
 });
@@ -135,8 +135,8 @@ const review = practice({
   example: ['A missing interval gets corrected once', 'A report states 14 mm for a day with one missing interval. The criterion requires the report to state covered intervals and describe the total as partial. The evaluator marks both omissions and identifies the fixture. Revision 2 records 23 of 24 intervals and labels 14 mm as partial. A repeat check passes both statements and ends the loop.'],
   exercise: ['An evaluator requires a source revision. After two allowed revisions, the report still has no revision identifier. What should the workflow return?', 'Return the best candidate as unverified, explain the missing revision identifier and ask for evidence. Reaching the attempt cap does not convert the omission into a pass.'],
   check: { prompt: 'Which review outcome provides the clearest condition for a repair?', choices: ['The draft needs the tone of the previous report', 'The reviewer would prefer to see the count first', 'The stated count differs from the fixture by one'], correct: 2, explanation: 'The discrepancy names an observable result and a reference value that the next revision can check.' },
-  lab: 'pattern-comparison',
-  labPrompt: 'Open Compare a bounded review loop. Reduce the maximum rounds from three to one. Compare the modelled success and average rounds, then consider what happens when all rounds share the same mistake.',
+  lab: 'review-rounds',
+  labPrompt: 'At a 60% pass chance, what share of runs reach the third round? Reduce Maximum review rounds to one. Compare the chance of passing and the average number of rounds. Would extra rounds help if every attempt repeated the same mistake?',
   labModelNote: 'At 60% pass chance per round, failure in all three independent rounds has chance 0.4 × 0.4 × 0.4 = 6.4%. The lab subtracts this from 100% to report 93.6% success. It averages rounds by adding the chance of reaching each round: 1 + 0.4 + 0.16 = 1.56.',
   references: ['patterns', 'frameworks'],
 });

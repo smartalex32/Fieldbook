@@ -240,3 +240,23 @@ The registered course has three groups, six units, 29 lessons, six static figure
 The isolated registration preserved all 75 baseline courses, 1,964 lesson IDs, 1,521 assessment records and 2,993 bookmark destinations in the catalog replay. The batch report will record the frozen five-course integration pass separately.
 
 The verification run also checked label geometry in all six diagrams at 320 px in both themes. The labels wrap within the diagram nodes. The integration build and type check passed, along with four account and learning-path browser cases and three runtime smoke checks. The complete batch regression will use the registered five-course snapshot.
+
+## Execution pattern labs follow-up
+
+### Maintainability review
+
+Reviewed all three practice lessons in *Choose an execution pattern* against the opening reading, worked examples and assessment. The original request selector changed a readout beside an unrelated timeline. The review controls were inside a disclosure below that timeline. Each lesson now pairs its prompt with its own question and controls. The [course plan](../../agentic-design-patterns-workflow-engineering-course-plan.md#planned-visuals-labs-and-verification) records the starting cases and what to change. Course, lesson and assessment IDs stay the same.
+
+The course now has six lazy labs across the same 11 lesson placements. The router gets its choices and branches from one list. The schedule and review charts use the same calculations as their readouts. The shared data table uses Fieldbook’s existing keyboard scrolling handler.
+
+### Desktop acceptance
+
+In Chromium at 1280 px in both themes, used the dropdowns and keyboard to follow all three routes and stop the report before formatting. With two workers the join began at 6 s and the report finished at 8 s. With one worker the join began at 10 s and the report finished at 12 s. At a 60% pass chance, reducing the cap from three rounds to one changed success from 93.6% to 60% and average rounds from 1.56 to 1.00. Reset restored each starting case.
+
+### Mobile acceptance
+
+In Chromium with touch emulation at 375 and 320 px in both themes, checked the stacked route and chain, schedule lanes and review bars. Changed controls, tapped Reset and checked that the page stayed within the screen. On the production build at 320 and 1280 px, lesson completion survived reset and reload. Next lesson led through the three labs to the unit assessment.
+
+### Adversarial UI testing
+
+At 320 px the router label, tied finish and review percentages initially clipped, and a cap label overlapped the next row. Shorter labels and two-line review rows fixed these problems. A Chromium sweep of all 138 input combinations at each of six widths from 320 to 1280 px found no clipped or overlapping SVG labels. Checked missing and rejected units, simultaneous finishes, one worker, zero and certain pass chances, and a 95% chance over five rounds. The last case retains the small chance of failure. Tested 200% text and keyboard scrolling in wide data tables, including the archive request and overload labs that use the same table. The [browser tests](../../../browser/agentic-design-patterns-workflow-engineering.spec.js) and [model tests](../../../test/agentic-design-patterns-workflow-engineering.test.js) cover the lesson examples and boundary cases.
