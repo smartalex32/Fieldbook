@@ -57,7 +57,7 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     {heaterW > 0.05 && <>
       <rect x="176" y="150" width="22" height="10" rx="2" fill={tone.amber} />
       <HaloLabel x={226} y={186} size={11} mono fill={tone.signal}>{'Heater +' + w1(heaterW)}</HaloLabel>
-      <HaloLabel x={226} y={200} size={10} weight={500} fill={tone.muted}>to hold 0 °C</HaloLabel>
+      <HaloLabel x={226} y={200} size={10.6} weight={500} fill={tone.muted}>to hold 0 °C</HaloLabel>
     </>}
   </Schematic>;
 }

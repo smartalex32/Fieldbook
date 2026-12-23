@@ -156,6 +156,10 @@ function RecorderPlot({ rows, passes, skipped, capacity, max }) {
       const stored = pathThrough(rows, x, y, hours, row => row.fillGbit);
       const skippedX = skipped && (x(skipped.start / 3600) + x(skipped.end / 3600)) / 2;
       const onsetX = onset && x(onset.t / 3600);
+      const capacityY = y(capacity);
+      // The capacity label sits just above its line, so the other notes move when that line nears the top or bottom.
+      const missedY = capacityY < top + 34 ? capacityY + 36 : top + 12;
+      const onsetY = capacityY + 18 > bottom - 8 ? capacityY - 24 : capacityY + 18;
       return <>
         {passes.map(pass => pass === skipped ? null : <rect key={pass.station + pass.start} x={x(pass.start / 3600)} y={top}
           width={Math.max(1.5, x(pass.end / 3600) - x(pass.start / 3600))} height={bottom - top} fill={secondary} fillOpacity=".2" />)}
@@ -168,13 +172,13 @@ function RecorderPlot({ rows, passes, skipped, capacity, max }) {
         {skipped && <g>
           <rect x={x(skipped.start / 3600)} y={top} width={Math.max(2, x(skipped.end / 3600) - x(skipped.start / 3600))} height={bottom - top}
             fill={danger} fillOpacity=".1" stroke={danger} strokeWidth="1.5" />
-          <T x={Math.min(right - 4, Math.max(left + 4, skippedX))} y={top + 12}
+          <T x={Math.min(right - 4, Math.max(left + 4, skippedX))} y={missedY}
             anchor={skippedX > right - 70 ? 'end' : skippedX < left + 70 ? 'start' : 'middle'} tone={danger} weight={650}>missed pass</T>
         </g>}
         {onset && <g>
           <line x1={onsetX} x2={onsetX} y1={y(capacity) - 2} y2={bottom} stroke={danger} strokeWidth="1.4" strokeDasharray="3 3" />
           <circle cx={onsetX} cy={y(capacity)} r="4.5" fill={danger} stroke={plotFill} strokeWidth="2" />
-          <T x={Math.min(right - 4, Math.max(left + 4, onsetX))} y={Math.min(bottom - 8, y(capacity) + 18)}
+          <T x={Math.min(right - 4, Math.max(left + 4, onsetX))} y={onsetY}
             anchor={onsetX > right - 110 ? 'end' : onsetX < left + 110 ? 'start' : 'middle'} tone={danger} weight={650}>
             overflow from {clockTime(onset.t).slice(0, 5)}
           </T>
@@ -202,7 +206,7 @@ export function RecorderLab({ initialImaging, initialRate, initialNetwork, initi
     ...result.rows,
     { t: 86400, fillGbit: result.endGbit, lostGbit: result.lostGbit },
   ];
-  const max = 100 * Math.ceil(Math.max(capacityGbit * 1.1, result.lostGbit) / 100);
+  const max = niceTicks(0, 100 * Math.ceil(Math.max(capacityGbit * 1.1, result.lostGbit) / 100), 4).at(-1);
   const overflow = result.lostGbit > 0;
   return <OpsLab>
     <PlotStage formula="fill(t+Δt) = min(C, fill + record − downlink)"

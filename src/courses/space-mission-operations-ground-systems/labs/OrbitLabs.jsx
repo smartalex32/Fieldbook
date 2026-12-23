@@ -385,7 +385,7 @@ function LinkPlot({ samples, link, endMin }) {
         <polygon points={upper + ' ' + lower} fill={wave} fillOpacity=".16" stroke="none" />
         <line x1={left} x2={right} y1={y(reserve)} y2={y(reserve)} stroke={signal} strokeWidth="1.8" strokeDasharray="7 4" />
         {yTicks[0] < 0 && <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke={axis} strokeWidth="1" />}
-        <T x={(left + right) / 2} y={y(reserve) + 15} anchor="middle" tone={signal} weight={650}>{reserve} dB reserve</T>
+        <T x={(left + right) / 2} y={y(reserve) + 15 > bottom - 28 ? y(reserve) - 6 : y(reserve) + 15} anchor="middle" tone={signal} weight={650}>{reserve} dB reserve</T>
         <polyline points={trace(samples, x, y, time, sample => sample.margin)} fill="none" stroke={wave} strokeWidth="2.4" strokeLinejoin="round" />
         {usable.map(([start, end]) => <g key={start}>
           <line x1={x(start / 60)} x2={x(end / 60)} y1={bottom - 5} y2={bottom - 5} stroke={secondary} strokeWidth="5" strokeLinecap="round" />

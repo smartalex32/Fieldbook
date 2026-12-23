@@ -562,8 +562,8 @@ export default function OrbitElementsLab({ spatial = true }) {
                       />
                       <polygon points={arrowHead(vx, vy, vAngle, 7)} fill="var(--lab-signal)" />
                       <HaloLabel
-                        x={vx + Math.cos(vAngle) * 10}
-                        y={vy + Math.sin(vAngle) * 10 + 3}
+                        x={Math.max(left + 8, Math.min(right - 8, vx + Math.cos(vAngle) * 10))}
+                        y={Math.max(top + 12, Math.min(bottom - 6, vy + Math.sin(vAngle) * 10 + 3))}
                         size={10.5}
                         mono
                         weight={700}

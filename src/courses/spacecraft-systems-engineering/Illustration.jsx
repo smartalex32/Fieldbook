@@ -10,12 +10,12 @@ const paths = [
 ];
 const dash = { data: '7 4', physical: '2 4', dashdot: '8 3 2 3' };
 
-function Text({ x, y, children, anchor = 'middle', size = 13.5, weight = 600, fill = c.ink, mono = false, halo = c.plot }) {
+function Text({ x, y, children, anchor = 'middle', size = 14.2, weight = 600, fill = c.ink, mono = false, halo = c.plot }) {
   return <HaloLabel x={x} y={y} anchor={anchor} size={size} weight={weight} fill={fill} mono={mono} halo={halo}>{children}</HaloLabel>;
 }
 
 /** Rounded block with one or two centred lines. */
-function Node({ x, y, w, h = 44, lines, stroke = c.axis, tint, size = 14, step }) {
+function Node({ x, y, w, h = 44, lines, stroke = c.axis, tint, size = 14.2, step }) {
   const rows = Array.isArray(lines) ? lines : [lines];
   const first = y + h / 2 - (rows.length - 1) * (size * 0.62) + size * 0.36;
   return <g>
@@ -25,7 +25,7 @@ function Node({ x, y, w, h = 44, lines, stroke = c.axis, tint, size = 14, step }
       fontSize={size} fontWeight={index === 0 ? 650 : 500} fill={index === 0 ? c.ink : c.muted} fontFamily="var(--font-sans)">{row}</text>)}
     {step && <g>
       <circle cx={x + 2} cy={y + 2} r="11" fill={stroke} />
-      <text x={x + 2} y={y + 6.5} textAnchor="middle" fontSize="13.5" fontWeight="700" fill={c.plot} fontFamily="var(--mono)">{step}</text>
+      <text x={x + 2} y={y + 6.5} textAnchor="middle" fontSize="14.2" fontWeight="700" fill={c.plot} fontFamily="var(--mono)">{step}</text>
     </g>}
   </g>;
 }
@@ -96,18 +96,18 @@ const figures = {
     box: `0 0 ${W} 280`,
     draw: () => <>
       <ellipse cx="96" cy="128" rx="84" ry="66" fill="none" stroke={c.secondary} strokeWidth="2" strokeDasharray="6 3" transform="rotate(-28 96 128)" />
-      <EarthGlyph cx={96} cy={128} r={50} sunDir={-1} />
+      <EarthGlyph cx={96} cy={128} r={50} sunDir={-1} labelSize={14.2} />
       <rect x="152" y="66" width="14" height="14" rx="2" fill={c.violet} />
       <line x1="140" y1="73" x2="178" y2="73" stroke={c.violet} strokeWidth="3" />
-      <Text x={96} y={232} size={14}>Circular orbit</Text>
-      <Text x={96} y={252} size={13.5} weight={500} fill={c.muted} mono>550 km · near-polar</Text>
-      <Node x={208} y={22} w={232} h={56} stroke={c.violet} tint={c.violet} lines={['Radiometer', 'water colour and temperature']} size={14} />
-      <Node x={208} y={112} w={232} h={56} stroke={c.secondary} tint={c.secondary} lines={['Spacecraft bus', '95 kg total allocation']} size={14} />
-      <Node x={208} y={202} w={232} h={56} stroke={c.primary} tint={c.primary} lines={['Ground station', 'supplied contact windows']} size={14} />
+      <Text x={96} y={232} size={14.2}>Circular orbit</Text>
+      <Text x={96} y={252} size={14.2} weight={500} fill={c.muted} mono>550 km · near-polar</Text>
+      <Node x={208} y={22} w={232} h={56} stroke={c.violet} tint={c.violet} lines={['Radiometer', 'water colour and temperature']} size={14.2} />
+      <Node x={208} y={112} w={232} h={56} stroke={c.secondary} tint={c.secondary} lines={['Spacecraft bus', '95 kg total allocation']} size={14.2} />
+      <Node x={208} y={202} w={232} h={56} stroke={c.primary} tint={c.primary} lines={['Ground station', 'supplied contact windows']} size={14.2} />
       <Arrow x1={324} y1={110} x2={324} y2={80} color={c.secondary} />
       <Arrow x1={324} y1={170} x2={324} y2={200} color={c.primary} dashed="6 4" />
-      <Text x={332} y={99} anchor="start" size={13.5} weight={500} fill={c.muted}>services</Text>
-      <Text x={332} y={190} anchor="start" size={13.5} weight={500} fill={c.muted}>downlink</Text>
+      <Text x={332} y={99} anchor="start" size={14.2} weight={500} fill={c.muted}>services</Text>
+      <Text x={332} y={190} anchor="start" size={14.2} weight={500} fill={c.muted}>downlink</Text>
       <Route points={[[180, 73], [206, 50]]} color={c.violet} width={1.6} dashed="3 3" />
     </>,
   },
@@ -122,7 +122,7 @@ const figures = {
       return <>
         <Node x={150} y={12} w={150} h={44} stroke={c.violet} tint={c.violet} lines="Radiometer" />
         <rect x="6" y="84" width="438" height="164" rx="8" fill="none" stroke={c.axis} strokeDasharray="5 4" />
-        <Text x={436} y={240} anchor="end" size={13} weight={500} fill={c.muted}>Bus subsystems</Text>
+        <Text x={436} y={240} anchor="end" size={14.2} weight={500} fill={c.muted}>Bus subsystems</Text>
         <Route points={[[86, 100], [86, 34], [148, 34]]} color={c.accent} width={weight('power')} opacity={fade('power')} />
         <Route points={[[302, 34], [364, 34], [364, 98]]} color={c.primary} dashed={dash.data} width={weight('data')} opacity={fade('data')} />
         <Route points={[[372, 146], [372, 178]]} color={c.primary} dashed={dash.data} width={weight('data')} opacity={fade('data')} />
@@ -135,7 +135,7 @@ const figures = {
         <Node x={108} y={180} w={80} h={40} lines="Thermal" stroke={c.secondary} tint={selected === 'physical' ? c.secondary : undefined} />
         <Node x={198} y={180} w={100} h={40} lines="Propulsion" />
         <Node x={308} y={180} w={128} h={40} lines="Communications" stroke={c.primary} tint={selected === 'data' ? c.primary : undefined} />
-        <LegendStrip x={18} y={276} gap={140} size={13.5} items={[
+        <LegendStrip x={18} y={276} gap={140} size={14.2} items={[
           { label: 'Power', color: c.accent },
           { label: 'Data', color: c.primary, pattern: 'dashed' },
           { label: 'Heat and load', color: c.secondary, pattern: 'dotted' },
@@ -155,8 +155,8 @@ const figures = {
       <Arrow x1={238} y1={166} x2={238} y2={218} color={c.warning} dashed="6 4" />
       <Route points={[[392, 166], [392, 192], [300, 192], [292, 218]]} color={c.warning} dashed="6 4" />
       <Route points={[[310, 242], [442, 242], [442, 42], [422, 42]]} color={c.secondary} dashed="4 3" />
-      <Text x={246} y={198} anchor="start" size={13.5} fill={c.warning}>fault</Text>
-      <Text x={432} y={288} anchor="end" size={13.5} weight={500} fill={c.secondary}>recover through standby</Text>
+      <Text x={246} y={198} anchor="start" size={14.2} fill={c.warning}>fault</Text>
+      <Text x={432} y={288} anchor="end" size={14.2} weight={500} fill={c.secondary}>recover through standby</Text>
       <Node x={8} y={20} w={84} lines="Launch" />
       <Node x={124} y={14} w={148} h={56} lines={['Detumble', 'acquire Sun']} />
       <Node x={308} y={20} w={112} lines="Standby" stroke={c.secondary} tint={c.secondary} />
@@ -174,19 +174,19 @@ const figures = {
       return <>
         {[0, 25, 50, 75, 95].map(tick => <g key={tick}>
           <line x1={x(tick)} x2={x(tick)} y1="70" y2="150" stroke={c.grid} />
-          <Text x={x(tick)} y={168} size={13} weight={500} fill={c.muted} mono anchor={tick === 0 ? 'start' : tick === 95 ? 'end' : 'middle'}>{tick + (tick === 95 ? ' kg' : '')}</Text>
+          <Text x={x(tick)} y={168} size={14.2} weight={500} fill={c.muted} mono anchor={tick === 0 ? 'start' : tick === 95 ? 'end' : 'middle'}>{tick + (tick === 95 ? ' kg' : '')}</Text>
         </g>)}
         <rect x={x(0)} y="86" width={x(95) - x(0)} height="48" rx="3" fill="none" stroke={c.axis} strokeWidth="1.5" />
         <rect x={x(0)} y="86" width={x(73.3) - x(0)} height="48" rx="3" fill={c.primary} fillOpacity="0.3" stroke={c.primary} strokeWidth="2" />
         <rect x={x(73.3)} y="86" width={x(83.355) - x(73.3)} height="48" fill={c.accent} fillOpacity="0.22" stroke={c.accent} strokeWidth="2" strokeDasharray="5 3" />
         <line x1={x(85.5)} x2={x(85.5)} y1="62" y2="150" stroke={c.warning} strokeWidth="2.4" strokeDasharray={dash.dashdot} />
         <Text x={x(36.6)} y={115} size={14.5}>73.3 kg basic estimate</Text>
-        <Text x={x(78.3)} y={58} size={13.5} fill={c.accent} anchor="end">growth 10.1 kg ↘</Text>
+        <Text x={x(78.3)} y={58} size={14.2} fill={c.accent} anchor="end">growth 10.1 kg ↘</Text>
         <path d={`M${x(83.355)} 192V180M${x(83.355)} 186H${x(95)}M${x(95)} 180V192`} fill="none" stroke={c.secondary} strokeWidth="1.8" />
-        <Text x={x(95)} y={212} anchor="end" size={13.5} fill={c.secondary}>held reserve 11.6 kg</Text>
-        <Text x={x(85.5) - 8} y={30} anchor="end" size={13.5} fill={c.warning}>dash-dot · 9.5 kg policy threshold</Text>
+        <Text x={x(95)} y={212} anchor="end" size={14.2} fill={c.secondary}>held reserve 11.6 kg</Text>
+        <Text x={x(85.5) - 8} y={30} anchor="end" size={14.2} fill={c.warning}>dash-dot · 9.5 kg policy threshold</Text>
         <line x1={x(85.5) - 4} x2={x(85.5)} y1="36" y2="60" stroke={c.warning} strokeWidth="1.2" />
-        <Text x={20} y={212} anchor="start" size={13.5} weight={500} fill={c.muted}>95 kg allocation</Text>
+        <Text x={20} y={212} anchor="start" size={14.2} weight={500} fill={c.muted}>95 kg allocation</Text>
       </>;
     },
   },
@@ -213,12 +213,12 @@ const figures = {
           return <g key={name}>
             <rect x={px} y={py} width="210" height="118" rx="7" fill="none" stroke={c.line} />
             <Text x={px + 10} y={py + 20} anchor="start" size={14.5} weight={700}>{name}</Text>
-            <Text x={px + 10} y={py + 37} anchor="start" size={13} weight={500} fill={c.muted}>{note}</Text>
+            <Text x={px + 10} y={py + 37} anchor="start" size={14.2} weight={500} fill={c.muted}>{note}</Text>
             <line x1={px + 10} x2={px + 200} y1={mid} y2={mid} stroke={c.axis} strokeDasharray="3 3" />
             <polyline points={points} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" />
           </g>;
         })}
-        <Text x={W / 2} y={272} size={13.5} weight={500} fill={c.muted}>time → · each panel has its own scale</Text>
+        <Text x={W / 2} y={272} size={14.2} weight={500} fill={c.muted}>time → · each panel has its own scale</Text>
       </>;
     },
   },
@@ -238,9 +238,9 @@ const figures = {
       <Node x={318} y={52} w={124} lines={['Bus and', 'protection']} stroke={c.secondary} />
       <Node x={160} y={152} w={130} lines="Battery" stroke={c.primary} tint={c.primary} />
       <Node x={318} y={152} w={124} lines={['Spacecraft', 'loads']} stroke={c.secondary} />
-      <Text x={198} y={130} anchor="end" size={13.5} fill={c.accent}>charge</Text>
-      <Text x={256} y={130} anchor="start" size={13.5} fill={c.primary}>eclipse</Text>
-      <Text x={W / 2} y={238} size={13.5} weight={500} fill={c.muted}>duration × load → energy budget → reserve</Text>
+      <Text x={198} y={130} anchor="end" size={14.2} fill={c.accent}>charge</Text>
+      <Text x={256} y={130} anchor="start" size={14.2} fill={c.primary}>eclipse</Text>
+      <Text x={W / 2} y={238} size={14.2} weight={500} fill={c.muted}>duration × load → energy budget → reserve</Text>
     </>,
   },
   'sunlight-and-eclipse': {
@@ -259,13 +259,13 @@ const figures = {
         <path d={arc(half, 2 * Math.PI - half)} fill="none" stroke={c.secondary} strokeWidth="3" />
         <path d={`M${cx + r * Math.cos(-half)} ${cy - r * Math.sin(-half)} A ${r} ${r} 0 0 0 ${cx + r * Math.cos(half)} ${cy - r * Math.sin(half)}`}
           fill="none" stroke={c.warning} strokeWidth="5" strokeDasharray="8 4" />
-        <EarthGlyph cx={cx} cy={cy} r={R} sunDir={-1} />
+        <EarthGlyph cx={cx} cy={cy} r={R} sunDir={-1} labelSize={14.2} />
         {[-34, 0, 34].map(dy => <Arrow key={dy} x1={10} y1={cy + dy} x2={70} y2={cy + dy} color={c.warning} width={2.2} />)}
-        <Text x={12} y={cy - 46} anchor="start" size={14}>Sunlight</Text>
-        <Text x={cx - 18} y={cy - r - 10} size={14} fill={c.secondary}>sunlit arc</Text>
-        <Text x={cx + r + 8} y={cy - 18} anchor="start" size={14} fill={c.warning}>eclipse arc</Text>
-        <Text x={W - 14} y={cy + R + 22} anchor="end" size={14} fill={c.primary}>cylindrical umbra</Text>
-        <Text x={W / 2} y={258} size={13.5} weight={500} fill={c.muted}>orbit plane at β = 0° · orbit radius exaggerated</Text>
+        <Text x={12} y={cy - 46} anchor="start" size={14.2}>Sunlight</Text>
+        <Text x={cx - 18} y={cy - r - 10} size={14.2} fill={c.secondary}>sunlit arc</Text>
+        <Text x={cx + r + 8} y={cy - 18} anchor="start" size={14.2} fill={c.warning}>eclipse arc</Text>
+        <Text x={W - 14} y={cy + R + 22} anchor="end" size={14.2} fill={c.primary}>cylindrical umbra</Text>
+        <Text x={W / 2} y={258} size={14.2} weight={500} fill={c.muted}>orbit plane at β = 0° · orbit radius exaggerated</Text>
       </>;
     },
   },
@@ -276,24 +276,24 @@ const figures = {
     draw: () => <>
       <Sun cx={38} cy={40} r={18} />
       <circle cx="40" cy="500" r="240" fill={c.primary} fillOpacity="0.12" stroke={c.primary} strokeWidth="2" />
-      <Text x={14} y={290} anchor="start" size={14}>Earth</Text>
+      <Text x={14} y={290} anchor="start" size={14.2}>Earth</Text>
       <rect x="168" y="92" width="140" height="122" rx="8" fill={c.plot} stroke={c.ink} strokeWidth="2" />
       <rect x="308" y="92" width="10" height="122" fill={c.secondary} fillOpacity="0.85" />
-      <Text x={238} y={84} size={13.5} weight={500} fill={c.muted}>spacecraft bus</Text>
-      <rect x="180" y="140" width="80" height="40" rx="4" fill={c.violet} fillOpacity="0.18" stroke={c.violet} strokeWidth="1.8" />
-      <Text x={220} y={165} size={13} fill={c.violet} halo="transparent">electronics</Text>
-      <Text x={220} y={128} size={13.5} fill={c.violet}>dissipation</Text>
-      <Arrow x1={260} y1={160} x2={306} y2={160} color={c.warning} width={2.6} />
-      <Text x={244} y={204} size={13.5} fill={c.warning}>4 · conduction</Text>
+      <Text x={238} y={84} size={14.2} weight={500} fill={c.muted}>spacecraft bus</Text>
+      <rect x="174" y="140" width="88" height="40" rx="4" fill={c.violet} fillOpacity="0.18" stroke={c.violet} strokeWidth="1.8" />
+      <Text x={218} y={165} size={14.2} fill={c.violet} halo="transparent">electronics</Text>
+      <Text x={220} y={128} size={14.2} fill={c.violet}>dissipation</Text>
+      <Arrow x1={262} y1={160} x2={306} y2={160} color={c.warning} width={2.6} />
+      <Text x={244} y={204} size={14.2} fill={c.warning}>4 · conduction</Text>
       <Arrow x1={62} y1={62} x2={168} y2={110} color={c.warning} width={2.6} />
       <Arrow x1={98} y1={242} x2={168} y2={190} color={c.accent} width={2.4} dashed="7 4" />
       <Arrow x1={150} y1={262} x2={196} y2={214} color={c.danger} width={2.4} dashed="2 4" />
       {[110, 153, 196].map(y => <Arrow key={y} x1={322} y1={y} x2={386} y2={y} color={c.secondary} width={2.6} />)}
-      <Text x={70} y={100} size={14} fill={c.warning}>1 · direct Sun</Text>
-      <Text x={20} y={222} anchor="start" size={14} fill={c.accent}>2 · albedo</Text>
-      <Text x={168} y={258} anchor="start" size={14} fill={c.danger}>3 · Earth infrared</Text>
-      <Text x={440} y={70} anchor="end" size={14} fill={c.secondary}>5 · radiator emission</Text>
-      <Text x={440} y={286} anchor="end" size={13.5} weight={500} fill={c.muted}>vacuum · no convection</Text>
+      <Text x={70} y={100} size={14.2} fill={c.warning}>1 · direct Sun</Text>
+      <Text x={20} y={222} anchor="start" size={14.2} fill={c.accent}>2 · albedo</Text>
+      <Text x={180} y={258} anchor="start" size={14.2} fill={c.danger}>3 · Earth infrared</Text>
+      <Text x={440} y={70} anchor="end" size={14.2} fill={c.secondary}>5 · radiator emission</Text>
+      <Text x={440} y={286} anchor="end" size={14.2} weight={500} fill={c.muted}>vacuum · no convection</Text>
     </>,
   },
   'attitude-control-introduction': {
@@ -308,14 +308,15 @@ const figures = {
       <Arrow x1={310} y1={238} x2={256} y2={238} color={c.primary} dashed="7 4" />
       <Arrow x1={200} y1={214} x2={200} y2={68} color={c.primary} dashed="7 4" />
       <Arrow x1={214} y1={142} x2={308} y2={142} color={c.warning} width={2.4} dashed="3 3" />
-      <Text x={256} y={131} size={13} fill={c.warning}>external torque</Text>
+      <Text x={256} y={116} size={14.2} fill={c.warning}>external</Text>
+      <Text x={256} y={132} size={14.2} fill={c.warning}>torque</Text>
       <Node x={8} y={22} w={100} lines={['Aim', 'request']} />
       <Node x={146} y={22} w={110} lines="Controller" stroke={c.accent} tint={c.accent} />
       <Node x={300} y={22} w={132} lines="Actuator" stroke={c.secondary} />
       <Node x={310} y={120} w={122} lines={['Body', 'motion']} stroke={c.secondary} tint={c.secondary} />
       <Node x={310} y={216} w={122} lines="Sensors" stroke={c.primary} />
       <Node x={130} y={216} w={126} lines={['Estimate', 'attitude']} stroke={c.primary} tint={c.primary} />
-      <Text x={16} y={286} anchor="start" size={13.5} weight={500} fill={c.muted}>dashed · observation feeds the next estimate</Text>
+      <Text x={16} y={286} anchor="start" size={14.2} weight={500} fill={c.muted}>dashed · observation feeds the next estimate</Text>
     </>,
   },
   'attitude-sensors': {
@@ -345,9 +346,9 @@ const figures = {
             <rect x="10" y={y} width="430" height="52" rx="7" fill={color} fillOpacity="0.06" stroke={c.line} />
             {glyph(kind, 36, y + 26, color)}
             <Text x={62} y={y + 21} anchor="start" size={14.5} weight={700}>{name}</Text>
-            <Text x={62} y={y + 41} anchor="start" size={13.5} weight={500} fill={c.muted}>{measures}</Text>
-            <Text x={432} y={y + 21} anchor="end" size={12.5} weight={700} mono fill={color}>{type}</Text>
-            <Text x={432} y={y + 41} anchor="end" size={13.5} weight={500} fill={c.ink}>{needs}</Text>
+            <Text x={62} y={y + 41} anchor="start" size={14.2} weight={500} fill={c.muted}>{measures}</Text>
+            <Text x={432} y={y + 21} anchor="end" size={14.2} weight={700} mono fill={color}>{type}</Text>
+            <Text x={432} y={y + 41} anchor="end" size={14.2} weight={500} fill={c.ink}>{needs}</Text>
           </g>;
         })}
       </>;
@@ -363,14 +364,14 @@ const figures = {
       <Arrow x1={120} y1={164} x2={168} y2={164} color={c.secondary} width={2.6} />
       <Arrow x1={282} y1={164} x2={330} y2={164} color={c.secondary} width={2.6} />
       <Arrow x1={225} y1={70} x2={225} y2={138} color={c.violet} dashed="2 4" width={2.4} doubleEnded />
-      <Text x={234} y={109} anchor="start" size={13.5} fill={c.violet}>time reference</Text>
+      <Text x={234} y={109} anchor="start" size={14.2} fill={c.violet}>time reference</Text>
       <Node x={8} y={18} w={112} h={52} lines={['Health and', 'attitude']} />
       <Node x={168} y={18} w={114} h={52} lines={['Flight', 'computer']} stroke={c.primary} tint={c.primary} />
       <Node x={330} y={18} w={112} h={52} lines={['Essential', 'devices']} />
       <Node x={8} y={138} w={112} h={52} lines="Radiometer" stroke={c.secondary} />
       <Node x={168} y={138} w={114} h={52} lines={['Onboard', 'storage']} stroke={c.secondary} tint={c.secondary} />
       <Node x={330} y={138} w={112} h={52} lines={['Science', 'radio']} stroke={c.secondary} />
-      <LegendStrip x={14} y={240} gap={150} size={13.5} items={[
+      <LegendStrip x={14} y={240} gap={150} size={14.2} items={[
         { label: 'Control traffic', color: c.primary, pattern: 'dashed' },
         { label: 'Science data', color: c.secondary },
         { label: 'Time', color: c.violet, pattern: 'dotted' },
@@ -389,11 +390,11 @@ const figures = {
         const x = 8 + index * 146;
         return <g key={name}>
           <Node x={x} y={110} w={142} h={52} lines={[name, bits]} stroke={c.primary} />
-          <Text x={x + 71} y={188} size={13.5} weight={500} fill={c.muted}>{notes[0]}</Text>
-          <Text x={x + 71} y={206} size={13.5} weight={500} fill={c.muted}>{notes[1]}</Text>
+          <Text x={x + 71} y={188} size={14.2} weight={500} fill={c.muted}>{notes[0]}</Text>
+          <Text x={x + 71} y={206} size={14.2} weight={500} fill={c.muted}>{notes[1]}</Text>
         </g>;
       })}
-      <Text x={W / 2} y={252} size={13.5} weight={500} fill={c.muted}>the header expands below · top blocks are schematic</Text>
+      <Text x={W / 2} y={252} size={14.2} weight={500} fill={c.muted}>the header expands below · top blocks are schematic</Text>
     </>,
   },
   'propulsion-technology-comparison': {
@@ -407,11 +408,11 @@ const figures = {
         ['Monopropellant', 'shorter pushes, handling burden', [2, 3, 1], c.primary],
         ['Electric', 'low thrust, needs bus power', [3, 1, 3], c.violet],
       ];
-      const colX = [292, 352, 412];
+      const colX = [286, 354, 414];
       return <>
         {columns.map(([a, b], index) => <g key={a}>
-          <Text x={colX[index]} y={22} size={13} weight={650}>{a}</Text>
-          <Text x={colX[index]} y={38} size={12.5} weight={500} fill={c.muted}>{b}</Text>
+          <Text x={colX[index]} y={22} size={14.2} weight={650}>{a}</Text>
+          <Text x={colX[index]} y={38} size={14.2} weight={500} fill={c.muted}>{b}</Text>
         </g>)}
         {rows.map(([name, note, levels, color], index) => {
           const y = 54 + index * 66;
@@ -419,14 +420,14 @@ const figures = {
             <rect x="8" y={y} width="434" height="58" rx="7" fill={color} fillOpacity="0.07" stroke={c.line} />
             <rect x="8" y={y} width="5" height="58" rx="2" fill={color} />
             <Text x={22} y={y + 24} anchor="start" size={14.5} weight={700}>{name}</Text>
-            <Text x={22} y={y + 44} anchor="start" size={13.5} weight={500} fill={c.muted}>{note}</Text>
+            <Text x={22} y={y + 44} anchor="start" size={14.2} weight={500} fill={c.muted}>{note}</Text>
             {levels.map((level, column) => <g key={column}>
               {[0, 1, 2].map(pip => <rect key={pip} x={colX[column] - 22 + pip * 16} y={y + 22} width="12" height="14" rx="2"
                 fill={pip < level ? color : 'none'} fillOpacity={pip < level ? 0.85 : 0} stroke={color} strokeWidth="1.2" />)}
             </g>)}
           </g>;
         })}
-        <Text x={W / 2} y={262} size={13} weight={500} fill={c.muted}>pips show relative tendency, not measured values</Text>
+        <Text x={W / 2} y={262} size={14.2} weight={500} fill={c.muted}>pips show relative tendency, not measured values</Text>
       </>;
     },
   },
@@ -446,8 +447,8 @@ const figures = {
       <Node x={320} y={130} w={122} h={56} step="4" lines={['Expose', 'to test']} stroke={c.primary} tint={c.primary} />
       <Node x={160} y={130} w={130} h={56} step="5" lines={['Repeat', 'checks']} stroke={c.primary} tint={c.primary} />
       <Node x={10} y={130} w={120} h={56} step="6" lines={['Close', 'evidence']} stroke={c.secondary} tint={c.secondary} />
-      <Text x={W / 2} y={224} size={13.5} weight={500} fill={c.muted}>track the test article, conditions and</Text>
-      <Text x={W / 2} y={243} size={13.5} weight={500} fill={c.muted}>result for every step</Text>
+      <Text x={W / 2} y={224} size={14.2} weight={500} fill={c.muted}>track the test article, conditions and</Text>
+      <Text x={W / 2} y={243} size={14.2} weight={500} fill={c.muted}>result for every step</Text>
     </>,
   },
   'reliability-and-redundancy': {
@@ -463,8 +464,8 @@ const figures = {
       <Node x={36} y={84} w={124} h={56} lines={['Shared supply', '95%']} stroke={c.warning} tint={c.warning} />
       <Node x={240} y={26} w={128} h={52} lines={['Radio A', '90%']} stroke={c.primary} tint={c.primary} />
       <Node x={240} y={146} w={128} h={52} lines={['Radio B', '90%']} stroke={c.primary} tint={c.primary} />
-      <Text x={304} y={118} size={13.5} weight={500} fill={c.muted}>1 of 2 · 99%</Text>
-      <Text x={W / 2} y={236} size={14} mono fill={c.ink}>0.95 × 0.99 = 94.05% path survival</Text>
+      <Text x={304} y={118} size={14.2} weight={500} fill={c.muted}>1 of 2 · 99%</Text>
+      <Text x={W / 2} y={236} size={14.2} mono fill={c.ink}>0.95 × 0.99 = 94.05% path survival</Text>
     </>,
   },
   'cubesat-standards-and-architecture': {
@@ -486,28 +487,29 @@ const figures = {
       };
       const vdim = (x, y1, y2, label) => <g key={label + x}>
         <Arrow x1={x} y1={y1} x2={x} y2={y2} color={c.muted} width={1.25} head={6} doubleEnded />
-        <HaloLabel x={x - 5} y={(y1 + y2) / 2} size={13} weight={500} mono fill={c.muted}
-          transform={`rotate(-90 ${x - 5} ${(y1 + y2) / 2})`}>{label}</HaloLabel>
+        <HaloLabel x={x + 15} y={(y1 + y2) / 2} size={14.2} weight={500} mono fill={c.muted}
+          transform={`rotate(-90 ${x + 15} ${(y1 + y2) / 2})`}>{label}</HaloLabel>
       </g>;
       const [r12x, r12y] = edge(forms[3]);
       return <>
         <line x1="8" x2="442" y1={base + 2} y2={base + 2} stroke={c.axis} />
         {forms.map(({ name, a, b, L, units, ox, tone }) => <IsoBox key={name} ox={ox} oy={base - (a + b) * 0.5 * s}
           a={a} b={b} L={L} s={s} units={units} name={name} tone={tone} />)}
-        {[[forms[0], 81], [forms[1], 167.5], [forms[2], 292]].map(([form, x]) => {
+        {[[forms[0], 74], [forms[1], 160.5], [forms[2], 285]].map(([form, x]) => {
           const [, y] = edge(form);
           return vdim(x, y, y - form.L * s, String(form.L));
         })}
-        <Dimension x1={r12x} y1={r12y} x2={373.2} y2={base} offset={-16} label="226.3" size={13} />
+        <Dimension x1={r12x} y1={r12y} x2={373.2} y2={base} offset={-16} />
+        <Text x={420} y={266} size={14.2} weight={500} mono fill={c.muted}>226.3</Text>
         {[['1U', '100 × 100 × 113.5'], ['3U', '100 × 100 × 340.5'], ['6U', '100 × 226.3 × 366'], ['12U', '226.3 × 226.3 × 366']].map(([name, dims], index) => {
           const x = 14 + (index % 2) * 218;
-          const y = 280 + Math.floor(index / 2) * 24;
+          const y = 288 + Math.floor(index / 2) * 22;
           return <g key={name}>
-            <Text x={x} y={y} anchor="start" size={13.5} weight={750}>{name}</Text>
-            <Text x={x + 36} y={y} anchor="start" size={13} weight={500} mono fill={c.muted}>{dims}</Text>
+            <Text x={x} y={y} anchor="start" size={14.2} weight={750}>{name}</Text>
+            <Text x={x + 36} y={y} anchor="start" size={14.2} weight={500} mono fill={c.muted}>{dims}</Text>
           </g>;
         })}
-        <Text x={W - 8} y={334} anchor="end" size={12.5} weight={500} fill={c.muted}>dimensions in mm</Text>
+        <Text x={W - 8} y={334} anchor="end" size={14.2} weight={500} fill={c.muted}>dimensions in mm</Text>
       </>;
     },
   },
@@ -529,7 +531,7 @@ const figures = {
       const oy = 30;
       const ch = 56;
       return <>
-        <Text x={ox} y={18} anchor="start" size={13} weight={500} fill={c.muted}>rows → outputs · columns ↓ inputs</Text>
+        <Text x={ox} y={18} anchor="start" size={14.2} weight={500} fill={c.muted}>rows → outputs · columns ↓ inputs</Text>
         {cells.map((row, i) => row.map((cell, j) => {
           const x = ox + j * size;
           const y = oy + i * ch;
@@ -541,10 +543,10 @@ const figures = {
               stroke={diagonal ? c.primary : hot ? c.warning : c.line} strokeWidth={diagonal || hot ? 1.8 : 1} />
             {diagonal
               ? <Text x={x + size / 2} y={y + ch / 2 + 5} size={14.5} weight={750} halo="transparent">{names[i]}</Text>
-              : cell && <Text x={x + size / 2} y={y + ch / 2 + 5} size={13.5} weight={hot ? 650 : 500} fill={hot ? c.ink : c.muted} halo="transparent">{cell}</Text>}
+              : cell && <Text x={x + size / 2} y={y + ch / 2 + 5} size={14.2} weight={hot ? 650 : 500} fill={hot ? c.ink : c.muted} halo="transparent">{cell}</Text>}
           </g>;
         }))}
-        <Text x={ox} y={oy + 4 * ch + 22} anchor="start" size={13} weight={500} fill={c.warning}>highlighted · couplings that drive the imaging trade</Text>
+        <Text x={ox} y={oy + 4 * ch + 22} anchor="start" size={14.2} weight={500} fill={c.warning}>highlighted · couplings that drive the imaging trade</Text>
       </>;
     },
   },
@@ -552,7 +554,7 @@ const figures = {
 
 function Figure({ entry, selection }) {
   return <div className="spacecraft-figure">
-    <StaticFigure title={entry.title} caption={entry.caption} viewBox={entry.box}>
+    <StaticFigure fitPhone title={entry.title} caption={entry.caption} viewBox={entry.box}>
       {entry.draw(selection)}
     </StaticFigure>
   </div>;

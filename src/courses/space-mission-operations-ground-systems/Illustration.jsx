@@ -10,13 +10,13 @@ const fault = c.danger;
 const neutral = c.axis;
 const W = 450;
 
-function Label({ x, y, children, anchor = 'middle', tone = c.ink, size = 13.5, weight = 600, mono = false, halo }) {
+function Label({ x, y, children, anchor = 'middle', tone = c.ink, size = 14.2, weight = 600, mono = false, halo }) {
   return <HaloLabel x={x} y={y} anchor={anchor} fill={tone} size={size} weight={weight} mono={mono} halo={halo}>{children}</HaloLabel>;
 }
 
 /** Small mono row heading such as "DECISION · Approve an acquisition". */
 function Tag({ x = 12, y, tone, children, anchor = 'start' }) {
-  return <Label x={x} y={y} anchor={anchor} tone={tone} size={12.5} weight={650} mono>{children}</Label>;
+  return <Label x={x} y={y} anchor={anchor} tone={tone} size={14.2} weight={650} mono>{children}</Label>;
 }
 
 function Node({ x, y, w, h = 46, lines, tone = model, dash, strong = false }) {
@@ -24,7 +24,7 @@ function Node({ x, y, w, h = 46, lines, tone = model, dash, strong = false }) {
     <rect x={x} y={y} width={w} height={h} rx="6" fill={tone} fillOpacity={strong ? 0.2 : 0.11} stroke={tone}
       strokeWidth={strong ? 2.2 : 1.6} strokeDasharray={dash} />
     {lines.map((line, index) => <HaloLabel key={index} x={x + w / 2} y={y + h / 2 + 5 + (index - (lines.length - 1) / 2) * 17}
-      fill={c.ink} size={13.5} weight={index === 0 ? 650 : 550} strokeWidth={0}>{line}</HaloLabel>)}
+      fill={c.ink} size={14.2} weight={index === 0 ? 650 : 550} strokeWidth={0}>{line}</HaloLabel>)}
   </g>;
 }
 
@@ -57,9 +57,9 @@ function Mission() {
     <Node x={310} y={34} w={128} lines={['Larkspur']} tone={decision} strong />
     <Arrow x1={141} y1={57} x2={160} y2={57} color={decision} />
     <Arrow x1={290} y1={57} x2={309} y2={57} color={decision} />
-    <Label x={225} y={104} tone={model} size={12.5} mono>MODEL · track and timing</Label>
+    <Label x={225} y={101} tone={model} size={14.2} mono>MODEL · track and timing</Label>
     <Arrow x1={374} y1={82} x2={374} y2={146} color={observed} width={2.2} />
-    <Label x={366} y={119} anchor="end" tone={observed}>image the flood</Label>
+    <Label x={366} y={121} anchor="end" tone={observed}>image the flood</Label>
     <Node x={310} y={150} w={128} lines={['Larkspur image']} tone={observed} />
     <Node x={161} y={150} w={128} lines={['Ground station']} tone={observed} />
     <Node x={12} y={150} w={128} lines={['Flood product']} tone={observed} strong />
@@ -76,7 +76,7 @@ function Lifecycle() {
     <rect x={x} y={y} width={w} height={54} rx="6" fill={highlight ? decision : model} fillOpacity={highlight ? 0.2 : 0.1}
       stroke={highlight ? decision : model} strokeWidth={highlight ? 2.2 : 1.5} />
     <HaloLabel x={x + w / 2} y={y + 22} size={15} weight={700} mono fill={highlight ? c.ink : model} strokeWidth={0}>{phase}</HaloLabel>
-    <HaloLabel x={x + w / 2} y={y + 42} size={13.5} weight={550} strokeWidth={0}>{word}</HaloLabel>
+    <HaloLabel x={x + w / 2} y={y + 42} size={14.2} weight={550} strokeWidth={0}>{word}</HaloLabel>
   </g>;
   return <>
     <Tag y={20} tone={model}>FORMULATION</Tag>
@@ -130,7 +130,7 @@ function StationChain() {
     <line x1="36" y1="80" x2={feed[0] - 4} y2={feed[1] + 6} stroke={c.muted} strokeWidth="1.2" />
     <line x1="154" y1="80" x2={feed[0] + 4} y2={feed[1] + 6} stroke={c.muted} strokeWidth="1.2" />
     <path d={`M${feed[0] - 6} ${feed[1] + 8}h12l-6 -12Z`} fill={observed} stroke={c.ink} strokeWidth="1" />
-    <Label x={feed[0] - 10} y={feed[1] - 2} anchor="end" size={13}>Feed</Label>
+    <Label x={feed[0] - 10} y={feed[1] - 2} anchor="end" size={14.2}>Feed</Label>
     <line x1={vertexX} y1={120} x2={vertexX} y2={192} stroke={c.ink} strokeWidth="2.4" />
     <path d={`M${vertexX - 18} 204h36l-8 -12h-20Z`} fill={c.surfaceMuted} stroke={c.ink} strokeWidth="1.5" />
     <Path d={`M${feed[0] + 6} ${feed[1]}C150 40 190 38 230 39`} tone={observed} />
@@ -150,7 +150,7 @@ function StationChain() {
     <Node x={236} y={222} w={204} h={34} lines={['Orbit prediction']} tone={model} dash="6 4" />
     <Path d="M236 240H184" tone={model} />
     <path d="M176 240l8 -4.5v9Z" fill={model} />
-    <Label x={98} y={268} tone={model} size={12.5} mono>closed pointing loop</Label>
+    <Label x={98} y={268} tone={model} size={14.2} mono>closed pointing loop</Label>
   </>;
 }
 
@@ -183,7 +183,7 @@ function Visibility() {
     <Label x={craftX + 30} y={craftY - 12} anchor="start" tone={model}>model position</Label>
     <Label x={430} y={sy - 215 * tan - 8} anchor="end" tone={decision}>mask {maskDeg}°</Label>
     <Label x={50} y={sy - 8} anchor="start" tone={c.muted}>local horizontal</Label>
-    <Label x={225} y={36} tone={model} size={12.5} mono>in view above the mask</Label>
+    <Label x={150} y={36} tone={model} size={14.2} mono>in view above the mask</Label>
     <Dish x={sx} y={sy - 4} />
     <Label x={sx} y={sy + 34} halo={c.surfaceMuted}>Ground station</Label>
   </>;
@@ -204,7 +204,7 @@ function Planning() {
     <Node x={310} y={118} w={128} lines={['Execution', 'review']} tone={observed} />
     <Arrow x1={141} y1={141} x2={160} y2={141} color={decision} />
     <Arrow x1={290} y1={141} x2={309} y2={141} color={decision} />
-    <Label x={374} y={184} tone={observed} size={12.5} mono>logs and telemetry</Label>
+    <Label x={374} y={184} tone={observed} size={14.2} mono>logs and telemetry</Label>
     <Tag y={208} tone={decision}>DECISION · Assign, approve and verify</Tag>
   </>;
 }
@@ -227,7 +227,7 @@ function Ttc() {
     <Node x={342} y={88} w={98} h={48} lines={['Ground', 'station']} tone={neutral} strong />
     <Arrow x1={391} y1={137} x2={391} y2={176} color={observed} />
     <Node x={342} y={180} w={98} h={48} lines={['Ground', 'assessment']} tone={observed} />
-    <Label x={12} y={222} anchor="start" tone={c.muted} size={12.5} mono>each return checks an estimate</Label>
+    <Label x={12} y={222} anchor="start" tone={c.muted} size={14.2} mono>each return checks an estimate</Label>
   </>;
 }
 
@@ -252,7 +252,7 @@ function VirtualChannels() {
   const stream = [['80', 'H 12', health], ['81', 'P 77', playback], ['82', 'P 78', playback], ['83', 'H 13', health]];
   const frame = (x, y, lines, tone, w = 48) => <g key={x + '-' + y}>
     <rect x={x} y={y} width={w} height={46} rx="4" fill={tone} fillOpacity=".16" stroke={tone} strokeWidth="1.6" />
-    {lines.map((line, index) => <HaloLabel key={index} x={x + w / 2} y={y + 20 + index * 17} size={13} weight={index ? 550 : 700}
+    {lines.map((line, index) => <HaloLabel key={index} x={x + w / 2} y={y + 20 + index * 17} size={13.6} weight={index ? 550 : 700}
       mono strokeWidth={0}>{line}</HaloLabel>)}
   </g>;
   return <>
@@ -271,7 +271,7 @@ function VirtualChannels() {
     <Path d="M258 82C258 46 414 46 414 82" tone={health} dash="5 4" width={1.6} />
     <Label x={336} y={46} tone={health}>health count 12 → 13</Label>
     <Label x={336} y={150} tone={c.ink}>master count +1 every frame</Label>
-    <Label x={336} y={170} tone={c.muted} size={13}>transmitted order →</Label>
+    <Label x={336} y={170} tone={c.muted} size={14.2}>transmitted order →</Label>
     <Tag y={206} tone={observed}>OBSERVED · received master channel</Tag>
   </>;
 }
@@ -307,12 +307,12 @@ function Levels() {
       const top = 126 - index * 20;
       return <g key={level}>
         <rect x={x} y={top} width={70} height={200 - top} rx="4" fill={tone} fillOpacity={0.1 + index * 0.025} stroke={tone} strokeWidth="1.5" />
-        <HaloLabel x={x + 35} y={top + 20} size={14} weight={700} mono fill={tone} strokeWidth={0}>{level}</HaloLabel>
-        {words.map((word, row) => <HaloLabel key={word} x={x + 35} y={top + 40 + row * 17} size={13} weight={550} strokeWidth={0}>{word}</HaloLabel>)}
+        <HaloLabel x={x + 35} y={top + 20} size={14.2} weight={700} mono fill={tone} strokeWidth={0}>{level}</HaloLabel>
+        {words.map((word, row) => <HaloLabel key={word} x={x + 35} y={top + 40 + row * 17} size={14.2} weight={550} strokeWidth={0}>{word}</HaloLabel>)}
       </g>;
     })}
     <line x1="12" x2="444" y1="200" y2="200" stroke={c.axis} strokeWidth="1.5" />
-    <Label x={228} y={222} tone={c.muted} size={13}>each level adds processing →</Label>
+    <Label x={228} y={222} tone={c.muted} size={14.2}>each level adds processing →</Label>
   </>;
 }
 
@@ -358,7 +358,7 @@ function Limits() {
     <Label x={432} y={138} anchor="end" tone={decision}>Third high</Label>
     <Label x={432} y={155} anchor="end" tone={decision}>→ caution</Label>
     <Label x={243} y={220}>Sample order →</Label>
-    <HaloLabel x={24} y={108} fill={c.muted} size={13} transform="rotate(-90 24 108)">Reading</HaloLabel>
+    <HaloLabel x={24} y={108} fill={c.muted} size={14.2} transform="rotate(-90 24 108)">Reading</HaloLabel>
   </>;
 }
 
@@ -372,8 +372,8 @@ function Software() {
     <Arrow x1={290} y1={53} x2={309} y2={53} color={decision} />
     <path d="M181 102v38c0 8 88 8 88 0v-38" fill={c.surfaceMuted} stroke={c.ink} strokeWidth="1.6" />
     <ellipse cx="225" cy="102" rx="44" ry="8" fill={c.surfaceMuted} stroke={c.ink} strokeWidth="1.6" />
-    <Label x={225} y={128} size={13} halo={c.surfaceMuted}>Versioned</Label>
-    <Label x={225} y={144} size={13} halo={c.surfaceMuted}>database</Label>
+    <Label x={225} y={126} size={14.2} halo={c.surfaceMuted}>Versioned</Label>
+    <Label x={225} y={144} size={14.2} halo={c.surfaceMuted}>database</Label>
     <Arrow x1={225} y1={150} x2={225} y2={168} color={c.ink} />
     <Arrow x1={270} y1={130} x2={342} y2={168} color={c.ink} dashed="4 3" />
     <Node x={12} y={172} w={128} lines={['Station data']} tone={observed} />
@@ -436,5 +436,5 @@ const figures = {
 export default function Illustration({ lesson }) {
   const [title, caption, height, diagram] = figures[lesson.id] ?? [];
   if (!diagram) return null;
-  return <StaticFigure title={title} caption={caption} viewBox={`0 0 ${W} ${height}`}>{diagram}</StaticFigure>;
+  return <StaticFigure fitPhone title={title} caption={caption} viewBox={`0 0 ${W} ${height}`}>{diagram}</StaticFigure>;
 }

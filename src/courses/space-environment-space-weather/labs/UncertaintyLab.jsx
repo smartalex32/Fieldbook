@@ -59,9 +59,8 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
             const p50X = x(result.p50);
             const thX = x(threshold);
             const bandW = Math.max(2, p90X - p10X);
-            const near = Math.abs(p50X - thX) < 62;
-            const p50OnRight = p50X > (left + right) * 0.72;
-            const thOnRight = thX > (left + right) * 0.72;
+            const p50OnRight = p50X + 90 > right;
+            const thOnRight = thX + 105 > right;
 
             return (
               <g>
@@ -130,7 +129,7 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
 
                 <text
                   x={thX + (thOnRight ? -5 : 5)}
-                  y={plotTop + (near ? 41 : bandW >= 34 ? 26 : 13)}
+                  y={plotTop + (bandW >= 34 ? 41 : 28)}
                   textAnchor={thOnRight ? 'end' : 'start'}
                   fill={matchColor}
                 >
