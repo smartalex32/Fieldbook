@@ -14,7 +14,7 @@
   gap: 0.35rem;
 }
 
-.arch-lab .extra-control > span, .arch-step-buttons, .arch-branches, .arch-slots {
+.arch-lab .extra-control > span, .arch-step-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -79,13 +79,6 @@
   overflow-x: auto;
 }
 
-.arch-scroll > svg {
-  display: block;
-  min-inline-size: 34rem;
-  inline-size: 100%;
-  background: var(--plot);
-}
-
 .arch-scroll table {
   border-collapse: collapse;
   inline-size: 100%;
@@ -111,36 +104,4 @@
 .arch-data .arch-scroll {
   max-block-size: 24rem;
   overscroll-behavior: contain;
-}
-
-.arch-slots span, .arch-branches span {
-  padding: 0.25rem 0.45rem;
-  border: 1px solid var(--chart-axis);
-  border-radius: var(--radius-sm);
-}
-
-:is(.arch-branches, .arch-slots) [data-current="true"] {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-  font-weight: 750;
-}
-
-.arch-bars {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.arch-bars > div {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.arch-bars meter {
-  inline-size: 100%;
-  block-size: 0.9rem;
-  accent-color: var(--accent);
-}
-
-.arch-scroll > svg text {
-  fill: var(--text);
 }

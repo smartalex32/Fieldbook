@@ -33,6 +33,10 @@ export const traces = {
     title: 'Working set twice the cache (capacity)',
     make: () => Array.from({ length: 128 }, (_, i) => (i % 64) * 16),
   },
+  favourite: {
+    title: 'One favourite block and two visitors (replacement)',
+    make: () => Array.from({ length: 48 }, (_, i) => [0, cacheBytes, 0, 2 * cacheBytes][i % 4]),
+  },
   'matrix-row': { title: '2D matrix, row order', make: () => matrix('row') },
   'matrix-column': { title: '2D matrix, column order', make: () => matrix('column') },
 };
@@ -99,4 +103,14 @@ export function multilevelAmat(levels, memoryTime) {
   let result = memoryTime;
   for (const { hit, localMissRate } of [...levels].reverse()) result = hit + localMissRate * result;
   return result;
+}
+
+/** Where each block sits after every access. A tag keeps its way until it is evicted. Returns `sets[set][way]` and the way used. */
+export function placements({ geometry: { sets, ways }, records }) {
+  let lines = Array.from({ length: sets }, () => Array(ways).fill(null));
+  return records.map(({ tag, setIndex, hit, evicted }) => {
+    const way = lines[setIndex].indexOf(hit ? tag : evicted);
+    if (!hit) lines = lines.map((set, index) => index === setIndex ? set.with(way, tag) : set);
+    return { lines, way };
+  });
 }

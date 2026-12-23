@@ -3,11 +3,15 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import { catalog } from '../src/courses.js';
+import { diagrams } from '../src/courses/os/content/diagrams.js';
 import os from '../src/courses/os/course.js';
 import { fileStep, initialFiles, linkCounts } from '../src/courses/os/labs/inodeModel.js';
 import { accessMemory, effectiveAccessTime, initialMemory, parseAddress } from '../src/courses/os/labs/memoryModel.js';
+import { initialPipe, pipeStep } from '../src/courses/os/labs/pipeModel.js';
 import { initialTree, processStep } from '../src/courses/os/labs/processModel.js';
-import { earliestEligible, simulateSchedule, workloads } from '../src/courses/os/labs/schedulerModel.js';
+import { isSafe, methods, pages } from '../src/courses/os/labs/publishModel.js';
+import { quotaRun } from '../src/courses/os/labs/quotaModel.js';
+import { earliestEligible, simulateSchedule, tasksAt, taskSpans, workloads } from '../src/courses/os/labs/schedulerModel.js';
 
 test('OS assessment, lab and preparation routes match the course plan and preflight', () => {
   const course = indexCatalog([os]).coursesById.get('os');
@@ -17,8 +21,8 @@ test('OS assessment, lab and preparation routes match the course plan and prefli
   assert.equal(course.curriculum.length, 3);
   assert.equal(units.length, 7);
   assert.equal(course.lessons.length, 18);
-  assert.equal(labLessons.length, 5);
-  assert.equal(new Set(labLessons.map(lesson => lesson.lab)).size, 4);
+  assert.equal(labLessons.length, 8);
+  assert.equal(new Set(labLessons.map(lesson => lesson.lab)).size, 7);
   assert.equal(course.assessments.size, 26);
   for (const unit of units) assert.ok(unit.assessment.task && unit.assessment.criteria.length >= 2);
   for (const lesson of course.lessons) {
@@ -237,4 +241,78 @@ test('OS lessons derive the address split, price hit, miss and fault, and annota
   assert.ok(lesson('os-diagnostics-use-method').applications.includes('$ iostat -xz 1 3'));
   assert.equal(400 * 0.038, 15.2);
   assert.ok(os.overview.prerequisites[0].label.includes('transcript'));
+});
+
+test('every OS lesson opens in plain words and every caption belongs to a figure in a lesson', () => {
+  const used = os.curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons).flatMap(lesson => {
+    assert.ok(lesson.intuition, lesson.id);
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of Object.keys(lesson.conceptFigures)) assert.ok(titles.includes(title), title);
+    return [...(lesson.figureAfter ? [lesson.id] : []), ...Object.values(lesson.conceptFigures).flat()];
+  });
+  assert.equal(new Set(used).size, used.length);
+  assert.deepEqual([...used].sort(), Object.keys(diagrams).sort());
+});
+
+test('task spans account for all time between arrival and end, and queue newcomers before preempted tasks', () => {
+  const fifo = simulateSchedule(workloads.mixed, { ...config, policy: 'fifo' });
+  const poll = taskSpans(workloads.mixed, fifo.timeline)[1];
+  assert.deepEqual(poll.spans, [
+    { kind: 'waiting', from: 1, to: 8 },
+    { kind: 'running', from: 8, to: 9 },
+    { kind: 'sleeping', from: 9, to: 12 },
+    { kind: 'running', from: 12, to: 13 },
+  ]);
+  const rr = simulateSchedule(workloads.mixed, { ...config, policy: 'rr', switchCost: 1 });
+  const tasks = taskSpans(workloads.mixed, rr.timeline);
+  tasks.forEach(({ arrival, spans }, index) => {
+    assert.equal(spans[0].from, arrival);
+    assert.equal(spans.at(-1).to - arrival, rr.metrics[index].turnaround);
+    for (let i = 1; i < spans.length; i++) assert.equal(spans[i].from, spans[i - 1].to);
+  });
+  const early = tasksAt(taskSpans(workloads.mixed, fifo.timeline), 0);
+  assert.deepEqual(early.running, ['Compute']);
+  assert.deepEqual(early['not here yet'], ['Poll', 'Spool']);
+  const tied = [
+    { name: 'Preempted', arrival: 0, spans: [{ kind: 'running', from: 0, to: 2 }, { kind: 'waiting', from: 2, to: 4 }] },
+    { name: 'New', arrival: 2, spans: [{ kind: 'waiting', from: 2, to: 3 }] },
+  ];
+  assert.deepEqual(tasksAt(tied, 2).waiting, ['New', 'Preempted']);
+});
+
+test('replacing a checkpoint is safe at every step and overwriting is unsafe until the sync', () => {
+  assert.equal(pages * 4, 40);
+  assert.ok(methods.replace.steps.every(isSafe));
+  assert.deepEqual(methods.overwrite.steps.map(isSafe), [true, false, false, false, true]);
+  assert.deepEqual(methods.replace.steps.at(-2).after, ['old', 'new']);
+  for (const { steps } of Object.values(methods)) assert.deepEqual(steps.at(-1).after, ['new']);
+});
+
+test('a pipe blocks when full or empty and ends only after every write end closes', () => {
+  const run = actions => actions.reduce(pipeStep, initialPipe());
+  const full = run(['write', 'write', 'write', 'write', 'write']);
+  assert.deepEqual([full.held, full.sent, full.writerWaiting], [[1, 2, 3, 4], 4, true]);
+  const woken = pipeStep(full, 'read');
+  assert.deepEqual([woken.held, woken.sent, woken.received, woken.writerWaiting], [[2, 3, 4, 5], 5, 1, false]);
+  const stuck = run(['write', 'exit', 'read', 'read']);
+  assert.deepEqual([stuck.readerWaiting, stuck.ended, stuck.received], [true, false, 1]);
+  assert.equal(pipeStep(stuck, 'closeSpare').ended, true);
+  const drained = run(['write', 'exit', 'closeSpare', 'read']);
+  assert.equal(drained.ended, false);
+  assert.equal(pipeStep(drained, 'read').ended, true);
+  const delivered = run(['read', 'write']);
+  assert.deepEqual([delivered.readerWaiting, delivered.held, delivered.received], [false, [], 1]);
+});
+
+test('threads spend one shared CPU quota faster and then pause until the next period', () => {
+  const two = quotaRun(50, 2);
+  assert.deepEqual([two.finish, two.throttled, two.paused, two.unlimited], [325, 3, 225, 100]);
+  assert.deepEqual(two.spans.slice(0, 2), [{ kind: 'running', from: 0, to: 25 }, { kind: 'paused', from: 25, to: 100 }]);
+  assert.equal(quotaRun(50, 1).finish, 350);
+  assert.equal(quotaRun(50, 4).finish, 312.5);
+  assert.deepEqual([quotaRun(200, 4).finish, quotaRun(200, 4).throttled], [50, 0]);
+  for (const quota of [25, 50, 125, 200]) for (const threads of [1, 2, 4]) {
+    const ran = quotaRun(quota, threads).spans.filter(span => span.kind === 'running').reduce((sum, span) => sum + span.to - span.from, 0);
+    assert.ok(Math.abs(ran * threads - 200) < 1e-9);
+  }
 });

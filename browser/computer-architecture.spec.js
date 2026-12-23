@@ -19,14 +19,10 @@ function readout(lab, name) {
   return lab.locator('.lab-metrics').getByText(name, { exact: true }).locator('xpath=following-sibling::dd');
 }
 
-function datapathWire(figure, name) {
-  return figure.locator(`[data-path="${name}"]`);
-}
-
-async function expectRoute(figure, name, start, end) {
-  const wire = datapathWire(figure, name);
-  await expect(wire).toHaveAttribute('data-active', 'true');
-  await expect(wire.locator('polyline')).toHaveAttribute('points', new RegExp(`^${start} .*\\b${end}$`));
+/** Checks which wires of the datapath drawing are lit and which stay grey. */
+async function expectWires(figure, lit, grey = []) {
+  for (const name of lit) await expect(figure.locator(`[data-path="${name}"]`), name).toHaveAttribute('data-active', 'true');
+  for (const name of grey) await expect(figure.locator(`[data-path="${name}"]`), name).toHaveAttribute('data-active', 'false');
 }
 
 test.describe('Computer Architecture', () => {
@@ -35,74 +31,92 @@ test.describe('Computer Architecture', () => {
 
   checkCourseExperience(id, { checkConsole: true });
 
+  test('the call lab opens just before the first inner call, with the return address saved', async ({ page }) => {
+    const lab = await openLab(page, 'branches-calls-and-the-stack');
+    await expect(lab.getByRole('slider', { name: 'Program step' })).toHaveValue('5');
+    await expect(readout(lab, 'PC')).toHaveText('24');
+    await expect(lab.locator('p[role="status"]')).toHaveText('Next comes a call. It will replace the 8 in ra.');
+  });
+
   test('traces the physical routes for stores, loads, branches and calls', async ({ page }) => {
     const datapath = await openLab(page, 'datapath-and-control');
     const step = datapath.getByRole('slider', { name: 'Inspect instruction' });
-    const signals = datapath.getByRole('table', { name: 'Current control signals' });
     const diagram = datapath.getByRole('img');
-    const staticLoad = page.getByRole('img', { name: 'The single-cycle load path', exact: true });
-    await expectRoute(staticLoad, 'memory-write-back', '452,174', '477,174');
-    await expectRoute(staticLoad, 'write-back-output', '522,200', '231,200');
-    await step.press('ArrowRight');
-    await step.press('ArrowRight');
-    await expect(readout(datapath, 'Word')).toHaveText('0x0020A023');
-    await expect(signals.getByRole('row', { name: 'Memory write On' })).toBeVisible();
-    await expect(signals.getByRole('row', { name: 'Register write Off' })).toBeVisible();
-    await expectRoute(diagram, 'address', '349,174', '371,174');
-    await expectRoute(diagram, 'store-data', '268,187', '407,200');
-    await expect(datapathWire(diagram, 'write-back-output')).toHaveAttribute('data-active', 'false');
+    await expectWires(page.getByRole('img', { name: 'The path of lw x3, 0(x1)', exact: true }), ['address', 'memory-write-back', 'write-back-output'], ['store-data', 'alu-write-back']);
+    await expect(step).toHaveValue('3');
+    await expect(readout(datapath, 'MemWrite')).toHaveText('1');
+    await expect(readout(datapath, 'RegWrite')).toHaveText('0');
+    await expectWires(diagram, ['address', 'store-data', 'sequential-pc'], ['write-back-output', 'memory-write-back', 'target-pc']);
     await datapath.getByRole('button', { name: 'Next step' }).click();
-    await expect(readout(datapath, 'Register result')).toHaveText('x3 = 42');
-    await expect(signals.getByRole('row', { name: 'Write-back source Data memory' })).toBeVisible();
-    await expectRoute(diagram, 'memory-write-back', '452,174', '477,174');
-    await expectRoute(diagram, 'write-back-output', '522,200', '231,200');
-    await expect(datapathWire(diagram, 'store-data')).toHaveAttribute('data-active', 'false');
+    await expect(datapath.getByRole('status').filter({ hasText: '42, goes to x3' })).toBeVisible();
+    await expect(readout(datapath, 'WriteBackSelect')).toHaveText('memory');
+    await expectWires(diagram, ['address', 'memory-write-back', 'write-back-output'], ['store-data', 'alu-write-back']);
 
     const program = datapath.getByRole('combobox', { name: 'Program', exact: true });
     await program.selectOption('loop');
     for (let i = 0; i < 4; i++) await step.press('ArrowRight');
-    await expect(readout(datapath, 'PC → next PC')).toHaveText('16 → 8 B');
-    await expectRoute(diagram, 'target-pc', '277,51', '255,100');
-    await expectRoute(diagram, 'next-pc-output', '228,126', '38,144');
-    await expect(datapathWire(diagram, 'sequential-pc')).toHaveAttribute('data-active', 'false');
+    await expect(readout(datapath, 'Next PC')).toHaveText('8');
+    await expectWires(diagram, ['branch-decision', 'target-pc'], ['sequential-pc', 'write-back-output']);
     await step.press('End');
-    await expect(readout(datapath, 'PC → next PC')).toHaveText('16 → 20 B');
-    await expectRoute(diagram, 'sequential-pc', '167,51', '201,100');
-    await expect(datapathWire(diagram, 'target-pc')).toHaveAttribute('data-active', 'false');
+    await expect(readout(datapath, 'Next PC')).toHaveText('20');
+    await expectWires(diagram, ['branch-decision', 'sequential-pc'], ['target-pc']);
 
     await program.selectOption('call');
     await step.press('ArrowRight');
-    await expect(readout(datapath, 'Register result')).toHaveText('x1 = 8');
-    await expectRoute(diagram, 'link', '121,34', '538,144');
-    await expectRoute(diagram, 'target-pc', '277,51', '255,100');
-    await expect(datapathWire(diagram, 'alu-write-back')).toHaveAttribute('data-active', 'false');
+    await expect(readout(datapath, 'WriteBackSelect')).toHaveText('PC + 4');
+    await expectWires(diagram, ['link', 'target-pc', 'write-back-output'], ['alu-write-back', 'indirect-target']);
     await step.press('ArrowRight');
     await step.press('ArrowRight');
-    await expect(readout(datapath, 'PC → next PC')).toHaveText('20 → 8 B');
-    await expect(readout(datapath, 'Register result')).toHaveText('No write');
-    await expectRoute(diagram, 'indirect-target', '337,144', '337,68');
-    await expectRoute(diagram, 'target-pc', '277,51', '255,100');
+    await expect(readout(datapath, 'Next PC')).toHaveText('8');
+    await expectWires(diagram, ['indirect-target', 'target-pc'], ['branch-decision', 'sequential-pc']);
     await datapath.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
-    await expect(step).toHaveValue('1');
+    await expect(step).toHaveValue('3');
   });
 
   test('shows the supplying register and transfer cycle for ALU and load operands', async ({ page }) => {
     const pipeline = await openLab(page, 'data-hazards-forwarding');
-    const forwarding = pipeline.getByRole('checkbox', { name: 'Enable forwarding' });
+    const forwarding = pipeline.getByRole('checkbox', { name: 'Use forwarding' });
     const bypasses = pipeline.getByRole('table', { name: 'Forwarded operands' });
-    await pipeline.getByText('Inspect cycle-by-cycle stage table').press('Enter');
+    await expect(pipeline.getByText('x1 goes from EX/MEM straight to EX.', { exact: true })).toBeVisible();
+    await pipeline.getByText('See the full table').press('Enter');
     for (const transfer of ['EX/MEM → EX in cycle 4', 'MEM/WB → EX in cycle 5']) {
-      await expect(bypasses.getByRole('row').filter({ hasText: transfer })).toContainText('End of EX in cycle 3');
-      await expect(pipeline.locator('svg path title').filter({ hasText: 'x1: ' + transfer })).toHaveCount(1);
+      await expect(bypasses.getByRole('row').filter({ hasText: transfer }).filter({ hasText: 'x1' }).first()).toContainText('end of EX in cycle 3');
     }
     await expect(readout(pipeline, 'Total cycles')).toHaveText('9');
     await forwarding.press('Space');
     await expect(readout(pipeline, 'Total cycles')).toHaveText('17');
+    await expect(bypasses).toHaveCount(0);
     await forwarding.press('Space');
-    await pipeline.getByRole('combobox', { name: 'Program workload' }).selectOption('loaduse');
+    await pipeline.getByRole('combobox', { name: 'Program' }).selectOption('loaduse');
     await expect(readout(pipeline, 'Added cycles')).toHaveText('1');
-    await expect(pipeline.getByRole('table', { name: 'Full pipeline trace' }).getByText('STALL', { exact: true })).toHaveCount(1);
-    await expect(bypasses.getByRole('row').filter({ hasText: 'MEM/WB → EX in cycle 6' })).toContainText('End of MEM in cycle 5');
+    await expect(pipeline.getByRole('table', { name: 'Every instruction in every cycle' }).getByText('STALL', { exact: true })).toHaveCount(1);
+    await expect(bypasses.getByRole('row').filter({ hasText: 'MEM/WB → EX in cycle 6' })).toContainText('end of MEM in cycle 5');
+  });
+
+  test('the new foundation labs reproduce the worked results', async ({ page }) => {
+    const integers = await openLab(page, 'bits-and-integers');
+    await expect(readout(integers, 'Stored value')).toHaveText('−56');
+    await integers.getByRole('radio', { name: 'Unsigned' }).click();
+    await expect(readout(integers, 'Stored value')).toHaveText('200');
+    const clock = await openLab(page, 'clocks-and-registers');
+    await expect(readout(clock, 'Shortest safe period')).toHaveText('440 ps');
+    await clock.getByRole('slider', { name: 'Adder logic' }).press('Home');
+    await expect(readout(clock, 'Shortest safe period')).toHaveText('440 ps');
+    const calls = await openLab(page, 'branches-calls-and-the-stack');
+    await calls.getByRole('slider', { name: 'Program step' }).press('End');
+    await expect(readout(calls, 'a0')).toHaveText('24');
+    await calls.getByRole('checkbox', { name: 'quad saves ra on the stack' }).click();
+    await calls.getByRole('slider', { name: 'Program step' }).press('End');
+    await expect(calls.getByRole('status').filter({ hasText: 'main never gets its answer' })).toBeVisible();
+    const encoding = await openLab(page, 'instruction-encoding');
+    await expect(readout(encoding, 'Word')).toHaveText('0x00532423');
+    const issue = await openLab(page, 'superscalar-and-dependences');
+    await issue.getByRole('slider', { name: 'Issue width' }).press('End');
+    await expect(readout(issue, 'IPC')).toHaveText('1.33');
+    const schedule = await openLab(page, 'out-of-order-execution');
+    await expect(readout(schedule, 'Total cycles')).toHaveText('37');
+    await schedule.getByRole('radio', { name: 'Out of order' }).click();
+    await expect(readout(schedule, 'Total cycles')).toHaveText('14');
   });
 
   test('typesets the reference with scoped symbols and keeps the Sources route', async ({ page }) => {
@@ -154,6 +168,63 @@ test.describe('Computer Architecture', () => {
     await expect(readout(memory, 'Attainable performance')).toHaveText('1.78 GFLOP/s');
   });
 
+  test('the memory and parallel labs reproduce the worked results', async ({ page }) => {
+    const translation = await openLab(page, 'page-tables-and-tlb');
+    await expect(readout(translation, 'Table reads in the trace')).toHaveText('36');
+    await translation.getByRole('combobox', { name: 'Page mapping' }).selectOption('mega');
+    await expect(readout(translation, 'Table reads in the trace')).toHaveText('1');
+    const reach = await openLab(page, 'tlb-reach-and-cache-indexing');
+    await expect(readout(reach, 'Effective bandwidth')).toHaveText('7.1 GB/s');
+    await reach.getByRole('radio', { name: '2 MiB' }).click();
+    await expect(readout(reach, 'Effective bandwidth')).toHaveText('12.8 GB/s');
+    await reach.getByRole('radio', { name: 'Streaming' }).click();
+    await expect(reach.getByRole('slider')).toHaveCount(0);
+    const coherence = await openLab(page, 'cache-coherence');
+    await expect(readout(coherence, 'Bus transactions in trace')).toHaveText('6');
+    await coherence.getByRole('combobox', { name: 'Layout' }).selectOption('padded');
+    await expect(readout(coherence, 'Bus transactions in trace')).toHaveText('2');
+    const counter = await openLab(page, 'ordering-and-atomics');
+    await expect(readout(counter, 'Final counter')).toHaveText('43');
+    await counter.getByRole('radio', { name: 'Reserve and retry' }).click();
+    await expect(readout(counter, 'Final counter')).toHaveText('44');
+    const lanes = await openLab(page, 'simd-and-vectors');
+    await expect(readout(lanes, 'Additions issued')).toHaveText('5');
+    await lanes.getByRole('radio', { name: 'One at a time' }).click();
+    await expect(readout(lanes, 'Additions issued')).toHaveText('7');
+    const warps = await openLab(page, 'gpu-execution');
+    await expect(readout(warps, 'Lane time used')).toHaveText('50%');
+    await warps.getByRole('checkbox', { name: 'Group threads that take the same path' }).click();
+    await expect(readout(warps, 'Steps for both warps')).toHaveText('20');
+    await warps.getByRole('radio', { name: 'A memory wait' }).click();
+    await expect(readout(warps, 'Core busy')).toHaveText('38.1%');
+    await expect(readout(warps, 'Warps needed to stay busy')).toHaveText('21');
+  });
+
+  test('the decision labs reproduce the worked results', async ({ page }) => {
+    const offload = await openLab(page, 'accelerators-and-unified-memory');
+    await expect(readout(offload, 'Accelerator time')).toHaveText('129.02 ms');
+    await offload.getByRole('checkbox', { name: 'Unified memory' }).click();
+    await expect(readout(offload, 'Accelerator time')).toHaveText('20.02 ms');
+    const power = await openLab(page, 'power-and-dvfs');
+    await power.getByRole('slider', { name: 'Operating point' }).press('ArrowRight');
+    await expect(power.getByText('Least energy', { exact: true }).first()).toBeVisible();
+    await expect(readout(power, 'Task energy')).toHaveText('10.94 J');
+    const heat = await openLab(page, 'thermals-and-heterogeneity');
+    await expect(readout(heat, 'Fastest sustainable point')).toHaveText('3 GHz');
+    await heat.getByRole('slider', { name: 'Ambient temperature' }).press('End');
+    await expect(readout(heat, 'Fastest sustainable point')).toHaveText('No operating point fits');
+    const amdahl = await openLab(page, 'amdahl-roofline-benchmarks');
+    await expect(readout(amdahl, 'Overall speedup')).toHaveText('5.26×');
+    await amdahl.getByRole('slider', { name: 'Improvable fraction' }).press('End');
+    await expect(readout(amdahl, 'Upper limit')).toHaveText('Unbounded in this model');
+    const platforms = await openLab(page, 'choosing-a-platform');
+    await expect(platforms.getByText('Platform B passes', { exact: true })).toBeVisible();
+    const headroom = platforms.getByRole('slider', { name: 'Headroom' });
+    await headroom.press('ArrowLeft');
+    await headroom.press('ArrowLeft');
+    await expect(platforms.getByText('Platforms A and B pass', { exact: true })).toBeVisible();
+  });
+
   for (const width of [320, 1280]) {
     for (const colorScheme of ['light', 'dark']) {
       test(`all worked lab routes reflow with 200% text at ${width}px in ${colorScheme}`, async ({ page }) => {
@@ -191,8 +262,10 @@ test.describe('Computer Architecture', () => {
               await expect(control).toHaveValue(first);
             }
             const disclosure = lab.locator('details > summary').first();
-            await disclosure.press('Enter');
-            await expect(lab.getByRole('table').first()).toBeVisible();
+            if (await disclosure.count()) {
+              await disclosure.press('Enter');
+              await expect(lab.getByRole('table').first()).toBeVisible();
+            }
             for (const control of await lab.locator('input, select, button, summary, svg[role="img"]').all()) {
               await expect(control).toHaveAccessibleName(/\S/);
             }
@@ -224,18 +297,18 @@ test.describe('Computer Architecture', () => {
       const page = await browser.newPage({ ...devices['Pixel 7'], baseURL, colorScheme, reducedMotion: 'reduce' });
       try {
         const datapath = await openLab(page, 'datapath-and-control');
+        await expectWires(datapath.getByRole('img'), ['store-data']);
         await datapath.getByRole('button', { name: 'Next step' }).tap();
-        await datapath.getByRole('button', { name: 'Next step' }).tap();
-        await expectRoute(datapath.getByRole('img'), 'store-data', '268,187', '407,200');
-        const lab = await openLab(page, 'five-stage-pipeline');
+        await expectWires(datapath.getByRole('img'), ['memory-write-back'], ['store-data']);
+        const lab = await openLab(page, 'data-hazards-forwarding');
         const cycle = lab.getByRole('slider', { name: 'Inspect cycle' });
         await lab.getByRole('button', { name: 'Next cycle' }).tap();
-        await expect(cycle).toHaveAttribute('aria-valuetext', 'Cycle 2');
-        await lab.getByRole('checkbox', { name: 'Enable forwarding' }).tap();
-        await expect(lab.getByRole('checkbox', { name: 'Enable forwarding' })).not.toBeChecked();
+        await expect(cycle).toHaveAttribute('aria-valuetext', 'Cycle 5');
+        await lab.getByRole('checkbox', { name: 'Use forwarding' }).tap();
+        await expect(lab.getByRole('checkbox', { name: 'Use forwarding' })).not.toBeChecked();
         await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
-        await expect(cycle).toHaveValue('1');
-        await expect(lab.getByRole('checkbox', { name: 'Enable forwarding' })).toBeChecked();
+        await expect(cycle).toHaveValue('4');
+        await expect(lab.getByRole('checkbox', { name: 'Use forwarding' })).toBeChecked();
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(devices['Pixel 7'].viewport.width);
       } finally {
         await page.close();

@@ -15,7 +15,7 @@ for (const courseId of [
 
 test('computer-networking changes the frame and hop budget at the router', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#course/computer-networking/network-paths');
+  await page.goto('/#course/computer-networking/routing-and-neighbours');
   const lab = page.getByRole('region', { name: 'Trace a packet across two networks' });
   const readout = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
   const next = lab.getByRole('button', { name: 'Next step' });
@@ -29,6 +29,18 @@ test('computer-networking changes the frame and hop budget at the router', async
   await lab.getByRole('button', { name: 'Play packet' }).press('Enter');
   await expect(lab.getByRole('img', { name: 'Packet at Collector' })).toBeVisible();
   await expect(lab.locator('.network-packet')).toHaveCSS('transition-duration', '0s');
+});
+
+test('computer-networking opens the first packet in plain words', async ({ page }) => {
+  await page.goto('/#course/computer-networking/network-paths');
+  const lab = page.getByRole('region', { name: 'Trace a packet across two networks' });
+  const readout = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  await expect(readout('Next stop')).toHaveText('Router');
+  await lab.getByRole('button', { name: 'Next step' }).click();
+  await lab.getByRole('button', { name: 'Next step' }).click();
+  await expect(readout('Next stop')).toHaveText('Collector');
+  await expect(readout('Final destination')).toHaveText('Collector');
+  await expect(lab.getByText(/MAC|TTL|IPv4/)).toHaveCount(0);
 });
 
 test('computer-networking calculates alignment independently of longest-prefix routing', async ({ page }) => {

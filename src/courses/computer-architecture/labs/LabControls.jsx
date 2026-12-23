@@ -1,10 +1,16 @@
 import React from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
+import { Drawing } from '../../../components/lab/SystemFigure.jsx';
 import './architecture-labs.css';
 
 export const count = (unit) => value => `${value} ${unit}`;
 export const decimal = (value, digits = 2) => Number(value.toFixed(digits)).toString();
 export const percent = (value) => `${decimal(value * 100, 1)}%`;
+
+/** Lab drawing with a margin on both sides. `children(width)` receives the width that is left. */
+export function PaddedDrawing({ children, ...props }) {
+  return <Drawing {...props}>{width => <g transform="translate(8 0)">{children(width - 16)}</g>}</Drawing>;
+}
 
 export function Select({ label, value, onChange, options }) {
   return <label className="arch-control">
@@ -37,7 +43,7 @@ export function Stepper({ name, unit, value, max, onChange }) {
   </div>;
 }
 
-export function ScrollRegion({ label, children }) {
+function ScrollRegion({ label, children }) {
   return <div className="arch-scroll" tabIndex={0} role="region" aria-label={label}>{children}</div>;
 }
 

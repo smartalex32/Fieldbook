@@ -295,7 +295,7 @@ Keep the site working through outages and reconcile its state afterwards. Diffic
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
 | `connectivity-orientation` — Planning for a link that fails (*intro*) | An 18-hour outage during a storm. Availability, outage duration, local authority, backlog, drain. |
-| `intermittent-connectivity` — Intermittent network connectivity | Is 97 % availability good enough? Availability, mean time between failures, mean time to restore, outage-duration distribution, contact window, delay-tolerant networking. Prereq `connectivity-orientation`. |
+| `intermittent-connectivity` — Intermittent network connectivity | Is 97 % availability good enough? Availability, mean time between failures, mean time to restore, outage-duration distribution, contact window, delay-tolerant networking. Prereq `connectivity-orientation`. Lab: contacts. |
 | `offline-first-architecture` — Offline-first architectures | The operator tablet at the ridge hut must work offline. Local source of truth, degraded modes, local user interface, command authority, lease, safe defaults. Prereq `intermittent-connectivity`. |
 | `store-and-forward` — Store-and-forward messaging | Sixty-four megabytes of spool and twelve hours of storm. Spool, priority classes, overflow policy, drain time with live arrivals, first-in first-out versus priority drain, time to live. Prereq `offline-first-architecture`. Lab: outage. Figure: gateway spool. |
 | `local-persistence` — Local persistence | A power cut during a write corrupts the spool. Atomic commit, write-ahead log, checkpoint, fsync and durability modes, flash wear, write amplification, endurance rating. Prereq `store-and-forward`. Lab: resources (flash endurance). |
@@ -306,10 +306,10 @@ Keep the site working through outages and reconcile its state afterwards. Diffic
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
 | `sync-orientation` — Two copies that disagree (*intro*) | The field technician and the analyst both change node N07 during an outage. Replica, partition, update, merge, convergence, eventual consistency. |
-| `edge-time` — Time at the edge | A gateway clock runs 40 minutes fast after a battery swap. Clock offset, drift, NTP on-wire offset and delay, GNSS time, monotonic clock, hybrid logical clock. Prereq `sync-orientation`. |
+| `edge-time` — Time at the edge | A gateway clock runs 40 minutes fast after a battery swap. Clock offset, drift, NTP on-wire offset and delay, GNSS time, monotonic clock, hybrid logical clock. Prereq `sync-orientation`. Lab: clocks. |
 | `eventual-consistency` — Eventual consistency at the edge | The dashboard and the gateway show different flags. Eventual consistency, convergence after the same updates, session guarantees, staleness bound. Prereq `edge-time`. Lab: reconciliation (convergence). |
 | `conflict-resolution` — Conflict resolution | Merge the two edits to N07. Last-writer-wins, version vector, concurrent update, conflict-free replicated data type (CRDT), counter, add-wins set, multi-value register, domain rule. Prereq `eventual-consistency`. Lab: reconciliation. Figure: partition timeline. |
-| `reconciliation-protocols` — Reconciliation and backfill | After reconnect, upload six hours without duplicates or gaps. Sequence numbers, upload cursor, idempotent upload, gap detection, backfill priority, desired and reported state. Prereq `conflict-resolution`. |
+| `reconciliation-protocols` — Reconciliation and backfill | After reconnect, upload six hours without duplicates or gaps. Sequence numbers, upload cursor, idempotent upload, gap detection, backfill priority, desired and reported state. Prereq `conflict-resolution`. Lab: backfill. |
 | Review | Time, consistency and merge rules |
 
 ### Group 4. Operating edge fleets
@@ -321,9 +321,9 @@ Identify, update, observe and recover devices at scale, then defend an architect
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
 | `trust-orientation` — Why devices need their own identity (*intro*) | A shared password is printed on every node label. Device lifecycle, identity, authentication, authorisation, public-key certificate, private key, trust anchor. |
-| `device-identity` — Device identity and authentication | Let the cloud know a reading came from gateway G3. Unique identifier, initial device identifier (IDevID), locally significant identifier (LDevID), mutual TLS, digital signature, hardware-protected key, attestation roles. Prereq `trust-orientation`. |
+| `device-identity` — Device identity and authentication | Let the cloud know a reading came from gateway G3. Unique identifier, initial device identifier (IDevID), locally significant identifier (LDevID), mutual TLS, digital signature, hardware-protected key, attestation roles. Prereq `trust-orientation`. Lab: admission. |
 | `secure-provisioning` — Secure device provisioning | Forty-eight nodes arrive from the factory. Pledge, registrar, voucher, manufacturer authorised signing authority, ownership transfer, provisioning records. Prereq `device-identity`. Figure: provisioning chain. |
-| `firmware-updates` — Firmware and software updates | A bad update could brick a gateway on a ridge. Signed manifest, A/B slots, verification before boot, anti-rollback, staged rollout, recovery. Prereq `secure-provisioning`. Figure: A/B update. Lab: OTA rollout. |
+| `firmware-updates` — Firmware and software updates | A bad update could brick a gateway on a ridge. Signed manifest, A/B slots, verification before boot, anti-rollback, staged rollout, recovery. Prereq `secure-provisioning`. Figure: A/B update. Lab: ota. |
 | Review | Identity, provisioning and updates |
 
 #### Unit `fleet-operations` · Fleets, observability and recovery
@@ -331,8 +331,8 @@ Identify, update, observe and recover devices at scale, then defend an architect
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
 | `fleet-orientation` — Running hundreds of devices you rarely see (*intro*) | Nobody has visited gateway G4 for five months. Fleet, desired state, reported state, telemetry, heartbeat, site visit. |
-| `fleet-management` — Device fleet management | Change the sampling interval on 48 nodes safely. Device twin or shadow, desired, reported and delta, version numbers, configuration drift, cohorts. Prereq `fleet-orientation`. Figure: desired and reported state. |
-| `edge-observability` — Edge observability | The dashboard is green while N12 has been silent for a day. Heartbeat, staleness, telemetry budget, local logs, sampled upload, cybersecurity state awareness. Prereq `fleet-management`. |
+| `fleet-management` — Device fleet management | Change the sampling interval on 48 nodes safely. Device twin or shadow, desired, reported and delta, version numbers, configuration drift, cohorts. Prereq `fleet-orientation`. Figure: desired and reported state. Lab: rollout. |
+| `edge-observability` — Edge observability | The dashboard is green while N12 has been silent for a day. Heartbeat, staleness, telemetry budget, local logs, sampled upload, cybersecurity state awareness. Prereq `fleet-management`. Lab: health. |
 | `fault-tolerance-and-recovery` — Fault tolerance and recovery | A gateway hangs during a flood. Watchdog, safe state, redundancy, failover between gateways, brownout, recovery runbook. Prereq `edge-observability`. |
 | Review | Fleet state, observability and recovery |
 
@@ -343,7 +343,7 @@ Identify, update, observe and recover devices at scale, then defend an architect
 | `systems-orientation` — Putting the tiers together (*intro*) | The basin authority asks for a design they can fund. Control plane, data plane, trade study, decision record. |
 | `hybrid-edge-cloud` — Hybrid edge/cloud systems | Train in the cloud, infer at the gateway, learn from the field. Control and data planes, model lifecycle loop, feedback labels, versioned artefacts, cloud dependencies. Prereq `systems-orientation`. Figure: hybrid loop. |
 | `restricted-networks` — Restricted-network and disconnected environments | A partner research station allows no inbound connections. Restricted network, outbound-only connection, air gap, approved transfer, data mule, data residency. Prereq `hybrid-edge-cloud`. |
-| `edge-economics` — Edge infrastructure economics | Is the NPU worth its cost? Capital and operating cost, amortisation, backhaul cost per GB, site visits, total cost of ownership, sensitivity. Prereq `restricted-networks`. Lab: placement (trade study). |
+| `edge-economics` — Edge infrastructure economics | Is the NPU worth its cost? Capital and operating cost, amortisation, backhaul cost per GB, site visits, total cost of ownership, sensitivity. Prereq `restricted-networks`. Lab: costs. |
 | Review | Hybrid design, restricted sites and costs |
 
 ### Capstone · Alder Basin edge architecture
@@ -352,18 +352,28 @@ Learners produce a placement table, budgets, an outage and reconciliation plan, 
 
 ## Labs
 
-All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollout models are pure JavaScript in `labs/models.js` and `labs/ota-model.js`. Each lab has native controls, a **Model assumptions and limits** disclosure and a `<details>` table of exact values. Readouts are guarded so slider extremes never produce `NaN`, `Infinity` or `undefined`.
+All labs share one lazy entry point (`labs/EdgeLab.jsx`). Models are pure JavaScript in `labs/models.js`, `labs/window-model.js`, `labs/exchange-model.js`, `labs/recovery-model.js`, `labs/fleet-model.js` and `labs/ota-model.js`. All labs use the shared LabBench parts. Each drawing shows the mechanism, and every control changes the drawing. A control that has no effect in the current state is hidden. Readouts are guarded so slider extremes never produce `NaN`, `Infinity` or `undefined`.
 
 | Lab | Relationship shown | Controls | Lessons | Assumptions and limits |
 | --- | --- | --- | --- | --- |
-| `placement` | Whether each workload meets its deadline, keeps working through an outage and how much backhaul and money the configuration uses | Tier for each of five workloads, backhaul rate, round-trip time, outage and payload price | `workload-placement`, `edge-economics` | Fixed synthetic compute times per tier. One radio transfer takes 3 s. Backhaul priced at a synthetic rate per GB while connected. An outage blocks link delivery, exposes the payload rate that needs storage and marks cloud inputs stale. No queueing. |
+| `placement` | Whether each workload meets its deadline, keeps working through an outage and how much backhaul the configuration uses | Tier for each of five workloads, backhaul rate, round-trip time and outage | `workload-placement` | Fixed synthetic compute times per tier. One radio transfer takes 3 s. An outage blocks link delivery, exposes the payload rate that needs storage and marks cloud inputs stale. No queueing. The link price belongs to the `costs` lab. |
 | `latency` | Local and remote latency against link rate, the crossover rate, and how background load raises remote latency | Payload size, link rate, round-trip time, background utilisation, gateway and cloud inference time | `latency-budgets`, `bandwidth-budgets` | Remote wait uses the M/M/1 mean wait with service time equal to the payload's transmission time. Propagation is folded into the round-trip time. |
-| `filtering` | How deadband, heartbeat and window aggregation reduce messages and what they do to the reconstructed peak | Policy, deadband, heartbeat, window length | `filtering-and-aggregation` | A deterministic 24-hour synthetic hydrograph sampled each minute with seeded noise. Reconstruction holds the last value. |
-| `resources` | Node battery life from duty cycles, gateway solar energy balance with inference load, and flash lifetime from write rate | View, then view-specific sliders | `constrained-computing`, `energy-trade-offs`, `constrained-model-deployment`, `local-persistence` | Synthetic currents and ratings. No temperature effects, self-discharge or battery ageing. Flash lifetime is a linear endurance estimate. |
-| `inference` | Model size and latency against precision and hardware, and the rounding error of affine quantization | Precision, hardware, model operations, parameters | `quantization`, `hardware-acceleration` | Roofline-style estimate: the slower of compute and memory time plus a fixed overhead. Synthetic effective throughput. Error shown on a fixed weight vector, not on accuracy. |
-| `outage` | Spool fill, loss by class and drain order after an outage | Outage hours, spool capacity, restored link rate, overflow policy, drain order | `store-and-forward` | Constant arrival rates per class. One gateway. Link service counts payload only. Retained intervals distinguish dropping newest from dropping oldest. |
-| `reconciliation` | How merge strategies and clock skew change the state of two replicas after a partition | Merge strategy, gateway clock skew | `eventual-consistency`, `conflict-resolution` | A fixed script of seven edits on two replicas. No network delay during merge. |
-| `ota` | Signed-package gating, A/B trial recovery and the number of devices exposed by rollout strategy | Strategy, synthetic release outcome, waves requested, later waves approved, automatic recovery | `firmware-updates` | Independent 200-device bench fixture with a fixed one-in-ten cold-boot regression. No update package or live networking. |
+| `filtering` | How deadband, heartbeat and window aggregation reduce messages and what they do to the reconstructed peak | Policy, deadband, heartbeat, window length, window maximum, and the half hour shown up close | `filtering-and-aggregation` | A deterministic 24-hour synthetic hydrograph sampled each minute with seeded noise. Reconstruction holds the last value. |
+| `resources` | Node battery life from duty cycles, gateway solar energy balance with inference load, and flash lifetime from write rate | `labOptions.view` picks the budget (`node`, `gateway` or `flash`), because each lesson teaches only one. Then the sliders of that budget. `showStorm: false` hides storm mode until `energy-trade-offs` | `constrained-computing`, `energy-trade-offs`, `constrained-model-deployment`, `local-persistence` | Synthetic currents and ratings. No temperature effects, self-discharge or battery ageing. Flash lifetime is a linear endurance estimate. |
+| `inference` | Model size and latency against precision and hardware, and the rounding error of affine quantization | `view: 'weights'`: bits, one weight, an outlier. `view: 'speed'`: precision, hardware, model operations, weights | `quantization`, `hardware-acceleration` | Roofline-style estimate: the slower of compute and memory time plus a fixed overhead. Synthetic effective throughput. Error shown on a fixed weight vector, not on accuracy. |
+| `windows` | How a watermark closes 5-minute windows and what happens to one late reading | Gateway clock, watermark wait, rule for late readings | `local-stream-processing` | Fifteen fixed readings of N07. Only the 13:24 reading is late, by 5.4 minutes. |
+| `threshold` | Which smoke images and which false alerts lie above the threshold | Alert threshold in steps of 0.1 | `edge-inference` | 1,000 invented scores that give the counts of the worked example. |
+| `exchange` | Sends, receipts, repeats and sleep of a node on a lossy link, and radio time in an hour | Way of sending, lost tries, minutes between readings | `constrained-link-protocols` | Send 0.4 s, receipt 0.3 s, listening 0.6 s without an answer. First wait 2 s, doubled after each of at most five tries. Keep-alive every 60 s. |
+| `outage` | Which hours of the outage the store holds, has lost and has sent, and how its level rises and falls | Playhead through outage and recovery, outage hours, spool capacity, restored link rate, overflow policy, send order | `store-and-forward` | Constant arrival rates per class. One gateway. Link service counts payload only. Opens at the moment the link returns. |
+| `reconciliation` | How two copies of the N07 record change apart, and what each merge rule keeps or loses | `view: 'copies'`: playhead only. Rules view: merge rule, and the gateway clock error for the two rules that use clocks | `eventual-consistency` (`copies`), `conflict-resolution` | A fixed script of seven edits on two replicas. No network delay during merge. The merge rules stay hidden until the lesson that teaches them. |
+| `ota` | Two firmware slots, the slot the device starts from and the way back after a failed trial | Step, kind of release, watchdog, power cut during the write | `firmware-updates` | One device. The learner chooses the outcome of the trial. |
+| `contacts` | Store level over eight contacts, and how setup time eats into a contact | Contact length, setup time, payload rate, backlog, new data between contacts | `intermittent-connectivity` | Constant payload rate and evenly spaced contacts. |
+| `clocks` | Four timestamps of one NTP exchange and the error that unequal delays cause | True clock difference, delay each way | `edge-time` | Delays are exaggerated. The server pauses for 0.2 s. One exchange only. |
+| `backfill` | Ten blocks of records at the gateway and in the archive, the receipts and the upload cursor | What happens to the next send, send, take back | `reconciliation-protocols` | Each block stands for ten records. New blocks go first, then blocks without a receipt. |
+| `admission` | Four checks in order and where each device stops | Device, cluster it reports for | `device-identity` | Certificate validity periods and other checks are left out. |
+| `rollout` | 200 devices in waves of 10, 50 and 140, with a stop rule | First group or all at once, wave, kind of release, automatic way back | `fleet-management` | Uses `ota-model.js`. Exactly one device in ten fails. The devices do not belong to the basin. |
+| `health` | Ages of three signals against an age limit, and which faults fit them | Fault, reveal, time since the fault, age limit | `edge-observability` | One fault at a time. |
+| `costs` | Monthly cost of two smoke designs against the link price, with the break-even point | Link price, extra purchase, service life, monthly support | `edge-economics` | Two cameras and 30 days. Invented prices. |
 
 ### Model witnesses calculated before implementation
 
@@ -383,39 +393,85 @@ All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollou
 | `resources` flash | 2 GB/day, write amplification 3, 30 TB written rating | 5,000 days, about 13.7 years. At 20 GB/day, about 1.37 years |
 | `inference` | 3.5 M parameters, 1.6 G operations | FP32 14 MB, INT8 3.5 MB. CPU FP32 ≈ 805 ms. CPU INT8 ≈ 272 ms. NPU INT8 ≈ 9 ms |
 | `inference` | Weight range [−0.8, 1.2], 8 bits | Scale 2/255 ≈ 0.00784. Maximum rounding error ≤ 0.00392 |
+| `inference` | Weight 0.5, 8 bits | Code 166, which stands for 0.502 |
+| `windows` | Wait 2 min | First window closes at 13:27 with 5.3 mm/min. With the late reading it is 8.0 mm/min. A wait of 5 min catches the reading in time |
+| `threshold` | 0.5, then 0.4 | 36 of 40 found with 24 false alerts, then 38 of 40 with 50 false alerts |
+| `exchange` | One lost try with a receipt | Radio on for 1.7 s. After five lost tries the node gives up at 62 s |
 | `outage` | 12 h outage, 64 MB spool, 2,004.86 B/s arrivals, drop newest | Spool full after 31,922 s ≈ 8.87 h. 22.6 MB lost |
 | `outage` | Same spool, 256 kbit/s restored link | Drain 64 MB at spare rate 29,995 B/s in about 2,134 s. FIFO delivers the last outage reading after about 2,000 s. Priority drain delivers stored readings and alerts within about 5 s |
 | `reconciliation` | Record-level last-writer-wins, no skew | The cloud's last edit (minute 100) beats the gateway's (minute 95). The field-measured offset, the cleaning flag and 360 readings are lost. Count 10,040 instead of 10,400 |
 | `reconciliation` | Field-level last-writer-wins, gateway clock 60 min fast | Gateway values win every field. Count 10,360 and the cloud's two flags are lost |
 | `reconciliation` | CRDT merge | Count 10,400. Flags {icing, sensor-cleaned, turbidity-spike} under add-wins, because the cloud re-added icing concurrently. Offset keeps +12 and +9 as concurrent values and the domain rule selects the field measurement, +12 mm |
-| `ota` | 10-device canary, signed cold-boot regression and automatic recovery | 9 updated, 1 recovered, 190 held. All-at-once without recovery leaves 20 of 200 requiring intervention. Failed signatures produce no trial boots. |
+| `rollout` | 10-device canary, signed cold-boot regression and automatic recovery | 9 updated, 1 recovered, 190 held. All-at-once without recovery leaves 20 of 200 requiring intervention. Failed signatures produce no trial boots. |
+| `outage` | Default outage, oldest first | The last saved reading is sent after 64,000,000 ÷ 32,000 = 2,000 s |
+| `contacts` | 30 MB, 8 min contacts with 3 min setup, 20 kB/s, 1 MB in between | 6 MB per contact. Empty after contact 6 |
+| `clocks` | Server 4 s ahead, 0.6 s there, 1.8 s back | Estimate 3.4 s. The error is half of 1.2 s |
+| `backfill` | Block 851–860 lost and the receipt for 861–870 lost, then all arrive | Cursor waits at 850, then moves to 900. One repeat is ignored |
+| `ota` | Release hangs in the cold | With the watchdog the device starts from slot A. Without it, it stays stuck in slot B |
+| `health` | Gateway or backhaul fault, 90 min, 30 min limit | The same three stale signals, so both faults fit |
+| `costs` | 600 units over 36 months, 20 units support, 8 units/GB | Local design saves 44.8 units a month. Break-even at 36.67 ÷ 10.178 = 3.60 units/GB |
 
 ### Visual direction
 
-The course uses the [Batch 16 visual specification](batch-16/visual-design.md#5-course-4--edge-computing--iot-architecture-edge-computing-iot-architecture). The placement, latency and resource budgets use the same Alder Basin assumptions across separate labs. Outage storage and conflict choices each have a lab. The inference lab plots memory fit, latency and weight error and directs learners to field validation for accuracy. A separate OTA bench fixture demonstrates staged activation and rollback. The figures and labs share these practices:
+The course uses the [Batch 16 visual specification](batch-16/visual-design.md#5-course-4--edge-computing--iot-architecture-edge-computing-iot-architecture). The placement, latency and resource budgets use the same Alder Basin assumptions across separate labs. Outage storage, contacts, clocks, conflict choices and backfill each have a lab. The inference lab plots memory fit, latency and weight error and directs learners to field validation for accuracy. The firmware lab shows one device with two slots, and the rollout lab shows a fleet of 200 test devices. The figures and labs share these practices:
 
 - Theme roles from `src/styles/theme.css` through CSS custom properties only. Lime and amber chart tokens are used for strokes and fills, never for small text. SVG labels use `var(--text)` or `var(--muted)` with a `var(--chart-halo)` halo.
-- Non-colour encoding: every state carries a text tag (`MEETS`, `MISSES`, `OFFLINE OK`, `NEEDS LINK`, `LOST`, `CONFLICT`, `FITS`, `DEFICIT`) or a dash pattern.
+- One colour has one meaning in the whole course: accent for observations, violet for computing and estimates, teal for decisions and goals met, blue for links and data on the move, amber for waiting and limits, rose for lost, late or broken, grey for idle. `figures/parts.jsx` holds the map. Requests use accent and replies use teal. In drawings of two copies, gateway edits use accent and cloud edits use violet.
+- Non-colour encoding: states also differ by a label, a shape, a dash pattern or a hollow mark.
 - Observations, model estimates and decisions use distinct labels and shapes in every figure where they appear.
-- Native deterministic controls: `<select>`, checkboxes and PlotKit `Slider`. No animation loops.
-- Every figure has a caption that states its content in words. Every lab has a `<details>` table of exact values.
+- Native deterministic controls. The latency, stream, outage and two-copies labs have a playhead that starts paused, moves in steps and respects reduced motion.
+- Every figure has a caption that states its content in words. Labs whose drawing cannot show all values have a `<details>` table.
 
-Static figures (in `Illustration.jsx`):
+Static figures are in `figures/`, one file per group, with captions in `content/diagrams.js`. The main figure of a lesson uses the lesson ID. The others are placed by `conceptFigures`.
 
-| Lesson | Figure |
+| Lesson | Figures |
 | --- | --- |
-| `edge-orientation` | Alder Basin topology: nodes, gateways, camera, backhaul and regional cloud |
-| `cloud-fog-edge-models` | Tier continuum: device, fog and cloud responsibilities and link dependencies |
-| `sensor-actuator-networks` | Star, mesh and star-of-stars topologies |
-| `devices-and-gateways` | Device ladder from Class 0 microcontroller to cloud server with memory on a logarithmic scale |
-| `observations-estimates-decisions` | Observation, estimate and decision records with their provenance links |
-| `quantization` | Weight storage by bit width, with the affine reconstruction rule |
-| `store-and-forward` | Gateway spool with three priority classes and two drain orders |
-| `conflict-resolution` | Two replicas editing N07 during a partition and the merge |
-| `secure-provisioning` | Pledge, registrar and manufacturer authority exchanging a voucher |
-| `firmware-updates` | A/B slot update with verification, trial boot and rollback |
-| `fleet-management` | Desired, reported and delta state for one node |
-| `hybrid-edge-cloud` | Model lifecycle loop across the cloud and gateway tiers |
+| `edge-orientation` | `edge-orientation` (The decision that must not leave the stream); `flood-rise` (Two separate waits); `three-kinds-of-data` (Measured, computed or chosen); `basin-map` (The whole Alder Basin network) |
+| `cloud-fog-edge-models` | `cloud-fog-edge-models` (Alder Basin in NIST terms); `cloud-pool` (One large pool, far away); `words-for-edge` (One word, several places) |
+| `sensor-actuator-networks` | `sensor-actuator-networks` (Three ways to reach a gateway); `sensor-chain` (Sensing and acting run in opposite directions); `downlink-wait` (A sleeping node cannot hear you); `sampler-race` (Two radio transfers are already too many) |
+| `devices-and-gateways` | `devices-and-gateways` (Will the smoke model fit?); `node-memory` (What a node keeps and what it forgets); `gateway-work` (What happens inside the gateway) |
+| `constrained-computing` | `constrained-computing` (Where our node sits among the classes); `energy-classes` (Four ways to be supplied with energy); `duty-cycle` (Short pulses, long sleep) |
+| `placement-orientation` | `placement-orientation` (How long can each result wait?); `five-questions` (Where each question arises); `bits-and-bytes` (From link rate to daily volume) |
+| `latency-budgets` | `latency-budgets` (The faster computer gives the later answer); `image-trip` (One picture on its way to the cloud and back); `crossover` (How fast must the link be?) |
+| `bandwidth-budgets` | `bandwidth-budgets` (The same two images on two links); `daily-volume` (Images are what fills the link); `queue-curve` (A nearly full link makes everyone wait) |
+| `energy-trade-offs` | `energy-trade-offs` (Energy is the area); `batch-uplinks` (Pay the fixed cost once); `storm-mix` (How much storm can the battery take?) |
+| `workload-placement` | `workload-placement` (Follow each job across the cut link); `forecast-inputs` (The place must have the data); `boundary-contract` (What the two sides agree on) |
+| `edge-data-orientation` | `edge-data-orientation` (Two ways to group readings); `storm-day` (A quiet day with two important hours); `send-on-change` (Only news is sent); `provenance-trail` (A result that can be checked) |
+| `filtering-and-aggregation` | `filtering-and-aggregation` (Send only after a 5 mm change); `heartbeat` (Silence gets a meaning); `window-peak` (The mean hides the peak) |
+| `local-stream-processing` | `local-stream-processing` (When it was measured and when it arrived); `stream-operators` (Readings pass through one step after another); `late-reading` (A reading for a window that is already closed) |
+| `environmental-sensor-networks` | `environmental-sensor-networks` (The neighbour gives it away); `drift` (Slowly wrong); `reading-with-metadata` (What turns 612 into a measurement); `sensor-siting` (A good sensor in a bad place) |
+| `observations-estimates-decisions` | `observations-estimates-decisions` (Each result names what it is based on); `correction-record` (Correct without erasing); `forecast-line` (Do not join measured and forecast values) |
+| `edge-ai-orientation` | `edge-ai-orientation` (Multiply, then add); `training-and-inference` (Learn once, use many times) |
+| `edge-inference` | `edge-inference` (Two questions about the same 60 alerts); `runtime-offload` (One layer that does not fit); `confirm-steps` (One picture warns, the second confirms) |
+| `quantization` | `quantization` (From a real number to a step); `storage-bits` (Fewer bits for each weight); `outlier-range` (One extreme value makes all steps coarser) |
+| `hardware-acceleration` | `hardware-acceleration` (The slower of the two decides); `many-lanes` (Many simple multipliers side by side); `size-and-speed` (Smaller does not mean equally faster) |
+| `constrained-model-deployment` | `constrained-model-deployment` (A little less comes in than goes out); `memory-budget` (The model is the smallest part); `memory-peak` (Each job fits alone, both together do not); `shadow-rollout` (Let the new model practise first) |
+| `field-protocols-orientation` | `field-protocols-orientation` (Three hops with very different problems); `protocol-roles` (Who talks to whom?) |
+| `constrained-link-protocols` | `constrained-link-protocols` (Send again until someone answers); `ack-per-hop` (A receipt covers only one step); `keep-alive` (Waking up just to say hello) |
+| `dds-and-opc-ua` | `dds-and-opc-ua` (A machine that describes itself); `shared-topics` (Programs share data, not addresses); `late-joiner` (What a latecomer gets to see); `one-way-bridge` (Take two values, give nothing back) |
+| `industrial-iot` | `industrial-iot` (Four zones and the paths between them); `it-and-ot` (The same second matters more on the right); `one-way-export` (Read-only is not the same as one-way) |
+| `connectivity-orientation` | `connectivity-orientation` (Three jobs in the same outage); `backlog-tank` (Filling, draining or neither); `local-authority` (Allowed here, pending there) |
+| `intermittent-connectivity` | `intermittent-connectivity` (The same availability, two different stores); `gap-lengths` (Look at each gap, not only at the total); `store-carry-forward` (Data can travel by car) |
+| `offline-first-architecture` | `offline-first-architecture` (The link is back, but the site is not finished); `tablet-view` (A screen that tells the truth); `lease-expiry` (A permission with an end); `mode-changes` (Three modes and what moves the gateway between them) |
+| `store-and-forward` | `store-and-forward` (What is left after 12 hours with a 64 MB store); `release-copy` (Which receipt lets you delete?); `drain-share` (Only the spare part of the link helps) |
+| `local-persistence` | `local-persistence` (What a power cut takes away); `atomic-commit` (Both or neither); `log-then-file` (First the notebook, then the ledger); `flash-block` (One write becomes three) |
+| `sync-orientation` | `sync-orientation` (Two answers to the same question); `arrival-order` (A rule must not depend on the order); `offset-evidence` (Three records, not one number) |
+| `edge-time` | `edge-time` (Four moments give the difference); `offset-drift` (A steady error and a growing one); `clock-step` (A timer needs the lower line); `hybrid-clock` (An answer never looks older than the question) |
+| `eventual-consistency` | `eventual-consistency` (Different for three hours, then the same); `read-your-writes` (Your own note must not disappear); `age-of-view` (The old view gets older every minute) |
+| `conflict-resolution` | `conflict-resolution` (Neither copy has seen everything); `fast-clock-wins` (A wrong clock can beat a newer edit); `counter-merge` (Count apart, then add); `add-wins` (You can remove only what you have seen) |
+| `reconciliation-protocols` | `reconciliation-protocols` (The cursor waits at the gap); `record-identity` (Same name, same record); `two-directions` (Two flows that must not be mixed) |
+| `trust-orientation` | `trust-orientation` (One lost spare, two results); `proof-permission` (Two questions, one after the other); `certificate-parts` (A name with a seal) |
+| `device-identity` | `device-identity` (Show the certificate, then prove that it is yours); `two-certificates` (One from the maker, one from the owner); `attestation-roles` (One reports, one checks, one decides) |
+| `secure-provisioning` | `secure-provisioning` (How a new gateway joins); `voucher-parts` (What the voucher says); `ownership-transfer` (Empty before it changes hands) |
+| `firmware-updates` | `firmware-updates` (There is always one slot that works); `package-digest` (A short value that notices every change); `version-floor` (Signed, but too old); `canary-wave` (Four nodes try it first) |
+| `fleet-orientation` | `fleet-orientation` (Silence shows only on a list); `request-pending` (Asked is not the same as done); `four-signals` (Four ways to tell what is going on) |
+| `fleet-management` | `fleet-management` (A wish and a fact, field by field); `four-test-nodes` (Two yes, one no, one unknown); `older-request` (Late messages cannot turn back time); `eligible-nodes` (Not every node can follow) |
+| `edge-observability` | `edge-observability` (A green gateway hides a silent node); `health-budget` (Health reports are not free); `trace-id` (The same number in every log); `security-events` (Silence is an event too) |
+| `fault-tolerance-and-recovery` | `fault-tolerance-and-recovery` (Two devices, but how many faults?); `watchdog-restart` (A timer that expects a sign of life); `recovery-evidence` (Recovered means that every reading is accounted for) |
+| `systems-orientation` | `systems-orientation` (Check the limit before the price); `two-planes` (Data go up, rules come down); `reopen-decision` (A decision with a condition) |
+| `hybrid-edge-cloud` | `hybrid-edge-cloud` (More than a model file); `hybrid-ages` (What each side can still do alone); `feedback-loop` (Each round makes the next model better); `review-sample` (Look at the quiet images too) |
+| `restricted-networks` | `restricted-networks` (The station always makes the first move); `courier-transfer` (A receipt for every range); `allowed-export` (The images stay, the count may go) |
+| `edge-economics` | `edge-economics` (Which guess matters most?); `spread-purchase` (One purchase, 36 small payments) |
 
 ## Assessments
 
@@ -532,6 +588,7 @@ Static figures (in `Illustration.jsx`):
 | 11 December 2026 | Independent Batch 16 model reviewer | Recovered analytical models and reference witnesses | EC-1 applied across placement, the interactive lab and tests. EC-2 now shows the retained interval by class and plots reconnect beyond 48 h. EC-3 models sleep, sensing, transmit and receive as mutually exclusive states. EC-4 separates the add-wins result from physical evidence, records the tie break and corrects the edit count. EC-5 includes the requested staged OTA lab and witnesses. |
 | 11 December 2026 | Codex implementation pass | All 46 lessons, 36 worked examples and knowledge checks, 10 reviews, capstone, 12 figures, eight lab kinds and course references | Checked lesson order, plain-English explanation of decisions, source and model assumptions, practice keys, route IDs, figure anchors, unit conversions and lazy boundaries. Clarified the trigger’s time origin and the source and scope of calibration, deadband and CoAP claims. |
 | 11 December 2026 | Gemini 4 Neon (independent review) | All 46 lessons, 185 worked and scored items, 12 figures, eight labs, references and pure models | Full-course report at `4ba1b03c` (`docs/batch-16/reviews/edge-computing.md`). Findings EC-R1–EC-R9 addressed below. |
+| 23 December 2026 | Gemini 4 Neon (independent design review) | Rendered figures and labs, lesson text | Linked the sampler decision to both readings, separated stuck from late jobs, hid the health diagnosis until it is asked for. Added `sensor-siting`, `memory-peak`, `late-joiner` and `mode-changes`. See the [domain review](computer-systems-visual-review.md). |
 | Pending | Human subject-matter expert | Whole course | Not yet requested. |
 
 ### Integration handoff

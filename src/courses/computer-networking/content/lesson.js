@@ -5,7 +5,7 @@ export function question(lessonId, id, [prompt, choices, correct, explanation]) 
 export function lesson({ concepts, practice, check, ...fields }) {
   return {
     markdown: true,
-    illustration: Boolean(fields.figureAfter),
+    illustration: Boolean(fields.figureAfter || fields.conceptFigures),
     ...fields,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),

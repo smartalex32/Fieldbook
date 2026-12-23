@@ -80,5 +80,8 @@ export default {
     'cpu-scheduler': { title: 'Compare CPU scheduling timelines', Component: lazy(() => import('./labs/SchedulerLab.jsx')) },
     'virtual-memory': { title: 'Translate virtual addresses', Component: lazy(() => import('./labs/MemoryLab.jsx')) },
     'inode-links': { title: 'Follow links and open descriptors', Component: lazy(() => import('./labs/InodeLab.jsx')) },
+    'durable-write': { title: 'Save a checkpoint and cut the power', Component: lazy(() => import('./labs/PublishLab.jsx')) },
+    'pipe-ends': { title: 'Fill, drain and close a pipe', Component: lazy(() => import('./labs/PipeLab.jsx')) },
+    'cpu-quota': { title: 'Spend a CPU budget', Component: lazy(() => import('./labs/QuotaLab.jsx')) },
   },
 };

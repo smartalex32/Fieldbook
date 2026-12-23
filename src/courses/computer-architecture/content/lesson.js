@@ -109,7 +109,7 @@ export const dennard = {
 // Lessons in this course use Markdown so they can carry links, lists and tables.
 function build({ concepts, example, examples, question, questions, ...fields }) {
   const lesson = {
-    illustration: false,
+    illustration: Boolean(fields.figureAfter || fields.conceptFigures),
     ...fields,
     outcome: fields.outcome ?? fields.summary,
     markdown: true,

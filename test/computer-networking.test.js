@@ -6,8 +6,8 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computer-networking/course.js';
 import { diagrams } from '../src/courses/computer-networking/content/diagrams.js';
 import {
-  dhcpScenarios, ipv4Prefix, longestMatch, packetPath, queueTrace,
-  queueWindow, tcpScenarios, topologyTrace,
+  deliverPackets, dhcpMessages, dhcpScenarios, frameReads, ipv4Prefix, longestMatch, packetPath, queueTrace,
+  queueWindow, retryTrace, switchFrame, tcpMessages, tcpScenarios, topologyTrace,
 } from '../src/courses/computer-networking/labs/models.js';
 
 test('standalone networking course links media, practice, assessment and coverage', () => {
@@ -26,7 +26,9 @@ test('standalone networking course links media, practice, assessment and coverag
   );
   assert.deepEqual(
     Object.keys(diagrams).sort(),
-    indexed.lessons.filter(lesson => lesson.figureAfter).map(lesson => lesson.id).sort(),
+    indexed.lessons.flatMap(lesson => [
+      ...(lesson.figureAfter ? [lesson.id] : []), ...Object.values(lesson.conceptFigures ?? {}).flat(),
+    ]).sort(),
   );
   for (const lesson of indexed.lessons) {
     assert.ok(plan.includes('`' + lesson.id + '`'), lesson.id);
@@ -172,7 +174,7 @@ test('queue model reproduces the worked overload and conservative limiting cases
   assert.equal(priorityOnly.bulkServed, 0);
 
   const noTraffic = queueTrace({ ...baseline, alertRate: 0, bulkRate: 0 }).at(-1);
-  assert.deepEqual(noTraffic, { second: 8, queued: 0, dropped: 0, totalDropped: 0, alertServed: 0, bulkServed: 0 });
+  assert.deepEqual(noTraffic, { second: 8, queued: 0, alertQueued: 0, bulkQueued: 0, dropped: 0, totalDropped: 0, alertServed: 0, bulkServed: 0 });
 });
 
 test('each model interval accounts for offered work, service, waiting and drops', () => {
@@ -191,4 +193,59 @@ test('each model interval accounts for offered work, service, waiting and drops'
       }
     }
   }
+});
+
+test('every protocol step has its drawn message or an explicit gap', () => {
+  for (const [scenarios, messages] of [[tcpScenarios, tcpMessages], [dhcpScenarios, dhcpMessages]]) {
+    assert.deepEqual(Object.keys(messages), Object.keys(scenarios));
+    for (const id of Object.keys(scenarios)) assert.equal(messages[id].length, scenarios[id].steps.length, id);
+  }
+});
+
+test('a switch learns the sender and floods only while the receiver is unknown', () => {
+  const first = switchFrame({}, 'S', 'G');
+  assert.deepEqual(first.outputs, [2, 3, 4]);
+  assert.deepEqual(first.table, { S: 1 });
+  const reply = switchFrame(first.table, 'G', 'S');
+  assert.deepEqual(reply.outputs, [1]);
+  assert.equal(reply.flooded, false);
+  assert.deepEqual(switchFrame(reply.table, 'S', 'G').outputs, [2]);
+});
+
+test('loss holds back the right packets for each transport', () => {
+  const alert = transport => deliverPackets(transport, 2)[2];
+  assert.equal(alert('tcp').readableAt, 85);
+  assert.equal(alert('quic').readableAt, 45);
+  assert.equal(alert('udp').readableAt, 45);
+  assert.equal(deliverPackets('udp', 2)[1].readableAt, null);
+  assert.ok(deliverPackets('tcp', 0).every(packet => packet.readableAt === packet.arrivesAt));
+});
+
+test('stream reads can hold part of a record or finish two at once', () => {
+  assert.deepEqual(frameReads(15).map(read => read.newRecords), [0, 0, 1, 0, 0, 1]);
+  assert.equal(frameReads(15)[2].held, 2);
+  assert.equal(frameReads(86)[0].newRecords, 2);
+  assert.equal(frameReads(43)[0].held, 0);
+});
+
+test('a retry stores a second row only when the first was stored and the ID changed', () => {
+  assert.equal(retryTrace('receipt', false).rows, 2);
+  assert.equal(retryTrace('receipt', true).rows, 1);
+  assert.equal(retryTrace('request', false).rows, 1);
+  assert.equal(retryTrace('none', false).attempts, 1);
+});
+
+test('the catalog rejects a concept figure that no concept can host', () => {
+  const withFigures = conceptFigures => ({
+    ...course,
+    curriculum: course.curriculum.map((group, groupIndex) => ({
+      ...group,
+      units: group.units.map((unit, unitIndex) => groupIndex + unitIndex > 0 ? unit : {
+        ...unit, lessons: unit.lessons.map((lesson, index) => index > 0 ? lesson : { ...lesson, conceptFigures }),
+      }),
+    })),
+  });
+  assert.throws(() => indexCatalog([withFigures({ 'No such concept': 'shared-link' })]), /known concept and a figure ID/);
+  assert.throws(() => indexCatalog([withFigures({ 'Divide the work': 'Not an ID' })]), /known concept and a figure ID/);
+  assert.doesNotThrow(() => indexCatalog([withFigures({ 'Divide the work': 'shared-link' })]));
 });

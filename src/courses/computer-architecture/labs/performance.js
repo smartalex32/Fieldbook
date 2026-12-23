@@ -71,3 +71,13 @@ export function breakEvenWork({ hostRate, acceleratorRate, bytesPerOperation, li
   if (perOpAccelerator >= perOpHost) return Infinity;
   return launchSeconds / (perOpHost - perOpAccelerator);
 }
+
+/** Teaching platforms from the platform-choice lesson: peak in GFLOP/s and memory bandwidth in GB/s. Platform C is ruled out by its peak. */
+export const platforms = [{ name: 'A', peak: 120, bandwidth: 25 }, { name: 'B', peak: 200, bandwidth: 12 }, { name: 'C', peak: 60, bandwidth: 40 }];
+
+/** The roofline ceiling of each platform for one kernel and whether it reaches the target. */
+export const screenPlatforms = (intensity, target) => platforms.map(platform => {
+  const memory = intensity * platform.bandwidth;
+  const ceiling = Math.min(platform.peak, memory);
+  return { ...platform, ceiling, limit: memory < platform.peak ? 'memory' : 'compute', passes: ceiling >= target };
+});

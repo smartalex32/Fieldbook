@@ -132,3 +132,40 @@ export function simulateSchedule(workload, { policy, quantum, switchCost, comput
     })),
   };
 }
+
+/** What each task was doing between its arrival and its end, read back from the CPU timeline. */
+export function taskSpans(workload, timeline) {
+  return workload.map(({ name, arrival, bursts }) => {
+    const spans = [];
+    let at = arrival;
+    let burst = 0;
+    let left = bursts[0];
+    for (const { start, end } of timeline.filter(interval => interval.label === name)) {
+      if (start > at) spans.push({ kind: 'waiting', from: at, to: start });
+      spans.push({ kind: 'running', from: start, to: end });
+      left -= end - start;
+      at = end;
+      if (left === 0 && burst + 1 < bursts.length) {
+        spans.push({ kind: 'sleeping', from: at, to: at + bursts[burst + 1] });
+        at += bursts[burst + 1];
+        burst += 2;
+        left = bursts[burst];
+      }
+    }
+    return { name, arrival, spans };
+  });
+}
+
+/** Tasks by state during the millisecond that starts at `time`. Waiting tasks are listed longest wait first. */
+export function tasksAt(tasks, time) {
+  const state = { running: [], waiting: [], sleeping: [], 'not here yet': [], finished: [] };
+  for (const { name, arrival, spans } of tasks) {
+    const index = spans.findIndex(span => span.from <= time && time < span.to);
+    const span = spans[index];
+    const kind = span?.kind ?? (time < arrival ? 'not here yet' : 'finished');
+    // A newcomer joins the queue before a task that is preempted at the same moment.
+    state[kind].push({ name, since: span?.from, preempted: spans[index - 1]?.kind === 'running' });
+  }
+  state.waiting.sort((a, b) => a.since - b.since || a.preempted - b.preempted);
+  return Object.fromEntries(Object.entries(state).map(([kind, list]) => [kind, list.map(task => task.name)]));
+}

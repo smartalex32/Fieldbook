@@ -159,6 +159,12 @@ function indexCourse(course) {
           || !lesson.concepts.some(concept => concept.title === lesson.figureAfter))) {
           throw new TypeError(label + ' references an unknown concept for its figure.');
         }
+        for (const [title, figure] of Object.entries(lesson.conceptFigures ?? {}).flatMap(([title, figures]) => [figures].flat().map(figure => [title, figure]))) {
+          if (!course.Illustration || lesson.illustration === false || typeof figure !== 'string' || !slug.test(figure)
+            || !lesson.concepts.some(concept => concept.title === title)) {
+            throw new TypeError(label + ' needs a known concept and a figure ID for "' + title + '".');
+          }
+        }
         let searchText;
         return {
           ...lesson, equationNotation, group, unit, position: index + 1,

@@ -31,9 +31,9 @@ export const bytesInFlight = (bandwidthBytesPerSecond, latencySeconds) => bandwi
 
 export const tlbReach = (entries, pageBytes) => entries * pageBytes;
 
-/** Fractions of accesses that miss the TLB and the DRAM row buffer for a preset. */
+/** Fractions of accesses that miss the TLB and the DRAM row buffer, for a preset or for `{ pageBytes, pattern }`. */
 export function missFractions(presetId, parameters = memoryParameters) {
-  const { pageBytes, pattern } = presets[presetId];
+  const { pageBytes, pattern } = presets[presetId] ?? presetId;
   const { lineBytes, rowBytes, tlbEntries, workingSetBytes } = parameters;
   if (pattern === 'stream') {
     return { tlbMiss: lineBytes / pageBytes, rowMiss: lineBytes / rowBytes };
@@ -84,4 +84,19 @@ export function formatBytes(bytes) {
   if (bytes >= 1024 ** 2) return bytes / 1024 ** 2 + ' MiB';
   if (bytes >= 1024) return bytes / 1024 + ' KiB';
   return bytes + ' B';
+}
+
+/**
+ * Eight requests to a DRAM array with 8 rows, with row 2 open at the start. Streaming crosses from row 2 to row 3 after
+ * four lines, which is also a page boundary. Random requests always need another row, and with 4 KiB pages another page.
+ */
+export function rowRequests(presetId, { rowHitNs, rowMissNs, walkNs } = memoryParameters) {
+  const { pattern, pageBytes } = presets[presetId];
+  const stream = pattern === 'stream';
+  const places = stream ? [[2, 12], [2, 13], [2, 14], [2, 15], [3, 0], [3, 1], [3, 2], [3, 3]] : [[6, 3], [0, 11], [5, 7], [3, 14], [7, 1], [1, 9], [4, 5], [2, 12]];
+  return places.map(([row, column], i) => {
+    const hit = row === (i ? places[i - 1][0] : 2);
+    const walk = !hit && pageBytes === 4096;
+    return { row, column, hit, walk, ns: (hit ? rowHitNs : rowMissNs) + (walk ? walkNs : 0) };
+  });
 }

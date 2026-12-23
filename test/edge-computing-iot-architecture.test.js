@@ -6,9 +6,14 @@ import { learningRecordKey, readLearningRecords } from '../src/learning.js';
 import definition from '../src/courses/edge-computing-iot-architecture/course.js';
 import {
   affineQuantize, availability, defaultPlacement, drainSeconds, filterSeries, flashLifetime, gatewayPower,
-  hydrograph, inferenceEstimate, latencyComparison, latencyCurve, mergeStrategies, nodeEnergy, ntpOffset,
-  outagePlan, placementPlan, reconcile, sampleWeights, transmissionSeconds,
+  hydrograph, inferenceEstimate, latencyComparison, latencyCurve, latencyPhases, mergeStrategies, nodeEnergy, ntpOffset,
+  outagePlan, placementPlan, quantizeWeight, reconcile, replicaAt, sampleWeights, thresholdCounts, transmissionSeconds,
 } from '../src/courses/edge-computing-iot-architecture/labs/models.js';
+import { diagrams } from '../src/courses/edge-computing-iot-architecture/content/diagrams.js';
+import { exchange, radioPerHour } from '../src/courses/edge-computing-iot-architecture/labs/exchange-model.js';
+import { admission, healthView, monthlyCosts, slotState } from '../src/courses/edge-computing-iot-architecture/labs/fleet-model.js';
+import { clockExchange, contactPlan, spoolContents, uploadState } from '../src/courses/edge-computing-iot-architecture/labs/recovery-model.js';
+import { windowState } from '../src/courses/edge-computing-iot-architecture/labs/window-model.js';
 import { releaseCases, rolloutStrategies, simulateRollout } from '../src/courses/edge-computing-iot-architecture/labs/ota-model.js';
 
 const close = (actual, expected, tolerance, label) =>
@@ -112,6 +117,56 @@ test('resource budgets reproduce the node, gateway and flash witnesses', () => {
   close(flashLifetime().years, 5000 / 365.25, 1e-12, 'flash at 2 GB/day');
   close(flashLifetime({ writeGbPerDay: 20 }).years, 1.37, 0.01, 'flash at 20 GB/day');
   assert.equal(flashLifetime({ writeGbPerDay: 0 }).days, null);
+});
+
+test('latency phases add up to the cloud path', () => {
+  const options = { payloadKb: 120, linkKbps: 1000, rttMs: 120, background: 0.5, localMs: 800, cloudMs: 50 };
+  const phases = latencyPhases(options);
+  assert.deepEqual(phases.map(([name]) => name), ['wait', 'send', 'travel', 'compute', 'return']);
+  close(phases.at(-1)[2], latencyComparison(options).remote, 1e-9, 'end of the last phase');
+  assert.deepEqual(latencyPhases({ ...options, background: 1 }), []);
+});
+
+test('one weight rounds to the lesson code and an outlier widens the steps', () => {
+  const map = affineQuantize(sampleWeights, 8);
+  const stored = quantizeWeight(0.5, map, 8);
+  assert.equal(stored.code, 166);
+  close(stored.restored, 0.50196, 1e-5, 'restored weight');
+  assert.ok(affineQuantize([...sampleWeights, 6], 8).scale > 3 * map.scale);
+});
+
+test('alert thresholds trade missed smoke against false alerts', () => {
+  const { found, falseAlerts, recall, precision } = thresholdCounts(5);
+  assert.deepEqual([found, falseAlerts, recall, precision], [36, 24, 0.9, 0.6]);
+  assert.equal(thresholdCounts(4).found, 38);
+  assert.equal(thresholdCounts(0).alerts, 1000);
+  assert.equal(thresholdCounts(10).precision, null);
+  assert.throws(() => thresholdCounts(0.5), RangeError);
+});
+
+test('stream windows drop, correct or wait for the late reading', () => {
+  const first = settings => windowState({ now: 36, wait: 2, policy: 'drop', ...settings }).windows[0];
+  close(first({}).rate, 16 / 3, 1e-9, 'rate without the 13:24 reading');
+  assert.equal(first({}).late.length, 1);
+  assert.equal(first({ policy: 'correct' }).rate, 8);
+  assert.equal(first({ policy: 'correct' }).revised, true);
+  assert.equal(first({ wait: 4 }).late.length, 1);
+  assert.equal(first({ wait: 5 }).late.length, 0);
+  assert.equal(windowState({ now: 20, wait: 2, policy: 'drop' }).watermark, null);
+  assert.throws(() => windowState({ now: 20, wait: 2, policy: 'other' }), RangeError);
+});
+
+test('a sleeping node repeats with doubling waits and gives up after five tries', () => {
+  assert.equal(exchange({ mode: 'once', lost: 1 }).knows, false);
+  close(exchange({ mode: 'receipt', lost: 1 }).radioSeconds, 1.7, 1e-9, 'one lost try');
+  const failed = exchange({ mode: 'receipt', lost: 5 });
+  assert.deepEqual(failed.tries.map(attempt => attempt.at), [0, 2, 6, 14, 30]);
+  assert.equal(failed.delivered, false);
+  assert.equal(failed.finish, 62);
+  const hour = radioPerHour({ mode: 'connection', lost: 0, readingsPerHour: 12 });
+  close(hour.readings, 12 * 0.7, 1e-9, 'readings');
+  close(hour.keepAlives, 48 * 0.7, 1e-9, 'keep-alives');
+  assert.throws(() => exchange({ mode: 'receipt', lost: 6 }), RangeError);
 });
 
 test('lab models reject invalid inputs at the boundary', () => {
@@ -268,6 +323,96 @@ test('the update gate rejects ineligible packages and manual advancement require
   assert.equal(simulateRollout({ stage: 3, strategy: 'manual', approvedWaves: 2 }).updated, 200);
 });
 
+test('the spool view keeps, loses and sends the hours that the outage plan reports', () => {
+  const settings = { outageHours: 12, spoolMb: 64, linkKbps: 256, overflow: 'newest', order: 'priority' };
+  const atReturn = spoolContents(settings);
+  close(atReturn.image.to, 8.8674, 1e-3, 'last hour kept');
+  assert.equal(atReturn.image.sent, 0);
+  close(spoolContents(settings, { hour: 4 }).backlog, 4 * 3600 * 2004.8556, 1, 'level after four hours');
+  // Priority clears the readings within five seconds and has barely touched the images.
+  const urgent = spoolContents(settings, { after: 5 });
+  assert.equal(urgent.urgent.sent, urgent.urgent.to);
+  assert.ok(urgent.image.sent < 0.1);
+  // Oldest first reaches the last saved reading after 64 MB / 32,000 B/s.
+  const oldest = { ...settings, order: 'fifo' };
+  assert.ok(spoolContents(oldest, { after: 1990 }).urgent.sent < atReturn.urgent.to);
+  close(spoolContents(oldest, { after: 2000 }).urgent.sent, atReturn.urgent.to, 1e-9, 'all outage records sent');
+  assert.ok(spoolContents(settings, { after: 2134 }).backlog < 1);
+  const imagesFirst = { ...oldest, overflow: 'images' };
+  close(spoolContents(imagesFirst, { after: 2000 }).image.sent, 12, 1e-6, 'images-first in arrival order');
+  const slow = spoolContents({ ...settings, spoolMb: 256, linkKbps: 16 }, { after: 3600 });
+  assert.ok(slow.backlog > slow.plan.storedBytes, 'a slow link lets the store grow');
+});
+
+test('contacts empty the store only when they carry more than arrives', () => {
+  const settings = { backlogMb: 20, contactMinutes: 10, setupMinutes: 2, rateKBps: 20, arrivalMb: 0 };
+  close(contactPlan({ ...settings, contactMinutes: 12 }).perContactMb, 12, 1e-12, 'practice answer');
+  assert.equal(contactPlan(settings).clearedAt, 3);
+  assert.equal(contactPlan({ ...settings, arrivalMb: 9.6 }).shrinks, false);
+  assert.equal(contactPlan({ ...settings, setupMinutes: 12 }).perContactMb, 0);
+  assert.throws(() => contactPlan({ ...settings, rateKBps: NaN }), RangeError);
+});
+
+test('unequal delays shift the clock estimate by half of their difference', () => {
+  close(clockExchange({ ahead: 4, out: 1.8, back: 1.8 }).error, 0, 1e-12, 'equal delays');
+  close(clockExchange({ ahead: -4, out: 1.4, back: 0.4 }).offset, -3.5, 1e-12, 'slow way out');
+  close(clockExchange({ ahead: 0, out: 0.2, back: 1.8 }).error, -0.8, 1e-12, 'slow way back');
+  close(clockExchange({ ahead: 7, out: 0.5, back: 0.3 }).delay, 0.8, 1e-12, 'round trip');
+  assert.throws(() => clockExchange({ ahead: 0, out: -1, back: 0 }), RangeError);
+});
+
+test('an upload keeps its cursor at the gap and stores each repeat once', () => {
+  const ok = count => Array(count).fill('arrives');
+  const gap = uploadState([...ok(5), 'lost', 'silent', ...ok(3)]);
+  assert.equal(gap.cursor, 850);
+  assert.deepEqual([gap.stored.size, gap.confirmed.size, gap.next], [9, 8, 5]);
+  const filled = uploadState([...ok(5), 'lost', 'silent', ...ok(4)]);
+  assert.deepEqual([filled.cursor, filled.repeats, filled.next], [900, 0, 6]);
+  const done = uploadState([...ok(5), 'lost', 'silent', ...ok(5)]);
+  assert.deepEqual([done.stored.size, done.repeats, done.next], [10, 1, null]);
+  assert.throws(() => uploadState(['other']), RangeError);
+});
+
+test('admission stops at the first failed check', () => {
+  assert.equal(admission({ visitor: 'current', cluster: 3 }).admitted, true);
+  assert.deepEqual(['stranger', 'copy', 'retired', 'current'].map(visitor => admission({ visitor, cluster: 4 }).stop), [0, 1, 2, 3]);
+  assert.throws(() => admission({ visitor: 'current', cluster: 5 }), RangeError);
+});
+
+test('stale signals separate a silent node from a lost gateway or backhaul', () => {
+  const view = fault => healthView({ fault, minutes: 90, limit: 30 });
+  assert.deepEqual(view('node').looksLike, ['node']);
+  assert.deepEqual(view('gateway').looksLike, ['gateway', 'backhaul']);
+  assert.deepEqual(view('gateway').ages, view('backhaul').ages);
+  assert.deepEqual(healthView({ fault: 'node', minutes: 10, limit: 30 }).looksLike, ['none']);
+  assert.throws(() => healthView({ fault: 'node', minutes: 10, limit: 0 }), RangeError);
+});
+
+test('two firmware slots always leave an approved version', () => {
+  const at = settings => slotState({ release: 'healthy', recovery: true, powerCut: false, step: 4, ...settings });
+  assert.deepEqual([at({}).starts, at({}).b.state], ['B', 'approved']);
+  assert.deepEqual([at({ release: 'cold-boot' }).starts, at({ release: 'cold-boot' }).stuck], ['A', false]);
+  assert.equal(at({ release: 'cold-boot', recovery: false }).stuck, true);
+  assert.deepEqual([at({ release: 'rejected', step: 2 }).starts, at({ release: 'rejected', step: 2 }).last], ['A', 2]);
+  for (const step of [0, 1, 2]) assert.equal(at({ step, powerCut: true }).starts, 'A');
+  assert.throws(() => at({ step: 5 }), RangeError);
+});
+
+test('monthly costs reproduce the worked break-even price', () => {
+  const costs = monthlyCosts({ price: 8, upfront: 600, months: 36, support: 20 });
+  close(costs.breakEven, 3.6026, 1e-4, 'break-even');
+  close(costs.cloud - costs.local, 81.42 - 36.67, 0.01, 'saving at 8 units');
+  const even = monthlyCosts({ price: costs.breakEven, upfront: 600, months: 36, support: 20 });
+  close(even.cloud, even.local, 1e-9, 'equal at break-even');
+  assert.throws(() => monthlyCosts({ price: 8, upfront: 600, months: 0, support: 20 }), RangeError);
+});
+
+test('each copy shows only its own edits before the link returns', () => {
+  assert.deepEqual([replicaAt('gateway', 0).edits, replicaAt('cloud', 0).edits], [0, 0]);
+  assert.deepEqual([replicaAt('gateway', 70).offset, replicaAt('cloud', 70).offset], [12, 9]);
+  assert.deepEqual([replicaAt('gateway', 100).count, replicaAt('cloud', 100).count], [360, 40]);
+});
+
 test('course manifest matches the plan and every practice has a reachable review', () => {
   const catalog = createCatalog([definition]);
   const course = catalog.coursesById.get(definition.id);
@@ -309,7 +454,13 @@ test('course manifest matches the plan and every practice has a reachable review
     }
   }
   assert.deepEqual([...seenLabs].sort(), Object.keys(definition.labs).sort());
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 12);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 46);
+  const placed = course.lessons.flatMap(lesson => {
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of Object.keys(lesson.conceptFigures ?? {})) assert.ok(titles.includes(title), `${lesson.id}: ${title}`);
+    return [...(lesson.figureAfter ? [lesson.id] : []), ...Object.values(lesson.conceptFigures ?? {}).flat()];
+  });
+  assert.deepEqual(placed.toSorted(), Object.keys(diagrams).toSorted());
   for (const lesson of course.lessons) {
     assert.ok(lesson.sources.length > 0, lesson.id);
     if (lesson.figureAfter) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter));
