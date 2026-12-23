@@ -189,7 +189,7 @@ export function Dimension({
   );
 }
 
-export function EarthGlyph({ cx, cy, r, sunDir = -1, label = 'Earth' }) {
+export function EarthGlyph({ cx, cy, r, sunDir = -1, label = 'Earth', labelSize = r < 24 ? 12.5 : 13.5 }) {
   const clipId = useId();
   const nightX = sunDir < 0 ? cx : cx - r;
   return (
@@ -203,7 +203,7 @@ export function EarthGlyph({ cx, cy, r, sunDir = -1, label = 'Earth' }) {
         <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.34} fill="none" stroke={svgColors.secondary} strokeWidth="1" opacity="0.4" />
       </g>
       {label && r >= 16 && (
-        <HaloLabel x={cx} y={cy + 4} size={r < 24 ? 12.5 : 13.5} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>
+        <HaloLabel x={cx} y={cy + 4} size={labelSize} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>
           {label}
         </HaloLabel>
       )}

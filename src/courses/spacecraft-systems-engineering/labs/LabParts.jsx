@@ -274,11 +274,17 @@ export function BudgetBars({ label, bars, limit, max, unit, limitLabel, limitTag
   const position = value => left + (right - left) * Math.max(0, value) / scale.domain[1];
   const top = limit === undefined ? 14 : 30;
   // On narrow stages a value that does not fit beside its name takes its own line above the bar.
-  const stacked = bars.map(({ name }, index) => inline && name.length * 7.4 + texts[index].length * valueCharWidth + 20 > width - left);
+  // Some systems round each character up to a whole pixel, so allow 8 rather than the measured 7.5.
+  const stacked = bars.map(({ name }, index) => inline && (name.length + texts[index].length) * 8 + 20 > width - left);
   const rowHeights = bars.map((_, index) => (brackets.some(item => item.row === index) ? 74 : 54) + (stacked[index] ? 16 : 0));
   const rowTops = rowHeights.map((_, index) => top + rowHeights.slice(0, index).reduce((sum, value) => sum + value, 0));
   const axisY = top + rowHeights.reduce((sum, value) => sum + value, 0) + 2;
   const height = axisY + 36;
+  const lastTick = scale.domain[1];
+  const lastTickText = inline ? lastTick + ' ' + unit : String(lastTick);
+  // The last number carries the unit on narrow stages, so a neighbour it would cover is left out.
+  const hidesTick = tick => inline && tick !== 0 && tick !== lastTick
+    && position(tick) + String(tick).length * 3.5 + 6 > right - lastTickText.length * 7;
   const limitX = limit === undefined ? null : position(limit);
   const hatched = [...new Set(bars.flatMap(bar => bar.parts.filter(part => part.estimate).map(part => part.tone)))];
   const hatchId = fill => id + '-h' + hatched.indexOf(fill);
@@ -302,10 +308,10 @@ export function BudgetBars({ label, bars, limit, max, unit, limitLabel, limitTag
       </defs>
       {scale.ticks.map(tick => <g key={tick}>
         <line x1={position(tick)} x2={position(tick)} y1={top - 4} y2={axisY} stroke={tone.grid} />
-        <text x={position(tick)} y={axisY + 17} className="spacecraft-tick"
-          textAnchor={tick === 0 ? 'start' : inline && tick === scale.domain[1] ? 'end' : 'middle'}>
-          {inline && tick === scale.domain[1] ? tick + ' ' + unit : tick}
-        </text>
+        {!hidesTick(tick) && <text x={position(tick)} y={axisY + 17} className="spacecraft-tick"
+          textAnchor={tick === 0 ? 'start' : inline && tick === lastTick ? 'end' : 'middle'}>
+          {tick === lastTick ? lastTickText : tick}
+        </text>}
       </g>)}
       <line x1={left} x2={right} y1={axisY} y2={axisY} stroke={tone.axis} />
       {!inline && <text x={width - 12} y={axisY + 17} textAnchor="end" className="spacecraft-tick spacecraft-unit">{unit}</text>}

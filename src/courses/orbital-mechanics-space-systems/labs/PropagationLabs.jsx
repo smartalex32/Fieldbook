@@ -176,19 +176,22 @@ function PhaseErrorSchematic({ elements, rk4Samples, finalSep }) {
       })}
 
       {/* Labels */}
-      <HaloLabel x={px + 10} y={py + 4} anchor="start" size={11} mono weight={700} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
+      <HaloLabel x={px + 10} y={py + 4} anchor="start" size={11.8} mono weight={700} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
         P
       </HaloLabel>
-      <HaloLabel x={ax - 10} y={ay + 4} anchor="end" size={11} mono weight={700} fill={svgColors.muted} halo="var(--lab-plot)">
+      <HaloLabel x={ax - 10} y={ay + 4} anchor="end" size={11.8} mono weight={700} fill={svgColors.muted} halo="var(--lab-plot)">
         A
       </HaloLabel>
-      <HaloLabel x={Math.min(346, firstStepB[0] + 8)} y={Math.max(22, firstStepB[1] - 10)} anchor="end" size={10.5} mono weight={600} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
-        Widest step at periapsis
+      <HaloLabel x={344} y={20} anchor="end" size={11.8} mono weight={600} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
+        Widest step
       </HaloLabel>
-      <HaloLabel x={16} y={238} anchor="start" size={10.5} mono weight={550} fill={svgColors.muted} halo="var(--lab-plot)">
+      <HaloLabel x={344} y={36} anchor="end" size={11.8} mono weight={600} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
+        at periapsis
+      </HaloLabel>
+      <HaloLabel x={16} y={238} anchor="start" size={11.8} mono weight={550} fill={svgColors.muted} halo="var(--lab-plot)">
         {`1-orbit drift: ${formatDistance(finalSep)}`}
       </HaloLabel>
-      <HaloLabel x={344} y={238} anchor="end" size={10.5} mono weight={550} fill={color.teal} halo="var(--lab-plot)">
+      <HaloLabel x={344} y={238} anchor="end" size={11.8} mono weight={550} fill={color.teal} halo="var(--lab-plot)">
         {`e = ${fixed(elements.eccentricity, 2)}`}
       </HaloLabel>
     </svg>
@@ -290,7 +293,7 @@ function PhysicalEffectsInset({ j2, drag, radiation, inclination, rate, axisDelt
 
   return (
     <svg
-      viewBox="0 0 360 254"
+      viewBox="0 0 360 256"
       role="img"
       aria-label={`Physical effects schematic showing J2 equatorial bulge precession at ${inclination} degrees inclination and drag semi-major axis change of ${formatDistance(axisDelta)}`}
       style={{ display: 'block', width: '100%', height: 'auto' }}
@@ -300,13 +303,13 @@ function PhysicalEffectsInset({ j2, drag, radiation, inclination, rate, axisDelt
 
       {/* LEFT PANEL: J2 Equatorial Bulge & Nodal Precession */}
       <g opacity={j2Opacity}>
-        <HaloLabel x={90} y={24} size={11} mono weight={650} fill={svgColors.ink} halo="var(--lab-plot)">
+        <HaloLabel x={90} y={24} size={11.8} mono weight={650} fill={svgColors.ink} halo="var(--lab-plot)">
           J2 Equatorial Bulge
         </HaloLabel>
 
         {/* Spin axis */}
         <line x1="90" y1="54" x2="90" y2="196" stroke={svgColors.axis} strokeWidth="1.2" strokeDasharray="3 3" />
-        <HaloLabel x={98} y={62} anchor="start" size={10} mono weight={600} fill={svgColors.muted} halo="var(--lab-plot)">
+        <HaloLabel x={98} y={62} anchor="start" size={11.8} mono weight={600} fill={svgColors.muted} halo="var(--lab-plot)">
           N
         </HaloLabel>
 
@@ -336,22 +339,22 @@ function PhysicalEffectsInset({ j2, drag, radiation, inclination, rate, axisDelt
             )}
           </g>
         ) : (
-          <HaloLabel x={90} y={170} size={10} mono weight={650} fill={svgColors.muted} halo="var(--lab-plot)">
+          <HaloLabel x={90} y={170} size={11.8} mono weight={650} fill={svgColors.muted} halo="var(--lab-plot)">
             Zero node torque
           </HaloLabel>
         )}
 
-        <HaloLabel x={90} y={208} size={10.5} mono weight={650} fill={j2 ? 'var(--lab-wave)' : svgColors.muted} halo="var(--lab-plot)">
+        <HaloLabel x={90} y={208} size={11.8} mono weight={650} fill={j2 ? 'var(--lab-wave)' : svgColors.muted} halo="var(--lab-plot)">
           {`i = ${inclination}° · ${j2 ? (rate > 0.01 ? '+' : '') + fixed(Math.abs(rate) < 1e-8 ? 0 : rate, 2) + '°/d' : 'Off'}`}
         </HaloLabel>
-        <HaloLabel x={90} y={226} size={10} mono weight={500} fill={svgColors.muted} halo="var(--lab-plot)">
-          {!j2 ? 'Toggle J2 to enable' : precessionDir > 0 ? 'Retrograde · node drifts east' : precessionDir < 0 ? 'Prograde · node drifts west' : 'Polar · cos 90° = 0'}
-        </HaloLabel>
+        {(!j2 ? ['Toggle J2 to enable'] : precessionDir > 0 ? ['Retrograde:', 'node drifts east'] : precessionDir < 0 ? ['Prograde:', 'node drifts west'] : ['Polar · cos 90° = 0']).map((line, index) => (
+          <HaloLabel key={line} x={90} y={226 + index * 17} size={11.8} mono weight={500} fill={svgColors.muted} halo="var(--lab-plot)">{line}</HaloLabel>
+        ))}
       </g>
 
       {/* RIGHT PANEL: Drag Semi-Major Axis Contraction & SRP */}
       <g opacity={drag || radiation ? 1 : 0.35}>
-        <HaloLabel x={272} y={24} size={11} mono weight={650} fill={svgColors.ink} halo="var(--lab-plot)">
+        <HaloLabel x={272} y={24} size={11.8} mono weight={650} fill={svgColors.ink} halo="var(--lab-plot)">
           Drag & SRP Decay
         </HaloLabel>
 
@@ -387,7 +390,7 @@ function PhysicalEffectsInset({ j2, drag, radiation, inclination, rate, axisDelt
             <Arrow x1={192} y1={104} x2={212} y2={104} color="var(--lab-signal)" width={1.8} head={5.5} />
             <Arrow x1={192} y1={126} x2={212} y2={126} color="var(--lab-signal)" width={1.8} head={5.5} />
             <Arrow x1={192} y1={148} x2={212} y2={148} color="var(--lab-signal)" width={1.8} head={5.5} />
-            <HaloLabel x={202} y={94} size={9.5} mono weight={650} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
+            <HaloLabel x={202} y={94} size={11.8} mono weight={650} fill="var(--lab-signal-ink)" halo="var(--lab-plot)">
               SRP
             </HaloLabel>
           </g>
@@ -397,10 +400,10 @@ function PhysicalEffectsInset({ j2, drag, radiation, inclination, rate, axisDelt
         <circle cx="272" cy="126" r="26" fill={color.teal} fillOpacity={dragActive ? 0.14 : 0.06} />
         <EarthGlyph cx={272} cy={126} r={19} label="" />
 
-        <HaloLabel x={272} y={208} size={10.5} mono weight={650} fill={dragActive ? 'var(--lab-danger)' : svgColors.muted} halo="var(--lab-plot)">
+        <HaloLabel x={272} y={208} size={11.8} mono weight={650} fill={dragActive ? 'var(--lab-danger)' : svgColors.muted} halo="var(--lab-plot)">
           {`Δa = ${formatDistance(axisDelta)}`}
         </HaloLabel>
-        <HaloLabel x={272} y={226} size={10} mono weight={500} fill={svgColors.muted} halo="var(--lab-plot)">
+        <HaloLabel x={272} y={226} size={11.8} mono weight={500} fill={svgColors.muted} halo="var(--lab-plot)">
           {dragActive
             ? `A/m = ${fixed(areaPerMass, 3)} · ρ ×${fixed(densityScale, 1)}`
             : radiation

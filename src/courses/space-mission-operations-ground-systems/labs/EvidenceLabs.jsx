@@ -382,7 +382,7 @@ function LimitPlot({ first, last, cursor, yellow, red, result }) {
         <rect x={left} y={y(red)} width={right - left} height={Math.max(0, y(yellow) - y(red))} fill={signal} fillOpacity=".07" />
         <line x1={left} x2={right} y1={y(yellow)} y2={y(yellow)} stroke={signal} strokeWidth="1.6" strokeDasharray="7 4" />
         <line x1={left} x2={right} y1={y(red)} y2={y(red)} stroke={danger} strokeWidth="1.6" strokeDasharray="7 4" />
-        <T x={labelX} y={y(yellow) - 5} anchor={labelAnchor} tone="var(--lab-signal-ink, var(--warm))" weight={650}>caution {yellow} °C</T>
+        <T x={labelX} y={y(yellow) - y(red) < 15 ? y(yellow) + 14 : y(yellow) - 5} anchor={labelAnchor} tone="var(--lab-signal-ink, var(--warm))" weight={650}>caution {yellow} °C</T>
         <T x={labelX} y={y(red) - 5} anchor={labelAnchor} tone={danger} weight={650}>action {red} °C</T>
         <line x1={left} x2={right} y1={y(15.4)} y2={y(15.4)} stroke={axis} />
         <polyline points={trace(rows, x, y, row => row.minute + 0.5, row => row.temperature)} fill="none" stroke={secondary}

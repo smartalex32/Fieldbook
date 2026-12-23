@@ -52,3 +52,10 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+@media (max-width: 520px) {
+  /* The wrapper needs the same reach that a phone-sized diagram gets directly inside a concept. */
+  .concept-list article > .spacecraft-figure {
+    margin-inline: -12px;
+  }
+}

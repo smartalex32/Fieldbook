@@ -77,7 +77,7 @@ function Flow({ data: [title, caption, entries, connected = true] }) {
       [238, 100],
     ];
     return (
-      <StaticFigure title={title} caption={caption} viewBox="0 0 440 178">
+      <StaticFigure fitPhone title={title} caption={caption} viewBox="0 0 440 178">
         {connected && (
           <>
             <Arrow x1={16 + cardW + 3} y1={16 + cardH / 2} x2={238 - 3} y2={16 + cardH / 2} color={c.muted} width={1.8} head={7} />
@@ -100,7 +100,7 @@ function Flow({ data: [title, caption, entries, connected = true] }) {
               <HaloLabel x={x + cardW / 2} y={y + 26} size={14.5} weight={700} fill={c.ink} halo={c.surface}>
                 {label}
               </HaloLabel>
-              <HaloLabel x={x + cardW / 2} y={y + 47} size={13.5} weight={500} fill={c.muted} halo={c.surface}>
+              <HaloLabel x={x + cardW / 2} y={y + 47} size={14.2} weight={500} fill={c.muted} halo={c.surface}>
                 {detail}
               </HaloLabel>
             </g>
@@ -115,7 +115,7 @@ function Flow({ data: [title, caption, entries, connected = true] }) {
   const margin = 14;
   const cardW = (viewW - margin * 2 - gap * (entries.length - 1)) / entries.length;
   return (
-    <StaticFigure title={title} caption={caption} viewBox={`0 0 ${viewW} 118`}>
+    <StaticFigure fitPhone title={title} caption={caption} viewBox={`0 0 ${viewW} 118`}>
       {entries.map(([label, detail, role], i) => {
         const x = margin + i * (cardW + gap);
         const style = boxRoleStyle[role] ?? boxRoleStyle.default;
@@ -125,10 +125,10 @@ function Flow({ data: [title, caption, entries, connected = true] }) {
             {connected && i < entries.length - 1 && (
               <Arrow x1={x + cardW + 3} y1={59} x2={x + cardW + gap - 3} y2={59} color={c.muted} width={1.8} head={7} />
             )}
-            <HaloLabel x={x + cardW / 2} y={50} size={14} weight={700} fill={c.ink} halo={c.surface}>
+            <HaloLabel x={x + cardW / 2} y={50} size={14.2} weight={700} fill={c.ink} halo={c.surface}>
               {label}
             </HaloLabel>
-            <HaloLabel x={x + cardW / 2} y={73} size={13.5} weight={500} fill={c.muted} halo={c.surface}>
+            <HaloLabel x={x + cardW / 2} y={73} size={14.2} weight={500} fill={c.muted} halo={c.surface}>
               {detail}
             </HaloLabel>
           </g>
@@ -142,7 +142,7 @@ function Sun() {
   const cx = 122;
   const cy = 112;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="The Sun from core to corona"
       caption="Schematic cross-section. Fusion powers the core. Energy travels outward through radiative and convective regions. The photosphere emits the visible disk, and the corona extends beyond it."
       viewBox="0 0 450 224"
@@ -179,17 +179,17 @@ function Sun() {
       <circle cx="171" cy="124" r="3" fill={c.secondary} />
       <circle cx="142" cy="122" r="3" fill={c.accent} />
 
-      <HaloLabel x={252} y={53} anchor="start" size={14} weight={650} fill={c.ink}>Corona & chromosphere</HaloLabel>
-      <HaloLabel x={252} y={95} anchor="start" size={14} weight={650} fill={c.ink}>Photosphere</HaloLabel>
-      <HaloLabel x={252} y={139} anchor="start" size={14} weight={650} fill={c.ink}>Convection zone</HaloLabel>
-      <HaloLabel x={252} y={181} anchor="start" size={14} weight={650} fill={c.ink}>Radiative zone & core</HaloLabel>
+      <HaloLabel x={252} y={53} anchor="start" size={14.2} weight={650} fill={c.ink}>Corona & chromosphere</HaloLabel>
+      <HaloLabel x={252} y={95} anchor="start" size={14.2} weight={650} fill={c.ink}>Photosphere</HaloLabel>
+      <HaloLabel x={252} y={139} anchor="start" size={14.2} weight={650} fill={c.ink}>Convection zone</HaloLabel>
+      <HaloLabel x={252} y={181} anchor="start" size={14.2} weight={650} fill={c.ink}>Radiative zone & core</HaloLabel>
     </StaticFigure>
   );
 }
 
 function Cycle() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Two activity peaks and a polarity cycle"
       caption="Schematic, with time in years from a minimum. The Sun’s large-scale polarity reverses near each activity maximum. Real cycles vary in length, amplitude and timing."
       viewBox="0 0 450 220"
@@ -218,14 +218,14 @@ function Cycle() {
       {/* Polarity flip markers */}
       <circle cx="139" cy="70" r="4.5" fill={c.warning} />
       <circle cx="329" cy="82" r="4.5" fill={c.warning} />
-      <HaloLabel x={139} y={52} size={13.5} weight={650} fill={c.warning}>Polarity flip (N→S)</HaloLabel>
-      <HaloLabel x={329} y={64} size={13.5} weight={650} fill={c.warning}>Polarity flip (S→N)</HaloLabel>
+      <HaloLabel x={139} y={52} size={14.2} weight={650} fill={c.warning}>Polarity flip (N→S)</HaloLabel>
+      <HaloLabel x={329} y={64} size={14.2} weight={650} fill={c.warning}>Polarity flip (S→N)</HaloLabel>
 
-      <HaloLabel x={44} y={22} anchor="start" size={13.5} weight={600} fill={c.muted}>Relative solar activity</HaloLabel>
-      <HaloLabel x={44} y={186} size={13.5} mono fill={c.muted}>0</HaloLabel>
-      <HaloLabel x={234} y={186} size={13.5} mono fill={c.muted}>11</HaloLabel>
-      <HaloLabel x={420} y={186} anchor="end" size={13.5} mono fill={c.muted}>22</HaloLabel>
-      <HaloLabel x={234} y={208} size={14} weight={650} fill={c.ink}>Years (22-year magnetic cycle)</HaloLabel>
+      <HaloLabel x={44} y={22} anchor="start" size={14.2} weight={600} fill={c.muted}>Relative solar activity</HaloLabel>
+      <HaloLabel x={44} y={186} size={14.2} mono fill={c.muted}>0</HaloLabel>
+      <HaloLabel x={234} y={186} size={14.2} mono fill={c.muted}>11</HaloLabel>
+      <HaloLabel x={420} y={186} anchor="end" size={14.2} mono fill={c.muted}>22</HaloLabel>
+      <HaloLabel x={234} y={208} size={14.2} weight={650} fill={c.ink}>Years (22-year magnetic cycle)</HaloLabel>
     </StaticFigure>
   );
 }
@@ -233,7 +233,7 @@ function Cycle() {
 function FlareScale() {
   const fluxX = flux => 34 + (Math.log10(flux) + 8) * 72;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="X-ray flare class and radio blackout thresholds"
       caption="The base of each X-ray class is ten times the previous one. The amber ticks mark the radio blackout thresholds from M1 (R1) to X20 (R5)."
       viewBox="0 0 450 192"
@@ -254,8 +254,8 @@ function FlareScale() {
         return (
           <g key={label}>
             <line x1={px} x2={px} y1="92" y2="100" stroke={c.primary} strokeWidth="2" />
-            <HaloLabel x={px} y={120} size={13.5} weight={700} fill={c.ink}>{label}</HaloLabel>
-            <HaloLabel x={px} y={140} size={13.5} mono fill={c.muted}>{flux}</HaloLabel>
+            <HaloLabel x={px} y={120} size={14.2} weight={700} fill={c.ink}>{label}</HaloLabel>
+            <HaloLabel x={px} y={140} size={14.2} mono fill={c.muted}>{flux}</HaloLabel>
           </g>
         );
       })}
@@ -272,12 +272,12 @@ function FlareScale() {
           <g key={tag}>
             <line x1={px} x2={px} y1={y + 6} y2={92} stroke={c.warning} strokeWidth="2" />
             <circle cx={px} cy={92} r="3.5" fill={c.warning} />
-            <HaloLabel x={px} y={y} size={13.5} weight={700} mono fill={c.warning}>{tag}</HaloLabel>
+            <HaloLabel x={px} y={y} size={14.2} weight={700} mono fill={c.warning}>{tag}</HaloLabel>
           </g>
         );
       })}
 
-      <HaloLabel x={225} y={174} size={14} weight={650} fill={c.ink}>Peak X-ray irradiance (W/m², log scale)</HaloLabel>
+      <HaloLabel x={225} y={174} size={14.2} weight={650} fill={c.ink}>Peak X-ray irradiance (W/m², log scale)</HaloLabel>
     </StaticFigure>
   );
 }
@@ -296,14 +296,14 @@ function Spiral() {
   const earthX = cx + orbitR;
   const earthY = cy;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="The Parker spiral"
       caption="The wind moves outward, while the Sun rotates beneath it. Successive parcels linked to one field line leave from different longitudes and trace a curved pattern reaching roughly 45° at 1 au."
       viewBox="0 0 450 232"
     >
       {/* 1 au Earth orbit circle */}
       <circle cx={cx} cy={cy} r={orbitR} fill="none" stroke={c.secondary} strokeWidth="1.6" strokeDasharray="5 4" />
-      <HaloLabel x={cx} y={cy - orbitR - 8} size={13.5} weight={600} fill={c.secondary}>1 au orbit</HaloLabel>
+      <HaloLabel x={cx} y={cy + orbitR + 18} size={14.2} weight={600} fill={c.secondary}>1 au orbit</HaloLabel>
 
       {/* Parker spiral IMF lines */}
       {[-1.57, 0.52, 2.61].map(phase => (
@@ -312,20 +312,20 @@ function Spiral() {
 
       {/* Sun at centre */}
       <circle cx={cx} cy={cy} r="15" fill={c.warning} fillOpacity="0.3" stroke={c.warning} strokeWidth="2" />
-      <HaloLabel x={cx} y={cy + 5} size={13.5} weight={700} fill={c.ink} halo={c.plot}>Sun</HaloLabel>
+      <HaloLabel x={cx} y={cy + 5} size={14.2} weight={700} fill={c.ink} halo={c.plot}>Sun</HaloLabel>
 
       {/* Radial solar wind velocity vector & ~45 deg Parker field tangent at Earth */}
       <Arrow x1={earthX} y1={earthY} x2={earthX + 56} y2={earthY} color={c.secondary} width={2.2} head={7} />
       <Arrow x1={earthX} y1={earthY} x2={earthX + 42} y2={earthY + 42} color={c.primary} width={2.2} head={7} dashed="5 3" />
-      <AngleArc cx={earthX} cy={earthY} r={28} startDeg={0} endDeg={45} color={c.warning} label="~45°" labelRadius={46} size={13.5} />
+      <AngleArc cx={earthX} cy={earthY} r={28} startDeg={0} endDeg={45} color={c.warning} label="~45°" labelRadius={46} size={14.2} />
 
       <EarthGlyph cx={earthX} cy={earthY} r={10} sunDir={-1} label="" />
-      <HaloLabel x={earthX - 4} y={earthY - 15} size={13.5} weight={700} fill={c.ink}>Earth</HaloLabel>
+      <HaloLabel x={earthX - 4} y={earthY - 15} size={14.2} weight={700} fill={c.ink}>Earth</HaloLabel>
 
       {/* Right-side clean legend */}
-      <HaloLabel x={302} y={76} anchor="start" size={14} weight={650} fill={c.secondary}>Radial wind (v_sw)</HaloLabel>
-      <HaloLabel x={302} y={114} anchor="start" size={14} weight={650} fill={c.primary}>Curved IMF (B)</HaloLabel>
-      <HaloLabel x={302} y={182} anchor="start" size={13.5} weight={600} fill={c.warning}>~45° spiral at 1 au</HaloLabel>
+      <HaloLabel x={302} y={76} anchor="start" size={14.2} weight={650} fill={c.secondary}>Radial wind (v_sw)</HaloLabel>
+      <HaloLabel x={302} y={114} anchor="start" size={14.2} weight={650} fill={c.primary}>Curved IMF (B)</HaloLabel>
+      <HaloLabel x={302} y={182} anchor="start" size={14.2} weight={600} fill={c.warning}>~45° spiral at 1 au</HaloLabel>
     </StaticFigure>
   );
 }
@@ -335,7 +335,7 @@ function Magnetosphere() {
   const ey = 114;
   const geoR = 54;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Solar wind compresses the dayside boundary"
       caption="Schematic, Sun to the left. The bow shock precedes the magnetosheath. A compressed dayside boundary inside the geostationary ring can expose a spacecraft near local noon."
       viewBox="0 0 450 242"
@@ -364,21 +364,21 @@ function Magnetosphere() {
       <Arrow x1={12} y1={114} x2={56} y2={114} color={c.ink} width={2.2} head={7} />
 
       {/* Clean non-overlapping haloed labels */}
-      <HaloLabel x={12} y={98} anchor="start" size={13.5} weight={650} fill={c.ink}>Wind</HaloLabel>
-      <HaloLabel x={16} y={32} anchor="start" size={13.5} weight={650} fill={c.warning}>Bow shock</HaloLabel>
-      <HaloLabel x={16} y={194} anchor="start" size={13.5} weight={600} fill={c.muted}>Sheath</HaloLabel>
-      <HaloLabel x={ex + 18} y={ey + 5} anchor="start" size={13.5} weight={700} fill={c.ink}>Earth</HaloLabel>
-      <HaloLabel x={312} y={96} anchor="start" size={13.5} weight={650} fill={c.ink}>Magnetotail</HaloLabel>
+      <HaloLabel x={12} y={98} anchor="start" size={14.2} weight={650} fill={c.ink}>Wind</HaloLabel>
+      <HaloLabel x={16} y={32} anchor="start" size={14.2} weight={650} fill={c.warning}>Bow shock</HaloLabel>
+      <HaloLabel x={16} y={194} anchor="start" size={14.2} weight={600} fill={c.muted}>Sheath</HaloLabel>
+      <HaloLabel x={ex} y={ey + 32} size={14.2} weight={700} fill={c.ink}>Earth</HaloLabel>
+      <HaloLabel x={312} y={96} anchor="start" size={14.2} weight={650} fill={c.ink}>Magnetotail</HaloLabel>
 
       {/* Leader line for GEO orbit clear of Earth and boundaries */}
       <path d={`M ${ex + 38} ${ey + 38} L ${ex + 62} ${ey + 68} H ${ex + 76}`} fill="none" stroke={c.secondary} strokeWidth="1.6" />
-      <HaloLabel x={ex + 80} y={ey + 73} anchor="start" size={13.5} weight={650} fill={c.secondary}>GEO orbit</HaloLabel>
+      <HaloLabel x={ex + 80} y={ey + 73} anchor="start" size={14.2} weight={650} fill={c.secondary}>GEO orbit</HaloLabel>
 
       <LegendStrip
         x={16}
         y={230}
         gap={156}
-        size={13.5}
+        size={14.2}
         items={[
           { label: 'Quiet boundary', color: c.primary, pattern: 'solid' },
           { label: 'Compressed', color: c.accent, pattern: 'dashed' },
@@ -408,7 +408,7 @@ function Belts({ motion = false, showShells = false }) {
   }
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title={motion ? 'Gyration, bounce and drift' : showShells ? 'L labels the equatorial crossing' : 'Dipole shells and trapped populations'}
       caption={
         motion
@@ -429,14 +429,14 @@ function Belts({ motion = false, showShells = false }) {
           {shells.map(({ l, stroke }) => (
             <g key={l}>
               <circle cx={earthX + l * earthRadius} cy={earthY} r="4.5" fill={stroke} />
-              <HaloLabel x={earthX + l * earthRadius} y={earthY + 22} size={13.5} weight={700} mono fill={stroke}>
+              <HaloLabel x={earthX + l * earthRadius} y={earthY + 22} size={14.2} weight={700} mono fill={stroke}>
                 L={l}
               </HaloLabel>
             </g>
           ))}
-          <HaloLabel x={264} y={88} anchor="start" size={14} weight={650} fill={c.ink}>Magnetic equator</HaloLabel>
-          <HaloLabel x={264} y={114} anchor="start" size={13.5} weight={500} fill={c.muted}>Equatorial radius</HaloLabel>
-          <HaloLabel x={264} y={136} anchor="start" size={13.5} weight={500} fill={c.muted}>in Earth radii (R_E)</HaloLabel>
+          <HaloLabel x={264} y={88} anchor="start" size={14.2} weight={650} fill={c.ink}>Magnetic equator</HaloLabel>
+          <HaloLabel x={264} y={114} anchor="start" size={14.2} weight={500} fill={c.muted}>Equatorial radius</HaloLabel>
+          <HaloLabel x={264} y={136} anchor="start" size={14.2} weight={500} fill={c.muted}>in Earth radii (R_E)</HaloLabel>
         </>
       )}
 
@@ -448,13 +448,13 @@ function Belts({ motion = false, showShells = false }) {
 
           {/* Right-side visual legend */}
           <ellipse cx="268" cy="68" rx="8" ry="5" fill="none" stroke={c.warning} strokeWidth="2.2" />
-          <HaloLabel x={286} y={73} anchor="start" size={14} weight={650} fill={c.ink}>Gyration (ms)</HaloLabel>
+          <HaloLabel x={286} y={73} anchor="start" size={14.2} weight={650} fill={c.ink}>Gyration (ms)</HaloLabel>
 
           <line x1="256" x2="279" y1="112" y2="112" stroke={c.accent} strokeWidth="3.8" strokeLinecap="round" />
-          <HaloLabel x={286} y={117} anchor="start" size={14} weight={650} fill={c.ink}>Bounce (s)</HaloLabel>
+          <HaloLabel x={286} y={117} anchor="start" size={14.2} weight={650} fill={c.ink}>Bounce (s)</HaloLabel>
 
           <ellipse cx="268" cy="156" rx="11" ry="5" fill="none" stroke={c.ink} strokeWidth="1.8" strokeDasharray="3 3" />
-          <HaloLabel x={286} y={161} anchor="start" size={14} weight={650} fill={c.ink}>Drift (min–h)</HaloLabel>
+          <HaloLabel x={286} y={161} anchor="start" size={14.2} weight={650} fill={c.ink}>Drift (min–h)</HaloLabel>
         </>
       )}
 
@@ -463,11 +463,11 @@ function Belts({ motion = false, showShells = false }) {
           <line x1="16" x2="246" y1={earthY} y2={earthY} stroke={c.grid} strokeWidth="1.2" strokeDasharray="3 3" />
           {shells.map(({ l, stroke, dash, label }, i) => (
             <g key={l}>
-              <HaloLabel x={earthX + l * earthRadius} y={earthY + (i === 1 ? -10 : 20)} size={13.5} weight={700} mono fill={stroke}>
+              <HaloLabel x={earthX + l * earthRadius} y={earthY + (i === 1 ? -10 : 20)} size={14.2} weight={700} mono fill={stroke}>
                 L≈{Math.round(l)}
               </HaloLabel>
               <line x1="254" x2="278" y1={66 + i * 44} y2={66 + i * 44} stroke={stroke} strokeWidth="2.6" strokeDasharray={dash} />
-              <HaloLabel x={286} y={71 + i * 44} anchor="start" size={13.5} weight={650} fill={c.ink}>{label}</HaloLabel>
+              <HaloLabel x={286} y={71 + i * 44} anchor="start" size={14.2} weight={650} fill={c.ink}>{label}</HaloLabel>
             </g>
           ))}
         </>
@@ -480,7 +480,7 @@ function Belts({ motion = false, showShells = false }) {
 
 function Atmosphere() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Neutral density falls with height and changes with heating"
       caption="Schematic logarithmic profile. The dashed warm profile falls more slowly with height. The shaded band shows sensitivity to density, with no assigned probability."
       viewBox="0 0 450 220"
@@ -490,21 +490,21 @@ function Atmosphere() {
       <path d="M 141 38 L 207 174" fill="none" stroke={c.accent} strokeDasharray="6 4" strokeWidth="2.6" />
       <path d="M 78 38 L 207 174" fill="none" stroke={c.primary} strokeWidth="2.8" />
 
-      <HaloLabel x={56} y={24} anchor="start" size={13.5} weight={650} fill={c.muted}>Altitude (km)</HaloLabel>
-      <HaloLabel x={48} y={44} anchor="end" size={13.5} mono fill={c.muted}>800</HaloLabel>
-      <HaloLabel x={48} y={176} anchor="end" size={13.5} mono fill={c.muted}>200</HaloLabel>
-      <HaloLabel x={148} y={204} size={13.5} weight={650} fill={c.ink}>log₁₀ mass density →</HaloLabel>
+      <HaloLabel x={56} y={24} anchor="start" size={14.2} weight={650} fill={c.muted}>Altitude (km)</HaloLabel>
+      <HaloLabel x={48} y={44} anchor="end" size={14.2} mono fill={c.muted}>800</HaloLabel>
+      <HaloLabel x={48} y={176} anchor="end" size={14.2} mono fill={c.muted}>200</HaloLabel>
+      <HaloLabel x={148} y={204} size={14.2} weight={650} fill={c.ink}>log₁₀ mass density →</HaloLabel>
 
       {/* Right side legend and exposure notes */}
       <line x1="258" x2="282" y1="48" y2="48" stroke={c.accent} strokeWidth="2.6" strokeDasharray="6 4" />
-      <HaloLabel x={290} y={53} anchor="start" size={13.5} weight={650} fill={c.ink}>Warmer (active)</HaloLabel>
+      <HaloLabel x={290} y={53} anchor="start" size={14.2} weight={650} fill={c.ink}>Warmer (active)</HaloLabel>
 
       <line x1="258" x2="282" y1="78" y2="78" stroke={c.primary} strokeWidth="2.8" />
-      <HaloLabel x={290} y={83} anchor="start" size={13.5} weight={650} fill={c.ink}>Cooler (quiet)</HaloLabel>
+      <HaloLabel x={290} y={83} anchor="start" size={14.2} weight={650} fill={c.ink}>Cooler (quiet)</HaloLabel>
 
-      <HaloLabel x={258} y={118} anchor="start" size={13.5} weight={600} fill={c.muted}>Drag · neutral mass</HaloLabel>
-      <HaloLabel x={258} y={144} anchor="start" size={13.5} weight={600} fill={c.muted}>Erosion · atomic O</HaloLabel>
-      <HaloLabel x={258} y={170} anchor="start" size={13.5} weight={600} fill={c.muted}>Aging · UV & cycles</HaloLabel>
+      <HaloLabel x={258} y={118} anchor="start" size={14.2} weight={600} fill={c.muted}>Drag · neutral mass</HaloLabel>
+      <HaloLabel x={258} y={144} anchor="start" size={14.2} weight={600} fill={c.muted}>Erosion · atomic O</HaloLabel>
+      <HaloLabel x={258} y={170} anchor="start" size={14.2} weight={600} fill={c.muted}>Aging · UV & cycles</HaloLabel>
     </StaticFigure>
   );
 }
@@ -537,13 +537,13 @@ function Hazards() {
   const cols = ['LEO', 'Polar', 'MEO', 'GEO', 'HEO'];
   const colX = i => 196 + i * 56;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="First questions by orbital regime"
       caption="Illustrative screening priorities for the course examples. Filled marks mean investigate early, half-filled mean check mission details, and open rings mean typically lower priority for the stated orbit."
       viewBox="0 0 460 264"
     >
       {cols.map((label, i) => (
-        <HaloLabel key={label} x={colX(i)} y={26} size={13.5} weight={700} fill={c.ink}>{label}</HaloLabel>
+        <HaloLabel key={label} x={colX(i)} y={26} size={14.2} weight={700} fill={c.ink}>{label}</HaloLabel>
       ))}
       <line x1="12" x2="448" y1="36" y2="36" stroke={c.axis} strokeWidth="1.4" />
 
@@ -552,7 +552,7 @@ function Hazards() {
         return (
           <g key={label}>
             <line x1="12" x2="448" y1={y + 14} y2={y + 14} stroke={c.grid} strokeWidth="1" />
-            <HaloLabel x={14} y={y + 4} anchor="start" size={13.5} weight={600} fill={c.ink}>{label}</HaloLabel>
+            <HaloLabel x={14} y={y + 4} anchor="start" size={14.2} weight={600} fill={c.ink}>{label}</HaloLabel>
             {row.map((level, i) => <RatingGlyph key={i} level={level} cx={colX(i)} cy={y - 1} />)}
           </g>
         );
@@ -560,13 +560,13 @@ function Hazards() {
 
       {/* Bottom visual legend */}
       <RatingGlyph level={2} cx={22} cy={246} />
-      <HaloLabel x={34} y={251} anchor="start" size={13.5} weight={600} fill={c.ink}>Investigate early</HaloLabel>
+      <HaloLabel x={34} y={251} anchor="start" size={14.2} weight={600} fill={c.ink}>Investigate early</HaloLabel>
 
       <RatingGlyph level={1} cx={176} cy={246} />
-      <HaloLabel x={188} y={251} anchor="start" size={13.5} weight={600} fill={c.ink}>Check details</HaloLabel>
+      <HaloLabel x={188} y={251} anchor="start" size={14.2} weight={600} fill={c.ink}>Check details</HaloLabel>
 
       <RatingGlyph level={0} cx={312} cy={246} />
-      <HaloLabel x={324} y={251} anchor="start" size={13.5} weight={600} fill={c.muted}>Lower priority</HaloLabel>
+      <HaloLabel x={324} y={251} anchor="start" size={14.2} weight={600} fill={c.muted}>Lower priority</HaloLabel>
     </StaticFigure>
   );
 }
@@ -574,7 +574,7 @@ function Hazards() {
 function Mechanism({ kind }) {
   if (kind === 'ionosphere') {
     return (
-      <StaticFigure
+      <StaticFigure fitPhone
         title="The radio path cuts through ionospheric layers"
         caption="Schematic. The lower D region drives high-frequency absorption. Free electrons along the entire ray contribute to group delay. The height and density of each region vary."
         viewBox="0 0 450 212"
@@ -582,32 +582,33 @@ function Mechanism({ kind }) {
         {/* Earth limb */}
         <path d="M 18 184 Q 225 138 432 184 L 432 210 L 18 210 Z" fill={c.surfaceMuted} />
         <path d="M 18 184 Q 225 138 432 184" fill="none" stroke={c.axis} strokeWidth="2.5" />
-        <HaloLabel x={225} y={194} size={13.5} weight={650} fill={c.muted}>Earth surface</HaloLabel>
+        <HaloLabel x={225} y={194} size={14.2} weight={650} fill={c.muted}>Earth surface</HaloLabel>
 
         {/* D, E, F ionospheric arcs */}
         {[
-          ['D region', c.warning, 158, 108, '2 3'],
-          ['E region', c.secondary, 124, 74, '4 3'],
-          ['F region (peak TEC)', c.primary, 86, 36, '6 4'],
-        ].map(([label, col, yEdge, yMid, dash]) => (
+          ['D region', c.warning, 158, '2 3'],
+          ['E region', c.secondary, 124, '4 3'],
+          ['F region', c.primary, 86, '6 4'],
+        ].map(([label, col, yEdge, dash]) => (
           <g key={label}>
-            <path d={`M 20 ${yEdge} Q 225 ${yMid} 430 ${yEdge}`} fill="none" stroke={col} strokeWidth="2.6" strokeDasharray={dash} />
-            <HaloLabel x={432} y={yEdge - 8} anchor="end" size={13.5} weight={650} fill={col}>{label}</HaloLabel>
+            <path d={`M 20 ${yEdge} Q 180 ${yEdge - 39} 340 ${yEdge - 17}`} fill="none" stroke={col} strokeWidth="2.6" strokeDasharray={dash} />
+            <HaloLabel x={350} y={yEdge - 10} anchor="start" size={14.2} weight={650} fill={col}>{label}</HaloLabel>
           </g>
         ))}
+        <HaloLabel x={350} y={95} anchor="start" size={14.2} weight={550} fill={c.primary}>(peak TEC)</HaloLabel>
 
         {/* Radio ray from ground station to satellite */}
         <Arrow x1={122} y1={164} x2={278} y2={24} color={c.ink} width={2.4} head={8} />
         <circle cx="122" cy="164" r="5.5" fill={c.primary} />
-        <HaloLabel x={110} y={176} anchor="end" size={13.5} weight={650} fill={c.ink}>Ground</HaloLabel>
-        <HaloLabel x={288} y={30} anchor="start" size={14} weight={700} fill={c.ink}>Radio ray</HaloLabel>
+        <HaloLabel x={110} y={176} anchor="end" size={14.2} weight={650} fill={c.ink}>Ground</HaloLabel>
+        <HaloLabel x={288} y={30} anchor="start" size={14.2} weight={700} fill={c.ink}>Radio ray</HaloLabel>
       </StaticFigure>
     );
   }
 
   const debris = kind === 'impact';
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title={debris ? 'A Whipple shield spreads a fragment cloud' : 'A particle track crosses a sensitive region'}
       caption={
         debris
@@ -630,17 +631,17 @@ function Mechanism({ kind }) {
           ))}
           {/* Rear wall */}
           <rect x="352" y="28" width="14" height="132" rx="2" fill={c.primary} fillOpacity="0.35" stroke={c.primary} strokeWidth="2" />
-          <Dimension x1={166} y1={154} x2={352} y2={154} label="Standoff gap" offset={16} color={c.muted} size={13.5} />
+          <Dimension x1={166} y1={154} x2={352} y2={154} label="Standoff gap" offset={16} color={c.muted} size={14.2} />
 
-          <HaloLabel x={82} y={76} size={14} weight={650} fill={c.warning}>Projectile</HaloLabel>
-          <HaloLabel x={161} y={24} size={14} weight={700} fill={c.primary}>Bumper</HaloLabel>
-          <HaloLabel x={256} y={96} size={13.5} weight={650} fill={c.accent}>Fragment cloud</HaloLabel>
-          <HaloLabel x={374} y={98} anchor="start" size={14} weight={700} fill={c.primary}>Rear wall</HaloLabel>
+          <HaloLabel x={82} y={76} size={14.2} weight={650} fill={c.warning}>Projectile</HaloLabel>
+          <HaloLabel x={161} y={24} size={14.2} weight={700} fill={c.primary}>Bumper</HaloLabel>
+          <HaloLabel x={256} y={96} size={14.2} weight={650} fill={c.accent}>Fragment cloud</HaloLabel>
+          <HaloLabel x={374} y={98} anchor="start" size={14.2} weight={700} fill={c.primary}>Rear wall</HaloLabel>
         </>
       ) : (
         <>
           {/* Silicon substrate */}
-          <rect x="154" y="34" width="268" height="114" rx="6" fill={c.primary} fillOpacity="0.12" stroke={c.primary} strokeWidth="2" />
+          <rect x="154" y="34" width="268" height="122" rx="6" fill={c.primary} fillOpacity="0.12" stroke={c.primary} strokeWidth="2" />
           {/* Sensitive volume */}
           <rect x="248" y="76" width="114" height="54" rx="5" fill={c.warning} fillOpacity="0.2" stroke={c.warning} strokeWidth="2.2" />
           {/* Ionization plume + heavy ion arrow */}
@@ -650,10 +651,10 @@ function Mechanism({ kind }) {
             <circle key={i} cx={px} cy={py} r="3" fill={c.danger} />
           ))}
 
-          <HaloLabel x={84} y={40} size={14} weight={650} fill={c.accent}>Heavy ion</HaloLabel>
-          <HaloLabel x={288} y={54} size={14} weight={650} fill={c.primary}>Silicon device</HaloLabel>
-          <HaloLabel x={305} y={146} size={13.5} weight={700} fill={c.warning}>Sensitive volume</HaloLabel>
-          <HaloLabel x={225} y={182} size={13.5} weight={550} fill={c.muted}>Collected charge can flip stored state</HaloLabel>
+          <HaloLabel x={84} y={40} size={14.2} weight={650} fill={c.accent}>Heavy ion</HaloLabel>
+          <HaloLabel x={288} y={54} size={14.2} weight={650} fill={c.primary}>Silicon device</HaloLabel>
+          <HaloLabel x={305} y={146} size={14.2} weight={700} fill={c.warning}>Sensitive volume</HaloLabel>
+          <HaloLabel x={225} y={182} size={14.2} weight={550} fill={c.muted}>Collected charge can flip stored state</HaloLabel>
         </>
       )}
     </StaticFigure>
@@ -664,7 +665,7 @@ function Mechanism({ kind }) {
 
 function CmeStructure() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="A disturbance passes a monitor"
       caption="Schematic passage order and linked Bz trace. A shock jumps speed and density ahead of a turbulent compressed sheath; the following magnetic cloud carries a smoother, rotating magnetic field."
       viewBox="0 0 450 236"
@@ -685,20 +686,20 @@ function CmeStructure() {
       <Arrow x1={264} y1={52} x2={292} y2={42} color={c.violet} width={2} head={6.5} />
       <Arrow x1={380} y1={82} x2={352} y2={92} color={c.violet} width={2} head={6.5} />
 
-      <HaloLabel x={60} y={42} size={13.5} weight={650} fill={c.muted}>Quiet</HaloLabel>
-      <HaloLabel x={60} y={62} size={13.5} weight={550} fill={c.muted}>wind</HaloLabel>
-      <HaloLabel x={108} y={13} size={13.5} weight={700} fill={c.danger}>Shock</HaloLabel>
-      <HaloLabel x={160} y={40} size={13.5} weight={700} fill={c.warning}>Sheath</HaloLabel>
-      <HaloLabel x={322} y={72} size={14} weight={700} fill={c.violet}>Ejecta (flux rope)</HaloLabel>
+      <HaloLabel x={60} y={42} size={14.2} weight={650} fill={c.muted}>Quiet</HaloLabel>
+      <HaloLabel x={60} y={62} size={14.2} weight={550} fill={c.muted}>wind</HaloLabel>
+      <HaloLabel x={108} y={13} size={14.2} weight={700} fill={c.danger}>Shock</HaloLabel>
+      <HaloLabel x={160} y={40} size={14.2} weight={700} fill={c.warning}>Sheath</HaloLabel>
+      <HaloLabel x={322} y={72} size={14.2} weight={700} fill={c.violet}>Ejecta (flux rope)</HaloLabel>
 
       {/* Bottom linked Bz trace */}
       <line x1="20" x2="436" y1="176" y2="176" stroke={c.axis} strokeWidth="1.3" strokeDasharray="3 3" />
       <path d="M 20 176 H 110 L 122 156 L 136 196 L 154 162 L 172 198 L 190 170 L 208 182 C 254 218 358 218 408 164 L 436 172" fill="none" stroke={c.primary} strokeWidth="2.6" strokeLinejoin="round" />
       <path d="M 208 176 L 208 182 C 254 218 358 218 394 176 Z" fill={c.danger} fillOpacity="0.18" />
 
-      <HaloLabel x={22} y={148} anchor="start" size={13.5} weight={700} mono fill={c.ink}>IMF Bz</HaloLabel>
-      <HaloLabel x={22} y={172} anchor="start" size={13.5} mono fill={c.muted}>0 nT</HaloLabel>
-      <HaloLabel x={312} y={226} size={13.5} weight={650} fill={c.danger}>Sustained southward Bz &lt; 0</HaloLabel>
+      <HaloLabel x={22} y={148} anchor="start" size={14.2} weight={700} mono fill={c.ink}>IMF Bz</HaloLabel>
+      <HaloLabel x={22} y={172} anchor="start" size={14.2} mono fill={c.muted}>0 nT</HaloLabel>
+      <HaloLabel x={312} y={226} size={14.2} weight={650} fill={c.danger}>Sustained southward Bz &lt; 0</HaloLabel>
     </StaticFigure>
   );
 }
@@ -707,7 +708,7 @@ function DungeyCycle() {
   const ex = 210;
   const ey = 114;
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="The Dungey cycle"
       caption="A schematic sequence. Southward solar-wind magnetic field reconnects on the dayside, open field lines sweep over the poles into the tail, reconnect there, and return sunward."
       viewBox="0 0 450 236"
@@ -715,7 +716,7 @@ function DungeyCycle() {
       {/* Incoming southward IMF lines */}
       <Arrow x1={38} y1={42} x2={38} y2={182} color={c.danger} width={2.2} head={7} />
       <Arrow x1={74} y1={48} x2={74} y2={176} color={c.danger} width={2.2} head={7} />
-      <HaloLabel x={38} y={28} size={13.5} weight={700} fill={c.danger}>Bz &lt; 0</HaloLabel>
+      <HaloLabel x={38} y={28} size={14.2} weight={700} fill={c.danger}>Bz &lt; 0</HaloLabel>
 
       {/* Dayside closed dipole lobe */}
       <path d={`M ${ex} ${ey - 16} C 122 36 122 192 ${ex} ${ey + 16}`} fill="none" stroke={c.primary} strokeWidth="2.4" />
@@ -739,24 +740,24 @@ function DungeyCycle() {
         <g key={xx}>
           <circle cx={xx} cy={ey} r="10" fill={c.warning} fillOpacity="0.22" stroke={c.warning} strokeWidth="2" />
           <path d={`M ${xx - 5} ${ey - 5} L ${xx + 5} ${ey + 5} M ${xx + 5} ${ey - 5} L ${xx - 5} ${ey + 5}`} stroke={c.warning} strokeWidth="2.2" />
-          <HaloLabel x={xx} y={idx === 0 ? ey - 18 : ey - 18} size={13.5} weight={700} fill={c.warning}>
+          <HaloLabel x={idx === 0 ? xx - 8 : xx} y={ey - 18} size={14.2} weight={700} fill={c.warning}>
             {idx === 0 ? 'Dayside X' : 'Tail X'}
           </HaloLabel>
         </g>
       ))}
 
       <EarthGlyph cx={ex} cy={ey} r={17} sunDir={-1} label="" />
-      <HaloLabel x={ex} y={ey + 36} size={13.5} weight={700} fill={c.ink}>Earth</HaloLabel>
-      <HaloLabel x={306} y={54} size={13.5} weight={650} fill={c.secondary}>Tailward flux</HaloLabel>
-      <HaloLabel x={294} y={136} size={13.5} weight={650} fill={c.warning}>Return flow</HaloLabel>
-      <HaloLabel x={225} y={224} size={13.5} weight={550} fill={c.muted}>Reconnection links solar wind energy into geospace</HaloLabel>
+      <HaloLabel x={ex} y={ey + 36} size={14.2} weight={700} fill={c.ink}>Earth</HaloLabel>
+      <HaloLabel x={306} y={54} size={14.2} weight={650} fill={c.secondary}>Tailward flux</HaloLabel>
+      <HaloLabel x={294} y={136} size={14.2} weight={650} fill={c.warning}>Return flow</HaloLabel>
+      <HaloLabel x={225} y={224} size={14.2} weight={550} fill={c.muted}>Reconnection links solar wind energy into geospace</HaloLabel>
     </StaticFigure>
   );
 }
 
 function ChargingSchematic() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Two ways charge reaches spacecraft materials"
       caption="Surface charging depends on plasma current balance and photoemission at an exposed skin. Deep-dielectric charging occurs when penetrating MeV electrons build an internal electric field inside insulation."
       viewBox="0 0 450 232"
@@ -765,24 +766,24 @@ function ChargingSchematic() {
       <line x1="225" x2="225" y1="16" y2="216" stroke={c.line} strokeWidth="1.5" strokeDasharray="4 4" />
 
       {/* LEFT PANEL: Surface charging */}
-      <HaloLabel x={112} y={26} size={14} weight={700} fill={c.ink}>Surface charging</HaloLabel>
+      <HaloLabel x={112} y={26} size={14.2} weight={700} fill={c.ink}>Surface charging</HaloLabel>
       <rect x="28" y="132" width="168" height="44" rx="5" fill={c.primary} fillOpacity="0.18" stroke={c.primary} strokeWidth="2" />
-      <HaloLabel x={112} y={159} size={13.5} weight={700} fill={c.primary} halo={c.surface}>Spacecraft skin (V_s)</HaloLabel>
+      <HaloLabel x={112} y={159} size={14.2} weight={700} fill={c.primary} halo={c.surface}>Spacecraft skin (V_s)</HaloLabel>
 
       {/* Current balance arrows */}
       <Arrow x1={52} y1={52} x2={52} y2={128} color={c.danger} width={2.2} head={7} />
-      <HaloLabel x={52} y={46} size={13.5} weight={700} fill={c.danger}>e⁻</HaloLabel>
+      <HaloLabel x={52} y={46} size={14.2} weight={700} fill={c.danger}>e⁻</HaloLabel>
 
       <Arrow x1={112} y1={52} x2={112} y2={128} color={c.secondary} width={2.2} head={7} />
-      <HaloLabel x={112} y={46} size={13.5} weight={700} fill={c.secondary}>ions</HaloLabel>
+      <HaloLabel x={112} y={46} size={14.2} weight={700} fill={c.secondary}>ions</HaloLabel>
 
       <Arrow x1={170} y1={128} x2={170} y2={52} color={c.warning} width={2.2} head={7} dashed="5 3" />
-      <HaloLabel x={170} y={46} size={13.5} weight={700} fill={c.warning}>photo e⁻</HaloLabel>
+      <HaloLabel x={170} y={46} size={14.2} weight={700} fill={c.warning}>photo e⁻</HaloLabel>
 
-      <HaloLabel x={112} y={204} size={13.5} weight={550} fill={c.muted}>Net current sets V_s</HaloLabel>
+      <HaloLabel x={112} y={204} size={14.2} weight={550} fill={c.muted}>Net current sets V_s</HaloLabel>
 
       {/* RIGHT PANEL: Internal / deep dielectric charging */}
-      <HaloLabel x={338} y={22} size={14} weight={700} fill={c.ink}>Internal charging</HaloLabel>
+      <HaloLabel x={338} y={22} size={14.2} weight={700} fill={c.ink}>Internal charging</HaloLabel>
       {/* Dielectric insulator block + grounded backing */}
       <rect x="254" y="98" width="168" height="68" rx="4" fill={c.warning} fillOpacity="0.16" stroke={c.warning} strokeWidth="2" />
       <rect x="254" y="166" width="168" height="16" rx="2" fill={c.axis} fillOpacity="0.35" stroke={c.axis} strokeWidth="1.6" />
@@ -791,31 +792,31 @@ function ChargingSchematic() {
       {[286, 338, 390].map(px => (
         <Arrow key={px} x1={px} y1={56} x2={px} y2={128} color={c.danger} width={2} head={6.5} />
       ))}
-      <HaloLabel x={338} y={48} size={13.5} weight={700} fill={c.danger}>MeV electrons</HaloLabel>
+      <HaloLabel x={338} y={48} size={14.2} weight={700} fill={c.danger}>MeV electrons</HaloLabel>
 
       {/* Buried negative charge layer & internal E field */}
-      <HaloLabel x={312} y={138} size={14} weight={700} mono fill={c.danger} halo={c.surface}>− − − −</HaloLabel>
+      <HaloLabel x={312} y={138} size={14.2} weight={700} mono fill={c.danger} halo={c.surface}>− − − −</HaloLabel>
       <Arrow x1={382} y1={134} x2={382} y2={160} color={c.accent} width={2.2} head={6} />
-      <HaloLabel x={402} y={152} size={13.5} weight={700} fill={c.accent} halo={c.surface}>E</HaloLabel>
+      <HaloLabel x={402} y={152} size={14.2} weight={700} fill={c.accent} halo={c.surface}>E</HaloLabel>
 
-      <HaloLabel x={338} y={196} size={13.5} weight={600} fill={c.muted}>Grounded base</HaloLabel>
-      <HaloLabel x={338} y={216} size={13.5} weight={550} fill={c.danger}>Breakdown if E &gt; E_crit</HaloLabel>
+      <HaloLabel x={338} y={196} size={14.2} weight={600} fill={c.muted}>Grounded base</HaloLabel>
+      <HaloLabel x={338} y={216} size={14.2} weight={550} fill={c.danger}>Breakdown if E &gt; E_crit</HaloLabel>
     </StaticFigure>
   );
 }
 
 function OutgassingSchematic() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="An outgassing path to an optical surface"
       caption="Released volatile molecules travel along line-of-sight paths in high vacuum. A cold optical surface or radiator can condense a thin film that reduces transmission or raises solar absorptance."
       viewBox="0 0 450 218"
     >
       {/* Warm adhesive / MLI vent source on left */}
       <rect x="20" y="64" width="104" height="92" rx="6" fill={c.warning} fillOpacity="0.18" stroke={c.warning} strokeWidth="2.2" />
-      <HaloLabel x={72} y={102} size={14} weight={700} fill={c.ink} halo={c.surface}>Warm</HaloLabel>
-      <HaloLabel x={72} y={122} size={14} weight={700} fill={c.ink} halo={c.surface}>adhesive</HaloLabel>
-      <HaloLabel x={72} y={144} size={13.5} weight={550} fill={c.warning} halo={c.surface}>T_hot</HaloLabel>
+      <HaloLabel x={72} y={102} size={14.2} weight={700} fill={c.ink} halo={c.surface}>Warm</HaloLabel>
+      <HaloLabel x={72} y={122} size={14.2} weight={700} fill={c.ink} halo={c.surface}>adhesive</HaloLabel>
+      <HaloLabel x={72} y={144} size={14.2} weight={550} fill={c.warning} halo={c.surface}>T_hot</HaloLabel>
 
       {/* Venting plume cone in vacuum */}
       <path d="M 124 94 L 326 42 V 176 L 124 126 Z" fill={c.violet} fillOpacity="0.12" />
@@ -827,19 +828,19 @@ function OutgassingSchematic() {
       <rect x="320" y="42" width="12" height="134" rx="2" fill={c.violet} fillOpacity="0.45" stroke={c.violet} strokeWidth="1.6" />
       <rect x="332" y="42" width="96" height="134" rx="6" fill={c.cyan} fillOpacity="0.18" stroke={c.cyan} strokeWidth="2.2" />
 
-      <HaloLabel x={224} y={32} size={14} weight={650} fill={c.violet}>Vacuum line-of-sight plume</HaloLabel>
-      <HaloLabel x={380} y={102} size={14} weight={700} fill={c.ink} halo={c.surface}>Cold</HaloLabel>
-      <HaloLabel x={380} y={122} size={14} weight={700} fill={c.ink} halo={c.surface}>optic</HaloLabel>
-      <HaloLabel x={380} y={144} size={13.5} weight={600} fill={c.cyan} halo={c.surface}>T_cold</HaloLabel>
+      <HaloLabel x={224} y={32} size={14.2} weight={650} fill={c.violet}>Vacuum line-of-sight plume</HaloLabel>
+      <HaloLabel x={380} y={102} size={14.2} weight={700} fill={c.ink} halo={c.surface}>Cold</HaloLabel>
+      <HaloLabel x={380} y={122} size={14.2} weight={700} fill={c.ink} halo={c.surface}>optic</HaloLabel>
+      <HaloLabel x={380} y={144} size={14.2} weight={600} fill={c.cyan} halo={c.surface}>T_cold</HaloLabel>
 
-      <HaloLabel x={286} y={200} size={13.5} weight={650} fill={c.violet}>Condensed film lowers transmittance</HaloLabel>
+      <HaloLabel x={286} y={200} size={14.2} weight={650} fill={c.violet}>Condensed film lowers transmittance</HaloLabel>
     </StaticFigure>
   );
 }
 
 function ThermalCycleSchematic() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="A thermal cycle loads a bonded joint"
       caption="Orbital sunlight and eclipse drive repeated temperature swings ΔT. Two bonded materials with different coefficients of thermal expansion (α₁ ≠ α₂) expand unequally, cycling shear stress at the bond."
       viewBox="0 0 450 236"
@@ -850,10 +851,10 @@ function ThermalCycleSchematic() {
       <rect x="346" y="18" width="84" height="82" fill={c.warning} fillOpacity="0.12" />
 
       <path d="M 26 78 C 80 32 146 32 210 34 C 242 86 294 90 346 88 C 378 44 404 36 430 34" fill="none" stroke={c.accent} strokeWidth="2.8" />
-      <Dimension x1={210} y1={34} x2={210} y2={88} label="ΔT" offset={22} color={c.accent} size={13.5} />
+      <Dimension x1={210} y1={34} x2={210} y2={88} label="ΔT" offset={22} color={c.accent} size={14.2} />
 
-      <HaloLabel x={116} y={32} size={13.5} weight={700} fill={c.warning}>Sunlight (T_max)</HaloLabel>
-      <HaloLabel x={278} y={32} size={13.5} weight={700} fill={c.primary}>Eclipse (T_min)</HaloLabel>
+      <HaloLabel x={108} y={78} size={14.2} weight={700} fill={c.warning}>Sunlight (T_max)</HaloLabel>
+      <HaloLabel x={278} y={32} size={14.2} weight={700} fill={c.primary}>Eclipse (T_min)</HaloLabel>
 
       {/* Bottom schematic: bimaterial bonded joint expanding unequally */}
       <rect x="46" y="132" width="358" height="32" rx="4" fill={c.warning} fillOpacity="0.22" stroke={c.warning} strokeWidth="2" />
@@ -863,16 +864,16 @@ function ThermalCycleSchematic() {
       <Arrow x1={120} y1={148} x2={58} y2={148} color={c.danger} width={2.2} head={6.5} />
       <Arrow x1={330} y1={148} x2={392} y2={148} color={c.danger} width={2.2} head={6.5} />
 
-      <HaloLabel x={225} y={153} size={13.5} weight={700} fill={c.ink} halo={c.surface}>High-CTE layer (α₁)</HaloLabel>
-      <HaloLabel x={225} y={185} size={13.5} weight={700} fill={c.ink} halo={c.surface}>Low-CTE substrate (α₂)</HaloLabel>
-      <HaloLabel x={225} y={222} size={13.5} weight={650} fill={c.danger}>Repeated ΔT cycles shear stress σ ∝ E Δα ΔT</HaloLabel>
+      <HaloLabel x={225} y={153} size={14.2} weight={700} fill={c.ink} halo={c.surface}>High-CTE layer (α₁)</HaloLabel>
+      <HaloLabel x={225} y={185} size={14.2} weight={700} fill={c.ink} halo={c.surface}>Low-CTE substrate (α₂)</HaloLabel>
+      <HaloLabel x={225} y={222} size={14.2} weight={650} fill={c.danger}>Repeated ΔT cycles shear stress σ ∝ E Δα ΔT</HaloLabel>
     </StaticFigure>
   );
 }
 
 function ForecastLine() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Observe a disturbance along the Sun–Earth line"
       caption="Coronagraph imaging near the Sun gives 1–3 days of uncertain notice. An upstream L1 monitor 1.5 million km from Earth measures speed and Bz directly with roughly 30–60 minutes of lead time."
       viewBox="0 0 450 220"
@@ -882,28 +883,28 @@ function ForecastLine() {
 
       {/* Sun on left */}
       <circle cx="48" cy="112" r="24" fill={c.warning} fillOpacity="0.26" stroke={c.warning} strokeWidth="2.4" />
-      <HaloLabel x={48} y={117} size={14} weight={700} fill={c.ink} halo={c.plot}>Sun</HaloLabel>
+      <HaloLabel x={48} y={117} size={14.2} weight={700} fill={c.ink} halo={c.plot}>Sun</HaloLabel>
 
       {/* Expanding CME arc */}
       <path d="M 134 52 Q 178 112 134 172" fill="none" stroke={c.accent} strokeWidth="3" />
       <path d="M 148 64 Q 186 112 148 160" fill="none" stroke={c.accent} strokeWidth="1.8" strokeDasharray="4 4" />
       <Arrow x1={164} y1={112} x2={220} y2={112} color={c.accent} width={2.4} head={7.5} />
-      <HaloLabel x={166} y={40} size={13.5} weight={700} fill={c.accent}>CME front</HaloLabel>
+      <HaloLabel x={166} y={40} size={14.2} weight={700} fill={c.accent}>CME front</HaloLabel>
 
       {/* L1 monitor upstream of Earth */}
       <rect x="292" y="102" width="18" height="20" rx="3" fill={c.primary} stroke={c.surface} strokeWidth="1.5" />
       <line x1="282" x2="320" y1="112" y2="112" stroke={c.primary} strokeWidth="2" />
-      <HaloLabel x={301} y={84} size={14} weight={700} fill={c.primary}>L1 monitor</HaloLabel>
-      <HaloLabel x={301} y={142} size={13.5} weight={600} fill={c.muted}>In-situ Bz, v</HaloLabel>
+      <HaloLabel x={301} y={84} size={14.2} weight={700} fill={c.primary}>L1 monitor</HaloLabel>
+      <HaloLabel x={301} y={142} size={14.2} weight={600} fill={c.muted}>In-situ Bz, v</HaloLabel>
 
       {/* Magnetopause arc + Earth on right */}
       <path d="M 382 70 Q 354 112 382 154" fill="none" stroke={c.secondary} strokeWidth="2.2" />
       <EarthGlyph cx={402} cy={112} r={18} sunDir={-1} label="" />
-      <HaloLabel x={402} y={148} size={14} weight={700} fill={c.ink}>Earth</HaloLabel>
+      <HaloLabel x={402} y={148} size={14.2} weight={700} fill={c.ink}>Earth</HaloLabel>
 
       {/* Lead-time dimensions */}
-      <Dimension x1={48} y1={174} x2={301} y2={174} label="1–3 days notice" offset={18} color={c.muted} size={13.5} />
-      <Dimension x1={301} y1={174} x2={402} y2={174} label="30–60 min" offset={18} color={c.primary} size={13.5} />
+      <Dimension x1={48} y1={174} x2={301} y2={174} label="1–3 days notice" offset={18} color={c.muted} size={14.2} />
+      <Dimension x1={301} y1={174} x2={402} y2={174} label="30–60 min" offset={18} color={c.primary} size={14.2} />
     </StaticFigure>
   );
 }

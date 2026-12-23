@@ -10,7 +10,7 @@ function Gravity() {
   const sy = 97.4;
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Free fall in an inertial frame"
       caption="View along the fixed inertial +z axis towards Earth. The curved arrow shows Earth’s surface rotating inside the fixed x–y axes. Position is measured from the centre, velocity is tangent, and acceleration points inward. Vector lengths use separate scales."
       viewBox="0 0 450 250"
@@ -18,24 +18,25 @@ function Gravity() {
       {/* Out-of-plane +z indicator */}
       <circle cx="28" cy="26" r="7" fill="none" stroke={svgColors.muted} strokeWidth="1.4" />
       <circle cx="28" cy="26" r="2.2" fill={svgColors.muted} />
-      <HaloLabel x={41} y={30} anchor="start" size={13.5} mono fill={svgColors.muted}>
+      <HaloLabel x={41} y={30} anchor="start" size={14.2} mono fill={svgColors.muted}>
         +z (out)
       </HaloLabel>
 
       {/* Fixed inertial x-y axes */}
       <Arrow x1={cx} y1={cy} x2={412} y2={cy} color={svgColors.axis} width={1.4} head={6.5} />
       <Arrow x1={cx} y1={cy} x2={cx} y2={20} color={svgColors.axis} width={1.4} head={6.5} />
-      <HaloLabel x={420} y={158} anchor="start" size={13.5} mono fill={svgColors.ink}>+x</HaloLabel>
-      <HaloLabel x={150} y={26} anchor="end" size={13.5} mono fill={svgColors.ink}>+y</HaloLabel>
+      <HaloLabel x={420} y={158} anchor="start" size={14.2} mono fill={svgColors.ink}>+x</HaloLabel>
+      <HaloLabel x={150} y={26} anchor="end" size={14.2} mono fill={svgColors.ink}>+y</HaloLabel>
 
       {/* Circular orbit path */}
       <circle cx={cx} cy={cy} r="92" fill="none" stroke={svgColors.muted} strokeWidth="1.6" strokeDasharray="5 4" />
 
       {/* Earth with surface spin arrow (CCW eastward) */}
-      <EarthGlyph cx={cx} cy={cy} r={40} label="Earth" />
+      <EarthGlyph cx={cx} cy={cy} r={40} label="" />
+      <HaloLabel x={cx} y={cy + 29} size={14.2} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Earth</HaloLabel>
       <path d="M 115 166 A 48 48 0 0 0 137 195" fill="none" stroke={svgColors.secondary} strokeWidth="2.1" strokeLinecap="round" />
       <polygon points="141,197 132,197 137,189" fill={svgColors.secondary} />
-      <HaloLabel x={18} y={218} anchor="start" size={13} fill={svgColors.secondary}>
+      <HaloLabel x={18} y={218} anchor="start" size={14.2} fill={svgColors.secondary}>
         Earth spin
       </HaloLabel>
       <line x1="84" y1="212" x2="122" y2="188" stroke={svgColors.secondary} strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
@@ -43,26 +44,26 @@ function Gravity() {
       {/* Position vector r (slightly lower-right of radial line) */}
       <Arrow x1={cx + 3} y1={cy + 3.5} x2={sx + 2.5} y2={sy + 3.5} color={svgColors.muted} width={2} head={7} />
       <line x1="210" y1="125" x2="260" y2="134" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={265} y={138} anchor="start" size={13} fill={svgColors.muted}>
+      <HaloLabel x={265} y={138} anchor="start" size={14.2} fill={svgColors.muted}>
         Position from centre (r)
       </HaloLabel>
 
       {/* Inward gravitational acceleration a_g (slightly upper-left of radial line) */}
       <Arrow x1={sx - 2.5} y1={sy - 3.5} x2={196} y2={122} color={svgColors.warning} width={2.4} head={7.5} />
       <line x1="219" y1="104" x2="260" y2="108" stroke={svgColors.warning} strokeWidth="1" strokeDasharray="2 2" opacity="0.8" />
-      <HaloLabel x={265} y={112} anchor="start" size={13} fill={svgColors.warning}>
+      <HaloLabel x={265} y={112} anchor="start" size={14.2} fill={svgColors.warning}>
         Inward acceleration (a<tspan dy="3" fontSize="9.5">g</tspan><tspan dy="-3">)</tspan>
       </HaloLabel>
 
       {/* Tangent velocity vector v */}
       <Arrow x1={sx} y1={sy} x2={194} y2={45} color={svgColors.primary} width={2.5} head={8} />
-      <HaloLabel x={206} y={44} anchor="start" size={13.5} fill={svgColors.primary}>
+      <HaloLabel x={206} y={44} anchor="start" size={14.2} fill={svgColors.primary}>
         Velocity (v)
       </HaloLabel>
 
       {/* Spacecraft */}
       <circle cx={sx} cy={sy} r="5.2" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.8" />
-      <HaloLabel x={250} y={84} anchor="start" size={13.5} fill={svgColors.ink}>
+      <HaloLabel x={250} y={84} anchor="start" size={14.2} fill={svgColors.ink}>
         Spacecraft
       </HaloLabel>
     </StaticFigure>
@@ -80,7 +81,7 @@ function Anomalies() {
   const scY = 72.3;
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="True anomaly and eccentric anomaly"
       caption="The spacecraft and the auxiliary point share an x coordinate. True anomaly is measured from the focus and eccentric anomaly from the centre of the auxiliary circle."
       viewBox="0 0 450 246"
@@ -108,8 +109,8 @@ function Anomalies() {
       <line x1={fx} y1={cy} x2={px} y2={scY} stroke={svgColors.primary} strokeWidth="2" />
 
       {/* Angle arcs */}
-      <AngleArc cx={cx} cy={cy} r={28} startDeg={-64} endDeg={0} color={svgColors.secondary} label="E" labelRadius={40} size={13} />
-      <AngleArc cx={fx} cy={cy} r={19} startDeg={-118} endDeg={0} color={svgColors.warning} label="ν" labelRadius={30} size={13} />
+      <AngleArc cx={cx} cy={cy} r={28} startDeg={-64} endDeg={0} color={svgColors.secondary} label="E" labelRadius={40} size={14.2} />
+      <AngleArc cx={fx} cy={cy} r={19} startDeg={-118} endDeg={0} color={svgColors.warning} label="ν" labelRadius={30} size={14.2} />
 
       {/* Focus Earth & key points */}
       <EarthGlyph cx={fx} cy={cy} r={9} label="" />
@@ -119,12 +120,13 @@ function Anomalies() {
       <circle cx={cx + rx} cy={cy} r="3.5" fill={svgColors.primary} />
 
       {/* Labels */}
-      <HaloLabel x={232} y={42} anchor="start" size={13.5} fill={svgColors.secondary}>Auxiliary point</HaloLabel>
-      <HaloLabel x={232} y={74} anchor="start" size={13.5} fill={svgColors.primary}>Spacecraft</HaloLabel>
-      <HaloLabel x={286} y={102} anchor="start" size={13} fill={svgColors.primary}>Swept sector</HaloLabel>
-      <HaloLabel x={282} y={132} anchor="start" size={13} fill={svgColors.muted}>Periapsis</HaloLabel>
-      <HaloLabel x={fx + 4} y={154} anchor="middle" size={13} fill={svgColors.ink}>Focus (Earth)</HaloLabel>
-      <HaloLabel x={cx - 8} y={154} anchor="middle" size={13} fill={svgColors.muted}>Centre</HaloLabel>
+      <HaloLabel x={232} y={42} anchor="start" size={14.2} fill={svgColors.secondary}>Auxiliary point</HaloLabel>
+      <HaloLabel x={232} y={74} anchor="start" size={14.2} fill={svgColors.primary}>Spacecraft</HaloLabel>
+      <HaloLabel x={286} y={102} anchor="start" size={14.2} fill={svgColors.primary}>Swept sector</HaloLabel>
+      <HaloLabel x={282} y={132} anchor="start" size={14.2} fill={svgColors.muted}>Periapsis</HaloLabel>
+      <line x1={fx + 6} y1={cy + 8} x2="282" y2="166" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" />
+      <HaloLabel x={286} y={172} anchor="start" size={14.2} fill={svgColors.ink}>Focus (Earth)</HaloLabel>
+      <HaloLabel x={cx - 8} y={154} anchor="middle" size={14.2} fill={svgColors.muted}>Centre</HaloLabel>
     </StaticFigure>
   );
 }
@@ -134,7 +136,7 @@ function Frames() {
   const cy = 148;
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Inertial and Earth-fixed coordinates"
       caption="Viewed along the north pole, fixed axes rotate east relative to inertial axes. Components of the same vector are obtained with the opposite signed rotation."
       viewBox="0 0 450 240"
@@ -142,17 +144,18 @@ function Frames() {
       {/* Out-of-plane north pole marker */}
       <circle cx="28" cy="24" r="7" fill="none" stroke={svgColors.muted} strokeWidth="1.4" />
       <circle cx="28" cy="24" r="2.2" fill={svgColors.muted} />
-      <HaloLabel x={41} y={28} anchor="start" size={13} mono fill={svgColors.muted}>
+      <HaloLabel x={41} y={28} anchor="start" size={14.2} mono fill={svgColors.muted}>
         +z (North pole)
       </HaloLabel>
 
       {/* Earth */}
-      <EarthGlyph cx={cx} cy={cy} r={52} label="Earth" />
+      <EarthGlyph cx={cx} cy={cy} r={52} label="" />
+      <HaloLabel x={cx} y={cy + 34} size={14.2} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Earth</HaloLabel>
 
       {/* Earth spin rate arrow */}
       <path d="M 112 166 A 62 62 0 0 0 138 202" fill="none" stroke={svgColors.secondary} strokeWidth="2.1" strokeLinecap="round" />
       <polygon points="142,204 132,204 137,196" fill={svgColors.secondary} />
-      <HaloLabel x={102} y={206} anchor="end" size={13.5} mono fill={svgColors.secondary}>
+      <HaloLabel x={102} y={206} anchor="end" size={14.2} mono fill={svgColors.secondary}>
         ω⊕
       </HaloLabel>
 
@@ -165,13 +168,13 @@ function Frames() {
       <Arrow x1={cx} y1={cy} x2={114} y2={52} color={svgColors.secondary} width={2.3} head={7.5} />
 
       {/* Rotation angle theta */}
-      <AngleArc cx={cx} cy={cy} r={78} startDeg={-24} endDeg={0} color={svgColors.warning} label="θ = ω⊕t" labelRadius={112} size={13} />
+      <AngleArc cx={cx} cy={cy} r={78} startDeg={-24} endDeg={0} color={svgColors.warning} label="θ = ω⊕t" labelRadius={112} size={14.2} />
 
       {/* Labels */}
-      <HaloLabel x={342} y={152} anchor="start" size={13.5} fill={svgColors.primary}>Inertial x</HaloLabel>
-      <HaloLabel x={184} y={28} anchor="start" size={13.5} fill={svgColors.primary}>Inertial y</HaloLabel>
-      <HaloLabel x={324} y={86} anchor="start" size={13.5} fill={svgColors.secondary}>Fixed x</HaloLabel>
-      <HaloLabel x={106} y={56} anchor="end" size={13.5} fill={svgColors.secondary}>Fixed y</HaloLabel>
+      <HaloLabel x={342} y={152} anchor="start" size={14.2} fill={svgColors.primary}>Inertial x</HaloLabel>
+      <HaloLabel x={184} y={28} anchor="start" size={14.2} fill={svgColors.primary}>Inertial y</HaloLabel>
+      <HaloLabel x={324} y={86} anchor="start" size={14.2} fill={svgColors.secondary}>Fixed x</HaloLabel>
+      <HaloLabel x={106} y={56} anchor="end" size={14.2} fill={svgColors.secondary}>Fixed y</HaloLabel>
     </StaticFigure>
   );
 }
@@ -185,7 +188,7 @@ function Transfer() {
   const arrX = cx + r2; // 312
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Two tangential burns on a Hohmann transfer"
       caption="The outward transfer begins at the near apsis and ends at the far apsis. Both burns add velocity in the direction of motion. Geometry is exaggerated."
       viewBox="0 0 450 250"
@@ -197,8 +200,8 @@ function Transfer() {
       {/* Radius guides r1 and r2 */}
       <line x1={cx} y1={cy} x2={cx - r1 * 0.707} y2={cy + r1 * 0.707} stroke={svgColors.muted} strokeWidth="1.2" strokeDasharray="3 3" />
       <line x1={cx} y1={cy} x2={arrX} y2={cy} stroke={svgColors.secondary} strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8" />
-      <HaloLabel x={190} y={162} anchor="middle" size={13} mono fill={svgColors.muted}>r₁</HaloLabel>
-      <HaloLabel x={268} y={120} anchor="middle" size={13} mono fill={svgColors.secondary}>r₂</HaloLabel>
+      <HaloLabel x={206} y={167} anchor="middle" size={14.2} mono fill={svgColors.muted}>r₁</HaloLabel>
+      <HaloLabel x={286} y={121} anchor="middle" size={14.2} mono fill={svgColors.secondary}>r₂</HaloLabel>
 
       {/* Unused lower half of transfer ellipse */}
       <path d={`M ${arrX} ${cy} A 72 67.9 0 0 1 ${depX} ${cy}`} fill="none" stroke={svgColors.primary} strokeWidth="1.6" strokeDasharray="4 4" opacity="0.45" />
@@ -208,7 +211,7 @@ function Transfer() {
       <polygon points="247,60 237,55 237,65" fill={svgColors.primary} />
 
       {/* Earth */}
-      <EarthGlyph cx={cx} cy={cy} r={21} label="Earth" />
+      <EarthGlyph cx={cx} cy={cy} r={21} label="Earth" labelSize={14.2} />
 
       {/* Tangential burn arrows */}
       <Arrow x1={depX} y1={cy} x2={depX} y2={82} color={svgColors.warning} width={2.5} head={7.5} />
@@ -220,34 +223,34 @@ function Transfer() {
 
       {/* Clean labels clear of both rings */}
       <line x1="112" y1="128" x2="160" y2="128" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={106} y={132} anchor="end" size={13.5} fill={svgColors.ink}>Departure</HaloLabel>
-      <HaloLabel x={158} y={92} anchor="end" size={13} mono fill={svgColors.warning}>Δv₁</HaloLabel>
+      <HaloLabel x={106} y={132} anchor="end" size={14.2} fill={svgColors.ink}>Departure</HaloLabel>
+      <HaloLabel x={158} y={92} anchor="end" size={14.2} mono fill={svgColors.warning}>Δv₁</HaloLabel>
 
-      <HaloLabel x={326} y={126} anchor="start" size={13.5} fill={svgColors.ink}>Arrival</HaloLabel>
-      <HaloLabel x={326} y={164} anchor="start" size={13} mono fill={svgColors.warning}>Δv₂</HaloLabel>
+      <HaloLabel x={326} y={126} anchor="start" size={14.2} fill={svgColors.ink}>Arrival</HaloLabel>
+      <HaloLabel x={326} y={164} anchor="start" size={14.2} mono fill={svgColors.warning}>Δv₂</HaloLabel>
 
       <line x1="316" y1="30" x2="274" y2="66" stroke={svgColors.primary} strokeWidth="1" strokeDasharray="2 2" opacity="0.8" />
-      <HaloLabel x={322} y={32} anchor="start" size={13.5} fill={svgColors.primary}>Transfer coast</HaloLabel>
+      <HaloLabel x={322} y={32} anchor="start" size={14.2} fill={svgColors.primary}>Transfer coast</HaloLabel>
 
       <line x1="316" y1="218" x2="282" y2="184" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={322} y={222} anchor="start" size={13} fill={svgColors.muted}>Unused half</HaloLabel>
+      <HaloLabel x={322} y={222} anchor="start" size={14.2} fill={svgColors.muted}>Unused half</HaloLabel>
     </StaticFigure>
   );
 }
 
 function Spacecraft() {
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Observation, storage and delivery"
       caption="The payload generates data. Onboard avionics buffer it until the link can carry it to a ground station. Shared bus services keep each step within limits."
       viewBox="0 0 450 218"
     >
       {/* Space segment enclosure */}
       <rect x="14" y="14" width="310" height="190" rx="10" fill="none" stroke={svgColors.axis} strokeWidth="1.2" strokeDasharray="4 4" />
-      <HaloLabel x={24} y={30} anchor="start" size={12.5} mono weight={600} fill={svgColors.muted}>
+      <HaloLabel x={24} y={28} anchor="start" size={14.2} mono weight={600} fill={svgColors.muted}>
         SPACE SEGMENT
       </HaloLabel>
-      <HaloLabel x={392} y={30} anchor="middle" size={12.5} mono weight={600} fill={svgColors.muted}>
+      <HaloLabel x={392} y={28} anchor="middle" size={14.2} mono weight={600} fill={svgColors.muted}>
         GROUND
       </HaloLabel>
 
@@ -264,27 +267,27 @@ function Spacecraft() {
 
       {/* Data flow arrows & rate labels */}
       <Arrow x1={105} y1={73} x2={126} y2={73} color={svgColors.primary} width={2.2} head={6.5} />
-      <HaloLabel x={116} y={45} size={12.5} mono fill={svgColors.primary}>Capture</HaloLabel>
+      <HaloLabel x={116} y={46} size={14.2} mono fill={svgColors.primary}>Capture</HaloLabel>
 
       <Arrow x1={211} y1={73} x2={232} y2={73} color={svgColors.primary} width={2.2} head={6.5} />
-      <HaloLabel x={222} y={45} size={12.5} mono fill={svgColors.primary}>Buffer</HaloLabel>
+      <HaloLabel x={222} y={46} size={14.2} mono fill={svgColors.primary}>Buffer</HaloLabel>
 
       <Arrow x1={316} y1={73} x2={350} y2={73} color={svgColors.warning} width={2.2} head={7} dashed="4 3" />
-      <HaloLabel x={333} y={45} size={12.5} mono fill={svgColors.warning}>RF link</HaloLabel>
+      <HaloLabel x={333} y={46} size={14.2} mono fill={svgColors.warning}>RF link</HaloLabel>
 
       {/* Bus service supply arrows */}
       <Arrow x1={64} y1={139} x2={64} y2={98} color={svgColors.secondary} width={2} head={6.5} />
       <Arrow x1={169} y1={139} x2={169} y2={98} color={svgColors.secondary} width={2} head={6.5} />
       <Arrow x1={274} y1={139} x2={274} y2={98} color={svgColors.secondary} width={2} head={6.5} />
-      <HaloLabel x={169} y={122} size={12.5} mono fill={svgColors.secondary}>Bus support</HaloLabel>
+      <HaloLabel x={221.5} y={122} size={14.2} mono fill={svgColors.secondary}>Bus support</HaloLabel>
 
       {/* Block labels */}
-      <HaloLabel x={64} y={78} size={13.5} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Payload</HaloLabel>
-      <HaloLabel x={169} y={78} size={13.5} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Avionics</HaloLabel>
-      <HaloLabel x={274} y={78} size={13.5} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Radio</HaloLabel>
-      <HaloLabel x={393} y={78} size={13.5} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Station</HaloLabel>
-      <HaloLabel x={169} y={161} size={13.5} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Shared bus services</HaloLabel>
-      <HaloLabel x={169} y={179} size={12.5} mono weight={500} fill={svgColors.muted} halo={svgColors.surfaceMuted}>
+      <HaloLabel x={64} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Payload</HaloLabel>
+      <HaloLabel x={169} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Avionics</HaloLabel>
+      <HaloLabel x={274} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Radio</HaloLabel>
+      <HaloLabel x={393} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Station</HaloLabel>
+      <HaloLabel x={169} y={161} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Shared bus services</HaloLabel>
+      <HaloLabel x={169} y={179} size={14.2} mono weight={500} fill={svgColors.muted} halo={svgColors.surfaceMuted}>
         Power · Pointing · Thermal
       </HaloLabel>
     </StaticFigure>
@@ -301,7 +304,7 @@ function Determination() {
   const predY = 47.1;
 
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Observed range and predicted range"
       caption="An observed range constrains the spacecraft to a sphere around the station. The arc is one cross-section of that sphere. A propagated trial orbit gives one trial position and range. The residual is observed minus predicted."
       viewBox="0 0 450 236"
@@ -311,7 +314,7 @@ function Determination() {
 
       {/* Trial orbit segment passing through trial position */}
       <path d="M 294 16 Q 336 47 368 102" fill="none" stroke={svgColors.muted} strokeWidth="1.5" strokeDasharray="4 4" />
-      <HaloLabel x={372} y={102} anchor="start" size={13} fill={svgColors.muted}>Trial orbit</HaloLabel>
+      <HaloLabel x={372} y={102} anchor="start" size={14.2} fill={svgColors.muted}>Trial orbit</HaloLabel>
 
       {/* Observed range vector (upper-left offset by 4.5px) */}
       <Arrow x1={sx - 2} y1={sy - 4.5} x2={obsX - 2} y2={obsY - 4.5} color={svgColors.secondary} width={2.3} head={7.5} />
@@ -321,7 +324,7 @@ function Determination() {
 
       {/* Dimensioned range residual bracket between locus and trial position */}
       <Dimension x1={obsX} y1={obsY} x2={predX} y2={predY} offset={28} color={svgColors.warning} />
-      <HaloLabel x={334} y={128} anchor="middle" size={12.5} mono fill={svgColors.warning}>
+      <HaloLabel x={334} y={128} anchor="middle" size={14.2} mono fill={svgColors.warning}>
         Δρ = ρ<tspan dy="3" fontSize="9">obs</tspan><tspan dy="-3"> − ρ</tspan><tspan dy="3" fontSize="9">pred</tspan>
       </HaloLabel>
 
@@ -331,15 +334,15 @@ function Determination() {
       <rect x={sx - 6} y={sy - 6} width="12" height="12" rx="2" fill={svgColors.ink} stroke={svgColors.plot} strokeWidth="1.5" />
 
       {/* Haloed labels */}
-      <HaloLabel x={60} y={208} anchor="middle" size={13.5} fill={svgColors.ink}>Station</HaloLabel>
-      <HaloLabel x={208} y={22} anchor="start" size={13} fill={svgColors.secondary}>Equal-range locus</HaloLabel>
-      <HaloLabel x={144} y={110} anchor="end" size={12.5} mono fill={svgColors.secondary}>
+      <HaloLabel x={60} y={208} anchor="middle" size={14.2} fill={svgColors.ink}>Station</HaloLabel>
+      <HaloLabel x={208} y={22} anchor="start" size={14.2} fill={svgColors.secondary}>Equal-range locus</HaloLabel>
+      <HaloLabel x={144} y={110} anchor="end" size={14.2} mono fill={svgColors.secondary}>
         ρ<tspan dy="3" fontSize="9">obs</tspan>
       </HaloLabel>
-      <HaloLabel x={182} y={154} anchor="start" size={12.5} mono fill={svgColors.primary}>
+      <HaloLabel x={182} y={154} anchor="start" size={14.2} mono fill={svgColors.primary}>
         ρ<tspan dy="3" fontSize="9">pred</tspan>
       </HaloLabel>
-      <HaloLabel x={346} y={46} anchor="start" size={13} fill={svgColors.primary}>Trial position</HaloLabel>
+      <HaloLabel x={346} y={46} anchor="start" size={14.2} fill={svgColors.primary}>Trial position</HaloLabel>
     </StaticFigure>
   );
 }
@@ -348,7 +351,7 @@ function FallingAroundEarth() {
   const clipId = useId();
   // Earth centre at (116, 260), R_earth = 148, satellite at (116, 56) -> R_orbit = 204.
   return (
-    <StaticFigure
+    <StaticFigure fitPhone
       title="Sideways motion in free fall"
       caption="All paths start at the same height. Without gravity the satellite coasts straight ahead; too slow and it strikes Earth. At orbital speed it falls at the same rate Earth’s surface curves away."
       viewBox="0 0 450 232"
@@ -376,7 +379,7 @@ function FallingAroundEarth() {
 
         {/* Vertical gravitational drop from straight line to circular orbit at x = 250 */}
         <Arrow x1={250} y1={58} x2={250} y2={104} color={svgColors.muted} width={1.4} head={5.5} dashed="3 2" />
-        <HaloLabel x={258} y={84} anchor="start" size={13} fill={svgColors.muted}>Continuous fall</HaloLabel>
+        <HaloLabel x={258} y={84} anchor="start" size={14.2} fill={svgColors.muted}>Continuous fall</HaloLabel>
 
         {/* Initial velocity & inward gravity vectors */}
         <Arrow x1={116} y1={56} x2={170} y2={56} color={svgColors.primary} width={2.4} head={7} />
@@ -386,15 +389,15 @@ function FallingAroundEarth() {
         <circle cx="116" cy="56" r="5.2" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.8" />
 
         {/* Labels */}
-        <HaloLabel x={104} y={48} anchor="end" size={13.5} fill={svgColors.ink}>Satellite</HaloLabel>
-        <HaloLabel x={242} y={42} anchor="middle" size={13} fill={svgColors.muted}>Without gravity</HaloLabel>
-        <HaloLabel x={104} y={88} anchor="end" size={13} fill={svgColors.secondary}>Gravity</HaloLabel>
-        <HaloLabel x={116} y={184} anchor="middle" size={14} weight={700} fill={svgColors.ink} halo={svgColors.surfaceMuted}>
+        <HaloLabel x={104} y={48} anchor="end" size={14.2} fill={svgColors.ink}>Satellite</HaloLabel>
+        <HaloLabel x={242} y={42} anchor="middle" size={14.2} fill={svgColors.muted}>Without gravity</HaloLabel>
+        <HaloLabel x={104} y={88} anchor="end" size={14.2} fill={svgColors.secondary}>Gravity</HaloLabel>
+        <HaloLabel x={116} y={184} anchor="middle" size={14.2} weight={700} fill={svgColors.ink} halo={svgColors.surfaceMuted}>
           Earth
         </HaloLabel>
-        <HaloLabel x={224} y={138} anchor="start" size={13} fill={svgColors.warning}>Too slow</HaloLabel>
-        <HaloLabel x={306} y={136} anchor="start" size={13.5} fill={svgColors.primary}>Orbital speed</HaloLabel>
-        <HaloLabel x={306} y={154} anchor="start" size={13} weight={500} fill={svgColors.muted}>(falls around Earth)</HaloLabel>
+        <HaloLabel x={224} y={138} anchor="start" size={14.2} fill={svgColors.warning}>Too slow</HaloLabel>
+        <HaloLabel x={306} y={136} anchor="start" size={14.2} fill={svgColors.primary}>Orbital speed</HaloLabel>
+        <HaloLabel x={306} y={154} anchor="start" size={14.2} weight={500} fill={svgColors.muted}>(falls around Earth)</HaloLabel>
       </g>
     </StaticFigure>
   );

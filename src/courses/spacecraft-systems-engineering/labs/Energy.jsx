@@ -48,7 +48,7 @@ function PowerFlow({ arrayPowerW, sunLoadW, eclipseLoadW, capacityWh, nominal })
     <Arrow x1={92} y1={218} x2={130} y2={168} color={tone.blue} width={flowWidth(eclipseDrawW, scale)} dashed="6 4" />
 
     <HaloLabel x={160} y={124} size={11} mono fill={tone.ink}>{chargeW > 0 ? '+' + fixed(chargeW, 1) + ' W' : sunDrawW > 0 ? '−' + fixed(sunDrawW, 1) + ' W' : '0 W'}</HaloLabel>
-    <HaloLabel x={160} y={139} size={10} weight={500} fill={tone.muted}>to battery</HaloLabel>
+    <HaloLabel x={160} y={139} size={10.6} weight={500} fill={tone.muted}>to battery</HaloLabel>
     <HaloLabel x={104} y={246} size={11} mono fill={tone.blue}>{'−' + fixed(eclipseDrawW, 1) + ' W'}</HaloLabel>
     {shunting && <>
       <Arrow x1={160} y1={86} x2={160} y2={50} color={tone.muted} width={1.6} dashed="3 3" />
