@@ -148,6 +148,10 @@ export default function Lesson({
                 <summary>Technical details</summary><LessonProse text={concept.details} markdown={lesson.markdown} />
               </details>}
               {lesson.figureAfter === concept.title && figure}
+              {Illustration && lesson.conceptFigures && Object.hasOwn(lesson.conceptFigures, concept.title)
+                && <Suspense fallback={null}>
+                  {[lesson.conceptFigures[concept.title]].flat().map(id => <Illustration key={id} lesson={lesson} figure={id} />)}
+                </Suspense>}
             </article>
           ))}
         </div>

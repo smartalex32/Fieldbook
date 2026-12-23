@@ -12,8 +12,12 @@ export const deployment = [
     lab: 'deployment-topology',
     labPrompt: 'Trace the sensor to the collector, then try the operations client to the same destination. Change the operations destination to the dashboard and compare the result.',
     intuition: "A sensor can send a reading to a collector without being allowed to reach every other service. First draw which devices share a local link, then name the permitted requests where those links meet.",
+    conceptFigures: {
+      'Apply defensive policy at the crossing': 'policy-matrix',
+      'Separate mediation and distribution': 'proxies-and-balancers',
+    },
     concepts: [
-      ['Define the shared and separated paths', 'A network segment is a portion of the network with a shared local delivery or policy boundary. A **virtual local area network (VLAN)** divides Ethernet forwarding into separate logical domains. The access port here is a switch interface. A transport port identifies an application endpoint, and a published port maps a host transport endpoint to a container. A typical access port carries one VLAN for an attached device. A trunk between network devices can carry frames for several VLANs, commonly identifying them with IEEE 802.1Q tags. A broadcast in the field VLAN stays within its forwarding domain. For routed communication between VLANs, devices need a network-layer path (OSI layer 3). Map the Ethernet domain and Internet Protocol subnet explicitly.'],
+      ['Define the shared and separated paths', 'A network segment is a portion of the network with a shared local delivery or policy boundary. A **virtual local area network (VLAN)** divides Ethernet forwarding into separate logical domains. \n\nThe word port here means a socket on the switch. It is not the TCP or UDP port number that identifies a program. A typical access port carries one VLAN for an attached device. A trunk between network devices can carry frames for several VLANs, so each frame carries a small label, called a **tag**, that names its VLAN. The usual tag format is IEEE 802.1Q. A broadcast in the field VLAN stays within its forwarding domain. For routed communication between VLANs, devices need a network-layer path (OSI layer 3). Map the Ethernet domain and Internet Protocol subnet explicitly.'],
       ['Apply defensive policy at the crossing', 'A **stateful firewall** tracks permitted traffic and can allow its replies according to connection state. A simple packet filter uses rules based on packet fields and direction. Northbank permits station clients to submit to the collector on the approved transport and service port. Operations clients reach the dashboard. Check return rules, cover both address families and verify that key service paths work. VLAN membership serves as one part of segmentation. Application clients still need authentication and authorisation.'],
       ['Separate mediation and distribution', 'A **forward proxy** sends requests on behalf of clients. A **reverse proxy** faces clients on behalf of servers and can apply request policy or end Transport Layer Security (TLS). A **load balancer** distributes connections or requests among eligible backends, using transport or application information depending on its design. Health checks determine the set of eligible targets and can miss failures that only affect real requests. Track client-side and backend-side results separately.'],
     ],
@@ -37,9 +41,14 @@ export const deployment = [
     labOptions: { initialFault: 'listener' },
     labModelNote: 'The topology lab isolates listener scope. Use the worked names and endpoints to reason about bridges and host port mappings.',
     labPrompt: 'Start with the collector listening only on its own loopback. Follow the path to the listener stage, then choose Healthy and inspect the confirmed path.',
+    conceptFigures: {
+      'Choose service identity independently of instance address': 'stable-service-name',
+      'Trace overlays as two paths': 'overlay-packet',
+    },
+    intuition: 'One computer can contain several small networks made only of software. Each container has its own addresses and its own idea of “this machine”. Most confusion disappears once you ask which of those networks you are standing in.',
     concepts: [
-      ['Name the boundary before choosing the address', 'A Linux **network namespace** gives processes a separate view of interfaces, addresses, routes and sockets. A **virtual Ethernet pair** acts as a software link between two interfaces. An endpoint can attach to a software **bridge**, which forwards Ethernet frames between its ports. With the usual Docker bridge networking, inside loopback belongs to that namespace. A collector bound only to 127.0.0.1 inside its container cannot receive a connection addressed to its bridge-facing interface.'],
-      ['Choose service identity independently of instance address', 'On a user-defined Docker bridge, an embedded Domain Name System (DNS) resolver can map container names or aliases for peers on that network. Docker port publishing configures access from a host address and port to a container port. Inside a Kubernetes cluster, a Service usually provides a stable name and a stable service address while forwarding to changing endpoints. A headless Service is an alternative that can give clients endpoint addresses directly. Service reachability still depends on policy, listeners and ready endpoints.'],
+      ['Name the boundary before choosing the address', 'A **container** is a program packaged to run in its own isolated space on a shared computer. Docker is a common tool for running them.\n\nA Linux **network namespace** gives processes a separate view of interfaces, addresses, routes and sockets. A **virtual Ethernet pair** acts as a software link between two interfaces. An endpoint can attach to a software **bridge**, which forwards Ethernet frames between its ports. With the usual Docker bridge networking, inside loopback belongs to that namespace. A collector bound only to 127.0.0.1 inside its container cannot receive a connection addressed to its bridge-facing interface.'],
+      ['Choose service identity independently of instance address', 'Containers are often replaced, and each new one gets a new address. Other programs therefore use a name. On a user-defined Docker bridge, an embedded Domain Name System (DNS) resolver can map container names or aliases for peers on that network. Docker port publishing configures access from a host address and port to a container port. \n\nLarger systems spread containers over many computers. Kubernetes is one tool that manages them. Inside a Kubernetes cluster, a Service usually provides a stable name and a stable service address while forwarding to changing endpoints. Service reachability still depends on policy, listeners and ready endpoints.'],
       ['Follow the field sensor through the receiving host', `In [Routing and next-hop resolution](#course/computer-networking/routing-and-neighbours), the field sensor 192.0.2.77/26 reaches collector address 198.51.100.40 via next hop 192.0.2.65. Now run the collector inside a container on the receiving host. The client still dials 198.51.100.40:8443.
 
 | Layer or boundary | Address interpreted there |
@@ -70,10 +79,15 @@ A dashboard container on the same bridge can use **collector:8443**, resolved by
     prerequisites: ['congestion-and-loss', 'segments-and-policy'],
     lab: 'queue-and-service',
     labOptions: { allowPriority: true, initialBulk: 10 },
-    labPrompt: 'Leave the offered rates at 10 Mb/s bulk and 1 Mb/s alerts. Switch from Shared service to Alert priority. Increase alert load towards link capacity and track bulk service.',
-    labModelNote: 'Shared service is proportional to work waiting at each one-second step. Priority serves alerts first. Excess after service is held to a common buffer limit. Real schedulers operate on packets.',
+    labPrompt: 'Leave the offered rates at 10 Mb/s bulk and 1 Mb/s alerts. Switch from Shared service to Alert priority. Increase alert load towards link capacity and watch the bulk arrow leaving the queue.',
+    conceptFigures: {
+      'Define the service outcome': 'traffic-classes',
+      'Schedule scarce service': 'schedulers',
+      'Control traffic at the boundary': 'shape-or-police',
+    },
+    intuition: 'At a busy checkout, a priority lane helps the people in it by making others wait longer. The shop has not hired anyone. Quality of service works the same way: it chooses who waits.',
     concepts: [
-      ['Define the service outcome', '**Quality of Service (QoS)** uses traffic treatment to support objectives such as alert delay or bulk throughput. A class groups packets with similar treatment. The Differentiated Services Code Point (DSCP) occupies six bits of the Differentiated Services field in Internet Protocol headers and can identify a per-hop behaviour. Each administrative domain decides which markings it trusts or rewrites. An end-to-end delay target needs a budget spanning every relevant hop.'],
+      ['Define the service outcome', '**Quality of Service (QoS)** uses traffic treatment to support objectives such as alert delay or bulk throughput. A class groups packets with similar treatment. The Differentiated Services Code Point (DSCP) occupies six bits of the Differentiated Services field in Internet Protocol headers and can tell each router which rule to apply. Each administrative domain decides which markings it trusts or rewrites. An end-to-end delay target needs a budget spanning every relevant hop.'],
       ['Schedule scarce service', '**Scheduling** decides which waiting traffic receives link time. A strict priority class is served before lower classes, so an unbounded priority stream can starve bulk traffic. Weighted service can give each busy class a share and lend unused service to others. Compare each class’s maximum sustainable rate and delay under the expected offered load. Neither policy adds link capacity.'],
       ['Control traffic at the boundary', '**Shaping** delays excess traffic to fit a desired rate or burst budget. **Policing** checks conformance and may drop or remark excess traffic. Give Northbank alerts a bounded class at the station edge and reserve room for bulk delivery. Test ordinary load and a storm burst. Report dropped work and deadline misses separately for both classes.'],
     ],
@@ -95,10 +109,17 @@ export const operations = [
     outcome: 'Define what an accepted reading means and what happens if the confirmation is lost.',
     minutes: 13,
     prerequisites: ['quality-of-service', 'http-and-tls'],
-    figureAfter: 'The receipt can be lost after storage',
+    figureAfter: 'Choose a retry contract',
+    lab: 'retry-and-receipt',
+    labPrompt: 'The receipt is lost and the station retries with a new ID. Count the stored rows. Switch to the same ID and compare. Then lose the request instead and explain why the ID no longer changes the result.',
+    conceptFigures: {
+      'The receipt can be lost after storage': 'request-or-publish',
+      'Budget time and unfinished work': 'deadline-budget',
+    },
+    intuition: 'You post a form and hear nothing back. Did the form get lost, or only the reply? Sending it again is safe only if the office can tell that it is the same form.',
     concepts: [
       ['The receipt can be lost after storage', 'A distributed system spans processes with independent failures. In **request–reply**, a client sends an operation and waits for the result. A timeout means that the client has no timely result. The operation may have reached the collector and committed. In **publish–subscribe**, a producer sends to a topic and interested consumers receive through a broker or supported distribution path. Decide whether the broker acknowledgement means buffered, durable or delivered to a consumer.'],
-      ['Choose a retry contract', 'An **idempotent** operation has the same intended effect when repeated. For reading submission, an application can give each observed record a stable ID and record that identity atomically with the reading. If a retry repeats the ID and payload, return the earlier outcome. If the same ID comes with different data, define how the collector reports that conflict. Keep the record of accepted IDs for as long as the sender may try again. A transport acknowledgement or a broker delivery guarantee alone cannot establish exactly one application effect.'],
+      ['Choose a retry contract', 'An **idempotent** operation has the same intended effect when repeated. For reading submission, an application can give each observed record a stable ID and save the ID and the reading in one all-or-nothing write. If a retry repeats the ID and payload, return the earlier outcome. If the same ID comes with different data, define how the collector reports that conflict. Keep the record of accepted IDs for as long as the sender may try again. A transport acknowledgement or a broker delivery guarantee alone cannot establish exactly one application effect.'],
       ['Budget time and unfinished work', 'A **deadline** bounds the total time available. An attempt timeout bounds a single wait. Backoff increases spacing between retries and random variation in retry timing can prevent clients from restarting in lockstep. Bound queue size and retry count. Live dashboard readings may value freshness over historical completeness, while durable archive submissions can replay after connectivity returns. Track the age of an item, unfinished work and missed post-recovery deadlines.'],
     ],
     examples: [{ title: 'Replay with the same application identity', text: 'The collector durably stores NB-105 but its receipt is lost. The station retries NB-105. The collector looks up that same ID and returns its recorded outcome. The exchange uses two requests, while the storage evidence shows one effect.' }],
@@ -120,6 +141,12 @@ export const operations = [
     lab: 'deployment-topology',
     labOptions: { initialFault: 'name', initialOperatorEvidence: false },
     labPrompt: 'Compare Missing name record and Backend unavailable. Start with client evidence and identify the last confirmed stage. Name an operator log you would request, then turn on operator evidence to compare it with your hypothesis.',
+    conceptFigures: {
+      'Start with a known transaction': 'evidence-stages',
+      'Read signals with their limits': 'traceroute-probes',
+      'Test one change in an isolated copy': 'packet-too-big',
+    },
+    intuition: '“The network is down” could mean a missing name, a blocked port or a stopped program. Checking the stages in order shows the last one that worked, and that tells you where to look next.',
     concepts: [
       ['Start with a known transaction', 'Name the client, address family, service name, port, time window and expected application response. Confirm local link and address configuration first. In the lab the resolver is reachable, so observe name resolution, then the route and neighbour to the service, firewall, listener and Transport Layer Security (TLS), HTTP response and successful service operation. Some observations depend on each other and others can be checked independently. Record the capture location and direction when interpreting addresses and timing.'],
       ['Read signals with their limits', 'Internet Control Message Protocol (ICMP) reports selected network conditions and supports echo requests and replies. An echo reply shows one kind of reachability. Traceroute sends probes with successively larger hop budgets. A forwarding node that exhausts the budget may send Time Exceeded. A missing reply can coexist with successful forwarding of packets that still have sufficient budget. A completed Transmission Control Protocol (TCP) handshake shows that a transport endpoint answered. A reset indicates an active rejection or interruption in the observed exchange. A timeout leaves several possibilities, including policy drop, loss or a broken return path.'],
@@ -142,12 +169,17 @@ export const operations = [
     minutes: 12,
     prerequisites: ['diagnosing-a-path', 'quality-of-service'],
     figureAfter: 'Compare shared points of failure',
+    conceptFigures: {
+      'Turn service goals into measurements': 'survivor-percentile',
+      'Make recovery observable': 'failover-budget',
+    },
+    intuition: 'A design can look safe on paper because it has two of everything. The useful question is what the two still share, and whether you would notice if one of them failed.',
     concepts: [
       ['Compare shared points of failure', 'A **failure domain** is the set of functions impaired by one failure. Separating alerts from bulk traffic with two virtual local area networks reduces their shared broadcast scope. If both segments still cross one field uplink, an uplink failure still removes both services. Independent paths only reduce that risk if their power, route and recovery mechanisms are also suitably independent. Draw the dependencies that both options share.'],
-      ['Turn service goals into measurements', 'Choose the population, time window and measurement point for each target. A percentile such as p95 describes an upper boundary for about 95% of observations under a stated quantile convention. Report sample count, late and lost readings and the load in that window. A latency percentile computed only over successes can improve during an outage if the slowest readings are all lost. Pair it with the service’s success rate.'],
+      ['Turn service goals into measurements', 'Choose the population, time window and measurement point for each target. A percentile such as p95 describes an upper boundary for about 95% of observations. State how it was calculated. Report sample count, late and lost readings and the load in that window. A latency percentile computed only over successes can improve during an outage if the slowest readings are all lost. Pair it with the service’s success rate.'],
       ['Make recovery observable', 'A design review should compare overload and failure cases as well as normal operation. Northbank can use a bounded priority class for alerts and a local queue for eventual replay of archived readings. A second route might preserve service, but stateful translation or ongoing connections may fail over differently from fresh connections. Write an acceptance check for both traffic classes, a failure detection bound and a recovery check that counts unique accepted readings.'],
     ],
-    examples: [{ title: 'Budget a failover acknowledgement', text: 'A synthetic monitor probes every 0.5 s and switches after two missed replies. Allow up to 1.0 s to detect failure and 0.3 s to select the fallback. A reconnect and first application receipt needing three 0.10 s round trips add 0.30 s. This totals 1.60 s, leaving 0.40 s of a 2 s requirement for processing, queueing and other margin. Correlate failure and receipt times on comparable clocks and check repeated trials. Retry backoff or bearer setup can invalidate the budget.' }],
+    examples: [{ title: 'Budget a failover acknowledgement', text: 'A synthetic monitor probes every 0.5 s and switches after two missed replies. Allow up to 1.0 s to detect failure and 0.3 s to select the fallback. A reconnect and first application receipt needing three 0.10 s round trips add 0.30 s. This totals 1.60 s, leaving 0.40 s of a 2 s requirement for processing, queueing and other margin. Correlate failure and receipt times on comparable clocks and check repeated trials. Retry backoff or waking a radio link can invalidate the budget.' }],
     practice: [
       ['Two VLANs use the same switch, power supply and 8 Mb/s uplink. An otherwise identical design adds an independent wireless route for alerts. Which fault can the second design address?', 'It can cover loss of the wired path when the alert sender, receiver and alternate path remain available and policy and detection support switching. Shared components still need their own failure analysis.'],
       ['The successful-delivery p95 improves from 120 ms to 80 ms while completion falls from 99% to 70%. What should the review conclude?', 'Successful samples are faster in the measured population, but completion fell sharply. Check the withheld or failed readings before claiming improved service.'],

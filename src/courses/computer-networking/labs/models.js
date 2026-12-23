@@ -76,7 +76,7 @@ export const tcpScenarios = {
   },
   close: {
     label: 'Orderly close',
-    steps: [tcpEstablished,
+    steps: [['Both sides are connected', 'ESTABLISHED', 'ESTABLISHED'],
       ['Client sends FIN, seq 101', 'FIN-WAIT-1', 'ESTABLISHED'],
       ['Collector receives FIN and sends ACK 102', 'FIN-WAIT-1', 'CLOSE-WAIT'],
       ['Client receives ACK 102', 'FIN-WAIT-2', 'CLOSE-WAIT'],
@@ -114,6 +114,78 @@ export const dhcpScenarios = {
     ],
   },
 };
+
+// Messages drawn on the ladder, aligned with each scenario's steps. Null means nothing was sent.
+const up = (label, extra) => ({ from: 0, to: 1, label, ...extra });
+const down = (label, extra) => ({ from: 1, to: 0, label, ...extra });
+const broadcast = { broadcast: true };
+
+export const tcpMessages = {
+  handshake: [null, up('SYN 100'), down('SYN 700, ACK 101'), up('ACK 701'), null, [up('4 bytes from 101'), down('ACK 105')]],
+  retransmit: [null, up('SYN 100', { lost: true }), up('SYN 100 again'), down('SYN 700, ACK 101'), up('ACK 701'), null],
+  close: [null, up('FIN 101'), down('ACK 102'), null, down('FIN 701'), up('ACK 702'), null, null],
+};
+
+export const dhcpMessages = {
+  acquire: [null, up('Discover', broadcast), down('Offer 192.0.2.77'), up('Request', broadcast), down('Acknowledge')],
+  missing: [null, up('Discover', broadcast), down('Offer 192.0.2.77'), up('Request', broadcast), up('Request again', broadcast), null],
+  renew: [null, up('Request to renew'), down('Acknowledge')],
+};
+
+export const switchHosts = { S: { port: 1, name: 'Sensor' }, G: { port: 2, name: 'Gateway' }, D: { port: 3, name: 'Display' }, C: { port: 4, name: 'Camera' } };
+
+/** One frame through a learning switch: returns the new table and the ports that receive a copy. */
+export function switchFrame(table, from, to) {
+  const ingress = switchHosts[from].port;
+  const known = table[to];
+  const ports = Object.values(switchHosts).map(host => host.port);
+  const outputs = known === undefined ? ports.filter(port => port !== ingress) : known === ingress ? [] : [known];
+  return { table: { ...table, [from]: ingress }, outputs, flooded: known === undefined, learned: table[from] === undefined };
+}
+
+// Six equal packets leave 10 ms apart on a 25 ms one-way path. A lost packet is sent again
+// and arrives one 50 ms round trip later than it would have. Alerts are packets 3 and 6.
+export const transportPackets = [1, 2, 3, 4, 5, 6].map(id => ({ id, kind: id % 3 === 0 ? 'alert' : 'bulk', sentAt: (id - 1) * 10 }));
+
+export function deliverPackets(transport, lostId) {
+  const arrivals = transportPackets.map(packet => ({
+    ...packet, lost: packet.id === lostId,
+    arrivesAt: packet.id !== lostId ? packet.sentAt + 25 : transport === 'udp' ? null : packet.sentAt + 75,
+  }));
+  return arrivals.map(packet => {
+    const earlier = arrivals.filter(other => other.id <= packet.id && (transport === 'tcp' || other.kind === packet.kind));
+    const readableAt = transport === 'udp' ? packet.arrivesAt : Math.max(...earlier.map(other => other.arrivesAt));
+    return { ...packet, readableAt };
+  });
+}
+
+/** Two 43-byte newline-terminated records cut into equal reads. */
+export const recordBytes = 43;
+export function frameReads(chunk) {
+  const total = recordBytes * 2;
+  return Array.from({ length: Math.ceil(total / chunk) }, (_, index) => {
+    const from = index * chunk;
+    const to = Math.min(total, from + chunk);
+    const complete = Math.floor(to / recordBytes);
+    return { from, to, newRecords: complete - Math.floor(from / recordBytes), complete, held: to - complete * recordBytes };
+  });
+}
+
+/** A submission with one retry. `lost` is none, request or receipt. */
+export function retryTrace(lost, stableId) {
+  if (lost === 'none') return { messages: [up('store NB-358'), down('receipt')], rows: 1, attempts: 1 };
+  const storedFirst = lost === 'receipt' ? 1 : 0;
+  const repeat = storedFirst === 1 && stableId;
+  return {
+    messages: [
+      up('store NB-358', { lost: lost === 'request' }),
+      ...(lost === 'receipt' ? [down('receipt', { lost: true })] : []),
+      up(stableId ? 'retry NB-358' : 'store NB-359'),
+      down(repeat ? 'same receipt' : 'receipt'),
+    ],
+    rows: repeat ? 1 : storedFirst + 1, attempts: 2,
+  };
+}
 
 export const topologyFaults = {
   healthy: 'Healthy',
@@ -168,6 +240,6 @@ export function queueTrace({ bulkRate, alertRate, capacity, buffer, priority }) 
     const dropped = remaining - queued;
     totalDropped += dropped;
 
-    return { second, queued, dropped, totalDropped, alertServed, bulkServed };
+    return { second, queued, alertQueued, bulkQueued, dropped, totalDropped, alertServed, bulkServed };
   });
 }

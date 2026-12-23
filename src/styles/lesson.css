@@ -1,6 +1,7 @@
 /* ─────────────────────────── Main Lesson Sheet ─────────────────────────── */
 
 .main {
+  overflow-wrap: break-word;
   width: min(100%, 1120px);
   min-width: 0;
   margin-inline: auto;

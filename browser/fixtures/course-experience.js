@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 import { catalog } from '../../src/courses.js';
 import { assessmentHref, courseHref, domainHref } from '../../src/catalog.js';
 
+/** Waits for every drawing of a lesson that places drawings by concept. They load separately, so the first one can change. */
+export async function expectLessonFigures(page, lesson) {
+  if (!lesson.conceptFigures) return;
+  const count = (lesson.figureAfter ? 1 : 0) + Object.values(lesson.conceptFigures).flat().length;
+  await expect(page.locator('.static-illustration')).toHaveCount(count);
+}
+
 async function answerAssessment(form, assessment) {
   const submit = form.getByRole('button', { name: 'Check answers' });
   await expect(submit).toBeDisabled();
@@ -106,6 +113,7 @@ export function checkCourseExperience(courseId, { checkConsole = false, archival
         test(`lessons, media and references at ${width}px in ${theme}`, async ({ page }) => {
           const course = catalog.coursesById.get(courseId);
           expect(course, 'Course is registered').toBeDefined();
+          test.setTimeout(Math.max(30_000, course.lessons.length * 2_000));
           const base = '/' + courseHref(course);
           const main = page.getByRole('main');
           const pageErrors = [];
@@ -143,6 +151,7 @@ export function checkCourseExperience(courseId, { checkConsole = false, archival
                   await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
                 }
               } else if (course.Illustration && lesson.illustration !== false) {
+                await expectLessonFigures(page, lesson);
                 const figure = main.locator('.static-illustration').first();
                 await expect(figure.getByRole('img').first()).toBeVisible();
                 if (!checkedFigureZoom) {

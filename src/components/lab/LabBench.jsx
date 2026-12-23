@@ -175,6 +175,10 @@ export function usePlayhead({ duration, rate = 1, step, loop = false, startAtEnd
       setPlaying(false);
       set(0);
     },
+    seek: value => {
+      setPlaying(false);
+      set(Math.max(0, Math.min(span, value)));
+    },
   };
 }
 

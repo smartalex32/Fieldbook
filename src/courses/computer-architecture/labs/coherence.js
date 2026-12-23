@@ -92,3 +92,22 @@ export function invariantHolds(lines) {
 }
 
 export { states };
+
+/** The two words each core and memory hold after every step. Each write adds 1 to its word. */
+export function wordTrace(ops, { steps, cores }) {
+  const lineCount = steps[0]?.states.length ?? 0;
+  let memory = Array.from({ length: lineCount }, () => [42, 7]);
+  let copies = Array.from({ length: lineCount }, () => Array(cores).fill(null));
+  let before = Array.from({ length: lineCount }, () => Array(cores).fill('I'));
+  return steps.map(({ core, kind, line, states }, i) => {
+    const owner = before[line].findIndex((state, c) => state === 'M' && c !== core);
+    if (owner >= 0) memory = memory.with(line, copies[line][owner]);
+    let words = copies[line][core] ?? memory[line];
+    const word = ops[i].word;
+    if (kind === 'write') words = words.with(word, words[word] + 1);
+    copies = copies.map((row, l) => row.map((copy, c) => states[l][c] === 'I' ? null : l === line && c === core ? words : copy));
+    const cancelled = before[line].flatMap((state, c) => state !== 'I' && states[line][c] === 'I' ? [c] : []);
+    before = states;
+    return { copies, memory, cancelled, writeback: owner >= 0 ? owner : null };
+  });
+}

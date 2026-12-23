@@ -124,5 +124,20 @@ export function runPattern(patternId, tlbEntries, mapping = 'pages') {
   return { accesses, total, hits, hitRate: total ? hits / total : 0, walkReads, mapping };
 }
 
-/** Effective translation cost in cycles: TLB time plus the miss rate times the walk. */
-export const effectiveTranslationCycles = (tlbCycles, missRate, walkCycles) => tlbCycles + missRate * walkCycles;
+/** The TLB entry that each access uses, with every translation kept in a fixed slot until it is evicted. */
+export function tlbSlots({ accesses, mapping }, capacity) {
+  let slots = Array(capacity).fill(null);
+  let order = [];
+  return accesses.map(({ outcome, tlbHit, vpn1, vpn0 }) => {
+    const key = mapping === 'mega' ? vpn1 : vpn1 * 1024 + vpn0;
+    let slot = slots.indexOf(key);
+    let evicted = null;
+    if (outcome === 'walk') {
+      slot = slots.indexOf(null);
+      if (slot < 0) { slot = order[0]; evicted = slots[slot]; }
+      slots = slots.with(slot, key);
+    }
+    if (tlbHit || outcome === 'walk') order = [...order.filter(other => other !== slot), slot];
+    return { slots, slot: slot < 0 ? null : slot, evicted };
+  });
+}

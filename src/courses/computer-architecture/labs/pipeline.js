@@ -13,26 +13,26 @@ import { assemble, run } from './rv32.js';
 
 export const stages = ['IF', 'ID', 'EX', 'MEM', 'WB'];
 export const resolutionModes = {
-  mem: { label: 'MEM stage (3-cycle flush)', flush: 3 },
-  id: { label: 'ID stage (1-cycle flush)', flush: 1 },
-  btb: { label: 'Predict taken after a target is learned', flush: 2 },
+  mem: { label: 'In MEM', flush: 3 },
+  id: { label: 'In ID', flush: 1 },
+  btb: { label: 'Guess, check in EX', flush: 2 },
 };
 
 export const workloads = {
   independent: {
-    title: 'Independent stream (ideal)',
+    title: 'Independent instructions',
     lines: ['addi x1, x0, 1', 'addi x2, x0, 2', 'addi x3, x0, 3', 'addi x4, x0, 4', 'addi x5, x0, 5'],
   },
   chain: {
-    title: 'ALU chain (RAW)',
+    title: 'Each add needs the one before',
     lines: ['addi x1, x0, 1', 'add x2, x1, x1', 'add x3, x2, x1', 'add x4, x3, x2', 'add x5, x4, x3'],
   },
   loaduse: {
-    title: 'Load-use dependency',
+    title: 'A load, then its use',
     lines: ['addi x1, x0, 100', 'lw x2, 0(x1)', 'add x3, x2, x4', 'addi x5, x0, 7', 'add x6, x3, x5'],
   },
   loop: {
-    title: 'Loop branch (taken twice)',
+    title: 'A loop, branch taken twice',
     lines: ['addi x1, x0, 3', 'loop: addi x1, x1, -1', 'add x2, x2, x1', 'bne x1, x0, loop', 'addi x3, x0, 9'],
   },
 };
@@ -175,6 +175,32 @@ export function runWorkload(id, options) {
   const program = assemble(workloads[id].lines);
   const { trace } = run(program, {}, 64);
   return simulate(trace, options);
+}
+
+/** The first `count` independent instructions, for the ideal case. */
+export function runIndependent(count) {
+  return simulate(run(assemble(Array.from({ length: count }, (_, i) => `addi x${i + 1}, x0, ${i + 1}`))).trace);
+}
+
+const stageOf = { IF: 0, HOLD: 0, ID: 1, STALL: 1, EX: 2, MEM: 3, WB: 4 };
+
+/**
+ * What each stage holds in one cycle. States are those of `grid`, plus FILLING before the first instruction arrives,
+ * BUBBLE for an empty slot between instructions and DRAINED after the last one has passed.
+ */
+export function stageView(result, cycle) {
+  const last = result.rows.at(-1);
+  const passed = [last.idStart - 1, last.idEnd, last.ex, last.mem, last.wb];
+  const { cells } = grid(result);
+  return stages.map((stage, position) => {
+    const cell = cells.find(({ map, kind }) => map.has(cycle)
+      && (kind === 'flush' ? cycle - Math.min(...map.keys()) : stageOf[map.get(cycle)]) === position);
+    if (cell) return { stage, state: cell.map.get(cycle), label: cell.label, index: cell.index, wrongPath: cell.kind === 'flush' };
+    if (cycle <= position) return { stage, state: 'FILLING' };
+    if (cycle > passed[position]) return { stage, state: 'DRAINED' };
+    // While a branch waits in ID, fetch holds the fall-through instruction it has already read.
+    return position === 0 ? { stage, state: 'HOLD', label: 'next in line', wrongPath: true } : { stage, state: 'BUBBLE' };
+  });
 }
 
 /** Cycles for n instructions through k stages with no hazards. */

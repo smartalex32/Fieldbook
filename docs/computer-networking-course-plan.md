@@ -92,14 +92,22 @@ Each arrow names a prerequisite lesson. “Figure” indicates a captioned struc
 | | `diagnosing-a-path` — locate the first unconfirmed stage in synthetic evidence | `virtual-networks`, `distributed-delivery` | Topology lab |
 | | `network-design-review` — compare isolation, performance and recovery options | `diagnosing-a-path`, `quality-of-service` | Figure |
 
+## Figures
+
+Most lessons have two to four drawings, and each sits after the concept it explains. The lesson's main figure uses `figureAfter`. The others use `conceptFigures`. Titles and captions are in `content/diagrams.js`. The drawings are in `figures/`.
+
 ## Labs and expectations
 
-- **Packet path**. Step through an IPv4 packet from a sensor via an Ethernet switch, router and collector link. IP endpoints stay fixed, the switch preserves the frame addresses, and the router replaces the local link addresses and decreases time to live from 64 to 63. Neighbour caches and routes are populated. Step controls always work, playback starts only on request and reduced-motion preference removes the moving marker.
+- **Packet path**. Step through an IPv4 packet from a sensor via an Ethernet switch, router and collector link. IP endpoints stay fixed, the switch preserves the frame addresses, and the router replaces the local link addresses and decreases time to live from 64 to 63. Neighbour caches and routes are populated. Step controls always work, playback starts only on request and reduced-motion preference makes the marker jump between stops.
 - **Prefix boundaries**. Select a documentation host and adjust the IPv4 prefix from /0 to /32. The default 192.0.2.77/26 spans .64–.127 with 64 addresses. /31 is a two-address point-to-point case and /32 is a single-address prefix. The range is mathematical and large prefixes can span reserved and otherwise special addresses.
+- **Switch learning**. Choose a sender and receiver among four devices on one switch. The first frame to an unknown receiver leaves on every other port. The switch learns each sender, so the reply leaves on one port. Entries do not age in the model.
+- **Loss recovery**. Lose one of six packets under UDP, TCP or QUIC. Packets leave 10 ms apart, travel for 25 ms and arrive 50 ms later when resent. With packet 2 lost, the first alert is readable at 85 ms under TCP and 45 ms with separate QUIC streams. Recovery timers and congestion control are omitted.
 - **TCP states**. Step the client and collector through a normal handshake, a lost initial SYN with a retransmission, or an orderly client-initiated close. Synthetic sequence numbers start at 100 and 700. The state list omits options, timers and simultaneous close.
 - **DHCP states**. Step through discovery, offer, request and acknowledgement, or compare an unacknowledged request and renewal. Fixed initial lease, server and timing abstractions.
+- **Record framing**. Cut two 43-byte newline-terminated records into equal reads of 5 to 86 bytes. A read can bring part of a record, or both at once.
 - **Deployment topology**. Choose a client and destination, introduce a dependency failure and locate the first gate evaluated by the simplified topology. Default sensor to collector succeeds. An operations-to-collector request is denied at the firewall. The diagram assumes one route, one service port and independent evidence gates.
 - **Queue and service**. Adjust offered rates, a finite buffer and the bottleneck capacity. Compare proportional sharing and strict alert priority in a deterministic one-second fluid queue. Defaults admit 6 Mb/s bulk and 1 Mb/s alerts into an 8 Mb/s link with no queue. At 10 Mb/s bulk and 1 Mb/s alerts, an initially empty 4 Mb buffer fills in about 1.33 s under 8 Mb/s service, dropping 2 Mb by 2 s. No real congestion controller or packet scheduler is emulated.
+- **Retry and receipt**. Lose nothing, the request or the receipt, then retry with a new or unchanged ID. Only a lost receipt with a new ID stores the reading twice.
 
 ## Notation and scenario conventions
 

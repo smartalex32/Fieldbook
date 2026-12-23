@@ -9,7 +9,14 @@ export const programmingAndTime = [
     relevance: 'Read the annotated exchange to prepare for capacity calculations. Running the loopback program is optional.',
     minutes: 15,
     prerequisites: ['tcp-state', 'http-and-tls'],
-    intuition: 'A parser that works for one local read may fail once a longer record is split across several reads.',
+    lab: 'record-framing',
+    labPrompt: 'Start with 15 bytes per read and step until the first record is complete. Then raise the size to 86 bytes and see how many records one read delivers.',
+    intuition: 'Pour two glasses of water into a pipe and you get one stream at the other end. Nothing shows where the first glass stopped. TCP carries bytes in the same way, so a program must mark where each record ends.',
+    conceptFigures: {
+      'Bind and connect': 'socket-endpoints',
+      'Frame the application message': 'record-framing',
+      'Bound resources and understand acceptance': 'stream-backpressure',
+    },
     concepts: [
       ['Bind and connect', 'A **socket** is an operating-system communication endpoint exposed to a program. A server binds an address and a port, listens and accepts connections. Each accepted Transmission Control Protocol (TCP) connection has its own stream. The example binds only to the IPv4 loopback address 127.0.0.1 and lets the operating system allocate an available port. Both programs run inside one Node.js process for easy reproduction.'],
       ['Frame the application message', 'An **application protocol** defines message format, interpretation and response. This one sends a single JavaScript Object Notation (JSON) line, with a newline signalling the end. The collector accumulates chunks until it sees that delimiter and checks the first record. The fixture accepts one request per connection and ignores trailing data. The sender splits the write intentionally. The network stack can still coalesce those writes in one receive event. Other framing choices include a validated length prefix or a self-delimiting representation.'],
@@ -51,13 +58,18 @@ The record is 43 ASCII bytes including its delimiter, or 43 × 8 = 344 applicati
     figureAfter: 'Account for each delay',
     lab: 'queue-and-service',
     labPrompt: 'Leave the offered rates at 6 Mb/s bulk plus 1 Mb/s alerts. Compare a link capacity of 8 Mb/s, which delivers 7 Mb/s, with 6 Mb/s, which delivers at most 6 Mb/s and leaves work waiting.',
-    labModelNote: 'Each step uses a one-second fluid interval. The lab reports delivered wire traffic for the assumed link and does not add protocol overhead.',
+    conceptFigures: {
+      'Account for each delay': 'first-and-last-bit',
+      'Measure useful bits over a window': 'throughput-and-goodput',
+      'Estimate how much must be in flight': 'data-in-flight',
+    },
+    intuition: 'A lorry full of memory cards carries a huge amount of data but takes hours to arrive. A phone call arrives at once but carries very little. How soon data arrives and how much arrives each second are different questions.',
     concepts: [
-      ['Account for each delay', '**Latency** is elapsed time between specified events. For a store-and-forward hop the simple budget is $T_s+T_p+T_q+T_f$, with all terms in seconds. Serialisation $T_s=L/C$ puts $L$ bits on the link at capacity $C$ bits/s. Propagation $T_p=d/v$ moves the signal over $d$ metres at $v$ metres/s. Queueing $T_q$ waits for service and processing $T_f$ covers device work. A path budget sums these terms across hops under the same assumptions. Round-trip time (RTT) includes both directions between the stated observation events.'],
+      ['Account for each delay', '**Latency** is elapsed time between specified events. A **store-and-forward** device receives the whole unit before it sends any of it on. For one such hop the simple budget is $T_s+T_p+T_q+T_f$, with all terms in seconds. Serialisation $T_s=L/C$ puts $L$ bits on the link at capacity $C$ bits/s. Propagation $T_p=d/v$ moves the signal over $d$ metres at $v$ metres/s. Queueing $T_q$ waits for service and processing $T_f$ covers device work. A path budget sums these terms across hops under the same assumptions. Round-trip time (RTT) includes both directions between the stated observation events.'],
       ['Measure useful bits over a window', 'Network engineers often use **bandwidth** to mean nominal link capacity in bits/s. **Throughput** $D$ is the measured delivery rate at a named layer. **Goodput** $G$ counts only useful unique application data that actually arrives. For observation duration $T_o$ seconds, divide the corresponding received bit count by $T_o$. Count headers and repeated bytes consistently with the measurement boundary. Collection rate at the sender may be greater than either measured received rate.'],
       ['Estimate how much must be in flight', 'For one long-lived stream, the **bandwidth-delay product** gives a useful sizing estimate. Using a round-trip interval $T_{rtt}$ in seconds and bottleneck capacity $C$ in bits/s, $CT_{rtt}$ is the number of bits sent at full rate during that interval. An in-flight budget of $W$ bytes gives an approximate window rate ceiling of $8W/T_{rtt}$ bits/s before other constraints. This estimate assumes steady conditions, bulk transfer and continuous acknowledgement. Setup and completion effects matter for short messages.'],
     ],
-    examples: [{ title: 'Separate serialisation, propagation and payload', text: 'A frame counted as 1200 B on the measured link carries 9600 bits. At 2 Mb/s, 9600 bits ÷ 2,000,000 bit/s = 4.8 ms to serialize. A 200 km path at 200,000,000 m/s contributes 1 ms of propagation. With 2 ms queueing and 0.2 ms processing the hop contributes 8.0 ms. On a separate 8 Mb/s link, 1000 such units delivered over 2 s with 1000 B of unique payload each give 4.8 Mb/s throughput and 4.0 Mb/s goodput.' }],
+    examples: [{ title: 'Separate serialisation, propagation and payload', text: 'A frame counted as 1200 B on the measured link carries 9600 bits. At 2 Mb/s, 9600 bits ÷ 2,000,000 bit/s = 4.8 ms to serialize. A 200 km path at 200,000,000 m/s contributes 1 ms of propagation. With 2 ms queueing and 0.2 ms processing the hop contributes 8.0 ms. On a separate 8 Mb/s link, 1000 such units arrive over 2 s. Each has 1200 B in total and 1000 B of unique payload. Throughput is $1000 \\times 1200 \\times 8 / 2 = 4{,}800{,}000$ bits/s, or 4.8 Mb/s. Goodput is $1000 \\times 1000 \\times 8 / 2 = 4{,}000{,}000$ bits/s, or 4.0 Mb/s.' }],
     practice: [
       ['The station uplink has 20 Mb/s of bottleneck capacity and a 50 ms round trip. What in-flight byte budget corresponds to that bandwidth-delay product?', '20 × 10⁶ bit/s × 0.050 s = 1,000,000 bits. Divide by 8 bit/B for 125,000 B, or 125 kB.'],
       ['A sender permits only one 1500 B record in flight before waiting for its acknowledgement. At 50 ms RTT, what is its window ceiling?', 'The 1500 B budget is 12,000 bits. Divide by 0.050 s for 240,000 bit/s, or 0.24 Mb/s, even if the link can carry more. A sliding window can permit more data in flight as earlier bytes are acknowledged.'],
@@ -74,8 +86,14 @@ The record is 43 ASCII bytes including its delimiter, or 43 × 8 = 344 applicati
     minutes: 13,
     prerequisites: ['latency-and-capacity'],
     lab: 'queue-and-service',
-    labPrompt: 'Raise bulk load to 10 Mb/s with the default 8 Mb/s link and 1 Mb/s alert stream. Select a 4 Mb queue and compare the first two seconds of backlog and drops.',
+    labPrompt: 'Bulk and alerts offer 11 Mb/s to an 8 Mb/s link. Keep the 4 Mb buffer, reset the clock and step through the first two seconds. Watch when the queue reaches its limit and work starts to drop. Then try a larger buffer.',
+    labOptions: { initialBulk: 10 },
     intuition: "If a link can send only eight megabits per second, a burst of eleven adds three megabits to its waiting queue each second until the queue fills. A larger queue gives more room for that burst but can leave each packet waiting longer.",
+    conceptFigures: {
+      'Balance arrival and service': 'buffer-size',
+      'Measure variation and loss separately': 'delay-variation',
+      'Relate feedback to queue health': 'rate-feedback',
+    },
     concepts: [
       ['Balance arrival and service', 'When offered rate $A$ in bits/s exceeds service capacity $C$ in bits/s, a queue can accumulate work at net rate $A-C$ while space remains. For a queue initially holding $Q$ bits with capacity $B$ bits, constant overload fills it after $T_{fill}=(B-Q)/(A-C)$ seconds. Once full, persistent excess must be dropped or held back elsewhere. **Congestion** describes load straining available service and can also create delays before any drop occurs.'],
       ['Measure variation and loss separately', '**Jitter** is a colloquial name for variation in packet delay. State the metric, such as a difference between the one-way delays of two selected packets. Specify which clocks, direction and sample selection are used. Over a window, an elementary loss fraction is $n_l/n_s$, with $n_l$ missing packets and $n_s$ sent, for $n_s>0$. State how late arrivals are treated. Reordering, path errors and capture loss complicate this estimate.'],

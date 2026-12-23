@@ -51,10 +51,7 @@ const curriculum = [
   },
 ];
 
-const executionLabs = () => import('./labs/ExecutionLabs.jsx');
-const memoryLabs = () => import('./labs/MemoryLabs.jsx');
-const systemLabs = () => import('./labs/SystemLabs.jsx');
-const lab = (title, load, name) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+const lab = (title, load) => ({ title, Component: lazy(load) });
 
 export default {
   id: 'computer-architecture',
@@ -85,14 +82,28 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    datapath: lab('Trace an instruction through the datapath', executionLabs, 'DatapathLab'),
-    pipeline: lab('Explore pipeline hazards and forwarding', executionLabs, 'PipelineHazardLab'),
-    branch: lab('Compare branch predictors', executionLabs, 'BranchPredictorLab'),
-    schedule: lab('Schedule a stream of instructions', executionLabs, 'ScheduleLab'),
-    cache: lab('Follow a cache access', memoryLabs, 'CacheHierarchyLab'),
-    memory: lab('Find the memory and compute ceilings', memoryLabs, 'MemoryRooflineLab'),
-    translate: lab('Walk a virtual address', memoryLabs, 'TranslationLab'),
-    coherence: lab('Track cache-line ownership', systemLabs, 'CoherenceLab'),
-    performance: lab('Compare performance, power and offload', systemLabs, 'PerformanceLab'),
+    integers: lab('Add two numbers in eight bits', () => import('./labs/IntegerLab.jsx')),
+    adder: lab('Watch a carry move through an adder', () => import('./labs/AdderLab.jsx')),
+    'clock-edge': lab('Find the fastest safe clock', () => import('./labs/ClockLab.jsx')),
+    'call-stack': lab('Follow a call inside a call', () => import('./labs/CallStackLab.jsx')),
+    encoding: lab('Build an instruction word', () => import('./labs/EncodingLab.jsx')),
+    datapath: lab('Trace an instruction through the datapath', () => import('./labs/DatapathLab.jsx')),
+    pipeline: lab('Step instructions through the pipeline', () => import('./labs/PipelineLab.jsx')),
+    branch: lab('Compare branch predictors', () => import('./labs/BranchLab.jsx')),
+    'issue-slots': lab('Fill the issue slots', () => import('./labs/IssueLab.jsx')),
+    schedule: lab('Schedule a stream of instructions', () => import('./labs/ScheduleLab.jsx')),
+    cache: lab('Follow a cache access', () => import('./labs/CacheLab.jsx')),
+    memory: lab('Open DRAM rows and find the roof', () => import('./labs/MemoryLab.jsx')),
+    translate: lab('Walk a virtual address', () => import('./labs/TranslationLab.jsx')),
+    'tlb-reach': lab('See how much memory the TLB covers', () => import('./labs/TlbReachLab.jsx')),
+    coherence: lab('Track the copies of a cache line', () => import('./labs/CoherenceLab.jsx')),
+    'counter-race': lab('Let two cores add to one counter', () => import('./labs/CounterRaceLab.jsx')),
+    'simd-lanes': lab('Fill the vector lanes', () => import('./labs/SimdLab.jsx')),
+    warps: lab('Keep the lanes of a GPU busy', () => import('./labs/WarpLab.jsx')),
+    offload: lab('Decide whether to offload', () => import('./labs/OffloadLab.jsx')),
+    power: lab('Compare energy at four clock rates', () => import('./labs/PowerLab.jsx')),
+    heat: lab('Stay below the temperature limit', () => import('./labs/ThermalLab.jsx')),
+    amdahl: lab('Speed up one part of a program', () => import('./labs/AmdahlLab.jsx')),
+    platforms: lab('Screen three platforms', () => import('./labs/PlatformLab.jsx')),
   },
 };

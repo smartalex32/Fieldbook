@@ -62,6 +62,15 @@ export function latencyComparison({
   };
 }
 
+// The cloud path in the order it happens: [name, start, end] in seconds. Empty without a finite wait.
+export function latencyPhases(options) {
+  const { wait, transmit, remote } = latencyComparison(options);
+  if (remote === null) return [];
+  let start = 0;
+  return [['wait', wait], ['send', transmit], ['travel', options.rttMs / 2000], ['compute', options.cloudMs / 1000], ['return', options.rttMs / 2000]]
+    .map(([name, seconds]) => [name, start, start += seconds]);
+}
+
 export function latencyCurve(options, maxKbps = 5000, steps = 50) {
   return Array.from({ length: steps }, (_, index) => {
     const linkKbps = maxKbps * (index + 1) / steps;
@@ -375,6 +384,30 @@ export function affineQuantize(values, bits = 8) {
   return { scale, zero, quantized, restored, maxError: Math.max(...errors), rms, bound: scale / 2 };
 }
 
+// Round one weight onto the steps found by affineQuantize.
+export function quantizeWeight(value, { scale, zero }, bits) {
+  const code = clamp(Math.round(value / scale) + zero, 0, 2 ** bits - 1);
+  return { code, restored: scale * (code - zero) };
+}
+
+// ---------------------------------------------------------------------------
+// Threshold: 1,000 labelled images grouped by score in tenths, matching the worked example.
+export const imageScores = {
+  smoke: [0, 0, 1, 1, 2, 2, 2, 4, 10, 18],
+  clear: [520, 230, 106, 54, 26, 12, 7, 3, 2, 0],
+};
+
+// `tenths` is the threshold multiplied by ten, so bins compare as whole numbers.
+export function thresholdCounts(tenths) {
+  if (!Number.isInteger(tenths) || tenths < 0 || tenths > 10) throw new RangeError('Choose a threshold from 0 to 1 in tenths.');
+  const above = bins => bins.slice(tenths).reduce((sum, count) => sum + count, 0);
+  const found = above(imageScores.smoke);
+  const falseAlerts = above(imageScores.clear);
+  const smoke = imageScores.smoke.reduce((sum, count) => sum + count, 0);
+  const alerts = found + falseAlerts;
+  return { smoke, found, missed: smoke - found, falseAlerts, alerts, recall: found / smoke, precision: alerts ? found / alerts : null };
+}
+
 // ---------------------------------------------------------------------------
 // Outage: one gateway spool with three priority classes.
 export const spoolClasses = {
@@ -476,12 +509,12 @@ export const mergeStrategies = {
   crdt: 'CRDT types with a domain rule',
 };
 
-function replay(replica, skewMinutes) {
+function replay(replica, skewMinutes, until = Infinity) {
   const state = { offset: baseRecord.offset, flags: new Set(baseRecord.flags), count: 0, stamps: {}, last: -Infinity, edits: 0 };
   const tags = new Map(baseRecord.flags.map(flag => [flag, new Set([`base:${flag}`])]));
   const removed = new Set();
   for (const [index, op] of partitionScript.entries()) {
-    if (op.replica !== replica) continue;
+    if (op.replica !== replica || op.minute > until) continue;
     const stamp = op.minute + (replica === 'gateway' ? skewMinutes : 0);
     state.edits += 1;
     state.last = Math.max(state.last, stamp);
@@ -505,6 +538,9 @@ function replay(replica, skewMinutes) {
   }
   return { ...state, tags, removed };
 }
+
+// One replica as it stands `minute` minutes after 08:00, before anything has crossed the link.
+export const replicaAt = (replica, minute) => replay(replica, 0, minute);
 
 export function reconcile({ strategy = 'crdt', skewMinutes = 0 } = {}) {
   if (!Object.hasOwn(mergeStrategies, strategy)) throw new RangeError('Choose a defined merge strategy.');

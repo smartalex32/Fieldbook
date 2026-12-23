@@ -35,7 +35,7 @@ export function Takeaway({ children }) {
   return <p className="system-takeaway">{children}</p>;
 }
 
-function useMeasuredWidth(fallback = 560) {
+export function useMeasuredWidth(fallback = 560) {
   const ref = useRef(null);
   const [width, setWidth] = useState(fallback);
   useLayoutEffect(() => {

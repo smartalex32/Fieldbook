@@ -4,10 +4,17 @@ import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import { catalog } from '../src/courses.js';
 import emb from '../src/courses/emb/course.js';
+import { diagrams } from '../src/courses/emb/content/diagrams.js';
+import { arbitrate } from '../src/courses/emb/labs/can-model.js';
+import { halfBuffers } from '../src/courses/emb/labs/dma-model.js';
+import { energyBudget } from '../src/courses/emb/labs/energy-model.js';
 import { gpioPwm, quantize } from '../src/courses/emb/labs/gpio-model.js';
 import { simulateInterrupts } from '../src/courses/emb/labs/interrupt-model.js';
+import { lockTrace } from '../src/courses/emb/labs/lock-model.js';
+import { clearingWrites, writeRegister } from '../src/courses/emb/labs/register-model.js';
 import { serialFrame } from '../src/courses/emb/labs/serial-model.js';
 import { analyseTasks, scheduleTasks, schedulerPresets } from '../src/courses/emb/labs/scheduler-model.js';
+import { watchdogRun } from '../src/courses/emb/labs/watchdog-model.js';
 
 const plan = readFileSync(new URL('../docs/embedded-real-time-systems-course-plan.md', import.meta.url), 'utf8');
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10);
@@ -54,13 +61,29 @@ test('emb publishes the preflight syllabus in prerequisite order with complete a
     if (lesson.lab) {
       assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
       labUses[lesson.lab] = (labUses[lesson.lab] ?? 0) + 1;
-    } else {
-      assert.equal(lesson.illustration, true);
     }
   }
-  assert.deepEqual(labUses, { 'gpio-adc-pwm': 2, 'interrupt-latency': 1, 'serial-bus': 1, 'real-time-scheduler': 2 });
+  assert.deepEqual(labUses, {
+    'register-write': 1, 'pin-and-adc': 1, 'timer-pwm': 1, 'interrupt-latency': 1, 'dma-halves': 1, 'serial-bus': 1,
+    'can-arbitration': 1, 'real-time-scheduler': 2, 'priority-inversion': 1, 'watchdog-window': 1, 'energy-budget': 1,
+  });
   assert.equal(course.assessments.size, 26);
   assert.equal(course.capstone.criteria.length, 6);
+});
+
+test('emb places every captioned figure beside a concept that exists', () => {
+  const [course] = indexCatalog([emb]).courses;
+  const used = [];
+  for (const lesson of course.lessons) {
+    const titles = lesson.concepts.map(concept => concept.title);
+    assert.ok(lesson.intuition && titles.includes(lesson.figureAfter), lesson.id);
+    used.push(lesson.id);
+    for (const [title, ids] of Object.entries(lesson.conceptFigures ?? {})) {
+      assert.ok(titles.includes(title), title);
+      used.push(...[ids].flat());
+    }
+  }
+  assert.deepEqual(used.toSorted(), Object.keys(diagrams).toSorted());
 });
 
 test('emb documents five live preparation routes for registry integration', () => {
@@ -272,4 +295,63 @@ test('emb teaches register bits, circuit paths, aliasing samples and release cou
   for (const row of ['| 8 |', '| 13 |', '| 16 |', '| 18 |']) assert.ok(wcet.lesson.examples[0].text.includes(row), row);
   assert.ok(wcet.lesson.examples[0].text.includes('4 releases x 2 ms = 8 ms'));
   assert.ok(emb.overview.prerequisites.some(item => item.label.includes('applied timing analysis')));
+});
+
+test('the register lab clears one flag only with the write that suits the register', () => {
+  const flags = 0b1100;
+  const after = (write, clearsOnOne) => writeRegister({ flags, written: clearingWrites[write](flags, 0b0100), clearsOnOne });
+  assert.deepEqual(['mask', 'and', 'or'].map(write => after(write, true)), [0b1000, 0b0100, 0b0000]);
+  assert.deepEqual(['mask', 'and', 'or'].map(write => after(write, false)), [0b0100, 0b1000, 0b1100]);
+});
+
+test('the DMA lab matches the lesson and counts samples replaced before the CPU finishes', () => {
+  const run = halfBuffers({ samples: 256, delay: 0, horizon: 12 });
+  close(run.fill, 2.56);
+  close(run.work, 2.1);
+  close(run.spare, 0.46);
+  assert.equal(run.overwritten, 0);
+  const late = halfBuffers({ samples: 256, delay: 0.6, horizon: 12 });
+  close(late.spare, -0.14);
+  assert.equal(late.overwritten, 14);
+  close(late.reads[0].to - late.reads[0].reuse, 0.14);
+  assert.equal(halfBuffers({ samples: 512, delay: 0.6, horizon: 12 }).overwritten, 0);
+  assert.equal(halfBuffers({ samples: 128, delay: 2, horizon: 12 }).overwritten, 128);
+});
+
+test('CAN arbitration stops the sender of the first recessive bit that is overruled', () => {
+  const { bits, decidedAt, winner } = arbitrate([0x120, 0x160]);
+  assert.equal(decidedAt, 6);
+  assert.equal(winner, 0);
+  assert.equal(parseInt(bits.map(({ bus }) => bus).join(''), 2), 0x120);
+  assert.deepEqual(bits.slice(5).map(({ sent }) => sent[1]), Array(6).fill(null));
+  assert.equal(arbitrate([0x7F0, 0x010]).winner, 1);
+  assert.deepEqual([arbitrate([0x100, 0x100]).winner, arbitrate([0x100, 0x100]).decidedAt], [null, null]);
+});
+
+test('priority inheritance takes the filter out of the sampler’s wait', () => {
+  assert.equal(lockTrace({ filterMs: 4, holdMs: 3, inheritance: false }).wait, 7);
+  assert.equal(lockTrace({ filterMs: 4, holdMs: 3, inheritance: true }).wait, 3);
+  assert.equal(lockTrace({ filterMs: 10, holdMs: 3, inheritance: true }).wait, 3);
+  const { spans, end } = lockTrace({ filterMs: 4, holdMs: 3, inheritance: true });
+  assert.deepEqual(spans.map(({ task, from, to }) => [task, from, to]), [['Logger', 0, 1], ['Logger', 1, 4], ['Sampler', 4, 5], ['Filter', 5, 9]]);
+  assert.equal(end, 9);
+});
+
+test('the watchdog notices a fault only when the refresh depends on progress', () => {
+  assert.deepEqual(watchdogRun({}), { refreshes: [90, 180, 270, 360], reset: null });
+  assert.equal(watchdogRun({ fault: 'valve' }).reset, null);
+  assert.deepEqual(watchdogRun({ fault: 'valve', refresher: 'supervisor' }).reset, { at: 120, reason: 'late' });
+  assert.deepEqual(watchdogRun({ fault: 'runaway' }).reset, { at: 20, reason: 'early' });
+  assert.equal(watchdogRun({ fault: 'runaway', windowed: false }).reset, null);
+  assert.equal(watchdogRun({ every: 70 }).reset, null);
+  assert.equal(watchdogRun({ every: 120 }).reset, null);
+  assert.deepEqual(watchdogRun({ every: 130 }).reset, { at: 120, reason: 'late' });
+});
+
+test('the energy lab reproduces the five-year budget in the lesson', () => {
+  const budget = energyBudget({ sleepMicroamps: 10, interval: 60, radioSeconds: 0.2, batteryAh: 12 });
+  close(budget.average, 229.95);
+  assert.equal(budget.needAh.toFixed(2), '10.08');
+  assert.ok(budget.years > 5);
+  assert.ok(energyBudget({ sleepMicroamps: 200, interval: 60, radioSeconds: 0.2, batteryAh: 12 }).years < 5);
 });

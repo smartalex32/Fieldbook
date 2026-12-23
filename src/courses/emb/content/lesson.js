@@ -23,6 +23,6 @@ export function lesson({
       questions: checks.map(item => question(item, lessonId)),
     },
     takeaways, sources: cite(sources),
-    illustration: !media.lab, ...media,
+    ...media,
   };
 }

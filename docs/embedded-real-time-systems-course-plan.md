@@ -18,37 +18,46 @@ These are preparation links, with the essentials introduced locally. The registr
 
 ## Outline and Batch 6 topic coverage
 
-All listed lesson IDs have the `emb-` prefix. Prerequisites are shorter IDs with the same prefix. A figure supports each lesson without a lab.
+All listed lesson IDs have the `emb-` prefix. Prerequisites are shorter IDs with the same prefix. Every lesson has figures, and eleven labs cover the ideas that change over time or with a setting.
 
 | Group / unit | Lesson ID suffix | Earlier preparation | Evidence and visual |
 | --- | --- | --- | --- |
 | Foundations / Processor and memory | architecture-mcu-mpu | Basic C/C++ and electricity | Select node and gateway architecture; hardware layouts |
-| | cpu-registers-mmio | architecture-mcu-mpu | Read side effects and safely write register fields; bus/register lanes |
-| | memory-flash-ram-nvm | cpu-registers-mmio | Trace startup initialisation and size RAM; flash-to-RAM flow |
-| Foundations / Signals and time | gpio-adc-dac | cpu-registers-mmio | Condition inputs, decode ADC and compare DAC output; lab 01 |
-| | timers-counters-pwm | gpio-adc-dac | Size timer prescaler, reload and compare; lab 01 with PWM settings |
-| Applied / Asynchronous acquisition | interrupts-polling-latency | timers-counters-pwm | Compare polling and NVIC dispatch; lab 02 |
-| | dma-zero-copy | interrupts-polling-latency, memory-flash-ram-nvm | Design and size ping-pong ownership; DMA timeline |
-| Applied / Buses and firmware | buses-uart-spi-i2c | gpio-adc-dac | Decode serial frames and bound wire time; lab 03 |
-| | can-bus-sensors-actuators | buses-uart-spi-i2c, timers-counters-pwm | Predict arbitration and trace sensor-to-actuator latency; bit diagram |
-| | bare-metal-firmware-arch | interrupts-polling-latency, buses-uart-spi-i2c | Implement bounded state-machine dispatch; event flow |
-| Advanced / Real-time execution | rtos-real-time-taxonomy | bare-metal-firmware-arch | Classify deadlines and select kernel primitives; utility timelines |
-| | scheduling-rm-edf | rtos-real-time-taxonomy | Apply RM/EDF under explicit assumptions; lab 04 |
-| | wcet-schedulability | scheduling-rm-edf | Calculate RTA and justify WCET input; lab 04 with three-task RTA preset |
-| | priority-inversion-jitter | wcet-schedulability | Trace inheritance/ceiling and account for jitter; lock timeline |
-| Advanced / Dependability and energy | watchdogs-fault-safety | bare-metal-firmware-arch, priority-inversion-jitter | Make recovery safe under reset and brownout; watchdog window |
-| | power-low-power-modes | watchdogs-fault-safety, timers-counters-pwm | Calculate five-year charge and check wake feasibility; current profile |
-| Advanced / Evidence and deployment | hil-sil-debugging | buses-uart-spi-i2c, watchdogs-fault-safety | Diagnose an overrun and distinguish evidence boundaries; SIL/HIL comparison |
-| | embedded-linux | rtos-real-time-taxonomy, hil-sil-debugging | Allocate timing responsibilities across a hybrid architecture; ownership diagram |
+| | cpu-registers-mmio | architecture-mcu-mpu | Read side effects and safely write register fields; register masks, address decoder, `register-write` lab |
+| | memory-flash-ram-nvm | cpu-registers-mmio | Trace startup initialisation and size RAM; startup copy, stack budget, heap gaps |
+| Foundations / Signals and time | gpio-adc-dac | cpu-registers-mmio | Condition inputs, decode ADC and compare DAC output; `pin-and-adc` lab |
+| | timers-counters-pwm | gpio-adc-dac | Size timer prescaler, reload and compare; `timer-pwm` lab |
+| Applied / Asynchronous acquisition | interrupts-polling-latency | timers-counters-pwm | Compare polling and NVIC dispatch; `interrupt-latency` lab |
+| | dma-zero-copy | interrupts-polling-latency, memory-flash-ram-nvm | Design and size ping-pong ownership; DMA path, cache figure, `dma-halves` lab |
+| Applied / Buses and firmware | buses-uart-spi-i2c | gpio-adc-dac | Decode serial frames and bound wire time; `serial-bus` lab |
+| | can-bus-sensors-actuators | buses-uart-spi-i2c, timers-counters-pwm | Predict arbitration and trace sensor-to-actuator latency; differential pair, `can-arbitration` lab |
+| | bare-metal-firmware-arch | interrupts-polling-latency, buses-uart-spi-i2c | Implement bounded state-machine dispatch; blocked loop, state machine, ring buffer |
+| Advanced / Real-time execution | rtos-real-time-taxonomy | bare-metal-firmware-arch | Classify deadlines and select kernel primitives; deadline values, job times, task states |
+| | scheduling-rm-edf | rtos-real-time-taxonomy | Apply RM/EDF under explicit assumptions; `real-time-scheduler` lab |
+| | wcet-schedulability | scheduling-rm-edf | Calculate RTA and justify WCET input; `real-time-scheduler` lab with response windows |
+| | priority-inversion-jitter | wcet-schedulability | Trace inheritance/ceiling and account for jitter; `priority-inversion` lab |
+| Advanced / Dependability and energy | watchdogs-fault-safety | bare-metal-firmware-arch, priority-inversion-jitter | Make recovery safe under reset and brownout; safe valve, fault tree, `watchdog-window` lab |
+| | power-low-power-modes | watchdogs-fault-safety, timers-counters-pwm | Calculate five-year charge and check wake feasibility; charge profile, seasonal balance, `energy-budget` lab |
+| Advanced / Evidence and deployment | hil-sil-debugging | buses-uart-spi-i2c, watchdogs-fault-safety | Diagnose an overrun and distinguish evidence boundaries; SIL/HIL comparison, marker trace |
+| | embedded-linux | rtos-real-time-taxonomy, hil-sil-debugging | Allocate timing responsibilities across a hybrid architecture; ownership diagram, delay sources, backlog |
 
 ## Labs and verification decisions
 
-| Preflight ID | Manifest ID | Learner variables | Deterministic acceptance |
-| --- | --- | --- | --- |
-| LAB-EMB-01 | `gpio-adc-pwm` | GPIO mode/output bits, ADC voltage and resolution, timer period/compare | 1.65 V at 12 bits yields exactly 2047 with the stipulated floor model. Exact half-duty for an even virtual period. The virtual ARR stores a period count; the STM32 register stores the inclusive terminal count. |
-| LAB-EMB-02 | `interrupt-latency` | Polling/interrupt mode, poll interval, two IRQ priorities, handler length, repeatable trigger | IRQ2 at cycle 40 preempts IRQ1 body immediately at higher urgency; IRQ2 first instruction is at cycle 52. Equal priority waits. Polling at 32 cycles misses the 8-cycle pulses. Fixed entry cost, omitted return and late-arrival details. |
-| LAB-EMB-03 | `serial-bus` | Byte, protocol, UART baud, SPI CPOL/CPHA, I²C address and ACK outcome | Active-low START while SCL high, explicit ninth clock, STOP after address NACK with zero data bytes. Single controller, write transaction, ideal edges. UART RX is an idle counterpart; SPI models an outgoing byte. |
-| LAB-EMB-04 | `real-time-scheduler` | Two presets, up to three editable task pairs, RM/EDF, time cursor | RM RTA passes at 0.7833 above 0.7798 (responses 1, 3, 6); RM misses at 0.9714 and EDF passes. Finite visual trace accompanies analytical checks. |
+| Preflight ID | Manifest ID | Opens with | Learner variables | Deterministic acceptance |
+| --- | --- | --- | --- | --- |
+| New | `register-write` | Write-one-to-clear register, flags 3 and 2 set, mask-only write | Kind of register, written value, flag to clear | From 0000 1100, mask only leaves 0000 1000 on the write-one-to-clear register. On an ordinary register only the AND with the flipped mask does. |
+| LAB-EMB-01 | `pin-and-adc` | Switch open, pull-up fitted, 1.65 V, 3 bits | Switch, pull-up, input voltage, 3 to 12 bits | The pin is undefined without a pull-up while released. 1.65 V at 12 bits yields exactly 2047 with the stipulated floor model. |
+| LAB-EMB-01 | `timer-pwm` | Period 40 counts, compare 10 | Period, compare, tick | 25% duty at the default, always low at 0, always high once compare reaches the period. The period is a count; the STM32 register stores one less. |
+| LAB-EMB-02 | `interrupt-latency` | Interrupts, priorities 3 and 1, 28-cycle handlers, pulses at 20 and 40 | Interrupt or polling, two priorities, handler length, second pulse, poll interval | Both pulses wait 12 cycles. Equal priority makes the second wait 32. Polling at 32 cycles misses both 8-cycle pulses. Return cost and late-arrival details are omitted. |
+| New | `dma-halves` | 256 samples per half, no start delay, 4 ms | CPU start delay, half size, time | A half fills in 2.56 ms and needs 2.1 ms of work. A 0.6 ms delay is 0.14 ms late and overwrites 14 samples in use. The CPU needs the whole half until it finishes. |
+| LAB-EMB-03 | `serial-bus` | UART, 0x96, 115,200 bit/s, all bits read | Byte, protocol, bit rate, SPI CPOL/CPHA, I²C address and answer, bit | Active-low START while SCL high, explicit ninth clock, STOP after address NACK with zero data bytes. Single controller, write transaction, ideal edges. |
+| New | `can-arbitration` | IDs 0x120 and 0x160, three bits sent | Both IDs, bit | 0x160 loses at bit 6 and falls silent. The bus carries 0x120 unchanged. Equal IDs are never separated. |
+| LAB-EMB-04 | `real-time-scheduler` | `policy-split` in the scheduling lesson; `rta-pass` with response windows in the WCET lesson | Three presets, up to three task pairs, RM/EDF, time | RM RTA passes at 0.7833 above 0.7798 (responses 1, 3, 6); RM misses at 0.9714 and EDF passes. Response windows appear only once they have been taught. |
+| New | `priority-inversion` | Filter 4 ms, logger 3 ms left, no inheritance | Inheritance, filter time, logger time | The sampler waits 7 ms without and 3 ms with inheritance. With inheritance the filter length has no effect on the wait. |
+| New | `watchdog-window` | Working program, timer interrupt refreshes every 90 ms, window on | Fault, refresher, refresh period, window | Allowed window 70 to 120 ms. A stopped valve check is hidden by the timer interrupt and caught by the supervisor at 120 ms. A runaway loop is caught at 20 ms only with the window. |
+| New | `energy-budget` | 10 µA sleep, 60 s, 200 ms of radio, 12 Ah usable | Sleep current, interval, radio time, usable charge | Average 229.95 µA, 10.08 Ah for five years. |
+
+The labs share one colour map, recorded in `src/courses/emb/figures/parts.jsx`, with the 70 lesson figures. Every lesson has at least three figures. Each figure sits beside the concept it explains and uses the lesson's own numbers. Captions are in `content/diagrams.js`.
 
 - **VER-B6-05** Liu and Layland's sufficient bound and implicit-deadline EDF utilization test use a preemptive uniprocessor, independent periodic tasks, no overhead, and deadlines equal to periods. Exact fixed-priority RTA uses the critical instant under these assumptions. Failed RTA reports the first iterate above the deadline, not an exact late response prediction. A successful finite trace alone proves no general theorem.
 - **VER-B6-06** WG14 N1570 §§5.1.2.3, 5.1.2.4, 6.7.3 and 7.17 distinguish observable volatile access, data races and atomics. Examples use volatile only for target-defined device accesses. Shared state uses ownership, a suitable RTOS handoff, or verified atomics. Interrupt masking, cache maintenance and memory barriers have distinct jobs.

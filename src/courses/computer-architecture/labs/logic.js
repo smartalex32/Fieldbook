@@ -61,3 +61,15 @@ export function alu(operation, a, b) {
     },
   };
 }
+
+/** One stored addition read as unsigned or signed numbers. `exact` is the true sum before the width cuts it off. */
+export function readAddition(a, b, signed, width = 8) {
+  const { result, flags } = alu('add', bitsOf(a, width), bitsOf(b, width));
+  const read = signed ? signedValueOf : valueOf;
+  const left = read(bitsOf(a, width));
+  const right = read(bitsOf(b, width));
+  return {
+    left, right, exact: left + right, stored: read(result), pattern: valueOf(result),
+    carryOut: flags.carry, wraps: Boolean(signed ? flags.overflow : flags.carry),
+  };
+}

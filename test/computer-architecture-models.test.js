@@ -4,16 +4,23 @@ import { readFileSync } from 'node:fs';
 import course from '../src/courses/computer-architecture/course.js';
 import { catalog } from '../src/courses.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
-import { alu, bitsOf, fullAdder, rippleDelay, signedValueOf, valueOf } from '../src/courses/computer-architecture/labs/logic.js';
+import { alu, bitsOf, fullAdder, readAddition, rippleDelay, signedValueOf, valueOf } from '../src/courses/computer-architecture/labs/logic.js';
 import { assemble, averageInstructionDelay, decode, encode, hex, pathDelay, programFor, run, singleCycleClock } from '../src/courses/computer-architecture/labs/rv32.js';
-import { grid, idealCycles, resolutionModes, runWorkload, simulate as pipeline, workloads } from '../src/courses/computer-architecture/labs/pipeline.js';
-import { addedBranchCpi, patterns, predictors, runPredictor } from '../src/courses/computer-architecture/labs/branch.js';
-import { programs, schedule } from '../src/courses/computer-architecture/labs/schedule.js';
-import { amat, associativities, multilevelAmat, simulate as cache, traces } from '../src/courses/computer-architecture/labs/cache.js';
-import { bytesInFlight, evaluate, intensityAt, roofline, ridgePoint } from '../src/courses/computer-architecture/labs/memory.js';
-import { runPattern } from '../src/courses/computer-architecture/labs/translate.js';
-import { applyLayout, invariantHolds, run as coherence, scenarios } from '../src/courses/computer-architecture/labs/coherence.js';
-import { amdahl, amdahlLimit, breakEvenWork, cpuTime, fastestWithin, junctionTemperature, offload, operatingPoints, sustainablePower, taskEnergy } from '../src/courses/computer-architecture/labs/performance.js';
+import { grid, idealCycles, resolutionModes, runIndependent, runWorkload, simulate as pipeline, stageView, workloads } from '../src/courses/computer-architecture/labs/pipeline.js';
+import { addedBranchCpi, historyBefore, patterns, predictors, runPredictor, tableAfter } from '../src/courses/computer-architecture/labs/branch.js';
+import { dependences, programs, schedule, stateAt, waitReason } from '../src/courses/computer-architecture/labs/schedule.js';
+import { traceCalls } from '../src/courses/computer-architecture/labs/calls.js';
+import { clockTiming, gigahertz } from '../src/courses/computer-architecture/labs/clock.js';
+import { encodeFields, formats } from '../src/courses/computer-architecture/labs/encoding.js';
+import { diagrams } from '../src/courses/computer-architecture/content/diagrams.js';
+import { amat, associativities, multilevelAmat, placements, simulate as cache, traces } from '../src/courses/computer-architecture/labs/cache.js';
+import { bytesInFlight, evaluate, intensityAt, missFractions, presets, roofline, ridgePoint, rowRequests } from '../src/courses/computer-architecture/labs/memory.js';
+import { runPattern, tlbSlots } from '../src/courses/computer-architecture/labs/translate.js';
+import { applyLayout, invariantHolds, run as coherence, scenarios, wordTrace } from '../src/courses/computer-architecture/labs/coherence.js';
+import { amdahl, amdahlLimit, breakEvenWork, cpuTime, fastestWithin, junctionTemperature, offload, operatingPoints, screenPlatforms, sustainablePower, taskEnergy } from '../src/courses/computer-architecture/labs/performance.js';
+import { race } from '../src/courses/computer-architecture/labs/race.js';
+import { vectorise } from '../src/courses/computer-architecture/labs/simd.js';
+import { busyShare, divergence, warpsNeeded, warpTimeline } from '../src/courses/computer-architecture/labs/warps.js';
 
 function close(actual, expected) {
   assert.ok(Math.abs(actual - expected) < 1e-8, `Expected ${actual} to equal ${expected}`);
@@ -27,11 +34,12 @@ test('the standalone course indexes with backward preparation, working course li
   assert.equal(course.curriculum.length, 5);
   assert.equal(units.length, 10);
   assert.equal(lessons.length, 41);
-  assert.equal(labLessons.length, 16);
+  assert.equal(labLessons.length, 26);
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 8);
   assert.equal(assessments.size, 19);
-  assert.equal(course.overview.minutes, 828);
-  assert.equal(new Set(lessons.flatMap(lesson => lesson.figureId ?? [])).size, 11);
+  assert.equal(course.overview.minutes, 848);
+  const figures = lessons.flatMap(lesson => [lesson.id, ...Object.values(lesson.conceptFigures).flat()]);
+  assert.deepEqual(new Set(figures), new Set(Object.keys(diagrams)));
   assert.deepEqual(new Set(labLessons.map(lesson => lesson.lab)), new Set(Object.keys(course.labs)));
   const section = readFileSync(new URL('../docs/computer-architecture-course-plan.md', import.meta.url), 'utf8')
     .split('## Outline')[1].split('## Labs')[0];
@@ -316,4 +324,170 @@ test('power, thermals, offload and Amdahl match worked examples and limiting cas
   assert.equal(unified.copy, 0);
   close(unified.accelerator, 0.02002);
   assert.equal(breakEvenWork({ ...parameters, bytesPerOperation: 0.5 }), Infinity);
+});
+
+test('one stored addition reads differently as signed and unsigned', () => {
+  assert.deepEqual(readAddition(100, 100, true), { left: 100, right: 100, exact: 200, stored: -56, pattern: 200, carryOut: 0, wraps: true });
+  assert.equal(readAddition(100, 100, false).wraps, false);
+  assert.deepEqual(readAddition(200, 100, false), { left: 200, right: 100, exact: 300, stored: 44, pattern: 44, carryOut: 1, wraps: true });
+  assert.equal(readAddition(-1 & 255, 1, true).wraps, false);
+});
+
+test('the clock lab reproduces the worked critical path', () => {
+  const timing = clockTiming({ period: 440, paths: [160, 380] });
+  assert.deepEqual(timing, { arrivals: [200, 420], deadline: 420, shortest: 440, slack: 0, late: [false, false] });
+  assert.deepEqual(clockTiming({ period: 400, paths: [160, 380] }).late, [false, true]);
+  assert.equal(clockTiming({ period: 440, paths: [80, 380] }).shortest, 440);
+  close(gigahertz(500), 2);
+});
+
+test('a nested call returns to main only when ra is saved', () => {
+  const saved = traceCalls(true).states;
+  assert.equal(saved.at(-1).a0, 24);
+  assert.equal(saved.at(-1).sp, saved[0].sp);
+  assert.ok(saved.some(({ pc, ra }) => pc === 8 && ra === 8));
+  const lost = traceCalls(false).states;
+  assert.ok(lost.every(({ pc }) => pc !== 8));
+  assert.equal(lost.at(-1).pc, lost.at(-1).ra);
+});
+
+test('encoded fields join to the instruction word and keep the source registers in place', () => {
+  assert.equal(encodeFields({ op: 'add', rd: 3, rs1: 1, rs2: 2, imm: 0 }).word, 0x002081B3);
+  assert.equal(encodeFields({ op: 'sw', rd: 0, rs1: 6, rs2: 5, imm: 8 }).word, 0x00532423);
+  for (const [op, { fields }] of Object.entries(formats)) {
+    const instruction = { op, rd: 3, rs1: 6, rs2: 5, imm: -8 };
+    const encoded = encodeFields(instruction);
+    assert.equal(parseInt(encoded.fields.map(({ bits }) => bits).join(''), 2), encoded.word);
+    assert.equal(fields.find(({ name }) => name === 'rs1').high, 19);
+    for (const { immediate, bits } of encoded.fields) if (immediate) immediate.forEach((bit, i) => assert.equal(Number(bits[i]), (instruction.imm >>> bit) & 1));
+  }
+});
+
+test('the stage view agrees with the space-time table in every cycle', () => {
+  assert.equal(runIndependent(8).total, 12);
+  assert.deepEqual(stageView(runIndependent(5), 5).map(({ index }) => index), [4, 3, 2, 1, 0]);
+  assert.deepEqual(stageView(runIndependent(5), 3).map(({ state }) => state), ['IF', 'ID', 'EX', 'FILLING', 'FILLING']);
+  assert.equal(stageView(runWorkload('loaduse'), 5)[2].state, 'BUBBLE');
+  assert.deepEqual(stageView(runWorkload('loop'), 7).slice(0, 3).map(({ state }) => state), ['FLUSH', 'FLUSH', 'FLUSH']);
+  for (const workload of Object.keys(workloads)) for (const resolution of Object.keys(resolutionModes)) for (const forwarding of [false, true]) {
+    const result = runWorkload(workload, { forwarding, resolution });
+    for (let cycle = 1; cycle <= result.total; cycle++) {
+      const active = grid(result).cells.filter(({ map }) => map.has(cycle)).length;
+      const drawn = stageView(result, cycle).filter(({ index }) => index !== undefined).length;
+      assert.equal(drawn, active, `${workload} ${resolution} ${forwarding} cycle ${cycle}`);
+    }
+  }
+});
+
+test('the predictor table and history match the states used by each step', () => {
+  for (const kind of ['onebit', 'twobit', 'gshare']) for (const { events } of Object.values(patterns)) {
+    const { steps } = runPredictor(kind, events);
+    steps.forEach((step, i) => assert.equal(tableAfter(kind, steps.slice(0, i))[step.entry], step.before));
+  }
+  assert.deepEqual(historyBefore(patterns.nested.events, 5), [1, 0]);
+  assert.deepEqual(historyBefore(patterns.nested.events, 0), [0, 0]);
+});
+
+test('schedule states and wait reasons explain each cycle', () => {
+  const stream = programs.hide.make(12);
+  const inOrder = { width: 4, window: 16, inOrder: true };
+  const result = schedule(stream, inOrder);
+  assert.deepEqual(stream.map((_, i) => stateAt(result, i, 6, 16)), ['running', ...Array(6).fill('waiting')]);
+  assert.deepEqual(waitReason(stream, result, 1, 6, inOrder), { kind: 'value', by: 0, reg: 'r1' });
+  assert.deepEqual(waitReason(stream, result, 2, 6, inOrder), { kind: 'order', by: 1 });
+  const reuse = programs.reuse.make(12);
+  const unnamed = { width: 4, window: 16, renaming: false };
+  assert.equal(waitReason(reuse, schedule(reuse, unnamed), 2, 6, unnamed).kind, 'name');
+  assert.equal(stateAt(schedule(stream, { width: 4, window: 2 }), 6, 6, 2), 'outside');
+  assert.equal(dependences(programs.diamond.make()).longest, 3);
+  assert.equal(schedule(programs.diamond.make(), { width: 4, window: 16 }).cycles, 3);
+});
+
+test('cache and TLB drawings hold exactly what the simulated accesses need', () => {
+  for (const { make } of Object.values(traces)) for (const ways of Object.keys(associativities)) for (const policy of ['lru', 'fifo']) {
+    const result = cache({ trace: make(), ways, policy });
+    placements(result).forEach(({ lines, way }, i, all) => {
+      const { tag, setIndex, hit, evicted } = result.records[i];
+      const before = i ? all[i - 1].lines[setIndex] : lines[setIndex].map(() => null);
+      assert.equal(lines[setIndex][way], tag);
+      assert.equal(before.includes(tag), hit);
+      if (!hit) assert.equal(before[way], evicted);
+    });
+  }
+  const favourite = policy => cache({ trace: traces.favourite.make(), ways: '2', policy }).hitRate;
+  assert.ok(favourite('lru') > favourite('fifo'));
+  for (const capacity of [1, 4, 8]) for (const pattern of ['thrash', 'faults', 'withinPage']) {
+    const result = runPattern(pattern, capacity);
+    tlbSlots(result, capacity).forEach(({ slots }, i, all) => {
+      const { vpn1, vpn0, tlbHit } = result.accesses[i];
+      assert.equal(i > 0 && all[i - 1].slots.includes(vpn1 * 1024 + vpn0), tlbHit);
+      assert.equal(slots.length, capacity);
+    });
+  }
+  assert.equal(tlbSlots(runPattern('thrash', 4), 4)[6].evicted, 2);
+});
+
+test('DRAM requests and TLB reach follow the stated times', () => {
+  assert.deepEqual(rowRequests('stream4k').map(({ ns }) => ns), [20, 20, 20, 20, 90, 20, 20, 20]);
+  assert.ok(rowRequests('random4k').every(({ ns }) => ns === 90));
+  assert.ok(rowRequests('huge2m').every(({ ns }) => ns === 50));
+  for (const [id, { pageBytes, pattern }] of Object.entries(presets)) assert.deepEqual(missFractions(id), missFractions({ pageBytes, pattern }));
+});
+
+test('coherence words keep every write, and memory lags behind a modified copy', () => {
+  for (const { ops } of Object.values(scenarios)) for (const layout of ['same', 'padded']) {
+    const trace = applyLayout(ops, layout);
+    const result = coherence(trace);
+    const counts = new Map();
+    wordTrace(trace, result).forEach(({ copies, memory, cancelled, writeback }, i) => {
+      const { core, kind, line, word } = trace[i];
+      const key = `${line} ${word}`;
+      if (kind === 'write') counts.set(key, (counts.get(key) ?? 0) + 1);
+      assert.equal(copies[line][core][word], [42, 7][word] + (counts.get(key) ?? 0));
+      for (const index of cancelled) assert.equal(copies[line][index], null);
+      copies.forEach((row, l) => row.forEach((copy, c) => {
+        assert.equal(copy === null, result.steps[i].states[l][c] === 'I');
+        if (copy && result.steps[i].states[l][c] !== 'M') assert.deepEqual(copy, memory[l]);
+      }));
+      if (writeback !== null) assert.notEqual(writeback, core);
+    });
+  }
+});
+
+test('two increments are lost only when both cores load before either stores', () => {
+  assert.deepEqual([0, 1, 2, 3].map(delay => race({ method: 'plain', delay }).counter), [43, 43, 44, 44]);
+  for (const delay of [0, 1, 2, 3]) assert.equal(race({ method: 'retry', delay }).counter, 44);
+  assert.equal(race({ method: 'retry' }).steps.filter(({ failed }) => failed).length, 1);
+  assert.equal(race({ method: 'atomic' }).steps.length, 2);
+});
+
+test('vector rows, tails and masks add every needed value once', () => {
+  assert.equal(vectorise({ elements: 1003, lanes: 8 }).issued, 126);
+  assert.equal(vectorise({ elements: 1003, lanes: 8, tail: 'scalar' }).issued, 128);
+  assert.equal(vectorise({ elements: 35, lanes: 8 }).speedup, 7);
+  assert.equal(vectorise({ elements: 32, lanes: 8, every: 2 }).laneUse, 0.5);
+  for (const elements of [1, 7, 16, 35]) for (const lanes of [4, 8, 16]) for (const tail of ['mask', 'scalar']) for (const every of [1, 2]) {
+    const { rows, scalar, useful } = vectorise({ elements, lanes, tail, every });
+    assert.equal(rows.flatMap(({ cells }) => cells).filter(cell => cell === 'work').length + scalar.length, useful);
+    assert.equal(useful, Math.ceil(elements / every));
+  }
+});
+
+test('divergence and warp switching reproduce the GPU lesson', () => {
+  const mixed = { share: 16, lengthA: 12, lengthB: 8 };
+  assert.deepEqual([divergence(mixed).steps, divergence(mixed).laneUse], [40, 0.5]);
+  assert.deepEqual([divergence({ ...mixed, sorted: true }).steps, divergence({ ...mixed, sorted: true }).laneUse], [20, 1]);
+  assert.equal(divergence({ ...mixed, share: 0 }).laneUse, 1);
+  assert.equal(warpsNeeded(400, 20), 21);
+  close(busyShare({ warps: 8, work: 20, latency: 400 }), 8 / 21);
+  const spans = warpTimeline({ warps: 8, work: 20, latency: 400, until: 840 });
+  close(spans.reduce((sum, { start, end }) => sum + end - start, 0) / 840, 8 / 21);
+  assert.ok(spans.every(({ start }, i) => i === 0 || start >= spans[i - 1].end));
+});
+
+test('the platform screen agrees with the worked decision and its reversal', () => {
+  const ceilings = intensity => screenPlatforms(intensity, 135).map(({ ceiling }) => ceiling);
+  assert.deepEqual(ceilings(12), [120, 144, 60]);
+  assert.deepEqual(ceilings(4), [100, 48, 60]);
+  assert.deepEqual(screenPlatforms(12, 135).map(({ passes }) => passes), [false, true, false]);
 });
