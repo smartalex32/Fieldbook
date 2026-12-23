@@ -274,7 +274,8 @@ export function BudgetBars({ label, bars, limit, max, unit, limitLabel, limitTag
   const position = value => left + (right - left) * Math.max(0, value) / scale.domain[1];
   const top = limit === undefined ? 14 : 30;
   // On narrow stages a value that does not fit beside its name takes its own line above the bar.
-  const stacked = bars.map(({ name }, index) => inline && name.length * 7.4 + texts[index].length * valueCharWidth + 20 > width - left);
+  // Some systems round each character up to a whole pixel, so allow 8 rather than the measured 7.5.
+  const stacked = bars.map(({ name }, index) => inline && (name.length + texts[index].length) * 8 + 20 > width - left);
   const rowHeights = bars.map((_, index) => (brackets.some(item => item.row === index) ? 74 : 54) + (stacked[index] ? 16 : 0));
   const rowTops = rowHeights.map((_, index) => top + rowHeights.slice(0, index).reduce((sum, value) => sum + value, 0));
   const axisY = top + rowHeights.reduce((sum, value) => sum + value, 0) + 2;

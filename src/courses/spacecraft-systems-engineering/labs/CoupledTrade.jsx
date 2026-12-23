@@ -47,7 +47,7 @@ function ResourceMargins({ checks, binding }) {
         return <g key={check.key}>
           {isBinding && <rect x={2} y={rowTop - 2} width={width - 4} height={rowH - 4} rx="6"
             fill={tone.amber} fillOpacity="0.12" stroke={tone.amber} strokeWidth="1.2" />}
-          <HaloLabel x={left} y={rowTop + 13} anchor="start" size={12.5} weight={650} fill={tone.ink}
+          <HaloLabel x={left} y={rowTop + 13} anchor="start" size={width < 300 ? 11.5 : 12.5} weight={650} fill={tone.ink}
             halo={isBinding ? 'transparent' : tone.plot} strokeWidth={isBinding ? 0 : 3.5}>
             {check.label + (isBinding ? ' · binding' : '')}
           </HaloLabel>
