@@ -87,4 +87,5 @@ These are fixed, and three browser tests cover the lab behaviour. The review als
 - Type checking, the production build and whitespace checks passed. The Node suite passed 1,039 tests, with 3 skipped because they need a database.
 - The full Playwright run passed 1,203 of 1,204 tests. The remaining test, in Engineering Process, timed out while opening the course menu at 320 px. An earlier full run had one similar timeout in Antenna Engineering. Both tests then passed all 32 repeated runs. This branch does not change either course or the menu.
 - The earlier full run also found that a first version of the word-breaking rule widened the landing page. The rule now applies to lesson pages only, and the landing tests pass.
+- The first run on GitHub failed in one of four browser groups. The walk through Computer Architecture passed the 30-second limit on the slower machines, and a Networking check acted before every drawing had loaded. The shared test now waits for all drawings of a lesson and sets its limit by the number of lessons.
 - Other browser engines were not tested.

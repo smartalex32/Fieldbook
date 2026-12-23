@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
+import { expectLessonFigures } from './fixtures/course-experience.js';
 import { labelProblems } from './fixtures/label-problems.js';
 
 const domain = catalog.domains.find(item => item.courses.some(course => course.id === 'computer-networking'));
@@ -47,6 +48,7 @@ test.describe('Computer Systems & Networks at the narrowest phone width', () => 
         await test.step(lesson.title, async () => {
           await page.goto('/' + courseHref(course, lesson));
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+          if (figure) await expectLessonFigures(page, lesson);
           if (figure) await expect(page.locator('.static-illustration > svg').first()).toBeVisible();
           await page.evaluate(() => document.fonts.ready);
           if (lesson.lab) {
