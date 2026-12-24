@@ -708,6 +708,17 @@ export function spectrogram(samples, { fftLength = 512, sampleRate = SPECTROGRAM
   return { frames, binSpacing: sampleRate / fftLength, frameDuration: fftLength / sampleRate, hopDuration: hop / sampleRate };
 }
 
+/** One frame as [frequency, level] points from `bottom` to `top`. The level at each edge lies on the line between the bins on either side of it. */
+export function spectrumBetween(bins, { binSpacing, mixer = 0, bottom, top }) {
+  const levelAt = frequency => {
+    const place = Math.max(0, Math.min(bins.length - 1, (frequency - mixer) / binSpacing));
+    const below = Math.floor(place);
+    return bins[below] + (place - below) * (bins[Math.min(bins.length - 1, below + 1)] - bins[below]);
+  };
+  const inside = Array.from(bins, (level, bin) => [mixer + bin * binSpacing, level]).filter(([frequency]) => frequency > bottom && frequency < top);
+  return [[bottom, levelAt(bottom)], ...inside, [top, levelAt(top)]];
+}
+
 /** Peak-to-median ratio (dB) for a tonal near `frequency`, using bins within [low, high] Hz. */
 export function tonalSnr({ frames, binSpacing }, frequency, low = 20, high = 1900) {
   const target = Math.round(frequency / binSpacing);

@@ -16,7 +16,7 @@ import {
   hydrophoneRecord, impedance, lblFix, lineArrayPattern, mackenzieSoundSpeed, maximumTvu,
   monostaticDoppler, multipathDelay, oneWayReceivedFrequency, phaseDifference, planeWaveIntensity,
   profileSummary, pulseRangeResolution, rangeFromEchoTime, rayFan, rayleighReflection, rayPresets,
-  reduceSounding, shadowHeight, sonarBudget, soundPressureLevel, sourceLevelFromPower, spectrogram,
+  reduceSounding, shadowHeight, sonarBudget, soundPressureLevel, sourceLevelFromPower, spectrogram, spectrumBetween,
   sphereTargetStrength, swathReconstruction, tonalSnr, traceProfileRay, traceRay, transmissionLoss, tvuBudget, usblFix,
   wavelength, withinMackenzieRange,
 } from '../src/courses/sonar-underwater-acoustics/labs/models.js';
@@ -282,6 +282,20 @@ test('short-time spectra locate a known tone and handle absent displayed bins', 
     assert.ok(sign * (peak - 6000) > 2 * view.binSpacing);
     near(peak, beacon.observation(frame.time).received, view.binSpacing);
   }
+});
+
+test('one spectrogram frame always reaches both edges of its chart', () => {
+  // With a 16 ms window only the 6000 Hz bin lies inside the passing boat's chart.
+  const beacon = dopplerRecord({ mode: 'passive', frequencyHz: 6000, speed: 8, noiseRms: 0.3 });
+  for (const fftLength of [64, 128, 256, 512, 1024]) {
+    const { frames, binSpacing } = spectrogram(beacon.samples, { fftLength, sampleRate: beacon.sampleRate });
+    const line = spectrumBetween(frames[0].bins, { binSpacing, mixer: beacon.mixer, bottom: 5940, top: 6060 });
+    assert.equal(line[0][0], 5940);
+    assert.equal(line.at(-1)[0], 6060);
+    assert.ok(line.length >= 3 && line.every(([frequency, level], k) => Number.isFinite(level) && (!k || frequency > line[k - 1][0])));
+  }
+  assert.deepEqual(spectrumBetween([0, 10, 30], { binSpacing: 10, mixer: 100, bottom: 105, top: 115 }), [[105, 5], [110, 10], [115, 20]]);
+  assert.deepEqual(spectrumBetween([0, 10, 30], { binSpacing: 10, bottom: 0, top: 20 }), [[0, 0], [10, 10], [20, 30]]);
 });
 
 test('survey geometry recovers a flat bed, reference positions and current components', () => {

@@ -149,7 +149,7 @@ const refraction = lesson({
   conceptFigures: { 'Keep one angle convention': ['wavefronts-turn', 'ray-turns-back'], 'Add distance and time through each layer': 'triangle-in-each-layer' },
   lab: 'ray-paths',
   labPrompt: 'Start with the summer thermocline and the source at 5 m. Every ray is bent down and meets the bed. Choose the constant sound speed. The rays are straight again, and three of the seven never meet the bed. Return to summer and lower the source to 30 m, into the cool water. Two of the seven now stay clear of the bed.',
-  labModelNote: 'Speed changes only with depth. Real water also changes along the path, and sound leaks a little way into the shaded blocks.',
+  labModelNote: 'Speed changes only with depth. Real water also changes along the path, and sound can bend a little way into places that no ray reaches.',
   
   
   concepts: [

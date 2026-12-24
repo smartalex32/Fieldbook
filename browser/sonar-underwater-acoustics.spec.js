@@ -110,9 +110,12 @@ test('echo, spectrum and survey labs reach the results named in their prompts', 
   await set('Assumed sound speed', 1450);
   await expect(metric('Reported depth')).toHaveText('19.36 m');
 
-  ({ metric, set, choose } = await openLab(page, 'correlation-doppler-and-multipath'));
+  ({ metric, set, choose, lab } = await openLab(page, 'correlation-doppler-and-multipath'));
   await expect(metric('Expected shift')).toHaveText('+400.0 Hz');
   await choose('Recording', 'doppler-passive');
+  // Even the coarsest window draws the record across the whole chart.
+  await set('Window length', 0);
+  await expect(lab.locator('.lab-stage-plot').last().locator('path[stroke-linecap="round"]')).toHaveCount(1);
   await expect(metric('Motion along the path')).toHaveText(/closing$/);
   await set('Moment to inspect', 3);
   await expect(metric('Motion along the path')).toHaveText(/opening$/);

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { c, Colorbar, ControlGroup, Curve, Drawing, FigurePlot, Guide, interpolatePalette, inUnit, Key, Lab, Legend, Metrics, PlotStage, Raster, Select, show, signed, Slider, StagePair, tone } from './LabParts.jsx';
-import { dopplerRecord, hydrophoneRecord, spectrogram, SPECTROGRAM_RATE, SPECTROGRAM_SECONDS, tonalSnr } from './models.js';
+import { dopplerRecord, hydrophoneRecord, spectrogram, spectrumBetween, SPECTROGRAM_RATE, SPECTROGRAM_SECONDS, tonalSnr } from './models.js';
 
 const palette = [[12, 24, 48], [32, 76, 112], [96, 132, 126], [186, 178, 108], [248, 231, 116]];
 const scenes = [['harbour', 'Harbour: two steady tones and a burst'], ['marine-life', 'Bay: rising calls and a faint tone'], ['doppler-passive', 'Boat that sends a 6 kHz tone, passing by'], ['doppler-active', 'Echo from a moving target']];
@@ -46,7 +46,7 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
     return interpolatePalette(palette, Math.max(0, Math.min(1, (level - weakest) / (strongest - weakest))));
   }, [frames, top, bottom, doppler, low, high, record, binSpacing]);
   const contrast = doppler ? null : tonalSnr(analysis, 150, low, high);
-  const spectrum = Array.from(selected.bins, (level, bin) => [record.mixer + bin * binSpacing, Math.max(-40, Math.min(40, level))]).filter(([frequency]) => frequency >= bottom && frequency <= top);
+  const spectrum = spectrumBetween(selected.bins, { binSpacing, mixer: record.mixer, bottom, top }).map(([frequency, level]) => [frequency, Math.max(-40, Math.min(40, level))]);
   const name = frequency => active ? show(frequency / 1000, 1) : show(frequency, 0);
   const height = frequency => 100 * (top - frequency) / (top - bottom);
   const strip = { display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 10px', fontSize: 14, fontWeight: 600 };
@@ -65,7 +65,7 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
       <PlotStage formula="One moment" status={`at ${show(selected.time, 2, 's')}`}><Drawing height={300} maxWidth={440} label={`Power at each frequency at ${show(selected.time, 2)} seconds. The bins are ${show(binSpacing, 1)} hertz apart.`}>{width => <FigurePlot x={50} y={32} w={width - 74} h={214} xDomain={[bottom, top]} yDomain={[-40, 40]} xTicks={[bottom, (bottom + top) / 2, top].map(f => [f, name(f)])} yTicks={[-40, 0, 40]} xLabel={active ? 'Frequency (kHz)' : 'Frequency (Hz)'} yLabel="Relative power (dB)">{(px, py) => <>
         {doppler ? <><Guide d={`M${px(carrier)} ${py(-40)}V${py(40)}`} color={c.ink} /><Guide d={`M${px(seen.received)} ${py(-40)}V${py(40)}`} color={tone.derived} dash="2 4" width={2.6} /></>
           : [low, high].map(edge => <Guide key={edge} d={`M${px(edge)} ${py(-40)}V${py(40)}`} color={tone.limit} width={2} />)}
-        {spectrum.length > 1 && <Curve points={spectrum} px={px} py={py} tone={tone.echo} width={2} />}</>}</FigurePlot>}</Drawing><Key><Legend items={doppler ? [['record', tone.echo], ['sent, dashed', c.ink], ['expected, dotted', tone.derived]] : [['record', tone.echo], ['band edges, dashed', tone.limit]]} /></Key></PlotStage>
+        <Curve points={spectrum} px={px} py={py} tone={tone.echo} width={2} /></>}</FigurePlot>}</Drawing><Key><Legend items={doppler ? [['record', tone.echo], ['sent, dashed', c.ink], ['expected, dotted', tone.derived]] : [['record', tone.echo], ['band edges, dashed', tone.limit]]} /></Key></PlotStage>
     </StagePair>
     <Select name="Recording" value={scene} onChange={setScene} options={scenes} />
     <ControlGroup title="Analysis"><Slider name="Window length" min={0} max={windows.length - 1} value={windowIndex} onChange={setWindowIndex} format={index => show(1000 * windows[index] / SPECTROGRAM_RATE, 0, 'ms')} />
