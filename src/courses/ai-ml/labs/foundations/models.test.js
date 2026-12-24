@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  boostingRun, circleClassifier, mixtureHistory, moonClassifier, principalProjection, trainSvm,
-} from './classical-models.js';
-import {
-  calibration, compressField, densityObjectives, optimizerTrajectories, polynomialStudy, ridgePath, sensorField,
+  batchGradients, calibration, compressField, densityObjectives, optimizerTrajectories, polynomialStudy,
+  rankingPairs, ridgePath, ridgeResamples, sensorField, tripLoss,
 } from './foundation-models.js';
+import { inspect, machines } from './inspection.js';
+import { bootstrapAccuracies, conformalRadius, winnerStudy } from './selection-models.js';
 
 function near(actual, expected, tolerance = 1e-8) {
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' differs from ' + expected);
@@ -61,35 +61,74 @@ test('quadratic gradient descent loses stability above its eigenvalue bound', ()
   assert.ok(adam.losses.at(-1) < adam.losses[0]);
 });
 
-test('classical lab datasets distinguish overfit from held-out performance', () => {
+test('more flexible polynomials lower bias, and more readings lower their variance', () => {
   assert.ok(polynomialStudy(3, 20).testMse < polynomialStudy(1, 20).testMse);
   assert.ok(polynomialStudy(12, 150).variance < polynomialStudy(12, 20).variance);
-  const shallow = circleClassifier(3, 5);
-  const deep = circleClassifier(12, 1);
-  assert.ok(deep.leaves > shallow.leaves);
-  assert.ok(deep.trainAccuracy > shallow.trainAccuracy);
-  assert.ok(deep.testAccuracy < shallow.testAccuracy);
-  const { history } = boostingRun(0.15, 2);
-  assert.ok(history[19].testMse < history[0].testMse);
+  const study = polynomialStudy(3, 20);
+  assert.equal(study.fits.length, 12);
+  assert.ok(study.bias < polynomialStudy(1, 20).bias);
 });
 
-test('the radial-basis SVM satisfies the dual constraint and scores a symmetric two-point case', () => {
-  const simple = trainSvm([{ x: [-1, 0], y: -1 }, { x: [1, 0], y: 1 }], 2, 1);
-  assert.equal(simple.supports.length, 2);
-  near(simple.supports.reduce((sum, row) => sum + row.alpha * row.y, 0), 0);
-  near(simple.score([0, 0]), 0);
-  assert.ok(simple.score([1, 0]) > 0);
-  assert.ok(moonClassifier(1, 1).testAccuracy > moonClassifier(0.1, 0.05).testAccuracy);
+test('the trip example reproduces the losses and likelihoods in the lesson', () => {
+  near(tripLoss(0.75).average, 0.562, 0.0005);
+  near(tripLoss(0.75).excess, 0);
+  near(tripLoss(0.5).excess, 0.131, 0.0005);
+  near(tripLoss(0.75).likelihood, 0.1055, 0.00005);
+  near(tripLoss(0.5).likelihood, 0.0625);
 });
 
-test('mixture EM increases likelihood and PCA exchanges projected and residual variance', () => {
-  const { history, parameters } = mixtureHistory(3, false);
-  assert.equal(parameters, 17);
-  assert.ok(history.every((entry, i) => i === 0 || entry.likelihood >= history[i - 1].likelihood - 1e-7));
-  assert.ok(history[15].bic < mixtureHistory(2, false).history[15].bic);
-  near(principalProjection(0).variance, 3.25);
-  near(principalProjection(30).variance, 4);
-  near(principalProjection(30).reconstructionMse, 1);
-  near(principalProjection(120).variance, 1);
-  near(principalProjection(120).reconstructionMse, 4);
+test('correlated predictors spread the refitted weights and a ridge penalty gathers them', () => {
+  const spread = points => {
+    const middle = points.reduce((sum, [w1]) => sum + w1, 0) / points.length;
+    return Math.sqrt(points.reduce((sum, [w1]) => sum + (w1 - middle) ** 2, 0) / points.length);
+  };
+  const correlated = ridgeResamples(0.98, 0);
+  assert.equal(correlated.length, 30);
+  assert.ok(spread(correlated) > 2 * spread(ridgeResamples(0, 0)));
+  assert.ok(spread(ridgeResamples(0.98, 0.5)) < spread(correlated) / 2);
+});
+
+test('the ten cases give 20 correctly ordered pairs out of 24', () => {
+  const { positives, negatives, wins } = rankingPairs();
+  assert.deepEqual([positives.length, negatives.length], [4, 6]);
+  assert.equal(wins.flat().filter(Boolean).length, 20);
+  const { cases, bins } = calibration(0.5, 1);
+  assert.equal(cases.filter(item => item.flagged).length, 5);
+  assert.equal(bins.reduce((sum, bin) => sum + (bin?.count ?? 0), 0), 10);
+});
+
+test('larger mini-batches scatter less around the full gradient', () => {
+  const scatter = size => {
+    const { full, batches } = batchGradients(size, 60);
+    return batches.reduce((sum, [a, b]) => sum + Math.hypot(a - full[0], b - full[1]), 0) / batches.length;
+  };
+  assert.ok(scatter(64) < scatter(4) / 2.5);
+});
+
+test('the inspection list compares both rankings at the same capacity', () => {
+  assert.equal(machines.filter(machine => machine.failed).length, 3);
+  assert.deepEqual(inspect('vibration', 3).caught, 1);
+  assert.deepEqual(inspect('model', 3).caught, 2);
+  assert.deepEqual(inspect('leak', 3).caught, 3);
+  assert.equal(inspect('vibration', 8).missed, 0);
+});
+
+test('picking the best of many equal models inflates its validation score', () => {
+  const one = winnerStudy(1, 50);
+  const many = winnerStudy(40, 50);
+  near(one.averageWinner, 0.8, 0.01);
+  near(many.averageFresh, 0.8, 0.015);
+  assert.ok(many.averageWinner > 0.88);
+  assert.ok(winnerStudy(40, 400).averageWinner < many.averageWinner - 0.03);
+  assert.equal(many.scores.length, 40);
+  assert.equal(many.scores[many.winner], Math.max(...many.scores));
+});
+
+test('conformal ranks and bootstrap intervals match the lesson', () => {
+  const residuals = Array.from({ length: 19 }, (_, i) => i + 1);
+  assert.equal(conformalRadius(residuals, 0.1), 18);
+  assert.equal(conformalRadius([1, 2], 0.1), Infinity);
+  const sorted = bootstrapAccuracies(882, 1000, 1000).toSorted((a, b) => a - b);
+  near(sorted[25], 0.862, 0.005);
+  near(sorted[974], 0.902, 0.005);
 });

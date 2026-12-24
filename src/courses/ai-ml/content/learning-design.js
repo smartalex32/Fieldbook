@@ -126,9 +126,9 @@ export const mlCapstone = {
 
 const foundationExplanations = {
   'foundations-sup-framing': [
-    'Choose what will be scored and when. In the inspection example, each machine gets one score at the beginning of the shift, using readings available then. The label records whether that machine develops a fault during the next hour. Post-outcome leakage occurs when training accidentally uses data that arrives after the prediction.',
-    'Write down how readings become model inputs. A preprocessing pipeline applies the same rules to training, evaluation and live data. Learn any replacement values for missing readings on the training set, then reuse them on later data.',
-    'Begin with a baseline such as ranking machines by current vibration. Evaluate the baseline and the candidate model on the same held-out shifts, using the same inspection capacity. A useful model earns its complexity by improving the evidence relevant to the inspection decision.',
+    'A **model** is a rule worked out from past examples. Each example has input readings, called **features**, and a known outcome, called the **label**. The trained model turns new readings into a score.\n\nChoose what will be scored and when. In the inspection example, each machine gets one score at the beginning of the shift, using readings available then. The label records whether that machine develops a fault during the next hour.\n\nTraining can accidentally use data that arrives after the prediction. This is called **post-outcome leakage**. The model then looks good on old records and fails in use, because the leaked information does not exist yet.',
+    'Write down how readings become model inputs. A preprocessing pipeline applies the same rules to training, evaluation and live data.\n\nSuppose one machine has no temperature reading. You could fill the gap with the middle value, or median, of the training readings. Work out that median once from the training set, then reuse the same number on later data.\n\nA supplier name must also become a number. One choice is the supplier’s past defect rate. With only 2 parts, both defective, the raw rate is 1.00. Adding 20 imaginary parts at the overall rate of 0.05 gives (2 + 1) / (2 + 20) = 0.136, which is easier to believe.',
+    'Begin with a baseline such as ranking machines by current vibration. Evaluate the baseline and the candidate model on the same held-out shifts, using the same inspection capacity.\n\nTwo counts help here. **Precision** is the share of inspected machines that really had a fault. **Recall** is the share of all faults that were found. Plain accuracy can mislead. If 50 of 1,000 parts are defective, calling every part good is 95% accurate and finds no defects at all.\n\nAnother common score, the **area under the receiver operating characteristic curve** (AUROC), looks only at the ranking. It is the chance that a random faulty machine is ranked above a random healthy one. Guessing gives 0.5 and a perfect ranking gives 1. A later lesson explains it in full.\n\nA useful model earns its complexity by improving the evidence relevant to the inspection decision.',
   ],
   'foundations-math-vectors': [
     String.raw`A feature table has one row per observation and one column per input. Start with two scaled sensor features measured in two trials. Both features are dimensionless after scaling.
@@ -138,16 +138,47 @@ const foundationExplanations = {
 | 1 | 3 | 0 |
 | 2 | 0 | 1 |
 
-The matrix $M$ has shape $2\times2$ (trials by features). A new column of model weights with shape $2\times1$ gives $M w$ of shape $2\times1$, one weighted result per trial. With weights $(2,1)$, the first row gives $3(2)+0(1)=6$ and the second gives $0(2)+1(1)=1$. [Review small matrix products](#course/applied-engineering-mathematics/matrix-models).`,
-    String.raw`Rank counts independent directions in the table. The two columns above point in perpendicular directions. Their lengths, 3 and 1, are this table’s singular values. A rank-one approximation keeps the stronger vibration direction and reconstructs the rows as (3, 0) and (0, 0). The residual table has one nonzero entry of 1, so its squared error summed over all four entries is $1^2=1$. Relative error is the residual length divided by the original table length, or $1/\sqrt{3^2+1^2}\approx31.6\%$. Keeping both directions restores the original exactly.`,
-    String.raw`Take a separate one-row prediction with input $x=3$, weight $w=2$, bias $b=1$, and target $y=5$. Follow every edge forward: $z=wx+b=7$, then residual $r=z-y=2$, then loss $L=r^2/2=2$.
+Say vibration matters twice as much as temperature, so the weights are 2 and 1. For each trial, multiply each reading by its weight and add. Trial 1 gives 3 × 2 + 0 × 1 = 6. Trial 2 gives 0 × 2 + 1 × 1 = 1.
 
-Reverse-mode differentiation follows the same edges backward. The slope of loss with respect to residual is $dL/dr=r=2$. The next local slope is $dr/dz=1$, so $dL/dz=2\times1=2$. The branch into the weight has $dz/dw=x=3$, giving $dL/dw=2\times3=6$. The bias branch has $dz/db=1$, giving $dL/db=2\times1=2$. The positive signs mean a small decrease in either parameter lowers the loss locally. [Review derivatives and local rates](#course/applied-engineering-mathematics/rates-and-derivatives).`,
+A table of numbers like this is called a **matrix**. The matrix $M$ has shape $2\times2$ (trials by features). A new column of model weights with shape $2\times1$ gives $M w$ of shape $2\times1$, one weighted result per trial. The results here are 6 and 1. [Review small matrix products](#course/applied-engineering-mathematics/matrix-models).`,
+    String.raw`**Rank** counts how many independent directions a table has. If one column were always twice another, it would add no new direction. The two columns above point in perpendicular directions, so the rank is 2.
+
+The lengths of the columns, 3 and 1, measure how strong each direction is. Because these columns are perpendicular, their lengths are also the table’s **singular values**.
+
+To store less, keep only the stronger direction. This is a rank-one approximation. It keeps vibration and rebuilds the rows as (3, 0) and (0, 0). One entry is wrong by 1, so the squared error added over all four entries is $1^2=1$.
+
+Relative error is the residual length divided by the original table length, or $1/\sqrt{3^2+1^2}\approx31.6\%$. Keeping both directions restores the original exactly.`,
+    String.raw`Training needs to know which way to nudge each weight. A slope answers that. It says how much the loss changes when a number changes a little.
+
+Take a separate one-row prediction with input $x=3$, weight $w=2$, bias $b=1$, and target $y=5$. Follow every edge forward: $z=wx+b=7$, then residual $r=z-y=2$, then loss $L=r^2/2=2$.
+
+Reverse-mode differentiation follows the same edges backward. At each edge, multiply by the local slope:
+
+* The slope of loss with respect to the residual is $dL/dr=r=2$.
+* The next local slope is $dr/dz=1$, so $dL/dz=2\times1=2$.
+* The branch into the weight has $dz/dw=x=3$, giving $dL/dw=2\times3=6$.
+* The bias branch has $dz/db=1$, giving $dL/db=2\times1=2$.
+
+As a check, raise the weight from 2 to 2.01. The prediction becomes 7.03 and the loss about 2.06, a rise of 0.06 for a change of 0.01. That is a slope of 6.
+
+The positive signs mean a small decrease in either parameter lowers the loss locally. [Review derivatives and local rates](#course/applied-engineering-mathematics/rates-and-derivatives).`,
   ],
   'foundations-math-prob': [
-    String.raw`A sensor either trips or stays normal. In four trial runs it trips three times. Treat the trials as independent and compare candidate models that assign trip probability 0.75 and 0.50. Each candidate assigns the remaining probability to normal. Conditional probabilities let you make the distribution depend on conditions, such as which sensor type is installed. [Review conditional probability](#course/probability-statistics-data-analysis/conditional-probability).`,
-    String.raw`Log loss is the negative natural log of the probability assigned to what actually happened. With probabilities 0.75 for trip and 0.25 for normal, a trip costs $-\ln(0.75)\approx0.288$ nats and a normal run costs $-\ln(0.25)\approx1.386$. The average of three trips and one normal is $(3\times0.288+1.386)/4\approx0.562$ nats. This is cross-entropy of the observed proportions under the candidate probabilities. With a 0.50/0.50 model the average is $-\ln(0.5)\approx0.693$. If you score the observed proportions using those same proportions as predictions, the average is their entropy. Subtracting that entropy from cross-entropy gives forward KL, about $0.693-0.562=0.131$ nats for the 0.50/0.50 model.`,
-    String.raw`Likelihood multiplies probabilities for the observed sequence. With three trips and one normal, the 0.75 model gives $0.75^3(0.25)\approx0.1055$ and the 0.50 model gives $0.50^4=0.0625$. The larger likelihood belongs to the same candidate as the smaller average log loss, since taking negative logs turns the product into a sum. To choose by maximum a posteriori (MAP), multiply by the candidate prior probabilities before comparing. If earlier tests give prior probabilities 0.25 and 0.75 respectively, the products are about 0.0264 and 0.0469. The 0.50 model now wins. The optional Gaussian derivation uses the same comparison of likelihood and prior with continuous parameters.`,
+    String.raw`A sensor either trips or stays normal. In four trial runs it trips three times. Treat the trials as independent and compare candidate models that assign trip probability 0.75 and 0.50. Each candidate assigns the remaining probability to normal.
+
+A **conditional probability** is a share counted inside one group. If type A sensors tripped in 3 of 6 runs, the chance of a trip given type A is 3/6. Conditional probabilities let you make the distribution depend on conditions, such as which sensor type is installed. [Review conditional probability](#course/probability-statistics-data-analysis/conditional-probability).`,
+    String.raw`A good forecast gives a high probability to what really happens. **Log loss** is a penalty for surprise. It is the negative natural logarithm of the probability given to the actual outcome. An outcome that was certain costs 0, and an unlikely one costs a lot. The units are called **nats** when the logarithm is natural.
+
+With probabilities 0.75 for trip and 0.25 for normal, a trip costs $-\ln(0.75)\approx0.288$ nats and a normal run costs $-\ln(0.25)\approx1.386$.
+
+The average of three trips and one normal is $(3\times0.288+1.386)/4\approx0.562$ nats. This average is the **cross-entropy** of the observed proportions under the candidate probabilities. With a 0.50/0.50 model the average is $-\ln(0.5)\approx0.693$.
+
+Some loss is unavoidable, because the runs themselves vary. If the forecast equals the observed proportions, the average loss is as low as it can be. That lowest value is the **entropy**, 0.562 here. The extra loss from using a different forecast is the **Kullback–Leibler (KL) divergence**. In the direction used here, called forward KL, it is about $0.693-0.562=0.131$ nats for the 0.50/0.50 model.`,
+    String.raw`**Likelihood** asks how probable the record you saw would be under each candidate. Multiply the probabilities of the individual runs. Choosing the candidate with the highest likelihood is called **maximum likelihood estimation** (MLE).
+
+With three trips and one normal, the 0.75 model gives $0.75^3(0.25)\approx0.1055$ and the 0.50 model gives $0.50^4=0.0625$. The larger likelihood belongs to the same candidate as the smaller average log loss, since taking negative logs turns the product into a sum.
+
+Sometimes you already have a reason to trust one candidate more. A **prior** probability records that belief. To choose by **maximum a posteriori** (MAP), multiply by the candidate prior probabilities before comparing. If earlier tests give prior probabilities 0.25 and 0.75 respectively, the products are about 0.0264 and 0.0469. The 0.50 model now wins. The optional Gaussian derivation uses the same comparison of likelihood and prior with continuous parameters.`,
   ],
 };
 
@@ -191,7 +222,7 @@ The rule chooses A and B. One of two inspections finds a fault and one of the tw
     ...lesson,
     minutes: 28,
     ...(lesson.id === 'foundations-math-vectors' ? {
-      labPrompt: 'Start with noise at zero and set rank to 1. Predict the relative error from the singular values 10 and 3 using the same discarded-length over original-length calculation as the table above. Then retain both directions and compare.',
+      labPrompt: 'Set the noise to zero and keep one pattern. Predict the relative error first, using the strengths 10 and 3 and the same sum as in the small table above. Then keep both patterns. Finally, add noise and see how much of it each extra pattern brings back.',
     } : {
       questions: [
         { prompt: 'Two independent observations are one trip and one normal. Which candidate trip probability, 0.8 or 0.5, gives higher likelihood?', answer: 'The likelihoods are 0.8 × 0.2 = 0.16 and 0.5 × 0.5 = 0.25. The 0.5 candidate gives higher likelihood.' },

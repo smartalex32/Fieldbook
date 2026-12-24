@@ -1,0 +1,11 @@
+.genai-lab .lab-segmented button,
+.genai-lab .lab-chip-toggle,
+.genai-lab .button {
+  min-block-size: 2.75rem;
+}
+
+.genai-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

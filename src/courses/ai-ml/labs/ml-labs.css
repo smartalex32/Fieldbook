@@ -1,0 +1,13 @@
+.ml-lab p.ml-lab-message.ml-lab-message {
+  margin-block: 0 0.75rem;
+  font-weight: 550;
+}
+
+.ml-lab .lab-metrics dd {
+  overflow-wrap: anywhere;
+}
+
+/* Keeps a slider's value clear of the name of the next slider. */
+.ml-lab .lab-control-group-body {
+  column-gap: 1.75rem;
+}

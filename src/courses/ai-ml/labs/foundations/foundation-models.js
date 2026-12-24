@@ -102,38 +102,72 @@ export function densityObjectives(mu, sigma, leftWeight) {
   return { ...totals, values };
 }
 
+/** Average log loss, in nats, when each trip is given probability `q`. The entropy part is the floor no `q` can beat. */
+export function tripLoss(q, trips = 3, runs = 4) {
+  const share = trips / runs;
+  const score = (p, predicted) => (p === 0 ? 0 : -p * Math.log(predicted));
+  const average = score(share, q) + score(1 - share, 1 - q);
+  const entropy = score(share, share) + score(1 - share, 1 - share);
+  return { average, entropy, excess: average - entropy, likelihood: q ** trips * (1 - q) ** (runs - trips) };
+}
+
 export const ridgePenalties = [0, 0.001, 0.01, 0.05, 0.1, 0.5, 1, 2];
 const ridgeRandom = random(1391);
 const predictorInputs = Array.from({ length: 240 }, () => [
   gaussian(ridgeRandom), gaussian(ridgeRandom), gaussian(ridgeRandom),
 ]);
 
-export function ridgePath(correlation) {
-  const predictorRows = predictorInputs.map(([x1, z, noise]) => {
+function predictorSample(rows, correlation) {
+  return rows.map(([x1, z, noise]) => {
     const x2 = correlation * x1 + Math.sqrt(1 - correlation * correlation) * z;
     return { x1, x2, y: 2 * x1 - 1.5 * x2 + noise };
   });
-  const rawTrain = predictorRows.slice(0, 40);
-  const test = predictorRows.slice(40);
-  const centerX = mean(rawTrain.map(row => row.x1));
-  const centerZ = mean(rawTrain.map(row => row.x2));
-  const centerY = mean(rawTrain.map(row => row.y));
-  const train = rawTrain.map(row => ({ x1: row.x1 - centerX, x2: row.x2 - centerZ, y: row.y - centerY }));
-  const a = mean(train.map(row => row.x1 * row.x1));
-  const b = mean(train.map(row => row.x1 * row.x2));
-  const c = mean(train.map(row => row.x2 * row.x2));
-  const u = mean(train.map(row => row.x1 * row.y));
-  const v = mean(train.map(row => row.x2 * row.y));
+}
+
+// Second moments of the centred training rows. They fix the shape of the squared-error surface.
+function ridgeMoments(rows) {
+  const centerX = mean(rows.map(row => row.x1));
+  const centerZ = mean(rows.map(row => row.x2));
+  const centerY = mean(rows.map(row => row.y));
+  const average = product => mean(rows.map(row => product(row.x1 - centerX, row.x2 - centerZ, row.y - centerY)));
+  return {
+    centerX, centerZ, centerY,
+    a: average((x1) => x1 * x1), b: average((x1, x2) => x1 * x2), c: average((x1, x2) => x2 * x2),
+    u: average((x1, _, y) => x1 * y), v: average((_, x2, y) => x2 * y),
+  };
+}
+
+function solveRidge({ a, b, c, u, v }, penalty) {
+  const aReg = a + penalty;
+  const cReg = c + penalty;
+  const determinant = aReg * cReg - b * b;
+  return { w1: (cReg * u - b * v) / determinant, w2: (aReg * v - b * u) / determinant, curvature: [aReg, b, cReg] };
+}
+
+export function ridgePath(correlation) {
+  const rows = predictorSample(predictorInputs, correlation);
+  const train = rows.slice(0, 40);
+  const test = rows.slice(40);
+  const moments = ridgeMoments(train);
   return ridgePenalties.map(penalty => {
-    const aReg = a + penalty;
-    const cReg = c + penalty;
-    const determinant = aReg * cReg - b * b;
-    const w1 = (cReg * u - b * v) / determinant;
-    const w2 = (aReg * v - b * u) / determinant;
-    const [largest, smallest] = covarianceEigenvalues([aReg, b, cReg]);
-    const intercept = centerY - w1 * centerX - w2 * centerZ;
-    const mse = rows => mean(rows.map(row => (intercept + w1 * row.x1 + w2 * row.x2 - row.y) ** 2));
-    return { w1, w2, condition: largest / smallest, train: mse(rawTrain), test: mse(test) };
+    const { w1, w2, curvature } = solveRidge(moments, penalty);
+    const [largest, smallest] = covarianceEigenvalues(curvature);
+    const intercept = moments.centerY - w1 * moments.centerX - w2 * moments.centerZ;
+    const mse = group => mean(group.map(row => (intercept + w1 * row.x1 + w2 * row.x2 - row.y) ** 2));
+    return { w1, w2, curvature, condition: largest / smallest, train: mse(train), test: mse(test) };
+  });
+}
+
+const resampleRandom = random(6067);
+const resampleInputs = Array.from({ length: 30 }, () => Array.from({ length: 40 }, () => [
+  gaussian(resampleRandom), gaussian(resampleRandom), gaussian(resampleRandom),
+]));
+
+/** Weight pairs fitted to 30 fresh samples of 40 readings each. */
+export function ridgeResamples(correlation, penalty) {
+  return resampleInputs.map(rows => {
+    const { w1, w2 } = solveRidge(ridgeMoments(predictorSample(rows, correlation)), penalty);
+    return [w1, w2];
   });
 }
 
@@ -164,6 +198,9 @@ export function calibration(threshold, temperature) {
     return sum + Math.abs(bin.reduce((difference, [p, actual]) => difference + p - actual, 0));
   }, 0) / probabilities.length;
   return {
+    cases: probabilities.map((probability, i) => ({ probability, positive: labels[i] === 1, flagged: probability >= threshold })),
+    bins: bins.map(bin => bin.length === 0 ? null
+      : { count: bin.length, predicted: mean(bin.map(([p]) => p)), observed: mean(bin.map(([, actual]) => actual)) }),
     curve, precision, recall, auroc, bce, ece, truePositive,
     falsePositive: chosen.length - truePositive, falseNegative: positives - truePositive,
     trueNegative: labels.length - positives - chosen.length + truePositive,
@@ -236,12 +273,36 @@ export function polynomialStudy(degree, size) {
     train,
     truth: polynomialGrid.map((x, i) => [x, polynomialTruth[i]]),
     fitted: polynomialGrid.map((x, i) => [x, fit[i]]),
-    lower: polynomialGrid.map((x, i) => [x, averages[i] - Math.sqrt(variances[i])]),
-    upper: polynomialGrid.map((x, i) => [x, averages[i] + Math.sqrt(variances[i])]),
     trainMse: mean(train.map(([x, y]) => (predict(x) - y) ** 2)),
     testMse: mean(fit.map((value, i) => (value - polynomialTest[i]) ** 2)),
     bias: mean(averages.map((value, i) => (value - polynomialTruth[i]) ** 2)),
     variance: mean(variances),
     noise: 0.25 ** 2,
+    fits: allFits.slice(0, 12).map(values => polynomialGrid.map((x, i) => [x, values[i]])),
+  };
+}
+
+/** Every ordering of a positive case with a negative one, and whether the model scored the positive higher. */
+export function rankingPairs() {
+  const scored = logits.map((logit, i) => ({ logit, positive: labels[i] === 1 }));
+  const positives = scored.filter(item => item.positive);
+  const negatives = scored.filter(item => !item.positive);
+  return { positives, negatives, wins: positives.map(high => negatives.map(low => high.logit > low.logit)) };
+}
+
+const batchRandom = random(3307);
+const batchRows = Array.from({ length: 512 }, () => {
+  const x = [gaussian(batchRandom), gaussian(batchRandom)];
+  return { x, y: x[0] - 0.4 * x[1] + 0.8 * gaussian(batchRandom) };
+});
+
+/** Squared-error gradient at zero weights, from all rows and from `draws` random mini-batches. */
+export function batchGradients(size, draws) {
+  const uniform = random(8941);
+  const gradient = rows => [0, 1].map(j => mean(rows.map(row => -row.y * row.x[j])));
+  return {
+    full: gradient(batchRows),
+    batches: Array.from({ length: draws }, () =>
+      gradient(Array.from({ length: size }, () => batchRows[Math.floor(uniform() * batchRows.length)]))),
   };
 }

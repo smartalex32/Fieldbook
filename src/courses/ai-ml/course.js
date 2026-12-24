@@ -10,6 +10,7 @@ import { aiMlEquationNotation } from './content/equation-notation.js';
 import {
   designEntryLesson, foundationsAssessment, mathTransition, mlCapstone, policyTransition, preferenceTransition,
 } from './content/learning-design.js';
+import { figurePlaces } from './content/figure-places.js';
 import labs from './labs/registry.js';
 
 const curriculum = [foundations, classicalAdvanced, deepLearning, generativeAi, rlProduction].map(group => ({
@@ -32,7 +33,9 @@ units.get('math-framing').assessment = mathTransition;
 units.get('adaptation-alignment').assessment = preferenceTransition;
 units.get('reinforcement-learning').assessment = policyTransition;
 for (const group of curriculum) {
-  for (const unit of group.units) unit.lessons = unit.lessons.map(designEntryLesson);
+  for (const unit of group.units) {
+    unit.lessons = unit.lessons.map(lesson => ({ ...designEntryLesson(lesson), ...figurePlaces[lesson.id] }));
+  }
 }
 
 export default {

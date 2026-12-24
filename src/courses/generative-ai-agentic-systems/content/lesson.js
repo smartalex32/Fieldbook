@@ -5,15 +5,14 @@ export function item(id, lessonId, prompt, choices, correct, explanation) {
 }
 
 export function lesson({
-  sourceKeys, concepts, worked, practice, questions = [practice], check, prerequisites = [], figureAfter, ...content
+  sourceKeys, concepts, worked, practice, questions = [practice], check, prerequisites = [], ...content
 }) {
   return {
     ...content,
     minutes: 22,
     markdown: true,
+    illustration: Boolean(content.figureAfter),
     prerequisites,
-    illustration: Boolean(figureAfter),
-    figureAfter,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: worked[0], text: worked[1] }],
     questions: questions.map(([prompt, answer]) => ({ prompt, answer })),

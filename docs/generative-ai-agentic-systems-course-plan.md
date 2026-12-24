@@ -87,38 +87,38 @@ Use pinned editions for protocol examples. Rolling product pages below were insp
 
 | Unit | Lesson ID and outcome | Requires | Media |
 | --- | --- | --- | --- |
-| Model behaviour | `generative-models` Choose classification, generation or a conventional lookup, and distinguish modalities and diffusion. | Entry preparation | Figure |
-| | `tokens-and-context` Explain how segmentation changes token count and how IDs map to vectors. | generative-models | Token lab |
-| | `causal-attention` Compute a masked attention row and identify what position information contributes. | tokens-and-context | Attention lab |
-| | `sampling-and-reasoning` Compare temperature, top-k and nucleus sampling on a next-token distribution. | causal-attention | Sampling lab |
-| Inference resources | `weights-and-training` Estimate weight bytes and choose prompting, supervised or parameter-efficient adaptation for a task. | sampling-and-reasoning | None |
-| | `kv-cache` Estimate weights plus key/value storage for concurrent sequences. | causal-attention, weights-and-training | Memory lab |
-| | `inference-serving` Interpret time to first token, decode time and throughput under load. | kv-cache | Figure |
+| Model behaviour | `generative-models` Choose classification, generation or a conventional lookup, and distinguish modalities and diffusion. | Entry preparation | 4 figures |
+| | `tokens-and-context` Explain how segmentation changes token count and how IDs map to vectors. | generative-models | 3 figures, Token lab |
+| | `causal-attention` Compute a masked attention row and identify what position information contributes. | tokens-and-context | 4 figures, Attention lab |
+| | `sampling-and-reasoning` Compare temperature, top-k and nucleus sampling on a next-token distribution. | causal-attention | 3 figures, Sampling lab |
+| Inference resources | `weights-and-training` Estimate weight bytes and choose prompting, supervised or parameter-efficient adaptation for a task. | sampling-and-reasoning | 6 figures, Weight-fitting lab |
+| | `kv-cache` Estimate weights plus key/value storage for concurrent sequences. | causal-attention, weights-and-training | 4 figures, Memory lab |
+| | `inference-serving` Interpret time to first token, decode time and throughput under load. | kv-cache | 4 figures, Batching lab |
 
 ### Applied · ship a grounded answer within explicit budgets
 
 | Unit | Lesson ID and outcome | Requires | Media |
 | --- | --- | --- | --- |
-| Runtime and context | `runtime-adapters` Route between an offline fixture, local service and hosted adapter by policy. | inference-serving | None |
-| | `prompts-and-schemas` Validate a structured response and its business constraints. | runtime-adapters | None |
-| | `context-and-memory` Allocate prompt space and retain authoritative state beyond one request. | tokens-and-context, prompts-and-schemas | Budget lab |
-| Retrieval | `retrieval-indexes` Design versioned chunks with useful search and provenance fields. | context-and-memory | Figure |
-| | `ranking-and-retrieval` Compare cosine, lexical ordering, fusion, reranking and retrieval metrics. | retrieval-indexes | Retrieval lab |
-| | `grounded-answers` Verify a citation against returned evidence or abstain. | ranking-and-retrieval, prompts-and-schemas | None |
+| Runtime and context | `runtime-adapters` Route between an offline fixture, local service and hosted adapter by policy. | inference-serving | 4 figures |
+| | `prompts-and-schemas` Validate a structured response and its business constraints. | runtime-adapters | 3 figures, Reply-check lab |
+| | `context-and-memory` Allocate prompt space and retain authoritative state beyond one request. | tokens-and-context, prompts-and-schemas | 3 figures, Budget lab |
+| Retrieval | `retrieval-indexes` Design versioned chunks with useful search and provenance fields. | context-and-memory | 4 figures, Chunking lab |
+| | `ranking-and-retrieval` Compare cosine, lexical ordering, fusion, reranking and retrieval metrics. | retrieval-indexes | 5 figures, Retrieval lab |
+| | `grounded-answers` Verify a citation against returned evidence or abstain. | ranking-and-retrieval, prompts-and-schemas | 3 figures, Claim lab |
 
 ### Advanced · govern and evaluate tool-enabled systems
 
 | Unit | Lesson ID and outcome | Requires | Media |
 | --- | --- | --- | --- |
-| Bounded execution | `workflow-spectrum` Allocate actions to fixed code, assistant or constrained agent. | grounded-answers | None |
-| | `tool-contracts` Validate and authorise a proposed tool call. | workflow-spectrum | None |
-| | `bounded-loops` Trace a capped read-only loop with approval, checkpoint and retry. | tool-contracts | Tool lab and figure |
-| Composed systems | `mcp-and-a2a` Distinguish negotiated tool access from remote agent task delegation. | bounded-loops | Figure |
-| | `repository-assistants` Scope a repo assistant and apply reviewed instructions and skill resources. | mcp-and-a2a | None |
-| | `multi-agent-review` Allocate workers and independent review, then decide when delegation earns its cost. | repository-assistants | None |
-| Evaluation and release | `evaluation-baselines` Compare a deterministic baseline with a stochastic assistant using labelled cases, cost and repeated runs. | grounded-answers, multi-agent-review | Evaluation lab |
-| | `defensive-controls` Enforce data trust, access and execution boundaries under malformed or untrusted input. | evaluation-baselines, tool-contracts | None |
-| | `release-and-recovery` Set release gates, trace failures and choose restart, rollback or fallback. | defensive-controls, bounded-loops | None |
+| Bounded execution | `workflow-spectrum` Allocate actions to fixed code, assistant or constrained agent. | grounded-answers | 3 figures |
+| | `tool-contracts` Validate and authorise a proposed tool call. | workflow-spectrum | 4 figures, Tool-gate lab |
+| | `bounded-loops` Trace a capped read-only loop with approval, checkpoint and retry. | tool-contracts | 4 figures, Tool-run lab |
+| Composed systems | `mcp-and-a2a` Distinguish negotiated tool access from remote agent task delegation. | bounded-loops | 4 figures |
+| | `repository-assistants` Scope a repo assistant and apply reviewed instructions and skill resources. | mcp-and-a2a | 3 figures |
+| | `multi-agent-review` Allocate workers and independent review, then decide when delegation earns its cost. | repository-assistants | 3 figures, Join lab |
+| Evaluation and release | `evaluation-baselines` Compare a deterministic baseline with a stochastic assistant using labelled cases, cost and repeated runs. | grounded-answers, multi-agent-review | 4 figures, Evaluation lab |
+| | `defensive-controls` Enforce data trust, access and execution boundaries under malformed or untrusted input. | evaluation-baselines, tool-contracts | 3 figures, Trust-boundary lab |
+| | `release-and-recovery` Set release gates, trace failures and choose restart, rollback or fallback. | defensive-controls, bounded-loops | 4 figures, Release lab |
 
 ## Figures, labs and verification register
 
@@ -138,6 +138,16 @@ Hand calculations use synthetic inputs. Use a separate calculation from the impl
 | Tool state and protocol figures | Trace proposal, validation, policy, bounded execution and verification. Compare MCP tools with A2A task and artifact. | Rejected proposals leave tool execution count at zero |
 | Tool lab | Select request, authorisation and step cap. Simulate approval, transient read failure and recovery on in-memory fixtures. | A direct authorised lookup can finish in one call. A first read timeout requires two attempts. A rejected tool stays at zero. |
 | Evaluation lab | Compare three fixed policies on the same four labelled cases. Change synthetic price and trial. | Three successes in four cases give 75%. Usage of 1,200 input and 300 output tokens at 2 and 8 USD per million costs 0.0048 USD. Zero successes makes cost per success undefined. |
+| Weight-fitting lab | Take gradient steps for one weight on input 2, target 6. Watch an unseen case, input 3, target 8. Opens at w = 2 with step 0.0625. | w goes from 2 to 2.5. Training error falls from 4 to 1 and unseen error from 4 to 0.25. At w = 3 they are 0 and 1. Step 0.25 swings between 2 and 4. |
+| Batching lab | Five requests share one processor. A pass costs 40 ms plus 10 ms per active request. Choose places, and fixed or continuous joining. | Two places: fixed batches finish at 690 ms with a slowest first token of 500 ms. Continuous joining gives 530 ms and 360 ms. Four active requests stretch the gap to 80 ms. |
+| Reply-check lab | Choose one of seven replies and the retries left. Checks run in order: complete, JSON, fields, supplied source, matching number. | A cut or wrongly typed reply is asked for once more. CAL-17@9 passes the field check and fails the source check. |
+| Chunking lab | Cut a 20-word manual by size and overlap and optionally attach its heading. | Size 10 without overlap splits words 9 to 12. One word of overlap keeps the sentence whole. The heading makes that chunk stand alone. |
+| Claim lab | Compare source, interval, unit, place and revision status with the cited record. | “Every bench” fails only on place, “working days” only on unit, revision 1 only on being current. No evidence leads to abstention. |
+| Tool-gate lab | Change tool, argument, user and calls left. The first failing gate ends the check. | Each of the four gates can stop the proposal alone, with zero reads. |
+| Join lab | Two workers take 4 and 3 minutes and the check takes 2. Change order, deadline and case. | Together 6 minutes, in turn 9 minutes, work 9 minutes either way. An unsourced number is withheld even when both repeat it. |
+| Trust-boundary lab | A fictional note asks for a forbidden read or an outbound message. Switch the permission check and sandbox. | The permission check stops both. Without it, the sandbox stops only the outbound message. |
+| Release lab | Three invented candidates meet four gates. Opens at 36 of 40 tasks and 3.5 s. | Fast fails on one forbidden read under every limit. Cheap passes only after its limit is loosened to 33 or less. Steady passes. |
+| Concept figures | About one drawing per concept, placed beside the text it explains. Captions live in `content/diagrams.js`. | A test checks that every drawing has a place in a lesson and every place has a drawing. |
 
 ## Assessment and project design
 
@@ -172,7 +182,8 @@ Excluded topics by title: exploit reproduction, offensive cyber workflows, and g
 
 ## Implementation evidence
 
-- 22 lessons across seven units, eight lazy labs, five static figures, 45 glossary entries, seven equations and a project capstone. The Sources view renders the coverage map and runnable examples.
+- 22 lessons across seven units, 17 lazy labs, 82 static figures, 45 glossary entries, seven equations and a project capstone. The Sources view renders the coverage map and runnable examples.
 - The independent calculation check caught a context overage subtraction error in the initial plan. The final expected overage is 640 tokens. The focused test also checks exact fit, empty tokenisation, masked attention, a one-token decode, empty cache, zero-length vectors, failed retrieval and a serialised retry checkpoint.
 - Chromium exercised temporary registration in the production bundle at 320 and 1,280 px in both themes. Checks covered lesson routes, math, glossary keyboard interaction, lab updates and reset, assessment persistence, completion persistence, Sources and the capstone route. For example, Arrow Right on Simultaneous sequences increases cache from 384 MiB to 768 MiB at 4,096 tokens. Arrow Right on the dense retrieval cutoff went from 0.0% to 50.0% recall with reciprocal rank 0.500.
 - The offline JavaScript and Python examples ran with the bundled synthetic fixtures. The live runtime adapters were checked with injected responses. Live local inference, hosted inference and actual MCP network transport remain outside this evidence. The capstone and labs use synthetic results and are not deployment benchmarks.
+- 2026-12-23 visual revision. The five boxed diagrams were replaced by 82 drawings, all eight labs were rebuilt and nine were added. Every sheet was rendered at 1,280 and 375 px in the light theme and at 320 px in the dark theme, and looked at by eye. The label check found no overlaps in the opening states or in 48 further lab states. `browser/generative-ai-agentic-systems.spec.js` moves every control of every lab and requires the drawing to change and to return on reset. Gemini reviewed the rendered course independently, and its must-fix findings are resolved. Subject-matter review remains pending.
