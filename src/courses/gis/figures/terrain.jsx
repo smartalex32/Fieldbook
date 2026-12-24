@@ -76,7 +76,7 @@ function NearerCountsMore() {
 }
 
 const lags = [[1, 0.5], [1, 1.5], [1, 0.9], [1, 1.1], [2, 1.2], [2, 2.7], [2, 2.1], [3, 2.2], [3, 3.6], [3, 3.2]];
-const gaugePlan = [[24, 60], [60, 94], [118, 70], [96, 132], [34, 132]];
+const gaugePlan = [[24, 60], [70, 88], [118, 70], [96, 132], [34, 132]];
 function LagBins() {
   return <><Mark x={74} y={22}>pairs of gauges</Mark>{gaugePlan.map(([x, y], k, all) => <g key={x}>{all.slice(k + 1).map(([u, v]) => <path key={u} d={`M${x} ${y}L${u} ${v}`} stroke={tone.frame} strokeWidth="1.2" />)}</g>)}{gaugePlan.map(([x, y]) => <Gauge key={x} x={x} y={y} />)}<Note x={74} y={164}>each line is one pair</Note>
     <FigurePlot x={190} y={34} w={190} h={118} xDomain={[0, 3.5]} yDomain={[0, 4]} xTicks={[1, 2, 3]} yTicks={[0, 2, 4]} xLabel="Distance apart (km)" yLabel="Half of the squared gap">{(px, py) => <><Dots points={lags.map(([d, v]) => [px(d), py(v)])} r={2.6} color={tone.frame} /><Curve points={[[0, 0], [3.5, 3.5]]} px={px} py={py} tone={tone.derived} dash="6 4" />{[1, 2, 3].map(d => <circle key={d} cx={px(d)} cy={py(d)} r="7" fill="none" stroke={tone.derived} strokeWidth="2.2" />)}</>}</FigurePlot></>;

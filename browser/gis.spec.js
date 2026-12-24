@@ -47,6 +47,7 @@ test('GIS labs update area distortion, visibility, spectra and LiDAR return filt
   await terrain.getByRole('slider', { name: 'Column' }).press('End');
   await terrain.getByRole('slider', { name: 'Row' }).press('End');
   await expect(metric(terrain, 'Steepest drop')).toHaveText('No full window');
+  await expect(metric(terrain, 'Aspect')).toHaveText('No full window');
 
   await page.goto('/#course/gis/gis-correction-environmental-indices');
   const spectral = page.getByRole('region', { name: 'Explore multispectral bands and indices' });

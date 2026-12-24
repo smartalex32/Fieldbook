@@ -43,7 +43,7 @@ export const diagrams = {
   'near-miss': ['Too close to call', 'The band shows where the ground could really be. The line of sight passes inside that band at the crest, so the target may be seen or hidden.'],
   'gis-tiling-interpolation': ['One tile splits into four', 'Double the tile numbers to find the first child. The orange tile (11, 6) at zoom 4 has (5, 3) at zoom 3 as its parent.'],
   'nearer-counts-more': ['The nearer gauge pulls harder', 'One kilometre from the left gauge, the estimate is 12.4 mm. A plain average would say 16 mm anywhere on the road. The curve passes through both gauges.'],
-  'lag-bins': ['Do nearby gauges agree better?', 'Each small dot is one pair of gauges. Its height is half of the squared difference between the two readings. The large dots are the means for pairs about 1, 2 and 3 km apart.'],
+  'lag-bins': ['Do nearby gauges agree better?', 'Each small dot is one pair of gauges. Its height is half of the squared difference between the two readings. The open rings are the means for pairs about 1, 2 and 3 km apart.'],
   'reflect-and-emit': ['Two natural signals', 'The tree sends back sunlight that falls on it. The warm surface sends out infrared by itself. The sensor only receives in both cases.'],
   'gis-how-we-measure-from-a-distance': ['Receive or send first', 'A passive sensor waits for light that is already there. An active one sends a pulse and times or measures the echo.'],
   'bands-as-grids': ['One grid for each band', 'Blue light has the shortest wave of the three and infrared the longest. The sensor stores a separate grid for each, all covering the same patch of land.'],

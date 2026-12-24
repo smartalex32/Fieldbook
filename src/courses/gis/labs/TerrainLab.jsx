@@ -105,7 +105,7 @@ export default function TerrainLab({ initialMode = 'Elevation' }) {
       ['Smallest clearance', clearance ? show(clearance.value, 1, 'm') : 'No ground between'],
     ] : [
       ['Height', show(dem[row * size + col], 1, 'm')], ['Slope', point ? show(point.slope, 1, '°') : 'No full window'],
-      ['Aspect', point && point.aspect !== null ? show(point.aspect, 1, '°') + ' from north' : 'Undefined'], ['Hillshade', point ? show(point.shade, 2) : 'No full window'],
+      ['Aspect', point ? (point.aspect === null ? 'Undefined' : show(point.aspect, 1, '°') + ' from north') : 'No full window'], ['Hillshade', point ? show(point.shade, 2) : 'No full window'],
       ['Steepest drop', flow ? show(flow.rate, 3, 'm per m') : point ? 'None' : 'No full window'],
     ]} />
   </Lab>;

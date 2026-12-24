@@ -206,7 +206,7 @@ function KeepEmptyBasin() {
 
 function DegreesOrMetres() {
   return <><Mark x={100} y={22}>1 degree each way at 47° N</Mark><ellipse cx="100" cy="100" rx="38" ry="55.500" fill={tone.fault} fillOpacity=".16" stroke={tone.fault} strokeWidth="2.2" /><Gauge x={100} y={100} /><Arrow x1={100} y1={100} x2={138} y2={100} color={c.ink} width={2} /><Arrow x1={100} y1={100} x2={100} y2={45} color={c.ink} width={2} /><Mark x={148} y={105} anchor="start">76 km</Mark><Mark x={136} y={64} anchor="start">111 km</Mark>
-    <Mark x={308} y={22}>300 m each way</Mark><circle cx="308" cy="100" r="50" fill={tone.object} fillOpacity=".16" stroke={tone.object} strokeWidth="2.2" /><Gauge x={308} y={100} /><Arrow x1={308} y1={100} x2={358} y2={100} color={c.ink} width={2} /><Arrow x1={308} y1={100} x2={308} y2={50} color={c.ink} width={2} /><Mark x={332} y={120}>300 m</Mark><Note x={100} y={178}>wider north than east</Note><Note x={308} y={178}>a true circle on the ground</Note></>;
+    <Mark x={308} y={22}>300 m each way</Mark><circle cx="308" cy="100" r="50" fill={tone.object} fillOpacity=".16" stroke={tone.object} strokeWidth="2.2" /><Gauge x={308} y={100} /><Arrow x1={308} y1={100} x2={358} y2={100} color={c.ink} width={2} /><Arrow x1={308} y1={100} x2={308} y2={50} color={c.ink} width={2} /><Mark x={332} y={120}>300 m</Mark><Note x={100} y={178}>reaches further north than east</Note><Note x={308} y={178}>a true circle on the ground</Note></>;
 }
 
 export default {
