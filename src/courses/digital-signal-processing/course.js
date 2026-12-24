@@ -7,10 +7,7 @@ import { fir, iir, resampling } from './content/practice.js';
 import { glossary, reference } from './content/reference.js';
 import { dft, dtft, windows, zTransform } from './content/spectra.js';
 
-const lab = (title, name) => ({
-  title,
-  Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module[name] }))),
-});
+const lab = (title, load) => ({ title, Component: lazy(load) });
 
 export default {
   id: 'digital-signal-processing',
@@ -69,10 +66,17 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    aliasing: lab('Compare aliased tones', 'AliasingLab'),
-    convolution: lab('Build convolution one shift at a time', 'ConvolutionLab'),
-    'window-spectrum': lab('Inspect finite-record spectra', 'SpectrumLab'),
-    'recursive-step': lab('Compare a recursive step response', 'RecursiveStepLab'),
-    decimation: lab('Filter before retaining samples', 'DecimationLab'),
+    sampler: lab('Choose a clock and a scale', () => import('./labs/SamplerLab.jsx')),
+    aliasing: lab('Compare aliased tones', () => import('./labs/AliasingLab.jsx')),
+    'system-tests': lab('Change the input or change the output', () => import('./labs/SystemTestLab.jsx')),
+    convolution: lab('Build convolution one shift at a time', () => import('./labs/ConvolutionLab.jsx')),
+    correlation: lab('Slide a template along a trace', () => import('./labs/CorrelationLab.jsx')),
+    'tone-response': lab('Turn the taps and read the gain', () => import('./labs/ToneResponseLab.jsx')),
+    pole: lab('Move a pole across the unit circle', () => import('./labs/PoleLab.jsx')),
+    'dft-bins': lab('Match a record against one bin', () => import('./labs/BinLab.jsx')),
+    'window-spectrum': lab('Inspect finite-record spectra', () => import('./labs/SpectrumLab.jsx')),
+    'fir-design': lab('Design taps against three limits', () => import('./labs/FirLab.jsx')),
+    'recursive-step': lab('Compare a recursive step response', () => import('./labs/RecursiveStepLab.jsx')),
+    decimation: lab('Filter before retaining samples', () => import('./labs/DecimationLab.jsx')),
   },
 };

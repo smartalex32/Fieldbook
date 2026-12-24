@@ -9,7 +9,11 @@ export const dtft = {
   outcome: 'Calculate a discrete-time frequency response and interpret magnitude and phase.',
   minutes: 19,
   markdown: true,
-  illustration: false,
+  figureAfter: 'Each frequency describes a rotation',
+  conceptFigures: { 'Sum the weighted samples': 'sum-two-arrows', 'Read the gain and phase at the input frequency': ['average-response', 'tone-in-tone-out'] },
+  lab: 'tone-response',
+  labPrompt: 'Start with the two-point average at 20 Hz and read its gain. Move the tone to 0 Hz and then to 40 Hz, and watch how the two arrows line up or cancel. Then choose the taps 2 and 1 and return to 20 Hz to find the sum from the lesson.',
+  labModelNote: 'The curves show a tone that has been present for a long time, after the start-up has passed. The clock runs at 80 Hz.',
   prerequisites: ['what-a-frequency-view-shows', 'sampling-and-aliasing', 'impulse-response-and-convolution'],
   intuition: 'A two-point average lets a slow temperature variation through and cancels a sample-by-sample alternation. One formula predicts what happens between those extremes.',
   concepts: [
@@ -17,13 +21,17 @@ export const dtft = {
       title: 'Each frequency describes a rotation',
       text: m`A full rotation is one cycle, or $2\pi$ radians. A tone at $f=20\,\mathrm{Hz}$ on an $f_s=80\,\mathrm{Hz}$ clock turns by $f/f_s=1/4$ cycle per sample. In radians the same advance is $\omega=2\pi f/f_s=\pi/2\,\mathrm{rad/sample}$. The sample index $n$ counts how many intervals have elapsed since the first sample.
 
-To keep track of both coordinates of a rotating point, write $e^{j\theta}=\cos\theta+j\sin\theta$. Here $\theta$ is the angle in radians and $j^2=-1$. Applied Engineering Mathematics writes the imaginary unit as $i$. The **magnitude** is the distance from the origin and the **phase** is the angle measured anticlockwise from the positive real axis. Multiply by a unit-length point to add its angle without changing the distance. Add complex numbers by adding their horizontal and vertical coordinates separately.
+To keep track of both coordinates of a rotating point, write $e^{j\theta}=\cos\theta+j\sin\theta$. Here $\theta$ is the angle in radians and $j^2=-1$. Applied Engineering Mathematics writes the imaginary unit as $i$.
+
+The **magnitude** is the distance from the origin and the **phase** is the angle measured anticlockwise from the positive real axis. Multiply by a unit-length point to add its angle without changing the distance. Add complex numbers by adding their horizontal and vertical coordinates separately.
 
 **Readiness check.** What magnitude and phase does $-j$ have? Its coordinates are $(0,-1)$, one unit below the origin, so its magnitude is $1$ and its phase is $-\pi/2$ rad. If you needed the picture, review [complex numbers in two forms](#course/applied-engineering-mathematics/complex-numbers) and [phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase), then return here.`,
     },
     {
       title: 'Sum the weighted samples',
-      text: m`Try the quarter-turn frequency on an impulse response with values $[2,1]$ and zeros elsewhere. For the transform, use a **negative** rotation so the weights turn clockwise. At $n=0$, the weight is $e^0=1$ and the contribution is $2(1)=2$. At $n=1$, the weight is $e^{-j\pi/2}=-j$ and the contribution is $1(-j)=-j$. Adding the two contributions gives $2-j$. Its magnitude is $\sqrt{2^2+(-1)^2}=\sqrt{5}$. The point is two units right and one down, so its phase is the inverse tangent of $-1/2$, about $-27^\circ$. Those are the filter gain and phase shift at 20 Hz on this clock.
+      text: m`Try the quarter-turn frequency on an impulse response with values $[2,1]$ and zeros elsewhere. For the transform, use a **negative** rotation so the weights turn clockwise. At $n=0$, the weight is $e^0=1$ and the contribution is $2(1)=2$. At $n=1$, the weight is $e^{-j\pi/2}=-j$ and the contribution is $1(-j)=-j$. Adding the two contributions gives $2-j$.
+
+Its magnitude is $\sqrt{2^2+(-1)^2}=\sqrt{5}$. The point is two units right and one down, so its phase is the inverse tangent of $-1/2$, about $-27^\circ$. Those are the filter gain and phase shift at 20 Hz on this clock.
 
 The **discrete-time Fourier transform (DTFT)** repeats that multiply-and-add at any frequency on a continuous axis:
 
@@ -74,6 +82,10 @@ export const zTransform = {
   markdown: true,
   prerequisites: ['how-a-recursive-memory-fades', 'discrete-time-fourier-transform'],
   figureAfter: 'The transform includes its region of convergence',
+  conceptFigures: { 'The transform includes its region of convergence': 'partial-sums', 'Use powers to represent delay': 'delay-in-the-loop', 'Invert by checking which powers occur': 'two-sequences' },
+  lab: 'pole',
+  labPrompt: 'Start with a causal response and a pole at 0.5. Move the pole outwards and watch the response, the shaded region and the unit circle. Stop at 1.0, then go beyond it. Then choose the left-sided response for the same pole.',
+  labModelNote: 'The lab uses one real, positive pole. The response values are exact. Only the first eight are drawn.',
   intuition: 'A recursive smoother can have a long useful memory or an output that grows on its own. Its transform exposes the difference.',
   concepts: [
     {
@@ -93,7 +105,9 @@ Consider a causal smoother whose dimensionless impulse response starts $1,0.5,0.
 
 The first row approaches $2$. In the second, the terms grow. For repeated multiplier $r$, the first $N$ terms add to $(1-r^N)/(1-r)$ for $r\ne1$. When $|r|<1$, the power $r^N$ tends to zero, so the sum approaches $1/(1-r)$. This also gives absolute convergence because the magnitudes form a series with repeated multiplier $|r|$.
 
-The **region of convergence (ROC)** contains the points $z$ where the sum converges absolutely. For $h[n]=a^n$ at $n\ge0$ and zero earlier, the sum gives $H(z)=1/(1-az^{-1})$ for $|z|>|a|$. Here $a$ is a nonzero dimensionless coefficient. **Poles** and **zeros** of a rational response are its uncancelled denominator and numerator roots, respectively. This response has a pole at $z=a$. The unit circle $z=e^{j\omega}$ gives the discrete-time Fourier transform (DTFT) when the ROC contains it. For this causal example, that happens exactly when $|a|<1$.`,
+The **region of convergence (ROC)** contains the points $z$ where the sum converges absolutely. For $h[n]=a^n$ at $n\ge0$ and zero earlier, the sum gives $H(z)=1/(1-az^{-1})$ for $|z|>|a|$. Here $a$ is a nonzero dimensionless coefficient. A **rational** response is a ratio of two polynomials. Its **poles** are the values of $z$ that make the denominator zero, and its **zeros** are the values that make the numerator zero, after common factors are cancelled. This response has a pole at $z=a$.
+
+The unit circle $z=e^{j\omega}$ gives the discrete-time Fourier transform (DTFT) when the ROC contains it. For this causal example, that happens exactly when $|a|<1$.`,
     },
     {
       title: 'Use powers to represent delay',
@@ -129,7 +143,11 @@ export const dft = {
   outcome: 'Use the discrete Fourier transform convention, map bins to hertz and explain what the fast algorithm computes.',
   minutes: 14,
   markdown: true,
-  illustration: false,
+  figureAfter: 'Project a record onto evenly spaced tones',
+  conceptFigures: { 'Project a record onto evenly spaced tones': 'mirror-bins', 'Compute the same coefficients with fewer operations': 'fft-split', 'Pad for linear convolution': 'wraparound' },
+  lab: 'dft-bins',
+  labPrompt: 'The record holds exactly two cycles. Read bin 2, then move the bin selector to 3 and to its mirror, 14. Then set the tone to 2.5 cycles and see how many bins are no longer zero.',
+  labModelNote: 'The record has 16 samples and all weights are 1. Magnitudes are raw sums, so a matched tone gives half the number of samples.',
   prerequisites: ['a-spectrum-from-a-short-record', 'discrete-time-fourier-transform'],
   intuition: 'A library returns a complex array for a recorded audio tone. The sample clock and transform size tell you what each entry represents.',
   concepts: [
@@ -142,7 +160,9 @@ X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad
 x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}.
 $$
 
-The summation sign means to add one contribution from each index. For one frequency bin $k$, the forward sum weights every observed sample by the rotation belonging to its sample time. The inverse adds the resulting frequency contributions back together at one time index $n$. Indices $n,k$ run from 0 to $N-1$. The inverse divides by $N$ in this convention. Each bin samples the discrete-time Fourier transform (DTFT) of the finite record at $\omega_k=2\pi k/N$ rad/sample. Its unsigned hertz coordinate is $f_k=k f_s/N$. For a signed axis, bins strictly above $N/2$ represent $(k-N)f_s/N$. An even-size transform has a single Nyquist bin at $k=N/2$. For real input, the two sides are conjugates.
+The summation sign means to add one contribution from each index. For one frequency bin $k$, the forward sum weights every observed sample by the rotation belonging to its sample time. The inverse adds the resulting frequency contributions back together at one time index $n$.
+
+Indices $n,k$ run from 0 to $N-1$. The inverse divides by $N$ in this convention. Each bin samples the discrete-time Fourier transform (DTFT) of the finite record at $\omega_k=2\pi k/N$ rad/sample. Its unsigned hertz coordinate is $f_k=k f_s/N$. For a signed axis, bins strictly above $N/2$ represent $(k-N)f_s/N$. An even-size transform has a single Nyquist bin at $k=N/2$. For real input, the two sides are conjugates, which means equal real parts and opposite imaginary parts.
 
 Reading the same $N$ values as one period of a repeating sequence gives **discrete Fourier series** coefficients $X[k]/N$. The periodic interpretation matters when multiplying two DFTs.`,
     },
@@ -152,7 +172,7 @@ Reading the same $N$ values as one period of a repeating sequence gives **discre
     },
     {
       title: 'Pad for linear convolution',
-      text: m`Multiplying $N$-point DFTs and taking the inverse gives **circular convolution**, in which indices wrap modulo $N$. For zero-extended arrays of lengths $P$ and $Q$, choose $N\ge P+Q-1$ and append zeros to both arrays before transforming. The true linear output then fits without overlapping its wrapped copies. In block processing, handle the response tail between blocks with overlap-add or overlap-save.`,
+      text: m`Multiplying $N$-point DFTs and taking the inverse gives **circular convolution**. Indices wrap round: a result that belongs at index $N$ is added to index 0. For zero-extended arrays of lengths $P$ and $Q$, choose $N\ge P+Q-1$ and append zeros to both arrays before transforming. The true linear output then fits without overlapping its wrapped copies. When a long signal is processed in blocks, each block leaves a tail that belongs to the next one. The **overlap-add** method adds that tail to the next result. The **overlap-save** method repeats some input instead and discards the outputs that wrapped.`,
     },
   ],
   examples: [
@@ -178,13 +198,14 @@ export const windows = {
   outcome: 'Diagnose leakage and select record length, window and FFT padding for a measurement.',
   minutes: 13,
   markdown: true,
-  illustration: false,
+  figureAfter: 'Finite observation spreads a tone',
+  conceptFigures: { 'Finite observation spreads a tone': 'lobes-in-decibels', 'Distinguish grid spacing from information in the record': ['grid-against-duration', 'spectrogram-frames'], 'Calibrate tone amplitude for the window': 'amplitude-scale' },
   prerequisites: ['dft-and-fft'],
   intuition: 'An off-grid audio tone can leave a wide trail of spectral values even though the synthetic source contains just one tone.',
   concepts: [
     {
       title: 'Finite observation spreads a tone',
-      text: m`A **window** multiplies each of $R$ recorded samples by a dimensionless weight $w[n]$. Keeping the record with weight 1 throughout is a **rectangular window**. A **periodic Hann window** uses $w[n]=0.5-0.5\cos(2\pi n/R)$ at $0\le n<R$. It tapers the record edges.
+      text: m`A **window** multiplies each of $R$ recorded samples by a dimensionless weight $w[n]$. Keeping the record with weight 1 throughout is a **rectangular window**. A **periodic Hann window** uses $w[n]=0.5-0.5\cos(2\pi n/R)$ at $0\le n<R$. It **tapers** the record edges, which means that it fades them towards zero.
 
 Multiplication by the window spreads the spectral contribution of a tone into the window's **main lobe**, the central peak, and **sidelobes**, smaller lobes farther away. This spreading is called **spectral leakage**. The Hann window has lower sidelobes and a broader main lobe than the rectangular window. A taper helps reveal a weak tone near a strong one when sidelobes dominate, while greater main-lobe width can merge close peaks.`,
     },
@@ -196,13 +217,15 @@ A **short-time Fourier transform (STFT)** repeats the windowed transform on succ
     },
     {
       title: 'Calibrate tone amplitude for the window',
-      text: m`For a real, isolated, bin-centred tone with negligible overlap from its negative-frequency image, its peak amplitude estimate is $2|X[k]|/\sum_{n=0}^{R-1}w[n]$. The factor 2 combines the mirrored bins; omit it at DC and at Nyquist, which each have a single bin for real input. That convention recovers the sampled component. At Nyquist the samples alone cannot recover an arbitrary-phase continuous tone’s original amplitude. The denominator corrects for the window's amplitude scaling, whose mean weight is its **coherent gain**. The result has the input unit. Off-bin peak readings can underestimate amplitude even after this correction. A tone-amplitude spectrum and a power spectral density, which reports power per unit bandwidth, use different scaling.`,
+      text: m`For a real, isolated, bin-centred tone with negligible overlap from its negative-frequency image, its peak amplitude estimate is $2|X[k]|/\sum_{n=0}^{R-1}w[n]$. The factor 2 combines the mirrored bins. Omit it at zero frequency, called direct current (DC), and at Nyquist, which each have a single bin for real input.
+
+That convention recovers the sampled component. At Nyquist the samples alone cannot recover an arbitrary-phase continuous tone’s original amplitude. The denominator corrects for the window's amplitude scaling, whose mean weight is its **coherent gain**. The result has the input unit. Off-bin peak readings can underestimate amplitude even after this correction. A tone-amplitude spectrum and a power spectral density, which reports power per unit bandwidth, use different scaling.`,
     },
   ],
-  examples: [{ title: 'Keep the observation and transform lengths separate', text: m`Observe $R=80$ samples at $f_s=80\,\mathrm{Hz}$. The aperture is $1\,\mathrm{s}$. Padding to $N=320$ decreases bin spacing from $1$ to $0.25\,\mathrm{Hz}$. A periodic Hann window on the 80 samples sums to 40. A 1 V peak, 10 Hz cosine gives $|X[40]|=20\,\mathrm V$ on the padded grid, and the corrected peak is $2(20\,\mathrm V)/40=1\,\mathrm V$.` }],
+  examples: [{ title: 'Keep the observation and transform lengths separate', text: m`Observe $R=80$ samples at $f_s=80\,\mathrm{Hz}$. The **aperture**, meaning the time that was observed, is $1\,\mathrm{s}$. Padding to $N=320$ decreases bin spacing from $1$ to $0.25\,\mathrm{Hz}$. A periodic Hann window on the 80 samples sums to 40. A 1 V peak, 10 Hz cosine gives $|X[40]|=20\,\mathrm V$ on the padded grid, and the corrected peak is $2(20\,\mathrm V)/40=1\,\mathrm V$.` }],
   lab: 'window-spectrum',
-  labPrompt: 'Move the tone from 10 to 10.5 Hz and compare the two windows. Then increase zero padding and see what changes about the grid and the lobe width.',
-  labModelNote: 'The lab uses one real steady tone with no measurement noise. It displays one-sided tone amplitude for the interior frequencies around the selected tone.',
+  labPrompt: 'Move the tone from 10 to 10.5 Hz and compare the two windows. Then increase zero padding and see what changes about the grid and the lobe width. Last, turn on the second tone and record for longer until each window shows two peaks on the dotted lines.',
+  labModelNote: 'The tones are steady 1 V cosines without noise. The second tone lies 0.5 Hz above the first. Amplitudes are divided by the sum of the window weights, so a tone on a bin reads 1 V.',
   questions: [
     { prompt: 'You pad a 1 s record to obtain 0.1 Hz bin spacing. Can you infer that two tones 0.1 Hz apart are resolvable?', answer: 'The padding puts samples of the same spectrum on a 0.1 Hz grid. Both tones still have the spreading determined by the 1 s window. Test separability under the expected amplitudes and noise, and consider acquiring a longer record.' },
     { prompt: 'A periodic Hann window on 64 observations has sum 32. An isolated interior bin-centred cosine produces magnitude 8 V at its positive bin. Estimate its peak amplitude.', answer: m`Use $2(8\,\mathrm V)/32=0.50\,\mathrm V$. Divide by 32 even if the tapered record was padded to a longer transform.` },

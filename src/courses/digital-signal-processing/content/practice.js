@@ -11,11 +11,15 @@ export const fir = {
   markdown: true,
   prerequisites: ['what-a-digital-filter-keeps', 'impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
   figureAfter: 'Symmetry makes the delay predictable',
+  conceptFigures: { 'Start with a frequency and latency specification': ['frequency-mask', 'moving-average-lobes'], 'Build a windowed low-pass filter': 'windowed-sinc', 'Symmetry makes the delay predictable': 'pairs-share-delay' },
+  lab: 'fir-design',
+  labPrompt: 'The lab opens with the five-tap candidate from the worked example, which is too strong at 30 Hz. Lower the cutoff until both gain limits are met. Then return to 20 Hz, add taps instead, and watch the delay.',
+  labModelNote: 'The limits are those of the worked example. The lab tests the gain at 10 and 30 Hz only. The curve shows the other frequencies.',
   intuition: 'A vibration logger should retain slow motion and suppress faster vibration. An average may be enough, provided its response meets measurable limits.',
   concepts: [
     {
       title: 'Start with a frequency and latency specification',
-      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. To calculate an output, multiply the current and recent inputs by their tap weights and add the products. This is convolution with the tap weights. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. In decibels (dB), a gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
+      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. To calculate an output, multiply the current and recent inputs by their tap weights and add the products. This is convolution with the tap weights. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. In decibels (dB), a gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation.
 
 A moving average is easy to implement. Equal coefficients sum to 1, so it preserves constant inputs in steady state. Its gain can rise again after a zero, so test the required stopband across frequency.`,
     },
@@ -77,7 +81,8 @@ export const iir = {
   outcome: 'Choose a stable one-pole coefficient for a required time constant and identify when phase or numerical effects matter.',
   minutes: 12,
   markdown: true,
-  illustration: false,
+  figureAfter: 'Feedback implements a decaying memory',
+  conceptFigures: { 'Design for a time constant or verify a frequency mask': ['step-time-constant', 'delay-compare'], 'Carry the state and verify stored coefficients': 'carried-state' },
   prerequisites: ['z-transform-and-stability', 'fir-filter-design'],
   intuition: 'A temperature display can smooth readings with one stored state. Its memory also determines how long an actual change takes to show up.',
   concepts: [
@@ -99,12 +104,12 @@ Compared with a symmetric finite impulse response (FIR) filter, this smoother us
     },
     {
       title: 'Carry the state and verify stored coefficients',
-      text: 'In a streaming implementation, carry the last output to the next block. Declare initial conditions and compare a single block against split blocks as a check. For higher-order designs, a biquad is a section with a denominator and numerator of degree at most two in the one-sample delay. Implementing a high-order rational design as a cascade of second-order sections is often numerically better conditioned than multiplying all denominators into one polynomial. Verify stability with the stored coefficients and test representative input levels for clipping and rounding effects.',
+      text: 'In a streaming implementation, carry the last output to the next block. Declare initial conditions and compare a single block against split blocks as a check. \n\nFor higher-order designs, a biquad is a small filter section with a denominator and numerator of degree at most two in the one-sample delay. Implementing a high-order rational design as a cascade of second-order sections is often numerically better conditioned than multiplying all denominators into one polynomial. Verify stability with the stored coefficients and test representative input levels for clipping and rounding effects.',
     },
   ],
   examples: [{ title: 'Choose a 2 s smoother at 10 Hz', text: m`With $T_s=0.10\,\mathrm{s}$ and $\tau=2.0\,\mathrm{s}$, $a=e^{-0.05}\approx0.95123$. After 20 updates the remaining step error is $a^{20}=e^{-1}\approx0.368$ of the original, so the output has reached about 63.2% of the step. The step sequence at index 19 has processed 20 values.` }],
   lab: 'recursive-step',
-  labPrompt: 'Compare poles 0.75, 0.95 and 1.00. Watch how the same input drives settling or growth. Read the steady-state gain beside the plot.',
+  labPrompt: 'Compare poles 0.75, 0.95 and 1.00. Watch how the same input drives settling or growth. Read the steady-state gain below the plot. Then move the update back to 1 and follow the numbers round the loop.',
   labModelNote: 'The lab fixes input gain at 0.25 to show the stability boundary cleanly. To design a unity DC gain, use the lesson’s input gain of 1 − a with a stable pole.',
   questions: [
     { prompt: 'For a unity-gain smoother with a = 0.8, how many updates are needed for the step error to drop to 10% or less?', answer: m`Solve $0.8^p\le0.10$, where $p$ counts updates. The logarithm gives $p\ge \ln(0.10)/\ln(0.8)\approx10.32$. At 11 updates the remaining fraction is about $0.0859$.` },
@@ -125,7 +130,8 @@ export const resampling = {
   outcome: 'Choose a resampling ratio, locate the filter at its operating rate and predict the consequences of skipping it.',
   minutes: 14,
   markdown: true,
-  illustration: false,
+  figureAfter: 'Filter before deleting samples',
+  conceptFigures: { 'Fill the new sample times by filtering': ['zeros-then-fill', 'rate-path'], 'Skip the terms multiplied by zero': 'polyphase' },
   prerequisites: ['sampling-and-aliasing', 'fir-filter-design'],
   intuition: 'A shop logger must halve its sample rate to fit a storage limit. Dropping alternate samples can move faster vibration into the band used for monitoring.',
   concepts: [
@@ -139,7 +145,7 @@ Dropping alternate samples at 80 Hz produces 40 Hz samples. A physical 25 Hz com
       title: 'Fill the new sample times by filtering',
       text: m`To expand the rate by integer $L$, insert $L-1$ zeros between consecutive input samples. This **upsampling** step creates repeated spectral copies called **images**. Apply a low-pass **interpolation filter** to suppress the images and calculate values on the finer time grid. A constant input becomes one nonzero value per $L$ high-rate samples, so the low-pass needs gain $L$ at zero frequency to restore its average. Check individual phases for residual ripple.
 
-Combine the steps for rational conversion: expand by $L$, apply an interpolation and anti-alias filter at $L f_s$, then retain every $M$th filtered sample. Reduce $L/M$ first. The output rate is $f'_s=L f_s/M$. For a baseband signal the ideal filter cutoff is $\min(f_s,f'_s)/2$ in hertz, equal to $\pi/\max(L,M)$ in rad/sample at the expanded rate. For a real filter choose a passband strictly below this limit and define attenuation targets that protect it.`,
+Combine the steps to change the rate by a ratio of two whole numbers: expand by $L$, apply an interpolation and anti-alias filter at $L f_s$, then retain every $M$th filtered sample. Reduce $L/M$ first. The output rate is $f'_s=L f_s/M$. A **baseband** signal has its content in a band that starts at zero frequency. For such a signal the ideal filter cutoff is $\min(f_s,f'_s)/2$ in hertz, equal to $\pi/\max(L,M)$ in rad/sample at the expanded rate. For a real filter choose a passband strictly below this limit and define attenuation targets that protect it.`,
     },
     {
       title: 'Skip the terms multiplied by zero',
@@ -149,13 +155,13 @@ $$
 y[m]=\sum_k h[mM-kL]x[k].
 $$
 
-The index $k$ counts input samples, $m$ counts output samples and coefficient indices are measured at the expanded rate. For each $m$ this uses only the phase with tap indices congruent to $mM$ modulo $L$. The formula gives a direct computation without allocating the inserted zeros or discarded outputs. Account for finite filter delay in seconds using the rate at which its taps are defined, and state the alignment and endpoint policy.`,
+The index $k$ counts input samples, $m$ counts output samples and coefficient indices are measured at the expanded rate. For each $m$ this uses only one group of taps, those whose index leaves the same remainder as $mM$ after division by $L$. The formula gives a direct computation without allocating the inserted zeros or discarded outputs. Account for finite filter delay in seconds using the rate at which its taps are defined, and state the alignment and endpoint policy.`,
     },
   ],
   examples: [{ title: 'Convert 120 Hz to 80 Hz', text: m`Reduce the ratio $80/120$ to $L/M=2/3$. Expand to $240\,\mathrm{Hz}$, filter with DC gain 2, then keep every third result. The ideal cutoff is $\min(120,80)/2=40\,\mathrm{Hz}$, or $2\pi(40/240)=\pi/3\,\mathrm{rad/sample}$ at the expanded rate. If the wanted band ends at 30 Hz, a real filter can use the available headroom to attenuate components by 40 Hz.` }],
   lab: 'decimation',
   labPrompt: 'Compare no filter, two averaging passes and four passes. Check the amplitude at 15 Hz after decimation and compare it with the retained 5 Hz amplitude and the delay.',
-  labModelNote: 'The two tones are coherent in the observation interval. The gain targets apply to the specified tones. A production anti-alias design also tests the bands between them.',
+  labModelNote: 'Both tones complete whole cycles in the measured second. The gain targets apply to the specified tones. A production anti-alias design also tests the bands between them.',
   questions: [
     { prompt: 'What reduced integer expansion-to-decimation ratio converts an 80 Hz input to a 120 Hz output?', answer: m`The ratio is $L/M=120/80=3/2$. Expand by three before filtering and decimate by two after filtering.` },
     { prompt: 'The input rate is 80 Hz and the rational converter inserts zeros by a factor of three. What is the intermediate processing rate?', answer: m`The expanded grid runs at $3(80)=240$ Hz.` },
