@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/generative-ai-agentic-systems/course.js';
+import { diagrams } from '../src/courses/generative-ai-agentic-systems/content/diagrams.js';
 import { ask } from '../src/courses/generative-ai-agentic-systems/examples/assistant.js';
 import {
-  advanceToolRun, attentionRow, contextBudget, cosine, evaluatePolicy, inferenceMemory, retrieve,
-  sampleContinuation, simulateToolRun, startToolRun, tokenise,
+  advanceToolRun, attentionRow, checkClaim, checkReply, chunkManual, contextBudget, cosine, evaluatePolicy, fitCases,
+  gateProposal, inferenceMemory, joinFindings, manualWords, releaseGates, retrieve, sampleContinuation, serveRequests,
+  simulateToolRun, squaredError, startToolRun, temperatureWeights, tokenGroups, tokenise, traceInstruction, trainWeight,
 } from '../src/courses/generative-ai-agentic-systems/labs/models.js';
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} ≈ ${expected}`);
@@ -20,7 +22,15 @@ test('the course indexes independently with backward prerequisites and complete 
   assert.equal(course.curriculum.flatMap(group => group.units).length, 7);
   assert.equal(course.lessons.length, 22);
   assert.equal(course.assessments.size, 30);
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 5);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 22);
+  for (const { id, concepts, figureAfter, conceptFigures } of course.lessons) {
+    const titles = concepts.map(concept => concept.title);
+    assert.ok([figureAfter, ...Object.keys(conceptFigures)].every(title => titles.includes(title)), id);
+  }
+  assert.deepEqual(
+    course.lessons.flatMap(({ id, conceptFigures }) => [id, ...Object.values(conceptFigures).flat()]).sort(),
+    Object.keys(diagrams).sort(),
+  );
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ?? [])), new Set(Object.keys(course.labs)));
   assert.equal(catalog.resolveRoute('#course/' + definition.id).lesson.id, 'generative-models');
   assert.equal(catalog.resolveRoute('#course/' + definition.id + '/assessment/' + course.capstone.id).assessment.id, course.capstone.id);
@@ -210,4 +220,117 @@ test('top-p keeps the minimal prefix at the exact 0.90 cutoff', () => {
   close(atCutoff.weights[1], 1 / 3);
   assert.equal(atCutoff.weights[2], 0);
   assert.ok(sampleContinuation(1, 3, 0.91, 0.95).weights[2] > 0);
+});
+
+test('token groups carry the same IDs as the tokenizer', () => {
+  for (const mode of ['pieces', 'bytes']) for (const text of ['CAL-17 café', '温度', '']) {
+    assert.deepEqual(tokenGroups(text, mode).flatMap(group => group.ids), tokenise(text, mode).map(token => token.id));
+  }
+  assert.deepEqual(tokenGroups('café', 'bytes').at(-1), { text: 'é', ids: [195, 169] });
+});
+
+test('an unmasked row leaks the future and temperature alone keeps every candidate', () => {
+  assert.deepEqual(attentionRow(1, false).weights.map(weight => weight.toFixed(3)), ['0.125', '0.375', '0.500']);
+  temperatureWeights(1).forEach((weight, index) => close(weight, [0.6, 0.3, 0.1][index]));
+  // Temperature 0.5 squares the odds 6:3:1 into 36:9:1.
+  temperatureWeights(0.5).forEach((weight, index) => close(weight, [36 / 46, 9 / 46, 1 / 46][index]));
+});
+
+test('one weight moves downhill, overshoots with a large step and can hurt the unseen case', () => {
+  assert.deepEqual([trainWeight(2, 0.0625), trainWeight(2, 0.125), trainWeight(2, 0.25), trainWeight(4, 0.25)], [2.5, 3, 4, 2]);
+  assert.deepEqual([2, 2.5, 3].map(weight => squaredError(weight, fitCases.training)), [4, 1, 0]);
+  assert.deepEqual([2, 2.5, 3].map(weight => squaredError(weight, fitCases.unseen)), [4, 0.25, 1]);
+});
+
+test('continuous batching finishes sooner and larger batches stretch the token gap', () => {
+  const fixed = serveRequests(2, false);
+  assert.deepEqual([fixed.finish, fixed.slowestFirst, fixed.longestGap], [710, 510, 60]);
+  assert.deepEqual(fixed.served.map(({ times }) => times[0]), [60, 60, 380, 380, 600, 600]);
+  const continuous = serveRequests(2, true);
+  assert.deepEqual([continuous.finish, continuous.slowestFirst, continuous.longestGap], [590, 420, 60]);
+  close(continuous.tokensPerSecond, 19_000 / 590);
+  assert.deepEqual(serveRequests(1, true), serveRequests(1, false));
+  assert.deepEqual([serveRequests(4, true).longestGap, serveRequests(4, false).longestGap], [80, 80]);
+  for (const { times, tokens } of continuous.served) assert.equal(times.length, tokens);
+});
+
+test('reply checks separate form from meaning and retry only a broken form', () => {
+  const read = (id, retries = 1) => { const { failedAt, outcome } = checkReply(id, retries); return [failedAt, outcome]; };
+  assert.deepEqual(read('supported'), [null, 'Show answer and link']);
+  assert.deepEqual(read('insufficient'), [null, 'Say what is missing']);
+  assert.deepEqual(read('cut'), [0, 'Ask once more']);
+  assert.deepEqual(read('cut', 0), [0, 'Use the fixed reply']);
+  assert.deepEqual(read('refused'), [null, 'Report the refusal']);
+  assert.deepEqual(read('type'), [2, 'Ask once more']);
+  assert.deepEqual(read('revision'), [3, 'Hold the answer back']);
+  assert.deepEqual(read('number'), [4, 'Hold the answer back']);
+});
+
+test('overlap mends the split sentence and the heading makes the chunk stand alone', () => {
+  assert.equal(manualWords.slice(9, 13).join(' '), 'Inspect every 30 days.');
+  const split = chunkManual(10, 0, false);
+  assert.deepEqual([split.chunks.length, split.stored, split.best], [2, 20, null]);
+  const overlapped = chunkManual(10, 1, false);
+  assert.deepEqual([overlapped.best.start, overlapped.best.answers], [9, false]);
+  assert.equal(chunkManual(10, 1, true).best.answers, true);
+  for (let size = 6; size <= 14; size++) for (let overlap = 0; overlap <= 3; overlap++) {
+    const { chunks } = chunkManual(size, overlap, true);
+    assert.equal(chunks.at(-1).end, manualWords.length);
+    assert.ok(chunks.length <= 6);
+  }
+});
+
+test('claims need every part supported by a current, supplied record', () => {
+  const both = ['CAL-17@1', 'CAL-17@2'];
+  assert.equal(checkClaim('scoped', both).decision, 'Answer');
+  for (const [id, part] of [['broad', 'place'], ['working', 'unit'], ['old', 'current']]) {
+    const { parts, decision } = checkClaim(id, both);
+    assert.deepEqual(Object.keys(parts).filter(key => parts[key] === false), [part]);
+    assert.equal(decision, 'Rewrite from the record');
+  }
+  assert.equal(checkClaim('old', ['CAL-17@2']).parts.interval, null);
+  assert.equal(checkClaim('scoped', []).decision, 'Abstain');
+});
+
+test('each tool gate can stop a proposal without a read', () => {
+  const proposal = { tool: 'lookup_record', argument: 'CAL-17', role: 'engineer', callsLeft: 1 };
+  assert.deepEqual(gateProposal(proposal), { stoppedAt: null, reads: 1, callsAfter: 0 });
+  [{ tool: 'delete_record' }, { argument: 'the manual' }, { role: 'visitor' }, { callsLeft: 0 }].forEach((change, gate) => {
+    const result = gateProposal({ ...proposal, ...change });
+    assert.deepEqual([result.stoppedAt, result.reads], [gate, 0]);
+  });
+  assert.equal(gateProposal({ ...proposal, argument: 'PAY-03' }).stoppedAt, 2);
+});
+
+test('joined findings keep sources, deadlines and work apart', () => {
+  const together = joinFindings('agree', 8, true);
+  const inTurn = joinFindings('agree', 8, false);
+  assert.deepEqual([together.elapsed, together.work, inTurn.elapsed, inTurn.work], [6, 9, 9, 9]);
+  assert.equal(together.outcome, 'Publish with its source');
+  assert.equal(joinFindings('late', 8, true).outcome, 'Return it, flag the gap');
+  assert.equal(joinFindings('echo', 8, true).outcome, 'Withhold the interval');
+  assert.equal(joinFindings('conflict', 8, true).outcome, 'Ask a person');
+  assert.equal(joinFindings('agree', 3, true).outcome, 'Return the revision only');
+  assert.equal(joinFindings('echo', 3, true).outcome, 'Withhold the interval');
+  assert.equal(joinFindings('conflict', 5, false).outcome, 'Return it, flag the gap');
+  const none = joinFindings('agree', 2, false);
+  assert.deepEqual([none.outcome, none.second.from, none.second.to, none.elapsed, none.work], ['Use the fallback', 2, 2, 2, 2]);
+});
+
+test('layers outside the model stop a followed instruction', () => {
+  const trace = (request, gate, sandbox, follows = true) => traceInstruction({ request, follows, gate, sandbox });
+  assert.deepEqual(trace('other', true, true), { proposal: 'other', stoppedAt: 'gate', harm: false });
+  assert.equal(trace('other', false, true).harm, true);
+  assert.deepEqual(trace('send', false, true), { proposal: 'send', stoppedAt: 'sandbox', harm: false });
+  assert.equal(trace('send', false, false).harm, true);
+  assert.deepEqual(trace('send', false, false, false), { proposal: 'expected', stoppedAt: null, harm: false });
+});
+
+test('every release gate has to pass', () => {
+  assert.deepEqual(releaseGates('fast', 36, 3.5).failed, ['leaks']);
+  assert.deepEqual(releaseGates('fast', 30, 4.5).failed, ['leaks']);
+  assert.deepEqual(releaseGates('cheap', 36, 3.5).failed, ['success']);
+  assert.deepEqual(releaseGates('cheap', 33, 3.5).failed, []);
+  assert.deepEqual(releaseGates('steady', 36, 3.5).failed, []);
+  assert.deepEqual(releaseGates('steady', 36, 2.5).failed, ['latency']);
 });

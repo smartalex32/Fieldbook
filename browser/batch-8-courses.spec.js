@@ -134,7 +134,7 @@ const keyboardWitnesses = [
   {
     courseId: 'generative-ai-agentic-systems', lessonId: 'kv-cache', labId: 'inference-memory',
     control: 'Simultaneous sequences', key: 'ArrowRight', readings: [
-      ['Key/value cache', '384 MiB', '768 MiB'],
+      ['Key/value cache', '0.40 GB (384 MiB)', '0.81 GB (768 MiB)'],
     ],
   },
 ];

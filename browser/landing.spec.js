@@ -274,7 +274,7 @@ test('instrument updates both physical models and suspends animation offscreen a
 
   await descent.getByRole('link', { name: 'Open optimization lesson' }).click();
   await expect(page).toHaveURL(/#course\/ai-ml\/foundations-sup-opt$/);
-  const optimizer = page.getByRole('region', { name: 'Optimizers in a narrow loss ravine' });
+  const optimizer = page.getByRole('region', { name: 'Race three optimisers down a narrow valley' });
   await expect(optimizer.getByRole('slider').first()).toBeVisible();
 });
 

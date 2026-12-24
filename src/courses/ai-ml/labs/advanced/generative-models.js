@@ -15,6 +15,7 @@ export function ropeSimilarity(distance, headWidth = 128) {
   return sum / pairs;
 }
 
+export const lossFloor = 1.69;
 const parametersExponent = 0.34;
 const tokensExponent = 0.28;
 const parametersCoefficient = 406.4;
@@ -22,8 +23,9 @@ const tokensCoefficient = 410.7;
 
 export function scalingLoss(parameters, compute) {
   const tokens = compute / (6 * parameters);
-  const loss = 1.69 + parametersCoefficient / parameters ** parametersExponent + tokensCoefficient / tokens ** tokensExponent;
-  return { tokens, loss };
+  const sizeLoss = parametersCoefficient / parameters ** parametersExponent;
+  const dataLoss = tokensCoefficient / tokens ** tokensExponent;
+  return { tokens, sizeLoss, dataLoss, loss: lossFloor + sizeLoss + dataLoss };
 }
 
 export function scalingOptimum(compute) {
@@ -41,11 +43,7 @@ export function adapterBudget(model, rank, allLinear, quantized) {
   const baseGB = size * (quantized ? 0.55 : 2);
   const adapterGB = 4 * trainable / 1e9;
   const optimizerGB = 12 * trainable / 1e9;
-  return { trainable, baseParameters, baseGB, adapterGB, optimizerGB, totalGB: baseGB + adapterGB + optimizerGB };
-}
-
-export function preferenceSlope(margin, beta) {
-  return { loss: Math.log1p(Math.exp(-beta * margin)), weight: beta / (1 + Math.exp(beta * margin)) };
+  return { width, trainable, baseParameters, baseGB, adapterGB, optimizerGB, totalGB: baseGB + adapterGB + optimizerGB };
 }
 
 const documents = [
@@ -98,6 +96,8 @@ export function fuseRetrieval(preset, weight) {
   const lexical = rank(channels, 'lexical');
   const scored = channels.map(document => ({
     ...document,
+    denseRank: dense.get(document.id),
+    lexicalRank: lexical.get(document.id),
     score: weight / (2 + dense.get(document.id)) + (1 - weight) / (2 + lexical.get(document.id)),
   })).sort((a, b) => b.score - a.score);
   const ranking = rank(scored, 'score');
@@ -116,25 +116,52 @@ export function signalRetention(step, schedule) {
   return cosine(step) / cosine(0);
 }
 
-export function reverseSpiral(points, initial, schedule) {
-  const trajectory = new Array(101);
-  trajectory[100] = initial;
-  for (let step = 100; step >= 1; step--) {
-    const alpha = signalRetention(step, schedule);
-    const previous = signalRetention(step - 1, schedule);
+/**
+ * Removes noise along a list of noise levels, from the first to the last, and returns every position.
+ * The noise estimate is exact for the known set of `points`, which can have any number of coordinates.
+ * Each move is the deterministic DDIM update, so a shorter list means fewer and larger moves.
+ */
+export function denoise(points, initial, schedule, levels) {
+  const positions = [initial];
+  for (let index = 1; index < levels.length; index++) {
+    const alpha = signalRetention(levels[index - 1], schedule);
+    const previous = signalRetention(levels[index], schedule);
     const signal = Math.sqrt(alpha);
     const noise = Math.sqrt(1 - alpha);
-    const position = trajectory[step];
-    const logWeights = points.map(([a, b]) => -((position[0] - signal * a) ** 2 + (position[1] - signal * b) ** 2) / (2 * noise ** 2));
+    const position = positions.at(-1);
+    const logWeights = points.map(point => -position.reduce((sum, value, axis) => sum + (value - signal * point[axis]) ** 2, 0) / (2 * noise ** 2));
     const max = Math.max(...logWeights);
     const weights = logWeights.map(value => Math.exp(value - max));
     const total = weights.reduce((sum, value) => sum + value, 0);
-    const clean = [0, 1].map(axis => points.reduce((sum, point, i) => sum + weights[i] * point[axis] / total, 0));
-    trajectory[step - 1] = clean.map((value, axis) => {
+    const clean = position.map((_, axis) => points.reduce((sum, point, i) => sum + weights[i] * point[axis] / total, 0));
+    positions.push(clean.map((value, axis) => {
       const predictedNoise = (position[axis] - signal * value) / noise;
       return Math.sqrt(previous) * value + Math.sqrt(1 - previous) * predictedNoise;
-    });
+    }));
   }
+  return positions;
+}
 
-  return trajectory;
+/** Evenly spaced noise levels from 100 to 0 in `count` moves. */
+export const noiseLevels = count => Array.from({ length: count + 1 }, (_, index) => Math.round(100 - 100 * index / count));
+
+/** Walks from pure noise at step 100 back to step 0 in single steps. Entry `t` is the state at step `t`. */
+export const reversePath = (points, initial, schedule) => denoise(points, initial, schedule, noiseLevels(100)).reverse();
+
+/** Four 8 × 8 pictures with dark pixels at -1 and bright pixels at 1. */
+const shapes = {
+  ring: ['........', '..####..', '.#....#.', '.#....#.', '.#....#.', '.#....#.', '..####..', '........'],
+  cross: ['........', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '........'],
+  arrow: ['...##...', '..####..', '.######.', '...##...', '...##...', '...##...', '...##...', '........'],
+  bars: ['........', '.######.', '........', '.######.', '........', '.######.', '........', '........'],
+};
+export const pictures = Object.fromEntries(Object.entries(shapes).map(([name, rows]) => [name, [...rows.join('')].map(mark => mark === '#' ? 1 : -1)]));
+
+export const addNoise = (picture, noise, retained) => picture.map((value, index) => Math.sqrt(retained) * value + Math.sqrt(1 - retained) * noise[index]);
+
+/** Loss and gradients for one preference pair, given how far each answer moved from the reference (nats). */
+export function preferencePair(preferredShift, rejectedShift, beta) {
+  const margin = beta * (preferredShift - rejectedShift);
+  const probability = 1 / (1 + Math.exp(-margin));
+  return { margin, probability, loss: Math.log1p(Math.exp(-margin)), push: beta * (1 - probability) };
 }

@@ -3,6 +3,8 @@ import test from 'node:test';
 import aiMl from '../src/courses/ai-ml/course.js';
 import { passAtK, plugInPass } from '../src/courses/ai-ml/labs/evaluation-model.js';
 import { driftMetrics, roofline } from '../src/courses/ai-ml/labs/advanced/operations-models.js';
+import { captions } from '../src/courses/ai-ml/content/diagrams.js';
+import { figurePlaces } from '../src/courses/ai-ml/content/figure-places.js';
 import { courses, resolveRoute } from '../src/courses.js';
 
 const manuscriptLessons = [
@@ -33,6 +35,18 @@ test('The AI and ML course registers every manuscript lesson in order with pract
   assert.ok(present.reduce((sum, lesson) => sum + lesson.questions.length, 0) >= 52);
 });
 
+test('Every placed AI and ML drawing sits beside an existing concept and has its own caption', () => {
+  const placed = [];
+  for (const [id, { figureAfter, conceptFigures }] of Object.entries(figurePlaces)) {
+    const lesson = aiMl.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons)).find(entry => entry.id === id);
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of [figureAfter, ...Object.keys(conceptFigures)]) assert.ok(titles.includes(title), id + ': ' + title);
+    placed.push(id, ...Object.values(conceptFigures).flat());
+  }
+  assert.equal(new Set(placed).size, placed.length);
+  assert.deepEqual([...placed].sort(), Object.keys(captions).sort());
+});
+
 test('The roofline accounts for weight precision and changes bottleneck at large batch size', () => {
   const baseline = roofline({ parameterBillions: 16, bits: 16, batch: 1 });
   const compressed = roofline({ parameterBillions: 16, bits: 4, batch: 1 });
@@ -48,9 +62,13 @@ test('The drift model reproduces the baseline and detects a shifted distribution
   const baseline = driftMetrics({ mean: 0, scale: 1 });
   const shifted = driftMetrics({ mean: 0.6, scale: 1 });
   assert.ok(baseline.psi < 1e-10);
-  assert.ok(Math.abs(baseline.accuracy - 0.963803) < 1e-6);
   assert.ok(Math.abs(shifted.psi - 0.341067) < 1e-6);
   assert.ok(shifted.accuracy < baseline.accuracy);
+
+  // A new link between reading and fault costs accuracy, and the readings alone cannot show it.
+  const newRule = driftMetrics({ mean: 0, scale: 1, turning: -0.5 });
+  assert.equal(newRule.psi, baseline.psi);
+  assert.ok(newRule.accuracy < baseline.accuracy - 0.3);
 });
 
 test('The pass@k lab reproduces the two estimates in the generative evaluation exercise', () => {

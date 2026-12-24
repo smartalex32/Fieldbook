@@ -155,3 +155,126 @@ All URLs and bibliographic metadata below were verified directly against primary
 22. Yosinski, J., Clune, J., Bengio, Y., & Lipson, H. (2014). *How Transferable Are Features in Deep Neural Networks?* NeurIPS 27 (arXiv:1411.1792). `https://arxiv.org/abs/1411.1792`
 23. Zheng, L., Chiang, W.-L., Sheng, Y., et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*. NeurIPS 36 (arXiv:2306.05685). `https://arxiv.org/abs/2306.05685`
 24. Zinkevich, M. (2017). *Rules of Machine Learning: Best Practices for ML Engineering*. Google for Developers. `https://developers.google.com/machine-learning/guides/rules-of-ml`
+
+---
+
+## 8. Visual and Plain-English Revision
+
+Revised 2026-12-23. This covers all 30 lessons.
+
+### Text
+
+Each teaching concept now opens in everyday words. The main formulas have a plain sentence and a small worked number before or beside them. Lesson order, IDs, titles and question answers did not change. Lessons 1 to 3 keep the full mathematics in the Technical details and Derivation panels.
+
+Three examples moved to the concept they explain: the Gini split (from pruning to impurity), the PCA eigenvalues (from t-SNE and UMAP to PCA) and LayerNorm against RMSNorm (from residual blocks to normalisation). The bias and variance example moved in the same way, from validation to the decomposition.
+
+In lessons 16 to 30, worked examples moved to the concept they explain: the VAE KL charge (from diffusion to VAEs), INT8 rounding (from serving to quantisation) and the PSI sum (from NIST to drift detection).
+
+Corrections made while editing:
+
+- `foundations-sup-erm`: the units example was reversed. A length recorded in metres needs a larger weight than the same length in millimetres, so it is penalised more.
+- `foundations-sup-class`: cross-entropy is convex. It is strictly convex only under extra conditions.
+- `foundations-sup-opt`: Loshchilov and Hutter reported better held-out results for AdamW. They did not prove it.
+- `foundations-sup-eval`: the Kleinberg result is about calibration and equal average scores in each class.
+- `classical-tk-ensembles`: the variance of a forest falls towards ρσ². The earlier text said this of its test error. The split gain used in practice is now stated.
+- `classical-unsup-dimred`: the reconstruction error now uses the same n − 1 divisor as the covariance matrix.
+- `genai-tf-scaling`: the 20 tokens per parameter rule and the fitted formula give different answers. The lesson now shows both.
+- `genai-aa-rag`: Recall@k is labelled as the hit rate, because other sources define it as a share of all relevant passages.
+- `rlprod-rl-pg`: the practical policy gradient leaves out a factor of γᵗ, and the text now says so.
+- `rlprod-ops-risk`: a sensor that reports in a new unit also changes the link between number and fault. It is no longer the example of a pure covariate shift.
+- Claims that go out of date were softened: model families that use RMSNorm and SwiGLU, the speed gain of RMSNorm, UMAP against t-SNE, and the number of diffusion steps.
+
+Ideas that the practice questions use are now taught in the lesson first: gradient clipping (`foundations-sup-opt`), Leaky ReLU (`dl-nn-mlp`), layer settings and multiply-accumulate counts (`dl-ib-cnn`), chunks and parent sections (`genai-aa-rag`), and posterior collapse, KL annealing and free bits (`genai-cg-diffusion`). The questions, answers and IDs did not change. Abbreviations are expanded at first use in each lesson.
+
+`content/reference.js` now lists all 30 lessons in the outline, the coverage map and the asset inventory. The published version left out the five added lessons.
+
+### Figures
+
+There are 184 drawings, up from 30. Each has its own title and caption.
+
+| Lesson | Drawings | Main running example |
+| :--- | :-: | :--- |
+| `foundations-sup-framing` | 4 | Prediction at 08:00, repair code at 09:15 |
+| `foundations-math-vectors` | 4 | Table (3, 0), (0, 1) with weights (2, 1) |
+| `foundations-math-prob` | 6 | Three trips and one normal run |
+| `foundations-sup-erm` | 4 | Readings (1, 2), (2, 3), (3, 7) |
+| `foundations-sup-class` | 7 | Ten machines, four of them faulty |
+| `foundations-sup-opt` | 6 | Valley with condition number 20 |
+| `foundations-sup-gen` | 6 | Degree 1, 3 and 12 fits to 60 readings |
+| `foundations-sup-eval` | 8 | 500 paired cases, day and night shifts |
+| `classical-tk-trees` | 5 | Ten machines split 5 and 5 |
+| `classical-tk-ensembles` | 4 | Targets 2, 3, 7, 8 |
+| `classical-tk-kernels` | 4 | Widest street, one-line lift |
+| `classical-unsup-cluster` | 4 | Readings 2, 3, 9, 10 |
+| `classical-unsup-dimred` | 5 | Covariance eigenvalues 6 and 1 |
+| `dl-nn-mlp` | 5 | Two-unit ReLU network, prediction 3, target 1 |
+| `dl-nn-stability` | 5 | Factors 0.7 and 1.4 over 30 layers |
+| `dl-ib-cnn` | 7 | A small filter on a small picture |
+| `dl-ib-seq` | 8 | Memory over six steps, then attention shares |
+| `dl-ib-reg-transfer` | 7 | Training stopped at the lowest validation loss |
+| `genai-tf-arch` | 10 | “It” looking back, arrows 60° apart |
+| `genai-tf-scaling` | 6 | “pump pumps pumping” |
+| `genai-aa-peft` | 6 | Two thin matrices, 7 billion parameters |
+| `genai-aa-rlhf` | 6 | Checked opening time against a guess |
+| `genai-aa-rag` | 7 | Oil, heat, seal, fan and wire in two lists |
+| `genai-aa-eval` | 6 | 10 answers with 2 passes, 100 judged answers |
+| `genai-cg-diffusion` | 8 | One 8 × 8 picture with 64% of its signal power left |
+| `rlprod-rl-mdp` | 8 | Battery controller, rewards 2, 1, 4 |
+| `rlprod-rl-pg` | 7 | “Hold” rising from 50% to 65% |
+| `rlprod-ops-deploy` | 8 | 7 billion weights of 2 bytes, corner at 295 |
+| `rlprod-ops-risk` | 6 | Four bins moving from 25% each |
+| `rlprod-ops-capstone` | 7 | 80 pumps, best cut at 4% |
+
+After review, `swiglu-gate`, `inner-outer-gap`, `clip-the-length`, `small-finds-large` and `unused-code` were added. Five drawings were rebuilt from a computed example: `same-budget-shapes`, `fewer-steps`, `fresh-runs`, `early-stop` and `cost-of-waiting`.
+
+### Labs
+
+| Lab ID | Lesson | Defaults | What it shows |
+| :--- | :--- | :--- | :--- |
+| `lab-inspection-list` (new) | `foundations-sup-framing` | Rank by vibration, 3 slots | Which faults each list finds, and why the repair code is a leak |
+| `lab-svd-compression` | `foundations-math-vectors` | Rank 1, noise 0.1 | Original, kept and missing parts |
+| `lab-kl-mle-explorer` | `foundations-math-prob` | Four runs, forecast 0.5 | Unavoidable and extra loss, then both KL directions |
+| `lab-ridge-collinearity` | `foundations-sup-erm` | Correlation 0.98, penalty 0 | The valley of equally good weights closing up |
+| `lab-threshold-calibration` | `foundations-sup-class` | Threshold 0.5, temperature 1 | Moving machines past a cut |
+| `lab-optimizer-ravine` | `foundations-sup-opt` | κ 50, rate 0.03, step 10 | Three optimisers step by step |
+| `lab-polynomial-bias-variance` | `foundations-sup-gen` | Degree 3, 40 samples | Refits on new samples |
+| `lab-winners-curse` (new) | `foundations-sup-eval` | 20 candidates, 100 cases | Picking the luckiest of equal models |
+| `lab-cart-depth-overfit` | `classical-tk-trees` | Depth 3, leaf minimum 5, reading A | One reading's path and its rectangle |
+| `lab-boosting-residuals` | `classical-tk-ensembles` | Rate 0.3, depth 1, 3 trees | Each tree fitted to the misses |
+| `lab-rbf-svm-boundary` | `classical-tk-kernels` | C 1, γ 1, reading (0.5, 0.4) | The pull of each support vector |
+| `lab-gmm-em-stepper` | `classical-unsup-cluster` | 3 components, any ellipse, half-step 1 | E-step and M-step separately |
+| `lab-pca-projection` | `classical-unsup-dimred` | 75° | Variance kept and distance lost |
+| `lab-mlp-function-approx` | `dl-nn-mlp` | 8 ReLU units, 1 layer | Bends adding up to a curve |
+| `lab-deep-gradient-flow` | `dl-nn-stability` | 20 layers, Xavier, no shortcuts | Signal forward and gradient backward |
+| `lab-conv2d-filter-workbench` | `dl-ib-cnn` | Vertical edges, padding 1, stride 1 | One filter position at a time |
+| `lab-attention-scaling` | `dl-ib-seq` | 64 numbers, not scaled | Scores becoming shares, with and without scaling |
+| `lab-early-stopping` (new) | `dl-ib-reg-transfer` | 1,000 steps, no dropout, no copies | Validation loss turning up while training loss falls |
+| `lab-rope-kv-calculator` | `genai-tf-arch` | Places 3 and 5, 8 heads, 8,192 tokens, 8 texts | Arrow angles and cache memory |
+| `lab-scaling-law-planner` | `genai-tf-scaling` | 30 billion parameters | Model size against data on one budget |
+| `lab-lora-rank-memory` | `genai-aa-peft` | 7 billion, rank 16, all linear layers, 16-bit | Thin matrices and training memory |
+| `lab-dpo-beta-dynamics` | `genai-aa-rlhf` | Changes −1 and +1, β 0.3 | Loss depends only on the gap |
+| `lab-hybrid-rrf-retrieval` | `genai-aa-rag` | Question with a code, weight 50% | Two rankings and their blend |
+| `lab-pass-at-k` | `genai-aa-eval` | n 8, c 2, k 2 | Draws that contain a pass |
+| `lab-diffusion-forward-reverse` | `genai-cg-diffusion` | Cosine, step 45 | Noise added to one picture and removed from another |
+| `lab-gridworld-qlearning` | `rlprod-rl-mdp` | 25 runs, γ 0.95, ε 10% | Values spreading back from the goal |
+| `lab-policy-gradient-bandit` | `rlprod-rl-pg` | Baseline on, luck 1, try 21 | Chances moving after each reward |
+| `lab-quantization-roofline` | `rlprod-ops-deploy` | 8 billion, 16-bit, one request | Reading time against arithmetic time |
+| `lab-drift-psi-monitor` | `rlprod-ops-risk` | Average 0.5, spread 1, all ten bins | PSI bin by bin, and drift it cannot see |
+| `lab-release-gate` (new) | `rlprod-ops-capstone` | Miss rate 25%, one day per stage, day 3 | Harm against evidence in a staged release |
+
+Every lab was read at the ends of its controls at 320 px. `lab-attention-scaling` averages 200 fixed draws, so its message does not rest on one lucky draw. `lab-policy-gradient-bandit` shows every number as it stands after the try. In `lab-winners-curse`, the default draw has a top score of 83.0%, below the average top score of 87.2% shown beside it.
+
+### Colours
+
+Data and healthy cases are blue circles. Positive or faulty cases are orange diamonds. The model is violet, truth or a check is teal, error is rose, and a limit or penalty is amber. Compared groups use a separate set. The names are in `src/courses/ai-ml/drawing.jsx`.
+
+### Adding a drawing or lab
+
+1. Add drawings to one file per unit in `figures/`, and join it to the list in `Illustration.jsx`.
+2. Put titles and captions in `content/diagrams.js` and positions in `content/figure-places.js`. A test checks that the two agree.
+3. Add each lab as its own file under `labs/`, using `labs/parts.jsx`, and register it with `lab(...)` in `labs/registry.js`.
+
+### Claims to check for age
+
+- `rlprod-ops-deploy` and its lab use published peak rates of the NVIDIA H100 as the worked example.
+- `rlprod-ops-risk` cites version 1.0 of the NIST AI RMF, and `genai-aa-eval` cites the 2024 generative AI profile.
