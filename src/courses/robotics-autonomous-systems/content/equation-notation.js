@@ -61,9 +61,9 @@ export default {
     "J": "Position Jacobian mapping joint motion to tool motion at the current pose.",
     "F": "Tool force, in newtons.",
     "F_ext": "External force applied at the tool, in newtons.",
-    "τ": "Generalized joint torque, in N·m for these rotary joints.",
+    "τ": "Generalised joint torque, in N·m for these rotary joints.",
     "v_d": "Desired tool velocity, in m/s.",
-    "λ": "Damping factor penalizing large joint rates."
+    "λ": "Damping factor penalising large joint rates."
   },
   "robot-dynamics": {
     "m": "Probe mass, in kilograms.",
@@ -131,7 +131,7 @@ export default {
     "p": "Probability or likelihood, as determined by its arguments.",
     "z": "Current observation.",
     "x_i": "Candidate robot pose i.",
-    "j": "Index over the candidate poses in the normalization sum.",
+    "j": "Index over the candidate poses in the normalisation sum.",
     "p_i": "Prior probability of the indicated pose.",
     "p_j": "Prior probability of the indicated pose."
   },

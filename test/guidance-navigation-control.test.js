@@ -14,6 +14,10 @@ import definition from '../src/courses/guidance-navigation-control/course.js';
 import {
   correctPosition, feedbackResponse, navigationUncertainty, tuningResponse,
 } from '../src/courses/guidance-navigation-control/labs/models.js';
+import {
+  aislePoint, bestGain, biasDrift, cartSpeed, conveyorSteady, dragTangent, driftWithFixes, errorHistory, feederPlans, limitedCost, limitedRegulator,
+  modeMotion, observerError, pidTerms, placedPoles, pursueAisle, pursuitCurvature, regulatorCost, rimSpeeds, sampledPoles, secondOrderStep, stepMeasures,
+} from '../src/courses/guidance-navigation-control/labs/plants.js';
 import { advanceCart, inspectionReplay, replayCsv } from '../src/courses/guidance-navigation-control/implementation/cart.js';
 
 function close(actual, expected, tolerance = 1e-12) {
@@ -51,10 +55,10 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
       assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
       labs.add(lesson.lab);
     }
-    if (lesson.illustration) assert.ok(lesson.concepts.some(({ title }) => title === lesson.figureAfter), lesson.id);
+    if (lesson.figureAfter) assert.ok(lesson.concepts.some(({ title }) => title === lesson.figureAfter), lesson.id);
   }
   assert.deepEqual(labs, new Set(Object.keys(course.labs)));
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 7);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, course.lessons.length);
 
   for (const group of definition.curriculum) {
     for (const unit of group.units) {
@@ -197,4 +201,141 @@ test('inspection replay keeps command and estimate timing consistent and reprodu
   const replay = fileURLToPath(new URL('../src/courses/guidance-navigation-control/implementation/replay.js', import.meta.url));
   const output = execFileSync(process.execPath, [replay, '--odometry-only', '--euler', '8'], { encoding: 'utf8' });
   assert.deepEqual(JSON.parse(output), inspectionReplay({ useFixes: false, eulerSubsteps: 8 }).metrics);
+});
+
+test('GNC plant and loop drawings share exact models with the lesson values', () => {
+  const cart = { mass: 10, drag: 4, force: 8 };
+  close(cartSpeed(cart, 0), 0);
+  close(cartSpeed(cart, 2.5), 2 * (1 - Math.exp(-1)));
+  close(cartSpeed({ ...cart, mass: 20 }, 200), 2);
+  close(cartSpeed({ ...cart, force: 0, start: 1 }, 2.5), Math.exp(-1));
+
+  const load = { gain: 4, reference: 1, disturbance: -0.2 };
+  close(conveyorSteady(load).output, 0.76);
+  close(conveyorSteady({ ...load, known: 1 }).output, 0.8);
+  close(conveyorSteady({ ...load, gain: 9 }).output, 0.88);
+
+  const drag = dragTangent(3, 2, 0.1);
+  close(drag.slope, 12);
+  close(drag.predicted, 1.2);
+  close(drag.actual, 1.23);
+
+  close(modeMotion(-0.5, 0, 2), Math.exp(-1));
+  close(modeMotion(0, Math.PI, 2), 1);
+  // Each branch must satisfy y'' + 2ζωy' + ω²y = ω², including the repeated pole.
+  for (const zeta of [0.3, 1, 1.6]) {
+    const [natural, time, d] = [2, 0.7, 1e-4];
+    const at = offset => secondOrderStep(zeta, natural, time + offset);
+    const slope = (at(d) - at(-d)) / (2 * d);
+    const bend = (at(d) - 2 * at(0) + at(-d)) / d ** 2;
+    close(bend + 2 * zeta * natural * slope + natural ** 2 * at(0), natural ** 2, 1e-5);
+    close(secondOrderStep(zeta, natural, 0), 0);
+  }
+});
+
+test('GNC controller models match numerical integration and the worked designs', () => {
+  const steps = 20000;
+  let area = 0;
+  for (let index = 0; index < steps; index += 1) area += errorHistory((index + 0.5) * 3 / steps).error * 3 / steps;
+  close(errorHistory(3).area, area, 1e-7);
+  close(errorHistory(1).slope, (errorHistory(1.0001).error - errorHistory(0.9999).error) / 0.0002, 1e-6);
+  assert.deepEqual(pidTerms({ error: 2, area: 3, slope: -1 }, { proportional: 1, integral: 2, derivative: 4 }), { terms: [2, 6, -4], command: 4 });
+
+  const worked = placedPoles(1, 2, 1, 0);
+  assert.deepEqual([worked.kp, worked.kv, worked.position, worked.command], [2, 3, 1, -2]);
+  for (const poles of [[1, 2], [3, 3]]) {
+    const at = time => placedPoles(...poles, 1, time);
+    close((at(0.6001).position - at(0.5999).position) / 0.0002, at(0.6).speed, 1e-6);
+    close((at(0.6001).speed - at(0.5999).speed) / 0.0002, at(0.6).command, 1e-6);
+  }
+
+  const gain = bestGain(4, 1);
+  close(gain, 2);
+  close(regulatorCost(gain, 4, 1).total, 2);
+  for (const other of [1.9, 2.1]) assert.ok(regulatorCost(other, 4, 1).total > 2);
+  close(limitedRegulator(2, 10, 1, 0.5).error, Math.exp(-1));
+  close(limitedRegulator(2, 1, 1, 0.5).error, 0.5);
+  close(limitedRegulator(2, 1, 1, 0).command, -1);
+
+  // The drawn poles and the independent radius used by the tuning model must agree.
+  for (const [proportional, integral, period] of [[2, 1.5, 0.1], [3, 0, 1], [0.5, 6, 0.5]]) {
+    const largest = Math.max(...sampledPoles({ proportional, integral, period }).map(pole => Math.hypot(...pole)));
+    close(largest, tuningResponse({ proportional, integral, period, limit: 1, antiWindup: true }).poleRadius, 1e-9);
+  }
+});
+
+test('GNC feeder plans respect the cap and choose the worked first action', () => {
+  const problem = { position: 0, goal: 1.2, speeds: [0, 0.2, 0.4, 0.6, 0.8, 1], cap: 0.6, steps: 2 };
+  const plans = feederPlans(problem);
+  assert.equal(plans.length, 36);
+  const best = plans.find(plan => plan.allowed);
+  assert.deepEqual(best.plan, [0.6, 0.6]);
+  assert.equal(best.cost, 0);
+  assert.ok(plans.some(plan => !plan.allowed && plan.cost === 0));
+  close(feederPlans({ ...problem, goal: 2.4 }).find(plan => plan.allowed).cost, 1.44);
+});
+
+test('GNC navigation and tracking models reproduce drift, turning geometry and wheel limits', () => {
+  close(biasDrift(0.02, 10).position, 1);
+  close(biasDrift(0.02, 20).position, 4);
+  close(driftWithFixes(0.02, 15, 14).position, biasDrift(0.02, 14).position);
+  close(driftWithFixes(0.02, 15, 15).position, 0);
+  close(driftWithFixes(0.02, 0, 60).position, 36);
+
+  close(pursuitCurvature([1, 0]), 0);
+  // A point at the end of a left quarter-circle of radius 2 m.
+  close(pursuitCurvature([2, 2]), 0.5);
+  close(pursuitCurvature([2, -2]), -0.5);
+  assert.deepEqual([aislePoint(4), aislePoint(5), aislePoint(99)], [[4, 0], [4, 1], [4, 3]]);
+  const widest = settings => Math.max(...pursueAisle(settings).slice(20).map(row => row.offset));
+  const steady = { lookahead: 0.8, speed: 0.4, yawLimit: 1.5 };
+  assert.ok(widest({ ...steady, lookahead: 2 }) > widest(steady));
+  for (const row of pursueAisle({ ...steady, yawLimit: 0.5 })) assert.ok(Math.abs(row.yaw) <= 0.5);
+
+  const command = { speed: 0.6, yaw: 1, track: 0.4, limit: 0.6 };
+  const scaled = rimSpeeds(command);
+  close(scaled.share, 0.75);
+  close(scaled.speed / scaled.yaw, 0.6);
+  const clipped = rimSpeeds({ ...command, method: 'clip' });
+  close(clipped.speed, 0.5);
+  close(clipped.yaw, 0.5);
+  close(clipped.speed / clipped.yaw, 1);
+  close(rimSpeeds({ ...command, speed: 0, yaw: 0 }).share, 1);
+});
+
+test('GNC limited cost matches the simulated run and the unlimited formula', () => {
+  for (const [gain, price, limit] of [[2, 1, 1], [4, 1, 2], [4, 4, 2], [0.5, 9, 5]]) {
+    const step = 0.0005;
+    let [error, spent] = [1, 0];
+    for (let index = 0; index < 40 / step; index += 1) {
+      const command = Math.min(gain * error, limit);
+      const next = error - step * command;
+      const after = Math.min(gain * next, limit);
+      spent += step * (4 * (error ** 2 + next ** 2) + price * (command ** 2 + after ** 2)) / 2;
+      error = next;
+    }
+    close(limitedCost(gain, 4, price, limit).total, spent, 0.01);
+  }
+  close(limitedCost(2, 4, 1, 5).total, regulatorCost(2, 4, 1).total);
+  // The caption says that the cheapest gain stays cheapest when the command is limited.
+  for (const price of [0.25, 1, 4, 9]) for (const limit of [0.5, 1, 2, 5]) {
+    const lowest = limitedCost(bestGain(4, price), 4, price, limit).total;
+    for (let gain = 0.5; gain <= 4.5; gain += 0.1) assert.ok(limitedCost(gain, 4, price, limit).total >= lowest - 1e-9, `${gain} ${price} ${limit}`);
+  }
+});
+
+test('GNC observer, step and PID drawings use the motion their captions describe', () => {
+  const [rate, step] = [2, 1e-5];
+  for (const time of [0.3, 1, 2.5]) {
+    const [now, later] = [observerError(rate, time), observerError(rate, time + step)];
+    close((later.position - now.position) / step, now.speed - 2 * rate * now.position, 1e-3);
+    close((later.speed - now.speed) / step, -(rate ** 2) * now.position, 1e-3);
+  }
+  const light = stepMeasures(0.5, 2);
+  close(light.peak.value, secondOrderStep(0.5, 2, light.peak.time), 1e-9);
+  close(light.peak.value - 1, 0.163, 1e-3);
+  assert.ok(Math.abs(secondOrderStep(0.5, 2, light.settled) - 1) > 0.02);
+  for (let time = light.settled + 0.01; time < 20; time += 0.01) assert.ok(Math.abs(secondOrderStep(0.5, 2, time) - 1) <= 0.02);
+  assert.equal(stepMeasures(2, 1).peak, null);
+  close(errorHistory(1.5).error, 0);
 });

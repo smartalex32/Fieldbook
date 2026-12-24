@@ -25,7 +25,7 @@ export const knowledgeChecks = Object.fromEntries([
     '1.26 m/s', '0.74 m/s', '2.00 m/s',
   ], 0, 'The achieved fraction is 1−exp(−1) ≈ 0.632. The remaining fraction is exp(−1).'),
   question('poles-zeros-and-stability', 'hidden-mode', 'The reduced speed transfer function has a single stable pole. The full state matrix has an additional hidden eigenvalue at +1 s⁻¹. Which conclusion follows?', [
-    'The speed channel is stable and the full state is internally unstable.', 'The speed channel and full state are both asymptotically stable.', 'The speed channel and full state are both unstable.',
+    'The speed channel is stable and the full state is internally unstable.', 'In both the speed channel and the full state, every motion fades away.', 'The speed channel and full state are both unstable.',
   ], 0, 'The reduced channel has only stable poles. A nonzero initial hidden state grows because its eigenvalue has positive real part.'),
   question('bode-and-margins', 'phase-margin', 'An open-loop return ratio has one gain crossover and phase −135° there. What is the conventional phase margin?', [
     '45°', '135°', '315°',
@@ -120,7 +120,7 @@ export const responseAssessment = {
       '0.50 s', '1.15 s', '1.96 s',
     ], 1, 'Solve exp(−t/0.5 s)=0.1. Time is 0.5 s × ln(10) ≈ 1.15 s.'),
     question('poles-zeros-and-stability', 'slow-mode', 'The controller adds a real mode at −0.2 s⁻¹. If that mode is excited, what transient should the test window cover?', [
-      'An oscillation at 0.2 rad/s', 'A decaying envelope with a 5 s time constant', 'A growing envelope with a 5 s time constant',
+      'An oscillation at 0.2 rad/s', 'A motion that fades with a 5 s time constant', 'A motion that grows with a 5 s time constant',
     ], 1, 'A real negative pole decays and its time constant is the inverse of the magnitude, 5 s.'),
     question('bode-and-margins', 'delay-phase', 'The loop has a 60° phase margin at 5 rad/s. What is the approximate margin after adding 0.1 s of ideal delay at the same crossover?', [
       '60°', '89°', '31°',
@@ -146,7 +146,7 @@ export const tuningAssessment = {
       '−0.5', '−1.5', '+2.5',
     ], 1, 'Subtract (1−aₕ)Kₚ from aₕ: 0.5−2 = −1.5. The nominal error alternates and grows.'),
     question('tuning-and-saturation', 'diagnose-clipped-oscillation', 'The drive with nominal pole −1.5 alternates between bounded values as the actuator clips. Which finding follows?', [
-      'Clipping limits the applied command while the nominal model remains unstable.', 'The linear pole moved inside the unit circle.', 'The observed bound proves asymptotic stability.',
+      'Clipping limits the applied command while the nominal model remains unstable.', 'The linear pole moved inside the unit circle.', 'The bounded swings prove that every motion fades away.',
     ], 0, 'The nominal pole describes the unsaturated recurrence. Actuator limits change the actual recurrence, so a bounded clipped trace needs its own performance assessment.'),
   ],
 };
@@ -165,7 +165,7 @@ export const stateDesignAssessment = {
     question('linear-quadratic-regulation', 'soft-effort', 'An unconstrained regulator requests a command beyond the motor limit. What does increasing its effort weight directly change?', [
       'The penalty for large commands', 'The hard bound on commands', 'The motor’s physical maximum',
     ], 0, 'An effort weight changes the objective. A hard bound needs an explicit constrained policy or input constraint.'),
-    question('model-predictive-control', 'feasible-travel', 'A feeder can travel at most 0.4 m per tick. A two-tick optimiser enforces travel of at least 1 m. What should the supervisor handle?', [
+    question('model-predictive-control', 'feasible-travel', 'A feeder can travel at most 0.4 m per tick. A two-tick optimiser enforces travel of at least 1 m. What should the part that decides when to stop be ready for?', [
       'A feasible plan at 0.4 m per tick', 'A feasible plan with a higher effort penalty', 'An infeasible terminal constraint',
     ], 2, 'At most 0.8 m is achievable in two ticks, so the optimisation is infeasible and needs a declared fallback.'),
     question('linear-quadratic-regulation', 'controller-selection', 'The same feeder has a feasible target and a hard travel limit along its route. Which controller formulation can enforce that limit in its predictions?', [
@@ -222,7 +222,7 @@ export const capstone = {
     'An indoor inspection cart must finish within 0.10 m of the 4.00 m station at 14 s. Its applied command magnitude must stay at or below 0.75 m/s. Use a straight aisle, a 0.1 s controller period, and the same reference in every comparison.',
     'Use [the Fieldbook repository](https://github.com/smartalex32/Fieldbook) checkout that includes this course and Node.js 22 or later. Run `node src/courses/guidance-navigation-control/implementation/replay.js` from the checkout root. Compare its default fused estimate with `--odometry-only` and collect CSV with `--trace`. Each row gives the position prediction before any fix, the corrected estimate, and the command for the following interval. The final row has no new command.',
     'For numerical verification, compare the exact held-input baseline with `--euler 4` and `--euler 8`. Keep the controller period fixed. Calculate absolute differences in the final position error and compare them with the distance to the acceptance threshold. Replay `--bias 0.10` as a separate sensor sensitivity case.',
-    'Submit the commands and a short table of final true error, maximum absolute applied command, fix count and acceptance decision. Treat the maximum applied command as a check of the recorded envelope. These cases do not exercise the clamp. At 8 s the reference ramp ends and the first fix returns. Show the prediction and correction in the same row to isolate the fix update. Propose a physical validation test with independent position truth.',
+    'Submit the commands and a short table of final true error, maximum absolute applied command, fix count and acceptance decision. Treat the maximum applied command as a check of the largest command in the record. These cases do not exercise the clamp. At 8 s the reference ramp ends and the first fix returns. Show the prediction and correction in the same row to isolate the fix update. Propose a physical validation test with independent position truth.',
   ].join('\n\n'),
   criteria: [
     'Identifies the position reference, estimate and actuator command. Records the aisle frame, units, update order, controller period and assumptions about the synthetic sensors.',

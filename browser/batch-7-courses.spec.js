@@ -32,7 +32,7 @@ const labCases = [
   {
     courseId: 'robotics-autonomous-systems', labId: 'arm-workspace',
     role: 'slider', control: /Elbow/, key: 'Home',
-    metric: 'Position Jacobian', initial: 'Rank two', changed: 'Rank one (singular)',
+    metric: 'Tip to shoulder', initial: '0.72 m', changed: '0.20 m',
   },
   {
     courseId: 'software-performance-engineering', labId: 'cache',

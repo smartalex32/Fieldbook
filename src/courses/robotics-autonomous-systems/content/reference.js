@@ -52,7 +52,7 @@ export const reference = {
     { title: 'Transform ledger', lessonId: 'frames-and-transforms', text: 'Name source and destination frames, axes, units, time basis and mounting transform. Test an origin, a basis vector and the inverse round trip.' },
     { title: 'Motion evidence', lessonId: 'trajectory-planning', text: 'Check pose, swept geometry, path continuity, joint or wheel constraints, timing, actuation and tracking. A claimed arrival time includes turns and settling.' },
     { title: 'Estimate health', lessonId: 'sensor-fusion', text: 'Record timestamp, provenance and uncertainty. Test shared measurements, repeated landmarks, invalid depth and disagreement with an independent reference.' },
-    { title: 'Test evidence', lessonId: 'verification-and-validation', text: 'Record the requirement, initial state, fixture, acceptance limit, measured outcome and conditions to which the result applies.' },
+    { title: 'Test evidence', lessonId: 'verification-and-validation', text: 'Record the requirement, initial state, test setup, acceptance limit, measured outcome and conditions to which the result applies.' },
   ],
   equations: [
     { title: 'Rigid transform', lessonId: 'frames-and-transforms', text: String.raw`\[p_A=R_{AB}p_B+t_{AB},\qquad T_{AC}=T_{AB}T_{BC}.\] Column points and translations are in metres. Rotation is dimensionless and maps B axes into A.` },

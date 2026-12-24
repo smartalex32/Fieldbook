@@ -98,3 +98,18 @@ export function cubicRun(distance, duration, time) {
 export function minimumRunTime(distance, speedLimit, accelerationLimit) {
   return Math.max(1.5 * distance / speedLimit, Math.sqrt(6 * distance / accelerationLimit));
 }
+
+/** Rover position in cells, heading in degrees and speed in m/s while driving each straight run in `duration` seconds. */
+export function routeState(path, duration, time) {
+  const runs = straightRuns(path);
+  if (!runs.length) return null;
+  const index = Math.min(runs.length - 1, Math.floor(time / duration + 1e-9));
+  const from = path[runs.slice(0, index).reduce((sum, cells) => sum + cells, 0)];
+  const next = path[path.indexOf(from) + 1];
+  const direction = [next[0] - from[0], next[1] - from[1]];
+  const { position, speed, acceleration } = cubicRun(runs[index] * cellMetres, duration, time - index * duration);
+  return {
+    cell: from.map((value, axis) => value + direction[axis] * position / cellMetres),
+    heading: Math.atan2(-direction[1], direction[0]) * 180 / Math.PI, speed, acceleration, run: index,
+  };
+}

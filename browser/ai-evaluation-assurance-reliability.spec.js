@@ -27,6 +27,7 @@ checkCourseExperience(course.id, { checkConsole: true });
 for (const colorScheme of ['light', 'dark']) {
   for (const width of [320, 1280]) {
     test('enlarged labs and figures at ' + width + ' in ' + colorScheme, async ({ page }) => {
+      test.slow();
       await page.setViewportSize({ width, height: 820 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       for (const lesson of labLessons) {

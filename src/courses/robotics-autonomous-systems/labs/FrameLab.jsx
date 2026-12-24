@@ -1,22 +1,50 @@
 import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { composeTransforms, inverseTransform, radians, transformPoint } from './geometry.js';
+import {
+  angleText, Arrow, Axes2, c, ControlGroup, Drawing, inUnit, Lab, Label, Legend, Metrics, PlotStage, pointText, RoverTop, Slider, StagePair, Target, tone,
+} from './LabParts.jsx';
 
-const ticks = [-2, 0, 2, 4];
+function MapView({ base, sensor, observation }) {
+  return <Drawing height={width => Math.min(width, 360)} maxWidth={440} label={`Map seen from above. The marker is at ${pointText(observation)} in map coordinates.`}>
+    {(width, height) => {
+      const s = Math.min(width, height) / 8.2;
+      const px = x => width / 2 + (x - 1) * s;
+      const py = y => height / 2 - (y - 2) * s;
+      const cells = [-3, -2, -1, 0, 1, 2, 3, 4, 5];
+      return <>
+        <g stroke={c.grid} strokeWidth="1">
+          {cells.map(value => <g key={value}><line x1={px(value)} x2={px(value)} y1={py(-2)} y2={py(6)} /><line x1={px(-3)} x2={px(5)} y1={py(value + 1)} y2={py(value + 1)} /></g>)}
+        </g>
+        <Arrow x1={px(0)} y1={py(0)} x2={px(base.translation[0])} y2={py(base.translation[1])} color={tone.map} width={2.2} dashed="6 4" />
+        <Axes2 x={px(0)} y={py(0)} length={0.9 * s} color={tone.map} axes={['', '']} name="map" nameAt={[0, 19]} />
+        <RoverTop x={px(1)} y={py(2)} heading={base.heading * 180 / Math.PI} scale={s / 34} />
+        <Arrow x1={px(sensor.translation[0])} y1={py(sensor.translation[1])} x2={px(observation[0])} y2={py(observation[1])} color={tone.sensed} width={2.6} />
+        <rect x="-5" y="-5" width="10" height="10" transform={`translate(${px(sensor.translation[0])} ${py(sensor.translation[1])}) rotate(45)`} fill={tone.sensed} stroke={c.plot} strokeWidth="1.6" />
+        <Target x={px(observation[0])} y={py(observation[1])} color={tone.wanted} />
+      </>;
+    }}
+  </Drawing>;
+}
 
-function ReferenceFrame({ origin, heading, length, label, tone, x, y, sensor = false }) {
-  const pose = { translation: origin, heading };
-  const forward = transformPoint(pose, [length, 0]);
-  const left = transformPoint(pose, [0, length]);
-  return <g fill={tone} stroke={tone}>
-    <line x1={x(origin[0])} y1={y(origin[1])} x2={x(forward[0])} y2={y(forward[1])} strokeWidth="2" />
-    <line x1={x(origin[0])} y1={y(origin[1])} x2={x(left[0])} y2={y(left[1])} strokeDasharray="3 2" />
-    {sensor
-      ? <rect x="-3" y="-3" width="6" height="6" transform={`translate(${x(origin[0])} ${y(origin[1])}) rotate(45)`} />
-      : <circle cx={x(origin[0])} cy={y(origin[1])} r="3" />}
-    <rect x={x(forward[0]) - 2.5} y={y(forward[1]) - 2.5} width="5" height="5" />
-    <text x={x(origin[0]) + 5} y={y(origin[1]) + (sensor ? -7 : 13)} stroke="none">{label}</text>
-  </g>;
+/** The same marker written three ways, in the order the lab computes them. */
+function Steps({ mount, range, heading, observation }) {
+  const inBase = [mount + range, 0];
+  const turned = transformPoint({ translation: [0, 0], heading }, inBase);
+  const rows = [
+    ['from the sensor', pointText([range, 0]), tone.sensed], ['add the mount', pointText(inBase), tone.body],
+    ['turn with the rover', pointText(turned), tone.body], ['add the rover position', pointText(observation), tone.map],
+  ];
+  return <Drawing height={284} maxWidth={440} label={rows.map(([name, value]) => name + ' ' + value).join(', ')}>
+    {width => rows.map(([name, value, color], index) => {
+      const y = 8 + index * 70;
+      return <g key={name}>
+        <rect x="8" y={y} width={width - 16} height="50" rx="5" fill={color} fillOpacity=".1" stroke={color} strokeWidth="1.8" />
+        <Label x={width / 2} y={y + 20} size={13}>{name}</Label>
+        <Label x={width / 2} y={y + 39} size={13} mono>{value}</Label>
+        {index < 3 && <Arrow x1={width / 2} y1={y + 52} x2={width / 2} y2={y + 68} color={tone.world} />}
+      </g>;
+    })}
+  </Drawing>;
 }
 
 export default function FrameLab() {
@@ -27,27 +55,18 @@ export default function FrameLab() {
   const sensor = composeTransforms(base, { translation: [mount, 0], heading: 0 });
   const observation = transformPoint(sensor, [range, 0]);
   const recovered = transformPoint(inverseTransform(sensor), observation);
-  const pointText = point => `(${point.map(v => v.toFixed(2)).join(', ')}) m`;
 
-  return <>
-    <div className="extra-controls">
-      <Slider name="Base heading (°)" value={heading} min={-180} max={180} step={5} onChange={setHeading} format={value => `${value}°`} />
-      <Slider name="Mount offset (m)" value={mount} min={0.25} max={1} step={0.05} onChange={setMount} format={value => `${value.toFixed(2)} m`} />
-      <Slider name="Sensor range (m)" value={range} min={0.5} max={2.5} step={0.1} onChange={setRange} format={value => `${value.toFixed(1)} m`} />
-    </div>
-    <Axes label={`Map, base and sensor frames. Map observation at ${pointText(observation)}.`}
-      xLabel="map x (m)" yLabel="map y (m)" xTicks={ticks} yTicks={ticks} xDomain={[-2.7, 5.7]} yDomain={[-2, 6.4]} square>
-      {(x, y) => <>
-        <line x1={x(sensor.translation[0])} y1={y(sensor.translation[1])} x2={x(observation[0])} y2={y(observation[1])}
-          stroke={color.amber} strokeWidth="1.5" strokeDasharray="4 3" />
-        <ReferenceFrame origin={[0, 0]} heading={0} length={0.7} label="map" tone={color.muted} x={x} y={y} />
-        <ReferenceFrame origin={base.translation} heading={base.heading} length={0.7} label="base" tone={color.lime} x={x} y={y} />
-        <ReferenceFrame origin={sensor.translation} heading={sensor.heading} length={0.4} label="sensor" tone={color.teal} x={x} y={y} sensor />
-        <path d={`M${x(observation[0]) - 4} ${y(observation[1])}h8m-4 -4v8`} stroke={color.amber} strokeWidth="2" />
-      </>}
-    </Axes>
-    <Legend items={[[ 'Base origin (circle)', color.lime ], [ 'Sensor origin (diamond)', color.teal ], [ 'Observation (+)', color.amber ]]} />
-    <Metrics items={[[ 'Sensor origin in map', pointText(sensor.translation) ], [ 'Observation in map', pointText(observation) ], [ 'Recovered in sensor', pointText(recovered) ]]} />
-    <p className="lab-caption">The frame x axis is solid with a square end and y is dashed. This planar sensor shares the base yaw, with a static forward mount and an ideal point measurement.</p>
-  </>;
+  return <Lab caption="The rover stays at (1, 2) m on the map. Turning it swings the sensor and the marker round together. The marker is always straight ahead of the sensor, and only its map coordinates change.">
+    <StagePair>
+      <PlotStage formula="on the map, 1 m squares"><MapView base={base} sensor={sensor} observation={observation} /></PlotStage>
+      <PlotStage formula="step by step"><Steps mount={mount} range={range} heading={base.heading} observation={observation} /></PlotStage>
+    </StagePair>
+    <Legend items={[['Rover position on the map', tone.map, 'dashed'], ['Sensor reading', tone.sensed], ['Marker', tone.wanted]]} />
+    <ControlGroup title="Rover and sensor">
+      <Slider name="Rover heading" value={heading} min={-180} max={180} step={5} onChange={setHeading} format={angleText} />
+      <Slider name="Sensor mount" value={mount} min={0.25} max={1} step={0.05} onChange={setMount} format={inUnit('m')} />
+      <Slider name="Distance to the marker" value={range} min={0.5} max={2.5} step={0.1} onChange={setRange} format={inUnit('m', 1)} />
+    </ControlGroup>
+    <Metrics items={[['Sensor on the map', pointText(sensor.translation)], ['Marker on the map', pointText(observation)], ['Worked back to the sensor', pointText(recovered)]]} />
+  </Lab>;
 }

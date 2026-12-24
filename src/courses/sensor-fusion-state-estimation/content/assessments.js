@@ -86,7 +86,7 @@ export const streamsAssessment = {
     {
       id: 'boundary',
       prompt: 'Two low-bandwidth stations send local cart estimates with a shared prior. What should the central system retain?',
-      choices: ['Only each best position and its reception time', 'Only each variance and its local track label', 'State, frame, epoch, covariance and common-prior lineage'],
+      choices: ['Only each best position and its reception time', 'Only each variance and its local track label', 'State, frame, epoch, covariance and a record of the shared starting estimate'],
       correct: 2,
       explanation: 'You need the state contract for alignment and provenance for shared-information handling.',
       lessonId: 'fusion-architectures',
@@ -125,7 +125,7 @@ export const nonlinearAssessment = {
     },
     {
       id: 'pf',
-      prompt: 'For a precise 4 m² reading and adequate prior sample support, where should the particle update place most mass?',
+      prompt: 'For a precise 4 m² reading and enough particles near every likely place, where should the particle update place most mass?',
       choices: ['Near 0 m alone', 'Near +2 m alone', 'Near −2 m and +2 m'],
       correct: 2,
       explanation: 'Both branches yield the reading and are equally plausible under the symmetric prior.',
@@ -173,7 +173,7 @@ export const capstone = {
 
 1. Specify the map axes, simulation epoch, state order and units, observation functions, measured channels, and covariance units. Record the position and velocity update schedules, the outage interval and the independence assumptions. State how a late position report would be handled in a deployed version.
 2. At baseline position spread 2 m and acceleration spread 0.20 m/s², compare position-only and velocity-aided results for repeatable noise seeds 11, 12 and 13, with the outage off and then on. Record both position errors and position normalised estimation error squared at 15 s. At 24 s, record trajectory root mean squared errors and ellipse inclusion counts. Record seed, outage setting, spread, estimator, epoch, error, position NEES, whole-path RMSE and inclusion count. With seed 11 and the outage on, the 15 s position-only and velocity-aided errors are approximately 13.31 m and 2.72 m, with position NEES of 12.02 and 3.61. The three seeds are a sensitivity check.
-3. On tuning seed 14, compare 0.20 and 0.60 m/s² assumed process acceleration spread. Use 0.60 m/s² as the sensitivity alternative. The outage-off runs isolate the turn from the position gap. Keep the original and changed settings and rerun the comparison seeds for a sensitivity comparison. Discuss evidence at the turn and during the gap. Explain why position NEES and ellipse inclusion remain descriptive in this fixture. Each seed uses the same true initial state, omits random acceleration from the truth and includes a deterministic turn. A nominal chi-square check would need independent runs with initial errors and process disturbances drawn from the filter’s model.
+3. On tuning seed 14, compare 0.20 and 0.60 m/s² assumed process acceleration spread. Use 0.60 m/s² as the sensitivity alternative. The outage-off runs isolate the turn from the position gap. Keep the original and changed settings and rerun the comparison seeds for a sensitivity comparison. Discuss evidence at the turn and during the gap. Explain why position NEES and ellipse inclusion remain descriptive in this simulation. Each seed uses the same true initial state, omits random acceleration from the truth and includes a deterministic turn. A nominal chi-square check would need independent runs with initial errors and process disturbances drawn from the filter’s model.
 4. For the squared-offset sensor, record the two Gaussian estimated positions and the particle mass on either side of zero, using a zero-centred prior with 2 m spread, a 4 m² reading with 1 m² spread and 600 particles. Set the particle seed to 29. A reference run gives both Gaussian means as 0 m and particle masses of about 44.6% negative and 55.4% positive. The exact posterior assigns equal mass to both sides by symmetry. Explain whether the estimator should report one signed position or preserve both hypotheses. Tie your claim to the specified conditions and state one limitation.`,
   criteria: [
     'A peer can reproduce the tables from the recorded seeds, spreads, stages, schedules, epochs and comparison settings.',
@@ -203,7 +203,7 @@ export const capstone = {
       prompt: 'The signed-offset posterior has a mean near zero, but credible particle clusters near ±2 m. What should the report show?',
       choices: ['The near-zero mean as the occupied location', 'Both clusters and the mass on each side', 'Only the cluster with the farthest particle'],
       correct: 1,
-      explanation: 'The mean is a loss-dependent summary. The two lobes carry the relevant location alternatives.',
+      explanation: 'Which single number is best depends on how costly each kind of mistake is. The two lobes carry the relevant location alternatives.',
       lessonId: 'particle-filter',
     },
   ],

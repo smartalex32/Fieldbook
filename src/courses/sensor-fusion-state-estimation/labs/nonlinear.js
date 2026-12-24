@@ -62,3 +62,19 @@ export function weightedHistogram(particles, min, max, binCount) {
   }
   return masses.map((mass, i) => ({ start: min + i * width, width, density: mass / width }));
 }
+
+/**
+ * Posterior density of position on a fine grid, from the Gaussian prior and the squared-offset reading.
+ * This is the shape that each filter tries to approximate. Returns [position, density] pairs.
+ */
+export function exactPosterior(mean, variance, reading, noiseVariance, [min, max], count = 640) {
+  const step = (max - min) / count;
+  const rows = Array.from({ length: count + 1 }, (_, index) => {
+    const position = min + index * step;
+    return [position, -((position - mean) ** 2) / (2 * variance) - (reading - position ** 2) ** 2 / (2 * noiseVariance)];
+  });
+  const largest = Math.max(...rows.map(row => row[1]));
+  const heights = rows.map(row => Math.exp(row[1] - largest));
+  const area = heights.reduce((sum, height) => sum + height, 0) * step;
+  return rows.map(([position], index) => [position, heights[index] / area]);
+}

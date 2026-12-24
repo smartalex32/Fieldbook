@@ -4,12 +4,18 @@ import test from 'node:test';
 import katex from 'katex';
 import course from '../src/courses/robotics-autonomous-systems/course.js';
 import {
-  armJacobian, armPose, composeTransforms, inverseArm, inverseTransform, radians, transformPoint,
+  armHitsDisc, armJacobian, armPose, composeTransforms, dampedJointRates, inverseArm, inverseTransform, linkFrame, postExample, radians, transformPoint, trayExample,
 } from '../src/courses/robotics-autonomous-systems/labs/geometry.js';
-import { gateBelief, rayOccupancy } from '../src/courses/robotics-autonomous-systems/labs/evidence.js';
+import { boundText, cleanRunBound, fuseEstimates, gateBelief, pixelOffset, rayOccupancy } from '../src/courses/robotics-autonomous-systems/labs/evidence.js';
 import {
-  blockedCells, cellMetres, cubicRun, findGridRoute, minimumRunTime, straightRuns, surveyGrid,
+  blockedCells, cellMetres, cubicRun, findGridRoute, minimumRunTime, routeState, straightRuns, surveyGrid,
 } from '../src/courses/robotics-autonomous-systems/labs/route.js';
+import {
+  bodyRates, contactTime, drivePose, loadTorque, shoulderKick, stoppingDistance, stoppingState, trackJoint,
+} from '../src/courses/robotics-autonomous-systems/labs/motion.js';
+import { courtyard, growTree, hitChance, segmentBlocked } from '../src/courses/robotics-autonomous-systems/labs/sampling.js';
+import { closeLoop, largestError, loopSteps, walk } from '../src/courses/robotics-autonomous-systems/labs/loop.js';
+import { tickMission } from '../src/courses/robotics-autonomous-systems/labs/mission.js';
 
 function near(actual, expected, tolerance = 1e-10) {
   assert.ok(Math.abs(actual - expected) < tolerance, `Expected ${actual} near ${expected}`);
@@ -261,4 +267,139 @@ test('Curriculum, coverage destinations and scored review links are internally c
     [...concept.text.matchAll(/\$\$([\s\S]*?)\$\$|\$([^$\n]+)\$/g)].map(match => match[1] ?? match[2])));
   assert.ok(expressions.length >= 60);
   for (const expression of expressions) assert.doesNotThrow(() => katex.renderToString(expression, { strict: 'error' }), expression);
+});
+
+test('A Denavit–Hartenberg row reproduces the twisted worked example', () => {
+  const frame = linkFrame(Math.PI / 2, 0.2, 0.6, Math.PI / 2);
+  nearVector(frame.origin, [0, 0.6, 0.2]);
+  nearVector(frame.z, [1, 0, 0]);
+  nearVector(linkFrame(0, 0, 0, 0).z, [0, 0, 1]);
+  nearVector(linkFrame(0.7, 0.1, 0.3, -1).origin, linkFrame(0.7, 0.1, 0.3, 1.2).origin);
+});
+
+test('Damping limits joint rates near the straight arm and leaves a regular solve exact when it is zero', () => {
+  const bent = [0, Math.PI / 2];
+  const rates = dampedJointRates(bent, [0.1, 0.2]);
+  const { matrix } = armJacobian(bent);
+  nearVector(matrix.map(row => row[0] * rates[0] + row[1] * rates[1]), [0.1, 0.2]);
+  const nearlyStraight = [0, 0.02];
+  const size = values => Math.hypot(...values);
+  assert.ok(size(dampedJointRates(nearlyStraight, [0.1, 0], 0.1)) < size(dampedJointRates(nearlyStraight, [0.1, 0])) / 10);
+});
+
+test('The arm obstacle test covers both links and not just the tip', () => {
+  const straight = [0, 0];
+  assert.equal(armHitsDisc(straight, { centre: [0.3, 0.05], radius: 0.06 }), true);
+  assert.equal(armHitsDisc(straight, { centre: [0.8, 0.05], radius: 0.06 }), true);
+  assert.equal(armHitsDisc(straight, { centre: [0.5, 0.2], radius: 0.06 }), false);
+});
+
+test('The arm poses in the configuration-space drawings do what their labels say', () => {
+  const inRadians = pose => pose.map(radians);
+  assert.equal(armHitsDisc(inRadians(postExample.clear), postExample.disc), false);
+  assert.equal(armHitsDisc(inRadians(postExample.hit), postExample.disc), true);
+
+  const { tray } = trayExample;
+  const touchesTray = pose => {
+    const { joint, tip } = armPose(inRadians(pose));
+    return [[[0, 0], joint], [joint, tip]].some(([from, to]) => Array.from({ length: 401 }, (_, index) =>
+      from.map((value, axis) => value + (to[axis] - value) * index / 400)).some(([x, y]) =>
+      x >= tray.left && x <= tray.right && y >= tray.bottom && y <= tray.top));
+  };
+  assert.equal(touchesTray(trayExample.start), false);
+  assert.equal(touchesTray(trayExample.end), false);
+  assert.equal(touchesTray(trayExample.contact), true);
+});
+
+test('A free shoulder turns against the elbow and keeps the angular momentum at zero', () => {
+  // For a very small elbow turn the ratio follows from one momentum balance with a point load at the tip.
+  near(shoulderKick(90, 90.001), -0.001 * 0.16 / 0.52, 1e-8);
+  near(shoulderKick(0, 0.001), -0.001 * 0.4 / 1, 1e-8);
+  assert.ok(shoulderKick(10, 75) < -15);
+});
+
+test('The clean-run bound is shown finely enough to separate 298, 299 and 300 runs', () => {
+  assert.deepEqual([30, 298, 299, 300].map(runs => boundText(cleanRunBound(runs))), ['9.5%', '1.000%', '0.997%', '0.994%']);
+});
+
+test('Fusion, pixel offset and clean-run bound match the worked examples', () => {
+  const fused = fuseEstimates([1, 0.3], [1.3, 0.1]);
+  near(fused.mean, 1.27);
+  near(fused.spread ** 2, 0.009);
+  near(fused.surprise, 0.3 / Math.sqrt(0.1));
+  near(pixelOffset(420, 2), 0.4);
+  near(cleanRunBound(30), 0.0950, 1e-4);
+  near((1 - cleanRunBound(299)) ** 299, 0.05);
+  assert.ok(cleanRunBound(298) > 0.01 && cleanRunBound(299) < 0.01);
+});
+
+test('Route playback starts each run at a corner and respects the direction of travel', () => {
+  const grid = surveyGrid(true);
+  const { path } = findGridRoute(grid, blockedCells(grid, 0), 'astar');
+  const runs = straightRuns(path);
+  nearVector(routeState(path, 6, 0).cell, path[0]);
+  nearVector(routeState(path, 6, 6 * runs.length).cell, path.at(-1));
+  const corner = routeState(path, 6, 6);
+  nearVector(corner.cell, path[runs[0]]);
+  near(corner.speed, 0);
+});
+
+test('Wheel motion, joint loads and stopping room match hand calculations', () => {
+  const { speed, yaw } = bodyRates(4, 6);
+  near(speed, 0.5);
+  near(yaw, 0.4);
+  nearVector(drivePose(4, 6, Math.PI / 0.4), [0, 2.5, Math.PI]);
+  nearVector(drivePose(5, 5, 4), [2, 0, 0]);
+  const load = loadTorque(1, 0.4, 0, 2);
+  near(load.holding, 3.924);
+  near(load.speeding, 0.32);
+  near(loadTorque(1, 0.4, 60).holding, 1.962);
+  const stop = stoppingDistance(0.6, 0.25, 0.6);
+  near(stop.reacting + stop.braking, 0.45);
+  near(stop.seconds, 1.25);
+  near(stoppingState(0.6, 0.25, 0.6, 1.25).travelled, 0.45);
+  near(stoppingState(0.6, 0.25, 0.6, 0.25).travelled, 0.15);
+  assert.equal(contactTime(0.6, 0.25, 0.6, 0.5), null);
+  near(contactTime(0.6, 0.25, 0.6, 0.12), 0.2, 1e-9);
+  near(contactTime(0.6, 0.25, 0.6, 0.16, 0.2), 0.2, 1e-9);
+});
+
+test('Gravity compensation removes the settled error of the joint controller', () => {
+  const settings = { stiffness: 12, damping: 1, limit: 8 };
+  const last = extra => trackJoint({ ...settings, ...extra }).at(-1);
+  near(last({ compensate: true }).angle, radians(40), 1e-3);
+  const sagging = last({ compensate: false });
+  // At rest the spring term alone carries the load.
+  near(12 * (radians(40) - sagging.angle), 9.81 * 0.4 * Math.cos(sagging.angle), 1e-3);
+  assert.ok(trackJoint({ ...settings, limit: 2 }).every(sample => Math.abs(sample.torque) <= 2));
+});
+
+test('The search tree is repeatable, collision free and returns a connected route', () => {
+  const scene = courtyard(1.6);
+  const run = growTree(scene, { samples: 300, seed: 5 });
+  assert.deepEqual(run, growTree(scene, { samples: 300, seed: 5 }));
+  assert.deepEqual(run.path[0], scene.start);
+  assert.deepEqual(run.path.at(-1), scene.goal);
+  run.path.slice(1).forEach((point, index) => assert.equal(segmentBlocked(scene, run.path[index], point, 0.01), false));
+  assert.equal(growTree(scene, { samples: 30, seed: 5 }).path, null);
+  assert.equal(growTree(courtyard(0), { samples: 300, seed: 5 }).path, null);
+  near(hitChance(0.02, 150), 1 - 0.98 ** 150);
+});
+
+test('A correct loop closure shrinks the largest map error and a false one enlarges it', () => {
+  for (const bias of [0.5, 1.5, 3]) {
+    const before = largestError(walk(bias));
+    assert.ok(largestError(closeLoop(bias, loopSteps)) < before / 4);
+    assert.ok(largestError(closeLoop(bias, loopSteps / 2)) > before);
+    nearVector(closeLoop(bias, loopSteps).at(-1), [0, 0]);
+  }
+  near(largestError(walk(0)), 0);
+});
+
+test('The behaviour tree rechecks its conditions and halts a running probe', () => {
+  const running = tickMission({ fresh: true, stopped: true, lowered: 0 });
+  assert.deepEqual([running.probe, running.root, running.lowered], ['running', 'running', 1]);
+  const stale = tickMission({ fresh: false, stopped: true, lowered: 1 });
+  assert.deepEqual([stale.position, stale.base, stale.probe, stale.hold, stale.lowered], ['failure', 'not asked', 'halted', 'running', 1]);
+  assert.equal(tickMission({ fresh: true, stopped: true, lowered: 2 }).root, 'success');
 });
