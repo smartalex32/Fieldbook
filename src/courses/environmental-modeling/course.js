@@ -11,8 +11,10 @@ import decisions from './content/decisions.js';
 import { assessments, capstone } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
+const lab = (title, load) => ({ title, Component: lazy(load) });
+
 function unit(id, title, lessons, assessment) {
-  return { id, title, lessons: lessons.map(lesson => ({ illustration: false, ...lesson })), assessment };
+  return { id, title, lessons: lessons.map(lesson => ({ markdown: true, ...lesson })), assessment };
 }
 
 export default {
@@ -74,41 +76,26 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    basin: {
-      title: 'Rainfall partition and basin hydrograph',
-      Component: lazy(() => import('./labs/WaterLabs.jsx').then(module => ({ default: module.BasinLab }))),
-    },
-    groundwater: {
-      title: 'Hydraulic head and signed groundwater flow',
-      Component: lazy(() => import('./labs/WaterLabs.jsx').then(module => ({ default: module.GroundwaterLab }))),
-    },
-    energy: {
-      title: 'Atmospheric energy balance and adjustment',
-      Component: lazy(() => import('./labs/DynamicsLabs.jsx').then(module => ({ default: module.EnergyLab }))),
-    },
-    atmosphere: {
-      title: 'Wind, mixing and concentration enhancement',
-      Component: lazy(() => import('./labs/DynamicsLabs.jsx').then(module => ({ default: module.AtmosphereLab }))),
-    },
-    population: {
-      title: 'Logistic growth and carrying capacity',
-      Component: lazy(() => import('./labs/DynamicsLabs.jsx').then(module => ({ default: module.PopulationLab }))),
-    },
-    'predator-prey': {
-      title: 'Predator–prey feedback and equilibrium',
-      Component: lazy(() => import('./labs/DynamicsLabs.jsx').then(module => ({ default: module.PredatorPreyLab }))),
-    },
-    transport: {
-      title: 'Conservative transport and decay',
-      Component: lazy(() => import('./labs/WaterLabs.jsx').then(module => ({ default: module.TransportLab }))),
-    },
-    connectivity: {
-      title: 'Least-cost habitat routes',
-      Component: lazy(() => import('./labs/DecisionLabs.jsx').then(module => ({ default: module.ConnectivityLab }))),
-    },
-    uncertainty: {
-      title: 'Paired storm trials and runoff uncertainty',
-      Component: lazy(() => import('./labs/DecisionLabs.jsx').then(module => ({ default: module.UncertaintyLab }))),
-    },
+    basin: lab('Rainfall partition and basin hydrograph', () => import('./labs/BasinLab.jsx')),
+    groundwater: lab('Hydraulic head and signed groundwater flow', () => import('./labs/GroundwaterLab.jsx')),
+    energy: lab('Atmospheric energy balance and adjustment', () => import('./labs/EnergyLab.jsx')),
+    atmosphere: lab('Wind, mixing and concentration enhancement', () => import('./labs/AtmosphereLab.jsx')),
+    population: lab('Logistic growth and carrying capacity', () => import('./labs/PopulationLab.jsx')),
+    'predator-prey': lab('Predator–prey feedback and equilibrium', () => import('./labs/PredatorPreyLab.jsx')),
+    transport: lab('Conservative transport and decay', () => import('./labs/TransportLab.jsx')),
+    connectivity: lab('Least-cost habitat routes', () => import('./labs/ConnectivityLab.jsx')),
+    uncertainty: lab('Paired storm trials and runoff uncertainty', () => import('./labs/UncertaintyLab.jsx')),
+    'wetland-store': lab('A disturbed wetland and its outlet rule', () => import('./labs/WetlandStoreLab.jsx')),
+    reservoir: lab('Reservoir rule through a storm', () => import('./labs/ReservoirLab.jsx')),
+    ensemble: lab('Forecast runs that drift apart', () => import('./labs/EnsembleLab.jsx')),
+    'storm-load': lab('Sampling a storm load', () => import('./labs/StormLoadLab.jsx')),
+    oxygen: lab('Oxygen below a waste-water pipe', () => import('./labs/OxygenLab.jsx')),
+    'step-size': lab('Time step and numerical error', () => import('./labs/StepSizeLab.jsx')),
+    spread: lab('Spread from cell to cell', () => import('./labs/SpreadLab.jsx')),
+    'update-state': lab('Combine a forecast and a reading', () => import('./labs/UpdateLab.jsx')),
+    'fit-storm': lab('Fit one storm and test another', () => import('./labs/FitStormLab.jsx')),
+    project: lab('Soak up or hold back a storm', () => import('./labs/ProjectLab.jsx')),
+    'life-cycle': lab('Building against running emissions', () => import('./labs/LifeCycleLab.jsx')),
+    trigger: lab('Trigger rules and false alarms', () => import('./labs/TriggerLab.jsx')),
   },
 };

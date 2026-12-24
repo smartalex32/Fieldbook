@@ -9,9 +9,12 @@ import remarkMath from 'remark-math';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import definition from '../src/courses/power-systems-engineering/course.js';
 import {
-  compensatedPower, feederLoading, frequencyStep, microgridCase, threePhaseCase, waveformCase,
+  compensatedPower, feederLoading, frequencyStep, governedStep, microgridCase, phasePowers, threePhaseCase, waveformCase,
 } from '../src/courses/power-systems-engineering/labs/steady-state.js';
-import { residualTolerancePu, twoBusFlow, voltageRoots } from '../src/courses/power-systems-engineering/labs/power-flow.js';
+import { angleSteps, heldVoltage, residualTolerancePu, twoBusFlow, voltageRoots } from '../src/courses/power-systems-engineering/labs/power-flow.js';
+import {
+  criticalClearing, dispatch, faultCurrent, limitPower, machineSpeed, parallelRoutes, phasesFromSequence, reactiveRoom, safeClearing, sequenceComponents, swing, turnsText,
+} from '../src/courses/power-systems-engineering/labs/studies.js';
 
 function near(actual, expected, tolerance = 1e-8) {
   assert.ok(Math.abs(actual - expected) <= tolerance, 'Expected ' + actual + ' within ' + tolerance + ' of ' + expected);
@@ -191,4 +194,96 @@ test('microgrid distinguishes grid import, feasible island pickup and failed isl
   assert.equal(microgridCase({ ...base, connected: false, inverterKw: 0, loadKw: 150 }).steadyHz, null);
   assert.equal(microgridCase({ ...base, connected: false, loadKw: 20 }).steadyHz, null);
   assert.equal(microgridCase({ ...base, loadKw: 20 }).importKw, -16);
+});
+
+test('study models reproduce the worked examples of their lessons', () => {
+  assert.deepEqual(machineSpeed({ frequencyHz: 60, poles: 4, slip: 0.03 }), { fieldRpm: 1800, rotorRpm: 1746 });
+  assert.deepEqual(parallelRoutes({ demandMw: 80 }).flowsMw, [40, 40]);
+  assert.deepEqual(parallelRoutes({ demandMw: 80, localMw: 25, outOfService: 1 }).flowsMw, [55, 0]);
+  const [low, high] = parallelRoutes({ demandMw: 0.9, reactances: [0.2, 0.4] }).flowsMw;
+  near(low, 0.6);
+  near(high, 0.3);
+  const units = { unitA: { maxMw: 50, cost: 20 }, unitB: { maxMw: 60, cost: 35 } };
+  const day = dispatch({ demandMw: 80, ...units, rampMwPerMinute: 1 });
+  assert.deepEqual([day.aMw, day.bMw, day.costPerHour, day.headroomMw, day.reachableMw], [50, 30, 2050, 30, 10]);
+  assert.equal(dispatch({ demandMw: 120, ...units }).shortMw, 10);
+  near(faultCurrent({ kind: 'ground' }).current, 3.75);
+  near(faultCurrent({ kind: 'three-phase' }).current, 5);
+  near(faultCurrent({ kind: 'ground', resistance: 0.2 }).current, 3);
+});
+
+test('sequence patterns rebuild the phase currents they came from', () => {
+  const single = sequenceComponents([[30, 0], [0, 0], [0, 0]]);
+  for (const part of Object.values(single)) { near(part[0], 10); near(part[1], 0); }
+  const phasors = [[20, 10], [7, -100], [13, 150]];
+  phasesFromSequence(sequenceComponents(phasors)).forEach(([x, y], k) => {
+    near(x, phasors[k][0] * Math.cos(phasors[k][1] * Math.PI / 180));
+    near(y, phasors[k][0] * Math.sin(phasors[k][1] * Math.PI / 180));
+  });
+});
+
+test('time-stepped rotor swings agree with the equal-area limit', () => {
+  for (const settings of [{}, { inertiaSeconds: 10 }, { mechanical: 0.8 }]) {
+    const { seconds } = criticalClearing(settings);
+    const near2ms = offset => Math.round((seconds + offset) / 0.002) * 0.002;
+    assert.equal(swing({ ...settings, clearSeconds: near2ms(-0.004), duration: 4 }).stable, true);
+    assert.equal(swing({ ...settings, clearSeconds: near2ms(0.004), duration: 4 }).stable, false);
+  }
+});
+
+test('inverter limit cuts only the quantity without priority', () => {
+  assert.equal(reactiveRoom(60, 36), 48);
+  assert.deepEqual(limitPower({ rating: 60, p: 36, q: 40 }), { p: 36, q: 40 });
+  assert.deepEqual(limitPower({ rating: 60, p: 48, q: 48 }), { p: 48, q: 36 });
+  assert.deepEqual(limitPower({ rating: 60, p: 48, q: 48, first: 'reactive' }), { p: 36, q: 48 });
+});
+
+test('the longest safe event agrees with the swing at every lab setting', () => {
+  for (let inertiaSeconds = 2; inertiaSeconds <= 10; inertiaSeconds += 1) for (let load = 30; load <= 80; load += 5) {
+    const settings = { inertiaSeconds, mechanical: load / 100 };
+    const safe = Math.round(100 * safeClearing(criticalClearing(settings).seconds));
+    for (let event = 4; event <= 60; event += 2) {
+      assert.equal(swing({ ...settings, clearSeconds: event / 100 }).stable, event <= safe, JSON.stringify({ ...settings, event, safe }));
+    }
+  }
+});
+
+test('a delayed governor dips below the settling frequency before secondary control restores it', () => {
+  const { nadir, hzAt } = governedStep({ duration: 3600 });
+  near(nadir.hz, 59.25, 0.01);
+  assert.ok(nadir.seconds > 2 && nadir.seconds < 4);
+  near(hzAt(0.1), 60 - 0.06, 0.002);
+  near(hzAt(60), 59.6, 0.001);
+  near(hzAt(600), 60, 0.01);
+  near(hzAt(3600), 60, 1e-4);
+});
+
+test('three swinging phase powers add up to a steady total', () => {
+  const instants = Array.from({ length: 200 }, (_, k) => phasePowers({ activeKw: 80, reactiveKvar: 60, milliseconds: k / 12 }));
+  for (const { total } of instants) near(total, 80);
+  const one = instants.map(({ each }) => each[0]);
+  near(Math.max(...one), 60, 0.02);
+  near(Math.min(...one), -20 / 3, 0.02);
+});
+
+test('a generator holds the voltage up to its reactive limit and then lets it fall', () => {
+  assert.equal(heldVoltage(1).atLimit, false);
+  near(heldVoltage(1).reactivePu, 0.2921215972);
+  const limited = heldVoltage(1.3);
+  assert.deepEqual([limited.atLimit, limited.reactivePu], [true, 0.3]);
+  // The voltage satisfies the line equations with what the limited generator leaves over.
+  const [active, net, u] = [0.78, 0.26 - 0.3, limited.voltagePu ** 2];
+  near(u ** 2 + (2 * 0.5 * net - 1) * u + 0.25 * (active ** 2 + net ** 2), 0);
+  assert.equal(heldVoltage(1.7).voltagePu, null);
+});
+
+test('Newton steps for a line angle close in on the exact answer', () => {
+  const guesses = angleSteps({ steps: 6 }).map(({ angle }) => angle);
+  near(guesses[1], 0.95);
+  near(guesses[2], 1.1846, 1e-3);
+  near(guesses.at(-1), Math.asin(0.95));
+});
+
+test('large angles are written with their whole turns', () => {
+  assert.deepEqual([72, 360, 432, -800].map(turnsText), ['72°', '1 turn', '1 turn and 72°', '2 turns and 80°']);
 });

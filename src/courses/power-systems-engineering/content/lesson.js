@@ -6,7 +6,7 @@ export function lesson({ concepts, example, practice, check, figureAfter, ...fie
   return {
     ...fields,
     markdown: true,
-    ...(figureAfter ? { figureAfter } : { illustration: false }),
+    ...(figureAfter && { figureAfter }),
     concepts: concepts.map(([title, text, derivation]) => ({ title, text, ...(derivation && { derivation }) })),
     examples: [{ title: example[0], text: example[1] }],
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),

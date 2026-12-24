@@ -1,9 +1,12 @@
+// About half of the 14.6% limit between 70 °C and 20 °C.
+export const engineShare = 0.08;
+
 // Inventories and delivered heat use kWh thermal. Electrical recovery uses kWh AC.
 export function thermalStorage({ medium, massKg, temperatureSwingK, holdRetention }) {
   const energyPerKgKj = medium === 'water' ? 4.18 * temperatureSwingK : 150;
   const storedKwh = massKg * energyPerKgKj / 3600;
   const heatKwh = storedKwh * holdRetention;
-  return { storedKwh, heatKwh, electricityKwh: heatKwh * 0.30 };
+  return { storedKwh, heatKwh, electricityKwh: heatKwh * engineShare };
 }
 
 // Start full, hold the inventory, serve one flat outage, then replenish from a separate AC window.

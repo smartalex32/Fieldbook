@@ -49,14 +49,14 @@ export const assessments = {
     questions: [
       question('absorbed-sunlight', 'air-pressure-and-energy', 'Incoming sunlight is unchanged and reflected shortwave increases. If emitted longwave is unchanged, what happens to top-of-atmosphere net input?', ['It rises', 'It stays fixed', 'It falls'], 2, 'Reflected shortwave is an outward term in the balance.'),
       question('mixing-depth', 'air-mixing-and-dispersion', 'Wind speed and source stay fixed in the teaching box while the mixed layer doubles in depth. What happens to the added mean concentration?', ['It halves', 'It doubles', 'It stays fixed'], 0, 'Ventilation volume per second doubles, so the same input is carried out at half the enhancement.'),
-      question('choose-a-scenario', 'weather-and-climate-models', 'Which input suits a 30-year adaptation comparison?', ['Tomorrow’s single deterministic forecast', 'Several conditional climate scenarios with checked regional inputs', 'One local weather observation treated as a trend'], 1, 'The decision concerns future distributions and sensitivities to assumptions over decades.'),
+      question('choose-a-scenario', 'weather-and-climate-models', 'Which input suits a 30-year adaptation comparison?', ['Tomorrow’s single forecast', 'Several conditional climate scenarios with checked regional inputs', 'One local weather observation treated as a trend'], 1, 'The decision concerns future distributions and sensitivities to assumptions over decades.'),
     ],
   },
   ecology: {
     id: 'check-ecology-and-habitat',
     title: 'Review growth, cycling and habitat claims',
     questions: [
-      question('logistic-sign', 'population-growth', 'A positive population is above its fixed carrying capacity. In the logistic model with positive intrinsic growth, what is its instantaneous rate?', ['Positive', 'Zero', 'Negative'], 2, 'The crowding bracket is negative above carrying capacity.'),
+      question('logistic-sign', 'population-growth', 'A positive population is above its fixed carrying capacity. In the logistic model with a positive growth rate when rare, what is its instantaneous rate?', ['Positive', 'Zero', 'Negative'], 2, 'The crowding bracket is negative above carrying capacity.'),
       question('coexistence', 'species-interactions', 'At 20 prey and 15 predators in the lab, what do both initial rates equal?', ['Zero', 'One individual per month', 'The predator rate is positive and the prey rate is negative'], 0, 'The counts equal the two positive equilibrium values and each gain balances its loss.'),
       question('retention', 'ecosystem-cycles', 'Phosphorus moves from plants to sediment inside a boundary around both. What happens to the combined phosphorus stock from this transfer?', ['It increases', 'It is unchanged', 'It becomes zero'], 1, 'The same mass that leaves plants enters sediment.'),
       question('habitat-evidence', 'habitat-and-conservation', 'A model rates a pool highly suitable. Which additional evidence directly tests whether native frogs use it?', ['A second map built from the same data', 'A larger number of map classes', 'Repeated comparable field surveys with detection effort recorded'], 2, 'Field observations test realised use and account for the possibility of missed detections.'),

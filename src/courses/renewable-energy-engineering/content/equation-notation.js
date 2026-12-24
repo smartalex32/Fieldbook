@@ -14,8 +14,8 @@ export default {
     "E_useful": "Useful energy output.",
     "E_in": "Energy supplied to the device.",
     "η_C": "Carnot efficiency, the reversible heat-engine upper bound for the two reservoir temperatures.",
-    "T_c": "Absolute temperature of the cold or hot reservoir, in kelvins.",
-    "T_h": "Absolute temperature of the cold or hot reservoir, in kelvins.",
+    "T_c": "Absolute temperature of the cold reservoir, in kelvins.",
+    "T_h": "Absolute temperature of the hot reservoir, in kelvins.",
     "T": "Absolute temperature, in kelvins."
   },
   "solar-resource": {
@@ -122,8 +122,9 @@ export default {
     "P_wind,t": "Wind generation at time t, in kW."
   },
   "pumped-gravity-fast-storage": {
-    "V_start": "Water volume available at the start of the dispatch, in m³.",
-    "V_min": "Minimum permitted reservoir volume, in m³."
+    "V_start": "Capacitor voltage at the start, in volts.",
+    "V_min": "Lowest usable voltage, in volts.",
+    "C": "Capacitance, in farads."
   },
   "thermal-storage-services": {
     "E_sensible": "Stored energy from changing the material temperature, without a phase change.",

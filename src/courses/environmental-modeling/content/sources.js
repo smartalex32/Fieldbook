@@ -23,6 +23,7 @@ export const conservation = { label: 'OpenStax Biology 2e · Ch. 47, Conservatio
 export const connectivity = { label: 'McRae et al. (2008) · Using Circuit Theory to Model Connectivity, pp. 2712–2724', url: 'https://keittlab.org/assets/documents/publications/mcrae-etal-2008-uscit.pdf' };
 export const gap = { label: 'USGS GAP · Species Habitat Maps CONUS_2001, suitability and occupancy', url: 'https://www.usgs.gov/data/us-geological-survey-gap-analysis-project-species-habitat-maps-conus2001' };
 export const wasp = { label: 'US EPA · WASP aquatic water-column and sediment compartments', url: 'https://www.epa.gov/hydrowq/water-quality-analysis-simulation-program-wasp' };
+export const oxygenCriteria = { label: 'US EPA (1986) · Ambient Water Quality Criteria for Dissolved Oxygen, Table 8', url: 'https://www.ezview.wa.gov/Portals/_1962/Documents/SSRSAG/EPA%201986%20Freshwater%20DO%20Recommendations.pdf' };
 export const exposure = { label: 'US EPA · Assessing Exposure, source, transport and routes', url: 'https://www.epa.gov/emergency-response-research/assessing-exposure' };
 export const remediation = { label: 'US EPA · How Superfund Cleans Up Sediment Sites', url: 'https://www.epa.gov/superfund/how-superfund-cleans-sediment-sites' };
 export const landsat = { label: 'USGS · Landsat Surface Reflectance, Collection 2', url: 'https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-reflectance' };

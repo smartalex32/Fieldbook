@@ -8,6 +8,7 @@ import { capstone, unitChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
+const lab = (title, load) => ({ title, Component: lazy(load) });
 const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessment });
 
 export default {
@@ -68,33 +69,26 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'solar-geometry': {
-      title: 'Sun angle and incident beam',
-      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.SolarGeometryLab }))),
-    },
-    'pv-curves': {
-      title: 'Module I–V and P–V curves',
-      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.PVCurvesLab }))),
-    },
-    'wind-curves': {
-      title: 'Turbine power and the ideal extraction ceiling',
-      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.WindCurvesLab }))),
-    },
-    'battery-charging': {
-      title: 'Battery charging and current taper',
-      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.BatteryChargingLab }))),
-    },
-    'thermal-storage': {
-      title: 'Heat storage and electricity recovery',
-      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.ThermalStorageLab }))),
-    },
-    'storage-duration': {
-      title: 'Storage duration and recharge',
-      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.StorageDurationLab }))),
-    },
-    'station-dispatch': {
-      title: 'Research station dispatch',
-      Component: lazy(() => import('./labs/DispatchLab.jsx')),
-    },
+    'load-day': lab('Build a day of energy use', () => import('./labs/LoadLab.jsx')),
+    'heat-machine': lab('Heat engine and heat pump', () => import('./labs/HeatMachineLab.jsx')),
+    'solar-geometry': lab('Sun angle and incident beam', () => import('./labs/SolarLab.jsx')),
+    'pv-curves': lab('Module I–V and P–V curves', () => import('./labs/ModuleLab.jsx')),
+    'inverter-day': lab('Size an inverter for a solar array', () => import('./labs/InverterLab.jsx')),
+    'wind-site': lab('Turn a windy site into energy', () => import('./labs/WindSiteLab.jsx')),
+    'wind-curves': lab('Turbine power and the ideal extraction ceiling', () => import('./labs/WindLab.jsx')),
+    'head-and-flow': lab('Head, flow and stored water', () => import('./labs/HydroLab.jsx')),
+    'cell-paths': lab('Follow charge through a cell', () => import('./labs/CellLab.jsx')),
+    'farm-wakes': lab('Turn the wind on a wind farm', () => import('./labs/FarmLab.jsx')),
+    'river-split': lab('Share a river with a turbine', () => import('./labs/RiverLab.jsx')),
+    'tidal-stream': lab('Run a tidal turbine for two weeks', () => import('./labs/TideLab.jsx')),
+    'battery-charging': lab('Battery charging and current taper', () => import('./labs/ChargingLab.jsx')),
+    'aged-pack': lab('Size a battery for its last year', () => import('./labs/PackLab.jsx')),
+    'flow-battery': lab('Tank and stack of a flow battery', () => import('./labs/FlowBatteryLab.jsx')),
+    'fast-store': lab('Serve a one-minute pulse', () => import('./labs/FastStoreLab.jsx')),
+    'thermal-storage': lab('Heat storage and electricity recovery', () => import('./labs/ThermalLab.jsx')),
+    'hydrogen-chain': lab('Work back from a load to hydrogen', () => import('./labs/HydrogenLab.jsx')),
+    'storage-duration': lab('Storage duration and recharge', () => import('./labs/DurationLab.jsx')),
+    'station-dispatch': lab('Research station dispatch', () => import('./labs/DispatchLab.jsx')),
+    'unit-cost': lab('Discount costs and energy', () => import('./labs/CostLab.jsx')),
   },
 };

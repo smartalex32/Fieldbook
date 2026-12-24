@@ -30,16 +30,20 @@ function iterate(update, activePu, reactivePu, reactancePu) {
   let voltage = { real: 1, imaginary: 0 };
   let residual = mismatch(voltage, activePu, reactivePu, reactancePu);
   let iterations = 0;
+  // Largest mismatch before the first step and after each step, for drawing.
+  const history = [residual.norm];
   while (residual.norm > residualTolerancePu && iterations < maxIterations) {
     voltage = update(voltage, activePu, reactivePu, reactancePu, residual);
     residual = mismatch(voltage, activePu, reactivePu, reactancePu);
     iterations += 1;
+    history.push(residual.norm);
   }
   return {
     converged: residual.norm <= residualTolerancePu,
     residualPu: Number.isFinite(residual.norm) ? residual.norm : null,
     voltagePu: Number.isFinite(residual.norm) ? Math.hypot(voltage.real, voltage.imaginary) : null,
     iterations,
+    history,
   };
 }
 
@@ -74,4 +78,27 @@ export function twoBusFlow(loadMultiplier, reactancePu) {
     gaussSeidel: roots ? iterate(gaussSeidel, activePu, reactivePu, reactancePu) : null,
     newton: roots ? iterate(newton, activePu, reactivePu, reactancePu) : null,
   };
+}
+
+/**
+ * The load bus with a local generator that holds 1.00 p.u. until its reactive output reaches `limitPu`.
+ * After that the output stays at the limit and the voltage moves. The voltage is null when no solution is left.
+ */
+export function heldVoltage(loadMultiplier, { reactancePu = 0.5, limitPu = 0.3 } = {}) {
+  const active = baseDemand.activePu * loadMultiplier;
+  const reactive = baseDemand.reactivePu * loadMultiplier;
+  const sine = active * reactancePu;
+  const needed = sine <= 1 ? reactive + (1 - Math.sqrt(1 - sine ** 2)) / reactancePu : Infinity;
+  if (needed <= limitPu) return { reactivePu: needed, voltagePu: 1, atLimit: false };
+  const net = reactive - limitPu;
+  const root = 1 - 4 * reactancePu * net - 4 * sine ** 2;
+  return { reactivePu: limitPu, voltagePu: root < 0 ? null : Math.sqrt(0.5 - reactancePu * net + Math.sqrt(root) / 2), atLimit: true };
+}
+
+/** Newton steps for the angle that sends `wanted` p.u. over a line with both ends at 1.00 p.u. Each entry holds the guess, its power and the slope there. */
+export function angleSteps({ wanted = 1.9, reactancePu = 0.5, steps = 2 } = {}) {
+  const at = angle => ({ angle, power: Math.sin(angle) / reactancePu, slope: Math.cos(angle) / reactancePu });
+  const path = [at(0)];
+  for (let k = 0; k < steps; k += 1) path.push(at(path[k].angle + (wanted - path[k].power) / path[k].slope));
+  return path;
 }
