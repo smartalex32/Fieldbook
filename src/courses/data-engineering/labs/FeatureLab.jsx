@@ -55,6 +55,6 @@ export default function FeatureLab() {
         : !chosen ? `Nothing was measured ${checkAvailability ? 'and published ' : ''}within the lookback. The system needs an agreed answer for this case.`
           : chosen.revision === 2 ? 'The correction has been published by now, so it may be used.' : 'This is the newest value the live system could really have read.'}
     </Result>
-    <p>The green band is the lookback. A value counts if its circle lies in the band and, with the check on, its square is not to the right of the prediction. Red versions are published later than the prediction.</p>
+    <p className="lab-caption">The green band is the lookback. A value counts if its circle lies in the band and, with the check on, its square is not to the right of the prediction. Red versions are published later than the prediction.</p>
   </Bench>;
 }

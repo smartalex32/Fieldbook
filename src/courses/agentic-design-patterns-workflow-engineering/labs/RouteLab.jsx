@@ -7,12 +7,17 @@ import { acceptedUnits, routeRequest, runReportChain } from './models.js';
 
 const unitOptions = [['mm', 'mm · millimetres'], ['in', 'in · inches'], ['missing', 'Missing']];
 
-// Second line of each chain card. The model's detail goes to the status line and ledger.
-const chainDrawing = {
-  gate: 'accepts ' + acceptedUnits.join(', '),
-  format: 'table → report',
-  report: 'for fixture review',
-};
+const tickets = { data: '“Day 12 is blank”', documentation: '“Typo in §4.2”', uncertain: '“Numbers look odd”' };
+
+/** What each chain step holds, so the reading can be followed through the cards. */
+function chainContents(unit, accepted) {
+  return {
+    extract: 'reads “14' + (unit === 'missing' ? '”' : ` ${unit}”`),
+    gate: 'accepts ' + acceptedUnits.join(', '),
+    format: accepted ? `“14 ${unit} of rain”` : 'nothing arrives',
+    report: accepted ? 'for fixture review' : 'nothing sent',
+  };
+}
 
 function Head({ x, y, dir = 'right', tone }) {
   const d = dir === 'right' ? `M${x - 8} ${y - 5}L${x} ${y}L${x - 8} ${y + 5}Z` : `M${x - 5} ${y - 8}L${x} ${y}L${x + 5} ${y - 8}Z`;
@@ -59,7 +64,7 @@ function RouterDrawing({ route }) {
       const requestLabel = route.branches[selected].label;
       const card = (branch, x, y, w, h) => <Card key={branch.request} x={x} y={y} width={w} height={h}
         state={branch.selected ? 'active' : 'idle'}
-        lines={[branch.destination, 'if ' + branch.label.toLowerCase(), { word: branch.selected ? 'Selected route' : 'Not taken' }]} />;
+        lines={[branch.destination, branch.selected ? 'gets ' + tickets[branch.request] : 'if ' + branch.label.toLowerCase(), { word: branch.selected ? 'Selected route' : 'Not taken' }]} />;
 
       if (wide) {
         const cy = 120;
@@ -68,7 +73,7 @@ function RouterDrawing({ route }) {
         const cardX = width - 8 - cardW;
         const ys = [44, 120, 196];
         return <>
-          <Card x={8} y={cy - 33} width={176} height={66} state="active" lines={['Request', requestLabel, { word: 'Classified' }]} />
+          <Card x={8} y={cy - 33} width={176} height={66} state="active" lines={[requestLabel, tickets[route.request], { word: 'Classified' }]} />
           <line x1={184} x2={dx - 30} y1={cy} y2={cy} stroke={wave} strokeWidth="3" />
           <Head x={dx - 29} y={cy} tone={wave} />
           <path d={`M${dx} ${cy - 28}L${dx + 28} ${cy}L${dx} ${cy + 28}L${dx - 28} ${cy}Z`} fill={plotFill} stroke={ink} strokeWidth="1.8" />
@@ -91,7 +96,7 @@ function RouterDrawing({ route }) {
       const rowY = index => 166 + index * 64;
       const cardX = 58;
       return <>
-        <Card x={8} y={8} width={width - 16} height={56} state="active" lines={['Request', requestLabel, { word: 'Classified' }]} />
+        <Card x={8} y={8} width={width - 16} height={56} state="active" lines={[requestLabel, tickets[route.request], { word: 'Classified' }]} />
         <line x1={trunkX} x2={trunkX} y1={64} y2={diamondY - 26} stroke={wave} strokeWidth="3" />
         <Head x={trunkX} y={diamondY - 23} dir="down" tone={wave} />
         <path d={`M${trunkX} ${diamondY - 22}L${trunkX + 22} ${diamondY}L${trunkX} ${diamondY + 22}L${trunkX - 22} ${diamondY}Z`}
@@ -114,7 +119,8 @@ function RouterDrawing({ route }) {
   </SectionPlot>;
 }
 
-function ChainDrawing({ chain }) {
+function ChainDrawing({ chain, unit }) {
+  const contents = chainContents(unit, chain.accepted);
   const summary = chain.steps.map(step => `${step.label}: ${step.status}, ${step.detail}`).join('; ');
   return <SectionPlot height={width => width >= 600 ? 112 : 340} label={`Fixed report chain. ${summary}.`}>
     {width => {
@@ -143,7 +149,7 @@ function ChainDrawing({ chain }) {
         {chain.steps.map((step, index) => {
           const { x, y } = place(index);
           const state = step.status === 'Blocked' ? 'blocked' : step.status === 'Not reached' ? 'idle' : 'active';
-          const middle = chainDrawing[step.id] ?? step.detail;
+          const middle = contents[step.id];
           return <Card key={step.id} x={x} y={y} width={cardW} height={cardH} state={state}
             lines={[step.label, middle, { word: step.status }]} />;
         })}
@@ -172,7 +178,7 @@ export default function RouteLab() {
 
     <PlotStage formula="extract → gate → format" status={chain.accepted ? 'Report ready' : 'Stopped at the unit gate'}
       tone={chain.accepted ? 'success' : 'danger'} captionLeft="Fixed chain" captionRight={'Accepted units · ' + acceptedUnits.join(', ')}>
-      <ChainDrawing chain={chain} />
+      <ChainDrawing chain={chain} unit={unit} />
     </PlotStage>
     <ControlGroup title="Chain input">
       <Select name="Extracted unit" value={unit} options={unitOptions} onChange={setUnit} />

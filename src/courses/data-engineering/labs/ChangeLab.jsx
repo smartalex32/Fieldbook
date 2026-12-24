@@ -61,6 +61,6 @@ export default function ChangeLab() {
         ignored ? 'The change from 105 arrives again. A was deleted at 121, so the older change is ignored.' : 'Without the check, the old change from 105 brings a deleted station back.',
       ][count]}
     </Result>
-    <p>“From” shows the position of the change that set each row. A deleted row stays only as a note and readers do not see it.</p>
+    <p className="lab-caption">“From” shows the position of the change that set each row. A deleted row stays only as a note and readers do not see it.</p>
   </Bench>;
 }

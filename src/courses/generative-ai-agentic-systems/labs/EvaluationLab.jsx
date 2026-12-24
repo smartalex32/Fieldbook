@@ -61,6 +61,6 @@ export default function EvaluationLab() {
     <Result items={[['Task success', percent(successRate)], ['Token charges', dollars(cost)], ['Cost per success', dollars(perSuccess)]]}>
       {failed.length ? `${names[policy]} fails the ${failed.join(' and the ')} in trial ${trial}.` : `${names[policy]} passes every case in trial ${trial}. Look at the other trial before you trust it.`}
     </Result>
-    <p>The results are invented recordings. Input costs 2 USD per million tokens. The lookup calls no model, and server costs are left out.</p>
+    <p className="lab-caption">The results are invented recordings. Input costs 2 USD per million tokens. The lookup calls no model, and server costs are left out.</p>
   </Bench>;
 }

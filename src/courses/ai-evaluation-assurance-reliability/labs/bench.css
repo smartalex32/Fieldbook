@@ -1,0 +1,30 @@
+.evaluation-lab .lab-segmented button,
+.evaluation-lab .lab-chip-toggle,
+.evaluation-lab .button {
+  min-block-size: 2.75rem;
+}
+
+.evaluation-result {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.evaluation-step {
+  display: grid;
+  gap: .3rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+}
+
+.evaluation-step :is(h3, p) {
+  margin: 0;
+}
+
+.evaluation-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}

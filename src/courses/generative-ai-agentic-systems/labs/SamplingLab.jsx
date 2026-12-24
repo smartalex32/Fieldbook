@@ -73,6 +73,6 @@ export default function SamplingLab() {
     <Result items={[...candidates.map((name, index) => [name, percent(weights[index])]), ['Selected token', selected]]}>
       {left === 1 ? 'Only one word is left, so every draw gives the same result.' : `${left} words can still be drawn. The marker shows where this draw lands.`}
     </Result>
-    <p>The scores are fixed for one decode step. A real sampler draws a new random number for every token.</p>
+    <p className="lab-caption">The scores are fixed for one decode step. A real sampler draws a new random number for every token.</p>
   </Bench>;
 }

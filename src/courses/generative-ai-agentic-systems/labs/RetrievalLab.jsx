@@ -67,6 +67,6 @@ export default function RetrievalLab() {
         : found === relevant.length ? 'Every relevant record is above the line.' : 'One relevant record is above the line and one is still missing.'}
     </Result>
     <Ledger label="What the records say" columns={['Record', 'Source', 'Text']} rows={records.map(({ id, sourceId, text }) => [id, sourceId, text])} />
-    <p>D1 is the North Bench manual, D2 a general overview and D3 an inspection log. Each has a vector of two numbers. The reranker here only moves records with the exact code to the top.</p>
+    <p className="lab-caption">D1 is the North Bench manual, D2 a general overview and D3 an inspection log. Each has a vector of two numbers. The reranker here only moves records with the exact code to the top.</p>
   </Bench>;
 }

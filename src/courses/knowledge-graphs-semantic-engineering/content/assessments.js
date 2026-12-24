@@ -49,9 +49,9 @@ export const reviews = {
       item('direction', 'cypher-queries', 'A graph stores a HAS_TEST relationship from the pump to the run. How can a Cypher pattern start with the run and find the pump?',
         ['Match a directed HAS_TEST edge into the run', 'Match a directed HAS_TEST edge out of the run', 'Match an undirected HAS_REPORT edge from the run'], 0,
         'You can write the run node first and draw the arrow toward it, preserving the stored direction.'),
-      item('work', 'graph-indexes', 'A declared key matches one component, which has 50 test links. What does an index seek on the key directly speed up?',
+      item('work', 'graph-indexes', 'A declared key matches one component, which has 50 test links. What does an index lookup on the key directly speed up?',
         ['Following the 50 outgoing test links', 'Finding the matching component node', 'Checking the reports behind all test links'], 1,
-        'The key seek finds a starting record. The query still expands the matching relationship set.'),
+        'The key lookup finds a starting record. The query still expands the matching relationship set.'),
     ],
   },
   integration: {

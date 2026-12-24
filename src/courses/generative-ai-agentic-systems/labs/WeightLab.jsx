@@ -78,6 +78,6 @@ export default function WeightLab() {
         : stepSize === 0.25 ? 'The step is so large that the weight jumps across the valley and back.'
           : errors.unseen > before + 0.001 ? 'The training error still falls, but the unseen case is getting worse.' : 'Both errors fell with this step.'}
     </Result>
-    <p>One weight and one training case. Real training adjusts millions or billions of weights on many cases at once, and noise in the data makes the path uneven.</p>
+    <p className="lab-caption">One weight and one training case. Real training adjusts millions or billions of weights on many cases at once, and noise in the data makes the path uneven.</p>
   </Bench>;
 }

@@ -55,6 +55,6 @@ export default function ServingLab() {
     ]}>
       Request {slowest.id} waits longest for its first token. {places === 1 ? 'With one place, both ways of joining give the same result.' : `A full pass with ${places} requests lasts ${40 + places * 10} ms.`}
     </Result>
-    <p>A pass takes 40 ms plus 10 ms for each request in it, and the first pass counts as prefill. These are teaching values. Real prefill time also grows with the length of the prompt.</p>
+    <p className="lab-caption">A pass takes 40 ms plus 10 ms for each request in it, and the first pass counts as prefill. These are teaching values. Real prefill time also grows with the length of the prompt.</p>
   </Bench>;
 }

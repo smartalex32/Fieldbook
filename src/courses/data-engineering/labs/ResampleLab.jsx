@@ -55,6 +55,6 @@ export default function ResampleLab() {
           : empty.length === windows.length ? 'No window has enough readings, so all of them stay empty. Use wider windows or ask for fewer readings.'
           : 'The empty windows say openly that there was not enough data. The count tells readers how far to trust each mean.'}
     </Result>
-    <p>Each thick bar is the mean of the readings in its window. The small boxes below are the readings needed, blue once they are there. Publish the count beside the mean.</p>
+    <p className="lab-caption">Each thick bar is the mean of the readings in its window. The small boxes below are the readings needed, blue once they are there. Publish the count beside the mean.</p>
   </Bench>;
 }

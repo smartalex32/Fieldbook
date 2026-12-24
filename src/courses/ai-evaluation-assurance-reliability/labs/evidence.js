@@ -17,9 +17,9 @@ export const retrievalCases = {
     relevant: chargeLimitRelevance,
     required: Object.keys(chargeLimitReference.facets),
     claims: [
-      { facet: 'limit', text: 'The limit is 45 °C.', citation: 'R17.2', truth: 'False', label: 'Contradicted', supports: [] },
-      { facet: 'review', text: 'Refer higher readings to the station engineer.', citation: 'R17.3', truth: 'True', label: 'Supported', supports: ['R17.3'] },
-      { facet: 'interval', text: 'Use a five-minute averaging window.', citation: null, truth: 'Unknown', label: 'Unverified', supports: [] },
+      { facet: 'limit', short: 'limit: 45 °C', text: 'The limit is 45 °C.', citation: 'R17.2', truth: 'False', label: 'Contradicted', supports: [] },
+      { facet: 'review', short: 'refer to engineer', text: 'Refer higher readings to the station engineer.', citation: 'R17.3', truth: 'True', label: 'Supported', supports: ['R17.3'] },
+      { facet: 'interval', short: '5-minute average', text: 'Use a five-minute averaging window.', citation: null, truth: 'Unknown', label: 'Unverified', supports: [] },
     ],
   },
   weakCitation: {
@@ -28,7 +28,7 @@ export const retrievalCases = {
     relevant: ['R17.3'],
     required: ['limit'],
     claims: [
-      { facet: 'limit', text: 'The limit is 40 °C.', citation: 'N14.1', truth: 'True', label: 'Unsupported by citation', supports: ['R17.3'] },
+      { facet: 'limit', short: 'limit: 40 °C', text: 'The limit is 40 °C.', citation: 'N14.1', truth: 'True', label: 'Unsupported by citation', supports: ['R17.3'] },
     ],
   },
   missing: {
@@ -62,6 +62,9 @@ export function retrievalMetrics(ranked, relevant, cutoff) {
     reciprocalRank: judgedRelevant.size === 0 ? null : first === -1 ? 0 : 1 / (first + 1),
   };
 }
+
+/** How each required part of a saved answer came out, in the words that the lab prints. */
+export const facetWord = { Correct: 'right', Incorrect: 'wrong', Omitted: 'missing', Unverified: 'not settled' };
 
 export function auditClaims({ claims, required }) {
   const supported = claims.filter(row => row.label === 'Supported');

@@ -65,6 +65,6 @@ export default function MemoryLab() {
     ]}>
       {spare < 0 ? `This needs ${gb(-spare)} more than the device has.` : `${gb(spare)} is left for working space and other programs.`}
     </Result>
-    <p>Four billion weights, 24 layers, 8 key/value heads, 128 numbers per head and 2 bytes per cached number. The sum leaves out working space, rounding and shared prompts.</p>
+    <p className="lab-caption">Four billion weights, 24 layers, 8 key/value heads, 128 numbers per head and 2 bytes per cached number. The sum leaves out working space, rounding and shared prompts.</p>
   </Bench>;
 }

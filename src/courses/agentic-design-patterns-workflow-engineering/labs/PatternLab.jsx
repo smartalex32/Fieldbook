@@ -2,17 +2,18 @@ import React, { useId, useState } from 'react';
 import { ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import {
-  axis, grid, ink, Ledger, muted, SectionPlot, secondary, signal, SystemLab, T, Takeaway, textWidth, wave,
+  axis, grid, ink, Ledger, muted, SectionPlot, SystemLab, T, Takeaway, textWidth,
 } from '../../../components/lab/SystemPlot.jsx';
+import { tone } from '../parts.jsx';
 import { scheduleChecks } from './models.js';
 
 const sourceSeconds = 4;
 const joinSeconds = 2;
 const maxSeconds = 18;
 const tasks = {
-  source: { code: 'S', name: 'Source', tone: wave },
-  fixture: { code: 'F', name: 'Fixture', tone: secondary },
-  join: { code: 'J', name: 'Join', tone: signal },
+  source: { code: 'S', name: 'Source', tone: tone.first },
+  fixture: { code: 'F', name: 'Fixture', tone: tone.second },
+  join: { code: 'J', name: 'Join', tone: tone.code },
   wait: { code: '…', name: 'Waits' },
   idle: { code: '', name: 'Idle' },
 };
@@ -38,7 +39,7 @@ function Segment({ segment, sx, y, height, faded, hatch }) {
     const full = `waits ${seconds} s`;
     const text = textWidth(full, 11) + 8 <= width ? full : textWidth('wait', 11) + 6 <= width ? 'wait' : '';
     return <g>
-      <rect x={x + 1} y={y + 1} width={Math.max(0, width - 2)} height={height - 2} rx="3" fill={`url(#${hatch})`} stroke={muted} strokeWidth="1.3" strokeDasharray="4 3" />
+      <rect x={x + 1} y={y + 1} width={Math.max(0, width - 2)} height={height - 2} rx="3" fill={`url(#${hatch})`} stroke={tone.limit} strokeWidth="1.3" strokeDasharray="4 3" />
       {text && <T x={x + width / 2} y={y + height / 2 + 4} anchor="middle" size={11} tone={ink}>{text}</T>}
     </g>;
   }
@@ -73,12 +74,12 @@ function ScheduleDrawing({ schedule, reference }) {
       const finishX = sx(schedule.finish);
       const joinText = schedule.workers === 2 && schedule.laterBranch === 'tie'
         ? (wide ? `Both finish · join starts ${schedule.joinStart} s` : `Both done · join ${schedule.joinStart} s`)
-        : `Join starts · ${schedule.joinStart} s`;
+        : `${wide ? 'Join starts' : 'Join'} · ${schedule.joinStart} s`;
       const axisY = laneY(2) + 8 + barH + 10;
       return <>
         <defs>
           <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke={muted} strokeWidth="1.4" strokeOpacity="0.55" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke={tone.limit} strokeWidth="1.4" strokeOpacity="0.55" />
           </pattern>
         </defs>
         {Array.from({ length: maxSeconds / 2 + 1 }, (_, index) => index * 2).map(t => <line key={t} x1={sx(t)} x2={sx(t)} y1={42} y2={axisY} stroke={grid} />)}
@@ -93,7 +94,7 @@ function ScheduleDrawing({ schedule, reference }) {
           return <g key={lane.id}>
             <T x={left} y={y} size={12} weight={700} tone={ink}>{lane.label}</T>
             {(wide || !lane.available || lane.reference) &&
-              <T x={left + textWidth(lane.label, 12) + 10} y={y} size={11} tone={lane.reference ? ink : undefined}>{summary}</T>}
+              <T x={wide ? left + textWidth(lane.label, 12) + 10 : right} y={y} anchor={wide ? 'start' : 'end'} size={11} tone={lane.reference ? ink : undefined}>{summary}</T>}
             {lane.available === false
               ? <g>
                 <rect x={sx(0) + 1} y={y + 8} width={sx(maxSeconds) - sx(0) - 2} height={barH} rx="3" fill="none" stroke={muted} strokeDasharray="5 4" />
@@ -109,7 +110,7 @@ function ScheduleDrawing({ schedule, reference }) {
 
         <line x1={left} x2={right} y1={axisY} y2={axisY} stroke={axis} />
         {Array.from({ length: maxSeconds / 2 + 1 }, (_, index) => index * 2)
-          .filter(t => wide || t % 4 === 0 || t === maxSeconds)
+          .filter(t => wide || t % 6 === 0)
           .map(t => <T key={t} x={sx(t)} y={axisY + 16} anchor={t === 0 ? 'start' : t === maxSeconds ? 'end' : 'middle'}>{t}</T>)}
         <T x={(left + right) / 2} y={axisY + 34} anchor="middle" tone={ink} weight={600}>Elapsed time (s)</T>
       </>;
@@ -143,7 +144,7 @@ export default function PatternLab() {
       captionRight="Setup costs ignored">
       <ScheduleDrawing schedule={schedule} reference={reference} />
     </PlotStage>
-    <Legend items={[['S · Source check', wave], ['F · Fixture check', secondary], ['J · Join', signal], ['Waiting for the later check', muted, 'dashed']]} />
+    <Legend items={[['S · Source check', tone.first, 'band'], ['F · Fixture check', tone.second, 'band'], ['J · Join', tone.code, 'band'], ['Waiting for the later check', tone.limit, 'dashed']]} />
     <ControlGroup title="Schedule">
       <Slider name="Available workers" min={1} max={2} value={workers} onChange={setWorkers} />
       <Slider name="Fixture check duration (s)" min={1} max={12} value={fixtureSeconds} onChange={setFixtureSeconds} />

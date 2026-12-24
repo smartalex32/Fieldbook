@@ -1,6 +1,7 @@
 @prefix st: <https://station.example/id/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 st:CleanFilter12V st:voltageVolts 12.0 ; st:filterState "clean" .
 st:CloggedFilter12V st:voltageVolts 12.0 ; st:filterState "clogged" .
@@ -20,9 +21,22 @@ st:Test17 a st:TestRun ;
     st:condition st:CleanFilter12V ;
     st:hasReport st:Report17 ;
     st:usedProcedure st:Procedure1 .
-st:Report17 a prov:Entity ;
+# The test made the measurement. The corrected report was made a week later.
+st:Test17 a prov:Activity ;
+    st:onDate "2026-05-03"^^xsd:date .
+st:Measurement17 a prov:Entity ;
+    prov:value 0.43 ;
     prov:wasGeneratedBy st:Test17 .
-st:Test17 a prov:Activity .
+st:Report17-v1 a prov:Entity ;
+    st:recordedOn "2026-05-04"^^xsd:date .
+st:Correction17 a prov:Activity ;
+    st:onDate "2026-05-10"^^xsd:date ;
+    prov:used st:Measurement17, st:Report17-v1 .
+st:Report17 a prov:Entity ;
+    st:recordedOn "2026-05-10"^^xsd:date ;
+    prov:wasGeneratedBy st:Correction17 ;
+    prov:wasDerivedFrom st:Measurement17 ;
+    prov:wasRevisionOf st:Report17-v1 .
 st:Test17Clogged a st:TestRun ;
     st:flowLitresPerSecond 0.43 ;
     st:condition st:CloggedFilter12V .

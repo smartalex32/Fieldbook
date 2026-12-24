@@ -1,6 +1,6 @@
 export const glossary = [
   [['Deterministic workflow'], 'A workflow that makes the same next-step decision from the same state and inputs.'],
-  [['Tool contract'], 'The agreed inputs, behavior, permissions and outputs of an operation made available to another program.'],
+  [['Tool contract'], 'The agreed inputs, behaviour, permissions and outputs of an operation made available to another program.'],
   [['Fixture', 'Fixtures'], 'A fixed input and expected result used to check a specific behaviour.'],
   [['Artifact', 'Artifacts'], 'A saved result or input, such as a patch, source note or observed test record.'],
   [['Handoff', 'Handoffs'], 'A transfer of responsibility with enough scope and evidence for the next worker to continue.'],

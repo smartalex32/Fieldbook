@@ -78,6 +78,6 @@ export default function ReplayLab() {
       {steps.length > 1 && <Slider name="Moment" min={1} max={steps.length} value={count} format={value => value + ' of ' + steps.length} onChange={setChosen} />}
     </ControlGroup>
     <Result items={[['Visible output rows', step.rows], ['Committed next offset', step.nextOffset], ['Final result', finished ? verdict : '–']]}>{step.action}.{step.action.startsWith('Crash') && ' ' + aftermath[strategy]}</Result>
-    <p>The violet marker is the only thing a restarted worker can rely on. It starts again exactly there.</p>
+    <p className="lab-caption">The violet marker is the only thing a restarted worker can rely on. It starts again exactly there.</p>
   </Bench>;
 }

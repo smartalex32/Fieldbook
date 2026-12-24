@@ -26,4 +26,4 @@ Compare IMPORT-17 against REG-A and REG-B as possible links for an additional ma
 
 ### Current retrieval pool at the end of 10 May 2026
 
-Question: “Did Pump17 meet the measured flow requirement?” Use the four passages below, the frozen lexical counts and the stipulated current test-evidence link from A to B. The graph method seeds with A, the closest passage to query vector (1, 0), then follows the link to B. Use cutoff two for all methods. The earlier Test17 report stays available for the historical audit outside this current retrieval pool.
+Question: “Did the pump reach the minimum flow required by R-17?” The requirement concerns Pump17. Use the four passages below, the lexical counts and the stipulated current test-evidence link from A to B. The graph method seeds with A, the closest passage to query vector (1, 0), then follows the link to B. A lexical count is the number of different question words that also stand in the passage. It leaves out small words such as “the” and does not match “pump” with “Pump17”. Use cutoff two for all methods. The earlier Test17 report stays available for the historical audit outside this current retrieval pool.

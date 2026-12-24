@@ -67,6 +67,6 @@ export default function SkewLab() {
     <Result items={[['Busiest task', busiest.toFixed(1) + ' MB'], ['Perfectly even', ideal.toFixed(1) + ' MB'], ['Idle tasks', idle]]}>
       {verdict({ tasks, busiest, idle, even, split })}
     </Result>
-    <p>Orange is station A, blue are B, C and D. The stage is finished when the tallest bar is done.</p>
+    <p className="lab-caption">Orange is station A, blue are B, C and D. The stage is finished when the tallest bar is done.</p>
   </Bench>;
 }

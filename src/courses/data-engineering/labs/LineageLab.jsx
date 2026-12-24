@@ -57,6 +57,6 @@ export default function LineageLab() {
       {back ? 'Everything marked played a part in this result. The rest can be left out of the search.'
         : found.has('v41') && found.has('v42') ? 'Both runs used it, so every result has to be checked.' : 'Only one branch used it. The other results are not affected.'}
     </Result>
-    <p>Arrows run from an input to what was made with it. This only works if each run recorded the exact versions it read.</p>
+    <p className="lab-caption">Arrows run from an input to what was made with it. This only works if each run recorded the exact versions it read.</p>
   </Bench>;
 }

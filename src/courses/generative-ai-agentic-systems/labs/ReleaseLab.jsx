@@ -63,6 +63,6 @@ export default function ReleaseLab() {
           : loosened ? 'It passes only because the limit was loosened after the result was known. That is not a reason to release it.'
             : 'All four gates pass. Keep the old set ready in case the live system behaves differently.'}
     </Result>
-    <p>Each system ran on the same 40 invented cases. The cost limit is 0.006 USD, and no forbidden read is allowed. Zero in 40 cases does not prove that it can never happen.</p>
+    <p className="lab-caption">Each system ran on the same 40 invented cases. The cost limit is 0.006 USD, and no forbidden read is allowed. Zero in 40 cases does not prove that it can never happen.</p>
   </Bench>;
 }

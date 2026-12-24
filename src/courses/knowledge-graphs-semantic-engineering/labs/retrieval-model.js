@@ -1,9 +1,21 @@
 export const documents = [
-  { id: 'A', name: 'RequirementsV1', passageKey: 'RequirementsV1#limit', revision: 'Current', passage: 'R-17 requires at least 0.40 L/s at 12.0 V with a clean filter.', lexical: 2, vector: [1, 0] },
-  { id: 'B', name: 'Report17', passageKey: 'Report17#flow', revision: 'Corrected', passage: 'Test17 on Pump17 measured 0.43 L/s at 12.0 V with a clean filter.', lexical: 0, vector: [0, 1] },
-  { id: 'C', name: 'RequirementsV0', passageKey: 'RequirementsV0#limit', revision: 'Superseded', passage: 'R-17 previously required a minimum of 0.38 L/s.', lexical: 3, vector: [3, 4] },
-  { id: 'D', name: 'Guide4', passageKey: 'Guide4#loop', revision: 'Reference', passage: 'The station circulation pump supplies the sampling loop.', lexical: 1, vector: [-1, 0] },
+  { id: 'A', name: 'RequirementsV1', passageKey: 'RequirementsV1#limit', revision: 'Current', passage: 'R-17 requires a flow of at least 0.40 L/s at 12.0 V with a clean filter.', vector: [1, 0] },
+  { id: 'B', name: 'Report17', passageKey: 'Report17#flow', revision: 'Corrected', passage: 'Test17 on Pump17 measured 0.43 L/s at 12.0 V with a clean filter.', vector: [0, 1] },
+  { id: 'C', name: 'RequirementsV0', passageKey: 'RequirementsV0#limit', revision: 'Superseded', passage: 'R-17 previously required a minimum of 0.38 L/s.', vector: [3, 4] },
+  { id: 'D', name: 'Guide4', passageKey: 'Guide4#loop', revision: 'Reference', passage: 'The station circulation pump supplies the sampling loop.', vector: [-1, 0] },
 ];
+export const question = requirement => `Did the pump reach the minimum flow required by ${requirement}?`;
+
+const smallWords = new Set(['a', 'at', 'by', 'did', 'of', 'the', 'with']);
+const words = text => text.split(' ').map(word => word.replace(/[.?]$/, '')).filter(word => !smallWords.has(word.toLowerCase()));
+
+/** Different words of the question that also stand in the passage, small words left out. */
+export function sharedWords(passage, asked = question('R-17')) {
+  const found = new Set(words(passage).map(word => word.toLowerCase()));
+  return [...new Set(words(asked))].filter(word => found.has(word.toLowerCase()));
+}
+
+for (const doc of documents) doc.lexical = sharedWords(doc.passage).length;
 export const relevantPassages = ['A', 'B'];
 export const retrievalDefaults = { method: 'lexical', k: 2, question: 'current' };
 

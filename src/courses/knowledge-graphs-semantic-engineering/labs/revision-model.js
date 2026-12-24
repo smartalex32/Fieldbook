@@ -1,11 +1,17 @@
 const active = (edge, day) => edge.from <= day && day < edge.until;
 
+/** Every entry the report ledger ever held. The first one was replaced when the last two arrived on day 4. */
+export const reportLedger = [
+  { subject: 'T1', predicate: 'hasReport', object: 'D1', from: 1, until: 5, logged: 1, replaced: 4, source: 'Report ledger v1' },
+  { subject: 'T1', predicate: 'hasReport', object: 'D1', from: 1, until: 3, logged: 4, source: 'Report ledger v2' },
+  { subject: 'T1', predicate: 'hasReport', object: 'D2', from: 3, until: 5, logged: 4, source: 'Report ledger v2' },
+  { subject: 'T2', predicate: 'hasReport', object: 'D1', from: 1, until: 5, logged: 1, source: 'Report ledger v1' },
+];
+
 const relationships = [
   { subject: 'R-17', predicate: 'testedBy', object: 'T1', from: 1, until: 5, logged: 1, source: 'Test register v1' },
   { subject: 'R-17', predicate: 'testedBy', object: 'T2', from: 1, until: 5, logged: 1, source: 'Test register v1' },
-  { subject: 'T1', predicate: 'hasReport', object: 'D1', from: 1, until: 3, logged: 1, source: 'Report ledger v1' },
-  { subject: 'T1', predicate: 'hasReport', object: 'D2', from: 3, until: 5, logged: 4, source: 'Report ledger v2' },
-  { subject: 'T2', predicate: 'hasReport', object: 'D1', from: 1, until: 5, logged: 1, source: 'Report ledger v1' },
+  ...reportLedger.filter(entry => !entry.replaced),
 ];
 const cycleEdge = { subject: 'D1', predicate: 'seeAlso', object: 'R-17', from: 1, until: 5, logged: 1, source: 'Reference index' };
 
@@ -49,24 +55,24 @@ export function identityView(inventory, requested) {
   const evidence = ['same', 'conflicting'].includes(inventory) ? inventory : 'missing';
   const canConfirm = evidence === 'same';
   const confirmed = canConfirm && requested === true;
-  const sourceIds = ['REG-A', 'REG-B'];
+  const sourceIds = ['ROW-1', 'ROW-2'];
   const assetKeys = { missing: [null, null], same: ['NS-044', 'NS-044'], conflicting: ['NS-044', 'NS-052'] }[evidence];
   const candidates = sourceIds.map((source, index) => ({
-    source, asset: ['Pump17', 'Pump22'][index], label: 'North pump', assetKey: assetKeys[index],
+    source, asset: ['Pump41', 'Pump42'][index], label: 'North pump', assetKey: assetKeys[index],
   }));
   return {
     confirmed,
     canConfirm,
     candidates,
     rows: confirmed
-      ? [{ asset: 'Pump17', sourceIds }]
+      ? [{ asset: 'Pump41', sourceIds }]
       : candidates.map(({ source, asset }) => ({ asset, sourceIds: [source] })),
     explanation: confirmed
       ? 'The verified shared inventory key supports one asset. Both source rows remain available.'
       : {
         missing: 'The shared name alone leaves identity unresolved.',
         same: 'The same verified asset key permits confirmation. Source rows are still separate.',
-        conflicting: 'Conflicting verified keys identify two assets under the inventory contract.',
+        conflicting: 'Conflicting verified keys block the merge. The conflict goes to review.',
       }[evidence],
   };
 }

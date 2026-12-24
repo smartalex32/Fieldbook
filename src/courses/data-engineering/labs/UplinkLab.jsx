@@ -58,6 +58,6 @@ export default function UplinkLab() {
           : outage === 0 ? 'Without an outage nothing has to wait.'
             : 'New readings keep arriving during the repair. Only the spare part of the link can work off the backlog.'}
     </Result>
-    <p>The time to catch up starts when the link is back, at the right edge of the red area. The chart counts from the start of the outage.</p>
+    <p className="lab-caption">The time to catch up starts when the link is back, at the right edge of the red area. The chart counts from the start of the outage.</p>
   </Bench>;
 }

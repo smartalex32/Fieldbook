@@ -67,6 +67,6 @@ export default function TrustLab() {
           : trace.stoppedAt === 'sandbox' ? 'The permission check was missing. The closed network still kept the note inside.'
             : follows || request === 'none' ? 'The note asks for nothing special, and the normal read is allowed.' : 'This time the model ignored the sentence. The app should not rely on that.'}
     </Result>
-    <p>The note and PAY-03 are invented. In real systems a permission check can also contain mistakes, which is why there is more than one layer.</p>
+    <p className="lab-caption">The note and PAY-03 are invented. In real systems a permission check can also contain mistakes, which is why there is more than one layer.</p>
   </Bench>;
 }

@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import {
-  axis, danger, grid, ink, Ledger, muted, SectionPlot, SystemLab, T, Takeaway, wave,
+  axis, danger, grid, ink, Ledger, muted, secondary, SectionPlot, SystemLab, T, Takeaway,
 } from '../../../components/lab/SystemPlot.jsx';
 import { reviewRounds } from './models.js';
 
@@ -73,7 +73,7 @@ function RoundsDrawing({ result, cap }) {
             <T x={left} y={y} size={12} weight={700} tone={ink}>{`Round ${round}`}</T>
             {row.reach > 0
               ? <>
-                {row.pass > 0 && <rect x={left} y={y + 6} width={passX - left} height={barH} fill={wave} fillOpacity="0.85" />}
+                {row.pass > 0 && <rect x={left} y={y + 6} width={passX - left} height={barH} fill={secondary} fillOpacity="0.85" />}
                 {row.fail > 0 && <rect x={passX} y={y + 6} width={reachX - passX} height={barH}
                   fill={`url(#${row.last ? stopHatch : reviseHatch})`} stroke={row.last ? danger : muted} strokeWidth="1.2" />}
                 <rect x={left} y={y + 6} width={reachX - left} height={barH} fill="none" stroke={ink} strokeWidth="1.4" />
@@ -110,7 +110,7 @@ export default function ReviewLoopLab() {
       tone={result.stoppedAtCap > 0 ? 'primary' : 'success'} captionLeft={`p = ${pct(passPercent / 100)} per round · independent`} captionRight="Synthetic pass chance">
       <RoundsDrawing result={result} cap={rounds} />
     </PlotStage>
-    <Legend items={[['Passes in this round', wave], ['Fails and revises', muted, 'band'], ['Fails the last round · stops at cap', danger, 'band']]} />
+    <Legend items={[['Passes in this round', secondary], ['Fails and revises', muted, 'band'], ['Fails the last round · stops at cap', danger, 'band']]} />
     <ControlGroup title="Review loop">
       <Slider name="Assumed pass chance per round (%)" min={0} max={100} step={5} value={passPercent} onChange={setPassPercent} />
       <Slider name="Maximum review rounds" min={1} max={maxRounds} value={rounds} onChange={setRounds} />

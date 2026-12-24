@@ -5,9 +5,13 @@ import { catalog } from '../src/courses.js';
 import { readLearningRecords } from '../src/learning.js';
 import course from '../src/courses/ai-evaluation-assurance-reliability/course.js';
 import { chargeLimitReference } from '../src/courses/ai-evaluation-assurance-reliability/content/station-reference.js';
+import { diagrams } from '../src/courses/ai-evaluation-assurance-reliability/content/diagrams.js';
+import { makeSplit, splitCases } from '../src/courses/ai-evaluation-assurance-reliability/labs/splits.js';
 import { agreement, calibration, classification, reviewRatings } from '../src/courses/ai-evaluation-assurance-reliability/labs/metrics.js';
+import { answers, referenceText, scoreAnswer } from '../src/courses/ai-evaluation-assurance-reliability/labs/answers.js';
 import { auditClaims, passages, retrievalCases, retrievalMetrics } from '../src/courses/ai-evaluation-assurance-reliability/labs/evidence.js';
-import { baselineRepeats, pairedResults, pairedTasks, repeatedResults, repeatedTasks, wilson95 } from '../src/courses/ai-evaluation-assurance-reliability/labs/experiments.js';
+import { baselineRepeats, cleanChance, firstFailures, headCounts, highestRate, pairedResults, pairedTasks, repeatedResults, repeatedSamples, repeatedTasks, runsNeeded, wilson95 } from '../src/courses/ai-evaluation-assurance-reliability/labs/experiments.js';
+import { days, faultDay, lastDay, monitor } from '../src/courses/ai-evaluation-assurance-reliability/labs/monitoring.js';
 import { inspectTrace, traceCases } from '../src/courses/ai-evaluation-assurance-reliability/labs/workflow.js';
 import { nearestRank, releaseCases, releaseEvidence, releaseFixtures, versionLabels } from '../src/courses/ai-evaluation-assurance-reliability/labs/release.js';
 
@@ -54,7 +58,25 @@ test('the course follows the prerequisite-first plan with resolvable practice an
     for (const [, id, lessonId] of (lesson.relevance ?? '').matchAll(/#course\/([\w-]+)\/([\w-]+)/g)) assertRoute(id, lessonId);
   }
   assert.deepEqual(new Set(Object.keys(course.labs)), new Set(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab)));
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 4);
+});
+
+test('every lesson opens with an everyday picture and each drawing has one place and one caption', () => {
+  const placed = lessons.flatMap(({ id, intuition, concepts, figureAfter, conceptFigures = {} }) => {
+    const titles = concepts.map(concept => concept.title);
+    assert.ok(intuition, id + ' has no opening');
+    for (const title of [figureAfter, ...Object.keys(conceptFigures)]) assert.ok(titles.includes(title), id + ': ' + title);
+    return [id, ...Object.values(conceptFigures).flat()];
+  });
+  assert.deepEqual(placed.toSorted(), Object.keys(diagrams).toSorted());
+});
+
+test('only a split by shared source keeps the held-out cases unseen', () => {
+  assert.equal(splitCases.length, 16);
+  const deals = Array.from({ length: 12 }, (_, index) => makeSplit('shuffle', index + 1));
+  for (const { development, holdout, leaked } of deals) assert.deepEqual([development.length, holdout.length, leaked.length], [10, 6, 6]);
+  assert.equal(new Set(deals.map(({ holdout }) => holdout.map(item => item.id).join())).size, 12);
+  assert.deepEqual([makeSplit('family').holdout.length, makeSplit('family').leaked.length], [4, 4]);
+  assert.deepEqual([makeSplit('source').holdout.length, makeSplit('source').leaked.length], [6, 0]);
 });
 
 test('reordered assessment keys are balanced and old scores cannot count as current attempts', () => {
@@ -128,6 +150,19 @@ test('retrieval ranks, corpus truth, claim support and citation attachments are 
   assert.deepEqual([absent.groundedRate, absent.citationAccuracy, absent.facetCoverage], [null, null, 0]);
 });
 
+test('exact match, claim support and facet coverage move separately over the five answers', () => {
+  const scores = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, scoreAnswer(answer)]));
+  const read = ({ exact, supported, made, covered, required }) => [exact, `${supported}/${made}`, `${covered}/${required}`];
+  assert.deepEqual(Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, read(score)])), {
+    exact: [true, '3/3', '3/3'], paraphrase: [false, '3/3', '3/3'], wrongNumber: [false, '2/3', '2/3'],
+    incomplete: [false, '1/1', '1/3'], extra: [false, '3/4', '3/3'],
+  });
+  const changed = answers.wrongNumber.text.split(' ').filter((word, index) => word !== referenceText.split(' ')[index]);
+  assert.deepEqual(changed, ['45']);
+  assert.equal(scoreAnswer({ text: ` ${referenceText} `, claims: [] }).exact, true);
+  assert.equal(scoreAnswer({ text: '', claims: [] }).support, null);
+});
+
 test('the RQ-01 task, relevance set and scoring contract match the lesson and packet', () => {
   const task = retrievalCases.standard;
   const lesson = lessons.find(lesson => lesson.id === 'write-reference-answers').examples[0].text;
@@ -186,6 +221,10 @@ test('rater witnesses retain disagreements, unresolved labels and single-categor
   near(human.observed, .7);
   near(human.expected, .5);
   near(human.kappa, .4);
+  const oneSided = reviewRatings('oneSided');
+  near(oneSided.observed, .9);
+  near(oneSided.kappa, 0);
+  near(agreement([...Array(5).fill([true, true]), [true, false], ...Array(4).fill([false, false])]).kappa, .8);
   const judge = reviewRatings('judge');
   assert.deepEqual([judge.support, judge.excluded, judge.flips], [9, 1, 4]);
   assert.equal(judge.rows.find(row => row.id === 'Claim 6').left, null);
@@ -214,6 +253,26 @@ test('matched and repeated experiments keep support, ties and independent units 
   assert.equal(repeatedResults(repeatedTasks, 0).stableRate, null);
 });
 
+test('sampling, coin tosses and clean records match the numbers in the lessons', () => {
+  const ways = headCounts(8);
+  assert.deepEqual(ways, [1, 8, 28, 56, 70, 56, 28, 8, 1]);
+  assert.equal(2 * (ways[0] + ways[1] + ways[2]) / 256, pairedResults(pairedTasks).p);
+  const samples = repeatedSamples();
+  assert.deepEqual([samples.length, Math.min(...samples), samples.filter(passes => passes === 6).length], [20, 6, 1]);
+  const misses = samples.filter(passes => { const [low, high] = wilson95(passes, 12); return low > .75 || high < .75; });
+  assert.deepEqual(misses, [6]);
+  assert.equal(Math.round(cleanChance(1 / 50, 20) * 100), 67);
+  assert.deepEqual([10, 20, 50, 100].map(oneIn => runsNeeded(1 / oneIn)), [29, 59, 149, 299]);
+  for (const oneIn of [10, 20, 50, 100]) {
+    const needed = runsNeeded(1 / oneIn);
+    assert.ok(cleanChance(1 / oneIn, needed) <= .05 && cleanChance(1 / oneIn, needed - 1) > .05);
+  }
+  assert.equal((highestRate(20) * 100).toFixed(1), '13.9');
+  assert.equal((highestRate(149) * 100).toFixed(2), '1.99');
+  const common = firstFailures(1 / 10);
+  assert.ok(firstFailures(1 / 100).every((run, team) => run >= common[team] && common[team] >= 1));
+});
+
 test('gate evidence differentiates control failure, missing evidence and review eligibility', () => {
   const baseline = releaseEvidence(releaseCases.baseline);
   const blocked = releaseEvidence(releaseCases.blocked);
@@ -228,6 +287,21 @@ test('gate evidence differentiates control failure, missing evidence and review 
   assert.equal(releaseEvidence({ ...releaseCases.eligible, times: [701] }).disposition, 'Hold for remediation');
   assert.equal(nearestRank([11, 5, 9], .95), 11);
   assert.equal(nearestRank([], .95), null);
+});
+
+test('an early signal warns before reviewed outcomes and the alert line trades misses for false alarms', () => {
+  assert.equal(days.length, lastDay);
+  const usual = monitor(15, 7);
+  assert.equal(usual.falseAlarms, 0);
+  assert.ok(usual.early >= faultDay && usual.early < usual.late);
+  assert.ok(usual.wrongEarly < usual.wrongLate);
+  assert.equal(usual.falseReviews, 0);
+  const low = monitor(2, 7);
+  assert.deepEqual([low.falseAlarms, low.falseReviews, low.early], [9, 8, faultDay]);
+  assert.equal(low.rings.filter(day => day < faultDay).length, 9);
+  assert.ok(low.reviewRings.every(({ day, normal }) => day <= lastDay && normal === (day - 7 < faultDay)));
+  assert.equal(monitor(40, 7).early, null);
+  assert.equal(monitor(15, 8).late, usual.late + 1);
 });
 
 test('release snapshots pin complete versions and named input evidence', () => {

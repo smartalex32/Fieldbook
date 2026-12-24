@@ -63,6 +63,6 @@ export default function ChunkLab() {
       {!best ? 'The cut runs through “Inspect every 30 days.” Neither half answers the question.'
         : best.answers ? 'The chunk names the bench and holds the whole interval.' : 'The interval is whole, but the chunk no longer says which bench it belongs to.'}
     </Result>
-    <p>Question: how often is North Bench inspected? Real chunks are usually far longer and are better cut at sections than at a fixed number of words.</p>
+    <p className="lab-caption">Question: how often is North Bench inspected? Real chunks are usually far longer and are better cut at sections than at a fixed number of words.</p>
   </Bench>;
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace
-from rdflib.namespace import RDF, RDFS, SH
+from rdflib.namespace import PROV, RDF, RDFS, SH
 
 directory = Path(__file__).resolve().parent
 station = Namespace("https://station.example/id/")
@@ -74,12 +74,20 @@ wrong_serial.add((station.Pump17, station.serialNumber, Literal(17)))
 assert check_shapes(wrong_serial) == (False, {wrong_type})
 assert check_shapes(Graph() + asserted + Graph().parse(directory / "serial-repair.ttl")) == (True, set())
 
+generated_by = PROV.wasGeneratedBy
+assert asserted.value(station.Measurement17, generated_by) == station.Test17
+assert asserted.value(station.Measurement17, PROV.value) == asserted.value(station.Test17, station.flowLitresPerSecond)
+assert asserted.value(station.Report17, generated_by) == station.Correction17
+assert asserted.value(station.Report17, PROV.wasRevisionOf) == station["Report17-v1"]
+assert asserted.value(station.Test17, station.onDate) < asserted.value(station.Correction17, station.onDate)
+
 no_report = Graph() + asserted
 no_report.remove((station.Test17, station.hasReport, station.Report17))
 assert [(run, str(flow), report) for run, flow, report in no_report.query(evidence)] == [
     (station.Test17, "0.43", None)
 ]
 print("Asserted components 0. Derived components 1. Broken chain 0.")
+print("Test17 made the measurement. Correction17 made Report17, a revision of Report17-v1.")
 print("Serial violations: missing 1, integer 1, repaired 0.")
 print("Test17, 0.43 L/s, Report17. With no report link: Test17, 0.43 L/s, unbound.")
 print("Test17Clogged has the same flow and is excluded. Wrong or missing Test17 condition: 0 rows.")

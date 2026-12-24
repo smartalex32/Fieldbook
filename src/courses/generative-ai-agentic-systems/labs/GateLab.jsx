@@ -68,6 +68,6 @@ export default function GateLab() {
     <Result items={[['Records read', reads], ['Calls left afterwards', callsAfter], ['Stopped by', reads ? 'nothing' : 'gate ' + (stoppedAt + 1)]]}>
       {reads ? 'All four gates passed, so the controller makes the call.' : advice[stoppedAt]}
     </Result>
-    <p>The first gate that fails ends the check. PAY-03 is an invented pay record that neither user may read. Here a refused proposal uses no call.</p>
+    <p className="lab-caption">The first gate that fails ends the check. PAY-03 is an invented pay record that neither user may read. Here a refused proposal uses no call.</p>
   </Bench>;
 }

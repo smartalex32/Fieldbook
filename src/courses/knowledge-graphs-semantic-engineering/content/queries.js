@@ -10,15 +10,17 @@ export const queries = [
     prerequisites: ['rdf-triples'],
     markdown: true,
     relevance: 'Optional refresher · [Relational joins](#course/database-engineering/db-sql-joins-aggregates).',
-    intuition: 'A reviewer knows the requirement identifier and wants to find the run addresses and source reports. The rest of the chain must come from the graph.',
+    figureAfter: 'Follow links from a known start',
+    conceptFigures: { 'Leave a blank for each unknown': 'blanks-and-bindings' },
+    intuition: 'A form with blanks tells a clerk what to look up: “Report ___ describes test ___ of pump 17.” A graph query is a form of this kind.\n\nA reviewer knows the requirement identifier and wants to find the run addresses and source reports. The rest of the chain must come from the graph.',
     concepts: [
       {
         title: 'Follow links from a known start',
-        text: 'Start with R-17. Follow “concerns” to a pump, “has test” to a test run, and “has report” to a document. A traversal follows one or more links. Each link followed counts as one hop. The same pump can lead to several runs. Plan which kinds and directions of links are acceptable before looking for matches.',
+        text: 'Start with R-17. Follow “concerns” to a pump, “has test” to a test run, and “has report” to a document. A traversal follows one or more links. Each link followed counts as one hop.\n\nThe same pump can lead to several runs. Plan which kinds and directions of links are acceptable before looking for matches.',
       },
       {
         title: 'Leave a blank for each unknown',
-        text: 'A graph pattern gives the entities and links a query should match. A variable names a blank. A binding assigns a graph term to a variable for one match. A join combines matches with a shared binding. In the station path the run referred to by the pump and the run referred to by the report link must be the same. This prevents a result from pairing Test17 with a report from an unrelated test.',
+        text: 'A graph pattern gives the entities and links a query should match. A variable names a blank. A binding is the value found for a variable in one match.\n\nA join combines matches that agree on a shared variable. In the station path the run referred to by the pump and the run referred to by the report link must be the same. This prevents a result from pairing Test17 with a report from an unrelated test.',
       },
     ],
     questions: [],
@@ -27,30 +29,35 @@ export const queries = [
   {
     id: 'sparql-queries',
     title: 'Query triples with SPARQL',
-    summary: 'Match, filter and project a station evidence path in an RDF graph.',
+    summary: 'Match, filter and select columns from a station evidence path in an RDF graph.',
     outcome: 'Predict the returned rows and explain what happens when an optional report is absent.',
     minutes: 20,
     prerequisites: ['questions-as-patterns', 'rdfs-inference'],
     markdown: true,
-    intuition: 'The reviewer wants measured runs for R-17 that used its required test condition and reached its flow minimum. Some qualifying runs may still lack a linked report.',
-    relevance: 'Optional refresher · [Walks and distance](#course/graph-theory-network-science/walks-and-distance). The [course sources](#course/knowledge-graphs-semantic-engineering/sources) include a runnable fixture.',
+    lab: 'match-line-by-line',
+    labPrompt: 'Move Lines applied from 2 to 5 and watch which run drops out. Then raise the minimum to 0.44. Go back to 0.40, clear Require the same condition and look for the false evidence.',
+    labModelNote: 'The query is shortened here, but every pattern that decides a row is shown. The full text is in the worked example. A real engine may take the lines in another order and return the same rows.',
+    figureAfter: 'Match statements, then choose columns',
+    conceptFigures: { 'Choose which links are required': ['shared-condition', 'optional-or-required'], 'Name the graph being queried': ['same-query-two-graphs', 'zero-or-more-steps'] },
+    intuition: 'Looking for a flat, you strike out adverts one condition at a time: right area, enough rooms, low enough rent. A graph query narrows its matches in the same way.\n\nThe reviewer wants measured runs for R-17 that used its required test condition and reached its flow minimum. Some qualifying runs may still lack a linked report.',
+    relevance: 'Optional refresher · [Walks and distance](#course/graph-theory-network-science/walks-and-distance). The [course sources](#course/knowledge-graphs-semantic-engineering/sources) include a small prepared data set that you can run.',
     concepts: [
       {
         title: 'Match statements, then choose columns',
-        text: 'SPARQL stands for SPARQL Protocol and RDF Query Language. Resource Description Framework (RDF) graphs store triples, and a SPARQL basic graph pattern matches several triples together. Prefix declarations expand abbreviated identifiers. A name starting with `?` is a variable. `SELECT` projects the requested columns. `ASK` returns a Boolean indicating whether a match exists. `CONSTRUCT` uses matches to build triples.',
+        text: 'SPARQL stands for SPARQL Protocol and RDF Query Language. Resource Description Framework (RDF) graphs store triples, and a SPARQL basic graph pattern matches several triples together.\n\nPrefix declarations expand abbreviated identifiers. A name starting with `?` is a variable. `SELECT` keeps only the columns you ask for. `ASK` returns a Boolean indicating whether a match exists. `CONSTRUCT` uses matches to build triples.',
       },
       {
         title: 'Choose which links are required',
-        text: 'A property path uses `/` to follow successive relationships and `+` to match one or more steps of the named relation or expression. A shared variable joins the path to a run’s flow. `FILTER` keeps bindings that meet a condition. `OPTIONAL` adds bindings when its pattern matches and keeps the other bound fields when it cannot. A missing optional report appears as an unbound variable. Results can contain duplicate rows after projection. Use `DISTINCT` when the task asks for unique rows.',
+        text: 'A property path describes several steps in one line. It uses `/` to follow successive relationships and `+` to match one or more steps of the same relationship. `*` means zero or more steps, so it also matches the place where the path starts.\n\nA variable used in two places must have the same value in both. In the query below, `?condition` appears on the requirement and on the run, so only a run with the required test condition can match.\n\n`FILTER` keeps bindings that meet a condition. `OPTIONAL` adds bindings when its pattern matches and keeps the other bound fields when it cannot. A missing optional report appears as an unbound variable, a blank without a value.\n\nResults can contain duplicate rows once columns are left out. Use `DISTINCT` when the task asks for unique rows.',
       },
       {
         title: 'Name the graph being queried',
-        text: 'A basic type pattern matches the graph the query engine presents to it. It can see an asserted-only graph or a graph containing inferred facts, depending on the engine and dataset. A path such as `a/rdfs:subClassOf*` reaches explicit types and their recorded superclass links when the Resource Description Framework Schema (RDFS) prefix is declared. That path answers this one class-chain question. It does not apply all possible entailment rules.',
+        text: 'A query sees only the graph it is given. It can see an asserted-only graph or a graph containing inferred facts, depending on the engine and dataset.\n\nA path such as `a/rdfs:subClassOf*` first takes the recorded type and then follows zero or more subclass links. The zero matters: it keeps the recorded class itself in the answer. The prefix `rdfs:` stands for the Resource Description Framework Schema (RDFS) vocabulary. That path answers this one class-chain question. It does not apply all possible entailment rules.',
       },
     ],
     examples: [{
       title: 'Match the condition and compare the measured flow',
-      text: `The fixture uses one verified condition identifier per requirement and run. CleanFilter12V means 12.0 V with a clean filter. Sharing the variable \`?condition\` requires that both records supply the same identifier.
+      text: `The example data uses one verified condition identifier per requirement and run. CleanFilter12V means 12.0 V with a clean filter. Sharing the variable \`?condition\` requires that both records supply the same identifier.
 
 ~~~sparql
 PREFIX st: <https://station.example/id/>
@@ -73,33 +80,35 @@ R-17 concerns Pump17. Test17 matches the condition and its 0.43 litres per secon
       { prompt: 'Test17 still has a recorded flow of 0.43 litres per second, but its report link is removed. What does the query return?', answer: 'It still returns Test17 and 0.43. The report column is unbound because the report pattern is optional. If the query required that pattern, the row would disappear.' },
       { prompt: 'If the requirement minimum becomes 0.44 litres per second, what measured rows survive?', answer: 'Zero. Both linked tests measured 0.43 litres per second. Sim17 remains outside the test pattern.' },
     ],
-    applications: 'The Apache Jena ARQ query engine and Python’s RDFLib can both parse the supplied Turtle graph and execute the query. Neo4j holds the example property-graph projection and accepts Cypher. Run the two clients with the same fixture and compare returned identifiers before comparing query plans.',
+    applications: 'The Apache Jena ARQ query engine and Python’s RDFLib can both parse the supplied Turtle graph and execute the query. Neo4j holds the example property-graph projection and accepts Cypher. Run the two clients with the same example data and compare returned identifiers before comparing query plans.',
     sources: [sources.sparql, sources.solutionModifiers, sources.entailment, sources.rdflib, sources.arq],
   },
   {
     id: 'cypher-queries',
-    lab: 'query-a-revision',
-    labOptions: { stage: 'query' },
-    labPrompt: 'Each link followed is one hop. At two hops, count the paths to D1 and the distinct reports. Reduce the budget to one hop and see what happens to the report query.',
+    lab: 'follow-the-hops',
+    labPrompt: 'At two hops, count the rows and the different documents. Choose Distinct reports and compare. Then allow one hop. Last, add the link back to R-17 and allow three hops.',
+    labModelNote: 'This small graph is separate from the station graph. Its testedBy link goes straight from R-17 to a test, so a report is two hops away here and three in the station graph.',
+    figureAfter: 'Read nodes and relationships',
+    conceptFigures: { 'Keep the meaning through the projection': 'two-projections', 'Check the missing-value contract': 'duplicate-rows' },
     title: 'Match property graphs with Cypher',
     summary: 'Express the test evidence query over explicitly labelled nodes and typed edges.',
     outcome: 'Write a directed property-graph pattern and compare its result contract with the triple query.',
     minutes: 16,
     prerequisites: ['questions-as-patterns', 'graph-data-models', 'sparql-queries'],
     markdown: true,
-    intuition: 'The station’s maintenance system stores the same test trace in Neo4j. Its identifiers and relation names are mapped into a labelled property graph.',
+    intuition: 'A sketch on a napkin, two circles joined by an arrow, says more than a long sentence. The query language Cypher lets you type such a sketch.\n\nThe station’s maintenance system stores the same test trace in Neo4j. Its identifiers and relation names are mapped into a labelled property graph.',
     concepts: [
       {
         title: 'Read nodes and relationships',
-        text: 'This example uses the Neo4j Cypher 5 dialect. Parentheses describe a node, square brackets describe a relationship, and an arrow gives the direction. `(r:Requirement {id: $requirementId})` binds variable `r` to a node with the Requirement label and matching property. A parameter like `$requirementId` supplies a value separately from the query text. Match by the station’s stable key.',
+        text: 'This example uses the Neo4j Cypher 5 dialect.\n\nParentheses describe a node, square brackets describe a relationship, and an arrow gives the direction. The arrow can also point left. `(t:TestRun)<-[:HAS_TEST]-(p:Component)` starts with the run, and the stored link still goes from the pump to the run.\n\n`(r:Requirement {id: $requirementId})` binds variable `r` to a node with the Requirement label and matching property.\n\nA parameter like `$requirementId` supplies a value separately from the query text. Match by the station’s stable key.',
       },
       {
         title: 'Keep the meaning through the projection',
-        text: 'This projection creates separate `HAS_TEST` and `HAS_SIMULATION` relationship types. The minimum and measured flow are numeric properties expressed in litres per second. The Component label is stored on the pump in this projection. A label match uses the labels available in the property graph. To match a type inferred from the station’s triple vocabulary, materialise the relevant label or express the required class path in the property graph.',
+        text: 'A projection is a copy of the data in another shape, made for one use. This one creates separate `HAS_TEST` and `HAS_SIMULATION` relationship types. The minimum and measured flow are numeric properties expressed in litres per second.\n\nThe Component label is stored on the pump in this projection. A label match uses the labels available in the property graph. To match a type inferred from the station’s triple vocabulary, materialise the relevant label or express the required class path in the property graph.',
       },
       {
         title: 'Check the missing-value contract',
-        text: 'Use `OPTIONAL MATCH` to keep a qualifying test with no report. The report expression then returns null. An unbound variable in a SPARQL result on the Resource Description Framework (RDF) graph serves a similar purpose. Compare identifiers, units, conditions, optional fields and counts of repeated rows before treating two queries as equivalent.',
+        text: 'Use `OPTIONAL MATCH` to keep a qualifying test with no report. The report expression then returns null, the word for “no value”. An unbound variable in a SPARQL result on the Resource Description Framework (RDF) graph serves a similar purpose.\n\nCompare identifiers, units, conditions, optional fields and counts of repeated rows before treating two queries as equivalent.',
       },
     ],
     examples: [{
@@ -121,7 +130,7 @@ Load the projection in the [runnable examples](#course/knowledge-graphs-semantic
     }],
     questions: [
       { prompt: 'What changes if you reverse the HAS_TEST arrow while using the same stored graph?', answer: 'The match fails. The projected HAS_TEST edge runs from Pump17 to Test17. Reversing the arrow asks for it from the test back to the pump.' },
-      { prompt: 'Why can this query find Pump17 with a Component label while the asserted-only triple lookup has no Component match?', answer: 'The property-graph import explicitly assigned the Component label. The RDF fixture only asserted CirculationPump for Pump17, so the asserted-only type pattern did not find Component.' },
+      { prompt: 'Why can this query find Pump17 with a Component label while the asserted-only triple lookup has no Component match?', answer: 'The property-graph import explicitly assigned the Component label. The RDF example data only asserted CirculationPump for Pump17, so the asserted-only type pattern did not find Component.' },
     ],
     sources: [sources.cypher, sources.sparql],
   },
@@ -134,19 +143,24 @@ Load the projection in the [runnable examples](#course/knowledge-graphs-semantic
     prerequisites: ['sparql-queries', 'cypher-queries'],
     markdown: true,
     relevance: 'Optional refresher · [Indexing strategies and selectivity](#course/database-engineering/db-indexing-strategies-selectivity).',
-    intuition: 'A key can take the query straight to one pump. That pump may still connect to hundreds of test records and several versions of each document.',
+    lab: 'spread-of-a-search',
+    labPrompt: 'Switch to Index on the key and see what gets shorter. Then raise Tests per pump and Reports per test and see what still grows.',
+    labModelNote: 'No node is shared in this drawing. In a real graph, paths can meet again, and an engine may start somewhere else.',
+    figureAfter: 'Find a starting point',
+    conceptFigures: { 'Budget the expansion after the lookup': 'sixty-four-walks', 'Inspect the plan and its evidence': 'two-plans' },
+    intuition: 'The index of a phone book finds one person in seconds. Calling everyone that person knows, and everyone they know, still takes all day.\n\nA key can take the query straight to one pump. That pump may still connect to hundreds of test records and several versions of each document.',
     concepts: [
       {
         title: 'Find a starting point',
-        text: 'A graph database stores graph data and executes queries over it. An index provides a structure for locating values or patterns efficiently. In Neo4j, a label and property index can help locate a requirement using its identifier. A triple store can index permutations of subject, predicate and object to match different bound terms. Engines may choose different entry points or join orders based on expected selectivity, the share of records passing a condition.',
+        text: 'A graph database stores graph data and executes queries over it. An index provides a structure for locating values or patterns efficiently.\n\nIn Neo4j, a label and property index can help locate a requirement using its identifier. A triple store is a database for triples. It can keep the same triples sorted in several orders, for example by subject or by object, so that it can start from whichever part is known.\n\nEngines may choose different entry points or join orders based on expected selectivity, the share of records passing a condition.',
       },
       {
         title: 'Budget the expansion after the lookup',
-        text: 'After finding an anchor, a traversal examines adjoining links. The number of incident links of a specified kind is its degree for that relationship. Starting at one record and taking three steps with four choices at each step yields up to 4 × 4 × 4 = 64 length-three walks in the ideal tree case. A walk is a sequence of links. Real graphs share destinations, contain cycles and may restrict paths differently. Count candidate steps, unique nodes and emitted rows separately.',
+        text: 'After finding an anchor, a traversal examines adjoining links. The number of incident links of a specified kind is its degree for that relationship.\n\nStarting at one record and taking three steps with four choices at each step yields up to 4 × 4 × 4 = 64 length-three walks in the ideal tree case. A walk is a sequence of links.\n\nReal graphs share destinations, contain cycles and may restrict paths differently. Count candidate steps, unique nodes and emitted rows separately.',
       },
       {
         title: 'Inspect the plan and its evidence',
-        text: 'A query plan describes the operations the engine chose. In Neo4j start with `EXPLAIN` to inspect the estimated plan. Use `PROFILE` on a safe query to run it and inspect actual rows and work counters. Compare before and after, using the same graph and query inputs. Explicit types, direction, a depth bound and permission filters can restrict a retrieval path. A distributed store can also pay to move intermediate bindings between sites, even when local lookups are cheap.',
+        text: 'A query plan describes the operations the engine chose.\n\nIn Neo4j start with `EXPLAIN` to inspect the estimated plan. Use `PROFILE` on a safe query to run it and inspect actual rows and work counters. Compare before and after, using the same graph and query inputs.\n\nExplicit types, direction, a depth bound and permission filters can restrict a retrieval path. A distributed store can also pay to move intermediate bindings between sites, even when local lookups are cheap.',
       },
     ],
     examples: [{

@@ -1,4 +1,5 @@
 import { fraction } from './metrics.js';
+import { randomSource } from './splits.js';
 
 export const repeatedTasks = [
   { id: 'Current limit', slice: 'Routine', attempts: [1, 1, 1] },
@@ -79,4 +80,32 @@ export function pairedResults(tasks) {
     interval: wilson95(bothPass + improved, support),
     p: support === 0 ? null : discordantP(improved, regressed),
   };
+}
+
+/** Ways to get 0, 1, ... n heads in n fair tosses. They add up to 2 ** n. */
+export function headCounts(n) {
+  const ways = [1];
+  for (let heads = 1; heads <= n; heads += 1) ways.push(ways[heads - 1] * (n - heads + 1) / heads);
+  return ways;
+}
+
+/** Passes in repeated samples of independent tasks from one workload with a known true rate. */
+export function repeatedSamples({ rate = 0.75, size = 12, count = 20, seed = 39 } = {}) {
+  const random = randomSource(seed);
+  return Array.from({ length: count }, () => Array.from({ length: size }, () => random() < rate).filter(Boolean).length);
+}
+
+/** Chance that a control which fails with probability `rate` shows no failure in `runs` independent runs. */
+export const cleanChance = (rate, runs) => (1 - rate) ** runs;
+
+/** Fewest clean runs after which such luck is at most `chance`. */
+export const runsNeeded = (rate, chance = 0.05) => Math.ceil(Math.log(chance) / Math.log(1 - rate));
+
+/** Highest failure rate that `runs` clean independent runs leave possible. A higher rate would give such a record with less than `chance`. */
+export const highestRate = (runs, chance = 0.05) => 1 - chance ** (1 / runs);
+
+/** Run in which each simulated team first sees a failure. The same draws serve every rate, so a rarer failure always comes later. */
+export function firstFailures(rate, teams = 20, seed = 14) {
+  const random = randomSource(seed);
+  return Array.from({ length: teams }, () => Math.max(1, Math.ceil(Math.log(1 - random()) / Math.log(1 - rate))));
 }
