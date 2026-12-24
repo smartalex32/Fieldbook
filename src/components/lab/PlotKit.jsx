@@ -52,6 +52,15 @@ function LegendSwatch({ tone, pattern }) {
       </svg>
     );
   }
+  if (pattern === 'open' || pattern === 'diamond') {
+    return (
+      <svg className="extra-legend-swatch" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+        {pattern === 'open'
+          ? <circle cx="8" cy="6" r="4" fill="none" stroke={tone} strokeWidth="2" />
+          : <path d="M8 1L13 6L8 11L3 6Z" fill="none" stroke={tone} strokeWidth="2" />}
+      </svg>
+    );
+  }
   if (pattern === 'band') {
     return (
       <svg className="extra-legend-swatch" width="18" height="10" viewBox="0 0 18 10" aria-hidden="true">

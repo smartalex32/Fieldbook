@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
-import { DataTable, Line, Select, units } from './LabControls.jsx';
-import { echoTrace, rayPresets, sonarBudget, surveyOrders, swathErrors, swathReconstruction, transmissionLoss } from './models.js';
+import { Arrow, Bed, Boat, c, ChipToggle, ControlGroup, Curve, Drawing, FigurePlot, Guide, inUnit, Key, Lab, Legend, Mark, Metrics, PlotStage, School, Select, show, signed, Slider, StagePair, tone } from './LabParts.jsx';
+import { echoTrace, rayPresets, swathErrors, swathReconstruction } from './models.js';
 
-const rose = 'var(--chart-rose, var(--chart-warning))';
+/** Echo strength down the page, drawn as the widest and narrowest value in each band of pixels. */
+function outline(values, rows, x, y) {
+  const size = Math.max(1, Math.ceil(values.length / rows));
+  return 'M' + Array.from({ length: Math.ceil(values.length / size) }, (_, k) => { const part = values.slice(k * size, (k + 1) * size); return size === 1 ? `${x(part[0])} ${y(k)}` : `${x(Math.min(...part))} ${y(k * size)}L${x(Math.max(...part))} ${y((k + 0.5) * size)}`; }).join('L');
+}
 
 export function EchoLab({ initialMethod = 'matched' }) {
   const [depth, setDepth] = useState(20);
@@ -12,135 +15,74 @@ export function EchoLab({ initialMethod = 'matched' }) {
   const [method, setMethod] = useState(initialMethod);
   const [assumedSpeed, setAssumedSpeed] = useState(1500);
   const [school, setSchool] = useState(true);
-  const result = echoTrace({ depth, pulseMs, noiseRms, method, assumedSpeed, school });
-  const { step, envelope, filtered, bottomTime, schoolTime, captureEnd, bottomCaptured,
-    detectedTime, reportedDepth, depthError, resolution, snrDb } = result;
-  const xMax = Math.ceil((envelope.length - 1) * step * 1000 / 10) * 10;
-  const yMax = Math.max(1.5, Math.ceil(2 * Math.max(...envelope)) / 2);
-  const mark = (name, seconds, tone, x, y) => <g key={name}>
-    <line x1={x(seconds * 1000)} x2={x(seconds * 1000)} y1={y(0)} y2={y(yMax)} stroke={tone} strokeDasharray="5 4" />
-  </g>;
-  const rows = [
-    ...(school ? [['School arrival', schoolTime, 'Synthetic truth']] : []),
-    ['Bottom arrival', bottomTime, bottomCaptured ? 'Synthetic truth' : 'Outside the complete capture window'],
-    ['Detector pick', detectedTime, reportedDepth == null ? 'No pick' : fixed(reportedDepth, 3) + ' m reported'],
-  ];
-  return <div className="extra-lab">
-    <div className="sonar-controls">
-      <Slider name="True depth below head" min={5} max={200} step={5} value={depth} onChange={setDepth} format={units('m')} />
-      <Slider name="Pulse duration" min={0.1} max={3} step={0.1} value={pulseMs} onChange={setPulseMs} format={units('ms')} />
-      <Slider name="Noise relative to bottom echo" min={0} max={0.5} step={0.01} value={noiseRms} onChange={setNoiseRms} />
-      <Slider name="Assumed sound speed" min={1450} max={1550} value={assumedSpeed} onChange={setAssumedSpeed} format={units('m/s')} />
-      <Select name="Detector" value={method} onChange={setMethod} options={[[ 'matched', 'Pulse-matched envelope peak' ], [ 'threshold', 'First threshold crossing' ]]} />
-      <label><input type="checkbox" checked={school} onChange={event => setSchool(event.target.checked)} /> Include fish school echo</label>
-    </div>
-    <Axes responsive label="Recorded envelope, pulse-matched scores and echo pick through time"
-      xLabel="Elapsed time (ms)" yLabel="Relative amplitude" xDomain={[0, xMax]} yDomain={[0, yMax]}
-      xTicks={[0, xMax / 4, xMax / 2, 3 * xMax / 4, xMax]} yTicks={[0, 0.5, 1, yMax]}>
-      {(x, y) => <>
-        <Line rows={envelope.map((v, index) => [index * step * 1000, v])} x={x} y={y} stroke={color.muted} />
-        {method === 'matched'
-          ? <Line rows={filtered.map((v, index) => [index * step * 1000, v])} x={x} y={y} stroke={color.lime} />
-          : <line x1={x(0)} x2={x(xMax)} y1={y(0.5)} y2={y(0.5)} stroke={color.amber} strokeDasharray="2 3" />}
-        {bottomTime <= captureEnd && mark('Bottom', bottomTime, color.blue, x, y)}
-        {detectedTime != null && <circle cx={x(detectedTime * 1000)}
-          cy={y((method === 'matched' ? filtered : envelope)[Math.round(detectedTime / step)])} r="5" fill={color.teal} stroke="var(--plot)" />}
-      </>}
-    </Axes>
-    <Legend items={[[ 'Envelope (thin)', color.muted ], [method === 'matched' ? 'Matched score (solid)' : 'Threshold (dotted)', method === 'matched' ? color.lime : color.amber],
-      [ 'True bottom arrival (dashed)', color.blue ], [ 'Detector pick (dot)', color.teal ]]} />
-    <Metrics items={[
-      ['Reported depth below head', reportedDepth == null ? 'No pick' : fixed(reportedDepth, 3) + ' m'],
-      ['Bottom pulse capture', bottomCaptured ? 'Complete' : 'Truncated · no sounding'],
-      ['Depth bias', depthError == null ? '—' : fixed(depthError, 3) + ' m'],
-      ['Pulse range resolution', fixed(resolution, 3) + ' m'],
-      ['Input bottom-to-noise ratio', noiseRms === 0 ? 'No added noise' : fixed(snrDb, 1) + ' dB'],
-    ]} />
-    <DataTable title="Inspect echo times" columns={['Event', 'Time (ms)', 'Interpretation']}
-      rows={rows.map(([name, seconds, description]) => [name, seconds == null ? '—' : fixed(1000 * seconds, 3), description])} />
-    <p className="lab-caption">True speed is 1500 m/s over a flat bottom. Samples are spaced 0.05 ms apart, with at most 6000 samples. Seeded noise and a rectangular envelope approximate the returns. Both detectors ignore the first 2 ms. A clipped capture can contain earlier echoes with no valid bottom sounding.</p>
-  </div>;
+  const { step, envelope, filtered, bottomTime, detectedTime, reportedDepth, depthError, resolution } = useMemo(
+    () => echoTrace({ depth, pulseMs, noiseRms, method, assumedSpeed, school }), [depth, pulseMs, noiseRms, method, assumedSpeed, school]);
+  const [top, tall] = [40, 208];
+  const seconds = (envelope.length - 1) * step;
+  const at = time => top + tall * time / seconds;
+  const real = metres => at(metres / 750);
+  const matched = method === 'matched';
+  // Holds the strongest spike at the highest noise, so more noise always looks wider.
+  const widest = 2.6;
+  const right = Math.abs(depthError ?? 1) < 0.5;
+  return <Lab caption={`Time runs down in both pictures, and the depths on the left are the real ones. ${matched ? 'The solid line shows how well the sent pulse fits at each moment, and the pick is its highest point.' : 'The pick is the first moment at which the echo strength reaches the dashed line.'} The first 2 ms are ignored because the ping itself is still ringing.`}>
+    <StagePair>
+      <PlotStage formula="Under the boat"><Drawing height={270} maxWidth={440} label={`The bed is ${depth} metres below the sounder.${school ? ` Fish swim at ${show(depth * 0.4, 0)} metres.` : ''} The sounder reports ${reportedDepth === null ? 'nothing' : show(reportedDepth, 2) + ' metres'}.`}>{width => <>
+        <rect x="46" y={top - 12} width={width - 54} height={real(depth) - top + 12} fill={tone.water} fillOpacity=".13" /><Bed points={[[46, real(depth)], [width - 8, real(depth)]]} base={262} /><Boat x={96} y={top - 11} />
+        {[0, depth * 0.4, depth].map((metres, k) => <g key={k}><path d={`M40 ${real(metres)}h6`} stroke={tone.frame} strokeWidth="1.8" /><Mark x={36} y={real(metres) + 5} anchor="end" color={c.muted}>{show(metres, 0)}</Mark></g>)}<Mark x={8} y={18} anchor="start">m</Mark>
+        <Arrow x1={96} y1={top + 4} x2={96} y2={real(depth) - 4} color={tone.sent} />{school && <School x={122} y={real(depth * 0.4)} s={0.8} />}
+        {reportedDepth !== null && <><path d={`M60 ${Math.min(264, real(reportedDepth))}H${width - 8}`} stroke={right ? tone.derived : tone.fault} strokeWidth="2.6" strokeDasharray="8 5" /><Mark x={width - 14} y={real(reportedDepth) > 200 ? real(reportedDepth) - 9 : real(reportedDepth) + 19} anchor="end" color={right ? tone.derived : tone.fault}>{`reported ${show(reportedDepth, 2, 'm')}`}</Mark></>}
+      </>}</Drawing></PlotStage>
+      <PlotStage formula="What the sounder records" status={detectedTime === null ? 'no pick' : `pick at ${show(detectedTime * 1000, 2, 'ms')}`}><Drawing height={270} maxWidth={440} label={`Echo strength down the page. The bed echo begins at ${show(bottomTime * 1000, 2)} milliseconds.`}>{width => { const x = value => (46 + value * (width - 66) / widest).toFixed(1); const y = k => (at(k * step)).toFixed(1); const score = detectedTime === null ? 0 : (matched ? filtered : envelope)[Math.round(detectedTime / step)]; return <>
+        {[0, bottomTime / 2, bottomTime].map(time => <g key={time}><path d={`M40 ${at(time)}h6`} stroke={tone.frame} strokeWidth="1.8" /><Mark x={36} y={at(time) + 5} anchor="end" color={c.muted}>{show(time * 1000, 0)}</Mark></g>)}<Mark x={8} y={18} anchor="start">ms</Mark><Mark x={x(widest / 2)} y={18}>strength of the echo</Mark>
+        <path d={`M46 ${top}V${top + tall}`} stroke={tone.frame} strokeWidth="1.8" />
+        <path d={outline(envelope, 210, x, y)} fill="none" stroke={tone.echo} strokeWidth={matched ? 1 : 1.6} strokeOpacity={matched ? 0.7 : 1} />
+        {matched ? <path d={outline(filtered, 210, x, y)} fill="none" stroke={tone.derived} strokeWidth="2.6" /> : <Guide d={`M${x(0.5)} ${top}V${top + tall}`} color={tone.limit} width={2.2} dash="7 4" />}
+        {detectedTime !== null && <><circle cx={x(score)} cy={at(detectedTime)} r="7" fill="none" stroke={right ? tone.derived : tone.fault} strokeWidth="3" /></>}</>; }}</Drawing><Key><Legend items={[['record', tone.echo], matched ? ['fit of the pulse', tone.derived] : ['threshold, dashed', tone.limit], ['ring: the pick', right ? tone.derived : tone.fault]]} /></Key></PlotStage>
+    </StagePair>
+    <Select name="How to pick the echo" value={method} onChange={setMethod} options={[['matched', 'Best fit of the pulse'], ['threshold', 'First crossing of a threshold']]} />
+    <ControlGroup title="Water"><Slider name="Real depth below the sounder" min={5} max={60} step={5} value={depth} onChange={setDepth} format={inUnit('m')} />
+      <Slider name="Noise, compared with the bed echo" min={0} max={0.5} step={0.01} value={noiseRms} onChange={setNoiseRms} format={value => show(100 * value, 0, '%')} /><ChipToggle label="Fish under the boat" checked={school} onChange={setSchool} /></ControlGroup>
+    <ControlGroup title="Sounder"><Slider name="Pulse length" min={0.1} max={3} step={0.1} value={pulseMs} onChange={setPulseMs} format={inUnit('ms', 1)} />
+      <Slider name="Assumed sound speed" min={1450} max={1550} value={assumedSpeed} onChange={setAssumedSpeed} format={inUnit('m/s')} /></ControlGroup>
+    <Metrics items={[['Reported depth', reportedDepth === null ? 'no pick' : show(reportedDepth, 2, 'm')], ['Error', depthError === null ? 'no pick' : signed(depthError, 2, 'm')], ['Echoes closer than this overlap', show(resolution, 2, 'm')]]} />
+  </Lab>;
 }
 
-const profiles = ['constant', 'mixed', 'summer', 'duct'];
+const errors = { uniform: 'Same wrong speed for aiming and for depth', profile: 'Wrong speed below the head only', probe: 'Wrong speed at the head only', 'no-cast': 'No profile: surface speed used all the way down' };
+const [allowance, orderName] = ['order1a', 'Order 1a'];
 
 export function SwathLab({ initialError = 'uniform' }) {
   const [depth, setDepth] = useState(20);
   const [speedBias, setSpeedBias] = useState(14);
   const [halfAngleDeg, setHalfAngleDeg] = useState(55);
-  const [sourceLevel, setSourceLevel] = useState(210);
-  const [order, setOrder] = useState('order1a');
   const [preset, setPreset] = useState('summer');
   const [errorType, setErrorType] = useState(initialError);
-  const result = useMemo(() => swathReconstruction({ depth, speedBias, halfAngleDeg, preset, order, errorType }),
-    [depth, speedBias, halfAngleDeg, preset, order, errorType]);
-  const { rows, allowed, surfaceSpeed, outer, worst, nadir, pass } = result;
-  const axesDepth = Math.max(1, Math.ceil(2 * Math.max(Math.abs(worst.error), allowed)) / 2);
-  const across = Math.max(5, Math.ceil(Math.max(...rows.flatMap(row => [Math.abs(row.trueAcross ?? 0), Math.abs(row.estimatedAcross ?? 0)])) / 5) * 5);
-  const echoes = rows.map(row => {
-    if (!row.hitBottom) return { ...row, slant: null, excess: null };
-    // Effective range proxy for the documented constant-speed loss comparison.
-    const slant = row.twoWayTime * surfaceSpeed / 2;
-    const loss = transmissionLoss({ range: slant, frequencyKHz: 100 });
-    return {
-      ...row, slant,
-      excess: sonarBudget({ mode: 'active', sourceLevel, transmissionLoss: loss.total, targetStrength: -10,
-        noiseLevel: 60, directivityIndex: 15, detectionThreshold: 10 }).signalExcess,
-    };
-  });
-  const completed = rows.filter(row => row.error != null);
-  const screen = completed.length < rows.length ? 'Incomplete swath' : pass ? 'Within limit' : 'Exceeds limit';
-  const reading = (number, digits = 2, unit = '') => number == null ? '—' : fixed(number, digits) + unit;
-
-  return <div className="extra-lab">
-    <div className="sonar-controls">
-      <Slider name="True seabed depth below surface" min={10} max={100} step={5} value={depth} onChange={setDepth} format={units('m')} />
-      <Select name="Reconstruction assumption" value={errorType} onChange={setErrorType} options={Object.entries(swathErrors)} />
-      {errorType !== 'uniform' && <Select name="True profile" value={preset} onChange={setPreset}
-        options={profiles.map(key => [key, rayPresets[key].label])} />}
-      {errorType !== 'no-cast' && <Slider name="Assumed speed bias" min={-30} max={30} step={2} value={speedBias} onChange={setSpeedBias} format={units('m/s')} />}
-      <Slider name="Outer beam angle from vertical" min={15} max={65} step={5} value={halfAngleDeg} onChange={setHalfAngleDeg}
-        format={value => '±' + value + '°'} />
-      <Slider name="Source level" min={180} max={225} step={5} value={sourceLevel} onChange={setSourceLevel} format={units('dB re 1 µPa·m')} />
-      <Select name="IHO S-44 Edition 6.2.0 survey order" value={order} onChange={setOrder}
-        options={Object.entries(surveyOrders).map(([key, entry]) => [key, entry.label])} />
-    </div>
-    <Axes responsive label="Depth-downward swath comparing true and reconstructed seabed with a vertical tolerance band"
-      xLabel="Cross-track offset (m)" yLabel="Depth below surface (m ↓)"
-      xDomain={[-across, across]} yDomain={[depth + axesDepth, depth - axesDepth]}
-      xTicks={[-across, 0, across]} yTicks={[depth - axesDepth, depth, depth + axesDepth]}>
-      {(x, y) => <>
-        <rect x={x(-across)} y={y(depth - allowed)} width={x(across) - x(-across)}
-          height={y(depth + allowed) - y(depth - allowed)} fill={color.amber} opacity="0.18" />
-        <Line rows={[[-across, depth], [across, depth]]} x={x} y={y} stroke={color.teal} />
-        {rows.slice(1).map((row, index) => {
-          const prior = rows[index];
-          return row.error == null || prior.error == null ? null : <Line key={row.beam}
-            rows={[[prior.estimatedAcross, prior.estimatedDepth], [row.estimatedAcross, row.estimatedDepth]]}
-            x={x} y={y} stroke={rose} dash="6 4" />;
-        })}
-      </>}
-    </Axes>
-    <Axes responsive label="Absolute depth bias by beam angle and the selected vertical allowance"
-      xLabel="Beam angle from vertical (°)" yLabel="Absolute depth bias (m)" xDomain={[0, halfAngleDeg]}
-      yDomain={[0, axesDepth]} xTicks={[0, halfAngleDeg / 2, halfAngleDeg]} yTicks={[0, axesDepth / 2, axesDepth]}>
-      {(x, y) => <>
-        {completed.filter(row => row.beam >= 0).map(row => <circle key={row.beam}
-          cx={x(row.beam)} cy={y(Math.abs(row.error))} r="3" fill={rose} />)}
-        <line x1={x(0)} x2={x(halfAngleDeg)} y1={y(allowed)} y2={y(allowed)} stroke={color.amber} strokeDasharray="2 3" />
-      </>}
-    </Axes>
-    <Legend items={[[ 'True bed (solid)', color.teal ], [ 'Reconstructed depth (dashed) or bias (dots)', rose ], [ 'Vertical limit (band or dotted)', color.amber ]]} />
-    <Metrics items={[
-      ['Nadir two-way time', fixed(nadir.twoWayTime * 1000, 3) + ' ms'],
-      ['Outer beam depth bias', outer.error == null ? outer.reason : reading(outer.error, 3, ' m')],
-      ['Maximum vertical allowance at 95%', fixed(allowed, 3) + ' m'],
-      ['Isolated bias screen for these beams', screen],
-      ['Active echo excess at nadir', reading(echoes[Math.floor(echoes.length / 2)].excess, 1, ' dB')],
-    ]} />
-    <DataTable title="Inspect reconstructed beam depths and echo excess" columns={['Beam (°)', 'Time (ms)', 'Effective range (m)', 'Reconstructed depth (m)', 'Depth bias (m)', 'Echo excess (dB)', 'Availability']}
-      rows={echoes.map(row => [fixed(row.beam, 1), reading(row.twoWayTime == null ? null : row.twoWayTime * 1000),
-        reading(row.slant), reading(row.estimatedDepth, 3), reading(row.error, 3), reading(row.excess, 1), row.reason ?? 'Sounding'])} />
-    <p className="lab-caption">The head is 1 m below a still surface over a flat bed. The screen uses true water depth as a stand-in for reduced depth and compares a single bias with the S-44 total vertical uncertainty allowance. Survey compliance needs the full uncertainty and coverage evidence. The illustrative 100 kHz echo budget uses time and surface speed for a range proxy, reflector strength −10 dB, noise 60 dB re 1 µPa, directivity 15 dB and required margin 10 dB.</p>
-  </div>;
+  const { rows, allowed, outer, nadir, worst } = useMemo(() => swathReconstruction({ depth, speedBias, halfAngleDeg, preset, order: allowance, errorType }), [depth, speedBias, halfAngleDeg, preset, errorType]);
+  const found = rows.filter(row => row.error !== null);
+  // Both scales depend on the depth and on whether the speed error is small or large. They hold the widest fan, so a wider fan looks wider and its larger errors look larger.
+  const small = errorType === 'no-cast' || Math.abs(speedBias) <= 16;
+  const stretch = small ? 6 : 3;
+  const reach = 2.45 * depth;
+  const top = Math.ceil(depth * (small ? 0.6 : 1.2)) / 10;
+  const drawn = (width, project) => ({ x: metres => width / 2 + metres * (width / 2 - 14) / reach, y: metres => 48 + metres * 132 / depth, ...project });
+  return <Lab caption={`The bed is really flat. Dots show where the survey places it. Their height errors are drawn ${stretch} times too large. The shaded band in the chart is the ${orderName} limit for this depth.`}>
+    <StagePair>
+      <PlotStage formula="Where the fan meets the bed"><Drawing height={262} maxWidth={440} label={`Fan of ${rows.length} beams over a flat bed at ${depth} metres. The edge beam is ${outer.error === null ? 'lost' : show(outer.error, 2) + ' metres wrong'}.`}>{width => { const { x, y } = drawn(width); const place = row => [x(row.estimatedAcross), y(depth + row.error * stretch)]; return <>
+        <rect x="8" y={y(0)} width={width - 16} height={y(depth) - y(0)} fill={tone.water} fillOpacity=".13" /><Bed points={[[8, y(depth)], [width - 8, y(depth)]]} base={y(depth) + 52} /><Boat x={width / 2} y={y(0)} s={0.8} />
+        {rows.filter(row => row.trueAcross !== null).map(row => <path key={row.beam} d={`M${width / 2} ${y(0) + 8}L${x(row.trueAcross)} ${y(depth)}`} stroke={tone.sent} strokeWidth="1.5" strokeOpacity=".7" />)}
+        {found.length > 1 && <path d={'M' + found.map(row => place(row).map(v => v.toFixed(1)).join(' ')).join('L')} fill="none" stroke={tone.fault} strokeWidth="2.4" strokeDasharray="6 4" />}
+        {found.map(row => <circle key={row.beam} cx={place(row)[0]} cy={place(row)[1]} r="4" fill={tone.fault} />)}
+        <Mark x={width / 2} y={256}>{`${show(2 * Math.abs(found.at(-1).trueAcross), 0)} m wide at ${depth} m`}</Mark></>; }}</Drawing><Key><Legend items={[['sound on its way', tone.sent], ['bed on the map, dashed', tone.fault]]} /></Key></PlotStage>
+      <PlotStage formula="Error across the fan"><Drawing height={262} maxWidth={440} label={`Height error against beam angle. The centre is ${show(nadir.error, 2)} metres wrong. The limit is ${show(allowed, 2)} metres.`}>{width => <FigurePlot x={58} y={32} w={width - 76} h={174} xDomain={[-65, 65]} yDomain={[top, -top]} xTicks={[-65, 0, 65]} yTicks={[[-top, show(-top, 1)], [0, '0'], [top, '+' + show(top, 1)]]} xLabel="Beam angle (°)" yLabel="Depth error (m)">{(px, py) => <>
+        <rect x={px(-65)} y={py(-allowed)} width={px(65) - px(-65)} height={py(allowed) - py(-allowed)} fill={tone.limit} fillOpacity=".18" /><Guide d={`M${px(-65)} ${py(0)}H${px(65)}`} color={c.ink} />
+        {found.length > 1 && <Curve points={found.map(row => [row.beam, row.error])} px={px} py={py} tone={tone.fault} />}{found.map(row => <circle key={row.beam} cx={px(row.beam)} cy={py(row.error)} r="3.6" fill={tone.fault} />)}</>}</FigurePlot>}</Drawing></PlotStage>
+    </StagePair>
+    <Select name="What is wrong" value={errorType} onChange={setErrorType} options={Object.keys(swathErrors).map(key => [key, errors[key]])} />
+    {errorType !== 'uniform' && <Select name="Real water" value={preset} onChange={setPreset} options={['constant', 'mixed', 'summer', 'duct'].map(key => [key, rayPresets[key].label])} />}
+    <ControlGroup title="Survey">{errorType !== 'no-cast' && <Slider name="Speed error" min={-30} max={30} step={2} value={speedBias} onChange={setSpeedBias} format={value => signed(value, 0, 'm/s')} />}
+      <Slider name="Depth of the bed" min={10} max={100} step={5} value={depth} onChange={setDepth} format={inUnit('m')} />
+      <Slider name="Edge beam from straight down" min={15} max={65} step={5} value={halfAngleDeg} onChange={setHalfAngleDeg} format={value => value + '°'} /></ControlGroup>
+    <Metrics items={[['Error straight down', signed(nadir.error, 2, 'm')], ['Error at the edge', outer.error === null ? 'beam lost' : signed(outer.error, 2, 'm')], [`Limit for ${orderName}`, '±' + show(allowed, 2, 'm')]]} />
+  </Lab>;
 }

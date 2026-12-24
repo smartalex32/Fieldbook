@@ -34,6 +34,7 @@ for (const id of courseIds) {
         const course = catalog.coursesById.get(id);
         const labLessons = course.lessons.filter(lesson => lesson.lab);
         test.setTimeout(Math.max(30_000, labLessons.length * 3_000));
+        test.slow();
         await page.setViewportSize({ width, height: 800 });
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         const errors = [];

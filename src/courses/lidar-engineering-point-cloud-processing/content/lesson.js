@@ -4,9 +4,9 @@ export const question = (prompt, answer) => ({ prompt, answer });
 export const example = (title, text) => ({ title, text });
 
 export function reading(lesson) {
-  return { markdown: true, intro: true, minutes: 7, illustration: false, questions: [], ...lesson };
+  return { markdown: true, intro: true, minutes: 7, questions: [], ...lesson };
 }
 
 export function practice(lesson) {
-  return { markdown: true, minutes: lesson.lab ? 17 : 13, illustration: false, ...lesson };
+  return { markdown: true, minutes: lesson.lab ? 17 : 13, ...lesson };
 }

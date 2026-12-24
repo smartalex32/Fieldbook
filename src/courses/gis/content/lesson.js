@@ -7,7 +7,6 @@ export function question(id, prompt, choices, correct, explanation) {
 export function lesson({ sourceKeys, check, ...content }) {
   return {
     markdown: true,
-    illustration: !content.lab,
     ...content,
     sources: sourceKeys.map(key => sources[key]),
     knowledgeCheck: {

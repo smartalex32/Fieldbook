@@ -9,16 +9,18 @@ import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/sonar-underwater-acoustics/course.js';
+import { arrayResponse, elementTurns, elementWeights, highestSideLobe, mainLobe } from '../src/courses/sonar-underwater-acoustics/labs/array-model.js';
 import {
   AIR_TO_WATER_REFERENCE_SHIFT, absorptionCoefficient, adcpProfile, addLevels, bandwidthRangeResolution,
   beamFootprint, depthFromTravelTime, dopplerRecord, echoTrace, halfPowerBeamwidth, harmonicMeanSpeed,
   hydrophoneRecord, impedance, lblFix, lineArrayPattern, mackenzieSoundSpeed, maximumTvu,
   monostaticDoppler, multipathDelay, oneWayReceivedFrequency, phaseDifference, planeWaveIntensity,
   profileSummary, pulseRangeResolution, rangeFromEchoTime, rayFan, rayleighReflection, rayPresets,
-  reduceSounding, shadowHeight, sonarBudget, soundPressureLevel, sourceLevelFromPower, spectrogram,
+  reduceSounding, shadowHeight, sonarBudget, soundPressureLevel, sourceLevelFromPower, spectrogram, spectrumBetween,
   sphereTargetStrength, swathReconstruction, tonalSnr, traceProfileRay, traceRay, transmissionLoss, tvuBudget, usblFix,
   wavelength, withinMackenzieRange,
 } from '../src/courses/sonar-underwater-acoustics/labs/models.js';
+import { returnStrength, sideScan } from '../src/courses/sonar-underwater-acoustics/labs/side-scan-model.js';
 
 const near = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' differs from ' + expected + ' by more than ' + tolerance);
@@ -270,6 +272,30 @@ test('short-time spectra locate a known tone and handle absent displayed bins', 
   const pass = dopplerRecord({ mode: 'passive', frequencyHz: 300 });
   assert.ok(pass.observation(0).shift > 0 && pass.observation(4).shift < 0);
   near(pass.observation(2).shift, 0);
+  // The lab's passing boat must move its line by several bins, or the recording cannot show the change of sign.
+  const beacon = dopplerRecord({ mode: 'passive', frequencyHz: 6000, speed: 8, noiseRms: 0.3 });
+  const view = spectrogram(beacon.samples, { fftLength: 512, sampleRate: beacon.sampleRate });
+  for (const [time, sign] of [[1, 1], [3, -1]]) {
+    const frame = view.frames.reduce((best, row) => (Math.abs(row.time - time) < Math.abs(best.time - time) ? row : best));
+    const levels = Array.from(frame.bins);
+    const peak = levels.indexOf(Math.max(...levels)) * view.binSpacing + beacon.mixer;
+    assert.ok(sign * (peak - 6000) > 2 * view.binSpacing);
+    near(peak, beacon.observation(frame.time).received, view.binSpacing);
+  }
+});
+
+test('one spectrogram frame always reaches both edges of its chart', () => {
+  // With a 16 ms window only the 6000 Hz bin lies inside the passing boat's chart.
+  const beacon = dopplerRecord({ mode: 'passive', frequencyHz: 6000, speed: 8, noiseRms: 0.3 });
+  for (const fftLength of [64, 128, 256, 512, 1024]) {
+    const { frames, binSpacing } = spectrogram(beacon.samples, { fftLength, sampleRate: beacon.sampleRate });
+    const line = spectrumBetween(frames[0].bins, { binSpacing, mixer: beacon.mixer, bottom: 5940, top: 6060 });
+    assert.equal(line[0][0], 5940);
+    assert.equal(line.at(-1)[0], 6060);
+    assert.ok(line.length >= 3 && line.every(([frequency, level], k) => Number.isFinite(level) && (!k || frequency > line[k - 1][0])));
+  }
+  assert.deepEqual(spectrumBetween([0, 10, 30], { binSpacing: 10, mixer: 100, bottom: 105, top: 115 }), [[105, 5], [110, 10], [115, 20]]);
+  assert.deepEqual(spectrumBetween([0, 10, 30], { binSpacing: 10, bottom: 0, top: 20 }), [[0, 0], [10, 10], [20, 30]]);
 });
 
 test('survey geometry recovers a flat bed, reference positions and current components', () => {
@@ -332,4 +358,70 @@ test('independent Kestrel Bay capstone values and S-44 Table 1 screens', () => {
   near(maximumTvu('special', 20), 0.2915475947);
   near(maximumTvu('order1a', 20), 0.5635601121);
   near(maximumTvu('special', 10), 0.2610076627);
+});
+
+test('the array model matches the closed form for equal elements and keeps its shading trade', () => {
+  const array = { elements: 8, spacing: 0.5 };
+  for (const angleDeg of [3, 11, 25, 48, 80]) {
+    const x = Math.PI * 0.5 * Math.sin(angleDeg * Math.PI / 180);
+    near(arrayResponse({ ...array, angleDeg }), (Math.sin(8 * x) / (8 * Math.sin(x))) ** 2, 1e-12);
+    near(arrayResponse({ ...array, angleDeg }), arrayResponse({ ...array, angleDeg: -angleDeg }), 1e-12);
+  }
+  near(arrayResponse({ ...array, steerDeg: 25, angleDeg: 25 }), 1);
+  near(Math.sqrt(arrayResponse({ ...array, angleDeg: 25 })), 0.17, 0.01);
+  near(mainLobe(array).width, 12.80, 0.005);
+  const lobe = mainLobe(array);
+  for (const edge of [lobe.from, lobe.to]) near(arrayResponse({ ...array, angleDeg: edge }), 0.5, 1e-6);
+  near(mainLobe({ ...array, elements: 16 }).width, 6.4, 0.06);
+  near(highestSideLobe(array), -12.8, 0.05);
+  assert.ok(highestSideLobe({ ...array, shaded: true }) < -40 && mainLobe({ ...array, shaded: true }).width > mainLobe(array).width);
+  assert.equal(highestSideLobe({ elements: 2, spacing: 0.25 }), null);
+  const turns = elementTurns({ ...array, angleDeg: 30 });
+  near(turns[1] - turns[0], 0.25);
+  assert.deepEqual(elementWeights(3), [1, 1, 1]);
+});
+
+test('the side-scan section returns the object height from its shadow and leaves the shadow dark', () => {
+  const wreck = { altitude: 12, range: 18, height: 3 };
+  const section = sideScan(wreck);
+  near(section.shadowEnd, 24);
+  near(section.shadowLength, 6);
+  for (const altitude of [6, 12, 30]) for (const range of [5, 18, 35]) for (const height of [0.5, 3, 5]) {
+    const { shadowEnd, shadowLength, topSlant, baseSlant, endSlant } = sideScan({ altitude, range, height });
+    near(shadowHeight({ altitude, shadowEndGroundRange: shadowEnd, shadowLength }), height);
+    assert.ok(topSlant < baseSlant && baseSlant < endSlant);
+  }
+  assert.equal(sideScan({ altitude: 3, range: 18, height: 3 }).shadowLength, null);
+  assert.equal(returnStrength({ ...wreck, slant: 11 }), 0);
+  assert.equal(returnStrength({ ...wreck, slant: 21 }), 1);
+  assert.equal(returnStrength({ ...wreck, slant: 24 }), 0);
+  // A tall wreck close to the track answers before the bed below the towfish does.
+  const close = { altitude: 30, range: 5, height: 5 };
+  near(sideScan(close).firstEcho, Math.hypot(5, 25));
+  assert.equal(returnStrength({ ...close, slant: 25 }), 0);
+  assert.equal(returnStrength({ ...close, slant: 27.7 }), 1);
+  assert.equal(returnStrength({ ...close, slant: 27.7, present: false }), 0);
+  assert.equal(sideScan(wreck).firstEcho, 12);
+  assert.ok(returnStrength({ ...wreck, slant: 24, present: false }) > 0 && returnStrength({ ...wreck, slant: 30 }) > 0);
+});
+
+test('fixed lab scales hold every setting', () => {
+  for (const depth of [10, 20, 50, 100]) for (const halfAngleDeg of [15, 55, 65]) for (const preset of ['constant', 'mixed', 'summer', 'duct']) {
+    for (const errorType of ['uniform', 'profile', 'probe', 'no-cast']) for (const speedBias of [-30, -16, 16, 30]) {
+      const small = errorType === 'no-cast' || Math.abs(speedBias) <= 16;
+      const { rows, worst } = swathReconstruction({ depth, speedBias, halfAngleDeg, preset, order: 'order1a', errorType });
+      assert.ok(Math.abs(worst.error) <= Math.ceil(depth * (small ? 0.6 : 1.2)) / 10, [depth, halfAngleDeg, preset, errorType, speedBias, worst.error].join());
+      assert.ok(rows.every(row => Math.max(Math.abs(row.trueAcross ?? 0), Math.abs(row.estimatedAcross ?? 0)) <= 2.45 * depth));
+    }
+  }
+  const lengths = [0.1, 0.5, 3].map(pulseMs => echoTrace({ depth: 20, pulseMs }).envelope.length);
+  assert.equal(new Set(lengths).size, 1);
+  assert.ok(Math.max(...[5, 20, 35, 60].flatMap(depth => [0.1, 1.5, 3].flatMap(pulseMs => echoTrace({ depth, pulseMs, noiseRms: 0.5 }).envelope))) <= 2.6);
+});
+
+test('a sounding built from a fixed bed reduces back to it whatever the boat and tide do', () => {
+  for (const water of [0, 0.85, 3]) for (const draft of [0.5, 2]) for (const heave of [-0.5, 0.1]) {
+    const echo = 19.7 + water - draft - 0.15 + heave;
+    near(reduceSounding({ measuredBelowTransducer: echo, staticDraft: draft, settlementSquat: 0.15, heaveUp: heave, waterLevelAboveDatum: water }), 19.7);
+  }
 });

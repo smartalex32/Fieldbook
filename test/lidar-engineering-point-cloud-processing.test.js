@@ -9,7 +9,8 @@ import {
   phaseTrials, pulsedTrials, rangeFromDelay, rangeResolution, receivedPower, unambiguousRange, unwrapTwoTone,
 } from '../src/courses/lidar-engineering-point-cloud-processing/labs/ranging-models.js';
 import {
-  bathymetricDepth, boresightRollError, densityQualityLevel, errorBudget, footprint, normaliseIntensity, patternPoints, scanDensity,
+  bathymetricDelay, bathymetricDepth, boresightRollError, densityQualityLevel, errorBudget, footprint, normaliseIntensity, patternPoints,
+  placeReturn, pulsesInWindow, scanDensity, waterLoss,
 } from '../src/courses/lidar-engineering-point-cloud-processing/labs/scanning-models.js';
 import {
   applyTransform, localGeometry, multiply4, projectPoints, radiusOutliers, ransacTrials, scoreFlags,
@@ -19,6 +20,9 @@ import {
   applyPose, icpProblem, loopDrift, poseError, rigidFit2D, runIcp,
 } from '../src/courses/lidar-engineering-point-cloud-processing/labs/registration-models.js';
 import { filterTerrain, terrainTransect } from '../src/courses/lidar-engineering-point-cloud-processing/labs/surface-models.js';
+import {
+  bankPoints, bankTilt, gorgeHeight, gorgePoints, lineTries, longestSide, meshHeight, mixedSection, neighbourhood, triangulate, within,
+} from '../src/courses/lidar-engineering-point-cloud-processing/labs/shape-models.js';
 import { changeThreshold, detailAt, laneChange, quantisation } from '../src/courses/lidar-engineering-point-cloud-processing/labs/delivery-models.js';
 
 const plan = readFileSync(new URL('../docs/lidar-engineering-point-cloud-processing-course-plan.md', import.meta.url), 'utf8');
@@ -57,7 +61,7 @@ test('course independently indexes the planned sequence and links every first pr
   const sourcePage = readFileSync(new URL('../src/courses/lidar-engineering-point-cloud-processing/Sources.jsx', import.meta.url), 'utf8');
   assert.match(sourcePage, /section\('Coverage map', 'Outline'\)/);
   assert.match(plan, /^## Coverage map$/m);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 13);
+  assert.ok(lessons.every(lesson => lesson.figureAfter || lesson.conceptFigures));
   assert.deepEqual(new Set(lessons.flatMap(lesson => lesson.lab ?? [])), new Set(Object.keys(course.labs)));
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 3);
   assert.ok(course.capstone.task && course.capstone.criteria.length >= 6);
@@ -141,6 +145,49 @@ test('footprint sizing and pulse density agree with analytic results and screen 
   assert.match(densityQualityLevel(pass.density), /QL2 density/);
   assert.equal(scanDensity({ ...setup, pattern: 'elliptical' }).linesPerSecond, 120);
   assert.ok(patternPoints({ ...setup, maxPoints: 40 }).length <= 40);
+});
+
+test('the rings of a Palmer scanner cross at the edge, so no gap is given there', () => {
+  const setup = { heightM: 1200, fullAngleDeg: 40, prfHz: 400000, speedMs: 60, scanHz: 60 };
+  assert.equal(scanDensity(setup).edgeAlongGap, 1);
+  assert.equal(scanDensity({ ...setup, pattern: 'parallel' }).edgeAlongGap, 1);
+  assert.equal(scanDensity({ ...setup, pattern: 'elliptical' }).edgeAlongGap, null);
+  const reach = 1200 * Math.tan(Math.PI / 9);
+  const count = left => pulsesInWindow({ ...setup, pattern: 'elliptical', left, size: 5 }).length;
+  assert.ok(count(reach - 5) > 10 * count(-2.5));
+});
+
+test('the largest errors in the budget lab stay inside its fixed scales', () => {
+  const worst = 100 * errorBudget({ heightM: 2000, scanAngleDeg: 30, sigmaRangeM: 0.1, sigmaAngleMrad: 0.3, sigmaGnssZM: 0.1 }).vertical;
+  const shift = 100 * boresightRollError(2000, 30, 0.3);
+  assert.ok(worst < 40);
+  assert.ok(worst + shift < 75);
+});
+
+test('the lab prompts on speed, height and the wall can be followed', () => {
+  const aircraft = { heightM: 2400, fullAngleDeg: 40, prfHz: 400e3, speedMs: 40, scanHz: 60 };
+  assert.ok(scanDensity(aircraft).density < 7);
+  assert.ok(scanDensity({ ...aircraft, fullAngleDeg: 30 }).density > 7);
+
+  // Seen from the road, a 90 degree fan 2.5 m up reaches 20 m above the scanner and stops at the foot of the wall.
+  const wall = { heightM: 20, fullAngleDeg: 90, prfHz: 600e3, speedMs: 15, scanHz: 100, mountM: 2.5 };
+  const strip = scanDensity(wall);
+  assert.ok(Math.abs(strip.width - 22.5) < 1e-9);
+  const share = (45 + Math.atan(2.5 / 20) * 180 / Math.PI) / 90;
+  assert.ok(Math.abs(strip.density - share * 600e3 / (22.5 * 15)) < 1e-6);
+  assert.equal(scanDensity({ ...wall, speedMs: 30 }).edgeAlongGap, 2 * strip.edgeAlongGap);
+  // A narrow fan never reaches the road, so nothing is cut off.
+  assert.deepEqual(scanDensity({ ...wall, fullAngleDeg: 10 }), scanDensity({ ...wall, fullAngleDeg: 10, mountM: undefined }));
+});
+
+test('the ground filter loses both bank crests, brings them back with plants, and has a clean setting', () => {
+  const run = (slope, thresholdM) => filterTerrain({ points: terrainTransect(20), windowM: 5, slope, thresholdM, cellM: 1 }).classified;
+  const lost = points => points.filter(p => p.cls === 2 && !p.ground).map(p => p.x);
+  const kept = points => points.filter(p => p.cls !== 2 && p.ground).length;
+  assert.deepEqual(lost(run(0.1, 0.3)), [33.25]);
+  assert.deepEqual(lost(run(0, 0.3)), [10.75, 11.25, 11.75, 33.25, 33.75]);
+  assert.deepEqual([lost(run(0, 1)).length, kept(run(0, 1))], [0, 9]);
+  assert.deepEqual([lost(run(0.15, 0.3)).length, kept(run(0.15, 0.3))], [0, 0]);
 });
 
 test('uncertainty mirrors on opposite looks while roll bias changes sign', () => {
@@ -285,4 +332,74 @@ test('LAS integer rounding, projected error and independent change propagation m
   assert.equal(unchanged.threshold, 0);
   assert.equal(unchanged.detected, 0);
   assert.equal(unchanged.volume, 0);
+});
+
+test('one placed return, the delay in water and pulses in a small square match closed forms', () => {
+  const pose = { heightM: 120, scanAngleDeg: 20, rollDeg: 6 };
+  assert.ok(placeReturn(pose).error.every(value => Math.abs(value) < 1e-9));
+  const { range, error } = placeReturn({ ...pose, useRoll: false, lagMs: 20 });
+  near(range, 133.512231, 1e-5);
+  near(error[0], range * Math.sin(20 * Math.PI / 180) - 120 * Math.tan(26 * Math.PI / 180));
+  near(error[1], 1.2);
+  near(error[2], 120 - range * Math.cos(20 * Math.PI / 180));
+  for (const incidenceDeg of [0, 20, 30]) {
+    near(bathymetricDepth({ inWaterDelayNs: bathymetricDelay({ depthM: 5, incidenceDeg }), incidenceDeg }).depth, 5);
+  }
+  near(waterLoss(5, 0), 1);
+  near(waterLoss(5, 0.1), Math.exp(-1));
+
+  const setup = { heightM: 1200, fullAngleDeg: 40, prfHz: 400000, speedMs: 60, scanHz: 60 };
+  const width = scanDensity(setup).width;
+  const inside = points => points.every(([x, y]) => x >= 0 && x <= 5 && y >= 0 && y <= 5);
+  for (const pattern of ['zigzag', 'parallel', 'elliptical']) {
+    for (const left of [-2.5, width / 2 - 5]) {
+      const points = pulsesInWindow({ ...setup, pattern, left, size: 5 });
+      assert.ok(points.length > 50 && inside(points), pattern);
+    }
+  }
+  // A spinning mirror sweeps equal angles in equal times, so its pulses thin out towards the edge by cos² of the angle.
+  const across = left => pulsesInWindow({ ...setup, pattern: 'parallel', left, size: 20 }).length;
+  near(across(width / 2 - 20) / across(-10), Math.cos(19.6 * Math.PI / 180) ** 2, 0.02);
+});
+
+test('sharing the turn error closes the loop and leaves only the length error', () => {
+  const drift = { headingBiasDeg: 0.3, scaleErrorPct: 1 };
+  const worst = options => loopDrift({ ...drift, ...options }).maxError;
+  assert.ok(worst({ closeLoop: true, shareTurn: false }) > worst({ closeLoop: false }));
+  near(worst({ closeLoop: true, shareTurn: true }), 0.01 * Math.hypot(40, 40), 1e-6);
+});
+
+test('neighbourhood directions, line search and triangles agree with independent geometry', () => {
+  const line = Array.from({ length: 9 }, (_, k) => [k, k * Math.tan(Math.PI / 6)]);
+  const flat = neighbourhood(line);
+  near(flat.tiltDeg, 30, 1e-9);
+  near(flat.least, 0, 1e-9);
+  near(flat.normal[0] * Math.cos(Math.PI / 6) + flat.normal[1] * Math.sin(Math.PI / 6), 0, 1e-9);
+  const bank = bankPoints(0);
+  near(neighbourhood(within(bank, [6, 1], 0.6)).tiltDeg, bankTilt(6), 1e-6);
+
+  const section = mixedSection();
+  const tries = lineTries(section, 0.1, 40);
+  assert.deepEqual(tries, lineTries(section, 0.1, 40));
+  let best = 0;
+  tries.forEach((attempt, k) => {
+    assert.notEqual(attempt.sample[0], attempt.sample[1]);
+    assert.ok(attempt.sample.every(index => attempt.near[index]));
+    if (attempt.support > tries[best].support) best = k;
+    assert.equal(attempt.best, best);
+  });
+  assert.deepEqual([...new Set(tries.map(attempt => attempt.best + 1))], [1, 2, 6, 15, 24]);
+
+  assert.equal(triangulate([[0, 0], [4, 0], [4, 3], [0, 3.1]]).length, 2);
+  const points = gorgePoints();
+  const triangles = triangulate(points);
+  const area = triangles.reduce((sum, corners) => {
+    const [[ax, ay], [bx, by], [cx, cy]] = corners.map(index => points[index]);
+    return sum + Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+  }, 0);
+  assert.ok(area > 0.85 * 40 * 24 && area < 40 * 24);
+  near(meshHeight(points, triangles, points[10][0], points[10][1]), points[10][2], 1e-9);
+  assert.ok(meshHeight(points, triangles, 20, 12) - gorgeHeight(20, 12) > 7);
+  const short = triangles.filter(corners => longestSide(points, corners) <= 10);
+  assert.equal(meshHeight(points, short, 20, 12), null);
 });

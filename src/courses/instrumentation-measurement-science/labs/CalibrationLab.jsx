@@ -1,92 +1,77 @@
 import React, { useState } from 'react';
-import { calibrationEndpoints, calibrationLine, calibrationPoint, inverseTemperature, fitCalibrationLine } from './models.js';
-import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Select, Slider, color, displayUnit } from './views.jsx';
+import { calibrationEndpoints, calibrationLine, calibrationPoint, fitCalibrationLine, inverseTemperature } from './models.js';
+import { Arrow, Bath, ControlGroup, Curve, Diamond, Dots, Drawing, FigurePlot, inUnit, Lab, Ledger, Legend, Mark, Meter, Metrics, PlotStage, Probe, Select, show, Slider, StagePair, tone } from './LabParts.jsx';
 
 const line = calibrationLine();
-const voltageLabel = displayUnit('V', 2);
-const residualLabel = displayUnit('mV', 0);
-const temperatureLabel = displayUnit('°C', 2);
-const temperatures = [15, 20, 25];
-
+const checkTemperatures = [15, 20, 25];
 const fitPoints = [0.04, 1.03, 2.06, 3.04, 4.08].map((voltage, index) => ({ temperature: index * 25, voltage }));
 
-export default function CalibrationLab() {
-  const [mode, setMode] = useState('endpoint');
-  return <div className="extra-lab instrumentation-lab">
-    <Controls>
-      <Select name="Calibration comparison" value={mode} onChange={setMode}
-        options={[[ 'endpoint', 'Endpoint fit and holdout' ], [ 'least-squares', 'Five-point least squares' ]]} />
-    </Controls>
-    {mode === 'endpoint' ? <EndpointFit /> : <MultiPointFit />}
-  </div>;
+function UnknownBath({ voltage, temperature }) {
+  return <Drawing height={246} maxWidth={420} label={`The probe shows ${show(voltage, 2, 'V')} in a bath. The line gives ${show(temperature, 1, '°C')}.`}>{width => {
+    const x = width / 2;
+    return <>
+      <Meter x={x - 62} y={30} w={96} value={show(voltage, 2, 'V')} name="indication" /><Arrow x1={x - 10} y1={49} x2={x + 12} y2={49} color={tone.model} width={2.6} /><Meter x={x + 66} y={30} w={96} value={show(temperature, 1, '°C')} name="through the line" color={tone.model} />
+      <Bath x={x - 110} y={112} w={220} h={96} /><Probe x={x - 62} y={176} cable={68} /><Mark x={x + 36} y={170}>bath of unknown</Mark><Mark x={x + 36} y={187}>temperature</Mark><Mark x={x} y={232}>one new reading</Mark></>;
+  }}</Drawing>;
 }
 
 function EndpointFit() {
   const [midpointMillivolts, setMidpointMillivolts] = useState(0);
-  const [voltage, setVoltage] = useState(1.60);
-  const midpointResidual = midpointMillivolts / 1000;
+  const [voltage, setVoltage] = useState(1.6);
+  const residual = midpointMillivolts / 1000;
   const temperature = inverseTemperature(voltage, line);
-  const checks = temperatures.map(value => ({ temperature: value, ...calibrationPoint(value, midpointResidual, line) }));
-
+  const checks = checkTemperatures.map(value => ({ temperature: value, ...calibrationPoint(value, residual, line) }));
   return <>
-    <ModelNote>Synthetic reference comparisons. Square points set the endpoint line. Circles show independent teaching checks, with a controlled bend that leaves the endpoints fixed. The dashed line is the model used by the logger over 10–30 °C.</ModelNote>
-    <Controls>
-      <Slider name="Midpoint residual" value={midpointMillivolts} min={-100} max={100} step={10} format={residualLabel} onChange={setMidpointMillivolts} />
-      <Slider name="Indicated voltage" value={voltage} min={1.10} max={2.10} step={0.01} format={voltageLabel} onChange={setVoltage} />
-    </Controls>
-    <Metrics items={[
-      ['Inferred temperature', temperatureLabel(temperature)],
-      ['Midpoint error on inverse', temperatureLabel(midpointResidual / line.slope)],
-    ]} />
-    <Plot label="Voltage against reference temperature. Square points set the dashed fit. Circles show checks and a diamond marks the inferred temperature."
-      xLabel="Reference temperature (°C)" yLabel="Voltage (V)"
-      xDomain={[9, 31]} yDomain={[1, 2.2]} xTicks={[10, 15, 20, 25, 30]} yTicks={[1, 1.3, 1.6, 1.9, 2.2]}>
-      {(x, y, _top, bottom) => <>
-        <Curve points={calibrationEndpoints.map(point => [point.temperature, point.voltage])} x={x} y={y} />
-        <line x1={x(temperature)} x2={x(temperature)} y1={y(voltage)} y2={bottom} stroke={color.blue} strokeDasharray="2 3" />
-        {calibrationEndpoints.map(point => <rect key={point.temperature} x={x(point.temperature) - 4} y={y(point.voltage) - 4} width="8" height="8" fill={color.teal} />)}
-        {checks.map(point => <circle key={point.temperature} cx={x(point.temperature)} cy={y(point.indication)} r="5" fill="var(--plot)" stroke={color.teal} strokeWidth="2" />)}
-        <rect x={x(temperature) - 4} y={y(voltage) - 4} width="8" height="8" transform={'rotate(45 ' + x(temperature) + ' ' + y(voltage) + ')'} fill="none" stroke={color.blue} strokeWidth="2" />
-      </>}
-    </Plot>
-    <Legend items={[['Endpoint squares and check circles', color.teal], ['Dashed fit', color.lime], ['Inferred temperature diamond', color.blue]]} />
-    <ExactValues title="Inspect calibration check values" columns={['Reference (°C)', 'Fit (V)', 'Check (V)', 'Residual (mV)']}
-      rows={checks.map(point => [point.temperature, point.prediction.toFixed(3), point.indication.toFixed(3), (point.residual * 1000).toFixed(0)])} />
+    <StagePair>
+      <PlotStage formula="use the line"><UnknownBath voltage={voltage} temperature={temperature} /></PlotStage>
+      <PlotStage formula="test the line" status={midpointMillivolts === 0 ? 'checks on the line' : 'checks miss the line'} tone={midpointMillivolts === 0 ? 'primary' : 'warning'}>
+        <Drawing height={246} maxWidth={460} label={`Voltage against reference temperature. Squares set the dashed line. Circles are checks, and the middle one misses by ${show(midpointMillivolts, 0, 'millivolts')}.`}>{width => <FigurePlot x={46} y={36} w={width - 62} h={156} xDomain={[8, 32]} yDomain={[0.9, 2.3]} xTicks={[10, 15, 20, 25, 30]} yTicks={[[1, '1.0'], [1.5, '1.5'], [2, '2.0']]} xLabel="Reference temperature (°C)" yLabel="Voltage (V)">{(px, py) => <>
+          <Curve points={calibrationEndpoints.map(point => [point.temperature, point.voltage])} px={px} py={py} tone={tone.model} dash="6 4" />
+          <path d={`M${px(8)} ${py(voltage)}H${px(temperature)}V${py(0.9)}`} fill="none" stroke={tone.reading} strokeWidth="2" strokeDasharray="3 4" />
+          {checks.map(point => <path key={point.temperature} d={`M${px(point.temperature)} ${py(point.prediction)}V${py(point.indication)}`} stroke={tone.fault} strokeWidth="3" />)}
+          {calibrationEndpoints.map(point => <rect key={point.temperature} x={px(point.temperature) - 5} y={py(point.voltage) - 5} width="10" height="10" fill={tone.truth} />)}
+          <Dots points={checks.map(point => [px(point.temperature), py(point.indication)])} open color={tone.truth} /><Diamond x={px(temperature)} y={py(voltage)} /></>}</FigurePlot>}</Drawing>
+      </PlotStage>
+    </StagePair>
+    <Legend items={[['Reference points and checks', tone.truth, 'dot'], ['Line used by the logger', tone.model, 'dashed'], ['New reading', tone.reading, 'dotted'], ['Residual', tone.fault]]} />
+    <ControlGroup title="Readings">
+      <Slider name="Midpoint residual" value={midpointMillivolts} min={-100} max={100} step={10} format={inUnit('mV')} onChange={setMidpointMillivolts} />
+      <Slider name="Indicated voltage" value={voltage} min={1.1} max={2.1} step={0.01} format={inUnit('V', 2)} onChange={setVoltage} />
+    </ControlGroup>
+    <Metrics items={[['Inferred temperature', show(temperature, 2, '°C')], ['Miss at 20 °C, as a temperature', show(residual / line.slope, 2, '°C')]]} />
+    <Ledger label="Inspect calibration check values" columns={['Reference (°C)', 'Fit (V)', 'Check (V)', 'Residual (mV)']} rows={checks.map(point => [point.temperature, point.prediction.toFixed(3), point.indication.toFixed(3), show(point.residual * 1000, 0)])} />
   </>;
 }
 
 function MultiPointFit() {
-  const fit = fitCalibrationLine(fitPoints);
+  const [slopeError, setSlopeError] = useState(0);
+  const best = fitCalibrationLine(fitPoints);
+  const slope = best.slope + slopeError / 1000;
+  const intercept = best.intercept - slopeError / 1000 * 50;
+  const misses = fitPoints.map(point => point.voltage - intercept - slope * point.temperature);
+  const total = misses.reduce((sum, miss) => sum + miss ** 2, 0);
+  const smallest = best.residuals.reduce((sum, miss) => sum + miss ** 2, 0);
+  const reach = 65; // Fixed, in mV: holds the worst miss that the slider allows, so that growing misses look larger.
   return <>
-    <ModelNote>Five synthetic observations are fitted by ordinary least squares. Reference temperatures are treated as fixed. The residuals use the same data that built the line and describe fit scatter. Independent checks are needed before applying it.</ModelNote>
-    <Metrics items={[
-      ['Fitted slope', displayUnit('V/°C', 5)(fit.slope)],
-      ['Fitted intercept', displayUnit('V', 4)(fit.intercept)],
-      ['Residual standard deviation', displayUnit('V', 5)(fit.residualSpread)],
-    ]} />
-    <Plot label="Reference temperatures and five observed voltages, with a dashed least-squares fit."
-      xLabel="Reference temperature (°C)" yLabel="Voltage (V)" xDomain={[-4, 104]} yDomain={[-0.15, 4.3]}
-      xTicks={[0, 25, 50, 75, 100]} compactXTicks={[0, 50, 100]} yTicks={[0, 1, 2, 3, 4]}>
-      {(x, y) => <>
-        <Curve points={fitPoints.map(({ temperature }) => [temperature, fit.intercept + fit.slope * temperature])} x={x} y={y} />
-        {fitPoints.map(point => <circle key={point.temperature} cx={x(point.temperature)} cy={y(point.voltage)} r="4" fill={color.teal} />)}
-      </>}
-    </Plot>
-    <Plot label="Five observed-minus-fit residuals around the zero line."
-      xLabel="Reference temperature (°C)" yLabel="Residual (mV)" xDomain={[-4, 104]} yDomain={[-25, 25]}
-      xTicks={[0, 25, 50, 75, 100]} compactXTicks={[0, 50, 100]} yTicks={[-20, -10, 0, 10, 20]}>
-      {(x, y) => <>
-        <Curve points={[[0, 0], [100, 0]]} x={x} y={y} stroke={color.muted} dash="2 3" />
-        {fitPoints.map((point, index) => <circle key={point.temperature} cx={x(point.temperature)} cy={y(fit.residuals[index] * 1000)} r="4" fill={color.teal} />)}
-      </>}
-    </Plot>
-    <Legend items={[['Observation and residual circles', color.teal], ['Dashed fit', color.lime], ['Dotted zero residual', color.muted]]} />
-    <ExactValues title="Inspect five-point fit values" columns={['Reference (°C)', 'Observed (V)', 'Fit (V)', 'Residual (mV)']}
-      rows={fitPoints.map(({ temperature, voltage }, index) => [
-        temperature,
-        voltage.toFixed(3),
-        (voltage - fit.residuals[index]).toFixed(3),
-        (fit.residuals[index] * 1000).toFixed(1),
-      ])} />
+    <StagePair>
+      <PlotStage formula="five points and a line" status={slopeError === 0 ? 'least squares' : 'worse line'} tone={slopeError === 0 ? 'primary' : 'warning'}>
+        <Drawing height={246} maxWidth={440} label="Five observed voltages with a dashed line.">{width => <FigurePlot x={34} y={36} w={width - 54} h={156} xDomain={[-8, 108]} yDomain={[-0.4, 4.6]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4]} xLabel="Reference temperature (°C)" yLabel="Voltage (V)">{(px, py) => <><Curve points={[[0, intercept], [100, intercept + 100 * slope]]} px={px} py={py} tone={tone.model} dash="6 4" /><Dots points={fitPoints.map(point => [px(point.temperature), py(point.voltage)])} /></>}</FigurePlot>}</Drawing>
+      </PlotStage>
+      <PlotStage formula="how far each point misses">
+        <Drawing height={246} maxWidth={440} label={`Five observed-minus-fit residuals around zero, on a scale of plus or minus ${reach} millivolts.`}>{width => <FigurePlot x={52} y={36} w={width - 72} h={156} xDomain={[-8, 108]} yDomain={[-reach, reach]} xTicks={[0, 25, 50, 75, 100]} yTicks={[-50, 0, 50].map(value => [value, show(value, 0)])} xLabel="Reference temperature (°C)" yLabel="Residual (mV)">{(px, py) => <><path d={`M${px(-8)} ${py(0)}H${px(108)}`} stroke={tone.model} strokeWidth="2.2" strokeDasharray="6 4" />{misses.map((miss, index) => <path key={index} d={`M${px(index * 25)} ${py(0)}V${py(miss * 1000)}`} stroke={tone.fault} strokeWidth="3" />)}<Dots points={misses.map((miss, index) => [px(index * 25), py(miss * 1000)])} r={3.5} /></>}</FigurePlot>}</Drawing>
+      </PlotStage>
+    </StagePair>
+    <Legend items={[['Observed points', tone.reading, 'dot'], ['Line', tone.model, 'dashed'], ['Residual', tone.fault]]} />
+    <ControlGroup title="Turn the line about its middle"><Slider name="Change in slope" value={slopeError} min={-1} max={1} step={0.1} format={inUnit('mV/°C', 1)} onChange={setSlopeError} /></ControlGroup>
+    <Metrics items={[['Slope', show(slope, 5, 'V/°C')], ['Sum of squared misses', show(total, 5, 'V²')], ['Smallest possible sum', show(smallest, 5, 'V²')], ['Residual standard deviation of the best line', show(best.residualSpread, 5, 'V')]]} />
+    <Ledger label="Inspect five-point fit values" columns={['Reference (°C)', 'Observed (V)', 'Line (V)', 'Residual (mV)']} rows={fitPoints.map(({ temperature, voltage }, index) => [temperature, voltage.toFixed(3), (voltage - misses[index]).toFixed(3), show(misses[index] * 1000, 1)])} />
   </>;
+}
+
+export default function CalibrationLab() {
+  const [mode, setMode] = useState('endpoint');
+  return <Lab caption={mode === 'endpoint' ? 'All values are invented. The bend leaves the two reference points alone, so only the checks can reveal it. The tested range is 10 to 30 °C.' : 'The dots built this line, so small residuals here do not prove that it works on new readings. This is a second invented probe, tested from 0 to 100 °C.'}>
+    <Select name="Calibration comparison" value={mode} onChange={setMode} options={[['endpoint', 'Two points and separate checks'], ['least-squares', 'Five-point least squares']]} />
+    {mode === 'endpoint' ? <EndpointFit /> : <MultiPointFit />}
+  </Lab>;
 }

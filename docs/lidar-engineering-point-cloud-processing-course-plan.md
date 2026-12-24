@@ -159,34 +159,34 @@ Explain how a lidar times light, what returns it records, and how scanners and p
 **Unit `ranging-foundations` — Measuring distance with light**
 
 1. `what-lidar-measures` — *What a lidar measures*. Intro. Problem: map the ground under Wren Hollow's trees. Concepts: a range from round-trip time; a direction from the scanner; a position from GNSS/IMU; a point is an observation, not the object. Terms: lidar, range, return, point cloud. Prereqs: none. Figure: system components.
-2. `pulsed-time-of-flight` — *Time a pulse there and back*. Problem: how fine must the clock be for 5 cm? Concepts: \(R = c\,\Delta t/2\); timing resolution to range; pulse repetition frequency and unambiguous range \(R_\text{max} = c/(2 f_p)\); multiple pulses in air. Terms: time of flight, PRF, unambiguous range. Prereqs: `what-lidar-measures`. Lab: ranging (pulsed). Figure: timing diagram.
-3. `phase-and-fmcw-ranging` — *Range from phase and from frequency*. Problem: a terrestrial scanner measures millimetres at 50 m without picosecond timing. Concepts: phase-shift ranging \(R = \frac{c}{4\pi f_m}\varphi\) and ambiguity \(c/(2f_m)\); two-tone unwrapping; FMCW beat \(f_b = 2RS/c\) and resolution \(c/(2B)\); Doppler adds velocity. Prereqs: `pulsed-time-of-flight`. Lab: ranging (phase).
+2. `pulsed-time-of-flight` — *Time a pulse there and back*. Problem: how fine must the clock be for 5 cm? Concepts: \(R = c\,\Delta t/2\); timing resolution to range; pulse repetition frequency and unambiguous range \(R_\text{max} = c/(2 f_p)\); multiple pulses in air. Terms: time of flight, PRF, unambiguous range. Prereqs: `what-lidar-measures`. Lab: ranging. Figure: timing diagram.
+3. `phase-and-fmcw-ranging` — *Range from phase and from frequency*. Problem: a terrestrial scanner measures millimetres at 50 m without picosecond timing. Concepts: phase-shift ranging \(R = \frac{c}{4\pi f_m}\varphi\) and ambiguity \(c/(2f_m)\); two-tone unwrapping; FMCW beat \(f_b = 2RS/c\) and resolution \(c/(2B)\); Doppler adds velocity. Prereqs: `pulsed-time-of-flight`. Lab: ranging.
 4. `light-on-the-way` — *Beam, reflection and atmosphere*. Problem: why the far edge of a swath returns weaker echoes. Concepts: divergence and footprint \(D_f \approx R\gamma\); Lambertian, specular and retroreflective targets; wavelength choices (905, 1064, 1550, 532 nm); Beer–Lambert transmission; the extended-target lidar equation. Prereqs: `pulsed-time-of-flight`. Lab: signal.
-5. `receivers-and-detection` — *Detect a faint echo*. Problem: sunlight and dark wet asphalt. Concepts: PIN, APD, SPAD; shot, background and dark noise; threshold and false alarms; range walk and constant-fraction timing; dynamic range and saturation. Prereqs: `light-on-the-way`. Lab: signal (threshold view).
+5. `receivers-and-detection` — *Detect a faint echo*. Problem: sunlight and dark wet asphalt. Concepts: PIN, APD, SPAD; shot, background and dark noise; threshold and false alarms; range walk and constant-fraction timing; dynamic range and saturation. Prereqs: `light-on-the-way`. Lab: signal.
    Assessment `ranging-foundations-review`.
 
 **Unit `returns-and-quality` — Returns, waveforms and measurement quality**
 
 6. `from-echo-to-returns` — Intro. Problem: one pulse meets canopy, branches and ground. Concepts: the echo as a record of everything in the footprint; returns as summaries; quality vocabulary ahead.
 7. `multiple-and-full-waveform-returns` — *Split a waveform into returns*. Concepts: waveform as pulse convolved with the target profile; separability \(\Delta R \gtrsim c\tau/2\) and detector dead time; Gaussian decomposition (amplitude, width, position); return number and number of returns. Prereqs: `from-echo-to-returns`, `pulsed-time-of-flight`. Lab: returns.
-8. `accuracy-precision-resolution` — *Accuracy, precision and resolution*. Concepts: each defined with its own example; range resolution versus range precision versus point spacing; bias versus noise; RMSE; USGS smooth-surface precision and swath overlap RMSD. Prereqs: `multiple-and-full-waveform-returns`. Lab: ranging (jitter and bias).
-9. `intensity-and-radiometric-calibration` — *Make intensity comparable*. Concepts: why raw intensity varies with range, incidence and gain; range normalisation \(I_n = I (R/R_\text{ref})^2\); incidence and reflectance; relative and absolute calibration. Prereqs: `light-on-the-way`, `accuracy-precision-resolution`. Figure.
+8. `accuracy-precision-resolution` — *Accuracy, precision and resolution*. Concepts: each defined with its own example; range resolution versus range precision versus point spacing; bias versus noise; RMSE; USGS smooth-surface precision and swath overlap RMSD. Prereqs: `multiple-and-full-waveform-returns`. Lab: repeats.
+9. `intensity-and-radiometric-calibration` — *Make intensity comparable*. Concepts: why raw intensity varies with range, incidence and gain; range normalisation \(I_n = I (R/R_\text{ref})^2\); incidence and reflectance; relative and absolute calibration. Prereqs: `light-on-the-way`, `accuracy-precision-resolution`. Figure. Lab: intensity.
    Assessment `returns-and-quality-review`.
 
 **Unit `scanners-and-platforms` — Scanners and platforms**
 
 10. `how-scanners-sweep` — Intro. Problem: turn one range finder into a map. Concepts: angle deflection, platform motion, and scan geometry vocabulary.
-11. `mechanical-and-solid-state-scanners` — *Scanner mechanisms*. Concepts: oscillating mirror (zigzag), rotating polygon (parallel lines), Palmer/conical (ellipses), spinning multi-beam, MEMS, Risley prisms, optical phased arrays, flash focal-plane arrays; range image layout. Prereqs: `how-scanners-sweep`. Lab: footprint (pattern).
+11. `mechanical-and-solid-state-scanners` — *Scanner mechanisms*. Concepts: oscillating mirror (zigzag), rotating polygon (parallel lines), Palmer/conical (ellipses), spinning multi-beam, MEMS, Risley prisms, optical phased arrays, flash focal-plane arrays; range image layout. Prereqs: `how-scanners-sweep`. Lab: footprint.
 12. `airborne-footprint-and-density` — *Plan swath, spacing and density*. Concepts: swath \(W = 2H\tan(\Theta/2)\); spacing along and across track; density; footprint at nadir and edge; overlap; check against LBS QL. Prereqs: `mechanical-and-solid-state-scanners`, `light-on-the-way`. Lab: footprint.
-13. `terrestrial-mobile-and-space` — *Tripods, vehicles, drones and satellites*. Concepts: TLS angular step and range-dependent spacing; mobile and drone (ULS) trajectory dependence; ICESat-2 photon counting; GEDI waveform footprints. Prereqs: `airborne-footprint-and-density`, `phase-and-fmcw-ranging`. Lab: footprint (platform presets).
+13. `terrestrial-mobile-and-space` — *Tripods, vehicles, drones and satellites*. Concepts: TLS angular step and range-dependent spacing; mobile and drone (ULS) trajectory dependence; ICESat-2 photon counting; GEDI waveform footprints. Prereqs: `airborne-footprint-and-density`, `phase-and-fmcw-ranging`. Lab: footprint.
    Assessment `scanners-and-platforms-review`.
 
 **Unit `georeferencing-and-calibration` — Georeferencing and calibration**
 
 14. `from-range-to-map-coordinates` — Intro. Problem: the aircraft moved and rolled during each scan line. Concepts: frames (scanner, body/IMU, navigation, map), rotation matrices as frame changes, lever arm, boresight, time.
-15. `direct-georeferencing` — *Georeference a single return*. Concepts: the georeferencing equation \(\mathbf{x}_m = \mathbf{x}_\text{GNSS} + \mathbf{R}_b^m(\mathbf{R}_s^b\,\mathbf{r}_s + \mathbf{a}_b)\); trajectory (smoothed best estimate); time synchronisation. Prereqs: `from-range-to-map-coordinates`. Figure.
+15. `direct-georeferencing` — *Georeference a single return*. Concepts: the georeferencing equation \(\mathbf{x}_m = \mathbf{x}_\text{GNSS} + \mathbf{R}_b^m(\mathbf{R}_s^b\,\mathbf{r}_s + \mathbf{a}_b)\); trajectory (smoothed best estimate); time synchronisation. Prereqs: `from-range-to-map-coordinates`. Figure. Lab: georeference.
 16. `statistics-for-error-budgets` — Bridge (explanation-only). Concepts: standard deviation, RMSE, bias, root-sum-square for independent errors, 95 % factor 1.96 for normal errors.
-17. `boresight-and-strip-adjustment` — *Calibrate boresight and adjust strips*. Concepts: how a roll or pitch misalignment tilts a strip; range offset; calibration flights; overlap differences and LBS swath RMSD; strip adjustment. Prereqs: `direct-georeferencing`, `statistics-for-error-budgets`. Lab: uncertainty (boresight).
+17. `boresight-and-strip-adjustment` — *Calibrate boresight and adjust strips*. Concepts: how a roll or pitch misalignment tilts a strip; range offset; calibration flights; overlap differences and LBS swath RMSD; strip adjustment. Prereqs: `direct-georeferencing`, `statistics-for-error-budgets`. Lab: uncertainty.
 18. `error-budgets-and-uncertainty` — *Build an error budget*. Concepts: angular error to displacement \(R\sigma_\theta\); vertical component at scan angle; GNSS; RSS; check points and RMSEv; terrain slope and vegetation. Prereqs: `boresight-and-strip-adjustment`. Lab: uncertainty.
    Assessment `georeferencing-and-calibration-review`.
 
@@ -197,9 +197,9 @@ Store, transform, clean, describe and align point clouds with standard libraries
 **Unit `point-cloud-data` — Point cloud data**
 
 19. `what-a-point-cloud-holds` — Intro. Problem: a 40 GB delivery arrives. Concepts: points plus attributes, files plus metadata, frames and datums.
-20. `point-records-and-las` — *Read a LAS point record*. Concepts: header, VLRs, PDRF 6–10 fields; integer storage with scale and offset; quantisation error; class codes; LAZ, E57, PLY, PCD. PDAL `readers.las`/`pdal info` example. Prereqs: `what-a-point-cloud-holds`. Figure.
-21. `frames-and-rigid-transforms` — *Transform points between frames*. Concepts: rotation then translation; homogeneous 4×4; composition order; ellipsoidal versus orthometric height \(h = H + N\); PDAL `filters.reprojection`, Open3D `transform`. Prereqs: `point-records-and-las`, `direct-georeferencing`. Lab: cloud3d (rotate).
-22. `density-spacing-and-indexing` — *Measure density and index points*. Concepts: density per area and per volume; nominal pulse spacing; kd-tree, octree, voxel hash; k-nearest versus radius queries; costs. Prereqs: `frames-and-rigid-transforms`. Lab: filters (density map view).
+20. `point-records-and-las` — *Read a LAS point record*. Concepts: header, VLRs, PDRF 6–10 fields; integer storage with scale and offset; quantisation error; class codes; LAZ, E57, PLY, PCD. PDAL `readers.las`/`pdal info` example. Prereqs: `what-a-point-cloud-holds`. Figure. Lab: cloud3d.
+21. `frames-and-rigid-transforms` — *Transform points between frames*. Concepts: rotation then translation; homogeneous 4×4; composition order; ellipsoidal versus orthometric height \(h = H + N\); PDAL `filters.reprojection`, Open3D `transform`. Prereqs: `point-records-and-las`, `direct-georeferencing`. Lab: frames.
+22. `density-spacing-and-indexing` — *Measure density and index points*. Concepts: density per area and per volume; nominal pulse spacing; kd-tree, octree, voxel hash; k-nearest versus radius queries; costs. Prereqs: `frames-and-rigid-transforms`. Lab: filters.
    Assessment `point-cloud-data-review`.
 
 **Unit `cleaning-and-features` — Cleaning and describing points**
@@ -207,15 +207,15 @@ Store, transform, clean, describe and align point clouds with standard libraries
 23. `why-clean-points` — Intro. Problem: birds, multipath and 10 million points on one wall.
 24. `downsampling-and-outlier-filters` — *Downsample and remove outliers*. Concepts: voxel centroid versus voxel-nearest; random and Poisson-disk sampling; statistical outlier removal \(\bar\mu + k\sigma\); radius outlier removal; flag (class 7) rather than delete. Prereqs: `why-clean-points`, `density-spacing-and-indexing`. Lab: filters.
 25. `covariance-and-principal-directions` — Bridge. Concepts: covariance matrix of a neighbourhood, eigenvalues as spreads, eigenvectors as directions.
-26. `normals-and-local-geometry` — *Estimate normals and shape features*. Concepts: normal as the smallest-eigenvalue direction; surface variation \(\lambda_3/(\lambda_1+\lambda_2+\lambda_3)\); linearity, planarity, scattering; neighbourhood scale; orientation ambiguity. Prereqs: `covariance-and-principal-directions`. Lab: cloud3d (normals).
-27. `segmentation-and-classification` — *Segment and classify*. Concepts: RANSAC plane fitting and trial count; region growing; Euclidean clustering and DBSCAN; feature-based classification into LAS codes. Prereqs: `normals-and-local-geometry`. Lab: cloud3d (classes).
+26. `normals-and-local-geometry` — *Estimate normals and shape features*. Concepts: normal as the smallest-eigenvalue direction; surface variation \(\lambda_3/(\lambda_1+\lambda_2+\lambda_3)\); linearity, planarity, scattering; neighbourhood scale; orientation ambiguity. Prereqs: `covariance-and-principal-directions`. Lab: normals.
+27. `segmentation-and-classification` — *Segment and classify*. Concepts: RANSAC plane fitting and trial count; region growing; Euclidean clustering and DBSCAN; feature-based classification into LAS codes. Prereqs: `normals-and-local-geometry`. Lab: patches.
    Assessment `cleaning-and-features-review`.
 
 **Unit `registration-and-slam` — Registration and SLAM**
 
 28. `aligning-overlapping-scans` — Intro. Problem: six tripod scans of the retaining wall. Concepts: rigid alignment, correspondences, odometry, drift and loop closure vocabulary.
 29. `icp-registration` — *Align scans with ICP*. Concepts: correspondence search; closed-form fit via centroids and SVD; point-to-plane objective; convergence, fitness and inlier RMSE. Open3D `registration_icp` and PDAL `filters.icp`. Prereqs: `aligning-overlapping-scans`, `normals-and-local-geometry`. Lab: icp.
-30. `when-icp-fails` — *Diagnose ICP failure*. Concepts: basin of convergence, symmetry and degenerate geometry (corridor, flat ground), partial overlap and trimming, coarse alignment with features or targets, validation on independent check targets. Prereqs: `icp-registration`. Lab: icp (failure preset).
+30. `when-icp-fails` — *Diagnose ICP failure*. Concepts: basin of convergence, symmetry and degenerate geometry (corridor, flat ground), partial overlap and trimming, coarse alignment with features or targets, validation on independent check targets. Prereqs: `icp-registration`. Lab: icp.
 31. `lidar-slam-and-loop-closure` — *Build a map while moving*. Concepts: scan-to-map odometry; drift growth; loop closure; pose-graph correction; LOAM edge and plane features; motion distortion de-skew. Prereqs: `when-icp-fails`. Lab: slam.
    Assessment `registration-and-slam-review`.
 
@@ -227,68 +227,106 @@ Turn classified points into terrain and surface products, deliver them at scale,
 
 32. `from-points-to-surfaces` — Intro. Problem: draw the enclosure bank under the canopy. Concepts: DTM, DSM, CHM vocabulary, grids versus triangles.
 33. `ground-filtering` — *Separate ground from everything else*. Concepts: morphological opening; progressive window and slope threshold (SMRF); cloth simulation (CSF); type I and type II errors; parameter choice on slopes and low features. Prereqs: `from-points-to-surfaces`, `segmentation-and-classification`. Lab: terrain.
-34. `dtm-dsm-and-chm` — *Grid terrain, surface and canopy height*. Concepts: binning, IDW, TIN interpolation; cell size and LBS minimum; voids; DSM, DTM, CHM \(=\) DSM − DTM; breaklines and hydro-flattening; PDAL `writers.gdal`, GDAL `gdal_grid`. Prereqs: `ground-filtering`. Lab: terrain (gridding).
-35. `meshes-and-reconstruction` — *Build meshes from points*. Concepts: 2.5D Delaunay TIN; alpha shapes; ball pivoting; Poisson reconstruction; choosing by data and purpose. Prereqs: `dtm-dsm-and-chm`, `normals-and-local-geometry`. Lab: cloud3d (mesh view).
+34. `dtm-dsm-and-chm` — *Grid terrain, surface and canopy height*. Concepts: binning, IDW, TIN interpolation; cell size and LBS minimum; voids; DSM, DTM, CHM \(=\) DSM − DTM; breaklines and hydro-flattening; PDAL `writers.gdal`, GDAL `gdal_grid`. Prereqs: `ground-filtering`. Lab: terrain.
+35. `meshes-and-reconstruction` — *Build meshes from points*. Concepts: 2.5D Delaunay TIN; alpha shapes; ball pivoting; Poisson reconstruction; choosing by data and purpose. Prereqs: `dtm-dsm-and-chm`, `normals-and-local-geometry`. Lab: mesh.
    Assessment `terrain-and-surfaces-review`.
 
 **Unit `scale-and-delivery` — Scale, compression and delivery**
 
 36. `handling-billions-of-points` — Intro. Problem: a state-wide collection and a browser.
-37. `compression-and-cloud-formats` — *Compress and store points for the cloud*. Concepts: quantisation as the precision decision; lossless LAZ; COPC clustered octree and range reads; EPT; tiles with buffers. Prereqs: `handling-billions-of-points`, `point-records-and-las`. Lab: tiles (quantisation).
-38. `tiling-lod-and-web-rendering` — *Stream levels of detail to a viewer*. Concepts: octree levels and spacing; geometric error and screen-space error; point budget; 3D Tiles and Potree-style viewers. Prereqs: `compression-and-cloud-formats`. Lab: tiles (LOD).
+37. `compression-and-cloud-formats` — *Compress and store points for the cloud*. Concepts: quantisation as the precision decision; lossless LAZ; COPC clustered octree and range reads; EPT; tiles with buffers. Prereqs: `handling-billions-of-points`, `point-records-and-las`. Lab: tiles.
+38. `tiling-lod-and-web-rendering` — *Stream levels of detail to a viewer*. Concepts: octree levels and spacing; geometric error and screen-space error; point budget; 3D Tiles and Potree-style viewers. Prereqs: `compression-and-cloud-formats`. Lab: tiles.
    Assessment `scale-and-delivery-review`.
 
 **Unit `applications-and-change` — Applications and change**
 
 39. `where-lidar-earns-its-keep` — Intro. Problem: which product answers which question.
-40. `forestry-and-archaeology` — *Read forests and hidden earthworks*. Concepts: CHM and canopy cover; individual trees; GEDI relative height; local relief model; multi-direction hillshade and sky-view factor; habitat structure for conservation. Prereqs: `where-lidar-earns-its-keep`, `dtm-dsm-and-chm`. Lab: cloud3d (classes, slice).
-41. `coasts-and-bathymetry` — *Map depth through water*. Concepts: 532 nm; surface and bottom returns; refraction and speed correction; clarity limits; shoreline and habitat mapping. Prereqs: `forestry-and-archaeology`, `light-on-the-way`. Figure.
-42. `infrastructure-surveying-and-robotics` — *Survey structures and guide machines*. Concepts: powerline clearance; as-built and deformation checks; control and check points; autonomous-vehicle sensing trade-offs and ground segmentation. Prereqs: `forestry-and-archaeology`, `lidar-slam-and-loop-closure`. Lab: footprint (vehicle preset).
+40. `forestry-and-archaeology` — *Read forests and hidden earthworks*. Concepts: CHM and canopy cover; individual trees; GEDI relative height; local relief model; multi-direction hillshade and sky-view factor; habitat structure for conservation. Prereqs: `where-lidar-earns-its-keep`, `dtm-dsm-and-chm`. Lab: cloud3d.
+41. `coasts-and-bathymetry` — *Map depth through water*. Concepts: 532 nm; surface and bottom returns; refraction and speed correction; clarity limits; shoreline and habitat mapping. Prereqs: `forestry-and-archaeology`, `light-on-the-way`. Figure. Lab: water.
+42. `infrastructure-surveying-and-robotics` — *Survey structures and guide machines*. Concepts: powerline clearance; as-built and deformation checks; control and check points; autonomous-vehicle sensing trade-offs and ground segmentation. Prereqs: `forestry-and-archaeology`, `lidar-slam-and-loop-closure`. Lab: footprint.
 43. `change-detection-and-uncertainty` — *Detect real change*. Concepts: DEM of difference; level of detection \(\text{LoD}_{95} = 1.96\sqrt{\sigma_1^2+\sigma_2^2}\); spatially variable uncertainty; cloud-to-cloud and M3C2 along normals; volume with uncertainty. Prereqs: `infrastructure-surveying-and-robotics`, `error-budgets-and-uncertainty`. Lab: change.
    Assessment `applications-and-change-review`. Capstone `wren-hollow-survey-review`.
 
 ## Static figures
 
-One course `Illustration.jsx`, lazy, using `StaticFigure`, theme tokens, halos and redundant encodings. Lessons without an entry set `illustration: false`.
+All 128 drawings live in `figures/ranging.jsx`, `figures/instruments.jsx`, `figures/processing.jsx` and `figures/products.jsx`, with captions in `content/diagrams.js`. Curves, scan lines and point clouds are computed from the lab models or from the numbers in the text. The meaning of each colour is recorded in `figures/parts.jsx`.
 
-| Lesson | Figure |
+| Lesson | Drawings |
 | --- | --- |
-| `what-lidar-measures` | Aircraft with laser, scanner, GNSS and IMU; pulse to canopy and ground |
-| `pulsed-time-of-flight` | Timeline of outgoing pulse (accent) and echoes (green) with Δt |
-| `light-on-the-way` | Beam cone, footprint and Lambertian versus specular reflection |
-| `from-echo-to-returns` | Canopy profile and separate waveform peaks |
-| `mechanical-and-solid-state-scanners` | Four scanner architectures |
-| `intensity-and-radiometric-calibration` | Same target at two ranges and incidence angles |
-| `direct-georeferencing` | Frames chain: scanner → body → map with lever arm |
-| `point-records-and-las` | Point record fields and integer × scale + offset |
-| `density-spacing-and-indexing` | Quadtree/octree subdivision with a query circle |
-| `aligning-overlapping-scans` | Two scan outlines and correspondence lines |
-| `from-points-to-surfaces` | DSM, DTM and CHM profiles |
-| `handling-billions-of-points` | Octree LOD pyramid with tiles |
-| `coasts-and-bathymetry` | Refraction at the water surface with surface and bottom returns |
+| `what-lidar-measures` | Three measurements place one point; Light goes there and back; Some beams reach the ground |
+| `pulsed-time-of-flight` | Time between flash and echo; One tick of the clock is one step in range; The echo is matched with the wrong flash |
+| `phase-and-fmcw-ranging` | How far behind is the returning pattern?; A rough ruler picks the right mark on the fine one; Delay becomes a difference in frequency |
+| `light-on-the-way` | A beam lights a patch, not a point; Surfaces send light back in different ways; Echoes fade quickly with range |
+| `receivers-and-detection` | A threshold makes two kinds of mistake; Three ways to turn light into a signal; A weak echo crosses the line later |
+| `from-echo-to-returns` | Each layer leaves a bump; Keep the whole trace or only the peaks; Three separate questions about quality |
+| `multiple-and-full-waveform-returns` | The recorded trace is a sum; Close layers merge into one bump; Three points, one pulse |
+| `accuracy-precision-resolution` | Tight is not the same as right; Three different spacings; Agreeing strips can both be wrong |
+| `intensity-and-radiometric-calibration` | The same panel at two distances; The surface matters as well as the angle; A shared panel ties two passes together |
+| `how-scanners-sweep` | Height and angle give the reach; A feature can fall between two rows |
+| `mechanical-and-solid-state-scanners` | Moving parts draw different paths; Steering a beam with little or no movement; The zigzag leaves wide gaps at its turns |
+| `airborne-footprint-and-density` | How wide the strip and the beam patch are; Pulses shared over the ground covered; Where this flight falls |
+| `terrestrial-mobile-and-space` | Points spread out with distance; Each viewpoint has a blind side; Satellites sample lines, not whole areas |
+| `from-range-to-map-coordinates` | Three sets of axes; Two fixed facts about the installation; A late clock puts the point in the wrong place |
+| `direct-georeferencing` | From the aircraft to the ground, seen from above; One beam, two parts; Estimate the position between two records |
+| `statistics-for-error-budgets` | One shared offset and some scatter; Independent errors add like the sides of a triangle; About 95% lie within 1.96 standard deviations |
+| `boresight-and-strip-adjustment` | A small roll error tilts the strip; Fly the same ground in different directions; The pattern names the likely cause |
+| `error-budgets-and-uncertainty` | Squares show which error matters most; The same small angle, three times as far; A sideways shift looks like a height error |
+| `what-a-point-cloud-holds` | One point, two kinds of facts; Numbers need a starting point; Look for trouble before processing |
+| `point-records-and-las` | A stored whole number becomes a coordinate; The fields stored for one point; LAZ makes the file smaller without changing it |
+| `frames-and-rigid-transforms` | Order matters; One table for the turn and the shift; One spot, two heights |
+| `density-spacing-and-indexing` | Look only in the boxes that matter; Count pulses and points separately; A fixed count or a fixed size |
+| `why-clean-points` | Alone does not mean wrong; Thinning keeps one point for each box; The size of the look decides the answer |
+| `downsampling-and-outlier-filters` | Two filters disagree about one point; An average can land on nothing; Mark first, decide later |
+| `covariance-and-principal-directions` | The directions of most and least spread; Take away the average position; A line of points cannot fix a plane |
+| `normals-and-local-geometry` | Normals stand square to the surface; Three numbers describe the shape; Choose the neighbourhood with care |
+| `segmentation-and-classification` | Guess, count, keep the best; A thin bridge joins two objects; Shape alone does not give the name |
+| `aligning-overlapping-scans` | Two scans that share a corner; A straight wall lets a scan slide; Small errors add up along the route |
+| `icp-registration` | Pair, move, repeat; Find the turn after centring; Two ways to measure one gap |
+| `when-icp-fails` | Held one way, free the other; Downhill can lead to the wrong place; A spare target shows which fit is right |
+| `lidar-slam-and-loop-closure` | Recognising the start pulls the route back; Corners and flat stretches both help; A moving scanner bends straight walls |
+| `from-points-to-surfaces` | Two surfaces and the height between them; Two ways to fill the space between points; A change that never happened |
+| `ground-filtering` | Low, then high again; Drape a cloth over the upside-down points; One rule, two mistakes |
+| `dtm-dsm-and-chm` | Two estimates between two points; Grids must line up before subtracting; A blank is not a height of zero |
+| `meshes-and-reconstruction` | A height inside a triangle; One height per spot loses the underside; Smooth does not mean measured |
+| `handling-billions-of-points` | Read one tile at a time; Read a little more than you keep; Far points crowd together on the screen |
+| `compression-and-cloud-formats` | Fetch two chunks, not the whole file; Large steps spoil small shapes; Very fine steps run out of numbers |
+| `tiling-lod-and-web-rendering` | Distance shrinks the gap on the screen; Each level doubles the detail; Two ways to add detail |
+| `where-lidar-earns-its-keep` | Four questions, four measurements; Points must be closer than the feature; Keep the path back to the evidence |
+| `forestry-and-archaeology` | Take away the slope to see the bank; Cover is a count against a limit; Four things that look alike from above |
+| `coasts-and-bathymetry` | Light bends and slows in water; One pulse, two echoes; No bottom echo means no depth |
+| `infrastructure-surveying-and-robotics` | Take the doubt away from the clearance; Match the dates on ground that stays still; Old data on a moving cart |
+| `change-detection-and-uncertainty` | Is the change larger than the doubt?; Subtract the earlier surface from the later one; Measure change square to the surface |
 
 ## Labs
 
-All labs follow the incumbent Batch 11 contract and the Batch 15 additions summarised under *Visual direction handoff*: React state local and initialised from `labOptions`, PlotKit controls with unit-bearing formats, no animation loops, Home/End safe readouts, `<details>` data tables, 320 px layout using `.extra-lab` and `min-width: 0`, CSS tokens only. Each model is a pure module in `labs/` with Node tests. All computation is bounded by fixed point counts and iteration caps.
+The 12 first-release labs were rebuilt on the shared LabBench kit and eight were added. Models live in `labs/*-models.js`. They are pure and are tested in Node. Each lab opens on a picture that matches its prompt, hides a control that has no effect, and fits at 320 px.
 
-| ID | Title | Relationship | Controls | Lessons | Assumptions and limits |
-| --- | --- | --- | --- | --- | --- |
-| `ranging` | Ranging by time and phase | Range from delay; timing step to range step; ambiguity from PRF or modulation frequency; bias versus jitter | Method (pulsed, phase), true range, PRF or modulation frequency, timing jitter, timing bias | `pulsed-time-of-flight`, `phase-and-fmcw-ranging`, `accuracy-precision-resolution` | Vacuum speed of light; single hard target; seeded deterministic noise; ambiguity folds range |
-| `signal` | Echo strength and detection | Lidar equation with range, reflectance, aperture and extinction; threshold against noise | Range, reflectance, extinction, aperture diameter, threshold | `light-on-the-way`, `receivers-and-detection` | Extended Lambertian target filling the footprint; normal incidence default; Gaussian noise approximation |
-| `returns` | Waveform and returns | Separability of targets versus pulse width; threshold-based return extraction | Pulse width, understorey height, detection threshold, dead time | `multiple-and-full-waveform-returns` | Sum of Gaussian echoes from canopy, understorey and ground; noiseless; peak detection on a 0.1 ns grid |
-| `footprint` | Scan pattern, footprint and density | Swath, spacing, density and footprint from altitude, angle, PRF, speed and scan rate; pattern shape | Pattern, altitude, scan angle, PRF, speed, scan rate, divergence, platform preset; readouts include the off-nadir footprint ellipse \(R\gamma \times R\gamma/\cos\theta\) on flat ground | `mechanical-and-solid-state-scanners`, `airborne-footprint-and-density`, `terrestrial-mobile-and-space`, `infrastructure-surveying-and-robotics` | Flat ground; constant speed; no attitude change; all pulses return |
-| `uncertainty` | Georeferencing error budget | Contribution of range, angle, attitude, boresight and GNSS errors to horizontal and vertical error | Altitude, scan angle, range noise, attitude noise, boresight roll, GNSS vertical | `boresight-and-strip-adjustment`, `error-budgets-and-uncertainty` | Independent normal errors; first-order (small-angle) propagation; flat ground |
-| `cloud3d` | Rotatable Wren Hollow point cloud | 3D structure, classes, normals, slices and transformation | Yaw, pitch, colour mode, slice height, point budget, transform | `frames-and-rigid-transforms`, `normals-and-local-geometry`, `segmentation-and-classification`, `meshes-and-reconstruction`, `forestry-and-archaeology` | Deterministic synthetic scene of at most 200 points; orthographic SVG projection with painter's sort, ENU axis triad and 10 m scale bar |
-| `filters` | Downsampling and outlier removal | Voxel size and SOR/radius parameters versus retained, removed and wrongly removed points | Voxel size, SOR neighbours k, SOR multiplier, radius, minimum neighbours, method | `density-spacing-and-indexing`, `downsampling-and-outlier-filters` | Synthetic 2D cross-section with labelled true outliers; brute-force neighbours bounded to 400 points |
-| `icp` | ICP alignment and failure | Convergence from an initial offset; local minima; point-to-point versus point-to-plane; trimming | Scene (room, corridor), initial rotation, initial shift, method, rejection distance, iteration | `icp-registration`, `when-icp-fails` | 2D rigid transform; nearest neighbours by brute force; at most 20 iterations |
-| `slam` | Drift and loop closure | Heading bias accumulation and linear loop-closure redistribution | Steps, heading bias per step, translation scale error, loop closure on/off | `lidar-slam-and-loop-closure` | 2D square loop; deterministic errors; closure spreads the end error in proportion to path length (a stand-in for pose-graph optimisation) |
-| `terrain` | Ground filter and terrain profile | Window and slope thresholds versus type I and II errors; gridding | Window, slope threshold, elevation threshold, cell size | `ground-filtering`, `dtm-dsm-and-chm` | 1D profile through Wren Hollow; simple progressive morphological filter in the spirit of SMRF |
-| `tiles` | Quantisation and level of detail | Scale factor versus error and integer range; octree level versus spacing and screen-space error | Scale factor, extent, octree level, viewing distance, screen height, field of view | `compression-and-cloud-formats`, `tiling-lod-and-web-rendering` | Uniform quantisation; octree spacing halves per level; perspective SSE formula |
-| `change` | DEM of difference and level of detection | Threshold from propagated uncertainty versus detected change area | σ epoch 1, σ epoch 2, confidence factor, true erosion depth | `change-detection-and-uncertainty` | Synthetic 1D difference profile; independent errors; seeded noise |
+| Lab ID | Title | What the drawing shows | Controls | Lessons | Opens on | Model and limits |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ranging` | Measure a distance with light | A flash going out and back, a fine wave with several possible distances, or a sweep whose beat gives the distance | Method, distance, flash rate and moment, or wave and phase noise, or sweep width and a second surface | `pulsed-time-of-flight`, `phase-and-fmcw-ranging` | 600 m at 200 kHz, or 51.5 m at 30 MHz | Vacuum speed of light. The slow wave is fixed at 1 MHz. Seeded phase noise. |
+| `repeats` | Bias and scatter in repeated readings | Forty readings of one wall, and a right-angled triangle that joins bias and scatter into one error | Clock offset, random timing error, clock step | `accuracy-precision-resolution` | 200 ps late, 60 ps random | Independent bell-shaped timing errors from one seed. |
+| `signal` | Is there an echo? | The echo fading with distance, and the bells of noise and echo on either side of the threshold | Distance, reflected light, haze, threshold | `light-on-the-way`, `receivers-and-detection` | 500 m or 800 m, 30% reflected, 0.2 per km | Matt surface that fills the beam, 30 W peak, 8 cm lens, 2 nW noise. |
+| `returns` | One flash, several returns | A tree beside its echo record on one height scale, with the times when the receiver rests | Flash length, undergrowth height, threshold, rest | `multiple-and-full-waveform-returns` | 4 ns flash, undergrowth at 4 m | Three thin layers with fixed strengths, no noise. |
+| `intensity` | Compare echo strength between passes | Echo strength of three surfaces before and after correction for distance and angle | Distance, angle, two corrections | `intensity-and-radiometric-calibration` | Second pass at 200 m, no correction | Matt surfaces, no haze. Wetting cuts the echo to 40%, a teaching value. |
+| `footprint` | Where the pulses land | The strip from behind and two close-ups of the pulses, drawn as large as their patches of light | Carrier, mirror, height or distance, speed, scan angle | `mechanical-and-solid-state-scanners`, `airborne-footprint-and-density`, `terrestrial-mobile-and-space`, `infrastructure-surveying-and-robotics` | Aircraft 1200 m up at 60 m/s, a drone at 80 m, or a vehicle 20 m from a wall | Flat ground, steady speed, every pulse returns. |
+| `georeference` | Put one return on the map | Where the beam really lands and where the software puts the point | Scan angle, roll, use of the measured roll, clock delay | `direct-georeferencing` | 20° scan and 6° roll that the software ignores | Level nose, flat ground, 120 m up at 60 m/s, no lever arm. |
+| `uncertainty` | Tilt and scatter across a strip | A roll error tilts the strip while random errors widen a band, with the share of each part | Height, scan angle, roll error, range, pointing and position errors | `boresight-and-strip-adjustment`, `error-budgets-and-uncertainty` | 1000 m, 20°, 2 cm, 0.2 mrad and 3 cm | Small independent errors on flat ground. |
+| `cloud3d` | Walk around the Wren Hollow cloud | A rotatable cloud, a strip cut out of it, and the record of one point | Colour, two view angles, strip, points shown, point to read | `point-records-and-las`, `forestry-and-archaeology` | 1003 points, strip at 30 m north | Made-up scene, straight projection. |
+| `frames` | Turn and shift between frames | A wall turned and shifted in either order, beside the 4 × 4 table that does both | Order, turn, two shifts | `frames-and-rigid-transforms` | 90°, 10 m east, 20 m north | Turns about the vertical axis only. |
+| `filters` | Clean and thin a wall scan | Which points a filter flags, beside the number it uses for each point | Method, point, and the settings of that method | `density-spacing-and-indexing`, `downsampling-and-outlier-filters` | Radius 0.5 m with 4 neighbours, or 1.0 spread | Made-up section with 14 planted strays. |
+| `normals` | Which way does the surface face? | The spread of the points in a circle, its normal, and the tilt found at every point | Position, radius, height noise | `normals-and-local-geometry` | 6 m, radius 0.3 m, noise 5 cm | A 2D section, so a line takes the place of a plane. |
+| `patches` | Find the ground by guessing lines | Each random try with its band, and the best count so far | Tries, width of the band | `segmentation-and-classification` | First try, 0.10 m | A 2D section with 40 ground points of 70 and seeded picks. |
+| `icp` | Step through a scan match | Pairs between two scans, round by round, beside the true error | Round, place, way to measure a gap, wrong turn, wrong shift | `icp-registration`, `when-icp-fails` | Corner with −8° and 0.6 m, or two parallel walls with a 2 m shift | 2D, nearest pairs, at most 20 rounds. |
+| `slam` | Drift and a return to the start | A square route that fails to close, and what each correction leaves | Turn error, length error, correction | `lidar-slam-and-loop-closure` | 0.10° and 1.0% in every 2 m step | The same error in every step, shared out evenly in place of a pose graph. |
+| `terrain` | Find the ground under the plants | Points kept or thrown out, and the grid made from what is left | Widest bump, height, slope, second picture, grid square | `ground-filtering`, `dtm-dsm-and-chm` | 5 m, 0.30 m and 0.10 m per m on a 1 m grid | One strip with a simplified form of a published filter. |
+| `mesh` | Join points into triangles | Triangles stretched over a gorge that the scanner never saw, on the map and in section | Longest side, position of the section | `meshes-and-reconstruction` | 20 m, 12 m north | Made-up gorge, one height at each spot. |
+| `tiles` | Steps in a file and detail on a screen | A bank stored in whole steps, or neighbouring points landing on pixels | Step and survey width, or level and distance | `compression-and-cloud-formats`, `tiling-lod-and-web-rendering` | 10 cm over 20 km, or level 3 at 400 m | 32-bit counts, 800 pixels tall with a 60° view. |
+| `water` | Depth from two echoes | The bent beam, the place where uncorrected software puts the bed, and the bed echo fading | Depth, light lost in each metre, angle | `coasts-and-bathymetry` | 5 m deep, 14% lost in each metre, 20° | Flat surface, even loss, index 1.33. The noise and the glow of the water are teaching values. |
+| `change` | Real change or survey error? | Measured change against the band that error alone could make, and a count of right and wrong verdicts | Two scatters, wash-out depth, confidence | `change-detection-and-uncertainty` | 5 cm and 8 cm, 30 cm deep, 95% | Independent errors in 40 squares from one seed. |
 
 ## Visual direction handoff
 
-Gemini's [Batch 15 visual and lab specification](batch-15/visual-design.md#2-course-1--lidar-engineering--point-cloud-processing) (design `15970f96`, integrated `0b7a720d`) arrived after this plan's first draft. This course carries over its shared rules: theme roles from §1.1 (ground `--chart-secondary` triangles, vegetation `--chart-violet` circles, building `--chart-blue` squares, noise `--chart-rose` ×, water `--chart-cyan`), non-colour encoding with LAS class text tags, native deterministic controls with Home/End-safe readouts, bounded rendering (ICP ≤ 20 iterations, 3D SVG ≤ 200 points with azimuth and elevation sliders, slice and axis triad), a frame and datum badge in each spatial lab, and `<details>` exact-data tables using `revealFocusedTable` and `scrollHorizontally`.
+Gemini's [Batch 15 visual and lab specification](batch-15/visual-design.md#2-course-1--lidar-engineering--point-cloud-processing) (design `15970f96`, integrated `0b7a720d`) arrived after this plan's first draft. This course carries over its shared rules: theme roles from §1.1 (ground `--chart-secondary` triangles, vegetation `--chart-violet` circles, building `--chart-blue` squares, noise `--chart-rose` ×, water `--chart-cyan`), non-colour encoding with LAS class text tags, native deterministic controls with Home/End-safe readouts, bounded rendering (ICP ≤ 20 iterations, 3D SVG ≤ 200 points with azimuth and elevation sliders, slice and axis triad), a frame and datum badge in each spatial lab, and exact values. The December 2026 rebuild moved those values from data tables into labels and the result list, and raised the 3D cloud to 1003 points.
 
 Its proposed four labs map onto this curriculum as follows. The finer split keeps each lab's relationship single and lets each lesson open the view it needs.
 
@@ -393,6 +431,7 @@ Values not traceable to an inspected source are presented as synthetic case inpu
 | --- | --- | --- | --- | --- |
 | 2026-12-09 | Claude Opus 5.5 (author self-check) | Plan, all lessons, models | Self-check only | Author self-check completed. |
 | 2026-12-09 | Gemini, independent AI review | All registered lessons, figures, models and assessments | [Technical and instructional review](batch-15/reviews/lidar-and-sar.md) | Integration applied the findings. Human subject-matter approval is pending. |
+| 2026-12-24 | Claude (implementation) | Visual rebuild and progression pass, all 43 lessons | 128 drawings and 20 labs. Every lesson opens with an everyday picture and terms are defined at first use. | Independent review pending. |
 
 ## Future candidates
 

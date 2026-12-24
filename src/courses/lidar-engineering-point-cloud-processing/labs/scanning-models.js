@@ -31,19 +31,25 @@ export const scanPatterns = {
  * scanHz is the mirror frequency; an oscillating mirror draws two lines per cycle.
  * Palmer forward and backward arcs count as two sweeps. Spacings are equivalent mean values,
  * and density is pulses per square metre for one pass. The UI limits height, angles and speed to positive values.
+ * For a scanner that looks sideways at a wall, heightM is the distance to it and mountM the scanner's height above the road.
+ * The part of the fan below the foot of the wall then meets the road and leaves the strip.
  */
-export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag' }) {
+export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag', mountM = Infinity }) {
   if (![heightM, fullAngleDeg, prfHz, speedMs, scanHz].every(positive) || fullAngleDeg >= 180) return null;
-  const width = swathWidth(heightM, fullAngleDeg);
+  const half = fullAngleDeg / 2;
+  const low = Math.min(half, Math.atan(mountM / heightM) / DEG);
+  const share = (half + low) / fullAngleDeg;
+  const width = swathWidth(heightM, fullAngleDeg) / 2 + heightM * Math.tan(low * DEG);
   const linesPerSecond = scanHz * (scanPatterns[pattern]?.linesPerCycle ?? 1);
-  const pointsPerLine = prfHz / linesPerSecond;
+  const pointsPerLine = share * prfHz / linesPerSecond;
   const acrossSpacing = width / pointsPerLine;
   const alongSpacing = speedMs / linesPerSecond;
-  const density = prfHz / (width * speedMs);
+  const density = share * prfHz / (width * speedMs);
   return {
     width, linesPerSecond, pointsPerLine, acrossSpacing, alongSpacing, density,
     nominalSpacing: 1 / Math.sqrt(density),
-    edgeAlongGap: pattern === 'zigzag' ? 2 * alongSpacing : alongSpacing,
+    // The rings of a Palmer scanner cross each other at the edge, so no single gap describes them there.
+    edgeAlongGap: pattern === 'elliptical' ? null : pattern === 'zigzag' ? 2 * alongSpacing : alongSpacing,
   };
 }
 
@@ -77,6 +83,54 @@ export function patternPoints({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, p
     points.push([heightM * Math.tan(angle), along]);
   }
   return points;
+}
+
+/**
+ * Every pulse of one pass that lands in a small square of flat ground, in metres from its lower left corner.
+ * Each pattern crosses the square once or twice in a scan. Those crossings are found first, so that a small
+ * square under a wide swath stays cheap to work out.
+ */
+export function pulsesInWindow({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag', left, size }) {
+  const half = fullAngleDeg * DEG / 2;
+  const angleAt = x => Math.max(-half, Math.min(half, Math.atan(x / heightM)));
+  const [from, to] = [angleAt(left), angleAt(left + size)];
+  const rising = angle => (angle + half) / (2 * half);
+  const swing = angle => Math.acos(Math.max(-1, Math.min(1, angle / half))) / (2 * Math.PI);
+  const crossings = {
+    zigzag: [[rising(from) / 2, rising(to) / 2], [1 - rising(to) / 2, 1 - rising(from) / 2]],
+    parallel: [[rising(from), rising(to)]],
+    elliptical: [[swing(to), swing(from)], [1 - swing(from), 1 - swing(to)]],
+  }[pattern];
+  const angleOf = phase => {
+    if (pattern === 'zigzag') return half * (phase < 0.5 ? 4 * phase - 1 : 3 - 4 * phase);
+    return pattern === 'parallel' ? half * (2 * phase - 1) : half * Math.cos(2 * Math.PI * phase);
+  };
+  const reach = pattern === 'elliptical' ? heightM * Math.tan(half) * 0.35 : 0;
+  const points = [];
+  for (let scan = Math.floor(-reach / speedMs * scanHz) - 1; scan <= (size + reach) / speedMs * scanHz; scan++) {
+    for (const [start, end] of crossings) {
+      for (let pulse = Math.ceil((scan + start) / scanHz * prfHz); pulse <= (scan + end) / scanHz * prfHz; pulse++) {
+        const phase = pulse / prfHz * scanHz - scan;
+        const x = heightM * Math.tan(angleOf(phase)) - left;
+        const y = speedMs * pulse / prfHz + reach * Math.sin(2 * Math.PI * phase);
+        if (x >= 0 && x <= size && y >= 0 && y <= size) points.push([x, y]);
+      }
+    }
+  }
+  return points;
+}
+
+/**
+ * One return over flat ground from an aircraft at heightM, looking along its track. Angles are in degrees, positive to the right.
+ * The beam leaves at scan angle plus roll. The software may leave the roll out, and a late clock shifts the point along the track.
+ */
+export function placeReturn({ heightM, scanAngleDeg, rollDeg, useRoll = true, lagMs = 0, speedMs = 60 }) {
+  const angle = (scanAngleDeg + rollDeg) * DEG;
+  const range = heightM / Math.cos(angle);
+  const believed = useRoll ? angle : scanAngleDeg * DEG;
+  const truth = [heightM * Math.tan(angle), 0, 0];
+  const placed = [range * Math.sin(believed), speedMs * lagMs / 1000, heightM - range * Math.cos(believed)];
+  return { range, truth, placed, error: placed.map((value, k) => value - truth[k]) };
 }
 
 export const platformPresets = {
@@ -131,6 +185,15 @@ export function bathymetricDepth({ inWaterDelayNs, incidenceDeg, refractiveIndex
   const naiveSlant = speedOfLight * inWaterDelayNs * 1e-9 / 2;
   return { waterAngleDeg: waterAngle / DEG, slantPath, depth, naiveDepth: naiveSlant * Math.cos(incidenceDeg * DEG) };
 }
+
+/** Delay in nanoseconds between the surface and bottom echoes for a true depth, the inverse of bathymetricDepth. */
+export function bathymetricDelay({ depthM, incidenceDeg, refractiveIndex = 1.33, speedOfLight = 299792458 }) {
+  const waterAngle = Math.asin(Math.sin(incidenceDeg * DEG) / refractiveIndex);
+  return 2e9 * depthM / Math.cos(waterAngle) * refractiveIndex / speedOfLight;
+}
+
+/** Share of the light left after both trips through water with attenuation `lossPerM` (1/m) along the path. */
+export const waterLoss = (slantPathM, lossPerM) => Math.exp(-2 * lossPerM * slantPathM);
 
 /** Range normalisation of intensity to a reference range, with an optional Lambertian incidence correction. */
 export function normaliseIntensity(intensity, rangeM, referenceRangeM, incidenceDeg = 0) {

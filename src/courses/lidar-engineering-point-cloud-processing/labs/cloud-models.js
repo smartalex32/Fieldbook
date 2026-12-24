@@ -10,7 +10,7 @@ export const lasClasses = {
   3: { name: 'Low vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
   4: { name: 'Medium vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
   5: { name: 'High vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
-  6: { name: 'Building', tag: 'BLD', shape: 'square', tone: 'var(--chart-blue)' },
+  6: { name: 'Building', tag: 'BLD', shape: 'square', tone: 'var(--chart-axis)' },
   7: { name: 'Low noise', tag: 'NOISE', shape: 'cross', tone: 'var(--chart-rose)' },
   9: { name: 'Water', tag: 'WATER', shape: 'diamond', tone: 'var(--chart-cyan)' },
   18: { name: 'High noise', tag: 'NOISE', shape: 'cross', tone: 'var(--chart-rose)' },
@@ -27,26 +27,31 @@ export function wrenGround(x, y) {
 }
 
 /**
- * A 40 m × 40 m patch of Wren Hollow with at most 200 points.
+ * A 40 m × 40 m patch of Wren Hollow with `side` × `side` pulses. The default gives fewer than 200 points.
+ * In a denser patch fewer than half of the pulses that meet a crown also reach the ground.
  * Each point has x (east), y (north), z (up) in metres, a LAS class, a return number and the number of returns.
  */
-export function wrenScene(seed = 3) {
+export function wrenScene(seed = 3, side = 9) {
   const random = mulberry32(seed);
+  const step = 36 / (side - 1);
+  const jitter = 2 * step / 4.5;
   const points = [];
   const trees = [[30, 30, 19, 3.2], [12, 32, 22, 3.6], [34, 10, 16, 2.8]];
-  for (let i = 0; i < 9; i++) {
-    for (let j = 0; j < 9; j++) {
-      const x = 2 + i * 4.5 + (random() - 0.5) * 2;
-      const y = 2 + j * 4.5 + (random() - 0.5) * 2;
+  for (let i = 0; i < side; i++) {
+    for (let j = 0; j < side; j++) {
+      const x = 2 + i * step + (random() - 0.5) * jitter;
+      const y = 2 + j * step + (random() - 0.5) * jitter;
       const ground = wrenGround(x, y);
       const tree = trees.find(([tx, ty, , r]) => Math.hypot(x - tx, y - ty) < r);
       const water = Math.abs(x - 4 - 0.1 * y) < 1.0;
       if (tree) {
         const [tx, ty, height, r] = tree;
         const crown = height - 3 * (Math.hypot(x - tx, y - ty) / r) ** 2;
-        points.push({ x, y, z: ground + crown, cls: 5, ret: 1, of: 3 });
-        points.push({ x: x + 0.3, y, z: ground + crown * 0.45, cls: 5, ret: 2, of: 3 });
-        points.push({ x, y: y + 0.3, z: ground + 0.02 * normal(random), cls: 2, ret: 3, of: 3 });
+        const reaches = side === 9 || random() < 0.4;
+        const of = reaches ? 3 : 2;
+        points.push({ x, y, z: ground + crown, cls: 5, ret: 1, of });
+        points.push({ x: x + 0.3, y, z: ground + crown * 0.45, cls: 5, ret: 2, of });
+        if (reaches) points.push({ x, y: y + 0.3, z: ground + 0.02 * normal(random), cls: 2, ret: 3, of });
       } else if (x > 26 && x < 32 && y > 16 && y < 22) {
         points.push({ x, y, z: ground + 3.1, cls: 6, ret: 1, of: 1 });
       } else {
@@ -59,7 +64,7 @@ export function wrenScene(seed = 3) {
   }
   points.push({ x: 18, y: 14, z: 48, cls: 18, ret: 1, of: 1 });
   points.push({ x: 9, y: 24, z: wrenGround(9, 24) - 4.5, cls: 7, ret: 1, of: 1 });
-  return points.slice(0, 200);
+  return points;
 }
 
 /**

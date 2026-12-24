@@ -80,7 +80,7 @@ const units = {
 
 export function notationKey(source) {
   return source.replace(/ϖ/g, '\\varpi').replace(/ℓ/g, '\\ell').normalize('NFKC')
-    .replace(/\\([a-zA-Z]+)\b\s*/g, (command, name) => greek[name]
+    .replace(/\\([a-zA-Z]+)\s*/g, (command, name) => greek[name]
       ?? ({ varepsilon: 'ϵ', vartheta: 'ϑ', varphi: 'φ', varrho: 'ϱ', varsigma: 'ς',
         prime: '′', ell: 'ℓ', imath: 'ı', jmath: 'ȷ' }[name]
       ?? (/^(?:math[a-z]+|text|operatorname|boldsymbol|bm)$/.test(name) ? '' : command.trim())))

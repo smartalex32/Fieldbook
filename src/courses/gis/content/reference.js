@@ -5,6 +5,8 @@ export const glossary = [
   [['Raster', 'rasters'], 'A regularly indexed grid of sampled or aggregated values.'],
   [['CRS', 'coordinate reference system'], 'A definition of how coordinates refer to positions through a datum, axes, units and any projection.'],
   [['Datum', 'datums'], 'A reference that anchors coordinates to the Earth through an adopted frame, surface or convention.'],
+  [['GNSS', 'global navigation satellite system'], 'A group of satellites whose signals let a receiver work out its position. GPS is one.'],
+  [['SRID', 'spatial reference identifier'], 'The number that a spatial database stores with a shape to name its coordinate reference system.'],
   [['Ellipsoid'], 'A smooth reference surface described by its equatorial radius and flattening.'],
   [['Geoid'], 'An equipotential surface of Earth’s gravity field that approximates global mean sea level.'],
   [['Orthometric height'], 'Height above a compatible geoid or vertical datum measured along the direction of gravity.'],

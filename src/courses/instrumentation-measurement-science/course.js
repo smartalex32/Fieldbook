@@ -72,6 +72,9 @@ export default {
     response: { title: 'Compare a pulse with its sensor response', Component: lazy(() => import('./labs/ResponseLab.jsx')) },
     sampling: { title: 'Compare a tone with its sampled record', Component: lazy(() => import('./labs/SamplingLab.jsx')) },
     distribution: { title: 'Compare readings with their means', Component: lazy(() => import('./labs/DistributionLab.jsx')) },
+    study: { title: 'Plan the order of a measurement study', Component: lazy(() => import('./labs/StudyLab.jsx')) },
+    conditioning: { title: 'Amplify and filter a small signal', Component: lazy(() => import('./labs/ConditioningLab.jsx')) },
+    'shared-shift': { title: 'Combine two readings with a shared error', Component: lazy(() => import('./labs/SharedShiftLab.jsx')) },
     budget: { title: 'Combine and expand uncertainty', Component: lazy(() => import('./labs/BudgetLab.jsx')) },
   },
 };

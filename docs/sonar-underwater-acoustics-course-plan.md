@@ -130,7 +130,7 @@ How sound travels, how its speed changes through the water column, and where its
 
 1. `sound-waves-in-water-introduction` *Explanation only.* "What does a hydrophone actually feel?" A hydrophone on the Kestrel Bay mooring records a passing workboat. Names pressure, particle motion, frequency and level in everyday words.
 2. `pressure-and-particle-motion` "Pressure and particle motion." Opening problem: a 1 Pa pressure swing in water and in air. Concepts: acoustic pressure on top of static pressure; particle velocity; characteristic impedance \(Z=\rho c\); plane-wave intensity \(I=p_{\mathrm{rms}}^2/(\rho c)\). First-use terms: acoustic pressure, particle velocity, characteristic impedance, intensity, plane wave. Prerequisite: introduction. Figure: compressions and rarefactions with pressure and particle-velocity traces.
-3. `frequency-wavelength-and-phase` "Frequency, wavelength and phase." Opening: why a 12 kHz and a 200 kHz echo sounder see different detail. Concepts: \(\lambda=c/f\); period and phase; phase difference across two hydrophones. Terms: wavelength, phase, wavenumber. Figure: two hydrophones and a phase lag. Preparation from `pressure-and-particle-motion`.
+3. `frequency-wavelength-and-phase` "Frequency, wavelength and phase." Opening: why a 12 kHz and a 200 kHz echo sounder see different detail. Concepts: \(\lambda=c/f\); period and phase; phase difference across two hydrophones. Terms: wavelength, phase, wavenumber. Figure: two hydrophones and a phase lag. **Lab `hydrophone-phase`.** Preparation from `pressure-and-particle-motion`.
 4. `underwater-decibels` "Decibels under water." Opening: a news article compares 180 dB in water with a jet engine in air. Concepts: level of a ratio; sound pressure level re 1 µPa; source level re 1 µPa·m; converting re 20 µPa; why equal levels are not equal intensities; adding incoherent levels. Terms: decibel, sound pressure level, reference value, source level, root-mean-square (RMS). Misconception question. Preparation from `pressure-and-particle-motion`.
 
 Unit assessment `sound-waves-review`: impedance, wavelength, decibel conversions.
@@ -161,7 +161,7 @@ How transducers send and receive sound, how sonar performance is budgeted, and h
 
 1. `transducers-and-sonar-equations-introduction` *Explanation only.* A replacement receiver changes the recorded voltage. Introduces a projector, hydrophone, calibration and directional arrays.
 2. `transducers-hydrophones-and-calibration` "Transducers, hydrophones and calibration." Concepts: piezoelectric conversion; receive sensitivity in dB re 1 V/µPa; transmit response; comparison calibration and reciprocity; dynamic range and clipping. Preparation from `transducers-and-sonar-equations-introduction`.
-3. `beams-and-arrays` "Beams and arrays." Concepts: aperture in wavelengths sets beamwidth; uniform line array half-power width \(\approx 0.886\lambda/L\); side lobes and shading; directivity index; footprint \(2z\tan(\beta/2)\). Figure: beam pattern and footprint. Preparation from `frequency-wavelength-and-phase` and `transducers-hydrophones-and-calibration`.
+3. `beams-and-arrays` "Beams and arrays." Concepts: aperture in wavelengths sets beamwidth; uniform line array half-power width \(\approx 0.886\lambda/L\); side lobes and shading; directivity index; footprint \(2z\tan(\beta/2)\). Figure: beam pattern and footprint. **Lab `beam-pattern`.** Preparation from `frequency-wavelength-and-phase` and `transducers-hydrophones-and-calibration`.
 4. `passive-and-active-sonar-equations` "Passive and active sonar equations." Concepts: passive \(SE = SL - TL - (NL - DI) - DT\); active noise-limited \(SE = SL - 2TL + TS - (NL - DI) - DT\); target strength; reverberation-limited case. **Lab `propagation-loss` (sonar budget option).** Preparation from `scattering-reverberation-and-noise` and `beams-and-arrays`.
 
 Unit assessment `sonar-equation-review`.
@@ -184,7 +184,7 @@ How acoustic systems map the seafloor, measure currents and positions, and suppo
 1. `seafloor-mapping-systems-introduction` *Explanation only.* The crew needs a channel cross section and a wreck image. Introduces line sounding, swath and side-scan products.
 2. `single-beam-echo-sounding` "Single-beam echo sounding." Concepts: draft and transducer depth; footprint and the shoalest return; dual frequency in soft sediment; bar check and sound speed. **Lab `echo-reconstruction` (sounder option).** Preparation from `seafloor-mapping-systems-introduction`.
 3. `multibeam-swath-geometry` "Multibeam swath geometry." Concepts: swath width \(2z\tan\phi_{\max}\); across-track spacing; beam steering and the surface sound speed; refraction artefacts. **Lab `swath-refraction`.** Preparation from `refraction-through-layers` and `single-beam-echo-sounding`.
-4. `side-scan-imaging-and-backscatter` "Side-scan imaging and backscatter." Concepts: slant and ground range; shadow height \(h = H L_s / x_e\); resolution; backscatter and seabed classification; synthetic aperture named. Figure: side-scan geometry. Preparation from `reflection-and-transmission` and `multibeam-swath-geometry`.
+4. `side-scan-imaging-and-backscatter` "Side-scan imaging and backscatter." Concepts: slant and ground range; shadow height \(h = H L_s / x_e\); resolution; backscatter and seabed classification; synthetic aperture named. Figure: side-scan geometry. **Lab `side-scan-shadow`.** Preparation from `reflection-and-transmission` and `multibeam-swath-geometry`.
 
 Unit assessment `mapping-review`.
 
@@ -200,7 +200,7 @@ Unit assessment `platforms-review`.
 **Unit 8 · Corrections and uncertainty (`corrections-and-uncertainty`)**
 
 1. `corrections-and-uncertainty-introduction` *Explanation only.* Two passes see different depths as the vessel and tide move. Introduces reduction to chart datum, uncertainty and crosslines.
-2. `reducing-soundings-to-a-datum` "Reducing soundings to a datum." Concepts: from travel time to depth below transducer; draft, settlement and squat; heave, roll and pitch; water level and chart datum; timing and patch test. Figure: vertical reduction chain. Preparation from `corrections-and-uncertainty-introduction`.
+2. `reducing-soundings-to-a-datum` "Reducing soundings to a datum." Concepts: from travel time to depth below transducer; draft, settlement and squat; heave, roll and pitch; water level and chart datum; timing and patch test. Figure: vertical reduction chain. **Lab `datum-reduction`.** Preparation from `corrections-and-uncertainty-introduction`.
 3. `uncertainty-and-survey-standards` "Uncertainty and survey standards." Concepts: 1σ components combined in quadrature; 95% with 1.96 (1D) and 2.45 (2D); S-44 TVU \(\sqrt{a^2+(bd)^2}\) and orders. **Lab `tvu-budget`.** Preparation from `reducing-soundings-to-a-datum`.
 4. `from-soundings-to-bathymetry` "From soundings to a bathymetric surface." Concepts: cleaning non-bathymetric points; gridding and resolution; crosslines; metadata, frames and deliverables. Preparation from `uncertainty-and-survey-standards`.
 
@@ -219,23 +219,66 @@ Unit assessment `applications-review`.
 
 ## Labs
 
-All lab models live in `src/courses/sonar-underwater-acoustics/labs/models.js`, are pure and deterministic, and are tested in Node. Each lab shows its assumptions in a `labModelNote` and in the lab panel, uses native range and select controls with units, and fits at 320 px.
+The nine first-release labs were rebuilt on the shared LabBench kit and four were added. Models live in `labs/models.js`, `labs/array-model.js` and `labs/side-scan-model.js`. They are pure and are tested in Node. Each lab opens on a picture that matches its prompt, hides a control that has no effect, and fits at 320 px.
 
-| Lab ID | Title | Relationship shown | Controls | Lessons | Model and limits |
-| --- | --- | --- | --- | --- | --- |
-| `ts-profile` | Temperature, salinity and sound speed | Sound speed profile from a T–S profile; depth error from a wrong mean speed | Surface temperature, bottom temperature, thermocline depth, surface salinity (plume), water depth | `temperature-salinity-and-sound-speed` | Mackenzie (1981), valid 2–30 °C, 25–40, 0–8000 m. Smooth tanh profiles. No latitude or pressure correction beyond Mackenzie depth terms. |
-| `ray-paths` | Rays through a layered profile | Snell refraction, turning points, shadow zones | Constant, well-mixed, summer, duct and deep-channel profiles, grazing-angle spread, source depth and eligible temperature adjustments | `refraction-through-layers`, `ducts-channels-and-shadow-zones` | Continuous-depth sound speed with a bounded fourth-order integration and specular reflections. Hatching marks far-range cells unvisited by a 61-ray fan before bottom reflection. Diffraction and along-range changes are omitted. |
-| `boundary-reflection` | Reflection at the seabed | Rayleigh reflection versus grazing angle and impedance; critical angle | Seabed type (mud, sand, gravel, rock), grazing angle, frequency-independent | `reflection-and-transmission` | Two fluid half-spaces, plane wave, no shear or attenuation in the seabed. Representative sediment values stated as illustrative. |
-| `propagation-loss` | Propagation loss and sonar budget | TL from spreading plus absorption; detection margin from passive or active budget | Frequency, range, spreading law, temperature, mode (passive/active), source level, noise level, directivity, target strength, detection threshold | `spreading-and-absorption`, `passive-and-active-sonar-equations` | Ainslie and McColm (1998) absorption, spherical to a transition range then cylindrical, noise-limited budget. No boundary loss, reverberation or multipath. |
-| `echo-reconstruction` | Echo reconstruction | Pulse length and SNR versus range resolution; threshold versus matched filter; sound speed error to depth error | True depth, pulse length, noise level, pick method, assumed speed and fish school on/off | `echo-timing-and-range-resolution`, `single-beam-echo-sounding` | Deterministic envelope samples, rectangular pulse, seeded noise, single bottom and one school. No beam footprint or slope. A 6000-sample cap flags a clipped bottom pulse as unavailable. |
-| `spectrogram` | Hydrophone spectrogram | Time–frequency trade-off, band-pass filtering, in-band SNR | Window duration, display band, noise, time slice and scene. Doppler scenes use carrier and closing or along-track speed. | `spectra-spectrograms-and-filters`, `correlation-doppler-and-multipath`, `listening-to-marine-life` | Four-second synthetic record, Hann window, 50% overlap and seeded noise. Listening samples at 4 kHz. Mixed-down active returns sample at 16 kHz. |
-| `current-profile` | ADCP current profile | Beam Doppler to velocity; two-beam solution; error velocity | Surface current, near-bed current, current direction, beam angle, inhomogeneity | `adcp-current-profiling` | Four-beam Janus, horizontally uniform flow at each depth unless inhomogeneity is set, 600 kHz, 1 m cells, 1500 m/s. No compass or tilt error. |
-| `swath-refraction` | Multibeam refraction artefact | Wrong sound speed profile bends outer beams into a smile or frown | Profile and processing assumptions, speed bias, angle, depth, source level and survey order | `multibeam-swath-geometry`, `reducing-soundings-to-a-datum` | Straight segments within sampled layers, plus a constant-speed case with steering and timing bias. A ray that misses the bed leaves no sounding. The screen uses true depth as a proxy for reduced depth. |
-| `tvu-budget` | Vertical uncertainty budget | Quadrature sum versus S-44 allowable TVU | Depth, sound speed, heave, water level, draft, detection uncertainties | `uncertainty-and-survey-standards` | Independent, normally distributed components at one standard deviation with a coverage factor of 1.96. Compares the vertical term to S-44 Edition 6.2.0. |
+| Lab ID | Title | What the drawing shows | Controls | Lessons | Opens on | Model and limits |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ts-profile` | Build a sound-speed cast | A warmer or saltier layer changes the speed curve, and the average speed changes the depth read from one echo | Surface and bottom temperature, thermocline depth, surface salinity | `temperature-salinity-and-sound-speed` | 16 °C over 9 °C, thermocline at 15 m, salinity 31 | Mackenzie (1981) at every metre of a 40 m cast. Depth error drawn eight times too large. |
+| `ray-paths` | Trace rays through a profile | Rays bend towards slower water, turn, bounce and leave shaded blocks that the chosen fan misses | Water, source depth, steepest ray, surface temperature | `refraction-through-layers`, `ducts-channels-and-shadow-zones` | Summer thermocline with the source at 5 m, or surface duct with the source at 20 m, rays within ±5° | Fourth-order integration through a continuous profile with mirror bounces. The shadow check uses 61 rays. No diffraction or change along the path. |
+| `boundary-reflection` | Reflect sound at an interface | How much pressure turns back, the limiting angle, and an upside-down echo from air | Material beyond the water, angle from level | `reflection-and-transmission` | Fine sand at 50° | Two ideal fluids and a flat wave. No shear or loss in the bed. Sediment values are illustrative. |
+| `propagation-loss` | Follow a sound as it grows weaker | Spreading and heat along the path, then the level left after each step of a passive or active sonar budget | Frequency, distance, temperature and room to spread, or source level, target strength, noise and listening gain | `spreading-and-absorption`, `passive-and-active-sonar-equations` | 10 kHz at 1000 m, with a 210 dB source in the budget | Ainslie and McColm (1998) absorption. The trapped layer spreads in every direction to 100 m and sideways after that. The required margin is fixed at 10 dB. No reverberation. |
+| `echo-reconstruction` | Choose an echo and reconstruct depth | Which peak in a noisy record is taken for the bed, and what the assumed speed does to the depth | Picking method, depth, noise, fish, pulse length, assumed speed | `echo-timing-and-range-resolution`, `single-beam-echo-sounding` | 20 m deep, noise 8%, fish present, best fit or first threshold crossing | Seeded noise, rectangular pulse, one bed and one school. The first 2 ms are ignored. |
+| `spectrogram` | Inspect a spectrogram | A short window shows when, a long window shows which pitch, and motion moves a line | Recording, window, moment, noise, band edges or speed | `spectra-spectrograms-and-filters`, `correlation-doppler-and-multipath`, `listening-to-marine-life` | 128 ms window, noise 30%, band 20 to 850 Hz | Four-second synthetic record, Hann window, half overlap. Each picture row shows the strongest frequency bin it covers. |
+| `hydrophone-phase` | Compare two hydrophones | A gap in the water becomes a delay in the record, and whole cycles of the delay cannot be seen | Frequency, moment in the cycle, gap | `frequency-wavelength-and-phase` | 12 kHz and 31.25 mm, a quarter of a wave | One steady tone along the line of the hydrophones at 1500 m/s, no noise. |
+| `beam-pattern` | Shape and steer a beam | Delayed element signals add up in one direction and cancel in others | Direction of the wave, steering, elements, shading | `beams-and-arrays` | Eight elements, wave and array both at 0° | Equal elements half a wavelength apart and a far source. |
+| `current-profile` | Resolve a current profile | Each tilted beam feels part of the current, and two beams give speed and direction back | Surface and near-bed speed, direction, change from west to east, beam tilt, depth cell | `adcp-current-profiling` | 0.8 m/s falling to 0 towards 60°, tilt 20°, 10 m below the head | Four beams at 600 kHz on a level fixed head. |
+| `swath-refraction` | Reconstruct a swath | A wrong speed bends a flat bed into a smile or a frown on the map | What is wrong, real water, speed error, depth, edge beam | `multibeam-swath-geometry` | Speed 14 m/s too high, 20 m deep, edges at 55° | Straight segments in sampled layers. Height errors are enlarged by the factor in the caption. |
+| `side-scan-shadow` | Cast an acoustic shadow | The ray over the top of a wreck decides the length of the shadow on the bed and in the image | Towfish height, distance, wreck height | `side-scan-imaging-and-backscatter` | The worked example: 12 m, 18 m and 3 m, shadow 6 m | Flat bed, straight rays and a thin upright wreck. The speckle is invented. |
+| `datum-reduction` | Reduce a sounding to chart datum | Each correction moves the charted bed, and leaving one out shows as an error | Correction to forget, water level, heave, draft, squat | `reducing-soundings-to-a-datum` | The worked example: echo 19.50 m, chart depth 19.70 m | Level boat, flat bed and a known sound speed. The upper water is to scale. |
+| `tvu-budget` | Compare vertical uncertainty with an allowance | Squared shares of the doubt, and the 95% value against the two limits | Depth and the doubt in sound speed, picking, heave, water level and draft | `uncertainty-and-survey-standards` | 20 m, together 0.085 m | Independent errors at one standard deviation, factor 1.96, compared with S-44 Edition 6.2.0. |
 
 ## Static figures
 
-Drawn once in `Illustration.jsx` with `StaticFigure`, theme tokens only, accent for outgoing sound and the green (`--chart-secondary`) token for returns. Planned: pressure and particle motion; two-hydrophone phase lag; decibel reference ladder; Kestrel Bay mooring; Snell layers; deep sound channel; spreading wavefronts; noise-source bands; passive and active level flow; line-array beam and footprint; multipath; multibeam fan; side-scan shadow; ADCP Janus beams; USBL and LBL geometry; and vertical reduction chain.
+All 107 drawings live in `figures/sound.jsx`, `figures/instruments.jsx`, `figures/mapping.jsx` and `figures/survey.jsx`, with captions in `content/diagrams.js`. Curves, rays, patterns and levels are computed from the lab models or from the numbers in the text.
+
+| Lesson | Drawings |
+| --- | --- |
+| `sound-waves-in-water-introduction` | A push that travels; Three ways to describe one sound |
+| `pressure-and-particle-motion` | Crowded water is high pressure; Sound is a small ripple on a large push; The same pressure moves air much more |
+| `frequency-wavelength-and-phase` | The second hydrophone is a quarter cycle behind; A higher frequency makes a shorter wave; A whole extra cycle leaves no trace; Detail costs reach |
+| `underwater-decibels` | One sound, two numbers; Ten times the pressure adds 20 dB; Source level is worked back to 1 m; Two equal boats add 3 dB |
+| `sound-speed-and-refraction-introduction` | The same time, two depths; A speed change bends the path |
+| `temperature-salinity-and-sound-speed` | One cast, three curves; What makes sound faster; Add the times, not the speeds |
+| `refraction-through-layers` | Two names for one direction; Why the wave turns; Too flat to enter; One triangle for each layer |
+| `ducts-channels-and-shadow-zones` | Rays swing about the slowest depth; A surface duct keeps shallow rays; A shadow is not silence |
+| `boundaries-and-losses-introduction` | Where the energy goes; An echo can be buried |
+| `reflection-and-transmission` | The contrast sets the echo; A flat ray cannot enter the sand |
+| `spreading-and-absorption` | The same power over four squares; Room to spread; High sounds turn to heat sooner; Heat takes a share, not a fixed amount |
+| `scattering-reverberation-and-noise` | Your own echoes fade, noise does not; Rough ground scatters; Who makes which noise; The gap is what counts |
+| `transducers-and-sonar-equations-introduction` | Voltage to sound and back; A row of elements makes a beam |
+| `transducers-hydrophones-and-calibration` | One block, two jobs; From the recorder back to the water; Swap one for the other; Flat tops cannot be repaired |
+| `beams-and-arrays` | Line them up, then add; Shading trades width for quiet sides; A beam lights up a patch; A beam shuts out side noise |
+| `passive-and-active-sonar-equations` | Follow the levels down; Listening pays once; A louder ping raises its own echoes |
+| `echoes-and-spectra-introduction` | The later echo comes from deeper down; Crests bunch ahead of the boat |
+| `echo-timing-and-range-resolution` | Half the time is the way down; Close echoes run together; Look for the shape you sent |
+| `spectra-spectrograms-and-filters` | Too few samples invent a tone; Sharp in time or sharp in pitch; Keep one band |
+| `correlation-doppler-and-multipath` | Three routes, three arrival times; A second peak is a second route; An echo is shifted twice |
+| `seafloor-mapping-systems-introduction` | Three ways to look at the bed; Three measurements make one point |
+| `single-beam-echo-sounding` | On a slope the nearest edge answers first; Start from the waterline; The pattern names the fault |
+| `multibeam-swath-geometry` | Equal angles, unequal gaps; A flat bed that curls at the edges |
+| `side-scan-imaging-and-backscatter` | A shadow measures height; The echo time gives the slanted side; What the wreck looks like; Many pings can act as one long array |
+| `currents-positioning-and-platforms-introduction` | Two beams, two shifts; A question and an answer |
+| `adcp-current-profiling` | Each beam feels only its share; One current for each depth cell; The beams must see the same water |
+| `acoustic-positioning` | Three distances meet at one place; Take off the waiting time; One small head finds a direction; A small angle becomes a large miss; Spread the beacons |
+| `acoustic-communication-and-robotics` | The answer takes its time; Give the echoes room; Error grows until the next fix |
+| `corrections-and-uncertainty-introduction` | The tide changes the raw depth; Measure some places twice |
+| `reducing-soundings-to-a-datum` | From an echo to a chart depth; A tilted boat points elsewhere; A late clock shows on a slope |
+| `uncertainty-and-survey-standards` | Independent errors partly cancel; Where 95 of 100 errors fall; Compare with the rule |
+| `from-soundings-to-bathymetry` | Not every point is seabed; An average hides the danger; Two passes that disagree |
+| `ocean-applications-introduction` | The question chooses the tool; Equal echoes, different ground |
+| `listening-to-marine-life` | Listen where the animal calls; Noise shrinks the listening area |
+| `fisheries-and-water-column-acoustics` | Divide by one fish; Average power, not decibels; Check with a known ball; The pattern across frequencies is a clue |
+| `archaeology-and-infrastructure-surveys` | Look from both sides; Three states of one cable; Mark where you could not look |
 
 ## Technical verification register
 
@@ -311,9 +354,9 @@ Each witness below is reproduced by `test/sonar-underwater-acoustics.test.js`.
 
 ## Visual direction
 
-The course uses the Batch 15 roles for outgoing paths, returns, limits and errors. Text, dash patterns, markers and inspectable tables support the same distinctions. The 410-unit diagrams use the shared expandable `StaticFigure`, and the plots use responsive PlotKit axes and the specified sequential spectrogram palette.
+The course uses the Batch 15 roles for outgoing paths, returns, limits and errors. Text, dash patterns, markers and labels support the same distinctions. The meaning of each colour is recorded in `figures/parts.jsx`: blue for the water, orange for sound on its way out, green for echoes and records, violet for values that were worked out, red for noise and errors, and amber for limits. The 400-unit diagrams use the shared expandable `StaticFigure`, and the labs use the shared LabBench drawings and the sequential spectrogram palette.
 
-The nine lesson-level panels implement the four visual-design lab families. The ray fan follows smooth speed profiles through launch, turning and specular reflections. The swath reconstruction uses straight segments in sampled constant-speed layers so travel time can be mapped back to depth. The spreading panel uses Ainslie–McColm in place of the proposed Thorp baseline. At 10 °C, salinity 35, pH 8 and zero gauge depth, the model gives about 0.061, 0.987 and 15.71 dB/km at 1, 10 and 50 kHz respectively. The swath panel compares isolated depth bias against the S-44 Edition 6.2.0 total vertical uncertainty allowance. It uses true water depth as the reduced-depth proxy, equivalent to setting chart datum at the still surface for this exercise. A separate lab applies the allowance to a combined vertical estimate.
+The ray fan follows smooth speed profiles through launch, turning and specular reflections. The swath reconstruction uses straight segments in sampled constant-speed layers so travel time can be mapped back to depth. The spreading panel uses Ainslie–McColm in place of the proposed Thorp baseline. At 10 °C, salinity 35, pH 8 and zero gauge depth, the model gives about 0.061, 0.987 and 15.71 dB/km at 1, 10 and 50 kHz respectively. The swath panel compares isolated depth bias against the S-44 Edition 6.2.0 total vertical uncertainty allowance. It uses true water depth as the reduced-depth proxy, equivalent to setting chart datum at the still surface for this exercise. A separate lab applies the allowance to a combined vertical estimate.
 
 ## Future candidates
 
@@ -339,6 +382,7 @@ The nine lesson-level panels implement the four visual-design lab families. The 
 | 9 December 2026 | Claude (author) | Plan, coverage map and verification register | Draft. Independent technical and instructional reviews are owned by integration. |
 | 9 December 2026 | Codex (implementation) | 36 lessons, nine unit reviews, capstone, 16 diagrams and nine lab panels | Verified lesson order and preparation, worked and keyed answers, coverage destinations, equation parsing and lab witnesses. Applied the Batch 15 review corrections for turning beams, clipped echo windows, zero reflection, USBL range projection and S-44 terminology. |
 | 9 December 2026 | Gemini, independent AI review | All 36 lessons, 16 figures, nine labs and scored assessments | [Findings](batch-15/reviews/sonar.md) addressed in integration. Human subject-matter approval pending. |
+| 24 December 2026 | Claude (implementation) | Visual rebuild and progression pass, all 36 lessons | 107 drawings and 13 labs. Every lesson opens with an everyday picture and terms are defined at first use. Review pending. |
 
 ### Maintainability review
 
