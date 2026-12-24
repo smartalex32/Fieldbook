@@ -5,11 +5,10 @@ export function item(id, lessonId, prompt, choices, correct, explanation) {
 }
 
 /** Explanation-only unit opening: no questions, labs or scored checks. */
-export function introduction({ id, title, summary, preparation, concepts, sources, figure = false }) {
+export function introduction({ id, title, summary, preparation, concepts, sources, ...fields }) {
   return {
     id, title, summary, intro: true, minutes: 4, markdown: true,
-    illustration: figure,
-    ...(figure ? { figureAfter: concepts[0][0] } : {}),
+    ...fields,
     relevance: preparation,
     concepts: concepts.map(([heading, text]) => ({ title: heading, text })),
     questions: [],
@@ -18,12 +17,10 @@ export function introduction({ id, title, summary, preparation, concepts, source
 }
 
 /** Practice lesson with a worked example, transfer questions and one scored check. */
-export function lesson({ concepts, examples, practice, check, figureAfter, ...fields }) {
+export function lesson({ concepts, examples, practice, check, ...fields }) {
   return {
     minutes: 18,
     markdown: true,
-    illustration: Boolean(figureAfter),
-    ...(figureAfter ? { figureAfter } : {}),
     ...fields,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: examples.map(([title, text]) => ({ title, text })),

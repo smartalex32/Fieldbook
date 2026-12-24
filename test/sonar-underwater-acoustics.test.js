@@ -9,6 +9,7 @@ import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/sonar-underwater-acoustics/course.js';
+import { arrayResponse, elementTurns, elementWeights, highestSideLobe, mainLobe } from '../src/courses/sonar-underwater-acoustics/labs/array-model.js';
 import {
   AIR_TO_WATER_REFERENCE_SHIFT, absorptionCoefficient, adcpProfile, addLevels, bandwidthRangeResolution,
   beamFootprint, depthFromTravelTime, dopplerRecord, echoTrace, halfPowerBeamwidth, harmonicMeanSpeed,
@@ -19,6 +20,7 @@ import {
   sphereTargetStrength, swathReconstruction, tonalSnr, traceProfileRay, traceRay, transmissionLoss, tvuBudget, usblFix,
   wavelength, withinMackenzieRange,
 } from '../src/courses/sonar-underwater-acoustics/labs/models.js';
+import { returnStrength, sideScan } from '../src/courses/sonar-underwater-acoustics/labs/side-scan-model.js';
 
 const near = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' differs from ' + expected + ' by more than ' + tolerance);
@@ -332,4 +334,47 @@ test('independent Kestrel Bay capstone values and S-44 Table 1 screens', () => {
   near(maximumTvu('special', 20), 0.2915475947);
   near(maximumTvu('order1a', 20), 0.5635601121);
   near(maximumTvu('special', 10), 0.2610076627);
+});
+
+test('the array model matches the closed form for equal elements and keeps its shading trade', () => {
+  const array = { elements: 8, spacing: 0.5 };
+  for (const angleDeg of [3, 11, 25, 48, 80]) {
+    const x = Math.PI * 0.5 * Math.sin(angleDeg * Math.PI / 180);
+    near(arrayResponse({ ...array, angleDeg }), (Math.sin(8 * x) / (8 * Math.sin(x))) ** 2, 1e-12);
+    near(arrayResponse({ ...array, angleDeg }), arrayResponse({ ...array, angleDeg: -angleDeg }), 1e-12);
+  }
+  near(arrayResponse({ ...array, steerDeg: 25, angleDeg: 25 }), 1);
+  near(Math.sqrt(arrayResponse({ ...array, angleDeg: 25 })), 0.17, 0.01);
+  near(mainLobe(array).width, 12.9, 0.06);
+  near(mainLobe({ ...array, elements: 16 }).width, 6.4, 0.06);
+  near(highestSideLobe(array), -12.8, 0.05);
+  assert.ok(highestSideLobe({ ...array, shaded: true }) < -40 && mainLobe({ ...array, shaded: true }).width > mainLobe(array).width);
+  assert.equal(highestSideLobe({ elements: 2, spacing: 0.25 }), null);
+  const turns = elementTurns({ ...array, angleDeg: 30 });
+  near(turns[1] - turns[0], 0.25);
+  assert.deepEqual(elementWeights(3), [1, 1, 1]);
+});
+
+test('the side-scan section returns the object height from its shadow and leaves the shadow dark', () => {
+  const wreck = { altitude: 12, range: 18, height: 3 };
+  const section = sideScan(wreck);
+  near(section.shadowEnd, 24);
+  near(section.shadowLength, 6);
+  for (const altitude of [6, 12, 30]) for (const range of [5, 18, 35]) for (const height of [0.5, 3, 5]) {
+    const { shadowEnd, shadowLength, topSlant, baseSlant, endSlant } = sideScan({ altitude, range, height });
+    near(shadowHeight({ altitude, shadowEndGroundRange: shadowEnd, shadowLength }), height);
+    assert.ok(topSlant < baseSlant && baseSlant < endSlant);
+  }
+  assert.equal(sideScan({ altitude: 3, range: 18, height: 3 }).shadowLength, null);
+  assert.equal(returnStrength({ ...wreck, slant: 11 }), 0);
+  assert.equal(returnStrength({ ...wreck, slant: 21 }), 1);
+  assert.equal(returnStrength({ ...wreck, slant: 24 }), 0);
+  assert.ok(returnStrength({ ...wreck, slant: 24, present: false }) > 0 && returnStrength({ ...wreck, slant: 30 }) > 0);
+});
+
+test('a sounding built from a fixed bed reduces back to it whatever the boat and tide do', () => {
+  for (const water of [0, 0.85, 3]) for (const draft of [0.5, 2]) for (const heave of [-0.5, 0.1]) {
+    const echo = 19.7 + water - draft - 0.15 + heave;
+    near(reduceSounding({ measuredBelowTransducer: echo, staticDraft: draft, settlementSquat: 0.15, heaveUp: heave, waterLevelAboveDatum: water }), 19.7);
+  }
 });

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
-import { DataTable, Line, units } from './LabControls.jsx';
-import { adcpProfile, tvuBudget } from './models.js';
+import { Arrow, Bed, Break, c, ControlGroup, Curve, Drawing, FigurePlot, Guide, inUnit, Key, Lab, Label, Legend, Mark, Metrics, PlotStage, samples, Select, show, signed, Slider, Span, StagePair, tone } from './LabParts.jsx';
+import { adcpProfile, maximumTvu, reduceSounding, tvuBudget } from './models.js';
+
+const rad = Math.PI / 180;
 
 export function CurrentLab() {
   const [surfaceSpeed, setSurfaceSpeed] = useState(0.8);
@@ -10,41 +11,73 @@ export function CurrentLab() {
   const [beamAngleDeg, setBeamAngleDeg] = useState(20);
   const [shear, setShear] = useState(0);
   const [depth, setDepth] = useState(10);
-  const { cells, footprintSeparation } = adcpProfile({ surfaceSpeed, nearBedSpeed, directionDeg, beamAngleDeg, shear });
+  const { cells } = adcpProfile({ surfaceSpeed, nearBedSpeed, directionDeg, beamAngleDeg, shear });
   const row = cells.find(cell => cell.depth === depth);
-  const maxSpeed = Math.max(1, Math.ceil(Math.max(surfaceSpeed, nearBedSpeed)));
-  return <div className="extra-lab">
-    <div className="sonar-controls">
-      <Slider name="Surface current speed" min={0} max={2} step={0.05} value={surfaceSpeed} onChange={setSurfaceSpeed} format={units('m/s')} />
-      <Slider name="Near-bed current speed" min={0} max={2} step={0.05} value={nearBedSpeed} onChange={setNearBedSpeed} format={units('m/s')} />
-      <Slider name="Flow direction clockwise from north" min={0} max={360} step={5} value={directionDeg} onChange={setDirectionDeg} format={value => value + '°'} />
-      <Slider name="Beam tilt from vertical" min={10} max={35} value={beamAngleDeg} onChange={setBeamAngleDeg} format={value => value + '°'} />
-      <Slider name="Eastward speed gradient across beams" min={-0.08} max={0.08} step={0.01} value={shear} onChange={setShear} format={units('s⁻¹')} />
-      <Slider name="Inspect depth cell" min={2} max={18} value={depth} onChange={setDepth} format={units('m')} />
-    </div>
-    <Axes responsive label="Resolved eastward and northward velocities against depth below the head"
-      xLabel="Velocity component (m/s)" yLabel="Depth below head (m ↓)" xDomain={[-maxSpeed, maxSpeed]} yDomain={[20, 0]}
-      xTicks={[-maxSpeed, 0, maxSpeed]} yTicks={[0, 5, 10, 15, 20]}>
-      {(x, y) => <>
-        <Line rows={cells.map(cell => [cell.eastEstimate, cell.depth])} x={x} y={y} stroke={color.lime} />
-        <Line rows={cells.map(cell => [cell.northEstimate, cell.depth])} x={x} y={y} stroke={color.blue} dash="5 4" />
-        <line x1={x(-maxSpeed)} x2={x(maxSpeed)} y1={y(depth)} y2={y(depth)} stroke={color.amber} strokeDasharray="2 3" />
-      </>}
-    </Axes>
-    <Legend items={[[ 'East (solid)', color.lime ], [ 'North (dashed)', color.blue ], [ 'Inspected cell (dotted)', color.amber ]]} />
-    <Metrics items={[
-      ['Eastward velocity', fixed(row.eastEstimate, 3) + ' m/s'],
-      ['Northward velocity', fixed(row.northEstimate, 3) + ' m/s'],
-      ['Speed and bearing', fixed(row.speedEstimate, 3) + ' m/s · ' + (row.speedEstimate > 0 ? fixed(row.directionEstimate, 0) + '°' : 'No direction')],
-      ['Error velocity', fixed(row.errorVelocity, 3) + ' m/s'],
-      ['Beam separation at deepest cell', fixed(footprintSeparation, 1) + ' m'],
-    ]} />
-    <DataTable title="Inspect opposing beams in the selected cell" columns={['Beam direction', 'Away speed (m/s)', 'Doppler shift (Hz)']}
-      rows={['East', 'West', 'North', 'South'].map((beam, index) => [beam, fixed(row.beams[index], 3), fixed(row.doppler[index], 1)])} />
-    <DataTable title="Inspect resolved profile by depth" columns={['Depth (m)', 'East (m/s)', 'North (m/s)', 'Error (m/s)']}
-      rows={cells.map(cell => [cell.depth, fixed(cell.eastEstimate, 3), fixed(cell.northEstimate, 3), fixed(cell.errorVelocity, 3)])} />
-    <p className="lab-caption">Fixed level head, 600 kHz, 1500 m/s sound speed and 1 m depth cells. Radial speeds point away, Doppler shift is positive for closing, and flow direction is where the water goes. When the gradient is nonzero the beams sample different water.</p>
-  </div>;
+  const most = Math.max(1, Math.ceil(2 * Math.max(...cells.flatMap(cell => [Math.abs(cell.eastEstimate), Math.abs(cell.northEstimate)]))) / 2);
+  const pairs = [[1, row.beams[0], row.east + shear * depth * Math.tan(beamAngleDeg * rad)], [-1, row.beams[1], row.east - shear * depth * Math.tan(beamAngleDeg * rad)]];
+  const agree = Math.abs(row.errorVelocity) < 5e-4;
+  return <Lab caption="The section looks north, so east is on the right. Each beam feels only the part of the current that points along it. The compass shows the direction in which the water goes. The north and south beams are not drawn, but their readings are used.">
+    <StagePair>
+      <PlotStage formula="East and west beams" status={agree ? 'beam pairs agree' : 'beam pairs disagree'} tone={agree ? 'primary' : 'danger'}><Drawing height={280} maxWidth={440} label={`At ${depth} metres the east beam reads ${show(row.beams[0], 2)} and the west beam ${show(row.beams[1], 2)} metres per second away from the head.`}>{width => { const y = d => 34 + d * 10; const s = Math.min(10, (width / 2 - 62) / 14); const x = d => width / 2 + d * s; const at = side => x(side * depth * Math.tan(beamAngleDeg * rad)); const end = side => x(side * 20 * Math.tan(beamAngleDeg * rad)); const lean = side => { const [dx, dy] = [end(side) - width / 2, 200]; const n = Math.hypot(dx, dy); return [dx / n, dy / n]; }; return <>
+        <rect x="8" y={y(0)} width={width - 16} height="200" fill={tone.water} fillOpacity=".12" /><Bed points={[[8, y(20)], [width - 8, y(20)]]} base={y(20) + 12} />
+        <rect x="8" y={y(depth) - 5} width={width - 16} height="10" fill={tone.limit} fillOpacity=".22" />
+        {[-1, 1].map(side => <path key={side} d={`M${width / 2} ${y(0)}L${end(side)} ${y(20)}`} stroke={tone.sent} strokeWidth="2" strokeOpacity=".7" />)}
+        <rect x={width / 2 - 18} y={y(0) - 8} width="36" height="14" rx="4" fill="var(--plot)" stroke={c.ink} strokeWidth="2" />
+        {pairs.map(([side, along, east]) => { const [dx, dy] = lean(side); const [px, py] = [at(side), y(depth)]; return <g key={side}>{Math.abs(east) > 0.02 && <Arrow x1={px} y1={py} x2={Math.max(12, Math.min(width - 12, px + 42 * east))} y2={py} color={tone.water} width={2.6} />}{Math.abs(along) > 0.01 && <Arrow x1={px} y1={py} x2={px + 42 * along * dx} y2={py + 42 * along * dy} color={tone.echo} width={3} />}</g>; })}
+        <Mark x={width / 2} y={16}>{`${depth} m below the head`}</Mark><Mark x={width - 12} y={54} anchor="end" color={tone.echo}>{`east ${signed(row.beams[0], 2)}`}</Mark><Mark x={12} y={54} anchor="start" color={tone.echo}>{`west ${signed(row.beams[1], 2)}`}</Mark></>; }}</Drawing><Key><Legend items={[['current', tone.water], ['part along the beam', tone.echo], ['beam', tone.sent]]} /></Key></PlotStage>
+      <PlotStage formula="Current worked out" status={`${show(row.speedEstimate, 2, 'm/s')}${row.speedEstimate > 0.005 ? ` towards ${show(row.directionEstimate, 0, '°')}` : ''}`}><Drawing height={280} maxWidth={440} label={`East ${show(row.eastEstimate, 3)} and north ${show(row.northEstimate, 3)} metres per second at ${depth} metres.`}>{width => { const w = width - 170; const [cx, cy, r] = [width - 56, 112, 42]; const [vx, vy] = [row.eastEstimate, row.northEstimate]; const reach = r * Math.min(1, row.speedEstimate / most) / Math.max(row.speedEstimate, 1e-9); return <>
+        <FigurePlot x={44} y={32} w={w} h={194} xDomain={[-most, most]} yDomain={[20, 0]} xTicks={[-most, 0, most]} yTicks={[0, 10, 20]} xLabel="Speed (m/s)" yLabel="Depth (m)">{(px, py) => <>
+          <rect x={px(-most)} y={py(depth) - 5} width={w} height="10" fill={tone.limit} fillOpacity=".22" /><Guide d={`M${px(0)} ${py(20)}V${py(0)}`} />
+          <Curve points={cells.map(cell => [cell.eastEstimate, cell.depth])} px={px} py={py} tone={tone.derived} /><Curve points={cells.map(cell => [cell.northEstimate, cell.depth])} px={px} py={py} tone={c.ink} dash="6 4" /></>}</FigurePlot>
+        <circle cx={cx} cy={cy} r={r} fill={tone.water} fillOpacity=".1" stroke={tone.frame} strokeWidth="1.6" /><path d={`M${cx - r} ${cy}h${2 * r}M${cx} ${cy - r}v${2 * r}`} stroke={c.grid} strokeWidth="1.2" /><Mark x={cx} y={cy - r - 7}>N</Mark>
+        {row.speedEstimate > 0.02 && <Arrow x1={cx} y1={cy} x2={cx + vx * reach} y2={cy - vy * reach} color={tone.derived} width={3} />}</>; }}</Drawing><Key><Legend items={[['east', tone.derived], ['north, dashed', c.ink]]} /></Key></PlotStage>
+    </StagePair>
+    <ControlGroup title="Current"><Slider name="Speed at the surface" min={0} max={2} step={0.05} value={surfaceSpeed} onChange={setSurfaceSpeed} format={inUnit('m/s', 2)} />
+      <Slider name="Speed near the bed" min={0} max={2} step={0.05} value={nearBedSpeed} onChange={setNearBedSpeed} format={inUnit('m/s', 2)} />
+      <Slider name="Direction, clockwise from north" min={0} max={360} step={5} value={directionDeg} onChange={setDirectionDeg} format={value => value + '°'} />
+      <Slider name="Change of the current from west to east" min={-0.08} max={0.08} step={0.01} value={shear} onChange={setShear} format={value => signed(value, 2, 'm/s per m')} /></ControlGroup>
+    <ControlGroup title="Instrument"><Slider name="Tilt of the beams" min={10} max={35} value={beamAngleDeg} onChange={setBeamAngleDeg} format={value => value + '°'} />
+      <Slider name="Depth cell" min={2} max={18} value={depth} onChange={setDepth} format={inUnit('m')} /></ControlGroup>
+    <Metrics items={[['East', signed(row.eastEstimate, 3, 'm/s')], ['North', signed(row.northEstimate, 3, 'm/s')], ['Error velocity', signed(row.errorVelocity, 3, 'm/s')], ['Pitch shift, east and west beam', `${signed(row.doppler[0], 0)} and ${signed(row.doppler[1], 0, 'Hz')}`]]} />
+  </Lab>;
+}
+
+const bedDepth = 19.7;
+const forgettable = { nothing: 'Apply every correction', draft: 'Forget the draft', squat: 'Forget the squat', heave: 'Forget the heave', tide: 'Forget the water level' };
+export function DatumLab() {
+  const [skipped, setSkipped] = useState('nothing');
+  const [waterLevel, setWaterLevel] = useState(0.85);
+  const [draft, setDraft] = useState(1);
+  const [squat, setSquat] = useState(0.15);
+  const [heave, setHeave] = useState(0.1);
+  // The echo the instrument would record over a bed that never moves.
+  const echo = bedDepth + waterLevel - draft - squat + heave;
+  const use = (key, value) => skipped === key ? 0 : value;
+  const charted = reduceSounding({ measuredBelowTransducer: echo, staticDraft: use('draft', draft), settlementSquat: use('squat', squat), heaveUp: use('heave', heave), waterLevelAboveDatum: use('tide', waterLevel) });
+  const error = charted - bedDepth;
+  const right = Math.abs(error) < 0.005;
+  const terms = [['echo', echo, tone.echo], ['draft', draft, c.ink, 'draft'], ['squat', squat, c.ink, 'squat'], ['heave', -heave, c.ink, 'heave'], ['water level', -waterLevel, tone.water, 'tide']];
+  return <Lab caption="The upper water is drawn to scale and the zigzag leaves out the middle. The real bed is solid, and the bed on the chart is dashed. They part as soon as you leave out a correction that is not zero.">
+    <StagePair>
+      <PlotStage formula="At the moment of the ping" status={right ? 'chart depth is right' : `${show(Math.abs(error), 2, 'm')} too ${error > 0 ? 'deep' : 'shallow'}`} tone={right ? 'primary' : 'danger'}><Drawing height={320} maxWidth={440} label={`The head is ${show(draft + squat - heave, 2)} metres under water. The chart depth comes out as ${show(charted, 2)} metres.`}>{width => { const datum = 128; const m = 22; const y = above => datum - above * m; const surface = y(waterLevel); const head = y(waterLevel - draft - squat + heave); const bed = 246; const x = width * 0.32; const wrong = bed + error * m; return <>
+        <rect x="8" y={surface} width={width - 16} height={bed - surface} fill={tone.water} fillOpacity=".13" /><path d={`M8 ${surface}H${width - 8}`} stroke={tone.water} strokeWidth="2.2" /><Bed points={[[8, bed], [width - 8, bed]]} base={316} />
+        <path d={`M${x - 34} ${head - draft * m - 14}H${x + 36}L${x + 26} ${head - 5}H${x - 26}Z`} fill="var(--plot)" stroke={c.ink} strokeWidth="1.8" strokeLinejoin="round" /><path d={`M${x - 16} ${head - draft * m - 14}v-14h20v14`} fill="none" stroke={c.ink} strokeWidth="1.8" /><rect x={x - 5} y={head - 5} width="10" height="6" fill={c.ink} />
+        <Guide d={`M8 ${datum}H${width - 8}`} color={tone.limit} width={2} /><Mark x={width - 12} y={datum + 16} anchor="end" color={tone.limit}>chart datum</Mark>
+        {waterLevel > 0.4 && <Span x1={width * 0.6} y1={surface} x2={width * 0.6} y2={datum} color={tone.water} width={1.8} />}
+        <Break x1={8} x2={width - 8} y={208} /><Span x1={x} y1={head + 4} x2={x} y2={bed - 3} color={tone.echo} /><Mark x={x + 10} y={184} anchor="start" color={tone.echo}>{`echo ${show(echo, 2, 'm')}`}</Mark>
+        <path d={`M8 ${wrong}H${width - 8}`} stroke={right ? tone.derived : tone.fault} strokeWidth="3" strokeDasharray="8 5" /></>; }}</Drawing><Key><Legend items={[['real bed', tone.frame], ['bed on the chart, dashed', right ? tone.derived : tone.fault]]} /></Key></PlotStage>
+      <PlotStage formula="The sum on the chart"><Drawing height={320} maxWidth={440} label={terms.map(([name, value]) => `${name} ${signed(value, 2)}`).join(', ') + `, chart depth ${show(charted, 2)} metres`}>{width => <>
+        {terms.map(([name, value, color, key], k) => { const out = key === skipped; const y = 34 + 38 * k; const bar = k ? Math.abs(value) * 26 : 0; return <g key={name}><Mark x={16} y={y} anchor="start" color={out ? tone.fault : color}>{out ? `${name}: left out` : name}</Mark><Label x={width - 16} y={y} anchor="end" size={15} mono tone={out ? c.muted : undefined}>{k ? signed(value, 2) : show(value, 2)}</Label>{bar > 0.5 && !out && <rect x={width - 90 - bar} y={y - 13} width={bar} height="16" fill={color} fillOpacity=".4" stroke={color} strokeWidth="1.4" />}{out && <path d={`M${width - 66} ${y - 5}h52`} stroke={tone.fault} strokeWidth="2" />}</g>; })}
+        <path d={`M16 212H${width - 16}`} stroke={c.ink} strokeWidth="1.8" /><Mark x={16} y={238} anchor="start" color={right ? tone.derived : tone.fault}>on the chart</Mark><Label x={width - 16} y={238} anchor="end" size={17} mono tone={right ? tone.derived : tone.fault}>{show(charted, 2, 'm')}</Label>
+        <Mark x={16} y={270} anchor="start">really there</Mark><Label x={width - 16} y={270} anchor="end" size={17} mono>{show(bedDepth, 2, 'm')}</Label></>}</Drawing></PlotStage>
+    </StagePair>
+    <Select name="Calculation" value={skipped} onChange={setSkipped} options={Object.entries(forgettable)} />
+    <ControlGroup title="Sea"><Slider name="Water level above datum" min={0} max={3} step={0.05} value={waterLevel} onChange={setWaterLevel} format={inUnit('m', 2)} />
+      <Slider name="Heave, upwards" min={-0.5} max={0.5} step={0.05} value={heave} onChange={setHeave} format={value => signed(value, 2, 'm')} /></ControlGroup>
+    <ControlGroup title="Boat"><Slider name="Draft" min={0.5} max={2} step={0.05} value={draft} onChange={setDraft} format={inUnit('m', 2)} />
+      <Slider name="Squat" min={0} max={0.5} step={0.05} value={squat} onChange={setSquat} format={inUnit('m', 2)} /></ControlGroup>
+    <Metrics items={[['Measured echo', show(echo, 2, 'm')], ['Depth on the chart', show(charted, 2, 'm')], ['Error on the chart', signed(error, 2, 'm')]]} />
+  </Lab>;
 }
 
 export function UncertaintyLab() {
@@ -54,29 +87,25 @@ export function UncertaintyLab() {
   const [waterLevelSigma, setWaterLevelSigma] = useState(0.05);
   const [draftSigma, setDraftSigma] = useState(0.02);
   const [detectionSigmaPercent, setDetectionSigmaPercent] = useState(0.2);
-  const budget = tvuBudget({ depth, soundSpeedSigma, heaveSigma, waterLevelSigma, draftSigma, detectionSigmaPercent });
-  const special = budget.orders.find(order => order.key === 'special');
-  const order1a = budget.orders.find(order => order.key === 'order1a');
-  return <div className="extra-lab">
-    <div className="sonar-controls">
-      <Slider name="Reduced depth" min={5} max={100} value={depth} onChange={setDepth} format={units('m')} />
-      <Slider name="Effective sound-speed standard uncertainty" min={0} max={20} step={0.5} value={soundSpeedSigma} onChange={setSoundSpeedSigma} format={units('m/s')} />
-      <Slider name="Heave standard uncertainty" min={0} max={0.5} step={0.01} value={heaveSigma} onChange={setHeaveSigma} format={units('m')} />
-      <Slider name="Water-level standard uncertainty" min={0} max={0.5} step={0.01} value={waterLevelSigma} onChange={setWaterLevelSigma} format={units('m')} />
-      <Slider name="Draft standard uncertainty" min={0} max={0.25} step={0.01} value={draftSigma} onChange={setDraftSigma} format={units('m')} />
-      <Slider name="Bottom detection standard uncertainty" min={0} max={2} step={0.05} value={detectionSigmaPercent}
-        onChange={setDetectionSigmaPercent} format={units('% of depth')} />
-    </div>
-    <Metrics items={[
-      ['Combined standard uncertainty', fixed(budget.sigma, 3) + ' m'],
-      ['Estimated vertical uncertainty (95%)', fixed(budget.tvu95, 3) + ' m'],
-      ['Special Order vertical limit', fixed(special.allowed, 3) + ' m · ' + (special.pass ? 'Within limit' : 'Exceeds limit')],
-      ['Order 1a vertical limit', fixed(order1a.allowed, 3) + ' m · ' + (order1a.pass ? 'Within limit' : 'Exceeds limit')],
-    ]} />
-    <DataTable title="Inspect uncertainty inputs" columns={['Source', 'Vertical standard uncertainty (m)']}
-      rows={budget.components.map(([name, value]) => [name, fixed(value, 4)])} />
-    <DataTable title="Compare S-44 vertical limits" columns={['Order', '95% limit (m)', 'Simplified estimate']}
-      rows={budget.orders.map(order => [order.label, fixed(order.allowed, 3), order.pass ? 'Within limit' : 'Exceeds limit'])} />
-    <p className="lab-caption">Combine independent approximate normal contributions at one standard deviation and multiply by 1.96. Effective sound speed is 1500 m/s in the relative depth term. IHO S-44 Edition 6.2.0 comparisons here cover the vertical term for one sounding. The model omits beam-angle, correlated and horizontal uncertainties.</p>
-  </div>;
+  const { components, sigma, tvu95, orders } = tvuBudget({ depth, soundSpeedSigma, heaveSigma, waterLevelSigma, draftSigma, detectionSigmaPercent });
+  const [special, order1a] = ['special', 'order1a'].map(key => orders.find(order => order.key === key));
+  const verdict = special.pass ? 'within both limits' : order1a.pass ? 'Order 1a only' : 'over both limits';
+  const total = Math.max(sigma ** 2, 1e-12);
+  const top = Math.max(1.4, Math.ceil(tvu95 * 2.2) / 2);
+  const names = ['sound speed', 'heave', 'water level', 'draft', 'picking the bed'];
+  return <Lab caption="The bars on the first picture are squared before they are compared, because independent errors add as squares. In the chart, a dot below a line is within that limit at its depth.">
+    <StagePair>
+      <PlotStage formula="Who causes the doubt" status={`together ${show(sigma, 3, 'm')}`}><Drawing height={268} maxWidth={440} label={components.map(([name, value]) => `${name} ${show(value, 3)} metres`).join(', ')}>{width => components.map(([name, value], k) => { const share = value ** 2 / total; const y = 26 + 48 * k; return <g key={name}><Mark x={16} y={y} anchor="start">{names[k]}</Mark><Mark x={width - 16} y={y} anchor="end" color={c.muted}>{show(value, 3, 'm')}</Mark><rect x="16" y={y + 8} width={width - 78} height="14" rx="3" fill={c.muted} fillOpacity=".12" /><rect x="16" y={y + 8} width={Math.max(1, (width - 78) * share)} height="14" rx="3" fill={tone.derived} fillOpacity=".55" /><Mark x={width - 16} y={y + 21} anchor="end" color={tone.derived}>{show(100 * share, 0, '%')}</Mark></g>; })}</Drawing></PlotStage>
+      <PlotStage formula="Against the limits" status={verdict} tone={order1a.pass ? 'primary' : 'danger'}><Drawing height={268} maxWidth={440} label={`The 95 percent uncertainty is ${show(tvu95, 3)} metres. The limits are ${show(special.allowed, 3)} and ${show(order1a.allowed, 3)} metres.`}>{width => <FigurePlot x={52} y={32} w={width - 74} h={182} xDomain={[0, 100]} yDomain={[0, top]} xTicks={[0, 50, 100]} yTicks={[[0, '0'], [top / 2, show(top / 2, 2)], [top, show(top, 1)]]} xLabel="Depth (m)" yLabel="Uncertainty, 95% (m)">{(px, py) => <>
+        <Curve points={samples(d => maximumTvu('order1a', d), 0, 100).filter(([, v]) => v <= top)} px={px} py={py} tone={tone.limit} /><Curve points={samples(d => maximumTvu('special', d), 0, 100)} px={px} py={py} tone={tone.limit} dash="7 5" />
+        <Guide d={`M${px(depth)} ${py(0)}V${py(tvu95)}`} color={tone.derived} /><circle cx={px(depth)} cy={py(tvu95)} r="7" fill={special.pass || order1a.pass ? tone.derived : tone.fault} stroke="var(--plot)" strokeWidth="1.5" /></>}</FigurePlot>}</Drawing><Key><Legend items={[['Order 1a', tone.limit], ['Special Order, dashed', tone.limit], ['this survey', order1a.pass ? tone.derived : tone.fault]]} /></Key></PlotStage>
+    </StagePair>
+    <ControlGroup title="Depends on depth"><Slider name="Depth on the chart" min={5} max={100} value={depth} onChange={setDepth} format={inUnit('m')} />
+      <Slider name="Doubt in sound speed" min={0} max={20} step={0.5} value={soundSpeedSigma} onChange={setSoundSpeedSigma} format={inUnit('m/s', 1)} />
+      <Slider name="Doubt in picking the bed" min={0} max={2} step={0.05} value={detectionSigmaPercent} onChange={setDetectionSigmaPercent} format={value => show(value, 2, '% of depth')} /></ControlGroup>
+    <ControlGroup title="The same at every depth"><Slider name="Doubt in heave" min={0} max={0.5} step={0.01} value={heaveSigma} onChange={setHeaveSigma} format={inUnit('m', 2)} />
+      <Slider name="Doubt in water level" min={0} max={0.5} step={0.01} value={waterLevelSigma} onChange={setWaterLevelSigma} format={inUnit('m', 2)} />
+      <Slider name="Doubt in draft" min={0} max={0.25} step={0.01} value={draftSigma} onChange={setDraftSigma} format={inUnit('m', 2)} /></ControlGroup>
+    <Metrics items={[['Combined, one standard deviation', show(sigma, 3, 'm')], ['For 95 of 100 soundings', show(tvu95, 3, 'm')], ['Special Order allows', show(special.allowed, 3, 'm')], ['Order 1a allows', show(order1a.allowed, 3, 'm')]]} />
+  </Lab>;
 }

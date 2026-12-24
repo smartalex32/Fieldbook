@@ -157,7 +157,7 @@ export const rayPresets = {
   mixed: { label: 'Well-mixed winter water (coastal)', depth: 40, range: 1200, sourceDepth: 5 },
   summer: { label: 'Summer thermocline (coastal)', depth: 40, range: 1200, sourceDepth: 5 },
   duct: { label: 'Surface duct over a thermocline', depth: 300, range: 8000, sourceDepth: 20 },
-  channel: { label: 'Deep sound channel (Munk profile)', depth: 4000, range: 100000, sourceDepth: 1300 },
+  channel: { label: 'Deep sound channel (open ocean)', depth: 4000, range: 100000, sourceDepth: 1300 },
 };
 
 /** Sound speed (m/s) at depth z for a named preset. Coastal presets use Mackenzie with salinity 35. */
