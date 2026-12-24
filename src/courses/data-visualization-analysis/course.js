@@ -15,6 +15,18 @@ function withCheck(lesson) {
   return { ...lesson, knowledgeCheck: lessonChecks[lesson.id] };
 }
 
+// Unit introductions open with an everyday picture and carry their own drawings.
+function withPictures(curriculum) {
+  return curriculum.map(group => ({
+    ...group,
+    units: group.units.map(unit => {
+      const [first, ...rest] = unit.lessons;
+      const { intuition, figures } = introductions[unit.id];
+      return { ...unit, lessons: [{ ...first, intuition, illustration: true, conceptFigures: figures }, ...rest] };
+    }),
+  }));
+}
+
 export default {
   id: 'data-visualization-analysis',
   title: 'Data Visualization & Analysis',
@@ -39,7 +51,7 @@ export default {
     ],
   },
   equationNotation,
-  curriculum: withUnitIntroductions([
+  curriculum: withPictures(withUnitIntroductions([
     {
       id: 'foundations',
       title: 'Analysis and visual encoding',
@@ -69,15 +81,28 @@ export default {
         { id: 'evidence-and-release', title: 'Evidence and release', lessons: [evaluation, communication, publication], assessment: publicationAssessment },
       ],
     },
-  ], introductions),
+  ], introductions)),
   labs: {
+    'row-meaning': { title: 'Change what one row means', Component: lazy(() => import('./labs/RowLab.jsx')) },
+    'gap-choices': { title: 'Decide what an empty hour shows', Component: lazy(() => import('./labs/GapLab.jsx')) },
     'chart-axes': { title: 'Compare chart types and scaling', Component: lazy(() => import('./labs/ChartLab.jsx')) },
     distribution: { title: 'Change bins and inspect an outlier', Component: lazy(() => import('./labs/DistributionLab.jsx')) },
+    'order-in-time': { title: 'One histogram, four histories', Component: lazy(() => import('./labs/OrderLab.jsx')) },
     confounding: { title: 'Compare pooled and within-terrain results', Component: lazy(() => import('./labs/ConfoundingLab.jsx')) },
+    'time-match': { title: 'Match readings to forecasts', Component: lazy(() => import('./labs/MatchLab.jsx')) },
     'sampling-spectrum': { title: 'Sample a signal and find its peak', Component: lazy(() => import('./labs/SamplingLab.jsx')) },
+    'time-window': { title: 'Slice a changing signal', Component: lazy(() => import('./labs/WindowLab.jsx')) },
     'colour-encoding': { title: 'Compare signed and magnitude colour encodings', Component: lazy(() => import('./labs/ColourLab.jsx')) },
+    'field-and-wind': { title: 'Draw a contour and a wind', Component: lazy(() => import('./labs/FieldLab.jsx')) },
+    'surface-view': { title: 'Turn a surface and look behind it', Component: lazy(() => import('./labs/SurfaceLab.jsx')) },
+    'projection-direction': { title: 'Squash a cloud onto a line', Component: lazy(() => import('./labs/ProjectionLab.jsx')) },
     'model-uncertainty': { title: 'Compare predictions, residuals and intervals', Component: lazy(() => import('./labs/ModelLab.jsx')) },
     'linked-views': { title: 'Brush linked station views', Component: lazy(() => import('./labs/LinkedLab.jsx')) },
+    'fit-the-phone': { title: 'Fit a desk page on a phone', Component: lazy(() => import('./labs/PhoneLab.jsx')) },
+    'draw-fewer-points': { title: 'Draw fewer points and keep the spike', Component: lazy(() => import('./labs/ReduceLab.jsx')) },
+    'reader-test': { title: 'Take the reader test', Component: lazy(() => import('./labs/ReaderTestLab.jsx')) },
+    'clean-up': { title: 'Repair a bad chart step by step', Component: lazy(() => import('./labs/CleanUpLab.jsx')) },
+    rerun: { title: 'Rerun a published figure', Component: lazy(() => import('./labs/RerunLab.jsx')) },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

@@ -10,9 +10,11 @@ import highPerformance from '../src/courses/hpc/course.js';
 import interaction from '../src/courses/human-computer-interaction/course.js';
 import statistics from '../src/courses/probability-statistics-data-analysis/course.js';
 import {
-  amplitudeSpectrum, barLengths, colourPosition, compareForecasts, distribution, distributionValues,
-  flaggedValue, intervalHalfWidth, linkedObservations, sampleCosine, shadeContrast,
+  barLengths, colourPosition, compareForecasts, distribution, distributionValues,
+  flaggedValue, intervalHalfWidth, linkedObservations, shadeContrast,
 } from '../src/courses/data-visualization-analysis/labs/models.js';
+import { amplitudeSpectrum, sampleCosine } from '../src/courses/data-visualization-analysis/labs/signal-models.js';
+import { diagrams } from '../src/courses/data-visualization-analysis/content/diagrams.js';
 import { forecasts, observations, shadeGroups, grid } from '../src/courses/data-visualization-analysis/study/cedar-basin.js';
 
 const id = dataVisualization.id;
@@ -32,8 +34,8 @@ test('standalone curriculum and direct preparation links resolve through the sha
   assert.equal(course.lessons.length, 31);
   assert.equal(course.assessments.size, 12);
   assert.equal([...course.assessments.values()].flatMap(assessment => assessment.questions).length, 26);
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 4);
-  assert.equal(Object.keys(course.labs).length, 7);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 31);
+  assert.equal(Object.keys(course.labs).length, 20);
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   assert.equal(catalog.resolveRoute('#course/' + id).lesson.id, 'questions-and-observations-introduction');
   for (const page of ['overview', 'reference', 'sources']) {
@@ -74,6 +76,20 @@ test('plan destinations and prerequisite sequence match authored lessons', () =>
     for (const source of lesson.sources) assert.equal(new URL(source.url).protocol, 'https:');
     prior.add(lesson.id);
   }
+});
+
+test('every drawing belongs to one concept and every lesson opens with an everyday picture', () => {
+  const lessons = dataVisualization.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const placed = [];
+  for (const lesson of lessons) {
+    assert.ok(lesson.intuition, lesson.id);
+    if (lesson.figureAfter) placed.push(lesson.id);
+    for (const [title, figures] of Object.entries(lesson.conceptFigures ?? {})) {
+      assert.ok(lesson.concepts.some(concept => concept.title === title), lesson.id + ': ' + title);
+      placed.push(...[figures].flat());
+    }
+  }
+  assert.deepEqual(placed.toSorted(), Object.keys(diagrams).toSorted());
 });
 
 test('lesson and reference mathematics parse with KaTeX', () => {

@@ -81,17 +81,36 @@ The [lesson concept map](batch-09/lesson-flow.md#data-visualization--analysis) p
 
 ## Labs, figures and verification witnesses
 
-| Lab and controls | Independent witness and limiting case | Known reading trap |
-| --- | --- | --- |
-| Chart choice and axes. Compare bar, time series and scatter plot. Toggle axis baseline for fixed bar fixture. | Values 20 and 22 have length ratio 1.1 at zero and 2 at baseline 18. Point values stay unchanged. | Comparing bar lengths from a truncated baseline, connecting categories, reading scatter as a sampled path. |
-| Distributions and outliers. Change bins, count/density and include a flagged reading. | Hand-count fixed edges, include the rightmost edge, sum density times bin width to 1; single-valued/empty treatment separately. | A bin count is not a density. A flagged value can be valid. Plot domains are stable while the flag is toggled. |
-| Confounding. Switch pooled/terrain views and ridge share in the unshaded group. | In this synthetic fixture, the ridge means are 28 °C shaded and 30 °C open. The valley means are 18 °C shaded and 20 °C open. Shade minus open is −2 K in each stratum. With 80% ridge in shade and 20% ridge in open the pooled difference is +4 K. Equal weights restore −2 K. | Aggregation reversal motivates a stratified comparison. A causal claim requires a defensible identification or experiment design. |
-| Model and uncertainty. Switch candidate, band target and held-out regime. | Compare paired absolute errors by hand. For equal tolerance, model bias and coverage can disagree. A mean band is never wider than the corresponding prediction band under the lab's known-noise assumptions; zero noise collapses both. | Symmetric illustrative Gaussian intervals assume independent errors and a specified error scale. Coverage on a toy sample has little precision. |
-| Colour mapping. Choose sequential or diverging, magnitude domain and signed labels. | Endpoints, symmetric midpoint, clamping and missing are separate states. W3C distinguishes redundant labels from colour contrast. | Missing values are not zeros. Palette semantics do not certify readability. |
-| Linked views. Change terrain filter and select interval using pointer or native numeric controls. | Count named row IDs at both endpoints, check cleared, zero and singleton selections, and derive the same membership in both views. | A filter changes the population. A brush highlights a subset of that population. |
-| Sampling and spectrum. Change rate and tone in a fixed record with a cosine input. | A 7 Hz cosine sampled at 10 Hz equals a 3 Hz cosine at those sample instants, and at 20 Hz the peak returns to 7 Hz. The zero-frequency and Nyquist bins remain undoubled in the one-sided amplitude spectrum. | Drawing a continuous line through samples cannot recover the analogue waveform. The display reports amplitude. Power spectral density uses a different scale and units. |
+Twenty labs appear in 22 lessons. `chart-axes` and `model-uncertainty` appear in two lessons each, and `labOptions` sets the focus of each one. Every lab opens on a complete picture. Every control changes the drawing, and a control without effect in the current state is hidden.
 
-Static figures use original synthetic geometry for temporal matching, segmented spectra, scalar contours with wind vectors, and alternate projections of the same records. Use course-local calculations, lazy rendering, native controls, visible units, stable plot domains, readout summaries and theme tokens. Check 320 px, representative desktop and phone widths, both themes, keyboard and touch, reset and extremes after integration. No shared changes or browser specs are part of this worktree.
+| Lab and lesson | Opening state and controls | Independent witness and limiting case |
+| --- | --- | --- |
+| `row-meaning`, observation-grain-and-scale | One row for each reading. Choose reading, station or terrain. | 21, 4 and 2 rows. The mean moves from 21.14 to 21.28 and 21.24 °C because every row gets the same weight. |
+| `gap-choices`, missing-outliers-and-normalization | Station R1 with a gap at hour 5 and the suspect 35 °C kept. Choose the rule for unusable hours. | Joining gives 29.5 °C at hour 5. Zero without the suspect value lowers the mean from 24 to 16 °C. |
+| `chart-axes`, marks-and-chart-choice and axes-and-aggregation | Choose one of four questions and three charts, or move the bar baseline from 0 to 9 readings. | Counts of 10 and 11 readings have length ratio 1.1 at zero and 2 at baseline 9. Bars of °C are marked weak, because 0 °C is only an agreed point. |
+| `distribution`, distribution-displays | Six bins, counts, flagged reading included. Change bins, scale and the smooth curve. | Bins include the right edge once. Density times width sums to 1. Removing 35 °C moves the median from 21.5 to 21. |
+| `order-in-time`, exploratory-workflow | Mixed order, lag 1. Choose drift, step or wave and the lag. | All four orders hold the same 24 values. |
+| `confounding`, regression-and-confounding | Open group with 20% ridge readings. Move the share. | Shade minus open is −2 K in both terrains. Pooled it is +4 K at 20% and −2 K at 80%. |
+| `time-match`, align-time-series | Backward match within 5 minutes. Change direction, tolerance and arrival. | The 12:07 reading matches at 7 minutes, or at 5 minutes under Nearest with a forecast that has not arrived. |
+| `sampling-spectrum`, sample-and-read-spectra | 7 Hz signal sampled at 10 Hz. Change signal and sample rate. | The samples equal those of a 3 Hz tone. The peak returns to 7 Hz at 20 Hz. |
+| `time-window`, time-frequency-views | One-second window on a tone that changes at 1.1 s. Change window and column. | With a half-second hop the peaks read 3, 3, 7, 7 and 7 Hz. |
+| `colour-encoding`, colour-and-accessibility | Signed scale that ends at 6 K. Change scale end, palette, vision and numbers. | Zero sits at the midpoint. At 4 K four cells are clipped. A missing cell has no colour position. |
+| `field-and-wind`, scalar-and-vector-fields | A contour that breaks at a lake. Change level, wind parts and the guess. | Every contour point returns the chosen level. Wind (3, 4) has speed 5 m/s. |
+| `surface-view`, maps-and-three-dimensions | A surface that hides its cold spot. Turn it, stretch it and move the slice. | The spot is hidden at double height and 45°, and visible at 180°. |
+| `projection-direction`, high-dimensional-views | A line at 0°. Turn it, change units and show the first component. | The best direction is 64.7° in m/s, 26.3° in km/h and 45° in standard deviations. |
+| `model-uncertainty`, show-uncertainty and compare-models-and-experiments | Interval target and assumed noise, or forecast, cases and future share of calm hours. | Half-widths 1.47 and 3.29 K at noise 1.5 K. The candidate saves 1 K at 50% calm, 0.5 K at 62.5% and nothing at 75%. |
+| `linked-views`, link-filters-and-details | All rows, none selected. Filter terrain and exposure, drag or set the range, clear it. | Ridge hours 2 and 3 select four named rows. An active brush can select none. |
+| `fit-the-phone`, design-responsive-dashboards | A 1200 px page on a 320 px phone. Shrink, cut off or rearrange, and change the width. | At 360 px shrinking gives 4.2 px text and cutting hides 840 px. |
+| `draw-fewer-points`, stream-and-reduce-data | First reading of each bucket. Change method, bucket size and the time of the spike. | The 32 °C spike always survives lowest-and-highest. First reading keeps it only at a bucket start. No bucket size from 2 to 12 and no method draws a line or a point in the gap. |
+| `reader-test`, evaluate-a-dashboard | The first draft with an answer slider. Switch to the redesign. | Hour 4 is the first R2 reading above 24 °C. Both designs show all four stations, and the redesign marks the unresolved 35 °C. |
+| `clean-up`, communicate-evidence | A deliberately bad chart. Apply one change at a time. | The data stay the same at every step. |
+| `rerun`, publish-reproducible-evidence | Latest feed and automatic axis against published rings. | The saved copy has 21 accepted rows. The suspect reading moves R1 from 24 to 26.2 °C. |
+
+The course has 119 figures, about one for each concept, in every one of the 31 lessons. They live in `figures/` with one file for each unit, and their captions in `content/diagrams.js`. Each unit introduction opens with an everyday picture. Charts use the lesson's own readings, and computed curves and summaries come from the same model functions as the labs. A deliberately bad chart carries a cross and says what is wrong.
+
+One colour has one meaning throughout: teal for valley, orange for ridge, amber for limits, selections and warnings, purple for a model, red for a fault, and blue for data without another meaning. Open readings are rings and shaded readings are diamonds. `parts.jsx` records the map. The cyclic palette has one lightness and one chroma all the way round. For a reader without green cones, east and west are the closest pair of compass colours, so a cyclic scale keeps its letters.
+
+Known reading traps: comparing bars from a cut axis, joining categories, reading a bin count as a density, treating a flagged value as wrong, taking an aggregate reversal as a cause, reading a missing cell as zero, and taking an empty selection for a cleared one. Drawing a line through samples cannot recover the original wave.
 
 ## Assessment and capstone
 
@@ -104,6 +123,21 @@ Use K for temperature differences and °C for absolute plotted temperatures, s f
 Future candidates include graph layouts, distortion lenses, formal tests, full distribution fitting and advanced signal decomposition. No topic was excluded for safety. Human subject-matter review and integrated app acceptance remain pending at the planning checkpoint.
 
 ## Implementation and verification
+
+### Visual rebuild, 23 December 2026
+
+This revision replaced the four original figures with 114, rebuilt the seven original labs and added 13. It added everyday openings, split long paragraphs and defined terms at first use. Lesson order, IDs and answers stayed the same. `test/data-visualization-analysis.test.js` checks that every figure belongs to one concept, `test/data-visualization-lab-models.test.js` checks the model functions against hand-worked values, and `browser/data-visualization-analysis.spec.js` moves every control of every lab. The sections below record the original release.
+
+### Review fixes, 23 December 2026
+
+An independent review of the rebuild led to these changes. Lesson order, IDs, questions and answers stayed the same.
+
+- Bars that teach length or a cut baseline now show wind speed or counts of readings. Temperatures in °C are drawn as dots or lines, except where a lab shows °C bars as a weak choice and says why.
+- A reduced line breaks at every gap, and a mean sits at the mean time of the readings it used.
+- The streamline and the balloon path are shown for two moments, so that the wind changes with time and not with place.
+- Five new figures show three reasons for missing readings, a common cause against a step on the way, bands for each hour and for the whole curve, the average of opposite winds, and a sketched cluster layout. This makes 119 figures.
+- Missing axis names and units were added, colours follow the one map above, and numbers on coloured cells take the text colour that stands out from the cell.
+- Lessons now explain imputation, amplitude, phase, predictor, covariate, arms, data-generating mechanism, variance, covariance, Gaussian, simultaneous band and predicate before a question uses them.
 
 ### Maintainability review
 
