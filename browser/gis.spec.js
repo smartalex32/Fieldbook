@@ -1,9 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
+import { catalog } from '../src/courses.js';
 
 test.describe.configure({ mode: 'parallel' });
 
+const course = catalog.coursesById.get('gis');
+
 checkCourseExperience('gis', { checkConsole: true });
+checkCoursePictures(course);
 
 test('GIS labs update area distortion, visibility, spectra and LiDAR return filters', async ({ page }) => {
   function metric(lab, label) {

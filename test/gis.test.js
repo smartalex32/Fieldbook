@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs';
 import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import gis from '../src/courses/gis/course.js';
 import { cityPaths, cities, geodesicDistance, indicatrix, project, rhumbDistance } from '../src/courses/gis/labs/projection-model.js';
-import { cellMetres, dem, minimumClearance, profileToEast, size, terrainAt, visible, viewshed } from '../src/courses/gis/labs/terrain-model.js';
+import { areaEstimate } from '../src/courses/gis/labs/accuracy-model.js';
+import { estimateRain, inverseDistance, rainGauges } from '../src/courses/gis/labs/interpolation-model.js';
+import { alerts, zoneGrid, zoneMeans } from '../src/courses/gis/labs/zoning-model.js';
+import { cellMetres, dem, flowPath, minimumClearance, profileToEast, size, steepestNeighbour, terrainAt, visible, viewshed } from '../src/courses/gis/labs/terrain-model.js';
 import { normalisedDifference, samplePixel, sceneSize, signatures, spectralIndex } from '../src/courses/gis/labs/spectral-model.js';
 import { elevationProfile, returns, samplesPerTransect, sliceReturns, transects } from '../src/courses/gis/labs/lidar-model.js';
 
@@ -35,7 +38,7 @@ test('GIS indexes independently and all lesson and assessment routes resolve', (
     assert.ok(lesson.concepts.length >= 3);
   }
   assert.deepEqual(new Set(course.lessons.map(lesson => lesson.lab).filter(Boolean)), new Set(Object.keys(course.labs)));
-  assert.equal(Object.keys(course.labs).length, 4);
+  assert.equal(Object.keys(course.labs).length, 7);
   for (const assessment of course.assessments.values()) {
     if (assessment.scope === 'Knowledge check') continue;
     assert.equal(catalog.resolveRoute(assessmentHref(course, assessment)).assessment.id, assessment.id);
@@ -161,4 +164,59 @@ test('LiDAR slices retain return semantics and support nonnegative height differ
   assert.equal(sliceReturns(2, 'Last')[32].classification, 5);
   assert.equal(elevationProfile(2)[32].dtm, null);
   assert.equal(elevationProfile(2)[32].chm, null);
+});
+
+test('D8 picks the steepest drop by distance and a water path always descends', () => {
+  // 6 m over 30 m east beats 8 m over 42.4 m south-east.
+  const grid = [120, 120, 120, 120, 100, 94, 120, 99, 92];
+  const step = steepestNeighbour(grid, 3, 3, 1, 1, 30);
+  assert.deepEqual([step.dx, step.dy, step.drop], [1, 0, 6]);
+  near(step.rate, 0.2, 1e-12);
+  assert.equal(steepestNeighbour(grid, 3, 3, 0, 1, 30), null);
+  assert.equal(steepestNeighbour(Array(9).fill(5), 3, 3, 1, 1, 30), null);
+  for (const [col, row] of [[44, 54], [20, 90], [100, 30]]) {
+    const heights = flowPath(dem, size, size, col, row, cellMetres).map(([x, y]) => dem[y * size + x]);
+    assert.ok(heights.every((height, index) => !index || height < heights[index - 1]));
+  }
+});
+
+test('inverse distance weights sum to one, honour a gauge and stay inside the readings', () => {
+  near(inverseDistance([{ distance: 1, value: 12 }, { distance: 2, value: 14 }], 2), 12.4, 1e-12);
+  const readings = rainGauges.map(gauge => gauge.rain);
+  for (const power of [0.5, 2, 6]) {
+    for (const [x, y] of [[0, 0], [5, 3], [10, 8]]) {
+      const { rain, shares } = estimateRain(x, y, power);
+      near(shares.reduce((sum, { share }) => sum + share, 0), 1, 1e-12);
+      assert.ok(rain >= Math.min(...readings) && rain <= Math.max(...readings));
+    }
+    for (const gauge of rainGauges) near(estimateRain(gauge.x, gauge.y, power).rain, gauge.rain, 1e-12);
+  }
+  const wettest = rainGauges.find(gauge => gauge.id === 'F');
+  near(estimateRain(wettest.x, wettest.y, 2, 'F').rain, 17.4, 0.05);
+});
+
+test('a stratified check gives the taught area and splits it into found and missed parts', () => {
+  const result = areaEstimate({ mapped: 100, total: 1000, confirmed: 0.8, missed: 0.05 });
+  near(result.area, 125, 1e-9);
+  near(result.found + result.overlooked, result.area, 1e-9);
+  near(result.found + result.falseAlarm, 100, 1e-9);
+  near(result.users, 0.8, 1e-12);
+  near(result.producers, 0.64, 1e-12);
+  assert.equal(areaEstimate({ mapped: 100, total: 1000, confirmed: 0, missed: 0 }).producers, null);
+});
+
+test('moving zones changes their means but never the alerts they share out', () => {
+  const total = alerts.reduce((sum, value) => sum + value, 0);
+  const highest = (zoneSize, shift) => Math.max(...zoneMeans(zoneSize, shift).map(zone => zone.mean));
+  for (const zoneSize of [1, 2, 3, 4, 6]) {
+    for (let shift = 0; shift < zoneSize; shift++) {
+      const zones = zoneMeans(zoneSize, shift);
+      assert.equal(zones.reduce((sum, zone) => sum + zone.count, 0), zoneGrid ** 2);
+      near(zones.reduce((sum, zone) => sum + zone.mean * zone.count, 0), total, 1e-9);
+      assert.ok(zones.every(zone => zone.width * zone.height === zone.count));
+    }
+  }
+  near(highest(3, 0), 5.56, 0.005);
+  near(highest(3, 2), 2.75, 1e-12);
+  near(highest(4, 0), 2.25, 1e-12);
 });

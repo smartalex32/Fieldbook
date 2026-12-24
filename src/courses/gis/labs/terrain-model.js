@@ -81,3 +81,25 @@ export function minimumClearance(profile) {
     return !lowest || value < lowest.value ? { distance: point.distance, value } : lowest;
   }, null);
 }
+
+/** D8 rule: the neighbour with the largest drop per step length, or null in a hollow, on a flat or on the edge. */
+export function steepestNeighbour(grid, width, height, col, row, spacing) {
+  if (col < 1 || row < 1 || col >= width - 1 || row >= height - 1) return null;
+  let best = null;
+  for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]]) {
+    const drop = grid[row * width + col] - grid[(row + dy) * width + col + dx];
+    const rate = drop / (spacing * Math.hypot(dx, dy));
+    if (drop > 0 && (!best || rate > best.rate)) best = { dx, dy, drop, rate };
+  }
+  return best;
+}
+
+/** Cells that water passes through when it follows D8 from one cell. It stops in a hollow or at the edge. */
+export function flowPath(grid, width, height, col, row, spacing) {
+  const path = [[col, row]];
+  for (let step = steepestNeighbour(grid, width, height, col, row, spacing); step; step = steepestNeighbour(grid, width, height, ...path.at(-1), spacing)) {
+    const [x, y] = path.at(-1);
+    path.push([x + step.dx, y + step.dy]);
+  }
+  return path;
+}
