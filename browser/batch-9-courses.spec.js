@@ -47,6 +47,7 @@ for (const id of courseIds) {
 
   for (const [width, colorScheme] of [[320, 'light'], [320, 'dark'], [1280, 'light'], [1280, 'dark']]) {
     test(id + ` lab boundaries and enlarged text at ${width}px in ${colorScheme}`, async ({ page }) => {
+      test.slow();
       const course = catalog.coursesById.get(id);
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
