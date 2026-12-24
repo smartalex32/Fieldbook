@@ -147,6 +147,23 @@ test('footprint sizing and pulse density agree with analytic results and screen 
   assert.ok(patternPoints({ ...setup, maxPoints: 40 }).length <= 40);
 });
 
+test('the rings of a Palmer scanner cross at the edge, so no gap is given there', () => {
+  const setup = { heightM: 1200, fullAngleDeg: 40, prfHz: 400000, speedMs: 60, scanHz: 60 };
+  assert.equal(scanDensity(setup).edgeAlongGap, 1);
+  assert.equal(scanDensity({ ...setup, pattern: 'parallel' }).edgeAlongGap, 1);
+  assert.equal(scanDensity({ ...setup, pattern: 'elliptical' }).edgeAlongGap, null);
+  const reach = 1200 * Math.tan(Math.PI / 9);
+  const count = left => pulsesInWindow({ ...setup, pattern: 'elliptical', left, size: 5 }).length;
+  assert.ok(count(reach - 5) > 10 * count(-2.5));
+});
+
+test('the largest errors in the budget lab stay inside its fixed scales', () => {
+  const worst = 100 * errorBudget({ heightM: 2000, scanAngleDeg: 30, sigmaRangeM: 0.1, sigmaAngleMrad: 0.3, sigmaGnssZM: 0.1 }).vertical;
+  const shift = 100 * boresightRollError(2000, 30, 0.3);
+  assert.ok(worst < 40);
+  assert.ok(worst + shift < 75);
+});
+
 test('the lab prompts on speed, height and the wall can be followed', () => {
   const aircraft = { heightM: 2400, fullAngleDeg: 40, prfHz: 400e3, speedMs: 40, scanHz: 60 };
   assert.ok(scanDensity(aircraft).density < 7);

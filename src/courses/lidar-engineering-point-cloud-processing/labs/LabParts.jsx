@@ -10,9 +10,6 @@ export const show = (value, digits = 1, unit = '') => ((Math.abs(value) < 0.5 * 
 export const signed = (value, digits = 1, unit = '') => (value >= 0.5 * 10 ** -digits ? '+' : '') + show(value, digits, unit);
 export const inUnit = (unit, digits = 0) => value => show(value, digits, unit);
 
-/** Smallest entry of a list of round numbers that holds the value, or the last one. */
-export const roundUp = (value, list) => list.find(entry => entry >= value) ?? list.at(-1);
-
 /** Scales that keep both directions equal, for a map or a section: [x to pixels, y to pixels, pixels in a unit]. */
 export function evenScale(box, [x0, x1], [y0, y1]) {
   const size = Math.min(box.w / (x1 - x0), box.h / (y1 - y0));

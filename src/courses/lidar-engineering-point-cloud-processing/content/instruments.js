@@ -82,7 +82,7 @@ Overlap adds passes, while hidden ground and missed echoes take samples away.`),
     ],
     examples: [example('Pick stations for the wall', 'A 0.04° tripod angle step is 0.000698 rad. It gives about 0.014 m spacing at 20 m and 0.070 m at 100 m on front-facing stone. For a 3 cm spacing target, keep that beam within roughly 0.03/0.000698 = 43 m. Add a second station to see the back of the buttress.')],
     lab: 'footprint', labOptions: { initialPlatform: 'drone' },
-    labPrompt: 'Compare the drone with the aircraft. Look at the width of the strip, the density and the size of the squares. Which one would you choose for a narrow ditch, and which for a whole county?',
+    labPrompt: 'Compare the drone with the aircraft. Read the width of the strip in metres, the density and the size of the squares. Which one would you choose for a narrow ditch, and which for a whole county?',
     labModelNote: 'The ground is flat, the speed is steady and every pulse returns. The settings are examples of each kind of carrier, not a product’s.',
     questions: [
       question('What spacing would a 1 mrad step give on a front-facing wall 30 m away?', '30 m × 0.001 rad = 0.030 m.'),

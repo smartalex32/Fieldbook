@@ -92,6 +92,19 @@ test('ranging and scanning labs reach the results named in their prompts', async
   expect(await barHeight() / lowBar).toBeCloseTo(2, 1);
   await set('Scan angle to inspect', 0);
   expect(await barHeight()).toBe(0);
+  // The scale stays still when an error grows, so its bar grows in step.
+  await set('Scan angle to inspect', 30);
+  await set('Pointing', 0.1);
+  const small = await barHeight();
+  await set('Pointing', 0.3);
+  expect(await barHeight() / small).toBeCloseTo(3, 1);
+  await expect(lab.getByRole('slider', { name: 'Pointing' })).toHaveAttribute('max', '0.3');
+  await expect(lab.getByRole('slider', { name: 'Fixed roll error' })).toHaveAttribute('max', '0.3');
+
+  ({ reads, choose } = await openLab(page, 'mechanical-and-solid-state-scanners'));
+  await reads('Widest gap at the edge', '1.00 m');
+  await choose('Mirror', 'elliptical');
+  await reads('Widest gap at the edge', 'lines cross here');
 
   ({ reads, set, check } = await openLab(page, 'direct-georeferencing'));
   await reads('Off to the side', '−12.86 m');

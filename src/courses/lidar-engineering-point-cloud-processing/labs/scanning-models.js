@@ -48,7 +48,8 @@ export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pat
   return {
     width, linesPerSecond, pointsPerLine, acrossSpacing, alongSpacing, density,
     nominalSpacing: 1 / Math.sqrt(density),
-    edgeAlongGap: pattern === 'zigzag' ? 2 * alongSpacing : alongSpacing,
+    // The rings of a Palmer scanner cross each other at the edge, so no single gap describes them there.
+    edgeAlongGap: pattern === 'elliptical' ? null : pattern === 'zigzag' ? 2 * alongSpacing : alongSpacing,
   };
 }
 
