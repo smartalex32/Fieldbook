@@ -14,10 +14,10 @@ const scales = {
 };
 const captions = {
   Elevation: 'The white line on the map follows water downhill from your cell. The nine heights show how it picks the first step: the neighbour with the largest drop for each metre of travel.',
-  Slope: 'The wedge has the real angle of the ground at your cell. It comes from the nine heights beside it.',
+  Slope: 'The wedge has the real angle of the ground at your cell, and its high side is to the left when the ground falls to the east. It comes from the nine heights beside it.',
   Aspect: 'The arrow points straight downhill at your cell. The compass colours on the map show the same direction for every cell.',
   Hillshade: 'The drawing shows the angle between the arrow out of the ground and the arrow toward the sun. A smaller angle gives a brighter cell.',
-  Viewshed: 'The section runs along the white line, from your observer to the east edge of the map. The target is the ground at that edge.',
+  Viewshed: 'The section runs along the white line, from your observer to the east edge of the map. The target is the ground at that edge. The section is as wide as the whole map.',
 };
 const traits = Array.from(dem, (_, i) => terrainAt(dem, size, size, i % size, Math.floor(i / size), cellMetres));
 
@@ -38,6 +38,7 @@ function Window({ mode, col, row, point, flow }) {
     const cell = Math.min(56, (width - 106) / 3); const left = 8; const top = 34; const px = width - 48; const py = top + 1.5 * cell;
     const at = (dx, dy) => dem[(row + dy) * size + col + dx];
     const angle = point && point.aspect !== null ? point.aspect * Math.PI / 180 : null;
+    const uphill = angle !== null && Math.sin(angle) > 0 ? -1 : 1;
     const incidence = point ? Math.acos(Math.min(1, point.shade)) : 0;
     return <>
       <Mark x={left + 1.5 * cell} y={22}>heights (m), north at top</Mark>
@@ -45,7 +46,7 @@ function Window({ mode, col, row, point, flow }) {
       {!point && <><Mark x={px} y={py - 6}>edge:</Mark><Mark x={px} y={py + 11}>no result</Mark></>}
       {point && mode === 'Elevation' && flow && <><path d={`M${left + (1 + flow.dx) * cell} ${top + (1 + flow.dy) * cell}h${cell}v${cell}h${-cell}Z`} fill="none" stroke={tone.object} strokeWidth="3.4" /><Arrow x1={px - 26 * flow.dx} y1={py - 26 * flow.dy} x2={px + 26 * flow.dx} y2={py + 26 * flow.dy} color={tone.object} width={3} /><Mark x={px} y={py + 54} color={tone.object}>water goes</Mark><Mark x={px} y={py + 71} color={tone.object}>this way</Mark></>}
       {point && mode === 'Elevation' && !flow && <><Mark x={px} y={py - 6}>a hollow:</Mark><Mark x={px} y={py + 11}>water stays</Mark></>}
-      {point && mode === 'Slope' && <><path d={`M${px - 40} ${py + 20}h80v${-80 * Math.tan(point.slope * Math.PI / 180)}Z`} fill={tone.land} fillOpacity=".25" stroke={tone.land} strokeWidth="2.6" strokeLinejoin="round" /><Label x={px} y={py + 44} size={15} mono>{show(point.slope, 1, '°')}</Label></>}
+      {point && mode === 'Slope' && <><path d={`M${px - 40 * uphill} ${py + 20}h${80 * uphill}v${-80 * Math.tan(point.slope * Math.PI / 180)}Z`} fill={tone.land} fillOpacity=".25" stroke={tone.land} strokeWidth="2.6" strokeLinejoin="round" /><Label x={px} y={py + 44} size={15} mono>{show(point.slope, 1, '°')}</Label></>}
       {point && mode === 'Aspect' && angle !== null && <><circle cx={px} cy={py} r="32" fill="none" stroke={tone.frame} strokeWidth="1.6" /><Mark x={px} y={py - 40}>N</Mark><Arrow x1={px} y1={py} x2={px + 29 * Math.sin(angle)} y2={py - 29 * Math.cos(angle)} color={tone.object} width={3} /><Label x={px} y={py + 56} size={15} mono>{show(point.aspect, 0, '°')}</Label></>}
       {point && mode === 'Hillshade' && <><path d={`M${px - 38} ${py + 24}H${px + 38}`} stroke={tone.land} strokeWidth="3" /><Arrow x1={px} y1={py + 24} x2={px} y2={py - 32} color={tone.object} width={2.4} /><Arrow x1={px} y1={py + 24} x2={px - 54 * Math.sin(incidence)} y2={py + 24 - 54 * Math.cos(incidence)} color={tone.limit} width={2.4} /><Mark x={px + 6} y={py - 38} color={tone.object}>out</Mark><Mark x={px - 26} y={py + 42} color={tone.limit}>sun</Mark><rect x={px - 20} y={py + 54} width="40" height="18" fill={`rgb(${interpolatePalette(grey, point.shade).map(Math.round).join(',')})`} stroke={tone.frame} /></>}
       <Note x={left + 1.5 * cell} y={top + 3 * cell + 20}>30 m from cell to cell</Note>
@@ -53,15 +54,14 @@ function Window({ mode, col, row, point, flow }) {
   }}</Drawing>;
 }
 
+// One frame for every observer: the whole map from west to east, and every height plus the tallest mast.
+const mapWidth = (size - 1) * cellMetres / 1000;
+const [low, high] = [100, 600];
 function Section({ profile, clearance, blocked }) {
   const distance = profile.at(-1).distance / 1000;
-  const values = profile.flatMap(point => [point.sight, point.terrain]);
-  const low = Math.floor(Math.min(...values) / 100) * 100; const high = Math.ceil((Math.max(...values) + 20) / 100) * 100;
-  const ticks = Array.from({ length: (high - low) / 100 + 1 }, (_, k) => low + 100 * k);
+  const west = mapWidth - distance;
   if (!distance) return <Drawing height={230} maxWidth={520} label="The observer stands on the east edge.">{width => <><Mark x={width / 2} y={104}>The observer is on the east edge.</Mark><Mark x={width / 2} y={124}>Move west to see a section.</Mark></>}</Drawing>;
-  const step = distance > 2 ? 1 : distance > 0.8 ? 0.5 : distance > 0.3 ? 0.2 : distance / 2;
-  const xTicks = Array.from({ length: Math.floor(distance / step + 1e-9) + 1 }, (_, k) => [k * step, show(k * step, step < 0.1 ? 2 : step < 1 ? 1 : 0)]);
-  return <Drawing height={230} maxWidth={520} label={`Section to the east edge. The target is ${blocked ? 'hidden' : 'visible'}${clearance ? ` and the smallest clearance is ${show(clearance.value, 1)} metres` : ''}.`}>{width => <FigurePlot x={46} y={34} w={width - 62} h={150} xDomain={[0, distance]} yDomain={[low, high]} xTicks={xTicks} yTicks={ticks} xLabel="Distance east (km)" yLabel="Height (m)">{(px, py) => {
+  return <Drawing height={230} maxWidth={520} label={`Section to the east edge. The target is ${blocked ? 'hidden' : 'visible'}${clearance ? ` and the smallest clearance is ${show(clearance.value, 1)} metres` : ''}.`}>{width => <FigurePlot x={46} y={34} w={width - 62} h={150} xDomain={[0, mapWidth]} yDomain={[low, high]} xTicks={[0, 1, 2, 3]} yTicks={[100, 200, 300, 400, 500, 600]} xLabel="km from the west edge" yLabel="Height (m)">{(across, py) => { const px = value => across(west + value);
     const land = profile.map(point => [px(point.distance / 1000), py(point.terrain)]); const start = profile[0]; const end = profile.at(-1);
     const worst = clearance && profile.find(point => point.distance === clearance.distance);
     return <><path d={`M${land.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}V${py(low)}H${px(0)}Z`} fill={tone.land} fillOpacity=".2" /><Curve points={profile.map(p => [p.distance / 1000, p.terrain])} px={px} py={py} tone={tone.land} width={2.8} />
@@ -106,7 +106,7 @@ export default function TerrainLab({ initialMode = 'Elevation' }) {
     ] : [
       ['Height', show(dem[row * size + col], 1, 'm')], ['Slope', point ? show(point.slope, 1, '°') : 'No full window'],
       ['Aspect', point && point.aspect !== null ? show(point.aspect, 1, '°') + ' from north' : 'Undefined'], ['Hillshade', point ? show(point.shade, 2) : 'No full window'],
-      ['Steepest drop', flow ? show(flow.rate, 3, 'm per m') : 'None'],
+      ['Steepest drop', flow ? show(flow.rate, 3, 'm per m') : point ? 'None' : 'No full window'],
     ]} />
   </Lab>;
 }

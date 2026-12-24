@@ -43,20 +43,33 @@ function patch(projection, lon, lat, screen) {
   return pathOf(axis(48).map(i => { const angle = i / 24 * Math.PI; return screen([x, y].map((value, j) => value + patchMetres * (east[j] * Math.cos(angle) + north[j] * Math.sin(angle)))); })) + 'Z';
 }
 
+/** Area around a city that takes its clicks. It ends halfway to each neighbour, so two close dots never cover each other. */
+function touchArea([x, y], others) {
+  return pathOf(axis(72).map(k => {
+    const [ux, uy] = [Math.cos(k * Math.PI / 36), Math.sin(k * Math.PI / 36)];
+    const reach = others.reduce((least, [u, v]) => {
+      const [dx, dy] = [u - x, v - y]; const towards = dx * ux + dy * uy;
+      return towards > 0 ? Math.min(least, (dx * dx + dy * dy) / (2 * towards)) : least;
+    }, 26);
+    return [x + ux * reach, y + uy * reach];
+  })) + 'Z';
+}
+
 /** World map. The dots choose cities, and the filled ellipse is the test circle. */
 function World({ projection, from, to, latitude, picking, onPick }) {
   const screen = useMemo(() => mapCoordinates(projection), [projection]);
   const place = points => pathOf(points.map(([lon, lat]) => screen(project(projection, lon, lat))));
   const { greatCircle, rhumb } = cityPaths(cities[from], cities[to]);
+  const places = cities.map(({ lon, lat }) => screen(project(projection, lon, lat)));
   return <figure className="lab-figure system-drawing"><svg viewBox="0 0 640 410" style={{ width: '100%', display: 'block' }} role="group" aria-label={`${projections[projection]} world map with ground circles and the route from ${cities[from].name} to ${cities[to].name}`}>
     {grid.map((line, i) => <path key={i} d={place(line)} fill="none" stroke={c.grid} strokeWidth="1.2" />)}
     {continents.map((polygon, i) => <path key={i} d={place(segments(polygon)) + 'Z'} fill={c.surfaceMuted} stroke={tone.frame} strokeWidth="1" />)}
     {[-60, -30, 0, 30, 60].flatMap(lat => [-140, -70, 0, 70, 140].map(lon => <path key={lon + ':' + lat} d={patch(projection, lon, lat, screen)} fill="none" stroke={tone.land} strokeWidth="2" />))}
     <path d={patch(projection, testLongitude, latitude, screen)} fill={tone.land} fillOpacity=".5" stroke={tone.land} strokeWidth="3" />
     <path d={place(greatCircle)} fill="none" stroke={tone.signal} strokeWidth="3.4" /><path d={place(rhumb)} fill="none" stroke={tone.object} strokeWidth="3" strokeDasharray="7 5" />
-    {cities.map(({ name, lon, lat }, i) => { const [x, y] = screen(project(projection, lon, lat)); const selected = i === from || i === to;
-      return <circle key={name} cx={x} cy={y} r={selected ? 7 : 5} fill={selected ? c.ink : c.plot} stroke={selected ? c.plot : c.ink} strokeWidth="2" role="button" tabIndex={0} aria-label={`Choose ${name} as ${picking}`} style={{ cursor: 'pointer' }} onClick={() => onPick(i)}
-        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onPick(i); } }}><title>{name}</title></circle>; })}
+    {cities.map(({ name }, i) => { const [x, y] = places[i]; const selected = i === from || i === to;
+      return <g key={name}><circle cx={x} cy={y} r={selected ? 5.5 : 4} fill={selected ? c.ink : c.plot} stroke={selected ? c.plot : c.ink} strokeWidth="1.8" /><path d={touchArea([x, y], places.filter((_, j) => j !== i))} fill="transparent" role="button" tabIndex={0} aria-label={`Choose ${name} as ${picking}`} style={{ cursor: 'pointer' }} onClick={() => onPick(i)}
+        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onPick(i); } }}><title>{name}</title></path></g>; })}
   </svg></figure>;
 }
 
@@ -95,7 +108,7 @@ export default function ProjectionLab() {
   const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
   const cityOptions = cities.map(({ name }, i) => [i, name]);
   function pick(i) { (selectFrom ? setFirst : setSecond)(i); setSelectFrom(!selectFrom); }
-  return <Lab caption="Every green shape starts as a circle of the same size on the ground. The filled one is the test circle, and it is enlarged below. You can also choose cities with the dots on the map. They set the start and the destination in turn.">
+  return <Lab caption="Every green shape starts as a circle of the same size on the ground. The filled one is the test circle, and it is enlarged below. You can also choose cities with the dots on the map, or in the lists below. The dots set the start and the destination in turn.">
     <Select name="Projection" value={projection} onChange={setProjection} options={Object.entries(projections)} />
     <PlotStage formula={projections[projection]}><World projection={projection} from={first} to={second} latitude={latitude} picking={selectFrom ? 'origin' : 'destination'} onPick={pick} /></PlotStage>
     <StagePair>
@@ -109,7 +122,7 @@ export default function ProjectionLab() {
     </ControlGroup>
     <Metrics items={[
       ['Area scale on equator', show(indicatrix(projection, testLongitude, 0).areaScale, 3, '×')], ...(latitude ? [[`Area scale at ${latitude}° N`, show(indicatrix(projection, testLongitude, latitude).areaScale, 3, '×')]] : []),
-      ['WGS84 geodesic', km(distance)], ['Spherical rhumb line', km(rhumbDistance(from, to))], ['Projected chord', km(chord)],
+      ['WGS84 geodesic', km(distance)], ['WGS84 rhumb line', km(rhumbDistance(from, to))], ['Projected chord', km(chord)],
       ['Chord vs. geodesic', distance ? show((chord / distance - 1) * 100, 1, '%') : 'Undefined'],
     ]} />
   </Lab>;

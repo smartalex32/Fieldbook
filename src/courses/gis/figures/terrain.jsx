@@ -5,10 +5,14 @@ import { Arrow, c, Cells, Curve, Dots, FigurePlot, Gauge, House, Label, Land, Ma
 const hill = x => 118 - 52 * Math.exp(-(((x - 210) / 78) ** 2)) - 14 * Math.exp(-(((x - 60) / 40) ** 2));
 const along = (f, a, b, n = 60) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [x, f(x)]; });
 
+/** Outline of a `Tree` crown from left to right, one unit outside its edge. */
+const crown = (x, y, h) => Array.from({ length: 13 }, (_, k) => { const angle = Math.PI * (1 - k / 12); return [x + (h * 0.32 + 1.5) * Math.cos(angle), y - h * 0.65 - (h * 0.36 + 1.5) * Math.sin(angle)]; });
+const treeTops = [[276, hill(276)], [279, hill(279)], ...crown(291, hill(291), 34), ...crown(322, hill(322), 38), [335, hill(335)], [338, hill(338)]];
+
 function SampledHill() {
   const posts = Array.from({ length: 10 }, (_, k) => 24 + 39 * k);
   return <><Land points={along(hill, 12, 388)} base={150} /><Tree x={291} y={hill(291)} h={34} /><Tree x={322} y={hill(322)} h={38} />{posts.map(x => <g key={x}><path d={`M${x} 150V${hill(x)}`} stroke={tone.frame} strokeWidth="1.2" strokeDasharray="3 3" /><circle cx={x} cy={hill(x)} r="4.6" fill={tone.land} stroke={c.plot} strokeWidth="1.4" /></g>)}
-    <path d="M276 86Q284 78 291 78T322 70T338 82" fill="none" stroke={tone.object} strokeWidth="2.4" strokeDasharray="6 4" /><Mark x={306} y={58} color={tone.object}>top of the trees</Mark><Mark x={150} y={48}>one height per spacing</Mark><Mark x={96} y={138} color={tone.land}>bare ground</Mark><Span x1={63} y1={164} x2={102} y2={164} color={c.ink} width={1.8} /><Mark x={112} y={169} anchor="start">30 m apart</Mark></>;
+    <path d={'M' + treeTops.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')} fill="none" stroke={tone.object} strokeWidth="2.4" strokeDasharray="6 4" /><Mark x={306} y={58} color={tone.object}>top of the trees</Mark><Mark x={150} y={48}>one height per spacing</Mark><Mark x={96} y={138} color={tone.land}>bare ground</Mark><Span x1={63} y1={164} x2={102} y2={164} color={c.ink} width={1.8} /><Mark x={112} y={169} anchor="start">30 m apart</Mark></>;
 }
 
 function RiseOverRun() {
@@ -21,7 +25,7 @@ function RidgeBetween() {
 }
 
 function TwoSurfaces() {
-  const ground = x => 118 - 16 * Math.sin(x / 70); const top = [[10, ground(10)], [70, ground(70)], [74, ground(84) - 40], [96, ground(84) - 46], [114, ground(100) - 36], [120, ground(120)], [186, ground(186)], [188, ground(200) - 34], [205, ground(200) - 46], [222, ground(200) - 34], [224, ground(224)], [300, ground(300)], [390, ground(390)]];
+  const ground = x => 118 - 16 * Math.sin(x / 70); const top = [...along(ground, 10, 70), ...crown(86, ground(86), 46).filter(([x]) => x < 98), ...crown(106, ground(106), 38).filter(([x]) => x > 98), ...along(ground, 121, 181), [181.5, ground(205) - 21], [205, ground(205) - 36.5], [228.5, ground(205) - 21], ...along(ground, 229, 390)];
   return <><Land points={along(ground, 10, 390)} base={162} /><Tree x={86} y={ground(86)} h={46} /><Tree x={106} y={ground(106)} h={38} /><House x={205} y={ground(205)} w={36} tone={tone.frame} /><path d={'M' + top.map(p => p.join(' ')).join('L')} fill="none" stroke={tone.object} strokeWidth="2.6" strokeDasharray="7 4" strokeLinejoin="round" />
     <circle cx="318" cy={ground(318) + 15} r="9" fill={c.plot} stroke={tone.object} strokeWidth="2.2" /><Mark x={332} y={ground(318) + 21} anchor="start">culvert</Mark><Mark x={318} y={96}>road</Mark><path d={`M296 ${ground(318) - 1}H340`} stroke={c.ink} strokeWidth="4" /><Mark x={150} y={34} color={tone.object}>DSM: top of everything</Mark><Mark x={110} y={150} color={tone.land}>DTM: bare earth</Mark></>;
 }
@@ -45,7 +49,7 @@ function SteepestNeighbour() {
 }
 
 function RidgeInTheWay() {
-  const land = [[20, 142], [60, 132], [130, 112], [200, 71], [262, 116], [330, 122], [384, 119]]; const y = m => 71 - (m - 114) * 4;
+  const land = [[20, 142], [60, 132], [130, 112], [200, 71], [262, 122], [330, 132], [364, 127], [384, 128]]; const y = m => 71 - (m - 114) * 4;
   return <><Land points={land} base={164} /><path d={`M36 ${y(120)}L364 ${y(100)}`} stroke={tone.fault} strokeWidth="2.6" strokeDasharray="7 4" /><path d={`M36 ${y(130)}L364 ${y(100)}`} stroke={tone.signal} strokeWidth="2.6" /><path d={`M36 137V${y(130)}`} stroke={c.ink} strokeWidth="3" /><circle cx="36" cy={y(120)} r="5" fill={tone.fault} /><circle cx="36" cy={y(130)} r="5" fill={tone.signal} /><circle cx="364" cy={y(100)} r="6" fill={tone.object} />
     <Mark x={120} y={20} anchor="start" color={tone.signal}>130 m: clears by 1 m</Mark><Mark x={48} y={94} anchor="start" color={tone.fault}>120 m: blocked</Mark><Mark x={214} y={57} anchor="start">ridge 114 m</Mark><Mark x={384} y={110} anchor="end" color={tone.object}>target</Mark></>;
 }
@@ -59,7 +63,7 @@ function ClearButWeak() {
 }
 
 function NearMiss() {
-  return <><path d="M20 126Q120 118 200 70Q260 104 380 112V88Q260 82 200 46Q120 94 20 104Z" fill={tone.derived} fillOpacity=".22" /><path d="M20 115Q120 106 200 58Q260 93 380 100" fill="none" stroke={tone.land} strokeWidth="2.6" /><path d="M30 38L372 84" stroke={tone.signal} strokeWidth="2.4" strokeDasharray="7 4" /><circle cx="30" cy="38" r="5" fill={tone.signal} /><circle cx="372" cy="84" r="5" fill={tone.object} /><Mark x={214} y={44} anchor="start" color={tone.fault}>seen or hidden?</Mark><Mark x={206} y={128} color={tone.derived}>height known to ±1 m</Mark><Note x={200} y={150}>a line that only just clears can change with a small height error</Note></>;
+  return <><path d="M20 126Q120 118 200 70Q260 104 380 112V88Q260 82 200 46Q120 94 20 104Z" fill={tone.derived} fillOpacity=".22" /><path d="M20 115Q120 106 200 58Q260 93 380 100" fill="none" stroke={tone.land} strokeWidth="2.6" /><path d="M30 32L372 78" stroke={tone.signal} strokeWidth="2.4" strokeDasharray="7 4" /><circle cx="30" cy="32" r="5" fill={tone.signal} /><circle cx="372" cy="78" r="5" fill={tone.object} /><Mark x={214} y={40} anchor="start" color={tone.fault}>seen or hidden?</Mark><Mark x={206} y={128} color={tone.derived}>height known to ±1 m</Mark><Note x={200} y={150}>a line that only just clears can change with a small height error</Note></>;
 }
 
 function TilePyramid() {
@@ -72,9 +76,10 @@ function NearerCountsMore() {
 }
 
 const lags = [[1, 0.5], [1, 1.5], [1, 0.9], [1, 1.1], [2, 1.2], [2, 2.7], [2, 2.1], [3, 2.2], [3, 3.6], [3, 3.2]];
+const gaugePlan = [[24, 60], [60, 94], [118, 70], [96, 132], [34, 132]];
 function LagBins() {
-  return <><Mark x={74} y={22}>pairs of gauges</Mark>{[[24, 60], [60, 94], [118, 70], [96, 132]].map(([x, y], k, all) => <g key={x}>{all.slice(k + 1).map(([u, v]) => <path key={u} d={`M${x} ${y}L${u} ${v}`} stroke={tone.frame} strokeWidth="1.2" />)}</g>)}{[[24, 60], [60, 94], [118, 70], [96, 132]].map(([x, y]) => <Gauge key={x} x={x} y={y} />)}<Note x={74} y={164}>each line is one pair</Note>
-    <FigurePlot x={190} y={34} w={190} h={118} xDomain={[0, 3.5]} yDomain={[0, 4]} xTicks={[1, 2, 3]} yTicks={[0, 2, 4]} xLabel="Distance apart (km)" yLabel="Half of the squared gap">{(px, py) => <><Dots points={lags.map(([d, v]) => [px(d), py(v)])} r={2.6} color={tone.frame} /><Curve points={[[0, 0], [3.5, 3.5]]} px={px} py={py} tone={tone.derived} dash="6 4" /><Dots points={[1, 2, 3].map(d => [px(d), py(d)])} r={5} color={tone.derived} /></>}</FigurePlot></>;
+  return <><Mark x={74} y={22}>pairs of gauges</Mark>{gaugePlan.map(([x, y], k, all) => <g key={x}>{all.slice(k + 1).map(([u, v]) => <path key={u} d={`M${x} ${y}L${u} ${v}`} stroke={tone.frame} strokeWidth="1.2" />)}</g>)}{gaugePlan.map(([x, y]) => <Gauge key={x} x={x} y={y} />)}<Note x={74} y={164}>each line is one pair</Note>
+    <FigurePlot x={190} y={34} w={190} h={118} xDomain={[0, 3.5]} yDomain={[0, 4]} xTicks={[1, 2, 3]} yTicks={[0, 2, 4]} xLabel="Distance apart (km)" yLabel="Half of the squared gap">{(px, py) => <><Dots points={lags.map(([d, v]) => [px(d), py(v)])} r={2.6} color={tone.frame} /><Curve points={[[0, 0], [3.5, 3.5]]} px={px} py={py} tone={tone.derived} dash="6 4" />{[1, 2, 3].map(d => <circle key={d} cx={px(d)} cy={py(d)} r="7" fill="none" stroke={tone.derived} strokeWidth="2.2" />)}</>}</FigurePlot></>;
 }
 
 export default {

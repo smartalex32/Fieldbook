@@ -71,7 +71,12 @@ test('Vincenty agrees with WGS84 reference distances and reports an antipodal fa
   near(geodesicDistance(cities[3], cities[0]), 3696904.207, .01);
   assert.equal(geodesicDistance(origin, origin), 0);
   assert.equal(geodesicDistance(origin, { lon: 179.99, lat: 0 }), null);
-  assert.ok(rhumbDistance(cities[0], cities[3]) > geodesicDistance(cities[0], cities[3]));
+  // Both distances use WGS84, so the line of constant bearing is never the shorter one.
+  for (const [i, from] of cities.entries()) for (const to of cities.slice(i + 1)) {
+    assert.ok(rhumbDistance(from, to) > geodesicDistance(from, to), `${from.name} to ${to.name}`);
+  }
+  near(rhumbDistance(origin, east), 111319.490793, .001);
+  near(rhumbDistance(origin, { lon: 0, lat: 1 }), 110574.388558, .001);
   const paths = cityPaths(cities[0], cities[3]);
   for (const path of Object.values(paths)) {
     near(path[0][0], cities[0].lon, 1e-10);

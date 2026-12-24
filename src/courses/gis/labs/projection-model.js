@@ -4,7 +4,6 @@ const f = 1 / 298.257223563;
 const b = a * (1 - f);
 const e2 = f * (2 - f);
 const e = Math.sqrt(e2);
-const meanRadius = 6371008.8;
 
 export const cities = [
   ['Vancouver', -123.12, 49.28], ['Seattle', -122.33, 47.61],
@@ -115,13 +114,28 @@ export function geodesicDistance(from, to) {
 
 const isometric = phi => Math.asinh(Math.tan(phi));
 
+/** Length along a WGS84 meridian between two latitudes, by Simpson's rule. */
+function meridianArc(phi1, phi2) {
+  const steps = 64;
+  const width = (phi2 - phi1) / steps;
+  let sum = 0;
+  for (let i = 0; i <= steps; i++) {
+    const w = Math.sqrt(1 - e2 * Math.sin(phi1 + i * width) ** 2);
+    sum += (i === 0 || i === steps ? 1 : i % 2 ? 4 : 2) * a * (1 - e2) / w ** 3;
+  }
+  return sum * width / 3;
+}
+
+/** Length of the line of constant bearing on the WGS84 ellipsoid. */
 export function rhumbDistance(from, to) {
   const phi1 = from.lat * radians;
   const phi2 = to.lat * radians;
-  const dp = phi2 - phi1;
-  const di = isometric(phi2) - isometric(phi1);
-  const q = Math.abs(di) < 1e-12 ? Math.cos(phi1) : dp / di;
-  return meanRadius * Math.hypot(dp, q * shortestLongitude((to.lon - from.lon) * radians));
+  const north = meridianArc(phi1, phi2);
+  // Isometric latitude of the ellipsoid. A constant bearing is a straight line against it.
+  const psi = phi => isometric(phi) - e * Math.atanh(e * Math.sin(phi));
+  const di = psi(phi2) - psi(phi1);
+  const scale = Math.abs(di) < 1e-12 ? a * m(phi1) : north / di;
+  return Math.hypot(north, scale * shortestLongitude((to.lon - from.lon) * radians));
 }
 
 // Display the rhumb and great-circle paths on a sphere. City pairs stay away

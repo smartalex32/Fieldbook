@@ -95,8 +95,7 @@ function EllipsoidAndDate() {
 function AxisOrder() {
   const rows = [['EPSG:4326', '47', '−123', 0], ['GeoJSON', '−123', '47', 1], ['PostGIS point', '−123', '47', 1]];
   return <><path d="M20 26H128V148H20Z" fill={tone.land} fillOpacity=".12" stroke={tone.frame} strokeWidth="1.4" /><path d="M74 26V148M20 84H128" stroke={tone.frame} strokeWidth="1.2" strokeDasharray="4 3" /><Gauge x={74} y={84} r={7} /><Mark x={74} y={168}>47° north, 123° west</Mark>
-    <Note x={268} y={26}>first</Note><Note x={346} y={26}>second</Note>{rows.map(([name, a, b, flip], k) => <g key={name}><Mark x={144} y={57 + 44 * k} anchor="start">{name}</Mark>{[[a, 268, flip], [b, 346, !flip]].map(([v, x, east]) => <g key={x}><rect x={x - 32} y={56 + 44 * k - 18} width="64" height="28" rx="4" fill={east ? tone.signal : tone.land} fillOpacity=".18" stroke={east ? tone.signal : tone.land} strokeWidth="1.8" /><Label x={x} y={56 + 44 * k + 1} size={14} mono>{v}</Label></g>)}</g>)}
-    <Mark x={262} y={178} color={tone.land}>north–south</Mark><Mark x={352} y={178} color={tone.signal}>east–west</Mark></>;
+    <Note x={268} y={26}>first</Note><Note x={346} y={26}>second</Note>{rows.map(([name, a, b, flip], k) => <g key={name}><Mark x={144} y={61 + 47 * k} anchor="start">{name}</Mark>{[[a, 268, flip], [b, 346, !flip]].map(([v, x, east]) => <g key={x}><rect x={x - 32} y={35 + 47 * k} width="64" height="42" rx="4" fill={east ? tone.signal : tone.land} fillOpacity=".18" stroke={east ? tone.signal : tone.land} strokeWidth="1.8" /><Label x={x} y={52 + 47 * k} size={14} mono>{v}</Label><Note x={x} y={70 + 47 * k}>{east ? 'E–W' : 'N–S'}</Note></g>)}</g>)}</>;
 }
 
 function UtmZone() {
@@ -105,8 +104,8 @@ function UtmZone() {
 }
 
 function AssignOrTransform() {
-  return <><Mark x={100} y={22}>assign a label</Mark><Mark x={300} y={22}>transform</Mark><Card x={24} y={40} w={152} rows={[['', '−123, 47'], ['system', '?']]} color={tone.fault} /><Arrow x1={100} y1={98} x2={100} y2={114} color={tone.frame} /><Card x={24} y={120} w={152} rows={[['', '−123, 47'], ['system', 'degrees']]} color={tone.object} />
-    <Card x={222} y={40} w={156} rows={[['', '−123, 47'], ['system', 'degrees']]} color={tone.object} /><Arrow x1={300} y1={98} x2={300} y2={114} color={tone.signal} /><Card x={222} y={120} w={156} rows={[['', '500000, 5205164'], ['system', 'metres']]} color={tone.object} /><Note x={100} y={192}>same numbers, now named</Note><Note x={300} y={192}>new numbers, same place</Note></>;
+  return <><Mark x={100} y={22}>assign a label</Mark><Mark x={300} y={22}>transform</Mark><Card x={24} y={40} w={152} rows={[['', '−123, 47'], ['system', '?']]} color={tone.fault} /><Arrow x1={100} y1={98} x2={100} y2={114} color={tone.frame} /><Card x={24} y={120} w={152} rows={[['', '−123, 47'], ['system', 'WGS84']]} color={tone.object} />
+    <Card x={222} y={40} w={156} rows={[['', '−123, 47'], ['system', 'WGS84']]} color={tone.object} /><Arrow x1={300} y1={98} x2={300} y2={114} color={tone.signal} /><Card x={222} y={120} w={156} rows={[['', '500000, 5205164'], ['system', 'UTM 10N']]} color={tone.object} /><Note x={100} y={192}>same numbers, now named</Note><Note x={300} y={192}>new numbers, same place</Note></>;
 }
 
 function ShortWalk() {
@@ -206,8 +205,8 @@ function KeepEmptyBasin() {
 }
 
 function DegreesOrMetres() {
-  return <><Mark x={100} y={22}>1 degree each way at 47° N</Mark><ellipse cx="100" cy="100" rx="38" ry="55.500" fill={tone.fault} fillOpacity=".16" stroke={tone.fault} strokeWidth="2.2" /><Gauge x={100} y={100} /><Span x1={62} y1={100} x2={138} y2={100} color={c.ink} width={1.6} /><Span x1={100} y1={45} x2={100} y2={155} color={c.ink} width={1.6} /><Mark x={148} y={105} anchor="start">76 km</Mark><Mark x={136} y={64} anchor="start">111 km</Mark>
-    <Mark x={308} y={22}>300 m each way</Mark><circle cx="308" cy="100" r="50" fill={tone.object} fillOpacity=".16" stroke={tone.object} strokeWidth="2.2" /><Gauge x={308} y={100} /><Span x1={258} y1={100} x2={358} y2={100} color={c.ink} width={1.6} /><Mark x={308} y={90}>600 m</Mark><Note x={100} y={178}>half of each is the reach</Note><Note x={308} y={178}>a true circle on the ground</Note></>;
+  return <><Mark x={100} y={22}>1 degree each way at 47° N</Mark><ellipse cx="100" cy="100" rx="38" ry="55.500" fill={tone.fault} fillOpacity=".16" stroke={tone.fault} strokeWidth="2.2" /><Gauge x={100} y={100} /><Arrow x1={100} y1={100} x2={138} y2={100} color={c.ink} width={2} /><Arrow x1={100} y1={100} x2={100} y2={45} color={c.ink} width={2} /><Mark x={148} y={105} anchor="start">76 km</Mark><Mark x={136} y={64} anchor="start">111 km</Mark>
+    <Mark x={308} y={22}>300 m each way</Mark><circle cx="308" cy="100" r="50" fill={tone.object} fillOpacity=".16" stroke={tone.object} strokeWidth="2.2" /><Gauge x={308} y={100} /><Arrow x1={308} y1={100} x2={358} y2={100} color={c.ink} width={2} /><Arrow x1={308} y1={100} x2={308} y2={50} color={c.ink} width={2} /><Mark x={332} y={120}>300 m</Mark><Note x={100} y={178}>wider north than east</Note><Note x={308} y={178}>a true circle on the ground</Note></>;
 }
 
 export default {
