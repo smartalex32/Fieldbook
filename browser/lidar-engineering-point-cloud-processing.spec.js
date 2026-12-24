@@ -139,3 +139,19 @@ test('processing and product labs reach the results named in their prompts', asy
   await reads('Real changes found', '8 of 16');
   await reads('False alarms', '1 of 24');
 });
+
+test('symbols with subscripts are explained in the equation legends', async ({ page }) => {
+  test.slow();
+  for (const id of ['direct-georeferencing', 'error-budgets-and-uncertainty', 'normals-and-local-geometry', 'coasts-and-bathymetry']) {
+    await page.goto('/' + courseHref(course, course.lessonsById.get(id)));
+    const equations = page.locator('.equation-trigger');
+    await expect(equations.first()).toBeVisible();
+    for (const equation of await equations.all()) {
+      if (!await equation.isVisible()) continue;
+      await equation.click();
+      await expect(page.locator('dl.equation-legend').first()).toBeAttached();
+      await expect(page.getByText('Definition unavailable')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
+  }
+});

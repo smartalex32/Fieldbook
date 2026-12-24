@@ -20,7 +20,7 @@ export default function StudyLab() {
   const [drift, setDrift] = useState(0.4);
   const study = operatorStudy({ order, trueGap, drift });
   const wrong = Math.abs(study.estimate - trueGap) > 0.005;
-  return <Lab caption="Two operators read the same 20 °C reference. The equipment warms up steadily through the day and adds to every reading. The readings have no random scatter here, so that you can see the effect of the order alone.">
+  return <Lab caption="Two operators read the same 20 °C reference. Any warm-up of the equipment is steady through the day and adds to every reading. The readings have no random scatter here, so that you can see the effect of the order alone.">
     <StagePair>
       <PlotStage formula={`order ${studyOrders[order]}`}><Day readings={study.readings} drift={drift} /></PlotStage>
       <PlotStage formula="what the study says" status={wrong ? 'mixed up' : 'separated'} tone={wrong ? 'warning' : 'primary'}><Answer study={study} trueGap={trueGap} /></PlotStage>

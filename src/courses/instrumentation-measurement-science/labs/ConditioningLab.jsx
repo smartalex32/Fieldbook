@@ -10,7 +10,7 @@ export default function ConditioningLab() {
   const [humMillivolts, setHum] = useState(10);
   const input = conditionedSignal({ gain: 1, filterSeconds: 0, humVolts: humMillivolts / 1000, times });
   const output = conditionedSignal({ gain, filterSeconds: filterMs / 1000, humVolts: humMillivolts / 1000, times });
-  return <Lab caption="The event is 50 mV high and lasts one second. A hum of 10 cycles a second rides on it. The filter is a simple low-pass filter with one time constant, and it acts before the amplifier. The amplifier cannot go beyond 2 V in either direction.">
+  return <Lab caption="The event is 50 mV high and lasts one second. Any hum rides on it at 10 cycles a second. The filter is a simple low-pass filter with one time constant, and it acts before the amplifier. The amplifier cannot go beyond 2 V in either direction.">
     <StagePair>
       <PlotStage formula="signal from the sensor"><Drawing height={246} maxWidth={440} label={`A 50 millivolt event with a hum of ${humMillivolts} millivolts.`}>{width => <FigurePlot x={48} y={36} w={width - 66} h={156} xDomain={[0, 2.5]} yDomain={[-25, 80]} xTicks={[0, 1, 2]} yTicks={[[0, '0'], [25, '25'], [50, '50'], [75, '75']]} xLabel="Time (s)" yLabel="Input (mV)">{(px, py) => <>
         <Curve points={input.points.map(p => [p.time, 1000 * p.output])} px={px} py={py} tone={tone.reading} width={1.8} /><Curve points={[[0, 0], [0.5, 0], [0.5, 50], [1.5, 50], [1.5, 0], [2.5, 0]]} px={px} py={py} tone={tone.truth} width={2.2} dash="6 4" /></>}</FigurePlot>}</Drawing></PlotStage>

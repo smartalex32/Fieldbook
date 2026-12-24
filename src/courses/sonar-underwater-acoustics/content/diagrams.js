@@ -53,7 +53,7 @@ export const diagrams = {
   'echoes-and-spectra-introduction': ['The later echo comes from deeper down', 'The trace is drawn beside the water, with time running down. The fish answer first and the seabed answers last.'],
   'pitch-of-a-passing-boat': ['Crests bunch ahead of the boat', 'Each circle left the boat at a different moment and place. The hydrophone ahead meets the crests more often and hears a higher pitch.'],
   'echo-timing-and-range-resolution': ['Half the time is the way down', 'The echo takes 24 ms for both legs. At 1500 m/s that is 36 m of travel, so the bed is 18 m below the head.'],
-  'merge-or-separate': ['Close echoes run together', 'Each box is one echo. The black line is what the sounder records. Targets 0.30 m apart overlap, and targets 1.00 m apart stay separate.'],
+  'merge-or-separate': ['Close echoes run together', 'Each box is one echo. The heavy line is what the sounder records. Targets 0.30 m apart overlap, and targets 1.00 m apart stay separate.'],
   'pulse-shape-fits': ['Look for the shape you sent', 'The upper record is noisy. The lower curve shows how well the sent pulse fits at each moment. Its peak marks the start of the echo.'],
   'spectra-spectrograms-and-filters': ['Too few samples invent a tone', 'The dots catch the 3000 Hz tone only 4000 times a second. They fit a 1000 Hz wave just as well, so the recorder reports the wrong pitch.'],
   'short-or-long-window': ['Sharp in time or sharp in pitch', 'Both pictures show the same two tones and one burst. The short window gives the burst clean edges. The long window gives the tones thin lines.'],
