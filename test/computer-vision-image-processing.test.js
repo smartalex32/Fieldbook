@@ -9,7 +9,7 @@ import {
   maskOverlap, median3, morphology, segmentationImage, segmentationTruth, sobelMagnitude, thresholdImage,
 } from '../src/courses/computer-vision-image-processing/labs/image-models.js';
 import {
-  cleanSampleChance, flowFixture, matchFixture, projectPoint, ratioAccepts, solveFlow,
+  cameraRanges, cleanSampleChance, flowFixture, matchFixture, projectPoint, ratioAccepts, solveFlow,
   stereoDepth, translationConsensus,
 } from '../src/courses/computer-vision-image-processing/labs/geometry-models.js';
 import {
@@ -146,6 +146,18 @@ test('pinhole projection agrees with similar triangles, movement and radial poin
   assert.equal(projectPoint([1, 1, -1], { fx: 400 }), null);
 });
 
+test('the camera lab stays inside the range where the lens model does not fold', () => {
+  for (const fx of cameraRanges.focal) {
+    for (const k1 of cameraRanges.k1) {
+      const corner = [320 / fx, 240 / fx];
+      assert.ok(1 + 3 * k1 * (corner[0] ** 2 + corner[1] ** 2) > 0.09, `${fx} and ${k1}`);
+      // Points further out in the scene must also land further out in the picture.
+      const distances = Array.from({ length: 101 }, (_, n) => projectPoint([corner[0] * n / 100, corner[1] * n / 100, 1], { fx, k1 }).u);
+      distances.slice(1).forEach((u, n) => assert.ok(u > distances[n], `${fx} and ${k1} fold at ${n}%`));
+    }
+  }
+});
+
 test('the ratio and geometric tests reject unsupported and inconsistent matches', () => {
   assert.equal(ratioAccepts([7, 10], 0.7), false);
   assert.equal(ratioAccepts([0, 0], 0.9), false);
@@ -213,6 +225,12 @@ test('sampled stripes fold above half the sample rate and fade behind the filter
   high.forEach((value, index) => assert.ok(Math.abs(value - low[index]) <= 1 / 255 + 1e-9));
   assert.ok(sampleStripes({ frequency: 130, filtered: true }).contrast < 0.05);
   assert.deepEqual([...new Set(sampleStripes({ frequency: 30, bits: 1 }).values)].sort(), [0, 1]);
+  // Stripes the filter has removed must not come back as bold stripes when few levels are stored.
+  for (let frequency = 10; frequency <= 190; frequency += 10) {
+    const { contrast, light, apparentLight } = sampleStripes({ frequency, filtered: true });
+    for (let n = 0; n < 21; n++) assert.ok(Math.abs(light(n / 200) - apparentLight(n / 200)) < 1e-9);
+    if (contrast < 0.1) for (const bits of [1, 2]) assert.equal(new Set(sampleStripes({ frequency, filtered: true, bits }).values).size, 1, `${frequency} at ${bits} bits`);
+  }
 });
 
 test('block coding keeps a flat block exactly and stores fewer numbers with larger steps', () => {
@@ -260,6 +278,9 @@ test('held-back restoration beats the recording, and the best strength grows wit
   assert.equal(inverseGain(0, 0.01), 0);
   assert.equal(inverseGain(0, 0), Infinity);
   assert.ok(deblurLine({ sigma: 0.5, noise: 0, lambda: 0 }).restoredError < 1e-9);
+  // Without noise, a strong blur still fails: rounding errors are multiplied by the huge inverse gain.
+  assert.ok(deblurLine({ sigma: 2.5, noise: 0, lambda: 0 }).restoredError < 0.01);
+  assert.ok(deblurLine({ sigma: 3, noise: 0, lambda: 0 }).restoredError > 1);
   const strengths = [0, 0.0001, 0.001, 0.01, 0.1, 1];
   const best = noise => {
     const errors = strengths.map(lambda => deblurLine({ sigma: 1.5, noise, lambda }).restoredError);

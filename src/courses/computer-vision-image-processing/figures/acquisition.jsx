@@ -65,7 +65,7 @@ function LevelsOnARamp() {
 }
 
 /** Stripes that get finer to the right, then shrunk by keeping or averaging every group of four. */
-const chirp = mapImage(Array.from({ length: 24 }, () => Array(144).fill(0)), (_, row, col) => 0.5 + 0.5 * Math.cos(Math.PI * 0.62 * col ** 2 / 144));
+const chirp = mapImage(Array.from({ length: 24 }, () => Array(144).fill(0)), (_, row, col) => 0.5 + 0.5 * Math.cos(Math.PI * 0.36 * col ** 2 / 144));
 function ShrinkMesh() {
   const every = Array.from({ length: 6 }, (_, r) => Array.from({ length: 36 }, (_, k) => chirp[4 * r][4 * k]));
   const mean = Array.from({ length: 6 }, (_, r) => Array.from({ length: 36 }, (_, k) => { let sum = 0; for (let i = 0; i < 4; i++) sum += chirp[4 * r][4 * k + i]; return sum / 4; }));

@@ -112,8 +112,8 @@ function PatchTokens() {
 }
 
 function AttentionPairs() {
-  const board = (x, count, size, name, pairs) => <g><GridLines x={x} y={34} cell={size / count} cols={count} rows={count} color={tone.weights} /><Mark x={x + size / 2} y={22}>{name}</Mark><Mark x={x + size / 2} y={34 + size + 20} color={tone.weights}>{pairs}</Mark></g>;
-  return <>{board(34, 4, 140, '4 patches', '16 comparisons')}{board(226, 16, 140, '16 patches', '256 comparisons')}<Mark x={200} y={216}>four times the patches, sixteen times the work</Mark></>;
+  const board = (x, count, size, name, pairs) => <g><GridLines x={x} y={44} cell={size / count} cols={count} rows={count} color={tone.weights} />{count < 5 && Array.from({ length: count }, (_, k) => <g key={k}><Mark x={x + (k + 0.5) * size / count} y={38} color={c.muted}>{k + 1}</Mark><Mark x={x - 8} y={49 + (k + 0.5) * size / count} anchor="end" color={c.muted}>{k + 1}</Mark></g>)}<Mark x={x + size / 2} y={18}>{name}</Mark><Mark x={x + size / 2} y={44 + size + 20} color={tone.weights}>{pairs}</Mark></g>;
+  return <>{board(34, 4, 140, '4 patches', '16 comparisons')}{board(226, 16, 140, '16 patches', '256 comparisons')}<Mark x={200} y={228}>four times the patches, sixteen times the work</Mark></>;
 }
 
 function SharedSpace() {
@@ -199,7 +199,7 @@ function AlignAndInspect() {
   const cell = 14;
   const roi = (x, dash) => <CellMark x={x} y={34} cell={cell} row={1} col={1} rows={6} cols={6} tone={tone.reference} dash={dash} />;
   const codes = rows => mapImage(rows, v => Math.min(255, v * 1.7));
-  return <><Mark x={64} y={22}>moving frame</Mark><Picture x={8} y={34} cell={cell} rows={codes(normal.moving)} /><Arrow x1={126} y1={90} x2={138} y2={90} color={c.muted} head={6} /><Mark x={200} y={22}>shifted left by 1</Mark><Picture x={144} y={34} cell={cell} rows={codes(normal.aligned)} />{normal.valid.map((row, r) => row.map((ok, k) => ok ? null : <rect key={r + '-' + k} x={144 + k * cell} y={34 + r * cell} width={cell} height={cell} fill={tone.unwanted} fillOpacity=".6" />))}{roi(144)}<Mark x={336} y={22}>estimate</Mark><GridLines x={294} y={48} cell={cell} cols={6} rows={6} /><Cells x={294} y={48} cell={cell} mask={normal.prediction} /><Mark x={200} y={166} color={tone.reference}>region of interest: 6 × 6</Mark><Mark x={336} y={152} color={tone.result}>8 pixels</Mark><Mark x={336} y={170} color={tone.result}>2.00 m²</Mark><Mark x={64} y={166} color={tone.unwanted}>red: no data</Mark></>;
+  return <><Mark x={64} y={22}>moving frame</Mark><Picture x={8} y={34} cell={cell} rows={codes(normal.moving)} /><Arrow x1={126} y1={90} x2={138} y2={90} color={c.muted} head={6} /><Mark x={200} y={22}>shifted left by 1</Mark><Picture x={144} y={34} cell={cell} rows={codes(normal.aligned)} />{normal.valid.map((row, r) => row.map((ok, k) => ok ? null : <rect key={r + '-' + k} x={144 + k * cell} y={34 + r * cell} width={cell} height={cell} fill={tone.unwanted} fillOpacity=".6" />))}{roi(144)}<Mark x={336} y={22}>estimate</Mark><GridLines x={294} y={48} cell={cell} cols={6} rows={6} /><Cells x={294} y={48} cell={cell} mask={normal.prediction} /><Mark x={200} y={166} color={tone.unwanted}>red: no data</Mark><Mark x={200} y={186} color={tone.reference}>region of interest: 6 × 6</Mark><Mark x={336} y={152} color={tone.result}>8 pixels</Mark><Mark x={336} y={170} color={tone.result}>2.00 m²</Mark><Mark x={64} y={166}>black: filler</Mark></>;
 }
 
 function ShadowCases() {
@@ -231,7 +231,7 @@ export default {
   'split-by-site': [234, SplitBySite],
   'frozen-or-tuned': [266, FrozenOrTuned],
   'vision-transformers-and-language': [202, PatchTokens],
-  'attention-pairs': [228, AttentionPairs],
+  'attention-pairs': [240, AttentionPairs],
   'shared-space': [218, SharedSpace],
   'prompt-ranking': [234, PromptRanking],
   'vision-assurance-introduction': [184, OutputAndClaim],
@@ -245,7 +245,7 @@ export default {
   'edge-performance': [160, StageBudget],
   'small-target-lost': [180, SmallTargetLost],
   'frame-age': [232, FrameAge],
-  'monitoring-capstone': [182, AlignAndInspect],
+  'monitoring-capstone': [202, AlignAndInspect],
   'shadow-cases': [284, ShadowCases],
   'publish-or-withhold': [286, PublishOrWithhold],
 };

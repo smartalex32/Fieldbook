@@ -11,7 +11,7 @@ export function SamplingGridLab() {
   const [frequency, setFrequency] = useState(130);
   const [filtered, setFiltered] = useState(false);
   const [bits, setBits] = useState(8);
-  const { light, contrast, values, apparent } = sampleStripes({ frequency, filtered, bits });
+  const { light, contrast, values, apparent, apparentLight } = sampleStripes({ frequency, filtered, bits });
   const alias = frequency > 100 && contrast > 0.1;
   const end = 20 / 200;
   return <Lab caption="The upper strip is the light on the sensor, and the lower one is what 21 pixels store. Each dot is one pixel. Stripes above 100 cycles/mm have more than one change of direction between dots, so the dots describe wider stripes instead.">
@@ -20,7 +20,7 @@ export function SamplingGridLab() {
         <Mark x={left} y={18} anchor="start">light on the sensor</Mark><GreyStrip x={left} y={26} w={w} h={34} values={Array.from({ length: 300 }, (_, k) => light((k + 0.5) / 300 * end * 21 / 20))} /><rect x={left} y={26} width={w} height={34} fill="none" stroke={c.axis} />
         <Mark x={left} y={80} anchor="start">stored pixels</Mark><GreyStrip x={left} y={88} w={w} h={34} values={values} /><rect x={left} y={88} width={w} height={34} fill="none" stroke={c.axis} />
         <FigurePlot x={left} y={150} w={w} h={112} xDomain={[-0.0025, 0.1025]} yDomain={[-0.08, 1.08]} xTicks={[0, 0.05, 0.1]} yTicks={[0, 1]} xLabel="Position on the sensor (mm)">{(px, py) => <>
-          <Curve points={samples(light, 0, end, 600)} px={px} py={py} tone={tone.signal} width={1.5} />{(alias || frequency <= 100) && <Curve points={samples(x => 0.5 + 0.5 * contrast * Math.cos(2 * Math.PI * apparent * x), 0, end, 300)} px={px} py={py} tone={alias ? tone.unwanted : tone.result} width={2.6} dash="6 4" />}
+          <Curve points={samples(light, 0, end, 600)} px={px} py={py} tone={tone.signal} width={1.5} />{(alias || frequency <= 100) && <Curve points={samples(apparentLight, 0, end, 300)} px={px} py={py} tone={alias ? tone.unwanted : tone.result} width={2.6} dash="6 4" />}
           {values.map((value, n) => <circle key={n} cx={px(n / 200)} cy={py(value)} r="4.4" fill={c.ink} />)}</>}</FigurePlot></>; }}</Drawing></PlotStage>
     <Legend items={[['Light', tone.signal], ['Stripes seen in the pixels', alias ? tone.unwanted : tone.result, 'dashed'], ['Stored pixel', c.ink, 'marker']]} />
     <ControlGroup title="Scene and sensor">
@@ -37,7 +37,7 @@ export function MixLightLab() {
   const [second, setSecond] = useState(255);
   const mix = mixCodes(first, second);
   const checker = Array.from({ length: 28 }, (_, r) => Array.from({ length: 28 }, (_, k) => (r + k) % 2 ? second : first));
-  return <Lab caption="The board alternates the two pixels. From across the room it blurs into one grey, and that grey should match the square made by averaging light. Averaging the codes gives a darker square whenever the two pixels differ.">
+  return <Lab caption="The board alternates the two pixels. From across the room it blurs into one grey, and that grey should match the square made by averaging light. Averaging the codes gives a darker square, and the gap grows as the two pixels move apart. For very similar pixels it is too small to show.">
     <StagePair>
       <PlotStage formula="mix the two pixels"><Drawing height={270} maxWidth={440} label={`Averaging light gives code ${mix.lightCode}. Averaging codes gives code ${mix.code}.`}>{width => { const size = Math.min(112, (width - 40) / 2); const x = [width / 2 - size - 8, width / 2 + 8]; const flat = (left, y, code, name, color) => <g><rect x={left} y={y} width={size} height={66} fill={`rgb(${code} ${code} ${code})`} stroke={color} strokeWidth="3" /><Mark x={left + size / 2} y={y + 84} color={color}>{name}</Mark><Mark x={left + size / 2} y={y + 102}>{`code ${code}`}</Mark></g>; return <><Picture x={width / 2 - 56} y={12} cell={4} rows={checker} /><Mark x={width / 2} y={142}>fine board of both pixels</Mark>{flat(x[0], 156, mix.lightCode, 'mean light', tone.reference)}{flat(x[1], 156, mix.code, 'mean code', tone.unwanted)}</>; }}</Drawing></PlotStage>
       <PlotStage formula="code to light"><Drawing height={270} maxWidth={440} label={`The mean light is ${num(mix.light, 3)}. The mean code shows ${num(mix.codeLight, 3)} of full light.`}>{width => <FigurePlot x={42} y={34} w={width - 60} h={184} xDomain={[0, 255]} yDomain={[0, 1]} xTicks={[0, 128, 255]} yTicks={[0, 0.5, 1]} xLabel="Display code" yLabel="Light">{(px, py) => <>

@@ -1,8 +1,8 @@
 export default {
   'sampling-and-quantization': {
     f_N: 'Spatial Nyquist frequency along one sampled axis, in cycles per unit length.',
-    S: 'Full physical input span of the quantizer.',
-    b: 'Number of bits per quantized sample.',
+    S: 'Full physical input span of the quantiser.',
+    b: 'Number of bits per quantised sample.',
     'Δ': 'Distance between adjacent codes in input units.',
   },
   'histograms-and-contrast': {
@@ -10,6 +10,8 @@ export default {
     I_0: 'Input black-point code subtracted before scaling.',
     'I′': 'Output code after display stretching and clipping.',
     g: 'Gain in output codes per input code.',
+    clip: 'Holds a value at the ends of the given range.',
+    round: 'Rounds to the nearest whole number.',
   },
   'spatial-kernels': {
     J: 'Filtered output intensity or response at the indicated pixel.',
@@ -34,7 +36,7 @@ export default {
     Y: 'Observed image coefficient at one frequency.',
     X: 'True image coefficient at one frequency, in the same transform units as Y.',
     N: 'Additive noise coefficient in the same transform units as Y.',
-    'λ': 'Positive dimensionless regularization strength in the inverse filter.',
+    'λ': 'Positive dimensionless regularisation strength in the inverse filter.',
     H: 'Dimensionless transfer function at the indicated frequency.',
   },
   'thresholding': {
@@ -45,6 +47,8 @@ export default {
     M: 'Binary mask, with one for foreground and zero for background.',
   },
   'camera-projection': {
+    R: 'Rotation matrix that turns world directions into camera directions.',
+    t: 'Translation added after the rotation, in metres.',
     X_w: 'Point represented as a world-coordinate column vector in metres.',
     X_c: 'Camera-frame point in metres, or its horizontal component in the projection ratio.',
     Y_c: 'Vertical component of the camera-frame point in metres, positive down.',
@@ -58,14 +62,15 @@ export default {
     c_y: 'Vertical principal point coordinate in pixels.',
   },
   'camera-calibration': {
-    p_1: 'Tangential distortion coefficient modeling lens decentring.',
-    p_2: 'Tangential distortion coefficient modeling lens decentring.',
+    k_1: 'Dimensionless radial distortion coefficient. Negative values pull the corners inwards.',
+    p_1: 'Tangential distortion coefficient modelling lens decentring.',
+    p_2: 'Tangential distortion coefficient modelling lens decentring.',
     x: 'Dimensionless horizontal camera coordinate after dividing by depth.',
     y: 'Dimensionless vertical camera coordinate after dividing by depth.',
     X_c: 'Horizontal camera-space point component in metres.',
     Y_c: 'Vertical camera-space point component in metres.',
     Z_c: 'Forward camera depth in metres.',
-    r: 'Dimensionless radial distance in the normalized image plane.',
+    r: 'Dimensionless radial distance in the normalised image plane.',
     f_x: 'Horizontal focal scale in pixels.',
   },
   'warps-and-registration': {
@@ -74,10 +79,14 @@ export default {
     T: 'Transpose, used to write a tuple as a column.',
     p: 'Homogeneous source pixel column.',
     q: 'Homogeneous destination produced by applying H to p.',
+    q_1: 'First entry of the homogeneous destination, before dividing by the third.',
+    q_2: 'Second entry of the homogeneous destination, before dividing by the third.',
+    q_3: 'Third entry of the homogeneous destination. Dividing by it gives pixel coordinates.',
     H: 'Nonsingular 3 × 3 homography mapping homogeneous source pixels to destination pixels.',
   },
   'feature-matching': {
     d_1: 'Descriptor distance to the nearest candidate under the chosen distance metric.',
+    'ρ': 'Ratio cutoff between 0 and 1. A smaller value accepts fewer matches.',
     d_2: 'Descriptor distance to the second-nearest candidate under the same metric.',
   },
   'epipolar-stereo': {
@@ -107,11 +116,12 @@ export default {
   },
   'robust-alignment': {
     N: 'Number of trials used to sample a nondegenerate all-inlier set.',
+    w: 'Share of the candidate pairs that are correct, from 0 to 1.',
+    m: 'Number of pairs in the smallest sample that fixes the model.',
   },
   'metrics-and-domain-shift': {
-    T: 'Letter in a detection-count abbreviation. TP counts matches, FP counts unmatched predictions and FN counts missed references.',
-    P: 'Letter in a detection-count abbreviation. TP counts matches, FP counts unmatched predictions and FN counts missed references.',
-    F: 'Letter in a detection-count abbreviation. TP counts matches, FP counts unmatched predictions and FN counts missed references.',
-    N: 'Letter in a detection-count abbreviation. TP counts matches, FP counts unmatched predictions and FN counts missed references.',
+    TP: 'Number of true positives, the detections that match a reference object.',
+    FP: 'Number of false positives, the detections that match no reference object.',
+    FN: 'Number of false negatives, the reference objects that were missed.',
   },
 };

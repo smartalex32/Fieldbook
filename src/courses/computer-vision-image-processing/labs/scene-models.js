@@ -295,9 +295,12 @@ export const lowPassGain = (frequency, limit) => 1 / (1 + (frequency / (0.8 * li
 export function sampleStripes({ frequency, rate = 200, bits = 8, filtered = false, count = 21 }) {
   const contrast = filtered ? lowPassGain(frequency, rate / 2) : 1;
   const top = 2 ** bits - 1;
-  const light = x => 0.5 + 0.5 * contrast * Math.cos(2 * Math.PI * frequency * x);
+  // A mean of 0.45 keeps stripes below 10% contrast on one level at 1 and 2 bits. A mean of 0.5 lies on a rounding boundary.
+  const pattern = cycles => x => 0.45 + 0.45 * contrast * Math.cos(2 * Math.PI * cycles * x);
+  const light = pattern(frequency);
+  const apparent = foldedFrequency(frequency, rate);
   const values = Array.from({ length: count }, (_, n) => Math.round(light(n / rate) * top) / top);
-  return { light, contrast, values, apparent: foldedFrequency(frequency, rate), step: 1 / top };
+  return { light, contrast, values, apparent, apparentLight: pattern(apparent), step: 1 / top };
 }
 
 /** Two codes mixed half and half: once as codes and once as light. */

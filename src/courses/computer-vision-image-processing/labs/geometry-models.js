@@ -1,4 +1,7 @@
 // World/camera points and translation use metres. The default rotation is identity.
+/** Slider ranges of the camera lab. Inside them the lens model never folds: 1 + 3 k1 r² stays above 0 up to the corner of the frame. */
+export const cameraRanges = { focal: [400, 800], k1: [-0.3, 0.3] };
+
 export function projectPoint([x, y, z], {
   fx, fy = fx, cx = 320, cy = 240, k1 = 0,
   rotation = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], translation = [0, 0, 0],
