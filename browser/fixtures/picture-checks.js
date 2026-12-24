@@ -27,7 +27,7 @@ function emptyCurves(drawings) {
     .map(path => `empty curve "${path.getAttribute('d')}" in ${drawing.getAttribute('aria-label') ?? drawing.querySelector('title')?.textContent}`));
 }
 
-/** Curves, areas and points that leave the axes of their chart, which can happen well inside the picture. Straight guide lines may leave them. */
+/** Curves, areas and points that leave the axes of their chart, which can happen well inside the picture. Straight guide lines may leave them, and a clipped group cannot. */
 function outsideAxes(drawings) {
   return drawings.flatMap(drawing => [...drawing.querySelectorAll('g > path')].flatMap(axes => {
     const corner = /^M([\d.-]+) ([\d.-]+)V([\d.-]+)H([\d.-]+)$/.exec(axes.getAttribute('d') ?? '')?.slice(1).map(Number);
@@ -40,7 +40,7 @@ function outsideAxes(drawings) {
         if (shape.matches('circle, rect, path[stroke-linecap="round"], path[fill-opacity]') && !(shape.matches('[stroke-linecap]') && /[HV]/.test(shape.getAttribute('d')))) data.push(shape);
       }
     }
-    return data.flatMap(shape => {
+    return data.filter(shape => !shape.closest('[clip-path], clipPath')).flatMap(shape => {
       const box = shape.getBBox();
       const point = shape.tagName === 'circle' && { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 0, height: 0 };
       const { x, y, width, height } = point || box;
@@ -135,8 +135,9 @@ export function checkPictures(course) {
             const choices = await group.getByRole('radio').all();
             steps.push(choices.map((choice, index) => ({ name: 'choice ' + (index + 1), apply: () => choice.click() })));
           }
+          // A choice can hide a checkbox that has no effect on it.
           for (const box of await lab.getByRole('checkbox').all()) {
-            steps.push([true, false].map(on => ({ name: on ? 'ticked' : 'clear', apply: () => box.setChecked(on) })));
+            steps.push([true, false].map(on => ({ name: on ? 'ticked' : 'clear', apply: async () => { if (await box.count()) await box.setChecked(on); } })));
           }
           await everyCombination(steps, async options => {
             const sliders = [];

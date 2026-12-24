@@ -54,14 +54,16 @@ The [lesson concept map](batch-09/lesson-flow.md#computer-vision--image-processi
 
 | Group and unit | Ordered lessons with planned media |
 | --- | --- |
-| Foundations · `image-acquisition` | `digital-image-formation` formation figure → `sampling-and-quantization` sampling figure → `color-and-channels` |
-| Foundations · `image-fidelity` | `histograms-and-contrast` histogram lab → `image-noise` noise lab → `image-compression` |
-| Applied · `image-operators` | `spatial-kernels` kernel lab → `smoothing-and-sharpening` kernel lab, smoothing preset → `sobel-and-canny` edges lab, Sobel preset → `spatial-frequency` frequency figure → `restoration-and-enhancement` |
-| Applied · `image-regions` | `thresholding` segmentation lab, threshold preset → `morphology-and-components` edges lab, morphology preset → `classical-segmentation` segmentation lab, comparison preset |
-| Applied · `calibrated-views` | `camera-projection` projection figure and camera lab → `camera-calibration` camera lab, distortion preset → `warps-and-registration` → `feature-matching` matching lab → `robust-alignment` matching lab, consensus preset |
-| Advanced · `multiple-views` | `epipolar-stereo` stereo figure and stereo lab → `optical-flow` flow lab → `reconstruction-and-photogrammetry` |
-| Advanced · `learning-from-images` | `cnn-classification` → `object-detection` evaluation lab, ranking preset → `learned-segmentation` output figure and segmentation lab → `training-data-and-transfer` → `vision-transformers-and-language` |
-| Advanced · `vision-assurance` | `metrics-and-domain-shift` evaluation lab → `vision-in-practice` → `edge-performance` → `monitoring-capstone` |
+| Foundations · `image-acquisition` | `digital-image-formation` → `sampling-and-quantization` stripe sampling lab → `color-and-channels` light mixing lab |
+| Foundations · `image-fidelity` | `histograms-and-contrast` histogram lab → `image-noise` noise lab → `image-compression` block coding lab |
+| Applied · `image-operators` | `spatial-kernels` kernel lab → `smoothing-and-sharpening` kernel lab, Gaussian preset → `sobel-and-canny` edges lab, Sobel preset → `spatial-frequency` stripe spectrum lab → `restoration-and-enhancement` deblurring lab |
+| Applied · `image-regions` | `thresholding` segmentation lab, global preset → `morphology-and-components` edges lab, opening preset → `classical-segmentation` segmentation lab, local preset |
+| Applied · `calibrated-views` | `camera-projection` camera lab → `camera-calibration` camera lab, distortion preset → `warps-and-registration` warp lab → `feature-matching` matching lab → `robust-alignment` matching lab, consensus preset |
+| Advanced · `multiple-views` | `epipolar-stereo` stereo lab → `optical-flow` flow lab → `reconstruction-and-photogrammetry` ray crossing lab |
+| Advanced · `learning-from-images` | `cnn-classification` small network lab → `object-detection` evaluation lab, ranking preset → `learned-segmentation` segmentation lab → `training-data-and-transfer` → `vision-transformers-and-language` patch lab |
+| Advanced · `vision-assurance` | `metrics-and-domain-shift` evaluation lab → `vision-in-practice` → `edge-performance` frame queue lab → `monitoring-capstone` basin replay lab |
+
+Every lesson and unit introduction also has at least two figures. Each stands beside the concept it explains.
 
 The arrows show reading order. Lesson prerequisites point to earlier lessons that teach the required concepts. The initial dependencies are formation for image fidelity, noise for operators, histogram and spatial kernels for regions, formation and spatial kernels for calibrated views, camera poses and robust matching for multiple views, kernels for CNNs, and learned segmentation and training data for assurance. Use additional earlier links where a lesson has a distinct dependency, such as mask IoU for the capstone.
 
@@ -71,16 +73,27 @@ All labs use deterministic synthetic input, PlotKit controls and local state. Re
 
 | Lab | Controls, relation and limits | Independent test |
 | --- | --- | --- |
-| `histogram` | Gain and black-point offset on fixed 8-bit samples. Display clipping and histogram counts. | Conservation of count, exact 0/255 bins, complete saturation. |
-| `noise` | Additive amplitude and Gaussian versus impulse corruption on a constant patch. Fixed random stream. | Zero-amplitude identity, reproducibility, impulse median, bounded output. |
-| `kernels` | Asymmetric gradient, Gaussian-like smoothing, median, sharpening. Correlation or convolution and selectable border. | Impulse reversal, DC preservation, signed step and zero border. |
-| `edges-and-morphology` | Sobel threshold or opening/closing on a small grid. Edge mode isolates the gradient. A Python example runs Canny. | Constant has zero gradient, step magnitude, 4/8 connectivity, open isolated pixel, close isolated hole. |
+| `sampling-grid` | Stripe frequency, bit depth and an optional low-pass filter on a 200 samples/mm grid. Opens at 130 cycles/mm with 8 bits and no filter. | 130 and 70 cycles/mm give the same readings within one step, one bit gives two levels, the filter removes the false stripes. |
+| `mix-light` | Two display codes mixed as light and as codes. Opens with 0 and 255. | Half the light is code 188, equal codes stay equal, the transfer function round-trips. |
+| `histogram` | Gain and black-point offset on the 24 × 16 basin picture. Opens at gain 1.5 and black point 30. | Conservation of count, exact 0/255 bins, complete saturation. |
+| `noise` | Gaussian or impulse strength on an even patch, frames averaged and a fixed bright column. Fixed random stream. Opens with a spread of 16 codes and one frame. | Zero-amplitude identity, reproducibility, impulse median, bounded output. |
+| `block-coding` | Rounding step of an 8 × 8 block cosine transform. Opens at step 20 on the marker post. | A flat block needs no numbers, tiny steps reproduce the picture, larger steps keep fewer numbers. |
+| `kernels` | Asymmetric gradient, Gaussian-like smoothing, median, sharpening. Correlation or convolution and selectable border. Opens on the rising edge, or on the bright pixel in the smoothing lesson. | Impulse reversal, DC preservation, signed step and zero border. |
+| `edges-and-morphology` | Sobel threshold with optional thinning, or erosion, dilation, opening and closing on a small grid with 4 or 8 neighbours. A Python example runs Canny. | Constant has zero gradient, step magnitude 520, thinning keeps one column, 4/8 connectivity, open isolated pixel, close isolated hole. |
+| `stripe-spectrum` | Cycles across and down a 16 × 16 picture and the radius of a low-pass filter. Opens at 4 across. | One pair of peaks about the mean at the chosen frequency. |
+| `deblur` | Blur width, noise and strength of the regularised inverse on one row. Opens at 1.5 px, 0.01 and λ = 0.01. | Exact recovery without noise, and the best tested λ rises from 0.01 to 0.1 when noise rises from 0.01 to 0.04. |
 | `segmentation` | Global or local threshold and mask overlap with synthetic truth. | Strict equality, predicted empty, both empty, illumination ramp and exact intersection. |
 | `camera` | Depth, focal length and one radial coefficient, off-axis point. | Doubling depth halves offset in pinhole mode, zero depth invalid, centre fixed, compare OpenCV `projectPoints`. |
+| `warp` | Shift, turn and tilt about the picture centre, for a picture or a mask, with two interpolation rules. Opens at 3 px and 8°. | Identity, a whole-pixel shift with its missing columns, a quarter turn and a zero scale. |
 | `matching` | Ratio and geometric tolerance on fixed candidate pairs, with exhaustive minimal translation hypotheses. | Tie and unavailable neighbour rejection, four coherent inliers and the planted translation. The independent random-sampling calculation at 50% inliers and 99% success gives seven trials for a one-point translation model and 72 for a four-point homography model. |
 | `stereo` | Change disparity and baseline for rectified cameras. | Positive depth, zero or negative disparity invalid, exact one-pixel depth intervals. |
 | `flow` | Change translation and add independent gradient evidence. Local least squares under brightness constancy. | Exact 2-D solve and rank-deficient straight edge, compare direct NumPy least squares. |
+| `ray-crossing` | Camera separation, point distance and angular error. Opens at 2 m, 10 m and 0.5°. | Zero error returns the true depth, a wider base narrows the interval, the far limit can disappear. |
+| `small-network` | Shape and position of a bar through two fixed filters, averaging and softmax. | Position does not change the score, a cross ties. |
 | `evaluation` | Confidence and IoU cutoff, ranked predictions and duplicate handling. | Truth assignment, tie ordering, no truths, exact AP and empty predictions. |
+| `patches` | Patch width and one chosen patch. Links compare mean brightness. | Token and pair counts, weights sum to one, the chosen patch links to itself most. |
+| `frame-queue` | Model time and queue policy for a 50 ms camera. Opens at 25 ms, keeping every frame. | Age grows by 5 ms per frame, no growth at 50 ms of work, every frame is finished or counted as dropped. |
+| `basin-replay` | The six capstone scenes and glare strength. | Same pixel counts, coverage and decisions as the Python fixture, including the change between 30 and 31 codes. |
 
 ## Assessments and capstone
 
@@ -91,7 +104,7 @@ One applied scored item and one revealable exercise per lesson after the orienta
 - Array indexing uses row `r` and column `c`. Pixel coordinate `(u,v)` corresponds to column and row with origin at the centre of the top-left pixel. Image x points right, y down. Camera x points right, y down, z forward. World and camera positions are in metres. Focal length and principal point in the camera matrix are pixels.
 - `I` is intensity or a named channel, with code values or calibrated units stated. `T` is an intensity threshold. `K` is the intrinsic matrix, `R,t` map world to camera, and `X_c,Y_c,Z_c` are camera coordinates. `B` is stereo baseline in metres, `d=u_L-u_R` is disparity in pixels and `Z` is depth in metres. `Δu,Δv` are flow components in pixels per frame interval.
 - Inspect linear colour versus display coding, saturation and quantiser endpoints, two-axis DFT shift, integer conversions and signed derivatives, border policy and nonlinear filters, label zero and connectivity, transform direction and interpolation, planar versus general 3-D scenes, roll/rotation, near-zero disparity and aperture ambiguity. Test absent classes, empty masks, duplicate predictions, confidence ties and grouped splits. Record separate latency, coverage, error and freshness evidence.
-- Original schematic figures cover formation, sampling, Fourier orientation, projection, epipolar geometry and output labels. Place drawings beside the explanation and verify labels, axis direction, dark/light contrast and 320 px rendering.
+- Original figures cover each concept that a picture can explain, and most are computed from the lab models. Place drawings beside the explanation and verify labels, axis direction, dark/light contrast and 320 px rendering.
 - The author completed the source, technical and instructional walkthroughs on 7 December 2026. The [independent review](batch-09/computer-vision-review.md) records the integrated corrections. Human subject-matter approval is pending.
 
 ## Deferred and excluded topics
@@ -128,3 +141,9 @@ Verification by the Codex course author on 7 December 2026. Before the integrati
 
 - Swept keyboard endpoints and options across all 17 lab lesson routes at 320 and 1,280 px in both themes. Per engine, this covers 164 focused controls, 336 changes and 68 axe-core scans with text enlarged to 125%. The scans found zero violations in the mounted course. Lab resets, named plots and controls, layout fit and finite readouts all passed, including empty stereo results, absent match hypotheses and undefined precision.
 - The labs use teaching fixtures with explicit assumptions. The project exercises a known synthetic warp and label set. Field sensing performance, full ML training and operational hardware timing require separate evidence.
+
+## December 2026 visual review
+
+The course has 115 figures, up from 6, and 21 labs, up from 10. Every lesson and introduction has a figure, and the introductions open with an everyday example. Pictures, spectra, masks and warps are computed from `labs/image-models.js` and `labs/scene-models.js`. An invented drainage basin with two plant mats and a marker post runs from the first lesson to the capstone. One colour keeps one meaning: blue for the incoming signal, orange for the result, violet for weights, rays and models, green for a reference, red for unwanted effects and yellow for limits.
+
+Dense paragraphs were divided and technical terms are explained where they first appear. The verification above describes the course before this review. Questions, answers and the capstone did not change.

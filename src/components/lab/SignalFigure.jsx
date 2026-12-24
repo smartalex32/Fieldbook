@@ -57,3 +57,24 @@ export function Pixels({ x, y, cell, rows, max = 255, numbers = false, size = 13
 export function CellMark({ x, y, cell, row, col, rows = 1, cols = 1, tone = c.accent, dash, width = 3 }) {
   return <rect x={x + col * cell} y={y + row * cell} width={cols * cell} height={rows * cell} fill="none" stroke={tone} strokeWidth={width} strokeDasharray={dash} />;
 }
+
+/**
+ * Grey picture without grid lines, drawn as one path per grey level so that a large picture stays light.
+ * `rows` holds values from 0 to `max`. `fill(level)` can replace the grey.
+ */
+export function Picture({ x, y, cell, rows, max = 255, frame = c.axis }) {
+  const shapes = new Map();
+  for (const [r, row] of rows.entries()) {
+    for (let from = 0; from < row.length;) {
+      const shade = Math.round(level(row[from], max) / 5) * 5;
+      let to = from + 1;
+      while (to < row.length && Math.round(level(row[to], max) / 5) * 5 === shade) to++;
+      shapes.set(shade, (shapes.get(shade) ?? '') + `M${+(x + from * cell).toFixed(2)} ${+(y + r * cell).toFixed(2)}h${+((to - from) * cell).toFixed(2)}v${+cell.toFixed(2)}h${-(to - from) * cell}z`);
+      from = to;
+    }
+  }
+  return <g>
+    {[...shapes].map(([shade, d]) => <path key={shade} d={d} fill={`rgb(${shade} ${shade} ${shade})`} shapeRendering="crispEdges" />)}
+    {frame && <rect x={x} y={y} width={rows[0].length * cell} height={rows.length * cell} fill="none" stroke={frame} strokeWidth="1.4" />}
+  </g>;
+}
