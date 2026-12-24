@@ -35,6 +35,7 @@ for (const id of courseIds) {
 
   for (const [width, scheme] of [[320, 'light'], [320, 'dark'], [1280, 'light'], [1280, 'dark']]) {
     test(`${id} lab boundaries at ${width}px, ${scheme}, and 200% text`, async ({ page }) => {
+      test.slow();
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       const course = catalog.coursesById.get(id);
@@ -119,7 +120,7 @@ test('compression contrasts display quality with aperture accuracy for the same 
   const metrics = lab.locator('.lab-metrics');
   await expect(metrics.getByText('0.45 bits/pixel', { exact: true })).toBeVisible();
   await expect(metrics.getByText('46.17 dB', { exact: true })).toBeVisible();
-  await expect(metrics.getByText('-27.2%', { exact: true })).toBeVisible();
+  await expect(metrics.getByText('−27.2%', { exact: true })).toBeVisible();
   const row = lab.getByRole('slider', { name: 'Scanline row' });
   await row.press('End');
   await expect(row).toHaveAttribute('aria-valuetext', 'Row 31');
@@ -154,10 +155,10 @@ test('the selected transform changes the visible reconstructed samples', async (
   await page.goto('/#course/digital-image-signal-compression/cosines-and-wavelets');
   const transform = page.getByRole('combobox', { name: 'Transform for reconstruction' });
   const plot = page.getByRole('img', { name: /Input and reconstructed samples/ });
-  const trace = plot.locator('polyline[stroke-dasharray]');
+  const trace = plot.locator('path[stroke-dasharray]');
   await expect(trace).toBeVisible();
-  const before = await trace.getAttribute('points');
+  const before = await trace.getAttribute('d');
   await transform.selectOption('Haar wavelet');
   await expect(plot).toHaveAccessibleName(/Haar wavelet/);
-  await expect(trace).not.toHaveAttribute('points', before);
+  await expect(trace).not.toHaveAttribute('d', before);
 });

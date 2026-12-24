@@ -34,7 +34,7 @@ export function displayStretch(values, gain, blackPoint) {
 }
 
 // Mulberry32 provides an exact, reproducible sequence across browser sessions.
-function uniformRandom(seed) {
+export function uniformRandom(seed) {
   let state = seed | 0;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -109,9 +109,9 @@ export function filterImage(image, kind, options) {
 
 const sobelX = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]];
 const sobelY = [[-1, -2, -1], [0, 0, 0], [1, 2, 1]];
+export const sobelResponses = image => ({ gx: applyKernel(image, sobelX), gy: applyKernel(image, sobelY) });
 export function sobelMagnitude(image) {
-  const gx = applyKernel(image, sobelX);
-  const gy = applyKernel(image, sobelY);
+  const { gx, gy } = sobelResponses(image);
   return mapGrid(image, (col, row) => Math.hypot(gx[row][col], gy[row][col]));
 }
 
@@ -130,6 +130,8 @@ function morphologyPass(mask, operation) {
 }
 
 export function morphology(mask, operation) {
+  if (operation === 'erosion') return morphologyPass(mask, Math.min);
+  if (operation === 'dilation') return morphologyPass(mask, Math.max);
   if (operation === 'opening') return morphologyPass(morphologyPass(mask, Math.min), Math.max);
   if (operation === 'closing') return morphologyPass(morphologyPass(mask, Math.max), Math.min);
   return mask;

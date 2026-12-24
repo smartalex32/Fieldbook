@@ -44,32 +44,41 @@ All accessed 3 December 2026. UT Austin, UToledo and MIT serve as independent cu
 
 | Unit | Lesson ID | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Clocked measurements | `what-is-a-digital-signal` | Explain what a sample records and what makes a collection of readings a signal. | Entry | — |
-| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | `what-is-a-digital-signal` | Figure |
+| Clocked measurements | `what-is-a-digital-signal` | Explain what a sample records and what makes a collection of readings a signal. | Entry | Figure |
+| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | `what-is-a-digital-signal` | Figure, Lab |
 | Clocked measurements | `what-the-clock-can-miss` | Explain how two different continuous rhythms can leave the same readings. | `sampled-signals` | Figure |
-| Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `what-the-clock-can-miss`, `sampled-signals` | Lab |
-| Discrete systems | `what-a-discrete-system-does` | Distinguish an input, an output and the memory used by a processing rule. | `sampled-signals` | — |
-| Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `what-a-discrete-system-does`, `sampled-signals` | Figure |
-| Discrete systems | `impulse-response-and-convolution` | Predict finite output by superposing shifted impulse responses. | `discrete-lti-systems` | Lab |
-| Discrete systems | `correlation-and-lag` | Recover a signed delay between finite traces and report limitations. | `impulse-response-and-convolution` | Figure |
-| Transform analysis | `what-a-frequency-view-shows` | Relate a time trace and a frequency description to the same signal. | `what-the-clock-can-miss`, `impulse-response-and-convolution` | — |
-| Transform analysis | `discrete-time-fourier-transform` | Predict steady-state gain and phase from an impulse response. | `what-a-frequency-view-shows`, `sampling-and-aliasing`, `impulse-response-and-convolution` | — |
-| Transform analysis | `how-a-recursive-memory-fades` | Connect a shrinking or growing sequence to the stability question behind the z-transform. | `discrete-time-fourier-transform` | — |
-| Transform analysis | `z-transform-and-stability` | Recover an impulse response and determine stability from the region of convergence. | `how-a-recursive-memory-fades`, `discrete-time-fourier-transform` | Figure |
-| Finite-record spectra | `a-spectrum-from-a-short-record` | Distinguish the spacing of a display’s frequency marks from its ability to separate nearby tones. | `discrete-time-fourier-transform` | — |
-| Finite-record spectra | `dft-and-fft` | Map bins to physical frequencies and size padding for linear convolution. | `a-spectrum-from-a-short-record`, `discrete-time-fourier-transform` | — |
-| Finite-record spectra | `windows-and-spectral-measurement` | Choose window, record length and padding for a spectral measurement. | `dft-and-fft` | Lab |
-| Filters and rate conversion | `what-a-digital-filter-keeps` | Distinguish filtering a sequence from changing the times at which it is represented. | `impulse-response-and-convolution`, `windows-and-spectral-measurement` | — |
-| Filters and rate conversion | `fir-filter-design` | Build a low-pass FIR and check gain and latency. | `what-a-digital-filter-keeps`, `impulse-response-and-convolution`, `discrete-time-fourier-transform`, `windows-and-spectral-measurement` | Figure |
-| Filters and rate conversion | `iir-filter-design` | Design and verify a one-pole smoother and interpret implementation trade-offs. | `z-transform-and-stability`, `fir-filter-design` | Lab |
-| Filters and rate conversion | `resampling` | Specify the filter, gain and operation ordering for a rational rate conversion. | `sampling-and-aliasing`, `fir-filter-design` | Lab |
+| Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `what-the-clock-can-miss`, `sampled-signals` | Figure, Lab |
+| Discrete systems | `what-a-discrete-system-does` | Distinguish an input, an output and the memory used by a processing rule. | `sampled-signals` | Figure |
+| Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `what-a-discrete-system-does`, `sampled-signals` | Figure, Lab |
+| Discrete systems | `impulse-response-and-convolution` | Predict finite output by superposing shifted impulse responses. | `discrete-lti-systems` | Figure, Lab |
+| Discrete systems | `correlation-and-lag` | Recover a signed delay between finite traces and report limitations. | `impulse-response-and-convolution` | Figure, Lab |
+| Transform analysis | `what-a-frequency-view-shows` | Relate a time trace and a frequency description to the same signal. | `what-the-clock-can-miss`, `impulse-response-and-convolution` | Figure |
+| Transform analysis | `discrete-time-fourier-transform` | Predict steady-state gain and phase from an impulse response. | `what-a-frequency-view-shows`, `sampling-and-aliasing`, `impulse-response-and-convolution` | Figure, Lab |
+| Transform analysis | `how-a-recursive-memory-fades` | Connect a shrinking or growing sequence to the stability question behind the z-transform. | `discrete-time-fourier-transform` | Figure |
+| Transform analysis | `z-transform-and-stability` | Recover an impulse response and determine stability from the region of convergence. | `how-a-recursive-memory-fades`, `discrete-time-fourier-transform` | Figure, Lab |
+| Finite-record spectra | `a-spectrum-from-a-short-record` | Distinguish the spacing of a display’s frequency marks from its ability to separate nearby tones. | `discrete-time-fourier-transform` | Figure |
+| Finite-record spectra | `dft-and-fft` | Map bins to physical frequencies and size padding for linear convolution. | `a-spectrum-from-a-short-record`, `discrete-time-fourier-transform` | Figure, Lab |
+| Finite-record spectra | `windows-and-spectral-measurement` | Choose window, record length and padding for a spectral measurement. | `dft-and-fft` | Figure, Lab |
+| Filters and rate conversion | `what-a-digital-filter-keeps` | Distinguish filtering a sequence from changing the times at which it is represented. | `impulse-response-and-convolution`, `windows-and-spectral-measurement` | Figure |
+| Filters and rate conversion | `fir-filter-design` | Build a low-pass FIR and check gain and latency. | `what-a-digital-filter-keeps`, `impulse-response-and-convolution`, `discrete-time-fourier-transform`, `windows-and-spectral-measurement` | Figure, Lab |
+| Filters and rate conversion | `iir-filter-design` | Design and verify a one-pole smoother and interpret implementation trade-offs. | `z-transform-and-stability`, `fir-filter-design` | Figure, Lab |
+| Filters and rate conversion | `resampling` | Specify the filter, gain and operation ordering for a rational rate conversion. | `sampling-and-aliasing`, `fir-filter-design` | Figure, Lab |
 
 ## Labs
 
-- **Compare aliased tones.** Vary source frequency at a fixed 80 Hz clock. Two zero-phase cosines share all sample values. Intersample curves are known model inputs, and the display assumes exact timing and amplitude.
-- **Build convolution one shift at a time.** Select one input impulse, compare its weighted contribution to the full output, and walk to the tail. The finite records use zero extension without wraparound.
-- **Inspect finite-record spectra.** Vary detuning, window and zero padding. One stationary tone is used, with coherent-gain correction for an interior bin-centred tone and no stochastic measurement uncertainty.
-- **Compare a recursive step response.** Vary the pole around the stability boundary and examine the finite transient. The input gain stays fixed at 0.25 to keep the pole-at-one case observable. Stable unit-gain design is treated separately in the lesson.
+Every lab draws the mechanism beside its result and computes both from `labs/models.js`.
+
+- **Choose a clock and a scale.** Set the sample rate, the step between levels and the top of the range, and see the error of every reading. Opens at 2 Hz, 0.5 °C and 21 °C.
+- **Compare aliased tones.** Vary the source frequency and the sample rate. Opens at 25 Hz on an 80 Hz clock. Two zero-phase cosines share all sample values, and a folding chart shows where any tone is reported.
+- **Change the input or change the output.** Apply a scale and a delay before or after one of four rules and compare the outputs. Opens with the two-point average and a scale of −1.
+- **Build convolution one shift at a time.** Select one input sample and one output index. Each row is a scaled, shifted copy of the response, and the last row adds the columns. The finite records use zero extension without wraparound.
+- **Slide a template along a trace.** Set the lag and read the score. A repeating trace gives several equal peaks, and a rising offset moves the largest score to lag 12.
+- **Turn the taps and read the gain.** Set a tone and see each tap as a turned arrow, the sum, the gain curve and the tone before and after. Opens at 20 Hz with taps ½, ½.
+- **Move a pole across the unit circle.** Set a real pole from 0.4 to 1.8 and choose the causal or left-sided response. Opens at 0.5.
+- **Match a record against one bin.** Multiply 16 samples by a turning reference and place the products tip to tail. Opens with two cycles and bin 2.
+- **Inspect finite-record spectra.** Vary the tone, zero padding and record length, and add a second tone 0.5 Hz higher. Amplitudes are divided by the sum of the window weights. No measurement noise is modelled.
+- **Design taps against three limits.** Set the cutoff, the number of taps and the window. Opens with the five-tap example, which misses the 30 Hz limit. A 14 Hz cutoff meets all three.
+- **Compare a recursive step response.** Vary the pole around the stability boundary and step round the loop. The input gain stays fixed at 0.25 to keep the pole-at-one case observable. Stable unit-gain design is treated separately in the lesson.
 - **Filter before retaining samples.** Set smoothing depth and compare the 15 Hz alias and the 5 Hz wanted component after decimation. Uses coherent synthetic tones, trims startup and assesses two specified frequencies rather than a continuous transition band.
 
 Unit checks draw together adjacent lessons. The capstone verifies an 80 Hz vibration-logging pipeline reduced to 40 Hz against specified pass gain, alias suppression and delay limits. Scored decisions assess reasoning. A separate rubric checks the learner's reproducible evidence.
@@ -97,3 +106,11 @@ Independent Codex technical review, 3 December 2026. Verified 28 scored answers,
 ## December 2026 sequence review
 
 A temperature record establishes time, value and scale. A wheel and two traces with coincident samples introduce frequency ambiguity. The discrete-system unit builds from one delayed reading to a single-sample response. The transform unit has separate readings for Fourier analysis and recursive memory. The finite-record reading separates frequency-bin spacing from tone resolution. The filtering unit describes finite and persistent effects before the design work. [MIT on sampling](https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec04/) · [MIT on discrete systems and transforms](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/pages/study-materials/).
+
+## December 2026 visual review
+
+The course has 68 figures, up from 6, and 12 labs, up from 5. Every lesson has a figure, and every introduction has an everyday opening. Signals, spectra and filter curves are computed from the same functions as the labs. One colour keeps one meaning through the course: blue for the incoming signal, orange for the result, violet for weights and responses, green for a reference and red for aliases and errors. The 80 Hz clock, the 5 Hz wanted tone and the 25 Hz unwanted tone run from the aliasing lesson to the capstone.
+
+Text on headroom below the Nyquist frequency now has its own concept in `sampling-and-aliasing`. Terms such as sinc, clipping, pole, zero, circular wrap and polyphase are explained where they first appear. Questions, answers and the capstone did not change.
+
+A follow-up review corrected the drawings, labs and equation legends. The correlation lab scores only lags where the whole template lies over the trace. Its offset climbs to 24, so the offset itself moves the largest score to the last lag. The aliasing lab gives a tone at exactly half the sample rate its own warning. In `sampling-and-aliasing`, gain and the decibel are taught before the section that uses them to specify a filter. The output rate in `resampling` is written $f_{\text{out}}$.

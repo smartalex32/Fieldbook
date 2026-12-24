@@ -1,39 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Axes, Colorbar, Legend, Metrics, Raster, Slider, interpolatePalette } from '../../../components/lab/PlotKit.jsx';
+import { byteEntropy, filterRows, predictionErrors, unfilterRows } from './codec-models.js';
 import { compressImage, imageNames, imageSize, makeImage, pointSourceAperture, pointSourceRegion, quantisationSteps } from './image-model.js';
-import './compression-labs.css';
+import {
+  asOptions, c, ControlGroup, Curve, DataTables, Drawing, FigurePlot, fitCells, Lab, Legend, Mark, Metrics, num, Picture, PlotStage, rowsOf, Segmented, Select, Slider, StagePair, tone,
+} from './LabParts.jsx';
 
 const modes = ['Cosine blocks', 'Haar blocks'];
-const grayscale = [[0, 0, 0], [255, 255, 255]];
-const errorPalette = [[0, 33, 78], [71, 90, 111], [145, 140, 120], [218, 198, 104], [255, 233, 69]];
-const primary = 'var(--chart-primary)';
-const secondary = 'var(--chart-secondary)';
-const warning = 'var(--chart-warning)';
-const bitrate = value => value.toFixed(2);
 const psnr = value => value === null ? 'Exact' : `${value.toFixed(2)} dB`;
 const rowValues = (pixels, row) => pixels.slice(row * imageSize, (row + 1) * imageSize);
-const columns = [0, 4, 8, 12, 16, 20, 24, 28, 31];
-const pointList = (values, x, y) => values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
+const errorScale = 48;
 
-function Image({ label, values, row, showAperture = false, error = false }) {
-  const palette = error ? errorPalette : grayscale;
-  const scale = error ? 48 : 255;
-  return <div className="compression-image">
-    <Raster width={imageSize} height={imageSize} label={label}
-      draw={(x, y) => interpolatePalette(palette, values[y * imageSize + x] / scale)}>
-      <svg className="compression-scanline" viewBox={`0 0 ${imageSize} ${imageSize}`} aria-hidden="true">
-        <path d={`M0 ${row + .5}H${imageSize}`} stroke="black" vectorEffect="non-scaling-stroke" />
-        <path d={`M0 ${row + .5}H${imageSize}`} stroke="white" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-        {showAperture && <circle cx={pointSourceRegion.column + .5} cy={pointSourceRegion.row + .5}
-          r={pointSourceRegion.radius} fill="none" stroke="white" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
-      </svg>
-      <figcaption>{label}</figcaption>
-    </Raster>
-    {error && <Colorbar palette={errorPalette} labels={['0', '24', '48+ levels']} />}
-  </div>;
-}
-
-export default function ImageLab({ initialImage = 'Fine detail', initialStep = 12 }) {
+export default function ImageLab({ images = imageNames, initialImage = 'Fine detail', initialStep = 12 }) {
   const [image, setImage] = useState(initialImage);
   const [stepIndex, setStepIndex] = useState(quantisationSteps.indexOf(initialStep));
   const [mode, setMode] = useState(modes[0]);
@@ -41,80 +18,51 @@ export default function ImageLab({ initialImage = 'Fine detail', initialStep = 1
   const original = useMemo(() => makeImage(image), [image]);
   const curves = useMemo(() => modes.map(transform => quantisationSteps.map(step => compressImage(original, step, transform))), [original]);
   const result = curves[modes.indexOf(mode)][stepIndex];
-  const originalRow = rowValues(original, row);
-  const decodedRow = rowValues(result.pixels, row);
-  const referenceAperture = image === 'Faint point source' ? pointSourceAperture(original) : null;
-  const apertureShift = referenceAperture === null ? null : 100 * (pointSourceAperture(result.pixels) / referenceAperture - 1);
-  return <div className="compression-lab">
-    <div className="compression-controls">
-      <label className="lab-control">Synthetic image
-        <select value={image} onChange={event => setImage(event.target.value)}>
-          {imageNames.map(name => <option key={name}>{name}</option>)}
-        </select>
-      </label>
-      <label className="lab-control">Block transform
-        <select value={mode} onChange={event => setMode(event.target.value)}>
-          {modes.map(name => <option key={name}>{name}</option>)}
-        </select>
-      </label>
-      <Slider name="Quantisation step" min={0} max={quantisationSteps.length - 1} value={stepIndex}
-        format={index => `${quantisationSteps[index]} coefficient levels`} onChange={setStepIndex} />
-      <Slider name="Scanline row" min={0} max={imageSize - 1} value={row} format={index => `Row ${index}`} onChange={setRow} />
-    </div>
-    <Metrics items={[
-      ['Stored size', `${result.bytes.length} bytes`], ['Rate', `${bitrate(result.bpp)} bits/pixel`],
-      ['Peak signal-to-noise ratio', psnr(result.psnr)], ['Maximum pixel error', `${result.maxError} levels`],
-      ...(apertureShift === null ? [] : [['Point-source aperture change', `${apertureShift.toFixed(1)}%`]]),
+  const reference = image === 'Faint point source' ? pointSourceAperture(original) : null;
+  const shift = reference === null ? null : 100 * (pointSourceAperture(result.pixels) / reference - 1);
+  const top = shift === null ? 255 : 80;
+  const pictures = [['original', original, top], ['decoded', result.pixels, top], ['size of the error', result.errors.map(Math.abs), errorScale]];
+  const layout = width => { const cols = width < 560 ? 2 : 3; const cell = Math.min(6.6, (width - 24 - 12 * (cols - 1)) / cols / imageSize); const size = cell * imageSize; return { cols, cell, size, left: (width - cols * size - 12 * (cols - 1)) / 2 }; };
+  return <Lab caption="The error picture has a fixed scale. Black means no change and white means 48 levels or more. Each 8 by 8 block is transformed and rounded on its own, so look at the block edges as well as the edges in the scene. The curves hold for these pictures and this small encoder only.">
+    <PlotStage formula={mode.toLowerCase()} status={`step ${quantisationSteps[stepIndex]}`}><Drawing height={width => { const { cols, size } = layout(width); return cols === 3 ? size + 38 : 2 * size + 70; }} label={`${image}, the decoded copy and the size of the error. The largest error is ${result.maxError} levels.`}>{width => { const { cols, cell, size, left } = layout(width); return pictures.map(([name, values, max], k) => { const x = left + (k % cols) * (size + 12); const y = 26 + Math.floor(k / cols) * (size + 34); return <g key={name}><Mark x={x} y={y - 8} anchor="start">{name}</Mark><Picture x={x} y={y} cell={cell} rows={rowsOf(values)} max={max} />
+      <path d={`M${x} ${y + (row + 0.5) * cell}h${size}`} stroke={tone.limit} strokeWidth="1.8" strokeDasharray="5 4" />{shift !== null && <circle cx={x + (pointSourceRegion.column + 0.5) * cell} cy={y + (pointSourceRegion.row + 0.5) * cell} r={pointSourceRegion.radius * cell + 1} fill="none" stroke={tone.exact} strokeWidth="2.4" />}</g>; }); }}</Drawing></PlotStage>
+    <StagePair>
+      <PlotStage formula={`grey levels along row ${row}`}><Drawing height={246} maxWidth={440} label={`Scanline at row ${row}, original and reconstructed pixel levels.`}>{width => <FigurePlot x={42} y={32} w={width - 56} h={164} xDomain={[0, 31]} yDomain={[0, top + 5]} xTicks={[0, 8, 16, 24, 31]} yTicks={shift === null ? [0, 128, 255] : [0, 40, 80]} xLabel="Pixel column" yLabel="Grey level">{(px, py) => <><Curve points={rowValues(original, row).map((value, k) => [k, value])} px={px} py={py} tone={tone.original} /><Curve points={rowValues(result.pixels, row).map((value, k) => [k, value])} px={px} py={py} tone={tone.decoded} dash="5 4" /></>}</FigurePlot>}</Drawing></PlotStage>
+      <PlotStage formula="size against error"><Drawing height={246} maxWidth={440} label={`Rate and root mean square error for each tested step. This setting uses ${result.bpp.toFixed(2)} bits per pixel with an error of ${Math.sqrt(result.mse).toFixed(2)} levels.`}>{width => <FigurePlot x={36} y={32} w={width - 50} h={164} xDomain={[0, 10]} yDomain={[-0.3, 13]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 4, 8, 12]} xLabel="Stored bits per pixel" yLabel="Typical error (RMSE, levels)">{(px, py) => <>{curves.map((points, i) => <g key={modes[i]}><Curve points={points.map(point => [point.bpp, Math.sqrt(point.mse)])} px={px} py={py} tone={i ? tone.exact : tone.model} dash={i ? '6 4' : undefined} width={2} />{points.map((point, k) => <circle key={k} cx={px(point.bpp)} cy={py(Math.sqrt(point.mse))} r="3.4" fill={i ? tone.exact : tone.model} />)}</g>)}<circle cx={px(result.bpp)} cy={py(Math.sqrt(result.mse))} r="7.5" fill="none" stroke={c.ink} strokeWidth="2.4" /></>}</FigurePlot>}</Drawing></PlotStage>
+    </StagePair>
+    <Legend items={[['Original', tone.original], ['Decoded', tone.decoded, 'dashed'], ['Cosine blocks', tone.model], ['Haar blocks', tone.exact, 'dashed'], ['Row shown', tone.limit, 'dashed'], ...(shift === null ? [] : [['Measured circle', tone.exact]])]} />
+    <ControlGroup title="Picture and encoder"><Select name="Synthetic image" value={image} options={asOptions(images)} onChange={setImage} /><Select name="Block transform" value={mode} options={asOptions(modes)} onChange={setMode} />
+      <Slider name="Quantisation step" value={stepIndex} min={0} max={quantisationSteps.length - 1} format={index => `${quantisationSteps[index]} coefficient levels`} onChange={setStepIndex} /><Slider name="Scanline row" value={row} min={0} max={imageSize - 1} format={index => `Row ${index}`} onChange={setRow} /></ControlGroup>
+    <Metrics items={[['Stored size', `${result.bytes.length} bytes`], ['Rate', `${result.bpp.toFixed(2)} bits/pixel`], ['Peak signal-to-noise ratio', psnr(result.psnr)], ['Maximum pixel error', `${result.maxError} levels`],
+      ...(shift === null ? [] : [['Point-source aperture change', `${num(shift, 1)}%`]])]} />
+    {shift !== null && <p className="lab-caption">This dark picture is shown brighter, so that level 80 is white. The aperture is the circle around the lamp, {pointSourceRegion.radius} pixels in radius. Its light is the sum of the levels above the known background. The change compares the decoded sum with the original one.</p>}
+    <DataTables summary="Inspect the row and rate–distortion data" label="Scanline values and rate–distortion tables" tables={[
+      [`Row ${row}, grey levels`, ['Column', 'Original', 'Decoded', 'Error'], rowValues(original, row).map((value, k) => [k, value, rowValues(result.pixels, row)[k], num(rowValues(result.errors, row)[k])])],
+      ...curves.map((points, i) => [`${modes[i]}, tested steps`, ['Step', 'Bytes', 'Bits/pixel', 'Max error (levels)', 'RMSE (levels)', 'Peak SNR'], points.map((point, k) => [quantisationSteps[k], point.bytes.length, point.bpp.toFixed(2), point.maxError, Math.sqrt(point.mse).toFixed(2), psnr(point.psnr)])]),
     ]} />
-    {apertureShift !== null && <p>The dotted aperture sums each reading above the known background within {pointSourceRegion.radius} pixels of column {pointSourceRegion.column}, row {pointSourceRegion.row}. The percentage is relative to the same region in the original and uses uncalibrated levels.</p>}
-    <div className="compression-images">
-      <Image label="Original (0–255 levels)" values={original} row={row} showAperture={apertureShift !== null} />
-      <Image label="Reconstruction (0–255 levels)" values={result.pixels} row={row} showAperture={apertureShift !== null} />
-      <Image label="Absolute error (0–48+ levels)" values={result.errors.map(Math.abs)} row={row} error />
-    </div>
-    <Legend items={[['Original (solid)', secondary], ['Reconstruction (dashed)', primary]]} />
-    <Axes responsive label={`Scanline at row ${row}, original and reconstructed pixel levels`}
-      xLabel="Pixel column" yLabel="Grey level" xDomain={[0, imageSize - 1]} yDomain={[0, 255]}
-      xTicks={columns} compactXTicks={[0, 8, 16, 24, 31]} yTicks={[0, 64, 128, 192, 255]}>
-      {(x, y) => <>
-        <polyline fill="none" stroke={secondary} strokeWidth="2" points={pointList(originalRow, x, y)} />
-        <polyline fill="none" stroke={primary} strokeWidth="2" strokeDasharray="5 4" points={pointList(decodedRow, x, y)} />
-      </>}
-    </Axes>
-    <Legend items={[['Cosine (circles)', primary], ['Haar (squares)', secondary], ['Selected setting (outlined)', warning]]} />
-    <Axes responsive label="Rate and root mean square error for each tested quantisation step"
-      xLabel="Stored bits per pixel" yLabel="RMSE (levels)" xDomain={[0, 10]} yDomain={[0, 12]}
-      xTicks={[0, 2, 4, 6, 8, 10]} compactXTicks={[0, 2, 6, 10]} yTicks={[0, 3, 6, 9, 12]}>
-      {(x, y) => <>
-        {curves.map((points, curve) => <g key={modes[curve]}>
-          <polyline fill="none" stroke={curve ? secondary : primary} strokeWidth="2" strokeDasharray={curve ? '5 4' : undefined}
-            points={points.map(point => `${x(point.bpp)},${y(Math.sqrt(point.mse))}`).join(' ')} />
-          {points.map((point, i) => {
-            const centreX = x(point.bpp);
-            const centreY = y(Math.sqrt(point.mse));
-            return curve ? <rect key={i} x={centreX - 3} y={centreY - 3} width="6" height="6" fill={secondary} />
-              : <circle key={i} cx={centreX} cy={centreY} r="3" fill={primary} />;
-          })}
-        </g>)}
-        <circle cx={x(result.bpp)} cy={y(Math.sqrt(result.mse))} r="7" fill="none" stroke={warning} strokeWidth="2" />
-      </>}
-    </Axes>
-    <details>
-      <summary>Inspect the row and rate–distortion data</summary>
-      <div className="compression-table" tabIndex={0} role="region" aria-label="Scanline values and rate–distortion tables">
-        <table><caption>Row {row} · grey levels</caption>
-          <thead><tr><th scope="col">Column</th><th scope="col">Original</th><th scope="col">Decoded</th><th scope="col">Error</th></tr></thead>
-          <tbody>{originalRow.map((value, i) => <tr key={i}><th scope="row">{i}</th><td>{value}</td>
-            <td>{decodedRow[i]}</td><td>{decodedRow[i] - value}</td></tr>)}</tbody>
-        </table>
-        {curves.map((points, curve) => <table key={modes[curve]}><caption>{modes[curve]} · tested steps</caption>
-          <thead><tr><th scope="col">Step</th><th scope="col">Bytes</th><th scope="col">Bits/pixel</th><th scope="col">Max error (levels)</th><th scope="col">RMSE (levels)</th><th scope="col">Peak SNR</th></tr></thead>
-          <tbody>{points.map((point, i) => <tr key={i}><th scope="row">{quantisationSteps[i]}</th>
-            <td>{point.bytes.length}</td><td>{bitrate(point.bpp)}</td><td>{point.maxError}</td>
-            <td>{Math.sqrt(point.mse).toFixed(2)}</td><td>{psnr(point.psnr)}</td></tr>)}</tbody>
-        </table>)}
-      </div>
-    </details>
-    <p>The educational stream includes a four-byte header. It scans each 8 × 8 block in zigzag order, then stores variable-length signed indices and zero runs. Both transforms use that same stream layout. The curves apply only to these images and this encoder.</p>
-  </div>;
+  </Lab>;
+}
+
+const predictions = [['none', 'Nothing'], ['left', 'Left'], ['above', 'Above'], ['average', 'Mean of both'], ['paeth', 'Nearest of three']];
+/** Counts of values in 32 groups of `size`, starting at `from`. */
+const spread = (rows, from, size) => rows.flat().reduce((counts, value) => { counts[Math.floor((value - from) / size)]++; return counts; }, Array(32).fill(0));
+
+export function RowFilterLab() {
+  const [image, setImage] = useState(imageNames[0]);
+  const [filter, setFilter] = useState('left');
+  const rows = rowsOf(makeImage(image));
+  const filtered = filterRows(rows, filter);
+  const missed = predictionErrors(rows, filter);
+  const [before, after] = [byteEntropy(rows), byteEntropy(filtered)];
+  const wrong = unfilterRows(filtered, filter).flat().filter((value, k) => value !== rows.flat()[k]).length;
+  const picture = (values, label) => <Drawing height={width => 32 * fitCells(width, 32, 9).cell + 12} maxWidth={440} label={label}>{width => { const { cell, left } = fitCells(width, 32, 9); return <Picture x={left} y={6} cell={cell} rows={values} />; }}</Drawing>;
+  const plain = filter === 'none';
+  const [from, group] = plain ? [0, 8] : [-256, 16];
+  const counts = spread(missed, from, group);
+  return <Lab caption="With a prediction, mid-grey means the guess was right. Lighter and darker pixels show how far off it was, drawn three times stronger than it is. When most values are near zero, a prefix code can give them short codes. Adding the guesses back returns every pixel.">
+    <StagePair><PlotStage formula="pixels">{picture(rows, `The picture ${image}.`)}</PlotStage><PlotStage formula={plain ? 'stored as it is' : 'what the guess missed'}>{picture(plain ? rows : missed.map(row => row.map(value => 128 + 3 * value)), plain ? 'The same picture, because nothing is predicted.' : 'Differences between each pixel and its prediction.')}</PlotStage></StagePair>
+    <PlotStage formula={plain ? 'how often each level occurs' : 'how often each difference occurs'}><Drawing height={210} label={`Coded one byte at a time, the values need ${num(after)} bits per pixel.`}>{width => <FigurePlot x={48} y={32} w={width - 64} h={128} xDomain={[from, 256]} yDomain={[0, 1050]} xTicks={plain ? [0, 128, 255] : [-255, 0, 255]} yTicks={[0, 500, 1000]} xLabel={plain ? 'Grey level' : 'Pixel minus prediction'} yLabel="Pixels">{(px, py) => counts.map((count, k) => count > 0 && <rect key={k} x={px(from + group * k) + 0.5} width={px(group) - px(0) - 1} y={py(count)} height={py(0) - py(count)} fill={plain ? tone.original : tone.model} fillOpacity=".55" stroke={plain ? tone.original : tone.model} />)}</FigurePlot>}</Drawing></PlotStage>
+    <ControlGroup title="Picture and prediction"><Select name="Picture" value={image} options={asOptions(imageNames)} onChange={setImage} /><Segmented label="Predict from" value={filter} options={predictions} onChange={setFilter} /></ControlGroup>
+    <Metrics items={[['Entropy of the pixels', `${num(before)} bits/pixel`], ['Entropy of what is stored', `${num(after)} bits/pixel`], ['Pixels rebuilt exactly', `${rows.flat().length - wrong} of ${rows.flat().length}`]]} />
+  </Lab>;
 }

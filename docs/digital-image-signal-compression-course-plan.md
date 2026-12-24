@@ -58,10 +58,10 @@ Each unit opens with a separate explanation-only lesson. Study time sums the les
 
 | Group / unit | Order, preparation and outcome | Planned media |
 | --- | --- | --- |
-| Foundations / Exact reconstruction | `why-keep-a-smaller-copy` introduces the archive and decoder contract. `sample-representation` builds the sample and byte ledger. `entropy-and-prefix-codes` uses its probability table to trace a prefix tree. `arithmetic-coding` uses that model for interval narrowing. `runs-and-dictionaries` returns to sequences and chooses exact representations. `predictive-residuals` reconstructs an array using signed residuals. The review compares actual stored size and reversible decoding. | Prefix tree figure, exact encoding lab |
-| Applied / Spend bits where they matter | `what-can-the-decoder-reconstruct` separates transforms from irreversible choices. `cosines-and-wavelets` reads this model and compares a weighted sum and local averages. `coefficient-quantisation` uses transform coefficients and error units. `rate-distortion-and-metrics` compares bit rate and multiple error measures using those errors. The review selects an operating point from independent limits. | Haar split figure, transform lab, quantisation and rate–distortion lab |
-| Applied / Pictures and moving scenes | `why-pictures-compress` introduces neighboring pixels and frames. `jpeg-transform-pipeline` applies the transform and quantiser to image blocks. `recognising-artefacts` connects the reconstructed image to failure mechanisms. `image-format-design` uses those mechanisms to choose compatible encoder and decoder features. `predictive-video` sends a previously introduced residual against a reference frame. The review chooses a practical representation for two clients. | Pipeline figure, image lab reused, block motion lab |
-| Advanced / Signals that support decisions | `when-a-small-error-matters` introduces a display archive and research archive. `audio-compression` applies prediction and error allocation to audio. `scientific-data-compression` defines a numerical error and downstream decision contract. `point-cloud-compression` applies that contract to spatial geometry and attribute values. `compression-resource-budget` combines accuracy with measured throughput and resource use. The review checks an end-to-end decision before the capstone. | Scientific threshold figure and measurement lab |
+| Foundations / Exact reconstruction | `why-keep-a-smaller-copy` introduces the archive and decoder contract. `sample-representation` builds the sample and byte ledger. `entropy-and-prefix-codes` uses its probability table to trace a prefix tree. `arithmetic-coding` uses that model for interval narrowing. `runs-and-dictionaries` returns to sequences and chooses exact representations. `predictive-residuals` reconstructs an array using signed residuals. The review compares actual stored size and reversible decoding. | 19 figures. Labs `prefix-tree`, `interval`, `exact-coding`, `residual-loop` |
+| Applied / Spend bits where they matter | `what-can-the-decoder-reconstruct` separates transforms from irreversible choices. `cosines-and-wavelets` reads this model and compares a weighted sum and local averages. `coefficient-quantisation` uses transform coefficients and error units. `rate-distortion-and-metrics` compares bit rate and multiple error measures using those errors. The review selects an operating point from independent limits. | 13 figures. Labs `transform`, `quantiser`, `image-rate` |
+| Applied / Pictures and moving scenes | `why-pictures-compress` introduces neighboring pixels and frames. `jpeg-transform-pipeline` applies the transform and quantiser to image blocks. `recognising-artefacts` connects the reconstructed image to failure mechanisms. `image-format-design` uses those mechanisms to choose compatible encoder and decoder features. `predictive-video` sends a previously introduced residual against a reference frame. The review chooses a practical representation for two clients. | 14 figures. Labs `jpeg-block`, `image-rate` reused, `row-filter`, `motion` |
+| Advanced / Signals that support decisions | `when-a-small-error-matters` introduces a display archive and research archive. `audio-compression` applies prediction and error allocation to audio. `scientific-data-compression` defines a numerical error and downstream decision contract. `point-cloud-compression` applies that contract to spatial geometry and attribute values. `compression-resource-budget` combines accuracy with measured throughput and resource use. The review checks an end-to-end decision before the capstone. | 15 figures. Labs `audio-window`, `measurement`, `point-grid`, `transfer` |
 
 ## Labs and model contracts
 
@@ -71,7 +71,19 @@ Each unit opens with a separate explanation-only lesson. Study time sums the les
 - `motion` compares a selected candidate displacement with the best displacement for a synthetic one-dimensional moving block, using decoder-available samples and sum of absolute differences. No interpolation, syntax or network loss is modelled.
 - `measurement` applies a deterministic scalar quantiser to a synthetic temperature series and checks changes in threshold crossings and slope. This illustrates observable-specific validation. It makes no engineering guarantee for zfp or calibrated instruments.
 
-Use labelled native controls, existing PlotKit and static figure wrappers, readouts in text, visible warning semantics, stable axes and no animation on input. All models have bounded input sizes and no asset fetches at interaction time.
+- `prefix-tree` builds a Huffman tree from four counts and walks a stream of `ADBAC` bit by bit. It opens on counts 4, 2, 1 and 1 with three bits read.
+- `interval` narrows an interval for a message of A and B and finds the shortest binary code for which every number that starts with its digits lies inside. It opens on `AB` with a share of 0.75 for A.
+- `residual-loop` codes a synthetic warming record with a previous-sample predictor. It opens on a step of 0.4 °C with the closed loop. The open loop drifts by up to 1.3 °C at that step.
+- `quantiser` rounds one value to a step, with an optional outermost level. It opens on the worked example, −11 with a step of 6.
+- `jpeg-block` takes one 8 × 8 block through level shift, cosine transform, rounding and zigzag scan. The step grows as `base × (4 + row + column) / 4`, a rule made for this lab. It opens on the edge block at step 20.
+- `row-filter` applies one of the five PNG filter types to a whole picture and reports byte entropy. The picture and chart show the true difference from −255 to 255, while entropy counts the stored bytes. It opens on the smooth gradient with the left neighbour.
+- `audio-window` codes 64 samples in separate cosine windows of 8 to 64 samples. It opens on one window of 64 with a step of 20. Overlap and a hearing model are left out.
+- `point-grid` snaps 52 synthetic points in a 1.6 m side view to a grid of 1 to 6 splits. It opens on three splits. The kinds of object no longer share a cell from five splits on.
+- `transfer` compares sending a 120 MB array raw with encoding, sending and decoding it, in series or as eight overlapping chunks. It opens on the worked example at 60 MB/s.
+
+The new models are in `labs/codec-models.js` and `labs/colour-model.js`.
+
+Use labelled native controls, the shared lab kit and static figure wrappers, readouts in text, visible warning semantics, stable axes and no animation on input. All models have bounded input sizes and no asset fetches at interaction time.
 
 ## Symbols and limits
 
@@ -88,3 +100,11 @@ The [Gemini design](batch-11/visual-design.md#6-course-5--digital-image--signal-
 ## Review record
 
 Author is Codex/Sol. Source inspection and tests describe synthetic teaching models. Gemini independently reviewed the course against the two curricula and reproduced the numerical witnesses. The [review and disposition](batch-11/reviews/digital-image-signal-compression.md) describe the corrections. Human subject-matter expert approval is pending.
+
+## December 2026 visual review
+
+The course has 61 figures, up from 4, and 14 labs, up from 5. Every lesson and introduction has at least two figures and opens with an everyday example. Coded pictures, transforms, rounded values and timings are computed from the lab models. The field station with its lamp picture and temperature record is the running example. One colour keeps one meaning: blue for what was recorded, orange for what the receiver rebuilds, violet for patterns, predictions and codes, green for an exact match, red for errors and yellow for limits.
+
+Dense paragraphs were divided and technical terms are explained where they first appear. The review record above describes the course before this change. Questions, answers and the capstone did not change.
+
+A follow-up review corrected captions, drawings and labs. The interval lab now counts digits by the whole range of numbers that share them, so a narrow part that starts at 0 also needs many digits. The long-run example has two runs of 16, which lets run pairs beat two bits a letter. The artefacts lab has its own list of pictures with a gentle slope that shows blocking at step 64. The rate lab prompt states its limits, 400 bytes and 10 levels. The entropy lesson now works its sum term by term.

@@ -12,23 +12,48 @@ import { operators } from './content/operators.js';
 import { glossary, reference } from './content/reference.js';
 import { regions } from './content/regions.js';
 
-const imageLabs = () => import('./labs/ImageLabs.jsx');
+// Unit introductions open with an everyday picture and carry their own drawings.
+function withPictures(curriculum) {
+  return curriculum.map(group => ({
+    ...group,
+    units: group.units.map(unit => {
+      const [first, ...rest] = unit.lessons;
+      const { intuition, figureAfter, conceptFigures } = introductions[unit.id];
+      return { ...unit, lessons: [{ ...first, intuition, illustration: true, figureAfter, conceptFigures }, ...rest] };
+    }),
+  }));
+}
+
+const acquisitionLabs = () => import('./labs/AcquisitionLabs.jsx');
+const operatorLabs = () => import('./labs/OperatorLabs.jsx');
 const geometryLabs = () => import('./labs/GeometryLabs.jsx');
+const learningLabs = () => import('./labs/LearningLabs.jsx');
 function lab(title, load, name) {
   return { title, Component: lazy(async () => ({ default: (await load())[name] })) };
 }
 
 const labs = {
-  histogram: lab('Stretch a display histogram', imageLabs, 'HistogramLab'),
-  noise: lab('Compare Gaussian noise and impulses', imageLabs, 'NoiseLab'),
-  kernels: lab('Inspect a spatial filter', imageLabs, 'KernelLab'),
-  'edges-and-morphology': lab('Compare edge evidence or mask topology', imageLabs, 'EdgeMorphLab'),
-  segmentation: lab('Segment two targets under uneven lighting', imageLabs, 'SegmentationLab'),
+  'sampling-grid': lab('Read stripes with a pixel grid', acquisitionLabs, 'SamplingGridLab'),
+  'mix-light': lab('Mix two pixels as light and as codes', acquisitionLabs, 'MixLightLab'),
+  histogram: lab('Stretch a display histogram', acquisitionLabs, 'HistogramLab'),
+  noise: lab('Compare Gaussian noise and impulses', acquisitionLabs, 'NoiseLab'),
+  'block-coding': lab('Round the waves in each block', acquisitionLabs, 'BlockCodingLab'),
+  kernels: lab('Inspect a spatial filter', operatorLabs, 'KernelLab'),
+  'edges-and-morphology': lab('Find an edge or clean a mask', operatorLabs, 'EdgeMorphLab'),
+  'stripe-spectrum': lab('Turn stripes and watch their spectrum', operatorLabs, 'StripeSpectrumLab'),
+  deblur: lab('Undo a blur without amplifying noise', operatorLabs, 'DeblurLab'),
+  segmentation: lab('Segment two targets under uneven lighting', operatorLabs, 'SegmentationLab'),
   camera: lab('Project a camera-frame point', geometryLabs, 'CameraLab'),
+  warp: lab('Shift, turn and tilt a picture', geometryLabs, 'WarpLab'),
   matching: lab('Test descriptor and geometric consistency', geometryLabs, 'MatchingLab'),
   stereo: lab('Convert disparity to depth', geometryLabs, 'StereoLab'),
   flow: lab('Solve local motion constraints', geometryLabs, 'FlowLab'),
-  evaluation: { title: 'Evaluate ranked detections', Component: lazy(() => import('./labs/EvaluationLab.jsx')) },
+  'ray-crossing': lab('Plan where the viewing rays cross', geometryLabs, 'RayCrossingLab'),
+  'small-network': lab('Follow a picture through a small network', learningLabs, 'SmallNetworkLab'),
+  evaluation: lab('Evaluate ranked detections', learningLabs, 'EvaluationLab'),
+  patches: lab('Cut a picture into patches', learningLabs, 'PatchLab'),
+  'frame-queue': lab('Queue frames or keep them fresh', learningLabs, 'FrameQueueLab'),
+  'basin-replay': lab('Replay the six basin scenes', learningLabs, 'BasinReplayLab'),
 };
 
 export default {
@@ -51,7 +76,7 @@ export default {
       { label: 'Read an array and use basic algebra to start. Calibration uses vectors and matrices. The learned-vision lessons introduce probability and evaluation as needed.' },
     ],
   },
-  curriculum: withUnitIntroductions([
+  curriculum: withPictures(withUnitIntroductions([
     {
       id: 'foundations', title: 'Foundations',
       description: 'Trace how light becomes an image and predict where the recorded evidence degrades.',
@@ -78,7 +103,7 @@ export default {
         { id: 'vision-assurance', title: 'Evaluation and deployment', lessons: assurance, assessment: checks.assurance },
       ],
     },
-  ], introductions),
+  ], introductions)),
   labs, glossary, reference, capstone,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

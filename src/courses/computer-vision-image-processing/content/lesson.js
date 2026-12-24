@@ -7,7 +7,7 @@ export function item(lessonId, id, [prompt, choices, correct, explanation]) {
 export function lesson({
   id, title, summary, intuition, relevance, prerequisites = [], concepts,
   example: [exampleTitle, exampleText], practice, questions = [practice], check, sources,
-  figureAfter, lab, labOptions, labPrompt, labModelNote, applications,
+  figureAfter, conceptFigures, lab, labOptions, labPrompt, labModelNote, applications,
 }) {
   return {
     id, title, summary, minutes: 14, intuition, relevance, prerequisites, markdown: true,
@@ -19,7 +19,7 @@ export function lesson({
       title: 'Check your understanding',
       questions: [item(id, 'apply', check)],
     },
-    sources, illustration: Boolean(figureAfter), figureAfter,
+    sources, illustration: Boolean(figureAfter), figureAfter, conceptFigures,
     lab, labOptions, labPrompt, labModelNote, applications,
   };
 }
