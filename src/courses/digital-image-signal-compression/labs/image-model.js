@@ -35,7 +35,8 @@ export function pointSourceAperture(pixels) {
   }, 0);
 }
 
-const zigzag = Array.from({ length: blockSize ** 2 }, (_, i) => i).sort((a, b) => {
+/** Positions of an 8 by 8 block in scan order, from the constant term to the finest pattern. */
+export const zigzag = Array.from({ length: blockSize ** 2 }, (_, i) => i).sort((a, b) => {
   const rowA = Math.floor(a / blockSize);
   const rowB = Math.floor(b / blockSize);
   const diagonalA = rowA + a % blockSize;
@@ -43,7 +44,8 @@ const zigzag = Array.from({ length: blockSize ** 2 }, (_, i) => i).sort((a, b) =
   return diagonalA - diagonalB || (diagonalA % 2 ? rowA - rowB : rowB - rowA);
 });
 
-function transformBlock(samples, oneDimensionalTransform) {
+/** Applies a one-dimensional transform to the rows and then to the columns of an 8 by 8 block. */
+export function transformBlock(samples, oneDimensionalTransform) {
   const rows = Array.from({ length: blockSize }, (_, row) =>
     oneDimensionalTransform(samples.slice(row * blockSize, (row + 1) * blockSize)),
   );

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { courses } from '../src/courses.js';
 
-const rebuilt = ['digital-signal-processing', 'computer-vision-image-processing'];
+const rebuilt = ['digital-signal-processing', 'computer-vision-image-processing', 'digital-image-signal-compression'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {

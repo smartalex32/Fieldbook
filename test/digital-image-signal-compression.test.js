@@ -6,8 +6,13 @@ import {
   haarForward, haarInverse, sampleSignals, signalTransform, symbolSequences,
 } from '../src/courses/digital-image-signal-compression/labs/representations.js';
 import {
-  compressImage, decodeImage, imageNames, imageSize, makeImage, pointSourceAperture, quantisationSteps,
+  compressImage, decodeImage, imageNames, imageSize, makeImage, pointSourceAperture, quantisationSteps, zigzag,
 } from '../src/courses/digital-image-signal-compression/labs/image-model.js';
+import {
+  blockStep, byteEntropy, chunkSchedule, clickSignal, clickStart, codeGreyBlock, decodeInterval, entropy, filterRows, huffmanCode, imageBlock,
+  nestedIntervals, occupancy, pathTimes, predictionLoop, quantise, rowFilters, scanPoints, shortestFraction, unfilterRows, warmingRecord, windowCoding,
+} from '../src/courses/digital-image-signal-compression/labs/codec-models.js';
+import { subsample, toColour, toPlanes } from '../src/courses/digital-image-signal-compression/labs/colour-model.js';
 import { measurementAudit, motionEstimate } from '../src/courses/digital-image-signal-compression/labs/signal-model.js';
 
 const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≈ ${expected}`);
@@ -120,4 +125,114 @@ test('every unit has an orientation, scored review and sourced practice', () => 
     assert.ok(unit.lessons.every(lesson => lesson.sources.length));
     assert.ok(unit.lessons.slice(1).every(lesson => lesson.questions.length));
   }
+});
+
+test('Huffman codes stay decodable and within one bit of the entropy', () => {
+  const shared = huffmanCode({ A: 4, B: 2, C: 1, D: 1 });
+  assert.deepEqual(shared.codes, { A: '0', B: '10', C: '110', D: '111' });
+  closeTo(shared.mean, 1.75);
+  closeTo(shared.entropy, 1.75);
+  closeTo(entropy([1, 0]), 0);
+  for (const weights of [{ A: 1, B: 1, C: 1, D: 16 }, { A: 16, B: 16, C: 16, D: 16 }, { A: 7, B: 1, C: 9, D: 3 }]) {
+    const { codes, mean, entropy: bound } = huffmanCode(weights);
+    const words = Object.values(codes);
+    closeTo(words.reduce((sum, word) => sum + 2 ** -word.length, 0), 1);
+    for (const word of words) assert.ok(words.every(other => other === word || !other.startsWith(word)));
+    assert.ok(mean >= bound - 1e-9 && mean < bound + 1);
+  }
+});
+
+test('interval codes land in the final interval and read back', () => {
+  const steps = nestedIntervals('AB', 0.75);
+  assert.deepEqual([steps.at(-1).low, steps.at(-1).high], [0.5625, 0.75]);
+  assert.deepEqual(shortestFraction(0.5625, 0.75), { bits: '101', value: 0.625 });
+  assert.deepEqual([nestedIntervals('BA', 0.75).at(-1).low, nestedIntervals('BA', 0.75).at(-1).high], [0.75, 0.9375]);
+  for (const share of [0.05, 0.5, 0.75, 0.95]) {
+    for (const message of ['AB', 'BA', 'AAAA', 'ABA', 'BBBB']) {
+      const { low, high } = nestedIntervals(message, share).at(-1);
+      const { bits, value } = shortestFraction(low, high);
+      assert.ok(value >= low - 1e-12 && value < high);
+      assert.equal(parseInt(bits, 2) / 2 ** bits.length, value);
+      assert.equal(decodeInterval(value, share, message.length), message);
+    }
+  }
+});
+
+test('closed-loop prediction bounds the error that an open loop accumulates', () => {
+  for (let step = 1; step <= 8; step++) assert.ok(predictionLoop(warmingRecord, { step }).maxError <= step / 2);
+  assert.equal(predictionLoop(warmingRecord, { step: 4, closed: false }).maxError, 13);
+  assert.equal(predictionLoop(warmingRecord, { damaged: 2 }).errors.filter(Boolean).length, 10);
+  assert.deepEqual(predictionLoop(warmingRecord, { damaged: 2, restart: 4 }).errors.map(Boolean).slice(0, 6), [false, false, true, true, false, false]);
+});
+
+test('scalar quantiser keeps its bound until the levels run out', () => {
+  assert.deepEqual(quantise(-11, 6), { index: -2, decoded: -12, error: -1, saturated: false });
+  assert.equal(quantise(17, 8).decoded, 16);
+  for (let step = 2; step <= 20; step++) for (let value = -60; value <= 60; value++) assert.ok(Math.abs(quantise(value, step).error) <= step / 2);
+  assert.deepEqual(quantise(60, 10, 40), { index: 4, decoded: 40, error: -20, saturated: true });
+});
+
+test('grey block stages match the flat worked example and keep the scan order', () => {
+  const flat = codeGreyBlock(Array(64).fill(140), 20);
+  closeTo(flat.coefficients[0], 96);
+  assert.equal(flat.indices[0], 5);
+  assert.equal(flat.kept, 1);
+  assert.ok(flat.decoded.every(value => value === 141));
+  assert.equal(blockStep(7, 7, 20), 90);
+  assert.deepEqual(zigzag.slice(0, 6), [0, 1, 8, 16, 9, 2]);
+  assert.deepEqual([...zigzag].sort((a, b) => a - b), Array.from({ length: 64 }, (_, k) => k));
+  const block = imageBlock('Edge across blocks', 8, 8);
+  assert.ok(codeGreyBlock(block, 0.01).maxError === 0);
+});
+
+test('row filters reverse exactly and help the pictures with structure', () => {
+  for (const name of imageNames) {
+    const pixels = makeImage(name);
+    const rows = Array.from({ length: 32 }, (_, r) => pixels.slice(32 * r, 32 * r + 32));
+    for (const filter of Object.keys(rowFilters)) {
+      const filtered = filterRows(rows, filter);
+      assert.ok(filtered.flat().every(value => value >= 0 && value < 256));
+      assert.deepEqual(unfilterRows(filtered, filter), rows);
+      if (filter !== 'none') assert.ok(byteEntropy(filtered) < byteEntropy(rows));
+    }
+  }
+});
+
+test('long windows carry the click error into the quiet part and short ones lose the hum', () => {
+  const [w8, w16, w64] = [8, 16, 64].map(size => windowCoding(clickSignal, size, 20));
+  assert.ok(w64.early > 10 * w16.early && w8.early > w16.early);
+  assert.equal(clickStart - w16.windowStart, 12);
+  assert.equal(w64.windowStart, 0);
+  for (const size of [8, 16, 32, 64]) assert.ok(windowCoding(clickSignal, size, 0.001).maxError < 0.01);
+});
+
+test('grid cells bound the shift and separate the kinds from five splits on', () => {
+  for (let depth = 1; depth <= 6; depth++) {
+    const { cell, maxShift, mixed, levels, treeBits } = occupancy(scanPoints, depth);
+    assert.ok(maxShift <= cell / Math.SQRT2 + 1e-9);
+    assert.equal(mixed > 0, depth < 5);
+    assert.equal(treeBits, 4 * levels.slice(0, -1).reduce((sum, level) => sum + level.cells.length, 0));
+  }
+});
+
+test('transfer times match the worked example and overlap never slows the path', () => {
+  const slow = pathTimes({ size: 120, link: 60, ratio: 4, encode: 150, decode: 300 });
+  closeTo(slow.raw, 2);
+  closeTo(slow.serial, 1.7);
+  closeTo(pathTimes({ size: 120, link: 120, ratio: 4, encode: 150, decode: 300 }).serial, 1.45);
+  closeTo(chunkSchedule(slow.stages, 1)[0][2].end, slow.serial);
+  const schedule = chunkSchedule(slow.stages, 8);
+  assert.ok(schedule.at(-1)[2].end < slow.serial && schedule.at(-1)[2].end >= Math.max(...slow.stages));
+  for (const [k, chunk] of schedule.entries()) for (let stage = 0; stage < 3; stage++) {
+    if (stage) assert.ok(chunk[stage].start >= chunk[stage - 1].end - 1e-12);
+    if (k) assert.ok(chunk[stage].start >= schedule[k - 1][stage].end - 1e-12);
+  }
+});
+
+test('halved colour planes store half the numbers and leave grey pictures alone', () => {
+  const grey = Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, k) => Array(3).fill(20 * r + 5 * k)));
+  const { decoded, stored } = subsample(grey);
+  assert.deepEqual(decoded, grey);
+  assert.equal(stored, 24);
+  for (const colour of [[205, 60, 50], [0, 255, 0], [95, 130, 150]]) assert.deepEqual(toColour(toPlanes(colour)), colour);
 });

@@ -1,6 +1,6 @@
-const reference = [0, 10, 23, 56, 98, 72, 31, 17, 40, 89, 48, 25, 9, 0];
-const blockStart = 5;
-const blockLength = 5;
+export const reference = [0, 10, 23, 56, 98, 72, 31, 17, 40, 89, 48, 25, 9, 0];
+export const blockStart = 5;
+export const blockLength = 5;
 
 function prediction(shift) {
   return reference.slice(blockStart - shift, blockStart - shift + blockLength);

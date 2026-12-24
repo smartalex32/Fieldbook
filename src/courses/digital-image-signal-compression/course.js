@@ -6,8 +6,10 @@ import signals from './content/signals.js';
 import { assessments, capstone } from './content/assessment.js';
 import { glossary, reference } from './content/reference.js';
 
+const labFrom = (load, name) => lazy(() => load().then(module => ({ default: module[name] })));
+
 function unit(id, title, lessons, assessment) {
-  return { id, title, lessons: lessons.map(lesson => ({ illustration: false, ...lesson })), assessment };
+  return { id, title, lessons: lessons.map(lesson => ({ illustration: true, ...lesson })), assessment };
 }
 
 export default {
@@ -46,23 +48,20 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'exact-coding': {
-      title: 'Compare exact coding ledgers',
-      Component: lazy(() => import('./labs/RepresentationLabs.jsx').then(module => ({ default: module.ExactCodingLab }))),
-    },
-    transform: {
-      title: 'Compare cosine and Haar energy',
-      Component: lazy(() => import('./labs/RepresentationLabs.jsx').then(module => ({ default: module.TransformLab }))),
-    },
+    'exact-coding': { title: 'Compare exact coding ledgers', Component: labFrom(() => import('./labs/ExactLabs.jsx'), 'ExactCodingLab') },
+    'prefix-tree': { title: 'Build and read a prefix code', Component: labFrom(() => import('./labs/ExactLabs.jsx'), 'PrefixTreeLab') },
+    interval: { title: 'Shrink an interval letter by letter', Component: labFrom(() => import('./labs/ExactLabs.jsx'), 'IntervalLab') },
+    'residual-loop': { title: 'Predict, round and decode a record', Component: labFrom(() => import('./labs/ExactLabs.jsx'), 'ResidualLab') },
+    transform: { title: 'Compare cosine and Haar energy', Component: labFrom(() => import('./labs/TransformLabs.jsx'), 'TransformLab') },
+    quantiser: { title: 'Round a value to an agreed step', Component: labFrom(() => import('./labs/TransformLabs.jsx'), 'QuantiserLab') },
     'image-rate': { title: 'Inspect reconstructed images and stored rate', Component: lazy(() => import('./labs/ImageLab.jsx')) },
-    motion: {
-      title: 'Find a predictor for a moving block',
-      Component: lazy(() => import('./labs/SignalLabs.jsx').then(module => ({ default: module.MotionLab }))),
-    },
-    measurement: {
-      title: 'Audit reconstructed temperatures',
-      Component: lazy(() => import('./labs/SignalLabs.jsx').then(module => ({ default: module.MeasurementLab }))),
-    },
+    'jpeg-block': { title: 'Take one block through the stages', Component: labFrom(() => import('./labs/TransformLabs.jsx'), 'BlockLab') },
+    'row-filter': { title: 'Predict each pixel from its neighbours', Component: labFrom(() => import('./labs/ImageLab.jsx'), 'RowFilterLab') },
+    motion: { title: 'Find a predictor for a moving block', Component: labFrom(() => import('./labs/MeasureLabs.jsx'), 'MotionLab') },
+    'audio-window': { title: 'Choose a window for a click', Component: labFrom(() => import('./labs/TransformLabs.jsx'), 'AudioWindowLab') },
+    measurement: { title: 'Audit reconstructed temperatures', Component: labFrom(() => import('./labs/MeasureLabs.jsx'), 'MeasurementLab') },
+    'point-grid': { title: 'Snap a scan to a grid', Component: labFrom(() => import('./labs/MeasureLabs.jsx'), 'PointGridLab') },
+    transfer: { title: 'Time a compressed transfer', Component: labFrom(() => import('./labs/MeasureLabs.jsx'), 'TransferLab') },
   },
   glossary, reference, capstone,
 };
