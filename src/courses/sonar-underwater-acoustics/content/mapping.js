@@ -47,7 +47,7 @@ const swath = lesson({
   conceptFigures: { 'Use the speed at the head and through the water': 'smile-and-frown' },
   lab: 'swath-refraction',
   labPrompt: 'The same wrong speed is used for aiming and for depth, so the middle comes out too deep and the edges too shallow. Choose “Wrong speed at the head only”. The middle is now right and the edges are 0.34 m wrong. Widen the fan to 65° and the edge error more than doubles.',
-  labModelNote: 'Each error is shown alone, and its size is compared with the vertical limit only. A real survey must show all errors together.',
+  labModelNote: 'Each error is shown alone, and its size is compared with the vertical limit only. A real survey must show all errors together. The head is 1 m under water, so a 20 m bed is 19 m below it.',
   
   
   concepts: [

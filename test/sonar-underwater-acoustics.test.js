@@ -272,6 +272,16 @@ test('short-time spectra locate a known tone and handle absent displayed bins', 
   const pass = dopplerRecord({ mode: 'passive', frequencyHz: 300 });
   assert.ok(pass.observation(0).shift > 0 && pass.observation(4).shift < 0);
   near(pass.observation(2).shift, 0);
+  // The lab's passing boat must move its line by several bins, or the recording cannot show the change of sign.
+  const beacon = dopplerRecord({ mode: 'passive', frequencyHz: 6000, speed: 8, noiseRms: 0.3 });
+  const view = spectrogram(beacon.samples, { fftLength: 512, sampleRate: beacon.sampleRate });
+  for (const [time, sign] of [[1, 1], [3, -1]]) {
+    const frame = view.frames.reduce((best, row) => (Math.abs(row.time - time) < Math.abs(best.time - time) ? row : best));
+    const levels = Array.from(frame.bins);
+    const peak = levels.indexOf(Math.max(...levels)) * view.binSpacing + beacon.mixer;
+    assert.ok(sign * (peak - 6000) > 2 * view.binSpacing);
+    near(peak, beacon.observation(frame.time).received, view.binSpacing);
+  }
 });
 
 test('survey geometry recovers a flat bed, reference positions and current components', () => {
@@ -345,7 +355,9 @@ test('the array model matches the closed form for equal elements and keeps its s
   }
   near(arrayResponse({ ...array, steerDeg: 25, angleDeg: 25 }), 1);
   near(Math.sqrt(arrayResponse({ ...array, angleDeg: 25 })), 0.17, 0.01);
-  near(mainLobe(array).width, 12.9, 0.06);
+  near(mainLobe(array).width, 12.80, 0.005);
+  const lobe = mainLobe(array);
+  for (const edge of [lobe.from, lobe.to]) near(arrayResponse({ ...array, angleDeg: edge }), 0.5, 1e-6);
   near(mainLobe({ ...array, elements: 16 }).width, 6.4, 0.06);
   near(highestSideLobe(array), -12.8, 0.05);
   assert.ok(highestSideLobe({ ...array, shaded: true }) < -40 && mainLobe({ ...array, shaded: true }).width > mainLobe(array).width);
@@ -369,7 +381,28 @@ test('the side-scan section returns the object height from its shadow and leaves
   assert.equal(returnStrength({ ...wreck, slant: 11 }), 0);
   assert.equal(returnStrength({ ...wreck, slant: 21 }), 1);
   assert.equal(returnStrength({ ...wreck, slant: 24 }), 0);
+  // A tall wreck close to the track answers before the bed below the towfish does.
+  const close = { altitude: 30, range: 5, height: 5 };
+  near(sideScan(close).firstEcho, Math.hypot(5, 25));
+  assert.equal(returnStrength({ ...close, slant: 25 }), 0);
+  assert.equal(returnStrength({ ...close, slant: 27.7 }), 1);
+  assert.equal(returnStrength({ ...close, slant: 27.7, present: false }), 0);
+  assert.equal(sideScan(wreck).firstEcho, 12);
   assert.ok(returnStrength({ ...wreck, slant: 24, present: false }) > 0 && returnStrength({ ...wreck, slant: 30 }) > 0);
+});
+
+test('fixed lab scales hold every setting', () => {
+  for (const depth of [10, 20, 50, 100]) for (const halfAngleDeg of [15, 55, 65]) for (const preset of ['constant', 'mixed', 'summer', 'duct']) {
+    for (const errorType of ['uniform', 'profile', 'probe', 'no-cast']) for (const speedBias of [-30, -16, 16, 30]) {
+      const small = errorType === 'no-cast' || Math.abs(speedBias) <= 16;
+      const { rows, worst } = swathReconstruction({ depth, speedBias, halfAngleDeg, preset, order: 'order1a', errorType });
+      assert.ok(Math.abs(worst.error) <= Math.ceil(depth * (small ? 0.6 : 1.2)) / 10, [depth, halfAngleDeg, preset, errorType, speedBias, worst.error].join());
+      assert.ok(rows.every(row => Math.max(Math.abs(row.trueAcross ?? 0), Math.abs(row.estimatedAcross ?? 0)) <= 2.45 * depth));
+    }
+  }
+  const lengths = [0.1, 0.5, 3].map(pulseMs => echoTrace({ depth: 20, pulseMs }).envelope.length);
+  assert.equal(new Set(lengths).size, 1);
+  assert.ok(Math.max(...[5, 20, 35, 60].flatMap(depth => [0.1, 1.5, 3].flatMap(pulseMs => echoTrace({ depth, pulseMs, noiseRms: 0.5 }).envelope))) <= 2.6);
 });
 
 test('a sounding built from a fixed bed reduces back to it whatever the boat and tide do', () => {

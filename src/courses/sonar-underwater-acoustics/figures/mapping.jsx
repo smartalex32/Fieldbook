@@ -24,7 +24,7 @@ function TimeSpeedAngle() {
 }
 
 function SlopeNearestFirst() {
-  return <><Sea x1={8} x2={250} y={30} bed={156} base={160} /><path d="M8 160V150L250 84V160Z" fill={tone.frame} fillOpacity=".6" /><path d="M8 150L250 84" stroke={tone.frame} strokeWidth="2.6" /><Boat x={120} y={30} /><path d="M120 42L86 129M120 42L156 109" stroke={tone.sent} strokeWidth="1.8" /><path d="M120 42L86 129L156 109Z" fill={tone.sent} fillOpacity=".2" /><Arrow x1={152} y1={105} x2={128} y2={56} color={tone.echo} width={2.6} /><Guide d={`M120 42V119`} color={c.ink} /><Mark x={172} y={76} anchor="start" color={tone.echo}>first echo</Mark><Mark x={132} y={146}>nearest edge</Mark><path d="M150 131L156 115" stroke={tone.frame} strokeWidth="1.6" /><Mark x={264} y={80} anchor="start">dashed line:</Mark><Mark x={264} y={98} anchor="start">depth you want</Mark><Note x={200} y={180}>the uphill edge answers before the middle</Note></>;
+  return <><Sea x1={8} x2={250} y={30} bed={156} base={160} /><path d="M8 160V150L250 84V160Z" fill={tone.frame} fillOpacity=".6" /><path d="M8 150L250 84" stroke={tone.frame} strokeWidth="2.6" /><Boat x={120} y={30} /><path d="M120 42L102.5 124.200M120 42L135.6 115.2" stroke={tone.sent} strokeWidth="1.8" /><path d="M120 42L102.5 124.200L135.6 115.200Z" fill={tone.sent} fillOpacity=".2" /><Arrow x1={146} y1={108} x2={131} y2={48} color={tone.echo} width={2.6} /><Guide d={`M120 42V119`} color={c.ink} /><Mark x={172} y={76} anchor="start" color={tone.echo}>first echo</Mark><Mark x={132} y={146}>nearest edge</Mark><path d="M139 133L136 119" stroke={tone.frame} strokeWidth="1.6" /><Mark x={264} y={80} anchor="start">dashed line:</Mark><Mark x={264} y={98} anchor="start">depth you want</Mark><Note x={200} y={180}>the uphill edge answers before the middle</Note></>;
 }
 
 function AddTheDraft() {
@@ -120,7 +120,7 @@ function MessageTiming() {
 
 function LateCopies() {
   const bits = [1, 0, 1, 1, 0]; const row = (y, shift, w, gap, color) => bits.map((b, k) => <g key={k}><rect x={70 + shift + k * (w + gap)} y={y} width={w} height="20" fill={color} fillOpacity={b ? 0.6 : 0.1} stroke={color} strokeWidth="1.4" /></g>);
-  return <><Mark x={14} y={20} anchor="start">short symbols</Mark><Mark x={62} y={45} anchor="end">direct</Mark><Mark x={62} y={71} anchor="end">late</Mark>{row(30, 0, 24, 0, tone.sent)}{row(56, 34, 24, 0, tone.fault)}<Mark x={300} y={58}>mixed up</Mark><Mark x={14} y={110} anchor="start">long symbols with gaps</Mark><Mark x={62} y={135} anchor="end">direct</Mark><Mark x={62} y={161} anchor="end">late</Mark>{row(120, 0, 24, 36, tone.sent)}{row(146, 34, 24, 36, tone.fault)}<Note x={200} y={190}>the late copy now falls in the gaps</Note></>;
+  return <><Mark x={14} y={20} anchor="start">no gaps</Mark><Mark x={62} y={45} anchor="end">direct</Mark><Mark x={62} y={71} anchor="end">late</Mark>{row(30, 0, 24, 0, tone.sent)}{row(56, 34, 24, 0, tone.fault)}<Mark x={300} y={58}>mixed up</Mark><Mark x={14} y={110} anchor="start">same symbols with gaps</Mark><Mark x={62} y={135} anchor="end">direct</Mark><Mark x={62} y={161} anchor="end">late</Mark>{row(120, 0, 24, 36, tone.sent)}{row(146, 34, 24, 36, tone.fault)}<Note x={200} y={190}>the late copy now falls in the gaps</Note></>;
 }
 
 function DriftAndFix() {

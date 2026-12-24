@@ -28,7 +28,15 @@ export function mainLobe(options) {
   const { steerDeg = 0 } = options;
   const edge = direction => {
     for (let angle = steerDeg; Math.abs(angle) <= 90; angle += 0.05 * direction) {
-      if (arrayResponse({ ...options, angleDeg: angle }) < 0.5) return angle;
+      if (arrayResponse({ ...options, angleDeg: angle }) < 0.5) {
+        // Halve the last step until the edge is exact.
+        let [inside, outside] = [angle - 0.05 * direction, angle];
+        for (let k = 0; k < 20; k++) {
+          const middle = (inside + outside) / 2;
+          if (arrayResponse({ ...options, angleDeg: middle }) < 0.5) outside = middle; else inside = middle;
+        }
+        return outside;
+      }
     }
     return 90 * direction;
   };

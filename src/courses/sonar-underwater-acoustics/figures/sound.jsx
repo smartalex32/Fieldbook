@@ -32,7 +32,7 @@ function RippleOnSteady() {
 function SamePressure() {
   const water = particleVelocity(1) * 1e6; const ratio = planeWaveIntensity(1, 1.2, 343) / planeWaveIntensity(1);
   return <>{[[104, 'water', 6, tone.water, `${water.toFixed(2)} µm/s`], [298, 'air', 34, tone.frame, '2.43 mm/s']].map(([x, name, swing, color, speed]) => <g key={name}><rect x={x - 82} y={34} width="164" height="66" rx="5" fill={color} fillOpacity=".13" stroke={color} strokeWidth="1.8" /><Mark x={x} y={22}>{name}, 1 Pa</Mark><Span x1={x - swing} y1={72} x2={x + swing} y2={72} color={c.ink} /><circle cx={x} cy={56} r="6" fill={color} /><Mark x={x} y={122}>{speed}</Mark></g>)}
-    <Bar x={104} base={176} w={60} h={2} color={tone.derived} /><Bar x={298} base={176} w={60} h={38} color={tone.derived} opacity={0.35} /><Note x={201} y={166}>energy flow</Note><Note x={201} y={196}>{`the same pressure carries about ${Math.round(ratio / 100) * 100} times more in air`}</Note></>;
+    <Bar x={104} base={176} w={60} h={2} color={tone.derived} /><Bar x={298} base={176} w={60} h={38} color={tone.derived} opacity={0.35} /><Note x={201} y={148}>energy flow,</Note><Note x={201} y={166}>not to scale</Note><Note x={201} y={196}>{`the same pressure carries about ${Math.round(ratio / 100) * 100} times more in air`}</Note></>;
 }
 
 function QuarterWave() {
@@ -83,7 +83,7 @@ function SameEcho() {
 function ProfileBendsPath() {
   const fan = rayFan({ preset: 'summer', sourceDepth: 4, spreadDeg: 14, rays: 3 }); const ray = fan.traced.at(-1).refracted.filter((_, k) => k % 4 === 0); const end = ray.at(-1);
   return <><FigurePlot x={50} y={34} w={92} h={120} xDomain={[1480, 1514]} yDomain={[40, 0]} xTicks={[[1488, 'slow'], [1508, 'fast']]} yTicks={[0, 20, 40]} yLabel="Depth (m)">{(px, py) => <Curve points={fan.speeds.filter((_, k) => k % 4 === 0).map(([z, v]) => [v, z])} px={px} py={py} tone={tone.water} />}</FigurePlot>
-    <Sea x1={172} x2={392} y={34} bed={154} base={166} /><Boat x={196} y={34} s={0.65} /><path d={linePath(ray, x => 196 + x * 180 / end[0], z => 34 + z * 3)} fill="none" stroke={tone.sent} strokeWidth="2.6" /><path d={`M196 46L${196 + 180} 116`} stroke={c.muted} strokeWidth="1.800" strokeDasharray="5 4" /><Mark x={288} y={62}>straight guess</Mark><Mark x={246} y={134} color={tone.sent}>real path</Mark><Note x={282} y={186}>distance is squeezed</Note></>;
+    <Sea x1={172} x2={392} y={34} bed={154} base={166} /><Boat x={196} y={34} s={0.65} /><path d={linePath(ray, x => 196 + x * 180 / end[0], z => 34 + z * 3)} fill="none" stroke={tone.sent} strokeWidth="2.6" /><path d={`M196 46L376 ${(34 + 3 * (4 + end[0] * Math.tan(14 * rad))).toFixed(1)}`} stroke={c.muted} strokeWidth="1.800" strokeDasharray="5 4" /><Mark x={288} y={62}>straight guess</Mark><Mark x={246} y={134} color={tone.sent}>real path</Mark><Note x={282} y={186}>distance is squeezed</Note></>;
 }
 
 const cast = coastalProfile();
@@ -117,7 +117,7 @@ function FrontsTurn() {
 }
 
 function TurnsBack() {
-  return <><rect x="10" y="18" width="380" height="60" fill={tone.water} fillOpacity=".3" /><rect x="10" y="78" width="380" height="60" fill={tone.water} fillOpacity=".09" /><path d="M10 78H390" stroke={tone.water} strokeWidth="1.8" /><path d="M30 38L200 78" stroke={tone.sent} strokeWidth="2.6" /><Arrow x1={200} y1={78} x2={366} y2={39} color={tone.sent} width={2.6} /><Guide d="M200 78L340 111" color={tone.fault} /><Cross x={262} y={93} /><Mark x={200} y={38}>slower, 1480 m/s</Mark><Mark x={96} y={118}>faster, 1520 m/s</Mark><Mark x={326} y={128} color={tone.fault}>cannot cross</Mark><Note x={200} y={160}>it meets the layer at only 10° from level</Note></>;
+  return <><rect x="10" y="18" width="380" height="60" fill={tone.water} fillOpacity=".3" /><rect x="10" y="78" width="380" height="60" fill={tone.water} fillOpacity=".09" /><path d="M10 78H390" stroke={tone.water} strokeWidth="1.8" /><path d="M30 48L200 78" stroke={tone.sent} strokeWidth="2.6" /><Arrow x1={200} y1={78} x2={366} y2={48.7} color={tone.sent} width={2.6} /><Guide d="M200 78L340 102.7" color={tone.fault} /><Cross x={262} y={89} /><Mark x={200} y={38}>slower, 1480 m/s</Mark><Mark x={96} y={118}>faster, 1520 m/s</Mark><Mark x={326} y={128} color={tone.fault}>cannot cross</Mark><Note x={200} y={160}>it meets the layer at only 10° from level</Note></>;
 }
 
 function LayerTriangles() {

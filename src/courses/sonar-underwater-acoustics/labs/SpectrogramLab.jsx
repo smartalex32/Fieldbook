@@ -3,7 +3,7 @@ import { c, Colorbar, ControlGroup, Curve, Drawing, FigurePlot, Guide, interpola
 import { dopplerRecord, hydrophoneRecord, spectrogram, SPECTROGRAM_RATE, SPECTROGRAM_SECONDS, tonalSnr } from './models.js';
 
 const palette = [[12, 24, 48], [32, 76, 112], [96, 132, 126], [186, 178, 108], [248, 231, 116]];
-const scenes = [['harbour', 'Harbour: two steady tones and a burst'], ['marine-life', 'Bay: rising calls and a faint tone'], ['doppler-passive', 'Boat passing the hydrophone'], ['doppler-active', 'Echo from a moving target']];
+const scenes = [['harbour', 'Harbour: two steady tones and a burst'], ['marine-life', 'Bay: rising calls and a faint tone'], ['doppler-passive', 'Boat that sends a 6 kHz tone, passing by'], ['doppler-active', 'Echo from a moving target']];
 const windows = [64, 128, 256, 512, 1024];
 const [columns, rowCount] = [120, 72];
 const [weakest, strongest] = [-28, 24];
@@ -22,7 +22,7 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
   const [time, setTime] = useState(1);
   const active = scene === 'doppler-active';
   const doppler = active || scene === 'doppler-passive';
-  const carrier = active ? 100000 : 750;
+  const carrier = active ? 100000 : 6000;
   const speed = active ? closingSpeed : passiveSpeed;
   const fftLength = windows[windowIndex] * (active ? 4 : 1);
   const record = useMemo(() => doppler
@@ -51,7 +51,7 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
   const height = frequency => 100 * (top - frequency) / (top - bottom);
   const strip = { display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 10px', fontSize: 14, fontWeight: 600 };
   return <Lab caption={doppler
-    ? `The dashed line in both pictures is the ${active ? 'frequency that was sent' : 'pitch of the engine itself'}. The sound is made up on the computer. ${active ? 'The target keeps one speed for all four seconds.' : 'The boat passes 6 m from the hydrophone at 2 s.'}`
+    ? `The dashed line in both pictures is the frequency that was sent. The sound is made up on the computer. ${active ? 'The target keeps one speed for all four seconds.' : 'The boat passes 6 m from the hydrophone at 2 s.'}`
     : 'Time runs across, higher pitch is further up and a stronger colour means more power. The dashed lines are the edges of the band you keep. The sound is made up on the computer and has no absolute level.'}>
     <StagePair>
       <PlotStage formula="Which pitch, and when">

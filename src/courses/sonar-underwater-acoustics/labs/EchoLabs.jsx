@@ -22,7 +22,8 @@ export function EchoLab({ initialMethod = 'matched' }) {
   const at = time => top + tall * time / seconds;
   const real = metres => at(metres / 750);
   const matched = method === 'matched';
-  const widest = Math.max(1.1, ...envelope);
+  // Holds the strongest spike at the highest noise, so more noise always looks wider.
+  const widest = 2.6;
   const right = Math.abs(depthError ?? 1) < 0.5;
   return <Lab caption={`Time runs down in both pictures, and the depths on the left are the real ones. ${matched ? 'The solid line shows how well the sent pulse fits at each moment, and the pick is its highest point.' : 'The pick is the first moment at which the echo strength reaches the dashed line.'} The first 2 ms are ignored because the ping itself is still ringing.`}>
     <StagePair>
@@ -49,7 +50,6 @@ export function EchoLab({ initialMethod = 'matched' }) {
 }
 
 const errors = { uniform: 'Same wrong speed for aiming and for depth', profile: 'Wrong speed below the head only', probe: 'Wrong speed at the head only', 'no-cast': 'No profile: surface speed used all the way down' };
-const stretches = [200, 100, 50, 20, 10, 5, 2, 1];
 const [allowance, orderName] = ['order1a', 'Order 1a'];
 
 export function SwathLab({ initialError = 'uniform' }) {
@@ -60,12 +60,13 @@ export function SwathLab({ initialError = 'uniform' }) {
   const [errorType, setErrorType] = useState(initialError);
   const { rows, allowed, outer, nadir, worst } = useMemo(() => swathReconstruction({ depth, speedBias, halfAngleDeg, preset, order: allowance, errorType }), [depth, speedBias, halfAngleDeg, preset, errorType]);
   const found = rows.filter(row => row.error !== null);
-  const largest = Math.abs(worst.error);
-  const stretch = stretches.find(factor => largest * factor <= depth * 0.3) ?? 1;
-  const reach = 1.06 * Math.max(depth * 0.3, ...found.map(row => Math.max(Math.abs(row.trueAcross), Math.abs(row.estimatedAcross))));
-  const top = Math.max(0.2, Math.ceil(Math.max(largest, allowed) * 11) / 10);
+  // Both scales depend on the depth and on whether the speed error is small or large. They hold the widest fan, so a wider fan looks wider and its larger errors look larger.
+  const small = errorType === 'no-cast' || Math.abs(speedBias) <= 16;
+  const stretch = small ? 6 : 3;
+  const reach = 2.45 * depth;
+  const top = Math.ceil(depth * (small ? 0.6 : 1.2)) / 10;
   const drawn = (width, project) => ({ x: metres => width / 2 + metres * (width / 2 - 14) / reach, y: metres => 48 + metres * 132 / depth, ...project });
-  return <Lab caption={`The bed is really flat. Dots show where the survey places it.${largest > 1e-9 && stretch > 1 ? ` Their height errors are drawn ${stretch} times too large.` : ''} The shaded band in the chart is the ${orderName} limit for this depth.`}>
+  return <Lab caption={`The bed is really flat. Dots show where the survey places it. Their height errors are drawn ${stretch} times too large. The shaded band in the chart is the ${orderName} limit for this depth.`}>
     <StagePair>
       <PlotStage formula="Where the fan meets the bed"><Drawing height={262} maxWidth={440} label={`Fan of ${rows.length} beams over a flat bed at ${depth} metres. The edge beam is ${outer.error === null ? 'lost' : show(outer.error, 2) + ' metres wrong'}.`}>{width => { const { x, y } = drawn(width); const place = row => [x(row.estimatedAcross), y(depth + row.error * stretch)]; return <>
         <rect x="8" y={y(0)} width={width - 16} height={y(depth) - y(0)} fill={tone.water} fillOpacity=".13" /><Bed points={[[8, y(depth)], [width - 8, y(depth)]]} base={y(depth) + 52} /><Boat x={width / 2} y={y(0)} s={0.8} />
@@ -73,8 +74,8 @@ export function SwathLab({ initialError = 'uniform' }) {
         {found.length > 1 && <path d={'M' + found.map(row => place(row).map(v => v.toFixed(1)).join(' ')).join('L')} fill="none" stroke={tone.fault} strokeWidth="2.4" strokeDasharray="6 4" />}
         {found.map(row => <circle key={row.beam} cx={place(row)[0]} cy={place(row)[1]} r="4" fill={tone.fault} />)}
         <Mark x={width / 2} y={256}>{`${show(2 * Math.abs(found.at(-1).trueAcross), 0)} m wide at ${depth} m`}</Mark></>; }}</Drawing><Key><Legend items={[['sound on its way', tone.sent], ['bed on the map, dashed', tone.fault]]} /></Key></PlotStage>
-      <PlotStage formula="Error across the fan"><Drawing height={262} maxWidth={440} label={`Height error against beam angle. The centre is ${show(nadir.error, 2)} metres wrong. The limit is ${show(allowed, 2)} metres.`}>{width => <FigurePlot x={58} y={32} w={width - 76} h={174} xDomain={[-halfAngleDeg, halfAngleDeg]} yDomain={[top, -top]} xTicks={[-halfAngleDeg, 0, halfAngleDeg]} yTicks={[[-top, show(-top, 1)], [0, '0'], [top, '+' + show(top, 1)]]} xLabel="Beam angle (°)" yLabel="Depth error (m)">{(px, py) => <>
-        <rect x={px(-halfAngleDeg)} y={py(-allowed)} width={px(halfAngleDeg) - px(-halfAngleDeg)} height={py(allowed) - py(-allowed)} fill={tone.limit} fillOpacity=".18" /><Guide d={`M${px(-halfAngleDeg)} ${py(0)}H${px(halfAngleDeg)}`} color={c.ink} />
+      <PlotStage formula="Error across the fan"><Drawing height={262} maxWidth={440} label={`Height error against beam angle. The centre is ${show(nadir.error, 2)} metres wrong. The limit is ${show(allowed, 2)} metres.`}>{width => <FigurePlot x={58} y={32} w={width - 76} h={174} xDomain={[-65, 65]} yDomain={[top, -top]} xTicks={[-65, 0, 65]} yTicks={[[-top, show(-top, 1)], [0, '0'], [top, '+' + show(top, 1)]]} xLabel="Beam angle (°)" yLabel="Depth error (m)">{(px, py) => <>
+        <rect x={px(-65)} y={py(-allowed)} width={px(65) - px(-65)} height={py(allowed) - py(-allowed)} fill={tone.limit} fillOpacity=".18" /><Guide d={`M${px(-65)} ${py(0)}H${px(65)}`} color={c.ink} />
         {found.length > 1 && <Curve points={found.map(row => [row.beam, row.error])} px={px} py={py} tone={tone.fault} />}{found.map(row => <circle key={row.beam} cx={px(row.beam)} cy={py(row.error)} r="3.6" fill={tone.fault} />)}</>}</FigurePlot>}</Drawing></PlotStage>
     </StagePair>
     <Select name="What is wrong" value={errorType} onChange={setErrorType} options={Object.keys(swathErrors).map(key => [key, errors[key]])} />

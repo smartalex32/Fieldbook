@@ -46,7 +46,7 @@ const beams = lesson({
   figureAfter: 'Add signals in a chosen direction',
   conceptFigures: { 'Add signals in a chosen direction': 'main-and-side-lobes', 'Use the aperture in wavelengths': ['beam-footprint', 'quiet-from-other-ways'] },
   lab: 'beam-pattern',
-  labPrompt: 'A wave arrives from straight ahead and the eight traces line up. Move it to 25° and watch the traces slip out of step until the sum is only 17% of the best. Point the array to 25° and they line up again. Return both to 0°, then raise the number of elements from 8 to 16. The main lobe narrows from 12.9° to 6.4°. Turn shading on and compare the side lobes with the width.',
+  labPrompt: 'A wave arrives from straight ahead and the eight traces line up. Move it to 25° and watch the traces slip out of step until the sum is only 17% of the best. Point the array to 25° and they line up again. Return both to 0°, then raise the number of elements from 8 to 16. The main lobe narrows from 12.8° to 6.4°. Turn shading on and compare the side lobes with the width.',
   labModelNote: 'The elements are half a wavelength apart and equally sensitive. The wave comes from far away. Water, noise and the instrument’s own housing are left out.',
   
   
@@ -116,7 +116,7 @@ const echo = lesson({
   figureAfter: 'Time the outgoing and return legs',
   conceptFigures: { 'Separate nearby returns': ['merge-or-separate', 'pulse-shape-fits'] },
   lab: 'echo-reconstruction',
-  labPrompt: 'Raise the noise to 20%. The best fit still finds the bed. Now choose the first crossing of a threshold, and it picks a spike of noise near 3 m. Set the noise back to 8% and it picks the fish instead. Last, make the pulse longer and watch each echo grow thicker in the record.',
+  labPrompt: 'Raise the noise to 20%. The best fit still finds the bed. Now choose the first crossing of a threshold, and it picks a spike of noise near 3.5 m. Set the noise back to 8% and it picks the fish instead. Last, make the pulse longer and watch each echo grow thicker in the record.',
   labModelNote: 'The record holds only the strength of the echo. A real receiver also compares the shape of the wave inside the pulse, which works even better.',
   prerequisites: [signalsOpening.id], 
   
@@ -174,7 +174,7 @@ const doppler = lesson({
   figureAfter: 'Check for a second route',
   conceptFigures: { 'Check for a second route': 'late-peak', 'Use the speed along the path': 'shift-once-or-twice' },
   lab: 'spectrogram', labOptions: { initialScene: 'doppler-active' },
-  labPrompt: 'The echo sits 400 Hz above the dashed line, because the target closes at 3 m/s. Set the speed to zero, then to −3 m/s, and follow the line. Next choose the passing boat and move the moment from 1 s to 3 s. The shift changes sign as the boat goes by.',
+  labPrompt: 'The echo sits 400 Hz above the dashed line, because the target closes at 3 m/s. Set the speed to zero, then to −3 m/s, and follow the line. Next choose the passing boat and move the moment from 1 s to 3 s. The bright line crosses from above the dashed line to below it, because the shift changes sign as the boat goes by.',
   labModelNote: 'Sound travels at 1500 m/s. A shift smaller than the finest step in pitch is real but cannot be seen.',
   
   

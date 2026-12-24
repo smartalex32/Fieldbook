@@ -29,8 +29,8 @@ function LateClock() {
 const example = [['speed', 0.04], ['heave', 0.1], ['tide', 0.08], ['draft', 0.03], ['picking', 0.04]];
 const combined = Math.sqrt(example.reduce((sum, [, v]) => sum + v ** 2, 0));
 function Quadrature() {
-  const s = 460;
-  return <>{example.map(([t, v], k) => <g key={t}><Bar x={36 + 48 * k} base={132} w={32} h={v * s} color={tone.derived} text={v.toFixed(2)} /><Note x={36 + 48 * k} y={150}>{t}</Note></g>)}<Bar x={292} base={132} w={40} h={combined * s} color={tone.derived} text={combined.toFixed(2)} opacity={0.6} /><Bar x={356} base={132} w={40} h={0.29 * s - 48} color={tone.fault} dash="5 3" opacity={0.08} text="0.29" /><path d="M12 132H384" stroke={tone.frame} strokeWidth="1.8" /><Mark x={292} y={150}>combined</Mark><Mark x={356} y={168} color={tone.fault}>plain sum</Mark><Note x={150} y={186}>standard uncertainties in metres</Note></>;
+  const s = 320;
+  return <>{example.map(([t, v], k) => <g key={t}><Bar x={36 + 48 * k} base={132} w={32} h={v * s} color={tone.derived} text={v.toFixed(2)} /><Note x={36 + 48 * k} y={150}>{t}</Note></g>)}<Bar x={292} base={132} w={40} h={combined * s} color={tone.derived} text={combined.toFixed(2)} opacity={0.6} /><Bar x={356} base={132} w={40} h={0.29 * s} color={tone.fault} dash="5 3" opacity={0.08} text="0.29" /><path d="M12 132H384" stroke={tone.frame} strokeWidth="1.8" /><Mark x={292} y={150}>combined</Mark><Mark x={356} y={168} color={tone.fault}>plain sum</Mark><Note x={150} y={186}>standard uncertainties in metres</Note></>;
 }
 
 function NinetyFive() {

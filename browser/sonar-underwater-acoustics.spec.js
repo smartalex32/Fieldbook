@@ -40,8 +40,9 @@ test('sound and beam labs reach the results named in their prompts', async ({ pa
   await set('Bottom temperature', 2);
   await expect(metric('Depth error with 1500 m/s')).toHaveText('+0.61 m');
 
-  ({ metric, set, choose } = await openLab(page, 'refraction-through-layers'));
+  ({ metric, set, choose, lab } = await openLab(page, 'refraction-through-layers'));
   await expect(metric('Rays that miss the bed')).toHaveText('0 of 7');
+  await expect(lab.getByText('missed by this fan', { exact: true })).toBeVisible();
   await choose('Water', 'constant');
   await expect(metric('Rays that miss the bed')).toHaveText('3 of 7');
   await choose('Water', 'summer');
@@ -65,8 +66,12 @@ test('sound and beam labs reach the results named in their prompts', async ({ pa
   await choose('Beyond the water', 'air');
   await expect(metric('Shift within the cycle')).toHaveText('180°');
 
-  ({ metric, set, choose } = await openLab(page, 'spreading-and-absorption'));
+  ({ metric, set, choose, lab } = await openLab(page, 'spreading-and-absorption'));
+  // The spreading bar keeps its length while the frequency adds heat.
+  const spreadingBar = () => lab.locator('.lab-figure').first().locator('rect[height="24"]').nth(1).getAttribute('width');
+  const before = await spreadingBar();
   await set('Frequency', 7);
+  expect(await spreadingBar()).toBe(before);
   await expect(metric('Turned to heat')).toHaveText('34.34 dB');
   await choose('Room to spread', 'cylindrical');
   await expect(metric('Spreading')).toHaveText('50.00 dB');
@@ -146,4 +151,12 @@ test('echo, spectrum and survey labs reach the results named in their prompts', 
   await expect(lab.getByText('Order 1a only')).toBeVisible();
   await set('Doubt in heave', 0.3);
   await expect(lab.getByText('over both limits')).toBeVisible();
+});
+
+test('the plain sum of the errors is drawn at its true size beside the combined one', async ({ page }) => {
+  await page.goto('/' + courseHref(course, course.lessonsById.get('uncertainty-and-survey-standards')));
+  const figure = page.locator('svg').filter({ hasText: 'plain sum' }).first();
+  await expect(figure).toBeVisible();
+  const [combined, sum] = (await figure.locator('rect').evaluateAll(bars => bars.map(bar => Number(bar.getAttribute('height'))))).slice(-2);
+  expect(sum / combined).toBeCloseTo(0.29 / 0.1432, 1);
 });

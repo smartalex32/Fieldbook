@@ -321,7 +321,7 @@ export function traceProfileRay({ speedAt, sourceDepth, waterDepth, launchAngleD
 /**
  * Fan of rays for the ray lab. Seven rays are drawn. Coverage uses 61 rays across the same spread
  * on a 20 × 10 range–depth grid. A far cell (beyond half the range) that no ray reaches before its
- * first seabed contact counts as shadow in this ray model.
+ * first seabed contact counts as missed by this fan. A wider or denser fan could still reach it.
  */
 export function rayFan({ preset = 'summer', sourceDepth, spreadDeg = 15, rays = 7, surfaceTemperature = 16 }) {
   const settings = rayPresets[preset] ?? rayPresets.summer;
@@ -560,7 +560,8 @@ export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, p
   const bottomTime = 2 * depth / trueSpeed;
   const schoolDepth = depth * 0.4;
   const schoolTime = 2 * schoolDepth / trueSpeed;
-  const duration = bottomTime * 1.35 + pulse;
+  // Room for the longest pulse, so the time axis stays put when the pulse changes.
+  const duration = bottomTime * 1.35 + Math.max(pulse, 3e-3);
   const count = Math.min(6000, Math.ceil(duration / step));
   const captureEnd = (count - 1) * step;
   const bottomCaptured = bottomTime + pulse <= captureEnd;
@@ -666,7 +667,8 @@ export function hydrophoneRecord({ scene = 'harbour', noiseRms = 0.5, seed = 7 }
 export function dopplerRecord({ mode = 'active', frequencyHz = 100000, speed = 3, noiseRms = 0.3, seed = 7 } = {}) {
   const active = mode === 'active';
   const sampleRate = active ? 16000 : SPECTROGRAM_RATE;
-  const mixer = active ? frequencyHz - 4000 : 0;
+  // A pitch too high for the sample rate is stored as its distance above `mixer`.
+  const mixer = active ? frequencyHz - 4000 : frequencyHz > SPECTROGRAM_RATE / 4 ? frequencyHz - 1000 : 0;
   const noise = normalSource(seed);
   const samples = new Float64Array(sampleRate * SPECTROGRAM_SECONDS);
   const observation = time => {

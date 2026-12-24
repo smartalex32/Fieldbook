@@ -2,11 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Bed, Boat, c, ControlGroup, Curve, Drawing, FigurePlot, Guide, inUnit, Key, Lab, Legend, Mark, Metrics, PlotStage, Select, show, signed, Slider, Span, StagePair, tone } from './LabParts.jsx';
 import { profileSummary, rayFan, rayPresets } from './models.js';
 
-/** Round axis limits around a set of values. */
-function around(values, step) {
-  const low = Math.floor(Math.min(...values) / step - 0.2) * step;
-  return [low, Math.max(low + step, Math.ceil(Math.max(...values) / step + 0.2) * step)];
-}
+// Fixed speed axes that hold every slider setting, so a change in the water shows as a change in the curve.
+const castSpeeds = [1450, 1550];
+const raySpeeds = { constant: [1490, 1510], mixed: [1480, 1540], summer: [1450, 1540], duct: [1480, 1540], channel: [1490, 1550] };
 
 const depth = 40;
 const stretch = 8;
@@ -16,8 +14,7 @@ export function CastLab() {
   const [thermoclineDepth, setThermoclineDepth] = useState(15);
   const [surfaceSalinity, setSurfaceSalinity] = useState(31);
   const { rows, mean, minimum, twoWayTime, nominalDepth, nominalError } = profileSummary({ surfaceTemperature, bottomTemperature, thermoclineDepth, surfaceSalinity, waterDepth: depth });
-  const speeds = around(rows.map(row => row.c), 10);
-  const panels = [['T', 'Warmth', '°C', [0, 28], [0, 14, 28], tone.water], ['S', 'Salinity', '', [24, 41], [25, 40], tone.water], ['c', 'Speed', 'm/s', speeds, speeds, tone.derived]];
+  const panels = [['T', 'Warmth', '°C', [0, 28], [0, 14, 28], tone.water], ['S', 'Salinity', '', [24, 41], [25, 40], tone.water], ['c', 'Speed', 'm/s', castSpeeds, castSpeeds, tone.derived]];
   return <Lab caption="All panels share one depth scale. The dashed line in the speed panel is the average that gives the correct travel time. The picture of the boat shows what happens if you use 1500 m/s instead. Its depth error is drawn eight times too large.">
     <StagePair>
       <PlotStage formula="What the instrument recorded"><Drawing height={248} maxWidth={440} label={`Temperature falls from ${surfaceTemperature} to ${bottomTemperature} degrees. Sound speed averages ${show(mean, 1)} metres per second.`}>{width => { const w = (width - 34 - 24) / 3; return panels.map(([key, name, unit, domain, ticks, color], k) =>
@@ -51,10 +48,10 @@ export function RayLab({ initialPreset = 'summer' }) {
     () => rayFan({ preset, sourceDepth, spreadDeg, surfaceTemperature }), [preset, sourceDepth, spreadDeg, surfaceTemperature]);
   const far = settings.range >= 8000 ? 1000 : 1;
   const bottom = settings.depth;
-  const domain = around(speeds.map(([, speed]) => speed), 10);
+  const domain = raySpeeds[preset];
   const depths = [0, bottom / 2, bottom];
   const ends = traced.filter(({ events }) => !events.hitBottom).length;
-  return <Lab caption="Both pictures share the depth scale. Rays bend towards slower water. A line turns dashed after its first bounce off the bed. In the shaded blocks no ray arrives before a bounce. The check uses 61 rays, so a finer check could find smaller gaps.">
+  return <Lab caption="Both pictures share the depth scale. Rays bend towards slower water. A line turns dashed after its first bounce off the bed. No ray of this fan reaches a shaded block before a bounce. The check uses 61 rays within the angles you choose, so a ray between them or a steeper one could still get there.">
     <StagePair>
       <PlotStage formula="Sound speed"><Drawing height={268} maxWidth={440} label={`Sound speed against depth. The slowest water is at ${show(minimum[0], 0)} metres.`}>{width => <FigurePlot x={52} y={30} w={width - 74} h={184} xDomain={domain} yDomain={[bottom, 0]} xTicks={domain} yTicks={depths} xLabel="Speed (m/s)" yLabel="Depth (m)">{(px, py) => <>
         <path d={`M${px(domain[0])} ${py(source)}H${px(domain[1])}`} stroke={tone.sent} strokeWidth="1.6" strokeDasharray="4 4" />
@@ -63,12 +60,12 @@ export function RayLab({ initialPreset = 'summer' }) {
       <PlotStage formula="Where the rays go"><Drawing height={268} maxWidth={440} label={`Seven rays from ${source} metres. ${ends} of them have not touched the bed.`}>{width => <FigurePlot x={52} y={30} w={width - 74} h={184} xDomain={[0, settings.range / far]} yDomain={[bottom, 0]} xTicks={[0, settings.range / far / 2, settings.range / far]} yTicks={depths} xLabel={far === 1 ? 'Distance (m)' : 'Distance (km)'} yLabel="Depth (m)">{(px, py) => <>
         {shadow.map(([r, z, w, h]) => <rect key={r + ',' + z} x={px(r / far)} y={py(z)} width={px(w / far) - px(0)} height={py(h) - py(0)} fill={tone.fault} fillOpacity=".2" />)}
         {traced.map(({ angle, refracted, reflected }) => <g key={angle}><Curve points={refracted.map(([x, z]) => [x / far, z])} px={px} py={py} tone={tone.sent} width={2} />{reflected.length > 1 && <Curve points={reflected.map(([x, z]) => [x / far, z])} px={px} py={py} tone={tone.echo} width={1.3} dash="5 5" />}</g>)}
-        <circle cx={px(0)} cy={py(source)} r="5.5" fill={tone.sent} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['direct ray', tone.sent], ['after a bounce, dashed', tone.echo], ['no direct ray', tone.fault, 'band']]} /></Key></PlotStage>
+        <circle cx={px(0)} cy={py(source)} r="5.5" fill={tone.sent} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['direct ray', tone.sent], ['after a bounce, dashed', tone.echo], ['missed by this fan', tone.fault, 'band']]} /></Key></PlotStage>
     </StagePair>
     <Select name="Water" value={preset} options={Object.entries(rayPresets).map(([key, { label }]) => [key, label])} onChange={next => { setPreset(next); setSourceDepth(rayPresets[next].sourceDepth); }} />
     <ControlGroup title="Source"><Slider name="Source depth" min={1} max={bottom - 1} value={sourceDepth} onChange={setSourceDepth} format={inUnit('m')} />
       <Slider name="Steepest ray, up and down" min={5} max={25} step={5} value={spreadDeg} onChange={setSpreadDeg} format={value => `±${value}°`} /></ControlGroup>
     {preset !== 'constant' && preset !== 'channel' && <ControlGroup title="Water at the surface"><Slider name="Surface temperature" min={9} max={26} value={surfaceTemperature} onChange={setSurfaceTemperature} format={inUnit('°C')} /></ControlGroup>}
-    <Metrics items={[['Speed at the source', show(sourceSpeed, 1, 'm/s')], ['Slowest water', `${show(minimum[1], 1, 'm/s')} at ${show(minimum[0], 0, 'm')}`], ['Rays that miss the bed', `${ends} of ${traced.length}`], ['Far half without a direct ray', show(100 * shadowFraction, 0, '%')]]} />
+    <Metrics items={[['Speed at the source', show(sourceSpeed, 1, 'm/s')], ['Slowest water', `${show(minimum[1], 1, 'm/s')} at ${show(minimum[0], 0, 'm')}`], ['Rays that miss the bed', `${ends} of ${traced.length}`], ['Far half missed by this fan', show(100 * shadowFraction, 0, '%')]]} />
   </Lab>;
 }

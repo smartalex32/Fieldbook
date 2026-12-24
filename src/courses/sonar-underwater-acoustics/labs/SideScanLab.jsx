@@ -17,7 +17,7 @@ export function ShadowLab() {
   const draw = useCallback((col, row) => interpolatePalette(palette, returnStrength({ altitude, range, height, slant: (col + 0.5) * deepest / columns, present: row > 21 && row < 39, speckle: speckle[row * columns + col] })), [altitude, range, height]);
   const cut = shadowEnd > reach;
   const strip = { display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 10px', fontSize: 14, fontWeight: 600 };
-  return <Lab caption="The section shows the towfish from behind. The ray over the top of the wreck decides where the shadow ends. In the image each row is one ping and time runs across, so the first part stays empty until the sound has reached the bed.">
+  return <Lab caption="The section shows the towfish from behind. The ray over the top of the wreck decides where the shadow ends. In the image each row is one ping and time runs across, so the first part stays empty until the sound reaches the bed or the wreck.">
     <StagePair>
       <PlotStage formula="Section through the water"><Drawing height={width => 96 + 30 * (width - 40) / reach} maxWidth={440} label={`Towfish ${altitude} metres up, wreck ${range} metres away and ${show(height, 1)} metres tall. The shadow is ${show(shadowLength, 1)} metres long.`}>{width => { const s = (width - 40) / reach; const bed = 26 + 30 * s; const x = metres => 26 + metres * s; const y = up => bed - up * s; const end = Math.min(reach, shadowEnd); const left = altitude * (1 - end / shadowEnd); return <>
         <rect x="8" y="10" width={width - 16} height={bed - 10} fill={tone.water} fillOpacity=".12" /><Bed points={[[8, bed], [width - 8, bed]]} base={bed + 12} />
@@ -26,8 +26,8 @@ export function ShadowLab() {
         <Span x1={x(0)} y1={bed + 28} x2={x(range)} y2={bed + 28} /><Mark x={16} y={bed + 52} anchor="start">{`${range} m away`}</Mark>{x(end) - x(range) > 14 && <Span x1={x(range)} y1={bed + 28} x2={x(end)} y2={bed + 28} color={tone.fault} />}<Mark x={width - 14} y={bed + 52} anchor="end" color={tone.fault}>{`shadow ${show(shadowLength, 1, 'm')}`}</Mark></>; }}</Drawing><Key><Legend items={[['ray over the top', tone.sent], ['hidden from the sonar', tone.fault, 'band']]} /></Key></PlotStage>
       <PlotStage formula="Side-scan image" status={cut ? 'shadow runs off the section' : undefined}>
         <div style={strip}><span>slanted distance</span><span>80 m</span></div>
-        <Raster width={columns} height={rowCount} label={`Image with an empty strip up to ${altitude} metres, a strong return near ${show(topSlant, 1)} metres and a shadow after it up to ${show(endSlant, 1)} metres.`} draw={draw} />
-        <Drawing height={28} maxWidth={440} label={`First echo at ${show(firstEcho, 0)} metres, wreck at ${show(topSlant, 1)} metres and end of the shadow at ${show(endSlant, 1)} metres.`}>{width => { const x = metres => Math.min(width - 2, metres * width / deepest); return <>
+        <Raster width={columns} height={rowCount} label={`Image with an empty strip up to ${show(firstEcho, 1)} metres, a strong return near ${show(topSlant, 1)} metres and a shadow after it up to ${show(endSlant, 1)} metres.`} draw={draw} />
+        <Drawing height={28} maxWidth={440} label={`First echo at ${show(firstEcho, 1)} metres, wreck at ${show(topSlant, 1)} metres and end of the shadow at ${show(endSlant, 1)} metres.`}>{width => { const x = metres => Math.min(width - 2, metres * width / deepest); return <>
           <path d={`M1 14H${x(firstEcho)}`} stroke={c.muted} strokeWidth="6" /><path d={`M${x(topSlant)} 14H${x(baseSlant)}`} stroke={c.ink} strokeWidth="6" /><path d={`M${x(baseSlant)} 14H${x(endSlant)}`} stroke={tone.fault} strokeWidth="6" /></>; }}</Drawing>
         <Key><Legend items={[['water', c.muted], ['wreck', c.ink], ['shadow', tone.fault]]} /></Key>
       </PlotStage>
