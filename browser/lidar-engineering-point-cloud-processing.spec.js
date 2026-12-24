@@ -39,6 +39,13 @@ test('ranging and scanning labs reach the results named in their prompts', async
   await set('Phase noise', 1.5);
   await expect(lab.getByText('12 of 40', { exact: false }).first()).toBeVisible();
 
+  ({ reads, set } = await openLab(page, 'light-on-the-way'));
+  await set('Distance', 1000);
+  await reads('Chance of counting the echo', '27.9%');
+  await set('Distance', 500);
+  await set('Haze', 1);
+  await reads('Chance of counting the echo', '98.9%');
+
   ({ reads, set } = await openLab(page, 'receivers-and-detection'));
   await reads('Chance of counting the echo', '86.1%');
   await set('Threshold, in noise spreads', 5);
@@ -60,10 +67,31 @@ test('ranging and scanning labs reach the results named in their prompts', async
   await reads('Second pass, panel', '320 of 320');
   await reads('Second pass, wet stone', '84 of 210');
 
-  ({ reads, set } = await openLab(page, 'airborne-footprint-and-density'));
+  ({ lab, reads, set } = await openLab(page, 'airborne-footprint-and-density'));
   await reads('Patch of light, middle', '30.0 cm');
   await set('Height above ground', 2400);
   await reads('Patch of light, middle', '60.0 cm');
+  await expect(lab.getByText('strip 1747 m wide', { exact: true })).toBeVisible();
+  await set('Speed', 40);
+  await expect(lab.getByText('5.7 pulses per m²', { exact: true })).toBeVisible();
+  await set('Full scan angle', 30);
+  await expect(lab.getByText('7.8 pulses per m²', { exact: true })).toBeVisible();
+
+  ({ lab, reads, set } = await openLab(page, 'infrastructure-surveying-and-robotics'));
+  await expect(lab.getByText('strip 22.5 m tall', { exact: true })).toBeVisible();
+  await expect(lab.getByText('50 cm', { exact: true })).toHaveCount(2);
+  await set('Speed', 30);
+  await reads('Widest gap at the edge', '30.0 cm');
+  await expect(lab.getByText('50 cm', { exact: true })).toHaveCount(2);
+
+  ({ lab, set } = await openLab(page, 'error-budgets-and-uncertainty'));
+  const pointingBar = lab.locator('.lab-stage-plot').last().locator('rect[stroke-width="1.8"]').nth(1);
+  const barHeight = async () => Number(await pointingBar.getAttribute('height'));
+  const lowBar = await barHeight();
+  await set('Height above ground', 2000);
+  expect(await barHeight() / lowBar).toBeCloseTo(2, 1);
+  await set('Scan angle to inspect', 0);
+  expect(await barHeight()).toBe(0);
 
   ({ reads, set, check } = await openLab(page, 'direct-georeferencing'));
   await reads('Off to the side', '−12.86 m');
@@ -115,11 +143,16 @@ test('processing and product labs reach the results named in their prompts', asy
 
   ({ reads, set } = await openLab(page, 'ground-filtering'));
   await reads('Ground points lost', '1');
-  await set('Widest bump to remove', 12);
-  await reads('Ground points lost', '12');
+  await set('Slope allowed', 0);
+  await reads('Ground points lost', '5');
+  await reads('Other points kept', '0');
   await set('Height allowed', 1);
   await reads('Ground points lost', '0');
-  await reads('Other points kept', '10');
+  await reads('Other points kept', '9');
+  await set('Slope allowed', 0.15);
+  await set('Height allowed', 0.3);
+  await reads('Ground points lost', '0');
+  await reads('Other points kept', '0');
 
   ({ reads, set, lab } = await openLab(page, 'meshes-and-reconstruction'));
   await reads('Worst error along the section', '7.9 m');

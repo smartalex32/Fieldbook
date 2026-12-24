@@ -22,11 +22,11 @@ function FourPatterns() {
 
 function SmallSteering() {
   return <>{['tiny mirror', 'two prisms', 'phased array', 'flash'].map((t, k) => <Mark key={t} x={52 + 99 * k} y={18}>{t}</Mark>)}
-    <Arrow x1={14} y1={52} x2={48} y2={84} color={tone.sent} /><path d="M34 98L66 78" stroke={tone.frame} strokeWidth="5" /><path d="M32 82L68 94" stroke={tone.frame} strokeWidth="2" strokeDasharray="4 3" /><Arrow x1={52} y1={84} x2={60} y2={36} color={tone.sent} /><Arrow x1={52} y1={84} x2={92} y2={48} color={tone.sent} dashed="5 4" />
-    <path d="M124 60H138V108H130ZM150 60H158L166 108H150Z" fill={tone.water} fillOpacity=".3" stroke={tone.frame} strokeWidth="1.8" /><Line d="M106 84H150" color={tone.sent} /><Arrow x1={160} y1={84} x2={198} y2={62} color={tone.sent} />
+    <Arrow x1={14} y1={52} x2={48} y2={84} color={tone.sent} /><path d="M34 98L66 78" stroke={tone.frame} strokeWidth="5" /><path d="M32 82L68 94" stroke={tone.frame} strokeWidth="2" strokeDasharray="4 3" /><Arrow x1={49} y1={82} x2={35} y2={37} color={tone.sent} /><Arrow x1={53} y1={87} x2={95} y2={82} color={tone.sent} dashed="5 4" />
+    <path d="M124 60H138V108H130ZM150 60H166L158 108H150Z" fill={tone.water} fillOpacity=".3" stroke={tone.frame} strokeWidth="1.8" /><Line d="M106 84H150" color={tone.sent} /><Arrow x1={163} y1={84} x2={200} y2={62} color={tone.sent} />
     {[0, 1, 2, 3, 4].map(k => <g key={k}><rect x={216} y={56 + 13 * k} width="10" height="8" fill={tone.sent} /><path d={`M${230 + 5 * k} ${54 + 13 * k}v12`} stroke={tone.sent} strokeWidth="2" /></g>)}<Line d="M232 52L258 122" color={tone.sent} width={1.6} dash="4 3" /><Arrow x1={256} y1={84} x2={290} y2={70} color={tone.sent} />
     <rect x="312" y="76" width="12" height="16" fill={tone.sent} /><path d="M324 84L356 48V120Z" fill={tone.sent} fillOpacity=".2" stroke={tone.sent} strokeWidth="1.4" /><Grid x={358} y={50} cols={3} rows={6} size={11.5} color={tone.echo} />
-    <Note x={52} y={142}>tilts</Note><Note x={151} y={142}>both turn</Note><Note x={250} y={142}>emitters take turns</Note><Note x={349} y={142}>all at once</Note></>;
+    <Note x={52} y={142}>tilts</Note><Note x={151} y={142}>both turn</Note><Note x={250} y={142}>tiny delays aim it</Note><Note x={349} y={142}>all at once</Note></>;
 }
 
 function EdgeGaps() {
@@ -36,7 +36,7 @@ function EdgeGaps() {
 
 function SwathNumbers() {
   const patch = footprint(1200, 0.25, 20);
-  return <><PlaneBack x={132} y={30} /><path d="M132 44L22 146H242Z" fill={tone.sent} fillOpacity=".13" /><Line d="M22 146L132 44L242 146" color={tone.sent} width={1.8} /><Land points={[[8, 146], [256, 146]]} base={156} /><Guide d="M132 44V146" /><Mark x={126} y={112} anchor="end">1200 m</Mark><Mark x={138} y={76} anchor="start" color={tone.sent}>20°</Mark><Span x1={22} y1={168} x2={242} y2={168} /><Mark x={132} y={186}>swath 873.5 m</Mark><Mark x={328} y={18}>beam patches</Mark><circle cx="328" cy="60" r="30" fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2" /><Mark x={328} y={65}>0.30 m</Mark><ellipse cx="328" cy="132" rx={100 * patch.major} ry={100 * patch.minor} fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2" /><Mark x={328} y={137}>0.34 m</Mark><Note x={328} y={186}>middle, then edge</Note></>;
+  return <><PlaneBack x={132} y={30} /><path d="M132 44L22 146H242Z" fill={tone.sent} fillOpacity=".13" /><Line d="M22 146L132 44L242 146" color={tone.sent} width={1.8} /><Land points={[[8, 146], [256, 146]]} base={156} /><Guide d="M132 44V146" /><Mark x={126} y={112} anchor="end">1200 m</Mark><Mark x={138} y={76} anchor="start" color={tone.sent}>20°</Mark><Span x1={22} y1={168} x2={242} y2={168} /><Mark x={132} y={186}>swath 873.5 m</Mark><Note x={132} y={206}>angle drawn too wide</Note><Mark x={328} y={18}>beam patches</Mark><circle cx="328" cy="60" r="30" fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2" /><Mark x={328} y={65}>0.30 m</Mark><ellipse cx="328" cy="132" rx={100 * patch.major} ry={100 * patch.minor} fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2" /><Mark x={328} y={137}>0.34 m</Mark><Note x={328} y={186}>middle, then edge</Note></>;
 }
 
 function PulsesPerArea() {
@@ -135,7 +135,7 @@ function SidewaysOnASlope() {
 export default {
   'how-scanners-sweep': [186, SweepTriangle], 'lines-and-gaps': [190, LinesAndGaps],
   'mechanical-and-solid-state-scanners': [190, FourPatterns], 'small-steering': [152, SmallSteering], 'edge-gaps': [184, EdgeGaps],
-  'airborne-footprint-and-density': [196, SwathNumbers], 'pulses-per-area': [194, PulsesPerArea], 'density-classes': [182, DensityClasses],
+  'airborne-footprint-and-density': [214, SwathNumbers], 'pulses-per-area': [194, PulsesPerArea], 'density-classes': [182, DensityClasses],
   'terrestrial-mobile-and-space': [188, SpacingGrows], 'one-sided-view': [192, OneSidedView], 'tracks-from-space': [176, TracksFromSpace],
   'from-range-to-map-coordinates': [208, ThreeFrames], 'lever-and-boresight': [176, LeverAndBoresight], 'right-moment': [190, RightMoment],
   'direct-georeferencing': [178, WorkedGeoreference], 'beam-as-vector': [192, BeamAsVector], 'between-poses': [186, BetweenPoses],

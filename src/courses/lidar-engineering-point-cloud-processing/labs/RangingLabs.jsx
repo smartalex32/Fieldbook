@@ -21,7 +21,7 @@ function Flashes({ initialRange, choice }) {
   const later = pulsesInAir(range, rate * 1000);
   const sent = Array.from({ length: later + 2 }, (_, k) => k * gap);
   const wrong = later > 0;
-  const span = Math.max(trip, gap) * 1.12;
+  const span = 10.6; // Fixed, in µs: just holds the round trip to the farthest wall.
   return <Lab caption="Each dot is one flash of light. The scanner times an echo from the flash it sent most recently. If a new flash leaves before the echo is back, the time is too short and the wall seems too close.">
     <StagePair>
       <PlotStage formula="In the air" status={`${show(now, 2, 'µs')} after flash 1`}><Drawing height={196} maxWidth={440} label={`Flash 1 is ${progress} percent of the way through its round trip to a wall ${range} metres away.`}>{width => { const [x0, x1] = [34, width - 36]; return <>
@@ -51,7 +51,7 @@ function Phase({ initialRange, choice }) {
   const reading = rangeFromPhase(phase, fine * 1e6);
   const trials = phaseTrials({ rangeM: range, modulationHz: fine * 1e6, coarseModulationHz: coarse, phaseNoiseDeg: noise });
   const doubt = 3 * phaseAmbiguity(coarse) * noise / 360;
-  const view = Math.max(2.2 * step, 1.6 * doubt, 4);
+  const view = 12; // Fixed, in metres each side, so that the rings really move closer together.
   const from = Math.max(0, range - view);
   const first = Math.ceil((from - reading) / step);
   const marks = Array.from({ length: Math.floor((from + 2 * view - reading) / step) - first + 1 }, (_, k) => reading + (first + k) * step);
@@ -62,7 +62,7 @@ function Phase({ initialRange, choice }) {
         <Guide d={`M${px(0)} 20V${py(1)}M${px(lag)} 20V${py(1)}`} />{px(lag) - px(0) > 14 && <Span x1={px(0)} y1={20} x2={px(lag)} y2={20} />}</>; }}</FigurePlot>}</Drawing><Key><Legend items={[['going out', tone.sent], ['coming back, dashed', tone.echo]]} /></Key></PlotStage>
       <PlotStage formula="Which step is it?" status={trials.cycleSlips ? `${trials.cycleSlips} of 40 readings pick the wrong step` : 'all 40 readings pick the right step'} tone={trials.cycleSlips ? 'warning' : 'primary'}><Drawing height={214} maxWidth={440} label={`Possible distances every ${show(step, 2)} metres, with a rough reading that is good to ${show(doubt, 2)} metres.`}>{width => { const x = m => 20 + (m - from) * (width - 40) / (2 * view); return <>
         <Mark x={Math.max(94, x(range))} y={20} color={tone.limit}>slow wave: rough distance</Mark><rect x={x(range - doubt)} y="30" width={Math.max(2, x(range + doubt) - x(range - doubt))} height="96" fill={tone.limit} fillOpacity=".25" stroke={tone.limit} strokeWidth="1.6" />
-        <Line d={`M12 100H${width - 12}`} width={1.8} />{marks.map(m => <circle key={m} cx={x(m)} cy="100" r="6" fill={c.plot} stroke={tone.echo} strokeWidth="2.2" />)}
+        <Line d={`M12 100H${width - 12}`} width={1.8} />{marks.map(m => <circle key={m} cx={x(m)} cy="100" r="5" fill={c.plot} stroke={tone.echo} strokeWidth="2.2" />)}
         {trials.unwrapped.map((m, k) => m >= from && m <= from + 2 * view && <circle key={k} cx={x(m)} cy={62 - 5 * (k % 5) + 10} r="2.6" fill={Math.abs(m - range) > step / 2 ? tone.fault : tone.echo} />)}
         <Mark x={width / 2} y={150} color={tone.echo}>{`rings: every ${show(step, 2, 'm')}`}</Mark><Mark x={width / 2} y={174}>small dots: 40 readings</Mark><Mark x={14} y={200} anchor="start" color={c.muted}>{show(from, 1, 'm')}</Mark><Mark x={width - 14} y={200} anchor="end" color={c.muted}>{show(from + 2 * view, 1, 'm')}</Mark></>; }}</Drawing></PlotStage>
     </StagePair>

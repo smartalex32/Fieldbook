@@ -103,7 +103,7 @@ Small targets that intercept only part of the beam and non-diffuse surfaces need
     ],
     examples: [example('Compare two edge distances', 'A 0.5 mrad beam lights a 0.25 m diameter patch at 500 m and a 0.50 m patch at 1,000 m. The extended-target range factor at 1,000 m is (500/1,000)² = 0.25 of its first value. With extinction 0.2 per km the extra 1 km of round-trip path adds a factor exp(−0.2) ≈ 0.819. The farther echo has about 20% of the power.')],
     lab: 'signal',
-    labPrompt: 'Move the wall from 500 m to 1000 m. The echo falls to about a fifth. Then raise the haze to 1.0 per km and see how much more is lost. Which change can the receiver still cope with?',
+    labPrompt: 'Move the wall from 500 m to 1000 m. The echo falls to about a fifth. Put it back to 500 m, then raise the haze to 1.0 per km. The echo falls to less than half. After which of these two changes does the receiver still count nearly every echo?',
     labModelNote: 'The surface is matt, fills the whole patch of light and faces the beam. The light leaves with 30 W at its peak and is caught by an 8 cm lens. These are teaching values, not a product’s.',
     questions: [
       question('What footprint diameter does a 0.4 mrad beam produce at 750 m on a perpendicular surface?', 'Convert to 0.0004 rad and multiply by 750 m to get 0.30 m.'),

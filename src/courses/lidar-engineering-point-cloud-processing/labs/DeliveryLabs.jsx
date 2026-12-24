@@ -88,7 +88,7 @@ export function ChangeLab() {
   const lane = laneChange({ sigma1M: before / 100, sigma2M: after / 100, factor: Number(factor), depthM: depth / 100 });
   const real = lane.cells.filter(cell => cell.truth < 0).length;
   const found = lane.detected - lane.falseFlags;
-  const reach = Math.max(...lane.cells.map(cell => Math.abs(cell.observed)), lane.threshold) > 0.8 ? 1.6 : 0.8;
+  const reach = 1; // Fixed: holds every bar and threshold that the sliders allow.
   const counts = [['real, found', found, tone.ground], ['real, missed', real - found, c.muted], ['false alarm', lane.falseFlags, tone.fault]];
   return <Lab caption="A flood washed soil from the middle of a farm lane. Each bar is the later height minus the earlier one in one square metre. Bars that stay inside the shaded band could come from survey error alone. The line is the true change, which a real survey would not know.">
     <StagePair>

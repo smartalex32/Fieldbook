@@ -29,7 +29,7 @@ export const terrain = [
     ],
     examples: [example('Keep the bank and inspect the scrub', 'At a cell, the proposed ground is 100.00 m. With a final 0.40 m elevation allowance, a 100.55 m true bank point is rejected and 100.30 m scrub is accepted. Increasing the allowance to 0.60 m recovers the bank and still admits the scrub. Use a smaller or better matched window and review the transect instead of treating one tolerance as a universal fix.')],
     lab: 'terrain',
-    labPrompt: 'Look at the cross. It is real ground that the filter lost. Raise the widest bump to 12 m and the enclosure bank goes too. Then raise the height allowed to 1.0 m. The bank comes back, but so do low plants. Can you find a setting that keeps the bank and no plants?',
+    labPrompt: 'Look at the cross. It is real ground that the filter lost. It sits on the enclosure bank. Lower the slope allowed to 0 and more of the bank goes, on both sides. Then raise the height allowed to 1.0 m. The bank comes back, but so do low plants. Can you find a setting that keeps the bank and no plants?',
     labModelNote: 'One strip through the valley stands in for a full cloud. The rule is simplified, and the truth is known only because the valley is made up.',
     questions: [
       question('A classifier drops 8 of 80 known ground samples. What is its type I error rate under this lesson’s convention?', '8/80 = 10% of known ground points were rejected.'),
@@ -198,7 +198,7 @@ export const applications = [
 
 The beam also bends towards straight down. Snell’s law gives $\sin\theta_w=\sin\theta_a/n$. The angles $\theta_a$ in air and $\theta_w$ in water are measured from the surface normal, a line at right angles to the water surface.
 
-For flat water, depth in metres is $(c\Delta t_w/2n)\cos\theta_w$.
+For flat water, depth in metres is $(c\Delta t_w/2n)\cos\theta_w$. Precise surveys use a slightly larger index for the travel time than for the bend, which makes the depth one or two per cent smaller.
 
 Estimate the water surface and reference it to the project’s vertical datum for a bottom elevation.`),
       concept('Check the setting and report coverage', 'How deep a survey can see depends on how clear the water is and how bright the bottom is. Waves tilt the surface and change how the beam bends.\n\nConfirm depths with independent soundings, measured by another method, and document where the bottom signal is missing.\n\nA near-infrared topographic survey helps with the shoreline and may have no usable underwater points.'),
@@ -227,8 +227,8 @@ Estimate the water surface and reference it to the project’s vertical datum fo
     ],
     examples: [example('Review two kinds of margin', 'A measured branch-to-wire distance is 2.30 m against a 2.00 m requirement. A conservative uncertainty allowance of 0.40 m leaves 1.90 m, so request more evidence before accepting it. Separately, a cart at 5 m/s travels 0.25 m during a 50 ms sensor delay. Its map needs to account for that motion.')],
     lab: 'footprint', labOptions: { initialPlatform: 'vehicle' },
-    labPrompt: 'Raise the speed from 15 to 30 m/s and compare the close-ups. The lines on the wall move apart. How thin a crack or cable could slip between them at the edge?',
-    labModelNote: 'The wall is flat and runs along the road, and every pulse returns. Real streets have parked cars, corners and surfaces at many distances.',
+    labPrompt: 'Raise the speed from 15 to 30 m/s and compare the close-ups. The lines on the wall move apart. How wide a crack or cable could slip between them at the top edge?',
+    labModelNote: 'The wall is flat, runs along the road and is taller than the strip. Every pulse that reaches it returns. Real streets have parked cars, corners and surfaces at many distances.',
     questions: [
       question('A cart moves at 8 m/s for a 75 ms data delay. How far does it travel?', '8 m/s × 0.075 s = 0.60 m.'),
       question('Why should a bridge deck that may have moved be excluded from the alignment controls?', 'The alignment would pull the deck toward its old position and could hide movement. Use stable controls elsewhere and hold back checks.'),

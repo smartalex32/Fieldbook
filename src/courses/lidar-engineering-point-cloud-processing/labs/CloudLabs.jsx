@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { applyTransform, lasClasses, multiply4, projectPoints, wrenGround, wrenScene, yawTransform } from './cloud-models.js';
-import { c, Cloud, ControlGroup, Drawing, evenScale, FigurePlot, inUnit, Key, Lab, Legend, linePath, Mark, Metrics, PlotStage, samples, Select, show, Slider, StagePair, tone } from './LabParts.jsx';
+import { c, Cloud, ControlGroup, Diamonds, Drawing, evenScale, FigurePlot, inUnit, Key, Lab, Legend, linePath, Mark, Metrics, PlotStage, samples, Select, show, Slider, StagePair, tone } from './LabParts.jsx';
 
 const scene = wrenScene(3, 29);
 const groups = [
@@ -36,14 +36,14 @@ export function CloudLab({ initialSlice = 30, initialColour = 'class' }) {
     <StagePair>
       <PlotStage formula="The whole patch" status={`${scene.length} points`}><Drawing height={284} maxWidth={440} label={`Point cloud of a 40 metre patch seen from ${azimuth} degrees, ${tilt} degrees above the horizon.`}>{width => { const k = Math.min(width / 60, 4.4); const at = p => [width / 2 + k * p.u, 152 - k * p.v]; const lines = list => projectPoints(list.map((p, order) => ({ ...p, order })), azimuth, tilt, centre).sort((a, b) => a.order - b.order).map(at); const box = [slice - 1, slice + 1].map(y => samples(x => ({ x, y, z: wrenGround(x, y) }), 0, 40, 20).map(([, p]) => p)); return <>
         {edges.map((line, i) => <path key={i} d={'M' + lines(line).map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')} fill="none" stroke={c.grid} strokeWidth="1.4" />)}
-        {look.map(([name, test, color]) => <Cloud key={name} points={flat.filter(p => p.z < 40 && test(p)).map(at)} color={color} size={3.6} square={name === 'building'} />)}
+        {look.map(([name, test, color]) => { const points = flat.filter(p => p.z < 40 && test(p)).map(at); return name === 'water' ? <Diamonds key={name} points={points} color={color} /> : <Cloud key={name} points={points} color={color} size={3.6} square={name === 'building'} />; })}
         <path d={'M' + [...lines(box[0]), ...lines(box[1]).reverse()].map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'} fill="none" stroke={c.ink} strokeWidth="2" /></>; }}</Drawing></PlotStage>
       <PlotStage formula={`Strip at ${slice} m north`} status={view === 'ground' ? 'ground points only, zoomed in' : `${inside.length} points`}><Drawing height={284} maxWidth={440} label={`Side view of the strip ${slice} metres north with ${shown.length} points.`}>{width => <FigurePlot x={44} y={34} w={width - 58} h={196} xDomain={[0, 40]} yDomain={[low, high]} xTicks={[0, 10, 20, 30, 40]} yTicks={view === 'ground' ? [-1, 0, 1, 2, 3] : [0, 10, 20]} xLabel="East (m)" yLabel="Height (m)">{(px, py) => <>
         <path d={linePath(samples(x => wrenGround(x, slice), 0, 40, 160), px, py)} fill="none" stroke={tone.ground} strokeWidth="1.4" />
-        {look.map(([name, test, color]) => <Cloud key={name} points={shown.filter(test).map(p => [px(p.x), py(p.z)])} color={color} size={6.5} square={name === 'building'} />)}
+        {look.map(([name, test, color]) => { const points = shown.filter(test).map(p => [px(p.x), py(p.z)]); return name === 'water' ? <Diamonds key={name} points={points} color={color} r={5} /> : <Cloud key={name} points={points} color={color} size={6.5} square={name === 'building'} />; })}
         <circle cx={px(point.x)} cy={py(point.z)} r="9" fill="none" stroke={c.ink} strokeWidth="2.4" /></>}</FigurePlot>}</Drawing></PlotStage>
     </StagePair>
-    <Legend items={look.map(([name, , color]) => [colour === 'height' ? `from ${name.replace('-', '−')}` : name, color])} />
+    <Legend items={look.map(([name, , color]) => [colour === 'height' ? `from ${name.replace('-', '−')}` : name, color, name === 'water' ? 'diamond' : undefined])} />
     <ControlGroup title="Colours and view"><Select name="Colour shows" value={colour} onChange={setColour} options={[['class', 'Class'], ['echo', 'Echo order'], ['height', 'Height']]} /><Slider name="Walk around it" min={-180} max={180} step={10} value={azimuth} onChange={setAzimuth} format={inUnit('°')} /><Slider name="Look down by" min={5} max={90} step={5} value={tilt} onChange={setTilt} format={inUnit('°')} /></ControlGroup>
     <ControlGroup title="Strip"><Slider name="Strip, distance north" min={3} max={37} value={slice} onChange={setSlice} format={inUnit('m')} /><Select name="Side view shows" value={view} onChange={setView} options={[['all', 'All points'], ['ground', 'Ground only, zoomed in']]} /><Slider name="Point to read, west to east" min={0} max={100} value={chosen} onChange={setChosen} format={inUnit('%')} /></ControlGroup>
     <Metrics items={[['East, north, height', `${show(point.x, 1)}, ${show(point.y, 1)}, ${show(point.z, 1)} m`], ['Echo', `${point.ret} of ${point.of}`], ['Class', `${point.cls}, ${lasClasses[point.cls].name.toLowerCase()}`]]} />

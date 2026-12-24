@@ -33,7 +33,7 @@ Rounding to the nearest integer changes a coordinate by at most half its scale, 
     applications: 'With the Point Data Abstraction Library (PDAL) command line installed and a local LAS or LAZ file, run `pdal info --metadata survey.laz` and `pdal info --stats survey.laz`. Compare the spatial reference, scales, bounds and classification counts with the documentation. The Point Cloud Library (PCL) tutorials show PCD input when a desktop geometry workflow uses that format.',
     lab: 'cloud3d',
     labPrompt: 'Drag the point slider and read the record of each ringed point. Find a point that is echo 1 of 2 or 1 of 3, then its later echo below it. Then colour the cloud by echo order and compare it with the class.',
-    labModelNote: 'The patch is made up and has about 1000 points. A real file holds many more points and more fields for each one. The two noise points lie outside the views or beyond the strip’s height scale.',
+    labModelNote: 'The patch is made up and has about 1000 points. A real file holds many more points and more fields for each one. One noise point is below the ground near 24 m north. The other is 48 m up and off the scale.',
     questions: [
       question('A z field stores −135 at scale 0.01 m and offset 50 m. What height is decoded?', '−135 × 0.01 m + 50 m = 48.65 m.'),
       question('A point is last of three and carries classification 5. What can you infer from those fields?', 'It is the last detected echo of the pulse and is labelled high vegetation. Its return order supplies no independent ground confirmation.'),

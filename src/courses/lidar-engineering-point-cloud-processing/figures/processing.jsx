@@ -29,7 +29,7 @@ function SameNumbersTwoPlaces() {
 function CheckFirst() {
   const inside = spread(26, 3).map((v, k) => [36 + 120 * v, 52 + 74 * spread(26, 8)[k]]);
   return <><rect x="26" y="42" width="142" height="96" fill={tone.ground} fillOpacity=".1" stroke={tone.ground} strokeWidth="2" /><Mark x={97} y={32}>site boundary</Mark><Dots points={inside} r={2.8} /><Dots points={[[196, 66], [202, 74], [207, 63]]} r={2.8} color={tone.fault} /><Note x={97} y={160}>three points fall outside</Note>
-    <Card x={234} y={42} w={154} title="file header" rows={[['units', 'metres'], ['points', '40,212'], ['height from', '?']]} /><Mark x={311} y={136} color={tone.fault}>height reference</Mark><Mark x={311} y={153} color={tone.fault}>is missing</Mark></>;
+    <Card x={234} y={42} w={154} title="file header" rows={[['units', 'metres'], ['points', '1.2 billion'], ['height from', '?']]} /><Mark x={311} y={136} color={tone.fault}>height reference</Mark><Mark x={311} y={153} color={tone.fault}>is missing</Mark></>;
 }
 
 function StoredInteger() {

@@ -31,15 +31,20 @@ export const scanPatterns = {
  * scanHz is the mirror frequency; an oscillating mirror draws two lines per cycle.
  * Palmer forward and backward arcs count as two sweeps. Spacings are equivalent mean values,
  * and density is pulses per square metre for one pass. The UI limits height, angles and speed to positive values.
+ * For a scanner that looks sideways at a wall, heightM is the distance to it and mountM the scanner's height above the road.
+ * The part of the fan below the foot of the wall then meets the road and leaves the strip.
  */
-export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag' }) {
+export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag', mountM = Infinity }) {
   if (![heightM, fullAngleDeg, prfHz, speedMs, scanHz].every(positive) || fullAngleDeg >= 180) return null;
-  const width = swathWidth(heightM, fullAngleDeg);
+  const half = fullAngleDeg / 2;
+  const low = Math.min(half, Math.atan(mountM / heightM) / DEG);
+  const share = (half + low) / fullAngleDeg;
+  const width = swathWidth(heightM, fullAngleDeg) / 2 + heightM * Math.tan(low * DEG);
   const linesPerSecond = scanHz * (scanPatterns[pattern]?.linesPerCycle ?? 1);
-  const pointsPerLine = prfHz / linesPerSecond;
+  const pointsPerLine = share * prfHz / linesPerSecond;
   const acrossSpacing = width / pointsPerLine;
   const alongSpacing = speedMs / linesPerSecond;
-  const density = prfHz / (width * speedMs);
+  const density = share * prfHz / (width * speedMs);
   return {
     width, linesPerSecond, pointsPerLine, acrossSpacing, alongSpacing, density,
     nominalSpacing: 1 / Math.sqrt(density),

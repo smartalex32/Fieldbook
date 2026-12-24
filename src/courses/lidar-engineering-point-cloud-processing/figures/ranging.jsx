@@ -9,8 +9,8 @@ function OutAndBack() {
 }
 
 function ThreeMeasurements() {
-  return <><Land points={hills} base={176} /><Tree x={226} y={158} h={52} /><Tree x={272} y={156} h={44} /><Plane x={96} y={44} s={1.1} /><Line d="M96 54L150 142" color={tone.echo} width={2.6} /><Guide d="M96 54V154" /><AngleArc cx={96} cy={54} r={40} startDeg={58} endDeg={90} color={tone.sent} /><Mark x={136} y={108} anchor="start" color={tone.echo}>1 range</Mark><Mark x={88} y={112} anchor="end" color={tone.sent}>2 direction</Mark><Point x={150} y={141} r={5} kind="triangle" color={tone.ground} />
-    <Mark x={140} y={30} anchor="start">3 where the aircraft was, and its tilt</Mark><g stroke={tone.frame} fill={tone.frame} fillOpacity=".25" strokeWidth="1.6"><rect x="338" y="56" width="12" height="12" rx="2" /><rect x="318" y="58" width="14" height="8" /><rect x="356" y="58" width="14" height="8" /></g><Guide d="M326 72L130 48" /><Note x={344} y={88}>satellites</Note><Note x={200} y={198}>all three belong to the same instant</Note></>;
+  return <><Land points={hills} base={176} /><Tree x={226} y={158} h={52} /><Tree x={272} y={156} h={44} /><Plane x={96} y={62} s={1.1} /><Line d="M96 72L150 142" color={tone.echo} width={2.6} /><Guide d="M96 72V154" /><AngleArc cx={96} cy={72} r={36} startDeg={52} endDeg={90} color={tone.sent} /><Mark x={142} y={114} anchor="start" color={tone.echo}>1 range</Mark><Mark x={88} y={118} anchor="end" color={tone.sent}>2 direction</Mark><Point x={150} y={141} r={5} kind="triangle" color={tone.ground} />
+    <Mark x={140} y={82} anchor="start">3 where the aircraft was, and its tilt</Mark><g stroke={tone.frame} fill={tone.frame} fillOpacity=".25" strokeWidth="1.6"><rect x="350" y="10" width="12" height="12" rx="2" /><rect x="330" y="12" width="14" height="8" /><rect x="368" y="12" width="14" height="8" /></g><Guide d="M350 28L132 59" /><Note x={318} y={21} anchor="end">satellites, far higher than drawn</Note><Note x={200} y={198}>all three belong to the same instant</Note></>;
 }
 
 function LeavesAndGaps() {

@@ -28,8 +28,8 @@ export const scanners = [
     ],
     examples: [example('Compare two scan rates', 'At 60 mirror cycles per second an oscillating mirror has 120 sweeps per second. An aircraft at 60 m/s advances 0.50 m per sweep. A polygon delivering 60 sweeps per second advances 1.00 m per sweep. These averages leave out edge timing and unusable portions of a scan.')],
     lab: 'footprint',
-    labPrompt: 'Compare the two close-ups for the swinging mirror. At the edge the lines run in pairs with wide gaps between them. Then choose the spinning polygon and the Palmer scanner. Which one covers the edge most evenly, and which one crowds its points there?',
-    labModelNote: 'The ground is flat, the speed is steady and every pulse returns. The density is an average over the whole strip, so the two squares can hold more or fewer pulses than it suggests.',
+    labPrompt: 'For the swinging mirror, compare the gaps between rows in the two close-ups. At the edge two sweeps land almost on top of each other, so the gap is 1 m there and 0.5 m in the middle. Then choose the spinning polygon. Which scanner keeps the same gap everywhere? Last, choose the Palmer scanner. Where does it crowd its points?',
+    labModelNote: 'The ground is flat, the speed is steady and every pulse returns. The density is an average over the whole strip, so the two squares can hold more or fewer pulses than it suggests. The mirror turns at a steady rate here. A real one slows at each edge and puts extra pulses there.',
     questions: [
       question('An oscillating mirror runs at 40 cycles/s. How many lines does it draw in one second?', 'Two sweeps per cycle give 80 lines/s.'),
       question('Why can a flash lidar have shorter useful range for the same emitted energy per frame?', 'It spreads the energy across many directions at once. Each detector pixel can receive fewer photons for a given target.'),
@@ -56,11 +56,11 @@ The nominal spacing, a typical distance between pulses in metres, is one divided
 For $f_s$ mirror cycles per second the zigzag sweeps twice per cycle, so mean along-track spacing is $v/(2f_s)$. Mean across-track spacing is swath width divided by pulses per sweep.
 
 Overlap adds passes, while hidden ground and missed echoes take samples away.`),
-      concept('Screen density and verify the other survey checks', 'The U.S. Geological Survey (USGS) Lidar Base Specification sorts surveys into quality levels (QL), with QL0 the most demanding. It lists at least 8 pulses per square metre for QL0 and QL1, 2 for QL2 and 0.5 for QL3. Count pulses rather than every return.\n\nDensity alone screens one requirement. Check its spatial distribution, relative agreement, absolute accuracy and product requirements before assigning a QL.'),
+      concept('Screen density and verify the other survey checks', 'The U.S. Geological Survey (USGS) Lidar Base Specification sorts surveys into quality levels (QL), with QL0 the most demanding. It lists at least 8 pulses per square metre for QL0 and QL1, 2 for QL2 and 0.5 for QL3. Count pulses rather than every return. QL1 and QL2 both allow at most 0.10 m vertical root-mean-square error (RMSE).\n\nDensity alone screens one requirement. Check its spatial distribution, relative agreement, absolute accuracy and product requirements before assigning a QL.'),
     ],
     examples: [example('Screen a Wren Hollow pass', 'At 1,200 m with ±20° scan, width is 2 × 1,200 × tan(20°) ≈ 873.5 m. At 400,000 pulses/s and 60 m/s, density is 400,000/(873.5 × 60) ≈ 7.63 pulses/m². That meets the QL2 density criterion. A 0.25 mrad beam is 0.30 m wide at nadir and about 0.319 × 0.340 m at 20°. Examine usable ground coverage over the bank separately.')],
     lab: 'footprint', labOptions: { initialPlatform: 'airborne' },
-    labPrompt: 'Raise the flying height from 1200 m to 2400 m. The strip becomes twice as wide, the density halves and each patch of light doubles in width. Then find a slower speed that brings the density back above 7 pulses per square metre.',
+    labPrompt: 'Raise the flying height from 1200 m to 2400 m. The strip becomes twice as wide, the density halves and each patch of light doubles in width. Slow down to 40 m/s. Is that enough to bring the density back above 7 pulses per square metre? Then narrow the scan angle until it is.',
     labModelNote: 'The ground is flat, the speed is steady and every pulse returns. The scanner sends 400,000 pulses a second at every setting. Real scanners may need to slow down when they fly higher.',
     questions: [
       question('What is the swath at 500 m above flat ground with a full scan angle of 60°?', '2 × 500 m × tan(30°) ≈ 577 m.'),
@@ -121,7 +121,7 @@ export const calibration = [
 $\mathbf r_s$ is the arrow from the scanner to the return, in scanner axes. $\mathbf R_s^b$ rotates it into body axes, where $\mathbf a_b$ is the lever arm from trajectory reference to scanner. $\mathbf R_b^m$ rotates that sum into map axes. $\mathbf{x}_{\mathrm{GNSS}}$ is the trajectory reference position and $\mathbf{x}_m$ is the return position in map axes.
 
 Vectors are in metres and rotation matrices are dimensionless. GNSS stands for global navigation satellite system. The position and attitude must refer to the same point that the lever arm is measured from.`),
-      concept('Interpolate a timed trajectory', 'The trajectory is worked out after the flight from satellite and motion-sensor records. Each moment can then use measurements from both before and after it.\n\nCheck that every device used the same clock and the same units. Satellite time and civil time differ by a few whole seconds, called leap seconds.\n\nA lag can also introduce angular error when the platform turns.'),
+      concept('Interpolate a timed trajectory', 'The trajectory is worked out after the flight from satellite and motion-sensor records. Each moment can then use measurements from both before and after it.\n\nCheck that every device used the same clock and the same units. GPS time, kept by the Global Positioning System, has run 18 seconds ahead of civil time since 2017. Civil time has had leap seconds added and GPS time has not. At 60 m/s, mixing the two would misplace a point by about 1 km.\n\nA lag can also introduce angular error when the platform turns.'),
     ],
     examples: [example('Place one synthetic ground return', 'In local east, north, up axes with a Wren Hollow benchmark as height zero, the trajectory reference is (100,200,80) m. Scanner and body axes align. A downward 79 m return gives (0,0,−79) m. The body lever arm is (1,0,−1) m, giving (1,0,−80) m. A +90° yaw turns that into (0,1,−80) m in map axes. Add the reference to get (100,201,0) m.')],
     lab: 'georeference',

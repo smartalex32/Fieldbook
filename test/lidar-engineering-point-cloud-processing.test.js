@@ -147,6 +147,32 @@ test('footprint sizing and pulse density agree with analytic results and screen 
   assert.ok(patternPoints({ ...setup, maxPoints: 40 }).length <= 40);
 });
 
+test('the lab prompts on speed, height and the wall can be followed', () => {
+  const aircraft = { heightM: 2400, fullAngleDeg: 40, prfHz: 400e3, speedMs: 40, scanHz: 60 };
+  assert.ok(scanDensity(aircraft).density < 7);
+  assert.ok(scanDensity({ ...aircraft, fullAngleDeg: 30 }).density > 7);
+
+  // Seen from the road, a 90 degree fan 2.5 m up reaches 20 m above the scanner and stops at the foot of the wall.
+  const wall = { heightM: 20, fullAngleDeg: 90, prfHz: 600e3, speedMs: 15, scanHz: 100, mountM: 2.5 };
+  const strip = scanDensity(wall);
+  assert.ok(Math.abs(strip.width - 22.5) < 1e-9);
+  const share = (45 + Math.atan(2.5 / 20) * 180 / Math.PI) / 90;
+  assert.ok(Math.abs(strip.density - share * 600e3 / (22.5 * 15)) < 1e-6);
+  assert.equal(scanDensity({ ...wall, speedMs: 30 }).edgeAlongGap, 2 * strip.edgeAlongGap);
+  // A narrow fan never reaches the road, so nothing is cut off.
+  assert.deepEqual(scanDensity({ ...wall, fullAngleDeg: 10 }), scanDensity({ ...wall, fullAngleDeg: 10, mountM: undefined }));
+});
+
+test('the ground filter loses both bank crests, brings them back with plants, and has a clean setting', () => {
+  const run = (slope, thresholdM) => filterTerrain({ points: terrainTransect(20), windowM: 5, slope, thresholdM, cellM: 1 }).classified;
+  const lost = points => points.filter(p => p.cls === 2 && !p.ground).map(p => p.x);
+  const kept = points => points.filter(p => p.cls !== 2 && p.ground).length;
+  assert.deepEqual(lost(run(0.1, 0.3)), [33.25]);
+  assert.deepEqual(lost(run(0, 0.3)), [10.75, 11.25, 11.75, 33.25, 33.75]);
+  assert.deepEqual([lost(run(0, 1)).length, kept(run(0, 1))], [0, 9]);
+  assert.deepEqual([lost(run(0.15, 0.3)).length, kept(run(0.15, 0.3))], [0, 0]);
+});
+
 test('uncertainty mirrors on opposite looks while roll bias changes sign', () => {
   const config = { heightM: 1000, sigmaRangeM: 0.02, sigmaAngleMrad: 0.2 };
   const positive = errorBudget({ ...config, scanAngleDeg: 20 });
