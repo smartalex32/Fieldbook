@@ -97,7 +97,7 @@ function PiLine() {
     {[140, 200, 260].map(x => <Wire key={x} d={`M${x} 60V88`} tone={tone.reactive} width={1.6} dash="3 3" />)}<Note x={200} y={20}>wires and ground act as a capacitor</Note>
     <Wire d="M22 128H134M266 128H378M72 128V136M328 128V136" tone={c.ink} width={2.4} /><Resistor x1={134} x2={196} y={128} tone={tone.fault} /><Coil x1={196} x2={266} y={128} />
     <Capacitor x={72} y1={134} y2={176} tone={tone.reactive} /><Earth x={72} y={176} /><Capacitor x={328} y1={134} y2={176} tone={tone.reactive} /><Earth x={328} y={176} />
-    <Mark x={165} y={158} color={tone.fault}>R: heat</Mark><Mark x={232} y={158}>X: field</Mark><Mark x={90} y={172} anchor="start" color={tone.reactive}>half here</Mark><Mark x={310} y={172} anchor="end" color={tone.reactive}>half here</Mark>
+    <Mark x={165} y={152} color={tone.fault}>R: heat</Mark><Mark x={232} y={152}>X: field</Mark><Mark x={90} y={180} anchor="start" color={tone.reactive}>half here</Mark><Mark x={310} y={180} anchor="end" color={tone.reactive}>half here</Mark>
     <Mark x={22} y={118} anchor="start">sending</Mark><Mark x={378} y={118} anchor="end">receiving</Mark>
   </>;
 }
