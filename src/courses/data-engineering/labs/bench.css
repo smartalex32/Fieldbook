@@ -1,0 +1,5 @@
+.data-lab .lab-segmented button,
+.data-lab .lab-chip-toggle,
+.data-lab .button {
+  min-block-size: 2.75rem;
+}

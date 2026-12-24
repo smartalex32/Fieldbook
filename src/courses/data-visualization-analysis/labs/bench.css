@@ -1,0 +1,5 @@
+.chart-lab .lab-segmented button,
+.chart-lab .lab-chip-toggle,
+.chart-lab .button {
+  min-block-size: 2.75rem;
+}
