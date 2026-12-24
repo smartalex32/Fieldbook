@@ -7,7 +7,7 @@ const days = [0, 1, 2, 3, 4, 5, 6];
 /** One reference point on a stretched scale: arrive from below on the left and from above on the right. */
 function BothWays({ day, now }) {
   return <Drawing height={250} maxWidth={420} label={`On day ${day} the rising reading is ${show(now.rising, 2)} and the falling reading ${show(now.falling, 2)} degrees from the reference.`}>{width => {
-    const y = error => 128 - error * 92; const mid = width / 2; const up = mid - 52; const down = mid + 52;
+    const y = error => 128 - error * 65; const mid = width / 2; const up = mid - 52; const down = mid + 52;
     return <>
       <path d={`M16 ${y(0)}H${width - 16}`} stroke={tone.truth} strokeWidth="2.4" strokeDasharray="7 4" /><Mark x={16} y={y(0) - 7} anchor="start" color={tone.truth}>20 °C</Mark>
       <path d={`M${up - 18} ${y(now.rising)}H${up + 18}M${down - 18} ${y(now.falling)}H${down + 18}`} stroke={tone.reading} strokeWidth="3" />
@@ -32,7 +32,7 @@ export default function DriftLab() {
           <Dots points={errors.map(e => [px(e.day), py(e.falling)])} open r={6} /><Dots points={errors.map(e => [px(e.day), py(e.rising)])} r={3.6} /></>}</FigurePlot>}</Drawing>
       </PlotStage>
     </StagePair>
-    <Legend items={[['Arrive from below', tone.reading, 'dot'], ['Arrive from above, open circle', tone.reading, 'dotted'], ['Middle of the two', tone.fault], ['Reference', tone.truth, 'dashed']]} />
+    <Legend items={[['Arrive from below', tone.reading, 'dot'], ['Arrive from above, open circle', tone.reading, 'open'], ['Middle of the two', tone.fault], ['Reference', tone.truth, 'dashed']]} />
     <ControlGroup title="Causes and day">
       <Slider name="Directional gap" value={gap} min={0} max={0.6} step={0.1} format={inUnit('°C', 1)} onChange={setGap} />
       <Slider name="Drift rate" value={rate} min={-0.1} max={0.1} step={0.01} format={inUnit('°C/day', 2)} onChange={setRate} />

@@ -54,6 +54,22 @@ test.describe('instrumentation and measurement', () => {
     await sampling.getByRole('slider', { name: 'Input span' }).press('Home');
     await expect(sampling.locator('.lab-metrics')).not.toContainText(/Clipped samples\s*0$/);
     await expect(sampling.locator('.lab-figure').first().locator('circle[fill*="rose"]')).not.toHaveCount(0);
+    await expect(sampling.getByText('7 Hz, with its tops cut off', { exact: true })).toBeVisible();
+
+    // One scale serves every slope, so larger misses must draw longer lines.
+    await page.goto(base + '/fit-and-check-calibration');
+    const fit = page.getByRole('region', { name: 'Check a calibration curve' });
+    await fit.getByRole('combobox', { name: 'Calibration comparison' }).selectOption('least-squares');
+    const missOfFirst = async () => {
+      const [, from, to] = (await fit.locator('.lab-figure').last().locator('path[stroke*="rose"]').first().getAttribute('d')).match(/ ([\d.]+)V([\d.]+)/);
+      return Math.abs(from - to);
+    };
+    const best = await missOfFirst();
+    await fit.getByRole('slider', { name: 'Change in slope' }).fill('1');
+    const worse = await missOfFirst();
+    await fit.getByRole('slider', { name: 'Change in slope' }).fill('2');
+    expect(worse).toBeGreaterThan(best);
+    expect(await missOfFirst()).toBeGreaterThan(worse);
 
     await page.goto(base + '/measure-step-response');
     const response = page.getByRole('region', { name: 'Compare a pulse with its sensor response' });

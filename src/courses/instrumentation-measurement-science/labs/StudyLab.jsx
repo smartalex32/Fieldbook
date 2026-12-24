@@ -25,7 +25,7 @@ export default function StudyLab() {
       <PlotStage formula={`order ${studyOrders[order]}`}><Day readings={study.readings} drift={drift} /></PlotStage>
       <PlotStage formula="what the study says" status={wrong ? 'mixed up' : 'separated'} tone={wrong ? 'warning' : 'primary'}><Answer study={study} trueGap={trueGap} /></PlotStage>
     </StagePair>
-    <Legend items={[['Operator A', tone.reading, 'dot'], ['Operator B, open circle', tone.reading, 'dotted'], ['Warm-up', tone.limit, 'dashed']]} />
+    <Legend items={[['Operator A', tone.reading, 'dot'], ['Operator B, open circle', tone.reading, 'open'], ['Warm-up', tone.limit, 'dashed']]} />
     <ControlGroup title="Plan and hidden effects">
       <Segmented label="Order of the readings" value={order} onChange={setOrder} options={[['separate', 'A, then B'], ['mixed', 'Mixed']]} />
       <Slider name="True gap" value={trueGap} min={0} max={0.4} step={0.05} format={inUnit('°C', 2)} onChange={setTrueGap} />

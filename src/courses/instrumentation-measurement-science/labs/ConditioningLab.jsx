@@ -23,6 +23,6 @@ export default function ConditioningLab() {
       <Slider name="Filter time constant" value={filterMs} min={0} max={500} step={20} format={value => value === 0 ? 'no filter' : `${value} ms`} onChange={setFilterMs} />
       <Slider name="Hum from nearby equipment" value={humMillivolts} min={0} max={20} step={2} format={inUnit('mV')} onChange={setHum} />
     </ControlGroup>
-    <Metrics items={[['Highest output wanted', show(output.highest, 2, 'V')], [output.clipped ? 'Too high by' : 'Room below the limit', show(Math.abs(output.room), 2, 'V')], ['Hum that gets through', show(100 * output.humLeft, 0, '%')], ['Event height kept', show(100 * output.eventKept, 0, '%')]]} />
+    <Metrics items={[['Highest output wanted', show(output.highest, 2, 'V')], [output.clipped ? 'Too high by' : 'Room below the limit', show(Math.abs(output.room), 2, 'V')], ['Hum that gets through', show(100 * output.humLeft, 0, '%')], ['Event height left by the filter', show(100 * output.eventKept, 0, '%')]]} />
   </Lab>;
 }

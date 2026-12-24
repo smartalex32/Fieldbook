@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { mechanicalStep, thermalRise } from './models.js';
+import { mechanicalStep, settlingTime, thermalRise } from './models.js';
 import { Arrow, Bath, c, ControlGroup, Curve, Drawing, FigurePlot, inUnit, Lab, Ledger, Legend, Mark, Meter, Metrics, Playback, PlotStage, Probe, samples, Select, show, Slider, StagePair, tone, usePlayhead } from './LabParts.jsx';
 
 const windowSeconds = 30;
@@ -24,7 +24,7 @@ function ThermalResponse() {
         <Curve points={[[0, 0], [0, 10], [pulseLength, 10], [pulseLength, 0], [windowSeconds, 0]]} px={px} py={py} tone={tone.truth} width={2.2} /><Curve points={samples(rise, 0, windowSeconds, 180)} px={px} py={py} tone={tone.reading} width={3} /><path d={`M${px(clock.time)} ${py(0)}V${py(11)}`} stroke={c.ink} strokeWidth="1.6" strokeDasharray="4 4" /><circle cx={px(pulseLength)} cy={py(peak)} r="4" fill={c.plot} stroke={tone.reading} strokeWidth="2.4" /><circle cx={px(clock.time)} cy={py(rise(clock.time))} r="5.5" fill={tone.reading} /></>}</FigurePlot>}</Drawing></PlotStage>
     </StagePair>
     <Playback clock={clock} stepLabel="Step 1 second" readout={`time ${show(clock.time, 1, 's')}`} />
-    <Legend items={[['Water', tone.truth], ['Reading', tone.reading], ['Highest reading, open circle', tone.reading, 'dotted']]} />
+    <Legend items={[['Water', tone.truth], ['Reading', tone.reading], ['Highest reading, open circle', tone.reading, 'open']]} />
     <ControlGroup title="Probe and event">
       <Slider name="Time constant" value={timeConstant} min={1} max={10} format={inUnit('s')} onChange={setTimeConstant} />
       <Slider name="Warm pulse duration" value={pulseLength} min={1} max={20} format={inUnit('s')} onChange={setPulseLength} />
@@ -45,17 +45,19 @@ function MechanicalResponse() {
   const clock = usePlayhead({ duration: 10, rate: 1, step: 0.5, initial: 2 });
   const response = time => mechanicalStep(time, 1, damping);
   const regime = damping < 1 ? 'Underdamped' : damping > 1 ? 'Overdamped' : 'Critically damped';
-  const highest = Math.max(...samples(response, 0, 10, 400).map(([, value]) => value));
+  const curve = samples(response, 0, 10, 400);
+  const highest = Math.max(...curve.map(([, value]) => value));
+  const settled = settlingTime(curve, 1, 0.05);
   return <>
     <StagePair>
       <PlotStage formula="plate on a spring" status={regime}><Plate response={response(clock.time)} time={clock.time} /></PlotStage>
       <PlotStage formula="position against time"><Drawing height={250} maxWidth={460} label={`Mechanical step response. ${regime}, with a highest value of ${show(100 * highest, 0)} percent.`}>{width => <FigurePlot x={46} y={36} w={width - 64} h={160} xDomain={[0, 10]} yDomain={[0, 180]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 50, 100, 150]} xLabel="Time (s)" yLabel="Part of the step (%)">{(px, py) => <>
-        <rect x={px(0)} y={py(102)} width={px(10) - px(0)} height={py(98) - py(102)} fill={tone.limit} fillOpacity=".4" /><Curve points={[[0, 0], [0, 100], [10, 100]]} px={px} py={py} tone={tone.truth} width={2} /><Curve points={samples(time => 100 * response(time), 0, 10, 160)} px={px} py={py} tone={tone.reading} width={3} /><path d={`M${px(clock.time)} ${py(0)}V${py(180)}`} stroke={c.ink} strokeWidth="1.6" strokeDasharray="4 4" /><circle cx={px(clock.time)} cy={py(100 * response(clock.time))} r="5.5" fill={tone.reading} /></>}</FigurePlot>}</Drawing></PlotStage>
+        <rect x={px(0)} y={py(105)} width={px(10) - px(0)} height={py(95) - py(105)} fill={tone.limit} fillOpacity=".35" /><path d={`M${px(0)} ${py(105)}H${px(10)}M${px(0)} ${py(95)}H${px(10)}`} stroke={tone.limit} strokeWidth="1.2" /><Curve points={[[0, 0], [0, 100], [10, 100]]} px={px} py={py} tone={tone.truth} width={2} /><Curve points={samples(time => 100 * response(time), 0, 10, 160)} px={px} py={py} tone={tone.reading} width={3} /><path d={`M${px(clock.time)} ${py(0)}V${py(180)}`} stroke={c.ink} strokeWidth="1.6" strokeDasharray="4 4" /><circle cx={px(clock.time)} cy={py(100 * response(clock.time))} r="5.5" fill={tone.reading} /></>}</FigurePlot>}</Drawing></PlotStage>
     </StagePair>
     <Playback clock={clock} stepLabel="Step 0.5 second" readout={`time ${show(clock.time, 1, 's')}`} />
-    <Legend items={[['Pressure step', tone.truth], ['Plate', tone.reading], ['Within 2% of final', tone.limit, 'band']]} />
+    <Legend items={[['Pressure step', tone.truth], ['Plate', tone.reading], ['Within 5% of final', tone.limit, 'band']]} />
     <ControlGroup title="Friction"><Slider name="Damping ratio" value={damping} min={0.1} max={1.5} step={0.1} format={value => value.toFixed(1)} onChange={setDamping} /></ControlGroup>
-    <Metrics items={[['Behaviour', regime], ['Position now', show(100 * response(clock.time), 2, '% of step')], ['Highest position', show(100 * highest, 0, '%')]]} />
+    <Metrics items={[['Behaviour', regime], ['Position now', show(100 * response(clock.time), 2, '% of step')], ['Highest position in 10 s', show(100 * highest, 0, '%')], ['Stays within 5% of final', settled === null ? 'not within 10 s' : `after ${show(settled, 1, 's')}`]]} />
     <Ledger label="Inspect mechanical response values" columns={['Point', 'Time (s)', 'Final (%)', 'Model (%)']} rows={[['Now', show(clock.time, 1), 100, show(100 * response(clock.time))], ['Window end', 10, 100, show(100 * response(10))]]} />
   </>;
 }

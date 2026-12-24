@@ -23,9 +23,10 @@ export function inverseTemperature(voltage, { slope, intercept } = calibrationLi
   return (voltage - intercept) / slope;
 }
 
+/** The reading lags behind its input: low when it arrives from below and high when it arrives from above. */
 export function directionalErrors(day, gap, driftRate) {
   const midpoint = day * driftRate;
-  return { midpoint, rising: midpoint + gap / 2, falling: midpoint - gap / 2 };
+  return { midpoint, rising: midpoint - gap / 2, falling: midpoint + gap / 2 };
 }
 
 // The output starts at its baseline. At finite pulseLength it decays after the pulse.
@@ -45,7 +46,7 @@ export function quantizeVoltage(voltage, bits, span = 4) {
   const levels = 2 ** bits;
   const binWidth = span / levels;
   const code = Math.min(levels - 1, Math.max(0, Math.floor(voltage / binWidth)));
-  return { code, binWidth, midpoint: (code + 0.5) * binWidth, clipped: voltage < 0 || voltage > span };
+  return { code, binWidth, span, midpoint: (code + 0.5) * binWidth, clipped: voltage < 0 || voltage > span };
 }
 
 export const TONE_HZ = 7;
@@ -125,6 +126,12 @@ export function mechanicalStep(time, naturalRate, dampingRatio) {
   return 1 - (fast * Math.exp(-slow * scaledTime) - slow * Math.exp(-fast * scaledTime)) / (2 * rate);
 }
 
+/** First time after which a sampled curve of [time, value] stays within `band` of `target`, or null if it ends outside. */
+export function settlingTime(curve, target, band) {
+  const outside = curve.findLastIndex(([, value]) => Math.abs(value - target) > band);
+  return outside === curve.length - 1 ? null : curve[outside + 1][0];
+}
+
 // Ordinary least squares treats reference temperatures as fixed. Residual SD needs a spare degree of freedom.
 export function fitCalibrationLine(points) {
   if (points.length < 2) return null;
@@ -180,7 +187,7 @@ export function operatorStudy({ order, trueGap, drift }) {
 }
 
 // Fixed standard-normal values, so that the same trial always looks the same.
-function normalSeries(count, seed) {
+export function normalSeries(count, seed) {
   let state = seed;
   const next = () => {
     state = (state * 16807) % 2147483647;
@@ -192,7 +199,7 @@ function normalSeries(count, seed) {
   return raw.map(value => (value - mean) / spread);
 }
 const trialCount = 60;
-const [sharedValues, ownA, ownB] = [11, 2027, 90001].map(seed => normalSeries(trialCount, seed));
+const [sharedValues, ownA, ownB] = [1276, 2027, 90001].map(seed => normalSeries(trialCount, seed));
 
 /** Repeated trials in which two probes share one reference shift and each adds its own error. */
 export function sharedShiftTrials({ sharedSpread, ownSpread }) {

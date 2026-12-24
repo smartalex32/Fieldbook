@@ -51,7 +51,7 @@ function MultiPointFit() {
   const misses = fitPoints.map(point => point.voltage - intercept - slope * point.temperature);
   const total = misses.reduce((sum, miss) => sum + miss ** 2, 0);
   const smallest = best.residuals.reduce((sum, miss) => sum + miss ** 2, 0);
-  const reach = Math.max(...misses.map(Math.abs)) * 1000 > 25 ? 250 : 25;
+  const reach = 125; // Fixed, in mV: holds the worst miss that the slider allows, so that growing misses look larger.
   return <>
     <StagePair>
       <PlotStage formula="five points and a line" status={slopeError === 0 ? 'least squares' : 'worse line'} tone={slopeError === 0 ? 'primary' : 'warning'}>
@@ -62,7 +62,7 @@ function MultiPointFit() {
       </PlotStage>
     </StagePair>
     <Legend items={[['Observed points', tone.reading, 'dot'], ['Line', tone.model, 'dashed'], ['Residual', tone.fault]]} />
-    <ControlGroup title="Turn the line about its middle"><Slider name="Change in slope" value={slopeError} min={-4} max={4} step={0.5} format={inUnit('mV/°C', 1)} onChange={setSlopeError} /></ControlGroup>
+    <ControlGroup title="Turn the line about its middle"><Slider name="Change in slope" value={slopeError} min={-2} max={2} step={0.2} format={inUnit('mV/°C', 1)} onChange={setSlopeError} /></ControlGroup>
     <Metrics items={[['Slope', show(slope, 5, 'V/°C')], ['Sum of squared misses', show(total, 5, 'V²')], ['Smallest possible sum', show(smallest, 5, 'V²')], ['Residual standard deviation of the best line', show(best.residualSpread, 5, 'V')]]} />
     <Ledger label="Inspect five-point fit values" columns={['Reference (°C)', 'Observed (V)', 'Line (V)', 'Residual (mV)']} rows={fitPoints.map(({ temperature, voltage }, index) => [temperature, voltage.toFixed(3), (voltage - misses[index]).toFixed(3), show(misses[index] * 1000, 1)])} />
   </>;
@@ -70,7 +70,7 @@ function MultiPointFit() {
 
 export default function CalibrationLab() {
   const [mode, setMode] = useState('endpoint');
-  return <Lab caption={mode === 'endpoint' ? 'All values are invented. The bend leaves the two reference points alone, so only the checks can reveal it. The tested range is 10 to 30 °C.' : 'The dots built this line, so small residuals here do not prove that it works on new readings. The residual scale changes from ±25 to ±250 mV when the misses are large.'}>
+  return <Lab caption={mode === 'endpoint' ? 'All values are invented. The bend leaves the two reference points alone, so only the checks can reveal it. The tested range is 10 to 30 °C.' : 'The dots built this line, so small residuals here do not prove that it works on new readings. This is a second invented probe, tested from 0 to 100 °C.'}>
     <Select name="Calibration comparison" value={mode} onChange={setMode} options={[['endpoint', 'Two points and separate checks'], ['least-squares', 'Five-point least squares']]} />
     {mode === 'endpoint' ? <EndpointFit /> : <MultiPointFit />}
   </Lab>;

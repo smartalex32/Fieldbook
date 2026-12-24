@@ -1,5 +1,6 @@
 import React from 'react';
-import { Arrow, Bath, c, Cross, Curve, Dimension, Dots, FigurePlot, Label, linePath, Mark, Note, Probe, samples, scatter, tone } from './parts.jsx';
+import { normalSeries } from '../labs/models.js';
+import { Arrow, Bath, c, Cross, Curve, Dimension, Dots, FigurePlot, Label, linePath, Mark, Note, Probe, samples, tone } from './parts.jsx';
 
 const pulse = (t, start, length, tau) => t < start ? 0 : t < start + length ? 1 - Math.exp(-(t - start) / tau) : (1 - Math.exp(-length / tau)) * Math.exp(-(t - start - length) / tau);
 const square = (start, length, end) => [[0, 0], [start, 0], [start, 1], [start + length, 1], [start + length, 0], [end, 0]];
@@ -66,9 +67,12 @@ function GainAndHeadroom() {
   return <>{panel(56, 'gain 25', 25, 'peak 1.50 V', true)}{panel(244, 'gain 40', 40, 'wants 2.40 V, gets 2.00', false)}<Mark x={48} y={y(2) + 5} anchor="end">2 V</Mark><Mark x={48} y={y(0) + 5} anchor="end">0 V</Mark><Dimension x1={184} y1={y(2)} x2={184} y2={y(1.5)} offset={0} color={tone.truth} /><Mark x={192} y={y(1.75) - 1} anchor="start" color={tone.truth}>0.5 V</Mark><Mark x={192} y={y(1.75) + 16} anchor="start" color={tone.truth}>room</Mark></>;
 }
 
+/** Eighty independent values that never repeat, the same on every visit. */
+const hiss = normalSeries(80, 359);
+
 function NoiseKinds() {
   const panel = (y, title, fn, note) => <g><Mark x={8} y={y - 2} anchor="start">{title}</Mark><Note x={8} y={y + 15} anchor="start">{note}</Note><path d={`M150 ${y}H388`} stroke={c.axis} strokeWidth="1.2" strokeDasharray="3 5" /><path d={line(Array.from({ length: 80 }, (_, k) => [150 + k * 3, y - fn(k)]))} fill="none" stroke={tone.reading} strokeWidth="1.8" /></g>;
-  return <>{panel(34, 'random', k => 7 * scatter[(k * 7 + Math.floor(k / 16) * 3) % 16], 'no pattern')}{panel(100, 'hum from mains', k => 14 * Math.sin(k * 0.5), 'one steady tone')}{panel(160, 'both together', k => 9 * Math.sin(k * 0.5) + 5 * scatter[(k * 7 + Math.floor(k / 16) * 3) % 16], 'what you record')}</>;
+  return <>{panel(34, 'random', k => 7 * hiss[k], 'no pattern')}{panel(100, 'hum from mains', k => 14 * Math.sin(k * 0.5), 'one steady tone')}{panel(160, 'both together', k => 9 * Math.sin(k * 0.5) + 5 * hiss[k], 'what you record')}</>;
 }
 
 function FilterBeforeDigitising() {

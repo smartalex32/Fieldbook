@@ -75,10 +75,9 @@ function CentreSpreadStep() {
 
 function DisplaySteps() {
   const curve = t => 20 + t * 0.05;
-  const stairs = Array.from({ length: 11 }, (_, k) => k);
   return <FigurePlot x={58} y={34} w={318} h={112} xDomain={[0, 20]} yDomain={[19.9, 21.1]} xTicks={[0, 5, 10, 15, 20]} yTicks={[[20, '20.0'], [20.5, '20.5'], [21, '21.0']]} xLabel="Time (min)" yLabel="Temperature (°C)">{(px, py) => <>
     <Curve points={[[0, curve(0)], [20, curve(20)]]} px={px} py={py} tone={tone.truth} dash="6 4" />
-    <Curve points={stairs.flatMap(k => { const v = 20 + Math.round(k * 0.1 / 0.5) * 0.5; return [[k * 2, v], [Math.min(20, k * 2 + 2), v]]; })} px={px} py={py} tone={tone.reading} width={3} />
+    <Curve points={[[0, 20], [5, 20], [5, 20.5], [15, 20.5], [15, 21], [20, 21]]} px={px} py={py} tone={tone.reading} width={3} />
     <Mark x={px(0.4)} y={py(20.62)} anchor="start" color={tone.reading}>display steps by 0.5 °C</Mark><Mark x={px(19.6)} y={py(20.18)} anchor="end" color={tone.truth}>water warms steadily</Mark></>}</FigurePlot>;
 }
 

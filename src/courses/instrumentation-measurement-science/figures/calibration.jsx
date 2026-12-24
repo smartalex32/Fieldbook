@@ -74,8 +74,8 @@ function InsideAndOutside() {
 function TwoApproaches() {
   const loop = Array.from({ length: 31 }, (_, k) => k / 30);
   return <FigurePlot x={54} y={34} w={322} h={126} xDomain={[0, 10]} yDomain={[-0.6, 0.6]} xTicks={[0, 5, 10]} yTicks={[[-0.4, '−0.4'], [0, '0'], [0.4, '0.4']]} xLabel="Applied pressure (bar)" yLabel="Error (bar)">{(px, py) => <>
-    <Curve points={loop.map(k => [10 * k, 0.2 * Math.sin(Math.PI * k)])} px={px} py={py} tone={tone.reading} width={3} /><Curve points={loop.map(k => [10 * k, -0.2 * Math.sin(Math.PI * k)])} px={px} py={py} tone={tone.reading} width={3} dash="7 4" />
-    <Arrow x1={px(2.2)} y1={py(0.127)} x2={px(3)} y2={py(0.162)} color={tone.reading} width={3} head={11} /><Arrow x1={px(3)} y1={py(-0.162)} x2={px(2.2)} y2={py(-0.127)} color={tone.reading} width={3} head={11} /><path d={`M${px(5)} ${py(0.2)}V${py(-0.2)}`} stroke={tone.fault} strokeWidth="3" /><Mark x={px(5)} y={py(0.3)}>pressure rising</Mark><Mark x={px(5)} y={py(-0.42)}>pressure falling</Mark><Mark x={px(5.2)} y={py(0) + 5} anchor="start" color={tone.fault}>gap 0.4</Mark></>}</FigurePlot>;
+    <Curve points={loop.map(k => [10 * k, -0.2 * Math.sin(Math.PI * k)])} px={px} py={py} tone={tone.reading} width={3} /><Curve points={loop.map(k => [10 * k, 0.2 * Math.sin(Math.PI * k)])} px={px} py={py} tone={tone.reading} width={3} dash="7 4" />
+    <Arrow x1={px(2.2)} y1={py(-0.127)} x2={px(3)} y2={py(-0.162)} color={tone.reading} width={3} head={11} /><Arrow x1={px(3)} y1={py(0.162)} x2={px(2.2)} y2={py(0.127)} color={tone.reading} width={3} head={11} /><path d={`M${px(5)} ${py(0.2)}V${py(-0.2)}`} stroke={tone.fault} strokeWidth="3" /><Mark x={px(5)} y={py(0.3)}>pressure falling</Mark><Mark x={px(5)} y={py(-0.42)}>pressure rising</Mark><Mark x={px(5.2)} y={py(0) + 5} anchor="start" color={tone.fault}>gap 0.4</Mark></>}</FigurePlot>;
 }
 
 function OffsetOrSensitivity() {

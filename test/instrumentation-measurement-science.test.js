@@ -7,7 +7,7 @@ import {
   calibrationEndpoints, calibrationLine, calibrationPoint, fitCalibrationLine, inverseTemperature,
   directionalErrors, mechanicalStep, thermalRise, signedAlias, quantizeVoltage, toneSamples,
   normalDensity, spreadOfMean, pairedBudget, stationBudget,
-  conditionedSignal, operatorStudy, readingGroups, sharedShiftTrials, studyOrders,
+  conditionedSignal, normalSeries, operatorStudy, settlingTime, readingGroups, sharedShiftTrials, studyOrders,
 } from '../src/courses/instrumentation-measurement-science/labs/models.js';
 
 const close = (actual, expected, tolerance = 1e-8) => {
@@ -79,8 +79,8 @@ test('multi-point fit agrees with the independent witness and identifies insuffi
 
 test('a constant reference separates directional gap from daily midpoint shift', () => {
   const errors = directionalErrors(3, 0.4, 0.05);
-  close(errors.rising, 0.35);
-  close(errors.falling, -0.05);
+  close(errors.rising, -0.05);
+  close(errors.falling, 0.35);
   close(errors.midpoint, 0.15);
   const noDirection = directionalErrors(6, 0, -0.1);
   assert.equal(noDirection.rising, noDirection.falling);
@@ -210,6 +210,29 @@ test('a shared shift cancels in a difference and stays in an average', () => {
   close(deviation(both.trials.map(trial => trial.difference)), both.difference, 0.03);
   close(deviation(both.trials.map(trial => trial.average)), both.average, 0.03);
   assert.equal(sharedShiftTrials({ sharedSpread: 0, ownSpread: 0 }).correlation, null);
+});
+
+test('the shared-shift trials stay on the scale of the lab and hold no freak value', () => {
+  const { trials } = sharedShiftTrials({ sharedSpread: 0.5, ownSpread: 0.5 });
+  for (const trial of trials) for (const value of Object.values(trial)) assert.ok(Math.abs(value) < 2);
+  const shared = sharedShiftTrials({ sharedSpread: 1, ownSpread: 0 }).trials.map(trial => Math.abs(trial.a));
+  assert.ok(Math.max(...shared) < 2.6);
+});
+
+test('settling time is the last entry into the band, or null when the curve ends outside it', () => {
+  assert.equal(settlingTime([[0, 0], [1, 0.98], [2, 1.2], [3, 1.01], [4, 1]], 1, 0.05), 3);
+  assert.equal(settlingTime([[0, 0], [1, 1], [2, 0.5]], 1, 0.05), null);
+  const curve = Array.from({ length: 401 }, (_, k) => [k / 40, mechanicalStep(k / 40, 1, 1)]);
+  const time = settlingTime(curve, 1, 0.05);
+  assert.ok(mechanicalStep(time, 1, 1) >= 0.95 && mechanicalStep(time - 1 / 40, 1, 1) < 0.95);
+});
+
+test('the noise drawing has no repeat', () => {
+  const values = normalSeries(80, 359);
+  for (let lag = 1; lag < 40; lag++) {
+    const pairs = values.slice(lag).map((value, k) => value * values[k]);
+    assert.ok(Math.abs(pairs.reduce((sum, value) => sum + value, 0) / pairs.length) < 0.4, `lag ${lag}`);
+  }
 });
 
 test('group means scatter less than readings and keep a common shift', () => {

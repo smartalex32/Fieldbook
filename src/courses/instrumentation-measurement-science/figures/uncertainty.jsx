@@ -36,7 +36,8 @@ function SquaresToSpread() {
     <Arrow x1={222} y1={70} x2={250} y2={70} color={c.axis} /><rect x="262" y={92 - 0.516 * s} width={0.516 * s} height={0.516 * s} fill={tone.spread} fillOpacity=".5" stroke={tone.spread} strokeWidth="2.4" /><Mark x={318} y={62} anchor="start">area 0.27</Mark><Mark x={318} y={79} anchor="start">side 0.52</Mark><Mark x={200} y={142}>area: variance in °C²</Mark><Mark x={200} y={160}>side: standard deviation in °C</Mark></>;
 }
 
-const groups = [0, 4, 8, 12].map(k => scatter.slice(k, k + 4));
+/** Four groups whose means all differ enough to show as separate diamonds. */
+const groups = [scatter.slice(0, 4), scatter.slice(4, 8), scatter.slice(8, 12), [1.27, -0.45, 1.05, -1.1]];
 const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
 
 function GroupsAndMeans() {

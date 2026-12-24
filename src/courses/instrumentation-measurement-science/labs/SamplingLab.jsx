@@ -13,9 +13,12 @@ function Bins({ point, bits }) {
     const y = volts => top + tall - within(0, (volts - low) / height, 1) * tall;
     const first = Math.ceil(low / point.binWidth); const count = Math.floor((low + height) / point.binWidth) - first + 1;
     const inside = point.voltage >= low && point.voltage <= low + height;
+    const lines = Array.from({ length: count }, (_, k) => (first + k) * point.binWidth).filter(volts => volts <= point.span + 1e-9);
+    const beyond = y(point.span) - top; // Height of the part above the input span, where the converter has no bins.
+    const beyondText = inside && point.clipped && y(point.voltage) < top + 26 ? top + beyond - 8 : top + (inside ? 18 : 40);
     return <>
-      <rect x={left} y={top} width={right - left} height={tall} fill={c.plot} stroke={c.axis} strokeWidth="1.6" /><rect x={left} y={y(point.midpoint + point.binWidth / 2)} width={right - left} height={y(point.midpoint - point.binWidth / 2) - y(point.midpoint + point.binWidth / 2)} fill={tone.reading} fillOpacity=".3" />
-      {Array.from({ length: count }, (_, k) => { const at = y((first + k) * point.binWidth); return <path key={k} d={`M${left} ${at}H${right}`} stroke={c.axis} strokeWidth="1.2" />; })}
+      <rect x={left} y={top} width={right - left} height={tall} fill={c.plot} stroke={c.axis} strokeWidth="1.6" />{beyond > 0.5 && <rect x={left} y={top} width={right - left} height={beyond} fill={tone.limit} fillOpacity=".25" />}{beyond > (inside ? 24 : 46) && <Mark x={(left + right) / 2} y={beyondText} color={tone.limit}>above the span</Mark>}<rect x={left} y={y(point.midpoint + point.binWidth / 2)} width={right - left} height={y(point.midpoint - point.binWidth / 2) - y(point.midpoint + point.binWidth / 2)} fill={tone.reading} fillOpacity=".3" />
+      {lines.map(volts => <path key={volts} d={`M${left} ${y(volts)}H${right}`} stroke={c.axis} strokeWidth="1.2" />)}
       {inside ? <path d={`M${left + 14} ${y(point.voltage)}H${right - 14}`} stroke={tone.truth} strokeWidth="3" /> : <Mark x={(left + right) / 2} y={top + 20} color={tone.fault}>input is above</Mark>}
       <circle cx={(left + right) / 2} cy={y(point.midpoint)} r="5.5" fill={point.clipped ? tone.fault : tone.reading} />
       <Mark x={right + 10} y={y(point.midpoint) - 4} anchor="start" color={tone.reading}>{`code ${point.code}`}</Mark><Mark x={right + 10} y={y(point.midpoint) + 14} anchor="start">{show(point.midpoint, 4, 'V')}</Mark>
@@ -35,10 +38,10 @@ export default function SamplingLab() {
   const boundary = TONE_HZ === rate / 2;
   const rejected = filter && TONE_HZ >= rate / 2;
   const clipped = points.filter(point => point.clipped).length;
-  const outcome = rejected ? 'Tone removed before sampling' : boundary ? 'Two samples a cycle: all at zero crossings' : above ? `Looks like ${Math.abs(alias)} Hz` : '7 Hz is recorded as 7 Hz';
+  const outcome = rejected ? 'Tone removed before sampling' : boundary ? 'Two samples a cycle: all at zero crossings' : above ? `Looks like ${Math.abs(alias)} Hz${clipped ? ', with its tops cut off' : ''}` : clipped ? '7 Hz, with its tops cut off' : '7 Hz is recorded as 7 Hz';
   return <Lab caption="A 7 Hz tone swings 1.4 V either side of 2 V. Its first sample falls on a zero crossing. The converter and its clock are ideal. The filter is ideal too, so it removes everything at or above half the sample rate. Real filters need a gap between the two.">
     <StagePair>
-      <PlotStage formula={`${rate} samples in one second`} status={rejected ? 'removed' : boundary ? 'lost' : above ? 'alias' : 'true'} tone={above || boundary ? 'warning' : 'primary'}>
+      <PlotStage formula={`${rate} samples in one second`} status={rejected ? 'removed' : boundary ? 'lost' : above ? 'alias' : clipped ? 'clipped' : 'true'} tone={above || boundary || clipped ? 'warning' : 'primary'}>
         <Drawing height={250} maxWidth={520} label={`A 7 hertz tone with ${points.length} recorded samples. ${outcome}.`}>{width => <FigurePlot x={34} y={36} w={width - 50} h={160} xDomain={[0, 1]} yDomain={[0, 4.2]} xTicks={[0, [0.5, '0.5'], 1]} yTicks={[0, 1, 2, 3, 4]} xLabel="Time (s)" yLabel="Voltage (V)">{(px, py) => <>
           <Curve points={samples(time => toneVoltage(time, TONE_HZ), 0, 1, 280)} px={px} py={py} tone={tone.truth} width={1.8} />{span < 4 && <rect x={px(0)} y={py(4.2)} width={px(1) - px(0)} height={py(span) - py(4.2)} fill={tone.limit} fillOpacity=".25" />}<path d={`M${px(0)} ${py(span)}H${px(1)}`} stroke={tone.limit} strokeWidth="2.2" strokeDasharray="8 4" />
           {above && !rejected && <Curve points={samples(time => toneVoltage(time, alias), 0, 1, 200)} px={px} py={py} tone={tone.model} width={2.8} dash="7 5" />}{rejected && <Curve points={[[0, 2], [1, 2]]} px={px} py={py} tone={tone.model} width={2.8} dash="7 5" />}
@@ -53,7 +56,7 @@ export default function SamplingLab() {
       <Slider name="Input span" value={span} min={2} max={4} step={0.1} format={inUnit('V', 1)} onChange={setSpan} />
       <ChipToggle label="Ideal filter before the converter" checked={filter} onChange={setFilter} />
     </ControlGroup>
-    <Metrics items={[['What the record shows', outcome], ['Bin height', show(binMillivolts, 3, 'mV')], ['Standard uncertainty from rounding', show(binMillivolts / Math.sqrt(12), 3, 'mV')], ['Clipped samples', String(clipped)]]} />
+    <Metrics items={[['What the record shows', outcome], ['Bin height', show(binMillivolts, 3, 'mV')], [clipped ? 'Standard uncertainty from rounding, for samples inside the span' : 'Standard uncertainty from rounding', show(binMillivolts / Math.sqrt(12), 3, 'mV')], ['Clipped samples', String(clipped)]]} />
     <Ledger label="Inspect converted samples" columns={['Time (s)', 'Input (V)', 'Code', 'Middle of bin (V)', 'Status']} rows={points.map(p => [p.time.toFixed(3), p.voltage.toFixed(4), p.code, p.midpoint.toFixed(4), p.clipped ? 'Clipped' : 'In span'])} />
   </Lab>;
 }
