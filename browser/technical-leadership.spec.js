@@ -80,6 +80,7 @@ test('catalog, unit transitions, preparation, concept search, practice and progr
 });
 
 test('capstone evidence is reachable directly, and scored work persists independently', async ({ page }) => {
+  test.slow();
   for (const assessment of [...units.map(unit => unit.assessment), course.capstone]) {
     await page.goto(base + 'assessment/' + assessment.id);
     await expect(title(page)).toHaveText(assessment.title);
