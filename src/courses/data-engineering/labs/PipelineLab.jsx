@@ -129,6 +129,6 @@ export default function PipelineLab({ stages = Object.keys(stageNames), initialS
     <Result items={[['Received', records.length], ['Accepted', known('validated', accepted.length)], ['Replays', known('validated', replayed)], ['Quarantined', known('validated', quarantined)], ...(withJoin ? [['Joined rows', known('joined', joined.length)]] : [])]}>
       {explain(stage, result)}
     </Result>
-    <p>Delivery 4 repeats delivery 2. Delivery 5 has no temperature. Delivery 6 sent its sequence as the text “2”, so it cannot form a key.</p>
+    <p className="lab-caption">Delivery 4 repeats delivery 2. Delivery 5 has no temperature. Delivery 6 sent its sequence as the text “2”, so it cannot form a key.</p>
   </Bench>;
 }

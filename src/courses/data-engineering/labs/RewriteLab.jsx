@@ -55,6 +55,6 @@ export default function RewriteLab() {
             : reader === 'pinned' && step === 3 ? 'Version 42 is out, but this reader still gets exactly what it saw before.'
               : 'Files that no version lists yet are invisible to this reader.'}
     </Result>
-    <p>Each day has 24 hourly rows. The old file stays in the folder after publishing, so that version 41 can still be read.</p>
+    <p className="lab-caption">Each day has 24 hourly rows. The old file stays in the folder after publishing, so that version 41 can still be read.</p>
   </Bench>;
 }

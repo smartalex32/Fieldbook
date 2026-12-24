@@ -67,6 +67,6 @@ export default function ClaimLab() {
       {supported ? 'Every part leads back to the current record.'
         : wrong ? faults[wrong] : evidence === 'none' ? 'There is nothing to compare the claim with, so the right answer is to say so.' : 'The cited revision was not supplied, so the claim cannot be checked.'}
     </Result>
-    <p>The question is about today. This check compares separate fields. Real sentences need careful reading or a tested model to compare their meaning.</p>
+    <p className="lab-caption">The question is about today. This check compares separate fields. Real sentences need careful reading or a tested model to compare their meaning.</p>
   </Bench>;
 }

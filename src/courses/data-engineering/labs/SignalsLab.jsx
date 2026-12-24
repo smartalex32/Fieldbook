@@ -69,6 +69,6 @@ export default function SignalsLab() {
       <Slider name="Time since then" min={5} max={60} step={5} value={minutes} format={value => value + ' min'} onChange={setMinutes} />
     </ControlGroup>
     <Result items={[['Worker answers', signals.alive ? 'Yes' : 'No'], ['Waiting in the queue', signals.waiting], ['Held at the check', signals.heldBack], ['Newest reading', signals.age + ' min old']]}>{advice[fault]}{fault !== 'none' && !stale && ` After ${minutes} min the table is still within the limit of ${ageLimit}, so an alert on its age has not fired yet.`}</Result>
-    <p>Each small bar in a pile stands for five readings.</p>
+    <p className="lab-caption">Each small bar in a pile stands for five readings.</p>
   </Bench>;
 }

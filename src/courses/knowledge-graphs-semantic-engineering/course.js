@@ -10,7 +10,7 @@ import { glossary, reference } from './content/reference.js';
 
 const unit = (id, title, lessons, review) => ({
   id, title,
-  lessons: lessons.map(lesson => ({ illustration: false, ...lesson })),
+  lessons: lessons.map(lesson => ({ illustration: Boolean(lesson.figureAfter), ...lesson })),
   assessment: reviews[review],
 });
 
@@ -69,9 +69,22 @@ export default {
     },
   ],
   labs: {
-    'construct-and-check': { title: 'Construct, infer and check', Component: lazy(() => import('./labs/ConstructionLab.jsx')) },
-    'query-a-revision': { title: 'Query the graph at a revision', Component: lazy(() => import('./labs/RevisionLab.jsx')) },
-    'compare-ranked-evidence': { title: 'Compare ranked and graph-linked evidence', Component: lazy(() => import('./labs/RetrievalLab.jsx')) },
+    'match-line-by-line': { title: 'Match a query line by line', Component: lazy(() => import('./labs/QueryLab.jsx')) },
+    'follow-the-hops': { title: 'Follow the hops', Component: lazy(() => import('./labs/PathLab.jsx')) },
+    'spread-of-a-search': { title: 'How far does a search spread?', Component: lazy(() => import('./labs/ExpandLab.jsx')) },
+    'some-or-only': { title: 'Some pump or only pumps?', Component: lazy(() => import('./labs/PartsLab.jsx')) },
+    'read-a-blank': { title: 'What does the blank mean?', Component: lazy(() => import('./labs/BlankLab.jsx')) },
+    'store-the-result': { title: 'Where should a result live?', Component: lazy(() => import('./labs/StoreLab.jsx')) },
+    'file-to-graph': { title: 'Read a file as a graph', Component: lazy(() => import('./labs/TripleLab.jsx')) },
+    'match-two-records': { title: 'One pump or two?', Component: lazy(() => import('./labs/MatchLab.jsx')) },
+    'two-dates': { title: 'What was known, and when?', Component: lazy(() => import('./labs/LedgerLab.jsx')) },
+    'move-old-links': { title: 'Move old links to a new schema', Component: lazy(() => import('./labs/MigrateLab.jsx')) },
+    'check-the-serial': { title: 'Check the serial', Component: lazy(() => import('./labs/ShapeLab.jsx')) },
+    'three-results': { title: 'Query, reasoner and check side by side', Component: lazy(() => import('./labs/ReleaseLab.jsx')) },
+    'construct-and-check': { title: 'Follow the subclass rule', Component: lazy(() => import('./labs/ConstructionLab.jsx')) },
+    'find-the-step': { title: 'Find the step from pump to test', Component: lazy(() => import('./labs/OffsetLab.jsx')) },
+    'collect-the-evidence': { title: 'Collect evidence for one answer', Component: lazy(() => import('./labs/CollectLab.jsx')) },
+    'compare-ranked-evidence': { title: 'Compare three searches', Component: lazy(() => import('./labs/RetrievalLab.jsx')) },
   },
   capstone,
   glossary,

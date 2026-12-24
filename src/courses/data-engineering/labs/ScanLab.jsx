@@ -78,6 +78,6 @@ export default function ScanLab() {
           : wholeRow ? 'Asking for every column gives up the main advantage of storing by column.' + (count('range') ? ' The ranges can still save some reading.' : '')
             : count('range') ? 'Some groups cannot contain a match, so even their two wanted columns are skipped.' : 'Only the two wanted columns are read in each remaining group.'}
     </Result>
-    <p>Each bar is one group of rows, and its width shows bytes. {byColumn ? 'The line above it shows the K range that is stored with the group. ' : 'Strong blue marks station and K. '}Values inside a group that is read still have to be checked one by one.</p>
+    <p className="lab-caption">Each bar is one group of rows, and its width shows bytes. {byColumn ? 'The line above it shows the K range that is stored with the group. ' : 'Strong blue marks station and K. '}Values inside a group that is read still have to be checked one by one.</p>
   </Bench>;
 }

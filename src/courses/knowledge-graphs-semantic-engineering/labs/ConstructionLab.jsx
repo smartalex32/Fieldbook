@@ -1,96 +1,61 @@
 import React, { useState } from 'react';
-import { Metrics } from '../../../components/lab/PlotKit.jsx';
-import { Checkbox, ExactTable, LabGraph, Select } from './views.jsx';
+import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
+import { Slider } from '../../../components/lab/PlotKit.jsx';
+import { c, Cross, Drawing, Label } from '../../../components/lab/SystemFigure.jsx';
+import { Link, Node, Note, tone } from '../parts.jsx';
+import { Bench, Result } from './bench.jsx';
 import { constructionState, startingAssertions } from './construction-model.js';
 
-const controls = [
-  ['pumpType', 'Add pump type'],
-  ['circulationSubclass', 'Add circulation-pump subclass'],
-  ['pumpSubclass', 'Add pump subclass'],
-  ['serial', 'Add serial literal'],
-];
+const classes = ['CirculationPump', 'Pump', 'Component'];
+const steps = [['circulationSubclass', 0], ['pumpSubclass', 1]];
 
-const traceNodes = [
-  { id: 'R-17', x: 160, y: 20 },
-  { id: 'Pump17', x: 64, y: 90 },
-  { id: 'RequirementsV1', label: 'Req. v1', x: 256, y: 90 },
-  { id: 'CirculationPump', label: 'Circ. pump', x: 64, y: 163 },
-];
+function RuleDrawing({ facts, derived, pass }) {
+  return <Drawing height={276} maxWidth={520} label={`Recorded type: ${facts.pumpType ? 'CirculationPump' : 'none'}. Derived types shown: ${derived.slice(0, pass).join(', ') || 'none'}.`}>
+    {width => {
+      const right = width - 74;
+      const pump = { kind: 'pump', label: 'Pump17', x: 48, y: 34, strong: true };
+      const kinds = classes.map((label, index) => ({ kind: 'class', label, x: right, y: 34 + index * 92, w: 140 }));
+      return <>
+        {facts.pumpType ? <Link from={pump} to={kinds[0]} label={width > 300 ? 'a' : undefined} tone={c.ink} /> : <Cross x={(48 + right) / 2 - 14} y={34} />}
+        {steps.map(([key, index]) => facts[key]
+          ? <Link key={key} from={kinds[index]} to={kinds[index + 1]} label={width > 400 ? 'subclass of' : undefined} anchor="end" at={[-16, 0]} tone={c.ink} />
+          : <g key={key}><path d={`M${right} ${52 + index * 92}v18M${right} ${90 + index * 92}v18`} stroke={c.axis} strokeWidth="1.8" strokeDasharray="3 4" /><Cross x={right} y={80 + index * 92} /></g>)}
+        {derived.map((type, index) => <Link key={type} from={pump} to={kinds[classes.indexOf(type)]} tone={index < pass ? tone.derived : c.axis} dash={index < pass ? '6 4' : '2 6'} width={index < pass ? 2.6 : 1.4} />)}
+        {kinds.map((node, index) => <Node key={node.label} {...node} strong={index === 0 ? facts.pumpType : derived.indexOf(node.label) >= 0 && derived.indexOf(node.label) < pass} />)}
+        <Node {...pump} />
+        {width <= 400 && <Note x={width - 6} y={262} anchor="end">↓ subclass of</Note>}
+        <path d="M6 240H32" stroke={c.ink} strokeWidth="2" /><Note x={40} y={245} anchor="start">recorded</Note>
+        <path d="M6 262H32" stroke={tone.derived} strokeWidth="2.6" strokeDasharray="6 4" /><Label x={40} y={267} anchor="start" size={13} tone={tone.derived}>derived</Label>
+      </>;
+    }}
+  </Drawing>;
+}
 
-const ruleNodes = [
-  { id: 'Pump17', x: 65, y: 25 },
-  { id: 'CirculationPump', label: 'Circ. pump', x: 255, y: 25 },
-  { id: 'Pump', x: 255, y: 95 },
-  { id: 'Component', x: 255, y: 165 },
-];
-
-const edgeLabels = { 'rdf:type': 'type', 'rdfs:subClassOf': 'subclass', concerns: 'concerns', cites: 'cites' };
-
-export default function ConstructionLab({ stage }) {
-  const rules = stage === 'rules' || stage === 'release';
-  const release = stage === 'release';
-  const [preset, setPreset] = useState('starting');
-  const [assertions, setAssertions] = useState(startingAssertions);
-  const [view, setView] = useState('asserted');
-  const [selected, setSelected] = useState('Pump17');
-  const model = constructionState(rules ? assertions : { ...assertions, circulationSubclass: false, pumpSubclass: false });
-  const shownDerived = view === 'closure' ? model.derived : [];
-  const rows = [
-    ...model.asserted.map(triple => [...triple, 'Asserted']),
-    ...shownDerived.map(triple => [...triple, 'Derived']),
-  ];
-  const relatedTriples = rows.filter(([subject, , object]) => subject === selected || object === selected).length;
-  const activeIds = new Set(rows.flatMap(([subject, , object]) => [subject, object]));
-  const nodes = (rules ? ruleNodes : traceNodes).map(node => ({ ...node, selected: node.id === selected, inactive: !activeIds.has(node.id) }));
-
-  function changePreset(value) {
-    setPreset(value);
-    setAssertions({ ...startingAssertions, serial: value === 'completed' });
-  }
-
-  return <div className="kg-lab">
-    <div className="kg-controls">
-      {release && <Select label="Graph preset" value={preset} onChange={changePreset}
-        choices={[['starting', 'Starting graph'], ['completed', 'Completed record'], ['custom', 'Custom selection', true]]} />}
-      {rules && <Select label="Graph view" value={view} onChange={setView}
-        choices={[['asserted', 'View asserted triples'], ['closure', 'View with RDFS subclass closure']]} />}
-      <Select label="Inspect entity" value={selected} onChange={setSelected}
-        choices={nodes.map(({ id }) => [id, id])} />
-    </div>
-    <fieldset className="kg-checks">
-      <legend>Assertions to include</legend>
-      {controls.slice(0, release ? 4 : rules ? 3 : 1).map(([key, label]) =>
-        <Checkbox key={key} label={label} checked={assertions[key]} onChange={checked => {
-          setPreset('custom');
-          setAssertions(previous => ({ ...previous, [key]: checked }));
-        }} />)}
-    </fieldset>
-    <Metrics items={rules ? [
-      ['Component rows in this view', model.assertedComponents + (view === 'closure' ? model.inferredComponents : 0)],
-      ['Derived types shown', shownDerived.length],
-      ...(release ? [['Serial violations', model.violations]] : []),
-    ] : [['Asserted triples', model.asserted.length]]} />
-    <div className="kg-comparison">
-      <LabGraph label={rules ? 'Pump17 classification graph' : 'Station statement graph'}
-        caption={rules
-          ? 'Solid arrows are asserted. Dashed arrows show derived types in the closure view. Dotted boxes have no statement in this view.'
-          : 'Solid arrows show recorded claims. The complete assertion ledger includes the measured and simulated branches.'}
-        nodes={nodes}
-        edges={rows.flatMap(([from, predicate, to, status]) => nodes.some(node => node.id === from) && nodes.some(node => node.id === to)
-          ? [{ from, to, text: edgeLabels[predicate], dashed: status === 'Derived' }] : [])}
-        height={190} />
-      <div className="kg-graph-content">
-        <p className="kg-note"><strong>{selected}</strong> occurs in {relatedTriples} {relatedTriples === 1 ? 'triple' : 'triples'} in this view.</p>
-        {release && <p className="kg-note" role="status">{model.violations
-          ? 'Pump17 · serialNumber · 0 values · minimum 1 · violation.'
-          : 'Pump17 · serialNumber · 1 string value · conforms to the serial shape.'}</p>}
-      </div>
-    </div>
-    <ExactTable title="Triple ledger" columns={['Subject', 'Predicate', 'Object', 'Status']}
-      rows={rows.map(row => [row.join('|'), ...row])} />
-    <p>{rules
-      ? 'This fixed replay applies only type propagation through subclass links. ' +
-        (release ? 'The explicit serial check always reads the asserted record. Use the Sources fixture to run a full validator.' : 'It starts from the asserted type and follows any supplied superclass links.')
-      : 'This fixed fixture shows readable short names. The lesson’s Turtle file declares the namespace used for identifiers.'}</p>
-  </div>;
+export default function ConstructionLab() {
+  const [facts, setFacts] = useState(startingAssertions);
+  const [passes, setPasses] = useState(0);
+  const model = constructionState(facts);
+  const derived = model.derived.map(([, , type]) => type);
+  const pass = Math.min(passes, derived.length);
+  const change = key => checked => setFacts(previous => ({ ...previous, [key]: checked }));
+  const component = Number(derived.slice(0, pass).includes('Component'));
+  return <Bench>
+    <PlotStage formula="which classes is Pump17 in?" status={`pass ${pass} of ${derived.length}`}>
+      <RuleDrawing facts={facts} derived={derived} pass={pass} />
+    </PlotStage>
+    <ControlGroup title="Facts and rule">
+      <ChipToggle label="Pump17 is a CirculationPump" checked={facts.pumpType} onChange={change('pumpType')} />
+      <ChipToggle label="CirculationPump is a subclass of Pump" checked={facts.circulationSubclass} onChange={change('circulationSubclass')} />
+      <ChipToggle label="Pump is a subclass of Component" checked={facts.pumpSubclass} onChange={change('pumpSubclass')} />
+      {derived.length > 0 && <Slider name="Passes of the rule" min={0} max={derived.length} value={pass} onChange={setPasses} />}
+    </ControlGroup>
+    <Result items={[['Recorded types of Pump17', Number(facts.pumpType)], ['Derived types shown', pass], ['Search for Component finds', component]]}>
+      {!facts.pumpType ? 'Without a first type there is nothing to start from. The subclass links alone say nothing about Pump17.'
+        : !facts.circulationSubclass ? 'The chain breaks at its first link. Pump17 stays a CirculationPump and nothing more.'
+          : pass === 0 ? 'Only the recorded type counts so far. The thin dotted lines show what the rule could add.'
+            : pass < derived.length ? 'The first pass adds Pump. The next one can start from that new type.'
+              : facts.pumpSubclass ? 'Two passes give two new types. Another pass would add nothing, so the closure is complete.'
+                : 'Pump follows, but no link leads from Pump to Component. The search for Component stays empty.'}
+    </Result>
+  </Bench>;
 }

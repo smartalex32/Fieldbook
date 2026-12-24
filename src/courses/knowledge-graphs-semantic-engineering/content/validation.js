@@ -8,15 +8,18 @@ export const validation = [
     minutes: 5,
     intro: true,
     prerequisites: ['open-world-assumptions', 'provenance-time'],
-    intuition: 'The archive can accept a draft pump record with no serial number. A field release needs enough information for the technician to identify the installed equipment.',
+    markdown: true,
+    figureAfter: 'Write the requirement as a check on a snapshot',
+    conceptFigures: { 'Specify the records and the rule': 'nothing-selected' },
+    intuition: 'Before a flight, a crew member ticks off a list. An empty box does not prove that something is broken. It means the plane does not leave yet.\n\nThe archive can accept a draft pump record with no serial number. A field release needs enough information for the technician to identify the installed equipment.',
     concepts: [
       {
         title: 'Write the requirement as a check on a snapshot',
-        text: 'A snapshot is the graph as supplied for a particular check or stored version. Validation checks whether a snapshot meets stated conditions. In this case the release asks for at least one serial value for Pump17. The check fails for an empty submitted list. It says what needs to be fixed for release and leaves the serial of the physical equipment unknown.',
+        text: 'A snapshot is the graph as supplied for a particular check or stored version. Validation checks whether a snapshot meets stated conditions.\n\nIn this case the release asks for at least one serial value for Pump17. The check fails for an empty submitted list. It says what needs to be fixed for release and leaves the serial of the physical equipment unknown.',
       },
       {
         title: 'Specify the records and the rule',
-        text: 'A focus node is the record being checked. A constraint is the condition it must satisfy. Specify how focus nodes are selected and which graph is checked. If a file supplies no matching focus nodes, a rule can be satisfied vacuously. For a release, count the selected records and test that expected equipment is actually covered.',
+        text: 'A focus node is the record being checked. A constraint is the condition it must satisfy. Specify how focus nodes are selected and which graph is checked.\n\nIf a file supplies no matching focus nodes, the rule passes because there was nothing to test. This is called passing vacuously. For a release, count the selected records and test that expected equipment is actually covered.',
       },
     ],
     questions: [],
@@ -30,19 +33,23 @@ export const validation = [
     minutes: 19,
     prerequisites: ['release-gate', 'rdf-triples'],
     markdown: true,
-    intuition: 'The release reviewer needs one concrete result that identifies the record and missing property. The graph file and release policy can be checked separately.',
+    lab: 'check-the-serial',
+    labPrompt: 'Try the four entries for the serial and read which condition fails. For Two strings, switch on Allow at most one serial. Then choose By class Pump and take the subclass link out of the file.',
+    figureAfter: 'Target a known node',
+    conceptFigures: { 'Count distinct values and check their types': 'four-serials', 'Read and preserve the validation report': 'report-points-back' },
+    intuition: 'A post office clerk holds a parcel form against a template: is there an address, and is it readable? The clerk names the box to fill in.\n\nThe release reviewer needs one concrete result that identifies the record and missing property. The graph file and release policy can be checked separately.',
     concepts: [
       {
         title: 'Target a known node',
-        text: 'Shapes Constraint Language (SHACL) checks a Resource Description Framework (RDF) data graph against conditions in a shapes graph. A node shape describes checks for its focus nodes. `sh:targetNode` explicitly selects Pump17. A property shape follows a path from that focus node. Here the path is `st:serialNumber`. A class target has its own rules for selecting instances, including subclass relationships present in the data graph. An explicit target keeps this exercise independent of how a Component query is answered.',
+        text: 'Shapes Constraint Language (SHACL) checks a Resource Description Framework (RDF) data graph against conditions in a shapes graph.\n\nA node shape describes checks for its focus nodes. `sh:targetNode` explicitly selects Pump17. A property shape follows a path from that focus node. Here the path is `st:serialNumber`.\n\nA class target has its own rules for selecting instances, including subclass relationships present in the data graph. An explicit target keeps this exercise independent of how a Component query is answered.',
       },
       {
         title: 'Count distinct values and check their types',
-        text: '`sh:minCount 1` requires at least one value. `sh:datatype xsd:string` requires each present value to be a string in the XML Schema datatype vocabulary. These are separate checks. A missing value fails the count condition. An integer can meet the count and still fail the datatype condition. Add a maximum count if one value is the policy. A closed shape using `sh:closed` can also reject undeclared predicates, with explicit exceptions if appropriate. Missing-value checks work with ordinary open shapes.',
+        text: '`sh:minCount 1` requires at least one value. `sh:datatype xsd:string` requires each present value to be a string in the XML Schema datatype vocabulary. These are separate checks.\n\nA missing value fails the count condition. An integer can meet the count and still fail the datatype condition.\n\nAdd a maximum count if one value is the policy. A closed shape using `sh:closed` can also reject undeclared predicates, with explicit exceptions if appropriate. Missing-value checks work with ordinary open shapes.',
       },
       {
         title: 'Read and preserve the validation report',
-        text: 'A report records conformance and any results. Read the focus node, path and constraint component to find the cause. Keep the data and shapes versions with the report. Fill the missing value from an authoritative source and validate again. Conformance in this exercise covers the stated serial conditions. The result gives no independent evidence that a string correctly identifies the installed pump.',
+        text: 'A report records conformance and any results. Read the focus node, path and constraint component to find the cause.\n\nKeep the data and shapes versions with the report. Fill the missing value from an authoritative source and validate again. Conformance in this exercise covers the stated serial conditions. The result gives no independent evidence that a string correctly identifies the installed pump.',
       },
     ],
     examples: [{
@@ -70,30 +77,30 @@ Apply the shape to a snapshot with no serial. The report has one result for Pump
   },
   {
     id: 'compare-three-views',
-    illustration: true,
     figureAfter: 'Explain the effect of one changed premise',
-    lab: 'construct-and-check',
-    labOptions: { stage: 'release' },
-    labPrompt: 'Show the subclass closure, remove its last edge and add the serial literal. Watch which controls change the type and which change the serial report.',
+    lab: 'three-results',
+    conceptFigures: { 'Write each tool’s question down': 'three-questions', 'Keep an evidence ledger': 'claim-against-source' },
+    labPrompt: 'Clear Pump is a subclass of Component and see which of the three results changes. Put it back, then add the serial and look again.',
+    labModelNote: 'The query row stays at 0 in every state, because none of these facts says directly that Pump17 is a Component.',
     title: 'Read query, inference and validation results together',
     summary: 'Investigate three results about one equipment record without confusing their inputs or claims.',
     outcome: 'Distinguish a stored-only query result, a derived type and a release validation report.',
     minutes: 15,
     prerequisites: ['shacl-validation', 'rdfs-inference', 'sparql-queries'],
     markdown: true,
-    intuition: 'The type query has no Component row, a classifier calls Pump17 a component, and the release report flags a missing serial. The three tools can all be behaving as designed.',
+    intuition: 'Ask a librarian “Is this book on the shelf?”, “Does it count as non-fiction under our rules?” and “Is its card filled in?” You get three answers about one book, and all can be right.\n\nThe type query has no Component row, a classifier calls Pump17 a component, and the release report flags a missing serial. The three tools can all be behaving as designed.',
     concepts: [
       {
         title: 'Write each tool’s question down',
-        text: 'SPARQL (SPARQL Protocol and RDF Query Language) can match the asserted statements in a Resource Description Framework (RDF) graph. An entailment check asks what follows from those facts under selected rules. Shapes Constraint Language (SHACL) asks whether focus nodes satisfy the stated conditions on the supplied graph. Write the snapshot, rules and focus policy alongside the results. To expose an inference in a query, supply a view with the inferred facts or express the required path.',
+        text: 'SPARQL (SPARQL Protocol and RDF Query Language) can match the asserted statements in a Resource Description Framework (RDF) graph. An entailment check asks what follows from those facts under selected rules.\n\nShapes Constraint Language (SHACL) asks whether focus nodes satisfy the stated conditions on the supplied graph.\n\nWrite the snapshot, rules and focus policy alongside the results. To expose an inference in a query, supply a view with the inferred facts or express the required path.',
       },
       {
         title: 'Explain the effect of one changed premise',
-        text: 'Remove Pump → Component and rerun the educational subclass rules. Pump17 still belongs to CirculationPump and Pump. The Component answer disappears because the only route to Component is gone. The explicit SHACL target still checks Pump17. Add a conforming serial and the release rule passes, while the asserted type query still has zero Component rows.',
+        text: 'Remove Pump → Component and rerun the subclass rule from the earlier lesson. Pump17 still belongs to CirculationPump and Pump. The Component answer disappears because the only route to Component is gone.\n\nThe explicit SHACL target still checks Pump17. Add a conforming serial and the release rule passes, while the asserted type query still has zero Component rows.',
       },
       {
         title: 'Keep an evidence ledger',
-        text: 'Store the matched row, inferred statement and validation result with the inputs that produced each one. Check downstream uses separately. A report may be well linked and a graph may conform to the serial rule. A draft answer quoting the wrong amount would still fail a claim-support check. That check compares the answer with retrieved source evidence.',
+        text: 'Store the matched row, inferred statement and validation result with the inputs that produced each one.\n\nCheck downstream uses separately. A report may be well linked and a graph may conform to the serial rule. A draft answer quoting the wrong amount would still fail a claim-support check. That check compares the answer with retrieved source evidence.',
       },
     ],
     examples: [{

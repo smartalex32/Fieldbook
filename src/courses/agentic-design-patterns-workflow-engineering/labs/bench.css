@@ -1,0 +1,28 @@
+.agent-lab .lab-segmented button,
+.agent-lab .lab-chip-toggle,
+.agent-lab .button {
+  min-block-size: 2.75rem;
+}
+
+/* Controls keep their own height and share a bottom line. A choice between named options gets its own row. */
+.agent-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.agent-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.agent-lab .lab-control-group-body > .lab-chip-toggle {
+  max-inline-size: 22rem;
+}
+
+.agent-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.agent-lab .lab-segmented {
+  justify-self: start;
+}

@@ -62,6 +62,6 @@ export default function TaskLab() {
       {retried ? `${name} runs again${count('rerun') > 1 ? ', followed by the tasks that were waiting for it' : ''}. The finished tasks are left alone.`
         : count('held') ? `${name} failed. Only the tasks that depend on it have to wait. The others finish as usual.` : `${name} failed, and nothing else depends on it.`}
     </Result>
-    <p>Follow the arrows downwards from the failed task to find everything it holds back.</p>
+    <p className="lab-caption">Follow the arrows downwards from the failed task to find everything it holds back.</p>
   </Bench>;
 }

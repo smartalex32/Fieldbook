@@ -71,6 +71,6 @@ export default function AttentionLab() {
         : position === 1 ? 'The first word can only read itself, so its value passes through unchanged.'
           : `“${words[position - 1]}” mixes the values of ${position} words. Later words get no share.`}
     </Result>
-    <p>One head with the fixed scores 0, ln 3 and ln 4. In a real model every row has its own scores.</p>
+    <p className="lab-caption">One head with the fixed scores 0, ln 3 and ln 4. In a real model every row has its own scores.</p>
   </Bench>;
 }

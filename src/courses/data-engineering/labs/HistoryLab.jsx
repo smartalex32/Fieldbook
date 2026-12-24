@@ -58,6 +58,6 @@ export default function HistoryLab() {
         : wrong ? `The count is right, but ${wrong === 1 ? 'a reading' : 'two readings'} made before the move now ${wrong === 1 ? 'claims' : 'claim'} to come from West.`
           : method === 'keep' ? 'Each reading finds the one site that was valid at its time.' : 'This only works because every reading of A was made at or after the move.'}
     </Result>
-    <p>The mean of the three readings is 294 K. A row is valid from its start time up to, but not including, its end time.</p>
+    <p className="lab-caption">The mean of the three readings is 294 K. A row is valid from its start time up to, but not including, its end time.</p>
   </Bench>;
 }

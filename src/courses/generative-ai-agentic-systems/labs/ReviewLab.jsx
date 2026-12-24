@@ -76,6 +76,6 @@ export default function ReviewLab() {
       <Slider name="Deadline for the workers" min={2} max={14} value={deadline} format={value => value + ' min'} onChange={setDeadline} />
     </ControlGroup>
     <Result items={[['Time until the result', join.elapsed + ' min'], ['Work paid for', join.work + ' min'], ['Workers finished', Number(join.first.done) + Number(join.second.done) + ' of 2']]}>{reasons[join.outcome]}</Result>
-    <p>Worker A looks up the interval, worker B the current revision. The check takes 2 minutes and compares sources. All times are invented.</p>
+    <p className="lab-caption">Worker A looks up the interval, worker B the current revision. The check takes 2 minutes and compares sources. All times are invented.</p>
   </Bench>;
 }

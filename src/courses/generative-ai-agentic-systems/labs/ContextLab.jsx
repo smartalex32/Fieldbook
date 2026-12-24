@@ -53,6 +53,6 @@ export default function ContextLab() {
       {overage ? 'The request is too long before a single excerpt is added. Shorten the history or the answer.'
         : whole ? `There is room for ${whole} whole ${whole === 1 ? 'excerpt' : 'excerpts'} of the manual.` : 'The request fits, but the answer would have no manual excerpt to rely on.'}
     </Result>
-    <p>The rules and the question take a fixed 384 tokens. Each excerpt is 512 tokens long.</p>
+    <p className="lab-caption">The rules and the question take a fixed 384 tokens. Each excerpt is 512 tokens long.</p>
   </Bench>;
 }

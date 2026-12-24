@@ -78,6 +78,6 @@ export default function ToolLab() {
       {scenario === 'approval' && <ChipToggle label="Approval matches proposal" checked={approved} onChange={setApproved} />}
     </ControlGroup>
     <Result items={[['Final state', status], ['Attempts charged', attempts], ['Events saved', events.length]]}>{explanations[status]}</Result>
-    <p>The timeout and the decisions are fixed. The run saves its state after the timeout, restarts and carries on from what was saved.</p>
+    <p className="lab-caption">The timeout and the decisions are fixed. The run saves its state after the timeout, restarts and carries on from what was saved.</p>
   </Bench>;
 }

@@ -70,6 +70,6 @@ export default function TimelineLab() {
         : late ? `The window ends at ${windowEnd} s and the watermark is already at ${watermarkText}. The reading goes to correction.`
           : `The watermark is at ${watermarkText} and has not reached the end of the window at ${windowEnd} s. The reading counts.`}
     </Result>
-    <p>A window closes when the watermark reaches or passes its end. The number beside “open” or “closed” counts the accepted readings. A watermark below 0 s lies beyond the left edge, shown by a small arrow.</p>
+    <p className="lab-caption">A window closes when the watermark reaches or passes its end. The number beside “open” or “closed” counts the accepted readings. A watermark below 0 s lies beyond the left edge, shown by a small arrow.</p>
   </Bench>;
 }

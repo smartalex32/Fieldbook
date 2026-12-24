@@ -84,6 +84,6 @@ export default function ReplyLab() {
       {badFormat && <Segmented label="Retries left" value={retries} onChange={setRetries} options={[['1', 'One'], ['0', 'None']]} />}
     </ControlGroup>
     <Result items={[['Right form', result.fields && result.failedAt !== 2 ? 'Yes' : 'No'], ['Safe to show', passed ? 'Yes' : 'No'], ['Next action', result.outcome]]}>{reasons[replyId]}</Result>
-    <p>Only record CAL-17 in revision 2 matters here. The last check compares just the number of days. A real check also has to compare the place, the conditions and the meaning.</p>
+    <p className="lab-caption">Only record CAL-17 in revision 2 matters here. The last check compares just the number of days. A real check also has to compare the place, the conditions and the meaning.</p>
   </Bench>;
 }

@@ -65,6 +65,6 @@ export default function TokenLab() {
         : count < letters ? 'The vocabulary holds whole pieces of this text, so there are fewer tokens than characters.'
           : 'The text is spelled in bytes. Some characters need more than one.'}
     </Result>
-    <p>The tiny vocabulary knows only “CAL-17”, “café” and a space. Everything else is spelled in bytes.</p>
+    <p className="lab-caption">The tiny vocabulary knows only “CAL-17”, “café” and a space. Everything else is spelled in bytes.</p>
   </Bench>;
 }

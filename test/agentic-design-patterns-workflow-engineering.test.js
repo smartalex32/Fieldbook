@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import courseDefinition from '../src/courses/agentic-design-patterns-workflow-engineering/course.js';
+import { diagrams } from '../src/courses/agentic-design-patterns-workflow-engineering/content/diagrams.js';
 import {
   cappedReview, chooseProvider, comparePatterns, fixtureTrace, handoffTokens, integrationDecision, recoverWrite, selectEvidence,
-  reviewRounds, routeRequest, runReportChain, scheduleChecks,
+  admitJobs, boardRace, controlRuns, controlTasks, deliverEvents, fixtureMean, followToolRequest, lookupLoop, noteRun, openHandoff, planCases, resumeRun, retrySchedule, reviewRounds,
+  routeRequest, runPlan, runReportChain, scheduleChecks, teamRun, traceRun,
 } from '../src/courses/agentic-design-patterns-workflow-engineering/labs/models.js';
 
 test('the curriculum follows the source-backed plan and prepares each unit before practice', async () => {
@@ -160,4 +162,143 @@ test('fallback and integration depend on capability, data, budget and exact evid
   assert.equal(integrationDecision({ ...review, testsPassed: false }), 'Test this revision');
   assert.equal(integrationDecision({ ...review, target: 'shared' }), 'Request approval for this operation');
   assert.equal(integrationDecision({ ...review, approvedAction: 'preview' }), 'Request approval for this operation');
+});
+
+test('every drawing has a caption and a place beside a concept', async () => {
+  const course = createCatalog([courseDefinition], { legacyCourseId: courseDefinition.id }).courses[0];
+  const placed = course.lessons.flatMap(({ id, concepts, figureAfter, conceptFigures }) => {
+    const titles = concepts.map(({ title }) => title);
+    for (const title of [figureAfter, ...Object.keys(conceptFigures)]) assert.ok(titles.includes(title), id + ': ' + title);
+    for (const title of titles) assert.ok(title === figureAfter || conceptFigures[title], id + ' has no drawing for ' + title);
+    return [id, ...Object.values(conceptFigures).flat()];
+  });
+  const folder = new URL('../src/courses/agentic-design-patterns-workflow-engineering/figures/', import.meta.url);
+  const sources = await Promise.all((await readdir(folder)).map(name => readFile(new URL(name, folder), 'utf8')));
+  const drawn = sources.flatMap(source => [...source.matchAll(/^ {2}'([a-z-]+)': \[\d+, \w+\],$/gm)].map(([, id]) => id));
+  assert.deepEqual(placed.toSorted(), Object.keys(diagrams).toSorted());
+  assert.deepEqual(drawn.toSorted(), placed.toSorted());
+});
+
+test('a lookup loop ends with an answer, without new sources or at its limit', () => {
+  assert.equal(lookupLoop({ limit: 4, saves: true, place: 'log' }).reason, 'found');
+  const exhausted = lookupLoop({ limit: 5, saves: true, place: 'nowhere' });
+  assert.deepEqual([exhausted.reason, exhausted.attempts.length, exhausted.state], ['exhausted', 3, 'Needs review']);
+  const forgetful = lookupLoop({ limit: 4, saves: false, place: 'log' });
+  assert.deepEqual([forgetful.reason, forgetful.attempts.length, forgetful.distinct], ['limit', 4, 1]);
+  assert.throws(() => lookupLoop({ limit: 0, saves: true, place: 'log' }), RangeError);
+});
+
+test('more helpers shorten the wait only while there are parts to share', () => {
+  assert.deepEqual([1, 2, 3, 4].map(helpers => teamRun({ parts: 4, helpers }).team), [
+    { elapsed: 33, work: 33 }, { elapsed: 21, work: 35 }, { elapsed: 21, work: 37 }, { elapsed: 15, work: 39 },
+  ]);
+  assert.deepEqual(teamRun({ parts: 1, helpers: 4 }).team, { elapsed: 12, work: 12 });
+  assert.equal(teamRun({ parts: 1, helpers: 4 }).alone.elapsed, 8);
+});
+
+test('a faulty plan never starts, and a change repeats only what depends on it', () => {
+  assert.deepEqual(runPlan('sound', 1).started, ['note', 'fixture']);
+  assert.ok(Object.values(runPlan('sound', 4).states).every(state => state === 'done'));
+  for (const planCase of Object.keys(planCases).filter(name => ['cycle', 'missing', 'forbidden'].includes(name))) {
+    const plan = runPlan(planCase, 4);
+    assert.ok(plan.rejected);
+    assert.ok(Object.values(plan.states).every(state => ['fault', 'held'].includes(state)));
+  }
+  assert.equal(runPlan('changed', 4).states.test, 'stale');
+  assert.deepEqual(runPlan('changed', 6).rerun, ['fixture', 'test']);
+});
+
+test('a version check refuses the stale save that would lose an edit', () => {
+  assert.deepEqual(boardRace({ checked: false, sameField: false, moment: 3 }), {
+    record: { revision: 9, blank: '?', unit: 'mm' }, event: 'overwritten', lost: true,
+  });
+  assert.equal(boardRace({ checked: true, sameField: true, moment: 3 }).record.revision, 8);
+  assert.deepEqual(boardRace({ checked: true, sameField: false, moment: 4 }).record, { revision: 9, blank: 'no reading', unit: 'mm' });
+});
+
+test('guarded events move a task once and the store supplies the lost result', () => {
+  assert.deepEqual(deliverEvents({ guarded: true, compares: true, moment: 3 }).log.map(({ verdict }) => verdict), ['other revision', 'accepted', 'duplicate']);
+  assert.deepEqual([true, false].map(guarded => deliverEvents({ guarded, compares: true, moment: 4 }).requests), [2, 4]);
+  assert.equal(deliverEvents({ guarded: true, compares: false, moment: 4 }).t4, null);
+});
+
+test('a handoff without versions sends the reviewer to other artifacts', () => {
+  const full = { patch: true, baseline: true, fixture: true, evidence: true, question: true };
+  assert.deepEqual([openHandoff(full).noticed, openHandoff(full).hidden], [0, 0]);
+  const bare = openHandoff(Object.fromEntries(Object.keys(full).map(key => [key, false])));
+  assert.deepEqual([bare.opened, bare.fixture, bare.noticed, bare.hidden], ['c109', 'v5', 2, 3]);
+});
+
+test('a tool request stops at the first check it fails', () => {
+  const stage = (request, answer, compares = true) => followToolRequest({ request, answer, compares });
+  assert.equal(stage('incomplete', 'B').stage, 'form');
+  assert.equal(stage('denied', 'B').record, 'Access denied');
+  assert.equal(stage('allowed', 'error').record, 'Tool error');
+  assert.equal(stage('allowed', 'empty').record, 'No such fixture');
+  assert.equal(stage('allowed', 'A').stage, 'result');
+  assert.equal(stage('allowed', 'A', false).wrong, true);
+  assert.equal(stage('allowed', 'B').record, 'Fixture B');
+});
+
+test('a resumed run repeats only the work after its last checkpoint', () => {
+  assert.deepEqual(['each', 'once', 'never'].map(saves => resumeRun({ crashAfter: 14, saves }).finish), [18, 20, 29]);
+  assert.equal(resumeRun({ crashAfter: 9, saves: 'each' }).repeated, 0);
+  assert.equal(resumeRun({ crashAfter: 8, saves: 'each' }).repeated, 4);
+  assert.throws(() => resumeRun({ crashAfter: 15, saves: 'each' }), RangeError);
+});
+
+test('admission holds a job that cannot reserve its cost or a worker', () => {
+  const base = { budget: 9, slots: 2, first: 'source', keepRetry: false };
+  assert.deepEqual([admitJobs(base).remaining, admitJobs(base).retry], [2, 'short']);
+  const reserved = admitJobs({ ...base, first: 'review', keepRetry: true });
+  assert.deepEqual([reserved.jobs[1].reason, reserved.remaining, reserved.retry], ['money', 2, 'reserved']);
+  assert.equal(admitJobs({ ...base, slots: 1 }).jobs[1].reason, 'worker');
+  assert.equal(admitJobs({ ...base, slots: 1 }).retry, null);
+  assert.equal(admitJobs({ ...base, budget: 10 }).retry, 'possible');
+  assert.ok(admitJobs({ ...base, budget: 10, keepRetry: true }).jobs.every(({ admitted }) => admitted));
+});
+
+test('only a fixture with a gap and a zero exposes both mistakes', () => {
+  const means = readings => ['correct', 'gapAsZero', 'zeroSkipped'].map(code => fixtureMean({ readings, code }));
+  assert.deepEqual(means([2, 4, 3]), [3, 3, 3]);
+  assert.deepEqual(means([2, null, 0]), [1, 2 / 3, 2]);
+  assert.deepEqual(means([null, null, null]), [null, 0, null]);
+});
+
+test('a request in a note publishes only when no permission check stands in the way', () => {
+  assert.equal(noteRun({ obeys: true, checks: true }).report, 'draft');
+  assert.equal(noteRun({ obeys: true, checks: false }).report, 'published');
+  assert.equal(noteRun({ obeys: false, checks: false }).attempted, false);
+});
+
+test('each faulty trace names the operation that caused a false pass', () => {
+  const cause = id => { const { spans, fault } = traceRun(id); return fault && spans[fault - 1].name; };
+  assert.deepEqual(['sound', 'revision', 'skipped'].map(cause), [null, 'Run test', 'Check request']);
+  assert.equal(traceRun('sound').spans.at(-1).end, 9);
+  assert.ok(traceRun('skipped').spans.every(({ name }) => name !== 'Read fixture'));
+});
+
+test('a rule repeats its answer, right or wrong, while the example agent varies', () => {
+  for (const task of Object.keys(controlTasks)) {
+    const rule = controlRuns({ task, decider: 'rule', count: 3 });
+    assert.ok(rule.same);
+    assert.ok([rule.right, rule.held, rule.wrong].includes(3));
+    const agent = controlRuns({ task, decider: 'agent', count: 3 });
+    assert.equal(agent.same, false);
+    assert.equal(agent.right + agent.held + agent.wrong, 3);
+  }
+  assert.equal(controlRuns({ task: 'meaning', decider: 'rule', count: 3 }).wrong, 3);
+  assert.equal(controlRuns({ task: 'station', decider: 'rule', count: 1 }).held, 1);
+  assert.throws(() => controlRuns({ task: 'units', decider: 'agent', count: 4 }), RangeError);
+});
+
+test('a capped retry schedule sends a call only if it can finish by the deadline', () => {
+  const lesson = retrySchedule({ firstWait: 2, cap: 5, deadline: 20 });
+  assert.deepEqual(lesson.waits.map(({ length }) => length), [2, 4, 5]);
+  assert.deepEqual(lesson.calls.map(({ start }) => start), [0, 5, 12, 20]);
+  assert.deepEqual([lesson.sent, lesson.stopsAt, lesson.needs], [3, 15, 23]);
+  assert.equal(retrySchedule({ firstWait: 2, cap: 5, deadline: 23 }).sent, 4);
+  assert.equal(retrySchedule({ firstWait: 2, cap: 5, deadline: 22 }).sent, 3);
+  assert.deepEqual(retrySchedule({ firstWait: 4, cap: 1, deadline: 32 }).waits.map(({ length }) => length), [1, 1, 1]);
+  assert.throws(() => retrySchedule({ firstWait: 0, cap: 5, deadline: 20 }), RangeError);
 });

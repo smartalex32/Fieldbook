@@ -67,6 +67,6 @@ export default function SchemaLab() {
         'Missing reader field with no default': 'The reader needs a quality value, the old record has none and there is no default.',
       }[result]}
     </Result>
-    <p>V2 adds one text field, quality. The other three fields are the same in both versions.</p>
+    <p className="lab-caption">V2 adds one text field, quality. The other three fields are the same in both versions.</p>
   </Bench>;
 }
