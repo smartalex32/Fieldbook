@@ -56,7 +56,7 @@ export default function BanditLab() {
                   <Label x={x} y={172} size={13} halo="none">{names[index]}</Label>
                 </g>;
               })}
-              <Label x={12} y={16} anchor="start" size={13} tone={c.muted}>chance in % after the try, dashed: before</Label>
+              <Label x={12} y={16} anchor="start" size={13} tone={c.muted}>chance now (%), dashed: before</Label>
               <Label x={12} y={204} anchor="start" size={13} tone={c.muted}>pay of this try</Label>
               <Wire d={`M20 234H${width - 20}`} />{[-5, 0, 5, 10].map(value => <g key={value}><Wire d={`M${pay(value)} 229V239`} /><Label x={pay(value)} y={256} size={13} mono tone={c.muted}>{fixed(value, 0)}</Label></g>)}
               {Math.abs(pay(reward) - pay(baseline)) > 14 && <Arrow x1={pay(baseline)} y1={234} x2={pay(reward) - Math.sign(reward - baseline) * 7} y2={234} color={tone.model} width={3.4} />}

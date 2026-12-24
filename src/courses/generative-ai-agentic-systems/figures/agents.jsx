@@ -43,7 +43,7 @@ function RouteTheQuestion() {
     <Cell x={300} y={30} w={92} h={30} tone={tone.evidence} strong>the record</Cell>
     <Label x={8} y={20} anchor="start" size={13} tone={c.muted}>an exact code</Label>
     <path d="M8 78H392" stroke={c.line} />
-    <Label x={8} y={98} anchor="start" size={13} tone={c.muted}>a question in words: “How often should we check the bench?”</Label>
+    <Label x={8} y={98} anchor="start" size={13} tone={c.muted}>a question: “How often should we check the bench?”</Label>
     {[['search', 8, 68, tone.app], ['draft', 104, 62, tone.model], ['check', 194, 62, tone.app]].map(([name, x, w, colour]) => <g key={name}>
       {step(x, 110, w, name, colour)}<Arrow x1={x + w + 4} y1={125} x2={x + w + 25} y2={125} color={c.muted} />
     </g>)}

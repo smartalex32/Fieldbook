@@ -151,7 +151,7 @@ function StretchAndDrop() {
     <Label x={284} y={60} size={13} mono>1</Label>
     <Label x={272} y={24} size={13} tone={c.muted}>after the table acts on them</Label>
     <Arrow x1={272} y1={112} x2={272} y2={144} color={c.axis} />
-    <Label x={286} y={134} anchor="start" size={13} tone={c.muted}>keep one direction</Label>
+    <Label x={258} y={134} anchor="end" size={13} tone={c.muted}>keep one direction</Label>
     <ellipse cx="272" cy="180" rx={3 * unit} ry={unit} fill="none" stroke={c.axis} strokeDasharray="4 4" />
     <Wire d={`M${272 - 3 * unit} 180H${272 + 3 * unit}`} tone={tone.model} width={4} />
     <Arrow x1={272} y1={180} x2={272} y2={180 - unit} color={tone.error} width={2.6} />
