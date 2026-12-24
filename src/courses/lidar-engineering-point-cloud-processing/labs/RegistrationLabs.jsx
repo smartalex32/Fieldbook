@@ -1,110 +1,57 @@
-import React, { useMemo, useState } from 'react';
-import { Axes, Metrics } from '../../../components/lab/PlotKit.jsx';
-import { Choice, Controls, DataTable, Lab, Mark, Range, Trace, metres, muted, noise, primary, secondary } from './LabParts.jsx';
-import { applyPose, icpProblem, icpScenes, loopDrift, poseError, runIcp } from './registration-models.js';
+import React, { useState } from 'react';
+import { c, ControlGroup, Curve, Dots, Drawing, evenScale, FigurePlot, inUnit, Key, Lab, Legend, Metrics, PlotStage, Select, show, Slider, StagePair, tone } from './LabParts.jsx';
+import { applyPose, icpProblem, loopDrift, poseError, runIcp } from './registration-models.js';
 
-const names = Object.fromEntries(Object.entries(icpScenes).map(([key, value]) => [key, value.name]));
+const places = [['corner', 'Walls that meet in a corner'], ['corridor', 'Two parallel walls'], ['embankment', 'Bank with six stray points']];
+const methods = [['point', 'Point to point'], ['trimmed', 'Point to point, closest 80%'], ['plane', 'Point to plane']];
 
-export function IcpLab({ initialScene = 'corner', initialMethod = 'point', initialShift = 1 }) {
-  const [scene, setScene] = useState(initialScene);
-  const [yaw, setYaw] = useState(15);
-  const [shift, setShift] = useState(initialShift);
+export function IcpLab({ initialScene = 'corner', initialMethod = 'point', initialShift = 0.6, initialTurn = -8 }) {
+  const [place, setPlace] = useState(initialScene);
   const [method, setMethod] = useState(initialMethod);
-  const [gate, setGate] = useState(3);
-  const [iteration, setIteration] = useState(initialScene === 'corridor' ? 20 : 0);
-  const { source, target, truth } = useMemo(() => icpProblem(scene, yaw, shift), [scene, yaw, shift]);
-  const history = useMemo(() => runIcp({ source, target, method, maxDistance: gate }), [source, target, method, gate]);
-  const current = history[Math.min(iteration, history.length - 1)];
-  const moved = applyPose(source, current.pose);
-  const error = poseError(current.pose, truth);
-  const livePairs = new Set(current.pairs.map(pair => pair.sourceIndex));
-  const bound = Math.max(8, Math.ceil(Math.max(...[...moved, ...target].flatMap(([x, y]) => [Math.abs(x - 4), Math.abs(y - 2)]))));
-  const maxError = Math.max(0.2, Math.ceil(Math.max(...history.map(row => row.rmse ?? 0)) * 10) / 10);
-  const valid = history.filter(row => row.rmse !== null);
-  const iterationText = current.iteration === iteration ? String(iteration) : iteration + ' (last result ' + current.iteration + ')';
-  return <Lab frame="Local east/north plan view in metres · fixed target defines the reference"
-    note="Two-dimensional rigid fit with deterministic noise and at most 20 iterations. Trimming keeps about 80% of gated pairs. Point-to-plane uses a damped small-motion fit to limit steps driven by noisy normals. The chart shows straight-line gaps between pairs. The plane residual measures only the component across the wall.">
-    <Controls>
-      <Choice label="Scene geometry" value={scene} set={setScene} options={names} />
-      <Choice label="Fit method" value={method} set={setMethod} options={{ point: 'Point-to-point', trimmed: 'Point-to-point, 20% trim', plane: 'Point-to-plane' }} />
-      <Range label="Initial source yaw" value={yaw} set={setYaw} min={-45} max={45} step={5} unit="°" />
-      <Range label="Initial source shift" value={shift} set={setShift} min={-3} max={3} step={0.5} unit="m" />
-      <Range label="Maximum pair distance" value={gate} set={setGate} min={0.05} max={5} step={0.05} unit="m" />
-      <Range label="Inspect iteration" value={iteration} set={setIteration} min={0} max={20} />
-    </Controls>
-    <div className="lidar-buttons">
-      <button type="button" className="button" disabled={iteration === 0}
-        onClick={() => setIteration(Math.max(0, current.iteration - 1))}>Previous iteration</button>
-      <button type="button" className="button" disabled={current.iteration === history.length - 1}
-        onClick={() => setIteration(current.iteration + 1)}>Next iteration</button>
-    </div>
-    <Axes square label="Target rings, source diamonds, dashed pairs and rejected crosses"
-      xLabel="East (m)" yLabel="North (m)" xDomain={[4 - bound, 4 + bound]} yDomain={[2 - bound, 2 + bound]}
-      xTicks={[4 - bound, 4, 4 + bound]} yTicks={[2 - bound, 2, 2 + bound]}>
-      {(x, y) => <>
-        {current.pairs.map(({ point, index, sourceIndex }) => <line key={sourceIndex}
-          x1={x(point[0])} y1={y(point[1])} x2={x(target[index][0])} y2={y(target[index][1])}
-          stroke={muted} strokeDasharray="3 3" />)}
-        {target.map(([a, b], i) => <Mark key={i} x={x(a)} y={y(b)} tone={secondary} size={2.3} open />)}
-        {moved.map(([a, b], i) => <Mark key={i} x={x(a)} y={y(b)} tone={livePairs.has(i) ? primary : noise}
-          shape={livePairs.has(i) ? 'diamond' : 'cross'} size={2.5} />)}
-      </>}
-    </Axes>
-    <Axes responsive label="Inlier pair RMSE by iteration and selected iteration"
-      xLabel="Iteration" yLabel="Pair RMSE (m)" xDomain={[0, 20]} yDomain={[0, maxError]}
-      xTicks={[0, 5, 10, 15, 20]} yTicks={[0, Number((maxError / 2).toFixed(2)), maxError]}>
-      {(x, y, top, bottom) => <>
-        <Trace values={valid.map(entry => [entry.iteration, entry.rmse])} x={x} y={y} />
-        <line x1={x(current.iteration)} x2={x(current.iteration)} y1={top} y2={bottom} stroke={muted} strokeDasharray="3 4" />
-        {current.rmse !== null && <Mark x={x(current.iteration)} y={y(current.rmse)} shape="diamond" tone={secondary} />}
-      </>}
-    </Axes>
-    <Metrics items={[
-      ['Iteration', iterationText], ['Pair RMSE', current.rmse === null ? 'No inlier pairs' : metres(current.rmse)],
-      ...(method === 'plane' ? [['Point-to-plane RMSE', current.planeRmse === null ? 'No inlier pairs' : metres(current.planeRmse)]] : []),
-      ['Matched / rejected', current.used + ' / ' + current.rejected],
-      ['Estimated translation', current.pose.tx.toFixed(2) + ', ' + current.pose.ty.toFixed(2) + ' m'],
-      ['Estimated yaw', (current.pose.theta * 180 / Math.PI).toFixed(1) + '°'],
-      ['Shift error against truth', metres(error.shift)], ['Yaw error against truth', error.angleDeg.toFixed(1) + '°'], ['Status', current.status],
-    ]} />
-    <DataTable title="Inspect iteration convergence log" headers={['Iteration', 'RMSE (m)', 'East shift (m)', 'North shift (m)', 'Yaw (°)', 'Pairs', 'Status']}
-      rows={history.map(row => [row.iteration, row.rmse === null ? 'No inliers' : row.rmse.toFixed(4), row.pose.tx.toFixed(3),
-        row.pose.ty.toFixed(3), (row.pose.theta * 180 / Math.PI).toFixed(2), row.used, row.status])} />
+  const [turn, setTurn] = useState(initialTurn);
+  const [shift, setShift] = useState(initialShift);
+  const [round, setRound] = useState(0);
+  const problem = icpProblem(place, turn, shift);
+  const history = runIcp({ ...problem, method });
+  const last = history.length - 1;
+  const now = history[Math.min(round, last)];
+  const moved = applyPose(problem.source, now.pose);
+  const off = poseError(now.pose, problem.truth);
+  const top = Math.max(0.5, Math.ceil(Math.max(...history.map(step => step.rmse)) * 2) / 2);
+  const good = off.shift < 0.1 && Math.abs(off.angleDeg) < 1;
+  return <Lab caption="Each hollow point is joined to its nearest fixed point. The program sees only those gaps. It moves the scan to shrink them, then pairs again. The last two figures compare the result with the true position, which a real survey would need check points to know.">
+    <StagePair>
+      <PlotStage formula={round === 0 ? 'At the start' : `After ${now.iteration} ${now.iteration === 1 ? 'round' : 'rounds'}`} status={now.iteration < last ? 'still moving' : now.status === 'Iteration limit' ? 'stopped at the limit of 20 rounds' : 'stopped: the gaps hardly change'}><Drawing height={252} maxWidth={440} label={`Two scans after ${now.iteration} rounds. The typical gap is ${show(now.rmse, 2)} metres.`}>{width => { const all = [...problem.target, ...problem.source, ...moved]; const [xs, ys] = [0, 1].map(k => all.map(p => p[k])); const [x, y] = evenScale({ x: 14, y: 14, w: width - 28, h: 226 }, [Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]); const at = ([a, b]) => [x(a), y(b)]; return <>
+        {now.pairs.map((pair, i) => <path key={i} d={`M${at(pair.point).join(' ')}L${at(problem.target[pair.index]).join(' ')}`} stroke={tone.fault} strokeWidth="1.6" />)}<Dots points={problem.target.map(at)} r={3.4} color={tone.ground} /><Dots points={moved.map(at)} r={3.6} open /></>; }}</Drawing><Key><Legend items={[['fixed scan', tone.ground], ['moving scan', tone.echo], ['pairs', tone.fault]]} /></Key></PlotStage>
+      <PlotStage formula="Typical gap between pairs" status={show(now.rmse, 2, 'm')}><Drawing height={252} maxWidth={440} label={`The gap changes from ${show(history[0].rmse, 2)} to ${show(history[last].rmse, 2)} metres in ${last} rounds.`}>{width => <FigurePlot x={50} y={34} w={width - 66} h={160} xDomain={[0, 20.4]} yDomain={[0, top]} xTicks={[0, 5, 10, 15, 20]} yTicks={[[0, '0'], [top / 2, show(top / 2, 2)], [top, show(top, 1)]]} xLabel="Round" yLabel="Gap (m)">{(px, py) => <>{last > 0 && <Curve points={history.map(step => [step.iteration, step.rmse])} px={px} py={py} tone={tone.fault} />}<Dots points={history.map(step => [px(step.iteration), py(step.rmse)])} r={3.4} color={tone.fault} /><circle cx={px(now.iteration)} cy={py(now.rmse)} r="8" fill="none" stroke={c.ink} strokeWidth="2.4" /></>}</FigurePlot>}</Drawing></PlotStage>
+    </StagePair>
+    <ControlGroup title="Rounds"><Slider name="Round" min={0} max={Math.max(1, last)} value={Math.min(round, last)} onChange={setRound} format={value => `${value} of ${last}`} /></ControlGroup>
+    <ControlGroup title="Scans"><Select name="Place" value={place} onChange={setPlace} options={places} /><Select name="How to measure a gap" value={method} onChange={setMethod} options={methods} /><Slider name="Wrong turn at the start" min={-20} max={20} step={2} value={turn} onChange={setTurn} format={inUnit('°')} /><Slider name="Wrong shift at the start" min={0} max={2.5} step={0.1} value={shift} onChange={setShift} format={inUnit('m', 1)} /></ControlGroup>
+    <Metrics items={[[method === 'plane' ? 'Typical gap across the wall' : 'Typical gap', show(now.planeRmse ?? now.rmse, 2, 'm')], ['True error in position', show(off.shift, 2, 'm')], ['True error in turn', show(Math.abs(off.angleDeg), 1, '°')], ['Verdict', now.iteration < last ? 'not finished' : good ? 'in the right place' : 'settled in the wrong place']]} />
   </Lab>;
 }
 
+const fixes = [['none', 'Nothing yet'], ['gap', 'Share out the gap'], ['turn', 'Share out the turn, then the gap']];
 export function SlamLab() {
-  const [steps, setSteps] = useState(20);
-  const [bias, setBias] = useState(0.25);
+  const [bias, setBias] = useState(0.1);
   const [scale, setScale] = useState(1);
-  const [closure, setClosure] = useState('off');
-  const result = loopDrift({ stepM: 40 / steps, headingBiasDeg: bias, scaleErrorPct: scale, closeLoop: closure === 'on' });
-  const bound = Math.ceil(Math.max(25, ...result.rawEstimate.flatMap(point => point.map(value => Math.abs(value - 20)))) / 5) * 5;
-  const end = result.estimate.at(-1);
-  return <Lab frame="Local map, east and north in metres · square route starting at a surveyed mark"
-    note="Step length and heading have fixed synthetic biases. Loop closure distributes the endpoint offset in proportion to progress. A real pose graph weights multiple observations and can correct angular errors too.">
-    <Controls>
-      <Range label="Odometry steps per side" value={steps} set={setSteps} min={4} max={40} unit="steps" />
-      <Range label="Heading bias per step" value={bias} set={setBias} min={-0.75} max={0.75} step={0.05} unit="°" />
-      <Range label="Distance scale error" value={scale} set={setScale} min={-10} max={10} step={0.5} unit="%" />
-      <Choice label="Loop closure" value={closure} set={setClosure} options={{ off: 'Open estimate', on: 'Apply endpoint constraint' }} />
-    </Controls>
-    <Axes square label="Reference route dashed, raw path dotted and displayed path solid"
-      xLabel="East (m)" yLabel="North (m)" xDomain={[20 - bound, 20 + bound]} yDomain={[20 - bound, 20 + bound]}
-      xTicks={[20 - bound, 20, 20 + bound]} yTicks={[20 - bound, 20, 20 + bound]}>
-      {(x, y) => <>
-        {closure === 'on' && <Trace values={result.rawEstimate} x={x} y={y} tone={muted} dash="2 4" />}
-        <Trace values={result.estimate} x={x} y={y} />
-        <Trace values={result.truth} x={x} y={y} tone={secondary} dash="6 4" />
-        <Mark x={x(end[0])} y={y(end[1])} shape="diamond" tone={primary} />
-      </>}
-    </Axes>
-    <Metrics items={[
-      ['Route length', metres(result.pathLength)], ['Raw endpoint gap', metres(result.gap)],
-      ['Displayed endpoint gap', metres(Math.hypot(...end))], ['Largest position error', metres(result.maxError)],
-    ]} />
-    <DataTable title="Inspect poses at route corners" headers={['Step', 'Reference E, N (m)', 'Raw E, N (m)', 'Displayed E, N (m)']}
-      rows={[0, steps, 2 * steps, 3 * steps, 4 * steps].map(i => [i, ...[result.truth[i], result.rawEstimate[i], result.estimate[i]]
-        .map(pair => pair.map(value => value.toFixed(3)).join(', '))])} />
+  const [fix, setFix] = useState('none');
+  const setup = { headingBiasDeg: bias, scaleErrorPct: scale };
+  const run = loopDrift({ ...setup, closeLoop: fix !== 'none', shareTurn: fix === 'turn' });
+  const raw = loopDrift({ ...setup, closeLoop: false });
+  const errorOf = ({ estimate, truth }) => estimate.map(([x, y], k) => [2 * k, Math.hypot(x - truth[k][0], y - truth[k][1])]);
+  const [errors, before] = [errorOf(run), errorOf(raw)];
+  const top = Math.max(1, Math.ceil(Math.max(run.maxError, raw.maxError) * 1.05));
+  const gap = fix === 'none' ? run.gap : 0;
+  const worst = errors.reduce((a, b) => b[1] > a[1] ? b : a);
+  return <Lab caption="The cart drives a square, 40 m on each side, and returns to its start. The dashed route is built up from small scan-to-scan steps. Seeing the start again shows how far off the route is, both in position and in turn.">
+    <StagePair>
+      <PlotStage formula="Route from above" status={gap < 0.005 ? 'the ends meet' : `ends ${show(gap, 1, 'm')} apart`}><Drawing height={270} maxWidth={440} label={`The worked-out route ends ${show(gap, 1)} metres from the start.`}>{width => { const all = [...run.truth, ...run.estimate]; const [xs, ys] = [0, 1].map(k => all.map(p => p[k])); const [x, y] = evenScale({ x: 18, y: 16, w: width - 36, h: 238 }, [Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]); const path = list => 'M' + list.map(p => `${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('L'); const end = run.estimate.at(-1); return <>
+        <path d={path(run.truth)} fill="none" stroke={tone.ground} strokeWidth="3" /><path d={path(run.estimate)} fill="none" stroke={tone.fault} strokeWidth="2.6" strokeDasharray="7 4" /><circle cx={x(0)} cy={y(0)} r="7" fill={tone.ground} /><circle cx={x(end[0])} cy={y(end[1])} r="7" fill="none" stroke={tone.fault} strokeWidth="2.8" /></>; }}</Drawing><Key><Legend items={[['true route', tone.ground], ['worked-out route', tone.fault]]} /></Key></PlotStage>
+      <PlotStage formula="Error along the way" status={`worst ${show(run.maxError, 1, 'm')}`}><Drawing height={270} maxWidth={440} label={`The largest error is ${show(run.maxError, 1)} metres, after ${worst[0]} metres of driving.`}>{width => <FigurePlot x={46} y={34} w={width - 62} h={178} xDomain={[0, 160]} yDomain={[0, top]} xTicks={[0, 40, 80, 120, 160]} yTicks={[0, top / 2, top].map(value => [value, show(value, value % 1 ? 1 : 0)])} xLabel="Distance driven (m)" yLabel="Error (m)">{(px, py) => <>{fix !== 'none' && <Curve points={before} px={px} py={py} tone={c.muted} dash="3 4" width={2} />}<Curve points={errors} px={px} py={py} tone={tone.fault} /><circle cx={px(worst[0])} cy={py(worst[1])} r="6" fill={tone.fault} stroke="var(--plot)" strokeWidth="1.5" /></>}</FigurePlot>}</Drawing>{fix !== 'none' && <Key><Legend items={[['now', tone.fault], ['before the correction', c.muted]]} /></Key>}</PlotStage>
+    </StagePair>
+    <ControlGroup title="Errors in every 2 m step"><Slider name="Turns too far by" min={0} max={0.3} step={0.02} value={bias} onChange={setBias} format={inUnit('°', 2)} /><Slider name="Measures too long by" min={0} max={5} step={0.5} value={scale} onChange={setScale} format={inUnit('%', 1)} /></ControlGroup>
+    <ControlGroup title="Back at the start"><Select name="Correction" value={fix} onChange={setFix} options={fixes} /></ControlGroup>
+    <Metrics items={[['Gap at the end', show(gap, 1, 'm')], ['Worst error', show(run.maxError, 1, 'm')], ['Average error', show(run.meanError, 1, 'm')]]} />
   </Lab>;
 }

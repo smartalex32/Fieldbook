@@ -1,0 +1,141 @@
+import { expect, test } from '@playwright/test';
+import { catalog, courseHref } from '../src/courses.js';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
+
+test.describe.configure({ mode: 'parallel' });
+
+const course = catalog.coursesById.get('lidar-engineering-point-cloud-processing');
+
+checkCourseExperience(course.id, { checkConsole: true });
+checkCoursePictures(course);
+
+/** Opens the lab of one lesson, with short ways to read a result and set a control. */
+async function openLab(page, lessonId) {
+  const lesson = course.lessonsById.get(lessonId);
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = page.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
+  await expect(lab.locator('.lab-stage-plot').first()).toBeVisible();
+  return {
+    lab,
+    reads: (label, value) => expect(lab.getByRole('term').getByText(label, { exact: true }).locator('..').locator('dd')).toHaveText(value),
+    set: (name, value) => lab.getByRole('slider', { name, exact: true }).fill(String(value)),
+    end: (name, key = 'End') => lab.getByRole('slider', { name, exact: true }).press(key),
+    choose: (name, value) => lab.getByRole('combobox', { name, exact: true }).selectOption(value),
+    check: name => lab.getByRole('checkbox', { name }).check(),
+  };
+}
+
+test('ranging and scanning labs reach the results named in their prompts', async ({ page }) => {
+  test.slow();
+  let { lab, reads, set, choose, check } = await openLab(page, 'pulsed-time-of-flight');
+  await reads('Reported distance', '600.0 m');
+  await set('Flashes a second', 400);
+  await reads('Reported distance', '225.3 m');
+
+  ({ lab, reads, set } = await openLab(page, 'phase-and-fmcw-ranging'));
+  await reads('Average of the 40 readings', '51.50 m');
+  await set('Fine wave', 100);
+  await set('Phase noise', 1.5);
+  await expect(lab.getByText('12 of 40', { exact: false }).first()).toBeVisible();
+
+  ({ reads, set } = await openLab(page, 'receivers-and-detection'));
+  await reads('Chance of counting the echo', '86.1%');
+  await set('Threshold, in noise spreads', 5);
+  await reads('Chance of counting the echo', '18.0%');
+
+  ({ reads, set } = await openLab(page, 'multiple-and-full-waveform-returns'));
+  await reads('Heights in the point cloud', '22.0, 4.0, 0.0 m');
+  await set('Rest after a return', 40);
+  await reads('Heights in the point cloud', '22.0, 4.0 m');
+
+  ({ reads, set } = await openLab(page, 'accuracy-precision-resolution'));
+  await set('Random timing error', 0);
+  await reads('Bias', '+3.0 cm');
+  await reads('Scatter', '0.0 cm');
+
+  ({ reads, set, check } = await openLab(page, 'intensity-and-radiometric-calibration'));
+  await reads('Second pass, panel', '80 of 320');
+  await check('Correct for distance');
+  await reads('Second pass, panel', '320 of 320');
+  await reads('Second pass, wet stone', '84 of 210');
+
+  ({ reads, set } = await openLab(page, 'airborne-footprint-and-density'));
+  await reads('Patch of light, middle', '30.0 cm');
+  await set('Height above ground', 2400);
+  await reads('Patch of light, middle', '60.0 cm');
+
+  ({ reads, set, check } = await openLab(page, 'direct-georeferencing'));
+  await reads('Off to the side', '−12.86 m');
+  await check('Use the measured roll');
+  await reads('Off to the side', '0.00 m');
+  await set('Clock late by', 20);
+  await reads('Off along the track', '+1.20 m');
+
+  ({ reads, set } = await openLab(page, 'boresight-and-strip-adjustment'));
+  await set('Scan angle to inspect', -20);
+  await reads('Shift at this angle', '−7.3 cm');
+  await reads('Scatter at this angle', '8.1 cm');
+
+  ({ reads, choose } = await openLab(page, 'frames-and-rigid-transforms'));
+  await reads('Corner on the map', '(10.0, 22.0) m');
+  await choose('Order', 'Shift, then turn');
+  await reads('Corner on the map', '(−20.0, 12.0) m');
+});
+
+test('processing and product labs reach the results named in their prompts', async ({ page }) => {
+  test.slow();
+  let { lab, reads, set, end, choose } = await openLab(page, 'downsampling-and-outlier-filters');
+  await reads('Strays caught', '14 of 14');
+  await set('Allowed spreads above average', 3);
+  await reads('Strays caught', '7 of 14');
+
+  ({ reads, end } = await openLab(page, 'segmentation-and-classification'));
+  await end('Tries so far');
+  await reads('Best line so far', '39 of 70 points');
+
+  ({ reads, end, choose } = await openLab(page, 'icp-registration'));
+  await end('Round');
+  await reads('True error in position', '0.17 m');
+  await choose('How to measure a gap', 'Point to plane');
+  await end('Round');
+  await reads('True error in position', '0.03 m');
+
+  ({ reads, end } = await openLab(page, 'when-icp-fails'));
+  await end('Round');
+  await reads('True error in position', '2.04 m');
+
+  ({ reads, set, lab } = await openLab(page, 'lidar-slam-and-loop-closure'));
+  await set('Turns too far by', 0.3);
+  const correction = lab.getByRole('combobox', { name: 'Correction' });
+  for (const [index, worst] of [[0, '11.3 m'], [1, '12.8 m'], [2, '0.6 m']]) {
+    await correction.selectOption({ index });
+    await reads('Worst error', worst);
+  }
+
+  ({ reads, set } = await openLab(page, 'ground-filtering'));
+  await reads('Ground points lost', '1');
+  await set('Widest bump to remove', 12);
+  await reads('Ground points lost', '12');
+  await set('Height allowed', 1);
+  await reads('Ground points lost', '0');
+  await reads('Other points kept', '10');
+
+  ({ reads, set, lab } = await openLab(page, 'meshes-and-reconstruction'));
+  await reads('Worst error along the section', '7.9 m');
+  await set('Longest side allowed', 14);
+  await expect(lab.getByText('the mesh crosses the gorge')).toHaveCount(0);
+
+  ({ reads, set } = await openLab(page, 'tiling-lod-and-web-rendering'));
+  await reads('Gap on the screen', '0.87 pixels');
+
+  ({ reads, set, end, lab } = await openLab(page, 'coasts-and-bathymetry'));
+  await reads('Depth with both corrections', '5.00 m');
+  await reads('Depth with neither', '6.47 m');
+  await end('Light lost in each metre');
+  await expect(lab.getByText('bed echo too weak to find')).toBeVisible();
+
+  ({ reads, choose } = await openLab(page, 'change-detection-and-uncertainty'));
+  await reads('Real changes found', '8 of 16');
+  await reads('False alarms', '1 of 24');
+});

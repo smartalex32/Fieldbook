@@ -210,8 +210,9 @@ export function poseError(estimate, truth) {
 /**
  * Drive a square loop of side sideM in steps of stepM. Odometry over-reads distance by scaleErrorPct
  * and adds headingBiasDeg each step. Loop closure measures the final gap and removes it in proportion to distance travelled.
+ * With shareTurn it first spreads the total heading error found at the revisit evenly over the steps.
  */
-export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct, closeLoop }) {
+export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct, closeLoop, shareTurn = false }) {
   const stepsPerSide = Math.max(1, Math.round(sideM / stepM));
   const stepLength = sideM / stepsPerSide;
   const truth = [[0, 0]];
@@ -222,7 +223,7 @@ export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct
     for (let i = 0; i < stepsPerSide; i++) {
       const [x, y] = truth[truth.length - 1];
       truth.push([x + stepLength * Math.cos(trueHeading), y + stepLength * Math.sin(trueHeading)]);
-      heading += headingBiasDeg * DEG;
+      heading += closeLoop && shareTurn ? 0 : headingBiasDeg * DEG;
       const [ex, ey] = estimate[estimate.length - 1];
       const distance = stepLength * (1 + scaleErrorPct / 100);
       estimate.push([ex + distance * Math.cos(heading), ey + distance * Math.sin(heading)]);

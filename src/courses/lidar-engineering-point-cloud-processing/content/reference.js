@@ -67,33 +67,34 @@ export const reference = {
   ],
 };
 
-const range = 'Slant distance from the instrument to the target, in metres.';
-const light = 'Speed of light in vacuum, 299,792,458 metres per second.';
-const scan = 'Angle measured from nadir.';
-const spreads = {
-  '\\lambda_1': 'Largest covariance eigenvalue, in square metres.',
-  '\\lambda_2': 'Middle covariance eigenvalue, in square metres.',
-  '\\lambda_3': 'Smallest covariance eigenvalue, in square metres.',
-};
+const range = 'Distance along the beam from the scanner to the surface, in metres.';
+const light = 'Speed of light in a vacuum, 299,792,458 metres per second.';
+const scan = 'Angle of the beam away from straight down.';
+const divergence = 'Full angle by which the beam spreads, in radians.';
+const pulseRate = 'Number of pulses sent each second, in hertz.';
+const spread = which => `${which} of the three spreads of the points around their centre (an eigenvalue), in square metres.`;
+
+// Greek letters that carry a subscript are typed as letters, because the lookup does not read a command such as \sigma before an underscore.
 export const equationNotation = {
-  'pulsed-time-of-flight': { R: range, c: light, '\\Delta t': 'Round-trip delay, in seconds.', 'f_p': 'Pulse repetition frequency, in hertz.', 'R_{\\max}': 'Pulse ambiguity interval, in metres.' },
-  'phase-and-fmcw-ranging': { R: range, c: light, '\\varphi': 'Measured phase lag, in radians.', 'f_m': 'Modulation frequency, in hertz.', 'f_b': 'Beat frequency, in hertz.', B: 'Sweep bandwidth, in hertz.', S: 'Sweep slope, in hertz per second.' },
-  'light-on-the-way': { R: range, '\\gamma': 'Full beam divergence, in radians.', 'D_f': 'Footprint diameter, in metres.', '\\alpha': 'Extinction coefficient, in inverse metres.', 'P_r': 'Received peak power, in watts.', 'P_t': 'Transmitted peak power, in watts.', '\\eta': 'Optical efficiency, a fraction.', '\\rho': 'Diffuse target reflectance, a fraction.', 'A_r': 'Receiver aperture area, in square metres.' },
-  'multiple-and-full-waveform-returns': { c: light, '\\Delta R': 'One-way separation of scattering layers, in metres.', '\\tau': 'Pulse width at half maximum, in seconds.' },
-  'intensity-and-radiometric-calibration': { I: 'Raw intensity in instrument units.', 'I_n': 'Range-normalised intensity in instrument units.', R: range, 'R_{\\mathrm{ref}}': 'Reference range, in metres.' },
-  'airborne-footprint-and-density': { R: range, W: 'Swath width, in metres.', H: 'Height above ground, in metres.', '\\Theta': 'Full scan angle.', '\\theta': scan, '\\gamma': 'Full beam divergence, in radians.', 'f_p': 'Pulse repetition frequency, in hertz.', 'f_s': 'Mirror frequency, in cycles per second.', v: 'Ground speed, in metres per second.' },
+  'pulsed-time-of-flight': { R: range, c: light, 'Δt': 'Time from the flash to its echo, there and back, in seconds.', f_p: pulseRate, R_max: 'Farthest distance that cannot be confused with a nearer one, in metres.' },
+  'phase-and-fmcw-ranging': { R: range, c: light, 'φ': 'How far the returning wave lags behind, as an angle in radians.', f_m: 'Repeats of the brightness wave each second, in hertz.', f_b: 'Beat, the difference between the outgoing and returning frequencies, in hertz.', B: 'Width of the frequency sweep, in hertz.', S: 'How fast the frequency climbs, in hertz per second.' },
+  'light-on-the-way': { R: range, 'γ': divergence, D_f: 'Width of the patch of light on the surface, in metres.', 'α': 'How quickly haze removes light (the extinction coefficient), per metre of path.', P_r: 'Peak power that comes back to the receiver, in watts.', P_t: 'Peak power that the laser sends out, in watts.', 'η': 'Share of the light that gets through the instrument’s own lenses and filters, from 0 to 1.', 'ρ': 'Share of the light that the surface reflects, from 0 to 1.', A_r: 'Area of the receiving lens, in square metres.' },
+  'multiple-and-full-waveform-returns': { c: light, 'ΔR': 'Distance between two layers along the beam, in metres.', 'τ': 'Length of the pulse, measured where it is half as strong as its peak, in seconds.' },
+  'intensity-and-radiometric-calibration': { I: 'Echo strength as recorded, in the scanner’s own counts.', I_n: 'Echo strength corrected to the reference distance, in the same counts.', R: range, R_ref: 'Reference distance that every echo is corrected to, in metres.' },
+  'airborne-footprint-and-density': { R: range, W: 'Width of the scanned strip on the ground, in metres.', H: 'Flying height above the ground, in metres.', 'Θ': 'Full angle of the scan, from one edge of the strip to the other.', 'θ': scan, 'γ': divergence, f_p: pulseRate, f_s: 'Full swings of the mirror, there and back, each second.', v: 'Speed over the ground, in metres per second.' },
   'direct-georeferencing': {
-    'x_m': 'Return position in map axes, in metres.', 'x_{\\mathrm{GNSS}}': 'Trajectory reference position in map axes, in metres.',
-    'R_b^m': 'Rotation from body axes to map axes.', 'R_s^b': 'Rotation from scanner axes to body axes.',
-    'r_s': 'Return displacement in scanner axes, in metres.', 'a_b': 'Lever arm in body axes, in metres.',
+    x_m: 'Position of the return on the map, in metres.', x_GNSS: 'Position of the aircraft’s reference point on the map, in metres.',
+    R_b: 'Turn from the aircraft’s axes (b, for body) to the map’s axes (m).', m: 'The map’s axes, which this turn leads to.',
+    R_s: 'Turn from the scanner’s axes (s) to the aircraft’s axes (b).', b: 'The aircraft’s own axes (b, for body), which this turn leads to.',
+    r_s: 'Position of the return as seen from the scanner, in metres.', a_b: 'Lever arm, the offset from the reference point to the scanner, in the aircraft’s axes, in metres.',
   },
-  'boresight-and-strip-adjustment': { R: range, '\\theta': scan, '\\delta': 'Signed roll offset, in radians.', '\\Delta z': 'Signed height error, in metres.' },
-  'error-budgets-and-uncertainty': { R: range, '\\theta': scan, '\\sigma_\\theta': 'Standard deviation of pointing error, in radians.', '\\sigma_R': 'Standard deviation of range error, in metres.', '\\sigma_z': 'Vertical standard deviation, in metres.', '\\sigma_{\\mathrm{GNSS},z}': 'Satellite-position vertical standard deviation, in metres.' },
-  'point-records-and-las': { x: 'Decoded position coordinate.', 'i_x': 'Stored integer count.', 's_x': 'Position units per count.', 'o_x': 'Coordinate offset in the same units as the decoded position.' },
-  'frames-and-rigid-transforms': { 'p_m': 'Point in map axes, in metres.', 'p_s': 'Point in source axes, in metres.', R: 'Dimensionless rotation matrix.', t: 'Translation, in metres.', T: 'Homogeneous transform matrix.', h: 'Ellipsoidal height, in metres.', 'H_o': 'Orthometric height, in metres.', N: 'Geoid height relative to the ellipsoid, in metres.' },
-  'normals-and-local-geometry': spreads,
-  'segmentation-and-classification': { p: 'Desired probability of drawing at least one all-inlier sample.', w: 'Assumed fraction of observations that are inliers.', s: 'Number of points in each candidate sample.' },
-  'tiling-lod-and-web-rendering': { 'e_p': 'Projected error, in pixels.', 'e_g': 'Tile geometric error, in metres.', 'H_p': 'Viewport height, in pixels.', d: 'Distance to the representation, in metres.', '\\Phi': 'Vertical field-of-view angle.' },
-  'coasts-and-bathymetry': { c: light, n: 'Water refractive index.', '\\Delta t_w': 'Two-way delay in water, in seconds.', '\\theta_a': 'Incidence angle from the surface normal in air.', '\\theta_w': 'Refracted angle from the surface normal in water.' },
-  'change-detection-and-uncertainty': { '\\mathrm{LoD}_{95}': 'Two-sided 95% level of detection, in metres.', '\\sigma_1': 'First epoch height standard deviation, in metres.', '\\sigma_2': 'Second epoch height standard deviation, in metres.' },
+  'boresight-and-strip-adjustment': { R: range, 'θ': scan, 'δ': 'Roll error left in the scanner’s mounting angle, in radians. Its sign gives the direction.', 'Δz': 'Height error of the point, in metres. Positive is too high.' },
+  'error-budgets-and-uncertainty': { R: range, 'θ': scan, 'σ_θ': 'Usual size of the pointing error (one standard deviation), in radians.', 'σ_R': 'Usual size of the range error (one standard deviation), in metres.', 'σ_z': 'Usual size of the total height error (one standard deviation), in metres.', 'σ_GNSS,z': 'Usual size of the height error in the satellite position (one standard deviation), in metres.' },
+  'point-records-and-las': { x: 'Real coordinate of the point.', i_x: 'Whole number stored in the file.', s_x: 'Size of one step, the scale stored in the file header.', o_x: 'Starting value, the offset stored in the file header.' },
+  'frames-and-rigid-transforms': { p_m: 'Position of the point in the map’s axes, in metres.', p_s: 'Position of the same point in the scanner’s axes, in metres.', R: 'Rotation matrix, the table of numbers that turns the point.', t: 'Shift applied after the turn, in metres.', T: 'The 4 × 4 table that holds the turn and the shift together.', h: 'Height above the ellipsoid, in metres.', H_o: 'Height above the geoid, close to sea level, in metres.', N: 'Height of the geoid above the ellipsoid, in metres.' },
+  'normals-and-local-geometry': { 'λ_1': spread('Largest'), 'λ_2': spread('Middle'), 'λ_3': spread('Smallest') },
+  'segmentation-and-classification': { p: 'Chance you want of picking at least one sample made only of good points, from 0 to 1.', w: 'Share of the points that belong to the surface, from 0 to 1.', s: 'Number of points picked in each try.' },
+  'tiling-lod-and-web-rendering': { e_p: 'Size of the error on the screen, in pixels.', e_g: 'Size of the tile’s error on the ground, in metres.', H_p: 'Height of the picture on the screen, in pixels.', d: 'Distance from the viewer to the tile, in metres.', 'Φ': 'Angle of the view from top to bottom.' },
+  'coasts-and-bathymetry': { c: light, n: 'Refractive index of the water, which says how many times slower light travels there.', 'Δt_w': 'Time the light spends in the water, down and back, in seconds.', 'θ_a': 'Angle of the beam in the air, measured from a line square to the surface.', 'θ_w': 'Angle of the beam in the water, measured from a line square to the surface.' },
+  'change-detection-and-uncertainty': { LoD_95: 'Smallest height change that counts as real at 95% confidence, in metres.', 'σ_1': 'Usual size of the height error in the first survey (one standard deviation), in metres.', 'σ_2': 'Usual size of the height error in the second survey (one standard deviation), in metres.' },
 };
