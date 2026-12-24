@@ -15,11 +15,12 @@ function Bins({ point, bits }) {
     const inside = point.voltage >= low && point.voltage <= low + height;
     const lines = Array.from({ length: count }, (_, k) => (first + k) * point.binWidth).filter(volts => volts <= point.span + 1e-9);
     const beyond = y(point.span) - top; // Height of the part above the input span, where the converter has no bins.
-    const beyondText = inside && point.clipped && y(point.voltage) < top + 26 ? top + beyond - 8 : top + (inside ? 18 : 40);
+    const beyondText = point.clipped && y(point.voltage) < top + 26 ? top + beyond - 8 : top + 18;
+    const missing = right - left < 172 ? ['input is above', 'this view'] : ['input is above this view'];
     return <>
-      <rect x={left} y={top} width={right - left} height={tall} fill={c.plot} stroke={c.axis} strokeWidth="1.6" />{beyond > 0.5 && <rect x={left} y={top} width={right - left} height={beyond} fill={tone.limit} fillOpacity=".25" />}{beyond > (inside ? 24 : 46) && <Mark x={(left + right) / 2} y={beyondText} color={tone.limit}>above the span</Mark>}<rect x={left} y={y(point.midpoint + point.binWidth / 2)} width={right - left} height={y(point.midpoint - point.binWidth / 2) - y(point.midpoint + point.binWidth / 2)} fill={tone.reading} fillOpacity=".3" />
+      <rect x={left} y={top} width={right - left} height={tall} fill={c.plot} stroke={c.axis} strokeWidth="1.6" />{beyond > 0.5 && <rect x={left} y={top} width={right - left} height={beyond} fill={tone.limit} fillOpacity=".25" />}{inside && beyond > 24 && <Mark x={(left + right) / 2} y={beyondText} color={tone.limit}>above the span</Mark>}<rect x={left} y={y(point.midpoint + point.binWidth / 2)} width={right - left} height={y(point.midpoint - point.binWidth / 2) - y(point.midpoint + point.binWidth / 2)} fill={tone.reading} fillOpacity=".3" />
       {lines.map(volts => <path key={volts} d={`M${left} ${y(volts)}H${right}`} stroke={c.axis} strokeWidth="1.2" />)}
-      {inside ? <path d={`M${left + 14} ${y(point.voltage)}H${right - 14}`} stroke={tone.truth} strokeWidth="3" /> : <Mark x={(left + right) / 2} y={top + 20} color={tone.fault}>input is above</Mark>}
+      {inside ? <path d={`M${left + 14} ${y(point.voltage)}H${right - 14}`} stroke={tone.truth} strokeWidth="3" /> : missing.map((text, k) => <Mark key={text} x={(left + right) / 2} y={top + 20 + 17 * k} color={tone.fault}>{text}</Mark>)}
       <circle cx={(left + right) / 2} cy={y(point.midpoint)} r="5.5" fill={point.clipped ? tone.fault : tone.reading} />
       <Mark x={right + 10} y={y(point.midpoint) - 4} anchor="start" color={tone.reading}>{`code ${point.code}`}</Mark><Mark x={right + 10} y={y(point.midpoint) + 14} anchor="start">{show(point.midpoint, 4, 'V')}</Mark>
       <Mark x={left} y={20} anchor="start">{`magnified: ${height >= 1 ? show(height, 0, 'V') : show(1000 * height, 0, 'mV')} from top to bottom`}</Mark><Mark x={width / 2} y={224}>{`${bits} bits make ${(2 ** bits).toLocaleString('en-GB')} bins`}</Mark></>;

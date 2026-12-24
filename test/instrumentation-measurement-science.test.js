@@ -118,6 +118,11 @@ test('alias and converter models handle phase boundary, clipping and ideal remov
   for (const point of toneSamples(10, 8, true)) close(point.voltage, 2);
   assert.ok(toneSamples(10, 8, false, 2).some(point => point.clipped));
   assert.equal(toneSamples(24, 16, false).length, 25);
+  // At a 2 V span the zero crossings sit exactly at the top of the span, so they are not clipped.
+  assert.equal(toneSamples(20, 8, false, 2).filter(point => point.clipped).length, 9);
+  for (let rate = 8; rate <= 24; rate += 2) {
+    for (const point of toneSamples(rate, 8, false, 2)) assert.equal(point.clipped, point.voltage - 2 > 1e-6);
+  }
 });
 
 test('a repeated mean narrows independent spread while a fixed shift moves its centre', () => {
@@ -152,6 +157,10 @@ test('paired probe average and difference use the same covariance with different
   close(positive.difference.expanded, 2 * Math.sqrt(0.03));
 
   const negative = pairedBudget(0.2, 0.3, -1, 2);
+  // The lab's sliders stop at 0.30 °C, which keeps the running totals inside its fixed scales of 0.10 and 0.40 °C².
+  close(pairedBudget(0.3, 0.3, 1, 3).average.variance, 0.095);
+  close(pairedBudget(0.3, 0.3, -1, 3).difference.variance, 0.38);
+  assert.ok(pairedBudget(0.3, 0.3, -1, 3).difference.expanded < 2);
   close(negative.average.variance, 0.0075);
   close(negative.difference.variance, 0.27);
   close(pairedBudget(0.3, 0.3, 1, 2).difference.variance, 0.02);

@@ -55,6 +55,9 @@ test.describe('instrumentation and measurement', () => {
     await expect(sampling.locator('.lab-metrics')).not.toContainText(/Clipped samples\s*0$/);
     await expect(sampling.locator('.lab-figure').first().locator('circle[fill*="rose"]')).not.toHaveCount(0);
     await expect(sampling.getByText('7 Hz, with its tops cut off', { exact: true })).toBeVisible();
+    await sampleRate.fill('20');
+    await expect(sampling.locator('.lab-metrics')).toContainText(/Clipped samples\s*9$/);
+    await expect(sampling.getByText('above the span', { exact: true })).toHaveCount(0);
 
     // One scale serves every slope, so larger misses must draw longer lines.
     await page.goto(base + '/fit-and-check-calibration');
@@ -65,11 +68,12 @@ test.describe('instrumentation and measurement', () => {
       return Math.abs(from - to);
     };
     const best = await missOfFirst();
-    await fit.getByRole('slider', { name: 'Change in slope' }).fill('1');
+    await fit.getByRole('slider', { name: 'Change in slope' }).fill('0.5');
     const worse = await missOfFirst();
-    await fit.getByRole('slider', { name: 'Change in slope' }).fill('2');
+    await fit.getByRole('slider', { name: 'Change in slope' }).fill('1');
     expect(worse).toBeGreaterThan(best);
     expect(await missOfFirst()).toBeGreaterThan(worse);
+    await expect(fit.getByRole('slider', { name: 'Change in slope' })).toHaveAttribute('max', '1');
 
     await page.goto(base + '/measure-step-response');
     const response = page.getByRole('region', { name: 'Compare a pulse with its sensor response' });
@@ -125,11 +129,16 @@ test.describe('instrumentation and measurement', () => {
     const cells = name => paired.getByRole('row', { name }).getByRole('cell');
     await expect(cells(/^Input covariance/)).toHaveText(['0.0000', '0.0000']);
     await expect(cells(/^Link term in result variance/)).toHaveText(['0.0000', '0.0000']);
+    // A link of zero is a line, not a bar.
+    const bars = budget.locator('.lab-figure').first().locator('rect[fill-opacity=".45"]');
+    await expect(bars).toHaveCount(8);
     const initialAverage = Number(await intervals.first().getAttribute('width'));
     const initialDifference = Number(await intervals.last().getAttribute('width'));
     await correlation.press('End');
     await expect.poll(async () => Number(await intervals.first().getAttribute('width'))).toBeGreaterThan(initialAverage);
     await expect.poll(async () => Number(await intervals.last().getAttribute('width'))).toBeLessThan(initialDifference);
+    await expect(bars).toHaveCount(10);
+    await expect(budget.getByRole('slider', { name: /^Probe [AB] reference standard uncertainty/ }).first()).toHaveAttribute('max', '0.3');
     await expect(cells(/^Input covariance/)).toHaveText(['0.0600', '0.0600']);
     await expect(cells(/^Link term in result variance/)).toHaveText(['0.0300', '−0.1200']);
     await expect(cells(/^Combined variance/)).toHaveText(['0.0675', '0.0300']);

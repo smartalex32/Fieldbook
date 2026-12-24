@@ -40,10 +40,10 @@ function StationBudget({ factor }) {
   </>;
 }
 
-/** Running total of the variance: each block starts where the one before it ended. */
+/** Running total of the variance: each block starts where the one before it ended. A part of zero is a grey line. */
 function Steps({ parts, top, ticks, title, y, width }) {
   let total = 0; const names = ['A', 'B', 'link', 'repeats', 'total'];
-  return <FigurePlot x={46} y={y} w={width - 60} h={82} xDomain={[0, 5]} yDomain={[0, top]} yTicks={ticks} yLabel={title}>{(px, py) => <>{[...parts, null].map((part, k) => { const from = part === null ? 0 : total; total += part ?? 0; const color = part === null ? tone.spread : part < 0 ? tone.truth : k === 2 ? tone.fault : tone.reading; return <g key={k}><rect x={px(k + 0.18)} y={py(Math.max(from, total))} width={px(0.64) - px(0)} height={Math.max(1.5, Math.abs(py(from) - py(total)))} fill={color} fillOpacity=".45" stroke={color} strokeWidth="1.4" /><Mark x={px(k + 0.5)} y={y + 100}>{names[k]}</Mark></g>; })}</>}</FigurePlot>;
+  return <FigurePlot x={46} y={y} w={width - 60} h={82} xDomain={[0, 5]} yDomain={[0, top]} yTicks={ticks} yLabel={title}>{(px, py) => <>{[...parts, null].map((part, k) => { const from = part === null ? 0 : total; total += part ?? 0; const color = part === null ? tone.spread : part < 0 ? tone.truth : k === 2 ? tone.fault : tone.reading; return <g key={k}>{Math.abs(total - from) < 1e-9 ? <path d={`M${px(k + 0.18)} ${py(total)}H${px(k + 0.82)}`} stroke={c.axis} strokeWidth="1.4" /> : <rect x={px(k + 0.18)} y={py(Math.max(from, total))} width={px(0.64) - px(0)} height={Math.max(1.5, Math.abs(py(from) - py(total)))} fill={color} fillOpacity=".45" stroke={color} strokeWidth="1.4" />}<Mark x={px(k + 0.5)} y={y + 100}>{names[k]}</Mark></g>; })}</>}</FigurePlot>;
 }
 
 function PairedComparison({ factor }) {
@@ -57,15 +57,15 @@ function PairedComparison({ factor }) {
   return <>
     <StagePair>
       <PlotStage formula="variance, step by step"><Drawing height={280} maxWidth={460} label={`Variance of the average is ${show(average.variance, 4)} and of the difference ${show(difference.variance, 4)} square degrees.`}>{width => <>
-        <Steps width={width} y={34} title="average (°C²)" top={0.28} ticks={[[0, '0'], [0.1, '0.1'], [0.2, '0.2']]} parts={[referenceA ** 2 / 4, referenceB ** 2 / 4, average.crossTerm, pairedRepeat ** 2 / 2]} />
-        <Steps width={width} y={176} title="A minus B (°C²)" top={1.05} ticks={[[0, '0'], [0.5, '0.5'], [1, '1.0']]} parts={[referenceA ** 2, referenceB ** 2, difference.crossTerm, 2 * pairedRepeat ** 2]} /></>}</Drawing></PlotStage>
-      <PlotStage formula={`intervals at ${factorText(factor)}`}><Drawing height={280} maxWidth={460} label={`Half-widths are ${show(average.expanded, 2)} degrees for the average and ${show(difference.expanded, 2)} degrees for A minus B.`}>{width => { const x = value => width / 2 + value * (width - 40) / 6.6; return <>
-        {results.map(([name, result], k) => <g key={name}><Mark x={width / 2} y={50 + 92 * k}>{`${name}: ±${show(result.expanded, 2, '°C')}`}</Mark><Interval x1={x(-result.expanded)} x2={x(result.expanded)} y={78 + 92 * k} h={22} color={k ? tone.model : tone.spread} /></g>)}<NumberLine y={222} x1={20} x2={width - 20} domain={[-3.3, 3.3]} ticks={[[-3, '−3'], [-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2'], [3, '3']]} /><Mark x={width / 2} y={264}>Distance from each result (°C)</Mark></>; }}</Drawing></PlotStage>
+        <Steps width={width} y={34} title="average (°C²)" top={0.1} ticks={[[0, '0'], [0.05, '0.05'], [0.1, '0.10']]} parts={[referenceA ** 2 / 4, referenceB ** 2 / 4, average.crossTerm, pairedRepeat ** 2 / 2]} />
+        <Steps width={width} y={176} title="A minus B (°C²)" top={0.4} ticks={[[0, '0'], [0.2, '0.2'], [0.4, '0.4']]} parts={[referenceA ** 2, referenceB ** 2, difference.crossTerm, 2 * pairedRepeat ** 2]} /></>}</Drawing></PlotStage>
+      <PlotStage formula={`intervals at ${factorText(factor)}`}><Drawing height={280} maxWidth={460} label={`Half-widths are ${show(average.expanded, 2)} degrees for the average and ${show(difference.expanded, 2)} degrees for A minus B.`}>{width => { const x = value => width / 2 + value * (width - 40) / 4; return <>
+        {results.map(([name, result], k) => <g key={name}><Mark x={width / 2} y={50 + 92 * k}>{`${name}: ±${show(result.expanded, 2, '°C')}`}</Mark><Interval x1={x(-result.expanded)} x2={x(result.expanded)} y={78 + 92 * k} h={22} color={k ? tone.model : tone.spread} /></g>)}<NumberLine y={222} x1={20} x2={width - 20} domain={[-2, 2]} ticks={[[-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2']]} /><Mark x={width / 2} y={264}>Distance from each result (°C)</Mark></>; }}</Drawing></PlotStage>
     </StagePair>
     <Legend items={[['One input', tone.reading], ['Link adds', tone.fault], ['Link removes', tone.truth], ['Total', tone.spread]]} />
     <ControlGroup title="Two probes and one reference">
-      <Slider name="Probe A reference standard uncertainty" value={referenceA} min={0} max={0.5} step={0.01} format={inUnit('°C', 2)} onChange={setReferenceA} />
-      <Slider name="Probe B reference standard uncertainty" value={referenceB} min={0} max={0.5} step={0.01} format={inUnit('°C', 2)} onChange={setReferenceB} />
+      <Slider name="Probe A reference standard uncertainty" value={referenceA} min={0} max={0.3} step={0.01} format={inUnit('°C', 2)} onChange={setReferenceA} />
+      <Slider name="Probe B reference standard uncertainty" value={referenceB} min={0} max={0.3} step={0.01} format={inUnit('°C', 2)} onChange={setReferenceB} />
       {active && <Slider name="Reference error correlation" value={correlation} min={-1} max={1} step={0.1} format={value => show(value, 1)} onChange={setCorrelation} />}
     </ControlGroup>
     <Metrics items={[['Correlation used', pair], ['Average: combined', show(average.combined, 3, '°C')], ['Average: expanded', show(average.expanded, 3, '°C')], ['A minus B: combined', show(difference.combined, 3, '°C')], ['A minus B: expanded', show(difference.expanded, 3, '°C')]]} />

@@ -51,18 +51,18 @@ function MultiPointFit() {
   const misses = fitPoints.map(point => point.voltage - intercept - slope * point.temperature);
   const total = misses.reduce((sum, miss) => sum + miss ** 2, 0);
   const smallest = best.residuals.reduce((sum, miss) => sum + miss ** 2, 0);
-  const reach = 125; // Fixed, in mV: holds the worst miss that the slider allows, so that growing misses look larger.
+  const reach = 65; // Fixed, in mV: holds the worst miss that the slider allows, so that growing misses look larger.
   return <>
     <StagePair>
       <PlotStage formula="five points and a line" status={slopeError === 0 ? 'least squares' : 'worse line'} tone={slopeError === 0 ? 'primary' : 'warning'}>
         <Drawing height={246} maxWidth={440} label="Five observed voltages with a dashed line.">{width => <FigurePlot x={34} y={36} w={width - 54} h={156} xDomain={[-8, 108]} yDomain={[-0.4, 4.6]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4]} xLabel="Reference temperature (°C)" yLabel="Voltage (V)">{(px, py) => <><Curve points={[[0, intercept], [100, intercept + 100 * slope]]} px={px} py={py} tone={tone.model} dash="6 4" /><Dots points={fitPoints.map(point => [px(point.temperature), py(point.voltage)])} /></>}</FigurePlot>}</Drawing>
       </PlotStage>
       <PlotStage formula="how far each point misses">
-        <Drawing height={246} maxWidth={440} label={`Five observed-minus-fit residuals around zero, on a scale of plus or minus ${reach} millivolts.`}>{width => <FigurePlot x={52} y={36} w={width - 72} h={156} xDomain={[-8, 108]} yDomain={[-reach, reach]} xTicks={[0, 25, 50, 75, 100]} yTicks={[-0.8, 0, 0.8].map(part => [part * reach, show(part * reach, 0)])} xLabel="Reference temperature (°C)" yLabel="Residual (mV)">{(px, py) => <><path d={`M${px(-8)} ${py(0)}H${px(108)}`} stroke={tone.model} strokeWidth="2.2" strokeDasharray="6 4" />{misses.map((miss, index) => <path key={index} d={`M${px(index * 25)} ${py(0)}V${py(miss * 1000)}`} stroke={tone.fault} strokeWidth="3" />)}<Dots points={misses.map((miss, index) => [px(index * 25), py(miss * 1000)])} /></>}</FigurePlot>}</Drawing>
+        <Drawing height={246} maxWidth={440} label={`Five observed-minus-fit residuals around zero, on a scale of plus or minus ${reach} millivolts.`}>{width => <FigurePlot x={52} y={36} w={width - 72} h={156} xDomain={[-8, 108]} yDomain={[-reach, reach]} xTicks={[0, 25, 50, 75, 100]} yTicks={[-50, 0, 50].map(value => [value, show(value, 0)])} xLabel="Reference temperature (°C)" yLabel="Residual (mV)">{(px, py) => <><path d={`M${px(-8)} ${py(0)}H${px(108)}`} stroke={tone.model} strokeWidth="2.2" strokeDasharray="6 4" />{misses.map((miss, index) => <path key={index} d={`M${px(index * 25)} ${py(0)}V${py(miss * 1000)}`} stroke={tone.fault} strokeWidth="3" />)}<Dots points={misses.map((miss, index) => [px(index * 25), py(miss * 1000)])} r={3.5} /></>}</FigurePlot>}</Drawing>
       </PlotStage>
     </StagePair>
     <Legend items={[['Observed points', tone.reading, 'dot'], ['Line', tone.model, 'dashed'], ['Residual', tone.fault]]} />
-    <ControlGroup title="Turn the line about its middle"><Slider name="Change in slope" value={slopeError} min={-2} max={2} step={0.2} format={inUnit('mV/°C', 1)} onChange={setSlopeError} /></ControlGroup>
+    <ControlGroup title="Turn the line about its middle"><Slider name="Change in slope" value={slopeError} min={-1} max={1} step={0.1} format={inUnit('mV/°C', 1)} onChange={setSlopeError} /></ControlGroup>
     <Metrics items={[['Slope', show(slope, 5, 'V/°C')], ['Sum of squared misses', show(total, 5, 'V²')], ['Smallest possible sum', show(smallest, 5, 'V²')], ['Residual standard deviation of the best line', show(best.residualSpread, 5, 'V')]]} />
     <Ledger label="Inspect five-point fit values" columns={['Reference (°C)', 'Observed (V)', 'Line (V)', 'Residual (mV)']} rows={fitPoints.map(({ temperature, voltage }, index) => [temperature, voltage.toFixed(3), (voltage - misses[index]).toFixed(3), show(misses[index] * 1000, 1)])} />
   </>;

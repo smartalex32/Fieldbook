@@ -42,11 +42,12 @@ export function signedAlias(frequency, sampleRate) {
 }
 
 // Uniform midpoint codes across the stated span, with end-bin saturation.
+// The small tolerance keeps roundoff from marking a sample at the top of the span as clipped.
 export function quantizeVoltage(voltage, bits, span = 4) {
   const levels = 2 ** bits;
   const binWidth = span / levels;
   const code = Math.min(levels - 1, Math.max(0, Math.floor(voltage / binWidth)));
-  return { code, binWidth, span, midpoint: (code + 0.5) * binWidth, clipped: voltage < 0 || voltage > span };
+  return { code, binWidth, span, midpoint: (code + 0.5) * binWidth, clipped: voltage < -1e-9 || voltage > span + 1e-9 };
 }
 
 export const TONE_HZ = 7;
