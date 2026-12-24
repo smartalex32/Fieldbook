@@ -17,12 +17,13 @@ function OneSpikeAverage() {
 const smoother = [0.5, 0.5];
 
 /** Rows of scaled, shifted responses above their sum. */
-function CopiesAndSum({ input, names, scale = 26, gap = 74, drop = 0 }) {
+function CopiesAndSum({ input, names, scale = 26, gap = 74, drop = 0, lower = 0 }) {
   const rows = input.map((value, k) => linearConvolution(input.map((_, n) => n === k ? value : 0), smoother));
   const total = linearConvolution(input, smoother);
-  const bottom = 74 + input.length * gap;
+  const divider = 22 + input.length * gap;
+  const bottom = divider + 52 + lower;
   return <>{rows.map((values, k) => <g key={k}><Mark x={12} y={54 + k * gap} anchor="start" color={tone.weights}>{names[k]}</Mark><StemRow x={180} y={58 + k * gap} values={values} step={76} scale={scale} tone={tone.weights} /></g>)}
-    <path d={`M12 ${bottom - 52}H388`} stroke={tone.world} strokeWidth="1.4" /><Mark x={12} y={bottom + 4} anchor="start" color={tone.result}>add the columns</Mark><StemRow x={180} y={bottom + 8} values={total} step={76} scale={scale} tone={tone.result} />
+    <path d={`M12 ${divider}H388`} stroke={tone.world} strokeWidth="1.4" /><Mark x={12} y={bottom + 4} anchor="start" color={tone.result}>add the columns</Mark><StemRow x={180} y={bottom + 8} values={total} step={76} scale={scale} tone={tone.result} />
     <Indices x={180} y={bottom + 40 + drop} count={total.length} step={76} /><Mark x={12} y={bottom + 40 + drop} anchor="start" color={c.muted}>index</Mark></>;
 }
 
@@ -53,11 +54,11 @@ function TwoRules({ test, left, right, leftName, rightName, scale }) {
 }
 
 function LinearityTest() {
-  return <TwoRules test={{ scale: -1 }} left={{ rule: 'average', input: [2, 4, 0] }} right={{ rule: 'magnitude', input: [2, 4, 0] }} leftName="two-point average" rightName="size of each value" scale={6} />;
+  return <TwoRules test={{ scale: -1 }} left={{ rule: 'average', input: [2, 4, 0] }} right={{ rule: 'magnitude', input: [2, 4, 0] }} leftName="two-point average" rightName="size of each value" scale={5} />;
 }
 
 function ShiftTest() {
-  return <TwoRules test={{ delay: 1 }} left={{ rule: 'average', input: [2, 4, 0, 0] }} right={{ rule: 'index', input: [1, 1, 0, 0] }} leftName="two-point average" rightName="multiply by index" scale={8} />;
+  return <TwoRules test={{ delay: 1 }} left={{ rule: 'average', input: [1, 1, 0, 0] }} right={{ rule: 'index', input: [1, 1, 0, 0] }} leftName="two-point average" rightName="multiply by index" scale={9} />;
 }
 
 function FutureSample() {
@@ -120,7 +121,7 @@ function PeaksNeedContext() {
 export default {
   'what-a-discrete-system-does': [284, IdentityAndDelay],
   'one-spike-average': [206, OneSpikeAverage],
-  'sum-of-responses': [276, () => <CopiesAndSum input={[2, 1]} names={['from input 2', 'from input 1']} />],
+  'sum-of-responses': [288, () => <CopiesAndSum input={[2, 1]} names={['from input 2', 'from input 1']} lower={12} />],
   'discrete-lti-systems': [206, DelayAndAdd],
   'linearity-test': [246, LinearityTest],
   'shift-test': [246, ShiftTest],

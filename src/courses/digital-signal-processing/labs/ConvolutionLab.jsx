@@ -12,7 +12,7 @@ export default function ConvolutionLab() {
   const at = Math.min(column, output.length - 1);
   const terms = rows.map(row => row[at]);
   return <Lab caption="Every input sample starts one copy of the response. The copy is multiplied by that sample and shifted to its index. The bottom row adds each column. The input is 2, −1, 1 m/s².">
-    <PlotStage formula={`response: ${taps.map(value => num(value)).join(', ')}`} status={`output ${at} = ${num(output[at])}`}><Drawing height={372} maxWidth={640} label={`Input sample ${index} contributes ${rows[index].map(value => num(value)).join(', ')}. The output is ${output.map(value => num(value)).join(', ')}.`}>
+    <PlotStage formula={`response: ${taps.map(value => num(value)).join(', ')}`} status={`output ${at} = ${num(output[at])}`}><Drawing height={394} maxWidth={640} label={`Input sample ${index} contributes ${rows[index].map(value => num(value)).join(', ')}. The output is ${output.map(value => num(value)).join(', ')}.`}>
       {width => {
         const left = Math.max(112, width * 0.24);
         const step = (width - left - 22) / (output.length - 0.4);
@@ -20,9 +20,9 @@ export default function ConvolutionLab() {
         const row = (y, values, color, strong, name, note) => <g key={y}>{strong && <rect x="4" y={y - 40} width={width - 8} height="78" rx="6" fill={color} fillOpacity=".12" stroke={color} strokeWidth="1.8" />}<Mark x={12} y={y - 4} anchor="start" color={color}>{name}</Mark><Mark x={12} y={y + 14} anchor="start" color={c.muted}>{note}</Mark>
           <path d={`M${px(0) - 14} ${y}H${width - 12}`} stroke={c.axis} strokeWidth="1.4" /><Stems points={values.map((value, n) => [n, value])} px={px} py={value => y - value * 14} tone={color} r={5} width={3} />{values.map((value, n) => <Label key={n} x={px(n) + 9} y={y - value * 14 + (value < 0 ? 13 : -4)} anchor="start" size={13} mono>{num(value)}</Label>)}</g>;
         return <>
-          <rect x={px(at) - 13} y="8" width={Math.min(46, step - 2)} height="322" rx="6" fill={tone.reference} fillOpacity=".14" stroke={tone.reference} strokeWidth="1.6" strokeDasharray="5 4" />
+          <rect x={px(at) - 13} y="8" width={Math.min(46, step - 2)} height="344" rx="6" fill={tone.reference} fillOpacity=".14" stroke={tone.reference} strokeWidth="1.6" strokeDasharray="5 4" />
           {rows.map((values, k) => row(50 + k * 80, values, tone.weights, k === index, `${num(input[k])} × response`, `from index ${k}`))}
-          {row(290, output, tone.result, false, 'sum', 'full output')}{output.map((_, n) => <Label key={n} x={px(n)} y={350} size={13} mono tone={c.muted}>{n}</Label>)}<Mark x={12} y={350} anchor="start" color={c.muted}>output index</Mark>
+          {row(290, output, tone.result, false, 'sum', 'full output')}{output.map((_, n) => <Label key={n} x={px(n)} y={372} size={13} mono tone={c.muted}>{n}</Label>)}<Mark x={12} y={372} anchor="start" color={c.muted}>output index</Mark>
         </>;
       }}
     </Drawing></PlotStage>

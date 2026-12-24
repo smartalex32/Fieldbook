@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { cosine, decimationExample, decimationTrace } from './models.js';
-import { c, ControlGroup, Curve, Drawing, FigurePlot, Lab, Legend, Mark, Metrics, PlotStage, samples, Slider, StagePair, tone } from './LabParts.jsx';
+import { c, ControlGroup, counted, Curve, Drawing, FigurePlot, Lab, Legend, Mark, Metrics, PlotStage, samples, Slider, StagePair, tone } from './LabParts.jsx';
 
 export default function DecimationLab() {
   const [passes, setPasses] = useState(0);
@@ -14,7 +14,7 @@ export default function DecimationLab() {
   const bars = [[5, wantedAmplitude, tone.result, 0.9], [aliasFrequency, aliasAmplitude, tone.unwanted, 0.06]];
   const passed = wantedAmplitude >= 0.9 && aliasAmplitude <= 0.06 && delayMs <= 25;
   return <Lab caption="The input is a wanted 5 Hz vibration of 1 m/s² and an unwanted 25 Hz vibration of 0.6 m/s². The filter runs at 80 Hz. Then every second sample is dropped, and whatever is left of the 25 Hz tone appears at 15 Hz.">
-    <PlotStage formula="filtered samples at 80 Hz"><Drawing height={250} label={`Filtered trace over 300 milliseconds after ${passes} averaging passes.`}>
+    <PlotStage formula="filtered samples at 80 Hz"><Drawing height={250} label={`Filtered trace over 300 milliseconds after ${counted(passes, 'averaging pass', 'averaging passes')}.`}>
       {width => <FigurePlot x={38} y={34} w={width - 54} h={164} xDomain={[0, 300]} yDomain={[-1.8, 1.8]} xTicks={[0, 100, 200, 300]} yTicks={[-1, 0, 1]} yLabel="Acceleration (m/s²)" xLabel="Time (ms)">{(px, py) => <><Curve points={samples(wanted, 0, 300, 200)} px={px} py={py} tone={tone.result} width={2.8} /><Curve points={samples(seen, 0, 300, 260)} px={px} py={py} tone={tone.unwanted} width={2} dash="6 4" />
         {trace.map(({ ms, filtered, kept }) => <circle key={ms} cx={px(ms)} cy={py(filtered)} r={kept ? 5 : 3.6} fill={kept ? c.ink : c.plot} stroke={kept ? c.ink : c.axis} strokeWidth="1.8" />)}</>}</FigurePlot>}
     </Drawing></PlotStage>
@@ -27,7 +27,7 @@ export default function DecimationLab() {
       </Drawing></PlotStage>
     </StagePair>
     <Legend items={[['Wanted 5 Hz tone', tone.result], ['What the kept samples suggest', tone.unwanted, 'dashed'], ['Kept', c.ink, 'marker'], ['Limit', tone.limit, 'dashed']]} />
-    <ControlGroup title="Filter"><Slider name="Two-tap averaging passes" value={passes} min={0} max={6} format={value => `${value} passes`} onChange={setPasses} /></ControlGroup>
+    <ControlGroup title="Filter"><Slider name="Two-tap averaging passes" value={passes} min={0} max={6} format={value => counted(value, 'pass', 'passes')} onChange={setPasses} /></ControlGroup>
     <Metrics items={[['5 Hz retained amplitude', `${wantedAmplitude.toFixed(3)} m/s²`], ['15 Hz alias amplitude', `${aliasAmplitude.toFixed(3)} m/s²`], ['Filter group delay', `${delayMs.toFixed(1)} ms`]]} />
   </Lab>;
 }

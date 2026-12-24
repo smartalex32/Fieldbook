@@ -11,8 +11,8 @@ import { courseHref, createCatalog } from '../src/catalog.js';
 import course from '../src/courses/digital-signal-processing/course.js';
 import {
   averagingTaps, convolutionExample, convolutionTable, cosine, crossCorrelation, decimationExample, decimationTrace,
-  digitise, lagTemplate, lagTrace, linearConvolution, lowPassTaps, onePoleDelay, poleSequence, realAlias, recordSpectrum,
-  recursiveStep, response, responses, runningTransform, testRule, vibrationCase, windowSpectrum,
+  digitise, lagTemplate, lagTrace, latestStart, linearConvolution, lowPassTaps, onePoleDelay, overlapScores, poleSequence, realAlias, recordSpectrum,
+  recursiveStep, response, responses, runningTransform, stepRange, testRule, toneVerdict, vibrationCase, windowSpectrum,
 } from '../src/courses/digital-signal-processing/labs/models.js';
 
 const catalog = createCatalog([course]);
@@ -89,6 +89,14 @@ test('sampling folds equivalent cosines across multiple periods and at Nyquist',
   }
 });
 
+test('a tone exactly at half the sample rate is neither safe nor aliased', () => {
+  assert.equal(toneVerdict(25, 80), 'safe');
+  assert.equal(toneVerdict(40, 80), 'limit');
+  assert.equal(toneVerdict(41, 80), 'aliased');
+  assert.equal(toneVerdict(80, 80), 'aliased');
+  assert.deepEqual([80, 90, 100, 110, 120].map(rate => toneVerdict(55, rate)), ['aliased', 'aliased', 'aliased', 'limit', 'safe']);
+});
+
 test('shifted impulse contributions sum to the full convolution without losing the tail', () => {
   const contributions = [0, 1, 2].map(index => convolutionExample(index));
   assert.deepEqual(contributions[1].contribution, [0, -0.5, -0.5, 0]);
@@ -126,6 +134,20 @@ test('recursive step reaches its limiting cases and matches the analytic values'
   near(recursiveStep(1.1, 24).at(-1), 0.25 * (1.1 ** 24 - 1) / 0.1);
   const pole = Math.exp(-0.10 / 2);
   near(recursiveStep(pole, 20, 1 - pole).at(-1), 1 - Math.exp(-1));
+});
+
+test('the step chart shows the final value when it is near and leaves it off when it is far or missing', () => {
+  const near95 = stepRange(0.95);
+  near(near95.settled, 5);
+  assert.ok(near95.shown);
+  near(near95.largest, 5);
+  assert.equal(stepRange(0.99).shown, false);
+  near(stepRange(0.99).settled, 25);
+  for (const pole of [1, 1.05]) assert.deepEqual([stepRange(pole).settled, stepRange(pole).shown], [null, false]);
+  for (let pole = 0; pole <= 110; pole++) {
+    const { settled, shown, largest } = stepRange(pole / 100);
+    assert.ok(largest >= recursiveStep(pole / 100, 24).at(-1) && (!shown || largest >= settled));
+  }
 });
 
 test('the vibration capstone measurements and design choices match analytical gains and delays', () => {
@@ -166,6 +188,10 @@ test('only linear and time-invariant rules give the same output in both orders',
   assert.equal(testRule('magnitude', input, { delay: 1 }).difference, 0);
   assert.equal(testRule('index', input, { scale: -1 }).difference, 0);
   assert.equal(testRule('index', input, { delay: 1 }).difference, 3);
+  // The input printed in the caption of the shift-test drawing.
+  assert.deepEqual(testRule('average', [1, 1, 0, 0], { delay: 1 }).before, [0, 0.5, 1, 0.5]);
+  assert.deepEqual(testRule('index', [1, 1, 0, 0], { delay: 1 }).before, [0, 1, 2, 0]);
+  assert.deepEqual(testRule('index', [1, 1, 0, 0], { delay: 1 }).after, [0, 0, 1, 0]);
 });
 
 test('the rows of the convolution table add up to the full output', () => {
@@ -179,15 +205,19 @@ test('the rows of the convolution table add up to the full output', () => {
 test('correlation finds the delay, repeats with the trace and is misled by an offset', () => {
   assert.deepEqual(crossCorrelation([0, 0, 1, -1, 0], [1, -1]).slice(2, 5), [[1, -1], [2, 2], [3, -1]]);
   const winners = (kind, delay) => {
-    const scores = crossCorrelation(lagTrace(kind, delay), lagTemplate);
+    const scores = overlapScores(lagTrace(kind, delay), lagTemplate);
+    assert.deepEqual(scores.map(([lag]) => lag), Array.from({ length: 12 }, (_, lag) => lag));
     const best = Math.max(...scores.map(([, value]) => value));
     return scores.filter(([, value]) => value > best - 1e-9).map(([lag]) => lag);
   };
-  for (let delay = 0; delay < 10; delay++) {
+  for (let delay = 0; delay <= latestStart('single'); delay++) {
     assert.deepEqual(winners('single', delay), [delay]);
     assert.ok(winners('repeats', delay).length >= 2);
-    assert.deepEqual(winners('offset', delay), [12]);
   }
+  // The offset wins at the last lag for every start the slider allows, and only up to there.
+  assert.equal(latestStart('offset'), 7);
+  for (let delay = 0; delay <= latestStart('offset'); delay++) assert.deepEqual(winners('offset', delay), [11]);
+  assert.notDeepEqual(winners('offset', latestStart('offset') + 1), [11]);
 });
 
 test('running sums end at the transform and give the lesson gains', () => {
@@ -219,6 +249,13 @@ test('low-pass taps are symmetric, add up to one and meet the worked limits at a
       taps.forEach((value, n) => near(value, taps[count - 1 - n]));
     }
   }
+  // The gain chart ends at 1.4, and three taps under a Hann window leave only the middle one.
+  for (let count = 3; count <= 25; count += 2) {
+    for (let cutoff = 5; cutoff <= 35; cutoff++) {
+      for (let f = 0; f <= 40; f++) assert.ok(response(lowPassTaps(count, cutoff, 80, 'rectangular'), f).gain < 1.4);
+    }
+  }
+  for (const cutoff of [5, 35]) lowPassTaps(3, cutoff).forEach((value, n) => near(value, n === 1 ? 1 : 0));
   assert.ok(response(lowPassTaps(5, 20), 30).gain > 0.25);
   assert.ok(response(lowPassTaps(5, 14), 10).gain >= 0.85);
   assert.ok(response(lowPassTaps(5, 14), 30).gain <= 0.25);
@@ -235,6 +272,7 @@ test('a longer record separates close tones and zero padding does not', () => {
 
 test('delay and decimation traces agree with the design values', () => {
   near(onePoleDelay(0.8, 0), 4);
+  assert.ok(onePoleDelay(0.8, 2 * Math.PI * 8 / 80) > 0 && onePoleDelay(0.8, 2 * Math.PI * 8.5 / 80) < 0);
   const { delayMs } = decimationExample(4);
   assert.equal(delayMs, 25);
   const trace = decimationTrace(4);

@@ -167,12 +167,13 @@ function TaperedRecord() {
   return <>{row(56, samples(f, 0, 79, 400), 'record of 10½ cycles, all weights 1', tone.signal)}{row(142, samples(n => f(n) * (0.5 - 0.5 * Math.cos(turn * n / count)), 0, 79, 400), 'Hann window: faded in and out', tone.result, true)}<Mark x={202} y={190}>One second</Mark></>;
 }
 
-const decibels = v => Math.max(-60, 20 * Math.log10(Math.max(v, 1e-9)));
+const decibels = v => 20 * Math.log10(Math.max(v, 1e-9));
 
 function LobesInDecibels() {
   const tones = [[10.5, 1], [17, 0.01]];
   const curve = kind => recordSpectrum({ tones, padding: 8, kind, from: 4, to: 24 }).points.map(([f, v]) => [f, decibels(v)]);
-  return <FigurePlot x={48} y={36} w={332} h={166} xDomain={[4, 24]} yDomain={[-60, 3]} xTicks={[4, 8, 12, 16, 20, 24]} yTicks={[0, -20, -40, -60]} xLabel="Frequency (Hz)" yLabel="Amplitude (dB)">{(px, py) => <><Curve points={curve('rectangular')} px={px} py={py} tone={tone.signal} width={1.8} dash="5 3" /><Curve points={curve('hann')} px={px} py={py} tone={tone.weights} width={3} />
+  return <FigurePlot x={48} y={36} w={332} h={166} xDomain={[4, 24]} yDomain={[-60, 3]} xTicks={[4, 8, 12, 16, 20, 24]} yTicks={[0, -20, -40, -60]} xLabel="Frequency (Hz)" yLabel="Amplitude (dB)">{(px, py) => <><clipPath id="lobes-in-decibels-plot"><rect x={px(4)} y={py(3)} width={px(24) - px(4)} height={py(-60) - py(3)} /></clipPath>
+    <g clipPath="url(#lobes-in-decibels-plot)"><Curve points={curve('rectangular')} px={px} py={py} tone={tone.signal} width={1.8} dash="5 3" /><Curve points={curve('hann')} px={px} py={py} tone={tone.weights} width={3} /></g>
     <Mark x={px(12.4)} y={py(-6)} anchor="start" color={tone.signal}>rectangular</Mark><Mark x={px(8.9)} y={py(-7)} anchor="end" color={tone.weights}>Hann</Mark><Arrow x1={px(17)} y1={py(-20)} x2={px(17)} y2={py(-37)} color={c.ink} /><Mark x={px(17)} y={py(-17)}>weak tone</Mark></>}</FigurePlot>;
 }
 
@@ -193,7 +194,7 @@ function Frames() {
 
 function AmplitudeScale() {
   const bar = (x, h, color, text, note) => <g><rect x={x - 24} y={140 - h} width="48" height={h} fill={color} fillOpacity=".35" stroke={color} strokeWidth="2" /><Label x={x} y={140 - h - 8} size={15}>{text}</Label><Mark x={x} y={160} color={c.muted}>{note}</Mark></g>;
-  return <><path d="M14 140H386" stroke={tone.world} strokeWidth="1.6" />{bar(50, 40, tone.result, '20 V', '10 Hz bin')}<Label x={94} y={124} size={18}>+</Label>{bar(138, 40, tone.unwanted, '20 V', 'its mirror')}<Label x={190} y={124} size={18}>÷</Label>{bar(246, 80, tone.weights, '40', 'window sum')}<Label x={300} y={124} size={18}>=</Label><Label x={350} y={120} size={20} tone={tone.signal}>1 V</Label><Mark x={350} y={160} color={c.muted}>tone peak</Mark></>;
+  return <><path d="M14 140H386" stroke={tone.world} strokeWidth="1.6" />{bar(50, 40, tone.result, '20 V', '10 Hz bin')}<Label x={94} y={124} size={18}>+</Label>{bar(138, 40, tone.unwanted, '20 V', 'its mirror')}<path d="M22 168V177H166V168" fill="none" stroke={c.ink} strokeWidth="1.8" /><Label x={94} y={196} size={15}>40 V</Label><Label x={190} y={124} size={18}>÷</Label>{bar(246, 80, tone.weights, '40', 'window sum')}<Label x={300} y={124} size={18}>=</Label><Label x={350} y={120} size={20} tone={tone.signal}>1 V</Label><Mark x={350} y={160} color={c.muted}>tone peak</Mark></>;
 }
 
 export default {
@@ -221,5 +222,5 @@ export default {
   'lobes-in-decibels': [248, LobesInDecibels],
   'grid-against-duration': [368, GridAgainstDuration],
   'spectrogram-frames': [318, Frames],
-  'amplitude-scale': [172, AmplitudeScale],
+  'amplitude-scale': [206, AmplitudeScale],
 };

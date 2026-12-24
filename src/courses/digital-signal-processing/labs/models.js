@@ -64,6 +64,14 @@ export function recursiveStep(pole, count, inputGain = 0.25) {
   });
 }
 
+/** Final value of the recursive step, and the largest value its chart must hold. A final value far above the output is left off. */
+export function stepRange(pole, count = 24, inputGain = 0.25) {
+  const reached = recursiveStep(pole, count, inputGain).at(-1);
+  const settled = pole < 1 ? inputGain / (1 - pole) : null;
+  const shown = settled !== null && settled <= 2 * reached;
+  return { settled, shown, largest: Math.max(1.1, reached, shown ? settled : 0) };
+}
+
 export const vibrationCase = {
   inputRate: sampleRate,
   outputRate: sampleRate / 2,
@@ -102,6 +110,12 @@ export function decimationExample(passes) {
   };
 }
 
+/** How a sampler treats a real tone. A tone at exactly half the rate can sample to all zeros, so it is not safe. */
+export function toneVerdict(frequency, rate) {
+  if (2 * frequency === rate) return 'limit';
+  return 2 * frequency < rate ? 'safe' : 'aliased';
+}
+
 /** Rounds to the nearest level of a grid and holds values at the ends of the range. */
 export function digitise(value, step, low, high) {
   const rounded = low + step * Math.round((value - low) / step);
@@ -133,6 +147,10 @@ export function crossCorrelation(trace, template) {
     return [lag, template.reduce((sum, value, n) => sum + value * (trace[n + lag] ?? 0), 0)];
   });
 }
+
+/** Scores only for the lags at which the whole template lies over the trace. */
+export const overlapScores = (trace, template) =>
+  crossCorrelation(trace, template).filter(([lag]) => lag >= 0 && lag <= trace.length - template.length);
 
 /** Running totals of x[n] times a clockwise rotation by `omega` per sample. The last one is the transform. */
 export function runningTransform(values, omega) {
@@ -209,9 +227,14 @@ export function convolutionTable(kind) {
   return { input: vibration, taps, rows, output: linearConvolution(vibration, taps) };
 }
 
-/** Traces for the correlation lab. The template is 1, 3, -2 and the feature starts at `delay`. */
+/**
+ * Traces for the correlation lab. The template is 1, 3, -2 and the feature starts at `delay`.
+ * The offset climbs to `offsetTop`. Up to `latestStart` it is large enough to win at the last lag, whatever the start.
+ */
 export const lagTemplate = [1, 3, -2];
+export const offsetTop = 24;
+export const latestStart = kind => kind === 'offset' ? 7 : 9;
 export function lagTrace(kind, delay, length = 14) {
   const at = n => lagTemplate[kind === 'repeats' ? (((n - delay) % 5) + 5) % 5 : n - delay] ?? 0;
-  return Array.from({ length }, (_, n) => at(n) + (kind === 'offset' ? 6 * n / (length - 1) : 0));
+  return Array.from({ length }, (_, n) => at(n) + (kind === 'offset' ? offsetTop * n / (length - 1) : 0));
 }

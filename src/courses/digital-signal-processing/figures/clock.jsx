@@ -150,9 +150,12 @@ function FoldingRuler() {
 function SpectralCopies() {
   const panel = (y, rate, title, color) => {
     const px = f => 200 + f * 1.28;
-    const copies = [-2, -1, 0, 1, 2].map(k => k * rate).filter(f => Math.abs(f) + 30 <= 146);
+    // Copies that start before the end of the axis. The last ones are cut there.
+    const copies = [-3, -2, -1, 0, 1, 2, 3].map(k => k * rate).filter(f => px(Math.abs(f) - 30) < 390);
+    const clip = `spectral-copies-${rate}`;
     return <g><Mark x={12} y={y - 62} anchor="start" color={color}>{title}</Mark>
-      {copies.map(f => <path key={f} d={`M${px(f - 30)} ${y}L${px(f)} ${y - 46}L${px(f + 30)} ${y}Z`} fill={f ? tone.unwanted : tone.signal} fillOpacity=".25" stroke={f ? tone.unwanted : tone.signal} strokeWidth="2" strokeDasharray={f ? '5 3' : undefined} />)}
+      <clipPath id={clip}><rect x="10" y={y - 50} width="380" height="52" /></clipPath>
+      <g clipPath={`url(#${clip})`}>{copies.map(f => <path key={f} d={`M${px(f - 30)} ${y}L${px(f)} ${y - 46}L${px(f + 30)} ${y}Z`} fill={f ? tone.unwanted : tone.signal} fillOpacity=".25" stroke={f ? tone.unwanted : tone.signal} strokeWidth="2" strokeDasharray={f ? '5 3' : undefined} />)}</g>
       <path d={`M10 ${y}H390`} stroke={tone.world} strokeWidth="1.6" />
       {[-rate, 0, rate].map(f => <Label key={f} x={px(f)} y={y + 18} size={13} mono tone={c.muted}>{String(f).replace('-', '−')}</Label>)}</g>;
   };

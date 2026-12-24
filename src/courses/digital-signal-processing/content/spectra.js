@@ -146,8 +146,8 @@ export const dft = {
   figureAfter: 'Project a record onto evenly spaced tones',
   conceptFigures: { 'Project a record onto evenly spaced tones': 'mirror-bins', 'Compute the same coefficients with fewer operations': 'fft-split', 'Pad for linear convolution': 'wraparound' },
   lab: 'dft-bins',
-  labPrompt: 'The record holds exactly two cycles. Read bin 2, then move the bin selector to 3 and to its mirror, 14. Then set the tone to 2.5 cycles and see how many bins are no longer zero.',
-  labModelNote: 'The record has 16 samples and all weights are 1. Magnitudes are raw sums, so a matched tone gives half the number of samples.',
+  labPrompt: 'The record holds exactly two cycles. Read bin 2, then bin 3. Then move to bin 14, the mirror of bin 2. Then set the tone to 2.5 cycles and see how many bins are no longer zero.',
+  labModelNote: 'The record has 16 samples and all weights are 1. Magnitudes are raw sums, so a matched tone gives half the number of samples. At 0 and 8 cycles there is no separate mirror bin, so the full 16 appears in one bin.',
   prerequisites: ['a-spectrum-from-a-short-record', 'discrete-time-fourier-transform'],
   intuition: 'A library returns a complex array for a recorded audio tone. The sample clock and transform size tell you what each entry represents.',
   concepts: [

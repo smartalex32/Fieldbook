@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { recursiveStep } from './models.js';
+import { recursiveStep, stepRange } from './models.js';
 import { Arrow, c, ControlGroup, Curve, Drawing, FigurePlot, Label, Lab, Legend, Mark, Metrics, num, PlotStage, roundAxis, Slider, StagePair, tone, Wire } from './LabParts.jsx';
 
 function Loop({ pole, before, after }) {
@@ -24,17 +24,17 @@ export default function RecursiveStepLab() {
   const [pole, setPole] = useState(0.75);
   const [update, setUpdate] = useState(24);
   const output = [0, ...recursiveStep(pole, 24)];
-  const [top, ticks] = roundAxis(Math.max(1.1, output[24]));
-  const settled = 0.25 / (1 - pole);
+  const { settled, shown, largest } = stepRange(pole);
+  const [top, ticks] = roundAxis(largest);
   const stable = pole < 1;
   return <Lab caption="Each update adds 0.25 of the input to a share of the last output. The share is the pole. Below 1 the output settles, at 1 it climbs in equal steps, and above 1 every step is larger than the last. The scale of the chart follows the output.">
     <StagePair>
       <PlotStage formula={`update ${update}`}><Loop pole={pole} before={output[update - 1]} after={output[update]} /></PlotStage>
       <PlotStage formula="response to a step of 1 K" status={stable ? 'settles' : 'keeps growing'} tone={stable ? 'success' : 'danger'}><Drawing height={270} maxWidth={440} label={`After 24 updates the output is ${num(output[24])} kelvin.`}>
-        {width => <FigurePlot x={44} y={34} w={width - 58} h={184} xDomain={[0, 24]} yDomain={[0, top]} xTicks={[0, 6, 12, 18, 24]} yTicks={ticks} yLabel="Temperature change (K)" xLabel="Update">{(px, py) => <><path d={`M${px(0)} ${py(1)}H${px(24)}`} stroke={tone.signal} strokeWidth="2.2" strokeDasharray="7 4" />{stable && settled <= top && <path d={`M${px(0)} ${py(settled)}H${px(24)}`} stroke={tone.reference} strokeWidth="2" strokeDasharray="2 4" />}<Curve points={output.map((value, n) => [n, value])} px={px} py={py} tone={tone.result} width={2.6} />{output.map((value, n) => <circle key={n} cx={px(n)} cy={py(value)} r={n === update ? 7 : 3} fill={tone.result} />)}</>}</FigurePlot>}
+        {width => <FigurePlot x={44} y={34} w={width - 58} h={184} xDomain={[0, 24]} yDomain={[0, top]} xTicks={[0, 6, 12, 18, 24]} yTicks={ticks} yLabel="Temperature change (K)" xLabel="Update">{(px, py) => <><path d={`M${px(0)} ${py(1)}H${px(24)}`} stroke={tone.signal} strokeWidth="2.2" strokeDasharray="7 4" />{shown && <path d={`M${px(0)} ${py(settled)}H${px(24)}`} stroke={tone.reference} strokeWidth="2" strokeDasharray="2 4" />}{stable && !shown && <g><Mark x={px(23.6)} y={py(top * 0.35)} anchor="end" color={tone.reference}>{`final value ${num(settled)} K,`}</Mark><Mark x={px(23.6)} y={py(top * 0.35) + 17} anchor="end" color={tone.reference}>above this chart</Mark></g>}<Curve points={output.map((value, n) => [n, value])} px={px} py={py} tone={tone.result} width={2.6} />{output.map((value, n) => <circle key={n} cx={px(n)} cy={py(value)} r={n === update ? 7 : 3} fill={tone.result} />)}</>}</FigurePlot>}
       </Drawing></PlotStage>
     </StagePair>
-    <Legend items={[['Output', tone.result], ['Stored output', tone.weights], ['Step input', tone.signal, 'dashed'], ['Final value', tone.reference, 'dotted']]} />
+    <Legend items={[['Output', tone.result], ['Stored output', tone.weights], ['Step input', tone.signal, 'dashed'], ...(shown ? [['Final value', tone.reference, 'dotted']] : [])]} />
     <ControlGroup title="Filter and update">
       <Slider name="Pole coefficient a" value={pole} min={0} max={1.1} step={0.01} format={value => value.toFixed(2)} onChange={setPole} />
       <Slider name="Update shown" value={update} min={1} max={24} onChange={setUpdate} />

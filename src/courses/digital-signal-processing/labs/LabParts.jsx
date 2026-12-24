@@ -6,6 +6,8 @@ export {
 export { AngleArc, Arrow, c, Label, Mark, Note, num, Plane, StemRow, Stems, tone, Wire } from '../figures/parts.jsx';
 
 export const hertz = value => `${value} Hz`;
+/** Number with its unit in the singular or plural, such as "1 tick" and "−2 ticks". */
+export const counted = (value, unit, plural = unit + 's') => `${num(value)} ${Math.abs(value) === 1 ? unit : plural}`;
 /** Axis maximum and three ticks that hold `value`, chosen from round numbers. */
 export function roundAxis(value) {
   const size = 10 ** Math.floor(Math.log10(value));

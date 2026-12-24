@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { cosine, realAlias } from './models.js';
+import { cosine, realAlias, toneVerdict } from './models.js';
 import { c, ControlGroup, Curve, Drawing, FigurePlot, hertz, Lab, Legend, Metrics, num, PlotStage, samples, Slider, StagePair, tone } from './LabParts.jsx';
+
+const verdicts = { safe: ['reported correctly', 'success'], limit: ['at the limit', 'signal'], aliased: ['aliased', 'danger'] };
 
 export default function AliasingLab() {
   const [frequency, setFrequency] = useState(25);
   const [rate, setRate] = useState(80);
   const alias = realAlias(frequency, rate);
-  const folded = alias !== frequency;
+  const verdict = toneVerdict(frequency, rate);
+  const folded = verdict === 'aliased';
   const ticks = Array.from({ length: Math.floor(rate / 10) + 1 }, (_, n) => n / rate);
   const corners = Array.from({ length: Math.ceil(240 / rate) + 1 }, (_, k) => k * rate / 2).filter(f => f < 120);
-  return <Lab caption="Both curves pass through every dot, and the dots are all that is stored. The right-hand chart shows the frequency that would be reported for any real tone at this sample rate. Below the Nyquist frequency the two are equal.">
+  return <Lab caption="When the tone is aliased, a second, dashed curve appears. Both curves pass through every dot, and the dots are all that is stored. The chart “where the tone is reported” covers every real tone at this sample rate. Below the Nyquist frequency the real and reported frequencies are equal.">
     <StagePair>
-      <PlotStage formula="0.1 s of the signal" status={folded ? 'aliased' : 'reported correctly'} tone={folded ? 'danger' : 'success'}><Drawing height={250} maxWidth={440} label={`A ${frequency} hertz cosine sampled at ${rate} hertz has the same samples as ${num(alias)} hertz.`}>
+      <PlotStage formula="0.1 s of the signal" status={verdicts[verdict][0]} tone={verdicts[verdict][1]}><Drawing height={250} maxWidth={440} label={`A ${frequency} hertz cosine sampled at ${rate} hertz has the same samples as ${num(alias)} hertz.`}>
         {width => <FigurePlot x={34} y={34} w={width - 48} h={164} xDomain={[0, 100]} yDomain={[-1.15, 1.15]} xTicks={[0, 50, 100]} yTicks={[-1, 0, 1]} yLabel="Amplitude" xLabel="Time (ms)">{(px, py) => <>
           <Curve points={samples(ms => cosine(frequency, ms / 1000), 0, 100, 400)} px={px} py={py} tone={tone.signal} width={2} />{folded && <Curve points={samples(ms => cosine(alias, ms / 1000), 0, 100, 400)} px={px} py={py} tone={tone.unwanted} width={2.8} dash="7 4" />}
           {ticks.map(t => <circle key={t} cx={px(1000 * t)} cy={py(cosine(frequency, t))} r="5" fill={c.ink} />)}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { testRule } from './models.js';
-import { ControlGroup, Drawing, FigurePlot, Lab, Legend, Metrics, num, PlotStage, Segmented, Slider, StagePair, Stems, tone, c } from './LabParts.jsx';
+import { ControlGroup, counted, Drawing, FigurePlot, Lab, Legend, Metrics, num, PlotStage, Segmented, Slider, StagePair, Stems, tone, c } from './LabParts.jsx';
 
 const input = [2, -1, 3, 1, 0, 0];
 const names = [['average', 'average'], ['magnitude', 'size'], ['index', '× index'], ['sum', 'running sum']];
@@ -23,7 +23,7 @@ export default function SystemTestLab() {
   const passes = difference < 1e-9;
   const largest = Math.max(...before.concat(after).map(Math.abs));
   const top = [4, 8, 16, 32].find(limit => limit >= largest * 1.05);
-  return <Lab caption="The input is 2, −1, 3, 1, 0, 0. On the left it is scaled and delayed before the rule sees it. On the right the rule works first, and its output is scaled and delayed. Shaded columns show where the two orders disagree.">
+  return <Lab caption="The input is 2, −1, 3, 1, 0, 0. In “change first, then rule” it is scaled and delayed before the rule sees it. In “rule first, then change” the rule works first, and its output is scaled and delayed. Shaded columns show where the two orders disagree.">
     <StagePair>
       <PlotStage formula="change first, then rule"><Order steps="Change, then rule" values={before} compare={after} top={top} /></PlotStage>
       <PlotStage formula="rule first, then change" status={passes ? 'same output' : 'different output'} tone={passes ? 'success' : 'danger'}><Order steps="Rule, then change" values={after} compare={before} top={top} /></PlotStage>
@@ -32,7 +32,7 @@ export default function SystemTestLab() {
     <ControlGroup title="Rule and change">
       <Segmented label="Rule" value={rule} options={names} onChange={setRule} />
       <Slider name="Scale" value={scale} min={-2} max={2} format={value => `× ${num(value)}`} onChange={setScale} />
-      <Slider name="Delay" value={delay} min={0} max={3} format={value => `${value} ticks`} onChange={setDelay} />
+      <Slider name="Delay" value={delay} min={0} max={3} format={value => counted(value, 'tick')} onChange={setDelay} />
     </ControlGroup>
     <Metrics items={[['Change before the rule', before.map(value => num(value)).join(', ')], ['Change after the rule', after.map(value => num(value)).join(', ')], ['Largest difference', num(difference)]]} />
   </Lab>;

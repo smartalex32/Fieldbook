@@ -59,8 +59,8 @@ export const samplingAndAliasing = {
   conceptFigures: {
     'Different tones can share the same samples': 'folding-ruler',
     'Protect the band before the samples exist': ['spectral-copies', 'sinc-rebuild'],
-    'Leave room below the Nyquist frequency': ['nyquist-sine', 'filter-headroom'],
     'Read attenuation as a ratio': 'decibel-ladder',
+    'Leave room below the Nyquist frequency': ['nyquist-sine', 'filter-headroom'],
   },
   intuition: 'A vibration trace from a workshop fan shows a slow oscillation. A faster vibration can leave exactly those same points on a sparse sampling grid.',
   concepts: [
@@ -77,18 +77,18 @@ To predict the apparent frequency of a real tone, subtract the nearest integer m
       text: m`A **band-limited** real signal contains frequencies only within a set range, here from $-B$ to $B$ hertz. Sampling repeats that range at intervals of $f_s$ hertz. If $f_s>2B$ and the sampler is ideal, the copies fit without overlapping. With an unlimited, exact sequence, ideal low-pass interpolation reconstructs the band-limited waveform. The curve placed at each sample to fill the gaps is a **sinc**, $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$, with limit 1 at the dimensionless argument $u=0$. A finite record and a real filter approximate these ideal conditions.`,
     },
     {
+      title: 'Read attenuation as a ratio',
+      text: m`**Gain** compares output to input. A **decibel (dB)** describes that ratio on a logarithmic scale. Unity gain is $0$ dB. For amplitude gain $A$, use $20\log_{10} A$. For power gain $P$, use $10\log_{10} P$. When power is proportional to amplitude squared with the same proportionality on both sides, the two calculations agree. For example, halving the amplitude gives $20\log_{10}(0.5)\approx -6$ dB. The power becomes one quarter, which gives $10\log_{10}(0.25)\approx -6$ dB. Either result describes about 6 dB of attenuation. [Refresh logarithmic ratios](#course/applied-engineering-mathematics/exponentials-and-logarithms).`,
+    },
+    {
       title: 'Leave room below the Nyquist frequency',
       text: m`At the Nyquist frequency a sine starting at zero samples to all zeros, so leave room below that boundary.
 
 Before the first digitisation, an analogue **anti-alias filter** reduces components that could fold into the band of interest. Its transition from wanted to suppressed frequencies requires headroom. Filtering the samples later treats an alias and any genuine tone at that apparent frequency together.`,
     },
-    {
-      title: 'Read attenuation as a ratio',
-      text: m`**Gain** compares output to input. A **decibel (dB)** describes that ratio on a logarithmic scale. Unity gain is $0$ dB. For amplitude gain $A$, use $20\log_{10} A$. For power gain $P$, use $10\log_{10} P$. When power is proportional to amplitude squared with the same proportionality on both sides, the two calculations agree. For example, halving the amplitude gives $20\log_{10}(0.5)\approx -6$ dB. The power becomes one quarter, which gives $10\log_{10}(0.25)\approx -6$ dB. Either result describes about 6 dB of attenuation. [Refresh logarithmic ratios](#course/applied-engineering-mathematics/exponentials-and-logarithms).`,
-    },
   ],
   lab: 'aliasing',
-  labPrompt: 'Start at 25 Hz, then move the source to 55 Hz. Compare each continuous curve with the sample dots and check the apparent frequency. Keep the source at 55 Hz and raise the sample rate until the alias is gone.',
+  labPrompt: 'Start at 25 Hz, then move the source to 55 Hz. Compare each continuous curve with the sample dots and check the apparent frequency. Keep the source at 55 Hz and raise the sample rate. At 110 Hz the tone is exactly at the limit. Raise the rate once more.',
   labModelNote: 'The two curves are synthetic zero-phase cosines. The sampler captures exact amplitudes at uniform times.',
   examples: [{ title: 'Explain a 25 Hz reading', text: m`A 55 Hz zero-phase cosine sampled at $80\,\mathrm{Hz}$ has signed representative $55-80=-25\,\mathrm{Hz}$. Its samples match those of a 25 Hz cosine. A separate acquisition with a sufficiently high sample rate and suitable analogue bandwidth can distinguish the two physical frequencies.` }, { title: 'Set a sensor filter requirement', text: m`Preserve vibration up to $30\,\mathrm{Hz}$ and sample at $100\,\mathrm{Hz}$. A known $75\,\mathrm{Hz}$ disturbance folds to $25\,\mathrm{Hz}$. To reduce a $2\,\mathrm{m/s^2}$ disturbance to $0.05\,\mathrm{m/s^2}$, require analogue amplitude gain at most $0.05/2=0.025$ at $75\,\mathrm{Hz}$. The gain in decibels is $20\log_{10}(0.025)\approx -32\,\mathrm{dB}$, so specify at least $32\,\mathrm{dB}$ of attenuation there. A conservative specification checks the stopband at and above $50\,\mathrm{Hz}$, leaving a $30$–$50\,\mathrm{Hz}$ transition from the wanted band. Verify other alias-producing frequencies for the actual sensor.` }],
   applications: 'If a measurement needs content through 30 Hz, a rate of 100 Hz leaves 20 Hz between the wanted band edge and Nyquist. Specify how much out-of-band attenuation is required and check that the analogue filter achieves it.',
@@ -216,8 +216,8 @@ export const correlation = {
   figureAfter: 'Slide, multiply and sum',
   conceptFigures: { 'A tall peak needs context': 'peaks-need-context' },
   lab: 'correlation',
-  labPrompt: 'The template starts at lag 0. Slide it until the score is largest and read the delay. Then choose the repeating trace and look for other lags that score as well. Last, choose the trace with an offset. Find where its largest score lies and compare that lag with the start of the shape.',
-  labModelNote: 'The traces are invented, without noise, and use a 100 Hz clock. The trace comes first and the template second, as in the formula.',
+  labPrompt: 'The template starts at lag 0. Slide it until the score is largest and read the delay. Then choose the repeating trace and look for other lags that score as well. Last, choose the trace with an offset that climbs from left to right. Find the lag with the largest score and compare it with the start of the shape. Then move the start of the shape and check the largest score again.',
+  labModelNote: 'The traces are invented, without noise, and use a 100 Hz clock. The trace comes first and the template second, as in the formula. The offset grows to 24, far above the shape itself, so the last lag scores highest wherever the shape starts.',
   intuition: 'Two sensors register the same bench vibration with different timestamps. Sliding one short trace along the other can show which sensor observed the feature later.',
   concepts: [
     {

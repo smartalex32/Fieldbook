@@ -71,6 +71,6 @@ export const reference = {
     { title: 'One-sided peak tone amplitude', lessonId: 'windows-and-spectral-measurement', text: m`\[A=2|X[k]|/\sum_n w[n]\] For an isolated real, bin-centred tone with negligible spectral image overlap, divide by the sum of the original window weights. Use a factor of 1 at DC and Nyquist for the sampled component. An arbitrary-phase continuous tone at Nyquist can have a different amplitude. Amplitude has input units.` },
     { title: 'Symmetric FIR group delay', lessonId: 'fir-filter-design', text: m`\[\tau_g=(P-1)/(2f_s)\] Delay is in seconds for \(P\) real, symmetric taps at rate \(f_s\) hertz, within a band with nonzero gain and continuous phase.` },
     { title: 'Unity-gain one-pole smoother', lessonId: 'iir-filter-design', text: m`\[a=e^{-T_s/\tau},\qquad y[n]=(1-a)x[n]+ay[n-1]\] The sampling interval \(T_s\) and time constant \(\tau\) are positive and expressed in seconds. Input and output share a physical unit.` },
-    { title: 'Rational rate conversion', lessonId: 'resampling', text: m`\[f'_s=L f_s/M\] Rates are in hertz. Insert zeros by integer factor \(L\), filter at \(L f_s\) with DC gain \(L\), and decimate by \(M\). In the ideal baseband design the cutoff is \(\min(f_s,f'_s)/2\) hertz.` },
+    { title: 'Rational rate conversion', lessonId: 'resampling', text: m`\[f_{\text{out}}=L f_s/M\] Rates are in hertz. Insert zeros by integer factor \(L\), filter at \(L f_s\) with DC gain \(L\), and decimate by \(M\). In the ideal baseband design the cutoff is \(\min(f_s,f_{\text{out}})/2\) hertz.` },
   ],
 };
