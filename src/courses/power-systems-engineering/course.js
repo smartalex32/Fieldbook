@@ -7,10 +7,7 @@ import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
 const unit = (id, title, lessons) => ({ id, title, lessons, assessment: unitChecks[id] });
-const lab = (title, exportName) => ({
-  title,
-  Component: lazy(() => import('./labs/PowerLabs.jsx').then(module => ({ default: module[exportName] }))),
-});
+const lab = (title, load) => ({ title, Component: lazy(load) });
 
 const curriculum = [
   {
@@ -70,12 +67,19 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    waveforms: lab('Waveforms and RMS phasors', 'WaveformsLab'),
-    'three-phase': lab('Compare three phase currents and their neutral', 'ThreePhaseLab'),
-    'power-triangle': lab('Move along the power triangle', 'PowerTriangleLab'),
-    loading: lab('Feeder loss and transformer loading', 'LoadingLab'),
-    'two-bus-flow': lab('Two-bus power flow and voltage margin', 'FlowLab'),
-    frequency: lab('Balance and frequency after a demand step', 'FrequencyLab'),
-    microgrid: lab('From utility connection to island', 'MicrogridLab'),
+    waveforms: lab('Waveforms and RMS phasors', () => import('./labs/WaveLab.jsx')),
+    'three-phase': lab('Compare three phase currents and their neutral', () => import('./labs/ThreePhaseLab.jsx')),
+    'power-triangle': lab('Move along the power triangle', () => import('./labs/PowerTriangleLab.jsx')),
+    'rotor-slip': lab('Race the rotor against the field', () => import('./labs/RotorLab.jsx')),
+    loading: lab('Feeder loss and transformer loading', () => import('./labs/LoadingLab.jsx')),
+    'two-bus-flow': lab('Two-bus power flow and voltage margin', () => import('./labs/FlowLab.jsx')),
+    dispatch: lab('Schedule two generators', () => import('./labs/DispatchLab.jsx')),
+    frequency: lab('Balance and frequency after a demand step', () => import('./labs/FrequencyLab.jsx')),
+    'rotor-swing': lab('Swing a rotor through an event', () => import('./labs/AngleLab.jsx')),
+    'sequence-patterns': lab('Build three currents from three patterns', () => import('./labs/SequenceLab.jsx')),
+    'fault-current': lab('Find the current in a fault', () => import('./labs/FaultLab.jsx')),
+    'route-outage': lab('Lose one of two routes', () => import('./labs/RoutesLab.jsx')),
+    'inverter-limit': lab('Share an inverter between two jobs', () => import('./labs/InverterLab.jsx')),
+    microgrid: lab('From utility connection to island', () => import('./labs/MicrogridLab.jsx')),
   },
 };

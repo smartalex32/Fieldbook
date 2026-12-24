@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { courses } from '../src/courses.js';
 
-const rebuilt = ['robotics-autonomous-systems', 'guidance-navigation-control', 'sensor-fusion-state-estimation'];
+const rebuilt = ['robotics-autonomous-systems', 'guidance-navigation-control', 'sensor-fusion-state-estimation', 'power-systems-engineering', 'renewable-energy-engineering', 'environmental-modeling'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {

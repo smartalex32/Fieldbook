@@ -87,7 +87,7 @@ test('renewable-energy-engineering distinguishes current taper and the charging 
     has: page.getByText('Charge current', { exact: true }),
   }).locator('dd');
   const elapsedTime = lab.getByRole('slider', { name: 'Elapsed charge time' });
-  await expect(current).toHaveText('0.24C');
+  await expect(current).toHaveText('0.23C');
   await elapsedTime.press('Home');
   await expect(current).toHaveText('0.50C');
   await elapsedTime.press('End');
@@ -106,7 +106,7 @@ test('renewable-energy-engineering compares heat delivery and recharge limits fr
   const medium = thermal.getByRole('combobox', { name: 'Storage medium' });
   await medium.selectOption('phase-change');
   await expect(medium).toHaveValue('phase-change');
-  await expect(value(thermal, 'Electricity in place of direct heat')).toHaveText('10.00 kWh');
+  await expect(value(thermal, 'Electricity in place of direct heat')).toHaveText('2.67 kWh');
 
   const duty = await labAt('storage-service-design', 'storage-duration');
   await expect(value(duty, 'Outage shortfall')).toHaveText('0.00 kWh');

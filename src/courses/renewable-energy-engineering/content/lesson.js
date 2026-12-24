@@ -6,7 +6,6 @@ export function lesson({ concepts, example, examples, practice, check, ...fields
   return {
     minutes: 15,
     markdown: true,
-    illustration: Boolean(fields.figureAfter),
     ...fields,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: examples ?? [{ title: example[0], text: example[1] }],

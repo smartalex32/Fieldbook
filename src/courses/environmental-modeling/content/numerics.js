@@ -8,6 +8,11 @@ export default [
     intro: true,
     minutes: 5,
     prerequisites: ['advection-diffusion-decay', 'habitat-and-conservation'],
+    intuition: 'A tube map leaves out the real distances because you only need the order of the stops. A walker needs a different map of the same city. A model is also a map drawn for one purpose.',
+    conceptFigures: {
+      'Let the decision tell you which detail matters': 'levels-of-detail',
+      'Ask what you could check in the field': 'question-backwards',
+    },
     concepts: [
       { title: 'Let the decision tell you which detail matters', text: 'An outlet storage total may be enough to compare two retention measures. To see which pool becomes cut off when a road floods, you need the locations and connections between pools. To investigate where individual animals travel, a model may follow individuals. Each choice retains some information and omits other detail.' },
       { title: 'Ask what you could check in the field', text: 'A complicated model needs measurements at the level it claims to describe. Start from the quantity a decision needs and work back to a state, meaning the values carried forward from one instant to the next. The next lessons compare time steps, spatial cells, feedback and movement rules against the questions each can answer.' },
@@ -20,12 +25,16 @@ export default [
     title: 'Read coordinates and cells on a map',
     summary: 'Refresh coordinate references, cell areas and identity before overlaying environmental layers.',
     intro: true,
-    illustration: true,
     minutes: 7,
     prerequisites: ['model-choices', 'observations-and-scales'],
+    figureAfter: 'Share the same support before overlaying',
+    intuition: 'Two people who tile the same floor with different tiles cannot compare tile number twelve. They need the same tile size and the same starting corner. Map grids need the same care.',
+    conceptFigures: {
+      'A grid needs a geographic reference': 'degrees-not-metres',
+    },
     concepts: [
-      { title: 'A grid needs a geographic reference', text: 'A geographic information system (GIS) handles spatial data and their attributes. A coordinate reference system (CRS) says what the numbers used for positions mean. Positions in longitude and latitude use angles. A projected system locally represents positions on a plane, often in metres. Use an appropriate projection before computing area or distance. Record the projection and the grid origin so cell locations can be recovered.' },
-      { title: 'Share the same support before overlaying', text: 'Two maps can cover the same wetland but divide it into different-sized squares. Align the squares or account for the different areas before comparing their values.\n\nA raster is a set of values on an ordered grid. Each cell represents a patch of land. Vector data represent features such as a road line or wetland polygon. To compare cells in two rasters, check orientation, origin, pixel size, extent and projection. A mask records which cells are missing or excluded. A zero for open-water area still represents an observation, while a masked cell may be unknown.' },
+      { title: 'A grid needs a geographic reference', text: 'A **geographic information system** (GIS) stores spatial data and the facts that belong to each place. A **coordinate reference system** (CRS) says what the position numbers mean.\n\nLongitude and latitude are angles. A **projected** system puts a part of the Earth on a flat plane, often with positions in metres. Use a suitable projection before you work out an area or a distance. Record the projection and the origin of the grid, so that others can find the same cells.' },
+      { title: 'Share the same support before overlaying', text: 'Two maps can cover the same wetland but divide it into different-sized squares. Align the squares, or allow for their different areas, before you compare their values.\n\nA **raster** is a grid of values, and each cell stands for a patch of land. **Vector** data describe shapes, such as a road line or the outline of a wetland. Two rasters match only if their direction, origin, cell size, extent and projection match.\n\nA **mask** records which cells are missing or left out. A zero is an observation, for example open water with no plants. A masked cell may be unknown.' },
     ],
     questions: [],
     sources: [landsat, gap],
@@ -36,12 +45,24 @@ export default [
     summary: 'Implement a simple ordinary differential equation and check equal and opposite cell transfers.',
     outcome: 'Use a smaller time step and an analytic result to detect numerical error without tuning physical parameters.',
     minutes: 18,
-    markdown: true,
     prerequisites: ['model-choices', 'grids-and-coordinates-bridge', 'advection-diffusion-decay'],
+    lab: 'step-size',
+    labPrompt: 'Step through the run with a 2 h step and compare the two losses. Halve the step twice. Then set the loss rate to 1.0 with a 2 h step and see the program report less than nothing.',
+    labModelNote: 'Only the step and the loss rate change. The exact answer is always the same smooth curve for a given rate.',
+    intuition: 'Imagine that you walk with your eyes shut and open them every few steps to correct your direction. If you look rarely, you drift from the path. A program that uses one rate for a whole time step drifts in the same way, and shorter steps keep it closer.',
+    conceptFigures: {
+      'Advance a storage state with its current rate': 'euler-steps',
+      'Distribute a flux across cells': 'two-arrays',
+      'Check time and space separately': 'false-spread',
+    },
     concepts: [
-      { title: 'Advance a storage state with its current rate', text: String.raw`An ordinary differential equation (ODE) gives the rate of change of a state with respect to one independent variable, here time. A closed mixed cell decays with rate $-kM$, where $k$ is in inverse hours and $M$ in kg. An explicit Euler step uses this rate at the start of the step. Reducing the step should bring the result closer to the analytic solution. A step with $k\Delta t>1$, where $\Delta t$ is in hours, can give a negative count of mass even though the exact solution stays positive.` },
-      { title: 'Distribute a flux across cells', text: 'A finite-volume update keeps an account for each cell. Add transfers entering through its edges and subtract transfers leaving. Every transfer between two cells must appear as a loss in one account and a gain in the other. Advective outflow from one cell is inflow to the next. With nonnegative flow direction fixed in advance, an upwind update uses the old mass at the sending side. Use a second array for changes to keep all transfers based on the same time level. Updating in place can let newly received mass move again within a step.' },
-      { title: 'Check time and space separately', text: 'Hold physical inputs fixed first. Refine the time step on a fixed grid, then refine the grid and time step together within the stability restriction. Compare mass closure as well as a metric like peak concentration or arrival time. A conservative method can still spread a peak artificially. Change the physical model or calibrate a parameter only after checking that the numerical error is acceptable for the decision.' },
+      { title: 'Advance a storage state with its current rate', text: String.raw`An **ordinary differential equation** (ODE) gives the rate at which a quantity changes, here with time. A closed mixed cell loses mass at the rate $-kM$, where $k$ is in inverse hours and $M$ is in kg.
+
+An **explicit Euler step** reads this rate at the start of the step and uses it for the whole step. Shorter steps should bring the result closer to the exact solution.
+
+A step with $k\Delta t>1$, where $\Delta t$ is in hours, removes more than is there and gives a negative mass. The exact solution always stays positive.` },
+      { title: 'Distribute a flux across cells', text: 'A **finite-volume** update keeps an account for each cell. It adds what enters through the faces and subtracts what leaves. Every transfer between two cells is a loss in one account and a gain in the other.\n\nFor flow in one direction, take the amount from the old mass on the sending side. Collect all the changes in a second array and apply them together at the end of the step. If you change the cells one after another, mass that has just arrived can move on again in the same step.' },
+      { title: 'Check time and space separately', text: 'Keep the physical inputs fixed. First shorten the time step on the same grid. Then refine the grid as well, and shorten the step with it so that the calculation stays stable.\n\nCompare the mass balance and also a result that matters, such as the peak or the arrival time. A method that loses no mass can still blur a peak.\n\nChange the physics or fit a parameter only when the numerical error is small enough for the decision.' },
     ],
     examples: [{ title: 'Run one mixed-cell reference calculation', text: `The code uses 100 kg and a loss rate of 0.2 per hour for one hour. All values are synthetic.
 
@@ -73,10 +94,19 @@ Euler gives 80.00 and 81.71 kg. The analytic reference is 81.87 kg. The finer re
     outcome: 'Explain when identical aggregate conditions can yield different outcomes under different local rules.',
     minutes: 15,
     prerequisites: ['time-stepping-and-grids', 'species-interactions'],
+    lab: 'spread',
+    labPrompt: 'Step once and compare the two fields. Both started with nine cells. Add the dry strip and see where the plant stops. Then update the cells one by one and see how far the plant gets in a single step.',
+    labModelNote: 'Chance, seasons and seeds carried by wind or birds are left out.',
+    intuition: 'You can describe a traffic jam by the number of cars on the road, by the choices of each driver, or by which stretches are full. All three are fair descriptions. The best one depends on your question.',
+    conceptFigures: {
+      'Use aggregate stocks to represent feedback': 'two-loops',
+      'Use individuals when local histories matter': 'two-walkers',
+      'Use a lattice when neighbour rules are the focus': 'neighbour-spread',
+    },
     concepts: [
-      { title: 'Use aggregate stocks to represent feedback', text: 'System dynamics connects stocks and flow rules into feedback loops. More channel vegetation can slow water, which may improve retention and give additional vegetation time to establish. The first effects reinforce one another. If persistent inundation eventually harms vegetation, it introduces a balancing feedback. Add delays and competing processes when the observation interval and question require them.' },
-      { title: 'Use individuals when local histories matter', text: 'An agent-based model gives entities states and rules for responding to their environment. A simulated animal might move among neighbouring cells and remember a breeding pool. Track movement conditions as part of the assumptions. Different results across random seeds indicate variability under the specified rules.' },
-      { title: 'Use a lattice when neighbour rules are the focus', text: 'A cellular automaton updates a grid by giving each cell a state and a rule based on its current state and nearby cells. A spread rule may change an empty cell only when occupied neighbours and wetness make establishment possible. A synchronous update uses the previous grid for all decisions. An agent, by contrast, can have a changing location and its own history while the grid is fixed.' },
+      { title: 'Use aggregate stocks to represent feedback', text: '**System dynamics** links stocks and flows into feedback loops.\n\nMore plants in a channel slow the water. Slower water can help more plants to take hold. This loop is **reinforcing**, because each change leads to more of the same. If water that stays deep for too long harms the plants, that is a **balancing** loop, because it holds the change back.\n\nAdd delays and other processes when the question needs them.' },
+      { title: 'Use individuals when local histories matter', text: 'An **agent-based model** gives each individual its own state and its own rules. A simulated frog might move between neighbouring cells and remember the pool where it bred. The movement rules are assumptions, so write them down.\n\nThe rules often include chance. A **random seed** fixes one sequence of chances. Runs with different seeds show how much the result varies under the same rules.' },
+      { title: 'Use a lattice when neighbour rules are the focus', text: 'A **cellular automaton** gives every cell of a grid a state and one rule. The rule looks at the cell and its neighbours. For example, an empty cell is taken only if it is wet and a neighbour is already taken.\n\nIn a **synchronous** update all the cells look at the old grid and change together. An agent is different, because it can move about and carry its own history while the grid stays fixed.' },
     ],
     examples: [{ title: 'An introduced plant reaches a ditch', text: 'Start with one occupied cell on a line of five. If every wet adjacent cell becomes occupied at the next step, and all five cells are wet, one central seed yields three occupied cells after one synchronous step and five after two. A left-to-right in-place scan can spread further within one step. Document which timing a step is meant to represent before comparing runs.' }],
     questions: [{ prompt: 'Two surveys each mark 20% of the cells occupied. One has a compact patch and the other scattered cells. Which model choice would preserve the difference when estimating new adjacent occupation?', answer: 'A grid with explicit neighbour rules preserves the starting arrangement. A single stock of total occupied area will predict the same change for both patterns if its only state is total occupation.' }],
@@ -88,14 +118,19 @@ Euler gives 80.00 and 81.71 kg. The analytic reference is 81.87 kg. The finer re
     summary: 'Use a projected raster to measure habitat area and test how a barrier changes a patch network.',
     outcome: 'Compute area with a valid-coverage denominator and interpret a least-cost path under changing assumptions.',
     minutes: 18,
-    markdown: true,
     prerequisites: ['grids-and-coordinates-bridge', 'habitat-and-conservation', 'feedback-agents-and-cell-rules'],
     lab: 'connectivity',
-    labPrompt: 'Leave restoration off and increase road cost from 1 to 12. Compare the selected route. Then turn restoration on and read the new total path cost.',
-    labModelNote: 'Edge costs are dimensionless resistance scores for the assumed movement conditions. The map shows one selected minimum-cost route through the defined graph.',
+    labPrompt: 'Raise the road cost from 1 to 12 and find the point where the route changes. Then plant the strip and see which road costs would still win.',
+    labModelNote: 'The costs are teaching values. They have not been measured for any species.',
+    intuition: 'On foot you may take a longer path to avoid a dangerous road. Each part of the way has a cost that is more than its length. A frog’s route can be modelled in the same way.',
+    conceptFigures: {
+      'Align coverage and cell area': 'averaged-codes',
+      'Represent habitat as a weighted network': 'cost-of-a-path',
+      'Compare predicted and observed movement': 'tracks-and-route',
+    },
     concepts: [
-      { title: 'Align coverage and cell area', text: 'For a watershed overlay, convert layers to an appropriate common coordinate reference system, check the grid alignment, and combine masks before calculating a fraction. Use nearest-neighbour or a defined class aggregation rule for categorical land cover. Averaging class codes invents intermediate classes. For a polygon cutting through cells, a fractional area method avoids treating each boundary cell as entirely inside or outside.' },
-      { title: 'Represent habitat as a weighted network', text: 'In the route model, each habitat patch is a point and each possible crossing connects two points. The graph calls these points nodes and the connections edges. An edge cost represents resistance to movement under assumed conditions. A least-cost route minimises the sum of edge costs. A route with more edges may be cheaper than a road crossing. A graph with several comparable routes can be more robust to closure than one with a single corridor. Circuit-based models can help represent alternative routes.' },
+      { title: 'Align coverage and cell area', text: 'Bring all the layers into one suitable coordinate reference system, check that the grids line up, and combine the masks before you work out a fraction.\n\nLand cover is stored as class codes. Never average the codes, because the mean of two classes is a different class. Use the nearest cell or a stated rule such as the most common class.\n\nThe edge of a study area cuts through cells. Counting the share of each edge cell that lies inside is more accurate than counting whole cells.' },
+      { title: 'Represent habitat as a weighted network', text: 'In the route model, each habitat patch is a point and each possible crossing connects two points. The points are called **nodes** and the connections are called **edges**.\n\nEach edge has a **cost**, which says how hard the crossing is under the assumed conditions. A **least-cost route** has the smallest sum of edge costs. A route with more edges can still be cheaper than a road crossing.\n\nA network with several routes of similar cost keeps working when one is closed. **Circuit-based models** look at all the possible routes together instead of only the best one.' },
       { title: 'Compare predicted and observed movement', text: 'Choices about cost, grid resolution and seasonal barriers affect the route. Test alternative costs and any proposed crossing against independent evidence such as repeat observations on both sides. A route cost describes a model’s ease of movement and supports comparison within its stated scale.' },
     ],
     examples: [{ title: 'A four-cell synthetic GIS calculation', text: `Each projected cell occupies 100 m × 100 m. All four are within the study polygon and one is masked. The habitat code is 1.

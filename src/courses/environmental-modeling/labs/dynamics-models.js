@@ -42,6 +42,7 @@ export function interactionRates(prey, predators) {
 
 // Alternate exact exponential substeps with the other population held constant.
 // Half prey step, full predator step, half prey step (second-order splitting).
+// A count of zero stays at zero, even when the other count grows without limit.
 export function predatorPrey({ initialPrey, initialPredators, months = 18 }) {
   const steps = Math.ceil(months * 20);
   const stepMonths = steps ? months / steps : 0;
@@ -50,7 +51,7 @@ export function predatorPrey({ initialPrey, initialPredators, months = 18 }) {
   const points = [{ month: 0, prey, predators }];
   for (let step = 1; step <= steps; step++) {
     prey *= Math.exp((preyGrowthPerMonth - preyLossPerPredatorMonth * predators) * stepMonths / 2);
-    predators *= Math.exp((predatorGainPerPreyMonth * prey - predatorMortalityPerMonth) * stepMonths);
+    if (predators > 0) predators *= Math.exp((predatorGainPerPreyMonth * prey - predatorMortalityPerMonth) * stepMonths);
     prey *= Math.exp((preyGrowthPerMonth - preyLossPerPredatorMonth * predators) * stepMonths / 2);
     points.push({ month: step * stepMonths, prey, predators });
   }

@@ -98,6 +98,36 @@ export function frequencyStep(demandStepMw, inertiaSeconds, primaryGainMwPerHz) 
   };
 }
 
+/**
+ * The same demand step with a governor that needs `governorSeconds` to act, and secondary control from `secondaryFrom` on.
+ * Primary power chases the droop rule. Secondary power grows with the remaining error until nothing is left of it.
+ */
+export function governedStep({ demandStepMw = 10, inertiaSeconds = 5, gainMwPerHz = 20, governorSeconds = 3, secondaryFrom = 60, secondarySeconds = 110, duration = 600 } = {}) {
+  const step = 0.02;
+  const damping = 5;
+  const store = 2 * inertiaSeconds * 100 / 60;
+  const hz = [60];
+  let [change, primary, secondary] = [0, 0, 0];
+  let nadir = { seconds: 0, hz: 60 };
+  for (let k = 1; k <= Math.round(duration / step); k += 1) {
+    const rate = (primary + secondary - demandStepMw - damping * change) / store;
+    primary += step * (-gainMwPerHz * change - primary) / governorSeconds;
+    if (k * step > secondaryFrom) secondary -= step * change * (damping + gainMwPerHz) / secondarySeconds;
+    change += step * rate;
+    hz.push(60 + change);
+    if (60 + change < nadir.hz) nadir = { seconds: k * step, hz: 60 + change };
+  }
+  return { nadir, hzAt: seconds => hz[Math.min(hz.length - 1, Math.round(seconds / step))] };
+}
+
+/** Power into each phase of a balanced load at `milliseconds`, in kW. `total` is their sum, which does not change with time. */
+export function phasePowers({ activeKw, reactiveKvar, milliseconds, frequencyHz = 60 }) {
+  const lag = Math.atan2(reactiveKvar, activeKw);
+  const turn = 4 * Math.PI * frequencyHz * milliseconds / 1000;
+  const each = [0, -2, 2].map(third => (activeKw + Math.hypot(activeKw, reactiveKvar) * Math.cos(turn - lag + third * 2 * Math.PI / 3)) / 3);
+  return { each, total: each[0] + each[1] + each[2] };
+}
+
 export const station = {
   loadKvar: 35,
   inverterKva: 60,
