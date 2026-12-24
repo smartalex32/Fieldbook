@@ -75,8 +75,15 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'map-a-reading': { title: 'Put a reading on the map', Component: lazy(() => import('./labs/FrameLab.jsx')) },
     'covariance-ellipse': { title: 'Rotate a covariance ellipse', Component: lazy(() => import('./labs/CovarianceLab.jsx')) },
+    'two-bays': { title: 'Weigh a label against habit', Component: lazy(() => import('./labs/BaysLab.jsx')) },
+    'weighted-fit': { title: 'Fit two uneven readings', Component: lazy(() => import('./labs/FitLab.jsx')) },
+    'motion-prediction': { title: 'Let doubt grow while you wait', Component: lazy(() => import('./labs/PredictLab.jsx')) },
+    'kalman-correction': { title: 'Correct with one reading', Component: lazy(() => import('./labs/KalmanLab.jsx')) },
     'cart-trajectory': { title: 'Follow a survey cart', Component: lazy(() => import('./labs/TrajectoryLab.jsx')) },
+    'shared-evidence': { title: 'Combine two linked estimates', Component: lazy(() => import('./labs/SharedLab.jsx')) },
+    'match-readings': { title: 'Match readings to carts', Component: lazy(() => import('./labs/MatchLab.jsx')) },
     'nonlinear-comparison': { title: 'Compare nonlinear updates', Component: lazy(() => import('./labs/NonlinearLab.jsx')) },
   },
 };

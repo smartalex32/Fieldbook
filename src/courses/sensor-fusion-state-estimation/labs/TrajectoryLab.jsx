@@ -1,108 +1,111 @@
 import React, { useMemo, useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
-import { contour95, covarianceEllipse } from './covariance.js';
-import { cartTrajectory, duration, outageEpochs, trajectoryMetrics, velocitySpread } from './trajectory.js';
+import { contour95 } from './covariance.js';
+import { cartTrajectory, duration, outageEpochs, trajectoryMetrics } from './trajectory.js';
+import { c, ChipToggle, ControlGroup, Curve, Dots, Drawing, Ellipse, FigurePlot, inUnit, Lab, Label, Legend, Metrics, Playback, PlotStage, RoverTop, Slider, tone, usePlayhead } from './LabParts.jsx';
 
-const metres = value => fixed(value, 2) + ' m';
-const screenPoints = (points, x, y) =>
-  points.map(([east, north]) => [x(east), y(north)].join(',')).join(' ');
+const metres = inUnit('m');
+const filters = [['positionOnly', tone.before, '6 4'], ['velocityAided', tone.after, undefined]];
 
-function mapAxes(records) {
-  const points = records.flatMap(({ truth, observation, positionOnly, velocityAided }) => {
-    const bounds = [positionOnly, velocityAided].flatMap(({ position, covariance }) => {
-      const eastRadius = Math.sqrt(contour95 * covariance[0]);
-      const northRadius = Math.sqrt(contour95 * covariance[2]);
-      return [
-        [position[0] - eastRadius, position[1] - northRadius],
-        [position[0] + eastRadius, position[1] + northRadius],
-      ];
-    });
-    return observation ? [truth, observation, ...bounds] : [truth, ...bounds];
-  });
-  const extrema = [0, 1].map(axis => {
-    const positions = points.map(point => point[axis]);
-    return [Math.min(...positions), Math.max(...positions)];
-  });
-  const range = Math.max(...extrema.map(([min, max]) => max - min));
-  const step = range <= 36 ? 10 : 20;
-  const divisions = Math.ceil(range / step) + 1;
-  return extrema.map(([min]) => {
-    const lower = Math.floor(min / step) * step;
-    const domain = [lower, lower + divisions * step];
-    const ticks = Array.from({ length: divisions + 1 }, (_, index) => lower + index * step);
-    return { domain, ticks };
-  });
+// Every point and ellipse of the whole run stays in view, so the map does not rescale while it plays.
+function bounds(records) {
+  const points = records.flatMap(({ truth, observation, positionOnly, velocityAided }) => [truth, ...(observation ? [observation] : []),
+    ...[positionOnly, velocityAided].flatMap(({ position, covariance }) => [-1, 1].map(side => [position[0] + side * Math.sqrt(contour95 * covariance[0]), position[1] + side * Math.sqrt(contour95 * covariance[2])]))]);
+  return [0, 1].map(axis => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))]);
 }
 
-function coverageText({ count, inside }) {
-  return count ? inside + ' of ' + count : '—';
+function MapView({ records, epoch, outage }) {
+  const [[west, east], [south, north]] = useMemo(() => bounds(records), [records]);
+  const seen = records.slice(0, epoch + 1);
+  const now = records[epoch];
+  const before = records[Math.max(0, epoch - 1)].truth;
+  const ahead = records[Math.min(duration, epoch + 1)].truth;
+  const heading = Math.atan2(ahead[1] - before[1], ahead[0] - before[0]) * 180 / Math.PI;
+  return <Drawing height={width => Math.max(270, Math.min(400, width * 0.72))} maxWidth={640} label={'Survey cart trajectory through ' + epoch + ' seconds with current Gaussian position ellipses'}>
+    {(width, height) => {
+      const s = Math.min((width - 24) / (east - west), (height - 76) / (north - south));
+      const at = ([e, n]) => [width / 2 + (e - (west + east) / 2) * s, 34 + (height - 76) / 2 - (n - (south + north) / 2) * s];
+      const px = e => at([e, 0])[0];
+      const py = n => at([0, n])[1];
+      const bar = east - west > 45 ? 10 : 5;
+      return <>
+        <Curve points={records.map(record => record.truth)} px={px} py={py} tone={c.grid} width={6} />
+        <Curve points={[...seen.map(record => record.truth), now.truth]} px={px} py={py} tone={tone.truth} width={2.4} />
+        <Dots points={seen.filter(record => record.observation).map(record => at(record.observation))} color={tone.reading} r={3.2} hollow />
+        {filters.map(([key, color, dash]) => <g key={key}>
+          <Curve points={[...seen.map(record => record[key].position), now[key].position]} px={px} py={py} tone={color} dash={dash} width={2.2} />
+          <Ellipse cx={px(now[key].position[0])} cy={py(now[key].position[1])} covariance={now[key].covariance} scale={s} color={color} dash={dash} width={2.4} />
+        </g>)}
+        <RoverTop x={px(now.truth[0])} y={py(now.truth[1])} heading={heading} scale={0.55} />
+        <Label x={10} y={20} anchor="start" size={13} tone={outage && epoch >= outageEpochs[0] && epoch <= outageEpochs[1] ? tone.fault : c.muted}>{epoch === 0 ? 'before the first reading' : now.observation ? 'position fix received' : 'no position fix'}</Label>
+        <path d={`M12 ${height - 20}h${bar * s}M12 ${height - 25}v10M${12 + bar * s} ${height - 25}v10`} stroke={c.ink} strokeWidth="2" /><Label x={20 + bar * s} y={height - 15} anchor="start" size={13}>{`${bar} m`}</Label><Label x={width - 10} y={height - 15} anchor="end" size={13} tone={c.muted}>north is up</Label>
+      </>;
+    }}
+  </Drawing>;
 }
+
+function Gap({ px, h, outage, y = 32 }) {
+  return outage ? <rect x={px(outageEpochs[0] - 0.5)} y={y} width={px(outageEpochs[1] + 0.5) - px(outageEpochs[0] - 0.5)} height={h} fill={tone.limit} fillOpacity=".16" /> : null;
+}
+
+function SpreadPlot({ records, epoch, outage }) {
+  const spread = record => Math.sqrt(contour95 * record.covariance[0]);
+  const top = Math.ceil(Math.max(...records.slice(1).map(record => spread(record.positionOnly))));
+  return <Drawing height={220} maxWidth={640} label="Half-width of each 95% ellipse over time">
+    {width => <FigurePlot x={42} y={32} w={width - 58} h={136} xDomain={[0, duration]} yDomain={[0, top]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, top]} yLabel="95% half-width, east (m)" xLabel="Time (s)">{(px, py) => <>
+      <Gap px={px} h={136} outage={outage} />
+      {filters.map(([key, color, dash]) => <g key={key}><Curve points={records.slice(1).map(record => [record.epoch, spread(record[key])])} px={px} py={py} tone={color} dash={dash} width={2.6} />{epoch > 0 && <circle cx={px(epoch)} cy={py(spread(records[epoch][key]))} r="5.5" fill={color} stroke={c.plot} strokeWidth="2" />}</g>)}
+    </>}</FigurePlot>}
+  </Drawing>;
+}
+
+function NeesPlot({ records, epoch, outage }) {
+  const top = 12;
+  const cut = filters.some(([key]) => records.slice(1).some(record => record[key].nees > top));
+  return <Drawing height={236} maxWidth={640} label="Position NEES of each filter over time, with the 95% limit at 5.99">
+    {width => <FigurePlot x={42} y={32} w={width - 58} h={150} xDomain={[0, duration]} yDomain={[0, top]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 6, 12]} yLabel="Position NEES" xLabel="Time (s)">{(px, py) => <>
+      <Gap px={px} h={150} outage={outage} />
+      <path d={`M${px(0)} ${py(contour95)}H${px(duration)}`} stroke={tone.limit} strokeWidth="2.2" />
+      <Label x={px(0.4)} y={py(contour95) - 7} anchor="start" size={13} tone={tone.limit}>95% limit</Label>
+      {cut && <Label x={width - 16} y={22} anchor="end" size={13} tone={tone.fault}>arrow: above 12</Label>}
+      {filters.map(([key, color, dash]) => <g key={key}><Curve points={records.slice(1).map(record => [record.epoch, Math.min(top, record[key].nees)])} px={px} py={py} tone={color} dash={dash} width={2.2} />
+        {records.slice(1, epoch + 1).filter(record => record[key].nees > contour95).map(record => record[key].nees > top
+          ? <path key={record.epoch} d={`M${px(record.epoch)} ${py(top) - 6}l6 10h-12z`} fill={tone.fault} />
+          : <circle key={record.epoch} cx={px(record.epoch)} cy={py(record[key].nees)} r="4.6" fill={tone.fault} />)}
+        {epoch > 0 && records[epoch][key].nees <= top && <circle cx={px(epoch)} cy={py(records[epoch][key].nees)} r="5.5" fill={color} stroke={c.plot} strokeWidth="2" />}</g>)}
+    </>}</FigurePlot>}
+  </Drawing>;
+}
+
+const share = ({ count, inside }) => count ? `${inside} of ${count}` : 'Not started';
 
 export default function TrajectoryLab({ initialEpoch = 12, initialOutage = false, diagnostics = false }) {
-  const [epoch, setEpoch] = useState(initialEpoch);
   const [positionSpread, setPositionSpread] = useState(2);
   const [accelerationSpread, setAccelerationSpread] = useState(0.2);
   const [outage, setOutage] = useState(initialOutage);
   const [seed, setSeed] = useState(11);
-  const records = useMemo(() => cartTrajectory({ positionSpread, accelerationSpread, outage, seed }),
-    [positionSpread, accelerationSpread, outage, seed]);
-  const [eastAxis, northAxis] = useMemo(() => mapAxes(records), [records]);
-  const visible = records.slice(0, epoch + 1);
-  const current = records[epoch];
-  const positionEllipse = covarianceEllipse(current.positionOnly.position, current.positionOnly.covariance);
-  const aidedEllipse = covarianceEllipse(current.velocityAided.position, current.velocityAided.covariance);
-  const positionStats = trajectoryMetrics(visible, 'positionOnly');
-  const aidedStats = trajectoryMetrics(visible, 'velocityAided');
-  return <div className="extra-lab">
-    <Slider name="Epoch" value={epoch} min={0} max={duration} onChange={setEpoch} format={value => value + ' s'} />
-    <Slider name="Position sensor spread" value={positionSpread} min={0.5} max={5} step={0.1} onChange={setPositionSpread} format={value => fixed(value) + ' m'} />
-    <Slider name="Process acceleration spread" value={accelerationSpread} min={0} max={0.8} step={0.05} onChange={setAccelerationSpread} format={value => fixed(value, 2) + ' m/s²'} />
-    <Slider name="Noise seed" value={seed} min={11} max={40} onChange={setSeed} />
-    <label>
-      <input type="checkbox" checked={outage} onChange={event => setOutage(event.target.checked)} />
-      {' Position outage (' + outageEpochs.join('–') + ' s)'}
-    </label>
-    <Axes square label={'Survey cart trajectory through ' + epoch + ' seconds with current Gaussian position ellipses'}
-      xLabel="East (m)" yLabel="North (m)" xTicks={eastAxis.ticks} yTicks={northAxis.ticks}
-      xDomain={eastAxis.domain} yDomain={northAxis.domain}>
-      {(x, y) => <>
-        <polyline points={screenPoints(visible.map(record => record.truth), x, y)} fill="none" stroke="var(--text)" strokeDasharray="2 4" strokeWidth="1.6" />
-        {visible.map(({ epoch: time, observation }) => observation && <circle key={time}
-          cx={x(observation[0])} cy={y(observation[1])} r="2.6" fill="none" stroke={color.muted} />)}
-        <polyline points={screenPoints(visible.map(record => record.positionOnly.position), x, y)}
-          fill="none" stroke={color.amber} strokeDasharray="5 3" strokeWidth="1.7" />
-        <polyline points={screenPoints(visible.map(record => record.velocityAided.position), x, y)}
-          fill="none" stroke={color.lime} strokeWidth="1.9" />
-        <polygon points={screenPoints(positionEllipse.points, x, y)} fill="none" stroke={color.amber}
-          strokeDasharray="5 3" strokeWidth="1.5" />
-        <polygon points={screenPoints(aidedEllipse.points, x, y)} fill={color.lime} fillOpacity="0.08"
-          stroke={color.lime} strokeWidth="1.8" />
-        <circle cx={x(current.truth[0])} cy={y(current.truth[1])} r="3" fill="var(--text)" />
-      </>}
-    </Axes>
-    <Legend items={[
-      ['Simulated truth (dotted)', 'var(--text)'],
-      ['Position fixes (rings)', color.muted],
-      ['Position-only filter (dashed)', color.amber],
-      ['Velocity-aided filter (solid)', color.lime],
-    ]} />
-    <Metrics items={[
-      ['Position fix at epoch', current.observation ? 'Available' : 'None'],
-      ['Velocity fix at epoch', current.velocityObservation ? 'Available' : 'None'],
-      ['Position-only error', metres(current.positionOnly.error)],
-      ['Velocity-aided error', metres(current.velocityAided.error)],
-      ['East velocity correction from the position fix', current.eastVelocityCorrection === null ? 'No position update'
-        : fixed(current.eastVelocityCorrection, 2) + ' m/s'],
-      ...(diagnostics ? [
-        ['Position-only position NEES', fixed(current.positionOnly.nees, 2)],
-        ['Velocity-aided position NEES', fixed(current.velocityAided.nees, 2)],
-        ['Position-only innovation NIS', current.positionNis === null ? '—' : fixed(current.positionNis, 2)],
-        ['Position-only path RMSE', positionStats.rmse === null ? '—' : metres(positionStats.rmse)],
-        ['Velocity-aided path RMSE', aidedStats.rmse === null ? '—' : metres(aidedStats.rmse)],
-        ['Position-only within ellipse', coverageText(positionStats)],
-        ['Velocity-aided within ellipse', coverageText(aidedStats)],
-      ] : []),
-    ]} />
-    <p>Time is measured from simulation start in a fixed east–north map. Each axis has a position (m) and velocity (m/s) state. At 0 s both filters start with zero means, independent axes, a position standard deviation of 3 m and a velocity standard deviation of 2 m/s. Position and velocity observations measure the corresponding map components directly. Position fixes arrive each second from 1 s onward outside the selected outage. The aided filter also receives map velocity every 2 s with {velocitySpread} m/s spread per axis. Noise draws are independent and Gaussian. The cart turns from 10 s through 15 s. The prediction covariance assumes an independent acceleration draw for each one-second interval and axis. The lines show constant-velocity estimates and the loops show nominal 95% position regions at the selected epoch. Path metrics summarise epochs 1 s through the selected epoch on this trajectory.</p>
-  </div>;
+  const clock = usePlayhead({ duration, rate: 3, step: 1, initial: initialEpoch });
+  const epoch = Math.min(duration, Math.floor(clock.time + 1e-6));
+  const records = useMemo(() => cartTrajectory({ positionSpread, accelerationSpread, outage, seed }), [positionSpread, accelerationSpread, outage, seed]);
+  const now = records[epoch];
+  const [plain, aided] = filters.map(([key]) => trajectoryMetrics(records.slice(0, epoch + 1), key));
+  return <Lab caption={diagnostics
+    ? 'NEES compares the position error with the uncertainty each filter claimed. Points above the 95% limit lie outside the ellipse. The moments of one run depend on each other, so a count from one run describes that run and does not prove a rate.'
+    : 'Both filters get the same position fixes. The second also reads velocity every 2 s, and those readings continue through the outage. Watch how fast each ellipse grows without fixes and how quickly it shrinks when they return.'}>
+    <PlotStage formula="seen from above" status={outage ? 'fixes missing 10 to 15 s' : undefined} tone="signal"><MapView {...{ records, epoch, outage }} /></PlotStage>
+    <Playback clock={clock} stepLabel="Step 1 s" readout={`${epoch} of ${duration} s`} />
+    <PlotStage formula={diagnostics ? 'error compared with the claim' : 'how unsure each filter is'}>{diagnostics ? <NeesPlot {...{ records, epoch, outage }} /> : <SpreadPlot {...{ records, epoch, outage }} />}</PlotStage>
+    <Legend items={[['Real cart', tone.truth], ['Position fixes', tone.reading], ['Position-only filter', tone.before, 'dashed'], ['Velocity-aided filter', tone.after]]} />
+    <ChipToggle label="Position outage from 10 s to 15 s" checked={outage} onChange={setOutage} />
+    <ControlGroup title="Sensor and motion model">
+      <Slider name="Position sensor spread" value={positionSpread} min={0.5} max={5} step={0.5} onChange={setPositionSpread} format={inUnit('m', 1)} />
+      <Slider name="Assumed push spread" value={accelerationSpread} min={0} max={0.8} step={0.1} onChange={setAccelerationSpread} format={inUnit('m/s²', 1)} />
+      <Slider name="Noise seed" value={seed} min={11} max={40} onChange={setSeed} />
+    </ControlGroup>
+    <Metrics items={diagnostics ? [
+      ['Position-only NEES', now.positionOnly.nees.toFixed(2)], ['Velocity-aided NEES', now.velocityAided.nees.toFixed(2)],
+      ['Position-only NIS', now.positionNis === null ? 'No position fix' : now.positionNis.toFixed(2)],
+      ['Position-only RMSE so far', plain.rmse === null ? 'Not started' : metres(plain.rmse)], ['Velocity-aided RMSE so far', aided.rmse === null ? 'Not started' : metres(aided.rmse)],
+      ['Position-only inside ellipse', share(plain)], ['Velocity-aided inside ellipse', share(aided)],
+    ] : [['Position-only error', metres(now.positionOnly.error)], ['Velocity-aided error', metres(now.velocityAided.error)]]} />
+  </Lab>;
 }

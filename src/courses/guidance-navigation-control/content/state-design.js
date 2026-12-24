@@ -10,6 +10,12 @@ export const stateDesignLessons = [
     outcome: 'Use two-state rank tests to distinguish reachability and observability.',
     minutes: 15,
     prerequisites: ['seeing-and-changing-the-state', 'state-space', 'poles-zeros-and-stability'],
+    intuition: 'Before you design a controller, ask two plain questions. Can the motor affect everything that matters? Can the sensors, given time, tell you everything that matters?',
+    conceptFigures: {
+      'Can the input move every state?': 'reach-plane',
+      'Can the outputs reveal every state?': 'which-sensor',
+      'A direction can be visible in theory and hard to measure': 'weak-signal',
+    },
     concepts: [
       {
         title: 'Can the input move every state?',
@@ -19,7 +25,7 @@ $$
 \mathcal C=[B\ AB\ \cdots\ A^{n-1}B].
 $$
 
-Here $A$ maps state to its derivative, $B$ maps input to state rate and $\mathcal C$ stacks the effects of input and repeated propagation. Rank is a dimensionless count. The ideal test assumes arbitrary inputs. Force bounds can restrict how far the plant moves in a given time.`,
+Here $A$ maps state to its derivative, $B$ maps input to state rate and $\mathcal C$ stacks the effects of input and repeated propagation. **Rank** counts how many columns point in independent directions. The ideal test assumes arbitrary inputs. Force bounds can restrict how far the plant moves in a given time.`,
       },
       {
         title: 'Can the outputs reveal every state?',
@@ -33,7 +39,7 @@ The matrix $C_y$ maps state components into measured output. A position reading 
       },
       {
         title: 'A direction can be visible in theory and hard to measure',
-        text: 'An exactly nonzero sensitivity may still produce changes too small to distinguish from noise. Scale state components before interpreting numerical rank or singular values. When full rank fails, stabilisability requires that all nondecaying modes can be controlled. Detectability requires that all nondecaying modes can be observed. Stable hidden modes can decay without direct correction.',
+        text: 'An exactly nonzero sensitivity may still produce changes too small to distinguish from noise. Put the states on comparable scales before you judge numbers that show how close the test is to failing.\n\nWhen full rank fails, a weaker question may be enough. A model is **stabilisable** if every mode that does not fade by itself can be controlled. It is **detectable** if every such mode can be observed. Stable hidden modes can decay without direct correction.',
       },
     ],
     examples: [{ title: 'One actuator moves two cart states', text: String.raw`Choose $[p,v]^\mathsf T$ in metres and m/s for $\dot p=v,\ \dot v=u$ with acceleration command in m/s². Then $B=[0,1]^\mathsf T$ and $AB=[1,0]^\mathsf T$ in compatible units. The columns are independent. With position output, $C_y=[1,0]$ and $C_yA=[0,1]$ are independent too. The actuator controls both states and position history observes both.` }],
@@ -50,6 +56,15 @@ The matrix $C_y$ maps state components into measured output. A position reading 
     outcome: 'Compute state feedback gains for a double integrator and explain observer correction.',
     minutes: 15,
     prerequisites: ['reachability-and-observability'],
+    intuition: 'Imagine a cart held in place by a spring and a damper. The spring pulls it back and the damper stops it bouncing. A motor and two gains can behave in the same way, with no real spring at all.',
+    lab: 'place-poles',
+    labPrompt: 'Play the carriage home with poles at −1 and −2, the values in the worked example. Then move both poles to −3. How much sooner does it arrive, and what happens to the first command?',
+    labModelNote: 'The command sets the carriage’s acceleration directly, and there is no friction. The controller knows position and speed exactly, and the motor has no limit.',
+    conceptFigures: {
+      'Apply gains to deviations from an operating point': 'virtual-spring',
+      'Estimate the quantities the sensor leaves out': ['observer-loop', 'observer-catches-up'],
+      'Combine the observer and controller': 'wrong-input',
+    },
     concepts: [
       {
         title: 'Apply gains to deviations from an operating point',
@@ -63,14 +78,16 @@ $$
 \dot{\hat{\mathbf x}}=A\hat{\mathbf x}+Bu+L_o(y-C_y\hat{\mathbf x}).
 $$
 
-The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has output units and observer gain $L_o$ maps the residual into state-rate units. Under the exact linear model, the estimation error obeys $\dot{\mathbf e}_x=(A-L_oC_y)\mathbf e_x$ for $\mathbf e_x=\mathbf x-\hat{\mathbf x}$.`,
+The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has output units and observer gain $L_o$ maps the residual into state-rate units.
+
+Under the exact linear model, the estimation error obeys $\dot{\mathbf e}_x=(A-L_oC_y)\mathbf e_x$ for $\mathbf e_x=\mathbf x-\hat{\mathbf x}$.`,
       },
       {
         title: 'Combine the observer and controller',
-        text: 'Use the estimated state in the feedback law when all states are unavailable. In the ideal linear time-invariant model with matched applied input, the combined eigenvalues comprise the state feedback and observer eigenvalues. This separation allows the nominal gains to be designed independently. A very fast observer may amplify noise. Saturation, unmodelled delays and wrong input telemetry can cause errors that pole placement does not predict.',
+        text: 'Use the estimated state in the feedback law when all states are unavailable. In the ideal linear time-invariant model with matched applied input, the combined eigenvalues comprise the state feedback and observer eigenvalues. This **separation** lets you design the two sets of gains one at a time.\n\nA very fast observer may amplify noise. Saturation, unmodelled delays and wrong input telemetry can cause errors that pole placement does not predict.',
       },
     ],
-    examples: [{ title: 'Regulate a small carriage position error', text: String.raw`For $\dot p=v,\ \dot v=u$ and $u=-k_p p-k_v v$, the characteristic polynomial is $s^2+k_v s+k_p$. Desired poles −1 and −2 s⁻¹ give $s^2+(3\,\mathrm{s^{-1}})s+2\,\mathrm{s^{-2}}$, so $k_v=3$ s⁻¹ and $k_p=2$ s⁻². With position error 0.1 m and velocity zero, command −0.2 m/s².` }],
+    examples: [{ title: 'Regulate a small carriage position error', text: String.raw`For $\dot p=v,\ \dot v=u$ and $u=-k_p p-k_v v$, the bottom of the closed-loop fraction is $s^2+k_v s+k_p$. Desired poles −1 and −2 s⁻¹ give $s^2+(3\,\mathrm{s^{-1}})s+2\,\mathrm{s^{-2}}$, so $k_v=3$ s⁻¹ and $k_p=2$ s⁻². With position error 0.1 m and velocity zero, command −0.2 m/s².` }],
     questions: [
       { prompt: 'For the same double integrator, what feedback gains place both poles at −3 s⁻¹?', answer: 'Expand (s + 3 s⁻¹)². The velocity gain is 6 s⁻¹ and the position gain is 9 s⁻².' },
       { prompt: 'The observer receives a requested acceleration of 2 m/s², but the actuator telemetry reports 1 m/s² after clipping. Which input should prediction use?', answer: 'Use the applied 1 m/s², with the matching timestamp. The plant is evolving under the applied command, so predicting with 2 m/s² invents additional motion.' },
@@ -85,10 +102,22 @@ The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has outpu
     minutes: 15,
     prerequisites: ['state-feedback'],
     intuition: 'A conveyor runs slightly fast. A stronger braking command shrinks the speed error sooner, but the motor works harder. Price both outcomes before choosing a controller.',
+    lab: 'effort-price',
+    labPrompt: 'Raise the gain from 1 until the total cost stops falling. Then set the price of effort to 4 and look for the new lowest point. Last, set the gain to 4, then lower the command limit to 2. Compare the solid command with the dashed one, and see what the limit does to the cost.',
+    labModelNote: 'The error changes at the rate of the command: a command of −1 removes 1 unit of error each second. The run starts with an error of 1, and the price of error stays at 4.',
+    conceptFigures: {
+      'Compare two actions on one speed error': 'two-actions',
+      'Say what to minimise and which actions are allowed': 'cost-areas',
+      'Interpret weights through implementation': 'price-or-limit',
+    },
     concepts: [
       {
         title: 'Compare two actions on one speed error',
-        text: String.raw`In a one-step toy model, the normalised conveyor speed error starts at 1 and changes by the normalised command $u$. Compare coasting ($u=0$) with braking ($u=-0.5$). Price final error squared plus $r$ times command squared. Coasting costs $1^2=1$. Braking with $r=1$ costs $0.5^2+0.5^2=0.5$ and wins this comparison. With $r=4$, braking costs $0.5^2+4(0.5^2)=1.25$ and coasting wins. A hard command bound of $|u|\le0.4$ rules out the same braking action at either weight. This comparison prices a single step. LQR prices error and effort over the whole planned response.`,
+        text: String.raw`In a one-step toy model, the normalised conveyor speed error starts at 1 and changes by the normalised command $u$. Compare coasting ($u=0$) with braking ($u=-0.5$). Price final error squared plus $r$ times command squared.
+
+Coasting costs $1^2=1$. Braking with $r=1$ costs $0.5^2+0.5^2=0.5$ and wins this comparison. With $r=4$, braking costs $0.5^2+4(0.5^2)=1.25$ and coasting wins. A hard command bound of $|u|\le0.4$ rules out the same braking action at either weight.
+
+This comparison prices a single step. LQR prices error and effort over the whole planned response.`,
       },
       {
         title: 'Say what to minimise and which actions are allowed',
@@ -98,11 +127,15 @@ $$
 J=\int_0^\infty(\mathbf x^\mathsf T Q\mathbf x+u^\mathsf T R u)\,dt.
 $$
 
-Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s. The positive semidefinite state weight $Q$ and positive definite effort weight $R$ scale both terms to compatible cost per second. State and input can first be normalised by engineering tolerances or command scales.`,
+Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s. The state weight $Q$ sets the price of each error and may be zero for a state you do not care about. The effort weight $R$ sets the price of the command and must be greater than zero. In matrix language, $Q$ is positive semidefinite and $R$ is positive definite. State and input can first be normalised by engineering tolerances or command scales.`,
       },
       {
         title: 'Read a feedback gain from the cost model',
-        text: String.raw`For this unconstrained problem, standard sufficient conditions are stabilisability of $(A,B)$ and detectability of $(A,C_Q)$ with $Q=C_Q^\mathsf T C_Q$. In particular, every nondecaying mode must be visible to the cost. A stabilising Riccati solution $S_c$ satisfies $A^\mathsf T S_c+S_c A-S_c B R^{-1} B^\mathsf T S_c+Q=0$. The gain $K_f=R^{-1} B^\mathsf T S_c$ maps state into command, and $u=-K_f\mathbf x$. The matrix $S_c$ gives the quadratic cost-to-go $\mathbf x^\mathsf T S_c\mathbf x$. The infinite horizon prices future state deviation, even when an immediate action increases effort.`,
+        text: String.raw`For this unconstrained problem, standard sufficient conditions are stabilisability of $(A,B)$ and detectability of $(A,C_Q)$ with $Q=C_Q^\mathsf T C_Q$. In plain words, every mode that does not fade by itself must be controllable and must add to the cost.
+
+The best gain then comes from one matrix equation, the **Riccati equation**. Its stabilising solution $S_c$ satisfies $A^\mathsf T S_c+S_c A-S_c B R^{-1} B^\mathsf T S_c+Q=0$. The gain $K_f=R^{-1} B^\mathsf T S_c$ maps state into command, and $u=-K_f\mathbf x$. The matrix $S_c$ gives the quadratic cost-to-go $\mathbf x^\mathsf T S_c\mathbf x$.
+
+This **cost-to-go** is the total price still to be paid from the present state onwards.`,
       },
       {
         title: 'Interpret weights through implementation',
@@ -125,18 +158,27 @@ Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s.
     outcome: 'Apply the first action of the minimum-cost feasible sequence in a small receding-horizon problem.',
     minutes: 14,
     prerequisites: ['linear-quadratic-regulation', 'sampled-control'],
+    intuition: 'A chess player thinks a few moves ahead, plays one move and then looks at the board again. Predictive control does the same with a machine, and it only considers moves that the machine is allowed to make.',
+    lab: 'receding-horizon',
+    labPrompt: 'Make the first move and look at the new plan before you make the second. The belt slips by 25%, so the feeder falls short and the plan has to change. How many moves does it take to arrive? Then set the goal to 2.4 m and see what a two-move plan can and cannot reach.',
+    labModelNote: 'The only cost is the distance from the goal at the end of the plan. Speeds come from a list in steps of 0.2 m/s, and each move lasts 1 s. If two plans cost the same, the lab takes the one that moves sooner.',
+    conceptFigures: {
+      'Predict states under candidate actions': 'candidate-fan',
+      'Apply one action and solve again': 'replan',
+      'Check feasibility and deadlines': 'empty-set',
+    },
     concepts: [
       {
         title: 'Predict states under candidate actions',
-        text: 'At a sample, start from the current estimate and predict a sequence of states under candidate input commands. **Model predictive control (MPC)** minimises a horizon cost that can include tracking, effort, command change and a terminal term. State and input constraints can model operating limits explicitly. The length and sampling of the horizon determine how far ahead the controller can anticipate a constraint.',
+        text: 'At a sample, start from the current estimate and predict a sequence of states under candidate input commands. **Model predictive control (MPC)** minimises a horizon cost that can include tracking, effort, command change and a terminal term. State and input constraints can model operating limits explicitly. The **horizon** is how far ahead the controller plans. A limit that lies beyond the horizon comes as a surprise.',
       },
       {
         title: 'Apply one action and solve again',
-        text: 'Apply the first command from the selected sequence. New measurements and disturbances change the starting state, so solve again at the next tick. This receding-horizon update is feedback. A linear model, quadratic cost and linear constraints can form a quadratic programme. A nonlinear model can represent more motion detail and raise solve cost or make the optimisation harder to certify.',
+        text: 'Apply the first command from the selected sequence. New measurements and disturbances change the starting state, so solve again at the next tick. This receding-horizon update is feedback.\n\nWith a linear model, a squared cost and straight-line limits, the search is a **quadratic programme**, a type of problem that computers solve quickly and reliably. A nonlinear model can describe the motion better, but it takes longer to solve and is harder to prove correct.',
       },
       {
         title: 'Check feasibility and deadlines',
-        text: 'Constraints and a terminal cost alone do not guarantee stability or future feasibility. A design can use a verified terminal set and policy where the assumptions support them. Monitor solver status, maximum solve time and constraint margin. Decide explicitly what command to apply when the optimisation is infeasible, the estimate is stale, or the solver misses the deadline.',
+        text: 'Constraints and a terminal cost alone do not guarantee stability or future feasibility. One remedy is to make each plan end in a set of states from which a simple backup controller is known to be safe.\n\nMonitor solver status, maximum solve time and constraint margin. Decide explicitly what command to apply when the optimisation is infeasible, the estimate is stale, or the solver misses the deadline.',
       },
     ],
     examples: [{ title: 'Select a bounded move for a feeder', text: 'A feeder starts at 0 m and needs to reach 1.2 m in two 1 s steps. At each step candidate speeds are 0, 0.6 and 1.2 m/s, with a hard cap of 0.6 m/s. The state adds held speed times 1 s. Use terminal squared error as the sole cost. The only feasible zero-cost sequence is (0.6, 0.6) m/s; apply 0.6 m/s and solve again from the measured position.' }],

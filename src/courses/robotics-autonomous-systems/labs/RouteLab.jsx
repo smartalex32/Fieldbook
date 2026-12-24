@@ -1,116 +1,154 @@
 import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import {
-  blockedCells, cellMetres, cubicRun, findGridRoute, gridCellKey, minimumRunTime, straightRuns,
-  surveyAccelerationLimit, surveyGrid, surveySpeedLimit,
+  blockedCells, cellMetres, cubicRun, findGridRoute, minimumRunTime, routeState, straightRuns, surveyAccelerationLimit, surveyGrid, surveySpeedLimit,
 } from './route.js';
+import {
+  Arrow, c, ControlGroup, Curve, Drawing, FigurePlot, GridView, inUnit, Lab, Label, Legend, Metrics, Playback, PlotStage, RoverTop, samples,
+  Segmented, Select, Slider, StagePair, tone, usePlayhead,
+} from './LabParts.jsx';
 
-const metric = (value, unit) => `${value.toFixed(2)} ${unit}`;
+const gateOptions = [['open', 'Open'], ['closed', 'Closed']];
+const algorithms = [['astar', 'A*'], ['dijkstra', 'Dijkstra']];
 
-function RouteGrid({ grid, route, blocked }) {
-  const size = 22;
-  const obstacles = new Set(grid.obstacles.map(gridCellKey));
-  const expanded = new Set(route.expanded.map(gridCellKey));
-  const centre = value => size * (value + 0.5);
-  const cells = Array.from({ length: grid.height * grid.width }, (_, index) => [
-    index % grid.width, Math.floor(index / grid.width),
-  ]);
-  return <figure className="lab-figure extra-plot">
-    <svg viewBox={`-1 -1 ${grid.width * size + 2} ${grid.height * size + 2}`} role="img"
-      aria-label={`Survey grid, ${route.status}, ${route.expanded.length} cells expanded. S is start, G is goal. Solid cells are obstacles.`}>
-      {cells.map(([x, y]) => {
-        const id = gridCellKey([x, y]);
-        const wall = obstacles.has(id);
-        const buffer = blocked.has(id) && !wall;
-        const visited = expanded.has(id);
-        return <g key={id}>
-          <rect x={x * size} y={y * size} width={size} height={size}
-            fill={wall ? color.muted : buffer ? color.amber : visited ? color.teal : 'var(--plot)'}
-            fillOpacity={wall || (!buffer && !visited) ? 1 : 0.18} stroke="var(--line)" strokeWidth="0.7" />
-          {buffer && <path d={`M${x * size + 4} ${(y + 1) * size - 4}l14 -14`} stroke={color.amber} strokeWidth="1" />}
-          {visited && <circle cx={centre(x)} cy={centre(y)} r="1.8" fill={color.teal} />}
-        </g>;
-      })}
-      {route.path.length > 1 && <polyline points={route.path.map(([x, y]) => `${centre(x)},${centre(y)}`).join(' ')}
-        fill="none" stroke={color.lime} strokeWidth="3.5" strokeLinejoin="round" />}
-      {[['S', grid.start], ['G', grid.goal]].map(([label, [x, y]]) => <g key={label}>
-        <circle cx={centre(x)} cy={centre(y)} r="8.5" fill="var(--plot)" stroke={color.lime} strokeWidth="1.5" />
-        <text x={centre(x)} y={centre(y) + 3.5} textAnchor="middle" fill="var(--text)" fontWeight="700">{label}</text>
-      </g>)}
-    </svg>
-  </figure>;
+function Grid({ grid, route, blocked, rover, label }) {
+  return <Drawing height={width => Math.min(30, Math.floor((width - 4) / grid.width)) * grid.height + 4} maxWidth={440} label={label}>
+    {width => {
+      const size = Math.min(30, Math.floor((width - 4) / grid.width));
+      const x = (width - size * grid.width) / 2;
+      return <>
+        <GridView grid={grid} x={x} y={2} size={size} route={route} blocked={blocked} />
+        {rover && <RoverTop x={x + (rover.cell[0] + 0.5) * size} y={2 + (rover.cell[1] + 0.5) * size} heading={rover.heading} scale={size / 36} />}
+      </>;
+    }}
+  </Drawing>;
 }
 
-function SpeedPlot({ distance, duration }) {
-  const peak = cubicRun(distance, duration, duration / 2).speed;
-  const max = Math.max(1, Math.ceil(peak));
-  return <Axes responsive label="Speed versus time on the longest straight run, with a dashed speed limit"
-    xLabel="Time since run start (s)" yLabel="Speed (m/s)" xTicks={[0, duration / 2, duration]}
-    yTicks={[0, 0.5, 1, ...(max > 1 ? [max] : [])]} xDomain={[0, duration]} yDomain={[0, max]}>
-    {(x, y) => <>
-      <line x1={x(0)} x2={x(duration)} y1={y(surveySpeedLimit)} y2={y(surveySpeedLimit)}
-        stroke={color.amber} strokeWidth="2" strokeDasharray="5 4" />
-      <polyline points={Array.from({ length: 41 }, (_, index) => {
-        const time = index * duration / 40;
-        return `${x(time)},${y(cubicRun(distance, duration, time).speed)}`;
-      }).join(' ')} fill="none" stroke={color.lime} strokeWidth="2.5" />
-    </>}
-  </Axes>;
+/** The direct gate drawn to scale with the real round body in it. */
+function GateCloseUp({ radius, allowance }) {
+  const spare = 0.25 - radius - allowance;
+  return <Drawing height={244} maxWidth={440} label={`Gate 0.50 m wide. ${inUnit('m')(Math.abs(spare))} ${spare > 0 ? 'to spare' : 'overlap'} on each side.`}>
+    {width => {
+      const s = Math.min(230, (width - 16) / 1.1);
+      const x = width / 2;
+      const color = spare > 0 ? tone.body : tone.fault;
+      return <>
+        {[-1, 1].map(side => <rect key={side} x={side < 0 ? 8 : x + 0.25 * s} y="78" width={x - 8 - 0.25 * s} height="84" fill={tone.world} fillOpacity=".45" stroke={tone.world} strokeWidth="1.8" />)}
+        {allowance > 0 && <circle cx={x} cy="120" r={(radius + allowance) * s} fill={tone.limit} fillOpacity=".12" stroke={tone.limit} strokeWidth="2" strokeDasharray="5 4" />}
+        <circle cx={x} cy="120" r={radius * s} fill={color} fillOpacity=".25" stroke={color} strokeWidth="2.4" />
+        <circle cx={x} cy="120" r="3.5" fill={color} />
+        <Arrow x1={x - 0.25 * s} y1={18} x2={x + 0.25 * s} y2={18} color={c.ink} width={1.6} doubleEnded />
+        <Label x={x + 0.25 * s + 8} y={23} anchor="start" size={13} mono>0.50 m</Label>
+        <Label x={x} y={232} size={13} tone={spare > 0 ? tone.body : tone.fault}>{Math.abs(spare) < 0.005 ? 'just touching both sides' : `${inUnit('m')(Math.abs(spare))} ${spare > 0 ? 'to spare' : 'too wide'} each side`}</Label>
+      </>;
+    }}
+  </Drawing>;
 }
 
-export default function RouteLab() {
-  const [closed, setClosed] = useState(false);
-  const [algorithm, setAlgorithm] = useState('astar');
+function Clearance() {
   const [margin, setMargin] = useState(0);
-  const [duration, setDuration] = useState(6);
-  const grid = surveyGrid(closed);
+  const [radius, setRadius] = useState(0.2);
+  const [allowance, setAllowance] = useState(0);
+  const grid = surveyGrid(false);
   const blocked = blockedCells(grid, margin);
-  const route = findGridRoute(grid, blocked, algorithm);
-  const runs = straightRuns(route.path);
-  const distance = route.path.length ? (route.path.length - 1) * cellMetres : 0;
-  const longest = Math.max(0, ...runs) * cellMetres;
-  const requiredTime = minimumRunTime(longest, surveySpeedLimit, surveyAccelerationLimit);
+  const route = findGridRoute(grid, blocked, 'astar');
+  const spare = 0.25 - radius - allowance;
+  return <Lab caption="The grid treats the rover as a point that moves from one cell centre to the next. Its margin grows only in whole 0.50 m cells. The close-up measures the same gate with the real body, so the two views can disagree.">
+    <StagePair>
+      <PlotStage formula="what the grid says" status={route.path.length ? 'route found' : 'no route'} tone={route.path.length ? 'success' : 'danger'}>
+        <Grid grid={grid} route={{ ...route, expanded: [] }} blocked={blocked} label={`Survey grid with a ${margin}-cell margin: ${route.status}.`} />
+      </PlotStage>
+      <PlotStage formula="the gate to scale" status={spare > 0.005 ? 'fits' : 'does not fit'} tone={spare > 0.005 ? 'success' : 'danger'}><GateCloseUp radius={radius} allowance={allowance} /></PlotStage>
+    </StagePair>
+    <Legend items={[['Barrier', tone.world, 'band'], ['Margin', tone.limit, 'band'], ['Route', tone.wanted]]} />
+    <ControlGroup title="Grid and body">
+      <Slider name="Grid margin" value={margin} min={0} max={2} onChange={setMargin} format={value => `${value} ${value === 1 ? 'cell' : 'cells'}`} />
+      <Slider name="Rover radius" value={radius} min={0.1} max={0.3} step={0.01} onChange={setRadius} format={inUnit('m')} />
+      <Slider name="Extra allowance" value={allowance} min={0} max={0.1} step={0.01} onChange={setAllowance} format={inUnit('m')} />
+    </ControlGroup>
+    <Metrics items={[['Grid route', route.path.length ? `${route.path.length - 1} moves` : 'none'], ['Room on each side', inUnit('m')(spare)]]} />
+  </Lab>;
+}
 
-  return <>
-    <div className="extra-controls">
-      <label className="lab-control extra-control">
-        <span>Search algorithm</span>
-        <select value={algorithm} onChange={event => setAlgorithm(event.target.value)}>
-          <option value="astar">A*</option>
-          <option value="dijkstra">Dijkstra</option>
-        </select>
-      </label>
-      <label className="lab-control extra-control">
-        <span>Direct gate</span>
-        <select value={closed ? 'closed' : 'open'} onChange={event => setClosed(event.target.value === 'closed')}>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-        </select>
-      </label>
-      <Slider name="Footprint margin (cells)" value={margin} min={0} max={2} onChange={setMargin} />
-      <Slider name="Time per straight run (s)" value={duration} min={2} max={16} step={0.5} onChange={setDuration} format={value => metric(value, 's')} />
-    </div>
-    <RouteGrid grid={grid} route={route} blocked={blocked} />
-    <Legend items={[[ 'Barrier', color.muted ], [ 'Margin (slash)', color.amber ], [ 'Expanded cell (dot)', color.teal ], [ 'Route', color.lime ]]} />
+function Search() {
+  const [algorithm, setAlgorithm] = useState('astar');
+  const [gate, setGate] = useState('open');
+  const grid = surveyGrid(gate === 'closed');
+  const route = findGridRoute(grid, blockedCells(grid, 0), algorithm);
+  const clock = usePlayhead({ duration: route.expanded.length, rate: 12, step: 1, initial: 1 });
+  const shown = Math.floor(clock.time + 1e-6);
+  const done = shown >= route.expanded.length;
+  return <Lab caption="Green cells have been examined, in order. The route appears when the goal is taken from the waiting list. Compare how many cells each method examines and how long the route is.">
+    <PlotStage formula={algorithm === 'astar' ? 'A*: spent + at least left' : 'Dijkstra: spent so far'} status={done ? 'goal reached' : 'searching'} tone={done ? 'success' : 'primary'}>
+      <Grid grid={grid} route={{ path: done ? route.path : [], expanded: route.expanded.slice(0, shown) }}
+        label={`${shown} of ${route.expanded.length} cells examined. ${done ? `Route of ${route.path.length - 1} moves.` : ''}`} />
+    </PlotStage>
+    <Playback clock={clock} stepLabel="Next cell" readout={`Cell ${shown} of ${route.expanded.length}`} />
+    <Legend items={[['Barrier', tone.world, 'band'], ['Examined', tone.sensed, 'band'], ['Route', tone.wanted]]} />
+    <Segmented label="Search method" value={algorithm} onChange={setAlgorithm} options={algorithms} />
+    <Select name="Direct gate" value={gate} onChange={setGate} options={gateOptions} />
+    <Metrics items={[['Cells examined so far', shown], ['Cells examined in all', route.expanded.length], ['Route cost', `${route.path.length - 1} moves`]]} />
+  </Lab>;
+}
+
+function ProfilePlots({ runs, duration, time }) {
+  const total = runs.length * duration;
+  const at = key => value => {
+    const index = Math.min(runs.length - 1, Math.floor(value / duration));
+    return cubicRun(runs[index] * cellMetres, duration, value - index * duration)[key];
+  };
+  const longest = Math.max(...runs) * cellMetres;
+  const speedTop = Math.max(0.8, 1.5 * longest / duration * 1.05);
+  const pushTop = Math.max(0.6, 6 * longest / duration ** 2 * 1.05);
+  const rows = [['speed', 'Speed (m/s)', [0, speedTop], [surveySpeedLimit], tone.body], ['acceleration', 'Acceleration (m/s²)', [-pushTop, pushTop], [surveyAccelerationLimit, -surveyAccelerationLimit], tone.shoulder]];
+  return <Drawing height={330} maxWidth={440} label="Speed and acceleration over the route, with dashed limits.">
+    {width => rows.map(([key, name, domain, limits, color], row) => <FigurePlot key={key} x={52} y={32 + row * 138} w={width - 72} h={92} xDomain={[0, total]} yDomain={domain}
+      xTicks={row ? [0, total / 2, total].map(value => [value, String(Number(value.toFixed(1)))]) : []} yTicks={row ? (pushTop > 1.5 ? [[-pushTop, String(-pushTop.toFixed(1)).replace('-', '−')], 0, [pushTop, pushTop.toFixed(1)]] : [-0.5, 0, 0.5]) : speedTop > 3 ? [0, 1, 2, 3] : [0, 0.6]} yLabel={name} xLabel={row ? 'Time (s)' : undefined}>
+      {(px, py) => <>
+        {limits.map(limit => <line key={limit} x1={px(0)} x2={px(total)} y1={py(limit)} y2={py(limit)} stroke={tone.limit} strokeWidth="2" strokeDasharray="6 4" />)}
+        <Curve points={samples(at(key), 0, total, 40 * runs.length)} px={px} py={py} tone={color} />
+        <line x1={px(time)} x2={px(time)} y1={py(domain[0])} y2={py(domain[1])} stroke={c.ink} strokeWidth="1.4" />
+        <circle cx={px(time)} cy={py(at(key)(time))} r="5.5" fill={color} stroke={c.plot} strokeWidth="2" />
+      </>}
+    </FigurePlot>)}
+  </Drawing>;
+}
+
+function Timing() {
+  const [gate, setGate] = useState('open');
+  const [duration, setDuration] = useState(6);
+  const grid = surveyGrid(gate === 'closed');
+  const { path } = findGridRoute(grid, blockedCells(grid, 0), 'astar');
+  const runs = straightRuns(path);
+  const total = runs.length * duration;
+  const clock = usePlayhead({ duration: 1, rate: 1 / 8, step: 0.05, initial: 0.5 / runs.length });
+  const time = clock.time * total;
+  const rover = routeState(path, duration, time);
+  const longest = Math.max(...runs) * cellMetres;
+  const required = minimumRunTime(longest, surveySpeedLimit, surveyAccelerationLimit);
+  const ok = duration + 1e-10 >= required;
+  return <Lab caption="Every straight run starts and ends at rest and gets the same time. The longest run is therefore the hardest. Give it more time until both curves stay inside the dashed limits.">
+    <StagePair>
+      <PlotStage formula="the path" status={inUnit('m')((path.length - 1) * cellMetres)}><Grid grid={grid} route={{ path, expanded: [] }} rover={rover} label={`Route in ${runs.length} straight runs, rover on run ${rover.run + 1}.`} /></PlotStage>
+      <PlotStage formula="the timing" status={ok ? 'within limits' : 'too fast'} tone={ok ? 'success' : 'danger'}><ProfilePlots runs={runs} duration={duration} time={time} /></PlotStage>
+    </StagePair>
+    <Playback clock={clock} stepLabel="Step" readout={`${inUnit('s', 1)(time)} of ${inUnit('s', 1)(total)}`} />
+    <Legend items={[['Route', tone.wanted], ['Rover speed', tone.body], ['Acceleration', tone.shoulder], ['Limit', tone.limit, 'dashed']]} />
+    <ControlGroup title="Route and time">
+      <Select name="Direct gate" value={gate} onChange={setGate} options={gateOptions} />
+      <Slider name="Time per straight run" value={duration} min={2} max={16} step={0.5} onChange={setDuration} format={inUnit('s', 1)} />
+    </ControlGroup>
     <Metrics items={[
-      [ 'Search result', route.status ], [ 'Expanded cells', route.expanded.length ],
-      [ 'Route distance', route.path.length ? metric(distance, 'm') : '—' ],
+      ['Route distance', inUnit('m')((path.length - 1) * cellMetres)], ['Longest straight run', inUnit('m')(longest)],
+      ['Translation limits', ok ? 'Within limits' : 'Limits exceeded'],
+      ['Peak speed / limit', `${inUnit('m/s')(1.5 * longest / duration)} / ${inUnit('m/s')(surveySpeedLimit)}`],
+      ['Peak acceleration / limit', `${inUnit('m/s²')(6 * longest / duration ** 2)} / ${inUnit('m/s²')(surveyAccelerationLimit)}`],
+      ['Least time per run', inUnit('s')(required)],
     ]} />
-    {route.path.length > 0 && <p className="lab-caption">
-      Route cells (column, row), with columns increasing right and rows increasing down.{' '}
-      {route.path.map(([column, row]) => `(${column}, ${row})`).join(' → ')}
-    </p>}
-    {runs.length > 0 && <>
-      <SpeedPlot distance={longest} duration={duration} />
-      <Metrics items={[
-        [ 'Longest straight run', metric(longest, 'm') ],
-        [ 'Translation limits', duration + 1e-10 >= requiredTime ? 'Within limits' : 'Limits exceeded' ],
-        [ 'Peak speed / limit', `${metric(cubicRun(longest, duration, duration / 2).speed, 'm/s')} / ${metric(surveySpeedLimit, 'm/s')}` ],
-        [ 'Peak acceleration / limit', `${metric(cubicRun(longest, duration, 0).acceleration, 'm/s²')} / ${metric(surveyAccelerationLimit, 'm/s²')}` ],
-        [ 'Minimum per run', metric(requiredTime, 's') ],
-        [ 'Total translation time', metric(runs.length * duration, 's') ],
-      ]} />
-    </>}
-    <p className="lab-caption">Each move is {cellMetres} m. The grid adds a Manhattan margin to the walls and map exterior. Each straight run starts and ends at rest. Turn-in-place, slip, dynamic obstacles and braking delays are outside this model.</p>
-  </>;
+  </Lab>;
+}
+
+const views = { clearance: Clearance, search: Search, timing: Timing };
+export default function RouteLab({ view = 'search' }) {
+  const View = views[view];
+  return <View />;
 }

@@ -12,10 +12,13 @@ export const motionLessons = [
     minutes: 10,
     intuition: 'A cart must stop beside an inspection station even when its wheels roll slightly farther than expected. It needs a destination, an estimate of its own position and a way to change its motion.',
     figureAfter: 'The loop closes through motion',
+    conceptFigures: {
+      'Compare quantities in the same frame and at the same time': ['bay-error', 'stale-pose'],
+    },
     concepts: [
       {
         title: 'Give each function a question',
-        text: 'Guidance decides what motion to request. It produces a **reference**, such as where the cart should be at each instant. Navigation estimates present motion from observations and a model. Control uses the reference and the estimated or measured state to decide what command the actuators receive.',
+        text: 'Guidance decides what motion to request. It produces a **reference**, such as where the cart should be at each instant.\n\nNavigation estimates present motion from observations and a model. Control uses the reference and the estimated or measured state to decide what command the actuators receive.',
       },
       {
         title: 'The loop closes through motion',
@@ -41,10 +44,18 @@ export const motionLessons = [
     minutes: 13,
     prerequisites: ['gnc-roles'],
     figureAfter: 'Rotate body coordinates into the world',
+    intuition: 'A friend in a car says they are driving straight ahead. You cannot mark that on a map until you know which way the car faces. Turning “straight ahead” into “north” is what this lesson does with numbers.',
+    lab: 'frame-velocity',
+    labPrompt: 'Set the starting heading to 90° and press the round arrow, Reset playback, to go back to 0 s. Which map speed becomes zero? Then give the cart a turn rate and play. Its own forward speed never changes, although both map speeds do.',
+    labModelNote: 'The floor is flat and the wheels roll without slipping. Speed and turn rate are constant during each run.',
+    conceptFigures: {
+      'Pose combines position and attitude': 'pose-parts',
+      'A rolling constraint acts on velocity': 'no-sideways',
+    },
     concepts: [
       {
         title: 'Pose combines position and attitude',
-        text: 'Distances between points on a rigid body stay fixed. Its **pose** combines position with **attitude**, the orientation of the body relative to a named frame. A free rigid body in three dimensions has six configuration degrees of freedom, three translations and three rotations. A flat floor constrains a wheeled chassis to two translations and a heading. Orientation in three dimensions can use a rotation matrix or a unit quaternion. A unit quaternion uses four components with a unit-norm constraint and represents the same rotation with either sign.',
+        text: 'Distances between points on a rigid body stay fixed. Its **pose** combines position with **attitude**, the orientation of the body relative to a named frame.\n\nA **degree of freedom** is one independent way to move. A free body in three dimensions has six: three directions to travel and three ways to turn. A flat floor constrains a wheeled chassis to two translations and a heading.\n\nIn three dimensions, one heading angle is not enough. Software usually stores the orientation as a rotation matrix, or as a **unit quaternion**: four numbers whose squares add up to one. Changing the sign of all four gives the same orientation.',
       },
       {
         title: 'Rotate body coordinates into the world',
@@ -59,13 +70,13 @@ The velocity vectors $\mathbf v_B$ and $\mathbf v_W$ have units m/s and $R_{WB}$
       },
       {
         title: 'A rolling constraint acts on velocity',
-        text: String.raw`**Kinematics** relates pose and motion. For a differential-drive chassis rolling without lateral slip, the axle midpoint has zero sideways velocity in B. The two instantaneously independent speed commands are forward speed $v$ in m/s and yaw rate $\Omega$ in rad/s. The chassis can reach a laterally displaced pose by turning and rolling even though it cannot slide sideways instantaneously.
+        text: String.raw`**Kinematics** describes how a pose changes with motion, without asking which forces cause it. For a differential-drive chassis rolling without lateral slip, the axle midpoint has zero sideways velocity in B. The two instantaneously independent speed commands are forward speed $v$ in m/s and yaw rate $\Omega$ in rad/s. The chassis can reach a laterally displaced pose by turning and rolling even though it cannot slide sideways instantaneously.
 
 $$
 \dot p_x=v\cos\theta,\qquad \dot p_y=v\sin\theta,\qquad \dot\theta=\Omega.
 $$
 
-The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiation in time. A fixed-frame circle traced by the cart does not imply its body has lateral speed.`,
+The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiation in time. A cart can trace a circle on the map and still have no sideways speed of its own.`,
       },
     ],
     examples: [{ title: 'Turn north on a workshop map', text: String.raw`Let world +x point east and +y north, and $\theta=\pi/2$ rad. Body velocity $[0.8,0]^\mathsf T$ m/s rotates to world velocity $[0,0.8]^\mathsf T$ m/s. In 0.5 s at that heading and speed the cart moves 0.40 m north.` }],
@@ -83,10 +94,19 @@ The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiatio
     outcome: 'Compute a plant derivative and identify a nominal equilibrium.',
     minutes: 13,
     prerequisites: ['rigid-body-kinematics'],
+    intuition: 'Push a loaded trolley with a steady force. It speeds up at first, then settles at a speed where the push only just overcomes the drag. To predict its next move you need the forces on it and what it is doing now.',
+    lab: 'cart-force',
+    labPrompt: 'Play the run and watch the drag arrow grow until it matches the push. Then double the mass to 20 kg. Does the final speed change, or only the time it takes?',
+    labModelNote: 'The model has constant mass and drag that is proportional to speed. A real cart also has friction that stops it from starting under a very small push.',
+    conceptFigures: {
+      'Start with a force balance': 'force-balance',
+      'Choose state for the question': 'state-choice',
+      'Declare the operating point': 'steady-speed',
+    },
     concepts: [
       {
         title: 'Start with a force balance',
-        text: String.raw`**Dynamics** connects force and torque to acceleration. A longitudinal model of an industrial cart with viscous drag is
+        text: String.raw`**Dynamics** connects force and torque to acceleration. Take a cart moving in a straight line, with drag that grows in proportion to its speed:
 
 $$
 m\dot v=F-bv+d.
@@ -96,11 +116,15 @@ Mass $m$ is in kg, speed $v$ in m/s, applied force $F$ and disturbance $d$ in N,
       },
       {
         title: 'Choose state for the question',
-        text: String.raw`A **state** is the set of variables that, with the future inputs and model, determines future evolution. Speed is sufficient for the speed-only model. A position task also needs $p$ in metres with $\dot p=v$. For torque about a fixed principal axis, a simple attitude model is $J_a\dot\Omega=M$, where moment of inertia $J_a$ is in kg·m², angular acceleration $\dot\Omega$ is in rad/s² and torque $M$ is in N·m. Include angle as a state to predict orientation. In coupled three-axis rotation, the vector equation also contains the cross product of angular velocity and angular momentum.`,
+        text: String.raw`A **state** is the set of variables that, with the future inputs and model, determines future evolution. Speed is sufficient for the speed-only model. A position task also needs $p$ in metres with $\dot p=v$.
+
+Turning works in the same way. For torque about one fixed axis of symmetry, a simple attitude model is $J_a\dot\Omega=M$, where moment of inertia $J_a$ is in kg·m², angular acceleration $\dot\Omega$ is in rad/s² and torque $M$ is in N·m. Include angle as a state to predict orientation. When a body turns about all three axes at once, the axes affect each other and the equation gains an extra term, the cross product of angular velocity and angular momentum.`,
       },
       {
         title: 'Declare the operating point',
-        text: String.raw`At an **equilibrium**, the input is constant and the quantities the model tracks stay the same. For the speed-only cart, this means the push balances the drag, so speed stays steady. For the speed-only plant at $d=0$, $v_* = F_*/b$ is a speed equilibrium in m/s for $b>0$. If position is in the state and that speed is nonzero, position keeps changing. The combined plant then follows an operating trajectory. A local model can use deviations around either a fixed operating point or a moving reference.`,
+        text: String.raw`At an **equilibrium**, the input is constant and the quantities the model tracks stay the same. For the speed-only cart, this means the push balances the drag, so speed stays steady. For the speed-only plant at $d=0$, $v_* = F_*/b$ is a speed equilibrium in m/s for $b>0$.
+
+If position is in the state and that speed is nonzero, position keeps changing. The cart is then on a steady trajectory, not at rest. A local model can use deviations around either a fixed operating point or a moving reference.`,
       },
     ],
     examples: [{ title: 'Acceleration falls as speed rises', text: 'For a 10 kg cart with drag coefficient 4 N·s/m, force 8 N and no disturbance, the acceleration at 0.5 m/s is (8 N − 2 N)/10 kg = 0.6 m/s². At 2 m/s, drag is 8 N, acceleration is zero, and speed stays at 2 m/s in this model.' }],
@@ -122,14 +146,24 @@ export const representationLessons = [
     minutes: 13,
     prerequisites: ['inside-a-feedback-loop', 'dynamic-plant-models'],
     figureAfter: 'Close the loop with a signed error',
+    intuition: 'A cyclist can pedal harder when they see a hill coming, or when they notice their speed drop. The first acts on what is known in advance. The second corrects what has already gone wrong. Good riders do both.',
+    lab: 'loop-gain',
+    labPrompt: 'Raise the loop gain from 4 to 9 and compare the error left. Then go back to 4 and turn on feedforward. Which change removes more of the load’s effect, and which one leaves the belt closest to 1 m/s?',
+    labModelNote: 'The lab shows settled values only. It assumes the belt always settles, whatever the gain. A real drive has delays and could start to swing at high gain.',
+    conceptFigures: {
+      'Use the information available': 'three-routes',
+      'Balance correction with uncertainty': 'sensitivity-bars',
+    },
     concepts: [
       {
         title: 'Use the information available',
-        text: 'An **open-loop** command does not use the measured response. A timer-based conveyor command assumes its model still applies when the load changes. A **feedforward** command uses a reference or measured load to anticipate the needed action, such as commanding extra torque for a known load step. A closed loop can use feedforward and feedback together.',
+        text: 'An **open-loop** command does not use the measured response. A timer-based conveyor command assumes its model still applies when the load changes.\n\nA **feedforward** command uses a reference or measured load to anticipate the needed action, such as commanding extra torque for a known load step.\n\n**Feedback** uses the measured response, which closes the loop. A closed loop can use feedforward as well.',
       },
       {
         title: 'Close the loop with a signed error',
-        text: String.raw`In unity negative feedback, subtract measured speed $y$ from reference $r$ to obtain error $e=r-y$, all in m/s. Consider the settled conveyor with no sensor error or actuator limit. The controller's steady gain $C_0$ converts speed error into force in N. The plant's steady gain $P_0$ converts force into speed. The two numbers multiply to give a dimensionless steady loop gain $L_0=P_0C_0$.
+        text: String.raw`In **unity negative feedback**, the measured output comes back unchanged and is subtracted. Subtract measured speed $y$ from reference $r$ to obtain error $e=r-y$, all in m/s.
+
+Consider the settled conveyor with no sensor error or actuator limit. The controller's steady gain $C_0$ converts speed error into force in N. The plant's steady gain $P_0$ converts force into speed. The two numbers multiply to give a dimensionless steady loop gain $L_0=P_0C_0$.
 
 $$
 y=L_0(r-y)+d_y,\qquad
@@ -140,7 +174,7 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
       },
       {
         title: 'Balance correction with uncertainty',
-        text: 'Larger positive steady gain reduces a constant output disturbance for a stable loop. A delayed measurement or slow actuator can make the correction arrive too late. Feedback also responds to measurement noise. Feedforward supplies an immediate command based on the model and feedback corrects measured deviations.',
+        text: 'Larger positive steady gain reduces a constant output disturbance for a **stable** loop, one that settles instead of swinging more and more. A delayed measurement or slow actuator can make the correction arrive too late. Feedback also responds to measurement noise. Feedforward supplies an immediate command based on the model and feedback corrects measured deviations.',
       },
     ],
     examples: [{ title: 'Conveyor speed under a steady load change', text: 'With a stable linear loop whose steady loop gain is 4, a 1 m/s reference gives 4/(1+4) × 1 m/s = 0.8 m/s before an added disturbance. A steady output disturbance of −0.2 m/s contributes −0.2 m/s / 5 = −0.04 m/s. The resulting speed is 0.76 m/s.' }],
@@ -160,6 +194,15 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
     minutes: 16,
     intuition: 'A loaded conveyor can start with the belt stopped or already moving. Apply the same motor force to both trials and ask which part of each speed trace came from the motor.',
     prerequisites: ['two-ways-to-describe-a-plant', 'dynamic-plant-models', 'feedback-and-feedforward'],
+    lab: 'cart-force',
+    labOptions: { parts: true },
+    labPrompt: 'At 2.5 s, add the part from the push to the part from the start and compare the result with the speed. Then set the push to 0 N. What is left is the motion that a transfer function alone does not include.',
+    labModelNote: 'The example is a 10 kg conveyor with drag of 4 N·s/m. The opposing load is left out so that you can see the two parts separately.',
+    conceptFigures: {
+      'Turn a time-rate equation into an algebra problem': 'time-and-s',
+      'A step probes both gain and speed': ['lag-step', 'two-starts'],
+      'Extend the conveyor loop to changing inputs': 'loop-transforms',
+    },
     concepts: [
       {
         title: 'Turn a time-rate equation into an algebra problem',
@@ -224,18 +267,29 @@ The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitiv
     minutes: 17,
     intuition: 'A cart rolls past a position marker. The camera tells you where it is, while the unreported speed determines how far it will roll by the next frame.',
     prerequisites: ['dynamic-plant-models', 'laplace-and-transfer-functions'],
+    lab: 'local-slope',
+    labPrompt: 'Set the change in speed to 0.1 m/s and compare the predicted and real change in drag. Those are the 1.20 N and 1.23 N in the text. Then move the operating speed to 1 m/s and see how much gentler the straight line becomes.',
+    labModelNote: 'The curve is drag = 3 × speed², for forward motion only.',
+    conceptFigures: {
+      'Keep state and measurement distinct': ['state-and-camera', 'euler-step'],
+      'Linearise a smooth model near a point': 'drag-tangent',
+    },
     concepts: [
       {
         title: 'Keep state and measurement distinct',
-        text: String.raw`A state-space model carries internal variables even when the sensor reports only one component. A linear time-invariant model writes their evolution and output as
+        text: String.raw`A state-space model carries internal variables even when the sensor reports only one component. A linear time-invariant model, whose rules are proportional and do not change with time, writes their evolution and output as
 
 $$
 \dot{\mathbf x}=A\mathbf x+B u,\qquad y=C_y\mathbf x+D u.
 $$
 
-The column $\mathbf x$ contains physically named state components and $u$ is an input. Matrix $A$ maps state into state derivatives, $B$ maps input into state derivatives, $C_y$ selects or combines states into output $y$, and $D$ gives direct feedthrough. Entry units follow the row and column quantities. For cart state $[p,v]^\mathsf T$ in m and m/s, $A=\bigl[\begin{smallmatrix}0&1\\0&-b/m\end{smallmatrix}\bigr]$ and $B=[0,1/m]^\mathsf T$ for force input in N. If a marker camera reports position, $C_y=[1,0]$ and $D=0$.
+The column $\mathbf x$ contains physically named state components and $u$ is an input. Matrix $A$ maps state into state derivatives, $B$ maps input into state derivatives, $C_y$ selects or combines states into output $y$, and $D$ gives **direct feedthrough**, the part of the output that follows the input at once.
 
-Use $m=10$ kg, $b=4$ N·s/m, state $[3\,\mathrm m,2\,\mathrm{m/s}]^\mathsf T$ and force $u=4$ N. The first row gives $0(3)+1(2)+0(4)=2$ m/s. The second row gives $0(3)-0.4(2)+0.1(4)=-0.4$ m/s². Advance the current state by these slopes over 0.1 s as a single Euler approximation: position becomes $3+0.1(2)=3.2$ m and speed $2+0.1(-0.4)=1.96$ m/s. At the updated state, the camera row is $1(3.2)+0(1.96)=3.2$ m. The speed still matters to the next update. Review [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models) if you want to practise row-by-column multiplication.`,
+For cart state $[p,v]^\mathsf T$ in m and m/s, $A=\bigl[\begin{smallmatrix}0&1\\0&-b/m\end{smallmatrix}\bigr]$ and $B=[0,1/m]^\mathsf T$ for force input in N. If a marker camera reports position, $C_y=[1,0]$ and $D=0$. Each matrix entry has the units needed to turn its column quantity into its row quantity.
+
+Use $m=10$ kg, $b=4$ N·s/m, state $[3\,\mathrm m,2\,\mathrm{m/s}]^\mathsf T$ and force $u=4$ N. The first row gives $0(3)+1(2)+0(4)=2$ m/s. The second row gives $0(3)-0.4(2)+0.1(4)=-0.4$ m/s².
+
+Advance the current state by these slopes over 0.1 s as a single Euler approximation: position becomes $3+0.1(2)=3.2$ m and speed $2+0.1(-0.4)=1.96$ m/s. At the updated state, the camera row is $1(3.2)+0(1.96)=3.2$ m. The speed still matters to the next update. Review [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models) if you want to practise row-by-column multiplication.`,
       },
       {
         title: 'Distinguish an initial state from an input',
@@ -243,7 +297,9 @@ Use $m=10$ kg, $b=4$ N·s/m, state $[3\,\mathrm m,2\,\mathrm{m/s}]^\mathsf T$ an
       },
       {
         title: 'Linearise a smooth model near a point',
-        text: String.raw`At 2 m/s, the drag model $3v^2$ gives 12 N. At 2.1 m/s it gives 13.23 N, so the finite drag increase is 1.23 N. The local slope is the limiting ratio of force change to speed change and here is 12 N·s/m. Using it to predict the same finite step gives 1.2 N. The 0.03 N difference comes from curvature. For a nonlinear derivative $\dot{\mathbf x}=f(\mathbf x,u)$, take partial derivatives with respect to state and input at the operating point. The resulting Jacobian matrices give $A$ and $B$ for small increments. For forward-only quadratic drag $c_q v^2$, with $c_q$ in N/(m/s)², the local drag slope is $2c_q v_*$ in N·s/m at the nominal speed $v_*$. Large excursions require a new local model or nonlinear simulation.`,
+        text: String.raw`At 2 m/s, the drag model $3v^2$ gives 12 N. At 2.1 m/s it gives 13.23 N, so the finite drag increase is 1.23 N. The local slope is the limiting ratio of force change to speed change and here is 12 N·s/m. Using it to predict the same finite step gives 1.2 N. The 0.03 N difference comes from curvature.
+
+For a nonlinear derivative $\dot{\mathbf x}=f(\mathbf x,u)$, take partial derivatives with respect to state and input at the operating point. A partial derivative is the slope when only one quantity changes. The tables of these slopes are called Jacobian matrices, and they give $A$ and $B$ for small changes. For forward-only quadratic drag $c_q v^2$, with $c_q$ in N/(m/s)², the local drag slope is $2c_q v_*$ in N·s/m at the nominal speed $v_*$. Large excursions require a new local model or nonlinear simulation.`,
       },
     ],
     examples: [{ title: 'Local drag grows with operating speed', text: 'For a drag coefficient of 3 N/(m/s)² and speed 2 m/s, the local slope is 12 N·s/m. A 0.1 m/s increase adds about 1.2 N of drag. The quadratic model gives 3 × (2.1² − 2.0²) N = 1.23 N.' }],

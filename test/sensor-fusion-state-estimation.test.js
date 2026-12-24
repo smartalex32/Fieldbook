@@ -13,7 +13,10 @@ import {
   contour95, covarianceEllipse, rotateCovariance,
 } from '../src/courses/sensor-fusion-state-estimation/labs/covariance.js';
 import {
-  extendedUpdate, particleUpdate, unscentedUpdate, weightedHistogram,
+  bayPosterior, fitCost, matchReadings, sharedFit, sharedStations, toMap, toSensor,
+} from '../src/courses/sensor-fusion-state-estimation/labs/fusion.js';
+import {
+  exactPosterior, extendedUpdate, particleUpdate, unscentedUpdate, weightedHistogram,
 } from '../src/courses/sensor-fusion-state-estimation/labs/nonlinear.js';
 import {
   cartTrajectory, correctAxis, duration, outageEpochs, predictAxis, trajectoryMetrics,
@@ -69,13 +72,15 @@ test('source destinations, planned illustrations and time match the fusion curri
     assert.ok(indexed.lessonsById.has(id), id);
   }
   const outline = plan.split('## Outline')[1].split('## Labs')[0];
-  const rows = [...outline.matchAll(/^\| [^|]+ \| `([\w-]+)` \| ([^|]+) \| (Figure and lab|Figure|Lab|—) \|$/gm)];
+  const rows = [...outline.matchAll(/^\| [^|]+ \| `([\w-]+)` \| ([^|]+) \| ([^|]+) \|$/gm)];
   assert.deepEqual(rows.map(row => row[1]), indexed.lessons.map(lesson => lesson.id));
   for (const [, id, dependencies, media] of rows) {
     const lesson = indexed.lessonsById.get(id);
     assert.deepEqual([...dependencies.matchAll(/`([\w-]+)`/g)].map(match => match[1]), lesson.prerequisites ?? [], id);
-    assert.equal(Boolean(lesson.lab), media.toLowerCase().includes('lab'), id);
-    assert.equal(Boolean(lesson.figureAfter), media.includes('Figure'), id);
+    assert.equal(lesson.lab ? media.trim().endsWith(course.labs[lesson.lab].title + ' lab') : !/ lab$/.test(media.trim()), true, id);
+    const drawings = [...(lesson.figureAfter ? [id] : []), ...Object.values(lesson.conceptFigures ?? {}).flat()];
+    assert.ok(drawings.length, id);
+    assert.deepEqual([...media.matchAll(/`([\w-]+)`/g)].map(match => match[1]), drawings, id);
   }
   const minutes = indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
   assert.equal(minutes, 236);
@@ -215,4 +220,67 @@ test('weighted particles preserve both branches and the density bins conserve ma
     { start: 0, width: 1, density: 0 },
     { start: 1, width: 1, density: 1 },
   ]);
+});
+
+test('map transform follows the worked pose and undoes itself', () => {
+  nearArray(toMap([2, 1], [4, 2], Math.PI / 2), [3, 4]);
+  nearArray(toMap([1, 2], [2, 3], Math.PI), [1, 1]);
+  nearArray(toSensor(toMap([2, 1], [4, 2], 0.7), [4, 2], 0.7), [2, 1]);
+});
+
+test('bay posterior weighs the label against the prior and stays undefined for an impossible label', () => {
+  const inputs = { priorB: 0.1, rightAtB: 0.8, wrongAtA: 0.1 };
+  nearArray(bayPosterior(inputs).posterior, [9 / 17, 8 / 17]);
+  near(bayPosterior({ ...inputs, priorB: 0.5 }).posterior[1], 8 / 9);
+  nearArray(bayPosterior({ ...inputs, says: 'A' }).products, [0.81, 0.02]);
+  assert.equal(bayPosterior({ priorB: 0, rightAtB: 0.8, wrongAtA: 0 }).posterior, null);
+});
+
+test('an error shared by both readers is not averaged away', () => {
+  const own = sharedFit([10, 14], [1, 2], 0);
+  nearArray([own.estimate, own.variance, own.assumed.variance], [10.8, 0.8, 0.8]);
+  const shared = sharedFit([10, 14], [1, 2], 1);
+  nearArray([shared.estimate, shared.variance, shared.assumed.variance], [10.8, 1.8, 10 / 7]);
+});
+
+test('drawn fit cost matches the full covariance, including the shared error', () => {
+  const readings = [10, 14];
+  for (const [spreads, common] of [[[1, 2], 0], [[1, 1], 2], [[0.5, 0.5], 0], [[3, 0.5], 1.5]]) {
+    const { at, lowest } = fitCost(readings, spreads, sharedFit(readings, spreads, common));
+    const [a, b, off] = [spreads[0] ** 2 + common ** 2, spreads[1] ** 2 + common ** 2, common ** 2];
+    for (const p of [6, 10.8, 13, 17]) {
+      const [u, v] = readings.map(reading => reading - p);
+      near(at(p), (b * u * u - 2 * off * u * v + a * v * v) / (a * b - off * off), 1e-9);
+      assert.ok(at(p) >= lowest);
+    }
+  }
+  near(fitCost(readings, [0.5, 0.5], sharedFit(readings, [0.5, 0.5], 0)).lowest, 32);
+});
+
+test('treating linked station estimates as independent claims too little uncertainty', () => {
+  const sensors = { first: [4, 0, 1], second: [1, 0, 4] };
+  const near2 = sharedStations({ sharedSpread: 2, ...sensors });
+  assert.ok(near2.claimed[0] < near2.central[0] && near2.central[0] < near2.actual[0] && near2.actual[0] < near2.cautious[0]);
+  const far = sharedStations({ sharedSpread: 1e4, ...sensors });
+  near(far.claimed[0], far.actual[0], 1e-6);
+  const oneSided = sharedStations({ sharedSpread: 2, ...sensors, omega: 1 });
+  nearArray(oneSided.cautious, oneSided.stations[0]);
+});
+
+test('joint matching resolves the reading that both carts choose', () => {
+  const inputs = { predictions: [0, 3], variances: [1, 1] };
+  const result = matchReadings({ ...inputs, readings: [2, 5] });
+  assert.deepEqual(result.costs, [[4, 25], [1, 4]]);
+  assert.deepEqual(result.nearest, [0, 0]);
+  assert.ok(result.clash);
+  assert.deepEqual(result.joint, { matches: [0, 1], cost: 8 });
+  assert.deepEqual(matchReadings({ ...inputs, readings: [-20, 40] }).joint, { matches: [null, null], cost: 18 });
+});
+
+test('grid posterior has unit area and keeps both mirror positions', () => {
+  const rows = exactPosterior(0, 4, 4, 1, [-6, 6]);
+  const step = rows[1][0] - rows[0][0];
+  near(rows.reduce((sum, row) => sum + row[1], 0) * step, 1);
+  rows.forEach(([, height], i) => near(height, rows[rows.length - 1 - i][1], 1e-9));
+  assert.ok(Math.abs(Math.abs(rows.reduce((best, row) => row[1] > best[1] ? row : best)[0]) - 2) < 0.1);
 });

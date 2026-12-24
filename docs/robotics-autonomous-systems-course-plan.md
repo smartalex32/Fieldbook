@@ -68,60 +68,60 @@ The new introductory routes cover the physical ideas behind the existing worked 
 ### Foundations
 Describe the survey robot and compute the joint and frame geometry behind its measurements.
 
-| Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
+| Unit and lesson ID | Outcome | Prerequisites | Drawings and lab |
 | --- | --- | --- | --- |
 | **Robot bodies and measurements** | | | |
-| `what-makes-a-robot` | Describe how a command can cause a physical change that the robot can sense. | Entry | — |
-| `robot-architecture` | Trace a measurement and motion request through hardware, estimator, planner, controller and supervisor. | `what-makes-a-robot` | Architecture signal-flow figure |
-| `degrees-of-freedom` | Count independent coordinates, distinguish joint, task and instantaneous motion dimensions. | robot-architecture | Arm workspace lab, joint mode |
-| `frames-and-transforms` | Compose and invert a sensor-to-base-to-map transform. | degrees-of-freedom | Frame lab |
-| `actuators-and-sensors` | Select a sensor and actuator chain and specify timing and saturation limits. | robot-architecture, frames-and-transforms | No figure |
+| `what-makes-a-robot` | Describe how a command can cause a physical change that the robot can sense. | Entry | 3 drawings (`robot-body`, `command-and-reading`, `who-decides`) |
+| `robot-architecture` | Trace a measurement and motion request through hardware, estimator, planner, controller and supervisor. | `what-makes-a-robot` | 3 drawings (`robot-architecture`, `authority-rates`, `react-or-plan`) |
+| `degrees-of-freedom` | Count independent coordinates, distinguish joint, task and instantaneous motion dimensions. | robot-architecture | 5 drawings (`count-freedoms`, `workspace-ring`, `read-the-arm`, `four-bar`, `sideways-parking`); Explore arm workspace lab |
+| `frames-and-transforms` | Compose and invert a sensor-to-base-to-map transform. | degrees-of-freedom | 4 drawings (`axes-conventions`, `compose-transforms`, `pose-at-capture`, `invert-pose`); Transform a sensor observation lab |
+| `actuators-and-sensors` | Select a sensor and actuator chain and specify timing and saturation limits. | robot-architecture, frames-and-transforms | 3 drawings (`gear-reduction`, `what-sensors-see`, `clipped-and-stale`) |
 | **Manipulator geometry** | | | |
-| `a-robot-arm-as-a-chain` | Explain how joint settings determine the location and orientation of the tool. | `degrees-of-freedom` | Figure |
-| `forward-kinematics` | Compute a planar arm tool pose by composing joint motions. | `a-robot-arm-as-a-chain`, `degrees-of-freedom`, `frames-and-transforms` | Arm workspace lab, joint mode |
-| `denavit-hartenberg` | Read a standard Denavit–Hartenberg chain and identify the variable in a revolute or prismatic row. | forward-kinematics | No figure, use arm geometry and the inline parameter table |
-| `inverse-kinematics` | Find the two nominal planar branches or explain why a target is unreachable. | forward-kinematics | Arm workspace lab, target mode |
-| `from-joint-motion-to-tool-motion` | Explain what the columns of an arm Jacobian describe. | `inverse-kinematics` | — |
-| `jacobians-and-singularities` | Predict local tip velocity and rank, explain damping, and compute the torque contribution of a tip load. | `from-joint-motion-to-tool-motion`, `inverse-kinematics` | Arm workspace lab, joint mode |
+| `a-robot-arm-as-a-chain` | Explain how joint settings determine the location and orientation of the tool. | `degrees-of-freedom` | 3 drawings (`a-robot-arm-as-a-chain`, `joint-to-tool`, `two-elbows`) |
+| `forward-kinematics` | Compute a planar arm tool pose by composing joint motions. | `a-robot-arm-as-a-chain`, `degrees-of-freedom`, `frames-and-transforms` | 3 drawings (`fk-add-angles`, `fk-two-vectors`, `spatial-chain`); Explore arm workspace lab |
+| `denavit-hartenberg` | Read a standard Denavit–Hartenberg chain and identify the variable in a revolute or prismatic row. | forward-kinematics | 3 drawings (`dh-four-numbers`, `dh-order`, `dh-planar-rows`); Build one link frame lab |
+| `inverse-kinematics` | Find the two nominal planar branches or explain why a target is unreachable. | forward-kinematics | 3 drawings (`ik-distance`, `ik-triangle`, `ik-collision`); Explore arm workspace lab |
+| `from-joint-motion-to-tool-motion` | Explain what the columns of an arm Jacobian describe. | `inverse-kinematics` | 3 drawings (`short-swing`, `joint-contributions`, `straight-arm`) |
+| `jacobians-and-singularities` | Predict local tip velocity and rank, explain damping, and compute the torque contribution of a tip load. | `from-joint-motion-to-tool-motion`, `inverse-kinematics` | 4 drawings (`elbow-nudge`, `lost-direction`, `tip-force`, `damped-rates`); Explore arm workspace lab |
 
 ### Applied
 Move and sample with a dynamic robot, then quantify what the robot has learned about its environment.
 
-| Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
+| Unit and lesson ID | Outcome | Prerequisites | Drawings and lab |
 | --- | --- | --- | --- |
 | **Motion and feedback** | | | |
-| `what-it-takes-to-move-a-robot` | Distinguish a description of geometry from one that accounts for mass, forces and timing. | `actuators-and-sensors`, `jacobians-and-singularities` | — |
-| `robot-dynamics` | Account for inertial, gravity and contact torque in a small arm case. | `what-it-takes-to-move-a-robot`, `jacobians-and-singularities`, `actuators-and-sensors` | No figure |
-| `manipulator-control` | Separate feedforward, feedback, limits and contact compliance in a joint loop. | robot-dynamics | No figure |
-| `locomotion` | Convert wheel rates to body speed and yaw rate and compare locomotion architectures. | degrees-of-freedom, frames-and-transforms | Differential-drive figure |
-| `wheel-odometry` | Integrate a wheel increment in SE(2) and diagnose dead-reckoning drift. | locomotion | Differential-drive figure |
+| `what-it-takes-to-move-a-robot` | Distinguish a description of geometry from one that accounts for mass, forces and timing. | `actuators-and-sensors`, `jacobians-and-singularities` | 3 drawings (`empty-and-full`, `load-distance`, `wheel-slip`) |
+| `robot-dynamics` | Account for inertial, gravity and contact torque in a small arm case. | `what-it-takes-to-move-a-robot`, `jacobians-and-singularities`, `actuators-and-sensors` | 5 drawings (`lever-arm`, `joint-coupling`, `gravity-versus-angle`, `torque-stack`, `two-questions`); Hold and lift a load lab |
+| `manipulator-control` | Separate feedforward, feedback, limits and contact compliance in a joint loop. | robot-dynamics | 4 drawings (`torque-request`, `windup`, `contact-modes`, `grip-friction`); Move a joint to its target lab |
+| `locomotion` | Convert wheel rates to body speed and yaw rate and compare locomotion architectures. | degrees-of-freedom, frames-and-transforms | 3 drawings (`locomotion`, `velocity-heading`, `drive-types`); Drive with two wheels lab |
+| `wheel-odometry` | Integrate a wheel increment in SE(2) and diagnose dead-reckoning drift. | locomotion | 3 drawings (`wheel-odometry`, `odometry-errors`, `map-odom-base`); Drive with two wheels lab |
 | **Perception, estimation and maps** | | | |
-| `what-a-robot-knows-about-place` | Explain how the same observation can carry information about both the robot and its surroundings. | `frames-and-transforms`, `wheel-odometry` | — |
-| `vision-and-perception` | Turn a calibrated image/depth reading into a spatial observation and flag ambiguous geometry. | `what-a-robot-knows-about-place`, `frames-and-transforms`, `actuators-and-sensors` | No figure |
-| `localization` | Update competing pose hypotheses against a known map and distinguish ambiguity from precision. | wheel-odometry, vision-and-perception | Evidence lab, localization mode |
-| `sensor-fusion` | Predict scalar state and variance, correct with an independent measurement and diagnose inconsistent evidence. | localization, vision-and-perception | Evidence lab, localization mode |
-| `occupancy-mapping` | Turn a range ray into free, occupied and unknown evidence on a grid. | sensor-fusion, localization | Evidence lab, occupancy mode |
+| `what-a-robot-knows-about-place` | Explain how the same observation can carry information about both the robot and its surroundings. | `frames-and-transforms`, `wheel-odometry` | 3 drawings (`range-ray`, `two-corridors`, `place-the-wall`) |
+| `vision-and-perception` | Turn a calibrated image/depth reading into a spatial observation and flag ambiguous geometry. | `what-a-robot-knows-about-place`, `frames-and-transforms`, `actuators-and-sensors` | 5 drawings (`pixel-ray`, `stereo-rays`, `lining-up-clouds`, `box-or-outline`, `depth-fails`); Place a marker from a pixel lab |
+| `localization` | Update competing pose hypotheses against a known map and distinguish ambiguity from precision. | wheel-odometry, vision-and-perception | 4 drawings (`predict-update`, `two-gates`, `particles-gather`, `spread-versus-error`); Update pose and map evidence lab |
+| `sensor-fusion` | Predict scalar state and variance, correct with an independent measurement and diagnose inconsistent evidence. | localization, vision-and-perception | 4 drawings (`weighted-fusion`, `grow-and-shrink`, `innovation-gate`, `double-count`); Combine two estimates lab |
+| `occupancy-mapping` | Turn a range ray into free, occupied and unknown evidence on a grid. | sensor-fusion, localization | 4 drawings (`beam-evidence`, `odds-steps`, `log-odds-scale`, `smeared-map`); Update pose and map evidence lab |
 
 ### Advanced
 Plan executable motion, handle exceptions and establish what a simulation or trial supports.
 
-| Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
+| Unit and lesson ID | Outcome | Prerequisites | Drawings and lab |
 | --- | --- | --- | --- |
 | **Collision-aware navigation** | | | |
-| `what-makes-a-route-passable` | Distinguish free space on a map from a route the robot can actually traverse. | `occupancy-mapping` | — |
-| `slam` | Explain how loop closure and observation association change a joint map-and-pose estimate. | `what-makes-a-route-passable`, `occupancy-mapping`, `localization` | Pose-graph figure |
-| `configuration-space` | Build centre-position obstacles from a robot footprint and find false feasibility caused by discretization. | degrees-of-freedom, occupancy-mapping | Route lab |
-| `graph-search` | Compare Dijkstra and A* on identical nonnegative grid costs and detect disconnection. | configuration-space | Route lab |
-| `sampling-planners` | Distinguish growing trees from reusable roadmaps and explain finite-budget failure. | graph-search, jacobians-and-singularities | No figure |
-| `trajectory-planning` | Time a path segment to meet speed and acceleration bounds, accounting for corner stops. | graph-search, robot-dynamics | Route lab |
-| `obstacle-avoidance` | Compare global replanning, local tracking and an independent stop response. | trajectory-planning, localization | Route lab |
+| `what-makes-a-route-passable` | Distinguish free space on a map from a route the robot can actually traverse. | `occupancy-mapping` | 3 drawings (`map-inherits`, `footprint-doorway`, `path-and-timing`) |
+| `slam` | Explain how loop closure and observation association change a joint map-and-pose estimate. | `what-makes-a-route-passable`, `occupancy-mapping`, `localization` | 4 drawings (`slam`, `known-unknown`, `loop-adjust`, `false-closure`); Close a loop lab |
+| `configuration-space` | Build centre-position obstacles from a robot footprint and find false feasibility caused by discretization. | degrees-of-freedom, occupancy-mapping | 4 drawings (`arm-configuration-space`, `inflate-disc`, `gate-clearance`, `swept-edge`); Compare route and trajectory lab |
+| `graph-search` | Compare Dijkstra and A* on identical nonnegative grid costs and detect disconnection. | configuration-space | 4 drawings (`grid-as-graph`, `first-frontier`, `search-spread`, `diagonal-heuristic`); Compare route and trajectory lab |
+| `sampling-planners` | Distinguish growing trees from reusable roadmaps and explain finite-budget failure. | graph-search, jacobians-and-singularities | 3 drawings (`unchecked-edge`, `tree-and-roadmap`, `hit-chance`); Grow a search tree lab |
+| `trajectory-planning` | Time a path segment to meet speed and acceleration bounds, accounting for corner stops. | graph-search, robot-dynamics | 3 drawings (`corner-options`, `cubic-profile`, `check-the-motion`); Compare route and trajectory lab |
+| `obstacle-avoidance` | Compare global replanning, local tracking and an independent stop response. | trajectory-planning, localization | 4 drawings (`global-local`, `pure-pursuit`, `stopping-room`, `dither`); Stop in time lab |
 | **Autonomy and operational evidence** | | | |
-| `who-decides-what-happens-next` | Explain how a requested task, permission to act and confirmation of completion differ. | `obstacle-avoidance` | — |
-| `mission-behaviour` | Specify a guarded state transition and a behaviour-tree fallback, including cancellation. | `who-decides-what-happens-next`, `obstacle-avoidance`, `manipulator-control` | Behaviour-tree figure |
-| `ros-interfaces` | Map a sensor, diagnostic and navigation goal to ROS 2 Jazzy interfaces and identify contract failures. | mission-behaviour, wheel-odometry | No figure |
-| `robot-simulation` | Design a repeatable seeded trial and separate simulated, replayed and hardware evidence. | ros-interfaces, mission-behaviour | No figure |
-| `shared-space-safety` | Connect a task hazard to risk reduction, bounded stop and restart behaviour, and measured evidence. | mission-behaviour, obstacle-avoidance | Safety signal-flow figure |
-| `verification-and-validation` | Trace a requirement through verification and validation and interpret a zero-failure result. | shared-space-safety, robot-simulation | No figure |
+| `who-decides-what-happens-next` | Explain how a requested task, permission to act and confirmation of completion differ. | `obstacle-avoidance` | 3 drawings (`mission-strip`, `permission-changes`, `asked-sent-done`) |
+| `mission-behaviour` | Specify a guarded state transition and a behaviour-tree fallback, including cancellation. | `who-decides-what-happens-next`, `obstacle-avoidance`, `manipulator-control` | 3 drawings (`mission-behaviour`, `rover-states`, `cancel-complete`); Tick a behaviour tree lab |
+| `ros-interfaces` | Map a sensor, diagnostic and navigation goal to ROS 2 Jazzy interfaces and identify contract failures. | mission-behaviour, wheel-odometry | 5 drawings (`ros-shapes`, `qos-mismatch`, `transform-time`, `base-and-arm`, `node-lifecycle`) |
+| `robot-simulation` | Design a repeatable seeded trial and separate simulated, replayed and hardware evidence. | ros-interfaces, mission-behaviour | 3 drawings (`fidelity-levels`, `dropout-timeline`, `open-or-closed`) |
+| `shared-space-safety` | Connect a task hazard to risk reduction, bounded stop and restart behaviour, and measured evidence. | mission-behaviour, obstacle-avoidance | 5 drawings (`shared-space-safety`, `three-tasks`, `measures-in-order`, `operator-signal`, `separation-budget`); Stop in time lab |
+| `verification-and-validation` | Trace a requirement through verification and validation and interpret a zero-failure result. | shared-space-safety, robot-simulation | 5 drawings (`built-right`, `three-times`, `operating-domain`, `independent-runs`, `zero-failures`); Judge a clean test record lab |
 
 The outline has 34 lessons across six units. The estimate is 444 minutes, comprising 23 minutes of introductory reading, 356 minutes of applied study and practice, 25 minutes of unit checks and 40 minutes for the capstone.
 
@@ -129,10 +129,21 @@ The outline has 34 lessons across six units. The estimate is 444 minutes, compri
 
 | Lab | Controls and cases | Model and independent checks |
 | --- | --- | --- |
-| Transform a sensor observation | Sweep base heading and sensor offset with a fixed observation. Compare 0° and 90° while holding the mount constant. | Planar rigid transforms, static mount, column vectors. Rotate (2, 0) by +90° then translate by (1, 2) to get (1, 4) m, and invert independently. Verify translations rotate during composition. |
-| Explore arm workspace | Arm joint angles, target x/y and elbow branch. See both links, ideal reachable annulus, target and both velocity columns with distinct dash patterns, arrowheads and numeric readouts. Compare straight, bent and folded configurations and targets inside or outside the annulus. | Two unrestricted ideal joints, lengths 0.6 m and 0.4 m by default, no collisions or orientation goal. Test the lead's independent 2 m + 1 m, (+90°, −90°) case and compare derivatives with finite differences. Verify both interior branches, merged boundary branches and inner/outer unreachable cases. |
-| Update pose and map evidence | Change evidence count and occupied-versus-clear observation, and adjust range reliability for an ambiguous corridor. | Fixed 1-D pose hypotheses and a single aligned, ideal grid beam. Repeat likelihood using conditionally independent toy readings. Check the normalisation against hand-derived odds, verify free cells/return/unseen cells and verify a no-return beam. No SLAM execution or continuous covariance in the lab. |
-| Compare route and trajectory | Toggle a gate, choose Dijkstra or A*, choose footprint margin, adjust manoeuvre time. Compare equal optimum cost, detour, blocked route and time below limit. | Four-neighbour static grid, integer Manhattan footprint dilation as a teaching surrogate, unit edge costs. Rest-to-rest cubic on each straight grid run, stopping at corners. Displays nominal translation time only and excludes turn time, slip and moving-obstacle response. The open gate intentionally returns 8 moves at zero margin even though a 0.26 m disc cannot fit between solid 0.50 m cells. Closing the gate leaves a 14-move point detour. One cell of dilation fills both openings. Compare to a hand-counted route and an independent breadth-first frontier. The open 4.00 m run requires 10.0 s against the stated cubic limits. Check path continuity, blocked endpoints, no-route and endpoint derivative limits. |
+| Transform a sensor observation | Rover heading, sensor mount and distance to the marker. Opens at 90°, 0.50 m and 2.0 m. | Planar rigid transforms with a static mount. The four steps are shown as numbers beside the map. Hand check: (2, 0) at +90° from (1, 2) gives (1, 4) m. |
+| Explore arm workspace | Four modes. Joint mode opens at (0°, 90°), forward mode at the calibration pose (90°, −90°), target mode at (0.4, 0.6) m and velocity mode with the arm straight. Jacobian terms appear only in velocity mode. | Two unrestricted ideal joints, 0.6 m and 0.4 m links. No collisions or orientation goal. Tests cover both elbow branches, the ring edges, unreachable targets and finite-difference derivatives. |
+| Build one link frame | θ, d, a and α of one standard Denavit–Hartenberg row. Opens at 60°, 0.20 m, 0.60 m and −40°. | Oblique drawing of one frame. The test reproduces the twisted worked example, with origin (0, 0.6, 0.2) m and z along +x. |
+| Hold and lift a load | Load, arm length, angle, angular acceleration and motor limit. Opens on 3.92 + 0.32 = 4.24 N·m. | Point load on a weightless arm. No friction or gearbox loss. |
+| Move a joint to its target | Position gain, speed gain, motor limit and gravity help. Opens with gravity help off. | One joint, 1 kg at 0.40 m, 2 ms steps, torque clamped to the limit. The settled error is tested against static balance. |
+| Drive with two wheels | Wheel rates. The odometry view adds slip and an oversized right wheel. Opens at 4 and 6 rad/s, or at 5 and 5 rad/s with 20% slip. | Exact constant-rate arcs, 0.10 m wheels and 0.50 m track. |
+| Place a marker from a pixel | Pixel column, depth and whether a depth reading exists. Opens at column 420 and 2.0 m. | Horizontal pinhole geometry with a 500 px focal scale. |
+| Update pose and map evidence | Localization mode sets cue count, reliability and favoured gate. Occupancy mode sets reading count and range outcome. | Two fixed pose hypotheses, and one ideal grid beam. Tests check the odds by hand and keep unseen cells distinct from cells at 50%. |
+| Combine two estimates | Wheel uncertainty, landmark estimate and uncertainty, and a wrong double count. Opens on 1.270 m. | Inverse-variance fusion of two scalars. The drawn check flags a difference above 3 standard deviations. |
+| Close a loop | Drift per metre and which pose is matched to the start. | A 16-step square walk. A match shares the heading and position gap over the steps before it. This is not a weighted optimiser. A correct match cuts the largest error to under a quarter, and a false match enlarges it. |
+| Compare route and trajectory | Three views. Clearance sets grid margin, rover radius and allowance. Search steps through A* or Dijkstra. Timing sets the gate and the time per run. Search opens on its first cell. | Four-neighbour static grid with integer Manhattan margin and unit costs. Rest-to-rest cubic on each run, with no time for turning. The open gate gives 8 moves at zero margin even though a 0.26 m disc cannot fit. The closed gate gives 14 moves. The 4.00 m run needs 10.0 s. |
+| Grow a search tree | Sample budget, gap width and random sequence. Opens at 30 samples with no route. | Repeatable random tree on a 10 m by 6 m floor, with 0.8 m steps checked every 0.05 m and every tenth sample at the goal. |
+| Stop in time | Speed, delay, braking and obstacle distance. The person view adds walking speed. Opens on 0.45 m, or on 0.11 m left at the halt. | Constant delay and braking on level ground. The drawing stops at the moment of contact. |
+| Tick a behaviour tree | Two conditions and a tick button. Opens after one tick with the probe moving. | A reactive tree that rechecks both conditions on every tick. The lesson says that plain BehaviorTree.CPP nodes resume the running step instead. |
+| Judge a clean test record | Number of clean runs, supposed failure chance and copied runs. Opens at 30 runs and 1%. | Exact one-sided 95% bound. Tests check that 299 clean runs are the fewest that bring it below 1%. Bounds under 2% show three decimals, so 298 and 299 runs look different. |
 
 ## Checks, projects and pitfalls
 

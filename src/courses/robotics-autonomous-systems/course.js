@@ -9,6 +9,17 @@ const labs = {
   'arm-workspace': { title: 'Explore arm workspace', Component: lazy(() => import('./labs/ArmLab.jsx')) },
   'map-evidence': { title: 'Update pose and map evidence', Component: lazy(() => import('./labs/EvidenceLab.jsx')) },
   'survey-route': { title: 'Compare route and trajectory', Component: lazy(() => import('./labs/RouteLab.jsx')) },
+  'link-frames': { title: 'Build one link frame', Component: lazy(() => import('./labs/LinkLab.jsx')) },
+  'joint-torque': { title: 'Hold and lift a load', Component: lazy(() => import('./labs/TorqueLab.jsx')) },
+  'joint-tracking': { title: 'Move a joint to its target', Component: lazy(() => import('./labs/TrackingLab.jsx')) },
+  'wheel-drive': { title: 'Drive with two wheels', Component: lazy(() => import('./labs/WheelLab.jsx')) },
+  'pixel-depth': { title: 'Place a marker from a pixel', Component: lazy(() => import('./labs/PixelLab.jsx')) },
+  'estimate-fusion': { title: 'Combine two estimates', Component: lazy(() => import('./labs/FusionLab.jsx')) },
+  'loop-closure': { title: 'Close a loop', Component: lazy(() => import('./labs/LoopLab.jsx')) },
+  'sampling-tree': { title: 'Grow a search tree', Component: lazy(() => import('./labs/TreeLab.jsx')) },
+  'stopping-room': { title: 'Stop in time', Component: lazy(() => import('./labs/StoppingLab.jsx')) },
+  'mission-tree': { title: 'Tick a behaviour tree', Component: lazy(() => import('./labs/MissionLab.jsx')) },
+  'clean-runs': { title: 'Judge a clean test record', Component: lazy(() => import('./labs/TrialsLab.jsx')) },
 };
 
 export default {

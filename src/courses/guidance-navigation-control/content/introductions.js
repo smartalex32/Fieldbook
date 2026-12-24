@@ -6,6 +6,12 @@ export const motionLoop = {
   summary: 'Distinguish the motion a machine is asked to make, the motion it senses and the action it takes.',
   outcome: 'Explain the different jobs of guidance, navigation and control.',
   minutes: 4, intro: true, questions: [],
+  intuition: 'When you walk to a shop you know where you want to be, you notice where you are, and you decide which way to step. A machine that moves by itself needs answers to the same three questions, again and again.',
+  conceptFigures: {
+    'Where should it go?': 'lift-profile',
+    'Where is it, and how fast is it moving?': 'lift-reading',
+    'What action should it take now?': 'lift-loop',
+  },
   concepts: [
     { title: 'Where should it go?', text: 'A lift has a requested floor. As it approaches that floor, it needs to slow down. Guidance describes the intended motion along the way. The requested height or speed at a particular moment is a reference. The reference can change even while the destination stays the same.' },
     { title: 'Where is it, and how fast is it moving?', text: 'Physical motion and knowledge of that motion are different things. A sensor produces a reading, such as the rotation of a wheel connected to the lift. Navigation uses available readings and knowledge of how the lift moves to estimate its present height and speed. There can be uncertainty in both.' },
@@ -20,6 +26,12 @@ export const describingFeedback = {
   summary: 'Trace a desired value, a measured value and a command through a loop.',
   outcome: 'Explain how an earlier action can affect the next command.',
   minutes: 3, intro: true, prerequisites: ['dynamic-plant-models'], questions: [],
+  intuition: 'You turn a shower tap, wait, feel the water and turn it again. The water takes a moment to change, so a correction made too early can overshoot. Every control loop has the same circle of acting, waiting and checking.',
+  conceptFigures: {
+    'A signal is a quantity that carries information': 'two-traces',
+    'A command works through something physical': 'heater-lag',
+    'The return path changes the next decision': 'return-and-forward',
+  },
   concepts: [
     { title: 'A signal is a quantity that carries information', text: 'In a temperature controller one signal says how warm a room should be. Another says how warm a sensor finds it. Drawing each as a line against time gives two histories that can be compared. Their difference at the same instant is the error, with its sign set by the order of subtraction.' },
     { title: 'A command works through something physical', text: 'The heater and room take time to warm. In control language the part responding to a command is the plant. The controller is the rule that turns available information into the next command. Keeping these roles separate explains how a heater can still be warming a room after its power has been reduced.' },
@@ -34,6 +46,12 @@ export const modelLanguages = {
   summary: 'See what a model keeps when it describes input and output or follows internal state.',
   outcome: 'Distinguish an input–output relationship from a state model before reading their equations.',
   minutes: 4, intro: true, prerequisites: ['feedback-and-feedforward'], questions: [],
+  intuition: 'A photo of a ball in the air shows where it is but not whether it is rising or falling. To predict the next moment you need something the photo leaves out.',
+  conceptFigures: {
+    'Two carts at the same mark': 'same-mark',
+    'State carries the memory forward': 'state-memory',
+    'An input and an output give another view': 'sum-of-inputs',
+  },
   concepts: [
     { title: 'Two carts at the same mark', text: 'One cart rests on a floor mark. A second cart rolls across it. Their position readings match for an instant. The same motor command can then give different positions a moment later because the initial speeds differ. Information carried from the past matters in predicting the response.' },
     { title: 'State carries the memory forward', text: 'A state is a collection of quantities sufficient, with the future inputs and the model, to predict what happens next. Position and velocity can do this for a simple cart. Velocity includes both speed and direction, so carts moving in opposite directions have different velocities. A differential equation specifies how rapidly a state changes. Following those rates from the starting state produces a history of the motion.' },
@@ -49,6 +67,11 @@ export const readingResponse = {
   outcome: 'Describe a disturbance and its aftermath using the motion visible on a graph.',
   minutes: 3, intro: true, prerequisites: ['laplace-and-transfer-functions'], questions: [],
   figureAfter: 'Settling can involve repeated crossings',
+  intuition: 'Let go of a weight hanging on a spring and it bobs up and down before it stops. A graph of its height against time tells that whole story, once you know how to read it.',
+  conceptFigures: {
+    'The horizontal axis is a clock': 'axis-clock',
+    'A repeating input reveals a different property': 'sine-in-out',
+  },
   concepts: [
     { title: 'The horizontal axis is a clock', text: 'A response is the way a system’s output changes after an input or a disturbance. A time trace shows earlier values to the left and later values to the right. Height on the page means the value of the quantity being plotted. A level trace of position means rest. A level trace of speed can mean steady motion.' },
     { title: 'Settling can involve repeated crossings', text: 'After a push, a suspended mass may swing through its resting position, reverse and swing through again. If friction removes energy, successive peaks get smaller. This repeated motion is oscillation. The shrinking extent of the swings shows damping. A system can settle gradually from one side as well.' },
@@ -63,6 +86,12 @@ export const correction = {
   summary: 'Connect present error, accumulated error and the direction of change to physical actuator limits.',
   outcome: 'Identify three pieces of an error history that a controller can use.',
   minutes: 3, intro: true, prerequisites: ['first-and-second-order'], questions: [],
+  intuition: 'Someone filling a bath to a line can look at how far the water still has to go, how long it has been wrong, and how fast it is rising. A controller can use the same three pieces of information.',
+  conceptFigures: {
+    'An error has a size and a history': 'same-error',
+    'Duration and trend tell different stories': 'area-and-slope',
+    'A digital command has a time and a limit': 'hold-and-clip',
+  },
   concepts: [
     { title: 'An error has a size and a history', text: 'At one instant the temperature can be one degree below its requested value. A controller that reacts in proportion to this difference gives the same correction every time it sees that error. A small persistent error can therefore coexist with a steady correction.' },
     { title: 'Duration and trend tell different stories', text: 'Adding error over time gives its integral. A small error held for a long time can build a substantial correction. The slope of the error trace is its derivative. It distinguishes an error that is growing rapidly from one of the same size that is already shrinking. Proportional, integral and derivative actions give PID control its name.' },
@@ -77,6 +106,12 @@ export const hiddenMotion = {
   summary: 'Separate what actuators can influence from what a history of sensor readings can reveal.',
   outcome: 'Distinguish reachability, observability and the choice of a feedback objective.',
   minutes: 3, intro: true, prerequisites: ['state-space'], questions: [],
+  intuition: 'A driver cannot set a car’s position directly. They press a pedal, the speed changes, and the position follows. In the same way, a passenger counting signposts can work out a speed they cannot read.',
+  conceptFigures: {
+    'One actuator can affect several quantities': 'force-chain',
+    'A sensor history can reveal a hidden quantity': 'speed-from-positions',
+    'A design also needs a preference': 'quick-or-gentle',
+  },
   concepts: [
     { title: 'One actuator can affect several quantities', text: 'A cart motor directly changes wheel effort. The resulting acceleration changes speed, and speed changes position over time. Reachability asks which states a sequence of allowed inputs can reach from the starting state. For the simple linear tests in this unit the inputs are mathematically unrestricted.' },
     { title: 'A sensor history can reveal a hidden quantity', text: 'A position sensor on the cart does not directly report speed. A series of position readings, together with their times and a model, gives evidence about speed. Observability asks whether different initial states can be distinguished by their output histories under known input.' },
@@ -91,6 +126,12 @@ export const motionEvidence = {
   summary: 'Contrast evidence of movement since a previous position with a new observation of place.',
   outcome: 'Explain how navigation can continue between observations and why its uncertainty can grow.',
   minutes: 3, intro: true, prerequisites: ['rigid-body-kinematics'], questions: [],
+  intuition: 'Walk through a dark corridor counting your steps and you have a fair idea of where you are. Touch a door you know and you are certain again. Navigation mixes both kinds of knowledge.',
+  conceptFigures: {
+    'Some sensors describe a change': 'wheel-turns',
+    'Other observations tie motion to a place': 'floor-mark',
+    'The estimate continues through gaps': 'gap-growth',
+  },
   concepts: [
     { title: 'Some sensors describe a change', text: 'A wheel encoder records how much a wheel turns. With an assumed wheel size and rolling contact, this gives an estimate of travel since the previous reading. Starting from a known place and summing the changes is called dead reckoning. A sequence of changes alone leaves the starting place undetermined.' },
     { title: 'Other observations tie motion to a place', text: 'Passing a surveyed floor mark can establish the cart’s position at a particular time. Such a position observation is called a fix. Satellite navigation uses timed radio signals from satellites of known position to provide a different kind of fix. Each observation has a time, a reference frame and some uncertainty.' },
@@ -105,6 +146,12 @@ export const timedMotion = {
   summary: 'Distinguish staying on a route from arriving at each place at its assigned time.',
   outcome: 'Explain why arriving late can be a tracking error on a perfectly followed path.',
   minutes: 3, intro: true, prerequisites: ['navigation-fusion'], questions: [],
+  intuition: 'A bus can follow its route perfectly and still be ten minutes late. Staying on the road and keeping to the timetable are two different jobs.',
+  conceptFigures: {
+    'A line on the floor gives a path': 'same-path',
+    'A timetable turns the path into a trajectory': 'late-on-path',
+    'A wheel command closes the loop': 'wheel-loop',
+  },
   concepts: [
     { title: 'A line on the floor gives a path', text: 'A path specifies a succession of places. The same curve can be walked slowly or quickly. Path following keeps motion close to the intended curve as the vehicle advances. The size and side of a sideways departure from the path help describe how the actual route differs.' },
     { title: 'A timetable turns the path into a trajectory', text: 'A trajectory specifies where a body should be at each time and can specify its speed. Two carts can trace exactly the same curve while only one keeps to its timetable. A tracking error compares actual or estimated motion with the intended motion at a common time.' },

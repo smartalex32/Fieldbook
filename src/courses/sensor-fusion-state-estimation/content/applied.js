@@ -11,10 +11,18 @@ export const recursiveEstimation = {
   prerequisites: ['why-a-filter-predicts-and-corrects', 'weighted-least-squares'],
   figureAfter: 'Carry the posterior forward',
   intuition: 'A cart last reported its position at 10 s. The next reading arrives for 12 s. Its 10 s position is useful only after you account for two seconds of motion and the uncertainty in that motion.',
+  lab: 'motion-prediction',
+  labPrompt: 'The lab opens at 2 s, the time gap of the worked example. Check the variance of 2 m². Then set the velocity spread to zero and play again. Does the position still become less certain? Last, add a random push.',
+  labModelNote: 'Velocity stays constant apart from the random push, which is one unknown acceleration held for the whole gap.',
+  conceptFigures: {
+    'Build the transition for the actual time gap': 'speed-times-gap',
+    'Carry old uncertainty forward and include new disturbance': ['spread-from-speed', 'joint-shear'],
+    'Carry the posterior forward': ['bay-to-bay', 'which-readings'],
+  },
   concepts: [
     {
       title: 'Build the transition for the actual time gap',
-      text: String.raw`The transition describes how the state evolves without a new observation. A constant-velocity model for a fixed rail assumes the nominal velocity is unchanged during the step. Integrating velocity over the elapsed time yields
+      text: String.raw`The transition describes how the state evolves without a new observation. A constant-velocity model assumes that the velocity does not change during the step. The new position is the old one plus velocity times the elapsed time:
 
 $$
 x_k=F x_{k-1}+w_k,\qquad
@@ -22,21 +30,29 @@ x=\begin{bmatrix}p\\v\end{bmatrix},\qquad
 F=\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix}.
 $$
 
-State $x$ holds signed position $p$ (m) and velocity $v$ (m/s). The step duration $\Delta t$ is in seconds. Matrix $F$ has unit conversion by state component, including seconds in the upper-right entry. The process disturbance $w_k$ accounts for motion omitted by the deterministic model, with components in m and m/s. Derive $F$ for each elapsed time. A known control input can enter the mean transition with its own state-unit conversion.`,
+State $x$ holds signed position $p$ (m) and velocity $v$ (m/s). The step duration $\Delta t$ is in seconds. The upper-right entry of $F$ is in seconds, because it turns a velocity into a distance.
+
+The process disturbance $w_k$ stands for motion that the model leaves out, such as a small push. Its components are in m and m/s.
+
+Work out $F$ again for each time gap. A known command, such as a planned acceleration, can be added to the prediction.`,
     },
     {
       title: 'Carry old uncertainty forward and include new disturbance',
-      text: String.raw`Let $P^+$ be the previous posterior covariance. For zero-mean process disturbance independent of the previous error, the next predicted covariance is
+      text: String.raw`Let $P^+$ be the covariance after the previous correction. Assume that the disturbance averages to zero and does not depend on the previous error. The next predicted covariance is
 
 $$
 P^-=F P^+F^{\mathsf T}+Q.
 $$
 
-Both $P$ and the disturbance covariance $Q$ use paired state units (for example $\mathrm{m^2}$ for position and $\mathrm{m^2/s}$ for the cross term). For one independent zero-mean acceleration draw constant over the step, $G=[\Delta t^2/2,\ \Delta t]^{\mathsf T}$ maps acceleration (m/s²) into position and velocity increments. Then $Q=\sigma_a^2 GG^{\mathsf T}$, with $\sigma_a$ in m/s². Continuous white acceleration produces a different duration dependence because it describes disturbance acting throughout the interval. Choose the model before choosing a covariance and re-evaluate it when changing the update interval.`,
+Both $P$ and the disturbance covariance $Q$ use paired state units (for example $\mathrm{m^2}$ for position and $\mathrm{m^2/s}$ for the cross term).
+
+For one independent zero-mean acceleration draw constant over the step, $G=[\Delta t^2/2,\ \Delta t]^{\mathsf T}$ turns the acceleration (m/s²) into changes of position and velocity. Then $Q=\sigma_a^2 GG^{\mathsf T}$, with $\sigma_a$ in m/s².
+
+If the pushes instead change all the time during the gap, the variance grows with time in a different way. Choose the model before choosing a covariance and re-evaluate it when changing the update interval.`,
     },
     {
       title: 'Carry the posterior forward',
-      text: 'A recursive estimator keeps a summary of past evidence, then predicts and corrects. Under a Markov model, the next state depends on the previous state and transition, with older states needed only through that previous state. In a discrete example, sum each previous state probability times the chance of going from it to the candidate next state. This is total probability. In a continuous example use an integral. Then multiply by the next observation likelihood at that epoch and normalise as before. With missing data, carry forward the prediction if absence itself gives no evidence. Filtering estimates the current state with observations available through that epoch. Prediction estimates a future state. Smoothing revises a past state with later evidence.',
+      text: 'A recursive estimator keeps a summary of past evidence, then predicts and corrects.\n\nThis works under a **Markov model**: once you know the previous state, older states tell you nothing more about the next one. In a discrete example, sum each previous state probability times the chance of going from it to the candidate next state. This is total probability. In a continuous example use an integral.\n\nThen multiply by the likelihood of the next reading and divide by the total, as before. With missing data, carry forward the prediction if absence itself gives no evidence.\n\n**Filtering** estimates the current state from the readings so far. **Prediction** estimates a future state. **Smoothing** goes back and improves a past state with later readings.',
     },
   ],
   examples: [{
@@ -60,55 +76,70 @@ export const kalmanFilter = {
   minutes: 15,
   markdown: true,
   prerequisites: ['recursive-estimation'],
-  illustration: false,
-  lab: 'cart-trajectory',
-  labPrompt: 'At 12 s, read the east velocity correction from the position fix in the position-only filter. Change position sensor spread and compare that correction and the position ellipse. The correction uses joint position–velocity covariance.',
-  labModelNote: 'Both filters use constant-velocity motion. The second filter has a separate velocity observation with independent errors. The synthetic turn challenges both motion models.',
   intuition: 'Return to the 12 m marker reading from [Combine a prior and a likelihood](#course/sensor-fusion-state-estimation/bayesian-estimation). This time, start at the preceding epoch and calculate the prediction before combining the evidence.',
+  lab: 'kalman-correction',
+  labPrompt: 'Check the worked example: a gain of 1/3 moves the estimate to 10 m. Raise the reading spread and watch the solid arrow shrink. Then set the link to velocity to zero. What happens to the velocity correction?',
+  labModelNote: 'This is one update at one moment. The predicted velocity is 2 m/s with a variance of 0.25 m²/s². A spread of 2 m is a variance of 4 m².',
+  conceptFigures: {
+    'Predict and correct with one position number': 'one-number-cycle',
+    'Predict the reading and its spread': 'innovation-spread',
+    'Map the innovation into a correction': ['gain-curve', 'velocity-learns'],
+    'Update the covariance and keep the next epoch honest': 'what-is-left',
+  },
   concepts: [
     {
       title: 'Predict and correct with one position number',
-      text: String.raw`At the preceding epoch the estimate was 7 m with variance 1 m². The new odometry displacement is +2 m with independent error variance 1 m². Predict position $7+2=9$ m and add the independent variances to obtain $P^-=1+1=2$ m². The marker reading at the new epoch is 12 m with independent noise variance $R=4$ m².
+      text: String.raw`At the preceding epoch the estimate was 7 m with variance 1 m². The distance measured by the wheels is +2 m with independent error variance 1 m². Predict position $7+2=9$ m and add the independent variances to obtain $P^-=1+1=2$ m². The marker reading at the new epoch is 12 m with independent noise variance $R=4$ m².
 
-The **residual** before correction is measured minus predicted position, $12-9=3$ m. The **gain** is the fraction of that difference you apply: $2/(2+4)=1/3$. Correct position to $9+(1/3)3=10$ m. Here **uncertainty** is tracked as variance. The new position variance is $(1-1/3)2=4/3$ m², the same as the Gaussian precision calculation in the earlier lesson. Keep that smaller variance for the next prediction, when motion may add uncertainty again.`,
+The **residual** before correction is measured minus predicted position, $12-9=3$ m. The **gain** is the fraction of that difference you apply: $2/(2+4)=1/3$. Correct position to $9+(1/3)3=10$ m. Here **uncertainty** is tracked as variance. The new position variance is $(1-1/3)2=4/3$ m², the same as the Gaussian precision calculation in the earlier lesson.
+
+Keep that smaller variance for the next prediction, when motion may add uncertainty again.`,
     },
     {
       title: 'Predict the reading and its spread',
-      text: String.raw`The Kalman filter (KF) recursively computes the Gaussian posterior for linear transitions and observations with a Gaussian initial state and independent zero-mean Gaussian process and observation noises. At one epoch, predict the reading and subtract it from the observation. This pre-update residual is the innovation.
+      text: String.raw`The **Kalman filter** (KF) repeats this predict-and-correct cycle for several quantities at once. It gives the exact Gaussian posterior when the motion and the sensors are linear, and when the starting error and all noises are independent and Gaussian with an average of zero.
+
+At one epoch, predict the reading and subtract it from the observation. This difference before the correction is the **innovation**.
 
 $$
 \nu=z-H\hat x^-,\qquad S=HP^-H^{\mathsf T}+R.
 $$
 
-The measurement $z$ and innovation $\nu$ share observation units. The linear map $H$ converts state units into those units. Predicted state $\hat x^-$ has state units, predicted covariance $P^-$ has products of state units, and innovation covariance $S$ and observation noise covariance $R$ have products of observation units. The expected innovation is zero under the model. Its covariance includes both uncertainty in the predicted state and new sensor noise.`,
+The measurement $z$ and innovation $\nu$ share observation units. The linear map $H$ converts state units into those units. Predicted state $\hat x^-$ has state units, predicted covariance $P^-$ has products of state units, and innovation covariance $S$ and observation noise covariance $R$ have products of observation units.
+
+The expected innovation is zero under the model. Its covariance includes both uncertainty in the predicted state and new sensor noise.`,
     },
     {
       title: 'Map the innovation into a correction',
-      text: String.raw`The **Kalman gain** tells you how much a difference between a prediction and a reading moves each estimated quantity. In the scalar example it is one third, so a 3 m difference moves the position by 1 m. For several quantities and positive definite innovation covariance, compute the gain by solving the corresponding linear system.
+      text: String.raw`The **Kalman gain** tells you how much a difference between a prediction and a reading moves each estimated quantity. In the scalar example it is one third, so a 3 m difference moves the position by 1 m. For several quantities, the same idea uses matrices:
 
 $$
 K=P^-H^{\mathsf T}S^{-1},\qquad \hat x^+=\hat x^-+K\nu.
 $$
 
-The gain $K$ has units of state component per observation component, so the correction is in state units. A position observation can correct velocity if prediction made their errors covary. Under a scalar direct measurement, the gain is predicted variance divided by predicted plus measurement variance. As measurement noise grows, the scalar gain approaches zero. As measurement noise tends to zero with nonzero predicted variance, the gain tends to one.`,
+The gain $K$ has units of state component per observation component, so the correction is in state units.
+
+A position observation can correct velocity if prediction made their errors covary. Under a scalar direct measurement, the gain is predicted variance divided by predicted plus measurement variance. As measurement noise grows, the scalar gain approaches zero. As measurement noise tends to zero with nonzero predicted variance, the gain tends to one.`,
     },
     {
       title: 'Update the covariance and keep the next epoch honest',
-      text: String.raw`The Joseph covariance update writes the new uncertainty as the sum of the remaining prior error contribution and the added sensor error contribution.
+      text: String.raw`The new uncertainty has two parts: what is left of the prediction error, and what the sensor error adds. The **Joseph covariance update** writes them as a sum.
 
 $$
 P^+=(I-KH)P^-(I-KH)^{\mathsf T}+KRK^{\mathsf T}.
 $$
 
-Here $I$ is the identity map on state space. Both terms have paired state units. This form helps preserve symmetry and nonnegative directional variances in finite precision. In exact arithmetic for the optimal gain, it agrees with the shorter $P^+=(I-KH)P^-$. A small $P^+$ only reflects the assumptions and data supplied. Tune process and observation terms from physical error hypotheses, then examine diagnostics on independent runs.`,
+Here $I$ is the identity matrix, which changes nothing. In exact arithmetic with the best gain, this agrees with the shorter $P^+=(I-KH)P^-$. A computer rounds its numbers, and the longer form is less likely to end up with a negative variance.
+
+A small $P^+$ only reflects the assumptions and data supplied. Choose $Q$ and $R$ from the physical causes of error, then check them on runs that you did not use for tuning.`,
     },
   ],
   examples: [{
     title: 'Update a predicted position',
-    text: String.raw`For the 12 s prediction of 9 m with $P^-=2\,\mathrm{m^2}$, observe 12 m with $R=4\,\mathrm{m^2}$ using $H=1$. Then $\nu=3\,\mathrm m$, $S=6\,\mathrm{m^2}$ and $K=2/6=1/3$. The filtered result is $9\,\mathrm m+(1/3)(3\,\mathrm m)=10\,\mathrm m$, with $P^+=(1-1/3)2\,\mathrm{m^2}=1.33\,\mathrm{m^2}$. With the $0.50\,\mathrm{m^2/s}$ position–velocity covariance from the prediction example, the velocity correction is $(0.50\,\mathrm{m^2/s}/6\,\mathrm{m^2})(3\,\mathrm m)=0.25\,\mathrm{m/s}$.`,
+    text: String.raw`The previous lesson started from 5 m at 10 s and predicted 9 m with $P^-=2\,\mathrm{m^2}$ at 12 s. Those are the same two numbers as from the 7 m start above. Observe 12 m with $R=4\,\mathrm{m^2}$ using $H=1$. Then $\nu=3\,\mathrm m$, $S=6\,\mathrm{m^2}$ and $K=2/6=1/3$. The filtered result is $9\,\mathrm m+(1/3)(3\,\mathrm m)=10\,\mathrm m$, with $P^+=(1-1/3)2\,\mathrm{m^2}=1.33\,\mathrm{m^2}$. With the $0.50\,\mathrm{m^2/s}$ position–velocity covariance from the prediction example, the velocity correction is $(0.50\,\mathrm{m^2/s}/6\,\mathrm{m^2})(3\,\mathrm m)=0.25\,\mathrm{m/s}$.`,
   }],
   questions: [
-    { prompt: 'A museum cart starts at 4 m with variance 1 m². Odometry adds 2 m with independent variance 2 m². An independent position reading is 10 m with variance 1 m². Predict and correct the position and variance.', answer: 'Predict 6 m with variance 3 m². The residual is 4 m and its variance is 4 m². The gain is 3/4. Correct to 6 + (3/4) × 4 = 9 m with variance (1 − 3/4) × 3 = 0.75 m².' },
+    { prompt: 'A museum cart starts at 4 m with variance 1 m². The wheels add 2 m with independent variance 2 m². An independent position reading is 10 m with variance 1 m². Predict and correct the position and variance.', answer: 'Predict 6 m with variance 3 m². The residual is 4 m and its variance is 4 m². The gain is 3/4. Correct to 6 + (3/4) × 4 = 9 m with variance (1 − 3/4) × 3 = 0.75 m².' },
     { prompt: 'Keep the same predicted position and variance but raise reading variance to 16 m². How far does the estimate move?', answer: 'S is 18 m² and the scalar gain is 2/18 = 1/9. A 3 m innovation moves the estimate 0.33 m, to about 9.33 m.' },
     { prompt: 'Under the same direct position observation, what happens to the velocity mean when the position–velocity prior covariance is zero?', answer: 'The velocity row of the gain is zero, so this observation causes no immediate velocity correction. A later prediction can create cross-covariance and make subsequent position measurements informative about velocity.' },
   ],
@@ -126,28 +157,33 @@ export const measurementTiming = {
   markdown: true,
   prerequisites: ['kalman-filter'],
   figureAfter: 'Distinguish acquisition and arrival',
-  lab: 'cart-trajectory',
-  labOptions: { initialEpoch: 13, initialOutage: true },
-  labPrompt: 'With Position outage enabled, move Epoch from 9 s to 15 s. Inspect the position-only ellipse and compare it with the velocity-aided ellipse. Disable the outage and repeat.',
-  labModelNote: 'The schedule removes position fixes from 10 s through 15 s inclusive. Velocity observations continue every two seconds. There is no simulated packet reordering.',
   intuition: 'The camera exposes at 5.0 s and sends its result at 5.4 s. The estimator already processed a wheel reading at 5.2 s. Correcting the 5.4 s state with that old camera reading would mix physical epochs.',
+  lab: 'cart-trajectory',
+  labOptions: { initialEpoch: 9, initialOutage: true },
+  labPrompt: 'Step from 9 s to 15 s with the outage on and compare the two ellipses. Which filter keeps a smaller one, and why? Then step to 16 s, when a position reading, called a fix, returns.',
+  labModelNote: 'Fixes are missing from 10 s to 15 s, both included. Velocity readings arrive every 2 s. All readings arrive at once and in order. The filters assume straight motion, but the cart really turns from 9 s to 15 s.',
+  conceptFigures: {
+    'Distinguish acquisition and arrival': ['stale-as-fresh', 'offset-and-skew'],
+    'Predict at each event and update the available channels': 'event-order',
+    'Make late data a deliberate policy': 'replay-late-fix',
+  },
   concepts: [
     {
       title: 'Distinguish acquisition and arrival',
-      text: 'Acquisition time identifies when the measurement describes the world. Arrival time identifies when the processing system received it. A clock offset is a difference between clock readings at the same instant, and clock skew is a difference in clock rates. Convert timestamps to a common time base using a measured clock relationship. Record timestamp meaning, including whether an exposure represents its start, midpoint or end. A constant offset in time can look like a spatial bias during motion. Lag estimated by signal correlation is supporting evidence and can also reflect sensor dynamics or repeated patterns.',
+      text: '**Acquisition time** is when the sensor took the reading. **Arrival time** is when the computer received it.\n\nA **clock offset** is the difference between two clocks at the same instant. **Clock skew** means that one clock runs faster than the other. Convert timestamps to a common time base using a measured clock relationship.\n\nRecord timestamp meaning, including whether an exposure represents its start, midpoint or end. A constant offset in time can look like a spatial bias during motion.\n\nYou can also estimate a delay by sliding one signal along another until they match. Treat that as supporting evidence, because a slow sensor or a repeating pattern can give the same result.',
     },
     {
       title: 'Predict at each event and update the available channels',
-      text: 'Sort events by acquisition epoch within the available buffering policy. Predict using the elapsed seconds, transform using a pose for that epoch, then update with the present measurement channels and matching covariance rows and columns. With simultaneous independent linear Gaussian measurements, sequential corrections agree with a joint update. Dependence between channels requires a joint covariance or an equivalent conditional model. During a dropout, propagate to the next epoch and use the other valid streams. A prediction-only interval can expand or reshape uncertainty. If absence depends on the hidden state, such as a position-dependent blind region, model that selection when appropriate.',
+      text: 'Sort the readings by the time they were taken. For each one, predict across the elapsed seconds, use the pose for that instant, and correct with the readings that are present. Use only the covariance rows and columns that belong to them.\n\nIndependent readings taken at the same instant can be applied one after another or all together, and the result is the same. If their errors depend on each other, use one joint covariance.\n\nDuring a **dropout**, when a sensor sends nothing, keep predicting and use the other sensors. A prediction-only interval can expand or reshape uncertainty.\n\nSometimes a missing reading is itself a clue. If the camera cannot see one part of the track, silence suggests that the cart is there.',
     },
     {
       title: 'Make late data a deliberate policy',
-      text: 'An out-of-sequence measurement arrives after the estimator processed a later acquisition epoch. A bounded buffer can delay publishing within a latency budget. A replay system can restore a checkpoint before the late observation, insert it by epoch and replay retained transitions and observations, including any state-dependent decisions. An application with a tight latency or memory budget can instead discard data beyond a documented horizon and count the losses. Identify duplicate records before updating. Record both the estimate epoch and the output publication time so consumers can assess age.',
+      text: 'An **out-of-sequence measurement** arrives after the filter has already used a newer one. One answer is a short **buffer**: wait a fixed time before publishing, so that late readings can still take their place.\n\nAnother is **replay**. Go back to a saved estimate from before the late reading, insert the reading at its proper time, and repeat the later steps. Repeat any decisions that depended on the estimate too.\n\nA system that is short of time or memory can discard readings older than a stated limit and count how many it loses.\n\nIdentify duplicate records before updating. Record both the estimate epoch and the output publication time so consumers can assess age.',
     },
   ],
   examples: [{
     title: 'Replay a delayed position fix',
-    text: 'A camera fix acquired at 5.0 s arrives after a wheel update at 5.2 s. Restore an estimate preceding the 5.0 s update, predict to 5.0 s, apply the camera fix, then predict 0.2 s to the 5.2 s wheel update and apply it once. At a constant speed of 3 m/s, treating the 5.0 s reading as acquired at 5.4 s would compare it to a position 1.2 m farther along the track.',
+    text: 'A camera position reading, called a fix, is acquired at 5.0 s and arrives after a wheel update at 5.2 s. Restore an estimate preceding the 5.0 s update, predict to 5.0 s, apply the camera fix, then predict 0.2 s to the 5.2 s wheel update and apply it once. At a constant speed of 3 m/s, treating the 5.0 s reading as acquired at 5.4 s would compare it to a position 1.2 m farther along the track.',
   }],
   questions: [
     { prompt: 'A camera clock leads the common clock by a calibrated 0.050 s. At 4 m/s constant speed, how large is the apparent spatial discrepancy if you ignore it?', answer: 'A reading treated as 0.050 s later than its physical epoch is compared to a predicted position 4 m/s × 0.050 s = 0.20 m farther forward. Subtract the calibrated lead from the reported epoch, propagating any residual time uncertainty.' },
@@ -168,25 +204,34 @@ export const fusionArchitectures = {
   prerequisites: ['what-makes-measurements-distinct', 'measurement-timing'],
   figureAfter: 'Compare what crosses the boundary',
   intuition: 'Two survey stations can send raw frames, processed marker locations, or their own local cart estimates. Every choice changes the network load and what the receiver can know about errors.',
+  lab: 'shared-evidence',
+  labPrompt: 'Compare the claimed spread with the real one. Then raise the shared spread to 6 m, so that the shared estimate carries almost no information. Do the two agree now? Set the shared spread back to 1.5 m. Move the blend weight to 0, then to 1. Whose ellipse does covariance intersection copy each time?',
+  labModelNote: 'Each station’s own sensor is independent of the other. Only the shared estimate links them. In practice the amount shared is often unknown.',
+  conceptFigures: {
+    'Trace shared priors and upstream inputs': 'evidence-loop',
+    'Combine estimates carefully when their errors may be related': ['covariance-intersection', 'copy-not-new'],
+  },
   concepts: [
     {
       title: 'Compare what crosses the boundary',
-      text: 'Raw fusion combines sensor data before local feature extraction. It retains rich evidence at a cost in bandwidth and calibration effort. Measurement-level fusion sends processed observations with a model, epoch, frame, uncertainty and provenance. In a centralised estimator, one joint model combines those observations. Track-level fusion sends local estimates, sometimes called tracks, with covariance and state definitions. It saves bandwidth and permits local operation across communication gaps. It also hides parts of the local measurement history. A loosely coupled navigation system may fuse a position solution, while a tightly coupled design may consume individual ranging observations.',
+      text: '**Raw fusion** sends the sensor data itself, before anything is picked out of it. It keeps the most evidence, but it needs a fast link and careful calibration.\n\nMeasurement-level fusion sends processed observations, each with its model, epoch, frame, uncertainty and **provenance**, a record of where it came from. In a centralised estimator, one joint model combines those observations.\n\nTrack-level fusion sends local estimates, sometimes called tracks, with covariance and state definitions. It needs little bandwidth, and each station can continue when the link fails. It also hides which readings went into each estimate.\n\nA loosely coupled navigation system may fuse a position solution, while a tightly coupled design may consume individual ranging observations.',
     },
     {
       title: 'Trace shared priors and upstream inputs',
-      text: 'Local estimates can share the same prior, process history, calibration reference or measurement stream. A delayed copy of a previous fused result can circulate back into the fusion centre. Combining these estimates as independent counts some evidence twice. Align frames and epochs first, then track cross-covariance when it is known, keep common information explicit, or pick a method designed for unknown correlation. If the original measurements and their dependence are available, the centralised formulation can handle them directly.',
+      text: 'Local estimates can share the same prior, process history, calibration reference or measurement stream. A delayed copy of a previous fused result can circulate back into the fusion centre.\n\nCombining these estimates as independent counts some evidence twice.\n\nAlign frames and epochs first, then track cross-covariance when it is known, keep common information explicit, or pick a method designed for unknown correlation. If the original measurements and their dependence are available, the centralised formulation can handle them directly.',
     },
     {
       title: 'Combine estimates carefully when their errors may be related',
-      text: String.raw`Covariance intersection blends local information using weights that sum to one. For two aligned estimates with positive definite and individually consistent covariances, its construction gives a conservative covariance bound when their cross-correlation is unknown.
+      text: String.raw`Covariance intersection blends local information using weights that sum to one. If each estimate reports its own uncertainty honestly, the blend does not claim too much, even when nobody knows how the two errors are linked.
 
 $$
 P_c^{-1}=\omega P_1^{-1}+(1-\omega)P_2^{-1},\qquad
 \hat x_c=P_c[\omega P_1^{-1}\hat x_1+(1-\omega)P_2^{-1}\hat x_2].
 $$
 
-The blend weight $\omega$ lies between zero and one and is dimensionless. The subscripts 1 and 2 denote the local estimates, $c$ denotes the combined estimate, and each corresponding row of $\hat x$ uses the same state unit. Covariance entries use paired state units. Precision matrices have inverse paired units. Select the weight with a defined criterion, such as minimising the determinant of the combined covariance. An unresolved sensor bias or incompatible state definition still requires investigation.`,
+The blend weight $\omega$ lies between zero and one and is dimensionless. The subscripts 1 and 2 denote the local estimates, $c$ denotes the combined estimate, and each corresponding row of $\hat x$ uses the same state unit. Covariance entries use paired state units. Precision matrices have inverse paired units.
+
+Select the weight with a defined criterion, such as the smallest ellipse area, which means the smallest determinant of $P_c$. An unresolved sensor bias or incompatible state definition still requires investigation.`,
     },
   ],
   examples: [{
@@ -212,24 +257,35 @@ export const measurementAssociation = {
   prerequisites: ['fusion-architectures'],
   figureAfter: 'Resolve competing assignments together',
   intuition: 'Two luggage carts cross in a terminal. A camera returns two unlabelled detections. The state filter needs to decide which detection belongs to each cart before using it as evidence.',
+  lab: 'match-readings',
+  labPrompt: 'Let each cart choose alone and find the conflict. Then let them decide together. Next, move reading 2 to −2 m. Does the best match change? Raise the spread of cart A and see its gate grow.',
+  labModelNote: 'Leaving a cart without a reading costs 9, the same as the gate. A real system sets this cost from its rates of missed and false readings.',
+  conceptFigures: {
+    'Gate in the observation space': ['gate-by-spread', 'empty-gate'],
+    'Keep ambiguity visible': ['crossing-carts', 'blended-matches'],
+  },
   concepts: [
     {
       title: 'Gate in the observation space',
-      text: String.raw`Measurement association matches observations to predicted objects. A **gate** rules out an observation–object pair when the reading is too far from that object’s prediction for the uncertainty you expect. For instance, a gap of 2 m is more suspicious with centimetre-scale uncertainty than with metre-scale uncertainty. Use predictions at the detection epoch in the observation frame. The squared Mahalanobis distance uses the predicted spread and correlation to measure residual size:
+      text: String.raw`Measurement association matches observations to predicted objects. A **gate** rules out an observation–object pair when the reading is too far from that object’s prediction for the uncertainty you expect.
+
+For instance, a gap of 2 m is more suspicious with centimetre-scale uncertainty than with metre-scale uncertainty. Use predictions at the detection epoch in the observation frame. The **squared Mahalanobis distance** counts how far away the reading is in units of the expected spread:
 
 $$
 d^2=\nu^{\mathsf T}S^{-1}\nu.
 $$
 
-Innovation $\nu$ has measurement units, $S$ has paired measurement units, and $d^2$ is dimensionless. In the correctly associated, linear Gaussian case with positive definite $S$, $d^2$ follows a chi-square distribution with degrees of freedom equal to the number of observed dimensions. A gate threshold trades rejection of true readings against admission of false candidates, called clutter. An in-gate candidate remains a hypothesis.`,
+Innovation $\nu$ has measurement units, $S$ has paired measurement units, and $d^2$ is dimensionless. For a correct match in a linear Gaussian model, $d^2$ follows a chi-square distribution. Its degrees of freedom are the number of quantities the sensor reports.
+
+A narrow gate rejects some true readings. A wide gate lets in false ones, called **clutter**. A reading inside the gate is only a possible match.`,
     },
     {
       title: 'Resolve competing assignments together',
-      text: 'Nearest-neighbour association chooses the best available candidate for one object. Global nearest neighbour compares joint assignments subject to constraints such as at most one detection per object and one object per detection. Add an explicit no-observation option with a cost justified by missed detections and clutter. Squared distance is a convenient cost in a simple equal-covariance example. With unequal innovation covariances, a Gaussian likelihood also includes a normalisation term that penalises spread. Use comparable likelihoods and association priors when that distinction matters.',
+      text: 'Nearest-neighbour association chooses the best available candidate for one object.\n\n**Global nearest neighbour** compares complete sets of matches. In each set, a detection belongs to at most one object, and an object gets at most one detection. Also allow an object to get no reading, with a cost based on how often detections are missed or false.\n\nSquared distance is a convenient cost in a simple equal-covariance example. When the spreads differ, squared distance alone favours the object with the vaguest prediction. A full Gaussian likelihood corrects this with a term that penalises a large spread.',
     },
     {
       title: 'Keep ambiguity visible',
-      text: 'When objects nearly cross, several assignments can be plausible. Probabilistic data association (PDA) weights alternative observations and the missed-observation hypothesis for a track. Joint probabilistic data association (JPDA) accounts for one-to-one competition when calculating probabilities across tracks. Mixing alternatives may reduce abrupt switches and also bring nearby estimates together. Separately evaluate identity switches or missed assignments. An accurate position estimate can still carry the wrong object identity.',
+      text: 'When objects nearly cross, several assignments can be plausible. **Probabilistic data association** (PDA) does not pick one. It weights every plausible reading, and the chance that the object was missed.\n\n**Joint probabilistic data association** (JPDA) does this for all objects together, so that one reading cannot fully belong to two of them.\n\nMixing the alternatives can prevent sudden switches, but it can also pull two nearby estimates together. Count identity switches and missed matches separately from position error. An accurate position estimate can still carry the wrong object identity.',
     },
   ],
   examples: [{

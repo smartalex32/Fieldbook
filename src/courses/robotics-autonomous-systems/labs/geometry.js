@@ -71,3 +71,40 @@ export function inverseArm([x, y], [first, second] = armLengths) {
   ]);
   return { status: 'reachable', solutions };
 }
+
+/** Joint rates for a wanted tip velocity in m/s. `damping` is in m/rad, and 0 gives the plain inverse. */
+export function dampedJointRates(joints, [vx, vy], damping = 0) {
+  const { matrix: [[a, b], [d, e]] } = armJacobian(joints);
+  // Solve (J Jᵀ + λ² I) w = v, then q̇ = Jᵀ w.
+  const p = a * a + b * b + damping ** 2;
+  const q = a * d + b * e;
+  const r = d * d + e * e + damping ** 2;
+  const determinant = p * r - q * q;
+  const w = [(r * vx - q * vy) / determinant, (p * vy - q * vx) / determinant];
+  return [a * w[0] + d * w[1], b * w[0] + e * w[1]];
+}
+
+/** True when either link of the arm, treated as a line, comes within a disc obstacle. Angles in radians. */
+export function armHitsDisc(joints, { centre: [cx, cy], radius }) {
+  const { joint, tip } = armPose(joints);
+  return [[[0, 0], joint], [joint, tip]].some(([[ax, ay], [bx, by]]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const share = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(ax + share * dx - cx, ay + share * dy - cy) <= radius;
+  });
+}
+
+/** One standard Denavit–Hartenberg row. Angles in radians. Returns the new frame's origin and axes in the old frame. */
+export function linkFrame(theta, d, a, alpha) {
+  const [ct, st, ca, sa] = [Math.cos(theta), Math.sin(theta), Math.cos(alpha), Math.sin(alpha)];
+  return { origin: [a * ct, a * st, d], x: [ct, st, 0], y: [-st * ca, ct * ca, sa], z: [st * sa, -ct * sa, ca] };
+}
+
+/** Poses in degrees for two configuration-space drawings, kept here so that tests can check what the captions claim. */
+export const postExample = { disc: { centre: [0.5, 0.45], radius: 0.13 }, clear: [100, -70], hit: [20, 70] };
+const [sweepStart, sweepEnd] = [[78, -30], [8, 16]];
+export const trayExample = {
+  start: sweepStart, end: sweepEnd,
+  contact: sweepStart.map((angle, joint) => angle + 0.65 * (sweepEnd[joint] - angle)),
+  tray: { left: 0.72, right: 1.02, bottom: 0.42, top: 0.51 },
+};

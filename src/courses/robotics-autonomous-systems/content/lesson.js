@@ -5,7 +5,7 @@ export function scoredQuestion(lessonId, id, [prompt, choices, correct, explanat
 export function lesson({
   id, title, summary, outcome, minutes = 13, prerequisites = [], intuition,
   concepts, example: [exampleTitle, exampleText], practice, extraPractice = [], check, checkRevision = 1,
-  sources, lab, labOptions, labPrompt, labModelNote, figureAfter, takeaway,
+  sources, lab, labOptions, labPrompt, labModelNote, figureAfter, conceptFigures, takeaway,
 }) {
   return {
     id, title, summary, outcome, minutes, prerequisites, intuition, markdown: true,
@@ -21,8 +21,8 @@ export function lesson({
       questions: [scoredQuestion(id, 'apply', check)],
     },
     sources,
-    illustration: Boolean(figureAfter),
-    figureAfter,
+    illustration: Boolean(figureAfter || conceptFigures),
+    figureAfter, conceptFigures,
     lab, labOptions, labPrompt, labModelNote,
     takeaways: takeaway,
   };

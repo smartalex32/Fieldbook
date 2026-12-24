@@ -44,7 +44,10 @@ for (const { width, height, colorScheme, hasTouch } of [
             break;
           }
           await expect(main.locator('#practice, #knowledge-check, .experiment')).toHaveCount(0);
-          if (lesson.figureAfter) await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeVisible();
+          const figures = Object.values(lesson.conceptFigures ?? {}).flat().length + (lesson.figureAfter ? 1 : 0);
+          const expand = main.getByRole('button', { name: 'Expand diagram' });
+          if (figures) await expect(expand).toHaveCount(figures);
+          for (let index = 0; index < figures; index++) await expect(expand.nth(index)).toBeVisible();
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
           await activate(main.getByRole('link', { name: 'Next lesson' }));
           count++;

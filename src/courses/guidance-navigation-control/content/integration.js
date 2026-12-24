@@ -11,14 +11,22 @@ export const integrationLessons = [
     minutes: 13,
     prerequisites: ['a-path-and-a-schedule', 'rigid-body-kinematics', 'navigation-fusion'],
     figureAfter: 'Choose a lookahead point on the path',
+    intuition: 'On a bicycle you look at a point some way down the road and steer towards it. Look too close to the wheel and you wobble. Look too far ahead and you cut the corner.',
+    lab: 'pure-pursuit',
+    labPrompt: 'Play one run, then set the lookahead to 0.4 m. The cart now runs wide. Fix it in two different ways: slow the cart down, or allow it a faster turn. Then try a lookahead of 2 m.',
+    labModelNote: 'The cart knows its position exactly, and the wheels do not slip. Noise in the position would make a very short lookahead worse than it looks here.',
+    conceptFigures: {
+      'A path specifies where to go': 'cross-track',
+      'Make sure the cart can follow the turn': 'cut-or-swing',
+    },
     concepts: [
       {
         title: 'A path specifies where to go',
-        text: 'A **geometric path** is a curve. It does not specify where the cart must be at each clock time. A **trajectory** adds a time schedule. Cross-track error measures signed lateral separation from the path. Heading error compares cart heading with path tangent. Near self-intersections use route progress or segment identity to choose the intended branch, because closest-point projection can be ambiguous.',
+        text: 'A **geometric path** is a curve. It does not specify where the cart must be at each clock time. A **trajectory** adds a time schedule.\n\n**Cross-track error** is the sideways distance from the path, with a sign for the side. **Heading error** is the angle between the cart and the direction of the path. Near self-intersections use route progress or segment identity to choose the intended branch, because closest-point projection can be ambiguous.',
       },
       {
         title: 'Choose a lookahead point on the path',
-        text: String.raw`In a simple forward pure-pursuit construction, write a lookahead point in cart body coordinates $(p_{Bx},p_{By})$ in metres, measured from the midpoint of the wheel axle. The circle tangent to forward motion through that point has signed curvature
+        text: String.raw`**Pure pursuit** steers along the circle that leads from the cart to a point ahead on the path. Write a lookahead point in cart body coordinates $(p_{Bx},p_{By})$ in metres, measured from the midpoint of the wheel axle. **Curvature** says how tightly a circle bends: it is one divided by the radius. The circle that starts straight ahead and passes through that point has signed curvature
 
 $$
 \kappa=\frac{2p_{By}}{\ell^2},\qquad
@@ -29,7 +37,7 @@ The lookahead distance $\ell>0$ is in m, curvature $\kappa$ is in m⁻¹, comman
       },
       {
         title: 'Make sure the cart can follow the turn',
-        text: 'Short lookahead can respond quickly and amplify position noise. Long lookahead can cut corners. Slow down where available yaw rate cannot support the requested curvature at cruising speed. Monitor estimate quality and use a declared hold or stop when pose is unavailable. The geometric construction assumes a level surface, no side slip and a valid reference path.',
+        text: 'Short lookahead can respond quickly and amplify position noise. Long lookahead can cut corners.\n\nSlow down where the cart cannot turn fast enough for the bend at its cruising speed. Monitor estimate quality and use a declared hold or stop when pose is unavailable. The geometric construction assumes a level surface, no side slip and a valid reference path.',
       },
     ],
     examples: [{ title: 'Look ahead along a warehouse aisle', text: 'A point 2.0 m forward and 0.5 m left has squared lookahead 4.25 m². Curvature is 1.0 m / 4.25 m² ≈ 0.235 m⁻¹. At 0.6 m/s the yaw-rate reference is approximately +0.141 rad/s, a left turn.' }],
@@ -46,10 +54,19 @@ The lookahead distance $\ell>0$ is in m, curvature $\kappa$ is in m⁻¹, comman
     outcome: 'Compute wheel speeds for a timed trajectory and preserve turn geometry when scaling a command.',
     minutes: 14,
     prerequisites: ['path-following', 'sampled-control'],
+    intuition: 'When two people carry a table round a bend, the one on the outside has to walk faster. If that person cannot keep up, both must slow down together, or the table takes a different curve.',
+    lab: 'wheel-limits',
+    labPrompt: 'The command is the worked example: 0.6 m/s with a turn of 1 rad/s. Compare the turning radius asked for with the one delivered. Then choose to slow both wheels and compare them again.',
+    labModelNote: 'The track width is 0.4 m. The wheels change speed at once and do not slip.',
+    conceptFigures: {
+      'Compare the reference and estimate at one instant': ['timed-error', 'heading-wrap'],
+      'Add correction around feasible reference motion': 'speed-correction',
+      'Convert body commands into wheel speeds': 'scaled-wheels',
+    },
     concepts: [
       {
         title: 'Compare the reference and estimate at one instant',
-        text: 'Trajectory tracking asks the chassis to be at a specified pose at a specified time. The same point on the path can be early or late. Match timestamps before calculating position and heading errors. Rotate position error into the body frame to express forward and lateral error. For heading difference use a consistently wrapped interval around zero. Near a branch of that interval remember that angles differing by one revolution represent the same heading.',
+        text: 'Trajectory tracking asks the chassis to be at a specified pose at a specified time. The same point on the path can be early or late. Match timestamps before calculating position and heading errors.\n\nRotate position error into the body frame to express forward and lateral error. Angles that differ by a full turn mean the same heading. So always reduce a heading difference to the range from −180° to 180°, or a cart facing 179° will be told to turn almost all the way round to reach −179°.',
       },
       {
         title: 'Add correction around feasible reference motion',
@@ -63,7 +80,9 @@ $$
 v_L=v_r-\frac{w}{2}\Omega_r,\qquad v_R=v_r+\frac{w}{2}\Omega_r.
 $$
 
-Speeds $v_L,v_R,v_r$ are in m/s and $\Omega_r$ is in rad/s. Divide each rim speed by wheel radius in m to obtain wheel angular speed in rad/s. If either wheel exceeds its speed limit, uniformly scaling both wheel speeds preserves the nominal curvature when forward speed is nonzero, but changes progress against the time schedule.`,
+Speeds $v_L,v_R,v_r$ are in m/s and $\Omega_r$ is in rad/s. Divide each rim speed by wheel radius in m to obtain wheel angular speed in rad/s.
+
+If either wheel exceeds its speed limit, uniformly scaling both wheel speeds preserves the nominal curvature when forward speed is nonzero, but changes progress against the time schedule.`,
       },
     ],
     examples: [{ title: 'Scale a turn within both wheel limits', text: 'With track width 0.4 m, forward speed 0.6 m/s and yaw rate +1 rad/s, left and right rim speeds are 0.4 and 0.8 m/s. A wheel limit of 0.6 m/s gives scale 0.6/0.8 = 0.75. Apply 0.3 and 0.6 m/s, yielding forward speed 0.45 m/s and yaw rate +0.75 rad/s. The nominal curvature stays 1/0.6 m⁻¹.' }],
@@ -82,10 +101,18 @@ Speeds $v_L,v_R,v_r$ are in m/s and $\Omega_r$ is in rad/s. Divide each rim spee
     minutes: 15,
     prerequisites: ['trajectory-tracking', 'navigation-fusion'],
     intuition: 'A single nominal trace can look convincing even when the model hides a clock error or fails on the next floor surface.',
+    lab: 'inspection-replay',
+    labPrompt: 'Turn the floor markers off and check whether the claim still holds. Then turn them on again and change only the solver steps. Is the change larger or smaller than the 0.10 m the claim allows?',
+    labModelNote: 'This is the same model as the replay script in this lesson. The marker errors are a fixed test sequence, so every run gives the same result.',
+    conceptFigures: {
+      'Write a claim before running the model': 'claim-band',
+      'Verify calculations with an independent benchmark': 'solver-steps',
+      'Validate for a specified use': 'verify-validate',
+    },
     concepts: [
       {
         title: 'Write a claim before running the model',
-        text: 'The synthetic aisle replay requests 4 m at 0.5 m/s, then holds that reference. It accepts a final true error of at most 0.10 m at 14 s and an applied command magnitude of at most 0.75 m/s throughout. It uses only the estimate for control. Truth is available to the simulator for scoring. The controller updates every 0.1 s and holds its command. Model the velocity as a 0.5 s lag. At each tick use the current estimate, apply the clipped command, propagate the plant and estimator, then handle any fix at the new timestamp.',
+        text: 'The synthetic aisle replay requests 4 m at 0.5 m/s, then holds that reference. It accepts a final true error of at most 0.10 m at 14 s and an applied command magnitude of at most 0.75 m/s throughout.\n\nIt uses only the estimate for control. Truth is available to the simulator for scoring. The controller updates every 0.1 s and holds its command. Model the velocity as a 0.5 s lag. At each tick use the current estimate, apply the clipped command, propagate the plant and estimator, then handle any fix at the new timestamp.',
       },
       {
         title: 'Verify calculations with an independent benchmark',
@@ -93,7 +120,7 @@ Speeds $v_L,v_R,v_r$ are in m/s and $\Omega_r$ is in rad/s. Divide each rim spee
       },
       {
         title: 'Validate for a specified use',
-        text: 'Verification checks whether the implementation computes the declared model. Validation compares the model with independent observations of the real cart for the intended use. A converged synthetic replay supports a claim about its scenario. A physical comparison would need a surveyed position trace, clock alignment, independently measured speed and representative variations in floor, load and sensor coverage. State which result is sensitive to those assumptions.',
+        text: '**Verification** checks whether the program computes the declared model. **Validation** compares the model with independent observations of the real cart for the intended use. A converged synthetic replay supports a claim about its scenario.\n\nA physical comparison would need a surveyed position trace, clock alignment, independently measured speed and representative variations in floor, load and sensor coverage. State which result is sensitive to those assumptions.',
       },
     ],
     examples: [{ title: 'Separate two tests with different targets', text: 'A constant 0.6 m/s command on the 0.5 s actuator model takes it from zero to 0.6 × (1 − exp(−1)) ≈ 0.379 m/s in 0.5 s. Compare the numerical integration against that calculation. Compare a bench speed trace against both the model and its physical tolerance before using the model to justify a hardware timing decision.' }],
