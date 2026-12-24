@@ -54,11 +54,11 @@ export function decodeInterval(value, shareA, count) {
   return message;
 }
 
-/** Shortest binary fraction inside [low, high), as its digits after the point and its value. */
-export function shortestFraction(low, high) {
+/** Shortest binary digits after the point for which every number that starts with them lies in [low, high), and the smallest such number. */
+export function shortestCode(low, high) {
   for (let digits = 1; ; digits++) {
     const top = Math.ceil(low * 2 ** digits - 1e-12) || 0;
-    if (top / 2 ** digits < high - 1e-15) return { bits: top.toString(2).padStart(digits, '0'), value: top / 2 ** digits };
+    if ((top + 1) / 2 ** digits <= high + 1e-12) return { bits: top.toString(2).padStart(digits, '0'), value: top / 2 ** digits };
   }
 }
 
@@ -121,11 +121,14 @@ export const rowFilters = {
   none: () => 0, left: left => left, above: (_, up) => up, average: (left, up) => Math.floor((left + up) / 2), paeth,
 };
 
-/** Replaces every pixel by its difference from a prediction, kept within one byte. */
-export function filterRows(rows, name) {
+/** Every pixel minus its prediction, from −255 to 255. Neighbours outside the picture count as 0. */
+export function predictionErrors(rows, name) {
   const at = (r, k) => rows[r]?.[k] ?? 0;
-  return rows.map((row, r) => row.map((value, k) => (value - rowFilters[name](at(r, k - 1), at(r - 1, k), at(r - 1, k - 1)) + 256) % 256));
+  return rows.map((row, r) => row.map((value, k) => value - rowFilters[name](at(r, k - 1), at(r - 1, k), at(r - 1, k - 1))));
 }
+
+/** The same differences kept within one byte, as PNG stores them. */
+export const filterRows = (rows, name) => predictionErrors(rows, name).map(row => row.map(value => (value + 256) % 256));
 
 /** Rebuilds the pixels from filtered bytes, in reading order. */
 export function unfilterRows(filtered, name) {

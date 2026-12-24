@@ -35,7 +35,7 @@ function Chain({ y, every, target, count = 9 }) {
   return <g>{Array.from({ length: count }, (_, k) => { const own = k % every === 0; const used = k >= start && k <= target; return <g key={k}>{!own && <path d={`M${20 + 42 * k + 1} ${y + 16}h-10`} stroke={used ? tone.decoded : c.axis} strokeWidth="2.4" />}<rect x={20 + 42 * k} y={y} width="32" height="32" rx="4" fill={used ? tone.decoded : c.plot} fillOpacity={used ? 0.3 : 1} stroke={own ? tone.exact : used ? tone.decoded : c.axis} strokeWidth={own ? 3.4 : 1.6} /><Label x={36 + 42 * k} y={y + 21} size={14} mono halo="none">{k + 1}</Label></g>; })}<path d={`M${36 + 42 * target} ${y - 8}l-6 -9h12z`} fill={tone.limit} /></g>;
 }
 function SeekCost() {
-  return <><Mark x={20} y={20} anchor="start">open the recording at frame 7</Mark><Chain y={48} every={9} target={6} /><Mark x={200} y={102}>one independent picture: decode 7 frames first</Mark><Chain y={142} every={3} target={6} /><Mark x={200} y={196}>one in every three: decode 1</Mark><rect x="54" y="212" width="16" height="16" rx="3" fill="none" stroke={tone.exact} strokeWidth="3.4" /><Mark x={78} y={225} anchor="start">decodes alone, but takes more bits</Mark></>;
+  return <><Mark x={20} y={20} anchor="start">open the recording at frame 7</Mark><Chain y={48} every={9} target={6} /><Mark x={200} y={102}>one independent picture: decode 7 frames</Mark><Chain y={142} every={3} target={6} /><Mark x={200} y={196}>one in every three: decode 1 frame</Mark><rect x="54" y="212" width="16" height="16" rx="3" fill="none" stroke={tone.exact} strokeWidth="3.4" /><Mark x={78} y={225} anchor="start">decodes alone, but takes more bits</Mark></>;
 }
 
 const colours = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, k) => k > 2 && r > 1 && r < 7 ? [205, 60, 50] : [95, 130, 150]));
@@ -53,20 +53,20 @@ const edgeBlock = imageBlock('Edge across blocks', 8, 0);
 const coded = codeGreyBlock(edgeBlock, 20);
 const indexFill = v => v ? `color-mix(in srgb, ${tone.model} ${Math.min(80, 26 + 9 * Math.abs(v))}%, var(--plot))` : c.plot;
 function BlockPipeline() {
-  const cell = 21;
-  return <><Mark x={94} y={20}>1 pixels</Mark><Pixels x={10} y={28} cell={cell} rows={inEights(edgeBlock)} /><Mark x={306} y={20}>2 amount of each wave</Mark><Pixels x={222} y={28} cell={cell} rows={inEights(coded.coefficients)} fill={v => `color-mix(in srgb, ${tone.model} ${Math.round(Math.min(85, 9 * Math.sqrt(Math.abs(v))))}%, var(--plot))`} /><Arrow x1={184} y1={112} x2={214} y2={112} color={c.muted} />
-    <Arrow x1={306} y1={204} x2={306} y2={228} color={tone.limit} /><Mark x={318} y={221} anchor="start" color={tone.limit}>rounded</Mark><Mark x={94} y={246}>4 decoded pixels</Mark><Pixels x={10} y={254} cell={cell} rows={inEights(coded.decoded)} /><Mark x={306} y={246}>3 indices to store</Mark><Pixels x={222} y={254} cell={cell} rows={inEights(coded.indices)} fill={indexFill} />{coded.indices.map((v, k) => v ? <Label key={k} x={222 + (k % 8 + 0.5) * cell} y={254 + (Math.floor(k / 8) + 0.5) * cell + 4.6} size={13} mono halo="none">{num(v)}</Label> : null)}<Arrow x1={214} y1={338} x2={184} y2={338} color={c.muted} />
-    <Mark x={200} y={444}>{`${coded.kept} of 64 indices are not zero`}</Mark></>;
+  const [small, cell] = [18, 26];
+  return <><Mark x={82} y={20}>1 pixels</Mark><Pixels x={10} y={28} cell={small} rows={inEights(edgeBlock)} /><Mark x={284} y={20}>2 amount of each wave</Mark><Pixels x={180} y={28} cell={cell} rows={inEights(coded.coefficients)} fill={v => `color-mix(in srgb, ${tone.model} ${Math.round(Math.min(85, 9 * Math.sqrt(Math.abs(v))))}%, var(--plot))`} /><Arrow x1={157} y1={100} x2={177} y2={100} color={c.muted} />
+    <Arrow x1={284} y1={243} x2={284} y2={267} color={tone.limit} /><Mark x={296} y={260} anchor="start" color={tone.limit}>rounded</Mark><Mark x={82} y={286}>4 decoded pixels</Mark><Pixels x={10} y={294} cell={small} rows={inEights(coded.decoded)} /><Mark x={284} y={286}>3 indices to store</Mark><Pixels x={180} y={294} cell={cell} rows={inEights(coded.indices)} fill={indexFill} />{coded.indices.map((v, k) => v ? <Label key={k} x={180 + (k % 8 + 0.5) * cell} y={294 + (Math.floor(k / 8) + 0.5) * cell + 4.6} size={13} mono halo="none">{num(v)}</Label> : null)}<Arrow x1={177} y1={366} x2={157} y2={366} color={c.muted} />
+    <Mark x={200} y={526}>{`${coded.kept} of 64 indices are not zero`}</Mark></>;
 }
 
 const smooth = codeGreyBlock(imageBlock('Smooth gradient', 8, 8), 6);
 function ZigzagScan() {
-  const cell = 25;
-  return <><Pixels x={20} y={34} cell={cell} rows={inEights(smooth.indices)} fill={indexFill} /><path d={scanPath(zigzag, 20, 34, cell)} fill="none" stroke={c.muted} strokeOpacity=".75" strokeWidth="1.6" />{smooth.indices.map((v, k) => v ? <Label key={k} x={20 + (k % 8 + 0.5) * cell} y={34 + (Math.floor(k / 8) + 0.5) * cell + 5} size={14} mono>{num(v)}</Label> : null)}<CellMark x={20} y={34} cell={cell} row={0} col={0} tone={tone.decoded} /><Mark x={20} y={22} anchor="start" color={tone.decoded}>start: the mean</Mark>
-    <Mark x={306} y={50}>read along the line</Mark>{smooth.scan.slice(0, smooth.last + 1).map((v, k) => <Cells key={k} x={240 + 34 * (k % 4)} y={62 + 32 * Math.floor(k / 4)} w={34} values={[num(v)]} color={v ? tone.model : c.muted} />)}<Cells x={240} y={62 + 32 * Math.ceil((smooth.last + 1) / 4)} w={134} values={[`then ${63 - smooth.last} zeros`]} color={tone.exact} /><Note x={306} y={222}>one short code ends</Note><Note x={306} y={239}>the block</Note></>;
+  const cell = 28;
+  return <><Pixels x={8} y={34} cell={cell} rows={inEights(smooth.indices)} fill={indexFill} /><path d={scanPath(zigzag, 8, 34, cell)} fill="none" stroke={c.muted} strokeOpacity=".75" strokeWidth="1.6" /><CellMark x={8} y={34} cell={cell} row={0} col={0} tone={tone.decoded} />{smooth.indices.map((v, k) => v ? <Label key={k} x={8 + (k % 8 + 0.5) * cell} y={34 + (Math.floor(k / 8) + 0.5) * cell + 5} size={13} mono>{num(v)}</Label> : null)}<Mark x={8} y={22} anchor="start" color={tone.decoded}>start: the mean</Mark>
+    <Mark x={318} y={50}>read along the line</Mark>{smooth.scan.slice(0, smooth.last + 1).map((v, k) => <Cells key={k} x={250 + 34 * (k % 4)} y={62 + 32 * Math.floor(k / 4)} w={34} values={[num(v)]} color={v ? tone.model : c.muted} />)}<Cells x={250} y={62 + 32 * Math.ceil((smooth.last + 1) / 4)} w={134} values={[`then ${63 - smooth.last} zeros`]} color={tone.exact} /><Note x={318} y={222}>one short code ends</Note><Note x={318} y={239}>the block</Note></>;
 }
 
-const [blocky, ringing] = [compressImage(levels((x, y) => 60 + 1.5 * x + 1.5 * y), 64).pixels.map(v => 2 * (v - 45)), compressImage(edge, 48).pixels];
+const [blocky, ringing] = [compressImage(makeImage('Gentle slope'), 64).pixels.map(v => 2 * (v - 45)), compressImage(edge, 48).pixels];
 function BlockAndRing() {
   const cell = 5.4;
   return <><Mark x={102} y={20}>blocking</Mark><Picture x={16} y={30} cell={cell} rows={rowsOf(blocky)} /><Mark x={298} y={20}>ringing</Mark><Picture x={212} y={30} cell={cell} rows={rowsOf(ringing)} />{[1, 2, 3].map(k => <g key={k}><path d={`M${16 + 8 * cell * k} 207v9`} stroke={tone.error} strokeWidth="2.6" /><path d={`M193 ${30 + 8 * cell * k}h9`} stroke={tone.error} strokeWidth="2.6" /></g>)}<path d={`M${212 + 11 * cell} 25L${212 + 19 * cell} 208`} stroke={tone.limit} strokeWidth="2" strokeDasharray="5 4" />
@@ -93,7 +93,7 @@ const slope = [[60, 66, 72, 78, 84, 90, 96, 102], [63, 69, 75, 81, 87, 93, 99, 1
 function RowFilter() {
   const filtered = filterRows(slope, 'left')[0]; const plain = rowsOf(gradient); const after = filterRows(plain, 'left');
   return <><Mark x={12} y={22} anchor="start">one row</Mark><Pixels x={12} y={30} cell={46} rows={[slope[0]]} numbers />{Array.from({ length: 7 }, (_, k) => <path key={k} d={`M${35 + 46 * k} 80q23 16 40 3`} fill="none" stroke={tone.model} strokeWidth="1.8" />)}<Cells x={12} y={100} w={46} values={filtered.map((v, k) => k ? signed(v) : num(v))} color={(v, k) => k ? tone.model : tone.original} /><Mark x={196} y={148}>each pixel minus the one on its left</Mark>
-    <Picture x={52} y={168} cell={3.6} rows={plain} /><Arrow x1={176} y1={226} x2={216} y2={226} color={c.muted} /><Picture x={226} y={168} cell={3.6} rows={after.map(row => row.map(v => v * 12))} /><Mark x={110} y={302}>116 brightnesses</Mark><Mark x={284} y={302}>mostly one value</Mark></>;
+    <Picture x={52} y={168} cell={3.6} rows={plain} /><Arrow x1={176} y1={226} x2={216} y2={226} color={c.muted} /><Picture x={226} y={168} cell={3.6} rows={after.map(row => row.map(v => v * 12))} /><Mark x={110} y={302}>{`${new Set(gradient).size} brightnesses`}</Mark><Mark x={284} y={302}>mostly one value</Mark></>;
 }
 
 const haar2 = (rows, transform) => { const wide = rows.map(row => transform(row)); const tall = wide[0].map((_, k) => transform(wide.map(row => row[k]))); return rows.map((_, r) => tall.map(col => col[r])); };
@@ -115,7 +115,7 @@ function MoveBlock() {
 
 const search = motionEstimate(2, 0, false).scores;
 function SearchScores() {
-  return <FigurePlot x={52} y={34} w={326} h={150} xDomain={[-4.6, 4.6]} yDomain={[0, 280]} xTicks={[-4, -2, 0, 2, 4]} yTicks={[0, 100, 200]} xLabel="Shift tried (pixels)" yLabel="Sum of differences">{(px, py) => <>{search.map(({ shift, score }) => <rect key={shift} x={px(shift) - 12} y={py(Math.max(score, 4))} width="24" height={py(0) - py(Math.max(score, 4))} fill={score ? tone.model : tone.exact} fillOpacity=".5" stroke={score ? tone.model : tone.exact} strokeWidth="1.8" />)}<Mark x={px(2)} y={py(20)} color={tone.exact}>0: use it</Mark></>}</FigurePlot>;
+  return <FigurePlot x={52} y={34} w={326} h={150} xDomain={[-4.6, 4.6]} yDomain={[0, 280]} xTicks={[-4, -2, 0, 2, 4]} yTicks={[0, 100, 200]} xLabel="Shift tried (pixels)" yLabel="Sum of differences">{(px, py) => <>{search.map(({ shift, score }) => <rect key={shift} x={px(shift) - 12} y={py(Math.max(score, 4))} width="24" height={py(0) - py(Math.max(score, 4))} fill={score ? tone.model : tone.exact} fillOpacity=".5" stroke={score ? tone.model : tone.exact} strokeWidth="1.8" />)}<Mark x={px(2)} y={py(196)} color={tone.exact}>0: use it</Mark><Arrow x1={px(2)} y1={py(184)} x2={px(2)} y2={py(14)} color={tone.exact} /></>}</FigurePlot>;
 }
 
 function MismatchSpreads() {
@@ -125,7 +125,7 @@ function MismatchSpreads() {
 
 export default {
   'why-pictures-compress': [212, BesideAndBetween], 'seek-cost': [238, SeekCost],
-  'luma-and-chroma': [304, LumaChroma], 'jpeg-transform-pipeline': [456, BlockPipeline], 'zigzag-scan': [250, ZigzagScan],
+  'luma-and-chroma': [304, LumaChroma], 'jpeg-transform-pipeline': [538, BlockPipeline], 'zigzag-scan': [270, ZigzagScan],
   'recognising-artefacts': [266, BlockAndRing], 'lost-detail': [312, LostDetail], 'shared-scale': [296, SharedScale],
   'image-format-design': [314, RowFilter], progressive: [178, Progressive], 'equal-test': [302, EqualTest],
   'predictive-video': [220, MoveBlock], 'search-scores': [234, SearchScores], 'mismatch-spreads': [198, MismatchSpreads],

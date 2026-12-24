@@ -8,8 +8,8 @@ Advanced Engineering registers five courses. The catalog grows from **54 to 59 c
 | [Programming Languages & Compiler Engineering](../programming-languages-compiler-engineering-course-plan.md) | 3 | 10 | 43 | 9 | 9 | 19 | 42 |
 | [Antenna & Microwave Engineering](../antenna-microwave-engineering-course-plan.md) | 3 | 9 | 45 | 13 | 8 | 11 | 32 |
 | [Mechanical Engineering & Materials Science](../mechanical-engineering-materials-science-course-plan.md) | 3 | 10 | 47 | 14 | 7 | 24 | 39 |
-| [Digital Image & Signal Compression](../digital-image-signal-compression-course-plan.md) | 3 | 4 | 20 | 4 | 5 | 9 | 19 |
-| **Batch total** | **17** | **43** | **196** | **51** | **38** | **82** | **194** |
+| [Digital Image & Signal Compression](../digital-image-signal-compression-course-plan.md) | 3 | 4 | 20 | 61 | 14 | 9 | 19 |
+| **Batch total** | **17** | **43** | **196** | **108** | **47** | **82** | **194** |
 
 The assessments include 43 unit reviews, 34 knowledge checks and five capstones. There are 364 glossary entries and 74 lesson routes with labs. Course overviews link to 18 optional preparation lessons. Each unit opens with an explanation-only lesson before guided practice.
 

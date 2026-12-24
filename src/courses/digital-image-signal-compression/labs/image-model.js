@@ -19,6 +19,7 @@ export function makeImage(name) {
     const y = Math.floor(index / imageSize);
     switch (name) {
       case 'Edge across blocks': return x >= 11 + y / 4 ? 210 : 40;
+      case 'Gentle slope': return clampPixel(60 + 1.5 * x + 1.5 * y);
       case 'Fine detail': return clampPixel(52 + 3 * x + 2 * y + (x % 4 < 2 ? 28 : -28) * (y % 4 < 2 ? 1 : -1));
       case 'Faint point source': return clampPixel(sourceBackground(x) + 18 * Math.exp(-sourceDistanceSquared(x, y) / 3));
       default: return clampPixel(22 + 4 * x + 3 * y);

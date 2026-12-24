@@ -72,11 +72,11 @@ Each unit opens with a separate explanation-only lesson. Study time sums the les
 - `measurement` applies a deterministic scalar quantiser to a synthetic temperature series and checks changes in threshold crossings and slope. This illustrates observable-specific validation. It makes no engineering guarantee for zfp or calibrated instruments.
 
 - `prefix-tree` builds a Huffman tree from four counts and walks a stream of `ADBAC` bit by bit. It opens on counts 4, 2, 1 and 1 with three bits read.
-- `interval` narrows an interval for a message of A and B and finds the shortest binary fraction inside it. It opens on `AB` with a share of 0.75 for A.
+- `interval` narrows an interval for a message of A and B and finds the shortest binary code for which every number that starts with its digits lies inside. It opens on `AB` with a share of 0.75 for A.
 - `residual-loop` codes a synthetic warming record with a previous-sample predictor. It opens on a step of 0.4 °C with the closed loop. The open loop drifts by up to 1.3 °C at that step.
 - `quantiser` rounds one value to a step, with an optional outermost level. It opens on the worked example, −11 with a step of 6.
 - `jpeg-block` takes one 8 × 8 block through level shift, cosine transform, rounding and zigzag scan. The step grows as `base × (4 + row + column) / 4`, a rule made for this lab. It opens on the edge block at step 20.
-- `row-filter` applies one of the five PNG filter types to a whole picture and reports byte entropy. It opens on the smooth gradient with the left neighbour.
+- `row-filter` applies one of the five PNG filter types to a whole picture and reports byte entropy. The picture and chart show the true difference from −255 to 255, while entropy counts the stored bytes. It opens on the smooth gradient with the left neighbour.
 - `audio-window` codes 64 samples in separate cosine windows of 8 to 64 samples. It opens on one window of 64 with a step of 20. Overlap and a hearing model are left out.
 - `point-grid` snaps 52 synthetic points in a 1.6 m side view to a grid of 1 to 6 splits. It opens on three splits. The kinds of object no longer share a cell from five splits on.
 - `transfer` compares sending a 120 MB array raw with encoding, sending and decoding it, in series or as eight overlapping chunks. It opens on the worked example at 60 MB/s.
@@ -106,3 +106,5 @@ Author is Codex/Sol. Source inspection and tests describe synthetic teaching mod
 The course has 61 figures, up from 4, and 14 labs, up from 5. Every lesson and introduction has at least two figures and opens with an everyday example. Coded pictures, transforms, rounded values and timings are computed from the lab models. The field station with its lamp picture and temperature record is the running example. One colour keeps one meaning: blue for what was recorded, orange for what the receiver rebuilds, violet for patterns, predictions and codes, green for an exact match, red for errors and yellow for limits.
 
 Dense paragraphs were divided and technical terms are explained where they first appear. The review record above describes the course before this change. Questions, answers and the capstone did not change.
+
+A follow-up review corrected captions, drawings and labs. The interval lab now counts digits by the whole range of numbers that share them, so a narrow part that starts at 0 also needs many digits. The long-run example has two runs of 16, which lets run pairs beat two bits a letter. The artefacts lab has its own list of pictures with a gentle slope that shows blocking at step 64. The rate lab prompt states its limits, 400 bytes and 10 levels. The entropy lesson now works its sum term by term.

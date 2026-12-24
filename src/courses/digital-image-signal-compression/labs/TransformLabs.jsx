@@ -38,11 +38,11 @@ export function QuantiserLab() {
   const [limited, setLimited] = useState(false);
   const limit = limited ? 40 : Infinity;
   const { index, decoded, error, saturated } = quantise(input, step, limit);
-  const levels = Array.from({ length: 121 }, (_, k) => k - 60).filter(k => Math.abs(k * step) <= Math.min(60, limit));
+  const levels = Array.from({ length: 121 }, (_, k) => k - 60).filter(k => Math.abs(k * step) <= Math.min(70, limit));
   const curve = Array.from({ length: 1201 }, (_, k) => { const value = (k - 600) / 10; return [value, quantise(value, step, limit).error]; });
   return <Lab caption="The purple marks are the only values the decoder can produce. Between two marks the error runs from half a step one way to half a step the other way. An input past the last mark is held there, and its error has no such bound.">
     <PlotStage formula="round to the nearest mark" status={saturated ? 'beyond the last level' : undefined} tone="danger">
-      <Drawing height={130} label={`Input ${num(input)} is sent as index ${num(index)} and decoded as ${num(decoded)}.`}>{width => { const x = value => 20 + (width - 40) * (value + 60) / 120; const [a, b] = [Math.min(60, Math.max(-60, decoded)), input].map(x); const side = value => value < -30 ? 'start' : value > 30 ? 'end' : 'middle'; return <>
+      <Drawing height={130} label={`Input ${num(input)} is sent as index ${num(index)} and decoded as ${num(decoded)}.`}>{width => { const x = value => 20 + (width - 40) * (value + 70) / 140; const [a, b] = [decoded, input].map(x); const side = value => value < -30 ? 'start' : value > 30 ? 'end' : 'middle'; return <>
         <path d={`M10 66H${width - 10}`} stroke={c.axis} strokeWidth="1.8" />{levels.map(k => <path key={k} d={`M${x(k * step)} 55v22`} stroke={tone.model} strokeWidth="2.2" />)}
         {error !== 0 && <path d={`M${b} 46V34H${a}V46`} fill="none" stroke={tone.error} strokeWidth="2" />}<circle cx={b} cy="66" r="6" fill={tone.original} /><rect x={a - 5} y="61" width="10" height="10" fill={tone.decoded} />
         <Mark x={x(input)} y={22} anchor={side(input)} color={tone.original}>{`input ${num(input)}`}</Mark><Mark x={x(decoded)} y={98} anchor={side(decoded)} color={tone.decoded}>{`decoded ${num(decoded)}`}</Mark><Mark x={width / 2} y={122} color={tone.model}>{`index sent: ${num(index)}`}</Mark></>; }}</Drawing></PlotStage>

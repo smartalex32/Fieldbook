@@ -56,7 +56,7 @@ function MergeSteps() {
   const box = (x, y, w, letters, weight) => <g key={letters + y}><rect x={x} y={y} width={w} height="28" rx="4" fill={tone.model} fillOpacity=".12" stroke={tone.model} strokeWidth="1.8" /><Label x={x + w / 2} y={y + 19} size={14} mono halo="none">{`${letters}  ${weight}`}</Label></g>;
   const rows = [[['A', 4, 150], ['B', 2, 78], ['C', 1, 42], ['D', 1, 42]], [['A', 4, 150], ['B', 2, 78], ['CD', 2, 86]], [['A', 4, 150], ['BCD', 4, 166]], [['ABCD', 8, 318]]];
   return <>{rows.map((row, r) => { let x = 20; const drawn = row.map(([letters, weight, w]) => { const el = box(x, 22 + 58 * r, w - 2, letters, weight); x += w + 1; return el; }); return <g key={r}>{drawn}</g>; })}
-    {[[[172 + 80, 43], [172 + 123, 43]], [[172 + 35, 82], [172 + 122, 82]], [[95, 150], [252, 150]]].map((pair, r) => <g key={r}><path d={`M${pair[0][0]} ${52 + 58 * r}v7H${pair[1][0]}v-7`} fill="none" stroke={tone.decoded} strokeWidth="2.4" /><path d={`M${(pair[0][0] + pair[1][0]) / 2} ${59 + 58 * r}v19`} stroke={tone.decoded} strokeWidth="2.4" /></g>)}
+    {[[[270, 43], [313, 43]], [[172 + 35, 82], [172 + 122, 82]], [[95, 150], [252, 150]]].map((pair, r) => <g key={r}><path d={`M${pair[0][0]} ${52 + 58 * r}v7H${pair[1][0]}v-7`} fill="none" stroke={tone.decoded} strokeWidth="2.4" /><path d={`M${(pair[0][0] + pair[1][0]) / 2} ${59 + 58 * r}v19`} stroke={tone.decoded} strokeWidth="2.4" /></g>)}
     <Note x={200} y={250}>always join the two lightest</Note></>;
 }
 
@@ -76,7 +76,7 @@ function ShrinkingInterval() {
   return <><Label x={24} y={22} size={13} mono>0</Label><Label x={288} y={22} size={13} mono>0.75</Label><Label x={376} y={22} size={13} mono>1</Label><Band y={30} low={0} high={1} from={0} to={1} chosen="A" />
     <path d={`M24 62L24 102M288 62L376 102`} stroke={c.muted} strokeWidth="1.8" strokeDasharray="4 4" /><Note x={170} y={86}>zoom into A</Note>
     <Band y={104} low={0} high={0.75} from={0} to={0.75} chosen="B" /><Label x={24} y={154} size={13} mono>0</Label><Label x={288} y={154} size={13} mono>0.5625</Label><Label x={370} y={154} size={13} mono>0.75</Label>
-    <path d={`M${s(0.625, 0.75)} 98V178`} stroke={tone.exact} strokeWidth="3" /><circle cx={s(0.625, 0.75)} cy="178" r="5" fill={tone.exact} /><Mark x={s(0.625, 0.75) - 10} y={190} anchor="end" color={tone.exact}>0.625 can only mean A, then B</Mark></>;
+    <path d={`M${s(0.625, 0.75)} 98V178`} stroke={tone.exact} strokeWidth="3" /><circle cx={s(0.625, 0.75)} cy="178" r="5" fill={tone.exact} /><Mark x={s(0.625, 0.75) - 10} y={190} anchor="end" color={tone.exact}>with two letters, 0.625 means A, then B</Mark></>;
 }
 
 function WidthAndDigits() {

@@ -10,7 +10,7 @@ import {
 } from '../src/courses/digital-image-signal-compression/labs/image-model.js';
 import {
   blockStep, byteEntropy, chunkSchedule, clickSignal, clickStart, codeGreyBlock, decodeInterval, entropy, filterRows, huffmanCode, imageBlock,
-  nestedIntervals, occupancy, pathTimes, predictionLoop, quantise, rowFilters, scanPoints, shortestFraction, unfilterRows, warmingRecord, windowCoding,
+  nestedIntervals, occupancy, pathTimes, predictionErrors, predictionLoop, quantise, rowFilters, scanPoints, shortestCode, unfilterRows, warmingRecord, windowCoding,
 } from '../src/courses/digital-image-signal-compression/labs/codec-models.js';
 import { subsample, toColour, toPlanes } from '../src/courses/digital-image-signal-compression/labs/colour-model.js';
 import { measurementAudit, motionEstimate } from '../src/courses/digital-image-signal-compression/labs/signal-model.js';
@@ -27,8 +27,9 @@ test('exact encodings conserve samples for runs, repeated pairs and literal-heav
   const runs = exactRepresentations(symbolSequences['Long runs']);
   assert.equal(runs.rawBits, 256);
   assert.equal(runs.fixedBits, 64);
-  assert.equal(runs.runBits, 64);
-  assert.equal(runs.prefixBits.length, 72);
+  assert.equal(runs.runBits, 32);
+  assert.equal(runs.prefixBits.length, 48);
+  assert.equal(runs.referenceBits, 36);
   const skew = exactRepresentations(symbolSequences['Skewed symbols']);
   assert.equal(skew.fixedBits, 64);
   assert.equal(skew.prefixBits.length, 55);
@@ -142,16 +143,20 @@ test('Huffman codes stay decodable and within one bit of the entropy', () => {
   }
 });
 
-test('interval codes land in the final interval and read back', () => {
+test('interval codes keep every continuation in the final interval and read back', () => {
   const steps = nestedIntervals('AB', 0.75);
   assert.deepEqual([steps.at(-1).low, steps.at(-1).high], [0.5625, 0.75]);
-  assert.deepEqual(shortestFraction(0.5625, 0.75), { bits: '101', value: 0.625 });
+  const digits = (message, share) => { const { low, high } = nestedIntervals(message, share).at(-1); return shortestCode(low, high).bits; };
+  assert.deepEqual(shortestCode(0.5625, 0.75), { bits: '101', value: 0.625 });
+  assert.deepEqual([0.05, 0.25, 0.5, 0.75, 0.95].map(share => digits('AAAA', share).length), [18, 8, 4, 2, 1]);
+  assert.deepEqual(['AA', 'AB', 'BA', 'BB', 'ABA', 'BBBB'].map(message => digits(message, 0.75)), ['0', '101', '110', '1111', '1001', '11111111']);
   assert.deepEqual([nestedIntervals('BA', 0.75).at(-1).low, nestedIntervals('BA', 0.75).at(-1).high], [0.75, 0.9375]);
-  for (const share of [0.05, 0.5, 0.75, 0.95]) {
+  for (const share of Array.from({ length: 19 }, (_, k) => (k + 1) / 20)) {
     for (const message of ['AB', 'BA', 'AAAA', 'ABA', 'BBBB']) {
       const { low, high } = nestedIntervals(message, share).at(-1);
-      const { bits, value } = shortestFraction(low, high);
-      assert.ok(value >= low - 1e-12 && value < high);
+      const { bits, value } = shortestCode(low, high);
+      assert.ok(value >= low - 1e-12 && value + 2 ** -bits.length <= high + 1e-12);
+      assert.ok(bits.length >= -Math.log2(high - low) - 1e-9 && bits.length < 2 - Math.log2(high - low));
       assert.equal(parseInt(bits, 2) / 2 ** bits.length, value);
       assert.equal(decodeInterval(value, share, message.length), message);
     }
@@ -196,6 +201,34 @@ test('row filters reverse exactly and help the pictures with structure', () => {
       if (filter !== 'none') assert.ok(byteEntropy(filtered) < byteEntropy(rows));
     }
   }
+});
+
+test('prediction errors keep their true sign and wrap only in the stored byte', () => {
+  const rowsOf = name => { const pixels = makeImage(name); return Array.from({ length: 32 }, (_, r) => pixels.slice(32 * r, 32 * r + 32)); };
+  const edge = rowsOf('Edge across blocks');
+  const [left, above] = ['left', 'above'].map(filter => predictionErrors(edge, filter));
+  assert.equal(left.flat().filter(value => value === 170).length, 32);
+  assert.equal(above.flat().filter(value => value === -170).length, 8);
+  assert.deepEqual(filterRows(edge, 'above')[1].slice(10, 13), [0, 86, 0]);
+  for (const name of [...imageNames, 'Gentle slope']) for (const filter of Object.keys(rowFilters)) {
+    const errors = predictionErrors(rowsOf(name), filter).flat();
+    assert.ok(errors.every(value => value >= -255 && value <= 255));
+    assert.deepEqual(filterRows(rowsOf(name), filter).flat(), errors.map(value => (value + 256) % 256));
+  }
+  assert.equal(new Set(makeImage('Smooth gradient')).size, 212);
+  assert.equal(predictionErrors(rowsOf('Smooth gradient'), 'left').flat().filter(value => value === 4).length, 992);
+  const bits = Object.fromEntries(Object.keys(rowFilters).map(filter => [filter, byteEntropy(filterRows(rowsOf('Fine detail'), filter))]));
+  closeTo(bits.left, bits.above);
+  for (const other of ['none', 'average', 'paeth']) assert.ok(bits[other] > bits.left);
+});
+
+test('a gentle slope shows blocking at a coarse step and only two settings meet the lesson limits', () => {
+  const { pixels } = compressImage(makeImage('Gentle slope'), 64);
+  assert.deepEqual(pixels.slice(16 * 32, 17 * 32), [96, 104, 120, 128].flatMap(value => Array(8).fill(value)));
+  const detail = makeImage('Fine detail');
+  const meets = ['Cosine blocks', 'Haar blocks'].flatMap(mode => quantisationSteps.map(step => ({ mode, step, ...compressImage(detail, step, mode) })))
+    .filter(({ bytes, maxError }) => bytes.length <= 400 && maxError <= 10);
+  assert.deepEqual(meets.map(({ mode, step, bytes, maxError }) => [mode, step, bytes.length, maxError]), [['Haar blocks', 20, 372, 10], ['Haar blocks', 28, 308, 9]]);
 });
 
 test('long windows carry the click error into the quiet part and short ones lose the hum', () => {
