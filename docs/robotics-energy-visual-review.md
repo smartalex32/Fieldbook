@@ -58,14 +58,14 @@ Each route starts at `#course/<course-id>/<lesson-id>`.
 ### Desktop acceptance
 
 - Used Chromium 159 at 1280 px in light and dark themes. All 178 lessons loaded without console errors or warnings, page overflow, or clipped, overlapping or tiny labels.
-- Opened and closed all 612 drawings at 200% text.
+- Opened and closed all 612 drawings at normal text size. Checked every lesson page separately at 200% text, with no page overflow.
 - Moved every slider to both ends and pressed every choice in the 117 lab places, which gave 1,027 lab and lesson states in each theme.
 
 ### Mobile acceptance
 
 - Used Chromium touch emulation at 375 and 320 px in both themes with reduced motion. The same 178 lessons, 612 drawings and 1,027 states passed in each layout.
 - Repeated the 320 px check with letters widened to match the Linux fonts used in CI.
-- Opened and closed all 612 drawings at 320 px with 200% text. Enlarged drawings open zoomed out there, with text at about 8 px until you zoom in. The shared viewer does this in every course.
+- Opened and closed all 612 drawings at 320 px at normal text size, and checked every lesson page there at 200% text. Enlarged drawings open zoomed out there, with text at about 8 px until you zoom in. The shared viewer does this in every course.
 - This was browser emulation. No physical phone was used.
 
 ### Adversarial UI testing

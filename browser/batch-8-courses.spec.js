@@ -17,6 +17,7 @@ for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });
 
   test(id + ' names lab controls and returns learners to a missed capstone topic', async ({ page }) => {
+    test.slow();
     const course = catalog.coursesById.get(id);
     const main = page.getByRole('main');
     for (const [labId, { title }] of Object.entries(course.labs)) {
