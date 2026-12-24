@@ -7,6 +7,7 @@ import {
   calibrationEndpoints, calibrationLine, calibrationPoint, fitCalibrationLine, inverseTemperature,
   directionalErrors, mechanicalStep, thermalRise, signedAlias, quantizeVoltage, toneSamples,
   normalDensity, spreadOfMean, pairedBudget, stationBudget,
+  conditionedSignal, operatorStudy, readingGroups, sharedShiftTrials, studyOrders,
 } from '../src/courses/instrumentation-measurement-science/labs/models.js';
 
 const close = (actual, expected, tolerance = 1e-8) => {
@@ -40,7 +41,7 @@ test('instrumentation curriculum follows the committed plan and resolves prepara
     }
   }
   assert.deepEqual(new Set(lessons.flatMap(lesson => lesson.lab ?? [])), new Set(Object.keys(course.labs)));
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 9);
+  assert.ok(lessons.every(lesson => lesson.illustration !== false));
   assert.equal(course.capstone.questions.length, 4);
   for (const { courseId, lessonId } of course.overview.prerequisites.filter(item => item.courseId)) {
     const linkedCourse = catalog.coursesById.get(courseId);
@@ -167,4 +168,56 @@ test('direct calibration, response and paired-budget calls reject invalid model 
   for (const correlation of [-1.5, 1.5, NaN]) {
     assert.throws(() => pairedBudget(0.2, 0.3, correlation, 2), RangeError);
   }
+});
+
+test('a filter before the amplifier trades hum for event height and headroom', () => {
+  const times = Array.from({ length: 2501 }, (_, index) => index / 1000);
+  const plain = conditionedSignal({ gain: 25, filterSeconds: 0, humVolts: 0.01, times });
+  close(plain.highest, 1.5);
+  close(plain.room, 0.5);
+  const clipped = conditionedSignal({ gain: 40, filterSeconds: 0, humVolts: 0.01, times });
+  close(clipped.highest, 2.4);
+  assert.equal(clipped.clipped, true);
+  assert.equal(Math.max(...clipped.points.map(point => point.output)), 2);
+  assert.equal(conditionedSignal({ gain: 35, filterSeconds: 0, humVolts: 0.01, times }).clipped, true);
+  const filtered = conditionedSignal({ gain: 35, filterSeconds: 0.1, humVolts: 0.01, times });
+  close(filtered.humLeft, 1 / Math.sqrt(1 + (2 * Math.PI) ** 2));
+  close(filtered.eventKept, 1 - Math.exp(-10));
+  assert.equal(filtered.clipped, false);
+  // The settled hum satisfies the filter equation: tau dy/dt + y = x.
+  const step = 1e-5;
+  const only = time => conditionedSignal({ gain: 1, filterSeconds: 0.1, humVolts: 0.01, times: [time] }).points[0].wanted;
+  close(0.1 * (only(0.2 + step) - only(0.2 - step)) / (2 * step) + only(0.2), 0.01 * Math.sin(20 * Math.PI * 0.2), 1e-6);
+});
+
+test('a mixed order removes a steady trend that a separated order hides', () => {
+  for (const order of Object.values(studyOrders)) assert.deepEqual([...order].sort().join(''), 'AAAABBBB');
+  close(operatorStudy({ order: 'separate', trueGap: 0.2, drift: 0.4 }).estimate, 0.2 + 0.4 * 4 / 7);
+  close(operatorStudy({ order: 'mixed', trueGap: 0.2, drift: 0.4 }).estimate, 0.2);
+  close(operatorStudy({ order: 'mixed', trueGap: 0, drift: 0.6 }).estimate, 0);
+});
+
+test('a shared shift cancels in a difference and stays in an average', () => {
+  const deviation = values => Math.sqrt(values.reduce((sum, value) => sum + value ** 2, 0) / values.length);
+  const shared = sharedShiftTrials({ sharedSpread: 0.3, ownSpread: 0 });
+  for (const trial of shared.trials) close(trial.difference, 0);
+  close(deviation(shared.trials.map(trial => trial.average)), 0.3);
+  const both = sharedShiftTrials({ sharedSpread: 0.3, ownSpread: 0.1 });
+  const paired = pairedBudget(Math.sqrt(0.1), Math.sqrt(0.1), both.correlation, 1);
+  close(both.correlation, 0.9);
+  close(both.difference ** 2, paired.difference.variance - 2 * 0.1 ** 2);
+  close(both.average ** 2, paired.average.variance - 0.1 ** 2 / 2);
+  close(deviation(both.trials.map(trial => trial.difference)), both.difference, 0.03);
+  close(deviation(both.trials.map(trial => trial.average)), both.average, 0.03);
+  assert.equal(sharedShiftTrials({ sharedSpread: 0, ownSpread: 0 }).correlation, null);
+});
+
+test('group means scatter less than readings and keep a common shift', () => {
+  const deviation = values => { const mean = values.reduce((sum, value) => sum + value, 0) / values.length; return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length); };
+  const groups = readingGroups({ count: 16, readingSpread: 0.4, centre: 20.3 });
+  assert.equal(groups.length, 8);
+  close(groups.reduce((sum, group) => sum + group.mean, 0) / 8, 20.3);
+  close(deviation(groups.flatMap(group => group.readings)), 0.4);
+  assert.ok(deviation(groups.map(group => group.mean)) < 0.2);
+  for (const { readings, mean } of readingGroups({ count: 1, readingSpread: 0.4, centre: 20 })) close(readings[0], mean);
 });

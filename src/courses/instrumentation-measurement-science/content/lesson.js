@@ -1,14 +1,14 @@
 const sections = entries => entries.map(([title, text]) => ({ title, text }));
 
-export function reading({ concepts, illustration = false, ...lesson }) {
-  return { ...lesson, markdown: true, intro: true, concepts: sections(concepts), questions: [], illustration };
+export function reading({ concepts, ...lesson }) {
+  return { ...lesson, markdown: true, intro: true, concepts: sections(concepts), questions: [] };
 }
 
 export function scored(id, lessonId, [prompt, choices, correct, explanation]) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
-export function practice({ concepts, example, transfer, check, illustration = false, ...lesson }) {
+export function practice({ concepts, example, transfer, check, ...lesson }) {
   return {
     ...lesson,
     markdown: true,
@@ -20,6 +20,5 @@ export function practice({ concepts, example, transfer, check, illustration = fa
       title: 'Check your understanding',
       questions: [scored('apply', lesson.id, check)],
     },
-    illustration,
   };
 }

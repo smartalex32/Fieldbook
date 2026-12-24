@@ -142,3 +142,79 @@ export function fitCalibrationLine(points) {
     : null;
   return { slope, intercept, residuals, residualSpread };
 }
+
+/** A 50 mV event lasting one second with a hum of the given size, before any filter. Volts, seconds. */
+export const eventInput = { eventVolts: 0.05, start: 0.5, length: 1, humHz: 10, limitVolts: 2 };
+
+/**
+ * First-order filter, then gain, then clipping at ±2 V. A zero time constant leaves the input alone.
+ * The filter is solved exactly for the event and for the settled hum.
+ */
+export function conditionedSignal({ gain, filterSeconds, humVolts, times }) {
+  const { eventVolts, start, length, humHz, limitVolts } = eventInput;
+  const omega = 2 * Math.PI * humHz;
+  const humLeft = 1 / Math.hypot(1, omega * filterSeconds);
+  const humDelay = Math.atan(omega * filterSeconds);
+  const event = time => {
+    if (time < start) return 0;
+    if (filterSeconds === 0) return time < start + length ? eventVolts : 0;
+    return thermalRise(time - start, filterSeconds, length, eventVolts);
+  };
+  const points = times.map(time => {
+    const clean = gain * event(time);
+    const wanted = clean + gain * humVolts * humLeft * Math.sin(omega * time - humDelay);
+    return { time, clean, wanted, output: Math.min(limitVolts, Math.max(-limitVolts, wanted)) };
+  });
+  const highest = Math.max(...points.map(point => point.wanted));
+  return { points, highest, room: limitVolts - highest, clipped: highest > limitVolts, humLeft, eventKept: filterSeconds === 0 ? 1 : 1 - Math.exp(-length / filterSeconds) };
+}
+
+/** Eight readings in one day. `drift` is the change from the first reading to the last. */
+export const studyOrders = { separate: 'AAAABBBB', mixed: 'ABBABAAB' };
+export function operatorStudy({ order, trueGap, drift }) {
+  const readings = studyOrders[order].split('').map((operator, index) => ({
+    operator, index, trend: drift * index / 7, value: 20 + drift * index / 7 + (operator === 'B' ? trueGap : 0),
+  }));
+  const mean = operator => readings.filter(reading => reading.operator === operator).reduce((sum, reading) => sum + reading.value, 0) / 4;
+  return { readings, meanA: mean('A'), meanB: mean('B'), estimate: mean('B') - mean('A') };
+}
+
+// Fixed standard-normal values, so that the same trial always looks the same.
+function normalSeries(count, seed) {
+  let state = seed;
+  const next = () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+  const raw = Array.from({ length: count }, () => Math.sqrt(-2 * Math.log(next())) * Math.cos(2 * Math.PI * next()));
+  const mean = raw.reduce((sum, value) => sum + value, 0) / count;
+  const spread = Math.sqrt(raw.reduce((sum, value) => sum + (value - mean) ** 2, 0) / count);
+  return raw.map(value => (value - mean) / spread);
+}
+const trialCount = 60;
+const [sharedValues, ownA, ownB] = [11, 2027, 90001].map(seed => normalSeries(trialCount, seed));
+
+/** Repeated trials in which two probes share one reference shift and each adds its own error. */
+export function sharedShiftTrials({ sharedSpread, ownSpread }) {
+  const trials = sharedValues.map((shared, index) => {
+    const a = sharedSpread * shared + ownSpread * ownA[index];
+    const b = sharedSpread * shared + ownSpread * ownB[index];
+    return { a, b, average: (a + b) / 2, difference: a - b };
+  });
+  const total = sharedSpread ** 2 + ownSpread ** 2;
+  return {
+    trials,
+    average: Math.sqrt(sharedSpread ** 2 + ownSpread ** 2 / 2),
+    difference: Math.sqrt(2) * ownSpread,
+    correlation: total > 0 ? sharedSpread ** 2 / total : null,
+  };
+}
+
+/** Readings in groups of `count`, drawn from the same fixed values, with a mean for each group. */
+export function readingGroups({ count, readingSpread, centre, groups = 8 }) {
+  const pool = normalSeries(16 * groups, 4711);
+  return Array.from({ length: groups }, (_, group) => {
+    const readings = pool.slice(group * 16, group * 16 + count).map(value => centre + readingSpread * value);
+    return { readings, mean: readings.reduce((sum, value) => sum + value, 0) / count };
+  });
+}
