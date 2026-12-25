@@ -5,6 +5,8 @@ export const SCAN = 3;
 export const SCANS = 25;
 export const READING_SCATTER = 6;
 const errors = [-0.3, 0.65, -1.2, 0.5, 0.2, -0.7, 1.4, -0.6, 0.5, 0.75, -0.4, -1.4, 0.6, 0.85, -0.4, 0.3, 1.25, -0.7, -0.55, 0.3, -0.9, 0.84, 0.4, -0.6, 0.5];
+/** Scaled so that their RMS is exactly 1. */
+const noise = errors.map(v => v / Math.sqrt(errors.reduce((s, e) => s + e * e, 0) / errors.length));
 export const buoyAt = t => 100 + 2 * Math.min(t, 36) - Math.max(0, t - 36);
 const rms = list => Math.sqrt(list.reduce((s, v) => s + v * v, 0) / list.length);
 
@@ -17,7 +19,7 @@ export function combine(prediction, predictionVariance, reading, readingVariance
 /** Constant-velocity Kalman filter. `trust` is the reading scatter it assumes in m, `change` the acceleration it allows in m/s². */
 export function trackBuoy({ trust, change, gap = false }) {
   const q = change ** 2; const dt = SCAN; let [x, v, a, b, d] = [100, 2, 16, 0, 0.25];
-  const scans = errors.map((error, k) => {
+  const scans = noise.map((error, k) => {
     if (k > 0) { x += v * dt; a += 2 * dt * b + dt * dt * d + q * dt ** 4 / 4; b += dt * d + q * dt ** 3 / 2; d += q * dt * dt; }
     const time = k * dt; const truth = buoyAt(time); const reading = gap && k >= 15 && k <= 19 ? null : truth + READING_SCATTER * error;
     const scan = { time, truth, reading, prediction: x, predictionVariance: a, gain: 0, innovation: null };

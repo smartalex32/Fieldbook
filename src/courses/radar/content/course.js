@@ -269,12 +269,12 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'The tone folds across 8 kHz to $|16-11|=5\\,\\mathrm{kHz}$. An analog anti-alias filter can suppress it before sampling.',
       },
       {
-        prompt: 'Two precipitation echoes have Doppler shifts of +120 Hz and −120 Hz. What happens if a receiver records only envelope magnitude |I + jQ| on each pulse instead of complex I and Q?',
-        answer: 'Discarding phase collapses clockwise (−120 Hz) and counterclockwise (+120 Hz) phasor rotations—and for a single steady scatterer leaves a nearly flat magnitude—destroying the approach-versus-recede Doppler sign and preventing coherent pulse-to-pulse integration.',
+        prompt: 'Two echoes from rain have Doppler shifts of +120 Hz and −120 Hz. What is lost if the receiver stores only the length |I + jQ| for each pulse, and not I and Q themselves?',
+        answer: 'The direction of turning is lost. The arrow of one echo turns clockwise (−120 Hz) and the other counterclockwise (+120 Hz), but its length does not show this. For a single steady reflector the length hardly changes at all. You can no longer tell approaching from receding rain, and you can no longer add the pulses in phase.',
       },
       {
-        prompt: 'A wind profiler collects 0.20 s of complex I/Q data at 2 kHz (400 samples) and zero-pads to a 4,000-point FFT. Can it resolve two atmospheric return layers separated by 1.5 Hz?',
-        answer: 'No. Zero-padding refines display bin spacing to $\\frac{2{,}000}{4{,}000} = 0.5\\,\\mathrm{Hz}$, which interpolates smooth peaks, but physical Rayleigh frequency resolution is set by observation duration $\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}} = \\frac{1}{0.20\\,\\mathrm{s}} = 5.0\\,\\mathrm{Hz}$. Resolving tones 1.5 Hz apart requires roughly 0.7 s or more of coherent dwell.',
+        prompt: 'A wind radar records 0.20 s of I/Q samples at 2 kHz (400 samples). It adds zeros to reach 4,000 points for the FFT. Can it separate two layers of air whose echoes differ by 1.5 Hz?',
+        answer: 'No. The added zeros place the points of the spectrum closer together, \\(\\frac{2{,}000}{4{,}000} = 0.5\\,\\mathrm{Hz}\\) apart. They only draw the same peaks more smoothly. What can be separated depends on the time of recording: \\(\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}} = \\frac{1}{0.20\\,\\mathrm{s}} = 5.0\\,\\mathrm{Hz}\\). Two frequencies 1.5 Hz apart need about 0.7 s or more of recording in phase.',
       },
     ],
     sources: [
@@ -407,7 +407,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         prompt: 'Why is quoting "maximum range \\(= 80\\,\\mathrm{km}\\)" meaningless as an engineering specification unless accompanied by additional conditions?',
-        answer: 'Maximum range in the radar equation depends conditionally on target RCS σ (and aspect/fluctuation statistics), required \\(P_{D}\\) and \\(P_{\\mathrm{FA}}\\) threshold (which set \\(\\mathrm{SNR}_{\\min}\\)), dwell/integration length, noise bandwidth, propagation/rain losses, and clutter—none of which are universal sensor constants.',
+        answer: 'The maximum range depends on many conditions. They include the radar cross section σ of the object and how much it changes, the detection probability \\(P_{D}\\) and false-alarm probability \\(P_{\\mathrm{FA}}\\) that you accept (these set \\(\\mathrm{SNR}_{\\min}\\)), the time spent on the object, the noise bandwidth, the losses on the path and in rain, and the clutter. None of these is a fixed property of the radar.',
       },
     ],
     sources: [
@@ -461,8 +461,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'The wavelength is 0.10 m. Then \\(v_r=f_D\\lambda/2=(-700\\,\\mathrm{Hz})(0.10\\,\\mathrm{m})/2=-35.0\\,\\mathrm{m/s}\\), or 35.0 m/s away along the beam. The cross-beam component is unobserved.',
       },
       {
-        prompt: 'A proposed X-band \\((10\\,\\mathrm{GHz} , \\lambda = 3\\,\\mathrm{cm})\\) coastal traffic sensor claims 150 km unambiguous range and ±45 m/s unambiguous radial velocity using one uniform PRF. Audit whether this is physically possible.',
-        answer: 'Unambiguous range \\(R_{u} \\ge 150\\,\\mathrm{km}\\) requires \\(\\mathrm{PRF} \\le \\frac{c}{2 R_{u}} = \\frac{3.00 \\times 10 ^{8}}{300{,}000} = 1{,}000\\,\\mathrm{Hz}\\). Distinguishing both signs at 45 m/s requires \\(\\mathrm{PRF} > \\frac{4 \\times 45}{0.03} = 6{,}000\\,\\mathrm{Hz}\\). At exactly 6,000 Hz the two endpoints alias to the same sequence. Because this lower bound conflicts with \\(\\mathrm{PRF} \\le 1{,}000\\,\\mathrm{Hz}\\), a single uniform PRF cannot meet both specs; staggered PRFs or lower carrier frequency must be considered.',
+        prompt: 'An X-band radar for coastal traffic \\((10\\,\\mathrm{GHz} , \\lambda = 3\\,\\mathrm{cm})\\) is said to give the right range up to 150 km and the right speed up to ±45 m/s, with one fixed pulse repetition frequency (PRF). Is this physically possible?',
+        answer: 'No. A right range up to \\(R_{u} \\ge 150\\,\\mathrm{km}\\) needs \\(\\mathrm{PRF} \\le \\frac{c}{2 R_{u}} = \\frac{3.00 \\times 10 ^{8}}{300{,}000} = 1{,}000\\,\\mathrm{Hz}\\). To tell +45 m/s from −45 m/s, the radar needs \\(\\mathrm{PRF} > \\frac{4 \\times 45}{0.03} = 6{,}000\\,\\mathrm{Hz}\\). At exactly 6,000 Hz the two speeds give the same samples. One fixed PRF cannot be below 1,000 Hz and above 6,000 Hz. The radar could change between several PRFs, or use a longer wavelength.',
       },
       {
         prompt: 'A C-band radar operates at 5 cm wavelength with a uniform pulse repetition frequency of 2,400 Hz. What is the unambiguous range?',
@@ -611,8 +611,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'Raindrops produce distributed backscatter. That clutter can raise the local background threshold and hide the ship\'s return.',
       },
       {
-        prompt: 'Why is a free-space radar equation insufficient for predicting low-elevation coastal vessel coverage on warm summer afternoons?',
-        answer: 'Low-elevation coastal paths experience strong sea-surface multipath lobing, sea-clutter backscatter, and humidity/temperature inversions that create evaporation ducts or anomalous refraction—altering apparent radar horizon and fade locations far from free-space \\(\\frac{1}{R ^{4}}\\) curves.',
+        prompt: 'Why is a radar equation for empty space not enough to predict how well a coastal radar sees ships near the horizon on a warm summer afternoon?',
+        answer: 'Near the horizon, the direct wave and the wave reflected by the sea add or cancel, so the echo is strong at some distances and weak at others. The waves of the sea give echoes of their own. Layers of warm and humid air bend the path and can guide the wave along the surface. The radar horizon and the weak spots then differ greatly from a simple \\(\\frac{1}{R ^{4}}\\) curve.',
       },
     ],
     sources: [
@@ -758,8 +758,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'Blind speeds occur whenever inter-pulse phase shift is an integer multiple of \\(2 \\pi (f_{D} = m \\cdot \\mathrm{PRF})\\), giving \\(v_{\\mathrm{blind}} = \\frac{m \\lambda \\cdot \\mathrm{PRF}}{2} = \\frac{m \\times 0.03 \\times 1{,}000}{2} = \\pm 15\\,\\mathrm{m/s}\\), ±30 m/s, ±45 m/s, and so on (plus near-zero radial speeds). Staggered PRFs shift these notches apart.',
       },
       {
-        prompt: 'Why must an engineering team lock down FFT normalization (such as 1, \\(\\frac{1}{\\sqrt{N}}\\), or \\(\\frac{1}{N}\\), plus window coherent-gain compensation) in its software interface spec?',
-        answer: 'Changing FFT or window normalization shifts numerical bin powers by factors of N or \\(N ^{2}\\), which silently breaks fixed thresholds, reported SNR/dBsm calibration, and regression comparisons even when underlying signal statistics are unchanged.',
+        prompt: 'An FFT can be scaled by 1, \\(\\frac{1}{\\sqrt{N}}\\) or \\(\\frac{1}{N}\\), and the window also changes the size of the result. Why must a team write down which scaling its software uses?',
+        answer: 'Another scaling changes the power in every cell by a factor of N or \\(N ^{2}\\), although the echoes are the same. Fixed thresholds, reported values in dB or dBsm and comparisons with older results are then wrong, and no error message appears.',
       },
     ],
     sources: [
@@ -1082,20 +1082,20 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
         answer: 'Only the dry observation with score 7 triggers an alert. One of the three dry observations alerts, so the false-alarm rate is 1/3.',
       },
       {
-        prompt: 'A square-law detector sees single-look complex Gaussian noise with mean power 3.0 units and targets a per-cell false-alarm probability of \\(10^{-5}\\). What power threshold does it need?',
-        answer: 'The exponential noise-power tail gives $\\gamma=-\\mu_0\\ln(P_{\\mathrm{FA}})=-3.0\\ln(10^{-5})\\approx34.54$ power units.',
+        prompt: 'The noise power in a cell has a mean of 3.0 units and an exponential distribution. You accept a false-alarm probability of \\(10^{-5}\\) for each cell. What power threshold do you need?',
+        answer: 'Use the formula from the lesson: $\\gamma=-\\mu_0\\ln(P_{\\mathrm{FA}})=-3.0\\ln(10^{-5})\\approx34.54$ power units.',
       },
       {
-        prompt: 'A square-law detector sees single-look complex Gaussian noise with mean power 3.0 units and targets a per-cell false-alarm probability of \\(10^{-5}\\). How many raw false alarms are expected in a scan of 500,000 independent noise-only cells?',
-        answer: 'The mean count is $500{,}000\\times10^{-5}=5$ before clustering or track confirmation.',
+        prompt: 'The noise power in a cell has a mean of 3.0 units and an exponential distribution. You accept a false-alarm probability of \\(10^{-5}\\) for each cell. How many false alarms do you expect in a scan of 500,000 independent cells that hold only noise?',
+        answer: 'On average $500{,}000\\times10^{-5}=5$. This is the number before neighbouring alarms are joined or checked by a tracker.',
       },
       {
-        prompt: 'At 13 dB mean single-look SNR and \\(P_{\\mathrm{FA}} = 10 ^{-6}\\), why does a fluctuating multi-scatterer vessel exhibit lower \\(P_{D}\\) than an idealized nonfluctuating sphere of identical mean RCS?',
-        answer: 'An exponential RCS distribution spends a significant fraction of scans in deep destructive-interference fades well below its ensemble mean, causing threshold misses that outweigh occasional bright glints when operating near $P_{D} = 0.8$–0.95.',
+        prompt: 'A ship with many reflecting parts and a steady sphere have the same average echo, 13 dB above the noise in one reading. The false-alarm probability is \\(P_{\\mathrm{FA}} = 10 ^{-6}\\). Why is the ship found less often?',
+        answer: 'The echo of the ship changes from scan to scan. In a good part of the scans its waves nearly cancel, and the echo falls far below the average and below the threshold. In a few scans it is much stronger than the average, but this cannot make up for the misses, because a strong echo is found only once. This holds when $P_{D}$ should be high, about 0.8–0.95.',
       },
       {
-        prompt: 'If turbulent propagation randomizes echo phase from pulse to pulse across a 32-pulse dwell, what happens to a fixed coherent summer versus a noncoherent square-law integrator?',
-        answer: 'A fixed coherent phasor sum suffers destructive vector cancellation and loses its ideal $10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}$ target gain, whereas noncoherent power summation $\\sum | z_{n} | ^{2}$ avoids phase cancellation and still reduces relative background fluctuations as more independent looks are averaged, at the cost of lower efficiency than true coherent integration and loss of signed Doppler.',
+        prompt: 'Turbulent air changes the phase of the echo at random from pulse to pulse, over 32 pulses. Compare two detectors. One adds the waves with a fixed phase. The other adds the powers.',
+        answer: 'If the waves are added, they partly cancel, and the ideal gain of $10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}$ is lost. Powers $\\sum | z_{n} | ^{2}$ cannot cancel. Their sum still makes the noise more even as more pulses are added. But it gains less than adding waves that are in phase, and it no longer shows whether the object approaches or recedes.',
       },
     ],
     sources: [
@@ -1139,16 +1139,16 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     ],
     questions: [
       {
-        prompt: 'A CA-CFAR detector uses \\(N = 16\\) independent exponential reference cells for a target \\(P_{\\mathrm{FA}} = 10 ^{-4}\\). How much higher is its threshold in decibels than the threshold for perfectly known noise at the same false-alarm probability?',
-        answer: '\\(\\alpha = 16 \\times ((10 ^{-4}) ^{\\frac{- 1}{16}} - 1) = 16 \\times (10 ^{\\frac{4}{16}} - 1) = 16 \\times (10 ^{0.25} - 1) = 16 \\times (1.77828 - 1) \\approx 12.45 (10.95\\,\\mathrm{dB})\\), compared with \\(- \\ln (10 ^{-4}) = 9.21 (9.64\\,\\mathrm{dB})\\) for perfectly known noise—a threshold about 1.31 dB higher relative to the same reference mean.',
+        prompt: 'A detector averages \\(N = 16\\) independent noise cells (CA-CFAR) for a false-alarm probability of \\(P_{\\mathrm{FA}} = 10 ^{-4}\\). How many decibels higher is its threshold than the threshold for noise that is known exactly?',
+        answer: 'The factor for the average is \\(\\alpha = 16 \\times ((10 ^{-4}) ^{\\frac{- 1}{16}} - 1) = 16 \\times (10 ^{\\frac{4}{16}} - 1) = 16 \\times (10 ^{0.25} - 1) = 16 \\times (1.77828 - 1) \\approx 12.45 (10.95\\,\\mathrm{dB})\\). For known noise it is \\(- \\ln (10 ^{-4}) = 9.21 (9.64\\,\\mathrm{dB})\\). The threshold is about 1.31 dB higher, because an average of only 16 cells is itself uncertain.',
       },
       {
-        prompt: 'Two harbor ferries travel 60 m apart so Ferry B falls inside Ferry A’s 16-cell CFAR training window (outside the 2 guard cells). Compare how CA-CFAR and a 12th-rank OS-CFAR respond when testing Ferry A.',
-        answer: 'Ferry B’s strong return inflates the sample mean M̂ in CA-CFAR, raising threshold α M̂ and potentially masking Ferry A. In 12th-of-16 OS-CFAR, a single bright outlier shifts the sorted list by only one rank position without dominating the 12th ordered sample, preserving target detectability.',
+        prompt: 'Two harbour ferries travel 60 m apart. Ferry B lies among the 16 cells that set the threshold for Ferry A, outside the 2 guard cells. Compare a detector that uses the average (CA-CFAR) with one that uses the 12th value in order of size (OS-CFAR).',
+        answer: 'The strong echo of Ferry B raises the average M̂ of the CA-CFAR and with it the threshold α M̂. Ferry A may then be missed. In the OS-CFAR the 16 values are put in order, and one strong value moves the others by only one place. The 12th value hardly changes, so Ferry A can still be found.',
       },
       {
-        prompt: 'A developer runs 50,000 independent noise-only cells, observes zero false alarms, and reports "verified \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\)." Evaluate this statistical claim.',
-        answer: 'By the one-sided 95% rule of three, 0 events in \\(n = 50{,}000\\) independent trials only bounds \\(P_{\\mathrm{FA}} \\le \\frac{3}{50{,}000} = 6.0 \\times 10 ^{-5}\\), about 60 times the claimed limit. Demonstrating \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by brute-force counting requires at least ~3,000,000 independent zero-alarm opportunities.',
+        prompt: 'A developer tests 50,000 independent cells that hold only noise. There is no false alarm. The report says "verified \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\)". Is that right?',
+        answer: 'No. By the rule of three, no event in \\(n = 50{,}000\\) independent trials shows with 95% confidence only that \\(P_{\\mathrm{FA}} \\le \\frac{3}{50{,}000} = 6.0 \\times 10 ^{-5}\\). This is about 60 times the claimed limit. To show \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by counting alone, at least about 3,000,000 independent trials without a false alarm are needed.',
       },
     ],
     sources: [
@@ -1174,7 +1174,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
       'Dynamical motion models and process noise': 'lag-or-jitter',
       'Use the difference between a prediction and a reading': 'two-hills',
     },
-    labPrompt: 'Press Next scan several times and compare the prediction, the reading and the new estimate. The buoy turns back at 36 s. Lower Allowed change of motion to 0.02 m/s² and see the estimate run past the turn. Then raise it to 1.50 m/s² and see it follow every noisy reading.',
+    labPrompt: 'Press Next scan several times and compare the prediction, the reading and the new estimate. The buoy turns back at 36 s. Play on to 72 s. Then lower Allowed change of motion to 0.02 m/s² and see how the estimate ran past the turn. Last, raise it to 1.50 m/s² and see it follow every noisy reading.',
     concepts: [
       {
         title: 'Predict first, then correct with one reading',
@@ -1216,12 +1216,12 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
         answer: 'The gain is $K=9/(9+18)=1/3$, so $P^+=(1-K)P^-=(1-1/3)\\times9=6.0\\,\\mathrm{m^2}$.',
       },
       {
-        prompt: 'How do you diagnose a Kalman tracker whose reported covariance ellipses shrink to tiny circles while real maneuvering aircraft or vessels repeatedly break track?',
-        answer: 'Process noise Q is set too small for actual target accelerations (filter smugness/overconfidence): normalized innovations $\\nu ^{T} S ^{-1} \\nu$ grow far larger than their theoretical chi-square dimension mean, causing legitimate maneuver detections to fall outside validation gates.',
+        prompt: 'A Kalman filter reports an error that becomes very small. Yet it loses real aircraft or ships whenever they turn. What is wrong, and how can you see it?',
+        answer: 'The process noise Q is too small for the real changes of motion. The filter believes its prediction too much. Compare the differences $\\nu$ between prediction and reading with the scatter S that the filter expects. In a turn they are far larger than S allows, and $\\nu ^{T} S ^{-1} \\nu$ becomes very large. Good readings are then too far from the prediction to be accepted.',
       },
       {
-        prompt: 'Why cannot a single monostatic radar plot \\([R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\) initialize the full 3D velocity vector \\([v_{E} , v_{N} , v_{U}] ^{T}\\) without extra information?',
-        answer: 'Radial Doppler $v_{r}$ constrains only one scalar projection along the line of sight, leaving two orthogonal cross-range velocity components unobserved until multiple sequential scans, bistatic angles, or prior motion constraints supply bearing-rate observability.',
+        prompt: 'One reading from one radar gives \\([R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\). Why is it not enough to find the full velocity \\([v_{E} , v_{N} , v_{U}] ^{T}\\)?',
+        answer: 'The Doppler shift gives only the radial speed $v_{r}$, along the line from the radar to the object. The two parts of the velocity across this line stay unknown. Several scans, a second radar site or earlier knowledge of the motion can supply them.',
       },
     ],
     sources: [
@@ -1241,7 +1241,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
       'Global assignment, crossings, and null hypotheses': 'two-assignments',
       'Track lifecycle, coasting, and evaluation metrics': 'track-life',
     },
-    labPrompt: 'Track A chooses first and takes reading 1, so track B gets no reading. Switch to Lowest total and see both tracks get one. Then set Reading 1, east to 8 m and Reading 1, north to 15 m. The squared distance from A is 6.25.',
+    labPrompt: 'Track A chooses first and takes reading 1, so track B gets no reading. Switch to Lowest total and see both tracks get one. Then set Reading 1, north to 16 m. The reading is now 16.5 m from A, but the squared distance is only 3.56, because the gate is long from north to south.',
     concepts: [
       {
         title: 'Mahalanobis gating in measurement space',
@@ -1274,8 +1274,8 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
         answer: 'Yes. The squared distance of 6.25 is below 9.21. The covariance-aware gate allows a larger residual along the less certain direction.',
       },
       {
-        prompt: 'Two tracks A and B gate two detections \\(d _{1}\\) and \\(d _{2}\\) with squared Mahalanobis costs: A\\(\\to d _{1} = 1.2\\), A\\(\\to d _{2} = 2.5\\), \\(B \\to d _{1} = 2.0\\), \\(B \\to d _{2} = 7.5\\). Compare greedy assignment (matching Track A first) with global 1-to-1 minimum-cost assignment.',
-        answer: 'Greedy matching assigns A\\(\\to d _{1} (1.2)\\), forcing \\(B \\to d _{2} (7.5)\\) for a total cost of 8.7. Global 1-to-1 assignment chooses A\\(\\to d _{2} (2.5)\\) and \\(B \\to d _{1} (2.0)\\) for total cost 4.5—demonstrating how local greedy choices amplify errors when gates overlap, though crossing tracks can still swap IDs if kinematic cues match.',
+        prompt: 'Two tracks, A and B, can each use two readings, \\(d _{1}\\) and \\(d _{2}\\). The squared distances are A\\(\\to d _{1} = 1.2\\), A\\(\\to d _{2} = 2.5\\), \\(B \\to d _{1} = 2.0\\), \\(B \\to d _{2} = 7.5\\). Compare two methods: A chooses first, or the lowest total cost of all pairs is taken.',
+        answer: 'If A chooses first, it takes \\(d _{1} (1.2)\\). B is left with \\(d _{2} (7.5)\\), and the total is 8.7. The lowest total pairs A\\(\\to d _{2} (2.5)\\) and \\(B \\to d _{1} (2.0)\\), and the total is 4.5. The first good choice of one track can leave a poor one for the other. Even the lowest total can swap two tracks that cross, if both readings fit both tracks.',
       },
       {
         prompt: 'Why is immediate 1-of-1 track confirmation risky for an airport surface movement display?',
@@ -1305,7 +1305,7 @@ const advanced = [
       'Conditional radar cross section and dBsm': 'equal-sphere',
       'Coherent multi-scatterer addition and deep fades': 'two-parts-add',
     },
-    labPrompt: 'Press play and follow the two tips. Then compare pieces of 20 ms with pieces of 250 ms in the lower chart. Last, raise Viewing angle above the disc to 90° and see the Doppler shift disappear.',
+    labPrompt: 'Press play and follow the two tips. Then compare pieces of 20 ms with pieces of 250 ms in the lower chart. With 250 ms the line of the still hub becomes thin, but the moving tips smear, because the disc makes almost half a turn in one piece. Last, raise Viewing angle above the disc to 90° and see the Doppler shift disappear.',
     concepts: [
       {
         title: 'Conditional radar cross section and dBsm',
@@ -1332,7 +1332,7 @@ const advanced = [
         answer: '\\(10\\log_{10}(0.02\\,\\mathrm{m^2}/1\\,\\mathrm{m^2})=-16.99\\,\\mathrm{dBsm}\\).',
       },
       {
-        prompt: 'What is the radar cross section of a 25 m² ferry structure in dBsm?',
+        prompt: 'What is the radar cross section of a small boat with 25 m² in dBsm?',
         answer: '\\(10\\log_{10}(25\\,\\mathrm{m^2}/1\\,\\mathrm{m^2})=+13.98\\,\\mathrm{dBsm}\\).',
       },
       {
@@ -1352,8 +1352,8 @@ const advanced = [
         answer: 'The 32 ms window localizes fast changes in time but has about 31 Hz frequency spacing. The 250 ms window resolves lines about 4 Hz apart but averages rapid changes over a quarter second.',
       },
       {
-        prompt: 'Why does replacing aspect-varying multi-scatterer echoes with a single constant-mean RCS value in a simulator produce overly optimistic track-continuity predictions?',
-        answer: 'A constant-RCS proxy eliminates aspect-induced destructive nulls; in reality, multi-second scan-to-scan fades can drop an entire revisit below the detector threshold and force tracks to coast or break even when average SNR looks comfortable.',
+        prompt: 'A simulator gives a ship one constant radar cross section, equal to its average, instead of many reflecting parts. Why does it then predict that the ship is followed more steadily than in reality?',
+        answer: 'With a constant value, the simulated ship never fades. The echo of a real ship can nearly cancel at some angles, sometimes for several seconds. A whole scan can then stay below the threshold. The track has to continue without a reading or is lost, even if the average signal-to-noise ratio (SNR) looks high enough.',
       },
     ],
     sources: [
@@ -1401,15 +1401,15 @@ const advanced = [
       },
       {
         prompt: 'In an estuary, the sea-surface clutter-to-thermal-noise ratio is 26 dB. Why does a fixed threshold based only on thermal noise fail here?',
-        answer: 'The mean background is about 399 times the thermal noise level. Sea clutter can also have heavy tails and nonzero wave Doppler, so the tail exceedance rate can remain high even after a simple mean adjustment.',
+        answer: 'Clutter and noise together average about 399 times the noise alone (398 from clutter plus 1 from noise). The sea also gives very strong echoes more often than noise does, and its waves move. Many false alarms can remain even after the threshold is raised to fit the new average.',
       },
       {
-        prompt: 'What measurements beyond a single-cell power histogram are needed to certify a coastal clutter simulator for CFAR and tracker testing?',
-        answer: 'Validate range and azimuth spatial autocorrelation, slow-time Doppler power spectrum (wind/wave velocity spread), nonstationary land–sea boundary transitions, and extreme-tail exceedance rates across grazing angle and sea state.',
+        prompt: 'A simulator of sea and coast will be used to test a CFAR detector and a tracker. A histogram of single cells already matches real data. What else must be measured and compared?',
+        answer: 'Compare how much neighbouring cells resemble each other in range and in bearing. Compare how the echoes spread over speed, because wind and waves move the surface. Compare the change at the edge between land and sea. Compare how often the rare, very strong echoes occur, at different viewing angles and in different states of the sea.',
       },
       {
-        prompt: 'An avian-monitoring radar team splits 10,000 spectrogram frames from one Tuesday morning recording \\(\\frac{80}{20}\\) at random into training and test sets, reporting 95% bird-versus-rain accuracy. Critique the evaluation protocol.',
-        answer: 'Adjacent frames from the same morning share background clutter, wind profile, range, and receiver calibration—leaking session cues across the split. A defensible evaluation holds out independent days, sites, weather events, and SNR regimes, and checks reliability diagrams for probability calibration.',
+        prompt: 'A team that watches birds has 10,000 spectrogram pictures from one Tuesday morning. It splits them at random, 80% for training and 20% for testing, and reports that 95% of birds and rain are told apart correctly. What is wrong with this test?',
+        answer: 'Pictures from the same morning share the background, the wind, the distances and the settings of the receiver. The model can recognise the morning instead of the birds. A fair test keeps whole days, places and weather events apart, and includes weaker and stronger echoes. It also checks whether the model is right as often as it claims to be.',
       },
     ],
     sources: [

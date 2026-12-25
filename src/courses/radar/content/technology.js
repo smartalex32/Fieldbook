@@ -160,7 +160,8 @@ export const technology = [
           '\n\nA range–height indicator, or RHI, shows a vertical slice in one direction. It separates the two heights. It says nothing about echoes beside the slice.' +
           '\n\nThe parts of a picture may have been measured at different times, because the beam needs time to move. Look for the time of each scan.' },
       { title: 'Raster and angular displays', text: 'A radar measures in cells that are wider far away. A screen has equal square pixels. This is called a raster. The picture can therefore look finer and more regular than the measurement.' +
-          '\n\nSome displays use angles for both axes. One of them, the beta scan, shows height angle against distance for an approach to a runway.' +
+          '\n\nA C-scope uses angles for both axes: bearing across and height angle upwards. It does not show distance.' +
+          '\n\nA beta scan is used for approaches to a runway. It has two charts: height angle against distance, and bearing against distance.' +
           '\n\nA good display gives its units, its orientation and the age of the data. It also marks poor data. Keep three things apart: the spacing of the samples, the true resolution and the size of a pixel.' },
     ],
     questions: [
@@ -168,7 +169,7 @@ export const technology = [
       { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a height-view display separate them?', answer: 'Yes, if their height difference exceeds the vertical resolution.' },
       { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a range trace separate them?', answer: 'Their different heights give different slant ranges, so a sufficiently resolved range trace can distinguish the returns.' },
     ],
-    sources: [tutorial('Radartutorial · Radar indicators', '12.scopes/en/sc01.en.html')],
+    sources: [tutorial('Radartutorial · Radar indicators', '12.scopes/en/sc01.en.html'), { label: 'Wikipedia · Radar display', url: 'https://en.wikipedia.org/wiki/Radar_display' }],
   },
   {
     id: 'frequency-diversity',
@@ -334,7 +335,7 @@ export const technology = [
     title: 'Detection statistics & clutter boundaries',
     summary: 'See where a threshold model breaks when its training cells come from different environments.',
     lab: 'cfar',
-    labPrompt: 'Land begins at cell 50 and gives a false alarm there. Look at the marked neighbours on both sides. Choose Larger of two sides (GO). The false alarm goes, but the boat in cell 46 is now missed. Then try Smaller of two sides (SO).',
+    labPrompt: 'Land begins at cell 50 and gives a false alarm there. Look at the marked neighbours on both sides. Choose Larger of two sides (GO). The false alarm goes, but the boat in cell 46 is now missed. Then try Smaller of two sides (SO). The boat in cell 46 is found again, but now there are two false alarms.',
     intuition: 'To judge whether a house is tall, you compare it with its neighbours. At the edge of a village, half the neighbours are fields, and the comparison goes wrong.',
     figureAfter: 'CA, GO, SO, and OS',
     conceptFigures: {
