@@ -18,7 +18,7 @@ function SameReading() {
 }
 
 function PathTransmission() {
-  return <FigurePlot x={44} y={36} w={340} h={142} xDomain={[0, 60]} yDomain={[0, 1]} xTicks={[0, 10, 20, 40, 60]} yTicks={[0, 0.5, 1]} xLabel="Path length (m)" yLabel="Share that gets through">{(px, py) => <><Curve points={samples(d => directTransmission(0.02, d), 0, 60, 80)} px={px} py={py} tone={tone.light} />{[[10, '0.819'], [20, '0.670']].map(([d, text]) => <g key={d}><Guide d={`M${px(d)} ${py(0)}V${py(directTransmission(0.02, d))}`} color={tone.total} /><Dot x={px(d)} y={py(directTransmission(0.02, d))} color={tone.total} /><Mark x={px(d) + 10} y={py(directTransmission(0.02, d)) - 4} anchor="start" color={tone.total}>{text}</Mark></g>)}<Mark x={px(59)} y={py(0.6)} anchor="end">each extra 10 m passes 82%</Mark></>}</FigurePlot>;
+  return <FigurePlot x={44} y={36} w={340} h={142} xDomain={[0, 60]} yDomain={[0, 1]} xTicks={[0, 10, 20, 40, 60]} yTicks={[0, 0.5, 1]} xLabel="Path length (m)" yLabel="Share that gets through">{(px, py) => <><Curve points={samples(d => directTransmission(0.02, d), 0, 60, 80)} px={px} py={py} tone={tone.light} />{[[10, '0.819'], [20, '0.670']].map(([d, text]) => <g key={d}><Guide d={`M${px(d)} ${py(0)}V${py(directTransmission(0.02, d))}`} color={tone.total} /><Dot x={px(d)} y={py(directTransmission(0.02, d))} color={tone.total} /><Mark x={px(d) + 10} y={py(directTransmission(0.02, d)) - 4} anchor="start" color={tone.total}>{text}</Mark></g>)}<Mark x={px(59)} y={py(0.84)} anchor="end">each extra 10 m passes 82%</Mark></>}</FigurePlot>;
 }
 
 const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

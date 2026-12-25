@@ -15,7 +15,7 @@ test('electro-optical-infrared-engineering shifts the blackbody peak with temper
   await page.goto('/#course/electro-optical-infrared-engineering/thermal-spectra');
   const lab = page.getByRole('region', { name: 'Compare thermal spectra' });
   await expect(lab.getByText('9.66 µm', { exact: true })).toBeVisible();
-  await lab.getByRole('slider', { name: 'Source temperature (K)' }).press('End');
+  await lab.getByRole('slider', { name: 'Source temperature' }).press('End');
   await expect(lab.getByText('5.27 µm', { exact: true })).toBeVisible();
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(lab.getByText('9.66 µm', { exact: true })).toBeVisible();

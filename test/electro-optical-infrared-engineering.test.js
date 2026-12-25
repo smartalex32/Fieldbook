@@ -5,8 +5,9 @@ import katex from 'katex';
 import { courseHref, createCatalog } from '../src/catalog.js';
 import course from '../src/courses/electro-optical-infrared-engineering/course.js';
 import {
-  blackbodyBand, buildingBand, buildingPatches, circularPupilMtf, directTransmission,
-  exposureBudget, imageGrating, peakWavelengthM, planckRadiance, thermalRadiance, thinLens,
+  airyBrightness, blackbodyBand, buildingBand, buildingPatches, calibratedArray, circularPupilMtf, coneHalfAngle, coneIrradiance,
+  defocusedMarks, directTransmission, exposureBudget, fieldOfViewDeg, imageGrating, peakWavelengthM, pixelCharge, planckRadiance,
+  repeatedReadings, sunlitRadiance, surfaceLight, thermalRadiance, thinLens, totalRadiance,
 } from '../src/courses/electro-optical-infrared-engineering/labs/models.js';
 
 const catalog = createCatalog([course]);
@@ -161,4 +162,76 @@ test('exposure budget adds count variances and rejects clipped mean charge', () 
   assert.equal(exposureBudget({ ...options, exposureS: 0 }).snr, 0);
   assert.equal(exposureBudget({ ...options, fullWell: 509 }).snr, null);
   assert.equal(exposureBudget({ ...options, exposureS: 0.060 }).saturated, true);
+});
+
+test('band radiance adds up to the light over all wavelengths', () => {
+  for (const temperatureK of [250, 300, 550]) {
+    const edges = [1, 4, 8, 14, 40, 200, 2000].map(value => value * 1e-6);
+    const sum = edges.slice(1).reduce((total, hi, k) => total + blackbodyBand(edges[k], hi, temperatureK), 0);
+    near(sum / totalRadiance(temperatureK), 1, 0.001);
+  }
+  near(totalRadiance(300), 146.2, 0.05);
+  near(totalRadiance(600) / totalRadiance(300), 16, 1e-9);
+});
+
+test('a surface shares its light between reflected sunlight and its own emission', () => {
+  const surface = { temperatureK: 300, reflectance: 0.3, sunlit: true };
+  assert.ok(surfaceLight({ ...surface, wavelengthM: 0.86e-6 }).reflectedShare > 0.99);
+  assert.ok(surfaceLight({ ...surface, wavelengthM: 11e-6 }).reflectedShare < 0.01);
+  near(surfaceLight({ ...surface, wavelengthM: 4e-6 }).reflectedShare, 0.633, 0.001);
+  assert.equal(surfaceLight({ ...surface, wavelengthM: 11e-6, sunlit: false }).reflected, 0);
+  assert.equal(surfaceLight({ ...surface, wavelengthM: 11e-6, reflectance: 1 }).emitted, 0);
+  near(sunlitRadiance(1e-6, 0.6), 2 * sunlitRadiance(1e-6, 0.3), 1e-3);
+});
+
+test('cone, field of view and pixel charge reproduce the lesson examples', () => {
+  near(coneIrradiance(4, 0.020, 0), 0.080);
+  near(coneIrradiance(4, 0.020, 60), 0.040);
+  near(coneIrradiance(4, 0.020, 90), 0);
+  near(coneIrradiance(4, 0.020, 120), 0);
+  near(2 * Math.PI * (1 - Math.cos(coneHalfAngle(0.020))), 0.020);
+  near(fieldOfViewDeg(0.012, 0.024), 28.07, 0.01);
+  const pixel = pixelCharge({ irradiance: 0.010, pitchM: 5e-6, exposureS: 0.002, wavelengthM: 550e-9, efficiency: 0.60 });
+  near(pixel.photons, 1384.4, 0.1);
+  near(pixel.electrons, 0.60 * pixel.photons);
+  near(pixel.photons * pixel.photonJ, pixel.energyJ, 1e-28);
+});
+
+test('the Airy pattern has its dark ring at 1.22 and holds 84% of its light inside', () => {
+  assert.equal(airyBrightness(0), 1);
+  assert.ok(airyBrightness(1.2197) < 1e-8);
+  near(airyBrightness(1.635), 0.0175, 0.0001);
+  let inside = 0;
+  for (let r = 0.0005; r < 1.2197; r += 0.001) inside += airyBrightness(r) * 2 * Math.PI * r * 0.001;
+  // The light in the whole pattern is 4/π in these units.
+  near(inside / (4 / Math.PI), 0.838, 0.001);
+});
+
+test('defocus spreads the light of each mark without adding any', () => {
+  const card = { focalLengthM: 0.040, objectDistanceM: 0.200, sensorDistanceM: 0.050, spacingM: 0.040, cellM: 0.0001, columns: 400, rows: 400, markM: 0.004 };
+  const light = options => defocusedMarks({ ...card, ...options }).flat().reduce((sum, value) => sum + value, 0);
+  const sharp = light({ apertureM: 0.012 });
+  for (const focalLengthM of [0.030, 0.035, 0.045]) near(light({ apertureM: 0.012, focalLengthM }) / sharp, 1, 0.03);
+  assert.ok(defocusedMarks({ ...card, apertureM: 0.012 }).flat().every(value => value >= 0 && value <= 1));
+});
+
+test('two references recover every pixel until the offsets drift', () => {
+  const steady = calibratedArray();
+  near(steady.worst, 0, 1e-9);
+  const plain = steady.pixels.flat().filter(pixel => pixel.radiance === 40);
+  assert.ok(Math.max(...plain.map(pixel => pixel.raw)) - Math.min(...plain.map(pixel => pixel.raw)) > 40);
+  const errors = [10, 20, 30].map(driftDn => calibratedArray({ driftDn }).worst);
+  near(errors[1], 2 * errors[0], 1e-9);
+  near(errors[2], 3 * errors[0], 1e-9);
+});
+
+test('averaging shrinks the scatter and leaves the bias', () => {
+  const options = { biasK: 0.4, scatterK: 0.1 };
+  const all = repeatedReadings({ ...options, count: 50 });
+  near(all.residual, 0.4);
+  near(all.standardError, 0.1 / Math.sqrt(50));
+  const deviation = Math.sqrt(all.readings.reduce((sum, value) => sum + (value - all.average) ** 2, 0) / 49);
+  near(deviation, 0.1);
+  near(repeatedReadings({ ...options, biasK: 0, count: 50 }).residual, 0);
+  assert.deepEqual(repeatedReadings({ ...options, count: 3 }).readings, all.readings.slice(0, 3));
 });
