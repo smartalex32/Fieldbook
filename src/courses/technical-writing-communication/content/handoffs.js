@@ -9,7 +9,11 @@ export const handoffLessons = [
     intro: true,
     minutes: 5,
     prerequisites: ['audience-and-explanations'],
-    illustration: false,
+    intuition: 'You order a cake by phone and say, “Something nice for Saturday.” The baker needs more than that. How many people will eat it? At what time? Is there anything they must not eat?',
+    conceptFigures: {
+      'The teams have different questions': 'need-to-obligation',
+      'Keep the reasons for the design': ['hold-until-confirmed', 'choice-and-reason'],
+    },
     concepts: [
       {
         title: 'The teams have different questions',
@@ -17,7 +21,7 @@ export const handoffLessons = [
       },
       {
         title: 'Keep the reasons for the design',
-        text: 'A design document proposes how the system will meet the requirement, including alternatives and their trade-offs. A queue is a holding area for items waiting to be sent. Replay means sending stored readings again. The Parkline team can review a design that holds readings in a queue until the dashboard acknowledges them. Once the team makes a significant architectural choice, an architecture decision record, or ADR, captures the choice, why it was made and what follows from it.',
+        text: 'A design document proposes how the system will meet the requirement, including alternatives and their trade-offs. A queue is a holding area for items waiting to be sent. Replay means sending stored readings again.\n\nThe Parkline team can review a design that holds readings in a queue until the dashboard acknowledges them. Once the team makes a significant architectural choice, an architecture decision record, or ADR, captures the choice, why it was made and what follows from it.',
       },
     ],
     questions: [],
@@ -30,20 +34,25 @@ export const handoffLessons = [
     minutes: 13,
     prerequisites: ['engineering-handoffs'],
     markdown: true,
-    illustration: false,
     relevance: 'The handoff reading introduces the requirement and design document. For a fuller treatment of requirement quality, see [Writing measurable, verifiable requirements](#course/requirements-engineering/req-iso29148-gtwr-quality).',
+    intuition: '“Come early” means ten minutes to one person and an hour to another. “Be at the door by 8:45” means the same to everybody, and anyone with a watch can check it.',
+    figureAfter: 'Make two readers test the same thing',
+    conceptFigures: {
+      'Give the obligation an address': 'follow-the-id',
+      'Describe what the tester will observe': 'four-verdicts',
+    },
     concepts: [
       {
         title: 'Make two readers test the same thing',
-        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions. “Within 20 seconds (s)” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.',
+        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions.\n\n“Within 20 seconds (s)” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.',
       },
       {
         title: 'Give the obligation an address',
-        text: 'Give the requirement a stable ID so a design, a test and a result can point back to the same text. This is **traceability**, the ability to follow a claim or obligation to its source and downstream evidence. Record the rationale separately. When an operating limit is still unknown, name the owner and what must be resolved before committing to it. Keep the technical approach in the design when several solutions could satisfy the same need.',
+        text: 'Give the requirement a stable ID so a design, a test and a result can point back to the same text. This is **traceability**, the ability to follow a claim or obligation to its source and downstream evidence. Record the rationale separately.\n\nWhen an operating limit is still unknown, name the owner and what must be resolved before committing to it. Keep the technical approach in the design when several solutions could satisfy the same need.',
       },
       {
         title: 'Describe what the tester will observe',
-        text: 'Define a reference event and a matching method, along with how to handle missing evidence. A verifier wants to know whether each expected ID has an acknowledgement within the permitted interval. A product owner wants to know whether that behaviour meets the operational need. Those judgements can differ. A perfectly tested bench requirement can still leave a real workflow uncovered.',
+        text: 'Define a reference event and a matching method, along with how to handle missing evidence. A verifier wants to know whether each expected ID has an acknowledgement within the permitted interval.\n\nA product owner wants to know whether that behaviour meets the operational need. Those judgements can differ. A perfectly tested bench requirement can still leave a real workflow uncovered.',
       },
     ],
     examples: [{
@@ -63,6 +72,9 @@ Use the gateway restoration event as time zero and the dashboard service's recor
 
 The revised handoff lets a tester identify the denominator, meaning the four expected IDs that every verdict counts against, the two timing events and the verdict rule. It leaves design choices to the review.`,
     }],
+    lab: 'stop-the-clock',
+    labPrompt: 'The first wording passes this run. Change where the clock stops, and then change which readings are judged. Which wording is REC-01, and what does it say about the run?',
+    labModelNote: 'The service times are run B1. The sending times are invented for this lab.',
     questions: [
       {
         prompt: 'The gateway sent four IDs within 15 s of restoration. The dashboard acknowledged three IDs in that time. What does V-01 still require?',
@@ -82,7 +94,13 @@ The revised handoff lets a tester identify the denominator, meaning the four exp
     minutes: 14,
     prerequisites: ['requirements-handoff', 'constructive-review'],
     markdown: true,
+    intuition: 'Before you pay for a new kitchen, you look at the drawing. Moving a sink on paper takes a minute. Moving it after the pipes are in costs a week.',
     figureAfter: 'Draw the path that review depends on',
+    conceptFigures: {
+      'State what the review can change': 'inside-the-review',
+      'Compare alternatives on the same job': 'same-four-readings',
+      'Draw the path that review depends on': 'repeated-id',
+    },
     concepts: [
       {
         title: 'State what the review can change',
@@ -90,11 +108,11 @@ The revised handoff lets a tester identify the denominator, meaning the four exp
       },
       {
         title: 'Draw the path that review depends on',
-        text: 'The figure follows a reading ID from the station through the gateway and forward link to the dashboard service. In the candidate path, the gateway holds a local copy until a matching acknowledgement arrives. The service can record an acknowledgement and send it back. A missing return acknowledgement can cause another send, so reviewers need to ask how the service recognises a repeated ID.',
+        text: 'The figure follows a reading ID from the station through the gateway and forward link to the dashboard service. In the candidate path, the gateway holds a local copy until a matching acknowledgement arrives.\n\nThe service can record an acknowledgement and send it back. A missing return acknowledgement can cause another send, so reviewers need to ask how the service recognises a repeated ID.',
       },
       {
         title: 'Compare alternatives on the same job',
-        text: 'Use one workload and one criterion per comparison. A **trade-off** is a gain bought with a cost or consequence. Immediate upload uses little local storage and provides no replay path for missing readings in the current design. A local queue provides a replay path and needs retention, retry rules and handling of duplicate arrivals. State what evidence could overturn the recommendation, such as replay preventing new readings from arriving on time.',
+        text: 'Use one workload and one criterion per comparison. A **trade-off** is a gain bought with a cost or consequence. Immediate upload uses little local storage and provides no replay path for missing readings in the current design.\n\nA local queue provides a replay path and needs retention, retry rules and handling of duplicate arrivals. State what evidence could overturn the recommendation, such as replay preventing new readings from arriving on time.',
       },
     ],
     examples: [{
@@ -109,6 +127,9 @@ The revised handoff lets a tester identify the denominator, meaning the four exp
 
 This is a proposal with a precise review question. V-01 will supply evidence about the normal-load criterion. A separate mixed-load run can expose a risk and guide the next design review.`,
     }],
+    lab: 'share-the-link',
+    labPrompt: 'With outage readings first, read how long a new reading can wait. Switch to new readings first. What happens to the 20 s limit? Then look for traffic that suits both.',
+    labModelNote: 'A simple queue with a steady rhythm. It leaves out lost messages, repeated sends and the time a confirmation needs.',
     questions: [
       {
         prompt: 'What should a reviewer ask about removing a queued reading immediately after the first send?',
@@ -128,7 +149,11 @@ This is a proposal with a precise review question. V-01 will supply evidence abo
     minutes: 11,
     prerequisites: ['design-docs'],
     markdown: true,
-    illustration: false,
+    intuition: 'There is an odd little shelf behind a door in your new home. Nobody knows why it is there, so nobody dares to remove it. A short note from the person who built it would have settled the matter.',
+    figureAfter: 'Record a choice at a useful scale',
+    conceptFigures: {
+      'Tell a future reader when to reconsider': 'old-record-stays',
+    },
     concepts: [
       {
         title: 'Record a choice at a useful scale',

@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import writing from '../src/courses/technical-writing-communication/course.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+
+checkCoursePictures(writing);
 
 const base = '/#course/' + writing.id + '/';
 const labTitle = 'Parkline claim revision';
@@ -87,7 +90,8 @@ for (const width of [320, 1280]) {
         const figure = main.getByRole('img', { name: image });
         await expect(figure).toBeVisible();
         await expect(figure).toHaveAccessibleDescription(caption);
-        const open = main.getByRole('button', { name: 'Expand diagram' });
+        const open = main.locator('figure.static-illustration').filter({ has: page.getByRole('img', { name: image }) })
+          .getByRole('button', { name: 'Expand diagram' });
         await open.press('Enter');
         const dialog = main.getByRole('dialog');
         await expect(dialog).toBeVisible();
@@ -116,6 +120,8 @@ for (const width of [320, 1280]) {
         await expect.poll(() => zoom.evaluate(region => region.scrollLeft)).toBe(0);
         await page.keyboard.press('Escape');
         await expect(dialog).not.toBeVisible();
+        // The close event returns focus to the button a moment later and removes the enlarged drawing with it.
+        await expect(main.locator('.figure-dialog .figure-zoom')).toHaveCount(0);
         await expect(open).toBeFocused();
         const ledger = main.getByRole('region', { name: ledgerTitle });
         if (id === 'evidence-diagrams') {
@@ -233,7 +239,7 @@ for (const width of [320, 1280]) {
         await expect.poll(() => pageWidth(page)).toBe(width);
 
         await page.goto(base + 'design-docs');
-        await page.getByRole('button', { name: 'Expand diagram' }).tap();
+        await page.getByRole('button', { name: 'Expand diagram' }).first().tap();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
         await dialog.getByRole('button', { name: 'Close expanded diagram' }).tap();
