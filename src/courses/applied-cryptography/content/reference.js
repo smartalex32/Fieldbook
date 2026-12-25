@@ -14,6 +14,7 @@ export const glossary = [
   [['Bézout identity', 'Bézout’s identity'], 'An integer linear combination of two integers equal to their greatest common divisor.'],
   [['Modular inverse'], 'A residue whose product with the original value gives one modulo the modulus.'],
   [['Prime field', 'finite field', 'finite fields'], 'Finite arithmetic structure with addition, subtraction, multiplication and division by nonzero elements. Integer residues modulo a prime form a prime field.'],
+  [['Group', 'finite group', 'group element', 'group elements'], 'Set with one operation whose results stay in the set and whose steps can always be undone within the set. Its members are called elements.'],
   [['Discrete logarithm', 'discrete log'], 'Exponent that produces a given element from a specified generator in a finite group.'],
   [['Entropy', 'min-entropy'], 'Uncertainty under a distribution. Min-entropy is the negative base-two logarithm of the largest individual outcome probability.'],
   [['Cryptographically secure pseudorandom number generator', 'CSPRNG'], 'Generator of computationally unpredictable random-looking output from suitably seeded secret state.'],

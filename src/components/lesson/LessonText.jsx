@@ -1,10 +1,10 @@
 import React, { createContext, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { lessonTextParts } from './lesson-text-parts.js';
 
 const LessonEquation = lazy(() => import('./LessonEquation.jsx'));
 const GlossaryContext = createContext(null);
 export const EquationScopeContext = createContext(null);
-const mathPattern = /\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
 
 function makeGlossary(entries) {
   const names = new Map();
@@ -26,15 +26,15 @@ const emptyGlossary = makeGlossary([]);
 
 function DefinitionTooltip({ id, active, close }) {
   const tooltip = useRef(null);
-  const { trigger, entry, keyboard } = active;
+  const { trigger, entry } = active;
 
   useLayoutEffect(() => {
     const popup = tooltip.current;
     const viewport = window.visualViewport;
     const intentEvents = ['keydown', 'pointerdown', 'touchmove', 'wheel'];
-    let keepTriggerVisible = keyboard;
+    let keepTriggerVisible = true;
 
-    function stopTrackingFocus() {
+    function stopKeepingTriggerVisible() {
       keepTriggerVisible = false;
     }
 
@@ -63,8 +63,8 @@ function DefinitionTooltip({ id, active, close }) {
         || anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
     }
     function positionAfterLayout() {
-      // Lazy lesson content can move the focused term as its definition opens.
-      if (keepTriggerVisible && document.activeElement === trigger) {
+      // Drawings and labs that finish loading can push the term away from the reader.
+      if (keepTriggerVisible) {
         trigger.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }
       position();
@@ -77,16 +77,16 @@ function DefinitionTooltip({ id, active, close }) {
     window.addEventListener('scroll', position, true);
     viewport?.addEventListener('resize', position);
     viewport?.addEventListener('scroll', position);
-    for (const event of intentEvents) window.addEventListener(event, stopTrackingFocus, { passive: true, capture: true });
+    for (const event of intentEvents) window.addEventListener(event, stopKeepingTriggerVisible, { passive: true, capture: true });
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
       viewport?.removeEventListener('resize', position);
       viewport?.removeEventListener('scroll', position);
-      for (const event of intentEvents) window.removeEventListener(event, stopTrackingFocus, true);
+      for (const event of intentEvents) window.removeEventListener(event, stopKeepingTriggerVisible, true);
     };
-  }, [trigger, keyboard]);
+  }, [trigger]);
 
   useEffect(() => {
     function dismissOutside(event) {
@@ -155,7 +155,7 @@ export function useDefinitionTrigger() {
   function toggle(event, entry) {
     event.preventDefault();
     event.stopPropagation();
-    context.setActive(expanded ? null : { id, trigger: event.currentTarget, entry, keyboard: event.detail === 0 });
+    context.setActive(expanded ? null : { id, trigger: event.currentTarget, entry });
   }
   return {
     available: Boolean(context),
@@ -194,20 +194,22 @@ export function LessonText({ children, definitions = true }) {
   const context = useContext(GlossaryContext);
   const lookup = (definitions && context?.lookup) || emptyGlossary;
   return useMemo(() => {
-    const result = [];
-    let end = 0;
-    for (const match of children.matchAll(mathPattern)) {
-      addDefinitions(children.slice(end, match.index), lookup, result, end);
-      const displayMode = match[2] !== undefined;
-      result.push(
-        <Suspense key={'math-' + match.index} fallback={null}>
-          <LessonEquation math={match[1] ?? match[2]} displayMode={displayMode}
-            source={children} offset={match.index} interactive={definitions} />
-        </Suspense>,
-      );
-      end = match.index + match[0].length;
+    function render(parts) {
+      const result = [];
+      for (const { type, value, parts: inner, displayMode, offset } of parts) {
+        const key = type + '-' + offset;
+        if (type === 'text') addDefinitions(value, lookup, result, offset);
+        else if (type === 'code') result.push(<code key={key} className="lesson-code">{value}</code>);
+        else if (type === 'strong') result.push(<strong key={key}>{render(inner)}</strong>);
+        else result.push(
+          <Suspense key={key} fallback={null}>
+            <LessonEquation math={value} displayMode={displayMode}
+              source={children} offset={offset} interactive={definitions} />
+          </Suspense>,
+        );
+      }
+      return result;
     }
-    addDefinitions(children.slice(end), lookup, result, end);
-    return result;
+    return render(lessonTextParts(children));
   }, [children, definitions, lookup]);
 }

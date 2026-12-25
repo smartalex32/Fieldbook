@@ -26,6 +26,34 @@ function unit(id, title, lessons, assessment) {
   };
 }
 
+const collaborateLabs = () => import('./labs/CollaborateLabs.jsx');
+const deliverLabs = () => import('./labs/DeliverLabs.jsx');
+const assureLabs = () => import('./labs/AssureLabs.jsx');
+function lab(title, load, name) {
+  return { title, Component: lazy(async () => ({ default: (await load())[name] })) };
+}
+
+const labs = {
+  'install-release': lab('Install and release on different days', collaborateLabs, 'InstallReleaseLab'),
+  'combined-check': lab('Choose what the check really tests', collaborateLabs, 'CombinedCheckLab'),
+  'release-trigger': lab('Compare two ways to start an installation', collaborateLabs, 'ReleaseTriggerLab'),
+  pipeline: lab('Schedule the station pipeline', collaborateLabs, 'PipelineLab'),
+  dependency: lab('Check locked inputs and advisory currency', collaborateLabs, 'DependencyLab'),
+  'test-scope': lab('Find the smallest test that notices a fault', collaborateLabs, 'TestScopeLab'),
+  'keep-for-rollback': lab('Keep a release long enough', deliverLabs, 'RetentionLab'),
+  'image-platform': lab('Follow a tag to an image', deliverLabs, 'ImagePlatformLab'),
+  'deploy-queue': lab('Queue two installations', deliverLabs, 'DeployQueueLab'),
+  'credential-lifetime': lab('Choose how long a credential works', deliverLabs, 'CredentialLab'),
+  deployment: lab('Evaluate canary health and rollback', deliverLabs, 'DeploymentLab'),
+  reconcile: lab('Change a station that follows a record', deliverLabs, 'ReconcileLab'),
+  'scan-gate': lab('Read three reports behind green jobs', assureLabs, 'ScanGateLab'),
+  'advisory-match': lab('Find the stations that an advisory affects', assureLabs, 'AdvisoryLab'),
+  'admission-check': lab('Check the origin of candidate B', assureLabs, 'AdmissionLab'),
+  failure: lab('Trace the first failed boundary', assureLabs, 'FailureLab'),
+  'lead-time': lab('Find where the lead time goes', assureLabs, 'LeadTimeLab'),
+  'release-sample': lab('Examine the releases of a quarter', assureLabs, 'ReleaseSampleLab'),
+};
+
 export default {
   id: 'devsecops-ci-cd',
   title: 'DevSecOps & CI/CD',
@@ -79,12 +107,7 @@ export default {
   capstone,
   glossary,
   reference,
-  labs: {
-    pipeline: { title: 'Schedule the station pipeline', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.PipelineLab }))) },
-    dependency: { title: 'Check locked inputs and advisory currency', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.DependencyLab }))) },
-    deployment: { title: 'Evaluate canary health and rollback', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.DeploymentLab }))) },
-    failure: { title: 'Trace the first failed boundary', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.FailureLab }))) },
-  },
+  labs,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
 };

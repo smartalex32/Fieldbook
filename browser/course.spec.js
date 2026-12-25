@@ -145,6 +145,28 @@ test('keyboard keeps a definition visible when late content moves the focused te
   await expect(term).toBeFocused();
 });
 
+test('a clicked term keeps its definition when drawings finish loading above it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  let showDrawings;
+  const held = new Promise(resolve => { showDrawings = resolve; });
+  await page.route('**/courses/radar/figures/**', async route => { await held; await route.continue(); });
+  await page.goto('/#course/radar/what-is-radar');
+  const term = page.locator('.practice-question .definition-term').first();
+  await expect(page.locator('.experiment')).toBeVisible();
+  await term.click();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toBeVisible();
+  await expect(page.locator('.static-illustration')).toHaveCount(0);
+  showDrawings();
+  await expect(page.locator('.static-illustration svg').first()).toBeAttached();
+  await expect(page.locator('.lab-loading')).toHaveCount(0);
+  await expect(term).toBeInViewport();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.wheel(0, -4000);
+  await expect(term).not.toBeInViewport();
+  await expect(tooltip).toBeHidden();
+});
+
 test('key terms open definitions and equations render as readable math', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 750 });
   await page.goto('/#course/radar/what-is-radar');

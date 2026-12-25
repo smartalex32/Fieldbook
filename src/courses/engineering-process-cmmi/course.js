@@ -86,6 +86,8 @@ export default {
   },
   labs: {
     'turnaround-experiment': { title: 'Tarn turnaround experiment', Component: lazy(() => import('./labs/TurnaroundLab.jsx')) },
+    'release-match': { title: 'Tarn release match', Component: lazy(() => import('./labs/ReleaseLab.jsx')) },
+    'waiting-drift': { title: 'Tarn waiting time chart', Component: lazy(() => import('./labs/DriftLab.jsx')) },
     'release-evidence': { title: 'Tarn release evidence ledger', Component: lazy(() => import('./labs/EvidenceLab.jsx')) },
   },
   capstone,

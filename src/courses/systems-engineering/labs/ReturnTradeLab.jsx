@@ -1,50 +1,45 @@
 import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { outageTarget, rankReturnOptions } from './models.js';
+import { Bar, c, ChipToggle, ControlGroup, Drawing, FigurePlot, Guide, Key, Legend, Mark, PlotStage, ProjectLab, Slider, StagePair, Status, tone } from '../../../components/lab/ProjectLab.jsx';
+import { outageTarget, rankReturnOptions, returnOptions } from './models.js';
 
-const tones = { kiosk: color.lime, branch: color.teal };
-const atZero = rankReturnOptions(0).results;
-const atFull = rankReturnOptions(100).results;
+const look = { kiosk: { color: tone.need, dash: undefined }, branch: { color: tone.work, dash: '7 4' } };
+const surveyed = returnOptions.map(option => option.id === 'branch' ? { ...option, capacity: 119 } : option);
 
 export default function ReturnTradeLab() {
   const [recovery, setRecovery] = useState(50);
-  const { results, leaders } = rankReturnOptions(recovery);
-  const preference = leaders.map(id => results.find(option => option.id === id).name).join(' and ');
-
-  return (
-    <div className="extra-lab">
-      <div className="lab-controls">
-        <Slider name="Recovery weight" value={recovery} min={0} max={100}
-          format={value => value + '%'} onChange={setRecovery} />
-      </div>
-      <Axes label="Weighted scores for eligible return service concepts at recovery weights from zero to 100 percent"
-        xLabel="Recovery weight (%)" yLabel="Weighted score" xDomain={[0, 100]} yDomain={[0, 5]}
-        xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4, 5]} square>
-        {(x, y) => (
-          <>
-            <line x1={x(recovery)} x2={x(recovery)} y1={y(0)} y2={y(5)}
-              stroke="var(--muted)" strokeDasharray="4 4" />
-            {results.map(({ id, score }, index) => score === null ? null : (
-              <g key={id} stroke={tones[id]} strokeWidth="2">
-                <line x1={x(0)} x2={x(100)} y1={y(atZero[index].score)} y2={y(atFull[index].score)} />
-                <circle cx={x(recovery)} cy={y(score)} r="4" fill={tones[id]} />
-              </g>
-            ))}
-          </>
-        )}
-      </Axes>
-      <Legend items={results.filter(({ score }) => score !== null).map(({ id, name }) => [name, tones[id]])} />
-      <div aria-live="polite">
-        <Metrics items={[
-          ['Maintainability weight', (100 - recovery) + '%'],
-          ...results.map(({ name, capacity, score }) => [name,
-            score === null ? capacity + ' returns · screened out' : capacity + ' returns · ' + score.toFixed(2) + ' points']),
-          [leaders.length === 2 ? 'Tie' : 'Higher score', preference],
-        ]} />
-      </div>
-      <p className="lab-caption">Estimated capacity must reach {outageTarget} accepted returns during the specified catalogue outage.
-        Ratings stay fixed from 0 to 5. The lab ranks preferences for eligible options. Integrated evidence
-        is still needed to establish service performance.</p>
-    </div>
-  );
+  const [survey, setSurvey] = useState(false);
+  const options = survey ? surveyed : returnOptions;
+  const { results, leaders } = rankReturnOptions(recovery, outageTarget, options);
+  const ranked = results.filter(({ score }) => score !== null);
+  const names = leaders.map(id => results.find(option => option.id === id).name);
+  const [first, second] = [...ranked].sort((a, b) => b.score - a.score);
+  const result = ranked.length === 1 ? `${first.name} is the only design with enough room, so there is nothing to rank.`
+    : names.length === 2 ? `${names.join(' and ')} tie at ${first.score.toFixed(2)} points.`
+      : `${first.name} leads by ${(first.score - second.score).toFixed(2)} points at this weight.`;
+  return <ProjectLab result={result}
+    items={[['Maintainability weight', `${100 - recovery}%`], ...results.map(({ name, score }) => [name, score === null ? 'Not ranked' : `${score.toFixed(2)} points`])]}
+    caption="Capacities and ratings are example values. The ratings stay fixed. A design that is too small is never scored, however easy it is to run. The winner still needs an integrated test.">
+    <StagePair>
+      <PlotStage formula="First: is there enough room?">
+        <Drawing height={230} maxWidth={440} label={`Estimated outage capacity: ${results.map(({ name, capacity }) => `${name} ${capacity}`).join(', ')}. The requirement is ${outageTarget}.`}>{width => {
+          const at = index => width * (index + 0.5) / 3;
+          return <><path d={`M10 176H${width - 10}`} stroke={c.axis} strokeWidth="1.8" />
+            {results.map(({ id, name, capacity, score }, index) => <g key={id}><Bar x={at(index)} base={176} w={Math.min(60, width / 5)} h={capacity * 0.7} color={score === null ? tone.fault : tone.proof} text={capacity} name={name.split(' ')[0]} /><Status x={at(index)} y={211} is={score === null ? 'no' : 'yes'} /></g>)}
+            <Guide d={`M10 ${176 - outageTarget * 0.7}H${width - 10}`} color={tone.limit} width={2.4} /><Mark x={12} y={176 - outageTarget * 0.7 - 8} anchor="start" color={tone.limit}>needs 120</Mark></>;
+        }}</Drawing>
+      </PlotStage>
+      <PlotStage formula="Then: which do we prefer?" status={names.length === 2 ? 'tie' : first.name}>
+        <Drawing height={230} maxWidth={440} label={`Weighted scores against recovery weight. At ${recovery} percent: ${ranked.map(({ name, score }) => `${name} ${score.toFixed(2)}`).join(', ')}.`}>{width =>
+          <FigurePlot x={36} y={32} w={width - 58} h={148} xDomain={[-4, 100]} yDomain={[0, 5]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4, 5]} xLabel="recovery weight, %" yLabel="score">{(px, py) => <>
+            {ranked.map(({ id, recovery: r, maintenance: m, score }) => <g key={id}><path d={`M${px(0)} ${py(m)}L${px(100)} ${py(r)}`} stroke={look[id].color} strokeWidth="2.6" strokeDasharray={look[id].dash} /><circle cx={px(recovery)} cy={py(score)} r="5.5" fill={look[id].color} /></g>)}
+            <Guide d={`M${px(recovery)} ${py(0)}V${py(5)}`} color={c.ink} />
+          </>}</FigurePlot>}</Drawing>
+        <Key><Legend items={ranked.map(({ id, name }) => [name, look[id].color, look[id].dash ? 'dashed' : 'solid'])} /></Key>
+      </PlotStage>
+    </StagePair>
+    <ControlGroup title="Decision inputs">
+      <Slider name="Recovery weight" value={recovery} min={0} max={100} format={value => value + '%'} onChange={setRecovery} />
+      <ChipToggle label="A survey finds room for only 119 at the branch" checked={survey} onChange={setSurvey} />
+    </ControlGroup>
+  </ProjectLab>;
 }

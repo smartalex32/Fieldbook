@@ -39,6 +39,7 @@ export const glossary = [
   [['JSON Web Token', 'JWT'], 'A compact token format for claims whose interpretation and validation depend on the application profile.'],
   [['Proof Key for Code Exchange', 'PKCE'], 'An OAuth mechanism binding a code exchange to a secret held by the initiating client instance.'],
   [['Software bill of materials', 'SBOM'], 'An inventory of software components and their relationships.'],
+  [['Attestation', 'attestations'], 'A signed statement about an artifact, for example about how it was built.'],
   [['Provenance'], 'An attestation about the origin and production of an artifact.'],
   [['Static application security testing', 'SAST'], 'Analysis of code or its representation without running the application.'],
   [['Dynamic application security testing', 'DAST'], 'Security assessment through observations of a running application.'],

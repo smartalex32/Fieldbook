@@ -51,8 +51,10 @@ export default {
   },
   capstone,
   labs: {
+    'matrix-recode': { title: 'Alder risk matrix check', Component: lazy(() => import('./labs/MatrixLab.jsx')) },
     'decision-rollback': { title: 'Alder pre-shift inspection', Component: lazy(() => import('./labs/DecisionLab.jsx')) },
     'outage-sampling': { title: 'Alder outage rehearsal', Component: lazy(() => import('./labs/SamplingLab.jsx')) },
+    'fault-tree-shifts': { title: 'Alder fault tree', Component: lazy(() => import('./labs/FaultTreeLab.jsx')) },
     'mitigation-trade': { title: 'Alder pump mitigation review', Component: lazy(() => import('./labs/MitigationLab.jsx')) },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
