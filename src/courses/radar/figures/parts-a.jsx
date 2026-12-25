@@ -26,15 +26,18 @@ export function Guide({ d, color = c.muted, dash = '4 4', width = 1.6 }) {
   return <Wire d={d} tone={color} width={width} dash={dash} />;
 }
 
+/** Arrowhead that never takes up more than its share of a short arrow, so the arrow keeps its direction. */
+const headFor = ({ x1, y1, x2, y2 }, head, share) => Math.min(head, share * Math.hypot(x2 - x1, y2 - y1));
+
 /** Two-way arrow for a length or a spacing. */
 export function Span({ x1, y1, x2, y2, color = c.ink, width = 1.8, dashed }) {
-  return <Arrow x1={x1} y1={y1} x2={x2} y2={y2} color={color} width={width} dashed={dashed} head={7} doubleEnded />;
+  return <Arrow x1={x1} y1={y1} x2={x2} y2={y2} color={color} width={width} dashed={dashed} head={headFor({ x1, y1, x2, y2 }, 7, 0.45)} doubleEnded />;
 }
 
 /** Outgoing wave, always solid. */
-export const Sent = props => <Arrow color={tone.sent} width={2.6} {...props} />;
+export const Sent = props => <Arrow color={tone.sent} width={2.6} head={headFor(props, 7.5, 0.7)} {...props} />;
 /** Returning echo, always dashed. */
-export const Echo = props => <Arrow color={tone.echo} width={2.6} dashed="6 4" {...props} />;
+export const Echo = props => <Arrow color={tone.echo} width={2.6} dashed="6 4" head={headFor(props, 7.5, 0.7)} {...props} />;
 
 /** Sine wave drawn from x1 to x2 about the height y. */
 export function wavePath(x1, x2, y, amplitude, wavelength, phase = 0, envelope = () => 1) {

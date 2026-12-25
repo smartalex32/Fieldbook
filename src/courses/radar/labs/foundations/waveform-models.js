@@ -34,6 +34,10 @@ export const levelDb = (value, floor = -60) => Math.max(floor, 20 * Math.log10(M
 export function secondSeen(set) {
   const cell = METRES_PER_US / set.bandwidth; const step = cell / 40; let best = [-Infinity, 0]; let before = Infinity;
   for (let x = set.gap - cell / 2; x <= set.gap + cell / 2; x += step) { const v = levelDb(twoCompressed(x, set), -90); if (v > best[0]) best = [v, x]; }
+  // A side lobe of the first echo can also peak here, so the second echo must be the stronger of the two.
+  let lobe = 0;
+  for (let x = set.gap - cell / 2; x <= set.gap + cell / 2; x += step) lobe = Math.max(lobe, Math.abs(compressed(x / METRES_PER_US, set.pulse, set.bandwidth, set.tapered)));
+  if (levelDb(lobe, -90) >= -set.weaker) return false;
   if (best[1] <= set.gap - cell / 2 + step || best[1] >= set.gap + cell / 2 - step) return false;
   for (let x = Math.max(step, best[1] - 1.5 * cell); x < best[1]; x += step) before = Math.min(before, levelDb(twoCompressed(x, set), -90));
   return best[0] - before > 1 && Math.abs(best[0] + set.weaker) < 4;
@@ -45,18 +49,22 @@ export const SWEEP = 10;
 export function mismatchResponse(kind, delay, doppler) {
   const left = 1 - Math.abs(delay); if (left <= 0) return 0;
   if (kind !== 'code') { const product = { pulse: 0, up: SWEEP, down: -SWEEP }[kind]; return left * Math.abs(sinc((doppler + product * delay) * left)); }
-  const n = BARKER.length; const parts = 4; let re = 0; let im = 0; const total = n * parts;
-  for (let k = 0; k < total; k++) {
-    const t = (k + 0.5) / total; const s = t - delay; if (s < 0 || s >= 1) continue;
-    const v = BARKER[Math.floor(t * n)] * BARKER[Math.min(n - 1, Math.floor(s * n))];
-    re += v * Math.cos(2 * Math.PI * doppler * t); im += v * Math.sin(2 * Math.PI * doppler * t);
+  // The product of the code and its shifted copy is constant between phase changes, so each piece has an exact integral.
+  const n = BARKER.length; const whole = Math.floor(delay * n); const part = delay * n - whole; let re = 0; let im = 0;
+  const add = (from, to, sign) => { const long = (to - from) / n; const size = sign * long * sinc(doppler * long); const turn = Math.PI * doppler * (from + to) / n; re += size * Math.cos(turn); im += size * Math.sin(turn); };
+  for (let k = 0; k < n; k++) {
+    const before = BARKER[k - whole - 1]; const after = BARKER[k - whole];
+    if (before && part > 0) add(k, k + part, BARKER[k] * before);
+    if (after) add(k + part, k + 1, BARKER[k] * after);
   }
-  return Math.hypot(re, im) / total;
+  return Math.hypot(re, im);
 }
+/** Strongest match along one Doppler shift. `rivals` lists every peak within 2 per cent of it, so more than one means that no delay stands out. */
 export function strongestDelay(kind, doppler) {
-  let best = [-1, 0];
-  for (let k = -500; k <= 500; k++) { const v = mismatchResponse(kind, k / 500, doppler); if (v > best[0] + 1e-9 || (Math.abs(v - best[0]) < 1e-9 && Math.abs(k / 500) < Math.abs(best[1]))) best = [v, k / 500]; }
-  return { delay: best[1], level: best[0] };
+  const line = Array.from({ length: 1001 }, (_, k) => [k / 500 - 1, mismatchResponse(kind, k / 500 - 1, doppler)]);
+  const [delay, level] = line.reduce((best, point) => (point[1] > best[1] + 1e-9 || (Math.abs(point[1] - best[1]) < 1e-9 && Math.abs(point[0]) < Math.abs(best[0])) ? point : best));
+  const rivals = kind === 'up' || kind === 'down' ? [[delay, level]] : line.filter(([, v], k) => v >= 0.98 * level && v >= (line[k - 1]?.[1] ?? 0) - 1e-12 && v > (line[k + 1]?.[1] ?? 0) + 1e-12);
+  return { delay, level, rivals, clear: rivals.length < 2 };
 }
 
 /** Pulse-Doppler record of a boat and the ground in the same range cell. Closing speeds are positive. */
@@ -73,6 +81,18 @@ export function speedSpectrum(candidate, { speed, count, tapered, cancel, ground
   const [a, b] = dopplerResponse((speed - candidate) / blind, count, tapered); const [c, d] = dopplerResponse(-candidate / blind, count, tapered);
   const own = object ? cancel ? cancellerGain(speed) : 1 : 0; const back = !ground || cancel ? 0 : 10 ** (groundDb / 20);
   return levelDb(Math.hypot(own * a + back * c, own * b + back * d), -40);
+}
+
+/** Is the boat less than 3 dB above the ground echo within half a speed cell of the speed it is reported at? */
+export function boatHidden(set) {
+  const { bin, limit } = dopplerLimits(set.count); const at = foldSpeed(set.speed); const own = levelDb(set.cancel ? cancellerGain(set.speed) : 1, -40);
+  const near = Array.from({ length: 21 }, (_, k) => at + bin * (k / 20 - 0.5)).filter(v => Math.abs(v) <= limit);
+  return own < Math.max(...near.map(v => speedSpectrum(v, { ...set, object: false }))) + 3;
+}
+/** One row of the range and speed map. Four levels for each speed cell show the side lobes between the nulls, and both ends are included. */
+export function speedRow(set) {
+  const { limit } = dopplerLimits(set.count); const steps = 4 * set.count;
+  return Array.from({ length: steps + 1 }, (_, k) => { const v = limit * (2 * k / steps - 1); return [v, speedSpectrum(v, set)]; });
 }
 
 /** Pulsed radar that looks around in steps of one degree at a wavelength of 10 cm. */
@@ -95,9 +115,9 @@ export function extractPlots(cells, threshold, bridge) {
   return groups.map(list => { const total = list.reduce((s, k) => s + cells[k], 0); return { from: list[0], to: list.at(-1), centre: list.reduce((s, k) => s + k * cells[k], 0) / total, count: list.length }; });
 }
 
-/** Sweeps in MHz and µs. Sweeps start every 50 µs at a wavelength of 4 mm. */
+/** Sweeps in MHz and µs. Only the part of the sweep that overlaps with the echo gives a beat, so a late echo has a wider range cell. Sweeps start every 50 µs at a wavelength of 4 mm. */
 export function sweepBeat({ distance, bandwidth, duration, speed = 0 }) {
   const delay = distance / METRES_PER_US; const slope = bandwidth / duration;
   const turn = 360 * 2 * speed * 50e-6 / 0.004; const folded = wrappedDoppler(turn, 360);
-  return { delay, slope, beat: slope * delay, cell: METRES_PER_US / bandwidth, turn, folded, reported: folded / 360 * 0.004 / (2 * 50e-6), limit: 20 };
+  return { delay, slope, beat: slope * delay, cell: METRES_PER_US / bandwidth * duration / Math.max(1e-9, duration - delay), turn, folded, reported: folded / 360 * 0.004 / (2 * 50e-6), limit: 20 };
 }

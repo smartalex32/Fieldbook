@@ -24,7 +24,7 @@ const foundations = [
     intuition: 'Return to the reflector in the 300 m echo example. The display now gives you a sample number instead of a time. Use the clock and the trigger reference to turn that number back into a distance.',
     figureAfter: 'Resolution, bin spacing, and accuracy',
     lab: 'pulse',
-    labPrompt: 'Reduce Scatterer separation from 300 m until the two peaks merge, then shorten Pulse width to separate them again. Next raise Pulse repetition frequency to 1,300 Hz with Target range still at 120 km and see what range is reported.',
+    labPrompt: 'Reduce Scatterer separation from 300 m until the lab says the two reflectors are too close to separate. Then shorten Pulse width to separate them again. Next raise Pulse repetition frequency to 1,300 Hz with Target range still at 120 km and see what range is reported.',
     conceptFigures: {
       'Round-trip time of flight': 'slant-triangle',
       'From physical scene to reported marker': 'sample-clock',
@@ -108,7 +108,7 @@ const foundations = [
       },
       {
         prompt: 'An equipment brochure advertises 3 m range-bin spacing and concludes the sensor has 3 m range accuracy. Why is this engineering claim invalid?',
-        answer: 'Bin spacing only describes sample-clock interval along the delay axis. It does not bound uncalibrated trigger or cable-delay bias (which can easily shift all echoes by tens of meters), low-SNR estimation variance, or waveform bandwidth resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). Accuracy must be demonstrated against independent surveyed truth.',
+        answer: 'Bin spacing only says how finely the echo is recorded. It says nothing about an unmeasured delay in the trigger or a cable, which can easily shift every range by tens of metres. It says nothing about readings that scatter when the SNR is low, or about the resolution of the pulse, \\(\\Delta R \\approx \\frac{c \\tau_p}{2}\\). Accuracy must be shown by comparison with a range that was surveyed independently.',
       },
     ],
     sources: [
@@ -192,6 +192,10 @@ const foundations = [
       {
         prompt: 'A radar measures a surveyed tower at 1,500.0 m 400 times. It reports a mean of 1,503.0 m and a standard deviation of 4.0 m. Can a zero-noise synthetic delay test diagnose the tower\'s observed 3.0 m bias?',
         answer: 'No. The synthetic test can verify how the code converts delay to range through \\(R=c\\tau/2\\). The field bias requires separate evidence about the measurement chain, such as hardware timing or propagation conditions.',
+      },
+      {
+        prompt: 'A receiving antenna is turned by 60° from the electric field, so it receives one quarter of the power. What is this loss in decibels?',
+        answer: '\\(10\\log_{10}(0.25)=-6.02\\,\\mathrm{dB}\\), so the loss is 6.02 dB. In the same way, one ninth of the power is −9.54 dB and one eighty-first is −19.08 dB.',
       },
     ],
     sources: [
@@ -525,8 +529,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'No. The far-field distance is about 160 m for this dish and wavelength. A reflector at 50 m is in the radiating near field, where the test needs a correction for wavefront phase.',
       },
       {
-        prompt: 'An ideal linearly polarized test horn is rotated 60° relative to a linearly polarized receive feed. What is the polarization mismatch loss in dB?',
-        answer: 'Power coupling is \\(\\cos^2 60^\\circ = (0.5)^2 = 0.25\\), which corresponds to \\(10 \\log _{10} (0.25) = - 6.02\\,\\mathrm{dB}\\) (a 6.02 dB polarization loss).',
+        prompt: 'An ideal linearly polarized test horn is rotated 60° relative to a linearly polarized receive feed. What share of the power is received?',
+        answer: 'The received share is \\(\\cos^2 60^\\circ = (0.5)^2 = 0.25\\), so one quarter of the power is received. The other three quarters are lost because the two directions do not match.',
       },
       {
         prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the one-way electric field magnitude at the reflector change?',
@@ -534,11 +538,11 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the one-way power density at the reflector change?',
-        answer: 'Power density scales as \\(1/R^2\\), so it falls to \\(1/9\\) of the original value, about −9.54 dB.',
+        answer: 'Power density scales as \\(1/R^2\\), so it falls to \\(1/9\\) of the original value.',
       },
       {
         prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the received echo power change?',
-        answer: 'Point-target echo power scales as \\(1/R^4\\) because the wave travels out and back. It falls to \\(1/81\\) of the original power, about −19.08 dB.',
+        answer: 'Point-target echo power scales as \\(1/R^4\\) because the wave travels out and back. It falls to \\(1/81\\) of the original power.',
       },
     ],
     sources: [
@@ -684,7 +688,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         prompt: 'Why must a sequence of digitized radar pulses have a coherent oscillator phase reference?',
-        answer: 'A consistent phase reference preserves pulse-to-pulse phase changes for slow-time Doppler FFTs, moving-target indicator cancellation, and synthetic-aperture focusing.',
+        answer: 'Motion shows up as a small change of phase from pulse to pulse. If the oscillator\'s own phase wandered, the radar could not tell that change from motion. Later lessons use this phase to measure speed and to remove echoes that stand still.',
       },
     ],
     sources: [

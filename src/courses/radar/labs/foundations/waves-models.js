@@ -38,5 +38,11 @@ export function beamAtStorm({ elevation, width = 1, k, antenna, ridgeKm = 30, ri
   const sea = -Math.sqrt(2 * antenna / (k * EARTH_KM)) / DEG;
   const from = Math.max(low, clear, sea);
   const open = Math.max(0, Math.min(1, (high - from) / width));
-  return { low, high, from, open, centre: rayHeight(storm, elevation, k, antenna), lowest: Math.max(0, rayHeight(storm, from, k, antenna)), top: rayHeight(storm, high, k, antenna) };
+  return { low, high, from, sea, open, centre: rayHeight(storm, elevation, k, antenna), lowest: Math.max(0, rayHeight(storm, from, k, antenna)), top: rayHeight(storm, high, k, antenna) };
+}
+
+/** Blocked parts of a beam as [lower ray, upper ray, end]. Rays below the horizon end at the sea, the others are cut by the ridge. */
+export function beamShadows({ low, high, from, sea }, horizon) {
+  const ridge = Math.min(high, from);
+  return [low < sea && [low, Math.min(high, sea), horizon], ridge > Math.max(low, sea) + 1e-9 && [Math.max(low, sea), ridge, undefined]].filter(Boolean);
 }

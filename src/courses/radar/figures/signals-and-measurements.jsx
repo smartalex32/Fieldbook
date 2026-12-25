@@ -43,7 +43,7 @@ function BiasSpread() {
 function TwoWaySpread() {
   const beam = (x1, y1, x2, y2, h, color, dash) => <path d={`M${x1} ${y1}L${x2} ${y2 - h}M${x1} ${y1}L${x2} ${y2 + h}`} stroke={color} strokeWidth="1.8" strokeDasharray={dash} />;
   return <><Dish x={34} y={56} /><Mark x={12} y={20} anchor="start">out: spread over R²</Mark>{beam(48, 56, 340, 56, 34, tone.sent)}{[110, 180, 250, 320].map(x => <Line key={x} d={`M${x} ${56 - (x - 48) * 0.1164}V${56 + (x - 48) * 0.1164}`} color={tone.sent} width={6 - x / 70} />)}<circle cx="360" cy="56" r="8" fill={c.plot} stroke={tone.frame} strokeWidth="2.4" />
-    <Mark x={12} y={118} anchor="start">back: spread over R² again</Mark><Dish x={34} y={156} />{beam(352, 156, 60, 156, 34, tone.echo, '6 4')}{[290, 220, 150, 80].map(x => <Line key={x} d={`M${x} ${156 - (352 - x) * 0.1164}V${156 + (352 - x) * 0.1164}`} color={tone.echo} width={1.4 + x / 90} dash="6 3" />)}<circle cx="360" cy="156" r="8" fill={c.plot} stroke={tone.frame} strokeWidth="2.4" /><Mark x={200} y={212}>twice as far: 1/4 × 1/4 = 1/16 of the power</Mark></>;
+    <Mark x={12} y={118} anchor="start">back: spread over R² again</Mark><Dish x={34} y={156} />{beam(352, 156, 60, 156, 34, tone.echo, '6 4')}<g opacity=".5">{[290, 220, 150, 80].map(x => <Line key={x} d={`M${x} ${156 - (352 - x) * 0.1164}V${156 + (352 - x) * 0.1164}`} color={tone.echo} width={1.4 + x / 90} dash="6 3" />)}</g><circle cx="360" cy="156" r="8" fill={c.plot} stroke={tone.frame} strokeWidth="2.4" /><Mark x={200} y={212}>twice as far: 1/4 × 1/4 = 1/16 of the power</Mark></>;
 }
 
 function NoiseFloor() {
@@ -93,8 +93,8 @@ function LongerLooks() {
 
 function RadialPart() {
   const o = [40, 128]; const p = [250, 96]; const toward = [o[0] - p[0], o[1] - p[1]]; const len = Math.hypot(...toward); const u = toward.map(v => v / len); const v = [-86, -56]; const along = v[0] * u[0] + v[1] * u[1];
-  return <><Dish x={o[0]} y={o[1]} tilt={9} /><Guide d={`M${o.join(' ')}L${p.join(' ')}L388 75`} /><Arrow x1={p[0]} y1={p[1]} x2={p[0] + v[0]} y2={p[1] + v[1]} color={c.ink} width={2.8} /><Arrow x1={p[0]} y1={p[1]} x2={p[0] + u[0] * along} y2={p[1] + u[1] * along} color={tone.echo} width={3.4} /><Guide d={`M${p[0] + v[0]} ${p[1] + v[1]}L${p[0] + u[0] * along} ${p[1] + u[1] * along}`} color={c.ink} /><circle cx={p[0]} cy={p[1]} r="7" fill={c.plot} stroke={tone.frame} strokeWidth="2.6" />
-    <Mark x={156} y={32} anchor="end">velocity</Mark><Mark x={206} y={134}>toward the radar: measured</Mark><Mark x={262} y={52} anchor="start">across: not measured</Mark><Note x={200} y={166}>closing is positive, receding is negative</Note></>;
+  return <><Dish x={o[0]} y={o[1]} tilt={9} /><Guide d={`M${o.join(' ')}L${p.join(' ')}L388 75`} /><Arrow x1={p[0]} y1={p[1]} x2={p[0] + v[0]} y2={p[1] + v[1]} color={c.ink} width={2.8} /><Arrow x1={p[0]} y1={p[1]} x2={p[0] + u[0] * along} y2={p[1] + u[1] * along} color={tone.echo} width={3.4} /><Arrow x1={p[0] + u[0] * along} y1={p[1] + u[1] * along} x2={p[0] + v[0]} y2={p[1] + v[1]} color={c.ink} width={2} dashed="5 3" /><circle cx={p[0]} cy={p[1]} r="7" fill={c.plot} stroke={tone.frame} strokeWidth="2.6" />
+    <Mark x={164} y={30}>velocity</Mark><Mark x={206} y={134}>toward the radar: measured</Mark><Mark x={155} y={66} anchor="end">across:</Mark><Mark x={155} y={84} anchor="end">not measured</Mark><Note x={200} y={166}>closing is positive, receding is negative</Note></>;
 }
 
 function TwoClocks() {

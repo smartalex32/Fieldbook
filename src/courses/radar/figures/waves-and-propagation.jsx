@@ -15,12 +15,12 @@ function SnapshotStopwatch() {
 function WaveOrientation() {
   const arrows = (y, flat) => Array.from({ length: 13 }, (_, k) => { const x = 40 + k * 20; const v = Math.sin(k * Math.PI / 4); return Math.abs(v) > 0.1 && <Arrow key={k} x1={x} y1={y} x2={flat ? x + 13 * v : x} y2={flat ? y + 13 * v : y - 30 * v} color={tone.sent} width={2} head={6} />; });
   return <><Mark x={14} y={20} anchor="start">electric field up and down</Mark><Guide d="M20 66H318" />{arrows(66, false)}<Mark x={14} y={128} anchor="start">electric field side to side</Mark><Guide d="M20 164H318" />{arrows(164, true)}
-    <Sent x1={296} y1={66} x2={330} y2={66} /><Sent x1={306} y1={164} x2={330} y2={164} /><Line d="M356 38V94" color={tone.echo} width={5} /><Line d="M340 176L374 152" color={tone.echo} width={5} /><Mark x={356} y={118}>rod</Mark><Mark x={356} y={200}>rod</Mark><Note x={176} y={200}>each receiving rod matches its wave</Note></>;
+    <Sent x1={296} y1={66} x2={330} y2={66} /><Sent x1={306} y1={164} x2={330} y2={164} /><Line d="M356 38V94" color={tone.echo} width={5} /><Line d="M344 150L372 178" color={tone.echo} width={5} /><Mark x={356} y={118}>rod</Mark><Mark x={356} y={200}>rod</Mark><Note x={176} y={200}>each receiving rod matches its wave</Note></>;
 }
 
 function PathChangesEcho() {
   return <><Guide d="M8 164H392" dash="" color={tone.frame} /><Dish x={34} y={120} base={164} tilt={10} /><Fronts x={34} y={120} radii={[50, 80, 110, 140]} from={2} to={26} fade={0.65} /><RainCloud x={220} y={62} s={0.8} /><Buoy x={344} y={156} s={1.2} />
-    <Sent x1={60} y1={122} x2={320} y2={132} width={1.8} /><Echo x1={320} y1={142} x2={60} y2={132} width={1.8} /><Sent x1={236} y1={129} x2={270} y2={164} width={1.6} dashed="3 3" /><Mark x={104} y={42}>spreads out</Mark><Mark x={262} y={44} anchor="start">some absorbed</Mark><Mark x={272} y={184}>some redirected</Mark></>;
+    <Sent x1={60} y1={122} x2={320} y2={132} width={1.8} /><Echo x1={320} y1={142} x2={60} y2={132} width={1.8} /><Sent x1={58} y1={126} x2={150} y2={163} width={1.6} dashed="3 3" /><Sent x1={150} y1={163} x2={204} y2={141.3} width={1.6} dashed="3 3" /><Mark x={104} y={42}>spreads out</Mark><Mark x={262} y={44} anchor="start">some absorbed</Mark><Mark x={150} y={184}>some redirected</Mark></>;
 }
 
 function EarlyReflection() {
@@ -56,8 +56,9 @@ function PolarizationProjection() {
 
 function FarField() {
   const near = edgeError(1, 0.03, 5); const far = edgeError(1, 0.03, farFieldM(1, 0.03));
-  const front = (x, sag, y) => <path d={`M${x + sag} ${y - 38}Q${x - sag} ${y} ${x + sag} ${y + 38}`} fill="none" stroke={tone.sent} strokeWidth="2.4" />;
-  return <>{[[56, 'source at 5 m', 13, near], [154, 'source at 67 m', 1.2, far]].map(([y, name, sag, error]) => <g key={name}><Line d={`M292 ${y - 38}V${y + 38}`} width={6} color={c.ink} />{[0, 1, 2, 3].map(k => <React.Fragment key={k}>{front(170 + 34 * k, sag * (1 - 0.1 * k), y)}</React.Fragment>)}<Mark x={14} y={y - 4} anchor="start">{name}</Mark><Note x={14} y={y + 16} anchor="start">{sag > 5 ? 'curved crests' : 'almost flat'}</Note><Mark x={308} y={y - 4} anchor="start">edge late by</Mark><Mark x={308} y={y + 16} anchor="start">{`${error.toFixed(2)} λ`}</Mark></g>)}<Mark x={292} y={212}>1 m antenna, λ = 3 cm</Mark></>;
+  // Crests are 34 units apart, so the edge trails the middle by the labelled share of a wavelength.
+  const gap = 34; const front = (x, sag, y) => <path d={`M${x - sag} ${y - 38}Q${x + sag} ${y} ${x - sag} ${y + 38}`} fill="none" stroke={tone.sent} strokeWidth="2.4" />;
+  return <>{[[56, 'source at 5 m', near], [154, 'source at 67 m', far]].map(([y, name, error]) => <g key={name}><Line d={`M292 ${y - 38}V${y + 38}`} width={6} color={c.ink} />{[0, 1, 2, 3].map(k => <React.Fragment key={k}>{front(170 + gap * k, error * gap, y)}</React.Fragment>)}<Mark x={14} y={y - 4} anchor="start">{name}</Mark><Note x={14} y={y + 16} anchor="start">{error > 0.2 ? 'curved crests' : 'almost flat'}</Note><Mark x={308} y={y - 4} anchor="start">edge late by</Mark><Mark x={308} y={y + 16} anchor="start">{`${error.toFixed(2)} λ`}</Mark></g>)}<Mark x={292} y={212}>1 m antenna, λ = 3 cm</Mark></>;
 }
 
 function TwoPathScene() {
@@ -68,7 +69,7 @@ function TwoPathScene() {
 
 function TerrainMask() {
   return <><Land points={[[8, 160], [130, 160], [170, 116], [194, 66], [222, 120], [260, 160], [392, 160]]} base={176} /><Dish x={34} y={112} base={160} tilt={14} /><path d="M194 66L392 14V160H260L222 120Z" fill={tone.fault} fillOpacity=".1" /><Sent x1={56} y1={104} x2={386} y2={16} /><Sent x1={56} y1={112} x2={176} y2={108} />
-    <Fronts x={194} y={66} radii={[26, 44, 62]} from={-52} to={8} dash="3 4" fade={0.2} width={1.6} /><Mark x={246} y={28} anchor="end">passes over</Mark><Mark x={100} y={100}>blocked</Mark><Mark x={282} y={98} anchor="start">a little</Mark><Mark x={282} y={116} anchor="start">bends round</Mark><Mark x={330} y={150} color={tone.fault}>hidden zone</Mark></>;
+    <Fronts x={194} y={66} radii={[26, 44, 62]} from={-52} to={8} dash="3 4" fade={0.2} width={1.6} /><Mark x={246} y={28} anchor="end">passes over</Mark><Mark x={104} y={130}>blocked</Mark><Mark x={282} y={98} anchor="start">a little</Mark><Mark x={282} y={116} anchor="start">bends round</Mark><Mark x={330} y={150} color={tone.fault}>hidden zone</Mark></>;
 }
 
 function BendAndRain() {

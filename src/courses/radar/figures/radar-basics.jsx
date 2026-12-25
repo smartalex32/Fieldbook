@@ -46,7 +46,7 @@ function DropsScatter() {
 
 function SendReceiveMeasure() {
   return <><Mast x={122} y={62} base={96} s={1.1} tilt={6} /><RainCloud x={330} y={44} s={0.95} /><Sent x1={152} y1={46} x2={286} y2={34} /><Echo x1={286} y1={62} x2={152} y2={70} />
-    <Mark x={218} y={26}>out</Mark><Mark x={218} y={90}>echo</Mark><Chain y={132} h={48} gap={13} items={[['transmitter', tone.sent, 'makes'], ['receiver', tone.echo, 'strengthens'], ['processor', tone.echo, 'estimates'], ['display', tone.frame, 'shows']]} />
+    <Mark x={218} y={26}>out</Mark><Mark x={218} y={90}>echo</Mark><Chain y={132} h={48} w={85.25} items={[['transmitter', tone.sent, 'makes']]} /><Chain y={132} h={48} x={108.25} w={281.75} gap={13} items={[['receiver', tone.echo, 'strengthens'], ['processor', tone.echo, 'estimates'], ['display', tone.frame, 'shows']]} />
     <Sent x1={53} y1={130} x2={106} y2={92} width={2} /><Echo x1={132} y1={96} x2={152} y2={130} width={2} /></>;
 }
 
@@ -104,9 +104,9 @@ function SlantTriangle() {
 }
 
 function SampleClock() {
-  const x = n => 22 + n * 10.6; const level = n => (n >= 0 && n < 5 ? 0.95 : n >= 22 && n < 27 ? 0.5 : 0);
+  const x = n => 22 + n * 10.6; const long = 10; const level = n => (n >= 0 && n < long ? 0.95 : n >= 22 && n < 22 + long ? 0.5 : 0);
   const got = sampleRange({ sample: 22 });
-  return <><Line d={`M${x(0)} 104H${x(34)}`} />{Array.from({ length: 34 }, (_, n) => { const sent = n < 5; const h = 62 * level(n); const color = sent ? tone.sent : h ? tone.echo : tone.ground; return <g key={n}><path d={`M${x(n)} 104v${-h}`} stroke={color} strokeWidth="1.8" /><circle cx={x(n)} cy={104 - h} r="3.2" fill={sent || h ? color : c.plot} stroke={color} strokeWidth="1.5" /></g>; })}
+  return <><Line d={`M${x(0)} 104H${x(34)}`} />{Array.from({ length: 34 }, (_, n) => { const sent = n < long; const h = 62 * level(n); const color = sent ? tone.sent : h ? tone.echo : tone.ground; return <g key={n}><path d={`M${x(n)} 104v${-h}`} stroke={color} strokeWidth="1.8" /><circle cx={x(n)} cy={104 - h} r="3.2" fill={sent || h ? color : c.plot} stroke={color} strokeWidth="1.5" /></g>; })}
     <Mark x={x(0) - 8} y={32} anchor="start" color={tone.sent}>pulse from 0</Mark><Mark x={x(27)} y={60} color={tone.echo}>echo from 22</Mark>{[0, 10, 22, 32].map(n => <Mark key={n} x={x(n)} y={124} mono>{n}</Mark>)}<Note x={x(17)} y={142}>sample number, one every 0.1 µs</Note>
     <rect x={x(0)} y={156} width={x(2) - x(0)} height="16" fill={tone.fault} fillOpacity=".35" stroke={tone.fault} strokeWidth="1.6" /><rect x={x(2)} y={156} width={x(22) - x(2)} height="16" fill={tone.echo} fillOpacity=".2" stroke={tone.echo} strokeWidth="1.6" />
     <Mark x={x(12)} y={169}>{`${got.delay.toFixed(1)} µs of travel`}</Mark><Mark x={x(0) - 8} y={192} anchor="start" color={tone.fault}>0.2 µs inside the receiver</Mark><Mark x={390} y={169} anchor="end">{`${got.rangeM.toFixed(0)} m`}</Mark></>;
@@ -117,7 +117,7 @@ function WidthAndBins() {
   const plot = (model, y, title) => <FigurePlot x={30} y={y} w={356} h={64} xDomain={[-180, 480]} yDomain={[0, 2]} xTicks={y > 100 ? [0, 150, 300, 450] : []} xLabel={y > 100 ? 'Range from the first reflector (m)' : undefined}>{(px, py) => <>
     {Array.from({ length: 45 }, (_, k) => -180 + 15 * k).map(v => <path key={v} d={`M${px(v)} ${py(0)}v-5`} stroke={tone.frame} strokeWidth="1" />)}
     <path d={linePath(samples(model.power, -180, 480, 220), px, py)} fill={tone.echo} fillOpacity=".15" stroke={tone.echo} strokeWidth="2.6" /><Mark x={px(-172)} y={y + 4} anchor="start">{title}</Mark></>}</FigurePlot>;
-  return <>{plot(far, 22, '300 m apart: two bumps')}{plot(near, 122, '60 m apart: one bump')}<Mark x={386} y={104} anchor="end" color={c.muted}>small ticks: 15 m bins</Mark></>;
+  return <>{plot(far, 22, '300 m apart: two separate bumps')}{plot(near, 122, '60 m apart: too close to separate')}<Mark x={386} y={104} anchor="end" color={c.muted}>small ticks: 15 m bins</Mark></>;
 }
 
 function FoldedEcho() {

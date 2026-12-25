@@ -21,13 +21,13 @@ export function pulseTrain({ prf, rangeKm }) {
   return { interval, delay, missed, apparentDelay, apparentKm: rangeKmOf(apparentDelay * 1e3), unambiguousKm: rangeKmOf(interval * 1e3) };
 }
 
-/** Power of two equal, independent echoes after a filter matched to a rectangular pulse. Distances in metres. */
+/** Power of two equal, independent echoes after a filter matched to a rectangular pulse. They count as separate when the power midway falls to half of the peak. Distances in metres. */
 export function twoEchoes({ widthUs, separation }) {
   const resolution = pulseTiming(widthUs, 1).rangeResolutionMeters;
   const single = x => Math.max(0, 1 - Math.abs(x) / resolution) ** 2;
   const power = x => single(x) + single(x - separation);
-  const dip = 10 * Math.log10(power(0) / Math.max(1e-9, power(separation / 2)));
-  return { resolution, single, power, dip: Math.max(0, Math.min(99, dip)), separate: dip >= 3 };
+  const peak = power(0); const ratio = Math.min(1, power(separation / 2) / peak);
+  return { resolution, single, power, peak, ratio, separate: ratio <= 0.5 };
 }
 
 /** Sample number to range, after removing the delay inside the instrument. */

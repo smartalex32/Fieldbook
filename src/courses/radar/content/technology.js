@@ -23,7 +23,7 @@ export const technology = [
           '\n\nA dish of a given size makes a narrower beam when the wavelength is shorter. Two equal dishes at 3 GHz and 10 GHz therefore see different amounts of detail across the beam.' +
           '\n\nA short wavelength has costs too. Rain weakens it more, and small drops scatter it differently. A letter only names a range of frequencies. National rules decide which frequencies a radar may use and how.' },
     ],
-    questions: [{ prompt: 'What changes when the same aperture is used at twice the carrier frequency?', answer: 'Wavelength halves and the idealized beamwidth scales down by about a factor of two. Range resolution stays the same if occupied bandwidth stays the same.' }],
+    questions: [{ prompt: 'What changes when the same aperture is used at twice the carrier frequency?', answer: 'Wavelength halves and the idealized beamwidth scales down by about a factor of two. Range resolution stays the same if the pulse length stays the same.' }],
     sources: [tutorial('Radartutorial · Historical overview', '04.history/en/hi04.en.html'), tutorial('Radartutorial · Radar basics and band terminology', '01.basics/en/rb02.en.html')],
   },
   {
