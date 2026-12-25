@@ -159,6 +159,9 @@ test('following the delay keeps the whole echo and a phase error widens and lowe
   const fixedBin = recordResponse({ follow: false });
   assert.ok(fixedBin.collected > 0.4 && fixedBin.collected < 0.7);
   near(top(fixedBin), fixedBin.collected);
+  // The lab draws every fourth pulse, and its spoken label counts the arrows left when one bin is read.
+  const arrows = record => record.pulses.filter((_, k) => k % 4 === 0).map(({ strength }) => strength > 0.05);
+  assert.deepEqual([arrows(best), arrows(fixedBin)].map(list => [list.length, list.filter(Boolean).length]), [[9, 9], [9, 5]]);
   const wrong = recordResponse({ phaseErrorDeg: 180 });
   assert.ok(top(wrong) < 0.8);
   assert.ok(halfPowerWidth(wrong.response) > halfPowerWidth(best.response));

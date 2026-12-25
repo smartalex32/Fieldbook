@@ -3,8 +3,9 @@ import { cavityProfile, cavityTransmission, modeSumPower, roundTrips } from './m
 import { Bar, c, ChipToggle, ControlGroup, Curve, Dot, Drawing, FigurePlot, Guide, Key, Lab, Legend, Line, Mark, Metrics, Mirror, PlotStage, samples, show, showIn, Slider, Span, spread, StagePair, tone, Wave } from './LabParts.jsx';
 
 const lastTrip = 60;
-// The bars show two decimals, so a change they cannot show counts as steady.
-const steadyWithin = 0.005;
+// A change below 0.3% a trip counts as steady. It is wide enough for a power that has almost settled,
+// and narrow enough that the weakest gain above threshold still reads as growth from the first trip.
+const steadyWithin = 0.003;
 
 export function TripsLab() {
   const [gain, setGain] = useState(1.25);
@@ -70,7 +71,7 @@ export function PulsesLab() {
 
   return <Lab caption="Each row in the first drawing is one cavity mode, and each has a slightly higher frequency than the one below it. Real modes have millions of cycles in each round trip, so only the small differences are drawn. The second plot adds the waves and squares the sum.">
     <StagePair>
-      <PlotStage formula="The separate modes" status={count === 1 ? 'one mode' : locked ? 'crests line up' : onlyMoved ? 'crests line up at another time' : 'crests do not line up'}><Drawing height={290} maxWidth={440} label={`${count} modes with evenly spaced frequencies. ${count === 1 ? '' : locked ? 'Their crests line up once each round trip.' : onlyMoved ? 'Their crests line up once each round trip, at another time.' : 'Their crests never all line up.'}`}>{width => { const [a, b] = [22, width - 22]; const step = 220 / count; const at = t => a + (b - a) * (t + 0.5) / 2; return <>
+      <PlotStage formula="The separate modes" status={count === 1 ? 'one mode' : locked ? 'crests line up' : onlyMoved ? 'in step at another time' : 'crests do not line up'}><Drawing height={290} maxWidth={440} label={`${count} modes with evenly spaced frequencies. ${count === 1 ? '' : locked ? 'Their crests line up once each round trip.' : onlyMoved ? 'They come into step once each round trip, at another time.' : 'Their crests never all line up.'}`}>{width => { const [a, b] = [22, width - 22]; const step = 220 / count; const at = t => a + (b - a) * (t + 0.5) / 2; return <>
         {count > 1 && locked && [0, 1].map(t => <rect key={t} x={at(t) - 9} y={16} width="18" height="226" fill={tone.total} fillOpacity=".22" />)}{Array.from({ length: count }, (_, k) => { const y = 238 - step * (k + 0.5); const cycles = 2 * (k + 2); return <Wave key={k} x1={a} x2={b} y={y} a={Math.min(22, step * 0.42)} cycles={cycles} count={cycles * 20} phase={Math.PI / 2 - Math.PI * cycles / 2 + 2 * Math.PI * (phases[k] ?? 0)} color={k % 2 ? tone.second : tone.light} width={1.8} />; })}<Mark x={at(0)} y={266} mono>0</Mark><Mark x={at(1)} y={266} mono>1</Mark><Mark x={width / 2} y={284}>Time (round trips)</Mark></>; }}</Drawing>{count > 1 && locked && <Key><Legend items={[['every mode at a crest', tone.total, 'band']]} /></Key>}</PlotStage>
       <PlotStage formula="Power of all the modes together" status={`peak ${show(peak, 1)} times the average`} statusLive><Drawing height={290} maxWidth={440} label={`Power against time, compared with the average. The highest point is ${show(peak, 1)} times the average.`}>{width => <FigurePlot x={42} y={36} w={width - 60} h={202} xDomain={[-0.5, 1.5]} yDomain={[0, 16]} xTicks={[[-0.5, '−0.5'], 0, 0.5, 1]} yTicks={[1, 5, 10, 15]} xLabel="Time (round trips)" yLabel="Power ÷ average power">{(px, py) => <><Curve points={curve} px={px} py={py} tone={tone.total} width={2.6} /><Guide d={`M${px(-0.5)} ${py(1)}H${px(1.5)}`} color={tone.limit} dash="8 4" width={2.2} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['power', tone.total], ['average', tone.limit, 'dashed']]} /></Key></PlotStage>
     </StagePair>

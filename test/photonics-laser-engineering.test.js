@@ -264,8 +264,12 @@ test('the laser lab settles where its prompt says, and light at threshold barely
   const { powers, settled } = roundTrips(1.6, .75, 60);
   near(powers.at(-1) / settled, 1, .02);
   const step = 1 + .6 / (1 + powers.at(-1));
-  near(step * .75, 1, .005);
-  near((1 + .25 / 1.01) * .8, 1, .005);
+  // The lab calls a change below 0.3% a trip steady.
+  near(step * .75, 1, .003);
+  near((1 + .25 / 1.01) * .8, 1, .003);
+  // The weakest gain above threshold must still read as growth, at the start and at the last trip.
+  const weak = roundTrips(1.55, .65, 60).powers;
+  for (const power of [weak[0], weak.at(-1)]) assert.ok((1 + .55 / (1 + power)) * .65 > 1.003);
 });
 
 test('the ring stores most when the coupler passes what the loop loses, and energy is conserved', () => {
