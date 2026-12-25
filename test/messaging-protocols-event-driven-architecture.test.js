@@ -5,10 +5,11 @@ import { catalog } from '../src/courses.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import manifest from '../src/courses/messaging-protocols-event-driven-architecture/course.js';
 import {
-  assignRange, backpressureHistory, capabilityTable, catchUpTime, deliveryContracts,
-  deliveryFailures, deliveryTrace, hashKey, matchAmqpTopic, matchMqtt, matchNats, partitionScenario,
-  rankProtocols, recoveryPlan, replayPositions, routeMessage, schemaVerdict, timeToSaturation,
-  windowThroughput,
+  assignRange, backpressureHistory, batchPlan, calibrationAt, calibrationEvents, capabilityTable, catchUpTime, coapExchange,
+  compareLevels, deliveryContracts, deliveryFailures, deliveryTrace, fanoutHistory, hashKey, matchAmqpTopic, matchMqtt, matchNats,
+  outboxHistory, partitionScenario, poisonHistory, poisonQueue, projectionPlan, rankProtocols, recoveryPlan, repairPlan, replayPositions,
+  resumePlan, routeMessage, routingModels, rollouts, schemaChanges, schemaFormats, schemaReads, schemaVerdict, timeToSaturation, versionHistory,
+  windowReadings, windowRun, windowThroughput,
 } from '../src/courses/messaging-protocols-event-driven-architecture/labs/models.js';
 
 test('the course implements the planned sequence, preparation, practice and reviews', () => {
@@ -50,7 +51,7 @@ test('the course implements the planned sequence, preparation, practice and revi
       assert.ok(lesson.sources.every(({ label, url }) => label.trim() && new URL(url).protocol === 'https:'));
     }
   }
-  assert.equal(figureIds.length, 9);
+  assert.equal(figureIds.length, 47);
   assert.deepEqual(labIds.sort(), Object.keys(course.labs).sort());
   assert.equal(course.capstone.questions.length, 4);
   assert.equal(course.capstone.criteria.length, 5);
@@ -224,4 +225,127 @@ test('schema and protocol decisions consider exact rollout and capability scope'
   assert.equal(rankProtocols(['browser', 'fanout'], 'browser')[0].name, 'WebSocket');
   assert.equal(capabilityTable().length, 15);
   assert.equal(rankProtocols([]).every(candidate => candidate.max === 0 && !candidate.disqualified), true);
+});
+
+test('every reading reaches each independent receiver and exactly one worker of the shared queue', () => {
+  for (const workers of [1, 2, 3, 4]) {
+    for (const archiveShares of [false, true]) {
+      const { receivers, messages } = fanoutHistory({ published: 6, workers, archiveShares });
+      const received = name => receivers.find(receiver => receiver.name === name).received;
+      assert.deepEqual(received('Forecast'), [1, 2, 3, 4, 5, 6]);
+      const shared = receivers.filter(receiver => receiver.shares).flatMap(receiver => receiver.received);
+      assert.deepEqual(shared.sort(), [1, 2, 3, 4, 5, 6]);
+      assert.equal(received('Archive').length < 6, archiveShares);
+      assert.ok(messages.every(message => message.receivers.length === (archiveShares ? 2 : 3)));
+    }
+  }
+});
+
+test('the level comparison agrees with each routing matcher', () => {
+  const matchers = { mqtt: matchMqtt, nats: matchNats };
+  for (const [model, matches] of Object.entries(matchers)) {
+    const separator = model === 'mqtt' ? '/' : '.';
+    const rest = model === 'mqtt' ? '#' : '>';
+    const one = model === 'mqtt' ? '+' : '*';
+    for (const topic of [['bay'], ['bay', 'station-07', 'alert', 'flood'], ['bay', 'station-07', 'tide', 'level'], ['system', 'heartbeat']]) {
+      for (const pattern of [['bay', rest], ['bay', one, 'alert', rest], ['bay', one, 'tide', 'level'], ['system', rest], ['bay', one]]) {
+        const [filter, route] = [pattern.join(separator), topic.join(separator)];
+        assert.equal(compareLevels(model, filter, route).matches, matches(filter, route), `${model} ${filter} ${route}`);
+      }
+    }
+  }
+  assert.ok(Object.keys(routingModels).includes('amqp'));
+});
+
+test('a message that never succeeds blocks its queue until a limit moves it aside', () => {
+  for (let limit = 0; limit <= 5; limit += 1) {
+    for (const frame of poisonHistory({ limit })) {
+      assert.deepEqual([...frame.queue, ...frame.saved, ...frame.dead].sort(), poisonQueue, 'every message is in one place');
+    }
+  }
+  const blocked = poisonHistory({ limit: 0 }).at(-1);
+  assert.deepEqual(blocked.saved, ['E18', 'E19']);
+  const limited = poisonHistory({ limit: 3 }).at(-1);
+  assert.deepEqual([limited.saved.length, limited.dead, limited.queue.length], [5, ['E20'], 0]);
+});
+
+test('the three display rules treat a late version differently', () => {
+  assert.deepEqual(versionHistory('any').at(-1).shown, [41, 43, 42, 43]);
+  assert.deepEqual(versionHistory('higher').at(-1).shown, [41, 43]);
+  const gap = versionHistory('gap');
+  assert.deepEqual(gap[2].held, [43]);
+  assert.deepEqual(gap.at(-1).shown, [41, 42, 43]);
+});
+
+test('a repair, a batch and a resumed stream account for every record', () => {
+  for (let start = 1000; start <= 1590; start += 10) {
+    for (let retained = 100; retained <= 600; retained += 50) {
+      const plan = repairPlan({ start, retained });
+      assert.equal(plan.repaired + plan.expired + plan.skipped, plan.total);
+    }
+  }
+  assert.deepEqual([repairPlan({ start: 1300, retained: 400 }).repaired, repairPlan({ start: 1300, retained: 200 }).expired], [201, 100]);
+  const batch = batchPlan({ batch: 10, lingerMs: 500, copies: 1 });
+  assert.deepEqual([batch.bytesEach, batch.oldestWaitMs], [204, 75]);
+  assert.equal(batchPlan({ batch: 10, lingerMs: 500, copies: 3 }).bitRate, 3 * batch.bitRate);
+  assert.equal(batchPlan({ batch: 50, lingerMs: 0, copies: 1 }).size, 1);
+  for (let away = 0; away <= 90; away += 1) {
+    const plan = resumePlan({ away, kept: 40 });
+    assert.equal(plan.replay, away <= 40);
+    assert.equal(plan.replay ? plan.sent : plan.gone + 40, away);
+  }
+});
+
+test('a sleeping receiver hears the first copy sent after it wakes', () => {
+  assert.deepEqual(coapExchange({ initial: 2, wakesAt: 40 }).sends, [0, 2, 6, 14, 30]);
+  assert.equal(coapExchange({ initial: 2, wakesAt: 40 }).acknowledgedAt, null);
+  assert.equal(coapExchange({ initial: 2, wakesAt: 40 }).giveUpAt, 62);
+  assert.equal(coapExchange({ initial: 3, wakesAt: 40 }).heard, 4);
+  assert.equal(coapExchange({ initial: 2, wakesAt: 10 }).heard, 3);
+  assert.equal(coapExchange({ initial: 2, wakesAt: 0 }).heard, 0);
+});
+
+test('field-by-field reading agrees with the verdict for every schema change', () => {
+  for (const format of Object.keys(schemaFormats)) {
+    for (const change of Object.keys(schemaChanges)) {
+      const reads = schemaReads(format, change);
+      const verdict = schemaVerdict(format, change, Object.keys(rollouts)[2]);
+      for (const direction of ['backward', 'forward']) {
+        const works = reads[direction].every(([, , , state]) => ['read', 'default'].includes(state));
+        assert.equal(works, verdict[direction] === true, `${format} ${change} ${direction}`);
+      }
+    }
+  }
+});
+
+test('the outbox prevents a missing event and the inbox prevents a repeated effect', () => {
+  const effects = (design, crash) => outboxHistory({ design, crash }).effects.length;
+  assert.deepEqual(['none', 'saved', 'published'].map(crash => effects('direct', crash)), [1, 0, 1]);
+  assert.deepEqual(['none', 'saved', 'published'].map(crash => effects('outbox', crash)), [1, 1, 2]);
+  assert.deepEqual(['none', 'saved', 'published'].map(crash => effects('inbox', crash)), [1, 1, 1]);
+});
+
+test('a snapshot gives the same state as a full replay and a late view can differ', () => {
+  for (let version = 1; version <= calibrationEvents.length; version += 1) {
+    const [quick, full] = [true, false].map(useSnapshot => projectionPlan({ version, behind: 0, useSnapshot }));
+    assert.equal(quick.write.correction, full.write.correction);
+    assert.equal(full.write.replayed, version);
+  }
+  const late = projectionPlan({ version: 12, behind: 2 });
+  assert.deepEqual([late.write.correction, late.write.replayed, late.view.correction], [null, 2, 0.02]);
+  assert.equal(calibrationAt(0).correction, null);
+});
+
+test('a watermark that waits longer sends one complete result', () => {
+  const early = windowRun({ lag: 0, allowed: 5 });
+  assert.deepEqual(early.results.map(({ at, mean }) => [at, Number(mean.toFixed(3))]), [[12, 1.5], [15, 1.6]]);
+  const patient = windowRun({ lag: 3, allowed: 5 });
+  assert.deepEqual(patient.results.map(({ at, mean }) => [at, Number(mean.toFixed(3))]), [[16.5, 1.6]]);
+  assert.equal(windowRun({ lag: 0, allowed: 0 }).dropped, 1);
+  for (let lag = 0; lag <= 10; lag += 1) {
+    for (let allowed = 0; allowed <= 10; allowed += 1) {
+      const run = windowRun({ lag, allowed });
+      assert.equal(run.rows.filter(row => row.kept).length + run.dropped, windowReadings.filter(({ event }) => event <= 10).length);
+    }
+  }
 });

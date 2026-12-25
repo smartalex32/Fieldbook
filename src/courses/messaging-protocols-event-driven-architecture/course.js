@@ -6,16 +6,30 @@ import { brokers, devices, web } from './content/protocols.js';
 import { eq, glossary, reference } from './content/reference.js';
 import { channels, interactions } from './content/routing.js';
 
-const MessagingLab = lazy(() => import('./labs/MessagingLab.jsx'));
-const labs = Object.fromEntries(Object.entries({
-  routing: 'Trace topic deliveries',
-  delivery: 'Step through a failed delivery',
-  partitions: 'Assign partitions to a consumer group',
-  backpressure: 'Compare backpressure and replay policies',
-  recovery: 'Recover from a coastal outage',
-  schema: 'Test a schema change',
-  selection: 'Compare protocols for one hop',
-}).map(([id, title]) => [id, { title, Component: MessagingLab }]));
+const files = {
+  routing: () => import('./labs/RoutingLabs.jsx'), delivery: () => import('./labs/DeliveryLabs.jsx'), flow: () => import('./labs/FlowLabs.jsx'),
+  protocols: () => import('./labs/ProtocolLabs.jsx'), architecture: () => import('./labs/ArchitectureLabs.jsx'),
+};
+const lab = (title, file, name) => ({ title, Component: lazy(() => files[file]().then(module => ({ default: module[name] }))) });
+const labs = {
+  fanout: lab('Publish to several receivers', 'routing', 'FanoutLab'),
+  routing: lab('Trace topic deliveries', 'routing', 'RoutingLab'),
+  delivery: lab('Step through a failed delivery', 'delivery', 'DeliveryLab'),
+  poison: lab('Remove a message that never succeeds', 'delivery', 'PoisonLab'),
+  versions: lab('Let versions arrive out of order', 'delivery', 'VersionLab'),
+  partitions: lab('Assign partitions to a consumer group', 'routing', 'PartitionLab'),
+  replay: lab('Repair part of a log', 'flow', 'ReplayLab'),
+  backpressure: lab('Compare backpressure and replay policies', 'flow', 'BackpressureLab'),
+  batching: lab('Choose a batch size', 'flow', 'BatchLab'),
+  recovery: lab('Recover from a coastal outage', 'flow', 'RecoveryLab'),
+  retransmission: lab('Reach a sleeping sonde', 'protocols', 'RetransmissionLab'),
+  resume: lab('Resume a live update stream', 'protocols', 'ResumeLab'),
+  selection: lab('Compare protocols for one hop', 'protocols', 'SelectionLab'),
+  schema: lab('Test a schema change', 'architecture', 'SchemaLab'),
+  outbox: lab('Crash between two writes', 'delivery', 'OutboxLab'),
+  projection: lab('Rebuild state and read a late view', 'architecture', 'ProjectionLab'),
+  window: lab('Close a window on live data', 'architecture', 'WindowLab'),
+};
 
 export default {
   id: 'messaging-protocols-event-driven-architecture',

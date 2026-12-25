@@ -233,20 +233,20 @@ Describe what a message carries, what it asks for and where it goes.
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `messaging-orientation` — Why systems send messages (*intro*) | A tide reading must reach a forecast model, an alert service and a dashboard while the cellular link drops. Message, producer, consumer, middleware, transport versus application meaning, case tour. Figure: observatory topology. |
-| `messages-and-envelopes` — Messages, envelopes and metadata | A reading arrives twice and nobody can tell which station sent it. Header, body, envelope, message ID, correlation ID, causation ID, content type, CloudEvents attributes. Java envelope record. Prereq `messaging-orientation`. Figure: envelope anatomy. |
-| `calls-and-messages` — Synchronous calls and asynchronous messages | The dashboard calls quality control directly and stalls during an outage. Temporal coupling, synchronous call, asynchronous message, request–reply over messaging, reply address, timeouts. TypeScript request helper. Prereq `messages-and-envelopes`. |
-| `message-intent` — Commands, events, queries and notifications | A "CalibrateSensor" message is published to every subscriber by mistake. Command, event, query, document message, event notification, event-carried state transfer. Prereq `calls-and-messages`. |
+| `messaging-orientation` — Why systems send messages (*intro*) | A tide reading must reach a forecast model, an alert service and a dashboard while the cellular link drops. Message, producer, consumer, middleware, transport versus application meaning, case tour. 3 drawings. |
+| `messages-and-envelopes` — Messages, envelopes and metadata | A reading arrives twice and nobody can tell which station sent it. Header, body, envelope, message ID, correlation ID, causation ID, content type, CloudEvents attributes. Java envelope record. Prereq `messaging-orientation`. 3 drawings. |
+| `calls-and-messages` — Synchronous calls and asynchronous messages | The dashboard calls quality control directly and stalls during an outage. Temporal coupling, synchronous call, asynchronous message, request–reply over messaging, reply address, timeouts. TypeScript request helper. Prereq `messages-and-envelopes`. 3 drawings. |
+| `message-intent` — Commands, events, queries and notifications | A "CalibrateSensor" message is published to every subscriber by mistake. Command, event, query, document message, event notification, event-carried state transfer. Prereq `calls-and-messages`. 2 drawings. |
 | Review | Interaction styles and envelope fields |
 
 #### Unit `channels-and-routing` · Channels, topics and routing
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `routing-orientation` — Where does a message go? (*intro*) | Readings must reach some services and not others. Channel, destination, subscription, routing rule, decoupling in space. |
-| `queues-and-topics` — Queues, topics and fan-out | Alert work must be done once; every reading must reach three services. Point-to-point channel, competing consumers, publish–subscribe, fan-out, durable subscription. Prereq `routing-orientation`. Figure: queue versus fan-out. |
-| `topic-routing` — Topic names, filters and routing rules | An operator subscribes to `bay/+/water-level` and misses buoy readings. MQTT levels and wildcards, AMQP 0-9-1 exchanges and bindings, NATS subjects, content-based routing, message filter. Prereq `queues-and-topics`. Lab: routing. |
-| `brokers-and-brokerless` — Brokers, logs and brokerless links | The field station must keep running when the broker host fails. Message broker, distributed log, brokerless messaging, what each centralises. Prereq `topic-routing`. Figure: four topologies. |
+| `routing-orientation` — Where does a message go? (*intro*) | Readings must reach some services and not others. Channel, destination, subscription, routing rule, decoupling in space. 2 drawings. |
+| `queues-and-topics` — Queues, topics and fan-out | Alert work must be done once; every reading must reach three services. Point-to-point channel, competing consumers, publish–subscribe, fan-out, durable subscription. Prereq `routing-orientation`. 3 drawings. Lab: `fanout`. |
+| `topic-routing` — Topic names, filters and routing rules | An operator subscribes to `bay/+/water-level` and misses buoy readings. MQTT levels and wildcards, AMQP 0-9-1 exchanges and bindings, NATS subjects, content-based routing, message filter. Prereq `queues-and-topics`. 3 drawings. Lab: `routing`. |
+| `brokers-and-brokerless` — Brokers, logs and brokerless links | The field station must keep running when the broker host fails. Message broker, distributed log, brokerless messaging, what each centralises. Prereq `topic-routing`. 3 drawings. |
 | Review | Routing decisions |
 
 ### Group 2. Delivery under failure
@@ -257,31 +257,31 @@ Decide what each acknowledgement proves and keep consumers correct through retri
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `delivery-orientation` — What can go wrong between sender and receiver (*intro*) | A buoy publish times out. Did the reading arrive? Loss, delay, duplicate, reorder, crash before and after processing, hop versus end-to-end. |
-| `acknowledgement-scope` — Acknowledgements and their scope | The gateway gets an acknowledgement but the forecast never sees the reading. Publisher confirm, consumer acknowledgement, MQTT QoS 0/1/2, AMQP settlement. Prereq `delivery-orientation`. Figure: acknowledgement hops. |
-| `retries-and-duplicates` — Retries, redelivery and duplicates | A consumer crash causes the same alert to be sent twice. At-most-once, at-least-once, effectively-once, exponential backoff with jitter, redelivery. Prereq `acknowledgement-scope`. Lab: delivery. |
-| `idempotent-consumers` — Idempotent consumers and inbox tables | The alert service must send one alert per threshold crossing despite redelivery. Idempotent receiver, natural versus assigned keys, inbox table, deduplication window. Java consumer. Prereq `retries-and-duplicates`. |
-| `dead-letters-and-expiry` — Dead letters, poison messages and expiry | A malformed reading blocks a queue for an hour. Poison message, delivery limit, dead-letter channel, time to live, MQTT message expiry, triage. Prereq `idempotent-consumers`. |
+| `delivery-orientation` — What can go wrong between sender and receiver (*intro*) | A buoy publish times out. Did the reading arrive? Loss, delay, duplicate, reorder, crash before and after processing, hop versus end-to-end. 3 drawings. |
+| `acknowledgement-scope` — Acknowledgements and their scope | The gateway gets an acknowledgement but the forecast never sees the reading. Publisher confirm, consumer acknowledgement, MQTT QoS 0/1/2, AMQP settlement. Prereq `delivery-orientation`. 3 drawings. |
+| `retries-and-duplicates` — Retries, redelivery and duplicates | A consumer crash causes the same alert to be sent twice. At-most-once, at-least-once, effectively-once, exponential backoff with jitter, redelivery. Prereq `acknowledgement-scope`. 2 drawings. Lab: `delivery`. |
+| `idempotent-consumers` — Idempotent consumers and inbox tables | The alert service must send one alert per threshold crossing despite redelivery. Idempotent receiver, natural versus assigned keys, inbox table, deduplication window. Java consumer. Prereq `retries-and-duplicates`. 4 drawings. |
+| `dead-letters-and-expiry` — Dead letters, poison messages and expiry | A malformed reading blocks a queue for an hour. Poison message, delivery limit, dead-letter channel, time to live, MQTT message expiry, triage. Prereq `idempotent-consumers`. 3 drawings. Lab: `poison`. |
 | Review | Acknowledgement and duplicate handling |
 
 #### Unit `ordering-and-groups` · Ordering, partitions and consumer groups
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `ordering-orientation` — Which order matters? (*intro*) | A falling tide is displayed as rising. Order per producer, per key, per partition, global order and its cost. |
-| `ordering-scopes` — Order per publisher, key and partition | MQTT's 1,2,3,2,3,4 example. Sequence number, per-key order, retry reordering, resequencer, last-writer rules. Prereq `ordering-orientation`. |
-| `partitions-and-groups` — Partitions, keys and consumer groups | Quality control falls behind; adding consumers does not help. Partition, partition key, consumer group, rebalance, skew, share groups, shared subscriptions, queue groups. Prereq `ordering-scopes`. Figure: keyed partitions and two groups. Lab: partitions. |
-| `retention-and-replay` — Retention, offsets and replay | A bug in quality control corrupted a week of derived values. Retention by time and size, compaction, offset commit, replay, Redis pending entries, JetStream retention policies. Prereq `partitions-and-groups`. |
+| `ordering-orientation` — Which order matters? (*intro*) | A falling tide is displayed as rising. Order per producer, per key, per partition, global order and its cost. 2 drawings. |
+| `ordering-scopes` — Order per publisher, key and partition | MQTT's 1,2,3,2,3,4 example. Sequence number, per-key order, retry reordering, resequencer, last-writer rules. Prereq `ordering-orientation`. 3 drawings. Lab: `versions`. |
+| `partitions-and-groups` — Partitions, keys and consumer groups | Quality control falls behind; adding consumers does not help. Partition, partition key, consumer group, rebalance, skew, share groups, shared subscriptions, queue groups. Prereq `ordering-scopes`. 4 drawings. Lab: `partitions`. |
+| `retention-and-replay` — Retention, offsets and replay | A bug in quality control corrupted a week of derived values. Retention by time and size, compaction, offset commit, replay, Redis pending entries, JetStream retention policies. Prereq `partitions-and-groups`. 3 drawings. Lab: `replay`. |
 | Review | Ordering and group decisions |
 
 #### Unit `flow-and-recovery` · Flow control, backpressure and recovery
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `flow-orientation` — When producers outrun consumers (*intro*) | Storm conditions triple the reading rate. Arrival rate, service rate, buffer, backlog growth. |
-| `backpressure` — Credit, prefetch and backpressure | Choose between slowing producers and discarding readings. Flow control, credit, prefetch, Receive Maximum, high-water mark, block versus drop, load shedding. Prereq `flow-orientation`. Figure: four flow-control contracts. Lab: backpressure. |
-| `batching-and-fan-out` — Batching, fan-out and bandwidth | The cellular link cost depends on bytes sent. Batch size, linger time, batching delay, fan-out multiplication, bandwidth. Prereq `backpressure`. |
-| `disconnection-and-recovery` — Disconnection, store-and-forward and catch-up | The field station is offline for six hours. Store-and-forward, persistent sessions, retained last value, drain time, catch-up priorities. Prereq `batching-and-fan-out`. Lab: recovery. |
+| `flow-orientation` — When producers outrun consumers (*intro*) | Storm conditions triple the reading rate. Arrival rate, service rate, buffer, backlog growth. 2 drawings. |
+| `backpressure` — Credit, prefetch and backpressure | Choose between slowing producers and discarding readings. Flow control, credit, prefetch, Receive Maximum, high-water mark, block versus drop, load shedding. Prereq `flow-orientation`. 3 drawings. Lab: `backpressure`. |
+| `batching-and-fan-out` — Batching, fan-out and bandwidth | The cellular link cost depends on bytes sent. Batch size, linger time, batching delay, fan-out multiplication, bandwidth. Prereq `backpressure`. 4 drawings. Lab: `batching`. |
+| `disconnection-and-recovery` — Disconnection, store-and-forward and catch-up | The field station is offline for six hours. Store-and-forward, persistent sessions, retained last value, drain time, catch-up priorities. Prereq `batching-and-fan-out`. 4 drawings. Lab: `recovery`. |
 | Review | Capacity and recovery calculations |
 
 ### Group 3. Protocols and middleware
@@ -292,32 +292,32 @@ Compare protocols and products by the same dimensions and check each claim again
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `protocol-orientation` — How to compare a protocol (*intro*) | Two vendors both claim "reliable messaging". Comparison dimensions, specification versus implementation, wire protocol versus API. |
-| `mqtt-5` — MQTT 5 | Buoys on a constrained link need small packets and a last-known value. Topics, QoS, retained messages, will message, sessions, shared subscriptions, expiry, Receive Maximum, user properties. TypeScript publisher. Prereq `protocol-orientation`. |
-| `coap` — CoAP for constrained devices | A battery sonde sleeps most of the time. Confirmable and non-confirmable messages, retransmission timing, Observe, DTLS, block-wise transfer. Prereq `mqtt-5`. |
-| `dds-rtps` — DDS and DDSI-RTPS | A survey vessel's onboard systems share state without a central broker. Data-centric publish–subscribe, keyed instances, QoS policies, discovery, RTPS. Prereq `coap`. |
+| `protocol-orientation` — How to compare a protocol (*intro*) | Two vendors both claim "reliable messaging". Comparison dimensions, specification versus implementation, wire protocol versus API. 2 drawings. |
+| `mqtt-5` — MQTT 5 | Buoys on a constrained link need small packets and a last-known value. Topics, QoS, retained messages, will message, sessions, shared subscriptions, expiry, Receive Maximum, user properties. TypeScript publisher. Prereq `protocol-orientation`. 2 drawings. |
+| `coap` — CoAP for constrained devices | A battery sonde sleeps most of the time. Confirmable and non-confirmable messages, retransmission timing, Observe, DTLS, block-wise transfer. Prereq `mqtt-5`. 3 drawings. Lab: `retransmission`. |
+| `dds-rtps` — DDS and DDSI-RTPS | A survey vessel's onboard systems share state without a central broker. Data-centric publish–subscribe, keyed instances, QoS policies, discovery, RTPS. Prereq `coap`. 3 drawings. |
 | Review | Device protocol choices |
 
 #### Unit `brokers-and-logs` · Enterprise brokers and event logs
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `broker-orientation` — Two specifications named AMQP (*intro*) | A procurement note says "supports AMQP". Which one? Queue brokers versus logs; AMQP 0-9-1 model versus AMQP 1.0 transfer protocol. |
-| `amqp-and-rabbitmq` — AMQP 0-9-1, AMQP 1.0 and RabbitMQ | Route alerts by severity and region. Exchanges, bindings, publisher confirms, prefetch, quorum queues, streams, links, credit, settlement. Java consumer. Prereq `broker-orientation`. |
-| `kafka-event-log` — Apache Kafka as an event log | Keep every reading for replay. Replication, in-sync replicas, `acks`, idempotent producer, transactions, KRaft, share groups. Java producer. Prereq `amqp-and-rabbitmq`. |
-| `nats-and-jetstream` — NATS Core and JetStream | A lightweight bus at the field station and the centre. Subjects, at-most-once core, request–reply, queue groups, JetStream streams and consumers, deduplication window, leaf nodes. Prereq `kafka-event-log`. |
-| `redis-stomp-zeromq` — Redis Streams, STOMP and ZeroMQ | Three smaller tools already in the estate. Redis consumer groups and pending entries, STOMP frames and ack modes, ZeroMQ socket patterns and high-water marks. Prereq `nats-and-jetstream`. |
+| `broker-orientation` — Two specifications named AMQP (*intro*) | A procurement note says "supports AMQP". Which one? Queue brokers versus logs; AMQP 0-9-1 model versus AMQP 1.0 transfer protocol. 2 drawings. |
+| `amqp-and-rabbitmq` — AMQP 0-9-1, AMQP 1.0 and RabbitMQ | Route alerts by severity and region. Exchanges, bindings, publisher confirms, prefetch, quorum queues, streams, links, credit, settlement. Java consumer. Prereq `broker-orientation`. 4 drawings. |
+| `kafka-event-log` — Apache Kafka as an event log | Keep every reading for replay. Replication, in-sync replicas, `acks`, idempotent producer, transactions, KRaft, share groups. Java producer. Prereq `amqp-and-rabbitmq`. 4 drawings. |
+| `nats-and-jetstream` — NATS Core and JetStream | A lightweight bus at the field station and the centre. Subjects, at-most-once core, request–reply, queue groups, JetStream streams and consumers, deduplication window, leaf nodes. Prereq `kafka-event-log`. 4 drawings. |
+| `redis-stomp-zeromq` — Redis Streams, STOMP and ZeroMQ | Three smaller tools already in the estate. Redis consumer groups and pending entries, STOMP frames and ack modes, ZeroMQ socket patterns and high-water marks. Prereq `nats-and-jetstream`. 3 drawings. |
 | Review | Broker and log choices |
 
 #### Unit `web-and-service-protocols` · Web and service protocols
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `web-orientation` — Messages that cross the web edge (*intro*) | Browsers, partner agencies and internal services each need data. Browser constraints, proxies, gateways, HTTP semantics. |
-| `websockets-and-sse` — WebSockets and server-sent events | The operator dashboard shows live readings. Full-duplex frames, ping and pong, event streams, `Last-Event-ID`, reconnection, bridging from a broker. TypeScript client. Prereq `web-orientation`. |
-| `grpc-streaming` — gRPC calls and streams | The forecast model asks quality control for a corrected series. Unary and streaming calls, deadlines, cancellation, flow control. Prereq `websockets-and-sse`. |
-| `webhooks` — HTTP webhooks | A partner agency wants flood alerts pushed to its server. Callback URL, signature, timestamp tolerance, retry schedule, receiver idempotency. Prereq `grpc-streaming`. |
-| `protocol-selection` — Choosing a protocol | Assign a protocol to each hop of the observatory. Requirements matrix, elimination, weighted trade-off, operational fit, decision record. Prereq `webhooks`. Lab: selection. |
+| `web-orientation` — Messages that cross the web edge (*intro*) | Browsers, partner agencies and internal services each need data. Browser constraints, proxies, gateways, HTTP semantics. 1 drawing. |
+| `websockets-and-sse` — WebSockets and server-sent events | The operator dashboard shows live readings. Full-duplex frames, ping and pong, event streams, `Last-Event-ID`, reconnection, bridging from a broker. TypeScript client. Prereq `web-orientation`. 3 drawings. Lab: `resume`. |
+| `grpc-streaming` — gRPC calls and streams | The forecast model asks quality control for a corrected series. Unary and streaming calls, deadlines, cancellation, flow control. Prereq `websockets-and-sse`. 3 drawings. |
+| `webhooks` — HTTP webhooks | A partner agency wants flood alerts pushed to its server. Callback URL, signature, timestamp tolerance, retry schedule, receiver idempotency. Prereq `grpc-streaming`. 3 drawings. |
+| `protocol-selection` — Choosing a protocol | Assign a protocol to each hop of the observatory. Requirements matrix, elimination, weighted trade-off, operational fit, decision record. Prereq `webhooks`. 2 drawings. Lab: `selection`. |
 | Review | Edge protocol choices |
 
 ### Group 4. Event-driven architecture
@@ -328,30 +328,30 @@ Design contracts, state and workflows on top of messaging, and operate the resul
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `contracts-orientation` — A message is a contract (*intro*) | A firmware update renamed a field and the dashboard showed blanks. Producer and consumer obligations, schema, compatibility, contract documents. |
-| `serialization-formats` — JSON, Protobuf, Avro, MessagePack and CBOR | The cellular budget forces smaller messages. Text versus binary, self-describing versus schema-required, size arithmetic. Prereq `contracts-orientation`. |
-| `schema-evolution` — Schema evolution and registries | Add a salinity field without breaking old readers. Backward, forward and full compatibility, defaults, field numbers, reserved fields, schema registry, AsyncAPI. Prereq `serialization-formats`. Lab: schema. |
-| `event-time-and-causation` — Event time, clocks and causation | Readings from a gateway that was offline arrive hours late. Event time, ingestion time, processing time, sequence numbers, causation chains, simulation-time boundary. Prereq `schema-evolution`. |
+| `contracts-orientation` — A message is a contract (*intro*) | A firmware update renamed a field and the dashboard showed blanks. Producer and consumer obligations, schema, compatibility, contract documents. 2 drawings. |
+| `serialization-formats` — JSON, Protobuf, Avro, MessagePack and CBOR | The cellular budget forces smaller messages. Text versus binary, self-describing versus schema-required, size arithmetic. Prereq `contracts-orientation`. 3 drawings. |
+| `schema-evolution` — Schema evolution and registries | Add a salinity field without breaking old readers. Backward, forward and full compatibility, defaults, field numbers, reserved fields, schema registry, AsyncAPI. Prereq `serialization-formats`. 3 drawings. Lab: `schema`. |
+| `event-time-and-causation` — Event time, clocks and causation | Readings from a gateway that was offline arrive hours late. Event time, ingestion time, processing time, sequence numbers, causation chains, simulation-time boundary. Prereq `schema-evolution`. 3 drawings. |
 | Review | Contract and evolution decisions |
 
 #### Unit `event-patterns` · Event-driven state and workflows
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `patterns-orientation` — From messages to system design (*intro*) | Where should the truth about a station live? State ownership, derived state, workflow. |
-| `outbox-and-inbox` — Transactional outbox and inbox | Quality control writes a corrected value and must publish it. Dual write, transactional outbox, relay, change data capture, inbox. Java relay. Prereq `patterns-orientation`. Figure: outbox flow. |
-| `event-sourcing-and-cqrs` — Event sourcing and CQRS | Rebuild a station's calibration history. Event store, projection, snapshot, command–query responsibility segregation, read-model lag. Prereq `outbox-and-inbox`. Figure: write model and projections. |
-| `sagas-and-workflows` — Sagas, process managers and workflows | Commission a new station across inventory, calibration and dashboard services. Saga, compensation, choreography, orchestration, process manager, durable workflow engine. Prereq `event-sourcing-and-cqrs`. |
-| `stream-processing` — Stream processing and state | Compute a 10-minute rolling mean and detect a surge. Stateless and stateful operators, windows, watermarks, joins, complex event processing. TypeScript operator. Prereq `sagas-and-workflows`. |
+| `patterns-orientation` — From messages to system design (*intro*) | Where should the truth about a station live? State ownership, derived state, workflow. 2 drawings. |
+| `outbox-and-inbox` — Transactional outbox and inbox | Quality control writes a corrected value and must publish it. Dual write, transactional outbox, relay, change data capture, inbox. Java relay. Prereq `patterns-orientation`. 3 drawings. Lab: `outbox`. |
+| `event-sourcing-and-cqrs` — Event sourcing and CQRS | Rebuild a station's calibration history. Event store, projection, snapshot, command–query responsibility segregation, read-model lag. Prereq `outbox-and-inbox`. 4 drawings. Lab: `projection`. |
+| `sagas-and-workflows` — Sagas, process managers and workflows | Commission a new station across inventory, calibration and dashboard services. Saga, compensation, choreography, orchestration, process manager, durable workflow engine. Prereq `event-sourcing-and-cqrs`. 3 drawings. |
+| `stream-processing` — Stream processing and state | Compute a 10-minute rolling mean and detect a surge. Stateless and stateful operators, windows, watermarks, joins, complex event processing. TypeScript operator. Prereq `sagas-and-workflows`. 3 drawings. Lab: `window`. |
 | Review | State and workflow decisions |
 
 #### Unit `operations` · Operating event-driven systems
 
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
-| `operations-orientation` — Running the system you designed (*intro*) | The night operator asks "is data flowing?" Signals, runbooks, ownership of topics. |
-| `messaging-observability` — Tracing, metrics and lag | An alert arrives 40 minutes late. Trace context in headers, producer and consumer spans, consumer lag, oldest-message age, end-to-end latency. Prereq `operations-orientation`. |
-| `messaging-security` — Security, tenancy and access control | The public display must not publish commands. TLS and mutual TLS, client identity, topic access control lists, least privilege, payload signing, tenant isolation. Prereq `messaging-observability`. |
+| `operations-orientation` — Running the system you designed (*intro*) | The night operator asks "is data flowing?" Signals, runbooks, ownership of topics. 2 drawings. |
+| `messaging-observability` — Tracing, metrics and lag | An alert arrives 40 minutes late. Trace context in headers, producer and consumer spans, consumer lag, oldest-message age, end-to-end latency. Prereq `operations-orientation`. 4 drawings. |
+| `messaging-security` — Security, tenancy and access control | The public display must not publish commands. TLS and mutual TLS, client identity, topic access control lists, least privilege, payload signing, tenant isolation. Prereq `messaging-observability`. 4 drawings. |
 | Review | Operations and security |
 
 ### Capstone · Saltmarsh Bay messaging design
@@ -360,43 +360,31 @@ The capstone asks the learner to produce a messaging architecture for the observ
 
 ## Labs
 
-All labs share one lazy component (`labs/MessagingLab.jsx`) and one pure model module (`labs/models.js`) with no React or DOM imports. Each lab is a deterministic state machine with native controls, a **Model assumptions and limits** note and a `<details>` table of exact values. No lab simulates more than 2,000 messages, 64 trace steps or 120 time steps. Readouts are guarded so `Home` and `End` on any slider never produce `NaN`, `Infinity` or `undefined`.
+Every lab draws the mechanism itself: copies, queues, logs and clocks with real values. The labs are in `labs/RoutingLabs.jsx`, `DeliveryLabs.jsx`, `FlowLabs.jsx`, `ProtocolLabs.jsx` and `ArchitectureLabs.jsx`. All results come from pure functions in `labs/models.js`, which the Node tests check. No control setting produces `NaN`, `Infinity` or `undefined`.
 
-The labs adapt the Gemini Batch 15 design (Labs 5A–5D). Lab 5A is split into `routing` and `partitions` so each lesson gets its own control set. Lab 5C keeps the seconds-scale backpressure and replay design, and a separate `recovery` lab applies the same reasoning to the hours-scale coastal outage. Lab 5D is split into `schema` and `selection`.
-
-| Lab | Gemini source | Relationship shown | Controls | Lessons | Assumptions and limits |
-| --- | --- | --- | --- | --- | --- |
-| `routing` | 5A | Which subscriptions receive a published topic under MQTT 5 filters and `$share`, an AMQP 0-9-1 topic exchange, or NATS subjects | Routing model, published message | `topic-routing` | Four fixed messages and six subscriptions per model. Pattern matching only; permissions, retained messages and queue state are out of scope. |
-| `partitions` | 5A | How partition count bounds active consumers, how keys keep per-station order, and what a consumer failure does | Partitions \(P\) (1–8), consumers \(C\) (1–8), key strategy, fail consumer C1 | `partitions-and-groups` | Range assignment, a deterministic string hash, no rebalance pause. Witness: \(P = 6\), \(C = 4\) gives 2, 2, 1, 1; \(C = 8\) leaves 2 idle. |
-| `delivery` | 5B | How a delivery contract and one injected failure change frames, losses, duplicate effects and order | Delivery contract, injected failure, trace step with Previous and Next | `retries-and-duplicates` | Four messages, one consumer, fixed retry timeout. The deduplication store keeps every key for the whole trace. |
-| `backpressure` | 5C | Queue growth, drops, throttling and catch-up when producers outrun consumers or a consumer disconnects | Scenario, overflow policy, producer rate \(r_p\), consumer rate \(r_c\), buffer cap or disconnect window | `backpressure` | Fluid-rate model, 1 s ticks over 30 s. Witness: \(r_p = 120\), \(r_c = 80\), cap 200 saturates after 5.0 s. Guards: "Never (stable)" and "Does not catch up". |
-| `recovery` | 5C (coastal scale) | Whether a gateway buffer and link capacity recover a field-station outage, and how long the backlog takes to drain | Outage hours, gateway buffer hours, link capacity | `disconnection-and-recovery` | 120 messages/s of 200 B; link capacity counts payload only; arrivals continue during drain. Witness: 6 h outage on 1 Mbit/s drains in about 5,133 s. |
-| `schema` | 5D | Which schema changes keep old and new readers working for a given rollout order | Wire format, proposed change, rollout order | `schema-evolution` | Avro resolution by name with defaults; Protobuf by field number with unknown-field skipping; JSON Schema readers with an open content model. |
-| `selection` | 5D | How requirements eliminate and rank protocols for one hop | Observatory hop preset, requirement checkboxes | `protocol-selection` | A teaching rule table built from the course comparison table. It ranks for discussion and is not a benchmark. |
+| Lab and lesson | Opens at | Controls and expected evidence | Model assumptions |
+| --- | --- | --- | --- |
+| `fanout`, `queues-and-topics` | One reading, two alert workers | Publish up to six readings, 1–4 alert workers, archive on or off the alert queue. Three copies of each reading, or two when the archive shares the queue. | Workers take turns in a fixed order. Nothing fails. |
+| `routing`, `topic-routing` | MQTT, flood alert, dashboard | Routing model, message, subscriber. The filter is compared level by level up to the first difference. | Four messages and six subscriptions. Pattern matching only, without permissions. |
+| `delivery`, `retries-and-duplicates` | At least once, one packet for message 2 lost, step 8 | Delivery contract, fault, steps. The lost acknowledgement gives five deliveries and one repeated alert, or none with an inbox. | Four messages, one consumer, every key kept. |
+| `poison`, `dead-letters-and-expiry` | No limit, turn 3 | Attempts 0–5 before giving up. Without a limit E20 blocks four turns and more. With a limit of 3 all five valid readings are saved. | One worker that keeps the order, one attempt a turn. |
+| `versions`, `ordering-scopes` | Show whatever arrives, two arrivals | Three display rules for the arrivals 41, 43, 42, 43. | One station and no deadline for the gap. |
+| `partitions`, `partitions-and-groups` | 6 partitions, 4 workers | Partitions and workers 1–8, placement by station or in turn, failed worker. 6 and 4 give 2, 2, 1, 1. Eight workers leave 2 idle. | Range assignment, fixed example hash, no pause for the new assignment. |
+| `replay`, `retention-and-replay` | Start 1,300, 400 records kept | Start and length of the log. All 201 bad records are repaired, or 101 with 200 records kept. | Bad range 1,300 to 1,500, end 1,600. |
+| `backpressure`, `backpressure` | 120 in, 80 out, second 8 | Both rates, three rules for a full store, a 6 s disconnection. A queue of 200 is full after 5 s. | 1 s steps over 30 s, log limit 2,000. |
+| `batching`, `batching-and-fan-out` | One reading, one copy | Batch 1–50, longest wait, copies. A batch of ten needs 204 B a reading and the oldest waits 75 ms. | 120 readings of 200 B a second, 40 B header. |
+| `recovery`, `disconnection-and-recovery` | 6 h outage, 12 h disk, 1 Mbit/s | Outage, disk, link. 2,592,000 readings drain in about 5,133 s. A slow link never catches up. | Payload only. Arrivals continue. |
+| `retransmission`, `coap` | First wait 2 s, sonde wakes at 10 s | First wait 2–3 s, sleep 0–60 s. Copies leave at 0, 2, 6, 14 and 30 s, and the sender gives up at 62 s. | 0.5 s each way, no random part after the first wait is chosen. |
+| `resume`, `websockets-and-sse` | 20 s away, 40 events kept | Absence and kept events. Event 81 is gone after more than 40 s. | One event a second. |
+| `selection`, `protocol-selection` | Dashboard hop | Hop and one extra requirement. A missing need rules a candidate out, and the rest are scored. | The course’s own table of typical use. It is not a benchmark. |
+| `schema`, `schema-evolution` | Remove a field in Avro, producers first | Change, format, order of the update. Both readers are shown field by field. | Example fields. JSON Schema in its open form. |
+| `outbox`, `outbox-and-inbox` | Save, then publish, crash after saving | Three designs and three crash times. No effect, a repeated effect or one effect. | One correction. Only the service crashes. |
+| `projection`, `event-sourcing-and-cqrs` | Version 11, view one event behind | Version, distance of the view, snapshot on or off. Version 12 is uncalibrated while a view two events behind still shows +0.02 m. | Twelve invented events of one station. |
+| `window`, `stream-processing` | Watermark lag 0, arrival at 10:12 | Lag and allowed lateness 0–10 min. Lag 0 sends 1.5 m at 10:12 and 1.6 m at 10:15. Lag 3 sends 1.6 m once, after 10:16. | Seven invented readings. The watermark is the newest event time minus the lag. |
 
 ### Visual direction
 
-The Gemini Batch 15 visual and lab specification (design `15970f96`, integrated `0b7a720d`, file `docs/batch-15/visual-design.md` on the integration branch) governs figures and labs. Carried over:
-
-- Theme roles from `src/styles/theme.css` through CSS custom properties only. `color.lime` and `color.amber` are used for strokes and fills, never for small text. SVG labels use `var(--text)` or `var(--muted)` with a `var(--chart-halo)` stroke halo where they cross lines.
-- Non-colour encoding: every state carries a text tag (`DELIVERED`, `NO MATCH`, `IDLE`, `OFFLINE`, `DUP`, `LOST`, `SKIPPED`, `DROP`, `PASS`, `FAIL`) or a dash pattern.
-- Native deterministic controls: `<select>`, checkboxes, PlotKit `Slider` and Previous and Next step buttons. No animation loops are required.
-- Bounded rendering and readable numeric equivalents: every figure has a caption that states its content in words; every lab has a `<details>` table of exact values.
-- Messaging figures separate application routes and contracts from transport links.
-
-Static figures (in `Illustration.jsx`):
-
-| Lesson | Figure | Gemini source |
-| --- | --- | --- |
-| `messaging-orientation` | Observatory topology: stations, gateway, cellular link, centre services, dashboard and partner | Course case |
-| `messages-and-envelopes` | Envelope anatomy: transport frame, protocol header, application metadata, body | Course |
-| `queues-and-topics` | One publication fanned out to three subscriptions, one with competing workers | Course |
-| `brokers-and-brokerless` | Four topologies: work queue, topic fan-out, partitioned log with group cursors, brokerless peers | `msg-topology-patterns` |
-| `acknowledgement-scope` | At-most-once, at-least-once with a lost acknowledgement, and QoS 2 hop handshake beside an application idempotency store | `msg-delivery-semantics-handshakes` |
-| `partitions-and-groups` | Keyed telemetry in three partitions read by two consumer groups with separate offsets | `msg-ordering-groups-partitions` |
-| `backpressure` | Receive Maximum, link credit, pull fetch and high-water mark compared | `msg-backpressure-contracts` |
-| `outbox-and-inbox` | Local transaction writes state and outbox row; relay publishes; consumer inbox | Course |
-| `event-sourcing-and-cqrs` | Commands to an event store, projections to read models | Course |
+Figures and labs follow the [Fieldbook design language](visualization-design-language.md). One meaning per colour holds in the whole course and is recorded in `parts.jsx`. A shape, a dash or a label always repeats it. Protocols are drawn as lanes over time with messages that can be lost, and queues and logs as cells with their content. The `figures` folder holds the drawings and `content/diagrams.js` their titles and captions. Every lesson has one to four drawings, 137 in total.
 
 ## Assessments
 
@@ -499,4 +487,5 @@ Product behaviour changes by version and configuration. Lessons name the version
 | --- | --- | --- | --- |
 | 9 December 2026 | Claude Opus 5.5 (author) | Plan, source register and verification register | Initial plan committed before authoring. |
 | 9 December 2026 | Gemini, independent AI review | All 47 lessons, labs, figures and scored assessments | [Findings](batch-15/reviews/graph-and-messaging.md) addressed in integration. |
+| 24 December 2026 | Claude Opus 5.6 (author) | Drawings, labs and reading order of all lessons | Rebuilt the figures and the seven labs, added ten labs, an everyday opening for each lesson and definitions at first use. Every drawing and lab was inspected at phone and desktop widths. |
 | Pending | Human subject-matter expert | Whole course | Not yet requested. |

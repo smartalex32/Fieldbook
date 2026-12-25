@@ -190,12 +190,15 @@ export function partitionScenario({ partitions = 6, consumers = 4, keyStrategy =
   const live = failFirst ? names.slice(1) : names;
   const perPartition = Array.from({ length: P }, () => 0);
   const stationPartitions = new Map();
+  const segments = Array.from({ length: P }, () => []);
   let sequence = 0;
   for (const [station, count] of stationLoads) {
     const used = new Set();
     for (let index = 0; index < count; index += 1) {
       const partition = keyStrategy === 'station' ? partitionFor(station, P) : sequence % P;
       perPartition[partition] += 1;
+      if (segments[partition].at(-1)?.station === station) segments[partition].at(-1).count += 1;
+      else segments[partition].push({ station, count: 1 });
       used.add(partition);
       sequence += 1;
     }
@@ -215,6 +218,8 @@ export function partitionScenario({ partitions = 6, consumers = 4, keyStrategy =
   return {
     partitions: P,
     perPartition,
+    // Records of each partition as runs of one station.
+    segments,
     consumers: consumersView,
     counts: assignment.map(list => list.length),
     active: active.length,
@@ -233,17 +238,17 @@ export function partitionScenario({ partitions = 6, consumers = 4, keyStrategy =
 // ---------------------------------------------------------------------------
 
 export const deliveryContracts = {
-  qos0: 'At most once (no retry)',
-  qos1: 'At least once (application acknowledgement)',
-  dedup: 'At least once + transactional inbox',
-  qos2: 'MQTT QoS 2 on the subscriber hop',
+  qos0: 'At most once, no retry',
+  qos1: 'At least once',
+  dedup: 'Same, with an inbox',
+  qos2: 'MQTT QoS 2 to the consumer',
 };
 
 export const deliveryFailures = {
-  none: 'None (healthy)',
-  frame: 'Lose a frame for message 2',
-  crash: 'Application crashes after applying message 2',
-  reorder: 'Parallel paths deliver 3 before 2',
+  none: 'Nothing',
+  frame: 'A packet for message 2 is lost',
+  crash: 'The consumer crashes after alert 2',
+  reorder: 'Message 3 overtakes message 2',
 };
 
 // One bounded teaching run, with no real network. In the QoS 2 case the
@@ -306,13 +311,13 @@ export function deliveryTrace(contract = 'qos1', failure = 'none') {
       if (crash) record('Application stops after committing', 'Consumer', 'Consumer', ['CRASH']);
       continue;
     }
-    record(contract === 'qos2' ? 'Broker accepts on upstream hop (abstracted)' : 'Publisher confirm',
+    record(contract === 'qos2' ? 'Broker accepts the event' : 'Publisher confirm',
       'Broker', 'Producer');
     if (contract === 'qos2') {
       mqttExchange(loseFrame);
       if (crash) {
-        record('Application stops after committing; upstream job has no effect receipt', 'Consumer', 'Consumer', ['CRASH']);
-        record('Upstream job resubmits the same event as a new publication', 'Producer', 'Broker', ['REPEAT']);
+        record('Application stops after committing, so the producer gets no receipt', 'Consumer', 'Consumer', ['CRASH']);
+        record('Producer sends the same event again as a new publication', 'Producer', 'Broker', ['REPEAT']);
         mqttExchange(false, true);
       }
       continue;
@@ -527,6 +532,28 @@ export function schemaVerdict(format = 'avro', change = 'add', rollout = 'mixed'
   return { backward, forward, wireForward, reason, needs, verdict, affected, mitigation };
 }
 
+/**
+ * What a reader makes of one message, field by field: [field, value in the message, value the program gets, state].
+ * read: understood. default: filled in or skipped as intended. blank: decoded, but the program needs a value. cut: altered.
+ * fail: the message or the field is refused.
+ */
+export function schemaReads(format = 'avro', change = 'add') {
+  const number = format === 'protobuf';
+  const read = (field, value) => [field, value, value, 'read'];
+  const station = read('station', '07');
+  const refused = (field, value) => [field, value, null, 'fail'];
+  const skipped = (field, value) => [field, value, 'skipped', 'default'];
+  const pair = {
+    add: { backward: [read('level', '1.6'), ['salinity', null, 'none', 'default']], forward: [read('level', '1.6'), skipped('salinity', '31.4')] },
+    remove: { backward: [read('level', '1.6'), skipped('unit', 'm')], forward: [read('level', '1.6'), number ? ['unit', null, 'empty', 'blank'] : refused('unit', null)] },
+    rename: number ? { backward: [read('field 2', '1.6')], forward: [read('field 2', '1.6')] }
+      : { backward: [skipped('waterLevel', '1.6'), refused('level', null)], forward: [skipped('level', '1.6'), refused('waterLevel', null)] },
+    widen: { backward: [read('count', '82')], forward: [number ? ['count', '3 billion', '−1.29 billion', 'cut'] : refused('count', '3 billion')] },
+    retype: { backward: [refused('count', '“82”')], forward: [refused('count', '83')] },
+  }[change];
+  return { backward: [station, ...pair.backward], forward: [station, ...pair.forward] };
+}
+
 // ---------------------------------------------------------------------------
 // Protocol selection
 // ---------------------------------------------------------------------------
@@ -603,4 +630,224 @@ export function rankProtocols(selected = [], primary = null) {
 
 export function capabilityTable() {
   return Object.entries(capability).map(([name, scores]) => ({ name, scores }));
+}
+
+// ---------------------------------------------------------------------------
+// Fan-out and competing workers
+// ---------------------------------------------------------------------------
+
+/** Who receives each reading. The alert workers take turns. The archive has its own copy, or joins their queue. */
+export function fanoutHistory({ published = 0, workers = 2, archiveShares = false } = {}) {
+  const alertQueue = [...Array.from({ length: workers }, (_, index) => 'Alert ' + 'ABCD'[index]), ...(archiveShares ? ['Archive'] : [])];
+  const independent = archiveShares ? ['Forecast'] : ['Forecast', 'Archive'];
+  const receivers = ['Forecast', 'Archive', ...alertQueue.filter(name => name !== 'Archive')];
+  const messages = Array.from({ length: published }, (_, index) => ({
+    id: index + 1, receivers: [...independent, alertQueue[index % alertQueue.length]],
+  }));
+  return {
+    messages, alertQueue,
+    receivers: receivers.map(name => ({ name, shares: alertQueue.includes(name), received: messages.filter(message => message.receivers.includes(name)).map(({ id }) => id) })),
+  };
+}
+
+/** Compare a filter with a route level by level, and stop at the first difference. */
+export function compareLevels(model, pattern, topic) {
+  const separator = model === 'mqtt' ? '/' : '.';
+  const parts = pattern.replace(/^\$share\/[^/]+\//, '').split(separator);
+  const levels = topic.split(separator);
+  const rows = [];
+  for (let index = 0; index < Math.max(parts.length, levels.length); index += 1) {
+    const [part, level] = [parts[index], levels[index]];
+    if (part === '#' || part === '>') {
+      const rest = levels.slice(index);
+      const fits = part === '#' || rest.length > 0;
+      rows.push({ part, level: rest.join(separator), wildcard: true, fits });
+      return { rows, matches: fits };
+    }
+    const wildcard = part === '+' || part === '*';
+    const fits = part !== undefined && level !== undefined && (wildcard || part === level);
+    rows.push({ part, level, wildcard, fits });
+    if (!fits) return { rows, matches: false };
+  }
+  return { rows, matches: true };
+}
+
+// ---------------------------------------------------------------------------
+// One worker, one queue and one message that can never succeed
+// ---------------------------------------------------------------------------
+
+export const poisonQueue = ['E18', 'E19', 'E20', 'E21', 'E22', 'E23'];
+
+/** One attempt per turn. A failed message returns to the front, or leaves for the dead letters at the limit (0 means no limit). */
+export function poisonHistory({ limit = 0, turns = 10, bad = 'E20' } = {}) {
+  const frames = [{ turn: 0, queue: [...poisonQueue], saved: [], dead: [], attempts: 0, tried: null, result: null }];
+  let attempts = 0;
+  for (let turn = 1; turn <= turns; turn += 1) {
+    const { queue: [tried, ...rest], saved, dead } = frames.at(-1);
+    if (tried === undefined) break;
+    attempts += tried === bad ? 1 : 0;
+    if (tried !== bad) frames.push({ turn, queue: rest, saved: [...saved, tried], dead, attempts, tried, result: 'saved' });
+    else if (limit > 0 && attempts >= limit) frames.push({ turn, queue: rest, saved, dead: [...dead, tried], attempts, tried, result: 'dead' });
+    else frames.push({ turn, queue: [tried, ...rest], saved, dead, attempts, tried, result: 'failed' });
+  }
+  return frames;
+}
+
+// ---------------------------------------------------------------------------
+// Late and repeated versions at a display
+// ---------------------------------------------------------------------------
+
+export const versionArrivals = [41, 43, 42, 43];
+
+/** What a display does with each arrival. `shown` lists every number it has displayed, in order. */
+export function versionHistory(policy = 'any', arrivals = versionArrivals) {
+  const frames = [{ arrival: null, action: 'start', shown: [], held: [], ignored: [] }];
+  for (const arrival of arrivals) {
+    let { shown, held, ignored } = frames.at(-1);
+    const current = shown.at(-1) ?? null;
+    let action = 'shown';
+    if (policy === 'any' || current === null || (policy === 'higher' && arrival > current)) shown = [...shown, arrival];
+    else if (arrival <= current || held.includes(arrival)) { ignored = [...ignored, arrival]; action = 'ignored'; }
+    else {
+      held = [...held, arrival].sort((a, b) => a - b);
+      shown = [...shown];
+      while (held[0] === shown.at(-1) + 1) shown.push(held.shift());
+      action = shown.length > frames.at(-1).shown.length ? 'shown' : 'held';
+    }
+    frames.push({ arrival, action, shown, held: [...held], ignored });
+  }
+  return frames;
+}
+
+// ---------------------------------------------------------------------------
+// Repair a range of a retained log
+// ---------------------------------------------------------------------------
+
+/** Positions are whole numbers. `end` is the next position to be written, and the bad range includes both of its ends. */
+export function repairPlan({ start = 1300, retained = 400, end = 1600, bad = [1300, 1500] } = {}) {
+  const floor = Math.max(0, end - retained);
+  const from = Math.max(start, floor);
+  const total = bad[1] - bad[0] + 1;
+  const repaired = Math.max(0, Math.min(bad[1], end - 1) - Math.max(bad[0], from) + 1);
+  const expired = Math.min(total, Math.max(0, floor - bad[0]));
+  return { floor, from, end, read: end - from, total, repaired, expired, skipped: total - repaired - expired };
+}
+
+// ---------------------------------------------------------------------------
+// Batches on one link
+// ---------------------------------------------------------------------------
+
+/** A batch leaves when it is full or when the linger time is over, whichever comes first. */
+export function batchPlan({ batch = 1, lingerMs = 500, copies = 1, rate = coastal.rate, bodyBytes = coastal.messageBytes, headerBytes = 40 } = {}) {
+  const size = Math.min(batch, Math.floor(rate * lingerMs / 1000 + 1e-9) + 1);
+  const bytesEach = bodyBytes + headerBytes / size;
+  return { size, bytesEach, bitRate: rate * copies * bytesEach * 8, oldestWaitMs: size < batch ? lingerMs : (size - 1) * 1000 / rate };
+}
+
+// ---------------------------------------------------------------------------
+// CoAP confirmable request with a sleeping receiver
+// ---------------------------------------------------------------------------
+
+/** The wait doubles after each of at most four retransmissions (RFC 7252, section 4.2). Transit takes 0.5 s each way. */
+export function coapExchange({ initial = 2, wakesAt = 0, retransmissions = 4, transit = 0.5 } = {}) {
+  const sends = Array.from({ length: retransmissions + 1 }, (_, index) => initial * (2 ** index - 1));
+  const giveUpAt = initial * (2 ** (retransmissions + 1) - 1);
+  const heard = sends.findIndex(at => at + transit >= wakesAt);
+  const used = heard < 0 ? sends : sends.slice(0, heard + 1);
+  const acknowledgedAt = heard < 0 ? null : sends[heard] + 2 * transit;
+  return { sends: used, heard: heard < 0 ? null : heard, acknowledgedAt, giveUpAt, all: sends };
+}
+
+// ---------------------------------------------------------------------------
+// Browser resume after a lost connection
+// ---------------------------------------------------------------------------
+
+/** One event a second. The server keeps the newest `kept` events and the browser last saw event `last`. */
+export function resumePlan({ away = 10, kept = 40, last = 80 } = {}) {
+  const newest = last + away;
+  const oldest = Math.max(1, newest - kept + 1);
+  const missed = away;
+  const replay = last + 1 >= oldest;
+  return { newest, oldest, missed, replay, gone: replay ? 0 : oldest - (last + 1), sent: replay ? missed : 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Database change, event and consumer effect
+// ---------------------------------------------------------------------------
+
+/**
+ * One correction. `design` is direct, outbox or inbox (an outbox with a consumer inbox). `crash` is none, saved (after the
+ * database commit) or published (after the broker accepted the event). Times are in seconds.
+ */
+export function outboxHistory({ design = 'direct', crash = 'none' } = {}) {
+  const messages = [];
+  const direct = design === 'direct';
+  const stopAt = crash === 'none' ? null : crash === 'saved' ? 3 : 7;
+  const backAt = stopAt === null ? null : stopAt + 4;
+  const publishes = crash === 'saved' ? (direct ? [] : [8]) : crash === 'published' && !direct ? [4, 12] : [4];
+  for (const at of publishes) messages.push({ kind: 'event', at, arrive: at + 2 }, { kind: 'deliver', at: at + 3, arrive: at + 5 });
+  const arrivals = publishes.map(at => at + 5);
+  const effects = design === 'inbox' ? arrivals.slice(0, 1) : arrivals;
+  const markedAt = direct || !publishes.length ? null : publishes.at(-1) + 3;
+  return {
+    messages, stopAt, backAt, savedAt: 2, effects, repeats: arrivals.filter(at => !effects.includes(at)), markedAt,
+    moments: [...new Set([0, 2, stopAt, backAt, markedAt, ...messages.flatMap(({ at, arrive }) => [at, arrive])].filter(at => at !== null))].sort((a, b) => a - b),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Event store, snapshot and a read view that trails behind
+// ---------------------------------------------------------------------------
+
+export const calibrationEvents = [
+  ['Installed', null], ['Approved', 0.04], ['Revoked', null], ['Approved', 0.01], ['Requested', undefined], ['Approved', 0.03],
+  ['Revoked', null], ['Requested', undefined], ['Requested', undefined], ['Approved', 0.02], ['Approved', 0.03], ['Revoked', null],
+];
+
+/** Correction in metres after the first `version` events. null means uncalibrated. A request changes nothing. */
+export function calibrationAt(version, snapshot = null) {
+  let correction = snapshot ? snapshot.correction : null;
+  const from = snapshot ? snapshot.version : 0;
+  for (const [, value] of calibrationEvents.slice(from, version)) if (value !== undefined) correction = value;
+  return { version, correction, replayed: Math.max(0, version - from) };
+}
+
+export function projectionPlan({ version = 11, behind = 1, useSnapshot = true, snapshotAt = 10 } = {}) {
+  const usable = useSnapshot && version >= snapshotAt;
+  const snapshot = usable ? { version: snapshotAt, correction: calibrationAt(snapshotAt).correction } : null;
+  const viewVersion = Math.max(0, version - behind);
+  return { snapshot, write: calibrationAt(version, snapshot), view: calibrationAt(viewVersion) };
+}
+
+// ---------------------------------------------------------------------------
+// Event-time window with late readings
+// ---------------------------------------------------------------------------
+
+/** Minutes after 10:00: when the level was measured and when it arrived. */
+export const windowReadings = [
+  { event: 2, arrival: 2, level: 1.2 }, { event: 5, arrival: 6, level: 1.5 }, { event: 8, arrival: 8.5, level: 1.8 },
+  { event: 12, arrival: 12, level: 2 }, { event: 9, arrival: 15, level: 1.9 }, { event: 16, arrival: 16.5, level: 2.1 }, { event: 20, arrival: 20, level: 2.2 },
+];
+
+/**
+ * The watermark trails the newest event time by `lag` minutes. It closes the window (0, 10] when it reaches 10. A reading for
+ * the closed window still revises the result while the watermark is below 10 + `allowed`.
+ */
+export function windowRun({ lag = 0, allowed = 5, end = 10 } = {}) {
+  let newest = -Infinity;
+  const values = [];
+  const results = [];
+  const rows = windowReadings.map(reading => {
+    const before = newest - lag;
+    newest = Math.max(newest, reading.event);
+    const watermark = newest - lag;
+    const inside = reading.event > 0 && reading.event <= end;
+    const late = inside && before >= end;
+    const kept = inside && (!late || before < end + allowed);
+    if (kept) values.push(reading.level);
+    const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    if (watermark >= end && mean !== null && (results.length === 0 || (late && kept))) results.push({ at: reading.arrival, mean, count: values.length });
+    return { ...reading, inside, late, kept, watermark };
+  });
+  return { rows, results, dropped: rows.filter(({ inside, kept }) => inside && !kept).length };
 }

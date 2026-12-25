@@ -53,3 +53,11 @@
 .lane-actions .button {
   min-block-size: 2.75rem;
 }
+
+.lane-notes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  font-size: 0.9rem;
+}
