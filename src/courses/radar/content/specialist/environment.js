@@ -3,21 +3,32 @@ const hydrology = {
   prerequisites: ['weather-radar', 'horizons-and-medium-effects'],
   title: 'Weather scans, dealiasing & rainfall estimation',
   summary: 'Follow a volume scan from reflectivity and Doppler samples to a rainfall estimate with quality flags.',
-  lab: 'specialist-model',
-  labOptions: { model: 'rainfall' },
-  labPrompt: 'Compare rain rates at the same reflectivity while changing the coefficient in the assumed rain relation.',
+  intuition: 'To know how much water is in a river tomorrow, someone has to know how much rain fell on the hills today. A radar covers all the hills at once. But it measures drops in the air, sometimes kilometres above the ground, and the water that matters is on the ground.',
+  conceptFigures: {
+    'Volume coverage is a schedule': 'rain-scan-schedule',
+    'Resolve folds before interpreting wind': 'rain-speed-candidates',
+    'Estimate the rainfall rate': 'rain-same-echo',
+  },
+  lab: 'weather-radar-hydrology',
+  labPrompt: 'Rain of 10 mm/h falls everywhere. At 60 km the radar gets it right. Move the town out to 160 km, where the beam passes through melting snow, and the estimate is about three times too high. At 200 km the beam is above the rain and the estimate is far too low. Then return to 60 km and change the rain rule.',
   concepts: [
     {
       title: 'Volume coverage is a schedule',
-      text: 'A volume coverage pattern (VCP) specifies which elevation angles are sampled and when. A rapid low-elevation revisit is valuable for hazards near the ground. More tilts help characterize storm depth but take time, and each tilt can have a different pulse timing and scan age.\n\nAt long range even a low tilt may measure high above a watershed because of Earth curvature and refraction. Terrain can partly block that tilt. A quantitative precipitation estimation (QPE) system can merge neighboring radars, select appropriate heights, and preserve quality flags for unavailable or uncertain coverage.',
+      text: 'A volume coverage pattern (VCP) is the list of tilts that a weather radar visits, and the order in which it does so. Returning often to the lowest tilt helps with dangers near the ground. More tilts show how deep a storm is, but they take longer. So one “picture” of a storm is made of pieces with different times.\n\n' +
+        'Far from the radar, even the lowest tilt looks high above the ground, and hills can hide part of it.\n\n' +
+        'A system for quantitative precipitation estimation (QPE), which means putting a number on rainfall, combines neighbouring radars and picks the most suitable height for each place. It should mark the places where the view was poor.',
     },
     {
       title: 'Resolve folds before interpreting wind',
-      text: 'With a Nyquist velocity of 25 m/s the displayed interval repeats every 50 m/s. A measured −20 m/s could correspond to −20, +30, or another candidate separated by 50 m/s. Velocity dealiasing selects a candidate using supporting evidence, such as nearby measurements, previous scans, or a second pulse repetition frequency.\n\nAt a true shear boundary, a smoothness rule can incorrectly smooth real changes. Track which values were corrected and inspect their consistency with independent data. Range unfolding is a different problem about associating returns with the correct transmitted pulse.',
+      text: 'Suppose a radar can tell speeds apart only between −25 and +25 m/s. Every value then stands for a whole family that repeats every 50 m/s. A reading of −20 could be −20, +30 or −70 m/s.\n\n' +
+        'Choosing the right member is called velocity dealiasing. The evidence comes from neighbouring patches, from the scan before or from a second pulse rate that repeats at a different interval.\n\n' +
+        'Assuming that wind changes smoothly usually works. At a real, sharp boundary between two winds it can smooth away exactly what matters. So mark every corrected value. Folding in range is a separate problem, about which pulse an echo belongs to.',
     },
     {
       title: 'Estimate the rainfall rate',
-      text: 'Linear reflectivity factor \\(Z\\) can be related empirically to rain rate \\(R\\) by \\(Z=aR^b\\), with \\(R\\) in mm/h and \\(Z\\) in mm⁶/m³ for the coefficient convention used here. With illustrative \\(a=200\\) and \\(b=1.6\\), 40 dBZ gives \\(Z=10^4\\) and approximately 11.5 mm/h. Distinct drop populations need different coefficients. A bright band of melting ice can increase reflectivity and make this relation overestimate rain.\n\nDual polarization provides additional evidence about hydrometeor type and propagation. The range derivative of differential phase, \\(K_{DP}\\), can help estimate heavy rain and constrain attenuation correction. Processing must handle noisy phase estimates, blockage and mixed phase. Compare radar accumulation against gauges with matched time windows and account for the point-versus-volume sampling difference.',
+      text: 'The usual rule is \\(Z = aR^b\\). \\(Z\\) is the reflectivity factor in \\(\\mathrm{mm^6/m^3}\\), \\(R\\) is the rain rate in mm/h, and \\(a\\) and \\(b\\) are chosen for the kind of rain. With \\(a = 200\\) and \\(b = 1.6\\), an echo of 40 dBZ, which is \\(Z = 10^4\\), means about 11.5 mm/h. For another mixture of drops, the same echo can stand for twice as much.\n\n' +
+        'Melting snowflakes are large and wet, so they reflect strongly. Where the beam passes through them, the rule gives too much rain.\n\n' +
+        'Dual polarization helps. The rate at which the phase difference between the two waves grows along the beam, \\(K_{DP}\\), responds to heavy rain and is not affected by a loss of signal strength. Compare the total with rain gauges over the same hours, and remember that a gauge samples a small circle and the radar a large volume of air.',
     },
   ],
   questions: [
@@ -36,21 +47,32 @@ const ocean = {
   prerequisites: ['wind-profilers-scatterometers'],
   title: 'HF surface waves & ocean-current maps',
   summary: 'Tell the motion of surface ripples apart from the ocean current carrying them. Use views from two coastal stations to estimate the direction and speed of that current.',
-  lab: 'specialist-model',
-  labOptions: { model: 'ocean' },
-  labPrompt: 'Change the bearing separation between two coastal sites. Compare the uncertainty along the first look with the uncertainty across it.',
+  intuition: 'Watch someone walk along a moving walkway at an airport. Their speed past you is their walking speed plus the speed of the belt. If you know how fast they walk, you can work out how fast the belt runs. Here the walker is a wave and the belt is the ocean current.',
+  conceptFigures: {
+    'Two distinct ways to reach past the horizon': 'ocean-two-paths',
+    'Bragg peaks move with the water': 'ocean-two-peaks',
+    'A second view helps most when it looks in a different direction': 'ocean-crossing-views',
+  },
+  lab: 'hf-ocean-current-radar',
+  labPrompt: 'Both stations measure with an error of 5 cm/s. With their views 35° apart, the ellipse is long and thin, and the current is uncertain by almost 12 cm/s one way. Set the angle to 90° and the ellipse becomes a circle. Then try 5° and find the direction that neither station can see well.',
   concepts: [
     {
       title: 'Two distinct ways to reach past the horizon',
-      text: 'High frequency (HF) commonly refers to 3–30 MHz, corresponding to wavelengths of roughly 100–10 m in free space. A current-mapping station can couple to a surface wave that follows conductive seawater. Salinity, frequency and coastline shape affect coverage. An ionospheric skywave follows a different path, refracting through the ionosphere and returning to Earth. Its coverage depends strongly on ionospheric conditions. Research arrays such as SuperDARN use HF scatter from plasma irregularities to infer large-scale ionospheric convection from radial observations. Their observable belongs to the upper atmosphere while the coastal map concerns moving surface water.\n\nDraw the propagation path before interpreting distance. A surface-wave current product infers ocean motion from sea-surface echoes while an ionospheric sounder uses travel time and frequency to study the ionospheric path itself.',
+      text: 'High frequency (HF) means 3 to 30 MHz, with waves of about 100 to 10 m. Such waves can pass the horizon in two quite different ways.\n\n' +
+        'A surface wave follows the sea, because salt water conducts electricity. Coastal stations use it to map currents. Its reach depends on the frequency, the salt content and the shape of the coast.\n\n' +
+        'A skywave goes up and is bent back to Earth by the ionosphere, a layer of electrically charged air high above the weather. Research networks such as SuperDARN use HF echoes from the ionosphere itself to study how that layer moves. They measure the upper atmosphere, while the coastal station measures the water. Draw the path first, before you read any distance.',
     },
     {
       title: 'Bragg peaks move with the water',
-      text: 'Ocean waves with wavelength near half the radio wavelength scatter coherently in the backscatter direction. The two directional wave populations make peaks at opposite frequencies in a simplified no-current spectrum. The known motion of these waves is part of the echo even if the underlying water has zero radial current.\n\nA uniform radial current shifts both peaks together. A 12 MHz radar has a wavelength near 25 m, so a radial current of 0.50 m/s adds a shift with magnitude \\(2(0.50)/25=0.040\\) Hz. Define the Doppler sign convention before assigning current direction.',
+      text: 'Sea waves half as long as the radio wave return the strongest echo. Some travel towards the station and some away, so the spectrum shows two peaks, one on each side of zero. They are there even when the water has no current at all.\n\n' +
+        'A current carries both sets of waves along and moves both peaks by the same amount. At 12 MHz the radio wave is about 25 m long. A current of 0.50 m/s along the line of sight then adds a shift of \\(2 \\times 0.50/25 = 0.040\\) Hz.\n\n' +
+        'So the shift of the pair is what matters, not the position of either peak. Say which sign means “towards” before you turn it into a direction.',
     },
     {
       title: 'A second view helps most when it looks in a different direction',
-      text: 'One coastal station measures the radial component along its look direction. A second station with a different bearing supplies another projection that can constrain the two horizontal components. A vector map is the result of a fit, and it is reliable only where both measurements and their geometry support it.\n\nNearly parallel or antiparallel bearings recover the cross-look component poorly. A 90° angle is well conditioned for equal independent radial errors. Plot crossing angles and quality flags with the vector field, and compare representative estimates against a buoy or drifter.',
+      text: 'One station measures only the part of the current that points towards or away from it. A second station, looking from another place, measures a different part. Together they can give the full current, its speed and its direction.\n\n' +
+        'This works best when the two views cross at a right angle. If they are nearly parallel, both stations see almost the same part, and a small error becomes a large one across the view. The same happens if they look at each other from opposite sides.\n\n' +
+        'A map of arrows is therefore not equally reliable everywhere. Publish the crossing angle or a quality mark with it, and check some arrows against a buoy or a drifting float.',
     },
   ],
   questions: [
@@ -68,20 +90,32 @@ const atmosphere = {
   prerequisites: ['wind-profilers-scatterometers'],
   title: 'Wind profilers, RASS & cloud research radar',
   summary: 'Compare three ways to measure air and clouds. See how readings from instruments at the same site help explain what each one sees.',
+  intuition: 'If you throw a ball up inside a rising lift, someone on the stairs sees it go faster than you threw it. To learn how hard you threw, they need the speed of the lift. A radar that times sound in rising air has the same problem.',
+  conceptFigures: {
+    'MST radar is a clear-air observer': 'research-separate-parcels',
+    'RASS observes acoustic speed': 'research-warm-or-rising',
+    'Cloud radar follows particles through height and time': 'research-cloud-profile',
+  },
   lab: 'atmospheric-research-radars',
-  labPrompt: 'Change the vertical wind and compare the indicated temperature with the fixed reference. Explain why the acoustic pattern speed alone is insufficient.',
+  labPrompt: 'The air is at 10 °C, but it also rises at 1 m/s. The radar times the sound and reports 11.7 °C. Switch on Take the wind away and the error disappears. Then switch it off, set the air to sink at 2 m/s and predict the sign of the error before you look.',
   concepts: [
     {
       title: 'MST radar is a clear-air observer',
-      text: 'Mesosphere–stratosphere–troposphere (MST) radars and other wind profilers use Doppler backscatter from refractive-index variations, often at VHF or UHF depending on the altitude and instrument. A vertical beam samples the vertical component, while off-vertical beams help recover horizontal wind from multiple projections.\n\nWhen the beams sample different air parcels, the retrieval assumes the field varies slowly between them. Vertical resolution, conflicting returns from precipitation and external radio interference matter. Report the sampled volume and time coverage alongside a wind profile.',
+      text: 'MST stands for mesosphere, stratosphere and troposphere, the layers of air from the ground up to about 90 km. An MST radar is a large wind profiler. It hears the faint echoes of clear air at long radio wavelengths.\n\n' +
+        'An upright beam measures vertical motion. Slanting beams add the horizontal wind. High up, those beams are far apart, so they sample different parcels of air. The result assumes that the wind changes little between them.\n\n' +
+        'Rain and radio interference can produce echoes too. Report the heights, the volume and the time covered together with the wind.',
     },
     {
       title: 'RASS observes acoustic speed',
-      text: 'A radio acoustic sounding system (RASS) sends acoustic waves into the atmosphere and uses radar to track their moving refractive signature. The speed of that disturbance depends on air temperature and is shifted by the component of wind along the sound path. A separate wind estimate helps remove that contribution.\n\nThe result estimates virtual temperature, the temperature dry air would have at the same pressure and density as the sampled moist air. This can be compared with a radiosonde after accounting for height, instrument coverage, and drifting sample positions.',
+      text: 'A radio acoustic sounding system (RASS) sends sound upwards and follows it with radar. The radar sees how fast the sound moves past the ground.\n\n' +
+        'That speed has two parts: the speed of sound in the air, which depends on temperature, and the vertical motion of the air. Near 10 °C, one metre per second of rising air looks like about 1.7 °C of extra warmth. A separate wind measurement is needed to take it away.\n\n' +
+        'The result is the virtual temperature. That is the temperature dry air would need to have the same density as the moist air at the same pressure. Compare it with a weather balloon only after matching the heights, and remember that the balloon drifts.',
     },
     {
       title: 'Cloud radar follows particles through height and time',
-      text: 'A vertically pointing millimeter-wave cloud radar observes Doppler spectra in successive height gates. Stronger echoes can come from larger particles, and reported Doppler includes their fall speed as well as vertical air motion. Attenuation can obscure layers aloft. Compared with a ground-based Ka-band radar looking up, the 94 GHz W-band radar on CloudSat looked down from orbit and sampled a different transect through cloud layers. Attenuation and surface clutter affect different parts of the profile under those two geometries.\n\nThe U.S. Department of Energy ARM cloud profile products combine radar with instruments such as a ceilometer and a microwave radiometer. A ceilometer locates optically visible cloud base, while radar sees particle echoes through more of the profile in favorable conditions. Combining them helps distinguish cloud boundaries from insect clutter or precipitation.',
+      text: 'A cloud radar uses waves of a few millimetres and looks straight up. Droplets and ice crystals far too small for a rain radar send back an echo. The speed it measures is the fall of the particles plus the motion of the air.\n\n' +
+        'Large drops dominate the echo, so a little drizzle can hide the cloud droplets around it. Rain also weakens the wave, and layers above may disappear. The satellite CloudSat carried a cloud radar that looked down from orbit, so its weak spots were in different places.\n\n' +
+        'Instruments at one site complete each other. A laser that measures the height of the cloud base, called a ceilometer, sees where the cloud begins. The radar sees through it. Together they separate cloud from drizzle or insects.',
     },
   ],
   questions: [
@@ -101,20 +135,30 @@ const planetary = {
   prerequisites: ['range-doppler-mti', 'architecture-viewing-geometry'],
   title: 'Planetary radar & delay–Doppler images',
   summary: 'Read astronomical radar data as delay and line-of-sight motion, then understand how observation models yield shape.',
+  intuition: 'Imagine a spinning ball in the dark that you know only by touch and by the wind from its surface. You learn which parts are near and which parts move towards you, but not left or right. Radar learns about an asteroid in this strange way.',
+  conceptFigures: {
+    'Radar provides a different observation from optical astrometry': 'planet-two-measurements',
+    'An image in delay and Doppler has unfamiliar geometry': ['planet-delay-doppler', 'planet-turning'],
+    'Case study: Toutatis': 'planet-model-loop',
+  },
   lab: 'planetary-delay-doppler-radar',
-  labPrompt: 'Separate the two reflectors by changing their latitude. Both still occupy the same delay–Doppler cell in an equator-on view.',
+  labPrompt: 'Two bright spots lie equally far north and south of the equator, and you look at the equator. Both have the same distance and the same speed, so the radar shows one spot. Turn the asteroid and they still move together. Then move your view 20° north. The northern spot is now nearer, and the two separate.',
   concepts: [
     {
       title: 'Radar provides a different observation from optical astrometry',
-      text: 'Optical astrometry usually reports where a body appears against the sky in angular coordinates. An astronomical radar can measure signal travel time and the Doppler frequency shift on the outbound and return legs. These give information about distance and relative motion along the signal path. An orbital fit can use both kinds of observations.\n\nFor scale, a 2 s calibrated round-trip delay corresponds to about 300,000 km slant range in a monostatic vacuum example. At astronomical distances, predict and record transmit and receive times separately because the instrument and object continue moving during the flight.',
+      text: 'A telescope shows where an asteroid stands against the stars. That is a direction. Measuring such directions exactly is called astrometry, and optical astrometry does it with light. It tells how the asteroid moves across the sky, in the plane of the sky, but not how far away it is. A radar measures how long the signal takes and how its frequency shifts. These give the distance and the speed along the line of sight. An orbit can be worked out much better from both together.\n\n' +
+        'A round trip of 2 seconds means a distance of about 300,000 km, not quite as far as the Moon. For asteroids the trip takes much longer. The Earth and the asteroid both move in the meantime, so the times of sending and receiving are recorded separately.',
     },
     {
       title: 'An image in delay and Doppler has unfamiliar geometry',
-      text: 'A delay bin groups points with similar path length. A Doppler bin groups points with similar projected relative speed. On a rotating asteroid, different surface areas may share both properties and land in one pixel. The axes are measurement coordinates and do not form a camera-like outline on the sky.\n\nFit a model of shape, orientation and rotation to a set of images and report which features are well constrained. Across different rotational views, features shift predictably in delay and Doppler. An individual bright pixel rarely identifies a unique point on the surface.',
+      text: 'The image has distance on one axis and speed on the other. All points at the same distance fall into the same row. As the body turns, one side comes towards us and the other goes away, so points with the same speed along the line of sight fall into the same column.\n\n' +
+        'Two different places on the surface can share both values. They then fall on one pixel. The picture may look like a photograph, but it is not a view of the asteroid from the front.\n\n' +
+        'The rotation helps. A feature moves through the image along a path that depends on where it sits. A computer fits a shape, an axis and a rotation to many images together. The result should also say which parts are well known and which are not.',
     },
     {
       title: 'Case study: Toutatis',
-      text: 'NASA JPL’s Goldstone observations of asteroid Toutatis provide delay–Doppler image sequences, while related observation campaigns and models use multiple views to infer its complex rotation and three-dimensional form. The archive records ranges and Doppler extents so comparisons are reproducible.\n\nDistinguish image resolution from fractional delay precision and from shape-model resolution. Each describes a different outcome. Review how much geometry, signal strength or assumed scattering behavior contributes to a published conclusion before transferring performance claims to another object.',
+      text: 'The antenna at Goldstone in California recorded series of images of the asteroid Toutatis. Together with other observations they showed its three-dimensional shape and its unusual, tumbling rotation. The archive also lists the ranges and widths of the echoes, so others can repeat the analysis.\n\n' +
+        'Be careful with the word “resolution” in such work. The size of a pixel, the precision of the distance and the finest detail of the shape model are three different things. Ask which one a claim is about, and what had to be assumed.',
     },
   ],
   questions: [
