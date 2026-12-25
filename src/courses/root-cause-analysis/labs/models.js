@@ -115,3 +115,23 @@ export function effectiveness(sample, ceiling, required = 1200) {
   if (failureRate(sample) > ceiling) reasons.push('Observed failure rate exceeds the ceiling');
   return { rate: failureRate(sample), reasons, passes: reasons.length === 0 };
 }
+
+export const requestGroups = { old: { fast: 40, slow: 80 }, new: { fast: 44, slow: 84 } };
+
+/** Mean latency in milliseconds when `slowShare` of the requests are in the slow group. */
+export function mixedMean({ fast, slow }, slowShare) {
+  return (1 - slowShare) * fast + slowShare * slow;
+}
+
+/** Queue length each minute. A worker that is allowed finishes `perWorker` jobs a minute, and never more than are waiting. */
+export function queueRun({ start = 5, arrivals = 4, workers = 0, perWorker = 2, minutes = 10 }) {
+  const lengths = [start];
+  let completed = 0;
+  for (let minute = 0; minute < minutes; minute++) {
+    const waiting = lengths.at(-1) + arrivals;
+    const done = Math.min(waiting, workers * perWorker);
+    completed += done;
+    lengths.push(waiting - done);
+  }
+  return { lengths, arrived: arrivals * minutes, completed, ending: lengths.at(-1) };
+}

@@ -31,8 +31,7 @@ const curriculum = [
   },
 ];
 
-const loadLabs = () => import('./labs/AnalysisLabs.jsx');
-const lab = (title, component) => ({ title, Component: lazy(() => loadLabs().then(module => ({ default: module[component] }))) });
+const lab = (title, load) => ({ title, Component: lazy(load) });
 const minutes = curriculum.flatMap(group => group.units).reduce((total, item) =>
   total + item.assessment.minutes + item.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0), capstone.minutes);
 
@@ -57,9 +56,11 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'event-timeline': lab('Compare two clock intervals', 'TimelineLab'),
-    'fault-combinations': lab('Test fault-tree combinations', 'FaultTreeLab'),
-    'diagnostic-replay': lab('Replay the Cedar evidence', 'ReplayLab'),
-    'effectiveness-window': lab('Check the follow-up window', 'EffectivenessLab'),
+    'event-timeline': lab('Compare two clock intervals', () => import('./labs/TimelineLab.jsx')),
+    'fault-combinations': lab('Test fault-tree combinations', () => import('./labs/FaultTreeLab.jsx')),
+    'diagnostic-replay': lab('Replay the Cedar evidence', () => import('./labs/ReplayLab.jsx')),
+    'performance-mix': lab('Separate the build from the workload', () => import('./labs/MixLab.jsx')),
+    'queue-balance': lab('Balance a stalled queue', () => import('./labs/QueueLab.jsx')),
+    'effectiveness-window': lab('Check the follow-up window', () => import('./labs/EffectivenessLab.jsx')),
   },
 };

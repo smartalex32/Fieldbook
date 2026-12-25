@@ -69,13 +69,22 @@ The U.S. Department of Energy and ASQ are independent reference anchors. The sup
 | Fault tree, with minimal combinations and repeated leaves | `(queue blocked AND standby unavailable) OR invalid configuration` has two minimal sets. For `((A OR C) AND (B OR C))`, `{C}` and `{A, B}` suffice. Repeated C is one condition. |
 | Diagnostic stepper, with predictions and evidence for both stations | Fixture C14 has raw text 23 and 31. RUN-3 and RUN-P hold key K2 fixed and change P3 to P4. Both parsers preserve the recorded numeric values. RUN-4 and RUN-K hold P4 fixed and change K1 to K2. The combined run returns 23 twice in A-first order, and only the K2 run returns distinct outputs in both orders. All runs start with an empty cache. |
 | Effectiveness check, with workload and denominators | Compare 24/1200 failures with 6/1200 at matched workload. The failure rate falls from 2% to 0.5%, an absolute reduction of 1.5 percentage points. The classroom criterion is ≤1% with at least 1,200 matched runs. Zero failures in 180 runs is insufficient, and a changed workload requires a separate comparison. |
-| Contextual illustrations | Map the evidence stages, show a branching fishbone, distinguish hypothesis and evidence edges, and align actions with mechanism and follow-up. Use labelled arrows and the text equivalent supplied with each placement. |
+| Workload mix, with two builds side by side | Fast and slow requests take 40 and 80 ms in the old build and 44 and 84 ms in the new one. It opens at 80% and 20% slow requests, so the means are 72 and 52 ms. Equal mixes always differ by 4 ms. The means agree when the new build has ten points fewer slow requests. |
+| Stalled queue, with a balance check | Five jobs wait at the start and four arrive each minute for ten minutes. With no worker allowed 45 wait at the end. Each allowed worker finishes two jobs a minute. Arrived plus started always equals finished plus waiting. |
+
+## Figures
+
+There are 71 drawings, two or three in each lesson, directly after the concept they explain. Titles and captions are in `content/diagrams.js`, the drawings are in `figures/`, and `content/placement.js` holds the everyday opening and the drawing positions of each lesson. They follow the Cedar report from samples to reader. Station A is blue and station B is violet, and both are labelled. The cache is drawn as a shelf with a label. Charts take their values from the lab models where a model exists. All other records are invented, and the captions say so.
 
 ## Capstone and review
 
 Deliver a reproducible evidence ledger, interval-aware timeline and causal graph for the Cedar report discrepancy. Evaluate alternative explanations with at least one discriminating test, then specify a corrective action and a comparable monitoring sample. Record residual uncertainty and a threshold for reopening. Unit reviews check interpretation and decisions, and revealable practice shows reasoning from evidence.
 
 The [Batch 12 design guidance](batch-12/visual-design.md#root-cause-analysis) informs the chart, evidence tables and deterministic stepping. Full formal causal identification, safety investigation procedures, quantitative fault-tree reliability, chain-of-custody requirements for litigation, and organisational escalation policies are outside this course. The [independent AI review](batch-12/reviews/root-cause-analysis.md) records technical and instructional findings. Human subject-matter approval is pending.
+
+## Visual and plain-English rebuild, 2026-12-24
+
+Replaced four box diagrams with 71 drawings, rebuilt the four labs on the shared lab kit and added the workload mix and stalled queue labs. Every lesson opens with an everyday example. Rewrote dense passages and defined terms such as parser, cache, payload, sink, ledger and percentile at first use. Questions and answers are unchanged.
 
 ## Registered integration evidence
 

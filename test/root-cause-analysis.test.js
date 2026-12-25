@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { baseline, effectiveness, events, failureRate, faultModels, followUps, interval, minimalSets,
-  orderRelation, parseStationReading, replayBuild, replaySteps, reportReplay, stationSamples } from '../src/courses/root-cause-analysis/labs/models.js';
+import { baseline, effectiveness, events, failureRate, faultModels, followUps, interval, minimalSets, mixedMean,
+  orderRelation, parseStationReading, queueRun, replayBuild, replaySteps, reportReplay, requestGroups, stationSamples } from '../src/courses/root-cause-analysis/labs/models.js';
 
 test('independent clock bounds distinguish overlap, touched endpoints and strict order', () => {
   const [ingress, worker] = events;
@@ -51,4 +51,22 @@ test('the versioned Cedar runs isolate parser and key changes against retained i
   assert.deepEqual(outcome('RUN-K'), outcome('RUN-P'));
   assert.equal(runs['RUN-P'].parser, runs['RUN-4'].parser);
   assert.notEqual(runs['RUN-4'].key, runs['RUN-K'].key);
+});
+
+test('the overall mean follows the mix while each group is slower by the same amount', () => {
+  const mean = (build, slowShare) => Number(mixedMean(requestGroups[build], slowShare).toFixed(6));
+  assert.deepEqual([mean('old', 0.8), mean('new', 0.2)], [72, 52]);
+  assert.deepEqual([mean('old', 0.5), mean('new', 0.5)], [60, 64]);
+  assert.equal(mean('new', 0.8), 76);
+  assert.equal(mean('old', 0.6), mean('new', 0.5));
+});
+
+test('the queue count balances at every setting and stalls when no worker is allowed', () => {
+  assert.equal(queueRun({}).ending, 45);
+  assert.deepEqual([queueRun({ start: 0, workers: 2 }).completed, queueRun({ start: 0 }).completed], [40, 0]);
+  for (let workers = 0; workers <= 2; workers++) for (let arrivals = 0; arrivals <= 8; arrivals++) {
+    const { arrived, completed, ending, lengths } = queueRun({ arrivals, workers });
+    assert.equal(5 + arrived, completed + ending);
+    assert.ok(Math.min(...lengths) >= 0);
+  }
 });

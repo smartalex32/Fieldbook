@@ -1,11 +1,14 @@
 import { devices, expect, test } from '@playwright/test';
+import { catalog } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 const id = 'root-cause-analysis';
 const path = lesson => `/#course/${id}/${lesson}`;
 const metric = (lab, title) => lab.getByText(title, { exact: true }).locator('xpath=following-sibling::dd');
 
 checkCourseExperience(id, { checkConsole: true });
+checkPictures(catalog.coursesById.get(id));
 
 test('clock uncertainty and shared conditions change the supported conclusion', async ({ page }) => {
   await page.goto(path('bound-event-order'));
@@ -95,4 +98,29 @@ test('fault condition selection and reset respond to emulated phone touch', asyn
   } finally {
     await page.close();
   }
+});
+
+test('equal mixes show the slowdown that the overall mean hides', async ({ page }) => {
+  await page.goto(path('compare-performance-cohorts'));
+  const lab = page.getByRole('region', { name: 'Separate the build from the workload' });
+  await expect(metric(lab, 'Old mean')).toHaveText('72.0 ms');
+  await expect(metric(lab, 'New mean')).toHaveText('52.0 ms');
+  await lab.getByRole('slider', { name: 'Old build' }).fill('50');
+  await lab.getByRole('slider', { name: 'New build' }).fill('50');
+  await expect(metric(lab, 'Change in the mean')).toHaveText('+4.0 ms');
+  await lab.getByRole('slider', { name: 'New build' }).fill('40');
+  await expect(lab.getByText(/The mean did not move/)).toBeVisible();
+});
+
+test('a healthy probe hides a queue that grows until workers are allowed', async ({ page }) => {
+  await page.goto(path('diagnose-a-stalled-service'));
+  const lab = page.getByRole('region', { name: 'Balance a stalled queue' });
+  await expect(metric(lab, 'Health check')).toHaveText('OK');
+  await expect(metric(lab, 'Waiting at the end')).toHaveText('45');
+  await lab.getByRole('radio', { name: 'Two' }).click();
+  await expect(metric(lab, 'Jobs finished')).toHaveText('40');
+  await expect(metric(lab, 'Waiting at the end')).toHaveText('5');
+  await lab.getByRole('radio', { name: 'One' }).click();
+  await lab.getByRole('slider', { name: 'Arrivals per minute' }).fill('2');
+  await expect(lab.getByText(/the queue stays the same length/)).toBeVisible();
 });
