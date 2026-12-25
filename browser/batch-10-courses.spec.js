@@ -297,17 +297,23 @@ test('the ordering trace shows selection sort reversing equal keys', async ({ pa
 test('the tone lab separates guard contents from guard duration', async ({ page }) => {
   const course = catalog.coursesById.get('communications-engineering');
   await page.goto('/' + courseHref(course, course.lessonsById.get('channel-estimation-and-equalisation')));
-  const lab = labFor(page, course, course.lessonsById.get('channel-estimation-and-equalisation'));
-  await expect(lab.getByText('Tone 0 gain magnitude', { exact: true })).toBeVisible();
-  await expect(lab.getByRole('slider', { name: 'Guard interval length' })).toHaveCount(0);
+  let lab = labFor(page, course, course.lessonsById.get('channel-estimation-and-equalisation'));
+  await expect(lab.getByText('Gain at this tone', { exact: true })).toBeVisible();
+  await expect(lab.getByRole('slider', { name: 'Guard length' })).toHaveCount(0);
   await page.goto('/' + courseHref(course, course.lessonsById.get('ofdm-guard-and-overhead')));
-  const guardLength = lab.getByRole('slider', { name: 'Guard interval length' });
-  const readout = lab.locator('.lab-metrics');
-  await expect(readout).toContainText('1.83 / 1.50');
+  lab = labFor(page, course, course.lessonsById.get('ofdm-guard-and-overhead'));
+  await lab.getByRole('radio', { name: 'Guard against an echo' }).click();
+  const guardLength = lab.getByRole('slider', { name: 'Guard length' });
+  const error = lab.getByText('Largest sample error', { exact: true }).locator('..');
+  const firstTone = lab.getByRole('img', { name: /^Received divided by sent/ });
+  await expect(error).toContainText('0.50');
+  await expect(firstTone).toHaveAccessibleName(/0 to 7: 1\.83, .* it would be 1\.50,/);
   await guardLength.press('ArrowRight');
-  await expect(readout).toContainText('1.50 / 1.50');
-  await lab.getByRole('combobox', { name: 'Guard interval contents' }).selectOption('zeros');
-  await expect(readout).toContainText('1.33 / 1.50');
+  await expect(error).toContainText('0.00');
+  await expect(firstTone).toHaveAccessibleName(/0 to 7: 1\.50, .* it would be 1\.50,/);
+  await lab.getByRole('radio', { name: 'Silence' }).click();
+  await expect(error).toContainText('0.25');
+  await expect(firstTone).toHaveAccessibleName(/0 to 7: 1\.33, .* it would be 1\.50,/);
   await expect(guardLength).toHaveValue('2');
 });
 

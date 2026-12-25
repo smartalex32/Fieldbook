@@ -42,18 +42,23 @@ export function propagation({ a, b, m, n, kind = 'TE', frequencyHz, epsilonR = 1
   };
 }
 
-/** Normalised transverse electric field magnitude on a grid for TE or TM mode (m, n). x in [0, a], y in [0, b]. */
-export function transverseField({ kind, m, n, a, b }, u, v) {
+/** Transverse electric field [across the broad wall, across the narrow wall] of mode (m, n), relative to its larger part. u = x/a and v = y/b. */
+export function transverseVector({ kind, m, n, a, b }, u, v) {
   const sx = Math.sin(m * Math.PI * u);
   const cx = Math.cos(m * Math.PI * u);
   const sy = Math.sin(n * Math.PI * v);
   const cy = Math.cos(n * Math.PI * v);
   const ka = m / a;
   const kb = n / b;
-  const [ex, ey] = kind === 'TE' ? [kb * cx * sy, -ka * sx * cy] : [ka * cx * sy, kb * sx * cy];
-  // The two terms cannot attain their maxima together. Normalise by the larger coefficient.
-  return Math.hypot(ex, ey) / Math.max(ka, kb);
+  // The two parts cannot reach their maxima together. Normalise by the larger coefficient.
+  const largest = Math.max(ka, kb);
+  return (kind === 'TE' ? [kb * cx * sy, -ka * sx * cy] : [ka * cx * sy, kb * sx * cy]).map(part => part / largest);
 }
+
+export const transverseField = (mode, u, v) => Math.hypot(...transverseVector(mode, u, v));
+
+/** Angle in degrees between the guide axis and the two plane waves that make up a mode, or null below cutoff. */
+export const bounceAngleDeg = (cutoff, frequencyHz) => frequencyHz > cutoff ? Math.asin(cutoff / frequencyHz) * 180 / Math.PI : null;
 
 /** All TE and TM modes with cutoff at or below the limit, sorted by cutoff. Used for the mode table. */
 export function modeList({ a, b, epsilonR = 1, limitHz }) {

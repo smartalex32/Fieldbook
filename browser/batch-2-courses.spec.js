@@ -15,7 +15,7 @@ test('electro-optical-infrared-engineering shifts the blackbody peak with temper
   await page.goto('/#course/electro-optical-infrared-engineering/thermal-spectra');
   const lab = page.getByRole('region', { name: 'Compare thermal spectra' });
   await expect(lab.getByText('9.66 µm', { exact: true })).toBeVisible();
-  await lab.getByRole('slider', { name: 'Source temperature (K)' }).press('End');
+  await lab.getByRole('slider', { name: 'Source temperature' }).press('End');
   await expect(lab.getByText('5.27 µm', { exact: true })).toBeVisible();
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(lab.getByText('9.66 µm', { exact: true })).toBeVisible();
@@ -61,11 +61,11 @@ test('rf-electromagnetic-engineering plays and pauses the wave and respects redu
   const lab = page.getByRole('region', { name: 'Follow the phase of a travelling wave' });
   const phase = lab.getByRole('slider', { name: 'Source phase (°)' });
   const play = lab.getByRole('button', { name: 'Play wave' });
-  const trace = lab.getByRole('img').locator('polyline');
+  const trace = lab.getByRole('img', { name: /^Electric field along two metres/ }).locator('path[stroke-linecap="round"]');
   await expect(phase).toHaveValue('0');
-  const initial = await trace.getAttribute('points');
+  const initial = await trace.getAttribute('d');
   await play.press('Enter');
-  await expect(trace).not.toHaveAttribute('points', initial);
+  await expect(trace).not.toHaveAttribute('d', initial);
   await lab.getByRole('button', { name: 'Pause wave' }).press('Enter');
   await expect(play).toBeEnabled();
   await page.emulateMedia({ reducedMotion: 'reduce' });

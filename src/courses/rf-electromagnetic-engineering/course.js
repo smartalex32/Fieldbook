@@ -7,6 +7,11 @@ import { antennaCheck, boundaryCheck, capstone, fieldCheck, instrumentCheck, lin
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
+const fieldLabs = () => import('./labs/FieldLabs.jsx');
+const lineLabs = () => import('./labs/LineLabs.jsx');
+const linkLabs = () => import('./labs/LinkLabs.jsx');
+const lab = (title, load, name) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 export default {
   id: 'rf-electromagnetic-engineering',
   equationNotation,
@@ -60,15 +65,17 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'coil-voltage': lab('Watch a changing flux make a voltage', fieldLabs, 'CoilLab'),
     'travelling-wave': { title: 'Follow the phase of a travelling wave', Component: lazy(() => import('./labs/WaveLab.jsx')) },
-    'standing-wave': {
-      title: 'Compare standing-wave envelopes',
-      Component: lazy(() => import('./labs/LineLabs.jsx').then(module => ({ default: module.StandingWaveLab }))),
-    },
-    'smith-chart': {
-      title: 'Move along a lossless line',
-      Component: lazy(() => import('./labs/LineLabs.jsx').then(module => ({ default: module.SmithLab }))),
-    },
-    'link-budget': { title: 'Compare received power and sensitivity', Component: lazy(() => import('./labs/LinkLab.jsx')) },
+    'turn-the-antenna': lab('Turn an antenna in a polarised wave', fieldLabs, 'AntennaTurnLab'),
+    'boundary-angle': lab('Send a wave into another material', fieldLabs, 'BoundaryLab'),
+    'path-clearance': lab('Check the space around a radio path', fieldLabs, 'ClearanceLab'),
+    'cable-pulse': lab('Send a pulse down a cable', lineLabs, 'PulseLab'),
+    'standing-wave': lab('Compare standing-wave envelopes', lineLabs, 'StandingWaveLab'),
+    'quarter-wave-match': lab('Cancel a reflection with a quarter wavelength', lineLabs, 'QuarterWaveLab'),
+    'smith-chart': lab('Move along a lossless line', lineLabs, 'SmithLab'),
+    'two-path-fade': lab('Add an echo to a direct wave', linkLabs, 'TwoPathLab'),
+    'link-budget': lab('Compare received power and sensitivity', linkLabs, 'LinkLab'),
+    'receiver-sensitivity': lab('Find the weakest signal a receiver can use', linkLabs, 'ReceiverLab'),
   },
 };
