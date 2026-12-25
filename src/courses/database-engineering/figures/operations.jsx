@@ -47,7 +47,7 @@ function RecoveryTimeline() {
     {Array.from({ length: 11 }, (_, index) => <Cell key={index} x={x(1) + index * 27 - 6} y={52} w={24} h={24} tone={index < 9 ? tone.good : tone.rest} strong={index < 9} dash={index < 9 ? undefined : '3 3'} />)}
     <Text x={x(5)} y={40} tone={tone.good}>replay the archived log</Text>
     <path d={`M${x(9.72)} 42V90`} stroke={tone.good} strokeWidth="3" /><Text x={x(9.4)} y={104} anchor="end" tone={tone.good}>stop at 09:59</Text>
-    <Cross x={x(10.6)} y={64} /><Text x={x(9.9)} y={34} anchor="start" tone={tone.stop}>bad import</Text><Text x={x(10)} y={18} anchor="start" tone={tone.stop}>10:00</Text>
+    <Cross x={x(10.6)} y={64} /><Text x={x(9.9)} y={34} anchor="start" tone={tone.stop}>bad import</Text><Text x={x(10)} y={15} anchor="start" tone={tone.stop}>10:00</Text>
   </>;
 }
 

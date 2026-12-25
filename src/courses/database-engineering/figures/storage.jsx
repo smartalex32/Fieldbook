@@ -128,7 +128,7 @@ function CoveringIndex() {
     <Wire d="M112 78H170" /><Wire d="M112 112H170" />
     <rect x="172" y="62" width="60" height="68" rx="4" fill={c.plot} stroke={tone.key} strokeWidth="1.8" /><Tick x={202} y={80} /><Cross x={202} y={112} size={6} tone={tone.limit} />
     <Arrow x1={236} y1={80} x2={272} y2={80} color={tone.good} /><Text x={278} y={85} anchor="start" tone={tone.good}>answer at once</Text>
-    <Arrow x1={236} y1={112} x2={272} y2={112} color={tone.limit} /><Page x={276} y={100} w={40} h={30} tone={tone.limit} slots={[{}, {}]} slotHeight={7} /><Text x={322} y={112} anchor="start" tone={tone.limit}>look in</Text><Text x={322} y={128} anchor="start" tone={tone.limit}>the table</Text>
+    <Arrow x1={236} y1={112} x2={272} y2={112} color={tone.limit} /><Page x={276} y={100} w={40} h={30} tone={tone.limit} slots={[{}, {}]} slotHeight={7} /><Text x={322} y={110} anchor="start" tone={tone.limit}>look in</Text><Text x={322} y={129} anchor="start" tone={tone.limit}>the table</Text>
   </>;
 }
 
