@@ -17,7 +17,7 @@ function OneBenchTwoJobs() {
 const spots = { A: [40, 90], B: [120, 46], C: [120, 134], D: [208, 46], E: [208, 134], F: [290, 90], G: [364, 90] };
 function Network() {
   const link = (a, b) => { const [x1, y1] = spots[a]; const [x2, y2] = spots[b]; const [dx, dy] = [x2 - x1, y2 - y1]; const n = Math.hypot(dx, dy); return <Arrow key={a + b} x1={x1 + dx / n * 27} y1={y1 + dy / n * 27} x2={x2 - dx / n * 28} y2={y2 - dy / n * 28} color={c.muted} width={2.2} head={8} />; };
-  return <>{rows.flatMap(row => row.after.map(from => link(from, row.id)))}{rows.map(({ id, days }) => { const [x, y] = spots[id]; return <g key={id}><circle cx={x} cy={y} r="25" fill={toneOf[id]} fillOpacity=".15" stroke={toneOf[id]} strokeWidth="2.2" /><Label x={x} y={y - 1} size={16}>{id}</Label><Label x={x} y={y + 15} size={13} mono weight={500}>{days + 'd'}</Label></g>; })}<Mark x={120} y={14}>build</Mark><Mark x={208} y={14}>check</Mark><Mark x={36} y={132}>agree</Mark><Mark x={290} y={132}>trial</Mark><Mark x={362} y={132}>sign</Mark><Mark x={164} y={182} color={c.muted}>an arrow means “needs this first”</Mark></>;
+  return <>{rows.flatMap(row => row.after.map(from => link(from, row.id)))}{rows.map(({ id, days }) => { const [x, y] = spots[id]; return <g key={id}><circle cx={x} cy={y} r="25" fill={toneOf[id]} fillOpacity=".15" stroke={toneOf[id]} strokeWidth="2.2" /><Label x={x} y={y - 1} size={16}>{id}</Label><Label x={x} y={y + 15} size={13} mono weight={500}>{days + 'd'}</Label></g>; })}<Mark x={120} y={15}>build</Mark><Mark x={208} y={15}>check</Mark><Mark x={36} y={132}>agree</Mark><Mark x={290} y={132}>trial</Mark><Mark x={362} y={132}>sign</Mark><Mark x={164} y={182} color={c.muted}>an arrow means “needs this first”</Mark></>;
 }
 
 function FencePosts() {

@@ -81,6 +81,16 @@ export function pilotGate({ slowest, liveDelay, liveLimit, agreedLimit = liveLim
   return { recovery, live, reasons, open: reasons.length === 0 };
 }
 
+const reasonText = { recovery: 'an outage reading', live: 'a new reading', coverage: 'the number of runs' };
+/** The gate's status in words. It names every reason that keeps the gate shut. */
+export function gateVerdict({ reasons, open, done }) {
+  if (open) return 'the gate opens';
+  if (done === 0) return 'no result yet';
+  const others = reasons.filter(reason => reason !== 'limit').map(reason => reasonText[reason]).join(' and ');
+  if (!reasons.includes('limit')) return 'stopped by ' + others;
+  return others ? `limit raised after the result, and stopped by ${others}` : 'limit raised after the result: agree it first, then test again';
+}
+
 /** Lowest true success rate that would still give `trials` successes in a row at least 5% of the time. */
 export const lowestPlausible = trials => 0.05 ** (1 / trials);
 

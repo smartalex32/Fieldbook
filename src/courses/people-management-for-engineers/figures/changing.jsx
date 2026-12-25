@@ -44,7 +44,7 @@ function WhoCanMoveIt() {
 
 function TwiceAtOnce() {
   const x = h => 70 + (h - 9) * 38;
-  return <><Mark x={14} y={24} anchor="start">Devon’s Wednesday</Mark><Mark x={14} y={60} anchor="start">incident</Mark><Strip x={x(11)} y={42} w={x(14) - x(11)} h={28} tone={tone.short} /><Mark x={14} y={98} anchor="start">practice</Mark><Strip x={x(13)} y={80} w={x(15) - x(13)} h={28} tone={tone.team} /><rect x={x(13)} y="34" width={x(14) - x(13)} height="86" fill={tone.open} fillOpacity=".25" stroke={tone.open} strokeWidth="1.8" strokeDasharray="4 3" /><Mark x={x(13.5)} y={28} color={tone.open}>needed twice</Mark><Days y={126} x1={x(9)} x2={x(17)} stops={[[x(9), '9'], [x(11), '11'], [x(13), '13'], [x(15), '15'], [x(17), '17']]} /><Mark x={200} y={172}>the week’s total still says there is time</Mark></>;
+  return <><Mark x={14} y={24} anchor="start">Devon’s Wednesday</Mark><Mark x={14} y={60} anchor="start">incident</Mark><Strip x={x(11)} y={42} w={x(14) - x(11)} h={28} tone={tone.open} /><Mark x={14} y={98} anchor="start">practice</Mark><Strip x={x(13)} y={80} w={x(15) - x(13)} h={28} tone={tone.team} /><rect x={x(13)} y="34" width={x(14) - x(13)} height="86" fill={tone.short} fillOpacity=".2" stroke={tone.short} strokeWidth="1.8" strokeDasharray="4 3" /><Mark x={x(13.5)} y={28} color={tone.short}>needed twice</Mark><Days y={126} x1={x(9)} x2={x(17)} stops={[[x(9), '9'], [x(11), '11'], [x(13), '13'], [x(15), '15'], [x(17), '17']]} /><Mark x={200} y={172}>the week’s total still says there is time</Mark></>;
 }
 
 function ThreadBetweenShifts() {
@@ -84,7 +84,7 @@ function WhatIsKnown() {
 }
 
 function SupportThenDecide() {
-  return <><path d="M20 82H244" stroke={c.axis} strokeWidth="2" />{[[52, 'clear', 'expectation'], [148, 'fix the', 'obstacle'], [244, 'look at', 'new work']].map(([x, a, b], k) => <g key={x}><circle cx={x} cy="82" r="14" fill={tone.manager} fillOpacity=".25" stroke={tone.manager} strokeWidth="2" /><Label x={x} y={87} size={13}>{k + 1}</Label><Text x={x} y={44} lines={[a, b]} /></g>)}<path d="M262 82C300 82 296 52 330 52M262 82C300 82 296 124 330 124" fill="none" stroke={tone.frame} strokeWidth="2.6" /><Tick x={344} y={52} size={8} /><Mark x={352} y={32}>works</Mark><Colleague x={352} y={124} s={0.8} tone={tone.record} /><Mark x={352} y={160}>still a concern:</Mark><Mark x={352} y={176}>ask Rowan</Mark></>;
+  return <><path d="M20 82H244" stroke={c.axis} strokeWidth="2" />{[[52, 'clear', 'expectation'], [148, 'fix the', 'obstacle'], [244, 'look at', 'new work']].map(([x, a, b], k) => <g key={x}><circle cx={x} cy="82" r="14" fill={tone.manager} fillOpacity=".25" stroke={tone.manager} strokeWidth="2" /><Label x={x} y={87} size={13}>{k + 1}</Label><Text x={x} y={44} lines={[a, b]} /></g>)}<path d="M262 82C300 82 296 52 330 52M262 82C300 82 296 124 330 124" fill="none" stroke={tone.frame} strokeWidth="2.6" /><Tick x={344} y={52} size={8} /><Mark x={352} y={32}>works</Mark><Colleague x={352} y={124} s={0.8} tone={tone.record} /><Mark x={348} y={160}>still a concern:</Mark><Mark x={348} y={176}>ask Rowan</Mark></>;
 }
 
 function TalkAsItPlaysOut() {

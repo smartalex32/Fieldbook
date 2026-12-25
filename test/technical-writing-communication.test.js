@@ -6,7 +6,7 @@ import { definitions } from '../src/courses.js';
 import writing from '../src/courses/technical-writing-communication/course.js';
 import { elapsedLabel, expectedIds, runs } from '../src/courses/technical-writing-communication/content/parkline.js';
 import {
-  judgeRun, lowestPlausible, pilotGate, readNote, shareDown, shareTheLink, treatMissing, verdictFor,
+  gateVerdict, judgeRun, lowestPlausible, pilotGate, readNote, shareDown, shareTheLink, treatMissing, verdictFor,
 } from '../src/courses/technical-writing-communication/labs/models.js';
 import { revisionCase, summariseRun, timingClass } from '../src/courses/technical-writing-communication/labs/revision-model.js';
 
@@ -125,6 +125,10 @@ test('the deadline and pilot gate use the same inclusive rule as the case', () =
   // A limit raised after the result does not open the gate. The same limit agreed before the runs does.
   assert.deepEqual(pilotGate({ ...ready, liveDelay: 8, liveLimit: 9, agreedLimit: 8 }).reasons, ['limit']);
   assert.equal(pilotGate({ ...ready, liveDelay: 8, liveLimit: 9, agreedLimit: 9 }).open, true);
+  const said = change => { const state = { ...ready, ...change }; return gateVerdict({ ...pilotGate(state), done: state.done }); };
+  assert.equal(said({}), 'the gate opens');
+  assert.equal(said({ liveDelay: 8, liveLimit: 9, agreedLimit: 8 }), 'limit raised after the result: agree it first, then test again');
+  assert.equal(said({ slowest: 28, liveLimit: 20, agreedLimit: 8, done: 2 }), 'limit raised after the result, and stopped by an outage reading and the number of runs');
   assert.deepEqual(pilotGate({ ...ready, done: 0 }), { recovery: 'none', live: 'none', reasons: ['coverage'], open: false });
 });
 

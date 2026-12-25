@@ -255,8 +255,9 @@ test('a dispute matters only when the estimates fall on different sides', () => 
   assert.equal(upkeepChoice({ ...year, low: 2, high: 9 }).verdict, 'depends');
   assert.equal(upkeepChoice({ ...year, low: 9, high: 8 }).verdict, 'direct');
   assert.equal(upkeepChoice({ ...year, branches: 4, low: 2, high: 5 }).even, 10);
-  // The prompt: both keep the adapter at 6 branches, and adding branches ends the agreement.
-  assert.deepEqual([6, 7, 8, 9].map(branches => upkeepChoice({ branches, upgrade: 40, low: 2, high: 5 }).verdict), ['adapter', 'adapter', 'depends', 'depends']);
+  // The prompt: both keep the adapter at 6 branches, one ties at 8, and they favour different designs from 9.
+  assert.deepEqual([6, 7, 8, 9].map(branches => upkeepChoice({ branches, upgrade: 40, low: 2, high: 5 }).verdict), ['adapter', 'adapter', 'edge', 'depends']);
+  assert.equal(upkeepChoice({ branches: 8, upgrade: 40, low: 5, high: 7 }).verdict, 'edge');
   assert.equal(upkeepChoice({ branches: 8, upgrade: 40, low: 5, high: 5 }).verdict, 'tie');
 });
 

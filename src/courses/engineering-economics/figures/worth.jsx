@@ -30,7 +30,7 @@ function NpvByDate() {
 
 function SteadyEquivalent() {
   const at = (left, year) => left + year * 60;
-  return <><Mark x={96} y={18}>The real payments</Mark><Mark x={312} y={18}>The same worth, made even</Mark>
+  return <><Mark x={96} y={18}>The real payments</Mark><Mark x={304} y={18}>The same worth, made even</Mark>
     <path d="M20 94H176M236 94H392" stroke={c.axis} strokeWidth="2" /><Flow x={at(36, 0)} y={94} amount={-100} scale={0.72} text="−100" />{[1, 2].map(k => <Flow key={k} x={at(36, k)} y={94} amount={60} scale={0.72} text="+60" />)}
     {[1, 2].map(k => <Flow key={k} x={at(252, k)} y={94} amount={6.22} scale={5} text="+6.22" color={tone.today} />)}<circle cx={252} cy={94} r="4" fill={tone.today} /><Label x={252} y={114} size={13} mono>0</Label><Label x={206} y={100} size={22}>=</Label>
     <Mark x={200} y={204} color={c.muted}>both are worth 11.56 today</Mark></>;
@@ -88,6 +88,6 @@ function VolumeCrossing() {
 export default {
   'make-a-fair-comparison': [258, QuickOrLarge], 'one-slot': [166, OneSlot],
   'net-present-value-and-annual-worth': [222, NpvByDate], 'steady-equivalent': [216, SteadyEquivalent], 'budget-changes-choice': [166, BudgetChoice],
-  'falling-profile': [238, IrrFalling], 'internal-rate-of-return': [318, IrrTwoRoots], 'small-or-large': [194, SmallOrLarge],
+  'falling-profile': [238, IrrFalling], 'internal-rate-of-return': [321, IrrTwoRoots], 'small-or-large': [194, SmallOrLarge],
   'ratio-or-amount': [214, RatioOrAmount], 'running-balance': [258, RunningBalance], 'benefit-cost-and-break-even': [258, VolumeCrossing],
 };

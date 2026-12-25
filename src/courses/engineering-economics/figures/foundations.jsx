@@ -55,8 +55,8 @@ function SavingOnce() {
   return <><Bar x={56} base={y} h={108} w={60} tone={tone.out} text="18" below="old bill" /><Bar x={146} base={y} h={72} w={60} tone={tone.out} text="12" below="new bill" />
     <Reach x1={190} y1={y - 72} x2={190} y2={y - 108} tone={tone.in} /><Label x={198} y={y - 85} anchor="start" size={14} tone={tone.in} mono>saves 6</Label>
     <Guide d={`M86 ${y - 108}H190`} />
-    <Bar x={284} base={y} h={36} w={56} tone={tone.in} text="6" below="correct" /><Bar x={356} base={y} h={36} w={56} tone={tone.in} /><rect x="328" y={y - 72} width="56" height="36" fill="none" stroke={tone.wrong} strokeWidth="2" strokeDasharray="4 3" />
-    <Cross x={356} y={y - 54} size={8} /><Mark x={356} y={y + 18}>counted twice</Mark><path d={`M20 ${y}H388`} stroke={c.axis} strokeWidth="1.6" /></>;
+    <Bar x={266} base={y} h={36} w={56} tone={tone.in} text="6" below="correct" /><Bar x={348} base={y} h={36} w={56} tone={tone.in} /><rect x="320" y={y - 72} width="56" height="36" fill="none" stroke={tone.wrong} strokeWidth="2" strokeDasharray="4 3" />
+    <Cross x={348} y={y - 54} size={8} /><Mark x={348} y={y + 18}>counted twice</Mark><path d={`M20 ${y}H388`} stroke={c.axis} strokeWidth="1.6" /></>;
 }
 
 function SameYears() {
@@ -194,7 +194,7 @@ function TwoRoutes() {
 }
 
 function RealEscalation() {
-  return <FigurePlot x={52} y={36} w={250} h={156} xDomain={[0, 10]} yDomain={[90, 170]} xTicks={[0, 5, 10]} yTicks={[100, 122, 164]} xLabel="Years" yLabel="Price (axis starts at 90)">{(px, py) => <>
+  return <FigurePlot x={52} y={36} w={242} h={156} xDomain={[0, 10]} yDomain={[90, 170]} xTicks={[0, 5, 10]} yTicks={[100, 122, 164]} xLabel="Years" yLabel="Price (axis starts at 90)">{(px, py) => <>
     <Curve points={samples(t => 100 * (1.03 * 1.02) ** t, 0, 10)} px={px} py={py} tone={tone.out} /><Curve points={samples(t => 100 * 1.02 ** t, 0, 10)} px={px} py={py} tone={tone.out} dash="6 4" /><Curve points={[[0, 100], [10, 100]]} px={px} py={py} tone={tone.first} />
     <Mark x={px(10) + 7} y={py(164) + 5} anchor="start">energy in</Mark><Mark x={px(10) + 7} y={py(164) + 21} anchor="start">current money</Mark><Mark x={px(10) + 7} y={py(122) - 1} anchor="start">energy at</Mark><Mark x={px(10) + 7} y={py(122) + 15} anchor="start">today’s prices</Mark><Mark x={px(10) + 7} y={py(100) + 5} anchor="start">other goods at</Mark><Mark x={px(10) + 7} y={py(100) + 21} anchor="start">today’s prices</Mark></>}</FigurePlot>;
 }
@@ -202,7 +202,7 @@ function RealEscalation() {
 export default {
   'frame-an-engineering-decision': [224, OnePumpDown], 'whose-costs': [224, WhoseCosts], 'quotes-to-dates': [264, QuotesToDates],
   'decision-boundary': [246, FlowScreen], 'one-saving-once': [178, SavingOnce], 'same-years': [192, SameYears],
-  'one-instant': [136, OneInstant], 'two-sign-conventions': [226, TwoSigns], 'cash-flow-ledger': [198, LedgerTimeline],
+  'one-instant': [136, OneInstant], 'two-sign-conventions': [226, TwoSigns], 'cash-flow-ledger': [206, LedgerTimeline],
   'area-of-a-cost': [204, CostArea], 'cost-boundaries-and-estimates': [232, FixedVariable], 'sunk-and-forgone': [202, SunkForgone],
   'what-makes-cash-equivalent': [174, TwoDates], 'growth-on-growth': [248, GrowthOnGrowth], 'one-date': [224, OneDate],
   'discount-and-compound': [176, ForwardAndBack], 'distance-shrinks': [240, DistanceShrinks], 'date-decides': [198, DateDecides],

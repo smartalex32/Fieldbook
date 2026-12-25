@@ -43,7 +43,7 @@ export function RecoveryLab() {
   const [overtime, setOvertime] = useState(true);
   const plan = recoveryPlan({ station, stationCost, overtime });
   const { finish, cost, onTime, affordable } = plan;
-  const text = onTime && affordable ? 'on time and under the ceiling' : onTime ? 'on time, over the ceiling' : affordable ? 'late, under the ceiling' : 'late and over the ceiling';
+  const text = onTime && affordable ? 'on time and within the ceiling' : onTime ? 'on time, over the ceiling' : affordable ? 'late, within the ceiling' : 'late and over the ceiling';
   const [d, e] = [overtime ? 7 : 8, station ? 8 : 9];
   return <Lab caption="Overtime is priced at €1k here as an example. Everything rests on a second station that is free from day 7, a prequalified operator, and a trial booking that can start on the day shown.">
     <StagePair>

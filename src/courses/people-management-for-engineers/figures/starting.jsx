@@ -3,7 +3,7 @@ import { Arrow, Bubble, c, Clock, Colleague, Cross, Days, Guide, Label, Link, Ma
 
 function TwoQuestions() {
   return <><Sheet x={150} y={58} w={100} h={84} title="change 41" tone={tone.record}><Scribble x={160} y={94} w={76} widths={[1, 0.8, 0.9]} /></Sheet><Colleague x={46} y={86} tone={tone.lead} name="Inez" /><Colleague x={354} y={86} tone={tone.manager} name="Mira" /><Bubble x={14} y={18} w={118} lines={['“Is it sound?”']} tone={tone.lead} from="bottom" at={0.3} /><Bubble x={252} y={18} w={136} lines={['“Who has time?”']} tone={tone.manager} from="bottom" at={0.72} />
-    <Arrow x1={72} y1={94} x2={142} y2={94} color={tone.lead} /><Arrow x1={328} y1={94} x2={258} y2={94} color={tone.manager} /><Mark x={58} y={146}>accepts or refuses</Mark><Mark x={342} y={146}>frees a reviewer</Mark><Mark x={200} y={170} color={c.muted}>it needs both before it can move</Mark></>;
+    <Arrow x1={72} y1={94} x2={142} y2={94} color={tone.lead} /><Arrow x1={328} y1={94} x2={258} y2={94} color={tone.manager} /><Mark x={64} y={146}>accepts or refuses</Mark><Mark x={342} y={146}>frees a reviewer</Mark><Mark x={200} y={170} color={c.muted}>it needs both before it can move</Mark></>;
 }
 
 function RoomForOthers() {

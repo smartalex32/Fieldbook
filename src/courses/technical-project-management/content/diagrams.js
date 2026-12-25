@@ -50,5 +50,5 @@ export const diagrams = {
   'old-way-still-works': ['Keep the old road open', 'The logger is new, and the checks by hand have worked for years. If the export fails, the operators carry on by hand and nobody has to hurry the repair.'],
   'already-and-maybe': ['One has happened, one may happen', 'An issue needs a repair now. A risk needs an owner, something to watch for, and a date to look again.'],
   'manage-risk-and-plan-recovery': ['Two stations finish a day sooner', 'Configuration 1 and configuration 2 do not depend on each other, so two stations can check them side by side. The firmware is ready on day 8 as well, so there is nothing more to gain here.'],
-  'cost-against-day': ['Cheap and late, or dearer and on time', 'The shaded corner is on time and under the ceiling. The second station reaches it at €2k and misses it at €4k. The cost axis starts at 49.'],
+  'cost-against-day': ['Cheap and late, or dearer and on time', 'The shaded corner is on time and within the ceiling. The second station reaches it at €2k and misses it at €4k. The cost axis starts at 49.'],
 };

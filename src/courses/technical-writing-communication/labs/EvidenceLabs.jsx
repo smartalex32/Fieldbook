@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { deadline, expectedIds, observationEnd, runs, timingBound } from '../content/parkline.js';
 import { c, ControlGroup, Curve, Drawing, FigurePlot, Barrier, Key, Lab, Label, Legend, Mark, Metrics, PlotStage, Reading, Segmented, Slider, secs, Span, tone, within } from './LabParts.jsx';
-import { lowestPlausible, pilotGate, shareDown, treatMissing, verdictFor } from './models.js';
+import { gateVerdict, lowestPlausible, pilotGate, shareDown, treatMissing, verdictFor } from './models.js';
 import { timingClass } from './revision-model.js';
 
 const ways = [['drop', 'Leave it out'], ['zero', 'Write 0'], ['end', 'Write 30'], ['show', 'Show the gap']];
@@ -49,7 +49,6 @@ export function RunPicture({ runs: selected }) {
     <Key><Legend items={[['in time', tone.good], ['cannot tell', tone.gap], ['late or missing', tone.bad]]} /></Key></>;
 }
 
-const reasonText = { recovery: 'an outage reading', live: 'a new reading', coverage: 'the number of runs' };
 export function GateLab() {
   const [slowest, setSlowest] = useState(17);
   const [liveDelay, setLiveDelay] = useState(8);
@@ -61,9 +60,9 @@ export function GateLab() {
   const setRuns = value => { setDone(value); if (value === 0) setAgreedLimit(liveLimit); };
   const planned = 3;
   const { recovery, live, reasons, open } = pilotGate({ slowest, liveDelay, liveLimit, agreedLimit, bound: timingBound, done, planned });
-  const verdict = open ? 'the gate opens' : done === 0 ? 'no result yet' : reasons.includes('limit') ? 'limit raised after the result: agree it first, then test again' : 'stopped by ' + reasons.map(reason => reasonText[reason]).join(' and ');
+  const verdict = gateVerdict({ reasons, open, done });
   return <Lab caption="The gate follows the rules in proposal P-02. Both bars include the ±1 s clock error. The live limit and the plan of three runs are example values that the sponsor and the test engineer would agree before testing. To agree another limit, go back to 0 runs and test again.">
-    <PlotStage formula="Can we review the pilot?" status={verdict} tone={open ? 'primary' : 'danger'}><Drawing height={300} maxWidth={620} label={`${done === 0 ? 'No result yet.' : `Slowest outage reading ${slowest} s, ${verdicts[recovery][0]}. Slowest new reading ${liveDelay} s against ${liveLimit} s, ${verdicts[live][0]}.`} ${done} of ${planned} runs done. The gate is ${open ? 'open' : 'shut'}${reasons.includes('limit') ? ', because the limit was raised after the result' : ''}.`}>{width => { const x = s => 18 + s * (width - 36) / 30; const row = (y, name, time, limit, verdict) => <g><Mark x={18} y={y} anchor="start">{verdict === 'none' ? name.replace('slowest ', '') + ': no result yet' : name}</Mark><path d={`M${x(0)} ${y + 26}H${x(30)}`} stroke={c.grid} strokeWidth="1.8" /><path d={`M${x(limit)} ${y + 10}v32`} stroke={tone.reader} strokeWidth="2.6" strokeDasharray="5 3" />{verdict !== 'none' && <Span x={x(time)} low={x(time - timingBound)} high={x(time + timingBound)} y={y + 26} color={looks[verdict]} />}</g>; return <>
+    <PlotStage formula="Can we review the pilot?" status={verdict} tone={open ? 'primary' : 'danger'}><Drawing height={300} maxWidth={620} label={`${done === 0 ? 'No result yet.' : `Slowest outage reading ${slowest} s, ${verdicts[recovery][0]}. Slowest new reading ${liveDelay} s against ${liveLimit} s, ${verdicts[live][0]}.`} ${done} of ${planned} runs done. The gate is ${open ? 'open' : 'shut'}${open || done === 0 ? '' : `: ${verdict}`}.`}>{width => { const x = s => 18 + s * (width - 36) / 30; const row = (y, name, time, limit, verdict) => <g><Mark x={18} y={y} anchor="start">{verdict === 'none' ? name.replace('slowest ', '') + ': no result yet' : name}</Mark><path d={`M${x(0)} ${y + 26}H${x(30)}`} stroke={c.grid} strokeWidth="1.8" /><path d={`M${x(limit)} ${y + 10}v32`} stroke={tone.reader} strokeWidth="2.6" strokeDasharray="5 3" />{verdict !== 'none' && <Span x={x(time)} low={x(time - timingBound)} high={x(time + timingBound)} y={y + 26} color={looks[verdict]} />}</g>; return <>
       {row(22, 'slowest outage reading', slowest, deadline, recovery)}{row(86, 'slowest new reading', liveDelay, liveLimit, live)}{[0, 10, 20, 30].map(s => <Label key={s} x={x(s)} y={148} size={13} mono weight={500} tone={c.muted} anchor={s === 0 ? 'start' : s === 30 ? 'end' : 'middle'}>{s}</Label>)}
       <Mark x={18} y={178} anchor="start">runs done</Mark>{Array.from({ length: planned }, (_, k) => <circle key={k} cx={108 + k * 30} cy="174" r="10" fill={k < done ? tone.good : 'none'} fillOpacity=".45" stroke={k < done ? tone.good : tone.gap} strokeWidth="1.9" strokeDasharray={k < done ? undefined : '4 3'} />)}
       <path d={`M18 270H${width - 18}`} stroke={c.axis} strokeWidth="2.4" /><Barrier x={width / 2 - 24} y={270} open={open} color={open ? tone.good : tone.bad} /><Mark x={18} y={290} anchor="start">bench tests</Mark><Mark x={width - 18} y={290} anchor="end" color={open ? tone.good : c.muted}>pilot review</Mark></>; }}</Drawing><Key><Legend items={[['in time', tone.good], ['cannot tell', tone.gap], ['late', tone.bad], ['limit, dashed', tone.reader]]} /></Key></PlotStage>

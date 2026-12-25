@@ -38,7 +38,7 @@ function HelpFadesGateStays() {
 }
 
 export default {
-  'how-ownership-spreads': [208, QueueAtOneDesk], 'early-look': [200, EarlyLook],
+  'how-ownership-spreads': [214, QueueAtOneDesk], 'early-look': [200, EarlyLook],
   'delegate-an-engineering-outcome': [178, BenchAndCabinet], 'own-the-test': [184, OwnTheTest], 'cost-of-turning-back': [220, CostOfTurningBack],
   'mentor-through-a-review': [212, FixOrAsk], 'point-at-the-line': [166, PointAtTheLine], 'help-fades-gate-stays': [176, HelpFadesGateStays],
 };

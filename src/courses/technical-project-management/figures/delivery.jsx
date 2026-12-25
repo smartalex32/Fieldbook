@@ -2,7 +2,7 @@ import React from 'react';
 import { Activity, Arrow, c, Colleague, Cross, DayAxis, FigurePlot, Fixture, Guide, Label, Logger, Mark, Scribble, Sheet, Strip, Text, Tick, tone, Unknown } from './parts.jsx';
 
 function DemoAndRelease() {
-  return <><Mark x={96} y={22}>A demonstration</Mark><rect x="44" y="38" width="104" height="66" rx="5" fill={tone.firmware} fillOpacity=".08" stroke={tone.firmware} strokeWidth="2" /><Scribble x={56} y={58} w={80} widths={[1, 0.7, 0.9]} /><Text x={96} y={130} lines={['“Put the time first.”', 'cheap to change today']} /><path d="M200 12V178" stroke={c.grid} strokeWidth="2" /><Mark x={300} y={22}>A release</Mark>{[['the whole installation', 52], ['a practised handoff', 88], ['a person who may say yes', 124]].map(([name, y]) => <g key={name}><Tick x={222} y={y - 5} size={7} /><Mark x={238} y={y} anchor="start">{name}</Mark></g>)}<Text x={300} y={156} lines={['people will rely on it', 'tomorrow']} /></>;
+  return <><Mark x={96} y={22}>A demonstration</Mark><rect x="44" y="38" width="104" height="66" rx="5" fill={tone.firmware} fillOpacity=".08" stroke={tone.firmware} strokeWidth="2" /><Scribble x={56} y={58} w={80} widths={[1, 0.7, 0.9]} /><Text x={96} y={130} lines={['“Put the time first.”', 'cheap to change today']} /><path d="M200 12V178" stroke={c.grid} strokeWidth="2" /><Mark x={300} y={22}>A release</Mark>{[['the whole installation', 52], ['a practised handoff', 88], ['a person who may say yes', 124]].map(([name, y]) => <g key={name}><Tick x={216} y={y - 5} size={7} /><Mark x={231} y={y} anchor="start">{name}</Mark></g>)}<Text x={300} y={156} lines={['people will rely on it', 'tomorrow']} /></>;
 }
 
 function ForkInTheDays() {

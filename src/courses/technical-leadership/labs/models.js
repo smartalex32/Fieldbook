@@ -66,6 +66,6 @@ export function openExceptions({ perMonth, life, months = 12 }) {
 export function upkeepChoice({ branches, upgrade, low, high }) {
   const [a, b] = [Math.min(low, high), Math.max(low, high)];
   const even = branches ? upgrade / branches : Infinity;
-  const verdict = a === b && b * branches === upgrade ? 'tie' : b * branches < upgrade ? 'adapter' : a * branches > upgrade ? 'direct' : 'depends';
+  const verdict = a === b && b * branches === upgrade ? 'tie' : a * branches === upgrade || b * branches === upgrade ? 'edge' : b * branches < upgrade ? 'adapter' : a * branches > upgrade ? 'direct' : 'depends';
   return { low: a, high: b, even, verdict };
 }
