@@ -35,7 +35,7 @@ export const developmentLessons = [
       'Give the work space in the plan': 'make-room',
     },
     concepts: [
-      { title: 'Describe what someone can inspect', text: 'Name the audience, outcome and acceptable evidence. “A reviewer can find verification and rollback ownership on one page without asking the author” is something Jules and Devon can check. Agree where and when they will try it.' },
+      { title: 'Describe what someone can inspect', text: 'Name the audience, outcome and acceptable evidence. “A reviewer can find the verification and who can undo the change on one page without asking the author” is something Jules and Devon can check. Agree where and when they will try it.' },
       { title: 'Write the decision space and its edges', text: 'Say what the colleague decides, what they may recommend and what needs approval before action. At Alder, Jules chooses the layout and may propose a new verification path. Inez decides whether the path is technically acceptable. Clarify how the colleague should raise a blocked decision and what they can do while waiting.' },
       { title: 'Give the work space in the plan', text: 'Check time, access and dependencies with the person taking the assignment. Move a lower-priority obligation if needed. A checkpoint is a dated review of evidence and support, with a decision about how to continue. Set an earlier trigger, such as a missed access date or a change in release risk.' },
     ],
@@ -44,7 +44,7 @@ export const developmentLessons = [
       context: 'Jules has 4 h this week. Devon has agreed to serve as the rehearsal reviewer. Inez remains responsible for approving the evidence path.',
       comparison: [
         { title: 'Original instruction', text: '“Own the new handoff by Friday. Keep me copied on everything.” Jules still has to infer scope, support and approval.' },
-        { title: 'Revised agreement', text: '“By Friday show Devon a sandbox handoff where they can find verification and rollback ownership unaided. Choose the layout. Ask Inez before changing an evidence requirement. Mira will free 4 h and confirm access by Thursday. If access fails, use the approved sandbox with Devon and tell Mira that day.”' },
+        { title: 'Revised agreement', text: '“By Friday show Devon a sandbox handoff where they can find the verification and who can undo the change, unaided. Choose the layout. Ask Inez before changing an evidence requirement. Mira will free 4 h and confirm access by Thursday. If access fails, use the approved sandbox with Devon and tell Mira that day.”' },
       ],
       text: 'At Friday’s checkpoint, Jules brings the sample and Devon’s observations. Mira checks the support agreement. Inez reviews any proposed technical change under the normal route.',
     }],

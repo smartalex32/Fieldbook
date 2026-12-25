@@ -52,7 +52,7 @@ export const conversationLessons = [
       text: 'Mira can set a clear expectation and correct her account if Inez supplies a valid alternate. Review delays and verification results are separate observations.',
     }],
     questions: [
-      { prompt: 'A teammate adds a readable rollback trigger and a reviewer immediately finds it. What feedback could reinforce the useful behaviour?', answer: '“In this change you put the rollback trigger next to the release steps. Inez found it without asking. Please keep that placement in the next handoff.” The praise identifies an action the teammate can repeat.' },
+      { prompt: 'A rollback undoes a change. A teammate adds a readable rollback trigger, the sign that tells people to do it, and a reviewer immediately finds it. What feedback could reinforce the useful behaviour?', answer: '“In this change you put the rollback trigger next to the release steps. Inez found it without asking. Please keep that placement in the next handoff.” The praise identifies an action the teammate can repeat.' },
       { prompt: 'Jules shows an approved verification attachment for day 5. Which claim about the original record can Mira still support?', answer: 'Mira can say the usual link was absent and review paused while people searched. She can correct a claim that verification was skipped, acknowledge the approved evidence and agree how to surface it next time.' },
     ],
     takeaways: 'Use the item and the observed effect. Ask a question that allows your account to change.',
@@ -91,7 +91,7 @@ export const conversationLessons = [
     labModelNote: 'A simple order for one task. In real work you may need two kinds of help at once, and Jules should have a say.',
     questions: [
       { prompt: 'A new engineer has never seen a recovery checklist. Choose the first kind of help and explain what could follow it.', answer: 'Demonstrate one safe rehearsal and explain its stop conditions. When the engineer can follow those conditions, coach them to compare two plausible ways of finding the evidence in a sandbox, a safe practice copy of the system.' },
-      { prompt: 'Jules agrees to “get better at reviews”. What single observable check could replace that commitment?', answer: 'Have Devon locate the verification link and rollback owner in Jules’s next rehearsal handoff without a hint. Review what Devon found at the agreed checkpoint.' },
+      { prompt: 'Jules agrees to “get better at reviews”. What single observable check could replace that commitment?', answer: 'Have Devon locate the verification link and who can undo the change in Jules’s next rehearsal handoff without a hint. Review what Devon found at the agreed checkpoint.' },
     ],
     sources: [sources.coaching, sources.managers],
   },

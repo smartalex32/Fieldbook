@@ -39,7 +39,7 @@ function LeaveAGap() {
 }
 
 function WhoHears() {
-  return <><Colleague x={200} y={92} tone={tone.team} name="Jules" /><rect x="14" y="26" width="138" height="122" rx="8" fill={tone.manager} fillOpacity=".07" stroke={tone.manager} strokeWidth="2" /><Colleague x={54} y={76} tone={tone.manager} name="Mira" /><Text x={110} y={64} lines={['also rates', 'the work']} /><Mark x={83} y={138}>work agreements</Mark><rect x="248" y="26" width="138" height="122" rx="8" fill={tone.team} fillOpacity=".07" stroke={tone.team} strokeWidth="2" /><Colleague x={350} y={76} tone={tone.record} name="coach" /><Text x={296} y={64} lines={['has no say', 'in ratings']} /><Mark x={317} y={138}>doubts and worries</Mark><Arrow x1={178} y1={92} x2={158} y2={92} color={tone.manager} /><Arrow x1={222} y1={92} x2={242} y2={92} color={tone.team} /><Mark x={200} y={174}>agree first who will hear what</Mark></>;
+  return <><Colleague x={200} y={92} tone={tone.team} name="Jules" /><rect x="14" y="26" width="138" height="122" rx="8" fill={tone.manager} fillOpacity=".07" stroke={tone.manager} strokeWidth="2" /><Colleague x={54} y={76} tone={tone.manager} name="Mira" /><Text x={110} y={64} lines={['also judges', 'the work']} /><Mark x={83} y={138}>work agreements</Mark><rect x="248" y="26" width="138" height="122" rx="8" fill={tone.team} fillOpacity=".07" stroke={tone.team} strokeWidth="2" /><Colleague x={350} y={76} tone={tone.record} name="coach" /><Text x={296} y={64} lines={['has no say', 'in that']} /><Mark x={317} y={138}>doubts and worries</Mark><Arrow x1={178} y1={92} x2={158} y2={92} color={tone.manager} /><Arrow x1={222} y1={92} x2={242} y2={92} color={tone.team} /><Mark x={200} y={174}>agree first who will hear what</Mark></>;
 }
 
 function FewerHints() {

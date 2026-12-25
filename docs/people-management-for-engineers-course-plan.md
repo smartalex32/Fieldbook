@@ -153,7 +153,7 @@ Every lesson opens with an everyday comparison and has three or four drawings be
 
 ## Implementation and review evidence
 
-Alder ships with 3 groups, 6 units and 21 lessons. There are 64 expandable diagrams, 11 labs, 30 revealable questions, 6 unit assessments and 1 capstone, with 18 scored questions across the 7 assessments. The reference page contains 27 glossary entries and 6 review cards. The capstone score measures the closed decisions. The project record is a self-review exercise using fictional evidence.
+Alder ships with 3 groups, 6 units and 21 lessons. There are 64 expandable diagrams, 11 labs, 30 revealable questions, 6 unit assessments and 1 capstone, with 18 scored questions across the 7 assessments. The reference page contains 29 glossary entries and 6 review cards. The capstone score measures the closed decisions. The project record is a self-review exercise using fictional evidence.
 
 ### Maintainability review
 

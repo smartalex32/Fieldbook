@@ -18,4 +18,4 @@ export const workload = {
 
 export const starter = 'Niko can identify when to stop and whom to contact in a paired sandbox rehearsal. In the next rehearsal, the runbook link fails and Niko asks Devon for help. There is no observed independent recovery rehearsal yet. Devon can pair again after the link is fixed. Inez decides operational readiness using the local checklist.';
 
-export const report = 'After speaking up about a stale build-status signal, an engineer reports that a colleague suggested speaking up could cost them future on-call assignments. This is a report of a concern. The case supplies no determination about the allegation.';
+export const report = 'After speaking up about a stale build-status signal, an engineer reports that a colleague suggested speaking up could cost them future on-call assignments, the periods when somebody must be ready to answer an alarm. This is a report of a concern. The case supplies no determination about the allegation.';

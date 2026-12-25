@@ -112,9 +112,22 @@ test('the answer rating follows the anchors printed in the lesson', () => {
 });
 
 test('a first practice shows a skill only when the account and the guide are ready', () => {
-  assert.deepEqual(firstPractice({ requested: 3, takes: 7, practice: 4, linkWorks: true }), { ready: 5, observed: 'nothing' });
+  assert.deepEqual(firstPractice({ requested: 3, takes: 7, practice: 4, linkWorks: true }), { ready: 5, latest: -3, observed: 'nothing' });
   assert.equal(firstPractice({ requested: 4, takes: 7, practice: 4, linkWorks: false }).observed, 'asking');
   assert.equal(firstPractice({ requested: 4, takes: 7, practice: 4, linkWorks: true }).observed, 'skill');
+});
+
+test('the steps named in the lab prompts lead where the prompts say', () => {
+  // Asking on the latest day gives a ready account, and asking one day later does not.
+  for (const [takes, practice] of [[7, 4], [1, 9], [10, 1]]) {
+    const { latest } = firstPractice({ requested: 0, takes, practice, linkWorks: true });
+    assert.equal(latest, practice - takes);
+    assert.deepEqual([latest, latest + 1].map(day => firstPractice({ requested: 1 - day, takes, practice, linkWorks: true }).observed), ['skill', 'nothing']);
+  }
+  // The three-handoff frame can look careless or perfect, and it never shrinks near the end of the log.
+  const { low, high, every } = sampleWindow(11, 3);
+  assert.deepEqual([low, high, every.length], [0, 2 / 3, 10]);
+  assert.equal(nextTalk({ gap: 5, day: 5, needed: 3, early: false }).wait, 0);
 });
 
 test('questions are answered only by reading them in the time before the call', () => {

@@ -35,10 +35,10 @@ export function anchorRating({ fresh, second, stop, complete }) {
   return fresh || second || stop ? 2 : 1;
 }
 
-/** Can the practice on working day `practice` show the skill? Day 1 is the first day at work. */
+/** Can the practice on working day `practice` show the skill? Day 1 is the first day at work, and `latest` is the last day to ask for the account. */
 export function firstPractice({ requested, takes, practice, linkWorks }) {
   const ready = 1 - requested + takes;
-  return { ready, observed: ready > practice ? 'nothing' : linkWorks ? 'skill' : 'asking' };
+  return { ready, latest: practice - takes, observed: ready > practice ? 'nothing' : linkWorks ? 'skill' : 'asking' };
 }
 
 /** Questions answered before the next shift decides. */
