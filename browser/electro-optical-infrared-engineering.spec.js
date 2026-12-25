@@ -145,6 +145,8 @@ test.describe('Electro-optical and infrared', () => {
     await expect(labMetric(lab, 'Airy radius')).toHaveText('2.20 µm');
     await lab.getByRole('slider', { name: 'Pupil diameter' }).fill('6');
     await expect(labMetric(lab, 'Airy radius')).toHaveText('4.39 µm');
+    await expect(lab.getByText('disc is 1.1 pixels wide', { exact: true })).toBeVisible();
+    await expect(lab.getByRole('slider', { name: 'Grating frequency' })).toHaveCount(0);
   });
 
   test('sampling, detector and scene labs reach the results named in their prompts', async ({ page }) => {
@@ -157,6 +159,9 @@ test.describe('Electro-optical and infrared', () => {
 
     lab = await openLab(page, course, 'design-tradeoffs');
     await expect(labMetric(lab, 'Pre-sampling transfer')).toHaveText('0.458');
+    await lab.getByRole('slider', { name: 'Grating frequency' }).fill('45');
+    await expect(lab.getByText('very faint false pattern', { exact: true })).toBeVisible();
+    await lab.getByRole('slider', { name: 'Grating frequency' }).fill('20');
     await lab.getByRole('slider', { name: 'Pupil diameter' }).fill('24');
     await expect(labMetric(lab, 'Optical cutoff')).toHaveText('100.0 cycles/mm');
     await lab.getByRole('slider', { name: 'Grating frequency' }).fill('45');

@@ -28,9 +28,12 @@ function BlurThenSample() {
 }
 
 const blurOf = (cyclesPerWidth, width) => Math.exp(-2 * (Math.PI * cyclesPerWidth * width) ** 2);
+// One blur for the whole drawing: 0.036 of a strip 234 units wide, in picture cells of 3 units.
+const blurShare = 0.036;
+const spotCells = blurShare * 234 / 3;
 function PointToContrast() {
-  const row = (y, cycles, name) => { const kept = blurOf(cycles, 0.036); return <g><Mark x={150} y={y - 8} anchor="start">{name}</Mark><Strip x={150} y={y} w={234} h={24} value={t => stripe(cycles * t)} cells={117} /><Strip x={150} y={y + 30} w={234} h={24} value={t => stripe(cycles * t, kept)} cells={117} /><Mark x={384} y={y + 72} anchor="end" color={tone.total}>{`contrast kept: ${show(100 * kept, 0, '%')}`}</Mark></g>; };
-  const dot = Array.from({ length: 27 }, (_, r) => Array.from({ length: 27 }, (_, k) => Math.exp(-((r - 13) ** 2 + (k - 13) ** 2) / (2 * 4.2 ** 2))));
+  const row = (y, cycles, name) => { const kept = blurOf(cycles, blurShare); return <g><Mark x={150} y={y - 8} anchor="start">{name}</Mark><Strip x={150} y={y} w={234} h={24} value={t => stripe(cycles * t)} cells={117} /><Strip x={150} y={y + 30} w={234} h={24} value={t => stripe(cycles * t, kept)} cells={117} /><Mark x={384} y={y + 72} anchor="end" color={tone.total}>{`contrast kept: ${show(100 * kept, 0, '%')}`}</Mark></g>; };
+  const dot = Array.from({ length: 27 }, (_, r) => Array.from({ length: 27 }, (_, k) => Math.exp(-((r - 13) ** 2 + (k - 13) ** 2) / (2 * spotCells ** 2))));
   return <><Mark x={58} y={22}>one point</Mark><Picture x={17} y={32} cell={3} rows={Array.from({ length: 27 }, (_, r) => Array.from({ length: 27 }, (_, k) => Math.hypot(r - 13, k - 13) < 1.5 ? 1 : 0))} max={1} /><Arrow x1={58} y1={118} x2={58} y2={134} color={c.axis} width={2.4} /><Picture x={17} y={140} cell={3} rows={dot} max={1} /><Mark x={58} y={240}>its blurred spot</Mark>{row(32, 3, 'wide stripes, before and after')}{row(156, 9, 'fine stripes, before and after')}</>;
 }
 

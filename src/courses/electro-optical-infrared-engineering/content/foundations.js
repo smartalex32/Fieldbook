@@ -27,7 +27,7 @@ export const lightAndBands = {
     },
     {
       title: 'From the scene to a claim',
-      text: 'A passive camera collects light already leaving the scene. A visible camera looking at leaves in daylight measures predominantly reflected illumination. Near infrared and short-wave infrared often measure reflected light from ordinary sunlit surfaces too. For example, Landsat 8 uses bands around 0.86 µm and 1.6 µm for reflected-light measurements and bands near 11 µm for thermal measurements.\n\nIn a thermal band near 10 µm, the scene near room temperature can supply substantial emission. The names of bands vary between disciplines and sensors, and reflected and emitted components can coexist. A band label identifies wavelengths, while the measurement mechanism depends on source, scene and sensor.\n\nAn optical filter selects a band. A lens maps directions onto a sensor. The electronics digitise each sensor sample, and processing can map the samples to colours. In this chain, a bright colour can correspond to a high reading under a chosen display scale. Inferring leaf temperature or reflectance requires a calibrated relationship between that reading and the scene.',
+      text: 'A passive camera collects light already leaving the scene. A visible camera looking at leaves in daylight measures predominantly reflected illumination. Near infrared and short-wave infrared often measure reflected light from ordinary sunlit surfaces too. For example, Landsat 8 uses bands around 0.86 µm and 1.6 µm for reflected-light measurements and bands near 11 µm for thermal measurements.\n\nIn a thermal band near 10 µm, the scene near room temperature can supply substantial emission. Temperatures in this course are in kelvin (K). Subtract 273 to get degrees Celsius, so 300 K is about 27 °C. The names of bands vary between disciplines and sensors, and reflected and emitted components can coexist. A band label identifies wavelengths, while the measurement mechanism depends on source, scene and sensor.\n\nAn optical filter selects a band. A lens maps directions onto a sensor. The electronics digitise each sensor sample, and processing can map the samples to colours. In this chain, a bright colour can correspond to a high reading under a chosen display scale. Inferring leaf temperature or reflectance requires a calibrated relationship between that reading and the scene.',
     },
   ],
   examples: [{
@@ -66,7 +66,7 @@ export const radiometricQuantities = {
     },
     {
       title: 'From a directional scene to a receiving surface',
-      text: 'Radiance \\(L\\) is power per projected area and per solid angle (W/(m²·sr)).\n\nTilting a surface makes it look smaller from the instrument. Projecting an area at angle \\(\\theta\\) to its normal multiplies that area by \\(\\cos\\theta\\), with \\(\\theta\\) measured in radians.\n\nA uniform narrow cone at a receiver therefore gives \\[E\\approx L\\Omega\\cos\\theta,\\qquad \\Phi\\approx EA\\] where \\(E\\) is irradiance (W/m²), \\(\\Omega\\) is cone solid angle (sr), and \\(A\\) is the actual receiving area (m²), assumed uniformly lit.\n\nFor a wide cone, integrate \\(L\\cos\\theta\\) over direction. A lossless clear path in a uniform medium preserves radiance along a ray.\n\nThe inverse-square law for a fixed small source follows from its shrinking angular area. An extended uniform wall that still fills the view can have unchanged measured irradiance at a fixed aperture.',
+      text: 'Radiance \\(L\\) is power per projected area and per solid angle (W/(m²·sr)).\n\nTilting a surface makes it look smaller from the instrument. Projecting an area at angle \\(\\theta\\) to its normal multiplies that area by \\(\\cos\\theta\\), with \\(\\theta\\) measured in radians.\n\nA uniform narrow cone at a receiver therefore gives \\[E\\approx L\\Omega\\cos\\theta,\\qquad \\Phi\\approx EA\\] where \\(E\\) is irradiance (W/m²), \\(\\Omega\\) is cone solid angle (sr), and \\(A\\) is the actual receiving area (m²), assumed uniformly lit.\n\nFor a wide cone, divide it into many narrow ones, work out \\(L\\Omega\\cos\\theta\\) for each and add the results. A lossless clear path in a uniform medium preserves radiance along a ray.\n\nThe inverse-square law for a fixed small source follows from its shrinking angular area. An extended uniform wall that still fills the view can have unchanged measured irradiance at a fixed aperture.',
     },
     {
       title: 'From collected watts to human-visible light',
@@ -79,7 +79,7 @@ export const radiometricQuantities = {
   }],
   questions: [
     { prompt: 'In the worked example the cone stays narrow and makes a 60° angle to the receiving surface normal. What irradiance results?', answer: 'The projected area factor is \\(\\cos(\\pi/3)=0.5\\). The irradiance drops to \\(0.080\\times0.5=0.040\\ \\mathrm{W/m^2}\\).' },
-    { prompt: 'A nearly monochromatic 555 nm beam of 2.0 mW is spread uniformly over 0.10 m². Estimate illuminance.', answer: 'Near the photopic peak, \\(0.0020\\ \\mathrm{W}\\times683\\ \\mathrm{lm/W}=1.37\\ \\mathrm{lm}\\). Divide by \\(0.10\\ \\mathrm{m^2}\\) for about 14 lx. An equal-power infrared beam would give negligible photopic illuminance.' },
+    { prompt: 'A nearly monochromatic beam holds almost a single wavelength. One of 2.0 mW at 555 nm is spread uniformly over 0.10 m². Estimate illuminance.', answer: 'Near the photopic peak, \\(0.0020\\ \\mathrm{W}\\times683\\ \\mathrm{lm/W}=1.37\\ \\mathrm{lm}\\). Divide by \\(0.10\\ \\mathrm{m^2}\\) for about 14 lx. An equal-power infrared beam would give negligible photopic illuminance.' },
   ],
   takeaways: 'Radiance follows a direction. Irradiance adds incident power across directions at a surface. The units make the required angular integral visible.',
   sources: [arizona('1–11', 'Solid angle, projections, radiometric quantities and transfer'), radiometry, photometry, si],
@@ -227,10 +227,9 @@ export const opticalDiffraction = {
   minutes: 14,
   prerequisites: ['apertures-and-field'],
   intuition: 'Even with correct focus, a distant point seen through a circular opening produces a bright central disc with weaker rings. The pupil limits how tightly waves can concentrate.',
-  lab: 'imaging',
-  labOptions: { initialFrequency: 100, showSpot: true },
-  labPrompt: 'The stripe pattern starts at 100 cycles/mm. Change wavelength from 550 nm to 900 nm, then reduce the pupil from 12 mm to 6 mm. Compare the dark ring and the Airy radius at each step. The stripes and their contrast come up again in a later lesson on contrast and sampling.',
-  labModelNote: 'The model assumes incoherent imaging through a circular pupil. A grating is a stripe pattern, and the optical contrast readout is the fraction of stripe modulation the lens passes. The Airy radius describes the ideal response to a point.',
+  lab: 'spot',
+  labPrompt: 'Change the wavelength from 550 nm to 900 nm and watch the dark ring grow. Then reduce the pupil from 12 mm to 6 mm. Compare the Airy radius at each step.',
+  labModelNote: 'The pupil is the clear circular opening of the lens. The Airy radius is the distance from the centre of the spot to the first dark ring. The pixels do not change the spot. They only show how many readings it covers.',
   figureAfter: 'The Airy pattern is a point response',
   conceptFigures: {
     'Wave amplitudes add': 'waves-add',
@@ -244,7 +243,7 @@ export const opticalDiffraction = {
     },
     {
       title: 'The Airy pattern is a point response',
-      text: 'Image a single point of light and measure how bright each part of its spot is. The resulting pattern of irradiance is the point spread function (PSF).\n\nFor a clear circular pupil at best focus, monochromatic light gives the Airy pattern. At small angles in air its first dark ring lies at \\[\\theta_A\\approx1.22\\lambda_0/D,\\qquad r_A\\approx1.22\\lambda_0 N\\] where \\(\\theta_A\\) is angular radius in radians and \\(r_A\\) is radius in the distant-object focal plane in metres. \\(\\lambda_0\\) is vacuum wavelength (m), \\(D\\) the pupil diameter (m), and \\(N\\) the unitless f-number.\n\nThe diameter of the central disc is twice this radius. At the same f-number, a longer wavelength makes a larger disc.',
+      text: 'Image a single point of light and measure how bright each part of its spot is. The resulting pattern of irradiance is the point spread function (PSF).\n\nFor a clear circular pupil at best focus, light of a single wavelength (monochromatic light) gives the Airy pattern. At small angles in air its first dark ring lies at \\[\\theta_A\\approx1.22\\lambda_0/D,\\qquad r_A\\approx1.22\\lambda_0 N\\] where \\(\\theta_A\\) is angular radius in radians and \\(r_A\\) is radius in the distant-object focal plane in metres. \\(\\lambda_0\\) is vacuum wavelength (m), \\(D\\) the pupil diameter (m), and \\(N\\) the unitless f-number.\n\nThe diameter of the central disc is twice this radius. At the same f-number, a longer wavelength makes a larger disc.',
     },
     {
       title: 'Resolution is tied to a criterion',

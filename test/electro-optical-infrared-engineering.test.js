@@ -6,7 +6,7 @@ import { courseHref, createCatalog } from '../src/catalog.js';
 import course from '../src/courses/electro-optical-infrared-engineering/course.js';
 import {
   airyBrightness, blackbodyBand, buildingBand, buildingPatches, calibratedArray, circularPupilMtf, coneHalfAngle, coneIrradiance,
-  defocusedMarks, directTransmission, exposureBudget, fieldOfViewDeg, imageGrating, peakWavelengthM, pixelCharge, planckRadiance,
+  defocusedMarks, directTransmission, exposureBudget, fieldOfViewDeg, flatBlockRay, imageGrating, imageHeight, peakWavelengthM, pixelCharge, planckRadiance,
   repeatedReadings, sunlitRadiance, surfaceLight, thermalRadiance, thinLens, totalRadiance,
 } from '../src/courses/electro-optical-infrared-engineering/labs/models.js';
 
@@ -207,12 +207,24 @@ test('the Airy pattern has its dark ring at 1.22 and holds 84% of its light insi
   near(inside / (4 / Math.PI), 0.838, 0.001);
 });
 
-test('defocus spreads the light of each mark without adding any', () => {
-  const card = { focalLengthM: 0.040, objectDistanceM: 0.200, sensorDistanceM: 0.050, spacingM: 0.040, cellM: 0.0001, columns: 400, rows: 400, markM: 0.004 };
-  const light = options => defocusedMarks({ ...card, ...options }).flat().reduce((sum, value) => sum + value, 0);
-  const sharp = light({ apertureM: 0.012 });
-  for (const focalLengthM of [0.030, 0.035, 0.045]) near(light({ apertureM: 0.012, focalLengthM }) / sharp, 1, 0.03);
-  assert.ok(defocusedMarks({ ...card, apertureM: 0.012 }).flat().every(value => value >= 0 && value <= 1));
+test('defocus widens each mark by the blur diameter and never past it', () => {
+  const card = { focalLengthM: 0.040, objectDistanceM: 0.100, sensorDistanceM: 0.050, spacingM: 0.040, cellM: 0.0001, columns: 400, rows: 400, markM: 0.0002 };
+  for (const apertureM of [0.006, 0.012]) {
+    const picture = defocusedMarks({ ...card, apertureM });
+    assert.ok(picture.flat().every(value => value === 0 || value === 1));
+    near(picture[200].reduce((sum, value) => sum + value, 0) * card.cellM, thinLens({ ...card, apertureM }).blurDiameterM, 2e-4);
+  }
+});
+
+test('a flat block sends a ray on in its old direction and bends it by Snell\u2019s law inside', () => {
+  const points = flatBlockRay({ start: [186, 42], rise: 0.52, index: 1.5, left: 252, right: 322, end: 388 });
+  const slope = k => (points[k + 1][1] - points[k][1]) / (points[k + 1][0] - points[k][0]);
+  near(slope(2), slope(0), 1e-9);
+  near(Math.sin(Math.atan(slope(0))), 1.5 * Math.sin(Math.atan(slope(1))), 1e-9);
+});
+
+test('a ray through the centre of a lens goes straight on to the image', () => {
+  for (const height of [50, -24]) near(imageHeight(height, 150, 120) / 120, -height / 150, 1e-12);
 });
 
 test('two references recover every pixel until the offsets drift', () => {

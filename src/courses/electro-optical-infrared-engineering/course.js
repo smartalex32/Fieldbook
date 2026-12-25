@@ -75,6 +75,7 @@ export default {
     cone: { title: 'Tilt a receiver in a cone of light', Component: lazy(() => import('./labs/LightLabs.jsx').then(m => ({ default: m.ConeLab }))) },
     spectrum: { title: 'Compare thermal spectra', Component: lazy(() => import('./labs/LightLabs.jsx').then(m => ({ default: m.SpectrumLab }))) },
     rays: { title: 'Focus a greenhouse camera', Component: lazy(() => import('./labs/OpticsLabs.jsx').then(m => ({ default: m.RayLab }))) },
+    spot: { title: 'Change the spot of a single point', Component: lazy(() => import('./labs/OpticsLabs.jsx').then(m => ({ default: m.PointLab }))) },
     imaging: { title: 'Compare blur and sampling', Component: lazy(() => import('./labs/OpticsLabs.jsx').then(m => ({ default: m.ImagingLab }))) },
     pixel: { title: 'Count the light in one pixel', Component: lazy(() => import('./labs/SensorLabs.jsx').then(m => ({ default: m.PixelLab }))) },
     exposure: { title: 'Budget a pixel exposure', Component: lazy(() => import('./labs/SensorLabs.jsx').then(m => ({ default: m.ExposureLab }))) },

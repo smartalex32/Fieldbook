@@ -66,7 +66,7 @@ export function CorrectionLab() {
   const held = value => Math.min(high, Math.max(low, value));
   const line = pixels[5].map((pixel, k) => [k + 1, held(pixel[view])]);
   const clipped = pixels.flat().some(pixel => pixel[view] < low || pixel[view] > high);
-  const state = view !== 'corrected' ? 'false stripes from uneven pixels' : drift === 0 ? 'only the scene is left' : 'stripes return with the drift';
+  const state = view !== 'corrected' ? 'false stripes from uneven pixels' : drift === 0 ? 'only the scene is left' : worst < 0.03 * (high - low) ? 'small error, hard to see' : 'stripes return with the drift';
 
   return <Lab caption="A made-up array of 18 by 12 pixels looks at an even wall with one warmer patch. Each column responds a little differently. The corrections come from two reference readings of every pixel. Black and white are set by the display range, and values beyond it are drawn at its edge.">
     <StagePair>

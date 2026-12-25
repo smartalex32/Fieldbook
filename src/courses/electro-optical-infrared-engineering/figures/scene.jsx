@@ -24,7 +24,7 @@ function PathTransmission() {
 const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const windowShape = v => Math.max(0.92 * (1 - smooth(v, 2.3, 2.6)) * (1 - 0.8 * Math.exp(-(((v - 1.88) / 0.09) ** 2)) - 0.7 * Math.exp(-(((v - 1.4) / 0.06) ** 2))), 0.85 * smooth(v, 3, 3.5) * (1 - smooth(v, 4.8, 5.4)) * (1 - 0.9 * Math.exp(-(((v - 4.3) / 0.12) ** 2))), 0.88 * smooth(v, 7.6, 8.6) * (1 - smooth(v, 13, 15)));
 function AirWindows() {
-  return <FigurePlot x={44} y={36} w={340} h={126} xDomain={[1, 16]} yDomain={[0, 1]} xTicks={[1, 3, 5, 8, 11, 14]} yTicks={[[0, 'none'], [1, 'all']].map(([v, t]) => [v, t])} xLabel="Wavelength (µm)" yLabel="">{(px, py) => { const curve = samples(windowShape, 1, 16, 300); return <><Area points={curve} px={px} py={py} tone={tone.glass} opacity={0.28} /><Curve points={curve} px={px} py={py} tone={tone.glass} /><Mark x={px(11)} y={py(0.4)}>window</Mark><Mark x={px(6.6)} y={py(0.3)}>blocked</Mark><Mark x={px(6.6)} y={py(0.16)}>by vapour</Mark></>; }}</FigurePlot>;
+  return <FigurePlot x={44} y={36} w={340} h={126} xDomain={[1, 16]} yDomain={[0, 1]} xTicks={[1, 3, 5, 8, 11, 14]} yTicks={[[0, 'none'], [1, 'all']].map(([v, t]) => [v, t])} xLabel="Wavelength (µm)" yLabel="">{(px, py) => { const curve = samples(windowShape, 1, 16, 300); return <><Area points={curve} px={px} py={py} tone={tone.glass} opacity={0.28} /><Curve points={curve} px={px} py={py} tone={tone.glass} /><Mark x={px(11)} y={py(0.4)}>window</Mark><Mark x={px(4.05)} y={py(0.91)}>window</Mark><Mark x={px(6.55)} y={py(0.24)}>blocked</Mark></>; }}</FigurePlot>;
 }
 
 function PathRadiance() {
@@ -32,9 +32,10 @@ function PathRadiance() {
   return <FigurePlot x={42} y={36} w={342} h={158} xDomain={[0, 160]} yDomain={[0, 14]} xTicks={[0, 10, 40, 80, 120, 160]} yTicks={[0, 4, 8, 12]} xLabel="Path length (m)" yLabel="Received spectral radiance, W/(m²·sr·µm)">{(px, py) => { const wall = samples(d => at(d)[0], 0, 160, 80); const total = samples(d => at(d)[0] + at(d)[1], 0, 160, 80); return <><Area points={wall} px={px} py={py} tone={tone.light} opacity={0.28} /><path d={'M' + [...total, ...wall.toReversed()].map(([d, v]) => `${px(d).toFixed(1)} ${py(v).toFixed(1)}`).join('L') + 'Z'} fill={tone.glass} fillOpacity=".28" /><Curve points={wall} px={px} py={py} tone={tone.light} /><Curve points={total} px={px} py={py} tone={tone.total} width={3} /><Guide d={`M${px(0)} ${py(8)}H${px(160)}`} color={tone.glass} width={2} /><Dot x={px(10)} y={py(11.28)} color={tone.total} /><Mark x={px(15)} y={py(11.8)} anchor="start" color={tone.total}>10 m: 11.3</Mark><Mark x={px(6)} y={py(2)} anchor="start">from the wall</Mark><Mark x={px(158)} y={py(4)} anchor="end">from the air</Mark></>; }}</FigurePlot>;
 }
 
+const [clearSignal, clearNoise, passed] = [100, 5, 0.2];
 function UndoThePath() {
-  const box = (x, half, value) => <g><rect x={x - 26} y={96 - half} width={52} height={2 * half} fill={tone.fault} fillOpacity=".22" stroke={tone.fault} strokeWidth="1.8" strokeDasharray="5 3" /><Line d={`M${x - 30} 96H${x + 30}`} color={tone.reading} width={3} /><Mark x={x} y={182}>{value}</Mark></g>;
-  return <>{box(80, 12, 'as received')}<Arrow x1={126} y1={96} x2={244} y2={96} color={tone.total} width={2.8} /><Mark x={184} y={78} color={tone.total}>divide by 0.20</Mark><Mark x={184} y={122}>signal × 5</Mark><Mark x={184} y={140} color={tone.fault}>noise × 5</Mark>{box(300, 60, 'worked back')}<Mark x={334} y={64} anchor="start" color={tone.fault}>noise</Mark><Mark x={334} y={82} anchor="start" color={tone.fault}>grows too</Mark></>;
+  const column = (x, signal, noise, name, more) => { const y = value => 158 - 1.05 * value; return <g><rect x={x - 26} y={y(signal)} width={52} height={y(0) - y(signal)} fill={tone.light} fillOpacity=".35" stroke={tone.light} strokeWidth="1.8" /><path d={`M${x} ${y(signal + noise)}V${y(signal - noise)}M${x - 12} ${y(signal + noise)}h24M${x - 12} ${y(signal - noise)}h24`} stroke={tone.fault} strokeWidth="3" /><Mark x={x} y={178}>{name}</Mark><Mark x={x} y={196}>{more}</Mark></g>; };
+  return <>{column(66, clearSignal, clearNoise, 'no air', 'in the way')}{column(196, clearSignal * passed, clearNoise, 'as received', '20% arrives')}{column(334, clearSignal, clearNoise / passed, 'worked back', 'divided by 0.20')}<Line d="M20 158H384" width={1.6} /><Arrow x1={232} y1={118} x2={296} y2={118} color={tone.total} width={2.8} /><Mark x={262} y={106} color={tone.total}>both × 5</Mark><Mark x={116} y={20} color={tone.light}>bar: signal</Mark><Mark x={222} y={20} color={tone.fault}>line: noise</Mark></>;
 }
 
 function TwoSurfaces() {
@@ -62,7 +63,7 @@ export default {
   'path-transmission': [226, PathTransmission],
   'air-windows': [210, AirWindows],
   'atmospheric-paths': [242, PathRadiance],
-  'undo-the-path': [194, UndoThePath],
+  'undo-the-path': [208, UndoThePath],
   'thermal-interpretation': [230, TwoSurfaces],
   'brightness-temperature': [240, BrightnessTemperature],
   'moving-reflection': [234, MovingReflection],

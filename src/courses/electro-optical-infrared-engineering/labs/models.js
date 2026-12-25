@@ -177,17 +177,16 @@ const normal = (index, seed) =>
   Math.sqrt(-2 * Math.log(1 - chance(index, seed) * 0.9999)) * Math.cos(2 * Math.PI * chance(index, seed + 0.5));
 
 // Sensor image of three point marks on a card, `spacingM` apart. Each point becomes an even disc.
-// Returns light per cell, relative to the brightest cell of a sharp image.
+// Returns 1 for a cell that light reaches and 0 for one it misses, so the picture shows the size of the blur only.
 export function defocusedMarks({ focalLengthM, objectDistanceM, apertureM, sensorDistanceM, spacingM, cellM, columns, rows, markM }) {
   const { blurDiameterM } = thinLens({ focalLengthM, objectDistanceM, apertureM, sensorDistanceM });
   const scale = sensorDistanceM / objectDistanceM;
   const mark = markM * scale / 2;
   const radius = Math.max(mark, blurDiameterM / 2);
-  const level = Math.min(1, (mark / radius) ** 2);
   return Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => {
     const x = (column + 0.5 - columns / 2) * cellM;
     const y = (row + 0.5 - rows / 2) * cellM;
-    return [-1, 0, 1].reduce((sum, k) => sum + (Math.hypot(x, y - k * spacingM * scale) <= radius ? level : 0), 0);
+    return [-1, 0, 1].some(k => Math.hypot(x, y - k * spacingM * scale) <= radius) ? 1 : 0;
   }));
 }
 
@@ -221,4 +220,17 @@ export function repeatedReadings({ count, biasK, scatterK, referenceK = 303 }) {
   const readings = draws.slice(0, count).map(value => referenceK + biasK + scatterK * (value - mean) / deviation);
   const average = readings.reduce((sum, value) => sum + value, 0) / count;
   return { readings, average, residual: average - referenceK, standardError: scatterK / Math.sqrt(count) };
+}
+
+/** Corners of a ray through a flat block of glass between `left` and `right`. `rise` is the drop per unit of length before the glass. */
+export function flatBlockRay({ start: [x, y], rise, index, left, right, end }) {
+  const inside = Math.tan(Math.asin(Math.sin(Math.atan(rise)) / index));
+  const enter = y + rise * (left - x);
+  const leave = enter + inside * (right - left);
+  return [[x, y], [left, enter], [right, leave], [end, leave + rise * (end - right)]];
+}
+
+/** Height at which a lens of focal length `focal` puts the image of a point, with heights measured from the axis. */
+export function imageHeight(height, objectDistance, imageDistance) {
+  return -height * imageDistance / objectDistance;
 }

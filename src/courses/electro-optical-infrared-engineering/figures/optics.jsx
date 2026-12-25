@@ -1,18 +1,18 @@
 import React from 'react';
-import { airyBrightness, fieldOfViewDeg } from '../labs/models.js';
+import { airyBrightness, fieldOfViewDeg, flatBlockRay, imageHeight } from '../labs/models.js';
 import { AngleArc, Arrow, c, Curve, Dot, FigurePlot, Glass, Guide, Leaf, Lens, Line, Mark, Note, Picture, Ray, samples, show, Span, tone } from './parts.jsx';
 
 const radians = degrees => degrees * Math.PI / 180;
 
 function RaysBend() {
-  const y = 92;
+  const block = flatBlockRay({ start: [186, 42], rise: 0.52, index: 1.5, left: 252, right: 322, end: 388 });
   return <><Mark x={82} y={20}>light leaves every point</Mark><Leaf x={76} y={150} s={1.1} /><g>{[-60, -30, 0, 30, 60, 100, 140, 180, 220].map(a => <Arrow key={a} x1={76 + 6 * Math.cos(radians(a))} y1={82 - 6 * Math.sin(radians(a))} x2={76 + 46 * Math.cos(radians(a))} y2={82 - 46 * Math.sin(radians(a))} color={tone.light} head={8} />)}</g><Dot x={76} y={82} r={4} color={tone.light} /><Line d="M172 14V170" color={c.grid} width={1.4} />
-    <Mark x={286} y={20}>glass bends a ray twice</Mark><Glass x={252} y={36} w={70} h={118} /><Ray points={[[186, 42], [252, y - 16], [322, y + 8], [388, y + 58]]} width={3} /><Guide d={`M222 ${y - 16}H290M292 ${y + 8}H360`} /><Mark x={287} y={146}>glass</Mark><Mark x={200} y={128}>air</Mark><Mark x={362} y={60}>air</Mark></>;
+    <Mark x={286} y={20}>glass bends a ray twice</Mark><Glass x={252} y={36} w={70} h={118} /><Ray points={block} width={3} /><Guide d={`M222 ${block[1][1]}H290M292 ${block[2][1]}H360`} /><Mark x={287} y={146}>glass</Mark><Mark x={200} y={128}>air</Mark><Mark x={362} y={60}>air</Mark></>;
 }
 
 function FocusedPoints() {
   const y = 90;
-  return <><Line d={`M10 ${y}H390`} color={c.grid} width={1.6} dash="4 5" /><Lens x={186} y={y} h={124} /><Line d="M306 26V154" color={tone.reading} width={4} />{[[50, 45, tone.light, undefined], [-24, -21.6, tone.second, '6 4']].map(([from, to, color, dash]) => <g key={from}>{[-46, 0, 46].map(edge => <Ray key={edge} points={[[36, y - from], [186, y + edge], [306, y + to]]} color={color} dash={dash} width={2} />)}<Dot x={36} y={y - from} color={color} /><Dot x={306} y={y + to} color={color} /></g>)}<Mark x={46} y={176}>scene points</Mark><Mark x={186} y={176}>lens</Mark><Mark x={306} y={176} color={tone.reading}>detector</Mark><Mark x={320} y={y - 18} anchor="start" color={tone.second}>image of</Mark><Mark x={320} y={y - 1} anchor="start" color={tone.second}>lower point</Mark><Mark x={320} y={y + 40} anchor="start" color={tone.light}>image of</Mark><Mark x={320} y={y + 57} anchor="start" color={tone.light}>upper point</Mark></>;
+  return <><Line d={`M10 ${y}H390`} color={c.grid} width={1.6} dash="4 5" /><Lens x={186} y={y} h={124} /><Line d="M306 26V154" color={tone.reading} width={4} />{[[50, tone.light, undefined], [-24, tone.second, '6 4']].map(([from, color, dash]) => [from, -imageHeight(from, 150, 120), color, dash]).map(([from, to, color, dash]) => <g key={from}>{[-46, 0, 46].map(edge => <Ray key={edge} points={[[36, y - from], [186, y + edge], [306, y + to]]} color={color} dash={dash} width={2} />)}<Dot x={36} y={y - from} color={color} /><Dot x={306} y={y + to} color={color} /></g>)}<Mark x={46} y={176}>scene points</Mark><Mark x={186} y={176}>lens</Mark><Mark x={306} y={176} color={tone.reading}>detector</Mark><Mark x={320} y={y - 18} anchor="start" color={tone.second}>image of</Mark><Mark x={320} y={y - 1} anchor="start" color={tone.second}>lower point</Mark><Mark x={320} y={y + 40} anchor="start" color={tone.light}>image of</Mark><Mark x={320} y={y + 57} anchor="start" color={tone.light}>upper point</Mark></>;
 }
 
 const spot = (cells, scale, gain = 1) => Array.from({ length: cells }, (_, r) => Array.from({ length: cells }, (_, k) => gain * airyBrightness(Math.hypot(r - (cells - 1) / 2, k - (cells - 1) / 2) / scale) ** 0.5));
@@ -83,8 +83,8 @@ function LensErrors() {
 function WavesAdd() {
   const strips = Array.from({ length: 12 }, (_, k) => (k + 0.5) / 6 - 1).map(at => [Math.sqrt(1 - at * at), at]);
   const chain = (x, y, s, cycles) => { let [a, b] = [0, 0]; const steps = strips.map(([size, at]) => { const turn = Math.PI * cycles * at; const from = [a, b]; a += s * size * Math.cos(turn); b -= s * size * Math.sin(turn); return [from, [a, b]]; }); const ends = steps.flat(); const middle = axis => (Math.min(...ends.map(p => p[axis])) + Math.max(...ends.map(p => p[axis]))) / 2; const parts = steps.map(pair => pair.map(p => [p[0] - middle(0) + x, p[1] - middle(1) + y])); return <g>{parts.map(([p, q], k) => <Arrow key={k} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} color={k % 2 ? tone.second : tone.light} width={2.4} head={7} />)}</g>; };
-  const row = (y, target, name) => <g><Line d={`M30 ${y - 40}V${y - 28}M30 ${y + 28}V${y + 40}`} width={6} />{[-24, -12, 0, 12, 24].map(dy => <Line key={dy} d={`M30 ${y + dy}L150 ${y + target}`} color={tone.light} width={1.6} />)}{[-24, -12, 0, 12, 24].map(dy => <Dot key={dy} x={30} y={y + dy} r={3} color={tone.light} />)}<Line d={`M152 ${y - 40}v80`} color={tone.reading} width={3} /><Dot x={152} y={y + target} r={5} color={tone.total} /><Mark x={16} y={y - 50} anchor="start">{name}</Mark></g>;
-  return <>{row(76, 0, 'centre: every path is equal')}{chain(292, 76, 19, 0)}<Mark x={292} y={106} color={tone.total}>arrows line up: bright</Mark>{row(204, -28, 'first dark ring: paths differ')}{chain(292, 196, 17, 1.22)}<Mark x={292} y={258} color={tone.total}>arrows close up: dark</Mark></>;
+  const row = (y, target, name) => <g><Lens x={30} y={y} h={58} bulge={6} /><Line d={`M30 ${y - 42}V${y - 30}M30 ${y + 30}V${y + 42}`} width={6} />{[-24, -12, 0, 12, 24].map(dy => <Line key={dy} d={`M30 ${y + dy}L150 ${y + target}`} color={tone.light} width={1.6} />)}{[-24, -12, 0, 12, 24].map(dy => <Dot key={dy} x={30} y={y + dy} r={3} color={tone.light} />)}<Line d={`M152 ${y - 40}v80`} color={tone.reading} width={3} /><Dot x={152} y={y + target} r={5} color={tone.total} /><Mark x={16} y={y - 50} anchor="start">{name}</Mark></g>;
+  return <>{row(76, 0, 'centre: waves arrive in step')}{chain(292, 76, 19, 0)}<Mark x={292} y={106} color={tone.total}>arrows line up: bright</Mark>{row(204, -28, 'first dark ring: out of step')}{chain(292, 196, 17, 1.22)}<Mark x={292} y={258} color={tone.total}>arrows close up: dark</Mark></>;
 }
 
 const ring = 1.22 * 0.55 * 4;
