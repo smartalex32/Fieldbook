@@ -74,7 +74,7 @@ function SmoothButWrong() {
 function SameMoment() {
   const wave = (time, x) => 40 * Math.exp(-1.6 * time) * Math.sin(2 * Math.PI * (x - 0.6 * time));
   const curve = (time, y) => 'M' + samples(x => wave(time, x), 0, 1, 40).map(([x, value]) => `${(110 + x * 270).toFixed(1)} ${(y - value).toFixed(1)}`).join('L');
-  return <><Mark x={12} y={72} anchor="start">at 0.25 s</Mark><Mark x={12} y={152} anchor="start">at 0.50 s</Mark><path d={curve(0.25, 66)} fill="none" stroke={tone.truth} strokeWidth="2.6" /><path d={curve(0.5, 146)} fill="none" stroke={tone.truth} strokeWidth="2.6" strokeDasharray="6 4" /><Line d="M110 66H380M110 146H380" width={1.2} /><Note x={200} y={204}>The exact answer moves and fades, so compare at one moment</Note></>;
+  return <><Mark x={12} y={72} anchor="start">at 0.25 s</Mark><Mark x={12} y={152} anchor="start">at 0.50 s</Mark><path d={curve(0.25, 66)} fill="none" stroke={tone.truth} strokeWidth="2.6" /><path d={curve(0.5, 146)} fill="none" stroke={tone.truth} strokeWidth="2.6" strokeDasharray="6 4" /><Line d="M110 66H380M110 146H380" width={1.2} /><Note x={200} y={204}>The answer moves and fades, so compare at one moment</Note></>;
 }
 
 export default {
