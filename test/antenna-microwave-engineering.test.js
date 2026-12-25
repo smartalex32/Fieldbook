@@ -5,16 +5,17 @@ import katex from 'katex';
 import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/antenna-microwave-engineering/course.js';
-import { apertureCut, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
+import { apertureCut, aperturePatternAt, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency, stripWeight } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
 import { calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
 import { abs } from '../src/courses/antenna-microwave-engineering/labs/complex.js';
-import { analyticReflection, numericalPhaseVelocity, reflectionExperiment } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
+import { analyticReflection, fieldFrames, numericalPhaseVelocity, reflectionExperiment } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
+import { dipoleFieldLoops, echoResponse, echoShape, edgePhaseDeg, feedNoise, finiteDistanceField, hornShare, loadedQ, outwardFlow, patchImpedance, pointingLossDb, resonatorTransmission, shortDipoleResistance, smallAntennaLimit } from '../src/courses/antenna-microwave-engineering/labs/field-models.js';
 import { dB, effectiveArea, farFieldDistance, freeSpaceLossDb, friisPower, mismatchEfficiency, patchDimensions, reactiveNearFieldLimit, reflectorGain, ruzeEfficiency, skinDepth, systemTemperature } from '../src/courses/antenna-microwave-engineering/labs/link-models.js';
 import { fractionalBandwidth, gammaOf, impedanceOf, lineInput, lSection, lSectionGamma, matchTrajectory, mismatchLossDb, quarterWaveImpedance, rotateToward, singleStub, stubGamma } from '../src/courses/antenna-microwave-engineering/labs/matching-models.js';
 import { evaluateNetwork, magnitudeDb, normalisedDelay, shiftReference } from '../src/courses/antenna-microwave-engineering/labs/network-models.js';
 import { analysePatternCut, arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, normalisedDb, relativePower, maxGratingFreeSpacing } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
 import { ellipse, fieldAt, polarisationLossFactor, receivers, receiverTrace, waveJones } from '../src/courses/antenna-microwave-engineering/labs/polarisation-models.js';
-import { bands, circularCutoffHz, CIRCULAR_ROOTS, cutoffHz, propagation, singleModeWindow, transverseField } from '../src/courses/antenna-microwave-engineering/labs/waveguide-models.js';
+import { bands, bounceAngleDeg, C0, circularCutoffHz, CIRCULAR_ROOTS, cutoffHz, propagation, singleModeWindow, transverseField, transverseVector } from '../src/courses/antenna-microwave-engineering/labs/waveguide-models.js';
 
 function near(actual, expected, tolerance = 1e-10) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
@@ -285,4 +286,86 @@ test('aperture, calibration, numerical convergence and capstone calculations hav
   near(reactiveNearFieldLimit(2, 10e9), 10.1, 0.05);
   near(skinDepth(2.45e9, 5.8e7) * 1e6, 1.34, 0.01);
   near(patchDimensions({ frequencyHz: 2.45e9, epsilonR: 4.4, heightM: 1.6e-3 }).length, 0.0288, 0.0002);
+});
+
+test('field drawings agree with the closed forms for radiation, distance and small size', () => {
+  // Averaged over a cycle, the same power crosses every sphere, however much sloshes back and forth near the wire.
+  for (const radius of [0.05, 0.16, 0.5, 2]) {
+    const steps = 360;
+    near(Array.from({ length: steps }, (_, k) => outwardFlow(radius, 2 * Math.PI * k / steps)).reduce((sum, flow) => sum + flow) / steps, 1, 1e-9);
+  }
+  for (const loop of dipoleFieldLoops(1, 0.4)) for (const point of loop) assert.ok(point.every(Number.isFinite));
+  // Far away an evenly lit slot has the sinc pattern. At 2D²/λ its first null is still partly filled.
+  const size = 8;
+  for (const angle of [0, 3, 10, 20]) {
+    const x = Math.PI * size * Math.sin(angle * Math.PI / 180);
+    near(finiteDistanceField(size, 1e6, angle), x ? Math.abs(Math.sin(x) / x) : 1, 1e-3);
+  }
+  const nullAngle = Math.asin(1 / size) * 180 / Math.PI;
+  assert.ok(finiteDistanceField(size, 0.25 * 2 * size ** 2, nullAngle) > 3 * finiteDistanceField(size, 2 * size ** 2, nullAngle));
+  near(edgePhaseDeg(size, 2 * size ** 2), 22.5);
+  near(shortDipoleResistance(0.1, true), 1.974, 1e-3);
+  near(shortDipoleResistance(0.1), 4 * shortDipoleResistance(0.1, true));
+  near(smallAntennaLimit(0.025 / 0.6909).q, 89.5, 0.1);
+  near(100 * smallAntennaLimit(0.025 / 0.6909).bandwidth, 0.79, 0.005);
+});
+
+test('opening, horn, dish and patch models agree with independent sums', () => {
+  // Adding the strips of a round opening gives the same pattern as its Bessel form.
+  for (const [shape, taper] of [['circular', 'uniform'], ['circular', 'parabolic'], ['circular', 'parabolicSquared'], ['rectangular', 'cosine']]) {
+    for (const angle of [2, 5, 11]) {
+      const delay = Math.PI * 10 * Math.sin(angle * Math.PI / 180);
+      let [field, most] = [0, 0];
+      for (let i = 0; i < 20000; i++) {
+        const s = Math.sin(Math.PI * ((i + 0.5) / 20000 - 0.5));
+        const strip = stripWeight({ shape, taper }, s) * Math.sqrt(1 - s * s);
+        field += strip * Math.cos(delay * s);
+        most += strip;
+      }
+      near(Math.abs(field / most), aperturePatternAt({ shape, taper, sizeWavelengths: 10 }, angle), 1e-5);
+    }
+  }
+  // With no lag a horn keeps the taper efficiency of its field. The useful width peaks at the lesson's design targets.
+  near(hornShare(2, 1e9), 1, 1e-6);
+  near(hornShare(2, 1e9, 'cosine'), 8 / Math.PI ** 2, 1e-4);
+  const best = taper => Array.from({ length: 141 }, (_, i) => 1 + i * 0.05).reduce((a, w) => w * hornShare(w, 6, taper) > a * hornShare(a, 6, taper) ? w : a);
+  near(best('uniform'), Math.sqrt(12), 0.15);
+  near(best('cosine'), Math.sqrt(18), 0.15);
+  near(pointingLossDb(0.73, 1.46), 3);
+  const matched = Math.acos(Math.sqrt(0.2)) / Math.PI;
+  near(patchImpedance({ edge: 250, inset: matched, q: 40, ratio: 1 })[0], 50);
+  near(28.8 * matched, 10.15, 0.01);
+  near(Math.abs(patchImpedance({ edge: 250, inset: 0, q: 40, ratio: 1 + 1 / 80 })[1]), 125, 1);
+});
+
+test('guide, resonator, echo, noise and simulation views balance', () => {
+  // The bounce angle gives both speeds. A wall never carries a sideways electric field.
+  const { a, b } = bands.wr90;
+  const at = propagation({ a, b, m: 1, n: 0, frequencyHz: 7e9 });
+  const angle = bounceAngleDeg(at.fc, 7e9) * Math.PI / 180;
+  near(Math.cos(angle), at.groupVelocityOverC, 1e-12);
+  near(1 / Math.cos(angle), at.phaseVelocityOverC, 1e-12);
+  assert.equal(bounceAngleDeg(at.fc, 6e9), null);
+  for (const mode of [{ kind: 'TE', m: 1, n: 1, a, b }, { kind: 'TM', m: 1, n: 1, a, b }]) {
+    near(transverseVector(mode, 0.3, 0)[0], 0);
+    near(transverseVector(mode, 0, 0.3)[1], 0);
+  }
+  near(C0 / 7e9 / at.groupVelocityOverC, at.guideWavelength, 1e-12);
+  assert.equal(loadedQ(1000, 1000), 500);
+  near(abs(resonatorTransmission({ unloaded: 1000, external: 1000, ratio: 1 })), 0.5);
+  near(abs(resonatorTransmission({ unloaded: 1000, external: 1000, ratio: 1 + 1 / 1000 })) ** 2, 0.125, 1e-3);
+  // Half height at half the quoted 1.95/B width, and a far echo folds back by the repeat distance.
+  near(echoShape(0), 1);
+  near(echoShape(1.95 / 2), 0.5, 0.01);
+  const setup = { echoes: [{ at: 3, size: 0.06 }], spanHz: 2e9, points: 31, speed: C0 };
+  near(echoResponse(setup, 0).range, 2.248, 1e-3);
+  near(echoResponse(setup, 3 - echoResponse(setup, 0).range).size, 0.06, 1e-9);
+  const example = { antennaK: 30, lossDb: 0.5, cableK: 290, amplifierK: 50 };
+  near(feedNoise(example).total, systemTemperature({ antennaK: 30, lineLossDb: 0.5, lnaNoiseK: 50 }), 1e-9);
+  near(feedNoise({ ...example, lossDb: 3, amplifierFirst: true }).total, 30 + 50 + 290 * (10 ** 0.3 - 1) / 100, 1e-9);
+  // The drawn frames are the same run that the probe records.
+  const run = { cellsPerWavelength: 20, courant: 1, epsilonR: 4 };
+  const { frames, probeCell } = fieldFrames(run);
+  const record = reflectionExperiment(run);
+  for (const frame of [57, 142]) near(frames[frame][probeCell], record.incident[2 * frame] + record.reflected[2 * frame], 1e-6);
 });

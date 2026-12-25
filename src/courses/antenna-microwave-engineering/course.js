@@ -12,6 +12,13 @@ import { assessments, capstone } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
+const patternLabs = () => import('./labs/PatternLabs.jsx');
+const openingLabs = () => import('./labs/OpeningLabs.jsx');
+const guideLabs = () => import('./labs/GuideLabs.jsx');
+const networkLabs = () => import('./labs/NetworkLabs.jsx');
+const evidenceLabs = () => import('./labs/EvidenceLabs.jsx');
+const lab = (title, load, name) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 function unit(id, title, lessons) {
   return { id, title, lessons, assessment: assessments[id] };
 }
@@ -70,14 +77,27 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    pattern: { title: 'Radiation pattern and directivity', Component: lazy(() => import('./labs/RadiationPatternLab.jsx')) },
-    polarisation: { title: 'Polarisation ellipse and mismatch', Component: lazy(() => import('./labs/PolarisationLab.jsx')) },
-    aperture: { title: 'Aperture illumination and diffraction', Component: lazy(() => import('./labs/ApertureLab.jsx')) },
-    waveguide: { title: 'Waveguide modes and cutoff', Component: lazy(() => import('./labs/WaveguideLab.jsx')) },
-    matching: { title: 'Matching on the Smith chart', Component: lazy(() => import('./labs/MatchingLab.jsx')) },
-    sparams: { title: 'S-parameter sweep', Component: lazy(() => import('./labs/SParameterLab.jsx')) },
-    calibration: { title: 'One-port calibration', Component: lazy(() => import('./labs/CalibrationLab.jsx')) },
-    fdtd: { title: 'One-dimensional wave simulation', Component: lazy(() => import('./labs/FdtdLab.jsx')) },
+    pattern: lab('Dipole current and pattern', patternLabs, 'PatternLab'),
+    gain: lab('Directivity, gain and realised gain', patternLabs, 'GainLab'),
+    distance: lab('Measuring a pattern too close', patternLabs, 'DistanceLab'),
+    polarisation: lab('Polarisation ellipse and mismatch', patternLabs, 'PolarisationLab'),
+    small: lab('How small an antenna can be', patternLabs, 'SmallAntennaLab'),
+    array: lab('Array beams from arrows', patternLabs, 'ArrayLab'),
+    patch: lab('Where to feed a patch', openingLabs, 'PatchLab'),
+    aperture: lab('From an opening to a pattern', openingLabs, 'ApertureLab'),
+    horn: lab('How wide to open a horn', openingLabs, 'HornLab'),
+    dish: lab('Dish gain, surface and aim', openingLabs, 'DishLab'),
+    waveguide: lab('Waveguide modes and cutoff', guideLabs, 'WaveguideLab'),
+    dispersion: lab('Bouncing waves and two speeds', guideLabs, 'DispersionLab'),
+    resonator: lab('Resonator energy and bandwidth', guideLabs, 'ResonatorLab'),
+    matching: lab('Matching on the Smith chart', networkLabs, 'MatchingLab'),
+    sparams: lab('Where the power goes in a two-port', networkLabs, 'SParameterLab'),
+    plane: lab('Moving the reference plane', networkLabs, 'PlaneShiftLab'),
+    filter: lab('Low-pass ladder filters', networkLabs, 'FilterLab'),
+    echoes: lab('Finding faults from a frequency sweep', evidenceLabs, 'EchoLab'),
+    calibration: lab('One-port calibration', evidenceLabs, 'CalibrationLab'),
+    noise: lab('Lead loss and receiver noise', evidenceLabs, 'FeedNoiseLab'),
+    fdtd: lab('One-dimensional wave simulation', evidenceLabs, 'SimulationLab'),
   },
   glossary, reference, equationNotation, capstone,
 };

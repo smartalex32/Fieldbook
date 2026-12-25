@@ -79,10 +79,13 @@ export function resonatorTransmission({ unloaded, external, ratio }) {
 }
 export const loadedQ = (unloaded, external) => 1 / (1 / unloaded + 1 / external);
 
-/** Noise temperatures at the antenna end of a warm lead, one for each source. */
-export function feedNoise({ antennaK, lossDb, cableK, amplifierK }) {
+/** Noise temperatures at the antenna end of a warm lead, one for each source. With the amplifier first, its power gain divides the lead's share. */
+export function feedNoise({ antennaK, lossDb, cableK, amplifierK, amplifierFirst = false, amplifierGainDb = 20 }) {
   const loss = 10 ** (lossDb / 10);
-  const parts = { antenna: antennaK, cable: (loss - 1) * cableK, amplifier: loss * amplifierK };
+  const lead = (loss - 1) * cableK;
+  const parts = amplifierFirst
+    ? { antenna: antennaK, cable: lead / 10 ** (amplifierGainDb / 10), amplifier: amplifierK }
+    : { antenna: antennaK, cable: lead, amplifier: loss * amplifierK };
   return { loss, ...parts, total: parts.antenna + parts.cable + parts.amplifier };
 }
 

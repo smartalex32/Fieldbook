@@ -102,7 +102,7 @@ function FourJobs() {
 }
 
 function DataSheet() {
-  return <><Box x={132} y={70} w={120} h={66} lines={['part']} tone={c.primary} strong /><Wire d="M22 103H132M252 90H378M192 136V182" width={3} /><Arrow x1={34} y1={90} x2={118} y2={90} color={tone.sent} width={4.4} head={11} /><Arrow x1={118} y1={116} x2={34} y2={116} color={tone.back} width={2} /><Arrow x1={266} y1={76} x2={360} y2={76} color={tone.sent} width={3.4} /><Arrow x1={206} y1={144} x2={206} y2={176} color={tone.fault} width={1.8} /><Mark x={76} y={78}>signal in</Mark><Mark x={76} y={138} color={tone.back}>return loss</Mark><Mark x={312} y={62} color={tone.sent}>insertion loss</Mark><Mark x={218} y={166} anchor="start" color={tone.fault}>isolation: leak to a quiet port</Mark><Mark x={192} y={204}>quiet port</Mark><Mark x={192} y={34}>bandwidth: where the numbers hold</Mark></>;
+  return <><Box x={132} y={70} w={120} h={66} lines={['part']} tone={c.primary} strong /><Wire d="M22 103H132M252 90H378M192 136V182" width={3} /><Arrow x1={34} y1={90} x2={118} y2={90} color={tone.sent} width={4.4} head={11} /><Arrow x1={118} y1={116} x2={34} y2={116} color={tone.back} width={2} /><Arrow x1={266} y1={76} x2={360} y2={76} color={tone.sent} width={3.4} /><Arrow x1={206} y1={144} x2={206} y2={176} color={tone.fault} width={1.8} /><Mark x={76} y={78}>signal in</Mark><Mark x={76} y={138} color={tone.back}>return loss</Mark><Mark x={312} y={62} color={tone.sent}>insertion loss</Mark><Mark x={218} y={166} anchor="start" color={tone.fault}>isolation: a small leak</Mark><Mark x={192} y={204}>quiet port</Mark><Mark x={192} y={34}>bandwidth: where the numbers hold</Mark></>;
 }
 
 function IdealAndReal() {

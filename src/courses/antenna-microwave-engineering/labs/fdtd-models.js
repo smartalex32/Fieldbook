@@ -13,7 +13,7 @@ export function numericalPhaseVelocity(cellsPerWavelength, courant) {
 /** Reflection coefficient of a plane wave at a vacuum-to-dielectric interface at normal incidence. */
 export const analyticReflection = epsilonR => (1 - Math.sqrt(epsilonR)) / (1 + Math.sqrt(epsilonR));
 
-function run({ cellsPerWavelength, courant, epsilonR, withSlab }) {
+function run({ cellsPerWavelength, courant, epsilonR, withSlab, onStep }) {
   const lambda = cellsPerWavelength;
   const cells = Math.round(12 * lambda + 20);
   const sourceCell = 10;
@@ -40,6 +40,7 @@ function run({ cellsPerWavelength, courant, epsilonR, withSlab }) {
     e[0] = oldNearLeft + leftMur * (e[1] - oldLeft);
     e[cells - 1] = oldNearRight + rightMur * (e[cells - 2] - oldRight);
     trace[n] = e[probeCell];
+    onStep?.(n, e);
   }
   return { trace, probeCell, slabCell, steps, cells };
 }
@@ -73,4 +74,15 @@ export function reflectionExperiment({ cellsPerWavelength, courant, epsilonR }) 
     steps: reference.steps,
     cells: reference.cells,
   };
+}
+
+/** The whole field at `perPeriod` moments in each carrier period, for drawing the pulse as it moves. */
+export function fieldFrames({ cellsPerWavelength, courant, epsilonR, perPeriod = 10 }) {
+  const stepsPerFrame = cellsPerWavelength / courant / perPeriod;
+  const frames = [];
+  const { probeCell, slabCell, cells } = run({
+    cellsPerWavelength, courant, epsilonR, withSlab: true,
+    onStep: (n, field) => { while (frames.length * stepsPerFrame <= n) frames.push(Float32Array.from(field)); },
+  });
+  return { frames, probeCell, slabCell, cells };
 }

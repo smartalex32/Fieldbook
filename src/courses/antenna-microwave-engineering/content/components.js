@@ -50,10 +50,9 @@ export const components = [
     prerequisites: ['couplers-and-power-dividers'],
     intuition: 'A receiver front end needs to reject a strong neighbour without distorting the channel of interest, and the filter order sets the price of that rejection.',
     outcome: 'Choose a filter type and order for a rejection requirement, compute the element values and read |S11| and |S21| of the result.',
-    lab: 'sparams',
-    labOptions: { initialNetwork: 'butterworth' },
-    labPrompt: 'Select the Butterworth filter with three poles and set the marker to 1.00 f₀, then 2.00 f₀. Read the −3.01 dB point and the rejection. Raise the order to 7. Then select the Chebyshev filter and compare the passband ripple in |S11| and the rejection at 2 f₀.',
-    labModelNote: 'The elements are ideal and lossless, starting with a shunt capacitor, and both ports are 50 Ω. A real filter has loss that rounds the band edge. The Chebyshev ripple is 0.5 dB.',
+    lab: 'filter',
+    labPrompt: 'With three Butterworth parts, read 3.01 dB at f₀ and 18.1 dB at 2 f₀. Use seven parts and the loss at 2 f₀ grows to 42.1 dB. Then choose Chebyshev. It stops even more, 64.9 dB, but the returned power now ripples in the pass band.',
+    labModelNote: 'The parts are ideal and the first is a capacitor across the line. Both ports are 50 Ω. Real parts have loss, which rounds the band edge.',
     concepts: [
       ['The low-pass prototype', 'A Butterworth filter has the flattest possible passband. A Chebyshev filter allows a small, even ripple in the passband and in return falls off more steeply past the edge.\n\nBoth start from a low-pass prototype. A prototype is a ladder of normalised shunt capacitors and series inductors with element values $g_1, g_2, \\ldots, g_N$ and equal source and load terminations of 1.\n\nFor a Butterworth response of order $N$, $g_k = 2\\sin\\left(\\frac{(2k-1)\\pi}{2N}\\right)$ and $|S_{21}|^2 = 1/(1 + (f/f_c)^{2N})$, which is $-3.01$ dB at the cutoff $f_c$. For $N = 3$ the values are $1, 2, 1$.\n\nA Chebyshev response with $0.5$ dB ripple has $g = 1.5963, 1.0967, 1.5963$ for $N = 3$ and a steeper edge at the cost of passband ripple. Even-order Chebyshev filters need unequal terminations.'],
       ['Scaling to real components', 'For source and load impedance $Z_0$ and cutoff $\\omega_c = 2\\pi f_c$, a shunt capacitor is $C = g/(Z_0\\omega_c)$ and a series inductor is $L = gZ_0/\\omega_c$. For a 50 Ω Butterworth filter at 1 GHz with $N = 3$, $C = 3.18$ pF, $L = 15.9$ nH and $C = 3.18$ pF.\n\nA $0.5$ dB Chebyshev filter at the same edge has $C = 5.08$ pF, $L = 8.73$ nH and $C = 5.08$ pF.'],
@@ -77,6 +76,9 @@ export const components = [
     intuition: 'A filter’s steepness and loss both come from how well its resonators store energy.',
     outcome: 'Compute bandwidth and insertion loss from unloaded and loaded Q and find the resonant frequency of a rectangular cavity.',
     relevance: 'The circuit behaviour of resonance is in [Electrical Engineering Fundamentals · Resonance and frequency response](#course/electrical-engineering-fundamentals/resonance-frequency-response).',
+    lab: 'resonator',
+    labPrompt: 'The two Q values start equal, so half the stored energy ends as heat and the peak loses 6.02 dB. Lower the external Q to 100. The energy now leaves through the ports before heat takes much, and the peak becomes wide and low in loss. Raise it to 3000 for the opposite.',
+    labModelNote: 'The resonator is coupled equally to two ports at 2450 MHz. The external Q counts both ports together.',
     concepts: [
       ['Quality factor', 'A resonator stores energy that swaps between electric and magnetic form. Its quality factor is $Q = 2\\pi\\times(\\text{energy stored})/(\\text{energy lost per cycle})$.\n\nA series or parallel $LC$ circuit resonates at $f_0 = 1/(2\\pi\\sqrt{LC})$, and the half-power bandwidth is $\\mathrm{BW} = f_0/Q$. A high $Q$ means narrow bandwidth, low loss and a steep response.'],
       ['Unloaded, external and loaded Q', 'The unloaded $Q_\\mathrm{u}$ counts only the resonator’s own losses. The external $Q_\\mathrm{e}$ counts the energy leaving through the coupling to the ports. The loaded $Q_\\mathrm{L}$ counts both, with $1/Q_\\mathrm{L} = 1/Q_\\mathrm{u} + 1/Q_\\mathrm{e}$.\n\nFor a resonator coupled symmetrically between two ports, the transmission at resonance is $|S_{21}| = 1 - Q_\\mathrm{L}/Q_\\mathrm{u}$, so the insertion loss is $-20\\log_{10}(1 - Q_\\mathrm{L}/Q_\\mathrm{u})$ in decibels.'],

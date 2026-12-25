@@ -29,6 +29,9 @@ export const measurement = [
     relevance: 'Refresh [RF & Electromagnetic Engineering · RF measurement](#course/rf-electromagnetic-engineering/rf-measurement) for a bench overview.',
     intuition: 'Choosing the right bandwidth and number of points can be the difference between a clean trace and a trace that hides a 50 dB feature.',
     outcome: 'Choose sweep settings from a dynamic-range and distance-resolution requirement.',
+    lab: 'echoes',
+    labPrompt: 'The connector and the fault start as two clear peaks. Move the fault to 0.60 m and they merge. Raise the span to 4 GHz and they part again. Then set the span back to 2 GHz, move the fault to 3.00 m and lower the points to 31. The display now repeats every 2.25 m, so the fault appears at 0.75 m, the wrong place.',
+    labModelNote: 'The line is filled with air and has no loss. The sweep is centred on 6 GHz and uses the analyser’s normal window. The connector is reduced to one small reflection.',
     concepts: [
       ['A ratio of waves', 'A vector network analyser (VNA) applies a swept signal to one port and measures the wave that goes in, the wave reflected and the wave transmitted, using directional couplers and receivers that keep phase. Each S-parameter is a ratio of two of these measurements, such as $b_1/a_1$.\n\nBecause it is a ratio and the phase is kept, the result is complex and stays valid even when the source amplitude drifts. The analyser shows magnitude in decibels, phase, or the reflection on a Smith chart.'],
       ['Noise and dynamic range', 'The noise floor is set by the receiver’s intermediate-frequency (IF) bandwidth. Reducing the IF bandwidth by a factor of ten lowers the noise floor by 10 dB and lengthens the sweep by about ten.\n\nThe dynamic range is the span between the highest level the receiver tolerates and the noise floor. A measurement of a 60 dB filter stopband needs a floor well below the stopband level, and the source power should not overload the receiver.'],
@@ -52,9 +55,8 @@ export const measurement = [
     intuition: 'Calibration moves the measurement plane from the analyser’s front panel to the end of the test cable, and the standards you use decide how far you can trust the result.',
     outcome: 'Compute the error terms from three standards, correct a raw reading and state what limits the corrected result.',
     lab: 'calibration',
-    labOptions: { initialDevice: 20, initialDirectivity: -30, initialSourceMatch: -20 },
-    labPrompt: 'Set the device return loss to 20 dB with a directivity of −30 dB and an ideal load. Read how much the raw reading varies with the phase of the device, then the corrected reading. Switch the load to 40 dB return loss and read the remaining ripple. Then lower the directivity to −40 dB and compare the raw ripple.',
-    labModelNote: 'The short and open are ideal. Source match and directivity have fixed phases. The model has no noise or drift, so only the load imperfection leaves an error.',
+    labPrompt: 'Move the device phase and watch the raw arrow swing around the leakage while the corrected dot stays on the true value. Change the calibration load to 40 dB return loss. A swing of about 1.7 dB remains after correction. Then set the leakage to −40 dB. The raw swing shrinks, but the corrected one does not, because it comes from the load.',
+    labModelNote: 'The short and open used for calibration are perfect. There is no noise or drift, so only the load leaves an error.',
     concepts: [
       ['Three error terms', 'For a reflection measurement, the analyser’s test port adds three errors. Directivity $e_{00}$ is the part of the source wave that leaks straight to the receiver.\n\nReflection tracking $e_{10}e_{01}$ is the gain and phase of the path to the device and back. Source match $e_{11}$ is the part of the device’s reflection that bounces off the test port and returns to the device.\n\nFor a device reflection $\\Gamma$ the raw reading is $$\\Gamma_\\mathrm{m} = e_{00} + \\frac{e_{10}e_{01}\\,\\Gamma}{1 - e_{11}\\Gamma}$$ All terms are complex and depend on frequency.'],
       ['Short, open and load', 'Measure a short ($\\Gamma = -1$), an open ($\\Gamma = +1$) and a matched load ($\\Gamma = 0$). The load reading gives the directivity directly, $e_{00} = m_\\mathrm{L}$.\n\nWith $a = m_\\mathrm{O} - e_{00}$ and $b = m_\\mathrm{S} - e_{00}$, the source match is $e_{11} = (a+b)/(a-b)$ and the tracking is $e_{10}e_{01} = -2ab/(a-b)$. A raw reading is then corrected by $\\Gamma = (\\Gamma_\\mathrm{m} - e_{00})/\\left(e_{10}e_{01} + e_{11}(\\Gamma_\\mathrm{m} - e_{00})\\right)$.'],
@@ -99,6 +101,9 @@ export const measurement = [
     prerequisites: ['antenna-ranges-and-pattern-tests', 'receiving-area-and-reciprocity'],
     relevance: 'Refresh [RF & Electromagnetic Engineering · Receivers and noise](#course/rf-electromagnetic-engineering/receivers-and-noise) before referring receiver noise to the feed.',
     intuition: 'A cold-sky receiver can collect more noise from its warm cable than from the sky it measures.',
+    lab: 'noise',
+    labPrompt: 'Start with the 0.5 dB lead from the example and read 121 K. Raise the loss to 3.0 dB and the total passes 400 K, although the sky and the amplifier are unchanged. Then put the amplifier at the antenna. The total falls to about 83 K.',
+    labModelNote: 'All stages are matched. The amplifier has a gain of 20 dB, and noise from later stages is left out.',
     concepts: [
       ['Represent noise by an equivalent temperature', 'For a matched receiver with a flat noise spectrum across the measurement band, noise power is kBTB. Here kB is the Boltzmann constant, 1.381 × 10⁻²³ joules per kelvin, T is equivalent temperature in kelvin and B is bandwidth in hertz.\n\nThe equivalent temperature is a way of stating noise power. A cold sky gives a low antenna temperature. The cable’s physical temperature is a separate input.'],
       ['Move each contribution to the same plane', String.raw`Let the matched cable have power loss $L\geq 1$ as a linear ratio and physical temperature $T_\mathrm{p}$ in kelvin. It adds $(1-1/L)T_\mathrm{p}$ at its output.
