@@ -9,6 +9,10 @@ export const coding = [
     minutes: 5,
     prerequisites: ['measuring-error'],
     relevance: 'Bring the difference between bit and symbol errors. The next reading introduces the arithmetic used to detect changes in a word.',
+    intuition: 'When you read out a phone number, the other person reads it back. If one digit is wrong you both notice. Repeating costs time, but it catches the mistake before anyone dials.',
+    illustration: true,
+    figureAfter: 'Reserve some bits for checking',
+    conceptFigures: { 'Choose a response to a damaged report': 'repair-or-repeat' },
     concepts: [
       ['Reserve some bits for checking', 'The gauge may send an additional pattern that depends on the reading. If the receiver recomputes it and gets a different pattern, it can flag the report. The extra structure is called redundancy. A detection rule can miss changes that leave its check unchanged.'],
       ['Choose a response to a damaged report', 'Some redundant patterns let the receiver infer which likely change occurred. A link with a return path can instead request another copy, paying in energy and delay. The next lessons compare both responses and test what happens when errors arrive together.'],
@@ -21,6 +25,10 @@ export const coding = [
     summary: 'Follow an exclusive-OR check and read bit positions consistently.',
     minutes: 6,
     prerequisites: ['check-or-correct'],
+    intuition: 'A light with two switches changes each time either switch is flipped. Flip both and the light is back where it began. Exclusive OR behaves in just the same way.',
+    illustration: true,
+    figureAfter: 'Two changes cancel',
+    conceptFigures: { 'Line up positions before comparing': 'two-changes-cancel' },
     concepts: [
       ['Two changes cancel', 'Exclusive OR (XOR) gives one when two bits differ and zero when they agree. It is addition modulo two, meaning the sum wraps after one. Combining the same bit twice cancels it. A parity check combines a selected set of bits this way to check whether the number of ones is even or odd.'],
       ['Line up positions before comparing', 'Index a word from its first transmitted bit. Binary polynomial notation treats each position as a different power of a variable, with the leftmost bit the highest power in a written word. To divide, align the divisor with the leading one and cancel it by taking XOR. Continue until the remaining degree is below the divisor degree.'],
@@ -34,6 +42,9 @@ export const coding = [
     minutes: 14,
     prerequisites: ['check-or-correct', 'binary-checks'],
     intuition: 'A report can look plausible after a bit changes. Give the receiver a rule that can flag at least the design’s expected patterns of damage.',
+    illustration: true,
+    figureAfter: 'A cyclic redundancy check uses order',
+    conceptFigures: { 'A checksum combines groups': 'same-sum-new-order' },
     concepts: [
       ['Count odd numbers of flips', 'One even parity bit makes the XOR of the whole protected word zero. An odd number of flips changes the XOR. Any even number leaves this parity check unchanged. A single parity bit flags one flip without identifying its position.'],
       ['A checksum combines groups', 'An additive checksum combines data words into a sum with a specified carry rule and transmits a related value. The Internet checksum uses 16-bit one’s-complement addition, wrapping a carry from the top bit back into the low bit, and transmits the complemented result. Reordering intact 16-bit words can leave the sum unchanged.'],
@@ -57,6 +68,7 @@ export const coding = [
     intuition: 'Place three different parity checks over four report bits so that each single damaged position leaves its own signature.',
     illustration: true,
     figureAfter: 'Give each position a unique check signature',
+    conceptFigures: { 'Design distance into a block': 'distance-three', 'Know when the rule can miscorrect': 'wrong-repair' },
     concepts: [
       ['Design distance into a block', 'A block code maps k data bits to n transmitted bits. Rate $R_c$ = k/n is the ratio of those counts. Hamming distance is the number of different bit positions between two equal-length words. With minimum distance three, the sets reachable by one flip from different valid words do not overlap. A nearest decoder can correct one error.'],
       ['Give each position a unique check signature', 'In Hamming(7,4), parity occupies positions 1, 2 and 4. Each parity check covers positions whose binary index contains that power of two. The syndrome is the three-bit result of recomputing these checks. For one flip, the syndrome read as a binary number gives the corrupted position.'],
@@ -80,6 +92,7 @@ export const coding = [
     intuition: 'A series of adjacent symbols carries clues about an earlier bit. The receiver can use those clues together.',
     illustration: true,
     figureAfter: 'Draw which states can follow each other',
+    conceptFigures: { 'Count disagreements as each candidate history grows': 'survivors', 'Draw which states can follow each other': 'one-bit-memory' },
     concepts: [
       ['Draw which states can follow each other', 'A convolutional code emits check bits that depend on recent input. The state holds the remembered bits. For a one-bit memory, take input u and previous bit v, emit (u, u XOR v), then store u. A trellis draws the two states at each time step and connects legal transitions with their output pairs. The nominal rate is one input bit per two output bits.'],
       ['Count disagreements as each candidate history grows', 'A Viterbi decoder searches for the most likely state path for a suitable channel model. With independent hard-decision errors of equal probability below one half, use Hamming distance as the branch cost. A soft metric instead uses graded reliability before hard decisions. Two paths that meet the same state share all future possibilities, so keep a lowest-cost survivor per state.'],
@@ -99,6 +112,9 @@ export const coding = [
     minutes: 14,
     prerequisites: ['convolutional-and-viterbi', 'entropy-and-information'],
     intuition: 'A burst can damage a run of bits while a weak link can make every decision uncertain. Different code structures organise the redundancy in different ways.',
+    illustration: true,
+    figureAfter: 'Reed–Solomon counts symbols',
+    conceptFigures: { 'Low-density parity-check codes use sparse constraints': 'belief-graph', 'Polar codes choose reliable positions': 'polar-split' },
     concepts: [
       ['Reed–Solomon counts symbols', 'A Reed–Solomon (RS) block code represents data using symbols from a finite field, a set with arithmetic that stays within the set. In a conventional (n,k) RS code, distance is n−k+1 in symbols. With no erasures it can correct up to floor((n−k)/2) unknown symbol errors. An erasure marks a known unreliable location. Two bit errors in one byte can be one symbol error when the symbols are bytes.'],
       ['Low-density parity-check codes use sparse constraints', 'A low-density parity-check (LDPC) code uses a parity-check matrix with relatively few nonzero entries. Draw the nonzero entries as connections between bits and checks. An iterative decoder can exchange graded beliefs across those connections and stop on satisfying the constraints or reaching an iteration limit. Satisfying checks alone does not establish that the original word was recovered.'],
@@ -118,6 +134,9 @@ export const coding = [
     minutes: 15,
     prerequisites: ['modern-code-families', 'link-chain'],
     intuition: 'A short disturbance knocks out two adjacent transmitted bits. Decide where those faults land when the receiver puts records back in order.',
+    illustration: true,
+    figureAfter: 'Spread a burst across words',
+    conceptFigures: { 'Trade extra bits for a second chance': 'one-retry', 'State the independence assumption': 'shared-faults' },
     concepts: [
       ['Spread a burst across words', 'An interleaver sends bits in a new order so a short burst can land in several codewords. The receiver restores the original order before decoding. Two adjacent errors on the channel can then become one error in each of two words. Interleaving adds neither check bits nor correction ability within a word. It adds storage and usually delay.'],
       ['Trade extra bits for a second chance', 'Forward error correction (FEC) lets the receiver use transmitted redundancy without asking for another copy. Automatic repeat request (ARQ) uses a feedback decision, such as an acknowledgement, to determine whether another attempt is needed. Hybrid ARQ combines coding with retry and can send further redundancy. A long delay, absent return path or correlated outages can change the choice.'],

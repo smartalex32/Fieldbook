@@ -10,6 +10,10 @@ export const modulation = [
     minutes: 5,
     prerequisites: ['noise-and-bandwidth'],
     relevance: 'Recall that a receiver reads a band of frequencies. After the coordinate reading, compare two waveforms that use the same channel differently.',
+    intuition: 'You can signal with a torch by making it brighter, by blinking faster, or by blinking out of step with a partner. The light is always there. The message is in how you change it.',
+    illustration: true,
+    figureAfter: 'Start from a repeat',
+    conceptFigures: { 'Agree on the available choices': 'symbol-slots' },
     concepts: [
       ['Start from a repeat', 'Picture a whistle held at a steady note. A repeating reference wave used to carry information is called a carrier. The sender can change its size, speed up the repeats, or shift where the wave is in a cycle. Modulation is the act of making those changes in response to a message.'],
       ['Agree on the available choices', 'A gauge can use a continuously changing wave to track a reading or choose distinct patterns to represent bits. A symbol is one of those agreed choices sent during a slot. The receiver uses what is left of the signal to decide which symbol was sent. The unit compares those choices and then checks when decisions fail.'],
@@ -22,7 +26,10 @@ export const modulation = [
     summary: 'Connect phase and amplitude with horizontal and vertical signal coordinates.',
     minutes: 6,
     prerequisites: ['changing-a-carrier'],
+    intuition: 'To tell someone where a tree is, you can say “5 metres away, to the north-east” or “4 metres east and 3 metres north”. Both describe one place. I and Q are the second way of describing a wave.',
     illustration: true,
+    figureAfter: 'Two coordinates describe one point',
+    conceptFigures: { 'A place in the cycle': 'quarter-cycle', 'Use two measurements to keep both coordinates': 'add-two-waves' },
     concepts: [
       ['A place in the cycle', 'Phase is a place within a repeat relative to a reference. A complete turn is 360 degrees, or 2π radians. A cosine starts at its positive peak. A sine starts at zero and rises. Their corresponding peaks sit a quarter-cycle apart.'],
       ['Two coordinates describe one point', 'In-phase and quadrature coordinates (I and Q) are weights on two carrier references a quarter-cycle apart. The course uses a cosine for I and a negative sine for Q. A transmitter adds both weighted references. A point in the I/Q plane represents both size and phase. Normalised coordinates express relative amplitude on a common scale.'],
@@ -37,6 +44,9 @@ export const modulation = [
     minutes: 13,
     prerequisites: ['changing-a-carrier', 'carrier-and-iq'],
     intuition: 'Three transmitters send a smooth test tone. Each changes a different property of the same carrier.',
+    illustration: true,
+    figureAfter: 'Amplitude modulation changes the envelope',
+    conceptFigures: { 'Frequency modulation changes the pace': 'message-lines', 'Phase modulation changes position directly': 'phase-or-frequency' },
     concepts: [
       ['Amplitude modulation changes the envelope', 'Amplitude modulation (AM) varies the carrier amplitude with the message. The envelope traces the magnitude of that slowly varying amplitude. A full-carrier AM signal carrying a single frequency f_m has a line at carrier $f_c$ and sidebands at $f_c$ ± f_m, all in hertz. A simple envelope detector assumes the signed amplitude stays non-negative. Overmodulation breaks that assumption.'],
       ['Frequency modulation changes the pace', 'Frequency modulation (FM) makes instantaneous frequency, the rate at which phase accumulates, follow the message. Peak frequency deviation Δf is the farthest frequency displacement from $f_c$, in hertz. For a sinusoidal message, Carson’s rule estimates the effective FM bandwidth as about 2(Δf + f_m). More sidebands exist outside that estimate.'],
@@ -62,6 +72,9 @@ export const modulation = [
     minutes: 13,
     prerequisites: ['analog-modulation', 'bandwidth-and-capacity'],
     intuition: 'The gauge sends a short known bit pattern while the gateway learns what a zero and a one look like.',
+    illustration: true,
+    figureAfter: 'Change one property at a time',
+    conceptFigures: { 'Separate bit rate from symbol rate': 'bits-per-symbol', 'Relate choices to receiver evidence': 'evidence-per-scheme' },
     concepts: [
       ['Change one property at a time', 'Amplitude-shift keying (ASK) assigns discrete amplitudes to labels. On–off keying is an ASK case with one amplitude zero. Frequency-shift keying (FSK) chooses among discrete frequencies. Continuous-phase FSK changes frequency without an angle jump at the transition. Phase-shift keying (PSK) chooses among discrete phase positions. Binary phase-shift keying (BPSK) uses two positions a half-turn apart.'],
       ['Separate bit rate from symbol rate', 'A symbol is one waveform choice during each symbol period $T_s$ in seconds. The symbol rate $R_s$ = 1/$T_s$ is in symbols per second. For an M-point alphabet with a fixed binary label and M a power of two, the transmitted label bit rate is $R_b$ = $R_s$ log₂(M), before accounting for overhead or code rate.'],
@@ -87,6 +100,7 @@ export const modulation = [
     intuition: 'A receiver compares a measured point with the allowed points. If two allowed points are close, a small amount of noise can move the reading across the boundary between them.',
     illustration: true,
     figureAfter: 'Place symbols in the plane',
+    conceptFigures: { 'Normalise before comparing': 'same-energy', 'Decide by distance': 'gray-neighbours' },
     concepts: [
       ['Place symbols in the plane', 'A constellation is the set of allowed in-phase and quadrature coordinate pairs. Binary phase-shift keying (BPSK) uses two opposite points. Quadrature phase-shift keying (QPSK) uses four points at quarter-turn intervals. Quadrature amplitude modulation (QAM) changes both carrier coordinates. Square 16-QAM has four levels on each axis for sixteen points.'],
       ['Normalise before comparing', 'For equal-length orthogonal basis waveforms, coordinate squares add to symbol energy up to a common scale. Normalise so average symbol energy $E_s$ is one in relative energy units. Then BPSK points are ±1, QPSK coordinates are ±1/√2 on each axis, and square 16-QAM levels are ±1 and ±3 divided by √10. The division follows from the unscaled mean square of 5 on each axis.'],
@@ -109,6 +123,10 @@ export const modulation = [
     summary: 'Follow clocked readings, a delayed copy and one aligned pulse comparison before reading the eye.',
     minutes: 6,
     prerequisites: ['constellations'],
+    intuition: 'Clap in a large hall and the echo of one clap can land on the next. If you clap slowly the echo fades in between. If you clap fast, each clap is mixed with the one before.',
+    illustration: true,
+    figureAfter: 'A symbol clock divides the trace',
+    conceptFigures: { 'Add the delayed pulse where it arrives': 'echo-on-centre', 'Compare the waveform with a reference': 'multiply-and-add' },
     concepts: [
       ['A symbol clock divides the trace', 'The transmitter places its symbols a fixed period apart. The receiver takes readings on its own clock. The sample phase says where inside a symbol period the receiver reads. Waveform samples can be taken more often than symbol decisions. A delay of one symbol moves a pulse centre to the next nominal decision instant.'],
       ['Add the delayed pulse where it arrives', 'A simple channel copies a scaled version of the original signal one symbol later. At any reading time, the receiver sees the original value plus the delayed value multiplied by the echo gain. Even if the original pulses cross zero at neighbouring centres, the delayed pulse can land directly on a centre.'],
@@ -123,6 +141,9 @@ export const modulation = [
     minutes: 15,
     prerequisites: ['reading-a-sampled-pulse'],
     intuition: 'The sender chooses the same symbol twice, but the receiver reads a higher value after some preceding bits and a lower one after others. Check what time the receiver measures it.',
+    illustration: true,
+    figureAfter: 'Read the opening',
+    conceptFigures: { 'Make overlap harmless at the decision time': 'nyquist-pulses', 'Trade bandwidth for pulse behaviour': 'rolloff-and-band' },
     concepts: [
       ['Make overlap harmless at the decision time', 'Pulse shaping replaces abrupt symbol steps with weighted pulses to control spectrum. The combined transmit, channel and receive response decides what reaches the detector. Intersymbol interference (ISI) is energy from other symbols appearing at the selected decision time. A normalised Nyquist pulse equals one at its own centre and zero at all other integer symbol offsets. Pulses can overlap between decisions.'],
       ['Trade bandwidth for pulse behaviour', 'The raised-cosine response is a zero-ISI example. The roll-off α runs from 0 to 1. For complex linear modulation translated to a real carrier, its ideal positive-frequency passband span is B = (1 + α)$R_s$ Hz with $R_s$ in symbols/s. The corresponding real low-pass one-sided width is half that span. Splitting the response into matched root-raised-cosine filters at sender and receiver produces the combined response for a flat channel. A filter is matched when it correlates with the expected pulse to maximise decision SNR in white noise.'],
@@ -144,6 +165,9 @@ export const modulation = [
     minutes: 15,
     prerequisites: ['constellations', 'pulse-shaping-and-eyes'],
     intuition: 'Two receiver tests claim the same error ratio. Look at what each counted before accepting the comparison.',
+    illustration: true,
+    figureAfter: 'Read counts as finite evidence',
+    conceptFigures: { 'Keep denominators distinct': 'bits-and-symbols', 'Use a reference with explicit assumptions': 'error-tail' },
     concepts: [
       ['Keep denominators distinct', 'Bit error ratio (BER) divides wrong bits by compared bits. Symbol error ratio (SER) divides wrong symbols by compared symbols. If 3 of 100 four-bit symbols are wrong and their decisions change 1, 1 and 2 bits, SER is 3/100 and BER is 4/400. Report the measured boundary, such as before or after error correction.'],
       ['Use a reference with explicit assumptions', 'For equally likely coherent binary phase-shift keying (BPSK) in additive white Gaussian noise with perfect timing and one bit per symbol, the theoretical error probability is $P_b$ = $Q_\\mathrm{G}$(√(2E_b/N₀)). Here $P_b$ is dimensionless, $E_b$ is energy per bit in joules, N₀ is one-sided noise density in W/Hz and $Q_\\mathrm{G}$ is the unit normal upper-tail probability. Noise on the decision axis has variance N₀/2 in energy units.'],

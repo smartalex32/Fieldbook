@@ -9,6 +9,10 @@ export const receivers = [
     minutes: 5,
     prerequisites: ['pulse-shaping-and-eyes'],
     relevance: 'Bring the timing marker from the eye experiment. The first receiver calculation uses a known pattern to find where that marker belongs.',
+    intuition: 'You join a song halfway through. First you recognise a line you know. Then you pick up the beat, and then the key. Only after that can you sing along.',
+    illustration: true,
+    figureAfter: 'Look for an agreed pattern',
+    conceptFigures: { 'Different offsets leave different clues': 'three-offsets' },
     concepts: [
       ['Look for an agreed pattern', 'A receiver might start listening in the middle of a transmission. A preamble is a known pattern near the start, placed so the receiver can search for it. The pattern can give a starting time for interpreting later symbol choices.'],
       ['Different offsets leave different clues', 'The receiver’s clock and carrier may drift. Timing determines where to take a reading within a symbol. Carrier alignment determines how to read the two wave coordinates. A delayed copy from a second path can alter the samples even after finding both. The next lessons use known comparisons to separate these effects.'],
@@ -21,7 +25,10 @@ export const receivers = [
     summary: 'Describe a path as weighted delayed copies and recognise a match by an aligned sum.',
     minutes: 6,
     prerequisites: ['finding-the-symbols', 'reading-a-sampled-pulse'],
+    intuition: 'Lay a tracing of a pattern over a page and slide it along. At most places the lines miss each other. At one place they all fall together, and you know you have found it.',
     illustration: true,
+    figureAfter: 'Use agreement as a score',
+    conceptFigures: { 'A lag is a shift on the sample grid': 'direct-plus-echo' },
     concepts: [
       ['A lag is a shift on the sample grid', 'A lag of one sample compares positions one clock step apart. A channel tap is a weight attached to one delay. A direct tap and a later tap describe a received trace made by adding a copy of the original and a delayed, scaled copy.'],
       ['Use agreement as a score', 'For real sample patterns, a dot product multiplies corresponding entries and adds the products. Correlation tries this comparison at different lags. When matching signs line up, products contribute positively. Some patterns also align well at another lag, so a peak needs context. Complex samples use a conjugate, which reverses the sign of the quadrature coordinate before forming the product.'],
@@ -35,6 +42,9 @@ export const receivers = [
     minutes: 14,
     prerequisites: ['finding-the-symbols', 'delay-and-correlation', 'carrier-and-iq'],
     intuition: 'A preamble match has moved by one sample, while the constellation turns between repeated pilots. Treat them as two measurements.',
+    illustration: true,
+    figureAfter: 'Search, then refine timing',
+    conceptFigures: { 'Read carrier offset as phase drift': 'phase-drift', 'Allocate known references': 'hidden-turns' },
     concepts: [
       ['Search, then refine timing', 'Slide the known opening pattern, or preamble, across the received samples. At each start position, multiply the paired values and add them. A strong match gives a first estimate of the report’s start. Symbol timing recovery then keeps decisions near the useful opening when the sample clock drifts. Early and late readings around an expected feature can tell which direction to adjust. A periodic pattern or strong echo can produce a plausible peak at another lag.'],
       ['Read carrier offset as phase drift', 'A fixed carrier phase offset rotates each complex symbol by the same angle. A residual carrier frequency offset makes that angle change steadily. For known equal reference symbols separated by Δt seconds, an unwrapped phase change Δφ in radians implies frequency offset Δf = Δφ/(2πΔt) in hertz. With only a principal phase measurement, offsets separated by 1/Δt agree.'],
@@ -56,6 +66,7 @@ export const receivers = [
     intuition: 'The gateway sees a main path and a reflected copy. The trace changes as the water surface and path geometry change.',
     illustration: true,
     figureAfter: 'A delayed copy can strengthen or cancel a tone',
+    conceptFigures: { 'Motion changes phase through time': 'moving-receiver', 'Use a known reference to estimate the channel': 'undo-the-channel' },
     concepts: [
       ['A delayed copy can strengthen or cancel a tone', 'Multipath means that copies of the same waveform reach the receiver by different paths. Relative delays change how copies add across frequency. Fading is variation of received gain, for example as path phases change. A channel is frequency-selective when different frequencies in the signal band see materially different gains.'],
       ['Motion changes phase through time', 'Doppler shift is a frequency change due to changing path length. For a single path with small approach speed v in m/s and wavelength λ in metres, the shift is approximately v/λ hertz. Different paths can have different Doppler shifts, producing Doppler spread. Measurements separated by enough time or frequency can then see substantially different channel gains.'],

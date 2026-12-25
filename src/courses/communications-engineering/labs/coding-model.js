@@ -40,3 +40,44 @@ export function burstTrial({ startBit, burstLength, interleaved }) {
   });
   return { transmitted, received, results };
 }
+
+/** Remainder of a word divided by a binary generator, as bits. Both are arrays with the highest power first. */
+export function crcRemainder(word, generator = [1, 0, 1, 1]) {
+  const rest = [...word];
+  for (let at = 0; at + generator.length <= rest.length; at++) {
+    if (rest[at]) generator.forEach((bit, k) => { rest[at + k] ^= bit; });
+  }
+  return rest.slice(1 - generator.length);
+}
+
+/** Adds the check bits that make the remainder zero. */
+export const crcEncode = data => [...data, ...crcRemainder([...data, 0, 0, 0])];
+
+/** One step of the course encoder. It remembers one bit and emits two. */
+export const trellisOutput = (state, input) => [input, input ^ state];
+
+export function convolve(data) {
+  let state = 0;
+  return data.map(input => { const pair = trellisOutput(state, input); state = input; return pair; });
+}
+
+/** Viterbi decoder that starts in state 0 and ends in state 0. Costs count disagreeing bits. */
+export function viterbi(received) {
+  let costs = [0, Infinity];
+  const steps = received.map(pair => {
+    const branches = [0, 1].flatMap(from => [0, 1].map(input => {
+      const output = trellisOutput(from, input);
+      const added = Number(output[0] !== pair[0]) + Number(output[1] !== pair[1]);
+      return { from, to: input, output, added, total: costs[from] + added };
+    }));
+    const kept = [0, 1].map(to => branches.filter(branch => branch.to === to).reduce((best, next) => next.total < best.total ? next : best));
+    const tied = [0, 1].map(to => { const [a, b] = branches.filter(branch => branch.to === to); return Number.isFinite(a.total) && a.total === b.total; });
+    costs = kept.map(branch => branch.total);
+    return { branches, kept, tied, costs };
+  });
+  const path = [];
+  for (let k = steps.length - 1, state = 0; k >= 0; k--) { const branch = steps[k].kept[state]; path.unshift(branch); state = branch.from; }
+  // Every tie along the winning path offers another message with the same cost.
+  const unique = path.every((branch, k) => !steps[k].tied[branch.to]);
+  return { steps, path, data: path.map(branch => branch.to), cost: costs[0], unique };
+}

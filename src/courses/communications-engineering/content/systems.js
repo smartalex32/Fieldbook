@@ -9,6 +9,10 @@ export const systems = [
     minutes: 5,
     prerequisites: ['mimo-and-adaptation'],
     relevance: 'Bring the power, error and delay budgets together. The project uses the same evidence to decide whether a report can meet its deadline.',
+    intuition: 'A letter that arrives after the party is no use as an invitation, however neat the handwriting. Judge a link by what arrives in time, and only then by its speed.',
+    illustration: true,
+    figureAfter: 'Start with the report that arrives',
+    conceptFigures: { 'Choose what to measure in each environment': 'four-routes' },
     concepts: [
       ['Start with the report that arrives', 'A monitoring team needs a usable reading by a deadline. Fast symbols help only if the whole report is decoded while it is still useful. Goodput measures delivered useful bits per time. Availability describes the fraction of the relevant time or conditions during which service meets its requirement.'],
       ['Choose what to measure in each environment', 'The choice of a shared local radio, cellular service, a satellite relay or fibre changes delay, energy and which parts are under the team’s control. The following lessons compare the physical design decisions and collect evidence for a watershed field trial.'],
@@ -23,6 +27,8 @@ export const systems = [
     prerequisites: ['choosing-a-link', 'timing-and-carrier'],
     intuition: 'A packet decoder stops finding reports when the input level increases. Inspect the sampled signal before changing the bit mapping.',
     illustration: true,
+    figureAfter: 'Separate hardware and digital stages',
+    conceptFigures: { 'Keep bandwidth and headroom visible': 'flat-tops', 'Find the stage where the signal first looks wrong': 'two-tones-one-set' },
     concepts: [
       ['Separate hardware and digital stages', 'A software-defined radio (SDR) implements some radio functions in software using sampled signals. Hardware still sets the input band, analogue gain, converter range and sampling clock. A digital chain can filter, translate, reduce the sample rate after suitable filtering, synchronise and decode. Keep the capture configuration with the sample file.'],
       ['Keep bandwidth and headroom visible', 'An analogue anti-alias filter limits what reaches the sampler. Aliasing makes frequency components indistinguishable when sampled. Clipping occurs when input exceeds converter range. Receiver software can change later filtering or gain, but lost information from clipping or aliasing cannot generally be recovered from the same samples.'],
@@ -44,6 +50,9 @@ export const systems = [
     minutes: 14,
     prerequisites: ['software-defined-radio', 'ofdm-guard-and-overhead'],
     intuition: 'The gateway has a cellular modem and a nearby local access point. Both share radio resources, but their allocation and congestion differ.',
+    illustration: true,
+    figureAfter: 'A cellular scheduler allocates a grid',
+    conceptFigures: { 'Local users share airtime': 'taking-turns', 'Compare use conditions': 'peak-and-delivered' },
     concepts: [
       ['A cellular scheduler allocates a grid', 'In 5G New Radio (NR), the physical channel can be described by a grid of time intervals and subcarriers. Assignment of part of that grid, reference signals, quality feedback and code selection influence delivered rate. In the pinned Release 18 specification, the uplink and downlink shared transport channels (UL-SCH and DL-SCH) use low-density parity-check (LDPC) coding. Downlink control information (DCI) uses polar coding. Check the specific channel and version before generalising.'],
       ['Local users share airtime', 'A Wi-Fi link operates in a wireless local area network (WLAN). The high-efficiency PHY introduced in the 802.11ax-2021 amendment and incorporated into IEEE Std 802.11-2024 provides an example of orthogonal frequency-division multiple access (OFDMA), in which a transmission can assign different tone groups to different users. Access to the shared medium and scheduling inside an allocated transmission affect latency and throughput.'],
@@ -63,6 +72,9 @@ export const systems = [
     minutes: 14,
     prerequisites: ['thermal-noise-and-budget', 'cellular-and-wifi'],
     intuition: 'A remote station can reach a satellite relay. A permanent site can instead share a fibre with nearby instruments.',
+    illustration: true,
+    figureAfter: 'Count the path travelled by a report',
+    conceptFigures: { 'Separate optical carrier power from line rate': 'fibre-ledger', 'Check what the published line rate measures': 'pulses-spread' },
     concepts: [
       ['Count the path travelled by a report', 'Satellite free-space loss depends on range and carrier frequency, with extra losses for atmosphere, pointing and implementation. Propagation time is path length divided by wave speed. A relay may add an uplink and a downlink and the reverse acknowledgement repeats the path. Consult the channel and coding profile for expected tolerances.'],
       ['Separate optical carrier power from line rate', 'An optical link maps data onto a light carrier. In a simple fibre power ledger, subtract fibre attenuation, connectors and splitter loss from launched optical power. Loss from a passive splitter comes from dividing power across branches, plus excess loss. Dispersion spreads pulses in time and needs a separate check. Wavelength multiplexing can share the fibre among optical carriers.'],
@@ -82,6 +94,9 @@ export const systems = [
     minutes: 14,
     prerequisites: ['satellite-and-optical', 'interleaving-and-retries'],
     intuition: 'Battery service is a long hike. Count transmitter, listening and failed delivery costs before choosing the station’s reporting policy.',
+    illustration: true,
+    figureAfter: 'Start with usefulness and energy',
+    conceptFigures: { 'Choose whether to confirm': 'confirm-or-not', 'Keep a link profile and a waveform distinct': 'shorter-rests' },
     concepts: [
       ['Start with usefulness and energy', 'Telemetry sends measurements from a site to a collector. In an Internet of Things (IoT) system, a gateway may aggregate measurements from battery-operated endpoints. The station pays separate energy for sensing, wake-up, transmit, receive windows and sleep. Transmit energy is supply power in watts multiplied by airtime in seconds, giving joules. It can exceed radiated energy by a large factor.'],
       ['Choose whether to confirm', 'A confirmed report waits for a return message and may retry. An unconfirmed report uses less receive time, but needs another way to measure delivery over the test. Record payload size and timestamps and distinguish missing data from measurements that arrive too late.'],
@@ -101,6 +116,9 @@ export const systems = [
     minutes: 16,
     prerequisites: ['telemetry-and-iot', 'measuring-error', 'mimo-and-adaptation'],
     intuition: 'A synthetic link passes the clear-day run. The watershed team also needs credible performance through seasonal changes.',
+    illustration: true,
+    figureAfter: 'Interpret zero observed errors',
+    conceptFigures: { 'Define success before seeing measurements': 'count-on-time', 'Check implementation and use separately': 'two-questions' },
     concepts: [
       ['Define success before seeing measurements', 'Give the delivered report its own requirement. A link can meet a receiver-level target for bit errors while still missing the deadline for a complete report. Goodput counts useful delivered bits over elapsed time. Outage is a period in which a stated service threshold is not met. Keep attempt count, report count, deadline, energy and omitted conditions with every result.'],
       ['Check implementation and use separately', 'Verification tests the model implementation against independent quantities such as doubled free-space distance or analytic error rates. Validation asks whether the model represents the intended environment, using independent measured evidence. Use known fixtures for verification and a separate field sample for validation.'],

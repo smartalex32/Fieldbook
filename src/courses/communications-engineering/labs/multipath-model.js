@@ -33,3 +33,10 @@ export function multipathTrial({ delaySamples, echoGain, prefixSamples, guard = 
   const maxResidual = Math.max(...residual.map(Math.abs));
   return { received, circular, residual, actualTones, referenceTones, maxResidual, usefulFraction: toneCount / (toneCount + prefixSamples) };
 }
+
+/** Direct path plus one echo at one tone. Angles are in degrees, and a later echo turns clockwise. */
+export function toneGain({ tone, delaySamples, echoGain }) {
+  const degrees = -360 * tone * delaySamples / toneCount;
+  const angle = degrees * Math.PI / 180;
+  return { degrees, size: Math.hypot(1 + echoGain * Math.cos(angle), echoGain * Math.sin(angle)) };
+}

@@ -10,6 +10,10 @@ export const sharing = [
     minutes: 5,
     prerequisites: ['channel-estimation-and-equalisation'],
     relevance: 'Bring the difference between a main path and a delayed path. The parallel-tone lesson uses that distinction when sizing a guard interval.',
+    intuition: 'Two conversations can share one house. People can take turns, or one pair can whisper while the other talks, or each pair can use its own room. Each way needs everyone to keep to it.',
+    illustration: true,
+    figureAfter: 'Take turns or use separate tones',
+    conceptFigures: { 'Distinguish patterns and paths': 'planned-separation' },
     concepts: [
       ['Take turns or use separate tones', 'Several gauges can take turns using a gateway. Nearby links could also use different ranges of frequencies. Multiplexing means placing several streams on shared equipment or a shared medium in a way that lets a receiver separate them.'],
       ['Distinguish patterns and paths', 'Some schemes give signals distinctive patterns or use several antenna views. A planned separation works only as well as the receiver can distinguish the arrivals. This unit examines which resource is shared, how delayed paths affect it, and what to do when one separation method is unreliable.'],
@@ -24,6 +28,8 @@ export const sharing = [
     prerequisites: ['sharing-time-frequency-space', 'delay-and-correlation'],
     intuition: 'Two watershed stations must share one receiver, while the gateway also needs to carry their reports over fibre.',
     illustration: true,
+    figureAfter: 'Separate slots, bands or wavelengths',
+    conceptFigures: { 'Use a known chip pattern': 'two-patterns', 'Check what the wider signal costs': 'spread-and-collect' },
     concepts: [
       ['Separate slots, bands or wavelengths', 'Time-division multiplexing maps streams to different time slots. Frequency-division multiplexing uses separate frequency bands with enough separation for the filters. In optical fibre, wavelength-division multiplexing separates light carriers by wavelength. When multiple users are assigned resources, the shared-access design also needs rules for who uses which resource and when.'],
       ['Use a known chip pattern', 'Direct-sequence spread spectrum multiplies a data symbol by a faster sequence of signed chips, the individual components of the spreading pattern. At the receiver, correlation with the known sequence reinforces the desired pattern. Code-division multiple access (CDMA) separates users by patterns. Relative timing, channel distortion and a strong near user can prevent clean separation.'],
@@ -42,6 +48,10 @@ export const sharing = [
     summary: 'Explain how separate tone weights can describe one finite sample block.',
     minutes: 6,
     prerequisites: ['multiplexing-and-spreading'],
+    intuition: 'Push a swing in time with it and it goes higher. Push at a different steady pace and your pushes help as often as they hinder. After a whole number of rounds the effect is nothing.',
+    illustration: true,
+    figureAfter: 'Count turns across the same window',
+    conceptFigures: { 'Change coordinates on a block': 'block-from-tones' },
     concepts: [
       ['Count turns across the same window', 'Two tones are orthogonal over a window when comparing one with the other gives a zero sum or integral. Complex tones separated by a whole turn over that window give this cancellation. Shifting frequency by a fraction of a turn disrupts it.'],
       ['Change coordinates on a block', 'The discrete Fourier transform (DFT) compares a block with evenly spaced complex tones. Its inverse adds those tones back with their weights to reconstruct the samples. The fast Fourier transform (FFT) computes the same DFT using fewer operations when implementations exploit its structure. In this unit the transform is a way to put symbols onto tones and recover the individual weights.'],
@@ -58,6 +68,7 @@ export const sharing = [
     intuition: 'The gateway wants to read many slow tones separately even though a delayed copy mixes one block into another.',
     illustration: true,
     figureAfter: 'Use the tail as a guard',
+    conceptFigures: { 'Parallelise using a common window': 'overlapping-tones', 'Count what remains for data': 'guard-against-echo' },
     concepts: [
       ['Parallelise using a common window', 'Orthogonal frequency-division multiplexing (OFDM) places distinct modulation symbols on overlapping orthogonal subcarriers in one block. With useful duration $T_u$ in seconds, subcarrier spacing Δf = 1/$T_u$ in hertz. The receiver projects across that window. Carrier offset or rapid variation within the block can leak energy between subcarriers.'],
       ['Use the tail as a guard', 'A cyclic prefix (CP) adds a copy of the last samples before the useful block. If those samples are A, B, C, and D, a two-sample prefix makes C, D, A, B, C, D. With correct timing and a fixed discrete channel whose last tap delay is no more than the prefix length, the retained window sees circular convolution, where shifts wrap inside the block. Each tone then keeps its identity and gets a single complex gain. Tone division compensates known nonzero gains. A shorter prefix can admit an earlier block. A long enough silent guard can keep that block out but still omit the circular copy of the current block’s tail.'],
@@ -81,6 +92,9 @@ export const sharing = [
     minutes: 16,
     prerequisites: ['ofdm-guard-and-overhead', 'modern-code-families'],
     intuition: 'A second antenna sometimes increases reliable throughput and sometimes helps the same report arrive. Check which evidence the channel provides.',
+    illustration: true,
+    figureAfter: 'Multiple views can separate streams',
+    conceptFigures: { 'Redundant views can increase reliability': 'second-chance', 'Multiple views can separate streams': 'crossing-lines' },
     concepts: [
       ['Multiple views can separate streams', 'Multiple-input multiple-output (MIMO) uses multiple transmit and receive antennas. In a narrow band let each receive coordinate equal a weighted sum of transmitted coordinates. Stack the weights as rows of a channel matrix. Rank counts independent combinations. Spatial multiplexing sends different symbols on separable paths. Near-dependent rows make a two-stream decision sensitive to noise.'],
       ['Redundant views can increase reliability', 'Diversity sends or receives evidence of the same information through distinct paths, times or frequencies. If two branch outages each have probability p and are independent, losing both has probability p². Common shadowing can correlate the faults and reduce this benefit. A diversity decision also needs a rule for selecting or combining branches.'],

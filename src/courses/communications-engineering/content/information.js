@@ -10,6 +10,10 @@ export const information = [
     minutes: 5,
     prerequisites: ['link-chain'],
     relevance: 'Bring the distinction between a field in the report and the signal that carries it. A later calculation asks how much uncertainty that field represents.',
+    intuition: 'A friend who says “the sun rose today” has told you nothing new. A friend who says “the bridge is closed” has. The length of the sentence is not what makes the difference.',
+    illustration: true,
+    figureAfter: 'An expected reading carries little surprise',
+    conceptFigures: { 'The path sets another limit': 'short-and-long-names' },
     concepts: [
       ['An expected reading carries little surprise', 'A river station typically reports that the water level stayed nearly the same. The rare jump tells the gateway more about what happened. An encoding can use a short description for a familiar reading and reserve longer descriptions for uncommon ones.'],
       ['The path sets another limit', 'Even a well-chosen description must travel as a physical signal. The link has finite space in frequency and noise makes nearby signal choices hard to distinguish. The unit will put separate bounds on description length and reliable transmission rate.'],
@@ -22,6 +26,10 @@ export const information = [
     summary: 'Use selected rows and totals to read chances and interpret a base-two logarithm.',
     minutes: 6,
     prerequisites: ['uncertainty-before-encoding'],
+    intuition: 'Guess a number from 1 to 8 with yes-or-no questions. Each good question halves the choices, so three are enough. Counting halvings is all that a base-two logarithm does.',
+    illustration: true,
+    figureAfter: 'Separate the whole table from one row',
+    conceptFigures: { 'Use weights and binary scales': 'halving-adds-one' },
     concepts: [
       ['Separate the whole table from one row', 'A probability is a fraction of all comparable outcomes. A joint probability describes two outcomes together, such as a rise sent and a rise received. A conditional probability uses a smaller reference set. To find the chance of a rise received given a rise sent, divide the matching cell by the total of the rise-sent row.'],
       ['Use weights and binary scales', 'A weighted average multiplies each possible value by its probability and adds the products. Base-two logarithms tell how many doublings make a ratio. Halving a probability adds one to the negative base-two logarithm, which is a way to measure surprise in bits.'],
@@ -38,6 +46,7 @@ export const information = [
     intuition: 'A station can make an unusually large change short to flag, but usually spends its bits reporting repeat conditions.',
     illustration: true,
     figureAfter: 'Read uncertainty before and after an observation',
+    conceptFigures: { 'Average how surprising each reading is': 'average-surprise', 'Compress common descriptions': 'prefix-tree' },
     concepts: [
       ['Average how surprising each reading is', 'The self-information of an outcome of probability p is −log₂(p) bit. A probability of 1/8 gives 3 bit of surprise, even if the outcome is stored in an 8-bit field. Entropy H(X) is the expected self-information of source outcome X, found by summing −p log₂(p) for its possible outcomes. Each p is unitless, and zero-probability outcomes contribute zero by continuity.'],
       ['Read uncertainty before and after an observation', 'Conditional entropy H(X|Y) asks how uncertain the sent label X still is after you see the received label Y. If a received label is sometimes wrong, it can narrow the possibilities without settling which label was sent. Compute the entropy within each observed-Y group, then weight by the probability of that group. Mutual information I(X;Y) = H(X) − H(X|Y), in bits per joint observation, measures the uncertainty removed on average. Independent X and Y give zero mutual information. A perfectly recoverable X gives mutual information H(X).'],
@@ -58,6 +67,9 @@ export const information = [
     minutes: 15,
     prerequisites: ['entropy-and-information', 'thermal-noise-and-budget'],
     intuition: 'A higher-order waveform can assign more bits to each signal choice. Check separately whether the waveform fits and whether noise still leaves enough information.',
+    illustration: true,
+    figureAfter: 'Bound reliable information in white noise',
+    conceptFigures: { 'Count symbol slots in the ideal noiseless model': 'pulses-in-slots', 'Compare energy at a named bit boundary': 'energy-shared', 'Bound reliable information in white noise': 'levels-under-noise' },
     concepts: [
       ['Count symbol slots in the ideal noiseless model', 'For an ideal real low-pass channel of positive-frequency bandwidth B in hertz and ideal zero-overlap sampling, the Nyquist signalling limit is 2B real symbols per second. Grouping bits into M equally sized choices gives the bound 2B log₂(M) bit/s when M is a power of two. This uses a noiseless model with ideal pulses. The sampling theorem concerns reconstructing a waveform from samples and answers a separate question.'],
       ['Bound reliable information in white noise', 'Shannon’s additive white Gaussian noise (AWGN) capacity is $C=B\\log_2(1+\\gamma)$. Here capacity C is in bit/s, B is the channel bandwidth in hertz, and γ is the linear in-band signal-to-noise power ratio. The result assumes an average power constraint and ideal coding over long blocks. Finite alphabets, delays and receiver imperfections can lower the achievable rate.'],
