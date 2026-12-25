@@ -277,6 +277,8 @@ test('quarter-wave arrows and their labels stay readable at every setting', () =
           const labels = arrowLabels(arrows, names, frame);
           labels.forEach(({ text, x: cx, y: cy }, k) => {
             const box = [cx, cy, text.length * 3.8, 7];
+            const gaps = names.map(([name]) => boxClearance(box, arrows[name]));
+            assert.ok(gaps.every((gap, i) => i === k || gap >= gaps[k]), `label ${text} sits beside another arrow at ${section}, ${load}, ${frequency}, ${width}`);
             for (const [name] of names) assert.ok(boxClearance(box, arrows[name]) >= 5, `label ${text} touches an arrow at ${section}, ${load}, ${frequency}, ${width}`);
             for (const other of labels.slice(0, k)) assert.ok(Math.abs(cy - other.y) >= 16 || Math.abs(cx - other.x) >= (text.length + other.text.length) * 3.8 + 2);
           });

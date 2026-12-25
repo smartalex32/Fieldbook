@@ -35,7 +35,8 @@ export function runsInside(points, low, high) {
 const boxGap = ([x, y], box) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
 
 /**
- * Places the resistance numbers of a Smith chart beside the axis, on the side that keeps clear of what is drawn on it.
+ * Places the resistance numbers of a Smith chart beside the axis, each next to its own circle and clear of the drawn paths.
+ * No two numbers share the space between two circles. When the chart is too small for all of them, 0.2 is left out.
  * `paths` are lists of drawn points in the same units. Returns the start of each text.
  */
 export function smithLabelSpots({ x, y, r, labels, paths, size = 13, clear = 5 }) {
@@ -44,23 +45,40 @@ export function smithLabelSpots({ x, y, r, labels, paths, size = 13, clear = 5 }
     const parts = Math.max(1, Math.ceil(Math.hypot(px - qx, py - qy) / 2));
     return Array.from({ length: parts }, (_, i) => [px + (qx - px) * i / parts, py + (qy - py) * i / parts]);
   }));
-  const taken = [];
-  return labels.map(value => {
+  // Where the circle for one resistance crosses the level of a label.
+  const circleAt = (value, rise) => {
+    const radius = r / (1 + value);
+    return Math.abs(rise) < radius ? x + r - radius - Math.sqrt(radius ** 2 - rise ** 2) : null;
+  };
+  const place = (value, side) => {
     const text = String(value);
     const w = text.length * size * 0.62;
-    const at = x + r * (value - 1) / (value + 1);
     let best = null;
-    for (const gap of [3, 10, 16]) {
-      for (const base of [y + 16, y - 7, y + 30, y - 21]) {
-        for (const left of [at + gap, at - gap - w]) {
-          const box = { left, right: left + w, top: base - size * 0.75, bottom: base };
-          if (taken.some(other => box.left < other.right + 4 && other.left < box.right + 4 && box.top < other.bottom + 2 && other.top < box.bottom + 2)) continue;
-          const room = Math.min(clear, ...near.map(point => boxGap(point, box)));
-          if (!best || room > best.room + 1e-9) best = { value, x: left, y: base, room, box };
-        }
-      }
+    for (const gap of [3, 7]) for (const base of [16, -7, 30, -21, 44, -35, 58, -49].map(rise => y + rise)) {
+      const middle = base - size * 0.375 - y;
+      const at = circleAt(value, middle);
+      if (at === null) continue;
+      const left = side > 0 ? at + gap : at - gap - w;
+      const box = { left, right: left + w, top: base - size * 0.75, bottom: base };
+      // A number must be nearer to its own circle than to any other.
+      if (labels.some(other => { const edge = other === value ? null : circleAt(other, middle); return edge !== null && Math.max(edge - box.right, box.left - edge) < gap + 1; })) continue;
+      const room = Math.min(clear, ...near.map(point => boxGap(point, box)));
+      if (!best || room > best.room + 1e-9) best = { value, side, x: left, y: base, room, box };
     }
-    taken.push(best.box);
     return best;
-  });
+  };
+  // Numbers sit to the right of their circles as far as possible. The first few may all move to the left instead.
+  const choose = values => {
+    let best = null;
+    for (let turned = 0; turned <= values.length; turned += 1) {
+      const spots = values.map((value, k) => place(value, k < turned ? -1 : 1));
+      const room = Math.min(...spots.map(spot => spot?.room ?? -1));
+      if (!best || room > best.room + 1e-9) best = { spots, room };
+    }
+    return best;
+  };
+  const all = choose(labels);
+  if (all.room >= 3.3) return all.spots;
+  const fewer = choose(labels.filter(value => value !== 0.2));
+  return (fewer.room > all.room ? fewer : all).spots.filter(Boolean);
 }

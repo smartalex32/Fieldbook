@@ -34,24 +34,31 @@ export function boxClearance([cx, cy, halfW, halfH], [x1, y1, x2, y2]) {
   return least;
 }
 
-const steps = [16, 22, 30, 40, 52].flatMap(r => Array.from({ length: 16 }, (_, k) => [r * Math.cos(k * Math.PI / 8), r * Math.sin(k * Math.PI / 8)]));
+const turns = Array.from({ length: 24 }, (_, k) => [Math.cos(k * Math.PI / 12), Math.sin(k * Math.PI / 12)]);
 
-/** Centre of a label for each named arrow, near its middle and clear of every arrow and of the other labels. */
+/**
+ * Centre of a label for each named arrow, clear of every arrow and of the other labels, and nearest to the arrow it names.
+ * The outer side of the arrow's middle comes first and the ends come last.
+ */
 export function arrowLabels(arrows, names, [left, top, right, bottom]) {
+  const centre = [0, 1].map(k => names.reduce((sum, [name]) => sum + (arrows[name][k] + arrows[name][k + 2]) / 2, 0) / names.length);
   const placed = [];
   return names.map(([name, text]) => {
     const [halfW, halfH] = [text.length * 3.8, 7];
     const [x1, y1, x2, y2] = arrows[name];
-    const spots = [0.5, 0.75, 0.25, 1, 0].flatMap(t => steps.map(([dx, dy]) => [x1 + (x2 - x1) * t + dx, y1 + (y2 - y1) * t + dy, Math.hypot(dx, dy)]))
+    const outward = ([dx, dy]) => dx * ((x1 + x2) / 2 - centre[0]) + dy * ((y1 + y2) / 2 - centre[1]) >= 0;
+    const spots = [0.5, 0.35, 0.65, 0.2, 0.8, 0, 1].flatMap(t => [true, false].flatMap(outer => [14, 18, 23, 30, 40].flatMap(r => turns.filter(turn => outward(turn) === outer).map(([dx, dy]) => [x1 + (x2 - x1) * t + r * dx, y1 + (y2 - y1) * t + r * dy]))))
       .filter(([x, y]) => x - halfW >= left && x + halfW <= right && y - halfH >= top && y + halfH <= bottom)
-      .sort((a, b) => a[2] - b[2]);
-    const room = ([x, y]) => Math.min(
-      ...names.map(([other]) => boxClearance([x, y, halfW, halfH], arrows[other])),
-      ...placed.map(([px, py, pw, ph]) => Math.max(Math.abs(x - px) - halfW - pw, Math.abs(y - py) - halfH - ph)),
-    );
-    const [x, y] = spots.find(spot => room(spot) >= 7) ?? spots.reduce((best, spot) => room(spot) > room(best) ? spot : best);
-    placed.push([x, y, halfW, halfH]);
-    return { name, text, x, y };
+      .map(([x, y]) => {
+        const own = boxClearance([x, y, halfW, halfH], arrows[name]);
+        const others = Math.min(...names.filter(([other]) => other !== name).map(([other]) => boxClearance([x, y, halfW, halfH], arrows[other])));
+        const apart = Math.min(...placed.map(([px, py, pw, ph]) => Math.max(Math.abs(x - px) - halfW - pw, Math.abs(y - py) - halfH - ph)));
+        return { x, y, own, others, apart };
+      }).filter(spot => spot.own >= 5 && spot.others >= 5 && spot.apart >= 3);
+    const best = spots.find(spot => spot.own <= 14 && spot.others >= spot.own + 3)
+      ?? spots.reduce((most, spot) => !most || spot.others - spot.own > most.others - most.own + 1e-9 ? spot : most, null);
+    placed.push([best.x, best.y, halfW, halfH]);
+    return { name, text, x: best.x, y: best.y };
   });
 }
 

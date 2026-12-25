@@ -138,7 +138,7 @@ export function ArrayLab({ initialScan = 0 }) {
   const edge = (value, digits = 2) => value === null ? 'outside the view' : angle(value, digits);
   const here = relativePower(fieldAt(radians(look)), strongest);
 
-  return <Lab caption="Each arrow is the wave from one element. Its length shows how strongly that element is driven. The turn from one arrow to the next combines the difference in path and the difference in feed phase. When that turn is zero or a whole circle, the arrows line up and there is a beam. Where they curl back to their start, there is a null.">
+  return <Lab caption={`Each arrow is the wave from one element. Its length shows how strongly that element is driven. The turn from one arrow to the next combines the difference in path and the difference in feed phase. When that turn is zero or a whole circle, the arrows line up and there is a beam. Where they curl back to their start, there is a null.${element === 'dipole' ? ' The arrows leave out the pattern of each dipole, which can weaken or hide a beam.' : ''}`}>
     <StagePair>
       <PlotStage formula="In the chosen direction" status={`each arrow turns ${show(step, 0, '°')}`}><Drawing height={width => 176 + Math.min(180, (width - 34) / 1.5)} maxWidth={440} label={`${count} elements spaced ${show(spacing, 2)} wavelengths apart, seen from ${show(look, 0)} degrees. Neighbouring waves differ by ${show(step, 0)} degrees. Their sum is ${show(100 * Math.abs(middle), 0)} percent of the most possible.`}>{(width, height) => {
         const size = Math.min(180, (width - 34) / 1.5); const perWave = Math.min(56, width * 0.5 / ((count - 1) * spacing)); const gap = perWave * spacing; const y = 92; const at = n => width / 2 + gap * (n - (count - 1) / 2);

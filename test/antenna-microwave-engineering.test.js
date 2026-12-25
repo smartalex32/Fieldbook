@@ -229,6 +229,10 @@ test('Smith chart numbers keep clear of the matching paths at phone and desktop 
       const { first, second, node } = matchTrajectory({ ...load, ...design });
       const spots = smithLabelSpots({ x, y, r, labels: [0.2, 0.5, 1, 2, 5], paths: [ring(at(first[0]), 7), ring(at(node), 7), ring([x, y], 9), first.map(at), second.map(at)] });
       for (const { room, value } of spots) assert.ok(room > 3, `${JSON.stringify(load)} ${branch} covers ${value}`);
+      // Once one number stands to the right of its circle, so do the rest, so no two share a space.
+      const sides = spots.map(spot => spot.side);
+      assert.deepEqual(sides, [...sides].sort((a, b) => a - b));
+      assert.ok(['0.5', '1', '2', '5'].every(value => spots.some(spot => String(spot.value) === value)));
     }
   }
 });
