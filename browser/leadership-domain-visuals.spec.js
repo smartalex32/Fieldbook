@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
 import { checkNarrowVisuals } from './fixtures/narrow-visuals.js';
 
-const rebuilt = ['engineering-economics'].map(id => catalog.coursesById.get(id));
+const rebuilt = ['engineering-economics', 'engineering-ethics'].map(id => catalog.coursesById.get(id));
 
 checkNarrowVisuals({ title: 'Technical leadership', courses: rebuilt });
 

@@ -115,7 +115,8 @@ async function choiceSteps(lab) {
     steps.push(choices.map((choice, index) => ({ name: 'choice ' + (index + 1), apply: () => choice.click() })));
   }
   for (const box of await lab.getByRole('checkbox').all()) {
-    steps.push([true, false].map(on => ({ name: on ? 'ticked' : 'clear', apply: () => box.setChecked(on) })));
+    // A box that another setting has locked keeps its state, and setChecked would wait for it for ever.
+    steps.push([true, false].map(on => ({ name: on ? 'ticked' : 'clear', apply: async () => { if (await box.isEnabled()) await box.setChecked(on); } })));
   }
   return steps;
 }
