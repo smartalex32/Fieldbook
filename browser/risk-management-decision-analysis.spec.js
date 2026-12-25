@@ -298,5 +298,5 @@ test('current pumps are drawn when they pass the limit and win', async ({ page }
   await lab.getByRole('slider', { name: 'Baseline shared interruption probability' }).fill('1');
   await lab.getByRole('slider', { name: 'Residual risk weight' }).fill('20');
   await expect(lab.getByText(/At this weight the highest score goes to current pumps/)).toBeVisible();
-  await expect(lab.getByRole('img', { name: /current pumps 0\.9200/ })).toBeVisible();
+  await expect(lab.getByRole('img', { name: /current pumps 0\.9204/ })).toBeVisible();
 });

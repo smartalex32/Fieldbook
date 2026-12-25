@@ -92,7 +92,7 @@ test('fault condition selection and reset respond to emulated phone touch', asyn
   try {
     await page.goto(path('build-a-fault-tree'));
     const tree = page.getByRole('region', { name: 'Test fault-tree combinations' });
-    await tree.getByText('C · Invalid configuration').tap();
+    await tree.getByText('C · Invalid configuration', { exact: true }).tap();
     await expect(metric(tree, 'Top event')).toHaveText('Active');
     await tree.getByRole('button', { name: 'Reset lab parameters' }).tap();
     await expect(metric(tree, 'Top event')).toHaveText('Inactive');

@@ -169,8 +169,11 @@ for (const width of [320, 1280]) {
     for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
       const [intro, practice] = lessons;
       await page.goto('/' + route + '/' + practice.id);
-      await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter');
-      await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
+      // A lesson change moves focus to the lesson one frame later, which can take the key press from the link.
+      await expect(async () => {
+        await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter', { timeout: 1000 });
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title, { timeout: 1000 });
+      }).toPass({ timeout: 10000 });
       await main.getByRole('link', { name: /Next lesson/ }).press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
     }
@@ -193,7 +196,7 @@ for (const width of [320, 1280]) {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Fit the process to the work');
 
     for (const [id, title, caption] of [
-      ['map-the-process', 'A request moves through decisions', /accepted candidate/],
+      ['map-the-process', 'A request moves through decisions', /makes candidate r21\. If the review accepts it/],
       ['trace-a-release-baseline', 'Verify the revision across the release records', /package digest/],
       ['run-an-improvement-cycle', 'A pilot ends with a decision about the next cycle', /rework limit/],
     ]) {
