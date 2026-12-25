@@ -3,21 +3,32 @@ const waveguide = {
   prerequisites: ['transmission-lines-waveguides'],
   title: 'Waveguide modes & microwave device limits',
   summary: 'Use cutoff to identify the fields a guide supports, then connect the device and its interconnect to a measured waveform.',
-  lab: 'specialist-model',
-  labOptions: { model: 'waveguide' },
-  labPrompt: 'Move frequency through the first and second cutoffs. Compare the first mode’s group speed with the speed of a free-space signal.',
+  lab: 'waveguide-modes',
+  labPrompt: 'Lower Frequency from 10 GHz to 6.5 GHz and watch the wave stretch and slow down. Go on to 6 GHz, where it fades. Then raise it to 13 GHz and see that a second mode can travel.',
+  intuition: 'A skipping rope can swing in one loop or in two, but not in one and a half. A wave between two metal walls also has to fit a whole number of loops.',
+  figureAfter: 'From a metal cross-section to mode cutoff',
+  conceptFigures: {
+    'Group delay and bench markers': 'slow-near-cutoff',
+    'Three ways to generate or amplify RF': 'electron-bunching',
+  },
   concepts: [
     {
       title: 'From a metal cross-section to mode cutoff',
-      text: 'A waveguide mode is a field pattern that satisfies the conducting walls. In a rectangular guide with inside dimensions \\(a>b\\), transverse electric (TE) modes have no electric field along the guide. The indices \\(m,n\\) count transverse field variations. In an air-filled ideal guide, \\[f_{c,mn}=\\frac{c}{2}\\sqrt{(m/a)^2+(n/b)^2}.\\] Here \\(c\\) is the vacuum wave speed and \\(f_c\\) is the cutoff frequency of a mode that satisfies the boundary conditions. The lowest rectangular-guide mode is TE₁₀, so its cutoff is \\(c/(2a)\\). Above that cutoff it carries energy. Below it, the field of that mode decays with distance. \n\nA useful single-mode band also stays below the next allowed cutoff, which can be TE₂₀ or TE₀₁ depending on guide proportions. Circular waveguide has different boundary conditions. Its lowest TE₁₁ mode can have two orthogonal polarizations at the same cutoff, so an installer must characterize transitions and polarization as well as total transmission.',
+      text: 'A mode is a field pattern that fits between the metal walls. In a transverse electric (TE) mode, the electric field has no part along the guide. The two numbers \\(m\\) and \\(n\\) in its name count the half waves across the width and the height.' +
+        '\n\nFor an air-filled guide with inside width \\(a\\) and height \\(b\\), the lowest frequency of each mode is \\[f_{c,mn}=\\frac{c}{2}\\sqrt{(m/a)^2+(n/b)^2}.\\] This is its cutoff frequency, and \\(c\\) is the speed of light in a vacuum. With \\(a>b\\), the lowest mode is TE₁₀ with a cutoff of \\(c/(2a)\\). Below its cutoff, a mode fades with distance.' +
+        '\n\nA guide is best used where only one mode can travel, so above the first cutoff and below the next. In a round guide the lowest mode is TE₁₁. It can exist with two directions of polarization, and a bend can turn one into the other.',
     },
     {
       title: 'Group delay and bench markers',
-      text: 'The group speed describes the travel of a narrowband envelope. For an ideal propagating mode in air it is \\(v_g=c\\sqrt{1-(f_c/f)^2}\\), where \\(f\\) is frequency. Near cutoff the envelope moves slowly and different frequency components acquire different delay. A bend or transition can reflect energy and excite other modes.\n\nMeasure input reflection and through transmission with a vector network analyzer. \\(S_{11}\\) compares the reflected wave to the incident wave at the input. \\(S_{21}\\) compares the transmitted wave at port 2 with the incident wave at port 1. Its amplitude gives insertion loss and the slope of its unwrapped phase gives group delay. Use the full occupied bandwidth and declared calibration planes.',
+      text: 'The group speed is the speed of a short signal along the guide. It is \\(v_g=c\\sqrt{1-(f_c/f)^2}\\), where \\(f\\) is the frequency and \\(f_c\\) is the cutoff. Close to the cutoff the signal is slow. A signal with many frequencies then spreads out, because its parts travel at different speeds.' +
+        '\n\nA vector network analyser can show this. \\(S_{11}\\) is the reflected wave at the input compared with the arriving one. \\(S_{21}\\) is the wave at the far end compared with the arriving one. Its size gives the loss, and the slope of its phase over frequency gives the delay.' +
+        '\n\nMeasure over the whole bandwidth of the radar and state where the reference planes are.',
     },
     {
       title: 'Three ways to generate or amplify RF',
-      text: 'In a klystron, a field in an input cavity modulates electron velocities. Faster electrons overtake slower ones, forming bunches that exchange energy with a later cavity. A traveling-wave tube couples electrons to a wave slowed by a distributed structure, permitting interaction over a wider band. A magnetron typically oscillates, using crossed electric and magnetic fields and coupled cavities. Solid-state transistor stages exchange energy with a biased semiconductor channel and can be combined into distributed modules.\n\nChoose using bandwidth, waveform fidelity, output level, thermal behavior, and supportability. For a coherent sweep, measure phase and amplitude repeatability and the response after the device, coupler, and transition as installed. An excellent standalone stage can still leave the full chain distorted.',
+      text: 'In a klystron, a weak wave in the first cavity speeds up some electrons and slows down others. On the way they gather in bunches. The bunches give their energy to a later cavity.' +
+        '\n\nA travelling-wave tube slows the wave down, so that it runs beside the electrons and takes up energy over a longer distance. It works over a wider band. A magnetron uses crossed electric and magnetic fields and a ring of cavities to make an oscillation. Transistor amplifiers use a current through a semiconductor and are often combined in many modules.' +
+        '\n\nChoose by bandwidth, power, distortion, cooling and repair. Then test the amplifier together with its coupler and guide. A good amplifier in a poor installation still gives a distorted signal.',
     },
   ],
   questions: [
@@ -78,21 +89,32 @@ const bench = {
   prerequisites: ['radar-bench-measurement', 'receiver-noise-calibration'],
   title: 'Low-power radar bench & uncertainty lab',
   summary: 'Work through a virtual 2.4 GHz training bench and follow speed, delay, and echo strength back to known references.',
-  lab: 'specialist-model',
-  labOptions: { model: 'calibration' },
-  labPrompt: 'Set the cable delay to zero, then add 10 ns. Compare an uncorrected range reading with the corrected result from the same echo.',
+  lab: 'bench-delay',
+  labPrompt: 'Raise Delay in the equipment from 0 to 10 ns and read the error. Change Distance to the reflector and check that the error stays the same. Then switch on Subtract the measured delay.',
+  intuition: 'Before you trust a kitchen scale you check that it shows zero when empty, and then you put on something of known weight. A radar bench is checked in the same two steps.',
+  figureAfter: 'Organize the bench around reference planes',
+  conceptFigures: {
+    'Measure sensitivity, dynamic range, and frequency stability': 'phase-noise-skirt',
+    'Separate speed and scattering uncertainty': 'angle-halves-speed',
+  },
   concepts: [
     {
       title: 'Organize the bench around reference planes',
-      text: 'A low-power teaching setup uses a source or supplied radar module, a receive path, a shared timing reference, and known loads or reference reflectors. A continuous tone checks Doppler, a modulated sweep measures range, and repeated calibrated positions can form a synthetic aperture. The virtual lab treats the receive-chain delay as a measured parameter.\n\nStart with a known electrical loopback or simulator at a named connector. Measure delay, gain, and phase across the occupied band. Then change to a known reflector and record exactly what the electrical reference removed. For physical work, use an approved training bench and follow its enclosure, termination, exposure, and equipment procedures.',
+      text: 'A small teaching bench has a low-power radar module, a shared clock and references whose values are known. A steady tone can test speed measurement, and a frequency sweep can test range.' +
+        '\n\nBegin with a cable in place of the antennas, a loopback. It shows the delay, gain and phase of the equipment alone. Then connect the antennas and use a reflector at a known distance. Write down what the first step has already removed.' +
+        '\n\nFor work with real equipment, use an approved training bench and follow its rules for shielding, connections and exposure.',
     },
     {
       title: 'Measure sensitivity, dynamic range, and frequency stability',
-      text: 'Sensitivity is the smallest specified input that meets a declared criterion, such as a detection rate with a known false-alarm rate. Inject a known weak signal and noise. Increase input level to find compression or clipping and repeat with a strong adjacent signal. State the bandwidth and how input power was calibrated.\n\nMeasure the compressed response of a known isolated return to characterize time sidelobes. Check phase noise as oscillator noise relative to the carrier at stated offset frequencies and measurement bandwidth. A strong return can spread a phase-noise skirt that masks a nearby weak Doppler component.',
+      text: 'Sensitivity is the weakest input that meets a stated rule, for example a chosen rate of detection at a known rate of false alarms. Then raise the level until the output stops following. This gives the upper limit. Repeat the test with a strong signal next to the weak one.' +
+        '\n\nA real oscillator is never perfectly steady. Its small phase changes, called phase noise, spread each echo over neighbouring frequencies. The spread of a strong echo can hide a weak one with a similar speed.' +
+        '\n\nPhase noise is stated relative to the main signal, at a given distance in frequency and for a given bandwidth.',
     },
     {
       title: 'Separate speed and scattering uncertainty',
-      text: 'For monostatic radial speed, \\(v=\\lambda f_D/2\\), with wavelength \\(\\lambda\\) and Doppler frequency \\(f_D\\) under the selected sign convention. At 2.4 GHz, \\(\\lambda\\) is about 0.125 m, so 16 Hz corresponds to 1.0 m/s radial speed. Compare with a calibrated motion reference and include alignment.\n\nFor radar cross section, a known reference reflector at the same range and geometry lets a power ratio estimate relative scattering strength if the receiver is linear. Use separate uncertainty terms for reference value, gain drift, placement, background and repeatability. Coherent background can bias a power ratio, so characterize it in a separate empty-scene measurement.',
+      text: 'When transmitter and receiver are in one place, the speed along the line of sight is \\(v=\\lambda f_D/2\\). Here \\(\\lambda\\) is the wavelength and \\(f_D\\) is the Doppler shift. At 2.4 GHz the wavelength is about 0.125 m, so 16 Hz means 1.0 m/s. If the object moves at an angle, the radar sees only the part toward it.' +
+        '\n\nTo measure how strongly an object reflects, its radar cross-section, compare it with a known reflector at the same place. The ratio of the two powers gives the answer, as long as the receiver is not overloaded.' +
+        '\n\nList the sources of error one by one, such as the reference value, drift, position and repeat scatter. The room itself also reflects. Measure it empty, because its echo can add to or weaken the wanted one.',
     },
   ],
   questions: [

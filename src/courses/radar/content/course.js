@@ -746,21 +746,31 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Transmitters, power amplifiers & T/R isolation',
     summary: 'Compare the power during a pulse with the average power. See how an amplifier can change a waveform and why the receiver needs protection while the radar transmits.',
     lab: 'transmitters-tr-isolation',
+    intuition: 'A camera flash is blinding for an instant, yet its small battery lasts all day. A pulsed radar also has a huge peak and a modest average.',
+    figureAfter: 'Duty cycle, average RF power, and thermal load',
+    conceptFigures: {
+      'Amplifier nonlinearity and spectral regrowth': 'amplifier-bends',
+      'Duplexing, leakage, and near-range blind zones': 'blind-start',
+    },
+    labPrompt: 'Double Pulse length from 15 to 30 μs and watch the average power, the heat and the nearest range. Set it back to 15 μs. Then double Pulse repetition frequency to 2,000 Hz and see which of the three stays the same.',
     concepts: [
       {
         title: 'Duty cycle, average RF power, and thermal load',
-        text: 'For rectangular pulses of width \\(\\tau_p\\) at rate PRF, transmit duty cycle is \\(d = \\mathrm{PRF} \\cdot \\tau_{p}\\) and average RF output is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot d\\). While peak power stresses waveguide breakdown and receiver protectors, average RF power and power-amplifier wall-plug efficiency govern DC supply sizing and cooling—distinct from directional \\(\\mathrm{EIRP} = P_{t} G_{t}\\).' +
-          "\n\nA transmitter delivering 1 kW during pulses at 1% duty cycle supplies 10 W average RF power into its load. Electrical input can be far larger than 10 W because the amplifier is imperfect and other circuits also consume power. Peak power determines voltage stress, while average losses and cooling determine steady temperature.",
+        text: 'RF is short for radio frequency, so RF power is power carried by the radio signal. A pulsed radar sends for a short time \\(\\tau_p\\) and then waits. The pulse repetition frequency (PRF) counts the pulses per second.' +
+          '\n\nThe share of time spent sending is the duty cycle, \\(d = \\mathrm{PRF} \\cdot \\tau_{p}\\). The average power is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot d\\). A transmitter that gives 1 kW during its pulses at a duty cycle of 1% has an average of 10 W.' +
+          '\n\nThe two numbers matter for different reasons. The peak sets the voltage that the parts must stand. The average, together with the efficiency, sets the size of the power supply and the cooling. Efficiency is the share of supply power that leaves as RF power. The rest becomes heat.',
       },
       {
         title: 'Amplifier nonlinearity and spectral regrowth',
-        text: 'Driving an RF power amplifier near or beyond its 1 dB compression point \\((P_{\\mathrm{1dB}})\\) introduces amplitude compression (AM/AM) and phase distortion (AM/PM). Nonlinearity generates out-of-band harmonics and third-order intermodulation (IM3) spurs that violate spectrum masks, while distorting chirp envelopes and raising pulse-compression range sidelobes.' +
-          "\n\nWhen an amplifier approaches saturation, output is no longer proportional to input. A waveform whose amplitude varies can acquire distortion and unwanted neighboring-frequency energy. Compare the observed spectrum before and after amplification at the same stated measurement settings. Backoff often improves linearity while reducing the usable average power.",
+        text: 'An amplifier should make every input larger by the same factor. Near its maximum it falls short. The point where the output is 1 dB below the ideal is the 1 dB compression point, \\(P_{\\mathrm{1dB}}\\).' +
+          '\n\nDriven that hard, the amplifier also changes the phase, and it creates new frequencies. Some are multiples of the wanted ones, called harmonics. Others, called intermodulation, lie next to the wanted band and can disturb other users. This spreading is called spectral regrowth.' +
+          '\n\nDistortion also harms range measurement, because it can raise false peaks beside a strong echo. Running the amplifier a little below its maximum, called backoff, reduces the distortion but also the power.',
       },
       {
         title: 'Duplexing, leakage, and near-range blind zones',
-        text: 'Shared-aperture monostatic radars route +50 to +90 dBm transmit pulses away from −100 dBm low-noise amplifiers using circulators, T/R switches, and receiver limiters, leaving residual leakage \\(P_{\\mathrm{leak}} (\\,\\mathrm{dBm}) \\approx P_{\\mathrm{tx}} (\\,\\mathrm{dBm}) - I_{\\mathrm{iso}} (\\,\\mathrm{dB})\\). Because the receiver is blanked during \\(\\tau_p\\) and requires protector recovery \\(\\tau_{\\mathrm{rec}}\\), echoes closer than \\(R_{\\mathrm{min}} \\approx \\frac{c (\\tau_{p} + \\tau_{\\mathrm{rec}})}{2}\\) are eclipsed; simultaneous FMCW radars instead rely on continuous antenna/coupler isolation.' +
-          "\n\nDuring transmission leakage may exceed the receiver’s usable input range. Protection and switching reduce risk, but analog stages still take time to settle. A sample recorded before the chain recovers cannot be trusted. A 2 μs total blanked interval corresponds to about 300 m of unavailable monostatic range in air.",
+        text: 'A pulsed radar often sends and listens through one antenna. A duplexer connects the transmitter or the receiver in turn. Some power still leaks to the receiver: \\(P_{\\mathrm{leak}} (\\,\\mathrm{dBm}) \\approx P_{\\mathrm{tx}} (\\,\\mathrm{dBm}) - I_{\\mathrm{iso}} (\\,\\mathrm{dB})\\). Here \\(P_{\\mathrm{tx}}\\) is the transmitted power and \\(I_{\\mathrm{iso}}\\) is the isolation. A limiter protects the first amplifier from what gets through.' +
+          '\n\nThe receiver is switched off during the pulse and needs a further time \\(\\tau_{\\mathrm{rec}}\\) to recover. Echoes from closer than \\(R_{\\mathrm{min}} \\approx \\frac{c (\\tau_{p} + \\tau_{\\mathrm{rec}})}{2}\\) are lost. A total of 2 μs costs about 300 m.' +
+          '\n\nSome radars send continuously, such as the frequency-modulated continuous-wave (FMCW) radars you will meet later. They cannot take turns, so they need good isolation all the time.',
       },
     ],
     questions: [
@@ -800,21 +810,32 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Receiver noise figure, dynamic range & timing',
     summary: 'Work out how noise adds as an echo passes through a receiver. Explain why strong signals and tiny timing errors can matter as much as a faint echo.',
     lab: 'receiver-noise-calibration',
+    intuition: 'In a noisy room you cup your ear before you turn up a recording, because later you can only make voice and noise louder together. A receiver, too, must protect the signal at the very start.',
+    figureAfter: 'Thermal noise floor and linear Friis cascades',
+    conceptFigures: {
+      'A receiver has to handle faint and strong signals': 'faint-and-strong',
+      'Shared clocks, timing bias, and phase calibration': 'clock-offset',
+    },
+    labPrompt: 'Raise Cable loss before the amplifier from 2 to 4 dB and watch both noise bars that grow with it. Set it back to 2 dB. Then lower Amplifier gain to 10 dB. The mixer adds more noise, but the receiver can take stronger echoes.',
     concepts: [
       {
         title: 'Thermal noise floor and linear Friis cascades',
-        text: 'At reference temperature \\(T _{0} = 290\\,\\mathrm{K}\\), thermal noise spectral density \\(k T _{0}\\) is −174 dBm/Hz, so receiver input-referred noise floor in bandwidth B is \\(N_{\\mathrm{dBm}} \\approx - 174 + 10 \\log _{10} (B_{\\mathrm{Hz}}) + \\mathrm{NF}_{\\mathrm{dB}}\\). Across cascaded stages, Friis’s formula \\(F_{\\mathrm{sys}} = F _{1} + \\frac{F _{2} - 1}{G _{1}} + \\frac{F _{3} - 1}{G _{1} G _{2}}\\) uses linear ratios—showing why a low-noise, high-gain first LNA suppresses downstream mixer noise while passive cable loss ahead of the LNA directly degrades NF dB-for-dB.' +
-          "\n\nThe first amplifier usually matters most to a cascade noise budget because its gain reduces the input-referred contribution of later stages. A lossy passive component in front is particularly costly because it attenuates the echo before amplification. Quote noise factor as a linear ratio in Friis, then convert the final result to dB.",
+        text: 'Any warm object gives off radio noise. At the standard temperature \\(T_0=290\\,\\mathrm{K}\\) this noise is −174 dBm for each hertz of bandwidth. It is written \\(kT_0\\), where \\(k\\) is the Boltzmann constant. A receiver adds noise of its own. The noise factor \\(F\\) says by what factor the total grows, and the noise figure NF is the same number in dB.' +
+          '\n\nFor a bandwidth \\(B\\), the noise floor is \\(N_{\\mathrm{dBm}} \\approx - 174 + 10 \\log _{10} (B_{\\mathrm{Hz}}) + \\mathrm{NF}_{\\mathrm{dB}}\\). It is stated as if all the noise entered at the input.' +
+          '\n\nA receiver is a chain of stages, each with a noise factor \\(F\\) and a gain \\(G\\). Friis’s formula combines them: \\(F_{\\mathrm{sys}} = F _{1} + \\frac{F _{2} - 1}{G _{1}} + \\frac{F _{3} - 1}{G _{1} G _{2}}\\). Use plain ratios here and convert to dB at the end.' +
+          '\n\nThe formula has a clear message. The gain of the first amplifier makes the noise of later stages less important. It is therefore a low-noise amplifier (LNA). A cable in front of it weakens the echo first, and each dB lost there adds a full dB to the noise figure.',
       },
       {
         title: 'A receiver has to handle faint and strong signals',
-        text: 'Receivers face a three-way tension among sensitivity (low NF for faint distant echoes), strong-signal headroom (high input \\(P_{\\mathrm{1dB}}\\) and ADC full-scale limit against clutter and TX leakage), and instantaneous bandwidth. Adding front-end gain lowers downstream noise impact but hastens analog compression, which no post-ADC algorithm can undo.' +
-          "\n\nThe weak end is limited by noise and the strong end by compression or digitizer clipping. Between them, unexpected tones or intermodulation can also look like targets. Check full-scale conditions with both the expected echo and stronger nearby signals rather than assuming the nominal bit count describes usable dynamic range.",
+        text: 'A receiver has a lower limit, set by noise, and an upper limit, set by overload. The distance between them is its dynamic range.' +
+          '\n\nMore gain at the start helps the faintest echoes. It also brings strong echoes closer to the point where an amplifier compresses or the converter runs out of numbers, which is called clipping. No later processing can repair a clipped signal.' +
+          '\n\nStrong signals can also mix with each other and create false ones. Test the receiver with the expected echo and with strong neighbours at the same time.',
       },
       {
         title: 'Shared clocks, timing bias, and phase calibration',
-        text: 'Coherent radars lock waveform triggers, local oscillators, and ADC sample clocks to one master reference. An uncalibrated delay offset \\(\\Delta t\\) biases monostatic range by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2} (10\\,\\mathrm{ns} \\to 1.5\\,\\mathrm{m})\\) and shifts carrier phase by \\(\\Delta \\phi = 2 \\pi f_{c} \\Delta t\\), while unsynchronized oscillator drift ruins slow-time Doppler coherence. Calibration constants must specify their physical reference plane and travel as versioned metadata with recorded I/Q.' +
-          "\n\nA fixed 20 ns timestamp offset implies roughly 3 m of range bias. A relative phase offset between channels has a different consequence, shifting an angle estimate or reducing coherent sum gain. Use a known reference to measure each error and preserve which clock and channel configuration the correction applies to.",
+        text: 'The transmitter, the local oscillator and the converter should all follow one master clock. If the receiver starts counting late by \\(\\Delta t\\), every range changes by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2}\\). An error of 10 ns gives 1.5 m, and 20 ns gives about 3 m.' +
+          '\n\nThe same delay turns the phase of a wave of frequency \\(f_c\\) by \\(\\Delta \\phi = 2 \\pi f_{c} \\Delta t\\). Between the channels of an array this gives a wrong angle. If two oscillators drift apart, speed measurements suffer as well.' +
+          '\n\nMeasure such errors with a known reference. Store each correction with the clock and the channel it belongs to, and with the place in the circuit where it was measured.',
       },
     ],
     questions: [

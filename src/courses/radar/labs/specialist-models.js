@@ -29,69 +29,6 @@ export function excessPath(baseline, offset, alongFraction = 0.5) {
     Math.hypot(baseline * (1 - alongFraction), offset) - baseline;
 }
 
-const waveguide = {
-  controls: [
-    control('frequency', 'Signal frequency', 10, 5, 18, 0.25, 'GHz', 2),
-    control('width', 'Guide broad dimension', 24, 20, 30, 1, 'mm'),
-  ],
-  x: axis('Frequency (GHz)', 4, 20, [4, 8, 12, 16, 20]),
-  y: axis('Ideal group speed (fraction of c)', 0, 1, [0, 0.25, 0.5, 0.75, 1]),
-  note: 'The ideal guide is air-filled and 10 mm high. Below cutoff the field is evanescent. Zero on the plot marks the absence of a propagating mode, not a measurement of an envelope speed.',
-  evaluate({ frequency, width }) {
-    const [first, nextAlongWidth, nextAlongHeight] = waveguideCutoffs(width, 10);
-    const speed = groupSpeed(frequency, first);
-    return {
-      curves: [
-        series('TE₁₀ group speed', curve([4, 20], f => groupSpeed(f, first))),
-        series('TE₂₀ group speed', curve([4, 20], f => groupSpeed(f, nextAlongWidth))),
-        series('TE₀₁ group speed', curve([4, 20], f => groupSpeed(f, nextAlongHeight))),
-      ],
-      marker: [frequency, speed],
-      metrics: [
-        ['First cutoff', read(first, 'GHz', 2)],
-        ['Next cutoff', read(Math.min(nextAlongWidth, nextAlongHeight), 'GHz', 2)],
-        ['TE₁₀ envelope speed', speed ? read(speed, 'c', 3) : 'Below cutoff'],
-      ],
-    };
-  },
-};
-
-const reflector = {
-  controls: [
-    control('wavelength', 'Wavelength', 30, 10, 100, 1, 'mm'),
-    control('error', 'RMS surface error', 1, 0, 2, 0.05, 'mm', 2),
-  ],
-  x: axis('Wavelength (mm)', 10, 100, [10, 25, 50, 75, 100]),
-  y: axis('Gain change (dB)', -30, 0, [-30, -20, -10, 0]),
-  note: 'The Ruze surface-loss model assumes statistically distributed small errors. The severe end of the curve shows sensitivity to short wavelength. A pattern measurement is needed to characterize deterministic shape errors and radome effects.',
-  evaluate({ wavelength, error }) {
-    const change = -reflectorLoss(error, wavelength);
-    return {
-      curves: [series('Ruze gain change', curve([10, 100], w => -reflectorLoss(error, w)))],
-      marker: [wavelength, change],
-      metrics: [['Relative gain change', read(change, 'dB', 2)], ['Gain retained', read(10 ** (change / 10) * 100, '%')]],
-    };
-  },
-};
-
-const calibration = {
-  controls: [
-    control('delay', 'Uncorrected instrument delay', 10, 0, 40, 1, 'ns'),
-    control('truth', 'Reference distance', 4, 1, 8, 0.25, 'm', 2),
-  ],
-  x: axis('Actual reference distance (m)', 0, 10, [0, 2, 4, 6, 8, 10]),
-  y: axis('Reported distance (m)', 0, 16, [0, 4, 8, 12, 16]),
-  note: 'Delay is modeled as a constant offset in a two-way air measurement. A real calibration has residual uncertainty and may depend on waveform, frequency and temperature.',
-  evaluate({ delay, truth }) {
-    const offset = c * delay * 1e-9 / 2;
-    return {
-      curves: [series('Uncorrected', [[0, offset], [10, 10 + offset]]), series('After subtracting delay', [[0, 0], [10, 10]])],
-      marker: [truth, truth + offset],
-      metrics: [['Uncorrected range', read(truth + offset, 'm', 2)], ['Corrected range', read(truth, 'm', 2)], ['Bias', read(offset, 'm', 2)]],
-    };
-  },
-};
-
 const platform = {
   controls: [
     control('speed', 'Platform speed', 60, 0, 100, 5, 'm/s'),
@@ -273,6 +210,6 @@ const passive = {
 };
 
 export const specialistModels = {
-  waveguide, reflector, calibration, platform, spectrum, rainfall, ocean,
+  platform, spectrum, rainfall, ocean,
   airport, marine, automotive, presence, insar, passive,
 };

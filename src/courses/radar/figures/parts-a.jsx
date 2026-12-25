@@ -5,6 +5,7 @@ export { Mark, Note, Water } from '../../../components/lab/SceneFigure.jsx';
 export { Arrow, Box, c, Cross, Label, Tick } from '../../../components/lab/SystemFigure.jsx';
 export { Curve, FigurePlot, linePath, samples } from '../../../components/lab/FigurePlot.jsx';
 export { Area, Person, Target, Turn } from '../../../components/lab/MotionFigure.jsx';
+export { spread } from './spread.js';
 export { AngleArc } from '../../../components/lab/FigureKit.jsx';
 
 /*
@@ -133,9 +134,6 @@ export function Grid({ x, y, cols, rows, size, h = size, color = c.grid, width =
 
 /** Bump centred on `at`, with its full width at half height. */
 export const bump = (x, at, width, height = 1) => height * Math.exp(-4 * Math.LN2 * ((x - at) / width) ** 2);
-
-/** Fixed list of pseudo-random numbers in [0, 1), so that drawings never change. */
-export const spread = (n, seed = 1) => Array.from({ length: n }, (_, k) => { const v = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); });
 
 /** Point at `angle` degrees clockwise from north, for maps and scopes. */
 export const bearing = (x, y, r, angle) => [x + r * Math.sin(angle * Math.PI / 180), y - r * Math.cos(angle * Math.PI / 180)];

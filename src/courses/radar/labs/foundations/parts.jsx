@@ -1,7 +1,7 @@
 import React from 'react';
 
 export { ChipToggle, ControlGroup, Drawing, FigurePlot, Lab, Legend, Metrics, Playback, PlotStage, Segmented, Select, Slider, StagePair, usePlayhead } from '../../../../components/lab/LabParts.jsx';
-export { AngleArc, Area, Arrow, bearing, Boat, Building, bump, Buoy, c, Cross, Curve, Dish, Dots, Echo, Fronts, Grid, Guide, Land, Line, linePath, Mark, Note, Plane, RainCloud, samples, Sent, Span, spread, tone, Turn, wavePath, Wedge } from '../../figures/parts-a.jsx';
+export { AngleArc, Area, Arrow, Bar, bearing, Boat, Building, bump, Buoy, c, Cross, Curve, Dish, Dots, Echo, Fronts, Grid, Guide, Land, Line, linePath, Mark, Note, Plane, RainCloud, samples, Sent, Span, spread, tone, Turn, wavePath, Wedge } from '../../figures/parts-a.jsx';
 
 /** Number with fixed digits, a true minus sign and a unit. */
 export const show = (value, digits = 1, unit = '') => (value === Infinity ? '∞' : (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits) + (unit && !/^[°%×]/.test(unit) ? ' ' : '') + unit).replace('-', '−');

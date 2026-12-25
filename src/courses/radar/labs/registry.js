@@ -32,7 +32,6 @@ export const labs = {
   ...labGroup(() => import('./special.jsx'), 'specialLabs', {
     fmcw: 'FMCW beat frequency',
     cfar: 'CFAR in uneven clutter',
-    matching: 'Transmission-line reflections',
   }),
   ...labGroup(() => import('./engineering.jsx'), 'engineeringLabs', {
     pipeline: 'Latency and deadline budget',
@@ -85,5 +84,16 @@ export const labs = {
     array: ['ArrayLab', 'Waves added across an antenna'],
     'civilian-antenna-families': ['CoverageLab', 'Compare beam shapes'],
     'reflector-surface': ['SurfaceLab', 'A dish with a rough surface'],
+  }),
+  ...foundationLabs(() => import('./foundations/HardwareLabs.jsx'), {
+    'transmitters-tr-isolation': ['TransmitterLab', 'Pulse power, heat and the blind start'],
+    'rf-transmitter-families': ['CoherenceLab', 'Adding echoes in step'],
+    matching: ['MatchingLab', 'A wave meets the end of a line'],
+    'rf-subassemblies': ['CouplerLab', 'Measure the wave that comes back'],
+    'receiver-noise-calibration': ['ReceiverNoiseLab', 'Noise and overload in a receiver'],
+    'receiver-architectures': ['MixerLab', 'Two signals, one output frequency'],
+    'radar-bench-measurement': ['ReferencePlaneLab', 'Move the zero point of a measurement'],
+    'waveguide-modes': ['WaveguideLab', 'Which waves fit in a guide'],
+    'bench-delay': ['BenchLab', 'Find and remove a fixed delay'],
   }),
 };

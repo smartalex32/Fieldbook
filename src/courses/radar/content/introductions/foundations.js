@@ -120,10 +120,15 @@ export const foundationsIntroductions = [
     minutes: 6,
     prerequisites: ['what-is-radar', 'how-echo-strength-is-described'],
     figureAfter: 'Generating and collecting a wave',
+    intuition: 'Shout across a valley and then hold your breath to hear the reply. A radar has the same two jobs, first loud and then very quiet, often with a single antenna for both.',
+    conceptFigures: { 'Selecting and preserving': 'filter-and-amplify', 'Sharing an antenna': 'shared-antenna' },
     concepts: [
-      { title: 'Generating and collecting a wave', text: 'An oscillator produces a repeating electrical signal. The transmitter gives the outgoing signal its intended shape and power and feeds it to the antenna. On reception the antenna turns a small part of the incoming wave into an electrical signal. The receiver has to preserve changes in that signal which can be far smaller than the transmitted signal.' },
-      { title: 'Selecting and preserving', text: 'A filter favours a chosen range of frequencies. An amplifier increases the size of the electrical signal. A converter can then make a series of numerical readings for a computer. Increasing the size of a signal also increases disturbances already mixed with it. The quality of the early stages therefore affects what later processing can recover.' },
-      { title: 'Sharing an antenna', text: 'Some pulsed radars use one antenna for both jobs. During transmission, a switch or other device keeps much of the outgoing power away from the sensitive receiver. Isolation describes how effectively the paths stay apart. After transmitting, the receiver may need time to return to full sensitivity. These physical limits help explain the timing diagrams that follow.' },
+      { title: 'Generating and collecting a wave', text: 'An oscillator produces a repeating electrical signal. The transmitter gives the outgoing signal its intended shape and power and feeds it to the antenna.' +
+          '\n\nOn reception the antenna turns a small part of the incoming wave into an electrical signal. The receiver has to preserve changes in that signal which can be far smaller than the transmitted signal.' },
+      { title: 'Selecting and preserving', text: 'A filter favours a chosen range of frequencies. An amplifier increases the size of the electrical signal. A converter can then make a series of numerical readings for a computer.' +
+          '\n\nIncreasing the size of a signal also increases disturbances already mixed with it. The quality of the early stages therefore affects what later processing can recover.' },
+      { title: 'Sharing an antenna', text: 'Some pulsed radars use one antenna for both jobs. During transmission, a switch or other device keeps much of the outgoing power away from the sensitive receiver. Isolation describes how effectively the paths stay apart.' +
+          '\n\nAfter transmitting, the receiver may need time to return to full sensitivity.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 10, Transmitters and Receivers', url: radarLectures }],
   },

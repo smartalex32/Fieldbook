@@ -63,15 +63,26 @@ export const technology = [
     title: 'Transmitters, coherence & RF routing',
     summary: 'Connect familiar transmitter and antenna components to the pulse timing and phase you see in a radar trace.',
     lab: 'rf-transmitter-families',
+    intuition: 'If a band plays each beat exactly on time, you notice at once when one player drifts. A radar notices small movements in the same way, by comparing echoes with a steady reference.',
+    figureAfter: 'Coherence architectures',
+    conceptFigures: {
+      'A waveform starts with a timing reference': 'one-clock',
+      'Power device families': 'central-or-many',
+      'Duplexer and diplexer': 'duplexer-and-diplexer',
+    },
+    labPrompt: 'Raise Drift per pulse from 20° to 45° and watch the eight echoes close into a ring. Then choose Starts at random. Last, switch on Measure each pulse and correct.',
     concepts: [
-      { title: 'A waveform starts with a timing reference', text: 'A synthesizer or waveform generator sets the phase, modulation, and timing. A power amplifier raises the RF output. A legacy pulsed modulator supplies a timed high-voltage pulse, and a thyratron was historically used as its controlled switch.' +
-          "\n\nDraw the reference clock, pulse trigger, and modulation on one time axis. A frequency sweep can be accurate yet misregistered with receive samples if its trigger has an offset. Both the frequency reference and the event timing matter to repeatable range measurement." },
-      { title: 'Coherence architectures', text: 'A fully coherent chain amplifies a waveform tied to a stable reference. A pseudo-coherent pulsed oscillator may start with a different phase each pulse. Sampling each transmitted pulse gives the receiver a corresponding phase reference for some coherent comparisons.' +
-          "\n\nThe test of coherence is whether receive samples preserve a repeatable phase relationship across the planned observation. A stable shared oscillator can establish that relationship directly. Measuring the outgoing reference is another route when individual transmit pulses begin at different phases." },
-      { title: 'Power device families', text: 'A magnetron is usually a microwave oscillator. Klystrons amplify through electron bunching between resonant structures. Traveling-wave tubes use a distributed interaction with the electron beam. Crossed-field amplifiers form another vacuum-device family. Solid-state amplifiers can be combined centrally or distributed in active-array modules.' +
-          "\n\nCompare output power, bandwidth, efficiency, and how a design can be serviced. Distributed solid-state modules may continue operating after a few fail, with a changed pattern. A central high-power device has a different failure mode. Compare through observed aperture performance, including cooling and calibration." },
-      { title: 'Duplexer and diplexer', text: 'A duplexer routes transmit and receive intervals at a shared antenna and helps isolate the receiver during transmission. Branch and balanced duplexers are historical microwave implementations. PIN-diode switches give electrical control. A diplexer separates paths primarily by frequency.' +
-          "\n\nLabel actual ports with both time and frequency. Duplexing routes the transmit and receive paths around a shared antenna. Diplexing routes different frequency regions. An equipment label alone does not establish that the routes achieve sufficient isolation during a high-power transmit interval." },
+      { title: 'A waveform starts with a timing reference', text: 'A waveform generator sets the shape, phase and timing of the signal. A power amplifier then raises its level. In older radars a modulator sent short high-voltage pulses to the transmitter tube. Its switch was often a gas-filled tube called a thyratron.' +
+          '\n\nIt helps to draw the clock, the trigger and the pulse on one time axis. A frequency sweep can be accurate and still be useless if it starts at an unknown time compared with the receiver.' },
+      { title: 'Coherence architectures', text: 'Coherent means that the phase has a known, repeatable relationship from pulse to pulse. A fully coherent radar amplifies a signal from one stable oscillator, so every pulse begins in a known way.' +
+          '\n\nA pulsed oscillator is switched on anew for each pulse and can start at any phase. A radar can still compare echoes if it records a sample of each outgoing pulse and uses it as the reference. This is called pseudo-coherent, or coherent on receive.' +
+          '\n\nThe test is always the same. Does the phase of the received samples depend only on the scene, after known effects are removed?' },
+      { title: 'Power device families', text: 'Many older radars use vacuum tubes, in which an electron beam gives energy to a radio wave. A magnetron makes its own oscillation. Klystrons and travelling-wave tubes amplify a signal that is fed in. A crossed-field amplifier is another tube, related to the magnetron.' +
+          '\n\nNewer radars often use transistors, called solid-state amplifiers. Their power can be combined in one place or spread over many modules in the antenna.' +
+          '\n\nCompare output power, bandwidth, efficiency, cooling and repair. An array with many modules can continue after a few fail, but its beam changes. A single large tube stops everything when it fails.' },
+      { title: 'Duplexer and diplexer', text: 'A duplexer lets the transmitter and the receiver share an antenna. Many pulsed radars switch in time. Older ones used gas-filled switches, and newer ones often use PIN diodes, which are controlled by a current.' +
+          '\n\nA diplexer separates signals by frequency. It can pass two bands at the same moment.' +
+          '\n\nThe names are easy to confuse, so check what each port carries, at which time and at which frequency. The name does not tell you how much isolation the device gives.' },
     ],
     questions: [{ prompt: 'A coastal sensor has stable pulse timing but its transmit phase changes from pulse to pulse. What measurement is most directly affected?', answer: 'Pulse-to-pulse Doppler requires a meaningful phase reference. A stable pulse clock still supports delay measurements, but coherent phase comparison requires tracking or controlling the transmit phase.' }],
     sources: [tutorial('Radartutorial · Transmitters', '08.transmitters/en/tx01.en.html'), tutorial('Radartutorial · Radar devices index', '06.antennas/en/an02.en.html')],
@@ -82,13 +93,23 @@ export const technology = [
     title: 'Mixing, dynamic range & gain control',
     summary: 'Trace a weak received signal through frequency translation, gain, filtering, and digitization.',
     lab: 'receiver-architectures',
+    intuition: 'Ten minutes before the hour and ten minutes after it are equally far from the hour. If you only know "ten minutes away", you cannot tell which it was. A mixer has the same problem with frequencies.',
+    figureAfter: 'Superheterodyne and image frequency',
+    conceptFigures: {
+      'Gain controls have different jobs': 'gain-over-time',
+      'Receiver noise and sensitivity': 'wide-and-narrow-noise',
+    },
+    labPrompt: 'The wanted signal is at 110 MHz. Move Other signal to 90 MHz and find both signals in the same place after the mixer. Then switch on Filter before the mixer.',
     concepts: [
-      { title: 'Superheterodyne and image frequency', text: 'A mixer combines an incoming radio-frequency (RF) signal with a known oscillator signal. One result has the difference between their frequencies. The receiver can use this as its intermediate frequency (IF). Two RF frequencies on opposite sides of the local oscillator can produce the same IF. Front-end filtering rejects the unwanted image. Double conversion uses two intermediate frequencies so the stages can trade image rejection against channel selectivity.' +
-          "\n\nA 100 MHz local oscillator translates inputs at 90 and 110 MHz to the same magnitude 10 MHz IF. An RF preselector or image-reject architecture separates them before their outputs become indistinguishable. Mark which side of the oscillator the wanted signal occupies before identifying the image." },
-      { title: 'Gain controls have different jobs', text: 'Sensitivity time control varies gain with time after transmit to handle large near-range echoes. Automatic gain control responds to received level. A logarithmic amplifier compresses dynamic range. Swept gain varies over a measurement interval, while automatic frequency control corrects frequency offsets.' +
-          "\n\nAutomatic gain control responds to a measured level. Sensitivity time control deliberately reduces sensitivity early in a pulse cycle so strong nearby returns are less likely to overload the chain. Log the gain profile alongside calibrated echo strength so that a gain change cannot look like new scene physics." },
-      { title: 'Receiver noise and sensitivity', text: 'Noise temperature describes equivalent input noise. Noise figure measures degradation of SNR relative to a reference input noise temperature. A low-noise first gain stage can reduce the contribution of later stages. Filtering limits noise bandwidth, while headroom determines whether large signals remain linear.' +
-          "\n\nRefer both signal and noise to the same plane, then add the detection margin appropriate to the waveform and integration. A good noise figure improves sensitivity in weak-signal conditions. It cannot rescue a front end overloaded by a nearby signal, where clipping and spurious products become limiting." },
+      { title: 'Superheterodyne and image frequency', text: 'It is easier to filter and amplify a signal at a lower, fixed frequency. A mixer therefore combines the received signal with a local oscillator (LO) and keeps the difference of the two frequencies. This difference is the intermediate frequency (IF). A receiver built this way is called a superheterodyne.' +
+          '\n\nTwo inputs give the same difference, one above the oscillator and one below. With an oscillator at 100 MHz, 90 MHz and 110 MHz both become 10 MHz. The unwanted one is called the image. After mixing the two cannot be told apart by frequency.' +
+          '\n\nA filter in front of the mixer can remove the image. Some receivers mix twice. The first step makes the image easy to remove, and the second makes neighbouring signals easy to separate.' },
+      { title: 'Gain controls have different jobs', text: 'Sensitivity time control (STC) lowers the gain just after each pulse and then raises it. Near echoes are strong and need less gain.' +
+          '\n\nAutomatic gain control (AGC) reacts to the level that is received. A logarithmic amplifier squeezes a large range of levels into a small one. Automatic frequency control has another job. It corrects an oscillator that has drifted.' +
+          '\n\nRecord the gain together with the echo strength. Otherwise a change of gain looks like a change in the scene.' },
+      { title: 'Receiver noise and sensitivity', text: 'Sensitivity is the weakest signal that the receiver can use. It depends on the noise figure, on the bandwidth and on how far the echo must stand above the noise. Some data sheets give a noise temperature instead of a noise figure. It is another way to state the added noise.' +
+          '\n\nA narrow filter lets in less noise, but it must still pass the whole echo.' +
+          '\n\nA good noise figure helps only when noise is the limit. If a strong signal nearby overloads the receiver, a lower noise figure changes nothing.' },
     ],
     questions: [{ prompt: 'A 100 MHz local oscillator feeds a 10 MHz IF. Which two possible RF tones give this IF?', answer: '90 MHz and 110 MHz produce a 10 MHz difference. A preselector can reject the side that falls outside the intended receive band.' }],
     sources: [tutorial('Radartutorial · Receiver technology', '09.receivers/en/rx01.en.html')],
@@ -155,13 +176,23 @@ export const technology = [
     title: 'Transmission lines, waveguides & matching',
     summary: 'Change the termination on a model RF line and see reflected power and standing waves emerge.',
     lab: 'matching',
+    intuition: 'Flick a rope that is tied to a wall and the bump comes back. Join it to an equal rope and the bump runs on. A radio wave in a cable does the same where the cable changes.',
+    figureAfter: 'Impedance and standing waves',
+    conceptFigures: {
+      'Coax and waveguide': 'coax-and-waveguide',
+      'Bends, transitions, and matching': 'gentle-transition',
+    },
+    labPrompt: 'Press play and watch the two waves pass through each other. Set Load resistance to 50 Ω and see the reflected wave vanish. Then compare 25 Ω with 100 Ω. The same power returns, but the peaks of the envelope move.',
     concepts: [
-      { title: 'Impedance and standing waves', text: 'Just as a dielectric boundary can reflect an airborne wave, a load can reflect a guided wave if its impedance differs from the line impedance. A standing-wave envelope forms from forward and backward voltages. The voltage standing-wave ratio is (1 + |Γ|)/(1 − |Γ|), where Γ is the voltage reflection coefficient.' +
-          "\n\nA reflected voltage wave supplies the additional voltage and current needed to satisfy a mismatched load. Moving down the line changes its phase relative to the incident wave. That creates repeated voltage peaks and troughs even though the source amplitude is constant." },
-      { title: 'Coax and waveguide', text: 'Coax supports a fundamental TEM mode. A hollow metallic waveguide supports TE and TM modes, each with a cutoff frequency that depends on guide shape and size. Skin effect concentrates RF current near conductor surfaces, contributing to loss.' +
-          "\n\nAn ideal coaxial line supports a fundamental mode without a geometric cutoff. A hollow rectangular guide supports distinct field patterns only above their cutoff frequencies. When more than one mode propagates, bends or transitions can redistribute energy between modes and alter the phase response." },
-      { title: 'Bends, transitions, and matching', text: 'Bends, joints, stubs, and connectors change the boundary conditions. Good transitions preserve the intended mode and reduce reflections. Rotary joints carry RF across a moving interface. A feed horn transforms a guided field into a beam, while a dummy load absorbs power for a controlled test.' +
-          "\n\nA match that looks excellent at one frequency may vary strongly across a chirp. Inspect both return loss and insertion loss over the full occupied bandwidth. A reflection affects delivered energy, while unequal phase delay across the band can also broaden the compressed pulse." },
+      { title: 'Impedance and standing waves', text: 'For a wave on a line, voltage and current have a fixed ratio, the impedance of the line. It is measured in ohms (Ω). If the load at the end needs a different ratio, part of the wave must turn back.' +
+          '\n\nThe reflection coefficient Γ is the reflected voltage divided by the arriving voltage. For a line of impedance \\(Z_0\\) and a load \\(Z_L\\), \\(\\Gamma=\\frac{Z_L-Z_0}{Z_L+Z_0}\\). The share of reflected power is \\(|\\Gamma|^2\\).' +
+          '\n\nThe two waves pass through each other. At some places they always add and at others they always partly cancel. This fixed pattern is a standing wave. Its largest voltage divided by its smallest is the voltage standing-wave ratio, \\(\\frac{1+|\\Gamma|}{1-|\\Gamma|}\\).' },
+      { title: 'Coax and waveguide', text: 'A coaxial cable, or coax, has a wire inside a tube. Its field runs between the two, and it works from the lowest frequencies upward.' +
+          '\n\nA waveguide is a hollow metal tube. It has no centre wire, so the field must fit between the walls. Each fitting pattern is called a mode, and each mode travels only above its own cutoff frequency. The bigger the guide, the lower the cutoff.' +
+          '\n\nIf several modes can travel, a bend can move energy from one to another and disturb the signal. At radio frequencies the current flows in a thin layer at the surface of the metal, called the skin effect. This is why the surface matters for loss.' },
+      { title: 'Bends, transitions, and matching', text: 'Every bend, joint and connector can reflect part of the wave. A good transition changes the shape slowly and keeps the wanted mode. A rotary joint passes the wave to a turning antenna. A horn widens the guide so that the wave leaves as a beam. A dummy load absorbs the power during a test.' +
+          '\n\nTwo numbers describe a joint. Return loss compares the reflected power with the arriving power, and a large value is good. Insertion loss tells how much is lost on the way through.' +
+          '\n\nCheck both over the whole bandwidth of the radar. A joint that is perfect at one frequency can be poor at another. Unequal delays across the band blur the range measurement.' },
     ],
     questions: [{ prompt: 'A lossless 50 Ω line is terminated in a 100 Ω load. How much incident power reflects?', answer: 'The voltage reflection coefficient at the load is \\(\\frac{100 - 50}{100 + 50} = \\frac{1}{3}\\). Its squared magnitude is \\(\\frac{1}{9}\\), so about 11.1% of incident power reflects.' }],
     sources: [tutorial('Radartutorial · Transmission lines and waveguides', '03.linetheory/en/tl03.en.html')],
@@ -172,15 +203,26 @@ export const technology = [
     title: 'RF subassemblies & semiconductor devices',
     summary: 'Read a radar hardware block diagram and identify which parts route, sample, filter, or convert a signal.',
     lab: 'rf-subassemblies',
+    intuition: 'A railway needs points, signals and measuring posts as well as engines. The small parts of a radar route, select and measure the wave between the large ones.',
+    figureAfter: 'Routing and signal sampling',
+    conceptFigures: {
+      'Frequency selection and phase reference': 'filter-passes',
+      'Semiconductor building blocks': 'pin-switch',
+      'Position and reference signals': 'encoder-delay',
+    },
+    labPrompt: 'Lower Directivity from 30 dB to 14 dB and watch the possible readings spread out. Then reduce Reflected voltage to 0.1. Can this coupler still show that the reflection is small?',
     concepts: [
-      { title: 'Routing and signal sampling', text: 'A circulator routes energy successively among ports. An isolator absorbs reflected power through a terminated port. A directional coupler samples a fraction of forward or reverse power. Hybrid couplers split or recombine signals with specified phase relationships.' +
-          "\n\nA directional coupler samples a known fraction of a wave traveling in one direction, which supports separate estimates of forward and reflected power. A circulator instead routes energy between ports. Both introduce loss and have limited isolation. Read the specifications at the intended frequency and temperature." },
-      { title: 'Frequency selection and phase reference', text: 'Resonators, dielectric or surface-acoustic-wave filters, and low-, high-, or band-pass networks shape the spectrum. A phase-locked loop keeps a signal lined up with a reference. It compares an oscillator to a stable reference. A mixer translates frequency and an ADC measures voltage at sample times. A radome protects an aperture while introducing frequency- and angle-dependent effects.' +
-          "\n\nThe local oscillator gives mixing a phase and frequency reference. Filters then decide which products reach the next stage. A spurious mixing product can land inside the final passband and look like a real signal, so trace any unexplained line by examining its response to a controlled input." },
-      { title: 'Semiconductor building blocks', text: 'Doping supplies mobile carriers in a semiconductor. A PN junction conducts asymmetrically. PIN diodes switch or attenuate RF, varactors supply voltage-dependent capacitance, and Gunn or IMPATT devices can support microwave oscillation. Bipolar and field-effect transistors provide amplification or switching. Tunnel and Zener diodes illustrate other junction behaviors.' +
-          "\n\nA PIN diode can act as a controlled RF switch or attenuator. Check its on-loss, off-isolation, and switching time separately. The first reduces usable signal, the second determines how much remains in a disabled path, and the third can make the earliest receive interval unusable." },
-      { title: 'Position and reference signals', text: 'An angular encoder or resolver reports antenna orientation. A rotary joint or slip ring transfers signals through a rotating assembly. Calibration reflectors and synthetic echo generators provide reference responses for the measurement chain.' +
-          "\n\nA shared time source and an antenna encoder solve different problems. The former aligns clocks while the latter reports physical pointing. A time mismatch between the encoder and sample stream can bias the bearing even when each device meets its own resolution specification." },
+      { title: 'Routing and signal sampling', text: 'A circulator has several ports and passes a wave from each port to the next, in one direction only. With the last port closed by an absorber it becomes an isolator, which lets a wave pass one way and absorbs what comes back.' +
+          '\n\nA directional coupler takes a small, known part of the wave going one way. Two of them can measure the forward and the reflected power separately. A hybrid coupler splits a signal into two parts with a known phase between them, or joins two parts.' +
+          '\n\nNo device is perfect. The directivity of a coupler says how well it ignores the wave going the other way. Read the data for your own frequency and temperature.' },
+      { title: 'Frequency selection and phase reference', text: 'Filters pass some frequencies and weaken others. A low-pass filter keeps the low ones, a high-pass filter the high ones, and a band-pass filter a band in between.' +
+          '\n\nA mixer combines two signals and moves the received signal to another frequency. The second signal comes from the local oscillator. A phase-locked loop holds an oscillator in step with a stable reference. An analogue-to-digital converter (ADC) then measures the voltage at regular times.' +
+          '\n\nA mixer also makes unwanted products, and one of them can fall inside the filter and look like an echo. To test a strange line, change the input in a known way and see whether the line follows.' },
+      { title: 'Semiconductor building blocks', text: 'A semiconductor conducts because small amounts of other atoms, called doping, provide mobile charges. A junction between two kinds of doping, a PN junction, lets current pass more easily one way than the other.' +
+          '\n\nSpecial diodes do special jobs. A PIN diode can switch or weaken a radio signal. A varactor acts as a capacitor that a voltage can adjust. Gunn and IMPATT diodes can make microwave oscillations. Transistors amplify or switch.' +
+          '\n\nFor a switch, check three things. How much signal is lost when it is on, how much leaks when it is off, and how long it takes to change. A slow switch hides the nearest echoes.' },
+      { title: 'Position and reference signals', text: 'An encoder or a resolver reports which way the antenna points. A slip ring or rotary joint carries signals to the turning part. A reflector with a known echo, or a device that sends a made-up echo, tests the whole measurement.' +
+          '\n\nGood clocks do not replace a good encoder. The clocks say when, and the encoder says where. If the angle is read too late, the bearing is wrong, even when both devices are accurate on their own.' },
     ],
     questions: [{ prompt: 'Which component would help distinguish forward transmitter power from power reflected by a load?', answer: 'An appropriately oriented and calibrated directional coupler can sample the forward and reverse traveling waves separately.' }],
     sources: [tutorial('Radartutorial · Radar subassemblies', '17.bauteile/en/bt03.en.html'), tutorial('Radartutorial · Semiconductor basics', '21.semiconductors/en/hl03.en.html')],
@@ -191,13 +233,23 @@ export const technology = [
     title: 'Radar measurement & calibration',
     summary: 'Choose a test instrument based on the physical quantity and uncertainty you need to report.',
     lab: 'radar-bench-measurement',
+    intuition: 'If you weigh yourself with a coat on, you can subtract the coat, but only if you know its weight. A measured radio part also wears a coat, made of cables and connectors.',
+    figureAfter: 'Oscilloscope, spectrum analyzer, and network analyzer',
+    conceptFigures: {
+      'Pulse and receiver measurements': 'slow-scope',
+      'Calibration plane and uncertainty': 'reference-plane',
+    },
+    labPrompt: 'Raise Frequency from 1 to 2 GHz and watch the arrow turn, although the device stays the same. Then set Calibrate at to Device and move Frequency again.',
     concepts: [
-      { title: 'Oscilloscope, spectrum analyzer, and network analyzer', text: 'An oscilloscope records voltage versus time. A spectrum analyzer measures level versus frequency within a stated resolution bandwidth. A network analyzer applies a known stimulus and measures complex reflection or transmission. A calibrated power sensor measures RF power at its reference plane.' +
-          "\n\nUse the scope for timing, the spectrum analyzer for power versus frequency, and the vector network analyzer for complex transmission and reflection at defined ports. A reading in dB can describe a ratio or have a named absolute reference. Record the measurement quantity with the number." },
-      { title: 'Pulse and receiver measurements', text: 'Pulse width and delay use defined crossing points. Sensitivity depends on measurement bandwidth and the criterion for identifying an echo. Dynamic range compares small measurable signals against compression or saturation limits. Synthetic echoes help verify receiver response without changes in weather or geometry.' +
-          "\n\nA narrower analyzer bandwidth reduces integrated noise reported at each spectral point. A limited scope bandwidth can make an edge look slower. Repeat the measurement with a reference signal to establish how much of the observed feature belongs to the measurement instrument." },
-      { title: 'Calibration plane and uncertainty', text: 'Cable losses and connector reflections between a reference plane and the device can bias the reported result. Report calibration, uncertainty, waveform assumptions, repeatability, and instrument settings with pulse sidelobes, reflected power, phase noise, and gain-versus-range measurements.' +
-          "\n\nMoving calibration to the device connector removes measured effects of the cables up to that plane. Cable flex, connector repeatability, and imperfect reference standards still contribute uncertainty. Reconnect and repeat, then report scatter separately from the common systematic terms." },
+      { title: 'Oscilloscope, spectrum analyzer, and network analyzer', text: 'An oscilloscope shows voltage over time. Use it for pulse length and delay. A spectrum analyser shows how much power lies at each frequency.' +
+          '\n\nA vector network analyser sends a known wave into a device. It measures how much is reflected or passed on, and with what phase. A power sensor measures the total power at its input.' +
+          '\n\nWrite down what a number refers to. A value in dB is a ratio, while a value in dBm is a power.' },
+      { title: 'Pulse and receiver measurements', text: 'Say how a pulse length is defined, for example between the points where the voltage crosses half its peak. For sensitivity, state the bandwidth and what counts as seeing the echo.' +
+          '\n\nThe instrument has limits too. An oscilloscope with too little bandwidth makes edges look slow. On a spectrum analyser, a narrower measuring bandwidth lowers the noise that is shown.' +
+          '\n\nMeasure a known signal first. This tells you which features belong to the instrument. An artificial echo is useful because weather and movement cannot change it.' },
+      { title: 'Calibration plane and uncertainty', text: 'A cable between instrument and device adds loss, delay and reflections. During calibration you connect known standards at the end of the cable. The instrument then calculates as if it began there. This place is the reference plane.' +
+          '\n\nSome error remains. Cables bend, connectors never close in quite the same way, and the standards are not perfect.' +
+          '\n\nDisconnect and repeat the measurement to see how much it scatters. Report this scatter separately from errors that are the same every time.' },
     ],
     questions: [{ prompt: 'Which instrument can report both amplitude and phase of an antenna-feed reflection?', answer: 'A calibrated vector network analyzer measures a complex reflection coefficient at a specified reference plane.' }],
     sources: [tutorial('Radartutorial · Measuring practice', '22.messpraxis/en/mp03.en.html')],
