@@ -6,7 +6,7 @@ import { definitions } from '../src/courses.js';
 import writing from '../src/courses/technical-writing-communication/course.js';
 import { elapsedLabel, expectedIds, runs } from '../src/courses/technical-writing-communication/content/parkline.js';
 import {
-  judgeRun, lowestPlausible, pilotGate, readNote, shareTheLink, treatMissing, verdictFor,
+  judgeRun, lowestPlausible, pilotGate, readNote, shareDown, shareTheLink, treatMissing, verdictFor,
 } from '../src/courses/technical-writing-communication/labs/models.js';
 import { revisionCase, summariseRun, timingClass } from '../src/courses/technical-writing-communication/labs/revision-model.js';
 
@@ -122,9 +122,15 @@ test('the deadline and pilot gate use the same inclusive rule as the case', () =
   const ready = { slowest: 19, liveDelay: 7, liveLimit: 8, bound: 1, done: 3, planned: 3 };
   assert.equal(pilotGate(ready).open, true);
   assert.deepEqual(pilotGate({ ...ready, slowest: 20, liveDelay: 8, done: 2 }).reasons, ['recovery', 'live', 'coverage']);
+  // A limit raised after the result does not open the gate. The same limit agreed before the runs does.
+  assert.deepEqual(pilotGate({ ...ready, liveDelay: 8, liveLimit: 9, agreedLimit: 8 }).reasons, ['limit']);
+  assert.equal(pilotGate({ ...ready, liveDelay: 8, liveLimit: 9, agreedLimit: 9 }).open, true);
+  assert.deepEqual(pilotGate({ ...ready, done: 0 }), { recovery: 'none', live: 'none', reasons: ['coverage'], open: false });
 });
 
 test('a clean record of four still allows a low success rate', () => {
   assert.equal(Math.round(lowestPlausible(4) * 100), 47);
   assert.ok(lowestPlausible(58) < 0.95 && lowestPlausible(59) > 0.95);
+  // The printed share says 95% only from the point where the answer turns to yes.
+  assert.deepEqual([4, 54, 58, 59].map(trials => shareDown(lowestPlausible(trials))), ['47.2%', '94.6%', '94.9%', '95.0%']);
 });

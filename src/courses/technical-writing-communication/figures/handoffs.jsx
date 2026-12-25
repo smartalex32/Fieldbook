@@ -19,16 +19,16 @@ const HoldUntilConfirmed = () => <g>{[['Link down: hold it', false, false, true]
 
 const ChoiceAndReason = () => <g>
   <Mark x={96} y={20}>design document</Mark><Mark x={312} y={20}>decision record</Mark>
-  <Sheet x={14} y={32} w={164} h={158} tone={tone.gateway}>{['send directly', 'queue at gateway', 'queue at service'].map((name, k) => <g key={name}><circle cx="32" cy={64 + k * 44} r="7" fill={k === 1 ? tone.gateway : 'none'} fillOpacity=".4" stroke={tone.gateway} strokeWidth="1.7" /><Mark x={46} y={68 + k * 44} anchor="start">{name}</Mark><Scribble x={46} y={80 + k * 44} w={96} widths={[1]} /></g>)}</Sheet>
+  <Sheet x={14} y={32} w={164} h={158} tone={tone.gateway}>{['send directly', 'queue at gateway', 'queue at station'].map((name, k) => <g key={name}><circle cx="32" cy={64 + k * 44} r="7" fill={k === 1 ? tone.gateway : 'none'} fillOpacity=".4" stroke={tone.gateway} strokeWidth="1.7" /><Mark x={46} y={68 + k * 44} anchor="start">{name}</Mark><Scribble x={46} y={80 + k * 44} w={96} widths={[1]} /></g>)}</Sheet>
   <Mark x={96} y={210} color={c.muted}>several ways, compared</Mark><Arrow x1={186} y1={110} x2={228} y2={110} color={tone.good} width={2.8} />
   <Sheet x={238} y={52} w={148} h={118} tone={tone.good}><Written x={250} y={82} pieces={[['queue at gateway', 'new']]} /><Mark x={250} y={108} anchor="start">because …</Mark><Mark x={250} y={130} anchor="start">so we must …</Mark><Tick x={362} y={150} size={8} /></Sheet><Mark x={312} y={210} color={c.muted}>one choice, and why</Mark>
 </g>;
 
-const Clock = ({ y, x1, x2, who, note, color, total }) => <g><Colleague x={32} y={y} s={0.8} tone={color} />{total}<path d={`M72 ${y}H388`} stroke={c.axis} strokeWidth="1.6" /><path d={`M${x1} ${y}H${x2}`} stroke={color} strokeWidth="6" /><path d={`M${x1} ${y - 9}v18M${x2} ${y - 9}v18`} stroke={color} strokeWidth="2.4" /><Mark x={(x1 + x2) / 2} y={y - 14} color={color}>{note}</Mark>{who && <Mark x={32} y={y + 30}>{who}</Mark>}</g>;
+const Clock = ({ y, x1, x2, who, note, start, color }) => <g><Colleague x={32} y={y} s={0.8} tone={color} />{start && <Mark x={x1} y={y + 24} anchor="start" color={color}>{start}</Mark>}<path d={`M72 ${y}H388`} stroke={c.axis} strokeWidth="1.6" /><path d={`M${x1} ${y}H${x2}`} stroke={color} strokeWidth="6" /><path d={`M${x1} ${y - 9}v18M${x2} ${y - 9}v18`} stroke={color} strokeWidth="2.4" /><Mark x={(x1 + x2) / 2} y={y - 14} color={color}>{note}</Mark>{who && <Mark x={32} y={y + 30}>{who}</Mark>}</g>;
 const t = s => 84 + s * 10;
 const TwoReadersOneTest = () => <g>
   <Written x={200} y={22} anchor="middle" pieces={['“After reconnect, sync data ', ['quickly', 'cut'], '”']} />
-  <Clock y={70} x1={t(2)} x2={t(9)} who="tester 1" note="first arrival: 7 s" color={tone.gap} /><Clock y={132} x1={t(0)} x2={t(27)} who="tester 2" note="last arrival: 27 s" color={tone.bad} />
+  <Clock y={70} x1={t(2)} x2={t(9)} who="tester 1" start="from the first send" note="first arrival: 7 s" color={tone.gap} /><Clock y={132} x1={t(0)} x2={t(27)} who="tester 2" start="from link restored" note="last arrival: 27 s" color={tone.bad} />
   <Guide d="M14 176H386" />
   <Written x={200} y={200} anchor="middle" pieces={[['each', 'new'], ' ID, ', ['link back', 'new'], ' to ', ['service log', 'new'], ', ', ['20 s', 'new']]} />
   <Clock y={240} x1={t(0)} x2={t(27)} who="anyone" note="" color={tone.good} /><path d={`M${t(20)} 218v46`} stroke={tone.reader} strokeWidth="2.4" strokeDasharray="5 4" /><Mark x={t(20)} y={280} color={tone.reader}>20 s limit</Mark><Mark x={t(8)} y={263} color={tone.good}>same clock, same verdict</Mark><Mark x={t(27)} y={228} color={tone.bad}>late</Mark>
@@ -84,7 +84,7 @@ const Forgotten = () => <g>
 const OldRecordStays = () => <g>
   <path d="M14 134H386" stroke={c.axis} strokeWidth="2" />
   <Sheet x={26} y={18} w={132} h={92} tone={tone.frame} title="ADR-07"><Mark x={36} y={60} anchor="start">queue at gateway</Mark><Mark x={36} y={92} anchor="start" color={tone.bad}>superseded</Mark></Sheet>
-  <Sheet x={246} y={18} w={132} h={92} tone={tone.good} title="ADR-12"><Mark x={256} y={60} anchor="start">queue at service</Mark><Mark x={256} y={92} anchor="start" color={tone.good}>accepted</Mark></Sheet>
+  <Sheet x={246} y={18} w={132} h={92} tone={tone.good} title="ADR-12"><Mark x={256} y={60} anchor="start">queue on disk</Mark><Mark x={256} y={92} anchor="start" color={tone.good}>accepted</Mark></Sheet>
   <Arrow x1={164} y1={54} x2={240} y2={54} color={tone.gateway} width={2.2} /><Arrow x1={240} y1={76} x2={164} y2={76} color={tone.gateway} width={2.2} /><Mark x={202} y={44} color={c.muted}>linked</Mark>
   <path d="M92 110V134M312 110V134M202 128v12" stroke={c.axis} strokeWidth="2" /><Mark x={202} y={156} color={tone.gap}>new evidence</Mark>
   {[62, 120].map(x => <g key={x}><Watch x={x} y={186} r={12} color={tone.gateway} /><Guide d={`M${x} 166V138`} tone={tone.gateway} /></g>)}<Mark x={92} y={218} color={c.muted}>these tests make sense</Mark><Mark x={92} y={234} color={c.muted}>only with ADR-07</Mark><Watch x={312} y={186} r={12} color={tone.good} /><Guide d="M312 166V138" tone={tone.good} />

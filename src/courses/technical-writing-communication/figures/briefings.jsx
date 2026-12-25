@@ -9,15 +9,15 @@ const BackAndForward = () => <g>
   <Mark x={94} y={194}>tests we ran</Mark><Mark x={306} y={194}>work we ask for</Mark>
 </g>;
 
-const MinutesForTheDecision = () => { const x = m => 20 + m * 36; return <g>{[['background first', [['history of the queue', 0, 7, tone.record], ['ask', 7, 10, tone.reader]], tone.bad], ['request first', [['ask', 0, 2, tone.reader], ['evidence', 2, 5, tone.gateway], ['questions, then decide', 5, 10, tone.good]], tone.good]].map(([name, parts, color], k) => { const y = 38 + k * 84; return <g key={name}><Mark x={20} y={y - 12} anchor="start" color={color}>{name}</Mark>{parts.map(([text, a, b, fill]) => <g key={text}><rect x={x(a) + 1} y={y} width={x(b) - x(a) - 2} height="34" rx="3" fill={fill} fillOpacity=".22" stroke={fill} strokeWidth="1.7" /><Mark x={(x(a) + x(b)) / 2} y={y + 22}>{text}</Mark></g>)}</g>; })}
+const MinutesForTheDecision = () => { const x = m => 20 + m * 36; return <g>{[['background first', [['history of the queue', 0, 7, tone.record], ['ask', 7, 10, tone.reader]], tone.bad], ['request first', [['ask', 0, 2, tone.reader], ['evidence', 2, 4, tone.gateway], ['decide', 4, 6, tone.good], ['more questions', 6, 10, tone.record]], tone.good]].map(([name, parts, color], k) => { const y = 38 + k * 84; return <g key={name}><Mark x={20} y={y - 12} anchor="start" color={color}>{name}</Mark>{parts.map(([text, a, b, fill]) => <g key={text}><rect x={x(a) + 1} y={y} width={x(b) - x(a) - 2} height="34" rx="3" fill={fill} fillOpacity=".22" stroke={fill} strokeWidth="1.7" /><Mark x={(x(a) + x(b)) / 2} y={y + 22}>{text}</Mark></g>)}</g>; })}
   <path d={`M${x(6)} 30V82M${x(6)} 104V164`} stroke={tone.gap} strokeWidth="2.6" strokeDasharray="6 4" /><Mark x={x(6)} y={96} color={tone.gap}>the sponsor is called away</Mark>{[0, 2, 4, 6, 8, 10].map(m => <Label key={m} x={x(m)} y={182} size={13} mono weight={500} tone={c.muted}>{m}</Label>)}<Mark x={200} y={202} color={c.muted}>Minutes into the meeting</Mark></g>; };
 
 const Station = ({ x, y, ok }) => <g transform={`translate(${x} ${y}) scale(.62)`}><Device kind="sensor" x={0} y={0} tone={ok ? tone.record : tone.gap} /></g>;
-const CostOfEachChoice = () => <g>{[['wait', 'no cost now', 'question still open', tone.record], ['test for half a day', 'one bench, one engineer', 'question answered', tone.reader], ['roll out now', 'every station', 'you find out in the field', tone.bad]].map(([name, cost, result, color], k) => { const y = 46 + k * 86; return <g key={name}>
+const CostOfEachChoice = () => <g>{[['wait', 'no cost now', 'question still open', tone.record], ['test for half a day', 'one bench, one engineer', 'evidence to decide with', tone.reader], ['roll out now', 'every station', 'you find out in the field', tone.bad]].map(([name, cost, result, color], k) => { const y = 46 + k * 86; return <g key={name}>
   <Mark x={14} y={y - 22} anchor="start" color={color}>{name}</Mark>
   {k === 0 && <path d={`M30 ${y - 8}h20l-20 28h20zM30 ${y - 8}h20M30 ${y + 20}h20`} fill={color} fillOpacity=".12" stroke={color} strokeWidth="2" strokeLinejoin="round" />}{k === 1 && <g><Watch x={40} y={y + 6} r={14} color={color} /></g>}{k === 2 && [20, 42, 64].map(x => <Station key={x} x={x} y={y + 10} />)}
-  <Mark x={92} y={y + 11} anchor="start">{cost}</Mark><Arrow x1={248} y1={y + 6} x2={280} y2={y + 6} color={color} width={2.4} />
-  {k === 0 ? <Unknown x={300} y={y + 6} /> : k === 1 ? <Tick x={300} y={y + 6} size={9} /> : <Unknown x={300} y={y + 6} />}
+  <Mark x={92} y={y + 11} anchor="start">{cost}</Mark><Arrow x1={260} y1={y + 6} x2={280} y2={y + 6} color={color} width={2.4} />
+  {k === 0 ? <Unknown x={300} y={y + 6} /> : k === 1 ? <g><rect x="290" y={y - 7} width="20" height="26" rx="2" fill={c.plot} stroke={color} strokeWidth="1.8" /><Scribble x={294} y={y} w={12} widths={[1, 0.7, 1]} gap={6} /></g> : <Unknown x={300} y={y + 6} />}
   <Mark x={384} y={y + 36} anchor="end" color={c.muted}>{result}</Mark>{k < 2 && <Guide d={`M14 ${y + 45}H386`} />}</g>; })}</g>;
 
 const GateBeforeThePilot = () => <g>
@@ -36,13 +36,14 @@ const OneThread = () => <g>
 
 const AnswerInsideTheFence = () => <g>
   <Mark x={200} y={20} color={tone.reader}>“Will it work in the field?”</Mark>
-  <rect x="16" y="36" width="368" height="148" rx="10" fill={tone.gap} fillOpacity=".07" stroke={tone.gap} strokeWidth="1.8" strokeDasharray="6 5" /><Mark x={374} y={58} anchor="end" color={tone.gap}>the field</Mark>
-  <rect x="34" y="66" width="164" height="100" rx="8" fill={tone.good} fillOpacity=".16" stroke={tone.good} strokeWidth="2.2" /><Text x={116} y={92} lines={['one normal run', 'on the bench']} /><Label x={116} y={136} size={17} mono>4 of 4</Label><Tick x={116} y={150} />
-  {[['weather', 246, 96], ['busy load', 326, 96], ['long outages', 262, 146], ['more', 346, 146]].map(([name, x, y]) => <g key={name}><Unknown x={x} y={y - 6} r={9} /><Mark x={x} y={y + 18} color={c.muted}>{name}</Mark></g>)}
-  <Mark x={116} y={206} color={tone.good}>“Yes for this …”</Mark><Mark x={296} y={206} color={tone.gap}>“… this needs a pilot.”</Mark>
+  <rect x="14" y="36" width="182" height="142" rx="8" fill={tone.good} fillOpacity=".08" stroke={tone.good} strokeWidth="2.2" /><Mark x={105} y={58} color={tone.good}>on the bench</Mark>
+  <Mark x={28} y={90} anchor="start">normal run</Mark><Label x={150} y={91} size={16} mono>4 of 4</Label><Guide d="M28 106H182" /><Mark x={28} y={130} anchor="start">busy run</Mark><Label x={150} y={131} size={16} mono>2 of 4</Label><Mark x={105} y={162} color={c.muted}>confirmed in 20 s</Mark>
+  <rect x="208" y="36" width="178" height="142" rx="8" fill={tone.gap} fillOpacity=".07" stroke={tone.gap} strokeWidth="1.8" strokeDasharray="6 5" /><Mark x={297} y={58} color={tone.gap}>in the field</Mark>
+  {['weather', 'long outages', 'and more'].map((name, k) => <g key={name}><Unknown x={230} y={86 + k * 32} r={9} /><Mark x={248} y={91 + k * 32} anchor="start" color={c.muted}>{name}</Mark></g>)}
+  <Text x={105} y={204} lines={['“Yes for one', 'normal bench run.”']} tone={tone.good} /><Text x={297} y={204} lines={['“Next a busy bench test,', 'then maybe a pilot.”']} tone={tone.gap} />
 </g>;
 
 export default {
   'back-and-forward': [204, BackAndForward], 'minutes-for-the-decision': [212, MinutesForTheDecision], 'cost-of-each-choice': [266, CostOfEachChoice],
-  'pilot-proposal': [212, GateBeforeThePilot], 'decision-presentation': [234, OneThread], 'answer-inside-the-fence': [218, AnswerInsideTheFence],
+  'pilot-proposal': [212, GateBeforeThePilot], 'decision-presentation': [234, OneThread], 'answer-inside-the-fence': [234, AnswerInsideTheFence],
 };

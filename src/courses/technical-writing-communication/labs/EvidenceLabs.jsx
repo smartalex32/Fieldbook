@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { deadline, expectedIds, observationEnd, runs, timingBound } from '../content/parkline.js';
 import { c, ControlGroup, Curve, Drawing, FigurePlot, Barrier, Key, Lab, Label, Legend, Mark, Metrics, PlotStage, Reading, Segmented, Slider, secs, Span, tone, within } from './LabParts.jsx';
-import { lowestPlausible, pilotGate, treatMissing, verdictFor } from './models.js';
+import { lowestPlausible, pilotGate, shareDown, treatMissing, verdictFor } from './models.js';
 import { timingClass } from './revision-model.js';
 
 const ways = [['drop', 'Leave it out'], ['zero', 'Write 0'], ['end', 'Write 30'], ['show', 'Show the gap']];
@@ -21,7 +21,7 @@ export function MissingLab() {
   </Lab>;
 }
 
-const verdicts = { timely: ['confirmed in time', tone.good, 'primary'], unresolved: ['cannot tell', tone.gap, 'warning'], late: ['definitely late', tone.bad, 'danger'] };
+const verdicts = { timely: ['confirmed in time', tone.good, 'primary'], unresolved: ['cannot tell', tone.gap, 'warning'], late: ['definitely late', tone.bad, 'danger'], none: ['no result yet', tone.gap, 'warning'] };
 export function DeadlineLab() {
   const [time, setTime] = useState(19.5);
   const [bound, setBound] = useState(1);
@@ -53,28 +53,32 @@ const reasonText = { recovery: 'an outage reading', live: 'a new reading', cover
 export function GateLab() {
   const [slowest, setSlowest] = useState(17);
   const [liveDelay, setLiveDelay] = useState(8);
-  const [liveLimit, setLiveLimit] = useState(8);
+  const [liveLimit, setLimit] = useState(8);
+  const [agreedLimit, setAgreedLimit] = useState(8);
   const [done, setDone] = useState(3);
+  // A limit is agreed only while there is no result to look at.
+  const setLiveLimit = value => { setLimit(value); if (done === 0) setAgreedLimit(value); };
+  const setRuns = value => { setDone(value); if (value === 0) setAgreedLimit(liveLimit); };
   const planned = 3;
-  const { recovery, live, reasons, open } = pilotGate({ slowest, liveDelay, liveLimit, bound: timingBound, done, planned });
-  return <Lab caption="The gate follows the rules in proposal P-02. Both bars include the ±1 s clock error. The live limit and the plan of three runs are example values that the sponsor and the test engineer would agree before testing.">
-    <PlotStage formula="Can we review the pilot?" status={open ? 'the gate opens' : 'stopped by ' + reasons.map(reason => reasonText[reason]).join(' and ')} tone={open ? 'primary' : 'danger'}><Drawing height={300} maxWidth={620} label={`Slowest outage reading ${slowest} s, ${verdicts[recovery][0]}. Slowest new reading ${liveDelay} s against ${liveLimit} s, ${verdicts[live][0]}. ${done} of ${planned} runs done. The gate is ${open ? 'open' : 'shut'}.`}>{width => { const x = s => 18 + s * (width - 36) / 30; const row = (y, name, time, limit, verdict) => <g><Mark x={18} y={y} anchor="start">{name}</Mark><path d={`M${x(0)} ${y + 26}H${x(30)}`} stroke={c.grid} strokeWidth="1.8" /><path d={`M${x(limit)} ${y + 10}v32`} stroke={tone.reader} strokeWidth="2.6" strokeDasharray="5 3" /><Span x={x(time)} low={x(time - timingBound)} high={x(time + timingBound)} y={y + 26} color={looks[verdict]} /></g>; return <>
+  const { recovery, live, reasons, open } = pilotGate({ slowest, liveDelay, liveLimit, agreedLimit, bound: timingBound, done, planned });
+  const verdict = open ? 'the gate opens' : done === 0 ? 'no result yet' : reasons.includes('limit') ? 'limit raised after the result: agree it first, then test again' : 'stopped by ' + reasons.map(reason => reasonText[reason]).join(' and ');
+  return <Lab caption="The gate follows the rules in proposal P-02. Both bars include the ±1 s clock error. The live limit and the plan of three runs are example values that the sponsor and the test engineer would agree before testing. To agree another limit, go back to 0 runs and test again.">
+    <PlotStage formula="Can we review the pilot?" status={verdict} tone={open ? 'primary' : 'danger'}><Drawing height={300} maxWidth={620} label={`${done === 0 ? 'No result yet.' : `Slowest outage reading ${slowest} s, ${verdicts[recovery][0]}. Slowest new reading ${liveDelay} s against ${liveLimit} s, ${verdicts[live][0]}.`} ${done} of ${planned} runs done. The gate is ${open ? 'open' : 'shut'}${reasons.includes('limit') ? ', because the limit was raised after the result' : ''}.`}>{width => { const x = s => 18 + s * (width - 36) / 30; const row = (y, name, time, limit, verdict) => <g><Mark x={18} y={y} anchor="start">{verdict === 'none' ? name.replace('slowest ', '') + ': no result yet' : name}</Mark><path d={`M${x(0)} ${y + 26}H${x(30)}`} stroke={c.grid} strokeWidth="1.8" /><path d={`M${x(limit)} ${y + 10}v32`} stroke={tone.reader} strokeWidth="2.6" strokeDasharray="5 3" />{verdict !== 'none' && <Span x={x(time)} low={x(time - timingBound)} high={x(time + timingBound)} y={y + 26} color={looks[verdict]} />}</g>; return <>
       {row(22, 'slowest outage reading', slowest, deadline, recovery)}{row(86, 'slowest new reading', liveDelay, liveLimit, live)}{[0, 10, 20, 30].map(s => <Label key={s} x={x(s)} y={148} size={13} mono weight={500} tone={c.muted} anchor={s === 0 ? 'start' : s === 30 ? 'end' : 'middle'}>{s}</Label>)}
       <Mark x={18} y={178} anchor="start">runs done</Mark>{Array.from({ length: planned }, (_, k) => <circle key={k} cx={108 + k * 30} cy="174" r="10" fill={k < done ? tone.good : 'none'} fillOpacity=".45" stroke={k < done ? tone.good : tone.gap} strokeWidth="1.9" strokeDasharray={k < done ? undefined : '4 3'} />)}
       <path d={`M18 270H${width - 18}`} stroke={c.axis} strokeWidth="2.4" /><Barrier x={width / 2 - 24} y={270} open={open} color={open ? tone.good : tone.bad} /><Mark x={18} y={290} anchor="start">bench tests</Mark><Mark x={width - 18} y={290} anchor="end" color={open ? tone.good : c.muted}>pilot review</Mark></>; }}</Drawing><Key><Legend items={[['in time', tone.good], ['cannot tell', tone.gap], ['late', tone.bad], ['limit, dashed', tone.reader]]} /></Key></PlotStage>
-    <ControlGroup title="Results from the bench"><Slider name="Slowest outage reading" min={10} max={28} value={slowest} onChange={setSlowest} format={secs} /><Slider name="Slowest new reading" min={2} max={20} value={liveDelay} onChange={setLiveDelay} format={secs} /><Slider name="Agreed limit for new readings" min={3} max={20} value={liveLimit} onChange={setLiveLimit} format={secs} /><Slider name="Runs done" min={0} max={3} value={done} onChange={setDone} /></ControlGroup>
+    <ControlGroup title="Results from the bench"><Slider name="Slowest outage reading" min={10} max={28} value={slowest} onChange={setSlowest} format={secs} /><Slider name="Slowest new reading" min={2} max={20} value={liveDelay} onChange={setLiveDelay} format={secs} /><Slider name="Agreed limit for new readings" min={3} max={20} value={liveLimit} onChange={setLiveLimit} format={secs} /><Slider name="Runs done" min={0} max={3} value={done} onChange={setRuns} /></ControlGroup>
     <Metrics items={[['Outage readings', verdicts[recovery][0]], ['New readings', verdicts[live][0]], ['Runs', `${done} of ${planned}`]]} />
   </Lab>;
 }
 
-const share = value => Math.round(value * 100) + '%';
 export function FourOfFourLab() {
   const [trials, setTrials] = useState(4);
   const low = lowestPlausible(trials);
   const points = Array.from({ length: 80 }, (_, k) => [k + 1, lowestPlausible(k + 1) * 100]);
   return <Lab caption="Every trial so far has succeeded. The curve is the lowest true success rate that would still give such a run of luck at least one time in twenty. More successes push it up slowly, and it never reaches 100%.">
-    <PlotStage formula={`${trials} of ${trials} succeeded`} status={`could be as low as ${share(low)}`} tone={low >= 0.95 ? 'primary' : 'warning'}><Drawing height={268} maxWidth={620} label={`After ${trials} ${trials === 1 ? 'success' : 'successes in a row'}, a true success rate as low as ${share(low)} is still believable.`}>{width => <FigurePlot x={52} y={38} w={width - 72} h={176} xDomain={[0, 80]} yDomain={[0, 100]} xTicks={[0, 20, 40, 60, 80]} yTicks={[0, 25, 50, 75, 100]} xLabel="Successes in a row" yLabel="Success rate (%)">{(px, py) => <><path d={`M${px(0)} ${py(95)}H${px(80)}`} stroke={tone.reader} strokeWidth="2.4" strokeDasharray="6 4" /><rect x={within(px(trials) - 5, px(0), px(80) - 10)} y={py(100)} width="10" height={py(low * 100) - py(100)} fill={tone.gap} fillOpacity=".35" /><Curve points={points} px={px} py={py} tone={tone.gateway} width={2.8} /><circle cx={px(trials)} cy={py(low * 100)} r="6" fill={tone.gateway} /><Mark x={within(px(trials) + 12, 0, px(80) - 84)} y={Math.min(py(low * 100) + 22, py(0) - 8)} anchor="start">{'as low as ' + share(low)}</Mark></>}</FigurePlot>}</Drawing><Key><Legend items={[['lowest believable rate', tone.gateway], ['still possible', tone.gap], ['the sponsor’s 95%, dashed', tone.reader]]} /></Key></PlotStage>
+    <PlotStage formula={`${trials} of ${trials} succeeded`} status={`could be as low as ${shareDown(low)}`} tone={low >= 0.95 ? 'primary' : 'warning'}><Drawing height={268} maxWidth={620} label={`After ${trials} ${trials === 1 ? 'success' : 'successes in a row'}, a true success rate as low as ${shareDown(low)} is still believable.`}>{width => <FigurePlot x={52} y={38} w={width - 72} h={176} xDomain={[0, 80]} yDomain={[0, 100]} xTicks={[0, 20, 40, 60, 80]} yTicks={[0, 25, 50, 75, 100]} xLabel="Successes in a row" yLabel="Success rate (%)">{(px, py) => <><path d={`M${px(0)} ${py(95)}H${px(80)}`} stroke={tone.reader} strokeWidth="2.4" strokeDasharray="6 4" /><rect x={within(px(trials) - 5, px(0), px(80) - 10)} y={py(100)} width="10" height={py(low * 100) - py(100)} fill={tone.gap} fillOpacity=".35" /><Curve points={points} px={px} py={py} tone={tone.gateway} width={2.8} /><circle cx={px(trials)} cy={py(low * 100)} r="6" fill={tone.gateway} /><Mark x={within(px(trials) + 12, 0, px(80) - 112)} y={Math.min(py(low * 100) + 22, py(0) - 8)} anchor="start">{'as low as ' + shareDown(low)}</Mark></>}</FigurePlot>}</Drawing><Key><Legend items={[['lowest believable rate', tone.gateway], ['still possible', tone.gap], ['the sponsor’s 95%, dashed', tone.reader]]} /></Key></PlotStage>
     <ControlGroup title="Evidence so far"><Slider name="Successes in a row" min={1} max={80} value={trials} onChange={setTrials} /></ControlGroup>
-    <Metrics items={[['Lowest believable rate', share(low)], ['Enough to speak of 95%', low >= 0.95 ? 'Yes' : 'No']]} />
+    <Metrics items={[['Lowest believable rate', shareDown(low)], ['Enough to speak of 95%', low >= 0.95 ? 'Yes' : 'No']]} />
   </Lab>;
 }

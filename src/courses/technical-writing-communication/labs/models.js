@@ -65,16 +65,24 @@ export function verdictFor({ time, bound, limit = deadline }) {
   return { low, high, verdict: high <= limit ? 'timely' : low > limit ? 'late' : 'unresolved' };
 }
 
-/** Every condition that keeps the pilot gate shut under proposal P-02. */
-export function pilotGate({ slowest, liveDelay, liveLimit, bound, done, planned }) {
+/**
+ * Every condition that keeps the pilot gate shut under proposal P-02. Without a run there is no result to judge.
+ * `agreedLimit` is the live limit from before the first run. A higher one has to be agreed and tested again.
+ */
+export function pilotGate({ slowest, liveDelay, liveLimit, agreedLimit = liveLimit, bound, done, planned }) {
+  if (done === 0) return { recovery: 'none', live: 'none', reasons: ['coverage'], open: false };
   const reasons = [];
   const recovery = verdictFor({ time: slowest, bound }).verdict;
   const live = verdictFor({ time: liveDelay, bound, limit: liveLimit }).verdict;
   if (recovery !== 'timely') reasons.push('recovery');
   if (live !== 'timely') reasons.push('live');
+  if (liveLimit > agreedLimit) reasons.push('limit');
   if (done < planned) reasons.push('coverage');
   return { recovery, live, reasons, open: reasons.length === 0 };
 }
 
 /** Lowest true success rate that would still give `trials` successes in a row at least 5% of the time. */
 export const lowestPlausible = trials => 0.05 ** (1 / trials);
+
+/** Share with one decimal, rounded down, so that a value below a limit never reads as the limit. */
+export const shareDown = value => (Math.floor(value * 1000 + 1e-9) / 10).toFixed(1) + '%';

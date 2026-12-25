@@ -44,7 +44,7 @@ export const handoffLessons = [
     concepts: [
       {
         title: 'Make two readers test the same thing',
-        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions.\n\n“Within 20 seconds (s)” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.',
+        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions.\n\n“Within 20 seconds (s)” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.\n\nNASA’s guide to good requirements gives three words fixed jobs. **Shall** marks something that must be met and tested. **Should** marks a goal. **Will** states a fact.',
       },
       {
         title: 'Give the obligation an address',
@@ -64,7 +64,9 @@ export const handoffLessons = [
       ],
       text: `**Rationale.** A receipt at the dashboard service is a useful proxy, a stand-in measurement, for when the reading can be made available. Display rendering and higher load need their own evidence.
 
-**Verification record V-01.** Reset the bench between runs. Use the same station, four expected IDs (41–44) and payloads, staging order, scripted outage and restoration, and upload workload for both configurations in a matched pair. Normal load has no competing uploads. Stage the outage readings in the harness for the baseline and in the gateway queue for the candidate.
+**Verification record V-01.** The **harness** is the test program that plays the outage and sends the readings. The **candidate** is the new queue design, and the baseline is the current design.
+
+Reset the bench between runs. Use the same station, four expected IDs (41–44) and contents, staging order, scripted outage and restoration, and upload workload for both configurations in a matched pair. Normal load has no competing uploads. Stage the outage readings in the harness for the baseline and in the gateway queue for the candidate.
 
 ${replayProcedure}
 
@@ -74,7 +76,7 @@ The revised handoff lets a tester identify the denominator, meaning the four exp
     }],
     lab: 'stop-the-clock',
     labPrompt: 'The first wording passes this run. Change where the clock stops, and then change which readings are judged. Which wording is REC-01, and what does it say about the run?',
-    labModelNote: 'The service times are run B1. The sending times are invented for this lab.',
+    labModelNote: 'The service times come from a recorded run of the current design, called B1 later in the course. The sending times are invented for this lab.',
     questions: [
       {
         prompt: 'The gateway sent four IDs within 15 s of restoration. The dashboard acknowledged three IDs in that time. What does V-01 still require?',
@@ -128,7 +130,7 @@ The revised handoff lets a tester identify the denominator, meaning the four exp
 This is a proposal with a precise review question. V-01 will supply evidence about the normal-load criterion. A separate mixed-load run can expose a risk and guide the next design review.`,
     }],
     lab: 'share-the-link',
-    labPrompt: 'With outage readings first, read how long a new reading can wait. Switch to new readings first. What happens to the 20 s limit? Then look for traffic that suits both.',
+    labPrompt: 'With outage readings first, read the longest time a new reading takes from ready to arrived. Switch to new readings first. What happens to the 20 s limit? Then look for traffic that suits both.',
     labModelNote: 'A simple queue with a steady rhythm. It leaves out lost messages, repeated sends and the time a confirmation needs.',
     questions: [
       {
@@ -180,8 +182,8 @@ Recording acceptance for the bench candidate gives implementers permission to bu
     }],
     questions: [
       {
-        prompt: 'After new evidence the team accepts a queue in the dashboard service instead. How should it record the change?',
-        answer: 'Create a new ADR naming the new queue location, evidence and consequences. Mark ADR-07 superseded and link the new record. Readers of earlier tests can still see why the gateway queue was chosen.',
+        prompt: 'After new evidence the team accepts a queue saved to disk at the gateway instead. How should it record the change?',
+        answer: 'Create a new ADR naming the new way to store the queue, the evidence and consequences. Mark ADR-07 superseded and link the new record. Readers of earlier tests can still see why the first queue was chosen.',
       },
       {
         prompt: 'Which sentence belongs in the consequences of ADR-07, so a future engineer can review the design responsibly?',
