@@ -8,11 +8,18 @@ export const engineeringIntroductions = [
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['what-travels-in-a-radio-wave', 'how-an-echo-measures-distance'],
+    intuition: 'If you clap in a tunnel you can time the echo. If you hum steadily you cannot, because the echo of the hum sounds like the hum itself.',
+    figureAfter: 'A drawing against time',
+    conceptFigures: {
+      'A feature that can be recognised twice': 'recognise-twice',
+      'Processing means comparing records': 'slide-to-match',
+    },
     concepts: [
-      { title: 'A drawing against time', text: 'A waveform describes how a signal changes with time at a particular point. A signal may continue at a steady frequency, arrive in short bursts called pulses, or change frequency during a burst. The rapid underlying oscillation is the carrier. A slower rise and fall in its amplitude gives the burst its outline, called the envelope.' },
-      { title: 'A feature that can be recognised twice', text: 'A short burst has a beginning the receiver can recognise when it returns. A continuous, unchanging tone has no distinctive beginning in the middle of its transmission. Many possible delays would leave the same part of the cycle visible. A sweep, also called a chirp, changes frequency in a known sequence and gives successive parts of the transmission different frequencies.' },
+      { title: 'A drawing against time', text: 'A waveform describes how a signal changes with time at a particular point. A signal may continue at a steady frequency, arrive in short bursts called pulses, or change frequency during a burst.' +
+          '\n\nThe rapid underlying oscillation is the carrier. A slower rise and fall in its amplitude gives the burst its outline, called the envelope.' },
+      { title: 'A feature that can be recognised twice', text: 'A short burst has a beginning the receiver can recognise when it returns. A continuous, unchanging tone has no distinctive beginning in the middle of its transmission. Many possible delays would leave the same part of the cycle visible.' +
+          '\n\nA sweep, also called a chirp, changes frequency in a known sequence and gives successive parts of the transmission different frequencies.' },
       { title: 'Processing means comparing records', text: 'The receiver records a sequence of samples, individual readings taken at known times. A processor can compare this record with a copy of the transmitted pattern and look for a time shift that brings the two into line. The structure in the original signal determines which shifts can be told apart.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lectures 1 and 5, basic radar and pulse compression', url: radarLectures }],
@@ -26,9 +33,13 @@ export const engineeringIntroductions = [
     minutes: 5,
     prerequisites: ['what-a-waveform-tells-the-receiver', 'iq-phasors-spectra'],
     figureAfter: 'The same delay on successive pulses',
+    intuition: 'A teacher marks attendance on one row per day and one column per pupil. Reading along a row or down a column answers different questions. A radar record works the same way.',
+    conceptFigures: { 'One listening interval': 'one-row-of-samples', 'Which differences survive': 'turning-column' },
     concepts: [
-      { title: 'One listening interval', text: 'Imagine a page with a new row for every transmitted pulse. The first entry in a row is taken just after that pulse, the next a little later, and so on. Reading across a row follows time since transmission. Echoes farther along this row had longer journeys, provided they all came from the same pulse.' },
-      { title: 'The same delay on successive pulses', text: 'Reading down one column follows the same delay after successive transmissions. The strength or phase can change down the column even if the echo stays in roughly the same range interval. Timing within one pulse record is called fast time. Timing from one pulse to the next is called slow time. Both are ordinary time, indexed in different ways.' },
+      { title: 'One listening interval', text: 'Imagine a page with a new row for every transmitted pulse. The first entry in a row is taken just after that pulse, the next a little later, and so on.' +
+          '\n\nReading across a row follows time since transmission. Echoes farther along this row had longer journeys, provided they all came from the same pulse.' },
+      { title: 'The same delay on successive pulses', text: 'Reading down one column follows the same delay after successive transmissions. The strength or phase can change down the column even if the echo stays in roughly the same range interval.' +
+          '\n\nTiming within one pulse record is called fast time. Timing from one pulse to the next is called slow time. Both are ordinary time, indexed in different ways.' },
       { title: 'Which differences survive', text: 'The width and shape of an echo influence whether two returns can be separated along a row. The number of rows and the time between them influence which pulse-to-pulse changes can be seen. This is why the same record can tell us about both range and motion.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 8, Pulse Doppler Techniques', url: radarLectures }],
@@ -40,12 +51,20 @@ export const engineeringIntroductions = [
     intro: true,
     questions: [],
     minutes: 6,
-    illustration: false,
     prerequisites: ['how-echo-strength-is-described', 'what-a-waveform-tells-the-receiver'],
+    intuition: 'At a noisy party you hear many sounds, and only some are your name. Sometimes you turn round for nothing, and sometimes you miss a call. A detector makes the same two mistakes.',
+    figureAfter: 'A surface sends energy in many directions',
+    conceptFigures: {
+      'Real echoes can be background': 'echo-clutter-noise',
+      'A decision has two ways to be wrong': 'two-mistakes',
+    },
     concepts: [
-      { title: 'A surface sends energy in many directions', text: 'An echo depends on what the wave met and which way that surface faced. A smooth sheet seen face-on can return much more energy to the antenna than the same sheet seen at a slant. Material, wavelength and viewing angle all influence how bright the return appears. This pattern of behaviour is part of an echo signature.' },
-      { title: 'Real echoes can be background', text: 'When rain is the subject of an observation, returns from raindrops are useful. A nearby building may also return a strong, real echo. Unwanted echoes from the scene are called clutter. Noise is the random variation added to the measurement, including variation from the electronics. A weak return can disappear among either kind of background.' },
-      { title: 'A decision has two ways to be wrong', text: 'A detector compares a measured quantity with a decision level, or threshold. Random variation can carry a background reading above it, producing a false alarm. A useful echo can fall below it, producing a miss. With the same readings, raising the threshold can reduce false alarms and leave more real echoes unreported. Judging a detector therefore requires knowing which observations actually contained the phenomenon of interest.' },
+      { title: 'A surface sends energy in many directions', text: 'An echo depends on what the wave met and which way that surface faced. A smooth sheet seen face-on can return much more energy to the antenna than the same sheet seen at a slant.' +
+          '\n\nMaterial, wavelength and viewing angle all influence how bright the return appears. This pattern of behaviour is part of an echo signature.' },
+      { title: 'Real echoes can be background', text: 'When rain is the subject of an observation, returns from raindrops are useful. A nearby building may also return a strong, real echo. Unwanted echoes from the scene are called clutter.' +
+          '\n\nNoise is the random variation added to the measurement, including variation from the electronics. A weak return can disappear among either kind of background.' },
+      { title: 'A decision has two ways to be wrong', text: 'A detector compares a measured quantity with a decision level, or threshold. Random variation can carry a background reading above it, producing a false alarm. A useful echo can fall below it, producing a miss.' +
+          '\n\nWith the same readings, raising the threshold can reduce false alarms and leave more real echoes unreported. Judging a detector therefore requires knowing which observations actually contained the phenomenon of interest.' },
     ],
     sources: [
       { label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lectures 4 and 5, radar cross section and detection', url: radarLectures },
@@ -61,10 +80,20 @@ export const engineeringIntroductions = [
     minutes: 6,
     prerequisites: ['from-echo-to-display', 'what-counts-as-an-echo'],
     figureAfter: 'A position between observations',
+    intuition: 'You see a cyclist pass behind a row of houses and look at the gap where they should appear next. You keep a position and a speed in mind, not only the last sight. A radar track does the same.',
+    conceptFigures: {
+      'A mark has no memory': 'marks-or-track',
+      'How much confidence belongs to a point?': 'spread-in-a-gap',
+    },
     concepts: [
-      { title: 'A mark has no memory', text: 'A report from one sweep of a radar gives a measured position at a particular time. The next sweep might give a mark nearby. The instrument still has to decide whether the two marks belong to the same moving object. Linking a new observation to an existing track is called association.' },
-      { title: 'A position between observations', text: 'A tracker keeps a description of motion, called a state. It may contain position and velocity. Starting from the last state, the tracker estimates where the object will be at a later time. That prediction can continue during a gap in observations. When a fresh measurement arrives, the difference between its position and the prediction gives the tracker a correction to consider.' },
-      { title: 'How much confidence belongs to a point?', text: 'A plotted position can be surrounded by a region of plausible positions. A noisy observation has a broader spread. A prediction may also spread out during a long gap because the object could have changed course. A tracking filter uses both uncertainties to decide how far the estimate should move toward a new observation.' },
+      { title: 'A mark has no memory', text: 'Each sweep of a radar reports positions at particular times. The next sweep may give a mark close to the last one. Nothing in the mark itself says that it came from the same boat.' +
+          '\n\nThe instrument has to decide which marks belong together. Linking a new reading to an existing track is called association.' },
+      { title: 'A position between observations', text: 'A tracker keeps a short description of each object, called its state. The state usually holds a position and a velocity.' +
+          '\n\nFrom the last state, the tracker works out where the object should be a little later. This is the prediction. It can continue for a while when readings are missing.' +
+          '\n\nWhen a new reading arrives, the tracker compares it with the prediction. The difference shows how the track should be corrected.' },
+      { title: 'How much confidence belongs to a point?', text: 'No position is exact. Around each point there is a region in which the object may really be. A noisy reading has a large region.' +
+          '\n\nThe region of a prediction grows with time, because the object could have changed its speed or course. After a few scans without a reading it can be wide. A new reading makes it smaller again.' +
+          '\n\nA tracking filter uses both regions to decide how far to move from the prediction toward the reading.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 9, Tracking and Parameter Estimation', url: radarLectures }],
   },

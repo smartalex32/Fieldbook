@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { curriculum } from '../src/courses/radar/content/curriculum.js';
-import { applicationLabs } from '../src/courses/radar/labs/applications/registry.js';
-import { lessonModels } from '../src/courses/radar/labs/lesson-models.js';
+import { labs } from '../src/courses/radar/labs/registry.js';
 import { expectLessonFigures } from './fixtures/course-experience.js';
 
 const lessons = curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
@@ -61,23 +60,9 @@ for (const { width, colorScheme } of [{ width: 320, colorScheme: 'dark' }, { wid
       }
       await expect(lab.locator('.experiment-body > .lab-loading')).toHaveCount(0);
       await expect(lab.locator('.experiment-body > :not([role=status], .lab-prompt, .lab-model-note)')).toBeVisible();
-      const rebuilt = applicationLabs[lesson.lab];
-      const model = lessonModels[lesson.id];
-      if (rebuilt) {
-        await expect(lab.getByRole('heading', { name: rebuilt.title })).toBeVisible();
-        await expect.poll(() => clippedLabels(lab.locator('.lab-figure svg')), { message: lesson.id }).toEqual([]);
-        if (await lab.getByRole('slider').count()) await expectReset(lab);
-      } else if (model) {
-        await expect(lab.getByRole('heading', { name: model.title })).toBeVisible();
-        await expect.poll(() => clippedLabels(lab.locator('.lab-figure svg')), { message: lesson.id }).toEqual([]);
-        const { name, initial, min, max } = model.controls[0];
-        const slider = lab.getByRole('slider', { name });
-        await expect(slider).toHaveValue(String(initial));
-        await slider.press(initial === max ? 'Home' : 'End');
-        await expect(slider).toHaveValue(String(initial === max ? min : max));
-        await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
-        await expect(slider).toHaveValue(String(initial));
-      }
+      await expect(lab.getByRole('heading', { name: labs[lesson.lab].title })).toBeVisible();
+      await expect.poll(() => clippedLabels(lab.locator('.lab-figure svg')), { message: lesson.id }).toEqual([]);
+      if (await lab.getByRole('slider').count()) await expectReset(lab);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(width);
     }
     expect(errors).toEqual([]);

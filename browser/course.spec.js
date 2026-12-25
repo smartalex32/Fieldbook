@@ -38,10 +38,11 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.locator('.main .section-anchor')).toHaveCount(3);
   expect(await page.locator('.main .section-anchor').evaluateAll(items => items.map(item => item.id)))
     .toEqual(['concepts', 'illustrations', 'practice']);
-  await expect(page.locator('#concepts .static-illustration')).toBeVisible();
+  await expect(page.locator('#concepts .static-illustration')).toHaveCount(3);
+  await expect(page.locator('#concepts .static-illustration').first()).toBeVisible();
   await expect(page.locator('#illustrations .experiment')).toBeVisible();
-  await page.locator('.experiment').getByRole('button', { name: 'Echo', exact: true }).click();
-  await expect(page.locator('.chain-description')).toContainText('raindrops');
+  await page.locator('.experiment').getByRole('radiogroup', { name: 'Stage' }).getByText('2 Scatter', { exact: true }).click();
+  await expect(page.locator('.experiment .lab-status-banner')).toContainText('The drops scatter');
 
   const firstQuestion = page.locator('.practice-question').first();
   await expect(firstQuestion.locator('p')).toBeHidden();
@@ -216,7 +217,9 @@ test('core lab controls still respond and reset', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset lab parameters' }).click();
   await expect(page.getByRole('img', { name: /^Speed map/ })).toBeVisible();
   await openLab(page, 'scopes');
-  await page.getByRole('group', { name: 'Radar display view' }).getByRole('button', { name: 'RHI', exact: true }).click();
+  await page.getByRole('radiogroup', { name: 'Radar display view' }).getByText('B-scope', { exact: true }).click();
+  await expect(page.getByRole('img', { name: /bearing across and slant range up/i })).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Radar display view' }).getByText('RHI', { exact: true }).click();
   await expect(page.getByRole('img', { name: /height versus ground range/i })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -257,29 +260,31 @@ test('legacy lab links open an embedded illustration and keyboard rotation works
   const map = page.locator('#illustrations .experiment').getByRole('img', { name: /rotatable three-dimensional/i });
   const edges = map.locator('path').first();
   const initial = await edges.getAttribute('d');
-  await map.press('ArrowLeft');
+  await page.getByRole('group', { name: 'Turn the view with the arrow keys' }).press('ArrowLeft');
   await expect(edges).not.toHaveAttribute('d', initial);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('the antenna mesh redraws on pointer rotation and on persistent theme changes', async ({ page }) => {
+test('the three-dimensional view redraws on pointer rotation and on persistent theme changes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await openLab(page, 'array');
-  const mesh = page.getByRole('img', { name: /interactive 3D radiation pattern/i });
-  await mesh.scrollIntoViewIfNeeded();
-  const before = await mesh.evaluate(canvas => canvas.toDataURL());
-  const box = await mesh.boundingBox();
+  await openLab(page, 'geometry');
+  const view = page.getByRole('img', { name: /rotatable three-dimensional/i });
+  await view.scrollIntoViewIfNeeded();
+  const ground = view.locator('path').first();
+  const colour = () => ground.evaluate(path => getComputedStyle(path).stroke);
+  const before = await ground.getAttribute('d');
+  const box = await view.boundingBox();
   const start = { x: box.x + box.width / 2, y: box.y + Math.min(100, box.height / 2) };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 45, start.y + 35, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(async () => await mesh.evaluate(canvas => canvas.toDataURL()) !== before).toBe(true);
+  await expect(ground).not.toHaveAttribute('d', before);
 
-  const rotated = await mesh.evaluate(canvas => canvas.toDataURL());
+  const dark = await colour();
   await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect.poll(async () => await mesh.evaluate(canvas => canvas.toDataURL()) !== rotated).toBe(true);
+  await expect.poll(colour).not.toBe(dark);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('switch', { name: 'Dark mode' }).click();

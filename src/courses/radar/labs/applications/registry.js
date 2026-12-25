@@ -4,7 +4,7 @@ const group = (load, titles) => Object.fromEntries(Object.entries(titles).map(([
   id, { title, Component: lazy(async () => ({ default: (await load())[name] })) },
 ]));
 
-/** Labs of units 9 to 15. Each ID is a lesson ID, or a shared lab that only these lessons use. */
+/** Labs of units 9 to 16. Each ID is a lesson ID, or a shared lab that only these lessons use. */
 export const applicationLabs = {
   ...group(() => import('./ArrayLabs.jsx'), {
     'digital-beamforming-adaptive': ['Blind to one beacon', 'BeaconLab'],

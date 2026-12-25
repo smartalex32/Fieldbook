@@ -19,7 +19,9 @@ const introductoryLessons = [
     figureAfter: 'Send, receive, measure',
     lab: 'overview',
     labOptions: { introductory: true },
-    labPrompt: 'Select each stage to follow the signal from the antenna to the rain cloud and back to the display.',
+    labPrompt: 'Choose stages 1 to 5 in order and follow the signal from the antenna to the rain and back to the display. Then move the rain to 20 km and compare the delay.',
+    intuition: 'Shine a torch into fog at night. You see the fog because it sends some of your own light back to you. A weather radar sees rain in much the same way, with radio waves in place of light.',
+    conceptFigures: { 'A way to measure from a distance': 'range-ring', 'A radio wave and its echo': 'drops-scatter' },
     concepts: [
       {
         title: 'A way to measure from a distance',
@@ -33,8 +35,8 @@ const introductoryLessons = [
       },
       {
         title: 'Send, receive, measure',
-        text: 'A transmitter produces a radio signal. An antenna sends it out and can also collect a returning signal. A receiver makes the weak echo measurable. The instrument analyzes the echo to estimate a property such as distance. A display can then show that estimate as a mark or colored patch.' +
-          "\n\nThe transmitter, receiver, and processor carry out different jobs. A receiver can report a voltage sample without knowing what produced it. The processor compares many samples and makes an estimate. The picture you see is the end of that process, and its colors or symbols must be read using the legend.",
+        text: 'A transmitter produces a radio signal. An antenna sends it out and can also collect a returning signal. A receiver makes the weak echo measurable. A processor analyses the echo to estimate a property such as distance. A display can then show that estimate as a mark or coloured patch.' +
+          '\n\nThe transmitter, receiver, and processor carry out different jobs. A receiver only reports how strong the signal is from moment to moment. It does not know what produced it. The processor compares many of these readings and makes an estimate. The picture you see is the end of that process, and its colours or symbols must be read using the legend.',
       },
     ],
     questions: [
@@ -68,11 +70,13 @@ const introductoryLessons = [
     prerequisites: ['what-is-radar'],
     intuition: 'Imagine timing a clap and its echo. The time on the stopwatch includes travel to the wall and back. A pulse radar uses the same timing idea with radio waves.',
     figureAfter: 'Out and back',
-    labModelNote: 'Compare echo onset in the timing chart, with pulse width and repetition interval held fixed. That chart uses a clear air path and one ideal reflector. The lower chart compares two separate echoes.',
+    labModelNote: 'The chart uses a clear air path, one ideal reflector and one pulse.',
     takeaways: 'In the colocated geometry, use half the total travel distance. At about 300 metres per microsecond, 1 microsecond of round-trip time represents about 150 metres of range.',
     related: ['from-echo-to-display', 'pulse-echo'],
     lab: 'pulse',
-    labPrompt: 'Set Target range to 30 km and then to 80 km. Keep the other controls at their defaults and compare when the received echo appears in the timing chart.',
+    labPrompt: 'The reflector starts at 30 km. Press play and watch when the echo arrives in the timing chart. Then set Target range to 80 km, play again and compare the two delays.',
+    conceptFigures: { 'A pulse is a short burst': 'pulse-stopwatch', 'Radio waves travel fast': 'microsecond-ruler' },
+    labOptions: { view: 'flight' },
     concepts: [
       {
         title: 'A pulse is a short burst',
@@ -81,13 +85,13 @@ const introductoryLessons = [
       },
       {
         title: 'Out and back',
-        text: 'Imagine an object 300 metres from a radar that sends and receives from the same place. The wave travels 300 metres to the object and another 300 metres back. The delay therefore describes 600 metres of travel. Halve the total travel distance to get the range. \\[R = \\frac{c\\tau}{2}\\] Here \\(R\\) is range, \\(c\\) is the speed of the radio wave, and \\(\\tau\\) (tau) is the round-trip echo delay.' +
-          "\n\nThe formula assumes the transmitter and receiver are at essentially the same location. If they are far apart, the two legs can have different lengths. The same timer still measures total path travel, but dividing by two would no longer give the distance from either station to the reflector.",
+        text: 'Imagine an object 300 metres from a radar that sends and receives from the same place. The wave travels 300 metres to the object and another 300 metres back. The delay therefore describes 600 metres of travel. Halve the total travel distance to get the range. \\[R = \\frac{c\\tau}{2}\\] Here \\(R\\) is range, \\(c\\) is the speed of the radio wave, and \\(\\tau\\) (tau) is the round-trip echo delay. The symbol \\(\\tau\\) is a Greek letter often used for a delay.' +
+          '\n\nThe formula assumes the transmitter and receiver are at almost the same place. If they are far apart, the two legs can have different lengths. The same timer still measures total path travel, but dividing by two would no longer give the distance from either station to the reflector.',
       },
       {
         title: 'Radio waves travel fast',
-        text: 'Radio waves in air move at close to 300 metres per microsecond. A microsecond is one millionth of a second. In this simplified example, an echo that takes two microseconds has traveled about 600 metres in total, so the object is about 300 metres away.' +
-          "\n\nA delay interval of 1 microsecond corresponds to about 150 metres of range because the wave has to cover both legs during that interval. So a clock error of even 0.1 microsecond would move all reported ranges by about 15 metres. Fast propagation makes small timing errors visible as meaningful distance errors.",
+        text: 'Radio waves in air move at close to 300 metres per microsecond. A microsecond is one millionth of a second. In this simplified example, an echo that takes two microseconds has travelled about 600 metres in total, so the object is about 300 metres away.' +
+          '\n\nA delay interval of 1 microsecond corresponds to about 150 metres of range because the wave has to cover both legs during that interval. So a clock error of even 0.1 microsecond would move all reported ranges by about 15 metres. Fast propagation makes small timing errors visible as meaningful distance errors.',
       },
     ],
     questions: [
@@ -110,22 +114,29 @@ const introductoryLessons = [
     title: 'From an echo to a display',
     summary: 'Read a radar mark as a measurement of distance and direction. Learn what it can tell you about the observed scene.',
     lab: 'scopes',
-    labPrompt: 'Start with the plan view, which looks down from above. Move the Look bearing control and watch which echoes the selected direction includes.',
+    labPrompt: 'The beam points at 032° and collects two echoes. Move Look bearing to 053° and then to 075°. Watch which marks fill in and what this direction receives.',
+    intuition: 'Stand in a dark field and sweep a narrow torch beam around you. You learn what is out there from where the beam is pointing when something lights up, and from how far away it seems. A radar map is built in the same way.',
+    figureAfter: 'A plan view is a map from above',
+    conceptFigures: {
+      'Distance and direction describe location': 'look-direction',
+      'A mark represents evidence': 'hill-shadow',
+    },
+    labOptions: { simple: true },
     concepts: [
       {
         title: 'Distance and direction describe location',
         text: 'Range alone tells you how far away an echo came from. A rain shower five kilometres away could be north, south, east, or west. A directional antenna can look mainly one way at a time. Its pointing direction when the echo is recorded gives a direction estimate called a bearing.' +
-          "\n\nBearings on a north-up map are usually measured clockwise from north. For example, 090° is east and 180° is south. The pointing direction is typically an estimate because a real antenna illuminates a spread of angles. Later lessons separate beamwidth from how accurately a signal can be centered within it.",
+          '\n\nBearings on a north-up map are usually measured clockwise from north. For example, 090° is east and 180° is south. The pointing direction is typically an estimate because a real antenna illuminates a spread of angles. Later lessons explain how wide that spread is and how precisely a direction can be found inside it.',
       },
       {
         title: 'A plan view is a map from above',
-        text: 'A plan view plots echoes as if you were looking down at the scene. Position on the map shows estimated distance and direction. Many displays also use color to represent a quantity such as the strength of the returned signal. Read the legend to identify what the colors mean.' +
-          "\n\nThe displayed distance can be measured along the line of sight or projected onto the ground. A nearby hill or a tall storm can make those distances differ. Look for labels such as slant range or ground range before using the map to compare two products.",
+        text: 'A plan view plots echoes as if you were looking down at the scene. Position on the map shows estimated distance and direction. Many displays also use colour to represent a quantity such as the strength of the returned signal. Read the legend to identify what the colours mean.' +
+          '\n\nThe displayed distance can be measured along the line of sight, called slant range, or along the ground, called ground range. A nearby hill or a tall storm can make those distances differ. Look for these labels before using the map to compare two products.',
       },
       {
         title: 'A mark represents evidence',
         text: 'A mark comes from a measured return. Rain, terrain, and other surfaces can all make echoes. Noise means unwanted variation in the measurement, and it can hide weak echoes. A blank patch on a display means the instrument has reported no return there under the chosen settings. That alone cannot establish what is present.' +
-          "\n\nStart by checking what the radar could observe. A hill can hide a lower object behind it, and a wide color scale can hide a weak return. Conversely, a building can give a perfectly real echo that is irrelevant to the question you are asking. A visible mark and a confident interpretation are two different things.",
+          '\n\nStart by checking what the radar could observe. A hill can hide a lower object behind it, and a wide colour scale can hide a weak return. Conversely, a building can give a perfectly real echo that is irrelevant to the question you are asking. A visible mark and a confident interpretation are two different things.',
       },
     ],
     questions: [

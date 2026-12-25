@@ -3,7 +3,6 @@ import { specialistEngineering } from '../src/courses/radar/content/specialist/e
 import { specialistEnvironment } from '../src/courses/radar/content/specialist/environment.js';
 import { specialistImaging } from '../src/courses/radar/content/specialist/imaging.js';
 import { specialistTransportation } from '../src/courses/radar/content/specialist/transportation.js';
-import { specialistModels } from '../src/courses/radar/labs/specialist-models.js';
 import { expectLessonFigures } from './fixtures/course-experience.js';
 
 const lessons = [...specialistEngineering, ...specialistEnvironment, ...specialistImaging, ...specialistTransportation];
@@ -29,26 +28,16 @@ test('specialist lessons show readable concepts, dedicated diagrams, labs, and p
     titles.forEach(title => figures.add(title));
     await expect(page.locator('.experiment-body > :not([role=status], .lab-prompt)').first()).toBeVisible();
 
-    if (lesson.lab === 'specialist-model') {
-      const { name, initial, max } = specialistModels[lesson.labOptions.model].controls[0];
-      const slider = page.getByRole('slider', { name });
-      await expect(slider).toHaveValue(String(initial));
-      await slider.press('End');
-      await expect(slider).toHaveValue(String(max));
-      await page.getByRole('button', { name: 'Reset lab parameters' }).click();
-      await expect(slider).toHaveValue(String(initial));
-    } else {
-      const slider = page.locator('.experiment').getByRole('slider').first();
-      const [initial, min, max] = await slider.evaluate(input => [input.value, input.min, input.max]);
-      await slider.press(initial === max ? 'Home' : 'End');
-      await expect(slider).toHaveValue(initial === max ? min : max);
-      await page.getByRole('button', { name: 'Reset lab parameters' }).click();
-      await expect(slider).toHaveValue(initial);
-    }
+    const slider = page.locator('.experiment').getByRole('slider').first();
+    const [initial, min, max] = await slider.evaluate(input => [input.value, input.min, input.max]);
+    await slider.press(initial === max ? 'Home' : 'End');
+    await expect(slider).toHaveValue(initial === max ? min : max);
+    await page.getByRole('button', { name: 'Reset lab parameters' }).click();
+    await expect(slider).toHaveValue(initial);
 
     const exercise = page.locator('.practice-question').first();
     await exercise.locator('.reveal').click();
-    await expect(exercise.locator('p')).toBeVisible();
+    await expect(exercise.locator('p').first()).toBeVisible();
     await expect(page.locator('.katex-error')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(360);
   }

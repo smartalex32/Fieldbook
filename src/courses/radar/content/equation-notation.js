@@ -18,7 +18,7 @@ const radarCrossSection = 'Equivalent area that describes backscatter strength i
 const noiseOnly = 'Null hypothesis under which the test cell contains no signal from the reflector under test.';
 const signalPresent = 'Alternative hypothesis under which a signal is present.';
 const transpose = 'Transpose, which exchanges the rows and columns of a matrix or vector.';
-const stateTransition = 'State-transition matrix that advances the modeled state over one time step.';
+const stateTransition = 'State-transition matrix that advances the modelled state over one time step.';
 const stateCovariance = 'Covariance of the estimated state error. A minus sign denotes the predicted value and a plus sign denotes the updated value.';
 const processCovariance = 'Process noise covariance, which represents uncertainty added during state prediction.';
 const measurementCovariance = 'Measurement noise covariance, which describes uncertainty in the reported observations.';
@@ -188,8 +188,8 @@ export const radarEquationNotation = {
   'phased-arrays-scanning': {
     θ_0: 'Desired steering angle measured from broadside.',
     θ: 'Observation angle measured from broadside.',
-    d: 'Distance between neighboring array elements, in metres.',
-    'Δϕ': 'Steering phase step between neighboring elements, in radians.',
+    d: 'Distance between neighbouring array elements, in metres.',
+    'Δϕ': 'Steering phase step between neighbouring elements, in radians.',
     λ: wavelength,
     π: pi,
     M: 'Number of distinct beam positions in the sequential scan.',
@@ -221,7 +221,14 @@ export const radarEquationNotation = {
     R_min: 'Nearest range at which the receiver can listen after transmission and recovery.',
     c: waveSpeed,
   },
+  'transmission-lines-waveguides': {
+    Γ: 'Reflection coefficient, the reflected voltage wave divided by the arriving one.',
+    Z_0: 'Characteristic impedance of the line, in ohms.',
+    Z_L: 'Impedance of the load at the end of the line, in ohms.',
+  },
   'receiver-noise-calibration': {
+    F: 'Noise factor, the ratio by which a device lowers the signal-to-noise ratio, as a linear ratio.',
+    G: 'Power gain of the stage, as a linear ratio.',
     T_0: 'Reference temperature of 290 kelvins.',
     k: 'Boltzmann constant, which converts temperature to thermal noise energy per unit bandwidth.',
     N_dBm: 'Receiver input-referred noise power in the specified bandwidth, in dBm.',
@@ -261,6 +268,7 @@ export const radarEquationNotation = {
     f_D: dopplerShift,
   },
   'sampling-pulse-compression': {
+    BT: 'Product of the bandwidth and the pulse duration, a number without a unit.',
     f_s: sampleRate,
     'ΔR_s': 'Increment in range represented by one adjacent ADC sample, in metres.',
     c: waveSpeed,
@@ -333,6 +341,7 @@ export const radarEquationNotation = {
     f_micro: 'Small Doppler shift caused by motion of part of the object relative to the main body, in hertz.',
     v_rad: 'Radial velocity of the moving scatterer relative to the main body, in metres per second.',
     t: 'Time in seconds.',
+    i: 'Number of the reflecting part.',
   },
   'clutter-statistics-attribution': {
     P_clutter: 'Power contributed by the environmental clutter echoes.',
@@ -356,7 +365,7 @@ export const radarEquationNotation = {
   'cfar-detector-evaluation': {
     γ: 'Power threshold applied to the cell under test.',
     α: 'Threshold multiplier that scales the local background power estimate.',
-    '\\hat M': 'Estimated background power from the neighboring reference cells.',
+    '\\hat M': 'Estimated background power from the neighbouring reference cells.',
     N: 'Number of reference cells used to estimate the local background.',
     H_0: noiseOnly,
     P_FA: falseAlarmProbability,

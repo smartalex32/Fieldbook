@@ -9,7 +9,7 @@ export { Area, Ground, Person } from '../../../components/lab/MotionFigure.jsx';
 export { AngleArc } from '../../../components/lab/FigureKit.jsx';
 
 /*
- * One meaning per colour in every figure and lab of units 9 to 15. A shape, dash or label repeats it.
+ * One meaning per colour in every figure and lab of units 9 to 16. A shape, dash or label repeats it.
  * sent: the transmitted wave and the settings of the instrument. echo: the received signal and every measured value.
  * truth: a prediction, a reference or a requirement. clutter: ground, noise and unwanted echoes. fault: errors, false alarms, ambiguity and missed limits.
  * frame: equipment, buildings and axes.
