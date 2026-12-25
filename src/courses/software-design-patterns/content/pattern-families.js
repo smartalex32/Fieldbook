@@ -8,10 +8,17 @@ export const patternFamilies = [
     prerequisites: ['pat-composition-over-inheritance'],
     summary: 'Tell three kinds of wrapper apart by the job each one does.',
     outcome: 'Follow a call through a wrapper and choose the pattern that fits.',
-    intuition: 'An old sensor returns 183 for a temperature of 18.3 °C. A new app expects degrees Celsius. A small piece of code can sit between the app and the sensor. What can this kind of wrapper do?',
+    intuition: `A travel plug lets your charger use a foreign socket. A receptionist books the room, the projector and the coffee after one request. A key safe hands out the key only when someone needs it. All three stand between you and the thing you want, and each does a different job.
+
+Code has such go-betweens too, called wrappers. An old sensor returns 183 for a temperature of 18.3 °C, and a new app expects degrees Celsius. What can a wrapper between them do?`,
+    figureAfter: 'Translate an existing contract',
+    conceptFigures: {
+      'Offer a simpler front door': ['one-call-three-steps'],
+      'Control the use of a subject': ['open-on-first-call'],
+    },
     lab: 'lab-pat-01',
-    labPrompt: 'Start with Legacy sensor feed and choose the wrapper that fits. Try Lazy connection and Timing layer next. After each choice, read the steps to see what the wrapper adds.',
-    labModelNote: 'Each lab case highlights one job. A real wrapper can do more than one. The connection example shows what happens on the first call.',
+    labPrompt: 'The old sensor starts with a Proxy, and the app gets an error. Find the wrapper that gives the app degrees Celsius. Then choose each of the other three needs and find the wrapper that does that job. Use Next step to follow the calls one by one.',
+    labModelNote: 'Each case highlights one job. A real wrapper can do more than one. The lazy connection case shows only the first call.',
     concepts: [
       {
         title: 'Translate an existing contract',
@@ -54,12 +61,24 @@ A wrapper that adds timing has a different purpose. It adds a feature around the
     prerequisites: ['pat-structural-adapter-facade-proxy'],
     summary: 'Add features around a call, draw nested groups, mix shapes with renderers, or share repeated data.',
     outcome: 'Follow the order of wrapped calls and decide which data each object needs to own.',
-    intuition: 'A drawing editor needs optional timing, groups within groups, and two ways to draw the same shapes. It also has hundreds of copies of one symbol. Which parts can it wrap, combine or share?',
+    intuition: `You can wrap a present twice. If you weigh it after the first layer, you miss the second. The order of the layers decides what each step sees.
+
+A drawing editor wraps calls to time them or to try them again. It also puts groups inside groups, draws the same shapes in two ways, and shows hundreds of copies of one symbol. Which parts can it wrap, combine or share?`,
     figureAfter: 'Split two dimensions or share one stable part',
+    conceptFigures: {
+      'Ordering changes what a wrapper measures': ['what-the-timer-sees'],
+      'Treat leaves and groups uniformly where it helps': ['draw-the-group'],
+      'Split two dimensions or share one stable part': ['two-sides-one-bridge'],
+    },
+    lab: 'wrapper-order',
+    labPrompt: 'One attempt fails and the next one works. Compare the log with the timer outside and inside the retry. Then set a pause of 20 ms before the retry. Which log includes the pause, and which one tells you how many attempts there were?',
+    labModelNote: 'The times are invented and always the same. In a real program, each attempt takes a different time and the wrappers add a little of their own.',
     concepts: [
       {
         title: 'Ordering changes what a wrapper measures',
-        text: `A **Decorator** wraps an object, keeps the same interface and adds a job around the call. A timing wrapper can start a timer, call \`draw()\`, then record the duration. Wrappers can be stacked. A timer around a retry measures the whole wait. A timer inside a retry measures each attempt.
+        text: `A **Decorator** wraps an object, keeps the same interface and adds a job around the call. A timing wrapper can start a timer, call \`draw()\`, then record the duration.
+
+Wrappers can be stacked, like the layers around a present. Take a read that is tried again when it fails. A timer around a retry measures the whole wait. A timer inside a retry measures each attempt.
 
 Decide what happens when a call fails. Retrying a write is safe only if a repeat cannot create an extra effect. For example, a server can use the same request key to avoid saving the same payment twice. For one fixed call, two timing statements may be enough.`,
       },
@@ -73,7 +92,9 @@ Decide the drawing order and whether moving a group also moves its children. Kee
         title: 'Split two dimensions or share one stable part',
         text: `A **Bridge** lets two sides vary independently by having one side call the other through a shared interface. Rectangles and labels can each ask a renderer to draw. Choose a canvas renderer or a vector-file renderer without making a new shape class for every pair. Check that the shared renderer can do what each shape needs.
 
-A **Flyweight** saves space by sharing the part that stays the same. A hundred triangles can share one read-only outline. That outline is **intrinsic state**, the data held in common. Each placement keeps its own position and selected flag. Those values are **extrinsic state**, the data supplied for one use. Check whether the memory savings justify keeping a lookup for shared outlines.`,
+A **Flyweight** saves space by sharing the part that stays the same. A hundred triangles can share one read-only outline.
+
+That outline is **intrinsic state**, the data held in common. Each placement keeps its own position and selected flag. Those values are **extrinsic state**, the data supplied for one use. Check whether the memory savings justify keeping a lookup for shared outlines.`,
       },
     ],
     examples: [{
@@ -105,24 +126,37 @@ A **Flyweight** saves space by sharing the part that stays the same. A hundred t
     prerequisites: ['pat-composition-over-inheritance'],
     summary: 'Swap a rule, save an edit for undo, or pass a request through a list of handlers.',
     outcome: 'Choose how to run an edit and work out what undo and redo should restore.',
-    intuition: 'The editor snaps a drag to a grid. You ask to move 9 units, but the shape moves only 6. How can Undo put it back in the right place?',
+    intuition: `You push a chair 9 steps across the room, and it stops at a rug after 6. To put it back, you need to know where it stood. Going back 9 steps would take it too far.
+
+The drawing editor has the same problem. You ask to move a shape by 9 units, but the grid lets it move only 6. How can Undo put it back in the right place?`,
+    figureAfter: 'Record a request and restore the right data',
+    conceptFigures: {
+      'Choose an algorithm': ['same-drag-three-rules'],
+      'Route a request to a handler': ['first-who-can-help'],
+    },
     lab: 'lab-pat-02',
-    labPrompt: 'Undo twice, then redo once. Move the shape and check whether you can still redo the edit you left undone.',
-    labModelNote: 'This single-user lab treats the rectangle as the whole document. It remembers up to 20 edits. An action that changes nothing leaves the history as it was.',
+    labPrompt: 'Three edits are already in the history. Undo twice, then redo once. Now move the shape. Can you still redo the edit that you left undone?',
+    labModelNote: 'This lab has a single user and treats the rectangle as the whole document. It remembers up to 20 edits. An action that changes nothing leaves the history as it was.',
     concepts: [
       {
         title: 'Choose an algorithm',
-        text: `A **Strategy** is a rule you can swap for another rule with the same interface. The editor can pass a proposed x position to a grid rule, a guide rule or a rule that returns it unchanged. Each rule accepts a position and returns a position. TypeScript can pass a function directly. In Java, a functional interface with one abstract method can accept a lambda, a short function expression. A simple \`if\` can serve when the choice is small and stays in one place.`,
+        text: `A **Strategy** is a rule you can swap for another rule with the same interface. The editor can pass a proposed x position to a grid rule, a guide rule or a rule that returns it unchanged. Each rule accepts a position and returns a position.
+
+TypeScript can pass a function directly. In Java, a functional interface with one abstract method can accept a lambda, a short function expression. A simple \`if\` can serve when the choice is small and stays in one place.`,
       },
       {
         title: 'Record a request and restore the right data',
         text: `A **Command** stores a request as a value so you can run it later, log it or support undo. A move command can say “move shape A to x = 13.” It can keep the old position when it runs so Undo knows where to put the shape back.
 
-A **Memento** saves enough state to restore an object later. The object can hand history a snapshot, a saved copy. History stores it and hands it back when needed. The object knows how to read and restore it. For example, a deleted group’s snapshot could keep its shapes and their order. Save only what the undo promise requires. A move may need just two positions, while a whole snapshot can use more memory.`,
+A **Memento** saves enough state to restore an object later. The object can hand history a snapshot, a saved copy. History stores it and hands it back when needed. The object knows how to read and restore it.
+
+For example, a deleted group’s snapshot could keep its shapes and their order. Save only what the undo promise requires. A move may need just two positions, while a whole snapshot can use more memory.`,
       },
       {
         title: 'Route a request to a handler',
-        text: `A **Chain of Responsibility** gives handlers a chance to deal with a request in order. First offer a drag to the resize handle. If it passes, offer it to the shape, then to the canvas. Stop when one handles it, or report that nobody did. A list of functions returning \`handled\` or \`pass\` can do this. If one lookup already identifies the only handler, call it directly.`,
+        text: `A **Chain of Responsibility** gives handlers a chance to deal with a request in order. First offer a drag to the resize handle. If it passes, offer it to the shape, then to the canvas. Stop when one handles it, or report that nobody did.
+
+A list of functions returning \`handled\` or \`pass\` can do this. If one lookup already identifies the only handler, call it directly.`,
       },
     ],
     examples: [{
@@ -153,20 +187,34 @@ Save 4 before the move and 10 after it. Undo restores 4 and Redo restores 10. If
     prerequisites: ['pat-behavioral-strategy-command'],
     summary: 'Keep views in sync and organise actions that depend on the current mode.',
     outcome: 'Decide who changes the state, who hears about it and which pattern fits the flow.',
-    intuition: 'A station viewer has three panels that check the same connection. When the app starts reconnecting, one panel says online and another says disconnected. How can all three hear about the same change?',
+    intuition: `A shop changes its opening hours and tells everybody at once. If the new sign is not up yet, the first person who comes to look reads the old hours.
+
+A weather station viewer has three panels that check the same connection. When the app starts reconnecting, one panel says online and another says disconnected. How can all three hear about the same change and see the same thing?`,
     figureAfter: 'Publish after the transition',
+    conceptFigures: {
+      'Put lifecycle rules in one place': ['the-mode-decides'],
+      'Use a coordinator or a fixed sequence for the right job': ['hub-not-web', 'one-step-is-open'],
+      'Expose traversal without exposing storage': ['one-at-a-time'],
+    },
+    lab: 'connection-modes',
+    labPrompt: 'The user cancels, and the old attempt still answers. What does the connection say at the end, and what is really true? Switch on the check of the attempt number and compare. Then choose “Told, then saved”. Which mode does the badge miss?',
+    labModelNote: 'One connection has one listener here, and every message takes the same time. Real programs also have to handle errors, listeners that leave, and changes from several threads.',
     concepts: [
       {
         title: 'Publish after the transition',
         text: `With **Observer**, interested parts subscribe so they can hear about a change. The connection saves its new mode, then tells the status badge and chart. If either reads the connection after hearing the news, it sees the new mode.
 
-Decide how a panel stops listening, what happens if a listener fails, and whether the connection waits for each listener. A slow listener can delay the connection if it runs immediately in the same call. Decide whether listeners may trigger a second change before the first notice finishes. When there is just one known recipient, a callback may be enough.
+Decide how a panel stops listening, what happens if a listener fails, and whether the connection waits for each listener. A slow listener can delay the connection if it runs immediately in the same call.
 
-In the figure, each vertical **lifeline** stands for one participant. Time moves down the page, and each horizontal arrow shows a call.`,
+Also decide whether listeners may trigger a second change before the first notice finishes. When there is just one known recipient, a callback, a function that the connection calls, may be enough.
+
+A **sequence diagram** shows such a story. Each participant has a line of its own, its **lifeline**, and arrows between the lines show calls. In the figures here, the lifelines run across the page and time moves to the right. Many books draw them from top to bottom.`,
       },
       {
         title: 'Put lifecycle rules in one place',
-        text: `The **State** pattern gives each mode its own object to handle actions. The connection asks its current state to handle Cancel. In connecting mode, Cancel stops the attempt and returns to idle. In ready mode, it closes the connection first. For a fixed set of modes, a table or one function can list what each mode does for each event. Two simple modes may only need an \`if\`.`,
+        text: `The **State** pattern gives each mode its own object to handle actions. The connection asks its current state to handle Cancel. In connecting mode, Cancel stops the attempt and returns to idle. In ready mode, it closes the connection first. 
+
+For a fixed set of modes, a table or one function can list what each mode does for each event. Two simple modes may only need an \`if\`.`,
       },
       {
         title: 'Use a coordinator or a fixed sequence for the right job',

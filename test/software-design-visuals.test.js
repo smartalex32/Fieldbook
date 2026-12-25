@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { courses } from '../src/courses.js';
 
-const rebuilt = ['distributed-systems', 'messaging-protocols-event-driven-architecture', 'software-architecture-system-design'];
+const rebuilt = ['distributed-systems', 'messaging-protocols-event-driven-architecture', 'software-architecture-system-design', 'software-design-patterns'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {

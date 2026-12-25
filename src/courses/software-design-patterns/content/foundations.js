@@ -7,18 +7,28 @@ export const designPrinciples = [
     minutes: 15,
     summary: 'See how one well-named operation can save many callers from repeating the same rule.',
     outcome: 'Decide where a shared rule belongs and explain what callers can count on.',
-    intuition: 'Three screens in OpenSky, a sample weather monitoring app, show the latest reading for a station. Two readings have the same timestamp, and the screens disagree about which one wins. Where should the rule for ties live?',
+    intuition: `Three people look up a price in the same list. The product is listed twice, and each of them has a private rule for which line counts. They quote different prices.
+
+The same happens in OpenSky, a sample weather app that this course returns to. Three screens show the latest reading for a station. Two readings have the same timestamp, and the screens disagree about which one wins. Where should the rule for ties live?`,
     figureAfter: 'How much does the caller need to know?',
+    conceptFigures: {
+      'Put rules behind one operation': ['return-a-copy'],
+      'A pattern has an application cost': ['behind-the-seam'],
+    },
     concepts: [
       {
         title: 'Put rules behind one operation',
         text: `Suppose a screen calls \`latestFor("Hill")\`. It gets Hill’s newest accepted reading or an empty result. The screen can use that operation without knowing how the app finds the reading. That is an **abstraction**, a useful way to work with something while leaving its details out of view. Its **contract** says what callers may pass in, what they get back, and what can fail or change as a result.
 
-**Encapsulation** lets the archive control changes to its records. If it returns its writable list, a caller can delete a record behind its back. Return a read-only copy, and protect the records inside it too. **Information hiding** keeps choices such as how to break a timestamp tie inside the archive. The screen gets an answer without having to know that rule.`,
+**Encapsulation** lets the archive control changes to its records. If it returns its writable list, a caller can delete a record behind its back. Return a read-only copy, and protect the records inside it too.
+
+**Information hiding** keeps choices such as how to break a timestamp tie inside the archive. The screen gets an answer without having to know that rule.`,
       },
       {
         title: 'How much does the caller need to know?',
-        text: `**Coupling** is how much one part depends on another part’s decisions. A screen that sorts the archive’s records itself can depend on how those records are stored. **Cohesion** is how well a part’s jobs fit together. Finding the newest reading and breaking ties serve one goal, so they fit in the same archive operation.
+        text: `**Coupling** is how much one part depends on another part’s decisions. A screen that sorts the archive’s records itself can depend on how those records are stored.
+
+**Cohesion** is how well a part’s jobs fit together. Finding the newest reading and breaking ties serve one goal, so they fit in the same archive operation.
 
 A **deep module** does substantial work behind a small interface. With \`latestFor(stationId)\`, the archive handles lookup, sorting and ties. One change to the tie rule can now take one edit and a test through the same operation.`,
       },
@@ -49,7 +59,14 @@ Test both cases through \`latestFor\`. The archive can then switch from sorting 
     prerequisites: ['pat-coupling-cohesion-deep-modules'],
     summary: 'Apply five design principles to everyday changes, from replacing storage to adding a file format.',
     outcome: 'Check that a replacement keeps its promises and choose where a new interface helps.',
-    intuition: 'An OpenSky export job works with an in-memory archive. A replacement archive throws for stations with no observations, even though the job expects an empty result. The type checker accepted the replacement.',
+    intuition: `You hire a stand-in for the front desk. The old colleague said “nothing for you today” when there was no post. The stand-in calls the fire brigade. Both answer the door, but they do not do the same job.
+
+In OpenSky, an export job asks an archive for readings. For a station without any, the old archive gives an empty result. Its replacement reports an error, and the export stops. The type checker saw no problem. What went wrong?`,
+    figureAfter: 'A replacement keeps behavioural promises',
+    conceptFigures: {
+      'Separate independent reasons to change': ['a-new-reader-joins'],
+      'Design dependency contracts around clients': ['who-names-whom'],
+    },
     concepts: [
       {
         title: 'Separate independent reasons to change',
@@ -71,7 +88,9 @@ Accept every input the old contract allowed, keep its result promises, and prese
         title: 'Design dependency contracts around clients',
         text: `**Interface Segregation** says to give callers the operations they need. A chart needs to read observations. An importer needs to add them. Give each a small interface if they use different operations. Keep operations together if callers always need them together.
 
-**Dependency Inversion** says the main rule should rely on the promise it needs, and the tool should fit that promise. The exporter asks an \`Archive\` for a reading. A database adapter implements \`Archive\` and handles the details of using the database. Moving the database constructor out of the exporter helps with setup, but the exporter still relies on the vendor if its code uses the vendor’s type.`,
+**Dependency Inversion** says the main rule should rely on the promise it needs, and the tool should fit that promise. The exporter asks an \`Archive\` for a reading. A database adapter, a small piece of code that translates between the two, implements \`Archive\` and handles the details of using the database.
+
+Moving the database constructor out of the exporter helps with setup, but the exporter still relies on the vendor if its code uses the vendor’s type.`,
       },
     ],
     examples: [{
@@ -97,8 +116,18 @@ Accept every input the old contract allowed, keep its result promises, and prese
     prerequisites: ['pat-solid-principles-tradeoffs'],
     summary: 'See how the same movement rule can work for a note and a rectangle without a class for every combination.',
     outcome: 'Decide when to hand a job to a helper and when a subtype fits.',
-    intuition: 'An editor has notes and rectangles. Either can snap to the nearest grid line, line up with a guide, or move freely. Giving each shape a subclass for each rule means writing six combinations. Can the shapes share the rules?',
+    intuition: `A kitchen has two pans and three spoons. Nobody buys six pans with a spoon welded on. You pick a pan, pick a spoon and use them together.
+
+A drawing editor has notes and rectangles. Either can snap to the nearest grid line, line up with a guide, or move freely. One class for every combination makes six classes. Can the shapes share the rules?`,
     figureAfter: 'Independent variation',
+    conceptFigures: {
+      'Independent variation': ['ask-then-store'],
+      'Inheritance has an appropriate scope': ['the-base-changes'],
+      'Types permit a call and contracts justify it': ['same-type-other-meaning'],
+    },
+    lab: 'snap-rules',
+    labPrompt: 'The note uses the grid rule and is dragged to 13. See where it lands. Give the note the guide rule, then the free rule, and drag to the same place. Then choose the rectangle and give it a rule of its own. Does the note’s stored position change?',
+    labModelNote: 'The positions are units on a small ruler. Real editors snap in two directions and measure in screen or document units.',
     concepts: [
       {
         title: 'Independent variation',
@@ -109,7 +138,9 @@ With two shapes and three snap rules, inheritance can lead to six combined subcl
       },
       {
         title: 'Inheritance has an appropriate scope',
-        text: `With **inheritance**, a subclass takes on methods or rules from a parent class. A note can inherit drawing behaviour from a base shape. It also depends on when and how the base shape calls its methods. If the base starts calling \`move\` twice per drag, a subclass that records each call may log two moves.
+        text: `With **inheritance**, a subclass takes on methods or rules from a parent class. A note can inherit drawing behaviour from a base shape.
+
+It also depends on when and how the base shape calls its methods. If the base starts calling \`move\` twice per drag, a subclass that records each call may log two moves.
 
 Inheritance can fit when the subclasses keep the same promises and the parent documents which steps they can change. For one choice such as snapping, passing a function is often enough.`,
       },
@@ -174,8 +205,17 @@ export const construction = [
     prerequisites: ['pat-composition-over-inheritance'],
     summary: 'Pass in the clock a service needs so the same rule works in the app and in a repeatable test.',
     outcome: 'Set up a service with a clock and test the exact time when a reading becomes stale.',
-    intuition: 'An OpenSky test checks whether a reading is over 60 seconds old. The test sometimes passes and sometimes fails near 60 seconds because the rule reads the real clock. How can the test choose the time?',
+    intuition: `To check whether an egg timer rings after three minutes, you could wait three minutes. It is quicker if you can turn the hand yourself.
+
+An OpenSky test checks whether a reading is over 60 seconds old. It sometimes passes and sometimes fails, because the rule reads the real clock. How can the test choose the time?`,
     figureAfter: 'Construction and calls point in different directions',
+    conceptFigures: {
+      'An explicit contract makes tests cheaper': ['choose-the-time'],
+      'Make lifetime and ownership visible': ['fail-early-or-late'],
+    },
+    lab: 'injected-clock',
+    labPrompt: 'The five runs start 58 seconds after the reading. Find a start at which all five pass, and one at which all five fail. Then choose the fixed clock and move the first run again. What happens to the results? At the end, set the fixed clock to 61 seconds.',
+    labModelNote: 'Each run stands for the same test on another day or another computer. The lab adds one second per run so that you can see the effect of the starting time.',
     concepts: [
       {
         title: 'Construction and calls point in different directions',
@@ -187,7 +227,7 @@ The **composition root** is where startup creates the parts and connects them. S
       },
       {
         title: 'An explicit contract makes tests cheaper',
-        text: 'A **testing seam** is a place where a test can swap a real dependency for one it controls. A fixed clock makes the same time-based test repeatable. A **test double** is a stand-in for a real dependency. For example, a pretend sensor can report that it is unavailable so you can check how your app responds. Test that response and any call counts that are part of the promise.',
+        text: 'A **testing seam** is a place where a test can swap a real dependency for one it controls. A fixed clock makes the same time-based test repeatable.\n\nA **test double** is a stand-in for a real dependency. For example, a pretend sensor can report that it is unavailable so you can check how your app responds. Test that response and any call counts that are part of the promise.',
       },
       {
         title: 'Make lifetime and ownership visible',
@@ -232,25 +272,38 @@ The collaborator supplies the time and the service owns the comparison. Instanti
     prerequisites: ['pat-dependency-injection-ioc'],
     summary: 'Learn five ways to create objects and see which problem each one solves.',
     outcome: 'Choose a way to create an object, a matching set of objects, a copy or a shared instance.',
-    intuition: 'An editor needs a reader and a writer that agree on a file format. When someone copies a note, the new note needs its own editable colour. Both problems involve making objects, but they need different rules.',
+    intuition: `A left shoe and a right shoe have to come from the same pair. A form is easier to check when all its fields are filled in. And a photocopy should not change when somebody writes on the original.
+
+A drawing editor meets all three problems when it makes objects. It needs a reader and a writer for the same file format, settings that fit together, and copied notes with a colour of their own. How can code make each kind of object safely?`,
+    figureAfter: 'Vary a product or a family',
+    conceptFigures: {
+      'Assemble a value or copy a configuration': ['collect-then-build', 'copy-the-style-too'],
+      'Decide how long instances should live': ['tests-that-share'],
+    },
     concepts: [
       {
         title: 'Vary a product or a family',
         text: `**Creational patterns** describe ways to make objects when calling a constructor directly is awkward. The Gang of Four, the four authors of *Design Patterns*, described five.
 
-**Factory Method** lets a subclass choose what object to create at one step in a larger job. A base importer runs read, validate and save. Its text importer subclass supplies a text reader. Its binary importer subclass supplies a binary reader. If choosing the reader is the only difference, passing a function that creates one can be simpler. \`Reader.fromSchema(...)\` is also a factory in the general sense, but a static method alone gives subclasses no step to override.
+**Factory Method** lets a subclass choose what object to create at one step in a larger job. A base importer runs read, validate and save. Its text importer subclass supplies a text reader. Its binary importer subclass supplies a binary reader.
+
+If choosing the reader is the only difference, passing a function that creates one can be simpler. \`Reader.fromSchema(...)\` is also a factory in the general sense, but a static method alone gives subclasses no step to override.
 
 **Abstract Factory** makes a set of products that are meant to work together. A version B format factory supplies both a B reader and a B writer. Choose the factory once and both parts agree on the format. If you only need readers, a single reader factory can be enough.`,
       },
       {
         title: 'Assemble a value or copy a configuration',
-        text: `A **Builder** makes an object in steps. Collect export options, check that a password is allowed with the chosen file type, then return the finished settings from \`build()\`. The classic pattern lets the same steps produce different forms of a product. A Java builder often makes just one kind. If all the options arrive at once, one function can check them together.
+        text: `A **Builder** makes an object in steps. Collect export options, check that a password is allowed with the chosen file type, then return the finished settings from \`build()\`.
 
-A **Prototype** is an existing object you copy to make a new one. Copy a template note to start with its size and colour. Give the copy a new ID (identifier) and its own editable style. A shallow copy, such as TypeScript’s object spread, leaves nested objects shared. Copy those too if editing one note should leave the other alone.`,
+The classic pattern lets the same steps produce different forms of a product. A Java builder often makes just one kind. If all the options arrive at once, one function can check them together.
+
+A **Prototype** is an existing object you copy to make a new one. Copy a template note to start with its size and colour. Give the copy a new ID (identifier) and its own editable style.
+
+A shallow copy, such as TypeScript’s object spread, leaves nested objects shared. Copy those too if editing one note should leave the other alone.`,
       },
       {
         title: 'Decide how long instances should live',
-        text: 'A **Singleton** restricts a class to one instance within its scope and gives callers a common way to fetch it. That is convenient until a test changes the shared object and another test sees the change. If all jobs need the same settings, startup can create one read-only settings object and pass it to each job. They still share an instance, and each test can supply its own. A Singleton alone gives no promise about safe updates from multiple threads or sharing across two running processes.',
+        text: 'A **Singleton** restricts a class to one instance within its scope and gives callers a common way to fetch it. That is convenient until a test changes the shared object and another test sees the change.\n\nIf all jobs need the same settings, startup can create one read-only settings object and pass it to each job. They still share an instance, and each test can supply its own.\n\nA Singleton alone gives no promise about safe updates from multiple threads or sharing across two running processes.',
       },
     ],
     examples: [{
