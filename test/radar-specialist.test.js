@@ -34,7 +34,10 @@ test('The specialist models reproduce the lessons’ worked examples and limitin
 test('Each specialist lab is wired to a lesson and stays finite at its control limits', () => {
   const lessons = curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
   const registered = lessons.filter(lesson => lesson.lab === 'specialist-model').map(lesson => lesson.labOptions.model);
-  assert.deepEqual(new Set(registered), new Set(Object.keys(specialistModels)));
+  // These lessons replaced the shared chart with a lab of their own, registered under the lesson ID.
+  const replaced = { platform: 'moving-platform-clutter' };
+  for (const id of Object.values(replaced)) assert.equal(lessons.find(lesson => lesson.id === id).lab, id);
+  assert.deepEqual(new Set([...registered, ...Object.keys(replaced)]), new Set(Object.keys(specialistModels)));
 
   for (const [id, model] of Object.entries(specialistModels)) {
     for (const setting of ['min', 'initial', 'max']) {

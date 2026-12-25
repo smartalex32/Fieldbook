@@ -100,21 +100,32 @@ const movingPlatform = {
   prerequisites: ['digital-beamforming-adaptive', 'range-doppler-mti'],
   title: 'Clutter from a moving observation platform',
   summary: 'Understand why stationary ground has Doppler in an airborne mapping experiment and how paired observations can isolate change.',
-  lab: 'specialist-model',
-  labOptions: { model: 'platform' },
-  labPrompt: 'Change platform speed and view angle. Watch why the apparent velocity of fixed terrain depends on the look direction.',
+  intuition: 'Look out of the front of a moving train and the track rushes towards you. Look sideways and a distant hill hardly gets closer at all. Nothing outside has moved. Your own motion decides how fast each still thing seems to approach.',
+  figureAfter: 'Stationary depends on the coordinate frame',
+  conceptFigures: {
+    'Compare matched viewpoints before subtracting': 'moving-matched-viewpoints',
+    'Space–time covariance and representative training': 'moving-angle-speed-ridge',
+  },
+  lab: 'moving-platform-clutter',
+  labPrompt: 'Set Look direction to 0°, 90° and 180°. The ground never moves, yet its closing speed changes from +60 to 0 to −60 m/s. Return to 60° and widen the beam to see one still scene spread over a band of speeds.',
   concepts: [
     {
       title: 'Stationary depends on the coordinate frame',
-      text: 'Imagine an airborne civil mapping radar looking ahead, sideways, and behind. Fixed terrain can approach the moving antenna along a forward-looking ray and recede along a backward-looking one. For horizontal rays and a constant platform speed \\(V\\), define the positive closing speed as \\(V\\cos\\theta\\), where \\(\\theta\\) is the angle between flight direction and line of sight. Its corresponding monostatic Doppler is \\(2V\\cos\\theta/\\lambda\\).\n\nA patch with no ground motion can therefore have a nonzero sensor-frame Doppler. A wide observation adds such returns across angles, producing an angle-dependent band of clutter rather than one stationary-frequency line.',
+      text: 'Clutter means echoes that are real but unwanted. For a radar on the ground, still terrain gives clutter at zero Doppler. An airborne mapping radar is different. Fixed ground ahead of it is getting closer, and fixed ground behind it is getting farther away.\n\n' +
+        'For horizontal rays and a constant platform speed \\(V\\), the closing speed of still ground is \\(V\\cos\\theta\\), where \\(\\theta\\) is the angle between the flight direction and the line of sight. Closing counts as positive. The matching Doppler shift is \\(2V\\cos\\theta/\\lambda\\), with \\(\\lambda\\) the wavelength.\n\n' +
+        'A patch of ground can therefore have a large Doppler shift without moving. A real beam covers a range of angles, so its ground echoes fill a band of Doppler values rather than one line.',
     },
     {
       title: 'Compare matched viewpoints before subtracting',
-      text: 'Displaced phase center antenna processing (DPCA) compares coherent measurements made as though they were acquired at the same physical observation point. A second phase center revisits the first phase center’s position after platform motion. Under ideal alignment the stationary background is repeated, so the difference emphasizes what changed.\n\nReal trajectories, channel gain and phase mismatch, and different surface illumination can leave residuals even when nothing moved. Compare stable landmarks before interpreting a difference map. A residual can indicate scene change or an incomplete registration correction.',
+      text: 'One way to remove still ground is to look at it twice from exactly the same place and subtract. A moving radar can do this with two receiving points, one behind the other. The point that an array effectively measures from is called its phase centre.\n\n' +
+        'In displaced phase centre antenna processing (DPCA), the rear phase centre arrives where the front one was a moment earlier. Under ideal alignment the still background repeats exactly, so the difference shows what changed in between.\n\n' +
+        'Real flights fall short of that. Small errors in position, gain or phase, or a change in how the surface is lit, leave a residue even when nothing moved. Check stable landmarks before reading a difference map. A residue can mean a change in the scene or an incomplete correction.',
     },
     {
       title: 'Space–time covariance and representative training',
-      text: 'Space–time adaptive processing (STAP) treats phase across array channels and pulses jointly. Covariance describes which channel and time combinations vary together across a training ensemble. The purpose in an airborne environmental survey is to distinguish a correlated background from a desired signature with a different pattern.\n\nThe available channels and pulses limit what is distinguishable, and representative calibration and training are critical. Open water and shoreline cells can have very different statistics. Compare a held-out stable scene as well as a scene with known change, and identify the cases in which the observations cannot separate them.',
+      text: 'Space–time adaptive processing (STAP) uses direction and Doppler together. For still ground the two are tied, because each look direction has one closing speed. The echoes lie along a ridge. Something that moves on the ground does not follow that rule, so it can sit beside the ridge.\n\n' +
+        'The processor learns the shape of the ridge from other cells that should contain only ground. It records how the readings of different channels and pulses vary together. That record is a covariance, the same idea used for tracking errors. It then chooses weights that suppress the shared pattern.\n\n' +
+        'The number of channels and pulses limits what can be separated, and the training cells must resemble the cell under test. Open water and shoreline can have very different statistics. Test on a stable scene that was held back as well as on one with a known change, and record the cases that cannot be separated.',
     },
   ],
   questions: [

@@ -1,4 +1,5 @@
 import { createElement, lazy } from 'react';
+import { applicationLabs } from './applications/registry.js';
 import { lessonModels } from './lesson-models.js';
 
 const ModelLab = lazy(() => import('./SpecialistLab.jsx'));
@@ -68,4 +69,5 @@ export const labs = {
     title: definition.title,
     Component: () => createElement(ModelLab, { definition }),
   }])),
+  ...applicationLabs,
 };

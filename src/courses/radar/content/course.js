@@ -1236,22 +1236,32 @@ const advanced = [
     prerequisites: ['phased-arrays-scanning', 'digital-beamforming-adaptive'],
     title: 'MIMO virtual apertures & multistatic geometry',
     summary: 'See why distinct transmit–receive pairs can act like antennas at extra positions, and why the number of pairs alone does not tell you what the array can distinguish.',
+    intuition: 'Two people with torches and four people with cameras can take eight different pictures of a statue, one for each torch and camera pair. A radar with two transmitters and four receivers also has eight pairs, and each pair measures the scene as if from its own position.',
+    figureAfter: 'Colocated MIMO and the virtual sum coarray',
+    conceptFigures: {
+      'Coarray gaps, coupling, and waveform separability': 'mimo-gap-pattern',
+      'Distributed multistatic delay ellipsoids': 'multistatic-crossing',
+    },
+    labPrompt: 'Start with the transmitters 2λ apart. The eight pairs give eight evenly spaced positions. Set the separation to 3λ and find the gap in the row and the sidelobes it raises. Then set 1λ and count how many positions are left.',
     lab: 'mimo-virtual-apertures',
     concepts: [
       {
         title: 'Colocated MIMO and the virtual sum coarray',
-        text: 'Colocated multiple-input multiple-output (MIMO) radar radiates separable waveforms (via time, Doppler, or code division) from \\(N_{t}\\) transmit positions and records them on \\(N_{r}\\) receive positions. Under far-field narrowband conditions, two-way phase progression behaves like up to \\(N_{t} \\cdot N_{r}\\) virtual phase centers at sum coordinates \\(x_{\\mathrm{virt}} = x_{\\mathrm{TX}} + x_{\\mathrm{RX}}\\)—extending angular aperture without building \\(N_{t} \\cdot N_{r}\\) full receive chains.' +
-          "\n\nIf positions are expressed relative to an origin, a far-field transmit–receive pair contributes angular phase proportional to the sum of their coordinates. Two pairs with the same sum do not give two distinct virtual positions, although both are measurements. Plot the unique positions before claiming a virtual aperture size.",
+        text: 'Multiple-input multiple-output (MIMO) radar uses several transmitters and several receivers together. Each transmitter sends a signal the receivers can tell apart, by taking turns, by a different Doppler offset or by a different code. In a colocated MIMO radar all the antennas sit close together, compared with the distance to the scene.\n\n' +
+          'Take a pair with its transmitter at \\(x_{\\mathrm{TX}}\\) and its receiver at \\(x_{\\mathrm{RX}}\\). For a distant reflector, the phase of that pair depends on the sum \\[x_{\\mathrm{virt}} = x_{\\mathrm{TX}} + x_{\\mathrm{RX}}\\] The pair behaves like one element at that virtual position. With \\(N_t\\) transmitters and \\(N_r\\) receivers there are up to \\(N_t N_r\\) virtual positions, using only \\(N_t + N_r\\) antennas.\n\n' +
+          'Two pairs with the same sum are both measurements, but they fill one position. Plot the distinct positions before claiming a virtual aperture size.',
       },
       {
         title: 'Coarray gaps, coupling, and waveform separability',
-        text: 'Nominal channel product \\(N_{t} \\cdot N_{r}\\) never guarantees \\(N_{t} \\cdot N_{r}\\) ideal spatial degrees of freedom. Overlapping sum positions are redundant, sparse gaps in \\(x_{\\mathrm{virt}}\\) introduce high sidelobes or grating-lobe ambiguities, and imperfect waveform orthogonality, antenna mutual coupling, or uncalibrated TX/RX phase offsets degrade angular accuracy.' +
-          "\n\nSeparability means the receiver can attribute the contribution to the correct transmitter. Sequential chirps do this in time but make motion-induced phase matter. Simultaneous codes rely on their separation properties. Coupling and per-channel errors can invalidate the ideal position-based steering model.",
+        text: 'The list of virtual positions is called the coarray. The product \\(N_t N_r\\) is only its largest possible length. Repeated positions add no new viewpoint. A missing position leaves a gap, and a gap raises sidelobes or makes two directions look alike.\n\n' +
+          'Separability means the receiver can credit each echo to the right transmitter. When transmitters take turns, the scene can move between turns, and that motion adds a phase of its own. Codes sent at the same time depend on how well the codes can be told apart.\n\n' +
+          'Neighbouring antennas also influence each other, which is called mutual coupling. That and small phase errors in each channel make the real array differ from the one drawn by adding positions.',
       },
       {
         title: 'Distributed multistatic delay ellipsoids',
-        text: 'Widely separated multistatic transmitters and receivers view targets from distinct aspect angles, measuring bistatic path sums \\(\\tau = \\frac{R_{T} + R_{R}}{c}\\) (ellipsoidal constant-delay surfaces) and diverse velocity projections. Fusing multistatic observations improves 3D observability only when station clocks, phase centers, and coordinate transforms are tightly synchronized.' +
-          "\n\nSites distributed across a region measure different path sums to the same object. Each calibrated delay defines an ellipsoid in three dimensions. Intersecting independent surfaces narrows possible positions. Nearly tangent intersections or inaccurate synchronization can leave a much larger uncertainty in one direction.",
+        text: 'Multistatic radar spreads its transmitters and receivers over a region. Each pair views the scene from its own side, so each measures a different part of the motion.\n\n' +
+          'A pair measures the delay \\[\\tau = \\frac{R_T + R_R}{c}\\] where \\(R_T\\) is the distance from the transmitter to the object and \\(R_R\\) is the distance on to the receiver. All points with the same total distance lie on an ellipsoid, a stretched sphere with the two sites at its foci. In a flat drawing it is an ellipse.\n\n' +
+          'A second pair gives a second surface, and the object lies where they cross. The crossing is only as good as the clocks and the surveyed positions. Where two surfaces almost touch along a stretch instead of crossing cleanly, a small timing error slides the answer a long way in one direction.',
       },
     ],
     questions: [
@@ -1290,22 +1300,35 @@ const advanced = [
     prerequisites: ['how-several-antennas-listen-together', 'sampling-pulse-compression'],
     title: 'Synthetic aperture radar & coherent imaging',
     summary: 'Follow how a moving radar combines echoes of the same landscape into an image. See why its motion, its viewing direction and the grain in the image affect the result.',
+    intuition: 'From one spot, a distant fence is a blur. Walk along the road beside it and compare what you saw from many places, and the posts can be told apart. A synthetic aperture radar compares echoes recorded along its path in the same spirit, with arithmetic in place of memory.',
+    figureAfter: 'Along-track synthetic aperture versus bandwidth range',
+    conceptFigures: {
+      'Along-track synthetic aperture versus bandwidth range': 'sar-two-resolutions',
+      'Sub-wavelength motion compensation and ISAR': 'sar-path-error',
+      'Ground-plane geometry, layover, shadow, and speckle': ['sar-layover-shadow', 'sar-speckle-looks'],
+    },
+    labPrompt: 'Two reflectors stand 2 m apart. Lengthen the path from 20 m to 60 m and watch one blur become two spots. Then raise the path error to 6 mm. The spots smear along the track although the bandwidth has not changed.',
     lab: 'imaging',
     concepts: [
       {
         title: 'Along-track synthetic aperture versus bandwidth range',
-        text: 'Synthetic aperture radar (SAR) carries a modest antenna along an aircraft or satellite path of length \\(L_{s}\\), coherently combining echoes across hundreds or thousands of pulses to emulate a huge along-track array. Slant-range resolution still comes from chirp bandwidth \\(\\Delta R_{s} \\approx \\frac{c}{2 B}\\), whereas focused cross-range resolution reaches \\(\\delta_{\\mathrm{az}} \\approx \\frac{L_{\\mathrm{ant}}}{2}\\) in ideal broadside stripmap mode and \\(\\delta_{\\mathrm{cr}} \\approx \\frac{\\lambda R}{2 L_{s}}\\) in narrow-angle spotlight mode.' +
-          "\n\nBandwidth separates echoes in slant range, while platform motion causes a succession of phase views that gives along-track discrimination. Increasing one resource does not automatically improve the other resolution. A ground-projected product must also account for incidence angle and terrain geometry.",
+        text: 'Synthetic aperture radar (SAR) flies a modest antenna along a path of length \\(L_s\\) and records echoes at many places along it. It then adds the records with their phases kept, as if all those places had been elements of one very long array.\n\n' +
+          'The two directions of the image have different limits. Along the line of sight, called slant range, resolution comes from the chirp bandwidth \\(B\\), as before: \\[\\Delta R_s \\approx \\frac{c}{2B}\\] Across the line of sight it comes from the change of viewing direction. For a narrow angle at range \\(R\\) and wavelength \\(\\lambda\\) it is \\[\\delta_{\\mathrm{cr}} \\approx \\frac{\\lambda R}{2L_s}\\]\n\n' +
+          'In spotlight mode the antenna keeps turning to face one patch, which makes \\(L_s\\) long. In stripmap mode the antenna points sideways at a fixed angle, and each point is seen only while it is inside the beam. A shorter real antenna has a wider beam, so it sees each point for longer. The ideal limit is then \\(\\delta_{\\mathrm{az}} \\approx L_{\\mathrm{ant}}/2\\), half the antenna length \\(L_{\\mathrm{ant}}\\).\n\n' +
+          'More bandwidth does not sharpen the along-track direction, and a longer path does not sharpen range.',
       },
       {
         title: 'Sub-wavelength motion compensation and ISAR',
-        text: 'While SAR relies on known platform translation past a quasi-static landscape, inverse SAR (ISAR) uses rotation of a moving vessel or astronomical body to generate cross-range angle diversity. Because two-way phase scales as \\(\\Delta \\phi = \\frac{4 \\pi \\Delta R}{\\lambda}\\), meter-resolution SAR still demands millimeter-fraction path tracking—uncorrected turbulence or clock drift blurs azimuth focus even when bandwidth is ample.' +
-          "\n\nRange errors shift phase by a significant fraction of a turn even when they are smaller than one range cell. Measure and correct the platform path, then compare focus against a reference point. In inverse SAR the object's motion provides changing view angles, so the source of phase history is different.",
+        text: 'Adding the records needs the phase of every one. A range error \\(\\Delta R\\) changes the two-way phase by \\[\\Delta\\phi = \\frac{4\\pi\\,\\Delta R}{\\lambda}\\] An error far smaller than a range cell can still be a large part of a turn. An image with metre-sized detail therefore needs the path known to a fraction of a wavelength, which can mean millimetres. Turbulence or clock drift that is left uncorrected blurs the image along the track, however wide the bandwidth.\n\n' +
+          'Measure the path, correct it, and check the focus on a reference point.\n\n' +
+          'Inverse SAR (ISAR) turns the idea around. The radar can stay still while a ship or an asteroid rotates. That rotation supplies the changing views.',
       },
       {
         title: 'Ground-plane geometry, layover, shadow, and speckle',
-        text: 'SAR maps energy by slant delay and Doppler rather than camera angles: ground-range resolution stretches by \\(\\sin\\theta_i\\) with incidence angle, steep mountain slopes tilt toward the sensor (foreshortening and layover), and occluded valleys cast dark radar shadows. Rough surfaces within each pixel interfere coherently to create granular speckle; incoherent multi-looking smooths speckle at a direct tradeoff in spatial resolution.' +
-          "\n\nOn a steep slope the summit can return before the base appears in slant range, producing layover. On the far side a ridge can hide the ground and create shadow. Speckle changes intensity due to coherent addition. These effects have distinct causes and should be flagged before interpreting brightness as a surface map.",
+        text: 'SAR sorts echoes by distance, not by camera angle. On flat ground a slant-range cell covers a longer strip of ground, by the factor \\(1/\\sin\\theta_i\\), where the incidence angle \\(\\theta_i\\) is measured from the vertical.\n\n' +
+          'Hills change the picture. A slope facing the radar is squeezed, which is called foreshortening. If the slope is steeper still, the top is closer than the bottom and appears first. That is layover. Ground hidden behind a ridge sends no echo and forms a dark radar shadow.\n\n' +
+          'SAR images also look grainy. Each cell holds many small scatterers, and their waves add or cancel by chance. This grain is speckle. Averaging several independent looks at the same ground smooths it, and costs resolution.\n\n' +
+          'Layover, shadow and speckle have different causes. Mark each one before reading brightness as a property of the surface.',
       },
     ],
     questions: [
@@ -1347,22 +1370,32 @@ const advanced = [
     id: 'digital-beamforming-adaptive',
     title: 'Digital beamforming & adaptive sensing',
     summary: 'See how keeping separate readings from each antenna lets one observation describe several directions. Compare two ways to schedule observations under the same time limit.',
+    intuition: 'A sound engineer who records every microphone on its own track can remix the concert later, bringing up the singer or turning down a rattling fan. If the microphones had been mixed into one track on the night, that choice would be gone. A digital array keeps the separate tracks.',
+    conceptFigures: {
+      'Element-level digital beamforming flexibility': 'dbf-many-beams',
+      'Spatial nulling and degree-of-freedom tradeoffs': 'dbf-null-cost',
+      'Adaptive dwell scheduling and fixed-policy baselines': 'dbf-dwell-budget',
+    },
+    labPrompt: 'Start with the beacon 6° from the buoy and Blind to the beacon switched on. The arrows for the beacon return to where they started, so it adds up to nothing. Choose Buoy to see what that cost. Then move the beacon out to 30° and compare the buoy again.',
     lab: 'digital-beamforming-adaptive',
     concepts: [
       {
         title: 'Element-level digital beamforming flexibility',
-        text: 'Digitizing every array element or subarray preserves spatial I/Q snapshots in memory, allowing one radar dwell to form multiple simultaneous receive beams across a wide sector, apply custom sidelobe tapers per beam, and monitor per-channel calibration health—trading off high ADC, optical-transport, and DSP power budgets.' +
-          "\n\nAn array processor preserves a vector of calibrated channel samples for each time or frequency cell. A beam is a weighted sum of that vector. Multiple weights can form several beams from the same recording, provided that earlier analog combining has preserved the necessary information.",
+        text: 'A digital array turns the signal of every element, or of small groups of elements called subarrays, into numbers. Each number pair is an I and Q reading, which keeps both the strength and the phase of the wave. The set of readings taken at one instant is a snapshot of the wave across the array.\n\n' +
+          'A beam is a weighted sum of one snapshot. Each reading is turned by a chosen phase, scaled by a chosen weight and added to the others. Different weights applied to the same recording give different beams, so one observation can look in several directions at once. Each beam can have its own taper, and the health of every channel can be watched.\n\n' +
+          'The price is hardware. Every channel needs its own analogue-to-digital converter (ADC), a fast data link and processing power. The freedom also ends where signals were combined before they were digitised. Nothing can separate them afterwards.',
       },
       {
         title: 'Spatial nulling and degree-of-freedom tradeoffs',
-        text: 'Adaptive weight vectors can place deep directional nulls toward strong external radio sources, but an M-element array has only M − 1 independent spatial degrees of freedom. Steering a null near boresight distorts the mainlobe, reduces target gain, and can elevate sidelobes elsewhere; uncalibrated element gain/phase errors misplace the null in practice.' +
-          "\n\nAn array with a finite number of independent channels can enforce only a finite number of constraints. Suppressing a strong environmental contribution can also distort a nearby wanted response. Examine weight sensitivity and the resulting main beam over representative calibration errors before claiming that the suppression improves measurement quality.",
+        text: 'Weights can also be chosen so that a wave from one direction adds up to nothing. That blind direction is called a null. An adaptive array picks its weights from the data, for example to put a null on a strong radio source outside the scene.\n\n' +
+          'An array of \\(M\\) elements has only \\(M-1\\) such choices to spend, called degrees of freedom. Each null uses one. A null close to the main beam does more harm. Two nearly equal directions produce nearly equal snapshots, so making the array blind to one weakens its response to the other. The main beam shifts, its gain falls and sidelobes can rise elsewhere.\n\n' +
+          'Real channels have small gain and phase errors, which move the null away from its intended direction. Before claiming that suppression helps, check the main beam and the null over realistic calibration errors.',
       },
       {
         title: 'Adaptive dwell scheduling and fixed-policy baselines',
-        text: 'Closed-loop (cognitive/adaptive) sensing adjusts revisit, dwell length, or waveform bandwidth based on live scene uncertainty—for example dwelling longer on developing severe-weather vortices. Because an adaptive loop can starve unvisited sectors or game narrow metrics, fair evaluation requires benchmarking against a fixed-policy baseline under identical total time, power, thermal, and spectrum limits.' +
-          "\n\nIn a fixed revisit budget, extra dwell over a high-interest weather sector takes time from somewhere else. Compare the adaptive policy with a fixed, documented scan under the same time budget. Report both missed events and coverage gaps so the improvements in one region remain interpretable.",
+        text: 'Dwell is the time spent looking in one direction. Revisit is the time until the radar looks there again. An adaptive or cognitive radar changes these, or its bandwidth, in response to what it has just seen. It might stay longer on a developing storm.\n\n' +
+          'The scan has a fixed length, so extra time for one sector is taken from the others. A policy that looks good on the storm may leave the rest of the sky unwatched.\n\n' +
+          'A fair comparison gives the adaptive policy and a fixed, documented scan the same total time, power, heat and spectrum limits. Report missed events and coverage gaps as well as the improvement in the favoured region.',
       },
     ],
     questions: [

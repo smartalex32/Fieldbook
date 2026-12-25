@@ -72,15 +72,22 @@ export const engineeringIntroductions = [
     id: 'how-several-antennas-listen-together',
     title: 'How can several antennas listen together?',
     summary: 'A wave reaches neighbouring antennas at slightly different times. Preserving those differences keeps information about direction.',
+    intuition: 'Shut your eyes and someone calls your name. You can tell roughly which side the voice came from, partly because the sound reaches one ear a moment before the other. A row of antennas works out direction from the same kind of small difference.',
+    conceptFigures: {
+      'A row of listeners': 'array-slanted-crest',
+      'Adding waves depends on timing': 'array-shift-and-add',
+      'Position gives phase its meaning': 'array-channel-calibration',
+    },
     intro: true,
     questions: [],
     minutes: 6,
-    illustration: false,
     prerequisites: ['where-an-antenna-looks', 'phase-as-a-place-in-a-cycle'],
     concepts: [
       { title: 'A row of listeners', text: 'When a row of people stands straight across the path of a rolling wave, the crest reaches their feet together. Turn the row at an angle and the same crest reaches one person before the next. A row of antenna elements sees a similar progression in an arriving radio wave. Each element has its own position and its own measured signal.' },
-      { title: 'Adding waves depends on timing', text: 'Two crests arriving together add. A crest arriving with a trough can partly cancel. A digital array keeps the separate measurements as numbers. Its processor can shift the timing or phase of each contribution before adding them, so that returns from a chosen direction line up. Combining channels this way to select a direction is called beamforming.' },
-      { title: 'Position gives phase its meaning', text: 'Differences between channels can come from the electronics as well as the incoming wave. Calibration measures those channel differences against a reference. The same need to know position and phase recurs in imaging, where a moving instrument may record the same patch of ground from several places.' },
+      { title: 'Adding waves depends on timing', text: 'Two crests arriving together add. A crest arriving with a trough can partly cancel. A digital array keeps the separate measurements as numbers.\n\n' +
+                                                   'Its processor can shift the timing or phase of each contribution before adding them, so that returns from a chosen direction line up. Phase is the place reached within one cycle of the wave. Combining channels this way to select a direction is called beamforming.' },
+      { title: 'Position gives phase its meaning', text: 'A channel is one antenna element together with its own receiver. Differences between channels can come from the electronics as well as the incoming wave. Calibration measures those channel differences against a reference, so that they can be taken away.\n\n' +
+                                                     'The same need to know position and phase recurs in imaging, where a moving instrument may record the same patch of ground from several places.' },
     ],
     sources: [
       { label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 6, Radar Antennas', url: radarLectures },
