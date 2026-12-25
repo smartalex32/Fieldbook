@@ -138,7 +138,24 @@ Compare effects over time and build a decision record others can challenge and r
 
 Unit assessment connects environmental impacts and AI evidence to decision reassessment. The direct-entry capstone supplies its fictional case data, candidate actions, authority and criteria in the task. A scored subset assesses bounded reasoning. The project asks for a decision memo, handoff and revision after new evidence. Allow roughly 30 minutes for the project and 5 minutes per unit review.
 
+## Drawings
+
+Every lesson opens with an everyday comparison before its fictional case, and has three or four drawings beside the concepts they explain, 46 in all. The captions are in [diagrams.js](../src/courses/engineering-ethics/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/engineering-ethics/figures/). One colour keeps one meaning in every drawing and lab. The list is in the comment in [parts.jsx](../src/courses/engineering-ethics/figures/parts.jsx). No drawing or lab scores a person or an ethical choice.
+
 ## Labs
+
+The formulas are in [models.js](../src/courses/engineering-ethics/labs/models.js) and [release-model.js](../src/courses/engineering-ethics/labs/release-model.js).
+
+| Lesson | Lab | What changes | Verification witness |
+| --- | --- | --- | --- |
+| `duties-and-authority` | See which duties reach an engineer | Agreement, society membership and Ohio registration | The reason owed to affected people stays at every setting |
+| `declare-and-manage-conflicts` | Move the judgement to someone else | Where an independent person takes over, and whether earlier steps are redone | Taking over at the award leaves all four steps influenced |
+| `safety-release-decisions` | Release evidence rehearsal | Evidence scope, boundary and sign-off | Described below |
+| `preserve-data-integrity` | Settle the six open runs | How many warnings resolve as failures or passes | 80% to 100% with six open, and 24 of 26 after two failures |
+| `coordinate-a-disclosure` | Work out who must be told | Level of risk and the hour of each notice | GDPR articles 33(1), 33(5) and 34(1) |
+| `design-for-privacy` | Hide people in a count | Area size, weeks and the smallest count shown | Counts always add up to the appointments in the period |
+| `compare-environmental-burdens` | Compare electricity over the years | Service years and electricity used at each stage | 22.5 against 24 GJ after five years, level after six |
+| `govern-ai-in-use` | Look inside an average | Requests checked and the second group’s error rate | 2%, 20% and 3.3%, with Wilson 95% intervals |
 
 **Release evidence rehearsal.** In `safety-release-decisions`, choose which evidence the independent reviewer has (open evidence gap, bounded verification, or full in-scope verification), whether the operational boundary can be enforced, and whether the designated release authority has signed. Compare a hold, a reviewable bounded option and a reviewable full option. Show the reason, who acts next and what would change the recommendation. The synthetic case has a verified manual fallback and defined acceptance evidence. State changes do not estimate risk or validate an actual release, and the lab provides no release authority. The lesson includes the initial case and contrast in prose.
 
@@ -153,7 +170,7 @@ Comparative engineering licensure, enforcement, protected reporting and mandator
 
 ## Implementation and review record
 
-The course includes three groups, four units and 15 lessons, including four introductory readings. Its 198 minutes of lessons, four 5-minute unit reviews and 30-minute project total 248 minutes. It has 11 worked examples, 22 revealable exercises, four unit assessments and one direct-entry capstone with 18 scored questions in total. The three original diagrams and one deterministic lab use Fieldbook's shared media wrappers. The reference has 30 glossary entries and 11 review cards. The learner Sources page shows the 12 public references and links the coverage map to its lessons.
+The course includes three groups, four units and 15 lessons, including four introductory readings. Its 198 minutes of lessons, four 5-minute unit reviews and 30-minute project total 248 minutes. It has 11 worked examples, 22 revealable exercises, four unit assessments and one direct-entry capstone with 18 scored questions in total. Its 46 drawings and eight labs use Fieldbook's shared media wrappers. The reference has 30 glossary entries and 11 review cards. The learner Sources page shows the 12 public references and links the coverage map to its lessons.
 
 ### Maintainability review
 

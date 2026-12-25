@@ -117,10 +117,25 @@ Inspected on 2026-12-09. OpenStax and CIPD calibrate the core independently. OPM
 
 ## Labs
 
-- **Alder feedback evidence.** Used in `write-observable-feedback`. Select an opening and a supplied evidence update, then inspect the wording, inference limit, supported next step and what could change it. Deterministic text for fictional evidence, with no score or prediction of an employee's response.
-- **Alder weekly workload.** Used in `rebalance-a-workload`. Vary incident recovery demand from 0 to 8 h and choose what to defer. Read the total and gap alongside the action owner and remaining obligations. Protected onboarding and fixed capacity are immutable. Simple planned-hour accounting ignores variability within the week, simultaneous work, fatigue, and skills substitution. Zero headroom represents an exact fit in the model.
+The formulas are in [models.js](../src/courses/people-management-for-engineers/labs/models.js), [feedback-model.js](../src/courses/people-management-for-engineers/labs/feedback-model.js) and [workload-model.js](../src/courses/people-management-for-engineers/labs/workload-model.js). No lab scores a person or predicts how someone will react.
 
-Each lab uses reset and keyboard-operable labelled controls, an in-place text outcome, equivalent named quantities and explicit assumptions. The five compact diagrams use theme tokens and captions that carry the same information as the diagram. There is no continuous animation.
+| Lesson | Lab | What changes | Verification witness |
+| --- | --- | --- | --- |
+| `write-observable-feedback` | Alder feedback evidence | The opening and the record available | The accusation goes beyond the record on day 5 and contradicts it on day 6 |
+| `coach-with-a-next-check` | Choose where to start helping | Locked tool, fixed rule, seen before | A locked tool comes first whatever else is true |
+| `run-a-one-on-one` | Find how long a problem waits | Meeting interval, day and deadline, early route | Day 2 with meetings every ten days waits eight days |
+| `delegate-with-guardrails` | Find who settles a change | Four kinds of change, and whether the lead is away | A layout change never waits |
+| `design-a-growth-experiment` | Open a review to more people | Review times and written input | 5, 9 and 12 of 12 people |
+| `build-a-structured-interview` | Rate one answer | Which agreed points an answer contains | Matches the ratings 1, 2 and 3 in the worked example |
+| `onboard-through-supported-work` | Prepare a first practice | Request date, lead time, practice day and link | Asked three days ahead, a seven-day account is ready on day 5 |
+| `rebalance-a-workload` | Alder weekly workload | Dashboard polish and 0 to 8 h of incident recovery | 28 h needs 4 h more than the week has. Deferring leaves 2 h spare. |
+| `repair-a-team-working-agreement` | Get the questions read in time | Questions, reading time and the hour of the call | Six questions of ten minutes need a call after 60 minutes |
+| `review-performance-evidence` | See what a small sample hides | Length and position of the sample | Three handoffs can show 0% or 67% of links missing, and the period has 25% |
+| `reconcile-a-people-decision` | Test a claim on each day | Day of the note and the claim | B is unknown on day 5 and checked on day 6. A stays open. |
+
+## Drawings
+
+Every lesson opens with an everyday comparison and has three or four drawings beside the concepts they explain, 64 in all. The captions are in [diagrams.js](../src/courses/people-management-for-engineers/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/people-management-for-engineers/figures/). One colour keeps one meaning in every drawing and lab. The list is in the comment in [parts.jsx](../src/courses/people-management-for-engineers/figures/parts.jsx).
 
 ## Future candidates
 
@@ -138,7 +153,7 @@ Each lab uses reset and keyboard-operable labelled controls, an in-place text ou
 
 ## Implementation and review evidence
 
-Alder ships with 3 groups, 6 units and 21 lessons. There are 5 expandable diagrams, 2 deterministic labs, 30 revealable questions, 6 unit assessments and 1 capstone, with 18 scored questions across the 7 assessments. The reference page contains 27 glossary entries and 6 review cards. The capstone score measures the closed decisions. The project record is a self-review exercise using fictional evidence.
+Alder ships with 3 groups, 6 units and 21 lessons. There are 64 expandable diagrams, 11 labs, 30 revealable questions, 6 unit assessments and 1 capstone, with 18 scored questions across the 7 assessments. The reference page contains 29 glossary entries and 6 review cards. The capstone score measures the closed decisions. The project record is a self-review exercise using fictional evidence.
 
 ### Maintainability review
 

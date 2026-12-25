@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import ethics from '../src/courses/engineering-ethics/course.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 const base = '/#course/engineering-ethics/';
 const units = ethics.curriculum.flatMap(group => group.units);
 const lessonHeading = page => page.getByRole('main').getByRole('heading', { level: 1 });
+checkCoursePictures(ethics);
 const pageWidth = page => page.evaluate(() => document.documentElement.scrollWidth);
 
 for (const width of [320, 390, 1280]) {
@@ -76,9 +78,9 @@ for (const width of [320, 390, 1280]) {
         if (width === 320) {
           await page.goto(base + 'coordinate-a-disclosure');
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-          await page.getByRole('button', { name: 'Expand diagram' }).tap();
+          await page.locator('.static-illustration').filter({ has: page.getByRole('img', { name: 'Two notices run beside the repair' }) }).getByRole('button', { name: 'Expand diagram' }).tap();
           const dialog = page.getByRole('dialog');
-          await expect(dialog.getByRole('img')).toHaveAccessibleDescription(/restricted channel/);
+          await expect(dialog.getByRole('img')).toHaveAccessibleDescription(/72 hours where feasible/);
           await dialog.getByRole('button', { name: 'Close expanded diagram' }).tap();
           await expect(dialog).not.toBeVisible();
           await page.goto(base + 'sources');
@@ -126,14 +128,14 @@ for (const [width, theme] of [[320, 'dark'], [1280, 'light']]) {
     }
 
     for (const [id, name, caption] of [
-      ['duties-and-authority', 'Three questions for reviewing authority', /verify jurisdiction/],
-      ['preserve-data-integrity', 'Keep the evidence with the correction', /30 attempted runs/],
-      ['coordinate-a-disclosure', 'Follow a defensive report to closure', /triage and remediation owner/],
+      ['duties-and-authority', 'Rules reach some people, and the reason reaches everyone', /registered in Ohio/],
+      ['preserve-data-integrity', 'Two honest counts, and one hidden gap', /30 were tried/],
+      ['coordinate-a-disclosure', 'Two notices run beside the repair', /articles 33 and 34/],
     ]) {
       await page.goto(base + id);
       const image = main.getByRole('img', { name });
       await expect(image).toHaveAccessibleDescription(caption);
-      const open = main.getByRole('button', { name: 'Expand diagram' });
+      const open = main.locator('.static-illustration').filter({ has: page.getByRole('img', { name }) }).getByRole('button', { name: 'Expand diagram' });
       await open.press('Enter');
       const dialog = main.getByRole('dialog');
       await expect(dialog.getByRole('img', { name })).toHaveAccessibleDescription(caption);

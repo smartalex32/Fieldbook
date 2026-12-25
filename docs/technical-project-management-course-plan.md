@@ -102,6 +102,24 @@ Working day 0 is the start boundary. Intervals include their start and exclude t
 - **Execution.** Baseline approved at day 0, €50k authorised performance budget. Recognise PV and EV using all-or-nothing activity acceptance at matching dates and scope in the simplified single-cutoff example. In recurring reports, use that rule for work planned to start and finish in the same reporting period. At day 6, A and B accepted, C missing its acceptance due to alignment rework, with 1 working day remaining. C started day 2. AC is €4k + €13k + €3k = €20k, including accrued work, PV €24k and EV €16k. That gives SV −€8k, CV −€4k, SPI 0.667 and CPI 0.8. Unchanged remaining plan is C €5k, D €6k, E €6k, F €10k and G €4k. Bottom-up EAC is €51k vs €62.5k at persistent CPI.
 - **Recovery.** Forecast C completes day 7, D day 8 and E day 9. With a day-9 trial slot and no added cost, F completes day 12 and G day 13 at €51k. Option to qualify two independently testable fixture configurations concurrently adds a prequalified operator and second station during day 7–8, saves one day on E, retains both checks and costs €2k above the €51k forecast. It restores day 12 at €53k, within a €54k decision ceiling, subject to confirmation by day 7 and to all release evidence. If unconfirmed, escalate the conditional day-13 forecast, confirm the fallback station and witness, and recompute dates and EAC for any later window or additional costs. Keep original baseline and record date and cost deltas.
 
+Nine further labs use the pure functions in [models.js](../src/courses/technical-project-management/labs/models.js).
+
+| Lesson | Lab | What changes | Verification witness |
+| --- | --- | --- | --- |
+| `define-engineering-scope` | Catch a wandering logger | Error, drift, 8 h wave, number of checks | Three or six checks pass a 0.4 K wave that four checks find |
+| `estimate-effort-and-duration` | Turn hours into days | Configurations, hours, free hours, material day | 12 h at 4 h a day takes 3 days and at 6 h a day takes 2 |
+| `build-a-dependency-schedule` | Move the handoffs | Durations of B, C and D, outside delivery | The planned durations finish on day 12. A delivery on day 9 gives day 13. |
+| `status-a-baseline` | Rebuild the day-6 forecast | Remaining C, D and E | One day left on C gives day 13, two give day 14 |
+| `measure-earned-value` | Earn the credit | Acceptance, credit rule, money spent | SV −€8k and CV −€4k on day 6. Accepting C gives CV +€4k. |
+| `forecast-cost-to-complete` | Finish the budget two ways | Future efficiency, new cost | €62.5k at 0.80 and €51k from the owners |
+| `choose-a-delivery-approach` | Choose how often to show work | Interval, showing time, wrong guesses | One showing costs 20.5 extra days, and both extremes cost more than the middle |
+| `build-a-release-gate` | Open the trial gate | Versions, booking, witness | Any one mismatch holds the gate |
+| `manage-risk-and-plan-recovery` | Win back a day | Overtime, second station and its cost | Day 12 at €53k with the station. Overtime alone stays at day 13. |
+
+## Drawings
+
+Every lesson opens with an everyday comparison and has a drawing beside each concept, 51 in all. The captions are in [diagrams.js](../src/courses/technical-project-management/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/technical-project-management/figures).
+
 ## Visual and review plan
 
 Use shared StaticFigure, PlotKit and SourceDocuments. The network figure shows labels, durations, relationships and an equivalent caption. Pair schedule and capacity diagrams with exact ledgers. Display the approved baseline and distinct current scenarios. Test keyboard scrolling and reset, last column, duration endpoints, tied paths, feasibility transitions, both themes, 320 and 1,280 px, touch, 200% root text and reduced motion. Rehearse day-6 and recovery calculations separately from the UI. Course-local focused tests will verify prerequisites, media routes and case witnesses. Integration owns permanent registration, frozen catalog validation and independent review.

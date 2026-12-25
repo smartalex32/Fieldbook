@@ -6,6 +6,10 @@ import { glossary } from './content/glossary.js';
 import { handoffLessons } from './content/handoffs.js';
 import { writingLessons } from './content/writing.js';
 
+const loadWriting = () => import('./labs/WritingLabs.jsx');
+const loadEvidence = () => import('./labs/EvidenceLabs.jsx');
+const lab = (title, name, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 export default {
   id: 'technical-writing-communication',
   title: 'Technical Writing & Communication',
@@ -57,6 +61,13 @@ export default {
     ],
   },
   labs: {
+    'reader-stops-here': lab('Reach the action in time', 'ReaderLab', loadWriting),
+    'stop-the-clock': lab('Change one word of the rule', 'ClockLab', loadWriting),
+    'share-the-link': lab('Share one link', 'PriorityLab', loadWriting),
+    'draw-the-missing-time': lab('Draw a missing time', 'MissingLab', loadEvidence),
+    'cross-the-deadline': lab('Test a time against the limit', 'DeadlineLab', loadEvidence),
+    'open-the-gate': lab('Open the gate to the pilot', 'GateLab', loadEvidence),
+    'four-of-four': lab('See what four successes can show', 'FourOfFourLab', loadEvidence),
     'parkline-revision': {
       title: 'Parkline claim revision',
       Component: lazy(() => import('./labs/RevisionLab.jsx')),

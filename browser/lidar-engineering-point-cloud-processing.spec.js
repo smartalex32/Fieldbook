@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkCoursePictures } from './fixtures/sensing-pictures.js';
+import { eachEquation } from './fixtures/each-equation.js';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -192,7 +193,7 @@ test('symbols with subscripts are explained in the equation legends', async ({ p
     await page.goto('/' + courseHref(course, course.lessonsById.get(id)));
     const equations = page.locator('.equation-trigger');
     await expect(equations.first()).toBeVisible();
-    for (const equation of await equations.all()) {
+    for await (const equation of eachEquation(page, equations)) {
       if (!await equation.isVisible()) continue;
       await equation.click();
       await expect(page.locator('dl.equation-legend').first()).toBeAttached();
