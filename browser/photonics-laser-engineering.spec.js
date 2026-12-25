@@ -153,9 +153,10 @@ test.describe('Photonics', () => {
     test.slow();
     let lab = await openLab(page, course, 'gain-and-inversion');
     await expect(lab.getByText('light dies away', { exact: true })).toBeVisible();
-    await lab.getByRole('slider', { name: 'Gain for weak light' }).fill('1.4');
+    await lab.getByRole('slider', { name: 'Gain for weak light' }).fill('1.6');
     await expect(lab.getByText('light grows', { exact: true })).toBeVisible();
     await lab.getByRole('slider', { name: 'Round trip' }).press('End');
+    await expect(lab.getByText('light holds steady', { exact: true })).toBeVisible();
     await expect(labMetric(lab, 'Threshold gain')).toHaveText('1.33');
 
     lab = await openLab(page, course, 'optical-resonators');

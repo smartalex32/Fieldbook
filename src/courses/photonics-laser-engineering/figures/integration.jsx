@@ -50,8 +50,8 @@ function SelfPhase() {
 }
 
 function WholeInstrument() {
-  return <><rect x="8" y="34" width="176" height="104" rx="8" fill={tone.frame} fillOpacity=".08" stroke={tone.frame} strokeWidth="2.4" /><Mark x={96} y={24}>sealed bench</Mark><Unit x={44} y={96} w={52} h={30}>laser</Unit><Ray points={[[70, 96], [132, 96]]} /><Line d="M95 106L115 86" color={tone.glass} width={4} /><Line d="M105 96V62" color={tone.light} width={2.4} /><Mirror x={105} y={60} h={28} turn={-90} /><Mirror x={136} y={96} h={30} /><Mark x={136} y={128}>stage</Mark><Mark x={14} y={54} anchor="start">632.8 nm</Mark>
-    <Line d="M105 96V120" color={tone.total} width={2.4} /><Line d="M184 86H210" color={tone.reading} /><Unit x={234} y={86} w={46}>send</Unit><Line d="M258 86H318" color={tone.glass} width={6} /><Line d="M258 86H318" color={tone.second} width={2} dash="6 4" /><Mark x={288} y={70} color={tone.second}>1550 nm</Mark><Mark x={288} y={108}>20 km</Mark><Screen x={352} y={112} w={56} /><Mark x={352} y={132}>workstation</Mark><Note x={200} y={164}>solid light measures, dashed light carries the result</Note></>;
+  return <><rect x="8" y="34" width="176" height="128" rx="8" fill={tone.frame} fillOpacity=".08" stroke={tone.frame} strokeWidth="2.4" /><Mark x={96} y={24}>sealed bench</Mark><Unit x={44} y={96} w={52} h={30}>laser</Unit><Ray points={[[70, 96], [132, 96]]} /><Line d="M95 106L115 86" color={tone.glass} width={4} /><Line d="M105 96V62" color={tone.light} width={2.4} /><Mirror x={105} y={60} h={28} turn={-90} /><Mirror x={136} y={96} h={30} /><Mark x={136} y={128}>stage</Mark><Mark x={14} y={54} anchor="start">632.8 nm</Mark>
+    <Line d="M105 96V136" color={tone.total} width={2.4} /><rect x="87" y="136" width="36" height="14" rx="3" fill={tone.reading} fillOpacity=".3" stroke={tone.reading} strokeWidth="2" /><Line d="M87 136H123" color={tone.reading} width={4} /><Mark x={80} y={149} anchor="end">detector</Mark><Line d="M123 144H197V86H210" color={tone.reading} /><Unit x={234} y={86} w={46}>send</Unit><Line d="M258 86H318" color={tone.glass} width={6} /><Line d="M258 86H318" color={tone.second} width={2} dash="6 4" /><Mark x={288} y={70} color={tone.second}>1550 nm</Mark><Mark x={288} y={108}>20 km</Mark><Screen x={352} y={112} w={56} /><Mark x={352} y={132}>workstation</Mark><Note x={200} y={188}>solid light measures, dashed light carries the result</Note></>;
 }
 
 function FringeAndReference() {
@@ -74,7 +74,7 @@ export default {
   'nonlinear-light': [214, SquaredResponse],
   'phase-matching': [244, InStepBuildup],
   'self-phase': [248, SelfPhase],
-  'bench-to-fibre-review': [174, WholeInstrument],
+  'bench-to-fibre-review': [198, WholeInstrument],
   'fringe-and-reference': [158, FringeAndReference],
   'three-decisions': [232, ThreeDecisions],
 };

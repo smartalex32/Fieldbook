@@ -9,8 +9,8 @@ import {
   FIRST_HIGHER_MODE_CUTOFF, fibreLink, fibreVNumber, fringePower, gaussianBeam,
   mirrorFringes, photodiodeResponsivity, photonEnergy,
   absorbanceReading, airyAngleMrad, airyBrightness, FIBRE_FAMILIES, fibreMode, guidedFamilies, harmonicBuildup, harmonicPower,
-  modeSumPower, modulatorPower, phaseSpread, poisson, polarizedLight, pulseTrain, qSwitchedPulse, ringSpacingGHz, ringThrough,
-  roundTrips, slitBrightness, smoothedSquare, surfaceRay, thinLens, weakLightTrace,
+  modeSumPower, modulatorPower, phaseSpread, poisson, polarizedLight, pulseTrain, PHASE_CHAIN_BASE, PHASE_CHAIN_SCALE, qSwitchedPulse, ringSpacingGHz, ringStored, ringThrough,
+  roundTripPhase, roundTrips, slitBrightness, smoothedSquare, surfaceRay, thinLens, weakLightTrace,
 } from '../src/courses/photonics-laser-engineering/labs/models.js';
 
 function near(actual, expected, tolerance) {
@@ -251,4 +251,42 @@ test('ring, harmonic and coherence helpers match closed forms', () => {
     near(Math.sin(x) / x, coherence, 1e-9);
   }
   assert.equal(phaseSpread(1), 0);
+});
+
+test('waves drawn between two mirrors repeat when whole halves fit and cancel at a half extra', () => {
+  const sum = (halves, u) => Math.sin(Math.PI * halves * u) + Math.sin(Math.PI * halves * u + roundTripPhase(halves));
+  const peak = halves => Math.max(...Array.from({ length: 401 }, (_, k) => Math.abs(sum(halves, k / 400))));
+  for (const halves of [3, 4, 5]) near(peak(halves), 2, 1e-3);
+  near(peak(3.5), 0, 1e-9);
+});
+
+test('the laser lab settles where its prompt says, and light at threshold barely changes', () => {
+  const { powers, settled } = roundTrips(1.6, .75, 60);
+  near(powers.at(-1) / settled, 1, .02);
+  const step = 1 + .6 / (1 + powers.at(-1));
+  near(step * .75, 1, .005);
+  near((1 + .25 / 1.01) * .8, 1, .005);
+});
+
+test('the ring stores most when the coupler passes what the loop loses, and energy is conserved', () => {
+  const kept = .95;
+  const at = coupled => ringStored(Math.sqrt(1 - coupled), kept);
+  const best = 1 - kept ** 2;
+  assert.ok(at(best) > at(.02) && at(best) > at(.5));
+  for (const coupled of [.02, .1, .3, .5]) near(at(coupled) * (1 - kept ** 2), 1 - ringThrough(0, Math.sqrt(1 - coupled), kept), 1e-9);
+});
+
+test('the chain of slices stays inside its picture at every slip', () => {
+  for (const slices of [8, 24]) for (let slip = 0; slip <= 2; slip += .05) {
+    const highest = Math.max(...harmonicBuildup(slices, slip).points.map(([, y]) => y));
+    assert.ok(PHASE_CHAIN_BASE - PHASE_CHAIN_SCALE * highest > 10, `${slices} slices at ${slip}`);
+  }
+});
+
+test('two or three modes with random timing still meet once a trip, and four or more do not', () => {
+  // The same repeatable timing as `spread(15, 7)` in OpticsFigure.jsx, which a plain Node test cannot import.
+  const timing = Array.from({ length: 15 }, (_, k) => { const v = Math.sin((k + 1) * 12.9898 + 7 * 78.233) * 43758.5453; return v - Math.floor(v); });
+  const best = count => Math.max(...Array.from({ length: 481 }, (_, k) => modeSumPower(count, k / 480, timing) / count)) / count;
+  for (const count of [2, 3]) assert.ok(best(count) > .8, `${count} modes`);
+  for (let count = 4; count <= 15; count += 1) assert.ok(best(count) < .8, `${count} modes`);
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { cavityProfile, cavityTransmission, modeSumPower, qSwitchedPulse } from '../labs/models.js';
+import { cavityProfile, cavityTransmission, modeSumPower, qSwitchedPulse, roundTripPhase } from '../labs/models.js';
 import { Area, Arrow, bump, c, Cross, Curve, Detector, Dot, Dots, FigurePlot, Glass, Guide, Label, Line, linePath, Mark, Mirror, Note, Photon, Ray, samples, Span, spread, tone, Unit, Wave } from './parts.jsx';
 
 function LedAndLaser() {
@@ -30,8 +30,8 @@ function TripByTrip() {
 }
 
 function WavesThatFit() {
-  const row = (y, halves, fits) => <g key={halves}><Mirror x={92} y={y} h={34} flip /><Mirror x={314} y={y} h={34} /><Guide d={`M92 ${y}H314`} dash="2 5" width={1.2} />{fits ? <><Wave x1={92} x2={314} y={y} a={13} cycles={halves / 2} /><Wave x1={92} x2={314} y={y} a={-13} cycles={halves / 2} dash="5 4" width={1.8} /></> : <><Wave x1={92} x2={314} y={y} a={13} cycles={halves / 2} color={tone.fault} /><Wave x1={92} x2={314} y={y} a={13} cycles={halves / 2} phase={-Math.PI * halves} color={tone.fault} dash="5 4" width={1.8} /></>}<Mark x={70} y={y + 5} anchor="end">{fits ? halves + ' halves' : '3½ halves'}</Mark><Mark x={336} y={y + 5} anchor="start" color={fits ? tone.light : tone.fault}>{fits ? 'fits' : 'cancels'}</Mark></g>;
-  return <>{row(30, 3, true)}{row(78, 4, true)}{row(126, 5, true)}{row(178, 3.5, false)}<Note x={203} y={222}>dashed: the wave coming back</Note></>;
+  const row = (y, halves, fits) => <g key={halves}><Mirror x={92} y={y} h={34} flip /><Mirror x={314} y={y} h={34} /><Guide d={`M92 ${y}H314`} dash="2 5" width={1.2} /><Wave x1={92} x2={314} y={y} a={13} cycles={halves / 2} width={3.4} /><Wave x1={92} x2={314} y={y} a={13} cycles={halves / 2} phase={roundTripPhase(halves)} color={tone.second} dash="6 5" width={2} /><Mark x={70} y={y + 5} anchor="end">{fits ? halves + ' halves' : '3½ halves'}</Mark><Mark x={336} y={y + 5} anchor="start" color={fits ? c.ink : tone.fault}>{fits ? 'fits' : 'cancels'}</Mark></g>;
+  return <>{row(30, 3, true)}{row(78, 4, true)}{row(126, 5, true)}{row(178, 3.5, false)}<Note x={203} y={222}>dashed: the same wave after one round trip</Note></>;
 }
 
 const spacing = cavityProfile(0.15, 0.9).spacingHz / 1e6;
@@ -56,7 +56,7 @@ function PulseTrain() {
 
 const scatter = spread(5, 3);
 function ModeLocking() {
-  return <><FigurePlot x={40} y={56} w={340} h={118} xDomain={[0, 3]} yDomain={[0, 25]} xTicks={[0, 1, 2, 3]} yTicks={[0, 5, 25]} xLabel="Time (round trips)">{(px, py) => <><Curve points={samples(t => modeSumPower(5, t), 0, 3, 240)} px={px} py={py} tone={tone.light} /><Curve points={samples(t => modeSumPower(5, t, scatter), 0, 3, 240)} px={px} py={py} tone={tone.second} dash="6 4" width={2} /></>}</FigurePlot><Mark x={20} y={20} anchor="start">5 modes in step, solid: one pulse each trip</Mark><Mark x={20} y={39} anchor="start" color={tone.second}>5 modes out of step, dashed: an uneven glow</Mark></>;
+  return <><FigurePlot x={40} y={78} w={340} h={118} xDomain={[0, 3]} yDomain={[0, 25]} xTicks={[0, 1, 2, 3]} yTicks={[0, 5, 25]} xLabel="Time (round trips)" yLabel="Power (one mode = 1)">{(px, py) => <><Curve points={samples(t => modeSumPower(5, t), 0, 3, 240)} px={px} py={py} tone={tone.light} /><Curve points={samples(t => modeSumPower(5, t, scatter), 0, 3, 240)} px={px} py={py} tone={tone.second} dash="6 4" width={2} /></>}</FigurePlot><Mark x={20} y={20} anchor="start">5 modes in step, solid: one pulse each trip</Mark><Mark x={20} y={39} anchor="start" color={tone.second}>5 modes out of step, dashed: an uneven glow</Mark></>;
 }
 
 const gate = qSwitchedPulse();
@@ -98,7 +98,7 @@ export default {
   'mirror-sharpness': [218, MirrorSharpness],
   'half-power-width': [222, HalfPowerWidth],
   'laser-families-and-pulses': [274, PulseTrain],
-  'mode-locking': [224, ModeLocking],
+  'mode-locking': [246, ModeLocking],
   'q-switch': [200, QSwitch],
   'gain-band': [214, GainBand],
   'laser-safety': [210, Interlock],

@@ -177,6 +177,11 @@ export function thinLens(focalMm, objectMm) {
 
 /* Sources. */
 
+/** Phase that light gains over one trip there and back between mirrors that are `halves` half-wavelengths apart. */
+export function roundTripPhase(halves) {
+  return -2 * Math.PI * halves;
+}
+
 /**
  * Power after each round trip, as a share of the saturation power. Gain falls as (G₀ − 1)/(1 + P) towards 1 while light drains the
  * excited material, so the product of gain and retention settles at one. This is a teaching form of saturation, not a rate equation.
@@ -301,12 +306,21 @@ export function ringSpacingGHz(circumferenceUm, groupIndex) {
   return LIGHT_SPEED / (groupIndex * circumferenceUm * 1e-6) / 1e9;
 }
 
+/** Power circulating in a ring on resonance, compared with the power that arrives. The field shares are those of `ringThrough`. */
+export function ringStored(through, kept) {
+  return (1 - through ** 2) / (1 - kept * through) ** 2;
+}
+
 /** Power left in the bus guide beside a ring. `through` is the field share that stays in the bus and `kept` the field share left after one loop. */
 export function ringThrough(detuningSpacings, through, kept) {
   const cosine = Math.cos(2 * Math.PI * detuningSpacings);
   const cross = 2 * kept * through * cosine;
   return (kept ** 2 - cross + through ** 2) / (1 - cross + (kept * through) ** 2);
 }
+
+/** Size and base line of the arrow chain in the phase-matching lab. The highest tip has to stay inside the picture. */
+export const PHASE_CHAIN_SCALE = 265;
+export const PHASE_CHAIN_BASE = 206;
 
 /** Second-harmonic contributions from equal slices. `slipCycles` is the total phase slip along the crystal. Returns the running sum as [x, y] points. */
 export function harmonicBuildup(slices, slipCycles) {

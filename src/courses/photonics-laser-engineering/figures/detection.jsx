@@ -18,7 +18,7 @@ function UsefulRange() {
 
 function PhotonsToPairs() {
   return <><Mark x={62} y={20}>10 photons arrive</Mark>{Array.from({ length: 10 }, (_, k) => { const y = 40 + 14 * k; const lost = k === 2 || k === 7; return <g key={k}><Photon x={12} y={y} length={lost ? 98 : 92} a={3.5} cycles={4} color={lost ? tone.fault : tone.light} /></g>; })}
-    <rect x="116" y="32" width="24" height="142" fill={tone.second} fillOpacity=".3" stroke={tone.second} strokeWidth="1.6" /><rect x="140" y="32" width="112" height="142" fill={tone.glass} fillOpacity=".12" stroke={tone.glass} strokeWidth="1.6" /><rect x="252" y="32" width="24" height="142" fill={tone.fault} fillOpacity=".16" stroke={tone.frame} strokeWidth="1.6" /><Mark x={128} y={192}>p</Mark><Mark x={196} y={192}>i: absorbs light</Mark><Mark x={264} y={192}>n</Mark>
+    <rect x="116" y="32" width="24" height="142" fill={tone.second} fillOpacity=".3" stroke={tone.second} strokeWidth="1.6" /><rect x="140" y="32" width="112" height="142" fill={tone.glass} fillOpacity=".12" stroke={tone.glass} strokeWidth="1.6" /><rect x="252" y="32" width="24" height="142" fill={tone.fault} fillOpacity=".16" stroke={tone.frame} strokeWidth="1.6" /><Mark x={128} y={192}>p</Mark><Mark x={196} y={192}>i: absorbs light</Mark><Mark x={264} y={192}>n</Mark><Note x={196} y={216}>solid: electron to n, dashed: hole to p</Note>
     {Array.from({ length: 10 }, (_, k) => k).filter(k => k !== 2 && k !== 7).map(k => { const y = 40 + 14 * k; const x = 172 + 9 * (k % 4); return <g key={k}><Arrow x1={x} y1={y} x2={248} y2={y} color={tone.reading} width={1.6} /><Dot x={x} y={y} r={3.6} color={tone.reading} /><Arrow x1={x - 5} y1={y} x2={146} y2={y} color={tone.reading} width={1.4} dashed="3 2" /></g>; })}
     <Line d="M276 60H316V104M276 146H316V126" color={tone.reading} /><Unit x={334} y={115} w={78} color={tone.reading}>current</Unit><Mark x={334} y={44} color={tone.reading}>8 pairs</Mark><Mark x={334} y={176} color={tone.fault}>2 missed</Mark></>;
 }
@@ -65,7 +65,7 @@ function StrayFloor() {
 export default {
   'detection-overview': [196, TwoInstruments],
   'useful-range': [218, UsefulRange],
-  'photodiode-response': [202, PhotonsToPairs],
+  'photodiode-response': [226, PhotonsToPairs],
   'receiver-smoothing': [206, Smoothing],
   'readout-ceiling': [216, ReadoutCeiling],
   'detector-noise': [228, DarkAndLight],
