@@ -2,18 +2,11 @@ import React, { useState } from 'react';
 import {
   Arrow, c, Cell, ControlGroup, Cross, Drawing, Head, Label, LaneLab, LanePlayback, Lanes, lanesHeight, Note, Outcome, PlotStage, Rule, Segmented, Select, Slider, tone, useMoments,
 } from './kit.jsx';
-import { deliveryContracts, deliveryFailures, deliveryTrace, outboxHistory, poisonHistory, poisonQueue, versionArrivals, versionHistory } from './models.js';
+import { deliveryContracts, deliveryFailures, deliveryTrace, describeStep, outboxHistory, poisonHistory, poisonQueue, versionArrivals, versionHistory } from './models.js';
 
 const passed = (at, now) => at !== null && at <= now + 1e-6;
 const counting = times => Array.from({ length: times }, (_, index) => index);
 
-/** Short names for the arrows of a delivery trace. */
-const shortName = [
-  [/^Publish event/, 'publish'], [/^Publication lost/, 'publish'], [/^Producer sends/, 'publish again'], [/^Publisher confirm|^Broker accepts/, 'confirm'], [/^Offer/, 'message'],
-  [/^Commit effect and/, 'alert + key'], [/^Commit/, 'alert'], [/^Identity already/, 'key known'], [/^Application acknowledgement/, 'done'], [/crashes|stops/, 'crash'],
-  [/^Broker makes/, 'offers it again'], [/^Reconnect/, 'reconnect'], [/^Resend|^PUBLISH/, 'PUBLISH'], [/^Receiver recognises/, 'same number'], [/^PUBREC/, 'PUBREC'], [/^PUBREL/, 'PUBREL'], [/^PUBCOMP/, 'PUBCOMP'],
-];
-const short = event => shortName.find(([pattern]) => pattern.test(event))?.[1] ?? event;
 const actors = ['Producer', 'Broker', 'Consumer', 'Store'];
 const isLost = step => step.tags.some(tag => tag.startsWith('LOST'));
 const shown = 7;
@@ -31,12 +24,13 @@ export function DeliveryLab() {
   const effects = id => steps.slice(0, position + 1).filter(entry => entry.id === id && /^Commit effect/.test(entry.event)).length;
   const over = position === steps.length - 1;
   const missing = over && metrics.lost > 0;
+  const swapped = over && metrics.outOfOrder > 0;
   return <LaneLab caption="Time runs down, and the drawing keeps the last seven steps. The number beside an arrow is the message. The lab counts alerts in the store, not packets.">
     <ControlGroup title="The run">
       <Select name="Delivery contract" value={contract} onChange={change(setContract)} options={Object.entries(deliveryContracts)} />
       <Select name="What goes wrong" value={failure} onChange={change(setFailure)} options={Object.entries(deliveryFailures)} />
     </ControlGroup>
-    <PlotStage formula="four messages, four intended alerts" status={metrics.duplicateEffects ? 'One alert too many' : missing ? 'An alert is missing' : over ? 'Four alerts' : `${metrics.effects} so far`} tone={metrics.duplicateEffects || missing ? 'danger' : over ? 'success' : 'signal'}>
+    <PlotStage formula="four messages, four intended alerts" status={metrics.duplicateEffects ? 'One alert too many' : missing ? 'An alert is missing' : swapped ? 'Four alerts, wrong order' : over ? 'Four alerts' : `${metrics.effects} so far`} tone={metrics.duplicateEffects || missing ? 'danger' : over && !swapped ? 'success' : 'signal'}>
       <Drawing maxWidth={620} height={356} label={`Step ${position + 1}: message ${step.id}, ${step.from} to ${step.to}, ${step.event}. Alerts saved for messages 1 to 4: ${[1, 2, 3, 4].map(effects).join(', ')}.`}>
         {width => {
           const x = name => 34 + actors.indexOf(name) * (width - 66) / 3;
@@ -49,8 +43,8 @@ export function DeliveryLab() {
               const lost = isLost(entry);
               const bad = lost || entry.tags.some(tag => ['CRASH', 'DUP EFFECT'].includes(tag));
               const colour = bad ? tone.fault : entry.to === 'Store' ? tone.stored : to < from ? tone.ack : tone.message;
-              const name = `${entry.id} ${short(entry.event)}`;
-              if (from === to) return <g key={position - visible.length + index}>{entry.tags.includes('CRASH') ? <Cross x={from} y={y - 4} /> : <circle cx={from} cy={y - 4} r="5" fill={tone.limit} />}<Label x={from + 11} y={y} anchor="start" size={13} tone={bad ? tone.fault : c.ink}>{name}</Label></g>;
+              const name = `${entry.id} ${describeStep(entry).name}`;
+              if (from === to) return <g key={position - visible.length + index}>{entry.tags.includes('CRASH') ? <Cross x={from} y={y - 4} /> : <circle cx={from} cy={y - 4} r="5" fill={tone.limit} />}<Label x={from + (entry.event.startsWith('Hand to') ? -11 : 11)} y={y} anchor={entry.event.startsWith('Hand to') ? 'end' : 'start'} size={13} tone={bad ? tone.fault : c.ink}>{name}</Label></g>;
               const stop = lost ? from + (to - from) * 0.6 : to;
               return <g key={position - visible.length + index}><Arrow x1={from} y1={y} x2={stop} y2={y} color={colour} width={latest ? 3.2 : 2} dashed={lost ? '5 4' : undefined} />{lost && <Cross x={stop + Math.sign(to - from) * 10} y={y} />}
                 <Label x={(from + to) / 2} y={y - 6} size={13} tone={bad ? tone.fault : c.ink} weight={latest ? 700 : 550}>{name}</Label></g>;
@@ -67,11 +61,12 @@ export function DeliveryLab() {
       </Drawing>
     </PlotStage>
     <LanePlayback clock={clock} readout={`step ${position + 1} of ${steps.length}`} />
-    <Outcome quiet={clock.playing} items={[['Times a message reached the consumer', metrics.deliveryAttempts], ['Alerts sent', metrics.effects], ['Repeated alerts', metrics.duplicateEffects]]}>
+    <Outcome quiet={clock.playing} items={[['Times the program received a message', metrics.deliveryAttempts], ['Alerts sent', metrics.effects], ['Repeated alerts', metrics.duplicateEffects]]}>
       {metrics.duplicateEffects ? 'Message 2 was handled twice, and nothing in the store recognised it. One person gets the same alert twice.'
         : missing ? 'Message 2 was lost and nobody tried again. Its alert was never sent.'
-          : over ? metrics.deliveryAttempts > 4 ? 'Message 2 arrived twice, but its key was already in the inbox. Four alerts were sent.' : failure === 'crash' && contract === 'qos0' ? 'The crash came after the alert was saved, so nothing is missing this time. An earlier crash would have lost it.' : 'Every message led to exactly one alert.'
-            : step.event + '.'}
+          : swapped ? 'Every message led to one alert, but message 3 arrived first. Its alert was saved before the alert for message 2.'
+          : over ? contract === 'qos2' && failure === 'frame' ? 'PUBLISH for message 2 arrived twice, but the consumer recognised its number and handed it over once.' : metrics.deliveryAttempts > 4 ? 'Message 2 arrived twice, but its key was already in the inbox. Four alerts were sent.' : failure === 'crash' && contract === 'qos0' ? 'The crash came after the alert was saved, so nothing is missing this time. An earlier crash would have lost it.' : 'Every message led to exactly one alert.'
+            : describeStep(step).sentence}
     </Outcome>
   </LaneLab>;
 }

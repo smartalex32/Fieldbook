@@ -60,7 +60,7 @@ export const glossary = [
   [['Retention', 'retention floor'], 'The term retention describes how much history remains available. The floor is the earliest position that can still be read.'],
   [['Saga', 'sagas'], 'A sequence of local transactions with recovery actions if a later transaction fails.'],
   [['Schema registry'], 'A place that stores schema versions and may enforce compatibility rules.'],
-  [['Serialization', 'deserialization'], 'Serialization converts values into bytes. Deserialization reads values back from bytes.'],
+  [['Serialisation', 'deserialisation'], 'Serialisation converts values into bytes. Deserialisation reads values back from bytes.'],
   [['Server-sent events', 'SSE'], 'A standard HTTP response format and browser interface for one-way server updates.'],
   [['Settlement'], 'The point at which a messaging endpoint can forget its delivery state under the transfer protocol.'],
   [['Store-and-forward'], 'Saving messages locally until a later link can forward them.'],

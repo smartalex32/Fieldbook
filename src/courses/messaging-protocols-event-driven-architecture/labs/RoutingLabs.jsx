@@ -2,33 +2,36 @@ import React, { useState } from 'react';
 import {
   c, Cell, ChipToggle, ControlGroup, Cross, Drawing, Head, Label, LaneLab, Note, Outcome, PlotStage, Rule, Segmented, Select, Slider, Tick, tone,
 } from './kit.jsx';
-import { compareLevels, fanoutHistory, partitionScenario, routeMessage, routingMessages, routingModels } from './models.js';
+import { compareLevels, fanoutHistory, partitionScenario, publishReading, routeMessage, routingMessages, routingModels } from './models.js';
 
 const list = (items, name = 'none') => items.length ? items.join(', ') : name;
 
+const most = 8;
+
 export function FanoutLab() {
-  const [published, setPublished] = useState(1);
+  const [messages, setMessages] = useState(() => publishReading([], { workers: 2, archiveShares: false }));
   const [workers, setWorkers] = useState(2);
   const [archiveShares, setShares] = useState(false);
-  const { receivers, alertQueue } = fanoutHistory({ published, workers, archiveShares });
+  const published = messages.length;
+  const { receivers, alertQueue } = fanoutHistory(messages, { workers, archiveShares });
   const copies = receivers.reduce((sum, { received }) => sum + received.length, 0);
   const archive = receivers.find(({ name }) => name === 'Archive');
-  return <LaneLab caption="Every receiver keeps up and nothing fails, so no reading is sent twice. The workers take turns in a fixed order here. A real broker offers work to whoever is ready.">
+  return <LaneLab caption="Every receiver keeps up and nothing fails, so no reading is sent twice. A change below applies only to the readings you publish afterwards. The workers take turns in a fixed order here. A real broker offers work to whoever is ready.">
     <PlotStage formula={`${published} published`} status={archive.received.length === published ? 'Archive has everything' : 'Archive has gaps'} tone={archive.received.length === published ? 'success' : 'danger'}>
       <Drawing maxWidth={560} height={312} label={receivers.map(({ name, received }) => `${name} received ${list(received)}.`).join(' ')}>
         {width => {
           const left = 82;
-          const size = Math.min(30, (width - left - 14) / 6);
+          const size = Math.min(30, (width - left - 10) / most);
           const rows = [...receivers.filter(({ shares }) => !shares), ...receivers.filter(({ shares }) => shares)];
           const firstShared = rows.findIndex(({ shares }) => shares);
           const y = index => 74 + index * 34 + (index >= firstShared ? 14 : 0);
           return <>
             <Head x={8} y={18}>Published</Head>
-            {Array.from({ length: 6 }, (_, index) => <Cell key={index} x={left + index * size} y={2} w={size - 4} h={26} mono tone={index < published ? tone.message : tone.machine} strong={index === published - 1} dash={index < published ? undefined : '3 4'}>{index < published ? index + 1 : undefined}</Cell>)}
+            {Array.from({ length: most }, (_, index) => <Cell key={index} x={left + index * size} y={2} w={size - 4} h={26} mono tone={index < published ? tone.message : tone.machine} strong={index === published - 1} dash={index < published ? undefined : '3 4'}>{index < published ? index + 1 : undefined}</Cell>)}
             <Rule y={40} x2={width - 8} /><Note x={8} y={60} anchor="start">A copy each</Note>
-            {rows.map(({ name, received, shares }, index) => <g key={name}>
-              <Label x={8} y={y(index) + 17} anchor="start" size={13} weight={700}>{name}</Label>
-              {Array.from({ length: 6 }, (_, item) => <Cell key={item} x={left + item * size} y={y(index)} w={size - 4} h={26} mono tone={received.includes(item + 1) ? shares ? tone.work : tone.stored : tone.machine} strong={item === published - 1 && received.includes(item + 1)} dash={received.includes(item + 1) ? undefined : '2 5'}>{received.includes(item + 1) ? item + 1 : undefined}</Cell>)}
+            {rows.map(({ name, received, shares, gone }, index) => <g key={name}>
+              <Label x={8} y={y(index) + 17} anchor="start" size={13} weight={gone ? 500 : 700} tone={gone ? c.muted : c.ink}>{name}</Label>
+              {Array.from({ length: most }, (_, item) => <Cell key={item} x={left + item * size} y={y(index)} w={size - 4} h={26} mono tone={received.includes(item + 1) ? shares ? tone.work : tone.stored : tone.machine} strong={item === published - 1 && received.includes(item + 1)} dash={received.includes(item + 1) ? undefined : '2 5'}>{received.includes(item + 1) ? item + 1 : undefined}</Cell>)}
             </g>)}
             <path d={`M8 ${y(firstShared) - 7}H${width - 8}`} stroke={tone.limit} strokeWidth="1.8" strokeDasharray="5 4" />
             <Label x={8} y={y(rows.length) + 8} anchor="start" size={13} tone={tone.limit}>Below the line: one shared queue</Label>
@@ -37,8 +40,8 @@ export function FanoutLab() {
       </Drawing>
     </PlotStage>
     <div className="lane-actions">
-      <button type="button" className="button" disabled={published === 6} onClick={() => setPublished(published + 1)}>Publish a reading</button>
-      <button type="button" className="button" disabled={published === 0} onClick={() => setPublished(0)}>Clear</button>
+      <button type="button" className="button" disabled={published === most} onClick={() => setMessages(publishReading(messages, { workers, archiveShares }))}>Publish a reading</button>
+      <button type="button" className="button" disabled={published === 0} onClick={() => setMessages([])}>Clear</button>
     </div>
     <ControlGroup title="The receivers">
       <Slider name="Alert workers" value={workers} min={1} max={4} onChange={setWorkers} />
@@ -46,8 +49,8 @@ export function FanoutLab() {
     </ControlGroup>
     <Outcome items={[['Copies made', copies], ['Archive received', `${archive.received.length} of ${published}`], ['Taking turns on the alert queue', alertQueue.length]]}>
       {published === 0 ? 'Publish a reading to see who receives it.' : archiveShares
-        ? 'The archive now competes for work. The readings that an alert worker takes never reach it.'
-        : `Each reading gives three copies: forecast, archive and one alert worker. ${workers === 1 ? 'The only alert worker takes them all.' : 'More alert workers divide the same copies.'}`}
+        ? 'The archive now competes for work. From now on, a reading that an alert worker takes never reaches it.'
+        : `Each reading gives three copies: forecast, archive and one alert worker. ${workers === 1 ? 'The only alert worker takes every new one.' : 'More alert workers divide the same copies.'}`}
     </Outcome>
   </LaneLab>;
 }
@@ -81,7 +84,7 @@ export function RoutingLab() {
               return <g key={subscriber}>
                 {subscriber === chosen && <rect x="2" y={y} width={width - 4} height="30" rx="5" fill={tone.work} fillOpacity=".1" stroke={tone.work} strokeWidth="1.6" />}
                 <Label x={8} y={y + 20} anchor="start" size={13} weight={got ? 700 : 550} tone={got ? c.ink : c.muted}>{subscriber.replace('Operations monitor', 'Monitor').replace('Quality control', 'Quality')}</Label>
-                <Label x={Math.min(width - 146, 200)} y={y + 20} anchor="start" size={13} mono weight={500} tone={got ? c.ink : c.muted}>{plainPattern(pattern)}</Label>
+                <Label x={Math.min(width - 156, 200)} y={y + 20} anchor="start" size={13} mono weight={500} tone={got ? c.ink : c.muted}>{plainPattern(pattern)}</Label>
                 {got ? <Tick x={width - 14} y={y + 15} /> : matched ? <Note x={width - 14} y={y + 19}>–</Note> : <Cross x={width - 14} y={y + 15} size={5} />}
               </g>;
             })}
@@ -117,9 +120,10 @@ export function PartitionLab() {
   const [failFirst, setFail] = useState(false);
   const result = partitionScenario({ partitions, consumers, keyStrategy, failFirst });
   const spare = result.consumers.filter(({ status }) => status !== 'ACTIVE');
+  const unread = result.consumers.filter(({ status, messages }) => status === 'ACTIVE' && messages === 0).length;
   const longest = Math.max(...result.perPartition);
   return <LaneLab caption="Six stations send 44 records in total. The number in a block is the station and its width is the number of records. The hash is a teaching example, and real clients may place the same keys differently.">
-    <PlotStage formula={`44 records, ${partitions} ${partitions === 1 ? 'partition' : 'partitions'}`} status={result.active === 0 ? 'Nobody reads' : result.idle ? `${result.idle} idle` : 'All workers busy'} tone={result.active === 0 ? 'danger' : result.idle ? 'signal' : 'success'}>
+    <PlotStage formula={`44 records, ${partitions} ${partitions === 1 ? 'partition' : 'partitions'}`} status={result.active === 0 ? 'Nobody reads' : failFirst ? 'C1 has failed' : result.idle ? `${result.idle} idle` : 'Every worker has a partition'} tone={result.active === 0 ? 'danger' : failFirst || result.idle ? 'signal' : 'success'}>
       <Drawing maxWidth={620} height={308} label={result.consumers.map(({ name, partitions: owned, messages, status }) => `${name} is ${status.toLowerCase()}, owns ${list(owned.map(item => 'P' + item))} and reads ${messages} records.`).join(' ')}>
         {width => {
           const unit = (width - 104) / longest;
@@ -150,8 +154,9 @@ export function PartitionLab() {
     </ControlGroup>
     <Outcome items={[['Workers with a partition', result.active], ['Stations kept together', `${result.orderedStations} of 6`], ['Most records for one worker', result.busiest]]}>
       {result.active === 0 ? 'The only worker has failed. The records stay in the partitions until somebody reads them.'
-        : keyStrategy === 'station' ? 'Every station stays on one partition, so its order can be kept. ' + (result.active === 1 ? 'One worker has to do all the work.' : 'The load is uneven, because some stations send more.')
-          : partitions === 1 ? 'With one partition, taking turns changes nothing.' : 'The partitions fill evenly, but the records of one station are spread over several of them. Their order is no longer kept in one place.'}
+        : (failFirst ? 'C1 has failed, and the other workers have taken over its partitions. ' : '') + (keyStrategy === 'station' ? 'Every station stays on one partition, so its order can be kept. ' + (result.active === 1 ? 'One worker has to do all the work.' : 'The load is uneven, because some stations send more.')
+          : partitions === 1 ? 'With one partition, taking turns changes nothing.' : 'The partitions fill evenly, but the records of one station are spread over several of them. Their order is no longer kept in one place.')
+          + (unread ? ` ${unread} of the workers ${unread === 1 ? 'has a partition' : 'have partitions'} with nothing to read.` : '')}
     </Outcome>
   </LaneLab>;
 }

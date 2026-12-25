@@ -44,8 +44,8 @@ const events = [['10', 'Approved +0.02'], ['11', 'Approved +0.03'], ['12', 'Revo
 function FoldTheEvents() {
   return <>
     <Head y={16}>Stored events</Head><Head x={250} y={16}>State after it</Head>
-    {events.map(([version, name], index) => { const y = 28 + index * 46; const state = ['+0.02 m', '+0.03 m', 'uncalibrated'][index]; return <g key={version}><Cell x={8} y={y} w={34} h={32} tone={tone.stored} mono>{version}</Cell><Cell x={42} y={y} w={138} h={32} tone={tone.stored}>{name}</Cell><Arrow x1={184} y1={y + 16} x2={244} y2={y + 16} color={tone.machine} /><Cell x={250} y={y} w={110} h={32} tone={index === 2 ? tone.limit : tone.work} strong={index === 2}>{state}</Cell></g>; })}
-    <path d="M366 30v28" stroke={tone.ack} strokeWidth="3" /><Label x={368} y={182} anchor="end" size={13} tone={tone.ack}>snapshot at 10: +0.02 m</Label><path d="M366 44h14v130h-8" fill="none" stroke={tone.ack} strokeWidth="1.8" /><Note x={8} y={182} anchor="start">1 to 9 are not read again</Note>
+    {events.map(([version, name], index) => { const y = 28 + index * 46; const state = ['+0.02 m', '+0.03 m', 'uncalibrated'][index]; return <g key={version}><Cell x={8} y={y} w={34} h={32} tone={index ? tone.stored : tone.machine} dash={index ? undefined : '4 3'} mono>{version}</Cell><Cell x={42} y={y} w={138} h={32} tone={index ? tone.stored : tone.machine} dash={index ? undefined : '4 3'}>{name}</Cell><Arrow x1={184} y1={y + 16} x2={244} y2={y + 16} color={tone.machine} /><Cell x={250} y={y} w={110} h={32} tone={index === 2 ? tone.limit : tone.work} strong={index === 2}>{state}</Cell></g>; })}
+    <path d="M366 30v28" stroke={tone.ack} strokeWidth="3" /><Label x={368} y={182} anchor="end" size={13} tone={tone.ack}>snapshot at 10: +0.02 m</Label><path d="M366 44h14v130h-8" fill="none" stroke={tone.ack} strokeWidth="1.8" /><Note x={8} y={182} anchor="start">1 to 10 are not read again</Note>
   </>;
 }
 
@@ -65,7 +65,7 @@ function StaleWriterRefused() {
 
 function PublishingIsNotSourcing() {
   return <>
-    <Head y={16}>Events as news</Head><Device kind="database" x={50} y={62} tone={tone.stored} label="truth: +0.03" size={13} /><Arrow x1={76} y1={62} x2={118} y2={62} color={tone.message} /><Slots x={124} y={48} w={30} h={28} items={['11', '12']} tone={tone.message} mono /><Label x={200} y={58} anchor="start" size={13}>Deleting old events is fine.</Label><Note x={200} y={76} anchor="start">The database still knows.</Note>
+    <Head y={16}>Events as news</Head><Device kind="database" x={50} y={54} tone={tone.stored} label="truth:" sub="uncalibrated" size={13} /><Arrow x1={76} y1={62} x2={118} y2={62} color={tone.message} /><Slots x={124} y={48} w={30} h={28} items={['11', '12']} tone={tone.message} mono /><Label x={200} y={58} anchor="start" size={13}>Deleting old events is fine.</Label><Note x={200} y={76} anchor="start">The database still knows.</Note>
     <Rule y={114} /><Head y={136}>Events as the source</Head><Slots x={20} y={150} w={30} h={28} items={['1', '…', '11', '12']} tone={tone.stored} strong mono /><Note x={80} y={198}>truth</Note><Arrow x1={144} y1={164} x2={178} y2={164} color={tone.message} /><Label x={200} y={160} anchor="start" size={13} tone={tone.fault}>Deleting them destroys the</Label><Label x={200} y={177} anchor="start" size={13} tone={tone.fault}>state. There is no other copy.</Label>
   </>;
 }
@@ -109,9 +109,9 @@ function OneWindow() {
 
 function WaitForPartner() {
   return <>
-    <Label x={86} y={18} size={13} weight={700}>Observations waiting</Label><Label x={314} y={18} size={13} weight={700}>Forecasts arriving</Label>
-    {[['07, 16:00', 2.1, 'match'], ['12, 16:00', 1.7, 'open'], ['07, 10:00', 1.6, 'old']].map(([key, value, state], index) => { const y = 30 + index * 44; return <g key={key}><Cell x={8} y={y} w={104} h={32} tone={state === 'old' ? tone.limit : tone.stored} dash={state === 'old' ? '4 3' : undefined}>{key}</Cell><Cell x={112} y={y} w={52} h={32} mono tone={state === 'old' ? tone.limit : tone.stored} dash={state === 'old' ? '4 3' : undefined}>{value}</Cell>{state === 'old' && <Label x={174} y={y + 21} anchor="start" size={13} tone={tone.limit}>too old, forget it</Label>}{state === 'open' && <Note x={174} y={y + 21} anchor="start">still waiting</Note>}</g>; })}
-    <Cell x={236} y={30} w={104} h={32} tone={tone.message}>07, 16:00</Cell><Cell x={340} y={30} w={52} h={32} tone={tone.message} mono>2.3</Cell><Arrow x1={232} y1={46} x2={170} y2={46} color={tone.ack} />
+    <Label x={86} y={18} size={13} weight={700}>Forecasts waiting</Label><Label x={314} y={18} size={13} weight={700}>Observations arriving</Label>
+    {[['07, 16:00', 2.3, 'match'], ['12, 16:00', 1.7, 'open'], ['07, 10:00', 1.6, 'old']].map(([key, value, state], index) => { const y = 30 + index * 44; return <g key={key}><Cell x={8} y={y} w={104} h={32} tone={state === 'old' ? tone.limit : tone.stored} dash={state === 'old' ? '4 3' : undefined}>{key}</Cell><Cell x={112} y={y} w={52} h={32} mono tone={state === 'old' ? tone.limit : tone.stored} dash={state === 'old' ? '4 3' : undefined}>{value}</Cell>{state === 'old' && <Label x={174} y={y + 21} anchor="start" size={13} tone={tone.limit}>too old, forget it</Label>}{state === 'open' && <Note x={174} y={y + 21} anchor="start">still waiting</Note>}</g>; })}
+    <Cell x={236} y={30} w={104} h={32} tone={tone.message}>07, 16:00</Cell><Cell x={340} y={30} w={52} h={32} tone={tone.message} mono>2.1</Cell><Arrow x1={232} y1={46} x2={170} y2={46} color={tone.ack} />
     <Cell x={90} y={170} w={220} h={34} tone={tone.ack} strong>07, 16:00: 0.2 m too high</Cell>
   </>;
 }

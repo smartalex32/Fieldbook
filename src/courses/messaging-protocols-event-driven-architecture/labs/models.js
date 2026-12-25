@@ -268,7 +268,8 @@ export function deliveryTrace(contract = 'qos1', failure = 'none') {
     metrics.deliveryAttempts += 1;
     if (id < highest) metrics.outOfOrder += 1;
     highest = Math.max(highest, id);
-    record('Offer to application', 'Broker', 'Consumer', retry ? ['REPEAT'] : []);
+    if (contract === 'qos2') record('Hand to application', 'Consumer', 'Consumer', retry ? ['REPEAT'] : []);
+    else record('Offer to application', 'Broker', 'Consumer', retry ? ['REPEAT'] : []);
     if (contract === 'dedup' && keys.has(id)) {
       record('Identity already committed', 'Consumer', 'Store', ['SKIPPED']);
       return;
@@ -294,25 +295,29 @@ export function deliveryTrace(contract = 'qos1', failure = 'none') {
     deliver(freshPublish);
     record('PUBCOMP', 'Consumer', 'Broker');
   };
-  const order = failure === 'reorder' ? [1, 3, 2, 4] : [1, 2, 3, 4];
-  for (const nextId of order) {
+  const publish = nextId => {
+    id = nextId;
+    metrics.published += 1;
+    if (contract === 'qos0' && id === 2 && failure === 'frame') {
+      metrics.lost += 1;
+      record('Publication lost', 'Producer', 'Broker', ['LOST MESSAGE']);
+      return false;
+    }
+    record('Publish event', 'Producer', 'Broker');
+    if (contract !== 'qos0') {
+      record(contract === 'qos2' ? 'Broker accepts the event' : 'Publisher confirm', 'Broker', 'Producer');
+    }
+    return true;
+  };
+  const handOver = nextId => {
     id = nextId;
     const loseFrame = id === 2 && failure === 'frame';
     const crash = id === 2 && failure === 'crash';
-    metrics.published += 1;
-    if (contract === 'qos0' && loseFrame) {
-      metrics.lost += 1;
-      record('Publication lost', 'Producer', 'Broker', ['LOST MESSAGE']);
-      continue;
-    }
-    record('Publish event', 'Producer', 'Broker');
     if (contract === 'qos0') {
       deliver();
       if (crash) record('Application stops after committing', 'Consumer', 'Consumer', ['CRASH']);
-      continue;
+      return;
     }
-    record(contract === 'qos2' ? 'Broker accepts the event' : 'Publisher confirm',
-      'Broker', 'Producer');
     if (contract === 'qos2') {
       mqttExchange(loseFrame);
       if (crash) {
@@ -320,7 +325,7 @@ export function deliveryTrace(contract = 'qos1', failure = 'none') {
         record('Producer sends the same event again as a new publication', 'Producer', 'Broker', ['REPEAT']);
         mqttExchange(false, true);
       }
-      continue;
+      return;
     }
     deliver();
     if (loseFrame || crash) {
@@ -330,8 +335,46 @@ export function deliveryTrace(contract = 'qos1', failure = 'none') {
       deliver(true);
     }
     record('Application acknowledgement', 'Consumer', 'Broker');
+  };
+  // Each round publishes its messages first and then hands them over. In the
+  // reordered run, 2 leaves the producer before 3 and reaches the consumer after it.
+  const rounds = failure === 'reorder' ? [[[1], [1]], [[2, 3], [3, 2]], [[4], [4]]] : [1, 2, 3, 4].map(next => [[next], [next]]);
+  for (const [published, delivered] of rounds) {
+    const stored = published.filter(publish);
+    delivered.filter(next => stored.includes(next)).forEach(handOver);
   }
   return { steps, metrics };
+}
+
+// The label beside an arrow and one plain sentence for every event of a trace.
+const stepWords = [
+  [/^Publish event/, 'publish', 'The producer sends message # to the broker.'],
+  [/^Publication lost/, 'publish', 'Message # is lost on its way to the broker.'],
+  [/^Producer sends/, 'publish again', 'The producer never hears that the alert was saved, so it sends message # again as a new one.'],
+  [/^Publisher confirm|^Broker accepts/, 'confirm', 'The broker confirms that it has message #.'],
+  [/^Offer/, 'message', 'The broker sends message # to the consumer.'],
+  [/^Hand to/, 'to the program', 'The consumer’s MQTT client hands message # to the program behind it.'],
+  [/^Commit effect and/, 'alert + key', 'The consumer saves the alert and the key of message # together.'],
+  [/^Commit/, 'alert', 'The consumer saves the alert for message #.'],
+  [/^Identity already/, 'key known', 'The key of message # is already in the inbox, so no second alert is saved.'],
+  [/^Application acknowledgement lost/, 'done', 'The acknowledgement for message # is lost.'],
+  [/^Application acknowledgement/, 'done', 'The consumer tells the broker that message # is done.'],
+  [/crashes|stops/, 'crash', 'The consumer crashes after it has saved the alert for message #.'],
+  [/^Broker makes/, 'offers it again', 'The broker has no acknowledgement for message #, so it will send it again.'],
+  [/^Reconnect/, 'reconnect', 'The consumer connects again and continues its old session.'],
+  [/^PUBLISH with/, 'PUBLISH', 'The broker sends message # with a new packet number, so the consumer cannot see that it is a repeat.'],
+  [/^Resend/, 'PUBLISH', 'The broker sends message # again with the same packet number.'],
+  [/^PUBLISH/, 'PUBLISH', 'The broker sends message # to the consumer.'],
+  [/^Receiver recognises/, 'same number', 'The consumer knows this packet number, so it will hand message # over only once.'],
+  [/^PUBREC lost/, 'PUBREC', 'The receipt for message # is lost.'],
+  [/^PUBREC/, 'PUBREC', 'The consumer confirms that it has received message #.'],
+  [/^PUBREL/, 'PUBREL', 'The broker tells the consumer that it may hand message # over.'],
+  [/^PUBCOMP/, 'PUBCOMP', 'The consumer confirms that the exchange for message # is complete.'],
+];
+
+export function describeStep({ id, event }) {
+  const [, name, sentence] = stepWords.find(([pattern]) => pattern.test(event)) ?? [];
+  return name ? { name, sentence: sentence.replace('#', id) } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -502,13 +545,13 @@ const schemaRules = {
     remove: [true, false, 'Old readers can decode the binary message and see the default or an absent field. Their application requires the removed value. Reserve the number and name.'],
     rename: [true, true, 'Binary encoding uses the field number, so names can change. JSON and text formats break.'],
     widen: [true, 'conditional', 'int32 and int64 share a wire type. Old readers truncate values above the int32 range.'],
-    retype: [false, false, 'A length-delimited string and a varint number are different wire types.'],
+    retype: [false, false, 'A length-delimited string and a varint number are different wire types. Many parsers skip the field without an error, and some refuse the message.'],
   },
   json: {
     add: [true, true, 'Readers with an open content model ignore unknown properties and treat the optional one as absent.'],
     remove: [true, false, 'New readers no longer require it. Old readers still list it as required and reject new data.'],
     rename: [false, false, 'Each side finds its required property missing.'],
-    widen: [true, false, 'Old readers with a 32-bit maximum reject larger values. JavaScript Number readers also lose integer precision beyond 9,007,199,254,740,991. Use a separately specified string representation or exact integer handling for the full range.'],
+    widen: [true, 'conditional', 'Old readers with a 32-bit maximum reject larger values. JavaScript Number readers also lose integer precision beyond 9,007,199,254,740,991. Use a separately specified string representation or exact integer handling for the full range.'],
     retype: [false, false, 'The declared type no longer validates in either direction.'],
   },
 };
@@ -549,7 +592,8 @@ export function schemaReads(format = 'avro', change = 'add') {
     rename: number ? { backward: [read('field 2', '1.6')], forward: [read('field 2', '1.6')] }
       : { backward: [skipped('waterLevel', '1.6'), refused('level', null)], forward: [skipped('level', '1.6'), refused('waterLevel', null)] },
     widen: { backward: [read('count', '82')], forward: [number ? ['count', '3 billion', '−1.29 billion', 'cut'] : refused('count', '3 billion')] },
-    retype: { backward: [refused('count', '“82”')], forward: [refused('count', '83')] },
+    retype: number ? { backward: [['count', '“82”', 'no value', 'blank']], forward: [['count', '83', 'no value', 'blank']] }
+      : { backward: [refused('count', '“82”')], forward: [refused('count', '83')] },
   }[change];
   return { backward: [station, ...pair.backward], forward: [station, ...pair.forward] };
 }
@@ -581,23 +625,23 @@ const capability = {
   'Apache Kafka': [0, 2, 2, 2, 1, 0, 0, 0, 0],
   'NATS JetStream': [1, 2, 2, 2, 2, 1, 0, 0, 0],
   ZeroMQ: [1, 0, 0, 2, 2, 0, 0, 2, 0],
-  WebSocket: [0, 0, 0, 1, 1, 2, 1, 2, 0],
-  'Server-sent events': [0, 0, 1, 1, 0, 2, 1, 2, 0],
-  gRPC: [0, 0, 0, 0, 2, 1, 1, 2, 0],
+  WebSocket: [0, 0, 0, 1, 1, 2, 0, 2, 0],
+  'Server-sent events': [0, 0, 1, 1, 0, 2, 0, 2, 0],
+  gRPC: [0, 0, 0, 0, 2, 1, 0, 2, 0],
   'HTTP webhooks': [0, 1, 0, 1, 0, 0, 2, 2, 0],
   'Redis Streams': [0, 2, 2, 2, 1, 0, 0, 0, 0],
   STOMP: [0, 1, 0, 1, 1, 1, 0, 0, 0],
 };
 
 export const caveats = {
-  'MQTT 5': 'Session state can cover receiver outages. An offline sender needs its own spool, and a retained value is only the latest.',
+  'MQTT 5': 'Session state can cover receiver outages. An offline sender needs its own spool, and a retained value is only the latest. A browser connects over WebSocket.',
   CoAP: 'Observe gives resource updates over a client–server exchange. Add a store for history.',
   DDS: 'Peer discovery usually needs multicast on one network; not for browsers.',
   'AMQP 1.0': 'Links carry transfers. Retention and fan-out depend on the addressed endpoint.',
   'RabbitMQ (AMQP 0-9-1)': 'Route to queues with exchange bindings. Replay requires a stream.',
-  'Core NATS': 'Live subjects and request–reply. Use JetStream or an application store for history.',
+  'Core NATS': 'Live subjects and request–reply. Use JetStream or an application store for history. A browser connects over the server’s WebSocket listener.',
   'Apache Kafka': 'Heavyweight clients; not for devices or browsers.',
-  'NATS JetStream': 'Core NATS alone is at-most-once; durability needs JetStream.',
+  'NATS JetStream': 'Stores and replays messages. To reach a browser, add the server’s WebSocket listener and a NATS client in the page, or a gateway.',
   ZeroMQ: 'Brokerless library: no durable log, PUB drops at the high-water mark.',
   WebSocket: 'Transport only: no broker, acknowledgement or replay unless you build it.',
   'Server-sent events': 'Server-to-browser only; resume needs the server to keep events by ID.',
@@ -637,16 +681,26 @@ export function capabilityTable() {
 // ---------------------------------------------------------------------------
 
 /** Who receives each reading. The alert workers take turns. The archive has its own copy, or joins their queue. */
-export function fanoutHistory({ published = 0, workers = 2, archiveShares = false } = {}) {
-  const alertQueue = [...Array.from({ length: workers }, (_, index) => 'Alert ' + 'ABCD'[index]), ...(archiveShares ? ['Archive'] : [])];
-  const independent = archiveShares ? ['Forecast'] : ['Forecast', 'Archive'];
-  const receivers = ['Forecast', 'Archive', ...alertQueue.filter(name => name !== 'Archive')];
-  const messages = Array.from({ length: published }, (_, index) => ({
-    id: index + 1, receivers: [...independent, alertQueue[index % alertQueue.length]],
-  }));
+const alertWorkers = ['Alert A', 'Alert B', 'Alert C', 'Alert D'];
+const alertQueueOf = ({ workers, archiveShares }) => [...alertWorkers.slice(0, workers), ...(archiveShares ? ['Archive'] : [])];
+
+/** Publish one more reading. Its receivers are settled now, so later changes leave it alone. */
+export function publishReading(messages, { workers = 2, archiveShares = false } = {}) {
+  const queue = alertQueueOf({ workers, archiveShares });
+  const taker = queue[(queue.indexOf(messages.at(-1)?.taker) + 1) % queue.length];
+  return [...messages, { id: messages.length + 1, taker, receivers: ['Forecast', ...(archiveShares ? [] : ['Archive']), taker] }];
+}
+
+export function fanoutHistory(messages, { workers = 2, archiveShares = false } = {}) {
+  const alertQueue = alertQueueOf({ workers, archiveShares });
+  const receivedBy = name => messages.filter(message => message.receivers.includes(name)).map(({ id }) => id);
+  const shown = alertWorkers.filter(name => alertQueue.includes(name) || receivedBy(name).length);
   return {
     messages, alertQueue,
-    receivers: receivers.map(name => ({ name, shares: alertQueue.includes(name), received: messages.filter(message => message.receivers.includes(name)).map(({ id }) => id) })),
+    receivers: ['Forecast', 'Archive', ...shown].map(name => {
+      const gone = alertWorkers.includes(name) && !alertQueue.includes(name);
+      return { name, gone, shares: gone || alertQueue.includes(name), received: receivedBy(name) };
+    }),
   };
 }
 

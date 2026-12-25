@@ -16,7 +16,9 @@ export function SchemaLab() {
   const verdict = schemaVerdict(format, change, rollout);
   const reads = schemaReads(format, change);
   const problems = directions.filter(([id]) => verdict.needs.includes(id) && verdict[id] !== true);
-  const status = { COMPATIBLE: 'Safe', CONDITIONAL: 'Safe for small values only', BREAKING: 'Breaks a reader' }[verdict.verdict];
+  // The bytes decode, but the old program does not get a value it needs.
+  const missing = verdict.wireForward === true && verdict.forward === false;
+  const status = missing && problems.length ? 'Decoded, value missing' : { COMPATIBLE: 'Safe', CONDITIONAL: 'Safe for small values only', BREAKING: 'Breaks a reader' }[verdict.verdict];
   return <LaneLab caption="Example messages. JSON Schema is taken in its open form, in which extra fields are allowed. A count is a whole number. The narrow kind ends at about 2.1 billion.">
     <ControlGroup title="The change">
       <Select name="Change" value={change} onChange={setChange} options={Object.entries(schemaChanges)} />
@@ -47,8 +49,8 @@ export function SchemaLab() {
         }}
       </Drawing>
     </PlotStage>
-    <Outcome items={[['Old message, new reader', yes(verdict.backward)], ['New message, old reader', yes(verdict.forward)], ['What to do', verdict.mitigation]]}>
-      {`${verdict.reason} ${problems.length ? `${rolloutText[rollout]}, so this matters.` : verdict.backward === true && verdict.forward === true ? 'Any order of updates is safe.' : `${rolloutText[rollout]}, so the direction that fails does not happen.`}`}
+    <Outcome items={[['Old message, new reader', yes(verdict.backward)], ['New message, old reader', missing ? 'decodes, but unit is missing' : yes(verdict.forward)], ['What to do', verdict.mitigation]]}>
+      {`${verdict.reason} ${problems.length ? `${rolloutText[rollout]}, so this matters.` : verdict.backward === true && verdict.forward === true ? 'Any order of updates is safe.' : `${rolloutText[rollout]}, so the direction ${missing ? 'with the missing value' : verdict.forward === 'conditional' ? 'with the limit' : 'that fails'} does not happen.`}`}
     </Outcome>
   </LaneLab>;
 }
@@ -103,7 +105,7 @@ export function ProjectionLab() {
   </LaneLab>;
 }
 
-const minute = value => `10:${String(Math.floor(value)).padStart(2, '0')}`;
+const minute = value => { const total = 600 + Math.floor(value); return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; };
 const arrivals = windowReadings.map(({ arrival }) => arrival);
 
 export function WindowLab() {
@@ -115,7 +117,7 @@ export function WindowLab() {
   const rows = run.rows.slice(0, count);
   const latest = rows.at(-1);
   const results = run.results.filter(({ at }) => at <= clock.time + 1e-6);
-  const watermark = Math.max(0, latest.watermark);
+  const watermark = latest.watermark;
   const dropped = rows.filter(({ inside, kept }) => inside && !kept).length;
   return <LaneLab caption="Each reading stands at the minute in which it was measured. The step shows when it arrived. The window contains the readings measured after 10:00 and up to 10:10.">
     <PlotStage formula={`watermark = newest − ${lag} min`} status={dropped ? 'Reading left out' : results.length > 1 ? 'Result corrected' : results.length ? 'Result sent' : 'Window open'} tone={dropped ? 'danger' : results.length ? 'success' : 'signal'}>
@@ -124,12 +126,21 @@ export function WindowLab() {
           const px = value => 14 + value * (width - 28) / 21;
           const py = value => 170 - (value - 1) * 88;
           const closed = watermark >= 10;
+          const line = Math.max(0, watermark);
+          // A value stands right of its dot, or left of it when a line or another dot is close on the right.
+          const place = event => {
+            if (event > 17 && Math.abs(event - line) > 1.5) return { dx: 0, dy: -11, anchor: 'middle' };
+            const left = event > 17 || [10, line, ...rows.map(row => row.event)].some(other => other > event && other <= event + 2.2);
+            const raised = left && rows.some(row => row.event < event && row.event >= event - 1.5);
+            return { dx: left ? -9 : 9, dy: raised ? -6 : 1, anchor: left ? 'end' : 'start' };
+          };
           const half = (width - 24) / 2;
           return <>
             <rect x={px(0)} y="40" width={px(10) - px(0)} height="130" fill={tone.work} fillOpacity={closed ? 0.14 : 0.05} stroke={tone.work} strokeWidth="1.8" strokeDasharray={closed ? undefined : '5 4'} /><Label x={watermark < 5 ? px(10) - 6 : px(0) + 6} y={56} anchor={watermark < 5 ? 'end' : 'start'} size={13} tone={tone.work}>{closed ? 'closed' : 'open'}</Label>
             <path d={`M${px(0)} 170H${px(21)}`} stroke={tone.machine} strokeWidth="1.8" />{[0, 10, 20].map(value => <Note key={value} x={px(value)} y={188} mono anchor={value === 0 ? 'start' : 'middle'}>{minute(value)}</Note>)}
-            {rows.map((row, index) => { const colour = !row.inside ? tone.machine : row.kept ? tone.message : tone.fault; const last = index === count - 1; return <g key={row.arrival}><path d={`M${px(row.event)} 170V${py(row.level)}`} stroke={colour} strokeWidth={last ? 3 : 1.8} /><circle cx={px(row.event)} cy={py(row.level)} r={last ? 6 : 4.5} fill={colour} />{(last || width > 420) && <Label x={px(row.event) + (row.event > 17 ? -9 : 9)} y={py(row.level) + 1} size={13} mono weight={last ? 700 : 500} anchor={row.event > 17 ? 'end' : 'start'}>{row.level.toFixed(1)}</Label>}</g>; })}
-            <path d={`M${px(watermark)} 32V170`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" /><Label x={px(watermark)} y={24} size={13} tone={tone.limit} anchor={watermark < 5 ? 'start' : watermark > 15 ? 'end' : 'middle'}>{`watermark ${minute(watermark)}`}</Label>
+            {rows.map((row, index) => { const colour = !row.inside ? tone.machine : row.kept ? tone.message : tone.fault; const last = index === count - 1; return <g key={row.arrival}><path d={`M${px(row.event)} 170V${py(row.level)}`} stroke={colour} strokeWidth={last ? 3 : 1.8} /><circle cx={px(row.event)} cy={py(row.level)} r={last ? 6 : 4.5} fill={colour} /></g>; })}
+            <path d={`M${px(line)} 32V170`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" />{watermark < 0 && <path d={`M${px(0) + 12} 36H${px(0) + 2}m5 -4l-5 4l5 4`} fill="none" stroke={tone.limit} strokeWidth="2" />}<Label x={px(line)} y={24} size={13} tone={tone.limit} anchor={watermark < 5 ? 'start' : watermark > 15 ? 'end' : 'middle'}>{`watermark ${minute(watermark)}`}</Label>
+            {rows.map((row, index) => { const last = index === count - 1; const { dx, dy, anchor } = place(row.event); return (last || width > 420) && <Label key={row.arrival} x={px(row.event) + dx} y={py(row.level) + dy} size={13} mono weight={last ? 700 : 500} anchor={anchor}>{row.level.toFixed(1)}</Label>; })}
             <Rule y={204} x2={width - 8} /><Head y={226}>Sent for this window</Head>
             {[0, 1].map(index => { const result = results[index]; return <g key={index}><Cell x={8 + index * (half + 8)} y={238} w={half} h={36} tone={result ? tone.ack : tone.machine} strong={Boolean(result)} dash={result ? undefined : '3 4'}>{result ? `${result.mean.toFixed(1)} m` : index ? 'no correction' : 'nothing yet'}</Cell>{result && <Note x={8 + index * (half + 8) + half / 2} y={294}>{`${result.count} readings, at ${minute(result.at)}`}</Note>}</g>; })}
           </>;

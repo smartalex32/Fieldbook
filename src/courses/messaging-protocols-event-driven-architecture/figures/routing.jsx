@@ -5,8 +5,8 @@ import {
 
 function RoutesByName() {
   return <>
-    <Device kind="sensor" x={42} y={104} tone={tone.machine} label="station-07" size={13} />
-    <Arrow x1={52} y1={92} x2={104} y2={50} color={tone.message} /><Arrow x1={52} y1={110} x2={104} y2={152} color={tone.message} />
+    <Device kind="sensor" x={44} y={50} tone={tone.machine} label="station-07" size={13} /><Cell x={8} y={136} w={72} h={32} tone={tone.work}>centre</Cell>
+    <Arrow x1={64} y1={50} x2={104} y2={50} color={tone.message} /><Arrow x1={82} y1={152} x2={104} y2={152} color={tone.message} />
     <Cell x={108} y={34} w={140} h={32} tone={tone.message} strong>salinity/raw</Cell><Cell x={108} y={136} w={140} h={32} tone={tone.message} strong>tide/approved</Cell>
     <Label x={178} y={22} size={13} mono weight={500}>31.4, unchecked</Label><Label x={178} y={124} size={13} mono weight={500}>1.6 m, checked</Label>
     <Arrow x1={250} y1={50} x2={292} y2={50} color={tone.message} /><Arrow x1={250} y1={152} x2={292} y2={152} color={tone.message} />

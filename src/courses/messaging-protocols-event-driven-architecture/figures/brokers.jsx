@@ -118,7 +118,7 @@ function TwoMinuteMemory() {
 function LeafKeepsWorking() {
   return <>
     <Region x={8} y={18} w={218} h={150} label="field site" /><Cell x={20} y={42} w={74} h={32} tone={tone.work}>pump</Cell><Cell x={20} y={112} w={74} h={32} tone={tone.work}>sensor</Cell><Device kind="server" x={174} y={84} tone={tone.stored} label="leaf node" />
-    <Arrow x1={96} y1={60} x2={152} y2={78} color={tone.message} /><Arrow x1={96} y1={126} x2={152} y2={98} color={tone.message} /><Label x={112} y={99} size={13} tone={tone.ack}>works</Label>
+    <Arrow x1={152} y1={78} x2={96} y2={60} color={tone.message} /><Arrow x1={96} y1={126} x2={152} y2={98} color={tone.message} /><Label x={112} y={99} size={13} tone={tone.ack}>works</Label>
     <Wire d="M196 84H256M286 84H326" tone={tone.fault} dash="5 4" /><Cross x={270} y={84} /><Device kind="server" x={352} y={84} tone={tone.machine} label="centre" />
     <Label x={270} y={58} size={13} tone={tone.fault}>WAN down</Label><Note x={312} y={156}>nothing gets through</Note>
   </>;

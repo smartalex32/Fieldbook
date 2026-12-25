@@ -179,7 +179,7 @@ function FixThenRedrive() {
     <Arrow x1={144} y1={53} x2={174} y2={53} color={tone.limit} />
     <Page x={178} y={20} w={116} h={84} tone={tone.limit} title="operator" lines={['cause fixed?', 'still useful?', 'same ID kept?']} />
     <Arrow x1={296} y1={53} x2={326} y2={53} color={tone.message} /><Cell x={330} y={38} w={62} h={30} tone={tone.message} mono strong>E31</Cell><Note x={361} y={86}>goes back</Note>
-    <Wire d="M74 72V132H176" tone={tone.machine} dash="4 3" /><Note x={184} y={136} anchor="start">E20 and E44 stay for now</Note>
+    <Wire d="M30 72V132H176M118 72V132" tone={tone.machine} dash="4 3" /><Note x={184} y={136} anchor="start">E20 and E44 stay for now</Note>
   </>;
 }
 

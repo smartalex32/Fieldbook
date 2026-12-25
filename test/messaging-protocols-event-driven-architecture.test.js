@@ -6,8 +6,8 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import manifest from '../src/courses/messaging-protocols-event-driven-architecture/course.js';
 import {
   assignRange, backpressureHistory, batchPlan, calibrationAt, calibrationEvents, capabilityTable, catchUpTime, coapExchange,
-  compareLevels, deliveryContracts, deliveryFailures, deliveryTrace, fanoutHistory, hashKey, matchAmqpTopic, matchMqtt, matchNats,
-  outboxHistory, partitionScenario, poisonHistory, poisonQueue, projectionPlan, rankProtocols, recoveryPlan, repairPlan, replayPositions,
+  compareLevels, deliveryContracts, deliveryFailures, deliveryTrace, describeStep, fanoutHistory, hashKey, matchAmqpTopic, matchMqtt, matchNats,
+  outboxHistory, partitionScenario, publishReading, poisonHistory, poisonQueue, projectionPlan, rankProtocols, recoveryPlan, repairPlan, replayPositions,
   resumePlan, routeMessage, routingModels, rollouts, schemaChanges, schemaFormats, schemaReads, schemaVerdict, timeToSaturation, versionHistory,
   windowReadings, windowRun, windowThroughput,
 } from '../src/courses/messaging-protocols-event-driven-architecture/labs/models.js';
@@ -118,6 +118,10 @@ test('lost receipt can create five attempts but only four effects with a transac
   assert.ok(atMostOnceCrash.steps.some(row => row.tags.includes('CRASH')));
   assert.equal(atMostOnceCrash.metrics.deliveryAttempts, 4);
   assert.equal(deliveryTrace('dedup', 'reorder').metrics.outOfOrder, 1);
+  const swapped = deliveryTrace('qos1', 'reorder').steps;
+  const at = (event, id) => swapped.findIndex(step => step.id === id && step.event === event);
+  assert.ok(at('Publish event', 2) < at('Publish event', 3));
+  assert.ok(at('Offer to application', 3) < at('Offer to application', 2));
   assert.equal(deliveryTrace('dedup', 'crash').metrics.duplicateEffects, 0);
   assert.deepEqual(protectedEffect.steps.at(-1).keys, [1, 2, 3, 4]);
 });
@@ -139,6 +143,8 @@ test('MQTT QoS 2 resumes a persistent exchange and uses directional frames', () 
       const run = deliveryTrace(contract, failure);
       assert.ok(run.steps.length <= 64);
       assert.deepEqual(run.steps.at(-1).metrics, run.metrics);
+      assert.ok(run.steps.every(step => describeStep(step)?.sentence.endsWith('.')));
+      assert.equal(run.metrics.outOfOrder, failure === 'reorder' ? 1 : 0);
     }
   }
 });
@@ -222,6 +228,8 @@ test('schema and protocol decisions consider exact rollout and capability scope'
   const partner = rankProtocols(['httpOnly', 'offline']);
   assert.equal(partner[0].name, 'HTTP webhooks');
   assert.equal(partner[0].score, 3);
+  assert.deepEqual(rankProtocols(['httpOnly']).filter(candidate => !candidate.disqualified).map(({ name }) => name), ['HTTP webhooks']);
+  assert.equal(schemaVerdict('json', 'widen', 'producers').verdict, 'CONDITIONAL');
   assert.equal(rankProtocols(['browser', 'fanout'], 'browser')[0].name, 'WebSocket');
   assert.equal(capabilityTable().length, 15);
   assert.equal(rankProtocols([]).every(candidate => candidate.max === 0 && !candidate.disqualified), true);
@@ -230,7 +238,8 @@ test('schema and protocol decisions consider exact rollout and capability scope'
 test('every reading reaches each independent receiver and exactly one worker of the shared queue', () => {
   for (const workers of [1, 2, 3, 4]) {
     for (const archiveShares of [false, true]) {
-      const { receivers, messages } = fanoutHistory({ published: 6, workers, archiveShares });
+      const sent = Array.from({ length: 6 }).reduce(list => publishReading(list, { workers, archiveShares }), []);
+      const { receivers, messages } = fanoutHistory(sent, { workers, archiveShares });
       const received = name => receivers.find(receiver => receiver.name === name).received;
       assert.deepEqual(received('Forecast'), [1, 2, 3, 4, 5, 6]);
       const shared = receivers.filter(receiver => receiver.shares).flatMap(receiver => receiver.received);
@@ -239,6 +248,22 @@ test('every reading reaches each independent receiver and exactly one worker of 
       assert.ok(messages.every(message => message.receivers.length === (archiveShares ? 2 : 3)));
     }
   }
+});
+
+test('a later change of the workers leaves published readings where they are', () => {
+  const three = [1, 2, 3].reduce(list => publishReading(list, { workers: 2 }), []);
+  const received = (list, settings) => Object.fromEntries(fanoutHistory(list, settings).receivers.map(receiver => [receiver.name, receiver.received]));
+  assert.deepEqual(received(three, { workers: 3 }), { Forecast: [1, 2, 3], Archive: [1, 2, 3], 'Alert A': [1, 3], 'Alert B': [2], 'Alert C': [] });
+  const five = [4, 5].reduce(list => publishReading(list, { workers: 3 }), three);
+  const shares = { workers: 3, archiveShares: true };
+  assert.deepEqual(received([6, 7, 8].reduce(list => publishReading(list, shares), five), shares).Archive, [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(received(three, { workers: 1 })['Alert B'], [2]);
+});
+
+test('a full log keeps a level backlog and deletes what the consumer cannot reach', () => {
+  const { rows } = backpressureHistory({ policy: 'log', producerRate: 200, consumerRate: 20 });
+  assert.equal(rows[20].depth, rows[19].depth);
+  assert.equal(rows[20].dropped, 180);
 });
 
 test('the level comparison agrees with each routing matcher', () => {

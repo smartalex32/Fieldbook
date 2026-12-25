@@ -94,7 +94,7 @@ function SpoolFillsAndDrains() {
 function WhatSurvives() {
   const row = (y, name, where, items, note) => <g key={name}><Label x={8} y={y + 14} anchor="start" size={13} weight={700}>{name}</Label><Note x={8} y={y + 31} anchor="start">{where}</Note><Slots x={172} y={y} w={36} h={28} items={items} tone={tone.stored} mono /><Note x={172} y={y + 45} anchor="start">{note}</Note></g>;
   return <>
-    {row(12, 'Gateway disk', 'at the sender', ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], 'every reading it could not send')}<Rule y={70} />
+    {row(12, 'Gateway disk', 'at the sender', ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], 'all six readings it collected')}<Rule y={70} />
     {row(82, 'Session', 'at the broker', ['r1', 'r2', { label: '?', dash: '4 3', tone: tone.machine }], 'only what reached the broker')}<Rule y={140} />
     {row(152, 'Retained value', 'at the broker', [{ label: 'r2', strong: true }], 'only the last one it was given')}
   </>;

@@ -49,7 +49,7 @@ function OneBatchManyCauses() {
 }
 
 function WhoMayDoWhat() {
-  const rows = [['station-07', 'publish', 'bay/station-07/#', true, 24], ['station-07', 'publish', 'bay/station-12/#', false, 66], ['public gateway', 'read', 'summary/#', true, 122], ['public gateway', 'publish', 'control/#', false, 164], ['operator', 'publish', 'control/#', true, 220]];
+  const rows = [['station-07', 'publish', 'bay/station-07/#', true, 24], ['station-07', 'publish', 'bay/station-12/#', false, 66], ['public gateway', 'read', 'summary/#', true, 122], ['public gateway', 'publish', 'control/#', false, 164], ['control service', 'publish', 'control/#', true, 220]];
   return rows.map(([who, action, route, ok, y], index) => <g key={index}><Label x={8} y={y + 5} anchor="start" size={13} weight={700}>{index && rows[index - 1][0] === who ? '' : who}</Label><Arrow x1={124} y1={y} x2={196} y2={y} color={ok ? tone.message : tone.fault} dashed={ok ? undefined : '5 4'} /><Label x={160} y={y - 7} size={13}>{action}</Label><Cell x={202} y={y - 15} w={152} h={30} tone={ok ? tone.stored : tone.machine} dash={ok ? undefined : '4 3'} mono>{route}</Cell>{ok ? <Tick x={378} y={y} /> : <Cross x={378} y={y} />}{(index === 1 || index === 3) && <Rule y={y + 28} />}</g>);
 }
 
@@ -69,7 +69,7 @@ function SignatureTravels() {
 
 function KnownWithoutInternet() {
   return <>
-    <Region x={8} y={18} w={252} h={132} label="centre" /><Cell x={20} y={64} w={74} h={36} tone={tone.work}>station</Cell><Arrow x1={96} y1={82} x2={140} y2={82} color={tone.message} /><Cell x={144} y={64} w={104} h={36} tone={tone.stored} strong>local check</Cell><Tick x={196} y={122} />
+    <Region x={122} y={18} w={138} h={132} label="centre" /><Cell x={8} y={64} w={74} h={36} tone={tone.work}>station</Cell><Arrow x1={84} y1={82} x2={134} y2={82} color={tone.message} /><Cell x={138} y={64} w={106} h={36} tone={tone.stored} strong>local check</Cell><Tick x={191} y={122} />
     <Wire d="M262 82H294M318 82H336" tone={tone.fault} dash="5 4" /><Cross x={306} y={82} /><Cell x={338} y={64} w={54} h={36} tone={tone.machine} dash="4 3">cloud</Cell><Label x={306} y={56} size={13} tone={tone.fault}>no internet</Label>
     <Note x={200} y={174}>Certificates must stay valid for longer than the outage.</Note>
   </>;

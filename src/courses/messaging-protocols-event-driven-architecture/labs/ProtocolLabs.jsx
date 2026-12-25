@@ -26,7 +26,13 @@ export function RetransmissionLab() {
           const w = (width - 16) / 5;
           return <>
             <Lanes x={78} w={width - 92} y={38} gap={84} foot={34} lanes={[{ name: 'Gateway' }, { name: 'Sonde', down: wakesAt > 0 ? [[0, Math.min(domain, wakesAt)]] : [] }]} domain={[0, domain]} ticks={[0, domain / 2, domain]} unit="seconds" now={now} cursor
-              messages={[...run.sends.map((at, index) => ({ from: 0, to: 1, at, arrive: at + 0.5, tone: tone.message, lost: index !== run.heard })), ...(run.heard === null ? [] : [{ from: 1, to: 0, at: end - 0.5, arrive: end, tone: tone.ack }])]} />
+              messages={[...run.sends.map((at, index) => ({ from: 0, to: 1, at, arrive: at + 0.5, tone: tone.message, lost: index !== run.heard })), ...(run.heard === null ? [] : [{ from: 1, to: 0, at: end - 0.5, arrive: end, tone: tone.ack }])]}>
+              {(px, laneY) => wakesAt > 0 && <>
+                {now < wakesAt && <path d={`M${px(now)} ${laneY(1)}H${px(Math.min(domain, wakesAt))}`} stroke={c.plot} strokeWidth="5" />}
+                {now < wakesAt && <path d={`M${px(now)} ${laneY(1)}H${px(Math.min(domain, wakesAt))}`} stroke={tone.fault} strokeWidth="2" strokeDasharray="2 5" strokeOpacity=".45" />}
+                {wakesAt < domain && <><path d={`M${px(wakesAt)} ${laneY(1) - 10}v20`} stroke={tone.ack} strokeWidth="2.4" /><Label x={px(wakesAt) + 6} y={laneY(1) + 22} anchor={wakesAt > domain * 0.8 ? 'end' : 'start'} size={13} tone={tone.ack}>wakes</Label></>}
+              </>}
+            </Lanes>
             {run.all.map((at, index) => {
               const [out, heard] = [index < sent, index === run.heard];
               const x = 8 + index * w;
@@ -42,8 +48,8 @@ export function RetransmissionLab() {
       <Slider name="First wait" value={initial} min={2} max={3} step={0.1} format={inSeconds} onChange={change(setInitial)} />
       <Slider name="Sonde wakes after" value={wakesAt} min={0} max={60} step={1} format={value => `${value} s`} onChange={change(setWakes)} />
     </ControlGroup>
-    <Outcome quiet={clock.playing} items={[['Copies sent', `${sent} of at most 5`], ['Next wait', over || sent === 5 ? 'none left' : inSeconds(initial * 2 ** (sent - 1))], ['Would give up at', inSeconds(run.giveUpAt)]]}>
-      {!over ? `Copy ${sent} was sent at ${inSeconds(run.sends[sent - 1])}. ${sent === 5 ? 'It was the last one.' : 'Without a confirmation the gateway waits and tries again.'}`
+    <Outcome quiet={clock.playing} items={[['Copies sent', `${sent} of at most 5`], ['Current wait', over ? 'over' : inSeconds(initial * 2 ** (sent - 1))], ['Would give up at', inSeconds(run.giveUpAt)]]}>
+      {!over ? `Copy ${sent} was sent at ${inSeconds(run.sends[sent - 1])}. ${sent === 5 ? `It was the last one. The gateway waits another ${inSeconds(initial * 2 ** 4)} for a confirmation.` : 'Without a confirmation the gateway waits and tries again.'}`
         : run.heard === null ? `The last copy left at ${inSeconds(run.all.at(-1))}, but the sonde woke at ${wakesAt} s. The gateway reports a failure after ${inSeconds(run.giveUpAt)}.`
           : run.heard === 0 ? 'The sonde was awake and heard the first copy.' : `The sonde heard copy ${run.heard + 1}, and the gateway stopped sending.`}
     </Outcome>

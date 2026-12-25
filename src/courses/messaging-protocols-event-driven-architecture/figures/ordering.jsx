@@ -43,12 +43,12 @@ function WaitForTheGap() {
 
 function CounterStartsAgain() {
   return <>
-    <Note x={8} y={24} anchor="start">Station-07 is replaced and counts from 1 again</Note>
+    <Note x={8} y={24} anchor="start">Station-07 restarts and counts from 1 again</Note>
     <Slots x={52} y={38} w={44} items={['41', '42', '43']} tone={tone.stored} mono /><path d="M200 32v40" stroke={tone.fault} strokeWidth="2.4" strokeDasharray="5 4" /><Slots x={216} y={38} w={44} items={['1', '2', '3']} tone={tone.message} mono />
     <Label x={118} y={86} size={13}>epoch 1</Label><Label x={282} y={86} size={13}>epoch 2</Label>
     <Rule y={100} />
     <Label x={8} y={126} anchor="start" size={13}>number only</Label><Label x={170} y={126} anchor="start" size={13} mono>1 &lt; 43</Label><Label x={256} y={126} anchor="start" size={13} tone={tone.fault}>thrown away</Label><Cross x={380} y={121} />
-    <Label x={8} y={154} anchor="start" size={13}>epoch, then number</Label><Label x={170} y={154} anchor="start" size={13} mono>2.1 &gt; 1.43</Label><Label x={256} y={154} anchor="start" size={13} tone={tone.ack}>accepted</Label><Tick x={380} y={149} />
+    <Label x={8} y={154} anchor="start" size={13}>epoch, then number</Label><Label x={170} y={154} anchor="start" size={13} >epoch 2 &gt; 1</Label><Label x={256} y={154} anchor="start" size={13} tone={tone.ack}>accepted</Label><Tick x={380} y={149} />
   </>;
 }
 

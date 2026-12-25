@@ -19,7 +19,9 @@ test('routing and delivery labs reach the results named in their prompts', async
   await press(lab, 'Publish a reading', 2);
   await expect(labMetric(lab, 'Archive received')).toHaveText('3 of 3');
   await lab.getByRole('checkbox', { name: 'Put the archive on the alert queue' }).check();
-  await expect(labMetric(lab, 'Archive received')).toHaveText('1 of 3');
+  await expect(labMetric(lab, 'Archive received')).toHaveText('3 of 3');
+  await press(lab, 'Publish a reading', 2);
+  await expect(labMetric(lab, 'Archive received')).toHaveText('3 of 5');
 
   lab = await openLab(page, course, 'topic-routing');
   await expect(labMetric(lab, 'Copies delivered')).toHaveText('2');
@@ -32,7 +34,7 @@ test('routing and delivery labs reach the results named in their prompts', async
   await choose(lab, 'Delivery contract', 'dedup');
   for (let step = 0; step < 40 && !await lab.getByText('its key was already in the inbox').count(); step += 1) await press(lab, 'Next step', 1);
   await expect(labMetric(lab, 'Repeated alerts')).toHaveText('0');
-  await expect(labMetric(lab, 'Times a message reached the consumer')).toHaveText('5');
+  await expect(labMetric(lab, 'Times the program received a message')).toHaveText('5');
 
   lab = await openLab(page, course, 'dead-letters-and-expiry');
   await press(lab, 'Next turn', 7);

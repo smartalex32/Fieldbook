@@ -8,7 +8,7 @@ function ThreeEdges() {
     <Region x={8} y={18} w={196} h={188} label="centre" /><Slots x={20} y={96} w={26} h={28} items={['', '', '']} tone={tone.stored} /><Note x={59} y={142}>event log</Note><Arrow x1={100} y1={110} x2={122} y2={110} color={tone.message} /><Cell x={126} y={88} w={68} h={44} tone={tone.work} strong>gateway</Cell>
     <Arrow x1={196} y1={98} x2={272} y2={50} color={tone.message} /><Screen x={276} y={28} w={92} h={40} lines={['1.6 m']} tone={tone.work} /><Label x={230} y={58} size={13}>live</Label>
     <Arrow x1={196} y1={112} x2={286} y2={112} color={tone.message} /><Device kind="cloud" x={318} y={112} tone={tone.work} /><Note x={346} y={117} anchor="start">partner</Note><Label x={241} y={104} size={13}>alerts</Label>
-    <Arrow x1={272} y1={170} x2={196} y2={126} color={tone.message} /><Arrow x1={196} y1={138} x2={272} y2={182} color={tone.ack} /><Cell x={276} y={160} w={92} h={34} tone={tone.work}>forecast</Cell><Label x={244} y={194} size={13}>asks</Label>
+    <Arrow x1={272} y1={170} x2={196} y2={126} color={tone.message} /><Arrow x1={196} y1={138} x2={272} y2={182} color={tone.ack} /><Cell x={276} y={160} w={92} h={34} tone={tone.work}>forecast</Cell><Label x={250} y={148} size={13}>asks</Label><Label x={234} y={193} size={13}>series</Label>
   </>;
 }
 
@@ -20,10 +20,10 @@ function OneWayOrBoth() {
 }
 
 function StreamAsText() {
-  const lines = ['id: 81', 'data: {"level":1.6}', '', ': still here', '', 'id: 82', 'data: {"level":1.7}'];
-  const notes = [[0, 'where to resume'], [1, 'the update'], [3, 'comment, keeps the line open'], [5, 'a blank line ends an event']];
+  const lines = ['id: 81', 'data: {"level":1.6}', '', ': still here', '', 'id: 82', 'data: {"level":1.7}', ''];
+  const notes = [[0, 'where to resume'], [1, 'the update'], [3, 'comment, keeps the line open'], [2, 'a blank line ends an event']];
   return <>
-    <Page x={8} y={12} w={178} h={150} tone={tone.message} />
+    <Page x={8} y={12} w={178} h={168} tone={tone.message} />
     {lines.map((line, index) => <Label key={index} x={20} y={36 + index * 18} anchor="start" size={13} mono weight={500} tone={line.startsWith(':') ? c.muted : c.ink}>{line}</Label>)}
     {notes.map(([index, text]) => <g key={text}><path d={`M178 ${32 + index * 18}H198`} stroke={tone.limit} strokeWidth="1.6" /><Note x={204} y={36 + index * 18} anchor="start">{text}</Note></g>)}
   </>;
@@ -101,14 +101,14 @@ function RuleOutThenScore() {
   const names = [['webhooks', true, 3], ['WebSocket', false, 0], ['Kafka', false, 0]];
   return <>
     <Head y={16}>Partner: HTTPS callbacks only, away for an hour</Head><Note x={174} y={40}>HTTPS only</Note><Note x={266} y={40}>holds data</Note><Note x={356} y={40}>score</Note>
-    {names.map(([name, ok, score], index) => { const y = 52 + index * 40; return <g key={name}><Label x={8} y={y + 19} anchor="start" size={13} weight={700} tone={ok ? c.ink : c.muted}>{name}</Label>{index === 2 ? <Cross x={174} y={y + 14} /> : index === 1 ? <circle cx="174" cy={y + 14} r="7" fill="none" stroke={tone.limit} strokeWidth="2.4" /> : <circle cx="174" cy={y + 14} r="7" fill={tone.ack} />}
+    {names.map(([name, ok, score], index) => { const y = 52 + index * 40; return <g key={name}><Label x={8} y={y + 19} anchor="start" size={13} weight={700} tone={ok ? c.ink : c.muted}>{name}</Label>{index > 0 ? <Cross x={174} y={y + 14} /> : <circle cx="174" cy={y + 14} r="7" fill={tone.ack} />}
       {index === 1 ? <Cross x={266} y={y + 14} /> : index === 2 ? <circle cx="266" cy={y + 14} r="7" fill={tone.ack} /> : <circle cx="266" cy={y + 14} r="7" fill="none" stroke={tone.limit} strokeWidth="2.4" />}<Label x={356} y={y + 19} size={13} mono tone={ok ? c.ink : tone.fault}>{ok ? score : 'out'}</Label></g>; })}
     <circle cx="16" cy="186" r="6" fill={tone.ack} /><Note x={28} y={190} anchor="start">built in: 2</Note><circle cx="124" cy="186" r="6" fill="none" stroke={tone.limit} strokeWidth="2.4" /><Note x={136} y={190} anchor="start">needs an addition: 1</Note><Cross x={296} y={186} size={5} /><Note x={308} y={190} anchor="start">missing</Note>
   </>;
 }
 
 export default {
-  'web-orientation': [218, ThreeEdges], 'websockets-and-sse': [220, OneWayOrBoth], 'stream-as-text': [172, StreamAsText], 'snapshot-then-events': [186, SnapshotThenEvents],
+  'web-orientation': [218, ThreeEdges], 'websockets-and-sse': [220, OneWayOrBoth], 'stream-as-text': [190, StreamAsText], 'snapshot-then-events': [186, SnapshotThenEvents],
   'grpc-streaming': [272, FourCallShapes], 'deadline-after-commit': [188, DeadlineAfterCommit], 'resume-from-block': [172, ResumeFromBlock],
   webhooks: [180, SignedRetry], 'sign-the-raw-bytes': [170, SignTheRawBytes], 'retry-arrives-old': [156, RetryArrivesOld],
   'protocol-selection': [190, ThreeChoices], 'rule-out-then-score': [200, RuleOutThenScore],

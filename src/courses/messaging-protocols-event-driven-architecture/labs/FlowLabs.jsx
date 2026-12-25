@@ -61,7 +61,7 @@ export function BackpressureLab() {
   const limit = log ? 2000 : 200;
   const [lost, heldBack] = [sum('dropped'), sum('throttled')];
   const top = log ? 2400 : 240;
-  const full = row.depth >= limit;
+  const full = row.depth >= limit || (log && row.dropped > 0);
   return <LaneLab caption={`${log ? 'The log keeps the newest 2,000 records.' : 'The queue holds 200 messages.'} The rates are steady, and all arrivals of one second are counted before the work of that second. With the disconnection, the consumer is away from second 5 to second 11.`}>
     <PlotStage formula={`${producerRate} in, ${row.offline ? 0 : consumerRate} out each second`} status={row.offline ? 'Consumer away' : full ? 'Full' : row.depth ? 'Backlog' : 'Keeping up'} tone={full ? 'danger' : row.offline || row.depth ? 'signal' : 'success'}>
       <Drawing maxWidth={680} height={312} label={`After ${second} s, ${row.depth} messages wait. ${lost} are lost and ${heldBack} are held back at the sender.`}>
@@ -96,7 +96,7 @@ export function BackpressureLab() {
     </ControlGroup>
     <Outcome quiet={clock.playing} items={[['Waiting', integer(row.depth)], ['Lost so far', integer(lost)], ['Held back so far', integer(heldBack)], ['Delivered so far', integer(sum('delivered'))]]}>
       {row.offline ? !full ? 'Nobody takes messages out, so the backlog grows by everything that arrives.' : policy === 'drop' ? 'The consumer is away and the queue is full. Every new message is lost.' : policy === 'throttle' ? 'The consumer is away and the queue is full. The sender has to keep every new message back.' : 'The consumer is away and the log has reached its limit. The oldest records disappear unread.'
-        : producerRate > consumerRate ? full ? policy === 'drop' ? `The queue is full. ${producerRate - consumerRate} messages are lost every second.` : policy === 'throttle' ? `The queue is full. The sender has to keep ${producerRate - consumerRate} messages back every second.` : 'The log has reached its limit. The oldest records disappear before anybody reads them.'
+        : producerRate > consumerRate ? full ? policy === 'drop' ? `The queue is full. ${producerRate - consumerRate} messages are lost every second.` : policy === 'throttle' ? `The queue is full. The sender has to keep ${producerRate - consumerRate} messages back every second.` : `The log has reached its limit. The backlog stays level, and ${producerRate - consumerRate} old records disappear unread every second.`
           : `The backlog grows by ${producerRate - consumerRate} every second.`
           : row.depth ? producerRate === consumerRate ? 'Both rates are equal, so the backlog stays as it is.' : `The consumer has ${consumerRate - producerRate} messages a second to spare, and the backlog shrinks by that amount.` : 'The consumer keeps up, and nothing waits.'}
     </Outcome>
@@ -134,7 +134,7 @@ export function BatchLab() {
             const py = value => 226 - value * 200 / 1200;
             const wide = Math.min(86, (width - 100) / 2);
             const single = batchPlan({ batch: 1, lingerMs, copies });
-            const bar = (x, value, name, colour) => <g><rect x={x} y={py(value)} width={wide} height={226 - py(value)} fill={colour} fillOpacity=".3" stroke={colour} strokeWidth="1.8" /><Label x={x + wide / 2} y={py(value) - 8} size={13} mono>{Math.round(value)}</Label><Note x={x + wide / 2} y={244}>{name}</Note></g>;
+            const bar = (x, value, name, colour) => <g><rect x={x} y={py(value)} width={wide} height={226 - py(value)} fill={colour} fillOpacity=".3" stroke={colour} strokeWidth="1.8" /><Label x={x + wide / 2} y={py(value) + (value > 890 && value <= 1000 ? 19 : -8)} size={13} mono>{Math.round(value)}</Label><Note x={x + wide / 2} y={244}>{name}</Note></g>;
             return <>
               {[0, 500, 1000].map(tick => <g key={tick}><path d={`M46 ${py(tick)}H${width - 8}`} stroke={tick === 1000 ? tone.limit : c.grid} strokeWidth={tick === 1000 ? 2 : 1.2} strokeDasharray={tick === 1000 ? '6 4' : undefined} /><Note x={40} y={py(tick) + 5} anchor="end" mono>{tick}</Note></g>)}
               <Note x={8} y={14} anchor="start">kbit/s</Note>
@@ -166,10 +166,11 @@ export function RecoveryLab() {
   const end = Math.max(8, Math.min(48, Math.ceil(plan.series.at(-1).hour)));
   const top = Math.max(1, Math.ceil(plan.capacity / 1e6), Math.ceil(plan.stored / 1e6));
   const lost = plan.lost + plan.lostAfterReconnect;
+  const never = plan.spare <= 0 && (plan.stored > 0 || plan.spare < 0);
   const step = end > 24 ? 12 : end > 12 ? 6 : 2;
   const middle = top > 5 ? Math.round(top / 2) : null;
   return <LaneLab caption="120 readings of 200 B arrive each second, during the outage and after it. The disk is measured in hours of that traffic. When it is full, new readings are lost. Losses after the outage are counted up to the right-hand end of the chart.">
-    <PlotStage formula={`${outageHours} h outage`} status={plan.drainSeconds === null ? 'Never catches up' : lost ? 'Readings lost' : 'Complete'} tone={plan.drainSeconds === null || lost ? 'danger' : 'success'}>
+    <PlotStage formula={`${outageHours} h outage`} status={never ? 'Never catches up' : lost ? 'Readings lost' : 'Complete'} tone={never || lost ? 'danger' : 'success'}>
       <Drawing maxWidth={680} height={328} label={`${integer(plan.stored)} readings are stored when the link returns. ${integer(plan.lost)} did not fit. The link carries ${Math.round(plan.linkRate)} readings a second.`}>
         {width => {
           const scale = (width - 24) / 1250;
@@ -187,7 +188,7 @@ export function RecoveryLab() {
             <rect x="12" y="272" width={1250 * scale} height="26" fill="none" stroke={tone.machine} strokeDasharray="3 3" />
             <rect x="12" y="272" width={used * scale} height="26" fill={tone.work} fillOpacity=".4" stroke={tone.work} />{plan.spare > 0 && <rect x={12 + 120 * scale} y="272" width={plan.spare * scale} height="26" fill={tone.stored} fillOpacity=".3" stroke={tone.stored} />}
             <path d={`M${12 + 120 * scale} 268v34`} stroke={tone.limit} strokeWidth="2.4" />
-            <Label x={12} y={318} anchor="start" size={13} tone={tone.work}>live: 120</Label><Label x={width - 12} y={318} anchor="end" size={13} tone={plan.spare > 0 ? tone.stored : tone.fault}>{plan.spare > 0 ? `for the backlog: ${Math.round(plan.spare)}` : plan.spare === 0 ? 'nothing to spare' : `${Math.round(-plan.spare)} too few`}</Label>
+            <Label x={12} y={318} anchor="start" size={13} tone={tone.work}>{plan.spare < 0 ? `carries ${Math.round(plan.linkRate)} of 120 live` : 'live: 120'}</Label><Label x={width - 12} y={318} anchor="end" size={13} tone={plan.spare > 0 ? tone.stored : tone.fault}>{plan.spare > 0 ? `for the backlog: ${Math.round(plan.spare)}` : plan.spare === 0 ? 'nothing to spare' : `${Math.round(-plan.spare)} too few`}</Label>
           </>;
         }}
       </Drawing>
@@ -197,9 +198,11 @@ export function RecoveryLab() {
       <Slider name="Disk holds" value={bufferHours} min={0} max={24} format={value => value + ' h'} onChange={setBuffer} />
       <Slider name="Link after the outage" value={linkKbps} min={0} max={2000} step={25} format={value => integer(value) + ' kbit/s'} onChange={setLink} />
     </ControlGroup>
-    <Outcome items={[['Stored at the end of the outage', integer(plan.stored)], ['Disk used', `${integer(plan.storedBytes / 1e6)} MB`], ['Lost', integer(lost)], ['Time to drain', duration(plan.drainSeconds)]]}>
-      {plan.drainSeconds === null ? 'The link carries no more than what arrives, so the backlog never gets smaller.'
-        : lost ? `${bufferHours ? `The disk was full after ${bufferHours} h.` : 'There is no room on the disk.'} The thick part of the limit line marks the time in which every new reading was lost.`
+    <Outcome items={[['Stored at the end of the outage', integer(plan.stored)], ['Disk used', `${integer(plan.storedBytes / 1e6)} MB`], ['Lost', integer(lost)], ['Time to drain', duration(never ? null : plan.drainSeconds)]]}>
+      {never ? plan.spare === 0 ? 'The link carries exactly what arrives, so the backlog never gets smaller.'
+        : bufferHours ? 'The link carries less than what arrives, so the backlog keeps growing until the disk is full.'
+          : `There is no disk, and the link is too slow. ${Math.round(-plan.spare)} readings are lost every second even after the outage.`
+        : lost ? `${bufferHours ? `The disk was full after ${bufferHours} h.` : 'There is no room on the disk.'} ${plan.lost ? ' The thick part of the limit line marks the time in which every new reading was lost.' : ''}`
           : plan.stored === 0 ? 'Nothing had to be stored.' : `The link has ${integer(Math.round(plan.spare))} readings a second to spare. The backlog is gone after ${duration(plan.drainSeconds)}.`}
     </Outcome>
   </LaneLab>;
