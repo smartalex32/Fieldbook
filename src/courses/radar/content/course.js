@@ -427,21 +427,35 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Waves, polarization & far-field limits',
     summary: 'See how the direction of a wave’s electric field affects what an antenna receives. Decide when it is far enough away to use the usual beam pattern.',
     lab: 'waves-polarization-farfield',
+    intuition: 'Hold a comb by its end and slide it into a slot. It fits when it is lined up with the slot and jams when it is turned. A straight antenna also accepts a wave best when the two are lined up.',
+    figureAfter: 'Polarization alignment and depolarization',
+    conceptFigures: {
+      'Plane waves, wavelength, and power density': 'power-spreads',
+      'Fraunhofer far-field distance': 'far-field-crests',
+    },
+    labPrompt: 'The rod starts at 60° and receives a quarter of the power. Turn it to 45°, then 0° and 90°. Compare the length of the arrow along the rod with the point on the chart.',
     concepts: [
       {
         title: 'Plane waves, wavelength, and power density',
-        text: 'Far from an antenna, the electric field E and the magnetic field H point at right angles to each other and to the direction the wave travels. The wave carries average power density \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\) (\\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) in free space). While wavelength obeys \\(\\lambda = \\frac{c}{f}\\) in vacuum, dielectric media and waveguides alter phase velocity \\(v_{p}\\) and guided wavelength; in free space |E| falls as \\(\\frac{1}{R}\\) so one-way power density falls as \\(\\frac{1}{R ^{2}}\\).' +
-          "\n\nAn isotropic reference spreads power over a sphere whose area grows as 4π times distance squared. At twice the radius each square metre receives one quarter of the flux. A directional antenna redistributes those watts by angle, so use its gain in the actual look direction rather than its peak for every direction.",
+        text: 'Far from an antenna, the electric field E and the magnetic field H are at right angles to each other and to the direction of travel. The crests are almost flat there, so the wave is called a plane wave.' +
+          '\n\nPower density is the power that crosses each square metre. Its average is \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\), where \\(E_{\\mathrm{rms}}\\) is the effective field strength and \\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) is a constant for free space. The square matters: half the field carries a quarter of the power.' +
+          '\n\nImagine a source that sends power equally in all directions. At a distance \\(R\\) the power covers a sphere of area \\(4\\pi R^2\\). At twice the distance, each square metre receives a quarter of the power. The field itself falls as \\(\\frac{1}{R}\\) and the power density as \\(\\frac{1}{R^{2}}\\).' +
+          '\n\nA real antenna sends more power in some directions than in others. Its gain compares the power in one direction with that equal spread. Use the gain in the direction you are looking, because the peak gain applies only in the middle of the beam.' +
+          '\n\nIn a vacuum \\(\\lambda = \\frac{c}{f}\\). Inside other materials, and inside metal waveguides, the crests move at a different speed \\(v_{p}\\), so the wavelength changes.',
       },
       {
         title: 'Polarization alignment and depolarization',
-        text: 'Polarization traces the electric-field vector tip over an RF cycle—linear (horizontal H, vertical V), circular, or elliptical. Two ideal linearly polarized antennas rotated by angle \\(\\theta\\) couple power as \\(\\cos^2\\theta\\) (zero ideal coupling at 90°). Rough terrain, tilted rain/hail, and complex structures depolarize echoes; dual-polarization weather radars transmit/receive H and V intentionally to classify hydrometeors.' +
-          "\n\nTwo ideal linear polarizations rotated 45° apart couple half the power because the receiving voltage is proportional to the field projection. A raindrop ensemble or a rough surface can also create a real orthogonal component. A measured cross-polar return can include both scattering physics and leakage between imperfect channels.",
+        text: 'Polarization describes how the electric field moves as the wave passes. In linear polarization it stays on one line, such as horizontal (H) or vertical (V). In circular or elliptical polarization its direction turns.' +
+          '\n\nTake two ideal antennas with linear polarization and rotate one by an angle \\(\\theta\\). Only the part of the field that lies along the antenna is received. The received power is multiplied by \\(\\cos^2\\theta\\). At 45° this is one half, and at 90° it is zero.' +
+          '\n\nRough ground, tilted raindrops, hail and complex shapes can change the polarization of an echo. Some weather radars use H and V on purpose and compare the two echoes to tell rain from hail or snow.' +
+          '\n\nA signal in the opposite polarization can have two causes. The reflector may have changed the polarization, or the antenna may leak a little between its two channels.',
       },
       {
         title: 'Fraunhofer far-field distance',
-        text: 'Standard antenna gain patterns and \\(\\frac{1}{R ^{2}}\\) spreading require spherical wavefront curvature across aperture width D to stay small, satisfied beyond the Fraunhofer boundary \\(R_{F} \\approx \\frac{2 D ^{2}}{\\lambda}\\). Inside \\(R_{F}\\), near-field phase variation alters beam shape, and one-way Friis transmission never substitutes for two-way radar scattering.' +
-          "\n\nFor a 1 m aperture at a 3 cm wavelength, twice the diameter squared divided by wavelength is about 67 m. A chamber with a reflector 5 m away is therefore unlikely to reproduce the far-field angular pattern directly. A near-field scan with an appropriate transform, or a qualified far-field range, answers a different measurement question.",
+        text: 'Close to an antenna, the crests of the wave are strongly curved. The centre of the antenna and its edge then receive the wave at clearly different points in the cycle, and the beam does not have its usual shape. Far away, the crests are nearly flat.' +
+          '\n\nA common limit for the far field, also called the Fraunhofer region, is \\(R_{F} \\approx \\frac{2 D^{2}}{\\lambda}\\), where \\(D\\) is the width of the antenna. Ordinary antenna gain and \\(\\frac{1}{R^{2}}\\) spreading apply beyond it. Closer in is the near field.' +
+          '\n\nA 1 m antenna at a wavelength of 3 cm has a limit of about 67 m. A test room with a reflector 5 m away will not show the usual beam directly. The antenna needs a longer test site, or a scan close to it followed by a calculation of the far beam.' +
+          '\n\nFar-field formulas for one-way travel between two antennas also differ from the radar case. A radar wave is scattered and spreads a second time on its way back.',
       },
     ],
     questions: [
@@ -485,26 +499,41 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Multipath, terrain & atmospheric propagation',
     summary: 'Explain why an echo can weaken when waves take several paths, terrain blocks the view, or the atmosphere bends or absorbs radio waves.',
     lab: 'multipath-terrain-weather',
+    intuition: 'In a bathroom your voice sounds loud in one spot and dull in another. The sound reaches you directly and from the walls, and the parts help or hinder each other. Radio waves do the same over water.',
+    figureAfter: 'Coherent multipath reinforcement and cancellation',
+    conceptFigures: {
+      'Reflection, edge diffraction, and terrain masking': 'terrain-mask',
+      'Refractivity bending and two-way weather effects': 'bend-and-rain',
+    },
+    labPrompt: 'The extra path starts at 5 cm, half of the 10 cm wavelength, and the two waves oppose each other. Move Extra path length to 10 cm. Then return to 5 cm and set the reflected field to 1.',
     concepts: [
       {
         title: 'Coherent multipath reinforcement and cancellation',
-        text: 'When a direct wave and a smooth water- or ground-reflected wave reach a target coherently, complex electric fields add before squaring: \\(E_{\\mathrm{total}} = \\sum a_{k} e ^{j \\phi_{k}}\\) and \\(P \\propto | E_{\\mathrm{total}} | ^{2}\\). Two equal-amplitude paths give \\(| A + A e ^{j \\phi} | ^{2} = A ^{2} (2 + 2 \\cos \\phi)\\), swinging from \\(4 A ^{2} (+ 6.02\\,\\mathrm{dB})\\) in phase down to 0 (deep fade) at \\(\\phi = \\pi\\); incoherent power addition \\(2 A ^{2}\\) holds only when phase randomizes rapidly.' +
-          "\n\nAt a 10 cm wavelength, increasing one path by 5 cm changes its relative phase by half a cycle. Two comparable contributions can go from reinforcement to cancellation over a small geometric change. Averaging received powers before adding the fields would erase that effect, even if both separate powers were correct.",
+        text: 'A wave can reach a target directly and also by bouncing off smooth water or ground. The two waves meet with different phases. Phase says how far a wave is through its cycle, as an angle. A full cycle is 360°, or \\(2\\pi\\) in radians, and one wavelength of extra path adds one full cycle.' +
+          '\n\nThe fields add first, and only then is the power found by squaring. If the waves are in step they reinforce each other. If they are half a cycle apart they oppose each other. With a wavelength of 10 cm, 5 cm of extra path is enough to change from one to the other.' +
+          '\n\nIn symbols, \\(E_{\\mathrm{total}} = \\sum a_{k} e^{j \\phi_{k}}\\) and \\(P \\propto | E_{\\mathrm{total}} |^{2}\\). Read each term as an arrow of length \\(a_k\\) turned through the angle \\(\\phi_k\\). The symbol \\(e^{j\\phi_k}\\) is a short way to write that turn. The sum places the arrows tip to tail.' +
+          '\n\nTwo equal paths give \\(| A + A e^{j \\phi} |^{2} = A^{2} (2 + 2 \\cos \\phi)\\). The power can be four times that of one path, or zero at \\(\\phi = \\pi\\), where the arrows point in opposite directions. This deep loss is called a fade.' +
+          '\n\nIf the phase changes quickly and at random, the ups and downs average out and the powers simply add to \\(2A^{2}\\). Adding powers in other cases would hide the fades.',
       },
       {
         title: 'Reflection, edge diffraction, and terrain masking',
-        text: 'Smooth surfaces much larger than \\(\\lambda\\) produce directional specular reflections, rough surfaces scatter energy diffusely, and sharp ridges diffract weakened fields slightly into geometric shadow zones. When topography completely blocks line of sight (terrain masking), adding digital integration gain cannot conjure echoes that never reached the reflector.' +
-          "\n\nPlot the terrain and the line of sight in the same height datum. A ridge can block the direct path, and an obstacle just below that line can still intrude into the first Fresnel zone. Sharp edges also diffract some energy into the shadow. A simple visible/hidden flag is useful screening, while a loss estimate needs more geometry.",
+        text: 'Smooth surfaces that are large compared with the wavelength \\(\\lambda\\) act like mirrors. Rough surfaces scatter the wave in many directions. At a sharp ridge, a weak part of the wave bends into the shadow behind it. This bending is called diffraction.' +
+          '\n\nIf a hill blocks the whole path, almost nothing reaches the reflector. This is terrain masking. Adding more echoes together in the processor does not help, because there is no useful echo to add.' +
+          '\n\nTo check a site, draw the terrain and the line of sight with heights measured from the same zero level. An obstacle just below the line can still weaken the signal, as the next lesson shows. A simple map of what is visible is a good first check. An estimate of the loss needs more detail.',
       },
       {
         title: 'Refractivity bending and two-way weather effects',
-        text: 'Air temperature, pressure and humidity can change with height. This changes the speed of a radio wave and bends its path. Standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model) is a common starting case. Unusual profiles can lead to subrefraction with upward bend, superrefraction or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} = 2\\alpha R\\) for a uniform rain path, with \\(\\alpha\\) in dB/km and the one-way path length \\(R\\) in km, plus volumetric backscatter clutter.' +
-          "\n\nSeparate bending from loss when describing a wet or layered atmosphere. The refractive profile moves the beam footprint and changes the altitude sampled. Rain can attenuate both legs and reduce the received power from a more distant object. A range gate can still be correctly timed while its visibility estimate is wrong.",
+        text: 'The temperature, pressure and humidity of the air change with height. This changes the speed of a radio wave slightly and bends its path. In ordinary air the path curves gently down toward the Earth. Engineers often allow for this by drawing straight rays over an Earth with \\(\\frac{4}{3}\\) of its real radius.' +
+          '\n\nUnusual air can bend the path less, or even upward (subrefraction), or bend it down more strongly (superrefraction). Over a warm sea, a wave can be trapped near the surface in a layer called a duct.' +
+          '\n\nRain has two separate effects. It weakens the wave on both legs, and it sends back an echo of its own that can hide other echoes. Unwanted echoes like this are called clutter.' +
+          '\n\nThe loss through rain is given in decibels (dB). A decibel is a way to state a ratio, explained in the next unit. A loss of 3 dB halves the power, and 6 dB leaves a quarter. For even rain, \\(L_{\\mathrm{2way}} = 2\\alpha R\\), where \\(\\alpha\\) is the one-way loss in dB per kilometre and \\(R\\) is the length of the path one way.' +
+          '\n\nKeep bending and loss apart. Bending changes which height the beam samples. Loss changes how strong the echo is. The range of an echo can be right even if its strength is misjudged.',
       },
       {
         title: 'Choose a model that can answer your question',
-        text: 'Credible siting studies layer models progressively: Level 1 free-space bounds, Level 2 terrain visibility and standard refraction, Level 3 two-ray/diffraction/clutter surfaces, and Level 4 seasonal weather and measured field validation—taking care never to double-count atmospheric loss inside a lumped system-loss term.' +
-          "\n\nChoose the simplest model that answers the decision within the tolerance. Free-space spreading is a good first budget in open line of sight. A coastal coverage claim needs an additional horizon and terrain check. If the conclusion changes across plausible weather or surface conditions, show that sensitivity alongside the nominal result.",
+        text: 'Begin with the simplest model and add detail when the question needs it. A first estimate can treat space as empty. A second adds the terrain and ordinary bending of the air. A third adds reflections, diffraction and clutter. A fourth adds the weather of each season and is checked against measurements at the site.' +
+          '\n\nAn open line of sight needs little more than the first estimate. A claim about coverage along a coast also needs the horizon and the terrain. If likely weather would change your conclusion, show that next to the main result.' +
+          '\n\nCount each loss once. If rain or air is already inside a general loss figure, do not add it again.',
       },
     ],
     questions: [

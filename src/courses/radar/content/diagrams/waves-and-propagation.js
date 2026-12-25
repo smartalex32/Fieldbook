@@ -1,0 +1,18 @@
+export default {
+  'leaf-on-a-ripple': ['The pattern travels, the leaf stays', 'The ripple moves to the right. The leaf rises and falls near one place. In a radio wave, the changing electric and magnetic fields are the pattern that travels.'],
+  'what-travels-in-a-radio-wave': ['Measure along the wave or wait for it to pass', 'Wavelength is a distance, read from a snapshot. Period is a time, read while standing at one point. Frequency is the number of periods that fit into one second.'],
+  'wave-orientation': ['Two directions for the electric field', 'Both waves travel to the right. The arrows show the electric field at one instant. A straight receiving rod picks up most when it lines up with the field.'],
+  'path-changes-echo': ['The journey changes the echo', 'The wave spreads out, loses some energy in the rain and is partly redirected by the ground. The same buoy can therefore look stronger or weaker.'],
+  'early-radio-reflection': ['Detecting is less than measuring', 'The first devices could only signal that a ship had reflected the wave. A timed pulse added the distance.'],
+  'phase-lines-up': ['How separate echoes work together', 'Each arrow is the echo recorded at one position of the radar. If the phase is corrected for the right point on the ground, the arrows line up and their sum is long.'],
+  'radar-history-and-bands': ['Band letters and wavelengths', 'The upper scale shows where five letter bands lie. Each step to the right is a multiplication, so the bands are easier to compare. Between 3 and 10 GHz, the wavelength falls from 10 cm to 3 cm.'],
+  'power-spreads': ['The same power over a larger area', 'Twice as far away, the power covers four times the area. Three times as far away, it covers nine times the area.'],
+  'waves-polarization-farfield': ['Only the part along the rod is received', 'The rod is turned 60° away from the arriving field. Half of the field lies along the rod. Power goes with the square of the field, so a quarter of the power is received.'],
+  'far-field-crests': ['Far away, the crests look flat', 'From a source at 5 m, the wave reaches the edge of this antenna most of a wavelength after it reaches the middle. At 67 m the delay is one sixteenth of a wavelength. The curves are drawn stronger than they are.'],
+  'multipath-terrain-weather': ['Two paths can help or hinder each other', 'The dotted path is reflected by the water. When its field is in step with the direct field, the arrows add. When it is opposed, they subtract. Power is the square of the result.'],
+  'terrain-mask': ['A ridge hides what lies behind it', 'The lower ray stops at the ridge. A small part of the upper wave bends around the edge, so the hidden zone is dark but not perfectly dark.'],
+  'bend-and-rain': ['Air bends the path and rain weakens it', 'In ordinary air the ray curves down a little and stays closer to the Earth. In the lower drawing the same rain is crossed twice, so its loss counts twice.'],
+  'horizons-and-medium-effects': ['The beam climbs away from the ground', 'The beam leaves at 1° and the Earth curves away below it. At 160 km its lower edge is above the low rain. The shaded band is a beam 1° wide.'],
+  'fresnel-zone': ['A clear line is not always a clear path', 'The dashed outline is the first Fresnel zone. The hill stays below the straight line but enters the zone, so it can change the signal. Heights are stretched about fifty times.'],
+  'surface-and-sky-wave': ['Two ways beyond the horizon', 'The surface wave follows the sea. The sky wave, drawn with dashes, is turned back by the ionosphere, a layer of charged air high above the Earth.'],
+};

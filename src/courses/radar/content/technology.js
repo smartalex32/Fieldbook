@@ -6,13 +6,22 @@ export const technology = [
     title: 'Radar history & frequency bands',
     summary: 'Follow the shift from detecting a reflected radio wave to measuring phase, motion, and the shape of Earth’s surface.',
     lab: 'radar-history-and-bands',
+    intuition: 'A guitar string and a bass string move differently, and each suits a different part. Radar engineers choose between short and long waves in the same way. Each choice brings its own strengths.',
+    figureAfter: 'Band names and wavelength',
+    conceptFigures: {
+      'From reflection to ranging': 'early-radio-reflection',
+      'Coherence and imaging': 'phase-lines-up',
+    },
+    labPrompt: 'Start at 3 GHz, which is in S-band. Move Carrier frequency to 10 GHz in X-band and compare the wavelength and the beam. Then change Dish diameter to 1 m.',
     concepts: [
-      { title: 'From reflection to ranging', text: 'Early radio-reflection experiments helped establish that objects could be detected at a distance. Hülsmeyer demonstrated an early ship-detection device in 1904. Timed pulses later made round-trip delay a direct range measurement.' +
-          "\n\nAn early detector could signal that an object crossed a radio link without estimating a distance. A repeatable time marker on a transmitted pulse made distance measurable. Directional antennas and recorders later made it possible to inspect where echoes appeared across a full scan." },
-      { title: 'Coherence and imaging', text: 'Repeatable phase references made pulse-to-pulse Doppler measurements possible. Synthetic aperture radar then used phase measured across multiple sensor positions to focus images. Seasat carried civilian spaceborne SAR in 1978.' +
-          "\n\nRepeatable phase lets samples collected at different times or positions behave like parts of one measurement. To focus a candidate ground point, predict its path length at each position and undo the corresponding phase. Contributions from the right point then line up. Timing and phase stability solve different measurement problems." },
-      { title: 'Band names and wavelength', text: 'Labels such as L, S, C, X, and K describe frequency regions. Frequency determines wavelength through \\(\\lambda = \\frac{c}{f}\\). At fixed physical aperture, a shorter wavelength typically produces a narrower beam. Attenuation, scattering regime, usable bandwidth, and spectrum allocation also matter.' +
-          "\n\nAt 3 GHz the free-space wavelength is about 10 cm, while at 10 GHz it is 3 cm. If two circular dishes share the same diameter and illumination, the shorter wavelength usually gives the narrower beam. A letter band describes a frequency region. The local allocation and equipment authorization determine how it may be used." },
+      { title: 'From reflection to ranging', text: 'Early experiments showed that objects reflect radio waves and can be detected from a distance. Christian Hülsmeyer demonstrated an early ship-detection device in 1904. Timed pulses later made round-trip delay a direct range measurement.' +
+          '\n\nAn early detector could signal that an object crossed a radio link without estimating a distance. A repeatable time marker on a transmitted pulse made distance measurable. Directional antennas and recorders later made it possible to inspect where echoes appeared across a full scan.' },
+      { title: 'Coherence and imaging', text: 'Phase is the place a wave has reached within its cycle. If a radar keeps the phase of its transmitted wave steady and repeatable, it is called coherent. It can then compare the phase of one echo with the next. A steady change in phase shows motion, which is called the Doppler effect. Later lessons explain it.' +
+          '\n\nCoherence also makes detailed images possible. A synthetic aperture radar, or SAR, records echoes from many positions along its path. Seasat carried a civilian SAR into orbit in 1978.' +
+          '\n\nTo bring one point on the ground into focus, the processor works out the path length from each position to that point and corrects the phase for it. The echoes from that point then line up and add. Echoes from other points do not. Steady timing is needed for range, and steady phase is needed for motion and imaging.' },
+      { title: 'Band names and wavelength', text: 'Letters such as L, S, C, X and K name parts of the radio spectrum. Frequency sets the wavelength through \\(\\lambda = \\frac{c}{f}\\), where \\(\\lambda\\) is the wavelength, \\(c\\) is the wave speed and \\(f\\) is the frequency. At 3 GHz the wavelength in free space is about 10 cm. At 10 GHz it is 3 cm.' +
+          '\n\nA dish of a given size makes a narrower beam when the wavelength is shorter. Two equal dishes at 3 GHz and 10 GHz therefore see different amounts of detail across the beam.' +
+          '\n\nA short wavelength has costs too. Rain weakens it more, and small drops scatter it differently. A letter only names a range of frequencies. National rules decide which frequencies a radar may use and how.' },
     ],
     questions: [{ prompt: 'What changes when the same aperture is used at twice the carrier frequency?', answer: 'Wavelength halves and the idealized beamwidth scales down by about a factor of two. Range resolution stays the same if occupied bandwidth stays the same.' }],
     sources: [tutorial('Radartutorial · Historical overview', '04.history/en/hi04.en.html'), tutorial('Radartutorial · Radar basics and band terminology', '01.basics/en/rb02.en.html')],
@@ -258,13 +267,24 @@ export const technology = [
     title: 'Radar horizons & propagation regimes',
     summary: 'Connect beam height, terrain blockage, and atmospheric refraction to gaps in a radar view.',
     lab: 'propagation',
+    intuition: 'Stand on a beach and a distant ship shows only its masts. Climb a cliff and you see the whole ship. The Earth curves away in front of a radar in the same way.',
+    figureAfter: 'Effective Earth radius and horizon',
+    conceptFigures: {
+      'Fresnel zones and partial terrain blockage': 'fresnel-zone',
+      'HF propagation and a coverage cone': 'surface-and-sky-wave',
+    },
+    labPrompt: 'The beam starts at 0.5° with a storm 150 km away. Raise Beam elevation to 1.5° and check whether the beam still meets the low rain. Return to 0.5°, then set Ridge height to 0.5 km.',
     concepts: [
-      { title: 'Effective Earth radius and horizon', text: 'The effective-radius model represents standard atmospheric ray bending with roughly \\(\\frac{4}{3}\\) of Earth’s actual radius. A sensor at height h has a geometric horizon near \\(\\sqrt{2 k R _{e} h}\\) for small h and a low elevation line of sight. A higher reflector has its own horizon contribution. Actual refractivity can make the effective radius larger or smaller.' +
-          "\n\nThe effective radius allows a curved ray to be drawn approximately as a straight line above a modified Earth. Compare the standard atmosphere with a plausible unfavorable case. For two elevated ends, add their approximate horizon distances when evaluating mutual visibility." },
-      { title: 'Fresnel zones and partial terrain blockage', text: 'Nearby paths with different lengths interfere. The first Fresnel zone roughly bounds paths with less than half a wavelength of extra length. Terrain that enters this region can change amplitude and phase even when the straight line between antennas remains visible. Strong gradients can bend beams enough to create anomalous returns.' +
-          "\n\nThe central ray can clear a ridge while the first Fresnel zone intersects it. The zone is widest near the middle of a path, so terrain there tends to require additional margin. Check heights against the same vertical datum and include tides or vegetation where they affect the decision." },
-      { title: 'HF propagation and a coverage cone', text: 'HF surface-wave instruments can measure ocean currents from coastal stations, using Bragg scattering from ocean waves. Ionospheric skywave paths are another distinct beyond-horizon regime with variable path delay. A sensor with limited elevation pointing can also leave a cone directly overhead with sparse measurements.' +
-          "\n\nA coastal HF current mapper uses a surface-following wave over conductive seawater. A skywave system relies on refraction in the ionosphere. The two routes differ in what they measure and how coverage varies. Ionospheric conditions can change with time of day and season." },
+      { title: 'Effective Earth radius and horizon', text: 'The air usually bends radar waves gently downward. A useful trick is to draw the rays straight and make the Earth larger. With a radius of about \\(\\frac{4}{3}\\) times the real one, a straight ray clears the ground by the right amount in ordinary air.' +
+          '\n\nFor an antenna at a small height \\(h\\), the horizon is about \\(\\sqrt{2 k R_{e} h}\\) away. Here \\(R_e\\) is the real radius of the Earth and \\(k\\) is the factor that enlarges it. Use the same unit for \\(h\\) and \\(R_e\\). If the reflector is also raised, it has its own horizon distance. Add the two.' +
+          '\n\nEven a beam sent along the horizontal climbs away from the curved ground. Far from the radar it passes above low rain. The factor \\(k\\) changes with the weather, so compare ordinary air with a likely bad case.' },
+      { title: 'Fresnel zones and partial terrain blockage', text: 'Waves that take slightly different paths meet at the far end and affect each other. The first Fresnel zone is the space around the straight line where the path would be less than half a wavelength longer. It has the shape of a long, thin egg and is widest near the middle.' +
+          '\n\nA hill that enters this zone can weaken the signal or shift its phase, even if the straight line is clear. Hills near the middle of the path therefore need extra clearance.' +
+          '\n\nMeasure all heights from the same zero level. Include tides and trees where they matter.' },
+      { title: 'HF propagation and a coverage cone', text: 'High frequency (HF) radio covers 3 to 30 MHz, with wavelengths from 100 m down to 10 m. These long waves can travel beyond the horizon in two ways.' +
+          '\n\nA surface wave follows the conducting sea. Coastal HF radars use it to map ocean currents. The echo is strongest from sea waves half a radar wavelength long, because their separate echoes add in step. This is Bragg scattering.' +
+          '\n\nA sky wave is turned back toward the ground by the ionosphere, a layer of charged air high above the Earth. The height and strength of this layer change with the time of day and the season, so the delay changes too.' +
+          '\n\nA different gap appears close to the radar. If the antenna cannot point straight up, the sky above it is not measured. This gap is the cone of silence.' },
     ],
     questions: [{ prompt: 'Why can a radar map show weak low-level rain far away even when an elevated return is strong?', answer: 'Earth curvature and antenna tilt raise the sampled beam at long range. Low-level rain can sit below the beam, while the elevated part of the storm remains visible. Terrain and attenuation can make the observation gap larger.' }],
     sources: [tutorial('Radartutorial · Wave propagation', '07.waves/en/wa03.en.html'), { label: 'NOAA JetStream · Radar beams', url: 'https://www.noaa.gov/jetstream/radar-beams' }],

@@ -28,11 +28,21 @@ export const foundationsIntroductions = [
     minutes: 6,
     prerequisites: ['what-is-radar'],
     figureAfter: 'A snapshot and a stopwatch',
+    intuition: 'Drop a stone into a pond and rings spread out. The water does not travel with them. It only moves up and down as each ring passes. A radio wave is also a moving pattern.',
+    conceptFigures: {
+      'A disturbance can travel': 'leaf-on-a-ripple',
+      'The orientation of a wave': 'wave-orientation',
+      'The path matters too': 'path-changes-echo',
+    },
     concepts: [
-      { title: 'A disturbance can travel', text: 'A ripple moves across a pond while a floating leaf bobs near one spot. A radio wave also carries a changing pattern, although it needs no water or air. What varies is an electric field and an accompanying magnetic field. A field describes a physical influence at a location. The changing electric field makes electric charges in a receiving antenna move.' },
-      { title: 'A snapshot and a stopwatch', text: 'In a snapshot of a repeating wave, the distance from one crest to the next is its wavelength. At one fixed point, the time between passing crests is the period. Frequency counts how many complete cycles pass that point each second. One cycle per second is one hertz. At the same travel speed, more cycles per second means less distance between successive crests.' },
-      { title: 'The orientation of a wave', text: 'A wave travelling straight ahead can have an electric field that swings up and down, or one that swings from side to side. These are two examples of linear polarisation. A receiving antenna can respond differently to these orientations even when the wave travels in exactly the same direction.' },
-      { title: 'The path matters too', text: 'Propagation means travel from place to place. Along the way some energy spreads out, some may be absorbed, and a surface may redirect some of the wave. The same reflector can therefore produce different echoes when the path to it changes. A frequency band is simply a named range of frequencies.' },
+      { title: 'A disturbance can travel', text: 'A ripple moves across a pond while a floating leaf bobs near one spot. A radio wave also carries a changing pattern, although it needs no water or air.' +
+          '\n\nWhat varies is an electric field and an accompanying magnetic field. A field is an influence that has a strength and a direction at every place. The changing electric field pushes the electric charges in a receiving antenna to and fro, and the receiver measures that movement.' },
+      { title: 'A snapshot and a stopwatch', text: 'In a snapshot of a repeating wave, the distance from one crest to the next is its wavelength.' +
+          '\n\nAt one fixed point, the time between passing crests is the period. Frequency counts how many complete cycles pass that point each second. One cycle per second is one hertz (Hz). A gigahertz (GHz) is one thousand million hertz, and many radars work at a few gigahertz.' +
+          '\n\nAt the same travel speed, more cycles per second means less distance between successive crests.' },
+      { title: 'The orientation of a wave', text: 'A wave travelling straight ahead can have an electric field that swings up and down, or one that swings from side to side. These are two examples of linear polarization, which means that the field keeps to one line. A receiving antenna can respond differently to these orientations even when the wave travels in exactly the same direction.' },
+      { title: 'The path matters too', text: 'Propagation means travel from place to place. Along the way some energy spreads out, some may be absorbed, and a surface may redirect some of the wave. The same reflector can therefore produce different echoes when the path to it changes.' +
+          '\n\nA frequency band is simply a named range of frequencies.' },
     ],
     sources: [
       { label: 'NASA Science · Anatomy of an Electromagnetic Wave', url: 'https://science.nasa.gov/ems/02_anatomy/' },

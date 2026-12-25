@@ -25,7 +25,6 @@ export const labs = {
     doppler: 'Doppler sampling',
     array: 'Antenna pattern in 3D',
     chirp: 'Chirps and compression',
-    propagation: 'Propagation geometry',
   }),
   ...labGroup(() => import('./extra.jsx'), 'extraLabs', {
     detection: 'Thresholds and detection',
@@ -73,5 +72,11 @@ export const labs = {
     pulse: ['PulseLab', 'Pulse and echo'],
     scopes: ['ScopesLab', 'Compare radar displays'],
     geometry: ['GeometryLab', 'Slant range in 3D'],
+  }),
+  ...foundationLabs(() => import('./foundations/WavesLabs.jsx'), {
+    'radar-history-and-bands': ['BandsLab', 'Wavelength, dish and beam'],
+    'waves-polarization-farfield': ['PolarizationLab', 'Turn the receiving antenna'],
+    'multipath-terrain-weather': ['TwoPathLab', 'Two paths that help or oppose'],
+    propagation: ['PropagationLab', 'A beam over the curved Earth'],
   }),
 };
