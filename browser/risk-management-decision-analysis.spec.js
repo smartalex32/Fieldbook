@@ -305,8 +305,7 @@ test('current pumps are drawn when they pass the limit and win', async ({ page }
 for (const width of [320, 1280]) {
   test(`the count above a tall bar stays clear of the axis title at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    const { labs, lessonsById } = catalog.coursesById.get(id);
-    const lab = await openLab(page, 'monte-carlo-replay', labs[lessonsById['monte-carlo-replay'].lab].title);
+    const lab = await openLab(page, 'monte-carlo-replay', 'Alder outage rehearsal');
     await lab.getByRole('slider', { name: 'Severe-loss probability' }).fill('0');
     await expect(lab.getByText('0 of 20 windows', { exact: true })).toBeVisible();
     expect(await lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
