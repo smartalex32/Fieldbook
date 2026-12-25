@@ -120,7 +120,7 @@ The colours have the same meaning as in Applied Cryptography: orange is unchecke
 | `deployment-recovery` | `deployment`: canary share, error rates and rollback | 10% of requests, 2% errors |
 | `gitops-reconciliation` | `reconcile`: changes by hand and in the record | Record and station agree on B |
 | `defensive-checks` | `scan-gate`: three reports behind green jobs | One finding and one missing report |
-| `software-inventory` | `advisory-match`: what a source list and an image list show | encoder-lib 2.3, source list |
+| `software-inventory` | `advisory-match`: what a list recorded during the build and an image list show | encoder-lib 2.3, build list |
 | `signing-and-provenance` | `admission-check`: six checks in order | Held at the builder |
 | `restricted-delivery` | `dependency`, with the age of the advisory data | 3 days old, may go on |
 | `release-observability` | `failure`: four cases and their records | Case A, no record open |

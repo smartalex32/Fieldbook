@@ -49,7 +49,7 @@ function IndexAndVariants() {
 function SameDigestJobs() {
   const y = 22;
   return <>
-    {[['build', 8], ['test', 146], ['publish', 284]].map(([name, x], index) => <g key={name}><Head x={x + 54} y={16} anchor="middle">{name}</Head><rect x={x} y={y} width="108" height="60" rx="6" fill={tone.sealed} fillOpacity=".07" stroke={tone.idle} strokeWidth="1.6" /><Cell x={x + 26} y={y + 15} w={56} h={30} tone={tone.good} strong mono>c3</Cell>{index < 2 && <Arrow x1={x + 112} y1={y + 30} x2={x + 134} y2={y + 30} color={tone.good} />}</g>)}
+    {[['build', 8], ['test', 146], ['publish', 284]].map(([name, x], index) => <g key={name}><Head x={x + 54} y={16} anchor="middle">{name}</Head><rect x={x} y={y} width="108" height="60" rx="6" fill={tone.sealed} fillOpacity=".07" stroke={tone.idle} strokeWidth="1.6" /><Cell x={x + 26} y={y + 15} w={56} h={30} tone={tone.good} strong mono>a1</Cell>{index < 2 && <Arrow x1={x + 112} y1={y + 30} x2={x + 134} y2={y + 30} color={tone.good} />}</g>)}
     <Verdict x={254} y={82} r={9} ok /><Rule y={104} />
     <Note x={8} y={139} anchor="start" tone={c.ink}>built again before publishing</Note><Arrow x1={208} y1={134} x2={248} y2={134} color={tone.bad} dashed="5 4" /><Cell x={256} y={118} w={56} h={32} tone={tone.bad} strong mono>d4</Cell><Note x={322} y={139} anchor="start" tone={tone.bad}>untested</Note>
   </>;
@@ -118,7 +118,7 @@ function MixedRate() {
   return <>
     <path d={`M${x(0)} ${y(9)}V${y(0)}H${x(100)}`} fill="none" stroke={c.axis} strokeWidth="1.8" />{[0, 2, 4, 6, 8].map(rate => <Note key={rate} x={x(0) - 6} y={y(rate) + 5} anchor="end" mono>{rate}</Note>)}
     <rect x={x(0)} y={y(0.5)} width={306} height={8} fill={tone.sealed} fillOpacity=".5" stroke={tone.sealed} /><rect x={x(90)} y={y(8)} width={34} height={128} fill={tone.bad} fillOpacity=".4" stroke={tone.bad} strokeWidth="1.8" />
-    <path d={`M${x(0)} ${y(1.25)}H${x(100)}`} stroke={c.ink} strokeWidth="2.2" strokeDasharray="6 4" /><path d={`M${x(0)} ${y(2)}H${x(88)}`} stroke={tone.limit} strokeWidth="2" /><path d={`M${x(88)} ${y(3)}H${x(100) + 4}`} stroke={tone.limit} strokeWidth="2.6" />
+    <path d={`M${x(0)} ${y(1.25)}H${x(100)}`} stroke={c.ink} strokeWidth="2.2" strokeDasharray="6 4" /><path d={`M${x(0)} ${y(2)}H${x(100)}`} stroke={tone.limit} strokeWidth="2" /><path d={`M${x(88)} ${y(3)}H${x(100) + 4}`} stroke={tone.limit} strokeWidth="2.6" />
     <Note x={x(2)} y={y(2) - 7} anchor="start" tone={tone.limit}>limit for all: 2%</Note><Note x={x(87)} y={y(3) + 4} anchor="end" tone={tone.limit}>limit for new: 3%</Note><Note x={x(89)} y={y(7) + 2} anchor="end" tone={tone.bad}>new version: 8%</Note>
     <Note x={x(45)} y={174}>90 of 100 requests, old</Note><Note x={x(95)} y={174} tone={tone.bad}>10</Note><Note x={8} y={12} anchor="start">errors in %</Note><Note x={x(50)} y={196} tone={c.ink}>all together, dashed: 1.25%</Note>
   </>;

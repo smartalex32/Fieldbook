@@ -13,7 +13,7 @@ export const diagrams = {
   'three-environments': ['Three places for the same software', 'Version 8 is being tested, version 7 is on trial, and the users have version 6. A version moves on only after it has done well in the place before.'],
 
   'pipeline-graphs': ['Five jobs and what they wait for', 'The width of a job is its time. Build, Integration and Package form the longest chain, 14 minutes. Style and Unit are finished earlier and do not delay the end.'],
-  'runner-queue': ['Two jobs are ready at minute 4', 'With one runner, Integration has to wait for Unit and ends at minute 12. With two runners both start at once, and Integration ends at minute 11.'],
+  'runner-queue': ['Two jobs are ready at minute 4', 'Style is still using another runner until minute 8. If only one more is free, Integration has to wait for Unit and ends at minute 12. If two are free, both start at once, and Integration ends at minute 11.'],
   'rejoin-first': ['The same jobs in two shapes', 'In the upper plan everything waits until Build and Style have both finished. In the lower plan the tests wait only for Build. That saves 4 minutes.'],
 
   'dependency-tree': ['A package that nobody asked for', 'The station asks for the adapter, and the adapter needs the encoder library. Versions 2.3 and 2.4 would both be allowed. The lockfile records that 2.3 was chosen.'],
@@ -54,25 +54,25 @@ export const diagrams = {
 
   'software-inventory': ['How the encoder library got in', 'The team chose the adapter. The adapter brought the encoder library with it. The list shows the way from the image to the affected part.'],
   'one-part-two-formats': ['A field lost on the way', 'The same part is passed on in another format. The connection and the source arrive, but the version does not.'],
-  'inventory-scope': ['Two lists, two views', 'The compiler is only in the list made from the source. The packages of the base image are only in the list made from the finished image.'],
+  'inventory-scope': ['Two lists, two views', 'The compiler is only in the list recorded during the build. The packages of the base image are only in the list made from the finished image. A lockfile alone would name just the application packages.'],
 
   'claim-and-signature': ['File, claim and signature', 'The claim names the file by its digest. The signature covers the claim. Each of the three answers a different question.'],
   'signing-and-provenance': ['Signer and build system belong together', 'Production accepts one pair only: release-bot speaking for municipal-release. Both release-bot and preview are known names, but this pair is not accepted.'],
-  'five-gates': ['Where candidate B stops', 'The digest, the type of the claim and the source pass. The build system “preview” may not build for production. B is held here.'],
+  'six-gates': ['Where candidate B stops', 'The signature, the digest, the type of the claim and the source pass. The build system “preview” may not build for production. B is held here.'],
 
   'what-the-jobs-need': ['One missing item stops one job', 'Eight things have to be inside before the connection is cut. Seven are there.'],
   'restricted-delivery': ['Compare what arrived with the list', 'Two files have the digest that the list names. The third does not and is refused. The mirror gets a new snapshot of approved files, and the last good one is kept.'],
   'two-clocks': ['The packages stay good, the news does not', 'The files are the same on day 9 as on day 0. The list of known problems may be at most 7 days old, so it is out of date.'],
 
   'three-signals': ['One fault, seen in three ways', 'The metric shows that the newest reading gets older and older. The log names the event. The trace shows that sending took the time.'],
-  'release-observability': ['Follow the version to the reading', 'The same digest B was built, admitted and is running. Reading 41 is the last one that ingest has. So the fault is between the station and ingest.'],
+  'release-observability': ['Follow the version to the reading', 'The same digest B was built, admitted and is running. Reading 41 is the last one that ingest has. Reading 42 was kept at the station, so the fault is between the station and ingest.'],
   'running-is-not-recovered': ['Started again, but not yet recovered', 'The program is running again, and at first ingest still has nothing new. The late readings 42 to 44 arrive, and then the first fresh one.'],
 
   'five-measures': ['Five measures on two lines', 'The two upper bars are times. Below, each square is one installation: count them for the frequency, and count the red and the amber ones for the two rates.'],
   'station-ledger': ['Fourteen days of installations', 'Each square is one installation in production. Red ones failed. Amber ones were unplanned and followed an incident. The rates divide by all 20.'],
   'delivery-metrics': ['Where 90 minutes go', 'The two waits take 75 of the 90 minutes. A pipeline that is 3 minutes faster hardly changes the total.'],
 
-  'release-evidence': ['Five records about one digest', 'Each record was made by somebody else at another time. They belong together because each names digest B.'],
+  'release-evidence': ['Five records about one release', 'Each record was made by somebody else at another time. The review names commit C. The build record says that C became digest B, and the later records name B.'],
   'three-people': ['Three people, three duties', 'One person writes, another approves and a third keeps the record. The attempt to approve one’s own change is refused, and that is worth recording too.'],
   'one-of-forty': ['One release out of forty', 'One record was examined and it is complete. That says nothing yet about the other 39 releases of the quarter.'],
 };

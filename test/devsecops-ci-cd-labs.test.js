@@ -93,9 +93,13 @@ test('a gate holds for a finding, a missing report and a report about another im
 test('a list finds only parts within its scope', () => {
   assert.deepEqual(matchAdvisory({ part: 'encoder-lib', version: '2.3', scope: 'image' }).found, ['A']);
   const base = { part: 'base-lib', version: '5.1' };
-  assert.deepEqual(matchAdvisory({ ...base, scope: 'source' }), { covered: false, affected: ['A', 'B'], found: [] });
+  assert.deepEqual(matchAdvisory({ ...base, scope: 'build' }), { covered: false, affected: ['A', 'B'], found: [], stations: [] });
   assert.deepEqual(matchAdvisory({ ...base, scope: 'image' }).found, ['A', 'B']);
   assert.equal(matchAdvisory({ part: 'compiler', version: '12', scope: 'image' }).covered, false);
+  // The compiler never became part of an image, so no station has to be visited.
+  const compiler = matchAdvisory({ part: 'compiler', version: '12', scope: 'build' });
+  assert.deepEqual([compiler.found, compiler.stations], [['A', 'B'], []]);
+  assert.ok(matchAdvisory({ ...base, scope: 'image' }).stations.length > 0);
 });
 
 test('admission needs a genuine record about B from an accepted pair', () => {
@@ -109,8 +113,11 @@ test('admission needs a genuine record about B from an accepted pair', () => {
 });
 
 test('lead time adds waiting and work and names the largest part', () => {
-  assert.deepEqual(leadTime({ review: 50, pipeline: 15, approval: 25 }), { total: 90, largest: 'review' });
-  assert.equal(leadTime({ review: 0, pipeline: 5, approval: 0 }).largest, 'pipeline');
+  assert.deepEqual(leadTime({ review: 50, pipeline: 15, approval: 25 }), { total: 90, longest: ['review'] });
+  assert.deepEqual(leadTime({ review: 0, pipeline: 5, approval: 0 }).longest, ['pipeline']);
+  assert.deepEqual(leadTime({ review: 25, pipeline: 15, approval: 25 }).longest, ['review', 'approval']);
+  // The prompt compares the fastest pipeline with a shorter wait.
+  assert.ok(leadTime({ review: 20, pipeline: 15, approval: 25 }).total < leadTime({ review: 50, pipeline: 5, approval: 25 }).total);
 });
 
 test('a full sample finds every gap and the latest releases hide the early ones', () => {

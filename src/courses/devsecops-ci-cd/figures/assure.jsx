@@ -54,7 +54,7 @@ function InventoryScope() {
   const parts = [['compiler', tone.limit], ['adapter', tone.sealed], ['encoder', tone.sealed], ['base-lib', tone.open], ['shell', tone.open]];
   return <>
     {parts.map(([name, colour], index) => <Cell key={name} x={8 + index * 78} y={52} w={72} h={34} tone={colour} strong>{name}</Cell>)}
-    <Brace x1={8} x2={236} y={42} up tone={tone.sealed} /><Note x={122} y={24} tone={tone.sealed}>list made from the source</Note><Brace x1={86} x2={392} y={96} tone={tone.good} /><Note x={239} y={122} tone={tone.good}>list made from the finished image</Note>
+    <Brace x1={8} x2={236} y={42} up tone={tone.sealed} /><Note x={122} y={24} tone={tone.sealed}>recorded during the build</Note><Brace x1={86} x2={392} y={96} tone={tone.good} /><Note x={239} y={122} tone={tone.good}>list made from the finished image</Note>
     <Note x={44} y={142}>build only</Note><Note x={161} y={142}>in both</Note><Note x={317} y={142}>from the base image</Note>
   </>;
 }
@@ -76,13 +76,13 @@ function TrustedPairs() {
   </>;
 }
 
-function FiveGates() {
-  const names = ['digest', 'type', 'source', 'builder', 'signer'];
-  const x = index => 84 + index * 68;
+function SixGates() {
+  const names = ['signature', 'digest', 'type', 'source', 'builder', 'pair'];
+  const x = index => 86 + index * 57;
   return <>
-    <Cell x={8} y={34} w={40} h={40} tone={tone.sealed} strong size={16}>B</Cell><Arrow x1={52} y1={54} x2={x(3) - 14} y2={54} color={tone.good} width={3} />
-    {names.map((name, index) => <g key={name}><path d={`M${x(index)} 14V94`} stroke={index < 3 ? tone.good : index === 3 ? tone.bad : tone.idle} strokeWidth="4" /><rect x={x(index) - 5} y="42" width="10" height="24" fill={index < 3 ? c.plot : index === 3 ? tone.bad : tone.idle} /><Note x={x(index)} y={114} tone={index === 3 ? tone.bad : c.ink}>{name}</Note>{index < 3 ? <Tick x={x(index)} y={130} size={5} /> : index === 3 ? <Cross x={x(index)} y={130} size={5} /> : <Note x={x(index)} y={134}>later</Note>}</g>)}
-    <path d={`M${x(0) + 6} 54H${x(3) - 16}`} stroke={tone.good} strokeWidth="3" /><Note x={x(3)} y={156} tone={tone.bad}>built by “preview”</Note>
+    <Cell x={8} y={34} w={40} h={40} tone={tone.sealed} strong size={16}>B</Cell><Arrow x1={52} y1={54} x2={x(4) - 14} y2={54} color={tone.good} width={3} />
+    {names.map((name, index) => <g key={name}><path d={`M${x(index)} 14V94`} stroke={index < 4 ? tone.good : index === 4 ? tone.bad : tone.idle} strokeWidth="4" /><rect x={x(index) - 5} y="42" width="10" height="24" fill={index < 4 ? c.plot : index === 4 ? tone.bad : tone.idle} /><Note x={x(index)} y={114} tone={index === 4 ? tone.bad : c.ink}>{name}</Note>{index < 4 ? <Tick x={x(index)} y={130} size={5} /> : index === 4 ? <Cross x={x(index)} y={130} size={5} /> : <Note x={x(index)} y={134}>later</Note>}</g>)}
+    <path d={`M${x(0) - 6} 54H${x(4) - 16}`} stroke={tone.good} strokeWidth="3" /><Note x={x(4)} y={156} tone={tone.bad}>built by “preview”</Note>
   </>;
 }
 
@@ -120,7 +120,7 @@ function ThreeSignals() {
   const px = minute => 100 + minute * 27;
   const py = age => 62 - age * 0.16;
   return <>
-    <Head y={24}>Metric</Head><Note x={8} y={42} anchor="start">age of the</Note><Note x={8} y={58} anchor="start">newest reading</Note><path d={`M${px(1)} ${py(20)}L${px(2)} ${py(60)}L${px(3)} ${py(20)}L${px(4)} ${py(60)}L${px(5)} ${py(20)}L${px(9)} ${py(260)}`} fill="none" stroke={tone.bad} strokeWidth="2.4" /><path d={`M${px(1)} 66H${px(9.6)}`} stroke={c.axis} strokeWidth="1.6" /><Note x={px(9)} y={14} anchor="end" tone={tone.bad}>240 s</Note><Rule y={78} />
+    <Head y={24}>Metric</Head><Note x={8} y={42} anchor="start">age of the</Note><Note x={8} y={58} anchor="start">newest reading</Note><path d={`M${px(1)} ${py(0)}${[2, 3, 4, 5].map(minute => `L${px(minute)} ${py(60)}V${py(0)}`).join('')}L${px(9)} ${py(240)}`} fill="none" stroke={tone.bad} strokeWidth="2.4" /><path d={`M${px(1)} 66H${px(9.6)}`} stroke={c.axis} strokeWidth="1.6" /><Note x={px(9)} y={14} anchor="end" tone={tone.bad}>240 s</Note><Rule y={78} />
     <Head y={98}>Log</Head><Note x={8} y={116} anchor="start">single events</Note><Note x={px(1)} y={98} anchor="start" mono tone={c.ink}>08:03  reading 42 kept</Note><Note x={px(1)} y={118} anchor="start" mono tone={tone.bad}>08:03  no connection</Note><Rule y={130} />
     <Head y={150}>Trace</Head><Note x={8} y={168} anchor="start">one request</Note><Cell x={px(1)} y={138} w={70} h={18} tone={tone.good} /><Cell x={px(1) + 72} y={160} w={150} h={18} tone={tone.bad} /><Note x={px(1) + 78} y={152} anchor="start">read</Note><Note x={px(1) + 228} y={174} anchor="start">send</Note>
   </>;
@@ -131,7 +131,7 @@ function FollowTheDigest() {
   return <>
     <path d="M50 52H284" stroke={tone.good} strokeWidth="3" /><path d="M284 52H350" stroke={tone.bad} strokeWidth="2.4" strokeDasharray="5 4" />
     {stops.map(([name, value, ok], index) => <g key={name}><circle cx={50 + index * 100} cy="52" r="24" fill={c.plot} /><Disc x={50 + index * 100} y={52} r={24} tone={ok ? tone.good : tone.bad} strong={Boolean(ok)} /><Label x={50 + index * 100} y={57} size={15}>{value}</Label><Note x={50 + index * 100} y={18} tone={c.ink}>{name}</Note><Note x={50 + index * 100} y={96} mono>{['09:00', '09:02', '09:06', '09:08'][index]}</Note></g>)}
-    <Cross x={300} y={52} /><Note x={296} y={124} anchor="middle" tone={tone.bad}>reading 42 left the station</Note><Note x={296} y={140} tone={tone.bad}>and never arrived</Note>
+    <Cross x={300} y={52} /><Note x={296} y={124} anchor="middle" tone={tone.bad}>reading 42 is still</Note><Note x={296} y={140} tone={tone.bad}>at the station</Note>
   </>;
 }
 
@@ -173,10 +173,10 @@ function WhereTheTimeGoes() {
 }
 
 function RecordChain() {
-  const records = [['reviewed', 'C'], ['built', 'run 217'], ['checked', 'reports'], ['approved', 'rules 4'], ['running', 'ingest']];
+  const records = [['reviewed', 'C'], ['built', 'C to B'], ['checked', 'reports'], ['approved', 'rules 4'], ['running', 'ingest']];
   return <>
-    <path d="M40 104H360" stroke={tone.good} strokeWidth="4" />{records.map(([name, line], index) => <g key={name}><Note x={40 + index * 80} y={18} tone={c.ink}>{name}</Note><Page x={4 + index * 80} y={26} w={72} h={48} lines={[line]} /><path d={`M${40 + index * 80} 76V90`} stroke={tone.good} strokeWidth="2" /><Disc x={40 + index * 80} y={104} r={13} tone={tone.good} strong>B</Disc></g>)}
-    <Note x={200} y={142} tone={tone.good}>the same digest in every record</Note>
+    <path d="M40 104H120" stroke={tone.sealed} strokeWidth="4" /><path d="M120 104H360" stroke={tone.good} strokeWidth="4" />{records.map(([name, line], index) => <g key={name}><Note x={40 + index * 80} y={18} tone={c.ink}>{name}</Note><Page x={4 + index * 80} y={26} w={72} h={48} lines={[line]} /><path d={`M${40 + index * 80} 76V90`} stroke={index ? tone.good : tone.sealed} strokeWidth="2" /><Disc x={40 + index * 80} y={104} r={13} tone={index ? tone.good : tone.sealed} strong>{index ? 'B' : 'C'}</Disc></g>)}
+    <Note x={200} y={142} tone={tone.good}>the build record joins C to B</Note>
   </>;
 }
 
@@ -203,7 +203,7 @@ export default {
   'inventory-scope': [152, InventoryScope],
   'claim-and-signature': [122, ClaimAndSignature],
   'signing-and-provenance': [178, TrustedPairs],
-  'five-gates': [166, FiveGates],
+  'six-gates': [166, SixGates],
   'what-the-jobs-need': [196, WhatTheJobsNeed],
   'restricted-delivery': [150, PackingList],
   'two-clocks': [148, TwoClocks],

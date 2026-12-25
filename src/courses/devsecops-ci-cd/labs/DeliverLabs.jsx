@@ -20,7 +20,9 @@ export function RetentionLab() {
         {width => {
           const left = 74;
           const x = value => left + value / 200 * (width - left - 12);
-          const bar = (y, name, days, alive) => <g><Note x={8} y={y + 19} anchor="start" tone={c.ink}>{name}</Note>{days ? <><rect x={x(0)} y={y} width={Math.max(3, x(days) - x(0))} height="28" rx="3" fill={alive ? tone.good : tone.sealed} fillOpacity={alive ? 0.3 : 0.12} stroke={alive ? tone.good : tone.sealed} strokeWidth="1.8" /><path d={`M${x(days)} ${y + 32}H${x(200)}`} stroke={tone.idle} strokeWidth="1.6" strokeDasharray="2 5" /></> : <Note x={x(0) + 4} y={y + 19} anchor="start">not published</Note>}</g>;
+          // The words “not published” move to the right of the day line when they would meet it.
+          const words = x(day) > x(0) - 4 && x(day) < x(0) + 104 ? x(day) + 8 : x(0) + 4;
+          const bar = (y, name, days, alive) => <g><Note x={8} y={y + 19} anchor="start" tone={c.ink}>{name}</Note>{days ? <><rect x={x(0)} y={y} width={Math.max(3, x(days) - x(0))} height="28" rx="3" fill={alive ? tone.good : tone.sealed} fillOpacity={alive ? 0.3 : 0.12} stroke={alive ? tone.good : tone.sealed} strokeWidth="1.8" /><path d={`M${x(days)} ${y + 32}H${x(200)}`} stroke={tone.idle} strokeWidth="1.6" strokeDasharray="2 5" /></> : <Note x={words} y={y + 19} anchor="start">not published</Note>}</g>;
           return <>
             <Note x={Math.min(Math.max(x(day), 60), width - 60)} y={16} tone={tone.limit}>day {day}: go back</Note><path d={`M${x(day)} 22V126`} stroke={tone.limit} strokeWidth="2.6" />
             {bar(32, 'job', jobDays, copies.job)}{bar(80, 'registry', published ? registryDays : 0, copies.registry)}
@@ -36,7 +38,7 @@ export function RetentionLab() {
       {published && <Slider name="Registry keeps it" min={30} max={200} step={10} value={registryDays} onChange={setRegistryDays} format={value => plural(value, 'day')} />}
     </ControlGroup>
     <Result items={[['Job’s copy', copies.job ? 'there' : 'deleted'], ['Registry copy', copies.registry ? 'there' : published ? 'deleted' : 'never made']]}>
-      {copies.registry ? 'The registry still has the tested file. Compare its digest and use it.' : copies.job ? 'The job’s copy is still there by luck. In a few days it will be gone.' : published ? `The registry deleted it after ${registryDays} days. Keep files at least as long as you may need them.` : 'You could build it again, but the new file may be different and nobody has tested it.'}
+      {copies.registry ? 'The registry still has the tested file. Compare its digest and use it.' : copies.job ? `The job’s copy is still there, but it will be deleted after day ${jobDays}.` : published ? `The registry deleted it after ${registryDays} days. Keep files at least as long as you may need them.` : 'You could build it again, but the new file may be different and nobody has tested it.'}
     </Result>
   </Bench>;
 }
@@ -163,16 +165,16 @@ export function DeploymentLab() {
       <Drawing height={rollbackRequested ? 296 : 204} maxWidth={600} label={`The new version gets ${traffic}% of requests and fails in ${rate(candidateError)}. Over all requests ${rate(mixedError)} fail. ${status}.`}>
         {width => {
           const left = 34;
-          const x = share => left + share / 100 * (width - left - 12);
+          const x = share => left + share / 100 * (width - left - 64);
           const y = error => 164 - error * 7.2;
           const split = x(100 - traffic);
           return <>
             {[0, 5, 10, 15, 20].map(error => <g key={error}><path d={`M${x(0)} ${y(error)}H${x(100)}`} stroke={c.grid} strokeWidth="1.4" /><Note x={left - 6} y={y(error) + 5} anchor="end" mono>{error}</Note></g>)}
             {traffic < 100 && <rect x={x(0)} y={y(0.5)} width={split - x(0)} height={y(0) - y(0.5)} fill={tone.sealed} fillOpacity=".5" stroke={tone.sealed} />}{traffic > 0 && <rect x={split} y={y(candidateError)} width={x(100) - split} height={y(0) - y(candidateError)} fill={candidateBreach ? tone.bad : tone.good} fillOpacity=".4" stroke={candidateBreach ? tone.bad : tone.good} strokeWidth="1.8" />}
-            <path d={`M${split} 14V170`} stroke={c.axis} strokeWidth="2" /><path d={`M${x(0)} ${y(serviceErrorLimit)}H${split}`} stroke={tone.limit} strokeWidth="1.8" />{traffic > 0 && <path d={`M${split} ${y(candidateErrorLimit)}H${x(100)}`} stroke={tone.limit} strokeWidth="2.6" />}
+            <path d={`M${split} 14V170`} stroke={c.axis} strokeWidth="2" /><path d={`M${x(0)} ${y(serviceErrorLimit)}H${x(100)}`} stroke={tone.limit} strokeWidth="1.8" /><Note x={x(100) + 6} y={y(candidateErrorLimit) - 1} anchor="start" tone={tone.limit}>new: {candidateErrorLimit}%</Note><Note x={x(100) + 6} y={y(serviceErrorLimit) + 8} anchor="start" tone={tone.limit}>all: {serviceErrorLimit}%</Note>{traffic > 0 && <path d={`M${split} ${y(candidateErrorLimit)}H${x(100)}`} stroke={tone.limit} strokeWidth="2.6" />}
             <path d={`M${x(0)} ${y(mixedError)}H${x(100)}`} stroke={c.ink} strokeWidth="2.4" strokeDasharray="6 4" /><Note x={traffic > 60 ? x(100) - 4 : x(0) + 6} anchor={traffic > 60 ? 'end' : 'start'} y={Math.min(y(mixedError), y(2)) - 7} tone={c.ink}>all: {rate(mixedError)}</Note>
             <Note x={x(0)} y={182} anchor="start">old {100 - traffic}%</Note><Note x={x(100)} y={182} anchor="end">new {traffic}%</Note><Note x={x(50)} y={200}>share of requests</Note>
-            {rollbackRequested && <><path d={`M8 212H${width - 8}`} stroke={c.line} /><Page x={8} y={224} w={102} h={60} tone={compatible ? tone.good : tone.limit} title="Stored" lines={[compatible ? 'level: 1.25' : 'level_mm: 1250']} /><Arrow x1={114} y1={254} x2={136} y2={254} color={compatible ? tone.good : tone.bad} /><Cell x={140} y={236} w={62} h={36} tone={tone.sealed}>old</Cell><Verdict x={218} y={254} ok={compatible} />{width > 340 && <Note x={236} y={259} anchor="start" tone={compatible ? tone.good : tone.bad}>{compatible ? 'finds “level”' : 'finds no “level”'}</Note>}</>}
+            {rollbackRequested && <><path d={`M8 212H${width - 8}`} stroke={c.line} /><Page x={8} y={224} w={122} h={60} tone={compatible ? tone.good : tone.limit} title="Stored" lines={[compatible ? 'level: 1.25' : 'level_mm: 1250']} /><Arrow x1={134} y1={254} x2={156} y2={254} color={compatible ? tone.good : tone.bad} /><Cell x={160} y={236} w={62} h={36} tone={tone.sealed}>old</Cell><Verdict x={238} y={254} ok={compatible} />{width > 360 && <Note x={256} y={259} anchor="start" tone={compatible ? tone.good : tone.bad}>{compatible ? 'finds “level”' : 'finds no “level”'}</Note>}</>}
           </>;
         }}
       </Drawing>
@@ -183,13 +185,13 @@ export function DeploymentLab() {
       <ChipToggle label="Ask for a rollback" checked={rollbackRequested} onChange={setRollbackRequested} />
       {rollbackRequested && <ChipToggle label="Old version can read the stored data" checked={compatible} onChange={setCompatible} />}
     </ControlGroup>
-    <Result items={[['New version', traffic ? `${rate(candidateError)} of 3%` : 'no requests'], ['All requests', `${rate(mixedError)} of 2%`]]}>
-      {rollbackRequested ? compatible ? 'The old version still finds the field it needs. It can take over again. Then check that readings arrive.' : 'The old version cannot read what the new one has written. Repair the new version or restore the data with a tested procedure.' : traffic === 0 ? 'Nobody uses the new version yet, so there is nothing to measure.' : candidateBreach && !serviceBreach ? 'The total looks fine because only a few requests go to the new version. The new version alone is over its limit.' : breach ? 'Too many requests fail in the whole service. Stop sending more requests to the new version.' : 'Both values are within their limits.'}
+    <Result items={[['New version', traffic ? `${rate(candidateError)}, limit ${candidateErrorLimit}%` : 'no requests'], ['All requests', `${rate(mixedError)}, limit ${serviceErrorLimit}%`]]}>
+      {rollbackRequested ? compatible ? 'The old version still finds the field it needs. It can take over again. Then check that readings arrive.' : 'The old version cannot read what the new one has written. Repair the new version or restore the data with a tested procedure.' : traffic === 0 ? 'Nobody uses the new version yet, so there is nothing to measure.' : candidateBreach && !serviceBreach ? `The total is still within its limit because the other ${100 - traffic}% of requests go to the old version. The new version alone is over its limit.` : breach ? 'Too many requests fail in the whole service. Stop sending more requests to the new version.' : 'Both values are within their limits.'}
     </Result>
   </Bench>;
 }
 
-const eventNames = { start: 'start', hand: 'by hand', approve: 'record', pause: 'pause', check: 'check' };
+const eventNames = { start: 'start', hand: 'by hand', approve: 'record', pause: 'pause', resume: 'restart', check: 'check' };
 
 export function ReconcileLab() {
   const [state, setState] = useState(firstGitopsState);
@@ -209,7 +211,7 @@ export function ReconcileLab() {
             <Arrow x1={100} y1={58} x2={width / 2 - 26} y2={58} color={state.paused ? tone.idle : tone.sealed} dashed={state.paused ? '4 4' : undefined} /><Arrow x1={width / 2 + 26} y1={58} x2={right - 44} y2={58} color={state.paused ? tone.idle : same ? tone.good : tone.bad} dashed={state.paused || !same ? '4 4' : undefined} />
             <Head x={right} y={18} anchor="middle">station</Head><Cell x={right - 36} y={32} w={72} h={52} tone={same ? tone.good : tone.bad} strong size={18}>{state.running}</Cell>
             <Note x={width / 2} y={108} tone={same ? tone.good : tone.bad}>{same ? 'the same version' : `should be ${state.record}, is ${state.running}`}</Note><path d={`M8 122H${width - 8}`} stroke={c.line} />
-            <Head y={144}>What was running</Head>{state.history.map((item, index) => { const x = 8 + index * step; return <g key={index}><Cell x={x} y={156} w={step - 4} h={34} tone={tone.sealed} strong={index === state.history.length - 1}>{item.running}</Cell><Note x={x + (step - 4) / 2} y={208}>{width > 330 ? eventNames[item.event] : { start: 'start', hand: 'hand', approve: 'rec.', pause: 'stop', check: 'check' }[item.event]}</Note></g>; })}
+            <Head y={144}>What was running</Head>{state.history.map((item, index) => { const x = 8 + index * step; return <g key={index}><Cell x={x} y={156} w={step - 4} h={34} tone={tone.sealed} strong={index === state.history.length - 1}>{item.running}</Cell><Note x={x + (step - 4) / 2} y={208}>{width > 330 ? eventNames[item.event] : { start: 'start', hand: 'hand', approve: 'rec.', pause: 'stop', resume: 'on', check: 'check' }[item.event]}</Note></g>; })}
           </>;
         }}
       </Drawing>
@@ -223,7 +225,7 @@ export function ReconcileLab() {
       </Actions>
     </ControlGroup>
     <Result items={[['Record', state.record], ['Running', state.running]]}>
-      {state.paused ? 'The controller does nothing now. Somebody must be responsible until it is started again.' : !same ? last === 'approve' ? 'The record has changed, but the station has not. The controller still has to check.' : 'Somebody has changed the station. At the next check the controller will undo it.' : last === 'check' ? 'The controller has compared both and they agree now.' : 'The station runs what the record asks for.'}
+      {state.paused ? 'The controller does nothing now. Somebody must be responsible until it is started again.' : !same ? `Record and station differ. At the next check the controller will install ${state.record}.` : last === 'check' ? 'The controller has compared both and they agree now.' : 'The station runs what the record asks for.'}
     </Result>
   </Bench>;
 }

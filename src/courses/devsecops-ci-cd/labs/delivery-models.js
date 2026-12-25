@@ -90,7 +90,7 @@ export function gitopsStep(state, event) {
   if (event === 'approve') next.record = other(state.record);
   if (event === 'pause') next.paused = !state.paused;
   if (event === 'check' && !state.paused) next.running = state.record;
-  next.history = [...state.history, { event, running: next.running }].slice(-6);
+  next.history = [...state.history, { event: event === 'pause' && state.paused ? 'resume' : event, running: next.running }].slice(-6);
   return next;
 }
 
@@ -104,12 +104,17 @@ export const stationImages = [
   { id: 'B', stations: ['South', 'East'], parts: { compiler: '12', 'encoder-lib': '2.4', 'base-lib': '5.1' } },
   { id: 'C', stations: ['Weir'], parts: { compiler: '13', 'encoder-lib': '2.4', 'base-lib': '5.2' } },
 ];
-/** Parts that each kind of list contains. */
-export const listScopes = { source: ['compiler', 'encoder-lib'], image: ['encoder-lib', 'base-lib'] };
+/** Parts that each kind of list contains. The compiler is used for a build and never becomes part of an image. */
+const buildOnly = ['compiler'];
+export const listScopes = { build: ['compiler', 'encoder-lib'], image: ['encoder-lib', 'base-lib'] };
 
 export function matchAdvisory({ part, version, scope }) {
   const affected = stationImages.filter(image => image.parts[part] === version);
-  return { covered: listScopes[scope].includes(part), affected: affected.map(image => image.id), found: listScopes[scope].includes(part) ? affected.map(image => image.id) : [] };
+  const covered = listScopes[scope].includes(part);
+  return {
+    covered, affected: affected.map(image => image.id), found: covered ? affected.map(image => image.id) : [],
+    stations: covered && !buildOnly.includes(part) ? affected.flatMap(image => image.stations) : [],
+  };
 }
 
 /** Checks of one provenance record in order. Only release-bot may speak for municipal-release. */
@@ -124,10 +129,11 @@ export function admissionChecks({ altered, digest, builder, signer }) {
   ].map(([id, ok]) => ({ id, ok }));
 }
 
+/** Total time, and every part that is as long as the longest one. */
 export function leadTime(parts) {
   const total = Object.values(parts).reduce((sum, minutes) => sum + minutes, 0);
-  const [largest] = Object.entries(parts).sort((a, b) => b[1] - a[1])[0];
-  return { total, largest };
+  const most = Math.max(...Object.values(parts));
+  return { total, longest: Object.keys(parts).filter(name => parts[name] === most) };
 }
 
 export const releaseCount = 40;

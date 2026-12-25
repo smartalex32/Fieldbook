@@ -96,13 +96,13 @@ const minutes = { Build: [0, 4], Style: [0, 8], Unit: [4, 5], Integration: [4, 1
 
 function JobGraph() {
   const x = time => 24 + time * 25.4;
-  const row = { Build: 14, Integration: 58, Unit: 102, Style: 142, Package: 58 };
+  const row = { Build: 14, Integration: 58, Unit: 102, Style: 142, Package: 102 };
   const longest = new Set(['Build', 'Integration', 'Package']);
   return <>
     {[0, 4, 8, 11, 14].map(time => <g key={time}><path d={`M${x(time)} 8V182`} stroke={c.grid} strokeWidth="1.4" /><Note x={x(time)} y={198} mono>{time}</Note></g>)}<Note x={200} y={216}>minutes</Note>
-    {link(`M${x(4)} 28H${x(4) + 9}V56`, tone.sealed)}{link(`M${x(4) - 12} 44V116H${x(4) - 1}`)}{link(`M${x(5)} 116H${x(11) + 18}V90`)}{link(`M${x(8)} 156H${x(11) + 34}V90`)}
+    {link(`M${x(4)} 28H${x(4) + 12}V36`, tone.limit)}<Arrow x1={x(4) + 12} y1={36} x2={x(4) + 12} y2={55} color={tone.limit} />{link(`M${x(4)} 44L${x(4) - 14} 58V117H${x(4) - 12}`)}<Arrow x1={x(4) - 14} y1={117} x2={x(4) - 2} y2={117} color={tone.idle} /><Arrow x1={x(5) + 48} y1={117} x2={x(11) - 3} y2={117} color={tone.idle} />{link(`M${x(11)} 73H${x(11) + 14}V80`, tone.limit)}<Arrow x1={x(11) + 14} y1={80} x2={x(11) + 14} y2={99} color={tone.limit} />{link(`M${x(8)} 157H${x(11) + 34}V150`)}<Arrow x1={x(11) + 34} y1={150} x2={x(11) + 34} y2={135} color={tone.idle} />
     {Object.entries(minutes).map(([job, [start, end]]) => <Cell key={job} x={x(start)} y={row[job]} w={(end - start) * 25.4} h={30} tone={longest.has(job) ? tone.limit : tone.sealed} strong={longest.has(job)}>{job === 'Unit' ? '' : `${job} ${end - start}`}</Cell>)}
-    <Note x={x(5) + 6} y={106} anchor="start" tone={c.ink}>Unit 1</Note><Note x={x(4) + 22} y={34} anchor="start" tone={tone.limit}>longest chain: 4 + 7 + 3 = 14</Note>
+    <Note x={x(5) + 6} y={122} anchor="start" tone={c.ink}>Unit 1</Note><Note x={x(4) + 24} y={34} anchor="start" tone={tone.limit}>longest chain: 4 + 7 + 3 = 14</Note>
   </>;
 }
 
@@ -110,9 +110,9 @@ function RunnerQueue() {
   const x = time => 90 + (time - 4) * 36;
   const axis = y => [4, 5, 11, 12].map(time => <g key={time}><path d={`M${x(time)} ${y - 6}V${y}`} stroke={c.axis} strokeWidth="1.6" /><Note x={x(time)} y={y + 14} mono>{time}</Note></g>);
   return <>
-    <Head y={18}>One runner</Head><Note x={8} y={48} anchor="start" tone={c.ink}>runner 1</Note><Cell x={x(4)} y={30} w={36} h={28} tone={tone.sealed}>Unit</Cell><Cell x={x(5)} y={30} w={252} h={28} tone={tone.sealed}>Integration</Cell>{axis(66)}
+    <Head y={18}>One runner free</Head><Note x={8} y={48} anchor="start" tone={c.ink}>runner 1</Note><Cell x={x(4)} y={30} w={36} h={28} tone={tone.sealed}>Unit</Cell><Cell x={x(5)} y={30} w={252} h={28} tone={tone.sealed}>Integration</Cell>{axis(66)}
     <path d={`M${x(4)} 90H${x(5)}`} stroke={tone.limit} strokeWidth="4" /><Note x={x(5) + 8} y={95} anchor="start" tone={tone.limit}>Integration was ready at 4 and waited</Note><Rule y={108} />
-    <Head y={130}>Two runners</Head><Note x={8} y={160} anchor="start" tone={c.ink}>runner 1</Note><Cell x={x(4)} y={142} w={36} h={28} tone={tone.sealed}>Unit</Cell><Note x={8} y={194} anchor="start" tone={c.ink}>runner 2</Note><Cell x={x(4)} y={176} w={252} h={28} tone={tone.sealed}>Integration</Cell>{axis(212)}
+    <Head y={130}>Two runners free</Head><Note x={8} y={160} anchor="start" tone={c.ink}>runner 1</Note><Cell x={x(4)} y={142} w={36} h={28} tone={tone.sealed}>Unit</Cell><Note x={8} y={194} anchor="start" tone={c.ink}>runner 2</Note><Cell x={x(4)} y={176} w={252} h={28} tone={tone.sealed}>Integration</Cell>{axis(212)}
     <Note x={200} y={244}>minutes since the pipeline started</Note>
   </>;
 }
@@ -133,7 +133,7 @@ function DependencyTree() {
     <Cell x={8} y={10} w={92} h={30} tone={tone.sealed} strong>station</Cell>{link('M54 40V66H70')}<Cell x={74} y={52} w={106} h={30}>adapter 1.8</Cell>{link('M126 82V108H142')}<Cell x={146} y={94} w={128} h={30} tone={tone.open} strong>encoder-lib 2.3</Cell>
     <Note x={188} y={72} anchor="start">direct</Note><Note x={210} y={142}>transitive</Note>
     <Page x={286} y={10} w={106} h={66} tone={tone.good} title="Lockfile" lines={['adapter 1.8', 'encoder 2.3']} />{link('M234 92V60H282', tone.good, '4 4')}
-    <Note x={8} y={170} anchor="start" tone={c.ink}>allowed:</Note>{['2.2', '2.3', '2.4', '2.5'].map((version, index) => <Cell key={version} x={74 + index * 58} y={154} w={52} tone={index === 1 ? tone.good : index === 2 ? tone.limit : tone.idle} strong={index === 1} dash={index === 0 || index === 3 ? '4 3' : undefined}>{version}</Cell>)}<Note x={310} y={171} anchor="start" tone={tone.good}>chosen: 2.3</Note>
+    <Note x={8} y={170} anchor="start" tone={c.ink}>versions:</Note>{['2.2', '2.3', '2.4', '2.5'].map((version, index) => <Cell key={version} x={74 + index * 58} y={154} w={52} tone={index === 1 ? tone.good : index === 2 ? tone.limit : tone.idle} strong={index === 1} dash={index === 0 || index === 3 ? '4 3' : undefined}>{version}</Cell>)}<Note x={310} y={171} anchor="start" tone={tone.good}>chosen: 2.3</Note><Brace x1={132} x2={242} y={184} tone={tone.good} /><Note x={187} y={208} tone={tone.good}>allowed</Note>
   </>;
 }
 
@@ -192,7 +192,7 @@ export default {
   'pipeline-graphs': [224, JobGraph],
   'runner-queue': [252, RunnerQueue],
   'rejoin-first': [226, RejoinFirst],
-  'dependency-tree': [190, DependencyTree],
+  'dependency-tree': [216, DependencyTree],
   'build-inputs': [190, FourStores],
   'cold-build': [178, ColdBuild],
   'test-evidence': [162, TestReach],

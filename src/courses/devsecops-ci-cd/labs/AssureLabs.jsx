@@ -41,16 +41,16 @@ const advisories = { encoder: ['encoder-lib', '2.3'], base: ['base-lib', '5.1'],
 
 export function AdvisoryLab() {
   const [advisory, setAdvisory] = useState('encoder');
-  const [scope, setScope] = useState('source');
+  const [scope, setScope] = useState('build');
   const [part, version] = advisories[advisory];
-  const { covered, affected, found } = matchAdvisory({ part, version, scope });
-  const names = stationImages.filter(image => found.includes(image.id)).flatMap(image => image.stations);
+  const { covered, affected, found, stations } = matchAdvisory({ part, version, scope });
+  const tool = covered && !stations.length;
   return <Bench caption="Dashed parts are really in the build, but this kind of list does not show them.">
-    <PlotStage formula={`advisory: ${part} ${version}`} status={covered ? `${plural(found.length, 'image')} found` : 'list cannot answer'} tone={covered ? 'signal' : 'danger'}>
-      <Drawing height={222} maxWidth={620} label={covered ? `${part} ${version} is in image ${found.join(' and ')}, at ${names.join(', ')}.` : `This list leaves out the ${part}. Really affected: image ${affected.join(' and ')}.`}>
+    <PlotStage formula={`advisory: ${part} ${version}`} status={!covered ? 'list cannot answer' : tool ? `${plural(found.length, 'build')} used it` : `${plural(found.length, 'image')} found`} tone={covered ? 'signal' : 'danger'}>
+      <Drawing height={222} maxWidth={620} label={covered ? tool ? `${part} ${version} was used to build image ${found.join(' and ')}. No station has it.` : `${part} ${version} is in image ${found.join(' and ')}, at ${stations.join(', ')}.` : `This list leaves out the ${part}. Really affected: image ${affected.join(' and ')}.`}>
         {width => {
           const step = (width - 8) / 3;
-          return stationImages.map((image, column) => { const x = 8 + column * step; const w = step - 8; const hit = found.includes(image.id); return <g key={image.id}>
+          return stationImages.map((image, column) => { const x = 8 + column * step; const w = step - 8; const hit = !tool && found.includes(image.id); return <g key={image.id}>
             <Head x={x + w / 2} y={18} anchor="middle" tone={hit ? tone.bad : c.ink}>image {image.id}</Head>
             {Object.entries(image.parts).map(([name, value], row) => { const shown = listScopes[scope].includes(name); const match = name === part && value === version; return <g key={name}><Note x={x + 2} y={42 + row * 46} anchor="start" tone={shown ? c.ink : c.muted}>{w < 90 ? name.replace('-lib', '') : name}</Note><Cell x={x} y={48 + row * 46} w={w} h={24} tone={shown ? match ? tone.bad : tone.sealed : tone.idle} strong={shown && match} dash={shown ? undefined : '4 3'}>{shown ? value : '?'}</Cell></g>; })}
             <path d={`M${x + w / 2} 170V180`} stroke={hit ? tone.bad : tone.idle} strokeWidth="2.4" />{image.stations.map((station, index) => <Note key={station} x={x + w / 2} y={194 + index * 17} tone={hit ? tone.bad : c.ink}>{station}</Note>)}
@@ -60,10 +60,10 @@ export function AdvisoryLab() {
     </PlotStage>
     <ControlGroup title="Question and list">
       <Segmented label="Advisory about" value={advisory} onChange={setAdvisory} options={[['encoder', 'encoder-lib 2.3'], ['base', 'base-lib 5.1'], ['compiler', 'compiler 12']]} />
-      <Segmented label="List made from" value={scope} onChange={setScope} options={[['source', 'The source'], ['image', 'The finished image']]} />
+      <Segmented label="List of parts" value={scope} onChange={setScope} options={[['build', 'Recorded during the build'], ['image', 'Made from the finished image']]} />
     </ControlGroup>
-    <Result items={[['Stations to check', covered ? names.length : 'unknown'], ['List shows the part', covered ? 'yes' : 'no']]}>
-      {!covered ? `Nothing was found, but the list leaves out the ${part}. Use the other list.` : part === 'compiler' ? 'The compiler was used for A and B but is not inside them. Check the build computers.' : `Go to ${names.join(names.length > 2 ? ', ' : ' and ')}. The other images have another version.`}
+    <Result items={[['Stations to check', covered ? stations.length : 'unknown'], tool ? ['Check instead', `build computers of ${found.join(' and ')}`] : ['List shows the part', covered ? 'yes' : 'no']]}>
+      {!covered ? `Nothing was found, but the list leaves out ${part}. Use the other list.` : tool ? 'The compiler was used for A and B but is not inside them. Check the build computers.' : `Go to ${stations.join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${stationImages.length - found.length === 1 ? 'The other image has' : 'The other images have'} another version.`}
     </Result>
   </Bench>;
 }
@@ -152,27 +152,30 @@ export function FailureLab() {
   </Bench>;
 }
 
-const partNames = { review: 'review', pipeline: 'pipeline', approval: 'approval' };
+const partText = { review: 'the wait for the review', pipeline: 'the pipeline', approval: 'the wait for the approval' };
+const sentence = text => text[0].toUpperCase() + text.slice(1);
 const startMinutes = { review: 50, pipeline: 15, approval: 25 };
 
 export function LeadTimeLab() {
   const [parts, setParts] = useState(startMinutes);
-  const { total, largest } = leadTime(parts);
+  const { total, longest } = leadTime(parts);
+  const changed = Object.keys(parts).some(name => parts[name] !== startMinutes[name]);
+  const onlyPipeline = longest.length === 1 && longest[0] === 'pipeline';
   const set = name => value => setParts(current => ({ ...current, [name]: value }));
   const saved = 90 - total;
   return <Bench caption="The upper bar is the start: 50, 15 and 25 minutes. The lower bar follows your settings.">
     <PlotStage formula="commit to production" status={`${total} min`} tone={saved > 0 ? 'success' : saved < 0 ? 'danger' : 'primary'}>
       <Legend items={[['Waiting', tone.limit], ['Pipeline', tone.sealed]]} />
-      <Drawing height={204} maxWidth={640} label={`Review ${parts.review}, pipeline ${parts.pipeline} and approval ${parts.approval} minutes make ${total} minutes. The longest part is ${largest}.`}>
+      <Drawing height={204} maxWidth={640} label={`Review ${parts.review}, pipeline ${parts.pipeline} and approval ${parts.approval} minutes make ${total} minutes. Longest: ${longest.join(' and ')}.`}>
         {width => {
           const scale = (width - 16) / 150;
-          const bar = (y, values, strongest) => { let cursor = 8; return Object.entries(values).map(([name, minutes]) => { const left = cursor; cursor += minutes * scale; return <Cell key={name} x={left} y={y} w={Math.max(1, minutes * scale)} h={38} tone={name === 'pipeline' ? tone.sealed : tone.limit} strong={name === strongest}>{minutes * scale > 18 ? minutes : undefined}</Cell>; }); };
+          const bar = (y, values, strongest) => { let cursor = 8; return Object.entries(values).map(([name, minutes]) => { const left = cursor; cursor += minutes * scale; return <Cell key={name} x={left} y={y} w={Math.max(1, minutes * scale)} h={38} tone={name === 'pipeline' ? tone.sealed : tone.limit} strong={strongest.includes(name)}>{minutes * scale > 18 ? minutes : undefined}</Cell>; }); };
           const middle = name => { const before = { review: 0, pipeline: parts.review, approval: parts.review + parts.pipeline }[name]; return 8 + (before + parts[name] / 2) * scale; };
           return <>
-            <Head y={18}>Start: 90 min</Head>{bar(26, startMinutes)}<Head y={92}>Now: {total} min</Head>{bar(100, parts, largest)}
+            <Head y={18}>Start: 90 min</Head>{bar(26, startMinutes, [])}<Head y={92}>Now: {total} min</Head>{bar(100, parts, longest)}
             <path d={`M${8 + 90 * scale} 20V148`} stroke={c.ink} strokeWidth="2" strokeDasharray="4 3" />
-            <path d={`M${middle(largest)} 142V152`} stroke={tone.limit} strokeWidth="2.4" /><Note x={Math.min(Math.max(middle(largest), 66), width - 66)} y={168} tone={tone.limit}>longest: {partNames[largest]}</Note>
-            <Note x={8} y={196} anchor="start" tone={saved > 0 ? tone.good : saved < 0 ? tone.bad : c.muted}>{saved > 0 ? `${saved} min faster` : saved < 0 ? `${-saved} min slower` : 'nothing changed yet'}</Note>
+            {longest.map(name => <path key={name} d={`M${middle(name)} 142V152`} stroke={tone.limit} strokeWidth="2.4" />)}<Note x={longest.length > 1 ? 8 : Math.min(Math.max(middle(longest[0]), 66), width - 66)} y={168} anchor={longest.length > 1 ? 'start' : 'middle'} tone={tone.limit}>longest: {longest.length > 2 ? 'all three' : longest.join(' and ')}</Note>
+            <Note x={8} y={196} anchor="start" tone={saved > 0 ? tone.good : saved < 0 ? tone.bad : c.muted}>{saved > 0 ? `${saved} min faster` : saved < 0 ? `${-saved} min slower` : changed ? 'same total as at the start' : 'nothing changed yet'}</Note>
           </>;
         }}
       </Drawing>
@@ -183,7 +186,7 @@ export function LeadTimeLab() {
       <Slider name="Wait for approval" min={0} max={60} step={5} value={parts.approval} onChange={set('approval')} format={value => value + ' min'} />
     </ControlGroup>
     <Result items={[['Lead time', `${total} min`], ['Pipeline’s share', `${Math.round(parts.pipeline / total * 100)}%`]]}>
-      {`The longest part is ${largest === 'pipeline' ? 'the pipeline' : `the wait for the ${largest}`}. ${largest === 'pipeline' ? 'Now it is worth making the pipeline faster.' : `Even a pipeline without any delay would leave ${total - parts.pipeline} minutes.`}`}
+      {`${longest.length > 2 ? 'All three parts are equally long' : longest.length > 1 ? sentence(`${longest.map(name => partText[name]).join(' and ')} are equally long`) : `The longest part is ${partText[longest[0]]}`}. ${onlyPipeline ? 'Now it is worth making the pipeline faster.' : `Even a pipeline without any delay would leave ${total - parts.pipeline} minutes.`}`}
     </Result>
   </Bench>;
 }

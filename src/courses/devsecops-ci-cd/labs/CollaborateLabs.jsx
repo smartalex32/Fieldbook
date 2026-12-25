@@ -194,7 +194,7 @@ export function DependencyLab({ initialAge = 2, showAdvisoryAge = true }) {
       {showAdvisoryAge && <Slider name="Advisory data age" value={advisoryAge} onChange={setAdvisoryAge} min={0} max={14} format={value => plural(value, 'day')} />}
     </ControlGroup>
     <Result items={[['Packages from', missing ? 'nowhere' : { 0: 'outside', 1: 'mirror', 2: 'cache' }[source]], ['Time', missing ? 'none' : `${result.seconds} s`]]}>
-      {missing ? `The approved encoder package is missing from the mirror.${warmCache ? ' The copy in the cache may not replace it.' : ''}` : stale ? 'The build is complete and stays as it is. It waits for newer advisory data and a new check.' : source === 0 ? 'The mirror is not complete, so the packages come from the approved outside source. That is slow.' : source === 2 ? 'The mirror is complete, and the cache saves 40 seconds.' : 'The mirror has every package on the list.'}
+      {missing ? `The approved encoder package is missing from the mirror.${warmCache ? ' The copy in the cache may not replace it.' : ''}${stale ? ' The advisory data is too old as well.' : ''}` : stale ? 'The build is complete and stays as it is. It waits for newer advisory data and a new check.' : source === 0 ? 'The mirror is not complete, so the packages come from the approved outside source. That is slow.' : source === 2 ? 'The mirror is complete, and the cache saves 40 seconds.' : 'The mirror has every package on the list.'}
     </Result>
   </Bench>;
 }
