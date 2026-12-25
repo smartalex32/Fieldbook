@@ -33,7 +33,7 @@ The course brief asked for `--accent` for the transmitted wave. In the light the
 
 | Lesson | Drawings | Lab and opening settings |
 | --- | --- | --- |
-| `how-several-antennas-listen-together` | A slanted crest reaches the elements in turn; Line the waves up before adding them; One long cable can look like a change of direction | None. Introduction lesson |
+| `how-several-antennas-listen-together` | A slanted crest reaches the elements in turn; Line the waves up before adding them; One long cable puts one channel out of line | None. Introduction lesson |
 | `digital-beamforming-adaptive` | One snapshot, three beams; A blind spot close to the beam costs signal; Extra time for the storm comes from somewhere | **Blind to one beacon** (`digital-beamforming-adaptive`). Beacon direction 6 (2 to 60); Add up the channels for: Beacon; Blind to the beacon: on |
 | `moving-platform-clutter` | Still ground seems to move when the radar does; Two receivers that share one viewpoint; Direction and speed together reveal a mover | **Still ground seen from a moving radar** (`moving-platform-clutter`). Speed 60 (0 to 100); Look direction 60 (0 to 180); Beam width 10 (2 to 60) |
 | `mimo-virtual-apertures` | Two transmitters and four receivers act like eight elements; A gap in the row raises the sidelobes; Two path lengths pin down one place | **Virtual positions and sidelobes** (`mimo-virtual-apertures`). Transmitter separation 2 (0.5 to 4) |
@@ -59,7 +59,7 @@ The course brief asked for `--accent` for the transmitted wave. In the light the
 | `echo-synthesis-monte-carlo` | Two echoes in one cell can add or cancel; The truth goes around the detector; What no events can prove; One good average, one dangerous case | **How rare is a false alert?** (`evidence`). Cells tested 2 (1 to 100); False alerts allowed: 1 in a million |
 | `uncertainty-discrepancy-hil` | Three reasons to miss, three remedies; Which uncertainty moves the answer most; Each setup contains a different part of reality | **A model against the bench** (`uncertainty-discrepancy-hil`). Runs 5 (5 to 200); Delay inside the instrument 60 (0 to 120); Add the delay to the model: off |
 | `research-claims-reproduction` | “15% higher” has two meanings; Three kinds of evidence, each with its own reach; Match the known curve before testing a new one | **Read a claim of “15% better”** (`research-claims-reproduction`). Baseline detection 70 (20 to 85); Noise-only cells 25 (25 to 2000) |
-| `ablations-scientific-reporting` | Compare scene by scene; Changing everything hides the cause; 99.6% right and completely useless; A caption that lets the reader judge | **An average that changes its mind** (`ablations-scientific-reporting`). Share of hard scenes 20 (0 to 100) |
+| `ablations-scientific-reporting` | Compare scene by scene; Changing everything hides the cause; 99.8% right and completely useless; A caption that lets the reader judge | **An average that changes its mind** (`ablations-scientific-reporting`). Share of hard scenes 20 (0 to 100) |
 
 ### Engineering capstone (`radar-capstone`)
 
@@ -74,7 +74,7 @@ The course brief asked for `--accent` for the transmitted wave. In the light the
 | Lesson | Drawings | Lab and opening settings |
 | --- | --- | --- |
 | `what-is-inside-a-weather-echo` | One patch on the map is a volume of air; Brightness and speed are separate readings; Two motions add up in one echo | None. Introduction lesson |
-| `civil-radar-landscape` | One echo, several kinds of information; The beam widens, and the rain fills it; Where some civil radars sit; Which wave can make the journey?; A measurement and a conclusion | **One aircraft or a whole shower** (`civil-radar-landscape`). Distance 20 (20 to 150); Width of the shower 10 (1 to 10) |
+| `civil-radar-landscape` | One echo, several kinds of information; The beam widens, and the rain fills it; Where some civil radars sit; Which wave can make the journey?; A measurement and a conclusion | **One aircraft or a whole shower** (`civil-radar-landscape`). Distance 20 (20 to 150); Width of the shower 5 (1 to 5) |
 | `weather-radar` | A few large drops outshine many small ones; More speed or more distance, not both; Two polarizations reveal the shape; The lowest beam can pass over the snow; Echoes that are not rain | **A storm in two views** (`weather`). Wind speed 20 (0 to 50); Pulse rate 1000 (500 to 2000); Show on the map: Velocity |
 | `wind-profilers-scatterometers` | Layers half a wave apart help each other; Tilted beams feel the wind, and the upright one does not; The radar follows a sound; Ripples send some of the wave back; One look cannot give the direction | **Wind from a tilted beam** (`wind-profilers-scatterometers`). Wind 7 (0 to 15); Vertical motion 0.2 (-2 to 2); Use the vertical beam: on |
 | `weather-radar-hydrology` | One picture of a storm takes minutes; One reading, a family of speeds; The same echo can mean twice the rain | **From the beam down to the ground** (`weather-radar-hydrology`). Distance to the town 60 (10 to 220); Rain rule: Typical rain |
@@ -90,7 +90,7 @@ The course brief asked for `--accent` for the transmitted wave. In the light the
 | `marine-navigation-radar` | The shorter wave gives the narrower beam; The curve of the sea hides low things first; A control for near echoes can remove a boat; Two displays of the same sea; Marks that answer | **Past the edge of the sea** (`marine-navigation-radar`). Antenna height 15 (3 to 40); Target height 10 (1 to 30); Distance 25 (5 to 45) |
 | `automotive-industrial` | A longer delay gives a larger step; Each chirp finds the phase a little farther on; Three times four makes twelve; Level is height minus distance; Cut out the damage, and say so | **How full is the tank?** (`automotive-industrial`). Level 5 (1 to 9); Bandwidth 2 (0.2 to 4) |
 | `coexistence-safety` | Listen first, then make room; Moving blades pass the filter; High for a moment, low on average; The same power on four times the area | **Peak, average and distance** (`coexistence-safety`). Pulse length 1 (0.5 to 10); Pulse rate 1000 (200 to 2000); Distance 100 (50 to 500); Antenna turns: off |
-| `airport-weather-and-surface-radar` | Air that falls and spreads; One object or two?; The radar needs a witness | **A wind map that grows old** (`airport-weather-and-surface-radar`). Age of the scan 1 (0 to 5); Strength of the outflow 7 (0 to 20) |
+| `airport-weather-and-surface-radar` | Air that falls and spreads; One object or two?; The radar needs a witness | **A wind map that grows old** (`airport-weather-and-surface-radar`). Age of the scan 1 (0 to 5); Strength of the outflow 7 (1 to 20) |
 | `marine-arpa-relative-motion` | Take away the own motion; Follow the line to its nearest point; A cleaner picture with something missing | **How close will it pass?** (`marine-arpa-relative-motion`). Sideways distance 1 (-2 to 2); Closing speed 6 (2 to 20); Direction error 0 (-10 to 10) |
 | `automotive-mimo-and-perception` | Transmitters that take turns; Motion that looks like an angle; A second car that is not there; Compare at one moment | **Taking turns while the car moves** (`automotive-mimo-and-perception`). Closing speed 5 (0 to 30); Time between slots 50 (10 to 80); Correct for motion: off |
 | `mmwave-presence-and-privacy` | A tiny movement turns the phase; A rhythm is not proof of breathing; Send the answer, not the signal | **Breathing seen in the phase** (`mmwave-presence-and-privacy`). Movement 0.75 (0.25 to 5); Wavelength 5 (4 to 12); Join the jumps: off |
@@ -117,7 +117,7 @@ The course brief asked for `--accent` for the transmitted wave. In the light the
 | `how-a-radar-observation-becomes-a-public-record` | The mark fades, the note remains; Each kind of record answers other questions; From one instrument to a public service | None. Introduction lesson |
 | `radar-in-military-history` | Three sources, three kinds of evidence; What reaches the page; Knowledge that moved on | **What could they know?** (`radar-in-military-history`). Time 12 (0 to 24); Who reads the log: In the room, then |
 | `military-weather-and-flight-safety` | Several observers, one forecast; A turn tilts the view; A line of points or a block of air | **A storm in two views** (`weather`). Wind speed 20 (0 to 50); Pulse rate 1000 (500 to 2000); Show on the map: Velocity |
-| `civil-radar-instrument-case-studies` | A pattern and its witness; One satellite, three ways to use an echo; Three questions for any instrument | **Check against a tide gauge** (`civil-radar-instrument-case-studies`). Correction 0 (0 to 10); Compare with: First passes |
+| `civil-radar-instrument-case-studies` | A pattern and its witness; One satellite, three ways to use an echo; The right view for the task | **Check against a tide gauge** (`civil-radar-instrument-case-studies`). Correction 0 (0 to 10); Compare with: First passes |
 
 ## Numbers calculated from stated inputs
 

@@ -650,7 +650,7 @@ export const radarEquationNotation = {
   'sar-earth-observation': {
     'ΔR_s': 'Resolution along the slant-range direction, in metres.',
     'ΔR_g': 'Projection of slant-range resolution onto flat ground.',
-    θ_i: 'Incidence angle from the local surface normal.',
+    θ_i: 'Incidence angle, measured from the vertical over flat ground.',
     L: 'Physical antenna length along the flight direction.',
     π: pi,
     λ: wavelength,
@@ -663,7 +663,7 @@ export const radarEquationNotation = {
     t: 'Measured round-trip propagation time, in seconds.',
     h: 'Estimated surface height in the stated vertical datum.',
     H: 'Satellite altitude from precise orbit determination, expressed in the same datum.',
-    'ΔR_corr': 'Net range correction applied using the sign convention shown.',
+    'ΔR_corr': 'Correction added to the measured range. It is negative when the range seems too long.',
     σ: 'In the notation sigma-zero, normalized backscatter per unit surface area.',
     f: 'Signal frequency, in hertz.',
   },

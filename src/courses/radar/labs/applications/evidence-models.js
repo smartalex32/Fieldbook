@@ -61,7 +61,8 @@ export function mapPeak({ rangeKm, speed, pulses, lateSamples }) {
   const bin = Math.round(wrapped / cell);
   const nearest = (bin >= pulses / 2 ? bin - pulses : bin) * cell;
   const sample = 3e8 / (2 * coast.sampleRate);
-  return { limit, cell, apparent: nearest, sample, bin: Math.round(1000 * rangeKm / sample) + lateSamples, rangeKm: rangeKm + lateSamples * sample / 1000 };
+  // The span has one open end: −15 m/s is reported correctly and +15 m/s comes out as −15.
+  return { limit, cell, wraps: speed >= limit || speed < -limit, apparent: nearest, sample, bin: Math.round(1000 * rangeKm / sample) + lateSamples, rangeKm: rangeKm + lateSamples * sample / 1000 };
 }
 
 /** Wilson interval with 95% confidence for a share seen in `trials`, as [lower, upper]. */
@@ -77,7 +78,7 @@ export function reviewChecks({ coverage, ageMs, trials }) {
   const [lower, upper] = wilson(0.93, trials);
   return [
     { name: 'Detection', value: '93%', limit: 'at least 90%', verdict: lower >= 0.9 ? 'pass' : upper < 0.9 ? 'fail' : 'open', lower },
-    { name: 'False alarms', value: '2 in 100,000', limit: 'at most 10', verdict: 'pass' },
+    { name: 'False alarms', value: '2 in 100,000', limit: 'at most 10 in 100,000', verdict: 'pass' },
     { name: 'Position error', value: '11.8 m', limit: 'at most 15 m', verdict: 'pass' },
     { name: 'Speed error', value: '1.2 m/s', limit: 'at most 2 m/s', verdict: 'pass' },
     { name: 'Display age', value: `${ageMs} ms`, limit: 'at most 100 ms', verdict: ageMs <= 100 ? 'pass' : 'fail' },

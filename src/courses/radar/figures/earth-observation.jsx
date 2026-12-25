@@ -1,6 +1,6 @@
 import React from 'react';
-import { fringeProfile, groundTime, seaEcho } from '../labs/applications/earth-models.js';
-import { AngleArc, Arrow, c, Cells, Curve, Dial, Dish, Dots, Element, FigurePlot, Fronts, Guide, Land, Line, Mark, Note, Plane, radians, samples, Satellite, Span, spread, Tick, tone } from './parts-b.jsx';
+import { equalDetour, fringePieces, fringeProfile, groundTime, seaEcho, speckleField } from '../labs/applications/earth-models.js';
+import { AngleArc, Arrow, c, Curve, Dial, Dish, Dots, Element, FigurePlot, Fronts, Guide, ImageCells, imageGrey, Land, Line, Mark, noEcho, Note, Plane, radians, samples, Satellite, Span, spread, Tick, tone } from './parts-b.jsx';
 
 const path = points => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 const Panel = ({ x, y, w, h, color = tone.frame, dash }) => <rect x={x} y={y} width={w} height={h} rx="6" fill={color} fillOpacity=".1" stroke={color} strokeWidth="1.8" strokeDasharray={dash} />;
@@ -9,17 +9,17 @@ const chop = (x, w, y, h) => path(samples(t => y - h * Math.sin(t * 40) * (0.6 +
 
 function Pixels() {
   const rows = Array.from({ length: 7 }, (_, j) => Array.from({ length: 9 }, (_, i) => { const river = Math.abs(i - (2 + j * 0.75)) < 0.8; return river ? 0.04 : 0.3 + 0.5 * spread(63, 4)[j * 9 + i]; }));
-  return <><Satellite x={62} y={34} s={0.8} /><Arrow x1={78} y1={54} x2={122} y2={104} color={tone.sent} width={2.6} /><path d="M52 112H188L160 178H24Z" fill={tone.frame} fillOpacity=".18" stroke={tone.frame} strokeWidth="1.6" /><path d="M84 112Q96 146 112 178" fill="none" stroke={tone.truth} strokeWidth="9" strokeOpacity=".5" /><Mark x={106} y={200}>ground with a river</Mark><Arrow x1={196} y1={104} x2={226} y2={104} color={c.ink} /><Cells x={238} y={36} w={16} rows={rows} /><rect x={238} y={36} width="144" height="112" fill="none" stroke={tone.frame} strokeWidth="1.6" /><Mark x={310} y={170}>image: river dark</Mark><Line d="M238 28H254M238 24V32M254 24V32" color={c.ink} width={1.4} /><Mark x={262} y={30} anchor="start">one pixel</Mark></>;
+  return <><Satellite x={62} y={34} s={0.8} /><Arrow x1={78} y1={54} x2={122} y2={104} color={tone.sent} width={2.6} /><path d="M52 112H188L160 178H24Z" fill={tone.frame} fillOpacity=".18" stroke={tone.frame} strokeWidth="1.6" /><path d="M84 112Q96 146 112 178" fill="none" stroke={tone.truth} strokeWidth="9" strokeOpacity=".5" /><Mark x={106} y={200}>ground with a river</Mark><Arrow x1={196} y1={104} x2={226} y2={104} color={c.ink} /><ImageCells x={238} y={36} w={16} rows={rows} /><Mark x={310} y={170}>image: river dark</Mark><Line d="M238 28H254M238 24V32M254 24V32" color={c.ink} width={1.4} /><Mark x={262} y={30} anchor="start">one pixel</Mark></>;
 }
 
 function SmoothRough() {
-  const side = (x, rough) => <g><Element x={x + 18} y={44} /><Arrow x1={x + 28} y1={38} x2={x + 88} y2={112} color={tone.sent} width={2.8} />{rough ? <><Line d={chop(x + 4, 176, 124, 5)} color={tone.frame} width={2.4} /><Arrow x1={x + 74} y1={112} x2={x + 22} y2={50} color={tone.echo} width={2.8} /><Arrow x1={x + 100} y1={114} x2={x + 134} y2={74} color={tone.echo} width={1.7} /><Arrow x1={x + 94} y1={112} x2={x + 92} y2={68} color={tone.echo} width={1.7} /></> : <><Line d={`M${x + 4} 122H${x + 180}`} color={tone.truth} width={2.6} /><Arrow x1={x + 92} y1={116} x2={x + 152} y2={42} color={tone.echo} width={2.8} /></>}<rect x={x + 62} y={138} width="52" height="28" fill={rough ? tone.echo : c.ink} fillOpacity={rough ? 0.7 : 0.8} stroke={tone.frame} /><Mark x={x + 88} y={186}>{rough ? 'rough: bright' : 'smooth: dark'}</Mark></g>;
+  const side = (x, rough) => <g><Element x={x + 18} y={44} /><Arrow x1={x + 28} y1={38} x2={x + 88} y2={112} color={tone.sent} width={2.8} />{rough ? <><Line d={chop(x + 4, 176, 124, 5)} color={tone.frame} width={2.4} /><Arrow x1={x + 74} y1={112} x2={x + 22} y2={50} color={tone.echo} width={2.8} /><Arrow x1={x + 100} y1={114} x2={x + 134} y2={74} color={tone.echo} width={1.7} /><Arrow x1={x + 94} y1={112} x2={x + 92} y2={68} color={tone.echo} width={1.7} /></> : <><Line d={`M${x + 4} 122H${x + 180}`} color={tone.truth} width={2.6} /><Arrow x1={x + 92} y1={116} x2={x + 152} y2={42} color={tone.echo} width={2.8} /></>}<rect x={x + 62} y={138} width="52" height="28" fill={imageGrey(rough ? 0.85 : 0.04)} stroke={tone.frame} strokeWidth="1.6" /><Mark x={x + 88} y={186}>{rough ? 'rough: bright' : 'smooth: dark'}</Mark></g>;
   return <>{side(8, false)}{side(206, true)}</>;
 }
 
 function SlantedPath() {
   const land = [[10, 176], [120, 176], [190, 96], [252, 176], [392, 176]];
-  return <><Satellite x={36} y={30} s={0.8} /><Land points={land} base={198} /><Arrow x1={50} y1={46} x2={112} y2={166} color={tone.sent} width={2.6} /><Mark x={12} y={112} anchor="start">time gives</Mark><Mark x={12} y={129} anchor="start">this length</Mark><path d="M191 97L391 176H252Z" fill={c.ink} fillOpacity=".45" /><Guide d="M54 42L391 176" color={tone.sent} /><Mark x={330} y={193}>hidden</Mark><circle cx={120} cy={176} r="6" fill={tone.echo} /><Guide d="M36 142V206" /><Line d="M36 206H120M36 201V211M120 201V211" color={tone.truth} width={2} /><Mark x={128} y={214} anchor="start" color={tone.truth}>a map needs this one</Mark></>;
+  return <><Satellite x={36} y={30} s={0.8} /><Land points={land} base={198} /><Arrow x1={50} y1={46} x2={112} y2={166} color={tone.sent} width={2.6} /><Mark x={12} y={112} anchor="start">time gives</Mark><Mark x={12} y={129} anchor="start">this length</Mark><path d="M191 97L391 176H252Z" fill={noEcho} stroke={tone.frame} strokeWidth="1.6" /><Guide d="M54 42L391 176" color={tone.sent} /><Mark x={330} y={193}>hidden</Mark><circle cx={120} cy={176} r="6" fill={tone.echo} /><Guide d="M36 142V206" /><Line d="M36 206H120M36 201V211M120 201V211" color={tone.truth} width={2} /><Mark x={128} y={214} anchor="start" color={tone.truth}>a map needs this one</Mark></>;
 }
 
 function GroundCells() {
@@ -28,14 +28,14 @@ function GroundCells() {
 }
 
 function Mountain() {
-  const hill = (x, h, w, title, note, shadow, color) => <g><Land points={[[x - 58, 130], [x - w, 130], [x, 130 - h], [x + w, 130], [x + 58, 130]]} base={150} />{shadow && <Line d={`M${x} ${130 - h}L${x + w} 130`} color={c.ink} width={6} />}<Line d={`M${x - w} 130L${x} ${130 - h}`} color={color} width={5} /><Arrow x1={x - 62} y1={34} x2={x - 38} y2={68} color={tone.sent} width={2.4} /><Mark x={x} y={20}>{title}</Mark><Note x={x} y={174}>{note[0]}</Note><Note x={x} y={191}>{note[1]}</Note></g>;
-  return <>{hill(70, 26, 46, 'foreshortening', ['near slope', 'too short'], false, tone.echo)}{hill(204, 66, 32, 'layover', ['top comes', 'before the foot'], false, tone.fault)}{hill(334, 74, 40, 'shadow', ['far slope', 'gets no wave'], true, tone.echo)}</>;
+  // Near and far half-widths differ, so that only the named slope is steeper than the view 35° from vertical.
+  const hill = (x, h, near, far, title, note, shadow, color) => { const top = [x + (near - far) / 2, 130 - h]; const [foot, end] = [top[0] - near, top[0] + far]; return <g><Land points={[[x - 58, 130], [foot, 130], top, [end, 130], [x + 58, 130]]} base={150} />{shadow && <path d={`M${top}L${end} 130H${top[0] + h * Math.tan(radians(35))}Z`} fill={noEcho} stroke={tone.frame} strokeWidth="1.8" strokeLinejoin="round" />}<Line d={`M${foot} 130L${top}`} color={color} width={5} /><Arrow x1={x - 62} y1={34} x2={x - 38} y2={68} color={tone.sent} width={2.4} /><Mark x={x} y={20}>{title}</Mark><Note x={x} y={174}>{note[0]}</Note><Note x={x} y={191}>{note[1]}</Note></g>; };
+  return <>{hill(70, 26, 46, 46, 'foreshortening', ['near slope', 'too short'], false, tone.echo)}{hill(204, 48, 24, 52, 'layover', ['top comes', 'before the foot'], false, tone.fault)}{hill(334, 36, 54, 22, 'shadow', ['far slope', 'gets no wave'], true, tone.echo)}</>;
 }
 
 function Speckle() {
-  const [n, m] = [12, 8]; const one = Array.from({ length: m }, (_, j) => Array.from({ length: n }, (_, i) => -Math.log(1 - 0.995 * spread(n * m, 6)[j * n + i]) * 0.34)); const mean = one.flat().reduce((a, b) => a + b) / (n * m);
-  const averaged = Array.from({ length: m }, (_, j) => Array.from({ length: n }, (_, i) => mean + (spread(n * m, 9)[j * n + i] - 0.5) * 0.17));
-  return <>{[[14, one, 'one look'], [218, averaged, '16 looks averaged']].map(([x, rows, title]) => <g key={title}><Mark x={x + 84} y={20}>{title}</Mark><Cells x={x} y={32} w={14} rows={rows} /><rect x={x} y={32} width="168" height="112" fill="none" stroke={tone.frame} strokeWidth="1.6" /></g>)}<Note x={98} y={166}>the same field everywhere</Note><Note x={302} y={166}>smoother, with less detail</Note></>;
+  const { one, averaged } = speckleField(); const shade = rows => rows.map(row => row.map(v => v * 0.38));
+  return <><Mark x={98} y={20}>one look</Mark><ImageCells x={14} y={32} w={10.5} h={112 / 12} rows={shade(one)} /><Mark x={302} y={20}>16 pixels averaged</Mark><ImageCells x={218} y={32} w={42} h={112 / 3} rows={shade(averaged)} /><Note x={98} y={166}>the same field everywhere</Note><Note x={302} y={166}>smoother, with larger pixels</Note></>;
 }
 
 function ForestDepth() {
@@ -43,7 +43,7 @@ function ForestDepth() {
 }
 
 function OneFringe() {
-  return <FigurePlot x={58} y={34} w={318} h={146} xDomain={[0, 8.4]} yDomain={[-190, 190]} xTicks={[[0, '0'], [2.8, '2.8'], [5.6, '5.6'], [8.4, '8.4']]} yTicks={[[-180, '−180°'], [0, '0°'], [180, '180°']]} xLabel="Movement along the line of sight (cm)" yLabel="Phase">{(px, py) => <>{[0, 1, 2].map(k => <g key={k}><Curve points={[[k * 2.8, -180], [(k + 1) * 2.8, 180]]} px={px} py={py} tone={tone.echo} width={3} /><Mark x={px((k + 0.5) * 2.8) + 22} y={py(-120)}>{`fringe ${k + 1}`}</Mark></g>)}</>}</FigurePlot>;
+  return <FigurePlot x={58} y={34} w={318} h={150} xDomain={[0, 8.4]} yDomain={[-190, 300]} xTicks={[[0, '0'], [2.8, '2.8'], [5.6, '5.6'], [8.4, '8.4']]} yTicks={[[-180, '−180°'], [0, '0°'], [180, '180°']]} xLabel="Movement along the line of sight (cm)" yLabel="Phase">{(px, py) => <>{fringePieces(3).map(piece => <Curve key={piece[0][0]} points={piece} px={px} py={py} tone={tone.echo} width={3} />)}<Dots points={[0, 1, 2, 3].map(k => [px(k * 2.8), py(0)])} r={4.6} />{[0, 1, 2].map(k => <g key={k}><Span x1={px(k * 2.8) + 3} y1={py(222)} x2={px((k + 1) * 2.8) - 3} y2={py(222)} /><Mark x={px((k + 0.5) * 2.8)} y={py(246)}>{`fringe ${k + 1}`}</Mark></g>)}</>}</FigurePlot>;
 }
 
 function ThreeHeights() {
@@ -51,12 +51,12 @@ function ThreeHeights() {
 }
 
 function Corrections() {
-  const rows = [['dry air', 230, 'about 2.3 m'], ['water vapour', 30, 'up to 0.4 m'], ['ionosphere', 14, 'up to 0.2 m'], ['waves', 10, 'about 0.1 m']];
+  const rows = [['dry air', 230, 'about 2.3 m'], ['water vapour', 40, 'up to 0.4 m'], ['ionosphere', 20, 'up to 0.2 m'], ['waves', 10, 'about 0.1 m']];
   return <><Mark x={12} y={22} anchor="start">Range seems too long by</Mark>{rows.map(([name, w, text], k) => <g key={name}><Mark x={108} y={54 + k * 32} anchor="end">{name}</Mark><rect x={116} y={38 + k * 32} width={w * 0.72} height="22" fill={tone.fault} fillOpacity=".4" stroke={tone.fault} strokeWidth="1.8" /><Mark x={124 + w * 0.72} y={54 + k * 32} anchor="start">{text}</Mark></g>)}<Line d="M116 30V168" width={1.6} /></>;
 }
 
 function LeadingEdge() {
-  return <FigurePlot x={48} y={34} w={328} h={146} xDomain={[-22, 34]} yDomain={[0, 1.08]} xTicks={[[-20, '−20'], [0, '0'], [20, '20']]} yTicks={[[0.5, 'half'], [1, 'full']]} xLabel="Time (ns)" yLabel="Echo">{(px, py) => <><Curve points={samples(t => seaEcho(t, 1, 0), -22, 34, 160)} px={px} py={py} tone={tone.truth} dash="7 4" width={2.6} /><Curve points={samples(t => seaEcho(t, 8, 0), -22, 34, 160)} px={px} py={py} tone={tone.echo} width={2.8} /><Guide d={`M${px(0)} ${py(1.08)}V${py(0)}`} /><Dots points={[[px(0), py(0.5)]]} color={c.ink} r={5} /><Mark x={px(1.5)} y={py(0.42)} anchor="start">same middle: same range</Mark><Mark x={px(-9)} y={py(0.34)}>8 m waves</Mark><Mark x={px(-3)} y={py(0.88)} anchor="end" color={tone.truth}>1 m waves</Mark></>}</FigurePlot>;
+  return <FigurePlot x={48} y={34} w={328} h={146} xDomain={[-22, 34]} yDomain={[0, 1.08]} xTicks={[[-20, '−20'], [0, '0'], [20, '20']]} yTicks={[[0.5, 'half'], [1, 'full']]} xLabel="Time (ns)" yLabel="Echo">{(px, py) => <><Curve points={samples(t => seaEcho(t, 1, 0), -22, 34, 160)} px={px} py={py} tone={tone.truth} dash="7 4" width={2.6} /><Curve points={samples(t => seaEcho(t, 8, 0), -22, 34, 160)} px={px} py={py} tone={tone.echo} width={2.8} /><Guide d={`M${px(0)} ${py(1.08)}V${py(0)}`} /><Dots points={[[px(0), py(0.5)]]} color={c.ink} r={5} /><Mark x={px(1.5)} y={py(0.42)} anchor="start">same middle: same range</Mark><Mark x={px(-9)} y={py(0.45)} anchor="end">8 m waves</Mark><Mark x={px(-3)} y={py(0.88)} anchor="end" color={tone.truth}>1 m waves</Mark></>}</FigurePlot>;
 }
 
 function AircraftHeights() {
@@ -82,12 +82,12 @@ function Speeds() {
 }
 
 function PartReturns() {
-  const item = (x, top, bottom, back, text, note) => <g><rect x={x} y={34} width="118" height="60" fill={tone.frame} fillOpacity=".08" /><rect x={x} y={94} width="118" height="54" fill={tone.frame} fillOpacity=".3" /><Line d={`M${x} 94H${x + 118}`} /><Mark x={x + 59} y={26}>{top}</Mark><Mark x={x + 59} y={134}>{bottom}</Mark><Arrow x1={x + 38} y1={38} x2={x + 38} y2={90} color={tone.sent} width={6} head={12} /><Arrow x1={x + 82} y1={90} x2={x + 82} y2={40} color={tone.echo} width={Math.max(1.6, back * 6)} head={Math.max(6, back * 12)} /><Mark x={x + 59} y={170}>{text}</Mark><Note x={x + 59} y={188}>{note}</Note></g>;
+  const item = (x, top, bottom, back, text, note) => <g><rect x={x} y={34} width="118" height="60" fill={tone.frame} fillOpacity=".08" /><rect x={x} y={94} width="118" height="54" fill={tone.frame} fillOpacity=".3" /><Line d={`M${x} 94H${x + 118}`} /><Mark x={x + 59} y={26}>{top}</Mark><Mark x={x + 59} y={134}>{bottom}</Mark><Arrow x1={x + 38} y1={38} x2={x + 38} y2={90} color={tone.sent} width={6} head={12} /><Arrow x1={x + 82} y1={90} x2={x + 82} y2={40} color={tone.echo} width={Math.max(1.4, back * 6)} head={Math.max(6, back * 12)} /><Mark x={x + 59} y={170}>{text}</Mark><Note x={x + 59} y={188}>{note}</Note></g>;
   return <>{item(8, 'air', 'dry sand', 0.33, '11% of power', 'turned over')}{item(141, 'sand', 'moist soil', 0.24, '6% of power', 'turned over')}{item(274, 'concrete', 'steel', 1, 'almost all', 'nothing below')}</>;
 }
 
 function DepthDetail() {
-  return <><Land points={[[10, 40], [390, 40]]} base={196} fill={0.14} /><rect x={82} y={26} width="40" height="13" fill={c.ink} /><rect x={290} y={30} width="18" height="9" fill={c.ink} /><Mark x={102} y={18}>100 MHz</Mark><Mark x={299} y={18}>1.6 GHz</Mark><Fronts x={102} y={40} from={26} step={24} count={6} deg={90} half={34} /><Fronts x={299} y={40} from={8} step={5} count={8} deg={90} half={34} /><Mark x={102} y={188}>reaches metres</Mark><Mark x={299} y={108}>stops at about 0.4 m</Mark><circle cx={278} cy={66} r="3" fill={tone.echo} /><circle cx={299} cy={72} r="3" fill={tone.echo} /><circle cx={320} cy={66} r="3" fill={tone.echo} /><Mark x={299} y={128}>but shows thin bars</Mark></>;
+  return <><Land points={[[10, 40], [390, 40]]} base={196} fill={0.14} /><rect x={82} y={26} width="40" height="13" fill={c.ink} /><rect x={290} y={30} width="18" height="9" fill={c.ink} /><Mark x={102} y={18}>100 MHz</Mark><Mark x={299} y={18}>1.6 GHz</Mark><Fronts x={102} y={40} from={26} step={24} count={5} deg={90} half={34} /><Fronts x={299} y={40} from={8} step={5} count={8} deg={90} half={34} /><Mark x={102} y={188}>reaches metres</Mark><Mark x={299} y={108}>stops at about 0.4 m</Mark><circle cx={278} cy={66} r="3" fill={tone.echo} /><circle cx={299} cy={72} r="3" fill={tone.echo} /><circle cx={320} cy={66} r="3" fill={tone.echo} /><Mark x={299} y={128}>but shows thin bars</Mark></>;
 }
 
 function Arc() {
@@ -129,12 +129,12 @@ function Staircase() {
 }
 
 function OneView() {
-  const s = Math.sin(radians(35)); const co = Math.cos(radians(35)); const at = [190, 108]; const L = 78;
-  return <><Satellite x={134} y={28} s={0.75} /><Guide d={`M144 42L${at[0]} ${at[1]}`} color={tone.sent} width={2} /><circle cx={at[0]} cy={at[1]} r="6" fill={c.ink} /><Arrow x1={at[0]} y1={at[1]} x2={at[0] + L * s} y2={at[1] + L * co} color={tone.echo} width={4} head={10} /><Mark x={246} y={174} anchor="start" color={tone.echo}>measured part</Mark><Arrow x1={at[0]} y1={at[1]} x2={at[0]} y2={at[1] + 82} color={tone.truth} width={2.6} /><Mark x={180} y={184} anchor="end" color={tone.truth}>straight down?</Mark><Arrow x1={at[0]} y1={at[1]} x2={at[0] + 100} y2={at[1]} color={tone.truth} width={2.6} /><Mark x={298} y={113} anchor="start" color={tone.truth}>sideways?</Mark><Mark x={176} y={70} anchor="start">line of sight</Mark></>;
+  const s = Math.sin(radians(35)); const co = Math.cos(radians(35)); const at = [190, 108]; const L = 60; const tip = [at[0] + L * s, at[1] + L * co]; const down = [at[0], at[1] + L / co]; const side = [at[0] + L / s, at[1]];
+  return <><Satellite x={134} y={28} s={0.75} /><Guide d={`M144 42L${at[0]} ${at[1]}`} color={tone.sent} width={2} /><Guide d={`M${down}L${tip}L${side}`} width={1.4} dash="3 3" /><circle cx={at[0]} cy={at[1]} r="6" fill={c.ink} /><Arrow x1={at[0]} y1={at[1]} x2={tip[0]} y2={tip[1]} color={tone.echo} width={4} head={10} /><Mark x={246} y={174} anchor="start" color={tone.echo}>measured part</Mark><Arrow x1={at[0]} y1={at[1]} x2={down[0]} y2={down[1]} color={tone.truth} width={2.6} /><Mark x={180} y={184} anchor="end" color={tone.truth}>straight down?</Mark><Arrow x1={at[0]} y1={at[1]} x2={side[0]} y2={side[1]} color={tone.truth} width={2.6} /><Mark x={302} y={113} anchor="start" color={tone.truth}>sideways?</Mark><Mark x={176} y={70} anchor="start">line of sight</Mark></>;
 }
 
 function Trend() {
-  const wet = [2, -3, 1, 14, -2, 3, -4, 2, -11, 1]; const pts = wet.map((v, k) => [k * 0.4, k * 0.4 * 11 + v]);
+  const wet = [0, -3, 1, 14, -2, 3, -4, 2, -11, 1]; const pts = wet.map((v, k) => [k * 0.4, k * 0.4 * 11 + v]);
   return <FigurePlot x={48} y={34} w={328} h={146} xDomain={[0, 4]} yDomain={[-6, 50]} xTicks={[0, 1, 2, 3, 4]} yTicks={[0, 20, 40]} xLabel="Time (years)" yLabel="Away from radar (mm)">{(px, py) => <><Curve points={[[0, 0], [4, 44]]} px={px} py={py} tone={tone.truth} dash="7 4" width={2.4} /><Dots points={pts.map(([a, b]) => [px(a), py(b)])} r={5} /><Mark x={px(1.2)} y={py(35)}>wet air that day</Mark><Mark x={px(2.75)} y={py(12)} anchor="start" color={tone.truth}>11 mm per year</Mark></>}</FigurePlot>;
 }
 
@@ -156,12 +156,12 @@ function ThreeAnswers() {
 }
 
 function TwoCopies() {
-  return <><path d="M40 160V60M28 160L40 60L52 160M33 118H47" fill="none" stroke={tone.frame} strokeWidth="2.2" /><Fronts x={40} y={58} count={3} from={10} step={7} deg={-90} half={50} /><Mark x={56} y={180}>broadcast tower</Mark><Line d="M10 162H392" width={1.8} /><Element x={340} y={160} color={tone.echo} s={1.5} /><Mark x={340} y={180}>receiver</Mark><Arrow x1={56} y1={76} x2={318} y2={138} color={tone.truth} width={3} /><Mark x={160} y={128} color={tone.truth}>direct copy</Mark><Plane x={226} y={30} s={0.9} /><Line d="M54 62L204 36" color={tone.sent} width={2.2} /><Arrow x1={240} y1={44} x2={334} y2={126} color={tone.echo} width={2.2} /><Mark x={300} y={78} anchor="start">reflected</Mark><Mark x={300} y={95} anchor="start">copy</Mark></>;
+  return <><path d="M40 160V60M28 160L40 60L52 160M33 118H47" fill="none" stroke={tone.frame} strokeWidth="2.2" /><Fronts x={40} y={58} count={3} from={10} step={7} deg={-90} half={50} /><Mark x={56} y={180}>broadcast tower</Mark><Line d="M10 162H392" width={1.8} /><Element x={340} y={160} color={tone.echo} s={1.5} /><Mark x={340} y={180}>receiver</Mark><Arrow x1={56} y1={76} x2={318} y2={138} color={tone.truth} width={3} /><Mark x={160} y={128} color={tone.truth}>direct copy</Mark><Plane x={226} y={30} s={0.9} /><Line d="M54 62L204 36" color={tone.sent} width={2.2} /><Arrow x1={240} y1={44} x2={334} y2={126} color={tone.echo} width={2.2} /><Mark x={312} y={78} anchor="start">reflected</Mark><Mark x={312} y={95} anchor="start">copy</Mark></>;
 }
 
 function Ellipse() {
-  const [cx, cy, a, f] = [200, 92, 158, 112]; const b = Math.sqrt(a * a - f * f); const p = t => [cx + a * Math.cos(radians(t)), cy - b * Math.sin(radians(t)) * 0.7];
-  const b2 = b * 0.7; return <><ellipse cx={cx} cy={cy} rx={a} ry={b2} fill={tone.echo} fillOpacity=".07" stroke={tone.echo} strokeWidth="2.4" strokeDasharray="7 4" />{[118, 50].map((t, k) => <g key={t}><Line d={`M${cx - f} ${cy}L${p(t)}L${cx + f} ${cy}`} color={k ? tone.truth : tone.sent} width={2} dash={k ? '5 4' : undefined} /><circle cx={p(t)[0]} cy={p(t)[1]} r="7" fill={k ? tone.truth : tone.sent} /></g>)}<Element x={cx - f} y={cy + 12} /><Element x={cx + f} y={cy + 12} /><Mark x={cx - f} y={cy + 32}>transmitter</Mark><Mark x={cx + f} y={cy + 32}>receiver</Mark><Mark x={200} y={200}>both detours are equally long</Mark></>;
+  const [cx, cy] = [200, 92]; const { a, b, focus } = equalDetour; const p = t => [cx + a * Math.cos(radians(t)), cy - b * Math.sin(radians(t))];
+  return <><ellipse cx={cx} cy={cy} rx={a} ry={b} fill={tone.echo} fillOpacity=".07" stroke={tone.echo} strokeWidth="2.4" strokeDasharray="7 4" />{[118, 50].map((t, k) => <g key={t}><Line d={`M${cx - focus} ${cy}L${p(t)}L${cx + focus} ${cy}`} color={k ? tone.truth : tone.sent} width={2} dash={k ? '5 4' : undefined} /><circle cx={p(t)[0]} cy={p(t)[1]} r="7" fill={k ? tone.truth : tone.sent} /></g>)}<Element x={cx - focus} y={cy + 12} /><Element x={cx + focus} y={cy + 12} /><Mark x={cx - focus + 10} y={cy + 20} anchor="start">transmitter</Mark><Mark x={cx + focus - 10} y={cy + 20} anchor="end">receiver</Mark><Mark x={200} y={200}>both detours are equally long</Mark></>;
 }
 
 function NoDoppler() {
@@ -175,7 +175,7 @@ function Peaks() {
 
 function Rock({ x, y, s = 1 }) { return <path transform={`translate(${x} ${y}) scale(${s})`} d="M-30 -8Q-26 -26 -4 -24Q18 -28 28 -10Q36 8 18 20Q-2 30 -20 18Q-36 8 -30 -8Z" fill={tone.frame} fillOpacity=".35" stroke={tone.frame} strokeWidth="1.8" />; }
 function TwoMeasurements() {
-  return <><Mark x={96} y={20}>telescope</Mark><Mark x={304} y={20}>radar</Mark>{spread(14, 2).map((v, k) => <circle key={k} cx={14 + v * 166} cy={34 + spread(14, 8)[k] * 74} r="1.7" fill={tone.clutter} />)}<Rock x={128} y={64} s={0.35} /><Line d="M40 164L122 74M40 164L70 62" color={tone.truth} width={2} dash="6 4" /><AngleArc cx={40} cy={164} r={56} startDeg={-73} endDeg={-48} color={tone.truth} /><Mark x={102} y={150} anchor="start" color={tone.truth}>direction</Mark><Rock x={352} y={64} s={0.5} /><Dish x={230} y={174} s={0.9} tilt={42} /><Span x1={250} y1={128} x2={334} y2={74} color={tone.echo} width={2.6} /><Mark x={278} y={92} anchor="end" color={tone.echo}>distance</Mark><Arrow x1={350} y1={84} x2={330} y2={120} color={c.ink} width={2.2} /><Mark x={390} y={140} anchor="end">closing speed</Mark></>;
+  return <><Mark x={96} y={20}>telescope</Mark><Mark x={304} y={20}>radar</Mark>{spread(14, 2).map((v, k) => <circle key={k} cx={14 + v * 166} cy={34 + spread(14, 8)[k] * 74} r="1.7" fill={tone.clutter} />)}<Rock x={128} y={64} s={0.35} /><Line d="M40 164L122 74M40 164L70 62" color={tone.truth} width={2} dash="6 4" /><AngleArc cx={40} cy={164} r={56} startDeg={-73} endDeg={-48} color={tone.truth} /><Mark x={102} y={150} anchor="start" color={tone.truth}>direction</Mark><Rock x={352} y={64} s={0.5} /><Dish x={230} y={174} s={0.9} tilt={42} /><Span x1={250} y1={128} x2={334} y2={74} color={tone.echo} width={2.6} /><Mark x={278} y={92} anchor="end" color={tone.echo}>distance</Mark><Arrow x1={348} y1={88} x2={309} y2={113} color={c.ink} width={2.6} /><Mark x={390} y={140} anchor="end">closing speed</Mark></>;
 }
 
 function DelayDoppler() {
@@ -185,7 +185,7 @@ function DelayDoppler() {
 }
 
 function Turning() {
-  return <FigurePlot x={58} y={34} w={318} h={140} xDomain={[-45, 45]} yDomain={[1050, -60]} xTicks={[[-40, '−40'], [0, '0'], [40, '40']]} yTicks={[0, 500, 1000]} xLabel="Closing speed (cm/s)" yLabel="Distance behind the nearest point (m)">{(px, py) => <>{[[0, tone.echo], [60, tone.truth]].map(([lat, color]) => { const f = turn => { const [a, b] = [radians(lat), radians(turn)]; return [-43.6 * Math.cos(a) * Math.sin(b), 1000 * (1 - Math.cos(a) * Math.cos(b))]; }; return <g key={lat}><Curve points={samples(t => t, -88, 88, 80).map(([t]) => f(t))} px={px} py={py} tone={color} width={2.4} dash={lat ? '6 4' : undefined} /><Dots points={[-60, -30, 0, 30, 60].map(t => f(t)).map(([a, b]) => [px(a), py(b)])} color={color} /></g>; })}<Mark x={px(0)} y={py(270)}>spot on the equator</Mark><Mark x={px(0)} y={py(430)} color={tone.truth}>spot at 60° north</Mark></>}</FigurePlot>;
+  return <FigurePlot x={58} y={34} w={318} h={140} xDomain={[-45, 45]} yDomain={[1050, -60]} xTicks={[[-40, '−40'], [0, '0'], [40, '40']]} yTicks={[[0, '0'], [500, '500'], [1000, '1,000']]} xLabel="Closing speed (cm/s)" yLabel="Distance behind the nearest point (m)">{(px, py) => <>{[[0, tone.echo], [60, tone.truth]].map(([lat, color]) => { const f = turn => { const [a, b] = [radians(lat), radians(turn)]; return [-43.6 * Math.cos(a) * Math.sin(b), 1000 * (1 - Math.cos(a) * Math.cos(b))]; }; return <g key={lat}><Curve points={samples(t => t, -88, 88, 80).map(([t]) => f(t))} px={px} py={py} tone={color} width={2.4} dash={lat ? '6 4' : undefined} /><Dots points={[-60, -30, 0, 30, 60].map(t => f(t)).map(([a, b]) => [px(a), py(b)])} color={color} /></g>; })}<Mark x={px(0)} y={py(270)}>spot on the equator</Mark><Mark x={px(0)} y={py(430)} color={tone.truth}>spot at 60° north</Mark></>}</FigurePlot>;
 }
 
 function ModelLoop() {
@@ -201,7 +201,7 @@ export default {
   'sar-mountain': [200, Mountain],
   'sar-speckle': [176, Speckle],
   'sar-forest-depth': [194, ForestDepth],
-  'sar-one-fringe': [230, OneFringe],
+  'sar-one-fringe': [234, OneFringe],
   'altimeter-three-heights': [222, ThreeHeights],
   'altimeter-corrections': [176, Corrections],
   'altimeter-leading-edge': [230, LeadingEdge],

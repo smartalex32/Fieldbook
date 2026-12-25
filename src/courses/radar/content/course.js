@@ -1242,7 +1242,7 @@ const advanced = [
       'Coarray gaps, coupling, and waveform separability': 'mimo-gap-pattern',
       'Distributed multistatic delay ellipsoids': 'multistatic-crossing',
     },
-    labPrompt: 'Start with the transmitters 2λ apart. The eight pairs give eight evenly spaced positions. Set the separation to 3λ and find the gap in the row and the sidelobes it raises. Then set 1λ and count how many positions are left.',
+    labPrompt: 'Start with the transmitters 2λ apart. The eight pairs give eight evenly spaced positions. Set the separation to 3λ and find the gap in the row and the sidelobes it raises. Then set 1λ and count how many positions are left. The sidelobes are a little lower, but the main beam is wider, because the row is shorter.',
     lab: 'mimo-virtual-apertures',
     concepts: [
       {
@@ -1708,11 +1708,11 @@ const advanced = [
         title: 'The progressive system verification ladder',
         text: 'Verification asks whether the instrument meets its requirements. It is built up in steps, because each step can reveal faults that the one before could not.\n\n' +
           'A simulation checks the logic, but it cannot show a reflection from the antenna cover, an unwanted tone in an amplifier or a drift with temperature that nobody modelled. So test single parts first. Then feed known signals into connected parts on the bench. Then test the assembled instrument through its range of temperatures. Finish outdoors, in the conditions that the requirement names.\n\n' +
-          'Keep the known inputs. When a later test shows something odd, you can go back a step and check it again.',
+          'Keep the known inputs. When a later test shows something odd, you can go back a step and check it again. A critical design review (CDR) looks at the design before it is built. Each doubt that it raises becomes an action item, which stays open until test results settle it.',
       },
       {
         title: 'Configuration baselines, part substitutions, and RF safety',
-        text: 'Weather, marine and aviation radars stay in service for decades. A configuration baseline is the exact, versioned record of what is installed: the drawings, the antenna pattern, the calibration tables, the software and the safety controls.\n\n' +
+        text: 'Weather, marine and aviation radars stay in service for decades. A configuration baseline is the exact, versioned record of what is installed: the drawings, the antenna pattern, the calibration tables (often called look-up tables, LUT), the software and the safety controls.\n\n' +
           'A replacement amplifier can have the same gain on paper and still differ in noise, in phase, in how it recovers from a strong signal or in how much of the transmitted pulse leaks through. Work out which results the change could affect, repeat those tests and update the record.\n\n' +
           'Safety depends on the installed configuration too. Limits on radio exposure, the switches that stop transmission near people and the stops on a rotating antenna need review by someone qualified for that work.',
       },
@@ -1739,8 +1739,8 @@ const advanced = [
         answer: 'One cooperative sphere pass in calm air verifies boresight pointing and free-space link arithmetic, but provides zero statistical sample size for fluctuating wooden-hull RCS, sea-clutter tails, multipath lobing, or rain attenuation.',
       },
       {
-        prompt: 'What concrete evidence is required to close an open CDR action item on phased-array beam-pointing drift across −20 °C to +50 °C outdoor operation?',
-        answer: 'Before-and-after calibrated chamber or far-field beacon measurements across the full specified temperature range, frequency band, and scan angles—reporting pointing bias, sidelobe growth, drift intervals, and updated calibration LUT uncertainty—rather than a slide-deck assertion.',
+        prompt: 'What concrete evidence is required to close an open critical design review (CDR) action item on phased-array beam-pointing drift across −20 °C to +50 °C outdoor operation?',
+        answer: 'Before-and-after calibrated chamber or far-field beacon measurements across the full specified temperature range, frequency band, and scan angles—reporting pointing bias, sidelobe growth, drift intervals, and updated calibration look-up table (LUT) uncertainty—rather than a slide-deck assertion.',
       },
     ],
     sources: [
@@ -1752,7 +1752,7 @@ const advanced = [
     id: 'echo-synthesis-monte-carlo',
     title: 'Coherent echo synthesis & rare-event Monte Carlo',
     summary: 'Simulate echoes from several reflectors and keep the simulated answer separate from the detector. Decide what repeated trials can establish about rare false alerts.',
-    intuition: 'Roll a die 20 times and see no six. Is the die broken, or were you unlucky? Seeing nothing is weak evidence until you have looked often enough. For an event that should happen once in a million, “often enough” is a very large number.',
+    intuition: 'Roll a die 10 times and see no six. Is the die broken, or were you unlucky? Seeing nothing is weak evidence until you have looked often enough. For an event that should happen once in a million, “often enough” is a very large number.',
     conceptFigures: {
       'Coherent baseband echo synthesis': 'synthesis-two-echoes',
       'Keep the simulator’s answer separate from the detector': 'synthesis-answer-key',
@@ -1819,7 +1819,7 @@ const advanced = [
       'Sensitivity elasticities and measurement investment': 'uncertainty-what-matters',
       'Layered credibility: replay, bench cables, and HIL': 'uncertainty-test-layers',
     },
-    labPrompt: 'The model puts the reflector near 300 m and the bench measures about 309 m. Raise Runs from 5 to 200. Both averages become steadier, but the 9 m between them stays. Then switch on Add the delay to the model. What closed the gap, more runs or better knowledge?',
+    labPrompt: 'With 5 runs the averages of the model and the bench are 7.5 m apart. Raise Runs to 200. The gap settles near 9 m and does not close. Then switch on Add the delay to the model. What closed the gap, more runs or better knowledge?',
     lab: 'uncertainty-discrepancy-hil',
     concepts: [
       {
@@ -1838,7 +1838,7 @@ const advanced = [
       {
         title: 'Layered credibility: replay, bench cables, and HIL',
         text: 'Different test setups contain different pieces of reality.\n\n' +
-          'A replay runs recorded I/Q samples through the software. The clutter is real, but the recording cannot react to new hardware. A bench test sends a known signal through a cable or delay line into the real receiver. It isolates errors of timing and level.\n\n' +
+          'A replay runs recorded I/Q samples through the software. The clutter is real, but the recording cannot react to new hardware. A bench test sends a known signal through a cable or delay line into the real receiver. It isolates errors of timing and level. It can also overload the first stage of the receiver, the low-noise amplifier (LNA), on purpose.\n\n' +
           'In a hardware-in-the-loop (HIL) test, a simulator feeds the real equipment and changes the scene as time goes on. That exercises real clocks, real overload and real deadlines, inside a shielded setup.\n\n' +
           'Only outdoor tests add the real site, the real antenna position and the weather. Name the conditions in which each result was obtained. The result holds for those.',
       },
@@ -1861,7 +1861,7 @@ const advanced = [
         answer: 'Measure and document the hardware delay across operating modes, then correct it as a calibration parameter. Keep the independent reference values intact.',
       },
       {
-        prompt: 'Why can neither pure software Monte Carlo nor recorded I/Q software replay alone validate how a newly selected LNA behaves when a tugboat passes 150 m from the antenna?',
+        prompt: 'Why can neither pure software Monte Carlo nor recorded I/Q software replay alone validate how a newly selected low-noise amplifier (LNA) behaves when a tugboat passes 150 m from the antenna?',
         answer: 'Software Monte Carlo uses idealized models and recorded archives come from older hardware; verifying analog compression, intermodulation, and limiter recovery on the new LNA requires calibrated bench RF injection or hardware-in-the-loop testing.',
       },
     ],
@@ -1893,13 +1893,13 @@ const advanced = [
       {
         title: 'Theoretical, simulated, and experimental tiers',
         text: 'Three kinds of work support three kinds of statement.\n\n' +
-          'A derivation shows what follows if its assumptions hold, for example that the noise in different samples is independent. A simulation shows how a model behaves with the clutter and noise that somebody programmed. An experiment shows what one real instrument did, at one site, on certain days.\n\n' +
+          'A derivation shows what follows if its assumptions hold, for example that the noise is additive white Gaussian noise (AWGN), which is independent from sample to sample. A simulation shows how a model behaves with the clutter and noise that somebody programmed. An experiment shows what one real instrument did, at one site, on certain days.\n\n' +
           'Each is valuable, and none can stand in for another. A curve from a simulation is not a guarantee for service at sea. Write the kind of evidence beside the result, so that a reader can see which questions are still open.',
       },
       {
         title: 'Baseline-first numerical reproduction',
-        text: 'To check a new method, first reproduce the old one. Program a simple, well-known baseline, such as a matched filter followed by a cell-averaging detector, and compare it with the textbook curve.\n\n' +
-          'Small choices cause real differences. One author smooths the pulses with a window before the Fourier transform and another does not. They may count noise differently, or use different numbers of cells around the one under test.\n\n' +
+        text: 'To check a new method, first reproduce the old one. Program a simple, well-known baseline, such as a matched filter followed by a detector with a cell-averaging constant false-alarm rate (CA-CFAR). Compare its receiver operating characteristic (ROC), a curve of echoes found against false alarms, with the textbook one.\n\n' +
+          'Small choices cause real differences. One author smooths the pulses with a window before the Fourier transform and another does not. They may count noise differently, for example by leaving out the equivalent noise bandwidth (ENBW) of the window, or use different numbers of cells around the one under test.\n\n' +
           'If the baseline disagrees and you cannot say why, that error may be larger than the improvement you want to judge. Save the settings, the seed and the figures, so that a colleague can repeat the comparison.',
       },
     ],
@@ -1913,11 +1913,11 @@ const advanced = [
         answer: 'The expected false-alarm count is 0.25. Even with zero observed, the approximate 95% upper bound is \\(3/25{,}000=1.2\\times10^{-4}\\), too high to validate the claimed operating point.',
       },
       {
-        prompt: 'Why can two authors implement "16-cell CA-CFAR after a 64-pulse FFT" on the same I/Q dataset and obtain noticeably different ROC curves?',
-        answer: 'Differences in slow-time windowing (rectangular vs. Hann ENBW), magnitude-versus-square-law power input to CFAR, number of guard cells around oversampled range peaks, edge-cell wrapping rules, or SNR reference definition shift both target sidelobes and threshold calibration.',
+        prompt: 'Why can two authors implement "16-cell CA-CFAR after a 64-pulse FFT" on the same I/Q dataset and obtain noticeably different receiver operating characteristic (ROC) curves?',
+        answer: 'Differences in slow-time windowing (rectangular vs. Hann equivalent noise bandwidth, ENBW), magnitude-versus-square-law power input to CFAR, number of guard cells around oversampled range peaks, edge-cell wrapping rules, or SNR reference definition shift both target sidelobes and threshold calibration.',
       },
       {
-        prompt: 'When your independent code matches a paper’s closed-form AWGN equation to 0.003 in \\(P_{D}\\) but falls 6 dB short on its sea-clutter figure because sea-clutter parameters were omitted, how do you summarize reproduction?',
+        prompt: 'When your independent code matches a paper’s closed-form equation for additive white Gaussian noise (AWGN) to 0.003 in \\(P_{D}\\) but falls 6 dB short on its sea-clutter figure because sea-clutter parameters were omitted, how do you summarize reproduction?',
         answer: 'Report verified reproduction of the analytical AWGN baseline (with seed, trial count, and max discrepancy), and mark the sea-clutter claim unverified/irreproducible pending missing distribution shape and correlation parameters—never tune clutter knobs until curves visually match.',
       },
     ],
@@ -1943,7 +1943,7 @@ const advanced = [
       {
         title: 'Paired scenes and single-component ablations',
         text: 'Some scenes are easier than others. If two methods run on different scenes, their difference mixes the method with the luck of the draw. So run both on the same scenes with the same random numbers, and look at the difference scene by scene. These are paired scenes.\n\n' +
-          'An ablation study changes one part at a time: only the filter, only the detector, only the tracker. Everything else stays fixed. If parts are likely to affect each other, plan a comparison that also tests them together.\n\n' +
+          'An ablation study changes one part at a time: only the filter, only the detector or its constant false-alarm rate (CFAR) threshold, only the tracker. Everything else stays fixed. If parts are likely to affect each other, plan a comparison that also tests them together.\n\n' +
           'Report the spread of the differences and not only their average. One large gain can hide several small losses.',
       },
       {
@@ -1954,7 +1954,7 @@ const advanced = [
       },
       {
         title: 'Traceable figure captions and professional ethics',
-        text: 'A reader should be able to judge a figure from its caption. State the quantity and its units, the scenes, whether the data was simulated or measured, the number of independent trials, the baseline and how the uncertainty was worked out.\n\n' +
+        text: 'A reader should be able to judge a figure from its caption. State the quantity and its units, the scenes, whether the data was simulated or measured, the number of independent trials, the baseline and how the uncertainty was worked out. A receiver operating characteristic (ROC) curve plots echoes found against false alarms, so its caption must also say what counts as one trial for each.\n\n' +
           'A figure can mislead even when every plotted value is correct. A cut axis, a missing baseline or a single chosen scene can make a result look more general than it is.\n\n' +
           'Keep what was measured apart from what you conclude. Remove personal details from recordings of real traffic. If the evidence is not enough, say so.',
       },
@@ -1973,7 +1973,7 @@ const advanced = [
         answer: 'Inspect positive-class recall \\((P_{D})\\) and false-alarm rate per scan via the full confusion matrix: a dummy classifier that predicts "background" 100% of the time achieves 99.80% cell accuracy while missing every single target \\((P_{D} = 0 \\%)\\).',
       },
       {
-        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. What rate definitions belong in the ROC caption?',
+        prompt: 'An engineering design review uses a detector receiver operating characteristic (ROC) figure to compare two pipelines. What rate definitions belong in the ROC caption?',
         answer: 'Define probability of detection and probability of false alarm at the reported operating point and say whether each is measured per cell or per scan.',
       },
       {

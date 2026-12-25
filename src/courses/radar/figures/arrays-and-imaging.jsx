@@ -1,6 +1,6 @@
 import React from 'react';
 import { arrayPower, groundClosing, lineArray, nulledResponse, rangeHistory, slantPosition, toDb, virtualPositions } from '../labs/applications/array-models.js';
-import { Area, Arrow, Block, c, Cells, Curve, Dial, Dots, Element, FigurePlot, Fronts, Guide, Label, Land, Line, Mark, Note, Plane, PlaneTop, radians, samples, Span, spread, tone } from './parts-b.jsx';
+import { Area, Arrow, Block, c, Curve, Dial, Dots, Element, FigurePlot, Fronts, Guide, ImageCells, imageGrey, Label, Land, Line, Mark, noEcho, Note, Plane, PlaneTop, radians, samples, Span, spread, tone } from './parts-b.jsx';
 
 const wave = (x, w, y, height, phase, cycles = 2) => 'M' + samples(t => y - height * Math.sin(2 * Math.PI * (cycles * t) + phase), 0, 1, 60).map(([t, v]) => `${(x + t * w).toFixed(1)} ${v.toFixed(1)}`).join('L');
 
@@ -24,8 +24,8 @@ function ShiftAndAdd() {
     {phases.map((phase, k) => <g key={k}><Mark x={12} y={48 + k * 30}>{k + 1}</Mark><Line d={wave(26, 144, 44 + k * 30, 10, phase)} color={tone.echo} width={2} /><Line d={wave(230, 144, 44 + k * 30, 10, 0)} color={tone.echo} width={2} /></g>)}
     <Arrow x1={180} y1={88} x2={220} y2={88} color={tone.sent} width={2.6} />
     <Line d="M20 156H176M224 156H380" width={1.4} />
-    <Line d="M26 200H170" color={tone.fault} width={3} /><Line d={wave(230, 144, 200, 36, 0)} color={tone.echo} width={3} />
-    <Mark x={98} y={186} color={tone.fault}>sum: nothing left</Mark><Mark x={302} y={256}>sum: four times one wave</Mark>
+    <Line d="M26 200H170" color={tone.fault} width={3} /><Line d={wave(230, 144, 200, 40, 0)} color={tone.echo} width={3} />
+    <Mark x={98} y={186} color={tone.fault}>sum: nothing left</Mark><Mark x={302} y={260}>sum: four times one wave</Mark>
   </>;
 }
 
@@ -52,7 +52,7 @@ function NullCost() {
   return <FigurePlot x={52} y={36} w={326} h={168} xDomain={[-45, 45]} yDomain={[-40, 0]} xTicks={[[-45, '−45°'], [-30, '−30°'], [-15, '−15°'], [0, '0°'], [15, '15°'], [30, '30°'], [45, '45°']]} yTicks={[[-40, '−40'], [-20, '−20'], [0, '0']]} xLabel="Direction" yLabel="Response (dB)">{(px, py) => <>
     <Curve points={samples(a => toDb(arrayPower(eight, a)), -45, 45, 240)} px={px} py={py} tone={tone.truth} dash="6 5" width={2} />
     <Curve points={samples(a => toDb(nulledResponse(eight, a, 6) ** 2), -45, 45, 360)} px={px} py={py} tone={tone.echo} width={2.8} />
-    <Guide d={`M${px(6)} ${py(0)}V${py(-40)}`} color={tone.fault} width={2} /><Mark x={px(6) + 6} y={py(-37)} anchor="start" color={tone.fault}>beacon</Mark></>}</FigurePlot>;
+    <Guide d={`M${px(6)} ${py(0)}V${py(-40)}`} color={tone.fault} width={2} /><Mark x={px(6) + 6} y={py(-2.6)} anchor="start" color={tone.fault}>beacon</Mark></>}</FigurePlot>;
 }
 
 function DwellBudget() {
@@ -76,7 +76,7 @@ function MovingGround() {
     })}
     <Mark x={214} y={40} anchor="start">ahead: +60 m/s</Mark><Mark x={322} y={76} anchor="start">+30 m/s</Mark><Note x={322} y={93} anchor="start">at 60°</Note>
     <Mark x={350} y={140}>0 m/s</Mark><Note x={342} y={174}>square to the side</Note><Mark x={214} y={226} anchor="start">behind: −60 m/s</Mark>
-    <Arrow x1={96} y1={178} x2={96} y2={128} color={tone.frame} width={2.6} /><Mark x={96} y={198}>aircraft flies</Mark><Mark x={96} y={215}>at 60 m/s</Mark>
+    <Arrow x1={96} y1={178} x2={96} y2={178 - 60 * 0.72} color={tone.frame} width={2.6} /><Mark x={96} y={198}>aircraft flies</Mark><Mark x={96} y={215}>at 60 m/s</Mark>
   </>;
 }
 
@@ -94,7 +94,7 @@ function MatchedViews() {
 function AngleSpeedRidge() {
   return <FigurePlot x={52} y={34} w={314} h={172} xDomain={[0, 180]} yDomain={[-75, 75]} xTicks={[[0, 'ahead'], [90, 'side'], [180, 'behind']]} yTicks={[[-60, '−60'], [0, '0'], [60, '60']]} xLabel="Look direction" yLabel="Closing speed (m/s)">{(px, py) => <>
     <Area points={[...samples(a => groundClosing(60, a) + 7, 0, 180), ...samples(a => groundClosing(60, a) - 7, 0, 180).reverse()]} px={px} py={py} base={0} tone={tone.clutter} opacity={0} />
-    <Curve points={samples(a => groundClosing(60, a), 0, 180)} px={px} py={py} tone={tone.clutter} width={13} /><Dots points={[[px(120), py(25)]]} r={6.5} />
+    <Curve points={samples(a => groundClosing(60, a), 4, 176)} px={px} py={py} tone={tone.clutter} width={13} /><Dots points={[[px(120), py(25)]]} r={6.5} />
     <Guide d={`M${px(65.4)} ${py(25)}H${px(114)}`} /><Mark x={px(120) + 13} y={py(25) + 5} anchor="start">a boat</Mark><Mark x={px(24)} y={py(4)} color={tone.clutter}>still ground</Mark></>}</FigurePlot>;
 }
 
@@ -135,7 +135,7 @@ function SyntheticAperture() {
   const px = u => 116 + u * 2.9; const point = [116, 210];
   return <>
     <Line d="M22 48H210" width={1.4} dash="5 4" />{[-30, -20, -10, 0, 10, 20, 30].map(u => <g key={u}><Guide d={`M${px(u)} 48L${point[0]} ${point[1]}`} color={tone.echo} width={1.2} dash="3 4" /><circle cx={px(u)} cy={48} r="4.5" fill={tone.sent} /></g>)}
-    <Plane x={px(30) - 2} y={24} s={0.8} /><circle cx={point[0]} cy={point[1]} r="6" fill={tone.echo} /><Mark x={116} y={234}>one point on the ground</Mark><Span x1={px(-30)} y1={66} x2={px(30)} y2={66} color={c.muted} /><Mark x={116} y={84}>60 m</Mark><Mark x={164} y={156} anchor="start">3 km</Mark>
+    <Plane x={px(30) - 2} y={24} s={0.8} /><circle cx={point[0]} cy={point[1]} r="6" fill={tone.echo} /><Mark x={116} y={234}>one point on the ground</Mark><Note x={116} y={252}>not to scale</Note><Span x1={px(-30)} y1={66} x2={px(30)} y2={66} color={c.muted} /><Mark x={116} y={84}>60 m</Mark><Mark x={164} y={156} anchor="start">3 km</Mark>
     <FigurePlot x={262} y={48} w={122} h={128} xDomain={[-30, 30]} yDomain={[0, 16]} xTicks={[[-30, '−30'], [0, '0'], [30, '30']]} yTicks={[0, 5, 10, 15]} xLabel="Place on path (m)" yLabel="Extra range (cm)">{(gx, gy) => <Curve points={samples(u => 100 * rangeHistory(3000, u), -30, 30)} px={gx} py={gy} tone={tone.echo} width={3} />}</FigurePlot>
   </>;
 }
@@ -156,11 +156,11 @@ function LayoverShadow() {
   const strip = ([x, h]) => 34 + slantPosition(x, h, i) * 1.45; const a = strip(A); const b = strip(B); const e = strip([shadowEnd, 0]); const start = strip([26, 0]); const end = strip([372, 0]);
   return <>
     <Land points={[[10, ground], [A[0], ground], [B[0], ground - B[1]], [C[0], ground], [390, ground]]} base={ground + 16} />
-    <path d={`M${B[0]} ${ground - B[1]}L${C[0]} ${ground}H${shadowEnd}Z`} fill={c.ink} fillOpacity=".45" /><Guide d={`M${B[0] - 44} ${ground - B[1] - 44 / Math.tan(radians(i))}L${shadowEnd} ${ground}`} color={tone.sent} width={2} /><Guide d={`M${A[0] - 112} ${ground - 112 / Math.tan(radians(i))}L${A[0]} ${ground}`} color={tone.sent} width={2} />
-    <Dots points={[[A[0], ground], [B[0], ground - B[1]]]} r={5} /><Mark x={B[0] + 12} y={ground - B[1] - 4} anchor="start">B, the top</Mark><Mark x={A[0] - 10} y={ground - 9} anchor="end">A</Mark><Mark x={shadowEnd + 8} y={ground - 10} anchor="start">hidden ground</Mark><Mark x={64} y={18} anchor="start" color={tone.sent}>radar beam</Mark>
+    <path d={`M${B[0]} ${ground - B[1]}L${C[0]} ${ground}H${shadowEnd}Z`} fill={noEcho} stroke={tone.frame} strokeWidth="1.6" /><Guide d={`M${B[0] - 44} ${ground - B[1] - 44 / Math.tan(radians(i))}L${shadowEnd} ${ground}`} color={tone.sent} width={2} /><Guide d={`M${A[0] - 112} ${ground - 112 / Math.tan(radians(i))}L${A[0]} ${ground}`} color={tone.sent} width={2} />
+    <Dots points={[[A[0], ground], [B[0], ground - B[1]]]} r={5} /><Mark x={B[0] + 12} y={ground - B[1] - 4} anchor="start">B, the top</Mark><Mark x={A[0] - 26} y={ground - 8} anchor="end">A</Mark><Mark x={shadowEnd + 8} y={ground - 10} anchor="start">hidden ground</Mark><Mark x={64} y={18} anchor="start" color={tone.sent}>radar beam</Mark>
     <Mark x={14} y={194} anchor="start">Order in the image: nearest first</Mark>
-    <rect x={start} y={206} width={b - start} height="28" fill={tone.echo} fillOpacity=".25" /><rect x={b} y={206} width={a - b} height="28" fill={tone.echo} fillOpacity=".75" /><rect x={a} y={206} width={e - a} height="28" fill={c.ink} fillOpacity=".55" /><rect x={e} y={206} width={end - e} height="28" fill={tone.echo} fillOpacity=".25" />
-    <Mark x={b} y={252}>B</Mark><Mark x={a} y={252}>A</Mark><Mark x={(a + e) / 2 + 12} y={252}>shadow</Mark>
+    {[[start, b, 0.5], [b, a, 1], [a, e, 0], [e, end, 0.5]].map(([from, to, strength]) => <rect key={from} x={from} y={206} width={to - from} height="28" fill={imageGrey(strength)} />)}<rect x={start} y={206} width={end - start} height="28" fill="none" stroke={tone.frame} strokeWidth="1.6" />
+    <Mark x={b} y={252}>B</Mark><Mark x={a} y={252}>A</Mark><Mark x={(a + e) / 2 + 12} y={252}>shadow</Mark><Note x={200} y={274}>dark = no echo, light = strong echo</Note>
   </>;
 }
 
@@ -168,12 +168,12 @@ function SpeckleLooks() {
   const draws = Array.from({ length: 8 }, (_, look) => spread(144, look + 3).map(u => -Math.log(Math.max(0.002, 1 - u))));
   const grid = values => Array.from({ length: 12 }, (_, j) => values.slice(j * 12, j * 12 + 12));
   const mean = draws[0].map((_, k) => draws.reduce((sum, look) => sum + look[k], 0) / 8);
-  return <>{[[22, draws[0], 'one look'], [214, mean, 'average of 8 looks']].map(([x, values, name]) => <g key={name}><rect x={x} y={14} width="164" height="164" fill={c.ink} fillOpacity=".75" /><Cells x={x + 1} y={15} w={13.5} rows={grid(values)} shade={v => v / 2.6} color={c.plot} /><rect x={x} y={14} width="164" height="164" fill="none" stroke={tone.frame} strokeWidth="1.8" /><Mark x={x + 82} y={198}>{name}</Mark></g>)}</>;
+  return <>{[[22, draws[0], 'one look'], [214, mean, 'average of 8 looks']].map(([x, values, name]) => <g key={name}><ImageCells x={x} y={14} w={164 / 12} rows={grid(values.map(v => v / 2.6))} /><Mark x={x + 82} y={198}>{name}</Mark></g>)}<Note x={200} y={220}>dark = no echo, light = strong echo</Note></>;
 }
 
 export default {
   'array-slanted-crest': [204, SlantedCrest],
-  'array-shift-and-add': [266, ShiftAndAdd],
+  'array-shift-and-add': [270, ShiftAndAdd],
   'array-channel-calibration': [228, ChannelCalibration],
   'dbf-many-beams': [300, ManyBeams],
   'dbf-null-cost': [252, NullCost],
@@ -184,9 +184,9 @@ export default {
   'mimo-virtual-apertures': [270, VirtualRow],
   'mimo-gap-pattern': [252, GapPattern],
   'multistatic-crossing': [208, MultistaticCrossing],
-  'sar-coherent-imaging': [246, SyntheticAperture],
+  'sar-coherent-imaging': [262, SyntheticAperture],
   'sar-two-resolutions': [218, TwoResolutions],
   'sar-path-error': [210, PathError],
-  'sar-layover-shadow': [262, LayoverShadow],
-  'sar-speckle-looks': [208, SpeckleLooks],
+  'sar-layover-shadow': [284, LayoverShadow],
+  'sar-speckle-looks': [230, SpeckleLooks],
 };

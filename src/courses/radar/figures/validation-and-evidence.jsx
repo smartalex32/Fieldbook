@@ -49,7 +49,7 @@ function PooledRate() {
 }
 
 function ThreeKinds() {
-  const pts = normalList(14, 5);
+  const draws = normalList(14, 5); const centred = list => list.map(v => v - list.reduce((sum, w) => sum + w, 0) / list.length); const pts = [...centred(draws.slice(0, 7)), ...centred(draws.slice(7))];
   const target = (x, shift, width) => <g><circle cx={x} cy={84} r="42" fill="none" stroke={c.grid} strokeWidth="1.6" /><circle cx={x} cy={84} r="21" fill="none" stroke={c.grid} strokeWidth="1.6" /><path d={`M${x - 6} 84H${x + 6}M${x} 78V90`} stroke={tone.truth} strokeWidth="2.4" />{pts.slice(0, 7).map((v, k) => <circle key={k} cx={x + shift + v * width} cy={84 + pts[k + 7] * width - shift * 0.4} r="3.6" fill={tone.echo} fillOpacity=".8" />)}</g>;
   return <>{target(70, 0, 15)}{target(200, 19, 5)}<g><path d="M302 58q28 -26 56 0v52q-28 22 -56 0Z" fill={tone.frame} fillOpacity=".12" stroke={tone.frame} strokeWidth="1.8" strokeDasharray="5 4" /><Label x={330} y={94} size={26} tone={tone.fault}>?</Label></g>
     {[[70, 'varies', 'repeat more'], [200, 'poorly known', 'measure the input'], [330, 'left out', 'compare with reality']].map(([x, a, b]) => <g key={a}><Mark x={x} y={24}>{a}</Mark><Note x={x} y={152}>{b}</Note></g>)}</>;
@@ -93,9 +93,9 @@ function OneChange() {
 }
 
 function EmptyGuess() {
-  const objects = [137, 388];
+  const objects = [388];
   return <>{Array.from({ length: 500 }, (_, k) => <rect key={k} x={14 + (k % 25) * 8.6} y={16 + Math.floor(k / 25) * 8.6} width="7.4" height="7.4" fill={objects.includes(k) ? tone.fault : tone.frame} fillOpacity={objects.includes(k) ? 1 : 0.22} />)}{objects.map(k => <circle key={k} cx={17.7 + (k % 25) * 8.6} cy={19.7 + Math.floor(k / 25) * 8.6} r="10" fill="none" stroke={tone.fault} strokeWidth="2" />)}
-    <Mark x={250} y={44} anchor="start">always says “empty”</Mark><Mark x={250} y={82} anchor="start">cells right</Mark><Mark x={390} y={82} anchor="end">498 of 500</Mark><Mark x={250} y={108} anchor="start">accuracy</Mark><Mark x={390} y={108} anchor="end">99.6%</Mark><Line d="M250 122H390" width={1.3} /><Mark x={250} y={146} anchor="start" color={tone.fault}>objects found</Mark><Mark x={390} y={146} anchor="end" color={tone.fault}>0 of 2</Mark></>;
+    <Mark x={250} y={44} anchor="start">always says “empty”</Mark><Mark x={250} y={82} anchor="start">cells right</Mark><Mark x={390} y={82} anchor="end">499 of 500</Mark><Mark x={250} y={108} anchor="start">accuracy</Mark><Mark x={390} y={108} anchor="end">99.8%</Mark><Line d="M250 122H390" width={1.3} /><Mark x={250} y={146} anchor="start" color={tone.fault}>objects found</Mark><Mark x={390} y={146} anchor="end" color={tone.fault}>0 of 1</Mark></>;
 }
 
 function HonestCaption() {

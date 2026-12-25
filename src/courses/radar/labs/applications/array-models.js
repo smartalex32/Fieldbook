@@ -86,6 +86,13 @@ export function strongestSidelobe(positions, weights) {
   return toDb(strongest, -60);
 }
 
+/** Width of the main beam between its half-power points, in degrees, for a centred array steered to broadside. */
+export function beamWidth(positions, weights) {
+  let angle = 0;
+  while (angle < 90 && arrayPower(positions, angle, 0, weights) > 0.5) angle += 0.05;
+  return 2 * angle;
+}
+
 /** What each channel adds, as [real, imaginary], for a wave from `angle` while the weights are blind to `blocked` (or to nothing when it is null). */
 export function channelSteps(positions, angle, blocked) {
   const cancel = blocked === null ? 0 : arraySum(positions, blocked)[0];

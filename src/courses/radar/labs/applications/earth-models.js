@@ -9,6 +9,25 @@ export const groundCell = (megahertz, incidence) => slantCell(megahertz) / Math.
 /** Length of a facing slope in the image compared with flat ground of the same map length. Negative: the top comes first. */
 export const slopeScale = (slope, incidence) => 1 - Math.tan(rad(slope)) / Math.tan(rad(incidence));
 
+/** Where the ray over the summit reaches flat ground, counted from the middle of the hill in half-widths. Shadow starts when the far slope is steeper than the view. */
+export const inShadow = (slope, incidence) => slope > 90 - incidence;
+export const shadowEnd = (slope, incidence) => Math.tan(rad(slope)) * Math.tan(rad(incidence));
+
+/** Phase in degrees against movement in cm along the line of sight, as unbroken pieces. It starts at 0 and jumps after each half turn. */
+export const cBandFringe = 2.8;
+export const fringePieces = turns => [[[0, 0], [cBandFringe / 2, 180]], ...Array.from({ length: turns - 1 }, (_, k) => [[(k + 0.5) * cBandFringe, -180], [(k + 1.5) * cBandFringe, 180]]), [[(turns - 0.5) * cBandFringe, -180], [turns * cBandFringe, 0]]];
+
+/** The same even field with one look, and as real averages of 4 by 4 of those pixels. */
+export function speckleField(columns = 16, rows = 12, block = 4) {
+  let seed = 1102; const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const one = Array.from({ length: rows }, () => Array.from({ length: columns }, () => -Math.log(1 - 0.9999 * random())));
+  const averaged = Array.from({ length: rows / block }, (_, j) => Array.from({ length: columns / block }, (_, i) => one.slice(j * block, (j + 1) * block).flatMap(row => row.slice(i * block, (i + 1) * block)).reduce((a, b) => a + b) / block ** 2));
+  return { one, averaged };
+}
+
+/** Half axes of the drawn curve of equal detour, and the distance of the two stations from its middle. */
+export const equalDetour = { a: 158, b: 78, focus: Math.sqrt(158 ** 2 - 78 ** 2) };
+
 function erf(x) {
   const t = 1 / (1 + 0.3275911 * Math.abs(x));
   const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);

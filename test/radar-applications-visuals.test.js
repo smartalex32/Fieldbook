@@ -3,15 +3,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { curriculum } from '../src/courses/radar/content/curriculum.js';
 import {
-  arrayPower, arraySum, channelSteps, crossResolution, groundClosing, lineArray, nulledResponse, nullKeeps,
+  arrayPower, arraySum, beamWidth, channelSteps, crossResolution, groundClosing, lineArray, nulledResponse, nullKeeps,
   rangeHistory, sarResponse, slantPosition, slantResolution, strongestSidelobe, toDb, twoWayPhase, virtualPositions,
 } from '../src/courses/radar/labs/applications/array-models.js';
-import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
+import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, scanReport, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
 import { alertEvidence, claimReadings, mapPeak, modelAgainstBench, pooled, reviewChecks, wilson } from '../src/courses/radar/labs/applications/evidence-models.js';
-import { depthFrom, detour, fringeProfile, groundCell, groundTime, seaShift, slopeScale, spotOnAsteroid } from '../src/courses/radar/labs/applications/earth-models.js';
+import { cBandFringe, depthFrom, detour, equalDetour, fringePieces, fringeProfile, groundCell, groundTime, inShadow, seaShift, shadowEnd, slopeScale, speckleField, spotOnAsteroid } from '../src/courses/radar/labs/applications/earth-models.js';
 import { comparison, possibleRange } from '../src/courses/radar/labs/applications/record-models.js';
-import { averagePower, beatKhz, burstCentre, channelPhases, closestApproach, hiddenHeight, horizonKm, powerDensity, roundTripPhase, seenAngle, slotLimit, slotPhase, trafficTrack } from '../src/courses/radar/labs/applications/traffic-models.js';
-import { clearRangeKm, currentErrors, echoFade, nyquist, rainAloft, rainFrom, soundSpeed, soundTemperature, tiltedReading, windFromTilted, wrapSpeed } from '../src/courses/radar/labs/applications/weather-models.js';
+import { averagePower, beatKhz, burstCentre, channelPhases, chestPhases, closestApproach, hiddenHeight, horizonKm, phaseJumps, powerDensity, reportScene, roundTripPhase, seenAngle, seenAngles, slotLimit, slotPhase, stepCovered, tankEcho, trafficTrack, twoShips } from '../src/courses/radar/labs/applications/traffic-models.js';
+import { clearRangeKm, currentErrors, echoFade, groundDrop, nyquist, rainAloft, rainFrom, sideView, soundSpeed, soundTemperature, stormAt, stormCells, stormCore, tiltedReading, windFromTilted, wrapSpeed } from '../src/courses/radar/labs/applications/weather-models.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const root = new URL('../src/courses/radar/', import.meta.url);
@@ -222,4 +222,78 @@ test('the record models give the numbers named in the lessons', () => {
   const later = possibleRange(12, 'historian'); assert.deepEqual([later.low, later.high], [37, 62]);
   near(comparison('first', 0).mean, 4); near(comparison('first', 4).mean, 0); near(comparison('later', 4).mean, 0.5);
   near(comparison('later', 4).scatter, comparison('later', 0).scatter);
+});
+
+test('Readouts follow the state at the edges of each lab', () => {
+  assert.equal(scanReport({ valid: 0, time: 4 }), 'no valid data');
+  assert.equal(scanReport({ valid: 4, time: 6 }), 'requirement not met: 4 of 6 looks');
+  assert.equal(scanReport({ valid: 6, time: 6 }), 'complete, but late');
+  assert.equal(scanReport({ valid: 6, time: 5 }), 'full quality');
+  const { limit } = mapPeak({ rangeKm: 12, speed: 0 });
+  assert.equal(mapPeak({ rangeKm: 12, speed: limit }).wraps, true);
+  assert.equal(mapPeak({ rangeKm: 12, speed: -limit }).wraps, false);
+  assert.ok(beamWidth(lineArray(16)) < 0.55 * beamWidth(lineArray(8)));
+});
+
+test('The echo map reports the strongest shower only while it is inside the clear range', () => {
+  const strongest = km => Math.max(...stormCells(km).map(cell => cell.dbz));
+  near(strongest(150), stormCore.dbz, 0.01);
+  near(stormAt(stormCore.km, stormCore.bearing), stormCore.dbz, 1e-9);
+  assert.ok(strongest(clearRangeKm(2000)) < stormCore.dbz - 3);
+  assert.ok(stormCells(75).every(cell => cell.to <= 75));
+  for (const bearing of [30, 60, 200, 250]) near(stormAt(40, bearing), 22, 1e-9);
+});
+
+test('A straight beam over the curved ground keeps one scale for heights and drop', () => {
+  near(groundDrop(200), 2.35, 0.02);
+  const beam = km => km * Math.tan(0.5 * Math.PI / 180);
+  const y = [0, 100, 200].map(km => sideView(km, groundDrop(km) + beam(km)));
+  near(y[0] - y[1], y[1] - y[2], 1e-9);
+});
+
+test('A covered step sends no echo and a two-way tie shows both directions', () => {
+  assert.equal(stepCovered(5.5), false);
+  assert.equal(stepCovered(8), true);
+  near(tankEcho(4, 8, 4), 0, 1e-6);
+  near(tankEcho(4, 5, 4), 0.5, 1e-3);
+  assert.equal(seenAngles(channelPhases({ velocity: 5, slot: 50, corrected: false })).length, 1);
+  assert.equal(seenAngles(channelPhases({ velocity: 1, slot: 10, corrected: false })).length, 1);
+  const tie = seenAngles(channelPhases({ velocity: 2 * slotLimit(50), slot: 50, corrected: false }));
+  assert.equal(tie.length, 2);
+  near(tie[0], -tie[1]);
+});
+
+test('Phase jumps are counted from the reported samples', () => {
+  assert.equal(phaseJumps(chestPhases(2.5, 10)), 0);
+  assert.equal(phaseJumps(chestPhases(2.5, 5)), 6);
+  assert.ok(Math.max(...chestPhases(2.5, 10)) <= 180);
+});
+
+test('Drawings of arrival order and relative motion agree with their geometry', () => {
+  const [x, y] = reportScene.aircraft;
+  const lengths = reportScene.stations.map(([u, v]) => Math.hypot(u - x, v - y));
+  assert.deepEqual(lengths, [...lengths].sort((a, b) => a - b));
+  assert.deepEqual(twoShips.other.map((v, k) => v - twoShips.own[k]), [-60, 60]);
+});
+
+test('Hill shadow, fringes, speckle and equal detours follow the formulas in the lessons', () => {
+  assert.equal(inShadow(20, 60), false);
+  assert.equal(inShadow(50, 60), true);
+  near(shadowEnd(50, 60), 2.064, 0.001);
+  near(shadowEnd(30, 60), 1, 1e-9);
+  const pieces = fringePieces(3);
+  assert.equal(pieces.length, 4);
+  near(pieces.at(-1).at(-1)[0], 3 * cBandFringe);
+  for (const [[from, low], [to, high]] of pieces) near((high - low) / (to - from), 360 / cBandFringe, 1e-6);
+  const { one, averaged } = speckleField();
+  const mean = list => list.reduce((a, b) => a + b) / list.length;
+  const scatter = list => Math.sqrt(mean(list.map(v => (v - mean(list)) ** 2))) / mean(list);
+  near(averaged[0][0], mean(one.slice(0, 4).flatMap(row => row.slice(0, 4))), 1e-9);
+  near(mean(averaged.flat()), mean(one.flat()), 1e-9);
+  assert.ok(Math.abs(scatter(one.flat()) - 1) < 0.05 && Math.abs(scatter(averaged.flat()) - 0.25) < 0.02);
+  const { a, b, focus } = equalDetour;
+  for (const turn of [0.4, 1.1, 2.3]) {
+    const [x, y] = [a * Math.cos(turn), b * Math.sin(turn)];
+    near(Math.hypot(x - focus, y) + Math.hypot(x + focus, y), 2 * a, 1e-9);
+  }
 });

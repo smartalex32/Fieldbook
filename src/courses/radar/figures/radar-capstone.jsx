@@ -42,7 +42,7 @@ function TimeStamp() {
 }
 
 function SixGates() {
-  const gates = [['echoes found', 'at least 90%', '93%'], ['false alarms', 'at most 10', '2'], ['position error', 'at most 15 m', '11.8 m'], ['speed error', 'at most 2 m/s', '1.2 m/s'], ['display age', 'at most 100 ms', '92 ms'], ['coverage', 'at least 95%', '92%']];
+  const gates = [['echoes found', 'at least 90%', '93%'], ['false alarms', 'at most 10 in 100,000', '2'], ['position error', 'at most 15 m', '11.8 m'], ['speed error', 'at most 2 m/s', '1.2 m/s'], ['display age', 'at most 100 ms', '92 ms'], ['coverage', 'at least 95%', '92%']];
   return <>{gates.map(([name, limit, value], k) => { const y = 34 + k * 27; const good = k < 5; return <g key={name}>{!good && <rect x="8" y={y - 17} width="384" height="25" rx="4" fill={tone.fault} fillOpacity=".14" />}<Mark x={16} y={y} anchor="start">{name}</Mark><Note x={136} y={y} anchor="start">{limit}</Note><Mark x={320} y={y} anchor="end">{value}</Mark>{good ? <Tick x={358} y={y - 4} tone={tone.echo} size={7} /> : <Cross x={358} y={y - 4} size={6} />}</g>; })}<Line d="M8 184H392" width={1.4} /><Mark x={16} y={206} anchor="start">decision</Mark><Mark x={320} y={206} anchor="end" color={tone.fault}>Hold</Mark></>;
 }
 

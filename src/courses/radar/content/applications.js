@@ -18,7 +18,7 @@ export const applications = [
       'Radar, lidar and sonar': 'landscape-three-sensors',
       'Measurement discipline': 'landscape-measured-or-inferred',
     },
-    labPrompt: 'Start at 20 km and move out to 40 km. The echo of the aircraft falls by 12 dB, but the echo of the rain falls by only 6 dB. Look at the beam to see why: at twice the distance it holds four times as much rain. Then make the shower only 1 km wide and go to 150 km. The beam is now wider than the rain, and its echo fades as quickly as the aircraft’s.',
+    labPrompt: 'Start at 20 km and move out to 40 km. The echo of the aircraft falls by 12 dB, but the echo of the rain falls by only 6 dB. The beam is twice as high there, and also twice as wide into the page, so it holds four times as much rain. Then make the shower only 1 km wide and go to 150 km. The beam is now wider than the rain, and its echo fades as quickly as the aircraft’s.',
     concepts: [
       {
         title: "One principle, many measurements",
@@ -93,7 +93,7 @@ export const applications = [
       'Beam height and scan strategy': 'weather-beam-height',
       'Weather-specific clutter': 'weather-false-rain',
     },
-    labPrompt: 'The wind blows from the west at 20 m/s. Follow the curve around the compass: closing in the west, zero in the north and south, going away in the east. Raise the wind to 40 m/s. Part of the curve now jumps to the wrong sign, because the radar can only show up to 26.8 m/s. Raise the pulse rate until the jump disappears, and read what happens to the greatest range.',
+    labPrompt: 'The wind blows from the west at 20 m/s. Follow the curve around the compass: closing in the west, zero in the north and south, going away in the east. Raise the wind to 40 m/s. Part of the curve now jumps to the wrong sign, because the radar can only show up to 26.8 m/s. Raise the pulse rate until the jump disappears, and read what happens to the greatest range. Then show Reflectivity on the map. A strong shower stands out in the north-west, but the speed map shows nothing special there. How strong the rain is and how fast it moves are two separate facts.',
     concepts: [
       {
         title: "Reflectivity factor Z and dBZ",
@@ -261,7 +261,7 @@ export const applications = [
         text:
           'A synthetic aperture radar (SAR) gets its detail in two different ways.\n\n' +
           'Across the flight path, detail comes from the bandwidth. Along the slanted view it is \\(\\Delta R_s = \\frac{c}{2B}\\), with the speed of light \\(c\\) and the bandwidth \\(B\\). On flat ground a cell covers more, \\(\\Delta R_g = \\frac{\\Delta R_s}{\\sin\\theta_i}\\). Here \\(\\theta_i\\) is the incidence angle, measured from the vertical.\n\n' +
-          'Along the flight path, detail comes from joining many echoes. For a steady strip image it is about \\(L/2\\), where \\(L\\) is the length of the real antenna. The distance does not matter, because a place farther away also stays in the beam for longer.\n\n' +
+          'Along the flight path, detail comes from joining many echoes. For a steady strip image it is about \\(L/2\\), where \\(L\\) is the length of the real antenna. The finest detail in this direction is called the azimuth resolution. The strip image is called strip-map or stripmap. The distance does not matter, because a place farther away also stays in the beam for longer.\n\n' +
           'The pixels of a product may be smaller than either value. Smaller pixels do not add detail.',
       },
       {
@@ -282,14 +282,14 @@ export const applications = [
         title: "Wavelength and polarization tell different stories",
         text:
           'Short waves stop at small things. X band, about 3 cm, sees mostly the top of a forest. C band, about 5.6 cm, is widely used for sea ice, floods and fields, for example by Sentinel-1. L band, about 24 cm, reaches through leaves to branches and trunks. The NISAR mission uses it.\n\n' +
-          'Open water looks dark, so a flood stands out from dry land. A flooded forest can look very bright. The wave bounces from the water to a trunk and straight back, which is called double bounce.\n\n' +
+          'Smooth open water reflects specularly, which means away like a mirror. It looks dark, so a flood stands out from dry land. A flooded forest can look very bright. The water and a trunk stand at a right angle and form a corner, called a dihedral. The wave bounces from one to the other and straight back, which is called double bounce.\n\n' +
           'Branches also turn the polarization of the wave. A channel that receives the crossed polarization therefore shows plants well. No single channel identifies a surface with certainty.',
       },
       {
         title: "Interferometry (InSAR)",
         text:
           'Two images taken from almost the same orbit can be compared by phase. If the ground has moved towards or away from the radar, the phase changes. A full turn of \\(2\\pi\\), called a fringe, stands for a movement of \\(\\lambda/2\\). At C band that is 2.8 cm.\n\n' +
-          'The method is called SAR interferometry, or InSAR. It measures only the movement along the line of sight.\n\n' +
+          'The picture of these phase differences is an interferogram. The method is called SAR interferometry, or InSAR. It measures only the movement along the line of sight.\n\n' +
           'Other things change the phase as well: water vapour in the air, errors in the orbit, plants that grew and snow that fell. Where the surface has changed too much, the phases cannot be compared at all. Metal corner reflectors at known places help to check the position and the brightness.',
       },
     ],
@@ -350,14 +350,14 @@ export const applications = [
       {
         title: "Height from time",
         text:
-          'An altimeter looks straight down and measures the time \\(t\\) until the echo returns. The range is \\(R = \\frac{c \\cdot t}{2}\\). The height of the sea is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\). Here \\(H\\) is the height of the satellite, known from its orbit, and \\(\\Delta R_{\\mathrm{corr}}\\) stands for all corrections of the range together.\n\n' +
+          'An altimeter looks straight down and measures the time \\(t\\) until the echo returns. The range is \\(R = \\frac{c \\cdot t}{2}\\). The height of the sea is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\). Here \\(H\\) is the height of the satellite, known from its orbit, and \\(\\Delta R_{\\mathrm{corr}}\\) stands for all corrections of the range together. The corrected range is \\(R + \\Delta R_{\\mathrm{corr}}\\). If the air makes the range 2.3 m too long, \\(\\Delta R_{\\mathrm{corr}}\\) is −2.3 m, and the sea comes out 2.3 m higher.\n\n' +
           'An error of 1 cm in range is only 67 picoseconds of travel time. A picosecond is a millionth of a microsecond.\n\n' +
           'An exact time is not enough. If the height of the orbit is wrong by 1 cm, the sea level is wrong by 1 cm too.',
       },
       {
         title: "Correct for changes along the path and at the surface",
         text:
-          'The wave travels a little slower through the atmosphere, so the range seems too long. In the ionosphere, the electrically charged upper layer, this delay depends on the frequency. It falls roughly as \\(1/f^2\\). Altimeters therefore use two frequencies and work the delay out from the difference.\n\n' +
+          'The wave travels a little slower through the atmosphere, so the range seems too long. In the ionosphere, the electrically charged upper layer, this delay depends on the frequency. Such a delay is called dispersive. It falls roughly as \\(1/f^2\\). Altimeters therefore use two frequencies and work the delay out from the difference.\n\n' +
           'The delay of dry air is calculated from the air pressure. For water vapour, an extra instrument on board measures how much there is.\n\n' +
           'The sea itself also needs care. Troughs reflect a little better than crests, so the average echo comes from slightly too low. Tides and air pressure move the water. Keep the sign, the unit and the time of every correction. A forgotten one can look like a trend.',
       },
@@ -365,7 +365,7 @@ export const applications = [
         title: "Reading the returned waveform",
         text:
           'The pulse first touches the sea in one spot and then spreads into a growing disc. The echo therefore climbs, and this climb is called the leading edge.\n\n' +
-          'The middle of the edge gives the range. Its slope gives the height of the waves, because crests answer early and troughs late. The strength of the echo, written \\(\\sigma^0\\), is related to the wind.\n\n' +
+          'The middle of the edge gives the range. Its slope gives the height of the waves, because crests answer early and troughs late. The value is reported as significant wave height, which is roughly what a sailor would call the height of the waves. The strength of the echo, written \\(\\sigma^0\\), is related to the wind.\n\n' +
           'Newer altimeters also use the Doppler shift along the flight path. They look at narrower strips, which helps near coasts and between ice floes. Where land and water share the footprint, the usual reading can fail.',
       },
       {
@@ -592,7 +592,7 @@ export const applications = [
       {
         title: "Displays and plotting",
         text:
-          'The plan position indicator (PPI) is a map with the own ship in the middle. The radar can follow other ships and calculate how close they will come and when. The next lessons work this out.\n\n' +
+          'The plan position indicator (PPI) is a map with the own ship in the middle. The radar can follow other ships and calculate how close they will come and when. The smallest distance is called the closest point of approach (CPA). A CPA near zero means the two ships are heading for a collision. The next lessons work this out.\n\n' +
           'A relative display shows motion as seen from the own ship. A ship on the same course at the same speed stands still on it, although both are moving. Buoys, which are at rest, move across it.\n\n' +
           'Check which kind of display is switched on before you compare it with a chart. Radar over an electronic chart helps, and it does not replace looking out of the window.',
       },
@@ -616,7 +616,7 @@ export const applications = [
       {
         prompt: "A target's bearing stays constant while its range decreases. What does that indicate?",
         answer:
-          "A risk of collision: the target is on a collision course (CPA near zero). Take early, substantial avoiding action according to the collision regulations.",
+          "A risk of collision: the target is on a collision course (closest point of approach, CPA, near zero). Take early, substantial avoiding action according to the collision regulations.",
       },
     ],
     lab: "marine-navigation-radar",

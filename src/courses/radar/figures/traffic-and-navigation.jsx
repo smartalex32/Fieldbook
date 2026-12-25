@@ -1,5 +1,5 @@
 import React from 'react';
-import { channelPhases } from '../labs/applications/traffic-models.js';
+import { channelPhases, reportScene, twoShips } from '../labs/applications/traffic-models.js';
 import { AngleArc, Arrow, Block, c, Car, CarTop, Card, Cloud, Curve, Dial, Dish, Dots, Element, FigurePlot, Guide, Land, Line, Mark, Note, Person, Plane, radians, samples, Satellite, Ship, ShipTop, Span, spread, tone } from './parts-b.jsx';
 
 const path = points => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
@@ -29,13 +29,13 @@ function QuestionReply() {
 }
 
 function OverlappingReplies() {
-  return <><Mark x={14} y={22} anchor="start">everybody answers</Mark><Block x={70} y={34} w={150} color={tone.truth} text="aircraft A" /><Block x={172} y={68} w={150} color={tone.echo} text="aircraft B" /><rect x={172} y={30} width="48" height="68" fill={tone.fault} fillOpacity=".2" stroke={tone.fault} strokeWidth="1.8" strokeDasharray="4 3" /><Mark x={236} y={52} anchor="start" color={tone.fault}>unreadable here</Mark>
+  return <><Mark x={14} y={22} anchor="start">everybody answers</Mark><Block x={70} y={34} w={150} color={tone.truth} /><Block x={172} y={68} w={150} color={tone.echo} /><rect x={172} y={30} width="48" height="68" fill={tone.fault} fillOpacity=".2" stroke={tone.fault} strokeWidth="1.8" strokeDasharray="4 3" /><Mark x={121} y={52}>aircraft A</Mark><Mark x={271} y={86}>aircraft B</Mark><Mark x={236} y={52} anchor="start" color={tone.fault}>unreadable here</Mark>
     <Mark x={14} y={126} anchor="start">called one at a time</Mark><Block x={20} y={138} w={44} color={tone.sent} text="A?" /><Block x={70} y={138} w={112} color={tone.truth} text="aircraft A" /><Block x={204} y={138} w={44} color={tone.sent} text="B?" /><Block x={254} y={138} w={112} color={tone.echo} text="aircraft B" /><Mark x={200} y={186}>Time</Mark></>;
 }
 
 function OwnReport() {
-  const stations = [[40, 176], [196, 184], [350, 170]];
-  return <><Satellite x={60} y={24} s={0.7} /><Satellite x={340} y={24} s={0.7} /><Plane x={200} y={76} s={1.1} /><Guide d="M80 32L168 66M320 32L230 66" color={tone.truth} width={1.8} /><Mark x={200} y={24} color={tone.truth}>finds its position</Mark>{stations.map(([x, y], k) => <g key={k}><Arrow x1={200 + (x - 200) * 0.17} y1={76 + (y - 100) * 0.17} x2={x + (200 - x) * 0.05} y2={y - 26} color={tone.echo} width={2.4} /><Element x={x} y={y} /></g>)}<Mark x={84} y={118} anchor="end">2nd</Mark><Mark x={208} y={136} anchor="start">1st</Mark><Mark x={312} y={118} anchor="start">3rd</Mark><Note x={200} y={206}>three stations, three arrival times</Note></>;
+  const { stations } = reportScene;
+  return <><Satellite x={60} y={24} s={0.7} /><Satellite x={340} y={24} s={0.7} /><Plane x={200} y={76} s={1.1} /><Guide d="M80 32L168 66M320 32L230 66" color={tone.truth} width={1.8} /><Mark x={200} y={24} color={tone.truth}>finds its position</Mark>{stations.map(([x, y], k) => <g key={k}><Arrow x1={200 + (x - 200) * 0.17} y1={76 + (y - 100) * 0.17} x2={x + (200 - x) * 0.05} y2={y - 26} color={tone.echo} width={2.4} /><Element x={x} y={y} /></g>)}<Mark x={124} y={124} anchor="end">2nd</Mark><Mark x={208} y={136} anchor="start">1st</Mark><Mark x={312} y={118} anchor="start">3rd</Mark><Note x={200} y={206}>three stations, three arrival times</Note></>;
 }
 
 function FusedTrack() {
@@ -45,8 +45,8 @@ function FusedTrack() {
 }
 
 function TwoBands() {
-  const beam = (x, deg, name, width, drops) => { const half = deg * 2; const p = a => [x + 196 * Math.sin(radians(a)), 190 - 150 * Math.cos(radians(a))]; return <g><path d={`M${x} 190L${p(-half)}L${p(half)}Z`} fill={tone.sent} fillOpacity=".25" stroke={tone.sent} strokeWidth="1.8" /><Mark x={x} y={22}>{name}</Mark><ShipTop x={x - 9} y={62} s={0.55} color={tone.echo} /><ShipTop x={x + 9} y={62} s={0.55} color={tone.echo} /><Mark x={x} y={212}>{width}</Mark><Note x={x} y={230}>{drops}</Note></g>; };
-  return <>{beam(100, 0.9, 'X band, 3 cm', '0.9° wide', 'two ships apart')}{beam(300, 2.9, 'S band, 10 cm', '2.9° wide', 'better in rain')}</>;
+  const beam = (x, deg, name, width, drops, looks) => { const half = deg * 2; const p = a => [x + 160 * Math.sin(radians(a)), 190 - 160 * Math.cos(radians(a))]; return <g>{looks.map((look, k) => <path key={look} d={`M${x} 190L${p(look - half)}L${p(look + half)}Z`} fill={tone.sent} fillOpacity={k ? 0.08 : 0.25} stroke={tone.sent} strokeWidth="1.8" strokeDasharray={k ? '5 4' : undefined} />)}<Mark x={x} y={22}>{name}</Mark><ShipTop x={x - 8} y={62} s={0.5} color={tone.echo} /><ShipTop x={x + 8} y={62} s={0.5} color={tone.echo} /><Mark x={x} y={212}>{width}</Mark><Note x={x} y={230}>{drops}</Note></g>; };
+  return <>{beam(100, 0.9, 'X band, 3 cm', '0.9° wide', 'two looks, one ship each', [-3.6, 3.6])}{beam(300, 2.9, 'S band, 10 cm', '2.9° wide', 'one look, both ships', [0])}</>;
 }
 
 const seaY = x => 92 + ((x - 40) / 330) ** 2 * 86;
@@ -62,8 +62,8 @@ function NearGain() {
 }
 
 function TwoPictures() {
-  const scope = (x, title, own, other, buoy) => <g><Mark x={x} y={20}>{title}</Mark><circle cx={x} cy={112} r="78" fill={c.plot} stroke={tone.frame} strokeWidth="1.8" /><circle cx={x} cy={112} r="39" fill="none" stroke={c.grid} /><ShipTop x={x} y={122} s={0.85} />{own && <Arrow x1={x} y1={100} x2={x} y2={62} color={c.ink} width={2.6} />}<ShipTop x={x + 42} y={98} s={0.7} color={tone.echo} />{other && <Arrow x1={x + 42} y1={82} x2={x + 42} y2={48} color={tone.echo} width={2.6} />}<circle cx={x - 40} cy={102} r="5" fill={tone.truth} />{buoy && <Arrow x1={x - 40} y1={110} x2={x - 40} y2={144} color={tone.truth} width={2.6} />}</g>;
-  return <>{scope(100, 'over the sea', true, true, false)}{scope(300, 'from the own ship', false, false, true)}<Mark x={132} y={214} anchor="end">other ship</Mark><circle cx={144} cy={209} r="5" fill={tone.echo} /><Mark x={258} y={214} anchor="end">buoy</Mark><circle cx={270} cy={209} r="5" fill={tone.truth} /></>;
+  const scope = (x, title, own, other, buoy) => <g><Mark x={x} y={20}>{title}</Mark><circle cx={x} cy={112} r="78" fill={c.plot} stroke={tone.frame} strokeWidth="1.8" /><circle cx={x} cy={112} r="39" fill="none" stroke={c.grid} /><ShipTop x={x} y={122} s={0.85} />{own && <Arrow x1={x} y1={100} x2={x} y2={66} color={c.ink} width={2.6} />}<ShipTop x={x + 42} y={98} s={0.7} color={tone.echo} />{other && <Arrow x1={x + 42} y1={82} x2={x + 42} y2={48} color={tone.echo} width={2.6} />}<circle cx={x - 40} cy={102} r="5" fill={tone.truth} />{buoy && <Arrow x1={x - 40} y1={110} x2={x - 40} y2={144} color={tone.truth} width={2.6} />}</g>;
+  return <>{scope(100, 'over the sea', true, true, false)}{scope(300, 'from the own ship', false, false, true)}<Mark x={132} y={214} anchor="end">other ship</Mark><ShipTop x={144} y={210} s={0.5} color={tone.echo} /><Mark x={258} y={214} anchor="end">buoy</Mark><circle cx={270} cy={209} r="5" fill={tone.truth} /></>;
 }
 
 function Beacons() {
@@ -113,7 +113,7 @@ function Spreading() {
 }
 
 function Downburst() {
-  const down = [-14, 0, 14]; return <><Cloud x={210} y={42} s={1.5} drops={0} />{down.map(d => <Arrow key={d} x1={210 + d} y1={66} x2={210 + d} y2={112} color={tone.truth} width={3} />)}<Line d="M10 176H392" width={1.8} /><Arrow x1={190} y1={148} x2={112} y2={148} color={tone.echo} width={4} head={10} /><Arrow x1={230} y1={148} x2={308} y2={148} color={tone.fault} width={4} head={10} /><Dish x={26} y={176} s={0.85} /><Guide d="M40 146H100" color={tone.sent} width={2} /><Mark x={144} y={134}>closing</Mark><Mark x={272} y={134}>going away</Mark><Plane x={360} y={104} s={0.8} /><Arrow x1={334} y1={106} x2={306} y2={112} color={tone.frame} width={2} /><Mark x={206} y={200}>the wind changes over a few kilometres</Mark></>;
+  const down = [-14, 0, 14]; return <><Cloud x={210} y={42} s={1.5} drops={0} />{down.map(d => <Arrow key={d} x1={210 + d} y1={66} x2={210 + d} y2={112} color={tone.truth} width={3} />)}<Line d="M10 176H392" width={1.8} /><Arrow x1={190} y1={148} x2={112} y2={148} color={tone.echo} width={4} head={10} /><Arrow x1={230} y1={148} x2={308} y2={148} color={tone.fault} width={4} head={10} /><Dish x={26} y={176} s={0.85} /><Guide d="M40 146H100" color={tone.sent} width={2} /><Mark x={144} y={134}>closing</Mark><Mark x={272} y={134}>going away</Mark><g transform="translate(720 0) scale(-1 1)"><Plane x={360} y={104} s={0.8} /></g><Arrow x1={334} y1={106} x2={306} y2={112} color={tone.frame} width={2} /><Mark x={206} y={200}>the wind changes over a few kilometres</Mark></>;
 }
 
 function TwoReports() {
@@ -126,18 +126,21 @@ function Birds() {
 }
 
 function TakeAway() {
-  const a = [60, 170]; return <><Arrow x1={a[0]} y1={a[1]} x2={60} y2={50} color={c.ink} width={3} /><ShipTop x={60} y={186} s={0.8} /><Mark x={72} y={104} anchor="start">own ship</Mark><Arrow x1={208} y1={170} x2={148} y2={110} color={tone.echo} width={3} /><ShipTop x={214} y={176} s={0.8} heading={-45} color={tone.echo} /><Mark x={196} y={128} anchor="start">other ship</Mark>
-    <Mark x={330} y={28}>as seen from</Mark><Mark x={330} y={45}>the own ship</Mark><Arrow x1={360} y1={62} x2={300} y2={122} color={tone.truth} width={3.6} /><ShipTop x={366} y={66} s={0.7} heading={-45} color={tone.echo} /><ShipTop x={286} y={176} s={0.8} /><Mark x={318} y={140} anchor="start" color={tone.truth}>relative</Mark></>;
+  const { offset, own, other } = twoShips; const relative = other.map((v, k) => v - own[k]);
+  const arrow = ([x, y], [dx, dy], color, width) => { const gap = 12 / Math.hypot(dx, dy); return <Arrow x1={x + dx * gap} y1={y + dy * gap} x2={x + dx} y2={y + dy} color={color} width={width} />; };
+  const [left, right] = [[44, 184], [256, 184]]; const beside = ([x, y]) => [x + offset[0], y + offset[1]]; const [there, here] = [beside(left), beside(right)];
+  return <>{arrow(left, own, c.ink, 3)}<ShipTop x={left[0]} y={left[1]} s={0.8} /><Mark x={left[0] + 14} y={left[1] + 8} anchor="start">own ship</Mark>{arrow(there, other, tone.echo, 3)}<ShipTop x={there[0]} y={there[1]} s={0.8} heading={-45} color={tone.echo} /><Mark x={there[0]} y={there[1] + 30}>other ship</Mark>
+    <Mark x={310} y={28}>as seen from</Mark><Mark x={310} y={45}>the own ship</Mark>{arrow(here, relative, tone.truth, 3.6)}<ShipTop x={here[0]} y={here[1]} s={0.8} heading={-45} color={tone.echo} /><ShipTop x={right[0]} y={right[1]} s={0.8} /><Mark x={318} y={140} anchor="end" color={tone.truth}>relative</Mark></>;
 }
 
 function ClosestPoint() {
   const x = v => 62 + v * 92; const y = v => 176 - v * 96;
-  return <><Line d={`M${x(-0.4)} ${y(0)}H${x(3.4)}M${x(0)} ${y(-0.2)}V${y(1.5)}`} width={1.2} color={c.grid} /><ShipTop x={x(0)} y={y(0)} s={0.9} heading={90} /><Guide d={`M${x(3)} ${y(1)}H${x(-0.4)}`} color={tone.truth} width={2.2} dash="7 5" /><Dots points={[[x(3), y(1)]]} r={7} /><Arrow x1={x(3) - 9} y1={y(1)} x2={x(2.1)} y2={y(1)} color={tone.echo} width={3.6} /><Mark x={x(2.55)} y={y(1) - 12}>6 kt</Mark><Mark x={x(3)} y={y(1) + 26}>now</Mark><Line d={`M${x(0)} ${y(0) - 14}V${y(1)}`} color={tone.fault} width={3} /><circle cx={x(0)} cy={y(1)} r="6" fill={c.plot} stroke={tone.truth} strokeWidth="2.4" /><Mark x={x(0) + 10} y={y(0.5)} anchor="start" color={tone.fault}>CPA 1 NM</Mark><Mark x={x(0) + 2} y={y(1) - 16}>in 30 min</Mark><Mark x={x(1.7)} y={y(0) + 20}>3 NM ahead</Mark><Mark x={x(3.1)} y={y(0.45)} >1 NM</Mark><Guide d={`M${x(3)} ${y(0)}V${y(0.36)}M${x(3)} ${y(0.6)}V${y(0.66)}`} /></>;
+  return <><Line d={`M${x(-0.4)} ${y(0)}H${x(3.4)}M${x(0)} ${y(-0.2)}V${y(1.5)}`} width={1.2} color={c.grid} /><ShipTop x={x(0)} y={y(0)} s={0.9} heading={90} /><Guide d={`M${x(3)} ${y(1)}H${x(-0.4)}`} color={tone.truth} width={2.2} dash="7 5" /><Dots points={[[x(3), y(1)]]} r={7} /><Arrow x1={x(3) - 9} y1={y(1)} x2={x(2.1)} y2={y(1)} color={tone.echo} width={3.6} /><Mark x={x(2.55)} y={y(1) - 12}>6 kt</Mark><Mark x={x(3)} y={y(1) + 26}>now</Mark><Line d={`M${x(0)} ${y(0) - 14}V${y(1)}`} color={tone.fault} width={3} /><circle cx={x(0)} cy={y(1)} r="6" fill={c.plot} stroke={tone.truth} strokeWidth="2.4" /><Mark x={x(0) + 10} y={y(0.5)} anchor="start" color={tone.fault}>CPA 1 NM</Mark><Mark x={x(0) + 2} y={y(1) - 16}>in 30 min</Mark><Mark x={x(1.7)} y={y(0) + 20}>3 NM ahead</Mark><Mark x={x(3) + 9} y={y(0.36)} anchor="start">1 NM</Mark><Guide d={`M${x(3)} ${y(0)}V${y(0.66)}`} /></>;
 }
 
 function LostBoat() {
   const scope = (x, title, strong) => <g><Mark x={x} y={20}>{title}</Mark><circle cx={x} cy={110} r="78" fill={c.plot} stroke={tone.frame} strokeWidth="1.8" /><circle cx={x} cy={110} r="4" fill={c.ink} />{spread(strong ? 10 : 90, 3).map((v, k) => { const r = 8 + 40 * spread(90, 5)[k] ** 0.8; const a = v * 2 * Math.PI; return <circle key={k} cx={x + r * Math.cos(a)} cy={110 + r * Math.sin(a)} r="2" fill={tone.clutter} />; })}<circle cx={x + 28} cy={88} r="6.500" fill={strong ? 'none' : tone.echo} stroke={strong ? tone.fault : tone.echo} strokeWidth="2.200" strokeDasharray={strong ? '3 3' : undefined} /><circle cx={x - 52} cy={72} r="7" fill={tone.echo} /></g>;
-  return <>{scope(100, 'control low', false)}{scope(300, 'control high', true)}<Mark x={148} y={84} anchor="start">boat</Mark><Mark x={346} y={84} anchor="start" color={tone.fault}>gone</Mark><Mark x={100} y={210}>hard to read</Mark><Mark x={300} y={210}>clean, but not complete</Mark></>;
+  return <>{scope(100, 'control low', false)}{scope(300, 'control high', true)}<Mark x={140} y={84} anchor="start">boat</Mark><Mark x={338} y={84} anchor="start" color={tone.fault}>gone</Mark><Mark x={100} y={210}>hard to read</Mark><Mark x={300} y={210}>clean, but not complete</Mark></>;
 }
 
 function TakingTurns() {
@@ -153,11 +156,11 @@ function Ghost() {
 }
 
 function SharedTime() {
-  return <><Mark x={14} y={22} anchor="start">as measured</Mark><Line d="M14 76H386" width={1.6} /><Car x={150} y={76} s={0.9} color={tone.echo} /><Car x={246} y={76} s={0.9} color={tone.truth} /><Mark x={150} y={44}>radar, 0 ms</Mark><Mark x={262} y={44} color={tone.truth}>camera, 40 ms</Mark><Mark x={14} y={116} anchor="start">moved to one time</Mark><Line d="M14 170H386" width={1.6} /><Guide d="M150 156V130H222V142" color={tone.echo} width={2} /><Car x={243} y={170} s={0.9} color={tone.echo} /><Car x={248} y={170} s={0.9} color={tone.truth} /><Mark x={288} y={156} anchor="start">they agree</Mark></>;
+  return <><Mark x={14} y={22} anchor="start">as measured</Mark><Line d="M14 76H386" width={1.6} /><Car x={150} y={76} s={0.9} color={tone.echo} /><Car x={246} y={76} s={0.9} color={tone.truth} /><Mark x={150} y={44}>radar, 0 ms</Mark><Mark x={262} y={44} color={tone.truth}>camera, 40 ms</Mark><Mark x={14} y={116} anchor="start">moved to one time</Mark><Line d="M14 170H386" width={1.6} /><Guide d="M150 156V130H243" color={tone.echo} width={2} /><Arrow x1={243} y1={130} x2={243} y2={146} color={tone.echo} width={2.4} head={6} /><Car x={243} y={170} s={0.9} color={tone.echo} /><Car x={248} y={170} s={0.9} color={tone.truth} /><Mark x={288} y={156} anchor="start">they agree</Mark></>;
 }
 
 function SmallMotion() {
-  return <><Panel x={14} y={72} w={26} h={46} color={c.ink} /><Mark x={27} y={140}>sensor</Mark><path d="M196 34Q232 40 236 96Q232 152 200 164H262V34Z" fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2.2" /><path d="M190 34Q222 40 226 96Q222 152 194 164" fill="none" stroke={tone.echo} strokeWidth="2.2" strokeDasharray="5 4" /><Arrow x1={46} y1={86} x2={216} y2={86} color={tone.sent} width={2.4} /><Arrow x1={216} y1={106} x2={46} y2={106} color={tone.echo} width={2.4} /><Mark x={128} y={72}>0.5 mm less</Mark><Mark x={128} y={128}>0.5 mm less</Mark><Dial x={330} y={78} r={34} deg={0} color={tone.truth} /><Dial x={330} y={78} r={34} deg={72} /><AngleArc cx={330} cy={78} r={18} startDeg={-72} endDeg={0} color={c.ink} /><Mark x={330} y={136}>phase: 72°</Mark><Note x={330} y={155}>for a 5 mm wave</Note><Mark x={230} y={186}>chest</Mark></>;
+  return <><Panel x={14} y={72} w={26} h={46} color={c.ink} /><Mark x={27} y={140}>sensor</Mark> <path d="M228 34Q190 40 186 96Q190 152 224 164H262V34Z" fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2.2" /><path d="M218 34Q180 40 176 96Q180 152 214 164" fill="none" stroke={tone.echo} strokeWidth="2.2" strokeDasharray="5 4" /><Arrow x1={46} y1={86} x2={174} y2={86} color={tone.sent} width={2.4} /><Arrow x1={174} y1={106} x2={46} y2={106} color={tone.echo} width={2.4} /><Mark x={108} y={72}>0.5 mm less</Mark><Mark x={108} y={128}>0.5 mm less</Mark><Dial x={330} y={78} r={34} deg={0} color={tone.truth} /><Dial x={330} y={78} r={34} deg={72} /><AngleArc cx={330} cy={78} r={18} startDeg={-72} endDeg={0} color={c.ink} /><Mark x={330} y={136}>phase: 72°</Mark><Note x={330} y={155}>for a 5 mm wave</Note><Mark x={230} y={186}>chest</Mark></>;
 }
 
 function BreathOrFan() {

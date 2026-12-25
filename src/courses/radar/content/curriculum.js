@@ -160,7 +160,7 @@ const militaryContextLessons = [
       'After the war': 'history-after-the-war',
     },
     lab: 'radar-in-military-history',
-    labPrompt: 'This log is invented. At 12 minutes the newest entry is 4 minutes old and says 61 km. For the people in the room the object could be anywhere from 37 to 85 km away. Switch to Historian, later. The entry at 19 minutes is now known as well, and the range shrinks to 37 to 62 km. Then move the time and find where the gap leaves the most unknown.',
+    labPrompt: 'This log is invented. At 12 minutes the newest entry is 4 minutes old and says 61 km. For the people in the room the object could be anywhere from 37 to 85 km away. Switch to Historian, later. The entry at 19 minutes is now known as well, and the range shrinks to 37 to 62 km. Then switch back to In the room, then, and move the time. When is the most unknown? It is at 18 minutes, just before the next entry: 120 km, against 12 km for the historian.',
     concepts: [
       {
         title: 'An early-warning record',
@@ -220,7 +220,7 @@ const militaryContextLessons = [
       {
         title: 'Radar observes echoes across a scene',
         text: 'The crews use the weather radar of the aircraft to see where rain is strong around them. The strength of an echo and its motion are two different things, and other instruments add what the radar cannot measure.\n\n' +
-          'The aircraft moves, climbs and tilts. When it banks in a turn, one side of the beam looks lower and the other looks higher. The same place on the display then belongs to a different height.\n\n' +
+          'The aircraft moves, climbs and tilts. Without correction, one side of the beam looks lower and the other higher when it banks in a turn. The same place on the display then belongs to a different height. Many weather radars keep the antenna level by themselves, but only up to a certain tilt.\n\n' +
           'So check the position of the aircraft first. Only then call a change on the display a change in the storm.',
       },
       {

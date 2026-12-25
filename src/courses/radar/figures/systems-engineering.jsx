@@ -43,7 +43,7 @@ function RaisedThreshold() {
   return <FigurePlot x={48} y={36} w={332} h={170} xDomain={[8, 32]} yDomain={[0, 36]} xTicks={[10, 15, 20, 25, 30]} yTicks={[0, 12, 24, 36]} xLabel="Range cell" yLabel="Power">{(px, py) => <>
     {busy.power.map((value, k) => k >= 9 && k <= 31 && <rect key={k} x={px(k - 0.38)} y={py(value)} width={px(0.76) - px(0)} height={py(0) - py(value)} fill={k === echoCell ? tone.echo : value > 2 ? tone.fault : tone.clutter} fillOpacity=".55" />)}
     <Curve points={step(quiet.threshold).filter(([x]) => x >= 8.5 && x <= 31.5)} px={px} py={py} tone={tone.truth} dash="6 4" width={2} /><Curve points={step(busy.threshold).filter(([x]) => x >= 8.5 && x <= 31.5)} px={px} py={py} tone={tone.sent} width={2.6} />
-    <Mark x={px(20.4)} y={py(30.5)}>new threshold</Mark><Mark x={px(17.2)} y={py(12.5)} anchor="end">rain</Mark><Mark x={px(23.5)} y={py(11.5)} color={tone.fault}>burst</Mark></>}</FigurePlot>;
+    <Mark x={px(20.4)} y={py(30.5)}>new threshold</Mark><Mark x={px(18)} y={py(18)}>rain</Mark><Mark x={px(23.5)} y={py(11.5)} color={tone.fault}>burst</Mark></>}</FigurePlot>;
 }
 
 function ValidTime() {
@@ -58,7 +58,7 @@ function ValidTime() {
 function HonestDisplay() {
   const at = k => [28 + k * 32, 126 - k * 9];
   const view = (dx, title, honest) => <g transform={`translate(${dx} 0)`}><Mark x={96} y={20}>{title}</Mark><Panel x={8} y={32} w={176} h={130} color={honest ? tone.truth : tone.fault} />
-    <Dots points={[0, 1, 2].map(at)} />{[3, 4].map(k => honest ? <Dots key={k} points={[at(k)]} open /> : <Dots key={k} points={[at(k)]} />)}<Line d={`M${at(0)}L${at(2)}`} color={tone.echo} />{honest ? <><Guide d={`M${at(2)}L${at(4)}`} color={tone.echo} width={2} /><circle cx={at(4)[0] - 4} cy={at(4)[1]} r="18" fill="none" stroke={tone.echo} strokeWidth="1.8" strokeDasharray="4 4" /></> : <Line d={`M${at(2)}L${at(4)}`} color={tone.echo} />}
+    <Dots points={[0, 1, 2].map(at)} />{[3, 4].map(k => honest ? <Dots key={k} points={[at(k)]} open /> : <Dots key={k} points={[at(k)]} />)}<Line d={`M${at(0)}L${at(2)}`} color={tone.echo} />{honest ? <><Guide d={`M${at(2)}L${at(4)}`} color={tone.echo} width={2} /><circle cx={at(4)[0]} cy={at(4)[1]} r="18" fill="none" stroke={tone.echo} strokeWidth="1.8" strokeDasharray="4 4" /></> : <Line d={`M${at(2)}L${at(4)}`} color={tone.echo} />}
     <Note x={96} y={182}>{honest ? 'last seen 4 s ago' : 'looks live, but is not'}</Note></g>;
   return <>{view(4, 'Says what it knows', true)}{view(204, 'Fills the gap silently', false)}</>;
 }
@@ -89,7 +89,7 @@ function TwoWaysIn() {
 
 function RequirementWithTest() {
   return <><Panel x={14} y={14} w={372} h={40} color={tone.fault} dash="6 4" /><Mark x={200} y={39}>“Detect small boats at long range”</Mark><Arrow x1={200} y1={58} x2={200} y2={82} color={tone.frame} />
-    <Card x={14} y={90} w={372} color={tone.truth} row={22} rows={[['What', 'echo area of 1 m²'], ['Where', 'out to 8 km, all directions'], ['When', 'waves up to 1.25 m'], ['Pass mark', 'found in 90 of 100 looks'], ['Delay', 'shown within 2 s'], ['Shown by', 'sea trial with a marked boat']]} /></>;
+    <Card x={14} y={90} w={372} color={tone.truth} row={22} rows={[['What', 'echo area of 1 m²'], ['Where', 'out to 8 km, all directions'], ['When', 'waves up to 1.25 m'], ['Pass mark', 'at least 90% found, lower 95% limit'], ['False alarms', 'at most 1 in a million cells'], ['Delay', 'shown within 2 s'], ['Shown by', 'sea trial with a marked boat']]} /></>;
 }
 
 function FourthRoot() {
@@ -134,8 +134,8 @@ function FillingBuffer() {
 }
 
 function DelayAndAge() {
-  const x = ms => 26 + ms * 5.7; const parts = [[0, 32, 'collect', tone.sent, '32'], [32, 10, 'work', tone.echo, '10'], [42, 7, 'wait', tone.clutter, '7'], [49, 11, 'draw', tone.echo, '11']];
-  return <>{parts.map(([from, length, name, color, value]) => <g key={name}><Block x={x(from)} y={52} w={length * 5.7} h={36} color={color} text={value} /><Note x={x(from + length / 2)} y={42}>{name}</Note></g>)}<Mark x={26} y={20} anchor="start">Milliseconds for one update</Mark>
+  const x = ms => 26 + ms * 5.7; const parts = [[0, 32, 'collect', tone.sent, ''], [32, 10, 'work', tone.echo, '10'], [42, 7, 'wait', tone.clutter, '7'], [49, 11, 'draw', tone.echo, '11']];
+  return <>{parts.map(([from, length, name, color, value]) => <g key={name}><Block x={x(from)} y={52} w={length * 5.7} h={36} color={color} text={value} /><Note x={x(from + length / 2)} y={42}>{name}</Note></g>)}<Mark x={x(8)} y={75}>32</Mark><Mark x={26} y={20} anchor="start">Milliseconds for one update</Mark>
     <Guide d={`M${x(16)} 52V152M${x(0)} 88V120M${x(60)} 88V152`} /><Line d={`M${x(0)} 112H${x(60)}M${x(0)} 107V117M${x(60)} 107V117`} color={c.ink} width={1.8} /><Mark x={x(38)} y={106}>delay 60 ms</Mark><Line d={`M${x(16)} 146H${x(60)}M${x(16)} 141V151M${x(60)} 141V151`} color={tone.truth} width={2.2} /><Mark x={x(38)} y={140} color={tone.truth}>age 44 ms</Mark><Mark x={x(16)} y={172}>time stamp</Mark><Mark x={x(57)} y={172}>on screen</Mark></>;
 }
 
@@ -177,7 +177,7 @@ export default {
   'spectrum-ways-to-share': [194, WaysToShare],
   'spectrum-dwell-count': [168, DwellCount],
   'spectrum-two-ways-in': [214, TwoWaysIn],
-  'requirement-with-a-test': [246, RequirementWithTest],
+  'requirement-with-a-test': [268, RequirementWithTest],
   'requirement-fourth-root': [242, FourthRoot],
   'requirement-screen-first': [204, ScreenFirst],
   'interface-reference-plane': [188, ReferencePlane],

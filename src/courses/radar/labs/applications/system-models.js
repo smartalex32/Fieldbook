@@ -32,6 +32,13 @@ export function sharedScan({ lost, spare, planned = 8, seconds = 0.5 }) {
   return { repeated, valid: planned - lost + repeated, time: (planned + spare) * seconds };
 }
 
+/** What a report on the scan may say when `needed` valid looks and `limit` seconds are required. A shortage of looks comes first. */
+export function scanReport({ valid, time }, needed = 6, limit = 5) {
+  if (valid === 0) return 'no valid data';
+  if (valid < needed) return `requirement not met: ${valid} of ${needed} looks`;
+  return time > limit ? 'complete, but late' : 'full quality';
+}
+
 /** Thermal range limit and scan time of a design that starts from 30 km with a dwell of 8 ms. */
 export function designOutcome({ gainDb, dwellMs, horizonKm }) {
   const totalDb = gainDb + decibels(dwellMs / 8);

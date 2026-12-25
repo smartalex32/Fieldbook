@@ -38,8 +38,10 @@ export const hiddenHeight = (antenna, distance) => Math.max(0, distance / 4.12 -
 export const beatKhz = (range, gigahertz) => 2 * range * gigahertz * 1e12 / 3e8 / 1000;
 export const rangeCell = gigahertz => 3e8 / (2 * gigahertz * 1e9);
 export const tank = { height: 10, step: 4 };
+/** Whether the step of the ladder lies under the liquid, where its weak echo is left out. */
+export const stepCovered = level => tank.height - level < tank.step;
 /** Strength of the echo at a distance: the surface and a fixed step of the ladder. */
-export const tankEcho = (range, level, gigahertz) => { const peak = (at, size) => size * Math.exp(-1.4 * ((range - at) / rangeCell(gigahertz)) ** 2); return peak(tank.height - level, 1) + peak(tank.step, 0.5); };
+export const tankEcho = (range, level, gigahertz) => { const peak = (at, size) => size * Math.exp(-1.4 * ((range - at) / rangeCell(gigahertz)) ** 2); return peak(tank.height - level, 1) + (stepCovered(level) ? 0 : peak(tank.step, 0.5)); };
 
 /** Power of a pulsed radar in watts, and power density in W/m2 far from the antenna. */
 export const averagePower = (peak, microseconds, prf) => peak * microseconds * 1e-6 * prf;
@@ -76,6 +78,22 @@ export function seenAngle(phases) {
   return Math.round(best * 10) / 10;
 }
 
+/** Every direction that is equally strong. A step of exactly half a turn gives two. */
+export function seenAngles(phases) {
+  const best = seenAngle(phases);
+  return Math.abs(best) > 5 && Math.abs(anglePower(phases, best) - anglePower(phases, -best)) < 1e-3 ? [-Math.abs(best), Math.abs(best)] : [best];
+}
+
 /** Chest movement in mm, and the phase in degrees that a sensor sees for it, folded into one turn. */
 export const chestAt = (t, movement) => movement * (1 - Math.cos(2 * Math.PI * t / 4)) / 2;
 export const roundTripPhase = (movement, wavelength) => 720 * movement / wavelength;
+/** Phase as the sensor reports it, above −180° and up to +180°, so that a swing of exactly half a turn does not jump. */
+export const reportedPhase = degrees => { const value = wrapInto(degrees, 180); return value < -180 + 1e-6 ? 180 : value; };
+export const phaseJumps = phases => phases.filter((v, k) => k && Math.abs(v - phases[k - 1]) > 180).length;
+export const chestTimes = Array.from({ length: 241 }, (_, k) => k / 20);
+export const chestPhases = (movement, wavelength) => chestTimes.map(t => reportedPhase(roundTripPhase(chestAt(t, movement), wavelength)));
+
+/* Places in the drawing of an aircraft heard by three ground stations, in the order in which the signal arrives. */
+export const reportScene = { aircraft: [200, 76], stations: [[196, 184], [90, 180], [350, 170]] };
+/* The other ship starts at the same place beside the own ship in both halves. Relative motion is its motion minus the own motion. */
+export const twoShips = { offset: [110, -60], own: [0, -120], other: [-60, -60] };

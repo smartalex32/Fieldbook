@@ -15,12 +15,28 @@ export function echoFade(rangeKm, showerKm) {
 /** Height in kilometres of the middle of a beam above a smooth Earth, with the usual bending of the air. */
 export const beamHeight = (rangeKm, tilt) => rangeKm * Math.sin(rad(tilt)) + rangeKm ** 2 / (2 * 4 / 3 * earthKm);
 
+/** Side view of a beam over the curved ground: drop of the ground below level in km, and heights in drawing units with one scale for both. */
+export const groundDrop = rangeKm => rangeKm ** 2 / (2 * 4 / 3 * earthKm);
+export const sideView = (rangeKm, height, unitsPerKm = 20, level = 150) => level + (groundDrop(rangeKm) - height) * unitsPerKm;
+
 /** Closing speed of a steady wind that blows from `from` with `speed`, seen towards `bearing`. */
 export const windClosing = (speed, from, bearing) => speed * Math.cos(rad(bearing - from));
 export const nyquist = (prf, wavelength = 0.107) => wavelength * prf / 4;
 export const clearRangeKm = prf => 3e5 / (2 * prf);
 /** Value shown when speeds beyond the limit wrap around. */
 export const wrapSpeed = (value, limit) => ((value + limit) % (2 * limit) + 2 * limit) % (2 * limit) - limit;
+
+/* Steady rain with two showers. The strong one is 80 km away in the north-west. Strength in dBZ at a distance in km and a bearing in degrees. */
+export const stormCore = { km: 80, bearing: 315, dbz: 55 };
+const showers = [[stormCore, 24], [{ km: 72, bearing: 125, dbz: 42 }, 28]];
+export function stormAt(km, bearing) {
+  const place = (r, b) => [r * Math.sin(rad(b)), r * Math.cos(rad(b))];
+  const [east, north] = place(km, bearing);
+  return Math.max(22, ...showers.map(([shower, size]) => { const [x, y] = place(shower.km, shower.bearing); return shower.dbz * Math.exp(-((east - x) ** 2 + (north - y) ** 2) / size ** 2); }));
+}
+/** Cells of the echo map inside the clear range, 10 km deep and 7.5 degrees wide. */
+export const stormCells = clearKm => Array.from({ length: 14 }, (_, ring) => 10 * ring + 10).filter(km => km <= clearKm)
+  .flatMap(km => Array.from({ length: 48 }, (_, k) => ({ km, bearing: k * 7.5, from: km - 5, to: Math.min(km + 5, clearKm), dbz: stormAt(km, k * 7.5) })));
 
 /** Profiler: reading of a tilted beam, positive away from the radar, and the wind worked out from it. */
 export const tiltedReading = (wind, rising, tilt = 15) => wind * Math.sin(rad(tilt)) + rising * Math.cos(rad(tilt));

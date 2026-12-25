@@ -66,7 +66,7 @@ const insar = {
       title: 'A phase fringe has a physical scale',
       text: 'The phase starts again after each full turn. The size of the change is \\(\\Delta\\phi=4\\pi\\Delta d/\\lambda\\), with wavelength \\(\\lambda\\) and movement \\(\\Delta d\\) along the line of sight. One turn, or fringe, is therefore half a wavelength. Which sign means “towards” depends on the product, so check it.\n\n' +
         'Unwrapping means adding the missing full turns. A computer walks from pixel to pixel and assumes that neighbours differ by less than half a turn.\n\n' +
-        'This works only while the path is good. Across a river or a sharp break in the ground, the number of turns can be lost. Each side is then right in itself, but the step between them can be wrong by whole fringes. State the reference point and mark the parts that are not connected.',
+        'This works only while the path is good. Across a river or a sharp break in the ground, the number of turns can be lost. Each side is then right in itself, but the step between them can be wrong by whole fringes. This unknown whole number of turns is called an integer offset. Many products carry connected-component flags. They number the parts that were joined without a break, so that you compare only pixels of the same part. State the reference point as well.',
     },
     {
       title: 'Time series and independent checks',

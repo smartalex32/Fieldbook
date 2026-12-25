@@ -131,6 +131,18 @@ export function Cells({ x, y, w, h = w, rows, color = tone.echo, shade = value =
   return <g>{rows.map((row, j) => row.map((value, i) => { const o = Math.max(0, Math.min(1, shade(value))); return o > 0.02 && <rect key={i + ',' + j} x={x + i * w} y={y + j * h} width={w} height={h} fill={color} fillOpacity={o.toFixed(2)} />; }))}</g>;
 }
 
+/**
+ * Greys of a radar image, the same in both themes: near-black for no echo, near-white for a strong one.
+ * Ground that the radar cannot see uses `noEcho`, with an outline in a theme colour so that it stays visible on a dark page.
+ */
+export const imageGrey = strength => { const v = Math.round(18 + 226 * Math.max(0, Math.min(1, strength))); return `rgb(${v} ${v} ${v})`; };
+export const noEcho = imageGrey(0);
+
+/** Radar image: one cell per value, from 0 for no echo to 1 for the strongest. */
+export function ImageCells({ x, y, w, h = w, rows }) {
+  return <g><rect x={x} y={y} width={w * rows[0].length} height={h * rows.length} fill={noEcho} />{rows.map((row, j) => row.map((value, i) => <rect key={i + ',' + j} x={x + i * w} y={y + j * h} width={w + 0.3} height={h + 0.3} fill={imageGrey(value)} />))}<rect x={x} y={y} width={w * rows[0].length} height={h * rows.length} fill="none" stroke={tone.frame} strokeWidth="1.6" /></g>;
+}
+
 /** Fixed list of pseudo-random numbers in [0, 1), so that drawings never change. */
 export const spread = (n, seed = 1) => Array.from({ length: n }, (_, k) => { const v = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); });
 

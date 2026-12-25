@@ -32,20 +32,20 @@ const followed = {
   'capstone-echo-chain': [[[], ['−9.8 m/s', 'speed wraps']], [[['Closing speed', 10]], ['both correct']], [[['Samples late', 4]], ['12,030 m']]],
   'capstone-acceptance-review': [[[], ['DecisionHold']], [[['Coverage', 95]], ['DecisionAccept']], [[['Detection trials', 100]], ['Failed checks0', 'Open checks1']]],
   'civil-radar-landscape': [[[], ['rain fills the beam']], [[['Distance', 40]], ['−12.0 dB', '−6.0 dB']], [[['Width of the shower', 1], ['Distance', 150]], ['beam wider than the rain']]],
-  'weather-radar': [[[], ['±26.8 m/s', '+20.0 m/s']], [[['Wind speed', 40]], ['some speeds are wrong', '−13.5 m/s']], [[['Pulse rate', 1600]], ['all speeds are right', '94 km']]],
+  'weather-radar': [[[], ['±26.8 m/s', '+20.0 m/s']], [[['Wind speed', 40]], ['some speeds are wrong', '−13.5 m/s']], [[['Pulse rate', 1600]], ['all speeds are right', '94 km']], [['Reflectivity'], ['strongest: 55 dBZ']], [[['Pulse rate', 2000]], ['strongest shower out of range', '75 km']]],
   'wind-profilers-scatterometers': [[[], ['2.0 m/s', '7.0 m/s']], [['Use the vertical beam'], ['7.7 m/s']]],
   'weather-radar-hydrology': [[[], ['10.0 mm/h']], [[['Distance to the town', 160]], ['melting snow', '×3.2']], [[['Distance to the town', 200]], ['×0.3']]],
   'hf-ocean-current-radar': [[[], ['11.8 cm/s']], [[['Angle between the views', 90]], ['a circle']]],
   'atmospheric-research-radars': [[[], ['11.7°C']], [['Take the wind away'], ['error 0.0°C']]],
   'air-traffic-surveillance': [[[], ['460 m']], [['Use primary radar'], ['47 m', 'Identity12 s old']]],
-  'marine-navigation-radar': [[[], ['4.8 m', '29.0 km']], [[['Antenna height', 30], ['Distance', 30]], ['top 6.7 m visible']]],
-  'automotive-industrial': [[[], ['67 kHz']], [[['Level', 4]], ['80 kHz', '53 kHz']]],
+  'marine-navigation-radar': [[[], ['4.8 m', '29.0 km']], [[['Antenna height', 30], ['Distance', 30]], ['top 6.7 m visible']], [[['Target height', 1], ['Distance', 45]], ['nothing visible']]],
+  'automotive-industrial': [[[], ['67 kHz']], [[['Level', 4]], ['80 kHz', '53 kHz']], [[['Level', 8]], ['step is under the liquid', 'no echo']]],
   'coexistence-safety': [[[], ['1.0 kW', '1 MW']], [[['Pulse length', 2]], ['2.0 kW', '1 MW']]],
-  'airport-weather-and-surface-radar': [[[], ['480 m']], [[['Age of the scan', 5]], ['2400 m']]],
+  'airport-weather-and-surface-radar': [[[], ['480 m']], [[['Age of the scan', 5]], ['2,400 m']]],
   'marine-arpa-relative-motion': [[[], ['1.00 NM', '30 min']], [[['Direction error', 5]], ['0.73 NM']]],
   'automotive-mimo-and-perception': [[[], ['47°', '2.8°']], [['Correct for motion'], ['at 0.0°']], [[['Closing speed', 10]], ['±9.6 m/s', 'at −10.8°']]],
   'mmwave-presence-and-privacy': [[[], ['108°', 'no jumps']], [[['Movement', 2.5]], ['360°', '6 jumps']]],
-  'sar-earth-observation': [[[], ['near slope too short', '2.6 m']], [[['Slope of the hill', 40]], ['layover']]],
+  'sar-earth-observation': [[[], ['near slope too short', '2.6 m']], [[['Slope of the hill', 40]], ['layover']], [[['Angle from vertical', 60], ['Slope of the hill', 50]], ['in shadow']]],
   'radar-altimetry': [[[], ['0.0 ns', '9.5 ns']], [[['Sea level', 0.5]], ['−3.3 ns', '9.5 ns']]],
   'ground-penetrating-radar': [[[], ['6.7 ns']], [[['Relative permittivity', 16]], ['13.3 ns']]],
   'spaceborne-sar-polarimetry-products': [[[], ['90°']], [['Detected'], ['phase not kept', '1.00 and 1.00']]],
@@ -53,7 +53,7 @@ const followed = {
   'gpr-infrastructure-survey': [[[], ['sides do not fit', '0.45 m']], [[['Assumed permittivity', 9]], ['arcs match', '0.30 m']]],
   'civilian-passive-bistatic-radar': [[[], ['3.3 km', '11.0 µs']], [[['Place along the line', 6], ['Distance from the line', 3.75]], ['3.3 km']]],
   'planetary-delay-doppler-radar': [[[], ['one spot']], [[['Your latitude', 20]], ['two spots']]],
-  'radar-in-military-history': [[[], ['37 to 85 km', '4 min']], [['Historian, later'], ['37 to 62 km']]],
+  'radar-in-military-history': [[[], ['37 to 85 km', '4 min']], [['Historian, later'], ['37 to 62 km']], [['In the room, then', ['Time', 18]], ['120 km']]],
   'military-weather-and-flight-safety': [[['Reflectivity'], ['strongest: 55 dBZ']], [['Velocity'], ['all speeds are right']]],
   'civil-radar-instrument-case-studies': [[[], ['+4.0 cm']], [[['Correction', 4]], ['0.0 cm']], [['Later passes'], ['+0.5 cm']]],
 };
@@ -109,5 +109,19 @@ for (const colorScheme of ['light', 'dark']) {
     expect(checked).toBeGreaterThan(100);
   });
 }
+
+test('radar images keep the same greys in light and dark, with strong echoes light', async ({ page }) => {
+  for (const [id, selector] of [['sar-earth-observation', '.static-illustration svg'], ['how-a-surface-becomes-a-radar-image', '.static-illustration svg'], ['sar-earth-observation', '.experiment svg'], ['spaceborne-sar-polarimetry-products', '.experiment svg']]) {
+    await page.goto('/' + courseHref(radar, lessons.find(lesson => lesson.id === id)));
+    await expect(page.locator(selector).locator('[fill^="rgb("]').first(), id).toBeVisible();
+    const greys = async colorScheme => {
+      await page.emulateMedia({ colorScheme });
+      return page.locator(selector).locator('[fill^="rgb("]').evaluateAll(cells => cells.map(cell => getComputedStyle(cell).fill));
+    };
+    const light = await greys('light');
+    expect(light.length, id).toBeGreaterThan(1);
+    expect(await greys('dark'), id).toEqual(light);
+  }
+});
 
 checkCoursePictures({ ...radar, curriculum });

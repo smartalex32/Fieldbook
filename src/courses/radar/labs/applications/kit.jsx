@@ -5,7 +5,7 @@ export { ChipToggle, ControlGroup, Drawing, FigurePlot, Lab, Legend, Metrics, Pl
 export * from '../../figures/parts-b.jsx';
 
 /** Number with fixed digits, a true minus sign and a unit. */
-export const show = (value, digits = 1, unit = '') => ((Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits) + (unit && !/^[°%×]/.test(unit) ? ' ' : '') + unit).replace('-', '−');
+export const show = (value, digits = 1, unit = '') => ((Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits).replace(/^-?\d{4,}/, whole => whole.replace(/\B(?=(\d{3})+$)/g, ',')) + (unit && !/^[°%×]/.test(unit) ? ' ' : '') + unit).replace('-', '−');
 /** The same with a plus sign above zero. */
 export const signed = (value, digits = 1, unit = '') => (value >= 0.5 * 10 ** -digits ? '+' : '') + show(value, digits, unit);
 export const inUnit = (unit, digits = 0) => value => show(value, digits, unit);

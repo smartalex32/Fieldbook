@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, Buoy, c, Dial, Dots, Guide, Line, Mark, Note, Plane, radians, samples, Satellite, Tick, tone, Water } from './parts-b.jsx';
+import { Arrow, Buoy, c, Dial, Dish, Dots, Guide, Line, Mark, Note, Plane, radians, samples, Satellite, Tick, tone, Water } from './parts-b.jsx';
 
 const path = points => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 const Panel = ({ x, y, w, h, color = tone.frame, dash }) => <rect x={x} y={y} width={w} height={h} rx="6" fill={color} fillOpacity=".1" stroke={color} strokeWidth="1.8" strokeDasharray={dash} />;
@@ -55,7 +55,8 @@ function ThreeQuestions() {
 }
 
 function FitForPurpose() {
-  return <>{[['What does it measure?', 'wind speed, low over the airport', tone.echo], ['Which decision does it support?', 'warn before a landing', tone.truth], ['What shows that it is good enough?', 'comparison with real events', tone.sent]].map(([q, a, color], k) => <g key={q}><Panel x={12} y={12 + k * 62} w={376} h={50} color={color} /><Mark x={24} y={33 + k * 62} anchor="start">{q}</Mark><Note x={24} y={52 + k * 62} anchor="start">{a}</Note></g>)}</>;
+  return <><path d="M35 114L392 22V62Z" fill={tone.sent} fillOpacity=".14" stroke={tone.sent} strokeWidth="1.4" strokeDasharray="6 4" /><path d="M206 121L392 112V149Z" fill={tone.sent} fillOpacity=".32" stroke={tone.sent} strokeWidth="1.4" /><Line d="M8 150H392" width={1.8} /><rect x={272} y={150} width="118" height="7" fill={tone.frame} /><Dish x={27} y={150} s={0.9} /><Dish x={199} y={150} s={0.8} />
+    <Arrow x1={320} y1={130} x2={286} y2={130} color={tone.truth} width={3} /><Arrow x1={344} y1={130} x2={378} y2={130} color={tone.truth} width={3} /><Mark x={14} y={24} anchor="start">passes above,</Mark><Mark x={14} y={41} anchor="start">less often</Mark><Mark x={306} y={99}>looks low, often</Mark><Mark x={12} y={172} anchor="start">ordinary radar</Mark><Mark x={199} y={172}>airport radar</Mark><Mark x={330} y={174}>wind at the runway</Mark></>;
 }
 
 export default {
@@ -70,5 +71,5 @@ export default {
   'storm-line-or-volume': [204, LineOrVolume],
   'case-same-minute': [184, SameMinute],
   'case-three-questions': [190, ThreeQuestions],
-  'case-fit-for-purpose': [196, FitForPurpose],
+  'case-fit-for-purpose': [188, FitForPurpose],
 };

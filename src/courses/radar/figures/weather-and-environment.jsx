@@ -1,6 +1,6 @@
 import React from 'react';
-import { beamHeight, clearRangeKm, nyquist, rainFrom, seaBragg } from '../labs/applications/weather-models.js';
-import { AngleArc, Arrow, c, Cloud, Cross, Curve, Dish, Dots, FigurePlot, Fronts, Guide, Label, Land, Line, Mark, Note, Plane, radians, samples, Satellite, spread, tone, Water } from './parts-b.jsx';
+import { beamHeight, clearRangeKm, nyquist, rainFrom, seaBragg, sideView } from '../labs/applications/weather-models.js';
+import { AngleArc, Arrow, c, Cloud, Cross, Curve, Dish, Dots, FigurePlot, Fronts, Guide, Label, Land, Line, Mark, Note, Plane, radians, samples, Satellite, Span, spread, tone, Water } from './parts-b.jsx';
 
 const Panel = ({ x, y, w, h, color = tone.frame, dash }) => <rect x={x} y={y} width={w} height={h} rx="6" fill={color} fillOpacity=".1" stroke={color} strokeWidth="1.8" strokeDasharray={dash} />;
 const Ell = ({ x, y, rx, ry, turn = 0, color = tone.echo, fill = 0.3, dash }) => <ellipse cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${turn} ${x} ${y})`} fill={color} fillOpacity={fill} stroke={color} strokeWidth="1.8" strokeDasharray={dash} />;
@@ -9,7 +9,7 @@ const seaLine = (x, w, y, h, cycles, shift = 0) => 'M' + samples(t => y - h * Ma
 function EchoVolume() {
   const drops = spread(46, 4); const more = spread(46, 9);
   return <><Dish x={26} y={174} s={1} /><path d="M36 138L372 54V162Z" fill={tone.sent} fillOpacity=".1" /><Guide d="M36 138L372 54M36 138L372 162" color={tone.sent} />
-    <path d="M250 85Q262 118 250 153L306 158Q320 116 306 70Z" fill={tone.echo} fillOpacity=".18" stroke={tone.echo} strokeWidth="2.2" />{drops.map((v, k) => { const x = 150 + v * 206; const half = (x - 36) * 0.15; const y = 138 - (x - 36) * 0.09 + (more[k] - 0.5) * 2 * half; const inside = x > 262 && x < 306; return <circle key={k} cx={x} cy={y} r={inside ? 3 : 2} fill={inside ? tone.echo : tone.clutter} fillOpacity={inside ? 1 : 0.55} />; })}
+    <path d="M250 85Q262 118 250 153L306 158Q320 116 306 70Z" fill={tone.echo} fillOpacity=".18" stroke={tone.echo} strokeWidth="2.2" />{drops.map((v, k) => { const x = 150 + v * 206; const half = (x - 36) * 0.15; const y = 138 - (x - 36) * 0.09 + (more[k] - 0.5) * 2 * half; if (x >= 306 && x < 316) return null; const inside = x > 256 && x < 306; return <circle key={k} cx={x} cy={y} r={inside ? 3 : 2} fill={inside ? tone.echo : tone.clutter} fillOpacity={inside ? 1 : 0.55} />; })}
     <Mark x={280} y={34}>one patch on the map</Mark><Guide d="M280 40V70" /><Line d="M250 178H306M250 173V183M306 173V183" color={c.ink} width={1.6} /><Note x={278} y={200}>one listening interval</Note><Note x={120} y={168}>beam</Note></>;
 }
 
@@ -19,13 +19,16 @@ function BrightOrFast() {
 }
 
 function WavesOnCurrent() {
-  return <><path d={seaLine(12, 376, 74, 11, 7) + 'V120H12Z'} fill={tone.truth} fillOpacity=".12" /><Line d={seaLine(12, 376, 74, 11, 7)} color={tone.truth} width={2.6} /><Arrow x1={150} y1={46} x2={250} y2={46} color={tone.echo} width={2.8} /><Mark x={200} y={34}>pattern of waves</Mark><Arrow x1={175} y1={106} x2={225} y2={106} color={tone.truth} width={2.8} /><Mark x={136} y={111}>current</Mark>
+  return <><path d={seaLine(12, 376, 74, 11, 7) + 'V120H12Z'} fill={tone.truth} fillOpacity=".12" /><Line d={seaLine(12, 376, 74, 11, 7)} color={tone.truth} width={2.6} /><Arrow x1={150} y1={46} x2={250} y2={46} color={tone.echo} width={2.8} /><Mark x={200} y={34}>waves through the water</Mark><Arrow x1={175} y1={106} x2={200} y2={106} color={tone.truth} width={2.8} /><Mark x={136} y={111}>current</Mark>
     <Line d="M100 158H300" color={tone.echo} width={9} /><Line d="M300 158H350" color={tone.truth} width={9} /><Mark x={196} y={146}>waves through the water</Mark><Mark x={325} y={146}>current</Mark><Note x={225} y={193}>what the radar measures</Note><Line d="M100 168V174H350V168" width={1.4} /></>;
 }
 
 function WhatEachMeasures() {
-  const rows = [['rain', 'strength', 'how much falls'], ['wind', 'Doppler shift', 'closing speed'], ['aircraft', 'delay, direction', 'position'], ['hail or rain', 'polarization', 'shape'], ['sinking ground', 'phase', 'millimetres of motion']];
-  return <><Note x={12} y={22} anchor="start">looking at</Note><Note x={142} y={22} anchor="start">uses the</Note><Note x={264} y={22} anchor="start">to learn</Note>{rows.map(([a, b, d], k) => <g key={a}><Line d={`M10 ${32 + k * 30}H392`} color={c.grid} width={1} /><Mark x={12} y={53 + k * 30} anchor="start">{a}</Mark><Mark x={142} y={53 + k * 30} anchor="start" color={tone.echo}>{b}</Mark><Note x={264} y={53 + k * 30} anchor="start">{d}</Note></g>)}</>;
+  const pulse = (x, w, cycles, h) => 'M' + samples(t => 162 - h * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * cycles * t), 0, 1, 120).map(([t, v]) => `${(x + t * w).toFixed(1)} ${v.toFixed(1)}`).join('L');
+  return <><Dish x={34} y={108} s={0.9} tilt={14} /><Line d="M10 110H390" width={1.4} /><Guide d="M46 73L222 38" color={tone.sent} width={2} /><Guide d="M46 73H128" color={tone.clutter} /><AngleArc cx={46} cy={73} r={66} startDeg={-11.2} endDeg={0} color={c.ink} /><Mark x={120} y={96}>direction: where</Mark>
+    <Ell x={252} y={38} rx={24} ry={15} /><Arrow x1={252} y1={38} x2={288} y2={38} color={tone.echo} width={2.4} /><Arrow x1={252} y1={38} x2={252} y2={11} color={tone.echo} width={2.4} /><Mark x={296} y={34} anchor="start">polarization:</Mark><Mark x={296} y={51} anchor="start">shape</Mark>
+    <Line d="M20 162H390" width={1.2} color={tone.clutter} /><Line d={pulse(34, 60, 4, 24)} color={tone.sent} width={2.2} /><Line d={pulse(258, 60, 6, 11)} color={tone.echo} width={2.2} /><Mark x={20} y={134} anchor="start">sent</Mark><Mark x={228} y={134}>echo</Mark>
+    <Line d="M328 151V173M323 151H333M323 173H333" color={c.ink} width={1.6} /><Mark x={328} y={134}>strength: how much</Mark><Span x1={64} y1={196} x2={286} y2={196} /><Mark x={150} y={216}>delay: distance</Mark><Mark x={310} y={216}>Doppler shift: speed</Mark></>;
 }
 
 function PointAndVolume() {
@@ -53,7 +56,7 @@ function MeasuredInferred() {
 }
 
 function DropSize() {
-  return <><circle cx={84} cy={86} r="20" fill={tone.echo} fillOpacity=".5" stroke={tone.echo} strokeWidth="2" /><Mark x={84} y={150}>1 drop of 2 mm</Mark><Label x={174} y={94} size={26}>=</Label>{Array.from({ length: 64 }, (_, k) => <circle key={k} cx={226 + (k % 8) * 20} cy={18 + Math.floor(k / 8) * 18} r="7.500" fill={tone.echo} fillOpacity=".3" stroke={tone.echo} strokeWidth="1.2" />)}<Mark x={296} y={172}>64 drops of 1 mm</Mark><Note x={84} y={170}>same echo</Note><Note x={296} y={191}>same echo, 8 times the water</Note></>;
+  return <><circle cx={84} cy={86} r="15" fill={tone.echo} fillOpacity=".5" stroke={tone.echo} strokeWidth="2" /><Mark x={84} y={150}>1 drop of 2 mm</Mark><Label x={174} y={94} size={26}>=</Label>{Array.from({ length: 64 }, (_, k) => <circle key={k} cx={226 + (k % 8) * 20} cy={18 + Math.floor(k / 8) * 18} r="7.500" fill={tone.echo} fillOpacity=".3" stroke={tone.echo} strokeWidth="1.2" />)}<Mark x={296} y={172}>64 drops of 1 mm</Mark><Note x={84} y={170}>same echo</Note><Note x={296} y={191}>same echo, 8 times the water</Note></>;
 }
 
 function SpeedOrDistance() {
@@ -67,10 +70,10 @@ function DropShapes() {
 }
 
 function BeamOverSnow() {
-  const x = km => 34 + km * 1.62; const drop = km => km ** 2 / (2 * 4 / 3 * 6371); const y = (km, h) => 150 + drop(km) * 16 - h * 26;
-  const ground = samples(km => km, 0, 210, 40).map(([km]) => [x(km), y(km, 0)]); const beam = off => samples(km => km, 0, 210, 40).map(([km]) => `${x(km).toFixed(1)} ${(150 - km * Math.sin(radians(0.5 + off)) * 26 + drop(km) * 16 - drop(km) * 26).toFixed(1)}`);
-  return <><path d={'M' + [...beam(0.5), ...beam(-0.4).reverse()].join('L') + 'Z'} fill={tone.sent} fillOpacity=".14" /><Line d={'M' + beam(0).join('L')} color={tone.sent} width={2.2} /><Land points={ground} base={212} /><Dish x={34} y={151} s={0.8} />
-    <Ell x={x(182)} y={y(182, 1.1)} rx={28} ry={15} color={tone.echo} />{[-14, 0, 14].map(d => <path key={d} d={`M${x(182) + d} ${y(182, 0.4)}l-2 6`} stroke={tone.echo} strokeWidth="2" />)}<Mark x={x(182) - 36} y={y(182, 1.1) + 5} anchor="end">snow cloud</Mark><Guide d={`M${x(200)} ${y(200, 0)}V${y(200, beamHeight(200, 0.5))}`} color={c.ink} /><Mark x={x(200) - 4} y={36} anchor="end">4 km up at 200 km</Mark><Mark x={120} y={88} color={tone.sent}>lowest beam</Mark></>;
+  const x = km => 34 + km * 1.62; const y = sideView;
+  const ground = samples(km => km, 0, 210, 40).map(([km]) => [x(km), y(km, 0)]); const beam = off => samples(km => km, 0, 210, 40).map(([km]) => `${x(km).toFixed(1)} ${y(km, beamHeight(km, 0.5 + off)).toFixed(1)}`);
+  return <><path d={'M' + [...beam(0.45), ...beam(-0.45).reverse()].join('L') + 'Z'} fill={tone.sent} fillOpacity=".14" /><Line d={'M' + beam(0).join('L')} color={tone.sent} width={2.2} /><Land points={ground} base={212} /><Dish x={34} y={151} s={0.8} />
+    <Ell x={x(182)} y={y(182, 1.1)} rx={26} ry={13} color={tone.echo} />{[-14, 0, 14].map(d => <path key={d} d={`M${x(182) + d} ${y(182, 0.4)}l-2 6`} stroke={tone.echo} strokeWidth="2" />)}<Mark x={x(182) - 34} y={y(182, 1.1) - 6} anchor="end">snow cloud</Mark><Span x1={x(200)} y1={y(200, 0) - 2} x2={x(200)} y2={y(200, beamHeight(200, 0.5)) + 2} /><Mark x={394} y={62} anchor="end">4 km up at 200 km</Mark><Mark x={116} y={106} color={tone.sent}>lowest beam</Mark></>;
 }
 
 function FalseRain() {
@@ -89,13 +92,13 @@ function HalfWave() {
 function ThreeBeams() {
   const top = [200, 158]; const p = (deg, r) => [top[0] + r * Math.sin(radians(deg)), top[1] - r * Math.cos(radians(deg))];
   return <><Line d="M10 160H390" width={1.8} /><rect x={182} y={150} width="36" height="10" fill={tone.frame} />{[-15, 0, 15].map(deg => <g key={deg}><path d={`M${top}L${p(deg - 2.4, 142)}L${p(deg + 2.4, 142)}Z`} fill={tone.sent} fillOpacity=".3" /></g>)}
-    <Arrow x1={52} y1={56} x2={128} y2={56} color={tone.truth} width={3.4} /><Mark x={88} y={44}>wind</Mark><Arrow x1={p(15, 88)[0]} y1={p(15, 88)[1]} x2={p(15, 124)[0]} y2={p(15, 124)[1]} color={tone.echo} width={3.6} /><Mark x={246} y={66} anchor="start">away: 2.0 m/s</Mark><Arrow x1={200} y1={72} x2={200} y2={60} color={tone.echo} width={3.6} head={8} /><Mark x={200} y={12}>0.2</Mark><Arrow x1={p(-15, 124)[0]} y1={p(-15, 124)[1]} x2={p(-15, 92)[0]} y2={p(-15, 92)[1]} color={tone.echo} width={3.6} /><Mark x={148} y={86} anchor="end">closer: 1.6 m/s</Mark>
+    <Arrow x1={52} y1={56} x2={128} y2={56} color={tone.truth} width={3.4} /><Mark x={88} y={44}>wind</Mark><Arrow x1={p(15, 88)[0]} y1={p(15, 88)[1]} x2={p(15, 110)[0]} y2={p(15, 110)[1]} color={tone.echo} width={3.6} /><Mark x={246} y={66} anchor="start">away: 2.0 m/s</Mark><Arrow x1={200} y1={72} x2={200} y2={60} color={tone.echo} width={3.6} head={8} /><Mark x={200} y={12}>0.2 m/s</Mark><Arrow x1={p(-15, 110)[0]} y1={p(-15, 110)[1]} x2={p(-15, 92)[0]} y2={p(-15, 92)[1]} color={tone.echo} width={3.6} /><Mark x={148} y={86} anchor="end">closer: 1.6 m/s</Mark>
     <AngleArc cx={200} cy={158} r={62} startDeg={-90} endDeg={-75} color={c.ink} /><Mark x={222} y={114} anchor="start">15°</Mark></>;
 }
 
 function SoundLadder() {
-  return <><Line d="M10 176H390" width={1.8} /><path d="M58 176V160H70L88 148V188L70 176Z" transform="translate(0 -12) rotate(-90 72 166)" fill={tone.frame} fillOpacity=".3" stroke={tone.frame} strokeWidth="1.8" /><Mark x={72} y={196}>loudspeaker</Mark><rect x={286} y={166} width="44" height="10" fill={tone.frame} /><Mark x={308} y={196}>radar</Mark>
-    {Array.from({ length: 7 }, (_, k) => <path key={k} d={`M120 ${142 - k * 18}Q200 ${128 - k * 18} 280 ${142 - k * 18}`} fill="none" stroke={tone.truth} strokeWidth="3" strokeOpacity={0.9 - k * 0.08} />)}<Mark x={200} y={158}>crests of sound</Mark><Arrow x1={296} y1={156} x2={250} y2={62} color={tone.sent} width={2.4} /><Arrow x1={262} y1={58} x2={310} y2={156} color={tone.echo} width={2.4} />
+  return <><Line d="M10 176H390" width={1.8} /><path d="M150 176V165H166V176ZM150 165L139 152H177L166 165Z" fill={tone.frame} fillOpacity=".3" stroke={tone.frame} strokeWidth="1.8" /><Mark x={148} y={196}>loudspeaker</Mark><rect x={216} y={166} width="44" height="10" fill={tone.frame} /><Mark x={238} y={196}>radar</Mark>
+    {Array.from({ length: 7 }, (_, k) => <path key={k} d={`M120 ${142 - k * 18}Q200 ${128 - k * 18} 280 ${142 - k * 18}`} fill="none" stroke={tone.truth} strokeWidth="3" strokeOpacity={0.9 - k * 0.08} />)}<Mark x={200} y={16}>crests of sound</Mark><Arrow x1={230} y1={162} x2={230} y2={84} color={tone.sent} width={2.6} /><Arrow x1={247} y1={84} x2={247} y2={162} color={tone.echo} width={2.6} />
     <Line d="M104 52V70M99 52H109M99 70H109" color={c.ink} width={1.6} /><Mark x={94} y={58} anchor="end">half a</Mark><Mark x={94} y={74} anchor="end">radio wave</Mark><Arrow x1={352} y1={120} x2={352} y2={62} color={tone.truth} width={3} /><Note x={352} y={48}>faster if warm</Note></>;
 }
 
@@ -144,25 +147,26 @@ function CrossingViews() {
 function SeparateParcels() {
   const x = v => 200 + v * 26; const y = km => 176 - km * 15;
   return <><Line d="M14 178H386" width={1.8} />{[[0, 0], [-15, 1], [15, 2]].map(([deg]) => { const at = km => x(km * Math.tan(radians(deg))); return <g key={deg}><Line d={`M200 176L${at(10.2)} ${y(10.2)}`} color={tone.sent} width={2} />{[2, 10].map(km => <Ell key={km} x={at(km)} y={y(km)} rx={8 + km * 0.7} ry={6} />)}</g>; })}
-    {[2, 10].map(km => <g key={km}><Mark x={40} y={y(km) + 5}>{`${km} km up`}</Mark></g>)}<Line d={`M${x(-2.68)} ${y(10) + 16}H${x(2.68)}M${x(-2.68)} ${y(10) + 11}v10M${x(2.68)} ${y(10) + 11}v10`} color={c.ink} width={1.6} /><Mark x={200} y={y(10) + 36}>5.4 km apart</Mark><Mark x={x(0.54) + 22} y={y(2) + 5} anchor="start">1.1 km apart</Mark></>;
+    {[2, 10].map(km => <g key={km}><Mark x={40} y={y(km) + 5}>{`${km} km up`}</Mark></g>)}<Line d={`M${x(-2.68)} ${y(10) + 16}H${x(2.68)}M${x(-2.68)} ${y(10) + 11}v10M${x(2.68)} ${y(10) + 11}v10`} color={c.ink} width={1.6} /><Mark x={x(2.68) + 14} y={y(10) + 21} anchor="start">5.4 km apart</Mark><Mark x={x(0.54) + 22} y={y(2) + 5} anchor="start">1.1 km apart</Mark></>;
 }
 
 function WarmOrRising() {
   const x = v => 130 + (v - 334) * 52; const row = (y, sound, wind, title) => <g><Mark x={12} y={y + 10} anchor="start">{title[0]}</Mark><Note x={12} y={y + 27} anchor="start">{title[1]}</Note><rect x={130} y={y} width={x(sound) - 130} height="30" fill={tone.echo} fillOpacity=".4" stroke={tone.echo} strokeWidth="1.8" />{wind > 0 && <rect x={x(sound)} y={y} width={52 * wind} height="30" fill={tone.fault} fillOpacity=".4" stroke={tone.fault} strokeWidth="1.8" />}</g>;
-  return <>{row(34, 338.38, 0, ['11.7 °C', 'still air'])}{row(92, 337.38, 1, ['10.0 °C', 'rising 1 m/s'])}<Guide d={`M${x(338.38)} 24V136`} color={tone.truth} width={2.2} /><Mark x={x(338.38) + 8} y={153} anchor="end" color={tone.truth}>338.4 m/s in both</Mark><Mark x={130} y={18} anchor="start">speed seen by the radar</Mark><Note x={x(337.9)} y={82}>wind</Note></>;
+  return <>{row(34, 338.38, 0, ['11.7 °C', 'still air'])}{row(92, 337.38, 1, ['10.0 °C', 'rising 1 m/s'])}<Guide d={`M${x(338.38)} 24V136`} color={tone.truth} width={2.2} />{[34, 92].map(y => <path key={y} d={`M144 ${y - 4}l6 0l-8 38l-6 0Z`} fill={c.plot} />)}{[34, 92].map(y => <Line key={y} d={`M144 ${y - 4}l-8 38M150 ${y - 4}l-8 38`} color={c.ink} width={1.6} />)}
+    <Line d={`M130 136H388${[334, 336, 338].map(v => `M${x(v)} 132V140`).join('')}`} width={1.4} />{[334, 336, 338].map(v => <Mark key={v} x={x(v)} y={155}>{v}</Mark>)}<Mark x={12} y={155} anchor="start">Speed (m/s)</Mark><Mark x={x(338.38) + 8} y={178} anchor="end" color={tone.truth}>338.4 m/s in both</Mark><Mark x={130} y={18} anchor="start">speed seen by the radar</Mark><Note x={x(337.9)} y={82}>wind</Note></>;
 }
 
 function CloudProfile() {
   const top = samples(t => 60 - 10 * Math.sin(t / 26), 58, 380, 60); const base = samples(t => 112 + 5 * Math.sin(t / 34), 58, 380, 60);
   return <><path d={'M' + [...top, ...base.toReversed()].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'} fill={tone.echo} fillOpacity=".25" stroke={tone.echo} strokeWidth="2" />{spread(26, 6).map((v, k) => <path key={k} d={`M${206 + v * 84} ${122 + spread(26, 2)[k] * 44}l-2 7`} stroke={tone.echo} strokeWidth="2.2" />)}<Curve points={base} px={v => v} py={v => v} tone={tone.truth} dash="7 4" width={3} /><Line d="M58 30V184H384" width={1.5} />
-    <Mark x={130} y={90}>cloud</Mark><Mark x={248} y={90}>drizzle below</Mark><Mark x={316} y={146} anchor="start" color={tone.truth}>base seen</Mark><Mark x={316} y={162} anchor="start" color={tone.truth}>by laser</Mark><Mark x={14} y={24} anchor="start">Height</Mark><Mark x={220} y={204}>Time</Mark></>;
+    <Mark x={130} y={90}>cloud</Mark><Mark x={198} y={150} anchor="end">drizzle</Mark><Mark x={316} y={146} anchor="start" color={tone.truth}>base seen</Mark><Mark x={316} y={162} anchor="start" color={tone.truth}>by laser</Mark><Mark x={14} y={24} anchor="start">Height</Mark><Mark x={220} y={204}>Time</Mark></>;
 }
 
 export default {
   'weather-echo-volume': [208, EchoVolume],
   'weather-bright-or-fast': [186, BrightOrFast],
   'weather-waves-on-current': [204, WavesOnCurrent],
-  'landscape-what-each-measures': [188, WhatEachMeasures],
+  'landscape-what-each-measures': [226, WhatEachMeasures],
   'landscape-point-and-volume': [226, PointAndVolume],
   'landscape-frequency-scale': [198, FrequencyScale],
   'landscape-three-sensors': [204, ThreeSensors],
@@ -184,6 +188,6 @@ export default {
   'ocean-two-peaks': [224, TwoPeaks],
   'ocean-crossing-views': [206, CrossingViews],
   'research-separate-parcels': [188, SeparateParcels],
-  'research-warm-or-rising': [162, WarmOrRising],
+  'research-warm-or-rising': [186, WarmOrRising],
   'research-cloud-profile': [212, CloudProfile],
 };

@@ -108,7 +108,7 @@ const atmosphere = {
     {
       title: 'RASS observes acoustic speed',
       text: 'A radio acoustic sounding system (RASS) sends sound upwards and follows it with radar. The radar sees how fast the sound moves past the ground.\n\n' +
-        'That speed has two parts: the speed of sound in the air, which depends on temperature, and the vertical motion of the air. Near 10 °C, one metre per second of rising air looks like about 1.6 °C of extra warmth. A separate wind measurement is needed to take it away.\n\n' +
+        'That speed has two parts: the speed of sound in the air, which depends on temperature, and the vertical motion of the air. Near 10 °C, one metre per second of rising air looks like about 1.7 °C of extra warmth. A separate wind measurement is needed to take it away.\n\n' +
         'The result is the virtual temperature. That is the temperature dry air would need to have the same density as the moist air at the same pressure. Compare it with a weather balloon only after matching the heights, and remember that the balloon drifts.',
     },
     {
@@ -146,7 +146,7 @@ const planetary = {
   concepts: [
     {
       title: 'Radar provides a different observation from optical astrometry',
-      text: 'A telescope shows where an asteroid stands against the stars. That is a direction. A radar measures how long the signal takes and how its frequency shifts. These give the distance and the speed along the line of sight. An orbit can be worked out much better from both together.\n\n' +
+      text: 'A telescope shows where an asteroid stands against the stars. That is a direction. Measuring such directions exactly is called astrometry, and optical astrometry does it with light. It tells how the asteroid moves across the sky, in the plane of the sky, but not how far away it is. A radar measures how long the signal takes and how its frequency shifts. These give the distance and the speed along the line of sight. An orbit can be worked out much better from both together.\n\n' +
         'A round trip of 2 seconds means a distance of about 300,000 km, not quite as far as the Moon. For asteroids the trip takes much longer. The Earth and the asteroid both move in the meantime, so the times of sending and receiving are recorded separately.',
     },
     {
