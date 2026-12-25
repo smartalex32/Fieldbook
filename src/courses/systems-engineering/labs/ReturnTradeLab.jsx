@@ -30,7 +30,7 @@ export default function ReturnTradeLab() {
       </PlotStage>
       <PlotStage formula="Then: which do we prefer?" status={names.length === 2 ? 'tie' : first.name}>
         <Drawing height={230} maxWidth={440} label={`Weighted scores against recovery weight. At ${recovery} percent: ${ranked.map(({ name, score }) => `${name} ${score.toFixed(2)}`).join(', ')}.`}>{width =>
-          <FigurePlot x={36} y={32} w={width - 58} h={148} xDomain={[0, 100]} yDomain={[0, 5]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4, 5]} xLabel="recovery weight, %" yLabel="score">{(px, py) => <>
+          <FigurePlot x={36} y={32} w={width - 58} h={148} xDomain={[-4, 100]} yDomain={[0, 5]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 1, 2, 3, 4, 5]} xLabel="recovery weight, %" yLabel="score">{(px, py) => <>
             {ranked.map(({ id, recovery: r, maintenance: m, score }) => <g key={id}><path d={`M${px(0)} ${py(m)}L${px(100)} ${py(r)}`} stroke={look[id].color} strokeWidth="2.6" strokeDasharray={look[id].dash} /><circle cx={px(recovery)} cy={py(score)} r="5.5" fill={look[id].color} /></g>)}
             <Guide d={`M${px(recovery)} ${py(0)}V${py(5)}`} color={c.ink} />
           </>}</FigurePlot>}</Drawing>

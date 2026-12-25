@@ -174,10 +174,29 @@ test('all interactive planning inputs keep dependencies ordered and effort withi
 
 test('a draft states a limit only where a time follows a limiting word', () => {
   const cases = [['within two seconds', 2], ['within 1 minute', 60], ['within 500 ms', 0.5], ['at most 2.5 s', 2.5],
-    ['replay the 30 second fixture and respond within 2 seconds', 2], ['replay the 30 second fixture', null], ['quickly', null]];
+    ['replay the 30 second fixture and respond within 2 seconds', 2], ['replay the 30 second fixture', null], ['quickly', null],
+    ['no longer than 2 seconds after acceptance', 2], ['2 seconds or less after acceptance', 2], ['in not more than 2 seconds', 2],
+    ['within a maximum of 2 seconds', 2], ['2 seconds at most', 2], ['shall respond 2 seconds after acceptance', 2], ['within 1,500 ms', 1.5],
+    ['for 30 seconds', null], ['every 5 seconds', null], ['while its age is at most 120 seconds', null]];
   for (const [text, limit] of cases) {
     assert.equal(statedLimit(text), limit, text);
     assert.equal(readSentence(text).limitSeconds, limit, text);
     assert.equal(reviewDraft(`The workspace shall answer ${text}.`, 'timing').includes(rewriteCases.timing.measure), limit === null, text);
   }
+});
+
+test('a draft with several times states the one that limits the response', () => {
+  const cases = [
+    ['When a reading less than 30 seconds old arrives, the workspace shall display it within 2 seconds.', 2],
+    ['When a reading arrives within 30 seconds of the last one, the workspace shall display it within 2 seconds.', 2],
+    ['When no reading arrives within 30 seconds, the workspace shall display Unknown.', null],
+    ['When a reading less than 30 seconds of age arrives, the workspace shall display it.', null],
+    ['Within 2 seconds of acceptance, the workspace shall display the update.', 2],
+    ['The display delay shall not be later than 2 seconds after acceptance.', 2],
+    ['When the workspace accepts an update, the workspace shall display it no longer than 2 seconds after acceptance.', 2],
+    ['The workspace shall display the update 2 seconds or less after acceptance.', 2],
+  ];
+  for (const [text, limit] of cases) assert.equal(statedLimit(text), limit, text);
+  assert.deepEqual(reviewDraft(cases[0][0], 'timing'), []);
+  assert.deepEqual(markWords('An old reading, 30 seconds old').map(({ vague }) => vague), [false, true, false, false, false, false]);
 });

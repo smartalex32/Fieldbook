@@ -171,7 +171,7 @@ Replaced four box diagrams with 46 drawings, rebuilt the three labs on the share
 
 ## Independent review fixes, 2026-12-25
 
-The mitigation lab draws the current pumps whenever they are within the limit and names them when they score highest, as they do at a 1% shared interruption and 20% risk weight. The risk sentence now shows its four parts, and the sampling and fault-tree drawings match their captions. Questions and answers are unchanged.
+The mitigation lab draws the current pumps whenever they are within the limit and names them when they score highest, as they do at a 1% shared interruption and 20% risk weight. The risk sentence now shows its four parts, and the sampling and fault-tree drawings match their captions. The lab charts keep counts and dots clear of the axis text, and `fault-trees-and-common-causes` explains the word witness that the capstone uses. Questions and answers are unchanged.
 
 ## Review revision validation
 

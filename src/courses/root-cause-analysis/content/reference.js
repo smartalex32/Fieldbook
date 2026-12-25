@@ -16,6 +16,7 @@ export const glossary = [
   [['Evidence ledger', 'Provenance ledger'], 'A record of observations, origin, versions, acquisition conditions and their links to inferences.'],
   [['Exposure'], 'Eligible opportunities for the mechanism or outcome to occur during an observation window.'],
   [['Fault tree'], 'A logical model connecting one defined top event to combinations of contributing events.'],
+  [['Fixture', 'fixtures'], 'A fixed set of inputs that is saved and run again, so that two runs can be compared.'],
   [['Fishbone diagram', 'Cause-and-effect diagram'], 'A branching map of possible contributors to one defined effect.'],
   [['Five Whys', 'Why chain'], 'Iterative questions that propose an upstream explanation for each link and help surface investigation leads.'],
   [['Intervention'], 'A deliberate change used to alter a condition, test a mechanism or limit an outcome.'],
@@ -28,6 +29,7 @@ export const glossary = [
   [['Root cause'], 'A supported mechanism or upstream condition whose change can prevent or reduce recurrence within the specified scope.'],
   [['Top event'], 'The specified adverse state or outcome that a fault tree explains.'],
   [['Trigger'], 'An event or change that initiates the causal sequence under study.'],
+  [['Witness', 'witnesses'], 'A record, count or check that supports a claim, best obtained separately from the thing it supports.'],
 ];
 
 export const reference = {

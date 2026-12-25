@@ -88,7 +88,7 @@ Replaced four box diagrams with 71 drawings, rebuilt the four labs on the shared
 
 ## Independent review fixes, 2026-12-25
 
-The closing and reopening rule is now the same in every lesson: a traced mix-up or a rate above 1% reopens the case. The six follow-up failures were traced to samples corrected after the report went out. RUN-K is recorded as the same settings as RUN-P, and the timeline names ingress, worker and receipt. The fault-tree lab also appears in `find-minimal-sets`. Three practice answers were reworded, in `compare-with-a-baseline`, `use-five-whys` and `trace-a-simulation-discrepancy`. Scored questions are unchanged.
+The closing and reopening rule is now the same in every lesson: a traced mix-up or a rate above 1% reopens the case. The six follow-up failures were traced to samples corrected after the report went out. RUN-K is recorded as the same settings as RUN-P, and the timeline names ingress, worker and receipt. The fault-tree lab also appears in `find-minimal-sets`. The words fixture and witness, which the reviews and the capstone use, are explained in `compare-with-a-baseline` and `preserve-evidence` and in the glossary. Three practice answers were reworded, in `compare-with-a-baseline`, `use-five-whys` and `trace-a-simulation-discrepancy`. Scored questions are unchanged.
 
 ## Registered integration evidence
 

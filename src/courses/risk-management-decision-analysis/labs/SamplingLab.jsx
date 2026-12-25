@@ -38,7 +38,7 @@ export default function SamplingLab() {
     </PlotStage>
     <PlotStage formula="All the windows together" status={`${trials} windows`}>
       <Drawing height={264} maxWidth={680} label={'Sample frequency bars and dashed exact probabilities at 0, 4 and 12 bench hours. ' + hits + ' severe samples in ' + trials + ' windows.'}>{width =>
-        <FigurePlot x={50} y={28} w={width - 66} h={180} xDomain={[-2, 14]} yDomain={[0, 100]} xTicks={[[0, '0 h'], [4, '4 h'], [12, '12 h']]} yTicks={[[0, '0'], [25, '25%'], [50, '50%'], [75, '75%'], [100, '100%']]} xLabel="bench time lost in the window" yLabel="share of windows">{(px, py) => rows.map((row, index) => <g key={row.loss}>
+        <FigurePlot x={50} y={28} w={width - 66} h={180} xDomain={[-2, 14]} yDomain={[0, 110]} xTicks={[[0, '0 h'], [4, '4 h'], [12, '12 h']]} yTicks={[[0, '0'], [25, '25%'], [50, '50%'], [75, '75%'], [100, '100%']]} xLabel="bench time lost in the window" yLabel="share of windows">{(px, py) => rows.map((row, index) => <g key={row.loss}>
           <rect x={px(row.loss) - 16} y={py(row.observed * 100)} width="32" height={py(0) - py(row.observed * 100)} fill={colors[index]} fillOpacity=".34" stroke={colors[index]} strokeWidth="1.8" /><Guide d={`M${px(row.loss) - 25} ${py(row.exact * 100)}H${px(row.loss) + 25}`} color={c.ink} dash="6 3" width={2.6} /><Mark x={px(row.loss)} y={py(Math.max(row.observed, row.exact) * 100) - 8} mono>{row.count}</Mark>
         </g>)}</FigurePlot>}</Drawing>
       <div className="project-key project-note">Bars: simulated share, with the count above. Dashes: exact chance.</div>

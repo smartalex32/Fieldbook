@@ -37,7 +37,7 @@ export default function MitigationLab() {
       </PlotStage>
       <PlotStage formula="Then the preference" status={`weight ${weight}%`}>
         <Drawing height={262} maxWidth={460} label={`Scores against risk weight. At ${weight}%: ${drawn.map(option => `${option.label.toLowerCase()} ${score(option.value)}${option.eligible ? '' : ', over the limit'}`).join('; ')}. Better pumps and split feed tie: ${tieLabel}.`}>{width =>
-          <FigurePlot x={44} y={28} w={width - 62} h={184} xDomain={[0, 100]} yDomain={[0, 1]} xTicks={[[0, '0'], [50, '50%'], [100, '100%']]} yTicks={[[0, '0'], [0.5, '0.5'], [1, '1.0']]} xLabel="weight given to risk" yLabel="total score">{(px, py) => <>
+          <FigurePlot x={44} y={28} w={width - 62} h={184} xDomain={[-4, 100]} yDomain={[0, 1]} xTicks={[[0, '0'], [50, '50%'], [100, '100%']]} yTicks={[[0, '0'], [0.5, '0.5'], [1, '1.0']]} xLabel="weight given to risk" yLabel="total score">{(px, py) => <>
             <Guide d={`M${px(weight)} ${py(0)}V${py(1)}`} color={c.axis} />
             {drawn.map(option => <g key={option.id}><Curve points={[[0, optionValue(option, 0)], [100, optionValue(option, 1)]]} px={px} py={py} tone={colors[option.id]} width={option.eligible ? 3 : 1.8} dash={!option.eligible ? '3 5' : option === current ? '11 5' : undefined} /><circle cx={px(weight)} cy={py(option.value)} r="5.5" fill={option.eligible ? colors[option.id] : c.plot} stroke={colors[option.id]} strokeWidth="2.2" /></g>)}
             {switchWeight !== null && <circle cx={px(switchWeight * 100)} cy={py(optionValue(pumps, switchWeight))} r="9" fill="none" stroke={c.ink} strokeWidth="2" />}

@@ -4,6 +4,7 @@ import { assessmentHref, courseHref } from '../src/catalog.js';
 import { learningRecordKey } from '../src/learning.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { labelProblems } from './fixtures/label-problems.js';
 import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 const id = 'risk-management-decision-analysis';
@@ -300,3 +301,14 @@ test('current pumps are drawn when they pass the limit and win', async ({ page }
   await expect(lab.getByText(/At this weight the highest score goes to current pumps/)).toBeVisible();
   await expect(lab.getByRole('img', { name: /current pumps 0\.9204/ })).toBeVisible();
 });
+
+for (const width of [320, 1280]) {
+  test(`the count above a tall bar stays clear of the axis title at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const { labs, lessonsById } = catalog.coursesById.get(id);
+    const lab = await openLab(page, 'monte-carlo-replay', labs[lessonsById['monte-carlo-replay'].lab].title);
+    await lab.getByRole('slider', { name: 'Severe-loss probability' }).fill('0');
+    await expect(lab.getByText('0 of 20 windows', { exact: true })).toBeVisible();
+    expect(await lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
+  });
+}

@@ -72,6 +72,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await window.selectOption('changed');
     await expect(effect.getByText('Workload does not match the baseline')).toBeVisible();
     await expect(effect.getByText(/they could not have failed this way/)).toBeVisible();
+    await expect(effect.getByText('1,200 runs, few count', { exact: true })).toBeVisible();
     await window.selectOption('repeated');
     await expect(effect.getByText('Observed failure rate exceeds the ceiling')).toBeVisible();
     await effect.locator('summary').press('Enter');
