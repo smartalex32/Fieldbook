@@ -6,10 +6,22 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/software-architecture-system-design/course.js';
 import {
   bookingCapacity,
+  bookingRace,
+  cancelRequest,
+  changeRequests,
+  changeTrace,
   compareDesigns,
+  cutoverMinutes,
+  cutoverRun,
   eventProjection,
   eventSequences,
+  moduleDesigns,
+  repeatRequest,
   runtimeDependency,
+  runtimeLanes,
+  runtimeTrace,
+  serviceDays,
+  serviceWindow,
 } from '../src/courses/software-architecture-system-design/labs/models.js';
 
 const plan = readFileSync(new URL('../docs/software-architecture-system-design-course-plan.md', import.meta.url), 'utf8');
@@ -135,4 +147,116 @@ test('connection screening precedes ranking, with inclusive feasibility boundari
   assert.deepEqual(compareDesigns(48, 60).leaders, ['Joint release', 'Independent service']);
   assert.deepEqual(compareDesigns(48, 0).results.map(({ score }) => score), [5, 2]);
   assert.deepEqual(compareDesigns(48, 100).results.map(({ score }) => score), [3, 5]);
+});
+
+test('every symbol in a displayed equation has a definition', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  for (const lesson of lessons) {
+    const equations = lesson.concepts.flatMap(({ text }) => [...text.matchAll(/\$\$([\s\S]+?)\$\$/g)].map(([, body]) => body));
+    const defined = new Set(Object.keys(course.equationNotation[lesson.id] ?? {}));
+    for (const equation of equations) {
+      const symbols = equation.replaceAll('\\lambda', 'λ').replace(/\\[a-z]+/g, ' ').match(/[A-Za-zλ](?:_[a-z])?/g) ?? [];
+      for (const symbol of symbols) assert.ok(defined.has(symbol), `${lesson.id}: ${symbol}`);
+    }
+  }
+});
+
+test('one owner takes a closing day in one edit, and no design hides a new answer', () => {
+  assert.deepEqual(changeTrace('copies', 'closure').edits, ['web', 'kiosk', 'reminders']);
+  assert.deepEqual(changeTrace('module', 'closure').edits, ['availability']);
+  assert.deepEqual(changeTrace('module', 'table'), { edits: ['availability'], checks: [], untouched: ['web', 'kiosk', 'reminders', 'reporting'] });
+  assert.deepEqual(changeTrace('table', 'table').edits, ['reporting', 'availability']);
+  for (const [design, parts] of Object.entries(moduleDesigns)) {
+    assert.ok(changeTrace(design, 'answer').edits.length >= 3);
+    for (const change of Object.keys(changeRequests)) {
+      const { edits, checks, untouched } = changeTrace(design, change);
+      assert.deepEqual([...edits, ...checks, ...untouched].sort(), Object.keys(parts).sort(), `${design} ${change}`);
+    }
+  }
+});
+
+test('the same key repeats an answer, and a new key makes a second booking or a wrong refusal', () => {
+  const run = (lost, sameKey, anyRoom) => repeatRequest({ lost, sameKey, anyRoom });
+  for (const lost of ['none', 'request', 'reply']) {
+    for (const sameKey of [true, false]) {
+      for (const anyRoom of [true, false]) {
+        const { bookings, messages, events, reply, repeated } = run(lost, sameKey, anyRoom);
+        assert.equal(repeated, lost !== 'none');
+        assert.equal(bookings.length, lost === 'reply' && !sameKey && anyRoom ? 2 : 1);
+        assert.equal(reply, lost !== 'reply' || sameKey ? 'R401' : anyRoom ? 'R402' : 'taken');
+        assert.equal(events.length, messages.filter(({ from, lost: gone }) => from === 0 && !gone).length);
+      }
+    }
+  }
+});
+
+test('looking first allows two bookings until the second look comes after the save', () => {
+  for (let gap = 0; gap <= 80; gap += 10) {
+    assert.equal(bookingRace({ claim: false, gap }).active, gap < 40 ? 2 : 1, `gap ${gap}`);
+    const claimed = bookingRace({ claim: true, gap });
+    assert.equal(claimed.active, 1);
+    assert.deepEqual(claimed.results, ['R401', 'taken']);
+    assert.equal(Boolean(claimed.waits), gap < 40);
+  }
+});
+
+test('the traced exchange agrees with the outcome and keeps cause before effect', () => {
+  const { kiosk, bookings, reminders, store } = runtimeLanes;
+  for (const mode of ['shared', 'separate']) {
+    for (const handoff of ['blocking', 'deferred']) {
+      for (const failed of [false, true]) {
+        const options = { mode, handoff, failed };
+        const run = runtimeTrace(options);
+        const find = (from, to) => run.messages.find(message => message.from === from && message.to === to && !message.lost);
+        const answer = find(bookings, kiosk);
+        assert.equal(run.confirms, runtimeDependency(options).confirms);
+        assert.equal(answer?.label === 'R401', run.confirms);
+        assert.equal(Boolean(find(bookings, store)), run.confirms);
+        assert.equal(Boolean(answer), run.bookingUp);
+        assert.equal(run.answeredAt, answer?.arrive ?? null);
+        if (run.confirms) assert.ok(find(store, bookings).at > find(bookings, store).arrive && find(store, bookings).arrive < answer.at);
+        if (run.confirms && run.blocking) assert.ok(find(reminders, bookings).arrive < find(bookings, store).at);
+        assert.ok(run.messages.every(({ at, arrive }) => at < arrive && arrive <= 100));
+        assert.ok(run.steps.every((step, index) => index === 0 || step > run.steps[index - 1]));
+        assert.equal(run.steps.at(-1), 100);
+      }
+    }
+  }
+});
+
+test('counting bookings without a reply lowers the rate on the day with a full pool', () => {
+  for (const [day, { replies, unanswered }] of Object.entries(serviceDays)) {
+    assert.equal(replies.reduce((sum, [, count]) => sum + count, 0) + unanswered, 100, day);
+  }
+  assert.deepEqual([serviceWindow('pool', 0.4, false).timely, serviceWindow('pool', 0.4, false).counted], [87, 96]);
+  assert.equal(serviceWindow('pool', 0.4, true).rate, 0.87);
+  assert.equal(serviceWindow('reminders', 0.4, true).rate, 1);
+  assert.ok(serviceWindow('pool', 0.4, false).average < 0.25);
+});
+
+test('only the stored record decides every cancellation correctly', () => {
+  const cases = ['web', 'importer'].flatMap(route => ['A', 'B'].flatMap(stored => ['A', 'B'].map(claimed => ({ route, stored, claimed }))));
+  assert.ok(cases.every(request => cancelRequest({ ...request, check: 'stored' }).correct));
+  assert.equal(cancelRequest({ route: 'importer', stored: 'B', claimed: 'A', check: 'page' }).cancelled, true);
+  assert.equal(cancelRequest({ route: 'web', stored: 'B', claimed: 'A', check: 'claimed' }).correct, false);
+  assert.equal(cancelRequest({ route: 'web', stored: 'B', claimed: 'A', check: 'page' }).correct, true);
+});
+
+test('every change in the handover is refused or accepted, and only a return without a copy loses dates', () => {
+  for (let fence = 4; fence <= 16; fence += 1) {
+    for (let open = 4; open <= 16; open += 1) {
+      for (const goBack of [false, true]) {
+        for (const copyBack of [false, true]) {
+          const run = cutoverRun({ fence, open, goBack, copyBack });
+          const accepted = run.updates.filter(({ writer }) => writer).length;
+          assert.equal(accepted + run.refused, cutoverMinutes);
+          assert.equal(run.refused, Math.max(0, open - fence));
+          assert.equal((goBack ? run.inOld : run.inNew).length + run.missing.length, accepted);
+          assert.equal(run.missing.length > 0, goBack && !copyBack);
+        }
+      }
+    }
+  }
+  const clean = cutoverRun({ fence: 10, open: 10, goBack: true, copyBack: false });
+  assert.deepEqual([clean.both, clean.refused, clean.missing.length], [0, 0, 8]);
 });

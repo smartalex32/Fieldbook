@@ -73,35 +73,47 @@ Most lessons are estimated at 14 minutes each, including practice. Allow 16 minu
 
 | Group / unit | Lesson ID and outcome | Prior lessons | Illustration |
 | --- | --- | --- | --- |
-| Foundations / Drivers and boundaries | `architecture-drivers` — derive a measurable scenario from a stakeholder need | software development experience | — |
-| Foundations / Drivers and boundaries | `modules-and-dependencies` — choose a boundary by tracing the cost of change | architecture-drivers | dependency figure |
-| Foundations / Drivers and boundaries | `software-contracts` — specify successful, repeated and ambiguous outcomes | modules-and-dependencies | — |
-| Foundations / Policy, data and deployment | `application-architectures` — trace source dependencies in layered, hexagonal and Clean designs | modules-and-dependencies, software-contracts | ports figure |
-| Foundations / Policy, data and deployment | `state-and-invariants` — protect a booking invariant under concurrent writes | software-contracts | — |
-| Foundations / Policy, data and deployment | `deployment-boundaries` — justify process and release boundaries independently of code structure | application-architectures, state-and-invariants | runtime dependency lab |
-| Applied / Communication and views | `api-communication` — choose a communication model and define retry and compatibility semantics | software-contracts, deployment-boundaries | — |
-| Applied / Communication and views | `events-and-delivery` — preserve facts and consumer state through duplicate or delayed delivery | api-communication, state-and-invariants | event sequence lab |
-| Applied / Communication and views | `communicating-views` — select views that answer different reader questions | deployment-boundaries, events-and-delivery | view figure |
-| Applied / Operating under load and failure | `capacity-and-bottlenecks` — locate a throughput constraint and bound backlog growth | deployment-boundaries, events-and-delivery | capacity lab |
-| Applied / Operating under load and failure | `reliability-and-resilience` — design bounded failure and recovery for the user operation | api-communication, capacity-and-bottlenecks | runtime dependency lab |
-| Applied / Operating under load and failure | `observability` — specify signals and evidence for diagnosis and user-facing targets | communicating-views, reliability-and-resilience | — |
-| Advanced / Evaluating and recording decisions | `defensive-architecture` — place authorisation and data protection at trust boundaries | api-communication, state-and-invariants, observability | trust boundary figure |
-| Advanced / Evaluating and recording decisions | `evaluating-tradeoffs` — screen alternatives and test how assumptions alter preference | capacity-and-bottlenecks, defensive-architecture | design decision lab |
-| Advanced / Evaluating and recording decisions | `architecture-decisions` — write a decision record linked to evidence and a review trigger | evaluating-tradeoffs, communicating-views | — |
-| Advanced / Evolving and reviewing software | `recovering-legacy-architecture` — triangulate observed boundaries and dependencies | communicating-views, observability | — |
-| Advanced / Evolving and reviewing software | `incremental-modernisation` — stage replacement around a single write authority | recovering-legacy-architecture, state-and-invariants, architecture-decisions | cutover figure |
-| Advanced / Evolving and reviewing software | `architecture-review` — defend a design against counterexamples and qualify the evidence | incremental-modernisation, reliability-and-resilience, evaluating-tradeoffs | — |
+| Foundations / Drivers and boundaries | `architecture-drivers` — derive a measurable scenario from a stakeholder need | software development experience | 3 drawings |
+| Foundations / Drivers and boundaries | `modules-and-dependencies` — choose a boundary by tracing the cost of change | architecture-drivers | 3 drawings, lab `change-trace` |
+| Foundations / Drivers and boundaries | `software-contracts` — specify successful, repeated and ambiguous outcomes | modules-and-dependencies | 3 drawings, lab `repeat-request` |
+| Foundations / Policy, data and deployment | `application-architectures` — trace source dependencies in layered, hexagonal and Clean designs | modules-and-dependencies, software-contracts | 3 drawings |
+| Foundations / Policy, data and deployment | `state-and-invariants` — protect a booking invariant under concurrent writes | software-contracts | 3 drawings, lab `booking-race` |
+| Foundations / Policy, data and deployment | `deployment-boundaries` — justify process and release boundaries independently of code structure | application-architectures, state-and-invariants | 3 drawings, lab `runtime-dependency` |
+| Applied / Communication and views | `api-communication` — choose a communication model and define retry and compatibility semantics | software-contracts, deployment-boundaries | 3 drawings |
+| Applied / Communication and views | `events-and-delivery` — preserve facts and consumer state through duplicate or delayed delivery | api-communication, state-and-invariants | 4 drawings, lab `event-sequence` |
+| Applied / Communication and views | `communicating-views` — select views that answer different reader questions | deployment-boundaries, events-and-delivery | 3 drawings |
+| Applied / Operating under load and failure | `capacity-and-bottlenecks` — locate a throughput constraint and bound backlog growth | deployment-boundaries, events-and-delivery | 3 drawings, lab `capacity` |
+| Applied / Operating under load and failure | `reliability-and-resilience` — design bounded failure and recovery for the user operation | api-communication, capacity-and-bottlenecks | 4 drawings, lab `runtime-dependency` |
+| Applied / Operating under load and failure | `observability` — specify signals and evidence for diagnosis and user-facing targets | communicating-views, reliability-and-resilience | 3 drawings, lab `timely-rate` |
+| Advanced / Evaluating and recording decisions | `defensive-architecture` — place authorisation and data protection at trust boundaries | api-communication, state-and-invariants, observability | 3 drawings, lab `access-check` |
+| Advanced / Evaluating and recording decisions | `evaluating-tradeoffs` — screen alternatives and test how assumptions alter preference | capacity-and-bottlenecks, defensive-architecture | 3 drawings, lab `design-decision` |
+| Advanced / Evaluating and recording decisions | `architecture-decisions` — write a decision record linked to evidence and a review trigger | evaluating-tradeoffs, communicating-views | 3 drawings |
+| Advanced / Evolving and reviewing software | `recovering-legacy-architecture` — triangulate observed boundaries and dependencies | communicating-views, observability | 3 drawings |
+| Advanced / Evolving and reviewing software | `incremental-modernisation` — stage replacement around a single write authority | recovering-legacy-architecture, state-and-invariants, architecture-decisions | 3 drawings, lab `writer-cutover` |
+| Advanced / Evolving and reviewing software | `architecture-review` — defend a design against counterexamples and qualify the evidence | incremental-modernisation, reliability-and-resilience, evaluating-tradeoffs | 3 drawings |
 
 Foundations defines the decisions and the structures that implement them. Applied follows the structures across processes and measures effects under load and failure. Advanced connects security, comparison and ownership to the evolution of a live system. Each unit closes with a cumulative scored check. The capstone includes a design brief, required reproducible artefacts, scoring questions and self-review criteria.
 
 ## Labs
 
-| Lab | Relationship and controls | Assumptions and limits |
-| --- | --- | --- |
-| Runtime dependency | Switch shared or separate reminder deployment, healthy or failed reminder, and blocking or deferred handoff. Inspect active route and both operation outcomes. | One fault at a time. Shared failure is a process crash. Successful persistence requires the booking store, which is healthy in every row. No timing or recovery distribution. |
-| Event sequence | Deliver two versioned booking snapshots in order, replay one or send latest first. Step through the resulting event and projection. | One booking, complete snapshots, preassigned monotonic versions, durable consumer update and serial processing. No broker or throughput emulation. |
-| Capacity | Change arrival rate and replica count. Inspect fixed-capacity storage, bottleneck and backlog at 60 s. | Constant average rates, empty initial queue, deterministic fluid balance, homogeneous workers, unlimited waiting and no retries. Estimates counts, not percentiles. |
-| Design decision | Adjust a measured connection ceiling and weight for reminder isolation. Inspect infeasible alternatives, scores and ties. | Synthetic estimates and fixed ratings; operating budgets are whole numbers of connections. A scenario probe is still required to establish feasibility. |
+The labs are in `labs/BoundaryLabs.jsx`, `RuntimeLabs.jsx` and `DecisionLabs.jsx`. All results come from pure functions in `labs/models.js`, which the Node tests check over every control setting.
+
+| Lab and lesson | Opens at | Controls and expected evidence | Assumptions and limits |
+| --- | --- | --- | --- |
+| `change-trace`, `modules-and-dependencies` | Close on 25 December, copied rules | Four changes and three designs. Copied rules need three edits, one owner needs one. A new answer still reaches every screen. | Counts places to edit, not hours of work. |
+| `repeat-request`, `software-contracts` | Reply lost, same key, second 3 | What is lost, key and room of the second request. A new key gives a wrong refusal or a second booking. | One reader, one repeat, keys never expire. |
+| `booking-race`, `state-and-invariants` | Look, then save, B 20 ms later | Rule and delay of B, 0 to 80 ms. The double booking ends at 40 ms, but only one claim per slot is safe at any delay. | Fixed times: 20 ms travel, 40 ms save. |
+| `runtime-dependency`, `deployment-boundaries` and `reliability-and-resilience` | Healthy, blocking | Shared or separate processes, healthy or failed reminder, blocking or deferred handoff. Only separate and deferred confirms during the fault. | One fatal process fault. The booking store is healthy. The order is real, the durations are not. |
+| `event-sequence`, `events-and-delivery` | Ordered, one message delivered | Three delivery orders, with or without the check of ID and version. Without it, “latest first” ends with a cancelled room shown as booked. | One booking, complete snapshots, serial processing. |
+| `capacity`, `capacity-and-bottlenecks` | 70 requests/s, 1 replica | Arrival rate and replicas. 1,800 requests wait after a minute. From three replicas on, the store is the limit. | Constant average rates, empty initial queue, no retries. No percentiles. |
+| `timely-rate`, `observability` | All connections busy, limit 0.40 s | Day, limit and whether bookings without a reply count. 87 of 96 becomes 87 of 100. | 100 invented bookings per day. |
+| `access-check`, `defensive-architecture` | Check on the web page | Place of the check, route, real and claimed branch. Only the check against the stored record is right in all eight cases. | Signed-in staff of Branch A. |
+| `design-decision`, `evaluating-tradeoffs` | Limit 48, isolation 50% | Connection ceiling and isolation weight. Tie at 60%. Below 40 connections only the joint release is left, and below 32 nothing. | Invented estimates and fixed ratings. |
+| `writer-cutover`, `incremental-modernisation` | Four minutes with two writers | End of the old writer, start of the new one, return and copy. A clean handover at minute 10 and a return without a copy lose eight dates. | One change a minute, no repeated change to one date. |
+
+### Visual direction
+
+Figures and labs follow the [Fieldbook design language](visualization-design-language.md). One meaning per colour holds in the whole course and is recorded in `parts.jsx`. The figures show the booking system at work: calls and data that move, and what changes in the code or the load when the design changes. The `figures` folder holds the drawings and `content/diagrams.js` their titles and captions. The course has 56 drawings.
 
 ### Notation
 
@@ -123,4 +135,5 @@ Full design-pattern catalogues, formal graph algebra and layout, automated archi
 - Independent instructional review — Claude Sonnet, 3 December 2026, on `2e35a55`. Reviewed every lesson, worked number, assessment, lab prompt and coverage map. Corrected the unordered-increment answer, taught queue age in the reliability lesson and gave the capstone time for a complete evidence package. Defined connection pools and delivery intent before use, derived the connection estimates, and aligned the compatibility and retry examples with their learning outcomes.
 - Browser integration, keyboard and visual review — Chromium and WebKit checked at 320 and 1280 px in light and dark. The catalog exposes a Software Engineering domain and links to Systems Engineering preparation. Integration fixed empty illustration sections on lessons without diagrams.
 - Course expectations revision. The booking timeline marks the commit and acknowledgement separately, the relay trace follows durable state through a crash and replay, and the capacity lesson connects its offered-rate model to measured throughput. All seven focused Node checks passed. [Issue #55](https://github.com/smartalex32/Fieldbook/issues/55)
+- Drawings, labs and reading order — Claude Opus 5.6 (author), 25 December 2026. Rebuilt the figures and the four labs, added six labs, an everyday opening for each lesson and definitions at first use. Every drawing and lab was inspected at phone and desktop widths.
 - Human subject-matter expert approval — pending.

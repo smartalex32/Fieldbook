@@ -8,19 +8,22 @@ export const applied = [
     outcome: 'Select a communication pattern and specify its acceptance, retry and compatibility rules.',
     minutes: 14,
     prerequisites: ['software-contracts', 'deployment-boundaries'],
-    intuition: 'The kiosk needs an immediate answer to “is the room reserved?”. Staff could wait for a monthly export. Designing both as requests that keep a connection open makes slow reports use capacity needed for booking.',
+    intuition: 'At the desk, some questions need an answer now: “Is this room free?” Others do not: “Please print last month’s list.” You would not stand at the desk for ten minutes waiting for the printer. Software has the same choice each time one part asks another for something.',
+    markdown: true,
+    figureAfter: 'Choose the interaction by the answer the caller needs',
+    conceptFigures: { 'Budget time and preserve intent': 'spend-the-budget', 'Keep mixed versions compatible': 'old-and-new-messages' },
     concepts: [
       {
         title: 'Choose the interaction by the answer the caller needs',
-        text: 'An application programming interface (API) defines how software invokes behaviour. An in-process call shares the process lifetime. A synchronous network interaction makes the caller wait for a reply from another process and can fail at either endpoint or along the path. An asynchronous interaction lets the receiver accept work for later completion. Define whether acceptance means queued, durably recorded or complete. Hypertext Transfer Protocol (HTTP) status 202 means accepted for processing and the work may still fail. Return a status location or another documented way of learning the outcome.',
+        text: 'An application programming interface (API) describes how one piece of software can use another. There are three common ways to use one.\n\nA call inside the process is the quickest. Both sides live and stop together.\n\nA synchronous request goes to another process, and the caller waits for the reply. Now either side can fail, and so can the network between them.\n\nWith asynchronous work, the receiver accepts the job and does it later. Say precisely what “accepted” means. Is the job only in memory, stored safely, or already done? In HTTP, the protocol of the web, the status code 202 means “accepted, not finished”. The job can still fail. So give the caller a way to ask how it went.',
       },
       {
         title: 'Budget time and preserve intent',
-        text: 'A deadline is the latest time the caller will wait for the whole operation. Give downstream calls a smaller remaining budget. Repeating requests consumes capacity and needs a policy for ambiguous writes. HTTP defines safe methods such as GET as essentially read-only by semantics. It also defines methods such as PUT as idempotent in intended effect. POST has no general idempotency guarantee, so a documented application contract can require a stable booking key on retriable POST requests. Even an idempotent request still uses resources on every attempt.',
+        text: 'A deadline is the latest moment at which the caller still wants the answer. Treat the time until then as a budget. Each step spends part of it, and the next step gets only what is left.\n\nA retry also costs time and work. Before you repeat a request, ask two questions. Is there enough time left? And is it safe to do this twice?\n\nHTTP gives a partial answer to the second question. GET only reads. PUT sets a value, so doing it twice has the same intended effect as doing it once. POST has no such general promise. A booking is normally sent with POST, so the contract has to add a key that makes repeats safe. Even a safe repeat still uses capacity on the server.',
       },
       {
         title: 'Keep mixed versions compatible',
-        text: 'Some kiosks may get the new message format while others still use the old one. A compatibility rule states what sender and receiver versions can interoperate. An optional additional field works only if existing receivers accept it and absence has a documented meaning. If the change alters what a field means or requires a new input, retain the old interface during migration. Run representative old requests against the new receiver and test how new callers behave if still routed to the old receiver.',
+        text: 'A new version never reaches every kiosk at the same moment. For a while, old and new programs talk to each other. A compatibility rule says which versions must understand each other.\n\nAdding an optional field is usually harmless, but only if two things are true. Old receivers must ignore a field they do not know. New receivers must know what a missing field means.\n\nChanging what a field means is not harmless, and neither is a new field that is required. In that case keep the old interface running until everyone has moved.\n\nTest both directions: send old requests to the new receiver, and send new requests to an old one.',
       },
     ],
     examples: [{
@@ -42,21 +45,23 @@ export const applied = [
     markdown: true,
     prerequisites: ['api-communication', 'state-and-invariants'],
     lab: 'event-sequence',
-    labPrompt: 'Step through Ordered delivery. Switch to Latest first and then Repeat first. Watch how the applied booking version and stale or duplicate outcomes change.',
-    labModelNote: 'Each event in this lab carries a complete snapshot. A version check that skips an older snapshot cannot fill missing data in a stream of deltas.',
-    intuition: 'Reporting marks a room booked. A cancellation arrives, then a delayed copy of the original booking message arrives. A consumer that applies every message in arrival order can resurrect the booking.',
+    labPrompt: 'Step through the ordered delivery. Then choose “Latest first” and “Repeat first” and watch which messages change the view. Finally let Reporting apply everything. Which order now ends with the wrong report?',
+    labModelNote: 'Each message here carries the full state of one booking. The version check could not repair missing messages that carry only a change.',
+    intuition: 'A reader cancels a booking. A minute later, a delayed copy of the old message “room booked” reaches the reporting program. It does what the message says and marks the room as booked again. Nobody did anything wrong, and yet the report is wrong. How can a program tell old news from new?',
+    figureAfter: 'Handle duplicates and ordering at the destination',
+    conceptFigures: { 'Separate the request from the fact': 'ask-then-tell', 'Keep publication tied to the write': 'relay-crash', 'Handle duplicates and ordering at the destination': 'whole-state-or-change' },
     concepts: [
       {
         title: 'Separate the request from the fact',
-        text: 'A command requests an action such as CancelBooking. An event records a fact such as BookingCancelled. A producer writes a fact and a consumer reacts to it, perhaps by updating a projection. A message broker is infrastructure that receives and forwards messages. It can let a producer finish before consumers do their work. Specify which facts are durable and how consumers determine per-record ordering, delivery and lag.',
+        text: 'A command asks for something to be done: CancelBooking. It can be refused. An event states something that has already happened: BookingCancelled. It cannot be refused, only noticed.\n\nThe program that states the fact is the producer. A program that reacts to it is a consumer. Reporting changes its counts, and Reminders drops a message that is no longer needed.\n\nBetween them often stands a message broker, which is software that takes in messages and passes them on. The producer can then finish its work without waiting for the consumers.\n\nWrite down which facts are stored safely, whether messages about one booking keep their order, and how far behind a consumer may be.',
       },
       {
         title: 'Keep publication tied to the write',
-        text: 'Writing a database change and sending a message independently creates a gap. A crash after commit can lose the message. Sending before commit can publish a fact that never became true. A transactional outbox saves a message record with the state change in the same transaction. A relay reads committed records and retries publication. A crash after publishing but before marking the record sent can produce duplicate delivery. At-least-once delivery allows duplicates as part of attempting reliable delivery under its stated recovery conditions.',
+        text: 'Saving a booking and sending a message are two separate actions, and a crash can happen between them. Save first, and the message may never be sent. Send first, and you may announce a booking that was never saved.\n\nA transactional outbox closes this gap. In the same transaction as the booking, Bookings also saves a note: “E1 still has to be sent.” Either both are stored or neither is. A small program, the relay, reads these notes and sends the messages.\n\nOne gap stays open. The relay can crash after it has sent E1 but before it has marked it as sent. When it starts again, it sends E1 a second time. This is called at-least-once delivery: under the stated conditions a message is not lost, but it can arrive more than once.',
       },
       {
         title: 'Handle duplicates and ordering at the destination',
-        text: 'An event ID identifies one fact and stays the same on every delivery attempt. A record version identifies the booking state described by that fact and increases as the booking changes. A consumer can make its result repeat-safe by storing a processed event ID with its projection change in one transaction. If each fact carries a complete snapshot and an increasing version per booking, the projection can ignore a lower version. A delta records a change rather than the full state. Some deltas depend on application order. Even when their order can change, missing deltas still need to be applied, replayed or recovered from a snapshot. Sending an external reminder involves a separate effect. Require a repeat-safe provider contract or expose an uncertain send for reconciliation when the provider’s outcome is ambiguous.',
+        text: 'The consumer therefore has to be able to deal with repeats and with old news. Two numbers help.\n\nThe event ID names one message and stays the same each time it is sent. The consumer stores each ID it has processed, in the same transaction as its own change. If the ID comes again, it skips the message.\n\nThe version counts the changes to one booking. If each event carries a complete snapshot, which is the full state of the booking, the consumer keeps the highest version and ignores a lower one.\n\nBe careful with events that carry only a change, also called a delta. “One more booking” cannot be skipped because a later one has already arrived. Each change must be applied, or the state must be loaded again from a snapshot.\n\nSending a message to a reader’s phone is a separate matter. The consumer cannot take it back or check it in its own database. Use a provider that recognises repeats, or mark the case as uncertain so that a person can check it.',
       },
     ],
     examples: [{
@@ -88,20 +93,22 @@ The crash leaves those durable records intact. The relay retries the message wit
     outcome: 'Choose a view for the reader and keep names and claims consistent across views.',
     minutes: 14,
     prerequisites: ['deployment-boundaries', 'events-and-delivery'],
+    intuition: 'A release engineer wants to know whether reporting runs in the same process as bookings. On the wall is a diagram with three boxes and a drum. It looks tidy, and it does not answer the question. A map of the bus lines does not help you to find a water pipe either.',
+    markdown: true,
     figureAfter: 'Give each diagram one question',
-    intuition: 'A release engineer asks whether reporting shares the booking process. The diagram on the wall shows three modules and a database icon. It gives no answer about where anything runs.',
+    conceptFigures: { 'Follow behaviour in a dynamic view': 'confirm-before-reminder', 'Keep the views aligned to evidence': 'one-name-two-views' },
     concepts: [
       {
         title: 'Give each diagram one question',
-        text: 'An architecture view shows the parts and relationships that answer a question. A viewpoint defines what belongs in that kind of diagram and how to read it. A context view identifies users, the system and external systems. A module view shows source ownership and dependencies. A deployment view shows which application instances and stores run on which nodes or environments. The C4 model offers levels for context, applications and data stores, components and code, plus supporting deployment and dynamic diagrams. Its container level describes runnable applications and data stores and need not imply a container runtime.',
+        text: 'An architecture view is a drawing or description that answers one kind of question about a system. A viewpoint is the recipe for it: what may appear, and what the shapes and arrows mean.\n\nThree views answer most questions. A context view shows who uses the system and which outside systems it talks to. A module view shows how the source code is divided and which part must know which. A deployment view shows what runs where.\n\nThe same name can look different in each. In a module view, Bookings is a piece of code. In a deployment view, it is part of a running application.\n\nYou may also meet the C4 model, which offers a fixed set of levels from context down to code. What it calls a container is any application or data store that runs. It does not have to be a container in the sense of a tool such as Docker.',
       },
       {
         title: 'Follow behaviour in a dynamic view',
-        text: 'A dynamic view shows interactions in a specific scenario. In a sequence diagram time progresses down the page and messages run between participants. Label whether a confirmation happens before or after a write. Include the lost-response or unavailable-reminder branch when explaining a quality scenario. In a module view, arrows may mean source imports. Use separate arrows or a legend when a different view represents requests, messages or deployment relationships.',
+        text: 'Some questions are about order. Does the reader get the confirmation before or after the booking is saved? A dynamic view answers this by following one scenario step by step.\n\nA common form is the sequence diagram. Each participant has a vertical line, time runs down the page, and an arrow is a message from one to another.\n\nDraw the unhappy path too. What happens if the reply is lost, or if Reminders is down?\n\nAlways say what an arrow means. In a module view it may mean “imports”, in a sequence diagram “sends”, and in a deployment view “connects to”. One arrow style for all three misleads the reader.',
       },
       {
         title: 'Keep the views aligned to evidence',
-        text: 'Use a stable name or identifier for Bookings across views. A module drawn inside the Booking App must be present in that application release. A deployment view showing Reminder Worker in a separate process can still share the physical host and its failures. State diagram scope, date or revision and unresolved edges. Confirm actual paths with runtime logs, configuration and ownership records, then link to the requirement or decision whose consequences the view explains.',
+        text: 'Use the same name for the same part in every view. If the module view says Reminders and the deployment view says Notifier, a reader cannot know whether they are the same thing.\n\nA drawing also ages. Write on it what it covers, its date or version, and which connections are not confirmed.\n\nCompare it with evidence, such as the settings on the server and the logs of real requests. A deployment view with two processes does not prove that they fail separately. They may still share one machine.\n\nFinally, link each view to the requirement or decision that it explains.',
       },
     ],
     examples: [{
@@ -123,31 +130,23 @@ The crash leaves those durable records intact. The relay retries the message wit
     markdown: true,
     prerequisites: ['deployment-boundaries', 'events-and-delivery'],
     lab: 'capacity',
-    labPrompt: 'At 70 requests/s add a second app replica and then a third. Compare the bottleneck and backlog. Increase arrivals above the storage limit and explain why adding a replica cannot stop the queue growing.',
-    labModelNote: 'The simplified balance uses average rates and an unlimited queue, so it cannot estimate response-time percentiles or when a bounded production queue sheds work.',
-    intuition: 'During sign-up week the librarian sees requests wait while the database is busy. The team can add application replicas, but each request still needs one write.',
+    labPrompt: 'At 70 requests/s, add a second replica and then a third. Watch which stage sets the limit. Then raise the arrivals above 90 requests/s. Why does another replica no longer help?',
+    labModelNote: 'The lab uses average rates and an endless queue. It cannot say how long a single request waits.',
+    intuition: 'In the first week of term, everyone wants a study room. Requests pile up. The team starts a second copy of the application, and it helps. They start a third and a fourth, and nothing improves any more. More tills do not help if everyone then has to leave through one narrow door.',
+    figureAfter: 'Build a limiting-rate model',
+    conceptFigures: { 'Count waiting work during a burst': 'burst-of-a-minute', 'Choose the intervention with a measurement': 'replicas-need-connections' },
     concepts: [
       {
         title: 'Build a limiting-rate model',
-        text: String.raw`Throughput is completed work per unit time. Capacity is the rate a resource can sustain under stated conditions. The bottleneck is the resource limiting that rate. Assume each request consumes one unit of application work and one write, identical application replicas distribute work evenly and the store has fixed capacity. The slower stage limits completions.
-
-$$C = \min(n c_a, c_d)$$
-
-Here $C$ is the path capacity in requests/s, $n$ counts application replicas, $c_a$ is requests/s per application replica and $c_d$ is the store limit expressed in requests/s.`,
+        text: 'Throughput is how much work is finished per second. Capacity is the most that a part can keep up under stated conditions. The bottleneck is the part that sets the limit for the whole path.\n\nTake a simple model. Every request needs one piece of application work and one write to the store. The application runs as several identical copies, called replicas, which share the work evenly. The store has a fixed capacity. Then the slower of the two stages decides.\n\n$$C = \\min(n c_a, c_d)$$\n\nHere $C$ is the capacity of the path in requests/s, $n$ is the number of application replicas, $c_a$ is what one replica can finish in requests/s, and $c_d$ is what the store can finish in requests/s. The function $\\min$ takes the smaller of two numbers.',
       },
       {
         title: 'Count waiting work during a burst',
-        text: String.raw`The backlog counts requests waiting to start service at the modelled rate. When requests arrive faster than the service finishes them, the difference joins the queue each second. The equation starts with an empty queue and treats both rates as steady flows.
-
-$$B(T) = \max(0, \lambda - C)T$$
-
-Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in requests/s and $T$ is elapsed time in seconds. This balance omits discrete bursts, work currently in service and retry traffic. Even when the model gives zero backlog, real arrivals can temporarily queue.
-
-[Load testing and capacity](#course/software-performance-engineering/load-and-capacity) calls $\lambda$ the offered rate and calls measured completions per second $X$, system throughput. In this ideal path, $C$ limits $X$ and $\lambda$ can exceed both. Its mean in-system count $L$ covers waiting and active requests when the boundary spans the whole path. $B(T)$ counts waiting requests at one instant, including during a burst when the model has no steady mean. The performance lesson's tested capacity also requires a latency and error target to hold.`,
+        text: 'If requests arrive faster than they are finished, the difference has to wait. The number of waiting requests is the backlog. Every second adds the same amount, so the backlog grows in a straight line.\n\n$$B(T) = \\max(0, \\lambda - C)T$$\n\nHere $B(T)$ is the backlog in requests, $\\lambda$ (lambda) is the rate at which requests arrive in requests/s, and $T$ is the time in seconds since the burst began. The function $\\max$ takes the larger of two numbers, so the backlog does not become negative. The queue starts empty, and both rates stay constant.\n\nReal arrivals are uneven. Even when this model says zero, some requests will wait for a moment. It also leaves out requests that are being worked on and requests that are repeated.\n\n[Load testing and capacity](#course/software-performance-engineering/load-and-capacity) calls $\\lambda$ the offered rate and calls measured completions per second $X$, system throughput. In this ideal path, $C$ limits $X$ and $\\lambda$ can exceed both. Its mean in-system count $L$ covers waiting and active requests when the boundary spans the whole path. $B(T)$ counts waiting requests at one instant, including during a burst when the model has no steady mean. The performance lesson\'s tested capacity also requires a latency and error target to hold.',
       },
       {
         title: 'Choose the intervention with a measurement',
-        text: 'Horizontal scaling adds instances. Vertical scaling increases capacity per instance. Measure throughput, elapsed time and resource saturation, or how close a constrained resource is to its limit. A connection pool keeps reusable database connections. Pool size limits how many connections a process may hold. After increasing replica count, rerun the same workload and check database latency, waits for a pool connection and tail latency, the slow end of the response-time distribution. Adding replicas can increase connection pressure. Load shedding deliberately refuses excess work. A bounded queue and early overload response can preserve the timely success of admitted work.',
+        text: 'There are two ways to add capacity. Horizontal scaling adds more copies. Vertical scaling makes each copy stronger. Before you do either, measure which part is saturated, that is, close to its limit.\n\nEvery copy also needs something from the others. A connection pool is a set of open database connections that a process keeps and reuses. If each replica holds 12 connections, a fourth replica may ask for more than the database allows.\n\nAfter a change, repeat the same load. Look at the time the database needs, at how long requests wait for a connection, and at the tail latency, which is the time of the slowest requests.\n\nSometimes adding capacity is not possible in time. Load shedding means refusing some requests on purpose, early and with a clear message. With a queue of limited length, the requests that are accepted still finish in time.',
       },
     ],
     examples: [{
@@ -170,21 +169,24 @@ Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in
     prerequisites: ['api-communication', 'capacity-and-bottlenecks'],
     lab: 'runtime-dependency',
     labOptions: { initialMode: 'separate' },
-    labPrompt: 'With separate processes and blocking handoff, fail the reminder process. Then switch to deferred handoff and compare the Booking outcome and Reminder outcome.',
-    labModelNote: 'Active edges show dependency at acknowledgement time. Recovery speed and queue limits are outside this model.',
-    intuition: 'A separate reminder service is down for 30 s. Kiosks retry every slow booking, which makes the main application busier. Even healthy rooms become difficult to reserve.',
+    labPrompt: 'With separate processes and a blocking handoff, let the reminder process fail. Then switch to the deferred handoff and compare the booking outcome and the reminder outcome.',
+    labModelNote: 'The lab shows which steps must succeed before the reader is confirmed. How long the recovery takes is outside it.',
+    intuition: 'The reminder service is down for 30 seconds. That should not matter much for bookings. But the kiosks notice that something is slow and send each request again, and then again. Now Bookings has three times the work, and nobody gets a room. A small fault became a large one, because everyone tried to help.',
+    markdown: true,
+    figureAfter: 'Name the operation and the failure',
+    conceptFigures: { 'Keep retries inside a budget': ['retries-multiply', 'spread-the-retries'], 'Degrade deliberately and test recovery': 'outage-then-drain' },
     concepts: [
       {
         title: 'Name the operation and the failure',
-        text: 'Reliability concerns whether a system performs its required operation correctly over stated conditions and time. Availability measures readiness or successful service under a specified measure. Resilience concerns maintaining or recovering useful service through disruption. A process health check can be green while readers cannot complete bookings. Define the critical path as the steps needed before acknowledgement, and distinguish accepted requests from bookings actually durably confirmed.',
+        text: 'Reliability means that a system does its job correctly over a stated time and under stated conditions. Availability is the share of time, or of requests, for which it works. Resilience is the ability to stay useful during a disturbance, or to return to normal soon.\n\nAll three need an answer to “does what?” A health check that only asks whether the program is running can say “up” while no reader can book a room.\n\nSo name the operation, and find its critical path: the steps that must succeed before the reader gets the confirmation. A request that was received is not yet a booking that was stored.',
       },
       {
         title: 'Keep retries inside a budget',
-        text: 'A retry budget bounds repeated attempts, including work produced by concurrent callers. Backoff spaces retries out, and jitter varies their timing so clients are less likely to retry together. Limit attempts and elapsed time, retry only eligible failures, and preserve the idempotency key. If three layers each permit three total attempts, a worst-case nested failure can cause 3 × 3 × 3 = 27 calls at the deepest layer for one caller request. Pick an owning layer and make overload responses explicit. A circuit breaker temporarily declines calls to a failing dependency under a stateful policy, with controlled probes before resuming normal traffic.',
+        text: 'Retries multiply. If a kiosk tries three times, and for each of these Bookings tries three times, and for each of those Reminders tries three times, then one press of a button can cause 3 × 3 × 3 = 27 calls at the last stage.\n\nA retry budget sets a limit, for example two attempts per booking or a small share of all calls. Let one layer do the retries, and let the others pass the failure on. Repeat only failures that may go away, and keep the idempotency key.\n\nTiming matters as well. Backoff means waiting longer before each new attempt. Jitter adds a random part to the wait, so that all the kiosks do not come back in the same instant.\n\nA circuit breaker goes one step further. After many failures it stops calling the broken part for a while. Then it lets a few test calls through, and returns to normal only if they succeed.',
       },
       {
         title: 'Degrade deliberately and test recovery',
-        text: 'Graceful degradation preserves a defined core operation while reducing another capability. Brookfield can defer reminders during a delivery outage, but must reject or report uncertainty when the authoritative booking store is unavailable. A bulkhead separates resources, such as request worker slots and database connections, to limit interference. Duplicate execution, backlog growth and shared failure sources still need tests. Define a recovery time objective for restoring the operation and a recovery point objective for tolerable data loss, expressed as a time window before disruption. Rehearse recovery with checks against both targets.',
+        text: 'Graceful degradation means giving up something less important on purpose, so that the core still works. Brookfield can send reminders later. It cannot confirm a booking that it was unable to store.\n\nA bulkhead divides a resource, like the walls that divide the hull of a ship. If bookings and reminders each have their own connections, a flood of reminders cannot use up those of the bookings.\n\nThen plan the recovery. Work that waited must be caught up, while new work keeps arriving. Two targets describe what is acceptable. The recovery time objective says how long it may take until the operation works again. The recovery point objective says how much recent data may be lost, measured as time before the failure.\n\nPractise the recovery and compare the result with both targets.',
       },
     ],
     examples: [{
@@ -205,19 +207,25 @@ Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in
     outcome: 'Define an eligible-operation indicator and correlate it to diagnostic signals across components.',
     minutes: 14,
     prerequisites: ['communicating-views', 'reliability-and-resilience'],
-    intuition: 'During a reminder outage the dashboard shows that the server is up. Readers report slow bookings and missed messages. The team needs evidence about two different promises.',
+    intuition: 'Readers complain that booking is slow. The dashboard shows a green light and an average of a quarter of a second. Both are true, and neither helps. The average hides the few who waited in vain. What would you need to see to notice them, and to find out why?',
+    markdown: true,
+    lab: 'timely-rate',
+    labPrompt: 'All connections were busy on this day. Read the average and the rate, then count the bookings that got no reply. Compare with the day on which the reminders were down. Which panel shows the trouble each time?',
+    labModelNote: 'All numbers are invented. A real pool or queue changes from second to second, and one snapshot can miss it.',
+    figureAfter: 'Measure the promise at the user boundary',
+    conceptFigures: { 'Correlate metrics, logs and traces': 'follow-one-booking', 'Watch both symptoms and causes': 'average-hides-the-tail' },
     concepts: [
       {
         title: 'Measure the promise at the user boundary',
-        text: 'A service level indicator (SLI) is a quantitative measure of an aspect of service. A service level objective (SLO) is a target for that indicator over a defined window. For timely confirmation, count valid non-conflicting booking submissions that receive a durable acknowledgement within 0.40 s and divide by all eligible submissions, including timeouts. State eligibility and how repeats of one user operation are counted. Distinguish user availability from transport success. An error budget is the allowed proportion of misses under the target, made concrete using the window’s denominator.',
+        text: 'A service level indicator (SLI) is a number that describes how well the service does, seen from the user’s side. A service level objective (SLO) is the target for that number over a stated period, such as 99% within ten minutes.\n\nFor “confirmed in time”, take all valid booking requests that did not run into a taken slot. Count those that received a stored confirmation within 0.40 s, and divide by all of them. Requests that got no answer belong to the total, or the worst cases disappear from the number.\n\nThe error budget is what the target leaves over. If 1% of 1,000 requests may miss the limit, the budget is 10. Fifteen misses overspend it by five.',
       },
       {
         title: 'Correlate metrics, logs and traces',
-        text: 'A metric aggregates numeric observations such as error count, latency, traffic or saturation. A structured log records a discrete event with fields such as outcome and request identifier. A trace links spans, or timed operation segments, across one execution path. Record meaningful IDs and timestamps so an operator can follow a confirmed booking to its delivery work. Use a small bounded set of metric labels, such as operation and outcome, and keep per-request identifiers in controlled traces or logs. Limit access and retention and omit reader information that diagnosis does not require.',
+        text: 'Three kinds of record answer three questions.\n\nA metric is a number collected over time, such as the count of slow bookings. It tells you that something is wrong. A trace follows one request through all the parts it touches. It consists of spans, and each span is one step with a start and an end. It tells you where the time went. A structured log is a list of single events with named fields. It tells you what exactly happened.\n\nGive each request an ID and write it into all of them. Then you can go from the metric to a trace and from there to the log line.\n\nDo not use such an ID as a label of a metric, because each new value creates another series to store. Use few, fixed labels there, such as the operation and the outcome. Leave out names and other details of the reader that you do not need, and limit who can see the records and how long they are kept.',
       },
       {
         title: 'Watch both symptoms and causes',
-        text: 'An external probe makes a request as a client would. That is black-box monitoring. Inside the service, check how many connections are busy and how long the oldest unsent reminder has waited. Those details help explain a failure the probe sees. Page an operator when a user promise is at risk and give them a concrete response. A healthy average can coexist with very slow requests and even a missing class of traffic, so publish the window, eligible counts and diagnostics for the slow tail. Sampling traces saves volume but a missing sampled trace is weak evidence of absence.',
+        text: 'You can watch a service from outside or from inside. Black-box monitoring sends a test request, as a reader would, and sees the symptom: no booking within the limit. From inside you see possible causes, such as a pool with no free connection or a reminder that has waited for seven minutes.\n\nWake someone up only when a promise to users is at risk, and tell them what to do first.\n\nDo not trust an average on its own. It can look good while a tenth of the readers wait far too long. Publish the period, the number of requests and something about the slowest ones.\n\nTraces are often recorded only for a sample of requests. If you find no trace of a problem, it may simply not be in the sample.',
       },
     ],
     examples: [{
