@@ -1,7 +1,7 @@
 export default {
   'power-is-a-rate': ['The same energy, delivered fast or slowly', 'Power is the height of each block. A short burst needs a high power to deliver the energy that a low, steady power delivers over a longer time.'],
   'how-echo-strength-is-described': ['Gains multiply along a chain', 'Each box multiplies the power that enters it. A gain is a ratio, so you only know the final power if you also know the power at the start. One nanowatt (nW) is a thousand-millionth of a watt.'],
-  'tenfold-steps': ['A decibel scale counts tenfold steps', 'The upper numbers multiply by ten at each step. The decibel numbers below only add ten. That turns a huge range of powers into a short scale.'],
+  'tenfold-steps': ['A decibel scale counts tenfold steps', 'The upper numbers multiply by ten at each step. The decibel numbers below only add ten. The height of each block follows the decibels, so a huge range of powers fits on a short scale.'],
   'decibels-model-ledgers': ['Decibels beside the ratios they stand for', 'Each bar shows the power ratio. Equal steps in decibels multiply the ratio, so 6 dB is two steps of doubling.'],
   'add-noise-powers': ['Two equal noise sources give 3 dB more', 'One picowatt (pW) is −90 dBm. Two such sources give 2 pW, which is −87 dBm.'],
   'verify-or-validate': ['Two different questions about a program', 'Verification compares the program with its own equation. Validation compares it with a measurement in the world. A program can pass the first and fail the second.'],

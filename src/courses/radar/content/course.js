@@ -48,7 +48,7 @@ const foundations = [
         text: 'Picture a broad bump drawn on squared paper. Finer squares give more places to put a mark along the bump. Whether you can see two bumps separately depends on how wide each one is. On a radar chart the squares are range bins, the steps of distance between one sample and the next.' +
           '\n\nResolution asks how far apart two reflectors must be to give two bumps. A plain pulse that lasts \\(\\tau_p\\) gives a resolution of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\). Two reflectors closer than \\(\\Delta R\\) merge into one return.' +
           '\n\nBin spacing asks how finely the echo is recorded. With \\(f_s\\) samples each second, it is \\(\\frac{c}{2 f_{s}}\\). Accuracy asks how close the reported distance is to the true one. A delay in a cable can shift every reading, however small the bins are.' +
-          '\n\nA clock that takes 10 million samples each second (10 MHz) gives bins 15 m apart. A plain 1 μs pulse still has a resolution of about 150 m, so one return covers about ten bins. The position of one strong, isolated return can be estimated to less than a bin. Two returns that close together would still merge.',
+          '\n\nA clock that takes 10 million samples each second (10 MHz) gives bins 15 m apart. A plain 1 μs pulse still has a resolution of about 150 m, so one return covers about ten bins. The position of one strong, isolated return can be estimated to less than a bin, if it stands well above the noise. The signal-to-noise ratio, or SNR, says how well it does. Two returns that close together would still merge.',
       },
       {
         title: 'Pulse repetition and unambiguous range',
@@ -369,7 +369,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         text: 'The outgoing wave spreads over a larger area as it travels. The reflector sends a little of the power back, and that returning wave spreads again. Antenna gain describes how strongly the antenna favours a direction. Radar cross section, or RCS, describes how strong an echo the reflector sends back. It is written \\(\\sigma\\) and given as an area.' +
           '\n\nFollow the power in steps. A transmitter of power \\(P_{t}\\) and an antenna of gain \\(G_{t}\\) give each square metre at distance \\(R\\) the power \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\).' +
           '\n\nThe reflector scatters this power, and at the radar each square metre receives \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\). The antenna collects it over an effective area \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\), where \\(G_r\\) is its gain on receive.' +
-          '\n\nPut together, the received power is \\[P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\] The number \\(L\\), which is at least 1, stands for all the losses. The gains here are plain ratios and not decibels.' +
+          '\n\nPut together, the received power is \\[P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\] The number \\(L\\), which is at least 1, stands for all the losses. The gains here are plain ratios and not decibels. Transmit is often shortened to TX and receive to RX.' +
           '\n\nRange appears to the fourth power. Twice the distance makes each spreading step four times weaker, so the echo falls to 1/16, about −12 dB. This holds for one small reflector. Rain fills the whole beam and follows a different rule.',
       },
       {
@@ -381,7 +381,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         title: 'Fourth-root maximum range scaling',
-        text: 'Suppose a detection needs at least \\(\\mathrm{SNR}_{\\min}\\). The greatest range for one pulse then follows from the same equation: \\[R_{\\mathrm{max}} = \\left(\\frac{P_t G_t G_r \\lambda^2 \\sigma}{(4\\pi)^3 L k T_{\\mathrm{sys}} B \\cdot \\mathrm{SNR}_{\\mathrm{min}}}\\right)^{1/4}\\]' +
+        text: 'Suppose a detection needs at least \\(\\mathrm{SNR}_{\\min}\\). This limit follows from how often you want to find the echo (the probability of detection, \\(P_D\\)) and how rarely noise may pass for one (the probability of a false alarm, \\(P_{\\mathrm{FA}}\\)). The greatest range for one pulse then follows from the same equation: \\[R_{\\mathrm{max}} = \\left(\\frac{P_t G_t G_r \\lambda^2 \\sigma}{(4\\pi)^3 L k T_{\\mathrm{sys}} B \\cdot \\mathrm{SNR}_{\\mathrm{min}}}\\right)^{1/4}\\]' +
           '\n\nThe power 1/4 matters most. Twice the transmit power multiplies the range by \\(2^{1/4} \\approx 1.19\\), a gain of 19 %. Twice the range needs 16 times the power, or 12 dB.' +
           '\n\nA better antenna site, lower losses or less clutter can therefore do more than a larger transmitter. The equation only covers sensitivity. Check separately that the reflector is in view.',
       },
@@ -644,7 +644,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         title: 'Chirp compression and sidelobe masking',
-        text: 'A plain pulse must be short to separate two objects, and a short pulse carries little energy. A sweep, or chirp, avoids this. Its length \\(T\\) sets the energy. Its bandwidth \\(B\\), the range of frequencies, sets the resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). The matched filter turns the long echo into a short peak. This is pulse compression.' +
+        text: 'A plain pulse must be short to separate two objects, and a short pulse carries little energy. A sweep, or chirp, avoids this. It is also called linear FM, for frequency modulation, because its frequency changes at a steady rate. Its length \\(T\\) sets the energy. Its bandwidth \\(B\\), the range of frequencies, sets the resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). The matched filter turns the long echo into a short peak. This is pulse compression. The phase of the peak still changes from pulse to pulse, so a fast Fourier transform (FFT) across many pulses can measure speed afterwards.' +
           '\n\nThe product \\(BT\\) says how much shorter the peak is than the pulse.' +
           '\n\nBeside the peak lie smaller ones, the side lobes. For a long sweep the first is about 13 dB below the peak. A weak echo next to a strong one can vanish under it. A taper, also called a window, lowers the side lobes. In return the peak becomes wider and a little signal is lost.',
       },
@@ -780,12 +780,13 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         title: 'Duty cycle, average RF power, and thermal load',
         text: 'RF is short for radio frequency, so RF power is power carried by the radio signal. A pulsed radar sends for a short time \\(\\tau_p\\) and then waits. The pulse repetition frequency (PRF) counts the pulses per second.' +
           '\n\nThe share of time spent sending is the duty cycle, \\(d = \\mathrm{PRF} \\cdot \\tau_{p}\\). The average power is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot d\\). A transmitter that gives 1 kW during its pulses at a duty cycle of 1% has an average of 10 W.' +
-          '\n\nThe two numbers matter for different reasons. The peak sets the voltage that the parts must stand. The average, together with the efficiency, sets the size of the power supply and the cooling. Efficiency is the share of supply power that leaves as RF power. The rest becomes heat.',
+          '\n\nThe two numbers matter for different reasons. The peak sets the voltage that the parts must stand. The average, together with the efficiency, sets the size of the power supply and the cooling. Efficiency is the share of supply power that leaves as RF power. The supply is direct current (DC), so this is often called DC-to-RF efficiency. The rest becomes heat.',
       },
       {
         title: 'Amplifier nonlinearity and spectral regrowth',
         text: 'An amplifier should make every input larger by the same factor. Near its maximum it falls short. The point where the output is 1 dB below the ideal is the 1 dB compression point, \\(P_{\\mathrm{1dB}}\\).' +
-          '\n\nDriven that hard, the amplifier also changes the phase, and it creates new frequencies. Some are multiples of the wanted ones, called harmonics. Others, called intermodulation, lie next to the wanted band and can disturb other users. This spreading is called spectral regrowth.' +
+          '\n\nThis bend, where the size of the output no longer follows the size of the input, is called AM/AM distortion. AM stands for amplitude modulation. Driven that hard, the amplifier also shifts the phase, which is called AM/PM distortion, with PM for phase modulation.' +
+          '\n\nThe amplifier also creates new frequencies. Some are multiples of the wanted ones, called harmonics. Others, called intermodulation, lie next to the wanted band and can disturb other users. This spreading is called spectral regrowth.' +
           '\n\nDistortion also harms range measurement, because it can raise false peaks beside a strong echo. Running the amplifier a little below its maximum, called backoff, reduces the distortion but also the power.',
       },
       {
@@ -850,7 +851,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       {
         title: 'A receiver has to handle faint and strong signals',
         text: 'A receiver has a lower limit, set by noise, and an upper limit, set by overload. The distance between them is its dynamic range.' +
-          '\n\nMore gain at the start helps the faintest echoes. It also brings strong echoes closer to the point where an amplifier compresses or the converter runs out of numbers, which is called clipping. No later processing can repair a clipped signal.' +
+          '\n\nMore gain at the start helps the faintest echoes. It also brings strong echoes closer to the point where an amplifier compresses or the converter runs out of numbers, which is called clipping. No later processing can repair a clipped signal. Many radars therefore start each pulse with low gain and raise it as the echoes come from farther away. This is sensitivity time control (STC).' +
           '\n\nStrong signals can also mix with each other and create false ones. Test the receiver with the expected echo and with strong neighbours at the same time.',
       },
       {
@@ -915,7 +916,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       {
         title: 'How echoes enter from beside the beam',
         text: 'Outside the main beam the response is weak but not zero. The small extra lobes are called side lobes, and a strong reflector there can still be received. The display then shows it at the bearing of the main beam, which is wrong.' +
-          '\n\nSuppose a vessel beside the beam would give an echo 35 dB stronger than a buoy if both were in the beam. If the side lobe weakens it by only 25 dB, counting the way out and the way back, it still beats the buoy by 10 dB.' +
+          '\n\nSuppose a vessel beside the beam would give an echo 35 dB stronger than a buoy if both were in the beam. If the side lobe weakens it by only 25 dB, counting the way out (transmit, or TX) and the way back (receive, or RX), it still beats the buoy by 10 dB.' +
           '\n\nThe pattern of an array has two parts, \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\). The array factor \\(\\mathrm{AF}\\) comes from adding the elements at the angle \\(\\theta\\). The element factor \\(\\mathrm{EF}\\) is the pattern of a single element. Covers, supports and nearby elements change it further.' +
           '\n\nSide lobes can be lowered by feeding the edges of the antenna less strongly than the middle. This is called tapering. The price is a wider main beam and a little less gain.',
       },
@@ -1256,7 +1257,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
         text: 'One echo is not enough for a track. A new track is first tentative. It is confirmed when enough scans agree, for example 3 hits in 5 scans.' +
           '\n\nWhen readings are missing, a confirmed track coasts. It continues on predictions only, and its uncertainty grows with \\(P^- = FPF^\\mathsf{T} + Q\\). After several misses in a row it is deleted. A display should show clearly which tracks are coasting.' +
           '\n\nA gate covers many cells, and neighbouring cells are not independent. The probability of a false track is therefore not simply \\(P_{\\mathrm{FA}} ^{M}\\) for \\(M\\) hits, where \\(P_{\\mathrm{FA}}\\) is the false-alarm probability of one cell.' +
-          '\n\nTo judge a tracker, count false tracks, broken tracks and swapped identities, and measure the delay until confirmation. The position error alone is not enough. It is often given as the root-mean-square error (RMSE).',
+          '\n\nTo judge a tracker, count false tracks, broken tracks and swapped identities (track numbers, or IDs, that jump to the wrong object), and measure the delay until confirmation. The position error alone is not enough. It is often given as the root-mean-square error (RMSE).',
       },
     ],
     questions: [
@@ -1379,7 +1380,7 @@ const advanced = [
       {
         title: 'Spatial and Doppler covariance beyond histograms',
         text: 'A histogram counts how often each strength occurs. It does not say where. Two scenes with the same histogram can look quite different. In one, the strong cells are scattered. In the other they form wave crests or the edge of the land.' +
-          '\n\nA detector that uses its neighbours, and a tracker that looks for repeated echoes, react differently to the two. Moving leaves and waves also spread their echoes over several speeds.' +
+          '\n\nA detector that sets its threshold from the neighbouring cells, called a CFAR detector (constant false-alarm rate), and a tracker that looks for repeated echoes, react differently to the two. Moving leaves and waves also spread their echoes over several speeds.' +
           '\n\nFor this reason, store examples of whole scenes and measure how strongly neighbouring cells resemble each other. Neighbours that resemble each other are not independent evidence.',
       },
       {
@@ -1441,7 +1442,7 @@ const advanced = [
         title: 'Fast-chirp 2D FFTs and continuous-wave constraints',
         text: 'Many modern radars, for example in cars, send a long row of very fast sweeps. The beat within each sweep gives the range. From sweep to sweep, the phase of the beat turns by \\(\\Delta \\phi = 2 \\pi f_{D} T_{\\mathrm{rep}}\\). This gives the speed. The two steps are two FFTs, one along each sweep and one across the sweeps.' +
           '\n\nThe time \\(T_{\\mathrm{rep}} = T_{\\mathrm{sweep}} + T_{\\mathrm{idle}}\\) runs from the start of one sweep to the start of the next, with the pause included. The speed is clear only below \\(| v_{r} | < \\frac{\\lambda}{4 T_{\\mathrm{rep}}}\\).' +
-          '\n\nThe receiver listens while the transmitter works. Leakage and the noise of the oscillator can hide weak echoes. The fastest beat that the converter can record limits the range.',
+          '\n\nThe receiver listens while the transmitter works. Leakage from the transmitter (TX) and the noise of the oscillator can hide weak echoes. The fastest beat that the converter can record limits the range.',
       },
     ],
     questions: [

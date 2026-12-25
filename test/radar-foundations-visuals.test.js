@@ -118,3 +118,12 @@ test('two merged echoes have one peak halfway, and more bandwidth separates them
   near(rangeScatter(1, 20), 5.85, 0.01);
   near(rangeScatter(2, 20), rangeScatter(1, 20) / 2);
 });
+
+test('radar units 1 to 8 use every practice abbreviation in the reading first', () => {
+  const abbreviations = value => new Set((JSON.stringify(value).replace(/\\+[a-zA-Z]+/g, ' ').match(/\b[A-Z][A-Za-z]*[A-Z][A-Za-z]*\b/g) ?? []).map(word => word.replace(/s$/, '')));
+  const known = new Set(['MHz', 'GHz', 'kHz']);
+  for (const { id, summary, intuition, concepts, labPrompt, questions } of lessons) {
+    for (const word of abbreviations([summary, intuition, concepts, labPrompt])) known.add(word);
+    assert.deepEqual([...abbreviations(questions)].filter(word => !known.has(word)), [], `${id} asks about an abbreviation it never used`);
+  }
+});

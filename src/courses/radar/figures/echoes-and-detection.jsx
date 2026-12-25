@@ -18,7 +18,7 @@ function EqualSphere() {
   return <><Boat x={90} y={84} s={1.5} /><Mark x={90} y={124}>ferry</Mark><Mark x={180} y={82}>same echo as</Mark><circle cx={302} cy={74} r="46" fill={tone.echo} fillOpacity=".2" stroke={tone.echo} strokeWidth="2.4" /><Span x1={256} x2={348} y1={74} y2={74} /><Mark x={302} y={64}>5.6 m</Mark><Mark x={302} y={142}>a sphere of 25 m²</Mark><Note x={200} y={168}>for this direction, frequency and polarization</Note></>;
 }
 function TwoPartsAdd() {
-  return <FigurePlot x={44} y={34} w={340} h={114} xDomain={[-4, 4]} yDomain={[0, 4.3]} xTicks={[[-4, '−4'], [-2, '−2'], 0, 2, 4]} yTicks={[0, 2, 4]} yLabel="Echo area (m²)" xLabel="Viewing angle (°)">{(px, py) => <><Curve points={samples(a => 2 + 2 * Math.cos(4 * Math.PI * 1 * Math.sin(a * Math.PI / 180) / 0.06), -4, 4, 400)} px={px} py={py} tone={tone.echo} /><Line d={`M${px(-4)} ${py(1)}H${px(4)}`} color={tone.truth} dash="6 4" /><Mark x={px(-0.87)} y={py(1) - 8}>one part</Mark></>}</FigurePlot>;
+  return <FigurePlot x={44} y={34} w={340} h={114} xDomain={[-4.2, 4.2]} yDomain={[0, 4.3]} xTicks={[[-4, '−4'], [-2, '−2'], 0, 2, 4]} yTicks={[0, 2, 4]} yLabel="Echo area (m²)" xLabel="Viewing angle (°)">{(px, py) => <><Curve points={samples(a => 2 + 2 * Math.cos(4 * Math.PI * 1 * Math.sin(a * Math.PI / 180) / 0.06), -4.2, 4.2, 400)} px={px} py={py} tone={tone.echo} /><Line d={`M${px(-4.2)} ${py(1)}H${px(4.2)}`} color={tone.truth} dash="6 4" /><Mark x={384} y={23} anchor="end" color={tone.truth}>dashed: one part alone</Mark></>}</FigurePlot>;
 }
 function BladeCurve() {
   const set = { rate: 1.8, radius: 0.45, tilt: 15 };
@@ -58,7 +58,7 @@ function NoiseTail() {
 }
 function RocPoints() {
   const d = detector(10, false);
-  return <FigurePlot x={48} y={34} w={334} h={122} xDomain={[-8, 0]} yDomain={[0, 1.05]} xTicks={[[-6, '10⁻⁶'], [-4, '10⁻⁴'], [-2, '10⁻²'], [0, '1']]} yTicks={[0, 0.5, 1]} yLabel="Found" xLabel="False-alarm probability">{(px, py) => <><Curve points={samples(v => d(-v * Math.LN10), -8, 0, 120)} px={px} py={py} tone={tone.echo} />{[[-6, 'high threshold'], [-2, 'low threshold']].map(([v, name]) => <g key={v}><Dots points={[[px(v), py(d(-v * Math.LN10))]]} color={tone.limit} r={5.5} /><Mark x={px(v) + (v < -4 ? 12 : 0)} y={py(d(-v * Math.LN10)) + (v < -4 ? 6 : 26)} anchor={v < -4 ? 'start' : 'middle'}>{name}</Mark></g>)}</>}</FigurePlot>;
+  return <FigurePlot x={48} y={34} w={334} h={122} xDomain={[-8, 0]} yDomain={[0, 1.05]} xTicks={[[-6, '10⁻⁶'], [-4, '10⁻⁴'], [-2, '10⁻²'], [0, '1']]} yTicks={[0, 0.5, 1]} yLabel="Found" xLabel="False-alarm probability">{(px, py) => <><Curve points={samples(v => d(-v * Math.LN10), -8, 0, 120)} px={px} py={py} tone={tone.echo} />{[[-6, 'high threshold'], [-2, 'low threshold']].map(([v, name]) => <g key={v}><Dots points={[[px(v), py(d(-v * Math.LN10))]]} color={tone.limit} r={5.5} /><Mark x={px(v) + (v < -4 ? 12 : 30)} y={py(d(-v * Math.LN10)) + (v < -4 ? 14 : 28)} anchor={v < -4 ? 'start' : 'middle'}>{name}</Mark></g>)}</>}</FigurePlot>;
 }
 function FadingScans() {
   const u = spread(24, 5).map(v => -Math.log(1 - 0.99 * v)); const mean = u.reduce((s, v) => s + v, 0) / 24;
@@ -73,7 +73,7 @@ function EdgeThreshold() {
   return <FigurePlot x={44} y={34} w={340} h={118} xDomain={[10, 49]} yDomain={[-3, 24]} xTicks={[]} yTicks={[0, 10, 20]} yLabel="Level (dB)" xLabel="Range">{(px, py) => <><Line d={`M${px(10)} ${py(0)}H${px(29.5)}V${py(10)}H${px(49)}`} color={tone.ground} width={3} /><Curve points={lim.filter(([k]) => k >= 10 && k <= 49)} px={px} py={py} tone={tone.limit} /><Mark x={px(19)} y={py(0) - 8}>sea</Mark><Mark x={px(41)} y={py(10) + 20}>land</Mark><Mark x={px(22.5)} y={py(18.4)}>too high</Mark><Mark x={px(36.6)} y={py(14.4)} anchor="start">too low</Mark></>}</FigurePlot>;
 }
 function RuleOfThree() {
-  return <FigurePlot x={64} y={34} w={318} h={118} xDomain={[1, 6.6]} yDomain={[-6, 0]} xTicks={[[2, '100'], [4, '10,000'], [6, '1 million']]} yTicks={[[0, '1'], [-2, '10⁻²'], [-4, '10⁻⁴'], [-6, '10⁻⁶']]} yLabel="Rate that is still possible" xLabel="Trials without a false alarm">{(px, py) => <><Area points={samples(v => Math.log10(upperRate(10 ** v)), 1, 6)} px={px} py={py} base={-6} tone={tone.truth} opacity={0.15} /><Curve points={samples(v => Math.log10(upperRate(10 ** v)), 1, 6)} px={px} py={py} tone={tone.truth} /><Dots points={[[px(3), py(Math.log10(upperRate(1000)))]]} color={tone.truth} r={5} /><Mark x={px(3) + 12} y={py(-2.3)} anchor="start">1,000 trials: up to 0.003</Mark></>}</FigurePlot>;
+  return <FigurePlot x={64} y={34} w={318} h={118} xDomain={[1, 6.6]} yDomain={[-6, 0.5]} xTicks={[[2, '100'], [4, '10,000'], [6, '1 million']]} yTicks={[[0, '1'], [-2, '10⁻²'], [-4, '10⁻⁴'], [-6, '10⁻⁶']]} yLabel="Rate that is still possible" xLabel="Trials without a false alarm">{(px, py) => <><Area points={samples(v => Math.log10(upperRate(10 ** v)), 1, 6)} px={px} py={py} base={-6} tone={tone.truth} opacity={0.15} /><Curve points={samples(v => Math.log10(upperRate(10 ** v)), 1, 6)} px={px} py={py} tone={tone.truth} /><Dots points={[[px(3), py(Math.log10(upperRate(1000)))]]} color={tone.truth} r={5} /><Mark x={px(3) + 12} y={py(-2.3)} anchor="start">1,000 trials: up to 0.003</Mark></>}</FigurePlot>;
 }
 function SameBudget() {
   const [a, b] = [detector(16, false), detector(16, true)]; const at = v => -v * Math.LN10;
@@ -85,7 +85,7 @@ function FourEstimates() {
   return <>{all.map((v, k) => <rect key={k} x={x(k)} y={y(v)} width="17" height={134 - y(v)} fill={tone.ground} fillOpacity=".5" stroke={tone.ground} />)}<rect x={112} y={112} width="17" height="22" fill="none" stroke={tone.echo} strokeWidth="2.4" strokeDasharray="4 3" /><Line d="M10 134H226" />{lines.map(([name, v], k) => <g key={name}><Guide d={`M228 ${y(v)}H264`} color={tone.limit} dash="" width={3} /><Mark x={272} y={y(v) + (k === 0 ? -4 : k === 1 ? 12 : 5)} anchor="start">{name}</Mark></g>)}<Mark x={50} y={154}>quiet side</Mark><Mark x={182} y={154}>strong side</Mark></>;
 }
 function HeavyTail() {
-  return <FigurePlot x={62} y={34} w={320} h={122} xDomain={[0, 12]} yDomain={[-5.4, 0]} xTicks={[0, 4, 8, 12]} yTicks={[[0, '100%'], [-2, '1%'], [-4, '0.01%']]} yLabel="Cells above" xLabel="Threshold (times the mean)">{(px, py) => <><Curve points={samples(v => Math.log10(tails.even(v)), 0, 12)} px={px} py={py} tone={tone.truth} dash="7 4" /><Curve points={samples(v => Math.log10(tails.spiky(v)), 0, 12)} px={px} py={py} tone={tone.ground} /><Mark x={px(8)} y={py(-1.3)}>spiky background</Mark><Mark x={px(4.3)} y={py(-4.2)}>even noise</Mark></>}</FigurePlot>;
+  return <FigurePlot x={62} y={34} w={320} h={122} xDomain={[0, 12]} yDomain={[-5.4, 0.4]} xTicks={[0, 4, 8, 12]} yTicks={[[0, '100%'], [-2, '1%'], [-4, '0.01%']]} yLabel="Cells above" xLabel="Threshold (times the mean)">{(px, py) => <><Curve points={samples(v => Math.log10(tails.even(v)), 0, 12)} px={px} py={py} tone={tone.truth} dash="7 4" /><Curve points={samples(v => Math.log10(tails.spiky(v)), 0, 12)} px={px} py={py} tone={tone.ground} /><Mark x={px(8)} y={py(-1.3)}>spiky background</Mark><Mark x={px(4.3)} y={py(-4.2)}>even noise</Mark></>}</FigurePlot>;
 }
 
 export default {

@@ -41,8 +41,8 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.locator('#concepts .static-illustration')).toHaveCount(3);
   await expect(page.locator('#concepts .static-illustration').first()).toBeVisible();
   await expect(page.locator('#illustrations .experiment')).toBeVisible();
-  await page.locator('.experiment').getByRole('radiogroup', { name: 'Stage' }).getByText(/Echo/).click();
-  await expect(page.locator('.experiment .lab-status-banner')).toContainText('raindrops');
+  await page.locator('.experiment').getByRole('radiogroup', { name: 'Stage' }).getByText('2 Scatter', { exact: true }).click();
+  await expect(page.locator('.experiment .lab-status-banner')).toContainText('The drops scatter');
 
   const firstQuestion = page.locator('.practice-question').first();
   await expect(firstQuestion.locator('p')).toBeHidden();

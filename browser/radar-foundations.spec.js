@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { courseHref } from '../src/courses.js';
+import { catalog, courseHref } from '../src/courses.js';
 import course from '../src/courses/radar/course.js';
 import { expectLessonFigures } from './fixtures/course-experience.js';
 import { labelProblems } from './fixtures/label-problems.js';
+import { checkNarrowVisuals } from './fixtures/narrow-visuals.js';
 
 // A broken curve logs an SVG error and leaves the page working, so every test here fails on one.
 let problems;
@@ -157,6 +158,8 @@ test.describe('every picture draws its curves and stays inside its frame', () =>
   }
 });
 
+checkNarrowVisuals({ title: 'Radar units 1 to 8', courses: [{ ...catalog.coursesById.get('radar'), lessons }] });
+
 async function openLab(page, lessonId) {
   const lesson = lessons.find(({ id }) => id === lessonId);
   await page.goto('/' + courseHref(course, lesson));
@@ -173,8 +176,11 @@ test('every symbol in the equations of these lessons has a definition', async ({
     await page.goto('/' + courseHref(course, lesson));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
     for (const equation of await page.locator('.equation-trigger:visible').all()) {
-      await equation.click();
-      await expect(equation).toHaveAttribute('aria-expanded', 'true');
+      // Lesson content that arrives late can replace the button during the first click.
+      await expect(async () => {
+        if (await equation.getAttribute('aria-expanded') !== 'true') await equation.click();
+        await expect(equation).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+      }).toPass();
       await expect(page.getByText('Definition unavailable.'), lesson.id).toHaveCount(0);
       await page.keyboard.press('Escape');
     }

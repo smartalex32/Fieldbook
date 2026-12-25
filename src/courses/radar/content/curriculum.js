@@ -114,7 +114,7 @@ const introductoryLessons = [
     title: 'From an echo to a display',
     summary: 'Read a radar mark as a measurement of distance and direction. Learn what it can tell you about the observed scene.',
     lab: 'scopes',
-    labPrompt: 'The beam points at 032° and collects two echoes. Move Look bearing to 053° and then to 075°. Watch which marks fill in and what the right chart shows.',
+    labPrompt: 'The beam points at 032° and collects two echoes. Move Look bearing to 053° and then to 075°. Watch which marks fill in and what this direction receives.',
     intuition: 'Stand in a dark field and sweep a narrow torch beam around you. You learn what is out there from where the beam is pointing when something lights up, and from how far away it seems. A radar map is built in the same way.',
     figureAfter: 'A plan view is a map from above',
     conceptFigures: {

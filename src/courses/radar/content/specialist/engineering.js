@@ -64,7 +64,7 @@ const reflector = {
     {
       title: 'Synthesis and surface accuracy',
       text: 'A designer can start from the coverage that is needed and work back to the shape of the reflector or the way an array is fed. A cosecant-squared beam is one example. An antenna of limited size can only follow the wanted shape roughly.' +
-        '\n\nThe surface must also be accurate. For small random errors, Ruze’s formula gives the share of gain that remains: \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\). Here \\(\\sigma\\) is the typical height error (its root-mean-square value), \\(\\lambda\\) is the wavelength and \\(e\\) is about 2.718.' +
+        '\n\nThe surface must also be accurate. For small random errors, Ruze’s formula gives the share of gain that remains: \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\). Here \\(\\sigma\\) is the typical height error (its root-mean-square, or RMS, value), \\(\\lambda\\) is the wavelength and \\(e\\) is about 2.718.' +
         '\n\nThe ratio of error to wavelength decides the loss. A surface that is smooth enough for a 30 mm wave can be poor for a 10 mm wave. A dish that is bent as a whole, or a panel that is out of place, needs a separate check.',
     },
     {

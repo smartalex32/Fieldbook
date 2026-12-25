@@ -2,7 +2,7 @@ export default {
   'what-counts-as-an-echo': ['The same sheet, two echoes', 'Face-on, a smooth sheet sends most of the wave back. At a slant, it sends most of it in another direction and only a little returns.'],
   'echo-clutter-noise': ['One wanted echo among others', 'Someone is looking for the buoy. The building and the rain are real echoes too, but here they are clutter. Noise is present everywhere.'],
   'two-mistakes': ['Two ways to be wrong', 'Every dot is one reading. Filled dots are decided correctly. A weak echo to the left of the threshold is missed. An empty cell to the right of it gives a false alarm.'],
-  'equal-sphere': ['What an area of 25 m² means', 'The ferry returns as much power as a large metal sphere with a cross-section of 25 m². The sphere is only a comparison. The ferry itself has a different size.'],
+  'equal-sphere': ['What an area of 25 m² means', 'The ferry returns as much power as a large metal sphere with a cross-section of 25 m². The sphere is only a comparison. The two are not drawn to the same scale: a real ferry is much longer than 5.6 m.'],
   'two-parts-add': ['Two reflecting parts seen from slightly different angles', 'Two equal parts stand 1 m apart, side by side as seen by the radar. The wavelength is 6 cm. Turning by about 0.9° is enough to go from the strongest echo to none.'],
   'rcs-micro-doppler': ['Doppler shift of two turning tips', 'While one tip comes closer, the other moves away. The hub stays at zero, on the straight line. The pattern repeats with each turn.'],
   'clutter-statistics-attribution': ['The same average can hide different spikes', 'Both rows have the same average over many readings. The sea has more readings far above it, so more of them cross the dashed threshold.'],

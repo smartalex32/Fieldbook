@@ -23,7 +23,7 @@ function SharedAntenna() {
 
 function PeakAverage() {
   const x = ms => 40 + 88 * ms;
-  return <><Line d="M40 122H388" />{[0, 1, 2, 3].map(t => <g key={t}><rect x={x(t)} y={34} width="3" height="88" fill={tone.sent} stroke={tone.sent} /><Mark x={x(t)} y={142} mono>{t}</Mark></g>)}<Mark x={214} y={164}>Time (ms)</Mark><Mark x={36} y={24} anchor="start">4 kW for 15 μs</Mark><Line d="M40 120.7H388" color={tone.echo} width={3} /><Mark x={214} y={100} color={tone.echo}>average: 60 W</Mark><Span x1={x(1) + 3} x2={x(2)} y1={74} y2={74} /><Mark x={x(1.5)} y={66}>1 ms</Mark></>;
+  return <><Line d="M40 122H388" />{[0, 1, 2, 3].map(t => <g key={t}><rect x={x(t)} y={34} width="3" height="88" fill={tone.sent} stroke={tone.sent} /><Mark x={x(t)} y={142} mono>{t}</Mark></g>)}<Mark x={214} y={164}>Time (ms)</Mark><Mark x={36} y={24} anchor="start">4 kW for 15 μs</Mark><Line d="M40 120.7H388" color={tone.echo} width={3} /><Mark x={388} y={24} anchor="end" color={tone.echo}>average: 60 W</Mark><Span x1={x(1) + 3} x2={x(2)} y1={74} y2={74} /><Mark x={x(1.5)} y={66}>1 ms</Mark></>;
 }
 
 function AmplifierBends() {
@@ -49,7 +49,7 @@ function CoherentOrNot() {
 }
 
 function CentralOrMany() {
-  return <>{box(16, 62, 74, 44, tone.sent)}<Mark x={53} y={82}>one large</Mark><Mark x={53} y={98}>amplifier</Mark><Line d="M90 84H116M116 40V128M116 40H142M116 62H142M116 84H142M116 106H142M116 128H142" color={tone.sent} />{[40, 62, 84, 106, 128].map(y => <path key={y} d={`M142 ${y - 7}v14l12 -7Z`} fill={c.plot} stroke={c.ink} strokeWidth="1.8" />)}<Mark x={84} y={164}>one fault stops all</Mark>
+  return <>{box(16, 62, 74, 44, tone.sent)}<Mark x={53} y={80}>one large</Mark><Mark x={53} y={99}>amplifier</Mark><Line d="M90 84H116M116 40V128M116 40H142M116 62H142M116 84H142M116 106H142M116 128H142" color={tone.sent} />{[40, 62, 84, 106, 128].map(y => <path key={y} d={`M142 ${y - 7}v14l12 -7Z`} fill={c.plot} stroke={c.ink} strokeWidth="1.8" />)}<Mark x={84} y={164}>one fault stops all</Mark>
     <Line d="M226 84H244M244 40V128" color={tone.sent} />{[40, 62, 84, 106, 128].map((y, k) => <g key={y}><Line d={`M244 ${y}H262`} color={tone.sent} />{box(262, y - 9, 62, 18, k === 1 ? tone.fault : tone.sent)}{k === 1 ? <Cross x={293} y={y} size={5} /> : <Line d={`M324 ${y}H344`} color={tone.sent} />}<path d={`M344 ${y - 7}v14l12 -7Z`} fill={c.plot} stroke={c.ink} strokeWidth="1.8" /></g>)}<Mark x={296} y={164}>one fault weakens the beam</Mark></>;
 }
 

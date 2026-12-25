@@ -66,7 +66,7 @@ function MicrosecondRuler() {
   const x = m => 32 + m * 0.74;
   return <><Mark x={200} y={20}>Echo delay (µs)</Mark><Line d={`M${x(0)} 48H${x(480)}`} color={tone.echo} width={3} />{[0, 1, 2, 3].map(us => { const at = x(rangeKmOf(us) * 1e3); return <g key={us}><Line d={`M${at} 40v16`} color={tone.echo} width={2.4} /><Mark x={at} y={36} mono>{us}</Mark><Guide d={`M${at} 58V94`} /></g>; })}
     <Line d={`M${x(0)} 102H${x(480)}`} color={c.ink} width={3} />{[0, 150, 300, 450].map(m => <g key={m}><Line d={`M${x(m)} 94v16`} color={c.ink} width={2.4} /><Mark x={x(m)} y={128} mono>{m}</Mark></g>)}<Mark x={200} y={150}>Range (m)</Mark>
-    <rect x={x(0)} y={66} width={x(15) - x(0)} height="18" fill={tone.fault} fillOpacity=".4" stroke={tone.fault} strokeWidth="1.6" /><Mark x={x(15) + 8} y={80} anchor="start" color={tone.fault}>0.1 µs error: 15 m</Mark></>;
+    <rect x={x(0)} y={66} width={x(15) - x(0)} height="18" fill={tone.fault} fillOpacity=".4" stroke={tone.fault} strokeWidth="1.6" /><Mark x={x(15) + 8} y={80} anchor="start" color={tone.fault}>0.1 µs or 15 m</Mark></>;
 }
 
 function LookDirection() {
@@ -104,7 +104,7 @@ function SlantTriangle() {
 }
 
 function SampleClock() {
-  const x = n => 22 + n * 10.6; const level = n => (n >= 0 && n < 5 ? 0.95 : n >= 22 && n < 32 ? 0.5 : 0);
+  const x = n => 22 + n * 10.6; const level = n => (n >= 0 && n < 5 ? 0.95 : n >= 22 && n < 27 ? 0.5 : 0);
   const got = sampleRange({ sample: 22 });
   return <><Line d={`M${x(0)} 104H${x(34)}`} />{Array.from({ length: 34 }, (_, n) => { const sent = n < 5; const h = 62 * level(n); const color = sent ? tone.sent : h ? tone.echo : tone.ground; return <g key={n}><path d={`M${x(n)} 104v${-h}`} stroke={color} strokeWidth="1.8" /><circle cx={x(n)} cy={104 - h} r="3.2" fill={sent || h ? color : c.plot} stroke={color} strokeWidth="1.5" /></g>; })}
     <Mark x={x(0) - 8} y={32} anchor="start" color={tone.sent}>pulse from 0</Mark><Mark x={x(27)} y={60} color={tone.echo}>echo from 22</Mark>{[0, 10, 22, 32].map(n => <Mark key={n} x={x(n)} y={124} mono>{n}</Mark>)}<Note x={x(17)} y={142}>sample number, one every 0.1 µs</Note>
@@ -134,10 +134,10 @@ function SignalChain() {
 }
 
 function Bistatic() {
-  const { a, b } = bistaticEllipse(6, 10); const k = 30; const o = [200, 126]; const t = [o[0] - 3 * k, o[1]]; const r = [o[0] + 3 * k, o[1]];
+  const { a, b } = bistaticEllipse(6, 10); const k = 26; const o = [200, 120]; const t = [o[0] - 3 * k, o[1]]; const r = [o[0] + 3 * k, o[1]];
   const at = angle => [o[0] + a * k * Math.cos(angle), o[1] - b * k * Math.sin(angle)]; const p = at(1.2); const other = at(-2.4);
-  return <><ellipse cx={o[0]} cy={o[1]} rx={a * k} ry={b * k * 0.86} fill="none" stroke={tone.echo} strokeWidth="2.2" strokeDasharray="7 5" />
-    {[p, other].map(([x, y0], i) => { const y = o[1] + (y0 - o[1]) * 0.86; return <g key={i} opacity={i ? 0.75 : 1}><Sent x1={t[0]} y1={t[1]} x2={x} y2={y} width={i ? 1.6 : 2.6} /><Echo x1={x} y1={y} x2={r[0]} y2={r[1]} width={i ? 1.6 : 2.6} /><circle cx={x} cy={y} r="6" fill={i ? c.plot : tone.echo} stroke={tone.echo} strokeWidth="2" /></g>; })}
+  return <><ellipse cx={o[0]} cy={o[1]} rx={a * k} ry={b * k} fill="none" stroke={tone.echo} strokeWidth="2.2" strokeDasharray="7 5" />
+    {[p, other].map(([x, y], i) => <g key={i} opacity={i ? 0.75 : 1}><Sent x1={t[0]} y1={t[1]} x2={x} y2={y} width={i ? 1.6 : 2.6} /><Echo x1={x} y1={y} x2={r[0]} y2={r[1]} width={i ? 1.6 : 2.6} /><circle cx={x} cy={y} r="6" fill={i ? c.plot : tone.echo} stroke={tone.echo} strokeWidth="2" /></g>)}
     <circle cx={t[0]} cy={t[1]} r="6" fill={tone.sent} /><circle cx={r[0]} cy={r[1]} r="6" fill={tone.echo} /><Mark x={t[0] - 8} y={t[1] - 12}>sender</Mark><Mark x={r[0] + 10} y={r[1] - 12}>receiver</Mark>
     <Guide d={`M${t[0]} ${t[1]}H${r[0]}`} color={c.ink} /><Mark x={o[0]} y={o[1] - 7}>6 km</Mark><Mark x={200} y={250} color={c.ink}>out + back = 10 km all round the curve</Mark></>;
 }

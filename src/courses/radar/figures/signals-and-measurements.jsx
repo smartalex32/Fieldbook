@@ -52,8 +52,8 @@ function NoiseFloor() {
 }
 
 function FourthRoot() {
-  const x = km => 50 + km * 6.6;
-  return <>{[[1, 20, '1 × power'], [2, 20 * 2 ** 0.25, '2 × power'], [16, 40, '16 × power']].map(([p, km, name], k) => { const y = 48 + 48 * k; return <g key={p}><Mark x={12} y={y - 12} anchor="start">{name}</Mark><path d={`M${x(-4)} ${y}L${x(km)} ${y - 9}V${y + 9}Z`} fill={tone.sent} fillOpacity=".3" stroke={tone.sent} strokeWidth="1.8" /><Mark x={x(km) + 10} y={y + 5} anchor="start">{`${km.toFixed(km % 1 ? 1 : 0)} km`}</Mark></g>; })}<Note x={200} y={182}>range grows with the fourth root of power</Note></>;
+  const x = km => 16 + km * 7.6;
+  return <>{[[1, 20, '1 × power'], [2, 20 * 2 ** 0.25, '2 × power'], [16, 40, '16 × power']].map(([p, km, name], k) => { const y = 48 + 48 * k; return <g key={p}><Mark x={12} y={y - 12} anchor="start">{name}</Mark><path d={`M${x(0)} ${y}L${x(km)} ${y - 9}V${y + 9}Z`} fill={tone.sent} fillOpacity=".3" stroke={tone.sent} strokeWidth="1.8" /><Mark x={x(km) + 10} y={y + 5} anchor="start">{`${km.toFixed(km % 1 ? 1 : 0)} km`}</Mark></g>; })}<Note x={200} y={182}>range grows with the fourth root of power</Note></>;
 }
 
 function GainOrArea() {

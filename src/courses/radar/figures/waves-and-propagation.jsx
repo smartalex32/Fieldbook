@@ -78,7 +78,7 @@ function BendAndRain() {
 }
 
 function BeamOverEarth() {
-  return <FigurePlot x={50} y={34} w={336} h={150} xDomain={[0, 200]} yDomain={[0, 8]} xTicks={[0, 50, 100, 150, 200]} yTicks={[0, 2, 4, 6, 8]} xLabel="Distance along the ground (km)" yLabel="Height above the ground (km)">{(px, py) => { const edge = a => samples(r => rayHeight(r, a), 0, 200, 60); return <>
+  return <FigurePlot x={50} y={34} w={336} h={150} xDomain={[0, 200]} yDomain={[0, 8.5]} xTicks={[0, 50, 100, 150, 200]} yTicks={[0, 2, 4, 6, 8]} xLabel="Distance along the ground (km)" yLabel="Height above the ground (km)">{(px, py) => { const edge = a => samples(r => rayHeight(r, a), 0, 200, 60); return <>
     <path d={linePath(edge(1.5), px, py) + 'L' + linePath(edge(0.5).reverse(), px, py).slice(1) + 'Z'} fill={tone.sent} fillOpacity=".16" /><Curve points={edge(1)} px={px} py={py} tone={tone.sent} /><rect x={px(148)} y={py(2)} width={px(172) - px(148)} height={py(0) - py(2)} fill={tone.fault} fillOpacity=".16" stroke={tone.fault} strokeWidth="1.8" strokeDasharray="4 3" />
     <Mark x={px(138)} y={py(0.8)} anchor="end" color={tone.fault}>low rain missed</Mark><Mark x={px(76)} y={py(5)} >beam at 1°</Mark></>; }}</FigurePlot>;
 }
