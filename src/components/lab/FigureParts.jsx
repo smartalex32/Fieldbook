@@ -89,3 +89,26 @@ export function Step({ x, y, n, tone: colour = c.accent }) {
 export function Heading({ x = 8, y, children, tone: colour = c.ink }) {
   return <Label x={x} y={y} anchor="start" size={13} weight={700} tone={colour}>{children}</Label>;
 }
+
+/** Records in one store. A row is [key, value, tone]. */
+export function Store({ x, y, w, title, rows, tone: colour = c.violet, gap = 26 }) {
+  return <g>
+    <rect x={x} y={y} width={w} height={34 + rows.length * gap} rx="7" fill={c.surface} stroke={colour} strokeWidth="1.8" />
+    <path d={`M${x} ${y + 26}H${x + w}`} stroke={colour} strokeWidth="1.2" />
+    <Label x={x + 10} y={y + 18} anchor="start" size={13} weight={700} halo="none">{title}</Label>
+    {rows.map(([key, value, tint], index) => <g key={index}>
+      {tint && <rect x={x + 5} y={y + 31 + index * gap} width={w - 10} height={gap - 4} rx="3" fill={tint} fillOpacity=".18" stroke={tint} strokeWidth="1.4" />}
+      <Label x={x + 12} y={y + 47 + index * gap} anchor="start" size={13} weight={500} halo="none">{key}</Label>
+      <Label x={x + w - 12} y={y + 47 + index * gap} anchor="end" size={13} mono halo="none">{value}</Label>
+    </g>)}
+  </g>;
+}
+
+/** Sheet of paper or file with a folded corner. */
+export function Paper({ x, y, w, h, tone: colour = c.axis, children }) {
+  return <g>
+    <path d={`M${x} ${y}H${x + w - 12}L${x + w} ${y + 12}V${y + h}H${x}Z`} fill={c.surface} stroke={colour} strokeWidth="1.8" strokeLinejoin="round" />
+    <path d={`M${x + w - 12} ${y}V${y + 12}H${x + w}`} fill="none" stroke={colour} strokeWidth="1.4" />
+    {children}
+  </g>;
+}

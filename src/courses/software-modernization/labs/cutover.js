@@ -52,6 +52,12 @@ function comparisons({ caseId, observation, overlap, earlierCompatible }, availa
   });
 }
 
+/** The boundary result that the controls currently supply, recorded or not. */
+export const suppliedAnswer = evidence => {
+  const { expected, observed, status } = comparisons(evidence)[1];
+  return { expected, observed, result: status };
+};
+
 export function compareCutover({ phase, evidence, windows }) {
   const window = phases[phase].window;
   if (window) return windows[window] ?? comparisons(evidence, false);

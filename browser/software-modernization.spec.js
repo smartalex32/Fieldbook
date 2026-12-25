@@ -32,12 +32,12 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
       }
     }
     await page.goto(base + '/recover-architecture');
-    const first = main.getByRole('img', { name: 'Before · recovered fee path' });
-    const second = main.getByRole('img', { name: 'After · proposed fee interface' });
-    await expect(second).toBeVisible();
-    const a = await first.boundingBox();
-    const b = await second.boundingBox();
-    expect(width === 320 ? b.y > a.y + a.height : b.x > a.x + a.width).toBe(true);
+    const map = main.getByRole('img', { name: 'The fee path now and as proposed' });
+    await expect(map).toBeVisible();
+    const recovered = await map.getByText('Now, as recovered').boundingBox();
+    const proposed = await map.getByText('Next, as proposed').boundingBox();
+    const report = await map.getByText('Day-end report').first().boundingBox();
+    expect(report.y > recovered.y && proposed.y > report.y + report.height).toBe(true);
     await fits(page, width);
   });
 }
