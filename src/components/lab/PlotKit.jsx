@@ -52,6 +52,15 @@ function LegendSwatch({ tone, pattern }) {
       </svg>
     );
   }
+  if (pattern === 'square' || pattern === 'triangle' || pattern === 'cross') {
+    return (
+      <svg className="extra-legend-swatch" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+        {pattern === 'cross'
+          ? <path d="M4 2L12 10M12 2L4 10" fill="none" stroke={tone} strokeWidth="2.2" />
+          : <path d={pattern === 'square' ? 'M4 2H12V10H4Z' : 'M8 1L13 11H3Z'} fill={tone} />}
+      </svg>
+    );
+  }
   if (pattern === 'open' || pattern === 'diamond') {
     return (
       <svg className="extra-legend-swatch" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
