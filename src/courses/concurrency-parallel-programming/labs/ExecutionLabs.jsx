@@ -99,7 +99,7 @@ export function ScalingLab() {
   return <StepLab title={fixed ? 'The same batch on more cores' : 'A larger batch in the same time'} status={`${value.toFixed(2)} times ${value < 1 ? 'as fast' : 'faster'}`} height={330}
     label={`${cores} cores are ${value.toFixed(2)} times as fast as one on ${fixed ? 'a fixed batch' : 'a batch that grows with the cores'}.`}
     draw={w => {
-      const x = 62;
+      const x = 70;
       const scale = (w - x - 8) / Math.max(one, many);
       const bar = (y, from, length, color, text, wait) => length * scale > 0.5 && <Span x={x + from * scale} y={y} w={Math.max(1, length * scale - 1)} color={color} wait={wait}>{length * scale > String(text ?? '').length * 7.4 + 6 ? text : ''}</Span>;
       return <>

@@ -91,7 +91,7 @@ function BestAndWorst() {
 }
 
 function Squeeze() {
-  return <FigurePlot x={52} y={30} w={318} h={150} xDomain={[0, 10]} yDomain={[0, 30]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 10, 20, 30]} xLabel="Records, n" yLabel="Comparisons">{(px, py) => <>
+  return <FigurePlot x={52} y={30} w={318} h={150} xDomain={[0, 10]} yDomain={[0, 32]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 10, 20, 30]} xLabel="Records, n" yLabel="Comparisons">{(px, py) => <>
     <Curve points={[[1, 3], [10, 30]]} px={px} py={py} tone={tone.extra} dash="6 4" /><Curve points={[[0, 0], [10, 20]]} px={px} py={py} tone={tone.aid} dash="2 5" /><Curve points={[[0, 1], [10, 21]]} px={px} py={py} tone={tone.now} width={3} />
     <Mark x={px(6.2)} y={py(24)} color={tone.extra} anchor="end">3n, above</Mark><Mark x={px(9.8)} y={py(12.6)} color={tone.aid} anchor="end">2n, below</Mark><Mark x={px(3.6)} y={py(14.6)} color={tone.now} anchor="end">2n + 1</Mark><path d={`M${px(3.65)} ${py(13.8)}L${px(5.4)} ${py(12.2)}`} stroke={tone.now} strokeWidth="1.2" /></>}</FigurePlot>;
 }
@@ -176,7 +176,7 @@ function AppendBars() {
 function TotalWrites() {
   const points = Array.from({ length: 33 }, (_, n) => [n, modelGrowth(n).writes]);
   const stairs = points.flatMap(([n, w], k) => k ? [[n, points[k - 1][1]], [n, w]] : [[n, w]]);
-  return <FigurePlot x={52} y={30} w={318} h={150} xDomain={[0, 32]} yDomain={[0, 100]} xTicks={[0, 8, 16, 24, 32]} yTicks={[0, 50, 100]} xLabel="Appends so far" yLabel="Records written in total">{(px, py) => <>
+  return <FigurePlot x={52} y={30} w={318} h={150} xDomain={[0, 32]} yDomain={[0, 107]} xTicks={[0, 8, 16, 24, 32]} yTicks={[0, 50, 100]} xLabel="Appends so far" yLabel="Records written in total">{(px, py) => <>
     <Curve points={[[0, 0], [32, 96]]} px={px} py={py} tone={tone.extra} dash="6 4" /><Curve points={stairs} px={px} py={py} tone={tone.now} width={2.8} /><Mark x={px(18.6)} y={py(76)} anchor="end" color={tone.extra}>3 for each append</Mark><Mark x={px(31.5)} y={py(26)} anchor="end" color={tone.now}>what was written</Mark></>}</FigurePlot>;
 }
 
