@@ -1,0 +1,32 @@
+/* The real Sentinel-1 images in the flood lesson. The labs use the shared instrument styles. */
+.sar-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.sar-panels > * {
+  min-width: 0;
+}
+
+.sar-browse {
+  margin: 1rem 0;
+}
+
+.sar-browse figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.sar-browse img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sar-browse p,
+.sar-browse figcaption {
+  overflow-wrap: anywhere;
+}

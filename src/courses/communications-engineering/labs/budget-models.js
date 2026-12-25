@@ -18,3 +18,19 @@ export function rateBounds({ bandwidthKHz, snrDb, levels }) {
     capacityKbps: bandwidthKHz * Math.log2(1 + 10 ** (snrDb / 10)),
   };
 }
+
+/** Free-space loss in dB between isotropic antennas at 915 MHz. */
+export const spreadingLossDb = distanceKm => linkBudget({ distanceKm, excessLossDb: 0, bandwidthKHz: 1 }).pathLossDb;
+
+/** Bits, seconds and duty of one frame sent every `intervalS`. */
+export function reportTiming({ payloadBits, overheadBits, lineRate, intervalS }) {
+  const frameBits = payloadBits + overheadBits;
+  const airtimeS = frameBits / lineRate;
+  return { frameBits, airtimeS, duty: airtimeS / intervalS, offeredRate: payloadBits / intervalS };
+}
+
+/** Evenly spaced levels with unit average power. */
+export function evenLevels(count) {
+  const scale = Math.sqrt((count * count - 1) / 3);
+  return Array.from({ length: count }, (_, k) => (2 * k - count + 1) / scale);
+}

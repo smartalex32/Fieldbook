@@ -22,6 +22,10 @@ export const glossary = [
   [['Input impedance'], 'The complex ratio of voltage to current looking into a device at a stated port, reference plane and frequency.'],
   [['Balun'], 'A device that connects a balanced circuit to an unbalanced circuit and can suppress unwanted common-mode current.'],
   [['Common-mode current'], 'Current flowing on an unintended shared return path, such as the exterior of a coaxial shield connected to a dipole.'],
+  [['Substrate'], 'The insulating board that holds a printed antenna or line above its ground plane.'],
+  [['Relative permittivity', 'Dielectric constant'], 'How strongly a material responds to an electric field compared with empty space. A higher value slows a wave more and shortens its wavelength.'],
+  [['Effective permittivity'], 'The single relative permittivity that would give the same wave speed as a field lying partly in a board and partly in air.'],
+  [['Fringing field'], 'The part of the field that bulges out past the edge of a conductor.'],
   [['Array factor'], 'The directional complex sum of contributions from an array’s element locations and excitations, before applying an element pattern.'],
   [['Grating lobe'], 'An extra array-factor peak formed when the sampled element spacing makes two visible directions add in phase.'],
   [['Mutual coupling'], 'Interaction through nearby fields that changes how elements carry current, radiate and load their feeds.'],
@@ -63,22 +67,4 @@ export const reference = {
     { title: 'Load reflection and Smith rotation', text: String.raw`\(\Gamma=(Z_L-Z_0)/(Z_L+Z_0)\). ZL and Z0 are in ohms, with a real positive reference Z0. A lossless line of electrical length θ moves Γ clockwise by 2θ looking toward the source.`, lessonId: 'matching-with-reactances-and-stubs' },
     { title: 'Matched two-port power', text: String.raw`\(|S_{11}|^2+|S_{21}|^2\leq 1\) for a passive two-port with matched port 2 and real positive references. The squared values are reflected and transmitted fractions of incident power.`, lessonId: 'scattering-parameters' },
   ],
-};
-
-export const equationNotation = {
-  'calibration-and-error-correction': {
-    '\\Gamma': 'Device reflection coefficient at the calibration plane, dimensionless.',
-    'Γ_m': 'Raw measured reflection coefficient before error correction, dimensionless.',
-    'e_{00}': 'Directivity leakage from the incident wave into the reflection receiver, dimensionless.',
-    'e_{10}': 'Forward tracking factor from the instrument toward the device, dimensionless.',
-    'e_{01}': 'Reverse tracking factor from the device toward the instrument, dimensionless.',
-    'e_{11}': 'Source-match reflection at the instrument test port, dimensionless.',
-  },
-  'field-regions-and-far-field': { D: 'Largest dimension of the antenna, in metres.', r: 'Distance from the antenna, in metres.', '\\lambda': 'Wavelength in metres.' },
-  'directivity-gain-efficiency': { U: 'Radiated power per unit solid angle, in watts per steradian.', D: 'Directional directivity as a dimensionless ratio.', G: 'Directional gain as a dimensionless ratio.', '\\Gamma': 'Complex reflection coefficient at the antenna feed, dimensionless.' },
-  'polarisation-and-loss-factor': { '\\delta': 'Phase of Ey minus phase of Ex, in radians or degrees as indicated.', '\\chi': 'Ellipticity angle in radians or degrees as indicated.', '\\tau': 'Tilt angle measured from the +x axis of the ellipse basis.', '\\omega': 'Angular frequency, in radians per second.' },
-  'rectangular-waveguide-modes': { a: 'Broad internal side of the guide, in metres.', b: 'Narrow internal side of the guide, in metres.', m: 'Integer mode index across the broad side.', n: 'Integer mode index across the narrow side.', f_c: 'Cutoff frequency in hertz.' },
-  'dispersion-impedance-and-cutoff-attenuation': { '\\beta': 'Axial phase constant, in radians per metre.', '\\alpha': 'Amplitude attenuation constant below cutoff, in nepers per metre.', v_p: 'Phase velocity in metres per second.', v_g: 'Group velocity in metres per second.' },
-  'matching-with-reactances-and-stubs': { Z_0: 'Real positive reference impedance, in ohms.', Z_L: 'Complex load impedance, in ohms.', '\\Gamma': 'Reflection coefficient at the indicated plane, dimensionless.' },
-  'scattering-parameters': { 'S_{11}': 'Reflection at port 1 with port 2 matched.', 'S_{21}': 'Transmission from port 1 to port 2 with port 2 matched.', a_1: 'Incident power wave at port 1, in square-root watts.', b_2: 'Outgoing power wave at port 2, in square-root watts.' },
 };
