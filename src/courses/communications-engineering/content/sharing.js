@@ -71,7 +71,7 @@ export const sharing = [
     intuition: 'In an echoing hall, a speaker who talks slowly and pauses between sentences is easier to follow. The echo of one sentence dies before the next begins. The pause costs time, and so does a guard interval.',
     illustration: true,
     figureAfter: 'Use the tail as a guard',
-    conceptFigures: { 'Parallelise using a common window': 'overlapping-tones', 'Count what remains for data': 'guard-against-echo' },
+    conceptFigures: { 'Parallelise using a common window': 'overlapping-tones', 'Use the tail as a guard': 'guard-against-echo' },
     concepts: [
       ['Parallelise using a common window', 'Orthogonal frequency-division multiplexing (OFDM) places distinct modulation symbols on overlapping orthogonal subcarriers in one block. With useful duration $T_u$ in seconds, subcarrier spacing Δf = 1/$T_u$ in hertz. The receiver projects across that window. Carrier offset or rapid variation within the block can leak energy between subcarriers.'],
       ['Use the tail as a guard', 'A cyclic prefix (CP) adds a copy of the last samples before the useful block. If those samples are A, B, C, and D, a two-sample prefix makes C, D, A, B, C, D. Suppose timing is correct, the channel stays fixed and the latest copy arrives within the prefix.\n\nThen every delayed copy in the window looks like the block shifted in a circle, with its end wrapped round to its start. This is called circular convolution. Each tone then keeps its identity and gets a single complex gain.\n\nDividing by a known gain that is not zero undoes it. A shorter prefix can admit an earlier block. A long enough silent guard can keep that block out but still omit the circular copy of the current block’s tail.'],

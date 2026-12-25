@@ -29,5 +29,7 @@ export function twoStreams({ angle, noise }) {
   const solvable = spread > 1e-9;
   // Standard deviation of each recovered symbol when both antennas carry the same independent noise.
   const error = solvable ? [noise * Math.hypot(b, q) / spread, noise * Math.hypot(a, p) / spread] : [Infinity, Infinity];
-  return { rows, spread, solvable, error };
+  // Error of the worse symbol for one unit of noise, so it also holds when the noise is zero.
+  const growth = solvable ? Math.max(Math.hypot(b, q), Math.hypot(a, p)) / spread : Infinity;
+  return { rows, spread, solvable, error, growth };
 }

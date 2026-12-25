@@ -13,7 +13,7 @@ export const information = [
     intuition: 'A friend who says “the sun rose today” has told you nothing new. A friend who says “the bridge is closed” has. The length of the sentence is not what makes the difference.',
     illustration: true,
     figureAfter: 'An expected reading carries little surprise',
-    conceptFigures: { 'The path sets another limit': 'short-and-long-names' },
+    conceptFigures: { 'An expected reading carries little surprise': 'short-and-long-names' },
     concepts: [
       ['An expected reading carries little surprise', 'A river station typically reports that the water level stayed nearly the same. The rare jump tells the gateway more about what happened. An encoding can use a short description for a familiar reading and reserve longer descriptions for uncommon ones.'],
       ['The path sets another limit', 'Even a well-chosen description must travel as a physical signal. The link has finite space in frequency and noise makes nearby signal choices hard to distinguish. The unit will put separate bounds on description length and reliable transmission rate.'],

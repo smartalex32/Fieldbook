@@ -141,6 +141,10 @@ test('raised-cosine pulse limits and symbol-spaced echo give independently known
 test('Hamming(7,4) corrects one flip and interleaving changes the measured burst result', () => {
   const data = [1, 0, 1, 1];
   assert.deepEqual(encodeHamming(data), [0, 1, 1, 0, 0, 1, 1]);
+  // The worked example names the parity each check needs, which must match the encoder.
+  const { text } = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons)).find(lesson => lesson.id === 'hamming-block-codes').examples[0];
+  assert.match(text, /even checks on positions 1,3,5,7 and 4,5,6,7 need parity 0\. The check on 2,3,6,7 needs parity 1\. The word is 0110011\./);
+  assert.deepEqual([1, 2, 4].map(position => encodeHamming(data)[position - 1]), [0, 1, 0]);
   for (let word = 0; word < 16; word++) {
     const payload = [3, 2, 1, 0].map(shift => (word >> shift) & 1);
     const encoded = encodeHamming(payload);
@@ -235,6 +239,15 @@ test('the known pattern is found until noise and an echo win', () => {
   assert.ok(clean.scores.every((score, k) => k === preambleStart || score <= 0));
   assert.equal(matchScores(receivedTrace({ noise: 1.5, echo: 0.9 })).best, preambleStart + 2);
   approximately(toneGain({ tone: 2, delaySamples: 2, echoGain: 0.5 }).size, 0.5);
+  // The correction must bring the total back to size 1 at angle 0.
+  approximately(toneGain({ tone: 1, delaySamples: 2, echoGain: 1 }).phase, -45);
+  assert.equal(toneGain({ tone: 2, delaySamples: 2, echoGain: 1 }).phase, null);
+  for (let tone = 0; tone < 8; tone++) {
+    const { size, phase } = toneGain({ tone, delaySamples: 3, echoGain: 0.7 });
+    const [i, q] = multipathTrial({ delaySamples: 3, echoGain: 0.7, prefixSamples: 5 }).referenceTones[tone];
+    approximately(i, size * Math.cos(phase * Math.PI / 180));
+    approximately(q, size * Math.sin(phase * Math.PI / 180));
+  }
   const { referenceTones } = multipathTrial({ delaySamples: 3, echoGain: 0.7, prefixSamples: 5 });
   referenceTones.forEach((pair, tone) => approximately(Math.hypot(...pair), toneGain({ tone, delaySamples: 3, echoGain: 0.7 }).size));
 });
@@ -247,7 +260,11 @@ test('pilots hide whole turns', () => {
     const { estimateHz, repeatHz } = pilotRotation({ offsetHz, spacingMs: 2 });
     const turnsMissed = (offsetHz - estimateHz) / repeatHz;
     approximately(turnsMissed, Math.round(turnsMissed));
+    if (!pilotRotation({ offsetHz, spacingMs: 2 }).half) assert.equal(pilotRotation({ offsetHz, spacingMs: 2 }).turnsMissed, Math.abs(Math.round(turnsMissed)));
   }
+  // Half a turn fits either sign, so neither sign may be called right.
+  for (const [offsetHz, half] of [[250, true], [-250, true], [225, false], [-275, false]]) assert.equal(pilotRotation({ offsetHz, spacingMs: 2 }).half, half);
+  assert.equal(pilotRotation({ offsetHz: 600, spacingMs: 4 }).turnsMissed, 2);
 });
 
 test('patterns, tones and antennas separate only under their own conditions', () => {
@@ -262,12 +279,21 @@ test('patterns, tones and antennas separate only under their own conditions', ()
   assert.equal(twoStreams({ angle: 0, noise: 0.2 }).solvable, false);
   const { rows: [[a, b], [p, q]], error } = twoStreams({ angle: 30, noise: 0.1 });
   approximately(error[0], 0.1 * Math.hypot(b, q) / Math.abs(a * q - b * p));
+  for (let angle = 10; angle <= 90; angle += 10) {
+    const { growth } = twoStreams({ angle, noise: 0 });
+    approximately(growth, Math.max(...twoStreams({ angle, noise: 0.3 }).error) / 0.3);
+  }
+  approximately(twoStreams({ angle: 90, noise: 0 }).growth, 1);
+  approximately(twoStreams({ angle: 60, noise: 0 }).growth, 1.3822747927);
 });
 
 test('capture, station energy and trial evidence match the lesson values', () => {
   const folded = capture({ level: 0.8, toneKHz: 7, rateKHz: 8 });
   approximately(folded.seenKHz, 1);
   assert.equal(folded.aliased, true);
+  const edge = capture({ level: 1, toneKHz: 4, rateKHz: 8 });
+  assert.deepEqual([edge.onLimit, edge.aliased, edge.clipped], [true, false, 0]);
+  assert.equal(capture({ level: 1, toneKHz: 3.5, rateKHz: 8 }).onLimit, false);
   assert.equal(folded.clipped, 0);
   folded.samples.forEach(({ t, value }) => approximately(value, 0.8 * Math.cos(2 * Math.PI * t)));
   const loud = capture({ level: 2, toneKHz: 1, rateKHz: 8 });

@@ -1,5 +1,5 @@
 import { lesson, reading } from './lesson.js';
-import { ccsds, ccsdsHistorical, constants, freeSpace, gallager, lorawan, mit, nrCoding, nrPhysical, optical, opticalBase, wifi, wireless } from './sources.js';
+import { ccsds, constants, freeSpace, gallager, lorawan, mit, nrCoding, nrPhysical, optical, opticalBase, wifi, wireless } from './sources.js';
 
 export const systems = [
   reading({
@@ -28,7 +28,7 @@ export const systems = [
     intuition: 'An overexposed photo has white patches with no detail. Making it darker on the computer turns them grey, but the detail does not come back. A radio recording made too loud has the same fault.',
     illustration: true,
     figureAfter: 'Separate hardware and digital stages',
-    conceptFigures: { 'Keep bandwidth and headroom visible': 'flat-tops', 'Find the stage where the signal first looks wrong': 'two-tones-one-set' },
+    conceptFigures: { 'Keep bandwidth and headroom visible': ['flat-tops', 'two-tones-one-set'] },
     concepts: [
       ['Separate hardware and digital stages', 'A software-defined radio (SDR) implements some radio functions in software using sampled signals. Hardware still sets the input band, analogue gain, converter range and sampling clock. A digital chain can filter, translate, reduce the sample rate after suitable filtering, synchronise and decode. Keep the capture configuration with the sample file.'],
       ['Keep bandwidth and headroom visible', 'An analogue anti-alias filter limits what reaches the sampler. Aliasing makes frequency components indistinguishable when sampled. Clipping occurs when input exceeds converter range. Receiver software can change later filtering or gain, but lost information from clipping or aliasing cannot generally be recovered from the same samples.'],
@@ -42,7 +42,7 @@ export const systems = [
     ],
     relevance: 'Review [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing) before selecting a capture bandwidth.',
     lab: 'capture',
-    labPrompt: 'Lower the peak level until no sample sits at the limit. Then raise the tone from 1 to 7 kHz. What tone does the software see, and could you tell from the dots alone?',
+    labPrompt: 'Lower the peak level until no sample is cut off. Then raise the tone from 1 to 7 kHz. What tone does the software see, and could you tell from the dots alone?',
     labModelNote: 'There is no filter before the converter here. A real receiver needs one to keep out tones that are too fast.',
     sources: [gallager('§§4.7, 5A.2, 6.4–6.7, sampling, quadrature demodulation and carrier recovery'), mit('Chs. 13–14, representation and modulation')],
   }),
@@ -77,18 +77,18 @@ export const systems = [
     intuition: 'A letter by air travels fast but the trip is long. A letter posted in the next street moves slowly but arrives first. Delay depends on distance as well as on how fast you can write.',
     illustration: true,
     figureAfter: 'Count the path travelled by a report',
-    conceptFigures: { 'Separate optical carrier power from line rate': 'fibre-ledger', 'Check what the published line rate measures': 'pulses-spread' },
+    conceptFigures: { 'Separate optical carrier power from line rate': ['fibre-ledger', 'pulses-spread'] },
     concepts: [
       ['Count the path travelled by a report', 'Satellite free-space loss depends on range and carrier frequency, with extra losses for atmosphere, pointing and implementation. Propagation time is path length divided by wave speed. A relay may add an uplink and a downlink and the reverse acknowledgement repeats the path. Consult the channel and coding profile for expected tolerances.'],
       ['Separate optical carrier power from line rate', 'An optical link maps data onto a light carrier. In a simple fibre power ledger, subtract fibre attenuation, connectors and splitter loss from launched optical power. Loss from a passive splitter comes from dividing power across branches, plus excess loss. Dispersion spreads pulses in time and needs a separate check. Wavelength multiplexing can share the fibre among optical carriers.'],
-      ['Check what the published line rate measures', 'XGS-PON is a passive optical network, one that shares a fibre through unpowered splitters. It offers the same rate both ways, about 10 Gbit/s. The version used here, from the telecommunication branch of the International Telecommunication Union (ITU-T), includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead.\n\nShared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options.\n\nIssue 6, published in April 2026, adds transfer-frame slicing and updates synchronisation conventions. Use the section numbers and marker definitions for the edition in the link specification. Both cases require naming where a bit or error was counted.'],
+      ['Check what the published line rate measures', 'XGS-PON is a passive optical network, one that shares a fibre through unpowered splitters. It offers the same rate both ways, about 10 Gbit/s. The version used here, from the telecommunication branch of the International Telecommunication Union (ITU-T), includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead.\n\nShared resources and overhead change the delivered user rate. Say where each bit was counted, and which edition of the standard you used.'],
     ],
     examples: [['Compare propagation and an optical power ledger', 'A toy satellite relay has 2,000 km total one-way slant path. With c ≈ 3.00 × 10⁸ m/s, propagation is about 6.67 ms each way and 13.3 ms round trip before processing. Separately, a 0 dBm optical launch followed by 4 dB fibre loss, 2 dB connector loss and 7 dB splitter loss gives −13 dBm at the receiver. A −16 dBm assumption leaves 3 dB margin.']],
     questions: [
       ['A fibre path adds a second 3 dB splitter. What happens to the 3 dB nominal margin?', 'The extra 3 dB consumes it. The computed power now matches the assumed sensitivity, with zero margin for additional loss.'],
       ['An engineer estimates latency from a 10 kbit message and 1 Mbit/s line rate. Which extra term is essential for a distant relay?', 'The transmission or serialisation time is 10 ms. Add propagation along all physical legs, along with relay, queue and processing delays where relevant.'],
     ],
-    sources: [freeSpace, constants, ccsds, ccsdsHistorical, opticalBase, optical],
+    sources: [freeSpace, constants, ccsds, opticalBase, optical],
   }),
   lesson({
     id: 'telemetry-and-iot',
@@ -99,7 +99,7 @@ export const systems = [
     intuition: 'On a long walk with one bottle of water, small sips add up and so do spills. A battery station must count each use of energy too: sending, listening and trying again.',
     illustration: true,
     figureAfter: 'Start with usefulness and energy',
-    conceptFigures: { 'Choose whether to confirm': 'confirm-or-not', 'Keep a link profile and a waveform distinct': 'shorter-rests' },
+    conceptFigures: { 'Start with usefulness and energy': 'shorter-rests', 'Choose whether to confirm': 'confirm-or-not' },
     concepts: [
       ['Start with usefulness and energy', 'Telemetry sends measurements from a site to a collector. In an Internet of Things (IoT) system, a gateway may aggregate measurements from battery-operated endpoints. The station pays separate energy for sensing, wake-up, transmit, receive windows and sleep. Transmit energy is supply power in watts multiplied by airtime in seconds, giving joules. It can exceed radiated energy by a large factor.'],
       ['Choose whether to confirm', 'A confirmed report waits for a return message and may retry. An unconfirmed report uses less receive time, but needs another way to measure delivery over the test. Record payload size and timestamps and distinguish missing data from measurements that arrive too late.'],
@@ -112,7 +112,7 @@ export const systems = [
     ],
     lab: 'energy',
     labPrompt: 'With a report each minute, find the job that uses the most power. Shorten the listening time, then choose to send only. How does the share of undelivered reports change? Now report once an hour. Which job is largest?',
-    labModelNote: 'Sensing takes 5 mJ for each report and sleep takes 0.05 mW. One attempt in ten fails. A confirmed report is tried at most twice, and a lost reply is not counted separately.',
+    labModelNote: 'These figures are made up for the example. Sending takes 120 mW, listening 40 mW and sleep 0.05 mW. Sensing takes 5 mJ for each report. One attempt in ten fails. A confirmed report is tried at most twice, and a lost reply is not counted separately.',
     sources: [lorawan, mit('Ch. 19, reliable delivery'), wireless('Ch. 5, power and bandwidth trade-offs')],
   }),
   lesson({

@@ -43,7 +43,7 @@ function DirectPlusEcho() {
 
 function MatchScores() {
   const { scores } = matchScores(receivedTrace({ noise: 0.6 }));
-  return <FigurePlot x={44} y={36} w={340} h={140} xDomain={[-0.6, 11.6]} yDomain={[-3, 8]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 3, 7]} xLabel="Start position tried" yLabel="Match score">{(px, py) => <><path d={`M${px(-0.6)} ${py(0)}H${px(11.6)}`} stroke={c.axis} strokeWidth="1.6" />{scores.map((score, k) => <rect key={k} x={px(k) - 9} y={py(Math.max(0, score))} width="18" height={Math.abs(py(score) - py(0))} fill={k === preambleStart ? tone.total : c.axis} fillOpacity={k === preambleStart ? 0.5 : 0.25} stroke={k === preambleStart ? tone.total : c.axis} strokeWidth="1.6" />)}<Mark x={px(4) + 16} y={py(6.4)} anchor="start">the report starts here</Mark></>}</FigurePlot>;
+  return <FigurePlot x={44} y={36} w={340} h={140} xDomain={[-0.6, 11.6]} yDomain={[-3, 8]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[0, 3, 7]} xLabel="Start position tried" yLabel="Match score">{(px, py) => <><path d={`M${px(-0.6)} ${py(0)}H${px(11.6)}`} stroke={c.axis} strokeWidth="1.6" />{scores.map((score, k) => <rect key={k} x={px(k) - 9} y={py(Math.max(0, score))} width="18" height={Math.abs(py(score) - py(0))} fill={k === preambleStart ? tone.total : c.axis} fillOpacity={k === preambleStart ? 0.5 : 0.25} stroke={k === preambleStart ? tone.total : c.axis} strokeWidth="1.6" />)}<Mark x={px(4) + 16} y={py(5.2)} anchor="start">the pattern starts here</Mark></>}</FigurePlot>;
 }
 
 function PhaseDrift() {
@@ -121,7 +121,7 @@ function BlockFromTones() {
   const parts = [[1, 1], [2, -0.6], [3, 0.4]];
   const y = k => 34 + 48 * k;
   const total = t => parts.reduce((sum, [n, w]) => sum + w * Math.cos(turn * n * t), 0);
-  return <>{parts.map(([n, w], k) => <g key={n}><Mark x={12} y={y(k) + 5} anchor="start">{`${show(w, 1)} × tone ${n}`}</Mark><Trace value={t => w * Math.cos(turn * n * t)} x1={126} x2={384} y={y(k)} a={18} color={tone.sent} /></g>)}<path d="M12 170H384" stroke={c.axis} strokeWidth="1.6" /><Mark x={12} y={211} anchor="start">the block</Mark><Trace value={total} x1={126} x2={384} y={206} a={15} color={tone.total} width={2.8} />{Array.from({ length: 8 }, (_, k) => <Dot key={k} x={126 + 258 * k / 8} y={206 - 15 * total(k / 8)} r={4} />)}</>;
+  return <>{parts.map(([n, w], k) => <g key={n}><Mark x={12} y={y(k) + 5} anchor="start">{`${show(w, 1)} × tone ${n}`}</Mark><Trace value={t => w * Math.cos(turn * n * t)} x1={126} x2={384} y={y(k)} a={18} color={tone.sent} /></g>)}<path d="M12 170H384" stroke={c.axis} strokeWidth="1.6" /><Mark x={12} y={211} anchor="start">the block</Mark><Trace value={total} x1={126} x2={384} y={206} a={18} color={tone.total} width={2.8} />{Array.from({ length: 8 }, (_, k) => <Dot key={k} x={126 + 258 * k / 8} y={206 - 18 * total(k / 8)} r={4} />)}</>;
 }
 
 function CopyTheTail() {
@@ -207,8 +207,10 @@ function FibreLedger() {
 }
 
 function PulsesSpread() {
-  const bell = (t, m, s) => Math.exp(-((t - m) ** 2) / (2 * s * s));
-  return <><Mark x={14} y={22} anchor="start">into the fibre</Mark><Trace value={t => bell(t, 0.3, 0.05) + bell(t, 0.62, 0.05)} x1={20} x2={380} y={84} a={48} count={200} color={tone.sent} width={2.8} /><path d="M20 84H380M20 176H380" stroke={c.axis} strokeWidth="1.4" /><Mark x={14} y={114} anchor="start">out of the fibre</Mark><Trace value={t => 0.42 * (bell(t, 0.3, 0.12) + bell(t, 0.62, 0.12))} x1={20} x2={380} y={176} a={84} count={200} color={tone.back} width={2.8} /><Mark x={200} y={198}>wider, lower and starting to merge</Mark></>;
+  const [narrow, wide] = [0.05, 0.12];
+  // Both traces use one height scale, and the wide pulse is lower by the same factor, so its area is unchanged.
+  const pair = (t, s) => narrow / s * [0.3, 0.62].reduce((sum, m) => sum + Math.exp(-((t - m) ** 2) / (2 * s * s)), 0);
+  return <><Mark x={14} y={22} anchor="start">into the fibre</Mark><Trace value={t => pair(t, narrow)} x1={20} x2={380} y={84} a={48} count={200} color={tone.sent} width={2.8} /><path d="M20 84H380M20 148H380" stroke={c.axis} strokeWidth="1.4" /><Mark x={14} y={114} anchor="start">out of the fibre</Mark><Trace value={t => pair(t, wide)} x1={20} x2={380} y={148} a={48} count={200} color={tone.back} width={2.8} /><Mark x={200} y={170}>wider, lower and starting to merge</Mark></>;
 }
 
 function OneCycle() {
@@ -260,7 +262,7 @@ export default {
   'spread-and-collect': [262, SpreadAndCollect],
   'two-patterns': [168, TwoPatterns],
   'tones-and-orthogonality': [240, WholeTurns],
-  'block-from-tones': [250, BlockFromTones],
+  'block-from-tones': [254, BlockFromTones],
   'ofdm-guard-and-overhead': [174, CopyTheTail],
   'overlapping-tones': [212, OverlappingTones],
   'guard-against-echo': [220, GuardAgainstEcho],
@@ -277,7 +279,7 @@ export default {
   'peak-and-delivered': [236, PeakAndDelivered],
   'satellite-and-optical': [226, RelayPath],
   'fibre-ledger': [212, FibreLedger],
-  'pulses-spread': [212, PulsesSpread],
+  'pulses-spread': [184, PulsesSpread],
   'telemetry-and-iot': [208, OneCycle],
   'confirm-or-not': [160, ConfirmOrNot],
   'shorter-rests': [228, ShorterRests],

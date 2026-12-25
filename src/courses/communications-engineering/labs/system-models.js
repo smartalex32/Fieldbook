@@ -7,7 +7,7 @@ export function capture({ level, toneKHz, rateKHz, spanMs = 2 }) {
     const t = k / rateKHz;
     return { t, value: Math.max(-1, Math.min(1, input(t))), clipped: Math.abs(input(t)) > 1 + 1e-9 };
   });
-  return { input, samples, seenKHz: Math.abs(seen) * rateKHz, aliased: toneKHz > rateKHz / 2, clipped: samples.filter(sample => sample.clipped).length };
+  return { input, samples, seenKHz: Math.abs(seen) * rateKHz, aliased: toneKHz > rateKHz / 2 + 1e-9, onLimit: Math.abs(toneKHz - rateKHz / 2) < 1e-9, clipped: samples.filter(sample => sample.clipped).length };
 }
 
 export const station = { transmitW: 0.12, airtimeS: 0.256, receiveW: 0.04, sensingJ: 0.005, sleepMw: 0.05, failure: 0.1 };

@@ -47,7 +47,7 @@ Inspected 2026-12-07. The independently authored coverage authorities are Gallag
 | 3GPP TS 38.211 v18.3.0 / ETSI TS 138 211 (08/2024), [§§4, 5.1, 5.3.1](https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/18.03.00_60/ts_138211v180300p.pdf) | New Radio resource grid, modulation, OFDM example. |
 | 3GPP TS 38.212 v18.3.0 / ETSI TS 138 212 (08/2024), [Tables 5.3-1 and 5.3-2, §§6.2, 7.2–7.3](https://www.etsi.org/deliver/etsi_ts/138200_138299/138212/18.03.00_60/ts_138212v180300p.pdf) | LDPC for UL-SCH and DL-SCH transport channels and polar coding for downlink control information. |
 | IEEE Std 802.11-2024, [base revision record](https://standards.ieee.org/ieee/802.11/10548/) and [historical 802.11ax-2021 amendment](https://standards.ieee.org/ieee/802.11ax/7180/) | Official records inspected. The 2024 revision incorporates the high-efficiency WLAN amendment. Its complete normative text was identified for further study. |
-| CCSDS 131.0-B-6 (04/2026, EC1 06/2026), [Blue Book §§4–5, 8–9](https://ccsds.org/view/bluebooks/entry/4803/). [Historical Issue 5](https://ccsds.org/Pubs/131x0b5.pdf), §§3–4, 7, 9 | Both PDFs inspected. Issue 6 adds transfer frame slicing and updates synchronisation conventions. The Reed–Solomon examples use the profiles retained in Issue 6. |
+| CCSDS 131.0-B-6 (04/2026, EC1 06/2026), [Blue Book §§4–5, 8–9](https://ccsds.org/view/bluebooks/entry/4803/). [Historical Issue 5](https://ccsds.org/Pubs/131x0b5.pdf), §§3–4, 7, 9 | Both PDFs inspected. The lessons cite Issue 6 only. The Reed–Solomon examples use the profiles retained in Issue 6. |
 | ITU-T G.9807.1 [base edition (02/2023), Annex B §§B.9 and B.11](https://www.itu.int/rec/T-REC-G.9807.1-202302-I/en) and [Amd. 1 (05/2025)](https://www.itu.int/epublications/publication/itu-t-g-9807-1-2023-amd-1-2025-05) | XGS-PON nominal physical-layer line rate and burst overhead as a fibre example. |
 | LoRa Alliance TS001-1.0.4, [publication and specification](https://lora-alliance.org/resource_hub/ts001-1-0-4-lorawan-l2-1-0-4-specification/) | Identifies the separate link-layer specification. No regional channels, power, availability or limits inferred from it. |
 | Candidates only: full IEEE Std 802.11-2024 clause inventory, IEEE 802.11be amendment, LoRaWAN regional parameters, as-deployed operator profiles, DVB-S2X | No normative claims. Inspect editions and clauses if later depth requires them. |
@@ -197,12 +197,12 @@ Labs use native controls, theme tokens, fixed axes, spoken text for every drawin
 | detect | Seven bits of 1101001 to flip. | Bits 5 and 6: parity misses. Bits 2, 4 and 5: the cyclic redundancy check with generator 1011 misses. |
 | coding | First bit hit, burst length, sending order. Two Hamming(7,4) words. | A burst on bits 1 and 2 points to position 3 and damages the payload. Interleaved, both words recover. |
 | viterbi | Six received bits and the number of pairs read. | 11 00 00 gives message 10 at cost 1, as in the worked example. 11 01 00 gives cost 0. |
-| timing | First part: start of the pattern, noise, echo. Second part: frequency offset and pilot spacing. | A perfect match scores 7. At 300 Hz and 2 ms the estimate is −200 Hz, and at 1.5 ms it is right. |
-| multipath | Echo delay, echo gain, tone to read. | Delay 2 and gain 0.5: tones 0 and 2 have gains 1.5 and 0.5. |
+| timing | First part: start of the pattern, noise, echo. Second part: frequency offset and pilot spacing. | A perfect match scores 7. At 300 Hz and 2 ms the estimate is −200 Hz, and at 1.5 ms it is right. At 250 Hz and 2 ms the turn is exactly half and both ±250 Hz are drawn. The status counts the whole turns missed. |
+| multipath | Echo delay, echo gain, tone to read. | Delay 2 and gain 0.5: tones 0 and 2 have gains 1.5 and 0.5. The correction gives a size and a signed turn: at gain 1 and tone 1 it is × 0.71 and +45°. |
 | guard | First part: extra turns of a second tone. Second part: guard length and contents, echo delay and gain. | Whole turns give a zero sum. A copied guard of two samples removes the error of a two-sample echo; silence leaves 0.25. |
 | spreading | Strength and early arrival of station B. | In step the average is +1 at any strength. Three times as strong and one chip early it is −0.5. |
-| mimo | Angle between the two rows of weights, noise. | At 90° the error equals the noise. It grows as one over the sine of the angle and has no answer at 0°. |
-| capture | Peak level, tone, sample rate. | 7 kHz at 8,000 samples per second looks like 1 kHz. |
+| mimo | Angle between the two rows of weights, noise. | At 90° each error equals the noise. The larger error is 1.4 times the noise at 60° and 6.2 times at 10°. There is no answer at 0°. |
+| capture | Peak level, tone, sample rate. | 7 kHz at 8,000 samples per second looks like 1 kHz. A tone at exactly half the sample rate has its own status. A sample counts as cut off only when the input is beyond the limit. |
 | energy | Time between reports, reply or send only, listening time. | Sending costs 0.512 mW at one report a minute, and 0.563 mW with 10% retries. |
 | trials | Reports sent and true failure chance. | 1,000 clean reports give a bound of 0.299%. |
 

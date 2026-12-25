@@ -29,7 +29,7 @@ export const modulation = [
     intuition: 'To tell someone where a tree is, you can say “5 metres away, to the north-east” or “4 metres east and 3 metres north”. Both describe one place. I and Q are the second way of describing a wave.',
     illustration: true,
     figureAfter: 'Two coordinates describe one point',
-    conceptFigures: { 'A place in the cycle': 'quarter-cycle', 'Use two measurements to keep both coordinates': 'add-two-waves' },
+    conceptFigures: { 'A place in the cycle': 'quarter-cycle', 'Two coordinates describe one point': 'add-two-waves' },
     concepts: [
       ['A place in the cycle', 'Phase is a place within a repeat relative to a reference. A complete turn is 360 degrees, or 2π radians. A cosine starts at its positive peak. A sine starts at zero and rises. Their corresponding peaks sit a quarter-cycle apart.'],
       ['Two coordinates describe one point', 'In-phase and quadrature coordinates (I and Q) are weights on two carrier references a quarter-cycle apart. The course uses a cosine for I and a negative sine for Q. A transmitter adds both weighted references. A point in the I/Q plane represents both size and phase. Normalised coordinates express relative amplitude on a common scale.'],
@@ -147,7 +147,7 @@ export const modulation = [
     concepts: [
       ['Make overlap harmless at the decision time', 'Pulse shaping replaces abrupt symbol steps with weighted pulses to control spectrum. The combined transmit, channel and receive response decides what reaches the detector. Intersymbol interference (ISI) is energy from other symbols appearing at the selected decision time. A normalised Nyquist pulse equals one at its own centre and zero at all other integer symbol offsets. Pulses can overlap between decisions.'],
       ['Trade bandwidth for pulse behaviour', 'The raised-cosine response is a zero-ISI example. The roll-off α runs from 0 to 1. For complex linear modulation translated to a real carrier, its ideal positive-frequency passband span is B = (1 + α)$R_s$ Hz with $R_s$ in symbols/s.\n\nThe corresponding real low-pass one-sided width is half that span. Splitting the response into matched root-raised-cosine filters at sender and receiver produces the combined response for a flat channel. A filter is matched when it correlates with the expected pulse to maximise decision SNR in white noise.'],
-      ['Read the opening', 'An eye diagram overlays segments of a symbol stream aligned to a common clock. Vertical opening at the sample instant indicates separation of levels. Horizontal opening indicates how much timing error can be tolerated before the traces crowd together. A delayed component can close the eye even at nominal clock timing.\n\nA finite set of eye traces represents the tested patterns. A worst-case calculation chooses the signs of interfering neighbouring symbols to minimise separation. At zero roll-off, sinc tails decay slowly enough that timing errors in a long stream can exceed those suggested by short traces.'],
+      ['Read the opening', 'An eye diagram overlays segments of a symbol stream aligned to a common clock. Vertical opening at the sample instant indicates separation of levels. Horizontal opening indicates how much timing error can be tolerated before the traces crowd together. A delayed copy can narrow the eye, and a strong one can close it, even at nominal clock timing.\n\nA finite set of eye traces represents the tested patterns. A worst-case calculation chooses the signs of interfering neighbouring symbols to minimise separation. At zero roll-off, sinc tails decay slowly enough that timing errors in a long stream can exceed those suggested by short traces.'],
     ],
     examples: [['Measure an echo’s effect at its centre', 'A 0.5-amplitude delayed copy arrives exactly one symbol late. With a unit-centre, zero-ISI direct pulse, samples for a current +1 are +1 ± 0.5, i.e. +0.5 or +1.5 depending on the previous bit. For a current −1 they are −1.5 or −0.5. The innermost gap drops from 2 to 1 in normalised amplitude.']],
     questions: [
@@ -155,7 +155,7 @@ export const modulation = [
       ['An eye is open at the centre but crowded near each edge. What will a drifting sample clock do?', 'As its sample phase moves towards a crowded part, the observed levels become harder to separate. A timing recovery loop can keep the sample close to the useful opening.'],
     ],
     lab: 'eye',
-    labPrompt: 'With the sampling time at zero, raise the echo gain from 0 to 0.5 and see the eye close. Remove the echo and sample 0.25 of a symbol late. Compare the worst case at roll-off 0 with the worst case at 0.35.',
+    labPrompt: 'With the sampling time at zero, raise the echo gain from 0 to 0.5 and see the opening shrink from 2 to 1. Remove the echo and sample 0.25 of a symbol late. Compare the worst case at roll-off 0 with the worst case at 0.35.',
     labModelNote: 'The echo arrives exactly one symbol late, and no noise is added.',
     sources: [gallager('§§6.2.3–6.3, pp. 173–179'), mit('Chs. 10–12 and Lecture 11, channel models and intersymbol interference')],
   }),
@@ -167,7 +167,7 @@ export const modulation = [
     prerequisites: ['constellations', 'pulse-shaping-and-eyes'],
     intuition: 'A page has three misspelled words but only four wrong letters. Is that three mistakes or four? Both counts are fair, as long as you say what you counted and out of how many.',
     illustration: true,
-    figureAfter: 'Read counts as finite evidence',
+    figureAfter: 'Use a reference with explicit assumptions',
     conceptFigures: { 'Keep denominators distinct': 'bits-and-symbols', 'Use a reference with explicit assumptions': 'error-tail' },
     concepts: [
       ['Keep denominators distinct', 'Bit error ratio (BER) divides wrong bits by compared bits. Symbol error ratio (SER) divides wrong symbols by compared symbols. If 3 of 100 four-bit symbols are wrong and their decisions change 1, 1 and 2 bits, SER is 3/100 and BER is 4/400. Report the measured boundary, such as before or after error correction.'],

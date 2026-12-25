@@ -161,15 +161,32 @@ test('coding and receiver labs reach the results named in their prompts', async 
   await expect(lab.getByText('highest at 6, a false start', { exact: true })).toBeVisible();
   await lab.getByRole('radio', { name: 'Follow the phase' }).click();
   await expect(labMetric(lab, 'Estimated offset')).toHaveText('125 Hz');
+  await expect(lab.getByText('estimate is right', { exact: true })).toBeVisible();
+  for (const offset of ['250', '-250']) {
+    await lab.getByRole('slider', { name: 'Real frequency offset' }).fill(offset);
+    await expect(lab.getByText('two answers fit', { exact: true })).toBeVisible();
+    await expect(labMetric(lab, 'Angle seen')).toHaveText('±180°');
+    await expect(labMetric(lab, 'Estimated offset')).toHaveText('±250 Hz');
+  }
+  await lab.getByRole('slider', { name: 'Real frequency offset' }).fill('600');
+  await lab.getByRole('slider', { name: 'Time between pilots' }).fill('2.5');
+  await expect(lab.getByText('two answers fit, both wrong', { exact: true })).toBeVisible();
+  await lab.getByRole('slider', { name: 'Time between pilots' }).fill('2');
   await lab.getByRole('slider', { name: 'Real frequency offset' }).fill('300');
+  await expect(lab.getByText('1 whole turn was missed', { exact: true })).toBeVisible();
   await expect(labMetric(lab, 'Estimated offset')).toHaveText('−200 Hz');
   await lab.getByRole('slider', { name: 'Time between pilots' }).fill('1.5');
   await expect(labMetric(lab, 'Estimated offset')).toHaveText('300 Hz');
+  await lab.getByRole('slider', { name: 'Real frequency offset' }).fill('600');
+  await lab.getByRole('slider', { name: 'Time between pilots' }).fill('4');
+  await expect(lab.getByText('2 whole turns were missed', { exact: true })).toBeVisible();
 
   lab = await openLab(page, course, 'channel-estimation-and-equalisation');
   await expect(labMetric(lab, 'Gain at this tone')).toHaveText('0.50');
   await lab.getByRole('slider', { name: 'Echo gain' }).fill('1');
-  await expect(labMetric(lab, 'To undo it, multiply by')).toHaveText('not possible');
+  await expect(labMetric(lab, 'To undo the path')).toHaveText('not possible');
+  await lab.getByRole('slider', { name: 'Tone', exact: true }).fill('1');
+  await expect(labMetric(lab, 'To undo the path')).toHaveText('× 0.71, turn +45°');
 });
 
 test('sharing and system labs reach the results named in their prompts', async ({ page }) => {
@@ -190,6 +207,7 @@ test('sharing and system labs reach the results named in their prompts', async (
   }
 
   lab = await openLab(page, course, 'mimo-and-adaptation');
+  await expect(labMetric(lab, 'Largest error ÷ noise')).toHaveText('1.4×');
   await lab.getByRole('slider', { name: 'Angle between the arrows' }).fill('0');
   await expect(labMetric(lab, 'Streams that fit')).toHaveText('1');
 
@@ -197,6 +215,9 @@ test('sharing and system labs reach the results named in their prompts', async (
   await expect(lab.getByText('too loud', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Peak level' }).fill('1');
   await expect(lab.getByText('capture is good', { exact: true })).toBeVisible();
+  await expect(labMetric(lab, 'Samples cut off')).toHaveText('0 of 17');
+  await lab.getByRole('slider', { name: 'Tone' }).fill('4');
+  await expect(lab.getByText('at half the sample rate', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Tone' }).fill('7');
   await expect(labMetric(lab, 'Tone the software sees')).toHaveText('1.0 kHz');
 

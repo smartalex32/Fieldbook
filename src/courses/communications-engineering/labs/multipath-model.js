@@ -34,9 +34,11 @@ export function multipathTrial({ delaySamples, echoGain, prefixSamples, guard = 
   return { received, circular, residual, actualTones, referenceTones, maxResidual, usefulFraction: toneCount / (toneCount + prefixSamples) };
 }
 
-/** Direct path plus one echo at one tone. Angles are in degrees, and a later echo turns clockwise. */
+/** Direct path plus one echo at one tone. Angles are in degrees, and a later echo turns clockwise. `phase` is the angle of the total, or null when nothing is left. */
 export function toneGain({ tone, delaySamples, echoGain }) {
   const degrees = -360 * tone * delaySamples / toneCount;
   const angle = degrees * Math.PI / 180;
-  return { degrees, size: Math.hypot(1 + echoGain * Math.cos(angle), echoGain * Math.sin(angle)) };
+  const [i, q] = [1 + echoGain * Math.cos(angle), echoGain * Math.sin(angle)];
+  const size = Math.hypot(i, q);
+  return { degrees, size, phase: size < 0.005 ? null : Math.atan2(q, i) * 180 / Math.PI };
 }

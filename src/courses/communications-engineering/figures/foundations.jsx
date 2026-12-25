@@ -123,6 +123,7 @@ function PowerLedger() {
     <Mark x={14} y={20} anchor="start">0 dBm sent</Mark><Guide d={`M14 ${y(0)}H150`} color={tone.sent} width={2.4} /><Step x={60} from={0} to={-91.68} color={tone.limit} text="−91.7" /><Step x={130} from={-91.68} to={-111.68} color={tone.fault} text="−20" /><Mark x={60} y={y(-91.68) + 20}>distance</Mark><Mark x={160} y={y(-101) + 4} anchor="start">other loss</Mark>
     <Guide d={`M109 ${y(-111.68)}H388`} color={tone.back} dash="none" width={2.6} /><Mark x={388} y={y(-111.68) - 8} anchor="end" color={tone.back}>arrives at −111.7 dBm</Mark>
     <Guide d={`M190 ${y(-121.01)}H388`} color={tone.limit} width={2.4} /><Mark x={388} y={y(-121.01) + 17} anchor="end">needed: −121.0 dBm</Mark><Span x1={206} y1={y(-111.68) + 1} x2={206} y2={y(-121.01) - 1} color={tone.total} head={5} width={1.8} /><Mark x={216} y={y(-116.35) + 5} anchor="start" color={tone.total}>margin 9.3 dB</Mark>
+    <Guide d={`M186 ${y(-127.01)}H216`} color={tone.fault} width={2} />{[[-133.01, -127.01, 'noise figure: + 6 dB', 7], [-127.01, -121.01, 'required SNR: + 6 dB', 1]].map(([from, to, text, drop]) => <g key={text}><Arrow x1={196} y1={y(from) - 1} x2={196} y2={y(to) + 1} color={tone.fault} head={5} width={1.8} /><Mark x={180} y={(y(from) + y(to)) / 2 + drop} anchor="end">{text}</Mark></g>)}
     <Guide d={`M190 ${y(-133.01)}H388`} color={tone.fault} width={2.4} /><Mark x={388} y={y(-133.01) + 17} anchor="end" color={tone.fault}>thermal noise: −133.0 dBm</Mark>
   </>;
 }
@@ -140,7 +141,7 @@ function NoiseThroughFilter() {
 
 function MostlyTheSame() {
   const readings = [123, 123, 123, 124, 123, 123, 123, 123, 123, 158, 123, 123];
-  const y = cm => 150 - (cm - 118) * 2.4;
+  const y = cm => 156 - (cm - 118) * 2.4;
   return <>
     <Mark x={14} y={22} anchor="start">Twelve hourly readings (cm)</Mark><path d="M20 156H384" stroke={c.axis} strokeWidth="2" />
     {readings.map((cm, k) => <g key={k}><rect x={24 + 30 * k} y={y(cm)} width="20" height={156 - y(cm)} fill={cm > 130 ? tone.total : c.axis} fillOpacity={cm > 130 ? 0.4 : 0.25} stroke={cm > 130 ? tone.total : c.axis} strokeWidth="1.8" /></g>)}

@@ -18,9 +18,9 @@ export function matchScores(trace, reference = preamble) {
   return { scores, best: scores.indexOf(Math.max(...scores)) };
 }
 
-/** Phase change between two pilots, and the frequency offset it suggests. Only the angle within one turn can be seen. */
+/** Phase change between two pilots, and the frequency offset it suggests. Only the angle within one turn can be seen. At exactly half a turn, `half` is true and the turn could have gone either way. */
 export function pilotRotation({ offsetHz, spacingMs }) {
   const turns = offsetHz * spacingMs / 1000;
   const wrapped = turns - Math.round(turns);
-  return { turns, seenDegrees: 360 * wrapped, estimateHz: wrapped * 1000 / spacingMs, repeatHz: 1000 / spacingMs };
+  return { turns, half: Math.abs(Math.abs(wrapped) - 0.5) < 1e-9, turnsMissed: Math.abs(Math.round(turns)), seenDegrees: 360 * wrapped, estimateHz: wrapped * 1000 / spacingMs, repeatHz: 1000 / spacingMs };
 }

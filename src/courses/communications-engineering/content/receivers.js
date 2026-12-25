@@ -44,9 +44,9 @@ export const receivers = [
     intuition: 'Two clocks can disagree in two ways. One may be five minutes ahead all day, or it may gain a minute every hour. You find the second fault only by comparing them more than once.',
     illustration: true,
     figureAfter: 'Search, then refine timing',
-    conceptFigures: { 'Read carrier offset as phase drift': 'phase-drift', 'Allocate known references': 'hidden-turns' },
+    conceptFigures: { 'Read carrier offset as phase drift': ['phase-drift', 'hidden-turns'] },
     concepts: [
-      ['Search, then refine timing', 'Slide the known opening pattern, or preamble, across the received samples. At each start position, multiply the paired values and add them. A strong match gives a first estimate of the report’s start.\n\nSymbol timing recovery then keeps decisions near the useful opening when the sample clock drifts. Early and late readings around an expected feature can tell which direction to adjust. A periodic pattern or strong echo can produce a plausible peak at another lag.'],
+      ['Search, then refine timing', 'Slide the known opening pattern, or preamble, across the received samples. At each start position, multiply the paired values and add them. A strong match shows where the pattern starts. The report begins straight after the pattern, which is seven samples later in the drawing.\n\nSymbol timing recovery then keeps decisions near the useful opening when the sample clock drifts. Early and late readings around an expected feature can tell which direction to adjust. A periodic pattern or strong echo can produce a plausible peak at another lag.'],
       ['Read carrier offset as phase drift', 'A fixed carrier phase offset rotates each complex symbol by the same angle. A residual carrier frequency offset makes that angle change steadily.\n\nFor known equal reference symbols separated by Δt seconds, a phase change Δφ in radians, counted without dropping whole turns, implies frequency offset Δf = Δφ/(2πΔt) in hertz. A single measured angle hides whole turns, so offsets that differ by 1/Δt look the same.'],
       ['Allocate known references', 'A pilot is a known time or frequency symbol that can be compared to what arrives. A preamble supports acquisition. Pilots can track the change afterwards. Decision-directed tracking uses recent decoded symbols as references and can suffer when those decisions are wrong.'],
     ],
@@ -73,7 +73,7 @@ export const receivers = [
     concepts: [
       ['A delayed copy can strengthen or cancel a tone', 'Multipath means that copies of the same waveform reach the receiver by different paths. Relative delays change how copies add across frequency. Fading is variation of received gain, for example as path phases change. A channel is frequency-selective when different frequencies in the signal band see materially different gains.'],
       ['Motion changes phase through time', 'Doppler shift is a frequency change due to changing path length. For a single path with small approach speed v in m/s and wavelength λ in metres, the shift is approximately v/λ hertz. Different paths can have different Doppler shifts, producing Doppler spread. Measurements separated by enough time or frequency can then see substantially different channel gains.'],
-      ['Use a known reference to estimate the channel', 'A pilot sent as nonzero complex value X and received as Y gives a gain estimate Y/X for a single flat channel. An equaliser compensates channel distortion before deciding the symbol. Zero-forcing inverts the estimated gain. In a deep fade it amplifies noise and can become unusable.\n\nA regularised equaliser holds the correction back a little. It leaves some distortion and amplifies less noise. When the gain differs across the band, a single number is not enough and the model must also include earlier symbols.'],
+      ['Use a known reference to estimate the channel', 'A pilot sent as nonzero complex value X and received as Y gives a gain estimate Y/X for a single flat channel. An equaliser compensates channel distortion before deciding the symbol. Zero-forcing divides by the estimated gain, which corrects both the size and the turn. In a deep fade it amplifies noise and can become unusable.\n\nA regularised equaliser holds the correction back a little. It leaves some distortion and amplifies less noise. When the gain differs across the band, a single number is not enough and the model must also include earlier symbols.'],
     ],
     examples: [['Test a flat estimate and a tone-dependent response', 'With pilot X = 1 and observation Y = 0.5j, the flat gain estimate is 0.5j. A later observation −0.5j maps to −1 after division. In the lab the direct tap is 1 and a 0.5 echo is delayed two samples. Tone 0 adds them in phase for gain 1.5. Tone 2 of eight rotates half a turn across the delay, giving gain 0.5.']],
     questions: [
@@ -82,7 +82,7 @@ export const receivers = [
     ],
     lab: 'multipath',
     labPrompt: 'At tone 2 the echo works against the direct wave. Raise the echo gain to 1 and see what is left. Put the gain back to 0.5 and move the echo delay by one sample. Which tones are weak now?',
-    labModelNote: 'There are two paths that do not change with time. Tone 0 is steady and tone 7 makes seven turns in eight samples.',
+    labModelNote: 'There are two paths that do not change with time. Tone 0 is steady and tone 7 makes seven turns in eight samples. In the correction, a plus sign means an anticlockwise turn.',
     sources: [gallager('Ch. 9, Wireless Digital Communication'), mit('Chs. 10–12, physical channels and LTI response'), wireless('Ch. 2 and §§3.4–3.5, multipath and channel uncertainty')],
   }),
 ];
