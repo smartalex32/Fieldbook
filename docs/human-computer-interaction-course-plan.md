@@ -9,9 +9,9 @@ OpenSky is a synthetic civil atmospheric monitoring workspace. A shift operator 
 ## Handoff decisions
 
 - Course ID `human-computer-interaction` follows the roadmap. All 18 curriculum-handoff lesson IDs are retained. Three added lessons cover form errors, responsive input and motion, and design critique. Evaluation follows the full workstation design. The seven implemented units include a dedicated evaluation unit, where the proposed outline counted seven but enumerated six.
-- The handoff's LAB-UX-01 is `target-acquisition`, LAB-UX-02 is `accessibility`, LAB-UX-03 is `uncertainty` and LAB-UX-04 is `alarm-replay`. Six further labs cover navigation, hierarchy, form recovery, responsive layout, dashboard density and evaluation.
+- The handoff's LAB-UX-01 is `target-acquisition`, LAB-UX-02 is `accessibility`, LAB-UX-03 is `uncertainty` and LAB-UX-04 is `alarm-replay`. Sixteen further labs cover visual search, refresh times, issue discovery, navigation, hierarchy, form recovery, responsive layout, theme tokens, prototype paths, dashboard density, chart encodings, colour scales, stream clocks, freeze probes, evaluation and a sticky panel. `user-research-task-analysis` has four figures and no lab, because its method is practised with people.
 - The Fitts exercise compares deterministic candidate geometries. It has no personal calibration, fitted slope or inference from synthetic pointing trials. The Hick–Hyman example uses entropy and an explicitly illustrative fit. The accessibility lab calculates opaque-sRGB contrast and uses actual HTML dialog, focus and status behaviour. The target-size demonstration isolates dimensions and does not emulate a screen reader or colour-vision deficiency.
-- The uncertainty lab contrasts a central interval with quantile dots for one forecast. The lesson teaches fan charts and hypothetical outcomes, with animation and spatially correlated simulation deferred. The alarm lab compares a 40-event fixture with grouping and an actionable queue. It keeps acknowledgement separate from recovery and leaves deadband and shelving authoring as design decisions. Timing claims about operators, site alarm-rate limits and ISA conformance are outside the evidence. The scenario uses a monitoring outage and removes flight-command and emergency-control details.
+- The uncertainty lab contrasts a central interval with quantile dots for one forecast. The lesson teaches fan charts and hypothetical outcomes, with animation and spatially correlated simulation deferred. The alarm lab compares a 40-event fixture with grouping and an actionable queue. It keeps acknowledgement separate from recovery and leaves deadband and shelving authoring as design decisions. Timing claims about operators, site alarm-rate limits and ISA conformance are outside the evidence. Its deadband figure uses 15 m/s to raise and 13.5 m/s to clear. The scenario uses a monitoring outage and removes flight-command and emergency-control details.
 - UX-01 to UX-10 retain the preflight IDs. UX-02 follows the book and edition identified by the preflight publisher URL. UX-03 cites ISO's catalogue with the accessible NIST summary listed separately as UX-25. UX-04 uses W3C's December 2024 Recommendation and UX-05 its September 2026 Working Draft. UX-10 and UX-20 through UX-22 identify specific Figma documentation.
 - Deferred topics include physical anthropometry, eye tracking, spatial interfaces, advanced statistical study design and detailed interface toolkit internals. Marketing tactics and brand identity are outside the scope.
 
@@ -53,33 +53,39 @@ Handbook and standards catalogue entries identify scope. Where full text is lice
 - **UX-32** [Kohavi et al., Controlled experiments on the web: survey and practical guide (2009), experimental design and pitfalls](https://doi.org/10.1007/s10618-008-0114-1)
 - **UX-33** [Laura Faulkner, Beyond the five-user assumption (2003), abstract](https://doi.org/10.3758/BF03195514)
 
+## Figures and labs
+
+Each lesson opens with an everyday comparison and places its figures beside the concept they explain. Colours have one meaning per course, listed in `parts.jsx`: orange is where the person looks, points or has the focus, blue is the interface, violet is measured data, green is current or passed, amber is stale or a limit, red is an error or loss, and grey is unknown or secondary.
+
+Labs open in the state their prompt describes. Example values are 70 ms + 100 ms per bit for moving, 180 ms + 120 ms per bit for choosing, a 120 s freshness limit, a forecast of 12 ± 3 m/s with a 15 m/s limit, and a 200 px window with an 80 px alerts panel. The station readings, pilot sessions, wind map and alarm minute are invented and labelled as examples.
+
 ## Lesson-level sequencing and evidence
 
 The table uses lesson IDs without their common `ux-` prefix. The Sources view and individual lessons use the same source IDs.
 
 | Lesson ID | Earlier lessons | Minutes | Visual | Sources |
 | --- | --- | ---: | --- | --- |
-| `perception-gestalt-attention` | Course entry | 20 | Figure | UX-01, UX-02, UX-11, UX-30 |
-| `working-memory-cognitive-load` | perception-gestalt-attention | 20 | Worked task | UX-01, UX-02, UX-09, UX-13 |
-| `hcd-iso9241-myths` | working-memory-cognitive-load | 20 | Figure | UX-03, UX-25, UX-13, UX-17, UX-29 |
-| `user-research-task-analysis` | hcd-iso9241-myths | 25 | Figure | UX-02, UX-03, UX-11, UX-12, UX-25 |
-| `information-architecture-nav` | user-research-task-analysis | 20 | navigation | UX-01, UX-09, UX-11, UX-12, UX-29 |
-| `visual-hierarchy-color-type` | perception-gestalt-attention, information-architecture-nav | 20 | hierarchy | UX-01, UX-04, UX-06, UX-11 |
-| `interaction-fitts-hick-laws` | working-memory-cognitive-load, visual-hierarchy-color-type | 20 | target-acquisition | UX-02, UX-09, UX-14, UX-15 |
-| `form-errors-and-feedback` | interaction-fitts-hick-laws | 20 | form-recovery | UX-04, UX-09, UX-16, UX-27 |
-| `responsive-input-and-motion` | form-errors-and-feedback, visual-hierarchy-color-type | 20 | responsive-layout | UX-04, UX-11, UX-28 |
-| `design-systems-tokens` | visual-hierarchy-color-type, responsive-input-and-motion | 20 | Figure | UX-04, UX-10, UX-20 |
-| `wireframing-prototyping-figma` | information-architecture-nav, design-systems-tokens | 20 | Figure | UX-03, UX-10, UX-11, UX-20, UX-21, UX-22 |
-| `accessibility-wcag-audit` | design-systems-tokens, wireframing-prototyping-figma | 25 | accessibility | UX-04, UX-05, UX-19, UX-27 |
-| `data-dense-tables-workflows` | interaction-fitts-hick-laws, accessibility-wcag-audit | 20 | dashboard-density | UX-01, UX-04, UX-06, UX-19 |
-| `scientific-viz-marks-channels` | data-dense-tables-workflows | 20 | Figure | UX-06, UX-11 |
-| `colormaps-perceptual-uniformity` | scientific-viz-marks-channels | 20 | Figure | UX-04, UX-06, UX-23 |
-| `uncertainty-visualization` | scientific-viz-marks-channels, colormaps-perceptual-uniformity | 20 | Figure, uncertainty | UX-06, UX-24 |
-| `multimonitor-operator-consoles` | data-dense-tables-workflows, uncertainty-visualization | 20 | Figure | UX-02, UX-06, UX-07 |
-| `situation-awareness-endsley` | working-memory-cognitive-load, multimonitor-operator-consoles | 20 | Figure | UX-02, UX-07 |
-| `alert-prioritization-isa182` | situation-awareness-endsley, accessibility-wcag-audit | 20 | alarm-replay | UX-02, UX-08, UX-31, UX-04 |
-| `usability-testing-metrics` | wireframing-prototyping-figma, alert-prioritization-isa182 | 25 | evaluation | UX-03, UX-11, UX-12, UX-17, UX-18, UX-32, UX-33 |
-| `design-critique-and-iteration` | usability-testing-metrics | 20 | Figure | UX-04, UX-11, UX-16, UX-26, UX-03 |
+| `perception-gestalt-attention` | Course entry | 20 | 4 figures, visual-search | UX-01, UX-02, UX-11, UX-30 |
+| `working-memory-cognitive-load` | perception-gestalt-attention | 20 | 3 figures, refresh-times | UX-01, UX-02, UX-09, UX-13 |
+| `hcd-iso9241-myths` | working-memory-cognitive-load | 20 | 3 figures, issue-discovery | UX-03, UX-25, UX-13, UX-17, UX-29 |
+| `user-research-task-analysis` | hcd-iso9241-myths | 25 | 4 figures | UX-02, UX-03, UX-11, UX-12, UX-25 |
+| `information-architecture-nav` | user-research-task-analysis | 20 | 3 figures, navigation | UX-01, UX-09, UX-11, UX-12, UX-29 |
+| `visual-hierarchy-color-type` | perception-gestalt-attention, information-architecture-nav | 20 | 3 figures, hierarchy | UX-01, UX-04, UX-06, UX-11 |
+| `interaction-fitts-hick-laws` | working-memory-cognitive-load, visual-hierarchy-color-type | 20 | 4 figures, target-acquisition | UX-02, UX-09, UX-14, UX-15 |
+| `form-errors-and-feedback` | interaction-fitts-hick-laws | 20 | 3 figures, form-recovery | UX-04, UX-09, UX-16, UX-27 |
+| `responsive-input-and-motion` | form-errors-and-feedback, visual-hierarchy-color-type | 20 | 3 figures, responsive-layout | UX-04, UX-11, UX-28 |
+| `design-systems-tokens` | visual-hierarchy-color-type, responsive-input-and-motion | 20 | 3 figures, theme-tokens | UX-04, UX-10, UX-20 |
+| `wireframing-prototyping-figma` | information-architecture-nav, design-systems-tokens | 20 | 3 figures, prototype-path | UX-03, UX-10, UX-11, UX-20, UX-21, UX-22 |
+| `accessibility-wcag-audit` | design-systems-tokens, wireframing-prototyping-figma | 25 | 4 figures, accessibility | UX-04, UX-05, UX-19, UX-27 |
+| `data-dense-tables-workflows` | interaction-fitts-hick-laws, accessibility-wcag-audit | 20 | 4 figures, dashboard-density | UX-01, UX-04, UX-06, UX-19 |
+| `scientific-viz-marks-channels` | data-dense-tables-workflows | 20 | 5 figures, encoding-read | UX-06, UX-11 |
+| `colormaps-perceptual-uniformity` | scientific-viz-marks-channels | 20 | 3 figures, colour-scale | UX-04, UX-06, UX-23 |
+| `uncertainty-visualization` | scientific-viz-marks-channels, colormaps-perceptual-uniformity | 20 | 3 figures, uncertainty | UX-06, UX-24 |
+| `multimonitor-operator-consoles` | data-dense-tables-workflows, uncertainty-visualization | 20 | 3 figures, stream-clock | UX-02, UX-06, UX-07 |
+| `situation-awareness-endsley` | working-memory-cognitive-load, multimonitor-operator-consoles | 20 | 3 figures, freeze-probe | UX-02, UX-07 |
+| `alert-prioritization-isa182` | situation-awareness-endsley, accessibility-wcag-audit | 20 | 3 figures, alarm-replay | UX-02, UX-08, UX-31, UX-04 |
+| `usability-testing-metrics` | wireframing-prototyping-figma, alert-prioritization-isa182 | 25 | 6 figures, evaluation | UX-03, UX-11, UX-12, UX-17, UX-18, UX-32, UX-33 |
+| `design-critique-and-iteration` | usability-testing-metrics | 20 | 3 figures, sticky-panel | UX-04, UX-11, UX-16, UX-26, UX-03 |
 
 ## Coverage map
 
