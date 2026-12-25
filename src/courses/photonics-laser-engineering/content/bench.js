@@ -100,7 +100,7 @@ export const passiveBench = [
     lab: 'lens',
     labPrompt: 'Move the object from 100 mm to 200 mm and watch the image come closer and shrink. Then move the object to 40 mm, inside the focal length. The rays no longer meet on the right, and the image appears on the same side as the object.',
     check: ['A lens is in focus but a point still appears as a finite disk in the ideal wave model. What explains the disk?', ['The sensor must be behind the image plane.', 'Diffraction from the finite opening spreads the point image.', 'The optical frequency changes at the lens.', 'Every real image must shrink to a mathematical point.'], 1, 'Ray geometry locates the focus. The wave model gives the finite diffraction pattern around it.'],
-    equationNotation: { f: 'Focal length in metres.', s: 'Object distance in metres.', s_i: 'Image distance in metres, positive for this real image.', w_0: 'Focused Gaussian waist radius in metres.', 'w_\\mathrm{in}': 'Input Gaussian 1/e² intensity radius in metres.', 'λ_0': 'Vacuum wavelength in metres.', 'θ_A': 'Angle from the optical axis to the first dark Airy ring, in radians.' },
+    equationNotation: { '\\mathrm{nm}': 'Nanometres, billionths of a metre.', f: 'Focal length in metres.', s: 'Object distance in metres.', s_i: 'Image distance in metres, positive for this real image.', w_0: 'Focused Gaussian waist radius in metres.', 'w_\\mathrm{in}': 'Input Gaussian 1/e² intensity radius in metres.', 'λ_0': 'Vacuum wavelength in metres.', 'θ_A': 'Angle from the optical axis to the first dark Airy ring, in radians.' },
     sources: [source.optics, source.gaussian, source.waves],
   }),
 ];

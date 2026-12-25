@@ -34,7 +34,7 @@ export const detection = [
     lab: 'detector',
     labPrompt: 'Raise incident power from 1 to 30 µW and watch the output flatten. Return to 1 µW, increase noise bandwidth, and compare the signal and noise estimates.',
     check: ['The linear calculation gives 12 µA and the readout clips at 10 µA. What does a 10 µA reading establish?', ['The detector received exactly 25 µW.', 'The readout is at its limit and stronger inputs cannot be separated by that reading.', 'The input has fallen to zero.', 'The responsivity has increased.'], 1, 'At the ceiling, different incident powers produce the same reported output.'],
-    equationNotation: { '\\mathcal R': 'Responsivity in amperes per watt.', '\\eta': 'External quantum efficiency, dimensionless, before internal gain.', q_e: 'Magnitude of electron charge in coulombs.', 'λ_0': 'Vacuum wavelength in metres.', h: 'Planck’s constant in joule seconds.', c: 'Vacuum light speed in metres per second.', I: 'Photocurrent in amperes.', P: 'Incident optical power in watts.' },
+    equationNotation: { '\\mu': 'Micro, one millionth.', '\\mathcal R': 'Responsivity in amperes per watt.', '\\eta': 'External quantum efficiency, dimensionless, before internal gain.', q_e: 'Magnitude of electron charge in coulombs.', 'λ_0': 'Vacuum wavelength in metres.', h: 'Planck’s constant in joule seconds.', c: 'Vacuum light speed in metres per second.', I: 'Photocurrent in amperes.', P: 'Incident optical power in watts.' },
     sources: [source.photodiodes, source.constants, source.communications],
   }),
   lesson({
@@ -56,7 +56,7 @@ export const detection = [
     lab: 'noise',
     labPrompt: 'At 2.5 nW and 4,000 Hz the steps in the light are hard to see. Reduce the noise bandwidth to 1,000 Hz and then to 250 Hz. Each step halves the noise, and the signal appears.',
     check: ['A stable small signal sits in a noisy trace. Reducing the noise bandwidth by a factor of four still passes the signal. What happens to white noise amplitude?', ['It quadruples.', 'It drops to a quarter.', 'It halves.', 'It stays the same.'], 2, 'Independent white noise power is proportional to bandwidth. Its root-mean-square amplitude scales with the square root.'],
-    equationNotation: { 'i_\\mathrm{sh}': 'Root-mean-square shot-noise current in amperes.', q_e: 'Magnitude of electron charge in coulombs.', I: 'Photocurrent in amperes.', I_d: 'Dark current in amperes.', B: 'Equivalent noise bandwidth in hertz.', '\\mathcal R': 'Responsivity in amperes per watt.', P: 'Incident optical power in watts.' },
+    equationNotation: { '\\mathrm C': 'Coulombs, the unit of electric charge.', 'i_\\mathrm{sh}': 'Root-mean-square shot-noise current in amperes.', q_e: 'Magnitude of electron charge in coulombs.', I: 'Photocurrent in amperes.', I_d: 'Dark current in amperes.', B: 'Equivalent noise bandwidth in hertz.', '\\mathcal R': 'Responsivity in amperes per watt.', P: 'Incident optical power in watts.' },
     sources: [source.photodiodes, source.communications, source.constants],
   }),
   lesson({

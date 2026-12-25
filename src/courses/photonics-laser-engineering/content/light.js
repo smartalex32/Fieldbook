@@ -67,7 +67,7 @@ export const describingLight = [
     lab: 'interference',
     labPrompt: 'Move the optical path from 0 to 0.5 waves. Then reduce coherence to 0.40 and compare the minimum and maximum port powers.',
     check: ['One arm adds one full vacuum wavelength of optical path. What happens to the ideal port reading?', ['It stays at the same point in the fringe.', 'It becomes a minimum for any starting phase.', 'The coherence falls to zero.', 'The phase changes by π radians.'], 0, 'One vacuum wavelength of optical path adds 2π rad. The cosine repeats.'],
-    equationNotation: { '\\phi': 'Phase difference in radians.', '\\Delta\\ell': 'Difference between the two optical path lengths in metres.', 'λ_0': 'Vacuum wavelength in metres.', P: 'Power at the selected port in watts.', 'P_\\mathrm{in}': 'Total input power in watts.', '\\gamma': 'Dimensionless coherence magnitude from zero to one.' },
+    equationNotation: { '\\mathrm{nm}': 'Nanometres, billionths of a metre.', '\\phi': 'Phase difference in radians.', '\\Delta\\ell': 'Difference between the two optical path lengths in metres.', 'λ_0': 'Vacuum wavelength in metres.', P: 'Power at the selected port in watts.', 'P_\\mathrm{in}': 'Total input power in watts.', '\\gamma': 'Dimensionless coherence magnitude from zero to one.' },
     sources: [source.coherence, source.optics],
   }),
   lesson({
@@ -89,7 +89,7 @@ export const describingLight = [
     lab: 'polariser',
     labPrompt: 'Turn the analyser from 60° to 90° and watch the light go dark. Then set the incoming field to 45° and the plate delay to 0.25 cycles. Turn the analyser again and check that the power stays at one half.',
     check: ['Why does an ideal analyser at 60° pass one quarter of the power?', ['It blocks half the beam area.', 'It shifts the optical frequency.', 'It halves the field amplitude, and power scales with squared amplitude.', 'It cuts the path length in half.'], 2, 'The field projection is cos 60° = 0.5, and the power ratio is its square.'],
-    equationNotation: { P: 'Transmitted optical power in watts.', P_0: 'Incident optical power in watts.', '\\theta': 'Angle between linear polarization and analyser axis, in radians.' },
+    equationNotation: { '\\mathrm{\\mu W}': 'Microwatts, millionths of a watt.', '\\mu': 'Micro, one millionth.', P: 'Transmitted optical power in watts.', P_0: 'Incident optical power in watts.', '\\theta': 'Angle between linear polarization and analyser axis, in radians.' },
     sources: [source.waves, source.optics],
   }),
 ];

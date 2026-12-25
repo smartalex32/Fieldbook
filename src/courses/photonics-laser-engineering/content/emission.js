@@ -79,7 +79,7 @@ export const lightSources = [
     lab: 'pulses',
     labPrompt: 'Start with 5 modes in step and find the pulse in each round trip. Raise the number of modes to 15 and watch the pulse get taller and narrower. Then untick “Modes in step” and see the pulse break up while the average stays the same.',
     check: ['Which source property directly tells you how much energy arrives in one pulse?', ['Repetition frequency', 'Cavity length', 'Pulse energy', 'Gain bandwidth'], 2, 'Pulse energy is the integral of optical power over the pulse.'],
-    equationNotation: { 'P_\\mathrm{avg}': 'Time-averaged optical power in watts.', E_p: 'Energy per pulse in joules.', 'f_\\mathrm{rep}': 'Pulse repetition frequency in hertz.', 'τ_p': 'Pulse duration in seconds.', 'P_\\mathrm{pk}': 'Peak optical power in watts.' },
+    equationNotation: { '\\mu': 'Micro, one millionth.', 'P_\\mathrm{avg}': 'Time-averaged optical power in watts.', E_p: 'Energy per pulse in joules.', 'f_\\mathrm{rep}': 'Pulse repetition frequency in hertz.', 'τ_p': 'Pulse duration in seconds.', 'P_\\mathrm{pk}': 'Peak optical power in watts.' },
     sources: [source.lasers, source.communications, source.nistLength],
   }),
   lesson({
