@@ -153,23 +153,31 @@ const militaryContextLessons = [
     id: 'radar-in-military-history',
     title: 'Radar in military history',
     summary: 'Read World War II radar as a history of instruments, operators, and the movement of ideas into peacetime research.',
+    intuition: 'A friend writes to you every few days during a journey. Between two letters you do not know where they are. Years later, with all the letters in front of you, the gaps look smaller than they did at the time.',
+    conceptFigures: {
+      'An early-warning record': 'history-three-sources',
+      'The measurement and its interpretation': 'history-steps',
+      'After the war': 'history-after-the-war',
+    },
     lab: 'radar-in-military-history',
-    labPrompt: 'Move between the fictional log entries. Identify the observation you can cite at each time and what the gap leaves unknown.',
+    labPrompt: 'This log is invented. At 12 minutes the newest entry is 4 minutes old and says 61 km. For the people in the room the object could be anywhere from 37 to 85 km away. Switch to Historian, later. The entry at 19 minutes is now known as well, and the range shrinks to 37 to 62 km. Then move the time and find where the gap leaves the most unknown.',
     concepts: [
       {
         title: 'An early-warning record',
-        text: 'Britain used its Chain Home radar network during World War II. Museum exhibits preserve components from those stations. A surviving instrument, a dated operator record, and a later account offer different kinds of evidence about how a system was used.' +
-          "\n\nChain Home is a case study in measurement and reporting. An archived log can establish the sequence in which indications reached people, while a component illustrates the physical interface. That separation of sensor observation from interpreted report is also central to assessing modern recorded systems.",
+        text: 'During the Second World War, Britain used a network of radar stations called Chain Home. Museums keep parts of those stations.\n\n' +
+          'A surviving part shows how the equipment was built and used. A dated log shows what an operator reported and when. An account written years later explains the setting. Each is evidence of a different kind, and none replaces the others.',
       },
       {
         title: 'The measurement and its interpretation',
-        text: 'A received echo was only one part of a historical record. An operator had to read an instrument and record what the display indicated. A historian can compare that report with other records to understand what the people involved could know at the time.' +
-          "\n\nRecorded marks may combine instrument measurements, reporting conventions, and human judgment. Look for annotations about timing or confidence and corroborate events with independent records. A later narrative can explain context but it cannot retroactively add detail to the original observation.",
+        text: 'An echo was only the start. An operator had to read the display, judge it and write something down. The entry therefore mixes the measurement, the rules for reporting and a human judgement.\n\n' +
+          'A historian compares the log with other records from the same time. The aim is to find out what those people could know at that moment, and not what we know today.\n\n' +
+          'Look for notes about the time and about doubt. A later story can explain an entry. It cannot add detail that was never recorded.',
       },
       {
         title: 'After the war',
-        text: 'The wartime MIT Radiation Laboratory concentrated on microwave radar. MIT established its Research Laboratory of Electronics in 1946 as a successor, carrying wartime research experience into a peacetime university laboratory.' +
-          "\n\nThe MIT Radiation Laboratory series consolidated a body of microwave engineering into material available for later research. Compare this institutional history with weather or Earth-observation instruments to trace which shared capabilities, such as stable timing, carried over into civilian science.",
+        text: 'In the United States, the wartime Radiation Laboratory at the Massachusetts Institute of Technology (MIT) worked on microwave radar. In 1946 MIT founded its Research Laboratory of Electronics as a successor. Experience from the war moved into peacetime research.\n\n' +
+          'The Radiation Laboratory also published a series of books on microwave engineering, which other researchers could use.\n\n' +
+          'Weather radar and radar for observing the Earth need the same skills, such as stable timing. When you compare instruments, ask which skill was carried over and what was new.',
       },
     ],
     questions: [
@@ -194,23 +202,32 @@ const militaryContextLessons = [
     prerequisites: ['weather-radar', 'radar-in-military-history'],
     title: 'Military weather support & public forecasts',
     summary: 'See how the U.S. Air Force Reserve’s Hurricane Hunters and civilian forecasters combine observations of tropical storms.',
+    intuition: 'To describe a swimming pool you could photograph it from the side, or drop a thermometer in and read it on the way down. The photograph covers everything but has no temperatures. The thermometer is exact, but only along one line. Storm crews use both.',
+    conceptFigures: {
+      'Military support for a public service': 'storm-to-forecast',
+      'Radar observes echoes across a scene': 'storm-banked-aircraft',
+      'Direct measurements complement radar maps': 'storm-line-or-volume',
+    },
     lab: 'weather',
-    labPrompt: 'Use the reflectivity view to locate a storm feature. Identify which questions would still require a direct airborne measurement at a known position and time.',
+    labPrompt: 'Choose Reflectivity and find the strongest shower, about 80 km to the north-west. Then choose Velocity and read whether the drops there come closer or go away. Finally list what neither view tells you, such as the air pressure in the storm. For that, an instrument has to be there, at a known place and time.',
     concepts: [
       {
         title: 'Military support for a public service',
-        text: 'The U.S. Air Force Reserve’s 53rd Weather Reconnaissance Squadron collects storm observations for the National Hurricane Center. The center uses these data alongside other measurements to develop forecasts for the public.' +
-          "\n\nA forecast combines observations from several organizations using shared conventions for location, altitude and time. Provenance allows analysts to determine which data came directly from the storm and which fields were estimated by a model. Operational coordination matters as much as the instrument itself.",
+        text: 'The 53rd Weather Reconnaissance Squadron of the U.S. Air Force Reserve flies into tropical storms. Its crews are known as Hurricane Hunters. They send their measurements to the National Hurricane Center, which makes forecasts for the public.\n\n' +
+          'The Center combines them with data from satellites, buoys and other sources. This works only if all of them state place, height and time in the same way.\n\n' +
+          'It must also stay clear which values were measured in the storm and which were calculated by a model.',
       },
       {
         title: 'Radar observes echoes across a scene',
-        text: 'Crews use airborne weather radar to see where precipitation returns are concentrated around the aircraft. Echo strength and radial motion describe different properties. Forecasters also use other instruments because estimating the properties of a storm takes more than one type of observation.' +
-          "\n\nAn aircraft radar looks from a moving and sometimes tilted platform. Equal positions in a display can correspond to different heights when roll, pitch or tilt changes. Compare the geometry and return quantity before treating a change in displayed intensity as a change in the storm.",
+        text: 'The crews use the weather radar of the aircraft to see where rain is strong around them. The strength of an echo and its motion are two different things, and other instruments add what the radar cannot measure.\n\n' +
+          'The aircraft moves, climbs and tilts. When it banks in a turn, one side of the beam looks lower and the other looks higher. The same place on the display then belongs to a different height.\n\n' +
+          'So check the position of the aircraft first. Only then call a change on the display a change in the storm.',
       },
       {
         title: 'Direct measurements complement radar maps',
-        text: 'A dropsonde is an instrument that measures atmospheric properties as it descends. It can report air pressure, temperature, and other properties along its path. A weather-radar display provides a broad view of measurable echoes, while direct measurements can characterize the air at particular points.' +
-          "\n\nA dropsonde samples points along a falling path with known times and positions. A radar value may average a much larger observation volume. Compare both in the context of this sampling difference. A disagreement can reflect real spatial variation instead of an instrument fault.",
+        text: 'A dropsonde is a small tube with sensors that falls on a parachute. On the way down it measures pressure, temperature, humidity and wind, and sends the values to the aircraft.\n\n' +
+          'It measures along one line, at known times and places. A radar value is an average over a large volume of air. If the two differ, neither has to be wrong, because the storm is not the same everywhere.\n\n' +
+          'Together they give what one alone cannot: a wide view, and exact values at some points in it.',
       },
     ],
     questions: [

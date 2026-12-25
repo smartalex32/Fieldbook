@@ -1,0 +1,15 @@
+// Title and caption for each drawing of the unit "Military history & public service".
+export default {
+  'record-mark-and-note': ['The mark fades, the note remains', 'The display shows a mark for a moment. A minute later it is gone. What the operator wrote down can still be read, and it holds only what was written.'],
+  'record-what-survives': ['Each kind of record answers other questions', 'An antenna shows the equipment. A photograph shows one moment. A series of measurements shows moments too, and it can be analysed again, provided that its times, units and settings are known.'],
+  'record-service-chain': ['From one instrument to a public service', 'The radar only makes the measurement. Somebody has to pass it on, interpret it and act on it. If one step is missing, the measurement helps nobody.'],
+  'history-three-sources': ['Three sources, three kinds of evidence', 'The mast shows what equipment people had. The log shows what somebody reported at a certain time. The later book explains, and it may know things that nobody knew then. The log entry is invented.'],
+  'history-steps': ['What reaches the page', 'The echo passes through several hands before it becomes an entry. The display hides weak echoes, the operator may miss some, and the rules decide what is written. The widths are only a picture.'],
+  'history-after-the-war': ['Knowledge that moved on', 'The wartime laboratory closed, but people and methods did not disappear. A university laboratory followed in 1946. Later civil instruments built on the same skills.'],
+  'storm-to-forecast': ['Several observers, one forecast', 'The crews are one source among several. The hurricane center can only join the reports because all of them state place, height and time in the same way.'],
+  'storm-banked-aircraft': ['A turn tilts the view', 'In level flight the radar looks equally high to the left and to the right. In a turn one side looks into higher air and the other into lower air. The display alone does not show this.'],
+  'storm-line-or-volume': ['A line of points or a block of air', 'The dropsonde measures exactly along the line of its fall. The radar gives one value for the whole green block. If the two differ, the storm may simply not be the same everywhere.'],
+  'case-same-minute': ['A pattern and its witness', 'The radar stands below the picture. Motion towards it lies right beside motion away from it. The film shows the tornado in the same minute. Only the two together show what the pattern means. The drawing is simplified, and the time is an example.'],
+  'case-three-questions': ['One satellite, three ways to use an echo', 'The altimeter uses the time, the scatterometer the strength and the imaging radar the phase. Each answers one question about the sea and cannot answer the other two.'],
+  'case-fit-for-purpose': ['Three questions for any instrument', 'The grey lines give the answers for the airport radar. For another task the answers change, and then the instrument has to be judged again.'],
+};

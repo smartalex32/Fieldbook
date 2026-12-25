@@ -8,6 +8,8 @@ import {
 } from '../src/courses/radar/labs/applications/array-models.js';
 import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
 import { alertEvidence, claimReadings, mapPeak, modelAgainstBench, pooled, reviewChecks, wilson } from '../src/courses/radar/labs/applications/evidence-models.js';
+import { depthFrom, detour, fringeProfile, groundCell, groundTime, seaShift, slopeScale, spotOnAsteroid } from '../src/courses/radar/labs/applications/earth-models.js';
+import { comparison, possibleRange } from '../src/courses/radar/labs/applications/record-models.js';
 import { averagePower, beatKhz, burstCentre, channelPhases, closestApproach, hiddenHeight, horizonKm, powerDensity, roundTripPhase, seenAngle, slotLimit, slotPhase, trafficTrack } from '../src/courses/radar/labs/applications/traffic-models.js';
 import { clearRangeKm, currentErrors, echoFade, nyquist, rainAloft, rainFrom, soundSpeed, soundTemperature, tiltedReading, windFromTilted, wrapSpeed } from '../src/courses/radar/labs/applications/weather-models.js';
 
@@ -15,7 +17,7 @@ const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual -
 const root = new URL('../src/courses/radar/', import.meta.url);
 const captionFolder = new URL('content/diagrams/', root);
 const units = curriculum.flatMap(group => group.units);
-const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone', 'weather-and-environment', 'traffic-and-navigation'];
+const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone', 'weather-and-environment', 'traffic-and-navigation', 'earth-observation', 'military-history-and-public-service'];
 
 for (const id of mine) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
@@ -198,4 +200,26 @@ test('the traffic models give the numbers named in the lessons', () => {
   near(seenAngle(channelPhases({ velocity: 5, slot: 50 })), 2.8, 0.05); near(seenAngle(channelPhases({ velocity: 5, slot: 50, corrected: true })), 0, 0.05);
   assert.ok(Math.abs(seenAngle(channelPhases({ velocity: 10, slot: 50, corrected: true }))) > Math.abs(seenAngle(channelPhases({ velocity: 10, slot: 50 }))));
   near(roundTripPhase(0.75, 5), 108, 1e-9); near(roundTripPhase(2.5, 5), 360, 1e-9);
+});
+
+test('the Earth observation models give the numbers named in the lessons', () => {
+  near(slopeScale(20, 35), 0.48, 0.005); near(slopeScale(35, 35), 0, 1e-9); assert.ok(slopeScale(40, 35) < 0);
+  near(groundCell(100, 35), 2.6, 0.05); near(groundCell(100, 20), 4.4, 0.05); near(groundCell(100, 50), 2, 0.05);
+  near(seaShift(0.5), 3.33, 0.01);
+  near(groundTime(0.5, 0, 4), 6.7, 0.05); near(groundTime(0.5, 0, 16), 13.3, 0.05);
+  near(depthFrom(6, 4), 0.45, 1e-9); near(depthFrom(6, 9), 0.3, 1e-9);
+  const steady = fringeProfile({ sunk: 30, gap: true }).at(-1); near(steady.real, 24.6, 0.05); near(steady.joined, steady.real, 1e-6);
+  const whole = fringeProfile({ sunk: 80, gap: false }).at(-1); near(whole.joined, whole.real, 1e-6);
+  const lost = fringeProfile({ sunk: 80, gap: true }).at(-1); near(lost.real - lost.joined, 28, 1e-6);
+  near(detour([4, 4]).extra, 3.31, 0.01); near(detour([6, 3.75]).extra, detour([4, 4]).extra, 0.02);
+  const spots = view => [30, -30].map(latitude => spotOnAsteroid({ latitude, longitude: 40, view }));
+  const [north, south] = spots(0); near(north.depth, south.depth, 1e-9); near(north.speed, south.speed, 1e-9);
+  const [nearer, farther] = spots(20); assert.ok(nearer.depth < farther.depth - 100);
+});
+
+test('the record models give the numbers named in the lessons', () => {
+  const { low, high, age } = possibleRange(12, 'operator'); assert.deepEqual([low, high, age], [37, 85, 4]);
+  const later = possibleRange(12, 'historian'); assert.deepEqual([later.low, later.high], [37, 62]);
+  near(comparison('first', 0).mean, 4); near(comparison('first', 4).mean, 0); near(comparison('later', 4).mean, 0.5);
+  near(comparison('later', 4).scatter, comparison('later', 0).scatter);
 });

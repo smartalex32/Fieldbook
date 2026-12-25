@@ -46,4 +46,18 @@ export const applicationLabs = {
     'automotive-mimo-and-perception': ['Taking turns while the car moves', 'TurnsLab'],
     'mmwave-presence-and-privacy': ['Breathing seen in the phase', 'ChestLab'],
   }),
+  ...group(() => import('./EarthLabs.jsx'), {
+    'sar-earth-observation': ['A hill in a radar image', 'HillLab'],
+    'radar-altimetry': ['Sea level and waves in one edge', 'AltimeterLab'],
+    gpr: ['The arc of a buried pipe', 'PipeLab'],
+    'gpr-infrastructure-survey': ['Find the right speed', 'CalibrateLab'],
+    'spaceborne-sar-polarimetry-products': ['What a product keeps', 'ProductLab'],
+    'insar-phase-and-deformation': ['Count the missing turns', 'FringeLab'],
+    'civilian-passive-bistatic-radar': ['A detour of a broadcast', 'DetourLab'],
+    'planetary-delay-doppler-radar': ['Two spots on an asteroid', 'AsteroidLab'],
+  }),
+  ...group(() => import('./RecordLabs.jsx'), {
+    'radar-in-military-history': ['What could they know?', 'LogLab'],
+    'civil-radar-instrument-case-studies': ['Check against a tide gauge', 'GaugeLab'],
+  }),
 };

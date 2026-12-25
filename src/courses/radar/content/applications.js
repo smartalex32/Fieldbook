@@ -246,36 +246,51 @@ export const applications = [
     title: "Synthetic aperture radar for Earth observation",
     summary:
       "See how a satellite builds radar images of floods, ice, vegetation and changing ground through cloud or darkness. Learn how to read the detail, geometry and grain in those images.",
+    intuition: 'A wide telescope shows finer detail than a narrow one. A satellite cannot carry a radar antenna kilometres wide. So it uses a small one, takes many looks as it flies, and joins them as if one huge antenna had looked once.',
+    conceptFigures: {
+      'Two resolutions from two mechanisms': 'sar-ground-cells',
+      'Side-looking geometry': 'sar-mountain',
+      'Speckle and multilooking': 'sar-speckle',
+      'Wavelength and polarization tell different stories': 'sar-forest-depth',
+      'Interferometry (InSAR)': 'sar-one-fringe',
+    },
+    labPrompt: 'The radar looks down at 35° from the vertical, and a hill rises at 20°. In the image the near slope shrinks to 48% of the length it would have on flat ground. Make the hill steeper until the slope vanishes at 35°. Beyond that the top appears before the foot. Then read what the angle does to the ground resolution: 2.6 m at 35°, and worse as the view gets steeper.',
     concepts: [
       {
         title: "Two resolutions from two mechanisms",
         text:
-          "Range resolution comes from bandwidth: slant-range resolution is \\(\\Delta R_s = \\frac{c}{2B}\\), where \\(c\\) is the speed of light and \\(B\\) is bandwidth. Ground-range resolution is \\(\\Delta R_g = \\frac{\\Delta R_s}{\\sin\\theta_i}\\), where \\(\\theta_i\\) is the incidence angle. Along-track (azimuth) resolution comes from coherently combining echoes while the satellite moves. For a strip-map SAR it is about \\(L/2\\) for an antenna of length \\(L\\), independent of range, because farther targets stay in the beam longer." +
-          "\n\nBandwidth separates objects in slant range, while coherent measurements along the orbit provide along-track resolution. Product sampling may be finer than either resolution value. Check the projected ground spacing and incidence angle before making a feature-size claim.",
+          'A synthetic aperture radar (SAR) gets its detail in two different ways.\n\n' +
+          'Across the flight path, detail comes from the bandwidth. Along the slanted view it is \\(\\Delta R_s = \\frac{c}{2B}\\), with the speed of light \\(c\\) and the bandwidth \\(B\\). On flat ground a cell covers more, \\(\\Delta R_g = \\frac{\\Delta R_s}{\\sin\\theta_i}\\). Here \\(\\theta_i\\) is the incidence angle, measured from the vertical.\n\n' +
+          'Along the flight path, detail comes from joining many echoes. For a steady strip image it is about \\(L/2\\), where \\(L\\) is the length of the real antenna. The distance does not matter, because a place farther away also stays in the beam for longer.\n\n' +
+          'The pixels of a product may be smaller than either value. Smaller pixels do not add detail.',
       },
       {
         title: "Side-looking geometry",
         text:
-          "SAR images are arranged by range, not by height, which produces characteristic distortions. Foreshortening compresses slopes facing the radar. Layover places a mountain top before its base when the slope is steeper than the incidence angle. Shadow leaves back-slopes with no data. Correcting this terrain distortion needs a digital elevation model." +
-          "\n\nA steep facing slope can project into fewer range cells, and its summit can appear closer than its base. Its far side can be unilluminated. Use terrain and acquisition geometry to interpret apparent features before comparing scenes from different viewing directions.",
+          'The radar sorts echoes by distance and not by height. Hills are therefore distorted in three ways.\n\n' +
+          'A slope that faces the radar looks too short. This is foreshortening. If the slope is steeper than the incidence angle, the top is nearer to the radar than the foot, so it appears first. This is layover. A steep slope on the far side may receive no wave at all. It stays black, and this is radar shadow.\n\n' +
+          'A terrain model, which is a map of heights, helps to correct the positions. It cannot bring back what was in shadow.',
       },
       {
         title: "Speckle and multilooking",
         text:
-          "Many small returns add within one pixel. In one pixel their phases may line up and produce a bright value. In a nearby pixel they may cancel and give a darker value even if the terrain is similar. This grain is called speckle. Averaging N independent looks reduces speckle variance roughly by N but coarsens resolution. Never interpret single bright pixels as objects without considering speckle." +
-          "\n\nCoherent addition makes unresolved scatterers produce a grainy pattern. Averaging independent-looking samples reduces that variability but can sacrifice detail. Compare products with similar filtering and pixel support before interpreting a smoother scene as a physical change.",
+          'One pixel covers many small reflectors, such as stones and leaves. Their echoes add up like arrows with random directions. In one pixel they happen to agree, and it is bright. In the next they cancel, and it is dark, although the ground is the same. The result is a grain called speckle.\n\n' +
+          'Averaging \\(N\\) independent looks makes the variance about \\(N\\) times smaller. The price is detail, because each averaged pixel covers more ground.\n\n' +
+          'A single bright pixel is therefore no proof of an object. And a smoother image may only have been averaged more.',
       },
       {
         title: "Wavelength and polarization tell different stories",
         text:
-          "X-band (~3 cm) senses surfaces and canopy tops. C-band (~5.6 cm, e.g. Sentinel-1) is a workhorse for sea ice, floods and agriculture. L-band (~24 cm, e.g. NISAR) penetrates vegetation and supports forest biomass studies. Smooth water reflects away from the radar and appears dark, which makes flood mapping possible. Cross-polarized returns highlight volume scattering in vegetation." +
-          "\n\nPolarization changes how the signal interacts with oriented structures, and wavelength changes the structures to which it responds. Brightness also depends on incidence angle and calibration. Use several channels or independent information when identifying a surface type.",
+          'Short waves stop at small things. X band, about 3 cm, sees mostly the top of a forest. C band, about 5.6 cm, is widely used for sea ice, floods and fields, for example by Sentinel-1. L band, about 24 cm, reaches through leaves to branches and trunks. The NISAR mission uses it.\n\n' +
+          'Open water looks dark, so a flood stands out from dry land. A flooded forest can look very bright. The wave bounces from the water to a trunk and straight back, which is called double bounce.\n\n' +
+          'Branches also turn the polarization of the wave. A channel that receives the crossed polarization therefore shows plants well. No single channel identifies a surface with certainty.',
       },
       {
         title: "Interferometry (InSAR)",
         text:
-          "Comparing the phase of two images from nearly the same orbit at different times shows line-of-sight ground motion. One full \\(2\\pi\\) fringe corresponds to \\(\\lambda/2\\) of motion: 2.8 cm at C-band. Atmospheric delay, orbit error and loss of coherence (vegetation growth, snow) are the main error sources. Calibrated corner reflectors on the ground anchor both radiometry and geolocation." +
-          "\n\nAfter aligning complex images, phase can contain motion, topography, atmospheric delay and noise. Low coherence indicates that a stable phase comparison may be impossible. An interferometric estimate represents displacement along the radar line of sight unless other observations resolve the full motion.",
+          'Two images taken from almost the same orbit can be compared by phase. If the ground has moved towards or away from the radar, the phase changes. A full turn of \\(2\\pi\\), called a fringe, stands for a movement of \\(\\lambda/2\\). At C band that is 2.8 cm.\n\n' +
+          'The method is called SAR interferometry, or InSAR. It measures only the movement along the line of sight.\n\n' +
+          'Other things change the phase as well: water vapour in the air, errors in the orbit, plants that grew and snow that fell. Where the surface has changed too much, the phases cannot be compared at all. Metal corner reflectors at known places help to check the position and the brightness.',
       },
     ],
     questions: [
@@ -323,30 +338,41 @@ export const applications = [
     title: "Radar altimetry: measuring sea level and ice from orbit",
     summary:
       "Follow a downward-looking radar’s echo from time to height. See why a precise sea-level estimate also needs the satellite’s position, atmospheric corrections and information about waves.",
+    intuition: 'Lower a stone on a string from a bridge until it touches the water. If you know the height of the bridge, the length of the string tells you the level of the river. The bridge must be known as well as the string, and waves make the touch uncertain.',
+    conceptFigures: {
+      'Height from time': 'altimeter-three-heights',
+      'Correct for changes along the path and at the surface': 'altimeter-corrections',
+      'Reading the returned waveform': 'altimeter-leading-edge',
+      'Aircraft radar altimeters': 'altimeter-aircraft',
+    },
+    labPrompt: 'The waves are 2 m high. Raise them to 8 m. The echo now rises more slowly, but the middle of the rise stays at the same time. Go back to 2 m and raise the sea by 0.5 m. The whole edge arrives 3.3 ns earlier and keeps its slope. Then change both and try to read the two answers from the edge alone.',
     concepts: [
       {
         title: "Height from time",
         text:
-          "The altimeter measures two-way travel time t to the surface directly below, giving range \\(R = \\frac{c \\cdot t}{2}\\). Sea-surface height is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\), where \\(H\\) is the satellite altitude from precise orbit determination and \\(\\Delta R_{\\mathrm{corr}}\\) represents net range corrections. A 1 cm range error corresponds to about 67 ps of two-way time, so the timing must be extremely stable." +
-          "\n\nSubtract calibrated slant distance from antenna altitude relative to the chosen datum to derive surface height in near-nadir geometry. Orbit or platform altitude uncertainty enters directly. A precisely timed echo can still give a biased height if the orbital reference is wrong.",
+          'An altimeter looks straight down and measures the time \\(t\\) until the echo returns. The range is \\(R = \\frac{c \\cdot t}{2}\\). The height of the sea is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\). Here \\(H\\) is the height of the satellite, known from its orbit, and \\(\\Delta R_{\\mathrm{corr}}\\) stands for all corrections of the range together.\n\n' +
+          'An error of 1 cm in range is only 67 picoseconds of travel time. A picosecond is a millionth of a microsecond.\n\n' +
+          'An exact time is not enough. If the height of the orbit is wrong by 1 cm, the sea level is wrong by 1 cm too.',
       },
       {
         title: "Correct for changes along the path and at the surface",
         text:
-          "The ionosphere slows the signal in a frequency-dependent way, so missions carry two frequencies (e.g. Ku and C) to estimate it. Dry and wet tropospheric delays are removed using weather models and an onboard microwave radiometer. Sea-state bias, tides and the inverse-barometer effect are also modelled." +
-          "\n\nThe corrections move the observed range or height to a common basis for comparison. Record their signs, units and time. Real tides and wave conditions can otherwise be mistaken for a long-term height trend when repetitions are compared.",
+          'The wave travels a little slower through the atmosphere, so the range seems too long. In the ionosphere, the electrically charged upper layer, this delay depends on the frequency. It falls roughly as \\(1/f^2\\). Altimeters therefore use two frequencies and work the delay out from the difference.\n\n' +
+          'The delay of dry air is calculated from the air pressure. For water vapour, an extra instrument on board measures how much there is.\n\n' +
+          'The sea itself also needs care. Troughs reflect a little better than crests, so the average echo comes from slightly too low. Tides and air pressure move the water. Keep the sign, the unit and the time of every correction. A forgotten one can look like a trend.',
       },
       {
         title: "Reading the returned waveform",
         text:
-          "Over the ocean the echo's leading edge rises as the pulse footprint spreads across the surface. The edge's midpoint gives range, its slope gives significant wave height (rougher sea, slower rise), and its amplitude \\((\\sigma ^{0})\\) relates to wind speed. Newer delay-Doppler (SAR-mode) altimeters process along-track Doppler for a sharper footprint near coasts and sea ice." +
-          "\n\nAn altimeter sees a footprint, not one perfectly sharp reflecting point. The leading edge of a rough-surface return can spread over time. The fitted model usually depends on the surface type, and a land–sea transition can make an ocean retracker unreliable.",
+          'The pulse first touches the sea in one spot and then spreads into a growing disc. The echo therefore climbs, and this climb is called the leading edge.\n\n' +
+          'The middle of the edge gives the range. Its slope gives the height of the waves, because crests answer early and troughs late. The strength of the echo, written \\(\\sigma^0\\), is related to the wind.\n\n' +
+          'Newer altimeters also use the Doppler shift along the flight path. They look at narrower strips, which helps near coasts and between ice floes. Where land and water share the footprint, the usual reading can fail.',
       },
       {
         title: "Aircraft radar altimeters",
         text:
-          "Civil aircraft use short-range FMCW radar altimeters (4.2–4.4 GHz) to measure height above terrain during approach and landing. Protecting that band from adjacent-band interference is an ongoing spectrum-management topic." +
-          "\n\nAircraft radar height is measured relative to the reflecting surface in its footprint. Barometric altitude uses pressure and a different reference. Terrain, aircraft attitude, and reflectivity determine how closely either measurement matches the operational quantity being discussed.",
+          'Airliners carry a small radar altimeter too. It sends a rising tone between 4.2 and 4.4 GHz and measures the height above the ground during the approach and landing. Its band has to be protected from strong signals in neighbouring bands.\n\n' +
+          'The other height in the cockpit comes from the air pressure. It counts from an agreed pressure level, not from the ground below. Over a hill the radar height falls at once, while the pressure height stays the same. Both are right, and they answer different questions.',
       },
     ],
     questions: [
@@ -378,36 +404,50 @@ export const applications = [
     title: "Ground-penetrating radar",
     summary:
       "Follow a ground-penetrating radar pulse through soil, concrete or ice. An echo can reveal where electrical properties change, such as at a buried pipe or the bottom of a glacier.",
+    intuition: 'Drop a pebble into deep honey and into water, and it takes longer to reach the bottom in the honey. The time alone does not tell you the depth. You must know what it fell through, and that is the main question in ground radar as well.',
+    conceptFigures: {
+      'Speed in a material': 'gpr-speeds',
+      'What reflects': 'gpr-part-returns',
+      'Depth vs resolution': 'gpr-depth-or-detail',
+      'Hyperbolas in B-scans': 'gpr-arc',
+      'Practice and regulation': 'gpr-checks',
+    },
+    labPrompt: 'A pipe lies 0.5 m deep in dry sand, with a permittivity of 4. Above it the echo takes 6.7 ns. Raise the permittivity to 16, as in moist soil. The pipe has not moved, but the echo now takes 13.3 ns. Then move the antenna to both sides and follow the dot along the arc.',
     concepts: [
       {
         title: "Speed in a material",
         text:
-          "In a low-loss material the wave speed is \\(v = \\frac{c}{\\sqrt{\\epsilon _{r}}}\\), where \\(c\\) is the speed of light in a vacuum and \\(\\epsilon_r\\) is relative permittivity. Dry sand \\((\\epsilon _{r} \\approx 4)\\) gives about 0.15 m/ns, concrete (\\(\\epsilon _{r} \\approx 6\\)–9) about 0.10–0.12 m/ns, and water \\((\\epsilon _{r} \\approx 81)\\) only 0.033 m/ns. Depth \\(= \\frac{v \\cdot t}{2}\\), so the material's permittivity sets the whole depth scale and must be calibrated." +
-          "\n\nWater content can raise permittivity and increase losses. The same delay can then map to a shallower depth than it would in dry ground. Calibrate speed from a known thickness or a suitable feature before using the displayed depth scale.",
+          'The speed of the wave depends on a property of the material called relative permittivity, written \\(\\epsilon_r\\). If little energy is lost, the speed is \\(v = \\frac{c}{\\sqrt{\\epsilon _{r}}}\\), where \\(c\\) is the speed of light in empty space.\n\n' +
+          'In dry sand, with \\(\\epsilon_r \\approx 4\\), it is about 0.15 m/ns. In concrete, with values of 6 to 9, it is 0.10 to 0.12 m/ns. In water, with \\(\\epsilon_r \\approx 81\\), it is only 0.033 m/ns. Moist ground is therefore slow.\n\n' +
+          'The depth is \\(\\frac{v \\cdot t}{2}\\), where \\(t\\) is the time there and back. A wrong speed stretches or squeezes the whole picture. Measure it over something with a known depth.',
       },
       {
         title: "What reflects",
         text:
-          "Reflections occur where permittivity changes: pipes, voids, rebar, soil layers, the water table, bedrock or the bottom of a glacier. The normal-incidence reflection coefficient is \\(r = \\frac{\\sqrt{\\epsilon _{1}} - \\sqrt{\\epsilon _{2}}}{\\sqrt{\\epsilon _{1}} + \\sqrt{\\epsilon _{2}}}\\). Metal reflects almost totally." +
-          "\n\nAn echo forms at a contrast in electromagnetic properties. A saturated layer can produce a distinct return even without a void. A metal reinforcement grid can both reflect strongly and hide material below it. Corroborate interpretations with drawings or independent evidence.",
+          'An echo comes from any change of permittivity: a pipe, a hollow, a steel bar, a soil layer, the water table or the bed of a glacier.\n\n' +
+          'For a wave that meets a flat boundary head-on, the reflected part of the field is \\(r = \\frac{\\sqrt{\\epsilon _{1}} - \\sqrt{\\epsilon _{2}}}{\\sqrt{\\epsilon _{1}} + \\sqrt{\\epsilon _{2}}}\\). The reflected power is \\(r^2\\). A minus sign means that the wave comes back upside down. Metal returns almost everything.\n\n' +
+          'A dense grid of steel bars also hides what lies below it. And a strong echo does not say what the object is. Use drawings or other evidence for that.',
       },
       {
         title: "Depth vs resolution",
         text:
-          "Electrical conductivity attenuates the signal, especially in wet clay and saline soils. Low frequencies (25–200 MHz) reach metres to tens of metres with coarse resolution. High frequencies (1–2.6 GHz) resolve centimetre detail in concrete but reach only tens of centimetres." +
-          "\n\nChoose antenna frequency and survey spacing against the smallest feature of interest and the required reach. A wider usable bandwidth may sharpen the image, but a material with strong loss can prevent the needed echoes from reaching the receiver.",
+          'Wet clay and salty ground conduct electricity and swallow the wave. Low frequencies survive longer than high ones.\n\n' +
+          'Antennas of 25 to 200 MHz can reach metres to tens of metres, with coarse detail. Antennas of 1 to 2.6 GHz show detail of a few centimetres in concrete, but only down to some tens of centimetres.\n\n' +
+          'So start from the smallest thing you have to find and from its depth. If the ground swallows too much, no setting will help, and another method is needed.',
       },
       {
         title: "Hyperbolas in B-scans",
         text:
-          "Imagine walking a survey line above a buried pipe. The path from the antenna to the pipe is shortest directly over it and gets longer to either side. The repeated echoes trace a curved arc, a hyperbola, on the distance-versus-time display called a radargram (B-scan). Fitting the hyperbola's shape estimates the local velocity, and migration processing collapses it back to a point." +
-          "\n\nThe closest pass above a point gives the smallest round-trip time. Adjacent positions follow longer paths and draw a hyperbola. This shape encodes survey geometry and effective wave speed as well as feature depth. Its width alone does not give the pipe diameter.",
+          'Imagine walking across a buried pipe with the antenna. Right above the pipe the path is shortest. To either side it is longer, because the radar also sees sideways.\n\n' +
+          'In the picture the pipe therefore draws an arc, with its top above the pipe. The mathematical name of this shape is hyperbola. The picture itself is called a radargram or a B-scan.\n\n' +
+          'The shape of the arc reveals the speed in the ground. A computer can use it to pull the arc back together into a point, which is called migration. The width of the arc does not give the thickness of the pipe.',
       },
       {
         title: "Practice and regulation",
         text:
-          "GPR devices are ultra-wideband transmitters operated under national spectrum rules. Interpretations should be checked against records or test excavations. Before digging, use the official utility-locate service." +
-          "\n\nRecord antenna spacing, alignment, path position, and the time-zero reference. Align any verification observations to the same coordinates. Clearly label wet, disturbed or metal-obscured zones where the survey cannot reliably separate competing interpretations.",
+          'A ground radar uses a very wide range of frequencies, so national radio rules apply to it.\n\n' +
+          'Keep a record of the antenna spacing, the direction, the position along the line and the instant that counts as time zero. Mark places that are wet, disturbed or covered by metal, since the survey may have seen nothing there.\n\n' +
+          'Check an interpretation against plans or a small test hole. Before anybody digs, ask the official service that knows where cables and pipes run.',
       },
     ],
     questions: [

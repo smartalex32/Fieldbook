@@ -13,6 +13,10 @@ import weatherCaptions from './content/diagrams/weather-and-environment.js';
 import weather from './figures/weather-and-environment.jsx';
 import trafficCaptions from './content/diagrams/traffic-and-navigation.js';
 import traffic from './figures/traffic-and-navigation.jsx';
+import earthCaptions from './content/diagrams/earth-observation.js';
+import earth from './figures/earth-observation.jsx';
+import historyCaptions from './content/diagrams/military-history-and-public-service.js';
+import history from './figures/military-history-and-public-service.jsx';
 
 const diagrams = {
   ...arraysCaptions,
@@ -21,6 +25,8 @@ const diagrams = {
   ...capstoneCaptions,
   ...weatherCaptions,
   ...trafficCaptions,
+  ...earthCaptions,
+  ...historyCaptions,
 };
 
 const drawings = {
@@ -30,6 +36,8 @@ const drawings = {
   ...capstone,
   ...weather,
   ...traffic,
+  ...earth,
+  ...history,
 };
 
 export default function Illustration({ lesson, figure = lesson.id }) {

@@ -59,15 +59,23 @@ export const applicationIntroductions = [
     id: 'how-a-surface-becomes-a-radar-image',
     title: 'How does a surface become a radar image?',
     summary: 'A radar image arranges echoes by location. Brightness records one property of an echo and depends on the viewing direction.',
+    intuition: 'Shine a torch across a dark street after rain. The puddles look black, because their light goes on without you, while the rough road looks bright. A radar image is lit in the same way, from the side and by the radar itself.',
+    conceptFigures: {
+      'An image made of measurements': 'surface-pixels',
+      'Which way did the wave scatter?': 'surface-smooth-rough',
+      'Distance to the instrument and position on a map': 'surface-slanted-path',
+    },
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['architecture-viewing-geometry', 'where-an-antenna-looks'],
     concepts: [
-      { title: 'An image made of measurements', text: 'A radar image consists of small picture elements, or pixels. To form it, a processor assigns returns to positions using their travel times and information about the antenna’s location and motion. A grey shade can represent the strength of the wave returned from the surface represented by a pixel. The shade has no necessary connection with the colour of that surface in daylight.' },
-      { title: 'Which way did the wave scatter?', text: 'A smooth stretch of water viewed from the side can send much of the energy away from the antenna and appear dark. A rougher surface can scatter some energy back and appear brighter. The brightness depends on roughness compared with the wavelength and on the angle of view. The same ground can therefore look different from different directions.' },
-      { title: 'Distance to the instrument and position on a map', text: 'A measured travel time describes a path that may run diagonally down to the terrain. A map locates a point on the ground. Turning the first into the second requires the position of the sensor and a description of the terrain height. On a steep slope, parts of the terrain can even hide other parts from view.' },
+      { title: 'An image made of measurements', text: 'A radar image consists of small squares called pixels. A computer builds it from echoes. It uses their travel times and the known path of the antenna to decide where each echo belongs.\n\n' +
+                                                  'The grey shade of a pixel usually shows how strong the echo from that place was. It has nothing to do with the colour that you would see by daylight.' },
+      { title: 'Which way did the wave scatter?', text: 'The radar looks at the ground from the side. Smooth water reflects the wave onwards, away from the antenna, so it looks dark. A rough surface scatters some of the wave back and looks brighter.\n\n' +
+                                                    'What counts as rough depends on the wavelength. The angle of view matters too. The same field can look different from another direction.' },
+      { title: 'Distance to the instrument and position on a map', text: 'The travel time gives the length of a slanted path from the sensor down to the ground. A map needs a position on the ground instead.\n\n' +
+                                                                     'To get from one to the other, you need to know where the sensor was and how high the land is. On steep land this matters a great deal. A mountain can even hide what lies behind it.' },
     ],
     sources: [{ label: 'NASA NISAR · Get to Know SAR, image formation and interpretation', url: 'https://science.nasa.gov/mission/nisar/get-to-know-sar/' }],
   },
@@ -75,15 +83,23 @@ export const applicationIntroductions = [
     id: 'what-a-buried-boundary-returns',
     title: 'What produces an echo underground?',
     summary: 'A boundary between different materials can return a wave. Its arrival time depends on the wave speed throughout the ground above it.',
+    intuition: 'Knock along a wall and the sound changes where a beam runs behind it. You notice a change of material, not the beam itself. A radar on the ground listens for such changes below the surface.',
+    conceptFigures: {
+      'A change in material': 'buried-boundary',
+      'Time below the surface': 'buried-slow-or-fast',
+      'A section assembled while moving': 'buried-section',
+    },
     intro: true,
     questions: [],
     minutes: 5,
     prerequisites: ['how-an-echo-measures-distance', 'what-travels-in-a-radio-wave'],
-    figureAfter: 'Time below the surface',
     concepts: [
-      { title: 'A change in material', text: 'A ground-penetrating radar sends radio waves into soil, rock or another material. Where the electrical properties change, part of the travelling wave can return toward the surface. A boundary between layers can give a return even when both layers are solid and the boundary has no visible gap.' },
-      { title: 'Time below the surface', text: 'Radio waves generally travel more slowly in soil than in air. Water content can change how quickly they travel, and electrical conductivity can drain energy from the travelling wave. A return measured after a given time could come from a shallower boundary in slow material or a deeper one in fast material. Converting time into depth calls for an estimate of the speed along the path.' },
-      { title: 'A section assembled while moving', text: 'A single record shows returned signal against time. Placing records side by side as an antenna moves builds a section through the survey line. Across the page is position along that line. Down the page is increasing echo time until a speed model is used to label depths.' },
+      { title: 'A change in material', text: 'A ground-penetrating radar sends radio waves into soil, rock or concrete. Where the electrical properties change, part of the wave turns back towards the surface. The rest goes on.\n\n' +
+                                         'No gap is needed for this. Two solid layers that touch, such as dry sand on wet clay, are enough.' },
+      { title: 'Time below the surface', text: 'Radio waves travel more slowly in soil than in air, and water in the soil slows them further. Soil that conducts electricity also uses up their energy.\n\n' +
+                                           'The radar measures only a time. An echo after that time may come from a shallow boundary in slow ground or from a deep one in fast ground. To name a depth, you need the speed.' },
+      { title: 'A section assembled while moving', text: 'At one place, the radar records a single trace, which is the echo against time. Then the antenna moves on and records the next one.\n\n' +
+                                                     'Placed side by side, the traces form a picture of the ground below the line. Across the page is the position on the line. Down the page is time. It becomes depth only when a speed has been chosen.' },
     ],
     sources: [{ label: 'US Environmental Protection Agency · Ground Penetrating Radar (GPR), theory and data interpretation', url: 'https://www.epa.gov/environmental-geophysics/ground-penetrating-radar-gpr' }],
   },
@@ -91,15 +107,24 @@ export const applicationIntroductions = [
     id: 'how-a-radar-observation-becomes-a-public-record',
     title: 'How does a radar observation become a public record?',
     summary: 'An instrument, an operator’s account and a preserved set of measurements tell different parts of radar’s history.',
+    intuition: 'You see a shooting star and it is gone. If you write down the time and the direction, somebody can use your note a hundred years later. They cannot see the star, only what you wrote. Early radar history works in the same way.',
+    conceptFigures: {
+      'A fleeting mark and a lasting account': 'record-mark-and-note',
+      'What survives changes what can be learned': 'record-what-survives',
+      'From an instrument to a service': 'record-service-chain',
+    },
     intro: true,
     questions: [],
     minutes: 4,
-    illustration: false,
     prerequisites: ['from-echo-to-display'],
     concepts: [
-      { title: 'A fleeting mark and a lasting account', text: 'A radar display shows a representation of what the instrument received. An operator looking at it may note where a mark appeared and at what time. Later readers can examine that written observation after the display has changed. Its wording and timing tell them something about what the operator could see.' },
-      { title: 'What survives changes what can be learned', text: 'A preserved antenna shows something of the equipment available to its users. A photograph of a display preserves one view with its settings. A series of original measurements can support a new interpretation if its times, units and instrument settings are known. The history of a measurement includes who made and kept each of these records.' },
-      { title: 'From an instrument to a service', text: 'A public weather service needs an instrument, a way to pass observations on, people who interpret them, and someone ready to receive the result. Research laboratories kept and developed knowledge about making and interpreting radio measurements across generations of equipment. This wider history helps explain how a measurement made at one site became information shared across a region.' },
+      { title: 'A fleeting mark and a lasting account', text: 'A radar display shows what the instrument receives at that moment. Then the picture changes. An operator could note where a mark appeared and when.\n\n' +
+                                                          'A reader can still study that note long after the display went dark. Its wording and its time tell something about what the operator could see.' },
+      { title: 'What survives changes what can be learned', text: 'A preserved antenna shows what equipment people had. A photograph of a display keeps one view, with the settings of that moment.\n\n' +
+                                                              'A series of original measurements can do more. Somebody can analyse it again with new methods, if the times, units and settings are known.\n\n' +
+                                                              'So always ask who made a record, who kept it and why.' },
+      { title: 'From an instrument to a service', text: 'A public weather service needs more than a radar. Somebody has to pass the observations on, somebody has to interpret them, and somebody must be ready to use the result.\n\n' +
+                                                    'Research laboratories kept the knowledge of how to make and read radio measurements, and they passed it on through several generations of equipment. In this way a measurement made at one place became information shared by a whole region.' },
     ],
     sources: [
       { label: 'MIT Research Laboratory of Electronics · History', url: 'https://www.rle.mit.edu/about/history/' },

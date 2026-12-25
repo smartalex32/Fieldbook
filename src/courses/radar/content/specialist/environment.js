@@ -135,20 +135,30 @@ const planetary = {
   prerequisites: ['range-doppler-mti', 'architecture-viewing-geometry'],
   title: 'Planetary radar & delay–Doppler images',
   summary: 'Read astronomical radar data as delay and line-of-sight motion, then understand how observation models yield shape.',
+  intuition: 'Imagine a spinning ball in the dark that you know only by touch and by the wind from its surface. You learn which parts are near and which parts move towards you, but not left or right. Radar learns about an asteroid in this strange way.',
+  conceptFigures: {
+    'Radar provides a different observation from optical astrometry': 'planet-two-measurements',
+    'An image in delay and Doppler has unfamiliar geometry': ['planet-delay-doppler', 'planet-turning'],
+    'Case study: Toutatis': 'planet-model-loop',
+  },
   lab: 'planetary-delay-doppler-radar',
-  labPrompt: 'Separate the two reflectors by changing their latitude. Both still occupy the same delay–Doppler cell in an equator-on view.',
+  labPrompt: 'Two bright spots lie equally far north and south of the equator, and you look at the equator. Both have the same distance and the same speed, so the radar shows one spot. Turn the asteroid and they still move together. Then move your view 20° north. The northern spot is now nearer, and the two separate.',
   concepts: [
     {
       title: 'Radar provides a different observation from optical astrometry',
-      text: 'Optical astrometry usually reports where a body appears against the sky in angular coordinates. An astronomical radar can measure signal travel time and the Doppler frequency shift on the outbound and return legs. These give information about distance and relative motion along the signal path. An orbital fit can use both kinds of observations.\n\nFor scale, a 2 s calibrated round-trip delay corresponds to about 300,000 km slant range in a monostatic vacuum example. At astronomical distances, predict and record transmit and receive times separately because the instrument and object continue moving during the flight.',
+      text: 'A telescope shows where an asteroid stands against the stars. That is a direction. A radar measures how long the signal takes and how its frequency shifts. These give the distance and the speed along the line of sight. An orbit can be worked out much better from both together.\n\n' +
+        'A round trip of 2 seconds means a distance of about 300,000 km, not quite as far as the Moon. For asteroids the trip takes much longer. The Earth and the asteroid both move in the meantime, so the times of sending and receiving are recorded separately.',
     },
     {
       title: 'An image in delay and Doppler has unfamiliar geometry',
-      text: 'A delay bin groups points with similar path length. A Doppler bin groups points with similar projected relative speed. On a rotating asteroid, different surface areas may share both properties and land in one pixel. The axes are measurement coordinates and do not form a camera-like outline on the sky.\n\nFit a model of shape, orientation and rotation to a set of images and report which features are well constrained. Across different rotational views, features shift predictably in delay and Doppler. An individual bright pixel rarely identifies a unique point on the surface.',
+      text: 'The image has distance on one axis and speed on the other. All points at the same distance fall into the same row. As the body turns, one side comes towards us and the other goes away, so points with the same speed along the line of sight fall into the same column.\n\n' +
+        'Two different places on the surface can share both values. They then fall on one pixel. The picture may look like a photograph, but it is not a view of the asteroid from the front.\n\n' +
+        'The rotation helps. A feature moves through the image along a path that depends on where it sits. A computer fits a shape, an axis and a rotation to many images together. The result should also say which parts are well known and which are not.',
     },
     {
       title: 'Case study: Toutatis',
-      text: 'NASA JPL’s Goldstone observations of asteroid Toutatis provide delay–Doppler image sequences, while related observation campaigns and models use multiple views to infer its complex rotation and three-dimensional form. The archive records ranges and Doppler extents so comparisons are reproducible.\n\nDistinguish image resolution from fractional delay precision and from shape-model resolution. Each describes a different outcome. Review how much geometry, signal strength or assumed scattering behavior contributes to a published conclusion before transferring performance claims to another object.',
+      text: 'The antenna at Goldstone in California recorded series of images of the asteroid Toutatis. Together with other observations they showed its three-dimensional shape and its unusual, tumbling rotation. The archive also lists the ranges and widths of the echoes, so others can repeat the analysis.\n\n' +
+        'Be careful with the word “resolution” in such work. The size of a pixel, the precision of the distance and the finest detail of the shape model are three different things. Ask which one a claim is about, and what had to be assumed.',
     },
   ],
   questions: [
