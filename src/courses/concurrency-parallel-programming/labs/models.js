@@ -1,7 +1,7 @@
 // Exactly two available jobs. A uses 2 ms of CPU time, waits 3 ms for I/O
-// and uses 1 ms of CPU time. B uses 3 ms of CPU time. Dispatch costs zero.
-export function executionTimeline(cores) {
-  const cpuRemaining = { A: 3, B: 3 };
+// and uses 1 ms of CPU time. B uses `bWork` ms of CPU time. Dispatch costs zero.
+export function executionTimeline(cores, bWork = 3) {
+  const cpuRemaining = { A: 3, B: bWork };
   let readyAt = 0;
   let preferred = 'A';
   const frames = [];

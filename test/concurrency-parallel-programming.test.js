@@ -11,6 +11,9 @@ import {
   cacheTrace, eventLoopTrace, executionTimeline, lockTrace, occupancy, queueTrace,
   raceTrace, scaling, spanBound,
 } from '../src/courses/concurrency-parallel-programming/labs/models.js';
+import { laneCounts, offloadTimes, publishTrace } from '../src/courses/concurrency-parallel-programming/labs/hardware.js';
+import { monitorTrace, pairTrace, peakTrace, possible } from '../src/courses/concurrency-parallel-programming/labs/schedules.js';
+import { poolTrace, runtimeTrace, scheduleGraph, scopeTrace } from '../src/courses/concurrency-parallel-programming/labs/timelines.js';
 
 const { courses: [indexed], resolveRoute } = createCatalog([course]);
 const units = course.curriculum.flatMap(group => group.units);
@@ -28,7 +31,7 @@ test('the standalone curriculum preserves handoff IDs and covers media and asses
     indexed.lessons.map(row => row.id),
     [...plan.split('## Outline')[1].split('## Labs')[0].matchAll(/^\| \x60(conc-[a-z-]+)\x60 \|/gm)].map(match => match[1]),
   );
-  assert.deepEqual(indexed.lessons.filter(row => row.illustration).map(row => row.id), Object.keys(diagrams));
+  assert.ok(indexed.lessons.every(row => row.illustration && Object.hasOwn(diagrams, row.id)));
   assert.deepEqual([...new Set(indexed.lessons.flatMap(row => row.lab ?? []))].sort(), Object.keys(course.labs).sort());
   for (let sourceId = 1; sourceId <= 10; sourceId++) {
     assert.match(plan, new RegExp('CONC-' + String(sourceId).padStart(2, '0') + ' \\|'));
@@ -210,4 +213,91 @@ test('bounded queues conserve offers and admitted work, including the capstone f
   const totals = ['admitted', 'completed', 'rejected'].map(key => fixture.reduce((sum, row) => sum + row[key], 0));
   assert.deepEqual(totals, [36, 28, 12]);
   assert.equal(fixture.at(-1).queued, 8);
+});
+
+// Every complete order of steps that a model allows.
+function schedules(trace, made = []) {
+  const { enabled } = trace(made);
+  return enabled.length ? enabled.flatMap(worker => schedules(trace, [...made, worker])) : [made];
+}
+
+test('only one lock around both fields keeps every copy of the pair true', () => {
+  const results = guard => schedules(order => pairTrace(order, guard)).map(order => pairTrace(order, guard));
+  for (const guard of ['none', 'each']) assert.ok(results(guard).some(state => !state.valid), guard);
+  assert.ok(results('one').length > 1 && results('one').every(state => state.valid && [280, 290].includes(state.mean)));
+  assert.equal(pairTrace([...'RWWR'], 'none').mean, 580);
+  assert.deepEqual(possible([...'RWWR'], order => pairTrace(order, 'one')), ['R', 'R']);
+});
+
+test('compare and swap keeps the larger peak in every order, and a blind store does not', () => {
+  const peaks = method => new Set(schedules(order => peakTrace(order, method)).map(order => peakTrace(order, method).peak));
+  assert.deepEqual(peaks('cas'), new Set([30]));
+  assert.deepEqual(peaks('store'), new Set([30, 25]));
+  const walked = peakTrace([...'ABBAA'], 'cas');
+  assert.deepEqual([walked.peak, walked.refused], [30, 1]);
+});
+
+test('a woken consumer that looks again never takes from an empty queue', () => {
+  for (const packets of [1, 2]) {
+    const steps = monitorTrace('while', packets);
+    assert.ok(steps.every(step => !step.fault && Object.values(step.place).filter(where => where === 'inside').length <= 1));
+    assert.ok(steps.at(-1).closed && !Object.values(steps.at(-1).place).includes('asleep'));
+  }
+  assert.ok(monitorTrace('if').at(-1).fault);
+  assert.ok(!monitorTrace('if', 2).at(-1).fault);
+});
+
+test('a scope hears later than its parts end, and leaves nothing running', () => {
+  assert.deepEqual(scopeTrace('scope', 300, 200), { southWork: 300, southEnd: 500, heard: 500, unowned: 0, asked: true });
+  assert.equal(scopeTrace('ask', 300, 200).unowned, 200);
+  assert.equal(scopeTrace('all', 300, 200).unowned, 500);
+});
+
+test('Python runners need the time that the lesson describes', () => {
+  const time = (runner, work, workers, size = 20, send = 4) => runtimeTrace({ runner, work, workers, size, send }).elapsed;
+  assert.deepEqual([time('lock', 'calculate', 1), time('lock', 'calculate', 2), time('free', 'calculate', 2)], [80, 80, 40]);
+  assert.equal(time('lock', 'wait', 4), 20);
+  assert.equal(time('process', 'calculate', 2), 48);
+  assert.ok(time('process', 'calculate', 2, 5, 6) > 4 * 5);
+  for (const runner of ['lock', 'free', 'process']) for (let workers = 1; workers <= 4; workers++) {
+    const { lanes } = runtimeTrace({ runner, work: 'calculate', workers, size: 15, send: 4 });
+    assert.equal(lanes.flat().filter(span => span.kind === 'work').reduce((sum, span) => sum + span.to - span.from, 0), 60);
+  }
+});
+
+test('placed tasks respect their dependencies and the lower bound', () => {
+  for (const graph of ['tiles', 'phases']) for (let cores = 1; cores <= 4; cores++) {
+    const { placed, bound, elapsed, work, span } = scheduleGraph(graph, cores);
+    assert.deepEqual([work, span], [16, 10]);
+    assert.ok(elapsed >= bound);
+    assert.equal(elapsed, cores === 1 ? 16 : 10);
+    for (const a of placed) for (const b of placed) if (a !== b && a.core === b.core) assert.ok(a.to <= b.from || b.to <= a.from);
+  }
+});
+
+test('blocked parents stop a pool exactly when they can hold every worker', () => {
+  for (let workers = 1; workers <= 4; workers++) for (let parents = 1; parents <= 4; parents++) {
+    assert.equal(poolTrace('wait', workers, parents).stuck, parents >= workers, `${workers} workers, ${parents} parents`);
+    const handed = poolTrace('hand', workers, parents);
+    assert.ok(!handed.stuck && handed.finished === parents);
+  }
+});
+
+test('only a chain of promised order makes the payload read safe', () => {
+  assert.ok(publishTrace('release', false).ordered);
+  assert.ok(!publishTrace('relaxed', false).ordered);
+  assert.ok(!publishTrace('release', true).ordered && !publishTrace('release', true).reads);
+});
+
+test('vector lanes cover every reading, and travel decides when the GPU wins', () => {
+  for (let count = 1; count <= 32; count++) for (const lanes of [1, 2, 4, 8]) {
+    const { vectors, tail } = laneCounts(count, lanes, 'arrays');
+    assert.equal(vectors * lanes + tail, count);
+    assert.ok(lanes === 1 || tail < lanes);
+  }
+  assert.deepEqual(laneCounts(18, 4, 'arrays'), { vectors: 4, tail: 2, steps: 6, loads: 6 });
+  assert.equal(laneCounts(18, 4, 'records').loads, 10);
+  assert.ok(Math.abs(offloadTimes(1, false).gpu - 5.8) < 1e-9);
+  assert.ok(offloadTimes(20, false).gpu > offloadTimes(20, false).cpu);
+  assert.ok(offloadTimes(1, true).gpu > 5 && offloadTimes(2, true).gpu < 10);
 });
