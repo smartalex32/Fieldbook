@@ -2,24 +2,25 @@ import React, { useMemo, useState } from 'react';
 import { cropReturn, FLOOD_HEIGHT, FLOOD_WIDTH, floodScene, iceCell, textureMatch } from './models/scattering.js';
 import {
   Arrow, c, CellMark, ChipToggle, ControlGroup, Curve, Dot, Drawing, EchoPicture, FigurePlot, Guide, inDisplay, Key, Lab, Land, Legend, Mark,
-  Metrics, PlotStage, samples, Segmented, show, showIn, Slider, StagePair, tone, Tree, View,
+  Metrics, PlotStage, samples, show, showIn, Slider, StagePair, tone, Tree, View,
 } from './LabParts.jsx';
 
 const total = FLOOD_WIDTH * FLOOD_HEIGHT;
 const rowsOf = (values, f) => Array.from({ length: FLOOD_HEIGHT }, (_, r) => values.slice(r * FLOOD_WIDTH, (r + 1) * FLOOD_WIDTH).map(f));
 /** One path for all the cells that pass a test. */
-const cellsOf = (values, test, x, y, s) => values.filter(test).map(v => `M${(x + v.x * s).toFixed(1)} ${(y + v.y * s).toFixed(1)}h${s.toFixed(2)}v${s.toFixed(2)}h-${s.toFixed(2)}z`).join('');
+const cellsOf = (values, test, x, y, s) => values.filter(test).map(v => `M${(x + v.x * s).toFixed(2)} ${(y + v.y * s).toFixed(2)}h${s.toFixed(2)}v${s.toFixed(2)}h-${s.toFixed(2)}z`).join('');
 const frame = (x, y, s) => <rect x={x} y={y} width={FLOOD_WIDTH * s} height={FLOOD_HEIGHT * s} fill="none" stroke={c.axis} strokeWidth="1.4" />;
 const grey = db => inDisplay(db, -30, 2);
 
 function Optical({ values, x, y, s }) {
   const colours = new Map();
-  values.forEach(v => { const key = `rgb(${v.optical.join(' ')})`; colours.set(key, (colours.get(key) ?? '') + `M${(x + v.x * s).toFixed(1)} ${(y + v.y * s).toFixed(1)}h${s.toFixed(2)}v${s.toFixed(2)}h-${s.toFixed(2)}z`); });
+  // A slight overlap keeps thin seams from showing between cells.
+  const side = (s + 0.3).toFixed(2);
+  values.forEach(v => { const key = `rgb(${v.optical.join(' ')})`; colours.set(key, (colours.get(key) ?? '') + `M${(x + v.x * s).toFixed(2)} ${(y + v.y * s).toFixed(2)}h${side}v${side}h-${side}z`); });
   return <>{[...colours].map(([key, d]) => <path key={key} d={d} fill={key} shapeRendering="crispEdges" />)}{frame(x, y, s)}</>;
 }
 
-export function OpticalLab({ initialView = 'flood' }) {
-  const [view, setView] = useState(initialView);
+export function OpticalLab({ view = 'flood' }) {
   const [threshold, setThreshold] = useState(-17);
   const [wind, setWind] = useState(0);
   const [trees, setTrees] = useState(35);
@@ -39,13 +40,12 @@ export function OpticalLab({ initialView = 'flood' }) {
     <StagePair>
       <PlotStage formula={sensors ? 'After the flood: radar, then optical' : 'Radar before the flood, then after'} status={sensors ? (night ? 'night: optical sees nothing' : `cloud hides ${show(100 - 100 * scene.visible / total, 0, '%')}`) : `rule: below ${show(threshold, 0, 'dB')}`} statusLive><Drawing height={height} maxWidth={440} label={sensors ? 'Radar picture and optical picture of the same flooded valley.' : 'Radar pictures of the valley before and after the flood. Flooded ground is darker in the second.'}>{width => { const s = size(width); const x = (width - FLOOD_WIDTH * s) / 2; const [y1, y2] = [28, 60 + FLOOD_HEIGHT * s]; return <><Mark x={x} y={20} anchor="start">{sensors ? 'radar' : 'before'}</Mark><EchoPicture x={x} y={y1} cell={s} rows={rowsOf(values, v => v.shadow ? 0 : grey(sensors ? v.afterDb : v.beforeDb))} /><Mark x={x} y={y2 - 8} anchor="start">{sensors ? 'optical' : 'after'}</Mark>{sensors ? <Optical values={values} x={x} y={y2} s={s} /> : <EchoPicture x={x} y={y2} cell={s} rows={rowsOf(values, v => v.shadow ? 0 : grey(v.afterDb))} />}</>; }}</Drawing></PlotStage>
       <PlotStage formula={sensors ? 'Who can see each cell' : 'The rule compared with the true flood'} status={sensors ? `both see ${show(joint, 0, '%')}` : `${show(found, 0, '%')} of the flood found`} statusLive><Drawing height={w => sensors ? height(w) : Math.round(FLOOD_HEIGHT * size(w)) + 116} maxWidth={440} label={sensors ? `Both sensors see ${show(joint, 0)} percent of the cells. The map shows where cloud, darkness or radar shadow gets in the way.` : `${hits} flooded cells found, ${misses} missed and ${extras} dry cells wrongly called flooded.`}>{width => {
-        const s = size(width); const x = (width - FLOOD_WIDTH * s) / 2; const map = (y, list, name) => <g><Mark x={x} y={y - 8} anchor="start">{name}</Mark>{list.map(([key, test, color, opacity]) => <path key={key} d={cellsOf(values, test, x, y, s)} fill={color} fillOpacity={opacity} />)}{frame(x, y, s)}</g>;
+        const s = size(width); const x = (width - FLOOD_WIDTH * s) / 2; const map = (y, list, name) => <g><Mark x={x} y={y - 8} anchor="start">{name}</Mark>{list.map(([key, test, color, opacity]) => [key, cellsOf(values, test, x, y, s), color, opacity]).filter(([, d]) => d).map(([key, d, color, opacity]) => <path key={key} d={d} fill={color} fillOpacity={opacity} />)}{frame(x, y, s)}</g>;
         if (sensors) return <>{map(28, pattern, 'what can be seen')}{map(60 + FLOOD_HEIGHT * s, [['radar', v => v.detected, tone.echo, 0.6], ['optical', v => v.opticalDetected && !v.detected, tone.total, 0.6]], 'cells called flooded')}</>;
         const bar = width - 16; const y = 62 + FLOOD_HEIGHT * s; const all = hits + misses + extras || 1; const parts = [[hits, tone.echo, 0.6], [misses, tone.fault, 0.55], [extras, tone.limit, 0.75]]; let at = 8;
         return <>{map(28, pattern, 'true flood and mistakes')}<Mark x={8} y={y - 8} anchor="start">{`${hits} found, ${misses} missed, ${extras} false`}</Mark>{parts.map(([count, color, opacity], k) => { const w = bar * count / all; const box = <rect key={k} x={at} y={y} width={w} height="22" fill={color} fillOpacity={opacity} stroke={color} strokeWidth="1.4" />; at += w; return box; })}</>;
       }}</Drawing><Key><Legend items={(sensors ? [...pattern.map(([name, , color]) => [name, color, 'band']), ['flood only optical finds', tone.total, 'band']] : pattern.map(([name, , color]) => [name, color, 'band']))} /></Key></PlotStage>
     </StagePair>
-    <ControlGroup title="View"><Segmented label="Show" value={view} options={[['flood', 'Before and after'], ['sensors', 'Radar and optical']]} onChange={setView} /></ControlGroup>
     <ControlGroup title="Rule"><Slider name="Darkness limit" min={-26} max={-10} value={threshold} onChange={setThreshold} format={showIn('dB')} /></ControlGroup>
     <ControlGroup title="Scene"><Slider name="Wind on the water" min={0} max={100} step={5} value={wind} onChange={setWind} format={showIn('%')} /><Slider name="Bright flooded trees" min={0} max={100} step={5} value={trees} onChange={setTrees} format={showIn('%')} /></ControlGroup>
     {sensors && <ControlGroup title="Sky"><Slider name="Cloud cover" min={0} max={100} step={5} value={cloud} onChange={setCloud} format={showIn('%')} /><ChipToggle label="Night" checked={night} onChange={setNight} /></ControlGroup>}

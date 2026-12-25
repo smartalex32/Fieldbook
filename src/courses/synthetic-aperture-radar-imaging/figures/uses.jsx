@@ -32,7 +32,7 @@ function LookAlikes() {
 
 function CanopyLevels() {
   const level = scale => x => 1 - Math.exp(-x / scale);
-  return <><FigurePlot x={40} y={36} w={342} h={140} xDomain={[0, 10]} yDomain={[0, 1.1]} xTicks={[[0, 'bare'], [5, 'young'], [10, 'dense']]} yTicks={[]} xLabel="Forest" yLabel="VH return, no scale">{(px, py) => <><Curve points={samples(level(1.5), 0, 10)} px={px} py={py} tone={tone.sent} width={3} /><Curve points={samples(level(5), 0, 10)} px={px} py={py} tone={tone.second} width={3} dash="7 4" /><Mark x={px(3.4)} y={py(1.0)} color={tone.sent}>C-band levels off</Mark><Mark x={px(6)} y={py(0.42)} anchor="start" color={tone.second}>L-band keeps rising</Mark></>}</FigurePlot></>;
+  return <><FigurePlot x={40} y={36} w={318} h={140} xDomain={[0, 10]} yDomain={[0, 1.1]} xTicks={[[0, 'bare'], [5, 'young'], [10, 'dense']]} yTicks={[]} xLabel="Forest" yLabel="VH return, no scale">{(px, py) => <><Curve points={samples(level(1.5), 0, 10)} px={px} py={py} tone={tone.sent} width={3} /><Curve points={samples(level(5), 0, 10)} px={px} py={py} tone={tone.second} width={3} dash="7 4" /><Mark x={px(3.4)} y={py(1.0)} color={tone.sent}>C-band levels off</Mark><Mark x={px(6)} y={py(0.42)} anchor="start" color={tone.second}>L-band keeps rising</Mark></>}</FigurePlot></>;
 }
 
 function CropYear() {

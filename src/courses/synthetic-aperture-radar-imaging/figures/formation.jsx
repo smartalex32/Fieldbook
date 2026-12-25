@@ -20,7 +20,7 @@ function ThroughCloud() {
 function SideLooking() {
   const [sx, sy] = [96, 56];
   return <><path d="M112 156L186 220H372L298 156Z" fill={tone.echo} fillOpacity=".16" stroke={tone.echo} strokeWidth="1.8" /><path d="M20 156L94 220" stroke={tone.frame} strokeWidth="1.6" strokeDasharray="4 4" />
-    <Arrow x1={34} y1={4} x2={166} y2={116} color={tone.frame} width={2.2} /><Mark x={150} y={92} anchor="start">flight path: azimuth</Mark><Guide d={`M${sx} ${sy}V188`} />
+    <Arrow x1={34} y1={4} x2={166} y2={116} color={tone.frame} width={2.2} /><Mark x={66} y={20} anchor="start">flight path: azimuth</Mark><Guide d={`M${sx} ${sy}V188`} />
     <path d={`M${sx} ${sy}L146 188L332 188Z`} fill={tone.sent} fillOpacity=".14" /><View x1={sx} y1={sy} x2={148} y2={188} at={0.7} /><View x1={sx} y1={sy} x2={334} y2={188} dash="7 4" at={0.72} /><Satellite x={sx} y={sy} s={0.9} />
     <Dots points={[[148, 188], [334, 188]]} color={tone.echo} r={5} /><Mark x={148} y={208}>near</Mark><Mark x={334} y={208}>far</Mark><Mark x={230} y={174}>swath</Mark><Mark x={272} y={132} anchor="start" color={tone.sent}>slant range</Mark><Mark x={88} y={184} anchor="end">nadir</Mark></>;
 }
@@ -31,7 +31,7 @@ function PlacesAndPhases() {
 
 function ComplexArrow() {
   const [x, y, s] = [96, 118, 38];
-  return <><Plane x={x} y={y} reach={82} /><Arrow x1={x} y1={y} x2={x + 2 * s * Math.cos(radians(40))} y2={y - 2 * s * Math.sin(radians(40))} color={tone.echo} width={3.4} head={10} /><AngleArc cx={x} cy={y} r={26} startDeg={-40} endDeg={0} color={tone.limit} /><Mark x={x + 32} y={y - 8} anchor="start" color={tone.limit}>phase</Mark><Mark x={x + 12} y={y - 48} anchor="end" color={tone.echo}>length 2</Mark><Mark x={x} y={222}>intensity 2² = 4</Mark>
+  return <><Plane x={x} y={y} reach={82} /><Arrow x1={x} y1={y} x2={x + 2 * s * Math.cos(radians(40))} y2={y - 2 * s * Math.sin(radians(40))} color={tone.echo} width={3.4} head={10} /><AngleArc cx={x} cy={y} r={26} startDeg={-40} endDeg={0} color={tone.limit} /><Mark x={x + 32} y={y - 8} anchor="start" color={tone.limit}>phase</Mark><Mark x={x - 8} y={y - 48} anchor="end" color={tone.echo}>length 2</Mark><Mark x={x} y={222}>intensity 2² = 4</Mark>
     <Line d="M204 20V204" color={c.grid} width={1.4} /><Plane x={300} y={y} reach={76} /><Arrow x1={300} y1={y} x2={300 + 56 * Math.cos(radians(35))} y2={y - 56 * Math.sin(radians(35))} color={tone.echo} width={3.2} head={10} /><Arrow x1={300} y1={y} x2={300 - 56 * Math.cos(radians(35))} y2={y + 56 * Math.sin(radians(35))} color={tone.second} width={3.2} head={10} dashed="6 5" /><Mark x={352} y={74} color={tone.echo}>A: 1</Mark><Mark x={250} y={170} color={tone.second}>B: 1</Mark><Mark x={300} y={222}>A + B = 0</Mark></>;
 }
 
@@ -55,7 +55,7 @@ function DelayToDistance() {
 function LookAndIncidence() {
   const R = 420; const look = 35; const scale = R / 6371; const H = 693 * scale * 2.1; const centre = [70, 196 + R - 26];
   const h = H / R; const incidence = Math.asin((1 + h) * Math.sin(radians(look))); const arc = incidence - radians(look); const sat = [centre[0], centre[1] - R - H]; const p = [centre[0] + R * Math.sin(arc), centre[1] - R * Math.cos(arc)];
-  const up = [Math.sin(arc), -Math.cos(arc)]; const ground = samples(a => a, -0.14, 0.8, 50).map(([a]) => [centre[0] + R * Math.sin(a), centre[1] - R * Math.cos(a)]).filter(([x]) => x >= 8 && x <= 392);
+  const up = [Math.sin(arc), -Math.cos(arc)]; const ground = samples(a => a, -0.14, 0.8, 50).map(([a]) => [centre[0] + R * Math.sin(a), centre[1] - R * Math.cos(a)]).filter(([x, y]) => x >= 8 && x <= 392 && y <= 237);
   const edge = Math.atan2(sat[1] - p[1], sat[0] - p[0]) * 180 / Math.PI; const normal = Math.atan2(up[1], up[0]) * 180 / Math.PI;
   return <><Land points={ground} base={238} /><Guide d={`M${sat[0]} ${sat[1]}V${centre[1] - R}`} /><View x1={sat[0]} y1={sat[1]} x2={p[0]} y2={p[1]} at={0.62} /><Guide d={`M${p[0]} ${p[1]}L${p[0] + 96 * up[0]} ${p[1] + 96 * up[1]}`} color={c.ink} /><Satellite x={sat[0]} y={sat[1]} />
     <AngleArc cx={sat[0]} cy={sat[1]} r={44} startDeg={90 - look} endDeg={90} color={tone.limit} width={2.2} /><Mark x={sat[0] + 34} y={sat[1] - 4} anchor="start" color={tone.limit}>look angle</Mark><AngleArc cx={p[0]} cy={p[1]} r={46} startDeg={edge} endDeg={normal} color={tone.total} width={2.2} /><Mark x={p[0] + 22} y={p[1] - 48} anchor="start" color={tone.total}>incidence angle</Mark><Mark x={p[0] + 34} y={p[1] - 88} anchor="start">straight up</Mark><Dot x={p[0]} y={p[1]} color={tone.echo} /><Mark x={sat[0]} y={centre[1] - R + 22}>nadir</Mark><Note x={260} y={20}>height drawn 2.1 times too large</Note></>;

@@ -206,8 +206,7 @@ Least squares chooses coefficients to minimise the sum of squared residuals. Sev
       concept('Inspect the residuals and validate against independent evidence', 'A missed cycle can shift all later dates by half a wavelength.\n\nAtmosphere often groups errors across nearby sites and dates. Inspect the residuals, pair network and repetition of rates across different windows.\n\nCompare with a Global Navigation Satellite System (GNSS) series projected into the same look direction and referenced to the same epoch or rate convention.\n\nThe European Ground Motion Service (EGMS) offers regional context, with its own reference and product conventions.'),
     ],
     example: worked('Fit a short illustrative trend', 'For annual times 0, 1 and 2 with positions −1, −6 and −9 mm, the endpoint slope is (−9 + 1) ÷ 2 = −4 mm/year. The least-squares line has this same slope because dates are symmetric around year 1. Its intercept is mean displacement (−16/3 mm) minus slope times mean time, giving −1.33 mm. The middle residual is −0.67 mm. These dates alone cannot estimate an annual cycle.'),
-    lab: 'deformation',
-    labOptions: { initialView: 'series' },
+    lab: 'series',
     labPrompt: 'Fit a line, then turn on the yearly cycle and compare what is left over. Add one lost turn and find the step. See how it changes the fitted rate.',
     questions: [practice('One year of estimates shows a downward slope and ends at a different point in the growing season. What evidence would strengthen a long-term rate claim?', 'Use several years, examine seasonal terms and residuals, and compare overlapping windows or independent positioning in the same look direction. Check that the pair network and reference stay stable.')],
     knowledgeCheck: { id: 'time-series-check', title: 'Check time-series evidence', questions: [

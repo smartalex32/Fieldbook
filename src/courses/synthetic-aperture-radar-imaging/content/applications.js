@@ -131,7 +131,7 @@ Calm water often has low power. Require both a low post-event return and an appr
     ],
     example: worked('Keep the denominator with the result', 'In a 100-cell comparison area, cloud obscures 30 optical cells. Radar shadow obscures 10, including five under cloud. The two sensors both see 65 cells. If 52 agree, that is 80% agreement on jointly observed cells. The other 35 cells need a separate account of what each sensor saw.'),
     lab: 'sar-vs-optical',
-    labOptions: { initialView: 'sensors' },
+    labOptions: { view: 'sensors' },
     labPrompt: 'Set the cloud to zero, then raise it. See which cells both sensors can still observe. Turn on night and compare what the radar keeps with what the optical picture loses.',
     questions: [practice('An optical image taken three days later confirms water in an area radar missed. Give one physical and one timing explanation.', 'Vegetation might have brightened the radar return through double bounce, defeating a low-power rule. Alternatively, flooding may have expanded during the three days. Compare intermediate dates, land cover and water levels to distinguish the explanations.')],
     sources: [s.nasa, s.handbook, s.rtc, s.bulletin],

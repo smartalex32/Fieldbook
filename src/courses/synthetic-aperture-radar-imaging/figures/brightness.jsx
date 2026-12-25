@@ -17,8 +17,8 @@ function WallAndCanopy() {
 }
 
 function HeightAgainstWave() {
-  const s = 23; const [cb, lb] = [smoothBoundary(55.5, 39), smoothBoundary(240, 39)];
-  const row = (y, name, limit, verdict, color) => <g><Mark x={14} y={y + 15} anchor="start">{name}</Mark><rect x={106} y={y} width={limit * s} height={20} fill={color} fillOpacity=".25" stroke={color} strokeWidth="1.8" /><Mark x={106 + limit * s + 8} y={y + 15} anchor="start">{`${limit.toFixed(limit < 5 ? 2 : 1)} mm`}</Mark><Mark x={384} y={y - 8} anchor="end" color={color}>{verdict}</Mark></g>;
+  const s = 26; const [cb, lb] = [smoothBoundary(55.5, 39), smoothBoundary(240, 39)];
+  const row = (y, name, limit, verdict, color) => <g><Mark x={14} y={y + 15} anchor="start">{name}</Mark><rect x={106} y={y} width={limit * s} height={20} fill={color} fillOpacity=".25" stroke={color} strokeWidth="1.8" /><Mark x={106} y={y - 8} anchor="start">{`${limit.toFixed(2)} mm`}</Mark><Mark x={384} y={y - 8} anchor="end" color={color}>{verdict}</Mark></g>;
   return <><Mark x={106} y={20} anchor="start">smooth up to this height variation</Mark>{row(50, '5.55 cm wave', cb, 'this field is rough', tone.sent)}{row(108, '24 cm wave', lb, 'this field is smooth', tone.second)}<Guide d={`M${106 + 5 * s} 34V142`} color={tone.limit} width={2.4} /><Mark x={106 + 5 * s} y={160} color={tone.limit}>field: 5 mm</Mark><Note x={200} y={184}>incidence 39°</Note></>;
 }
 
@@ -34,7 +34,7 @@ function BandsIntoForest() {
 
 function ChannelNames() {
   const item = (x, name, sent, back, note) => { const v = (at, way, color) => way === 'V' ? <Span x1={at} y1={48} x2={at} y2={96} color={color} width={2.8} /> : <Span x1={at - 24} y1={72} x2={at + 24} y2={72} color={color} width={2.8} />; return <g><Mark x={x} y={24}>{name}</Mark>{v(x - 34, sent, tone.sent)}{v(x + 34, back, tone.echo)}<Mark x={x - 34} y={120} color={tone.sent}>sent</Mark><Mark x={x + 34} y={120} color={tone.echo}>received</Mark><Mark x={x} y={142}>{note}</Mark></g>; };
-  return <>{item(72, 'VV', 'V', 'V', 'same way: co-polarised')}{item(312, 'VH', 'V', 'H', 'turned: cross-polarised')}<Line d="M192 14V146" color={c.grid} width={1.4} /><Note x={200} y={168}>first letter: sent. Second letter: received.</Note></>;
+  return <>{item(90, 'VV', 'V', 'V', 'same way: co-polarised')}{item(302, 'VH', 'V', 'H', 'turned: cross-polarised')}<Line d="M192 14V146" color={c.grid} width={1.4} /><Note x={200} y={168}>first letter: sent. Second letter: received.</Note></>;
 }
 
 function MechanismBars() {

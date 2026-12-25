@@ -110,7 +110,7 @@ function ErrorShapes() {
 
 function MissedBetween() {
   const f = day => day < 3 ? 0 : day < 7 ? -8 * Math.sin((day - 3) / 4 * Math.PI) : day < 15 ? 0 : -5 * Math.min(1, (day - 15) / 6);
-  return <><FigurePlot x={50} y={36} w={332} h={134} xDomain={[-0.8, 24]} yDomain={[-10, 2]} xTicks={[0, 12, 24]} yTicks={[[-10, '−10'], [-5, '−5'], [0, '0']]} xLabel="Day" yLabel="Position of a bank (mm)">{(px, py) => <><Curve points={samples(f, 0, 24, 160)} px={px} py={py} tone={tone.limit} width={2.4} /><Curve points={[0, 12, 24].map(d => [d, f(d)])} px={px} py={py} tone={tone.echo} dash="7 4" width={2.8} /><Dots points={[0, 12, 24].map(d => [px(d), py(f(d))])} color={tone.echo} r={6} /><Mark x={px(5)} y={py(-9.1)} color={tone.limit}>missed</Mark></>}</FigurePlot><Mark x={50} y={236} anchor="start" color={tone.limit}>solid: what happened</Mark><Mark x={214} y={236} anchor="start" color={tone.echo}>dashed: what two dates show</Mark></>;
+  return <><FigurePlot x={50} y={36} w={332} h={134} xDomain={[-0.8, 24]} yDomain={[-10, 2]} xTicks={[0, 12, 24]} yTicks={[[-10, '−10'], [-5, '−5'], [0, '0']]} xLabel="Day" yLabel="Position of a bank (mm)">{(px, py) => <><Curve points={samples(f, 0, 24, 160)} px={px} py={py} tone={tone.limit} width={2.4} /><Curve points={[0, 12, 24].map(d => [d, f(d)])} px={px} py={py} tone={tone.echo} dash="7 4" width={2.8} /><Dots points={[0, 12, 24].map(d => [px(d), py(f(d))])} color={tone.echo} r={6} /><Mark x={px(5)} y={py(-9.1)} color={tone.limit}>missed</Mark></>}</FigurePlot><Mark x={50} y={236} anchor="start" color={tone.limit}>solid: what happened</Mark><Mark x={214} y={236} anchor="start" color={tone.echo}>dashed: from two dates</Mark></>;
 }
 
 function PairNetwork() {

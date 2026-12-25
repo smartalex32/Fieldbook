@@ -5,12 +5,12 @@ import test from 'node:test';
 import katex from 'katex';
 import manifest from '../src/courses/synthetic-aperture-radar-imaging/course.js';
 import { caseScene } from '../src/courses/synthetic-aperture-radar-imaging/content/case.js';
-import { halfPowerWidth, pointResponse } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/aperture.js';
+import { dopplerShift, foldedDoppler, halfPowerWidth, minimumPrf, modeTiming, pointResponse, recordResponse } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/aperture.js';
 import { BANDS, dbToPower, powerToDb } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/common.js';
 import { fitMotion, lineOfSight } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/deformation.js';
-import { ridgeProjection } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/distortion.js';
-import { coherenceWindows, estimateCoherence, heightOfAmbiguity, motionPhase, phaseDisplacement, phaseNoise, phaseScene } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/phase.js';
-import { floodScene, scatteringPowers } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/scattering.js';
+import { reliefShift, ridgeImage, ridgeProjection, slopeBrightnessDb } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/distortion.js';
+import { coherenceWindows, estimateCoherence, heightOfAmbiguity, motionPhase, phaseDisplacement, phaseNoise, phaseScene, stackedLine, windowArrows } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/phase.js';
+import { areaConventions, bankComparison, cropReturn, floodScene, mirrorShare, scatteringPowers, smoothBoundary, textureMatch } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/scattering.js';
 import { speckleScene, theoreticalContrast } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/speckle.js';
 
 function near(actual, expected, tolerance = 1e-10) {
@@ -134,4 +134,102 @@ test('bundled archive browse images match the indexed observations and inspected
     const asset = new URL(`../src/courses/synthetic-aperture-radar-imaging/assets/${file}`, import.meta.url);
     assert.equal(createHash('sha256').update(readFileSync(asset)).digest('hex'), expected);
   }
+});
+
+test('Doppler shifts fold only when the pulse rate is below the span of the beam', () => {
+  const setup = { wavelength: BANDS.c.wavelength, range: 850_000, speed: 7_510 };
+  const edge = setup.wavelength * setup.range / 12.3 / 2 / setup.speed;
+  const first = dopplerShift({ ...setup, time: -edge });
+  near(first, minimumPrf(7_510, 12.3) / 2, 0.1);
+  near(dopplerShift({ ...setup, time: edge }), -first, 1e-9);
+  assert.equal(foldedDoppler(first, 1_300), first);
+  near(foldedDoppler(first, 800), first - 800);
+  for (const shift of [-2_000, -400, 0, 399, 1_777]) {
+    const folded = foldedDoppler(shift, 800);
+    assert.ok(folded > -400 && folded <= 400);
+    near((shift - folded) / 800, Math.round((shift - folded) / 800));
+  }
+});
+
+test('following the delay keeps the whole echo and a phase error widens and lowers the peak', () => {
+  const top = record => Math.max(...record.response.map(([, value]) => value));
+  const best = recordResponse({});
+  near(best.collected, 1);
+  near(top(best), 1);
+  const fixedBin = recordResponse({ follow: false });
+  assert.ok(fixedBin.collected > 0.4 && fixedBin.collected < 0.7);
+  near(top(fixedBin), fixedBin.collected);
+  const wrong = recordResponse({ phaseErrorDeg: 180 });
+  assert.ok(top(wrong) < 0.8);
+  assert.ok(halfPowerWidth(wrong.response) > halfPowerWidth(best.response));
+  assert.deepEqual(modeTiming({ antennaLength: 12, strips: 3 }), { share: 1 / 3, resolution: 18 });
+  near(modeTiming({ antennaLength: 12, staring: 3 }).resolution, 2);
+});
+
+test('surface, area and crop models reproduce the numbers in their lessons', () => {
+  near(smoothBoundary(55.5, 39), 2.23, 0.005);
+  near(smoothBoundary(240, 39), 9.65, 0.005);
+  assert.equal(mirrorShare({ height: 0, wavelength: 55, incidenceDeg: 39 }), 1);
+  assert.ok(mirrorShare({ height: 5, wavelength: 55.5, incidenceDeg: 39 }) < mirrorShare({ height: 5, wavelength: 240, incidenceDeg: 39 }));
+  const { gammaDb, betaDb } = areaConventions({ sigmaDb: -15, incidenceDeg: 39 });
+  near(gammaDb, -13.9, 0.01);
+  near(10 ** (betaDb / 10) * Math.sin(39 * Math.PI / 180), 10 ** -1.5);
+  const [bare, grown, cut] = [0, 140, 170].map(day => cropReturn({ day }));
+  near(bare.ratio, 0.1);
+  near(grown.ratio, 0.4);
+  near(cut.ratio, 0.1);
+  near(cropReturn({ day: 0, wetSoil: true }).vv, 2 * bare.vv);
+});
+
+test('terrain moves and brightens a slope, and the ridge image accounts for all lit ground', () => {
+  near(reliefShift(100, 45), 100);
+  assert.equal(reliefShift(0, 35), 0);
+  near(slopeBrightnessDb({ incidenceDeg: 39, slopeDeg: 0 }), 0);
+  assert.ok(slopeBrightnessDb({ incidenceDeg: 39, slopeDeg: 20 }) > 0);
+  assert.ok(slopeBrightnessDb({ incidenceDeg: 39, slopeDeg: -20 }) < 0);
+  assert.equal(slopeBrightnessDb({ incidenceDeg: 35, slopeDeg: 35 }), null);
+  for (const [incidenceDeg, frontSlopeDeg, backSlopeDeg] of [[35, 20, 45], [35, 50, 80], [20, 70, 20], [65, 20, 80]]) {
+    const { places, strip } = ridgeImage({ incidenceDeg, frontSlopeDeg, backSlopeDeg });
+    const inside = places.filter(place => !place.shadow && place.image >= -3 && place.image < 3.4).length;
+    near(strip.reduce((sum, value) => sum + value, 0), inside * 64 / 1280, 1e-6);
+    const summit = places.reduce((best, place) => place.z > best.z ? place : best);
+    near(summit.x - summit.image, summit.z / Math.tan(incidenceDeg * Math.PI / 180), 1e-9);
+  }
+});
+
+test('shifted pixels change only the edges of the bank and the best texture match is the true movement', () => {
+  assert.ok(bankComparison({}).change.every(value => value === 0));
+  const shifted = bankComparison({ shift: 1 }).change;
+  assert.deepEqual(shifted.flatMap((value, cell) => Math.abs(value) > 1e-9 ? [cell] : []), [9, 12]);
+  assert.ok(shifted[9] < 0 && shifted[12] > 0);
+  const real = bankComparison({ changeDb: 2 }).change;
+  assert.ok(real.slice(0, 12).every(value => value === 0));
+  real.slice(12).forEach(value => near(value, 2));
+  for (const moved of [0, 3, 8]) {
+    const scores = Array.from({ length: 9 }, (_, trial) => textureMatch({ moved, trial }));
+    near(scores[moved], 1);
+    assert.ok(scores.every((score, trial) => trial === moved || score < 0.4));
+  }
+  assert.ok(textureMatch({ moved: 3, trial: 3, changed: 1 }) < 0.4);
+});
+
+test('window arrows add to the coherence estimate and averaging pairs leaves a shared ramp', () => {
+  const options = { coherence: 0.6, looks: 8 };
+  const { estimates } = coherenceWindows(options);
+  for (const index of [0, 17, 63]) {
+    const arrows = windowArrows({ ...options, index });
+    assert.equal(arrows.length, 8);
+    const [re, im] = arrows.reduce(([a, b], [length, turn]) => [a + length * Math.cos(turn), b + length * Math.sin(turn)], [0, 0]);
+    near(Math.hypot(re, im), estimates[index].coherence, 1e-9);
+    near(Math.atan2(im, re), estimates[index].error, 1e-9);
+  }
+  const setup = { motionMm: -12, weather: 1.5, ramp: 0, wavelength: BANDS.c.wavelength };
+  const [one, many] = [1, 16].map(pairs => stackedLine({ ...setup, pairs }));
+  near(one.singleError, one.stackedError);
+  assert.ok(many.stackedError < 0.35 * one.stackedError);
+  const calm = stackedLine({ ...setup, weather: 0, pairs: 3 });
+  near(calm.stackedError, 0);
+  assert.ok(calm.line[40].truth > 0, 'Motion away from the radar gives positive phase');
+  const ramp = [1, 16].map(pairs => stackedLine({ ...setup, weather: 0, ramp: 2, pairs }).stackedError);
+  near(ramp[0], ramp[1]);
 });
