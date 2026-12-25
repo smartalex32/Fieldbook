@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { checkCoursePictures, expectSound } from './fixtures/sensing-pictures.js';
 
 test.describe.configure({ mode: 'parallel' });
 checkCourseExperience('gfx', { checkConsole: true });
@@ -86,4 +88,128 @@ test('scientific palette and relief change appearance while leaving contour and 
   await expect(segments).toHaveText('0');
   await section.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(segments).toHaveText(original);
+});
+
+// The camera lab has too many sliders for every combination, so its two lessons have their own sweep below.
+const manySliders = ['gfx-coordinate-spaces-mvp', 'gfx-cameras-projections-frustums'];
+const gfx = catalog.coursesById.get('gfx');
+checkCoursePictures({ ...gfx, curriculum: gfx.curriculum.map(group => ({ ...group, units: group.units.map(unit => ({ ...unit,
+  lessons: unit.lessons.map(lesson => manySliders.includes(lesson.id) ? { ...lesson, lab: undefined } : lesson) })) })) });
+
+for (const width of [320, 1280]) {
+  for (const id of manySliders) {
+    test(`the camera lab in ${id} stays sound at both ends of every slider at ${width} px`, async ({ page }) => {
+      test.setTimeout(180_000);
+      const errors = [];
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto('/#course/gfx/' + id);
+      const section = lab(page, 'Interactive MVP and Frustum Pipeline');
+      await expect(section.locator('.lab-stage-plot').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const names = await section.getByRole('slider').evaluateAll(sliders => sliders.map(slider => slider.getAttribute('aria-label')));
+      expect(names.length).toBeGreaterThan(10);
+      for (const api of ['webgpu', 'webgl']) {
+        for (const projection of ['Perspective', 'Orthographic']) {
+          const prepare = async () => {
+            await section.getByRole('button', { name: 'Reset lab parameters' }).click();
+            await section.getByRole('combobox', { name: 'Clip convention' }).selectOption(api);
+            await section.getByRole('radio', { name: projection }).click();
+          };
+          for (const key of ['Home', 'End']) {
+            for (const name of names) {
+              await prepare();
+              const slider = section.getByRole('slider', { name, exact: true });
+              if (!await slider.count()) continue;
+              await slider.press(key);
+              await expectSound(page, [api, projection, name, key].join(', '));
+            }
+            await prepare();
+            for (const slider of await section.getByRole('slider').all()) await slider.press(key);
+            await expectSound(page, [api, projection, 'all', key].join(', '));
+          }
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('the sampling and colour labs show false stripes and missing light', async ({ page }) => {
+  await page.goto('/#course/gfx/gfx-raster-vector-sampling');
+  const stripes = lab(page, 'Stripes and Pixels');
+  await expect(metric(stripes, 'Stripes in the picture')).toHaveText('0.10 per pixel');
+  await expect(metric(stripes, 'Contrast left')).toHaveText('100%');
+  await stripes.getByRole('radio', { name: '8', exact: true }).click();
+  await expect(metric(stripes, 'Contrast left')).toHaveText('11%');
+  await stripes.getByRole('button', { name: 'Move the stripes' }).click();
+  await expect(stripes.getByText('moved by 0.13 pixels')).toBeVisible();
+
+  await page.goto('/#course/gfx/gfx-color-spaces-linear');
+  const blend = lab(page, 'Mixing Light in One Pixel');
+  await expect(metric(blend, 'Correct light')).toHaveText('0.500');
+  await expect(metric(blend, 'After mixing stored numbers')).toHaveText('0.214');
+  await blend.getByRole('slider', { name: 'Covered by the upper colour' }).fill('100');
+  await expect(metric(blend, 'Light missing')).toHaveText('0%');
+});
+
+test('a face listed backwards leaves a hole only while culling is on', async ({ page }) => {
+  await page.goto('/#course/gfx/gfx-primitives-meshes');
+  const mesh = lab(page, 'Triangles, Winding and Culling');
+  await expect(metric(mesh, 'Triangles drawn')).toHaveText('7 of 14');
+  await mesh.getByRole('combobox', { name: 'Listed backwards' }).selectOption('front');
+  await expect(mesh.getByText('hole', { exact: true })).toBeVisible();
+  await expect(metric(mesh, 'Triangles drawn')).toHaveText('4 of 14');
+  await mesh.getByRole('checkbox', { name: 'Skip triangles that face away' }).uncheck();
+  await expect(mesh.getByText('hole', { exact: true })).toHaveCount(0);
+  await expect(metric(mesh, 'Triangles drawn')).toHaveText('14 of 14');
+});
+
+test('edge, depth and filter labs change their numbers with the controls', async ({ page }) => {
+  await page.goto('/#course/gfx/gfx-clipping-culling-rasterization');
+  const edges = lab(page, 'Edge Tests on a Pixel Grid');
+  await expect(edges.getByText('All three numbers are positive or zero', { exact: false })).toBeVisible();
+  await edges.getByRole('slider', { name: 'Column' }).fill('0');
+  await expect(metric(edges, 'Edges AB, BC, CA')).toContainText('−');
+
+  await page.goto('/#course/gfx/gfx-depth-buffers-transparency');
+  const depth = lab(page, 'Depth Precision and Flicker');
+  await depth.getByRole('slider', { name: 'Near plane' }).fill('0');
+  await expect(metric(depth, 'Sign pixels lost')).toHaveText('25%');
+  await depth.getByRole('radio', { name: '24' }).click();
+  await expect(metric(depth, 'Sign pixels lost')).toHaveText('0%');
+
+  await page.goto('/#course/gfx/gfx-textures-filtering-aa');
+  const filter = lab(page, 'Texture Filtering on a Tiled Floor');
+  const error = async () => Number.parseFloat(await metric(filter, 'Mean error against 100 samples').textContent());
+  const single = await error();
+  await filter.getByRole('radio', { name: 'Along the patch' }).click();
+  expect(await error()).toBeLessThan(single / 2);
+});
+
+test('flight, detail and compute labs reach the results in their prompts', async ({ page }) => {
+  await page.goto('/#course/gfx/gfx-animation-interpolation');
+  const flight = lab(page, 'Camera Flight');
+  await expect(metric(flight, 'Camera turns by')).toHaveText('340°');
+  await flight.getByRole('radio', { name: 'Shortest turn' }).click();
+  await expect(metric(flight, 'Camera turns by')).toHaveText('20°');
+  await flight.getByRole('radio', { name: 'Distance' }).click();
+  await expect(flight.getByText('Equal times now cover equal distances', { exact: false })).toBeVisible();
+
+  await page.goto('/#course/gfx/gfx-gpu-architecture-perf');
+  const detail = lab(page, 'Terrain Detail and Screen Error');
+  const drawn = metric(detail, 'Triangles drawn');
+  await expect(drawn).toHaveText('1,000');
+  await detail.getByRole('slider', { name: 'Allowed error' }).fill('6');
+  await expect(drawn).toHaveText('58');
+
+  await page.goto('/#course/gfx/gfx-webgl-webgpu-apis');
+  const compute = lab(page, 'Compute Pass Stepper');
+  const step = compute.getByRole('button', { name: 'Run a group' });
+  for (let k = 0; k < 4; k += 1) await step.click();
+  await expect(metric(compute, 'Groups finished')).toHaveText('4 of 4');
+  await expect(metric(compute, 'Cells with a wrong result')).toHaveText('3');
+  await compute.getByRole('radio', { name: 'A second buffer' }).click();
+  await expect(metric(compute, 'Cells with a wrong result')).toHaveText('0');
 });

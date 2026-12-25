@@ -27,28 +27,28 @@ These optional prerequisites are all live at the preflight base and exercised by
 
 ## Coverage, sequence and media
 
-The table uses full published lesson IDs. Entries under “Follow” are within this course, listed without the `gfx-` prefix. Figures have text captions and the shared expand dialog. Lab IDs in Fieldbook are `mvp`, `lighting`, `rays` and `fields`. This table preserves the preflight labels as a crosswalk.
+The table uses full published lesson IDs. Entries under “Follow” are within this course, listed without the `gfx-` prefix. Figures have text captions and the shared expand dialog. The Media column names the lab. The Figures section below lists the drawings of each lesson.
 
 | Group / Unit | Lesson ID and learning work | Follow | Sources | Media |
 | --- | --- | --- | --- | --- |
-| Foundations / Images and linear colour | `gfx-raster-vector-sampling` · Contrast Bézier paths and pixel grids, identify Nyquist aliases and budget a 4K RGBA16F target | Entry | GFX-01, 03, 04 | Curve and footprint figure |
-| Foundations / Images and linear colour | `gfx-color-spaces-linear` · Decode and encode sRGB, repair alpha blending, distinguish tone mapping and transfer | raster-vector-sampling | GFX-03, 05, 08 | Transfer curve figure |
-| Foundations / Geometry and cameras | `gfx-primitives-meshes` · Construct an indexed mesh, check winding and transform normals | raster-vector-sampling | GFX-01, 03, 05 | Indexed quad figure |
-| Foundations / Geometry and cameras | `gfx-coordinate-spaces-mvp` · Follow local, world, view, clip, NDC and viewport coordinates | primitives-meshes | GFX-04, 05, 07 | LAB-GFX-01, perspective start |
-| Foundations / Geometry and cameras | `gfx-cameras-projections-frustums` · Derive perspective and orthographic coefficients and choose frustum bounds | coordinate-spaces-mvp | GFX-04, 05, 07 | LAB-GFX-01, orthographic start |
-| Applied / Rasterisation and visibility | `gfx-clipping-culling-rasterization` · Clip against the view volume, cull by winding, apply sample ownership and interpolate varyings | cameras-projections-frustums | GFX-02, 04, 07 | Barycentric subareas figure |
-| Applied / Rasterisation and visibility | `gfx-depth-buffers-transparency` · Quantify far-depth loss, reversed-Z trade-offs and transparency order | clipping-culling-rasterization, color-spaces-linear | GFX-02, 04, 05 | Depth curve figure |
-| Applied / Rasterisation and visibility | `gfx-textures-filtering-aa` · Choose mipmaps, anisotropy, MSAA, FXAA and TAA for diagnosed artefacts | clipping-culling-rasterization, color-spaces-linear | GFX-03, 04 | Mip levels figure |
-| Applied / Shaders and materials | `gfx-shaders-vertex-fragment` · Pass a varying into a WGSL fragment-stage height-band test, relate GLSL and TSL | textures-filtering-aa | GFX-04, 05, 07 | LAB-GFX-02 |
-| Applied / Shaders and materials | `gfx-lighting-phong-blinn` · Compare Lambert, Phong and Blinn–Phong with unit vectors in one frame | shaders-vertex-fragment, color-spaces-linear | GFX-01, 02, 03 | LAB-GFX-02, Blinn start |
-| Applied / Shaders and materials | `gfx-pbr-materials` · Apply GGX, Fresnel, masking, metalness and correct texture tagging | lighting-phong-blinn, color-spaces-linear | GFX-03, 05, 08, 11 | LAB-GFX-02, GGX start |
-| Advanced / Dynamic scenes and ray queries | `gfx-ray-tracing-fundamentals` · Find sphere and triangle hits, trace shadows, reflection and refraction, explain the rendering equation | pbr-materials | GFX-03 | LAB-GFX-03 |
-| Advanced / Dynamic scenes and ray queries | `gfx-scene-graphs-bvh` · Separate parent transforms from spatial hierarchy, verify BVH versus brute force and compare octrees | ray-tracing-fundamentals | GFX-02, 03, 05 | LAB-GFX-03, bounds on |
-| Advanced / Dynamic scenes and ray queries | `gfx-animation-interpolation` · Separate path and time, use splines and shortest-path Slerp | scene-graphs-bvh, cameras-projections-frustums | GFX-01, 05, 10 | Euler axes and Slerp figure |
-| Advanced / GPU pipelines and performance | `gfx-gpu-architecture-perf` · Measure CPU submission and GPU work, instance and cull chunks, select LOD by projected error | scene-graphs-bvh, textures-filtering-aa | GFX-02, 04, 05 | Instance chunks figure |
-| Advanced / GPU pipelines and performance | `gfx-webgl-webgpu-apis` · Compare objects, binding state and pass lifetimes, specify render and compute handoffs | gpu-architecture-perf, shaders-vertex-fragment | GFX-04, 05, 07 | Pipeline state figure |
-| Advanced / Fields, terrain and uncertainty | `gfx-sciviz-fields-volumes` · Extract contours and explain cubes, trace streamlines and composite volume steps | shaders-vertex-fragment, textures-filtering-aa | GFX-03, 06, 09 | LAB-GFX-04 |
-| Advanced / Fields, terrain and uncertainty | `gfx-pointclouds-terrain-uncertainty` · Rebase, tile and render point clouds and DEMs while preserving uncertainty | sciviz-fields-volumes, gpu-architecture-perf | GFX-04, 06, 09, 10 | Terrain detail and interval figure |
+| Foundations / Images and linear colour | `gfx-raster-vector-sampling` · Contrast Bézier paths and pixel grids, identify Nyquist aliases and budget a 4K RGBA16F target | Entry | GFX-01, 03, 04 | Lab `alias` |
+| Foundations / Images and linear colour | `gfx-color-spaces-linear` · Decode and encode sRGB, repair alpha blending, distinguish tone mapping and transfer | raster-vector-sampling | GFX-03, 05, 08 | Lab `blend` |
+| Foundations / Geometry and cameras | `gfx-primitives-meshes` · Construct an indexed mesh, check winding and transform normals | raster-vector-sampling | GFX-01, 03, 05 | Lab `mesh` |
+| Foundations / Geometry and cameras | `gfx-coordinate-spaces-mvp` · Follow local, world, view, clip, NDC and viewport coordinates | primitives-meshes | GFX-04, 05, 07 | Lab `mvp` |
+| Foundations / Geometry and cameras | `gfx-cameras-projections-frustums` · Derive perspective and orthographic coefficients and choose frustum bounds | coordinate-spaces-mvp | GFX-04, 05, 07 | Lab `mvp`, orthographic start |
+| Applied / Rasterisation and visibility | `gfx-clipping-culling-rasterization` · Clip against the view volume, cull by winding, apply sample ownership and interpolate varyings | cameras-projections-frustums | GFX-02, 04, 07 | Lab `edges` |
+| Applied / Rasterisation and visibility | `gfx-depth-buffers-transparency` · Quantify far-depth loss, reversed-Z trade-offs and transparency order | clipping-culling-rasterization, color-spaces-linear | GFX-02, 04, 05 | Lab `depth` |
+| Applied / Rasterisation and visibility | `gfx-textures-filtering-aa` · Choose mipmaps, anisotropy, MSAA, FXAA and TAA for diagnosed artefacts | clipping-culling-rasterization, color-spaces-linear | GFX-03, 04 | Lab `filter` |
+| Applied / Shaders and materials | `gfx-shaders-vertex-fragment` · Pass a varying into a WGSL fragment-stage height-band test, relate GLSL and TSL | textures-filtering-aa | GFX-04, 05, 07 | Lab `lighting` |
+| Applied / Shaders and materials | `gfx-lighting-phong-blinn` · Compare Lambert, Phong and Blinn–Phong with unit vectors in one frame | shaders-vertex-fragment, color-spaces-linear | GFX-01, 02, 03 | Lab `lighting`, Blinn start |
+| Applied / Shaders and materials | `gfx-pbr-materials` · Apply GGX, Fresnel, masking, metalness and correct texture tagging | lighting-phong-blinn, color-spaces-linear | GFX-03, 05, 08, 11 | Lab `lighting`, GGX start |
+| Advanced / Dynamic scenes and ray queries | `gfx-ray-tracing-fundamentals` · Find sphere and triangle hits, trace shadows, reflection and refraction, explain the rendering equation | pbr-materials | GFX-03 | Lab `rays` |
+| Advanced / Dynamic scenes and ray queries | `gfx-scene-graphs-bvh` · Separate parent transforms from spatial hierarchy, verify BVH versus brute force and compare octrees | ray-tracing-fundamentals | GFX-02, 03, 05 | Lab `rays`, boxes shown |
+| Advanced / Dynamic scenes and ray queries | `gfx-animation-interpolation` · Separate path and time, use splines and shortest-path Slerp | scene-graphs-bvh, cameras-projections-frustums | GFX-01, 05, 10 | Lab `path` |
+| Advanced / GPU pipelines and performance | `gfx-gpu-architecture-perf` · Measure CPU submission and GPU work, instance and cull chunks, select LOD by projected error | scene-graphs-bvh, textures-filtering-aa | GFX-02, 04, 05 | Lab `detail` |
+| Advanced / GPU pipelines and performance | `gfx-webgl-webgpu-apis` · Compare objects, binding state and pass lifetimes, specify render and compute handoffs | gpu-architecture-perf, shaders-vertex-fragment | GFX-04, 05, 07 | Lab `compute` |
+| Advanced / Fields, terrain and uncertainty | `gfx-sciviz-fields-volumes` · Extract contours and explain cubes, trace streamlines and composite volume steps | shaders-vertex-fragment, textures-filtering-aa | GFX-03, 06, 09 | Lab `fields` |
+| Advanced / Fields, terrain and uncertainty | `gfx-pointclouds-terrain-uncertainty` · Rebase, tile and render point clouds and DEMs while preserving uncertainty | sciviz-fields-volumes, gpu-architecture-perf | GFX-04, 06, 09, 10 | Lab `detail` |
 
 ## Sources and editions
 
@@ -68,14 +68,48 @@ Reviewed on 2026-12-03. Lesson source entries and the in-app bibliography point 
 | GFX-10 | W3C, *WCAG 2.2*, criteria 1.4.1, 2.1.1 and 2.5.7. [Recommendation](https://www.w3.org/TR/WCAG22/) | Labelled non-colour cues, keyboard controls and alternatives to dragging. |
 | GFX-11 | Khronos Group, *glTF 2.0*, metallic–roughness material and BRDF Appendix. [Specification source](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) | Base-colour transfer, linear material data and microfacet reference. |
 
+## Figures
+
+All 77 drawings live in `figures/images.jsx`, `geometry.jsx`, `raster.jsx`, `light.jsx`, `scenes.jsx` and `fields.jsx`, with titles and captions in `content/diagrams.js`. One small scene, a hut of 14 triangles with a straw bale on a field, runs through the course. Its pictures are computed by `labs/scene.js` with the same projection, edge tests, depth and light that the lessons teach. Texture, sampling, flight path, terrain and field drawings come from the other models in `labs/`. `parts.jsx` records the one meaning that each colour has. Computed pictures and data palettes keep their own colours in both themes.
+
+| Lesson | Figures |
+| --- | --- |
+| `gfx-raster-vector-sampling` | gfx-raster-vector-sampling, alias-wave, edge-coverage, frame-bytes |
+| `gfx-color-spaces-linear` | gfx-color-spaces-linear, stripes-match, blend-strips, coverage-mix |
+| `gfx-primitives-meshes` | gfx-primitives-meshes, hut-mesh, hard-edge, winding-order, stretched-normal |
+| `gfx-coordinate-spaces-mvp` | gfx-coordinate-spaces-mvp, order-matters, ndc-to-pixels, memory-order |
+| `gfx-cameras-projections-frustums` | gfx-cameras-projections-frustums, two-cameras, depth-curves, near-far |
+| `gfx-clipping-culling-rasterization` | gfx-clipping-culling-rasterization, sample-cover, near-clip, back-faces, texture-depth |
+| `gfx-depth-buffers-transparency` | gfx-depth-buffers-transparency, depth-picture, sign-flicker, cloud-order |
+| `gfx-textures-filtering-aa` | gfx-textures-filtering-aa, pixel-footprints, floor-filters, four-samples |
+| `gfx-shaders-vertex-fragment` | gfx-shaders-vertex-fragment, shader-stages, soft-band |
+| `gfx-lighting-phong-blinn` | gfx-lighting-phong-blinn, solid-angle, lit-hut, four-directions, lobe-widths |
+| `gfx-pbr-materials` | gfx-pbr-materials, microfacets, grazing-angle, three-balls |
+| `gfx-ray-tracing-fundamentals` | gfx-ray-tracing-fundamentals, shadow-rays, bending-rays, sample-noise |
+| `gfx-scene-graphs-bvh` | gfx-scene-graphs-bvh, group-boxes, slab-times, quarter-squares |
+| `gfx-animation-interpolation` | gfx-animation-interpolation, equal-times, half-angles, short-way |
+| `gfx-gpu-architecture-perf` | gfx-gpu-architecture-perf, frame-times, draw-calls, coarse-hill, error-distance |
+| `gfx-webgl-webgpu-apis` | gfx-webgl-webgpu-apis, work-groups, two-buffers |
+| `gfx-sciviz-fields-volumes` | gfx-sciviz-fields-volumes, grid-spacing, cube-cut, stream-steps, fog-steps |
+| `gfx-pointclouds-terrain-uncertainty` | gfx-pointclouds-terrain-uncertainty, float-steps, tile-crack, palette-light, interval-limit, stretched-hills |
+
 ## Lab specifications and technical checks
 
-| Lab | Controls and outputs | Model limits and deterministic evidence |
+| Lab | Controls (opening state) and outputs | Model limits and deterministic evidence |
 | --- | --- | --- |
-| LAB-GFX-01 · Interactive MVP and Frustum Pipeline | Model XYZ, yaw and scale. Camera position and target XY, FOV, near, far, projection and API. World plan, clipped NDC cube wireframe, intermediate values and M, V, P and PVM readouts. | Right-handed Y-up, square viewport and target Z fixed at −8 m. The world plot previews the first 14 m of the frustum. Centre depth fixture at 0.5, 5 and 50 m gives WebGPU [0, 10/11, 1] and WebGL2 [−1, 9/11, 1]. The 5 m near plane leaves 4 vertices and 8 clipped wireframe edges. Orthographic X is constant with distance. |
-| LAB-GFX-02 · Live Shader and Lighting Sandbox | Blinn–Phong/GGX, roughness, metalness, light angles, elevation bands and encoded-space error. Displays an orthographic sphere and a polar incidence-plane lobe plus numeric peak and blend. | CPU sample evaluation with one directional light and heuristic ambient fill. The lobe is normalised visually, with absolute peak alongside. Test sRGB 0.5 → 0.21404114 and linear 0.5 → sRGB 0.73535698, lobe broadening, metallic diffuse zero and selected cosine-weighted integrals. |
-| LAB-GFX-03 · Ray and BVH Tracer | Drag or use sliders for camera, aim and light. Choose 1–4 surface hits and toggle box overlay. Displays hit IDs, reflection, light visibility and independent work counts. | Planar slice with 16 circles, finite shadow rays, AABB slabs and two-axis perimeter SAH. The default paths hit circles 8 and 2, with identical hit results and 7 instead of 64 circle tests. The 32 box tests count separately. 540 varied closest-hit queries compare traversal to brute force. |
-| LAB-GFX-04 · Scientific Field and Isosurface Explorer | Temperature and wind-speed datasets, palette, threshold, isolines, gradient arrows, Phong relief and keyboard/pointer probe. | Regular 64 × 64 grid, 10 m spacing, analytic Gaussian dipoles and gradient. Marching Squares uses interpolated edges and a bilinear saddle decision. Fixtures check two extrema, gradient against a finite difference, saddle connectivity and a known crossing. The browser test confirms probe and contour invariance under palette and relief changes. |
+| `alias` · Stripes and Pixels | Stripes per pixel (0.9), samples in each pixel (1), playback of a drift. | One row of stripes. Frequencies above half a stripe per pixel fold. Tests compare the sampled wave with its alias. |
+| `blend` · Mixing Light in One Pixel | Coverage (50%), ink and paper colour. Correct mix of light against a mix of stored values. | sRGB transfer functions. Half white over black stores as 0.735. |
+| `mesh` · Triangles, Winding and Culling | Turn (35°), highlighted face, culling (on), smooth normals (off). | The hut mesh only. Tests check outward winding and shared corners. |
+| `mvp` · Interactive MVP and Frustum Pipeline | Model, camera, lens, projection and depth convention, and a choice of matrix. World plan, clipped wireframe and matrix. | Right-handed Y-up, square viewport and target Z fixed at −8 m. Centre depth at 0.5, 5 and 50 m gives WebGPU [0, 10/11, 1] and WebGL2 [−1, 9/11, 1]. A 5 m near plane leaves 4 vertices and 8 clipped edges. |
+| `edges` · Edge Tests on a Pixel Grid | One corner, one pixel and the number of tested places (1). | Flat triangle without depth. The three weights always add up to one inside the triangle. |
+| `depth` · Depth Precision and Flicker | Near plane (1 m), bits (16), gap (20 cm). Picture of a sign on a wall and the size of one depth step. | Far plane 500 m, integer depth, perspective spacing only. |
+| `filter` · Texture Filtering on a Tiled Floor | Filter (one sample), camera pitch (14°), examined row (20), playback of a small move. | CPU floor picture. The reference uses many samples per pixel. |
+| `lighting` · Live Shader and Lighting Sandbox | Blinn–Phong or GGX, roughness, metalness, light angles, elevation bands and an encoded-space error. | One directional light and a heuristic ambient fill. The lobe is scaled to fit, with the absolute peak beside it. Tests cover sRGB 0.5 → 0.21404114, lobe broadening, zero metallic diffuse and selected integrals. |
+| `rays` · Ray and BVH Tracer | Drag or use sliders for camera, aim and light. 1–4 surface hits, box overlay. | Flat slice with 16 circles, finite shadow rays, AABB slabs and two-axis perimeter SAH. The default paths hit circles 8 and 2, with 7 instead of 64 circle tests and 32 box tests. 540 varied queries match brute force. |
+| `path` · Camera Flight | Route (curve), timing (by waypoint), third waypoint (4 m), final heading (10°), way round (plain numbers), playback of 8 s. | Uniform Catmull–Rom spline. The heading starts at 350° and turns evenly. |
+| `detail` · Terrain Detail and Screen Error | Camera position (50 m), allowed error (2 px), picture height (1080). | Eight tiles with six versions each. Heights exaggerated, seams not repaired. |
+| `compute` · Compute Pass Stepper | Second buffer (off), order of the runs, playback in four steps. | Sixteen cells and four invocations in a fixed order. A real GPU promises no order. |
+| `fields` · Scientific Field and Isosurface Explorer | Temperature or wind speed, palette, threshold, isolines, gradient arrows, relief and a probe by keyboard or pointer. | Regular 64 × 64 grid, 10 m spacing, analytic Gaussian dipoles. Marching Squares uses interpolated edges and a bilinear saddle decision. The probe and contour do not change with palette or relief. |
 
 **VER-B6-01.** WebGPU clip depth follows §3.3 and §23.2. OpenGL ES 3.0.6 uses §2.18 for the clip-volume inequality. The preflight and independent verification memo point to §2.13, which covers coordinate transforms and the viewport. Matrix tests verify depth endpoints and the perspective divide. Y-up and negative view Z are course conventions. Reversed-Z requires compatible projection, clear and comparison. The examples use `three/webgpu`, `await renderer.init()` and `render()`. A temporary tagged-package smoke check matched both projection matrices under both clip conventions with a 10⁻¹² tolerance and constructed the TSL node material. The PostProcessing rename and Clock deprecation date to r183. Tagged r187 includes both replacement classes. Runtime capabilities vary across adapter, OS and backend. Fieldbook's labs need no Three.js dependency or GPU feature.
 
@@ -98,8 +132,8 @@ There are 18 two-item formative checks (36 questions), 18 revealable practice pr
 
 ### Test evidence
 
-- Primary focused check is `node --test test/gfx.test.js`. The 14 checks cover lesson IDs and schema, live prerequisites, camera clipping, colour and GGX, BVH equivalence, contour extraction and palette lightness.
-- Browser check after registration is `npm run test:browser -- browser/gfx.spec.js`. Nine cases passed in Chromium and nine passed in a separate WebKit run, including a full walk of every lesson and media at 320 px and 1280 px in both light and dark themes, control changes, reset, source and glossary routes, a unit score, capstone scoring and persisted lesson completion. The checkout used an isolated dev port because 4137 was in use by another worktree. A combined browser run encountered a WebKit radio-click failure that passed on the focused WebKit rerun. Headless Firefox repeatedly exited before loading the app with “Could not find profile folder”.
+- Primary focused checks are `node --test test/gfx.test.js test/gfx-picture-models.test.js`. The second file covers the scene, depth, texture, sampling, path and terrain models behind the drawings and the added labs. The 14 checks cover lesson IDs and schema, live prerequisites, camera clipping, colour and GGX, BVH equivalence, contour extraction and palette lightness.
+- Browser check after registration is `npm run test:browser -- browser/gfx.spec.js`. `checkCoursePictures` also checks every lab drawing over its control settings. The two camera labs have many sliders, so a separate test moves every slider to both ends with each clip rule and projection at 320 and 1,280 px. At first publication nine cases passed in Chromium and nine passed in a separate WebKit run, including a full walk of every lesson and media at 320 px and 1280 px in both light and dark themes, control changes, reset, source and glossary routes, a unit score, capstone scoring and persisted lesson completion. The checkout used an isolated dev port because 4137 was in use by another worktree. A combined browser run encountered a WebKit radio-click failure that passed on the focused WebKit rerun. Headless Firefox repeatedly exited before loading the app with “Could not find profile folder”.
 - `npm run build` passed with the temporary course registry entry. With the same registration, the broader Node suite encountered one shared hard-coded software-domain expectation in `test/learning.test.js`. After removing the temporary registration, the full Node suite passed all 281 tests, including the 13 focused checks. The [Batch 6 report](batch-06/README.md) records final registration, shared catalog changes and integrated validation, including software-backend GLSL, WGSL and Three.js execution.
 
 ## Deferred specialist topics

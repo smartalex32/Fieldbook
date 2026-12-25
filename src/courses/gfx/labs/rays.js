@@ -66,13 +66,15 @@ export function buildBvh(shapes) {
 
 export const rayTree = buildBvh(circles);
 
-export function closestHit(origin, direction, { tree, shapes = circles, max = Infinity } = {}) {
+// `log` receives the id of every circle that is tested.
+export function closestHit(origin, direction, { tree, shapes = circles, max = Infinity, log } = {}) {
   let hit = null;
   let primitives = 0;
   let boxes = 0;
   const limit = () => hit?.distance ?? max;
   function testCircle(circle) {
     primitives++;
+    log?.push(circle.id);
     const distance = circleHit(origin, direction, circle, offset, limit());
     if (distance !== null && (!hit || distance < hit.distance || circle.id < hit.id)) {
       hit = { id: circle.id, distance, circle };
@@ -98,7 +100,7 @@ export function closestHit(origin, direction, { tree, shapes = circles, max = In
   return { hit, primitives, boxes };
 }
 
-export function traceScene({ camera, light, aim, bounces }, tree) {
+export function traceScene({ camera, light, aim, bounces }, tree, log) {
   const points = [];
   const initial = sub(aim, camera);
   const length = Math.hypot(...initial);
@@ -108,7 +110,7 @@ export function traceScene({ camera, light, aim, bounces }, tree) {
   let primitives = 0;
   let boxes = 0;
   function query(from, along, max) {
-    const result = closestHit(from, along, { tree, max });
+    const result = closestHit(from, along, { tree, max, log });
     primitives += result.primitives;
     boxes += result.boxes;
     return result.hit;

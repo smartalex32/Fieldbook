@@ -37,7 +37,7 @@ test('gfx keeps all preflight lesson routes, assessments and lab reuse', () => {
   }
   assert.deepEqual(
     Object.fromEntries(Object.keys(gfx.labs).map(id => [id, course.lessons.filter(lesson => lesson.lab === id).length])),
-    { mvp: 2, lighting: 3, rays: 2, fields: 1 },
+    { alias: 1, blend: 1, mesh: 1, mvp: 2, edges: 1, depth: 1, filter: 1, lighting: 3, rays: 2, path: 1, detail: 2, compute: 1, fields: 1 },
   );
 });
 
