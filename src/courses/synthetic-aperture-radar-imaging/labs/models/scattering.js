@@ -1,4 +1,4 @@
-import { dbToPower, mulberry32, powerToDb } from './common.js';
+import { dbToPower, mulberry32, powerToDb, toRadians } from './common.js';
 
 /** Mix independent canonical mechanisms by power. Each pure basis has unit total Pauli power. */
 export function scatteringPowers({ surface, doubleBounce, volume, band }) {
@@ -61,3 +61,59 @@ export function floodScene({ wind, vegetation, threshold, cloud, night, seed = 6
   });
   return { values, hits, misses, extras, visible, permanent, jointlyObserved, optDetections };
 }
+
+/** Fraunhofer smooth-surface boundary λ / (32 cos θi), in the units of the wavelength. */
+export const smoothBoundary = (wavelength, incidenceDeg) => wavelength / (32 * Math.cos(toRadians(incidenceDeg)));
+
+/** Beta and gamma nought in decibels for a sigma nought on level ground. */
+export function areaConventions({ sigmaDb, incidenceDeg }) {
+  const sigma = dbToPower(sigmaDb);
+  return { sigma, betaDb: 10 * Math.log10(sigma / Math.sin(toRadians(incidenceDeg))), gammaDb: 10 * Math.log10(sigma / Math.cos(toRadians(incidenceDeg))) };
+}
+
+/**
+ * Made-up crop in linear power. Cover grows from 0 at day 30 to 1 at day 110 and drops at the harvest.
+ * Cover adds cross-polarised return. Bare soil gives the co-polarised return, which wet soil doubles.
+ */
+export function cropReturn({ day, harvest = 160, wetSoil = false }) {
+  const grown = Math.min(1, Math.max(0, (day - 30) / 80));
+  const cover = day >= harvest ? 0 : grown * grown * (3 - 2 * grown);
+  const vv = 0.10 * (wetSoil ? 2 - cover : 1);
+  const vh = 0.01 * (wetSoil ? 2 - cover : 1) + 0.03 * cover;
+  return { cover, vv, vh, ratio: vh / vv };
+}
+
+/**
+ * Row of 20 m cells across a bright bank with water on one side and a field on the other, in linear power.
+ * The later image is moved by `shift` cells and only the field changes, by `changeDb`.
+ */
+export const BANK_CELLS = 24;
+export function bankComparison({ shift = 0, changeDb = 0 }) {
+  const surface = (x, later) => x < 9 ? 0.01 : x < 12 ? 0.5 : 0.1 * (later ? dbToPower(changeDb) : 1);
+  const before = Array.from({ length: BANK_CELLS }, (_, k) => surface(k, false));
+  const after = Array.from({ length: BANK_CELLS }, (_, k) => { const at = k - shift; const low = Math.floor(at); const part = at - low; return surface(low, true) * (1 - part) + surface(low + 1, true) * part; });
+  return { before, after, change: before.map((value, k) => 10 * Math.log10(after[k] / value)) };
+}
+
+/**
+ * Strength of one cell of an ice surface that has moved `moved` columns. `changed` is the share of its texture that is new.
+ */
+export function iceCell({ row, col, moved = 0, changed = 0, seed = 77 }) {
+  const from = col - moved;
+  const texture = start => mulberry32(seed + start + 1000 * row + from + 400)();
+  return (1 - changed) * texture(0) + changed * texture(90_000);
+}
+
+/** Correlation between a patch of the first image and the patch `trial` columns along in the later image. */
+export function textureMatch({ moved, trial, changed = 0, size = 9, seed = 77 }) {
+  const places = Array.from({ length: size * size }, (_, k) => [Math.floor(k / size), k % size]);
+  const first = places.map(([row, col]) => iceCell({ row, col, seed }));
+  const second = places.map(([row, col]) => iceCell({ row, col: col + trial, moved, changed, seed }));
+  const mean = list => list.reduce((sum, value) => sum + value, 0) / list.length;
+  const [a, b] = [mean(first), mean(second)];
+  const dot = (p, u, q, v) => p.reduce((sum, value, k) => sum + (value - u) * (q[k] - v), 0);
+  return dot(first, a, second, b) / Math.sqrt(dot(first, a, first, a) * dot(second, b, second, b));
+}
+
+/** Share of the mirror-like reflection that a randomly rough surface keeps. Height and wavelength share one unit. */
+export const mirrorShare = ({ height, wavelength, incidenceDeg }) => Math.exp(-((4 * Math.PI * height * Math.cos(toRadians(incidenceDeg)) / wavelength) ** 2));

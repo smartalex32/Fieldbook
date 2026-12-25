@@ -1,4 +1,4 @@
-import { clamp, complexGaussian, mulberry32, toRadians, wrapPhase } from './common.js';
+import { clamp, complexGaussian, gaussian, mulberry32, toRadians, wrapPhase } from './common.js';
 
 export const PHASE_RANGE = 800_000;
 export const PHASE_INCIDENCE = 35;
@@ -66,24 +66,42 @@ export function phaseNoise(coherence, looks) {
     ? Math.sqrt(1 - coherence ** 2) / (coherence * Math.sqrt(2 * looks)) : null;
 }
 
+/** One window of paired complex samples with the stated agreement and phase difference. */
+function pairedWindow({ random, coherence, looks, phase }) {
+  const independentScale = Math.sqrt(1 - coherence ** 2);
+  const [cos, sin] = [Math.cos(phase), Math.sin(phase)];
+  const first = [];
+  const second = [];
+  for (let i = 0; i < looks; i++) {
+    const [a, b] = complexGaussian(random);
+    const [c, d] = complexGaussian(random);
+    const real = coherence * a + independentScale * c;
+    const imaginary = coherence * b + independentScale * d;
+    first.push([a, b]);
+    second.push([real * cos + imaginary * sin, imaginary * cos - real * sin]);
+  }
+  return { first, second };
+}
+
+/**
+ * The products behind one of the windows of coherenceWindows, as [length, radians] arrows.
+ * They are scaled so that their sum has the length of the estimated coherence. Angle 0 is the true phase.
+ */
+export function windowArrows({ coherence, looks, index = 0, seed = 1515, phase = 0.7 }) {
+  const random = mulberry32(seed);
+  for (let k = 0; k < index; k++) pairedWindow({ random, coherence, looks, phase });
+  const { first, second } = pairedWindow({ random, coherence, looks, phase });
+  const power = list => list.reduce((sum, [a, b]) => sum + a * a + b * b, 0);
+  const scale = Math.sqrt(power(first) * power(second));
+  return first.map(([a, b], i) => { const [c, d] = second[i]; return [Math.hypot(a * c + b * d, b * c - a * d) / scale, Math.atan2(b * c - a * d, a * c + b * d) - phase]; });
+}
+
 export function coherenceWindows({ coherence, looks, count = 64, seed = 1515, phase = 0.7 }) {
   if (!(coherence >= 0 && coherence <= 1) || !Number.isFinite(phase)
     || !Number.isInteger(looks) || looks < 1 || !Number.isInteger(count) || count < 1) return null;
   const random = mulberry32(seed);
-  const independentScale = Math.sqrt(1 - coherence ** 2);
-  const cos = Math.cos(phase);
-  const sin = Math.sin(phase);
   const estimates = Array.from({ length: count }, () => {
-    const first = [];
-    const second = [];
-    for (let i = 0; i < looks; i++) {
-      const [a, b] = complexGaussian(random);
-      const [c, d] = complexGaussian(random);
-      const real = coherence * a + independentScale * c;
-      const imaginary = coherence * b + independentScale * d;
-      first.push([a, b]);
-      second.push([real * cos + imaginary * sin, imaginary * cos - real * sin]);
-    }
+    const { first, second } = pairedWindow({ random, coherence, looks, phase });
     const estimate = estimateCoherence(first, second);
     return { ...estimate, error: wrapPhase(estimate.phase - phase) };
   });
@@ -92,4 +110,24 @@ export function coherenceWindows({ coherence, looks, count = 64, seed = 1515, ph
   const imaginary = estimates.reduce((total, entry) => total + Math.sin(entry.error), 0) / count;
   const circularLength = clamp(Math.hypot(real, imaginary), 1e-12, 1);
   return { estimates, mean, scatter: Math.sqrt(-2 * Math.log(circularLength)) };
+}
+
+/**
+ * Phase along a 10 km line from motion, weather and an orbit error, averaged over several pairs with the same motion.
+ * Weather is a smooth random pattern that differs from pair to pair. The ramp is the same in every pair.
+ * Phases are in radians at `wavelength`. `motionMm` is the line-of-sight displacement at the centre.
+ */
+export function stackedLine({ pairs, motionMm, weather, ramp, wavelength, seed = 191, count = 81 }) {
+  const random = mulberry32(seed);
+  const patterns = Array.from({ length: pairs }, () => Array.from({ length: 4 }, (_, k) => [gaussian(random) / Math.sqrt(4), (k + 1) * 0.5, 2 * Math.PI * random()]));
+  const line = Array.from({ length: count }, (_, i) => {
+    const x = -5 + 10 * i / (count - 1);
+    const truth = motionPhase(motionMm / 1000, wavelength) * Math.exp(-((x / 1.4) ** 2) / 2);
+    const air = patterns.map(waves => weather * Math.SQRT2 * waves.reduce((sum, [size, cycles, start]) => sum + size * Math.sin(2 * Math.PI * cycles * (x + 5) / 10 + start), 0));
+    const tilt = ramp * x / 5;
+    const mean = air.reduce((sum, value) => sum + value, 0) / pairs;
+    return { x, truth, single: truth + air[0] + tilt, stacked: truth + mean + tilt };
+  });
+  const rms = key => Math.sqrt(line.reduce((sum, point) => sum + (point[key] - point.truth) ** 2, 0) / count);
+  return { line, singleError: rms('single'), stackedError: rms('stacked') };
 }

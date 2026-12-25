@@ -127,6 +127,10 @@ export const equationNotation = {
     '\\beta^0': 'Beta nought, calibrated backscatter per unit slant-plane area.',
     '\\sigma^0': 'Sigma nought, calibrated backscatter per unit ground reference area.',
     '\\gamma^0': 'Gamma nought, calibrated backscatter per unit projected reference area.',
+    // The equation reader looks up the letter without its raised zero.
+    β: 'Beta nought, with its raised zero: backscatter per unit slant-plane area.',
+    σ: 'Sigma nought, with its raised zero: backscatter per unit ground reference area.',
+    γ: 'Gamma nought, with its raised zero: backscatter per unit area across the radar view.',
     '\\theta_i': range['\\theta_i'],
     P: 'Unitless linear power ratio.',
     'P_{dB}': 'Power ratio expressed in decibels.',
@@ -152,7 +156,7 @@ export const equationNotation = {
     '\\gamma': 'Population coherence magnitude between zero and one.', L: 'Independent look count.',
     '\\sigma_\\phi': 'Approximate standard deviation of phase in radians.',
   },
-  'baselines-and-topography': { ...phase, 'B_\\perp': 'Perpendicular orbit baseline in metres.', h_a: 'Height giving one topographic phase cycle, in metres.' },
+  'baselines-and-topography': { ...phase, 'B_⊥': 'Perpendicular orbit baseline in metres.', h_a: 'Height giving one topographic phase cycle, in metres.' },
   'unwrapping-and-line-of-sight': {
     ...phase, '\\psi': 'Heading clockwise from map north.',
     d_E: 'Motion east in the same units as line-of-sight displacement.',

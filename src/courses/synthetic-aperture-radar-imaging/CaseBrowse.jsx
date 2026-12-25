@@ -2,6 +2,7 @@ import React from 'react';
 import { caseScene, browseUrl, granuleRecord } from './content/case.js';
 import before from './assets/before.jpg';
 import after from './assets/after.jpg';
+import './case-browse.css';
 
 const previews = [before, after];
 
