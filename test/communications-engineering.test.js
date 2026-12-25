@@ -3,11 +3,15 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/communications-engineering/course.js';
-import { linkBudget, rateBounds } from '../src/courses/communications-engineering/labs/budget-models.js';
-import { burstTrial, decodeHamming, encodeHamming } from '../src/courses/communications-engineering/labs/coding-model.js';
+import { evenLevels, linkBudget, rateBounds, reportTiming } from '../src/courses/communications-engineering/labs/budget-models.js';
+import { burstTrial, convolve, crcEncode, crcRemainder, decodeHamming, encodeHamming, viterbi } from '../src/courses/communications-engineering/labs/coding-model.js';
 import { analyticBer, bpskBer, constellationTrial } from '../src/courses/communications-engineering/labs/decision-models.js';
-import { multipathTrial } from '../src/courses/communications-engineering/labs/multipath-model.js';
-import { eyeModel, raisedCosine, waveforms } from '../src/courses/communications-engineering/labs/waveform-models.js';
+import { binaryChannel, entropy } from '../src/courses/communications-engineering/labs/information-model.js';
+import { multipathTrial, toneGain } from '../src/courses/communications-engineering/labs/multipath-model.js';
+import { matchScores, pilotRotation, preamble, preambleStart, receivedTrace } from '../src/courses/communications-engineering/labs/receiver-models.js';
+import { chipPatterns, despread, toneOverlap, twoStreams } from '../src/courses/communications-engineering/labs/sharing-models.js';
+import { capture, chanceOfNoFailures, stationPower, zeroFailureBound } from '../src/courses/communications-engineering/labs/system-models.js';
+import { analogState, eyeModel, raisedCosine, waveforms } from '../src/courses/communications-engineering/labs/waveform-models.js';
 
 const approximately = (actual, expected, tolerance = 1e-8) => {
   assert.ok(Math.abs(actual - expected) <= tolerance, 'Expected ' + actual + ' within ' + tolerance + ' of ' + expected);
@@ -137,6 +141,10 @@ test('raised-cosine pulse limits and symbol-spaced echo give independently known
 test('Hamming(7,4) corrects one flip and interleaving changes the measured burst result', () => {
   const data = [1, 0, 1, 1];
   assert.deepEqual(encodeHamming(data), [0, 1, 1, 0, 0, 1, 1]);
+  // The worked example names the parity each check needs, which must match the encoder.
+  const { text } = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons)).find(lesson => lesson.id === 'hamming-block-codes').examples[0];
+  assert.match(text, /even checks on positions 1,3,5,7 and 4,5,6,7 need parity 0\. The check on 2,3,6,7 needs parity 1\. The word is 0110011\./);
+  assert.deepEqual([1, 2, 4].map(position => encodeHamming(data)[position - 1]), [0, 1, 0]);
   for (let word = 0; word < 16; word++) {
     const payload = [3, 2, 1, 0].map(shift => (word >> shift) & 1);
     const encoded = encodeHamming(payload);
@@ -172,4 +180,139 @@ test('OFDM prefix boundary distinguishes linear receive samples from independent
   approximately(silent.actualTones[0][0], 4 / 3);
   assert.equal(multipathTrial({ delaySamples: 5, echoGain: 0, prefixSamples: 0 }).maxResidual, 0);
   assert.equal(multipathTrial({ delaySamples: 0, echoGain: 1, prefixSamples: 0 }).maxResidual, 0);
+});
+
+test('report timing, entropy and evenly spaced levels match hand calculations', () => {
+  const { frameBits, airtimeS, duty, offeredRate } = reportTiming({ payloadBits: 192, overheadBits: 64, lineRate: 1000, intervalS: 60 });
+  assert.equal(frameBits, 256);
+  approximately(airtimeS, 0.256);
+  approximately(duty, 0.256 / 60);
+  approximately(offeredRate, 3.2);
+  for (const count of [2, 4, 8, 16]) {
+    const levels = evenLevels(count);
+    approximately(levels.reduce((sum, level) => sum + level ** 2, 0) / count, 1);
+    approximately(levels.reduce((sum, level) => sum + level, 0), 0);
+  }
+  approximately(entropy([1 / 2, 1 / 4, 1 / 8, 1 / 8]), 1.75);
+  assert.equal(entropy([1, 0]), 0);
+  const { before, after, removed } = binaryChannel({ pRise: 0.5, flip: 0.125 });
+  approximately(before, 1);
+  approximately(after, 0.543564443, 1e-8);
+  // The uncertainty before is always split between what is learned and what is left.
+  for (const rise of [0.05, 0.5, 0.95]) for (const flip of [0, 0.125, 0.5]) {
+    const at = binaryChannel({ pRise: rise, flip });
+    approximately(at.after + at.removed, at.before);
+    if (flip === 0.5) approximately(at.removed, 0);
+    if (flip === 0) approximately(at.after, 0);
+  }
+  assert.ok(removed > 0);
+});
+
+test('the cyclic redundancy check misses exactly the multiples of its generator', () => {
+  assert.equal(crcEncode([1, 1, 0, 1]).join(''), '1101001');
+  const words = Array.from({ length: 16 }, (_, k) => crcEncode([8, 4, 2, 1].map(mask => Number(Boolean(k & mask)))).join(''));
+  for (let k = 0; k < 128; k++) {
+    const word = k.toString(2).padStart(7, '0');
+    assert.equal(crcRemainder([...word].map(Number)).every(bit => bit === 0), words.includes(word), word);
+  }
+});
+
+test('the Viterbi decoder agrees with a search of every message', () => {
+  assert.equal(convolve([1, 1, 0]).flat().join(''), '111001');
+  for (let k = 0; k < 64; k++) {
+    const bits = [...k.toString(2).padStart(6, '0')].map(Number);
+    const pairs = [bits.slice(0, 2), bits.slice(2, 4), bits.slice(4)];
+    const costs = [[0, 0], [0, 1], [1, 0], [1, 1]].map(data => convolve([...data, 0]).flat().filter((bit, j) => bit !== bits[j]).length);
+    const decoded = viterbi(pairs);
+    assert.equal(decoded.cost, Math.min(...costs));
+    assert.equal(decoded.unique, costs.filter(cost => cost === decoded.cost).length === 1);
+    assert.equal(costs[2 * decoded.data[0] + decoded.data[1]], decoded.cost);
+  }
+  const example = viterbi([[1, 1], [0, 0], [0, 0]]);
+  assert.deepEqual([example.data, example.cost, example.unique], [[1, 0, 0], 1, true]);
+});
+
+test('the known pattern is found until noise and an echo win', () => {
+  const clean = matchScores(receivedTrace({}));
+  assert.equal(clean.best, preambleStart);
+  assert.equal(clean.scores[preambleStart], preamble.length);
+  assert.ok(clean.scores.every((score, k) => k === preambleStart || score <= 0));
+  assert.equal(matchScores(receivedTrace({ noise: 1.5, echo: 0.9 })).best, preambleStart + 2);
+  approximately(toneGain({ tone: 2, delaySamples: 2, echoGain: 0.5 }).size, 0.5);
+  // The correction must bring the total back to size 1 at angle 0.
+  approximately(toneGain({ tone: 1, delaySamples: 2, echoGain: 1 }).phase, -45);
+  assert.equal(toneGain({ tone: 2, delaySamples: 2, echoGain: 1 }).phase, null);
+  for (let tone = 0; tone < 8; tone++) {
+    const { size, phase } = toneGain({ tone, delaySamples: 3, echoGain: 0.7 });
+    const [i, q] = multipathTrial({ delaySamples: 3, echoGain: 0.7, prefixSamples: 5 }).referenceTones[tone];
+    approximately(i, size * Math.cos(phase * Math.PI / 180));
+    approximately(q, size * Math.sin(phase * Math.PI / 180));
+  }
+  const { referenceTones } = multipathTrial({ delaySamples: 3, echoGain: 0.7, prefixSamples: 5 });
+  referenceTones.forEach((pair, tone) => approximately(Math.hypot(...pair), toneGain({ tone, delaySamples: 3, echoGain: 0.7 }).size));
+});
+
+test('pilots hide whole turns', () => {
+  approximately(pilotRotation({ offsetHz: 125, spacingMs: 2 }).estimateHz, 125);
+  approximately(pilotRotation({ offsetHz: 300, spacingMs: 2 }).estimateHz, -200);
+  approximately(pilotRotation({ offsetHz: 300, spacingMs: 1.5 }).estimateHz, 300);
+  for (let offsetHz = -600; offsetHz <= 600; offsetHz += 25) {
+    const { estimateHz, repeatHz } = pilotRotation({ offsetHz, spacingMs: 2 });
+    const turnsMissed = (offsetHz - estimateHz) / repeatHz;
+    approximately(turnsMissed, Math.round(turnsMissed));
+    if (!pilotRotation({ offsetHz, spacingMs: 2 }).half) assert.equal(pilotRotation({ offsetHz, spacingMs: 2 }).turnsMissed, Math.abs(Math.round(turnsMissed)));
+  }
+  // Half a turn fits either sign, so neither sign may be called right.
+  for (const [offsetHz, half] of [[250, true], [-250, true], [225, false], [-275, false]]) assert.equal(pilotRotation({ offsetHz, spacingMs: 2 }).half, half);
+  assert.equal(pilotRotation({ offsetHz: 600, spacingMs: 4 }).turnsMissed, 2);
+});
+
+test('patterns, tones and antennas separate only under their own conditions', () => {
+  assert.equal(chipPatterns.a.reduce((sum, chip, k) => sum + chip * chipPatterns.b[k], 0), 0);
+  for (const strength of [0, 1, 4]) assert.equal(despread({ strength, early: 0 }).score, 1);
+  approximately(despread({ strength: 3, early: 1 }).score, -0.5);
+  approximately(toneOverlap(0).size, 1);
+  approximately(toneOverlap(0.5).size, 2 / Math.PI);
+  for (const turns of [1, 2, 3]) approximately(toneOverlap(turns).size, 0);
+  approximately(twoStreams({ angle: 90, noise: 0.2 }).error[0], 0.2);
+  approximately(twoStreams({ angle: 90, noise: 0.2 }).error[1], 0.2);
+  assert.equal(twoStreams({ angle: 0, noise: 0.2 }).solvable, false);
+  const { rows: [[a, b], [p, q]], error } = twoStreams({ angle: 30, noise: 0.1 });
+  approximately(error[0], 0.1 * Math.hypot(b, q) / Math.abs(a * q - b * p));
+  for (let angle = 10; angle <= 90; angle += 10) {
+    const { growth } = twoStreams({ angle, noise: 0 });
+    approximately(growth, Math.max(...twoStreams({ angle, noise: 0.3 }).error) / 0.3);
+  }
+  approximately(twoStreams({ angle: 90, noise: 0 }).growth, 1);
+  approximately(twoStreams({ angle: 60, noise: 0 }).growth, 1.3822747927);
+});
+
+test('capture, station energy and trial evidence match the lesson values', () => {
+  const folded = capture({ level: 0.8, toneKHz: 7, rateKHz: 8 });
+  approximately(folded.seenKHz, 1);
+  assert.equal(folded.aliased, true);
+  const edge = capture({ level: 1, toneKHz: 4, rateKHz: 8 });
+  assert.deepEqual([edge.onLimit, edge.aliased, edge.clipped], [true, false, 0]);
+  assert.equal(capture({ level: 1, toneKHz: 3.5, rateKHz: 8 }).onLimit, false);
+  assert.equal(folded.clipped, 0);
+  folded.samples.forEach(({ t, value }) => approximately(value, 0.8 * Math.cos(2 * Math.PI * t)));
+  const loud = capture({ level: 2, toneKHz: 1, rateKHz: 8 });
+  assert.ok(loud.clipped > 0 && loud.samples.every(({ value }) => Math.abs(value) <= 1));
+
+  approximately(stationPower({ intervalS: 60, listenS: 1, confirmed: false }).parts.transmit, 0.512);
+  approximately(stationPower({ intervalS: 60, listenS: 1, confirmed: true }).parts.transmit, 0.5632);
+  approximately(stationPower({ intervalS: 120, listenS: 1, confirmed: false }).parts.transmit, 0.256);
+  for (const confirmed of [true, false]) {
+    const { parts, total } = stationPower({ intervalS: 900, listenS: 2, confirmed });
+    approximately(parts.transmit + parts.listen + parts.sensing + parts.sleep, total);
+  }
+  approximately(zeroFailureBound(1000), 0.00299, 1e-5);
+  for (const trials of [10, 300, 3000]) approximately(chanceOfNoFailures(trials, zeroFailureBound(trials)), 0.05);
+});
+
+test('analogue modulation moves only its own property', () => {
+  for (const timeMs of [0, 0.7, 1.3, 2.9]) {
+    approximately(analogState({ mode: 'AM', strength: 0.5, timeMs }).frequency, 4);
+    for (const mode of ['FM', 'PM']) approximately(analogState({ mode, strength: 0.5, timeMs }).envelope, 1);
+  }
 });

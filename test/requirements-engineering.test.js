@@ -5,7 +5,8 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/requirements-engineering/course.js';
 import {
-  analyzeTrace, prioritizeRelease, priorityItems, reviewDraft, rewriteCases, traceEdges, traceNodes,
+  analyzeTrace, freshnessAt, markWords, prioritizeRelease, priorityItems, readSentence, reviewDraft, rewriteCases,
+  statedLimit, summariseTimes, traceEdges, traceNodes,
 } from '../src/courses/requirements-engineering/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -24,7 +25,6 @@ test('the course outline, exact source IDs and practice match the standalone man
   assert.equal(course.assessments.size, 23);
   assert.equal(course.lessons.reduce((sum, { minutes }) => sum + minutes, 0), 315);
   assert.equal(course.overview.minutes, 315 + 6 * 15 + 100);
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 2);
   assert.deepEqual(new Set(Object.keys(course.labs)), new Set(course.lessons.map(lesson => lesson.lab).filter(Boolean)));
   assert.ok(course.capstone.task && course.capstone.criteria.length >= 5);
   for (const [index, lesson] of course.lessons.entries()) {
@@ -79,6 +79,31 @@ test('rewriting exercises contrast blank drafts, selected defects and reference 
   }
   assert.deepEqual(reviewDraft('The workspace shall display the result in 100 ms and cache it.', 'timing'),
     ['Check whether the conjunction joins obligations that need separate checks.']);
+});
+
+test('the rewriting picture marks vague words and reads the limit and opening from the sentence', () => {
+  assert.deepEqual(markWords(rewriteCases.timing.draft).filter(({ vague }) => vague).map(({ word }) => word), ['quickly', 'clear']);
+  assert.deepEqual(readSentence(rewriteCases.timing.draft), { limitSeconds: null, opening: null });
+  assert.deepEqual(readSentence(rewriteCases.timing.reference), { limitSeconds: 2, opening: 'when' });
+  assert.equal(readSentence('shall respond within 250 ms').limitSeconds, 0.25);
+  assert.equal(readSentence('shall respond within 3 milliseconds').limitSeconds, 0.003);
+  assert.equal(readSentence(rewriteCases.state.reference).opening, 'while');
+  assert.deepEqual(markWords('  '), []);
+});
+
+test('a reading ages into Stale without a message and recovers with the next one', () => {
+  assert.deepEqual([220, 221, 224, 225].map(clock => [freshnessAt(clock).age, freshnessAt(clock).state]),
+    [[120, 'Current'], [121, 'Stale'], [124, 'Stale'], [1, 'Current']]);
+  assert.deepEqual([190, 191].map(clock => freshnessAt(clock, 90).state), ['Current', 'Stale']);
+  assert.deepEqual([freshnessAt(150, 120, false).age, freshnessAt(150, 120, false).state], [null, 'Unknown']);
+});
+
+test('the eight update times reproduce the lesson and keep an unfinished update in the count', () => {
+  assert.deepEqual((({ passed, rank, value }) => [passed, rank, value])(summariseTimes(2, 75)), [6, 6, 2]);
+  assert.deepEqual((({ rank, value }) => [rank, value])(summariseTimes(2, 95)), [8, 3.4]);
+  assert.equal(summariseTimes(1.4, 50).passed, 4);
+  const unfinished = summariseTimes(4, 95, true);
+  assert.deepEqual([unfinished.times.length, unfinished.passed, unfinished.value], [8, 7, Infinity]);
 });
 
 test('the trace shows direct and indirect relationships without conflating intended use and verification', () => {
@@ -145,4 +170,33 @@ test('all interactive planning inputs keep dependencies ordered and effort withi
       }
     }
   }
+});
+
+test('a draft states a limit only where a time follows a limiting word', () => {
+  const cases = [['within two seconds', 2], ['within 1 minute', 60], ['within 500 ms', 0.5], ['at most 2.5 s', 2.5],
+    ['replay the 30 second fixture and respond within 2 seconds', 2], ['replay the 30 second fixture', null], ['quickly', null],
+    ['no longer than 2 seconds after acceptance', 2], ['2 seconds or less after acceptance', 2], ['in not more than 2 seconds', 2],
+    ['within a maximum of 2 seconds', 2], ['2 seconds at most', 2], ['shall respond 2 seconds after acceptance', 2], ['within 1,500 ms', 1.5],
+    ['for 30 seconds', null], ['every 5 seconds', null], ['while its age is at most 120 seconds', null]];
+  for (const [text, limit] of cases) {
+    assert.equal(statedLimit(text), limit, text);
+    assert.equal(readSentence(text).limitSeconds, limit, text);
+    assert.equal(reviewDraft(`The workspace shall answer ${text}.`, 'timing').includes(rewriteCases.timing.measure), limit === null, text);
+  }
+});
+
+test('a draft with several times states the one that limits the response', () => {
+  const cases = [
+    ['When a reading less than 30 seconds old arrives, the workspace shall display it within 2 seconds.', 2],
+    ['When a reading arrives within 30 seconds of the last one, the workspace shall display it within 2 seconds.', 2],
+    ['When no reading arrives within 30 seconds, the workspace shall display Unknown.', null],
+    ['When a reading less than 30 seconds of age arrives, the workspace shall display it.', null],
+    ['Within 2 seconds of acceptance, the workspace shall display the update.', 2],
+    ['The display delay shall not be later than 2 seconds after acceptance.', 2],
+    ['When the workspace accepts an update, the workspace shall display it no longer than 2 seconds after acceptance.', 2],
+    ['The workspace shall display the update 2 seconds or less after acceptance.', 2],
+  ];
+  for (const [text, limit] of cases) assert.equal(statedLimit(text), limit, text);
+  assert.deepEqual(reviewDraft(cases[0][0], 'timing'), []);
+  assert.deepEqual(markWords('An old reading, 30 seconds old').map(({ vague }) => vague), [false, true, false, false, false, false]);
 });

@@ -90,6 +90,14 @@ export default {
       title: 'Screen and rank return-service designs',
       Component: lazy(() => import('./labs/ReturnTradeLab.jsx')),
     },
+    'lost-reply': {
+      title: 'Lose a message and try again',
+      Component: lazy(() => import('./labs/LostReplyLab.jsx')),
+    },
+    'bin-headroom': {
+      title: 'Reach the bin before it fills',
+      Component: lazy(() => import('./labs/BinHeadroomLab.jsx')),
+    },
     'latency-evidence': {
       title: 'Bound a latency measurement',
       Component: lazy(() => import('./labs/LatencyEvidenceLab.jsx')),

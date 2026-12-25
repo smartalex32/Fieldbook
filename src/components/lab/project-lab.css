@@ -1,0 +1,86 @@
+/* Wide tables scroll inside the lab instead of stretching it. */
+.project-lab > * {
+  min-inline-size: 0;
+}
+
+.project-lab .lab-segmented button,
+.project-lab .lab-chip-toggle,
+.project-lab .button {
+  min-block-size: 2.75rem;
+}
+
+/* A choice between named options gets its own row, and the other controls share a bottom line. */
+.project-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.project-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.project-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.project-lab .lab-segmented {
+  justify-self: start;
+}
+
+.project-key {
+  padding: 0 10px 8px;
+}
+
+.project-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 10px 10px;
+}
+
+.project-prompts,
+.project-details ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.project-lab .lab-control-group-body > .project-text {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.35rem;
+}
+
+.project-text textarea {
+  inline-size: 100%;
+  min-block-size: 6.5rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--plot);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.project-details summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.project-id {
+  white-space: nowrap;
+}
+
+.project-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.project-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}

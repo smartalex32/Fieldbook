@@ -48,6 +48,6 @@ export default {
   glossary: radarGlossary,
   equationNotation: radarEquationNotation,
   labs,
-  Illustration: lazy(() => import('./StaticIllustration.jsx')),
+  Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
 };

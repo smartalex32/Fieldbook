@@ -87,3 +87,12 @@ export function eyeModel({ rolloff, echoGain, samplePhase }) {
   const worstGap = 2 * (stressWeights[stressRadius] - interference);
   return { traces, lowestPositive, highestNegative, opening: lowestPositive - highestNegative, worstGap };
 }
+
+/** Instantaneous frequency in kHz and envelope of the analogue modes in `waveforms`. */
+export function analogState({ mode, strength, timeMs }) {
+  const angle = Math.PI * timeMs;
+  return {
+    envelope: mode === 'AM' ? 1 + strength * Math.cos(angle) : 1,
+    frequency: 4 + (mode === 'FM' ? 2 * strength * Math.cos(angle) : mode === 'PM' ? -0.5 * Math.PI * strength * Math.sin(angle) : 0),
+  };
+}

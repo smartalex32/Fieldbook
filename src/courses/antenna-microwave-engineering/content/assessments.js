@@ -38,8 +38,8 @@ export const assessments = {
     item('plane-shift', 'cascades-and-reference-planes', 'Move port 1 outward by an eighth wavelength on a lossless line matched to the port reference. How does the phase of S11 change?', ['−90°', '−45°', '+90°'], 0, 'The reflected wave traverses the added line twice. Each traversal adds −45°.'),
   ]),
   components: review('components-review', 'Review dividers, filters and resonators', [
-    item('split', 'couplers-and-power-dividers', 'A matched divider sends 10 mW in and 5 mW to each matched load. What is the ideal input-to-each-output loss?', ['0 dB', '3.01 dB', '6.02 dB'], 1, 'Each output delivers half the input power, giving a 3.01 dB split even with no dissipative loss.'),
-    item('ripple', 'filters-from-prototypes', 'Which prototype accepts passband ripple to obtain a steeper transition near the edge at the same order?', ['A resistive pad', 'Butterworth', 'Chebyshev type I'], 2, 'Chebyshev type I distributes equal ripple in the passband. A Butterworth response is maximally flat at low frequency.'),
+    item('split', 'couplers-and-power-dividers', 'A matched divider receives 10 mW and delivers 5 mW to each matched load. What is the ideal input-to-each-output loss?', ['0 dB', '3.01 dB', '6.02 dB'], 1, 'Each output delivers half the input power, giving a 3.01 dB split even with no dissipative loss.'),
+    item('ripple', 'filters-from-prototypes', 'Which prototype accepts passband ripple to obtain a steeper transition near the edge at the same order?', ['A resistive pad', 'Butterworth', 'Chebyshev'], 2, 'A Chebyshev filter spreads equal ripple in the passband. A Butterworth response is maximally flat at low frequency.'),
     item('loaded-q', 'resonators-and-quality-factor', 'A single lightly damped 2 GHz resonance has 10 MHz full half-power bandwidth. What is the loaded Q?', ['200', '20', '0.005'], 0, 'Divide 2,000 MHz by 10 MHz to get a dimensionless loaded Q of 200.'),
   ]),
   measurement: review('measurement-review', 'Review calibration and antenna range checks', [

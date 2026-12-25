@@ -56,22 +56,28 @@ NASA and MIT are the independent chapter and syllabus baselines. Page ranges in 
 
 | Unit | Lesson ID | Title and outcome | Prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Purpose and requirements | `system-lifecycle` | A system across its lifecycle. Define a boundary and an evidence gate. | General technical experience | Figure |
-| Purpose and requirements | `stakeholder-needs` | Stakeholder needs and use. Write an outcome and a scenario with an exception. | `system-lifecycle` | — |
-| Purpose and requirements | `measurable-requirements` | Measurable requirements and traceability. Trace a measurable claim in both directions. | `stakeholder-needs` | Figure |
-| Architecture and decisions | `architecture-views` | Functional, logical and physical views. Allocate a function and compare deployments. | `measurable-requirements` | Figure |
-| Architecture and decisions | `interface-contracts` | Interfaces between owners. Specify an exchange and recovery semantics. | `architecture-views` | Figure |
-| Architecture and decisions | `trade-studies` | Trade studies and sensitivity. Screen candidates and explain a ranking reversal. | `interface-contracts` | Lab |
-| Architecture and decisions | `technical-risk` | Technical risk and response. Record a trigger, mitigation and residual exposure. | `trade-studies` | — |
-| Evidence and service life | `integration` | Integrating in stages. Build an integration sequence with exit evidence. | `interface-contracts`, `technical-risk` | Figure |
-| Evidence and service life | `verification-validation` | Verification and validation. Evaluate the scope and outcome of evidence. | `measurable-requirements`, `integration` | Lab |
-| Evidence and service life | `configuration-change` | Configuration and change control. Trace change impact and identify evidence to repeat. | `verification-validation` | — |
-| Evidence and service life | `operations-retirement` | Operations, sustainment and retirement. Set handover and decommissioning criteria. | `configuration-change` | — |
+| Purpose and requirements | `system-lifecycle` | A system across its lifecycle. Define a boundary and an evidence gate. | General technical experience | 3 figures |
+| Purpose and requirements | `stakeholder-needs` | Stakeholder needs and use. Write an outcome and a scenario with an exception. | `system-lifecycle` | 3 figures |
+| Purpose and requirements | `measurable-requirements` | Measurable requirements and traceability. Trace a measurable claim in both directions. | `stakeholder-needs` | 4 figures |
+| Architecture and decisions | `architecture-views` | Functional, logical and physical views. Allocate a function and compare deployments. | `measurable-requirements` | 3 figures |
+| Architecture and decisions | `interface-contracts` | Interfaces between owners. Specify an exchange and recovery semantics. | `architecture-views` | 3 figures, lab |
+| Architecture and decisions | `trade-studies` | Trade studies and sensitivity. Screen candidates and explain a ranking reversal. | `interface-contracts` | 2 figures, lab |
+| Architecture and decisions | `technical-risk` | Technical risk and response. Record a trigger, mitigation and residual exposure. | `trade-studies` | 3 figures, lab |
+| Evidence and service life | `integration` | Integrating in stages. Build an integration sequence with exit evidence. | `interface-contracts`, `technical-risk` | 3 figures |
+| Evidence and service life | `verification-validation` | Verification and validation. Evaluate the scope and outcome of evidence. | `measurable-requirements`, `integration` | 3 figures, lab |
+| Evidence and service life | `configuration-change` | Configuration and change control. Trace change impact and identify evidence to repeat. | `verification-validation` | 3 figures |
+| Evidence and service life | `operations-retirement` | Operations, sustainment and retirement. Set handover and decommissioning criteria. | `configuration-change` | 3 figures |
 
 ## Labs
 
-- **Screen and rank return-service designs** in `trade-studies`. Adjust the recovery weight. First apply the 120-return outage capacity constraint, then compare eligible designs using two fixed 0–5 ratings and complementary weights. Exact ties display as ties. The exercise assumes fixed ratings and comparable scales. The output is a conditional preference ranking.
-- **Bound a latency measurement** in `verification-validation`. Adjust observed elapsed time and the stated symmetric absolute error bound. Classify the resulting interval against the inclusive 3.0 s limit. The exercise assumes a single defined event with non-negative true duration and a justified error bound. It teaches the decision rule for one observation and leaves coverage and model credibility to separate evidence.
+- **Lose a message and try again** in `interface-contracts`. Opens after the first reply is lost. Choose what goes missing and whether the second try keeps its identifier, then step through the messages. Compares the kiosk record with the posted returns. Only the first try can fail.
+- **Reach the bin before it fills** in `technical-risk`. Defaults are 15 returns per hour, an alert at 120 of 150 books and a 1.5 h response. Assumes a steady arrival rate.
+- **Screen and rank return-service designs** in `trade-studies`. Opens at 50% recovery weight. An optional survey result cuts branch storage to 119 places and removes it from the ranking. Adjust the recovery weight. First apply the 120-return outage capacity constraint, then compare eligible designs using two fixed 0–5 ratings and complementary weights. Exact ties display as ties. The exercise assumes fixed ratings and comparable scales. The output is a conditional preference ranking.
+- **Bound a latency measurement** in `verification-validation`. Opens at 2.7 s with a bound of 0.2 s. The bar on the time axis covers every possible true time. Adjust observed elapsed time and the stated symmetric absolute error bound. Classify the resulting interval against the inclusive 3.0 s limit. The exercise assumes a single defined event with non-negative true duration and a justified error bound. It teaches the decision rule for one observation and leaves coverage and model credibility to separate evidence.
+
+## Figures
+
+Drawings sit directly after the concept they explain. Titles and captions are in `content/diagrams.js`, and the drawings are in `figures/`. They follow Alder's returns station, event E17 and requirements R1 to R3 through all lessons and use the domain colour map in [ProjectFigure](../src/components/lab/ProjectFigure.jsx). The weekly queue ages, evening times and staff names are invented examples.
 
 ## Quantitative conventions
 
@@ -95,4 +101,6 @@ The case uses seconds for transaction timing, hours for the outage window and re
 - 2026-12-03, independent Codex technical review. Checked all 17 scored keys, the figures and capstone packet, and independently computed outcomes for 18,281 trade-model combinations and 506 latency-model combinations. Clarified the conceptual boundary and made the traceability diagram's outage-test edge bidirectional.
 - 2026-12-03, integration validation. The Node suite passed 55 tests, the production build passed and Chromium passed 36 tests. The course browser checks covered every lesson, both labs, the reference and sources pages, and the capstone at 320 and 1280 px in both themes. Four WebKit course checks also passed.
 - 2026-12-03, independent Claude instructional review. Expanded system hierarchy, human involvement, implementation and technical review coverage. Clarified the trade crossover, release timing evidence, capstone production tasks and scope. Deferred cost-effectiveness explicitly.
+- 2026-12-24, visual and plain-English rebuild. Replaced five box diagrams with 33 drawings, rebuilt both labs and added two. Split dense paragraphs and defined reconcile, durable, queue, synchroniser, acknowledgement, anchor, fidelity, anomaly and schema at first use. Questions and answers are unchanged.
+- 2026-12-25, independent review fixes. The lost-message lab judges each outcome by the messages that arrived, so a new identifier after a lost request is reported as one posted return by luck. The bin lab keeps its count inside the bin, and the retirement caption matches its drawing. The trade lab keeps its dots clear of the axis numbers. Questions and answers are unchanged.
 - Human subject-matter expert approval is pending.

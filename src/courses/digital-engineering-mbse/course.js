@@ -15,7 +15,6 @@ function unit(id, title, lessons, assessment) {
     lessons: lessons.map(lesson => ({
       ...lesson,
       markdown: true,
-      illustration: Boolean(lesson.figureAfter),
       knowledgeCheck: lessonChecks[lesson.id],
     })),
     assessment,
@@ -76,7 +75,9 @@ export default {
   reference,
   labs: {
     'delivery-states': { title: 'Replay a lost acknowledgement', Component: lazy(() => import('./labs/DeliveryLab.jsx')) },
+    'crossing-wait': { title: 'Time one crossing', Component: lazy(() => import('./labs/CrossingLab.jsx')) },
     'sampling-trade': { title: 'Compare candidate sample periods', Component: lazy(() => import('./labs/TradeLab.jsx')) },
+    'unit-exchange': { title: 'Send a period to the firmware', Component: lazy(() => import('./labs/ExchangeLab.jsx')) },
     'evidence-fit': { title: 'Check a result against its review scope', Component: lazy(() => import('./labs/EvidenceLab.jsx')) },
     'change-impact': { title: 'Follow a proposed change', Component: lazy(() => import('./labs/ImpactLab.jsx')) },
   },

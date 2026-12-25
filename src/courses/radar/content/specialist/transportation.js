@@ -3,21 +3,32 @@ const airport = {
   prerequisites: ['air-traffic-surveillance', 'weather-radar'],
   title: 'Airport weather, runway surveillance & bird monitoring',
   summary: 'Compare the different measurements that help a terminal manage weather hazards and runway activity.',
-  lab: 'specialist-model',
-  labOptions: { model: 'airport' },
-  labPrompt: 'Adjust scan age and wind contrast. Compare a change across the approach corridor with how recently it was sampled.',
+  intuition: 'Turn on a kitchen tap and the water hits the sink and runs out on all sides. Cold air can fall from a storm in the same way. An aircraft that crosses the splash first meets wind from the front and, moments later, wind from behind.',
+  conceptFigures: {
+    'Terminal Doppler weather radar': 'airport-downburst',
+    'Surface movement is a tracking and fusion problem': 'airport-two-reports',
+    'Avian monitoring adds context': 'airport-birds',
+  },
+  lab: 'airport-weather-and-surface-radar',
+  labPrompt: 'The radar measured the wind one minute ago. Since then the storm has moved about 500 m, so the dashed curve lags behind. Raise the age of the scan to 5 minutes and read how far apart the two are. Then raise the strength of the outflow to 15 m/s and find the change in wind that an aircraft would meet.',
   concepts: [
     {
       title: 'Terminal Doppler weather radar',
-      text: 'Wind shear is a change of wind speed or direction across a short distance or time. A microburst is a localized downdraft that spreads outward near the surface, creating velocity differences across approach or departure areas. Terminal Doppler Weather Radar (TDWR) repeats low-altitude views to observe such patterns. It measures radial motion of scatterers, so look direction, beam height, blockage and time since the last scan affect what the pattern can show.\n\nA terminal surveillance radar such as ASR-11 has a different primary function. Its weather channel displays weather intensity categories in support of traffic handling. Seeing a precipitation region and measuring a low-level velocity gradient are distinct pieces of evidence.',
+      text: 'Wind shear is a change of wind over a short distance or a short time. A microburst is one cause. Cold air falls out of a storm, hits the ground and spreads out on all sides. On one side the wind blows towards the radar and on the other side away from it.\n\n' +
+        'Terminal Doppler Weather Radar (TDWR) looks low over an airport again and again to find this pattern. It measures only the motion along its own line of sight. The height of the beam, blocked directions and the age of the scan all limit what it can show.\n\n' +
+        'The ordinary traffic radar of an airport also shows rain, in steps of intensity. That tells you where it rains. It does not tell you how the wind changes.',
     },
     {
       title: 'Surface movement is a tracking and fusion problem',
-      text: 'Airport Surface Detection Equipment, Model X (ASDE-X), combines sources such as radar, multilateration and ADS-B to show aircraft and vehicle movements on airport surfaces. A primary echo can show a reflector without a cooperative position report. A cooperative report can help establish identity. Registration to a common surface map, timing and source association determine whether both reports describe the same object.\n\nInstrument structures and water can complicate near-surface returns. A data model should preserve sensor provenance and track age, so loss of a source changes confidence rather than creating a false sense of continued observation.',
+      text: 'On runways and taxiways a system such as ASDE-X (Airport Surface Detection Equipment, Model X) combines several sources. Radar sees every vehicle, even one that sends nothing. Position reports from aircraft add an identity. Ground stations locate the same transmissions by their arrival times.\n\n' +
+        'Before two reports are joined, they have to be put on the same map and the same clock. Then the system decides whether they describe the same object. Buildings and wet ground can add false echoes.\n\n' +
+        'A good system remembers where each piece came from. If a source fails, the symbol should show that less is known.',
     },
     {
       title: 'Avian monitoring adds context',
-      text: 'A dedicated avian radar can describe distributions and movement patterns that complement field Wildlife Hazard Management observations. A report of a moving cluster does not by itself identify species or the number of animals. Conditions such as insects, precipitation and ground clutter can affect the inference.\n\nDesign a validation plan with dated, independently observed groups. Compare location, time and availability before interpreting missed reports, and preserve photographs or observations from field staff where appropriate.',
+      text: 'Some airports use a radar to watch birds. It shows when and where groups of animals move, also at night. That helps the staff who manage wildlife on the field.\n\n' +
+        'The echo does not give the species, and it does not give an exact number. Insects, rain and the ground can look similar.\n\n' +
+        'Such a radar has to be tested against people who watch the same groups at the same time. Compare place and time, and note when nobody was watching, before you call a missing report a miss.',
     },
   ],
   questions: [
@@ -37,21 +48,32 @@ const marine = {
   prerequisites: ['marine-navigation-radar', 'tracking-models-kalman'],
   title: 'Marine ARPA, closest approach & sea clutter',
   summary: 'Use vessel-relative measurements to calculate closest approach and see how the answer depends on track quality.',
-  lab: 'specialist-model',
-  labOptions: { model: 'marine' },
-  labPrompt: 'Move the across-track offset, then change closing speed. Compare how each control affects closest distance and time to closest approach.',
+  intuition: 'Sit in a train and watch a car on a road beside the track. If it stays in the same place in your window while it grows larger, you will meet at the crossing. If it slides across the window, one of you gets there first. Ships judge danger in the same way.',
+  conceptFigures: {
+    'Plot relative position and motion': 'arpa-take-away-own-motion',
+    'Closest point is a model prediction': 'arpa-closest-point',
+    'Assess how clutter controls change available evidence': 'arpa-lost-boat',
+  },
+  lab: 'marine-arpa-relative-motion',
+  labPrompt: 'The other ship is 3 NM ahead and 1 NM to the side, and it closes at 6 kt. It will pass at 1 NM in 30 minutes. Move the sideways distance and only the closest distance changes. Change the speed and only the time changes. Then set the direction error to 5°. The ship still passes at 1 NM, but the display predicts 0.73 NM.',
   concepts: [
     {
       title: 'Plot relative position and motion',
-      text: 'An automatic radar plotting aid (ARPA) follows a series of radar plots and estimates their motion. Relative position \\(\\mathbf r\\) points from own ship to the other vessel. Relative velocity \\(\\mathbf v\\) is the other vessel’s velocity minus own ship’s velocity, expressed in the same frame. Put both at the same time before projecting a track.\n\nA heading bias rotates reported bearings. A stale speed input shifts predicted motion. Sea clutter can add intermittent false peaks, so a track needs enough consistent looks and documented quality. A smooth displayed vector can lag a recent turn.',
+      text: 'An automatic radar plotting aid (ARPA) follows the echoes of another ship from scan to scan and works out how it moves. The relative position \\(\\mathbf r\\) is an arrow from the own ship to the other. The relative velocity \\(\\mathbf v\\) is the velocity of the other ship minus the velocity of the own ship. Both must belong to the same moment and the same directions.\n\n' +
+        'The result can be wrong for ordinary reasons. An error in the heading turns every reported direction. An old value of the own speed shifts the predicted motion. Echoes from waves can be taken for a ship.\n\n' +
+        'The plotted arrow is also an average over recent scans. After a turn it needs time to catch up.',
     },
     {
       title: 'Closest point is a model prediction',
-      text: 'Under constant relative velocity, future position is \\(\\mathbf r+t\\mathbf v\\). Minimize its squared length for \\(t\\ge0\\). For nonzero relative velocity, the unconstrained time is \\(-\\mathbf r\\cdot\\mathbf v/\\|\\mathbf v\\|^2\\), where the dot product identifies the component of separation along motion. For the future segment only, clamp a negative time to zero. The closest point of approach (CPA) is the minimum distance, and time to closest point of approach (TCPA) is the corresponding time.\n\nUsing nautical miles and knots gives a time in hours because a knot is one nautical mile per hour. When relative speed is nearly zero or motion is changing, the constant-velocity estimate can be unstable. The classroom calculation describes geometry and does not provide a navigation decision.',
+      text: 'Suppose both ships keep their course and speed. After a time \\(t\\) the relative position is \\(\\mathbf r+t\\mathbf v\\). The distance is then smallest at \\(t=-\\mathbf r\\cdot\\mathbf v/\\|\\mathbf v\\|^2\\). The top of this fraction measures how much of the position lies along the motion. If the result is negative, the ships are already moving apart and the closest moment is now.\n\n' +
+        'The smallest distance is called the closest point of approach (CPA). The time until then is the time to closest point of approach (TCPA).\n\n' +
+        'Distances at sea are given in nautical miles (NM) and speeds in knots (kt). One knot is one nautical mile per hour, so the time comes out in hours. If the relative speed is almost zero, or if a ship turns, the prediction means little. This calculation explains the geometry and does not replace the collision rules.',
     },
     {
       title: 'Assess how clutter controls change available evidence',
-      text: 'The sea surface produces real distributed echoes, often concentrated near the vessel. Wind, sea state, rain and polarization affect their distributions. A near-range control can suppress many clutter returns, while also removing weak boats. Compare repeatability of known observations as the setting changes.\n\nAssess detection, acquisition time and tracking uncertainty separately. Independent heading and speed inputs, along with radar, visual observations or other appropriate sources, inform how much confidence a user can place in a projected track.',
+      text: 'Waves near the ship send real echoes. How strong they are depends on the wind, the sea, the rain and the polarization of the radar.\n\n' +
+        'A control that suppresses near echoes removes many of them. It can remove a small boat as well. Then no track is formed, and no closest point is calculated for it. Nothing on the screen tells you that something is missing.\n\n' +
+        'Compare settings with an object you know, such as a buoy. Look at three things separately: whether it is detected, how long the track takes to form, and how exact the track is.',
     },
   ],
   questions: [
@@ -69,21 +91,32 @@ const automotive = {
   prerequisites: ['automotive-industrial', 'mimo-virtual-apertures'],
   title: 'Automotive FMCW MIMO, angle & sensor fusion',
   summary: 'See how extra antenna channels can help tell directions apart. Trace false returns and decide what to test when a car combines radar and camera readings.',
-  lab: 'specialist-model',
-  labOptions: { model: 'automotive' },
-  labPrompt: 'Increase radial speed and the time between transmit slots. Watch the extra phase that can masquerade as angle.',
+  intuition: 'Photograph a running dog with two cameras side by side, but press the second button a moment later. The dog has moved, and the difference looks like a change of viewpoint. A car radar that uses its transmitters in turn makes the same mistake unless it corrects for motion.',
+  conceptFigures: {
+    'Bandwidth, chirp timing, and virtual positions': ['cars-taking-turns', 'cars-motion-step'],
+    'Angle estimates and false associations': 'cars-ghost',
+    'Compare measurements at a shared time and place': 'cars-shared-time',
+  },
+  lab: 'automotive-mimo-and-perception',
+  labPrompt: 'The car is straight ahead and moves at 5 m/s. Between the two transmitters the phase moves on by 47°, and the radar sees the car at 2.8°. Switch on Correct for motion and it returns to 0°. Now raise the speed to 10 m/s. The clear limit is 9.6 m/s, so the radar corrects with a wrong speed and the angle is worse than before. Shorten the time between slots until it is right again.',
   concepts: [
     {
       title: 'Bandwidth, chirp timing, and virtual positions',
-      text: 'Automotive sensors often use frequencies around 77–79 GHz, giving a wavelength near 3.85 mm at 78 GHz. The usable sweep bandwidth drives range resolution. For a 1 GHz sweep, the nominal \\(c/(2B)\\) resolution is about 0.15 m, where \\(B\\) denotes sweep bandwidth. Determine the unambiguous velocity from the sample interval of the same channel, which can be longer than the time between adjacent chirps.\n\nMultiple-input multiple-output (MIMO) separates contributions from different transmitter and receiver pairs to create a virtual aperture. Time-division multiplexing (TDM) assigns alternating chirps to transmitters. Doppler-division multiplexing (DDM) uses transmitter-dependent phase progressions to separate components in slow-time Doppler. Time offsets in TDM introduce motion phase. DDM has its own trade in available Doppler span and false association between shifted components.',
+      text: 'Car radars work near 77 to 79 GHz. At 78 GHz the wavelength is 3.85 mm. A sweep of 1 GHz separates objects that are about 0.15 m apart in range, from \\(c/(2B)\\) with sweep bandwidth \\(B\\).\n\n' +
+        'In a MIMO radar (multiple input, multiple output), every pair of a transmitter and a receiver counts as one virtual antenna. The radar has to know which transmitter an echo came from. In time-division multiplexing (TDM) the transmitters take turns. In Doppler-division multiplexing (DDM) they send together, and each has its own small shift in frequency.\n\n' +
+        'Both have a price. With turns, each transmitter waits longer for its next chirp, so the highest clear speed falls. A moving object also changes its phase between the turns, and this looks like a change of direction. With shifts, the range of clear speeds is divided between the transmitters.',
     },
     {
       title: 'Angle estimates and false associations',
-      text: 'An angle FFT scans for phase progressions across virtual positions. MUSIC compares candidate steering vectors with an estimated noise subspace. ESPRIT estimates phase rotation between matched, displaced subarrays. These methods can distinguish closer sources under suitable data and model conditions. Reliable calibration, enough independent snapshots, an appropriate source-count estimate and good signal quality matter. Coherent multipath can violate the assumed separation of sources.\n\nA ghost may result when multiple delay and Doppler peaks are paired incorrectly, when a wave reflects off a second surface, or when another radar corrupts part of the recording. Check if the observation follows a consistent hypothesis across frames and whether an independent sensor agrees.',
+      text: 'The simplest way to find a direction is a Fourier transform over the virtual antennas. Two other methods, called MUSIC and ESPRIT, can separate objects that are closer together. They need good calibration, enough independent measurements and a correct guess of how many objects there are.\n\n' +
+        'They can also fail. If the same signal arrives by two paths, for example directly and off a wall, the two copies are not independent, and the methods may give false directions.\n\n' +
+        'A ghost is an object that is reported but does not exist. It can come from a reflection off a guard rail, from another radar, or from wrongly paired peaks. Check whether it moves sensibly over several frames, and whether another sensor sees it.',
     },
     {
       title: 'Compare measurements at a shared time and place',
-      text: 'An advanced driver-assistance system (ADAS) may use radar for range and radial velocity and a camera for appearances and bearings. Transform their measurements into a common frame and compensate for timestamp differences before comparing. Association then needs each sensor’s uncertainty and the motion model.\n\nValidate with independent scenes containing crossing road users, multipath, interference and missing sensors. Track false or duplicate objects as well as missed objects. A persistent radar ghost and a temporarily absent camera observation are different failure cases and should appear distinctly in logs and coverage metrics.',
+      text: 'Driver assistance often combines radar with a camera. Radar measures distance and closing speed well. A camera shows what kind of object it is and gives a sharp direction.\n\n' +
+        'The two do not measure at the same instant or from the same place on the car. Before they are compared, both measurements are moved to a common time and a common map. Then the system asks if they agree within their errors.\n\n' +
+        'Test with real difficulties: crossing people, reflections, interference and a sensor that fails. Count false and double objects as well as missed ones. A ghost that stays and a camera that is blinded for a moment are different faults, and the records should show which one occurred.',
     },
   ],
   questions: [
@@ -103,21 +136,32 @@ const presence = {
   prerequisites: ['automotive-industrial', 'iq-phasors-spectra'],
   title: 'Millimeter-wave presence, respiration & privacy',
   summary: 'See how tiny repeated movement affects phase, then specify signal quality and privacy limits for a sensing product.',
-  lab: 'specialist-model',
-  labOptions: { model: 'presence' },
-  labPrompt: 'Increase radial displacement and change wavelength. Notice when the measured phase wraps and how much motion corresponds to one phase cycle.',
+  intuition: 'A person asleep under a blanket seems still, yet the blanket rises and falls by a few millimetres. You can see that without seeing a face. A small radar can measure such movement too, so it needs no picture to learn something private.',
+  conceptFigures: {
+    'Small motion can be measured inside one range bin': 'presence-small-motion',
+    'Evaluate presence and rate as distinct claims': 'presence-breath-or-fan',
+    'Privacy depends on what the system can infer': 'presence-less-data',
+  },
+  lab: 'mmwave-presence-and-privacy',
+  labPrompt: 'The chest moves by 0.75 mm and the phase swings by 108°. Raise the movement to 2.5 mm, half a wavelength. The phase now makes a whole turn and jumps back on the way. Switch on Join the jumps to recover the movement. Then change the wavelength to 10 mm and see how much smaller the swing becomes.',
   concepts: [
     {
       title: 'Small motion can be measured inside one range bin',
-      text: 'A reflector moving slightly toward a monostatic radar shortens both path legs. The magnitude of phase change is \\(4\\pi\\Delta R/\\lambda\\), for line-of-sight displacement \\(\\Delta R\\) and wavelength \\(\\lambda\\). At a wavelength of 5 mm, a 0.5 mm displacement changes the phase by about 72° without necessarily shifting to another range bin.\n\nA periodic phase trace may indicate breathing-related motion, but it is a displacement measurement in the line of sight. Clothing, motion of the seat, orientation, clutter and weak returns influence the trace. Warm-up or a stable reference can help distinguish slow sensor phase drift from scene motion.',
+      text: 'If a chest moves towards the radar by a small distance \\(\\Delta R\\), the wave saves that distance twice, on the way there and on the way back. The phase of the echo changes by \\(4\\pi\\Delta R/\\lambda\\).\n\n' +
+        'With a wavelength of 5 mm, a movement of 0.5 mm changes the phase by 72°. The echo stays in the same range cell, because a cell is centimetres wide. The phase reveals what the range cannot.\n\n' +
+        'Only motion along the line of sight counts. Clothes, a rocking chair or a turned body change the result. The electronics also drift slowly as they warm up, and a fixed reflector in view helps to notice it.',
     },
     {
       title: 'Evaluate presence and rate as distinct claims',
-      text: 'Presence detection may use a range gate, motion patterns and persistence over time. A respiration-rate research demo looks for a repeatable frequency in the phase-derived displacement. Periodic fan motion or movement from another person can make a convincing spectral line. If the target shifts range gates, a phase jump may reflect that change rather than chest motion.\n\nTest an unoccupied room, ordinary large motion, different positions, multiple people and known periodic reference motion. Plot uncertainty and unavailable intervals. A classroom demonstration establishes measurement behavior and does not substantiate diagnostic performance.',
+      text: 'That somebody is in the room and how fast they breathe are two different claims. Presence needs some movement that lasts for a while in the right place. A breathing rate needs a rhythm that can be found in the phase.\n\n' +
+        'A fan also has a rhythm. So does a second person. If the body moves to another range cell, the phase jumps, and that has nothing to do with breathing.\n\n' +
+        'Test each claim by itself. Try an empty room, ordinary walking, several positions, two people and a machine with a known rhythm. Show when no value could be given. A classroom test shows how the measurement behaves. It does not make the device a medical one.',
     },
     {
       title: 'Privacy depends on what the system can infer',
-      text: 'Even without a camera image, a sensor can reveal occupancy patterns, movement, or inferred physiological information. Specify the permitted use, communicate the observation area, and ask what level of detail is necessary for the intended decision. A local occupancy count may be sufficient where storing raw phase traces is unnecessary.\n\nDocument retention limits, access controls, and how affected people can learn what is collected. Evaluate false alerts across representative orientations, assistive equipment and room layouts. Keep research demonstrations and any future validated health claims clearly distinct.',
+      text: 'A radar makes no picture, but it can show when a room is used, how people move and perhaps how they breathe. That is personal information.\n\n' +
+        'Ask first what the decision needs. To switch on a light, “somebody is here” is enough. That can be worked out inside the sensor, and the detailed signal need never be stored or sent.\n\n' +
+        'Tell people what is measured and where. Write down who can read the data and when they are deleted. Check that the sensor also works for people who sit differently or use a wheelchair.',
     },
   ],
   questions: [
