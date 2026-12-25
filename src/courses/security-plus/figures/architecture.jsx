@@ -40,8 +40,8 @@ function Zones() {
 }
 
 function TwoLaptops() {
-  const row = (y, name, checks, ok, target) => <g><Device kind="laptop" x={38} y={y + 20} /><Note x={38} y={y + 56} tone={c.ink}>{name}</Note>{checks.map(([text, good], index) => <g key={text}>{good ? <Tick x={92} y={y + 8 + index * 20} size={5} /> : <Cross x={92} y={y + 8 + index * 20} size={5} />}<Note x={106} y={y + 13 + index * 20} anchor="start" tone={c.ink}>{text}</Note></g>)}<Arrow x1={200} y1={y + 26} x2={254} y2={y + 26} color={ok ? tone.good : tone.limit} /><Cell x={262} y={y + 8} w={128} h={36} tone={ok ? tone.good : tone.limit} strong>{target}</Cell></g>;
-  return <>{row(12, 'work laptop', [['Kim', true], ['known device', true], ['up to date', true]], true, 'payroll')}<Rule y={82} />{row(98, 'own laptop', [['Kim', true], ['known device', false], ['up to date', true]], false, 'register device')}</>;
+  const row = (y, name, checks, ok, target) => <g><Device kind="laptop" x={38} y={y + 20} /><Note x={38} y={y + 56} tone={c.ink}>{name}</Note>{checks.map(([text, good], index) => <g key={text}>{good === null ? <Note x={92} y={y + 13 + index * 20}>?</Note> : good ? <Tick x={92} y={y + 8 + index * 20} size={5} /> : <Cross x={92} y={y + 8 + index * 20} size={5} />}<Note x={106} y={y + 13 + index * 20} anchor="start" tone={c.ink}>{text}</Note></g>)}<Arrow x1={220} y1={y + 26} x2={256} y2={y + 26} color={ok ? tone.good : tone.limit} /><Cell x={262} y={y + 8} w={128} h={36} tone={ok ? tone.good : tone.limit} strong>{target}</Cell></g>;
+  return <>{row(12, 'work laptop', [['Kim', true], ['known device', true], ['up to date', true]], true, 'payroll')}<Rule y={82} />{row(98, 'own laptop', [['Kim', true], ['known device', false], ['updates: unknown', null]], false, 'register device')}</>;
 }
 
 function WholeNetOrOneApp() {

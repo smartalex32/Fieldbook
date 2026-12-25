@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
-  Arrow, Bench, c, Cell, ChipToggle, ControlGroup, Cross, Device, Disc, Drawing, Envelope, Head, KeyShape, Legend, Note, Page, Person, plural, PlotStage, Result, Segmented, Slider, Tick, tone, Verdict,
+  Action, Actions, Arrow, Bench, c, Cell, ChipToggle, ControlGroup, Cross, Device, Disc, Drawing, Envelope, Head, KeyShape, Legend, Note, Page, Person, plural, PlotStage, Result, Segmented, Slider, Tick, tone, Verdict,
 } from '../../../components/lab/SecurityBench.jsx';
 import {
-  accountsMade, alertCounts, availability, deviceChecks, deviceStandard, drawSample, firewallRules, firstMatch, invoiceState, keptInvoices, reportMinutes, reportRate, retirementGaps, reviewUnits, rightsAfter, safeguardValue, scoredEvents, updateRound,
+  accountsMade, alertCounts, availability, deviceChecks, deviceStandard, drawSample, firewallRules, firstMatch, invoiceState, keptInvoices, lossScale, reportMinutes, reportRate, retire, retirementGaps, reviewUnits, rightsAfter, safeguardValue, scoredEvents, updateRound,
 } from './case-models.js';
 
 const packets = { customer: ['customer', 443], office: ['office', 443], admin: ['admin', 22], stranger: ['stranger', 22] };
@@ -31,10 +31,10 @@ export function FirewallModel() {
 const gapText = { records: 'The records are gone, because the disk was wiped without a copy.', disk: 'The disk still holds readable data.', accounts: 'Accounts and keys of the old system still work.', list: 'The inventory still says that the system is in use.' };
 
 export function RetirementModel() {
-  const [done, setDone] = useState({ copied: false, closed: false, wiped: true, listed: false });
+  const [done, setDone] = useState({ copied: false, closed: false, wiped: true, listed: false, lost: true });
   const gaps = retirementGaps(done);
-  const change = name => value => setDone(current => ({ ...current, [name]: value }));
-  const parts = [['records', 'Records', 'database', gaps.includes('records') ? 'lost' : done.copied ? 'safe copy' : 'on the disk'], ['disk', 'Old disk', 'server', done.wiped ? 'wiped' : 'readable'], ['accounts', 'Accounts', null, done.closed ? 'closed' : 'still open'], ['list', 'Inventory', null, done.listed ? 'retired' : '“in use”']];
+  const change = name => value => setDone(current => retire(current, name, value));
+  const parts = [['records', 'Records', 'database', done.lost ? 'lost' : done.copied ? 'safe copy' : 'on the disk'], ['disk', 'Old disk', 'server', done.wiped || done.lost ? 'wiped' : 'readable'], ['accounts', 'Accounts', null, done.closed ? 'closed' : 'still open'], ['list', 'Inventory', null, done.listed ? 'retired' : '“in use”']];
   return <Bench caption="Green is finished. Red is something that would be left behind if you stopped now.">
     <PlotStage formula="retiring one system" status={gaps.length ? `${plural(gaps.length, 'gap')} left` : 'complete'} tone={gaps.length ? 'danger' : 'success'}>
       <Drawing height={128} maxWidth={560} label={gaps.length ? gaps.map(id => gapText[id]).join(' ') : 'Nothing is left behind.'}>
@@ -46,8 +46,9 @@ export function RetirementModel() {
       <ChipToggle label="Accounts and keys closed" checked={done.closed} onChange={change('closed')} />
       <ChipToggle label="Disk wiped" checked={done.wiped} onChange={change('wiped')} />
       <ChipToggle label="Inventory updated" checked={done.listed} onChange={change('listed')} />
+      <Actions><Action onClick={() => setDone({ copied: false, closed: false, wiped: false, listed: false, lost: false })}>Start again</Action></Actions>
     </ControlGroup>
-    <Result>{gaps.length ? gapText[gaps[0]] : 'The records are safe, nothing old can be used, and the list is true.'}</Result>
+    <Result>{done.lost ? `${done.copied ? 'There was nothing left to copy, because the disk had already been wiped.' : gapText.records} Start again and copy the records first.` : gaps.length ? gapText[gaps[0]] : 'The records are safe, nothing old can be used, and the list is true.'}</Result>
   </Bench>;
 }
 
@@ -89,7 +90,7 @@ export function ThresholdModel() {
     <ControlGroup title="Rule">
       <Slider name="Alert from score" min={0} max={10} step={0.5} value={threshold} onChange={setThreshold} />
     </ControlGroup>
-    <Result items={[['Precision', share(precision)], ['Recall', share(recall)]]}>{precision === null ? 'Nothing is flagged. The queue is empty, and all four incidents are missed.' : fn === 0 ? `All incidents are found. For that, somebody looks at ${plural(fp, 'harmless event')} too.` : fp === 0 ? 'Every alert is right, but the quiet queue hides missed incidents.' : `${fn === 1 ? 'One incident is' : fn + ' incidents are'} missed, and ${fp} of the alerts are harmless.`}</Result>
+    <Result items={[['Precision', share(precision)], ['Recall', share(recall)]]}>{precision === null ? 'Nothing is flagged. The queue is empty, and all four incidents are missed.' : fn === 0 ? `All incidents are found. For that, somebody looks at ${plural(fp, 'harmless event')} too.` : fp === 0 ? 'Every alert is right, but the quiet queue hides missed incidents.' : `${fn === 1 ? 'One incident is' : fn + ' incidents are'} missed, and ${fp} of the alerts ${fp === 1 ? 'is' : 'are'} harmless.`}</Result>
   </Bench>;
 }
 
@@ -165,9 +166,11 @@ export function LossModel() {
   const [cost, setCost] = useState(12);
   const { single, before, after, benefit } = safeguardValue({ factor: percent / 100, rate, cost: cost * 1000 });
   return <Bench caption="The asset is worth $200,000. The safeguard prevents three events in five. Red is expected loss, amber is the cost of the safeguard.">
-    <PlotStage formula={`one event: ${money(single)}`} status={`${money(benefit)} a year`} tone={benefit > 0 ? 'success' : 'danger'}>
-      <Drawing height={150} maxWidth={620} label={`Without the safeguard ${money(before)} a year. With it ${money(after)} loss and ${money(cost * 1000)} cost.`}>
-        {width => { const largest = Math.max(before, after + cost * 1000, 1); const w = value => value / largest * (width - 16); return <>
+    <PlotStage formula={`one event: ${money(single)}`} status={benefit > 0 ? `saves ${money(benefit)} a year` : benefit ? `costs ${money(-benefit)} a year more` : 'breaks even'} tone={benefit > 0 ? 'success' : benefit ? 'danger' : 'primary'}>
+      <Drawing height={186} maxWidth={620} label={`Without the safeguard ${money(before)} a year. With it ${money(after)} loss and ${money(cost * 1000)} cost.`}>
+        {width => { const end = lossScale(Math.max(before, after + cost * 1000)); const w = value => value / end * (width - 16); return <>
+          {[0, 0.5, 1].map(part => <g key={part}><path d={`M${8 + w(end * part)} 26V60M${8 + w(end * part)} 96V138`} stroke={c.grid} strokeWidth="1.4" /><Note x={8 + w(end * part)} y={154} anchor={part === 0 ? 'start' : part === 1 ? 'end' : 'middle'} mono>{money(end * part)}</Note></g>)}<path d={`M8 138H${width - 8}`} stroke={c.axis} strokeWidth="1.8" />
+          <Note x={8} y={177} anchor="start">{end === 30000 ? 'dollars a year' : `dollars a year, longer scale: ${money(end)}`}</Note>
           <Head y={18}>Without: {money(before)}</Head><rect x="8" y="26" width={Math.max(2, w(before))} height="34" rx="3" fill={tone.bad} fillOpacity=".35" stroke={tone.bad} strokeWidth="2" />
           <Head y={88}>With: {money(after + cost * 1000)}</Head><rect x="8" y="96" width={Math.max(2, w(after))} height="34" rx="3" fill={tone.bad} fillOpacity=".35" stroke={tone.bad} strokeWidth="2" /><rect x={8 + w(after)} y="96" width={Math.max(2, w(cost * 1000))} height="34" rx="3" fill={tone.limit} fillOpacity=".3" stroke={tone.limit} strokeWidth="2" />
         </>; }}
@@ -178,7 +181,7 @@ export function LossModel() {
       <Slider name="Events in a year" min={0.1} max={3} step={0.1} value={rate} onChange={setRate} />
       <Slider name="Safeguard costs" min={1} max={60} value={cost} onChange={setCost} format={value => `$${value},000`} />
     </ControlGroup>
-    <Result items={[['Expected loss before', money(before)], ['Expected loss after', money(after)]]}>{benefit > 0 ? `The safeguard saves ${money(benefit)} a year more than it costs. Change the number of events a little and see whether that stays true.` : 'In money alone the safeguard costs more than it saves. A law or danger to people can still demand it.'}</Result>
+    <Result items={[['Expected loss before', money(before)], ['Expected loss after', money(after)]]}>{benefit > 0 ? `The safeguard saves ${money(benefit)} a year more than it costs. Change the number of events a little and see whether that stays true.` : benefit === 0 ? 'The safeguard saves exactly what it costs.' : 'In money alone the safeguard costs more than it saves. A law or danger to people can still demand it.'}</Result>
   </Bench>;
 }
 
@@ -226,7 +229,7 @@ export function HoldModel() {
       <Slider name="Year" min={2020} max={2028} value={year} onChange={setYear} />
       <ChipToggle label="Hold on invoice 2" checked={hold} onChange={setHold} />
     </ControlGroup>
-    <Result items={states.map((state, index) => [`Invoice ${index + 1}`, invoiceNames[state]])}>{states[1] === 'held' ? 'Invoice 2 would be gone by the schedule. The hold keeps it, and only it.' : states[1] === 'destroyed' ? year < 2027 ? 'The dispute is still open, and its evidence was destroyed.' : 'The hold has ended, so invoice 2 follows the ordinary schedule again.' : 'The ordinary schedule still keeps invoice 2. The hold makes no difference yet.'}</Result>
+    <Result items={states.map((state, index) => [`Invoice ${index + 1}`, invoiceNames[state]])}>{states[1] === 'future' ? 'Invoice 2 does not exist yet.' : states[1] === 'held' ? 'Invoice 2 would be gone by the schedule. The hold keeps it, and only it.' : states[1] === 'destroyed' ? year < 2027 ? 'The dispute is still open, and its evidence was destroyed.' : !hold ? 'Without a hold, invoice 2 was destroyed in 2024, while the dispute was open.' : 'The hold has ended, so invoice 2 follows the ordinary schedule again.' : 'The ordinary schedule still keeps invoice 2. The hold makes no difference yet.'}</Result>
   </Bench>;
 }
 

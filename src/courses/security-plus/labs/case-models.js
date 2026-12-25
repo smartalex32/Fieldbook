@@ -19,7 +19,7 @@ export function requestTrace(fault) {
 
 const answeringControl = { stolen: ['factor', 'alert'], copied: ['alert'], damaged: ['backup'] };
 
-/** The first control that answers the event, or null when nothing does. */
+/** The first control that answers the event, or null when nothing does. Only the second factor stops the attempt itself. */
 export function layerOutcome(event, controls) {
   return answeringControl[event].find(control => controls[control]) ?? null;
 }
@@ -49,7 +49,7 @@ export function patchOrder({ useReach, useExploited }) {
 
 /** 1 supports an explanation, -1 speaks against it, 0 fits either way. */
 export const actorEvidence = {
-  device: { mistake: -1, misuse: 0, outsider: 1 },
+  device: { mistake: 0, misuse: 0, outsider: 1 },
   task: { mistake: 1, misuse: 0, outsider: -1 },
   weeks: { mistake: -1, misuse: 1, outsider: 1 },
   own: { mistake: 1, misuse: -1, outsider: -1 },
@@ -117,9 +117,11 @@ export function samePairs(form) {
   return shown.flatMap((value, left) => shown.flatMap((other, right) => right > left && value === other ? [{ left, right, true: cardOrders[left][0] === cardOrders[right][0] }] : []));
 }
 
-/** Hours lost and hours down. The service fails at 09:30. Backups are made on the hour from midnight. */
+export const failureHour = 9 + 40 / 60;
+
+/** Hours lost and hours down. The service fails at 09:40, between two backups. The first backup is at midnight. */
 export function recoveryResult(everyHours, restoreHours) {
-  const failure = 9.5;
+  const failure = failureHour;
   const last = Math.floor(failure / everyHours) * everyHours;
   return { last, lost: failure - last, down: restoreHours, back: failure + restoreHours };
 }
@@ -140,10 +142,16 @@ export function firstMatch(order, packet) {
   return { index, allow: firewallRules[order[index]].allow };
 }
 
-export function retirementGaps({ copied, closed, wiped, listed }) {
+/** One step of a retirement. Records that were wiped without a copy stay lost, whatever is done afterwards. */
+export function retire(done, step, value) {
+  const next = { ...done, [step]: value };
+  return { ...next, lost: Boolean(done.lost || (next.wiped && !next.copied)) };
+}
+
+export function retirementGaps({ closed, wiped, listed, lost }) {
   return [
-    wiped && !copied && 'records',
-    !wiped && 'disk',
+    lost && 'records',
+    !wiped && !lost && 'disk',
     !closed && 'accounts',
     !listed && 'list',
   ].filter(Boolean);
@@ -160,7 +168,7 @@ export function updateRound(round) {
 }
 
 export const scoredEvents = [
-  ...[0.6, 1.3, 1.9, 2.6, 3.1, 3.9, 4.6, 6.6, 7.6].map(score => ({ score, incident: false })),
+  ...[0.6, 1.3, 1.9, 2.6, 3.1, 3.9, 5.6, 6.6, 7.6].map(score => ({ score, incident: false })),
   ...[5.2, 7.2, 8.1, 9.3].map(score => ({ score, incident: true })),
 ];
 
@@ -192,7 +200,8 @@ export function containment(minute, scope) {
 /** Seconds after 10:42:00. The firewall wrote 10:41:40, and its clock is behind by `offset` seconds. */
 export function firewallTime(offset) {
   const seconds = offset - 20;
-  return { seconds, place: seconds < 0 ? 'before' : seconds < 7 ? 'between' : 'after' };
+  const place = seconds < 0 ? 'before' : seconds === 0 ? 'withSignIn' : seconds < 7 ? 'between' : seconds === 7 ? 'withRequest' : 'after';
+  return { seconds, place };
 }
 
 export const deviceStandard = { lock: 5, update: 14 };
@@ -206,8 +215,13 @@ export function safeguardValue({ value = 200000, factor, rate, cost }) {
   const single = value * factor;
   const before = single * rate;
   const after = before * 2 / 5;
-  return { single, before, after, benefit: before - after - cost };
+  return { single, before, after, benefit: Math.round(before - after - cost) };
 }
+
+const lossScales = [30000, 100000, 600000];
+
+/** End of the dollar scale. There are only three, so that small changes of the estimate can be compared. */
+export const lossScale = amount => lossScales.find(end => amount <= end);
 
 /** One outage in a month of 30 days, counted over all hours and over the hours in the contract. */
 export function availability(start, length, contract = [8, 20]) {
@@ -226,7 +240,7 @@ export function invoiceState({ from, held }, year, hold) {
 }
 
 export const reviewUnits = ['north', 'south', 'west', 'harbour'];
-const missingReviews = new Set([14, 31, 34, 38]);
+const missingReviews = new Set([13, 22, 31, 38]);
 
 /** Forty cases, ten for each unit. Four of them were never reviewed. */
 export function drawSample(count, spread) {
@@ -235,8 +249,8 @@ export function drawSample(count, spread) {
   return { cases, found: [...cases].filter(index => missingReviews.has(index)), units: reviewUnits.filter((_, unit) => [...cases].some(index => Math.floor(index / 10) === unit)) };
 }
 
-/** Minutes until each of 45 people reported, and 12 later messages from people who had already reported. */
-export const reportMinutes = Array.from({ length: 45 }, (_, index) => Math.round(3 + index * 2 + index ** 2 / 5));
+/** Minutes until each of 45 people reported, the last one after 299, and 12 later messages from people who had already reported. */
+export const reportMinutes = Array.from({ length: 45 }, (_, index) => Math.round(index <= 12 ? 3 + index * 2 + index ** 2 / 5 : 56 + (index - 12) * 7.6));
 export const repeatMinutes = Array.from({ length: 12 }, (_, index) => reportMinutes[index * 3] + 25);
 
 export function reportRate(minutes, countRepeats) {

@@ -65,7 +65,7 @@ function ScanCoverage() {
 function AlertLine() {
   const x = score => 28 + score * 34;
   const bad = [5.2, 7.2, 8.1, 9.3];
-  const fine = [0.6, 1.3, 1.9, 2.6, 3.1, 3.9, 4.6, 6.6, 7.6];
+  const fine = [0.6, 1.3, 1.9, 2.6, 3.1, 3.9, 5.6, 6.6, 7.6];
   return <>
     <rect x={x(6)} y="22" width={x(10) - x(6)} height="86" fill={tone.limit} fillOpacity=".1" /><Note x={x(8)} y={16} tone={tone.limit}>raises an alert</Note><path d={`M${x(6)} 22V108`} stroke={tone.limit} strokeWidth="2.6" />
     {bad.map(score => <circle key={score} cx={x(score)} cy="48" r="8" fill={tone.bad} />)}{fine.map(score => <circle key={score} cx={x(score)} cy="86" r="8" fill={tone.good} fillOpacity=".45" stroke={tone.good} strokeWidth="1.6" />)}
@@ -84,7 +84,7 @@ function FlowOrPackets() {
 function QuietSource() {
   const x = hour => 88 + hour * 23.8;
   return <>
-    {['portal', 'firewall', 'payroll'].map((name, row) => { const y = 24 + row * 36; const gap = row === 1; return <g key={name}><Note x={8} y={y + 5} anchor="start" tone={c.ink}>{name}</Note><path d={`M${x(0)} ${y}H${x(12)}`} stroke={c.axis} strokeWidth="1.4" />{Array.from({ length: 24 }, (_, index) => index / 2 + 0.25).filter(hour => !(gap && hour > 5)).map(hour => <path key={hour} d={`M${x(hour)} ${y - 8}V${y + 8}`} stroke={tone.sealed} strokeWidth="3" />)}{gap && <><rect x={x(5)} y={y - 11} width={x(12) - x(5)} height="22" fill={tone.bad} fillOpacity=".12" stroke={tone.bad} strokeDasharray="5 4" strokeWidth="1.8" /><Note x={x(8.5)} y={y + 5} tone={tone.bad}>no messages at all</Note></>}</g>; })}
+    {['portal', 'firewall', 'payroll'].map((name, row) => { const y = 24 + row * 36; const gap = row === 1; return <g key={name}><Note x={8} y={y + 5} anchor="start" tone={c.ink}>{name}</Note><path d={`M${x(0)} ${y}H${x(gap ? 5 : 12)}`} stroke={c.axis} strokeWidth="1.4" />{Array.from({ length: 24 }, (_, index) => index / 2 + 0.25).filter(hour => !(gap && hour > 5)).map(hour => <path key={hour} d={`M${x(hour)} ${y - 8}V${y + 8}`} stroke={tone.sealed} strokeWidth="3" />)}{gap && <><rect x={x(5)} y={y - 11} width={x(12) - x(5)} height="22" fill={tone.bad} fillOpacity=".12" stroke={tone.bad} strokeDasharray="5 4" strokeWidth="1.8" /><Note x={x(8.5)} y={y + 5} tone={tone.bad}>no messages at all</Note></>}</g>; })}
     {[0, 6, 12].map(hour => <Note key={hour} x={x(hour)} y={134} mono>{String(hour).padStart(2, '0')}:00</Note>)}
   </>;
 }

@@ -15,12 +15,10 @@ function HundredPoints() {
 }
 
 function TwoLogs() {
-  const x = second => 40 + (second - 10) * 28;
-  const axis = y => <path d={`M30 ${y}H370`} stroke={c.axis} strokeWidth="1.8" />;
   return <>
-    <Head y={18}>As written</Head>{axis(48)}<circle cx={x(12)} cy="48" r="7" fill={tone.sealed} /><Note x={x(12)} y={36} mono tone={c.ink}>A 09:58:12Z</Note><circle cx={x(20)} cy="48" r="7" fill={tone.open} /><Note x={x(20) - 6} y={74} mono tone={c.ink}>B 04:58:20-05:00</Note><Rule y={88} />
-    <Head y={108}>Both in UTC</Head>{axis(142)}<circle cx={x(12)} cy="142" r="7" fill={tone.sealed} /><Note x={x(12)} y={130} mono tone={c.ink}>A 09:58:12</Note><circle cx={x(20)} cy="142" r="7" fill={tone.open} /><Note x={x(20)} y={130} mono tone={c.ink}>B 09:58:20</Note>
-    <Brace x1={x(12)} x2={x(20)} y={154} tone={tone.good} /><Note x={x(16)} y={180} tone={tone.good}>8 seconds</Note>
+    <Head y={18}>As written</Head><path d="M20 56H140M152 56H380M137 63L143 49M149 63L155 49" stroke={c.axis} strokeWidth="1.8" fill="none" /><circle cx="68" cy="56" r="7" fill={tone.open} /><Note x={68} y={42} mono tone={c.ink}>B 04:58:20-05:00</Note><circle cx="224" cy="56" r="7" fill={tone.sealed} /><Note x={224} y={42} mono tone={c.ink}>A 09:58:12Z</Note><Note x={146} y={82}>about 5 hours</Note>
+    <path d="M68 65V96H340V126" fill="none" stroke={tone.open} strokeWidth="2.2" /><Arrow x1={340} y1={124} x2={340} y2={140} color={tone.open} /><Note x={250} y={88} tone={tone.open}>+5 h</Note>
+    <Head y={124}>Both in UTC</Head><path d="M20 150H380" stroke={c.axis} strokeWidth="1.8" /><circle cx="224" cy="150" r="7" fill={tone.sealed} /><Note x={224} y={178} mono tone={c.ink}>A 09:58:12</Note><circle cx="340" cy="150" r="7" fill={tone.open} /><Note x={340} y={178} mono tone={c.ink}>B 09:58:20</Note><Note x={282} y={140} tone={tone.good}>8 seconds</Note>
   </>;
 }
 

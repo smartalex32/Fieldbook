@@ -11,7 +11,7 @@ export const orientation = {
   concepts: [
     {
       title: 'What the certification measures',
-      text: 'Security+ V8 tests how somebody at the start of a security career thinks. It asks you to choose controls, which are measures that reduce risk, to read evidence, and to manage an organisation’s risks.\n\nStart each question with what would make a service safe enough and still usable. Take a customer portal. The right answer depends on the task. You may have to prove who a user is, or limit what that user may do. You may have to keep evidence after an incident, or decide how long the portal may be out of service.',
+      text: 'As of December 2026 two versions of the exam are on offer. This course follows SY0-801, which started on 17 November 2026. The older SY0-701 retires on 11 June 2027 in English, and on 13 August 2027 in Japanese, Portuguese, Spanish and Thai. Check the code on your booking before you study.\n\nSecurity+ V8 tests how somebody at the start of a security career thinks. It asks you to choose controls, which are measures that reduce risk, to read evidence, and to manage an organisation’s risks.\n\nStart each question with what would make a service safe enough and still usable. Take a customer portal. The right answer depends on the task. You may have to prove who a user is, or limit what that user may do. You may have to keep evidence after an incident, or decide how long the portal may be out of service.',
     },
     {
       title: 'Check your preparation before objective 1.1',

@@ -4,7 +4,7 @@ import { cases } from '../src/courses/security-plus/content/cases.js';
 import { caseModelNote, casePrompts } from '../src/courses/security-plus/content/case-prompts.js';
 import { examDomains } from '../src/courses/security-plus/content/exam.js';
 import {
-  accessDecision, accountsMade, affectedAt, alertCounts, assistantOutcome, availability, chainChecks, containment, deviceChecks, drawSample, firewallTime, firstMatch, invoiceState, isYours, joinExport, keptInvoices, latestDecision, layerOutcome, patchOrder, recoveryResult, reportRate, requestTrace, retirementGaps, rightsAfter, safeguardValue, samePairs, signInRules, studyPlan, twoPayments, updateRound, weighActors,
+  accessDecision, accountsMade, affectedAt, alertCounts, assistantOutcome, availability, chainChecks, containment, deviceChecks, drawSample, firewallTime, firstMatch, invoiceState, isYours, joinExport, keptInvoices, latestDecision, layerOutcome, lossScale, patchOrder, recoveryResult, reportMinutes, reportRate, requestTrace, retire, retirementGaps, rightsAfter, safeguardValue, samePairs, signInRules, studyPlan, twoPayments, updateRound, weighActors,
 } from '../src/courses/security-plus/labs/case-models.js';
 
 test('every case has one prompt for its model', () => {
@@ -42,6 +42,8 @@ test('reach and known use change the order of repair', () => {
   assert.deepEqual(patchOrder({ useExploited: true }), ['payroll', 'portal', 'training']);
   assert.equal(patchOrder({ useReach: true, useExploited: true })[0], 'portal');
   assert.deepEqual(weighActors(['task', 'own']).filter(item => !item.against).map(item => item.actor), ['mistake']);
+  const left = found => weighActors(found).filter(item => !item.against).length;
+  assert.deepEqual([left(['device']), left(['device', 'weeks'])], [3, 2]);
 });
 
 test('two payments overdraw the balance only while the second check is early', () => {
@@ -80,10 +82,13 @@ test('masked numbers join different cards, tokens and hashes do not', () => {
 });
 
 test('lost data depends on the backups and lost time on the restore', () => {
-  assert.equal(recoveryResult(4, 3).lost, 1.5);
-  assert.equal(recoveryResult(1, 3).lost, 0.5);
+  assert.equal(recoveryResult(4, 3).lost.toFixed(3), '1.667');
+  assert.equal(recoveryResult(1, 3).lost.toFixed(3), '0.667');
   assert.equal(recoveryResult(1, 5).down, 5);
-  assert.equal(recoveryResult(0.25, 3).lost, 0);
+  for (const every of [0.25, 1, 4, 24]) {
+    const { lost } = recoveryResult(every, 3);
+    assert.ok(lost > 0 && lost <= every, `every ${every} h`);
+  }
 });
 
 test('the first firewall rule that fits decides', () => {
@@ -99,7 +104,11 @@ test('the first firewall rule that fits decides', () => {
 
 test('asset, update and access work leaves the gaps that the drawings show', () => {
   assert.deepEqual(retirementGaps({ copied: true, closed: true, wiped: true, listed: true }), []);
-  assert.deepEqual(retirementGaps({ copied: false, closed: true, wiped: true, listed: true }), ['records']);
+  assert.deepEqual(retirementGaps({ closed: true, wiped: true, listed: true, lost: true }), ['records']);
+  let work = retire({}, 'wiped', true);
+  for (const [step, value] of [['copied', true], ['wiped', false], ['closed', true], ['listed', true], ['wiped', true]]) work = retire(work, step, value);
+  assert.deepEqual(retirementGaps(work), ['records'], 'a late copy brings nothing back');
+  assert.equal(retire(retire({}, 'copied', true), 'wiped', true).lost, false);
   const first = updateRound(1);
   assert.equal(first.filter(server => server.installed).length, 7);
   assert.equal(first.filter(server => server.fixed).length, 6);
@@ -111,7 +120,8 @@ test('asset, update and access work leaves the gaps that the drawings show', () 
 
 test('a lower limit finds more incidents and more harmless events', () => {
   assert.deepEqual(alertCounts(6), { tp: 3, fp: 2, fn: 1, precision: 0.6, recall: 0.75 });
-  assert.equal(alertCounts(5).fn, 0);
+  assert.deepEqual([alertCounts(5).fn, alertCounts(5).fp], [0, 3]);
+  assert.ok(alertCounts(5).precision < alertCounts(6).precision);
   assert.equal(alertCounts(8).precision, 1);
   assert.equal(alertCounts(10).precision, null);
 });
@@ -120,7 +130,7 @@ test('the spread doubles every ten minutes and a wrong clock changes the order',
   assert.deepEqual([0, 9, 10, 20, 40, 50].map(affectedAt), [1, 1, 2, 4, 16, 16]);
   assert.equal(containment(20, 'affected').working, 12);
   assert.equal(containment(20, 'all').working, 0);
-  assert.deepEqual([0, 20, 26, 27].map(offset => firewallTime(offset).place), ['before', 'between', 'between', 'after']);
+  assert.deepEqual([0, 20, 23, 26, 27, 30].map(offset => firewallTime(offset).place), ['before', 'withSignIn', 'between', 'between', 'withRequest', 'after']);
 });
 
 test('governance examples give the numbers in their prompts', () => {
@@ -128,6 +138,9 @@ test('governance examples give the numbers in their prompts', () => {
   const saving = safeguardValue({ factor: 0.25, rate: 0.5, cost: 12000 });
   assert.deepEqual([saving.single, saving.before, saving.after, saving.benefit], [50000, 25000, 10000, 3000]);
   assert.ok(safeguardValue({ factor: 0.25, rate: 0.3, cost: 12000 }).benefit < 0);
+  assert.equal(safeguardValue({ factor: 0.25, rate: 0.4, cost: 12000 }).benefit, 0);
+  assert.deepEqual([0.5, 0.4, 0.3].map(rate => lossScale(200000 * 0.25 * rate)), [30000, 30000, 30000]);
+  assert.equal(lossScale(200000 * 3), 600000);
   assert.equal(availability(18, 6).counted, 2);
   assert.equal(availability(1, 6).supplier, 1);
   assert.ok(availability(10, 6).supplier < availability(10, 6).user);
@@ -137,8 +150,11 @@ test('governance examples give the numbers in their prompts', () => {
 test('samples, reports and joins say only what their records allow', () => {
   assert.deepEqual(drawSample(8, false).units, ['north']);
   assert.equal(drawSample(8, true).units.length, 4);
-  assert.equal(drawSample(40, true).found.length, 4);
+  const allFound = spread => Array.from({ length: 41 }, (_, count) => count).find(count => drawSample(count, spread).found.length === 4);
+  assert.deepEqual([allFound(true), allFound(false)], [26, 39]);
+  assert.deepEqual([drawSample(8, false).found.length, drawSample(8, true).found.length], [0, 2]);
   assert.equal(reportRate(480, false).rate, 0.25);
+  assert.equal(reportMinutes.at(-1), 299);
   assert.equal(reportRate(480, true).reports, 57);
   assert.equal(reportRate(60, true).repeats, 3);
   assert.deepEqual(['time', 'address', 'session'].map(field => joinExport(field).length), [3, 2, 1]);

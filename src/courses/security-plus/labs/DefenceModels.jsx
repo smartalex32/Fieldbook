@@ -3,7 +3,7 @@ import {
   Arrow, Bench, c, Cell, ChipToggle, ControlGroup, Cross, Device, Disc, Drawing, Envelope, Intruder, Label, Note, Page, Person, plural, PlotStage, Result, Segmented, Select, Slider, tone, Verdict,
 } from '../../../components/lab/SecurityBench.jsx';
 import {
-  accessDecision, assistantOutcome, cardView, isYours, layers, patchOrder, recoveryResult, samePairs, signInRules, failedSignIns, twoPayments, weakSystems, weighActors,
+  accessDecision, assistantOutcome, cardView, isYours, layers, patchOrder, recoveryResult, samePairs, signInRules, failedSignIns, failureHour, twoPayments, weakSystems, weighActors,
 } from './case-models.js';
 
 const systemNames = { training: 'Training host', payroll: 'Payroll', portal: 'Portal' };
@@ -42,7 +42,7 @@ export function ActorModel() {
     <ControlGroup title="What was found">
       {Object.entries(evidenceNames).map(([id, name]) => <ChipToggle key={id} label={name} checked={found.includes(id)} onChange={on => setFound(current => on ? [...current, id] : current.filter(item => item !== id))} />)}
     </ControlGroup>
-    <Result>{!found.length ? 'Without findings all three explanations are equally possible.' : best.length ? `Still possible: ${best.map(({ actor }) => actorNames[actor].toLowerCase()).join(' and ')}. Look next for something that would separate them or prove you wrong.` : 'Every explanation has something against it. Check whether the findings belong to the same event.'}</Result>
+    <Result>{!found.length ? 'Without findings all three explanations are equally possible.' : best.length ? `Still possible: ${best.map(({ actor }) => actorNames[actor].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Look next for something that would ${best.length > 1 ? 'separate them or ' : ''}prove you wrong.` : 'Every explanation has something against it. Check whether the findings belong to the same event.'}</Result>
   </Bench>;
 }
 
@@ -100,7 +100,7 @@ export function SignInModel() {
   const noticed = locks > 0 || manyAccounts;
   const attack = pattern !== 'forgotten';
   return <Bench caption="Each red square is one failed sign-in. The amber line is the limit for one account.">
-    <PlotStage formula={`limit: ${limit} for one account`} status={manyAccounts ? 'alert: many accounts' : locks ? `${plural(locks, 'account')} locked` : 'nothing noticed'} tone={noticed === attack ? 'success' : 'danger'}>
+    <PlotStage formula={`limit: ${limit} for one account`} status={manyAccounts ? locks ? `alert, and ${plural(locks, 'account')} locked` : 'alert: many accounts' : locks ? `${plural(locks, 'account')} locked` : 'nothing noticed'} tone={noticed === attack ? 'success' : 'danger'}>
       <Drawing height={212} maxWidth={480} label={`${patternNames[pattern]}: ${failedSignIns[pattern].join(', ')} failures. ${plural(locks, 'account')} locked. ${manyAccounts ? 'The rule for many accounts raises an alert.' : ''}`}>
         {width => { const step = (width - 84) / 12; return <>
           {failedSignIns[pattern].map((count, row) => <g key={row}><Note x={8} y={27 + row * 22} anchor="start" tone={locked[row] ? tone.bad : c.ink}>user {row + 1}</Note>{Array.from({ length: 12 }, (_, index) => <rect key={index} x={58 + index * step} y={14 + row * 22} width={step - 3} height="17" rx="2" fill={index < count ? tone.bad : tone.idle} fillOpacity={index < count ? 0.7 : 0.06} stroke={index < count ? tone.bad : tone.idle} strokeOpacity={index < count ? 1 : 0.5} />)}{locked[row] && <Cross x={width - 14} y={22 + row * 22} size={5} />}</g>)}
@@ -113,7 +113,7 @@ export function SignInModel() {
       <Slider name="Lock after" min={2} max={12} value={limit} onChange={setLimit} format={value => value + ' failures'} />
       <ChipToggle label="Also count accounts for one source" checked={countAccounts} onChange={setCountAccounts} />
     </ControlGroup>
-    <Result>{pattern === 'forgotten' ? locks ? 'A person who has forgotten the password is locked out. The limit is too strict for that.' : 'The person can try again. No rule is disturbed.' : pattern === 'spraying' ? manyAccounts ? 'No single account looks strange, but one source has tried eight of them.' : locks ? 'Every account is locked, and nobody can work. The attack is noticed, at a high price.' : 'Two failures for each account look harmless. Count the accounts as well.' : locks ? 'Twelve failures on one account pass the limit, and it is locked.' : 'Nothing is locked.'}</Result>
+    <Result>{pattern === 'forgotten' ? locks ? 'A person who has forgotten the password is locked out. The limit is too strict for that.' : 'The person can try again. No rule is disturbed.' : pattern === 'spraying' ? manyAccounts ? locks ? 'The count of accounts raises an alert, but the strict limit has also locked all eight users. Set the limit back to 5.' : 'No single account looks strange, but one source has tried eight of them.' : locks ? 'Every account is locked, and nobody can work. The attack is noticed, at a high price.' : 'Two failures for each account look harmless. Count the accounts as well.' : locks ? 'Twelve failures on one account pass the limit, and it is locked.' : 'Nothing is locked.'}</Result>
   </Bench>;
 }
 
@@ -176,18 +176,22 @@ const decisionText = {
   refused: ['Refused', 'The device is fine, but this person’s work does not need the payroll.'],
 };
 
+const refusedOld = 'This person’s work does not need the payroll. The laptop also lacks an update, but updating it would not open the payroll.';
+
 export function AccessModel() {
   const [person, setPerson] = useState('payroll');
   const [device, setDevice] = useState('managed');
   const [place, setPlace] = useState('home');
   const decision = accessDecision(person, device);
-  const facts = [['person', person === 'payroll'], ['device', device !== 'private'], ['updates', device === 'managed']];
+  const reason = decision === 'refused' && device === 'outdated' ? refusedOld : decisionText[decision][1];
+  // Nobody can say anything about the updates of a laptop that the organisation does not know.
+  const facts = [['person', person === 'payroll'], ['device', device !== 'private'], ['updates', device === 'private' ? null : device === 'managed']];
   return <Bench caption="The place is drawn, but it is not one of the checks.">
     <PlotStage formula={`from: ${place === 'home' ? 'home' : 'the office network'}`} status={decisionText[decision][0]} tone={decision === 'open' ? 'success' : decision === 'refused' ? 'danger' : 'signal'}>
-      <Drawing height={174} maxWidth={560} label={decisionText[decision].join('. ')}>
+      <Drawing height={174} maxWidth={560} label={`${decisionText[decision][0]}. ${reason}`}>
         {width => { const mid = (width - 8) / 2; return <>
           <rect x="4" y="10" width="74" height="142" rx="6" fill={place === 'office' ? tone.sealed : c.plot} fillOpacity={place === 'office' ? 0.1 : 1} stroke={tone.idle} strokeDasharray={place === 'office' ? undefined : '5 4'} strokeWidth="1.8" /><Person x={41} y={46} tone={tone.open} label={person === 'payroll' ? 'payroll' : 'help desk'} /><Device kind="laptop" x={41} y={106} tone={device === 'managed' ? tone.good : device === 'outdated' ? tone.limit : tone.bad} /><Note x={41} y={143}>{place}</Note>
-          <Arrow x1={82} y1={80} x2={mid - 16} y2={80} color={tone.open} />{facts.map(([name, ok], index) => <g key={name}><Verdict x={mid} y={38 + index * 42} ok={ok} r={10} /><Note x={mid} y={63 + index * 42} tone={c.ink}>{name}</Note></g>)}
+          <Arrow x1={82} y1={80} x2={mid - 16} y2={80} color={tone.open} />{facts.map(([name, ok], index) => <g key={name}>{ok === null ? <Disc x={mid} y={38 + index * 42} r={10} tone={tone.idle}>?</Disc> : <Verdict x={mid} y={38 + index * 42} ok={ok} r={10} />}<Note x={mid} y={63 + index * 42} tone={c.ink}>{name}</Note></g>)}
           <Arrow x1={mid + 16} y1={80} x2={width - 92} y2={80} color={decision === 'open' ? tone.good : decision === 'refused' ? tone.bad : tone.limit} dashed={decision === 'refused' ? '5 4' : undefined} /><Cell x={width - 86} y={56} w={78} h={48} tone={decision === 'open' ? tone.good : decision === 'refused' ? tone.bad : tone.limit} strong>{{ open: 'payroll', update: 'update', register: 'register', refused: 'closed' }[decision]}</Cell>
         </>; }}
       </Drawing>
@@ -197,7 +201,7 @@ export function AccessModel() {
       <Segmented label="Laptop" value={device} onChange={setDevice} options={[['managed', 'Known, up to date'], ['outdated', 'Known, old'], ['private', 'Private']]} />
       <Segmented label="Place" value={place} onChange={setPlace} options={[['home', 'Home'], ['office', 'Office']]} />
     </ControlGroup>
-    <Result>{decisionText[decision][1]} {place === 'office' ? 'Being in the office changes nothing.' : ''}</Result>
+    <Result>{reason} {place === 'office' ? 'Being in the office changes nothing.' : ''}</Result>
   </Bench>;
 }
 
@@ -227,7 +231,7 @@ export function ViewsModel() {
   </Bench>;
 }
 
-const hourText = value => value < 1 ? `${Math.round(value * 60)} min` : `${Number(value.toFixed(2))} h`;
+const hourText = value => { const minutes = Math.round(value * 60); return [minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 > 0 && `${minutes % 60} min`].filter(Boolean).join(' '); };
 const intervals = [['0.25', 'Every 15 minutes'], ['1', 'Every hour'], ['4', 'Every 4 hours'], ['24', 'Once a day']];
 
 export function BackupModel() {
@@ -236,13 +240,13 @@ export function BackupModel() {
   const { last, lost, back } = recoveryResult(Number(every), restore);
   const lossOk = lost <= 1;
   const timeOk = restore <= 4;
-  return <Bench caption="Goals: lose at most 1 hour of data (RPO) and be back within 4 hours (RTO). The failure is at 09:30.">
-    <PlotStage formula="failure at 09:30" status={lossOk && timeOk ? 'both goals met' : [!lossOk && 'RPO', !timeOk && 'RTO'].filter(Boolean).join(' and ') + ' missed'} tone={lossOk && timeOk ? 'success' : 'danger'}>
+  return <Bench caption="Goals: lose at most 1 hour of data (RPO) and be back within 4 hours (RTO). The failure is at 09:40.">
+    <PlotStage formula="failure at 09:40" status={lossOk && timeOk ? 'both goals met' : [!lossOk && 'RPO', !timeOk && 'RTO'].filter(Boolean).join(' and ') + ' missed'} tone={lossOk && timeOk ? 'success' : 'danger'}>
       <Drawing height={166} maxWidth={640} label={`The last backup is ${hourText(lost)} old. The service is back after ${restore} hours.`}>
-        {width => { const x = hour => 12 + hour / 17 * (width - 24); const backups = Array.from({ length: Math.floor(9.5 / Number(every)) + 1 }, (_, index) => index * Number(every)); return <>
-          <rect x={x(last)} y="42" width={Math.max(2, x(9.5) - x(last))} height="34" fill={tone.bad} fillOpacity=".3" stroke={tone.bad} strokeWidth="1.8" /><rect x={x(9.5)} y="42" width={x(back) - x(9.5)} height="34" fill={tone.limit} fillOpacity=".3" stroke={tone.limit} strokeWidth="1.8" />
-          {backups.map(hour => <path key={hour} d={`M${x(hour)} 82V96`} stroke={hour === last ? tone.good : tone.sealed} strokeWidth={hour === last ? 5 : 2} />)}<path d={`M${x(9.5)} 28V100`} stroke={c.ink} strokeWidth="2.4" />
-          <Note x={x(9.5) - 8} y={22} anchor="end" tone={tone.bad}>lost: {hourText(lost)}</Note><Note x={x(9.5) + 8} y={22} anchor="start" tone={tone.limit}>down: {restore} h</Note><path d={`M${x(0)} 104H${x(17)}`} stroke={c.axis} strokeWidth="1.8" />{[0, 4, 8, 12, 16].map(hour => <Note key={hour} x={x(hour)} y={124} anchor={hour ? 'middle' : 'start'} mono>{hour}</Note>)}<Note x={8} y={152} anchor="start" tone={tone.sealed}>small strokes: backups</Note>
+        {width => { const x = hour => 12 + hour / 17 * (width - 24); const backups = Array.from({ length: Math.floor(failureHour / Number(every)) + 1 }, (_, index) => index * Number(every)); return <>
+          <rect x={x(last)} y="42" width={Math.max(2, x(failureHour) - x(last))} height="34" fill={tone.bad} fillOpacity=".3" stroke={tone.bad} strokeWidth="1.8" /><rect x={x(failureHour)} y="42" width={x(back) - x(failureHour)} height="34" fill={tone.limit} fillOpacity=".3" stroke={tone.limit} strokeWidth="1.8" />
+          {backups.map(hour => <path key={hour} d={`M${x(hour)} 82V96`} stroke={hour === last ? tone.good : tone.sealed} strokeWidth={hour === last ? 5 : 2} />)}<path d={`M${x(failureHour)} 28V100`} stroke={c.ink} strokeWidth="2.4" />
+          <Note x={x(failureHour) - 8} y={22} anchor="end" tone={tone.bad}>lost: {hourText(lost)}</Note><Note x={x(failureHour) + 8} y={22} anchor="start" tone={tone.limit}>down: {restore} h</Note><path d={`M${x(0)} 104H${x(17)}`} stroke={c.axis} strokeWidth="1.8" />{[0, 4, 8, 12, 16].map(hour => <Note key={hour} x={x(hour)} y={124} anchor={hour ? 'middle' : 'start'} mono>{hour}</Note>)}<Note x={8} y={152} anchor="start" tone={tone.sealed}>small strokes: backups</Note>
         </>; }}
       </Drawing>
     </PlotStage>
@@ -250,6 +254,6 @@ export function BackupModel() {
       <Select name="Backups" value={every} onChange={setEvery} options={intervals} />
       <Slider name="Restoring takes" min={0.5} max={7} step={0.5} value={restore} onChange={setRestore} format={value => value + ' h'} />
     </ControlGroup>
-    <Result items={[['Data lost', hourText(lost)], ['Time down', `${restore} h`]]}>{lossOk && timeOk ? 'Both goals are met for this failure. Test it again with a real restore.' : !lossOk && !timeOk ? 'The backups are too far apart, and restoring takes too long. These need two different repairs.' : lossOk ? 'The data is fresh enough. Only a faster way to restore would help now.' : 'Restoring is fast enough. Only more frequent backups would help now.'}</Result>
+    <Result items={[['Data lost', hourText(lost)], ['Lost at worst', hourText(Number(every))], ['Time down', `${restore} h`]]}>{lossOk && timeOk ? 'Both goals are met for this failure. Test it again with a real restore.' : !lossOk && !timeOk ? 'The backups are too far apart, and restoring takes too long. These need two different repairs.' : lossOk ? 'The data is fresh enough. Only a faster way to restore would help now.' : 'Restoring is fast enough. Only more frequent backups would help now.'}</Result>
   </Bench>;
 }
