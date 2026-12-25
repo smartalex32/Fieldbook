@@ -54,7 +54,7 @@ export function crcRemainder(word, generator = [1, 0, 1, 1]) {
 export const crcEncode = data => [...data, ...crcRemainder([...data, 0, 0, 0])];
 
 /** One step of the course encoder. It remembers one bit and emits two. */
-export const trellisOutput = (state, input) => [input, input ^ state];
+const trellisOutput = (state, input) => [input, input ^ state];
 
 export function convolve(data) {
   let state = 0;

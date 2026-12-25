@@ -7,10 +7,10 @@ const jitter = [0.42, -0.91, 0.18, 1.07, -0.35, 0.77, -1.21, 0.26, -0.58, 0.94, 
 /** Received samples: silence, the known pattern, then silence. An echo arrives two samples late. */
 export function receivedTrace({ noise = 0, echo = 0 }) {
   const sent = k => preamble[k - preambleStart] ?? 0;
-  return jitter.map((value, k) => sent(k) + echo * sent(k - 2) + noise * value);
+  return jitter.map((value, k) => sent(k) + echo * sent(k - 2) - noise * value);
 }
 
-export const dotAt = (trace, start, reference = preamble) => reference.reduce((sum, value, k) => sum + value * trace[start + k], 0);
+const dotAt = (trace, start, reference = preamble) => reference.reduce((sum, value, k) => sum + value * trace[start + k], 0);
 
 /** Score of the known pattern at every start position that fits. */
 export function matchScores(trace, reference = preamble) {
