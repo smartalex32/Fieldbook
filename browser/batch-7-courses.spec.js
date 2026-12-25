@@ -104,7 +104,7 @@ test.describe('touch targets', () => {
   test('lab checkboxes can be toggled from their full labels', async ({ page }) => {
     for (const [id, labId, name] of [
       ['electrical-engineering-fundamentals', 'divider', 'Connect load'],
-      ['software-performance-engineering', 'queue', 'Every fifth arrival needs 15 ms of service'],
+      ['software-performance-engineering', 'queue', 'Every fifth job needs 15 ms'],
       ['software-performance-engineering', 'cache', 'Invalidate on write'],
     ]) {
       const course = catalog.coursesById.get(id);

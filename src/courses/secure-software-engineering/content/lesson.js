@@ -3,7 +3,7 @@ export function lesson({
 }) {
   const [prompt, choices, correct, explanation] = check;
   return {
-    illustration: false,
+    illustration: Boolean(fields.figureAfter || fields.conceptFigures),
     ...fields,
     minutes: 14,
     markdown: true,

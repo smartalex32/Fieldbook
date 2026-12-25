@@ -26,15 +26,15 @@ const emptyGlossary = makeGlossary([]);
 
 function DefinitionTooltip({ id, active, close }) {
   const tooltip = useRef(null);
-  const { trigger, entry, keyboard } = active;
+  const { trigger, entry } = active;
 
   useLayoutEffect(() => {
     const popup = tooltip.current;
     const viewport = window.visualViewport;
     const intentEvents = ['keydown', 'pointerdown', 'touchmove', 'wheel'];
-    let keepTriggerVisible = keyboard;
+    let keepTriggerVisible = true;
 
-    function stopTrackingFocus() {
+    function stopKeepingTriggerVisible() {
       keepTriggerVisible = false;
     }
 
@@ -63,8 +63,8 @@ function DefinitionTooltip({ id, active, close }) {
         || anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
     }
     function positionAfterLayout() {
-      // Lazy lesson content can move the focused term as its definition opens.
-      if (keepTriggerVisible && document.activeElement === trigger) {
+      // Drawings and labs that finish loading can push the term away from the reader.
+      if (keepTriggerVisible) {
         trigger.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }
       position();
@@ -77,16 +77,16 @@ function DefinitionTooltip({ id, active, close }) {
     window.addEventListener('scroll', position, true);
     viewport?.addEventListener('resize', position);
     viewport?.addEventListener('scroll', position);
-    for (const event of intentEvents) window.addEventListener(event, stopTrackingFocus, { passive: true, capture: true });
+    for (const event of intentEvents) window.addEventListener(event, stopKeepingTriggerVisible, { passive: true, capture: true });
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
       viewport?.removeEventListener('resize', position);
       viewport?.removeEventListener('scroll', position);
-      for (const event of intentEvents) window.removeEventListener(event, stopTrackingFocus, true);
+      for (const event of intentEvents) window.removeEventListener(event, stopKeepingTriggerVisible, true);
     };
-  }, [trigger, keyboard]);
+  }, [trigger]);
 
   useEffect(() => {
     function dismissOutside(event) {
@@ -155,7 +155,7 @@ export function useDefinitionTrigger() {
   function toggle(event, entry) {
     event.preventDefault();
     event.stopPropagation();
-    context.setActive(expanded ? null : { id, trigger: event.currentTarget, entry, keyboard: event.detail === 0 });
+    context.setActive(expanded ? null : { id, trigger: event.currentTarget, entry });
   }
   return {
     available: Boolean(context),

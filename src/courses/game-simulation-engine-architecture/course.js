@@ -9,20 +9,33 @@ import { glossary, reference } from './content/reference.js';
 import { presentation } from './content/rendering.js';
 import { terrain } from './content/terrain.js';
 
-const engineLabs = () => import('./labs/EngineLabs.jsx');
-const worldLabs = () => import('./labs/WorldLabs.jsx');
 const lab = (title, load, component) => ({
   title, Component: lazy(async () => ({ default: (await load())[component] })),
 });
+const timeLabs = () => import('./labs/TimeLabs.jsx');
+const worldLabs = () => import('./labs/WorldLabs.jsx');
+const motionLabs = () => import('./labs/MotionLabs.jsx');
+const viewLabs = () => import('./labs/ViewLabs.jsx');
+const linkLabs = () => import('./labs/LinkLabs.jsx');
+const costLabs = () => import('./labs/CostLabs.jsx');
 
 const labs = {
-  timing: lab('Carry time between frames', engineLabs, 'TimingLab'),
-  storage: lab('Compare component storage', engineLabs, 'StorageLab'),
-  collision: lab('Compare integration and collision tests', engineLabs, 'CollisionLab'),
+  timing: lab('Carry time between frames', timeLabs, 'TimingLab'),
+  queue: lab('Sort orders for one tick', timeLabs, 'QueueLab'),
+  storage: lab('Compare component storage', worldLabs, 'StorageLab'),
+  scene: lab('Hang a lantern on a worker', worldLabs, 'SceneLab'),
+  collision: lab('Compare integration and collision tests', motionLabs, 'CollisionLab'),
+  contact: lab('Roll a cart into a wall', motionLabs, 'ContactLab'),
+  camera: lab('Look at a world through a camera', viewLabs, 'CameraLab'),
+  visible: lab('Draw only the reeds in view', viewLabs, 'VisibleLab'),
+  pose: lab('Blend a walk and place a foot', motionLabs, 'PoseLab'),
   generation: lab('Generate a walkable habitat', worldLabs, 'GenerationLab'),
   route: lab('Find a route on a hex map', worldLabs, 'RouteLab'),
-  network: lab('View a delayed colony copy', engineLabs, 'NetworkLab'),
-  budgets: lab('Estimate frame and memory budgets', engineLabs, 'BudgetLab'),
+  network: lab('View a delayed colony copy', linkLabs, 'NetworkLab'),
+  budgets: lab('Estimate frame times', costLabs, 'BudgetLab'),
+  buckets: lab('Find neighbours with a grid', costLabs, 'BucketLab'),
+  streaming: lab('Stream a map within a memory limit', costLabs, 'StreamingLab'),
+  startup: lab('Start and stop an engine', linkLabs, 'StartupLab'),
   colony: { title: 'Run the Reedbank colony', Component: lazy(() => import('./labs/ColonyLab.jsx')) },
 };
 

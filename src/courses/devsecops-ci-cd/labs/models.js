@@ -6,16 +6,21 @@ const jobs = [
   { id: 'Package', minutes: 3, stage: 2, after: ['Style', 'Unit', 'Integration'] },
 ];
 
+/** Jobs that must finish before `id` can start. */
+export function jobsBefore(mode, id) {
+  const job = jobs.find(item => item.id === id);
+  return mode === 'stages' ? jobs.filter(prior => prior.stage < job.stage).map(prior => prior.id) : job.after;
+}
+
 // Jobs are in dependency order. Each occupies one identical slot for its full
-// duration. At a shared start time, ready jobs are dispatched in listed order.
-export function schedulePipeline(mode, slots) {
+// duration. At a shared start time, ready jobs are dispatched in listed order,
+// except that a job named in `first` goes before the others.
+export function schedulePipeline(mode, slots, first) {
   if (!['stages', 'dag'].includes(mode) || !Number.isInteger(slots) || slots < 1) {
     throw new RangeError('Choose a scheduling mode and at least one runner slot.');
   }
-  const prerequisites = new Map(jobs.map(job => [
-    job.id,
-    mode === 'stages' ? jobs.filter(prior => prior.stage < job.stage).map(prior => prior.id) : job.after,
-  ]));
+  const prerequisites = new Map(jobs.map(job => [job.id, jobsBefore(mode, job.id)]));
+  const dispatchOrder = [...jobs].sort((a, b) => Number(b.id === first) - Number(a.id === first));
   const earliestFinish = new Map();
   for (const job of jobs) {
     const parents = prerequisites.get(job.id);
@@ -27,7 +32,7 @@ export function schedulePipeline(mode, slots) {
   let active = [];
   let time = 0;
   while (completed.size < jobs.length) {
-    for (const job of jobs) {
+    for (const job of dispatchOrder) {
       if (active.length === slots) break;
       if (!scheduled.has(job.id) && prerequisites.get(job.id).every(id => completed.has(id))) {
         const entry = { id: job.id, start: time, finish: time + job.minutes };
