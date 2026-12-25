@@ -75,59 +75,71 @@ Seven unit openings and two bridges are explanation-only. Every other lesson has
 | Lesson ID and title | Opening problem and first-use teaching order | Earlier preparation | Media |
 | --- | --- | --- | --- |
 | **Light and passive optics · Describing light** | | | |
-| `light-as-evidence` · Two ways to describe light | Same bench yields fringes and detector clicks → wave, photon, measurable output | Entry | — |
-| `wave-phase-bridge` · Add waves before squaring | Two copies of a ripple → phase, radians, rotating arrow, field vs power | Light as evidence | Phase figure |
-| `waves-and-photons` · From wavelength to photon energy | Red and violet readings → fields, frequency, vacuum wavelength, photon flux | Light as evidence | — |
-| `coherence-and-interference` · When two paths make fringes | A bright port goes dark → optical path, phase, coherence, visibility | Phase bridge | Interference lab |
-| `polarization-of-light` · Which way the field points | A filter darkens when turned → linear, circular, analyser, birefringence | Phase bridge | Polarization figure |
+| `light-as-evidence` · Two ways to describe light | Same bench yields fringes and detector clicks → wave, photon, measurable output | Entry | 2 drawings |
+| `wave-phase-bridge` · Add waves before squaring | Two copies of a ripple → phase, radians, rotating arrow, field vs power | Light as evidence | 3 drawings |
+| `waves-and-photons` · From wavelength to photon energy | Red and violet readings → fields, frequency, vacuum wavelength, photon flux | Light as evidence | 3 drawings |
+| `coherence-and-interference` · When two paths make fringes | A bright port goes dark → optical path, phase, coherence, visibility | Phase bridge | 3 drawings · interference lab |
+| `polarization-of-light` · Which way the field points | A filter darkens when turned → linear, circular, analyser, birefringence | Phase bridge | 3 drawings · polariser lab |
 | **Light and passive optics · The passive optical bench** | | | |
-| `bench-overview` · Follow light across a bench | Trace where a blurry spot comes from → surfaces, aperture, image and profile | Describing light | Bench figure |
-| `refraction-and-rays` · Rays at a surface | Glass bends a ray → index, normal, Snell, total internal reflection and Fresnel reflection | Bench opening | — |
-| `diffraction-and-divergence` · Why a small opening spreads light | Two stops produce different blur → near/far diffraction, angular scale, circular aperture | Rays, interference | — |
-| `gaussian-beams` · Measure a Gaussian beam by its radius | A beam profile has no hard edge → waist, 1/e² radius, Rayleigh length, paraxial divergence | Diffraction, waves | Gaussian lab |
-| `focus-and-resolution` · Focus a beam and resolve a detail | Thread a model beam onto a detector → thin lens, image distance, diffraction limit, aberration | Rays, diffraction, Gaussian | — |
+| `bench-overview` · Follow light across a bench | Trace where a blurry spot comes from → surfaces, aperture, image and profile | Describing light | 2 drawings |
+| `refraction-and-rays` · Rays at a surface | Glass bends a ray → index, normal, Snell, total internal reflection and Fresnel reflection | Bench opening | 4 drawings · surface lab |
+| `diffraction-and-divergence` · Why a small opening spreads light | Two stops produce different blur → near/far diffraction, angular scale, circular aperture | Rays, interference | 3 drawings · aperture lab |
+| `gaussian-beams` · Measure a Gaussian beam by its radius | A beam profile has no hard edge → waist, 1/e² radius, Rayleigh length, paraxial divergence | Diffraction, waves | 3 drawings · gaussian lab |
+| `focus-and-resolution` · Focus a beam and resolve a detail | Thread a model beam onto a detector → thin lens, image distance, diffraction limit, aberration | Rays, diffraction, Gaussian | 3 drawings · lens lab |
 | **Sources and guided transport · Light from a source** | | | |
-| `source-overview` · How light starts and builds | Choose a bench source → energy supply, gain, feedback and output | Waves, interference | Source figure |
-| `gain-and-inversion` · From excited material to optical gain | Put light through an excited sample → absorption, spontaneous/stimulated emission, inversion, small-signal gain and saturation | Source opening, photon energy | — |
-| `optical-resonators` · Which frequencies a cavity passes | A scanned frequency makes a comb of peaks → round-trip phase, modes, spacing and linewidth | Gain, interference | Cavity lab |
-| `laser-families-and-pulses` · Choose a source by its output | Compare continuous illumination with a timed gate → continuous-wave, repetition, pulse energy and family choices | Gain and resonators | — |
-| `laser-safety` · Read a laser hazard scenario | An enclosure interlock status changes → access, classes, reflection, conditions for stopping | Source opening, pulse concepts | — |
+| `source-overview` · How light starts and builds | Choose a bench source → energy supply, gain, feedback and output | Waves, interference | 2 drawings |
+| `gain-and-inversion` · From excited material to optical gain | Put light through an excited sample → absorption, spontaneous/stimulated emission, inversion, small-signal gain and saturation | Source opening, photon energy | 3 drawings · trips lab |
+| `optical-resonators` · Which frequencies a cavity passes | A scanned frequency makes a comb of peaks → round-trip phase, modes, spacing and linewidth | Gain, interference | 4 drawings · resonator lab |
+| `laser-families-and-pulses` · Choose a source by its output | Compare continuous illumination with a timed gate → continuous-wave, repetition, pulse energy and family choices | Gain and resonators | 4 drawings · pulses lab |
+| `laser-safety` · Read a laser hazard scenario | An enclosure interlock status changes → access, classes, reflection, conditions for stopping | Source opening, pulse concepts | 3 drawings |
 | **Sources and guided transport · Light in a link** | | | |
-| `transport-overview` · Connect a bench to a receiver | Send data to another room → launch, guide, recover | Refraction, sources | Link figure |
-| `power-and-delay-bridge` · Read power ratios and delayed pulses | A trace shrinks and widens → dB, dBm, group delay | Transport opening | — |
-| `guided-modes` · Count which mode families can travel | A link changes wavelength → core, evanescent field, V-number and first cutoff | Transport opening, refraction | Fibre-mode lab |
-| `fibre-loss-and-dispersion` · Separate optical loss from pulse spreading | Meter and sampled trace disagree → attenuation, modal and chromatic dispersion, group index | Modes, power-and-delay bridge | — |
-| `modulating-light` · Put a signal on light | A detector needs to recover a bit pattern → direct/external modulation, chirp and formats | Phase, sources, group delay | — |
-| `optical-links-and-amplifiers` · Check power and timing before adding gain | Power passes but bits overlap → link margin, timing, BER, amplifier noise and multiplexing | Dispersion, modulation | Link budget lab |
+| `transport-overview` · Connect a bench to a receiver | Send data to another room → launch, guide, recover | Refraction, sources | 2 drawings |
+| `power-and-delay-bridge` · Read power ratios and delayed pulses | A trace shrinks and widens → dB, dBm, group delay | Transport opening | 3 drawings |
+| `guided-modes` · Count which mode families can travel | A link changes wavelength → core, evanescent field, V-number and first cutoff | Transport opening, refraction | 3 drawings · fibre-modes lab |
+| `fibre-loss-and-dispersion` · Separate optical loss from pulse spreading | Meter and sampled trace disagree → attenuation, modal and chromatic dispersion, group index | Modes, power-and-delay bridge | 3 drawings |
+| `modulating-light` · Put a signal on light | A detector needs to recover a bit pattern → direct/external modulation, chirp and formats | Phase, sources, group delay | 3 drawings · modulator lab |
+| `optical-links-and-amplifiers` · Check power and timing before adding gain | Power passes but bits overlap → link margin, timing, BER, amplifier noise and multiplexing | Dispersion, modulation | 3 drawings · link-budget lab |
 | **Measurement and integration · Detecting light** | | | |
-| `detection-overview` · From light to a reading | Two instruments report different readings → conversion, response and operating range | Photons, transport | — |
-| `photodiode-response` · Predict an optical receiver reading | One sensor clips and another follows the input → responsivity, quantum efficiency, readout and bandwidth | Detection opening, photons | Detector lab |
-| `detector-noise` · Tell noise from weak signal and clipping | A weak trace vanishes in a wide band → dark current, shot/thermal noise, counting and saturation | Response, photon energy | — |
-| `optical-spectroscopy` · Read a sample by wavelength | A sample darkens a narrow colour band → baseline, absorbance, spectral resolution | Detection, diffraction | — |
+| `detection-overview` · From light to a reading | Two instruments report different readings → conversion, response and operating range | Photons, transport | 2 drawings |
+| `photodiode-response` · Predict an optical receiver reading | One sensor clips and another follows the input → responsivity, quantum efficiency, readout and bandwidth | Detection opening, photons | 3 drawings · detector lab |
+| `detector-noise` · Tell noise from weak signal and clipping | A weak trace vanishes in a wide band → dark current, shot/thermal noise, counting and saturation | Response, photon energy | 3 drawings · noise lab |
+| `optical-spectroscopy` · Read a sample by wavelength | A sample darkens a narrow colour band → baseline, absorbance, spectral resolution | Detection, diffraction | 3 drawings · absorbance lab |
 | **Measurement and integration · Optical measurements** | | | |
-| `metrology-overview` · From indication to measurement | Two fine readouts disagree → reference, residual, uncertainty and traceability | Detection, coherence | Interferometer figure |
-| `interferometric-displacement` · Use phase to estimate motion | A moving mirror repeats a fringe → round trip, ambiguity, quadrature and scale | Metrology opening, phase | Interferometry lab |
-| `measurement-evidence` · Compare a model with a calibrated observation | A control bar shifts after recalibration → published estimate, observed change, residual, uncertainty | Displacement, detector noise | — |
-| `imaging-and-ranging` · Choose between image, time and phase | Map a specimen, surface or tiny motion → numerical aperture, round-trip timing and phase precision | Focus, pulses, metrology | — |
+| `metrology-overview` · From indication to measurement | Two fine readouts disagree → reference, residual, uncertainty and traceability | Detection, coherence | 3 drawings |
+| `interferometric-displacement` · Use phase to estimate motion | A moving mirror repeats a fringe → round trip, ambiguity, quadrature and scale | Metrology opening, phase | 2 drawings · interferometer lab |
+| `measurement-evidence` · Compare a model with a calibrated observation | A control bar shifts after recalibration → published estimate, observed change, residual, uncertainty | Displacement, detector noise | 3 drawings |
+| `imaging-and-ranging` · Choose between image, time and phase | Map a specimen, surface or tiny motion → numerical aperture, round-trip timing and phase precision | Focus, pulses, metrology | 3 drawings |
 | **Measurement and integration · Photonics on a chip** | | | |
-| `integration-overview` · Move an optical bench onto a chip | A smaller bench gains new error sources → package, chip and interfaces | Guided modes, measurements | — |
-| `photonic-integrated-circuits` · Trace a circuit of light | Choose a splitter, modulator and wavelength filter → coupling, ring resonator, drift and loss | Integration opening, resonators, optical link | Chip figure |
-| `nonlinear-light` · When light changes the response | A new colour appears → second harmonic, phase matching, Kerr shift | Waves, spectroscopy, circuits | — |
-| `bench-to-fibre-review` · Defend a bench-to-link decision | A scientific instrument meets gain but misses timing → integrate a margin, residual and handoff | Link, evidence, circuits | — |
+| `integration-overview` · Move an optical bench onto a chip | A smaller bench gains new error sources → package, chip and interfaces | Guided modes, measurements | 2 drawings |
+| `photonic-integrated-circuits` · Trace a circuit of light | Choose a splitter, modulator and wavelength filter → coupling, ring resonator, drift and loss | Integration opening, resonators, optical link | 3 drawings · ring lab |
+| `nonlinear-light` · When light changes the response | A new colour appears → second harmonic, phase matching, Kerr shift | Waves, spectroscopy, circuits | 3 drawings · phase-matching lab |
+| `bench-to-fibre-review` · Defend a bench-to-link decision | A scientific instrument meets gain but misses timing → integrate a margin, residual and handoff | Link, evidence, circuits | 3 drawings |
 
 ## Model witnesses and media
 
-All model functions are pure JavaScript. Course-specific figures, lab views and sources are lazy loaded. Seven static diagrams are original and schematic. The seven labs use theme tokens, descriptive axes, non-colour marking and exact-value tables. Controls are finite native sliders with units, defaults, reset, keyboard and touch support. The views have no auto-animation. Layout follows the Batch 17 visual specification at `e858f090`, with separate experiments for wave coherence, detector response and interferometric quadrature. The synthetic 20 km link has its own lab so learners can compare power and timing directly.
+All model functions are pure JavaScript. Figures, labs and sources are lazy loaded. The course has 95 original drawings, with one beside each concept that a picture helps, and 18 labs. They are drawn with the shared lab kit and the optics parts in `src/components/lab/OpticsFigure.jsx`, which also holds the colour key. Pictures of brightness use fixed greys in both themes. Controls are native sliders, chips and segmented buttons with units and defaults. Nothing plays by itself.
 
 | Lab | Controls, comparisons, and analytical witnesses | Assumptions and limits |
 | --- | --- | --- |
 | Interference | Controls vary path in waves and coherence magnitude. Full coherence gives a normalised maximum of 1 at zero waves and a minimum of 0 at 0.5 waves. Zero coherence gives a flat 0.5. | Equal beams, common polarization, stable average, positive cosine at selected output |
-| Gaussian beam | Controls vary wavelength 450–850 nm, waist radius 0.25–0.80 mm and distance from the waist. At 632.8 nm, 0.50 mm, expect 1.241 m Rayleigh length, 0.707 mm radius at that distance and 0.403 mrad half-angle | Ideal round free-space paraxial beam, no aperture or aberrations |
-| Resonator | Mirror intensity reflectance and one-way cavity length. At 0.15 m in vacuum, spacing is 999.3 MHz. Symmetric lossless mirrors give unit peak transmission. At 90% reflectance the exact Airy finesse is about 29.79, linewidth is 33.55 MHz, with half-power crossings at ±16.77 MHz, and halfway transmission is 0.00277. The peak-detail view and table show both crossings. | Scanned passive cavity, identical mirrors, normal incidence, one spatial mode |
+| Gaussian beam | Controls vary wavelength 450–850 nm, waist radius 0.25–0.80 mm and distance from the waist, 0–3 m. At 632.8 nm, 0.50 mm, expect 1.241 m Rayleigh length, 0.707 mm radius at that distance and 0.403 mrad half-angle | Ideal round free-space paraxial beam, no aperture or aberrations |
+| Resonator | Mirror intensity reflectance and one-way cavity length. At 0.15 m in vacuum, spacing is 999.3 MHz. Symmetric lossless mirrors give unit peak transmission. At 90% reflectance the exact Airy finesse is about 29.79, linewidth is 33.55 MHz, with half-power crossings at ±16.77 MHz, and halfway transmission is 0.00277. The enlarged peak shows both crossings. | Scanned passive cavity, identical mirrors, normal incidence, one spatial mode |
 | Fibre modes | Core radius and vacuum wavelength at fixed numerical aperture 0.12. With a 4.1 µm core radius, V is about 1.99 at 1550 nm and 3.64 at 850 nm. The first cutoff is near V = 2.405. | Weakly guiding circular step-index guide. The model reports spatial family availability. Launch and installed-fibre behaviour require separate evidence. |
 | Link budget | A −4 dBm launch over 20 km at 0.25 dB/km with 3 dB fixed loss gives −12 dBm and a 3 dB reserve after allowance. Widths of 0.40 and 0.25 nm produce 136 and 85 ps. Zero span gives zero distributed loss and spread. | Fixed synthetic 1550 nm coefficients. Timing uses first-order chromatic spread alone. |
 | Detector response | Controls vary power and equivalent noise bandwidth. At 0.4 A/W, 1 µW gives 0.4 µA signal. At 1 kHz with 1 nA dark current, shot noise is about 11.3 pA root mean square. Electronics noise density is 20 pA/√Hz and the readout clips at 10 µA. | Fixed synthetic responsivity/electronics floor, unity gain and independent white noise, readout clamp, no counting or excess avalanche noise |
 | Interferometer | Mirror displacement, fixed synthetic 632.8 nm wavelength in vacuum. A 316.4 nm displacement gives one cycle and 79.1 nm gives a quarter cycle. Quadrature resolves the phase sign locally. | Michelson double pass, ideal cosine and sine quadrature signals, no vibration, drift or air correction |
+| Polariser | Angle between the field and the filter, and a second filter. Malus transmission at 60° is 0.25. | Ideal lossless linear filters |
+| Surface | Angle of incidence and direction of travel between air and glass of index 1.50. 30° bends to 19.5°. The critical angle from glass is 41.8°. | Flat surface, unpolarized light |
+| Aperture | Opening diameter and wavelength. The first dark ring follows 1.22 λ/D. | Far-field pattern of a clear circular opening |
+| Lens | Object distance for a 50 mm lens. An object at 100 mm gives an image at 100 mm. At 50 mm there is no image. | Ideal thin lens |
+| Round trips | Weak-light gain over repeated trips. The threshold gain is 1.33 for the default mirrors. | Gain that saturates smoothly, no pulse dynamics |
+| Pulses | Number of modes and whether they are in step. Peak over average power equals the number of modes. | Equal modes, ideal phases |
+| Modulator | Drive swing and resting phase of a two-path modulator | Balanced paths, no chirp |
+| Noise | Power, and bandwidths of 4,000, 1,000 and 250 Hz. Noise falls from 1,265 to 632 and 316 pA. | Fixed pseudo-random record, white noise |
+| Absorbance | Path length, concentration and stray light. Default absorbance is 0.602. | Beer–Lambert behaviour with added stray light |
+| Ring | Loop length and tuning. Spacing is 749.5 GHz at 100 µm and group index 4. | One coupled loop |
+| Phase matching | Slip along the crystal. Half a cycle leaves 0.405 of the matched power. | Undepleted input |
+
 
 Additional worked witnesses include a 632.8 nm photon at 3.14×10⁻¹⁹ J, Malus transmission at 60° of 0.25, a link at −12 dBm with 3 dB reserve above a −18 dBm receiver after a 3 dB allowance, 136 ps spreading for 17 ps/(nm·km), 0.4 nm and 20 km, and a published NIST model–observation residual of +0.010 µm. The worked examples state which values are simulated, nominal or observed.
 
@@ -149,7 +161,7 @@ High-power laser construction or operation, open-beam alignment procedures, dire
 
 ### Maintainability review
 
-Reviewed all 33 lessons against the plain-English standard, in curriculum order and with their stated preparation. The seven unit introductions and two bridges contain explanation only. All 24 technical lessons have one worked example, two revealable questions and one scored check. Seven three-item unit reviews and the six-item capstone bring the total to 32 assessments and 51 scored items. The course includes 55 glossary entries, seven static figures, seven interactive placements and a lazy bibliography. The browser paths cover lesson preparation, answer reveal, scoring, progress persistence, sources and reference. The automated model checks include independent numerical witnesses, prerequisites, identifiers, citation presence and assessment targets.
+Reviewed all 33 lessons against the plain-English standard, in curriculum order and with their stated preparation. The seven unit introductions and two bridges contain explanation only. All 24 technical lessons have one worked example, two revealable questions and one scored check. Seven three-item unit reviews and the six-item capstone bring the total to 32 assessments and 51 scored items. The course includes 55 glossary entries, seven static figures, seven interactive placements and a lazy bibliography at that time. The browser paths cover lesson preparation, answer reveal, scoring, progress persistence, sources and reference. The automated model checks include independent numerical witnesses, prerequisites, identifiers, citation presence and assessment targets.
 
 The manifest imports lesson data only. Figure, sources and seven lab entry points load lazily. The labs share the existing Axes, Slider, Metrics, StaticFigure and LabCard APIs. Pure calculations live in the course’s model module. The isolated implementation and validation commits contain only course files, this plan and focused tests.
 
@@ -170,6 +182,10 @@ The virtual Gaussian lab uses a free-space model, with focusing taught in a sepa
 ### Validation runs
 
 With temporary local registration, the focused browser suite passed 17 Chromium tests on port 4204 and 17 WebKit tests on port 4206. Type checking and the production build passed. Four platform browser tests and the Node/private Worker/public Worker smoke checks passed with disposable PostgreSQL databases. The temporary registration exposed three expected failures in checks that pin existing domain membership, planned reservations and legacy domain membership. The course and other 912 Node tests passed in that run. After restoring the registry byte-for-byte, all 915 Node tests, type checking and the build passed. The full Chromium suite on port 4204 passed all 925 baseline cases, with the 17 Photonics cases skipped by the unregistered-course guard. The browser spec activates when the integration registry includes the course. Integration owns the catalog and pinned expectations.
+
+### Visual rebuild, December 2026
+
+This record replaces the figure and lab counts in the earlier sections. The course went from 7 drawings and 7 labs to 95 drawings and 18 labs. Every lesson opens with an everyday example, long paragraphs are split, and every equation term has a definition. `test/optical-visuals.test.js` checks placement, captions and equation terms. `browser/photonics-laser-engineering.spec.js` draws every picture at 320 and 1280 px, drives every lab through low, middle and high settings, and reaches the results named in the prompts.
 
 ### Independent review and integration response
 

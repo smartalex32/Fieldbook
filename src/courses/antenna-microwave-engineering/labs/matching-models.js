@@ -47,6 +47,19 @@ export function lSection({ resistance, reactance, topology, branch = 'low-pass',
   return { feasible: true, seriesX, shuntB, q: Math.abs(target) / resistance, nodeX: target };
 }
 
+/**
+ * Why an L-section cannot match a load, as two circles on the Smith chart with centres on its axis. The chart has radius 1.
+ * `reach` holds every point the first part can move the load to. `finish` holds the points that one more part can bring to the centre.
+ */
+export function blockedMatchCircles({ resistance, reactance, topology, z0 = 50 }) {
+  if (topology === 'series-first') {
+    const r = resistance / z0;
+    return { reach: { centre: r / (1 + r), radius: 1 / (1 + r) }, finish: { centre: -0.5, radius: 0.5 } };
+  }
+  const g = z0 * resistance / (resistance ** 2 + reactance ** 2);
+  return { reach: { centre: -g / (1 + g), radius: 1 / (1 + g) }, finish: { centre: 0.5, radius: 0.5 } };
+}
+
 /** Input reflection coefficient of the load followed by a series reactance and a shunt susceptance, scaled to frequency ratio. */
 export function lSectionGamma({ resistance, reactance, topology, seriesX, shuntB, ratio = 1, z0 = 50 }) {
   // Component reactances scale with frequency: an inductor grows with f, a capacitor shrinks. Sign gives the element type.
