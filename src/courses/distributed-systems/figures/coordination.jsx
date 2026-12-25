@@ -119,10 +119,10 @@ function CarryTheValue() {
 
 function RenewOrLose() {
   return <Lanes lanes={[{ name: 'Lease' }, { name: 'Worker A' }]} y={42} gap={66} foot={34} domain={[0, 60]} ticks={[0, 15, 30, 45, 60]} unit="seconds"
-    spans={[{ lane: 0, from: 0, to: 40, tone: tone.reply }, { lane: 0, from: 40, to: 60, tone: tone.limit, dash: '4 3', label: 'expired' }, { lane: 1, from: 24, to: 52, tone: tone.fault, dash: '3 3', label: 'paused' }]}
+    spans={[{ lane: 0, from: 0, to: 40, tone: tone.reply }, { lane: 0, from: 40, to: 60, tone: tone.limit, dash: '4 3', label: 'expired' }, { lane: 1, from: 24, to: 52, tone: tone.fault, dash: '3 3' }]}
     messages={[{ from: 1, to: 0, at: 8, arrive: 10, tone: tone.request, label: 'renew', side: 'right' }, { from: 1, to: 0, at: 18, arrive: 20, tone: tone.request, label: 'renew', side: 'right' }]}
     events={[{ lane: 1, at: 52, tone: tone.fault, label: 'still thinks it owns it', below: true, anchor: 'end' }]}>
-    {(px, laneY) => <Label x={px(20)} y={laneY(0) - 14} size={13} tone={tone.reply}>A may work</Label>}
+    {(px, laneY) => <><Label x={px(20)} y={laneY(0) - 14} size={13} tone={tone.reply}>A may work</Label><Label x={px(38)} y={laneY(1) - 15} size={13} tone={tone.fault}>paused</Label></>}
   </Lanes>;
 }
 

@@ -137,7 +137,7 @@ export function FanoutLab() {
     <Outcome items={[['One call is fast', percent + '%'], ['The whole join is fast', share.toFixed(1) + '%']]}>
       {cause === 'shared' ? 'All calls stall at the same moments, so extra calls do not add slow joins.'
         : calls === 1 ? 'With one call, the join is as reliable as that call.'
-          : `${calls} separate chances of being slow: ${percent / 100} multiplied by itself ${calls} times is ${(share / 100).toFixed(3)}.`}
+          : `All ${calls} calls must be fast at once. The product of ${calls} factors of ${percent / 100} is ${(share / 100).toFixed(3)}.`}
     </Outcome>
   </LaneLab>;
 }

@@ -59,7 +59,7 @@ function WhoMovesNext() {
     <Head y={16}>Orchestration: one owner gives the orders</Head>
     <Device kind="server" x={56} y={78} tone={tone.request} label="Workflow" size={13} />
     {[['Seats', 40], ['Supplies', 82], ['Mail', 124]].map(([name, y], index) => <g key={name}><Arrow x1={84} y1={78} x2={272} y2={y + 1} color={tone.request} width={2} />
-      <Label x={218} y={[45, 74, 118][index]} size={13}>{['1. hold', '2. reserve', '3. send'][index]}</Label><Box x={278} y={y - 15} w={104} h={30} lines={[name]} tone={tone.work} size={13} /></g>)}
+      <Label x={218} y={[45, 74, 133][index]} size={13}>{['1. hold', '2. reserve', '3. send'][index]}</Label><Box x={278} y={y - 15} w={104} h={30} lines={[name]} tone={tone.work} size={13} /></g>)}
     <Rule y={158} />
     <Head y={182}>Choreography: each step reacts to news</Head>
     {['Seats', 'Supplies', 'Mail'].map((name, index) => <Box key={name} x={8 + index * 150} y={222} w={84} h={32} lines={[name]} tone={tone.work} size={13} />)}
