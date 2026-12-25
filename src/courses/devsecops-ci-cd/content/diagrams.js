@@ -1,116 +1,78 @@
+/** `[title, caption]` for each drawing. The key is a lesson ID or a name used in `conceptFigures`. */
 export const diagrams = {
-  'delivery-lifecycle': {
-    title: 'Operating evidence feeds the next change',
-    caption: 'The station team agrees an outcome, checks a change and observes whether ingest receives fresh readings. Findings from operation feed the next planning cycle.',
-    nodes: [[78, 30, 'Plan the change'], [246, 30, 'Build and verify'], [246, 107, 'Release and run'], [78, 107, 'Observe ingest', true]],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
-  },
-  'git-integration': {
-    title: 'Test the combined revision',
-    caption: 'Branches share a common ancestor. A source check covers the topic commit. A combined check also covers the current target changes.',
-    nodes: [[162, 25, 'Common commit A'], [78, 84, 'Topic commit B'], [246, 84, 'Target commit C'], [162, 143, 'Combined B + C', true]],
-    edges: [[0, 1], [0, 2], [1, 3], [2, 3]],
-  },
-  'continuous-practices': {
-    title: 'Two paths from a ready candidate',
-    caption: 'Both practices keep a validated candidate ready. The production job begins from a manual decision under delivery or automatically after qualification under continuous deployment.',
-    nodes: [[162, 25, 'Ready candidate'], [78, 84, 'Operator approves'], [246, 84, 'Automatic gate'], [162, 143, 'Production deploy', true]],
-    edges: [[0, 1], [0, 2], [1, 3], [2, 3]],
-  },
-  'pipeline-graphs': {
-    title: 'The station job graph',
-    caption: 'Build is the prerequisite for unit and integration checks. Style starts independently. All three checks must finish before packaging.',
-    nodes: [[78, 25, 'Build · 4 min'], [246, 25, 'Style · 8 min'], [78, 80, 'Unit · 1 min'], [246, 80, 'Integration · 7 min'], [162, 141, 'Package · 3 min', true]],
-    edges: [[0, 2], [0, 3], [1, 4, 'M310 25H320V141H226'], [2, 4], [3, 4]],
-  },
-  'build-inputs': {
-    title: 'A cache accelerates input retrieval',
-    caption: 'The lock specifies expected inputs. The mirror supplies approved bytes. The cache can save time, and the build artifact carries the resulting output to its consumer.',
-    nodes: [[78, 26, 'Lock + mirror'], [246, 26, 'Download cache', true], [162, 86, 'Build job'], [162, 145, 'Output artifact', true]],
-    edges: [[0, 2], [1, 2], [2, 3]],
-  },
-  'test-evidence': {
-    title: 'Different checks observe different boundaries',
-    caption: 'A conversion test covers a function. A record contract checks what passes between station and ingest. A broader check verifies a durable observation along the full path.',
-    nodes: [[78, 25, 'Convert water level'], [246, 25, 'Encode record'], [78, 93, 'Check conversion', true], [246, 93, 'Check contract', true], [162, 151, 'Verify at ingest', true]],
-    edges: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 4]],
-  },
-  'release-artifacts': {
-    title: 'Link release identity to evidence',
-    caption: 'Source commit plus build inputs produce the artifact. Evidence names the artifact digest. A durable release record connects it to a published version.',
-    nodes: [[78, 25, 'Source commit'], [246, 25, 'Build inputs'], [162, 84, 'Artifact digest'], [78, 143, 'Test evidence', true], [246, 143, 'Release version', true]],
-    edges: [[0, 2], [1, 2], [2, 3], [2, 4]],
-  },
-  'container-pipeline': {
-    title: 'The tested object is platform specific',
-    caption: 'One index can refer to multiple image manifests. Record which manifest the station will select and test that image on its intended platform.',
-    nodes: [[162, 25, 'Published index'], [78, 84, 'Desktop manifest'], [246, 84, 'Station manifest'], [246, 143, 'Station checks', true]],
-    edges: [[0, 1], [0, 2], [2, 3]],
-  },
-  'environment-promotion': {
-    title: 'The artifact digest survives promotion',
-    caption: 'Staging tests candidate B. A production gate reviews the evidence for B and authorises B. Environment settings can vary independently.',
-    nodes: [[78, 25, 'Candidate B'], [246, 25, 'Staging tests B'], [246, 103, 'Gate approves B'], [78, 103, 'Deploy B', true]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
-  'configuration-and-secrets': {
-    title: 'A deployment consumes different kinds of input',
-    caption: 'A reviewed plan describes infrastructure changes. Reviewed runtime settings select the environment. Job identity enables scoped credential access.',
-    nodes: [[78, 25, 'Reviewed plan'], [246, 25, 'Runtime settings'], [162, 84, 'Authorised deploy'], [162, 143, 'Scoped credential', true]],
-    edges: [[0, 2], [1, 2], [3, 2]],
-  },
-  'deployment-recovery': {
-    title: 'Recovery depends on preserved state compatibility',
-    caption: 'A hold stops wider exposure. If the previous image can safely work with the current data, image rollback is an option. Otherwise use an approved forward or state recovery.',
-    nodes: [[162, 25, 'Canary health fails'], [162, 84, 'Check stored state'], [78, 143, 'Compatible: rollback', true], [246, 143, 'Incompatible: recover', true]],
-    edges: [[0, 1], [1, 2], [1, 3]],
-  },
-  'gitops-reconciliation': {
-    title: 'The controller moves observed toward desired',
-    caption: 'The controller pulls reviewed desired state, compares it with observed state and applies approved changes. Updated observations feed the next comparison.',
-    nodes: [[78, 25, 'Reviewed revision'], [246, 25, 'Compare states'], [246, 103, 'Apply difference'], [78, 103, 'Observe runtime', true]],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 1, 'M110 86L215 42']],
-  },
-  'defensive-checks': {
-    title: 'A completed scan feeds a decision',
-    caption: 'The report records execution and findings. The gate checks report scope and policy before allowing a release, including how missing or stale evidence is handled.',
-    nodes: [[78, 25, 'Scan scope'], [246, 25, 'Report evidence'], [246, 103, 'Evaluate policy'], [78, 103, 'Allow or hold', true]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
-  'software-inventory': {
-    title: 'A dependency chain appears in the release inventory',
-    caption: 'The adapter is a direct dependency of the station. The encoder is transitive. Bind the component inventory to the image digest to locate sites that need reassessment.',
-    nodes: [[78, 25, 'Station image'], [246, 25, 'Station adapter'], [246, 103, 'Encoder library'], [78, 103, 'Inventory for B', true]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
-  'signing-and-provenance': {
-    title: 'Verify three conditions before admitting an artifact',
-    caption: 'Authenticate the claim and check its predicate type. Bind it to the actual artifact digest and validate the signer–builder pair and build details against policy. Admission requires every condition.',
-    nodes: [[78, 25, 'Trusted pair'], [246, 25, 'Subject digest'], [78, 92, 'Predicate type'], [246, 92, 'Admission result', true]],
-    edges: [[0, 3], [1, 3], [2, 3]],
-  },
-  'restricted-delivery': {
-    title: 'Transfer content and evidence across the boundary',
-    caption: 'The connected side prepares approved inputs and the import manifest. On the restricted side validate the transfer and track the advisory dataset separately from application packages.',
-    nodes: [[78, 25, 'Approved inputs'], [246, 25, 'Advisory data'], [162, 84, 'Verify transfer'], [78, 143, 'Mirror snapshot', true], [246, 143, 'Dated dataset', true]],
-    edges: [[0, 2], [1, 2], [2, 3], [2, 4]],
-  },
-  'release-observability': {
-    title: 'Correlate build, admission and user-path evidence',
-    caption: 'Digest B can be built and approved even if the running station cannot send observations. Confirm the admitted and observed identities before correlating an ingest failure.',
-    nodes: [[78, 25, 'Build digest B'], [246, 25, 'Admission for B'], [246, 103, 'Observed runtime'], [78, 103, 'Ingest accepts', true]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
-  'delivery-metrics': {
-    title: 'Pipeline time is only one part of lead time',
-    caption: 'Measure lead time from commit to production. In this example review and the production decision consume more time than the pipeline itself.',
-    nodes: [[78, 25, 'Commit'], [246, 25, 'Review · 50 min'], [246, 103, 'Pipeline · 15 min'], [78, 103, 'Deploy · 25 min', true]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
-  'release-evidence': {
-    title: 'Evidence supports a decision at a defined scope',
-    caption: 'The release record connects authority and policy to candidate evidence and observed production outcome. Retain the record for its review window.',
-    nodes: [[78, 25, 'Policy and identity'], [246, 25, 'Candidate proof'], [162, 84, 'Decision for B'], [162, 143, 'Production result', true]],
-    edges: [[0, 2], [1, 2], [2, 3]],
-  },
+  'install-and-release': ['Installed on Monday, released on Wednesday', 'The new version is in place from Monday. Its new behaviour stays off for two days, so the users see it for the first time on Wednesday.'],
+  'delivery-lifecycle': ['An old reading becomes a new test', 'The dashboard shows a reading from 08:00 again and again. The team writes a test that would have noticed this. The next version passes it, and the station sends fresh readings.'],
+  'two-authorities': ['The proposal is checked without the key', 'A proposed change runs on a runner that cannot reach production. Only the approved change gets to the runner that holds the key.'],
+
+  'commits-and-names': ['A merge and the names of two branches', 'C and B both continue from A. The merge M joins them. After the merge the name “default” points to M, and the name “topic” still points to B.'],
+  'git-integration': ['The same converter, before and after commit C', 'B divides by 100, because commit A sends centimetres. Commit C sends metres. Together with C, a level of 1.25 m comes out as 0.0125 m.'],
+  'protected-branch': ['Two ways to the shared branch', 'Commit B is reviewed by a second person and passes the check with one real reading. Then it is merged as M. Commit X tries to get in without either and is refused.'],
+
+  'small-batches': ['Finding the change that broke the build', 'In the upper row every change is checked as soon as it comes in, so the red one is known at once. Below, twelve changes were checked together, and any of them may be the cause.'],
+  'continuous-practices': ['Who starts the installation', 'In both rows the version has passed its checks. In the upper row it waits until a person decides. In the lower row passing the checks is enough.'],
+  'three-environments': ['Three places for the same software', 'Version 8 is being tested, version 7 is on trial, and the users have version 6. A version moves on only after it has done well in the place before.'],
+
+  'pipeline-graphs': ['Five jobs and what they wait for', 'The width of a job is its time. Build, Integration and Package form the longest chain, 14 minutes. Style and Unit are finished earlier and do not delay the end.'],
+  'runner-queue': ['Two jobs are ready at minute 4', 'With one runner, Integration has to wait for Unit and ends at minute 12. With two runners both start at once, and Integration ends at minute 11.'],
+  'rejoin-first': ['The same jobs in two shapes', 'In the upper plan everything waits until Build and Style have both finished. In the lower plan the tests wait only for Build. That saves 4 minutes.'],
+
+  'dependency-tree': ['A package that nobody asked for', 'The station asks for the adapter, and the adapter needs the encoder library. Versions 2.3 and 2.4 would both be allowed. The lockfile records that 2.3 was chosen.'],
+  'build-inputs': ['Four places for files', 'Follow the solid arrows from the approved packages to the published version. The dashed way through the cache only saves time. The build must also work without it.'],
+  'cold-build': ['The same list on two computers', 'The list names only the adapter. On the first computer the encoder happens to be there from an earlier build. On the fresh one it is missing, and the build stops.'],
+
+  'test-evidence': ['How far each test reaches', 'The unit test looks at the converter alone. The contract test covers the record that passes from the encoder to ingest. The end-to-end test follows the reading as far as the dashboard. The times are examples.'],
+  'report-and-exit': ['What a green mark can hide', 'One test was skipped, so nobody knows its result. Another test failed three times and then passed, although nothing had changed.'],
+  'one-stored-one-refused': ['A good record and a bad one', 'The record with a time is stored as number 42. The record without a time is refused with a reason. The earlier records 40 and 41 are still there.'],
+
+  'version-and-digest': ['A readable number and an exact one', 'The three numbers say what kind of change to expect. The digest is calculated from the file, so another file has another digest. It is shortened here.'],
+  'release-artifacts': ['Two copies of the same file', 'The copy of the job disappears after a day. The copy in the registry is still there on day 60, when it is needed. The periods are examples.'],
+  'two-builds': ['One commit, two files', 'Both runs start from commit C and still produce different files. The tests were done with 5e0c, so they say nothing about b81f.'],
+
+  'two-stage-image': ['What reaches the final image', 'The compiler, the test tools and the source text are needed only in the first step. The program and its library are copied onto the base system.'],
+  'container-pipeline': ['One name for two images', 'The tag leads to an index, and the index lists one image for each kind of processor. The desktop runs a1, which was tested. The station would run b2, which was not.'],
+  'same-digest-jobs': ['The same digest in every job', 'In the upper row the image that was tested is the one that is published. In the lower row a new image is built after the test, and nobody has tested it.'],
+
+  'environment-promotion': ['The program stays, the settings change', 'Production gets exactly the file that was tried in staging. Only the settings differ, here the address of the service.'],
+  'approval-names-digest': ['An approval for one file', 'Both files are called 1.5.0. The approval names digest A. File B is held, because nobody has approved it.'],
+  'one-at-a-time': ['Overlap and order are two problems', 'Without a rule both installations run at once from minute 12 to 16. With the rule version 41 waits. It is still the older one, and it comes last.'],
+
+  'plan-page': ['Reading a plan', 'One line of the plan removes the queue and the next line creates an empty one. The readings that are waiting in the queue would be lost.'],
+  'settings-change': ['Same image, new settings', 'Only the number in the settings has changed. The service now has to handle twice as many readings.'],
+  'configuration-and-secrets': ['A key for one job', 'The check of a proposal has no key and cannot reach production. The production job shows who it is and gets a key that works for ten minutes.'],
+
+  'three-rollouts': ['Three ways to bring in a new version', 'Filled green squares run the new version. Rolling replaces one copy after another. Blue-green prepares a full second set and switches over at once. A canary gets only 10 of 100 requests at first.'],
+  'mixed-rate': ['A small share can hide a bad version', 'The new version gets 10 of 100 requests and fails in 8% of them. Over all requests this is only 1.25%, which is below the limit of 2%. The limit for the new version alone is broken.'],
+  'deployment-recovery': ['Can the old version read the new records?', 'In the upper row the new version only added a field, and the old version still finds “level”. In the lower row “level” is gone, so the old version cannot take over.'],
+
+  'drift-found': ['The controller finds a difference', 'The approved record asks for image B. The controller looks at the station and finds image A.'],
+  'gitops-reconciliation': ['Three things to check', 'The record, the running image and the readings are three separate facts. Each can be right while the next one is wrong.'],
+  'two-ways-back': ['Going back to version A', 'A change by hand lasts until the controller checks. A change in the record is carried out by the controller itself, and it stays.'],
+
+  'four-places-to-look': ['Four checks look at four things', 'Each eye sees only the thing below it. The system package in the image does not appear in the lockfile, so only the check of the image can find it.'],
+  'defensive-checks': ['Three green jobs and one decision', 'All three jobs have finished. One report has a finding and one report is missing. Candidate B has to wait for two reasons.'],
+  'exception-expires': ['An exception with an end', 'The exception allowed one finding, for digest B, until day 10. On day 11 it no longer counts, and somebody has to decide again.'],
+
+  'software-inventory': ['How the encoder library got in', 'The team chose the adapter. The adapter brought the encoder library with it. The list shows the way from the image to the affected part.'],
+  'one-part-two-formats': ['A field lost on the way', 'The same part is passed on in another format. The connection and the source arrive, but the version does not.'],
+  'inventory-scope': ['Two lists, two views', 'The compiler is only in the list made from the source. The packages of the base image are only in the list made from the finished image.'],
+
+  'claim-and-signature': ['File, claim and signature', 'The claim names the file by its digest. The signature covers the claim. Each of the three answers a different question.'],
+  'signing-and-provenance': ['Signer and build system belong together', 'Production accepts one pair only: release-bot speaking for municipal-release. Both release-bot and preview are known names, but this pair is not accepted.'],
+  'five-gates': ['Where candidate B stops', 'The digest, the type of the claim and the source pass. The build system “preview” may not build for production. B is held here.'],
+
+  'what-the-jobs-need': ['One missing item stops one job', 'Eight things have to be inside before the connection is cut. Seven are there.'],
+  'restricted-delivery': ['Compare what arrived with the list', 'Two files have the digest that the list names. The third does not and is refused. The mirror gets a new snapshot of approved files, and the last good one is kept.'],
+  'two-clocks': ['The packages stay good, the news does not', 'The files are the same on day 9 as on day 0. The list of known problems may be at most 7 days old, so it is out of date.'],
+
+  'three-signals': ['One fault, seen in three ways', 'The metric shows that the newest reading gets older and older. The log names the event. The trace shows that sending took the time.'],
+  'release-observability': ['Follow the version to the reading', 'The same digest B was built, admitted and is running. Reading 41 is the last one that ingest has. So the fault is between the station and ingest.'],
+  'running-is-not-recovered': ['Started again, but not yet recovered', 'The program is running again, and at first ingest still has nothing new. The late readings 42 to 44 arrive, and then the first fresh one.'],
+
+  'five-measures': ['Five measures on two lines', 'The two upper bars are times. Below, each square is one installation: count them for the frequency, and count the red and the amber ones for the two rates.'],
+  'station-ledger': ['Fourteen days of installations', 'Each square is one installation in production. Red ones failed. Amber ones were unplanned and followed an incident. The rates divide by all 20.'],
+  'delivery-metrics': ['Where 90 minutes go', 'The two waits take 75 of the 90 minutes. A pipeline that is 3 minutes faster hardly changes the total.'],
+
+  'release-evidence': ['Five records about one digest', 'Each record was made by somebody else at another time. They belong together because each names digest B.'],
+  'three-people': ['Three people, three duties', 'One person writes, another approves and a third keeps the record. The attempt to approve one’s own change is refused, and that is worth recording too.'],
+  'one-of-forty': ['One release out of forty', 'One record was examined and it is complete. That says nothing yet about the other 39 releases of the quarter.'],
 };
