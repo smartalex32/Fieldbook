@@ -110,7 +110,7 @@ Seven further labs use the pure functions in [models.js](../src/courses/technica
 | --- | --- | --- | --- |
 | `map-decision-rights` | Find who must say yes | Five kinds of change | Going live needs Mara and Nadia. A contract change adds Ivo. |
 | `frame-a-technical-decision` | Clear the backlog in time | Backlog, sending and arriving rates | 200 readings at 21 out and 1 in take 10 min |
-| `coordinate-the-pilot` | Be ready by the booked day | Version date, check lengths, booking, shared slot | A version on day 5 is ready on day 9, or day 7 with a shared slot |
+| `coordinate-the-pilot` | Be ready before the gallery opens | Version date, check lengths, booking, shared slot | A version on day 5 is ready on day 9, or day 7 with a shared slot |
 | `delegate-an-engineering-outcome` | Place a checkpoint | Checkpoint, wrong turn, first outside use | A checkpoint before the wrong turn finds nothing |
 | `mentor-through-a-review` | Try to fool a check | Fault and comparison | A swapped reading passes the count and fails the identifier match |
 | `set-an-engineering-standard` | Keep exceptions from piling up | New exceptions, end dates and length | Two a month for three months settle at six |
