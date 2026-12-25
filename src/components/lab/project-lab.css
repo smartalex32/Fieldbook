@@ -1,0 +1,36 @@
+.project-lab .lab-segmented button,
+.project-lab .lab-chip-toggle,
+.project-lab .button {
+  min-block-size: 2.75rem;
+}
+
+/* A choice between named options gets its own row, and the other controls share a bottom line. */
+.project-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.project-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.project-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.project-lab .lab-segmented {
+  justify-self: start;
+}
+
+.project-key {
+  padding: 0 10px 8px;
+}
+
+.project-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 10px 10px;
+}

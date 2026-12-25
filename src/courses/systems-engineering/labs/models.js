@@ -5,7 +5,7 @@ export const returnOptions = [
   { id: 'branch', name: 'Branch storage', capacity: 180, recovery: 2, maintenance: 5 },
 ];
 
-export function rankReturnOptions(recoveryPercent, minimumCapacity = outageTarget) {
+export function rankReturnOptions(recoveryPercent, minimumCapacity = outageTarget, options = returnOptions) {
   if (!Number.isInteger(recoveryPercent) || recoveryPercent < 0 || recoveryPercent > 100) {
     throw new RangeError('Recovery weight must be a whole percentage from 0 to 100.');
   }
@@ -13,7 +13,7 @@ export function rankReturnOptions(recoveryPercent, minimumCapacity = outageTarge
     throw new RangeError('Required outage capacity must be a positive whole number.');
   }
 
-  const results = returnOptions.map(option => {
+  const results = options.map(option => {
     const eligible = option.capacity >= minimumCapacity;
     const points = eligible ? recoveryPercent * option.recovery + (100 - recoveryPercent) * option.maintenance : null;
     return { ...option, score: eligible ? points / 100 : null };
@@ -36,4 +36,37 @@ export function classifyLatency(elapsedTenths, boundTenths) {
   if (upper <= latencyLimitTenths) return { lower, upper, status: 'Pass' };
   if (lower > latencyLimitTenths) return { lower, upper, status: 'Fail' };
   return { lower, upper, status: 'Inconclusive' };
+}
+
+/**
+ * One return sent across the catalogue interface. `loss` is 'none', 'request' or 'reply' and affects the first try only.
+ * Each step holds the message and the records on both sides after it. A retry with a new identifier looks like a new return.
+ */
+export function returnExchange({ loss = 'none', keepId = true }) {
+  const posted = [];
+  const steps = [];
+  const send = (id, lost) => {
+    const known = posted.includes(id);
+    if (!lost && !known) posted.push(id);
+    steps.push({ from: 'kiosk', id, lost, posted: [...posted], waiting: true });
+    return known;
+  };
+  const reply = (id, lost, known = false) => steps.push({ from: 'catalogue', id, lost, known, posted: [...posted], waiting: lost });
+  send('E17', loss === 'request');
+  if (loss !== 'request') reply('E17', loss === 'reply');
+  if (loss !== 'none') {
+    const id = keepId ? 'E17' : 'E18';
+    reply(id, false, send(id, false));
+  }
+  return steps;
+}
+
+export const binCapacity = 150;
+
+/** Bin that fills at a steady rate. Times are hours after the alert. Staff empty it `response` hours after the alert. */
+export function binResponse({ rate, alertAt, response }) {
+  if (!(rate > 0) || alertAt < 0 || alertAt > binCapacity || response < 0) throw new RangeError('Use a positive rate, an alert level inside the bin and a response time of zero or more.');
+  const headroom = (binCapacity - alertAt) / rate;
+  const closed = Math.max(0, response - headroom);
+  return { headroom, closed, turnedAway: closed * rate, atArrival: Math.min(binCapacity, alertAt + rate * response) };
 }
