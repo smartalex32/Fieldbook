@@ -104,7 +104,7 @@ function ThreeCeilings() {
 
 function GapCloses() {
   const x = v => 40 + (v - 38) * 32;
-  return <><Wire d="M30 70H380" />{[38, 40, 42, 44, 46, 48].map(v => <g key={v}><path d={`M${x(v)} 65V75`} stroke={c.ink} /><Label x={x(v)} y={94} size={13} mono tone={c.muted}>{v}</Label></g>)}<rect x={x(42)} y="56" width={x(45) - x(42)} height="28" fill={tone.extra} fillOpacity=".3" stroke={tone.extra} strokeWidth="1.8" /><circle cx={x(42)} cy="70" r="6" fill={tone.done} /><Mark x={x(42) - 8} y={40} anchor="end" color={tone.done}>found: 42</Mark><Mark x={x(45) + 8} y={40} anchor="start" color={tone.now}>ceiling: 45</Mark><Note x={200} y={126}>the best answer lies somewhere in the shaded gap</Note></>;
+  return <><Wire d="M30 70H380" />{[38, 40, 42, 44, 46, 48].map(v => <g key={v}><path d={`M${x(v)} 65V75`} stroke={c.ink} /><Label x={x(v)} y={98} size={13} mono tone={c.muted}>{v}</Label></g>)}<rect x={x(42)} y="56" width={x(45) - x(42)} height="22" fill={tone.extra} fillOpacity=".3" stroke={tone.extra} strokeWidth="1.8" /><circle cx={x(42)} cy="70" r="6" fill={tone.done} /><Mark x={x(42) - 8} y={40} anchor="end" color={tone.done}>found: 42</Mark><Mark x={x(45) + 8} y={40} anchor="start" color={tone.now}>ceiling: 45</Mark><Note x={200} y={126}>the best answer lies somewhere in the shaded gap</Note></>;
 }
 
 export default {

@@ -31,12 +31,12 @@ test('foundation labs reach the results named in their prompts', async ({ page }
   let { lab, reads, set, end, pick, choose, said, next } = await openLab(page, 'contracts-and-invariants');
   await end();
   await reads('Records left', '0');
-  await expect(lab.getByText('the rule holds')).toBeVisible();
+  await expect(lab.getByText('the rule holds', { exact: true })).toBeVisible();
   await pick('Forget to check');
-  await expect(lab.getByText('the rule is broken')).toBeVisible();
+  await expect(lab.getByText('the rule is broken', { exact: true })).toBeVisible();
   await pick('Forget to move on');
   await end();
-  await expect(lab.getByText('the rule holds')).toBeVisible();
+  await expect(lab.getByText('the rule holds', { exact: true })).toBeVisible();
   await reads('Records left', '3');
 
   ({ reads, set } = await openLab(page, 'growth-and-inputs'));

@@ -122,8 +122,9 @@ export function OrderLab({ initialAlgorithm = 'binary', initialOrder = 'mixed', 
   const { at, setIndex } = useSteps(initialStep);
   const steps = traceOrder(orderFixtures[order], algorithm, target);
   const index = at(steps);
-  const { records, active, area, boundary, comparisons, writes } = steps[index];
+  const { records, active, area, comparisons, writes } = steps[index];
   const searching = algorithm === 'binary';
+  const boundary = searching && area[0] === area[1] ? area[0] : undefined;
   const ties = records.filter(r => r.key === 3).map(r => r.tag);
   const kept = ties.join() === [...ties].sort().join();
   return <StepLab title={{ binary: `Find the first key of at least ${target}`, insertion: 'Insertion sort', selection: 'Selection sort', merge: 'Merge sort' }[algorithm]} status={`${comparisons} comparisons`} height={212} steps={steps} index={index} onStep={setIndex}
@@ -140,7 +141,7 @@ export function OrderLab({ initialAlgorithm = 'binary', initialOrder = 'mixed', 
         })}
         {area && area[1] > area[0] && <Brace x1={x0 + area[0] * cell} x2={x0 + area[1] * cell} y={150} color={searching ? tone.data : tone.done} />}
         {area && area[1] > area[0] ? <Note x={Math.min(w - 74, Math.max(74, x0 + (area[0] + area[1]) * cell / 2))} y={176}>{searching ? 'still possible' : algorithm === 'merge' && index < steps.length - 1 ? 'merged run' : 'in order'}</Note>
-          : searching ? <Caret x={x0 + boundary * cell} y={150} tone={tone.done}>{`index ${boundary}`}</Caret> : null}
+          : searching ? <><Caret x={x0 + boundary * cell} y={150} tone={tone.done} /><Label x={Math.min(w - 40, Math.max(40, x0 + boundary * cell))} y={175} size={13} tone={tone.done}>{`index ${boundary}`}</Label></> : null}
         <Note x={w / 2} y={204}>{searching ? 'each bar is one record' : kept ? `3${ties[0]} is still before 3${ties[1]}` : `3${ties[0]} is now before 3${ties[1]}`}</Note>
       </>;
     }}

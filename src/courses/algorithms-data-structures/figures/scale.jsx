@@ -35,8 +35,8 @@ function PrefixTableFigure() {
 
 function RollingWindow() {
   const digits = [3, 1, 4, 1, 5];
-  return <><Mark x={8} y={18} anchor="start">A window of three digits</Mark><Slots x={30} y={30} w={46} items={digits.map((v, k) => ({ v, tone: k === 0 ? tone.wrong : k === 3 ? tone.now : k < 3 ? tone.done : tone.rest, strong: k < 4 }))} /><Brace x1={30} x2={168} y={66} color={tone.wrong} /><Brace x1={76} x2={214} y={76} color={tone.now} /><Mark x={264} y={50} anchor="start" mono>314</Mark>
-    <Mark x={264} y={80} anchor="start" color={tone.wrong}>take off 300</Mark><Mark x={264} y={106} anchor="start">shift: 14 × 10</Mark><Mark x={264} y={132} anchor="start" color={tone.now}>add 1</Mark><Mark x={264} y={158} anchor="start" mono>141</Mark><Note x={122} y={112}>3 leaves, 1 enters</Note><Note x={122} y={129}>the 14 is not read again</Note></>;
+  return <><Mark x={8} y={18} anchor="start">A window of three digits</Mark><Slots x={30} y={30} w={46} items={digits.map((v, k) => ({ v, tone: k === 0 ? tone.wrong : k === 3 ? tone.now : k < 3 ? tone.done : tone.rest, strong: k < 4 }))} /><Brace x1={30} x2={168} y={66} color={tone.wrong} /><Brace x1={76} x2={214} y={76} color={tone.now} /><Mark x={274} y={50} anchor="start" mono>314</Mark>
+    <Mark x={274} y={80} anchor="start" color={tone.wrong}>take off 300</Mark><Mark x={274} y={106} anchor="start">shift: 14 × 10</Mark><Mark x={274} y={132} anchor="start" color={tone.now}>add 1</Mark><Mark x={274} y={158} anchor="start" mono>141</Mark><Note x={122} y={112}>3 leaves, 1 enters</Note><Note x={122} y={129}>the 14 is not read again</Note></>;
 }
 
 const code = huffman({ A: 5, B: 2, C: 1, D: 1 });

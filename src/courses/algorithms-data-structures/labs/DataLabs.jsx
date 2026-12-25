@@ -63,7 +63,7 @@ export function BloomLab() {
         {bits.map((bit, k) => { const [x, y] = spot(k); const asked = checked.includes(k); return <Slot key={k} x={x - cell / 2} y={y} w={cell} h={28} tone={asked ? bit ? tone.now : tone.wrong : bit ? tone.aid : tone.rest} strong={asked} dash={!bit && !asked}>{bit}</Slot>; })}
         <Mark x={w / 2} y={192} color={maybe ? inserted ? tone.done : tone.wrong : tone.done}>{maybe ? inserted ? 'may be stored: right' : 'may be stored: wrong' : 'never stored: certain'}</Mark>
         <Note x={w / 2} y={222}>{count ? `${count} ${count === 1 ? 'key is' : 'keys are'} stored: e11${count > 1 ? ` to ${stored.at(-1)}` : ''}` : 'no keys are stored'}</Note>
-        <Note x={w / 2} y={244}>{newest.length ? `the last one uses ${new Set(newest).size === 1 ? 'bit' : 'bits'} ${[...new Set(newest)].sort((a, b) => a - b).join(' and ')}` : 'every bit is off'}</Note>
+        <Note x={w / 2} y={244}>{newest.length ? `bits of the last one: ${[...new Set(newest)].sort((a, b) => a - b).join(', ')}` : 'every bit is off'}</Note>
       </>;
     }}
     legend={[['key being checked', tone.now], ['turned on by stored keys', tone.aid], ['checked and off', tone.wrong]]}
