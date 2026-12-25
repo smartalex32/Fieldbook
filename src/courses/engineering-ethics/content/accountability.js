@@ -109,7 +109,7 @@ export const accountabilityLessons = [
     }],
     lab: 'group-errors',
     labPrompt: 'Check more main-language requests and watch the rate for everyone together. Did the service improve for the second group? Then check more additional-language requests and see what narrows.',
-    labModelNote: 'The main-language error rate stays at 2%, rounded to whole requests. The interval covers chance in the sample. It does not cover a test that differs from real use.',
+    labModelNote: 'The main-language error rate is set to 2%. Both groups are rounded to whole requests, so a small test can miss the rate you aimed for. The interval covers chance in the sample. It does not cover a test that differs from real use.',
     questions: [
       { prompt: 'The chart shows a lower overall error rate after testing twice as many main-language requests. The additional-language error count and sample size are unchanged. What should you report?', answer: 'Report both sets of group counts and rates. A larger share of low-error cases can lower the aggregate while the observed error rate for people in the other group stays the same. Keep the separate evidence gap visible in the decision.' },
       { prompt: 'A policy calls a review human-led, but staff have no time to see the underlying request and cannot change the queue. What needs to change before live operation?', answer: 'Give staff access to the necessary evidence, enough time, clear override authority and a fallback. Test whether people can use the review channel and receive corrections. Keep the live decision on hold while those controls are unverified.' },

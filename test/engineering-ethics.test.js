@@ -4,7 +4,7 @@ import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import ethics from '../src/courses/engineering-ethics/course.js';
 import { evaluateRelease, initialReleaseConditions } from '../src/courses/engineering-ethics/labs/release-model.js';
-import { applicableSources, areaCounts, breachNotices, errorRate, influenceChain, lockerEnergy, runCounts } from '../src/courses/engineering-ethics/labs/models.js';
+import { applicableSources, appointments, areaCounts, breachNotices, errorRate, influenceChain, lockerEnergy, runCounts } from '../src/courses/engineering-ethics/labs/models.js';
 
 const plan = readFileSync(new URL('../docs/engineering-ethics-course-plan.md', import.meta.url), 'utf8');
 const units = ethics.curriculum.flatMap(group => group.units);
@@ -128,6 +128,19 @@ test('grouping appointments never loses one, and holding back small counts only 
   }
   assert.ok(areaCounts({ size: 1, weeks: 1, least: 1 }).alone > 0);
   assert.equal(areaCounts({ size: 4, weeks: 4, least: 1 }).alone, 0);
+});
+
+test('the privacy prompt works: larger areas hide everyone, and another week can expose someone', () => {
+  const alone = (size, weeks) => areaCounts({ size, weeks, least: 1 }).alone;
+  assert.ok(alone(1, 1) > alone(2, 1) && alone(2, 1) > alone(4, 1));
+  assert.equal(alone(4, 1), 0);
+  assert.ok(alone(4, 2) > 0);
+  // Every week mixes town and countryside, so no single week is a special case.
+  for (const week of [0, 1, 2, 3]) {
+    const visits = appointments.filter(visit => visit.week === week);
+    const town = visits.filter(({ x, y }) => x >= 4 && x < 8 && y >= 2 && y < 5).length;
+    assert.ok(town >= 6 && town <= 11, `week ${week} has ${town} town visits of ${visits.length}`);
+  }
 });
 
 test('locker electricity matches the lesson and the two options draw level after six years', () => {

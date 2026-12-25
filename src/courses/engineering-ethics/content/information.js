@@ -103,7 +103,7 @@ export const informationLessons = [
       text: 'Write the purpose as “estimate staffing by service area and week”. Distinguish the dispatcher’s callback record from the analyst’s weekly count. Combine small areas or suppress small counts where disclosure is plausible, and validate whether the resulting report still supports staffing. Assign the dispatch owner to restrict contact access and delete it under the approved retention schedule. A request to send person-level history to a supplier triggers a separate purpose, necessity and authority review.',
     }],
     lab: 'small-groups',
-    labPrompt: 'Start with small areas and one week. Make the areas larger, then add weeks, until nobody stands alone. Then go back to small areas and raise the smallest count shown. How many appointments disappear from the report?',
+    labPrompt: 'Start with small areas and one week. Make the areas larger until nobody stands alone. Then add weeks. Does that always help? Last, go back to small areas and raise the smallest count shown. How many appointments disappear from the report?',
     labModelNote: 'The 60 appointments are invented, and half of them fall in one town. A count above one can still give someone away when it is combined with other facts.',
     questions: [
       { prompt: 'The analyst removes names but retains timestamps, street block and a stable resident code. What information is needed before sharing?', answer: 'Review who can link the remaining fields to a person, including from other records. Check whether each field and the stable history are necessary. Compare coarser aggregates before approving a restricted transfer, and confirm the applicable basis and retention obligations.' },

@@ -20,9 +20,9 @@ function ThreeVersions() {
 
 function TwoNotices() {
   const x = h => 40 + h * 3.4;
-  return <><Mark x={x(0)} y={24} anchor="start">the organisation learns of the breach</Mark><path d={`M${x(0)} 32V214`} stroke={tone.harm} strokeWidth="2.4" /><rect x={x(0)} y="52" width={x(72) - x(0)} height="34" fill={tone.decide} fillOpacity=".2" stroke={tone.decide} strokeWidth="1.8" /><Mark x={x(36)} y={74}>tell the regulator</Mark><path d={`M${x(72)} 40V206`} stroke={tone.unknown} strokeWidth="2.6" strokeDasharray="7 4" /><Mark x={x(72) + 8} y={74} anchor="start">72 hours</Mark>
-    <rect x={x(0)} y="102" width={x(34) - x(0)} height="34" fill={tone.people} fillOpacity=".25" stroke={tone.people} strokeWidth="1.8" /><Mark x={x(17)} y={124}>tell people</Mark><Mark x={x(34) + 8} y={124} anchor="start">if their risk</Mark><Mark x={x(72) + 8} y={124} anchor="start">is likely high</Mark>
-    <path d={`M${x(0)} 170H${x(98)}`} stroke={tone.work} strokeWidth="7" strokeOpacity=".5" /><Mark x={x(2)} y={158} anchor="start">limit the harm, fix it, check the fix</Mark><path d={`M${x(0)} 206H${x(100)}`} stroke={c.axis} strokeWidth="2" />{[0, 24, 48, 72, 96].map(h => <Label key={h} x={x(h)} y={226} size={13} mono weight={500} tone={c.muted}>{h}</Label>)}<Mark x={x(48)} y={244} color={c.muted}>hours</Mark></>;
+  return <><Mark x={x(0)} y={24} anchor="start">the organisation learns of the breach</Mark><path d={`M${x(0)} 32V248`} stroke={tone.harm} strokeWidth="2.4" /><rect x={x(0)} y="52" width={x(72) - x(0)} height="34" fill={tone.decide} fillOpacity=".2" stroke={tone.decide} strokeWidth="1.8" /><Mark x={x(36)} y={74}>tell the regulator</Mark><path d={`M${x(72)} 40V96`} stroke={tone.unknown} strokeWidth="2.6" strokeDasharray="7 4" /><Mark x={x(72) + 8} y={74} anchor="start">72 hours</Mark>
+    <path d={`M${x(0)} 106H${x(60)}V140H${x(0)}Z`} fill={tone.people} fillOpacity=".25" /><path d={`M${x(60)} 106h34v34h-34Z`} fill={tone.people} fillOpacity=".1" /><path d={`M${x(60)} 106H${x(0)}V140H${x(60)}`} fill="none" stroke={tone.people} strokeWidth="1.8" /><path d={`M${x(60)} 106h34M${x(60)} 140h34`} stroke={tone.people} strokeWidth="1.8" strokeDasharray="4 5" /><Mark x={x(0) + 8} y={128} anchor="start">tell people as soon as possible</Mark><Mark x={x(0) + 8} y={158} anchor="start">only if the risk is likely high</Mark>
+    <path d={`M${x(0)} 206H${x(98)}`} stroke={tone.work} strokeWidth="7" strokeOpacity=".5" /><Mark x={x(2)} y={194} anchor="start">limit the harm, fix it, check the fix</Mark><path d={`M${x(0)} 240H${x(100)}`} stroke={c.axis} strokeWidth="2" />{[0, 24, 48, 72, 96].map(h => <Label key={h} x={x(h)} y={260} size={13} mono weight={500} tone={c.muted}>{h}</Label>)}<Mark x={x(48)} y={278} color={c.muted}>hours</Mark></>;
 }
 
 function MinimumReport() {
@@ -68,7 +68,7 @@ function WaysForward() {
 
 export default {
   'information-has-a-purpose': [184, TwoUses], 'two-checks': [166, TwoChecks], 'three-versions': [170, ThreeVersions],
-  'coordinate-a-disclosure': [254, TwoNotices], 'minimum-report': [168, MinimumReport], 'no-reply': [216, NoReply],
+  'coordinate-a-disclosure': [288, TwoNotices], 'minimum-report': [168, MinimumReport], 'no-reply': [216, NoReply],
   'design-for-privacy': [186, PointsToCounts], 'still-recognisable': [166, StillRecognisable], 'how-long-each-lives': [172, HowLongEachLives],
   'check-rights-before-reuse': [186, LicenceFence], 'several-rights': [182, SeveralRights], 'ways-forward': [180, WaysForward],
 };

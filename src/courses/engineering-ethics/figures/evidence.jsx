@@ -32,8 +32,8 @@ function HazardExposure() {
 
 function EscalationPath() {
   return <><Colleague x={48} y={176} tone={tone.work} name="engineer" /><Colleague x={186} y={116} tone={tone.decide} name="duty lead" /><Colleague x={330} y={58} tone={tone.decide} name="next authority" />
-    <Arrow x1={74} y1={164} x2={156} y2={128} color={tone.work} width={2.6} /><Arrow x1={214} y1={104} x2={298} y2={70} color={tone.work} width={2.6} /><Bubble x={90} y={30} w={128} lines={['“Open it today', 'anyway.”']} tone={tone.harm} from="bottom" at={0.72} />
-    <Sheet x={92} y={178} w={286} h={62} tone={tone.work}><Mark x={104} y={202} anchor="start">what was seen, and what was not checked</Mark><Mark x={104} y={222} anchor="start">who could be hurt, and what to do now</Mark></Sheet></>;
+    <Arrow x1={74} y1={164} x2={156} y2={128} color={tone.work} width={2.6} /><path d="M78 180C150 192 268 192 318 116" fill="none" stroke={tone.work} strokeWidth="2.6" /><path d="M326 104l-1 14l-12 -7Z" fill={tone.work} /><Mark x={106} y={132} anchor="end">1 first</Mark><Mark x={302} y={176} anchor="start">2 if overruled</Mark><Bubble x={90} y={30} w={128} lines={['“Open it today', 'anyway.”']} tone={tone.harm} from="bottom" at={0.72} />
+    <Sheet x={92} y={206} w={286} h={62} tone={tone.work}><Mark x={104} y={230} anchor="start">what was seen, and what was not checked</Mark><Mark x={104} y={250} anchor="start">who could be hurt, and what to do now</Mark></Sheet></>;
 }
 
 function HoldAndRestart() {
@@ -75,7 +75,7 @@ function BeforeRecruiting() {
 
 export default {
   'evidence-before-release': [222, OneSquareSeen], 'unknown-or-failed': [180, UnknownOrFailed], meanwhile: [174, Meanwhile],
-  'safety-release-decisions': [212, InsideTheFence], 'hazard-and-exposure': [274, HazardExposure], 'escalation-path': [250, EscalationPath], 'hold-and-restart': [174, HoldAndRestart],
+  'safety-release-decisions': [212, InsideTheFence], 'hazard-and-exposure': [274, HazardExposure], 'escalation-path': [278, EscalationPath], 'hold-and-restart': [174, HoldAndRestart],
   'preserve-data-integrity': [212, ThirtyRuns], 'trace-back': [174, TraceBack], 'correction-keeps-both': [174, CorrectionKeepsBoth],
   'protect-research-participants': [240, TwoInvitations], 'where-scores-go': [188, WhereScoresGo], 'before-recruiting': [178, BeforeRecruiting],
 };

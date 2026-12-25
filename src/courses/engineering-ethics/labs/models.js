@@ -27,11 +27,11 @@ export function breachNotices({ risk, hours }) {
   return { regulator: risk !== 'none', people: risk === 'high', late: risk !== 'none' && hours > 72 };
 }
 
-/** Sixty invented appointments: east and north position in kilometres, and week. Half of them fall in one town. */
+/** Sixty invented appointments: east and north position in kilometres, and week. Half of them fall in one town, and every week mixes town and countryside. */
 export const appointments = Array.from({ length: 60 }, (_, k) => {
   const mix = seed => { const v = Math.sin((k + 1) * seed) * 43758.5453; return v - Math.floor(v); };
   const town = k % 2 === 0;
-  return { x: town ? 4 + mix(12.9898) * 4 : mix(12.9898) * 12, y: town ? 2 + mix(78.233) * 3 : mix(78.233) * 8, week: k % 4 };
+  return { x: town ? 4 + mix(12.9898) * 4 : mix(12.9898) * 12, y: town ? 2 + mix(78.233) * 3 : mix(78.233) * 8, week: Math.floor(((k + 36) % 60) / 15) };
 });
 
 /** Counts by square area over the first `weeks` weeks, with counts below `least` held back. */
@@ -43,7 +43,7 @@ export function areaCounts({ size, weeks, least }) {
     cells.push({ col, row, count, shown: count >= least });
   }
   const shown = cells.filter(cell => cell.shown && cell.count > 0);
-  return { cells, used, total: used.length, visible: shown.reduce((sum, cell) => sum + cell.count, 0), alone: shown.filter(cell => cell.count === 1).length, smallest: shown.length ? Math.min(...shown.map(cell => cell.count)) : null };
+  return { cells, total: used.length, visible: shown.reduce((sum, cell) => sum + cell.count, 0), alone: shown.filter(cell => cell.count === 1).length, smallest: shown.length ? Math.min(...shown.map(cell => cell.count)) : null };
 }
 
 /** Electricity in gigajoules up to a year, and the year at which replacing the lockers catches up with repairing them. */
