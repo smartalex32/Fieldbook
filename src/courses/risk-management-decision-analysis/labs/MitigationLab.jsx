@@ -1,51 +1,55 @@
 import React, { useState } from 'react';
-import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { LabData, percent } from './LabData.jsx';
+import { c, ControlGroup, Curve, Drawing, FigurePlot, Guide, LabData, Mark, Note, percent, PlotStage, ProjectLab, Slider, StagePair, tone } from './parts.jsx';
 import { mitigationTrade, optionValue, riskGate } from './mitigation-model.js';
 
 const score = value => (Math.abs(value) < 1e-10 ? 0 : value).toFixed(4);
+const colors = { baseline: c.axis, pumps: tone.work, feed: tone.change };
 
 export default function MitigationLab() {
   const [shared, setShared] = useState(2);
   const [weight, setWeight] = useState(60);
-  const rate = shared / 100;
-  const { options, winners, margin, switchWeight } = mitigationTrade(rate, weight / 100);
+  const { options, winners, margin, switchWeight } = mitigationTrade(shared / 100, weight / 100);
   const [, pumps, feed] = options;
-  const start = feed.labourValue - pumps.labourValue;
-  const end = feed.riskValue - pumps.riskValue;
   const tieLabel = switchWeight === null ? 'No tie from 0–100%' : percent(switchWeight, 2);
-  const comparison = pumps.eligible && feed.eligible
-    ? 'Both mitigations pass at the selected estimate'
-    : 'Use the score comparison when both mitigations pass the gate';
+  const passing = options.filter(option => option.eligible);
   const weights = [...new Set([0, weight / 100, switchWeight, 1].filter(value => value !== null))].sort((a, b) => a - b);
 
-  return <div className="extra-lab risk-lab">
-    <p>Either pump can maintain circulation alone and switchover is immediate. Any loss of required circulation invalidates the run. Each local failure lasts for the rest of the shift. With no shared supply loss, local failures are independent. Better pumps change each local probability from 10% to 5%. Split feed retains the 10% local probabilities and assumes the residual shared supply loss that stops both pumps occurs at one quarter of the baseline chance.</p>
-    <div className="risk-controls">
-      <Slider name="Baseline shared interruption probability" value={shared} min={0} max={10} step={0.25}
-        onChange={setShared} format={value => value.toFixed(2) + '% per shift'} />
-      <Slider name="Residual risk weight" value={weight} min={0} max={100} step={0.5}
-        onChange={setWeight} format={value => value + '%'} />
-    </div>
-    <Metrics items={[
+  return <ProjectLab
+    result={!winners.length ? 'Every option is over the limit. No weight can fix that, so the design has to change.'
+      : passing.length === 1 ? `Only ${passing[0].label.toLowerCase()} is within the limit, so the weight does not matter here.`
+        : `${passing.length} options are within the limit. At this weight ${winners.map(option => option.label.toLowerCase()).join(' and ')} ${winners.length > 1 ? 'tie' : 'scores highest'}.`}
+    items={[
       ['Highest eligible value at this estimate', winners.length ? winners.map(option => option.label).join(' / ') : 'No option passes'],
       ['Hard gate', 'At most ' + percent(riskGate, 1) + ' per shift'],
       ['Risk + labour weights', weight + '% + ' + (100 - weight) + '% = 100%'],
       ['Split feed − better pumps', score(margin)],
       ['Score tie at risk weight', tieLabel],
-    ]} />
-    <Axes label={'Split feed minus better pumps score against risk weight. Score tie: ' + tieLabel + '. ' + comparison + '.'}
-      responsive xLabel="Residual risk weight (%)" yLabel="Score margin" xTicks={[0, 25, 50, 75, 100]}
-      yTicks={[-0.6, -0.3, 0, 0.3, 0.6]} xDomain={[0, 100]} yDomain={[-0.6, 0.6]}>
-      {(x, y) => <>
-        <path d={`M${x(0)} ${y(0)}H${x(100)}`} stroke="var(--text)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-        <path d={`M${x(0)} ${y(start)}L${x(100)} ${y(end)}`} stroke="var(--chart-primary)"
-          strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-        {switchWeight !== null && <circle cx={x(switchWeight * 100)} cy={y(0)} r="5" fill="var(--plot)" stroke="var(--text)" strokeWidth="2" />}
-        <circle cx={x(weight)} cy={y(margin)} r="4" fill="var(--chart-primary)" />
-      </>}
-    </Axes>
-    <p className="lab-caption">{comparison}. The open marker indicates a score tie when one exists. Raw risk governs eligibility. To check acceptance across a credible range, test its upper end with the other model inputs fixed. The risk value scale runs from 1 at 0% to 0 at 5%, and the labour scale from 1 at 20 h to 0 at 60 h. Values are capped at the anchors.</p>
+    ]}
+    caption="Better pumps cut each pump’s chance of failing from 10% to 5%. Split feed leaves the pumps alone and is assumed to cut the shared loss to a quarter. The risk value runs from 1 at 0% to 0 at 5% and stays at 0 above that. The labour value runs from 1 at 20 h to 0 at 60 h.">
+    <StagePair>
+      <PlotStage formula="First the limit" status={`${passing.length} of 3 pass`} tone={passing.length ? undefined : 'danger'}>
+        <Drawing height={262} maxWidth={460} label={options.map(option => `${option.label}: ${percent(option.risk, 2)}, ${option.eligible ? 'within' : 'over'} the 2.5% limit`).join('. ') + '.'}>{width =>
+          <FigurePlot x={44} y={28} w={width - 58} h={184} xDomain={[0, 3]} yDomain={[0, 12]} xTicks={[[0.5, 'current'], [1.5, 'pumps'], [2.5, 'split feed']]} yTicks={[[0, '0'], [2.5, '2.5%'], [5, '5%'], [10, '10%']]} yLabel="chance of losing circulation">{(px, py) => <>
+            {options.map((option, index) => { const x = px(index + 0.5) - 22; const [low, high] = [option.shared * 100, option.risk * 100]; return <g key={option.id}><rect x={x} y={py(low)} width="44" height={py(0) - py(low)} fill={tone.limit} fillOpacity=".4" stroke={tone.limit} strokeWidth="1.6" /><rect x={x} y={py(high)} width="44" height={py(low) - py(high)} fill={tone.work} fillOpacity=".34" stroke={tone.work} strokeWidth="1.6" /><Mark x={x + 22} y={py(Math.max(high, 2.5)) - 8} mono color={option.eligible ? tone.proof : tone.fault}>{percent(option.risk, 2)}</Mark></g>; })}
+            <Guide d={`M${px(0)} ${py(2.5)}H${px(3)}`} color={tone.fault} width={2.4} /></>}</FigurePlot>}</Drawing>
+        <div className="project-key project-note">Amber: the shared feed. Blue: both pumps. Dashed line: the limit.</div>
+      </PlotStage>
+      <PlotStage formula="Then the preference" status={`weight ${weight}%`}>
+        <Drawing height={262} maxWidth={460} label={'Scores against risk weight for better pumps and split feed. Score tie: ' + tieLabel + '.'}>{width =>
+          <FigurePlot x={44} y={28} w={width - 62} h={184} xDomain={[0, 100]} yDomain={[0, 1]} xTicks={[[0, '0'], [50, '50%'], [100, '100%']]} yTicks={[[0, '0'], [0.5, '0.5'], [1, '1.0']]} xLabel="weight given to risk" yLabel="total score">{(px, py) => <>
+            <Guide d={`M${px(weight)} ${py(0)}V${py(1)}`} color={c.axis} />
+            {[pumps, feed].map(option => <g key={option.id}><Curve points={[[0, optionValue(option, 0)], [100, optionValue(option, 1)]]} px={px} py={py} tone={colors[option.id]} width={option.eligible ? 3 : 1.8} dash={option.eligible ? undefined : '3 5'} /><circle cx={px(weight)} cy={py(option.value)} r="5.5" fill={option.eligible ? colors[option.id] : c.plot} stroke={colors[option.id]} strokeWidth="2.2" /></g>)}
+            {switchWeight !== null && <circle cx={px(switchWeight * 100)} cy={py(optionValue(pumps, switchWeight))} r="9" fill="none" stroke={c.ink} strokeWidth="2" />}
+          </>}</FigurePlot>}</Drawing>
+        <div className="project-key project-note">Blue: better pumps. Violet: split feed. A dotted line is over the limit. The ring marks a tie.</div>
+      </PlotStage>
+    </StagePair>
+    <ControlGroup title="Change an estimate, then a preference">
+      <Slider name="Baseline shared interruption probability" value={shared} min={0} max={10} step={0.25}
+        onChange={setShared} format={value => value.toFixed(2) + '% per shift'} />
+      <Slider name="Residual risk weight" value={weight} min={0} max={100} step={0.5}
+        onChange={setWeight} format={value => value + '%'} />
+    </ControlGroup>
     <LabData label="Inspect the mitigation decision table"
       columns={['Option', 'Campaign labour (h)', 'Shared chance per shift', 'Local chance with intact feed', 'Residual risk per shift', 'Gate', 'Labour value', 'Risk value', 'Weighted value']}
       rows={options.map(option => [
@@ -54,6 +58,5 @@ export default function MitigationLab() {
       ])} />
     <LabData label="Inspect the score margin by weight" columns={['Risk weight', 'Labour weight', 'Split feed − better pumps']}
       rows={weights.map(value => [percent(value, 4), percent(1 - value, 4), score(optionValue(feed, value) - optionValue(pumps, value))])} />
-    <p className="lab-caption">Check the 2% baseline shared estimate by counting expected cases out of 10,000 shifts. Better pumps leaves 200 shared and 24.5 local cases, or 2.245%. Split feed leaves 50 shared and 99.5 local cases, or 1.495%.</p>
-  </div>;
+  </ProjectLab>;
 }

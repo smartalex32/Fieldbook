@@ -3,7 +3,8 @@ import { credibility, fault, fmea, trades } from './sources.js';
 export const mitigationLessons = [
   {
     id: 'prepare-mitigation-analysis',
-    illustration: false,
+    figureAfter: 'Say which combinations stop the service', conceptFigures: { 'Choose the event to prevent': 'fault-to-top-event', 'Give each control a purpose': 'two-places-to-act' }, markdown: true,
+    intuition: 'A house with two lamps still goes dark if both are plugged into one socket and its fuse blows. A better bulb and a second socket protect against different things.',
     title: 'Where can a mitigation act?',
     summary: 'Follow loss of circulation from a local fault to the system objective and distinguish prevention and recovery.',
     intro: true,
@@ -12,21 +13,24 @@ export const mitigationLessons = [
     outcome: 'Describe how a proposed change affects a named failure path and evaluation criterion.',
     concepts: [
       { title: 'Choose the event to prevent', text: 'Alder needs continuous circulation throughout one shift. A failure mode describes the way an item fails to perform its function, such as a pump failing to start on command. The unwanted outcome the team is modelling is called the top event. Any loss of required circulation during the shift invalidates the run.' },
-      { title: 'Say which combinations stop the service', text: 'An interruption of the shared supply stops both pumps. With the supply intact, either pump can provide the required circulation alone and the switch between them is immediate. A local failure takes a pump out for the rest of the shift. So two local failures in the same shift leave no pump running from the second failure onwards. A fault tree records such combinations with gates. An AND gate is true only when every input event happens. An OR gate is true when at least one input event happens. Here the top event is shared supply loss OR (local failure of A AND local failure of B).' },
-      { title: 'Give each control a purpose', text: 'Improving pump reliability prevents some local failures. Giving each pump its own feed, the split-feed option, lowers the assumed chance of a supply loss that stops both pumps. A hard gate is a limit every option must meet. Set the gate on interruption probability before scoring criteria that can be traded against each other, such as implementation labour. Compare the baseline and each proposal under the same operating conditions.' },
+      { title: 'Say which combinations stop the service', text: 'An interruption of the shared supply stops both pumps. With the supply intact, either pump can provide the required circulation alone and the switch between them is immediate.\n\nA local failure takes a pump out for the rest of the shift. So two local failures in the same shift leave no pump running from the second failure onwards.\n\nA fault tree records such combinations with gates. An AND gate is true only when every input event happens. An OR gate is true when at least one input event happens.\n\nHere the top event is shared supply loss OR (local failure of A AND local failure of B).' },
+      { title: 'Give each control a purpose', text: 'Improving pump reliability prevents some local failures.\n\nGiving each pump its own feed, the split-feed option, lowers the assumed chance of a supply loss that stops both pumps.\n\nA hard gate is a limit every option must meet. Set the gate on interruption probability before scoring criteria that can be traded against each other, such as implementation labour.\n\nCompare the baseline and each proposal under the same operating conditions.' },
     ],
     questions: [],
     sources: [fault, credibility],
   },
   {
     id: 'fault-trees-and-common-causes',
+    figureAfter: 'Start from loss of circulation', conceptFigures: { 'Count the shared event once': 'ten-thousand-shifts', 'Distinguish a gate from a probability rule': 'wrong-product' }, intuition: 'Two alarm clocks are a good safeguard until you notice that both run off the mains. One power cut silences them together.',
+    lab: 'fault-tree-shifts',
+    labPrompt: 'Halve the chance that each pump fails, from 10% to 5%, and see how little the total moves. Put the pumps back to 10% and halve the shared feed instead, from 2% to 1%. Then set the feed to 0% and compare the last figure with the total.',
+    labModelNote: 'One shift, two pumps and one shared feed. Repairs during the shift and other shared causes are left out.',
     title: 'Model shared and local failures',
     summary: 'Translate a top event into AND and OR logic and quantify it with a separate shared-cause branch.',
     minutes: 14,
     markdown: true,
     prerequisites: ['prepare-mitigation-analysis', 'conditional-probability-and-dependence'],
     outcome: 'Compute a two-pump loss probability and explain which independence assumption supports it.',
-    figureAfter: 'Start from loss of circulation',
     equationNotation: {
       'P': 'Dimensionless probability per shift.',
       'T': 'Loss of required circulation at any time during a shift.',
@@ -35,9 +39,9 @@ export const mitigationLessons = [
       'r_B': 'Probability of unrecoverable local loss of pump B during the shift, given no shared supply loss.',
     },
     concepts: [
-      { title: 'Start from loss of circulation', text: 'A fault tree works backwards from a defined top event to combinations that can produce it. At Alder any loss of required circulation during the shift invalidates the run. A shared supply interruption stops both pumps. Otherwise either pump can carry the load alone and switchover is immediate. A local failure takes its pump out for the rest of the shift even with power available. If both local failures occur in one shift, the second failure leaves neither pump available. If a pump could recover during the shift, circulation would stop only while both outages overlapped.' },
+      { title: 'Start from loss of circulation', text: 'A fault tree works backwards from a defined top event to combinations that can produce it. At Alder any loss of required circulation during the shift invalidates the run.\n\nA shared supply interruption stops both pumps. Otherwise either pump can carry the load alone and switchover is immediate.\n\nA local failure takes its pump out for the rest of the shift even with power available. If both local failures occur in one shift, the second failure leaves neither pump available.\n\nIf a pump could recover during the shift, circulation would stop only while both outages overlapped.' },
       { title: 'Count the shared event once', text: 'Split the shifts into two groups. In one group a shared supply loss stops both pumps. In the other the feed stays intact. In that group, multiply the two local failure probabilities if local failures are independent **given an intact feed**.\n\n$$P(T)=q+(1-q)r_A r_B.$$\n\n$T$ is the top event, $q$ is the chance of a shared supply loss that stops both pumps, and $r_A$ and $r_B$ are the conditional chances of unrecoverable local failure. All probabilities are dimensionless per shift. If the local states remain dependent on intact-feed shifts, replace the product with the measured or modelled joint conditional probability.' },
-      { title: 'Distinguish a gate from a probability rule', text: 'An AND gate says which events must happen together. Multiplying their separate overall probabilities is correct only if the events are independent. An OR gate also includes the case where both inputs happen. A minimal cut set is a smallest group of events that causes the top event, so removing any member would prevent it. Here the minimal sets are {shared supply loss} and {unrecoverable local A, unrecoverable local B}. Count the local pair only in the intact-feed group so the two probability paths are disjoint. The supply is an explicit modelled dependency. Other shared mechanisms, such as a manufacturing defect that affects both pumps, may still induce dependence even when the feed stays intact.' },
+      { title: 'Distinguish a gate from a probability rule', text: 'An AND gate says which events must happen together. Multiplying their separate overall probabilities is correct only if the events are independent.\n\nAn OR gate also includes the case where both inputs happen.\n\nA minimal cut set is a smallest group of events that causes the top event, so removing any member would prevent it. Here the minimal sets are {shared supply loss} and {unrecoverable local A, unrecoverable local B}.\n\nCount the local pair only in the intact-feed group so the two probability paths are disjoint.\n\nThe supply is an explicit modelled dependency. Other shared mechanisms, such as a manufacturing defect that affects both pumps, may still induce dependence even when the feed stays intact.' },
     ],
     examples: [{
       title: 'A count witness over 10,000 modelled shifts',
@@ -51,7 +55,7 @@ export const mitigationLessons = [
   },
   {
     id: 'failure-modes-and-effects',
-    illustration: false,
+    figureAfter: 'Work upwards from a function', conceptFigures: { 'Test detection and response separately': ['alarm-then-flow', 'same-number-two-dangers'], 'Connect prospective analysis to observed events': 'row-meets-record' }, intuition: 'A smoke alarm does not put out a fire. It helps only if someone hears it, gets there and does something in time.',
     title: 'Trace a failure mode to its effects',
     summary: 'Write a failure modes and effects analysis row and connect a control to evidence of its effectiveness.',
     minutes: 12,
@@ -59,9 +63,9 @@ export const mitigationLessons = [
     prerequisites: ['prepare-mitigation-analysis', 'fault-trees-and-common-causes'],
     outcome: 'Document a failure mode, suspected cause, effects, detection and proposed verification.',
     concepts: [
-      { title: 'Work upwards from a function', text: 'Failure modes and effects analysis (FMEA) starts with an item and its function, then asks how the function can fail and traces effects to the system. A local effect describes what happens at that item. The system effect says how the objective changes. List credible causes as hypotheses with evidence. One row typically analyses a mode in a given operating state. Use a fault tree to check combinations across rows.' },
-      { title: 'Test detection and response separately', text: 'A flow alarm can detect a failed start. When the procedure allows time to recover, the alarm reduces the consequence only if the alert arrives, someone or something acts, and flow returns before the test becomes invalid. Record the detection method, preventive controls, proposed action, owner and test criterion. Some teams rank severity, occurrence and detection and multiply the ranks into a risk priority number (RPN). Treat an RPN like a risk matrix product. It can order rows for review, and it says nothing about how far apart they are. Keep the underlying observations. Keep probability, consequence and prevented-loss estimates in their original units.' },
-      { title: 'Connect prospective analysis to observed events', text: 'The row tells an investigator what to observe and which competing explanations to check. An actual outage needs timestamped records and tests before anyone attributes it to a particular mechanism. Feed verified findings back into the risk register and the model. Keep the equipment version and the observed conditions with the evidence.' },
+      { title: 'Work upwards from a function', text: 'Failure modes and effects analysis (FMEA) starts with an item and its function, then asks how the function can fail and traces effects to the system.\n\nA local effect describes what happens at that item. The system effect says how the objective changes.\n\nList credible causes as hypotheses with evidence. One row typically analyses a mode in a given operating state.\n\nUse a fault tree to check combinations across rows.' },
+      { title: 'Test detection and response separately', text: 'A flow alarm can detect a failed start.\n\nWhen the procedure allows time to recover, the alarm reduces the consequence only if the alert arrives, someone or something acts, and flow returns before the test becomes invalid. Record the detection method, preventive controls, proposed action, owner and test criterion.\n\nSome teams rank severity, occurrence and detection and multiply the ranks into a risk priority number (RPN). Treat an RPN like a risk matrix product. It can order rows for review, and it says nothing about how far apart they are.\n\nKeep the underlying observations. Keep probability, consequence and prevented-loss estimates in their original units.' },
+      { title: 'Connect prospective analysis to observed events', text: 'The row tells an investigator what to observe and which competing explanations to check.\n\nAn actual outage needs timestamped records and tests before anyone attributes it to a particular mechanism.\n\nFeed verified findings back into the risk register and the model. Keep the equipment version and the observed conditions with the evidence.' },
     ],
     examples: [{
       title: 'Two modes and two checks',
@@ -75,7 +79,7 @@ export const mitigationLessons = [
   },
   {
     id: 'weighted-trade-studies',
-    illustration: false,
+    figureAfter: 'Keep measurements and preferences separate', conceptFigures: { 'Weight the whole swing': 'stacked-score', 'Check the model before ranking': 'limit-before-score' }, intuition: 'Choosing a flat means trading rent against distance. You cannot add pounds to kilometres, so you first ask how good each rent and each distance is to you.',
     title: 'Compare options on common value scales',
     summary: 'Screen infeasible options and use anchored values and swing weights to compare the rest.',
     minutes: 15,
@@ -90,9 +94,9 @@ export const mitigationLessons = [
       'j': 'Index over the criteria.',
     },
     concepts: [
-      { title: 'Keep measurements and preferences separate', text: 'Multi-criteria decision analysis (MCDA) structures a choice that has several objectives. List each alternative’s measured or estimated performance, check hard requirements first, and keep uncertainty visible. For criteria that can be traded, convert each raw measurement to a value scale that shows how desirable it is. Agree two anchors for each scale. The best reference level scores one and the worst scores zero. For lower-is-better quantities, value falls as the raw quantity rises. Fix the anchors before scoring so adding an unrelated option leaves existing values comparable.' },
+      { title: 'Keep measurements and preferences separate', text: 'Multi-criteria decision analysis (MCDA) structures a choice that has several objectives. List each alternative’s measured or estimated performance, check hard requirements first, and keep uncertainty visible.\n\nFor criteria that can be traded, convert each raw measurement to a value scale that shows how desirable it is. Agree two anchors for each scale. The best reference level scores one and the worst scores zero.\n\nFor lower-is-better quantities, value falls as the raw quantity rises. Fix the anchors before scoring so adding an unrelated option leaves existing values comparable.' },
       { title: 'Weight the whole swing', text: 'A swing weight represents the value of moving from the worst to the best anchor on one criterion, relative to the same movement on the others. Rank these specific improvements. Assign relative scores and divide by their sum. For this additive model, the resulting values combine as follows.\n\n$$V=\\sum_j w_j v_j.$$\n\n$V$ is the total, $v_j$ is the option’s value on criterion $j$, and $w_j$ is its weight. All are dimensionless and the weights sum to one. The model assumes the team accepts trading one criterion against another and that each trade is worth the same whatever the levels on the other criteria. The values and weights are stakeholder judgements.' },
-      { title: 'Check the model before ranking', text: 'If one feasible option is at least as good on every criterion and better on one, it dominates the other under these criteria. Check for double counting when two measures describe the same benefit. If meeting a safety or service limit is mandatory, check it explicitly before scoring. Decide in advance how to score performance beyond the anchors. The lab clips the value at the anchors and reports the raw performance and limit separately.' },
+      { title: 'Check the model before ranking', text: 'If one feasible option is at least as good on every criterion and better on one, it dominates the other under these criteria.\n\nCheck for double counting when two measures describe the same benefit.\n\nIf meeting a safety or service limit is mandatory, check it explicitly before scoring.\n\nDecide in advance how to score performance beyond the anchors. The lab clips the value at the anchors and reports the raw performance and limit separately.' },
     ],
     examples: [{
       title: 'Anchor a score with two measured criteria',
@@ -106,7 +110,7 @@ export const mitigationLessons = [
   },
   {
     id: 'mitigation-comparison-and-sensitivity',
-    illustration: false,
+    figureAfter: 'Separate two kinds of sensitivity', conceptFigures: { 'Calculate the risk that remains': 'what-each-change-removes', 'Use the margin to decide what to check': 'estimate-crosses-limit' }, intuition: 'If a small change of mind would reverse a choice, say so. If only a wild change would, you can stop arguing about the details.',
     title: 'Find what changes the mitigation choice',
     summary: 'Compare residual risks and implementation effort, then find the evidence or preference that would change the recommendation.',
     minutes: 16,
@@ -117,9 +121,9 @@ export const mitigationLessons = [
     labPrompt: 'At a 2% baseline shared interruption estimate, move risk weight from 60% past the tie. Then move the baseline estimate to 3% and see which options still pass the risk gate. Inspect the raw and normalised values.',
     labModelNote: 'Split feed retains each 10% local probability and assumes that the residual shared loss that stops both pumps has one quarter of the baseline probability. Better pumps reduce each local probability from 10% to 5%. Verify these assumptions for the proposed configurations.',
     concepts: [
-      { title: 'Calculate the risk that remains', text: 'Residual risk is the risk expected after an action under stated assumptions. Better pumps affect local failures. The split-feed scenario assumes that a residual shared supply loss, such as an upstream trip that still stops both pumps, occurs at one quarter of the baseline probability. Apply the same top event and exposure to the baseline and both proposals. Compare implementation labour on a common campaign basis. For costs at different times, carry branch estimates and timing to an economic comparison on a common horizon and price basis.' },
-      { title: 'Separate two kinds of sensitivity', text: 'Sensitivity analysis asks how outputs or recommendations respond to changes in inputs. Sweep the assumed shared interruption probability to see whether a model input invalidates an option. Move the risk weight to see whether a preference changes the ranking among eligible options. A switching point is where a decision changes, such as equality of scores or the point where an option crosses a hard requirement. A point estimate is the single best guess for an input. Checking the gate there shows whether an option is eligible at that guess. Robust acceptance means the option passes at every input value in the credible range. In this model, raising the baseline shared probability raises each option’s risk when the local probabilities and split-feed factor are fixed. The upper end therefore determines whether the whole range passes. If other inputs can change too, compare coherent scenarios and check the worst credible combination.' },
-      { title: 'Use the margin to decide what to check', text: 'The signed margin in this lab is the split-feed score minus the better-pumps score. Positive values favour split feed when both are eligible. Near zero, report the sensitivity and ask who owns the preference. If eligibility changes under a plausible feed estimate, prioritise evidence for that path. Assign an owner, test conditions and a threshold for review. Track residual risk after rollout and pass observed failures to the retrospective investigation with configuration and timestamps.' },
+      { title: 'Calculate the risk that remains', text: 'Residual risk is the risk expected after an action under stated assumptions. Better pumps affect local failures.\n\nThe split-feed scenario assumes that a residual shared supply loss, such as an upstream trip that still stops both pumps, occurs at one quarter of the baseline probability.\n\nApply the same top event and exposure to the baseline and both proposals. Compare implementation labour on a common campaign basis.\n\nIf the options cost money at different times, compare them over the same number of years and at the same price level.' },
+      { title: 'Separate two kinds of sensitivity', text: 'Sensitivity analysis asks how outputs or recommendations respond to changes in inputs.\n\nSweep the assumed shared interruption probability to see whether a model input invalidates an option. Move the risk weight to see whether a preference changes the ranking among eligible options.\n\nA switching point is where a decision changes, such as equality of scores or the point where an option crosses a hard requirement.\n\nA point estimate is the single best guess for an input. Checking the gate there shows whether an option is eligible at that guess. Robust acceptance means the option passes at every input value in the credible range.\n\nIn this model, raising the baseline shared probability raises each option’s risk when the local probabilities and split-feed factor are fixed. The upper end therefore determines whether the whole range passes. If other inputs can change too, compare coherent scenarios and check the worst credible combination.' },
+      { title: 'Use the margin to decide what to check', text: 'The signed margin in this lab is the split-feed score minus the better-pumps score. Positive values favour split feed when both are eligible.\n\nNear zero, report the sensitivity and ask who owns the preference. If eligibility changes under a plausible feed estimate, prioritise evidence for that path.\n\nAssign an owner, test conditions and a threshold for review. Track residual risk after rollout and pass observed failures to the retrospective investigation with configuration and timestamps.' },
     ],
     examples: [{
       title: 'A preference switch and an eligibility switch',

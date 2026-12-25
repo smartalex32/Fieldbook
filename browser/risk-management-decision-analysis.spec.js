@@ -4,17 +4,19 @@ import { assessmentHref, courseHref } from '../src/catalog.js';
 import { learningRecordKey } from '../src/learning.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 const id = 'risk-management-decision-analysis';
 const base = '/#course/' + id + '/';
 
 test.describe.configure({ mode: 'parallel' });
 checkCourseExperience(id, { checkConsole: true });
+checkPictures(catalog.coursesById.get(id));
 
 async function openLab(page, lessonId, name) {
   await page.goto(base + lessonId);
   const lab = page.getByRole('region', { name, exact: true });
-  await expect(lab.locator('.risk-lab')).toBeVisible();
+  await expect(lab.locator('.lab-stage-plot').first()).toBeVisible();
   return lab;
 }
 
@@ -28,8 +30,9 @@ test('conditional and independent rollback reach different starting actions', as
   const metrics = lab.locator('.lab-metrics');
   const status = lab.getByRole('status').filter({ hasText: /^Step/ });
   await expect(status).toContainText('Step 1 of 5');
+  await lab.getByText('Read the decision tree', { exact: true }).press('Enter');
   await expect(lab.getByText('Terminal · 126.0 labour h').first()).toBeVisible();
-  await expect(metrics).toHaveCount(0);
+  await expect(metrics.getByText('Not worked out yet', { exact: true })).toHaveCount(4);
   await advanceRollback(lab, 1);
   await expect(lab.getByText('Chance · Failure outcome · 36.0 labour h', { exact: true })).toBeVisible();
   await advanceRollback(lab, 1);
@@ -45,12 +48,43 @@ test('conditional and independent rollback reach different starting actions', as
   await expect(failure).toContainText('Included');
   await lab.getByRole('checkbox', { name: 'Use load–failure independence' }).press('Space');
   await expect(metrics.locator('dd').filter({ hasText: /^Reinforced now$/ })).toBeVisible();
-  await expect(metrics.getByText('32.5 labour h', { exact: true })).toHaveCount(2);
+  await expect(metrics.getByText('32.5 labour h', { exact: true })).toHaveCount(1);
   await lab.getByRole('slider', { name: 'High-load probability' }).press('Home');
   await expect(ledger.getByRole('row', { name: /Inspect first → High load → Reinforced → Failure/ })).toContainText('Unreachable');
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(status).toContainText('Step 1 of 5');
   await expect(lab.getByRole('checkbox')).not.toBeChecked();
+});
+
+test('new severity codes change the scores and leave the estimates alone', async ({ page }) => {
+  const lab = await openLab(page, 'ordinal-risk-matrices', 'Alder risk matrix check');
+  await expect(lab.getByText('The scores say B first. The estimates say A first.')).toBeVisible();
+  const code = lab.getByRole('slider', { name: 'Code for high severity' });
+  await code.fill('4');
+  await expect(lab.getByText('The scores say a tie.')).toBeVisible();
+  await code.fill('5');
+  await expect(lab.locator('.lab-metrics')).toContainText('1 × 5 = 5, 2 × 2 = 4');
+  await lab.getByRole('slider', { name: 'Chance of B' }).fill('9');
+  await lab.getByRole('slider', { name: 'Loss from B' }).fill('9');
+  await expect(lab.locator('.lab-metrics')).toContainText('0.81 h per shift');
+  await expect(lab.getByText('The scores say A first. The estimates say B first.')).toBeVisible();
+});
+
+test('halving the shared feed helps more than halving both pump failures', async ({ page }) => {
+  const lab = await openLab(page, 'fault-trees-and-common-causes', 'Alder fault tree');
+  const metrics = lab.locator('.lab-metrics');
+  const pumps = ['Pump A fails', 'Pump B fails'].map(name => lab.getByRole('slider', { name }));
+  const feed = lab.getByRole('slider', { name: 'Shared feed lost' });
+  await expect(metrics).toContainText('2.98% of shifts');
+  for (const pump of pumps) await pump.fill('5');
+  await expect(metrics).toContainText('2.25% of shifts');
+  for (const pump of pumps) await pump.fill('10');
+  await feed.fill('1');
+  await expect(metrics).toContainText('1.99% of shifts');
+  await feed.fill('0');
+  await expect(metrics.getByText('1.00%', { exact: true })).toHaveCount(2);
+  for (const pump of pumps) await pump.fill('0');
+  await expect(lab.getByText('Nothing in this tree can stop the loop.')).toBeVisible();
 });
 
 test('sampling preserves the replay prefix and distinguishes a rare miss from zero probability', async ({ page }) => {

@@ -5,24 +5,25 @@ import { credibility, framing, matrix, reliability } from './sources.js';
 export const framingLessons = [
   {
     id: 'frame-a-risk-decision',
+    figureAfter: 'Follow the scenario', conceptFigures: { 'Start with what the service must do': 'three-ways-to-prepare', 'Separate variation from missing knowledge': 'varies-or-unknown' }, markdown: true,
+    intuition: 'Before a long drive you might leave early, check the tyres or simply go. Which is sensible depends on what matters: a missed flight and a late lunch are different stakes.',
     title: 'What might change the decision?',
     summary: 'Frame an uncertain engineering decision around a service objective, a time window and the people responsible.',
     intro: true,
     minutes: 7,
     outcome: 'Describe an engineering risk as a possible event and its consequence for an objective.',
-    figureAfter: 'Follow the scenario',
     concepts: [
       {
         title: 'Start with what the service must do',
-        text: 'The Alder engineering team runs a water-circulation loop for bench tests. Tomorrow it can run the usual setup, reinforce it, or inspect the equipment before choosing. Each choice uses staff time. If the water stops circulating during a run, the run no longer counts and the team needs another shift. Before comparing the choices, agree on the objective. Here the objective is to finish tomorrow’s trial without more interruption than the test allows.',
+        text: 'The Alder engineering team runs a water-circulation loop for bench tests. Tomorrow it can run the usual setup, reinforce it, or inspect the equipment before choosing.\n\nEach choice uses staff time. If the water stops circulating during a run, the run no longer counts and the team needs another shift.\n\nBefore comparing the choices, agree on the objective. Here the objective is to finish tomorrow’s trial without more interruption than the test allows.',
       },
       {
         title: 'Follow the scenario',
-        text: 'A scenario is a possible chain of events in a stated operating situation. During a shift with high demand for circulation, the loop may lose flow and the run may have to restart. High demand is the condition. Loss of flow is the event. A repeated run is the consequence because it affects the objective. Risk describes how outcomes that might happen would affect an objective when you cannot be sure which will happen. The exposure is the opportunity for the event to happen. Here one exposure is one operating shift.',
+        text: 'A scenario is a possible chain of events in a stated operating situation. During a shift with high demand for circulation, the loop may lose flow and the run may have to restart.\n\nHigh demand is the condition. Loss of flow is the event. A repeated run is the consequence because it affects the objective.\n\nRisk describes how outcomes that might happen would affect an objective when you cannot be sure which will happen. The exposure is the opportunity for the event to happen. Here one exposure is one operating shift.',
       },
       {
         title: 'Separate variation from missing knowledge',
-        text: 'Test demand changes from one shift to the next, and careful measurement cannot remove that change. Uncertainty from natural variation like this is called aleatory uncertainty. The team may also have no records of how the pumps behave under the heaviest demand. Uncertainty from limited knowledge is called epistemic uncertainty. More data cannot remove variation, so plan for it. More data can reduce missing knowledge, so collect high-load evidence to learn how the equipment behaves there. Name the person who can choose a response and the observation that should bring the decision back for review.',
+        text: 'Test demand changes from one shift to the next, and careful measurement cannot remove that change. Uncertainty from natural variation like this is called aleatory uncertainty.\n\nThe team may also have no records of how the pumps behave under the heaviest demand. Uncertainty from limited knowledge is called epistemic uncertainty.\n\nMore data cannot remove variation, so plan for it. More data can reduce missing knowledge, so collect high-load evidence to learn how the equipment behaves there.\n\nName the person who can choose a response and the observation that should bring the decision back for review.',
       },
     ],
     questions: [],
@@ -30,7 +31,7 @@ export const framingLessons = [
   },
   {
     id: 'identify-and-record-risks',
-    illustration: false,
+    figureAfter: 'Walk the system in context', conceptFigures: { 'Separate the condition, event and effect': 'one-sentence-three-parts', 'Make the record actionable': 'fact-cause-unknown' },
     title: 'Identify and record risks',
     summary: 'Walk operating states and interfaces to build a risk register that stays useful as evidence changes.',
     minutes: 12,
@@ -39,9 +40,9 @@ export const framingLessons = [
     outcome: 'Write a prospective risk statement with an evidence source, a response owner and a review trigger.',
     intuition: 'An engineer can inspect two pumps independently and still overlook the electrical supply that both use.',
     concepts: [
-      { title: 'Walk the system in context', text: 'Sketch the system boundary and everything that crosses it, including power, test requests, water and status messages. Follow start-up, steady running, shutdown and restart after an interruption. Ask operators what changes between shifts and inspect handoff points. For each scenario, keep a record of the design version and the operating window so evidence stays comparable.' },
-      { title: 'Separate the condition, event and effect', text: 'Write each risk as a sentence someone could check against records. For example, *If a shared feed trips while the loop is in service, both pumps may stop, causing a lost bench run.* A risk register is a maintained table of these scenarios, their owners and their treatment status. A control is a measure intended to prevent, detect or lessen an effect. Record the existing control and how you know whether it works.' },
-      { title: 'Make the record actionable', text: 'Label which entries are observed facts, which are inferred causes and which are still unknown. Record how you count an exposed shift and what pattern in the records counts as an interruption. Ask which observation, design change or deadline calls for reconsideration. Revisit the list after interface changes and look for duplicated scenarios that could inflate a combined estimate.' },
+      { title: 'Walk the system in context', text: 'Sketch the system boundary and everything that crosses it, including power, test requests, water and status messages.\n\nFollow start-up, steady running, shutdown and restart after an interruption. Ask operators what changes between shifts and inspect handoff points.\n\nFor each scenario, keep a record of the design version and the operating window so evidence stays comparable.' },
+      { title: 'Separate the condition, event and effect', text: 'Write each risk as a sentence someone could check against records. For example, *If a shared feed trips while the loop is in service, both pumps may stop, causing a lost bench run.*\n\nA risk register is a maintained table of these scenarios, their owners and their treatment status.\n\nA control is a measure intended to prevent, detect or lessen an effect. Record the existing control and how you know whether it works.' },
+      { title: 'Make the record actionable', text: 'Label which entries are observed facts, which are inferred causes and which are still unknown.\n\nRecord how you count an exposed shift and what pattern in the records counts as an interruption. Ask which observation, design change or deadline calls for reconsideration.\n\nRevisit the list after interface changes and look for duplicated scenarios that could inflate a combined estimate.' },
     ],
     examples: [{
       title: 'An interrupted shift',
@@ -55,7 +56,7 @@ export const framingLessons = [
   },
   {
     id: 'likelihood-consequence-and-calibration',
-    illustration: false,
+    figureAfter: 'Give each likelihood a denominator', conceptFigures: { 'Measure consequence at the objective': 'rare-and-large', 'Test probability forecasts against outcomes': 'forecast-against-outcome' },
     title: 'Estimate likelihood and consequence',
     summary: 'Match exposure and evidence to a probability claim, then compare forecasts with observed outcomes.',
     minutes: 14,
@@ -64,9 +65,9 @@ export const framingLessons = [
     outcome: 'Compute an observed shift probability and judge what a calibration check supports.',
     intuition: 'Eight interruptions across 200 shifts is useful evidence only once you know which shifts and which interruption rule the counter used.',
     concepts: [
-      { title: 'Give each likelihood a denominator', text: 'Likelihood here means the chance of a specified event in one exposure. If 8 of 200 comparable, fully observed shifts have at least one qualifying interruption, the observed fraction is 8/200 = 4% of shifts. A rate counts events per time at risk and can include repeated events on one shift. Converting a rate to a shift probability needs a model of when events happen and how often they repeat. Compare shifts with similar conditions and record any shifts with missing data. Zero events in ten shifts still leaves a rare event quite possible.' },
-      { title: 'Measure consequence at the objective', text: 'Measure consequence in units tied to the objective. Report lost bench time in hours (h) and repeated tests as counts. Report labour separately when a shift uses several staff. Use a range or several outcome cases if the effect varies. A 1% possibility of losing 24 bench h and a 10% possibility of losing 2 bench h deserve separate entries. Keep high-consequence outcomes visible even when the chance is poorly known.' },
-      { title: 'Test probability forecasts against outcomes', text: 'Calibration asks whether events forecast at a given probability happen about that often over comparable cases. Save the predictions before each shift, pair them with later observed outcomes, and show counts by forecast band. A forecast band is the group of shifts that received the same issued probability. Label changes in the equipment or decision policy. An inspection prompted by a forecast can change the outcome, so judge each prediction under the operating policy that was in force. Small bands and repeated shifts on the same equipment make close agreement less convincing.' },
+      { title: 'Give each likelihood a denominator', text: 'Likelihood here means the chance of a specified event in one exposure. If 8 of 200 comparable, fully observed shifts have at least one qualifying interruption, the observed fraction is 8/200 = 4% of shifts.\n\nA rate counts events per time at risk and can include repeated events on one shift. Converting a rate to a shift probability needs a model of when events happen and how often they repeat.\n\nCompare shifts with similar conditions and record any shifts with missing data. Zero events in ten shifts still leaves a rare event quite possible.' },
+      { title: 'Measure consequence at the objective', text: 'Measure consequence in units tied to the objective. Report lost bench time in hours (h) and repeated tests as counts.\n\nReport labour separately when a shift uses several staff. Use a range or several outcome cases if the effect varies.\n\nA 1% possibility of losing 24 bench h and a 10% possibility of losing 2 bench h deserve separate entries. Keep high-consequence outcomes visible even when the chance is poorly known.' },
+      { title: 'Test probability forecasts against outcomes', text: 'Calibration asks whether events forecast at a given probability happen about that often over comparable cases. Save the predictions before each shift, pair them with later observed outcomes, and show counts by forecast band.\n\nA forecast band is the group of shifts that received the same issued probability. Label changes in the equipment or decision policy.\n\nAn inspection prompted by a forecast can change the outcome, so judge each prediction under the operating policy that was in force. Small bands and repeated shifts on the same equipment make close agreement less convincing.' },
     ],
     examples: [{
       title: 'A calibration ledger',
@@ -80,9 +81,12 @@ export const framingLessons = [
   },
   {
     id: 'ordinal-risk-matrices',
+    figureAfter: 'Ranks tell you the order', conceptFigures: { 'A matrix routes cases for review': 'matrix-as-router', 'Keep the evidence beside the screening result': 'one-cell-two-risks' }, intuition: 'Coming first, second and third in a race tells you the order, not the gaps. Adding or multiplying places treats a photo finish and a mile-long lead as the same thing.',
+    lab: 'matrix-recode',
+    labPrompt: 'The scores put B first. Raise the code for high severity to 5 and see the order change while the bars on the estimates stay still. Then set B to a 9% chance and a 9 h loss and check which of the two pictures notices.',
+    labModelNote: 'Two invented risks, each with a single possible loss. A real matrix has its own bands and rules.',
     knowledgeCheck: matrixCheck,
 
-    illustration: false,
     title: 'What a risk matrix can tell you',
     summary: 'Use ordered likelihood and severity bands for screening and spot where score arithmetic distorts priorities.',
     minutes: 12,
@@ -90,9 +94,9 @@ export const framingLessons = [
     prerequisites: ['likelihood-consequence-and-calibration'],
     outcome: 'Identify an ordinal ranking reversal and recover the numbers needed for a decision.',
     concepts: [
-      { title: 'A matrix routes cases for review', text: 'A risk matrix is a grid. One axis groups likelihood into ordered bins and the other groups consequence. Each cell names the action for that pair of bins. The consequence categories are often called severity bands. An ordinal scale gives an order, such as low, medium and high. The distances between successive labels have no defined size. A matrix can make escalation consistent when users know the boundaries, horizon and routing rules.' },
-      { title: 'Ranks tell you the order', text: 'A higher rank means only “more” on that axis. Multiplying rank codes quietly treats the codes as measured quantities. If you renumber the codes and keep their order, the products can change order too. Broad bands can also hide different risks in the same cell, while nearly identical estimates on opposite sides of a boundary can receive different actions.' },
-      { title: 'Keep the evidence beside the screening result', text: 'Record the original likelihood range, plausible consequences and condition, along with the assigned band and its rationale. Send severe or poorly known cases to review as required by local rules. Compare mitigation options with estimates in real units and explicit constraints when the choice depends on how far apart the risks are. For an event with a single positive loss and zero loss otherwise, multiply its probability by that loss to estimate the average loss per exposure.' },
+      { title: 'A matrix routes cases for review', text: 'A risk matrix is a grid. One axis groups likelihood into ordered bins and the other groups consequence. Each cell names the action for that pair of bins.\n\nThe consequence categories are often called severity bands. An ordinal scale gives an order, such as low, medium and high. The distances between successive labels have no defined size.\n\nA matrix can make escalation, meaning passing a case to someone more senior, consistent when users know the band boundaries, the time span covered and the routing rules.' },
+      { title: 'Ranks tell you the order', text: 'A higher rank means only “more” on that axis. Multiplying rank codes quietly treats the codes as measured quantities.\n\nIf you renumber the codes and keep their order, the products can change order too.\n\nBroad bands can also hide different risks in the same cell, while nearly identical estimates on opposite sides of a boundary can receive different actions.' },
+      { title: 'Keep the evidence beside the screening result', text: 'Record the original likelihood range, plausible consequences and condition, along with the assigned band and its rationale.\n\nSend severe or poorly known cases to review as required by local rules. Compare mitigation options with estimates in real units and explicit constraints when the choice depends on how far apart the risks are.\n\nFor an event with a single positive loss and zero loss otherwise, multiply its probability by that loss to estimate the average loss per exposure.' },
     ],
     examples: [{
       title: 'An order-preserving change reverses the product',

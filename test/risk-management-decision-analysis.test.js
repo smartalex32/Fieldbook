@@ -8,7 +8,8 @@ import { learningRecordKey, passedUnitAssessment, readLearningRecords } from '..
 import definition from '../src/courses/risk-management-decision-analysis/course.js';
 import { inspectionTree, leafLedger } from '../src/courses/risk-management-decision-analysis/labs/decision-model.js';
 import { simulateOutages } from '../src/courses/risk-management-decision-analysis/labs/sampling-model.js';
-import { circulationRisk, mitigationTrade, riskGate } from '../src/courses/risk-management-decision-analysis/labs/mitigation-model.js';
+import { compareRisks } from '../src/courses/risk-management-decision-analysis/labs/matrix-model.js';
+import { circulationPaths, circulationRisk, mitigationTrade, riskGate } from '../src/courses/risk-management-decision-analysis/labs/mitigation-model.js';
 
 const plan = readFileSync(new URL('../docs/risk-management-decision-analysis-course-plan.md', import.meta.url), 'utf8');
 const { coursesById } = indexCatalog([...catalog.courses.filter(course => course.id !== definition.id), definition]);
@@ -178,4 +179,33 @@ test('Alder capstone eligibility changes before the upper bound of the credible 
   const upperBound = mitigationTrade(0.08, 0.6);
   close(upperBound.options[2].risk, 0.0298);
   assert.ok(upperBound.options.every(option => !option.eligible));
+});
+
+test('matrix scores follow the codes while average losses follow the estimates', () => {
+  const start = compareRisks(3, 0.02, 2);
+  assert.deepEqual(start.scores, { a: 3, b: 4 });
+  close(start.losses.a, 0.12);
+  close(start.losses.b, 0.04);
+  assert.deepEqual([start.byScore, start.byLoss], ['B', 'A']);
+  assert.equal(compareRisks(4, 0.02, 2).byScore, 'tie');
+  const recoded = compareRisks(5, 0.02, 2);
+  assert.equal(recoded.byScore, 'A');
+  assert.deepEqual(recoded.losses, start.losses);
+  const moved = compareRisks(3, 0.09, 9);
+  assert.deepEqual(moved.scores, start.scores);
+  close(moved.losses.b, 0.81);
+  assert.equal(moved.byLoss, 'B');
+});
+
+test('fault-tree paths add up and agree with the unrelated product only without a shared feed', () => {
+  const base = circulationPaths(0.02, 0.1, 0.1);
+  close(base.shared + base.pair, base.top);
+  close(base.top, 298 / 10000);
+  close(base.unrelated, 0.118 ** 2);
+  assert.ok(base.unrelated < base.shared);
+  const unshared = circulationPaths(0, 0.1, 0.2);
+  close(unshared.top, 0.02);
+  close(unshared.unrelated, unshared.top);
+  close(circulationPaths(0.02, 0.05, 0.05).top, 224.5 / 10000);
+  close(circulationPaths(0.01, 0.1, 0.1).top, 0.0199);
 });
