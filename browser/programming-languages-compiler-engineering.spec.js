@@ -413,8 +413,12 @@ test('Calx VM input and reset work with touch', async ({ browser, browserName, b
 test('collector labs show what their prompts name', async ({ page }) => {
   let { lab, reads, choose, end, said } = await openLab(page, 'manual-and-counted-memory');
   await expect(lab.getByRole('combobox', { name: 'Collector', exact: true })).toHaveValue('refcount');
+  await lab.getByRole('slider', { name: 'Step', exact: true }).fill('1');
+  await said('E is freed, so C falls to 1.');
+  await expect(lab.getByRole('img').getByText('root', { exact: true })).toBeVisible();
   await end();
   await reads('Never freed', 'C, D');
+  await expect(lab.getByRole('img', { name: /C is never freed, D is never freed/ })).toBeVisible();
   await choose('Collector', 'mark-sweep');
   await lab.getByRole('checkbox', { name: 'Drop the root before marking' }).check();
   await end();
@@ -429,6 +433,7 @@ test('collector labs show what their prompts name', async ({ page }) => {
   ({ lab, choose, end, reads, said } = await openLab(page, 'generational-collection'));
   await end();
   await reads('Kept', 'Y3');
+  await reads('Objects looked at', '2');
   await choose('Collector', 'minor-no-barrier');
   await end();
   await said('this is a mistake');

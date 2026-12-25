@@ -97,8 +97,8 @@ function NewNameEachTime() {
 function LoopHeaderPhis() { return <LoopGraph lines={loopSsa} marks={['phi']} w={214} />; }
 
 function OneLlvmLine() {
-  const items = [{ v: '%t1', tone: tone.a }, { v: '=', tone: tone.rest }, { v: 'icmp slt', tone: tone.b }, { v: 'i32', tone: tone.good }, { v: '%x', tone: tone.a }, { v: '0', tone: tone.a }];
-  const words = [[27, 'the result', 26], [138, 'compare, signed', 104], [215, 'on 32-bit integers', 26], [241, 'the operands', 104]];
+  const items = [{ v: '%t1', tone: tone.a }, { v: '=', tone: tone.rest }, { v: 'icmp slt', tone: tone.b }, { v: 'i32', tone: tone.good }, { v: '%x,', tone: tone.a }, { v: '0', tone: tone.a }];
+  const words = [[36, 'the result', 26], [124, 'compare, signed', 104], [184, 'on 32-bit integers', 26], [240, 'the operands', 104]];
   return <><Chips x={18} y={48} h={32} items={items} />{words.map(([x, text, y]) => <g key={text}><path d={y < 48 ? `M${x} 32V46` : `M${x} 82V${y - 14}`} stroke={c.axis} strokeWidth="1.8" /><Mark x={text === 'the result' ? 14 : x} y={y} anchor={text === 'the result' ? 'start' : 'middle'}>{text}</Mark></g>)}<Note x={200} y={136}>the result has type i1: a single bit, true or false</Note></>;
 }
 

@@ -55,7 +55,7 @@ export function RegisterLab({ initialPreset = 'licm-loop', initialRegisters = 3,
     label={`Lifetimes of ${intervals.length} values. ${intervals.map(({ name, start, end }) => `${name} from ${start} to ${end} in ${assignment.get(name) ?? 'memory'}`).join('; ')}.`}
     picture={column([intervals.length ? lifetimes(allocation) : titled('No value needs a place', () => ({ h: 4, el: null }))])}
     legend={[['In a register, named on the bar', tone.a], ['Kept in memory', tone.hold]]}
-    said={spilled.size ? `${[...spilled.keys()].join(' and ')} ${spilled.size > 1 ? 'have' : 'has'} no register, so the code gets ${stats.loads} load${stats.loads === 1 ? '' : 's'} and ${stats.stores} store${stats.stores === 1 ? '' : 's'}.` : 'Every value has a register, so no trips to memory are needed.'}
+    said={spilled.size ? `${[...spilled.keys()].join(', ').replace(/, ([^,]*)$/, ' and $1')} ${spilled.size > 1 ? 'have' : 'has'} no register, so the code gets ${stats.loads} load${stats.loads === 1 ? '' : 's'} and ${stats.stores} store${stats.stores === 1 ? '' : 's'}.` : 'Every value has a register, so no trips to memory are needed.'}
     metrics={[['Most values alive at once', allocation.maxPressure], ['Kept in memory', stats.spilled], ['Loads + stores', `${stats.loads} + ${stats.stores}`], ['Machine instructions', stats.instructions]]}
     details={<Disclosure summary="Open what is needed where, and the decisions">
       <Table caption="Values needed at each block" columns={['Block', 'On entry', 'At the end']} rows={[...allocation.liveIn.keys()].map(label => [label, [...allocation.liveIn.get(label)].join(', ') || '—', [...allocation.liveOut.get(label)].join(', ') || '—'])} />

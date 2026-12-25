@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { formatFunction, runModule } from '../calx/ir.js';
+import { formatFunction, formatInstruction, runModule } from '../calx/ir.js';
 import { passes } from '../calx/optimise.js';
 import { buildIR, lowered } from '../calx/pipeline.js';
 import { isBudgetStop } from '../calx/semantics.js';
@@ -32,6 +32,7 @@ export default function IrOptimizationLab({ initialPreset = 'const-fold', initia
   const fn = pick(stage);
   const fresh = view === 'optimised' ? changedLines(pick(built.ssa), fn) : null;
   const mark = (line, block) => fresh?.[block.label].includes(line) ? tone.good : /\bphi\(/.test(line) ? tone.b : undefined;
+  const plainPhi = fn.blocks.some(block => block.instrs.map(formatInstruction).some(line => mark(line, block) === tone.b));
   const { edges } = routes(fn);
   const lines = fn.blocks.reduce((sum, { instrs }) => sum + instrs.length + 1, 0);
   const inputs = Object.fromEntries(program.inputs.map(name => [name, 10]));
@@ -46,7 +47,7 @@ export default function IrOptimizationLab({ initialPreset = 'const-fold', initia
   return <CompilerLab title={{ lowered: 'Three-address code', ssa: 'Static single assignment', optimised: 'After the chosen passes', llvm: 'LLVM text after the chosen passes' }[view]} status={`${lines} line${lines > 1 ? 's' : ''} in ${fn.blocks.length} block${fn.blocks.length > 1 ? 's' : ''}`}
     label={describeFlow(fn, `Control-flow graph of ${selected}`)} picture={column([flowGraph(fn, { mark })])}
     view={view === 'llvm' ? <Listing label="LLVM text after the chosen passes" text={toLlvm(built.optimised)} mark={llvmKind} /> : undefined}
-    legend={view === 'llvm' ? [['Block name, branch or return', tone.b], ['phi', tone.good]] : [...(fn.blocks.length > 1 ? flowLegend : []), ...(view !== 'lowered' && /phi\(/.test(formatFunction(fn)) ? [['Phi: picks by the block before', tone.b, 'band']] : []), ...(view === 'optimised' ? [['New or changed line', tone.good, 'band']] : [])]}
+    legend={view === 'llvm' ? [['Block name, branch or return', tone.b], ['phi', tone.good]] : [...(fn.blocks.length > 1 ? flowLegend : []), ...(plainPhi ? [['Phi: picks by the block before', tone.b, 'band']] : []), ...(view === 'optimised' ? [['New or changed line', tone.good, 'band']] : [])]}
     metrics={optimising ? [['Instructions written', `${was.instructions} → ${now.instructions}`], ['Instructions run, input 10', incomplete ? 'incomplete' : before.error || after.error ? 'trap' : `${before.executed} → ${after.executed}`]] : [['Instructions written', view === 'ssa' ? was.instructions : built.module.functions.reduce((sum, { blocks }) => sum + blocks.reduce((n, { instrs }) => n + instrs.length + 1, 0), 0)], ...(view === 'ssa' ? [['Phis', was.phis]] : [])]}
     details={<Disclosure summary="Open the listings, the changes and the edges">
       <Table caption="Control-flow edges" columns={['From', 'To', 'When', 'Back edge']} rows={edges.length ? edges.map(({ start, end, kind, back }) => [start, end, kind === 'jump' ? 'always' : kind, back ? 'yes' : 'no']) : [['—', '—', 'no edges', '—']]} />
@@ -84,7 +85,7 @@ export function LivenessLab({ initialPreset = 'sum-loop', initialStep = 0 }) {
     label={`${describeFlow(fn, 'Control-flow graph')} Needed on entry: ${fn.blocks.map(({ label }) => `${label} ${list(sets[label].in)}`).join('; ')}.`}
     picture={column([flowGraph(fn, { current, above: ({ label }) => row(sets[label].in, label, 'needed on entry', true), below: ({ label }) => row(sets[label].out, label, 'needed at the end', false) })])}
     steps={steps} index={index} onStep={setIndex}
-    legend={[['Needed value', tone.a], ['New on this visit', tone.good], ...flowLegend.slice(1)]}
+    legend={[['Needed value', tone.a], ['New on this visit', tone.good], ...flowLegend]}
     metrics={[['Block visits', `${index} of ${last}`], ['Passes', all[last].pass]]}
     caption="What a block needs at its end is everything that the blocks after it need on entry.">
     <Segmented label="Program" value={preset} options={Object.entries(livePrograms)} onChange={value => { setPreset(value); setIndex(0); }} />

@@ -12,18 +12,19 @@ const smallest = -2147483648;
 const largest = 2147483647;
 
 /** Number line between two whole numbers, with the exact result and the kept one. */
-const closeUp = ({ exact, text, value }) => w => {
+const closeUp = ({ exact, text, value, rounded }) => w => {
   const [low, high] = Number.isInteger(exact) ? [exact - 1, exact + 1] : [Math.floor(exact), Math.ceil(exact)];
   const x = v => 60 + (v - low) * (w - 120) / (high - low);
   const cut = !Number.isInteger(exact);
-  const side = value > exact ? 1 : -1;
+  const name = cut ? `${rounded ? '≈' : 'exact'} ${minus(text)}` : 'exact and kept';
+  const half = name.length * 4 + 8;
   return { h: 126, el: <>
     <path d={`M10 70H${w - 10}`} stroke={c.axis} strokeWidth="2" />
     {[low, ...(cut ? [] : [exact]), high].map(v => <g key={v}><path d={`M${x(v)} 62V78`} stroke={c.axis} strokeWidth="2" /><Label x={x(v)} y={cut || v === exact ? 98 : 98} size={13} mono tone={v === value ? tone.good : c.muted}>{String(Math.abs(v)).length > 7 && v !== value ? '' : minus(v)}</Label></g>)}
     <circle cx={x(exact)} cy={70} r="6" fill={c.plot} stroke={tone.a} strokeWidth="3" />
-    <Mark x={x(exact)} y={cut ? 30 : 50} color={tone.a}>{cut ? `exact ${minus(text)}` : 'exact and kept'}</Mark>
+    <Mark x={Math.max(half, Math.min(w - half, x(exact)))} y={cut ? 30 : 50} color={tone.a}>{name}</Mark>
     {cut && <>{Math.abs(x(exact) - x(value)) > 14 && <Path points={[[x(exact), 62], [x(exact), 44], [x(value), 44], [x(value), 60]]} color={tone.good} width={2.6} />}<circle cx={x(value)} cy={70} r="6" fill={tone.good} /></>}
-    <Note x={w / 2} y={120}>{cut ? `the fraction is dropped, towards zero (${side > 0 ? 'to the right' : 'to the left'})` : 'the result fits, so nothing changes'}</Note>
+    <Note x={w / 2} y={120}>{cut ? 'fraction dropped, towards zero' : 'the result fits, so nothing changes'}</Note>
   </> };
 };
 /** The whole range of an int as a band, with a result that falls outside it. */
@@ -50,16 +51,16 @@ export function ArithmeticLab({ initialLeft = largest, initialOperator = '+', in
   const [op, setOp] = useState(initialOperator);
   const [right, setRight] = useState(String(initialRight));
   const sum = arithmetic(op, Number(left), Number(right));
-  const { exact, text, value, reason, wrapped, cut } = sum;
+  const { exact, text, value, reason, wrapped, cut, rounded } = sum;
   const line = `${minus(left)} ${{ '*': '×', '/': '÷', '-': '−' }[op] ?? op} ${minus(right)}`;
   const outcome = reason ? 'The program stops with a trap.' : wrapped ? `It goes round by whole turns of 2³² until it fits, so Calx returns ${minus(value)}.` : cut ? `Calx drops the fraction and returns ${minus(value)}.` : `Calx returns ${minus(value)}.`;
   const exactText = minus(text);
   return <CompilerLab title={line} status={reason ? 'trap' : wrapped ? 'wraps round' : cut ? 'cut to a whole number' : 'exact'} tone={reason ? 'rose' : 'primary'}
     label={`Number line for ${line}. ${outcome}`}
     picture={column([exact === null ? noResult : wrapped || reason ? wholeRange(sum) : closeUp(sum)])}
-    said={`${exact === null ? 'There is no exact result.' : `The exact result is ${exactText}.`} ${outcome}`}
+    said={`${exact === null ? 'There is no exact result.' : `The exact result is ${rounded ? 'about ' : ''}${exactText}.`} ${outcome}`}
     legend={exact === null ? [['No result', tone.bad]] : [[wrapped || reason ? 'Exact result, outside the range of an int' : 'Exact result', wrapped || reason ? tone.bad : tone.a, 'open'], ...(reason ? [] : [['What Calx keeps', tone.good, 'dot']])]}
-    metrics={[['Exact result', exactText], ['Calx result', reason ? 'trap' : minus(value)]]}
+    metrics={[['Exact result', `${rounded ? '≈ ' : ''}${exactText}`], ['Calx result', reason ? 'trap' : minus(value)]]}
     caption="Calx is the small language of this course. Its rule for every operation covers the awkward inputs too.">
     <Select name="First number" value={left} options={operands} onChange={setLeft} />
     <Segmented label="Operation" value={op} options={[['+', '+'], ['-', '−'], ['*', '×'], ['/', '÷']]} onChange={setOp} />
@@ -111,7 +112,7 @@ export function StagesLab({ initialStage = 1, initialPreset = 'const-fold' }) {
     () => tree(treeData(front.program, styled(true)), { rows: 22 }),
     () => flowGraph(module.functions[0], { mark }),
     () => flowGraph(optimised.functions[0], { mark }),
-    () => code(main.code.map(formatBytecode), -1, { size: 20, mark }),
+    () => code(main.code.map((instruction, address) => `${String(address).padStart(4, '0')} ${formatBytecode(instruction)}`), -1, { size: 20, mark }),
     () => chips([{ v: `returns ${run.result}`, tone: tone.good, strong: true }], { mono: false }),
   ];
   return <CompilerLab title={`${index}. ${stageNames[index]}`} status={stoppedAt !== null ? `stops at stage ${stoppedAt}` : `stage ${index} of 7`} tone={index === stoppedAt ? 'rose' : 'primary'}

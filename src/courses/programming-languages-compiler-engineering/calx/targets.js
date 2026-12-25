@@ -6,6 +6,7 @@ import { formatInstruction } from './ir.js';
 
 const runtime = [
   '// Calx int arithmetic wraps to 32 bits. Division truncates and traps on a zero divisor.',
+  'const $print = value => console.log(String(value));',
   'const $div = (a, b) => { if (b === 0 || (a === -2147483648 && b === -1)) throw new Error("Calx trap"); return (a / b) | 0; };',
   'const $rem = (a, b) => { if (b === 0) throw new Error("Calx trap"); return (a % b) | 0; };',
 ];

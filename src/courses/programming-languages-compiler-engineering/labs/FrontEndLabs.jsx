@@ -104,7 +104,7 @@ export function GrammarLab({ initialGrammar = 'expression-ll', initialAlgorithm 
   const down = algorithm === 'll';
   const rules = grammar.productions.map(showProduction);
   const heads = nonterminals(grammar);
-  const steps = run.steps.map(({ action }) => ({ message: `${action}.` }));
+  const steps = run.steps.map(({ action }) => ({ message: action.replace(/\.?$/, '.') }));
   const index = Math.max(0, at(steps));
   const step = run.steps[index];
   const reset = change => value => { change(value); setIndex(0); };

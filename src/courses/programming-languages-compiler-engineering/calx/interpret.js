@@ -1,19 +1,15 @@
 // Tree-walking interpreter for a checked Calx program. It is the reference semantics that the
 // other engines are tested against. Fuel, call depth and output limits make every run finish.
 
+import { bare } from './parser.js';
 import { CalxTrap, binary, show, unary } from './semantics.js';
 
 export const interpreterLimits = { fuel: 50000, callDepth: 64, output: 100 };
 
+// Text of an expression for a step message, cut when it is long.
 function describe(node) {
-  switch (node.kind) {
-    case 'Int': case 'Bool': return String(node.value);
-    case 'Name': return node.name;
-    case 'Unary': return `${node.op} operand`;
-    case 'Binary': return `left ${node.op} right`;
-    case 'Call': return `${node.callee}(${node.args.length ? '…' : ''})`;
-    default: return node.kind;
-  }
+  const text = bare(node);
+  return text.length > 30 ? `${text.slice(0, 29)}…` : text;
 }
 
 class ReturnSignal {

@@ -259,6 +259,12 @@ test('collector policies distinguish a cycle, a marked list and a remembered edg
   const cycle = heapScenarios.cycle;
   assert.ok(referenceCounting(cycle).freed.includes('A'));
   assert.deepEqual(referenceCounting(cycle).leaked, ['C', 'D']);
+  const counted = referenceCounting(cycle).steps;
+  assert.deepEqual(counted.map(({ dropped }) => dropped), [false, false, true, true, true, true]);
+  assert.equal(counted[1].text, 'The count of E is 0. E is freed, so C falls to 1.');
+  assert.equal(counted[1].counts.C, 1);
+  assert.equal(markSweep({ ...cycle, roots: [] }).steps[1].text, 'There are no roots, so nothing is marked.');
+  assert.match(copying(cycle).steps.at(-1).text, /C, D, E stayed behind and are reclaimed at once/);
   assert.deepEqual(markSweep({ ...cycle, roots: [] }).freed, ['A', 'B', 'C', 'D', 'E']);
   assert.deepEqual(referenceCounting({ ...cycle, roots: ['A', 'C'] }).leaked, []);
   const list = heapScenarios['list-and-garbage'];
@@ -304,6 +310,7 @@ test('arithmetic keeps, wraps, cuts or traps as Calx does', () => {
   const pick = ({ value, wrapped, cut, reason }) => [value, wrapped, cut, Boolean(reason)];
   assert.deepEqual(pick(arithmetic('+', high, 1)), [low, true, false, false]);
   assert.deepEqual(pick(arithmetic('/', -7, 2)), [-3, false, true, false]);
+  assert.deepEqual([[1, 3], [-7, 2], [1, low], [6, 3]].map(([a, b]) => arithmetic('/', a, b).rounded), [true, false, true, false]);
   assert.deepEqual(pick(arithmetic('/', low, -1)), [null, false, false, true]);
   assert.deepEqual(pick(arithmetic('/', 7, 0)), [null, false, false, true]);
   assert.deepEqual(pick(arithmetic('*', high, high)), [1, true, false, false]);

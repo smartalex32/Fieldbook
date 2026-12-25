@@ -56,7 +56,7 @@ const allocation = machineFor(presets['licm-loop'].source, ['n'], allPasses, 3).
 function LiveBars() {
   const x = v => 58 + v * 21.5;
   return <>
-    <rect x={x(5)} y={18} width={x(11) - x(5)} height={allocation.intervals.length * 26 + 8} fill={tone.b} fillOpacity=".08" /><Note x={x(8)} y={13}>the loop</Note>
+    <rect x={x(5)} y={18} width={x(11) - x(5)} height={allocation.intervals.length * 26 + 8} fill={tone.b} fillOpacity=".08" /><Note x={x(8)} y={14}>the loop</Note>
     {allocation.intervals.map(({ name, start, end }, k) => { const register = allocation.assignment.get(name); return <g key={name}><Label x={48} y={40 + k * 26} anchor="end" size={13} mono>{name}</Label><rect x={x(start)} y={25 + k * 26} width={x(end) - x(start)} height="20" rx="3" fill={register ? tone.good : tone.hold} fillOpacity=".25" stroke={register ? tone.good : tone.hold} strokeWidth="1.8" strokeDasharray={register ? undefined : '5 3'} /><Mark x={x(end) + 6} y={40 + k * 26} anchor="start" color={register ? tone.good : tone.hold}>{register ?? 'memory'}</Mark></g>; })}
     <path d={`M${x(0)} 212H${x(12)}`} stroke={c.axis} strokeWidth="1.6" />{[0, 4, 8, 12].map(v => <g key={v}><path d={`M${x(v)} 212v5`} stroke={c.axis} strokeWidth="1.6" /><Note x={x(v)} y={231}>{v}</Note></g>)}<Note x={x(6)} y={249}>place in the list of instructions</Note>
   </>;
@@ -67,12 +67,13 @@ function OneCoversTwo() {
 }
 
 const clash = (a, b) => a.start <= b.end && b.start <= a.end;
-const ring = [[60, 50], [180, 26], [276, 60], [270, 142], [150, 166], [44, 130], [168, 96]];
+// Placed so that no line comes near the circle of a value that it does not join.
+const ring = [[110, 28], [30, 28], [56, 104], [243, 28], [221, 150], [272, 99], [102, 168]];
 const pick = allocation.intervals;
 const registerOf = (() => { const used = []; return pick.map((interval, k) => { const taken = pick.slice(0, k).map((other, j) => clash(interval, other) ? used[j] : null); used[k] = [1, 2, 3, 4, 5].find(r => !taken.includes(r)); return used[k]; }); })();
 function NeverTogether() {
   return <>{pick.map((a, i) => pick.slice(i + 1).map((b, j) => clash(a, b) && <path key={`${i}${j}`} d={`M${ring[i]}L${ring[i + j + 1]}`} stroke={c.axis} strokeWidth="1.6" />))}
-    {pick.map(({ name }, k) => <g key={name}><Knot x={ring[k][0]} y={ring[k][1]} r={17} tone={tone.a}>{name}</Knot><Mark x={ring[k][0] + 21} y={ring[k][1] - 10} anchor="start">{`r${registerOf[k]}`}</Mark></g>)}
+    {pick.map(({ name }, k) => <g key={name}><Knot x={ring[k][0]} y={ring[k][1]} r={17} tone={tone.a}>{name}</Knot><Mark x={ring[k][0] + (name === 'k' ? -21 : 21)} y={ring[k][1] - 10} anchor={name === 'k' ? 'end' : 'start'}>{`r${registerOf[k]}`}</Mark></g>)}
     <Note x={318} y={86} anchor="start">a line joins</Note><Note x={318} y={103} anchor="start">values that</Note><Note x={318} y={120} anchor="start">are needed</Note><Note x={318} y={137} anchor="start">together</Note><Mark x={200} y={204}>joined values never share a register</Mark></>;
 }
 

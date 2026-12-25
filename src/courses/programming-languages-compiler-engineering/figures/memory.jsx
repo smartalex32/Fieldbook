@@ -3,7 +3,7 @@ import { copying, heapScenarios, markSweep, minorCollection, referenceCounting }
 import { Arrow, c, Label, Lanes, Mark, Note, Path, Slot, tone } from './parts.jsx';
 
 /** Colour of a heap object: found and scanned, found only, not found, freed. */
-export const objectTone = { black: tone.good, grey: tone.hold, white: tone.rest, freed: tone.bad, live: tone.good, old: tone.a };
+export const objectTone = { black: tone.good, grey: tone.hold, white: tone.rest, freed: tone.bad, live: tone.good, held: tone.good, leaked: tone.hold, old: tone.a };
 
 /** Heap objects as boxes, with an arrow for each reference. `at` gives the middle of each box. */
 export function Heap({ at, objects, states = {}, text = id => id, roots = [], w = 42, h = 32, dead = [] }) {
@@ -11,7 +11,7 @@ export function Heap({ at, objects, states = {}, text = id => id, roots = [], w 
   return <g>
     {Object.entries(objects).flatMap(([from, { refs }]) => refs.map(to => { const both = objects[to].refs.includes(from); const s = both ? 7 : 0; const [dx, dy] = [at[to][0] - at[from][0], at[to][1] - at[from][1]]; const l = Math.hypot(dx, dy); const move = p => [p[0] - dy / l * s, p[1] + dx / l * s]; const a = move(edge(at[from], at[to])); const b = move(edge(at[to], at[from])); const lost = dead.includes(from); return <Arrow key={from + to} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} color={lost ? tone.rest : c.ink} dashed={lost ? '4 3' : undefined} />; }))}
     {roots.map(id => <g key={`r${id}`}><Mark x={at[id][0]} y={at[id][1] - h / 2 - 28}>root</Mark><Arrow x1={at[id][0]} y1={at[id][1] - h / 2 - 23} x2={at[id][0]} y2={at[id][1] - h / 2 - 2} color={tone.b} width={2.4} /></g>)}
-    {Object.keys(objects).map(id => { const state = states[id] ?? 'live'; return <Slot key={id} x={at[id][0] - w / 2} y={at[id][1] - h / 2} w={w} h={h} tone={objectTone[state]} strong={['black', 'grey', 'live'].includes(state)} dash={['freed', 'white'].includes(state)} mono={false}>{text(id)}</Slot>; })}
+    {Object.keys(objects).map(id => { const state = states[id] ?? 'live'; return <Slot key={id} x={at[id][0] - w / 2} y={at[id][1] - h / 2} w={w} h={h} tone={objectTone[state]} strong={['black', 'grey', 'live', 'held', 'leaked'].includes(state)} dash={['freed', 'white'].includes(state)} mono={false}>{text(id)}</Slot>; })}
   </g>;
 }
 

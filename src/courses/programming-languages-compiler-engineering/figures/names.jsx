@@ -70,11 +70,10 @@ function NameOrShape() {
 }
 
 function TypesClimb() {
-  const bad = { note: 'no type', noteTone: tone.bad };
   const typed = (v, type, color = tone.good) => ({ v, note: type, noteTone: color, noteBelow: true });
   return <>
     <Mark x={100} y={18} mono>2 + 1</Mark><Mark x={300} y={18} mono>ok + 1</Mark>
-    <Tree root={{ v: '+', note: 'int', noteTone: tone.good, kids: [typed('2', 'int'), typed('1', 'int')] }} x={10} y={48} w={180} level={62} /><Tree root={{ v: '+', tone: tone.bad, strong: true, ...bad, kids: [{ ...typed('ok', 'bool', tone.bad), tone: tone.bad, strong: true }, typed('1', 'int')] }} x={210} y={48} w={180} level={62} />
+    <Tree root={{ v: '+', note: 'int', noteTone: tone.good, kids: [typed('2', 'int'), typed('1', 'int')] }} x={10} y={48} w={180} level={62} /><Tree root={{ v: '+', note: 'taken as int', noteTone: c.muted, kids: [{ ...typed('ok', 'bool', tone.bad), tone: tone.bad, strong: true }, typed('1', 'int')] }} x={210} y={48} w={180} level={62} />
     <path d="M200 12V146" stroke={c.grid} strokeWidth="1.5" /><Note x={200} y={166}>+ asks for an int on both sides</Note>
   </>;
 }

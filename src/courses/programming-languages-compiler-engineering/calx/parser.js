@@ -42,7 +42,7 @@ export function parse(source) {
   };
   const expect = (kind, context) => {
     if (at(kind)) return tokens[position++];
-    return report(`Expected \`${kind}\` ${context}, found ${describe(peek())}.`);
+    return report(`Expected ${kind === 'ident' ? 'a name' : `\`${kind}\``} ${context}, found ${describe(peek())}.`);
   };
   const enter = (rule) => {
     depth += 1;
@@ -313,6 +313,9 @@ export function treeRows(root, limit = 300) {
   return rows;
 }
 
+// The same text without the brackets around the whole expression.
+export const bare = (node) => ['Unary', 'Binary'].includes(node.kind) ? showExpression(node).slice(1, -1) : showExpression(node);
+
 // Print an expression back as fully parenthesised source to make grouping visible.
 export function showExpression(node) {
   switch (node.kind) {
@@ -321,7 +324,7 @@ export function showExpression(node) {
     case 'Name': return node.name;
     case 'Unary': return `(${node.op}${showExpression(node.operand)})`;
     case 'Binary': return `(${showExpression(node.left)} ${node.op} ${showExpression(node.right)})`;
-    case 'Call': return `${node.callee}(${node.args.map(showExpression).join(', ')})`;
+    case 'Call': return `${node.callee}(${node.args.map(bare).join(', ')})`;
     default: return '?';
   }
 }

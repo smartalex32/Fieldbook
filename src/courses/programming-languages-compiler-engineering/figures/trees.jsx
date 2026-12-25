@@ -60,9 +60,9 @@ function NodeCard() {
   return <>
     <Mark x={8} y={20} anchor="start">line 1 of the program</Mark><Chips x={8} y={30} items={[{ v: 'let', tone: tone.rest }, { v: 'a', tone: tone.rest }, { v: '=', tone: tone.rest }, { v: '2 + 3 * 4', tone: tone.hold, strong: true }]} />
     <path d="M176 62V98H214" fill="none" stroke={tone.hold} strokeWidth="2" strokeDasharray="4 3" />
-    <rect x={214} y={66} width="178" height="116" rx="7" fill={tone.b} fillOpacity=".08" stroke={tone.b} strokeWidth="1.8" /><Mark x={303} y={86}>addition node</Mark>
-    {[['operator', '+'], ['left', '2'], ['right', '3 * 4'], ['type', 'int']].map(([name, v], k) => <g key={name}><Note x={284} y={107 + k * 19} anchor="end">{name}</Note><Label x={294} y={107 + k * 19} anchor="start" size={13} mono tone={k === 3 ? tone.good : c.ink}>{v}</Label></g>)}
-    <Note x={8} y={126} anchor="start">The position travels along.</Note><Mark x={8} y={150} anchor="start" color={tone.good}>The checker adds the type.</Mark>
+    <rect x={214} y={66} width="178" height="128" rx="7" fill={tone.b} fillOpacity=".08" stroke={tone.b} strokeWidth="1.8" /><Mark x={303} y={86}>addition node</Mark>
+    {[['operator', '+'], ['left', '2'], ['right', '3 * 4'], ['position', '1:11'], ['type', 'int']].map(([name, v], k) => <g key={name}><Note x={284} y={107 + k * 19} anchor="end">{name}</Note><Label x={294} y={107 + k * 19} anchor="start" size={13} mono tone={k === 4 ? tone.good : c.ink}>{v}</Label></g>)}
+    <Note x={8} y={126} anchor="start">Line 1, column 11 is the +.</Note><Mark x={8} y={150} anchor="start" color={tone.good}>The checker adds the type.</Mark>
   </>;
 }
 
@@ -107,6 +107,6 @@ function OneFaultManyMessages() {
 export default {
   'from-tokens-to-trees': [204, SameTokensTwoTrees], 'functions-build-tree': [202, FunctionsBuildTree],
   'recursive-descent': [184, Climb], 'calls-nest': [202, CallsNest], 'parentheses-restart': [138, ParenthesesRestart],
-  'abstract-syntax-trees': [226, DropTheRest], 'node-card': [190, NodeCard], 'else-if-rewritten': [176, RewriteElseIf],
+  'abstract-syntax-trees': [226, DropTheRest], 'node-card': [202, NodeCard], 'else-if-rewritten': [176, RewriteElseIf],
   'syntax-errors': [124, RestartAtSemicolon], 'point-at-fault': [140, PointAtFault], 'one-fault-many-messages': [184, OneFaultManyMessages],
 };

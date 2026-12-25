@@ -177,7 +177,7 @@ export function runBytecode(compiled, { inputs = {}, fuel = vmLimits.fuel, trace
   const calls = compiled.functions.map(() => 0);
   const backEdges = compiled.functions.map(() => 0);
   const main = compiled.functions[compiled.main];
-  const frames = [{ fn: compiled.main, pc: 0, locals: main.locals.map((_, slot) => inputs[main.inputNames[slot]] ?? 0) }];
+  const frames = [{ fn: compiled.main, pc: 0, locals: main.locals.map((_, slot) => inputs[main.inputNames[slot]] ?? 0), written: new Set(main.inputNames.keys()) }];
   calls[compiled.main] = 1;
   let steps = 0;
   let maxStack = 0;
@@ -199,7 +199,7 @@ export function runBytecode(compiled, { inputs = {}, fuel = vmLimits.fuel, trace
       switch (instruction.op) {
         case 'PUSH_CONST': stack.push(instruction.value); break;
         case 'LOAD_LOCAL': stack.push(frame.locals[instruction.slot]); break;
-        case 'STORE_LOCAL': frame.locals[instruction.slot] = pop(); break;
+        case 'STORE_LOCAL': frame.locals[instruction.slot] = pop(); frame.written.add(instruction.slot); break;
         case 'NEG': stack.push((-pop()) | 0); break;
         case 'NOT': stack.push(pop() ? 0 : 1); break;
         case 'JMP':
@@ -224,7 +224,7 @@ export function runBytecode(compiled, { inputs = {}, fuel = vmLimits.fuel, trace
           const callee = compiled.functions[instruction.target];
           const args = stack.splice(stack.length - instruction.argc, instruction.argc);
           const locals = callee.locals.map((_, slot) => (slot < args.length ? args[slot] : 0));
-          frames.push({ fn: instruction.target, pc: 0, locals });
+          frames.push({ fn: instruction.target, pc: 0, locals, written: new Set(args.keys()) });
           calls[instruction.target] += 1;
           break;
         }
@@ -253,6 +253,7 @@ export function runBytecode(compiled, { inputs = {}, fuel = vmLimits.fuel, trace
           stack: [...stack],
           localsOwner: current ? compiled.functions[current.fn].name : null,
           locals: current ? Object.fromEntries(compiled.functions[current.fn].locals.map((name, slot) => [name, current.locals[slot]])) : {},
+          unset: current ? compiled.functions[current.fn].locals.filter((_, slot) => !current.written.has(slot)) : [],
           depth: frames.length,
         });
       }

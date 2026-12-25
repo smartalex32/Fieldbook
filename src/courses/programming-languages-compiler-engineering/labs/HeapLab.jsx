@@ -6,7 +6,7 @@ import { chips, column, titled } from './drawings.jsx';
 import { ChipToggle, CompilerLab, Disclosure, Select, Table, useSteps } from './LabParts.jsx';
 
 const collectors = [['mark-sweep', 'Mark-sweep'], ['refcount', 'Reference counting'], ['copying', 'Copying'], ['minor', 'Young objects only, with a write barrier'], ['minor-no-barrier', 'Young objects only, no write barrier']];
-const stateNames = { white: 'not found', grey: 'found, not scanned', black: 'scanned', freed: 'freed', live: 'in use', old: 'old, not scanned' };
+const stateNames = { white: 'not found', grey: 'found, not scanned', black: 'scanned', freed: 'freed', live: 'in use', held: 'still allocated', leaked: 'never freed', old: 'old, not scanned' };
 const list = ids => ids.join(', ') || 'none';
 
 /** Objects three to a row, with arrows for references. The cycle puts C above D and leaves E beside it. */
@@ -30,7 +30,7 @@ function collect(scenario, collector) {
   }
   if (collector === 'refcount') {
     const result = referenceCounting(scenario);
-    return result.steps.map((step, k, all) => ({ message: step.text, dropped: k > 0, states: states(id => step.freed.includes(id) ? 'freed' : 'live'), text: id => `${id}: ${step.counts[id]}`, metrics: [['Freed so far', list(step.freed)], ['Never freed', k === all.length - 1 ? list(result.leaked) : 'known at the end']] }));
+    return result.steps.map((step, k, all) => ({ message: step.text, dropped: step.dropped, states: states(id => step.freed.includes(id) ? 'freed' : k === all.length - 1 && result.leaked.includes(id) ? 'leaked' : 'held'), text: id => `${id}: ${step.counts[id]}`, metrics: [['Freed so far', list(step.freed)], ['Never freed', k === all.length - 1 ? list(result.leaked) : 'known at the end']] }));
   }
   if (collector === 'copying') {
     const result = copying(scenario);
@@ -40,7 +40,7 @@ function collect(scenario, collector) {
   const old = id => scenario.objects[id].old;
   return [
     { message: `Old objects are not scanned. ${collector === 'minor' ? `The write barrier has noted these old objects, which point to young ones: ${list(remembered)}.` : 'Nothing has noted which old objects point to young ones.'}`, states: states(id => old(id) ? 'old' : 'white'), metrics: [['Noted old objects', list(remembered)]] },
-    { message: `Kept: ${list(survivors)}. Freed: ${list(freed)}.${ids.some(id => freed.includes(id) && ids.some(from => old(from) && scenario.objects[from].refs.includes(id))) ? ' An old object still points to one that was freed, so this is a mistake.' : ''}`, states: states(id => old(id) ? 'old' : freed.includes(id) ? 'freed' : 'live'), metrics: [['Kept', list(survivors)], ['Freed', list(freed)], ['Young objects visited', scanned]] },
+    { message: `Kept: ${list(survivors)}. Freed: ${list(freed)}.${ids.some(id => freed.includes(id) && ids.some(from => old(from) && scenario.objects[from].refs.includes(id))) ? ' An old object still points to one that was freed, so this is a mistake.' : ''}`, states: states(id => old(id) ? 'old' : freed.includes(id) ? 'freed' : 'live'), metrics: [['Kept', list(survivors)], ['Freed', list(freed)], ['Objects looked at', scanned]] },
   ];
 }
 
@@ -57,7 +57,7 @@ export default function HeapLab({ initialScenario = 'list-and-garbage', initialC
   const index = at(steps);
   const { states, text, dropped, copied, scan, metrics } = steps[index];
   const used = [...new Set(ids.map(id => states[id]))];
-  const tones = { white: [tone.rest, 'dashed'], grey: [tone.hold], black: [tone.good], live: [tone.good], freed: [tone.bad, 'dashed'], old: [tone.a] };
+  const tones = { white: [tone.rest, 'dashed'], grey: [tone.hold], black: [tone.good], live: [tone.good], held: [tone.good], leaked: [tone.hold], freed: [tone.bad, 'dashed'], old: [tone.a] };
   return <CompilerLab title={scenario.title} status={collectors.find(([id]) => id === collector)[1].split(',')[0]}
     label={`${scenario.title}. ${ids.map(id => `${id} is ${stateNames[states[id]]}`).join(', ')}.`}
     picture={column([heap(scenarioId, scenario, { states, roots: dropped ? [] : scenario.roots, dead: ids.filter(id => states[id] === 'freed'), ...(text ? { text } : {}) }),
@@ -68,7 +68,7 @@ export default function HeapLab({ initialScenario = 'list-and-garbage', initialC
     details={<Disclosure summary="Open the list of objects">
       <Table caption="Objects" columns={['Object', 'Size (words)', 'Points to', 'Age', 'State']} rows={ids.map(id => [id, scenario.objects[id].size, scenario.objects[id].refs.join(', ') || '—', scenario.objects[id].old ? 'old' : 'young', stateNames[states[id]]])} />
     </Disclosure>}
-    caption={collector === 'refcount' ? 'The number in each box counts the arrows that point to it, with the root as one more.' : 'An arrow is a reference. A root is a value that the program can reach directly.'}>
+    caption={collector === 'refcount' ? 'The number in each box counts the solid arrows that point to it, with the root as one more.' : 'An arrow is a reference. A root is a value that the program can reach directly.'}>
     <Select name="Heap" value={scenarioId} onChange={reset(setScenarioId)} options={Object.entries(heapScenarios).map(([id, { title }]) => [id, title])} />
     <Select name="Collector" value={collector} onChange={reset(setCollector)} options={collectors} />
     {collector === 'mark-sweep' && <ChipToggle label="Drop the root before marking" checked={dropRoot} onChange={reset(setDropRoot)} />}

@@ -78,14 +78,14 @@ function digits(number) {
   return number.toFixed(places).replace(/0+$/, '');
 }
 
-/** Exact and Calx results for two ints. `value` is null for a trap. `text` holds every digit of a large product. */
+/** Exact and Calx results for two ints. `value` is null for a trap. `rounded` says that `text` leaves out further decimals. `text` holds every digit of a large product. */
 export function arithmetic(op, left, right) {
   const reason = trapReason(op, left, right);
   const [a, b] = [BigInt(left), BigInt(right)];
   const whole = { '+': a + b, '-': a - b, '*': a * b }[op];
   const exact = whole === undefined ? (right === 0 ? null : left / right) : Number(whole);
   const text = whole !== undefined ? String(whole) : exact === null ? 'none' : digits(exact);
-  return { exact, text, value: reason ? null : binary(op, left, right), reason, wrapped: whole !== undefined && BigInt(binary(op, left, right)) !== whole, cut: op === '/' && !reason && !Number.isInteger(exact) };
+  return { exact, text, value: reason ? null : binary(op, left, right), reason, rounded: whole === undefined && exact !== null && Number(text) !== exact, wrapped: whole !== undefined && BigInt(binary(op, left, right)) !== whole, cut: op === '/' && !reason && !Number.isInteger(exact) };
 }
 
 export const stageNames = ['Text', 'Tokens', 'Tree', 'Types', 'Intermediate code', 'Optimised code', 'Bytecode', 'Result'];

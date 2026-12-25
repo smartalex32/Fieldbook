@@ -38,7 +38,7 @@ export const names = [
     },
     concepts: [
       ['A scope is a region where a declaration is visible', 'A **scope** is the region of program text where a declaration can be referred to by name. In Calx, each function body and each `{ … }` block opens a scope. A declaration is visible from just after it to the end of its block. Declaring a name already declared in the same scope is an error. Declaring it in an inner scope **shadows** the outer one until the inner scope ends.'],
-      ['Symbol tables as a stack of maps', 'A **symbol table** maps names to facts about their declarations. For nested scopes, keep a stack of maps. Entering a block pushes an empty map and leaving it pops the map. A declaration goes into the top map.\n\nA lookup searches from the top map down to the bottom and stops at the first match. Each Calx declaration also gets a **slot**, a numbered storage location in its function’s frame, which later stages use instead of the name.'],
+      ['Symbol tables as a stack of maps', 'A **symbol table** maps names to facts about their declarations. For nested scopes, keep a stack of maps. Entering a block pushes an empty map and leaving it pops the map. A declaration goes into the top map.\n\nA lookup searches from the top map down to the bottom and stops at the first match. Each Calx declaration also gets a **slot**, a numbered storage location in the memory set aside for one call of its function, which later stages use instead of the name.'],
       ['Static scoping and its alternatives', 'Calx uses **static (lexical) scoping**. A name refers to the nearest enclosing declaration in the program text. In **dynamic scoping**, used by early Lisps and still available in Emacs Lisp, a name refers to the most recent binding on the call stack, so it can depend on the caller.\n\nLanguages with nested functions also need **closures**, which keep the variables of an enclosing scope alive after that scope returns. Calx has no nested functions, so it needs no closures.'],
     ],
     example: ['Resolve a shadowed name', 'In `let x: int = 1; { let x: bool = true; print x; } print x; return x;`, the outer `x` gets slot 0 at depth 0 and the inner `x` gets slot 1 at depth 1. The first `print x` finds the inner `x` first and prints `true`. After the block’s map is popped, the second `print x` finds slot 0 and prints `1`, and the program returns `1`.'],
@@ -138,7 +138,7 @@ export const execution = [
     concepts: [
       ['Meaning, carried out', 'The type checker proved that operations get the right kinds of values. Running the program actually produces those values. The simplest way is to walk the checked tree and do what each node says. This is a **tree-walking interpreter**, and it is often the first implementation of a new language.'],
       ['State an interpreter must keep', 'While running, an implementation needs the current value of every variable that is in scope, the point to resume when a call returns and any output produced so far. Each function call needs its own copy of its locals, because recursive calls must not overwrite each other’s variables. The collection of storage for one call is its **frame**.'],
-      ['Running must stay bounded', 'A Calx `while (true) {}` never ends. Each Fieldbook lab therefore runs with a **step budget** and stops with a clear message when the budget is spent. Production runtimes rely on the operating system, a user or a watchdog to stop such programs. A browser lab must stop them itself.'],
+      ['Running must stay bounded', 'A Calx `while (true) {}` never ends. Each Fieldbook lab therefore runs with a **step budget** and stops with a clear message when the budget is spent. Widely used runtimes rely on the operating system, a user or a watchdog to stop such programs. A browser lab must stop them itself.'],
     ],
   }),
   practice({
@@ -212,7 +212,7 @@ export const representations = [
     concepts: [
       ['Trees hide the order of work', 'In the tree for `s = s + i * 2`, the multiplication happens first only because of where it sits. Optimisations need every computation and every jump written out explicitly, one step at a time. An **intermediate representation (IR)** does this. It is simpler than the source language and independent of any one machine.'],
       ['Control flow as a graph', 'IR code is grouped into **basic blocks**. A basic block is a straight run of instructions with one entry at the top and one exit at the bottom. Edges between blocks form a **control-flow graph (CFG)**. Loops become cycles in the graph and `if` becomes a fork and a join.'],
-      ['One form for many analyses', 'This unit lowers Calx into three-address code, builds its control-flow graph, computes which blocks must run before others, and rewrites the code into static single assignment form. The IR of the LLVM compiler project, which many production compilers share, is built on the same ideas.'],
+      ['One form for many analyses', 'This unit lowers Calx into three-address code, builds its control-flow graph, computes which blocks must run before others, and rewrites the code into static single assignment form. The IR of the LLVM compiler project, which many widely used compilers share, is built on the same ideas.'],
     ],
   }),
   practice({
@@ -296,7 +296,7 @@ export const representations = [
     lab: 'ir',
     labOptions: { initialPreset: 'abs-branch', initialView: 'llvm', initialPasses: {} },
     labPrompt: 'With Absolute value branch, LLVM text and no passes chosen, find each block name. Then show SSA and match the blocks to the drawing. Last, select Division by zero trap, show LLVM text and read the note under the function.',
-    labModelNote: 'The course tests compile this text with a local LLVM toolchain where one is installed. It shows syntax and structure. Signed division and remainder appear as raw LLVM arithmetic. Production lowering needs explicit paths for zero divisors and the minimum int paired with −1. The sketch uses zero for a typed entry that falls through. The WebAssembly lesson shows a presence flag.',
+    labModelNote: 'The course tests compile this text with a local LLVM toolchain where one is installed. It shows syntax and structure. Signed division and remainder appear as raw LLVM arithmetic. A real compiler needs explicit paths for zero divisors and the minimum int paired with −1. The sketch uses zero for a typed entry that falls through. The WebAssembly lesson shows a presence flag.',
     sources: [llvmLangRef('Introduction; Functions; phi instruction; Undefined values and poison values'), papers.llvm, cornell('LLVM'), cmu('LLVM')],
     intuition: 'Many airlines use the same ground crew. Each airline has to say in the agreed form what is on board, and the crew does the rest.\n\nClang, Rust, Swift and Julia all hand LLVM the same kind of intermediate representation (IR). Reading it shows what any of those compilers has already decided about a program.',
     figureAfter: 'Modules, functions and typed values',

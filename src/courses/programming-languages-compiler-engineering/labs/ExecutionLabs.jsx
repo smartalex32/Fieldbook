@@ -65,18 +65,18 @@ export function BytecodeVmLab({ initialPreset = 'sum-loop', initialOptimised = f
   const index = Math.max(0, at(steps));
   const step = trace[index];
   const fn = built.compiled && (built.compiled.functions.find(({ name }) => name === step?.fn) ?? built.compiled.functions[built.compiled.main]);
-  const lines = fn?.code.map((instruction, address) => `${String(address).padStart(2)} ${formatBytecode(instruction)}`) ?? [];
-  const locals = Object.entries(step?.locals ?? {}).map(([name, value]) => ({ v: `${name} = ${value}`, tone: tone.b }));
+  const lines = fn?.code.map((instruction, address) => `${String(address).padStart(4, '0')} ${formatBytecode(instruction)}`) ?? [];
+  const locals = Object.entries(step?.locals ?? {}).map(([name, value]) => step.unset.includes(name) ? { v: `${name}: not set`, tone: tone.rest, dash: true } : { v: `${name} = ${value}`, tone: tone.b });
   const picture = !run ? column([sourceText(program.source, { errors: built.front.errors })]) : column([beside(
     titled(`instructions of ${fn.name}`, code(lines, step?.fn === fn.name ? step.pc : -1, { size: 14 })),
     column([titled('stack, the top is used next', pile((step?.stack ?? []).map((v, k, all) => ({ v, strong: k === all.length - 1 })), { most: 6 })), titled(`names in ${step?.localsOwner ?? fn.name}`, chips(locals, { empty: 'none', rows: 3 }))]), 0.6, 440)]);
   const incomplete = run && [run.error, reference.error].some(isBudgetStop);
   return <CompilerLab title="Stack machine" status={step ? step.text.split(' ')[0] : 'not running'} label={step ? `Instruction ${step.pc} of ${fn.name}, ${step.text}, has run. Stack: ${step.stack.join(', ') || 'empty'}. Names: ${locals.map(({ v }) => v).join(', ') || 'none'}.` : 'The source text.'}
     picture={picture} steps={steps} index={index} onStep={setIndex}
-    legend={run && [['Value on the stack', tone.a], ['Named value', tone.b], ['Instruction that just ran', tone.hold]]}
+    legend={run && [['Value on the stack', tone.a], ['Named value', tone.b], ...(step?.unset.length ? [['Nothing stored yet', tone.rest, 'dashed']] : []), ['Instruction that just ran', tone.hold]]}
     metrics={run && [['Instructions run', run.steps], ['Return value', incomplete ? 'incomplete' : run.error ? 'trap' : run.result], ['Printed', run.output.join(', ') || 'nothing']]}
     details={run && <Disclosure summary="Open the full run and the listing">
-      <Table caption={`The first ${trace.length} instructions run`} columns={['#', 'Function', 'At', 'Instruction', 'Stack after', 'Names']} rows={trace.map(({ step: number, fn: owner, pc, text, stack, locals: held }) => [number, owner, pc, text, stack.join(' ') || '—', Object.entries(held).map(([name, value]) => `${name}=${value}`).join(' ')])} />
+      <Table caption={`The first ${trace.length} instructions run`} columns={['#', 'Function', 'At', 'Instruction', 'Stack after', 'Names']} rows={trace.map(({ step: number, fn: owner, pc, text, stack, locals: held, unset }) => [number, owner, pc, text, stack.join(' ') || '—', Object.entries(held).filter(([name]) => !unset.includes(name)).map(([name, value]) => `${name}=${value}`).join(' ') || '—'])} />
       <Listing label="Whole listing" text={disassemble(built.compiled)} />
     </Disclosure>}
     caption="Most instructions take their values from the top of the stack and put their result back there.">
