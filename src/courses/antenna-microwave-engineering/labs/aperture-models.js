@@ -94,3 +94,8 @@ export function apertureCut({ shape, taper, sizeWavelengths, samples = 721 }) {
     sidelobeDb: side > 0 ? 20 * Math.log10(side) : null,
   };
 }
+
+/** Field added up along the strip at `s` across an opening, with 1 at the centre. Circular strips get shorter toward the edge. */
+export function stripWeight({ shape, taper }, s) {
+  return shape === 'circular' ? Math.max(0, 1 - s * s) ** (circularTapers[taper].power + 0.5) : rectangularTapers[taper].fn(s);
+}

@@ -13,7 +13,7 @@ export function numericalPhaseVelocity(cellsPerWavelength, courant) {
 /** Reflection coefficient of a plane wave at a vacuum-to-dielectric interface at normal incidence. */
 export const analyticReflection = epsilonR => (1 - Math.sqrt(epsilonR)) / (1 + Math.sqrt(epsilonR));
 
-function run({ cellsPerWavelength, courant, epsilonR, withSlab }) {
+function run({ cellsPerWavelength, courant, epsilonR, withSlab, onStep }) {
   const lambda = cellsPerWavelength;
   const cells = Math.round(12 * lambda + 20);
   const sourceCell = 10;
@@ -40,6 +40,7 @@ function run({ cellsPerWavelength, courant, epsilonR, withSlab }) {
     e[0] = oldNearLeft + leftMur * (e[1] - oldLeft);
     e[cells - 1] = oldNearRight + rightMur * (e[cells - 2] - oldRight);
     trace[n] = e[probeCell];
+    onStep?.(n, e);
   }
   return { trace, probeCell, slabCell, steps, cells };
 }
@@ -73,4 +74,32 @@ export function reflectionExperiment({ cellsPerWavelength, courant, epsilonR }) 
     steps: reference.steps,
     cells: reference.cells,
   };
+}
+
+/** A port signal that keeps ringing: exp(−t/3) cos(2π 1.3 t), with t in the same units as `stop`. */
+export const ringing = { decay: 3, cycles: 1.3, at: t => Math.exp(-t / 3) * Math.cos(2 * Math.PI * 1.3 * t) };
+
+/** Size of the spectrum of that signal when the run ends at `stop`, in dB below the peak of a full run. `ratio` is frequency over the ringing frequency. */
+export function ringingSpectrumDb(ratio, stop = Infinity) {
+  const rate = 1 / ringing.decay;
+  const centre = 2 * Math.PI * ringing.cycles;
+  const part = (f, end) => [1, -1].reduce(([re, im], sign) => {
+    const w = centre * (f - sign);
+    const left = Math.exp(-rate * end);
+    const [a, b] = left ? [1 - left * Math.cos(w * end), left * Math.sin(w * end)] : [1, 0];
+    const size = 2 * (rate ** 2 + w ** 2);
+    return [re + (a * rate + b * w) / size, im + (b * rate - a * w) / size];
+  }, [0, 0]);
+  return 20 * Math.log10(Math.hypot(...part(ratio, stop)) / Math.hypot(...part(1, Infinity)));
+}
+
+/** The whole field at `perPeriod` moments in each carrier period, for drawing the pulse as it moves. */
+export function fieldFrames({ cellsPerWavelength, courant, epsilonR, perPeriod = 10 }) {
+  const stepsPerFrame = cellsPerWavelength / courant / perPeriod;
+  const frames = [];
+  const { probeCell, slabCell, cells } = run({
+    cellsPerWavelength, courant, epsilonR, withSlab: true,
+    onStep: (n, field) => { while (frames.length * stepsPerFrame <= n) frames.push(Float32Array.from(field)); },
+  });
+  return { frames, probeCell, slabCell, cells };
 }

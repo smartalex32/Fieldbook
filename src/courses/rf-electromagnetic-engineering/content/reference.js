@@ -67,8 +67,9 @@ export const glossary = [
 
 export const reference = {
   sheet: [
-    { title: 'State the wave conventions', lessonId: 'waves-and-phase', text: math`Use peak phasors, \(e^{j\omega t}\), and travelling phase \(\omega t-\beta z\) towards positive \(z\). Record medium, speed and phase reference.` },
+    { title: 'State the wave conventions', lessonId: 'waves-and-phase', text: math`Use travelling phase \(\omega t-\beta z\) towards positive \(z\). Record medium, speed and phase reference.` },
     { title: 'Choose the boundary relation', lessonId: 'reflection-and-refraction', text: 'Keep frequency fixed at a stationary interface. Snell’s law predicts transmitted direction. Use angle- and polarisation-appropriate reflection coefficients for amplitude.' },
+    { title: 'State the phasor convention', lessonId: 'transmission-lines', text: math`Use peak phasors with the common time factor \(e^{j\omega t}\) removed. Travelling a length \(\ell\) towards the load multiplies the forward phasor by \(e^{-j\beta\ell}\).` },
     { title: 'Identify the measurement reference plane', lessonId: 'smith-chart', text: 'Record reference impedance, guided electrical length and whether voltage or power is being reported. Moving toward the source rotates the lossless reflection coefficient clockwise.' },
     { title: 'Count each link loss once', lessonId: 'link-budgets', text: 'Record whether antenna gain includes mismatch. Use dBm for levels, dBi for directional antenna gains, and dB for losses and margin.' },
     { title: 'Describe how a result was measured', lessonId: 'rf-measurement', text: 'Record observable, calibration plane, frequency, bandwidth, geometry, reference polarisation and repeated measurements.' },
