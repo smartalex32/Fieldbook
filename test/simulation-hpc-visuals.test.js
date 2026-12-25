@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { courses } from '../src/courses.js';
 
-const rebuilt = ['modeling-simulation', 'verification-validation-accreditation'];
+const rebuilt = ['modeling-simulation', 'verification-validation-accreditation', 'distributed-simulation', 'hpc',
+  'scientific-machine-learning-physics-informed-modeling'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
