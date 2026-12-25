@@ -20,7 +20,7 @@ export default {
   'taper-doppler': ['A taper uncovers a weak echo', 'Without a taper (dashed), the strong ground spreads over many speeds. With a taper (solid), it stays near zero and the boat stands out. The peaks are wider.'],
   'pulsed-coverage-and-revisit': ['An echo that comes too late', 'With 1,000 pulses a second, an echo from 200 km arrives after the second pulse has left. A simple radar measures from the second pulse and shows 50 km.'],
   'dwell-and-revisit': ['Time is shared between directions', 'Both radars go round in the same time. The one with more directions spends less time on each.'],
-  'range-speed-trade': ['One setting, two limits', 'More pulses per second let the radar measure faster motion, but the next pulse leaves sooner and the longest clear range shrinks. The two curves have their own vertical scales.'],
+  'range-speed-trade': ['Faster motion or longer range', 'More pulses per second let the radar measure faster motion, but the next pulse leaves sooner and the longest clear range shrinks. The two curves have their own vertical scales.'],
   'pulse-pair': ['Speed from two pulses', 'The angle between the phase of one pulse and the next shows the mean speed. The radar averages it over many pairs.'],
   'notch-cuts-rain': ['Removing the ground can remove rain', 'The marked band takes out echoes that hardly move. Rain that drifts across the beam has little speed toward the radar, and part of it is lost too.'],
   'radar-plot-processing': ['Many cells, one object', 'One boat fills several neighbouring cells. The cells above the limit are joined, and their weighted centre becomes one plot.'],

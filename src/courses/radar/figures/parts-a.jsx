@@ -15,7 +15,7 @@ export { AngleArc } from '../../../components/lab/FigureKit.jsx';
  * fault: a false alarm, an ambiguity or a missed limit. frame: equipment and axes. limit: a threshold or a rule. i and q: the two readings of a receiver, or a first and a second source.
  */
 export const tone = {
-  sent: 'var(--accent)', echo: 'var(--green)', truth: c.primary, ground: c.muted, fault: c.danger, frame: c.axis, limit: c.warning, i: c.violet, q: c.cyan,
+  sent: c.accent, echo: 'var(--green)', truth: c.primary, ground: c.muted, fault: c.danger, frame: c.axis, limit: c.warning, i: c.violet, q: c.cyan,
 };
 
 export function Line({ d, color = tone.frame, width = 2.2, dash }) {

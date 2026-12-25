@@ -18,7 +18,7 @@ export function TrackingLab() {
     <PlotStage formula="Distance of the buoy over time" status={`scan ${k + 1} of ${SCANS}`}><Drawing height={300} label={`At ${now.time} seconds the prediction is ${show(now.prediction, 0)} metres, ${seen ? `the reading ${show(now.reading, 0)} metres and the estimate ${show(now.estimate, 0)} metres` : 'there is no reading, and the estimate stays at the prediction'}. The true distance is ${show(now.truth, 0)} metres.`}>{w => <FigurePlot x={48} y={32} w={w - 64} h={214} xDomain={[0, 72]} yDomain={[70, 230]} xTicks={[0, 18, 36, 54, 72]} yTicks={[100, 150, 200]} yLabel="Distance (m)" xLabel="Time (s)">{(px, py) => <>
       <Curve points={[[0, 100], [36, 172], [72, 136]]} px={px} py={py} tone={tone.truth} dash="3 4" />
       {past.map(s => <path key={s.time} d={`M${px(s.time)} ${py(Math.max(70, s.estimate - 2 * Math.sqrt(s.variance)))}V${py(Math.min(230, s.estimate + 2 * Math.sqrt(s.variance)))}`} stroke={c.ink} strokeWidth="7" strokeOpacity=".16" />)}
-      <Curve points={past.map(s => [s.time, s.estimate])} px={px} py={py} tone={c.ink} />
+      {k > 0 && <Curve points={past.map(s => [s.time, s.estimate])} px={px} py={py} tone={c.ink} />}
       <Dots points={past.filter(s => s.reading !== null).map(s => [px(s.time), py(s.reading)])} color={tone.echo} r={3.6} />
       <circle cx={px(now.time)} cy={py(now.prediction)} r="6.5" fill="none" stroke={tone.truth} strokeWidth="2.4" />
     </>}</FigurePlot>}</Drawing><Key><Legend items={[['true distance', tone.truth, 'dotted'], ['reading', tone.echo, 'marker'], ['estimate', c.ink], ['likely range of the estimate', c.ink, 'band']]} /></Key></PlotStage>

@@ -2,8 +2,12 @@ import { expect, test } from '@playwright/test';
 import { curriculum } from '../src/courses/radar/content/curriculum.js';
 import { lessonDiagrams } from '../src/courses/radar/illustrations/lesson-diagrams.js';
 import { lessonModels } from '../src/courses/radar/labs/lesson-models.js';
+import { expectLessonFigures } from './fixtures/course-experience.js';
 
-const lessons = curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+const units = curriculum.flatMap(group => group.units);
+const lessons = units.flatMap(unit => unit.lessons);
+// Units 1 to 8 draw several figures for a lesson and have their own labs.
+const rebuilt = new Set(units.slice(0, 8).flatMap(unit => unit.lessons.map(({ id }) => id)));
 
 function clippedLabels(figure) {
   return figure.evaluate(svg => {
@@ -31,7 +35,16 @@ for (const { width, colorScheme } of [{ width: 320, colorScheme: 'dark' }, { wid
       await page.evaluate(id => { window.location.hash = 'course/radar/' + id; }, lesson.id);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
       const figure = page.locator('.static-illustration > svg');
-      if (lesson.illustration !== false) {
+      if (rebuilt.has(lesson.id)) {
+        await expectLessonFigures(page, lesson);
+        await expect(figure.first(), lesson.id).toBeVisible();
+        for (const drawing of await figure.all()) {
+          const title = await drawing.locator('title').textContent();
+          expect(figures.get(title), `${lesson.id} reuses the illustration "${title}"`).toBeUndefined();
+          figures.set(title, lesson.id);
+          await expect.poll(() => clippedLabels(drawing), { message: lesson.id }).toEqual([]);
+        }
+      } else if (lesson.illustration !== false) {
         await expect(figure, lesson.id).toBeVisible();
         const title = await figure.locator('title').textContent();
         expect(figures.get(title), `${lesson.id} reuses the illustration "${title}"`).toBeUndefined();
@@ -51,7 +64,16 @@ for (const { width, colorScheme } of [{ width: 320, colorScheme: 'dark' }, { wid
       await expect(lab.locator('.experiment-body > .lab-loading')).toHaveCount(0);
       await expect(lab.locator('.experiment-body > :not([role=status], .lab-prompt, .lab-model-note)')).toBeVisible();
       const model = lessonModels[lesson.id];
-      if (model) {
+      if (rebuilt.has(lesson.id)) {
+        for (const drawing of await lab.locator('.lab-figure svg').all()) await expect.poll(() => clippedLabels(drawing), { message: lesson.id }).toEqual([]);
+        const slider = lab.getByRole('slider').first();
+        const initial = await slider.inputValue();
+        const max = await slider.getAttribute('max');
+        await slider.press(initial === max ? 'Home' : 'End');
+        await expect(slider).not.toHaveValue(initial);
+        await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
+        await expect(slider).toHaveValue(initial);
+      } else if (model) {
         await expect(lab.getByRole('heading', { name: model.title })).toBeVisible();
         await expect.poll(() => clippedLabels(lab.locator('.lab-figure svg')), { message: lesson.id }).toEqual([]);
         const { name, initial, min, max } = model.controls[0];

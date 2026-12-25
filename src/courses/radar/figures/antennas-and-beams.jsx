@@ -9,7 +9,7 @@ const outline = (x, y, r, power, from = -90, to = 90, turn = 0) => 'M' + samples
 
 function PatternAround() {
   const o = [74, 104]; const p = a => Math.sqrt(rowPower({ count: 6, spacing: 0.5 }, a));
-  return <>{[70, 140, 210, 280].map(r => <path key={r} d={`M${o[0]} ${o[1] - Math.min(r, 92)}`} />)}<path d={outline(o[0], o[1], 270, p)} fill={tone.sent} fillOpacity=".18" stroke={tone.sent} strokeWidth="2.4" /><Dish x={o[0] - 8} y={o[1]} s={1.3} /><Guide d={`M${o[0]} ${o[1]}H386`} /><Mark x={262} y={60}>main beam: strong</Mark><Mark x={106} y={40} anchor="start">weak side lobe</Mark><Guide d="M118 46L102 74" color={c.ink} dash="" width={1.4} /><Mark x={222} y={196}>distance from the antenna shows the response</Mark></>;
+  return <><path d={outline(o[0], o[1], 270, p)} fill={tone.sent} fillOpacity=".18" stroke={tone.sent} strokeWidth="2.4" /><Dish x={o[0] - 8} y={o[1]} s={1.3} /><Guide d={`M${o[0]} ${o[1]}H386`} /><Mark x={262} y={60}>main beam: strong</Mark><Mark x={106} y={40} anchor="start">weak side lobe</Mark><Guide d="M118 46L102 74" color={c.ink} dash="" width={1.4} /><Mark x={222} y={196}>distance from the antenna shows the response</Mark></>;
 }
 
 function TorchCone() {
@@ -30,7 +30,7 @@ function GainArea() {
 function BeamFootprint() {
   const o = [30, 98]; const x = 312; const h = 30;
   return <><path d={`M${o[0] + 10} ${o[1]}L${x} ${o[1] - h}V${o[1] + h}Z`} fill={tone.sent} fillOpacity=".18" stroke={tone.sent} strokeWidth="1.8" /><Dish x={o[0]} y={o[1]} /><Span x1={x + 10} x2={x + 10} y1={o[1] - h} y2={o[1] + h} /><Mark x={x + 20} y={o[1] - 2} anchor="start">200 m</Mark><Note x={x + 20} y={o[1] + 16} anchor="start">across</Note><Mark x={136} y={70}>0.95° wide</Mark><Span x1={o[0] + 8} x2={x} y1={146} y2={146} /><Mark x={172} y={166}>12 km</Mark>
-    <path d={`M${x - 40} ${o[1] - 3}`} /><Boat x={x - 30} y={o[1] + 3} s={0.42} /><path d={`M${x - 30} 26V${o[1] - 14}`} stroke={tone.echo} strokeWidth="2" /><Mark x={x - 36} y={26} anchor="end" color={tone.echo}>one boat can be placed more finely</Mark></>;
+    <Boat x={x - 30} y={o[1] + 3} s={0.42} /><path d={`M${x - 30} 26V${o[1] - 14}`} stroke={tone.echo} strokeWidth="2" /><Mark x={x - 36} y={26} anchor="end" color={tone.echo}>one boat can be placed more finely</Mark></>;
 }
 
 function ShipInSidelobe() {
