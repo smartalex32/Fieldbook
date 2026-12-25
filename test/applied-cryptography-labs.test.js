@@ -3,7 +3,7 @@ import { createCipheriv, createHash, createHmac, scryptSync } from 'node:crypto'
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { shortTags, signedRecords, verifyDeliveries } from '../src/courses/applied-cryptography/labs/crypto-fixtures.js';
-import { bitDifferences, caesarShift } from '../src/courses/applied-cryptography/labs/models.js';
+import { bitDifferences, caesarShift, toyAgreement } from '../src/courses/applied-cryptography/labs/models.js';
 import {
   admitReading, backupState, counterHistory, curve, curvePoints, curveWalk, encryptBlocks, letterCounts, loadedSource, messageLayout, migrationExposure, multiplyMap,
   passwordCost, repeatChance, rewrapCost, swappedAgreement, thermometerPicture, toyBlock, vigenere,
@@ -97,6 +97,9 @@ test('the toy curve has 13 elements and its walk visits each one', () => {
 
 test('a person in the middle shares one secret with each side', () => {
   assert.deepEqual(swappedAgreement(6, 15, 3), { share: 10, withAlice: 6, withBob: 5 });
+  // The drawing uses 13, so that its two secrets differ from every number that is sent.
+  assert.deepEqual(swappedAgreement(6, 15, 13), { share: 21, withAlice: 18, withBob: 7 });
+  assert.ok(![8, 19, 21].some(sent => [18, 7].includes(sent)));
   // The middle reaches the same two numbers from the public values 8 and 19.
   assert.deepEqual([8 ** 3 % 23, 19 ** 3 % 23], [6, 5]);
 });
@@ -108,6 +111,8 @@ test('old backups stay readable until the last one leaves', () => {
     assert.equal(backupState({ ...plan, day, destroyed: 24 }).lost, 0);
     assert.equal(backupState({ ...plan, day, destroyed: 24 }).backups.length, Math.min(day, 14));
   }
+  // The two steps of the prompt: both dials at 15, then both at 24.
+  assert.equal(backupState({ ...plan, day: 24, destroyed: 24 }).lost, 0);
   assert.equal(backupState({ ...plan, day: 23, destroyed: 23 }).lost, 1);
 });
 
@@ -161,4 +166,19 @@ test('values printed in the drawings are calculated values', () => {
   for (const text of ['{"station":"A","kelvins":294}', '{"station": "A", "kelvins": 294}']) {
     assert.ok(composition.includes(text) && composition.includes(createHash('sha256').update(text).digest('hex').slice(0, 8)));
   }
+});
+
+test('the known-answer drawing shows the published AES block', () => {
+  const block = createCipheriv('aes-128-ecb', Buffer.from('000102030405060708090a0b0c0d0e0f', 'hex'), null).setAutoPadding(false);
+  const output = block.update('00112233445566778899aabbccddeeff', 'hex', 'hex');
+  assert.ok(output.startsWith('69c4e0d8') && figure('operations').includes('69c4e0d8…'));
+});
+
+test('a toy secret can equal a number that was sent, so the lab has a text for it', () => {
+  let same = 0;
+  for (let alice = 1; alice <= 21; alice += 1) for (let bob = 1; bob <= 21; bob += 1) {
+    const { alicePublic, bobPublic, aliceShared } = toyAgreement(alice, bob);
+    if (aliceShared === alicePublic || aliceShared === bobPublic) same += 1;
+  }
+  assert.equal(same, 79);
 });

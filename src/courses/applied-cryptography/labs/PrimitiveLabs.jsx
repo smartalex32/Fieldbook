@@ -50,7 +50,7 @@ export function ModesLab() {
       {mode !== 'ecb' && <ChipToggle label={mode === 'ctr' ? 'Reuse the numbers' : 'Reuse the starting value'} checked={reuse} onChange={setReuse} />}
     </ControlGroup>
     <Result items={[['Equal squares', `${count} of 120`], ['Different greys in sealed 1', new Set(sealed[0]).size]]}>
-      {modeText[mode]} {mode !== 'ecb' && (reuse ? mode === 'ctr' ? 'But the same numbers were used for both pictures. Every difference between the pictures now shows.' : 'But both pictures start the same way, so the sealed pictures agree up to the first difference.' : 'A few squares are equal by chance, because a toy block has only 256 values.')}
+      {modeText[mode]} {mode !== 'ecb' && (reuse ? mode === 'ctr' ? 'But the same numbers were used for both pictures. Every difference between the pictures now shows.' : 'But both pictures start the same way, so the sealed pictures agree up to the first difference.' : count ? `By chance, ${plural(count, 'square is', 'squares are')} still equal, because a toy block has only 256 values.` : 'No square is equal in the two sealed pictures.')}
     </Result>
   </Bench>;
 }

@@ -45,7 +45,7 @@ export function RotationLab() {
       <Slider name="Destroy version 3 on day" min={cutover} max={30} value={destroyed} onChange={setDestroyed} />
     </ControlGroup>
     <Result items={[['Backups kept', backups.length], ['Need version 3', needOld], ['Cannot be opened', lost]]}>
-      {lost ? `Version 3 is gone, but ${plural(lost, 'kept backup')} still ${lost === 1 ? 'needs' : 'need'} it. A backup without its key is only noise.` : needOld ? `Version 3 makes no new backups after day ${cutover - 1}. It is still needed to open ${plural(needOld, 'old one')}.` : `No kept backup needs version 3 any more. The last one left on day ${safe}.`}
+      {lost ? `Version 3 is gone, but ${plural(lost, 'kept backup')} still ${lost === 1 ? 'needs' : 'need'} it. A backup without its key is only noise.` : needOld ? `Version 3 makes no new backups after day ${cutover - 1}. It is still needed to open ${plural(needOld, 'old one')}.` : destroyed < safe ? `No kept backup needs version 3 any more. But ${destroyed === safe - 1 ? `on day ${destroyed}` : `from day ${destroyed} to day ${safe - 1}`}, some copies could not be opened.` : `No kept backup needs version 3 any more. The last one left on day ${safe}.`}
     </Result>
   </Bench>;
 }
@@ -100,19 +100,19 @@ export function CounterLab() {
   const skipped = reserve ? second[0] - before - 1 : 0;
   return <Bench caption="The box shows the number used for one message. Both rows belong to the same key.">
     <PlotStage formula="one key, one use per number" status={repeated.length ? `${plural(repeated.length, 'number')} used twice` : 'No number used twice'} tone={repeated.length ? 'danger' : 'success'}>
-      <Drawing height={204} maxWidth={620} label={`Before the restore: 1 to ${before}. After it: ${second[0]} to ${second.at(-1)}. ${repeated.length} repeated.`}>
+      <Drawing height={210} maxWidth={620} label={`Before the restore: 1 to ${before}. After it: ${second[0]} to ${second.at(-1)}. ${repeated.length} repeated.`}>
         {width => {
           const step = (width - 16) / 14;
           const x = value => 8 + (value - 1) * step;
           const row = (y, values) => values.map(value => <Cell key={value} x={x(value) + 1} y={y} w={step - 2} h={32} tone={repeated.includes(value) ? tone.bad : tone.sealed} strong={repeated.includes(value)}>{value}</Cell>);
           const cut = x(snapshotAt + 1);
           return <>
-            {repeated.map(value => <path key={value} d={`M${x(value) + step / 2} 64V126`} stroke={tone.bad} strokeWidth="1.6" strokeDasharray="3 4" />)}
-            <Head x={8} y={20}>First run</Head>{row(30, first)}
-            <path d={`M${cut} 24V72`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="4 3" /><Note x={Math.max(38, cut)} y={88} tone={tone.limit}>snapshot</Note>
-            <Head x={8} y={118}>After the restore</Head>{row(128, second)}
-            {reserve && Array.from({ length: Math.ceil(before / block) }, (_, index) => <path key={index} d={`M${x(index * block + 1) + 2} 166v6h${block * step - 4}v-6`} fill="none" stroke={tone.good} strokeWidth="1.8" />)}
-            <Note x={8} y={192} anchor="start" tone={reserve ? tone.good : c.muted}>{reserve ? `stored outside: reserved up to ${Math.ceil(before / block) * block}` : `the writer remembers only number ${snapshotAt}`}</Note>
+            {repeated.map(value => <path key={value} d={`M${x(value) + step / 2} 80V110`} stroke={tone.bad} strokeWidth="1.6" strokeDasharray="3 4" />)}
+            <Head x={8} y={20}>First run</Head>{row(46, first)}
+            <path d={`M${cut} 42V84`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="4 3" /><Note x={Math.min(width - 34, Math.max(38, cut))} y={37} tone={tone.limit}>snapshot</Note>
+            {row(114, second)}<Head x={8} y={176}>After the restore</Head>
+            {reserve && Array.from({ length: Math.ceil(before / block) }, (_, index) => <path key={index} d={`M${x(index * block + 1) + 2} 152v6h${block * step - 4}v-6`} fill="none" stroke={tone.good} strokeWidth="1.8" />)}
+            <Note x={8} y={196} anchor="start" tone={reserve ? tone.good : c.muted}>{reserve ? `stored outside: reserved up to ${Math.ceil(before / block) * block}` : `the writer remembers only number ${snapshotAt}`}</Note>
           </>;
         }}
       </Drawing>
@@ -141,13 +141,14 @@ export function MigrationLab() {
       <Drawing height={226} maxWidth={620} label={`The last old record is made in ${lastOld} and stays sensitive until ${sensitiveUntil}. The assumed break is in ${breakYear}. ${exposed} years are exposed.`}>
         {width => {
           const x = year => 14 + (year - firstYear) / (lastYear - firstYear) * (width - 28);
+          const late = x(breakYear) > width - 90;
           const bar = (y, from, to, colour, strong) => to > from && <rect x={x(from)} y={y} width={x(to) - x(from)} height="24" fill={colour} fillOpacity={strong ? 0.5 : 0.22} stroke={colour} strokeWidth="1.8" />;
           return <>
             <Note x={14} y={50} anchor="start" tone={c.ink}>changing over, until {lastOld}</Note>{bar(58, firstYear, lastOld, tone.limit)}
             <Note x={14} y={108} anchor="start" tone={c.ink}>old records, secret until {sensitiveUntil}</Note>
             {bar(116, firstYear, Math.min(sensitiveUntil, breakYear), tone.sealed)}{bar(116, breakYear, sensitiveUntil, tone.bad, true)}
-            {exposed > 0 && <Note x={Math.max(70, Math.min(width - 60, (x(breakYear) + x(sensitiveUntil)) / 2))} y={158} tone={tone.bad}>can be read</Note>}
-            <path d={`M${x(breakYear)} 28V176`} stroke={tone.bad} strokeWidth="2.4" strokeDasharray="5 4" /><Label x={Math.max(76, Math.min(width - 76, x(breakYear)))} y={20} size={13} tone={tone.bad}>assumed break {breakYear}</Label>
+            {exposed > 0 && <Note x={x(breakYear) + (late ? -7 : 7)} y={158} anchor={late ? 'end' : 'start'} tone={tone.bad}>can be read</Note>}
+            <path d={`M${x(breakYear)} 26V36M${x(breakYear)} 55V85M${x(breakYear)} 113V178`} stroke={tone.bad} strokeWidth="2.4" strokeDasharray="5 4" /><Label x={Math.max(76, Math.min(width - 76, x(breakYear)))} y={20} size={13} tone={tone.bad}>assumed break {breakYear}</Label>
             <path d={`M14 180H${width - 14}`} stroke={c.axis} strokeWidth="1.6" />
             {[2030, 2045, 2060, 2075].map(year => <g key={year}><path d={`M${x(year)} 176v8`} stroke={c.axis} /><Note x={x(year)} y={202} anchor={year === 2075 ? 'end' : 'middle'}>{year}</Note></g>)}
           </>;
@@ -160,7 +161,7 @@ export function MigrationLab() {
       <Slider name="The old scheme breaks in" min={2030} max={2060} value={breakYear} onChange={setBreakYear} />
     </ControlGroup>
     <Result items={[['Last old record', lastOld], ['Sensitive until', sensitiveUntil], ['Years exposed', exposed]]}>
-      {exposed ? `Anyone who recorded the old traffic could read it from ${breakYear}, while some of it still matters. ${safeBefore > firstYear ? `The change would have to end by ${safeBefore}.` : 'Even a change today would come too late for some records.'}` : 'Under these assumptions the records lose their value before the old scheme breaks.'}
+      {exposed ? `Anyone who recorded the old traffic could read it from ${breakYear}, while some of it still matters. ${safeBefore >= firstYear ? `The change would have to end by ${safeBefore}.` : 'Even a change today would come too late for some records.'}` : 'Under these assumptions the records lose their value before the old scheme breaks.'}
     </Result>
   </Bench>;
 }

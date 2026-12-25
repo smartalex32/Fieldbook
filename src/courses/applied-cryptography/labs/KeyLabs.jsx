@@ -35,7 +35,7 @@ export function PasswordLab() {
               const check = Math.floor(index / perCheck);
               const used = check < running;
               return <g key={index}><rect x={left + (index % 16) * size + 0.8} y={30 + Math.floor(index / 16) * size + 0.8} width={size - 1.6} height={size - 1.6} rx="2" fill={used ? tone.sealed : c.plot} fillOpacity={used ? check % 2 ? 0.2 : 0.5 : 1} stroke={used ? tone.sealed : c.grid} />
-                {used && index % perCheck === 0 && size > 15 && <Label x={left + (index % 16 + 0.5) * size} y={30 + (Math.floor(index / 16) + 0.5) * size + 5} size={13} weight={650}>{check + 1}</Label>}</g>;
+                {used && index % perCheck === 0 && size > 15 && (size > 18 || perCheck > 1 || index % 16 === 0 || (check === running - 1 && index % 16 > 1)) && <Label x={left + (index % 16 + 0.5) * size} y={30 + (Math.floor(index / 16) + 0.5) * size + 5} size={13} weight={650}>{check + 1}</Label>}</g>;
             })}
             {waiting > 0 && <><Note x={left} y={bottom + 22} anchor="start" tone={tone.bad}>no room yet</Note>
               {Array.from({ length: waiting }, (_, index) => <Disc key={index} x={20 + (index % perRow) * 26} y={bottom + 42 + Math.floor(index / perRow) * 26} r={11.5} tone={tone.bad}>{running + index + 1}</Disc>)}</>}
@@ -49,7 +49,7 @@ export function PasswordLab() {
       <Select name="Server memory" value={serverMemory} onChange={setServerMemory} options={[['512', '512 MiB'], ['1024', '1,024 MiB'], ['2048', '2,048 MiB']]} />
     </ControlGroup>
     <Result items={[['Memory needed', `${needed.toLocaleString('en-GB')} MiB`], ['Time for one check', `${seconds.toFixed(2)} s`], ['Guesses a day', Math.round(guessesPerDay).toLocaleString('en-GB')]]}>
-      {waiting ? `${plural(waiting, 'person has', 'people have')} to wait. The setting is hard on a guesser, and on your own server too.` : `There is room for ${plural(fits - logins, 'more check')}. More memory for each check would slow a guesser further.`}
+      {waiting ? `${plural(waiting, 'person has', 'people have')} to wait. The setting is hard on a guesser, and on your own server too.` : fits === logins ? 'The server is exactly full. One more login, or more memory for each check, would make someone wait.' : `There is room for ${plural(fits - logins, 'more check')}. More memory for each check would slow a guesser further.`}
     </Result>
   </Bench>;
 }
@@ -71,11 +71,11 @@ export function CurveLab() {
           const top = 36;
           const at = ([x, y]) => [left + x * step, top + (10 - y) * step];
           const zero = [left + 10 * step - 4, 18];
-          const path = walk.map((point, index) => (index ? 'L' : 'M') + (point ? at(point) : zero).join(' ')).join('');
+          const path = [null, ...walk].map((point, index) => (index ? 'L' : 'M') + (point ? at(point) : zero).join(' ')).join('');
           return <>
             {Array.from({ length: 11 }, (_, value) => <g key={value}><path d={`M${at([value, 0])}V${top}M${at([0, value])}H${left + 10 * step}`} stroke={c.grid} />
               {value % 2 === 0 && <><Note x={at([value, 0])[0]} y={top + 10 * step + 22} mono>{value}</Note><Note x={left - 12} y={at([0, value])[1] + 5} anchor="end" mono>{value}</Note></>}</g>)}
-            {steps > 1 && <path d={path} fill="none" stroke={tone.key} strokeWidth="1.6" strokeOpacity=".8" />}
+            <path d={path} fill="none" stroke={tone.key} strokeWidth="1.6" strokeOpacity=".8" />
             {points.map(point => { const visit = walk.findIndex(stop => stop && stop[0] === point[0] && stop[1] === point[1]); const [x, y] = at(point); return visit < 0 ? <circle key={point.join()} cx={x} cy={y} r="4.5" fill={c.plot} stroke={c.axis} strokeWidth="1.8" /> : <Disc key={point.join()} x={x} y={y} r={11} tone={visit === walk.length - 1 ? tone.good : tone.key} strong={visit === walk.length - 1}>{visit + 1}</Disc>; })}
             <Disc x={zero[0]} y={zero[1]} r={11} tone={here ? tone.idle : tone.good} strong={!here}>0</Disc><Note x={zero[0] - 18} y={23} anchor="end">the zero, off the grid</Note>
           </>;
@@ -89,7 +89,7 @@ export function CurveLab() {
   </Bench>;
 }
 
-const middle = 3;
+const middle = 13;
 
 export function AgreementLab() {
   const [alice, setAlice] = useState(6);
@@ -110,7 +110,7 @@ export function AgreementLab() {
           return <>
             <Person x={a} y={26} label="Alice" /><Person x={b} y={26} label="Bob" />
             <Disc x={a} y={82} r={16} tone={tone.key} strong>{alice}</Disc><Disc x={b} y={82} r={16} tone={tone.key} strong>{bob}</Disc>
-            <Note x={mid} y={swapped ? 76 : 86}>{swapped ? 'private number 3' : 'kept private'}</Note>
+            <Note x={mid} y={swapped ? 76 : 86}>{swapped ? `private number ${middle}` : 'kept private'}</Note>
             {swapped ? <>
               <Intruder x={mid} y={34} />
               {wire(114, a - 12, mid - 24, honest.alicePublic, tone.open)}{wire(114, b + 12, mid + 24, honest.bobPublic, tone.open)}
@@ -133,7 +133,7 @@ export function AgreementLab() {
       <ChipToggle label="Someone swaps the public values" checked={swapped} onChange={setSwapped} />
     </ControlGroup>
     <Result items={[['Alice’s public value', honest.alicePublic], ['Bob’s public value', honest.bobPublic], ['Alice’s secret', secretA], ['Bob’s secret', secretB]]}>
-      {swapped ? `Alice and Bob each finish without an error, but each shares a secret with the person in the middle.${secretA === secretB ? ' With such small numbers the two secrets can be equal by chance.' : ''} Nothing in the calculation says who sent the 10.` : `Both sides reach ${secretA}, and neither sent it. Only the squares ever crossed the network.`}
+      {swapped ? `Alice and Bob each finish without an error, but each shares a secret with the person in the middle.${secretA === secretB ? ' With such small numbers the two secrets can be equal by chance.' : ''} Nothing in the calculation says who sent the ${attack.share}.` : `Both sides reach ${secretA}. ${secretA === honest.alicePublic || secretA === honest.bobPublic ? 'With such small numbers it happens to equal a value that was sent. In a large group you can ignore that chance.' : 'Neither side sent it. Only the squares ever crossed the network.'}`}
     </Result>
   </Bench>;
 }

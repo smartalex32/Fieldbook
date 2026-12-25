@@ -85,11 +85,11 @@ function ReleaseManifest() {
 function KnownAnswer() {
   return <>
     <Head y={18}>Round trip: the same mistake can cancel out</Head>
-    <Cell x={8} y={28} w={56} tone={tone.open} strong>abc</Cell><Arrow x1={68} y1={41} x2={100} y2={41} /><Cell x={104} y={28} w={84} tone={tone.bad} strong>library A</Cell><Arrow x1={192} y1={41} x2={212} y2={41} /><Cell x={216} y={28} w={84} tone={tone.bad} strong>library A</Cell><Arrow x1={304} y1={41} x2={330} y2={41} /><Cell x={334} y={28} w={56} tone={tone.open} strong>abc</Cell>
+    <Cell x={8} y={28} w={56} tone={tone.open} strong mono>0011…</Cell><Arrow x1={68} y1={41} x2={100} y2={41} /><Cell x={104} y={28} w={84} tone={tone.bad} strong>A seals</Cell><Arrow x1={192} y1={41} x2={212} y2={41} /><Cell x={216} y={28} w={84} tone={tone.bad} strong>A opens</Cell><Arrow x1={304} y1={41} x2={330} y2={41} /><Cell x={334} y={28} w={56} tone={tone.open} strong mono>0011…</Cell>
     <Rule y={74} />
     <Head y={96}>Known answer: compare with a published result</Head>
-    <Cell x={8} y={106} w={56} tone={tone.open} strong>abc</Cell><Arrow x1={68} y1={119} x2={100} y2={119} /><Cell x={104} y={106} w={84} strong>library A</Cell><Arrow x1={192} y1={119} x2={216} y2={119} /><Cell x={220} y={106} w={100} strong mono>ba7816bf…</Cell>
-    <Page x={220} y={148} w={100} h={34} tone={tone.good} lines={['ba7816bf…']} mono /><Note x={212} y={170} anchor="end">published in the standard</Note><Wire d="M330 120H346V165H330" tone={tone.good} /><Verdict x={366} y={142} ok />
+    <Cell x={8} y={106} w={56} tone={tone.open} strong mono>0011…</Cell><Arrow x1={68} y1={119} x2={100} y2={119} /><Cell x={104} y={106} w={84} strong>A seals</Cell><Arrow x1={192} y1={119} x2={216} y2={119} /><Cell x={220} y={106} w={100} strong mono>69c4e0d8…</Cell>
+    <Page x={220} y={148} w={100} h={34} tone={tone.good} lines={['69c4e0d8…']} mono /><Note x={212} y={170} anchor="end">published in the standard</Note><Wire d="M330 120H346V165H330" tone={tone.good} /><Verdict x={366} y={142} ok />
   </>;
 }
 
@@ -123,7 +123,7 @@ function ComparisonTime() {
 function CleanLog() {
   return <>
     <Page x={8} y={12} w={384} h={62} tone={tone.good} title="Useful and safe" lines={['12:04  open refused  key archive-v4  request 81c2']} />
-    <Page x={8} y={88} w={384} h={78} tone={tone.bad} title="Never in a routine log" lines={['key bytes, or the opened reading 294 K', 'the exact internal reason, sent back to the caller']} /><Verdict x={368} y={48} ok r={9} /><Verdict x={368} y={118} ok={false} r={9} />
+    <Page x={8} y={88} w={384} h={78} tone={tone.bad} title="Never in a routine log" lines={['key bytes, or the opened reading 294 K', 'a password or token from the request']} /><Verdict x={368} y={48} ok r={9} /><Verdict x={368} y={118} ok={false} r={9} />
   </>;
 }
 
@@ -132,7 +132,7 @@ function RecordNowReadLater() {
   return <>
     <path d={`M${x(2026)} 120H${x(2046)}`} stroke={c.axis} strokeWidth="2" />{[2026, 2036, 2046].map(year => <Note key={year} x={x(year)} y={140} mono>{year}</Note>)}
     <Cell x={x(2027)} y={30} w={x(2042) - x(2027)} h={30} tone={tone.sealed} strong /><Label x={x(2032)} y={50} size={13} halo="none">must stay secret</Label><Note x={x(2027)} y={22} anchor="start">recorded in 2027, for 15 years</Note>
-    <path d={`M${x(2037)} 24V120`} stroke={tone.bad} strokeWidth="2.4" strokeDasharray="6 4" /><rect x={x(2037)} y="68" width={x(2042) - x(2037)} height="22" fill={tone.bad} fillOpacity=".25" stroke={tone.bad} /><Note x={x(2037) - 6} y={84} anchor="end" tone={tone.bad}>readable too early</Note>
+    <path d={`M${x(2037)} 30V120`} stroke={tone.bad} strokeWidth="2.4" strokeDasharray="6 4" /><rect x={x(2037)} y="68" width={x(2042) - x(2037)} height="22" fill={tone.bad} fillOpacity=".25" stroke={tone.bad} /><Note x={x(2037) - 6} y={84} anchor="end" tone={tone.bad}>readable too early</Note>
     <Note x={x(2037) + 6} y={110} anchor="start" tone={tone.bad}>assumed break</Note><Note x={200} y={168}>2037 is an assumption for this drawing. Nobody knows the date.</Note>
   </>;
 }
@@ -173,7 +173,7 @@ function ReadBeforeWrite() {
       <Arrow x1={218} y1={44 + index * 36} x2={240} y2={44 + index * 36} color={tone.idle} />
       {reads.includes('old') && <Cell x={246} y={30 + index * 36} w={56} h={28} tone={tone.idle} strong>old</Cell>}{reads.includes('new') && <Cell x={310} y={30 + index * 36} w={56} h={28} tone={tone.good} strong>new</Cell>}
     </g>)}
-    <Note x={200} y={188}>Every written record always finds a reader that accepts it.</Note>
+    <Note x={200} y={188}>Before step 3, seal old records again or let them expire.</Note>
   </>;
 }
 

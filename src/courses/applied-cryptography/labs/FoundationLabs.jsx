@@ -8,7 +8,8 @@ import { admitReading, letterCounts, loadedSource, messageLayout, multiplyMap } 
 
 const deliveries = {
   fresh: last => ({ name: 'New reading', sequence: last + 1, value: '294 K', tagFits: true }),
-  repeat: last => ({ name: 'Repeat', sequence: last, value: '294 K', tagFits: true }),
+  // A repeat is a copy of the last delivery that was stored, with its value and its tag.
+  repeat: (last, stored) => ({ name: 'Repeat', sequence: last, value: stored.value, tagFits: stored.tagFits }),
   changed: last => ({ name: 'Changed reading', sequence: last + 1, value: '394 K', tagFits: false }),
 };
 
@@ -35,13 +36,13 @@ function GateDrawing({ delivery, last, checks, result, log }) {
   </Drawing>;
 }
 
-const start = { last: 12, log: [{ sequence: 12, value: '294 K' }], result: null, sent: null };
+const start = { last: 12, log: [{ sequence: 12, value: '294 K', tagFits: true }], result: null, sent: null };
 
 export function AcceptanceLab() {
   const [kind, setKind] = useState('fresh');
   const [checks, setChecks] = useState({ tag: true, sequence: true });
   const [state, setState] = useState(start);
-  const waiting = deliveries[kind](state.last);
+  const waiting = deliveries[kind](state.last, state.log.at(-1));
   const delivery = state.sent ?? waiting;
   const mistakes = state.log.filter(entry => entry.wrong).length;
   const clear = change => { change(); setState(value => ({ ...value, result: null, sent: null })); };
@@ -49,15 +50,15 @@ export function AcceptanceLab() {
     const result = admitReading(state.last, waiting, checks);
     setState({
       result, sent: waiting, last: result.stored ? Math.max(state.last, waiting.sequence) : state.last,
-      log: result.stored ? [...state.log, { sequence: waiting.sequence, value: waiting.value, wrong: kind !== 'fresh' }] : state.log,
+      log: result.stored ? [...state.log, { sequence: waiting.sequence, value: waiting.value, tagFits: waiting.tagFits, wrong: kind !== 'fresh' }] : state.log,
     });
   }
   const { result } = state;
   const text = !result ? `Number ${delivery.sequence} is waiting. The last number stored is ${state.last}. Predict where it will stop.`
     : result.reason === 'tag' ? 'The tag does not fit the changed bytes, so the reading stops at the first check.'
-      : result.reason === 'repeat' ? `The tag fits, but number ${delivery.sequence} is already in the record. The second check stops it.`
+      : result.reason === 'repeat' ? `${checks.tag ? 'The tag fits' : 'Nobody checked the tag'}, but number ${delivery.sequence} is already in the record. The second check stops it.`
         : kind === 'fresh' ? 'The reading passed every check that is switched on, and it was stored.'
-          : kind === 'repeat' ? 'The repeat was stored a second time. Its tag is correct, so only the number could have shown the problem.'
+          : kind === 'repeat' ? `The repeat was stored a second time. ${delivery.tagFits ? 'Its tag is correct, so only the number could have shown the problem.' : 'Its tag does not fit either, but no check was switched on.'}`
             : 'The changed reading was stored, because nobody checked the tag.';
   return <Bench caption="Three invented deliveries. The number on the envelope is the reading’s place in the station’s series.">
     <PlotStage formula="check first, then store" status={!result ? 'Waiting' : result.stored ? kind === 'fresh' ? 'Stored' : 'Stored by mistake' : 'Refused'} tone={!result ? 'primary' : result.stored ? kind === 'fresh' ? 'success' : 'danger' : 'signal'}>
@@ -111,7 +112,7 @@ export function ModularLab() {
       <Slider name="Exponent" min={0} max={12} value={exponent} onChange={setExponent} />
     </ControlGroup>
     <Result items={[['Canonical residue', residue], ['Greatest common divisor', gcd], ['Inverse', inverse ?? 'None'], ['Modular power', power]]}>
-      {inverse ? `${inverse} jumps of ${residue} end on place 1, so ${inverse} undoes multiplication by ${residue}.` : residue ? `All jumps land on multiples of ${gcd}. Place 1 is not one of them, so there is no inverse.` : 'Jumps of 0 never leave the start, so there is no inverse.'}
+      {inverse ? `${plural(inverse, 'jump')} of ${residue} ${inverse === 1 ? 'ends' : 'end'} on place 1, so ${inverse} undoes multiplication by ${residue}.` : residue ? `All jumps land on multiples of ${gcd}. Place 1 is not one of them, so there is no inverse.` : 'Jumps of 0 never leave the start, so there is no inverse.'}
     </Result>
     <p className="lab-caption">{`${signed(x)} × ${signed(dividend)} + ${signed(y)} × ${modulus} = ${gcd}. The exponent changes only the modular power.`}</p>
   </Bench>;
@@ -178,7 +179,7 @@ export function CaesarLab() {
     </PlotStage>
     <ControlGroup title="Rule"><Slider name="Shift" min={0} max={25} value={shift} onChange={setShift} /></ControlGroup>
     <Result items={[['Plaintext', plaintext], ['Shifted text', coded], ['Recovered text', caesarShift(coded, -shift)], ['Z maps to', caesarShift('Z', shift)]]}>
-      Both letters S still become the same letter, and the tallest bar has only moved. A pattern in the message is still a pattern in the code.
+      {shift ? 'Both letters S still become the same letter, and the tallest bar has only moved. A pattern in the message is still a pattern in the code.' : 'Shift 0 leaves the word as it is, so this key hides nothing.'}
     </Result>
   </Bench>;
 }
@@ -232,13 +233,13 @@ export function LayoutLab() {
             <Note x={left} y={second - 26} anchor="start" tone={tone.limit}>{plural(padding, 'byte')} of padding, {paddedBytes} bytes sent</Note>
             <Head x={left} y={second + 6}>ChaCha20 keystream, 64 at a time</Head>
             {Array.from({ length: streamBlocks * 64 }, (_, index) => square(index, second + 18, index < bytes ? tone.open : tone.key, index < bytes, index >= bytes))}
-            <Note x={left} y={second + 18 + 4 * (size + 5) + 16} anchor="start" tone={tone.key}>{streamBlocks * 64 - bytes} unused, {bytes} bytes sent</Note>
+            <Note x={left} y={second + 18 + 4 * (size + 5) + 16} anchor="start" tone={tone.key}>{streamBlocks * 64 - bytes} unused, {plural(bytes, 'byte')} sent</Note>
           </>;
         }}
       </Drawing>
     </PlotStage>
     <ControlGroup title="Message"><Slider name="Message length" min={1} max={120} value={bytes} format={value => plural(value, 'byte')} onChange={setBytes} /></ControlGroup>
-    <Result items={[['Sent in padded blocks', `${paddedBytes} bytes`], ['Sent with a stream', `${bytes} bytes`], ['AES blocks', blocks], ['Keystream blocks', streamBlocks]]}>
+    <Result items={[['Sent in padded blocks', `${paddedBytes} bytes`], ['Sent with a stream', plural(bytes, 'byte')], ['AES blocks', blocks], ['Keystream blocks', streamBlocks]]}>
       {padding === 16 ? `The message fills ${bytes / 16 === 1 ? 'its block' : 'its blocks'} exactly. Padding adds a whole block, so that the receiver can always tell where the message ends.` : `The last block holds ${plural(16 - padding, 'message byte')} and ${plural(padding, 'padding byte')}. The stream cipher needs no padding.`}
     </Result>
   </Bench>;

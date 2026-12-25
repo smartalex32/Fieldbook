@@ -315,7 +315,7 @@ function Generator() {
 
 function InputRoles() {
   return <>
-    {[['Nonce', 'use once', 8], ['IV', 'set by the mode', 140], ['Salt', 'one per record', 272]].map(([name, rule, x]) => <g key={name}>
+    {[['Nonce', 'use once', 8], ['IV', 'set by the method', 140], ['Salt', 'one per record', 272]].map(([name, rule, x]) => <g key={name}>
       <Head x={x + 60} anchor="middle" y={18} tone={tone.limit}>{name}</Head><Note x={x + 60} y={36}>{rule}</Note>
     </g>)}
     <Divider x={134} y2={170} /><Divider x={266} y2={170} />
@@ -323,7 +323,7 @@ function InputRoles() {
     <Cell x={54} y={104} w={28} tone={tone.bad} dash="4 3" mono>8</Cell><Verdict x={96} y={117} r={8} /><Note x={68} y={152}>never 8 again</Note>
     <rect x="178" y="58" width="44" height="44" rx="7" fill={tone.limit} fillOpacity=".2" stroke={tone.limit} strokeWidth="2" />
     {[[190, 70], [210, 70], [200, 80], [190, 90], [210, 90]].map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="3.4" fill={tone.limit} />)}
-    <Note x={200} y={130}>CBC: not guessable</Note><Note x={200} y={152}>GCM: not repeated</Note>
+    <Note x={200} y={130}>not guessable</Note><Note x={200} y={152}>or not repeated</Note>
     <Page x={280} y={50} w={112} h={36} tone={tone.idle} lines={['ana   ·  1f']} mono /><Page x={280} y={96} w={112} h={36} tone={tone.idle} lines={['ben   ·  9c']} mono />
     <Note x={332} y={152}>differs per person</Note>
   </>;

@@ -111,7 +111,7 @@ function ForwardSecrecy() {
 function EarlyData() {
   return <>
     <Device kind="sensor" x={36} y={44} label="Station" size={13} /><Device kind="server" x={364} y={62} label="Collector" size={13} />
-    <Arrow x1={64} y1={44} x2={334} y2={44} color={tone.open} /><Note x={196} y={34} tone={tone.open}>early request: add reading no. 7</Note>
+    <Arrow x1={64} y1={44} x2={334} y2={44} color={tone.sealed} dashed="5 3" /><Note x={196} y={34} tone={tone.sealed}>early request: add reading no. 7</Note>
     <Intruder x={196} y={92} label="replays a copy" /><Arrow x1={218} y1={92} x2={334} y2={76} color={tone.bad} dashed="5 3" />
     <Page x={8} y={150} w={186} h={50} tone={tone.good} title="Reading a value early" lines={['twice does no harm']} /><Page x={206} y={150} w={186} h={50} tone={tone.bad} title="Adding a record early" lines={['may be added twice']} />
   </>;

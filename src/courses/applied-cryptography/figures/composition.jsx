@@ -20,7 +20,7 @@ function HeaderAndSeal() {
 
 function GcmParts() {
   return <>
-    <Cell x={8} y={14} w={86} tone={tone.limit} strong>IV + 1, 2, …</Cell><Arrow x1={96} y1={27} x2={132} y2={27} color={tone.limit} />
+    <Cell x={8} y={14} w={86} tone={tone.limit} strong>IV, 2, 3, …</Cell><Arrow x1={96} y1={27} x2={132} y2={27} color={tone.limit} />
     <rect x="134" y="10" width="60" height="34" rx="6" fill={tone.key} fillOpacity=".14" stroke={tone.key} strokeWidth="2" /><Label x={164} y={32} size={13}>AES</Label>
     <Arrow x1={196} y1={27} x2={226} y2={27} color={tone.key} /><Cell x={230} y={14} w={100} tone={tone.key}>keystream</Cell>
     <Cell x={8} y={66} w={86} tone={tone.open} strong>reading</Cell><Arrow x1={96} y1={79} x2={268} y2={79} color={tone.open} />
@@ -165,7 +165,7 @@ function AgreementPaths() {
 }
 
 function SwappedShares() {
-  const { share, withAlice, withBob } = swappedAgreement(6, 15, 3);
+  const { share, withAlice, withBob } = swappedAgreement(6, 15, 13);
   return <>
     <Person x={40} y={40} label="Alice" /><Person x={360} y={40} label="Bob" /><Intruder x={200} y={40} label="someone between" />
     <Arrow x1={64} y1={40} x2={174} y2={40} color={tone.open} /><Note x={118} y={32} tone={tone.open}>8</Note><Arrow x1={336} y1={40} x2={226} y2={40} color={tone.open} /><Note x={282} y={32} tone={tone.open}>19</Note>
@@ -173,7 +173,7 @@ function SwappedShares() {
     <Cell x={8} y={112} w={64} h={30} tone={tone.key} strong mono>{withAlice}</Cell><Cell x={328} y={112} w={64} h={30} tone={tone.key} strong mono>{withBob}</Cell>
     <Cell x={148} y={112} w={48} h={30} tone={tone.bad} strong mono>{withAlice}</Cell><Cell x={204} y={112} w={48} h={30} tone={tone.bad} strong mono>{withBob}</Cell>
     <Wire d="M74 127H146" dash="4 4" tone={tone.key} /><Wire d="M254 127H326" dash="4 4" tone={tone.key} />
-    <Note x={200} y={168}>Both sums are correct, and both secrets are shared</Note><Note x={200} y={185}>with the wrong party. Only a check of identity shows it.</Note>
+    <Note x={200} y={168}>Both results are correct, and both secrets are shared</Note><Note x={200} y={185}>with the wrong party. Only a check of identity shows it.</Note>
   </>;
 }
 
