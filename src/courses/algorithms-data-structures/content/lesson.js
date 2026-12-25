@@ -37,7 +37,7 @@ export function practice({ concepts, example, question, questions = [question], 
 
 function lessonFields(fields, concepts) {
   return {
-    illustration: false,
+    illustration: Boolean(fields.figureAfter),
     ...fields,
     outcome: fields.summary,
     markdown: true,

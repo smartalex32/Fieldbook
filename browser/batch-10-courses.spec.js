@@ -282,16 +282,16 @@ test('the ordering trace shows selection sort reversing equal keys', async ({ pa
   await page.goto('/' + courseHref(course, lesson));
   const lab = labFor(page, course, lesson);
   const algorithm = lab.getByRole('combobox', { name: 'Algorithm' });
-  const array = lab.getByRole('list', { name: 'Array at current step' }).getByRole('listitem');
+  const kept = lab.getByRole('term').getByText('Equal keys', { exact: true }).locator('..').locator('dd');
   await lab.getByRole('combobox', { name: 'Input order' }).selectOption('instability');
   await algorithm.selectOption('merge');
   await lab.getByRole('slider', { name: 'Step' }).press('End');
-  await expect(array.nth(1)).toContainText('3A');
-  await expect(array.nth(2)).toContainText('3B');
+  await expect(lab.getByRole('img', { name: /Records 1C, 3A, 3B/ })).toBeVisible();
+  await expect(kept).toHaveText('arrival order kept');
   await algorithm.selectOption('selection');
   await lab.getByRole('slider', { name: 'Step' }).press('End');
-  await expect(array.nth(1)).toContainText('3B');
-  await expect(array.nth(2)).toContainText('3A');
+  await expect(lab.getByRole('img', { name: /Records 1C, 3B, 3A/ })).toBeVisible();
+  await expect(kept).toHaveText('arrival order lost');
 });
 
 test('the tone lab separates guard contents from guard duration', async ({ page }) => {

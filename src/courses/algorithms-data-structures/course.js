@@ -12,9 +12,12 @@ function loadLab(title, loadModule, name) {
   return { title, Component: lazy(() => loadModule().then((module) => ({ default: module[name] }))) };
 }
 
+const loadChoice = () => import('./labs/ChoiceLabs.jsx');
 const loadCost = () => import('./labs/CostLabs.jsx');
-const loadState = () => import('./labs/StateLabs.jsx');
-const loadTrace = () => import('./labs/TraceLabs.jsx');
+const loadData = () => import('./labs/DataLabs.jsx');
+const loadGraph = () => import('./labs/GraphLabs.jsx');
+const loadIndex = () => import('./labs/IndexLabs.jsx');
+const loadSequence = () => import('./labs/SequenceLabs.jsx');
 
 export default {
   id: 'algorithms-data-structures',
@@ -68,12 +71,23 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    scan: loadLab('Check the rule at every step', loadSequence, 'ScanLab'),
     growth: loadLab('Trace work growth', loadCost, 'GrowthLab'),
-    collisions: loadLab('Follow a collision', loadTrace, 'CollisionLab'),
-    order: loadLab('Trace search and sort', loadTrace, 'OrderLab'),
-    trees: loadLab('Watch a tree rebalance', loadTrace, 'TreeLab'),
-    routes: loadLab('Explore a directed graph', loadState, 'RoutesLab'),
-    decisions: loadLab('Build a capacity table', loadState, 'DecisionsLab'),
+    ring: loadLab('Fill and empty a ring', loadSequence, 'RingLab'),
+    collisions: loadLab('Follow a collision', loadSequence, 'CollisionLab'),
+    order: loadLab('Trace search and sort', loadSequence, 'OrderLab'),
+    trees: loadLab('Watch a tree rebalance', loadIndex, 'TreeLab'),
+    heap: loadLab('Keep the smallest key ready', loadIndex, 'HeapLab'),
+    ranges: loadLab('Add up a range from stored totals', loadIndex, 'RangesLab'),
+    routes: loadLab('Explore a directed graph', loadGraph, 'RoutesLab'),
+    flow: loadLab('Send data through a relay network', loadGraph, 'FlowLab'),
+    window: loadLab('Slide a window over samples', loadSequence, 'WindowLab'),
+    spanning: loadLab('Connect the stations cheaply', loadGraph, 'SpanningLab'),
+    decisions: loadLab('Build a capacity table', loadChoice, 'DecisionsLab'),
+    bounds: loadLab('Leave branches that cannot win', loadChoice, 'BoundsLab'),
+    match: loadLab('Slide a pattern along a text', loadData, 'MatchLab'),
+    summary: loadLab('Store keys in a few bits', loadData, 'BloomLab'),
     memory: loadLab('Inspect memory traffic', loadCost, 'MemoryLab'),
+    paging: loadLab('Compare two cache rules', loadChoice, 'PagingLab'),
   },
 };
