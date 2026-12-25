@@ -83,21 +83,21 @@ Foundations introduces the case and connects stakeholder intent to model element
 
 | Unit | Lesson ID | Outcome | Prerequisite lessons | Visual |
 | --- | --- | --- | --- | --- |
-| Working with models | `digital-engineering` | Classify engineering work by how it manages and uses information | Entry | — |
-| Working with models | `model-abstraction` | Select and bound an abstraction for a decision | Digital engineering | — |
-| Design intent | `system-context` | Set the system boundary and describe a use case | Model abstraction | Context |
-| Design intent | `requirements-and-traceability` | Build a typed trace chain with a measurable requirement | System context | Trace chain |
-| Station architecture | `sysml-versions` | Recognise v1 and v2 representations of comparable ideas | Requirements and traceability | Controller identity across views |
-| Station architecture | `structure-and-interfaces` | Distinguish part types, roles, connections and contract responsibilities | SysML versions and system context | Structure |
-| Station architecture | `functions-and-activities` | Decompose a service and allocate actions to elements | Structure and interfaces | Activity |
-| Station architecture | `state-machines` | Predict state and side effects for a link-loss scenario | Functions and activities | State diagram and lab |
-| Station architecture | `sequence-and-viewpoints` | Reconcile a scenario view against its structural and behavioural counterparts | State machines and structure/interfaces | Sequence |
-| Analysis and decisions | `constraints-and-budgets` | Bind typed values and check a latency and power budget | Structure and interfaces, requirements and traceability | Constraint bindings |
-| Analysis and decisions | `trade-studies` | Screen alternatives and decide what more evidence is needed | Constraints and budgets | Trade lab |
-| Lifecycle information | `digital-thread-and-twins` | Identify the authority, links and synchronisation required for different uses | Trade studies and sequence/viewpoints | Thread |
-| Lifecycle information | `model-exchange` | Specify an exchange contract and test its fidelity | Digital thread and twins, SysML versions | — |
-| Evidence and change | `verification-and-validation` | Match an evidence method and configuration to a claim | Model exchange and trade studies | Evidence lab |
-| Evidence and change | `adoption-and-change` | Trace a proposed change, disposition evidence and plan a small adoption pilot | Verification and validation, digital thread and twins | Impact lab |
+| Working with models | `digital-engineering` | Classify engineering work by how it manages and uses information | Entry | 3 figures |
+| Working with models | `model-abstraction` | Select and bound an abstraction for a decision | Digital engineering | 3 figures |
+| Design intent | `system-context` | Set the system boundary and describe a use case | Model abstraction | 3 figures |
+| Design intent | `requirements-and-traceability` | Build a typed trace chain with a measurable requirement | System context | 3 figures |
+| Station architecture | `sysml-versions` | Recognise v1 and v2 representations of comparable ideas | Requirements and traceability | 4 figures |
+| Station architecture | `structure-and-interfaces` | Distinguish part types, roles, connections and contract responsibilities | SysML versions and system context | 3 figures |
+| Station architecture | `functions-and-activities` | Decompose a service and allocate actions to elements | Structure and interfaces | 3 figures |
+| Station architecture | `state-machines` | Predict state and side effects for a link-loss scenario | Functions and activities | 3 figures, delivery lab |
+| Station architecture | `sequence-and-viewpoints` | Reconcile a scenario view against its structural and behavioural counterparts | State machines and structure/interfaces | 3 figures |
+| Analysis and decisions | `constraints-and-budgets` | Bind typed values and check a latency and power budget | Structure and interfaces, requirements and traceability | 3 figures, crossing lab |
+| Analysis and decisions | `trade-studies` | Screen alternatives and decide what more evidence is needed | Constraints and budgets | 3 figures, trade lab |
+| Lifecycle information | `digital-thread-and-twins` | Identify the authority, links and synchronisation required for different uses | Trade studies and sequence/viewpoints | 3 figures |
+| Lifecycle information | `model-exchange` | Specify an exchange contract and test its fidelity | Digital thread and twins, SysML versions | 4 figures, exchange lab |
+| Evidence and change | `verification-and-validation` | Match an evidence method and configuration to a claim | Model exchange and trade studies | 3 figures, evidence lab |
+| Evidence and change | `adoption-and-change` | Trace a proposed change, disposition evidence and plan a small adoption pilot | Verification and validation, digital thread and twins | 2 figures, impact lab |
 
 Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes each) and the capstone (45 minutes). Each lesson includes a worked example, at least two revealable questions and a scored check. Unit checks and the capstone's closed questions assess selected interpretations. The capstone rubric calls for a reviewable change package and gives a separate basis for self-assessment.
 
@@ -106,9 +106,15 @@ Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes 
 | Lab | Control and expected observations | Assumptions and limits |
 | --- | --- | --- |
 | Delivery states | Send, lose link, restore, then confirm. Record M-1 survives and two sends yield one stored record and one confirmation. A confirmation with a different ID leaves the current record pending. | One stored record and serial events, no queue, elapsed time or transport process. |
+| Crossing wait | Opens at a 30 s period with the crossing just after a sample: 35 s in all. Moving the crossing to the middle of the gap gives 20 s. A 15 s period shortens the longest case to 20 s and raises the draw to 1.20 W, over the budget. | One crossing that lasts, a working link, a fixed 5 s after the sample and 6 J per cycle. |
 | Sampling trade | At 35 s and 6 J, 30 s sampling yields 35 s bound and 1.00 W. Select the 20 s deadline to see why 15 s sampling at 6 J fails on power. At 3 J it passes both checks with 20 s and 1.00 W. Raise the downstream bound to 6 s to see the 15 s period fail timing and compare the feasible bounds. | Periodic nominal sampling, 5 s downstream bound, constant 0.80 W idle, one extra energy increment per cycle. Screening only. |
+| Unit exchange | Opens with a bare 15 read as milliseconds, which makes the firmware sample 1,000 times too often. An importer that uses the unit refuses the bare 15 and reads both 15 s and 15000 ms correctly. | One value and one conversion. Names, versions and links are not modelled. |
 | Evidence fit | Change the review baseline or method scope. An apparent pass from the old configuration is out of scope. The B-15 fixture also stays out of scope for B-10 even though the deadline is the same. An aligned nominal result is still limited to its method and conditions. | Synthetic evidence metadata, a single measured time per fixture and exact baseline/scope match. No automatic equivalence or approval. |
 | Change impact | Start at R-17 with complete links. Delivery, sampling, interface, power, verification and prior evidence enter review. Hide the P-03-to-power dependency to see the power analysis disappear from the result. | Directed review edges, deliberately limited station model, reachability is a review queue. |
+
+### Figures
+
+Drawings sit directly after the concept they explain. Titles and captions are in `content/diagrams.js`, and the drawings are in `figures/`. They all follow station ST-01 and use the domain colour map in [ProjectFigure](../src/components/lab/ProjectFigure.jsx). The model comparison ranges, commit numbers and eight timing runs are invented examples, and the captions say so.
 
 ### Symbols
 
@@ -133,6 +139,7 @@ None required by the assigned civilian scope.
 
 ## Review record
 
+- 2026-12-24, visual and plain-English rebuild. Replaced nine box diagrams with 46 drawings, rebuilt the four labs on the shared lab kit and added the crossing wait and unit exchange labs. Split dense paragraphs, added everyday openings to the technical lessons and defined abstraction, telemetry, durable receipt, protocol, backlog, multiplicity and fixture at first use. Questions and answers are unchanged.
 - Author review checked the cited editions, prerequisite order, worked calculations, keyed answers and consistent use of the station identities and limits. Bench results are synthetic. Illustrations are teaching diagrams.
 - The README Node suite passed 131 tests, including seven focused course tests. The standard production build and 90 existing browser tests passed.
 - A temporary production build included the course through an in-memory registry addition. Chromium rendered all lessons, the overview and the source map at 320 px and 1280 px in light and dark themes. The run exercised all four labs and reset controls, figure expansion, glossary, practice, reference math, completion and the seven unit/capstone assessment routes and score persistence.

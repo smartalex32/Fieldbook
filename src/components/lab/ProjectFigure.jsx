@@ -78,8 +78,8 @@ export function Page({ x, y, w, h, color = tone.work, title, lines = [], dash, s
     <path d={outline} fill={c.plot} />
     <path d={outline} fill={color} fillOpacity={dash ? 0.03 : strong ? 0.22 : 0.08} stroke={color} strokeWidth={strong ? 2.2 : 1.6} strokeDasharray={dash} strokeLinejoin="round" />
     <path d={`M${x + w - 12} ${y}V${y + 12}H${x + w}`} fill="none" stroke={color} strokeWidth="1.4" />
-    {title && <Mark x={x + 9} y={y + 19} anchor="start" weight={700} color={color === tone.frame ? c.ink : color} halo="none">{title}</Mark>}
-    <Lines x={x + 9} y={y + (title ? 38 : 20)} anchor="start" lines={lines} gap={gap} weight={550} mono={mono} halo="none" />
+    {title && <Mark x={x + 9} y={y + 17} anchor="start" weight={700} color={color === tone.frame ? c.ink : color} halo="none">{title}</Mark>}
+    <Lines x={x + 9} y={y + (title ? 35 : 20)} anchor="start" lines={lines} gap={gap} weight={550} mono={mono} halo="none" />
   </g>;
 }
 

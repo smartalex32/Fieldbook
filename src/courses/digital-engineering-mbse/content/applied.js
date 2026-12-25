@@ -3,33 +3,33 @@ import { iso, mit, nasa, sysml1, sysml2 } from './sources.js';
 export const stationArchitecture = [
   {
     id: 'sysml-versions',
+    figureAfter: 'Read the same controller across views', conceptFigures: { 'Version 1 extends Unified Modeling Language': 'version-one-blocks', 'Version 2 separates definitions and usages': 'version-two-text', 'Compare meaning during migration': 'lost-in-migration' },
     title: 'Read SysML v1 and v2',
     summary: 'Recognise the modelling foundations of both versions and decide what to preserve in a migration.',
     outcome: 'Explain how a part, its usage, and a diagram of the system are represented in each generation.',
     minutes: 14,
     prerequisites: ['requirements-and-traceability'],
-    intuition: 'Two teams draw the same controller part. One exports a SysML v1 block diagram and the other exchanges a SysML v2 model. Check what each tool says the controller is and which station role it occupies.',
-    figureAfter: 'Read the same controller across views',
+    intuition: 'A job title, the person doing the job and the general description of the job are three different things, although one word may cover them all. Two teams draw the same controller part. One exports a SysML v1 block diagram and the other exchanges a SysML v2 model. Check what each tool says the controller is and which station role it occupies.',
     concepts: [
       {
         title: 'Read the same controller across views',
-        text: 'Controller is a kind of equipment. The role called controller inside the station describes the part it plays. The actual unit installed in ST-01 is an instance, identified in this sketch as CTRL-01. A cabinet layout and a maintenance list can each show CTRL-01 with a different label. Check the stable ID before deciding whether those two entries refer to the same unit. A replacement fills the same role but gets its own instance ID. [Review functional, logical and physical views](#course/systems-engineering/architecture-views) if those distinctions are new.',
+        text: 'Controller is a kind of equipment. The role called controller inside the station describes the part it plays.\n\nThe actual unit installed in ST-01 is an instance, identified in this sketch as CTRL-01. A cabinet layout and a maintenance list can each show CTRL-01 with a different label. Check the stable ID before deciding whether those two entries refer to the same unit.\n\nA replacement fills the same role but gets its own instance ID. [Review functional, logical and physical views](#course/systems-engineering/architecture-views) if those distinctions are new.',
       },
       {
         title: 'A language for shared meanings',
-        text: 'The Object Management Group (OMG) Systems Modeling Language (SysML) defines model elements and what their relationships mean. It supports a method chosen by the team. A diagram is a representation of some model elements. The same controller can appear in a structural diagram and in a requirement view while retaining its identity.',
+        text: 'The Object Management Group (OMG) Systems Modeling Language (SysML) defines model elements and what their relationships mean. It supports a method chosen by the team.\n\nA diagram is a representation of some model elements. The same controller can appear in a structural diagram and in a requirement view while retaining its identity.',
       },
       {
         title: 'Version 1 extends Unified Modeling Language',
-        text: 'Version 1 starts with an existing modelling language and adds labels with meanings for systems engineers. A «block» label, for example, tells readers that the element can describe a kind of system part.\n\nSysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
+        text: 'Version 1 starts with an existing modelling language and adds labels with meanings for systems engineers. A «block» label, for example, tells readers that the element can describe a kind of system part.\n\nSysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property.\n\nA block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context.\n\nPackages group model elements. Libraries can provide reusable types.',
       },
       {
         title: 'Version 2 separates definitions and usages',
-        text: 'Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs. Views select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification. In v1, «deriveReqt», «satisfy» and «verify» express the derivation, satisfaction and verification links introduced earlier. In v2, a verification case names a subject and an objective identifying what it verifies. An executed case can produce a pass, fail, inconclusive or error verdict.',
+        text: 'Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs.\n\nViews select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification.\n\nIn v1, «deriveReqt», «satisfy» and «verify» express the derivation, satisfaction and verification links introduced earlier. In v2, a verification case names a subject and an objective identifying what it verifies. An executed case can produce a pass, fail, inconclusive or error verdict.',
       },
       {
         title: 'Compare meaning during migration',
-        text: 'OMG publishes a v1-to-v2 transformation. Check the resulting meaning of part roles, units, required behaviour, imported libraries and verification links. A successful import or a visually similar diagram is weak evidence of preservation. Document unsupported extensions and review the original and transformed models against the same questions.',
+        text: 'OMG publishes a v1-to-v2 transformation. Check the resulting meaning of part roles, units, required behaviour, imported libraries and verification links.\n\nA successful import or a visually similar diagram is weak evidence of preservation. Document unsupported extensions and review the original and transformed models against the same questions.',
       },
     ],
     examples: [{
@@ -51,25 +51,25 @@ export const stationArchitecture = [
   },
   {
     id: 'structure-and-interfaces',
+    figureAfter: 'Inside the station boundary', conceptFigures: { 'Kinds, roles and connected parts': 'kinds-and-roles', 'Agree on failure and timing semantics': 'unit-mismatch' },
     title: 'Structure and interface contracts',
     summary: 'Model station parts in context and explain what their connections promise.',
     outcome: 'Describe component roles and define the direction, data and responsibilities of an interface.',
     minutes: 14,
     prerequisites: ['sysml-versions', 'system-context'],
     intuition: 'A retry sends M-1 a second time. The controller keeps a local copy and the operations service must recognise the repeat. Draw enough internal structure to show who owns each decision.',
-    figureAfter: 'Inside the station boundary',
     concepts: [
       {
         title: 'Kinds, roles and connected parts',
-        text: 'A definition describes a kind of element. A part role says which kind fills a slot in a design. A level sensor and a rain gauge are two roles in ST-01. Composition describes the station’s whole–part structure. Generalisation can describe that both sensor kinds specialise a general sensor type. A property can hold a typed value, such as a sample period in seconds. A multiplicity can state that this station has one controller.',
+        text: 'A definition describes a kind of element. A part role says which kind fills a slot in a design. A level sensor and a rain gauge are two roles in ST-01.\n\nComposition describes the station’s whole–part structure. Generalisation says that one kind is a special case of another, so both sensor kinds can be special cases of a general sensor.\n\nA property can hold a typed value, such as a sample period in seconds. A multiplicity is a count. It can state that this station has one controller.',
       },
       {
         title: 'Inside the station boundary',
-        text: 'A port is a defined interaction point. A connection relates endpoints, and a flow identifies what moves across them and in which direction. The level sensor sends a level observation in metres to the controller. The rain gauge sends a rainfall observation in millimetres. The modem carries IF-02 traffic beyond the boundary. A connection line alone leaves the data, direction, ownership and timing open.',
+        text: 'A port is a defined interaction point. A connection relates endpoints, and a flow identifies what moves across them and in which direction.\n\nThe level sensor sends a level observation in metres to the controller. The rain gauge sends a rainfall observation in millimetres. The modem carries IF-02 traffic beyond the boundary.\n\nA connection line alone leaves the data, direction, ownership and timing open.',
       },
       {
         title: 'Agree on failure and timing semantics',
-        text: 'An interface contract says what each side of a connection sends, accepts and promises to do. IF-02 sends a station ID, stable record ID, sample timestamp, level value with unit and quality status. The service acknowledges only after durable storage and repeats a matching acknowledgement for retried record IDs without storing them again. The controller releases a pending record only on a matching acknowledgement. Both sides must agree on timestamp reference, missing-field rules and applicable schema version.',
+        text: 'An interface contract says what each side of a connection sends, accepts and promises to do. IF-02 sends a station ID, stable record ID, sample timestamp, level value with unit and quality status.\n\nThe service acknowledges only after durable storage and repeats a matching acknowledgement for retried record IDs without storing them again. The controller releases a pending record only on a matching acknowledgement.\n\nBoth sides must agree on timestamp reference, missing-field rules and applicable schema version.',
       },
     ],
     examples: [{
@@ -85,25 +85,25 @@ export const stationArchitecture = [
   },
   {
     id: 'functions-and-activities',
+    figureAfter: 'From a sample to a confirmed report', conceptFigures: { 'Break work into actions': 'job-into-actions', 'Allocate work in a named context': 'who-does-what' },
     title: 'Functions, activities and allocations',
     summary: 'Break down the reporting function and show which parts perform each action.',
     outcome: 'Decompose a top-level function and model a nominal flow with an alternative branch.',
     minutes: 14,
     prerequisites: ['structure-and-interfaces'],
     intuition: 'A water-level sample arrives below the reporting threshold. Follow what the controller does with that sample, then change the reading and see which actions run.',
-    figureAfter: 'From a sample to a confirmed report',
     concepts: [
       {
         title: 'Break work into actions',
-        text: 'Functional decomposition breaks a big job into smaller jobs. Name each one by what it does, for example “check the sample.” Decompose report water-level crossing into acquire level, qualify crossing, retain report, deliver report and confirm delivery. A logical architecture groups responsibilities such as acquisition and delivery. The physical design assigns them to actual parts. One controller can perform several functions.',
+        text: 'Functional decomposition breaks a big job into smaller jobs. Name each one by what it does, for example “check the sample.”\n\nDecompose report water-level crossing into acquire level, qualify crossing, retain report, deliver report and confirm delivery.\n\nA logical architecture groups responsibilities such as acquisition and delivery. The physical design assigns them to actual parts. One controller can perform several functions.',
       },
       {
         title: 'From a sample to a confirmed report',
-        text: 'An activity models actions and their ordering or data dependencies. Control flow tells which action may run next. Object flow carries data such as a timestamped observation from acquire to qualify. Input and output pins can label what an action receives or produces. A decision chooses a branch based on a condition, such as whether the sample indicates a crossing, while a fork represents concurrent work. The teaching diagram focuses on the water-level path. Rainfall sampling continues independently.',
+        text: 'An activity models actions and their ordering or data dependencies.\n\nControl flow tells which action may run next. Object flow carries data such as a timestamped observation from acquire to qualify. Input and output pins can label what an action receives or produces.\n\nA decision chooses a branch based on a condition, such as whether the sample indicates a crossing, while a fork represents concurrent work. The teaching diagram focuses on the water-level path. Rainfall sampling continues independently.',
       },
       {
         title: 'Allocate work in a named context',
-        text: 'An allocation says which part is responsible for a job. For example, assign checking the water level to the controller. An activity may use partitions or swimlanes to show roles. Check the model’s allocation rather than relying on placement alone. Allocate sensing to the level sensor, qualification and local retention to the controller, and transport to the modem and network. The external service performs durable storage and returns an acknowledgement.',
+        text: 'An allocation says which part is responsible for a job. For example, assign checking the water level to the controller. An activity may use partitions or swimlanes to show roles. Check the model’s allocation rather than relying on placement alone.\n\nAllocate sensing to the level sensor, qualification and local retention to the controller, and transport to the modem and network. The external service performs durable storage and returns an acknowledgement.',
       },
     ],
     examples: [{
@@ -119,28 +119,28 @@ export const stationArchitecture = [
   },
   {
     id: 'state-machines',
+    figureAfter: 'The delivery state machine', conceptFigures: { 'A state changes how an event is handled': 'same-event-three-states', 'Check state invariants and event order': 'record-kept' },
     title: 'State and event-driven behaviour',
     summary: 'Distinguish current state, event, guard and effect while simulating a lost acknowledgement.',
     outcome: 'Predict the next state and retained record from a delivered event.',
     minutes: 14,
     prerequisites: ['functions-and-activities'],
     intuition: 'The service saves M-1 just before the link drops. When the station reconnects, it needs to decide whether to clear the local record or resend it.',
-    figureAfter: 'The delivery state machine',
     lab: 'delivery-states',
     labPrompt: 'Store and send M-1, lose the link, then restore it. Send an acknowledgement for another ID before confirming M-1. Check that M-2 leaves M-1 pending. After M-1 is acknowledged, compare two sends with one stored record and one matching receipt.',
     labModelNote: 'The lab starts with an idle, connected station and tests retry on reconnect. The activity also specifies a timeout retry when the link stays up. This lab tracks event order without a clock, so a lost receipt on a live link leaves M-1 pending.',
     concepts: [
       {
         title: 'A state changes how an event is handled',
-        text: 'A state summarises which behaviour is active and which events matter now. For ST-01 delivery, Idle means no pending report, Awaiting receipt means a local record awaits confirmation, and Offline means a pending report is being retained until connectivity returns. A full model would additionally represent connectivity while idle.',
+        text: 'A state summarises which behaviour is active and which events matter now. For ST-01 delivery, Idle means no pending report, Awaiting receipt means a local record awaits confirmation, and Offline means a pending report is being retained until connectivity returns.\n\nA full model would additionally represent connectivity while idle.',
       },
       {
         title: 'The delivery state machine',
-        text: 'A transition says what changes when something happens. The trigger names the event, such as receiving a receipt. The guard is a condition that must be true, such as the receipt matching the pending report. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. The successful first delivery has already stored M-1 at the service. Link restoration resends that same ID and returns to Awaiting receipt.',
+        text: 'A transition says what changes when something happens. The trigger names the event, such as receiving a receipt. The guard is a condition that must be true, such as the receipt matching the pending report. Its effect is work performed when it fires.\n\nThe trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record.\n\nLink loss preserves it and enters Offline.\n\nThe successful first delivery has already stored M-1 at the service. Link restoration resends that same ID and returns to Awaiting receipt.',
       },
       {
         title: 'Check state invariants and event order',
-        text: 'An invariant is a property that stays true whenever its stated condition holds. While Offline with a pending report, the record remains stored. In this fixture, two transmissions produce one stored record because the service recognises the same ID. The controller separately counts one matching receipt. A late acknowledgement while Offline is ignored in this simplified model. A fuller design would specify timeouts, repeated outages, simultaneous events, queueing and acceptance rules for late messages.',
+        text: 'An invariant is a property that stays true whenever its stated condition holds. While Offline with a pending report, the record remains stored.\n\nIn this fixture, a prepared test case, two transmissions produce one stored record because the service recognises the same ID. The controller separately counts one matching receipt.\n\nA late acknowledgement while Offline is ignored in this simplified model. A fuller design would specify timeouts, repeated outages, simultaneous events, queueing and acceptance rules for late messages.',
       },
     ],
     examples: [{
@@ -157,25 +157,25 @@ export const stationArchitecture = [
   },
   {
     id: 'sequence-and-viewpoints',
+    figureAfter: 'A durable receipt comes after storage', conceptFigures: { 'Report the architecture for a concern': 'two-views', 'Reconcile views with explicit rules': 'views-disagree' },
     title: 'Sequences, viewpoints and consistency',
     summary: 'Follow a scenario across roles and reconcile its messages with the rest of the design.',
     outcome: 'Identify a viewpoint and find inconsistencies between a sequence, interface and state model.',
     minutes: 14,
     prerequisites: ['state-machines', 'structure-and-interfaces'],
     intuition: 'The modem team and the service team agree that M-1 is delivered, but list different moments of acknowledgement. Walk through their messages to locate the disagreement.',
-    figureAfter: 'A durable receipt comes after storage',
     concepts: [
       {
         title: 'A durable receipt comes after storage',
-        text: 'A sequence diagram shows who sends what to whom in one scenario. Each participant has a vertical line called a lifeline. Read down the line to see the order of that participant’s actions. A synchronous call normally waits for a result before the caller proceeds along that path. An asynchronous send can let other work proceed while a separate acknowledgement remains pending. In the station sequence, the send and matching acknowledgement are separate messages. An interaction reference can reuse a named scenario, such as reconnect and replay.',
+        text: 'A sequence diagram shows who sends what to whom in one scenario. Each participant has a vertical line called a lifeline. Read down the line to see the order of that participant’s actions.\n\nA synchronous call normally waits for a result before the caller proceeds along that path. An asynchronous send can let other work proceed while a separate acknowledgement remains pending.\n\nIn the station sequence, the send and matching acknowledgement are separate messages. An interaction reference can reuse a named scenario, such as reconnect and replay.',
       },
       {
         title: 'Report the architecture for a concern',
-        text: 'A stakeholder is a person or group with an interest in the system. A concern is a question or interest, such as whether operators can trust the receipt time. A viewpoint establishes conventions for addressing concerns. A view applies those conventions to the station. The architecture description expresses the architecture through such views and related information. ISO/IEC/IEEE 42010:2022 concerns descriptions and their supporting concepts and leaves tools and methods open.',
+        text: 'A stakeholder is a person or group with an interest in the system. A concern is a question or interest, such as whether operators can trust the receipt time.\n\nA viewpoint establishes conventions for addressing concerns. A view applies those conventions to the station.\n\nThe architecture description expresses the architecture through such views and related information. ISO/IEC/IEEE 42010:2022 concerns descriptions and their supporting concepts and leaves tools and methods open.',
       },
       {
         title: 'Reconcile views with explicit rules',
-        text: 'Confirm that each selected message has legal sender and receiver roles in the structure and matches an interface direction or delegated path. Check whether the activity produces its payload and whether the state machine has an admissible event. Confirm names, IDs, units and versions. A scenario can be internally plausible and still contradict the interface contract. Automated checks catch known structural rules. Reviewers still judge omitted scenarios and intended meaning.',
+        text: 'Confirm that each selected message has legal sender and receiver roles in the structure and matches an interface direction or delegated path.\n\nCheck whether the activity produces its payload and whether the state machine has an admissible event. Confirm names, IDs, units and versions. A scenario can be internally plausible and still contradict the interface contract.\n\nAutomated checks catch known structural rules. Reviewers still judge omitted scenarios and intended meaning.',
       },
     ],
     examples: [{
@@ -195,17 +195,19 @@ export const stationArchitecture = [
 export const analysisAndDecisions = [
   {
     id: 'constraints-and-budgets',
+    figureAfter: 'Bind one period into two analyses', conceptFigures: { 'Bound nominal latency': 'wait-for-sample', 'Calculate average power': 'energy-each-cycle' }, lab: 'crossing-wait',
+    labPrompt: 'The water crosses just after a sample, which is the longest wait. Move the crossing later and watch the wait shrink. Then choose a 15 s sample period and see what happens to the time and to the power.',
+    labModelNote: 'A connected station with one crossing, 6 J of extra energy per cycle and a fixed 5 s after each sample.',
     title: 'Parametrics and budgets',
     summary: 'Bind station values to timing and power constraints and interpret the results under stated assumptions.',
     outcome: 'Calculate nominal latency and average power with the correct bound, quantities and units.',
     minutes: 14,
     prerequisites: ['structure-and-interfaces', 'requirements-and-traceability'],
-    intuition: 'A faster sample reduces the longest wait for a crossing but consumes energy more often. Make the timing and power calculations refer to the same sample period.',
-    figureAfter: 'Bind one period into two analyses',
+    intuition: 'Checking the oven more often means you notice burnt toast sooner, and you also let out more heat. A faster sample reduces the longest wait for a crossing but consumes energy more often. Make the timing and power calculations refer to the same sample period.',
     concepts: [
       {
         title: 'Bind one period into two analyses',
-        text: 'A constraint says how values must relate. For example, the time to sample plus the time to deliver must stay within the deadline. A binding connects a value from the station model to an input in the calculation, so both use the same sample period. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Follow the arrows in the figure from the controller property P-03 to TIME-17.period and POWER-01.period. A change to P-03 propagates to both inputs, with seconds preserved. At 30 s both receive 30 s, and a candidate with P-03 set to 15 s must feed both analyses 15 s. Writing the relation and executing a solver are separate activities.',
+        text: 'A constraint says how values must relate. For example, the time to sample plus the time to deliver must stay within the deadline. A binding connects a value from the station model to an input in the calculation, so both use the same sample period.\n\nIn the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations.\n\nIn the figure, follow the arrows from P-03, the period in the controller, to the timing sum TIME-17 and the power sum POWER-01. A change to P-03 propagates to both inputs, with seconds preserved. At 30 s both receive 30 s, and a candidate with P-03 set to 15 s must feed both analyses 15 s.\n\nWriting the relation and executing a solver are separate activities.',
       },
       {
         title: 'Bound nominal latency',
@@ -242,6 +244,7 @@ Average draw $P$, idle draw $P_0$ and budget $P_{\max}$ are in watts. Extra ener
   },
   {
     id: 'trade-studies',
+    figureAfter: 'Screen hard limits before ranking', conceptFigures: { 'Find the interval of feasible periods': 'limits-that-do-not-meet', 'Test what could change the recommendation': 'one-second-slip' },
     title: 'Trade studies and sensitivity',
     summary: 'Compare sampling alternatives under hard constraints and identify assumptions that could reverse a recommendation.',
     outcome: 'Screen candidate designs and explain what evidence is needed before selecting an option.',
@@ -254,7 +257,7 @@ Average draw $P$, idle draw $P_0$ and budget $P_{\max}$ are in watts. Extra ener
     concepts: [
       {
         title: 'Screen hard limits before ranking',
-        text: 'A trade study compares alternatives against criteria. Design variables describe choices the team can change. Constraints are conditions each feasible candidate must meet. Objectives rank the candidates that survive. In this study period and cycle-energy design are variables, deadline and power budget are constraints, and a possible objective is to minimise modelled average power. Include procurement, maintainability and uncertainty if they can change the decision.',
+        text: 'A trade study compares alternatives against criteria. Design variables describe choices the team can change. Constraints are conditions each feasible candidate must meet. Objectives rank the candidates that survive.\n\nIn this study period and cycle-energy design are variables, deadline and power budget are constraints, and a possible objective is to minimise modelled average power. Include procurement, maintainability and uncertainty if they can change the decision.',
       },
       {
         title: 'Find the interval of feasible periods',
@@ -268,7 +271,7 @@ The bounds are in seconds: $E$ is extra cycle energy in joules, $P_{\max}$ and $
       },
       {
         title: 'Test what could change the recommendation',
-        text: 'Sensitivity analysis asks whether changing an assumption changes which options pass or which one you would pick. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
+        text: 'Sensitivity analysis asks whether changing an assumption changes which options pass or which one you would pick. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions.\n\nIf downstream time increases to 6 s, 15 s sampling misses the deadline. Record assumed bounds, consequences, decision owner and next measurement.\n\nWhere two models disagree, compare scope and inputs before interpreting their results together.',
       },
     ],
     examples: [{

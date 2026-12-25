@@ -68,3 +68,14 @@
 .project-id {
   white-space: nowrap;
 }
+
+.project-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.project-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}

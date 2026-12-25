@@ -139,3 +139,25 @@ export function assessImpact(start, includePowerLink = true) {
   }
   return affected;
 }
+
+export function impactGraph() {
+  return reviewLinks.map(([from, to]) => ({ from, to }));
+}
+
+/** One crossing between two samples. `share` is how much of the gap has passed when the water crosses. */
+export function crossingTimeline(periodSeconds, share, downstreamSeconds = stationLimits.downstreamSeconds) {
+  const crossing = periodSeconds * share;
+  const wait = periodSeconds - crossing;
+  return { crossing, sample: periodSeconds, receipt: periodSeconds + downstreamSeconds, wait, elapsed: wait + downstreamSeconds };
+}
+
+const secondsPer = { s: 1, ms: 0.001 };
+export const modelPeriodSeconds = 15;
+export const exportedPeriods = { none: { value: 15, unit: null }, s: { value: 15, unit: 's' }, ms: { value: 15000, unit: 'ms' } };
+
+/** Period the firmware ends up with. `reader` is 'label' (uses the unit it is given), 's' or 'ms' (always assumes one). */
+export function importPeriod({ value, unit }, reader) {
+  const used = reader === 'label' ? unit : reader;
+  const periodSeconds = used ? value * secondsPer[used] : null;
+  return { used, periodSeconds, matches: periodSeconds !== null && Math.abs(periodSeconds - modelPeriodSeconds) < 1e-9 };
+}

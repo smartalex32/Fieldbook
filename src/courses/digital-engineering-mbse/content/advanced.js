@@ -3,25 +3,25 @@ import { dodi, mit, nasa, sysml2 } from './sources.js';
 export const lifecycleInformation = [
   {
     id: 'digital-thread-and-twins',
+    figureAfter: 'From design baseline to station in service', conceptFigures: { 'Authority can be distributed': 'who-owns-which', 'A twin represents a real counterpart': 'twin-and-simulation' },
     title: 'Digital thread, twins and authority',
     summary: 'Distinguish linked lifecycle information, simulation and a synchronised representation of an installed station.',
     outcome: 'Choose which artifacts to link or synchronise and name an authority for each.',
     minutes: 14,
     prerequisites: ['trade-studies', 'sequence-and-viewpoints'],
-    intuition: 'A service ticket reports that ST-01 is slow. The team needs the installed configuration, the most recent observed state and a way to rehearse an outage.',
-    figureAfter: 'From design baseline to station in service',
+    intuition: 'When a boiler fails, the repairer wants to know which model was fitted, what was changed since and what the gauge says now. Those answers often sit in different places. A service ticket reports that ST-01 is slow. The team needs the installed configuration, the most recent observed state and a way to rehearse an outage.',
     concepts: [
       {
         title: 'From design baseline to station in service',
-        text: 'A digital thread links records from different stages of a system’s life, so you can follow the same requirement or part from design to operation. For ST-01 the thread links R-17 to the controller parameter, firmware build, installation record and run result. A baseline is an approved snapshot or set of referenced versions used for comparison or release. Keep as-designed, as-built and as-maintained configurations distinguishable. An operations ticket can then identify which installed controller and release were in service at the time of a report.',
+        text: 'A digital thread links records from different stages of a system’s life, so you can follow the same requirement or part from design to operation. For ST-01 the thread links R-17 to the controller parameter, firmware build, installation record and run result.\n\nA baseline is an approved snapshot or set of referenced versions used for comparison or release. Keep as-designed, as-built and as-maintained configurations distinguishable.\n\nAn operations ticket can then identify which installed controller and release were in service at the time of a report.',
       },
       {
         title: 'Authority can be distributed',
-        text: 'An authoritative source is the record designated to govern a stated type of information. The requirements register owns approved deadlines. The design model owns allocated parameters. The deployment record owns which version was installed. A federated model brings together references or mapped data from several sources. Record stable IDs, source versions, owners and provenance, the history of where a value came from and how it changed. Use explicit access and conflict resolution rules. A cached dashboard may be useful while an approved source governs changes.',
+        text: 'An authoritative source is the record designated to govern a stated type of information.\n\nThe requirements register owns approved deadlines. The design model owns allocated parameters. The deployment record owns which version was installed.\n\nA federated model brings together references or mapped data from several sources. Record stable IDs, source versions, owners and provenance, the history of where a value came from and how it changed.\n\nUse explicit access and conflict resolution rules. A cached dashboard may be useful while an approved source governs changes.',
       },
       {
         title: 'A twin represents a real counterpart',
-        text: 'The National Institute of Standards and Technology (NIST) describes digital twins as electronic representations of real-world entities. For the station exercise, we add a synchronisation criterion to this broad description. The twin represents a named installed unit and has a defined process for synchronising relevant state with that unit. Specify station identity, tracked variables, update cadence, timestamps, data quality and stale-state handling. Live actuation is an optional design choice. A simulation executes model rules for a scenario and may be entirely disconnected. A twin can include simulation, but the design-period timing sweep and a dashboard fed by cached results answer different questions.',
+        text: 'The National Institute of Standards and Technology (NIST) describes digital twins as electronic representations of real-world entities. For the station exercise, we add a synchronisation criterion to this broad description.\n\nThe twin represents a named installed unit and has a defined process for synchronising relevant state with that unit. Specify station identity, tracked variables, update cadence, timestamps, data quality and stale-state handling.\n\nLetting the twin control the real station is an optional design choice.\n\nA simulation executes model rules for a scenario and may be entirely disconnected. A twin can include simulation, but the design-period timing sweep and a dashboard fed by cached results answer different questions.',
       },
     ],
     examples: [{
@@ -43,6 +43,9 @@ export const lifecycleInformation = [
   },
   {
     id: 'model-exchange',
+    figureAfter: 'Follow a period out and back', conceptFigures: { 'Keep version and element identity distinct': 'same-element-two-versions', 'Check semantics in the receiving tool': 'fifteen-of-what', 'Test representative exchange failures': 'swapped-ends' }, lab: 'unit-exchange',
+    labPrompt: 'The model sends a bare 15 and the importer assumes milliseconds. See how far the firmware ends up from the model. Then make the importer use the unit it is given, and send 15 without a unit, 15 s and 15000 ms in turn.',
+    labModelNote: 'One value and one conversion. A real exchange also has to carry names, versions and links.',
     title: 'Integrate and exchange models',
     summary: 'Pass model information to software and analysis with versioned contracts and semantic checks.',
     outcome: 'Design a model exchange test that checks identities, values, units and relationships.',
@@ -52,7 +55,7 @@ export const lifecycleInformation = [
     concepts: [
       {
         title: 'Follow a period out and back',
-        text: 'Candidate B changes P-03 from 30 s to 15 s. Export the tuple (P-03, revision B, 15, s). The firmware consumes (P-03, revision B, 15000, ms). A readback converts 15000 ms back to 15 s and checks the same P-03 and revision B. The setting survives the round trip because the test compares both the converted value and its identity. A report serves human review, while a versioned parameter table can feed a build. Pin the source revision and mapping for release.',
+        text: 'Candidate B changes P-03 from 30 s to 15 s. Export four things together: (P-03, revision B, 15, s). The firmware consumes (P-03, revision B, 15000, ms).\n\nA readback converts 15000 ms back to 15 s and checks the same P-03 and revision B. The setting survives the round trip because the test compares both the converted value and its identity.\n\nA report serves human review, while a versioned parameter table can feed a build. Pin the source revision and mapping for release.',
         details: 'SysML v2 references KerML interchange. A .kpar package can contain model files, project metadata and dependency references. A linked service can supply model data on demand. The OMG Systems Modeling API and Services v1.0 defines platform-independent services, plus REST over HTTP and OSLC models. Check which services a provider supports.',
       },
       {
@@ -61,11 +64,11 @@ export const lifecycleInformation = [
       },
       {
         title: 'Check semantics in the receiving tool',
-        text: 'An exchange contract tells both tools how to read the same model data. Agree how identifiers map, which kinds of element and units are allowed, which way each link points, and which libraries are required. Say which source governs a value, how to handle errors, and who can change the mapping. A pipeline can export P-03 from a pinned model revision, validate it as positive seconds, and compile it into the controller configuration. Have the build record both the source model and generated artifact revisions. A physical model, a software repository and a station model may evolve independently, so surface unsupported fields and define who resolves discrepancies.',
+        text: 'An exchange contract tells both tools how to read the same model data.\n\nAgree how identifiers map, which kinds of element and units are allowed, which way each link points, and which libraries are required. Say which source governs a value, how to handle errors, and who can change the mapping.\n\nA pipeline can export P-03 from a pinned model revision, validate it as positive seconds, and compile it into the controller configuration. Have the build record both the source model and generated artifact revisions.\n\nA physical model, a software repository and a station model may evolve independently, so surface unsupported fields and define who resolves discrepancies.',
       },
       {
         title: 'Test representative exchange failures',
-        text: 'Create a small fixture with a requirement, a typed period, a verification link and an external endpoint. On import or round trip, check numeric value and dimension, unique identity, relation endpoints and the meaning of unknown or missing fields. Run downstream contract checks and confirm the correct behaviour in a scenario. Geometry transfer and simulation-model transfer need additional checks for their own semantics.',
+        text: 'Create a small fixture with a requirement, a typed period, a verification link and an external endpoint.\n\nOn import or round trip, check numeric value and dimension, unique identity, relation endpoints and the meaning of unknown or missing fields. Run downstream contract checks and confirm the correct behaviour in a scenario.\n\nGeometry transfer and simulation-model transfer need additional checks for their own semantics.',
       },
     ],
     examples: [{
@@ -89,6 +92,7 @@ export const lifecycleInformation = [
 export const evidenceAndChange = [
   {
     id: 'verification-and-validation',
+    figureAfter: 'Specify the subject and the claim', conceptFigures: { 'Check the model and its adequacy': 'model-against-station', 'Configuration determines applicability': 'result-belongs-to-build' },
     title: 'Evidence for the system and its models',
     summary: 'Write a verification case, judge the scope of its result, and plan validation with independent observations.',
     outcome: 'Distinguish system and model verification and validation, and evaluate whether evidence applies.',
@@ -101,15 +105,15 @@ export const evidenceAndChange = [
     concepts: [
       {
         title: 'Specify the subject and the claim',
-        text: 'System verification checks whether the built system meets its written requirements. System validation checks whether it works well enough for the people and conditions it was built for. For R-17, verification measures time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
+        text: 'System verification checks whether the built system meets its written requirements. System validation checks whether it works well enough for the people and conditions it was built for.\n\nFor R-17, verification measures time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions.\n\nTo validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time.\n\nA fast receipt covers one part of that broader use.',
       },
       {
         title: 'Check the model and its adequacy',
-        text: 'Model verification checks that the representation or computation implements its specified rules. Test period and unit conversion, and compare the timing calculation with a hand result. Model validation asks whether the model adequately represents relevant reality for a stated use. Test the 5 s downstream bound against independent integrated station measurements over the intended nominal envelope. A simulator helps explore edge cases. A bench can test integrated timing and failure behaviour. Field work can expose installation and operator effects. When choosing observations for the independent check, consult [Compare predictions with independent observations](#course/verification-validation-accreditation/statistical-validation). Use [acceptance and traceability](#course/verification-validation-accreditation/acceptance-and-traceability) to record which requirement and review decision the observations support.',
+        text: 'Model verification checks that the representation or computation implements its specified rules. Test period and unit conversion, and compare the timing calculation with a hand result.\n\nModel validation asks whether the model adequately represents relevant reality for a stated use. Test the 5 s downstream bound against independent integrated station measurements over the intended nominal envelope.\n\nA simulator helps explore edge cases. A bench can test integrated timing and failure behaviour. Field work can expose installation and operator effects.\n\nWhen choosing observations for the independent check, consult [Compare predictions with independent observations](#course/verification-validation-accreditation/statistical-validation). Use [acceptance and traceability](#course/verification-validation-accreditation/acceptance-and-traceability) to record which requirement and review decision the observations support.',
       },
       {
         title: 'Configuration determines applicability',
-        text: 'A verification case spells out subject, method, inputs, conditions and acceptance criterion. Store results with the model and software versions, equipment, time reference and measurements. VC-17 compares time stamps on a comparable clock, confirms persistence and checks the inclusive deadline. An early crossing just after a sampling tick probes the largest waiting time. RUN-17A on baseline A can remain a valid historical result while the new period and requirement require new evidence for candidate B.',
+        text: 'A verification case spells out subject, method, inputs, conditions and acceptance criterion. Store results with the model and software versions, equipment, time reference and measurements.\n\nVC-17 compares time stamps on a comparable clock, confirms persistence and checks the inclusive deadline. An early crossing just after a sampling tick probes the largest waiting time.\n\nRUN-17A on baseline A can remain a valid historical result while the new period and requirement require new evidence for candidate B.',
       },
     ],
     examples: [{
@@ -125,6 +129,7 @@ export const evidenceAndChange = [
   },
   {
     id: 'adoption-and-change',
+    figureAfter: 'Compare a proposal with an approved baseline', conceptFigures: { 'Interpret what a link traversal tells you': 'missing-link' },
     title: 'Change control and adoption',
     summary: 'Use a proposed deadline change to plan impact review, evidence refresh and a useful adoption pilot.',
     outcome: 'Produce a change review that identifies affected artifacts, assigns action owners and names release evidence.',
@@ -137,15 +142,15 @@ export const evidenceAndChange = [
     concepts: [
       {
         title: 'Compare a proposal with an approved baseline',
-        text: 'Configuration management identifies controlled items, baselines, changes and their status. Record the approved 35 s deadline and 30 s period as baseline A. Open a proposal for 20 s and retain its rationale. Follow the 30 s → 15 s change to P-03 into TIME-17 and POWER-01. With 6 J per cycle, timing improves from 35 s to 20 s, while power rises from 1.00 W to 1.20 W and exceeds the 1.15 W limit. If the P-03 → POWER-01 link is omitted, the queue misses the power owner and the review may carry the old 0.15 W margin forward. Trace the controller, IF-02, verification and prior evidence too. Assign each owner an update, rerun, or a supported judgment that the artifact can remain as is. Review consistency before approving and releasing candidate B.',
+        text: 'Configuration management identifies controlled items, baselines, changes and their status. Record the approved 35 s deadline and 30 s period as baseline A. Open a proposal for 20 s and retain its rationale. Follow the 30 s → 15 s change to P-03 into TIME-17 and POWER-01.\n\nWith 6 J per cycle, timing improves from 35 s to 20 s, while power rises from 1.00 W to 1.20 W and exceeds the 1.15 W limit.\n\nIf the P-03 → POWER-01 link is omitted, the queue misses the power owner and the review may carry the old 0.15 W margin forward. Trace the controller, IF-02, verification and prior evidence too.\n\nAssign each owner an update, rerun, or a supported judgment that the artifact can remain as is. Review consistency before approving and releasing candidate B.',
       },
       {
         title: 'Interpret what a link traversal tells you',
-        text: 'A directed dependency is an arrow that tells you which item to review after another changes. A traversal follows successive review directions and handles shared dependencies without listing them twice. A design structure matrix is a table of such dependencies among design elements. A process matrix can instead describe task dependencies. Confirm the meaning and direction of each edge. Check beyond the model for missing links, supplier obligations and coupled risks. Update the field configuration record at deployment, retain baseline A for historical reference, and define rollback and retirement records.',
+        text: 'A directed dependency is an arrow that tells you which item to review after another changes. A traversal follows successive review directions and handles shared dependencies without listing them twice.\n\nA design structure matrix is a table of such dependencies among design elements. A process matrix can instead describe task dependencies.\n\nConfirm the meaning and direction of each edge. Check beyond the model for missing links, supplier obligations and coupled risks.\n\nUpdate the field configuration record at deployment, retain baseline A for historical reference, and define rollback and retirement records.',
       },
       {
         title: 'Adopt around an actual decision',
-        text: 'Start the pilot with one deadline change. Assign an owner to each authoritative item, choose a minimal set of views, and agree on the evidence that reviewers will consume. Measure how long the team takes to find owners, whether old evidence is caught, and how many dependencies are discovered outside the model. A diagram-only pilot produces attractive snapshots with stale data. An overbuilt model costs effort without informing a review. An unowned authoritative source creates competing values. Use the failure evidence to adjust scope and training. Organisations choose their approval roles, release gates and tools.',
+        text: 'Start the pilot with one deadline change. Assign an owner to each authoritative item, choose a minimal set of views, and agree on the evidence that reviewers will consume. Measure how long the team takes to find owners, whether old evidence is caught, and how many dependencies are discovered outside the model.\n\nA diagram-only pilot produces attractive snapshots with stale data. An overbuilt model costs effort without informing a review. An unowned authoritative source creates competing values. Use the failure evidence to adjust scope and training. Organisations choose their approval roles, release gates and tools.',
       },
     ],
     examples: [{

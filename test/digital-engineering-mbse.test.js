@@ -5,7 +5,7 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/digital-engineering-mbse/course.js';
 import {
-  assessImpact, deliveryStep, evidenceRuns, initialDelivery, reviewEvidence, samplePeriods, screenSampling,
+  assessImpact, crossingTimeline, deliveryStep, evidenceRuns, exportedPeriods, impactGraph, impactItems, importPeriod, initialDelivery, reviewEvidence, samplePeriods, screenSampling,
 } from '../src/courses/digital-engineering-mbse/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -25,7 +25,7 @@ test('the standalone manifest resolves course, lesson and assessment routes', ()
     assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length >= 2, lesson.id);
     assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')), lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
-    if (lesson.illustration) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);
+    assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
   }
 
@@ -40,7 +40,6 @@ test('the standalone manifest resolves course, lesson and assessment routes', ()
   assert.equal(capstone.questions.length, 5);
   assert.equal(capstone.criteria.length, 8);
   assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 75);
-  assert.equal(course.lessons.filter(({ illustration }) => illustration).length, 9);
   assert.deepEqual(Object.keys(course.labs), course.lessons.flatMap(({ lab }) => lab ?? []));
 });
 
@@ -149,4 +148,29 @@ test('change review traverses linked dependencies and suppresses duplicate desti
   assert.deepEqual(assessImpact('VC-17'), [{ id: 'RUN-17A', via: 'VC-17', reason: 'Review prior evidence applicability' }]);
   assert.deepEqual(assessImpact('RUN-17A'), []);
   assert.deepEqual(assessImpact('unknown'), []);
+});
+
+test('the wait after a crossing shrinks from one period towards zero', () => {
+  assert.deepEqual(crossingTimeline(30, 0), { crossing: 0, sample: 30, receipt: 35, wait: 30, elapsed: 35 });
+  assert.equal(crossingTimeline(30, 0.5).elapsed, 20);
+  assert.equal(crossingTimeline(15, 0, 6).elapsed, 21);
+  for (const share of [0, 0.3, 0.9]) {
+    const { crossing, receipt, elapsed } = crossingTimeline(20, share);
+    assert.ok(Math.abs(receipt - crossing - elapsed) < 1e-12);
+    assert.ok(elapsed <= screenSampling(20, 6, 35).latencySeconds);
+  }
+});
+
+test('an exported period keeps its meaning only when the unit is used or guessed correctly', () => {
+  const { none, s, ms } = exportedPeriods;
+  assert.deepEqual(importPeriod(none, 'label'), { used: null, periodSeconds: null, matches: false });
+  assert.equal(importPeriod(s, 'label').matches, true);
+  assert.equal(importPeriod(ms, 'label').matches, true);
+  assert.equal(importPeriod(none, 's').matches, true);
+  assert.equal(importPeriod(none, 'ms').periodSeconds, 0.015);
+  assert.equal(importPeriod(ms, 's').periodSeconds, 15000);
+});
+
+test('the drawn change graph joins known records', () => {
+  for (const { from, to } of impactGraph()) assert.ok(impactItems[from] && impactItems[to], from + ' to ' + to);
 });
