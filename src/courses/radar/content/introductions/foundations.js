@@ -56,12 +56,17 @@ export const foundationsIntroductions = [
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['how-an-echo-measures-distance'],
+    intuition: 'A tap can fill a glass quickly or slowly. The amount of water may be the same, but the flow is different. Power is the flow of energy.',
+    figureAfter: 'A ratio describes a change of scale',
+    conceptFigures: { 'How much arrives each second': 'power-is-a-rate', 'Why a logarithm appears': 'tenfold-steps' },
     concepts: [
-      { title: 'How much arrives each second', text: 'Energy can arrive quickly in a short burst or slowly over a longer interval. Power tells us the rate of that delivery. A watt is one joule of energy per second. Echo delay tells us how long the journey took. Received power describes a different feature of the same return.' },
-      { title: 'A ratio describes a change of scale', text: 'An amplifier makes a signal larger. Its power gain compares the output power with the input power. “Twice as much” is a gain ratio. It says nothing about the power in watts unless the input power is known. A sequence of amplifiers applies these factors one after another.' },
-      { title: 'Why a logarithm appears', text: 'Counting zeros becomes awkward when the transmitted signal and the echo differ by many factors of ten. A base-ten logarithm counts steps of tenfold change. A ratio of ten takes one such step, and a ratio of a hundred takes two. The decibel gives ten units to each such step for a power ratio. This lets a long chain of multiplying factors be written as a sum.' },
+      { title: 'How much arrives each second', text: 'Energy can arrive quickly in a short burst or slowly over a longer interval. Power tells us the rate of that delivery. A watt is one joule of energy per second.' +
+          '\n\nEcho delay tells us how long the journey took. Received power describes a different feature of the same return.' },
+      { title: 'A ratio describes a change of scale', text: 'An amplifier makes a signal larger. Its power gain compares the output power with the input power. “Twice as much” is a gain ratio. It says nothing about the power in watts unless the input power is known.' +
+          '\n\nA sequence of amplifiers applies these factors one after another.' },
+      { title: 'Why a logarithm appears', text: 'Counting zeros becomes awkward when the transmitted signal and the echo differ by many factors of ten. A base-ten logarithm counts steps of tenfold change. A ratio of ten takes one such step, and a ratio of a hundred takes two.' +
+          '\n\nThe decibel, written dB, gives ten units to each such step for a power ratio. This lets a long chain of multiplying factors be written as a sum.' },
     ],
     sources: [{ label: 'NIST · Guide to the SI, chapter 8, logarithmic quantities and units', url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8' }],
   },
@@ -74,9 +79,13 @@ export const foundationsIntroductions = [
     minutes: 6,
     prerequisites: ['what-travels-in-a-radio-wave'],
     figureAfter: 'A hand on a clock face',
+    intuition: 'Two people walk in step and then one of them starts half a step late. They move at the same speed, but they are at different points of the stride. That difference is a phase.',
+    conceptFigures: { 'Two numbers describe the hand': 'two-readings', 'A sequence reveals a change': 'slow-drift' },
     concepts: [
-      { title: 'A hand on a clock face', text: 'Picture a hand turning once for every cycle of a wave. Its position around the dial represents phase, the place reached within the cycle. A quarter turn represents a quarter of a cycle. Two hands turning at the same rate can keep different positions. Their difference in angle describes how much one wave leads or lags the other.' },
-      { title: 'Two numbers describe the hand', text: 'A mark directly above the centre and one directly below it both have zero sideways displacement. Their vertical displacements have opposite signs. Keeping both the sideways and vertical readings preserves this distinction. Radar receivers can keep a corresponding pair of readings, called in-phase and quadrature, or I and Q. The pair locates the tip of an imaginary arrow. Its length describes amplitude and its angle describes phase relative to the receiver’s reference.' },
+      { title: 'A hand on a clock face', text: 'Picture a hand turning once for every cycle of a wave. Its position around the dial represents phase, the place reached within the cycle. A quarter turn represents a quarter of a cycle.' +
+          '\n\nTwo hands turning at the same rate can keep different positions. Their difference in angle describes how much one wave leads or lags the other.' },
+      { title: 'Two numbers describe the hand', text: 'A mark directly above the centre and one directly below it both have zero sideways displacement. Their vertical displacements have opposite signs. Keeping both the sideways and vertical readings preserves this distinction.' +
+          '\n\nRadar receivers can keep a corresponding pair of readings, called in-phase and quadrature, or I and Q. The pair locates the tip of an imaginary arrow. Its length describes amplitude and its angle describes phase relative to the receiver’s reference.' },
       { title: 'A sequence reveals a change', text: 'A single dial reading gives a position within one turn. A succession of readings can show a slow drift around the dial. In radar, a changing round-trip distance can cause just such a drift between echoes. The next lesson puts these pairs onto a graph and examines rotation between samples.' },
     ],
     sources: [{ label: 'Analog Devices · RF-to-Bits Solution Offers Precise Phase and Magnitude Data for Material Analysis', url: 'https://www.analog.com/en/resources/analog-dialogue/articles/rf-to-bits-solution.html' }],

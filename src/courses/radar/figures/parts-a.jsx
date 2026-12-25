@@ -11,10 +11,10 @@ export { AngleArc } from '../../../components/lab/FigureKit.jsx';
  * One meaning per colour in every figure and lab of units 1 to 8. A shape, dash or label repeats it.
  * sent: the transmitted wave and the settings behind it. echo: what comes back and what is measured from it.
  * truth: a prediction, a known truth or a reference, drawn dashed or hollow. ground: noise, clutter, terrain.
- * fault: a false alarm, an ambiguity or a missed limit. frame: equipment and axes. limit: a threshold or a rule.
+ * fault: a false alarm, an ambiguity or a missed limit. frame: equipment and axes. limit: a threshold or a rule. i and q: the two readings of a receiver, or a first and a second source.
  */
 export const tone = {
-  sent: 'var(--accent)', echo: 'var(--green)', truth: c.primary, ground: c.muted, fault: c.danger, frame: c.axis, limit: c.warning,
+  sent: 'var(--accent)', echo: 'var(--green)', truth: c.primary, ground: c.muted, fault: c.danger, frame: c.axis, limit: c.warning, i: c.violet, q: c.cyan,
 };
 
 export function Line({ d, color = tone.frame, width = 2.2, dash }) {

@@ -1,1 +1,22 @@
-export default {};
+export default {
+  'power-is-a-rate': ['The same energy, delivered fast or slowly', 'Power is the height of each block. A short burst needs a high power to deliver the energy that a low, steady power delivers over a longer time.'],
+  'how-echo-strength-is-described': ['Gains multiply along a chain', 'Each box multiplies the power that enters it. A gain is a ratio, so you only know the final power if you also know the power at the start. One nanowatt (nW) is a thousand-millionth of a watt.'],
+  'tenfold-steps': ['A decibel scale counts tenfold steps', 'The upper numbers multiply by ten at each step. The decibel numbers below only add ten. That turns a huge range of powers into a short scale.'],
+  'decibels-model-ledgers': ['Decibels beside the ratios they stand for', 'Each bar shows the power ratio. Equal steps in decibels multiply the ratio, so 6 dB is two steps of doubling.'],
+  'add-noise-powers': ['Two equal noise sources give 3 dB more', 'One picowatt (pW) is −90 dBm. Two such sources give 2 pW, which is −87 dBm.'],
+  'verify-or-validate': ['Two different questions about a program', 'Verification compares the program with its own equation. Validation compares it with a measurement in the world. A program can pass the first and fail the second.'],
+  'bias-and-spread': ['The average can be wrong, and readings also scatter', 'The readings of a tower at 1,500 m centre on 1,503 m. The bias is the shift of the average. The spread is the width around it. Together they give an RMSE of 5 m.'],
+  'radar-range-equation': ['The power spreads out twice', 'Thick lines show concentrated power and thin lines show power that is spread out. The outgoing wave spreads on its way to the reflector. The echo starts weak and spreads again on its way back.'],
+  'noise-floor': ['An echo must stand out from the noise', 'The dashed line is the average noise. The first echo rises well above it. The second is a real echo, but it is about as small as the noise.'],
+  'fourth-root-range': ['More power buys little range', 'Doubling the power adds about a fifth to the range. Doubling the range takes sixteen times the power.'],
+  'gain-or-area': ['Say what is kept the same', 'On the left, both beams are equally wide, so the shorter wave uses a smaller dish. On the right the dish stays the same, so the shorter wave makes a narrower beam.'],
+  'phase-as-a-place-in-a-cycle': ['A turning hand and a wave', 'The hand turns once for each cycle of the wave. Its angle is the phase. Here it has turned 60°, and the dot marks the same place on the wave.'],
+  'two-readings': ['One reading is not enough', 'Hands A and B point in opposite directions. Their sideways reading I is zero in both cases. The upright reading Q tells them apart.'],
+  'slow-drift': ['A small turn from echo to echo', 'Each dial shows the phase of one echo. The hand moves a little further each time, which reveals that the distance is changing.'],
+  'iq-trace': ['Three samples of a turning point', 'The numbers on the dial give the order of the samples. The length of the hand never changes. The two readings together show that it turns and which way.'],
+  'same-samples': ['Two rotations, one set of samples', 'The receiver only keeps the dots, one every millisecond. Both waves pass through all of them, so the samples alone cannot tell the two frequencies apart. Only the Q reading is drawn.'],
+  'iq-phasors-spectra': ['A longer record gives a narrower peak', 'Both curves test the same +250 Hz rotation against every candidate frequency. The record that lasts four times as long gives a peak a quarter as wide.'],
+  'doppler-prf-tradeoff': ['Only motion along the line counts', 'The solid arrow along the dashed line is the part of the velocity that changes the distance. A radar at one site cannot see the part that goes across.'],
+  'two-clocks': ['Samples within a pulse and from pulse to pulse', 'The dots after each pulse are close together in time and give distance. The same dot taken from every pulse shows how the phase changes slowly, which gives motion.'],
+  'prf-trade': ['One setting, two limits', 'Raising the pulse rate widens the range of speeds that can be measured and shortens the distance that can be measured. The product of the two limits stays the same.'],
+};

@@ -21,8 +21,6 @@ function foundationLabs(loadModule, entries) {
 
 export const labs = {
   ...labGroup(() => import('./core.jsx'), 'coreLabs', {
-    range: 'Range and received power',
-    doppler: 'Doppler sampling',
     array: 'Antenna pattern in 3D',
     chirp: 'Chirps and compression',
   }),
@@ -31,7 +29,6 @@ export const labs = {
     tracking: 'Tracking a drifting buoy',
     weather: 'Weather radar sweep',
     imaging: 'Synthetic aperture',
-    iq: 'I/Q and the rotating phasor',
   }),
   ...labGroup(() => import('./special.jsx'), 'specialLabs', {
     fmcw: 'FMCW beat frequency',
@@ -78,5 +75,11 @@ export const labs = {
     'waves-polarization-farfield': ['PolarizationLab', 'Turn the receiving antenna'],
     'multipath-terrain-weather': ['TwoPathLab', 'Two paths that help or oppose'],
     propagation: ['PropagationLab', 'A beam over the curved Earth'],
+  }),
+  ...foundationLabs(() => import('./foundations/SignalsLabs.jsx'), {
+    'decibels-model-ledgers': ['NoiseSumLab', 'Add two noise powers'],
+    range: ['RangeLab', 'Range and received power'],
+    iq: ['IqLab', 'I/Q and the turning point'],
+    doppler: ['DopplerLab', 'Speed from pulse to pulse'],
   }),
 };

@@ -122,26 +122,42 @@ const foundations = [
     title: 'Decibels, power budgets & model ledgers',
     summary: 'Use watts to add independent noise powers and decibels to track power ratios. Check both what the program calculates and how well the model represents the world.',
     lab: 'decibels-model-ledgers',
+    intuition: 'Earthquake scales and sound levels turn enormous ranges into small numbers. One step up means many times more. The decibel does this for radar power.',
+    figureAfter: 'Power ratios versus amplitude ratios',
+    conceptFigures: {
+      'Absolute references and linear noise addition': 'add-noise-powers',
+      'Verification versus physical validation': 'verify-or-validate',
+      'Bias, RMSE, and random-seed discipline': 'bias-and-spread',
+    },
+    labPrompt: 'Both sources start at −95 dBm. Check that together they give about −92 dBm. Then lower Second source to −105 dBm and see how little it still adds.',
     concepts: [
       {
         title: 'Power ratios versus amplitude ratios',
-        text: 'Radar link budgets span more than fifteen orders of magnitude, from kilowatts on transmit to femtowatts on receive. Converting power ratios via \\(G_{\\mathrm{dB}} = 10 \\log _{10} (\\frac{P _{2}}{P _{1}})\\) turns cascaded multiplications into simple additions and subtractions: \\(+ 3\\,\\mathrm{dB} \\approx 2\\)× power, \\(+ 6\\,\\mathrm{dB} \\approx 4\\)× power, and \\(+ 10\\,\\mathrm{dB} = 10\\)× power. The \\(20 \\log _{10} (\\frac{V _{2}}{V _{1}})\\) rule applies to voltage or field magnitudes only across equal impedances.' +
-          "\n\nA factor of ten in power is +10 dB. Under equal impedance that same change is a voltage ratio of about 3.16, which also gives +10 dB using the amplitude formula. If the impedances differ, compute each power before comparing. A receiver sees both voltage and load conditions.",
+        text: 'A radar may send kilowatts and receive less than a million-millionth of a watt. Decibels keep such numbers manageable. For two powers, \\(G_{\\mathrm{dB}} = 10 \\log _{10} (\\frac{P _{2}}{P _{1}})\\).' +
+          '\n\nA few values are worth remembering. A gain of +3 dB is about twice the power, +6 dB is about four times and +10 dB is exactly ten times. A minus sign turns them round, so −3 dB is about half. Factors that multiply along a chain become numbers that you add.' +
+          '\n\nSome instruments measure voltage or field strength. Power goes with the square of the voltage, so the rule becomes \\(20 \\log _{10} (\\frac{V _{2}}{V _{1}})\\). A voltage ratio of 3.16 is a power ratio of 10, and both rules give +10 dB.' +
+          '\n\nThe voltage rule holds only if both voltages act on the same impedance. Impedance is the ratio of voltage to current that a circuit presents. If it differs, work out each power first.',
       },
       {
         title: 'Absolute references and linear noise addition',
-        text: 'Plain dB is a dimensionless relative ratio, whereas dBm references \\(1\\,\\mathrm{mW} (P_{\\mathrm{dBm}} = 10 \\log _{10} (\\frac{P}{1\\,\\mathrm{mW}}))\\) and dBW references \\(1\\,\\mathrm{W} (0\\,\\mathrm{dBW} = + 30\\,\\mathrm{dBm})\\). Because logarithms turn products into sums—not sums into sums—you can add gain in dB to a power in dBm, but you must convert independent noise or signal sources to linear milliwatts before adding them together.' +
-          "\n\nTwo independent sources each at −90 dBm combine to about −87 dBm. You are doubling a power, so the total moves 3 dB above either input. Adding the numerical labels to obtain −180 dBm would imply a result much weaker than either source. The same distinction matters when combining interference and noise.",
+        text: 'A plain decibel value is only a ratio. To state an actual power, name the reference. In dBm the reference is one milliwatt: \\(P_{\\mathrm{dBm}} = 10 \\log _{10} (\\frac{P}{1\\,\\mathrm{mW}})\\). In dBW it is one watt, and \\(0\\,\\mathrm{dBW} = + 30\\,\\mathrm{dBm}\\).' +
+          '\n\nYou can add a gain in dB to a level in dBm, because that multiplies the power. An amplifier of 20 dB lifts −90 dBm to −70 dBm.' +
+          '\n\nTwo separate sources of noise are different. Their powers add, so change both levels to milliwatts, add them and change the sum back. Two sources of −90 dBm give −87 dBm, which is twice the power. Adding the labels to get −180 dBm would mean almost no power at all.' +
+          '\n\nOne more term appears in the practice questions. The gain of an antenna is often stated in dBi, compared with an ideal source that sends equally in all directions. Transmit power plus antenna gain, less any losses, is the equivalent isotropically radiated power, or EIRP.',
       },
       {
         title: 'Verification versus physical validation',
-        text: 'An auditable engineering notebook states every assumption (free-space vs. attenuated path, point vs. fluctuating scatterer, slant vs. ground range) before computing numbers. Code verification asks whether software solves the chosen equations correctly—tested with zero-noise fixtures and limiting invariants—whereas validation asks whether those equations match calibrated real-world measurements.' +
-          "\n\nA simulation can pass an exact range-delay unit test and still underestimate sea clutter. Verification found no error in the implementation of the chosen equation. Validation asks whether its assumptions and predictions agree with measured data over the declared operating conditions. Keep both records so a clean unit test is never mistaken for field evidence.",
+        text: 'Keep a written list of what a calculation assumes. It might treat space as empty, the reflector as a point or the range as slant range. The list, or model ledger, shows what the result depends on.' +
+          '\n\nVerification asks whether the program solves its equations correctly. Test it with cases whose answer you know, such as an echo without noise.' +
+          '\n\nValidation asks whether the equations describe the real world. Compare the result with careful measurements. A program can turn delay into range perfectly and still predict far too little echo from a rough sea.' +
+          '\n\nKeep the two records apart. Passing a software test is not evidence from the field.',
       },
       {
         title: 'Bias, RMSE, and random-seed discipline',
-        text: 'Estimator bias is the mean signed error \\(E [\\hat{r} - r_{\\mathrm{true}}]\\), whereas root-mean-square error \\(\\mathrm{RMSE} = \\sqrt{E [(\\hat{r} - r_{\\mathrm{true}}) ^{2}]}\\) combines systematic bias and random spread. Pinning a fixed random seed makes unit regressions deterministic, while characterizing statistical uncertainty requires independent trial ensembles and explicit confidence bounds.' +
-          "\n\nIf every measurement is 4 m high, the bias is +4 m and the RMSE is 4 m with zero scatter. If the errors alternate between +4 and −4 m, the bias disappears but RMSE stays 4 m. Paired noise seeds make an option comparison less noisy, while independent seeds are still needed to characterize spread.",
+        text: 'Repeat a measurement many times and two kinds of error appear. The bias is the average error, \\(E [\\hat{r} - r_{\\mathrm{true}}]\\). Here \\(\\hat{r}\\) is the estimated range, \\(r_{\\mathrm{true}}\\) is the true range and \\(E\\) means the average. The other kind is the scatter around that average, called the standard deviation.' +
+          '\n\nThe root-mean-square error combines both: \\(\\mathrm{RMSE} = \\sqrt{E [(\\hat{r} - r_{\\mathrm{true}}) ^{2}]}\\). Its square is the square of the bias plus the square of the standard deviation.' +
+          '\n\nIf every reading is 4 m too high, the bias is +4 m and the RMSE is 4 m, although nothing scatters. If the errors switch between +4 m and −4 m, the bias is zero but the RMSE is still 4 m.' +
+          '\n\nSimulated noise comes from a list of random numbers that starts from a seed. The same seed gives the same list, which makes a test repeatable and a comparison of two designs fairer. To learn how much results vary, run many trials with different seeds.',
       },
     ],
     questions: [
@@ -196,21 +212,32 @@ const foundations = [
     relevance: 'Optional refreshers: [phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase), [sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing), and [the DFT and its fast algorithm](#course/digital-signal-processing/dft-and-fft).',
     lab: 'iq',
     knowledgeCheck: signalReadiness,
+    figureAfter: 'Observation window versus FFT zero-padding',
+    conceptFigures: {
+      'Why coherent radar retains I + jQ': 'iq-trace',
+      'Nyquist bounds and spectral aliasing': 'same-samples',
+    },
+    labPrompt: 'The point turns at +250 Hz, a quarter turn each millisecond. Step through the four samples. Then set Rotation frequency to −250 Hz and see which way it turns. Last, set it to +700 Hz and read where the peak appears.',
     concepts: [
       {
         title: 'Why coherent radar retains I + jQ',
-        text: 'Call the horizontal reading I (in-phase) and the vertical reading Q (quadrature). Quadrature means the two references are one quarter turn apart. For three equal time steps, readings (1, 0), (0, 1), and (−1, 0) show a point turning counterclockwise through 0°, 90°, and 180°. Each magnitude is 1. Keeping only that magnitude would conceal the motion.' +
-          "\n\nA receiver obtains I and Q by comparing the echo with two versions of an internal reference wave, a cosine and a sine. This comparison, called mixing, shifts the rapid carrier to a slower signal that is easier to sample. The pair at sample n is written $z[n] = I[n] + jQ[n]$. Its magnitude gives the envelope and its angle gives phase relative to the reference. The sign of phase rotation depends on the receiver convention.",
+        text: 'Call the horizontal reading I (in-phase) and the vertical reading Q (quadrature). Quadrature means the two references are one quarter turn apart. For three equal time steps, readings (1, 0), (0, 1), and (−1, 0) show a point turning counterclockwise through 0°, 90°, and 180°. The length of the arrow is 1 each time. Keeping only that length would hide the motion.' +
+          '\n\nA receiver obtains I and Q by comparing the echo with two versions of an internal reference wave, a cosine and a sine. This comparison, called mixing, replaces the very fast radio wave with a slower signal that is easier to sample. The pair at sample n is written $z[n] = I[n] + jQ[n]$. The letter $j$ marks the part that is measured on the vertical axis. Mathematicians call such a pair a complex number.' +
+          '\n\nIts magnitude, the length of the arrow, gives the strength of the echo and its angle gives phase relative to the reference. The sign of phase rotation depends on the receiver convention.',
       },
       {
         title: 'Nyquist bounds and spectral aliasing',
-        text: 'Discrete-time sampling repeats a continuous spectrum at integer multiples of the sample rate $f_{s}$. For a real-valued channel, tones above $f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}$ fold back into $[0 , \\frac{f_{s}}{2}]$; for calibrated complex I/Q baseband, signed frequencies span $(\\frac{- f_{s}}{2} , \\frac{+ f_{s}}{2})$. Analog anti-alias filtering must precede digitization because aliased energy cannot be separated once sampled.' +
-          "\n\nSampling makes frequencies separated by an integer multiple of the sampling rate indistinguishable. For example, at 1 kHz sampling, a complex tone at +700 Hz has the same samples as one at −300 Hz. An analog anti-alias filter excludes unwanted content before it becomes indistinguishable in the digitizer.",
+        text: 'A digitizer looks at the signal only at certain moments. If the point turns too far between two moments, its true rotation is lost. This is called aliasing.' +
+          '\n\nTake samples at a rate $f_{s}$. With I and Q together, rotations between $-\\frac{f_{s}}{2}$ and $+\\frac{f_{s}}{2}$ can be told apart. With only one reading, such as I alone, the sign is lost and frequencies above the Nyquist limit $f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}$ fold back below it.' +
+          '\n\nRotations that differ by a whole number of turns per sample look the same. At 1,000 samples each second, a tone at +700 Hz has the same samples as one at −300 Hz.' +
+          '\n\nNo processing can undo this afterwards. An analogue filter must remove unwanted frequencies before the digitizer. Such a filter is called an anti-alias filter.',
       },
       {
         title: 'Observation window versus FFT zero-padding',
-        text: 'The sampled trace has time on the horizontal axis. A frequency plot has rotation rates on that axis instead. To build it, compare the samples against candidate rotations and plot how well each candidate matches. The discrete Fourier transform (DFT) does these comparisons. The FFT is a fast algorithm for computing the same result. A bin is one frequency at which the comparison is evaluated.' +
-          "\n\nA short observation gives similar scores to rotations that stay almost aligned for the whole record. Longer observations can tell them apart. For a rectangular window, the characteristic resolving scale is about $1/T$, where $T$ is the observation duration in seconds. Adding zeros gives a denser frequency grid on the plot but leaves the observed trace, and its physical resolving scale, unchanged.",
+        text: 'The sampled trace has time on the horizontal axis. A frequency plot has rotation rates on that axis instead. To build it, compare the samples against candidate rotations and plot how well each candidate matches.' +
+          '\n\nThe discrete Fourier transform (DFT) does these comparisons. The FFT is a fast algorithm for computing the same result. A bin is one frequency at which the comparison is evaluated.' +
+          '\n\nA short observation gives similar scores to rotations that stay almost aligned for the whole record. Longer observations can tell them apart. If all samples count equally, the smallest difference in frequency that can be resolved is about $1/T$, where $T$ is the observation duration in seconds. ' +
+          '\n\nAdding zeros to the end of the record, called zero-padding, gives a denser frequency grid on the plot but leaves the observed trace, and its physical resolving scale, unchanged.',
       },
     ],
     examples: [
@@ -328,27 +355,41 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Monostatic radar equation & sensitivity',
     summary: 'Follow how energy spreads on the way out and on the way back. Use that picture to explain why a large increase in transmit power gives a much smaller increase in range.',
     lab: 'range',
+    intuition: 'Shine a torch at a road sign. The light spreads on the way there, and the light from the sign spreads again on the way back. A sign twice as far away therefore looks much more than twice as faint.',
+    figureAfter: 'Two-way spreading and the R⁻⁴ law',
+    conceptFigures: {
+      'Thermal noise and signal-to-noise ratio': 'noise-floor',
+      'Fourth-root maximum range scaling': 'fourth-root-range',
+      'Fixed gain versus fixed physical aperture': 'gain-or-area',
+    },
+    labPrompt: 'At 20 km the small buoy is just detected with 10 kW. Move Range to 40 km and note how far the echo falls. Then raise Transmit power to 160 kW and see how far the farthest range moves.',
     concepts: [
       {
         title: 'Two-way spreading and the R⁻⁴ law',
-        text: 'An outgoing radio wave spreads over a larger area as it travels. At the reflector, only some of the arriving energy scatters back toward the receiver. That returning wave spreads on the way back too. Antenna gain describes how strongly the antenna favours a direction. Radar cross section describes how strong an echo the reflector sends back in the chosen geometry, expressed as an equivalent area.' +
-          '\n\nA transmitter of power \\(P_{t}\\) and linear antenna gain \\(G_{t}\\) illuminates a far-field reflector at distance R with incident flux \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\). A reflector of radar cross section σ scatters an equivalent isotropic flux \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\) back toward the radar, where an effective aperture \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\) captures \\(P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\), with linear system losses \\(L \\ge 1\\).' +
-          "\n\nRead the equation as a chain: radiate power, spread it on the outward leg, scatter a fraction back, spread again, then collect it at the receiver. For an isolated reflector, doubling range makes both spreading factors four times worse, yielding 1/16 of the received power, about −12 dB. A beam-filling distributed scene follows a different model.",
+        text: 'The outgoing wave spreads over a larger area as it travels. The reflector sends a little of the power back, and that returning wave spreads again. Antenna gain describes how strongly the antenna favours a direction. Radar cross section, or RCS, describes how strong an echo the reflector sends back. It is written \\(\\sigma\\) and given as an area.' +
+          '\n\nFollow the power in steps. A transmitter of power \\(P_{t}\\) and an antenna of gain \\(G_{t}\\) give each square metre at distance \\(R\\) the power \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\).' +
+          '\n\nThe reflector scatters this power, and at the radar each square metre receives \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\). The antenna collects it over an effective area \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\), where \\(G_r\\) is its gain on receive.' +
+          '\n\nPut together, the received power is \\[P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\] The number \\(L\\), which is at least 1, stands for all the losses. The gains here are plain ratios and not decibels.' +
+          '\n\nRange appears to the fourth power. Twice the distance makes each spreading step four times weaker, so the echo falls to 1/16, about −12 dB. This holds for one small reflector. Rain fills the whole beam and follows a different rule.',
       },
       {
         title: 'Thermal noise and signal-to-noise ratio',
-        text: 'Echo detectability depends on signal-to-noise ratio rather than received watts alone. Available receiver noise power is \\(P_{n} = k T_{\\mathrm{sys}} B\\) (or \\(k T _{0} B F\\) using Boltzmann constant \\(k \\approx 1.38 \\times 10 ^{-23} \\,\\mathrm{J/K}\\), reference \\(T _{0} = 290\\,\\mathrm{K}\\), noise bandwidth B, and linear noise factor F), giving single-pulse \\(\\mathrm{SNR} = \\frac{P_{r}}{k T_{\\mathrm{sys}} B}\\) under stated matched assumptions.' +
-          "\n\nThermal noise is the input-equivalent noise power over the effective noise bandwidth. Doubling that bandwidth at the same system temperature doubles the integrated thermal noise. Compare signal and noise at the same processing stage. Post-filter SNR can differ from receiver-input SNR because the filter correlates the waveform while limiting accepted noise.",
+        text: 'Every receiver has noise, a small random signal caused partly by the warmth of its own parts. An echo is useful only if it stands out from this noise.' +
+          '\n\nThe noise power is \\(P_{n} = k T_{\\mathrm{sys}} B\\). Here \\(k \\approx 1.38 \\times 10 ^{-23} \\,\\mathrm{J/K}\\) is the Boltzmann constant, \\(T_{\\mathrm{sys}}\\) is the noise temperature of the system in kelvins and \\(B\\) is the bandwidth, the range of frequencies the receiver lets through. The same power can be written \\(k T _{0} B F\\), with \\(T _{0} = 290\\,\\mathrm{K}\\) and a noise factor \\(F\\) that says how much noise the receiver adds.' +
+          '\n\nThe signal-to-noise ratio, or SNR, compares the two: \\(\\mathrm{SNR} = \\frac{P_{r}}{k T_{\\mathrm{sys}} B}\\). Twice the bandwidth lets in twice the noise.' +
+          '\n\nCompare signal and noise at the same point in the receiver. A good filter keeps the echo and removes noise, so the SNR after the filter can be higher than before it.',
       },
       {
         title: 'Fourth-root maximum range scaling',
-        text: 'Solving the idealized free-space point-target equation for single-pulse maximum range at a required minimum \\(\\mathrm{SNR}_{\\min}\\) yields \\(R_{\\mathrm{max}} = \\left(\\frac{P_t G_t G_r \\lambda^2 \\sigma}{(4\\pi)^3 L k T_{\\mathrm{sys}} B \\cdot \\mathrm{SNR}_{\\mathrm{min}}}\\right)^{1/4}\\). Doubling target distance cuts echo power by \\(2 ^{4} = 16 (- 12.04\\,\\mathrm{dB})\\), so doubling transmit power (+3 dB) extends ideal thermal-limited range by only \\(2 ^{\\frac{1}{4}} - 1 \\approx 18.9 \\%\\); reaching twice the range takes 16× the power.' +
-          "\n\nTo double range with all else fixed you need sixteen times the power or an equivalent gain in the numerator. This is why antenna placement, unwanted losses, or clutter control can be better investments than asking for more transmitter power. The relation predicts sensitivity-limited range only, so still check visibility and geometry.",
+        text: 'Suppose a detection needs at least \\(\\mathrm{SNR}_{\\min}\\). The greatest range for one pulse then follows from the same equation: \\[R_{\\mathrm{max}} = \\left(\\frac{P_t G_t G_r \\lambda^2 \\sigma}{(4\\pi)^3 L k T_{\\mathrm{sys}} B \\cdot \\mathrm{SNR}_{\\mathrm{min}}}\\right)^{1/4}\\]' +
+          '\n\nThe power 1/4 matters most. Twice the transmit power multiplies the range by \\(2^{1/4} \\approx 1.19\\), a gain of 19 %. Twice the range needs 16 times the power, or 12 dB.' +
+          '\n\nA better antenna site, lower losses or less clutter can therefore do more than a larger transmitter. The equation only covers sensitivity. Check separately that the reflector is in view.',
       },
       {
         title: 'Fixed gain versus fixed physical aperture',
-        text: 'Seeing \\(\\lambda ^{2}\\) in the numerator of \\(P_{r}\\) tempts analysts to assume longer wavelengths always boost received power. That holds only when \\(G_{t}\\) and \\(G_{r}\\) are held constant by scaling dish size with \\(\\lambda\\). If effective aperture area \\(A_{e}\\) is fixed instead, \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\) makes \\(G_{t} G_{r} \\lambda ^{2} \\propto \\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), favoring shorter wavelengths until atmospheric loss or clutter intervenes.' +
-          "\n\nGain and effective aperture are linked by wavelength. Holding gain fixed while changing wavelength changes effective aperture. Holding physical dish area and efficiency fixed produces a different result because gain rises as wavelength decreases. Write which hardware is held constant before interpreting any frequency trade.",
+        text: 'The factor \\(\\lambda ^{2}\\) seems to say that a longer wave always gives a stronger echo. That is true only if the gains stay the same, and then a longer wave needs a larger antenna.' +
+          '\n\nNow keep the antenna the same size. Its gain is \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\), so a shorter wave gives more gain. The product \\(G_{t} G_{r} \\lambda ^{2}\\) then goes as \\(\\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), and the shorter wave wins. Losses in rain and clutter limit this advantage.' +
+          '\n\nBefore comparing two frequencies, write down what you keep the same: the gain or the size of the antenna.',
       },
     ],
     questions: [
@@ -377,21 +418,33 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Radial Doppler & the PRF ambiguity tradeoff',
     summary: 'Relate motion towards or away from a radar to the change in echo frequency. See why changing how often it sends pulses trades certainty about distance for certainty about speed.',
     lab: 'doppler',
+    intuition: 'A siren sounds higher as an ambulance comes toward you and lower as it drives away. When it passes straight across in front of you, its pitch is in between. Radar echoes change in the same way.',
+    figureAfter: 'Line-of-sight radial velocity projection',
+    conceptFigures: {
+      'Modulation bandwidth versus pulse timing': 'two-clocks',
+      'The coupled range–Doppler PRF dilemma': 'prf-trade',
+    },
+    labPrompt: 'The boat closes at 20 m/s and the radar reports it correctly. Turn Direction to 90° and watch the Doppler shift disappear. Return it to 0° and raise Speed to 40 m/s. The report folds. Then raise the pulse repetition frequency until it is right again.',
     concepts: [
       {
         title: 'Line-of-sight radial velocity projection',
-        text: 'When a reflector moves with 3D velocity \\(\\vec v\\) relative to a monostatic radar at carrier wavelength \\(\\lambda = \\frac{c}{f_{c}}\\), each meter of radial travel shortens or lengthens the two-way path by 2 m, producing a Doppler shift \\(\\lvert f_D \\rvert = \\frac{2\\lvert v_r \\rvert}{\\lambda}\\) where \\(v_{r} = \\vec{v} \\cdot \\hat{r}\\). Motion perpendicular to the beam (such as an aircraft flying a circular arc centered on the radar) yields \\(v_{r} = 0\\) and zero instantaneous Doppler.' +
-          "\n\nA car driving across the radar view may have a large road speed and almost no instantaneous Doppler as it passes the perpendicular point. The measured speed is the projection along the line to the radar. Recovering road speed needs an angle, motion model, or another measurement.",
+        text: 'When a reflector comes 1 m closer, the wave travels 2 m less, out and back. The phase of each echo is then a little different from the one before. This steady change of phase is a shift in frequency, called the Doppler shift.' +
+          '\n\nThe size of the shift is \\(\\lvert f_D \\rvert = \\frac{2\\lvert v_r \\rvert}{\\lambda}\\). Here \\(\\lambda = \\frac{c}{f_{c}}\\) is the wavelength and \\(v_r\\) is the radial velocity, the part of the motion along the line to the radar.' +
+          '\n\nThis course counts motion toward the radar as positive, so a closing reflector gives a positive shift. In vector form \\(v_{r} = \\vec{v} \\cdot \\hat{r}\\), where \\(\\vec v\\) is the velocity and \\(\\hat r\\) is a pointer of length 1 from the reflector toward the radar. Other books point \\(\\hat r\\) the other way, so always check the sign rule.' +
+          '\n\nA car crossing in front of the radar can be fast and still give no Doppler shift at the moment it passes. To find its road speed you need an angle or another measurement.',
       },
       {
         title: 'Modulation bandwidth versus pulse timing',
-        text: 'Fine range separability is governed by effective waveform bandwidth \\(\\Delta R \\approx \\frac{c}{2 B}\\) after matched filtering. A matched filter compares the received data with a copy of the sent waveform to find where it fits. Pulse repetition frequency (PRF) governs how often slow-time phase is sampled. Separating bandwidth from PRF prevents confusing range resolution (meters between adjacent scatterers) with unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).' +
-          "\n\nUse the right clock for the right measurement. Samples inside the pulse represent delay and are constrained by waveform bandwidth and receiver sampling. Samples across repeated pulses represent phase evolution and are constrained by the PRF. Making one stream faster does not automatically increase the other stream’s unambiguous span.",
+        text: 'A pulsed radar takes samples on two time scales. Samples taken quickly after each pulse tell you about distance. The same range, sampled once per pulse, tells you about motion. These are often called fast time and slow time.' +
+          '\n\nHow finely the radar separates distances depends on the bandwidth \\(B\\) of the pulse, the range of frequencies it contains: \\(\\Delta R \\approx \\frac{c}{2 B}\\). A matched filter, which slides a copy of the sent pulse along the echo to find where it fits, reaches this limit.' +
+          '\n\nThe pulse repetition frequency, or PRF, sets how often the slow samples are taken. It also sets the unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\). Do not confuse this with \\(\\Delta R\\). One is the farthest range without confusion and the other is the smallest separation.',
       },
       {
         title: 'The coupled range–Doppler PRF dilemma',
-        text: 'Sampling slow-time phase once per pulse restricts unaliased Doppler to \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2)\\), bounding unambiguous radial speed to \\(v_N = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\) in magnitude. The positive and negative Nyquist endpoints generate the same sampled phase sequence. Multiplying both limits reveals the monostatic product \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\): raising PRF widens velocity coverage for fast storm winds but shrinks \\(R_{u}\\), motivating dual-PRF or staggered-PRT schemes in operational weather radars.' +
-          "\n\nAt a fixed wavelength, doubling PRF doubles the unambiguous speed magnitude but halves unambiguous range. A second PRF offers another folded observation whose consistent candidate may resolve the ambiguity. The two estimates still need to correspond to the same scene and enough time stability for the comparison.",
+        text: 'The radar sees the phase once per pulse. It can only follow a change of less than half a turn between pulses, so Doppler shifts must lie within \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2)\\).' +
+          '\n\nIn speed, the limit is \\(v_N = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\). A faster reflector is reported at a wrong speed inside the limits. This is velocity folding, the same effect as aliasing.' +
+          '\n\nA higher PRF raises the speed limit but shortens the unambiguous range. The product stays the same: \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\), where \\(v_{\\mathrm{max}}\\) is the same limit as \\(v_N\\).' +
+          '\n\nWeather radars often use two PRFs in turn. Each one folds differently, and only the true speed fits both. This works only if the scene changes little between the two measurements.',
       },
     ],
     questions: [
