@@ -76,7 +76,7 @@ export function ExchangeLab() {
       <Drawing maxWidth={620} height={284} label={`${Math.round(clock.time)} ms: the kiosk is ${frame.caller.toLowerCase()}. ${frame.holds ? 'One hold is saved.' : 'No hold is saved.'}`}>
         {width => <>
           <Lanes x={62} w={width - 76} y={40} gap={66} foot={26} lanes={[{ name: 'Kiosk' }, { name: 'Service' }]} domain={[0, 165]} ticks={[0, 40, 80, 120, 160]} unit="milliseconds"
-            now={clock.time} ghost cursor messages={messages} marks={[{ at: deadline, label: 'deadline', lanes: [0, 0] }]}
+            now={clock.time} ghost cursor messages={messages} marks={[{ at: deadline, label: 'deadline', lanes: [0, 0], anchor: deadline > 135 ? 'end' : 'middle' }]}
             events={scenario === 'request' ? [] : [{ lane: 1, at: 40, tone: tone.stored, label: 'saved', below: true }]} />
           <Screen x={14} y={212} w={width / 2 - 26} h={50} lines={shown} tone={{ Waiting: tone.limit, Unknown: tone.fault, Confirmed: tone.reply }[frame.caller]} />
           <Page x={width / 2 + 12} y={212} w={width / 2 - 26} h={56} tone={tone.stored} strong={frame.holds > 0} dash={frame.holds ? undefined : '4 3'} title="Saved record" lines={[frame.holds ? 'copy 7: held' : 'copy 7: free']} />

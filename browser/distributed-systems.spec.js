@@ -87,7 +87,7 @@ test('replica and ownership labs reach the results named in their prompts', asyn
 test('workflow and load labs reach the results named in their prompts', async ({ page }) => {
   test.slow();
   let lab = await openLab(page, course, 'atomic-commit');
-  await steps(lab, 'Next step', 3);
+  await steps(lab, 'Next step', 2);
   await expect(labMetric(lab, 'West')).toHaveText('saved');
   await lab.getByRole('combobox', { name: 'West' }).selectOption('gives up');
   await steps(lab, 'Next step', 5);
