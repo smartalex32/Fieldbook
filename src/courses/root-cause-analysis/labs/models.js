@@ -61,29 +61,29 @@ export function reportReplay(samples, stationAware) {
 
 export const replaySteps = [
   {
-    title: 'Combined build', id: 'RUN-4', parser: 'P4', key: 'K1',
+    title: 'both changes', id: 'RUN-4', parser: 'P4', key: 'K1',
     prediction: 'The altered parser and the shared cache key can each predict B = 23 in this sequence.',
     finding: 'The discrepancy reproduces. The lookup trace shows B receives a payload filled by A.',
   },
   {
-    title: 'Source inventory', id: 'C14',
+    title: 'the samples', id: 'C14',
     prediction: 'The missing-source account predicts that an accepted B input is absent.',
-    finding: 'Both required inputs are present in the retained fixture. The missing-source prediction is contradicted for this run.',
+    finding: 'Both required inputs are present in the saved samples. The missing-source prediction is contradicted for this run.',
   },
   {
-    title: 'Prior build', id: 'RUN-3', parser: 'P3', key: 'K2',
+    title: 'old build', id: 'RUN-3', parser: 'P3', key: 'K2',
     prediction: 'The prior parser and station-aware key are expected to preserve each accepted station value.',
     finding: 'Each input yields its expected reading. Use this run, with the same inputs, as the parser-only control.',
   },
   {
-    title: 'Parser-only build', id: 'RUN-P', parser: 'P4', key: 'K2',
+    title: 'new parser only', id: 'RUN-P', parser: 'P4', key: 'K2',
     prediction: 'The parser-only account predicts B = 23 with the changed parser and the previous station-aware key.',
-    finding: 'The parser-only build preserves both readings. The parser-only prediction is contradicted in the fixture.',
+    finding: 'The parser-only build preserves both readings. The parser-only prediction is contradicted for these samples.',
   },
   {
-    title: 'Restore station-aware key', id: 'RUN-K', parser: 'P4', key: 'K2',
+    title: 'key repaired', id: 'RUN-K', parser: 'P4', key: 'K2',
     prediction: 'Reinstating station identity in the key while holding parser and inputs fixed predicts distinct payloads.',
-    finding: 'Both expected values return. Together with the original hit trace, the replay supports cross-station cache reuse.',
+    finding: 'Both expected values return. RUN-K has the same settings as RUN-P. Against RUN-3 only the parser differs, and against RUN-4 only the key differs. Together with the original hit trace, the replay supports cross-station cache reuse.',
   },
 ];
 
@@ -114,4 +114,24 @@ export function effectiveness(sample, ceiling, required = 1200) {
   if (sample.runs < required) reasons.push('Observation window has too few eligible runs');
   if (failureRate(sample) > ceiling) reasons.push('Observed failure rate exceeds the ceiling');
   return { rate: failureRate(sample), reasons, passes: reasons.length === 0 };
+}
+
+export const requestGroups = { old: { fast: 40, slow: 80 }, new: { fast: 44, slow: 84 } };
+
+/** Mean latency in milliseconds when `slowShare` of the requests are in the slow group. */
+export function mixedMean({ fast, slow }, slowShare) {
+  return (1 - slowShare) * fast + slowShare * slow;
+}
+
+/** Queue length each minute. A worker that is allowed finishes `perWorker` jobs a minute, and never more than are waiting. */
+export function queueRun({ start = 5, arrivals = 4, workers = 0, perWorker = 2, minutes = 10 }) {
+  const lengths = [start];
+  let completed = 0;
+  for (let minute = 0; minute < minutes; minute++) {
+    const waiting = lengths.at(-1) + arrivals;
+    const done = Math.min(waiting, workers * perWorker);
+    completed += done;
+    lengths.push(waiting - done);
+  }
+  return { lengths, arrived: arrivals * minutes, completed, ending: lengths.at(-1) };
 }

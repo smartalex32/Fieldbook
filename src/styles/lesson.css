@@ -346,7 +346,7 @@
   text-underline-offset: 2px;
 }
 
-.lesson-markdown code {
+:is(.lesson-markdown code, .lesson-code) {
   background: var(--surface-muted);
   border-radius: 4px;
   padding: 2px 4px;

@@ -64,10 +64,10 @@ Three groups and four units. Reading and practice total 185 minutes, with 35 min
 
 | Lesson | Ideas in teaching order | Preparation | Visual |
 | --- | --- | --- | --- |
-| `frame-a-risk-decision` · What might change the decision? (7 min, introduction) | Required service, boundary, event and consequence, variability and lack of knowledge, decision ownership | Entry arithmetic and graphs | Scenario chain |
-| `identify-and-record-risks` · Identify and record risks (12 min) | Map interfaces, walk operating states, write condition–event–consequence, assign evidence and a trigger | `frame-a-risk-decision` | Register as text table |
-| `likelihood-consequence-and-calibration` · Estimate likelihood and consequence (14 min) | Comparable shifts, rates versus probabilities, consequence measures, verify past forecasts with counts | `identify-and-record-risks` | Calibration table |
-| `ordinal-risk-matrices` · What a risk matrix can tell you (12 min) | Ordered bins, boundary effects, reversal under recoding, screening and escalation | `likelihood-consequence-and-calibration` | Counterexample table |
+| `frame-a-risk-decision` · What might change the decision? (7 min, introduction) | Required service, boundary, event and consequence, variability and lack of knowledge, decision ownership | Entry arithmetic and graphs | 3 figures |
+| `identify-and-record-risks` · Identify and record risks (12 min) | Map interfaces, walk operating states, write condition–event–consequence, assign evidence and a trigger | `frame-a-risk-decision` | 3 figures |
+| `likelihood-consequence-and-calibration` · Estimate likelihood and consequence (14 min) | Comparable shifts, rates versus probabilities, consequence measures, verify past forecasts with counts | `identify-and-record-risks` | 3 figures |
+| `ordinal-risk-matrices` · What a risk matrix can tell you (12 min) | Ordered bins, boundary effects, reversal under recoding, screening and escalation | `likelihood-consequence-and-calibration` | 3 figures, Alder risk matrix check |
 
 The unit assessment covers decision scope, evidence quality and ordinal classification.
 
@@ -75,10 +75,10 @@ The unit assessment covers decision scope, evidence quality and ordinal classifi
 
 | Lesson | Ideas in teaching order | Preparation | Visual |
 | --- | --- | --- | --- |
-| `structure-a-decision` · What can the team choose? (7 min, introduction) | Decisions, chance, terminal consequences, fixed versus contingent actions | `frame-a-risk-decision` | Decision order diagram |
-| `conditional-probability-and-dependence` · Which probability applies here? (10 min, bridge) | Conditional reference sets, joint path, marginal total, independence, shared condition | `structure-a-decision`, `likelihood-consequence-and-calibration` | Frequency ledger |
-| `expected-value-and-tail-risk` · Compare average loss and tail risk (14 min) | Expected loss, comparable units, downside threshold, risk tolerance | `structure-a-decision`, `conditional-probability-and-dependence` | Outcome table |
-| `decision-tree-rollback` · Roll back a decision tree (19 min) | Leaf values and probabilities, expectation at chance nodes, minima at decisions, value of information | `conditional-probability-and-dependence`, `expected-value-and-tail-risk` | Interactive tree with leaf ledger |
+| `structure-a-decision` · What can the team choose? (7 min, introduction) | Decisions, chance, terminal consequences, fixed versus contingent actions | `frame-a-risk-decision` | 3 figures |
+| `conditional-probability-and-dependence` · Which probability applies here? (10 min, bridge) | Conditional reference sets, joint path, marginal total, independence, shared condition | `structure-a-decision`, `likelihood-consequence-and-calibration` | 3 figures |
+| `expected-value-and-tail-risk` · Compare average loss and tail risk (14 min) | Expected loss, comparable units, downside threshold, risk tolerance | `structure-a-decision`, `conditional-probability-and-dependence` | 3 figures |
+| `decision-tree-rollback` · Roll back a decision tree (19 min) | Leaf values and probabilities, expectation at chance nodes, minima at decisions, value of information | `conditional-probability-and-dependence`, `expected-value-and-tail-risk` | 3 figures, Alder pre-shift inspection |
 
 The unit assessment covers conditional paths, loss criteria and adaptive policies. A fresh rollback case requires choosing from conditional expectations and including inspection effort.
 
@@ -86,8 +86,8 @@ The unit assessment covers conditional paths, loss criteria and adaptive policie
 
 | Lesson | Ideas in teaching order | Preparation | Visual |
 | --- | --- | --- | --- |
-| `prepare-a-sampling-model` · From assumptions to simulated outcomes (8 min, introduction) | Outcome distributions, uniform draws, quantiles, repeats versus model changes | `expected-value-and-tail-risk` | Interval diagram |
-| `monte-carlo-replay` · Simulate and check the loss distribution (17 min) | Seed and trial count, empirical counts and quantiles, exact witness, sampling variability versus missing evidence | `prepare-a-sampling-model` | Sampling plot and ledger |
+| `prepare-a-sampling-model` · From assumptions to simulated outcomes (8 min, introduction) | Outcome distributions, uniform draws, quantiles, repeats versus model changes | `expected-value-and-tail-risk` | 3 figures |
+| `monte-carlo-replay` · Simulate and check the loss distribution (17 min) | Seed and trial count, empirical counts and quantiles, exact witness, sampling variability versus missing evidence | `prepare-a-sampling-model` | 3 figures, Alder outage rehearsal |
 
 The unit assessment covers inverse lookup, tail interpretation and independent checks.
 
@@ -95,21 +95,27 @@ The unit assessment covers inverse lookup, tail interpretation and independent c
 
 | Lesson | Ideas in teaching order | Preparation | Visual |
 | --- | --- | --- | --- |
-| `prepare-mitigation-analysis` · Where can a mitigation act? (8 min, introduction) | Failure mode, continuous service, AND and OR, local loss lasting through the shift, hard gate and score | `identify-and-record-risks`, `conditional-probability-and-dependence` | None |
-| `fault-trees-and-common-causes` · Model shared and local failures (14 min) | Same-shift top event, minimal cut sets, separate shared supply loss and unrecoverable local paths | `prepare-mitigation-analysis`, `conditional-probability-and-dependence` | Fault tree |
-| `failure-modes-and-effects` · Trace a failure mode to its effects (12 min) | Function, mode, possible cause, local and system effects, detection and verification | `prepare-mitigation-analysis`, `fault-trees-and-common-causes` | FMEA table |
-| `weighted-trade-studies` · Compare options on common value scales (15 min) | Screen, raw measures and fixed anchors, swing weights, additive assumptions and double counting | `prepare-mitigation-analysis`, `expected-value-and-tail-risk` | Worked score example |
-| `mitigation-comparison-and-sensitivity` · Find what changes the mitigation choice (16 min) | Residual risk, point-estimate eligibility and acceptance across the range, weight sensitivity, owner and reopening trigger | `fault-trees-and-common-causes`, `failure-modes-and-effects`, `weighted-trade-studies`, `monte-carlo-replay` | Trade/risk lab and decision table |
+| `prepare-mitigation-analysis` · Where can a mitigation act? (8 min, introduction) | Failure mode, continuous service, AND and OR, local loss lasting through the shift, hard gate and score | `identify-and-record-risks`, `conditional-probability-and-dependence` | 3 figures |
+| `fault-trees-and-common-causes` · Model shared and local failures (14 min) | Same-shift top event, minimal cut sets, separate shared supply loss and unrecoverable local paths | `prepare-mitigation-analysis`, `conditional-probability-and-dependence` | 3 figures, Alder fault tree |
+| `failure-modes-and-effects` · Trace a failure mode to its effects (12 min) | Function, mode, possible cause, local and system effects, detection and verification | `prepare-mitigation-analysis`, `fault-trees-and-common-causes` | 4 figures |
+| `weighted-trade-studies` · Compare options on common value scales (15 min) | Screen, raw measures and fixed anchors, swing weights, additive assumptions and double counting | `prepare-mitigation-analysis`, `expected-value-and-tail-risk` | 3 figures |
+| `mitigation-comparison-and-sensitivity` · Find what changes the mitigation choice (16 min) | Residual risk, point-estimate eligibility and acceptance across the range, weight sensitivity, owner and reopening trigger | `fault-trees-and-common-causes`, `failure-modes-and-effects`, `weighted-trade-studies`, `monte-carlo-replay` | 3 figures, Alder pump mitigation review |
 
 The unit assessment covers the shared contributor, verification, eligibility and a weight switch. The capstone asks for a reproducible decision record for an altered test-loop configuration with point-estimate eligibility, a rollout decision under the range policy, an independent probability witness and a quantitative evidence trigger.
 
 ## Labs
 
+- **Alder risk matrix check** in `ordinal-risk-matrices`. Opens with scores of 3 for A and 4 for B while the estimates average 0.12 h and 0.04 h. Raising the code for high severity to 5 puts A first and leaves the estimates alone. Moving B to 9% and 9 h gives 0.81 h with the same score. Both risks are invented and have one possible loss.
 - **Alder pre-shift inspection** in `decision-tree-rollback`. Step from leaf losses through failure expectations, post-signal choices, integration over the signal and root choice. Vary high-load fraction and toggle the independence counterfactual while preserving marginal failure probabilities by design. Default witness at 30% high load is 25.0 labour h standard, 24.5 labour h reinforced, 23.4 labour h with inspection, and 32.5 labour h for inspection under the independence baseline. Inspection reveals load perfectly. The leaf ledger separates decisions from probabilities, includes rejected branches, and identifies paths reached by each policy.
 - **Alder outage rehearsal** in `monte-carlo-replay`. Deterministic bounded seed, nested trial count, adjustable severe-event probability, distribution chart and exact probability ledger. Independent default model has 0, 4 and 12 h losses with probabilities 75%, 20% and 5%, mean 1.4 h, P10–P90 of 0–4 h, and 5% above 8 h. Trials represent independent same-length operating windows with a fixed assumed input distribution.
+- **Alder fault tree** in `fault-trees-and-common-causes`. Opens at 2% shared, 10% and 10% local: 2.98% in all. Halving both pump chances gives 2.245%, and halving the feed instead gives 1.99%. At 0% shared the unrelated product equals the total. Repairs and other shared causes are left out.
 - **Alder pump mitigation review** in `mitigation-comparison-and-sensitivity`. Compare a baseline, better pumps and a split feed. Move residual-risk weight and the baseline shared probability. Show the score switch and separate hard 2.5% risk gate. At 2% shared interruption, better pumps yield 2.245% residual risk and split feed 1.495%. Fixed anchors and labour burdens of 24 and 44 h give a switch at about 76.92% risk weight among those two options. A local loss lasts through the shift. Either pump suffices with immediate switchover, and any loss of required circulation invalidates the run. Local failures are independent given no shared supply loss. The split-feed case retains each 10% local probability and assumes the residual supply loss that stops both pumps has one quarter of the baseline probability. The baseline and ineligible options retain their raw risk and gate status at the selected estimate.
 
-Visual hierarchy follows the [Batch 12 design](batch-12/visual-design.md). The rollback tree uses a semantic nested representation so decision and chance labels can wrap. Its disclosure carries every terminal path. Sampling uses separate chart and metrics. Mitigation uses a signed score-margin chart and a table showing raw criteria, normalised values and gate state. The evidence regions support Left and Right for horizontal scrolling and Home and End for reaching either edge. Labs use native controls with reset and synthetic data.
+The labs use the shared lab kit. The rollback tree is drawn, and values appear on it from right to left as the learner steps back. The same tree is available as nested text and as a table of every path. Sampling shows the first eight draws landing on the probability line above the frequency chart. The mitigation lab puts the limit beside the scores, because the limit comes first. Tables scroll with Left, Right, Home and End.
+
+## Figures
+
+Drawings sit directly after the concept they explain. Titles and captions are in `content/diagrams.js`, and the drawings are in `figures/`. They follow the Alder loop with its two pumps and one feed, and use the domain colour map in [ProjectFigure](../src/components/lab/ProjectFigure.jsx). Squares are choices and circles are chance in every tree. Curves and shares come from the lab models where a model exists. All other records are invented, and the captions say so.
 
 ## Notation
 
@@ -158,6 +164,14 @@ Chromium and WebKit exercised 320 px and 1,280 px in both themes at 200% root te
 - `npm run typecheck` and `npm run build` passed in the temporary registration copy. Vite reported the chunk-size warning also present in the unregistered checkout.
 - The dedicated Playwright suite passed 15/15 in Chromium and 15/15 in WebKit on the development server, and repeated those results against the production build.
 - The full development-server Chromium regression suite passed 652/652 in the temporary registration copy. The final course copy also passed the dedicated suites on both browser engines.
+
+## Visual and plain-English rebuild, 2026-12-24
+
+Replaced four box diagrams with 46 drawings, rebuilt the three labs on the shared lab kit and added the risk matrix and fault tree labs. Every lesson now opens with an everyday example. Split dense paragraphs and defined escalation at first use. Questions and answers are unchanged.
+
+## Independent review fixes, 2026-12-25
+
+The mitigation lab draws the current pumps whenever they are within the limit and names them when they score highest, as they do at a 1% shared interruption and 20% risk weight. The risk sentence now shows its four parts, and the sampling and fault-tree drawings match their captions. The lab charts keep counts and dots clear of the axis text, and `fault-trees-and-common-causes` explains the word witness that the capstone uses. Questions and answers are unchanged.
 
 ## Review revision validation
 

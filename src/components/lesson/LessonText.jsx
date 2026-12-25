@@ -1,10 +1,10 @@
 import React, { createContext, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { lessonTextParts } from './lesson-text-parts.js';
 
 const LessonEquation = lazy(() => import('./LessonEquation.jsx'));
 const GlossaryContext = createContext(null);
 export const EquationScopeContext = createContext(null);
-const mathPattern = /\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
 
 function makeGlossary(entries) {
   const names = new Map();
@@ -194,20 +194,22 @@ export function LessonText({ children, definitions = true }) {
   const context = useContext(GlossaryContext);
   const lookup = (definitions && context?.lookup) || emptyGlossary;
   return useMemo(() => {
-    const result = [];
-    let end = 0;
-    for (const match of children.matchAll(mathPattern)) {
-      addDefinitions(children.slice(end, match.index), lookup, result, end);
-      const displayMode = match[2] !== undefined;
-      result.push(
-        <Suspense key={'math-' + match.index} fallback={null}>
-          <LessonEquation math={match[1] ?? match[2]} displayMode={displayMode}
-            source={children} offset={match.index} interactive={definitions} />
-        </Suspense>,
-      );
-      end = match.index + match[0].length;
+    function render(parts) {
+      const result = [];
+      for (const { type, value, parts: inner, displayMode, offset } of parts) {
+        const key = type + '-' + offset;
+        if (type === 'text') addDefinitions(value, lookup, result, offset);
+        else if (type === 'code') result.push(<code key={key} className="lesson-code">{value}</code>);
+        else if (type === 'strong') result.push(<strong key={key}>{render(inner)}</strong>);
+        else result.push(
+          <Suspense key={key} fallback={null}>
+            <LessonEquation math={value} displayMode={displayMode}
+              source={children} offset={offset} interactive={definitions} />
+          </Suspense>,
+        );
+      }
+      return result;
     }
-    addDefinitions(children.slice(end), lookup, result, end);
-    return result;
+    return render(lessonTextParts(children));
   }, [children, definitions, lookup]);
 }
