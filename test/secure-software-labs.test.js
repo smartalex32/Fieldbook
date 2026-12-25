@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -56,6 +57,9 @@ test('a session survives pauses up to the idle limit and a copy dies with the se
   assert.equal(sessionHistory(90, 'none').endedByIdle, false);
   assert.deepEqual([sessionHistory(75, 'none').endedByIdle, sessionHistory(75, 'none').endsAt], [true, 645 + 75]);
   assert.equal(sessionHistory(105, 'cookie').copyWorks, true);
+  // The copy is used at 14:20, and that use restarts the idle limit.
+  assert.deepEqual([90, 105, 120].map(idle => sessionHistory(idle, 'none').endsAt), [15 * 60 + 50, 16 * 60 + 5, 16 * 60 + 20]);
+  assert.equal(sessionHistory(105, 'server').endsAt, sessionDay.signOut);
   assert.equal(sessionHistory(105, 'server').copyWorks, false);
   for (let idle = 30; idle <= 120; idle += 15) {
     assert.ok(sessionHistory(idle, 'none').endsAt <= sessionDay.login + sessionDay.totalMinutes);
@@ -107,4 +111,10 @@ test('lost events widen the denial rate to the possible range', () => {
   const range = denialRange({ denied: 12, attempts: 80, lost: 10 });
   assert.ok(Math.abs(range.low - 15) < 1e-9 && Math.abs(range.high - 27.5) < 1e-9);
   assert.deepEqual(denialRange({ denied: 40, attempts: 40, lost: 10 }), { low: 100, high: 100 });
+});
+
+test('the drawn session never pauses for as long as its idle limit', () => {
+  const source = readFileSync(new URL('../src/courses/secure-software-engineering/figures/access.jsx', import.meta.url), 'utf8');
+  const active = JSON.parse(source.match(/const active = (\[[^\]]+\])/)[1]);
+  assert.ok(active.length > 3 && active.slice(1).every((hour, index) => hour - active[index] < 1));
 });

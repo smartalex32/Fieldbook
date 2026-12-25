@@ -7,7 +7,7 @@ function BuildInputs() {
   const row = (y, version, digest, colour) => <g><Note x={8} y={y + 20} anchor="start" tone={c.ink}>chart package</Note><Cell x={106} y={y} w={62} h={30} tone={colour}>{version}</Cell><Arrow x1={172} y1={y + 15} x2={214} y2={y + 15} /><Cell x={218} y={y} w={110} h={30} tone={colour} strong mono>{digest}</Cell></g>;
   const base = ['app 42', 'chart 2.1', 'tools 9'];
   return <>
-    <Note x={137} y={18}>version</Note><Note x={273} y={18}>digest of R42</Note>
+    <Note x={137} y={18}>version</Note><Note x={273} y={18}>digest of the build</Note>
     {row(26, '2.1', digestOf(base), tone.sealed)}{row(72, '2.2', digestOf(['app 42', 'chart 2.2', 'tools 9']), tone.bad)}
     <Note x={200} y={128}>One changed ingredient gives another digest (toy size).</Note>
   </>;
@@ -107,7 +107,7 @@ function BoundaryRows() {
 
 function ThreeNames() {
   return <>
-    <Page x={8} y={12} w={118} h={76} title="CWE-20" lines={['a kind of mistake:', 'input unchecked']} /><Page x={141} y={12} w={118} h={76} tone={tone.bad} title="CVE number" lines={['one mistake in', 'one product']} />
+    <Page x={8} y={12} w={118} h={76} title="CWE-20" lines={['a kind of mistake:', 'input unchecked']} /><Page x={141} y={12} w={118} h={76} tone={tone.bad} title="CVE number" lines={['one published', 'problem']} />
     <Head x={332} anchor="middle" y={26}>CVSS</Head><rect x="282" y="38" width="100" height="18" fill={tone.limit} fillOpacity=".1" stroke={tone.limit} /><rect x="282" y="38" width="75" height="18" fill={tone.limit} fillOpacity=".5" /><Label x={332} y={80} size={14}>7.5 of 10</Label>
     <Note x={67} y={110} tone={c.ink}>the class</Note><Note x={200} y={110} tone={c.ink}>the case</Note><Note x={332} y={110} tone={c.ink}>how bad it could be</Note>
     <Note x={200} y={136}>None of the three says whether you are affected.</Note>

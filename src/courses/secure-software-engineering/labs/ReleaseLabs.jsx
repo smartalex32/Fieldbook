@@ -48,7 +48,7 @@ export function ReachLab() {
       <ChipToggle label="Network rules" checked={network} onChange={setNetwork} />
     </ControlGroup>
     <Result items={[['Needed', 2], ['Not needed, but open', extra]]}>
-      {network ? separate ? 'The wall stops the unneeded routes, and the key would not fit there either. Two layers must fail before more is lost.' : 'The wall stops the unneeded routes. But the worker still holds a key that fits the readings.' : separate ? 'The key no longer opens the readings or the login service. Data can still be sent to any other address.' : 'One stolen credential opens the data of both services.'}
+      {network ? separate ? 'The wall stops all three unneeded routes. For the readings and the login service, the key would not fit either. Other addresses are stopped only by the wall.' : 'The wall stops the unneeded routes. But the worker still holds a key that fits the readings.' : separate ? 'The key no longer opens the readings or the login service. Data can still be sent to any other address.' : 'One stolen credential opens the data of both services.'}
     </Result>
   </Bench>;
 }

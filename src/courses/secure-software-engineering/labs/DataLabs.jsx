@@ -166,7 +166,7 @@ export function CheckConvertLab() {
       <Slider name="Count sent" min={base - 8} max={base + 48} value={count} format={inWords} onChange={setCount} />
     </ControlGroup>
     <Result items={[['Kept in 32 bits', inWords(kept)], ['Seen by the check', inWords(seen)]]}>
-      {fooled ? `The conversion cut off the leftmost 1. The check sees a harmless ${kept} and accepts.` : order === 'check' ? 'The check sees the count that was really sent. It is far above 32.' : 'This time the number left over is also outside 1 to 32. The wrong order was only lucky.'}
+      {fooled ? `The conversion cut off the leftmost 1. The check sees a harmless ${kept} and accepts.` : order === 'check' ? 'The check sees the count that was really sent. It is far above 32.' : kept === count ? 'This count still fits in 32 bits, so nothing was cut off. The check sees the real number and refuses it.' : 'This time the number left over is also outside 1 to 32. The wrong order was only lucky.'}
     </Result>
   </Bench>;
 }

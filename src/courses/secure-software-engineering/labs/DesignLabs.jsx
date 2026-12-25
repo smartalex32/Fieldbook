@@ -95,7 +95,7 @@ export function FlowLab() {
   const flow = describeFlow(viewId, flowId);
   const { carries } = view.flows.find(item => item.id === flowId);
   const changeView = next => { setViewId(next); setFlowId(flowViews[next].flows[0].id); };
-  return <Bench caption="Dashed lines are trust boundaries. The post shows where the selected flow is checked.">
+  return <Bench caption="Dashed lines are trust boundaries. The post shows which side makes the check.">
     <PlotStage formula={`${flow.origin.label} to ${flow.destination.label}`} status={flow.crossesBoundary ? 'Crosses a trust boundary' : 'Stays in one zone'} tone={flow.crossesBoundary ? 'signal' : 'primary'}>
       <Drawing height={170} maxWidth={620} label={`${view.label}: ${carries} goes from ${flow.origin.label} to ${flow.destination.label}.`}>
         {width => {
@@ -111,10 +111,13 @@ export function FlowLab() {
               const chosen = item.id === flowId;
               const direction = Math.sign(xOf(item.to) - xOf(item.from));
               const y = 92 + (item.lane ?? 0) * 11;
-              return <Arrow key={item.id} x1={xOf(item.from) + 22 * direction} y1={y} x2={xOf(item.to) - (chosen ? 27 : 22) * direction} y2={y} color={chosen ? tone.open : tone.idle} width={chosen ? 3.4 : 1.6} />;
+              // An arrow keeps clear of the post, which may stand at either of its ends.
+              const other = flow.checkAt === flow.origin.id ? flow.destination.id : flow.origin.id;
+              const gap = (id, end) => id === flow.checkAt && end === other ? 27 : 22;
+              return <Arrow key={item.id} x1={xOf(item.from) + gap(item.from, item.to) * direction} y1={y} x2={xOf(item.to) - gap(item.to, item.from) * direction} y2={y} color={chosen ? tone.open : tone.idle} width={chosen ? 3.4 : 1.6} />;
             })}
             {(() => { const from = xOf(flow.origin.id); const to = xOf(flow.destination.id); const direction = Math.sign(to - from); const middle = (from + to) / 2; return <>
-              <Barrier x={to - 22 * direction} y={92} h={42} />
+              <Barrier x={flow.checkAt === flow.origin.id ? from + 22 * direction : to - 22 * direction} y={92} h={42} />
               <Cell x={Math.max(4, Math.min(width - 92, middle - 44))} y={36} w={88} h={26} tone={tone.open} strong>{carries}</Cell>
             </>; })()}
             <Note x={width / 2} y={160}>on the arrow: what is sent</Note>

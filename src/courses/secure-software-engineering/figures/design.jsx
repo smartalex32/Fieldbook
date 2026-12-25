@@ -50,7 +50,7 @@ function VisibleCases() {
   const row = (y, station, ok) => <g>
     <Person x={28} y={y + 18} label="viewer" /><Cell x={56} y={y + 4} w={112} h={28} tone={tone.open}>{station} reading?</Cell><Arrow x1={170} y1={y + 18} x2={202} y2={y + 18} color={tone.open} />
     <Barrier x={216} y={y + 18} open={ok} h={38} /><Arrow x1={230} y1={y + 18} x2={262} y2={y + 18} color={ok ? tone.good : tone.idle} dashed={ok ? undefined : '4 3'} />
-    <Cell x={268} y={y + 4} w={84} h={28} tone={ok ? tone.good : tone.idle} dash={ok ? undefined : '4 3'} mono={ok}>{ok ? '5.1 m' : 'nothing'}</Cell><Verdict x={376} y={y + 18} r={11} ok={ok} />
+    <Cell x={268} y={y + 4} w={84} h={28} tone={ok ? tone.good : tone.idle} dash={ok ? undefined : '4 3'} mono={ok}>{ok ? '5.1 m' : 'nothing'}</Cell><Verdict x={376} y={y + 18} r={11} ok />
   </g>;
   return <>
     {row(14, 'North', true)}<Rule y={76} />{row(90, 'South', false)}
@@ -102,7 +102,7 @@ function OneArrow() {
 function StrideFlow() {
   const marks = [[50, 'S', 'false', 'user'], [118, 'T', 'changed', 'data'], [186, 'R', 'no', 'record'], [252, 'I', 'seen by', 'others'], [316, 'D', 'no', 'service'], [372, 'E', 'extra', 'rights']];
   return <>
-    <Person x={50} y={34} tone={tone.open} /><Device kind="server" x={330} y={34} /><Arrow x1={76} y1={34} x2={302} y2={34} color={tone.open} /><Note x={190} y={26}>request and answer</Note>
+    <Person x={50} y={34} tone={tone.open} /><Device kind="server" x={330} y={34} /><Arrow x1={76} y1={34} x2={302} y2={34} color={tone.open} /><Note x={190} y={26}>request</Note>
     {marks.map(([x, letter, ...lines]) => <g key={letter}><path d={`M${x} 60V74`} stroke={tone.bad} strokeWidth="1.6" /><Disc x={x} y={88} r={14} tone={tone.bad} strong>{letter}</Disc><Lines x={x} y={120} lines={lines} tone={c.ink} /></g>)}
     <Note x={200} y={164}>Six questions for one arrow. Repeat them for the next.</Note>
   </>;
@@ -127,9 +127,9 @@ function TwoPeople() {
 }
 
 function FailClosed() {
-  const row = (y, name, open) => <g><Head y={y - 26}>{name}</Head><Person x={28} y={y + 6} tone={tone.open} /><Arrow x1={50} y1={y + 6} x2={158} y2={y + 6} color={tone.open} /><Barrier x={176} y={y + 6} open={open} h={46} tone={open ? tone.bad : tone.good} />
-    <Device kind="server" x={262} y={y + 4} tone={tone.idle} muted scale={0.8} /><Cross x={262} y={y + 4} size={10} /><path d={`M184 ${y + 6}H238`} stroke={c.axis} strokeDasharray="3 5" strokeWidth="1.8" /><Lines x={292} y={y} anchor="start" lines={open ? ['private data', 'goes to anyone'] : ['nothing goes out', 'until it is back']} tone={open ? tone.bad : tone.good} /></g>;
-  return <>{row(44, 'The rules are offline, and the door opens', true)}<Rule y={86} />{row(130, 'The rules are offline, and the door stays shut', false)}</>;
+  const row = (y, name, open) => <g><Head y={y - 26}>{name}</Head><Person x={28} y={y + 6} tone={tone.open} /><Barrier x={150} y={y + 6} open={open} h={46} tone={open ? tone.bad : tone.good} /><Arrow x1={50} y1={y + 6} x2={open ? 206 : 132} y2={y + 6} color={open ? tone.bad : tone.open} />
+    <Cell x={212} y={y - 9} w={72} h={30} tone={open ? tone.bad : tone.good} strong={open} mono>5.1 m</Cell><Device kind="server" x={350} y={y + 2} tone={tone.idle} muted scale={0.8} /><Cross x={350} y={y + 2} size={10} /><Note x={350} y={y + 40}>rules</Note><Note x={200} y={y + 46} tone={open ? tone.bad : tone.good}>{open ? 'private data goes to anyone' : 'nothing goes out until they are back'}</Note></g>;
+  return <>{row(44, 'The rules are offline, and the door opens', true)}<Rule y={104} />{row(148, 'The rules are offline, and the door stays shut', false)}</>;
 }
 
 function InsideNotEnough() {
@@ -154,6 +154,6 @@ export default {
   'threats-and-design': [176, StrideFlow],
   'attack-tree': [186, AttackTree],
   'two-people': [152, TwoPeople],
-  'fail-closed': [168, FailClosed],
+  'fail-closed': [204, FailClosed],
   'inside-is-not-enough': [184, InsideNotEnough],
 };

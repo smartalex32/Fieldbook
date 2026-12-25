@@ -4,7 +4,7 @@ import { asvsSource, primary } from './sources.js';
 export const peopleSessions = lesson({
   id: 'people-and-sessions',
   labModelNote: 'The times are an example, not a recommendation. Choose limits that fit the work and the risk.',
-  labPrompt: 'The approver works in short bursts. Lower the idle limit until the session ends in the longest pause. Then let the approver sign out at 14:00 and clear only the cookie. See whether a copied session still works.',
+  labPrompt: 'The approver works in short bursts. Lower the idle limit until the session ends in the longest pause. Set it back to 105 minutes. Now let the approver sign out at 14:00 and clear only the cookie. Does a copied session still work? Compare with ending it on the server.',
   lab: 'session-clock',
   conceptFigures: { 'Verify a claimant with appropriate factors': 'factors', 'Use a reviewed password verifier and protect recovery': 'recovery-door' },
   figureAfter: 'Give sessions an explicit end',

@@ -101,8 +101,11 @@ export function sessionHistory(idleMinutes, signOut) {
     return { at, accepted };
   });
   const idleEnd = Math.min(last + idleMinutes, sessionDay.login + sessionDay.totalMinutes);
-  const endsAt = signOut === 'server' ? Math.min(idleEnd, sessionDay.signOut) : idleEnd;
-  return { requests, endsAt, endedByIdle: requests.some(request => !request.accepted), copyWorks: sessionDay.copyUsed <= endsAt };
+  const ownEnd = signOut === 'server' ? Math.min(idleEnd, sessionDay.signOut) : idleEnd;
+  // Using the copy is activity too, so it starts the idle limit again.
+  const copyWorks = sessionDay.copyUsed <= ownEnd;
+  const endsAt = copyWorks ? Math.min(sessionDay.copyUsed + idleMinutes, sessionDay.login + sessionDay.totalMinutes) : ownEnd;
+  return { requests, endsAt, endedByIdle: requests.some(request => !request.accepted), copyWorks };
 }
 
 const tokenKinds = {

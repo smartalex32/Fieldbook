@@ -45,7 +45,7 @@ function RecoveryDoor() {
 
 function SessionLife() {
   const x = hour => 14 + (hour - 12) * 53;
-  const active = [12, 12.4, 12.9, 13.3, 13.6, 14.8, 15.1];
+  const active = [12, 12.4, 12.9, 13.6, 14.2, 14.8, 15.1];
   return <>
     <path d={`M${x(12)} 66H${x(19)}`} stroke={c.axis} strokeWidth="2" /><rect x={x(12)} y="56" width={x(16.1) - x(12)} height="20" fill={tone.good} fillOpacity=".25" stroke={tone.good} />
     {active.map(hour => <path key={hour} d={`M${x(hour)} 50v32`} stroke={tone.good} strokeWidth="3" />)}

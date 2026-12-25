@@ -22,7 +22,7 @@ export function SessionLab() {
           return <>
             <Head y={18}>Approver’s requests</Head><path d={`M${x(540)} 44H${x(1020)}`} stroke={c.axis} strokeWidth="1.8" />
             {requests.map(request => <path key={request.at} d={`M${x(request.at)} 30v28`} stroke={request.accepted ? tone.good : tone.bad} strokeWidth="3" strokeDasharray={request.accepted ? undefined : '4 3'} />)}
-            {leaves && <><path d={`M${x(sessionDay.signOut)} 26V148`} stroke={tone.limit} strokeWidth="2.2" strokeDasharray="5 4" /><Note x={x(sessionDay.signOut) + 5} y={40} anchor="start" tone={tone.limit}>signs out</Note></>}
+            {leaves && <><path d={`M${x(sessionDay.signOut)} 26V118`} stroke={tone.limit} strokeWidth="2.2" strokeDasharray="5 4" /><Note x={x(sessionDay.signOut) + 5} y={26} anchor="start" tone={tone.limit}>signs out</Note></>}
             <Head y={84}>Session on the server</Head><rect x={x(540)} y="92" width={x(1020) - x(540)} height="24" fill="none" stroke={tone.idle} strokeDasharray="4 4" /><rect x={x(540)} y="92" width={x(endsAt) - x(540)} height="24" fill={tone.key} fillOpacity=".28" stroke={tone.key} strokeWidth="1.8" />
             <Note x={Math.min(width - 24, x(endsAt))} y={134} tone={tone.key}>{clock(endsAt)}</Note>
             <Head y={158}>Copied session</Head><Intruder x={x(sessionDay.copyUsed)} y={184} /><Note x={x(sessionDay.copyUsed) - 20} y={188} anchor="end" tone={copyWorks ? tone.bad : tone.good}>{copyWorks ? 'gets in at 14:20' : 'refused at 14:20'}</Note>
@@ -36,7 +36,7 @@ export function SessionLab() {
       <Segmented label="At 14:00" value={signOut} onChange={setSignOut} options={[['none', 'Stay signed in'], ['cookie', 'Clear only the cookie'], ['server', 'End it on the server']]} />
     </ControlGroup>
     <Result items={[['Requests refused', refused], ['Copied session', copyWorks ? 'works' : 'refused']]}>
-      {endedByIdle ? `The session ended at ${clock(endsAt)}, in a pause that was longer than the limit. The next request needs a new login.` : signOut === 'server' ? 'The server itself forgot the session. A copy is worth nothing now.' : signOut === 'cookie' ? copyWorks ? 'The browser forgot the session, but the server did not. A copy still opens it.' : 'The server still knew the session at 14:00. The copy came too late only because of the idle limit.' : 'The longest pause is 90 minutes, so the session survives it. While it lives, a copy works too.'}
+      {endedByIdle ? `The session ended at ${clock(endsAt)}, in a pause that was longer than the limit. The next request needs a new login.` : signOut === 'server' ? 'The server itself forgot the session. A copy is worth nothing now.' : signOut === 'cookie' ? 'The browser forgot the session, but the server did not. A copy still opens it, and using the copy restarts the idle limit.' : 'The longest pause is 90 minutes, so the session survives it. While it lives, a copy works too. Using the copy also restarts the idle limit.'}
     </Result>
   </Bench>;
 }
