@@ -5,11 +5,11 @@ import test from 'node:test';
 import katex from 'katex';
 import manifest from '../src/courses/synthetic-aperture-radar-imaging/course.js';
 import { caseScene } from '../src/courses/synthetic-aperture-radar-imaging/content/case.js';
-import { dopplerShift, foldedDoppler, halfPowerWidth, minimumPrf, modeTiming, pointResponse, recordResponse } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/aperture.js';
+import { burstBrightness, burstOn, dopplerShift, foldedDoppler, halfPowerWidth, minimumPrf, MODE_BLOCKS, modeTiming, pointResponse, recordResponse } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/aperture.js';
 import { BANDS, dbToPower, powerToDb } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/common.js';
 import { fitMotion, lineOfSight } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/deformation.js';
 import { reliefShift, ridgeImage, ridgeProjection, slopeBrightnessDb } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/distortion.js';
-import { coherenceWindows, estimateCoherence, heightOfAmbiguity, motionPhase, phaseDisplacement, phaseNoise, phaseScene, stackedLine, windowArrows } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/phase.js';
+import { coherenceWindows, estimateCoherence, heightOfAmbiguity, motionPhase, phaseDisplacement, phaseNoise, phaseScene, stackedLine, stackVerdict, windowArrows } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/phase.js';
 import { areaConventions, bankComparison, cropReturn, floodScene, mirrorShare, scatteringPowers, smoothBoundary, textureMatch } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/scattering.js';
 import { speckleScene, theoreticalContrast } from '../src/courses/synthetic-aperture-radar-imaging/labs/models/speckle.js';
 
@@ -94,7 +94,7 @@ test('coherence of one nonzero pair equals one and is undefined when no power is
 test('SAR scattering, seeded speckle, flood confusion and deformation have independent witnesses', () => {
   near(BANDS.l.wavelength / 2, 0.11925, 0.00001);
   near(powerToDb(dbToPower(-17)), -17);
-  assert.deepEqual(scatteringPowers({ surface: 0, doubleBounce: 0, volume: 1, band: 'c' }).pauli, [0.25, 0.25, 0.5]);
+  assert.deepEqual(scatteringPowers({ surface: 0, doubleBounce: 0, volume: 1, band: 'c' }).pauli, [0.5, 0.25, 0.25]);
   near(theoreticalContrast(16), 0.25);
   const single = speckleScene({ looks: 1 });
   const averaged = speckleScene({ looks: 16 });
@@ -232,4 +232,58 @@ test('window arrows add to the coherence estimate and averaging pairs leaves a s
   assert.ok(calm.line[40].truth > 0, 'Motion away from the radar gives positive phase');
   const ramp = [1, 16].map(pairs => stackedLine({ ...setup, weather: 0, ramp: 2, pairs }).stackedError);
   near(ramp[0], ramp[1]);
+});
+
+test('a cloud of thin dipoles returns a third as much HV as VV and keeps its total power', () => {
+  const volume = scatteringPowers({ surface: 0, doubleBounce: 0, volume: 1, band: 'c' });
+  near(volume.ratio, 1 / 3);
+  for (const weights of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.4, 0.4, 0.2]]) {
+    const { hh, hv, vv, pauli } = scatteringPowers({ surface: weights[0], doubleBounce: weights[1], volume: weights[2], band: 'c' });
+    near(pauli.reduce((sum, power) => sum + power, 0), hh + 2 * hv + vv);
+    near(pauli[2], 2 * hv);
+  }
+});
+
+test('burst pictures light the marked place and dim the ground between still beams', () => {
+  const middle = (MODE_BLOCKS - 1) / 2;
+  for (let strips = 1; strips <= 5; strips++) {
+    assert.ok(burstOn(middle, 0, strips));
+    for (let block = 0; block < MODE_BLOCKS; block++) {
+      assert.equal(Array.from({ length: strips }, (_, strip) => burstOn(block, strip, strips)).filter(Boolean).length, 1);
+    }
+  }
+  [-1, 0, 1].forEach(offset => near(burstBrightness(offset), 1));
+  [-0.5, 0.5].forEach(offset => near(burstBrightness(offset), 0.4));
+});
+
+test('the cloud setting is the share of cells hidden and leaves the flood result alone', () => {
+  const setup = { wind: 0, vegetation: 0.35, night: false, threshold: -17 };
+  const clear = floodScene({ ...setup, cloud: 0 });
+  for (const cloud of [0, 10, 20, 50, 85, 100]) {
+    const scene = floodScene({ ...setup, cloud });
+    near(100 - 100 * scene.visible / scene.values.length, cloud, 0.02);
+    assert.deepEqual([scene.hits, scene.misses, scene.extras], [clear.hits, clear.misses, clear.extras]);
+  }
+});
+
+test('the averaging verdict names the larger remaining error', () => {
+  const setup = { wavelength: BANDS.c.wavelength, motionMm: -12, weather: 1.5, ramp: 0, pairs: 1 };
+  assert.equal(stackVerdict(setup), 'weather hides the motion');
+  assert.equal(stackVerdict({ ...setup, weather: 0, ramp: 3 }), 'a slope remains');
+  assert.equal(stackVerdict({ ...setup, pairs: 20, ramp: 2 }), 'a slope remains');
+  assert.equal(stackVerdict({ ...setup, motionMm: 0 }), 'no motion, only errors');
+  assert.equal(stackVerdict({ ...setup, weather: 0 }), 'close to the true motion');
+  assert.equal(stackVerdict({ ...setup, pairs: 20 }), 'the motion shows through');
+});
+
+test('doubling the baseline doubles the lines drawn on the hill, with none at the very top', () => {
+  const lines = [150, 300].map(baseline => 190 / heightOfAmbiguity({ wavelength: BANDS.c.wavelength, baseline }));
+  assert.deepEqual(lines.map(Math.floor), [2, 4]);
+  lines.forEach(count => assert.ok(count % 1 > 0.1));
+});
+
+test('a shift adds a difference only at the edges when the field really changes', () => {
+  const own = bankComparison({ shift: 0, changeDb: 3 }).change;
+  const moved = bankComparison({ shift: 1, changeDb: 3 }).change.map((value, cell) => value - own[cell]);
+  assert.deepEqual(moved.flatMap((value, cell) => Math.abs(value) > 1e-9 ? [cell] : []), [9, 12]);
 });

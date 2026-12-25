@@ -38,7 +38,7 @@ export function RoughnessLab() {
 const sorts = [['surface', 'surface', tone.echo, undefined], ['doubleBounce', 'double bounce', tone.second, '6 3'], ['volume', 'volume', tone.total, '2 3']];
 
 function Stacks({ width, columns, height = 212 }) {
-  const [top, base] = [36, height]; const s = (base - top) / 1.5; const gap = (width - 44) / columns.length;
+  const [top, base] = [36, height]; const s = (base - top) / 1.6; const gap = (width - 44) / columns.length;
   return <>{[0, 0.5, 1, 1.5].map(v => <g key={v}><path d={`M40 ${base - v * s}H${width - 8}`} stroke={c.grid} strokeWidth="1.2" /><Mark x={34} y={base - v * s + 5} anchor="end" mono>{v}</Mark></g>)}<Mark x={8} y={18} anchor="start">Relative power</Mark>
     {columns.map(([name, parts], k) => { const x = 44 + gap * (k + 0.5); let at = base; const total = parts.reduce((sum, v) => sum + v, 0); return <g key={name}>{parts.map((v, n) => { const h = v * s; at -= h; return h > 0.3 && <rect key={n} x={x - 20} y={at} width="40" height={h} fill={sorts[n][2]} fillOpacity=".4" stroke={sorts[n][2]} strokeWidth="1.8" strokeDasharray={sorts[n][3]} />; })}<Mark x={x} y={at - 7} mono>{show(total, 2)}</Mark><Mark x={x} y={base + 20}>{name}</Mark></g>; })}<path d={`M40 ${base}H${width - 8}`} stroke={c.axis} strokeWidth="1.6" /></>;
 }
@@ -52,11 +52,11 @@ export function PolarimetryLab() {
   const all = scatteringPowers({ surface: weights.surface / 100, doubleBounce: weights.doubleBounce / 100, volume: weights.volume / 100, band });
   const top = Math.max(weights.surface, weights.doubleBounce, weights.volume);
   const leaders = sorts.filter(([key]) => weights[key] === top).map(([, name]) => name);
-  const state = top === 0 ? 'nothing returns' : `mostly ${leaders.join(' and ')}`;
-  return <Lab caption="A teaching mixture of three ideal mechanisms whose powers add. A longer wave is given a stronger corner return and a weaker volume return here. Real pixels cannot be split this neatly from power alone.">
+  const state = top === 0 ? 'nothing returns' : leaders.length === 3 ? 'an equal mix of all three' : `mostly ${leaders.join(' and ')}`;
+  return <Lab caption="A teaching mixture of three ideal mechanisms whose powers add. A longer wave is given a stronger corner return and a weaker volume return here. The third Pauli power counts HV and VH together, so it is twice the HV power. Real pixels cannot be split this neatly from power alone.">
     <StagePair>
       <PlotStage formula="Power in each channel" status={state} statusLive><Drawing height={246} maxWidth={440} label={`HH ${show(all.hh, 2)}, HV ${show(all.hv, 2)} and VV ${show(all.vv, 2)}, each split by mechanism.`}>{width => <Stacks width={width} columns={[['HH', each.map(p => p.hh)], ['HV', each.map(p => p.hv)], ['VV', each.map(p => p.vv)]]} />}</Drawing><Key><Legend items={sorts.map(([, name, color, dash]) => [name, color, dash ? (dash === '2 3' ? 'dotted' : 'dashed') : undefined])} /></Key></PlotStage>
-      <PlotStage formula="Power in each Pauli combination" status={`total ${show(all.pauli.reduce((a, b) => a + b, 0), 2)}`}><Drawing height={246} maxWidth={440} label={`Pauli powers: sum ${show(all.pauli[0], 2)}, difference ${show(all.pauli[1], 2)}, cross ${show(all.pauli[2], 2)}.`}>{width => <Stacks width={width} columns={[['HH + VV', each.map(p => p.pauli[0])], ['HH − VV', each.map(p => p.pauli[1])], ['HV', each.map(p => p.pauli[2])]]} />}</Drawing><Key><Legend items={sorts.map(([, name, color, dash]) => [name, color, dash ? (dash === '2 3' ? 'dotted' : 'dashed') : undefined])} /></Key></PlotStage>
+      <PlotStage formula="Power in each Pauli combination" status={`total ${show(all.pauli.reduce((a, b) => a + b, 0), 2)}`}><Drawing height={246} maxWidth={440} label={`Pauli powers: sum ${show(all.pauli[0], 2)}, difference ${show(all.pauli[1], 2)}, cross ${show(all.pauli[2], 2)}.`}>{width => <Stacks width={width} columns={[['HH + VV', each.map(p => p.pauli[0])], ['HH − VV', each.map(p => p.pauli[1])], ['√2 HV', each.map(p => p.pauli[2])]]} />}</Drawing><Key><Legend items={sorts.map(([, name, color, dash]) => [name, color, dash ? (dash === '2 3' ? 'dotted' : 'dashed') : undefined])} /></Key></PlotStage>
     </StagePair>
     <ControlGroup title="Mixture on the ground">{sorts.map(([key, name]) => <Slider key={key} name={{ surface: 'Surface', 'double bounce': 'Double bounce', volume: 'Volume' }[name]} min={0} max={100} step={5} value={weights[key]} onChange={set(key)} format={showIn('%')} />)}</ControlGroup>
     <ControlGroup title="Radar"><Segmented label="Band" value={band} options={[['c', 'C-band'], ['l', 'L-band']]} onChange={setBand} /></ControlGroup>

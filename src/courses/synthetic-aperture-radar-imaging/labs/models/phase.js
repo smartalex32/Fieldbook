@@ -131,3 +131,15 @@ export function stackedLine({ pairs, motionMm, weather, ramp, wavelength, seed =
   const rms = key => Math.sqrt(line.reduce((sum, point) => sum + (point[key] - point.truth) ** 2, 0) / count);
   return { line, singleError: rms('single'), stackedError: rms('stacked') };
 }
+
+/** Names the larger error left in the average of `stackedLine`. An even ramp from end to end has a typical size of its edge value over √3. */
+export function stackVerdict({ motionMm, wavelength, ramp, ...rest }) {
+  const mm = wavelength * 1000 / (4 * Math.PI);
+  const setup = { motionMm, wavelength, ...rest };
+  const error = stackedLine({ ...setup, ramp }).stackedError * mm;
+  const airError = stackedLine({ ...setup, ramp: 0 }).stackedError * mm;
+  if (error < 0.5) return 'close to the true motion';
+  if (motionMm === 0) return 'no motion, only errors';
+  if (ramp / Math.sqrt(3) * mm > airError) return 'a slope remains';
+  return error > Math.abs(motionMm) / 3 ? 'weather hides the motion' : 'the motion shows through';
+}

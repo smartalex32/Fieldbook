@@ -1,5 +1,5 @@
 import React from 'react';
-import { binStrength, dopplerShift, foldedDoppler, halfPowerWidth, pointResponse, recordBin } from '../labs/models/aperture.js';
+import { binStrength, burstBrightness, dopplerShift, foldedDoppler, halfPowerWidth, pointResponse, recordBin } from '../labs/models/aperture.js';
 import { BANDS } from '../labs/models/common.js';
 import { curvedGeometry } from '../labs/models/geometry.js';
 import { AngleArc, Arrow, c, Chain, Cloud, CellMark, Curve, Dial, Dot, Dots, EchoPicture, FigurePlot, Guide, Land, Line, Mark, Note, Plane, radians, samples, Satellite, Span, spread, tone, View, Wave } from './parts.jsx';
@@ -19,10 +19,10 @@ function ThroughCloud() {
 
 function SideLooking() {
   const [sx, sy] = [96, 56];
-  return <><path d="M112 156L186 220H372L298 156Z" fill={tone.echo} fillOpacity=".16" stroke={tone.echo} strokeWidth="1.8" /><path d="M20 156L94 220" stroke={tone.frame} strokeWidth="1.6" strokeDasharray="4 4" />
+  return <><path d="M112 156L186 220H372L298 156Z" fill={tone.echo} fillOpacity=".16" stroke={tone.echo} strokeWidth="1.8" /><path d="M59 156L133 220" stroke={tone.frame} strokeWidth="1.6" strokeDasharray="4 4" /><Mark x={8} y={174} anchor="start">ground</Mark><Mark x={8} y={192} anchor="start">track</Mark><Dot x={sx} y={188} color={tone.frame} />
     <Arrow x1={34} y1={4} x2={166} y2={116} color={tone.frame} width={2.2} /><Mark x={66} y={20} anchor="start">flight path: azimuth</Mark><Guide d={`M${sx} ${sy}V188`} />
     <path d={`M${sx} ${sy}L146 188L332 188Z`} fill={tone.sent} fillOpacity=".14" /><View x1={sx} y1={sy} x2={148} y2={188} at={0.7} /><View x1={sx} y1={sy} x2={334} y2={188} dash="7 4" at={0.72} /><Satellite x={sx} y={sy} s={0.9} />
-    <Dots points={[[148, 188], [334, 188]]} color={tone.echo} r={5} /><Mark x={148} y={208}>near</Mark><Mark x={334} y={208}>far</Mark><Mark x={230} y={174}>swath</Mark><Mark x={272} y={132} anchor="start" color={tone.sent}>slant range</Mark><Mark x={88} y={184} anchor="end">nadir</Mark></>;
+    <Dots points={[[148, 188], [334, 188]]} color={tone.echo} r={5} /><Mark x={148} y={208}>near</Mark><Mark x={334} y={208}>far</Mark><Mark x={230} y={174}>swath</Mark><Mark x={272} y={132} anchor="start" color={tone.sent}>slant range</Mark><Mark x={88} y={212} anchor="end">nadir</Mark></>;
 }
 
 function PlacesAndPhases() {
@@ -32,7 +32,7 @@ function PlacesAndPhases() {
 function ComplexArrow() {
   const [x, y, s] = [96, 118, 38];
   return <><Plane x={x} y={y} reach={82} /><Arrow x1={x} y1={y} x2={x + 2 * s * Math.cos(radians(40))} y2={y - 2 * s * Math.sin(radians(40))} color={tone.echo} width={3.4} head={10} /><AngleArc cx={x} cy={y} r={26} startDeg={-40} endDeg={0} color={tone.limit} /><Mark x={x + 32} y={y - 8} anchor="start" color={tone.limit}>phase</Mark><Mark x={x - 8} y={y - 48} anchor="end" color={tone.echo}>length 2</Mark><Mark x={x} y={222}>intensity 2² = 4</Mark>
-    <Line d="M204 20V204" color={c.grid} width={1.4} /><Plane x={300} y={y} reach={76} /><Arrow x1={300} y1={y} x2={300 + 56 * Math.cos(radians(35))} y2={y - 56 * Math.sin(radians(35))} color={tone.echo} width={3.2} head={10} /><Arrow x1={300} y1={y} x2={300 - 56 * Math.cos(radians(35))} y2={y + 56 * Math.sin(radians(35))} color={tone.second} width={3.2} head={10} dashed="6 5" /><Mark x={352} y={74} color={tone.echo}>A: 1</Mark><Mark x={250} y={170} color={tone.second}>B: 1</Mark><Mark x={300} y={222}>A + B = 0</Mark></>;
+    <Line d="M204 20V204" color={c.grid} width={1.4} /><Plane x={300} y={y} reach={76} /><Arrow x1={300} y1={y} x2={300 + s * Math.cos(radians(35))} y2={y - s * Math.sin(radians(35))} color={tone.echo} width={3.2} head={10} /><Arrow x1={300} y1={y} x2={300 - s * Math.cos(radians(35))} y2={y + s * Math.sin(radians(35))} color={tone.second} width={3.2} head={10} dashed="6 5" /><Mark x={336} y={90} anchor="start" color={tone.echo}>A: 1</Mark><Mark x={264} y={156} anchor="end" color={tone.second}>B: 1</Mark><Mark x={300} y={222}>A + B = 0</Mark></>;
 }
 
 function ThereAndBack() {
@@ -80,7 +80,7 @@ function SlantToGround() {
 
 function SamplesOnResponse() {
   const f = x => sinc((x - 3) / 20.4) ** 2; const at = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
-  return <FigurePlot x={48} y={36} w={334} h={136} xDomain={[-45, 45]} yDomain={[0, 1]} xTicks={at.filter(v => v % 20 === 0)} yTicks={[0, 0.5, 1]} xLabel="Distance on the ground (m)" yLabel="Response to one bright point">{(px, py) => <><Curve points={samples(f, -45, 45, 160)} px={px} py={py} tone={tone.echo} />{at.map(v => <g key={v}><Guide d={`M${px(v)} ${py(0)}V${py(f(v))}`} dash="0" /><Dot x={px(v)} y={py(f(v))} r={4} color={tone.total} /></g>)}<Span x1={px(-6.05)} y1={py(0.5)} x2={px(12.05)} y2={py(0.5)} color={tone.limit} /><Mark x={px(18)} y={py(0.55)} anchor="start" color={tone.limit}>about 20 m wide</Mark><Mark x={px(-15)} y={py(0.82)} anchor="end" color={tone.total}>samples</Mark><Mark x={px(-15)} y={py(0.82) + 18} anchor="end" color={tone.total}>10 m apart</Mark></>}</FigurePlot>;
+  return <FigurePlot x={48} y={36} w={334} h={136} xDomain={[-45, 45]} yDomain={[0, 1]} xTicks={at.filter(v => v % 20 === 0)} yTicks={[0, 0.5, 1]} xLabel="Distance on the ground (m)" yLabel="Response to one bright point">{(px, py) => <><Curve points={samples(f, -45, 45, 160)} px={px} py={py} tone={tone.echo} />{at.map(v => <g key={v}><Guide d={`M${px(v)} ${py(0)}V${py(f(v))}`} dash="0" /><Dot x={px(v)} y={py(f(v))} r={4} color={tone.total} /></g>)}<Span x1={px(-6.05)} y1={py(0.5)} x2={px(12.05)} y2={py(0.5)} color={tone.limit} /><Mark x={px(18)} y={py(0.55)} anchor="start" color={tone.limit}>about 18 m wide</Mark><Mark x={px(-15)} y={py(0.82)} anchor="end" color={tone.total}>samples</Mark><Mark x={px(-15)} y={py(0.82) + 18} anchor="end" color={tone.total}>10 m apart</Mark></>}</FigurePlot>;
 }
 
 function Footprint() {
@@ -164,8 +164,8 @@ function WatchingTime() {
 }
 
 function TopsSweep() {
-  const scallop = x => 0.72 + 0.28 * Math.cos(2 * Math.PI * x) ** 2; const f = (x, y, s) => <EchoPicture x={x} y={y} cell={4} rows={Array.from({ length: 9 }, () => Array.from({ length: 41 }, (_, k) => 0.7 * s(k / 41 * 1.5)))} />;
-  return <><Mark x={100} y={20}>beam held still</Mark><Mark x={300} y={20}>beam swept (TOPS)</Mark>{[50, 100, 150].map(x => <path key={x} d={`M${x} 40L${x - 14} 104H${x + 14}Z`} fill={tone.sent} fillOpacity=".16" stroke={tone.sent} strokeWidth="1.5" />)}{[[262, 240], [300, 300], [338, 360]].map(([x, to]) => <path key={x} d={`M${x} 40L${to - 14} 104H${to + 14}Z`} fill={tone.sent} fillOpacity=".16" stroke={tone.sent} strokeWidth="1.5" />)}<Line d="M34 40H166M246 40H354" width={1.4} dash="4 4" />{f(18, 112, x => (scallop(x) - 0.72) / 0.28 * 0.6 + 0.4)}{f(218, 112, () => 0.9)}<Mark x={100} y={168}>brightness changes</Mark><Mark x={300} y={168}>even brightness</Mark><Note x={200} y={190}>three moments in one burst, and the strip it images</Note></>;
+  const f = (x, y, s) => <EchoPicture x={x} y={y} cell={4} rows={Array.from({ length: 9 }, () => Array.from({ length: 41 }, (_, k) => 0.7 * s(x + 4 * k + 2)))} />;
+  return <><Mark x={100} y={20}>still beam, short bursts</Mark><Mark x={300} y={20}>beam swept (TOPS)</Mark>{[50, 100, 150].map(x => <path key={x} d={`M${x} 40L${x - 24} 104H${x + 24}Z`} fill={tone.sent} fillOpacity=".16" stroke={tone.sent} strokeWidth="1.5" />)}{[[262, 240], [300, 300], [338, 360]].map(([x, to]) => <path key={x} d={`M${x} 40L${to - 14} 104H${to + 14}Z`} fill={tone.sent} fillOpacity=".16" stroke={tone.sent} strokeWidth="1.5" />)}<Line d="M34 40H166M246 40H354" width={1.4} dash="4 4" />{f(18, 112, at => burstBrightness((at - 50) / 50))}{f(218, 112, () => 0.9)}<Mark x={100} y={168}>darker between beams</Mark><Mark x={300} y={168}>even brightness</Mark><Note x={100} y={190}>three separate bursts</Note><Note x={300} y={190}>three moments in one burst</Note></>;
 }
 
 function ModeSizes() {

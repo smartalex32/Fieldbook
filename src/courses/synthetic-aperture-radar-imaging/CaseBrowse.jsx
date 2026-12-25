@@ -10,9 +10,10 @@ export default function CaseBrowse() {
   return <section className="sar-browse" aria-label="Real Sentinel-1 images of Emilia-Romagna">
     <h3>Sentinel-1 over Emilia-Romagna</h3>
     <p>29 April acquisition · 2 May and 16–17 May floods · 23 May acquisition</p>
+    <p>South is at the top and east is on the right, so this is a mirror image of a map. The Apennines are at the top left and the Venice lagoon is at the bottom.</p>
     <div className="sar-panels">
       {caseScene.products.slice(0, 2).map((product, i) => <figure key={product.id}>
-        <img src={previews[i]} alt={`Sentinel-1 archive preview for ${product.day}, showing textured land and the dark Adriatic Sea on the right.`}
+        <img src={previews[i]} alt={`Sentinel-1 archive preview for ${product.day}, with south at the top and east on the right. The Apennines are at the top left, the Venice lagoon is at the bottom and the dark Adriatic Sea is on the right.`}
           width="1024" height="648" loading="lazy" decoding="async" />
         <figcaption>
           <strong>{product.day} · {product.start} UTC</strong>

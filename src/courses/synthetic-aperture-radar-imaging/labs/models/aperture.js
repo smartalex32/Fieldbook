@@ -126,3 +126,11 @@ export function modeTiming({ antennaLength, strips = 1, staring = 1 }) {
   const share = staring / strips;
   return { share, resolution: stripmapAzimuthResolution(antennaLength) / share };
 }
+
+/** Bursts shown along the time axis. The odd count puts the marked place at the centre of the middle burst. */
+export const MODE_BLOCKS = 11;
+/** Whether the beam points at `strip` during `block`. The first strip always has the middle block. */
+export const burstOn = (block, strip, strips) => (((block - (MODE_BLOCKS - 1) / 2 - strip) % strips) + strips) % strips === 0;
+
+/** Brightness left by still-beam bursts. `offset` is the distance from the centre of one beam, in beam spacings. Teaching values. */
+export const burstBrightness = offset => 0.4 + 0.6 * Math.cos(Math.PI * offset) ** 2;

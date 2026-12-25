@@ -62,8 +62,8 @@ function PerpendicularBaseline() {
 }
 
 function HeightFringes() {
-  const hill = x => 170 * Math.exp(-((x / 0.42) ** 2)); const one = (x0, baseline, name) => { const step = heightOfAmbiguity({ wavelength, baseline }); const X = x => x0 + 88 + x * 88; const Y = h => 166 - h * 0.62; const rows = Array.from({ length: Math.floor(170 / step) }, (_, k) => (k + 1) * step); return <g><Mark x={x0 + 88} y={20}>{name}</Mark><Land points={samples(hill, -1, 1, 60).map(([x, h]) => [X(x), Y(h)])} base={174} />{rows.map(h => { const w = 0.42 * Math.sqrt(-Math.log(h / 170)); return <Line key={h} d={`M${X(-w)} ${Y(h)}H${X(w)}`} color={tone.total} width={2.4} />; })}<Mark x={x0 + 88} y={196}>{`a fringe each ${show(step, 1)} m`}</Mark></g>; };
-  return <>{one(14, 150, '150 m baseline')}{one(210, 300, '300 m baseline')}<Note x={200} y={218}>the same hill, 170 m high</Note></>;
+  const hill = x => 190 * Math.exp(-((x / 0.42) ** 2)); const one = (x0, baseline, name) => { const step = heightOfAmbiguity({ wavelength, baseline }); const X = x => x0 + 88 + x * 88; const Y = h => 166 - h * 0.62; const rows = Array.from({ length: Math.floor(190 / step) }, (_, k) => (k + 1) * step); return <g><Mark x={x0 + 88} y={20}>{name}</Mark><Land points={samples(hill, -1, 1, 60).map(([x, h]) => [X(x), Y(h)])} base={174} />{rows.map(h => { const w = 0.42 * Math.sqrt(-Math.log(h / 190)); return <Line key={h} d={`M${X(-w)} ${Y(h)}H${X(w)}`} color={tone.total} width={2.4} />; })}<Mark x={x0 + 88} y={196}>{`a fringe each ${show(step, 1)} m`}</Mark></g>; };
+  return <>{one(14, 150, '150 m baseline')}{one(210, 300, '300 m baseline')}<Note x={200} y={218}>the same hill, 190 m high</Note></>;
 }
 
 function DemResidual() {

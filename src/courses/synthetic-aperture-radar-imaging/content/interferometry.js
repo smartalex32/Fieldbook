@@ -41,7 +41,7 @@ With received path phase $-4\pi R/\lambda$, the result has path phase $4\pi(R_2-
 After removing geometric terms and referencing to stable ground, $\Delta\phi=-4\pi d_{\mathrm{LOS}}/\lambda$ for motion alone. The motion phase $\Delta\phi$ is in radians and line-of-sight displacement $d_{\mathrm{LOS}}$ is in metres, positive toward the radar.
 
 Reversing the product order reverses the phase sign.`),
-      concept('Reference the comparison in space as well as time', 'The phase includes flat-Earth geometry, relief, motion, atmospheric delay and noise. An unwrapped phase map also needs a reference location.\n\nSubtract the phase of a stable, coherent point from each pixel in its connected region. The result is relative to that location and the earlier acquisition.\n\nChoosing a moving reference offsets every inferred displacement in the region. The ASF HyP3 example uses positive displacement toward the radar and a negative factor to convert unwrapped phase.'),
+      concept('Reference the comparison in space as well as time', 'The phase includes flat-Earth geometry, relief, motion, atmospheric delay and noise. An unwrapped phase map also needs a reference location.\n\nSubtract the phase of a stable, coherent point from each pixel in its connected region. The result is relative to that location and the earlier acquisition.\n\nChoosing a moving reference offsets every inferred displacement in the region. The example from HyP3, the online processing service of the Alaska Satellite Facility (ASF), uses positive displacement toward the radar and a negative factor to convert unwrapped phase.'),
       concept('A wrapped angle repeats every turn', math`Wrapping stores an angle in one cycle, here $(-\pi,\pi]$ radians. The endpoints stand for the same direction.
 
 One full cycle, or fringe, corresponds to $\lambda/2$ of line-of-sight displacement if the phase is due to motion alone. An unknown whole turn makes any single wrapped pixel ambiguous.
@@ -176,7 +176,7 @@ Each factor is a direction cosine, the share of motion along that axis that the 
       'Use both time and spatial sampling': 'missed-between',
     },
     lab: 'atmosphere',
-    labPrompt: 'Look at one pair and find the bowl under the weather. Raise the number of averaged pairs, then add an orbit ramp and see which error the average does not remove.',
+    labPrompt: 'Start with one pair. The sinking ground makes a rise at the centre, and the weather hides it. Raise the number of averaged pairs, then add an orbit ramp and see which error the average does not remove.',
     concepts: [
       concept('Air changes the propagation delay', 'Water vapour in the lower atmosphere can delay the signal. A stratified delay comes from air in layers and often varies with elevation. Turbulent changes can make irregular patches.\n\nAt longer wavelengths, the ionosphere can add a dispersive phase pattern, which means that its size depends on the radio frequency. Compare weather and elevation and repeat the observation with other dates.'),
       concept('Geometry errors have spatial signatures', 'An orbit error can leave a long phase ramp. Removing a ramp blindly can also remove broad deformation.\n\nA digital elevation model (DEM) error creates phase correlated with perpendicular baseline and terrain. Use accurate orbits and inspect pairs with different baselines before correcting anything.'),

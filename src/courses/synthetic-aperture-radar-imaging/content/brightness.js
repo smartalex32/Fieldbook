@@ -236,7 +236,7 @@ The signed range projection relative to level ground of the same surface length 
     title: 'Geocoding and terrain correction',
     summary: 'Place radar echoes on a map and account for the area that contributed their power.',
     outcome: 'Specify an orbit, elevation, map grid and mask workflow for comparing two radar products.',
-    intuition: 'An uncorrected radar bright patch lies uphill from the same feature on a map. After aligning the position, the hill still looks unusually bright.',
+    intuition: 'In an uncorrected radar image, a bright patch on a hillside lies closer to the radar than the same feature on a map. After aligning the position, the hill still looks unusually bright.',
     prerequisites: ['foreshortening-layover-shadow', 'sigma-beta-gamma-and-decibels'],
     relevance: 'Refresh [map coordinate grids](#course/gis/gis-from-globe-to-coordinate-grid) and [coordinate frames](#course/coordinate-systems-transformations/coordinates-and-frames).',
     figureAfter: 'Find the ground location that fits the observation',

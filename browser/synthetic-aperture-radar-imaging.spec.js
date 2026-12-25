@@ -172,7 +172,7 @@ test.describe('Synthetic aperture radar', () => {
     await expect(labMetric(lab, /^HV ÷ VV[\d.]/)).toHaveText('0.00');
     await expect(lab.getByText('mostly double bounce', { exact: true })).toBeVisible();
     await lab.getByRole('slider', { name: 'Volume' }).fill('60');
-    await expect(labMetric(lab, /^HV ÷ VV[\d.]/)).toHaveText('0.43');
+    await expect(labMetric(lab, /^HV ÷ VV[\d.]/)).toHaveText('0.18');
 
     lab = await openLab(page, course, 'sigma-beta-gamma-and-decibels');
     await expect(labMetric(lab, 'Gamma nought, area 0.78')).toHaveText('−13.91 dB');
