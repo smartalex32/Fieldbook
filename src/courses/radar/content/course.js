@@ -1390,7 +1390,7 @@ const advanced = [
       {
         title: 'Detection, broad classification, and dataset leakage',
         text: 'Three questions need more and more evidence. Is there an echo? What kind of thing may it be, such as birds, rain or a small boat? Which one is it exactly?' +
-          '\n\nA computer model that sorts echoes must be tested on data it has not met. Pictures from the same morning share the weather, the place and the settings of the radar. If some of them are used for learning and others for testing, the model can recognise the morning instead of the birds. Keep whole days, places or instruments apart for the test.' +
+          '\n\nA computer model that sorts echoes must be tested on data it has not met. Pictures from the same morning share the weather, the place and the settings of the radar. If some of them are used for learning and others for testing, the model can recognize the morning instead of the birds. Keep whole days, places or instruments apart for the test.' +
           '\n\nPrecision is the share of alerts that were right, TP / (TP + FP). Recall is the share of real cases that were found, TP / (TP + FN). Here TP means true positives, FP false positives and FN false negatives.',
       },
     ],
@@ -1409,7 +1409,7 @@ const advanced = [
       },
       {
         prompt: 'A team that watches birds has 10,000 spectrogram pictures from one Tuesday morning. It splits them at random, 80% for training and 20% for testing, and reports that 95% of birds and rain are told apart correctly. What is wrong with this test?',
-        answer: 'Pictures from the same morning share the background, the wind, the distances and the settings of the receiver. The model can recognise the morning instead of the birds. A fair test keeps whole days, places and weather events apart, and includes weaker and stronger echoes. It also checks whether the model is right as often as it claims to be.',
+        answer: 'Pictures from the same morning share the background, the wind, the distances and the settings of the receiver. The model can recognize the morning instead of the birds. A fair test keeps whole days, places and weather events apart, and includes weaker and stronger echoes. It also checks whether the model is right as often as it claims to be.',
       },
     ],
     sources: [
