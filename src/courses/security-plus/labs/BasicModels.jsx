@@ -90,7 +90,7 @@ export function LayersModel() {
           <Arrow x1={42} y1={104} x2={answer === 'factor' ? x(0) - 13 : width - 58} y2={104} color={tone.bad} width={2.8} />
           {answer === 'alert' && <><path d={`M${x(1)} 72V30H${width - 62}`} fill="none" stroke={tone.good} strokeWidth="2.6" /><Arrow x1={width - 64} y1={30} x2={width - 48} y2={30} color={tone.good} width={2.6} /><Person x={width - 28} y={32} tone={tone.good} /><Note x={(x(1) + width - 64) / 2} y={22} tone={tone.good}>somebody is told</Note></>}
           {answer === 'backup' && <Arrow x1={x(2) + 11} y1={132} x2={width - 54} y2={132} color={tone.good} width={2.6} />}
-          <Page x={width - 48} y={90} w={40} h={56} tone={answer === 'alert' ? tone.limit : answer ? tone.good : tone.bad} strong={!answer} /><Note x={width - 34} y={82} tone={answer === 'alert' ? tone.limit : answer ? tone.good : tone.bad}>{answer ? recordsAfter[answer] : recordsWithout[event]}</Note>
+          <Page x={width - 48} y={90} w={40} h={56} tone={answer === 'alert' ? tone.limit : answer ? tone.good : tone.bad} strong={!answer} /><Note x={width - 4} y={82} anchor="end" tone={answer === 'alert' ? tone.limit : answer ? tone.good : tone.bad}>{answer ? recordsAfter[answer] : recordsWithout[event]}</Note>
         </>; }}
       </Drawing>
     </PlotStage>

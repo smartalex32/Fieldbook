@@ -63,7 +63,7 @@ test('the safeguard estimate changes sign with the number of events', async ({ p
   await events.press('ArrowLeft');
   await events.press('ArrowLeft');
   await expect(metric(lab, 'Expected loss before')).toHaveText('$15,000');
-  await expect(lab.getByText('−$3,000 a year', { exact: true })).toBeVisible();
+  await expect(lab.getByText('costs $3,000 a year more', { exact: true })).toBeVisible();
 });
 
 test('the exam squares show progress first and results by domain afterwards', async ({ page }) => {
