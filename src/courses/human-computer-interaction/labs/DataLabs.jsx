@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ChipToggle, ControlGroup, PlotStage, Segmented } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { Select } from '../../../components/lab/SystemPlot.jsx';
@@ -11,13 +11,14 @@ export function DensityLab() {
   const [variant, setVariant] = useState('all');
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('none');
+  const table = useRef(null);
   const all = variant === 'all';
   const matching = stationRows.filter(stationFilters[filter].test);
   const rows = sort === 'none' ? matching : sortByAge(matching, sort);
   const columns = all ? 6 : 4;
   return <Bench caption="Times are for 09:04 UTC. A reading is stale when it is more than 120 s old.">
     <PlotStage formula={columns + ' columns'} status={rows.length ? `${rows.length} of ${stationRows.length} stations` : 'No match'} tone={rows.length ? 'primary' : 'signal'}>
-      <div className="ux-table" tabIndex={0} role="region" aria-label="Station table">
+      <div className="ux-table ux-table-pinned" ref={table} tabIndex={0} role="region" aria-label="Station table">
         <table>
           <caption>OpenSky stations at 09:04 UTC</caption>
           <thead><tr><th scope="col">Station</th>
@@ -31,7 +32,7 @@ export function DensityLab() {
             {all ? <><td className="ux-number">{row.wind?.toFixed(1) ?? 'no data'}</td><td className="ux-number">{row.temp?.toFixed(1) ?? 'no data'}</td><td>{row.channel}</td></>
               : <td><details><summary>More about {row.id}</summary><p>{row.wind === null ? 'No wind reading' : `Wind ${row.wind} m/s, air ${row.temp.toFixed(1)} °C`}, channel {row.channel}</p></details></td>}
           </tr>; })}
-          {rows.length === 0 && <tr><td colSpan={columns}>No station has a wind above 20 m/s. <button type="button" className="button" onClick={() => setFilter('all')}>Clear the filter</button></td></tr>}</tbody>
+          {rows.length === 0 && <tr><td colSpan={columns}><div className="ux-table-empty">No reading is above 20 m/s. South 01 has no wind reading. <button type="button" className="button" onClick={() => { setFilter('all'); table.current.focus(); }}>Clear the filter</button></div></td></tr>}</tbody>
         </table>
       </div>
     </PlotStage>
@@ -142,9 +143,9 @@ export function ColourLab() {
       <ChipToggle label="Own cue for no reading" checked={ownCue} onChange={setOwnCue} />
     </ControlGroup>
     <Result items={[['Changes between lighter and darker', turns], ['Cells painted like calm air', calm + (ownCue ? 0 : 3)], ['Cells that really are calm', calm]]}>
-      {!ownCue ? 'Three silent stations look exactly like calm air. Give them their own cue to find them.'
-        : grey ? turns ? 'In grey, two different winds can share one shade. The order is gone.' : 'In grey the order is still there: lighter means more wind.'
-          : turns ? 'The bright bands look like edges, although the wind changes smoothly.' : 'The colours change as smoothly as the wind, and the silent stations stand out.'}
+      {grey ? turns ? 'In grey, two different winds can share one shade. The order is gone.' : 'In grey the order is still there: lighter means more wind.'
+        : turns ? 'The bright bands look like edges, although the wind changes smoothly.' : 'The colours change as smoothly as the wind.'}
+      {ownCue ? ' The three cells without a reading now stand out.' : ' Cells without a reading still look like calm air.'}
     </Result>
   </Bench>;
 }

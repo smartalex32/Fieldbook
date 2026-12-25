@@ -4,7 +4,7 @@ import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { c, Drawing, Label, Wire } from '../../../components/lab/SystemFigure.jsx';
 import { Badge, Button, Cell, Field, Screen, tone } from '../parts.jsx';
 import { Actions, Bench, Result } from './bench.jsx';
-import { contrastRatio, paints, prototypeStep, themeTokens } from './models.js';
+import { contrastRatio, paints, prototypeStep, targetSize, themeTokens } from './models.js';
 
 function PaintedBadge({ x, y, w, text, surface }) {
   return <g><rect x={x} y={y} width={w} height="34" rx="17" fill={surface} stroke={text} strokeWidth="1.6" />
@@ -60,7 +60,7 @@ const nodes = ['overview', 'station', 'form', 'error', 'saved'];
 const screens = { overview: 'Stations', station: 'North 07', form: 'Handoff', error: 'Handoff', saved: 'Handoff' };
 
 function PrototypeDrawing({ screen, visited, hasNote, errorPath }) {
-  return <Drawing height={244} maxWidth={560} label={`Prototype shows ${screens[screen]}${screen === 'error' ? ' with an error on the note' : screen === 'saved' ? ', saved' : ''}. Visited: ${visited.join(', ')}.`}>
+  return <Drawing height={244} maxWidth={560} label={`Prototype shows ${screens[screen]}${screen === 'error' && !hasNote ? ' with an error on the note' : screen === 'saved' ? ', saved' : ''}. Visited: ${visited.join(', ')}.`}>
     {width => {
       const gap = (width - 24) / 4;
       const at = { overview: [12, 208], station: [12 + gap, 208], form: [12 + gap * 2, 208], error: [12 + gap * 2, 226], saved: [12 + gap * 4, 208] };
@@ -70,8 +70,8 @@ function PrototypeDrawing({ screen, visited, hasNote, errorPath }) {
         <Screen x={left} y={8} w={244} h={146} title={screens[screen]}>
           {screen === 'overview' && <><Cell x={left + 14} y={46} w={216} h={34} tone={tone.limit} strong>North 07 · stale</Cell><Cell x={left + 14} y={88} w={216} h={34} tone={tone.rest}>East 04 · current</Cell></>}
           {screen === 'station' && <><Badge x={left + 14} y={48} state="Stale" /><Label x={left + 14} y={98} anchor="start" size={13} weight={500} halo="none">last seen 09:01 UTC</Label><Button x={left + 14} y={112} w={100}>Hand off</Button></>}
-          {(screen === 'form' || screen === 'error') && <><Field x={left + 14} y={64} w={216} name="Note" value={hasNote ? 'Feed stale since 09:01' : ''} tone={screen === 'error' ? tone.stop : c.axis} />
-            <Button x={left + 14} y={114} w={90}>Submit</Button>{screen === 'error' && <Label x={left + 116} y={134} anchor="start" size={13} tone={tone.stop} halo="none">Enter a note</Label>}</>}
+          {(screen === 'form' || screen === 'error') && <><Field x={left + 14} y={64} w={216} name="Note" value={hasNote ? 'Feed stale since 09:01' : ''} tone={screen === 'error' && !hasNote ? tone.stop : c.axis} />
+            <Button x={left + 14} y={114} w={90}>Submit</Button>{screen === 'error' && !hasNote && <Label x={left + 116} y={134} anchor="start" size={13} tone={tone.stop} halo="none">Enter a note</Label>}</>}
           {screen === 'saved' && <><Label x={left + 122} y={80} size={15} weight={700} tone={tone.good} halo="none">Handoff saved</Label><Label x={left + 122} y={106} size={13} weight={500} tone={hasNote ? c.ink : tone.stop} halo="none">{hasNote ? 'with your note' : 'with no note at all'}</Label></>}
         </Screen>
         <path d={`M${at.overview[0]} 188H${at.saved[0]}`} stroke={c.axis} strokeWidth="2" />
@@ -92,6 +92,7 @@ export function PrototypeLab() {
   const [kind, setKind] = useState('happy');
   const [visited, setVisited] = useState(['overview']);
   const [hasNote, setHasNote] = useState(false);
+  const move = useRef(null);
   const screen = visited.at(-1);
   const errorPath = kind === 'errors';
   function restart(value = kind) {
@@ -100,23 +101,25 @@ export function PrototypeLab() {
     setHasNote(false);
   }
   const silent = screen === 'saved' && !hasNote;
+  const ready = hasNote && (screen === 'form' || screen === 'error');
   return <Bench caption="The dots under the screen are the linked frames of the prototype. Filled dots have been visited.">
-    <PlotStage formula={errorPath ? 'prototype with an error path' : 'Submit always opens “saved”'} status={silent ? 'Saved nothing' : screen === 'saved' ? 'Saved' : screen === 'error' ? 'Needs a note' : 'In progress'}
-      tone={silent ? 'danger' : screen === 'saved' ? 'success' : screen === 'error' ? 'signal' : 'primary'}>
+    <PlotStage formula={errorPath ? 'prototype with an error path' : 'Submit always opens “saved”'} status={silent ? 'Saved nothing' : screen === 'saved' ? 'Saved' : ready ? 'Ready to submit' : screen === 'error' ? 'Needs a note' : 'In progress'}
+      tone={silent ? 'danger' : screen === 'saved' ? 'success' : screen === 'error' && !ready ? 'signal' : 'primary'}>
       <PrototypeDrawing screen={screen} visited={visited} hasNote={hasNote} errorPath={errorPath} />
     </PlotStage>
     <Actions>
-      {moves[screen].map(([action, label]) => <button key="move" type="button" className="button button-primary" onClick={() => {
+      {moves[screen].map(([action, label]) => <button key="move" ref={move} type="button" className="button button-primary" onClick={() => {
         if (action === 'restart') restart();
         else setVisited([...visited, prototypeStep(screen, action, hasNote, errorPath)]);
       }}>{label}</button>)}
-      {(screen === 'form' || screen === 'error') && !hasNote && <button type="button" className="button" onClick={() => setHasNote(true)}>Write the note</button>}
+      {(screen === 'form' || screen === 'error') && !hasNote && <button type="button" className="button" onClick={() => { setHasNote(true); move.current.focus(); }}>Write the note</button>}
     </Actions>
     <ControlGroup title="Prototype">
       <Segmented label="What is linked" value={kind} onChange={restart} options={[['happy', 'Success only'], ['errors', 'With an error path']]} />
     </ControlGroup>
     <Result items={[['Screens opened', visited.length], ['Note', hasNote ? 'written' : 'empty']]}>
       {silent ? 'The prototype claims success for an empty form. A participant could never show you how they recover.'
+        : ready ? 'The note is written. Submit it.'
         : screen === 'error' ? 'The station is kept and the message names the missing field. Now you can watch someone recover.'
           : screen === 'saved' ? 'The task is complete, and the result says so.'
             : screen === 'form' ? 'Try to submit without writing the note first.' : 'Follow the task as a participant would.'}
@@ -163,13 +166,15 @@ function FocusDrawing({ trail }) {
   </Drawing>;
 }
 
+const buttonGap = 4;
+
 function SizeDrawing({ size }) {
   return <Drawing height={150} maxWidth={420} label={`Two buttons ${size} pixels wide and tall, beside a 24 pixel square.`}>
     {width => {
-      const left = width / 2 - size - 2;
+      const left = width / 2 - size - buttonGap / 2;
       return <>
-        {[0, 1].map(index => <g key={index}><rect x={left + index * (size + 4)} y={74 - size / 2} width={size} height={size} rx="3" fill={tone.screen} fillOpacity=".25" stroke={tone.screen} strokeWidth="2" />
-          <circle cx={left + index * (size + 4) + size / 2} cy="74" r="12" fill="none" stroke={tone.limit} strokeWidth="1.8" strokeDasharray="3 3" /></g>)}
+        {[0, 1].map(index => <g key={index}><rect x={left + index * (size + buttonGap)} y={74 - size / 2} width={size} height={size} rx="3" fill={tone.screen} fillOpacity=".25" stroke={tone.screen} strokeWidth="2" />
+          <circle cx={left + index * (size + buttonGap) + size / 2} cy="74" r="12" fill="none" stroke={tone.limit} strokeWidth="1.8" strokeDasharray="3 3" /></g>)}
         <Label x={width / 2} y={20} size={13}>{size} by {size} px, drawn at real size</Label><Label x={width / 2} y={138} size={13} tone={tone.limit}>dashed circle: 24 px across</Label>
       </>;
     }}
@@ -186,9 +191,11 @@ export function AccessibilityLab() {
   const trigger = useRef(null);
   const title = useId();
   const ratio = contrastRatio(foreground, background);
-  const landed = stop => () => setTrail(path => path.at(-1) === stop ? path : [...path, stop]);
+  const target = targetSize(size, buttonGap);
+  // A mouse click also moves the focus, but the browser draws no ring for it.
+  const landed = stop => event => { if (event.target.matches(':focus-visible')) setTrail(path => path.at(-1) === stop ? path : [...path, stop]); };
   const status = { contrast: [ratio >= 4.5 ? 'Normal text passes' : ratio >= 3 ? 'Large text only' : 'Fails', ratio >= 4.5 ? 'success' : ratio >= 3 ? 'signal' : 'danger'],
-    focus: [trail.length ? 'Focus is visible' : 'Use the keyboard', trail.length ? 'success' : 'primary'], size: [size >= 24 ? 'Meets 24 px' : 'Needs spacing', size >= 24 ? 'success' : 'signal'] }[view];
+    focus: [trail.length ? 'Focus is visible' : 'Use the keyboard', trail.length ? 'success' : 'primary'], size: { size: ['Meets 24 px', 'success'], spacing: ['Passes by spacing', 'success'], close: ['Too small, too close', 'signal'] }[target] }[view];
   return <Bench caption={{ contrast: 'The line has a logarithmic scale, so equal steps are equal ratios.', focus: 'The drawing follows the real focus of the buttons below. The browser returns the focus when the dialog closes.', size: 'The two buttons are 4 px apart. The size test alone does not decide the criterion, because spacing and other exceptions exist.' }[view]}>
     <PlotStage formula={{ contrast: 'criterion 1.4.3', focus: 'criteria 2.1.2 and 2.4.7', size: 'criterion 2.5.8' }[view]} status={status[0]} tone={status[1]}>
       {view === 'contrast' ? <ContrastDrawing foreground={foreground} background={background} ratio={ratio} /> : view === 'focus' ? <FocusDrawing trail={trail} /> : <SizeDrawing size={size} />}
@@ -216,9 +223,9 @@ export function AccessibilityLab() {
     </>}
     <Result items={view === 'contrast' ? [['Contrast', ratio.toFixed(3) + ':1'], ['Normal text', ratio >= 4.5 ? 'Meets 4.5:1' : 'Below 4.5:1'], ['Large text', ratio >= 3 ? 'Meets 3:1' : 'Below 3:1']]
       : view === 'focus' ? [['Stops visited', trail.length], ['View refreshed', updates + (updates === 1 ? ' time' : ' times')]] : [['Button', `${size} × ${size} px`], ['Minimum', '24 × 24 px or an exception']]}>
-      {view === 'contrast' ? ratio >= 4.5 ? 'This pair passes at level AA for normal and large text.' : ratio >= 3 ? 'This pair is enough for large text only. Do not round 4.478 up to 4.5.' : 'This pair is too faint for any text at level AA.'
+      {view === 'contrast' ? ratio >= 4.5 ? 'This pair passes at level AA for normal and large text.' : ratio >= 3 ? 'This pair is enough for large text only.' + (ratio >= 4.45 ? ` Do not round ${ratio.toFixed(3)} up to 4.5.` : '') : 'This pair is too faint for any text at level AA.'
         : view === 'focus' ? trail.includes('close') && trail.at(-1) === 'open' ? 'The focus came back to the button that opened the dialog, so you can carry on where you were.' : 'Press Tab to reach the buttons, Enter to press one and Escape to leave the dialog.'
-          : size >= 24 ? 'Each button contains the 24 px circle, so the size test is met.' : 'The circles stick out of the buttons. If the circles of neighbours touch, the spacing exception does not help either.'}
+          : { size: 'Each button contains the 24 px circle, so the size test is met.', spacing: 'The buttons are too small, but the 24 px circles only touch and do not overlap, so the spacing exception applies.', close: 'The circles overlap, so the spacing exception does not apply.' }[target]}
     </Result>
   </Bench>;
 }

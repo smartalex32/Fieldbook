@@ -63,7 +63,7 @@ export const diagrams = {
   'freeze-probe': ['Ask while the screen is hidden', 'The replay stops without warning. The answer shows what the operator really took in, because it cannot be looked up. It is scored against what the screen had shown.'],
   'ux-alert-prioritization-isa182': ['Forty messages, two things to do', 'Most messages say that a routine job worked. Ten say the same thing about North 07 and one is about South 01. The queue shows one line for each problem that needs a person.'],
   deadband: ['One wind, two ways to raise the alarm', 'With a single limit at 15 m/s, every small dip clears the alarm and the next rise brings it back. With a deadband the alarm stays on until the wind falls to 13.5 m/s, so it is raised once.'],
-  'acked-not-fixed': ['Seen is not solved', 'Acknowledging changes who knows about the problem. The feed stays silent until data comes back seven steps later. A good queue shows both facts.'],
+  'acked-not-fixed': ['Seen is not solved', 'Acknowledging changes who knows about the problem. The feed stays silent until data comes back much later. A good queue shows both facts.'],
   'find-or-measure': ['Two reasons to test', 'In formative rounds the design changes after each round, because the aim is to improve it. In a summative test it stays fixed, because the aim is to measure it.'],
   'ux-usability-testing-metrics': ['Four sessions with prototype A', 'Person 3 was the fastest and handed off the wrong station. Person 4 ran out of time. Two of four finished alone within 45 s. The sessions are made up.'],
   'sus-contributions': ['How ten answers become one score', 'The answer 4 earns three points on an odd statement, and the answer 2 earns three points on an even one. Thirty points times 2.5 is a score of 75.'],

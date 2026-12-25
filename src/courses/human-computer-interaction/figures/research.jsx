@@ -37,7 +37,7 @@ function HandoffJourney() {
     {lanes.map(([name, y]) => <g key={name}><rect x="8" y={y - 22} width="384" height="44" rx="4" fill={tone.screen} fillOpacity=".06" stroke={c.line} /><Label x={16} y={y + 5} anchor="start" size={13} weight={500} tone={c.muted}>{name}</Label></g>)}
     <Wire d="M126 40H200L274 92L352 144" tone={tone.person} width={2.6} />
     {stops.map(([x, y, name], index) => <g key={name}><Step x={x} y={y} n={index + 1} /><Label x={index === 2 ? 256 : x} y={index === 3 ? 184 : index === 2 ? y + 5 : y - 16} anchor={index === 2 ? 'end' : 'middle'} size={13}>{name}</Label></g>)}
-    <path d="M300 74l9 -14 9 14Z" fill={tone.stop} /><Label x={324} y={74} anchor="start" size={13} tone={tone.stop}>time is</Label><Label x={324} y={90} anchor="start" size={13} tone={tone.stop}>not here</Label>
+    <path d="M256 46l9 -14 9 14Z" fill={tone.stop} /><Label x={281} y={45} anchor="start" size={13} tone={tone.stop}>no time here</Label>
   </>;
 }
 

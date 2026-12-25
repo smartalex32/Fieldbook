@@ -6,7 +6,7 @@ import { alarmEvents, chatter, gust, onsets, windowMeans } from '../labs/models.
 
 function ThreeScreens() {
   return <>
-    <Cell x={80} y={12} w={240} h={34} tone={tone.rest}>wall: 3 current, 1 stale</Cell>
+    <Cell x={50} y={12} w={300} h={34} tone={tone.rest}>wall: 2 current, 1 stale, 1 unknown</Cell>
     <Screen x={134} y={70} w={132} h={92} title="Triage"><Cell x={142} y={100} w={116} h={24} tone={tone.limit} strong>North 07</Cell><Cell x={142} y={130} w={116} h={24} tone={tone.rest}>East 04</Cell></Screen>
     <Screen x={6} y={78} w={118} h={84} title="Map" tone={tone.data}><path d="M12 146C40 120 60 150 82 130S110 112 118 120" fill="none" stroke={tone.data} strokeWidth="2" /></Screen>
     <Screen x={276} y={78} w={118} h={84} title="Procedures" tone={tone.rest}><path d="M288 118H380M288 132H366M288 146H374" stroke={c.axis} strokeWidth="4" strokeOpacity=".5" /></Screen>
@@ -75,7 +75,7 @@ function EventsAndAlarms() {
   return <>
     <Label x={8} y={20} anchor="start" size={13} weight={700}>40 messages in one minute</Label>
     {alarmEvents.map((event, index) => <rect key={index} x={10 + index * 9.5} y={event.action ? 32 : 44} width="6" height={event.action ? 34 : 22} rx="1.5" fill={event.key === 'north-outage' ? tone.stop : event.key === 'south-clock' ? tone.limit : tone.rest} fillOpacity={event.action ? 1 : 0.4} />)}
-    <Arrow x1={142} y1={70} x2={142} y2={100} color={tone.stop} /><Arrow x1={260} y1={70} x2={260} y2={150} color={tone.limit} />
+    <Arrow x1={142} y1={70} x2={142} y2={100} color={tone.stop} /><Arrow x1={250.5} y1={70} x2={250.5} y2={150} color={tone.limit} />
     <Cell x={8} y={104} w={234} h={36} tone={tone.stop} strong>North 07 outage · 10 times</Cell><Cell x={170} y={154} w={222} h={36} tone={tone.limit} strong>South 01 clock · once</Cell>
     <Label x={392} y={126} anchor="end" size={13} weight={500}>needs a person</Label><Label x={8} y={178} anchor="start" size={13} weight={500}>needs a person</Label>
     <Label x={200} y={216} size={13} weight={500} tone={c.muted}>29 grey messages report routine success: log only</Label>

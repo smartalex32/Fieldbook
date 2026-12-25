@@ -92,11 +92,12 @@ export function FormLab() {
   function submit(event) {
     event.preventDefault();
     const next = handoffErrors(station, note);
+    const focused = { [prefix + '-station']: 'Station field', [prefix + '-note']: 'Note field' }[document.activeElement.id] ?? (event.currentTarget.contains(document.activeElement) ? 'Submit button' : 'not in the form');
     const typed = [station, note].filter(value => value.trim()).length;
     setErrors(next);
     if (next.station || next.note) {
       setStatus(specific ? 'Correct the marked field.' : 'Submission failed. Try again.');
-      setOutcome({ kept: specific ? typed : 0, typed, focus: specific ? next.station ? 'Station field' : 'Note field' : 'Submit button' });
+      setOutcome({ kept: specific ? typed : 0, typed, focus: specific ? next.station ? 'Station field' : 'Note field' : focused });
       if (!specific) {
         setStation('');
         setNote('');
@@ -104,7 +105,7 @@ export function FormLab() {
     } else {
       const name = station.trim();
       setStatus('Handoff saved for ' + name + ' in this example.' + (name === 'North 07' ? '' : ' The exercise asks for North 07.'));
-      setOutcome({ kept: typed, typed, focus: 'Submit button', saved: true });
+      setOutcome({ kept: typed, typed, focus: focused, saved: true });
     }
   }
   const message = field => specific && errors[field] && <p id={`${prefix}-${field}-error`} className="ux-field-error"><span aria-hidden="true">▲</span> {errors[field]}</p>;

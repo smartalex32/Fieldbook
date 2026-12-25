@@ -37,6 +37,8 @@ export function StreamLab() {
   const [pausedAt, setPausedAt] = useState(null);
   const clock = usePlayhead({ duration: 12, rate: 1.5, step: 1 });
   const minute = Math.floor(clock.time + 1e-6);
+  // The clock starts over at the end, and a pause from the last run would then follow the live data.
+  if (pausedAt !== null && minute < pausedAt) setPausedAt(null);
   const view = streamView(minute, lastSent, pausedAt);
   const paused = pausedAt !== null;
   return <Bench caption="The status turns to Stale when the last reading is more than 120 s old.">
@@ -70,9 +72,9 @@ function ReplayDrawing({ second, hidden }) {
 }
 
 const questions = {
-  seen: ['How old was the last reading of North 07?', [['a', 'up to 110 s'], ['b', '111 to 130 s'], ['c', '131 s or more']]],
+  seen: ['How old was the last reading of North 07?', [['a', 'up to 95 s'], ['b', '96 to 115 s'], ['c', '116 s or more']]],
   meaning: ['Could that reading support a report on the wind now?', [['yes', 'Yes, it was current'], ['no', 'No, it was stale']]],
-  soon: ['If the station stays silent, what will its badge say in one minute?', [['yes', 'Current'], ['no', 'Stale']]],
+  soon: ['If the station stays silent, what will its badge say in 30 seconds?', [['yes', 'Current'], ['no', 'Stale']]],
 };
 
 export function ProbeLab() {
@@ -99,7 +101,7 @@ export function ProbeLab() {
     <Result items={Object.keys(questions).map((key, index) => [['Perception', 'Comprehension', 'Projection'][index], !done ? 'open' : answers[key] === truth[key] ? 'right' : 'not right'])}>
       {!frozen ? 'Try to keep all three stations in mind. You do not know when the replay will stop.'
         : !done ? 'The answers appear when you have chosen all three.'
-          : `North 07 was ${replayAges(second)[0].age} s old, so it was ${freshness(replayAges(second)[0].age).toLowerCase()}. One minute of silence later it is stale in any case.`}
+          : `North 07 was ${replayAges(second)[0].age} s old, so it was ${freshness(replayAges(second)[0].age).toLowerCase()}. After 30 more seconds of silence it is ${freshness(replayAges(second)[0].age + 30).toLowerCase()}.`}
     </Result>
   </Bench>;
 }

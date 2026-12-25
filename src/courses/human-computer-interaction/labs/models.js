@@ -162,12 +162,21 @@ export function searchDisplay(kind, count, trial) {
   });
 }
 
-/** The view after a number of refreshes. Times are minutes after 09:00. A silent station keeps its last reading from 08:58. */
-export function refreshedView(presses, sending) {
-  const now = 1 + presses;
-  const observed = sending ? now : -2;
-  const age = (now - observed) * 60;
-  return { now, observed, age, status: freshness(age) };
+/** Times are minutes after 09:00. The station fell silent after its reading from 08:58. */
+export const firstView = { now: 1, observed: -2 };
+
+/** One press of Refresh, a minute after the last one. Only a sending station puts a newer reading into the store. */
+export const refresh = ({ now, observed }, sending) => ({ now: now + 1, observed: sending ? now + 1 : observed });
+
+/** 2.5.8 for equal square buttons in a row. Circles of 24 px on the button centres may touch, but not overlap. */
+export function targetSize(size, gap) {
+  return size >= 24 ? 'size' : size + gap >= 24 ? 'spacing' : 'close';
+}
+
+/** A chance as a whole percentage that never turns a possible outcome into a certain or an impossible one. */
+export function chanceText(chance) {
+  const whole = Math.round(100 * chance);
+  return whole === 100 && chance < 1 ? 'over 99%' : whole === 0 && chance > 0 ? 'under 1%' : whole + '%';
 }
 
 /** Lines of the menu tree as they are drawn: every top-level entry, plus the children of each entry on the current path. */
@@ -275,8 +284,8 @@ export function onsets(values, limit, deadband) {
 /** Example completion times in seconds of four operators who tried both prototypes. */
 export const paired = [{ a: 34, b: 36 }, { a: 40, b: 38 }, { a: 42, b: 38 }, { a: 44, b: 36 }];
 
-/** Two values shown with one encoding. The task is to say how many times as large the second one is. */
-export const guessPairs = [[4, 12], [10, 15], [12, 6], [5, 20], [8, 10], [16, 4], [6, 15], [18, 9]];
+/** Two values shown with one encoding. The task is to say how many times as large the second one is, and the slider in steps of 0.1 can reach every ratio. */
+export const guessPairs = [[4, 12], [10, 15], [12, 6], [5, 20], [10, 12], [20, 4], [6, 15], [18, 9]];
 
 /** Size of an estimate's error relative to the true ratio, in percent. */
 export const ratioError = (guess, [first, second]) => Math.abs(guess - second / first) / (second / first) * 100;
@@ -288,9 +297,9 @@ export function streamView(minute, lastSent, pausedAt) {
   return { now: minute, observed, age: (minute - observed) * 60, status: freshness((minute - observed) * 60), trendEnd: shown, waiting: observed - shown };
 }
 
-/** Station ages on the replay screen at a given second. North 07 has been silent since second 0. */
+/** Station ages on the replay screen at a given second. North 07 is silent, so its age passes 120 s during the replay. */
 export function replayAges(second) {
-  return [{ id: 'North 07', age: 90 + second }, { id: 'East 04', age: second % 30 }, { id: 'West 02', age: (second + 12) % 40 }];
+  return [{ id: 'North 07', age: 75 + second }, { id: 'East 04', age: second % 30 }, { id: 'West 02', age: (second + 12) % 40 }];
 }
 
 /** Page positions for the sticky-panel lab. Each control is 36 px high. The browser scrolls just far enough to show the focused one. */
@@ -330,5 +339,5 @@ export const streamWind = minute => [11, 12, 11, 13, 12, 14, 13, 15, 14, 16, 15,
 export function probeAnswers(second) {
   const [{ age }] = replayAges(second);
   const support = state => state === 'Current' ? 'yes' : 'no';
-  return { seen: age <= 110 ? 'a' : age <= 130 ? 'b' : 'c', meaning: support(freshness(age)), soon: support(freshness(age + 60)) };
+  return { seen: age <= 95 ? 'a' : age <= 115 ? 'b' : 'c', meaning: support(freshness(age)), soon: support(freshness(age + 30)) };
 }

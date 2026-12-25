@@ -103,6 +103,32 @@
   overflow: auto;
 }
 
+/* The row name stays in view while the other columns scroll. */
+.ux-table-pinned :is(th, td):first-child:not([colspan]) {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--plot);
+}
+
+.ux-table-pinned tr[data-status='Stale'] > :first-child {
+  background: var(--accent-soft);
+}
+
+.ux-table-pinned {
+  container-type: inline-size;
+}
+
+.ux-table-empty {
+  position: sticky;
+  inset-inline-start: 0.75rem;
+  inline-size: calc(100cqi - 1.5rem);
+}
+
+.ux-table-empty .button {
+  display: block;
+  margin-block-start: 0.5rem;
+}
+
 .ux-table-long {
   max-block-size: 18rem;
 }

@@ -5,7 +5,7 @@ import { Curve, FigurePlot, samples } from '../../../components/lab/FigurePlot.j
 import { Arrow, c, Cross, Device, Drawing, Label, Wire } from '../../../components/lab/SystemFigure.jsx';
 import { Lines, Screen, stateTone, tone } from '../parts.jsx';
 import { Actions, Bench, Result } from './bench.jsx';
-import { discoveryChance, refreshedView, searchDisplay } from './models.js';
+import { chanceText, discoveryChance, firstView, freshness, refresh, searchDisplay } from './models.js';
 
 const seconds = value => value.toFixed(1) + ' s';
 
@@ -100,40 +100,42 @@ function RefreshDrawing({ view, sending, message }) {
 }
 
 export function RefreshLab() {
-  const [presses, setPresses] = useState(0);
+  const [{ now, observed }, setView] = useState(firstView);
   const [sending, setSending] = useState(false);
   const [wording, setWording] = useState('vague');
-  const view = refreshedView(presses, sending);
+  const age = (now - observed) * 60;
+  const view = { now, observed, age, status: freshness(age) };
+  const over = now >= 30 || (!sending && age >= 480);
   const message = wording === 'vague' ? ['Updated', clock(view.now)] : ['view ' + clock(view.now), 'reading ' + clock(view.observed)];
   return <Bench caption="All times are UTC on one example morning. The bar ends at 480 s.">
     <PlotStage formula="Refresh view reads the store" status={view.status} tone={view.status === 'Current' ? 'success' : 'signal'}>
       <RefreshDrawing view={view} sending={sending} message={message} />
     </PlotStage>
     <Actions>
-      <button type="button" className="button button-primary" aria-disabled={presses === 5} onClick={() => setPresses(Math.min(5, presses + 1))}>Refresh view</button>
-      <button type="button" className="button" onClick={() => setPresses(0)}>Start again</button>
+      <button type="button" className="button button-primary" aria-disabled={over} onClick={() => { if (!over) setView(refresh(view, sending)); }}>Refresh view</button>
+      <button type="button" className="button" onClick={() => setView(firstView)}>Start again</button>
     </Actions>
     <ControlGroup title="Station and message">
       <Segmented label="Message after a refresh" value={wording} onChange={setWording} options={[['vague', '“Updated”'], ['clear', 'Both times']]} />
       <ChipToggle label="Station is sending" checked={sending} onChange={setSending} />
     </ControlGroup>
-    <Result items={[['Clock', clock(view.now)], ['Last reading', clock(view.observed)], ['Presses', presses]]}>
-      {sending ? 'The station sends a reading every minute, so each refresh finds a new one.'
-        : wording === 'vague' ? '“Updated” sounds like a new reading, but only the view is new. The reading is still from 08:58.'
+    <Result items={[['Clock', clock(view.now)], ['Last reading', clock(view.observed)], ['Presses', now - firstView.now]]}>
+      {over ? 'The example ends here. Press “Start again” for another try.'
+        : sending ? age ? `The station is sending again, but the view still holds the reading from ${clock(observed)}. It changes only when you press “Refresh view”.` : 'A new reading had reached the store, and this refresh fetched it.'
+        : !age ? 'The station is silent from now on. The store keeps this last reading.'
+        : wording === 'vague' ? '“Updated” sounds like a new reading, but only the view is new. The reading is still from ' + clock(observed) + '.'
           : 'The two times make it plain that the view is new and the reading is not.'}
     </Result>
   </Bench>;
 }
 
-const percent = value => Math.round(100 * value) + '%';
-
 export function DiscoveryLab() {
   const [chance, setChance] = useState(31);
   const [sessions, setSessions] = useState(5);
   const found = discoveryChance(chance / 100, sessions);
-  const shown = Math.round(100 * found);
+  const shown = Math.min(99, Math.round(100 * found));
   return <Bench caption="100 dots stand for 100 studies of the same size. The share is the model’s expected value, not a simulation.">
-    <PlotStage formula="1 − (1 − p)ⁿ" status={percent(found) + ' see it'} tone={found >= 0.8 ? 'success' : 'signal'}>
+    <PlotStage formula="1 − (1 − p)ⁿ" status={chanceText(found) + ' see it'} tone={found >= 0.8 ? 'success' : 'signal'}>
       <Drawing height={width => width < 480 ? 384 : 240} maxWidth={620} label={`${shown} of 100 studies with ${sessions} sessions see the issue at least once.`}>
         {width => {
           const stacked = width < 480;
@@ -166,7 +168,7 @@ export function DiscoveryLab() {
       <Slider name="Sessions that show the issue" min={5} max={60} value={chance} format={value => value + '%'} onChange={setChance} />
       <Slider name="Sessions in the study" min={1} max={15} value={sessions} onChange={setSessions} />
     </ControlGroup>
-    <Result items={[['Seen at least once', percent(found)], ['Missed completely', percent(1 - found)]]}>
+    <Result items={[['Seen at least once', chanceText(found)], ['Missed completely', chanceText(1 - found)]]}>
       {found >= 0.8 ? 'Most studies of this size would see this issue at least once.' : `About ${100 - shown} in 100 studies of this size would finish without seeing this issue. An empty result would not show that it is absent.`}
     </Result>
   </Bench>;

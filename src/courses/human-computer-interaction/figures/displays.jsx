@@ -63,7 +63,7 @@ function RowsInPage() {
     <path d="M128 114L200 58M128 142L200 190" stroke={tone.screen} strokeDasharray="4 3" />
     <Screen x={202} y={40} w={182} h={150} title="Rows 421 to 424">{['Lake 21', 'Lake 22', 'Lake 23', 'Lake 24'].map((name, index) => <Cell key={name} x={214} y={70 + index * 29} w={158} h={25}>{name}</Cell>)}</Screen>
     <Label x={294} y={214} size={13} tone={tone.stop}>find “North 07”: 0 results</Label>
-    <Arrow x1={22} y1={62} x2={48} y2={62} color={tone.stop} /><Label x={86} y={246} size={13} weight={500}>North 07 is row 38</Label>
+    <Arrow x1={22} y1={46} x2={48} y2={46} color={tone.stop} /><Label x={86} y={246} size={13} weight={500}>North 07 is row 38</Label>
   </>;
 }
 
