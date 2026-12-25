@@ -14,7 +14,7 @@ export const imageLessons = [
       'Count samples and attachments': ['frame-bytes'],
     },
     lab: 'alias',
-    labPrompt: 'Start with 0.9 stripes per pixel and one sample. Compare the real stripes with the pixels, then move the stripes in small steps. Raise the number of samples and watch the false bands fade.',
+    labPrompt: 'Start with 0.9 stripes per pixel and one sample. Compare the real stripes with the pixels, then move the stripes in small steps. Raise the number of samples and watch the false stripes fade.',
     labModelNote: 'The stripes vary smoothly between black and white. Real textures also contain hard edges, which need more samples.',
     concepts: [
       concept('A path and a grid answer different queries', 'A **raster** is a grid with one value in each cell. The cells of a picture are called **pixels**. A photograph is stored this way, because neighbouring pixels can have nothing to do with each other.\n\nA **vector path** stores a few points and a drawing rule instead. A cubic Bézier curve, for example, keeps four control points and works out a smooth line from them. It can be worked out again for every zoom, so it stays sharp.\n\nA screen has pixels, so both kinds end up as a raster in the end. The memory that receives the finished pixels is called the **framebuffer**.'),

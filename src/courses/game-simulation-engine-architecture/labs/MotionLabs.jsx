@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Dot, Line, Ray, Scale, Stick, Text, tone } from '../parts.jsx';
 import { Bench, c, ChipToggle, ControlGroup, Curve, Drawing, FigurePlot, Legend, metres, path, Playback, PlotStage, samples, Segmented, Select, Slider, usePlayhead } from './bench.jsx';
 import { blendPose, contactDuration, idlePose, legAngles, solveLeg, walkPose, wallContact } from './bodies.js';
@@ -84,10 +84,10 @@ export function ContactLab() {
   const duration = contactDuration({ speed, angle });
   const run = wallContact({ mass, speed, angle, restitution: bounce, mode, duration });
   const clock = usePlayhead({ duration, step: 0.25, rate: 0.6, initial: duration });
-  // A run that was shown to its end stays at its end when a slider makes it longer.
+  // A run that was shown to its end stays at its end when a slider makes it longer. This runs before the next input, so a fast drag cannot lose it.
   const ended = useRef(true);
-  useEffect(() => { if (ended.current) clock.seek(duration); }, [duration]);
-  useEffect(() => { ended.current = clock.time >= duration - 1e-6; });
+  useLayoutEffect(() => { if (ended.current) clock.seek(duration); }, [duration]);
+  useLayoutEffect(() => { ended.current = clock.time >= duration - 1e-6; });
   const place = run.at(clock.time);
   const after = Math.hypot(...run.out);
   const met = clock.time >= run.impact;

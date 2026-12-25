@@ -90,11 +90,12 @@ test('scientific palette and relief change appearance while leaving contour and 
   await expect(segments).toHaveText(original);
 });
 
-// The camera lab has too many sliders for every combination, so its two lessons have their own sweep below.
+// The camera lab and the ray lab have too many sliders for every combination, so their lessons have their own sweeps below.
 const manySliders = ['gfx-coordinate-spaces-mvp', 'gfx-cameras-projections-frustums'];
+const rayLessons = ['gfx-ray-tracing-fundamentals', 'gfx-scene-graphs-bvh'];
 const gfx = catalog.coursesById.get('gfx');
 checkCoursePictures({ ...gfx, curriculum: gfx.curriculum.map(group => ({ ...group, units: group.units.map(unit => ({ ...unit,
-  lessons: unit.lessons.map(lesson => manySliders.includes(lesson.id) ? { ...lesson, lab: undefined } : lesson) })) })) });
+  lessons: unit.lessons.map(lesson => [...manySliders, ...rayLessons].includes(lesson.id) ? { ...lesson, lab: undefined } : lesson) })) })) });
 
 for (const width of [320, 1280]) {
   for (const id of manySliders) {
@@ -130,6 +131,39 @@ for (const width of [320, 1280]) {
             await expectSound(page, [api, projection, 'all', key].join(', '));
           }
         }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+// The choice of what dragging moves changes nothing in the drawing, so it is not multiplied in.
+for (const width of [320, 1280]) {
+  for (const id of rayLessons) {
+    test(`the ray lab in ${id} stays sound with every position low, middle and high at ${width} px`, async ({ page }) => {
+      test.setTimeout(300_000);
+      const errors = [];
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto('/#course/gfx/' + id);
+      const section = lab(page, 'Ray and BVH Tracer');
+      await expect(section.locator('.lab-stage-plot').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const slider = name => section.getByRole('slider', { name, exact: true });
+      const positions = ['Camera X (m)', 'Camera Y (m)', 'Aim X (m)', 'Aim Y (m)', 'Light X (m)', 'Light Y (m)'];
+      const visit = async (rest, where) => {
+        if (!rest.length) return expectSound(page, where);
+        // Low, middle and high for the first ray, and both ends for the light.
+        for (const value of rest.length > 2 ? [['X', -8, 4, 16], ['Y', -7, 0, 7]].find(([axis]) => rest[0].includes(axis)).slice(1) : rest[0].includes('X') ? [-8, 16] : [-7, 7]) {
+          await slider(rest[0]).fill(String(value));
+          await visit(rest.slice(1), `${where}, ${rest[0]} ${value}`);
+        }
+      };
+      for (const [hits, boxes] of [[4, true], [1, false]]) {
+        await slider('Maximum surface hits').fill(String(hits));
+        await section.getByRole('checkbox', { name: 'Show BVH boxes' }).setChecked(boxes);
+        await visit(positions, `${hits} hits`);
       }
       expect(errors).toEqual([]);
     });

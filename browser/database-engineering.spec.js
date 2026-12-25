@@ -26,7 +26,7 @@ async function openLab(page, lessonId) {
 
 test('query and storage labs reach the results named in their prompts', async ({ page }) => {
   test.slow();
-  let { reads, set, choose, pick, tick } = await openLab(page, 'db-sql-joins-aggregates');
+  let { lab, reads, set, choose, pick, tick } = await openLab(page, 'db-sql-joins-aggregates');
   await reads('Joined rows', '3');
   await choose('Join type', 'left');
   await reads('Joined rows', '4');
@@ -35,7 +35,7 @@ test('query and storage labs reach the results named in their prompts', async ({
   await reads('Joined rows', '3');
   await pick('WHERE');
   await reads('Rows after WHERE', '1');
-  await expect(lab).toContainText('Every reading of A is too early for WHERE. C had only a placeholder');
+  await expect(lab).toContainText('Every reading of B is too early for WHERE. C had only a placeholder');
 
   ({ reads, set, pick } = await openLab(page, 'db-modern-sql-ctes-windows'));
   await reads('Mean beside the last row', '17.0 °C');

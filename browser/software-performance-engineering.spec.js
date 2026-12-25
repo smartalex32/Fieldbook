@@ -1,12 +1,37 @@
 import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
-import { checkCoursePictures } from './fixtures/sensing-pictures.js';
+import { checkCoursePictures, expectSound } from './fixtures/sensing-pictures.js';
 
 test.describe.configure({ mode: 'parallel' });
 
 const course = catalog.coursesById.get('software-performance-engineering');
 
-checkCoursePictures(course);
+// Each profile in the flame graph has its own call paths, so that lab has its own sweep below.
+const flame = 'sampling-and-flame-graphs';
+checkCoursePictures({ ...course, curriculum: course.curriculum.map(group => ({ ...group, units: group.units.map(unit => ({ ...unit,
+  lessons: unit.lessons.map(lesson => lesson.id === flame ? { ...lesson, lab: undefined } : lesson) })) })) });
+
+for (const width of [320, 1280]) {
+  test(`the flame graph stays sound for every call path of both profiles at ${width} px`, async ({ page }) => {
+    const errors = [];
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({ width, height: 740 });
+    const { lab, pick } = await openLab(page, flame);
+    await page.evaluate(() => document.fonts.ready);
+    for (const profile of ['CPU stacks', 'Waiting stacks']) {
+      await pick(profile);
+      const paths = lab.getByRole('combobox', { name: 'Call path', exact: true });
+      const values = await paths.locator('option').evaluateAll(options => options.map(option => option.value));
+      expect(values.length).toBeGreaterThan(3);
+      for (const value of values) {
+        await paths.selectOption(value);
+        await expectSound(page, `${profile}, ${value}`);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 /** Opens the lab of one lesson, with short ways to read a result and set a control. */
 async function openLab(page, lessonId) {
