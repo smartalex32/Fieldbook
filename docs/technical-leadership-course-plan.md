@@ -104,6 +104,22 @@ Capstone `alder-pilot-decision` uses a new evidence packet and capacity change. 
 - **Alder design review** (`lead-the-design-review`). Select an option and a recorded evidence packet. Compare the fixed 200-record, 15-minute envelope, integrity across supported receivers and rollback rehearsal. The live result gives the evidence ID, disposition and reason. Cases include an observed failure, unavailable evidence, an exact-limit run and a compliant option. The fictional observations establish eligibility for Mara to record technical entry to a scoped pilot. Nadia still owns activation.
 - **Alder debt planning** (`prioritise-technical-debt`). Select a planning window and toggle debt items. Compare combined repayment with capacity after protected duties. Inspect projected hours of recurring work avoided under explicit activity counts, ownership and uncertainty. Activities are fixed, benefits are assumed independent, costs are indivisible and capacity belongs to one compatible skill pool. Mapping savings depend on the adapter remaining in use for the counted onboardings.
 
+Seven further labs use the pure functions in [models.js](../src/courses/technical-leadership/labs/models.js). None gives a person a score.
+
+| Lesson | Lab | What changes | Verification witness |
+| --- | --- | --- | --- |
+| `map-decision-rights` | Find who must say yes | Five kinds of change | Going live needs Mara and Nadia. A contract change adds Ivo. |
+| `frame-a-technical-decision` | Clear the backlog in time | Backlog, sending and arriving rates | 200 readings at 21 out and 1 in take 10 min |
+| `coordinate-the-pilot` | Be ready by the booked day | Version date, check lengths, booking, shared slot | A version on day 5 is ready on day 9, or day 7 with a shared slot |
+| `delegate-an-engineering-outcome` | Place a checkpoint | Checkpoint, wrong turn, first outside use | A checkpoint before the wrong turn finds nothing |
+| `mentor-through-a-review` | Try to fool a check | Fault and comparison | A swapped reading passes the count and fails the identifier match |
+| `set-an-engineering-standard` | Keep exceptions from piling up | New exceptions, end dates and length | Two a month for three months settle at six |
+| `work-through-disagreement` | Test whether a dispute matters | Two upkeep estimates, branches, upgrade cost | Estimates of 2 h and 5 h both favour the adapter at six branches and 40 h |
+
+## Drawings
+
+Every lesson opens with an everyday comparison and has a drawing beside each concept that a picture can explain, 42 in all. The optional follow-up packet stays as text because the review lab draws it. The captions are in [diagrams.js](../src/courses/technical-leadership/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/technical-leadership/figures).
+
 ## Deferred depth
 
 Commercialisation, intellectual property, broad career and organisational development, technology scanning, financial and probabilistic decision models, formal lifecycle boards, and enterprise-scale standards adoption require additional study and evidence. These are scope boundaries for this implementation.
@@ -114,7 +130,7 @@ Formal employment actions, legal obligations and collections-control design, bec
 
 ## Integration handoff
 
-The new course adds 3 groups, 4 units, 14 lessons, 9 worked examples, 18 revealable practice items, 4 unit assessments and 1 capstone with 16 scored questions in total. Five lessons are explanation-only, including the replay evidence bridge. The course has 2 original diagrams, 2 deterministic labs, 19 glossary entries, 7 reference entries and a Sources page.
+The new course adds 3 groups, 4 units, 14 lessons, 9 worked examples, 18 revealable practice items, 4 unit assessments and 1 capstone with 16 scored questions in total. Five lessons are explanation-only, including the replay evidence bridge. The course has 42 original diagrams, 9 deterministic labs, 19 glossary entries, 7 reference entries and a Sources page.
 
 The integration registry owns the professional-domain entry and optional overview refreshers. The lessons also link to these existing preparation routes at first use.
 

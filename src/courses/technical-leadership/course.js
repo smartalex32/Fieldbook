@@ -8,6 +8,10 @@ import { glossary } from './content/glossary.js';
 import { mentoringLessons } from './content/mentoring.js';
 import { ownershipLessons } from './content/ownership.js';
 
+const loadDecision = () => import('./labs/DecisionLabs.jsx');
+const loadPractice = () => import('./labs/PracticeLabs.jsx');
+const lab = (title, name, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 export default {
   id: 'technical-leadership',
   title: 'Technical Leadership',
@@ -75,6 +79,13 @@ export default {
       title: 'Alder debt planning',
       Component: lazy(() => import('./labs/DebtPlanningLab.jsx')),
     },
+    'route-a-change': lab('Find who must say yes', 'ApprovalLab', loadDecision),
+    'clear-the-backlog': lab('Clear the backlog in time', 'CatchUpLab', loadDecision),
+    'ready-by-the-booking': lab('Be ready by the booked day', 'PacketLab', loadDecision),
+    'does-it-change-the-choice': lab('Test whether a dispute matters', 'UpkeepLab', loadDecision),
+    'place-the-checkpoint': lab('Place a checkpoint', 'CheckpointLab', loadPractice),
+    'fool-the-check': lab('Try to fool a check', 'MatchLab', loadPractice),
+    'close-the-exceptions': lab('Keep exceptions from piling up', 'ExceptionLab', loadPractice),
   },
   capstone,
   Illustration: lazy(() => import('./Illustration.jsx')),

@@ -12,7 +12,12 @@ export const architectureLessons = [
     minutes: 5,
     intro: true,
     prerequisites: ['frame-a-technical-decision'],
+    intuition: 'You write “see you at 7” to a friend. You mean the evening. Your friend, who gets up early, sets an alarm. The message arrived without a mistake, and you still did not agree.',
     figureAfter: 'Follow one record to its readers',
+    conceptFigures: {
+      'Agree on what crosses the boundary': 'same-number-other-meaning',
+      'Lead the change across both sides': 'plug-and-adapter',
+    },
     concepts: [
       {
         title: 'Follow one record to its readers',
@@ -20,7 +25,7 @@ export const architectureLessons = [
       },
       {
         title: 'Agree on what crosses the boundary',
-        text: 'An interface is where two parts of a system exchange something. An interface contract says what crosses that boundary and how each side will interpret it. Here it includes which identifier belongs to a reading, which unit the value uses, and what receiving a record means. An update on the recorder side can change what the receivers see. If the teams release on different days, the change needs a way to work during the overlap or a coordinated changeover.',
+        text: 'An interface is where two parts of a system exchange something. An interface contract says what crosses that boundary and how each side will interpret it. Here it includes which identifier belongs to a reading, which unit the value uses, and what receiving a record means.\n\nAn update on the recorder side can change what the receivers see. If the teams release on different days, the change needs a way to work during the overlap or a coordinated changeover.',
       },
       {
         title: 'Lead the change across both sides',
@@ -37,18 +42,23 @@ export const architectureLessons = [
     outcome: 'Explain which facts in a replay packet support timing, record integrity and recovery.',
     minutes: 7,
     intro: true,
-    illustration: false,
     markdown: true,
     prerequisites: ['what-changes-at-a-boundary'],
     relevance: 'Optional refresher: [Interface contracts](#course/systems-engineering/interface-contracts) explains how to define an exchange across separately owned parts.',
+    intuition: 'You packed five bags for a trip and five bags come off the bus. Then you see that one of them belongs to a stranger. Counting was quick, but the names on the bags would have told you more.',
+    figureAfter: 'Check that the same records arrived',
+    conceptFigures: {
+      'Read the boundary of a test': 'test-window',
+      'Initial replay evidence': 'two-runs',
+    },
     concepts: [
       {
         title: 'Check that the same records arrived',
-        text: 'A stable identifier follows a reading every time it is sent. A test team can reconcile, or compare and account for, the expected list against the contents of each receiver. A match requires one occurrence for each expected identifier and the original timestamp, value and unit. A count of 200 alone could hide a duplicate and a missing reading. Each row in this case reports matched records after reconciliation and also checks for unexpected entries. The fictional runs in this case report no unexpected entries.',
+        text: 'A stable identifier follows a reading every time it is sent. A test team can reconcile, or compare and account for, the expected list against the contents of each receiver. A match requires one occurrence for each expected identifier and the original timestamp, value and unit.\n\nA count of 200 alone could hide a duplicate and a missing reading. Each row in this case reports matched records after reconciliation and also checks for unexpected entries. The fictional runs in this case report no unexpected entries.',
       },
       {
         title: 'Read the boundary of a test',
-        text: 'The test envelope is the set of conditions a run covers. At Alder it includes one gallery, one 200-record backlog, a restored network and the named build combination. The measured window starts at network restoration and ends when sending finishes, including any unsuccessful delivery. The 15 min gate requires both that the sending window is short enough and that both receipts reconcile. A rollback rehearsal separately checks that restoring the previous configuration retains waiting records. Speed, correctness and recoverability need distinct observations.',
+        text: 'The test envelope is the set of conditions a run covers. At Alder it includes one gallery, one 200-record backlog, a restored network and the named build combination.\n\nThe measured window starts at network restoration and ends when sending finishes, including any unsuccessful delivery. The 15 min gate requires both that the sending window is short enough and that both receipts reconcile. A rollback rehearsal separately checks that restoring the previous configuration retains waiting records. Speed, correctness and recoverability need distinct observations.',
       },
       {
         title: 'Initial replay evidence',
@@ -67,10 +77,14 @@ export const architectureLessons = [
     outcome: 'Recommend a versioned design for a bounded pilot and write a finding that can be closed.',
     minutes: 16,
     markdown: true,
-    illustration: false,
     prerequisites: ['what-changes-at-a-boundary', 'read-the-interface-evidence'],
     relevance: 'Optional refreshers: [Keep a decision record that can be revisited](#course/software-architecture-system-design/architecture-decisions) and [Constructive review](#course/technical-writing-communication/constructive-review).',
-    intuition: 'E-18 has the shorter replay time. Ivo asks to see the archive reconciliation while Nadia asks what happens if the change must be reversed. The review needs an answer to each before it can recommend live work.',
+    intuition: 'Before a car can go on the road, somebody checks its brakes, its lights and its tyres. Good brakes do not make up for a broken light. Each check has its own answer, and each fault has its own repair.\n\nE-18 has the shorter replay time. Ivo asks to see the archive reconciliation while Nadia asks what happens if the change must be reversed. The review needs an answer to each before it can recommend live work.',
+    figureAfter: 'Turn a challenge into a finding',
+    conceptFigures: {
+      'Set the decision and review criteria in advance': 'target-first',
+      'Keep the disposition and residual risk visible': 'records-in-a-chain',
+    },
     concepts: [
       {
         title: 'Set the decision and review criteria in advance',
@@ -78,11 +92,11 @@ export const architectureLessons = [
       },
       {
         title: 'Turn a challenge into a finding',
-        text: 'A finding records what the evidence shows about a criterion. Ask each affected team to identify an assumption the others might miss. Ivo checks the older importer and Nadia checks the recovery procedure. Where a required condition fails, capture the observed result and ask for a changed design, test or scope decision. Where evidence is missing, record the owner, check and need-by point. Someone verifies the result against the original criterion before closing the finding.',
+        text: 'A finding records what the evidence shows about a criterion. Ask each affected team to identify an assumption the others might miss. Ivo checks the older importer and Nadia checks the recovery procedure.\n\nWhere a required condition fails, capture the observed result and ask for a changed design, test or scope decision. Where evidence is missing, record the owner, check and need-by point. Someone verifies the result against the original criterion before closing the finding.',
       },
       {
         title: 'Keep the disposition and residual risk visible',
-        text: 'A disposition is the review’s decision about the proposed next step. Mara records evidence, eligible scope, remaining exposure, owner and trigger. The record can permit bench work on a revised design while holding its live entry. An architecture decision record preserves the significant engineering choice and its alternatives over time. Keep the original with its evidence and link to a successor if a revision changes the decision. An operating permission comes from Nadia after the technical entry and other required approvals.',
+        text: 'A disposition is the review’s decision about the proposed next step. Mara records evidence, eligible scope, remaining exposure, owner and trigger. The record can permit bench work on a revised design while holding its live entry. An architecture decision record preserves the significant engineering choice and its alternatives over time.\n\nKeep the original with its evidence and link to a successor if a revision changes the decision. An operating permission comes from Nadia after the technical entry and other required approvals.',
       },
     ],
     examples: [{
@@ -113,10 +127,14 @@ export const architectureLessons = [
     outcome: 'Write a handoff that a receiving team can accept or hold using observable evidence.',
     minutes: 13,
     markdown: true,
-    illustration: false,
     prerequisites: ['lead-the-design-review'],
     relevance: 'Optional refresher: [Build a release gate from dependencies](#course/technical-project-management/build-a-release-gate) shows how to track version, receipt and approval in a ledger.',
-    intuition: 'The gallery team reserves a weekday slot, and Collections Data plans an importer change. The adapter bench pass only helps if the operating window uses the same release combination.',
+    intuition: 'In a relay race, the runners practise the moment when the baton changes hands. Both have to be there, and the first runner lets go only when the second one has it.\n\nThe gallery team reserves a weekday slot, and Collections Data plans an importer change. The adapter bench pass only helps if the operating window uses the same release combination.',
+    figureAfter: 'Give a dependency two sides',
+    conceptFigures: {
+      'A-04 handoff for the one-gallery pilot': 'one-piece-differs',
+      'Use the smallest cross-team meeting that closes the gap': 'write-or-meet',
+    },
     concepts: [
       {
         title: 'Give a dependency two sides',
@@ -138,6 +156,9 @@ export const architectureLessons = [
       title: 'An importer change before the reserved window',
       text: 'Ivo warns that the scheduled version differs from the one in E-17. Mara reopens A-04. Sol and Ivo agree on the exact new combination and both receiver checks. Nadia holds activation and decides whether the reservation can remain provisional. The team can ask Ruth for a later window or propose retaining the old combination, with the version commitment recorded and confirmed by Ivo.',
     }],
+    lab: 'ready-by-the-booking',
+    labPrompt: 'Move “Version confirmed after” to 5 days and read how late the packet is. Then run the replay and the rehearsal in one shared slot. Does that save the booking?',
+    labModelNote: 'The version comes first because both checks need the exact builds. The lab counts whole days and leaves out approvals, which also need time.',
     questions: [
       { prompt: 'Nadia has reserved Tuesday. Sol provides a run ID without the receiver versions. What receipt remains open?', answer: 'The evidence-to-version receipt remains open. Sol supplies the exact tested combination and Ivo confirms the archive side. Mara verifies that A-04 covers the intended configuration. The reservation stays provisional while Nadia waits for the evidence.' },
       { prompt: 'After activation on the agreed build and load, the archive reports a missing record. Who acts first and what happens to A-04?', answer: 'Under the case charter Nadia calls the hold and restores prior configuration with the waiting records retained. Sol captures the evidence and Mara reopens A-04. Keep the old decision and link any successor.' },

@@ -13,12 +13,17 @@ export const directionLessons = [
     outcome: 'Identify a default, a time-limited exception and a continuing cost in the Alder case.',
     minutes: 5,
     intro: true,
-    illustration: false,
     prerequisites: ['coordinate-the-pilot', 'mentor-through-a-review'],
+    intuition: 'Somebody puts a key under a flowerpot “just for today”. A year later it is still there, and three neighbours know about it. Small temporary choices become habits when nobody decides to end them.',
+    figureAfter: 'Turn repeated needs into a common rule',
+    conceptFigures: {
+      'Look for the future cost of the choice': 'pay-each-time',
+      'Revisit the choice with the right people': 'three-sides-of-one-box',
+    },
     concepts: [
       {
         title: 'Turn repeated needs into a common rule',
-        text: 'Alder’s teams keep asking which replay results belong to a given release. An engineering standard is a shared rule for recurring work. Teams can use one evidence rule for every change to the path that supplies the archive. An exception is an authorised departure from a particular rule within stated limits. The bench team might use a different place to store evidence for one review while a shared store is being restored. An expiry tells the owner when to close or reconsider it.',
+        text: 'Alder’s teams keep asking which replay results belong to a given release. An engineering standard is a shared rule for recurring work. Teams can use one evidence rule for every change to the path that supplies the archive.\n\nAn exception is an authorised departure from a particular rule within stated limits. The bench team might use a different place to store evidence for one review while a shared store is being restored. An expiry tells the owner when to close or reconsider it.',
       },
       {
         title: 'Look for the future cost of the choice',
@@ -38,15 +43,19 @@ export const directionLessons = [
     summary: 'Draft an observable default, limits on exceptions and a review route for technical evidence.',
     outcome: 'Write a standard with an evidence check, owner and dated exception path.',
     minutes: 13,
-    illustration: false,
     markdown: true,
     prerequisites: ['when-a-pilot-becomes-a-precedent', 'lead-the-design-review'],
     relevance: 'Optional refresher: [Assign process ownership](#course/engineering-process-cmmi/assign-process-ownership) shows how to match upkeep and approval to a role and item of evidence.',
-    intuition: 'During a later review, two teams cite different runs with the same informal name. Operations cannot tell which one the pilot will use.',
+    intuition: 'A recipe that says “bake until done” works for the person who wrote it. “Bake until a knife comes out clean” works for everyone. It names something any cook can look at.\n\nDuring a later review, two teams cite different runs with the same informal name. Operations cannot tell which one the pilot will use.',
+    figureAfter: 'Alder evidence standard S-02',
+    conceptFigures: {
+      'Give a rule scope, evidence and upkeep': 'rule-and-tool',
+      'Check how the rule works in practice': 'why-exceptions',
+    },
     concepts: [
       {
         title: 'Give a rule scope, evidence and upkeep',
-        text: 'Start from a repeated failure and define when the rule applies. Name the observable check and the role that maintains it. A required check expresses an invariant, a condition the team needs to preserve across changes. A recommended tool can make that check easy to run. Keep the requirement and the tool visibly distinct. A repeatable fixture and a short evidence template can reduce the effort of adoption.',
+        text: 'Start from a repeated failure and define when the rule applies. Name the observable check and the role that maintains it. A required check expresses an invariant, a condition the team needs to preserve across changes.\n\nA recommended tool can make that check easy to run. Keep the requirement and the tool visibly distinct. A repeatable fixture and a short evidence template can reduce the effort of adoption.',
       },
       {
         title: 'Alder evidence standard S-02',
@@ -63,6 +72,9 @@ For one review, Mara may approve an exception to the storage location if both re
       title: 'A one-review storage exception',
       text: 'The standard store is temporarily unavailable. Mara records an alternate read-only copy identified as packet A-04 with its build IDs and dated revision. Ivo and Nadia confirm access. Sol links the copy in the review and returns it to the shared store by the next working day. Mara verifies the permanent link and closes the exception. Integrity, replay and recovery requirements still apply.',
     }],
+    lab: 'close-the-exceptions',
+    labPrompt: 'See how many exceptions are open after a year when none has an end date. Then give every exception an end date and change how long it lasts.',
+    labModelNote: 'With end dates, the number open settles at the new ones each month multiplied by the months each one lasts. Without them it keeps growing.',
     questions: [
       { prompt: 'A team requests an S-02 exception to store its release packet elsewhere. Nadia cannot read that copy. What needs to change before approval?', answer: 'Use an alternate location both Ivo and Nadia can read, and record the exact copy, owner, expiry and permanent receipt. Mara can approve the storage exception after access is confirmed.' },
       { prompt: 'A team requests an S-02 storage exception because rollback has never been rehearsed for the proposed build. How should Mara route it?', answer: 'Keep the recovery requirement open and hold technical entry. A storage exception can change where existing evidence is kept. Ask Nadia and Sol for a rehearsal on the proposed combination, or use the charter’s decision path for any proposed change to the pilot conditions.' },
@@ -76,13 +88,17 @@ For one review, Mara may approve an exception to the storage location if both re
     outcome: 'Recommend a feasible debt plan with a quantified projection, an owner and a review trigger.',
     minutes: 17,
     markdown: true,
-    illustration: false,
     prerequisites: ['when-a-pilot-becomes-a-precedent', 'set-an-engineering-standard'],
-    intuition: 'After the bench work, each team proposes a cleanup. The contributions draw on the same staff time. The team also needs to keep its current operational commitments.',
+    intuition: 'A drawer in your kitchen sticks. You lose ten seconds every time, and mending it would take an hour. Whether to mend it depends on how often you open it, and on what else you have to do today.\n\nAfter the bench work, each team proposes a cleanup. The contributions draw on the same staff time. The team also needs to keep its current operational commitments.',
+    figureAfter: 'Name the compromise and how it costs time',
+    conceptFigures: {
+      'Alder debt and capacity ledger': 'hours-that-fit',
+      'Choose an objective and name what would change it': 'every-plan',
+    },
     concepts: [
       {
         title: 'Name the compromise and how it costs time',
-        text: 'Record the design choice, affected users, recurring friction and cost to remove or reduce it. The principal is the work needed to change the implementation. Interest is the additional effort or exposure that arises as people operate or change it. In this exercise the model compares only hours of recurring effort avoided. A lost archive receipt is an immediate gate concern, a problem that blocks the pilot from going live until it is fixed. The time spent setting up every future replay is part of the debt comparison.',
+        text: 'Record the design choice, affected users, recurring friction and cost to remove or reduce it. The principal is the work needed to change the implementation. Interest is the additional effort or exposure that arises as people operate or change it. In this exercise the model compares only hours of recurring effort avoided.\n\nA lost archive receipt is an immediate gate concern, a problem that blocks the pilot from going live until it is fixed. The time spent setting up every future replay is part of the debt comparison.',
       },
       {
         title: 'Alder debt and capacity ledger',
@@ -97,7 +113,7 @@ For one review, Mara may approve an exception to the storage location if both re
       },
       {
         title: 'Choose an objective and name what would change it',
-        text: 'If the objective is to reduce recurring effort in the coming window, compare the total projected hours avoided across all feasible sets. Ordering by the size of individual items can miss a feasible pair. If the purpose changes to reducing a gate risk or preparing a specific team, state that separately. An estimate from one audit is weaker than one backed by repeated measurements. Name who checks actual activities and savings, and when the decision will be revisited. If the direct upgrade retires the adapter, drop mappings and compare the remaining work again.',
+        text: 'If the objective is to reduce recurring effort in the coming window, compare the total projected hours avoided across all feasible sets. Ordering by the size of individual items can miss a feasible pair. If the purpose changes to reducing a gate risk or preparing a specific team, state that separately.\n\nAn estimate from one audit is weaker than one backed by repeated measurements. Name who checks actual activities and savings, and when the decision will be revisited. If the direct upgrade retires the adapter, drop mappings and compare the remaining work again.',
       },
     ],
     examples: [{
@@ -119,10 +135,15 @@ For one review, Mara may approve an exception to the storage location if both re
     summary: 'Use Alder’s new evidence to separate a disputed fact, a competing interest and a decision beyond your authority.',
     outcome: 'Make an evidence-based request to a peer and preserve dissent and ownership when a decision escalates.',
     minutes: 16,
-    illustration: false,
     markdown: true,
     prerequisites: ['prioritise-technical-debt', 'coordinate-the-pilot', 'map-decision-rights'],
-    intuition: 'A new importer build arrives. Nadia wants a predictable recovery procedure, Ivo wants correct archive records, and Sol prefers a simpler direct path. The booked window is getting close.',
+    intuition: 'Two people argue about a window. One wants it open for the air, and the other wants it shut because of the noise. Once they say so, they can open the window in the next room.\n\nA new importer build arrives. Nadia wants a predictable recovery procedure, Ivo wants correct archive records, and Sol prefers a simpler direct path. The booked window is getting close.',
+    figureAfter: 'Find the kind of disagreement',
+    conceptFigures: {
+      'Updated replay evidence': 'updated-runs',
+      'Make a request a peer can accept': 'offer-both-ways',
+      'Escalate the decision and continue the relationship': 'carry-the-objection',
+    },
     concepts: [
       {
         title: 'Updated replay evidence',
@@ -133,11 +154,11 @@ For one review, Mara may approve an exception to the storage location if both re
       },
       {
         title: 'Find the kind of disagreement',
-        text: 'Restate the proposed action in a way the other team recognises. Separate the evidence everyone can inspect, the outcome each person needs and the role that can decide. “The archive is fine” is a claim to check against both reconciliations. “We need a simpler path to maintain next month” expresses an interest, the underlying need behind a position. “We should release on Tuesday” combines a preference with a decision about permissions and timing. Fix the evidence question with a joint observation. For trade-offs, agree on the conditions and ask the authorised owner to weigh them.',
+        text: 'Restate the proposed action in a way the other team recognises. Separate the evidence everyone can inspect, the outcome each person needs and the role that can decide.\n\n“The archive is fine” is a claim to check against both reconciliations. “We need a simpler path to maintain next month” expresses an interest, the underlying need behind a position. “We should release on Tuesday” combines a preference with a decision about permissions and timing. Fix the evidence question with a joint observation. For trade-offs, agree on the conditions and ask the authorised owner to weigh them.',
       },
       {
         title: 'Make a request a peer can accept',
-        text: 'Influence without authority means getting people to consider or commit to an action when you cannot direct their work. Ask what would make the work feasible for them. Offer a bounded exchange such as one shared test slot, a fixture maintained by your team, and a specific decision after both receipts arrive. Name the deadline and alternatives openly. Ask the peer to accept the commitment or state the obstacle. Share the record and check that it reflects their concern accurately.',
+        text: 'Influence without authority means getting people to consider or commit to an action when you cannot direct their work. Ask what would make the work feasible for them. Offer a bounded exchange such as one shared test slot, a fixture maintained by your team, and a specific decision after both receipts arrive.\n\nName the deadline and alternatives openly. Ask the peer to accept the commitment or state the obstacle. Share the record and check that it reflects their concern accurately.',
       },
       {
         title: 'Escalate the decision and continue the relationship',
@@ -157,6 +178,9 @@ For one review, Mara may approve an exception to the storage location if both re
 
 The record keeps Operations’ recovery concern attached to the decision. After the conversation, Mara checks with Nadia that the request respects the operating constraint and sends Ivo the draft wording for the archive commitment.`,
     }],
+    lab: 'does-it-change-the-choice',
+    labPrompt: 'Sol and Ivo disagree about the hours for each branch. Move the number of branches and find where both estimates lead to the same choice. When is it worth timing the work to settle the argument?',
+    labModelNote: 'If both estimates fall on the same side of the dashed line, settling the dispute would not change which design costs less effort. The lab leaves out every mandatory condition.',
     questions: [
       { prompt: 'Sol argues that the adapter’s 16 min result is close enough. Nadia says the museum cannot rely on the proposed direct rollback. What action belongs in a joint record now?', answer: 'Record a technical hold for both on this packet. E-19 exceeds a mandatory limit and E-20 lacks the rehearsal. Ask Sol for an in-envelope retest or Nadia for a direct rollback rehearsal, with Ivo reviewing the applicable contract and archive receipt. If the necessary checks will miss the window, bring timing options to Ruth.' },
       { prompt: 'Ivo accepts the adapter’s measured behaviour and disputes the cost of maintaining it. What request would help resolve that dispute?', answer: 'Ask Ivo and Sol to time the same mapping change for a branch, specify which work counts and record the result with its scope. Agree when Mara will revisit the estimate and alternative. The discussion can continue in parallel with the mandatory pilot checks.' },

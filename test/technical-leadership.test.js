@@ -11,6 +11,9 @@ import projectManagement from '../src/courses/technical-project-management/cours
 import engineeringProcess from '../src/courses/engineering-process-cmmi/course.js';
 import { buildCombination, reviewPackets } from '../src/courses/technical-leadership/content/case.js';
 import { compareDebt } from '../src/courses/technical-leadership/labs/debt-model.js';
+import {
+  approvalsFor, catchUp, compareReplay, openExceptions, packetReady, reworkDays, upkeepChoice,
+} from '../src/courses/technical-leadership/labs/models.js';
 import { reviewEvidence } from '../src/courses/technical-leadership/labs/review-model.js';
 
 const catalog = createCatalog([
@@ -203,4 +206,53 @@ test('the revised activation premise expires only the previous capstone score', 
 
   scores[capstoneId] = { ...previous, revision: 2 };
   assert.deepEqual(readLearningRecords(storage, [course])[course.id], { lastLesson, scores });
+});
+
+test('the approval route follows the pilot charter', () => {
+  const names = change => approvalsFor(change).filter(gate => gate.needed).map(gate => gate.name);
+  assert.deepEqual(names({}), []);
+  assert.deepEqual(names({ live: true }), ['Mara', 'Nadia']);
+  assert.deepEqual(names({ contract: true, live: true }), ['Mara', 'Ivo', 'Nadia']);
+  assert.deepEqual(names({ scope: true, staff: true, contract: true, live: true, versions: true }), ['Ruth', 'Leena', 'Mara', 'Ivo', 'Nadia']);
+});
+
+test('a backlog clears at the difference between sending and arriving', () => {
+  assert.equal(catchUp({ backlog: 200, sending: 21, arriving: 1 }).minutes, 10);
+  assert.equal(catchUp({ backlog: 200, sending: 4, arriving: 4 }).minutes, Infinity);
+  assert.equal(catchUp({ backlog: 200, sending: 4, arriving: 6 }).net, -2);
+});
+
+test('a shared slot shortens the chain to its longest check', () => {
+  const plan = { versionDay: 5, replay: 2, rehearsal: 2 };
+  assert.equal(packetReady({ ...plan, together: false }).ready, 9);
+  assert.equal(packetReady({ ...plan, together: true }).ready, 7);
+});
+
+test('a checkpoint before the wrong turn finds nothing', () => {
+  assert.deepEqual(reworkDays({ wrongTurn: 3, checkpoint: 4, length: 10 }), { seen: 4, rework: 1 });
+  assert.deepEqual(reworkDays({ wrongTurn: 3, checkpoint: 2, length: 10 }), { seen: 10, rework: 7 });
+  assert.equal(reworkDays({ wrongTurn: 3, checkpoint: 3, length: 10 }).rework, 0);
+});
+
+test('each comparison notices only the faults it looks at', () => {
+  const passing = fault => ['count', 'ids', 'fields'].filter(check => compareReplay(fault, check).passes);
+  assert.deepEqual(passing('none'), ['count', 'ids', 'fields']);
+  assert.deepEqual(passing('lost'), []);
+  assert.deepEqual(passing('swapped'), ['count']);
+  assert.deepEqual(passing('unit'), ['count', 'ids']);
+  assert.equal(compareReplay('none', 'count').fooled, false);
+  assert.equal(compareReplay('swapped', 'count').fooled, true);
+});
+
+test('exceptions with an end date level off', () => {
+  assert.equal(openExceptions({ perMonth: 2, life: null }).at(-1), 24);
+  assert.deepEqual(openExceptions({ perMonth: 2, life: 3, months: 5 }), [0, 2, 4, 6, 6, 6]);
+});
+
+test('a dispute matters only when the estimates fall on different sides', () => {
+  const year = { branches: 6, upgrade: 40 };
+  assert.equal(upkeepChoice({ ...year, low: 2, high: 5 }).verdict, 'adapter');
+  assert.equal(upkeepChoice({ ...year, low: 2, high: 9 }).verdict, 'depends');
+  assert.equal(upkeepChoice({ ...year, low: 9, high: 8 }).verdict, 'direct');
+  assert.equal(upkeepChoice({ ...year, branches: 4, low: 2, high: 5 }).even, 10);
 });
