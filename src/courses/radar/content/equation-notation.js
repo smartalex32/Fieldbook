@@ -472,6 +472,7 @@ export const radarEquationNotation = {
     P_D: detectionProbability,
   },
   'software-contracts-realtime': {
+    N: 'Number of pulses collected in one coherent processing interval.',
     t_0: 'Timestamp used as the start of the sampling record or trigger reference.',
     f_s: sampleRate,
     t_meas: 'Timestamp of the physical observation.',

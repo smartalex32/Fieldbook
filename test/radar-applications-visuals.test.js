@@ -6,12 +6,13 @@ import {
   arrayPower, arraySum, channelSteps, crossResolution, groundClosing, lineArray, nulledResponse, nullKeeps,
   rangeHistory, sarResponse, slantPosition, slantResolution, strongestSidelobe, toDb, twoWayPhase, virtualPositions,
 } from '../src/courses/radar/labs/applications/array-models.js';
+import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const root = new URL('../src/courses/radar/', import.meta.url);
 const captionFolder = new URL('content/diagrams/', root);
 const units = curriculum.flatMap(group => group.units);
-const mine = ['arrays-and-imaging'];
+const mine = ['arrays-and-imaging', 'systems-engineering'];
 
 for (const id of mine) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
@@ -82,4 +83,47 @@ test('Virtual positions, ground speeds and synthetic apertures match the worked 
   assert.ok(sarResponse({ ...point, across: 0, error: 0.006 }) < 0.6);
   assert.ok(slantPosition(193, 90, 40) < slantPosition(130, 0, 40), 'the hilltop comes first');
   assert.equal(toDb(0), -40);
+});
+
+test('System labs give the results their tasks name', () => {
+  const across = cfarScene({ interference: 4, placement: 'across' });
+  near(across.snrDb, 11.76, 0.01);
+  near(across.sinrDb, 4.77, 0.01);
+  assert.equal(across.found, false);
+  const beside = cfarScene({ interference: 4, placement: 'beside' });
+  near(beside.sinrDb, beside.snrDb);
+  assert.equal(beside.found, false);
+  assert.deepEqual(cfarScene({ interference: 0 }).hits, [18]);
+  assert.equal(cfarScene({ interference: 60, placement: 'beside' }).falsePlots, 4);
+
+  assert.equal(sharedScan({ lost: 3, spare: 0 }).valid, 5);
+  assert.deepEqual(sharedScan({ lost: 3, spare: 1 }), { repeated: 1, valid: 6, time: 4.5 });
+  assert.deepEqual(sharedScan({ lost: 3, spare: 3 }), { repeated: 3, valid: 8, time: 5.5 });
+
+  const start = designOutcome({ gainDb: 6.5, dwellMs: 8, horizonKm: 40 });
+  near(start.thermalKm, 43.6, 0.05);
+  assert.equal(start.rangeKm, 40);
+  assert.equal(start.scanS, 3.5);
+  const longer = designOutcome({ gainDb: 6.5, dwellMs: 16, horizonKm: 60 });
+  assert.ok(longer.rangeKm >= 45 && longer.scanS > 4);
+  assert.ok(designOutcome({ gainDb: 8, dwellMs: 8, horizonKm: 60 }).rangeKm >= 45, 'one design meets both limits');
+
+  near(reportedRange(300, 60, 0), 309, 0.01);
+  near(reportedRange(300, 60, 60), 300);
+  near(reportedRange(300, 80, 60), 303, 0.01);
+});
+
+test('Tail latency and a stale track behave as described', () => {
+  const usual = updateTimes({ pulses: 64, computeMs: 10, slowPercent: 0 });
+  const slow = updateTimes({ pulses: 64, computeMs: 10, slowPercent: 4 });
+  assert.deepEqual([percentile(usual, 50), percentile(usual, 99)], [60, 60]);
+  assert.deepEqual([percentile(slow, 50), percentile(slow, 99)], [60, 100]);
+  assert.equal(slow.filter(time => time > 80).length, 8);
+  assert.equal(percentile(updateTimes({ pulses: 128, computeMs: 10, slowPercent: 0 }), 50), 92);
+
+  near(predictionRadius(6), 38.2, 0.1);
+  assert.ok(predictionRadius(12) > predictionRadius(6));
+  assert.ok(turnError(8, 6, 20) < predictionRadius(6));
+  assert.ok(turnError(8, 12, 90) > predictionRadius(12));
+  assert.equal(turnError(8, 6, 0), 0);
 });

@@ -142,21 +142,32 @@ const spectrum = {
   prerequisites: ['rf-coexistence-assurance'],
   title: 'Spectrum coordination & adaptive scheduling',
   summary: 'Translate a civilian sharing agreement into observation constraints and a reproducible coexistence test.',
-  lab: 'specialist-model',
-  labOptions: { model: 'spectrum' },
-  labPrompt: 'Increase unavailable observation slots. Compare the evidence left for the product with the original requirement.',
+  intuition: 'Two households share one washing machine. They can agree on days, buy a second machine or move one household out. Whichever they choose, someone still has to check that all the washing got done. Radio services that share a band face the same choices and the same check.',
+  conceptFigures: {
+    'Sharing depends on location, time, and services': 'spectrum-ways-to-share',
+    'Adapt observations within an allowed set': 'spectrum-dwell-count',
+    'Test at the receiver and at the product': 'spectrum-two-ways-in',
+  },
+  lab: 'spectrum-coordination-and-scheduling',
+  labPrompt: 'Three of the eight looks are lost, so five are left and the product needs six. Set Spare looks to 1 and the requirement is met. Then set it to 3. All eight looks are recovered, but the scan now takes longer than its 5 s limit.',
   concepts: [
     {
       title: 'Sharing depends on location, time, and services',
-      text: 'Two systems can use overlapping spectrum while remaining compatible in their installed contexts. Whether one harms the other depends on frequency overlap, received levels, antenna coupling, timing, and how the receiver responds. The relevant rules define which service is protected and how.\n\nDynamic frequency selection (DFS) is a detect-and-avoid mechanism used by certain wireless devices in shared 5 GHz bands. In the weather-radar case, the device has a duty to avoid protected radar use according to the rules applicable to its configuration. In the U.S. 3.5 GHz Citizens Broadband Radio Service (CBRS), a spectrum access system coordinates different priority tiers and grants access subject to incumbent protection. The two cases illustrate different control mechanisms, one device-based and one coordinated through managed access.',
+      text: 'Two systems can use the same frequencies without harming each other. It depends on how much their frequencies overlap, how strong each one is at the other’s receiver, where their antennas point, when they transmit and how each receiver reacts. The rules for a band say which service is protected, and how.\n\n' +
+        'Two real schemes show different ways to share. Dynamic frequency selection (DFS) puts the duty in the device. Certain wireless devices in shared 5 GHz bands must listen for protected radar and keep out of its way.\n\n' +
+        'The Citizens Broadband Radio Service (CBRS) in the United States shares a band near 3.5 GHz. There, a central spectrum access system decides who may transmit. It gives access by priority and protects the services that were there first.',
     },
     {
       title: 'Adapt observations within an allowed set',
-      text: 'An adaptive or cognitive radar changes an allowed resource choice in response to estimated environment or mission needs. Choices might include approved frequency channels, observation times or processing modes. State the legal and equipment limits first, then compare which choices retain usable data within the revisit budget.\n\nSkipping a corrupted dwell can protect product integrity but leaves less evidence or a longer gap. Openly mark the resulting data unavailable and report the associated quality or coverage change. A mode change should have a traceable reason rather than silently changing the measurement contract.',
+      text: 'An adaptive radar changes how it observes in response to what it senses. The choices might be an approved channel, a time to look or a way of processing. State the legal limits and the limits of the equipment first. Then compare the choices that remain, and check that each still returns to every direction in time.\n\n' +
+        'A dwell is one spell of looking in one direction. Skipping a spoiled dwell protects the product from bad data, but it leaves less evidence or a longer gap. Mark that data as unavailable and report what it does to the quality or the coverage.\n\n' +
+        'Every change of mode should have a recorded reason. The meaning of the measurements must not change silently.',
     },
     {
       title: 'Test at the receiver and at the product',
-      text: 'A compatibility test documents the signals, power reference plane, channel bandwidth, temporal overlap and affected antenna directions. Inspect both integrated interference inside the useful band and overload caused by stronger energy elsewhere in the front end.\n\nMeasure a clean baseline, exercise representative overlap cases, and compare coverage, false plots, and missed observations. Preserve mode and quality flags in a replay so another engineer can attribute a product change to the right part of the chain. Consult the appropriate authority before converting a hypothetical example into an operating decision.',
+      text: 'A compatibility test writes down the signals used, the point in the receiver where power is measured, the bandwidth, the overlap in time and the antenna directions. It looks for two effects. Interference inside the useful band adds to the noise. A stronger signal outside that band can overload the input stages before any filter removes it.\n\n' +
+        'Measure a clean baseline first. Then run representative cases of overlap and compare coverage, false plots and missed observations. Keep the mode and the quality flags with the recording, so that another engineer can replay it and find which part of the chain changed the product.\n\n' +
+        'The numbers in this lesson are examples. Ask the responsible authority before turning them into an operating decision.',
     },
   ],
   questions: [

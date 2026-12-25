@@ -3,13 +3,17 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 import StaticIllustration from './StaticIllustration.jsx';
 import arraysCaptions from './content/diagrams/arrays-and-imaging.js';
 import arrays from './figures/arrays-and-imaging.jsx';
+import systemsCaptions from './content/diagrams/systems-engineering.js';
+import systems from './figures/systems-engineering.jsx';
 
 const diagrams = {
   ...arraysCaptions,
+  ...systemsCaptions,
 };
 
 const drawings = {
   ...arrays,
+  ...systems,
 };
 
 export default function Illustration({ lesson, figure = lesson.id }) {

@@ -98,15 +98,23 @@ export const engineeringIntroductions = [
     id: 'what-makes-the-instrument-a-system',
     title: 'What makes a radar a system?',
     summary: 'The antenna, receiver, computer and display have to agree on what a measurement means and when it was made.',
+    intuition: 'Two friends agree to meet “at seven”. One turns up in the morning and the other in the evening. Neither was careless. They never settled which seven they meant. The parts of a radar can miss each other in the same way.',
+    conceptFigures: {
+      'Parts share a job': 'system-units-mix-up',
+      'The intended service sets the requirement': 'system-two-limits',
+      'Some influences come from outside': 'system-shared-air',
+    },
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['inside-a-radar-radio', 'from-echo-to-display'],
     concepts: [
-      { title: 'Parts share a job', text: 'A radar can have a working antenna, receiver and display yet still put a mark in the wrong place. Suppose a receiver measures time in millionths of a second and a processor reads the same numbers as seconds. Each part can behave exactly as designed. The error lies in the agreement between them. Such an agreement, including units, timing and what values mean, is an interface.' },
-      { title: 'The intended service sets the requirement', text: 'A requirement states what a system must deliver and under which conditions. A position report may need both a stated accuracy and a limit on its age. A careful estimate delivered long after a scene has changed might meet one requirement and miss the other. Systems engineering connects the needs of the person using the report to checkable properties of the instrument as a whole.' },
-      { title: 'Some influences come from outside', text: 'Radars share the radio spectrum with other equipment. A signal arriving from a neighbouring service may reach the receiver along with the desired echo. Coexistence describes the ability of services to operate acceptably in that shared environment. The requirements have to say what counts as a trustworthy report when conditions change.' },
+      { title: 'Parts share a job', text: 'A radar can have a working antenna, receiver and display and still put a mark in the wrong place. Suppose a receiver measures time in millionths of a second, and a processor reads the same numbers as seconds. Each part does exactly what it was designed to do. The error lies in the agreement between them.\n\n' +
+                                      'Such an agreement is called an interface. It covers units, timing and what each value means.' },
+      { title: 'The intended service sets the requirement', text: 'A requirement states what a system must deliver, and under which conditions. A position report may need both a stated accuracy and a limit on its age. A careful estimate that arrives long after the scene has changed can meet the first and miss the second.\n\n' +
+                                                              'Systems engineering starts from the person who uses the report. It turns their needs into properties of the whole instrument that somebody can check.' },
+      { title: 'Some influences come from outside', text: 'Radars share the radio spectrum, the range of radio frequencies, with other equipment. A signal from a neighbouring service may reach the receiver together with the wanted echo.\n\n' +
+                                                      'Coexistence means that services sharing the same air can all still do their work. When conditions change, the requirements have to say what still counts as a trustworthy report.' },
     ],
     sources: [{ label: 'NASA · Systems Engineering Handbook, chapters 4 and 6, system design and technical management', url: 'https://www.nasa.gov/reference/systems-engineering-handbook/' }],
   },

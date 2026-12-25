@@ -1438,27 +1438,39 @@ const advanced = [
     id: 'rf-coexistence-assurance',
     title: 'Civilian RF coexistence, SINR & sensor assurance',
     summary: 'Trace how a nearby radio can affect an echo and the displayed track. Explain how to share the band and tell the user when measurements are less reliable.',
+    intuition: 'You are listening for a quiet voice on the phone when someone starts a vacuum cleaner. The voice has not changed, but you hear less of it. If you then report “nobody spoke”, you have mistaken a noisy room for silence. A radar that shares its band can make the same mistake.',
+    conceptFigures: {
+      'Unintentional interference and receiver SINR': 'coexist-power-budget',
+      'How interference propagates through CFAR and tracking': 'coexist-raised-threshold',
+      'Coexistence controls and graceful degradation': 'coexist-valid-time',
+      'End-to-end provenance and degraded-mode honesty': 'coexist-honest-display',
+    },
+    labPrompt: 'Start with interference of 4 across the echo’s own cells. The ratio of echo to background falls from 11.8 to 4.8 dB and the echo is missed. Now choose Beside the echo. The ratio is 11.8 dB again, yet the echo is still missed, because the threshold is raised by its neighbours. Raise the interference to 60 and look for detections where there is no echo.',
     lab: 'rf-coexistence-assurance',
     concepts: [
       {
         title: 'Unintentional interference and receiver SINR',
-        text: 'Civilian radars share crowded bands with neighboring automotive chirps, 5 GHz wireless links near C-band weather radars, harbor vessels, and co-site electronics. For uncorrelated interference power \\(P_{i}\\) and thermal noise \\(P_{n}\\) at a defined reference plane, effective signal-to-interference-plus-noise ratio is \\(\\mathrm{SINR} = \\frac{P_{s}}{P_{n} + P_{i}}\\) in linear units—while strong bursts can also compress front-end amplifiers before the ADC.' +
-          "\n\nFor a simple budget, add in-band interference and noise in watts, then divide received signal power by that total. An interferer outside the final passband can still compress an upstream amplifier. Separate the additive model from blocking by checking the instrument’s dynamic range and linearity.",
+        text: 'Civilian radars share crowded bands. Their neighbours include the radars of other cars, 5 GHz wireless links close to the band of some weather radars, ships in a harbour and electronics on the same mast. Radio energy that arrives by accident from such sources is interference.\n\n' +
+          'Three powers meet in the receiver: the echo \\(P_s\\), the thermal noise \\(P_n\\) and the interference \\(P_i\\). If the interference is unrelated to the noise, the two simply add. The signal-to-interference-plus-noise ratio is \\(\\mathrm{SINR} = P_s/(P_n + P_i)\\). Use linear units such as watts for the sum, and convert to decibels only at the end. All three powers must be stated for the same point in the receiver.\n\n' +
+          'This sum describes interference inside the final passband. A strong signal outside it can still do harm earlier, by pushing an amplifier beyond the range where its output follows its input. That effect is called blocking or compression, and it needs its own check.',
       },
       {
         title: 'How interference propagates through CFAR and tracking',
-        text: 'Elevated energy in CFAR reference cells inflates local thresholds and masks real precipitation or traffic echoes, whereas transient cross-chirp spikes trigger false plots that fragment tracks or induce coasting. Because PPI streaks or ghost tracks can equally stem from multipath, clock faults, or ADC clipping, diagnosis requires raw I/Q snapshots, saturation counters, and spectrum telemetry.' +
-          "\n\nA burst can raise the local threshold, generate a series of false plots, or invalidate a group of samples altogether. Track symptoms back through timestamps and quality flags from digitizer to detector to tracker. The same missed update can have several causes, so a single scoreboard does not diagnose it.",
+        text: 'Many detectors set their threshold from the cells around the one under test. This is constant false alarm rate (CFAR) detection. Interference in those neighbouring cells raises the threshold, and a real echo from rain or traffic can drop out. A short, strong burst can also cross the threshold itself and create a false plot.\n\n' +
+          'The tracker inherits both faults. Missing plots leave a track running on prediction alone, which is called coasting. False plots can break a track up or start a new one.\n\n' +
+          'A streak on the display does not say which fault caused it. Multipath, a clock fault or an overloaded converter can look much the same. To find the cause, follow the time stamps back to the raw I/Q samples, the counters that record overload and the measured spectrum.',
       },
       {
         title: 'Coexistence controls and graceful degradation',
-        text: 'Every mitigation carries a physical tradeoff: tighter preselection filters add insertion loss, gain back-off costs weak-echo sensitivity, and frequency notches widen range sidelobes. All bench injection tests belong inside shielded/licensed setups, and operational availability \\(A = \\frac{T_{\\mathrm{valid}}}{T_{\\mathrm{required}}}\\) counts only intervals meeting declared data-validity contracts.' +
-          "\n\nFlag or exclude corrupted observations and preserve a clear estimate of what coverage remains. When conditions permit, use prequalified modes or scheduling rules to respect shared-spectrum obligations. Evaluate recovery and the return to trustworthy data, including missed samples during transitions.",
+        text: 'Every remedy costs something. A tighter filter at the input also weakens the echo a little. Turning down the gain avoids overload but loses weak echoes. Cutting a notch in the spectrum of a wide pulse raises its range sidelobes. Tests that inject interference belong in a shielded or licensed setup.\n\n' +
+          'When a stretch of data is spoiled, mark it or leave it out, and say what coverage remains. Availability is the share of the required time that gave valid data, \\(A = T_{\\mathrm{valid}}/T_{\\mathrm{required}}\\). Count only time that met the agreed rules for valid data.\n\n' +
+          'Also test the way back. Include the samples lost while the radar changes mode and returns to trustworthy data.',
       },
       {
         title: 'End-to-end provenance and degraded-mode honesty',
-        text: 'Trusted sensing spans RF health, monotonic clock checks, versioned calibration hashes, and operator display rules. When interference or transport faults corrupt a dwell, safe software quarantines bad bins and displays explicit degraded/coasting warnings with last-valid timestamps rather than silently interpolating live-looking tracks.' +
-          "\n\nStore which mode, timing, and data-quality checks produced each estimate. If the receiver was overloaded during a dwell, carry the affected interval into the product. A downstream user needs to distinguish an unavailable observation from a confident empty scene.",
+        text: 'Provenance is the record of where a result came from: which mode, which timing, which calibration and which quality checks. If the receiver was overloaded during a dwell, the time it spent looking in that direction, that fact should travel with the product.\n\n' +
+          'The display needs the same honesty. When data is spoiled, a trustworthy system shows the track as predicted, gives the time of the last valid measurement and lets the stated uncertainty grow. It does not quietly fill the gap with a smooth line that looks live.\n\n' +
+          'Above all, a user must be able to tell “we could not look” from “we looked and nothing was there”.',
       },
     ],
     questions: [
@@ -1505,22 +1517,32 @@ const advanced = [
     prerequisites: ['interfaces-lifecycle-safety'],
     title: 'Typed radar contracts & real-time latency',
     summary: 'Keep radio samples, possible echoes, tracks and the test reference in separate data formats. Work out how much data the software must move and how long a slow update can take.',
+    intuition: 'A weather report that says “rain” is useless without a place and a time, and tomorrow’s forecast delivered next week is useless as well. Radar software has to pass on what each number means and get it there while it still matters.',
+    conceptFigures: {
+      'Semantic pipeline boundaries and typed schemas': 'software-four-records',
+      'Sustained I/Q throughput and bounded backpressure': 'software-filling-buffer',
+      'CPI windows, timestamp age, and p99 tail deadlines': 'software-delay-and-age',
+    },
+    labPrompt: 'With 64 pulses the usual update takes 60 ms and every update meets the 80 ms deadline. Set Slow updates to 4%. The usual time does not change, but the slowest one in a hundred now takes 100 ms and misses the deadline. Then try 128 pulses and see what collecting the echoes costs by itself.',
     lab: 'pipeline',
     concepts: [
       {
         title: 'Semantic pipeline boundaries and typed schemas',
-        text: 'Production radar software enforces strict type boundaries: SampleBlock (calibrated complex I/Q samples, start time \\(t_0\\), and sample rate \\(f_s\\)), Detection (polar estimate with measurement time \\(t_{\\mathrm{meas}}\\) and covariance \\(R_{\\mathrm{meas}}\\)), TrackState (Cartesian state with state time \\(t_{\\mathrm{state}}\\), last observation time \\(t_{\\mathrm{last\\,obs}}\\), covariance \\(P_{\\mathrm{state}}\\), and lifecycle status), and TruthRecord (simulator/survey oracle, strictly isolated). Every boundary validates schema version, units, coordinate frame, and positive-semidefinite covariances.' +
-          "\n\nGive every array an axis order, units, coordinate frame, time origin, and calibration identifier. A consumer should reject incompatible or missing metadata before processing. A transposed range–Doppler array often looks visually reasonable, which makes semantic checks more valuable than relying on shape alone.",
+        text: 'Radar software passes several kinds of record along a chain. They must not be mixed up, so each has its own fixed format, called a schema.\n\n' +
+          'A block of samples holds the I/Q readings with their start time and sample rate \\(f_s\\). A detection holds a measured range and direction, the time of that measurement and its uncertainty. A track holds an estimated position and speed, the time the estimate is for, and the time of the last real observation. A truth record holds the known answer from a simulator or a survey. Keep it where the processing cannot read it.\n\n' +
+          'A schema also states the units, the coordinate frame and the order of the axes. The next stage should refuse data that lacks them. A range–Doppler map with its axes swapped can look perfectly reasonable, so checking the shape of the array is not enough.',
       },
       {
         title: 'Sustained I/Q throughput and bounded backpressure',
-        text: 'Multi-channel digitizers generate raw payload rates \\(R_{\\mathrm{bytes}} = f_{s} \\cdot N_{\\mathrm{ch}} \\cdot B_{\\mathrm{sample}}\\) that easily reach hundreds of megabytes per second before headers. Bounded ring buffers, explicit drop counters, and decimated summary streams ensure a slow browser UI or disk logger never stalls real-time RF acquisition.' +
-          "\n\nThroughput is sustained data handled per second. Backpressure occurs when the consumer cannot keep up and queues grow. Declare whether the producer pauses, the oldest samples are dropped, or the mode degrades. A bounded queue helps control age while preserving explicit gaps in the data record.",
+        text: 'Throughput is the amount of data handled each second. The raw rate from a receiver is \\(f_s \\times N_{\\mathrm{ch}} \\times B_{\\mathrm{sample}}\\): samples per second, times channels, times bytes per sample. Several channels easily produce hundreds of megabytes each second.\n\n' +
+          'If the next stage is slower, data piles up in a buffer. A larger buffer only delays the moment when it is full. Pushing back on the producer is called backpressure, but a radar cannot pause the echoes. So decide in advance what gives: drop the oldest samples, or send a reduced summary.\n\n' +
+          'Count everything that is dropped and mark the gap in the record. A slow screen or disk must never stall the receiver.',
       },
       {
         title: 'CPI windows, timestamp age, and p99 tail deadlines',
-        text: 'End-to-end latency sums CPI collection window N / PRF, DSP compute, queue wait, network transport, and UI rendering—distinct from revisit interval and timestamp data age. Because garbage-collection pauses, GPU transfers, or dense clutter spikes inflate tail times, real-time budgets are verified at the 99th percentile (p99) rather than median throughput, with explicit policies when a pulse drops mid-CPI.' +
-          "\n\nTime from acquisition to usable output includes the observation window and every stage afterward. Median latency can meet the requirement while the 99th percentile exceeds it under heavy load. Report age at publication, not the compute time alone, and preserve the acquisition timestamp instead of replacing it.",
+        text: 'Latency is the time from the start of an observation to a result that somebody can use. It begins with collecting the pulses, the coherent processing interval (CPI). That takes \\(N/\\mathrm{PRF}\\) for \\(N\\) pulses sent at the pulse repetition frequency (PRF). Processing, waiting in queues, the network and drawing the screen all add to it.\n\n' +
+          'The age of a measurement is counted from its own time stamp, often the middle of the CPI, so it differs from the latency. Both differ from the revisit time, the wait until the radar looks at that place again. Keep the original time stamp. Do not replace it with the time of publication.\n\n' +
+          'A deadline must hold on bad days too. The median, the middle value, can look healthy while a few updates are very late. Real-time systems therefore check the 99th percentile (p99), the time that 99 of 100 updates stay within. Decide beforehand what happens when a pulse is missing.',
       },
     ],
     questions: [
@@ -1559,22 +1581,32 @@ const advanced = [
     prerequisites: ['software-contracts-realtime', 'radar-display-formats'],
     title: 'Deterministic replay, testing & operator displays',
     summary: 'Test with known answers and repeat recorded runs. Show operators when a reading was made and how much uncertainty it carries.',
+    intuition: 'A good map app draws your position as a solid dot while it has a signal. In a tunnel the dot turns pale and a wide circle appears around it. The app is still guessing, but it tells you so. A radar display owes its operator the same.',
+    conceptFigures: {
+      'The radar software verification pyramid': 'testing-known-answer',
+      'Visualizing uncertainty, track age, and bearing frames': ['testing-track-styles', 'testing-two-bearings'],
+      'Command-acknowledgment lifecycles and fault quarantine': 'testing-command-states',
+    },
+    labPrompt: 'A ferry has missed three scans, so its last measurement is 6 s old and the display shows a prediction. Raise Missed scans to 6 and watch the ring grow. Then set the ferry’s turn to 90°. The ferry is now outside the ring. Turn off Mark predictions and ask what an operator would believe.',
     lab: 'pipeline-testing-hmi',
     concepts: [
       {
         title: 'The radar software verification pyramid',
-        text: 'Reliable pipelines combine unit tests of analytic invariants (doubling delay doubles R; two-way rain loss doubles one-way dB), independent reference implementations (catching shared formula bugs), deterministic golden-data archive replays, and non-RF adversarial inputs such as NaNs, clock rollovers, out-of-order packets, ADC clipping, and unknown coordinate frames.' +
-          "\n\nUnit tests can check range from a known delay. Integration tests can verify scaling and timestamps across stages. Deterministic replay can reproduce a complete historical symptom. A field test exercises actual propagation and hardware. Use each layer to answer the kind of question it can isolate.",
+        text: 'Different tests answer different questions, and a dependable system uses several kinds.\n\n' +
+          'A unit test checks one step against an answer known beforehand. If the delay doubles, the range must double. An integration test checks that units, scaling and time stamps survive the passage from one stage to the next. A replay feeds an old recording through the software and must give exactly the same result each time, so an old fault can be studied again.\n\n' +
+          'Tests with damaged input matter just as much: missing values, a clock that jumps back, packets in the wrong order, an unknown coordinate frame. A second, separately written version can expose a formula that is wrong in both the code and its test. Only a field test adds real propagation and real hardware.',
       },
       {
         title: 'Visualizing uncertainty, track age, and bearing frames',
-        text: 'Trustworthy operator displays visually separate raw plots, tentative tracks, confirmed tracks, coasting predictions, and stale/faulted sources using redundant shape, dash, and color cues, 95% covariance ellipses, and numeric precision matched to real uncertainty. Azimuth labels must always state true north, magnetic north, or platform heading.' +
-          "\n\nShow the time and coordinate frame of a track near its reported position. An ellipse can communicate uncertain location, while an age indicator distinguishes a fresh update from a prediction. An operator should never have to infer whether bearing is north-up or sensor-relative from the shape of a track.",
+        text: 'A plot is one detection. A track joins several and predicts between them. An operator must see at once which one a mark is, and how fresh it is. Raw plots, new tracks, confirmed tracks and predicted tracks should differ in shape and line style as well as in colour.\n\n' +
+          'Show the time of the last measurement beside the track. An ellipse can show where the object probably is, for example with 95% confidence. Print only as many digits as the uncertainty supports.\n\n' +
+          'A bearing also needs its zero. It may be counted from true north, from magnetic north or from the heading of the ship that carries the radar. The label must say which.',
       },
       {
         title: 'Command-acknowledgment lifecycles and fault quarantine',
-        text: 'Clicking a UI waveform or gain control expresses requested intent—not applied hardware state—until the transceiver acknowledges the command and stamps subsequent sample blocks with the new configuration epoch. Packets arriving with corrupted schemas or missing reference frames must be quarantined before corrupting active tracks.' +
-          "\n\nA command has intended, acknowledged, and observed states. An acknowledgment can mean the request was received before the radar actually switched modes. Record the hardware confirmation and quarantine products from inconsistent modes. This makes fault recovery auditable without silently mixing incompatible measurements.",
+        text: 'Clicking a button expresses a wish. The radar has not changed yet. A command passes through three states: requested, acknowledged and observed in the data. An acknowledgment may mean only that the message arrived.\n\n' +
+          'Trust the change when the samples themselves carry the number of the new configuration. Samples taken during the switch belong to neither setting, so keep them out of both.\n\n' +
+          'The same rule covers damaged messages. If a packet has an unknown format or an unknown coordinate frame, set it aside, raise a visible alarm and keep it for study. This is called quarantine. One bad source must not disturb the tracks that are still sound.',
       },
     ],
     questions: [
@@ -1601,22 +1633,32 @@ const advanced = [
     prerequisites: ['radar-range-equation', 'what-makes-the-instrument-a-system'],
     title: 'Verifiable requirements & SWaP trade budgets',
     summary: 'Write a requirement with a clear pass test. Identify the echoes and backgrounds it covers, then compare designs within fixed limits on size, weight and power.',
+    intuition: '“A comfortable car” cannot be tested. “Four adults, 500 km, no more than one stop” can. Once the needs are written like that, you can see which of them pull against each other, and cross off the cars that fail before you argue about colour.',
+    conceptFigures: {
+      'Falsifiable requirements and traceability matrices': 'requirement-with-a-test',
+      'Logarithmic fourth-root trades across domains': 'requirement-fourth-root',
+      'Check hard limits before scoring the remaining designs': 'requirement-screen-first',
+    },
+    labPrompt: 'The design must reach 45 km and scan within 4 s. Start with 6.5 dB of improvement. The echo is now strong enough for 43.6 km, but the horizon stops the radar at 40 km. Raise the horizon to 60 km, then double the dwell to 16 ms. The range limit is met and the scan limit is broken. Find a design that meets both.',
     lab: 'requirements-trade-budgets',
     concepts: [
       {
         title: 'Falsifiable requirements and traceability matrices',
-        text: 'Phrases like "detect small boats at long range" cannot pass or fail a test. A verifiable requirement states operating mode, target RCS/fluctuation model, range/sector envelope, clutter/weather regime, cell-level \\(P_{\\mathrm{FA}}\\) alongside post-tracker false-track rate, minimum \\(P_{D}\\) with statistical confidence, end-to-end latency, and the verification method linking requirement → subsystem allocation → test evidence.' +
-          "\n\nTurn a goal such as finding weak precipitation sooner into a scenario, a measurement, and a pass condition. Name the atmosphere, coverage range, averaging window and acceptable missed rates. Record which analysis or test will supply evidence so acceptance does not depend on a favorable interpretation later.",
+        text: '“Detect small boats at long range” can neither pass nor fail a test. A requirement that can be tested names the situation, the measurement and the pass mark.\n\n' +
+          'For detection, that means the operating mode, the size of the echo and how it varies, the range and directions covered, and the sea or weather behind it. It also means the smallest acceptable probability of detection \\(P_D\\), the largest acceptable probability of false alarm \\(P_{\\mathrm{FA}}\\) in each cell, the rate of false tracks and the longest delay. Say how certain the test result has to be.\n\n' +
+          'A traceability matrix is a table that links each requirement to the part of the design that must deliver it, and to the test that will show it. Agree on that evidence at the start, so that nobody has to interpret a result kindly at the end.',
       },
       {
         title: 'Logarithmic fourth-root trades across domains',
-        text: 'In thermal-noise-limited monostatic operation where \\(R^4\\) scales with the net link-budget factor \\(K\\), decibel improvements scale ideal maximum range by \\(10^{\\Delta_{\\mathrm{dB}}/40}\\): +4 dB yields \\(1.259 \\times (+ 25.9 \\%)\\) range and +10 dB yields \\(1.778 \\times (+ 77.8 \\%)\\). Every knob couples across domains—wider bandwidth sharpens \\(\\frac{c}{2 B}\\) while stressing ADC rate, narrower beams boost gain while lengthening sequential revisit, and longer CPIs aid Doppler resolution while adding latency.' +
-          "\n\nAn extra 3 dB increases a point-target free-space range estimate by only about 19% with other factors held fixed. The same power or cooling allocation may improve availability more by reducing losses or increasing useful dwell. Compare designs traced to scenario-level metrics, not a chain of isolated gains.",
+        text: 'An echo from a small reflector weakens with the fourth power of range. Better equipment therefore buys range slowly. If thermal noise is the only limit, an improvement of \\(\\Delta_{\\mathrm{dB}}\\) decibels multiplies the greatest range by \\(10^{\\Delta_{\\mathrm{dB}}/40}\\). Three decibels, which is twice the power, add only about 19%. Four add 26%, and ten add 78%.\n\n' +
+          'Most changes also cost something elsewhere. More bandwidth gives finer range detail but more data to digitise. A narrower beam gives more gain but takes longer to scan the same sky. A longer coherent processing interval (CPI), the group of pulses handled together, gives finer Doppler but adds delay.\n\n' +
+          'The horizon, or rain and sea clutter, may stop the radar before noise does. So compare designs in complete scenarios. A list of separate gains can mislead.',
       },
       {
         title: 'Check hard limits before scoring the remaining designs',
-        text: 'Compare each design against each requirement in its own units. Record RF link margin in dB, delay in ms, electrical power in W and mass in kg. Track heat and cost separately, and count each improvement only once. Non-negotiable hard constraints (safety, spectrum mask, solar power ceiling, latency deadline) screen out infeasible designs before soft weighted utility ranks surviving candidates.' +
-          "\n\nCheck legal constraints, structural limits, and hard performance requirements before scoring preferences like cost or convenience. A strong weighted average can hide a failed essential requirement. Make the scoring units and sensitivities public to the design team so alternative weights can be evaluated.",
+        text: 'Compare each design with each requirement in that requirement’s own units: decibels for the signal margin, milliseconds for delay, watts for power, kilograms for mass. Size, weight and power are often grouped as SWaP. Track heat and cost separately, and count each improvement only once.\n\n' +
+          'Some limits are not open to trade. Safety, the licensed band, the power supply, the load a mast can carry and a firm deadline are examples. Remove every design that breaks one of them.\n\n' +
+          'Only then score the rest on preferences such as cost or convenience. A weighted average can hide a failed essential. Show the weights to the whole team, so that anyone can see whether a different choice would change the winner.',
       },
     ],
     questions: [
@@ -1647,22 +1689,32 @@ const advanced = [
     prerequisites: ['requirements-trade-budgets', 'radar-bench-measurement'],
     title: 'System interfaces, verification & RF safety',
     summary: 'Name where each power measurement is taken and which parts control the instrument. Explain how bench and field checks support calibration, safe operation and hardware replacements.',
+    intuition: 'If you weigh yourself with your boots on and a friend does so without, your numbers cannot be compared until you say which. A radar’s readings need the same care: where was this measured, and what was included? The question comes back each time a part is replaced.',
+    conceptFigures: {
+      'RF reference planes and separated control/timing buses': 'interface-reference-plane',
+      'The progressive system verification ladder': 'interface-test-ladder',
+      'Configuration baselines, part substitutions, and RF safety': 'interface-swapped-part',
+    },
+    labPrompt: 'The reflector stands 300 m away, but the radar reports 309 m, because 60 ns of the measured time was spent inside the instrument. Set Delay removed to 60 ns and the report is right. Then fit a new amplifier by raising the delay inside to 80 ns. The old calibration now leaves an error of 3 m.',
     lab: 'interfaces-lifecycle-safety',
     concepts: [
       {
         title: 'RF reference planes and separated control/timing buses',
-        text: 'Pinning link and noise budgets to an explicit physical reference plane (such as the antenna port) prevents double-counted losses across RF and DSP teams. Clean architectures separate high-rate sample data, mode/command authority, and shared clock/calibration/health buses—tagging every packet with configuration epoch so mid-scan waveform switches never corrupt a coherent CPI.' +
-          "\n\nWrite which connector or virtual port defines the RF measurement plane and where gain and cable loss are removed. Clock or trigger connections carry timing, while control messages select the mode. Document these interfaces separately because a valid command timestamp does not prove the actual sample timing.",
+        text: 'The power of a signal changes at every step through a radio-frequency (RF) chain. A cable takes some away and an amplifier adds gain. A power figure means little until you say where it holds. That chosen place, such as the antenna connector, is the reference plane. Write it down, together with where cable loss and gain are taken out, so that two teams do not correct for the same loss twice.\n\n' +
+          'Three kinds of traffic also need separate agreements. One carries the fast stream of samples. One carries commands, such as a change of mode. One carries the shared clock, the calibration and the health readings. A command with a valid time stamp does not prove when the samples were actually taken.\n\n' +
+          'Every packet of samples should carry the number of the configuration that produced it. Then a change of waveform in the middle of a scan cannot be mixed unnoticed into one group of pulses.',
       },
       {
         title: 'The progressive system verification ladder',
-        text: 'High-fidelity simulation verifies mathematical logic but cannot certify unmodeled radome reflections, amplifier spurs, thermal drift, or local clutter. Credible acceptance climbs from unit/Monte Carlo tests to calibrated bench injection, environmental chamber qualification, and multi-condition field trials matched to each requirement’s statistical population.' +
-          "\n\nStart with components in isolation, then test subsystem interfaces, integrate on a controlled system, and finish with representative field observations. Each stage resolves a different source of error. Keeping known-input fixtures lets you revisit earlier boundaries when later tests reveal unexpected behavior.",
+        text: 'Verification asks whether the instrument meets its requirements. It is built up in steps, because each step can reveal faults that the one before could not.\n\n' +
+          'A simulation checks the logic, but it cannot show a reflection from the antenna cover, an unwanted tone in an amplifier or a drift with temperature that nobody modelled. So test single parts first. Then feed known signals into connected parts on the bench. Then test the assembled instrument through its range of temperatures. Finish outdoors, in the conditions that the requirement names.\n\n' +
+          'Keep the known inputs. When a later test shows something odd, you can go back a step and check it again.',
       },
       {
         title: 'Configuration baselines, part substitutions, and RF safety',
-        text: 'Long-lived weather, marine, and aviation radars maintain versioned baselines of schematics, antenna patterns, calibration tables, firmware hashes, and hazard controls (radiation exclusion interlocks, rotary-joint safety stops, spectrum licenses). Even a "drop-in" amplifier replacement demands impact analysis for noise figure, phase stability, compression, and recalibration, and design-review risks close only on measured data.' +
-          "\n\nA replacement amplifier can match nominal gain but change noise, recovery, or transmit leakage. Update the configuration baseline and repeat the evidence affected by the substitution. RF exposure and equipment interlocks depend on the installed configuration and require their own qualified review.",
+        text: 'Weather, marine and aviation radars stay in service for decades. A configuration baseline is the exact, versioned record of what is installed: the drawings, the antenna pattern, the calibration tables, the software and the safety controls.\n\n' +
+          'A replacement amplifier can have the same gain on paper and still differ in noise, in phase, in how it recovers from a strong signal or in how much of the transmitted pulse leaks through. Work out which results the change could affect, repeat those tests and update the record.\n\n' +
+          'Safety depends on the installed configuration too. Limits on radio exposure, the switches that stop transmission near people and the stops on a rotating antenna need review by someone qualified for that work.',
       },
     ],
     questions: [

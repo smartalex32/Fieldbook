@@ -12,4 +12,12 @@ export const applicationLabs = {
     'mimo-virtual-apertures': ['Virtual positions and sidelobes', 'VirtualArrayLab'],
     imaging: ['Focus two reflectors', 'FocusLab'],
   }),
+  ...group(() => import('./SystemLabs.jsx'), {
+    'rf-coexistence-assurance': ['One echo beside a noisy neighbour', 'InterferenceLab'],
+    'spectrum-coordination-and-scheduling': ['A scan with lost looks', 'SharedScanLab'],
+    'requirements-trade-budgets': ['Trade range against scan time', 'TradeLab'],
+    'interfaces-lifecycle-safety': ['Delay inside the instrument', 'DelayLab'],
+    pipeline: ['Usual and slow updates', 'DeadlineLab'],
+    'pipeline-testing-hmi': ['A track without measurements', 'PredictionLab'],
+  }),
 };
