@@ -42,6 +42,7 @@ export function ChangingSeriesLab() {
       {pattern === 'multiply' && <Slider name="Growth each year" min={-20} max={30} step={5} value={growth} onChange={setGrowth} format={wholePercent} />}
       <Rate value={rate} onChange={setRate} /></ControlGroup>
     <Metrics items={[['Added up as paid', show(total)], ['Present value', show(present)], ['Equal yearly payment', show(level)]]} />
+    <Ledger label="Inspect the payments" columns={['Year', 'Payment', 'Value today']} rows={series.map(({ year, amount }) => [year, show(amount), show(amount / (1 + rate / 100) ** year)])} />
   </Lab>;
 }
 

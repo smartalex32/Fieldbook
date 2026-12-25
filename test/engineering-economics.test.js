@@ -147,3 +147,21 @@ test('scenario averages, platform moves, pump duty and input shifts keep their s
   close(marginShift('energy', 0.2), 6 * 0.2 * annuityFactor(0.05, 8));
   assert.ok(replacementStudy(0.05, 110).challengerAnnual > replacementStudy(0.05).challengerAnnual);
 });
+
+test('the steps named in the lab prompts lead where the prompts say', () => {
+  const scenario = (poor, good) => scenarioSummary([[0.25, poor], [0.75 - good, 12], [good, 28]].map(([probability, value]) => ({ probability, value }))).mean;
+  close(scenario(-20, 0.5), 12);
+  assert.ok(scenario(-30, 0.5) < 12, 'the slider minimum would leave the average out of reach');
+
+  const machine = { price: 60, resaleKept: 0.7, upkeep: 6, upkeepGrowth: 4, rate: 0.05 };
+  const { options, best } = economicLife(machine);
+  assert.equal(best.years, 4);
+  const allowed = options.filter(option => option.years <= 3);
+  assert.equal(allowed.reduce((least, option) => option.total < least.total ? option : least).years, 3);
+
+  const left = (method, life, year) => bookSchedule({ cost: 100, residual: 10, life, method })[year].amount;
+  assert.notEqual(left('straight', 10, 2), left('straight', 6, 2));
+  assert.equal(left('declining', 10, 2), left('declining', 6, 2));
+
+  close(presentValue([changingSeries({ first: 4, count: 8, pattern: 'add', step: 1 })[7]], 0.05), 7.4452, 1e-4);
+});

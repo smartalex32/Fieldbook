@@ -25,7 +25,7 @@ export const accounting = [
     },
     prerequisites: ['connect-assets-to-cash', 'keeping-or-replacing'],
     summary: 'Compare two ways to spread a purchase cost over time and see what the remaining amount in the accounts represents.',
-    lab: 'book-value', labPrompt: 'Compare the two methods after two years. Move the year to read forward and find when the equal method falls below the percentage method. Then change the life and see which method reacts.',
+    lab: 'book-value', labPrompt: 'Compare the two methods after two years. Move the year to read forward and find when the equal method falls below the percentage method. Go back to year 2, then shorten the life and see which method reacts.',
     labModelNote: 'Allocations are made once at the end of each full year. The percentage method stops at the residual.',
     concepts: [
       ['Allocate a historical cost over periods of benefit', String.raw`A straight-line illustration uses initial book cost \(B_0\), book residual \(S\) and a life of \(n\) periods. Per-period depreciation is \(D=(B_0-S)/n\). The carrying amount after \(t\) periods in that schedule is \(B_0-tD\).
@@ -48,7 +48,7 @@ The carrying amount is what remains in the accounts after subtracting the alloca
     },
     prerequisites: ['depreciation-and-book-value', 'price-basis-and-rates'],
     summary: 'Work out how a hypothetical deduction changes the cash left after tax and when that saving occurs.',
-    lab: 'tax-year', labPrompt: 'Read what the deduction of 30 is worth at 25%. Set the tax rate to 0% and explain the change. Then lower the savings until part of the deduction has no effect.',
+    lab: 'tax-year', labPrompt: 'Read what the deduction of 30 is worth at 25%. Set the tax rate to 0% and explain the change. Return the rate to 25%, then lower the savings until part of the deduction has no effect.',
     labModelNote: 'The project is the only income in the year, and an unused deduction is not carried forward.',
     concepts: [
       ['Calculate tax from the taxable amount', String.raw`In the exercise, positive operating cash savings \(X\) before depreciation are taxable. Eligible depreciation \(D\) reduces that base. At constant hypothetical tax rate \(\tau\), the cash after tax is \[X-\tau(X-D)=X(1-\tau)+\tau D.\] The term \(\tau D\) is the cash effect of a usable deduction under the stated assumptions. Depreciation itself is a bookkeeping entry.`],
@@ -110,7 +110,7 @@ Check whether it is inside the physically plausible range and verify the sign on
     },
     prerequisites: ['sensitivity-and-switching'],
     summary: 'Use supported probabilities to calculate an average value. Report how bad the unfavourable outcomes could be.',
-    lab: 'scenario-mix', labPrompt: 'Read the average for the opening case. Make the poor year much worse and raise the chance of a good year until the average returns to about 12. What has changed for someone who cannot afford a loss?',
+    lab: 'scenario-mix', labPrompt: 'Read the average for the opening case. Set the poor year to −20, then raise the chance of a good year until the average returns to 12. What has changed for someone who cannot afford a loss?',
     labModelNote: 'The three outcomes cannot happen together and no other outcome is possible. The numbers are invented.',
     concepts: [
       ['Use coherent joint assumptions', 'A high-demand scenario can change energy use, staffing, capacity and downtime at the same time. Choose input values that can occur together. For example, a longer daily pumping schedule can increase energy use and leave less time for maintenance. An extreme value for each input is not automatically a coherent scenario, and one-at-a-time sensitivity does not show joint variation.'],
@@ -176,7 +176,7 @@ export const evidence = [
     ],
     examples: [['Check a four-year platform switch', 'An alternative saves 30 per year for four years after a 90 up-front migration cost. Dual operation adds 20 at the end of year one. At 5% effective, present savings are 30 × 3.54595 = 106.38. Dual operation costs 19.05 in present terms. Net value is roughly −2.67 even though the steady service is cheaper.']],
     questions: [['What annual saving would make that four-year exercise break even with the same schedule?', 'Divide the 109.05 present-value setup and overlap cost by 3.54595, about 30.75 per year. Test whether the workload can actually realise that saving.'], ['A low-cost platform doubles response time at peak load. What is the next analysis step?', 'Decide whether it satisfies the service requirement. If extra resources are needed, benchmark a feasible configuration and recost it before comparison.']],
-    sources: [georgia('Engineering costs and estimating, present worth'), nist('Chapters 2 and 9 · scope and evidence reporting')],
+    sources: [georgia('Engineering costs and estimating, present worth'), nist('Chapter 2, Table 2-1 · project scope and documentation')],
   }),
   practice({
     id: 'investment-evidence', title: 'Defend the recommendation with a ledger', minutes: 20,

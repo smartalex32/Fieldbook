@@ -49,7 +49,7 @@ A positive incremental NPV creates value relative to the defined base case at th
     },
     prerequisites: ['net-present-value-and-annual-worth'],
     summary: 'Find rates that make an investment break even in present-value terms. Explain why one ledger can give more than one rate.',
-    lab: 'return-profile', labPrompt: 'Compare the conventional flow and the closing-obligation flow. Mark both crossings and read the decision value at 15%.',
+    lab: 'return-profile', labPrompt: 'Compare the two cash-flow cases. For the one with a closing obligation, move the rate to each ringed crossing and check that NPV is zero. Then read NPV at 15%.',
     labModelNote: 'The model looks for crossings between 0% and 40%. A curve that only touches zero, or crosses outside that range, needs a separate check.',
     knowledgeCheck: checks.roots,
     concepts: [

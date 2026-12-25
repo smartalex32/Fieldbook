@@ -1,6 +1,6 @@
 import React from 'react';
 import { bookSchedule, energyMargin, lifeCycle, marginShift, migrationLedger, runningBalance, switchingEnergyFactor } from '../labs/models.js';
-import { Arrow, Bar, Colleague, c, Cross, Curve, FigurePlot, Flow, Guide, KeyItem, Label, Mark, Pump, Reach, Sheet, show, Strip, Text, Tick, tone, Years } from './parts.jsx';
+import { Arrow, Bar, Colleague, c, Cross, Curve, FigurePlot, Flow, Guide, KeyItem, Label, linePath, Mark, Pump, Reach, samples, Sheet, show, Strip, Text, Tick, tone, Years } from './parts.jsx';
 
 function CashOnceBookMany() {
   const at = year => 60 + year * 58;
@@ -49,13 +49,13 @@ function Tornado() {
     <Mark x={x(base)} y={214}>each input 20% up or down</Mark></>;
 }
 
-function PriceLine({ low, high, now, y, caption }) {
+function PriceLine({ low, high, y, caption }) {
   const x = v => 30 + v * 230; const cross = switchingEnergyFactor(8, 0.05);
-  return <><rect x={x(low)} y={y - 16} width={x(high) - x(low)} height="32" rx="4" fill={tone.today} fillOpacity=".25" stroke={tone.today} strokeWidth="1.8" /><path d={`M${x(0)} ${y}H${x(1.5)}`} stroke={c.axis} strokeWidth="2" /><path d={`M${x(cross)} ${y - 30}V${y + 24}`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" /><Label x={x(cross)} y={y - 36} size={13} mono>switch 0.605</Label><circle cx={x(now)} cy={y} r="5" fill={tone.today} />
+  return <><rect x={x(low)} y={y - 16} width={x(high) - x(low)} height="32" rx="4" fill={tone.today} fillOpacity=".25" stroke={tone.today} strokeWidth="1.8" /><path d={`M${x(0)} ${y}H${x(1.5)}`} stroke={c.axis} strokeWidth="2" /><path d={`M${x(cross)} ${y - 30}V${y + 24}`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" /><Label x={x(cross)} y={y - 36} size={13} mono>switch 0.605</Label>
     {[0, 0.5, 1, 1.5].map(v => <Label key={v} x={x(v)} y={y + 42} size={13} mono weight={500} tone={c.muted}>{v}×</Label>)}<Mark x={x(high) + 8} y={y - 7} anchor="start">{caption}</Mark></>;
 }
 
-const NearOrFar = () => <><PriceLine low={0.8} high={1.1} now={1} y={88} caption="0.80 to 1.10" /><PriceLine low={0.5} high={1.1} now={0.8} y={226} caption="0.50 to 1.10" /><Mark x={12} y={24} anchor="start">Every likely price is past the switch</Mark><Mark x={12} y={162} anchor="start">The likely prices include the switch</Mark></>;
+const NearOrFar = () => <><PriceLine low={0.8} high={1.1} y={88} caption="0.80 to 1.10" /><PriceLine low={0.5} high={1.1} y={226} caption="0.50 to 1.10" /><Mark x={12} y={24} anchor="start">Every likely price is past the switch</Mark><Mark x={12} y={162} anchor="start">The likely prices include the switch</Mark></>;
 
 function BothCosts() {
   const base = 206; const y = v => base - v * 0.56;
@@ -110,8 +110,9 @@ function VariableDuty() {
 }
 
 function LoadAndSun() {
-  const sun = h => h > 6 && h < 18 ? 10 * Math.sin(Math.PI * (h - 6) / 12) : 0;
-  return <FigurePlot x={44} y={36} w={334} h={138} xDomain={[0, 24]} yDomain={[0, 11]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 4, 10]} xLabel="Hour of the day" yLabel="Power (kW)">{(px, py) => <><rect x={px(0)} y={py(4)} width={px(6) - px(0)} height={py(0) - py(4)} fill={tone.wrong} fillOpacity=".2" /><rect x={px(18)} y={py(4)} width={px(24) - px(18)} height={py(0) - py(4)} fill={tone.wrong} fillOpacity=".2" /><Curve points={Array.from({ length: 97 }, (_, k) => [k / 4, sun(k / 4)])} px={px} py={py} tone={tone.limit} /><path d={`M${px(0)} ${py(4)}H${px(24)}`} stroke={tone.first} strokeWidth="2.4" strokeDasharray="7 4" /><Mark x={px(12)} y={py(4) + 17}>needed all day: 4 kW</Mark><Mark x={px(12)} y={py(8)}>solar panels</Mark><Mark x={px(3)} y={py(1.6)}>no supply</Mark><Mark x={px(21)} y={py(1.6)}>no supply</Mark></>}</FigurePlot>;
+  // The gap is wherever the panels give less than the load, so its edges come from the curve.
+  const sun = h => h > 6 && h < 18 ? 10 * Math.sin(Math.PI * (h - 6) / 12) : 0; const enough = 6 + 12 / Math.PI * Math.asin(0.4);
+  return <FigurePlot x={44} y={36} w={334} h={138} xDomain={[0, 24]} yDomain={[0, 11]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 4, 10]} xLabel="Hour of the day" yLabel="Power (kW)">{(px, py) => <>{[[0, enough], [24 - enough, 24]].map(([from, to]) => <path key={from} d={linePath([[from, 4], ...samples(h => Math.min(4, sun(h)), from, to), [to, 4]], px, py) + 'Z'} fill={tone.wrong} fillOpacity=".2" />)}<Curve points={Array.from({ length: 97 }, (_, k) => [k / 4, sun(k / 4)])} px={px} py={py} tone={tone.limit} /><path d={`M${px(0)} ${py(4)}H${px(24)}`} stroke={tone.first} strokeWidth="2.4" strokeDasharray="7 4" /><Mark x={px(12)} y={py(4) + 17}>needed: 4 kW</Mark><Mark x={px(15)} y={py(8)} anchor="start">solar panels</Mark><Mark x={px(3)} y={py(1.6)}>no supply</Mark><Mark x={px(21)} y={py(1.6)}>no supply</Mark></>}</FigurePlot>;
 }
 
 function SoftwareOverlap() {

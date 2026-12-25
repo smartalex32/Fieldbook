@@ -45,7 +45,7 @@ function RepeatCycles() {
 
 function RemainingLife() {
   const x = year => 48 + year * 32; const { credit } = coverService({ life: 10, horizon: 8, price: 60, rate: 0.05, resell: true });
-  return <><Strip x={x(0)} y={40} w={x(8) - x(0)} h={40} tone={tone.second} text="eight years used" /><Strip x={x(8)} y={40} w={x(10) - x(8)} h={40} tone={tone.second} dash="4 3" text="two left" /><Guide d={`M${x(8)} 28V128`} tone={tone.limit} width={2.2} dash="7 4" /><Mark x={x(8)} y={20} color={tone.limit}>study ends</Mark><Years y={104} at={x} years={[0, 2, 4, 6, 8, 10]} />
+  return <><Strip x={x(0)} y={40} w={x(8) - x(0)} h={40} tone={tone.second} text="eight years used" /><Strip x={x(8)} y={40} w={x(10) - x(8)} h={40} tone={tone.second} dash="4 3" text="two left" /><Guide d={`M${x(8)} 28V104`} tone={tone.limit} width={2.2} dash="7 4" /><Mark x={x(8)} y={20} color={tone.limit}>study ends</Mark><Years y={104} at={x} years={[0, 2, 4, 6, 8, 10]} />
     <Flow x={106} y={208} amount={credit} scale={3.6} text={`sold for ${credit}`} /><Mark x={106} y={228}>if someone will buy it</Mark><Flow x={292} y={158} amount={-3} scale={9} text="removal 3" /><Mark x={292} y={228}>if it must be taken away</Mark></>;
 }
 
@@ -75,7 +75,7 @@ function AgainstChallenger() {
 }
 
 function TwoOrThree() {
-  const at = (left, year) => left + year * 46; const side = (left, title, costs, annual, color) => <g><Mark x={left + 62} y={20}>{title}</Mark><path d={`M${left - 14} 84H${left + 146}`} stroke={c.axis} strokeWidth="2" />{costs.map((v, k) => v === 0 ? <g key={k}><circle cx={at(left, k)} cy="84" r="4" fill={c.muted} /><Label x={at(left, k)} y={106} size={13} mono>0</Label></g> : <Flow key={k} x={at(left, k)} y={84} amount={-v} scale={v > 0 ? 1.9 : 3} text={v > 0 ? String(v) : '+' + -v} />)}<Label x={left + 62} y={204} size={15} mono tone={color}>{annual} a year</Label></g>;
+  const at = (left, year) => left + year * 46; const side = (left, title, costs, annual, color) => <g><Mark x={left + 62} y={20}>{title}</Mark><path d={`M${left - 14} 84H${left + 146}`} stroke={c.axis} strokeWidth="2" />{costs.map((v, k) => v === 0 ? <g key={k}><circle cx={at(left, k)} cy="84" r="4" fill={c.muted} /><Label x={at(left, k)} y={106} size={13} mono>0</Label></g> : <Flow key={k} x={at(left, k)} y={84} amount={-v} scale={1.9} text={v > 0 ? String(v) : '+' + -v} />)}<Label x={left + 62} y={204} size={15} mono tone={color}>{annual} a year</Label></g>;
   return <>{side(30, 'Sell after two years', [40, 8, -12], '19.76', tone.today)}{side(232, 'Sell after three years', [40, 8, 12, 0], '21.48', c.ink)}<path d="M200 12V210" stroke={c.grid} strokeWidth="2" /></>;
 }
 

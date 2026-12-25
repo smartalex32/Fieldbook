@@ -196,7 +196,7 @@ function TwoRoutes() {
 function RealEscalation() {
   return <FigurePlot x={52} y={36} w={250} h={156} xDomain={[0, 10]} yDomain={[90, 170]} xTicks={[0, 5, 10]} yTicks={[100, 122, 164]} xLabel="Years" yLabel="Price (axis starts at 90)">{(px, py) => <>
     <Curve points={samples(t => 100 * (1.03 * 1.02) ** t, 0, 10)} px={px} py={py} tone={tone.out} /><Curve points={samples(t => 100 * 1.02 ** t, 0, 10)} px={px} py={py} tone={tone.out} dash="6 4" /><Curve points={[[0, 100], [10, 100]]} px={px} py={py} tone={tone.first} />
-    <Mark x={px(10) + 7} y={py(164) + 5} anchor="start">energy in</Mark><Mark x={px(10) + 7} y={py(164) + 21} anchor="start">current money</Mark><Mark x={px(10) + 7} y={py(122) - 1} anchor="start">energy at</Mark><Mark x={px(10) + 7} y={py(122) + 15} anchor="start">today’s prices</Mark><Mark x={px(10) + 7} y={py(100) + 5} anchor="start">general prices</Mark></>}</FigurePlot>;
+    <Mark x={px(10) + 7} y={py(164) + 5} anchor="start">energy in</Mark><Mark x={px(10) + 7} y={py(164) + 21} anchor="start">current money</Mark><Mark x={px(10) + 7} y={py(122) - 1} anchor="start">energy at</Mark><Mark x={px(10) + 7} y={py(122) + 15} anchor="start">today’s prices</Mark><Mark x={px(10) + 7} y={py(100) + 5} anchor="start">other goods at</Mark><Mark x={px(10) + 7} y={py(100) + 21} anchor="start">today’s prices</Mark></>}</FigurePlot>;
 }
 
 export default {
