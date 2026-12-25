@@ -13,7 +13,7 @@ function BenchOverview() {
   const [y, spot] = [92, 326];
   return <><Line d="M8 92H392" color={c.grid} width={1.4} dash="4 5" />{[-46, -24, 24, 46].map(dy => <Ray key={dy} points={Math.abs(dy) > 30 ? [[12, y + dy], [92, y + dy]] : [[12, y + dy], [184, y + dy]]} color={Math.abs(dy) > 30 ? tone.fault : tone.light} dash={Math.abs(dy) > 30 ? '6 4' : undefined} />)}
     <Line d={`M96 ${y - 62}V${y - 32}M96 ${y + 32}V${y + 62}`} width={7} /><Lens x={184} y={y} h={92} />{[-24, 24].map(dy => <Line key={dy} d={`M184 ${y + dy}L${spot} ${y}`} color={tone.light} width={2.4} />)}<Detector x={spot} y={y} h={76} />
-    <Mark x={96} y={20}>stop</Mark><Mark x={184} y={34}>lens</Mark><Mark x={326} y={34}>detector</Mark><Mark x={50} y={172} color={tone.fault}>dashed: blocked</Mark><path d={`M${spot - 34} 174` + samples(t => Math.exp(-(((t - 0.5) / 0.16) ** 2)), 0, 1, 40).map(([t, v]) => `L${(spot - 34 + 68 * t).toFixed(1)} ${(174 - 30 * v).toFixed(1)}`).join('') + 'Z'} fill={tone.total} fillOpacity=".25" stroke={tone.total} strokeWidth="2.2" /><Mark x={284} y={166} anchor="end" color={tone.total}>spot profile, enlarged</Mark></>;
+    <Mark x={96} y={20}>stop</Mark><Mark x={184} y={34}>lens</Mark><Mark x={326} y={34}>detector</Mark><Mark x={8} y={172} anchor="start" color={tone.fault}>dashed: blocked</Mark><path d={`M${spot - 34} 174` + samples(t => Math.exp(-(((t - 0.5) / 0.16) ** 2)), 0, 1, 40).map(([t, v]) => `L${(spot - 34 + 68 * t).toFixed(1)} ${(174 - 30 * v).toFixed(1)}`).join('') + 'Z'} fill={tone.total} fillOpacity=".25" stroke={tone.total} strokeWidth="2.2" /><Mark x={284} y={166} anchor="end" color={tone.total}>spot profile, enlarged</Mark></>;
 }
 
 const [air, glass] = [1, 1.5];
@@ -48,7 +48,7 @@ function WindowReflection() {
 }
 
 function SmallOpening() {
-  const row = (y, gap, ring, text) => { const [stop, screen] = [96, 300]; const scale = ring / 1.22; const reach = ring * 1.45; return <g><Mark x={12} y={y - 53} anchor="start">{text}</Mark>{[28, 44, 60, 76].map(x => <Line key={x} d={`M${x} ${y - 36}V${y + 36}`} color={tone.light} width={1.8} />)}<Line d={`M${stop} ${y - 44}V${y - gap / 2}M${stop} ${y + gap / 2}V${y + 44}`} width={6} />
+  const row = (y, gap, ring, text) => { const [stop, screen] = [96, 300]; const scale = ring / 1.22; const reach = ring * 1.45; return <g><Mark x={12} y={y - 51} anchor="start">{text}</Mark>{[28, 44, 60, 76].map(x => <Line key={x} d={`M${x} ${y - 36}V${y + 36}`} color={tone.light} width={1.8} />)}<Line d={`M${stop} ${y - 44}V${y - gap / 2}M${stop} ${y + gap / 2}V${y + 44}`} width={6} />
     <path d={`M${stop} ${y - gap / 2}L${screen} ${y - ring}V${y + ring}L${stop} ${y + gap / 2}Z`} fill={tone.light} fillOpacity=".16" /><Line d={`M${stop} ${y - gap / 2}L${screen} ${y - ring}M${stop} ${y + gap / 2}L${screen} ${y + ring}`} color={tone.light} width={1.8} dash="6 4" /><Line d={`M${screen} ${y - reach}V${y + reach}`} width={2} /><path d={'M' + samples(t => t, -reach, reach, 120).map(([dy]) => `${(screen + 62 * airyBrightness(dy / scale)).toFixed(1)} ${(y + dy).toFixed(1)}`).join('L')} fill="none" stroke={tone.total} strokeWidth="2.6" strokeLinejoin="round" /></g>; };
   return <>{row(66, 44, 30, 'wide opening: narrow spread')}{row(208, 22, 60, 'half as wide: twice the spread')}<Mark x={376} y={138} anchor="end" color={tone.total}>brightness</Mark><Note x={12} y={296} anchor="start">dashed lines lead to the first dark ring, angles enlarged</Note></>;
 }
