@@ -186,6 +186,11 @@ test('tree insertion and deletion preserve key order, height and AVL balance', (
   assert.deepEqual(traceTrees(treeFixtures.inside, 'avl').at(-1).repairs, ['rotate left at 10', 'rotate right at 30']);
   assert.deepEqual(traceTrees(treeFixtures.deletion, 'avl', 40).at(-1).repairs, ['rotate right at 30']);
   assert.match(traceTrees(treeFixtures.deletion, 'bst', 30).at(-1).message, /successor 40/);
+  const turns = traceTrees(treeFixtures.inside, 'avl', null, true);
+  assert.deepEqual(turns.slice(3).map(({ message }) => message), ['Insert 20. One side of 30 is now two levels taller than the other.', 'Rotate left at 10.', 'Rotate right at 30.']);
+  assert.equal(turns[3].root.left.right.key, 20);
+  assert.deepEqual(turns.at(-1).root, traceTrees(treeFixtures.inside, 'avl').at(-1).root);
+  for (const keys of Object.values(treeFixtures)) for (const key of [null, ...keys]) assert.deepEqual(traceTrees(keys, 'avl', key, true).at(-1).root, traceTrees(keys, 'avl', key).at(-1).root);
 });
 
 test('traversal handles cycles and unreachable vertices, and weighted paths match a tiny exhaustive oracle', () => {
@@ -374,7 +379,10 @@ test('network, search, matching, filter and paging models agree with exhaustive 
   assert.deepEqual(huffman({ A: 5, B: 2, C: 1, D: 1 }).codes, { B: '00', C: '010', D: '011', A: '1' });
 
   for (const hashes of [1, 2, 3, 4]) for (const key of sensorKeys) assert.equal(bloomState(sensorKeys, hashes, 32, key).maybe, true);
-  assert.ok(Math.abs(falseAlarms(sensorKeys.slice(0, 6), 2, 32) - idealFalseAlarms(6, 2, 32)) < 0.05);
+  for (const hashes of [1, 2, 3, 4]) for (let n = 1; n <= 24; n += 1) assert.ok(Math.abs(falseAlarms(sensorKeys.slice(0, n), hashes, 32) - idealFalseAlarms(n, hashes, 32)) < 0.09);
+  const six = sensorKeys.slice(0, 6);
+  assert.equal(bloomState(six, 2, 32, 'e19').maybe, false);
+  assert.ok(sensorKeys.slice(6).some(key => bloomState(six, 2, 32, key).maybe));
 
   for (const requests of Object.values(pageTraces)) for (const slots of [1, 2, 3]) {
     const best = fewestMisses(requests, slots);

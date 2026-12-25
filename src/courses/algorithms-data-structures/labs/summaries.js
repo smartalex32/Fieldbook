@@ -1,8 +1,10 @@
 /** Small fixed mixing function, so that every run sets the same positions. */
 export function position(key, seed, size) {
-  let h = Math.imul(seed + 1, 0x9e3779b1) ^ 0x5bd1e995;
+  let h = Math.imul(seed + 1, 0x9e3779b1) ^ 0xa56f3332;
   for (const letter of String(key)) h = Math.imul(h ^ letter.charCodeAt(0), 0x01000193) ^ (h >>> 15);
-  h = Math.imul(h ^ (h >>> 13), 0x85ebca6b);
+  // Names such as e11 and e12 differ in one letter, so the result is stirred twice more.
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return ((h ^ (h >>> 16)) >>> 0) % size;
 }
 

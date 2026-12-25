@@ -68,7 +68,7 @@ export function BloomLab() {
     }}
     legend={[['key being checked', tone.now], ['turned on by stored keys', tone.aid], ['checked and off', tone.wrong]]}
     metrics={[['False positives, tried on 400 other keys', percent(falseAlarms(stored, hashes, size))], ['False positives, from the formula', percent(idealFalseAlarms(count, hashes, size))]]}
-    caption="Bits are numbered from 0 at the top left to 31 at the bottom right. Storing a key turns its bits on. The filter never says that a stored key is missing. It can say that a missing key may be stored, and does so more often as it fills up.">
+    caption="Bits are numbered from 0 at the top left to 31 at the bottom right. Storing a key turns its bits on. The filter never says that a stored key is missing. It can say that a missing key may be stored, and does so more often as it fills up. The formula gives the average over many filters, and one small filter can differ from it.">
     <p className="step-kit-said" role="status">{said}</p>
     <Slider name="Stored keys" min={0} max={24} value={count} onChange={setCount} />
     <Slider name="Bits for each key" min={1} max={4} value={hashes} onChange={setHashes} />

@@ -12,13 +12,13 @@ export function TreeLab() {
   const [deleted, setDeleted] = useState('40');
   const { at, setIndex } = useSteps(5);
   const keys = treeFixtures[fixture];
-  const steps = traceTrees(keys, strategy, deleted === 'none' ? null : Number(deleted));
+  const steps = traceTrees(keys, strategy, deleted === 'none' ? null : Number(deleted), true);
   const index = at(steps);
   const { root } = steps[index];
   const before = new Map(placeTree(steps[Math.max(0, index - 1)].root).map(n => [n.key, n.parent]));
   const all = keysOf(root);
   const levels = root?.height ?? 0;
-  const text = steps[index].message.replace(' if present', '').replace('Then rotate', 'The tree is out of balance, so rotate');
+  const text = steps[index].message.replace(' if present', '');
   return <StepLab title={strategy === 'avl' ? 'AVL tree' : 'Plain binary search tree'} status={`${levels} ${levels === 1 ? 'level' : 'levels'}`} height={336} steps={steps.map((step, k) => k === index ? { message: text } : step)} index={index} onStep={setIndex}
     label={`Search tree with ${levels} levels. ${placeTree(root).map(n => n.parent === null ? `${n.key} is the root` : `${n.key} is below ${n.parent}`).join(', ') || 'It is empty'}`}
     draw={w => {
@@ -38,7 +38,7 @@ export function TreeLab() {
     <Segmented label="Tree strategy" value={strategy} onChange={setStrategy} options={[['avl', 'AVL'], ['bst', 'Binary search tree']]} />
     <Select name="Insertion order" value={fixture} onChange={value => { setFixture(value); setDeleted(value === 'deletion' ? '40' : 'none'); setIndex(value === 'deletion' ? 5 : 3); }}
       options={[['deletion', 'Deletion rotation'], ['ascending', 'Ascending keys'], ['inside', 'Inside turn']]} />
-    <Select name="Delete key" value={deleted} onChange={value => { setDeleted(value); setIndex(keys.length + (value === 'none' ? 0 : 1)); }} options={[['none', 'No deletion'], ...keys.map(key => [String(key), String(key)])]} />
+    <Select name="Delete key" value={deleted} onChange={value => { setDeleted(value); setIndex(traceTrees(keys, strategy, null, true).length - (value === 'none' ? 1 : 0)); }} options={[['none', 'No deletion'], ...keys.map(key => [String(key), String(key)])]} />
   </StepLab>;
 }
 

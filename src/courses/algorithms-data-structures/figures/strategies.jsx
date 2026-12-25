@@ -18,7 +18,7 @@ function TwoRules() {
 }
 
 function SameFuture() {
-  return <><Slot x={14} y={30} w={128} mono={false} tone={tone.data}>A then B: 5 hours</Slot><Slot x={14} y={118} w={128} mono={false} tone={tone.data}>C alone: 5 hours</Slot><Arrow x1={146} y1={46} x2={196} y2={78} color={tone.now} /><Arrow x1={146} y1={132} x2={196} y2={100} color={tone.now} /><Slot x={200} y={66} w={88} h={46} mono={false} tone={tone.aid} strong>3 hours left</Slot><Arrow x1={292} y1={89} x2={324} y2={89} color={tone.done} /><Slot x={328} y={74} w={60} mono={false} tone={tone.done} strong>best: 4</Slot><Note x={244} y={136}>worked out once,</Note><Note x={244} y={153}>used by both plans</Note></>;
+  return <><Slot x={14} y={30} w={128} mono={false} tone={tone.data}>A then B: 5 hours</Slot><Slot x={14} y={118} w={128} mono={false} tone={tone.data}>C alone: 5 hours</Slot><Arrow x1={146} y1={46} x2={196} y2={78} color={tone.now} /><Arrow x1={146} y1={132} x2={196} y2={100} color={tone.now} /><Slot x={200} y={66} w={88} h={46} mono={false} tone={tone.aid} strong>3 hours left</Slot><Arrow x1={292} y1={89} x2={324} y2={89} color={tone.done} /><Slot x={328} y={66} w={66} h={46} mono={false} tone={tone.done} strong /><Mark x={361} y={86}>one best</Mark><Mark x={361} y={103}>answer</Mark><Note x={244} y={136}>worked out once,</Note><Note x={244} y={153}>used by both plans</Note></>;
 }
 
 function SortedPair() {
@@ -61,14 +61,14 @@ function FinishFirstFails() {
 const FinishFirstFailsFigure = () => <><FinishFirstFails /><Note x={200} y={140}>ending early earns 2, the long job earns 5</Note></>;
 
 function StateCard() {
-  const plan = (y, picks) => <g key={y}><Slots x={12} y={y} w={40} items={picks.map(p => ({ v: p, tone: p ? tone.data : tone.rest, dash: !p }))} /></g>;
-  return <><Mark x={72} y={18}>choices made</Mark>{plan(30, ['A', 'B', ''])}{plan(76, ['', '', 'C'])}<Arrow x1={142} y1={45} x2={188} y2={68} color={tone.now} /><Arrow x1={142} y1={91} x2={188} y2={80} color={tone.now} /><Slot x={192} y={50} w={196} h={48} mono={false} tone={tone.aid} strong>D left, 3 slots free</Slot><Mark x={290} y={34}>all that matters next</Mark><Note x={200} y={140}>how you got here does not change the best next step</Note></>;
+  const plan = (y, picks) => <Slots x={12} y={y} w={16} items={[...picks].map(p => p === ' ' ? { v: '', tone: tone.rest, dash: true } : { v: p, tone: p === 'B' ? tone.extra : tone.data })} />;
+  return <><Mark x={76} y={18}>choices made</Mark>{plan(30, 'AABBB   ')}{plan(76, 'CCCCC   ')}<Arrow x1={142} y1={45} x2={188} y2={68} color={tone.now} /><Arrow x1={142} y1={91} x2={188} y2={80} color={tone.now} /><Slot x={192} y={50} w={196} h={48} mono={false} tone={tone.aid} strong>D left, 3 slots free</Slot><Mark x={290} y={34}>all that matters next</Mark><Note x={200} y={140}>how you got here does not change the best next step</Note></>;
 }
 
 function FibonacciReuse() {
   const spots = { f5: [120, 24, 5], a4: [66, 66, 4], a3: [178, 66, 3], b3: [36, 108, 3], b2: [98, 108, 2], c2: [150, 108, 2], c1: [206, 108, 1], d2: [18, 150, 2], d1: [58, 150, 1] };
   const links = [['f5', 'a4'], ['f5', 'a3'], ['a4', 'b3'], ['a4', 'b2'], ['a3', 'c2'], ['a3', 'c1'], ['b3', 'd2'], ['b3', 'd1']];
-  return <><Mark x={118} y={190}>asks for 3 twice</Mark>{links.map(([a, b]) => <Link key={a + b} from={spots[a]} to={spots[b]} plain r={13} />)}{Object.entries(spots).map(([k, [x, y, v]]) => <Knot key={k} x={x} y={y} r={13} tone={v === 3 ? tone.wrong : tone.data} strong={v === 3}>{v}</Knot>)}<Mark x={316} y={190}>each answer kept</Mark>{[1, 1, 2, 3, 5].map((v, k) => <g key={k}><Slot x={296} y={152 - k * 32} w={44} h={26} tone={k === 4 ? tone.done : tone.aid} strong={k === 4}>{v}</Slot><Label x={280} y={170 - k * 32} size={13} mono tone={c.muted}>{k + 1}</Label>{k > 1 && <path d={`M344 ${165 - (k - 1) * 32}C364 ${165 - (k - 1) * 32} 364 ${168 - k * 32} 346 ${168 - k * 32}`} fill="none" stroke={tone.now} strokeWidth="1.8" />}</g>)}</>;
+  return <><Mark x={118} y={190}>asks for 3 twice</Mark>{links.map(([a, b]) => <Link key={a + b} from={spots[a]} to={spots[b]} plain r={13} />)}{Object.entries(spots).map(([k, [x, y, v]]) => <Knot key={k} x={x} y={y} r={13} tone={v === 3 ? tone.wrong : tone.data} strong={v === 3}>{v}</Knot>)}<Mark x={316} y={190}>each answer kept</Mark>{[1, 1, 2, 3, 5].map((v, k) => <g key={k}><Slot x={296} y={152 - k * 32} w={44} h={26} tone={k === 4 ? tone.done : tone.aid} strong={k === 4}>{v}</Slot><Label x={280} y={170 - k * 32} size={13} mono tone={c.muted}>{k + 1}</Label>{k > 1 && <Label x={348} y={170 - k * 32} size={13} mono anchor="start" tone={tone.now}>{['1 + 1', '1 + 2', '2 + 3'][k - 2]}</Label>}</g>)}</>;
 }
 
 const table = traceDecisions(decisionItems, 5, 'table').at(-1).table;

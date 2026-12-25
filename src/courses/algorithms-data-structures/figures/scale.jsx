@@ -63,8 +63,9 @@ function BitsSet() {
 }
 
 function SmallestRow() {
-  const rows = [35, 51, 39];
-  return <><Slot x={8} y={74} w={56} tone={tone.data} strong>e17</Slot>{rows.map((v, r) => <g key={r}><Arrow x1={68} y1={89} x2={97} y2={43 + r * 46} color={tone.now} /><Slots x={100} y={28 + r * 46} w={48} items={Array.from({ length: 5 }, (_, k) => k === [2, 3, 1][r] ? { v, tone: r === 0 ? tone.done : tone.now, strong: true } : { v: [12, 40, 0, 27, 9][(k + r) % 5] || 18, tone: tone.rest })} /><Note x={352} y={48 + r * 46} anchor="start">{`row ${r + 1}`}</Note></g>)}<Mark x={200} y={182}>true count is 35 or less: report 35</Mark></>;
+  // Every event adds its weight once to each row, so the rows have equal totals.
+  const rows = [[12, 40, 35, 27, 34], [30, 18, 27, 51, 22], [28, 39, 29, 12, 40]];
+  return <><Slot x={8} y={74} w={56} tone={tone.data} strong>e17</Slot>{rows.map((row, r) => <g key={r}><Arrow x1={68} y1={89} x2={97} y2={43 + r * 46} color={tone.now} /><Slots x={100} y={28 + r * 46} w={48} items={row.map((v, k) => k === [2, 3, 1][r] ? { v, tone: r === 0 ? tone.done : tone.now, strong: true } : { v, tone: tone.rest })} /><Note x={352} y={48 + r * 46} anchor="start">{`row ${r + 1}`}</Note></g>)}<Mark x={200} y={182}>true count is 35 or less: report 35</Mark></>;
 }
 
 function CheckTheLog() {

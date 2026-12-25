@@ -9,8 +9,12 @@ function CheckOrFind() {
 }
 
 function KnownOrNot() {
-  const jobs = [['0–2', 2], ['1–4', 3], ['5–9', 8]];
-  return <><Mark x={8} y={18} anchor="start">Batch planner: sees the whole queue</Mark>{jobs.map(([t, v], k) => <Slot key={t} x={30 + [0, 86, 200][k]} y={28} w={[80, 104, 150][k]} mono={false} tone={k === 1 ? tone.rest : tone.done} strong={k !== 1} dash={k === 1}>{`worth ${v}`}</Slot>)}<Mark x={8} y={92} anchor="start">Live planner: must answer now</Mark><Slot x={30} y={102} w={80} mono={false} tone={tone.now} strong>worth 2 ?</Slot><rect x="118" y="102" width="262" height="30" rx="5" fill={tone.rest} fillOpacity=".25" stroke={tone.rest} strokeDasharray="5 4" /><Mark x={249} y={122}>not known yet</Mark><Note x={200} y={164}>the first planner is a fair yardstick, not a rival</Note></>;
+  const px = hour => 24 + hour * 39;
+  const job = (y, from, to, text, props) => <Slot x={px(from) + 1} y={y} w={px(to) - px(from) - 2} h={26} mono={false} {...props}>{text}</Slot>;
+  const kept = { tone: tone.done, strong: true };
+  return <>{Array.from({ length: 10 }, (_, t) => <g key={t}><path d={`M${px(t)} 26V92M${px(t)} 144V178`} stroke={c.grid} strokeWidth="1.3" /><Label x={px(t)} y={195} size={13} mono tone={c.muted}>{t}</Label></g>)}
+    <Mark x={8} y={18} anchor="start">Batch planner: sees the whole queue</Mark>{job(28, 0, 2, 'worth 2', kept)}{job(28, 5, 9, 'worth 8', kept)}{job(62, 1, 4, 'worth 1', { tone: tone.rest, dash: true })}
+    <Mark x={8} y={132} anchor="start">Live planner: must answer now</Mark>{job(148, 0, 2, 'worth 2 ?', { tone: tone.now, strong: true })}<rect x={px(2) + 6} y="148" width={px(9) - px(2) - 7} height="26" rx="5" fill={tone.rest} fillOpacity=".25" stroke={tone.rest} strokeDasharray="5 4" /><Mark x={(px(2) + px(9)) / 2} y={166}>not known yet</Mark><Note x={200} y={214}>hours</Note></>;
 }
 
 function TwoSizes() {
@@ -65,7 +69,7 @@ function PlanOrWait() {
 
 export default {
   'choosing-under-limits': [170, CheckOrFind],
-  'known-or-not': [174, KnownOrNot],
+  'known-or-not': [224, KnownOrNot],
   'two-sizes': [150, TwoSizes],
   'complexity-and-reductions': [178, WhichWay],
   'sum-to-knapsack': [188, SumToKnapsack],

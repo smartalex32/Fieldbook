@@ -91,7 +91,8 @@ export function ScalingLab() {
   const value = at(cores);
   const ceiling = scaling({ cores, parallel, scaledSerial: serial, overhead }).ceiling;
   const best = points.reduce((a, b) => b[1] > a[1] + 1e-9 ? b : a);
-  const top = Math.max(4, Math.ceil(Math.max(...points.map(p => p[1])) / 4) * 4);
+  // The scale depends on the split of the work only, so that an extra cost shows as a lower curve.
+  const top = fixed ? Math.max(4, Math.ceil(Math.min(64, ceiling) / 4) * 4) : 64;
   const one = fixed ? 100 : 100 * (serial + cores * (1 - serial));
   const many = fixed ? 100 / value : 100;
   const before = fixed ? 100 * (1 - parallel) : 100 * serial;
@@ -106,7 +107,7 @@ export function ScalingLab() {
         <Label x={x - 8} y={30} anchor="end" size={13}>1 core</Label>{bar(12, 0, before, tone.hold)}{bar(12, before, one - before, tone.a, 'can be shared')}
         <Label x={x - 8} y={66} anchor="end" size={13}>{`${cores} ${cores === 1 ? 'core' : 'cores'}`}</Label>{bar(48, 0, before, tone.hold)}{bar(48, before, many - before - extra, tone.a, 'shared')}{bar(48, many - extra, extra, tone.bad)}
         <Note x={x} y={94} anchor="start">{`${many.toFixed(0)} against ${one.toFixed(0)} units of time`}</Note>
-        <FigurePlot x={44} y={132} w={w - 58} h={148} xDomain={[1, 64]} yDomain={[0, top]} xTicks={[1, 16, 32, 48, 64]} yTicks={[0, top / 2, top]} xLabel="cores" yLabel="times faster">{(px, py) => <>
+        <FigurePlot x={44} y={132} w={w - 58} h={148} xDomain={[1, 64]} yDomain={[0, top * 1.05]} xTicks={[1, 16, 32, 48, 64]} yTicks={[0, top / 2, top]} xLabel="cores" yLabel="times faster">{(px, py) => <>
           {fixed && ceiling <= top && <line x1={px(1)} x2={px(64)} y1={py(ceiling)} y2={py(ceiling)} stroke={tone.hold} strokeWidth="2" strokeDasharray="6 4" />}
           <Curve points={points} px={px} py={py} tone={tone.a} /><circle cx={px(cores)} cy={py(value)} r="5.5" fill={tone.a} />
         </>}</FigurePlot>
@@ -135,23 +136,31 @@ export function RuntimeLab() {
   const [send, setSend] = useState(4);
   const { lanes, elapsed } = runtimeTrace({ runner, work, workers, size, send });
   const alone = 4 * size;
-  return <StepLab title={runners.find(([id]) => id === runner)[1]} status={`${elapsed} ms`} height={66 + workers * 36 + 44}
+  const most = Math.max(alone, elapsed);
+  const left = 68;
+  const across = w => (w - left - 16) / most;
+  const worked = lanes.flat().filter(s => s.kind !== 'send');
+  const tight = w => Math.min(...worked.map(s => s.to - s.from)) * across(w) < 13;
+  const pitch = w => tight(w) ? 48 : 36;
+  const tick = [5, 10, 20, 40, 80].find(step => most / step <= 5);
+  return <StepLab title={runners.find(([id]) => id === runner)[1]} status={`${elapsed} ms`} height={w => 110 + workers * pitch(w)}
     label={`Four tasks of ${size} milliseconds on ${workers} ${workers === 1 ? 'worker' : 'workers'}. Finished after ${elapsed} milliseconds.`}
     draw={w => {
-      const x = 68;
-      const most = Math.max(alone, elapsed);
-      const px = t => x + t * (w - x - 10) / most;
-      const bottom = 20 + workers * 36;
-      const stretch = most / 4;
+      const x = left;
+      const px = t => x + t * across(w);
+      const row = pitch(w);
+      const top = tight(w) ? 26 : 18;
+      const bottom = 20 + workers * row;
       return <>
-        {lanes.map((spans, r) => <g key={r}><Label x={x - 8} y={36 + r * 36} anchor="end" size={13}>{`worker ${r + 1}`}</Label><line x1={x} x2={px(most)} y1={44 + r * 36} y2={44 + r * 36} stroke={c.grid} />{spans.map((s, k) => <Span key={k} x={px(s.from) + 0.5} y={18 + r * 36} w={Math.max(1, px(s.to) - px(s.from) - 1)} color={s.kind === 'send' ? tone.hold : s.kind === 'wait' ? tone.rest : [tone.a, tone.b][s.task % 2]} wait={s.kind === 'wait'}>{s.kind !== 'send' && px(s.to) - px(s.from) > 12 ? s.task + 1 : ''}</Span>)}</g>)}
+        {lanes.map((spans, r) => <g key={r}><Label x={x - 8} y={top + 18 + r * row} anchor="end" size={13}>{`worker ${r + 1}`}</Label><line x1={x} x2={px(most)} y1={top + 26 + r * row} y2={top + 26 + r * row} stroke={c.grid} />{spans.map((s, k) => <Span key={k} x={px(s.from) + 0.5} y={top + r * row} w={Math.max(1, px(s.to) - px(s.from) - 1)} color={s.kind === 'send' ? tone.hold : s.kind === 'wait' ? tone.rest : [tone.a, tone.b][s.task % 2]} wait={s.kind === 'wait'}>{s.kind !== 'send' && !tight(w) ? s.task + 1 : ''}</Span>)}
+          {tight(w) && spans.filter((s, k) => s.kind !== 'send' && spans.findIndex(other => other.kind !== 'send' && other.task === s.task) === k).map(s => <Label key={s.task} x={px((s.from + s.to) / 2)} y={top - 5 + r * row} size={13}>{s.task + 1}</Label>)}</g>)}
         <Moment x={px(elapsed)} y1={14} y2={bottom} color={tone.good} />
-        <line x1={x} x2={px(most)} y1={bottom + 2} y2={bottom + 2} stroke={c.axis} strokeWidth="1.4" />{[0, 1, 2, 3, 4].map(k => <Label key={k} x={px(k * stretch)} y={bottom + 20} anchor={k === 4 ? 'end' : 'middle'} size={13} weight={500} mono tone={c.muted}>{Math.round(k * stretch)}</Label>)}<Note x={x + (w - x) / 2} y={bottom + 38}>milliseconds</Note>
+        <line x1={x} x2={px(most)} y1={bottom + 2} y2={bottom + 2} stroke={c.axis} strokeWidth="1.4" />{Array.from({ length: Math.floor(most / tick) + 1 }, (_, k) => k * tick).map(t => <g key={t}><line x1={px(t)} x2={px(t)} y1={bottom + 2} y2={bottom + 7} stroke={c.axis} strokeWidth="1.4" /><Label x={px(t)} y={bottom + 21} size={13} weight={500} mono tone={c.muted}>{t}</Label></g>)}<Note x={x + (w - x) / 2} y={bottom + 38}>milliseconds</Note>
       </>;
     }}
     legend={[...(work === 'wait' ? [['waiting for a reply', tone.rest, 'dashed']] : [['calculating, with the task number', tone.a]]), ...(runner === 'process' ? [['sending the task', tone.hold]] : []), ['all finished', tone.good, 'dashed']]}
     metrics={[['One thread alone', `${alone} ms`], ['This choice', `${elapsed} ms`], ['Speed against one thread', `${(alone / elapsed).toFixed(2)} times`]]}
-    caption="Four equal tasks. Each worker has a core of its own if it is allowed to use it. Starting the workers, copying results back and switching between threads cost nothing here.">
+    caption="Four equal tasks. The number of a task stands in its boxes, or above its first box if the boxes are narrow. Each worker has a core of its own if it is allowed to use it. Starting the workers, copying results back and switching between threads cost nothing here.">
     <Segmented label="Run the tasks in" value={runner} onChange={setRunner} options={runners} />
     <Segmented label="Each task" value={work} onChange={setWork} options={[['calculate', 'Calculates'], ['wait', 'Waits for a station']]} />
     <Slider name="Workers" value={workers} min={1} max={4} onChange={setWorkers} />
@@ -214,6 +223,8 @@ export function PoolLab() {
   const index = at(steps);
   const { frames, stuck } = trace;
   const jobTone = id => id % 2 ? tone.b : tone.a;
+  // A child runs for two units in a row, which are drawn as one box.
+  const again = (r, k) => k > 0 && frames[k].slots[r]?.kind === 'child' && frames[k - 1].slots[r]?.kind === 'child' && frames[k].slots[r].id === frames[k - 1].slots[r].id;
   return <StepLab title={style === 'wait' ? 'Parents wait on their worker' : 'Parents hand over and leave'} status={stuck ? 'gets stuck' : `done at ${frames.at(-1).time}`} height={workers * 36 + 108} steps={steps} index={index} onStep={setIndex}
     label={`Pool of ${workers} workers and ${parents} parents. ${steps[index].message}`}
     draw={w => {
@@ -222,7 +233,7 @@ export function PoolLab() {
       const cell = (w - x - 6) / columns;
       const y = workers * 36 + 34;
       return <>
-        {Array.from({ length: workers }, (_, r) => <g key={r}><Label x={x - 8} y={32 + r * 36} anchor="end" size={13}>{`worker ${r + 1}`}</Label><line x1={x} x2={w - 6} y1={40 + r * 36} y2={40 + r * 36} stroke={c.grid} />{frames.slice(0, index + 1).map(({ slots }, k) => slots[r] && <Span key={k} x={x + k * cell + 0.5} y={14 + r * 36} w={cell - 1} color={slots[r].kind === 'blocked' ? tone.rest : jobTone(slots[r].id)} wait={slots[r].kind === 'blocked'} strong={slots[r].kind === 'child'}>{letter(slots[r].id)}{slots[r].kind === 'child' ? '′' : ''}</Span>)}</g>)}
+        {Array.from({ length: workers }, (_, r) => <g key={r}><Label x={x - 8} y={32 + r * 36} anchor="end" size={13}>{`worker ${r + 1}`}</Label><line x1={x} x2={w - 6} y1={40 + r * 36} y2={40 + r * 36} stroke={c.grid} />{frames.slice(0, index + 1).map(({ slots }, k) => slots[r] && !again(r, k) && <Span key={k} x={x + k * cell + 0.5} y={14 + r * 36} w={(k < index && again(r, k + 1) ? 2 : 1) * cell - 1} color={slots[r].kind === 'blocked' ? tone.rest : jobTone(slots[r].id)} wait={slots[r].kind === 'blocked'} strong={slots[r].kind === 'child'}>{letter(slots[r].id)}{slots[r].kind === 'child' ? '′' : ''}</Span>)}</g>)}
         <Label x={x - 8} y={y + 20} anchor="end" size={13}>queue</Label>{frames[index].queue.length ? frames[index].queue.map((job, k) => <Slot key={k} x={x + k * 44} y={y} w={40} tone={jobTone(job.id)} strong={job.kind === 'child'}>{letter(job.id)}{job.kind === 'child' ? '′' : ''}</Slot>) : <Note x={x} y={y + 20} anchor="start">empty</Note>}
         <Note x={w / 2} y={y + 54}>{'A′ is the child of parent A'}</Note>
       </>;

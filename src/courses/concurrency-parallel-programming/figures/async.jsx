@@ -57,7 +57,7 @@ function LoopOrder() {
 function ResultHandle() {
   return <>
     <Lanes x={62} w={328} y={28} end={8} row={74} lanes={[['caller', tone.a, [[0, 1.5, 'start'], [1.5, 5, 'other work'], [6, 8, 'use 290 K', 'good']]], ['worker', tone.b, [[1.5, 5.5, 'decodes the packet']]]]} />
-    <Span x={150} y={62} w={136} h={24} color={tone.hold} wait>promise: pending</Span><Span x={290} y={62} w={100} h={24} color={tone.good}>290 K</Span>
+    <Span x={124} y={62} w={162} h={24} color={tone.hold} wait>promise: pending</Span><Span x={290} y={62} w={100} h={24} color={tone.good}>290 K</Span>
     <Arrow x1={288} y1={102} x2={302} y2={88} color={tone.good} /><Arrow x1={322} y1={62} x2={332} y2={56} color={tone.good} /><Note x={200} y={148}>the caller holds a promise until the value is there</Note>
   </>;
 }

@@ -44,7 +44,7 @@ function ShiftIn() {
   const row = (y, items, note) => <g><Slots x={14} y={y} w={44} items={items} /><Note x={292} y={y + 20} anchor="start">{note}</Note></g>;
   const done = v => ({ v, tone: tone.done });
   return <>{row(24, [done(2), done(4), done(5), { v: 3, tone: tone.now, strong: true }, 1, 6], 'next is 3')}
-    <path d="M124 58V68H160M168 58V68H204" stroke={tone.extra} strokeWidth="2" fill="none" /><path d="M168 68l-9 -4v8ZM212 68l-9 -4v8Z" fill={tone.extra} />
+    <path d="M80 58V68H116M124 58V68H160" stroke={tone.extra} strokeWidth="2" fill="none" /><path d="M124 68l-9 -4v8ZM168 68l-9 -4v8Z" fill={tone.extra} />
     {row(82, [done(2), { v: '', dash: true, tone: tone.now }, { v: 4, tone: tone.extra, strong: true }, { v: 5, tone: tone.extra, strong: true }, 1, 6], '4 and 5 move')}{row(130, [done(2), { v: 3, tone: tone.now, strong: true }, done(4), done(5), 1, 6], '3 drops in')}<Note x={102} y={184}>sorted part, one record longer</Note><Brace x1={14} x2={190} y={162} color={tone.done} /></>;
 }
 
@@ -77,8 +77,8 @@ function DecisionTree() {
   const q = (x, y, text) => <Slot key={text + x} x={x - 27} y={y} w={54} h={26} tone={tone.aid}>{text}</Slot>;
   const leaf = (x, y, text) => <Slot key={text} x={x - 23} y={y} w={46} h={26} tone={tone.done}>{text}</Slot>;
   const line = (a, b, text, side) => <g key={a + ',' + b}><Wire d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} width={1.6} /><Note x={(a[0] + b[0]) / 2 + side} y={(a[1] + b[1]) / 2 + 2}>{text}</Note></g>;
-  return <>{line([200, 40], [110, 66], 'yes', -26)}{line([200, 40], [290, 66], 'no', 23)}{line([110, 92], [34, 170], 'yes', -18)}{line([110, 92], [136, 118], 'no', 16)}{line([290, 92], [366, 170], 'no', 16)}{line([290, 92], [264, 118], 'yes', -18)}{line([136, 144], [92, 170], '', 0)}{line([136, 144], [150, 170], '', 0)}{line([264, 144], [250, 170], '', 0)}{line([264, 144], [308, 170], '', 0)}
-    {q(200, 14, 'a < b')}{q(110, 66, 'b < c')}{q(290, 66, 'a < c')}{q(136, 118, 'a < c')}{q(264, 118, 'b < c')}{leaf(34, 170, 'abc')}{leaf(92, 170, 'acb')}{leaf(150, 170, 'cab')}{leaf(250, 170, 'bac')}{leaf(308, 170, 'cba')}{leaf(366, 170, 'bca')}<Note x={200} y={214}>six possible orders need six different endings</Note></>;
+  return <>{line([200, 40], [110, 66], 'yes', -26)}{line([200, 40], [290, 66], 'no', 23)}{line([110, 92], [34, 182], 'yes', -18)}{line([110, 92], [136, 118], 'no', 16)}{line([290, 92], [250, 182], 'yes', -18)}{line([290, 92], [318, 118], 'no', 17)}{line([136, 144], [92, 182], 'yes', -21)}{line([136, 144], [150, 182], 'no', 15)}{line([318, 144], [308, 182], 'yes', -17)}{line([318, 144], [366, 182], 'no', 17)}
+    {q(200, 14, 'a < b')}{q(110, 66, 'b < c')}{q(290, 66, 'a < c')}{q(136, 118, 'a < c')}{q(318, 118, 'b < c')}{leaf(34, 182, 'abc')}{leaf(92, 182, 'acb')}{leaf(150, 182, 'cab')}{leaf(250, 182, 'bac')}{leaf(308, 182, 'bca')}{leaf(366, 182, 'cba')}<Note x={200} y={226}>six possible orders need six different endings</Note></>;
 }
 
 function ThreeRegions() {
@@ -112,7 +112,7 @@ export default {
   'recursion-and-recurrences': [226, CallTree],
   'three-shapes': [190, ThreeShapes],
   'scalable-ordering': [172, MergeHeads],
-  'decision-tree': [226, DecisionTree],
+  'decision-tree': [238, DecisionTree],
   'three-regions': [190, ThreeRegions],
   'digit-passes': [210, DigitPasses],
 };

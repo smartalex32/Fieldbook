@@ -74,7 +74,7 @@ export function InterleavingLab({ kind = 'locks' }) {
         {state.edges.map(({ worker, lock }) => <Link key={worker} from={at[worker]} to={at[lock]} r={18} r2={26} tone={deadlock ? tone.bad : tone.rest} dash="5 4" width={2.6} />)}
         {['M1', 'M2'].map(lock => <Slot key={lock} x={at[lock][0] - 25} y={at[lock][1] - 15} w={50} tone={tone.hold} strong={Boolean(state.owner[lock])}>{lock}</Slot>)}
         <Knot x={A[0]} y={A[1]} r={18} tone={tone.a} strong>A</Knot><Knot x={B[0]} y={B[1]} r={18} tone={tone.b} strong>B</Knot>
-        <Note x={w / 2} y={256}>{deadlock ? 'the arrows form a circle' : state.edges.length ? 'one arrow of waiting, but no circle' : 'nobody is waiting'}</Note></>;
+        <Note x={w / 2} y={256}>{state.edges.length ? state.edges.map(({ worker, blocker }) => `${worker} waits for ${blocker}`).join(' and ') + (deadlock ? '' : ', but there is no circle') : 'nobody is waiting'}</Note></>;
     }}
     legend={locks ? [['held by A', tone.a], ['held by B', tone.b], ['wants', deadlock ? tone.bad : tone.rest, 'dashed']] : [['thread A', tone.a], ['thread B', tone.b]]}
     metrics={locks ? undefined : [['A has read', state.read.A ?? 'nothing'], ['B has read', state.read.B ?? 'nothing'], ['Count should end at', 2]]}

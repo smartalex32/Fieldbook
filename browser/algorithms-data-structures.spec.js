@@ -32,7 +32,7 @@ test('foundation labs reach the results named in their prompts', async ({ page }
   await end();
   await reads('Records left', '0');
   await expect(lab.getByText('the rule holds', { exact: true })).toBeVisible();
-  await pick('Forget to check');
+  await pick('Ignore the check');
   await expect(lab.getByText('the rule is broken', { exact: true })).toBeVisible();
   await pick('Forget to move on');
   await end();
@@ -145,7 +145,7 @@ test('graph and strategy labs reach the results named in their prompts', async (
 
   ({ reads, set } = await openLab(page, 'stream-summaries'));
   await expect(page.getByText('it was certainly never stored', { exact: false })).toBeVisible();
-  await set('Key to check', 11);
+  await set('Key to check', 18);
   await expect(page.getByText('This is a false positive.', { exact: false })).toBeVisible();
 
   ({ reads, pick } = await openLab(page, 'memory-and-external-data'));

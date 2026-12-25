@@ -37,9 +37,10 @@ test('execution labs reach the results named in their prompts', async ({ page })
   await reads('Time with both on a core', '2 ms');
   await reads('Both finished after', '6 ms');
 
-  ({ reads, set, pick } = await openLab(page, 'conc-scaling-laws-amdahl-gustafson'));
+  ({ lab, reads, set, pick } = await openLab(page, 'conc-scaling-laws-amdahl-gustafson'));
   await set('Extra cost of each added core', 0.01);
   await reads('Speed against one core', '3.27 times');
+  await expect(lab.getByText('limit without extra cost', { exact: true })).toBeVisible();
   await set('Cores', 9);
   await reads('Speed against one core', '3.57 times');
   await pick('Work in flight');
@@ -118,6 +119,8 @@ test('shared-state labs follow the orders named in their prompts', async ({ page
   await press('Step B');
   await expect(lab.getByRole('img').first()).toHaveAccessibleName(/1/);
   for (let k = 0; k < 4; k += 1) await press('Undo step');
+  await expect(lab.getByRole('button', { name: 'Undo step', exact: true })).toBeDisabled();
+  await expect(lab.getByRole('button', { name: 'Undo step', exact: true })).toBeFocused();
   for (const step of ['Step A', 'Step A', 'Step B', 'Step B']) await press(step);
   await expect(lab.getByRole('img').first()).toHaveAccessibleName(/2/);
 

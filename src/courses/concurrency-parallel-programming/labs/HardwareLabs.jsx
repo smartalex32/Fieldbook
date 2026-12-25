@@ -16,9 +16,9 @@ export function CacheLab() {
   const index = at(steps);
   const { states, invalidations } = cacheTrace(index, separate);
   const values = [Math.ceil(index / 2), Math.floor(index / 2)];
-  const marks = line => Array.from({ length: 8 }, (_, k) => {
+  const marks = (line, shown) => Array.from({ length: 8 }, (_, k) => {
     const which = !separate ? line === 0 ? [0, 1].indexOf(k) : -1 : k === 0 ? line : -1;
-    return which < 0 ? { v: '', tone: tone.rest } : { v: values[which], tone: which ? tone.b : tone.a, strong: true };
+    return which < 0 ? { v: '', tone: tone.rest } : { v: shown[which], tone: which ? tone.b : tone.a, strong: true };
   });
   return <StepLab title={separate ? 'Each counter has its own line' : 'Two counters in one line'} status={`${invalidations} lost ${invalidations === 1 ? 'copy' : 'copies'}`} height={252} steps={steps} index={index} onStep={setIndex}
     label={`${index} writes. ${invalidations} copies were taken away. ${steps[index].message}`}
@@ -28,16 +28,16 @@ export function CacheLab() {
       return <>
         {[0, 1].map(k => { const x = 8 + k * (half + 8); const own = states[k] === 'M'; const cell = (half - 12) / 8; return <g key={k}>
           <Mark x={x + half / 2} y={18} color={k ? tone.b : tone.a}>{`core ${k}`}</Mark><rect x={x} y={26} width={half} height={74} rx="7" fill={core === k ? k ? tone.b : tone.a : c.axis} fillOpacity=".09" stroke={core === k ? k ? tone.b : tone.a : c.axis} strokeWidth={core === k ? 2.4 : 1.4} />
-          {own ? <Slots x={x + 6} y={36} w={cell} h={28} items={marks(separate ? k : 0)} /> : <Slot x={x + 6} y={36} w={half - 12} h={28} tone={tone.rest} dash />}
+          {own ? <Slots x={x + 6} y={36} w={cell} h={28} items={marks(separate ? k : 0, values)} /> : <Slot x={x + 6} y={36} w={half - 12} h={28} tone={tone.rest} dash />}
           <Note x={x + half / 2} y={86}>{own ? `has line ${separate ? k : 0}` : index > k ? 'copy lost' : 'no copy'}</Note></g>; })}
-        <Mark x={8} y={132} anchor="start">Counters in memory, 64 bytes to a line</Mark>
-        {[0, 1].map(line => { const x = 8 + line * (half + 8); const cell = half / 8; return <g key={line}><Slots x={x} y={142} w={cell} h={28} items={marks(line)} /><Note x={x + half / 2} y={188}>{`line ${line}`}</Note></g>; })}
+        <Mark x={8} y={132} anchor="start">Where the counters lie in memory</Mark>
+        {[0, 1].map(line => { const x = 8 + line * (half + 8); const cell = half / 8; return <g key={line}><Slots x={x} y={142} w={cell} h={28} items={marks(line, 'AB')} /><Note x={x + half / 2} y={188}>{`line ${line}, 64 bytes`}</Note></g>; })}
         <Mark x={w / 2} y={224} color={invalidations ? tone.bad : tone.good}>{invalidations ? `${invalidations} ${invalidations === 1 ? 'copy' : 'copies'} taken away` : 'no copy taken away'}</Mark>
       </>;
     }}
     legend={[['counter A, core 0', tone.a], ['counter B, core 1', tone.b], ['no copy, or other data', tone.rest]]}
     metrics={[['Writes', index], ['Copies taken away', invalidations], ['Space for both counters', separate ? '128 bytes' : '64 bytes']]}
-    caption="The cores write in turn. Only a core with the one valid copy of a line may write to it. The counts are events, not times.">
+    caption="The boxes of a core show the counts in its copy. The lower row shows the places of A and B. The cores write in turn. Only a core with the one valid copy of a line may write to it. The counts are events, not times.">
     <Segmented label="Distance between the counters" value={layout} onChange={setLayout} options={[['adjacent', '8 bytes'], ['separate', '64 bytes']]} />
   </StepLab>;
 }
@@ -52,12 +52,12 @@ export function PublishLab() {
     draw={w => {
       const wide = w >= 420;
       const start = wide ? 60 : 4;
-      const box = wide ? 86 : 80;
+      const box = wide ? 86 : 68;
       const gap = (w - start - 4 - box * 4) / 3;
       // On a narrow screen a step may sit under the step before it, but never two steps of one lane.
-      const spot = k => wide ? start + box / 2 + k * (box + gap) : early ? [box / 2 + 4, w - box * 1.5 - 20, w - box / 2 - 4, w - box / 2 - 4][k] : [box / 2 + 4, box * 1.5 + 18, w - box * 1.5 - 18, w - box / 2 - 4][k];
+      const spot = k => wide ? start + box / 2 + k * (box + gap) : early ? [box / 2 + 4, w - box * 1.5 - 20, w - box / 2 - 4, w - box / 2 - 4][k] : [box / 2 + 4, box * 1.5 + 20, w - box * 1.5 - 20, w - box / 2 - 4][k];
       const at = Object.fromEntries(events.map(([id, who], k) => [id, [spot(k), who === 'W' ? 58 : 146]]));
-      const text = { data: 'mean = 290', flag: 'ready = true', load: early ? 'sees false' : 'sees true', use: early ? 'waits' : 'reads mean' };
+      const text = { data: wide ? 'mean = 290' : 'mean 290', flag: wide ? 'ready = true' : 'ready', load: early ? 'sees false' : 'sees true', use: early ? 'waits' : wide ? 'reads mean' : 'reads it' };
       return <>
         <Label x={4} y={wide ? 63 : 16} anchor="start" size={13}>writer</Label><Label x={4} y={wide ? 151 : 126} anchor="start" size={13}>reader</Label>
         {edges.map(([a, b]) => at[a][1] === at[b][1] ? <Arrow key={a + b} x1={at[a][0] + box / 2} y1={at[a][1]} x2={at[b][0] - box / 2 - 1} y2={at[b][1]} color={tone.good} width={3} /> : <Arrow key={a + b} x1={at[a][0]} y1={at[a][1] + 16} x2={at[b][0]} y2={at[b][1] - 18} color={tone.good} width={3} />)}
@@ -84,7 +84,7 @@ export function LanesLab() {
   const cells = records ? Array.from({ length: count * 2 }, (_, k) => k % 2 ? { v: 't', tone: tone.rest } : { v: k / 2, tone: colorOf(k / 2), strong: true }) : Array.from({ length: count }, (_, k) => ({ v: k, tone: colorOf(k), strong: true }));
   const per = w => Math.floor((w - 16) / 29 / 8) * 8 || 8;
   const rows = w => Math.ceil(64 / per(w));
-  return <StepLab title={lanes === 1 ? 'One reading at a time' : `${lanes} readings with one instruction`} status={`${steps} ${steps === 1 ? 'instruction' : 'instructions'}`} height={w => 84 + rows(w) * 34}
+  return <StepLab title={lanes === 1 ? 'One reading at a time' : vectors ? `${lanes} readings in one calculation` : `Too few readings to fill ${lanes} lanes`} status={`${steps} ${steps === 1 ? 'calculation' : 'calculations'}`} height={w => 84 + rows(w) * 34}
     label={`${count} readings with ${lanes} lanes: ${vectors} whole vectors and ${tail} left over.`}
     draw={w => {
       const n = per(w);
@@ -109,19 +109,23 @@ export function OffloadLab() {
   const [keep, setKeep] = useState(false);
   const { cpu, gpu, trips } = offloadTimes(rounds, keep);
   const crossing = Array.from({ length: 20 }, (_, k) => k + 1).find(n => offloadTimes(n, keep).gpu < offloadTimes(n, keep).cpu);
-  return <StepLab title="Calculation and travel" status={gpu < cpu ? 'GPU is faster' : 'CPU is faster'} height={196}
+  return <StepLab title="Calculation and travel" status={gpu < cpu ? 'GPU is faster' : 'CPU is faster'} height={230}
     label={`${rounds} filter rounds: CPU ${cpu.toFixed(1)} milliseconds, GPU path ${gpu.toFixed(1)} milliseconds.`}
     draw={w => {
       const x = 46;
-      const most = Math.max(cpu, gpu);
-      const s = (w - x - 12) / most;
+      // Sending in every round is always the slowest path, so its time sets the scale for both settings.
+      const most = rounds * (trip.send + trip.kernel + trip.back);
+      const s = (w - x - 16) / most;
+      const tick = [1, 2, 5, 10, 20, 50].find(step => most / step < 6);
       const parts = keep ? [['send', trip.send], ...Array.from({ length: rounds }, () => ['kernel', trip.kernel]), ['back', trip.back]] : Array.from({ length: rounds }, () => [['send', trip.send], ['kernel', trip.kernel], ['back', trip.back]]).flat();
       let from = 0;
       return <>
         <Label x={x - 8} y={46} anchor="end" size={13}>CPU</Label>{Array.from({ length: rounds }, (_, k) => <Span key={k} x={x + k * trip.cpu * s} y={28} w={trip.cpu * s - Math.min(1, s)} color={tone.a}>{rounds < 6 && w > 330 || rounds < 4 ? 'filter' : ''}</Span>)}
         <Mark x={x} y={74} anchor="start">{`${cpu.toFixed(1)} ms`}</Mark>
         <Label x={x - 8} y={116} anchor="end" size={13}>GPU</Label>{parts.map(([kind, time], k) => { const start = from; from += time; return <Span key={k} x={x + start * s} y={98} w={Math.max(0.8, time * s - Math.min(1, s))} color={kind === 'kernel' ? tone.good : tone.hold} strong={kind === 'kernel'}>{kind !== 'kernel' && time * s > 50 ? kind === 'send' ? 'send' : 'return' : ''}</Span>; })}
-        <Mark x={x} y={144} anchor="start">{`${gpu.toFixed(1)} ms`}</Mark><Note x={x} y={176} anchor="start">{`${trips === 1 ? 'one trip' : `${trips} trips`} to the GPU and back`}</Note>
+        <Mark x={x} y={144} anchor="start">{`${gpu.toFixed(1)} ms`}</Mark><line x1={x} x2={x + most * s} y1={156} y2={156} stroke={c.axis} strokeWidth="1.4" />
+        {Array.from({ length: Math.floor(most / tick) + 1 }, (_, k) => k * tick).map(t => <g key={t}><line x1={x + t * s} x2={x + t * s} y1={156} y2={161} stroke={c.axis} strokeWidth="1.4" /><Label x={x + t * s} y={175} size={13} weight={500} mono tone={c.muted}>{t}</Label></g>)}
+        <Note x={x + most * s / 2} y={193}>milliseconds</Note><Note x={x} y={220} anchor="start">{`${trips === 1 ? 'one trip' : `${trips} trips`} to the GPU and back`}</Note>
       </>;
     }}
     legend={[['CPU filter, 5 ms', tone.a], ['GPU filter, 0.8 ms', tone.good], ['sending and returning', tone.hold]]}

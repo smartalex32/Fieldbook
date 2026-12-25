@@ -20,7 +20,7 @@ export const synchronisationReview = review('conc-synchronisation-review', 'Revi
 ]);
 
 export const asynchronousReview = review('conc-asynchronous-review', 'Review bounded asynchronous services', [
-  ['conc-message-passing-backpressure', 'The archive serves 60 observations/s. A 90 observations/s burst lasts 3 s. What additional queue space avoids overflow in the fluid model from empty?', ['30 observations', '90 observations', '180 observations'], 1, 'The excess is 30 observations/s for 3 s.'],
+  ['conc-message-passing-backpressure', 'The archive serves 60 observations/s. A 90 observations/s burst lasts 3 s. What additional queue space avoids overflow if records flow in and out at constant rates and the queue starts empty?', ['30 observations', '90 observations', '180 observations'], 1, 'The excess is 30 observations/s for 3 s.'],
   ['conc-async-event-loops', 'The dashboard for the same archive queues a main-thread promise reaction that begins a 100 ms parse during the burst. What can the user observe?', ['Input tasks delayed during the parse', 'Immediate task preemption by a click', 'Automatic offload to a dedicated worker'], 0, 'The promise reaction executes on the same agent and synchronous work occupies its thread.'],
   ['conc-structured-concurrency', 'When the same pipeline closes, one fetch fails while its peer still holds a temporary file. What should the all-or-nothing parent do before reusing the file?', ['Return after logging the first failure', 'Free the file as soon as it sends a cancellation', 'Request cancellation and observe peer termination'], 2, 'The peer may still need the file during cleanup. Join before reuse.'],
 ]);

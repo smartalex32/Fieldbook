@@ -22,12 +22,14 @@ export function RoutesLab({ initialAlgorithm = 'bfs', initialFixture = 'cycle', 
   const steps = traceRoutes(fixture, algorithm, target).map(step => ({ ...step, message: plain(step.message) }));
   const index = at(steps);
   const { current, frontier, visited, distance, heuristic, path, message } = steps[index];
+  const cost = path.slice(1).reduce((sum, v, k) => sum + routeFixtures[fixture].find(([a, b]) => a === path[k] && b === v)[2], 0);
+  const missing = index === steps.length - 1 && !path.length;
   const names = fixture === 'reopening' ? ['A', 'B', 'C', 'G'] : vertices.filter(v => v !== 'G');
   const guided = algorithm === 'astar' || algorithm === 'closed';
   const hops = algorithm === 'bfs' || algorithm === 'dfs';
   const wait = algorithm === 'dfs' ? 'Path now open' : algorithm === 'bfs' ? 'Queue, next one first' : 'Waiting';
   const badge = v => Number.isFinite(distance[v]) ? guided ? `${distance[v]}+${heuristic[v] ?? 0}` : String(distance[v]) : '∞';
-  return <StepLab title={methods[algorithm]} status={path.length ? `${path.join(' → ')}` : `no route to ${target} yet`} height={344} steps={steps} index={index} onStep={setIndex}
+  return <StepLab title={methods[algorithm]} status={path.length ? `${path.join(' → ')}` : `no route to ${target}${missing ? '' : ' yet'}`} height={344} steps={steps} index={index} onStep={setIndex}
     label={`Directed graph. ${message} Waiting: ${frontier.join(', ') || 'none'}. Visited: ${visited.join(', ') || 'none'}`}
     draw={w => {
       const place = v => [24 + routeSpots[fixture][v][0] * (w - 48), 34 + routeSpots[fixture][v][1] * 156];
@@ -50,8 +52,8 @@ export function RoutesLab({ initialAlgorithm = 'bfs', initialFixture = 'cycle', 
       </>;
     }}
     legend={[['looked at now', tone.now], [algorithm === 'dfs' ? 'entered, not finished' : 'waiting', tone.aid], ['visited, or on the route', tone.done], ['not reached', tone.data]]}
-    metrics={[[`Route to ${target}`, path.join(' → ') || 'none yet'], [hops ? 'Links on it' : 'Cost of it', Number.isFinite(distance[target]) ? distance[target] : 'unknown']]}
-    caption={`The number at each vertex is ${hops ? 'how many links the search used to reach it' : guided ? 'the best known cost, plus the estimate of what remains' : 'the best known cost from A'}. A sign ∞ means not reached yet.${fixture === 'reopening' && guided ? ' The estimate is 3 at C and 0 elsewhere. It is never too high, but it drops by more than the cost of the link from C to B.' : ''}`}>
+    metrics={[[`Route to ${target}`, path.join(' → ') || (missing ? 'none' : 'none yet')], ['Links on it', path.length ? path.length - 1 : missing ? 'none' : 'unknown'], ...(fixture === 'cycle' ? [] : [['Cost of it', path.length ? cost : missing ? 'none' : 'unknown']])]}
+    caption={`The number at each vertex is ${hops ? 'how many links the search used to reach it' : guided ? 'the best known cost, plus the estimate of what remains' : 'the best known cost from A'}. A sign ∞ means not reached yet.${fixture === 'reopening' && guided ? target === 'G' ? ' The estimate is 3 at C and 0 elsewhere. It is never too high, but it drops by more than the cost of the link from C to B.' : ' For this target the estimate is 0 everywhere.' : ''}`}>
     <Select name="Algorithm" value={algorithm} onChange={setAlgorithm} options={Object.entries(methods).filter(([id]) => id !== 'closed' || fixture === 'reopening')} />
     <Select name="Graph" value={fixture} onChange={value => {
       setFixture(value);
@@ -73,6 +75,7 @@ export function FlowLab() {
   const index = at(steps);
   const { flow, path, total, reached } = steps[index];
   const last = index === steps.length - 1;
+  const most = traceFlow(edges, true).at(-1).total;
   return <StepLab title="Send as much as possible from S to T" status={`${total} ${total === 1 ? 'unit' : 'units'} arriving`} height={264} steps={steps} index={index} onStep={setIndex}
     label={`Relay network carrying ${total} units. ${steps[index].message}`}
     draw={w => {
@@ -87,11 +90,11 @@ export function FlowLab() {
           return <Link key={a + b} from={place(back ? b : a)} to={place(back ? a : b)} r={16} tone={color} width={flow[k] || back || cut ? 3.2 : 1.8} dash={back ? '6 4' : undefined} label={`${flow[k]}/${cap}`} off={back ? -17 : 17} at={0.5} />;
         })}
         {Object.keys(relaySpots).map(v => { const inside = last && undo && reached.includes(v); return <Knot key={v} x={place(v)[0]} y={place(v)[1]} r={16} tone={inside ? tone.extra : tone.data} strong={inside}>{v}</Knot>; })}
-        <Note x={w / 2} y={248}>{last && undo ? 'the marked links are the narrowest cut' : last ? 'stuck, though T may still have room' : ' '}</Note>
+        <Note x={w / 2} y={248}>{last && undo ? 'the marked links are the narrowest cut' : last ? total === most ? 'no route left, and this happens to be the most possible' : 'stuck, though T may still have room' : ' '}</Note>
       </>;
     }}
     legend={[['route of this unit', tone.now], ['sent earlier', tone.done], ['taken back', tone.wrong, 'dashed'], ...(undo ? [['narrowest cut', tone.extra]] : [])]}
-    metrics={[['Units arriving at T', total], ['Most possible', traceFlow(edges, true).at(-1).total]]}
+    metrics={[['Units arriving at T', total], ['Most possible', most]]}
     caption="The first unit takes the first short route it finds, which goes through X. When earlier units may be taken back, that choice can be corrected later.">
     <ChipToggle label="Allow taking units back" checked={undo} onChange={setUndo} />
     <Slider name="Room on the link X to T" min={1} max={2} value={room} onChange={setRoom} format={v => `${v} ${v === 1 ? 'unit' : 'units'}`} />

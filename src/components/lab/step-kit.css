@@ -27,6 +27,11 @@
   justify-content: center;
 }
 
+.step-kit-buttons .button[aria-disabled="true"]:hover {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
 .step-lab :is(.lab-segmented button, .lab-chip-toggle, .button) {
   min-block-size: 2.75rem;
 }

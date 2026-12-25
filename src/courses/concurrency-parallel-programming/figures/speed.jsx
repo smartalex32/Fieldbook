@@ -5,8 +5,8 @@ import { Arrow, Cross, Label, Lanes, Mark, Note, Slot, Slots, Span, Tick, tone }
 function FourLanes() {
   const raw = [0, 20, 40, 60];
   return <>
-    <Mark x={8} y={18} anchor="start">One value at a time: 4 instructions</Mark><Lanes x={8} w={384} y={26} end={4} lanes={[['', tone.a, raw.map((v, k) => [k, k + 1, `${v} → ${v * 0.5 + 270}`])]]} />
-    <Mark x={8} y={86} anchor="start">Four lanes: 1 instruction</Mark><Slots x={8} y={96} w={54} items={raw.map(v => ({ v, tone: tone.a }))} /><Slot x={264} y={104} w={128} h={48} tone={tone.hold} strong mono={false}>× 0.5, then + 270</Slot><Slots x={8} y={146} w={54} items={raw.map(v => ({ v: v * 0.5 + 270, tone: tone.good, strong: true }))} />
+    <Mark x={8} y={18} anchor="start">One value at a time: 4 rounds</Mark><Lanes x={8} w={384} y={26} end={4} lanes={[['', tone.a, raw.map((v, k) => [k, k + 1, `${v} → ${v * 0.5 + 270}`])]]} />
+    <Mark x={8} y={86} anchor="start">Four lanes: 1 round</Mark><Slots x={8} y={96} w={54} items={raw.map(v => ({ v, tone: tone.a }))} /><Slot x={264} y={104} w={128} h={48} tone={tone.hold} strong mono={false}>× 0.5, then + 270</Slot><Slots x={8} y={146} w={54} items={raw.map(v => ({ v: v * 0.5 + 270, tone: tone.good, strong: true }))} />
     {raw.map((v, k) => <Arrow key={v} x1={35 + k * 54} y1={127} x2={35 + k * 54} y2={144} color={tone.hold} />)}<path d="M230 128H262" stroke={tone.hold} strokeWidth="2" strokeDasharray="4 3" />
   </>;
 }

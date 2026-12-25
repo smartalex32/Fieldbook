@@ -1,4 +1,5 @@
 import React from 'react';
+import { StepButton } from '../../../components/lab/StepKit.jsx';
 import { Slots, Span, tone } from '../figures/parts.jsx';
 
 export { ChipToggle, Drawing, Legend, Metrics, PlotStage, Segmented, Select, Slider } from '../../../components/lab/LabParts.jsx';
@@ -8,8 +9,8 @@ export * from '../figures/parts.jsx';
 /** Buttons that let the learner pick which thread takes the next step. `names` maps a worker to its button text. */
 export function Choices({ names, enabled, schedule, onChange }) {
   return <div className="step-kit-buttons">
-    {Object.entries(names).map(([worker, text]) => <button type="button" className="button" key={worker} disabled={!enabled.includes(worker)} onClick={() => onChange([...schedule, worker])}>{text}</button>)}
-    <button type="button" className="button" disabled={!schedule.length} onClick={() => onChange(schedule.slice(0, -1))}>Undo step</button>
+    {Object.entries(names).map(([worker, text]) => <StepButton key={worker} off={!enabled.includes(worker)} onClick={() => onChange([...schedule, worker])}>{text}</StepButton>)}
+    <StepButton off={!schedule.length} onClick={() => onChange(schedule.slice(0, -1))}>Undo step</StepButton>
   </div>;
 }
 

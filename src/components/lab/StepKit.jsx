@@ -9,13 +9,18 @@ import './step-kit.css';
  * storage cells, linked nodes and highlighted code. Coordinates are SVG units.
  */
 
+/** Button that keeps the keyboard focus when the step it stands for is not possible. */
+export function StepButton({ off, onClick, children }) {
+  return <button type="button" className="button" aria-disabled={off || undefined} onClick={off ? undefined : onClick}>{children}</button>;
+}
+
 /** Previous, next and a slider through `count` states, with a sentence for the state on show. */
 export function Stepper({ index, count, onChange, children }) {
   return <div className="step-kit">
     <p className="step-kit-said" role="status">{children}</p>
     <div className="step-kit-buttons">
-      <button type="button" className="button" disabled={index === 0} onClick={() => onChange(index - 1)}><ChevronLeft size={16} aria-hidden="true" /> Previous step</button>
-      <button type="button" className="button" disabled={index >= count - 1} onClick={() => onChange(index + 1)}>Next step <ChevronRight size={16} aria-hidden="true" /></button>
+      <StepButton off={index === 0} onClick={() => onChange(index - 1)}><ChevronLeft size={16} aria-hidden="true" /> Previous step</StepButton>
+      <StepButton off={index >= count - 1} onClick={() => onChange(index + 1)}>Next step <ChevronRight size={16} aria-hidden="true" /></StepButton>
     </div>
     <Slider name="Step" min={0} max={count - 1} value={index} onChange={onChange} format={value => `${value} of ${count - 1}`} />
   </div>;
