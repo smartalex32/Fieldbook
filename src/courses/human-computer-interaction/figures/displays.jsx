@@ -147,7 +147,7 @@ function ThreeScales() {
     <Label x={8} y={y + 42} anchor="start" size={13} mono weight={500}>{left}</Label><Label x={200} y={y + 42} size={13} mono weight={500}>{middle}</Label><Label x={392} y={y + 42} anchor="end" size={13} mono weight={500}>{right}</Label></g>;
   return <>
     {strip(28, colourRamps.sequential, '0', '10', '20 m/s', 'From low to high: wind speed')}
-    {strip(112, colourRamps.diverging, '−5', '0', '+5 °C', 'Both sides of a centre: warmer or colder than normal')}
+    {strip(112, colourRamps.diverging, '−5', '0', '+5 °C', 'Two sides of a centre: warmer or colder than normal')}
     <Label x={8} y={188} anchor="start" size={13} weight={700}>Kinds without an order: sensor type</Label>
     {[['vane', '#0f766e'], ['cup', '#b45309'], ['sonic', '#6d28d9']].map(([name, colour], index) => <g key={name}><rect x={8 + index * 130} y="198" width="26" height="26" rx="4" fill={colour} /><Label x={42 + index * 130} y={216} anchor="start" size={13} weight={500}>{name}</Label></g>)}
   </>;

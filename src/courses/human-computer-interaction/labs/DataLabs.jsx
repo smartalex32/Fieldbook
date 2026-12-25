@@ -162,10 +162,9 @@ function ForecastDrawing({ mode, threshold }) {
         {[0, 6, 12, 18, 24].map(value => <g key={value}><path d={`M${x(value)} 146v6`} stroke={c.axis} /><Label x={x(value)} y={168} size={13} mono weight={500}>{value}</Label></g>)}
         <Label x={width / 2} y={186} size={13} weight={500}>next wind reading (m/s)</Label>
         <rect x={x(threshold)} y="30" width={x(24) - x(threshold)} height="116" fill={tone.stop} fillOpacity=".08" />
-        {mode === 'interval' ? <><rect x={x(forecastMean - halfWidth)} y="78" width={x(halfWidth * 2) - x(0)} height="26" rx="4" fill={tone.data} fillOpacity=".25" stroke={tone.data} strokeWidth="2" /><circle cx={x(12)} cy="91" r="7" fill={tone.data} />
-          <Label x={x(forecastMean - halfWidth) - 6} y={96} anchor="end" size={13} mono>7.1</Label><Label x={x(forecastMean + halfWidth) + 6} y={96} anchor="start" size={13} mono>16.9</Label></>
+        {mode === 'interval' ? <><rect x={x(forecastMean - halfWidth)} y="78" width={x(halfWidth * 2) - x(0)} height="26" rx="4" fill={tone.data} fillOpacity=".25" stroke={tone.data} strokeWidth="2" /><circle cx={x(12)} cy="91" r="7" fill={tone.data} /></>
           : forecastDots.map((value, index) => <circle key={index} cx={x(value)} cy={[70, 92, 114][index % 3]} r="7.5" fill={value > threshold ? tone.stop : tone.data} />)}
-        <path d={`M${x(threshold)} 28V146`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" /><Label x={x(threshold) + (near ? 4 : 0)} y={20} anchor={near ? 'end' : 'middle'} size={13} tone={tone.limit}>limit {threshold}</Label>
+        <path d={`M${x(threshold)} 28V146`} stroke={tone.limit} strokeWidth="2.6" strokeDasharray="6 4" />{mode === 'interval' && <><Label x={x(forecastMean - halfWidth)} y={124} anchor="start" size={13} mono>7.1</Label><Label x={x(forecastMean + halfWidth)} y={124} anchor="end" size={13} mono>16.9</Label></>}<Label x={x(threshold) + (near ? 4 : 0)} y={20} anchor={near ? 'end' : 'middle'} size={13} tone={tone.limit}>limit {threshold}</Label>
       </>;
     }}
   </Drawing>;

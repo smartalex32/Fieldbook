@@ -77,7 +77,7 @@ const clock = minutes => minutes < 0 ? '08:' + (60 + minutes) : '09:' + String(m
 function RefreshDrawing({ view, sending, message }) {
   return <Drawing height={226} maxWidth={560} label={`Station ${sending ? 'sending' : 'silent'}. The store holds a reading from ${clock(view.observed)}. The screen says: ${message.join(', ')}.`}>
     {width => {
-      const store = width / 2 - 20;
+      const store = width / 2 - (width < 340 ? 30 : 20);
       const screen = Math.min(150, width - store - 66);
       const left = width - screen - 3;
       return <>
