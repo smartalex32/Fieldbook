@@ -85,3 +85,52 @@ export function halfPowerWidth(response) {
   const right = crossing(1);
   return left === null || right === null ? null : right - left;
 }
+
+/** Two-way Doppler shift in hertz, t seconds from closest approach. Positive while the platform approaches. */
+export const dopplerShift = ({ wavelength, range, speed, time }) => -2 * speed * speed * time / (wavelength * Math.hypot(range, speed * time));
+
+/** Frequency at which a shift appears when it is sampled at the pulse rate, in (−PRF/2, PRF/2]. */
+export function foldedDoppler(shift, prf) {
+  const folded = shift - prf * Math.round(shift / prf);
+  return folded <= -prf / 2 ? folded + prf : folded;
+}
+
+/**
+ * Teaching record of one still reflector over 33 pulses. Its delay bin follows a parabola from 232 at each end to 230 in the middle.
+ * `follow` reads each pulse at the predicted bin. Otherwise every pulse is read at bin 230.
+ * The echo in a bin falls off as sinc². A residual phase error grows as the square of the distance from the middle.
+ */
+export const RECORD_PULSES = 33;
+export const recordBin = position => 230 + 2 * position * position;
+export const binStrength = offset => sinc(offset) ** 2;
+export function recordResponse({ follow = true, phaseErrorDeg = 0, halfWidth = 6, imageSamples = 241 }) {
+  const pulses = Array.from({ length: RECORD_PULSES }, (_, k) => {
+    const position = 2 * k / (RECORD_PULSES - 1) - 1;
+    return { position, strength: follow ? 1 : binStrength(recordBin(position) - 230), error: phaseErrorDeg * Math.PI / 180 * position * position };
+  });
+  const collected = pulses.reduce((sum, pulse) => sum + pulse.strength, 0) / RECORD_PULSES;
+  // The offset is in resolution cells, so one cell turns the phase by one cycle from end to end.
+  const response = Array.from({ length: imageSamples }, (_, i) => {
+    const x = -halfWidth + 2 * halfWidth * i / (imageSamples - 1);
+    const [re, im] = pulses.reduce(([a, b], { position, strength, error }) => { const angle = Math.PI * position * x + error; return [a + strength * Math.cos(angle), b + strength * Math.sin(angle)]; }, [0, 0]);
+    return [x, Math.hypot(re, im) / RECORD_PULSES];
+  });
+  return { pulses, collected, response };
+}
+
+/**
+ * Ideal single-look split of observing time. Bursts share the full record between sub-swaths. A steered spotlight lengthens it.
+ * Returns the share of the stripmap record spent on one place and the along-track resolution that follows from it.
+ */
+export function modeTiming({ antennaLength, strips = 1, staring = 1 }) {
+  const share = staring / strips;
+  return { share, resolution: stripmapAzimuthResolution(antennaLength) / share };
+}
+
+/** Bursts shown along the time axis. The odd count puts the marked place at the centre of the middle burst. */
+export const MODE_BLOCKS = 11;
+/** Whether the beam points at `strip` during `block`. The first strip always has the middle block. */
+export const burstOn = (block, strip, strips) => (((block - (MODE_BLOCKS - 1) / 2 - strip) % strips) + strips) % strips === 0;
+
+/** Brightness left by still-beam bursts. `offset` is the distance from the centre of one beam, in beam spacings. Teaching values. */
+export const burstBrightness = offset => 0.4 + 0.6 * Math.cos(Math.PI * offset) ** 2;

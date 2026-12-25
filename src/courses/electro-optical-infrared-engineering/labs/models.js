@@ -121,3 +121,116 @@ export function exposureBudget({ exposureS, signalRate, backgroundRate, darkRate
   const saturated = charge >= fullWell;
   return { signal, charge, noise, saturated, snr: saturated ? null : noise === 0 ? 0 : signal / noise };
 }
+
+// All the light from a blackbody, summed over every wavelength, in W/(m² sr).
+const stefanBoltzmann = 2 * Math.PI ** 5 * k ** 4 / (15 * h ** 3 * c ** 2);
+export const totalRadiance = temperatureK => stefanBoltzmann * temperatureK ** 4 / Math.PI;
+
+// Sun treated as a blackbody at its nominal effective temperature, overhead, with no atmosphere.
+// A matt surface sends back the sunlit irradiance spread over the hemisphere.
+const sunK = 5772;
+const sunRadiusOverDistance = 6.957e8 / 1.495978707e11;
+export const sunlitRadiance = (wavelengthM, reflectance) =>
+  reflectance * planckRadiance(wavelengthM, sunK) * sunRadiusOverDistance ** 2;
+
+// One opaque matt surface at one wavelength, so emissivity is 1 − reflectance.
+export function surfaceLight({ wavelengthM, temperatureK, reflectance, sunlit }) {
+  const reflected = sunlit ? sunlitRadiance(wavelengthM, reflectance) : 0;
+  const emitted = (1 - reflectance) * planckRadiance(wavelengthM, temperatureK);
+  return { reflected, emitted, reflectedShare: reflected / (reflected + emitted) };
+}
+
+// Narrow uniform cone falling on a flat receiver. W/m² from W/(m² sr).
+export const coneIrradiance = (radiance, solidAngleSr, tiltDeg) =>
+  radiance * solidAngleSr * Math.max(0, Math.cos(tiltDeg * Math.PI / 180));
+export const coneHalfAngle = solidAngleSr => Math.acos(1 - solidAngleSr / (2 * Math.PI));
+
+export const fieldOfViewDeg = (sensorWidthM, focalLengthM) => 2 * Math.atan(sensorWidthM / (2 * focalLengthM)) * 180 / Math.PI;
+
+// Mean photons and electrons in one fully lit square pixel.
+export function pixelCharge({ irradiance, pitchM, exposureS, wavelengthM, efficiency }) {
+  const energyJ = irradiance * pitchM ** 2 * exposureS;
+  const photonJ = h * c / wavelengthM;
+  const photons = energyJ / photonJ;
+  return { energyJ, photonJ, photons, electrons: efficiency * photons };
+}
+
+// Relative brightness of the Airy pattern. The radius is in units of wavelength × f-number.
+export function airyBrightness(radius) {
+  const x = Math.PI * Math.abs(radius);
+  if (x < 1e-6) return 1;
+  const steps = 64;
+  let bessel = 0;
+  for (let i = 0; i < steps; i++) {
+    const angle = Math.PI * (i + 0.5) / steps;
+    bessel += Math.cos(angle - x * Math.sin(angle));
+  }
+  return (2 * bessel / steps / x) ** 2;
+}
+
+// Fixed pseudo-random numbers, so a drawing never changes between visits.
+const chance = (index, seed) => {
+  const value = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+};
+const normal = (index, seed) =>
+  Math.sqrt(-2 * Math.log(1 - chance(index, seed) * 0.9999)) * Math.cos(2 * Math.PI * chance(index, seed + 0.5));
+
+// Sensor image of three point marks on a card, `spacingM` apart. Each point becomes an even disc.
+// Returns 1 for a cell that light reaches and 0 for one it misses, so the picture shows the size of the blur only.
+export function defocusedMarks({ focalLengthM, objectDistanceM, apertureM, sensorDistanceM, spacingM, cellM, columns, rows, markM }) {
+  const { blurDiameterM } = thinLens({ focalLengthM, objectDistanceM, apertureM, sensorDistanceM });
+  const scale = sensorDistanceM / objectDistanceM;
+  const mark = markM * scale / 2;
+  const radius = Math.max(mark, blurDiameterM / 2);
+  return Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => {
+    const x = (column + 0.5 - columns / 2) * cellM;
+    const y = (row + 0.5 - rows / 2) * cellM;
+    return [-1, 0, 1].some(k => Math.hypot(x, y - k * spacingM * scale) <= radius) ? 1 : 0;
+  }));
+}
+
+// Small array with per-pixel gain (DN per radiance unit) and offset (DN). The mean response is
+// 10 DN per unit with a 120 DN offset. References at 30 and 50 W/(m² sr) recover each pixel exactly
+// until the offsets drift. Pixel 0 of the middle row has the mean response.
+export const arrayColumns = 18;
+export const arrayRows = 12;
+export function calibratedArray({ driftDn = 0, contrast = 4 } = {}) {
+  const pixels = Array.from({ length: arrayRows }, (_, row) => Array.from({ length: arrayColumns }, (_, column) => {
+    const radiance = 40 + (Math.hypot((column - 11.5) / 4, (row - 5.5) / 3) < 1 ? contrast : 0);
+    const gain = 10 * (1 + 0.12 * (chance(column, 3) - 0.5));
+    const offset = 120 + 70 * (chance(column, 7) - 0.5) + 10 * (chance(row * arrayColumns + column, 5) - 0.5);
+    const drift = driftDn * (column % 3 - 1);
+    const raw = gain * radiance + offset + drift;
+    const low = gain * 30 + offset;
+    const high = gain * 50 + offset;
+    const fittedGain = (high - low) / 20;
+    const fittedOffset = low - fittedGain * 30;
+    return { radiance, raw, gain: fittedGain, offset: fittedOffset, offsetOnly: raw - fittedOffset, corrected: (raw - fittedOffset) / fittedGain };
+  }));
+  const worst = Math.max(...pixels.flat().map(pixel => Math.abs(pixel.corrected - pixel.radiance)));
+  return { pixels, worst };
+}
+
+// Repeated readings of a steady reference. Scatter averages away and bias stays.
+export function repeatedReadings({ count, biasK, scatterK, referenceK = 303 }) {
+  const draws = Array.from({ length: 50 }, (_, index) => normal(index, 2));
+  const mean = draws.reduce((sum, value) => sum + value, 0) / draws.length;
+  const deviation = Math.sqrt(draws.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (draws.length - 1));
+  const readings = draws.slice(0, count).map(value => referenceK + biasK + scatterK * (value - mean) / deviation);
+  const average = readings.reduce((sum, value) => sum + value, 0) / count;
+  return { readings, average, residual: average - referenceK, standardError: scatterK / Math.sqrt(count) };
+}
+
+/** Corners of a ray through a flat block of glass between `left` and `right`. `rise` is the drop per unit of length before the glass. */
+export function flatBlockRay({ start: [x, y], rise, index, left, right, end }) {
+  const inside = Math.tan(Math.asin(Math.sin(Math.atan(rise)) / index));
+  const enter = y + rise * (left - x);
+  const leave = enter + inside * (right - left);
+  return [[x, y], [left, enter], [right, leave], [end, leave + rise * (end - right)]];
+}
+
+/** Height at which a lens of focal length `focal` puts the image of a point, with heights measured from the axis. */
+export function imageHeight(height, objectDistance, imageDistance) {
+  return -height * imageDistance / objectDistance;
+}
