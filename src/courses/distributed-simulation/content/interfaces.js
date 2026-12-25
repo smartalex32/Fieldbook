@@ -19,7 +19,7 @@ export const hla = [
     examples: [{ title: 'Separate a persistent state from an occurrence', text: 'Define an object class Tram with attributes TrackPosition in metres along a named track frame and DoorOpen as a Boolean. Define a StationArrival interaction with tram and station ID parameters. The tram federate publishes Tram.TrackPosition, owns it on tram-07 and publishes StationArrival. A second federate can own Tram.DoorOpen on the same instance. A recorder subscribes to the attributes and interaction without acquiring ownership.' }],
     questions: [
       { prompt: 'A new visualisation declares it publishes Tram.TrackPosition. Does that authorise it to overwrite tram-07’s attribute?', answer: 'Publication declares capability or intent. To update the attribute for tram-07 the visualisation must actually own it under the federation agreement and runtime services.' },
-      { prompt: 'A SOM advertises “Position” in metres and the FOM defines “TrackPosition” in metres. What evidence still matters?', answer: 'Check the mapping of object classes, types, frame, origin, direction, timestamp and authority. Verify it with a known conformance vector before relying on the replacement.' },
+      { prompt: 'A SOM advertises “Position” in metres and the FOM defines “TrackPosition” in metres. What evidence still matters?', answer: 'Check the mapping of object classes, types, frame, origin, direction, timestamp and authority. Verify it with a test value that has a known answer before relying on the replacement.' },
     ],
     sources: [sources.hla, sources.interface, sources.omt, sources.hlaChanges],
   },
@@ -65,7 +65,7 @@ export const coSimulation = [
     ],
     conceptFigures: { 'Coupling independent simulators': 'broker-tree', 'A request can return early': ['early-grant', 'period-offset'] },
     lab: 'time-grants',
-    labPrompt: 'Press Next message until the start comes round again, then step through all four messages. Next, turn on Feeder refuses early grants. When does the feeder first know about the 9 kW?',
+    labPrompt: 'Press Next message to step through all four messages. Then turn on Feeder refuses early grants. When does the feeder first know about the 9 kW?',
     labModelNote: 'The lab uses its own small coordinator, not HELICS. The feeder applies the new power from the granted time onwards.',
     examples: [{ title: 'Read the granted time before using inputs', text: 'A feeder waiting for time 8 s is granted 4 s for the charger’s new load. It advances only through 4 s using the previous load under a start-of-interval convention. It then reads and applies the new load to the next interval and can request 8 s again. If the return value is ignored, the model may put the load change 4 simulated seconds late.' }],
     questions: [
@@ -90,8 +90,8 @@ export const coSimulation = [
     conceptFigures: { 'Make the exchanged quantity unambiguous': ['litres-or-cubic', 'level-and-datum'], 'Ways to couple the models': 'old-or-new' },
     lab: 'coupling-loop',
     labPrompt: 'At 20 kW, count the sweeps with old answers, then with the newest answer. Raise the power to 60 kW and compare again. What happens at 80 kW?',
-    labModelNote: 'A 240 V supply feeds the charger through a cable with 0.2 Ω of resistance. The charger draws whatever current gives it the set power. The loop stops when the answers agree to 0.1 V, or after 20 sweeps.',
-    examples: [{ title: 'Check an interface with a known flow and level', text: '4 L/s is 0.004 m³/s. Holding it for 2 s adds 0.008 m³. If the basin datum in survey coordinates is 100 m and the absolute water height is 101.2 m, then the water-surface level is 1.2 m above the datum. The water depth is also 1.2 m if the basin bottom at that location lies at the datum. Pass these vectors through the same adapters used during the run. Record the conversion and datum transformation with versioned metadata.' }],
+    labModelNote: 'A 240 V supply feeds the charger through a cable with 0.2 Ω of resistance. The charger draws whatever current gives it the set power. The loop stops when the answers agree to 0.1 V, or after 30 sweeps.',
+    examples: [{ title: 'Check an interface with a known flow and level', text: '4 L/s is 0.004 m³/s. Holding it for 2 s adds 0.008 m³. If the basin datum in survey coordinates is 100 m and the absolute water height is 101.2 m, then the water-surface level is 1.2 m above the datum. The water depth is also 1.2 m if the basin bottom at that location lies at the datum. Pass these test values through the same conversion code used during the run. Record the conversion and datum transformation with versioned metadata.' }],
     questions: [
       { prompt: 'A feed-in flow of 15 L/s is held for 4 s. What added volume should the receiving model report in SI units?', answer: '15 L/s = 0.015 m³/s. Multiplying by 4 s gives 0.060 m³.' },
       { prompt: 'Two coupled voltage and load models each require the other’s result at the same instant. What must a team check before choosing iteration?', answer: 'Check that both components support the needed repeated evaluation or state restoration and define a residual, tolerance and iteration limit. Report a failed solve if the criterion is not met.' },

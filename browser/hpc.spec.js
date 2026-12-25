@@ -137,6 +137,13 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await set('Frames in a chunk', 4);
   await set('Cells along a chunk side', 1);
   await reads('The same for one place', '64 bytes');
+  await reads('Unpacked for each byte wanted', '16 bytes');
+  await choose('One place, all times');
+  await reads('Chunks read', '4');
+  await reads('Unpacked for each byte wanted', '64 bytes');
+  await set('Frames in a chunk', 0);
+  await reads('Chunks read', '64');
+  await reads('Unpacked for each byte wanted', '64 bytes');
 
   ({ lab, reads, set } = await openLab(page, course, 'hpc-clusters-slurm-profiling'));
   await set('OpenMP threads', 8);

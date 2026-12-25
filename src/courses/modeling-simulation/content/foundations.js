@@ -44,7 +44,7 @@ export const intendedUse = {
     }],
   },
   takeaways: 'Document the user, options, operating conditions, metric and rule before choosing model detail.',
-  sources: [downey('01', 'Modeling'), nasa('§§3.2 and 4.3.1, intended and proposed use', 13)],
+  sources: [downey('01', 'Modeling'), nasa('§§3.2 and 4.3.1, intended and proposed use', 14)],
 };
 
 export const conceptualModels = {

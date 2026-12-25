@@ -141,7 +141,7 @@ export function grantTrace(changeAt, uninterruptible) {
   return { steps, seenAt: uninterruptible ? 8 : changeAt, late: uninterruptible ? 8 - changeAt : 0 };
 }
 
-export const feeder = { source: 240, resistance: 0.2, tolerance: 0.1, limit: 20 }; // V, ohm, V, sweeps.
+export const feeder = { source: 240, resistance: 0.2, tolerance: 0.1, limit: 30 }; // V, ohm, V, sweeps.
 /** Repeats V = 240 − 0.2 I and I = P / V until both agree. Jacobi uses the old pair, Gauss–Seidel uses the new current at once. */
 export function solveFeeder(powerKw, method) {
   const { source, resistance, tolerance, limit } = feeder;

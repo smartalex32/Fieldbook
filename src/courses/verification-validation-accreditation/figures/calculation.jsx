@@ -30,7 +30,7 @@ const twoSteps = eulerPath(4).slice(0, 3);
 function TwoEulerSteps() {
   return <FigurePlot x={44} y={34} w={340} h={166} xDomain={[0, 330]} yDomain={[4, 10.4]} xTicks={[0, 150, 300]} yTicks={[4, 6, 8, 10]} xLabel="Time (s)" yLabel="Excess (K), axis from 4">{(px, py) => <>
     <Curve points={samples(time => cooling(time), 0, 330)} px={px} py={py} tone={tone.exact} width={2.8} /><Curve points={twoSteps} px={px} py={py} tone={tone.model} dash="7 4" width={2.6} /><Dots points={twoSteps.map(([a, b]) => [px(a), py(b)])} color={tone.model} />
-    <Mark x={px(70)} y={py(9.5)} anchor="start" color={tone.exact}>solid: exact curve</Mark><Mark x={px(12)} y={py(7.15)} anchor="start" color={tone.model}>falls 2.5</Mark><Mark x={px(158)} y={py(5.9)} anchor="end" color={tone.model}>falls 1.875</Mark>
+    <Mark x={px(70)} y={py(9.5)} anchor="start" color={tone.exact}>solid: exact curve</Mark><Mark x={px(58)} y={py(7.65)} color={tone.model}>falls 2.5</Mark><Mark x={px(210)} y={py(5.6)} color={tone.model}>falls 1.875</Mark>
     <Mark x={px(156)} y={py(8.25)} anchor="start" color={tone.model}>7.5</Mark><Mark x={px(300)} y={py(5.0)} color={tone.model}>5.625</Mark></>}</FigurePlot>;
 }
 
@@ -44,7 +44,7 @@ function WithoutExact() {
   const x = value => 30 + (value - 3.36) * 1000;
   return <><Line d={`M20 92H384`} />{[3.4, 3.55, 3.62].map((value, k) => <g key={value}><Dots points={[[x(value), 92]]} color={tone.model} r={6} /><Mark x={x(value)} y={118} mono>{value.toFixed(2)}</Mark><Mark x={x(value)} y={136}>{['coarse', 'medium', 'fine'][k]}</Mark></g>)}
     <Span x1={x(3.4) + 6} y1={66} x2={x(3.55) - 3} y2={66} color={tone.model} /><Mark x={x(3.475)} y={56} color={tone.model}>+0.15 K</Mark><Span x1={x(3.55) + 3} y1={66} x2={x(3.62) - 2} y2={66} color={tone.model} /><Mark x={x(3.585)} y={56} color={tone.model}>+0.07 K</Mark>
-    <path d={`M${x(3.62) + 8} 92H384`} stroke={tone.gap} strokeWidth="6" strokeOpacity=".7" strokeDasharray="4 4" /><Mark x={x(3.656)} y={78} color={tone.gap}>about 0.07?</Mark><Note x={200} y={164}>Excess at 600 s (K), with the step halved each time</Note></>;
+    <path d={`M${x(3.62) + 8} 92H${x(3.69)}`} stroke={tone.gap} strokeWidth="6" strokeOpacity=".7" strokeDasharray="4 4" /><Mark x={x(3.656)} y={78} color={tone.gap}>about 0.07?</Mark><Note x={200} y={164}>Excess at 600 s (K), with the step halved each time</Note></>;
 }
 
 export default {

@@ -37,9 +37,9 @@ The time still creeps up. Each rank has more neighbours at first, and a global s
   examples: [['Interpret a synthetic scaling sweep', 'For a fixed 512 × 512 grid, use wall times 64, 18, 6 and 4 s on 1, 4, 16 and 64 ranks. At 16 ranks speedup is $64/6\\approx10.7$ and efficiency is 0.667. At 64 ranks efficiency is 0.25. If the timed wait phase grows from 0.8 to 2.3 s between those runs, test a different decomposition while holding the grid fixed. In a separate weak-scaling test, 4.0 s on one rank and 5.0 s on 64 ranks with equal local work give 0.80 efficiency.']],
   questions: [
     ['A case needs at least 8 ranks. It takes 20 s there and 7 s on 32 ranks. What is efficiency relative to that baseline?', 'The speedup is $20/7\\approx2.86$ on four times the workers. Relative efficiency is $2.86/4\\approx0.714$ or 71%. State the 8-rank baseline with the result.'],
-    ['Why can weak scaling compare equally sized tiles and still see increasing reduction times?', 'A global reduction involves more ranks even when each rank contributes the same number of values. Its communication structure, latency and contention can grow with placement and rank count.'],
+    ['Why can weak scaling compare equally sized tiles and still see increasing reduction times?', 'Every rank still adds the same number of values, but there are more ranks to combine. That needs more rounds of messages. Messages can also take longer when the ranks are further apart or share a busy network.'],
   ],
-  takeaways: 'Name the baseline and the invariant work definition. Use phase evidence before attributing a scaling knee.',
+  takeaways: 'Name the run you compare with, and say which work stays the same. If the curve bends, time each part of the program before you say why.',
   sourceKeys: ['parallel', 'mpi'],
   checks: [
     ['Which comparison measures strong scaling?', ['Hold local tile size fixed and add ranks', 'Hold global work fixed and add ranks', 'Increase grid and timestep count while holding ranks fixed'], 1, 'Strong scaling fixes global work. The first describes weak scaling, and the last changes workload with no added parallel resources.'],
@@ -82,11 +82,11 @@ The speed is $P=F/T$ in FLOP/s, where $T$ is the time in seconds for the same pi
 $$
 \begin{aligned}
 P &\le \min(P_{\mathrm{peak}},\,IB_{\mathrm{peak}}),\\
-I^* &= P_{\mathrm{peak}}/B_{\mathrm{peak}}.
+I_{\mathrm{ridge}} &= P_{\mathrm{peak}}/B_{\mathrm{peak}}.
 \end{aligned}
 $$
 
-$P_{\mathrm{peak}}$ is the selected compute ceiling in FLOP/s, $B_{\mathrm{peak}}$ is the sustained bandwidth ceiling in B/s and $I^*$ is the ridge in FLOP/B. The **ridge** is the place where the two ceilings meet.
+$P_{\mathrm{peak}}$ is the selected compute ceiling in FLOP/s, $B_{\mathrm{peak}}$ is the sustained bandwidth ceiling in B/s and $I_{\mathrm{ridge}}$ is the ridge in FLOP/B. The **ridge** is the place where the two ceilings meet.
 
 Both axes of the plot are **logarithmic**, so each equal step multiplies by the same number. The memory limit is then a straight slope and the compute limit is a flat line. Compare each point with the roof directly above it. A point far below has some other problem. It may wait for single scattered values, or leave lanes and cores idle.`],
     ['Use the plot to choose one intervention', 'Under the slope, try to move fewer bytes. Avoid a temporary array, or work out the weights of a regular stencil instead of reading them from memory.\n\nUnder the flat part, the arithmetic is the limit. Look at how well the program uses its lanes and cores.\n\nA real run cannot lie above the roof. If a point does, look for a mistake. The number size, the units, the time or the memory boundary may not match.\n\nYou can draw a roofline for a cache too. Its bandwidth is higher, and you must count the bytes that cross that cache’s boundary, so both the roof and the point move.'],
@@ -124,7 +124,7 @@ export const io = lesson({
   figureAfter: 'Count chunks touched by the real question',
   conceptFigures: {'Count chunks touched by the real question': 'one-cell-wanted', 'Coordinate writers and verify retrieval': 'two-writers-one-chunk'},
   lab: 'chunk-shape',
-  labPrompt: 'The archive starts with one frame and 64 × 64 cells in each chunk. One place over all times costs 4,096 times the bytes wanted. Choose “One whole map” and the waste is gone. Then find a shape that is fair to both, such as 16 frames and 8 × 8 cells.',
+  labPrompt: 'The archive starts with one frame and 64 × 64 cells in each chunk. One place over all times costs 4,096 times the bytes wanted. Choose “One whole map” and the waste is gone. Go back to “One place, all times” and try 8 × 8 cells. With 1 frame in a chunk, a history needs 64 separate reads. With 16 frames it needs only 4 and unpacks the same number of bytes, but a map now unpacks 16 times what it wants.',
   labModelNote: 'The field has 64 frames of 64 × 64 values of 4 bytes each. The lab counts bytes after unpacking, with no cache. It leaves out compression and the time for each request.',
   examples: [['Write independently addressable synthetic frames', 'This example uses Zarr-Python 3 with one writer and a temporary folder. It writes made-up frames, reads them back, and checks the order of the axes and one known history.\n\nFor real work, time two versions with the same output. In one, each rank writes whole chunks. In the other, each rank writes its own file.' + code('python', archive)]],
   questions: [
@@ -157,13 +157,13 @@ export const clusters = lesson({
   lab: 'job-placement',
   labPrompt: 'The job starts with one thread on each core. Raise the OpenMP threads to 8, and two threads share every core. Go back to 4 threads and lower “CPUs per task” to 2. Half of the node is now idle while the other half is crowded.',
   labModelNote: 'Each node has eight cores. The lab assumes that threads are spread evenly over the cores that their rank owns and stay there.',
-  examples: [['Submit a hybrid placement smoke test', 'Use `sbatch basin.sbatch` at a site that supports the MPI stack through Slurm. The script asks for two tasks on each node and four CPUs for each task. Build the `halo` program again with the site’s own MPI, and put it in the folder you submit from. Some sites need a special launcher or an `--mpi` setting.\n\nEach rank has only eight cells, so this run checks the answer and the placement. It says nothing about speed.' + code('bash', slurm)]],
+  examples: [['Submit a hybrid placement smoke test', 'Use `sbatch basin.sbatch` at a site that supports the MPI stack through Slurm. The script asks for two tasks on each node and four CPUs for each task. Build the `halo` program again with the site’s own MPI, and put it in the folder you submit from. Some sites need a special launcher or an `--mpi` setting.\n\nThe `srun` line repeats the number of CPUs for each task, because some versions of Slurm do not pass it on from `sbatch`.\n\nEach rank has only eight cells, so this run checks the answer and the placement. It says nothing about speed.' + code('bash', slurm)]],
   questions: [
     ['In the lesson\'s two-node job script, how many MPI ranks are requested?', 'Two nodes times two ranks per node gives four ranks.'],
     ['In a two-node job with two MPI ranks per node and four CPUs allocated per rank, how many OpenMP worker slots are available in total?', 'Four per rank across four ranks gives 16 allocated CPU slots. The site\'s scheduler decides how slots map to physical cores.'],
-    ['A kernel slows when doubling ranks per socket, with little change in total instructions. What should you check?', 'Check binding and oversubscription, then compare per-socket bandwidth with a sustained baseline and inspect stall or memory traffic events where available. Stable total instructions alone cannot identify memory contention.'],
+    ['A kernel slows down when each processor gets twice as many ranks, although the total number of instructions hardly changes. What should you check?', 'First check that every thread has its own core and stays there. Then measure the memory bandwidth of each processor and compare it with the most that it can sustain. If the counters are available, also look at the bytes moved and the time spent waiting for memory. The number of instructions alone cannot show that the ranks are competing for memory.'],
   ],
-  takeaways: 'Include allocation, actual placement and event scope in every cluster performance report.',
+  takeaways: 'In every report, say what the job was given, where the ranks and threads really ran, and what each counter counted.',
   sourceKeys: ['slurm', 'srun', 'perf', 'parallel'],
   checks: [
     ['What is a useful first check after changing tasks per node?', ['Actual rank and thread affinity', 'The requested CPUs per task alone', 'The configured OpenMP team size alone'], 0, 'Requested CPUs and OpenMP team size describe allocation and intended workers. Actual affinity shows where those workers can run and whether their CPU sets overlap.'],
@@ -182,13 +182,13 @@ export const verification = lesson({
   concepts: [
     ['Compute observed order from one refinement table', String.raw`**Observed order** tells you how fast the error shrinks when you make the grid finer. If halving the spacing repeatedly cuts error by about four, the observed order is about two. For background, see [Verify convergence, cost and decision margin](#course/numerical-methods/verify-a-numerical-result) and [Error sources and convergence](#course/numerical-methods/error-and-convergence). Suppose a test problem with a known answer is run on three grids. Each has half the cell spacing of the last. The error $e_h$ is in kelvins and is measured at the same moment. It is a root mean square (**RMS**) value: square the error in each cell, take the mean, and then take the square root.
 
-| Cells per side | $h$ (m) | $e_h$ (K) | Ratio $e_h/e_{h/2}$ | Order $\log_2$(ratio) |
+| Cells per side | $h$ (m) | $e_h$ (K) | Ratio $e_{2h}/e_h$ | Order $\log_2$(ratio) |
 | ---: | ---: | ---: | ---: | ---: |
 | 16 | 0.0625 | 0.0480 | | |
 | 32 | 0.03125 | 0.0125 | 0.0480 ÷ 0.0125 = 3.84 | 1.94 |
 | 64 | 0.015625 | 0.0032 | 0.0125 ÷ 0.0032 = 3.91 | 1.97 |
 
-Each row compares one grid with the next finer one. Halving $h$ divides the error by about 4, so the error behaves like $h^2$ and the observed order is close to 2. The cells cause one error and the time steps cause another. Study one at a time, and keep the other small while you do.`],
+Each row compares one grid with the next coarser one, whose error is $e_{2h}$. Halving $h$ divides the error by about 4, so the error behaves like $h^2$ and the observed order is close to 2. The cells cause one error and the time steps cause another. Study one at a time, and keep the other small while you do.`],
     ['Compare like solutions at the same time', '**Code verification** asks whether the program solves its equations correctly. Start small. Check one update by hand, check that a constant field stays constant, and check that the edges join up as they should.\n\nThen use a problem whose exact answer is known. The travelling wave in the example below is one. If you have no such problem, you can choose a smooth answer first and work out which inputs would produce it. This is the **method of manufactured solutions**.\n\nCompare the program with the exact answer at the same moment. **Validation** is a separate question. It asks whether the equations match the real world, and it needs real measurements.'],
     ['Isolate spatial and time errors', String.raw`Halve the cell spacing $h$, in metres, and compare the RMS error $e_h$ with the new one, $e_{h/2}$. The observed order is $q=\log_2(e_h/e_{h/2})$, which has no unit.
 
@@ -200,7 +200,7 @@ When $h$ is halved, the example divides the time step $\Delta t$ by four. The ti
   figureAfter: 'Isolate spatial and time errors',
   conceptFigures: {'Compare like solutions at the same time': ['same-moment', 'smooth-but-wrong']},
   lab: 'refine-and-check',
-  labPrompt: 'The correct program is about four times as accurate each time the cells are halved. Choose “One stale neighbour”. On 8 and 16 cells the error still looks small, but from 32 cells it grows. Then try “One-sided slope”, where the error only about halves.',
+  labPrompt: 'The correct program is about four times as accurate each time the cell size is halved. Choose “One stale neighbour”. On 8 and 16 cells the error still looks small, but from 32 cells it grows. Then try “One-sided slope”, where the error only about halves.',
   labModelNote: 'A warm wave moves round a ring 1 m long at 0.2 m/s and spreads with D = 0.01 m²/s. Its highest value starts at 1 K. All runs stop at 0.25 s. This is a one-dimensional version of the example’s problem.',
   examples: [['A reproducible numerical benchmark for Cascade Basin', 'The test is a square 1 m wide whose opposite edges join up. The background is 280 K. Water flows at 0.2 m/s to the east and 0.1 m/s to the south, and the diffusivity is 0.01 m²/s.\n\nThe starting field is a wave that repeats once across and twice up the square. The exact answer is the same wave, carried along by the flow and fading at a rate of $D[(2\\pi)^2+(4\\pi)^2]$ per second.\n\nThe program compares its result with that answer at 0.25 s, on 16, 32 and 64 cells per side. The function `roll` shifts the whole array and joins its ends. In a parallel version, rolling each part separately would join the wrong edges.' + code('python', convergence)]],
   questions: [

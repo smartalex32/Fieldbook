@@ -10,7 +10,7 @@ export const stochasticInputs = {
   prerequisites: ['intended-use', 'discrete-events'],
   conceptFigures: { 'Separate an option from an input assumption': 'option-or-assumption', 'Generate the inputs before comparing policies': 'draws-to-durations', 'Keep a run replayable and finite': 'seed-replay' },
   lab: 'draw-a-wave',
-  labPrompt: 'The lab opens on wave 8, where a run of long jobs makes truck 8 wait 80 s with one bay. Choose two bays and check that the draws stay the same while the waits disappear. Then return to one bay and raise the chance of long service to 50%.',
+  labPrompt: 'The lab opens on wave 8, where a run of long jobs makes truck 8 wait 80 s with one bay. Choose two bays and check that the draws stay the same while the waits disappear. Then return to one bay and raise the chance of long service to 50%. Truck 8 now has a long job, so why does the longest wait stay at 80 s? Last, try 75% and see the longest wait reach 220 s.',
   labModelNote: 'The waves use seed 2026 and the baseline spacing of 60 s until you change it. Moving the chance of long service keeps every draw and only moves the dividing line.',
   intuition: 'A regular truck takes 40 s to process. A truck that needs extra sorting takes 100 s. Even with the same number of arrivals, a few long services in a row can create a much longer wait.',
   concepts: [

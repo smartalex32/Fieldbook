@@ -130,7 +130,7 @@ What leaves one cell arrives in the other, so the total cannot change. This stay
     figureAfter: 'Audit the total before judging the local shape',
     conceptFigures: { 'Design a shared transfer': 'one-number-twice', 'Verify more than the total': 'total-is-not-enough' },
     lab: 'shared-transfer',
-    labPrompt: 'Press Play. Half of each cell moves on in every step, and the total stays at 8.00 g. Set Missing on the receiving side to 20%, and the total falls with every step. Set it back to 0% and raise the share to 1.2. The total is 8.00 g again, but the cell that starts with 6 g ends the first step at −1.20 g. The total alone did not show this.',
+    labPrompt: 'Press Play. Half of each cell moves on in every step, and the total stays at 8.00 g. Set Missing on the receiving side to 20%, and the total falls with every step. Set it back to 0%, raise the share to 1.2 and press 1 step. The total is 8.00 g again, but the cell that started with 6 g is now at −1.20 g. The total alone did not show this.',
     labModelNote: 'The channel is closed, and nothing leaves the last cell. The share is a simple made-up rule in place of a learned one.',
     sources: [sources.conservation],
   }),

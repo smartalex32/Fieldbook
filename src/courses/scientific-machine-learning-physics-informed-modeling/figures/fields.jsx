@@ -10,8 +10,8 @@ const Mini = ({ x, y, w = 90, h = 40, of, color = tone.exact, stroke, width = 2.
 
 function RateAndStep() {
   const step = 0.25;
-  const rows = motionRun(0, step, 'midpoint').slice(0, 7);
-  return <FigurePlot x={52} y={34} w={324} h={170} xDomain={[0, 1.6]} yDomain={[-0.65, 0.65]} xTicks={[0, 0.5, 1, 1.5]} yTicks={[[-0.5, '−0.5'], [0, '0'], [0.5, '0.5']]} xLabel="Time (s)" yLabel="Displacement (m)">{(px, py) => <><Curve points={samples(t => 0.5 * Math.cos(2 * t), 0, 1.6)} px={px} py={py} tone={tone.exact} width={2} />{rows.slice(0, -1).map((row, k) => <Arrow key={k} x1={px(row.time)} y1={py(row.q)} x2={px(rows[k + 1].time) - 3} y2={py(rows[k + 1].q)} color={tone.learned} width={2.6} />)}<Dots points={rows.map(({ time, q }) => [px(time), py(q)])} color={tone.learned} r={4.5} /><Mark x={px(0.55)} y={py(0.42)} anchor="start">each arrow: learned rate × 0.25 s</Mark></>}</FigurePlot>;
+  const rows = motionRun(0, step, 'euler').slice(0, 6);
+  return <FigurePlot x={52} y={34} w={324} h={170} xDomain={[0, 1.6]} yDomain={[-0.65, 0.65]} xTicks={[0, 0.5, 1, 1.5]} yTicks={[[-0.5, '−0.5'], [0, '0'], [0.5, '0.5']]} xLabel="Time (s)" yLabel="Displacement (m)">{(px, py) => <><Curve points={samples(t => 0.5 * Math.cos(2 * t), 0, 1.6)} px={px} py={py} tone={tone.exact} width={2} />{rows.slice(0, -1).map((row, k) => <Arrow key={k} x1={px(row.time)} y1={py(row.q)} x2={px(rows[k + 1].time) - 3} y2={py(rows[k + 1].q)} color={tone.learned} width={2.6} />)}<Dots points={rows.map(({ time, q }) => [px(time), py(q)])} color={tone.learned} r={4.5} /><Mark x={px(0.58)} y={py(0.42)} anchor="start">each arrow: learned rate × 0.25 s</Mark></>}</FigurePlot>;
 }
 
 function ShapeToShape() {
@@ -53,9 +53,9 @@ function LostShape() {
 }
 
 function BranchAndTrunk() {
-  const of = mixed([0.7, 0.4]);
+  const of = mixed([1.2, -0.4]);
   const sensors = [0.1, 0.3, 0.5, 0.7, 0.9];
-  return <><Mark x={14} y={20} anchor="start">Start, read at five fixed places</Mark><Mini x={14} y={92} w={116} h={56} of={of} color={tone.start} stroke={dash.start} width={2} /><Dots points={sensors.map(at => [14 + at * 116, 92 - 56 * of(at)])} color={tone.reading} r={5} /><Arrow x1={136} y1={70} x2={166} y2={70} color={c.axis} /><Part x={170} y={51} w={74}>branch</Part><Arrow x1={246} y1={70} x2={274} y2={70} color={tone.learned} /><Mark x={300} y={75} mono>2, 1 K</Mark>
+  return <><Mark x={14} y={20} anchor="start">Start, read at five fixed places</Mark><Mini x={14} y={92} w={116} h={38} of={of} color={tone.start} stroke={dash.start} width={2} /><Dots points={sensors.map(at => [14 + at * 116, 92 - 38 * of(at)])} color={tone.reading} r={5} /><Arrow x1={136} y1={70} x2={166} y2={70} color={c.axis} /><Part x={170} y={51} w={74}>branch</Part><Arrow x1={246} y1={70} x2={274} y2={70} color={tone.learned} /><Mark x={300} y={75} mono>2, 1 K</Mark>
     <Mark x={14} y={130} anchor="start">Place and time you ask about</Mark><Line d="M14 166H130" color={tone.frame} width={6} /><path d="M96 160l-7-14h14z" fill={tone.exact} /><Mark x={72} y={192}>0.7 m, 0.25 s</Mark><Arrow x1={136} y1={166} x2={166} y2={166} color={c.axis} /><Part x={170} y={147} w={74}>trunk</Part><Arrow x1={246} y1={166} x2={274} y2={166} color={tone.learned} /><Mark x={310} y={171} mono>0.4, 0.1</Mark>
     <Line d="M300 84V152" color={tone.learned} width={2} /><Mark x={312} y={112} anchor="start" mono>2×0.4</Mark><Mark x={312} y={130} anchor="start" mono>+1×0.1</Mark><Mark x={200} y={222} color={tone.learned}>temperature there: 0.9 K</Mark></>;
 }

@@ -16,8 +16,8 @@ function LostUpdate() {
 }
 
 function NearMemory() {
-  const socket = (x, name, color) => <g><rect x={x} y="32" width="150" height="50" rx="8" fill={c.plot} stroke={color} strokeWidth="2.2" /><Mark x={x + 75} y={62}>{name}</Mark><Store x={x} y={112} w={150} h={40}>{name === 'thread 0' ? 'memory A' : 'memory B'}</Store></g>;
-  return <>{socket(24, 'thread 0', teamTone[0])}{socket(226, 'thread 1', teamTone[1])}<Arrow x1={99} y1={110} x2={99} y2={86} color={tone.made} width={3.4} /><Mark x={88} y={103} anchor="end" color={tone.made}>near</Mark><Arrow x1={176} y1={128} x2={262} y2={86} color={tone.fault} dashed="5 4" /><Mark x={206} y={103} anchor="end" color={tone.fault}>far, slower</Mark><Line d="M174 57H226" width={3} /><Note x={200} y={178}>Thread 1 reads far away if thread 0 wrote the data first</Note></>;
+  const processor = (x, k) => <g><rect x={x} y="28" width="150" height="72" rx="8" fill={c.plot} stroke={teamTone[k]} strokeWidth="2.2" /><Mark x={x + 75} y={48}>{`processor ${k}`}</Mark><Mark x={x + 75} y={66}>{`running thread ${k}`}</Mark><Store x={x} y={140} w={150} h={36}>{k ? 'memory B' : 'memory A'}</Store></g>;
+  return <>{processor(24, 0)}{processor(226, 1)}<Arrow x1={60} y1={138} x2={60} y2={104} color={tone.made} width={3.4} /><Mark x={70} y={125} anchor="start" color={tone.made}>near</Mark><Line d="M174 86H226" width={7} color={c.grid} /><path d="M150 138V86H226" fill="none" stroke={tone.fault} strokeWidth="2.4" strokeDasharray="5 4" /><Arrow x1={226} y1={86} x2={246} y2={86} color={tone.fault} /><Mark x={200} y={76}>link</Mark><Mark x={200} y={125} color={tone.fault}>far, slower</Mark><Note x={200} y={202}>Thread 1 reads far away if thread 0 wrote the data first</Note></>;
 }
 
 function GhostCells() {
@@ -74,7 +74,7 @@ function WorthTheTrip() {
 export default {
   'hpc-openmp-shared-memory': [226, TwoSchedules],
   'lost-update': [222, LostUpdate],
-  'near-memory': [186, NearMemory],
+  'near-memory': [212, NearMemory],
   'hpc-mpi-distributed-memory': [170, GhostCells],
   'inside-while-waiting': [182, InsideWhileWaiting],
   'combine-in-pairs': [194, CombineInPairs],

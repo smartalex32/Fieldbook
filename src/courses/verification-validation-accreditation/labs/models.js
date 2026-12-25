@@ -97,9 +97,10 @@ export function eulerPath(steps, { start = 10, rate = 1 / 600 } = {}) {
 }
 
 // Synthetic enclosure with two air zones that start 10 K above ambient. The fan cools the centre directly.
-// The corner cools through the walls and by mixing with the centre. Mixing grows with vent opening (0 to 1).
+// The corner cools through the walls and by mixing with the centre. Mixing and the loss to outside air grow with vent opening (0 to 1).
 export function twoZoneCooling(opening, duration = 600) {
-  const [centreRate, cornerRate, mixing] = [0.00214, 0.0006, 0.0017 + 0.0108 * opening]; // s⁻¹
+  const vented = 0.0005 * (opening - 0.1); // extra loss to outside air through a wider vent, s⁻¹
+  const [centreRate, cornerRate, mixing] = [0.00214 + vented, 0.0006 + vented, 0.0017 + 0.0108 * opening]; // s⁻¹
   const slope = (centre, corner) => [-centreRate * centre - mixing * (centre - corner), -cornerRate * corner + mixing * (centre - corner)];
   const step = 5;
   const points = [{ time: 0, centre: 10, corner: 10 }];
@@ -193,14 +194,16 @@ export function weeklyChecks(shift, needed, seed = 15) {
   const normal = () => Math.sqrt(-2 * Math.log(next())) * Math.cos(2 * Math.PI * next());
   let run = 0;
   let review = null;
+  let detected = null; // first week from the change on in which the rule is met
   const weeks = Array.from({ length: 30 }, (_, index) => {
     const week = index + 1;
     const residual = 0.26 * normal() + (week >= screenWeek ? shift : 0);
     const miss = Math.abs(residual) > agreementMargin;
     run = miss ? run + 1 : 0;
     if (review === null && run >= needed) review = week;
+    if (detected === null && week >= screenWeek && run >= needed) detected = week;
     return { week, residual, miss };
   });
-  return { weeks, review };
+  return { weeks, review, detected };
 }
 export const screenWeek = 13;

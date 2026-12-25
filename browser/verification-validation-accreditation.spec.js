@@ -46,6 +46,8 @@ test('labs reach the results named in their prompts', async ({ page }) => {
 
   ({ reads, set } = await openLab(page, course, 'sensitivity-analysis'));
   await reads('Fan reduction, selected opening', '3.00 K');
+  await set('Vent opening', 1);
+  await reads('Fan reduction, selected opening', '4.00 K');
 
   ({ reads, set } = await openLab(page, course, 'uncertainty-quantification'));
   await reads('Lowest to highest possible', '3.01 to 4.07 K');
@@ -59,6 +61,8 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await tick('Open the kept-back run');
   await reads('Kept-back run: model minus reading', '−0.51 K');
   await reads('Independent test?', 'yes');
+  await tick('Open the kept-back run', false);
+  await reads('Independent test?', 'opened once');
   await set('Cooling rate', 140);
   await reads('Independent test?', 'no, needs a fresh run');
 
@@ -78,8 +82,10 @@ test('labs reach the results named in their prompts', async ({ page }) => {
 
   ({ lab, reads, set } = await openLab(page, course, 'continuous-validation'));
   await set('Misses in a row before a review', 1);
+  await reads('Review opens', 'week 2');
   await expect(lab.getByText('false alarm')).toBeVisible();
   await set('Misses in a row before a review', 2);
+  await reads('First review after the change', 'week 14');
   await reads('Review opens', 'week 14');
   await set('Shift caused by the new screen', 0.4);
   await reads('Review opens', 'week 30');

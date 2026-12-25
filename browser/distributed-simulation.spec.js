@@ -58,7 +58,8 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await choose('Time-stamp order');
   await reads('Order in the recorder', '3 s, 4 s, 5 s, 6 s');
 
-  ({ reads, tick } = await openLab(page, course, 'helics-time-grants'));
+  ({ lab, reads, tick } = await openLab(page, course, 'helics-time-grants'));
+  await expect(lab.getByRole('button', { name: 'Next message' })).toBeVisible();
   await reads('Feeder first knows about 9 kW at', '4 s');
   await tick('Feeder refuses early grants');
   await reads('Feeder first knows about 9 kW at', '8 s');
@@ -67,6 +68,10 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await reads('Sweeps used', '6');
   await choose('Newest answer');
   await reads('Sweeps used', '3');
+  await set('Charger power', 70);
+  await reads('Sweeps used', '14');
+  await choose('Old answers');
+  await reads('Sweeps used', '28');
   await set('Charger power', 80);
   await reads('Voltage', 'no agreed value');
 

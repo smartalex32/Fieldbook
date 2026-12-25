@@ -74,7 +74,7 @@ for (const unit of units) {
 test('Scientific ML defines collocation and explains the evidence behind the examples', async ({ page }) => {
   const main = page.getByRole('main');
   await page.goto(route + 'neural-surrogates');
-  await expect(main.getByText(/trains on both endpoints at 0\.50 s/)).toBeVisible();
+  await expect(main.getByText(/both ends at 11 times from 0 to 1 s/)).toBeVisible();
   await page.goto(route + 'reference');
   await main.getByRole('searchbox', { name: 'Search the glossary' }).fill('collocation');
   await expect(main.getByText('A chosen location and time where training evaluates an equation residual.')).toBeVisible();
@@ -142,7 +142,7 @@ test('numerical and learned comparisons expose boundary and shifted cases and re
   await expect(residual).toHaveText('0.038590 K/s');
   await weight.press('Home');
   await expect(findValue(lab, 'Equation loss before weighting')).toHaveText('0.0525');
-  await expect(findValue(lab, 'Its share of the total')).toHaveText('0.00');
+  await expect(findValue(lab, 'Equation loss after weighting')).toHaveText('0.00');
   await expect(residual).toHaveText('0.277527 K/s');
   await weight.press('End');
   await expect(residual).toHaveText('0.018165 K/s');
@@ -264,6 +264,7 @@ test('every lab prompt gives the result it promises', async ({ page }) => {
   await lab.reads('Total now', '7.20 g');
   await lab.set('Missing on the receiving side', 0);
   await lab.set('Share of a cell moved on', 1.2);
+  await lab.reads('Total now', '8.00 g');
   await lab.reads('Smallest cell', '−1.20 g');
 
   lab = await open('release-evidence');

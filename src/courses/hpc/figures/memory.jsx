@@ -6,7 +6,7 @@ import { Slot, Store, tone } from './parts.jsx';
 function OneMissThreeHits() {
   const x = k => 30 + k * 86;
   return <><Mark x={12} y={20} anchor="start">The processor asks for four neighbours, one at a time</Mark>{['miss', 'hit', 'hit', 'hit'].map((text, k) => <g key={k}><Slot x={x(k)} y={32} w={74} h={30} color={k ? tone.made : tone.fault} dash={k ? undefined : '5 3'}>{`a[${k}]`}</Slot><Mark x={x(k) + 37} y={80} color={k ? tone.made : tone.fault}>{text}</Mark></g>)}
-    <Store x={30} y={96} w={332} h={34}>cache, now holding a[0] to a[3]</Store><Arrow x1={67} y1={166} x2={67} y2={134} color={tone.store} width={3} /><Mark x={80} y={155} anchor="start">one 64-byte line, fetched once</Mark><Store x={30} y={168} w={332} h={34} color={tone.frame}>main memory, much slower</Store></>;
+    <Store x={30} y={96} w={332} h={34}>cache, now holding a[0] to a[3]</Store><Arrow x1={67} y1={166} x2={67} y2={134} color={tone.store} width={3} /><Mark x={80} y={155} anchor="start">one line of four values, fetched once</Mark><Store x={30} y={168} w={332} h={34} color={tone.frame}>main memory, much slower</Store></>;
 }
 
 const orders = { row: 'row by row', column: 'column by column', tile: 'in 4 × 4 tiles' };
@@ -29,7 +29,7 @@ function WorkPerByte() {
 }
 
 function NearlyParallel() {
-  return <><Mark x={104} y={20}>lines cross clearly</Mark><Mark x={296} y={20}>lines nearly the same</Mark><Line d="M28 128L180 52M60 40L150 146" color={tone.read} /><Dots points={[[95.5, 94.2]]} color={tone.truth} r={6} /><Line d="M222 126L372 60M222 118L372 66" color={tone.read} /><Dots points={[[309, 87.8]]} color={tone.truth} r={6} /><Dots points={[[356, 69]]} open color={tone.fault} r={6} /><Mark x={104} y={164}>one place fits</Mark><Mark x={296} y={164}>many places almost fit</Mark><Note x={200} y={186}>Filled: the answer. Ring: wrong, but it nearly fits both lines.</Note></>;
+  return <><Mark x={104} y={20}>lines cross clearly</Mark><Mark x={296} y={20}>lines nearly the same</Mark><Line d="M28 128L180 52M60 40L150 146" color={tone.read} /><Dots points={[[102.9, 90.5]]} color={tone.truth} r={6} /><Line d="M222 126L372 60M222 118L372 66" color={tone.read} /><Dots points={[[309, 87.8]]} color={tone.truth} r={6} /><Dots points={[[356, 69]]} open color={tone.fault} r={6} /><Mark x={104} y={164}>one place fits</Mark><Mark x={296} y={164}>many places almost fit</Mark><Note x={200} y={186}>Filled: the answer. Ring: wrong, but it nearly fits both lines.</Note></>;
 }
 
 function FewOrMany() {

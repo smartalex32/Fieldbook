@@ -14,7 +14,7 @@ export function FederationLab() {
   const [delay, setDelay] = useState(0);
   const trace = federationTrace(delay);
   const duration = 840;
-  const clock = usePlayhead({ duration, rate: 160, step: 40, initial: 160 });
+  const clock = usePlayhead({ duration, rate: 70, step: 40, initial: 0 });
   const now = clock.time;
   const reached = trace.filter(row => row.wallMs <= now).at(-1);
   const applied = trace.at(-1).wallMs;
@@ -27,7 +27,7 @@ export function FederationLab() {
       <Tram x={onTrack(a, tramPosition)} y={82} s={0.55} /><Mark x={a} y={120}>{`now ${show(tramPosition, 1)} m`}</Mark>{now >= applied ? <Tram x={onTrack(d, 12)} y={82} s={0.55} color={tone.signal} dash="5 3" /> : <Mark x={d} y={66}>no data</Mark>}<Mark x={d} y={120}>{now >= applied ? 'shows 12.0 m' : 'waiting'}</Mark>
       {now >= 80 && now < arrival && <Envelope x={x} y={60} />}<Mark x={b} y={150}>{now >= 80 ? 'message: 12 m, stamped 5 s' : 'no message yet'}</Mark></>; }}</Drawing></PlotStage>
     <PlotStage formula="Wall clock" status={`${show(now, 0)} ms`}><Drawing height={132} maxWidth={620} label={`The update is sent at 80, forwarded at 120, received at ${arrival} and applied at ${applied} milliseconds of wall time.`}>{width => { const x = ms => 24 + ms * (width - 48) / duration; return <>
-      <Line d={`M${x(0)} 62H${x(duration)}`} width={2} />{[0, 200, 400, 600, 800].map(ms => <g key={ms}><Line d={`M${x(ms)} 58v8`} width={1.6} /><Mark x={x(ms)} y={84} color={c.muted} mono>{ms}</Mark></g>)}<Line d={`M${x(80)} 62H${x(arrival)}`} color={tone.late} width={6} /><Dots points={[[x(80), 62]]} color={tone.tram} r={6} /><Dots points={[[x(applied), 62]]} color={tone.signal} r={6} /><Mark x={x(80) + 8} y={46} anchor="end" color={tone.tram}>sent</Mark><Mark x={x(applied)} y={46} anchor={delay > 400 ? 'end' : 'start'} color={tone.signal}>applied</Mark><Guide d={`M${x(now)} 24V70`} color={c.ink} /><Mark x={width / 2} y={112} color={c.muted}>Wall time (ms)</Mark></>; }}</Drawing></PlotStage>
+      <Line d={`M${x(0)} 62H${x(duration)}`} width={2} />{[0, 200, 400, 600, 800].map(ms => <g key={ms}><Line d={`M${x(ms)} 58v8`} width={1.6} /><Mark x={x(ms)} y={84} color={c.muted} mono>{ms}</Mark></g>)}<Line d={`M${x(80)} 62H${x(arrival)}`} color={tone.late} width={6} /><Dots points={[[x(80), 62]]} color={tone.tram} r={6} /><Dots points={[[x(applied), 62]]} color={tone.signal} r={6} /><Mark x={x(80) - 6} y={46} anchor="start" color={tone.tram}>sent</Mark><Mark x={x(applied)} y={46} anchor={delay > 400 ? 'end' : 'start'} color={tone.signal}>applied</Mark><Guide d={`M${x(now)} 24V70`} color={c.ink} /><Mark x={width / 2} y={112} color={c.muted}>Wall time (ms)</Mark></>; }}</Drawing></PlotStage>
     <Playback clock={clock} stepLabel="Forward 40 ms" readout={milliseconds(now)} />
     <ControlGroup title="Network"><Slider name="Extra wall delay" value={delay} min={0} max={600} step={20} format={milliseconds} onChange={setDelay} /></ControlGroup>
     <Metrics items={[['Latest record', reached.label], ['Applied at the display, wall time', milliseconds(applied)], ['Timestamp in the message', '5 s of simulation time']]} />

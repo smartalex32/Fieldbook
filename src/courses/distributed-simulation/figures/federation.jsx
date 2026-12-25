@@ -74,7 +74,7 @@ function PollOrEvent() {
 }
 
 function PhaseOrder() {
-  const row = (y, title, first, second, state) => <g><Mark x={12} y={y} anchor="start">{title}</Mark><Block x={12} y={y + 12} w={122} h={30} color={tone.tram} /><Mark x={73} y={y + 32}>{first}</Mark><Arrow x1={138} y1={y + 27} x2={158} y2={y + 27} color={c.muted} /><Block x={162} y={y + 12} w={122} h={30} color={tone.signal} /><Mark x={223} y={y + 32}>{second}</Mark><Signal x={318} y={y + 50} state={state} /><Mark x={336} y={y + 32} anchor="start" color={state === 'go' ? tone.fault : c.ink}>{state === 'go' ? 'go!' : 'stop'}</Mark></g>;
+  const row = (y, title, first, second, state) => { const color = text => text === 'tram enters' ? tone.tram : tone.signal; return <g><Mark x={12} y={y} anchor="start">{title}</Mark><Block x={12} y={y + 12} w={122} h={30} color={color(first)} /><Mark x={73} y={y + 32}>{first}</Mark><Arrow x1={138} y1={y + 27} x2={158} y2={y + 27} color={c.muted} /><Block x={162} y={y + 12} w={122} h={30} color={color(second)} /><Mark x={223} y={y + 32}>{second}</Mark><Signal x={318} y={y + 50} state={state} /><Mark x={336} y={y + 32} anchor="start" color={state === 'go' ? tone.fault : c.ink}>{state === 'go' ? 'go!' : 'stop'}</Mark></g>; };
   return <>{row(22, 'Occupancy first', 'tram enters', 'signal reads', 'stop')}{row(106, 'Signal first', 'signal reads', 'tram enters', 'go')}<Note x={200} y={178}>All four happen at 3 s. Only the order differs.</Note></>;
 }
 

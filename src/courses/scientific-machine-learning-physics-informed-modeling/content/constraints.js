@@ -88,7 +88,7 @@ The lab also adds a very small penalty for large coefficients, 10⁻⁸ times th
     figureAfter: 'Put losses on explicit scales',
     conceptFigures: { 'Check the equation at sampled coordinates': 'cold-field', 'Fit a small family you can inspect': 'trial-shapes' },
     lab: 'constraint-fit',
-    labPrompt: 'Set the equation weight to 0. The equation loss is about 0.053, but its share of the total is 0, so the fit ignores it. The residual at the 16 fresh points is 0.278 K/s. At weight 1 the residual falls to 0.039 K/s, and at weight 20 to 0.018 K/s. The error of the starting profile rises from 0.032 to 0.039 K between those two. Then choose the Zero field. It has no residual at all, but its error is 0.421 K.',
+    labPrompt: 'Set the equation weight to 0. The equation loss is about 0.053, but after weighting it adds 0 to the total, so the fit ignores it. The residual at the 16 fresh points is 0.278 K/s. At weight 1 the residual falls to 0.039 K/s, and at weight 20 to 0.018 K/s. The error of the starting profile rises from 0.032 to 0.039 K between those two. Then choose the Zero field. It has no residual at all, but its error is 0.421 K.',
     labModelNote: 'The fit uses polynomials in time and three fixed shapes, and its slopes are exact. The weights for the start and the ends stay fixed.',
     sources: [sources.pinn, sources.eth, sources.deepxde],
   }),

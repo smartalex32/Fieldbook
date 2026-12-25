@@ -24,8 +24,9 @@ function TwoGaps() {
 }
 
 function WorstCondition() {
-  const rows = [['familiar starts', 0.01, 0.004], ['new start', 0.055, 0.004]];
-  return <>{rows.map(([name, field, end], k) => { const y = 24 + k * 86; return <g key={name}><Mark x={14} y={y} anchor="start">{name}</Mark>{[['field', field, 0.03], ['ends', end, 0.01]].map(([what, value, limit], row) => { const at = y + 12 + row * 28; return <g key={what}><Mark x={58} y={at + 15} anchor="end">{what}</Mark><Block x={68} y={at} w={value * 4400} h={20} color={value > limit ? tone.fault : tone.learned} rx={0} /><Mark x={76 + Math.max(value, limit) * 4400} y={at + 15} anchor="start" mono>{`${value} K`}</Mark><Line d={`M${68 + limit * 4400} ${at - 4}v28`} color={tone.fault} width={3} /></g>; })}</g>; })}<Line d="M68 32V88M68 118V174" width={1.5} /><Line d="M74 188v18" color={tone.fault} width={3} /><Mark x={84} y={202} anchor="start">limit for each check</Mark></>;
+  const rows = [['Familiar starts', 0.01, 0.004], ['New start', 0.055, 0.004]];
+  const x = value => 24 + value * 6000;
+  return <>{rows.map(([name, field, end], k) => { const y = 22 + k * 116; return <g key={name}><Mark x={14} y={y} anchor="start">{name}</Mark><Line d={`M${x(0)} ${y + 12}v86`} width={1.5} />{[['field', field, 0.03], ['ends', end, 0.01]].map(([what, value, limit], row) => { const at = y + 26 + row * 44; return <g key={what}><Mark x={34} y={at} anchor="start" color={value > limit ? tone.fault : undefined}>{`${what} ${value} K, limit ${limit} K: ${value > limit ? 'fails' : 'passes'}`}</Mark><Block x={x(0)} y={at + 8} w={value * 6000} h={16} color={value > limit ? tone.fault : tone.learned} rx={0} /><Line d={`M${x(limit)} ${at + 5}v22`} color={tone.fault} width={3} /></g>; })}</g>; })}<Line d="M28 244v18" color={tone.fault} width={3} /><Mark x={38} y={258} anchor="start">limit for each check</Mark></>;
 }
 
 function HiddenSetup() {
@@ -57,7 +58,7 @@ export default {
   'release-brief': [232, UseBoundary],
   'same-seed': [188, SameSeed],
   'two-gaps': [270, TwoGaps],
-  'release-evidence': [214, WorstCondition],
+  'release-evidence': [270, WorstCondition],
   'hidden-setup': [174, HiddenSetup],
   'compare-cost': [262, BreakEven],
   'repeat-timings': [232, RepeatTimings],

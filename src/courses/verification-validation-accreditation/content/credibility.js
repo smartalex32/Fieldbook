@@ -63,7 +63,7 @@ export const credibilityLessons = [
       correct: 1,
       explanation: 'Keeping whole runs separate preserves the intended separation between calibration and evaluation units.',
     },
-    sources: [nasa('§3.2 · Definition of Calibration, p. 13', 13), nasa('Appendix E.3.4 · Validation, pp. 67–69', 67)],
+    sources: [nasa('§3.2 · Definition of Calibration, p. 12', 12), nasa('Appendix E.3.4 · Validation, pp. 67–69', 67)],
   }),
   lesson({
     id: 'statistical-validation',

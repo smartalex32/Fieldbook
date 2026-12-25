@@ -125,7 +125,7 @@ The guess is exact only at steady speed. If the cart has a constant acceleration
     conceptFigures: { 'Predict from the sample timestamp': 'hold-or-project', 'Choose what to do when prediction ages': 'playout-buffer' },
     lab: 'latency-and-loss',
     labPrompt: 'Raise Delay variation until two sloping lines cross. The later sample then arrives first. Put it back to ±20 ms, set Render time to 550 ms and switch on Burst loss. How old is the newest sample now, and how far out are the held and projected carts?',
-    labModelNote: 'The cart starts at 3 m/s and speeds up by 2 m/s every second. It is sampled every 100 ms, and delays alternate above and below the base value. Both clocks agree. All the numbers are invented.',
+    labModelNote: 'The cart starts at 3 m/s and speeds up by 2 m/s every second. It is sampled every 100 ms, and delays alternate above and below the base value. A delay never goes below zero. Both clocks agree. All the numbers are invented.',
     examples: [{ title: 'Calculate extrapolation error', text: 'A packet samples position 4 m and velocity 3 m/s at wall second 1.0, arrives at 1.2, and is rendered at 1.5. Age is 0.5 s. The prediction is 4 m + (3 m/s)(0.5 s) = 5.5 m. If actual acceleration was 2 m/s², actual position is 5.75 m, so the prediction is low by 0.25 m.' }],
     questions: [
       { prompt: 'A position sample is collected at 3.0 s, sent at 3.1 s and received at 3.4 s on synchronized clocks. What is the transport latency?', answer: 'Subtract its send time from its receive time: 3.4 s − 3.1 s = 0.3 s.' },

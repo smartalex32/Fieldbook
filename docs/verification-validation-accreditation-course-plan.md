@@ -106,7 +106,7 @@ Every lesson opens with an everyday picture. Drawings sit beside the concept eac
 | Refine a 600 s cooling calculation | 4, 8 and 16 steps | Stepped paths against the exact curve, and error against the 0.10 K budget | 600 s, 10 K start, rate 1/600 s⁻¹, forward Euler, no bench comparison |
 | Line up the log with the model | Assumed shutoff at 0 s | The residual that a 45 s clock error creates | One synthetic log that reads 3.8 K at 645 s |
 | Compare fan effects across vent positions | Full opening, or half in `sensitivity-analysis`, with 2 K interaction | Four endpoints, both fan savings, and excess against opening | Deterministic synthetic surface, linear in opening |
-| Send uncertain inputs through the model | 10 K start, rate 0.0015–0.0020 s⁻¹, 200 draws | Runs, where they end and the extremes | Independent, evenly spread inputs. No numerical error or model discrepancy |
+| Send uncertain inputs through the model | 10 K start, rate 0.0015–0.0020 s⁻¹, 25 draws | Runs, where they end and the extremes | Independent, evenly spread inputs. No numerical error or model discrepancy |
 | Fit one run, test on another | Rate 0.00125 s⁻¹, kept-back run closed | Fit gap, forecast gap and whether the test is still independent | One synthetic endpoint per run |
 | Test a paired mean against a margin | Mean 0.20 K, scatter ×1 | Ten differences, the 95% interval and the ±0.5 K range | Fixed residual pattern. Assumes independent, roughly normal differences |
 | Trace what a change affects | New rule for reading log times | Lines from a changed part to the evidence made with it | Three parts and three evidence items |

@@ -47,9 +47,11 @@ function StateReport() {
 
 const { path, reports } = reportedCart(0.5, 4);
 function ReportWhenWrong() {
-  return <FigurePlot x={44} y={34} w={336} h={150} xDomain={[0, 8]} yDomain={[0, 18.5]} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 5, 10, 15]} xLabel="Time (s)" yLabel="Position (m)">{(px, py) => <>
-    <Curve points={path.filter((_, k) => k % 6 === 0).map(row => [row.time, row.position])} px={px} py={py} tone={tone.truth} width={2.8} /><Curve points={path.map(row => [row.time, row.guess])} px={px} py={py} tone={tone.signal} dash="5 4" width={2} /><Dots points={reports.map(row => [px(row.time), py(row.position)])} color={tone.tram} r={4.5} />
-    <Mark x={px(0.4)} y={py(14)} anchor="start" color={tone.truth}>solid: true path</Mark><Mark x={px(0.4)} y={py(11.6)} anchor="start" color={tone.signal}>dashed: receiver’s guess</Mark><Mark x={px(4.3)} y={py(3)} anchor="start" color={tone.tram}>dots: reports sent</Mark></>}</FigurePlot>;
+  const out = path.map(row => [row.time, Math.abs(row.position - row.guess)]);
+  return <FigurePlot x={44} y={52} w={336} h={134} xDomain={[0, 8]} yDomain={[0, 0.62]} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 0.25, 0.5]} xLabel="Time (s)">{(px, py) => <>
+    <Mark x={14} y={20} anchor="start" color={tone.signal}>Distance between the guess and the cart (m)</Mark>
+    <Guide d={`M${px(0)} ${py(0.5)}H${px(8)}`} color={tone.fault} width={2} dash="6 4" /><Curve points={out} px={px} py={py} tone={tone.signal} width={2.4} />{reports.slice(1).map(row => <Dots key={row.time} points={[[px(row.time), py(0)]]} color={tone.tram} r={5} />)}
+    <Mark x={px(4.5)} y={py(0.5) - 7} color={tone.fault}>limit 0.50 m</Mark><Mark x={px(4.5)} y={py(0.2)}>steady speed</Mark><Mark x={px(1.5)} y={44}>speeding up</Mark><Mark x={px(7)} y={44}>braking</Mark></>}</FigurePlot>;
 }
 
 function AgeAndLatency() {

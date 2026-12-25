@@ -53,7 +53,7 @@ export function ChangeLab() {
 export function WeeklyCheckLab() {
   const [shift, setShift] = useState(0.8);
   const [needed, setNeeded] = useState(2);
-  const { weeks, review } = weeklyChecks(shift, needed);
+  const { weeks, review, detected } = weeklyChecks(shift, needed);
   const early = review !== null && review < screenWeek;
   const verdict = review === null ? 'no review' : early ? 'false alarm' : `review in week ${review}`;
   return <Lab caption="These residuals are synthetic. A new vent screen goes on in week 13 and shifts every residual after that by the amount you choose. Even before the change, an ordinary residual sometimes falls outside the limits. A rule that waits for several misses in a row ignores those, but it can also react late.">
@@ -63,6 +63,6 @@ export function WeeklyCheckLab() {
       {review !== null && <path d={`M${x(review)} 232l-7 13h14Z`} fill={tone.limit} />}{[1, 10, 20, 30].map(week => <Mark key={week} x={x(week)} y={266} color={c.muted} mono>{week}</Mark>)}<Mark x={width / 2} y={288} color={c.muted}>Week</Mark></>; }}</Drawing></PlotStage>
     <Key><Legend items={[['within ±0.50 K', tone.bench, 'dot'], ['outside', tone.limit, 'cross'], ['review opens', tone.limit, 'triangle']]} /></Key>
     <ControlGroup title="Change and rule"><Slider name="Shift caused by the new screen" min={0} max={1} step={0.1} value={shift} onChange={setShift} format={inUnit('K', 1)} /><Slider name="Misses in a row before a review" min={1} max={4} value={needed} onChange={setNeeded} format={value => `${value} in a row`} /></ControlGroup>
-    <Metrics items={[['Misses before the change', String(weeks.filter(week => week.miss && week.week < screenWeek).length)], ['Review opens', review === null ? 'never in 30 weeks' : `week ${review}`], ['Weeks after the change', review === null || early ? 'not detected by this review' : String(review - screenWeek)]]} />
+    <Metrics items={[['Misses before the change', String(weeks.filter(week => week.miss && week.week < screenWeek).length)], ['Review opens', review === null ? 'never in 30 weeks' : `week ${review}`], ['First review after the change', detected === null ? 'none by week 30' : `week ${detected}`]]} />
   </Lab>;
 }

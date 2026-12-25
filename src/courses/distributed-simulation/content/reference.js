@@ -65,7 +65,7 @@ export const reference = {
     { title: 'Run contract', lessonId: 'interoperability-contracts', text: 'Declare edition, identity, encoding, physical quantity, units, frame, sample and applied time, writer, order and invalid-data handling.' },
     { title: 'Waiting, rollback and display', lessonId: 'conservative-synchronization', text: 'Wait for sufficient bounds, or speculate with repair and commitment. A display can approximate an expiring snapshot using an explicit age policy.' },
     { title: 'Tool choice', lessonId: 'architecture-selection', text: 'DIS exchanges standard entity messages, HLA supplies federation services, HELICS coordinates co-simulation time, and MQTT supplies topic-based operational delivery.' },
-    { title: 'Evidence', lessonId: 'scaling-and-credibility', text: 'Record the run baseline and event trace. Test invariants, convergence and failure handling. Compare relevant observations before making physical claims.' },
+    { title: 'Evidence', lessonId: 'scaling-and-credibility', text: 'Record the run baseline and event trace. Check facts that must always hold, such as no depth below zero. Test convergence and failure handling. Compare relevant observations before making physical claims.' },
   ],
   equations: [
     { title: 'Pacing target', lessonId: 'simulation-clocks', text: String.raw`\(w_{\mathrm{target}}=w_0+(t-t_0)/r\). The two wall readings and the two simulation times use seconds. The constant positive rate \(r\) is simulation seconds per wall second.` },

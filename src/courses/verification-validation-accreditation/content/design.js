@@ -79,7 +79,7 @@ export const designLessons = [
     conceptFigures: { 'Ask how much the output changes': 'two-slopes', 'Read the conditional response': 'build-the-response', 'Prioritise a decision-relevant test': 'lead-and-shift' },
     lab: 'factorial',
     labOptions: { initialOpening: 0.5 },
-    labPrompt: 'At the default half opening, compare fan effects across the two vent positions. Increase opening to 1.0 and check which contrast changes most.',
+    labPrompt: 'At the default half opening, compare what the high fan saves at the two vent positions. Increase the opening to 1.0. Which fan reduction changes, which stays the same, and by how much?',
     labModelNote: 'Interpolation follows the stated teaching model. It illustrates conditional sensitivity but warrants separate measurements for intermediate openings.',
     concepts: [
       ['Ask how much the output changes', '**Sensitivity analysis** studies how a result changes when its inputs or assumptions change. A local analysis changes one input near a stated setting and reports the change in output per change in input.\n\nA wider analysis considers plausible combinations across the operating envelope. Keep the region, units and fixed assumptions visible. A slope at one setting can conceal an interaction elsewhere.\n\nFor the fixed synthetic test surface, increasing vent opening reduces temperature excess by 1 K per unit opening at the low fan. At the high fan, the decrease is stronger when the interaction is positive.'],

@@ -83,15 +83,15 @@ Public primary sources accessed 3 December 2026. IEEE technical coverage uses pu
 
 | Lab | Default and contrast | Scope |
 | --- | --- | --- |
-| Federation timeline | Paused at 160 ms with no extra delay. Play, or add up to 600 ms of delay, and compare the wall time of receipt with the fixed 5 s stamp. | One writer, no loss, example delays. |
+| Federation timeline | Paused at the start with no extra delay. Play, or add up to 600 ms of delay, and compare the wall time of receipt with the fixed 5 s stamp. | One writer, no loss, example delays. |
 | Pace a run | 2 simulated s per wall s and 0.4 s of work a step, so every step is on time. At 0.7 s of work, second 10 is 2 s late. | Ten equal steps. Lost time is not recovered. |
 | Step or event | A 1 s step finds crossings at 2.3, 4.1, 4.8 and 7.5 s at 3, 5, 5 and 8 s. Steps of 0.5 to 4 s. | No transport delay. |
 | Synchronisation window | Sender at 9 s with 1 s of lookahead. At 3 s the limit is 12 s, where 10 s is safe and 12 s waits. In optimistic mode, late inputs from 11 to 15 s. | One sender, local work at 10, 12 and 13 s, incoming event first at a tie. No cascaded rollback. |
 | Report threshold | A 0.5 m threshold and a 4 s heartbeat. Compare 0.1 to 2 m and 1 to 8 s. | Invented trip of 16.5 m, no delay or loss. |
 | Latency and loss | Base delay 120 ms, alternating variation ±20 ms, no loss and render time 450 ms. More variation reorders samples, and a burst loses three. | Shared clocks, 1:1 pacing, 100 ms sampling, steady acceleration. Age above 300 ms is stale. |
 | Delivery order | Receive order with the 4 s message 150 ms late gives 3, 5, 4, 6. Time-stamp order holds the later stamps. | The recorder knows which stamps are due. |
-| Time grants | The charger switches on at 4 s and the feeder is granted 4 s. Refusing early grants makes the feeder 4 s late. | A small coordinator, not HELICS. |
-| Coupling loop | 20 kW through 0.2 Ω from 240 V settles in 6 sweeps with old values and 3 with the newest. Above 72 kW no solution exists. | Stops at 0.1 V agreement or 20 sweeps. |
+| Time grants | Opens before the first message. The charger switches on at 4 s and the feeder is granted 4 s. Refusing early grants makes the feeder 4 s late. | A small coordinator, not HELICS. |
+| Coupling loop | 20 kW through 0.2 Ω from 240 V settles in 6 sweeps with old values and 3 with the newest. Above 72 kW no solution exists. | Stops at 0.1 V agreement or 30 sweeps. |
 | Coupling step | Compare a 1 s step with 0.5, 4 and 8 s at a 24 s horizon. Check error, conservation and negative depth separately. The chart is fixed at ±4 m. | Equal 1 m² tank areas and linear 0.25 m²/s conductance. One held flow, no dry-tank limit. |
 | Replay a run | A default start of 0.8 m, not the recorded 1.2 m, so the alarm at step 11 is never reached. Changing the request order moves it to step 7. | Invented basin with one seeded stream for rain and demand. |
 | Scale out | Eight computers writing to all others give a speed-up of 2.2, less than four give. Two neighbours only gives 6.4. | 32 ms of work shared evenly plus 1.5 ms per received message. |

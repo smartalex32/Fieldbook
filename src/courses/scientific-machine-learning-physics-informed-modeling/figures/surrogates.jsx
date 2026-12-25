@@ -72,7 +72,7 @@ const bell = (mean, sd) => at => Math.exp(-0.5 * ((at - mean) / sd) ** 2) / sd;
 function TwoSpreads() {
   const { mean, latentSd, observationSd } = midpointGp(0.055);
   const top = bell(mean, latentSd)(mean) * 1.12;
-  return <><FigurePlot x={24} y={14} w={352} h={150} xDomain={[0.53, 0.62]} yDomain={[0, top]} xTicks={[0.54, 0.56, 0.58, 0.6]} xLabel="Middle excess (K)">{(px, py) => <><Curve points={samples(bell(mean, latentSd), 0.53, 0.62, 120)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={3} /><Curve points={samples(bell(mean, observationSd), 0.53, 0.62, 120)} px={px} py={py} tone={tone.reading} width={3} /><Mark x={px(0.5855)} y={py(top * 0.72)} anchor="start" color={tone.learned}>temperature</Mark><Mark x={px(0.5855)} y={py(top * 0.72) + 18} anchor="start" color={tone.learned}>± 0.009 K</Mark><Mark x={px(0.596)} y={py(top * 0.3)} anchor="start" color={tone.reading}>new reading</Mark><Mark x={px(0.596)} y={py(top * 0.3) + 18} anchor="start" color={tone.reading}>± 0.013 K</Mark></>}</FigurePlot></>;
+  return <><FigurePlot x={24} y={14} w={352} h={150} xDomain={[0.53, 0.62]} yDomain={[0, top]} xTicks={[0.54, 0.56, 0.58, 0.6]} xLabel="Middle excess (K)">{(px, py) => <><Curve points={samples(bell(mean, latentSd), 0.53, 0.62, 120)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={3} /><Curve points={samples(bell(mean, observationSd), 0.53, 0.62, 120)} px={px} py={py} tone={tone.reading} width={3} /><Mark x={px(0.5855)} y={py(top * 0.72)} anchor="start" color={tone.learned}>temperature</Mark><Mark x={px(0.5855)} y={py(top * 0.72) + 18} anchor="start" color={tone.learned}>spread 0.009 K</Mark><Mark x={px(0.596)} y={py(top * 0.3)} anchor="start" color={tone.reading}>new reading</Mark><Mark x={px(0.596)} y={py(top * 0.3) + 18} anchor="start" color={tone.reading}>spread 0.013 K</Mark></>}</FigurePlot></>;
 }
 
 function HiddenShape() {
@@ -95,11 +95,13 @@ function TwoInterfaces() {
 
 const { readings, snapshots } = trainCooling('readings', 0.03);
 function TrainingStages() {
-  return <>{[0, 8, 60].map((index, k) => { const { pass, weights, loss } = snapshots[index]; const x = 30 + k * 126; return <g key={index}><Mark x={x + 52} y={20}>{`pass ${pass.toLocaleString('en-GB')}`}</Mark><FigurePlot x={x} y={34} w={106} h={128} xDomain={[0, 1]} yDomain={[-1.2, 1.15]} xTicks={[[0, '0'], [1, '1 s']]} yTicks={k ? [[0, ''], [1, '']] : [0, 1]}>{(px, py) => <><Curve points={samples(time => network(weights, time).value, 0, 1, 50)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={2.8} /><Dots points={readings.map(([a, b]) => [px(a), py(b)])} color={tone.reading} r={5} />{readings.map(([a, b]) => <Line key={a} d={`M${px(a)} ${py(b)}V${py(network(weights, a).value)}`} color={tone.fault} width={2.4} />)}</>}</FigurePlot><Mark x={x + 52} y={204}>loss</Mark><Mark x={x + 52} y={222} mono>{loss < 1e-6 ? 'below 10⁻⁶' : loss.toFixed(loss < 1e-4 ? 6 : loss < 0.01 ? 5 : 3)}</Mark></g>; })}</>;
+  return <>{[0, 8, 60].map((index, k) => { const { pass, weights, loss } = snapshots[index]; const x = 30 + k * 126; return <g key={index}><Mark x={x + 52} y={20}>{`pass ${pass.toLocaleString('en-GB')}`}</Mark><FigurePlot x={x} y={34} w={106} h={128} xDomain={[0, 1]} yDomain={[-1.2, 1.15]} xTicks={[[0, '0'], [1, '1']]} yTicks={k ? [[0, ''], [1, '']] : [0, 1]}>{(px, py) => <><Curve points={samples(time => network(weights, time).value, 0, 1, 50)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={2.8} /><Dots points={readings.map(([a, b]) => [px(a), py(b)])} color={tone.reading} r={5} />{readings.map(([a, b]) => <Line key={a} d={`M${px(a)} ${py(b)}V${py(network(weights, a).value)}`} color={tone.fault} width={2.4} />)}</>}</FigurePlot>{k === 1 && <Mark x={x + 53} y={200}>Time (s)</Mark>}<Mark x={x + 52} y={226}>loss</Mark><Mark x={x + 52} y={244} mono>{loss < 1e-6 ? 'below 10⁻⁶' : loss.toFixed(loss < 1e-4 ? 6 : loss < 0.01 ? 5 : 3)}</Mark></g>; })}</>;
 }
 
 function WhereLabelsAre() {
-  return <FigurePlot x={52} y={26} w={250} h={186} xDomain={[-0.04, 1.04]} yDomain={[0, 1.42]} xTicks={[[0, '0 m'], [0.5, '0.5 m'], [1, '1 m']]} yTicks={[0, 0.5, 1]} yLabel="Time (s)">{(px, py) => <><Dots points={[0.1, 0.3, 0.65, 0.85].map(time => [px(0.5), py(time)])} color={tone.reading} r={6} />{[0, 1].map(x => <rect key={x} x={px(x) - 6} y={py(0.5) - 6} width="12" height="12" fill={tone.start} stroke={c.plot} />)}<Line d={`M${px(0.05)} ${py(0.5)}H${px(0.95)}`} color={tone.exact} dash="2 5" width={3.4} /><Line d={`M${px(0)} ${py(1.3)}H${px(1)}`} color={tone.fault} dash="2 5" width={3.4} /><Mark x={312} y={py(0.75)} anchor="start">reading</Mark><Guide d={`M${px(0.5) + 8} ${py(0.68)}L308 ${py(0.76)}`} /><Mark x={312} y={py(0.5) + 5} anchor="start" color={tone.exact}>test, 0.5 s</Mark><Mark x={312} y={py(0.28)} anchor="start" color={tone.start}>end taught</Mark><Guide d={`M${px(1) + 2} ${py(0.44)}L322 ${py(0.36)}`} color={tone.start} /><Mark x={312} y={py(1.3) + 5} anchor="start" color={tone.fault}>test, 1.3 s</Mark></>}</FigurePlot>;
+  const places = [0.1, 0.3, 0.5, 0.7, 0.9];
+  const endTimes = Array.from({ length: 11 }, (_, k) => k / 10);
+  return <FigurePlot x={52} y={34} w={250} h={196} xDomain={[-0.04, 1.04]} yDomain={[-0.05, 1.42]} xTicks={[[0, '0 m'], [0.5, '0.5 m'], [1, '1 m']]} yTicks={[0, 0.5, 1]} yLabel="Time (s)">{(px, py) => <><Line d={`M${px(0)} ${py(0)}H${px(1)}`} color={tone.start} width={5} />{[0, 1].flatMap(x => endTimes.map(time => <rect key={`${x}-${time}`} x={px(x) - 4} y={py(time) - 4} width="8" height="8" fill={tone.start} stroke={c.plot} />))}<Dots points={[0.1, 0.3, 0.65, 0.85].flatMap(time => places.map(x => [px(x), py(time)]))} color={tone.reading} r={5} /><Line d={`M${px(0.04)} ${py(0.5)}H${px(0.96)}`} color={tone.exact} dash="2 5" width={3.4} /><Line d={`M${px(0)} ${py(1.3)}H${px(1)}`} color={tone.fault} dash="2 5" width={3.4} /><Mark x={312} y={py(1.3) + 5} anchor="start" color={tone.fault}>test, 1.3 s</Mark><Mark x={312} y={py(1) + 5} anchor="start" color={tone.start}>ends taught</Mark><Mark x={312} y={py(0.72) + 5} anchor="start">readings</Mark><Guide d={`M${px(0.9) + 7} ${py(0.65)}L308 ${py(0.71)}`} /><Mark x={312} y={py(0.5) + 5} anchor="start" color={tone.exact}>test, 0.5 s</Mark><Mark x={312} y={py(0) + 5} anchor="start" color={tone.start}>start taught</Mark></>}</FigurePlot>;
 }
 
 export default {
@@ -115,6 +117,6 @@ export default {
   'two-spreads': [212, TwoSpreads],
   'hidden-shape': [228, HiddenShape],
   'neural-surrogates': [250, TwoInterfaces],
-  'training-stages': [232, TrainingStages],
-  'where-labels-are': [240, WhereLabelsAre],
+  'training-stages': [254, TrainingStages],
+  'where-labels-are': [266, WhereLabelsAre],
 };

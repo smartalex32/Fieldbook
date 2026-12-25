@@ -32,7 +32,8 @@ function TheRoof() {
 }
 
 function PipeAndWorkers() {
-  return <><Mark x={100} y={20}>starved for data</Mark><Mark x={300} y={20}>busy all the time</Mark>{[[100, 8, 2, tone.fault], [300, 30, 6, tone.made]].map(([x, pipe, busy, color]) => <g key={x}><Store x={x - 60} y={126} w={120} h={32}>memory</Store><rect x={x - pipe / 2} y="84" width={pipe} height="42" fill={tone.store} fillOpacity=".4" stroke={tone.store} strokeWidth="1.8" />{Array.from({ length: 6 }, (_, k) => <rect key={k} x={x - 62 + k * 21} y="44" width="18" height="34" rx="3" fill={k < busy ? color : c.plot} fillOpacity={k < busy ? 0.45 : 1} stroke={k < busy ? color : tone.wait} strokeWidth="1.8" strokeDasharray={k < busy ? undefined : '3 3'} />)}</g>)}<Mark x={100} y={178}>little work for each byte</Mark><Mark x={300} y={178}>much work for each byte</Mark><Note x={200} y={200}>Top row: arithmetic units. Dashed: idle.</Note></>;
+  const panels = [[100, 2, 6, tone.fault], [300, 6, 1, tone.made]];
+  return <><Mark x={100} y={20}>starved for data</Mark><Mark x={300} y={20}>busy all the time</Mark>{panels.map(([x, busy, bytes, color]) => <g key={x}><Store x={x - 60} y={124} w={120} h={32}>memory</Store><rect x={x - 9} y="82" width="18" height="42" fill={tone.store} fillOpacity=".4" stroke={tone.store} strokeWidth="1.8" />{Array.from({ length: 6 }, (_, k) => <rect key={k} x={x - 62 + k * 21} y="42" width="18" height="34" rx="3" fill={k < busy ? color : c.plot} fillOpacity={k < busy ? 0.45 : 1} stroke={k < busy ? color : tone.wait} strokeWidth="1.8" strokeDasharray={k < busy ? undefined : '3 3'} />)}<Mark x={x} y={182}>bytes for one operation</Mark>{Array.from({ length: bytes }, (_, k) => <rect key={k} x={x - bytes * 9 + k * 18 + 1} y="192" width="16" height="16" fill={tone.store} fillOpacity=".4" stroke={tone.store} strokeWidth="1.8" />)}</g>)}<Mark x={200} y={108}>same speed</Mark><Note x={200} y={232}>Top row: arithmetic units. Dashed: idle.</Note></>;
 }
 
 function MapOrHistory() {
@@ -66,7 +67,7 @@ function FourTimesSmaller() {
 
 const [right, wrong] = [waveError(64), waveError(64, 'halo')];
 function SmoothButWrong() {
-  const panel = (x, title, { field, target }, color) => { const at = (k, value) => [x + k * 2.52, 92 - value * 46]; return <g><Mark x={x + 80} y={20}>{title}</Mark><Line d={`M${x - 6} 92h172`} width={1.3} /><path d={'M' + target.map((value, k) => at(k, value).join(' ')).join('L')} fill="none" stroke={tone.truth} strokeWidth="2.6" /><Dots points={field.map((value, k) => at(k, value)).filter((_, k) => k % 3 === 0)} color={color} r={3} /></g>; };
+  const panel = (x, title, { field, target }, color) => { const at = (k, value) => [x + k * 2.52, 92 - value * 46]; return <g><Mark x={x + 80} y={20}>{title}</Mark><Line d={`M${x - 6} 92h172`} width={1.3} /><path d={'M' + target.map((value, k) => at(k, value).join(' ')).join('L')} fill="none" stroke={tone.truth} strokeWidth="2.6" /><Dots points={field.map((value, k) => at(k, value)).filter((_, k) => k % 3 === 1)} color={color} r={3} /><Guide d={`M${x + 31.5 * 2.52} 34V146`} color={c.ink} /><Mark x={x + 31.5 * 2.52 + 7} y={46} anchor="start">cut</Mark></g>; };
   return <>{panel(20, 'fresh neighbour value', right, tone.made)}{panel(218, 'one stale neighbour', wrong, tone.fault)}<Mark x={298} y={162} color={tone.fault}>bends near the cut</Mark><Mark x={100} y={162} color={tone.made}>follows the exact curve</Mark><Note x={200} y={184}>Line: exact. Dots: every third of 64 cells, at 0.25 s.</Note></>;
 }
 
@@ -82,7 +83,7 @@ export default {
   'what-is-left': [168, WhatIsLeft],
   'traffic-for-one-element': [186, TrafficForOneElement],
   'the-roof': [252, TheRoof],
-  'pipe-and-workers': [208, PipeAndWorkers],
+  'pipe-and-workers': [240, PipeAndWorkers],
   'hpc-parallel-io-formats': [238, MapOrHistory],
   'one-cell-wanted': [210, OneCellWanted],
   'two-writers-one-chunk': [178, TwoWritersOneChunk],

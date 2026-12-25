@@ -72,7 +72,7 @@ export function ChunkLab() {
     </StagePair>
     <Key><Legend items={[['chunk that must be read', tone.read, 'square'], ['unpacked', tone.wait, 'square'], ['wanted', tone.made, 'square']]} /></Key>
     <ControlGroup title="Chunk shape and question"><Slider name="Frames in a chunk" min={0} max={6} value={timeIndex} onChange={setTime} format={index => `${lengths[index]}`} /><Slider name="Cells along a chunk side" min={0} max={4} value={spaceIndex} onChange={setSpace} format={index => `${extents[index]}`} /><Segmented label="Read" value={query} onChange={setQuery} options={[['point', 'One place, all times'], ['map', 'One whole map']]} /></ControlGroup>
-    <Metrics items={[['Chunks read', `${cost.chunks}`], ['Unpacked for each byte wanted', plainBytes(cost.amplification)], [query === 'map' ? 'The same for one place' : 'The same for one map', plainBytes(other.amplification)], ['Chunks in the archive', cost.stored.toLocaleString('en-GB')]]} />
+    <Metrics items={[['Chunks read', `${cost.chunks}`], [query === 'map' ? 'Chunks read for one place' : 'Chunks read for one map', `${other.chunks}`], ['Unpacked for each byte wanted', plainBytes(cost.amplification)], [query === 'map' ? 'The same for one place' : 'The same for one map', plainBytes(other.amplification)], ['Chunks in the archive', cost.stored.toLocaleString('en-GB')]]} />
   </Lab>;
 }
 
@@ -87,7 +87,7 @@ export function JobLab() {
     <PlotStage formula="One node of the job" status={status} tone={!job.fits || job.busiest > 1 ? 'warning' : 'primary'}><Drawing height={250} maxWidth={620} label={job.fits ? `Threads on the eight cores: ${job.load.join(', ')}.` : `${tasks} tasks with ${cpus} CPUs each need ${tasks * cpus} cores, and the node has 8.`}>{width => { const w = Math.min(64, (width - 24) / 8); const x0 = (width - 8 * w) / 2; return <>{job.load.map((count, core) => { const owned = job.fits && core < tasks * cpus; const owner = Math.floor(core / cpus); return <g key={core}><rect x={x0 + core * w + 2} y="156" width={w - 4} height="34" rx="4" fill={owned ? teamTone[owner % 8] : c.plot} fillOpacity={owned ? 0.25 : 1} stroke={owned ? teamTone[owner % 8] : tone.frame} strokeWidth="2" strokeDasharray={owned ? undefined : '4 3'} /><Mark x={x0 + (core + 0.5) * w} y={178} mono>{core}</Mark>{job.fits && Array.from({ length: Math.min(count, 8) }, (_, k) => <circle key={k} cx={x0 + (core + 0.5) * w} cy={144 - k * 16} r="6.5" fill={k ? tone.fault : tone.made} fillOpacity=".5" stroke={k ? tone.fault : tone.made} strokeWidth="1.8" />)}</g>; })}{!job.fits && <Mark x={width / 2} y={100} color={tone.fault}>{`asks for ${tasks * cpus} cores, has 8`}</Mark>}{job.fits && Array.from({ length: tasks }, (_, task) => cpus * w > 46 && <Mark key={task} x={x0 + (task + 0.5) * cpus * w} y={210} color={teamTone[task]}>{`rank ${task}`}</Mark>)}<Mark x={width / 2} y={236} color={c.muted}>Boxes: cores. Circles: threads.</Mark></>; }}</Drawing></PlotStage>
     <Key><Legend items={[['thread', tone.made, 'dot'], ['has to take turns', tone.fault, 'dot']]} /></Key>
     <ControlGroup title="Job script"><Slider name="Nodes" min={1} max={8} value={nodes} onChange={setNodes} /><Slider name="Tasks per node" min={1} max={8} value={tasks} onChange={setTasks} /><Slider name="CPUs per task" min={1} max={8} value={cpus} onChange={setCpus} /><Slider name="OpenMP threads" min={1} max={8} value={threads} onChange={setThreads} /></ControlGroup>
-    <Metrics items={[['MPI ranks in the job', `${job.ranks}`], ['Threads in the job', `${job.workers}`], ['Cores in the job', `${nodes * 8}`], ['Most threads on one core', job.fits ? `${job.busiest}` : 'job cannot start']]} />
+    <Metrics items={[['MPI ranks in the job', `${job.ranks}`], ['Threads in the job', `${job.workers}`], ['Cores requested', `${nodes * tasks * cpus}`], ['Cores on these nodes', `${nodes * 8}`], ['Most threads on one core', job.fits ? `${job.busiest}` : 'job cannot start']]} />
   </Lab>;
 }
 
@@ -100,6 +100,7 @@ export function RefineLab() {
   const now = runs[gridIndex];
   const order = gridIndex ? Math.log2(runs[gridIndex - 1].error / now.error) : null;
   const last = Math.log2(runs[2].error / runs[3].error);
+  const change = gridIndex ? runs[gridIndex - 1].error / now.error : null;
   const verdict = last > 1.8 ? 'second order, as designed' : last > 0.7 ? 'only first order' : 'error does not shrink';
   return <Lab caption="Every point is a real run of a small solver, compared with the exact travelling wave at 0.25 s. One picture on one grid can look fine. The slope over several grids shows whether the program solves the right equation.">
     <StagePair>
@@ -108,6 +109,6 @@ export function RefineLab() {
     </StagePair>
     <Key><Legend items={[['exact wave', tone.truth], ['computed', fault === 'none' ? tone.made : tone.fault, 'dot'], ['four times smaller each time, dashed', tone.truth, 'dashed']]} /></Key>
     <ControlGroup title="Program and grid"><Select name="Version of the program" value={fault} onChange={setFault} options={Object.entries(faults)} /><Slider name="Grid" min={0} max={3} value={gridIndex} onChange={setGrid} format={index => `${grids[index]} cells`} /></ControlGroup>
-    <Metrics items={[['Error on this grid', show(now.error, 5, 'K')], ['Compared with half as many cells', order === null ? 'no coarser grid' : `${show(runs[gridIndex - 1].error / now.error, 2)} times smaller`], ['Observed order here', order === null ? 'needs two grids' : show(order, 2)]]} />
+    <Metrics items={[['Error on this grid', show(now.error, 5, 'K')], ['Compared with half as many cells', order === null ? 'no coarser grid' : change < 1 ? `${show(1 / change, 2)} times larger` : `${show(change, 2)} times smaller`], ['Observed order here', order === null ? 'needs two grids' : show(order, 2)]]} />
   </Lab>;
 }

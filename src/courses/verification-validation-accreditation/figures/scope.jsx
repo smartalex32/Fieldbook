@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, Block, c, Cross, Curve, Dots, FigurePlot, Guide, Line, Mark, Note, samples, show, Span, Tick } from '../../../components/lab/ModelParts.jsx';
+import { Arrow, c, Cross, Curve, Dots, FigurePlot, Guide, Line, Mark, Note, samples, show, Span, Tick } from '../../../components/lab/ModelParts.jsx';
 import { cooling, eulerPath, twoZoneCooling } from '../labs/models.js';
 import { Band, Probe, Rig, Sheet, tone } from './parts.jsx';
 
@@ -44,7 +44,7 @@ function ThreeQuestions() {
 function RigBoundary() {
   return <><rect x="60" y="36" width="230" height="146" rx="6" fill="none" stroke={tone.model} strokeWidth="2" strokeDasharray="7 5" /><Mark x={64} y={26} anchor="start" color={tone.model}>model boundary</Mark>
     <Rig x={92} y={164} w={166} h={110} opening={0.3}><Probe x={176} y={104} top={50} /><Probe x={242} y={148} top={16} /></Rig><Mark x={186} y={102} anchor="start" color={tone.bench}>centre</Mark><Mark x={228} y={142} anchor="end" color={tone.bench}>corner</Mark>
-    <Arrow x1={274} y1={109} x2={326} y2={109} color={c.muted} width={2.6} /><Mark x={332} y={106} anchor="start">air out</Mark><Arrow x1={176} y1={54} x2={176} y2={16} color={c.warning} width={2.2} /><Mark x={188} y={26} anchor="start">heat out through walls</Mark>
+    <Arrow x1={274} y1={109} x2={326} y2={109} color={c.muted} width={2.6} /><Mark x={332} y={106} anchor="start">air out</Mark><Arrow x1={214} y1={54} x2={214} y2={16} color={c.warning} width={2.2} /><Mark x={226} y={26} anchor="start">heat out through walls</Mark>
     <Arrow x1={22} y1={109} x2={76} y2={109} color={c.muted} width={2.6} /><Mark x={28} y={98}>air in</Mark><Line d="M12 183H388" /><Note x={200} y={204}>The heater is off for the whole cooldown</Note></>;
 }
 

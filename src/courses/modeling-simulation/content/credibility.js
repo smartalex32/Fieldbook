@@ -10,7 +10,7 @@ export const verificationAndValidation = {
   prerequisites: ['discrete-events', 'step-size', 'sensitivity-and-robustness'],
   conceptFigures: { 'Verify the implementation and calculation': 'check-the-trace', 'Validate for the intended use': 'compare-with-readings', 'State the domain your evidence covers': 'evidence-domain' },
   lab: 'outlet-check',
-  labPrompt: 'Raise the loss coefficient k until the worst gap in the tuning run is as small as you can make it. Check that it passes the 8 m³ limit. Then read the fresh run and decide whether the tuned model is good enough.',
+  labPrompt: 'Raise the loss coefficient k until the worst gap in the tuning run is as small as you can make it. Check that it passes the 8 m³ limit. Leave k alone, open the fresh run and decide whether the tuned model is good enough.',
   labModelNote: 'The 8 m³ limit is an example of a tolerance chosen before looking at the results.',
   intuition: 'The tank code can match an exact decay curve and still mispredict the physical tank. The calculation might implement the assumed outlet law faithfully even when that law represents the real outlet poorly.',
   concepts: [

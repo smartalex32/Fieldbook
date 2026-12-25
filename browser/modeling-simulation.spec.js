@@ -9,7 +9,7 @@ checkCoursePictures(course);
 
 test('labs reach the results named in their prompts', async ({ page }) => {
   test.slow();
-  let { lab, reads, set, choose } = await openLab(page, course, 'conceptual-models');
+  let { lab, reads, set, tick, choose } = await openLab(page, course, 'conceptual-models');
   await set('Clock', 0);
   await expect(lab.getByText('3 in line')).toHaveCount(2);
   await set('Clock', 60);
@@ -45,6 +45,11 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await reads('Longest wait', '80 s');
   await choose('Two bays');
   await reads('Longest wait', '0 s');
+  await choose('One bay');
+  for (const [chance, wait] of [[50, '80 s'], [75, '220 s']]) {
+    await set('Chance of long service', chance);
+    await reads('Longest wait', wait);
+  }
 
   ({ reads, set } = await openLab(page, course, 'replication-and-uncertainty'));
   await reads('Paired reduction', '25.0 pp');
@@ -62,9 +67,11 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await set('Chance of long service', 50);
   await reads('One bay over 60 s', '243/256 (94.9%)');
 
-  ({ lab, reads, set } = await openLab(page, course, 'verification-and-validation'));
+  ({ reads, set, tick } = await openLab(page, course, 'verification-and-validation'));
   await set('Loss coefficient k', 0.014);
   await reads('Worst gap, tuning run', '7.0 m³');
+  await reads('Worst gap, fresh run', 'not opened');
+  await tick('Open the fresh run');
   await reads('Worst gap, fresh run', '9.2 m³');
   await reads('Both within 8 m³', 'no');
 });

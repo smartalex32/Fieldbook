@@ -82,7 +82,7 @@ const lessonItems = [
     'A stronger exact hash comparison of synthetic traces',
     'A comparison with relevant observations and uncertainty',
     'A comparison of the same scenario on more workers',
-  ], 1, 'Analytical agreement verifies the implementation for the fixture. Validation compares model adequacy with evidence from the intended domain.'),
+  ], 1, 'Analytical agreement verifies the implementation for the test case. Validation compares model adequacy with evidence from the intended domain.'),
 ];
 
 export const lessonChecks = Object.fromEntries(lessonItems.map(question => [
@@ -148,7 +148,7 @@ export const capstone = {
   task: `A municipal team wants to run an offline stormwater study and show its status on a field dashboard. A separate operator-in-the-loop transport rehearsal consumes simulated road closure status. Deliver a short decision record and a reproducible co-simulation evidence package.
 
 1. Assign the models, publishers, consumers and authoritative writers. Compare Distributed Interactive Simulation (DIS), High Level Architecture (HLA), HELICS and conventional messaging, then choose an approach for each path and justify the clock boundary.
-2. Run the two-tank fixture twice at 1 s and compare the CSV traces. Compare with 0.5 s and 4 s, and include 8 s as a negative case. Report the first invalid depth, conservation drift and largest sampled gap error.
+2. Run the two-tank example twice at 1 s and compare the CSV traces. Compare with 0.5 s and 4 s, and include 8 s as a negative case. Report the first invalid depth, conservation drift and largest sampled gap error.
 3. Use **0.15 m maximum gap error** and **zero negative depths** as fictional teaching acceptance criteria. Select a passing step and name the evidence needed to apply a real basin threshold.
 4. Introduce a deterministic late input or loss case using the synchronisation or latency lab. Record what arrived, when it could be applied or displayed, and how you recovered or labelled the run.
 5. Document initial exchange, granted or applied timestamps, stop and drain conditions, versions, coordinate or datum metadata and reproducibility policy. Design a scaling experiment that preserves the accuracy checks.`,
@@ -168,9 +168,9 @@ export const capstone = {
     ], 0, 'An operational observer consumes the progress record. Its wall-time or retained delivery state cannot define grants for the experiment.'),
     item('independent-oracles', 'synthetic-co-simulation', 'At 8 s the two-tank trace contains a negative depth but preserves volume. Which check catches the failure directly?', [
       'Total volume conservation',
-      'A non-negative depth invariant',
+      'A check that no depth is below zero',
       'Exact repetition of the CSV outputs',
-    ], 1, 'Conservation and replay can pass even for an invalid trajectory. The non-negative depth invariant addresses the failure directly.'),
+    ], 1, 'Conservation and replay can pass even for an invalid trajectory. The check that no depth is below zero addresses the failure directly.'),
     item('stop-evidence', 'lifecycle-and-replay', 'At the final grant a required recorder is missing results. Which completion status is supported before recovery?', [
       'Complete, because the grant ended simulated computation',
       'Complete, because the recorded initial state was valid',
@@ -180,7 +180,7 @@ export const capstone = {
       'Verified numerical behaviour and relevant basin validation data',
       'Identical synthetic trace hashes and a faster scheduler',
       'A conservative time manager and error-free message parsing',
-    ], 0, 'Numerical verification and relevant physical validation support different parts of the decision. The synthetic fixture supplies only the former.'),
+    ], 0, 'Numerical verification and relevant physical validation support different parts of the decision. The synthetic test case supplies only the former.'),
   ],
 };
 

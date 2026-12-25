@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, Block, c, Cells, Column, Curve, Dots, FigurePlot, Guide, Line, Mark, Note, show } from '../../../components/lab/ModelParts.jsx';
+import { Arrow, Block, c, Cells, Curve, Dots, FigurePlot, Guide, Line, Mark, Note, show } from '../../../components/lab/ModelParts.jsx';
 import { compareIntake, createStream, drawWaves, intakeExperiment } from '../labs/models.js';
 import { Bay, tone, Truck } from './parts.jsx';
 
@@ -28,7 +28,7 @@ function DrawsToDurations() {
 
 const strip = seed => { const draw = createStream(seed); return Array.from({ length: 8 }, draw); };
 function SeedReplay() {
-  return <>{[[2026, 'first run'], [2026, 'same seed again'], [2027, 'different seed']].map(([seed, text], row) => { const y = 34 + 62 * row; return <g key={text}>
+  return <>{[[2026, 'first run'], [2026, 'same seed again'], [90210, 'different seed']].map(([seed, text], row) => { const y = 34 + 62 * row; return <g key={text}>
     <Mark x={12} y={y} anchor="start" color={tone.input}>{`seed ${seed}`}</Mark><Note x={388} y={y} anchor="end">{text}</Note>
     {strip(seed).map((value, k) => <g key={k}><rect x={12 + 47.4 * k} y={y + 8} width="43" height="26" rx="3" fill={value < 0.25 ? tone.input : c.plot} fillOpacity={value < 0.25 ? 0.35 : 1} stroke={value < 0.25 ? tone.input : c.axis} strokeWidth="1.6" /><Mark x={33.5 + 47.4 * k} y={y + 26} mono>{value.toFixed(2).slice(1)}</Mark></g>)}</g>; })}</>;
 }
@@ -51,6 +51,7 @@ function PairedWaves() {
 }
 
 // Three hundred separate studies of each size, each from its own stretch of one long stream of waves.
+// Bars are 1/32 wide and centred on multiples of 1/32, the only results that 32 pairs can give.
 const studies = (() => {
   const { runningReduction } = compareIntake({ ...intakeExperiment, seed: 77, replications: 300 * 128 });
   const totals = runningReduction.map((value, index) => value * (index + 1));
@@ -58,9 +59,9 @@ const studies = (() => {
 })();
 export const studySpread = studies.map(values => { const mean = values.reduce((a, b) => a + b, 0) / values.length; return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1)); });
 function SpreadOfEstimates() {
-  return <>{studies.map((values, row) => { const bins = Array(20).fill(0); values.forEach(value => { bins[Math.min(19, Math.floor(value * 25 + 0.001))] += 1; }); const y = 34 + 112 * row; return <g key={row}>
+  return <>{studies.map((values, row) => { const bins = Array(26).fill(0); values.forEach(value => { bins[Math.floor((Math.round(value * 128) + 2) / 4)] += 1; }); const y = 34 + 112 * row; return <g key={row}>
     <Mark x={12} y={y - 12} anchor="start">{`${[32, 128][row]} wave pairs in each study`}</Mark><Mark x={388} y={y - 12} anchor="end" color={tone.estimate}>{`spread ${show(100 * studySpread[row], 1)} points`}</Mark>
-    {bins.map((count, k) => count > 0 && <rect key={k} x={40 + 17 * k} y={y + 74 - count * 0.62} width="15" height={count * 0.62} fill={tone.estimate} fillOpacity=".45" stroke={tone.estimate} strokeWidth="1.2" />)}<Line d={`M36 ${y + 74}H384`} width={1.4} /></g>; })}
+    {bins.map((count, k) => count > 0 && <rect key={k} x={40 + 13.28 * (k - 0.5) + 0.8} y={y + 74 - count * 0.62} width="11.7" height={count * 0.62} fill={tone.estimate} fillOpacity=".45" stroke={tone.estimate} strokeWidth="1.2" />)}<Line d={`M36 ${y + 74}H384`} width={1.4} /></g>; })}
     {[0, 20, 40, 60, 80].map(value => <Mark key={value} x={40 + 4.25 * value} y={240} color={c.muted} mono>{value}</Mark>)}<Note x={200} y={260}>Estimated reduction (percentage points)</Note></>;
 }
 

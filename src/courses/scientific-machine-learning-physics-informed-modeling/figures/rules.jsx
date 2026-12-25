@@ -44,8 +44,8 @@ function LossScales() {
 }
 
 function TrialShapes() {
-  const shape = (x, title, of, times) => <g><Mark x={x + 50} y={20}>{title}</Mark><FigurePlot x={x} y={32} w={100} h={76} xDomain={[0, 1]} yDomain={[-1.1, 1.1]} xTicks={[[0, '0'], [1, '1 m']]} yTicks={[[0, '']]}>{(px, py) => <Curve points={samples(of, 0, 1)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={3} />}</FigurePlot><Mark x={x + 50} y={156}>{times}</Mark></g>;
-  return <>{shape(20, 'hump', x => Math.sin(Math.PI * x), 'amount 1')}{shape(150, 'flat', () => 1, 'amount 2')}{shape(280, 'slope', x => 2 * x - 1, 'amount 3')}<Mark x={200} y={186}>Each amount may change with time</Mark><Mark x={200} y={204}>as a + b·t + c·t², so nine numbers are fitted</Mark></>;
+  const shape = (x, title, of, times) => <g><Mark x={x + 50} y={20}>{title}</Mark><FigurePlot x={x} y={32} w={100} h={76} xDomain={[0, 1]} yDomain={[-0.1, 1.15]} xTicks={[[0, '0'], [1, '1 m']]} yTicks={x < 40 ? [0, 1] : [[0, ''], [1, '']]}>{(px, py) => <Curve points={samples(of, 0, 1)} px={px} py={py} tone={tone.learned} dash={dash.learned} width={3} />}</FigurePlot><Mark x={x + 50} y={156}>{times}</Mark></g>;
+  return <>{shape(28, 'hump', x => Math.sin(Math.PI * x), 'amount 1')}{shape(153, 'flat', () => 1, 'amount 2')}{shape(278, 'slope', x => x, 'amount 3')}<Mark x={200} y={186}>Each amount may change with time</Mark><Mark x={200} y={204}>as a + b·t + c·t², so nine numbers are fitted</Mark></>;
 }
 
 const wild = x => 0.55 * Math.cos(7 * x) + 0.35;
@@ -118,7 +118,7 @@ function TwoOpinions() {
 function ForecastCycle() {
   const [gap, factor, share] = [0.5, Math.exp(-referenceAlpha * Math.PI ** 2 * 0.5), 0.6];
   const rows = [];
-  for (let k = 0, value = 0.7; k < 4; k++) { const forecast = k ? value * factor : value; const truth = factor ** k; const reading = truth + [0.05, -0.04, 0.03, -0.03][k]; value = forecast + share * (reading - forecast); rows.push({ time: k * gap, forecast, reading, value }); }
+  for (let k = 0, value = 0.7; k < 4; k++) { const forecast = k ? value * factor : value; const truth = factor ** k; const reading = truth + [0.05, -0.15, 0.15, -0.12][k]; value = forecast + share * (reading - forecast); rows.push({ time: k * gap, forecast, reading, value }); }
   return <FigurePlot x={48} y={34} w={328} h={166} xDomain={[-0.06, 1.7]} yDomain={[0, 1.15]} xTicks={[0, 0.5, 1, 1.5]} yTicks={[0, 0.5, 1]} xLabel="Time (s)" yLabel="Middle excess (K)">{(px, py) => <><Curve points={samples(cooling(0.1), 0, 1.7)} px={px} py={py} tone={tone.exact} width={2.4} />{rows.slice(0, 3).map(({ time, value }) => <Curve key={time} points={samples(t => value * cooling(0.1)(t - time), time, time + gap, 20)} px={px} py={py} tone={tone.solver} dash={dash.solver} width={2.8} />)}{rows.map(({ time, forecast, value }) => <Line key={time} d={`M${px(time)} ${py(forecast)}V${py(value)}`} color={tone.learned} width={6} />)}<Dots points={rows.map(({ time, reading }) => [px(time), py(reading)])} color={tone.reading} r={5} /><Mark x={px(0.12)} y={py(1.05)} anchor="start">reading pulls the forecast up</Mark><Mark x={px(0.6)} y={py(0.72)} anchor="start" color={tone.solver}>the model carries it forward</Mark></>}</FigurePlot>;
 }
 

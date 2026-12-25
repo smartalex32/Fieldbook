@@ -52,10 +52,10 @@ export const libraries = lesson({
   labModelNote: 'A 32 × 32 multiplication, traced read by read through a small cache with four numbers to a line that drops the least recently used line. A real library uses several cache levels at once.',
   examples: [['Batch two right-hand sides', 'Three nested loops in Python would be slow, because Python handles every number separately. NumPy’s `@` calls a library to multiply matrices, and `solve` calls LAPACK for both columns together.\n\nThe expected answers are written out separately, so the program can check both the product and the solution. Before you trust a timing, find out which library your NumPy uses.' + code('python', blas)]],
   questions: [
-    ['What is the ideal overwrite intensity of a binary64 768 × 768 DGEMM?', 'The operation count is about $2(768)^3$ FLOPs and the payload is $24(768)^2$ B. The ratio is $768/12=64$ FLOP/B. Reload and write-allocate traffic can lower the measured value.'],
-    ['A library call copies a strided operand before multiplying. How would you decide whether to prepack it?', 'Measure the copy and kernel separately and time the complete sequence. If many calls can share one packed input, compare total cost across that reuse count. Validate the output and budget the extra live storage.'],
+    ['What is the ideal overwrite intensity of a binary64 768 × 768 DGEMM?', 'The operation count is about $2(768)^3$ FLOPs and the payload is $24(768)^2$ B. The ratio is $768/12=64$ FLOP/B. Extra traffic, such as fetching a line twice or reading it before it is written, can lower the measured value.'],
+    ['A library call copies a strided operand before multiplying. How would you decide whether to make one tidy copy yourself beforehand?', 'Time the copy, the multiplication and the whole sequence. If many calls can use one tidy copy, compare the total time with and without it for that number of calls. Check that the answers agree, and that there is room in memory for the copy.'],
   ],
-  takeaways: 'Batch reuse when the mathematics permits it. State the byte boundary and identify the numerical library actually used.',
+  takeaways: 'Do several columns at once when the problem allows it. Say which bytes you counted and which library really ran.',
   sourceKeys: ['linear', 'blas', 'matmul', 'solve'],
   checks: [
     ['Which operation typically offers the most coefficient reuse on large dense inputs?', ['Vector dot product', 'One dense matrix–vector product', 'Blocked dense matrix–matrix product'], 2, 'Both matrix operands can be reused within tiles across several outputs. A single dot streams vectors and one matrix–vector multiply uses each matrix entry once.'],
@@ -79,14 +79,14 @@ export const architecture = lesson({
   figureAfter: 'Latency, throughput and hardware lanes',
   conceptFigures: {'Know which addresses travel together': ['together-or-apart', 'two-paths']},
   lab: 'lane-branches',
-  labPrompt: 'Move “Lanes that take path B” from 0 to 1. The group now needs 8 instructions instead of 4, even though only one lane is different. Then make path B longer and watch the other seven lanes wait.',
+  labPrompt: 'Set “Lanes that take path B” to 0, then to 1. The group now needs 8 instructions instead of 4, even though only one lane is different. Then make path B longer and watch the other seven lanes wait.',
   labModelNote: 'Path A is 4 instructions long. The lab assumes that the group runs the two paths one after the other. It leaves out ways that real hardware can shorten a branch.',
   examples: [['Sort four candidate kernels', '- **A chain of 100 dependent steps, with a branch in each.** Start with a CPU.\n- **A large grid update whose data stay on the device.** Test it on a GPU, and measure the memory speed.\n- **An irregular sparse product (SpMV).** Before you change the hardware, measure how scattered the reads are and what it costs to change the format.\n- **A large dense binary64 product.** Compare good libraries on both. Use the binary64 speed of each device, because the advertised speed may be for smaller numbers.']],
   questions: [
-    ['Half of a warp follows path A and half follows a different path B. Both paths require the same number of issue slots. What happens in the simplified model?', 'If instructions for the paths issue separately, half the lanes are active during each path, or about 50% useful lane activity for that branch region. This simple model leaves out the ways that real hardware can shorten a branch.'],
-    ['Why might a CPU beat a faster discrete accelerator for one tiny input?', 'Fixed launch and transfer costs can dominate total time. Benchmark several input sizes, plus a resident batched case if deployment permits it.'],
+    ['Half of a warp follows path A and half follows a different path B. Both paths need the same number of instructions. What happens in the simplified model?', 'The group runs path A and then path B, so half of the lanes work in each turn. About 50% of the lane time in the branch is useful. This simple model leaves out the ways that real hardware can shorten a branch.'],
+    ['Why might a CPU beat a faster discrete accelerator for one tiny input?', 'Starting the kernel and copying the data take time however small the input is, and here they can take most of it. Time several input sizes. If the real job allows it, also time many inputs together with the data kept on the device.'],
   ],
-  takeaways: 'Inspect dependencies, data residency, lane activity and precision before selecting a target.',
+  takeaways: 'Before you choose a chip, check which steps must wait for others, where the data live, how many lanes do useful work and how many digits you need.',
   sourceKeys: ['architecture', 'parallel', 'nvidia'],
   checks: [
     ['What change most directly improves coalescing for one memory access?', ['Adjacent lanes request adjacent elements', 'Each lane executes more unrelated arithmetic', 'Every lane uses a different control path'], 0, 'The transaction pattern depends on addresses issued together. More arithmetic or divergent branches do not make scattered addresses adjacent.'],
