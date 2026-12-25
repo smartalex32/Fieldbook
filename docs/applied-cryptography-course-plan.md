@@ -146,9 +146,40 @@ Review misconceptions: AES key length versus block width; IV uniqueness versus s
 
 Radar's introduction has three concepts and two questions, names radio waves and echoes, and steps along the send–reflect–receive path. The echo-ranging lesson has three concepts and two questions, defines a pulse and round-trip time, and compares 30 km with 80 km. Pulse echo has four concepts and three questions, distinguishes resolution, bins and accuracy, and varies width, separation and repetition to see merging and folding. I/Q has three concepts and three questions, covers complex baseband, aliasing and observation windows and uses a worked comparison of FFT padding and resolution.
 
+## Drawings and labs
+
+Every lesson opens with an everyday comparison, has two to six drawings beside the concept they explain, and one lab. Captions are in `content/diagrams.js`, drawings in `figures/` and calculations in `labs/models.js`, `labs/toy-models.js` and `labs/crypto-fixtures.js`. Drawings show calculated values: AES from FIPS 197 Appendix C.1, the ChaCha20 keystream from RFC 8439 §2.4.2, SHA-256, HMAC and scrypt results from Node, and toy numbers that are labelled as toy sizes. Tests recompute them.
+
+One colour has one meaning in every drawing: orange is readable or unchecked data, blue is protected data and the system’s own parts, violet is a key or secret, green is checked or recovered, red is refused, altered or lost, amber is a public input, rule or limit. `SecurityFigure.jsx` records this for all security courses.
+
+| Lesson | Lab | Opens with |
+| --- | --- | --- |
+| `protection-properties` | `acceptance-gate`: deliver new, repeated and changed readings through two checks | Number 13 waiting, number 12 stored, both checks on |
+| `modular-arithmetic` | `modular-arithmetic`: jumps around a dial and Euclid’s divisions | 7 modulo 26, exponent 5 |
+| `finite-fields-and-hardness` | `multiply-map`: which places a multiplication reaches | × 2 modulo 7 |
+| `classical-ciphers` | `caesar-shift`: a shift and its letter counts | SENSOR, shift 3 |
+| `randomness-and-entropy` | `guess-the-value`: a loaded source and a guesser | Largest share 50%, one guess |
+| `block-and-stream-ciphers` | `message-layout`: padded blocks beside a keystream | 17 bytes |
+| `modes-and-nonces` | `mode-patterns`: two toy pictures in ECB, CBC and CTR | ECB |
+| `hash-functions` | `hash-digest`: 256 real digest bits compared with abc | abc |
+| `message-authentication` | `tag-check`: real HMAC tags on three deliveries | Untouched message |
+| `authenticated-encryption` | `authenticated-message`: real AES-GCM with two headers | Matching header, already run |
+| `key-derivation` | `password-budget`: server memory filled by password checks | 10 logins, 64 MiB, 1,024 MiB |
+| `public-key-cryptography` | `toy-curve-walk`: steps on a 13-element curve | 5 steps |
+| `key-agreement` | `toy-key-agreement`: shared value, and a person in the middle | 6 and 15, no swap |
+| `digital-signatures` | `signature-decision`: real ECDSA, then the sequence rule | Untouched record, last number 6 |
+| `certificate-validation` | `certificate-checks`: path, name, dates and status | Approved certificate |
+| `tls-and-forward-secrecy` | `handshake-steps`: seven messages, keys held and what an observer sees | First message, right name |
+| `key-management` | `key-rotation`: backups and the destruction of an old key | Day 11, destruction on day 26 |
+| `envelope-and-boundaries` | `rewrap-cost`: bytes rewritten by each kind of new key | 1,000 objects of 5 MB, new wrapping key |
+| `implementation-assurance` | `counter-restore`: numbers used again after a restore | 7 used, snapshot after 4 |
+| `post-quantum-migration` | `migration-window`: years in which old records are exposed | 15 years secret, 4 to change, break in 2040 |
+
+The break year in the last lab is an assumption that the learner sets, not a forecast.
+
 ## Implementation verification
 
-The authored course has 20 lessons, eight contextual figures, six interactive labs, 20 lesson checks, six unit assessments and a capstone with four scored decisions. Course definition tests resolve routes in a local catalog containing the existing prerequisites, verify prerequisite order and check the lesson to lab and assessment references. The pure tests cover every bounded toy DH exponent pairing, modular arithmetic across the slider domains, the full shift range and synthetic certificate outcomes including time boundaries.
+The authored course has 20 lessons, 78 drawings, 20 interactive labs, 20 lesson checks, six unit assessments and a capstone with four scored decisions. Course definition tests resolve routes in a local catalog containing the existing prerequisites, verify prerequisite order and check the lesson to lab and assessment references. The pure tests cover every bounded toy DH exponent pairing, modular arithmetic across the slider domains, the full shift range and synthetic certificate outcomes including time boundaries.
 
 Web Crypto checks reproduce SHA-256 and the NIST AES-GCM known answer, and a matched header releases 5 bytes while a mismatched header releases zero. Independent Node HMAC and HKDF checks reproduce the cited RFC fixtures. The published signature program runs directly and confirms the expected valid, changed-payload and wrong-key verdicts. On the modular lab’s Dividend control, Left Arrow from the initial 7 changes the expected GCD from 1 to 2 and the inverse from 15 to None.
 

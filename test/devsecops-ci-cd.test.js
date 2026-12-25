@@ -35,12 +35,7 @@ test('the standalone course matches the plan and indexes prerequisites, referenc
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
   }
 
-  assert.deepEqual(Object.keys(diagrams), ids);
-  for (const { nodes, edges } of Object.values(diagrams)) {
-    for (const [from, to] of edges) {
-      assert.ok(nodes[from] && nodes[to] && from !== to);
-    }
-  }
+  for (const id of ids) assert.ok(Object.hasOwn(diagrams, id), id + ' has no main drawing');
   for (const unit of units) {
     assert.deepEqual(unit.assessment.questions.map(question => question.lessonId).sort(), unit.lessons.map(lesson => lesson.id).sort());
   }

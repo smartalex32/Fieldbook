@@ -25,8 +25,8 @@ async function assertViewport(page, width) {
 }
 
 async function assertValidationFieldFocus(page, lab) {
-  const count = lab.getByRole('spinbutton', { name: 'Number of samples' });
-  const size = lab.getByRole('spinbutton', { name: 'Measured size (bytes)' });
+  const count = lab.getByRole('slider', { name: 'Number of samples' });
+  const size = lab.getByRole('slider', { name: 'Measured size (bytes)' });
   await page.evaluate(() => document.fonts.ready);
   await count.evaluate(input => input.focus({ preventScroll: true }));
   await size.evaluate(input => {
