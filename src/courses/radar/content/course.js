@@ -17,35 +17,45 @@ const foundations = [
   {
     id: 'pulse-echo',
     title: 'Pulse radar & ranging',
-    summary: 'Measure distance from round-trip radio echo delay while keeping pulse width, bin spacing, accuracy, and unambiguous range distinct.',
+    summary: 'Turn an echo delay into a distance. Keep four ideas apart: how far, how finely sampled, how well separated and how far before pulses are confused.',
     outcome: 'Read a clocked echo, remove a known timing offset, and distinguish range, bin spacing and width-limited resolution.',
     minutes: 16,
     prerequisites: ['how-an-echo-measures-distance'],
     intuition: 'Return to the reflector in the 300 m echo example. The display now gives you a sample number instead of a time. Use the clock and the trigger reference to turn that number back into a distance.',
     figureAfter: 'Resolution, bin spacing, and accuracy',
     lab: 'pulse',
-    labPrompt: 'Use pulse width and scatterer separation to test when the two peaks merge. Then increase pulse repetition frequency at a fixed target range and look for range folding.',
+    labPrompt: 'Reduce Scatterer separation from 300 m until the two peaks merge, then shorten Pulse width to separate them again. Next raise Pulse repetition frequency to 1,300 Hz with Target range still at 120 km and see what range is reported.',
+    conceptFigures: {
+      'Round-trip time of flight': 'slant-triangle',
+      'From physical scene to reported marker': 'sample-clock',
+      'Pulse repetition and unambiguous range': 'folded-echo',
+    },
     concepts: [
       {
         title: 'Round-trip time of flight',
-        text: 'A monostatic pulsed radar radiates a short burst of electromagnetic energy and listens for echoes from objects in its path. Because the wave travels outbound to the reflector and back to the same antenna at the speed of light \\(c = 299{,}792{,}458\\,\\mathrm{m/s}\\) in free space, slant range is \\(R = \\frac{c \\tau}{2}\\), where \\(\\tau\\) is calibrated round-trip delay from transmit start to echo start. Omitting the factor of 2 doubles every distance estimate.' +
-          "\n\nSlant range follows the direct line from antenna to object. A target 3 km horizontally away and 4 km higher is 5 km away on that line. The range formula measures 5 km from the delay, and a separate elevation measurement or height assumption is needed to infer the 3 km ground distance.",
+        text: 'A pulsed radar sends a short burst of radio energy and listens for echoes. When one antenna, or two side by side, does both jobs, the radar is called monostatic. The wave travels out to the reflector and back to the same place.' +
+          '\n\nRadio waves travel at \\(c = 299{,}792{,}458\\,\\mathrm{m/s}\\) in free space, which is close to 300 metres per microsecond. The range is \\(R = \\frac{c \\tau}{2}\\), where \\(\\tau\\) is the round-trip delay from the start of the pulse to the start of the echo. Leaving out the factor of 2 doubles every distance.' +
+          '\n\nThis range is the slant range, the direct line from the antenna to the object. An aircraft 3 km away along the ground and 4 km higher is 5 km away on that line. The delay gives only the 5 km. You need a separate measurement of angle or height to find the 3 km.',
       },
       {
         title: 'From physical scene to reported marker',
-        text: 'The receiver turns the returning wave into a changing voltage. An analog-to-digital converter (ADC) records the voltage at evenly spaced instants. Each sample has a number, or index. Find the echo start on that sequence, subtract the trigger index, and multiply by the interval between samples to get an elapsed time. Calibration then subtracts any known delay inside the instrument. The corrected delay goes into the range equation before the processor puts a mark on the display.' +
-          "\n\nA fixed delay shifts all measured ranges. Random timing variation makes repeated measurements scatter. Compare with a known range to measure the first effect, and compare repeated readings to see the second.",
+        text: 'The receiver turns the returning wave into a changing voltage. An analog-to-digital converter (ADC) records the voltage at evenly spaced instants.' +
+          '\n\nEach sample has a number, called its index. Find the echo start on that sequence, subtract the index at which the pulse left, and multiply by the interval between samples to get an elapsed time. Calibration then subtracts any known delay inside the instrument. The corrected delay goes into the range equation before the processor puts a mark on the display.' +
+          '\n\nA fixed delay shifts all measured ranges. Random timing variation makes repeated measurements scatter. Compare with a known range to measure the first effect, and compare repeated readings to see the second.',
       },
       {
         title: 'Resolution, bin spacing, and accuracy',
-        text: 'Picture a broad bump drawn on squared paper. Finer squares give more places to put a mark along the bump. Whether two bumps can be seen separately also depends on how wide each one is. On a radar chart the squares are range bins, intervals of distance represented by the samples.' +
-          '\n\nAn unmodulated pulse of duration \\(\\tau_p\\) spans a physical two-way range cell of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\): two reflectors closer than \\(\\Delta R\\) merge into a single overlapping return. Range-bin spacing \\(\\frac{c}{2 f_{s}}\\) only sets how finely the ADC discretizes delay, whereas accuracy measures closeness to true distance including clock and cable-delay biases. Narrow bins do not guarantee meter-level accuracy.' +
-          "\n\nAs a concrete comparison, a 10 MHz sample clock gives 15 m bin spacing. A 1 μs rectangular pulse still has about 150 m width-limited resolution. Ten plotted bins across one return are plausible. A strong isolated return can be fitted to sub-bin precision even though two returns at that separation could not be distinguished.",
+        text: 'Picture a broad bump drawn on squared paper. Finer squares give more places to put a mark along the bump. Whether you can see two bumps separately depends on how wide each one is. On a radar chart the squares are range bins, the steps of distance between one sample and the next.' +
+          '\n\nResolution asks how far apart two reflectors must be to give two bumps. A plain pulse that lasts \\(\\tau_p\\) gives a resolution of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\). Two reflectors closer than \\(\\Delta R\\) merge into one return.' +
+          '\n\nBin spacing asks how finely the echo is recorded. With \\(f_s\\) samples each second, it is \\(\\frac{c}{2 f_{s}}\\). Accuracy asks how close the reported distance is to the true one. A delay in a cable can shift every reading, however small the bins are.' +
+          '\n\nA clock that takes 10 million samples each second (10 MHz) gives bins 15 m apart. A plain 1 μs pulse still has a resolution of about 150 m, so one return covers about ten bins. The position of one strong, isolated return can be estimated to less than a bin. Two returns that close together would still merge.',
       },
       {
         title: 'Pulse repetition and unambiguous range',
-        text: 'Launching pulses at a uniform pulse repetition frequency PRF (interval \\(\\mathrm{PRI} = \\frac{1}{\\mathrm{PRF}}\\)) sets a maximum conventional unambiguous range \\(R_{u} = \\frac{c \\cdot \\mathrm{PRI}}{2} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\). Echoes from reflectors beyond \\(R_{u}\\) arrive after the next pulse has transmitted, folding into an artificially short second-time-around range unless pulse tagging or multi-PRF logic resolves the ambiguity.' +
-          "\n\nImagine labeling every pulse on a timing diagram. A return 1.25 intervals after pulse A arrives 0.25 intervals after pulse B. With identical pulses, arrival time by itself cannot identify the label. The apparent range is one quarter of the unambiguous range, even though the actual reflector is farther away.",
+        text: 'A radar sends pulses again and again. The number sent each second is the pulse repetition frequency, or PRF. The time between them is the pulse repetition interval, or PRI, and \\(\\mathrm{PRI} = \\frac{1}{\\mathrm{PRF}}\\).' +
+          '\n\nAn echo that returns before the next pulse leaves can only belong to one pulse. The farthest range for which this works is the unambiguous range: \\(R_{u} = \\frac{c \\cdot \\mathrm{PRI}}{2} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).' +
+          '\n\nAn echo from beyond \\(R_u\\) arrives after the next pulse has left. The radar then measures the delay from the wrong pulse and reports a range that is too short. This is called range folding. Marking the pulses, or changing the PRF, can reveal the true range.' +
+          '\n\nImagine labelling the pulses on a timing chart. A return 1.25 intervals after pulse A arrives 0.25 intervals after pulse B. If the pulses are identical, the arrival time alone cannot tell you which one it belongs to. The apparent range is one quarter of the unambiguous range, although the reflector is farther away.',
       },
     ],
     examples: [
@@ -248,21 +258,32 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     lab: 'geometry',
     prerequisites: ['from-echo-to-display', 'pulse-echo'],
     intuition: 'A return from a point above the radar can have the same echo delay as a return on the ground. A map also needs to know how steeply the antenna was looking. Compare the line of sight with its shadow on the ground.',
+    figureAfter: 'Monostatic, bistatic, and passive geometries',
+    conceptFigures: {
+      'Logical functions versus physical boxes': 'radar-signal-chain',
+      'Slant range, ground range, and angular frames': 'slant-to-ground',
+    },
+    labPrompt: 'The reflector starts at 10 km, 030° and 12° elevation. Raise Elevation to 60° and compare ground distance with slant range. Return it to 12°, switch on Separate receiver and read how much longer the echo path is than the direct path.',
     concepts: [
       {
         title: 'Logical functions versus physical boxes',
-        text: 'Follow one return through the instrument. A clock sets the instant of transmission. The transmitter shapes a signal, increases its power and feeds it to the antenna. The receiver collects a faint return, shifts it to a frequency its electronics can handle, and records a sequence of numbers. A processor estimates a distance or motion from those numbers. A display presents the result. Some systems also link detections over time to follow an object. A receiver and a digital signal processor can share one board and still perform different jobs.' +
-          "\n\nUse the chain to trace an engineering fault. A known tone observed correctly at the digitizer but missing from the display points you downstream of acquisition. If the digitizer is already clipped, no later display setting can recover the original waveform. A calibration injection at a defined interface narrows the search.",
+        text: 'Follow one return through the instrument. A clock sets the instant of transmission. The transmitter shapes a signal, increases its power and feeds it to the antenna.' +
+          '\n\nThe receiver collects a faint return, shifts it to a frequency its electronics can handle, and records a sequence of numbers. A processor estimates a distance or motion from those numbers. A display presents the result. Some systems also link detections over time to follow an object. A receiver and a digital signal processor can share one board and still perform different jobs.' +
+          '\n\nThe chain also helps to find a fault. The digitizer is the part that turns the voltage into numbers. Suppose a test signal looks right in those numbers but never reaches the display. The fault is then after the digitizer.' +
+          '\n\nIf the signal was too strong for the digitizer, its peaks are cut off, or clipped. No later setting can restore them. Feeding a known signal in at different points of the chain narrows the search.',
       },
       {
         title: 'Monostatic, bistatic, and passive geometries',
-        text: 'In monostatic geometry a fixed round-trip delay \\(\\tau\\) gives range \\(R = c\\tau/2\\) and traces a sphere around the site. A bistatic system separates transmitter and receiver. If \\(\\tau\\) is measured from transmission, the echo delay fixes the path sum \\(R_{T} + R_{R} = c\\tau\\), tracing an ellipsoid with the two sites as foci. Passive civilian research radars omit a dedicated transmitter and correlate opportunistic broadcast signals against a reference channel.' +
-          "\n\nAn equal-delay contour for separated sites is an ellipse in a horizontal slice because the sum of distances to its two foci is constant. A passive receiver often compares an echo against the directly received broadcast, which supplies the timing reference. The measured excess delay is the echo travel time minus the direct-path travel time. Add the baseline travel time to recover the full echo travel time. Either delay convention gives the same ellipse for a given return.",
+        text: 'In a monostatic radar the transmitter and receiver share one site. A delay \\(\\tau\\) gives the range \\(R = c\\tau/2\\), so the reflector lies somewhere on a sphere around the radar.' +
+          '\n\nA bistatic radar has its transmitter and receiver at separate sites. The delay then gives the length of the whole path, \\(R_{T} + R_{R} = c\\tau\\). Here \\(R_T\\) is the distance from the transmitter to the reflector and \\(R_R\\) is the distance from the reflector to the receiver. In a flat slice, all the points with the same path length form an ellipse with the two sites at its focus points. In three dimensions the shape is an ellipsoid.' +
+          '\n\nA passive radar has no transmitter of its own. Some civil research radars listen for echoes of ordinary radio or television broadcasts. The receiver compares each echo with the broadcast that arrives directly, which acts as the time reference.' +
+          '\n\nThe measured extra delay is the echo travel time minus the direct travel time. Adding the direct travel time back gives the full echo travel time. Either way of counting gives the same ellipse.',
       },
       {
         title: 'Slant range, ground range, and angular frames',
-        text: 'Delay measures slant range along the direct propagation path, which exceeds horizontal ground range \\(R_{g} \\approx R \\cos (\\mathrm{el})\\) whenever sensor and reflector differ in altitude. Converting range, azimuth ψ, and elevation el into 3D position requires declaring the zero-angle reference (e.g., clockwise from true North vs. vessel heading), platform attitude, and Earth curvature.' +
-          "\n\nBefore transforming an example, draw the antenna location and specify whether azimuth starts at north or east. In a local east–north–up frame, zero bearing normally projects onto north. An elevation angle above the horizon allocates part of the slant distance to height. Forgetting that projection distorts coverage maps especially near steep look angles.",
+        text: 'Delay measures the slant range along the direct path. If the object is higher or lower than the radar, this is longer than the ground range. On flat ground, \\(R_{g} \\approx R \\cos (\\mathrm{el})\\), where \\(R_g\\) is the ground range and \\(\\mathrm{el}\\) is the elevation angle above the horizon.' +
+          '\n\nA position also needs a direction. Azimuth, written ψ, is the angle around the horizon. State where its zero is. It can be measured clockwise from true north or from the front of a ship. On a moving platform the tilt of the platform matters too, and at long range so does the curve of the Earth.' +
+          '\n\nBefore you convert a measurement, draw the antenna and mark where azimuth starts. A common local frame has three axes: east, north and up. An azimuth of zero then points north. The elevation angle turns part of the slant range into height. If you forget this, a map is wrong most of all where the antenna looks steeply up or down.',
       },
     ],
     questions: [

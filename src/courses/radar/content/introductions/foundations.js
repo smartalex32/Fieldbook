@@ -8,10 +8,13 @@ export const foundationsIntroductions = [
     intro: true,
     questions: [],
     minutes: 4,
-    illustration: false,
+    intuition: 'Call out in a tunnel and your own voice comes back a moment later. You made the sound, so you know when it started. A radar does the same with a radio wave.',
+    figureAfter: 'An echo made of radio waves',
+    conceptFigures: { 'Something comes back': 'clap-and-echo', 'Why supply the original signal?': 'known-start' },
     concepts: [
       { title: 'Something comes back', text: 'A handclap in an empty hall can be heard twice. First comes the clap itself. Later comes sound that travelled to a wall and back. One clap was enough for both sounds. The delay tells us that the sound had somewhere to travel.' },
-      { title: 'An echo made of radio waves', text: 'Radar works with radio waves, relatives of visible light. An antenna sends a wave out into the surroundings. When the wave meets matter, some of its energy can scatter in different directions. The small share that travels back to the antenna is the echo. A distant object can produce one without carrying any equipment of its own.' },
+      { title: 'An echo made of radio waves', text: 'Radar works with radio waves, relatives of visible light. An antenna sends a wave out into the surroundings. When the wave meets something solid or wet, some of its energy scatters, which means it is sent off in many directions. The small share that travels back to the antenna is the echo.' +
+          '\n\nA distant object can produce one without carrying any equipment of its own.' },
       { title: 'Why supply the original signal?', text: 'The instrument knows what it sent and when it left. That gives it a starting point for interpreting the faint signal that comes back. A longer wait can mean a longer journey. This ability to learn about something without touching it is called remote sensing.' },
     ],
     sources: [{ label: 'NASA Jet Propulsion Laboratory · What is imaging radar?', url: 'https://airsar.jpl.nasa.gov/documents/genairsar/radar.html' }],

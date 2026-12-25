@@ -13,9 +13,14 @@ function labGroup(loadModule, exportName, titles) {
   ]));
 }
 
+function foundationLabs(loadModule, entries) {
+  return Object.fromEntries(Object.entries(entries).map(([id, [name, title]]) => [
+    id, { title, Component: lazyView(loadModule, module => module[name]) },
+  ]));
+}
+
 export const labs = {
   ...labGroup(() => import('./core.jsx'), 'coreLabs', {
-    pulse: 'Pulse and echo',
     range: 'Range and received power',
     doppler: 'Doppler sampling',
     array: 'Antenna pattern in 3D',
@@ -27,9 +32,7 @@ export const labs = {
     tracking: 'Tracking a drifting buoy',
     weather: 'Weather radar sweep',
     imaging: 'Synthetic aperture',
-    overview: 'The measurement chain',
     iq: 'I/Q and the rotating phasor',
-    scopes: 'Compare radar displays',
   }),
   ...labGroup(() => import('./special.jsx'), 'specialLabs', {
     fmcw: 'FMCW beat frequency',
@@ -43,10 +46,6 @@ export const labs = {
   'range-doppler': {
     title: 'Range–Doppler map',
     Component: lazyView(() => import('./range-doppler.jsx'), module => module.RangeDoppler),
-  },
-  geometry: {
-    title: 'Slant range in 3D',
-    Component: lazyView(() => import('./geometry.jsx'), module => module.Geometry),
   },
   ambiguity: {
     title: 'Delay–Doppler ambiguity',
@@ -68,4 +67,11 @@ export const labs = {
     title: definition.title,
     Component: () => createElement(ModelLab, { definition }),
   }])),
+  // Units 1 to 8.
+  ...foundationLabs(() => import('./foundations/BasicsLabs.jsx'), {
+    overview: ['EchoChainLab', 'The measurement chain'],
+    pulse: ['PulseLab', 'Pulse and echo'],
+    scopes: ['ScopesLab', 'Compare radar displays'],
+    geometry: ['GeometryLab', 'Slant range in 3D'],
+  }),
 };
