@@ -63,9 +63,9 @@ Above the boundary, roughness starts to matter. The spacing and orientation of t
     concepts: [
       concept('Record the directions of the electric field', math`Horizontal (H) and vertical (V) name the field orientations. The first letter is the transmitted orientation, so HV transmits H and receives V. HH and VV are co-polarised, while HV and VH are cross-polarised.
 
-A scattering matrix holds the complex amplitudes $S_{HH}, S_{HV}, S_{VH}, S_{VV}$ in these channels. For a monostatic sensor and a reciprocal medium, $S_{HV}=S_{VH}$ in a consistent basis. The amplitudes use a common calibrated scale.`),
+A scattering matrix holds the complex amplitudes $S_{HH}, S_{HV}, S_{VH}, S_{VV}$ in these channels. A monostatic sensor sends and receives from one place. A reciprocal medium responds the same way if the sending and receiving directions swap. With both, $S_{HV}=S_{VH}$ in a consistent basis. The amplitudes use a common calibrated scale.`),
       concept('Use scattering mechanisms as interpretations', 'A surface can return co-polarised energy. A ground–wall or water–trunk corner can give double bounce.\n\nLeaves and branches with varied orientations can scatter through a volume and give cross-polarised energy. Oriented surfaces can also return cross-polarised power. Each image pixel can contain a mixture.'),
-      concept('Compare like powers and keep the complex combinations straight', math`A Pauli representation for reciprocal full-polarimetric synthetic aperture radar (PolSAR) uses $(S_{HH}+S_{VV})/\sqrt{2}$, $(S_{HH}-S_{VV})/\sqrt{2}$ and $\sqrt{2}S_{HV}$. The first two respond to canonical surface and double-bounce returns, and the third to cross-polarised returns often associated with volume scattering.
+      concept('Compare like powers and keep the complex combinations straight', math`A Pauli representation for reciprocal full-polarimetric synthetic aperture radar (PolSAR) uses $(S_{HH}+S_{VV})/\sqrt{2}$, $(S_{HH}-S_{VV})/\sqrt{2}$ and $\sqrt{2}S_{HV}$. The first two respond to ideal surface and double-bounce returns, and the third to cross-polarised returns often associated with volume scattering.
 
 Square the magnitude of each complex combination to obtain power.
 
@@ -176,7 +176,7 @@ Measure away from edges and point reflectors. Correlated looks, scene texture an
       'Keep a comparison image': 'narrow-channel',
     },
     concepts: [
-      concept('Know what a look trades away', 'A processor can split the available spectrum into looks, reducing each look’s bandwidth and broadening its response.\n\nIt can also average neighbouring intensity samples, broadening the effective spatial support. The display grid may stay the same size even though the estimate uses a bigger patch.'),
+      concept('Know what a look trades away', 'A processor can split the available spectrum into looks, reducing each look’s bandwidth and broadening its response.\n\nIt can also average neighbouring intensity samples, so each value then describes a bigger patch of ground. The display grid may stay the same size even though the estimate uses a bigger patch.'),
       concept('Choose a filter for the evidence you need', 'A boxcar filter averages a fixed neighbourhood in linear power. It weakens isolated bright points and softens edges.\n\nLee-type filters adjust the amount of local averaging using the observed variation and a speckle model.\n\nMultitemporal filters use registered observations from several dates and need care near real change.'),
       concept('Keep a comparison image', 'Compare unfiltered and filtered versions against sharp boundaries and features of interest. Measure smoothness in a uniform area and compare how wide a known edge becomes.\n\nPreserve complex measurements when the later task needs phase. A filter designed for power images cannot restore phase.'),
     ],

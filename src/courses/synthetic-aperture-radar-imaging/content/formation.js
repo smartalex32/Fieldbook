@@ -96,7 +96,7 @@ A ray above the horizon has no intersection. A practical processor uses an Earth
 
 The ideal slant-range resolution is $\delta_r=c/(2B)$, where $\delta_r$ is in metres, $c$ is light speed in metres per second and $B$ is processed bandwidth in hertz.
 
-Windowing, which weights the spectrum, changes the actual width and sidelobes.`),
+Windowing, which weights the spectrum, changes the actual width and the sidelobes, which are smaller peaks beside the main one.`),
       concept('Project onto the ground', math`On level ground, a small displacement across track changes slant range by its length times the sine of incidence. Thus $\delta_g=\delta_r/\sin\theta_i$, where $\delta_g$ and $\delta_r$ are ground and slant resolution in metres and $\theta_i$ is incidence.
 
 At small incidence angles, ground resolution becomes coarser. At nadir this local formula cannot separate opposite sides of the track.`),
@@ -135,7 +135,7 @@ Multiplying the beamwidth by slant range gives the approximate along-track footp
     title: 'Phase history and the synthetic aperture',
     summary: 'Follow one reflector through range, phase and the focused sum.',
     outcome: 'Predict how aperture length and phase alignment affect the point response.',
-    intuition: 'A corner reflector beside a wetland stays still. Its echo changes phase as the aircraft moves from approaching it to passing it.',
+    intuition: 'A corner reflector, made of metal plates that send a pulse straight back, stands beside a wetland. It stays still. Its echo changes phase as the aircraft moves from approaching it to passing it.',
     prerequisites: ['why-a-real-antenna-blurs', 'complex-pixels-amplitude-phase'],
     relevance: 'For closing speed and frequency shift, see [Doppler and pulse rate](#course/radar/doppler-prf-tradeoff).',
     figureAfter: 'Range has a minimum at closest approach',
@@ -173,7 +173,7 @@ For an ideal stripmap beam, $L_s\approx\lambda R/L_a$. The synthetic aperture le
       'Leave time for range echoes': 'range-window',
     },
     concepts: [
-      concept('The longer record makes the peak narrow', math`For ideal broadside stripmap with the whole illuminated record, $\delta_{az}\approx \lambda R/(2L_s)\approx L_a/2$. Here $\delta_{az}$ is along-track resolution and $\lambda$, $R$, $L_s$ and $L_a$ are wavelength, slant range, synthetic aperture length and antenna length, all in metres.
+      concept('The longer record makes the peak narrow', math`Broadside means that the beam points at right angles to the flight path. For ideal broadside stripmap with the whole illuminated record, $\delta_{az}\approx \lambda R/(2L_s)\approx L_a/2$. Here $\delta_{az}$ is along-track resolution and $\lambda$, $R$, $L_s$ and $L_a$ are wavelength, slant range, synthetic aperture length and antenna length, all in metres.
 
 Substituting $L_s\approx\lambda R/L_a$ cancels range. Burst modes and weighting change the delivered resolution.`),
       concept('Sample the Doppler band', math`Pulse repetition frequency (PRF) is the number of transmitted pulses per second. In the same stripmap approximation, $\mathrm{PRF}\gtrsim 2v/L_a$. Here PRF is in hertz, $v$ is platform speed in metres per second and $L_a$ is antenna length in metres.
@@ -274,8 +274,8 @@ export const products = [
       'Decode the real flood granule': 'granule-name',
     },
     concepts: [
-      concept('Choose the level and pixel representation', 'Level-0 contains instrument data before focusing.\n\nLevel-1 Single Look Complex (SLC) keeps complex amplitude and phase on a slant-range and azimuth-time grid with geolocation annotations.\n\nLevel-1 Ground Range Detected (GRD) detects amplitude, averages intensity looks and projects samples into ground range on a reference ellipsoid using the product’s height annotation. It still needs terrain correction for precise map comparison.\n\nLevel-2 products estimate a geophysical quantity, such as ocean wind.'),
-      concept('Use the package as well as the pixels', 'The Standard Archive Format for Europe (SAFE) package includes measurement rasters and annotation files. Calibration and noise vectors give position-dependent factors and noise estimates.\n\nOrbit state vectors give platform position and velocity at stated times. Geolocation points connect the image to Earth coordinates. A map workflow still needs an orbit model and terrain heights.'),
+      concept('Choose the level and pixel representation', 'Level-0 contains instrument data before focusing.\n\nLevel-1 Single Look Complex (SLC) keeps complex amplitude and phase on a slant-range and azimuth-time grid with geolocation annotations.\n\nLevel-1 Ground Range Detected (GRD) keeps the strength and drops the phase. It averages intensity looks and projects samples into ground range on a reference ellipsoid using the product’s height annotation. It still needs terrain correction for precise map comparison.\n\nLevel-2 products estimate a geophysical quantity, such as ocean wind.'),
+      concept('Use the package as well as the pixels', 'The Standard Archive Format for Europe (SAFE) package includes measurement rasters, which are images stored as grids of values, and annotation files. Calibration and noise vectors give position-dependent factors and noise estimates.\n\nOrbit state vectors give platform position and velocity at stated times. Geolocation points connect the image to Earth coordinates. A map workflow still needs an orbit model and terrain heights.'),
       concept('Decode the real flood granule', 'The prefix S1A_IW_GRDH_1SDV gives Sentinel-1A, Interferometric Wide Swath, high-resolution Ground Range Detected, Level-1 standard, dual vertical transmit with VV and VH channels.\n\nV means vertical and H horizontal, with transmit listed first.\n\nTwo UTC timestamps give start and stop in Coordinated Universal Time. Then come the absolute orbit number, hexadecimal datatake identifier and a four-character product identifier. Metadata gives ascending direction and relative track.'),
       concept('Keep the licence and source with the result', 'Copernicus Sentinel data are free, full and open. Credit unchanged material as “Copernicus Sentinel data 2023” and derived material as “Contains modified Copernicus Sentinel data 2023”.\n\nKeep the product identifier and processing record alongside that notice.\n\nA browse image offers a quick look at the scene footprint and broad patterns. Use calibrated measurement data for quantitative change.'),
     ],
