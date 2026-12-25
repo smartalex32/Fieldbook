@@ -62,31 +62,39 @@ Public primary sources accessed 3 December 2026. IEEE technical coverage uses pu
 
 | Unit | Lesson ID | Observable outcome | Media |
 | --- | --- | --- | --- |
-| Federation contracts | `federation-basics` | Classify concurrent work and simulation participants | — |
-| Federation contracts | `interoperability-contracts` | Write a shared state and event contract | Federation timeline |
-| Clock and execution rules | `simulation-clocks` | Read three time coordinates and compute pacing | — |
-| Clock and execution rules | `step-and-event-execution` | Trace stepped, event and hybrid execution | — |
-| Time management | `conservative-synchronization` | Calculate safe progress from timestamp bounds | Synchronisation window |
-| Time management | `optimistic-synchronization` | Restore local state and identify when effects can be released | Synchronisation window |
-| Real-time state exchange | `interactive-state-exchange` | Choose a civilian DIS entity-state profile and document its obligations | — |
-| Real-time state exchange | `latency-and-dead-reckoning` | Compare age, latency and projected positions | Latency and loss |
-| HLA federation services | `hla-object-models` | Design object and interaction declarations with attribute authority | Ownership figure |
-| HLA federation services | `hla-federation-lifecycle` | Plan HLA time roles, ownership and an orderly run | — |
-| Co-simulation interfaces | `helics-time-grants` | Respect an early grant and choose an exchange interface | — |
-| Co-simulation interfaces | `coupling-and-model-interfaces` | Specify coupling order, units and frame metadata | — |
-| Experiments and architecture selection | `synthetic-co-simulation` | Interpret reproducible error, stability and conservation results | Coupling step, tank figure and runnable example |
-| Experiments and architecture selection | `architecture-selection` | Defend a standards choice for civil or scientific exchange | — |
-| Operations and evidence | `lifecycle-and-replay` | Define initialization, replay and shutdown evidence | — |
-| Operations and evidence | `scaling-and-credibility` | Measure equivalent work and bound evidence claims | — |
+| Federation contracts | `federation-basics` | Classify concurrent work and simulation participants | Drawings: one scenario in two programs, three kinds of parallel work, live, virtual and constructive |
+| Federation contracts | `interoperability-contracts` | Write a shared state and event contract | Drawings: a stale copy, one number from two origins, state and events. Lab: federation timeline |
+| Clock and execution rules | `simulation-clocks` | Read three time coordinates and compute pacing | Drawings: one crossing on two clocks, counters, a pacing line. Lab: pace a run |
+| Clock and execution rules | `step-and-event-execution` | Trace stepped, event and hybrid execution | Drawings: poll or event, phase order, three causes of silence. Lab: step or event |
+| Time management | `conservative-synchronization` | Calculate safe progress from timestamp bounds | Drawings: one promise, the earliest promise, a null message. Lab: synchronisation window |
+| Time management | `optimistic-synchronization` | Restore local state and identify when effects can be released | Drawings: a straggler, a cancelled message, the commit line. Lab: synchronisation window, optimistic start |
+| Real-time state exchange | `interactive-state-exchange` | Choose a civilian DIS entity-state profile and document its obligations | Drawings: one report and a guess, reports sent when the guess is wrong. Lab: report threshold |
+| Real-time state exchange | `latency-and-dead-reckoning` | Compare age, latency and projected positions | Drawings: age and latency, hold or project, a playout buffer. Lab: latency and loss |
+| HLA federation services | `hla-object-models` | Design object and interaction declarations with attribute authority | Drawings: split ownership, object and interaction, a mismatched simulator |
+| HLA federation services | `hla-federation-lifecycle` | Plan HLA time roles, ownership and an orderly run | Drawings: a late start, two orders, an ownership handover. Lab: delivery order |
+| Co-simulation interfaces | `helics-time-grants` | Respect an early grant and choose an exchange interface | Drawings: broker and cores, an early grant, period and offset. Lab: time grants |
+| Co-simulation interfaces | `coupling-and-model-interfaces` | Specify coupling order, units and frame metadata | Drawings: litres or cubic metres, level and datum, old or new values. Lab: coupling loop |
+| Experiments and architecture selection | `synthetic-co-simulation` | Interpret reproducible error, stability and conservation results | Drawings: two tanks, first exchange, gap multiplier. Lab: coupling step. Runnable example |
+| Experiments and architecture selection | `architecture-selection` | Defend a standards choice for civil or scientific exchange | Drawings: three needs, a repeated reading, a bridge |
+| Operations and evidence | `lifecycle-and-replay` | Define initialization, replay and shutdown evidence | Drawings: a default input, one seed in two orders, records still queued. Lab: replay a run |
+| Operations and evidence | `scaling-and-credibility` | Measure equivalent work and bound evidence claims | Drawings: message patterns, the critical path, verification and validation. Lab: scale out |
 
 ## Labs and example
 
 | Lab | Default and contrast | Scope |
 | --- | --- | --- |
-| Federation timeline | Five paused trace positions, extra delay initially 0 ms. Play, pause or step, then add delay and compare wall timestamps and the retained 5 s simulation stamp. | Fixed route and one writer. Delay affects receipt and apply times. Playback is an illustration with a reduced-motion state. |
-| Synchronisation window | Sender at 9 s, lookahead 1 s. Raise to 3 s for a strict bound of 12 s, where 10 s is safe and 12 s waits. In optimistic mode compare late inputs at 11, 12 and 13 s. | One sender, no hidden earlier sends, local work at 10, 12 and 13 s, incoming event first at a tie. Does not simulate cascaded rollback. |
-| Latency and loss | Base delay 120 ms, alternating variation ±20 ms, no loss and render time 450 ms. Raise variation to 120 ms to reorder, then enable a three-packet loss burst. | Deterministic cart, shared clocks, 1:1 pacing, 100 ms publisher period, fixed acceleration. Age above 300 ms is stale. |
-| Coupling step | Compare a 1 s step with 0.5, 4 and 8 s at a 24 s horizon. Check the error, conservation and negative levels independently. | Equal 1 m² tank areas and linear 0.25 m²/s conductance. One signed held flow with no external sources, pressure limits or dry-tank handling. |
+| Federation timeline | Paused at 160 ms with no extra delay. Play, or add up to 600 ms of delay, and compare the wall time of receipt with the fixed 5 s stamp. | One writer, no loss, example delays. |
+| Pace a run | 2 simulated s per wall s and 0.4 s of work a step, so every step is on time. At 0.7 s of work, second 10 is 2 s late. | Ten equal steps. Lost time is not recovered. |
+| Step or event | A 1 s step finds crossings at 2.3, 4.1, 4.8 and 7.5 s at 3, 5, 5 and 8 s. Steps of 0.5 to 4 s. | No transport delay. |
+| Synchronisation window | Sender at 9 s with 1 s of lookahead. At 3 s the limit is 12 s, where 10 s is safe and 12 s waits. In optimistic mode, late inputs from 11 to 15 s. | One sender, local work at 10, 12 and 13 s, incoming event first at a tie. No cascaded rollback. |
+| Report threshold | A 0.5 m threshold and a 4 s heartbeat. Compare 0.1 to 2 m and 1 to 8 s. | Invented trip of 16.5 m, no delay or loss. |
+| Latency and loss | Base delay 120 ms, alternating variation ±20 ms, no loss and render time 450 ms. More variation reorders samples, and a burst loses three. | Shared clocks, 1:1 pacing, 100 ms sampling, steady acceleration. Age above 300 ms is stale. |
+| Delivery order | Receive order with the 4 s message 150 ms late gives 3, 5, 4, 6. Time-stamp order holds the later stamps. | The recorder knows which stamps are due. |
+| Time grants | The charger switches on at 4 s and the feeder is granted 4 s. Refusing early grants makes the feeder 4 s late. | A small coordinator, not HELICS. |
+| Coupling loop | 20 kW through 0.2 Ω from 240 V settles in 6 sweeps with old values and 3 with the newest. Above 72 kW no solution exists. | Stops at 0.1 V agreement or 20 sweeps. |
+| Coupling step | Compare a 1 s step with 0.5, 4 and 8 s at a 24 s horizon. Check error, conservation and negative depth separately. The chart is fixed at ±4 m. | Equal 1 m² tank areas and linear 0.25 m²/s conductance. One held flow, no dry-tank limit. |
+| Replay a run | A default start of 0.8 m, not the recorded 1.2 m, so the alarm at step 11 is never reached. Changing the request order moves it to step 7. | Invented basin with one seeded stream for rain and demand. |
+| Scale out | Eight computers writing to all others give a speed-up of 2.2, less than four give. Two neighbours only gives 6.4. | 32 ms of work shared evenly plus 1.5 ms per received message. |
 
 Use Node.js 22 or later. The [model](../src/courses/distributed-simulation/examples/two-tanks.mjs) and [runner](../src/courses/distributed-simulation/examples/run-two-tanks.mjs) are reproduced on the Course sources page. Run from the example directory.
 
