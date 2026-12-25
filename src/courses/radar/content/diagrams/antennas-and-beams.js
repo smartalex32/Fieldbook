@@ -14,6 +14,6 @@ export default {
   'where-it-adds': ['Where the elements are added together', 'An analogue array adds the waves in its wiring and keeps one signal. A digital array records every element and can add them later in many ways. A hybrid array adds small groups first.'],
   'scan-budget': ['Narrower beams take longer to cover the sky', 'Each position takes 12 ms of looking and 3 ms of settling. Halving the width of the beam in both directions gives four times as many positions and four times the wait. Each block is 24 positions.'],
   'equal-paths': ['A parabola makes every path equal', 'Follow any ray from the feed to the dashed line. All of them have the same length, so the wave leaves the dish as a flat crest.'],
-  'reflector-shaping-and-radomes': ['A small error matters more to a short wave', 'Each coloured stroke is the contribution of one part of the dish. On the left they stay almost in line. On the right the same bumps turn them much further. The black arrow is their sum, and the dashed line is the sum for a perfect dish.'],
+  'reflector-shaping-and-radomes': ['A small error matters more to a short wave', 'Each coloured stroke is the contribution of one part of the dish. On the left they stay almost in line. On the right the same bumps turn them much further. The long arrow is their sum, and the dashed line is the sum for a perfect dish.'],
   'radome-shift': ['A cover can move the beam', 'The cover lets nearly all the power through, yet the peak has moved to one side. The size of the shift is exaggerated.'],
 };

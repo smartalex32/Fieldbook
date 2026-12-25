@@ -79,19 +79,19 @@ const foundations = [
         answer: 'The pulse width sets the separation scale, \\(\\Delta R\\approx\\frac{c(1\\,\\mathrm{\\mu s})}{2}=150\\,\\mathrm{m}\\).',
       },
       {
-        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range.',
+        prompt: 'A harbour navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range.',
         answer: 'Using \\(c\\approx3.00\\times10^8\\,\\mathrm{m/s}\\), \\(R=\\frac{c\\tau}{2}\\approx9.00\\,\\mathrm{km}\\). The exact vacuum wave speed gives about 8,993.8 m.',
       },
       {
-        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What antenna geometry lets you halve the round-trip path length to report range?',
+        prompt: 'A harbour navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What antenna geometry lets you halve the round-trip path length to report range?',
         answer: 'A monostatic radar uses co-located transmit and receive antennas, so the outgoing and returning legs each have the slant-range length.',
       },
       {
-        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What timing condition lets you associate the 60 µs measurement with the buoy?',
+        prompt: 'A harbour navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What timing condition lets you associate the 60 µs measurement with the buoy?',
         answer: 'After internal delay calibration, the echo must be assigned to the correct pulse. The single-interval calculation takes it to be the most recent transmitted pulse.',
       },
       {
-        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What wave speed is a reasonable approximation for this estimate?',
+        prompt: 'A harbour navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What wave speed is a reasonable approximation for this estimate?',
         answer: 'Use the near-vacuum propagation speed in the troposphere, about \\(3.00\\times10^8\\,\\mathrm{m/s}\\).',
       },
       {
@@ -225,7 +225,7 @@ const foundations = [
     concepts: [
       {
         title: 'Why coherent radar retains I + jQ',
-        text: 'Call the horizontal reading I (in-phase) and the vertical reading Q (quadrature). Quadrature means the two references are one quarter turn apart. For three equal time steps, readings (1, 0), (0, 1), and (−1, 0) show a point turning counterclockwise through 0°, 90°, and 180°. The length of the arrow is 1 each time. Keeping only that length would hide the motion.' +
+        text: 'Call the horizontal reading I (in-phase) and the vertical reading Q (quadrature). Quadrature means the two references are one quarter turn apart. For three equal time steps, readings (1, 0), (0, 1), and (−1, 0) show a point turning anticlockwise through 0°, 90°, and 180°. The length of the arrow is 1 each time. Keeping only that length would hide the motion.' +
           '\n\nA receiver obtains I and Q by comparing the echo with two versions of an internal reference wave, a cosine and a sine. This comparison, called mixing, replaces the very fast radio wave with a slower signal that is easier to sample. The pair at sample n is written $z[n] = I[n] + jQ[n]$. The letter $j$ marks the part that is measured on the vertical axis. Mathematicians call such a pair a complex number.' +
           '\n\nIts magnitude, the length of the arrow, gives the strength of the echo and its angle gives phase relative to the reference. The sign of phase rotation depends on the receiver convention.',
       },
@@ -270,7 +270,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         prompt: 'Two echoes from rain have Doppler shifts of +120 Hz and −120 Hz. What is lost if the receiver stores only the length |I + jQ| for each pulse, and not I and Q themselves?',
-        answer: 'The direction of turning is lost. The arrow of one echo turns clockwise (−120 Hz) and the other counterclockwise (+120 Hz), but its length does not show this. For a single steady reflector the length hardly changes at all. You can no longer tell approaching from receding rain, and you can no longer add the pulses in phase.',
+        answer: 'The direction of turning is lost. The arrow of one echo turns clockwise (−120 Hz) and the other anticlockwise (+120 Hz), but its length does not show this. For a single steady reflector the length hardly changes at all. You can no longer tell approaching from receding rain, and you can no longer add the pulses in phase.',
       },
       {
         prompt: 'A wind radar records 0.20 s of I/Q samples at 2 kHz (400 samples). It adds zeros to reach 4,000 points for the FFT. Can it separate two layers of air whose echoes differ by 1.5 Hz?',
@@ -595,11 +595,11 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A harbor radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the minimum power relative to the direct path alone?',
+        prompt: 'A harbour radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the minimum power relative to the direct path alone?',
         answer: 'At a phase difference of 180°, the amplitudes subtract. The normalized power is \\(|1.0-0.5|^2=0.25\\), or −6.02 dB.',
       },
       {
-        prompt: 'A harbor radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the maximum power relative to the direct path alone?',
+        prompt: 'A harbour radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the maximum power relative to the direct path alone?',
         answer: 'When the two paths are in phase, the amplitudes add. The normalized power is \\(|1.0+0.5|^2=2.25\\), or +3.52 dB. A path-length shift of half a wavelength can switch between constructive and destructive interference.',
       },
       {
@@ -927,15 +927,15 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is its effective aperture?',
+        prompt: 'An X-band harbour radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is its effective aperture?',
         answer: '\\(A_e=G\\lambda^2/(4\\pi)=1{,}995(0.03)^2/(4\\pi)\\approx0.143\\,\\mathrm{m^2}\\).',
       },
       {
-        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is the approximate beamwidth scale in degrees?',
+        prompt: 'An X-band harbour radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is the approximate beamwidth scale in degrees?',
         answer: '\\(\\lambda/D=0.03/1.8=0.01667\\,\\mathrm{rad}\\approx0.95^\\circ\\). A practical tapered pattern could have a −3 dB beamwidth around 1.0° to 1.2°.',
       },
       {
-        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What cross-range footprint does the nominal beamwidth scale give at 12 km?',
+        prompt: 'An X-band harbour radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What cross-range footprint does the nominal beamwidth scale give at 12 km?',
         answer: 'Using the small-angle approximation, \\(12{,}000\\,\\mathrm{m}\\times(0.03/1.8)\\approx200\\,\\mathrm{m}\\).',
       },
       {
@@ -971,7 +971,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         title: 'Progressive phase gradient and grating lobes',
         text: 'Take a row of antenna elements a distance \\(d\\) apart. A wave from an angle \\(\\theta _{0}\\) reaches each element a little later than its neighbour, because its path is longer by \\(d \\sin \\theta _{0}\\). Angles are measured from straight ahead, called broadside.' +
           '\n\nThe array cancels this difference by shifting the phase of each element by \\(\\Delta \\phi = - (\\frac{2 \\pi d}{\\lambda}) \\sin \\theta _{0}\\) compared with its neighbour. The waves from that direction then add in step. Changing the phase step turns the beam, and nothing moves.' +
-          '\n\nIf the elements are far apart, a second direction can also bring the waves into step, one full turn later. This makes an extra beam as strong as the main one, a grating lobe. With elements half a wavelength apart, no grating lobe can appear.' +
+          '\n\nIf the elements are far apart, a second direction can also bring the waves into step, one full turn later. This makes an extra beam as strong as the main one, a grating lobe. With elements half a wavelength apart, no full grating lobe can appear. A short row steered far to the side can still respond strongly at the opposite edge.' +
           '\n\nA beam steered to the side is wider, because the row looks shorter from there by the factor \\(\\cos \\theta _{0}\\). Its gain is lower too.',
       },
       {
@@ -1270,7 +1270,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
         answer: 'The residual is \\([8\\,\\mathrm{m},15\\,\\mathrm{m}]^T\\). Then \\(d^2=8^2/16+15^2/100=4.00+2.25=6.25\\).',
       },
       {
-        prompt: 'A 2D harbor tracker computes squared Mahalanobis distance 6.25 for a detection and uses a 99% gate threshold of 9.21. Does the detection pass the gate?',
+        prompt: 'A 2D harbour tracker computes squared Mahalanobis distance 6.25 for a detection and uses a 99% gate threshold of 9.21. Does the detection pass the gate?',
         answer: 'Yes. The squared distance of 6.25 is below 9.21. The covariance-aware gate allows a larger residual along the less certain direction.',
       },
       {
@@ -1748,11 +1748,11 @@ const advanced = [
         answer: 'Compare processing and calibration configuration hashes for the affected run and a known-good baseline.',
       },
       {
-        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbor watch. What fraction of the watch has valid output?',
+        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbour watch. What fraction of the watch has valid output?',
         answer: '\\(A=(600-30)/600=0.95\\), or 95.0%.',
       },
       {
-        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbor watch. How should the display identify tracks during the invalid 30 s window?',
+        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbour watch. How should the display identify tracks during the invalid 30 s window?',
         answer: 'Show existing tracks as coasting or degraded, with time since the last valid measurement and growing uncertainty. Invalid dwells supply no new hits.',
       },
     ],
@@ -1864,7 +1864,7 @@ const advanced = [
         answer: 'Inject a deterministic complex tone advancing by \\(\\Delta \\phi = +\\frac{\\pi}{2}\\,\\mathrm{rad}\\) per pulse at \\(\\mathrm{PRF} = 1{,}200\\,\\mathrm{Hz} (f_{D} = + 300\\,\\mathrm{Hz})\\) and \\(\\lambda = 0.05\\,\\mathrm{m}\\), asserting \\(v_{r} = + 7.50\\,\\mathrm{m/s} \\pm 10 ^{-6} \\,\\mathrm{m/s}\\) with explicit unit metadata "m/s" at the module boundary via an independent formula check.',
       },
       {
-        prompt: 'A ferry enters a narrow bridge shadow and misses three consecutive 2 s radar scans. How must the harbor operator display present that track at t + 6 s?',
+        prompt: 'A ferry enters a narrow bridge shadow and misses three consecutive 2 s radar scans. How must the harbour operator display present that track at t + 6 s?',
         answer: 'Switch the track symbol and vector to coasting/predicted styling (e.g., dashed outline), display "last observed: 6.0 s ago," draw the expanded 95% position uncertainty ellipse propagated by \\(FPF^\\mathsf{T} + Q\\), and never log the predicted point as a fresh measurement.',
       },
       {
@@ -2218,7 +2218,7 @@ const advanced = [
         answer: 'Swap only the neural filter into the baseline, then compare the full system with and without that filter. Use identical held-out scenes at a matched false-alarm rate and report processing latency.',
       },
       {
-        prompt: 'In a harbor drone/bird monitor where 99,800 of every 100,000 range–Doppler cells contain only background clutter, an uncalibrated classifier scores 99.80% cell accuracy. What single check exposes whether it works?',
+        prompt: 'In a harbour drone/bird monitor where 99,800 of every 100,000 range–Doppler cells contain only background clutter, an uncalibrated classifier scores 99.80% cell accuracy. What single check exposes whether it works?',
         answer: 'Inspect positive-class recall \\((P_{D})\\) and false-alarm rate per scan via the full confusion matrix: a dummy classifier that predicts "background" 100% of the time achieves 99.80% cell accuracy while missing every single target \\((P_{D} = 0 \\%)\\).',
       },
       {
