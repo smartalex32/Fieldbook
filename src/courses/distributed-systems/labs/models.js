@@ -81,6 +81,7 @@ export function replicaHistory(partitioned = false, quorumRead = false) {
   const repaired = [1, 1, 1];
   // Node 3 is the reader. A quorum read also asks A.
   const ask = [{ from: 3, to: 2, kind: 'ask' }, ...(quorumRead ? [{ from: 2, to: 0, kind: 'ask', lost: partitioned }] : [])];
+  const answer = quorumRead ? [{ from: 0, to: 2, kind: 'answer', lift: 64 }] : [];
 
   return [
     { label: 'All replicas start at version 0.', copies: old, writeCopies: 0 },
@@ -95,13 +96,13 @@ export function replicaHistory(partitioned = false, quorumRead = false) {
     },
     {
       label: initialRead === null ? 'C cannot reach a read quorum.' : 'C returns the version from its read policy.',
-      copies, writeCopies: copies.filter(version => version === 1).length, partitioned, readVersion: initialRead, messages: ask,
+      copies, writeCopies: copies.filter(version => version === 1).length, partitioned, readVersion: initialRead, messages: partitioned ? ask : [...ask, ...answer],
     },
     {
       label: partitioned ? 'The link heals. A repairs C’s old copy before the next read.' : 'The healthy replicas already agree.',
       copies: repaired, writeCopies: 3, messages: partitioned ? [{ from: 0, to: 2, kind: 'copy' }] : [],
     },
-    { label: 'C reads again after convergence.', copies: repaired, writeCopies: 3, readVersion: read(repaired), messages: ask.map(message => ({ ...message, lost: false })) },
+    { label: 'C reads again after convergence.', copies: repaired, writeCopies: 3, readVersion: read(repaired), messages: [...ask.map(message => ({ ...message, lost: false })), ...answer] },
   ];
 }
 

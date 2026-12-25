@@ -47,13 +47,13 @@ function Majorities() {
 
 function LateProgress() {
   return <Lanes lanes={[{ name: 'V1' }, { name: 'V2' }, { name: 'V3' }]} x={40} w={346} y={44} gap={52} foot={40} domain={[0, 100]}
-    spans={[{ lane: 0, from: 6, to: 24, tone: tone.limit }, { lane: 1, from: 8, to: 26, tone: tone.limit }, { lane: 2, from: 7, to: 25, tone: tone.limit }, { lane: 0, from: 38, to: 56, tone: tone.limit }, { lane: 2, from: 36, to: 54, tone: tone.limit },
-      { lane: 1, from: 72, to: 98, tone: tone.reply, label: 'leads' }]}
-    messages={[{ from: 1, to: 0, at: 66, arrive: 71, tone: tone.request }, { from: 1, to: 2, at: 66, arrive: 71, tone: tone.request }]}>
+    spans={[{ lane: 0, from: 6, to: 24, tone: tone.limit }, { lane: 1, from: 8, to: 26, tone: tone.limit }, { lane: 2, from: 7, to: 25, tone: tone.limit }, { lane: 0, from: 38, to: 56, tone: tone.limit }, { lane: 1, from: 37, to: 55, tone: tone.limit }, { lane: 2, from: 36, to: 54, tone: tone.limit },
+      { lane: 1, from: 80, to: 99, tone: tone.reply, label: 'leads' }]}
+    messages={[{ from: 1, to: 0, at: 66, arrive: 71, tone: tone.request }, { from: 1, to: 2, at: 66, arrive: 71, tone: tone.request }, { from: 0, to: 1, at: 74, arrive: 79, tone: tone.reply, label: 'yes' }]}>
     {(px, laneY) => <>
-      <Label x={px(16)} y={26} size={13} tone={tone.limit}>1, 1, 1 votes</Label><Label x={px(47)} y={26} size={13} tone={tone.limit}>split again</Label><Label x={px(84)} y={26} size={13} tone={tone.reply}>majority</Label>
-      <path d={`M${px(0)} ${laneY(2) + 28}H${px(60)}`} stroke={tone.limit} strokeWidth="5" /><path d={`M${px(72)} ${laneY(2) + 28}H${px(100)}`} stroke={tone.reply} strokeWidth="5" />
-      <Note x={px(30)} y={laneY(2) + 48}>no decision, and none wrong</Note><Note x={px(86)} y={laneY(2) + 48}>decisions</Note>
+      <Label x={px(16)} y={26} size={13} tone={tone.limit}>1, 1, 1 votes</Label><Label x={px(47)} y={26} size={13} tone={tone.limit}>split again</Label><Label x={px(84)} y={26} size={13} tone={tone.reply}>2 votes of 3</Label>
+      <path d={`M${px(0)} ${laneY(2) + 28}H${px(60)}`} stroke={tone.limit} strokeWidth="5" /><path d={`M${px(80)} ${laneY(2) + 28}H${px(100)}`} stroke={tone.reply} strokeWidth="5" />
+      <Note x={px(30)} y={laneY(2) + 48}>no decision, and none wrong</Note><Note x={px(88)} y={laneY(2) + 48}>decisions</Note>
     </>}
   </Lanes>;
 }

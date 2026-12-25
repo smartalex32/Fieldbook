@@ -4,7 +4,7 @@ export const glossary = [
   [['Partial failure'], 'A fault that prevents only some components or operations from providing the intended service.'],
   [['Crash-stop'], 'A model in which a crashed process stops taking steps permanently.'],
   [['Crash-recovery'], 'A model in which a crashed process can resume using durable state.'],
-  [['Byzantine fault', 'Byzantine faults'], 'Arbitrary process behavior, including inconsistent or incorrect messages.'],
+  [['Byzantine fault', 'Byzantine faults'], 'Arbitrary process behaviour, including inconsistent or incorrect messages.'],
   [['Network partition'], 'A loss of communication between subsets of a system that may leave participants within each subset operational.'],
   [['Synchronous model'], 'A distributed model that assumes known bounds for delivery and process steps under specified conditions.'],
   [['Asynchronous model'], 'A model that supplies no upper bound on message delay or speed of processes.'],

@@ -25,7 +25,7 @@ function RetryTree() {
   </>;
 }
 
-const attempts = { together: [0, 100, 300], spread: [[0, 60, 190], [0, 95, 330], [0, 30, 260], [0, 80, 140], [0, 45, 300], [0, 15, 225]] };
+const attempts = { together: [0, 100, 300], spread: [[0, 60, 190], [0, 95, 330], [0, 30, 260], [0, 80, 245], [0, 45, 300], [0, 15, 225]] };
 function SpreadTheRetries() {
   const px = value => 70 + value * 0.88;
   const panel = (y, title, times) => <g key={title}>
@@ -121,12 +121,12 @@ function FindAPod() {
   const pods = [['10.0.0.4', 'ready', tone.reply], ['10.0.0.7', 'ready', tone.reply], ['10.0.0.9', 'stopping', tone.fault]];
   return <>
     <Label x={8} y={24} anchor="start" size={13} weight={700}>Name</Label><Label x={132} y={24} anchor="start" size={13} weight={700}>Current list</Label><Label x={276} y={24} anchor="start" size={13} weight={700}>Running copies</Label>
-    <Cell x={8} y={84} w={82} h={34} tone={tone.request} mono>catalogue</Cell><Arrow x1={92} y1={101} x2={126} y2={101} color={tone.machine} width={2} />
+    <Cell x={8} y={84} w={82} h={34} tone={tone.request} mono>catalogue</Cell><Cell x={8} y={154} w={82} h={34} tone={tone.machine}>Gateway</Cell><Arrow x1={49} y1={152} x2={49} y2={122} color={tone.request} width={2.2} /><Arrow x1={92} y1={101} x2={126} y2={101} color={tone.machine} width={2} />
     <rect x="130" y="40" width="100" height="122" rx="6" fill="none" stroke={tone.machine} strokeWidth="1.6" />
     {pods.map(([address, state, colour], index) => { const y = 48 + index * 52; return <g key={address}>
       {index < 2 && <><Cell x={138} y={y + 8} w={84} h={28} tone={tone.stored} mono>{address}</Cell><Arrow x1={232} y1={y + 22} x2={270} y2={y + 22} color={tone.request} width={2.2} /></>}
       <Box x={274} y={y} w={118} h={44} lines={[address, state]} tone={colour} size={13} dash={index === 2 ? '5 3' : undefined} /></g>; })}
-    <path d="M49 122V212H333V206" fill="none" stroke={tone.fault} strokeWidth="2" strokeDasharray="5 4" /><Arrow x1={333} y1={212} x2={333} y2={200} color={tone.fault} width={2} />
+    <path d="M49 188V212H333V206" fill="none" stroke={tone.fault} strokeWidth="2" strokeDasharray="5 4" /><Arrow x1={333} y1={212} x2={333} y2={200} color={tone.fault} width={2} />
     <Label x={190} y={230} size={13} tone={tone.fault}>an old connection still leads here</Label>
   </>;
 }

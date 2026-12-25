@@ -5,7 +5,7 @@ import {
 } from './kit.jsx';
 import { electionHistory, fencingHistory, quorumOverlap, replicaHistory, voterGroups } from './models.js';
 
-const tones = { copy: tone.stored, ask: tone.request, request: tone.request, append: tone.stored, reply: tone.reply };
+const tones = { copy: tone.stored, ask: tone.request, request: tone.request, append: tone.stored, reply: tone.reply, answer: tone.reply };
 
 /** Arrow between two nodes of a row. Neighbours get a straight arrow and the outer pair an arc over the middle one. */
 function Hop({ xs, y, from, to, kind, lost, lift = 46 }) {
@@ -18,9 +18,10 @@ function Hop({ xs, y, from, to, kind, lost, lift = 46 }) {
   }
   const top = y - lift;
   const middle = (x1 + x2) / 2;
+  const [start, end] = lift > 50 ? [x1 - sign * 4, x2 + sign * 4] : [x1 + sign * 8, x2 - sign * 8];
   return lost ? <g><path d={`M${x1 + sign * 8} ${y - 22}Q${x1 + sign * 16} ${top} ${middle - sign * 10} ${top}`} fill="none" stroke={colour} strokeWidth="2.4" strokeDasharray="5 4" /><Cross x={middle + sign * 4} y={top} /></g>
-    : <g><path d={`M${x1 + sign * 8} ${y - 22}Q${x1 + sign * 16} ${top} ${middle} ${top}Q${x2 - sign * 16} ${top} ${x2 - sign * 10} ${y - 32}`} fill="none" stroke={colour} strokeWidth="2.4" />
-      <Arrow x1={x2 - sign * 11} y1={y - 36} x2={x2 - sign * 8} y2={y - 22} color={colour} width={2.4} /></g>;
+    : <g><path d={`M${start} ${y - 22}Q${start + sign * 8} ${top} ${middle} ${top}Q${end - sign * 8} ${top} ${end - sign * 2} ${y - 32}`} fill="none" stroke={colour} strokeWidth="2.4" />
+      <Arrow x1={end - sign * 3} y1={y - 36} x2={end} y2={y - 22} color={colour} width={2.4} /></g>;
 }
 
 const columns = width => [Math.max(52, width * 0.17), width / 2, width - Math.max(52, width * 0.17)];
@@ -59,7 +60,7 @@ export function QuorumLab() {
       <Slider name="Copies that stored the write" value={w} min={1} max={replicas} onChange={setWritten} />
       <Slider name="Replicas that answer the read" value={r} min={1} max={replicas} onChange={setRead} />
     </ControlGroup>
-    <Outcome items={[['Shared in the worst case', shared], ['Smallest safe read set', replicas - w + 1], ['Replicas a write can lose', replicas - w]]}>
+    <Outcome items={[['Shared in the worst case', shared], ['Smallest safe read set', replicas - w + 1], ['Replicas that may be down during a write', replicas - w], ['Stored copies that may fail', w - 1]]}>
       {shared ? `However the sets are chosen, at least ${shared === 1 ? 'one replica' : shared + ' replicas'} in the read set ${shared === 1 ? 'has' : 'have'} the new version v2.`
         : 'All replicas in the read set can still hold the old version v1.'}
     </Outcome>
@@ -142,7 +143,7 @@ export function VoterLab() {
       <Slider name="Voters cut off" value={cut} min={0} max={Math.floor(voters / 2)} onChange={setCutOff} />
       <Slider name="Voters stopped" value={lost} min={0} max={voters} onChange={setStopped} />
     </ControlGroup>
-    <Outcome items={[['Votes needed', need], ['Voters it can lose', canLose], ['Running voters on each side', groups.map(({ live }) => live).join(' and ')]]}>
+    <Outcome items={[['Votes needed', need], ['Voters it can lose without a split', canLose], ['Running voters on each side', groups.map(({ live }) => live).join(' and ')]]}>
       {winner ? `The side with ${winner.live} running voters has the ${need} it needs. ${groups.length > 1 ? 'The other side must wait.' : ''}`
         : `Neither side has ${need} running voters that can reach each other, so nothing new is decided. Earlier decisions stay safe.`.replace('Neither side has', groups.length > 1 ? 'Neither side has' : 'The group does not have')}
     </Outcome>

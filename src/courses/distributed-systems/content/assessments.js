@@ -44,7 +44,7 @@ export const storageReview = review('data-replication-review', 'Review · Copies
     ['The history violates linearizability', 'The history proves eventual convergence', 'The history violates all consistency models'], 0,
     'A linearizable history must respect the completed update before the later read.'],
   ['partitions-and-pacelc', 'Catalog reads use a local copy when links are healthy to avoid a 45 ms round trip. What trade-off is this?',
-    ['Partition availability for partition consistency', 'Healthy-path latency for stronger freshness', 'Clock uncertainty for request throughput'], 1,
+    ['Partition availability for partition consistency', 'Weaker freshness for lower healthy-path latency', 'Clock uncertainty for request throughput'], 1,
     'PACELC’s else case compares healthy latency with the consistency provided by coordination.'],
 ]);
 
@@ -111,9 +111,9 @@ export const capstone = {
       ['Whether the hold persisted in the final store', 'Whether the fault was within the declared model', 'Whether the queue recovered within its objective'], 2,
       'The durable reservation count checks one safety claim. Recovery requires time and backlog evidence.'],
   ]),
-  description: 'Use a design record and synthetic histories to defend a library reservation and catalog architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',
+  description: 'Use a design record and synthetic histories to defend a library reservation and catalogue architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',
   task: [
-    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalog data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
+    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalogue data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
     '1. Draw a service diagram and list the owner, acknowledgement boundary and consistency promise for lookup, reservation and notification. Compare a single-owner design with replicated or sharded ownership and write down when you would switch.',
     '2. Use the exchange, replica and capacity labs or the Node fixtures on the Sources page to capture a baseline, a lost reply, an isolated replica and a worker outage. The lab uses 50 requests/s per worker to show queue mechanics. Calculate the capstone’s capacity separately from the figures above. Record control values and the model’s limits. Sketch a durable state history for a retry and relay replay with stable keys.',
     '3. Compute the post-fault deficit and the upper bound on the steady-state success fraction. Change one operating control or capacity assumption and predict its effect on the objective. Specify a controlled load test that could disprove the 200 ms objective, including timeouts, rejected requests, queue age and what counts as successful recovery.',
@@ -122,7 +122,7 @@ export const capstone = {
   criteria: [
     'The diagram locates authoritative state and defines consistency, acknowledgement and a distinct user-visible outcome for each operation.',
     'The fault model declares reachability, durable recovery and correlated failures. The last-copy invariant holds through the illustrated partition and retry histories.',
-    'The record gives repeatable lab settings, traces, observations and a clear limit on how the synthetic results generalize.',
+    'The record gives repeatable lab settings, traces, observations and a clear limit on how the synthetic results generalise.',
     'The calculation identifies the 10 lookups/s deficit and the 110/120 ≈ 91.7% capacity ceiling. Show how the proposed change affects the objective, count misses against attempted work and check recovery.',
     'The alternatives are compared against the actual requirements, and the decision includes a concrete trigger for reconsideration.',
   ],

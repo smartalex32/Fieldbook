@@ -17,20 +17,21 @@ export function CommitLab() {
   const change = setter => value => { setter(value); clock.reset(); };
   const state = who => passed(run.finish[who], now) ? run.outcome[who] === 'commit' ? 'saved' : 'undone' : passed(10, now) ? 'locked, waiting' : 'not asked';
   const over = passed(run.moments.at(-1), now);
-  const broken = !run.whole && passed(run.finish.east, now) && passed(run.finish.west, now);
-  const waiting = passed(26, now) && !(passed(run.finish.east, now) && passed(run.finish.west, now));
+  const both = passed(run.finish.east, now) && passed(run.finish.west, now);
+  const broken = !run.whole && both;
+  const waiting = passed(26, now) && !both;
   return <LaneLab caption="A bar shows how long a branch keeps its copy locked. A cross on the coordinator’s lane marks its crash. It comes back at 105 ms and reads its saved decision.">
     <ControlGroup title="What happens">
       <Select name="Coordinator" value={crash} onChange={change(setCrash)} options={[['none', 'Runs without a fault'], ['before', 'Crashes before saving a decision'], ['after', 'Crashes after telling East only']]} />
       <Select name="West" value={west} onChange={change(setWest)} options={[['waits', 'Votes yes and waits'], ['gives up', 'Votes yes, undoes after 30 ms'], ['refuses', 'Votes no']]} />
     </ControlGroup>
-    <PlotStage formula="both save or both undo" status={broken ? 'Branches disagree' : over ? `Both ${run.decision === 'commit' ? 'saved' : 'undone'}` : waiting ? 'Outcome open' : 'Asking'} tone={broken ? 'danger' : over ? 'success' : 'signal'}>
+    <PlotStage formula="both save or both undo" status={broken ? 'Branches disagree' : both ? `Both ${run.decision === 'commit' ? 'saved' : 'undone'}` : waiting ? 'Outcome open' : 'Asking'} tone={broken ? 'danger' : both ? 'success' : 'signal'}>
       <Drawing maxWidth={660} height={lanesHeight(3, { y: 46, gap: 72, foot: 36 })} label={`${Math.round(now)} ms. East is ${state('east')} and West is ${state('west')}.`}>
         {width => <Lanes x={92} w={width - 106} y={46} gap={72} foot={36} lanes={[{ name: 'Coordinator', down: run.down ? [[run.down.from, run.down.to]] : [] }, { name: 'East' }, { name: 'West' }]}
           domain={[0, 125]} ticks={[0, 25, 50, 75, 100, 125]} unit="milliseconds" now={now} ghost cursor
           spans={[{ lane: 1, from: 10, to: run.finish.east, tone: tone.limit }, { lane: 2, from: 10, to: run.finish.west, tone: tone.limit }]}
           messages={run.messages.map(({ kind, ...message }) => ({ ...message, tone: answerTone[kind] }))}
-          marks={west === 'gives up' ? [{ at: 48, lanes: [2, 2], tone: tone.fault }] : []}
+          marks={run.givesUp ? [{ at: run.givesUp, lanes: [2, 2], tone: tone.fault, label: 'gives up' }] : []}
           events={[{ lane: 0, at: run.decided, tone: answerTone[run.decision], label: run.decision },
             ...['east', 'west'].map((who, index) => ({ lane: index + 1, at: run.finish[who], tone: answerTone[run.outcome[who]], label: run.outcome[who] === 'commit' ? 'saved' : 'undone', below: true, anchor: run.finish[who] > 105 ? 'end' : 'middle' }))]} />}
       </Drawing>
@@ -38,8 +39,10 @@ export function CommitLab() {
     <LanePlayback clock={clock} readout={Math.round(now) + ' ms'} />
     <Outcome quiet={clock.playing} items={[['East', state('east')], ['West', state('west')], ['Saved decision', passed(run.decided, now) ? run.decision : 'none yet']]}>
       {broken ? 'East saved its half and West undid its half. The transfer is broken.'
-        : over ? run.givesUp ? 'West guessed “undo” and was lucky, because the coordinator had saved no decision.' : west === 'refuses' ? 'One no is enough to stop the transfer. Both branches keep their old counts.' : `Both branches ${run.decision === 'commit' ? 'saved their half' : 'undid their half'}.${crash === 'none' ? '' : ' The wait lasted until the coordinator came back.'}`
+        : over ? run.givesUp ? 'West guessed “undo” and was lucky, because the coordinator had saved no decision.' : west === 'refuses' ? 'One no is enough to stop the transfer. Both branches keep their old counts.' : `Both branches ${run.decision === 'commit' ? 'saved their half' : 'undid their half'}.${crash === 'none' ? '' : ' The wait lasted until the coordinator came back.'}${west === 'gives up' ? ' The decision reached West before its 30 ms were over, so it did not undo anything.' : ''}`
+          : both ? 'Both branches have undone their part. The coordinator repeats its decision when it returns.'
           : run.down && passed(run.down.from, now) ? 'The coordinator is down or has only just returned. A branch that voted yes cannot know the outcome on its own.'
+            : passed(run.decided, now) ? 'The decision is saved. Now the coordinator can tell the branches.'
             : passed(26, now) ? 'The votes are in. The coordinator has to save its decision before it tells anybody.' : 'Each branch locks its copy and saves its vote before it answers.'}
     </Outcome>
   </LaneLab>;
@@ -65,13 +68,14 @@ export function SagaLab() {
       <ChipToggle label="Lose the first reply from the seat service" checked={lostReply} onChange={change(setLostReply)} />
     </ControlGroup>
     <PlotStage formula="each step saves on its own" status={over ? run.result === 'confirmed' ? 'Confirmed' : 'Cancelled' : 'Pending'} tone={over ? run.result === 'confirmed' ? 'success' : 'primary' : 'signal'}>
-      <Drawing maxWidth={680} height={lanesHeight(4, { y: 26, gap: 62, foot: 26, unit: false }) + 34} label={`Seat ${last('seats') ?? 'free'}, supplies ${last('supplies') ?? 'untouched'}, mail ${last('mail') ?? 'not sent'}. The reader sees ${over ? run.result : 'pending'}.`}>
-        {width => <Lanes x={74} w={width - 86} y={26} gap={62} foot={26} lanes={[{ name: 'Workflow' }, { name: 'Seats' }, { name: 'Supplies' }, { name: 'Mail' }]} domain={[0, 106]} now={now} ghost cursor
+      <Drawing maxWidth={680} height={lanesHeight(4, { y: 26, gap: 62, foot: 26, unit: false }) + 48} label={`Seat ${last('seats') ?? 'free'}, supplies ${last('supplies') ?? 'untouched'}, mail ${last('mail') ?? 'not sent'}. The reader sees ${over ? run.result : 'pending'}.`}>
+        {width => <Lanes x={74} w={width - 86} y={26} gap={62} foot={26} lanes={[{ name: 'Workflow' }, { name: 'Seats' }, { name: 'Supplies' }, { name: 'Mail' }]} domain={[0, 116]} now={now} ghost cursor
           messages={run.messages.map(({ kind, ...message }) => ({ ...message, tone: kind === 'no' ? tone.fault : kind === 'yes' ? tone.reply : tone.request }))}
-          events={run.changes.map(({ service, state, at }) => ({ lane: ['seats', 'supplies', 'mail'].indexOf(service) + 1, at, tone: sagaTone[state], label: state, below: true, dy: state === 'released' && service === 'supplies' ? 16 : 0, anchor: state === 'released' && service === 'seats' ? 'end' : 'middle' }))}>
-          {(px, laneY) => { const y = laneY(3) + 38; const done = over ? px(Math.min(now, run.end)) : px(now); return <>
+          events={run.changes.map(({ service, state, at }) => ({ lane: ['seats', 'supplies', 'mail'].indexOf(service) + 1, at, tone: sagaTone[state], label: state, below: true, anchor: at > 90 ? 'end' : service === 'supplies' && state === 'released' ? 'start' : 'middle' }))}>
+          {(px, laneY) => { const y = laneY(3) + 50; const done = px(Math.min(now, run.end)); const last = run.result === 'confirmed' ? tone.reply : tone.fault; return <>
             <Label x={66} y={y + 19} anchor="end" size={13} weight={700}>Reader</Label>
-            <Cell x={px(0)} y={y} w={Math.max(4, done - px(0))} h={28} tone={over ? run.result === 'confirmed' ? tone.reply : tone.fault : tone.limit} strong={over}>{done - px(0) > 64 ? over ? run.result : 'pending' : undefined}</Cell>
+            <Cell x={px(0)} y={y} w={Math.max(4, done - px(0))} h={28} tone={tone.limit}>{done - px(0) > 64 ? 'pending' : undefined}</Cell>
+            {over && <><Cell x={done} y={y} w={px(10) - px(0)} h={28} tone={last} strong /><Label x={done + px(10) - px(0)} y={y - 6} anchor="end" size={13} tone={last}>{run.result}</Label></>}
           </>; }}
         </Lanes>}
       </Drawing>

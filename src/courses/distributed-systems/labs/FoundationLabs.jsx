@@ -158,7 +158,7 @@ export function RedeliveryLab() {
       <Drawing maxWidth={640} height={lanesHeight(4, { y: 30, gap: 56, unit: true }) + 4} label={`${Math.round(now)} ms. ${run.messages.filter(({ kind, arrive }) => kind === 'job' && arrive <= now).length} deliveries so far and ${saved} holds saved.`}>
         {width => <Lanes x={70} w={width - 82} y={30} gap={56} lanes={[{ name: 'Queue' }, { name: 'Worker 1', down: run.crashAt === null ? [] : [[run.crashAt]] }, { name: 'Worker 2' }, { name: 'Holds' }]}
           domain={[0, 84]} ticks={[0, 20, 40, 60, 80]} unit="milliseconds" now={now} ghost cursor
-          messages={run.messages.map(({ kind, ...message }) => ({ ...message, label: names[kind][0], tone: names[kind][1], along: message.from === 1 && message.to === 3 ? 0.72 : message.from === 2 && message.to === 0 ? 0.8 : message.to === 2 ? 0.72 : 0.5, side: message.from === 2 && message.to === 0 ? 'left' : 'right' }))}
+          messages={run.messages.map(({ kind, ...message }) => ({ ...message, label: names[kind][0], tone: names[kind][1], along: message.from === 1 && message.to === 3 ? 0.72 : message.from === 2 && message.to === 0 ? 0.8 : message.to === 2 ? 0.72 : 0.5, side: message.from === 2 ? 'left' : 'right' }))}
           events={run.saves.map((at, index) => ({ lane: 3, at, tone: index ? tone.fault : tone.stored, label: index ? '2nd hold' : 'hold', below: true }))} />}
       </Drawing>
     </PlotStage>
