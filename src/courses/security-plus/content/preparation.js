@@ -5,10 +5,13 @@ export const orientation = {
   markdown: true,
   title: 'Start here: the SY0-801 study plan',
   summary: 'Use the official objective numbers to plan your study and use practice results to find what to revisit.',
+  intuition: 'Before a long hike you look at the map and check your shoes. You do not spend equal time on every kilometre: the steep part gets more practice. This lesson is the map for the exam. It shows how the points are shared out and helps you check whether you are ready to start.',
+  figureAfter: 'Five exam domains',
+  conceptFigures: { 'Check your preparation before objective 1.1': 'two-logs' },
   concepts: [
     {
       title: 'What the certification measures',
-      text: 'Security+ V8 assesses the reasoning an entry-level security practitioner uses to choose controls, interpret evidence, and manage organizational risk. Start with what would make a business service safe enough and usable. For a customer portal, for example, the appropriate answer depends on whether the task involves proving a user’s identity, limiting their access, preserving evidence after an incident, or choosing a tolerable downtime.',
+      text: 'Security+ V8 tests how somebody at the start of a security career thinks. It asks you to choose controls, which are measures that reduce risk, to read evidence, and to manage an organisation’s risks.\n\nStart each question with what would make a service safe enough and still usable. Take a customer portal. The right answer depends on the task. You may have to prove who a user is, or limit what that user may do. You may have to keep evidence after an incident, or decide how long the portal may be out of service.',
     },
     {
       title: 'Check your preparation before objective 1.1',
@@ -24,15 +27,15 @@ If two or more answers were unfamiliar, work [Networking and systems before secu
     },
     {
       title: 'Five exam domains',
-      text: 'The published SY0-801 blueprint assigns 16% to general concepts, 24% to threats and vulnerabilities, 19% to architecture, 27% to operations, and 14% to program management. Each numbered objective has a corresponding lesson here. Learn the core concepts first, then use the weights to decide where to spend additional time after your first diagnostic pass.\n\nSome objectives ask you to explain distinctions, while scenario objectives ask you to choose an action under constraints. Practice by stating the evidence that makes an answer appropriate, and by naming the fact that would change your decision.',
+      text: 'The blueprint is the official plan of the exam. For SY0-801 it assigns 16% to general concepts, 24% to threats and vulnerabilities, 19% to architecture, 27% to operations, and 14% to program management.\n\nEach numbered objective has a corresponding lesson here. Learn the core concepts first, then use the weights to decide where to spend additional time after your first diagnostic pass.\n\nSome objectives ask you to explain a difference. Others describe a situation and ask what you would do. For the second kind, practise two things: say which evidence makes your answer right, and name one fact that would change it.',
     },
     {
       title: 'Multiple-choice and performance-based items',
-      text: 'CompTIA lists up to 90 questions in 90 minutes, including both multiple-choice and performance-based questions. Performance-based questions can ask you to interpret artifacts or apply several decisions in a single scenario. Use the course’s synthetic workbooks to practice reading a diagram, triaging alerts, evaluating access and justifying what you would do next.\n\nThe published passing score of 750 uses a 100–900 scale. A practice percentage is an indicator of topic gaps. It cannot be converted directly into a CompTIA scaled score.',
+      text: 'CompTIA lists up to 90 questions in 90 minutes, including both multiple-choice and performance-based questions. A performance-based question gives you something to work with, such as a log or a network plan, and may ask for several decisions. The invented cases in this course let you practise that: read the evidence, choose, and give your reason.\n\nThe published passing score of 750 uses a 100–900 scale. It is not a percentage. Your result here shows which topics need work, but it cannot be converted into a CompTIA score.',
     },
     {
       title: 'An efficient practice loop',
-      text: 'For each lesson, close the notes and explain each term in your own words. Answer the practice question before revealing the reasoning. Revisit an objective a day later with a different scenario, then record whether the miss came from a missing definition, incorrect evidence, a time error, or confusion about what the question asked.\n\nIn a scenario, identify the asset, the undesired outcome, and the constraint. Distinguish the first appropriate action from the long-term corrective action. For example, containing an active incident protects services today, while changing a policy or fixing its root cause reduces recurrence later.',
+      text: 'For each lesson, close the notes and explain each term in your own words. Answer the practice question before revealing the reasoning.\n\nRevisit an objective a day later with a different scenario. Then record why you missed a question. You may have lacked a definition, read the evidence wrongly, made a time error, or misunderstood what was asked.\n\nIn a scenario, find three things: what has to be protected, what must not happen, and what limits your choice. Then separate the first step from the lasting repair. Stopping an incident protects the service today. Removing its cause keeps it from coming back.',
     },
   ],
   questions: [
@@ -48,10 +51,13 @@ export const primer = {
   markdown: true,
   title: 'Networking and systems before security',
   summary: 'Follow a request through a network and review the terms you will need for the security lessons.',
+  intuition: 'You want to visit a friend in a building you do not know. You look up the address, find the street, ring at the right door, check that it is really your friend who opens, and only then say why you came. If nobody lets you in, it helps to know at which of these steps you stopped. A browser goes through the same kind of steps.',
+  figureAfter: 'Trace one request',
+  conceptFigures: { 'Follow one benign sign-in on a timeline': 'sign-in-steps', 'Hosts, workloads, identity, and data': 'data-places', 'Begin with inventory and observations': 'lease-record' },
   concepts: [
     {
       title: 'Trace one request',
-      text: 'A client asks for a service. The Domain Name System (DNS) looks up names, an Internet Protocol (IP) address identifies a network destination, and a port identifies a service endpoint for a transport such as TCP or UDP. A switch forwards local link traffic. A router forwards packets between networks. A firewall permits or denies traffic according to security policy, and a proxy receives and relays requests on behalf of one side.\n\nA successful DNS answer shows that a name resolved. It does not establish that a connection, certificate validation, or application login succeeded. Trace the request through each boundary before deciding what control failed.',
+      text: 'A client, such as your browser, asks for a service. The Domain Name System (DNS) turns the name into an Internet Protocol (IP) address, which identifies a destination on the network. A port is a number that identifies one service at that destination. TCP and UDP are the two usual ways to carry the data.\n\nSeveral devices stand on the way. A switch passes traffic on inside the local network. A router passes it from one network to another. A firewall allows or refuses it according to rules. A proxy receives requests and passes them on for one of the two sides.\n\nAn answer from DNS shows only that the name was found. The connection, the check of the certificate and the login can still fail. Follow the request step by step before you decide which control failed.',
     },
     {
       title: 'Follow one benign sign-in on a timeline',
@@ -69,15 +75,15 @@ The table follows one connection attempt. If the browser stops after a certifica
     },
     {
       title: 'Layer and distinguish the common protocols',
-      text: 'IP is the network layer. TCP provides an ordered byte stream with connection and loss handling. UDP sends datagrams without that connection machinery. HTTP is an application protocol. TLS protects application traffic and helps authenticate endpoints, and HTTPS applies it to HTTP. Conventional HTTP uses TCP port 80, HTTPS commonly uses TCP port 443, and HTTP/3 commonly uses UDP port 443. SSH normally uses TCP 22. DNS commonly uses UDP or TCP 53. A port is a useful clue and requires other evidence to identify the actual traffic.\n\nOther common scenario clues include SMTP server-to-server mail on TCP 25, mail submission commonly on TCP 587, Kerberos on TCP or UDP 88, and LDAP on TCP 389 with security depending on the configured protection. Diagnose based on the service, encryption and policy as well as the number.',
+      text: 'A protocol is an agreement about how systems talk to each other. IP brings packets to the right destination. TCP sets up a connection, keeps the data in order and sends lost pieces again. UDP simply sends single messages and leaves such checks to others.\n\nHTTP is the protocol for web pages. TLS encrypts the traffic and lets the client check whom it is talking to. HTTPS is HTTP protected by TLS.\n\nEach service has a usual port. HTTP uses TCP port 80, HTTPS commonly uses TCP port 443, and HTTP/3 commonly uses UDP port 443. SSH normally uses TCP 22. DNS commonly uses UDP or TCP 53.\n\nA port is a useful clue and requires other evidence to identify the actual traffic.\n\nSome more ports appear often in questions. Mail servers send mail to each other with SMTP on TCP 25, and a mail program usually hands in its mail on TCP 587. Kerberos, a sign-in protocol, uses TCP or UDP 88. LDAP, which looks up users in a directory, uses TCP 389, and its protection depends on the settings. Never judge by the number alone. Look at the service, the encryption and the rules too.',
     },
     {
       title: 'Hosts, workloads, identity, and data',
-      text: 'An endpoint is a device or workload that runs applications, holds data, and communicates. An operating system manages running processes, memory, devices and files. A virtual machine runs with virtualized hardware and its own guest OS. Containers usually share a host kernel and isolate processes and dependencies. Each identity, including a service account used by software, needs a defined scope and owner.\n\nDescribe data as it rests in storage, travels in transit, or is processed in use. At each boundary ask who controls the configuration, who can see the data, and who owns a recoverable copy.',
+      text: 'An endpoint is a device that runs applications, holds data and communicates, such as a laptop or a server. Its operating system manages running programs, memory, devices and files.\n\nSeveral systems can share one machine. A virtual machine behaves like a separate computer with its own operating system. A container is lighter: it keeps an application and its parts separate, but usually shares the core of the host’s operating system, the kernel.\n\nPrograms need identities too. An account that a program uses is called a service account. Like every other account, it needs an owner and a clear limit on what it may do.\n\nData can be at rest in storage, in transit between systems, or in use while it is processed or shown. For each of these, ask who controls the settings, who can see the data, and who keeps a copy that could be restored.',
     },
     {
       title: 'Begin with inventory and observations',
-      text: 'An asset inventory lists which resources exist, who owns them, and how critical they are. A baseline records normal configuration or behavior. An event is an observation. An alert is an event or combination flagged for review. An incident is a security occurrence requiring response according to the organization’s criteria.\n\nConsistent timestamps, stable identifiers and context let you join evidence across systems. Record where an observation came from. For example, an application log may identify a user and action, while a network flow record can identify communicating endpoints without showing application contents.',
+      text: 'An asset inventory lists what exists, who owns it and how important it is. A baseline records what is normal, for example the usual settings or the usual amount of traffic.\n\nAn event is something that was observed. An alert is an event, or a group of events, that a rule has marked for review. An incident is an event that harms or threatens security and needs a response, by the rules of the organisation.\n\nTo join records from different systems you need clocks that agree, names that do not change, and some context. Always note where an observation comes from. An application log may name a user and an action. A network flow record may show which two addresses exchanged data, but not what was inside.',
     },
   ],
   questions: [
@@ -97,6 +103,9 @@ export const casework = {
   markdown: true,
   title: 'Performance practice: investigate and contain',
   summary: 'Use identity, device and network records to decide how to contain a synthetic incident and explain what remains uncertain.',
+  intuition: 'A smoke detector goes off in a block of flats. You do not begin by blaming someone. You note the time, find the flat, close its door and keep the place as it is, so that the cause can be found later. An incident on a network asks for the same calm order.',
+  figureAfter: 'Make a timeline before naming the cause',
+  conceptFigures: { 'Choose an action proportional to the evidence': 'isolate-or-shutdown' },
   concepts: [
     {
       title: 'Refresh three reading skills before the case',
@@ -117,15 +126,15 @@ Only the time-matched lease record ties the flow to LT-0417. An address can be r
     },
     {
       title: 'Make a timeline before naming the cause',
-      text: 'Normalize timestamps and tie records to stable identifiers such as a device or account. Write which facts are directly observed, which are inferred, and what evidence is missing. A new sign-in location and unusual egress close in time create a reasonable investigation hypothesis. They still need to be linked by identity or endpoint evidence before claiming a common cause.',
+      text: 'Bring all times to one time zone and connect each record to something that stays the same, such as a device or an account. Then make three lists: what was directly observed, what you only conclude from it, and what is missing.\n\nA sign-in from a new place and a large amount of outgoing data shortly afterwards are a good reason to look closer. Together they form a hypothesis, an explanation that still has to be tested. Before you say that both have one cause, an identity or a record from the device has to link them.',
     },
     {
       title: 'Choose an action proportional to the evidence',
-      text: 'If a managed workstation is associated with a high-confidence ongoing incident, approved isolation can reduce outbound impact while preserving the endpoint for investigation. Broad shutdown is a different intervention with a larger availability cost. When the evidence is weak, gather a useful confirming data source first and follow escalation policy for high-impact assets.',
+      text: 'Suppose the evidence strongly links one managed workstation to an incident that is still going on. An approved isolation then stops it from sending more data and keeps the machine for the investigation. Switching off everything would stop the incident too, but nobody could work.\n\nWhen the evidence is weak, first collect the one record that would confirm or remove the suspicion. For very important systems, follow the escalation policy. It says who has to be asked.',
     },
     {
       title: 'Preserve what the team needs to learn',
-      text: 'Record the original observation, timestamps, file or image hashes, custody transfers and responder actions. Volatile data can disappear on reboot. The authorized forensic team weighs collection needs against immediate harm and preserves a reference copy. Track every decision in the ticket so later teams can reconstruct the chain of events.',
+      text: 'Keep the original observation with its time, the hashes of files and disk images, every handover, and every action that was taken.\n\nSome data is volatile: it is lost when the machine restarts, like the contents of memory. The authorised forensic team decides whether to collect it first or to stop the harm first, and keeps an untouched reference copy.\n\nWrite each decision in the ticket. Another team should be able to follow the chain of events later.',
     },
   ],
   questions: [
@@ -142,14 +151,16 @@ export const practiceExam = {
   id: 'practice-exam',
   title: 'Security+ V8 mixed-domain practice exam',
   summary: 'Answer 50 practice questions, review your results by domain and revisit the lessons you missed.',
+  intuition: 'A driving lesson with an examiner’s form shows what to practise next. One mistake at a roundabout is not the end, but four mistakes at roundabouts tell you where to go tomorrow. Use this practice exam in the same way.',
+  figureAfter: 'Use the assessment to guide revision',
   concepts: [
     {
       title: 'Respond as you would on a first pass',
-      text: 'Use the scenario constraints and choose the strongest answer among the choices. Read whether the prompt asks for a root cause, type of control, evidence source, first response, or longer-term adjustment. You can navigate between questions and submit once you are satisfied. Unanswered items count as missed.',
+      text: 'Read what each question really asks for. It may want the cause of a problem, a type of control, a source of evidence, the first step, or a lasting change. Then use the facts of the case and choose the strongest answer.\n\nYou can go back and forth between the questions, and you submit the form when you are ready. A question without an answer counts as missed.',
     },
     {
       title: 'Use the assessment to guide revision',
-      text: 'The fifty items are allocated approximately by the published weights and collectively test every numbered objective. After submission, find the objective attached to each explanation and revisit the lesson for overlooked evidence or definitions. Pair this form with the performance exercises embedded in the course. The practice result is a study diagnostic and uses raw scoring.',
+      text: 'The fifty questions follow the published weights as closely as whole numbers allow, and every numbered objective appears at least once. After you submit, each explanation names its objective. Open that lesson again and find what you missed: a definition, or a piece of evidence.\n\nUse this form together with the cases in the lessons. The result counts correct answers only. It guides your study and does not predict an exam score.',
     },
   ],
   questions: [
