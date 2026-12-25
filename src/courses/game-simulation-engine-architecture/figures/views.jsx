@@ -29,14 +29,21 @@ function Layers() {
 }
 
 function Spaces() {
-  const s = 12; const at = ([x, y]) => [150 + (x - 8) * s, 126 - (y - 5) * s];
+  // The camera at (10, 8) m sees 32 × 18 m. World and picture use the same 7 units for one metre, which is 20 pixels.
+  const s = 7; const at = ([x, y]) => [150 + (x + 6) * s, 28 + (17 - y) * s]; const pixel = ([x, y]) => [x / 20 * s, y / 20 * s];
+  const [worker, lantern, camera] = [at([13, 10]), at([13, 11]), at([10, 8])]; const [seenWorker, seenLantern] = [pixel([380, 140]), pixel([380, 120])];
+  const small = ([x, y]) => <Dot x={x} y={y} r={2.6} tone={tone.stock} />;
   return <>
-    <Head y={18}>Own</Head><Worker x={34} ground={112} scale={1.2} /><Lantern x={34} y={40} /><Text x={34} y={134}>(0, 1) m</Text>
-    <Head x={110} y={18}>World</Head><Ray from={[118, 126]} to={[232, 126]} tone={c.axis} /><Ray from={[118, 126]} to={[118, 36]} tone={c.axis} />
-    <rect x={at([6.8, 0])[0]} y={at([0, 11])[1]} width={6.4 * s} height={5 * s} fill={tone.view} fillOpacity=".1" stroke={tone.view} strokeWidth="1.8" /><Dot x={at([10, 8])[0]} y={at([10, 8])[1]} r={3} tone={tone.view} /><Dot x={at([13, 10])[0]} y={at([13, 10])[1]} /><Text x={174} y={148}>(13, 10) m</Text>
-    <Head x={262} y={18} tone={tone.view}>Picture</Head><Screen x={262} y={34} w={128} h={92}><path d="M64 4V88M4 46H124" stroke={c.grid} strokeWidth="1.6" /><Dot x={64 + 60 * 0.42} y={46 - 40 * 0.42} /></Screen><Text x={326} y={148}>(380, 140) pixels</Text>
-    <Ray from={[62, 82]} to={[108, 82]} tone={c.axis} /><Ray from={[232, 82]} to={[258, 82]} tone={c.axis} />
-    <Text x={8} y={180} anchor="start" tone={tone.view}>Camera at (10, 8) m, 20 pixels for each metre.</Text><Text x={8} y={198} anchor="start">Right: 320 + 20 × 3. Up: 180 − 20 × 2.</Text>
+    <Head y={18}>From the worker</Head><Ray from={[20, 122]} to={[104, 122]} tone={c.axis} /><Ray from={[40, 140]} to={[40, 34]} tone={c.axis} /><Dot x={40} y={122} r={7} /><Lantern x={40} y={69} />
+    <Text x={54} y={66} anchor="start" tone={tone.stock}>lantern</Text><Text x={54} y={83} anchor="start" tone={tone.stock}>(0, 1) m</Text><Text x={54} y={142} anchor="start" tone={tone.world}>worker</Text>
+    <Head x={150} y={18}>In the world (m)</Head><Ray from={[142, at([0, 0])[1]]} to={[388, at([0, 0])[1]]} tone={c.axis} /><Ray from={[at([0, 0])[0], 160]} to={[at([0, 0])[0], 22]} tone={c.axis} />
+    <rect x={150} y={28} width={32 * s} height={18 * s} fill={tone.view} fillOpacity=".1" stroke={tone.view} strokeWidth="1.8" /><Dot x={camera[0]} y={camera[1]} r={3} tone={tone.view} /><Text x={camera[0]} y={camera[1] + 20} tone={tone.view}>camera (10, 8)</Text>
+    <Dot x={worker[0]} y={worker[1]} r={4} />{small(lantern)}<Text x={worker[0] + 10} y={worker[1] + 12} anchor="start" tone={tone.world}>(13, 10)</Text><Text x={worker[0] + 10} y={worker[1] - 6} anchor="start" tone={tone.stock}>(13, 11)</Text>
+    <Ray from={[118, 90]} to={[146, 90]} tone={c.axis} /><Ray from={[262, 158]} to={[262, 192]} tone={c.axis} />
+    <Head x={8} y={210} tone={tone.view}>In the picture</Head><Text x={8} y={228} anchor="start">(pixels)</Text><Text x={8} y={262} anchor="start">20 pixels for</Text><Text x={8} y={279} anchor="start">each metre</Text>
+    <Screen x={150} y={196} w={32 * s} h={18 * s}><path d={`M${16 * s} 3V${18 * s - 3}M3 ${9 * s}H${32 * s - 3}`} stroke={c.grid} strokeWidth="1.6" /><Text x={7} y={18} anchor="start" tone={c.muted}>(0, 0)</Text><Text x={16 * s} y={9 * s + 20} tone={c.muted}>(320, 180)</Text>
+      <Dot x={seenWorker[0]} y={seenWorker[1]} r={4} />{small(seenLantern)}<Text x={seenWorker[0] + 10} y={seenWorker[1] + 12} anchor="start" tone={tone.world}>(380, 140)</Text><Text x={seenWorker[0] + 10} y={seenWorker[1] - 6} anchor="start" tone={tone.stock}>(380, 120)</Text></Screen>
+    <Text x={8} y={346} anchor="start" tone={tone.world}>Worker: 320 + 20 × 3 = 380 and 180 − 20 × 2 = 140.</Text><Text x={8} y={364} anchor="start" tone={tone.stock}>Lantern: 1 m higher, so 180 − 20 × 3 = 120.</Text>
   </>;
 }
 
@@ -60,9 +67,9 @@ function PassOrder() {
   const x = value => 104 + value * 90;
   return <>
     <Bar x={x(0)} y={16} w={x(1) - x(0) - 6} h={28} tone={tone.view} strong>ground</Bar><Bar x={x(1)} y={16} w={x(1) - x(0) - 6} h={28} tone={tone.view} strong>water</Bar><Bar x={x(2)} y={16} w={x(1) - x(0) - 6} h={28} tone={tone.view} strong>menus</Bar><Text x={96} y={35} anchor="end">passes</Text>
-    {[['depth', 0, 2], ['colour', 0, 3]].map(([name, from, to], row) => { const y = 74 + row * 44; return <g key={name}><Text x={96} y={y + 16} anchor="end">{name}</Text><rect x={x(from) + 40} y={y} width={x(to) - x(from) - 88} height="22" rx="11" fill={tone.stock} fillOpacity=".25" stroke={tone.stock} strokeWidth="1.8" />
-      <Ray from={[x(0) + 52, 46]} to={[x(0) + 52, y - 1]} tone={tone.good} />{row === 0 ? <Ray from={[x(1) + 32, y - 1]} to={[x(1) + 32, 47]} tone={tone.ask} /> : <><Ray from={[x(1) + 52, 46]} to={[x(1) + 52, y - 1]} tone={tone.good} /><Ray from={[x(2) + 32, y - 1]} to={[x(2) + 32, 47]} tone={tone.ask} /></>}</g>; })}
-    <Text x={x(2) + 14} y={90} anchor="start" tone={tone.stock}>free again</Text><Text x={8} y={176} anchor="start" tone={tone.good}>down: written by the pass</Text><Text x={214} y={176} anchor="start" tone={tone.ask}>up: read by the pass</Text>
+    {[['depth', x(0) + 40, x(2) - 48, x(0) + 52], ['colour', x(0) + 10, x(3) - 48, x(0) + 22]].map(([name, from, to, first], row) => { const y = 74 + row * 44; return <g key={name}><Text x={96} y={y + 16} anchor="end">{name}</Text><rect x={from} y={y} width={to - from} height="22" rx="11" fill={tone.stock} fillOpacity=".25" stroke={tone.stock} strokeWidth="1.8" />
+      <Ray from={[first, 46]} to={[first, y - 1]} tone={tone.good} />{row === 0 ? <Ray from={[x(1) + 32, y - 1]} to={[x(1) + 32, 47]} tone={tone.ask} /> : <><Ray from={[x(1) + 52, 46]} to={[x(1) + 52, y - 1]} tone={tone.good} /><Ray from={[x(2) + 32, y - 1]} to={[x(2) + 32, 47]} tone={tone.ask} /></>}</g>; })}
+    <Text x={x(2) + 42} y={90} anchor="start" tone={tone.stock}>free again</Text><Text x={8} y={176} anchor="start" tone={tone.good}>down: written by the pass</Text><Text x={214} y={176} anchor="start" tone={tone.ask}>up: read by the pass</Text>
   </>;
 }
 
@@ -84,7 +91,7 @@ const strip = cullReeds({ camera: 12, group: 40 });
 function ReedCull() {
   const x = value => 14 + value * 15.5;
   return <>
-    <path d={`M${x(12)} 150L${x(3)} 30H${x(21)}Z`} fill={tone.view} fillOpacity=".1" stroke={tone.view} strokeWidth="1.8" /><Eye x={x(12)} y={158} deg={90} />
+    <path d={`M${x(12)} 150L${x(3)} 70H${x(21)}Z`} fill={tone.view} fillOpacity=".1" stroke={tone.view} strokeWidth="1.8" /><path d={`M${x(3)} 70V22M${x(21)} 70V22`} stroke={tone.view} strokeWidth="2" strokeDasharray="5 4" /><Eye x={x(12)} y={158} deg={90} />
     {strip.all.map((at, k) => k % 3 === 0 && <path key={k} d={`M${x(at)} 62V${40 + k * 7 % 5}`} stroke={Math.abs(at - 12) <= 9 ? tone.good : tone.rest} strokeWidth="1.8" />)}
     {strip.groups.map(group => <rect key={group.from} x={x(group.from) + 1} y="32" width={x(group.to) - x(group.from) - 2} height="38" fill="none" stroke={c.axis} strokeWidth="1.6" />)}
     <Text x={x(1.5)} y={90} tone={c.muted}>30 out</Text><Text x={x(12)} y={90} tone={tone.good}>180 of 240 in view</Text><Text x={x(22.5)} y={90} tone={c.muted}>30 out</Text>
@@ -92,14 +99,15 @@ function ReedCull() {
   </>;
 }
 
-const walk = Array.from({ length: 49 }, (_, k) => 20 + 6 * Math.sin(k / 7) + 1.6 * Math.sin(k * 2.1));
+// The camera shakes near the limit for a while and then really moves away.
+const walk = Array.from({ length: 49 }, (_, k) => 20 + 1.5 * Math.sin(k * 1.3 - 0.6) + 0.5 * Math.sin(k * 2.9) + 0.6 * Math.max(0, k - 34));
 const single = detailLevels(walk, { nearer: 20, farther: 20 }); const band = detailLevels(walk, { nearer: 17.5, farther: 22.5 });
-export const levelSwitches = [switches(single), switches(band)];
+const changes = levels => `${switches(levels)} ${switches(levels) === 1 ? 'change' : 'changes'}`;
 function DetailBand() {
   const strip2 = (px, y, levels) => <g>{levels.map((level, k) => <rect key={k} x={px(k)} y={y} width={px(1) - px(0) + 0.3} height="16" fill={level ? tone.rest : tone.good} fillOpacity={level ? 0.35 : 0.6} />)}</g>;
   return <FigurePlot x={52} y={36} w={324} h={92} xDomain={[0, 49]} yDomain={[10, 30]} xTicks={[]} yTicks={[10, 20, 30]} yLabel="Distance to the camera (m)">
     {(px, py) => <><rect x={px(0)} y={py(22.5)} width={px(49) - px(0)} height={py(17.5) - py(22.5)} fill={tone.stock} fillOpacity=".25" /><Curve points={walk.map((value, k) => [k, value])} px={px} py={py} tone={tone.view} />
-      {strip2(px, 158, single)}{strip2(px, 200, band)}<Text x={52} y={151} anchor="start" tone={tone.bad}>one limit at 20 m: {levelSwitches[0]} changes</Text><Text x={52} y={193} anchor="start" tone={tone.good}>limits at 17.5 and 22.5 m: {levelSwitches[1]} changes</Text><Text x={8} y={236} anchor="start">Green: full plant. Grey: simple plant.</Text></>}
+      {strip2(px, 158, single)}{strip2(px, 200, band)}<Text x={52} y={151} anchor="start" tone={tone.bad}>one limit at 20 m: {changes(single)}</Text><Text x={52} y={193} anchor="start" tone={tone.good}>limits at 17.5 and 22.5 m: {changes(band)}</Text><Text x={8} y={236} anchor="start">Green: full plant. Grey: simple plant.</Text></>}
   </FigurePlot>;
 }
 
@@ -122,10 +130,10 @@ function SkinWeights() {
 }
 
 function FootOnBank() {
-  const hip = [0, 0]; const leg = (x, target, colour) => { const { knee, foot, miss } = solveLeg(hip, target, 40, 40); return <g transform={`translate(${x} 44)`}><path d={`M0 0L${knee.map(v => v.toFixed(1)).join(' ')}L${foot.map(v => v.toFixed(1)).join(' ')}`} fill="none" stroke={colour} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />{[hip, knee, foot].map((p, k) => <circle key={k} cx={p[0]} cy={p[1]} r="5" fill={c.plot} stroke={colour} strokeWidth="2.4" />)}<path d={`M${target[0] - 6} ${target[1]}h12M${target[0]} ${target[1] - 6}v12`} stroke={tone.ask} strokeWidth="2.4" />{miss > 1 && <Line from={foot} to={target} tone={tone.bad} dash="3 3" />}</g>; };
+  const hip = [0, 0]; const leg = (x, target, colour, wanted = target) => { const { knee, foot, miss } = solveLeg(hip, target, 40, 40); return <g transform={`translate(${x} 44)`}><path d={`M0 0L${knee.map(v => v.toFixed(1)).join(' ')}L${foot.map(v => v.toFixed(1)).join(' ')}`} fill="none" stroke={colour} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />{[hip, knee, foot].map((p, k) => <circle key={k} cx={p[0]} cy={p[1]} r="5" fill={c.plot} stroke={colour} strokeWidth="2.4" />)}<path d={`M${wanted[0] - 6} ${wanted[1]}h12M${wanted[0]} ${wanted[1] - 6}v12`} stroke={tone.ask} strokeWidth="2.4" />{miss > 1 && <Line from={foot} to={target} tone={tone.bad} dash="3 3" />}</g>; };
   const bank = (x, h) => <path d={`M${x - 46} 126H${x - 6}L${x + 14} ${126 - h}H${x + 46}`} fill="none" stroke={c.axis} strokeWidth="2.4" strokeLinejoin="round" />;
   return <>
-    {bank(66, 22)}{leg(66, [-0.1, 79], tone.rest)}<Text x={66} y={150} tone={tone.bad}>goes into the bank</Text>{bank(200, 22)}{leg(200, [16, 60], tone.good)}<Text x={200} y={150} tone={tone.good}>knee bends</Text>{leg(322, [34, 84], tone.stock)}<Text x={334} y={150} tone={tone.stock}>too far: stops short</Text>
+    {bank(66, 22)}{leg(66, [16, 78], tone.rest, [16, 60])}<Text x={66} y={150} tone={tone.bad}>goes into the bank</Text>{bank(200, 22)}{leg(200, [16, 60], tone.good)}<Text x={200} y={150} tone={tone.good}>knee bends</Text><path d="M278 104H340V128H390" fill="none" stroke={c.axis} strokeWidth="2.4" strokeLinejoin="round" />{leg(322, [34, 84], tone.stock)}<Text x={334} y={150} tone={tone.stock}>too far: stops short</Text>
     <Text x={8} y={180} anchor="start">Cross: where the foot should land.</Text>
   </>;
 }
@@ -143,7 +151,7 @@ function ParticleCap() {
 export default {
   'from-world-to-pixel': [210, TwoCameras],
   'layers-in-order': [186, Layers],
-  'world-views': [208, Spaces],
+  'world-views': [374, Spaces],
   'map-or-perspective': [202, MapOrPerspective],
   'nearest-sample': [182, NearestSample],
   'passes-and-visibility': [186, PassOrder],

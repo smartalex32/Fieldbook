@@ -91,7 +91,9 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
   const speculative = motionTrace(initial, arrival, null);
   const checkpoint = speculative.find(state => state.tick === 2);
   const canRestore = arrival - checkpoint.tick <= 6;
-  const correctedTrace = canRestore ? motionTrace(checkpoint, arrival, 3) : authoritative.slice(0, arrival + 1);
+  // A complete state needs the same time on the way, so the newest one that can have arrived is that of tick 3.
+  const restored = canRestore ? checkpoint : authoritative[arrival - delay];
+  const correctedTrace = motionTrace(restored, arrival, canRestore ? 3 : null);
   const corrected = correctedTrace.at(-1);
   const present = motionTrace(corrected, now, null).at(-1);
   const confirmed = authoritative.at(-1);
@@ -99,16 +101,16 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
   const confirmedEffects = motionEffects(authoritative);
   const confirmedIds = new Set(confirmedEffects.map(event => event.id));
   const cancelledMoves = motionEffects(speculative).filter(event => !confirmedIds.has(event.id)).length;
-  const deliveries = [...motionEffects(correctedTrace), ...confirmedEffects]
+  const deliveries = [...motionEffects(canRestore ? correctedTrace : authoritative), ...confirmedEffects]
     .filter(event => event.kind === 'stop').map(event => event.id);
   const effectCount = deduplicate ? new Set(deliveries).size : deliveries.length;
   return { target, before, after, correction: canRestore ? 'replayed' : 'resynchronised',
-    replayTicks: canRestore ? arrival - checkpoint.tick : null,
+    replayTicks: canRestore ? arrival - checkpoint.tick : null, restoredTick: restored.tick,
     position: present.position, authorityPosition: confirmed.position,
     correctionDistance: speculative.at(-1).position - corrected.position, effectCount, cancelledMoves,
     duplicateEffects: deliveries.length - effectCount,
     converged: present.position === confirmed.position && present.moving === confirmed.moving,
-    traces: { authoritative, shown: speculative, corrected: motionTrace(canRestore ? checkpoint : corrected, now, canRestore ? 3 : null) } };
+    traces: { authoritative, shown: speculative, corrected: motionTrace(restored, now, canRestore ? 3 : null) } };
 }
 
 export function frameCost(cpu, gpu) {
@@ -138,6 +140,7 @@ export function budgetEstimate(cpuLoad, gpuLoad) {
     return { cpu, gpu, frame: frameCost(cpu, gpu).idealPeriod };
   });
   const peak = samples.reduce((slowest, sample) => sample.frame > slowest.frame ? sample : slowest);
-  return { samples, peak, misses: samples.filter(sample => sample.frame > frameBudget).length,
+  const average = stage => samples.reduce((sum, sample) => sum + sample[stage], 0) / samples.length;
+  return { samples, peak, slower: average('cpu') >= average('gpu') ? 'CPU' : 'GPU', misses: samples.filter(sample => sample.frame > frameBudget).length,
     mean: samples.reduce((sum, sample) => sum + sample.frame, 0) / samples.length };
 }

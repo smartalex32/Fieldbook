@@ -35,6 +35,14 @@ export function streamWorld({ ahead, load, order, speed = 25, chunks = 14, step 
   return history;
 }
 
+/** Why a moment of streaming is over the limit: the wanted chunks alone need too much, or an old one still lies beside them. */
+export function overLimit(moment, limit, ahead, chunks = 14) {
+  if (moment.memory <= limit) return null;
+  const old = moment.resident.filter(chunk => chunk < moment.here - 1 || chunk > Math.min(chunks - 1, moment.here + ahead)).length;
+  const wanted = moment.memory - 6 * old;
+  return wanted > limit ? { cause: 'wanted', memory: wanted } : { cause: 'old', memory: moment.memory };
+}
+
 /** Subsystems in dependency order. A required part that fails stops the start and undoes the earlier parts in reverse. */
 export const parts = [
   { id: 'world', name: 'World rules', needs: [] },
@@ -42,10 +50,11 @@ export const parts = [
   { id: 'draw', name: 'Drawing', needs: ['files'] },
   { id: 'sound', name: 'Sound', needs: ['files'] },
 ];
-export function startEngine({ missing, required }) {
+/** `has` lists the parts that the device contains. Other parts are never started. */
+export function startEngine({ missing, required, has = parts.map(({ id }) => id) }) {
   const steps = [];
   const running = [];
-  for (const { id } of parts) {
+  for (const { id } of parts.filter(part => has.includes(part.id))) {
     if (id !== missing) {
       running.push(id);
       steps.push({ part: id, change: 'started', running: [...running] });

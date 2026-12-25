@@ -119,13 +119,14 @@ function UnstableIdentity() {
 function OpenClosed() {
   const x = value => 88 + value * 26;
   const schedule = Array.from({ length: 12 }, (_, index) => index);
-  // One stall: nothing finishes between 3.5 and 8. The single user sends again only after a reply.
-  const closed = [0, 1, 2, 3, 8, 9, 10, 11];
+  // One stall: nothing finishes between 3.5 and 8. The single user sends again only after a reply, so the request sent at 4 is slow and the next three are never sent.
+  const missing = [5, 6, 7];
   return <>
     <rect x={x(3.5)} y="8" width={x(8) - x(3.5)} height="98" fill={tone.bad} fillOpacity=".12" /><Text x={x(5.75)} y={124} tone={tone.bad}>server stands still</Text>
     <Text x={64} y={40} anchor="end">schedule</Text>{schedule.map(at => <circle key={at} cx={x(at)} cy={35} r="7" fill={at > 3 && at < 8 ? tone.bad : tone.work} />)}
-    <Text x={64} y={84} anchor="end">one user</Text>{schedule.map(at => closed.includes(at) ? <circle key={at} cx={x(at)} cy={79} r="7" fill={tone.work} /> : <circle key={at} cx={x(at)} cy={79} r="7" fill="none" stroke={tone.rest} strokeWidth="1.6" strokeDasharray="3 3" />)}
-    <Text x={8} y={152} anchor="start">Four slow requests are missing from the second test.</Text>
+    <Text x={64} y={84} anchor="end">one user</Text>{schedule.map(at => missing.includes(at) ? <circle key={at} cx={x(at)} cy={79} r="7" fill="none" stroke={tone.rest} strokeWidth="1.6" strokeDasharray="3 3" /> : <circle key={at} cx={x(at)} cy={79} r="7" fill={at === 4 ? tone.bad : tone.work} />)}
+    <path d={`M${x(4)} 88V97H${x(8)}V88`} fill="none" stroke={tone.bad} strokeWidth="1.8" />
+    <Text x={8} y={152} anchor="start">Three slow requests are missing from the second test.</Text>
   </>;
 }
 

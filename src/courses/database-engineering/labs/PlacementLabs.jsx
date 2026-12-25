@@ -12,12 +12,14 @@ export function ReplicaLab() {
   const [acknowledge, setAcknowledge] = useState('primary');
   const state = replicaState({ time, link, replay, acknowledge });
   const lanes = [['primary has committed', 'made'], ['client has its answer', 'told'], ['standby has stored the log', 'received'], ['standby shows it to readers', 'applied']];
+  const answered = state.told > 0;
   const fresh = state.applied >= state.told;
   return <Bench caption="The primary commits one change a second, up to ten. The standby stores each log record as soon as it arrives and applies the records one after another. Delays are teaching values."
     items={[['Newest change with an answer', state.told || 'none'], ['Newest change on the standby', state.applied || 'none'], ['Answered changes lost if the primary fails now', state.lost]]}
-    result={state.lost ? `If the primary fails now, ${state.lost === 1 ? 'one change' : state.lost + ' changes'} with an answer would be missing on the standby.`
+    result={!answered ? 'No client has an answer yet, so no promise can be broken so far.'
+      : state.lost ? `If the primary fails now, ${state.lost === 1 ? 'one change' : state.lost + ' changes'} with an answer would be missing on the standby.`
       : fresh ? 'Every answered change can already be read on the standby.' : `No answered change would be lost, but a read on the standby misses ${state.told - state.applied === 1 ? 'one of them' : `the newest ${state.told - state.applied} of them`}. It has the log and has not applied it yet.`}>
-    <PlotStage formula={`after ${seconds(time)}`} status={state.lost ? `${state.lost} at risk` : fresh ? 'standby is fresh' : 'standby is behind'} tone={state.lost ? 'danger' : fresh ? 'success' : 'signal'}>
+    <PlotStage formula={`after ${seconds(time)}`} status={!answered ? 'no answer yet' : state.lost ? `${state.lost} at risk` : fresh ? 'standby is fresh' : 'standby is behind'} tone={!answered ? 'primary' : state.lost ? 'danger' : fresh ? 'success' : 'signal'}>
       <Drawing height={238} label={lanes.map(([name, key]) => `${name}: up to ${state[key]}`).join('. ')}>
         {width => {
           const w = (width - 8) / 10;
@@ -57,7 +59,8 @@ export function ShardLab() {
   return <Bench caption={`Eight stations write now. Seven send 10 readings a minute and you choose how many station A sends. Each machine can store ${capacity} a minute in this example. ${rule === 'time' ? 'With placement by time, each machine keeps one quarter-year and all new readings belong to the latest.' : 'The placement comes from a small teaching hash of the station name.'}`}
     items={[['Busiest machine', `${most} a minute, ${share}%`], ['Machines asked for one station’s history', oneStation], ['Machines asked for all stations now', rule === 'time' ? 1 : shards]]}
     result={rule === 'time' ? `Every new reading goes to machine ${shards}. The others hold old data and stand idle.`
-      : busy > 60 ? 'The hash separates stations, but it cannot split one of them. Station A alone keeps its machine busy, and adding machines does not help.' : 'New readings reach every machine. A question about all stations now has to ask all of them.'}>
+      : busy > capacity ? 'The hash separates stations, but it cannot split one of them. Station A alone keeps its machine busy, and adding machines does not help.'
+        : busy > 60 ? 'The hash separates stations, but it cannot split one of them. More machines can move other stations away from A, but A’s own writes always stay together.' : 'New readings reach every machine. A question about all stations now has to ask all of them.'}>
     <PlotStage formula="writes a minute on each machine" status={most > capacity ? `machine ${totals.indexOf(most) + 1} overloaded` : 'within capacity'} tone={most > capacity ? 'danger' : 'success'}>
       <Drawing height={286} maxWidth={560} label={totals.map((value, index) => `Machine ${index + 1}: ${value} writes a minute from ${load[index].map(({ station }) => station).join(', ') || 'no station'}`).join('. ')}>
         {width => {

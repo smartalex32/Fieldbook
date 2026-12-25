@@ -3,7 +3,7 @@ import { Bar, Head, Scale, Text, tone, Worker } from '../parts.jsx';
 import { Bench, c, ControlGroup, Drawing, FigurePlot, Legend, Playback, PlotStage, Segmented, Slider, StagePair, usePlayhead } from './bench.jsx';
 import { field, gridPairs } from './bodies.js';
 import { budgetEstimate, frameBudget, pipeline } from './models.js';
-import { streamWorld } from './streams.js';
+import { overLimit, streamWorld } from './streams.js';
 
 const count = value => value.toLocaleString('en-GB');
 
@@ -12,14 +12,15 @@ export function BudgetLab() {
   const [gpu, setGpu] = useState(24);
   const budget = budgetEstimate(cpu, gpu);
   const runs = pipeline(budget.samples);
-  const slower = budget.peak.cpu >= budget.peak.gpu ? 'CPU' : 'GPU';
+  const { slower } = budget;
+  const longest = `Picture ${budget.samples.indexOf(budget.peak) + 1} is the longest, because of a slow ${budget.peak.cpu >= budget.peak.gpu ? 'CPU' : 'GPU'} step.`;
   return <Bench
-    result={`In the longest picture the ${slower} is the slower stage. ${budget.misses === 0 ? 'All eight pictures are in time.' : `${budget.misses} of 8 pictures ${budget.misses === 1 ? 'is' : 'are'} late${budget.mean < frameBudget ? ', although the average is below the limit' : ''}.`}`}
+    result={`Over all eight pictures the ${slower} is the slower stage. ${longest} ${budget.misses === 0 ? 'All eight pictures are in time.' : `${budget.misses} of 8 pictures ${budget.misses === 1 ? 'is' : 'are'} late${budget.mean < frameBudget ? ', although the average is below the limit' : ''}.`}`}
     items={[['Longest picture', budget.peak.frame.toFixed(1) + ' ms'], ['Average', budget.mean.toFixed(1) + ' ms'], ['Missed deadlines', budget.misses + ' of 8'], ['Slower stage', slower]]}
-    caption="These times are invented and follow a simple rule: a basic time, plus a fixed amount for each worker or shape, plus a small unevenness. Both processors can work at the same time, and they never wait for the screen. Your own device is not measured here.">
+    caption="These times are invented and follow a simple rule: a basic time, plus a fixed amount for each worker or shape, plus a small unevenness. Both processors can work at the same time, and they never wait for the screen. The slower stage is the one with the longer average over eight pictures. The time axis of the four pictures changes with the load, so compare it with the marked 16.7 ms. Your own device is not measured here.">
     <StagePair>
       <PlotStage formula="Four pictures pass through two stages" status={`the ${slower} is slower`} tone="primary">
-        <Drawing height={184} maxWidth={460} label={`Four pictures on the CPU and the GPU. The ${slower} is the slower stage.`}>
+        <Drawing height={204} maxWidth={460} label={`Four pictures on the CPU and the GPU. The ${slower} is the slower stage.`}>
           {width => {
             const end = Math.ceil(runs[3].gpu[1] / 20) * 20;
             const x = value => 42 + value / end * (width - 62);
@@ -28,6 +29,7 @@ export function BudgetLab() {
               {runs.slice(0, 4).map((run, index) => <g key={index}><Bar x={x(run.cpu[0])} y={26} w={x(run.cpu[1]) - x(run.cpu[0]) - 1.5} h={30} tone={tone.world} strong={index % 2 === 0} /><Bar x={x(run.gpu[0])} y={72} w={x(run.gpu[1]) - x(run.gpu[0]) - 1.5} h={30} tone={tone.view} strong={index % 2 === 0} />
                 <Text x={(x(run.cpu[0]) + x(run.cpu[1])) / 2} y={18}>{index + 1}</Text><Text x={(x(run.gpu[0]) + x(run.gpu[1])) / 2} y={118}>{index + 1}</Text></g>)}
               <Scale at={x} from={0} to={end} y={130} ticks={[0, end / 2, end]} label="Time (ms)" />
+              <path d={`M${x(0)} 184v12M${x(0)} 190H${x(frameBudget)}M${x(frameBudget)} 184v12`} stroke={c.ink} strokeWidth="1.8" /><Text x={x(frameBudget) + 8} y={195} anchor="start">16.7 ms</Text>
             </>;
           }}
         </Drawing>
@@ -56,11 +58,14 @@ export function BucketLab() {
   const points = field(workers, crowd / 100);
   const grid = gridPairs(points, cell);
   const share = grid.all ? grid.candidates / grid.all : 0;
+  const percent = grid.candidates === grid.all ? 100 : Math.min(99, Math.round(share * 100));
+  // A cause is named only when one input alone differs from the start.
+  const cause = cell > 10 && crowd === 0 ? ' The squares are large, so more workers count as neighbours.' : crowd > 0 && cell === 10 ? ' The workers stand closer together than at the start.' : '';
   return <Bench
-    result={share < 0.25 ? `The grid leaves ${count(grid.candidates)} of ${count(grid.all)} pairs to check.` : share < 0.75 ? 'The workers stand closer together, and the grid helps less.' : 'Almost every pair is left. The grid saves next to nothing here.'}
+    result={`${grid.candidates === grid.all ? 'Every pair is left, so the grid saves nothing here.' : `The grid leaves ${count(grid.candidates)} of ${count(grid.all)} pairs, ${percent}%. The fullest square holds ${grid.fullest} ${grid.fullest === 1 ? 'worker' : 'workers'}.`}${cause}`}
     items={[['All pairs', count(grid.all)], ['Pairs left by the grid', count(grid.candidates)], ['Pairs closer than 2 m', count(grid.touching)], ['Workers in the fullest square', grid.fullest]]}
     caption="The field is 80 m on each side. A worker is compared with those in its own square and in the eight squares around it. Squares must be at least as wide as the 2 m of interest. The time for keeping the grid up to date is not counted.">
-    <PlotStage formula="Compare only with neighbours in the grid" status={`${Math.round(share * 100)}% of all pairs left`} tone={share < 0.25 ? 'success' : share < 0.75 ? 'signal' : 'danger'}>
+    <PlotStage formula="Compare only with neighbours in the grid" status={`${percent}% of all pairs left`} tone={share < 0.25 ? 'success' : share < 0.75 ? 'signal' : 'danger'}>
       <Drawing height={width => Math.min(width, 440) + 34} maxWidth={440} label={`${workers} workers on a field with squares of ${cell} metres. The grid leaves ${grid.candidates} of ${grid.all} pairs.`}>
         {width => {
           const s = (width - 16) / 80;
@@ -95,8 +100,10 @@ export function StreamingLab() {
   const peak = Math.max(...passed.map(item => item.memory));
   const holes = passed.filter(item => item.hole).length / 2;
   const last = run.at(-1).time;
+  const over = overLimit(now, limit, ahead);
   return <Bench live="off"
-    result={now.hole ? 'The worker has reached a part of the map that is not in memory.' : now.memory > limit ? `Loading chunk ${now.loading + 1} needs room beside the old ones: ${now.memory} MiB, ${now.memory - limit} MiB over the line.`
+    result={now.hole ? 'The worker has reached a part of the map that is not in memory.' : over?.cause === 'wanted' ? `The chunks you want need ${over.memory} MiB on their own, ${over.memory - limit} MiB over the line. Ask for fewer.`
+      : over ? `Loading chunk ${now.loading + 1} needs room beside an old one: ${now.memory} MiB, ${now.memory - limit} MiB over the line.`
       : now.loading !== null ? `Chunk ${now.loading + 1} is being loaded. ${now.memory} MiB are in use.` : `Everything that is wanted is in memory: ${now.memory} MiB.`}
     items={[['Memory in use', now.memory + ' MiB'], ['Highest so far', peak + ' MiB'], ['Chunks in memory', now.resident.length], ['Time over missing ground', holes.toFixed(1) + ' s']]}
     caption="Each chunk is 100 m long and takes 6 MiB, and 16 MiB are always in use. The worker is carried along at 25 m/s. One chunk is kept behind, and only one can be loaded at a time. Its memory is taken when loading begins. Extra space for unpacking is left out.">

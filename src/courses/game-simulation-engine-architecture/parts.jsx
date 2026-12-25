@@ -143,10 +143,11 @@ export function HexPath({ cells, map, tone: colour = tone.world, width = 3, dash
     <Ray from={points.at(-2)} to={points.at(-1)} tone={colour} width={width} dash={dash} />
   </g>;
 }
-/** Numbered worker on a map. */
-export function Pawn({ x, y, id, r = 8, tone: colour = tone.world, loaded = false }) {
+/** Numbered worker on a map. A bundle is shown beside the marker when `loaded`, or by filling the marker when `filled`. */
+export function Pawn({ x, y, id, r = 8, tone: colour = tone.world, loaded = false, filled = false }) {
   return <g>
     <circle cx={x} cy={y} r={r} fill={c.plot} stroke={colour} strokeWidth="2.4" />
+    {filled && <circle cx={x} cy={y} r={r - 1} fill={tone.stock} fillOpacity=".5" />}
     <text x={x} y={y + 4.7} textAnchor="middle" fill={c.ink} fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">{id}</text>
     {loaded && <Bundle x={x + r + 2} y={y - r + 1} scale={0.62} />}
   </g>;

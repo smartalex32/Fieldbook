@@ -27,8 +27,12 @@ test('the timing lab gives the worked numbers and drops whole ticks at the limit
   await expect(metric(section, 'Left over (residual)')).toHaveText('5 ms');
   await next(section).click();
   await expect(metric(section, 'Left over (residual)')).toHaveText('0 ms');
+  await expect(metric(section, 'Current position')).toHaveText('0.040 m');
   await choose(section, 'Paused');
+  await expect(metric(section, 'Current position')).toHaveText('0.040 m');
+  await next(section).click();
   await expect(metric(section, 'Ticks run')).toHaveText('0');
+  await expect(metric(section, 'Current position')).toHaveText('0.040 m');
 });
 
 test('order numbers keep two computers equal and arrival times do not', async ({ page }) => {
@@ -53,6 +57,12 @@ test('the scene and contact labs show the wrong offset and the worked push', asy
   await contact.getByRole('slider', { name: 'Direction (°)' }).fill('45');
   await choose(contact, 'Slide');
   await expect(metric(contact, 'Speed after')).toHaveText('2.1 m/s');
+  await contact.getByRole('slider', { name: 'Speed (m/s)' }).fill('2');
+  await contact.getByRole('slider', { name: 'Direction (°)' }).fill('60');
+  await expect(contact.getByText('after the contact', { exact: true })).toBeVisible();
+  await expect(contact.getByText('3.75 s', { exact: true })).toBeVisible();
+  await next(contact).click();
+  await expect(metric(contact, 'Push of the wall')).toHaveText('not yet');
 });
 
 test('the camera, reed and pose labs answer their questions', async ({ page }) => {
@@ -61,7 +71,7 @@ test('the camera, reed and pose labs answer their questions', async ({ page }) =
   await camera.getByRole('slider', { name: 'Camera across (m)' }).fill('13');
   await expect(metric(camera, 'Worker 0 on the screen')).toHaveText('(320, 140) px');
   await choose(camera, 'Into the distance');
-  await expect(metric(camera, 'One metre at each worker')).toHaveText('20, 15, 13 px');
+  await expect(metric(camera, 'One metre at each worker')).toHaveText('40, 31, 27 px');
   const reeds = await open(page, 'passes-and-visibility');
   await expect(metric(reeds, 'Reeds drawn')).toHaveText('240');
   await choose(reeds, '10');
@@ -69,7 +79,7 @@ test('the camera, reed and pose labs answer their questions', async ({ page }) =
   await expect(metric(reeds, 'Draw calls')).toHaveText('18');
   const pose = await open(page, 'poses-and-particles');
   await expect(metric(pose, 'Foot as drawn')).toHaveText('not in the ground');
-  await pose.getByRole('checkbox', { name: 'Put the foot on the ground' }).uncheck();
+  await pose.getByRole('checkbox', { name: 'Keep the foot out of the ground' }).uncheck();
   await expect(metric(pose, 'Foot as drawn')).toContainText('too deep');
 });
 
@@ -85,7 +95,7 @@ test('the map labs report cut-off land and the cost of a detour', async ({ page 
   await expect(metric(route, 'Tiles looked at')).toHaveText('3');
   await route.getByRole('checkbox', { name: 'Block the strip' }).check();
   await expect(metric(route, 'Route length')).toHaveText('7 steps');
-  await choose(route, 'Tile 25');
+  await choose(route, '(4, 3)');
   await expect(metric(route, 'Route length')).toHaveText('No route');
 });
 
@@ -94,11 +104,21 @@ test('the network lab needs a report on both sides of the drawn moment', async (
   await expect(section.getByText('a report on both sides', { exact: true })).toBeVisible();
   await section.getByRole('slider', { name: 'Render buffer (ticks)' }).fill('1');
   await expect(metric(section, 'Report after it')).toHaveText('none');
+  await section.getByRole('slider', { name: 'Observation (tick)' }).fill('0');
+  await section.getByRole('slider', { name: 'Render buffer (ticks)' }).fill('6');
+  await expect(section.getByText('There is nothing to draw yet.')).toBeVisible();
+  await expect(metric(section, 'Tick to draw')).toHaveText('−6');
+  const late = await open(page, 'prediction-and-rollback');
+  await late.getByRole('slider', { name: 'One-way delay (ticks)' }).fill('6');
+  await expect(late.getByText('complete state of tick 3')).toBeVisible();
+  await expect(metric(late, 'State comparison')).toHaveText('Agrees');
 });
 
 test('the performance labs follow the slower stage, the crowd and the loading order', async ({ page }) => {
   const budget = await open(page, 'measure-a-frame');
   await expect(metric(budget, 'Slower stage')).toHaveText('CPU');
+  await budget.getByRole('slider', { name: 'Shapes to draw on the GPU' }).fill('32');
+  await expect(metric(budget, 'Slower stage')).toHaveText('GPU');
   await budget.getByRole('slider', { name: 'Shapes to draw on the GPU' }).press('End');
   await expect(metric(budget, 'Slower stage')).toHaveText('GPU');
   await expect(metric(budget, 'Missed deadlines')).toHaveText('8 of 8');
@@ -111,6 +131,8 @@ test('the performance labs follow the slower stage, the crowd and the loading or
   await expect(metric(stream, 'Highest so far')).toHaveText('70 MiB');
   await choose(stream, 'Drop, then load');
   await expect(metric(stream, 'Highest so far')).toHaveText('64 MiB');
+  await stream.getByRole('slider', { name: 'Chunks ahead' }).fill('9');
+  await expect(stream.getByText('Ask for fewer.')).toBeVisible();
 });
 
 test('a missing screen stops the desktop and not the test run', async ({ page }) => {
@@ -118,5 +140,9 @@ test('a missing screen stops the desktop and not the test run', async ({ page })
   await choose(section, 'Drawing');
   await expect(metric(section, 'Outcome')).toHaveText('does not start');
   await choose(section, 'Test');
+  await expect(metric(section, 'Outcome')).toHaveText('starts completely');
+  await expect(section.getByText('not on this device')).toHaveCount(2);
+  await choose(section, 'Desktop');
+  await choose(section, 'Sound');
   await expect(metric(section, 'Outcome')).toHaveText('starts without one part');
 });

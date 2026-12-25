@@ -3,11 +3,11 @@ import test from 'node:test';
 import { depot, findRoute, generateTerrain } from '../src/courses/game-simulation-engine-architecture/examples/hex-world.js';
 import { hexDistance, scoreChoices, searchRoute } from '../src/courses/game-simulation-engine-architecture/labs/agents.js';
 import {
-  blendPose, cullReeds, detailLevels, field, gridPairs, idlePose, reedWork, settleStack, solveLeg, springRun, switches, walkPose, wallContact, wallImpulse,
+  blendPose, contactDuration, cullReeds, detailLevels, field, gridPairs, idlePose, legAngles, reedWork, settleStack, solveLeg, springRun, switches, walkPose, wallContact, wallImpulse,
 } from '../src/courses/game-simulation-engine-architecture/labs/bodies.js';
 import { dice, frameLoop, orderCommands, overload, queueRuns } from '../src/courses/game-simulation-engine-architecture/labs/clocks.js';
-import { frameTiming, pipeline, transportTrace } from '../src/courses/game-simulation-engine-architecture/labs/models.js';
-import { arrivals, memory, startEngine, streamWorld } from '../src/courses/game-simulation-engine-architecture/labs/streams.js';
+import { budgetEstimate, frameTiming, pipeline, transportTrace } from '../src/courses/game-simulation-engine-architecture/labs/models.js';
+import { arrivals, memory, overLimit, startEngine, streamWorld } from '../src/courses/game-simulation-engine-architecture/labs/streams.js';
 import { cameraView } from '../src/courses/game-simulation-engine-architecture/labs/views.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
@@ -171,4 +171,78 @@ test('the drawn traces of a correction end where its numbers say', () => {
     }
   }
   assert.ok(arrivals({ count: 8, every: 100, delay: 60, jitter: 90 }).every(item => item.arrives >= item.sent + 60));
+});
+
+test('a pause holds the marker and leaves the earlier pictures as they were', () => {
+  const run = frameLoop([35, 35, 35, 35], { rate: [1, 1, 0, 0] });
+  assert.deepEqual(run.map(({ ran }) => ran), [3, 4, 0, 0]);
+  assert.equal(run[3].current, run[1].current);
+  assert.equal(run[3].drawn, run[1].drawn);
+});
+
+test('the reed bed costs the same from mirrored camera places and reads no group too many', () => {
+  for (const simple of [false, true]) for (const group of [1, 10, 40, 240]) for (let camera = 0; camera <= 24; camera += 1) {
+    const [here, there] = [reedWork({ camera, group, simple }), reedWork({ camera: 24 - camera, group, simple })];
+    assert.deepEqual([here.seen, here.submitted, here.calls, here.corners], [there.seen, there.submitted, there.calls, there.corners]);
+    if (group <= 10) assert.equal(here.submitted, here.seen);
+  }
+});
+
+test('every run at the wall lasts until the cart has met it and stays on the scale', () => {
+  for (let speed = 2; speed <= 5; speed += 0.5) for (let angle = 0; angle <= 60; angle += 5) for (const mode of ['bounce', 'slide']) {
+    const duration = contactDuration({ speed, angle });
+    const run = wallContact({ mass: 2, speed, angle, restitution: 1, mode, duration });
+    assert.ok(run.impact < duration - 0.7);
+    assert.ok(run.at(duration)[1] <= 9 && run.at(duration)[0] <= 7);
+  }
+});
+
+test('the drawn angles of a corrected leg lead back to its foot', () => {
+  const { knee, foot } = solveLeg([0, 0], [30, 50], 40, 40);
+  const { hip, knee: bend } = legAngles(knee, foot);
+  const at = (angle, length) => [length * Math.sin(angle * Math.PI / 180), length * Math.cos(angle * Math.PI / 180)];
+  const [thigh, shin] = [at(hip, 40), at(hip + bend, 40)];
+  near(thigh[0] + shin[0], 30, 1e-6);
+  near(thigh[1] + shin[1], 50, 1e-6);
+  assert.ok(bend < 0);
+});
+
+test('streaming names a chunk only while one is loading beside an old one', () => {
+  for (const order of ['swap', 'first']) for (let ahead = 1; ahead <= 9; ahead += 1) for (let load = 1; load <= 8; load += 1) {
+    for (const moment of streamWorld({ ahead, load, order })) {
+      const over = overLimit(moment, 64, ahead);
+      assert.equal(Boolean(over), moment.memory > 64);
+      if (over?.cause === 'old') assert.ok(moment.loading !== null && order === 'swap');
+      if (over?.cause === 'wanted') assert.ok(over.memory > 64 && ahead > 6);
+    }
+  }
+  const holes = streamWorld({ ahead: 2, load: 5, order: 'swap' }).filter(({ hole }) => hole).length / 2;
+  assert.ok(holes > 10);
+});
+
+test('the slower stage is the one with the longer average', () => {
+  for (let cpu = 0; cpu <= 128; cpu += 4) for (let gpu = 0; gpu <= 128; gpu += 4) {
+    const { samples, slower } = budgetEstimate(cpu, gpu);
+    const sum = stage => samples.reduce((total, sample) => total + sample[stage], 0);
+    assert.equal(slower, sum('cpu') >= sum('gpu') ? 'CPU' : 'GPU');
+  }
+  assert.deepEqual([28, 32].map(gpu => budgetEstimate(24, gpu).slower), ['CPU', 'GPU']);
+});
+
+test('a late copy only gets a server state that can have arrived', () => {
+  for (let delay = 5; delay <= 8; delay += 1) for (let now = 3 + delay; now <= 12; now += 1) {
+    const trace = transportTrace(now, delay, 3);
+    if (trace.correction !== 'resynchronised') continue;
+    assert.equal(trace.restoredTick, 3);
+    assert.equal(trace.traces.corrected[0].tick, 3);
+    assert.equal(trace.converged, true);
+  }
+});
+
+test('a device starts only the parts it has', () => {
+  for (const missing of ['none', 'draw', 'sound']) {
+    const run = startEngine({ missing, required: ['world', 'files'], has: ['world', 'files'] });
+    assert.equal(run.ok, true);
+    assert.deepEqual([...new Set(run.steps.map(({ part }) => part))].sort(), ['files', 'world']);
+  }
 });

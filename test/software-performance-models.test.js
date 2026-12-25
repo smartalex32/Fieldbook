@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  allocationSnapshot, compareCodec, driftComparison, eventLoop, flameFrames, gateTrial, heapSawtooth, lockSchedule,
+  allocationSnapshot, cacheResult, compareCodec, driftComparison, eventLoop, flameFrames, gateTrial, heapSawtooth, lockSchedule,
   replayCache, simulateLoad, simulateQueue, stacks, walkMatrix,
 } from '../src/courses/software-performance-engineering/labs/models.js';
 
@@ -117,4 +117,29 @@ test('taking turns shares the drift that hides a saving in blocks', () => {
 test('steady allocation returns to the same live heap after every collection', () => {
   const points = heapSawtooth({});
   assert.deepEqual([Math.min(...points.map(point => point[1])), Math.max(...points.map(point => point[1]))], [40, 140]);
+});
+
+test('the cache sentence is true at every time to live', () => {
+  for (let ttl = 0; ttl <= 10; ttl += 1) {
+    const [off, on] = [false, true].map(invalidate => ({ ...replayCache({ ttl, invalidate }), text: cacheResult({ ttl, invalidate }) }));
+    assert.equal(on.stale, 0);
+    assert.equal(/old value/.test(off.text), off.stale > 0, `stale reads at ${ttl} ms`);
+    if (/costs one more miss/.test(on.text)) assert.equal(on.misses, off.misses + 1, `one more miss at ${ttl} ms`);
+    if (/no extra miss/.test(on.text)) assert.equal(on.misses, off.misses, `no extra miss at ${ttl} ms`);
+    // The write at 3 ms can only clear an entry that is still usable then.
+    assert.equal(/clears the entry/.test(on.text), ttl > 0 && (ttl > 2 ? ttl > 3 : 2 + ttl > 3), `entry alive at ${ttl} ms`);
+  }
+});
+
+test('the queue task has an answer: five places are enough at a spacing of 5 ms with slow jobs', () => {
+  const rejected = (spacing, waitingSlots) => simulateQueue({
+    arrivals: Array.from({ length: 20 }, (_, index) => index * spacing), waitingSlots, serviceTime: index => (index + 1) % 5 === 0 ? 15 : 5,
+  }).rejected;
+  assert.deepEqual([rejected(5, 0) > 0, rejected(5, 4), rejected(5, 5)], [true, 1, 0]);
+  assert.ok(rejected(2, 8) > 0, 'no setting is enough at 2 ms');
+});
+
+test('the link slider can reach the speed at which compression makes no difference', () => {
+  const { plain, total } = compareCodec({ size: 200, ratio: 0.3, rate: 17.5, codec: 40 });
+  assert.ok(Math.abs(plain - total) < 1e-9);
 });

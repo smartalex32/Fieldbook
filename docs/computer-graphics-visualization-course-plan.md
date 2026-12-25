@@ -97,8 +97,8 @@ All 77 drawings live in `figures/images.jsx`, `geometry.jsx`, `raster.jsx`, `lig
 
 | Lab | Controls (opening state) and outputs | Model limits and deterministic evidence |
 | --- | --- | --- |
-| `alias` · Stripes and Pixels | Stripes per pixel (0.9), samples in each pixel (1), playback of a drift. | One row of stripes. Frequencies above half a stripe per pixel fold. Tests compare the sampled wave with its alias. |
-| `blend` · Mixing Light in One Pixel | Coverage (50%), ink and paper colour. Correct mix of light against a mix of stored values. | sRGB transfer functions. Half white over black stores as 0.735. |
+| `alias` · Stripes and Pixels | Stripes per pixel (0.9), samples in each pixel (1), playback of a drift. | One row of stripes. Frequencies above half a stripe per pixel fold, and exactly half depends on where the samples fall. Tests compare the sampled wave with its alias and check the lab’s sentence at every setting. |
+| `blend` · Mixing Light in One Pixel | Coverage (50%), ink and paper colour. Correct mix of light against a mix of stored values. | sRGB transfer functions. Half white over black stores as 0.735. The reference pattern uses whole device pixels, so the browser does not blend it in stored numbers. |
 | `mesh` · Triangles, Winding and Culling | Turn (35°), highlighted face, culling (on), smooth normals (off). | The hut mesh only. Tests check outward winding and shared corners. |
 | `mvp` · Interactive MVP and Frustum Pipeline | Model, camera, lens, projection and depth convention, and a choice of matrix. World plan, clipped wireframe and matrix. | Right-handed Y-up, square viewport and target Z fixed at −8 m. Centre depth at 0.5, 5 and 50 m gives WebGPU [0, 10/11, 1] and WebGL2 [−1, 9/11, 1]. A 5 m near plane leaves 4 vertices and 8 clipped edges. |
 | `edges` · Edge Tests on a Pixel Grid | One corner, one pixel and the number of tested places (1). | Flat triangle without depth. The three weights always add up to one inside the triangle. |

@@ -168,7 +168,7 @@ test('SAH hierarchy matches brute-force hits and prunes the sixteen-circle defau
   const baseline = traceScene(rayDefaults);
   const accelerated = traceScene(rayDefaults, rayTree);
   assert.deepEqual(accelerated.points, baseline.points);
-  assert.deepEqual(accelerated.points.filter(point => point.kind === 'hit').map(point => point.id), [8, 2]);
+  assert.deepEqual(accelerated.points.filter(point => point.kind === 'hit').map(point => point.id), [9, 10]);
   assert.ok(accelerated.primitives < 0.4 * baseline.primitives);
   assert.ok(accelerated.boxes > 0);
   for (const max of [4, 12, Infinity]) {

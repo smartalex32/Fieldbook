@@ -57,7 +57,7 @@ export const motion = [
     examples: [{ title: 'Fall for one second with two updates', text: 'Start from rest at 0 m, choose down as positive, and impose constant acceleration 2 m/s². With $h=0.5$ s, velocities are 1 then 2 m/s. Semi-implicit distances are 0.5 and 1 m, totalling 1.5 m. Explicit Euler adds 0 and 0.5 m, totalling 0.5 m. The exact distance for constant acceleration is half the acceleration times duration squared, or 1 m.' }],
     questions: [
       exercise('At 2 m/s² with four semi-implicit 0.25 s steps from rest, how far has the point moved?', 'Velocities are 0.5, 1, 1.5 and 2 m/s. Their sum times 0.25 s gives 1.25 m. The reference is 1 m, so the error is +0.25 m.'),
-      exercise('Two crates have the same total force and one has twice the mass. Compare their velocity changes per tick.', 'With the same step duration, the heavier crate has half the acceleration and half the change in velocity. Mass alone does not tell us the position or angular response.'),
+      exercise('Two crates have the same total force and one has twice the mass. Compare their velocity changes per tick.', 'The heavier crate gets half the acceleration, so its velocity changes by half as much in each tick. Where the crates are and how they turn cannot be told from the mass alone.'),
     ],
     sources: [gregory('§13.4, rigid-body dynamics'), memorial('kinematics'), integration, box],
   }),
@@ -81,8 +81,8 @@ export const motion = [
     ],
     examples: [{ title: 'Cross a slab completely', text: 'A point starts at 0 m and moves at 6 m/s for 0.5 s. Its final position is 3 m. A slab covers 2 to 2.5 m inclusive, so both endpoint samples are outside. The swept impact is at the near face after 2 m divided by 6 m/s, or about 0.333 s. The step time still has about 0.167 s left after impact.' }],
     questions: [
-      exercise('A grid yields one candidate pair of 0.4 m-radius circles 1 m apart. Do the circles touch?', 'Their radii sum to 0.8 m, smaller than the 1 m separation. The broad phase allowed a possible pair and the narrow phase rejects it.'),
-      exercise('A fast point starts outside and ends inside the slab. Is the discrete time of detection the impact time?', 'No. The end sample detects overlap at the end of the step. A sweep can identify the earlier crossing and leave time in the step to apply the response.'),
+      exercise('A grid yields one candidate pair of 0.4 m-radius circles 1 m apart. Do the circles touch?', 'No. Both radii together are 0.8 m, and the centres are 1 m apart. The grid only said that this pair might touch. The exact test drops it.'),
+      exercise('A fast point starts outside and ends inside the slab. Is the discrete time of detection the impact time?', 'No. The test at the end only shows that the point is inside by then. The contact came earlier. A test along the path finds that moment, and the rest of the step can be used for the bounce or the stop.'),
     ],
     sources: [box, gregory('§§13.3, 13.6'), memorial('collisions, line segments and ray casting')],
   }),
@@ -106,8 +106,8 @@ export const motion = [
     ],
     examples: [{ title: 'Resolve one wall impact', text: 'Let $m=2$ kg, $v_n=-3$ m/s and $e=0.5$. The desired exit speed is +1.5 m/s. The impulse is $2\\,(1.5-(-3))=9$ N·s outward. This single wall example has no rotation, wall motion or simultaneous contact. The render transform should follow the committed body pose, including any movement during the part of the step after the impact.' }],
     questions: [
-      exercise('A wall-facing controller asks for velocity (−2, 3) m/s and the outward normal is (1, 0). What is a simple sliding choice?', 'Remove the inward x contribution, leaving (0, 3) m/s. A full controller then checks the remaining sweep against edges, floor or another wall.'),
-      exercise('Under the wall assumptions above, what impulse is needed if the body is already separating?', 'Zero normal impact impulse. The restitution equation assumes closing motion. A solver may still handle existing penetration using its position-correction policy.'),
+      exercise('A wall-facing controller asks for velocity (−2, 3) m/s and the outward normal is (1, 0). What is a simple sliding choice?', 'Take away the part into the wall. That leaves (0, 3) m/s along the wall. A complete program then checks this new path for edges, the floor or another wall.'),
+      exercise('Under the wall assumptions above, what impulse is needed if the body is already separating?', 'None. The formula for the push is only for bodies that come closer. If the body is still a little inside the wall, the program can move it out in a separate step.'),
     ],
     sources: [box, controller, godotTime, gregory('§§13.4–13.6')],
   }),

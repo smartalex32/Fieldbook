@@ -19,7 +19,7 @@ function LoopBlocked() {
   const x = value => 84 + value * 2.6;
   return <>
     <Text x={76} y={62} anchor="end">event loop</Text><Bar x={x(10)} y={44} w={x(90) - x(10)} h={30} strong>read a big file: 80 ms</Bar><Bar x={x(90)} y={44} w={x(98) - x(90)} h={30} tone={tone.good} strong /><Bar x={x(98)} y={44} w={x(106) - x(98)} h={30} tone={tone.good} strong />
-    {[[30, 94, 'press 1'], [62, 102, 'press 2']].map(([at, done, name], index) => <g key={name}><Text x={x(at)} y={16}>{name}</Text><Arrow x1={x(at)} y1={22} x2={x(at)} y2={42} color={tone.wait} />
+    {[[30, 98, 'press 1'], [62, 106, 'press 2']].map(([at, done, name], index) => <g key={name}><Text x={x(at)} y={16}>{name}</Text><Arrow x1={x(at)} y1={22} x2={x(at)} y2={42} color={tone.wait} />
       <path d={`M${x(at)} 78V${92 + index * 24}H${x(done)}V78`} fill="none" stroke={tone.wait} strokeWidth="1.8" /><Text x={x(index ? (at + done) / 2 : 46)} y={108 + index * 24} tone={tone.wait}>{index ? 44 : 68} ms</Text></g>)}
     <Scale at={x} from={0} to={114} y={146} ticks={[0, 50, 100]} format={value => value + ' ms'} />
   </>;
@@ -31,11 +31,10 @@ function LoopDelay() {
   return <>
     <Head x={8} y={18}>A timer that should fire every 10 ms</Head>
     {Array.from({ length: 12 }, (_, index) => (index + 1) * 10).map(at => { const missed = at > 40 && at < 85; return <g key={at}><path d={`M${x(at)} 34V50`} stroke={missed ? tone.bad : c.axis} strokeWidth="2" strokeDasharray={missed ? '3 3' : undefined} /></g>; })}
-    <Text x={x(62)} y={30} tone={tone.bad} size={13}> </Text>
     <Bar x={x(41)} y={58} w={x(85) - x(41)} h={28} strong>one long callback</Bar>
     {[10, 20, 30, 40, 85, ...late].map(at => <circle key={at} cx={x(at)} cy={106} r="5.5" fill={at === 85 ? tone.bad : tone.good} />)}
     <Span x1={x(40)} x2={x(85)} y={126} tone={tone.bad} label="45 ms without a single tick" labelTone={tone.bad} />
-    <Text x={8} y={172} anchor="start">Eight gaps are about 10 ms long. Only the longest shows it.</Text>
+    <Text x={8} y={172} anchor="start">Six gaps are 10 ms long. Only the longest shows the stall.</Text>
   </>;
 }
 
@@ -116,7 +115,7 @@ function BurstOrOverload() {
   return <FigurePlot x={40} y={30} w={236} h={110} xDomain={[0, 60]} yDomain={[0, 12]} xTicks={[0, 20, 40, 60]} yTicks={[0, 5, 10]} xLabel="Time (ms)" yLabel="Jobs waiting or active">{(px, py) => <>
     {[[burst, tone.good], [overload, tone.bad]].map(([points, colour]) => <path key={colour} d={'M' + points.map(([at, count]) => `${px(at)} ${py(count)}`).join('L')} fill="none" stroke={colour} strokeWidth="2.6" strokeLinejoin="round" />)}
     <Text x={288} y={py(10)} anchor="start" tone={tone.bad}>a job every 2 ms,</Text><Text x={288} y={py(10) + 17} anchor="start" tone={tone.bad}>each needs 3 ms</Text>
-    <Text x={288} y={py(3)} anchor="start" tone={tone.good}>12 jobs at once,</Text><Text x={288} y={py(3) + 17} anchor="start" tone={tone.good}>then a pause</Text>
+    {['12 jobs, one', 'each ms, and', 'then a pause'].map((line, index) => <Text key={line} x={288} y={py(4) + index * 17} anchor="start" tone={tone.good}>{line}</Text>)}
   </>}</FigurePlot>;
 }
 
@@ -165,7 +164,7 @@ function HitsAndTail() {
   </>;
 }
 
-const entries = [[6, 100], [7, 99], [7, 100], [7, 102], [7, 110], [8, 99], [8, 103], [8, 110]];
+const entries = [[6, 100], [7, 99], [7, 100], [7, 102], [7, 110], [8, 99], [8, 101], [8, 110]];
 export const inRange = ([station, time]) => station === 7 && time >= 100 && time < 110;
 function KeyOrder() {
   const strip = (rows, y) => rows.map(([station, time], index) => <Bar key={station + '-' + time} x={8 + index * 48} y={y} w={46} h={42} tone={inRange([station, time]) ? tone.good : tone.store} strong={inRange([station, time])}>{station}, {time}</Bar>);

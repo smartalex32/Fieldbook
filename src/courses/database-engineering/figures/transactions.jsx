@@ -62,7 +62,7 @@ function TwoVersions() {
     <Cell x={x(0)} y={30} w={x(4) - x(0)} h={32} tone={tone.row}>reporting: true</Cell><Cell x={x(4)} y={30} w={x(8) - x(4)} h={32} tone={tone.change} strong>reporting: false</Cell>
     <line x1={x(4)} x2={x(4)} y1="26" y2="170" stroke={tone.change} strokeWidth="2" strokeDasharray="5 4" />
     <Text x={102} y={51} anchor="end">stored</Text>
-    <Text x={102} y={101} anchor="end">long report</Text><rect x={x(2)} y="84" width={x(7) - x(2)} height="26" rx="4" fill={tone.key} fillOpacity=".16" stroke={tone.key} strokeWidth="1.8" /><Text x={x(3)} y={102} halo="none">reads true</Text>
+    <Text x={102} y={101} anchor="end">long report</Text><rect x={x(2)} y="84" width={x(7) - x(2)} height="26" rx="4" fill={tone.key} fillOpacity=".16" stroke={tone.key} strokeWidth="1.8" /><Text x={x(3)} y={102} halo="none">reads true</Text><Text x={x(5.5)} y={102} halo="none">still true</Text>
     <Text x={102} y={143} anchor="end">new query</Text><rect x={x(5)} y="126" width={x(8) - x(5)} height="26" rx="4" fill={tone.good} fillOpacity=".16" stroke={tone.good} strokeWidth="1.8" /><Text x={x(6.5)} y={144} halo="none">reads false</Text>
     <Text x={x(4)} y={186} tone={tone.change}>T7 commits</Text><Arrow x1={x(0)} y1={164} x2={x(1.6)} y2={164} color={c.axis} width={1.6} /><Text x={x(0.8)} y={186} tone={c.muted}>time</Text>
   </>;
@@ -169,17 +169,17 @@ function EmbedOrReference() {
 function ArrayLimit() {
   const boxes = (count, y, ok) => <g>{Array.from({ length: count }, (_, index) => <Cell key={index} x={94 + index * 27} y={y} w={24} h={26} tone={index === 8 ? tone.stop : tone.row} strong={index === 8}>{index + 1}</Cell>)}{ok ? <Tick x={358} y={y + 13} /> : <Cross x={358} y={y + 13} />}</g>;
   return <>
-    <Text x={8} y={36} anchor="start">Report 7</Text>{boxes(8, 18, true)}<Text x={8} y={78} anchor="start">Report 8</Text>{boxes(9, 60, false)}
-    <line x1="308.5" x2="308.5" y1="8" y2="98" stroke={tone.limit} strokeWidth="2.2" strokeDasharray="5 4" /><Text x={308} y={114} tone={tone.limit}>maxItems: 8</Text><Text x={8} y={114} anchor="start" tone={c.muted}>stored as one document each</Text>
+    <Text x={8} y={36} anchor="start">Report 8</Text>{boxes(8, 18, true)}<Text x={8} y={78} anchor="start">Report 9</Text>{boxes(9, 60, false)}
+    <line x1="308.5" x2="308.5" y1="8" y2="98" stroke={tone.limit} strokeWidth="2.2" strokeDasharray="5 4" /><Text x={308} y={114} tone={tone.limit}>maxItems: 8</Text><Text x={8} y={138} anchor="start" tone={c.muted}>A report is accepted or refused as a whole.</Text>
   </>;
 }
 
 function OneDocumentAtomic() {
   const doc = (x, name, lines, colour) => <g><rect x={x} y="30" width="104" height="66" rx="5" fill={colour} fillOpacity=".1" stroke={colour} strokeWidth="1.8" /><Text x={x + 8} y={48} anchor="start" weight={700}>{name}</Text>{lines.map((line, index) => <Text key={line} x={x + 8} y={68 + index * 18} anchor="start">{line}</Text>)}</g>;
   return <>
-    <Head x={8} y={18}>One document</Head>{doc(8, 'report 7', ['passed: 3', 'failed: 1'], tone.good)}<Text x={8} y={118} anchor="start" tone={tone.good}>both change</Text><Text x={8} y={135} anchor="start" tone={tone.good}>together</Text>
+    <Head x={8} y={18}>One document</Head>{doc(8, 'report 7', ['passed: 2', 'failed: 1'], tone.good)}<Text x={8} y={118} anchor="start" tone={tone.good}>both change</Text><Text x={8} y={135} anchor="start" tone={tone.good}>together</Text>
     <line x1="146" x2="146" y1="8" y2="140" stroke={c.grid} strokeWidth="1.5" />
-    <Head x={164} y={18}>Two documents</Head>{doc(164, 'report 7', ['passed: 3', 'failed: 1'], tone.change)}{doc(284, 'station A', ['open faults: 0', 'not yet 1'], tone.stop)}
+    <Head x={164} y={18}>Two documents</Head>{doc(164, 'report 7', ['passed: 2', 'failed: 1'], tone.change)}{doc(284, 'station A', ['open faults: 0', 'not yet 1'], tone.stop)}
     <Text x={164} y={118} anchor="start" tone={tone.stop}>in between, only one has changed</Text><Text x={164} y={135} anchor="start" tone={c.muted}>unless a transaction joins them</Text>
   </>;
 }
@@ -201,6 +201,6 @@ export default {
   'short-write': [176, ShortWrite],
   'strict-types': [152, StrictTypes],
   'embed-or-reference': [188, EmbedOrReference],
-  'array-limit': [124, ArrayLimit],
+  'array-limit': [148, ArrayLimit],
   'one-document-atomic': [146, OneDocumentAtomic],
 };

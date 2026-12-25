@@ -111,8 +111,8 @@ function Microfacets() {
 export const fresnel = (base, degrees) => base + (1 - base) * (1 - Math.cos(radians(degrees))) ** 5;
 function GrazingAngle() {
   return <FigurePlot x={48} y={28} w={226} h={130} xDomain={[0, 90]} yDomain={[0, 1]} xTicks={[[0, '0°'], [30, '30°'], [60, '60°'], [90, '90°']]} yTicks={[[0, '0'], [0.5, '50%'], [1, '100%']]} xLabel="Angle from straight on" yLabel="Light reflected at the surface">{(px, py) => <>
-    <Curve points={samples(a => fresnel(0.7, a), 0, 90)} px={px} py={py} tone={tone.normal} width={3} /><Curve points={samples(a => fresnel(0.04, a), 0, 90)} px={px} py={py} tone={tone.shape} width={3} dash="7 5" />
-    <Text x={286} y={py(0.72)} anchor="start" tone={tone.normal}>copper, red part</Text><Text x={286} y={py(0.1)} anchor="start" tone={tone.shape}>paint (dashed)</Text>
+    <Curve points={samples(a => fresnel(0.95, a), 0, 90)} px={px} py={py} tone={tone.normal} width={3} /><Curve points={samples(a => fresnel(0.04, a), 0, 90)} px={px} py={py} tone={tone.shape} width={3} dash="7 5" />
+    <Text x={286} y={py(0.93)} anchor="start" tone={tone.normal}>copper, red part</Text><Text x={286} y={py(0.1)} anchor="start" tone={tone.shape}>paint (dashed)</Text>
   </>}</FigurePlot>;
 }
 

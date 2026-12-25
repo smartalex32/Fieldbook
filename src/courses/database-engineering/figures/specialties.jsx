@@ -64,12 +64,12 @@ function ScaleChangesOrder() {
 
 function GraphLayers() {
   const layers = [[[40], [170], [330]], [[40], [110], [170], [260], [330]], [[40], [75], [110], [140], [170], [215], [260], [295], [330], [365]]].map(list => list.flat());
-  const path = [[40, 330], [330], [330, 295]];
+  const path = [[40, 170, 330], [330, 260], [260, 295]];
   return <>
     {layers.map((xs, layer) => { const y = 40 + layer * 58; return <g key={layer}><Text x={8} y={y - 16} anchor="start" tone={c.muted}>{['upper layer: few points, long jumps', 'middle layer', 'bottom layer: every point'][layer]}</Text>
       <path d={`M${xs[0]} ${y}H${xs.at(-1)}`} stroke={c.axis} strokeWidth="1.4" />{path[layer].length > 1 && <path d={`M${path[layer][0]} ${y}H${path[layer].at(-1)}`} stroke={tone.good} strokeWidth="4" />}
       {xs.map(x => <circle key={x} cx={x} cy={y} r="6" fill={path[layer].includes(x) ? tone.good : c.plot} stroke={path[layer].includes(x) ? tone.good : tone.row} strokeWidth="2" />)}</g>; })}
-    <Arrow x1={330} y1={48} x2={330} y2={90} color={tone.good} /><Arrow x1={330} y1={106} x2={330} y2={148} color={tone.good} />
+    <Arrow x1={330} y1={48} x2={330} y2={90} color={tone.good} /><Arrow x1={260} y1={106} x2={260} y2={148} color={tone.good} />
     <path d="M282 170l12 12m0 -12l-12 12" stroke={tone.change} strokeWidth="3" /><Text x={274} y={181} anchor="end" tone={tone.change}>query</Text>
   </>;
 }

@@ -133,7 +133,7 @@ function LanternTurn() {
   const s = 210; const body = (x, y, turned) => <g transform={`translate(${x} ${y}) rotate(${turned ? -90 : 0})`}><ellipse rx="26" ry="16" fill={tone.world} fillOpacity=".2" stroke={tone.world} strokeWidth="2.2" /><path d="M0 -8L0 -26M-5 -20L0 -27L5 -20" fill="none" stroke={tone.world} strokeWidth="2.2" /></g>;
   return <>
     <Head y={18}>Facing up the map</Head>{body(96, 128, false)}<Ray from={[96, 128]} to={[96 + 0.1 * s, 128 - 0.4 * s]} tone={tone.stock} /><Lantern x={96 + 0.1 * s} y={128 - 0.4 * s - 6} /><Text x={132} y={66} anchor="start" tone={tone.stock}>(0.1, 0.4)</Text>
-    <Head x={212} y={18}>After a quarter turn</Head>{body(330, 128, true)}<Ray from={[330, 128]} to={[330 - 0.4 * s, 128 - 0.1 * s]} tone={tone.stock} /><Lantern x={330 - 0.4 * s} y={128 - 0.1 * s - 8} /><Text x={246} y={74} tone={tone.stock}>(−0.4, 0.1)</Text>
+    <Head x={212} y={18}>After a quarter turn</Head>{body(330, 128, true)}<Ray from={[330, 128]} to={[330 - 0.4 * s, 128 - 0.1 * s]} tone={tone.stock} /><Lantern x={330 - 0.4 * s} y={128 - 0.1 * s - 8} /><Text x={246} y={74} tone={tone.stock}>(−0.4, 0.1)</Text><Line from={[330, 128]} to={[330 + 0.1 * s, 128 - 0.4 * s + 8]} tone={tone.bad} dash="4 4" width={1.6} /><g opacity=".5"><Lantern x={330 + 0.1 * s} y={128 - 0.4 * s - 6} tone={tone.bad} /></g><Text x={336} y={42} anchor="end" tone={tone.bad}>old offset</Text>
     <Text x={8} y={178} anchor="start">Seen from above. The offset turns with its parent.</Text>
   </>;
 }

@@ -29,7 +29,7 @@ export const performance = [
       'Collect stage and tail evidence': ['submit-is-not-done', 'four-samples'],
     },
     lab: 'budgets',
-    labPrompt: 'Raise the drawing load while the update load stays the same. When does the graphics chip become the slower stage? Compare the longest picture with the average and count the missed deadlines.',
+    labPrompt: 'Raise the drawing load while the update load stays the same. When does the graphics chip (GPU) become the slower stage? Compare the longest picture with the average and count the missed deadlines.',
     concepts: [
       concept('Separate throughput from latency', '**Latency** is the time that one thing takes from start to end. **Throughput** is how many things are finished in a given time.\n\nA picture that needs 6 ms on the CPU and then 10 ms on the GPU takes 6 ms + 10 ms = 16 ms. But the two processors can work on different pictures at the same time. In the best case a new picture is ready every 10 ms, the time of the slower stage. Real frames can take longer, because one part may have to wait for another or for the screen.'),
       concept('Collect stage and tail evidence', 'To time a piece of work on the CPU, read a clock before and after it. Use a clock that never runs backwards.\n\nFor the GPU this does not work. The CPU only hands the work over, and the drawing happens later. Use GPU timestamps or a GPU profiler instead.\n\nWrite down the middle value, called the **median**, and also the slowest values and the number of missed deadlines. Let the program warm up first. Then use the same scene and the same input each time, so a second run can be compared with the first.'),
@@ -55,7 +55,7 @@ export const performance = [
       'Express dependencies and commit deterministically': ['job-lanes', 'merge-order'],
     },
     lab: 'buckets',
-    labPrompt: 'The workers are spread out. Compare the pairs left by the grid with all pairs. Then raise the crowding to 100%. What is left of the advantage? Try smaller squares too.',
+    labPrompt: 'The workers are spread out. Compare the pairs left by the grid with all pairs. Then raise the crowding to 100%. What is left of the advantage? Then try smaller squares. How many pairs do they still save?',
     concepts: [
       concept('Move fewer bytes through a hot loop', 'A **hot loop** is a piece of code that runs very often. It is faster if the data it needs lies close together in memory. This is called **locality**. A loop that moves workers needs positions and velocities, not the picture of a coat.\n\nAn **object pool** keeps finished objects and uses their places again. This saves the work of asking for memory and cleaning it up, but the places stay occupied. When a place is used again, clear the old contents and raise its generation number. How much this helps differs between C++, C# and JavaScript, so measure it.'),
       concept('Use an index that suits the distribution', 'To find workers that are near each other, you could compare every pair. A **uniform grid** divides the map into equal squares and lists who is in each. Then compare a worker only with others in the same square and in the squares beside it.\n\nIf all workers crowd into one square, the grid saves nothing. A tree that divides full areas again copes better with crowds, but it must be updated when things move. Count the pairs that are left, the fullest square and the time for updating.'),
@@ -63,8 +63,8 @@ export const performance = [
     ],
     examples: [{ title: 'Budget candidate pairs before benchmarking', text: 'With 128 workers there are 128 × 127 / 2 = 8,128 pairs. Put them into eight groups of 16 that never meet. Then only 8 × 16 × 15 / 2 = 960 pairs are left inside the groups.\n\nThis count leaves out pairs in neighbouring squares and the work for the grid itself. If all workers move into one square, there are 8,128 pairs again.' }],
     questions: [
-      exercise('Why can splitting 100 entities into 100 jobs reduce performance?', 'Scheduling and synchronisation overhead may exceed the work per job, and the jobs may degrade locality. Compare chunks of work with the same correctness checks and actual target workload.'),
-      exercise('Two workers running in separate jobs both spend the last bundle. How can the engine preserve stock?', 'Stage requests and resolve each patch’s claims in a designated owner or serial merge with stable tie-break order. Commit the resource and accepted cargo changes together.'),
+      exercise('Why can splitting 100 entities into 100 jobs reduce performance?', 'Starting a job and waiting for it also takes time. With only one entity in each job, this can take longer than the work itself. Give each job a larger group of entities, and measure with the number of workers that your game really has.'),
+      exercise('Two workers running in separate jobs both spend the last bundle. How can the engine preserve stock?', 'Collect both requests first. Then let one place decide, always in the order of the worker numbers. Take the bundle from the patch and give it to the worker in the same step.'),
     ],
     sources: [gregory('§§3.3–3.5, 4.3–4.11, 6.2, 16.7'), bevy, memorial('ECS memory pooling')],
   }),
@@ -80,7 +80,7 @@ export const performance = [
       'Evict and recover deliberately': ['fence-evict'],
     },
     lab: 'streaming',
-    labPrompt: 'Eight chunks are in memory, 64 MiB in total. Step until the next one is loaded. Compare dropping the old chunk first with swapping it later. Which order goes over the line? Then make loading slower and look for a hole in the map.',
+    labPrompt: 'Eight chunks are in memory, 64 MiB in total. Step until the next one is loaded. Compare dropping the old chunk first with swapping it later. Which order goes over the line? Then set 2 chunks ahead and 5 s for each chunk, and play the run. Where does a hole appear? The worker crosses a chunk in 4 s, so loading that takes longer falls behind.',
     concepts: [
       concept('Account for resident and temporary data', 'What stays in memory so the engine can use it is **resident**. This includes the parts of the map around the player, pictures, sounds and the state of the world. Memory is counted in **MiB** (mebibytes). One MiB is $2^{20}$ bytes, a little more than a million.\n\nAdd what is needed for a short time only. While a part is unpacked or copied to the GPU, it can exist twice. The highest point counts, not the usual level. If possible, count the memory of the CPU and of the GPU separately.'),
       concept('Stream behind an explicit boundary', '**Streaming** means loading and dropping parts of the world while the game runs. The map is divided into **chunks**. Ask for a chunk before the player gets there. While it is missing, show something simple or keep the player out.\n\nCheck a finished chunk and make it part of the world between two ticks, never in the middle of one. Loading times differ from run to run, but they must not change who gets which bundle.'),
@@ -88,8 +88,8 @@ export const performance = [
     ],
     examples: [{ title: 'Budget the loading peak', text: 'The basic data take 16 MiB, and eight chunks take 6 MiB each. Together this is 64 MiB. If a ninth chunk is loaded before an old one is dropped, 70 MiB are needed for a moment, even without extra space for unpacking.\n\nWith a limit of 64 MiB, drop an old chunk first, make chunks smaller or choose another rule. Whatever you choose, write it down.' }],
     questions: [
-      exercise('Six resident chunks cost 6 MiB each with a 16 MiB baseline. Can you stage two more chunks with 4 MiB of scratch under a 64 MiB cap?', 'No. The peak is 16 + 6 × 6 + 2 × 6 + 4 = 68 MiB. Staging one yields 62 MiB under these assumptions.'),
-      exercise('Can a late visual texture request change which worker gets stock first?', 'Resource ownership should depend on deterministic simulation state and commands. Use a placeholder for the texture and commit gameplay-relevant data through a recorded simulation boundary.'),
+      exercise('Six resident chunks cost 6 MiB each with a 16 MiB baseline. Can you stage two more chunks with 4 MiB of scratch under a 64 MiB cap?', 'No. The peak is 16 + 6 × 6 + 2 × 6 + 4 = 68 MiB. If you load only one more chunk, the peak is 62 MiB, and that fits.'),
+      exercise('Can a late visual texture request change which worker gets stock first?', 'It should not. Who gets stock must follow only from the state of the world and the orders. Draw a simple stand-in until the real picture has been loaded. If loaded data matter for the rules, let them count from a fixed tick that is written down.'),
     ],
     sources: [gregory('§§6.2, 7.2, 10.9, 16.3–16.4'), renderGraph, gltf],
   }),
@@ -126,13 +126,13 @@ export const delivery = [
     labPrompt: 'Advance six ticks and capture a save. Queue a visit, advance and verify the replay. Then restore the save, give another order and verify again. Do both branches pass?',
     concepts: [
       concept('Run the same tick headlessly', 'A **headless** run updates the world without drawing it. Give it a start state and a list of orders. Run the ticks exactly as the game does and check the world after each one.\n\nThis works only if the rules never ask for the screen, the keyboard or the clock on the wall. They get everything as numbers. Godot, for example, has a headless mode for this.'),
-      concept('Find the first disagreement', 'An **invariant** is something that must be true at every tick. In Reedbank it is the number of bundles on patches, on workers and in the depot together.\n\nIf two runs differ at the end, look for the first tick at which they differ. **Bisecting** makes this quick. Check the middle, then the middle of the half that contains the fault, and so on. At the tick you find, compare what each rule wrote and in which order. Also compare with a small case that you worked out by hand. Two programs can agree and both be wrong.'),
+      concept('Find the first disagreement', 'An **invariant** is something that must be true at every tick. In Reedbank it is the number of bundles on patches, on workers and in the depot together.\n\nIf two runs differ at the end, look for the first tick at which they differ. **Bisecting** makes this quick. Check the middle, then the middle of the half that contains the fault, and so on. This works if the fault stays visible once it has happened. So compare the whole state, not one number. If a fault can cancel itself, check every tick instead. At the tick you find, compare what each rule wrote and in which order. Also compare with a small case that you worked out by hand. Two programs can agree and both be wrong.'),
       concept('Exercise save and replay at awkward points', 'Test the moments at which things go wrong easily. Save while an order is waiting. Give two orders in one tick, or the same order twice. Load a save with an unknown version. Send a worker to a place it cannot reach. Let the stock run out.\n\nSettings that only concern the picture must not change any state. Also replay with a changed order and check that the result differs. A test that can never fail proves nothing. Keep the test files together with the version of the format.'),
     ],
     examples: [{ title: 'Locate a conservation bug', text: 'A run starts with 12 bundles. After tick 7 there are five on patches, two on workers and six in the depot. This makes 13, so one is too many.\n\nCheck tick 6, and then the events of tick 7 in their order. A rule that adds a bundle to the depot and forgets to take it from the worker would explain it. After the repair, test the sum and also the exact numbers in each place.' }],
     questions: [
-      exercise('A replay only checks final stock. Could it miss a bug?', 'Yes. Different worker paths or a temporary double harvest that later cancels can give the same final stock. Compare state and events at earlier ticks as well as checking the invariant each tick.'),
-      exercise('A headless replay passes on one runtime version. What does the result establish?', 'The fixture meets its checks under that runtime and version. Run the workload on other supported targets and compare authoritative data before making a portability claim.'),
+      exercise('A replay only checks final stock. Could it miss a bug?', 'Yes. Different worker paths or a temporary double harvest that later cancels can give the same final stock. Compare states and events at earlier ticks too, and check the total number of bundles at every tick.'),
+      exercise('A headless replay passes on one runtime version. What does the result establish?', 'It shows that this test run passes on this one version. For other devices and versions you know nothing yet. Run the same orders there and compare the states of the world.'),
     ],
     sources: [headlessGodot, gregory('§§2.3–2.5, 10.1–10.2, 10.5, 16.8'), ggpo],
   }),
@@ -155,8 +155,8 @@ export const delivery = [
     ],
     examples: [{ title: 'Deploy one colony three ways', text: 'A test machine runs a colony from a seed without drawing. A phone uses a simpler picture and touch. A desktop computer uses the full picture.\n\nReplay the same list of visits on all three and compare the states. They must be equal. Then measure the drawing on the phone and on the desktop, each on its own.' }],
     questions: [
-      exercise('A device has no compute shader support. What governs whether it may still run?', 'Check whether the GPU work is cosmetic or part of the authoritative rules. Choose a tested equivalent or a reduced visual adapter for cosmetic work. For required simulation functionality, prove a fallback or report the missing capability.'),
-      exercise('Why can a plugin with a compatible application programming interface (API) still invalidate a replay?', 'It can change update ordering, numerical rules or the data version while retaining its method signatures. Pin the behavioural version and run a replay fixture.'),
+      exercise('A device has no compute shader support. What governs whether it may still run?', 'It depends on what the graphics chip works out there. If it is only something to look at, use a simpler picture. If the rules of the world need it, use another way that was tested to give the same result, or say clearly that the device cannot run the game.'),
+      exercise('Why can a plugin with a compatible application programming interface (API) still invalidate a replay?', 'Its functions can keep their names and still do something else inside, for example update in another order or round differently. Write down the exact version of the plugin and test it with a stored replay.'),
     ],
     sources: [headlessGodot, renderersGodot, gltf, gregory('§§2.1–2.2, 6.1, 7.2, 16.9')],
   }),
@@ -181,7 +181,7 @@ export const delivery = [
     questions: [
       exercise('A headless run averages 0.4 ms per tick. Does it meet the illustrative 1 ms headless budget?', 'Yes, the mean is below 1 ms for the measured run.'),
       exercise('A synthetic frame budget estimates a 17 ms GPU stage. Does it fit a 60 Hz frame period?', 'No. A 60 Hz period is about 16.67 ms. Check the estimate with device measurements before making a release decision.'),
-      exercise('A spectator turns off the world projection. What should its engine comparison report?', 'Given the same seed and commands, authoritative state after each tick and the ordered events should agree. It can omit view-specific traces and rendering cost from the headless comparison.'),
+      exercise('A spectator turns off the world projection. What should its engine comparison report?', 'With the same seed and the same orders, the state after every tick and the list of events must be equal. The picture and the time for drawing it do not belong in this comparison.'),
     ],
     sources: [gregory('§§8.2, 10.8, 15.3, 16.8'), memorial('Final Game Project'), stopwatch],
   }),

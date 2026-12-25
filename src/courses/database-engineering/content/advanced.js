@@ -160,7 +160,7 @@ ORDER BY station_id, minute_bucket;`)],
     minutes: 21,
     prerequisites: ['db-indexing-strategies-selectivity'],
     lab: 'lab-db-04',
-    labPrompt: 'Keep East selected. Compare recall at two and five expansions with the exact top three. Repeat at West and explain why the same budget can give a different result.',
+    labPrompt: 'Keep East selected. Compare recall at two and five expansions with the exact top three. At East the full recall needs all nine distances, so nothing is saved. Now try Central with four expansions and West with one. How many of the nine distances does each of them compute?',
     labModelNote: 'The browser uses a fixed single-layer graph to show candidate discovery. Its work count does not represent HNSW timing.',
     intuition: 'You ask people in a village for somebody who looks like the person in your photo. Each one sends you to a neighbour who looks more like it. You arrive quickly without meeting the whole village. You may also miss the best match, who lives in a side street.\n\nA scientist wants historical weather windows with similar patterns, even when individual readings differ.',
     conceptFigures: {

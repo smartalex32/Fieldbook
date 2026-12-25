@@ -147,7 +147,7 @@ export const manageConcurrency = [
     summary: 'Compare the savings from grouping work with the extra wait, then decide how to handle a full queue.',
     outcome: 'Predict FIFO delays and rejections and state a backpressure policy.',
     prerequisites: ['locks-and-pools', 'reproducible-benchmarks'],
-    lab: 'queue', labPrompt: 'Set the waiting slots to zero and compare the p95 with the number of rejected jobs. Then let every fifth job need 15 ms. How many places are enough now?',
+    lab: 'queue', labPrompt: 'Set the waiting slots to zero and compare the p95 with the number of rejected jobs. Then set the arrival spacing to 5 ms and let every fifth job need 15 ms. How many places are enough now?',
     labModelNote: 'One worker takes the jobs in order of arrival. The percentiles describe only the jobs that got in, so read them together with the rejections.',
     intuition: 'A lift waits a moment so that more people can get in. One trip for eight people costs less than eight trips, but the first person waits longest. And when the lobby is full, somebody has to say that no more people can come in.',
     conceptFigures: {

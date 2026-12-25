@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Cell, Text, tone } from '../parts.jsx';
 import { Bench, c, ChipToggle, ControlGroup, Cross, Drawing, Legend, PlotStage, Select, Slider, StagePair, Tick, whole } from './bench.jsx';
-import { blockRanges, indexWork, sortedRuns, versionPages } from './models.js';
+import { blockRangeReasons, blockRanges, indexWork, sortedRuns, versionPages } from './models.js';
 
 function TreeDrawing({ model }) {
   const { levels, leafReads } = model;
@@ -92,7 +92,7 @@ export function IndexLab({ initialQuery = 'equality', compare = 'runs' }) {
     <Legend items={[['Read', tone.good, 'band'], ['Upper page', tone.key, 'band'], ['Leaf', tone.row, 'band'], ['Wanted keys', tone.limit]]} />
     <ControlGroup title="The lookup">
       <Select name="Indexed rows" value={rows} onChange={setRows} options={[['1000', '1,000'], ['1000000', '1,000,000'], ['100000000', '100,000,000']]} />
-      <Select name="Predicate" value={query} onChange={setQuery} options={[['equality', 'One key'], ['range', 'Range of 400 keys']]} />
+      <Select name="Looking for" value={query} onChange={setQuery} options={[['equality', 'One key'], ['range', 'Range of 400 keys']]} />
     </ControlGroup>
   </Bench>;
 }
@@ -107,9 +107,11 @@ export function VacuumLab() {
   const [vacuum, setVacuum] = useState(true);
   const state = versionPages({ minutes, reportFrom: report ? 2 : null, vacuum });
   const open = report && minutes >= 2;
+  const old = state.read + state.held + state.dead;
   return <Bench caption="Three stations with one current row each, and every row is replaced once a minute. A page holds six versions. Vacuum runs before each round of updates. Real tables have far larger pages, and their vacuum starts by its own rules."
-    items={[['Current rows', state.live], ['Old versions stored', state.read + state.held + state.dead], ['Pages in use', state.pages.length]]}
-    result={open && vacuum && minutes > 2 ? `The report opened its snapshot at minute 2, so vacuum has to keep every version replaced since then. The table still answers with three rows and already fills ${state.pages.length} pages.`
+    items={[['Current rows', state.live], ['Old versions stored', old], ['Pages in use', state.pages.length]]}
+    result={old === 0 ? 'Every row still has its first version, so there is nothing to remove yet.'
+      : open && vacuum && minutes > 2 ? `The report opened its snapshot at minute 2, so vacuum has to keep every version replaced since then. The table still answers with three rows and already fills ${state.pages.length} pages.`
       : open ? `The snapshot of the report can still see the versions from minute 2${vacuum ? '' : ', and without vacuum nothing older is removed either'}.`
         : vacuum ? 'Nobody needs the old versions, so vacuum frees their places and the next round reuses them.' : 'Nobody needs the old versions, yet nothing removes them. The table grows with every round.'}>
     <PlotStage formula="Pages of the dashboard table" status={`${state.pages.length} page${state.pages.length > 1 ? 's' : ''} for 3 rows`} tone={state.pages.length > 2 ? 'danger' : 'success'}>
@@ -142,10 +144,11 @@ export function BlockRangeLab() {
   const ranges = blockRanges({ late, from });
   const read = ranges.filter(range => range.read);
   const matches = ranges.reduce((sum, range) => sum + range.matches, 0);
-  const wasted = read.filter(range => range.matches === 0).length;
+  const reasons = blockRangeReasons({ late, from });
+  const wasted = reasons.wasted.length;
   return <Bench caption="Each row of the picture is one group of neighbouring pages with 120 rows, one per second. The index stores only the first and last time of the group. An old row that arrives late is stored among the newest rows."
     items={[['Groups read', `${read.length} of 6`], ['Rows inspected', whole(read.reduce((sum, range) => sum + 120 + (range.old === null ? 0 : 1), 0))], ['Rows that match', matches]]}
-    result={wasted ? `${wasted === 1 ? 'One group is' : wasted + ' groups are'} read without a single match. A late row has stretched ${wasted === 1 ? 'its' : 'their'} stored span over the wanted time.` : read.length === 1 ? 'One group overlaps the wanted time. The other five are skipped without opening them.' : 'The wanted time crosses from one group into the next, so two groups are read.'}>
+    result={wasted ? `${wasted === 1 ? 'One group is' : wasted + ' groups are'} read without a single match. A late row has stretched ${wasted === 1 ? 'its' : 'their'} stored span over the wanted time.` : read.length === 1 ? 'One group overlaps the wanted time. The other five are skipped without opening them.' : `${reasons.own.length > 1 ? 'The wanted time crosses from one group into the next, so both are read.' : ''}${reasons.late.map(({ range }) => `${reasons.own.length > 1 ? ' ' : ''}Group ${range + 1} is read too, because one late row from this time is stored there.`).join(' ')}`}>
     <PlotStage formula={`wanted: ${from} to ${from + 14} s`} status={`${read.length} of 6 groups read`} tone={wasted ? 'signal' : 'success'}>
       <Drawing height={268} label={ranges.map(range => `Group ${range.range + 1}: ${range.min} to ${range.max} seconds, ${range.read ? 'read' : 'skipped'}`).join('. ')}>
         {width => {

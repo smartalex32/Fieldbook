@@ -16,6 +16,9 @@ export function wallContact({ mass, speed, angle, restitution, mode, duration = 
   return { into, out, impulse, impact, at, path: Array.from({ length: Math.round(duration / step) + 1 }, (_, index) => at(index * step)) };
 }
 
+/** Length of a run in seconds: at least 2 s, and long enough to show the cart for a while after a late contact. */
+export const contactDuration = ({ speed, angle, start = 3 }) => Math.max(2, Math.ceil(20 * (start / (speed * Math.cos(angle * Math.PI / 180)) + 0.75) - 1e-6) / 20);
+
 /** A mass on a spring, one second for each radian. Returns positions after each step. */
 export function springRun(method, h, steps) {
   let [x, v] = [1, 0];
@@ -108,6 +111,13 @@ export function solveLeg(hip, target, upper, lower) {
     foot: hip.map((value, axis) => value + unit[axis] * distance), miss: Math.abs(wanted - distance) };
 }
 
+/** Angles of a drawn leg whose hip is at (0, 0): the hip from straight down, and the knee as the turn of the shin against the thigh. */
+export function legAngles(knee, foot) {
+  const angle = ([x, y]) => Math.atan2(x, y) * 180 / Math.PI;
+  const hip = angle(knee);
+  return { hip, knee: angle([foot[0] - knee[0], foot[1] - knee[1]]) - hip };
+}
+
 /** Joint angles of a simple walk in degrees from straight down, forward positive. `phase` runs from 0 to 1. */
 export function walkPose(phase) {
   const swing = Math.sin(phase * 2 * Math.PI);
@@ -123,13 +133,15 @@ export function cullReeds({ camera, view = 9, group, stems = 240, length = 24, m
   const spacing = length / stems;
   const all = Array.from({ length: stems }, (_, index) => (index + 0.5) * spacing);
   const seen = x => Math.abs(x - camera) <= view;
+  // Edges and centres come from whole numbers of stems. The tolerance keeps mirrored camera places equal.
+  const tiny = 1e-9;
   const groups = [];
   for (let from = 0; from < stems; from += group) {
     const members = all.slice(from, from + group);
-    const drawn = members.at(-1) + spacing / 2 > camera - view && members[0] - spacing / 2 < camera + view;
-    const centre = (members[0] + members.at(-1)) / 2;
-    const near = Math.abs(centre - camera);
-    groups.push({ from: members[0] - spacing / 2, to: members.at(-1) + spacing / 2, count: members.length, drawn, level: near < middle ? 0 : near < far ? 1 : 2 });
+    const [start, end] = [from * spacing, (from + members.length) * spacing];
+    const drawn = end > camera - view + tiny && start < camera + view - tiny;
+    const near = Math.abs((from + members.length / 2) * spacing - camera) + tiny;
+    groups.push({ from: start, to: end, count: members.length, drawn, level: near < middle ? 0 : near < far ? 1 : 2 });
   }
   return { all, seen: all.filter(seen).length, groups, calls: groups.filter(item => item.drawn).length,
     submitted: groups.filter(item => item.drawn).reduce((sum, item) => sum + item.count, 0) };

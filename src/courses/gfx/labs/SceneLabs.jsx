@@ -81,7 +81,8 @@ export function PathLab() {
   const make = route === 'curve' ? curvePoint : linePoint;
   const measured = measurePath(points, make);
   const place = time => { const share = within(time / seconds, 0, 1); return drive === 'steps' ? make(points, share) : measured.pointAt(share); };
-  const speed = time => { const [a, b] = [place(Math.max(0, time - 0.04)), place(Math.min(seconds, time + 0.04))]; return Math.hypot(b[0] - a[0], b[1] - a[1]) / (Math.min(seconds, time + 0.04) - Math.max(0, time - 0.04)); };
+  // Measured by distance the speed is the same everywhere. A difference across a corner of the straight route would read too low.
+  const speed = time => { if (drive === 'distance') return measured.length / seconds; const [a, b] = [place(Math.max(0, time - 0.04)), place(Math.min(seconds, time + 0.04))]; return Math.hypot(b[0] - a[0], b[1] - a[1]) / (Math.min(seconds, time + 0.04) - Math.max(0, time - 0.04)); };
   const speeds = samples(speed, 0, seconds, 160);
   const fastest = Math.max(...speeds.map(([, value]) => value));
   const slowest = Math.min(...speeds.map(([, value]) => value));

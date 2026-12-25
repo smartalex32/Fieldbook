@@ -8,7 +8,7 @@ import { Bar, Head, Limit, Scale, Span, Text, tone } from '../parts.jsx';
 export const morning = simulateLoad({ rate: 14, seconds: 6, service: 26, seed: 18 }).jobs.slice(0, 38).map(({ response }) => 30 + response);
 
 function Population() {
-  const x = value => 20 + value * 1.4;
+  const x = value => 20 + value * 1.2;
   const late = morning.filter(value => value > 150).length;
   const bins = new Map();
   return <>
@@ -21,8 +21,8 @@ function Population() {
     })}
     <Scale at={x} from={0} to={250} y={132} ticks={[0, 50, 100, 150, 200, 250]} label="time until the reading is shown (ms)" />
     <Limit x={x(150)} from={34} to={132} /><Text x={x(150) + 7} y={46} anchor="start" tone={tone.bad}>limit</Text>
-    <Text x={392} y={74} anchor="end" tone={tone.bad}>{late} too late</Text>
-    <Cross x={300} y={92} /><Cross x={318} y={92} /><Text x={392} y={97} anchor="end" tone={tone.bad}>no reply</Text>
+    <Text x={x(200)} y={74} tone={tone.bad}>{late} too late</Text>
+    <Cross x={356} y={124} /><Cross x={376} y={124} /><Text x={366} y={106} tone={tone.bad}>no reply</Text>
   </>;
 }
 

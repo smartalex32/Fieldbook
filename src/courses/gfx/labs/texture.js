@@ -67,7 +67,9 @@ export const difference = (a, b) => {
 
 /** Square picture with tiles, seen in perspective and drawn as two triangles. With or without the division by distance. */
 export function tiltedTiles({ width, height, corrected }) {
-  const corners = [[0.12, 0.96, 1, 0, 0], [0.88, 0.96, 1, 1, 0], [0.64, 0.16, 3.17, 1, 1], [0.36, 0.16, 3.17, 0, 1]];
+  // The far side is drawn 0.28 wide and the near side 0.76, so it is that many times farther away.
+  const far = 0.76 / 0.28;
+  const corners = [[0.12, 0.96, 1, 0, 0], [0.88, 0.96, 1, 1, 0], [0.64, 0.16, far, 1, 1], [0.36, 0.16, far, 0, 1]];
   const triangles = [[0, 1, 2], [0, 2, 3]].map(t => t.map(index => corners[index]));
   return Array.from({ length: height }, (_, row) => Array.from({ length: width }, (_, column) => {
     for (const triangle of triangles) {

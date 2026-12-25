@@ -1,14 +1,15 @@
 import { frameTiming } from './models.js';
 
-/** Runs a list of frame lengths through one accumulator. All times are milliseconds. */
+/** Runs a list of frame lengths through one accumulator. All times are milliseconds. `rate` is one speed or a list with a speed for each frame. */
 export function frameLoop(lengths, { rate = 1, limit = 5, tickMs = 10 } = {}) {
   let remainder = 0;
   let clock = 0;
   let ticks = 0;
   let discarded = 0;
-  return lengths.map(elapsed => {
+  return lengths.map((elapsed, index) => {
+    const speed = Array.isArray(rate) ? rate[index] : rate;
     const before = remainder;
-    const run = frameTiming({ elapsed, rate, limit, tickMs, remainder });
+    const run = frameTiming({ elapsed, rate: speed, limit, tickMs, remainder });
     clock += elapsed;
     ticks += run.ticks;
     discarded += run.discarded;
@@ -16,7 +17,7 @@ export function frameLoop(lengths, { rate = 1, limit = 5, tickMs = 10 } = {}) {
     // Positions of a marker that moves 1 mm in each simulated millisecond.
     const current = ticks * tickMs;
     const previous = Math.max(0, ticks - 1) * tickMs;
-    return { elapsed, clock, before, added: elapsed * rate, ran: run.ticks, ticks, residual: run.residual, dropped: run.discarded, discarded, previous, current,
+    return { elapsed, clock, before, added: elapsed * speed, rate: speed, ran: run.ticks, ticks, residual: run.residual, dropped: run.discarded, discarded, previous, current,
       drawn: previous + run.blend * (current - previous) };
   });
 }

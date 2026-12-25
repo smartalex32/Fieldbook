@@ -4,7 +4,7 @@ const rows = [
   [1, 0], [-3, 5], [0, 5], [3, 5], [6, 5], [9, 5], [12, 5], [15, 5], [10, 0],
 ];
 export const circles = rows.map((center, i) => ({ id: i + 1, center, radius: i === 7 ? 1.4 : 0.9 }));
-export const rayDefaults = { camera: [-7, -4], light: [-4, 4], aim: [1, -0.75], bounces: 2 };
+export const rayDefaults = { camera: [-7, -4], light: [-4, 0], aim: [-4.25, 1], bounces: 2 };
 const offset = 1e-6;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const sub = (a, b) => a.map((value, i) => value - b[i]);

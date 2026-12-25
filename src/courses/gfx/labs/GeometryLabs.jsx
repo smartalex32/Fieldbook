@@ -46,10 +46,10 @@ export function MeshLab() {
   const real = listed.filter(({ indices, name }) => { const points = indices.map(index => hutCorners[index]); const normal = unit(cross(subtract(points[1], points[0]), subtract(points[2], points[0]))); return dot(normal, subtract(camera.eye, points[0])) > 0 && name === face; }).length;
   const missing = cull && real > 0;
   return <Bench caption="The hut has 10 corners and 14 triangles. The small arrows show the direction that follows from the corner order. The light comes from the upper left and stays in place while the camera walks around."
-    items={[['Triangles drawn', `${drawn.length} of 14`], ['Triangles facing the camera', facing.length], ['Stored corners', smooth ? '10' : `${3 * 14} (3 for each triangle)`]]}
+    items={[['Triangles drawn', `${drawn.length} of 14`], ['Triangles facing the camera', facing.length], ['Stored corners', smooth ? '10' : '26 (shared inside each flat face)']]}
     result={face === 'none' ? cull ? 'Every triangle is listed anticlockwise, so culling removes only the far sides. The picture does not change.' : 'All 14 triangles are drawn. The near ones cover the far ones.'
       : missing ? `The ${face} is listed backwards. Culling takes it for a far side and leaves a hole.`
-        : cull ? `The ${face} is listed backwards. From here you should not see it, yet culling now keeps it.` : `The ${face} is listed backwards. It is drawn, but its arrow points inwards and its light is wrong.`}>
+        : cull ? `The ${face} is listed backwards. From here you should not see it, yet culling now keeps it.` : real > 0 ? `The ${face} is listed backwards. It is drawn, but its arrow points inwards and its light is wrong.` : `The ${face} is listed backwards, so its arrow points inwards. From here the face itself is hidden.`}>
     <PlotStage formula="Hut from its triangles" status={missing ? 'hole' : `${drawn.length} triangles`} tone={missing ? 'danger' : 'success'}>
       <Drawing height={width => Math.min(520, width - 16) * 0.75 + 16} maxWidth={560} label={`Hut seen from ${turn} degrees. ${drawn.length} of 14 triangles are drawn.${missing ? ` The ${face} is missing.` : ''}`}>
         {width => {
@@ -86,9 +86,9 @@ export function ProjectionLab({ initialProjection = 'perspective' }) {
   const [cx, cy, , cw] = scene.clip[0];
   const seen = cw > 0 && Math.abs(cx) <= cw && Math.abs(cy) <= cw;
   const wide = Math.max(...scene.ndcEdges.flat().map(([x]) => x)) - Math.min(...scene.ndcEdges.flat().map(([x]) => x));
-  return <Bench caption="Right-handed world with Y up, a square picture, and a camera that always looks towards Z = −8 m. The plan shows at most the first 14 m of the view volume. The picture shows edges only, so near parts do not hide far ones. The marked corner is (−1, −1, −1) m in the cube’s own frame."
+  return <Bench caption="Right-handed world with Y up, a square picture, and a camera that keeps looking at its target at Z = −8 m. If you move only the camera, it also turns. The plan shows at most the first 14 m of the view volume. The picture shows edges only, so near parts do not hide far ones. The marked corner is (−1, −1, −1) m in the cube’s own frame."
     items={[['World XYZ (m)', format(scene.world[0].slice(0, 3))], ['View XYZ (m)', format(scene.view[0].slice(0, 3))], ['Clip XYZW', format(scene.clip[0])], ['NDC XYZ before clipping', format(scene.firstNdc)], ['Cube vertices inside', scene.insideCount + ' / 8'], ['Cube edges visible', scene.ndcEdges.length + ' / 12']]}
-    result={scene.ndcEdges.length === 0 ? 'No part of the cube is inside the view volume, so the picture is empty.' : scene.insideCount < 8 ? `The view volume cuts the cube. Only ${scene.insideCount} of its 8 corners are inside, and the edges end at the boundary.` : `The whole cube is inside and takes up ${Math.round(50 * wide)}% of the picture’s width.`}>
+    result={scene.ndcEdges.length === 0 ? 'No part of the cube is inside the view volume, so the picture is empty.' : scene.insideCount < 8 ? `The view volume cuts the cube. ${scene.insideCount ? `Only ${scene.insideCount} of its 8 corners ${scene.insideCount === 1 ? 'is' : 'are'}` : 'None of its 8 corners is'} inside, and the edges end at the boundary.` : `The whole cube is inside and takes up ${Math.round(50 * wide)}% of the picture’s width.`}>
     <StagePair>
       <PlotStage formula="World from above" status={orthographic ? 'box volume' : 'pyramid volume'}>
         <Drawing height={width => Math.min(360, width) * 1.02} maxWidth={360} label="World plan view showing the cube, the camera and its view volume">

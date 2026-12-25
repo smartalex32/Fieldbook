@@ -4,6 +4,14 @@ export const storedDepth = (distance, near, far) => far * (distance - near) / ((
 /** Distance covered by one step of a fixed-point depth buffer. */
 export const depthStep = (distance, near, far, bits) => distance ** 2 * (far - near) / (far * near * 2 ** bits);
 
+/** The sentence under the depth lab. `lost` is the share of sampled places without the sign, `safe` the distance at which the gap equals one step. */
+export function signSentence({ lost, safe, to = 100 }) {
+  if (safe >= to && lost === 0) return 'The gap covers at least one depth step along the whole wall, so the sign is complete.';
+  if (safe < 5) return 'Even at the near end the gap is smaller than one depth step. Both surfaces often round to the same depth, and the wall shows through.';
+  const from = `about ${safe.toFixed(0)} m on, the gap is smaller than one depth step.`;
+  return lost === 0 ? `The sign is complete in the places sampled here. But from ${from} There a small movement can break it up.` : `From ${from} There the two surfaces can round to the same depth.`;
+}
+
 /**
  * A wall that leads away from the camera, with a sign `gap` metres in front of it.
  * The wall is drawn first. The sign replaces it only where its rounded depth is smaller.

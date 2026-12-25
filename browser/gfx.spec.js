@@ -140,9 +140,13 @@ test('the sampling and colour labs show false stripes and missing light', async 
   await page.goto('/#course/gfx/gfx-raster-vector-sampling');
   const stripes = lab(page, 'Stripes and Pixels');
   await expect(metric(stripes, 'Stripes in the picture')).toHaveText('0.10 per pixel');
-  await expect(metric(stripes, 'Contrast left')).toHaveText('100%');
+  await expect(metric(stripes, 'Contrast kept by averaging')).toHaveText('100%');
   await stripes.getByRole('radio', { name: '8', exact: true }).click();
-  await expect(metric(stripes, 'Contrast left')).toHaveText('11%');
+  await expect(metric(stripes, 'Contrast kept by averaging')).toHaveText('11%');
+  await stripes.getByRole('radio', { name: '1', exact: true }).click();
+  await stripes.getByRole('slider', { name: 'Stripes per pixel' }).fill('0.5');
+  await expect(metric(stripes, 'Contrast of these pixels')).toHaveText('0%');
+  await expect(stripes.getByText(/Here all samples meet the same tone/)).toBeVisible();
   await stripes.getByRole('button', { name: 'Move the stripes' }).click();
   await expect(stripes.getByText('moved by 0.13 pixels')).toBeVisible();
 
@@ -150,6 +154,11 @@ test('the sampling and colour labs show false stripes and missing light', async 
   const blend = lab(page, 'Mixing Light in One Pixel');
   await expect(metric(blend, 'Correct light')).toHaveText('0.500');
   await expect(metric(blend, 'After mixing stored numbers')).toHaveText('0.214');
+  // The reference pattern has to send out its share of light on every kind of screen, so no line may cover part of a pixel.
+  const lines = await blend.locator('svg g[shape-rendering="crispEdges"]').evaluate(group => ({ density: devicePixelRatio, heights: [...group.children].map(line => Number(line.getAttribute('height'))) }));
+  const [tall, ...ink] = lines.heights;
+  expect(Math.abs(ink[0] * lines.density - Math.round(ink[0] * lines.density))).toBeLessThan(1e-6);
+  expect(ink.length * ink[0] / tall).toBeCloseTo(0.5, 6);
   await blend.getByRole('slider', { name: 'Covered by the upper colour' }).fill('100');
   await expect(metric(blend, 'Light missing')).toHaveText('0%');
 });

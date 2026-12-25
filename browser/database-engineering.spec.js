@@ -33,6 +33,9 @@ test('query and storage labs reach the results named in their prompts', async ({
   await choose('Earliest event time', '181');
   await reads('Matched observations', '1');
   await reads('Joined rows', '3');
+  await pick('WHERE');
+  await reads('Rows after WHERE', '1');
+  await expect(lab).toContainText('Every reading of A is too early for WHERE. C had only a placeholder');
 
   ({ reads, set, pick } = await openLab(page, 'db-modern-sql-ctes-windows'));
   await reads('Mean beside the last row', '17.0 °C');
@@ -49,7 +52,7 @@ test('query and storage labs reach the results named in their prompts', async ({
 
   ({ reads, choose } = await openLab(page, 'db-indexing-strategies-selectivity'));
   await reads('Hash index can help', 'No');
-  await choose('Predicate', 'equality');
+  await choose('Looking for', 'equality');
   await reads('Hash index can help', 'Yes');
 
   ({ reads, choose, tick } = await openLab(page, 'db-query-planning-explain'));

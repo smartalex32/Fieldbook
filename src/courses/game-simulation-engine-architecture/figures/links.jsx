@@ -73,7 +73,7 @@ function ReplayTrack() {
 }
 
 function LostOrder() {
-  const row = (y, name, kept) => <g><Head y={y - 48}>{name}</Head><Line from={[90, y]} to={[330, y]} tone={c.axis} />{[23, 24, 25].map((tile, k) => <g key={tile}><path d={`M${110 + k * 100} ${y - 5}v10`} stroke={c.axis} strokeWidth="2" /><Text x={110 + k * 100} y={y + 20} tone={c.muted}>{tile}</Text></g>)}<Worker x={210} ground={y} faint /><Worker x={kept ? 310 : 110} ground={y} tone={kept ? tone.good : tone.bad} /><Ray from={kept ? [228, y - 20] : [192, y - 20]} to={kept ? [292, y - 20] : [128, y - 20]} tone={kept ? tone.good : tone.bad} /></g>;
+  const row = (y, name, kept) => <g><Head y={y - 48}>{name}</Head><Line from={[90, y]} to={[330, y]} tone={c.axis} />{[23, 24, 25].map((tile, k) => <g key={tile}><path d={`M${110 + k * 100} ${y - 5}v10`} stroke={c.axis} strokeWidth="2" /><Text x={110 + k * 100} y={y + 20} tone={c.muted}>{tile}</Text></g>)}<Worker x={210} ground={y} faint /><Worker x={kept ? 110 : 310} ground={y} tone={kept ? tone.good : tone.bad} /><Ray from={kept ? [192, y - 20] : [228, y - 20]} to={kept ? [128, y - 20] : [292, y - 20]} tone={kept ? tone.good : tone.bad} /></g>;
   return <>{row(68, 'The save kept the order', true)}{row(170, 'The save forgot it', false)}<Text x={8} y={216} anchor="start">Both pictures look the same until the next tick.</Text></>;
 }
 
@@ -105,7 +105,7 @@ function Jitter() {
   return <>
     <Text x={8} y={20} anchor="start" tone={tone.world}>sent every 100 ms</Text><Line from={[x(0), 36]} to={[x(810), 36]} tone={tone.world} /><Line from={[x(0), 116]} to={[x(810), 116]} tone={tone.view} />
     {sent.map(({ sent: from, arrives }) => <g key={from}><Ray from={[x(from), 36]} to={[x(arrives), 112]} /><Dot x={x(from)} y={36} r={4.5} /><Dot x={x(arrives)} y={116} r={4.5} tone={tone.view} /></g>)}
-    <Text x={8} y={140} anchor="start" tone={tone.view}>arrive after {Math.round(Math.min(...sent.slice(1).map((item, k) => item.arrives - sent[k].arrives)))} to {Math.round(Math.max(...sent.slice(1).map((item, k) => item.arrives - sent[k].arrives)))} ms, never evenly</Text>
+    <Text x={8} y={140} anchor="start" tone={tone.view}>gaps between arrivals: {Math.round(Math.min(...sent.slice(1).map((item, k) => item.arrives - sent[k].arrives)))} to {Math.round(Math.max(...sent.slice(1).map((item, k) => item.arrives - sent[k].arrives)))} ms</Text>
   </>;
 }
 

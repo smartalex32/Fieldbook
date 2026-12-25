@@ -39,7 +39,7 @@ export function CameraLab() {
               <rect x={at([0, 0])[0]} y={at([0, 20])[1]} width={20 * s} height={14 * s} fill={ground.land} fillOpacity=".35" stroke={c.axis} />
               {[0, 5, 10, 15, 20].map(v => <g key={v}><Text x={at([v, 0])[0]} y={at([0, 0])[1] + 18} tone={c.muted}>{v}</Text>{v > 0 && v < 20 && <Text x={28} y={at([0, v])[1] + 4.5} anchor="end" tone={c.muted}>{v}</Text>}</g>)}
               <g clipPath={`url(#${id})`}><polygon points={frame.map(p => at(p).map(value => value.toFixed(1)).join(',')).join(' ')} fill={tone.view} fillOpacity=".16" stroke={tone.view} strokeWidth="2" /></g>
-              {above ? <path d={`M${at([camera, 8])[0] - 7} ${at([camera, 8])[1]}h14M${at([camera, 8])[0]} ${at([camera, 8])[1] - 7}v14`} stroke={tone.view} strokeWidth="2.4" /> : <Eye x={at([camera, 0.9])[0]} y={at([camera, 0.9])[1]} deg={90} />}
+              {above ? <path d={`M${at([camera, 8])[0] - 7} ${at([camera, 8])[1]}h14M${at([camera, 8])[0]} ${at([camera, 8])[1] - 7}v14`} stroke={tone.view} strokeWidth="2.4" /> : <Eye x={at([camera, 0])[0]} y={at([camera, 0])[1] - 19} deg={90} />}
               {workersInView.map((worker, index) => <Pawn key={index} x={at(worker)[0]} y={at(worker)[1]} id={index} r={9} tone={shades[index]} />)}
             </>;
           }}
@@ -53,6 +53,7 @@ export function CameraLab() {
             // Workers 0 and 1 stand about 3 m apart. A number needs that distance on the screen, and room to the edge.
             const apart = scale * s * 3;
             const numbered = ({ pixel }) => apart > 20 && pixel.every((value, axis) => value * s > 10 && value * s < (axis ? 360 : 640) * s - 10);
+            const alone = item => seen.every(other => other === item || Math.abs(other.pixel[0] - item.pixel[0]) * s >= 15) && item.pixel[0] * s > 10 && item.pixel[0] * s < 640 * s - 10;
             return <>
               <defs><clipPath id={id}><rect x="8" y="8" width={640 * s} height={360 * s} rx="5" /></clipPath></defs>
               <rect x="8" y="8" width={640 * s} height={360 * s} rx="5" fill={above ? ground.land : ground.water} fillOpacity=".3" />
@@ -60,6 +61,7 @@ export function CameraLab() {
                 {!above && <rect x="8" y={8 + 180 * s} width={640 * s} height={180 * s} fill={ground.land} fillOpacity=".6" />}
                 {order.map(item => above ? !numbered(item) ? <circle key={item.id} cx={8 + item.pixel[0] * s} cy={8 + item.pixel[1] * s} r={Math.min(9, apart * 0.45)} fill={c.plot} stroke={shades[item.id]} strokeWidth="2" /> : <Pawn key={item.id} x={8 + item.pixel[0] * s} y={8 + item.pixel[1] * s} id={item.id} r={9} tone={shades[item.id]} />
                   : <g key={item.id}><rect x={8 + (item.pixel[0] - item.size * 0.6) * s} y={8 + (item.pixel[1] - item.size * 1.9) * s} width={item.size * 1.2 * s} height={item.size * 1.9 * s} rx="4" fill={c.plot} stroke={shades[item.id]} strokeWidth="2" /><Worker x={8 + item.pixel[0] * s} ground={8 + item.pixel[1] * s} scale={item.size * s / 26} tone={shades[item.id]} /></g>)}
+                {!above && order.filter(alone).map(item => <Text key={item.id} x={8 + item.pixel[0] * s} y={2 + (item.pixel[1] - item.size * 1.9) * s} weight={700} tone={shades[item.id]}>{item.id}</Text>)}
               </g>
               <rect x="8" y="8" width={640 * s} height={360 * s} rx="5" fill="none" stroke={tone.view} strokeWidth="2.6" />
               <Text x={8} y={360 * s + 28} anchor="start" tone={c.muted}>(0, 0) is at the top left</Text>
@@ -70,7 +72,7 @@ export function CameraLab() {
     </StagePair>
     <Legend items={[['Worker 0', shades[0]], ['Worker 1', shades[1]], ['Worker 2, and what the camera sees', shades[2]]]} />
     <ControlGroup title="Camera">
-      <Segmented label="View" value={view} onChange={setView} options={[['above', 'From above'], ['depth', 'Into the distance']]} />
+      <Segmented label="View" value={view} onChange={next => { setView(next); setScale(next === 'above' ? 20 : 40); }} options={[['above', 'From above'], ['depth', 'Into the distance']]} />
       <Slider name="Camera across (m)" value={camera} min={4} max={16} onChange={setCamera} />
       <Slider name="Scale (px per m)" value={scale} min={10} max={40} step={5} onChange={setScale} />
       {!above && <ChipToggle label="Keep the nearest at each pixel" checked={depth} onChange={setDepth} />}
@@ -85,7 +87,7 @@ export function VisibleLab() {
   const work = reedWork({ camera, group, simple });
   const calls = count => `${count} draw ${count === 1 ? 'call' : 'calls'}`;
   return <Bench
-    result={`The camera sees ${work.seen} reeds. ${calls(work.calls)[0].toUpperCase() + calls(work.calls).slice(1)} ${work.calls === 1 ? 'draws' : 'draw'} ${work.submitted} of them${work.submitted > work.seen ? `, so ${work.submitted - work.seen} are drawn for nothing` : ', and none is wasted'}.`}
+    result={`The camera sees ${work.seen} of the 240 reeds. ${calls(work.calls)[0].toUpperCase() + calls(work.calls).slice(1)} ${work.calls === 1 ? 'draws' : 'draw'} ${work.submitted} reeds${work.submitted > work.seen ? `, so ${work.submitted - work.seen} ${work.submitted - work.seen === 1 ? 'is' : 'are'} drawn for nothing` : ', and none is wasted'}.`}
     items={[['Reeds in view', work.seen], ['Reeds drawn', work.submitted], ['Draw calls', work.calls], ['Corners to place', work.corners.toLocaleString('en-GB')]]}
     caption="A bed of 240 reeds is 24 m long and seen from above. A group is drawn completely if any part of it is in view. In this example a detailed reed has 60 corners. The middle shape has 20 and is used from 6 m, and the simplest has 6 and is used from 9 m, measured along the bed to the middle of the group.">
     <PlotStage formula="One call for each group that reaches into the view" status={calls(work.calls)} tone="primary">

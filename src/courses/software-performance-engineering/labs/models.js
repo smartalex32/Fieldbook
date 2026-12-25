@@ -101,6 +101,18 @@ export function replayCache({ ttl, invalidate }) {
   return { reads, hits, misses: reads.length - hits, stale, mean: latency / reads.length };
 }
 
+/** The sentence under the cache lab. What the change does depends on whether an entry is still usable at 3 ms. */
+export function cacheResult({ ttl, invalidate }) {
+  const { reads, misses, stale } = replayCache({ ttl, invalidate });
+  if (stale) return `${stale} ${stale === 1 ? 'read gets' : 'reads get'} the old value after the change. The cache still trusts its entry.`;
+  if (ttl === 0) return 'No entry may be used again, so every read goes to the database.';
+  const filled = reads.filter(({ at, hit }) => at < 3 && !hit).at(-1).at;
+  if (filled + ttl <= 3) return `The entry has expired before the change, so there is nothing old to read. ${misses} of 4 reads go to the database.`;
+  if (!invalidate) return `The entry has expired before the first read after the change. That depends on the timing. ${misses} of 4 reads go to the database.`;
+  const extra = misses - replayCache({ ttl, invalidate: false }).misses;
+  return `The change clears the entry, so the next read fetches the new value. ${extra ? 'This costs one more miss.' : 'With this time to live it costs no extra miss.'}`;
+}
+
 /** Repeatable pseudo-random numbers in [0, 1), so that a picture and its caption always agree. */
 export function randomFrom(seed) {
   let state = seed;

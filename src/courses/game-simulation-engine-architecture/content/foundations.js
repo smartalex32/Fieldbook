@@ -41,7 +41,7 @@ export const clocks = [
     examples: [{ title: 'Count the steps over two callbacks', text: 'With a 10 ms fixed step, the first 13 ms buys one tick and leaves 3 ms. The next 35 ms combines with that 3 ms to buy three ticks and leave 8 ms. The simulation has advanced 40 ms across two frames and has 8 ms still available.' }],
     questions: [
       exercise('A 60 Hz display and 10 ms simulation both start with an empty time balance. Can every frame use one tick indefinitely?', 'One tick per frame spends about 600 ms of simulated time per real second. The balance would grow by about 400 ms per second. Some frames need two ticks.'),
-      exercise('Compare two 20 ms frames with one 40 ms frame, starting each run from identical state. When can their fixed updates differ?', 'A work cap can drop ticks on the 40 ms frame. Different command assignment or external state sampled inside a tick can also change results. With the same four 10 ms ticks and commands, the presentation schedule can vary while the state agrees.'),
+      exercise('Compare two 20 ms frames with one 40 ms frame, starting each run from identical state. When can their fixed updates differ?', 'Both runs have time for four ticks of 10 ms. They differ if a limit drops ticks in the long frame, if an order falls into another tick, or if a rule reads something from outside, such as the wall clock. With the same four ticks and the same orders the worlds are equal, although the pictures come at other times.'),
     ],
     sources: [time, godotTime, gregory('§§8.1–8.5')],
   }),
@@ -88,7 +88,7 @@ function frame(elapsed: number, scale: number) {
     ].join('\n\n'),
     questions: [
       exercise('How much simulation time enters the accumulator for a 48 ms frame at half speed?', '24 ms. With no previous balance, two 10 ms ticks run and 4 ms carries forward, assuming at least two ticks fit the work cap.'),
-      exercise('A fully paused viewport needs to respond to menu navigation. Which clock should the menu use?', 'The menu can respond to presentation time or input events while the simulation accumulator receives zero time. Changing menu focus leaves the world state unchanged.'),
+      exercise('A fully paused viewport needs to respond to menu navigation. Which clock should the menu use?', 'The clock of the screen. The menu reacts to keys and pictures as usual, while no time goes into the balance of the world. Moving through a menu changes nothing in the world.'),
     ],
     sources: [time, godotTime],
   }),
@@ -97,7 +97,7 @@ function frame(elapsed: number, scale: number) {
     summary: 'Assign intent to a tick and publish the outcomes that tick actually produced.',
     outcome: 'Trace a deterministic order for competing commands and cosmetic effects.',
     prerequisites: ['clock-accumulator'],
-    intuition: 'In a café, orders are written on numbered slips. The cook works through the slips by number, whoever shouted loudest. When a meal is ready, a bell rings, and waiter and guest each react in their own way. A game keeps the same two things apart: requests that wait for their turn, and reports of what has happened.',
+    intuition: 'In a café, orders are written on numbered slips. The cook works through the slips by number, no matter who shouted loudest. When a meal is ready, a bell rings, and waiter and guest each react in their own way. A game keeps the same two things apart: requests that wait for their turn, and reports of what has happened.',
     figureAfter: 'Queue intent for the next appropriate tick',
     conceptFigures: {
       'Emit outcomes once state is resolved': ['event-fans-out'],
@@ -112,8 +112,8 @@ function frame(elapsed: number, scale: number) {
     ],
     examples: [{ title: 'Resolve two visits in the same tick', text: 'Enqueue sequence 7 for tile 23 and sequence 4 for tile 25, both for worker 0 at tick 4. The queue applies 4, then 7, with the latest applied visit setting the current goal. Both requests can produce acceptance records. The worker then takes at most one step toward tile 23.' }],
     questions: [
-      exercise('Two workers reach a patch with one bundle left. What makes a headless test repeatable?', 'Choose a stable claim order, such as ascending worker ID, and decrement stock before the next claim. The losing worker then sees zero stock. Replay with identical initial state and assert the winner as well as the resource balance.'),
-      exercise('Where should a splash’s random particle angle be drawn?', 'The effects system can use its own source of randomness. Drawing that angle from the simulation’s random stream would couple future authoritative outcomes to whether the splash was displayed.'),
+      exercise('Two workers reach a patch with one bundle left. What makes a headless test repeatable?', 'Always ask the workers in the same order, for example by their number. Take the bundle away before the next worker is asked, so the second one finds nothing. Run the test twice from the same start. Check who got the bundle and that the total is right.'),
+      exercise('Where should a splash’s random particle angle be drawn?', 'From a list of random numbers that belongs to the effects. If the splash used the world’s own list, the next harvest would change whenever a splash is shown.'),
     ],
     sources: [gregory('§§5.7, 8.2, 16.6, 16.8, 16.10'), memorial('input, replay and event triggers')],
   }),
@@ -158,8 +158,8 @@ export const worlds = [
     ],
     examples: [{ title: 'Specify one hot movement rule', text: 'In TypeScript, define a Position type with x and y in metres and a Velocity type with vx and vy in m/s. Object code can call move on each active Worker. Component code selects IDs with both Position and Velocity, then applies the same rule. In C#, Unity Entities can represent each as an IComponentData struct. In C++, contiguous vectors of scalars can model columns, with capacity and lifetimes owned by the store.' }],
     questions: [
-      exercise('A depot gains Position and Stock. Which rule begins processing it if the movement query requires Position and Velocity?', 'The movement query still excludes it because it has no Velocity. A stock rule can select it via Stock and optionally Position.'),
-      exercise('Why would you keep a simple array of Worker objects in a 3-worker prototype?', 'Ownership and behaviour remain easy to inspect at that scale. Keep the update and view separate, measure the actual traversal or allocation cost, and consider changing layout when the workload warrants it.'),
+      exercise('A depot gains Position and Stock. Which rule begins processing it if the movement query requires Position and Velocity?', 'Not the movement rule, because the depot has no Velocity. A rule that looks for Stock would find it.'),
+      exercise('Why would you keep a simple array of Worker objects in a 3-worker prototype?', 'With three workers everything is easy to see and quick enough. Keep the rules and the picture apart from the start. Measure later, and change the way the data are stored only if there is much more to do.'),
     ],
     sources: [gregory('§§3.3, 16.2, 16.5'), memorial('data-oriented design and ECS'), bevy, unity],
   }),
@@ -184,8 +184,8 @@ export const worlds = [
     ],
     examples: [{ title: 'Repair a sparse index after removal', text: 'Cargo’s dense ID column holds 4, 7 and 11. Removing 7 at slot 1 moves 11 from slot 2 to slot 1. Repair sparse[11] to 1 and clear sparse[7], then reduce the dense length to 2. Iteration order changed. A replay that consumes cargo by sorted entity ID must still impose that order.' }],
     questions: [
-      exercise('An archetype already has Position, Velocity and Cargo on 100 workers. What changes if you write one existing Cargo value?', 'Only that value changes. Adding or removing the Cargo component type changes the signature and can move a row.'),
-      exercise('A sparse set uses a slot from an old ID. What validation prevents it returning the swapped entity?', 'Check that the slot is within the dense range and that the dense ID, including its generation where supported, matches the requested ID.'),
+      exercise('An archetype already has Position, Velocity and Cargo on 100 workers. What changes if you write one existing Cargo value?', 'Only this one value. The worker stays in its group, because it still has the same parts. Its row moves only if a part is added or taken away.'),
+      exercise('A sparse set uses a slot from an old ID. What validation prevents it returning the swapped entity?', 'Check that the slot is still inside the short list and that the ID stored there is the one you asked for. If IDs carry a number for their use, compare that too.'),
     ],
     sources: [unity, bevy, memorial('ECS classes, structure and memory management')],
   }),
@@ -208,10 +208,10 @@ export const worlds = [
       concept('Cook authoring data for runtime use', 'People who make a game work with files that are easy to edit. The game needs files that are quick to load. The **asset pipeline** turns one into the other. It reads a lantern model, checks that its picture exists and packs both.\n\nA **manifest** is a list that connects stable names with file versions. A **prefab** is a template with ready components and default values. **Serialisation** turns data into a form that can be stored or sent. In a save, store the name of the lantern model and a version number, not its address in memory.'),
       concept('Make plugin ownership visible', 'A **plugin** is an optional part with a known interface. It states what it reads, what it writes and what it needs. It also has one function to start and one to clean up.\n\nStart plugins in the order in which they depend on each other. If one fails, stop the earlier ones. Always stop in reverse order. A run without a screen should work without the plugins for drawing and sound. Save only data from which they can be built again, not open files or functions.'),
     ],
-    examples: [{ title: 'Import one lantern', text: 'The worker stands at (3, 2) m and the lantern is offset by (0.1, 0.4) m. With aligned axes, the composed position is (3.1, 2.4) m. The same glTF asset can serve every worker. The runtime scene stores the asset handle and its transform, while save data needs the worker state and asset identity if the lantern varies by worker.' }],
+    examples: [{ title: 'Import one lantern', text: 'The worker stands at (3, 2) m and the lantern is offset by (0.1, 0.4) m. With aligned axes, the composed position is (3.1, 2.4) m. The same lantern file (for example in the glTF format for 3-D models) can serve every worker. The scene stores which file is used and where the lantern hangs. A save needs the state of the worker, and the name of the lantern only if workers can have different ones.' }],
     questions: [
-      exercise('A mesh importer changes its output format. Which versions should an asset cache consider?', 'Include both source and importer/configuration versions, as well as output format where applicable. A source that stayed the same can need a rebuild after the importer changes.'),
-      exercise('The rendering plugin cannot start. What do you test about the simulation plugin?', 'If the run requires rendering, verify that startup unwinds already-started plugins and releases their resources. For a headless run, verify that the simulation starts with no renderer dependency.'),
+      exercise('A tool that imports 3-D shapes (meshes) changes its output format. Which versions should an asset cache consider?', 'The version of the original file, the version of the tool with its settings, and the version of the output format. Even if the original file is unchanged, it must be packed again after the tool has changed.'),
+      exercise('The rendering plugin cannot start. What do you test about the simulation plugin?', 'If the run needs a picture, test that all plugins that already started are stopped again and give back what they use. For a run without a screen, test that the simulation starts although there is no drawing at all.'),
     ],
     sources: [gregory('§§1.7, 6.1–6.5, 7.1–7.2, 15.3–15.4'), gltf],
   }),

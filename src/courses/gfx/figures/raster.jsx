@@ -41,7 +41,7 @@ function BackFaces() {
   return <>
     {walls.map(([name, [nx, nz], from, to]) => { const middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]; const seen = nx * (camera.eye[0] - middle[0]) + nz * (camera.eye[2] - middle[1]) > 0; const p = at(middle); return <g key={name}>
       <Line from={at(from)} to={at(to)} tone={seen ? tone.good : tone.rest} width={seen ? 6 : 3} dash={seen ? undefined : '5 6'} /><Ray from={p} to={[p[0] + nx * 34, p[1] + nz * 30]} tone={seen ? tone.normal : tone.rest} /></g>; })}
-    <Eye x={eye[0]} y={eye[1]} deg={135} /><Text x={at([0, 0])[0]} y={at([0, 0])[1] + 5}>hut from above</Text>
+    <Eye x={eye[0]} y={eye[1]} deg={135} /><Text x={at([0, 0])[0]} y={at([0, 0])[1] + 5}>hut</Text><Text x={258} y={20} anchor="start">seen from above</Text>
     <Text x={258} y={48} anchor="start" tone={tone.good}>front and right wall:</Text><Text x={258} y={66} anchor="start" tone={tone.good}>facing the camera</Text><Text x={258} y={100} anchor="start" tone={tone.rest}>dashed walls: skipped</Text>
     <Text x={8} y={186} anchor="start">Of the hut’s 14 triangles, {shown} are drawn.</Text>
   </>;

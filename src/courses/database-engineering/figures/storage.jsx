@@ -169,7 +169,7 @@ function ThreeJoins() {
     {chip(236, 98, 'A', tone.good, true)}<Arrow x1={232} y1={110} x2={202} y2={112} color={tone.good} width={2.4} />
     <Text x={142} y={164} anchor="start" tone={c.muted}>jump to its slot</Text>
     <Head x={284} y={18}>Merge join</Head>{['A', 'B', 'C'].map((id, index) => <g key={id}>{chip(290, 30 + index * 34, id, tone.key, id === 'A')}</g>)}{['A', 'A', 'B', 'C'].map((id, index) => <g key={index}>{chip(360, 28 + index * 28, id, id === 'A' ? tone.good : tone.row, id === 'A')}</g>)}
-    <path d="M318 42L358 40M318 42L358 68M318 76L358 96" stroke={tone.good} strokeWidth="2" /><Arrow x1={339} y1={104} x2={339} y2={136} color={c.axis} width={1.6} />
+    <path d="M318 42L358 40M318 42L358 68M318 76L358 96M318 110L358 124" stroke={tone.good} strokeWidth="2" />
     <Text x={284} y={164} anchor="start" tone={c.muted}>walk down both</Text>
   </>;
 }

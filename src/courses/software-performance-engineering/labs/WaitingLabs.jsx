@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { HaloLabel } from '../../../components/lab/FigureKit.jsx';
 import { Bar, Limit, Text, tone } from '../parts.jsx';
 import { Arrow, Bench, c, ChipToggle, ControlGroup, Cross, Drawing, FigurePlot, Legend, ms, PlotStage, Slider, StagePair } from './bench.jsx';
-import { eventLoop, lockSchedule, replayCache, simulateQueue } from './models.js';
+import { cacheResult, eventLoop, lockSchedule, replayCache, simulateQueue } from './models.js';
 
 /** Baseline with ticks for a time axis inside a lab drawing. */
 function TimeAxis({ x, y, ticks, end }) {
@@ -94,7 +94,7 @@ export function QueueLab() {
   const longest = Math.max(...jobs.filter(job => !job.rejected).map(job => job.start - job.arrival));
   return <Bench caption="Twenty jobs come at equal distances to one worker, who takes them in order. A job needs 5 ms. Waiting places do not include the job being worked on. A job that ends makes room before the next one arrives. The percentiles count only the admitted jobs."
     items={[['Admitted', admitted], ['Rejected', rejected], ['Completed p50', `${p50} ms`], ['Completed p95', `${p95} ms`]]}
-    result={rejected ? `${rejected} of 20 jobs are turned away. The p95 of ${p95} ms says nothing about them.` : longest ? `Every job gets in, and the longest wait is ${longest} ms.` : 'The worker is free whenever a job arrives, so nobody waits.'}>
+    result={rejected ? `${rejected} of 20 jobs ${rejected === 1 ? 'is' : 'are'} turned away. The p95 of ${p95} ms says nothing about ${rejected === 1 ? 'it' : 'them'}.` : longest ? `Every job gets in, and the longest wait is ${longest} ms.` : 'The worker is free whenever a job arrives, so nobody waits.'}>
     <PlotStage formula="waiting time + work = response" status={rejected ? `${rejected} rejected` : 'all admitted'} tone={rejected ? 'danger' : 'success'}>
       <Drawing height={286} label={`Response of each job: ${jobs.map((job, index) => job.rejected ? `${index + 1} rejected` : `${index + 1} ${job.response} ms`).join(', ')}.`}>
         {width => <><FigurePlot x={38} y={36} w={width - 52} h={196} xDomain={[0.25, 20.75]} yDomain={[0, 80]} xTicks={[1, 5, 10, 15, 20]} yTicks={[0, 20, 40, 60, 80]}>{(px, py) => jobs.map((job, index) => {
@@ -123,7 +123,7 @@ export function CacheLab() {
   const fills = reads.filter(({ hit }) => !hit).map(({ at, revision }, index, list) => ({ at, revision, until: Math.min(at + ttl, list[index + 1]?.at ?? 7, invalidate && at < 3 ? 3 : 7) }));
   return <Bench caption="One value is read four times and changed once, at 3 ms. Time to live is the longest time an entry may be used. The costs of 1 ms for a hit and 8 ms for a miss are assigned to each read and do not move the clock."
     items={[['Hits', hits], ['Misses', misses], ['Stale reads', stale], ['Mean assigned cost', `${mean.toFixed(2)} ms`]]}
-    result={stale ? `${stale} ${stale === 1 ? 'read gets' : 'reads get'} the old value after the change. The cache still trusts its entry.` : invalidate ? 'The change clears the entry, so the next read fetches the new value. This costs one more miss.' : `The entry has expired before the first read after the change. That depends on the timing. ${misses} of 4 reads go to the database.`}>
+    result={cacheResult({ ttl, invalidate })}>
     <PlotStage formula="one value, four reads" status={stale ? `${stale} stale` : 'all current'} tone={stale ? 'danger' : 'success'}>
       <Drawing height={246} label={reads.map(read => `Read at ${read.at} ms: ${read.hit ? 'hit' : 'miss'}, version ${read.revision}, ${read.isStale ? 'stale' : 'current'}`).join('. ')}>
         {width => {

@@ -8,7 +8,7 @@ import {
   expectedMinutes, missing, qualityQuery, rolling, sqliteSchema, stationCounts,
 } from '../src/courses/database-engineering/content/sql.js';
 import {
-  blockRanges, coverageHistory, crashState, explainWork, indexWork, joinStations, poolSchedule, radiusSearch, replicaState,
+  blockRangeReasons, blockRanges, coverageHistory, crashState, explainWork, filterAfterJoin, indexWork, joinStations, poolSchedule, radiusSearch, replicaState,
   searchNeighbors, shardLoad, trailingMeans, versionPages,
 } from '../src/courses/database-engineering/labs/models.js';
 
@@ -211,5 +211,45 @@ test('block ranges are never skipped while they hold a wanted row', () => {
     const ranges = blockRanges({ late, from });
     assert.ok(ranges.every(range => range.read || range.matches === 0));
     assert.ok(ranges.reduce((sum, range) => sum + range.matches, 0) >= 15);
+  }
+});
+
+test('the reason given for each block range is true at every setting', () => {
+  let explainedByLateRow = 0;
+  for (let late = 0; late <= 5; late += 1) for (let from = 0; from <= 705; from += 5) {
+    const reasons = blockRangeReasons({ late, from });
+    const read = blockRanges({ late, from }).filter(range => range.read);
+    assert.equal(reasons.own.length + reasons.late.length + reasons.wasted.length, read.length);
+    assert.equal(reasons.own.length, Math.floor(from / 120) === Math.floor((from + 14) / 120) ? 1 : 2);
+    if (read.length > reasons.own.length && !reasons.wasted.length) explainedByLateRow += 1;
+  }
+  assert.ok(explainedByLateRow > 0);
+});
+
+test('WHERE after a left join removes placeholders for having no time and readings for being early', () => {
+  for (const cutoff of [0, 120, 181, 481]) {
+    const groups = filterAfterJoin(cutoff);
+    const report = joinStations('left', cutoff, true);
+    assert.equal(groups.flatMap(({ rows }) => rows).length, 5);
+    for (const { station, rows, removed } of groups) {
+      const result = report.find(row => row.station === station);
+      assert.equal(rows.filter(({ kept }) => kept).length, result?.rows ?? 0);
+      assert.equal(removed === null, Boolean(result));
+      if (removed === 'early') assert.ok(rows.every(({ time }) => time < cutoff && time !== null));
+      if (removed === 'placeholder') assert.equal(station, 'C');
+    }
+  }
+});
+
+test('the vector prompt compares budgets that exist, and only East has to compute every distance', () => {
+  const needed = query => { for (let budget = 1; budget <= 9; budget += 1) { const result = searchNeighbors(query, budget); if (result.recall === 1) return [budget, result.discovered.length]; } return null; };
+  assert.deepEqual(['east', 'central', 'west'].map(needed).map(([, computed]) => computed), [9, 7, 3]);
+});
+
+test('a hot station shares its shard only while the others stay there', () => {
+  for (let shards = 2; shards <= 4; shards += 1) for (let busy = 10; busy <= 120; busy += 10) {
+    const { totals } = shardLoad({ rule: 'hash', shards, busy });
+    assert.ok(totals.every(value => value > 0), 'new readings reach every machine');
+    assert.equal(Math.max(...totals) >= busy, true);
   }
 });

@@ -16,7 +16,7 @@ function ExpandContract() {
 function LockQueue() {
   const x = second => 116 + second * 27;
   return <>
-    {[['long report', 0, 7, tone.key, 'reads the table'], ['ALTER TABLE', 1, 7, tone.limit, 'waits for the report'], ['dashboard', 2, 7, tone.stop, 'waits behind it'], ['ingest', 3, 7, tone.stop, 'waits behind it']].map(([name, from, to, colour, text], index) => <g key={name}><Text x={108} y={32 + index * 36} anchor="end">{name}</Text><Cell x={x(from)} y={14 + index * 36} w={x(to) - x(from)} h={28} tone={colour} dash={index ? '5 4' : undefined}>{text}</Cell>{index > 0 && <Cell x={x(7) + 2} y={14 + index * 36} w={index === 1 ? 22 : 40} h={28} tone={tone.good} />}</g>)}
+    {[['long report', 0, 7, tone.key, 'reads the table'], ['ALTER TABLE', 1, 7, tone.limit, 'waits for the report'], ['dashboard', 2, 7, tone.stop, 'waits behind it'], ['ingest', 3, 7, tone.stop, 'waits behind it']].map(([name, from, to, colour, text], index) => <g key={name}><Text x={108} y={32 + index * 36} anchor="end">{name}</Text><Cell x={x(from)} y={14 + index * 36} w={x(to) + (index > 1 ? 24 : 0) - x(from)} h={28} tone={colour} dash={index ? '5 4' : undefined}>{text}</Cell>{index > 0 && <Cell x={x(7) + (index === 1 ? 2 : 26)} y={14 + index * 36} w={index === 1 ? 20 : 40} h={28} tone={tone.good} />}</g>)}
     <Text x={8} y={176} anchor="start" tone={c.muted}>One short change can hold up everybody.</Text>
   </>;
 }

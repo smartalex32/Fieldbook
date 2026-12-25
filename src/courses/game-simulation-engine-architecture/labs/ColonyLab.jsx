@@ -5,7 +5,7 @@ import {
 } from '../examples/colony.js';
 import { measureColony } from '../examples/benchmark.js';
 import { cellCoordinates, depot, findRoute } from '../examples/hex-world.js';
-import { hexCentre, hexCorners, HexPath, HexTiles, Pawn, tone } from '../parts.jsx';
+import { ground, hexCentre, hexCorners, HexPath, HexTiles, Pawn, tone } from '../parts.jsx';
 import { Bench, ControlGroup, Drawing, Legend, PlotStage, Select } from './bench.jsx';
 
 function newRun(world) {
@@ -43,9 +43,10 @@ function Habitat({ world, goal, onPick }) {
         {world.agents.map(agent => {
           const [x, y] = hexCentre(agent.cell, map);
           const sharing = world.agents.filter(other => other.cell === agent.cell);
-          const spread = (sharing.indexOf(agent) - (sharing.length - 1) / 2) * 15;
-          return <Pawn key={agent.id} x={x + spread} y={y - (sharing.indexOf(agent) % 2) * 6} id={agent.id} r={8.5} loaded={agent.cargo > 0} />;
-        })}</>;
+          const spread = (sharing.indexOf(agent) - (sharing.length - 1) / 2) * 17;
+          return <Pawn key={agent.id} x={x + spread} y={y - r * 0.62} id={agent.id} r={7.5} filled={agent.cargo > 0} />;
+        })}
+        {world.terrain.map((tile, cell) => tile.kind === 'reed' && <text key={cell} x={hexCentre(cell, map)[0]} y={hexCentre(cell, map)[1] + r * 0.5 + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)" fill="#23211a" stroke={ground.reed} strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" pointerEvents="none">{tile.stock}</text>)}</>;
     }}
   </Drawing>;
 }
@@ -129,7 +130,7 @@ export default function ColonyLab() {
     result={`Tick ${world.tick}: ${remaining} bundles on the patches, ${carried} carried and ${world.stored} in the depot. Together this is ${total}.`}
     items={[['Tick', world.tick], ['Simulated time', (world.tick * tickMilliseconds / 1000).toFixed(1) + ' s'], ['Orders waiting', world.commands.length],
       ['On patches', remaining], ['Carried', carried], ['In the depot', world.stored], ['All bundles', total]]}
-    caption="Three workers, 49 tiles and ticks of 100 ms. Several workers may stand on one tile, and every step costs the same. If two workers want the last bundle, the lower number gets it. The time measurement warms up once and leaves out making the map and drawing. It does not measure frame rate."
+    caption="Three workers, 49 tiles and ticks of 100 ms. The number on a reed patch is its stock of bundles. Several workers may stand on one tile, and every step costs the same. If two workers want the last bundle, the lower number gets it. The time measurement warms up once and leaves out making the map and drawing. It does not measure frame rate."
     after={<>
       <p className="engine-trace">Last tick events {events.length ? events.map(event => event.id + ' ' + event.kind + ' by Worker ' + event.agent).join(' · ') : 'none'}.</p>
       <DecisionTrace worker={worker} tick={world.tick} decision={decisions.find(item => item.worker === worker)} />
@@ -158,7 +159,7 @@ export default function ColonyLab() {
     <PlotStage formula={`Reedbank, seed ${world.seed}`} status={`tick ${world.tick}`} tone="primary">
       <Habitat world={world} goal={goal} onPick={setGoal} />
     </PlotStage>
-    <Legend items={[['Numbered worker', tone.world, 'open'], ['Bundle carried', tone.stock, 'band'], ['Way of an ordered visit', tone.ask], ['Chosen tile', '#5b2a86', 'open']]} />
+    <Legend items={[['Numbered worker', tone.world, 'open'], ['Worker with a bundle', tone.stock, 'band'], ['Way of an ordered visit', tone.ask], ['Chosen tile', tone.ask, 'open']]} />
     <ControlGroup title="Give an order">
       <Select name="Worker" value={worker} onChange={value => setWorker(Number(value))} options={world.agents.map(agent => [agent.id, 'Worker ' + agent.id])} />
       <Select name="Ordered tile" value={goal} options={options} onChange={value => setGoal(Number(value))} />

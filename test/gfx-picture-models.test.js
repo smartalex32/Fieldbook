@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { depthStep, signOnWall, storedDepth } from '../src/courses/gfx/labs/depth.js';
+import { depthStep, signOnWall, signSentence, storedDepth } from '../src/courses/gfx/labs/depth.js';
 import { curvePoint, heading, linePoint, measurePath } from '../src/courses/gfx/labs/paths.js';
 import { rayDefaults, rayTree, traceScene } from '../src/courses/gfx/labs/rays.js';
-import { apparentFrequency, computePass, contrastLeft, coverPixels, edgeValues, sampledStripes } from '../src/courses/gfx/labs/sampling.js';
+import { apparentFrequency, computePass, contrastLeft, coverPixels, edgeValues, inkLines, sampledStripes, stripeVerdict } from '../src/courses/gfx/labs/sampling.js';
 import { createCamera, cross, dot, firstHit, hutTriangles, rasterise, subtract, sun, unit, weightsAt } from '../src/courses/gfx/labs/scene.js';
 import { chooseDetail, levels, ridge, screenError, simplify } from '../src/courses/gfx/labs/terrain.js';
 import { difference, floorPicture, floorPoint, footprint } from '../src/courses/gfx/labs/texture.js';
@@ -138,4 +138,44 @@ test('a second buffer makes the result independent of the group order', () => {
   single.flatMap(values => values.flatMap((value, k) => Math.abs(value - expected[k]) > 1e-9 ? [k % 4] : [])).forEach(place => assert.ok(place === 0 || place === 3));
   assert.deepEqual(computePass(start, { order: orders[0], separate: false, done: 0 }), start);
   near(unit([3, 0, 4])[2], 0.8);
+});
+
+test('the line pattern shows every slider share exactly', () => {
+  for (const count of [20, 40, 60, 80, 100, 160, 240]) for (let share = 0; share <= 100; share += 5) assert.equal(inkLines(share / 100, count).length, count * share / 100);
+});
+
+test('the stripe lab never calls a flat or false picture faithful', () => {
+  for (let k = 1; k <= 30; k += 1) for (const count of [1, 2, 4, 8]) for (let step = 0; step <= 16; step += 1) {
+    const frequency = Number((k * 0.05).toFixed(2));
+    const { kind, contrast, text } = stripeVerdict({ frequency, count, shift: step / 8 });
+    const place = `${frequency} per pixel, ${count} samples, moved ${step / 8}`;
+    assert.equal(kind === 'real', frequency < 0.5, place);
+    if (kind === 'real') assert.ok(contrast > 0.5, place);
+    if (kind === 'even') assert.ok(contrast < 0.02 && /gone|vanish/.test(text), place);
+    if (kind === 'false' || kind === 'limit') assert.ok(contrast >= 0.02, place);
+    if (kind === 'averaged') assert.ok(contrast < 0.25, place);
+  }
+  assert.deepEqual([0.5, 1, 1.5].map(frequency => stripeVerdict({ frequency, count: 1 }).kind), ['even', 'even', 'even']);
+  assert.equal(stripeVerdict({ frequency: 0.5, count: 1, shift: 0.5 }).kind, 'limit');
+});
+
+test('the depth lab calls the sign safe only where the gap covers a whole step', () => {
+  for (const nearest of [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2]) for (const bits of [16, 24]) for (let gap = 1; gap <= 50; gap += 1) {
+    const cells = signOnWall({ near: nearest, far: 500, bits, gap: gap / 100, columns: 60, rows: 14 }).flat();
+    const lost = cells.filter(({ sign }) => !sign).length / cells.length;
+    const safe = Math.sqrt(gap / 100 * 500 * nearest * 2 ** bits / (500 - nearest));
+    const text = signSentence({ lost, safe });
+    const place = `near ${nearest}, ${bits} bits, gap ${gap} cm`;
+    assert.equal(/whole wall/.test(text), depthStep(100, nearest, 500, bits) <= gap / 100, place);
+    assert.equal(/Even at the near end/.test(text), depthStep(5, nearest, 500, bits) > gap / 100, place);
+    if (/is complete/.test(text)) assert.equal(lost, 0, place);
+  }
+});
+
+test('the ray lab starts with a free light, and every further mirror adds tests', () => {
+  const run = bounces => traceScene({ ...rayDefaults, bounces });
+  assert.deepEqual([1, 2, 3, 4].map(bounces => run(bounces).primitives), [32, 64, 96, 128]);
+  assert.equal(run(4).points.filter(({ kind, id }) => kind === 'shadow' && id).length, 0);
+  const blocked = y => traceScene({ ...rayDefaults, light: [-4, y] }).points.some(({ kind, id }) => kind === 'shadow' && id);
+  assert.ok(blocked(3.5) && blocked(-5.5), 'moving the light up or down blocks a light ray');
 });

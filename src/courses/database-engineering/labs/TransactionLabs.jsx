@@ -106,7 +106,7 @@ export function PoolLab() {
   const waiting = requests.filter(({ waits }) => waits > 0).length;
   return <Bench caption="Ten requests arrive 10 ms apart. A request that finds every connection busy waits its turn. The number in a bar is the connection it uses."
     items={[['Requests that wait', `${waiting} of 10`], ['Longest wait', longest + ' ms'], ['Last answer at', requests.at(-1).ends + ' ms']]}
-    result={waiting === 0 ? 'A connection is always free, so nobody waits.' : `The pool can start ${size} request${size > 1 ? 's' : ''} every ${hold} ms, while ${(hold / 10).toFixed(0)} arrive in that time. ${hold / 10 > size ? 'The queue grows with every request.' : 'The pool keeps up.'}`}>
+    result={waiting === 0 ? 'A connection is always free, so nobody waits.' : `The pool can start ${size} request${size > 1 ? 's' : ''} every ${hold} ms, while ${(hold / 10).toFixed(0)} arrive in that time. More requests arrive than the pool can start, so the waits get longer and longer.`}>
     <PlotStage formula={`${size} connection${size > 1 ? 's' : ''}, held for ${hold} ms`} status={longest ? `up to ${longest} ms wait` : 'no waiting'} tone={longest > 100 ? 'danger' : longest ? 'signal' : 'success'}>
       <Drawing height={300} label={requests.map(({ id, waits, connection }) => `Request ${id} waits ${waits} ms for connection ${connection + 1}`).join('. ')}>
         {width => <FigurePlot x={30} y={30} w={width - 52} h={220} xDomain={[0, 600]} yDomain={[10, 0]} xTicks={[0, 200, 400, 600]} yTicks={[]} xLabel="Time (ms)">{(px, py) => <>

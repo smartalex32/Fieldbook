@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Bar, Dot, Head, Line, Pawn, Scale, Text, tone } from '../parts.jsx';
 import { Bench, c, ChipToggle, ControlGroup, Drawing, Legend, Playback, PlotStage, Segmented, Slider, usePlayhead } from './bench.jsx';
 import { frameLoop, queueRuns } from './clocks.js';
@@ -12,16 +12,26 @@ export function TimingLab() {
   const [limit, setLimit] = useState(5);
   const clock = usePlayhead({ duration: pictures, step: 1, rate: 1, initial: 1 });
   const shown = Math.floor(clock.time + 1e-6);
-  const run = frameLoop(Array(pictures).fill(elapsed), { rate, limit });
-  const now = run[shown - 1] ?? { before: 0, added: 0, ran: 0, dropped: 0, residual: 0, ticks: 0, discarded: 0, previous: 0, current: 0, drawn: 0 };
+  // A new speed counts from the next picture. `speeds` keeps the speed of every picture that was already shown.
+  const [speeds, setSpeeds] = useState([]);
+  const last = useRef(shown);
+  useEffect(() => {
+    if (shown < last.current && shown <= 1) setSpeeds([]);
+    last.current = shown;
+  }, [shown]);
+  const speedOf = index => speeds[index] ?? rate;
+  const changeRate = next => { setSpeeds(Array.from({ length: shown }, (_, index) => speedOf(index))); setRate(next); };
+  const run = frameLoop(Array(pictures).fill(elapsed), { rate: Array.from({ length: pictures }, (_, index) => speedOf(index)), limit });
+  const now = run[shown - 1] ?? { rate, before: 0, added: 0, ran: 0, dropped: 0, residual: 0, ticks: 0, discarded: 0, previous: 0, current: 0, drawn: 0 };
   const balance = now.before + now.added;
   const result = !shown ? 'Nothing has happened yet. Step to the first picture.'
-    : rate === 0 ? 'The world is paused. No time goes into the balance, so no tick runs.'
+    : now.rate !== rate ? `Picture ${shown} keeps its old speed. ${rate === 0 ? 'The pause begins' : 'The new speed begins'} with the next picture.`
+    : rate === 0 ? 'The world is paused. No time goes into the balance, so no tick runs and the marker stays where it is.'
       : `Picture ${shown} finds ${number(balance)} ms in the balance and runs ${now.ran} ${now.ran === 1 ? 'tick' : 'ticks'}.${now.dropped ? ` The limit drops ${now.dropped} ms.` : ''} ${number(now.residual)} ms are kept for the next picture.`;
   return <Bench result={result}
     items={[['Ticks run', now.ran], ['Left over (residual)', number(now.residual) + ' ms'], ['Dropped (discarded)', now.dropped + ' ms'], ['Dropped in all pictures', now.discarded + ' ms'],
       ['Previous position', (now.previous / 1000).toFixed(3) + ' m'], ['Current position', (now.current / 1000).toFixed(3) + ' m'], ['Drawn position', (now.drawn / 1000).toFixed(4).replace(/0$/, '') + ' m']]}
-    caption="One tick covers 10 ms. The marker moves at 1 m/s, so it moves 10 mm in each tick. All eight pictures have the same length here, while a real screen is less regular. Dropped time is lost for the world and never comes back.">
+    caption="One tick covers 10 ms. The marker moves at 1 m/s, so it moves 10 mm in each tick. All eight pictures have the same length here, while a real screen is less regular. A new speed begins with the next picture. Dropped time is lost for the world and never comes back.">
     <PlotStage formula="Balance = time kept + time that passed × speed" status={shown ? `Picture ${shown} of ${pictures}` : 'Start'} tone={now.dropped ? 'danger' : 'primary'}>
       <Drawing height={256} maxWidth={640} label={`Picture ${shown} of ${pictures}. ${now.ran} ticks run, ${now.dropped} milliseconds are dropped and ${number(now.residual)} are kept. The marker is drawn at ${number(now.drawn)} millimetres.`}>
         {width => {
@@ -54,7 +64,7 @@ export function TimingLab() {
     <ControlGroup title="Time">
       <Slider name="Frame duration (ms)" value={elapsed} min={5} max={80} onChange={setElapsed} />
       <Slider name="Tick work limit (ticks per frame)" value={limit} min={1} max={8} onChange={setLimit} />
-      <Segmented label="Simulation speed" value={rate} onChange={setRate} options={[[0, 'Paused'], [0.5, 'Half'], [1, 'Normal'], [2, 'Double']]} />
+      <Segmented label="Simulation speed" value={rate} onChange={changeRate} options={[[0, 'Paused'], [0.5, 'Half'], [1, 'Normal'], [2, 'Double']]} />
     </ControlGroup>
   </Bench>;
 }

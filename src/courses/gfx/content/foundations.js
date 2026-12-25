@@ -118,7 +118,7 @@ tile.computeVertexNormals();`))],
       concept('Distinguish conventions from storage', 'Libraries differ in small things, and each difference can break a picture. Check four of them separately: whether points are rows or columns, the order of multiplication, the order of the numbers in memory, and where pixel (0, 0) lies.\n\nMemory order does not change the mathematics. The same matrix can be stored row by row or column by column.\n\nWith pixel zero at the top left, use $x_p=(x_n+1)W/2$ and $y_p=(1-y_n)H/2$. $W$ and $H$ are the width and height in pixels, and $x_n$ and $y_n$ are the NDC values. The result can lie anywhere inside a pixel. The lesson on rasterisation shows which pixels are then filled.'),
     ],
     lab: 'mvp',
-    labPrompt: 'Move the model along X and then move the camera along X. Compare the world and view positions of the marked corner in both cases. Then switch the clip convention and watch only the third NDC number change.',
+    labPrompt: 'Move the model along X, compare the world and view positions of the marked corner, and put it back. Then give Camera X and Target X the same new value, so that the camera moves without turning. Which of the two positions changes now? Then switch the clip convention and watch only the third NDC number change.',
     labModelNote: 'The plan is a view from above. The picture shows the edges of the cube, without hiding the ones at the back.',
     examples: [worked('Follow one tower point through five spaces', `Use a square WebGL camera with 90° vertical field of view, near plane 1 m and far plane 9 m.
 

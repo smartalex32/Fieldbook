@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { decodeSrgb, edge, encodeSrgb, mix, steps } from './scene.js';
-import { apparentFrequency, contrastLeft, coverPixels, edgeValues, sampledStripes, samplePlaces, stripeAt } from './sampling.js';
+import { apparentFrequency, contrastLeft, coverPixels, edgeValues, inkLines, sampledStripes, samplePlaces, stripeAt, stripeVerdict } from './sampling.js';
 import { Dot, PixelGrid, Render, Shape, Text, tone } from '../parts.jsx';
 import { Bench, c, ControlGroup, Curve, Drawing, FigurePlot, Legend, Playback, PlotStage, samples, Segmented, Slider, usePlayhead } from './bench.jsx';
 
@@ -12,15 +12,15 @@ export function StripeLab() {
   const row = sampledStripes({ frequency, count, shift: clock.time, pixels });
   const shown = apparentFrequency(frequency);
   const left = contrastLeft(frequency, count);
-  const wrong = frequency > 0.5;
+  const { kind, contrast, text } = stripeVerdict({ frequency, count, shift: clock.time, pixels });
+  const wrong = kind === 'false' || kind === 'even';
+  const percent = value => `${Math.round(100 * value)}%`;
   const grey = value => [value, value, value];
   return <Bench live={clock.playing ? 'off' : 'polite'} caption="The stripes change smoothly from black to white, and brightness is mixed as light. The samples are spread evenly inside each pixel. Real renderers use other patterns and may weight the samples."
-    items={[['Real stripes', `${frequency.toFixed(2)} per pixel`], ['Stripes in the picture', `${shown.toFixed(2)} per pixel`], ['Contrast left', `${Math.round(100 * left)}%`]]}
-    result={!wrong ? 'One black and white pair is at least two pixels wide, so the picture shows the real stripes.'
-      : count === 1 ? shown < 0.005 ? 'Every sample meets the same place of a stripe, so the stripes vanish into one even tone.' : `The pixels show ${shown.toFixed(2)} stripes per pixel. Those broad bands are not in the real pattern.`
-        : left < 0.25 ? 'Averaging has turned stripes that are too fine for the pixels into a nearly even grey.' : 'Averaging has made the false bands weaker, but they are still visible.'}>
-    <PlotStage formula="Real stripes, and the pixels below" status={wrong ? count === 1 ? 'false bands' : 'averaged' : 'faithful'} tone={wrong && left >= 0.25 ? 'danger' : 'success'}>
-      <Drawing height={300} label={`Stripes at ${frequency.toFixed(2)} per pixel, sampled ${count} times in each of ${pixels} pixels. The picture shows ${shown.toFixed(2)} stripes per pixel with ${Math.round(100 * left)}% of the contrast.`}>
+    items={[['Real stripes', `${frequency.toFixed(2)} per pixel`], ['Stripes in the picture', kind === 'even' ? 'none' : `${shown.toFixed(2)} per pixel`], ['Contrast kept by averaging', percent(left)], ['Contrast of these pixels', percent(contrast)]]}
+    result={text}>
+    <PlotStage formula="Real stripes, and the pixels below" status={{ real: 'faithful', limit: 'at the limit', false: 'false stripes', even: 'stripes gone', averaged: 'averaged' }[kind]} tone={wrong ? 'danger' : kind === 'limit' ? 'signal' : 'success'}>
+      <Drawing height={300} label={`Stripes at ${frequency.toFixed(2)} per pixel, sampled ${count} times in each of ${pixels} pixels. The picture shows ${kind === 'even' ? 'no stripes' : `${shown.toFixed(2)} stripes per pixel`} with ${percent(contrast)} contrast.`}>
         {width => {
           const cell = (width - 24) / pixels;
           const zoom = (width - 24) / 6;
@@ -35,13 +35,13 @@ export function StripeLab() {
             {Array.from({ length: 7 }, (_, k) => <path key={k} d={`M${12 + k * zoom} 176V280`} stroke={c.grid} strokeWidth="1.4" />)}
             <path d={'M' + samples(x => stripeAt(frequency, x + clock.time), 0, 6, 360).map(([x, value]) => `${(12 + x * zoom).toFixed(1)} ${(272 - value * 86).toFixed(1)}`).join('L')} fill="none" stroke={tone.rest} strokeWidth="2" />
             {Array.from({ length: 6 * count }, (_, k) => { const x = (k + 0.5) / count; return <Dot key={k} x={12 + x * zoom} y={272 - stripeAt(frequency, x + clock.time) * 86} r={count > 4 ? 3 : 4.5} />; })}
-            {row.slice(0, 6).map((value, k) => <path key={k} d={`M${16 + k * zoom} ${272 - value * 86}h${zoom - 8}`} stroke={wrong && left >= 0.25 ? tone.bad : tone.good} strokeWidth="4" />)}
+            {row.slice(0, 6).map((value, k) => <path key={k} d={`M${16 + k * zoom} ${272 - value * 86}h${zoom - 8}`} stroke={wrong ? tone.bad : tone.good} strokeWidth="4" />)}
           </>;
         }}
       </Drawing>
       <Playback clock={clock} stepLabel="Move the stripes" readout={`moved by ${clock.time.toFixed(2)} pixels`} />
     </PlotStage>
-    <Legend items={[['Real brightness', tone.rest], ['Sample', tone.shape, 'dot'], ['Stored in the pixel', wrong && left >= 0.25 ? tone.bad : tone.good]]} />
+    <Legend items={[['Real brightness', tone.rest], ['Sample', tone.shape, 'dot'], ['Stored in the pixel', wrong ? tone.bad : tone.good]]} />
     <ControlGroup title="Stripes and samples">
       <Slider name="Stripes per pixel" min={0.05} max={1.5} step={0.05} value={frequency} format={value => value.toFixed(2)} onChange={setFrequency} />
       <Segmented label="Samples in each pixel" value={count} onChange={setCount} options={[1, 2, 4, 8].map(value => [value, String(value)])} />
@@ -63,7 +63,7 @@ export function BlendLab() {
   const gap = Math.round(100 * (1 - light(wrong) / light(right) || 0));
   const channel = [0, 1, 2].reduce((best, k) => Math.abs(right[k] - wrong[k]) > Math.abs(right[best] - wrong[best]) ? k : best, 1);
   const names = ['red', 'green', 'blue'];
-  return <Bench caption="All colours are sRGB colours. The step pattern contains the two colours in the chosen shares, so its average light is the correct answer. The width of the steps does not matter."
+  return <Bench caption="All colours are sRGB colours. The pattern in the middle is made of thin lines, each a whole number of screen pixels high. The two colours have the chosen shares, so the average light is the correct answer. From far enough away the lines melt together."
     items={[['Correct light', right[channel].toFixed(3)], ['After mixing stored numbers', wrong[channel].toFixed(3)], ['Channel compared', names[channel]], ['Light missing', `${Math.max(0, gap)}%`]]}
     result={cover === 0 || cover === 100 ? 'Only one of the colours is present, so there is nothing to mix and both ways agree.' : `Mixing the stored numbers gives ${gap}% less light than the two colours really send out.`}>
     <PlotStage formula="Two colours in one pixel" status={cover === 0 || cover === 100 ? 'no mixing' : `${gap}% too dark`} tone={gap > 3 ? 'danger' : 'success'}>
@@ -71,10 +71,15 @@ export function BlendLab() {
         {width => {
           const w = Math.min(560, width) - 24;
           const third = w / 3;
+          // Lines of whole device pixels. The browser would mix a partly covered pixel in stored numbers, which is the error shown here.
+          const density = globalThis.devicePixelRatio || 1;
+          const line = Math.max(1, Math.round(density)) / density;
+          const count = 20 * Math.max(1, Math.round(4 / line));
+          const tall = count * line;
           return <>
-            {Array.from({ length: 30 }, (_, k) => <React.Fragment key={k}><rect x={12 + third} y={24 + k * 3} width={third} height="3" fill={swatch(papers[paper])} /><rect x={12 + third} y={24 + k * 3} width={third} height={3 * share} fill={swatch(inks[ink])} /></React.Fragment>)}
-            <rect x="12" y="24" width={third} height="90" fill={swatch(right)} /><rect x={12 + 2 * third} y="24" width={third} height="90" fill={swatch(wrong)} />
-            <Text x={12 + third / 2} y={16} tone={tone.good}>light mixed</Text><Text x={12 + 1.5 * third} y={132}>real mixture</Text><Text x={12 + 2.5 * third} y={16} tone={tone.bad}>numbers mixed</Text>
+            <g shapeRendering="crispEdges"><rect x={12 + third} y="24" width={third} height={tall} fill={swatch(papers[paper])} />{inkLines(share, count).map(k => <rect key={k} x={12 + third} y={24 + k * line} width={third} height={line} fill={swatch(inks[ink])} />)}</g>
+            <rect x="12" y="24" width={third} height={tall} fill={swatch(right)} /><rect x={12 + 2 * third} y="24" width={third} height={tall} fill={swatch(wrong)} />
+            <Text x={12 + third / 2} y={16} tone={tone.good}>light mixed</Text><Text x={12 + 1.5 * third} y={24 + tall + 18}>real mixture</Text><Text x={12 + 2.5 * third} y={16} tone={tone.bad}>numbers mixed</Text>
             <FigurePlot x={48} y={168} w={w - 44} h={102} xDomain={[0, 100]} yDomain={[0, 1]} xTicks={[[0, '0%'], [50, '50%'], [100, '100%']]} yTicks={[0, 0.5, 1]} xLabel={`Covered by ${ink}`} yLabel={`Light in the ${names[channel]} channel`}>{(px, py) => { const line = stored => steps(50).map(t => [100 * t, stored ? decodeSrgb(encodeSrgb(papers[paper][channel]) * (1 - t) + encodeSrgb(inks[ink][channel]) * t) : papers[paper][channel] * (1 - t) + inks[ink][channel] * t]); return <>
               <Curve points={line(false)} px={px} py={py} tone={tone.good} width={3} /><Curve points={line(true)} px={px} py={py} tone={tone.bad} width={3} dash="6 5" />
               <path d={`M${px(cover)} ${py(right[channel])}V${py(wrong[channel])}`} stroke={c.axis} strokeWidth="2" /><Dot x={px(cover)} y={py(right[channel])} r={6} tone={tone.good} /><Dot x={px(cover)} y={py(wrong[channel])} r={6} tone={tone.bad} open /></>; }}</FigurePlot>

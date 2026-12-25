@@ -74,7 +74,7 @@ function AxisChoice() {
 
 function EulerAreas() {
   const panel = (x, method, colour, name) => <FigurePlot x={x} y={44} w={92} h={100} xDomain={[0, 1]} yDomain={[0, 2]} xTicks={[0, 0.5, 1]} yTicks={x < 60 ? [0, 1, 2] : []}>
-    {(px, py) => <>{[0, 1].map(k => { const v = method === 'explicit' ? k : k + 1; return v > 0 && <rect key={k} x={px(k / 2)} y={py(v)} width={px(0.5) - px(0)} height={py(0) - py(v)} fill={colour} fillOpacity=".3" stroke={colour} strokeWidth="1.6" />; })}
+    {(px, py) => <>{method && [0, 1].map(k => { const v = method === 'explicit' ? k : k + 1; return v > 0 && <rect key={k} x={px(k / 2)} y={py(v)} width={px(0.5) - px(0)} height={py(0) - py(v)} fill={colour} fillOpacity=".3" stroke={colour} strokeWidth="1.6" />; })}
       {!method && <path d={`M${px(0)} ${py(0)}L${px(1)} ${py(2)}V${py(0)}Z`} fill={tone.good} fillOpacity=".3" />}<Curve points={[[0, 0], [1, 2]]} px={px} py={py} tone={tone.good} width={2.4} dash={method ? '4 3' : undefined} />
       <Text x={px(0.5)} y={py(2) - 10} tone={colour}>{name}</Text></>}
   </FigurePlot>;
@@ -113,12 +113,13 @@ function SweptSlab() {
 }
 
 const bodies = field(24, 0.15, 9);
-const pairs = gridPairs(bodies, 20);
+const cell = 10;
+const pairs = gridPairs(bodies, cell);
 function BroadGrid() {
-  const s = 2.05; const at = ([x, y]) => [14 + x * s, 12 + y * s]; const picked = bodies.map((p, k) => [k, Math.floor(p[0] / 20), Math.floor(p[1] / 20)]).filter(([k]) => k === 4)[0];
+  const s = 2.05; const at = ([x, y]) => [14 + x * s, 12 + y * s]; const picked = bodies.map((p, k) => [k, Math.floor(p[0] / cell), Math.floor(p[1] / cell)]).filter(([k]) => k === 4)[0];
   return <>
-    {Array.from({ length: 16 }, (_, k) => { const [cx, cy] = [k % 4, Math.floor(k / 4)]; const near = Math.abs(cx - picked[1]) <= 1 && Math.abs(cy - picked[2]) <= 1; return <rect key={k} x={at([cx * 20, 0])[0]} y={at([0, cy * 20])[1]} width={20 * s} height={20 * s} fill={near ? tone.good : c.plot} fillOpacity={near ? 0.18 : 1} stroke={c.axis} strokeWidth="1" />; })}
-    {bodies.map((p, k) => { const near = Math.abs(Math.floor(p[0] / 20) - picked[1]) <= 1 && Math.abs(Math.floor(p[1] / 20) - picked[2]) <= 1; return <Dot key={k} x={at(p)[0]} y={at(p)[1]} r={k === 4 ? 6.5 : 4} tone={k === 4 ? tone.view : near ? tone.good : tone.rest} />; })}
+    {Array.from({ length: 64 }, (_, k) => { const [cx, cy] = [k % 8, Math.floor(k / 8)]; const near = Math.abs(cx - picked[1]) <= 1 && Math.abs(cy - picked[2]) <= 1; return <rect key={k} x={at([cx * cell, 0])[0]} y={at([0, cy * cell])[1]} width={cell * s} height={cell * s} fill={near ? tone.good : c.plot} fillOpacity={near ? 0.18 : 1} stroke={c.axis} strokeWidth="1" />; })}
+    {bodies.map((p, k) => { const near = Math.abs(Math.floor(p[0] / cell) - picked[1]) <= 1 && Math.abs(Math.floor(p[1] / cell) - picked[2]) <= 1; return <Dot key={k} x={at(p)[0]} y={at(p)[1]} r={k === 4 ? 6.5 : 4} tone={k === 4 ? tone.view : near ? tone.good : tone.rest} />; })}
     <Text x={196} y={36} anchor="start" tone={tone.view}>orange cart: which are near?</Text><Text x={196} y={60} anchor="start" tone={tone.good}>only its own square and</Text><Text x={196} y={77} anchor="start" tone={tone.good}>the squares around it</Text>
     <Text x={196} y={112} anchor="start">all pairs: {pairs.all}</Text><Text x={196} y={132} anchor="start" tone={tone.good}>pairs left to check: {pairs.candidates}</Text>
   </>;

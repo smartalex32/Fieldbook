@@ -23,6 +23,15 @@ export function joinStations(join, cutoff, filterLater = false) {
   });
 }
 
+/** Rows of a left join that matches by station ID only, before and after WHERE tests the time. A station without readings gets a placeholder. */
+export function filterAfterJoin(cutoff) {
+  return stations.map(station => {
+    const found = observations.filter(row => row.station === station);
+    const rows = (found.length ? found : [{ station, time: null, temperature: null }]).map(row => ({ ...row, kept: row.time !== null && row.time >= cutoff }));
+    return { station, rows, removed: rows.some(({ kept }) => kept) ? null : found.length ? 'early' : 'placeholder' };
+  });
+}
+
 // Packed teaching tree. 200 entries per leaf, 100 children per internal page.
 // A range starts at a leaf boundary and requests up to 400 consecutive entries.
 export function indexWork(rows, query) {
@@ -258,6 +267,13 @@ export function radiusSearch({ x, y, radius }) {
   });
   const count = state => groups.flatMap(({ sites }) => sites).filter(site => site.state === state).length;
   return { groups, opened: groups.filter(({ opened }) => opened).length, matches: count('match'), corners: count('corner') };
+}
+
+/** Which groups are read because their own two minutes contain the wanted time, and which only because of a late row. */
+export function blockRangeReasons({ late, from, length = 15 }) {
+  const read = blockRanges({ late, from, length }).filter(range => range.read);
+  const own = range => range.own <= from + length - 1 && range.own + 119 >= from;
+  return { own: read.filter(own), late: read.filter(range => !own(range) && range.matches > 0), wasted: read.filter(range => range.matches === 0) };
 }
 
 // Six block ranges of 120 one-second rows. Each late upload puts one old row into one of the newest ranges.

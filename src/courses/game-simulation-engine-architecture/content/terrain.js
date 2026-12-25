@@ -41,8 +41,8 @@ export const terrain = [
     ],
     examples: [{ title: 'Propagate a small contradiction', text: 'A boardwalk may only have dry land at its east end. Beside it, the rule for the shore demands water. The tile has two demands, and no piece meets both. The list of possible pieces is empty. This is a contradiction, so the program goes back or starts again.\n\nAnother map may fit everywhere and still place all reed beds on an island. Fitting edges and reachable beds are two different checks.' }],
     questions: [
-      exercise('A tile has six neighbours and three are water. What does the Reedbank smoothing rule do?', 'It keeps the tile’s previous classification on an exact tie, using the previous pass’s six neighbour values.'),
-      exercise('Two adjacent chunks disagree on their shared edge for the same seed. What would you check first?', 'Verify both chunks sample the same world coordinates and generator version at the edge, and provide the same neighbour context to any smoothing pass. Local chunk coordinates can differ, and a chunk may omit halo tiles, the neighbouring samples just beyond its boundary.'),
+      exercise('A tile has six neighbours and three are water. What does the Reedbank smoothing rule do?', 'Three of six is a tie, so the tile stays what it was. The rule looks at the neighbours as they were before this pass.'),
+      exercise('Two neighbouring parts of a map are made separately from the same seed, and they do not fit at their shared edge. What would you check first?', 'Check that both parts use the same version of the program and count tiles in the same way across the whole map. Then look at the smoothing. A tile at the edge asks its neighbours, and some of them lie in the other part. Both parts need these tiles too, or they come to different results.'),
     ],
     sources: [gregory('§5.7, random number generation'), wfc, graph],
   }),
@@ -74,7 +74,7 @@ export const terrain = [
       'Separate route, following and avoidance': ['route-and-avoid'],
     },
     lab: 'route',
-    labPrompt: 'Keep the goal at tile 26 and compare the two searches on the open map. Then block the strip. How much longer does the way become, and how many more tiles does each search look at? Last, try a goal on the strip.',
+    labPrompt: 'Keep the goal at (5, 3) and compare the two searches on the open map. Then block the strip. How much longer does the way become, and how many more tiles does each search look at? Last, try a goal on the strip.',
     concepts: [
       concept('Use two coordinates for six directions', 'A tile on a hex map gets two numbers, $q$ and $r$, called **axial coordinates**. Each of the six steps adds one of these pairs: $(1,0)$, $(1,-1)$, $(0,-1)$, $(-1,0)$, $(-1,1)$ or $(0,1)$.\n\nTo find the distance between two tiles, take the difference $a$ of the $q$ values and the difference $b$ of the $r$ values, both in tiles. On an open map the distance is $(|a|+|b|+|a+b|)/2$ steps. The bars mean: ignore a minus sign. Water and the edge of the map can make the real way longer or block it.'),
       concept('Find a path at the right cost', String.raw`**Breadth-first search** (BFS) is the search in rings from the last lesson. It finds the way with the fewest steps. If steps have different costs, use **Dijkstra’s algorithm**. It always continues from the stop that is cheapest to reach so far. Costs must not be negative.
@@ -84,8 +84,8 @@ export const terrain = [
     ],
     examples: [{ title: 'Estimate a route before searching', text: 'Go from (3, 3) to (5, 2). The differences are 2 and −1, and their sum is 1. So the distance is (2 + 1 + 1)/2 = 2 steps.\n\nIf the cheapest step takes 1.5 s, the way takes at least 3 s. A* can use this number as its guess. There are two ways with two steps. If both are blocked, the worker needs a detour, if there is a way at all.' }],
     questions: [
-      exercise('A 2-edge route costs 5 s per edge and a 3-edge route costs 2 s per edge. Which should a time-minimising search select?', 'The 3-edge route costs 6 s, compared with 10 s for the 2-edge route. Breadth-first search by edge count would prefer the slower route.'),
-      exercise('A scout route legally crosses a door, but a cart cannot fit. What should change?', 'Use an agent-specific navigation representation or filter that respects clearance. Avoidance can steer around temporary obstacles but cannot make the cart fit through a permanently narrow door.'),
+      exercise('A 2-edge route costs 5 s per edge and a 3-edge route costs 2 s per edge. Which should a time-minimising search select?', 'The route with three edges, because it takes 6 s and the other takes 10 s. A search that only counts edges would choose the slower one.'),
+      exercise('A scout route legally crosses a door, but a cart cannot fit. What should change?', 'The search for the cart must leave out ways that are too narrow for it, so a cart needs its own map of ways or its own rule for doors. Stepping aside helps only with things that move away again. It does not make a door wider.'),
     ],
     sources: [hex, graph, navigation, memorial('steering and path-finding')],
   }),
@@ -111,8 +111,8 @@ export const terrain = [
     ],
     examples: [{ title: 'Trace a selector at a reed patch', text: 'Worker 0 has no order for a visit, carries nothing and stands on a patch with reeds. The selector starts at the top. “Complete visit” fails at its check for a goal. “Deposit bundle” passes the check “No visit order” and fails at “Carrying a bundle”.\n\n“Harvest bundle” passes “No visit order”, “Cargo slot empty” and “Patch has stock”, and succeeds. The selector stops here and does not try to move. The next worker already sees the lower stock.' }],
     questions: [
-      exercise('A utility score alternates between return at 0.61 and harvest at 0.60 as estimates vary. How do you reduce switching?', 'Require a margin for a switch or commit for a bounded time unless the action becomes invalid. Use explicit ties and log scores so the reason remains auditable.'),
-      exercise('What difference matters between a behaviour-tree sequence and a GOAP plan after the map changes?', 'The sequence is authored in a fixed order and evaluates its children by its execution policy. A planner can search a different sequence if conditions or action costs changed, subject to its work budget.'),
+      exercise('A utility score alternates between return at 0.61 and harvest at 0.60 as estimates vary. How do you reduce switching?', 'Change only if the other score is better by a clear margin, or stay with a choice for a fixed time while it is still possible. Decide what happens when two scores are equal. Write the scores down, so that you can see later why the worker changed its mind.'),
+      exercise('What difference matters between a behaviour-tree sequence and a GOAP plan after the map changes?', 'The steps of a sequence were put in order by a person, and this order stays the same. A GOAP planner searches for the steps itself. After the map has changed it can find other steps, if it has enough time to search.'),
     ],
     sources: [tree, goap, gregory('§§12.10, 16.6, 17.2'), memorial('NPC behaviour')],
   }),

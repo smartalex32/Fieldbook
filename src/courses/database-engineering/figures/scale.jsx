@@ -87,7 +87,7 @@ function HotUpdate() {
   const page = (x, name, items, colour) => <g><Head x={x} y={18}>{name}</Head><Cell x={x} y={34} w={56} h={28} tone={tone.key}>index A</Cell><rect x={x + 88} y="28" width="80" height="78" rx="4" fill={c.plot} stroke={c.axis} strokeWidth="1.6" />{items.map(([text, tint], index) => <Cell key={text} x={x + 93} y={33 + index * 36} w={70} h={30} tone={tint}>{text}</Cell>)}{colour}</g>;
   return <>
     {page(8, 'Room on the page', [['A, 14', tone.stop], ['A, 15', tone.good]], <><Arrow x1={66} y1={48} x2={98} y2={48} color={tone.key} /><path d="M96 58C84 66 84 78 94 82" fill="none" stroke={tone.good} strokeWidth="2.4" /><Text x={8} y={128} anchor="start" tone={tone.good}>the index stays as it is</Text></>)}
-    {page(216, 'Page is full', [['A, 14', tone.stop], ['B, 9', tone.row]], <><Arrow x1={274} y1={48} x2={306} y2={48} color={tone.key} /><Cell x={216} y={74} w={56} h={28} tone={tone.change} strong>index A</Cell><Text x={216} y={128} anchor="start" tone={tone.change}>new index entry, new page</Text></>)}
+    {page(216, 'Page is full', [['A, 14', tone.stop], ['B, 9', tone.row]], <><Arrow x1={274} y1={48} x2={306} y2={48} color={tone.key} /><Cell x={216} y={121} w={56} h={28} tone={tone.change} strong>index A</Cell><Arrow x1={274} y1={135} x2={306} y2={135} color={tone.change} /><rect x="304" y="114" width="80" height="42" rx="4" fill={c.plot} stroke={c.axis} strokeWidth="1.6" /><Cell x={309} y={120} w={70} h={30} tone={tone.good}>A, 15</Cell><Text x={216} y={176} anchor="start" tone={tone.change}>new index entry, new page</Text></>)}
   </>;
 }
 
@@ -144,7 +144,7 @@ export default {
   'partition-or-shard': [140, PartitionOrShard],
   'shard-fan-out': [158, ShardFanOut],
   'pile-or-reuse': [192, PileOrReuse],
-  'hot-update': [138, HotUpdate],
+  'hot-update': [186, HotUpdate],
   'held-by-snapshot': [132, HeldBySnapshot],
   'db-geospatial-postgis-rtrees': [196, BoxThenCircle],
   'box-tree': [174, BoxTree],

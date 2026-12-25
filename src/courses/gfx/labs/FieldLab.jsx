@@ -61,7 +61,7 @@ export default function FieldLab() {
         </div>
         <Colorbar palette={scale} labels={[minimum + ' ' + unit, maximum + ' ' + unit]} />
       </PlotStage>
-      <PlotStage formula="Cut along the probe’s row" status={`${crossings.length} crossings`}>
+      <PlotStage formula="Cut along the probe’s row" status={`${crossings.length} ${crossings.length === 1 ? 'crossing' : 'crossings'}`}>
         <Drawing height={300} maxWidth={420} label={`Values along the row ${probe[1] * 10} m south. They cross ${level.toFixed(1)} ${unit} ${crossings.length} times.`}>
           {width => <FigurePlot x={48} y={34} w={width - 66} h={212} xDomain={[0, 630]} yDomain={[minimum, maximum]} xTicks={[0, 200, 400, 600]} yTicks={[minimum, middle, maximum]} xLabel="East (m)" yLabel={`${title} (${unit})`}>{(px, py) => <>
             <path d={`M${px(0)} ${py(level)}H${px(630)}`} stroke={tone.view} strokeWidth="2" strokeDasharray="6 4" /><Curve points={row} px={px} py={py} tone={tone.shape} width={3} />

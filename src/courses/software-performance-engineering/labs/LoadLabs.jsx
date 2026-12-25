@@ -17,7 +17,7 @@ export function LoadLab() {
   const share = Math.max(...bins) / load.jobs.length;
   const shareTop = share > 0.5 ? 1 : share > 0.25 ? 0.5 : 0.25;
   const over = rate > 100;
-  return <Bench caption="One worker for 20 s, with random gaps between arrivals. The work takes 10 ms on average, so the worker can finish at most 100 a second. All requests are admitted. Replies beyond the p99 may lie outside the second chart."
+  return <Bench caption="One worker for 20 s, with random gaps between arrivals. The work takes 10 ms on average, so the worker can finish at most 100 a second. All requests are admitted. Replies beyond the p99 may lie outside the second chart. The scales change with the load, so read the numbers on the axes."
     items={[['Worker busy', `${(load.busy * 100).toFixed(0)}%`], ['p50', ms(load.p50)], ['p95', ms(load.p95)], ['p99', ms(load.p99)], ['Unfinished after 20 s', load.left]]}
     result={over ? 'More work arrives than the worker can finish. The queue keeps growing, so these percentiles depend on how long you measure.'
       : rate === 100 ? 'On average, exactly as much work arrives as the worker can do. There is no spare time left to clear a queue.'
@@ -55,7 +55,7 @@ export function GateLab() {
   const wrong = bad ? 1 - trial.blocked : trial.blocked;
   const [low, high, bin] = [-70, 90, 5];
   const bins = Array((high - low) / bin).fill(0);
-  for (const value of trial.medians) bins[Math.floor((value - low) / bin)] += 1;
+  for (const value of trial.medians) bins[Math.ceil((value - low) / bin) - 1] += 1; // A change of exactly 10 ms is still released.
   return <Bench caption="The rule was fixed beforehand: block the release if the middle change is above 10 ms. The noise is random and has a bell shape. In a real project you do not know the true change. Here you do, so you can see how often the rule is wrong."
     items={[['Middle change', `${trial.median >= 0 ? '+' : '−'}${Math.abs(trial.median).toFixed(1)} ms`], ['This test', trial.blocks ? 'Blocks' : 'Releases'], ['Blocked in 200 tests', `${(trial.blocked * 100).toFixed(0)}%`], ['Wrong decisions', `${(wrong * 100).toFixed(0)}%`]]}
     result={wrong < 0.02 ? 'With these settings the rule is almost never wrong.' : bad ? `The change is really too slow, and ${(wrong * 100).toFixed(0)}% of the tests let it through. ${pairs < 15 ? 'More pairs make the middle value steadier.' : 'The true change lies close to the limit, or the noise is large.'}`

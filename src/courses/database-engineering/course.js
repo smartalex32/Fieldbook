@@ -78,7 +78,7 @@ export default {
   glossary,
   reference,
   labs: {
-    'lab-db-01': lab('Compare B+ tree and sorted-run lookup', storageLabs, 'IndexLab'),
+    'lab-db-01': lab('Compare ways to look up a key', storageLabs, 'IndexLab'),
     'lab-db-02': lab('Explore an EXPLAIN-style plan', queryLabs, 'PlanLab'),
     'lab-db-03': lab('Replay concurrent station pauses', transactionLabs, 'IsolationLab'),
     'lab-db-04': lab('Search a neighbour graph', searchLabs, 'VectorLab'),

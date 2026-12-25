@@ -2,6 +2,8 @@ import React from 'react';
 import { c, Cross, Tick } from '../../../components/lab/SystemFigure.jsx';
 import { FigurePlot } from '../../../components/lab/FigurePlot.jsx';
 import { advanceColony, createColony, enqueueVisit, stepColony } from '../examples/colony.js';
+import { depot } from '../examples/hex-world.js';
+import { hexDistance } from '../labs/agents.js';
 import { field, gridPairs } from '../labs/bodies.js';
 import { frameCost, pipeline } from '../labs/models.js';
 import { streamWorld } from '../labs/streams.js';
@@ -34,7 +36,7 @@ function OverlapStages() {
   const x = value => 52 + value * 7;
   return <>
     <Head y={18}>CPU 6 ms, GPU 10 ms</Head><Stages runs={steady} x={x} y={48} marks={steady.map(({ gpu }) => gpu[1])} />
-    <Span x1={x(steady[1].gpu[1])} x2={x(steady[2].gpu[1])} y={34} tone={tone.good} label={cost.idealPeriod + ' ms apart'} /><Span x1={x(0)} x2={x(cost.serial)} y={122} tone={tone.ask} label={`picture 1 took ${cost.serial} ms in all`} below />
+    <Span x1={x(steady[1].gpu[1])} x2={x(steady[2].gpu[1])} y={34} tone={tone.good} label={cost.idealPeriod + ' ms apart'} /><Span x1={x(0)} x2={x(cost.serial)} y={122} tone={tone.ask} label={`picture 1 took ${cost.serial} ms in all`} below /><Line from={[x(steady[1].cpu[1]), 77]} to={[x(steady[1].gpu[0]) - 1, 77]} tone={tone.stock} width={6} /><Text x={x(24)} y={127} anchor="start" tone={tone.stock}>picture 2 waits 4 ms</Text>
     <Scale at={x} from={0} to={46} y={160} ticks={[0, 10, 20, 30, 40]} format={value => value + ' ms'} />
   </>;
 }
@@ -90,8 +92,8 @@ const highest = run => Math.max(...run.map(item => item.memory));
 function LoadingPeak() {
   const step = run => run.slice(4, 25); const [a, b] = [step(swapRun), step(firstRun)];
   const line = (run, px, py) => run.map((item, k) => `${k ? 'H' + px(item.time).toFixed(1) + 'V' : 'M' + px(item.time).toFixed(1) + ' '}${py(item.memory).toFixed(1)}`).join('');
-  return <FigurePlot x={48} y={36} w={330} h={124} xDomain={[2, 12]} yDomain={[40, 80]} xTicks={[2, 4, 6, 8, 10, 12]} yTicks={[40, 50, 60, 70, 80]} yLabel="Memory in use (MiB)" xLabel="Time (s)">
-    {(px, py) => <><path d={`M${px(2)} ${py(64)}L${px(12)} ${py(64)}`} stroke={c.ink} strokeWidth="1.8" strokeDasharray="5 4" /><path d={line(a, px, py)} fill="none" stroke={tone.bad} strokeWidth="2.6" /><path d={line(b, px, py)} fill="none" stroke={tone.good} strokeWidth="3" /><Text x={px(2.2)} y={py(74)} anchor="start" tone={tone.bad}>load, then drop the old: {highest(swapRun)}</Text><Text x={px(2.2)} y={py(46)} anchor="start" tone={tone.good}>drop the old first: {highest(firstRun)}</Text></>}
+  return <FigurePlot x={48} y={36} w={272} h={124} xDomain={[2, 12]} yDomain={[40, 80]} xTicks={[2, 4, 6, 8, 10, 12]} yTicks={[40, 50, 60, 70, 80]} yLabel="Memory in use (MiB)" xLabel="Time (s)">
+    {(px, py) => <><path d={line(a, px, py)} fill="none" stroke={tone.bad} strokeWidth="2.6" /><path d={line(b, px, py)} fill="none" stroke={tone.good} strokeWidth="3" /><path d={`M${px(2)} ${py(64)}L${px(12)} ${py(64)}`} stroke={c.ink} strokeWidth="2" strokeDasharray="6 5" /><Text x={px(12) + 7} y={py(64) + 4.5} anchor="start">limit: 64</Text><Text x={px(2.2)} y={py(74)} anchor="start" tone={tone.bad}>load, then drop the old: {highest(swapRun)}</Text><Text x={px(2.2)} y={py(46)} anchor="start" tone={tone.good}>drop the old first: {highest(firstRun)}</Text></>}
   </FigurePlot>;
 }
 
@@ -148,7 +150,7 @@ function ExtraBundle() {
 
 function LayoutPicture() {
   return <>
-    {[['test run', 66, tone.rest], ['phone', 200, tone.view], ['desktop', 334, tone.view]].map(([name, x, colour], k) => <g key={name}>{k === 0 ? <><path d={`M${x - 34} 20H${x + 34}V66H${x - 34}Z`} fill={c.plot} stroke={colour} strokeWidth="2.2" /><path d={`M${x - 26} 34h26M${x - 26} 44h40M${x - 26} 54h18`} stroke={colour} strokeWidth="2.4" /></> : k === 1 ? <Screen x={x - 21} y={12} w={42} h={62}><Worker x={21} ground={50} scale={0.8} /></Screen> : <Screen x={x - 50} y={14} w={100} h={56}><path d="M4 42H96V52H4Z" fill={tone.good} fillOpacity=".25" /><Reeds x={76} ground={46} count={4} height={26} /><Worker x={32} ground={46} scale={0.9} loaded /></Screen>}<Text x={x} y={94}>{name}</Text><Ray from={[x, 146]} to={[x, 104]} tone={c.axis} /></g>)}
+    {[['test run', 66, tone.rest], ['phone', 200, tone.view], ['desktop', 334, tone.view]].map(([name, x, colour], k) => <g key={name}>{k === 0 ? <><path d={`M${x - 34} 20H${x + 34}V66H${x - 34}Z`} fill={c.plot} stroke={colour} strokeWidth="2.2" /><path d={`M${x - 26} 34h26M${x - 26} 44h40M${x - 26} 54h18`} stroke={colour} strokeWidth="2.4" /></> : k === 1 ? <Screen x={x - 21} y={12} w={42} h={62}><Worker x={21} ground={50} scale={0.8} /></Screen> : <Screen x={x - 50} y={14} w={100} h={56}><path d="M4 42H96V52H4Z" fill={tone.good} fillOpacity=".25" /><Reeds x={76} ground={46} count={4} height={26} /><Worker x={32} ground={46} scale={0.9} loaded /></Screen>}<Text x={x} y={94}>{name}</Text><Ray from={[x - 9, 104]} to={[x - 9, 146]} tone={tone.ask} /><Ray from={[x + 9, 146]} to={[x + 9, 104]} tone={tone.world} /><Text x={x - 16} y={130} anchor="end" tone={tone.ask}>orders</Text><Text x={x + 16} y={130} anchor="start" tone={tone.world}>state</Text></g>)}
     <rect x="30" y="148" width="340" height="38" rx="5" fill={tone.world} fillOpacity=".16" stroke={tone.world} strokeWidth="2.2" /><Text x={200} y={172} size={14}>the same world rules and the same 100 ms tick</Text>
   </>;
 }
@@ -162,11 +164,12 @@ function OrderOfAdding() {
 
 const world = advanceColony(enqueueVisit(createColony(7), { type: 'visit', tick: 1, sequence: 0, agent: 0, cell: 25 }), 3).state;
 function ColonyMap() {
-  const map = { x: 28, y: 24, r: 14 };
+  // The tiles within two steps of the depot, large enough to show who carries a bundle.
+  const map = { x: -59, y: 0, r: 22 }; const shown = world.terrain.flatMap((_, cell) => hexDistance(depot, cell) <= 2 ? [cell] : []);
   return <>
-    <HexTiles terrain={world.terrain} {...map} /><HexPath cells={[24, 25]} map={map} tone={tone.ask} shift={[0, 9]} />
-    {world.agents.map(agent => { const [x, y] = hexCentre(agent.cell, map); const sharing = world.agents.filter(other => other.cell === agent.cell); return <Pawn key={agent.id} x={x + (sharing.indexOf(agent) - (sharing.length - 1) / 2) * 17} y={y - 5} id={agent.id} r={7.5} loaded={agent.cargo > 0} />; })}
-    <Text x={286} y={52} anchor="start">Tick 3, 0.3 s</Text><Text x={286} y={80} anchor="start">0 stored</Text><Text x={286} y={98} anchor="start">{world.agents.reduce((sum, agent) => sum + agent.cargo, 0)} carried</Text><Text x={286} y={116} anchor="start">{world.terrain.reduce((sum, tile) => sum + tile.stock, 0)} on patches</Text><Text x={8} y={188} anchor="start" tone={tone.ask}>Arrow: worker 0 was sent to tile 25.</Text>
+    <HexTiles terrain={world.terrain} {...map} only={shown} /><HexPath cells={[24, 25]} map={map} tone={tone.ask} shift={[0, 11]} />
+    {world.agents.map(agent => { const [x, y] = hexCentre(agent.cell, map); const sharing = world.agents.filter(other => other.cell === agent.cell); return <Pawn key={agent.id} x={x + (sharing.indexOf(agent) - (sharing.length - 1) / 2) * 17} y={y - 6} id={agent.id} r={7.5} filled={agent.cargo > 0} />; })}
+    <Text x={250} y={52} anchor="start">Tick 3, 0.3 s</Text><Text x={250} y={80} anchor="start">0 stored</Text><Text x={250} y={98} anchor="start" tone={tone.stock}>{world.agents.reduce((sum, agent) => sum + agent.cargo, 0)} carried</Text><Text x={250} y={116} anchor="start">{world.terrain.reduce((sum, tile) => sum + tile.stock, 0)} on patches</Text><Text x={8} y={222} anchor="start" tone={tone.ask}>Arrow: worker 0 was sent to tile 25.</Text>
   </>;
 }
 
@@ -196,6 +199,6 @@ export default {
   'extra-bundle': [134, ExtraBundle],
   'portable-engine-boundaries': [196, LayoutPicture],
   'order-of-adding': [170, OrderOfAdding],
-  'ship-the-colony': [198, ColonyMap],
+  'ship-the-colony': [232, ColonyMap],
   'mean-and-slowest': [200, MeanAndSlowest],
 };

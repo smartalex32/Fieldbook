@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dot, Line, Ray, Scale, Stick, Text, tone } from '../parts.jsx';
 import { Bench, c, ChipToggle, ControlGroup, Curve, Drawing, FigurePlot, Legend, metres, path, Playback, PlotStage, samples, Segmented, Select, Slider, usePlayhead } from './bench.jsx';
-import { blendPose, idlePose, solveLeg, walkPose, wallContact } from './bodies.js';
+import { blendPose, contactDuration, idlePose, legAngles, solveLeg, walkPose, wallContact } from './bodies.js';
 import { integrateMotion, slabContact } from './models.js';
 
 function FallBench({ picker }) {
@@ -81,9 +81,13 @@ export function ContactLab() {
   const [angle, setAngle] = useState(0);
   const [bounce, setBounce] = useState(0.5);
   const [mode, setMode] = useState('bounce');
-  const duration = 2;
+  const duration = contactDuration({ speed, angle });
   const run = wallContact({ mass, speed, angle, restitution: bounce, mode, duration });
   const clock = usePlayhead({ duration, step: 0.25, rate: 0.6, initial: duration });
+  // A run that was shown to its end stays at its end when a slider makes it longer.
+  const ended = useRef(true);
+  useEffect(() => { if (ended.current) clock.seek(duration); }, [duration]);
+  useEffect(() => { ended.current = clock.time >= duration - 1e-6; });
   const place = run.at(clock.time);
   const after = Math.hypot(...run.out);
   const met = clock.time >= run.impact;
@@ -91,7 +95,7 @@ export function ContactLab() {
   return <Bench
     result={!met ? 'The cart has not reached the wall yet.' : mode === 'slide' ? after < 0.005 ? 'All of the motion went into the wall, so the cart stops.' : 'The part of the motion into the wall is gone. The cart slides along with the rest.'
       : bounce === 0 ? 'Without any bounce, only the motion along the wall is left.' : `The wall pushes with ${run.impulse.toFixed(1)} N·s, and the cart leaves with ${Math.round(bounce * 100)}% of the speed it had into the wall.`}
-    items={[['Velocity before', v(run.into)], ['Push of the wall', run.impulse.toFixed(1) + ' N·s'], ['Velocity after', v(run.out)], ['Speed after', after.toFixed(1) + ' m/s']]}
+    items={[['Velocity before', v(run.into)], ['Push of the wall', met ? run.impulse.toFixed(1) + ' N·s' : 'not yet'], ['Velocity after', met ? v(run.out) : 'not yet'], ['Speed after', met ? after.toFixed(1) + ' m/s' : 'not yet']]}
     caption="Seen from above. The first number of a velocity points away from the wall, and the second points along it. There is no friction, the cart does not turn, and the wall cannot move. The arrow is longer for a stronger push.">
     <PlotStage formula={mode === 'slide' ? 'Take away the motion into the wall' : 'Push = −mass × (1 + bounce) × speed along the normal'} status={met ? 'after the contact' : 'before the contact'} tone={met ? 'success' : 'primary'}>
       <Drawing height={width => (width - 40) * 0.74 + 78} maxWidth={500} label={`The cart comes at ${speed} metres per second and leaves at ${after.toFixed(1)}. The wall pushes with ${run.impulse.toFixed(1)} newton-seconds.`}>
@@ -147,10 +151,12 @@ export function PoseLab() {
   const fixed = correct && depth > 0.05;
   const end = fixed ? leg.foot : foot;
   const inside = Math.max(0, end[1] - (80 - surface));
+  const drawn = fixed ? legAngles(leg.knee, leg.foot) : { hip: pose.hipA, knee: pose.kneeA };
+  const degrees = value => (Math.abs(value) < 0.5 ? 0 : value).toFixed(0).replace('-', '−') + '°';
   return <Bench live="off"
     result={inside > 0.5 ? `The foot is ${inside.toFixed(0)} cm inside the bank. The recorded pose does not know the ground.` : fixed ? 'The knee bends more, and the foot stands on the ground.' : depth > -0.5 ? 'The foot touches the ground without any help.' : `The foot is ${(-depth).toFixed(0)} cm above the ground.`}
-    items={[['Hip angle', pose.hipA.toFixed(0).replace('-', '−') + '°'], ['Knee angle', pose.kneeA.toFixed(0).replace('-', '−') + '°'], ['Foot before the correction', depth > 0.05 ? `${depth.toFixed(0)} cm too deep` : `${Math.abs(depth).toFixed(0)} cm above ground`], ['Foot as drawn', inside > 0.5 ? `${inside.toFixed(0)} cm too deep` : 'not in the ground']]}
-    caption="Each joint angle lies between the idle and the walking pose. The larger drawing shows only the front leg, with thigh and shin of 40 cm each. The correction moves the picture of the leg and nothing else: the worker’s place in the world stays the same.">
+    items={[['Hip angle, blended', degrees(pose.hipA)], ['Hip angle as drawn', degrees(drawn.hip)], ['Knee angle, blended', degrees(pose.kneeA)], ['Knee angle as drawn', degrees(drawn.knee)], ['Foot before the correction', depth > 0.05 ? `${depth.toFixed(0)} cm too deep` : `${Math.abs(depth).toFixed(0)} cm above ground`], ['Foot as drawn', inside > 0.5 ? `${inside.toFixed(0)} cm too deep` : 'not in the ground']]}
+    caption="Each joint angle lies between the idle and the walking pose. The larger drawing shows only the front leg, with thigh and shin of 40 cm each. The hip stays at one height here, so a long step can end above the ground. The correction moves the picture of the leg and nothing else: the worker’s place in the world stays the same.">
     <PlotStage formula="Angle = idle + share × (walk − idle)" status={inside > 0.5 ? 'foot in the ground' : 'foot is clear'} tone={inside > 0.5 ? 'danger' : 'success'}>
       <Drawing height={300} maxWidth={420} label={`${share} percent walking pose. The foot is ${inside > 0.5 ? inside.toFixed(0) + ' centimetres inside the ground' : 'clear of the ground'}.`}>
         {width => {
@@ -179,7 +185,7 @@ export function PoseLab() {
     <ControlGroup title="Pose">
       <Slider name="Share of the walking pose (%)" value={share} min={0} max={100} step={5} onChange={setShare} />
       <Slider name="Height of the bank (cm)" value={bank} min={0} max={30} step={5} onChange={setBank} />
-      <ChipToggle label="Put the foot on the ground" checked={correct} onChange={setCorrect} />
+      <ChipToggle label="Keep the foot out of the ground" checked={correct} onChange={setCorrect} />
     </ControlGroup>
   </Bench>;
 }

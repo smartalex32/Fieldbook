@@ -64,7 +64,7 @@ function GateMissed() {
   </g>;
   return <>
     {row(64, 'One long step', [70, 300], tone.bad)}<Ray from={[96, 30]} to={[272, 30]} tone={tone.bad} dash="5 4" /><Cross x={362} y={42} />
-    {row(152, 'Four short steps', [70, 122, 176], tone.good)}<Tick x={362} y={130} />
+    {row(152, 'Short steps', [70, 122, 176], tone.good)}<Tick x={362} y={130} />
     <Text x={226} y={134} anchor="start" tone={tone.good}>contact is found</Text>
   </>;
 }

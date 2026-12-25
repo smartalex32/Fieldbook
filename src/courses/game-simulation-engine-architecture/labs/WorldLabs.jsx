@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { cellCoordinates, depot, findRoute, generateTerrain, neighbours, worldWidth } from '../examples/hex-world.js';
-import { Head, hexCentre, hexCorners, HexPath, HexTiles, Lantern, Line, Ray, Text, tone } from '../parts.jsx';
+import { ground, Head, hexCentre, hexCorners, HexPath, HexTiles, Lantern, Line, Ray, Text, tone } from '../parts.jsx';
 import { searchRoute } from './agents.js';
 import { Bench, c, ChipToggle, ControlGroup, Drawing, Legend, Playback, PlotStage, Segmented, Slider, usePlayhead } from './bench.jsx';
 import { queryWork } from './models.js';
@@ -134,7 +134,7 @@ export function GenerationLab() {
         }}
       </Drawing>
     </PlotStage>
-    <Legend items={[['Changed by the passes', tone.ask, 'open'], ...reach ? [['Can be reached', '#166534', 'dot'], ...cut.length ? [['Cut off', '#a11d1d']] : []] : []]} />
+    <Legend items={[['Changed by the passes', tone.ask, 'open'], ...reach ? [['Can be reached', tone.good, 'dot'], ...cut.length ? [['Cut off', tone.bad]] : []] : []]} />
     <ControlGroup title="Rules">
       <Slider name="Terrain seed" value={seed} min={0} max={99} onChange={setSeed} />
       <Slider name="Smoothing passes" value={passes} min={0} max={3} onChange={setPasses} />
@@ -143,7 +143,8 @@ export function GenerationLab() {
   </Bench>;
 }
 
-const goals = [[26, 'Tile 26'], [25, 'Tile 25'], [12, 'Tile 12']];
+const place = cell => { const { q, r } = cellCoordinates(cell); return `(${q}, ${r})`; };
+const goals = [26, 25, 12].map(cell => [cell, place(cell)]);
 /** Open land, or land with a strip of water in column q = 4 from row 1 to row 5. */
 const fieldWith = blocked => Array.from({ length: worldWidth ** 2 }, (_, cell) => {
   const { q, r } = cellCoordinates(cell);
@@ -164,23 +165,23 @@ export function RouteLab() {
   return <Bench
     result={!done ? `The search has looked at ${shown} ${shown === 1 ? 'tile' : 'tiles'}. ${border.length} more ${border.length === 1 ? 'is' : 'are'} next to them.`
       : path.length ? `The shortest way has ${path.length - 1} steps. The search looked at ${visited.length} tiles to find it.`
-        : `Tile ${goal} lies under water. The search looked at all ${visited.length} dry tiles before it could say so.`}
-    items={[['Route length', path.length ? path.length - 1 + ' steps' : 'No route'], ['Tiles looked at', visited.length], ['Route', path.length ? path.join(' → ') : 'none']]}
-    caption="The numbers give the order in which the tiles were looked at, starting with the depot as number 1. Every step costs the same. The search towards the goal is A*, with the distance on open land as its guess. Both searches find a shortest way, although it may not be the same one. Nobody else is on the map, so there is nothing to step around.">
+        : `The goal ${place(goal)} lies under water. The search looked at all ${visited.length} dry tiles before it could say so.`}
+    items={[['Route length', path.length ? path.length - 1 + ' steps' : 'No route'], ['Tiles looked at', visited.length], ['Route', path.length ? path.map(place).join(' → ') : 'none']]}
+    caption="Goals and routes are given as (q, r), and the depot is (3, 3). The numbers on the map are something else: the order in which the tiles were looked at, starting with the depot as number 1. Every step costs the same. The search towards the goal is A*, with the distance on open land as its guess. Both searches find a shortest way, although it may not be the same one. Nobody else is on the map, so there is nothing to step around.">
     <PlotStage formula={guided ? 'Steps so far + steps still needed at least' : 'Oldest tile first'} status={!done ? 'searching' : path.length ? 'found' : 'no way'} tone={!done ? 'primary' : path.length ? 'success' : 'danger'}>
-      <Drawing height={mapHeight} maxWidth={640} label={`Search from the depot to tile ${goal}. ${shown} of ${visited.length} tiles have been looked at.${done && path.length ? ` The way has ${path.length - 1} steps.` : ''}`}>
+      <Drawing height={mapHeight} maxWidth={640} label={`Search from the depot (3, 3) to ${place(goal)}. ${shown} of ${visited.length} tiles have been looked at.${done && path.length ? ` The way has ${path.length - 1} steps.` : ''}`}>
         {width => {
           const map = mapPlace(width);
           return <><HexTiles terrain={terrain} {...map} />
             {border.map(cell => <polygon key={cell} points={hexCorners(hexCentre(cell, map), map.r - 2.4).map(p => p.map(value => value.toFixed(1)).join(',')).join(' ')} fill={tone.ask} fillOpacity=".12" stroke={tone.ask} strokeWidth="2" strokeDasharray="4 3" />)}
             <polygon points={hexCorners(hexCentre(goal, map), map.r - 1.6).map(p => p.map(value => value.toFixed(1)).join(',')).join(' ')} fill="none" stroke="#166534" strokeWidth="4" />
-            {looked.map((cell, index) => { if (cell === depot) return null; const [x, y] = hexCentre(cell, map); return <text key={cell} x={x} y={y + 4.7} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)" fill="#23211a">{index + 1}</text>; })}
-            {done && <HexPath cells={path} map={map} shift={[0, map.r * 0.62]} />}</>;
+            {done && <HexPath cells={path} map={map} />}
+            {looked.map((cell, index) => { if (cell === depot) return null; const [x, y] = hexCentre(cell, map); return <text key={cell} x={x} y={y + 4.7} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)" fill="#23211a" stroke={ground[terrain[cell].kind]} strokeWidth="5" strokeLinejoin="round" paintOrder="stroke">{index + 1}</text>; })}</>;
         }}
       </Drawing>
       <Playback clock={clock} stepLabel="Next tile" readout={`${shown} of ${visited.length} tiles`} />
     </PlotStage>
-    <Legend items={[['Goal', '#166534', 'open'], ['Found but not looked at', tone.ask, 'dashed'], ['Way found', tone.world]]} />
+    <Legend items={[['Goal', tone.good, 'open'], ['Found but not looked at', tone.ask, 'dashed'], ['Way found', tone.world]]} />
     <ControlGroup title="Search">
       <Segmented label="Route goal" value={goal} onChange={setGoal} options={goals} />
       <Segmented label="Kind of search" value={guided} onChange={setGuided} options={[[false, 'In rings'], [true, 'Towards the goal']]} />

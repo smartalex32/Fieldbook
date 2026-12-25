@@ -4,6 +4,7 @@ import { Bench, c, ControlGroup, Drawing, FigurePlot, Legend, Playback, PlotStag
 import { transportTrace } from './models.js';
 import { parts, startEngine } from './streams.js';
 
+const signed = value => String(value).replace('-', '−');
 const ticks = count => `${count} ${count === 1 ? 'tick' : 'ticks'}`;
 
 function Reports({ now, delay, trace }) {
@@ -36,7 +37,8 @@ function Correction({ now, trace }) {
   const { authoritative, shown, corrected } = trace.traces;
   const line = states => states.map(state => [state.tick, state.position]);
   const path = (points, px, py) => 'M' + points.map(([a, b]) => px(a).toFixed(1) + ' ' + py(b).toFixed(1)).join('L');
-  return <PlotStage formula="Go back to tick 2, then run again" status={trace.correction === 'pending' ? 'the stop is on its way' : trace.correction === 'replayed' ? 'ran the ticks again' : 'took the complete state'} tone={trace.correction === 'pending' ? 'signal' : trace.correction === 'replayed' ? 'success' : 'primary'}>
+  const title = { pending: now < 3 ? 'Before the stop' : 'Waiting for the stop', replayed: 'Go back to tick 2, then run again', resynchronised: 'Too late to go back: take the complete state' }[trace.correction];
+  return <PlotStage formula={title} status={trace.correction === 'pending' ? now < 3 ? 'no stop yet' : 'the stop is on its way' : trace.correction === 'replayed' ? 'ran the ticks again' : 'took the complete state'} tone={trace.correction === 'pending' ? 'signal' : trace.correction === 'replayed' ? 'success' : 'primary'}>
     <Drawing height={300} maxWidth={680} label={`At tick ${now} your copy shows cell ${trace.position} and the server has cell ${trace.authorityPosition}. ${trace.correction === 'pending' ? 'The stop has not arrived.' : 'The copy was corrected.'}`}>
       {width => <FigurePlot x={38} y={34} w={width - 56} h={216} xDomain={[0, 12]} yDomain={[0, 12]} xTicks={[0, 3, 6, 9, 12]} yTicks={[0, 2, 4, 6, 8, 10, 12]} xLabel="Tick" yLabel="Cell of the worker">
         {(px, py) => <>
@@ -61,16 +63,18 @@ export function NetworkLab({ initialView = 'snapshots' }) {
   const trace = transportTrace(now, delay, buffer, effects === 'deduplicate');
   const snapshots = view === 'snapshots';
   const both = trace.before !== null && trace.after !== null;
-  const result = snapshots ? both ? trace.before === trace.after ? `The view wants tick ${trace.target}, and a report for exactly this tick is there.` : `The view draws tick ${trace.target}, between the reports ${trace.before} and ${trace.after}.`
-    : trace.after === null ? `The view wants tick ${trace.target}, but no report that late has arrived. It must hold the last position or guess.` : `The view wants tick ${trace.target}, which lies before the first report.`
+  const result = snapshots ? trace.target < 0 ? `The view wants tick ${signed(trace.target)}, which lies before the first report. There is nothing to draw yet.`
+    : trace.before === null ? `The view wants tick ${trace.target}, but no report has arrived yet. There is nothing to draw.`
+    : both ? trace.before === trace.after ? `The view wants tick ${trace.target}, and a report for exactly this tick is there.` : `The view draws tick ${trace.target}, between the reports ${trace.before} and ${trace.after}.`
+    : `The view wants tick ${trace.target}, but no report that late has arrived. It must hold the last position or guess.`
     : trace.correction === 'pending' ? now < 3 ? 'The worker has not been stopped yet. Both copies agree so far.' : `The server stopped the worker at tick 3. Your copy hears of it at tick ${3 + delay} and still lets it walk.`
-      : trace.correction === 'replayed' ? `The state after tick 2 was still there. ${ticks(trace.replayTicks)} ran again, and both copies agree.` : 'The state after tick 2 was too old. Your copy took the complete state from the server, and both copies agree.';
+      : trace.correction === 'replayed' ? `The state after tick 2 was still there. ${ticks(trace.replayTicks)} ran again, and both copies agree.` : `Your own state after tick 2 was too old. The message at tick ${3 + delay} brought the server’s complete state of tick ${trace.restoredTick}. Your copy took it and ran forward from there, and both copies agree.`;
   return <Bench result={result}
-    items={snapshots ? [['Tick to draw', trace.target], ['Report before it', trace.before ?? 'none'], ['Report after it', trace.after ?? 'none']]
-      : [['Correction', { pending: 'pending', replayed: 'replayed', resynchronised: 'resynchronised' }[trace.correction]], ['Ticks run again', trace.replayTicks ?? 'none'], ['Speculative moves cancelled', trace.cancelledMoves],
+    items={snapshots ? [['Tick to draw', signed(trace.target)], ['Report before it', trace.before ?? 'none'], ['Report after it', trace.after ?? 'none']]
+      : [['Correction', { pending: 'pending', replayed: 'replayed', resynchronised: 'resynchronised' }[trace.correction]], ['Ticks run again', trace.replayTicks ?? (trace.correction === 'pending' ? 'none' : `none, ${delay} run forward from the server’s state`)], ['Speculative moves cancelled', trace.cancelledMoves],
         ['Stop effects played', trace.effectCount], ['Your copy and the server', `cell ${trace.position} and cell ${trace.authorityPosition}`], ['State comparison', trace.converged === null ? 'Pending' : trace.converged ? 'Agrees' : 'Differs']]}
     caption={snapshots ? 'Every message needs the same time in this example. Your copy is assumed to know the server’s tick exactly. Real delays change from message to message, and the tick must be estimated.'
-      : 'The worker moves by one cell in each tick, and a stop counts from the start of tick 3. The states of the last six ticks are kept. The stop is reported twice, by the correction and by the server’s confirmation.'}>
+      : 'The worker moves by one cell in each tick, and a stop counts from the start of tick 3. Your copy keeps its own states of the last six ticks. If the right one is gone, it takes the state that comes with the message. That state is as old as the time on the way. The stop is reported twice, by the correction and by the server’s confirmation.'}>
     {snapshots ? <Reports now={now} delay={delay} trace={trace} /> : <Correction now={now} trace={trace} />}
     <Legend items={snapshots ? [['Report on its way', tone.ask], ['Reports in use', tone.good, 'open'], ['Tick to draw', tone.view], ['Now', tone.rest, 'dashed']]
       : [['Server', tone.world, 'band'], ['Your copy before the correction', tone.view, 'dashed'], ['Your copy after it', tone.good], ['Jump', tone.bad, 'dotted']]} />
@@ -85,17 +89,18 @@ export function NetworkLab({ initialView = 'snapshots' }) {
 }
 
 const platforms = {
-  test: { name: 'Test without a screen', required: ['world', 'files'] },
-  phone: { name: 'Phone', required: ['world', 'files', 'draw'] },
-  desktop: { name: 'Desktop', required: ['world', 'files', 'draw'] },
+  test: { has: ['world', 'files'], required: ['world', 'files'] },
+  phone: { has: ['world', 'files', 'draw', 'sound'], required: ['world', 'files', 'draw'] },
+  desktop: { has: ['world', 'files', 'draw', 'sound'], required: ['world', 'files', 'draw'] },
 };
 const said = { started: 'starts', failed: 'cannot start', skipped: 'is left out', stopped: 'stops' };
 
 export function StartupLab() {
   const [platform, setPlatform] = useState('desktop');
   const [missing, setMissing] = useState('none');
-  const { required } = platforms[platform];
-  const { ok, steps } = startEngine({ missing, required });
+  const { has, required } = platforms[platform];
+  const { ok, steps } = startEngine({ missing, required, has });
+  const harmless = missing !== 'none' && !has.includes(missing);
   const clock = usePlayhead({ duration: steps.length, step: 1, rate: 1.2 });
   const count = Math.floor(clock.time + 1e-6);
   const step = steps[count - 1];
@@ -110,9 +115,9 @@ export function StartupLab() {
       : step.change === 'failed' ? `“${name(step.part)}” cannot start, and this device cannot do without it. The parts that already run must be stopped.`
         : step.change === 'skipped' ? `“${name(step.part)}” cannot start, but it is not needed here. The engine goes on without it.`
           : step.change === 'stopped' ? running.length ? `“${name(step.part)}” stops. The part that was started last goes first.` : 'All parts have stopped, and nothing is left behind.'
-            : ok && count === upFrom ? `The engine runs with ${running.length} parts. The next steps close it again.` : `“${name(step.part)}” starts. Everything it needs is already running.`}
-    items={[['Running', names || 'nothing'], ['Needed on this device', required.map(name).join(', ')], ['Outcome', ok ? missing === 'none' ? 'starts completely' : 'starts without one part' : 'does not start']]}
-    caption="A line leads from each part to the one it needs. Drawing and sound need the pictures and sounds in the files. Which parts a device cannot do without is a decision of this example. The steps after a full start show an orderly stop.">
+            : ok && count === upFrom ? `The engine runs with ${running.length} parts. ${harmless ? `This device has no part called “${name(missing)}”, so that fault cannot stop it. ` : ''}The next steps close it again.` : `“${name(step.part)}” starts. Everything it needs is already running.`}
+    items={[['Running', names || 'nothing'], ['Needed on this device', required.map(name).join(', ')], ['Outcome', ok ? missing === 'none' || harmless ? 'starts completely' : 'starts without one part' : 'does not start']]}
+    caption="A line leads from each part to the one it needs. Drawing and sound need the pictures and sounds in the files. The test without a screen has no drawing and no sound at all. Which other parts a device cannot do without is a decision of this example. The steps after a full start show an orderly stop.">
     <PlotStage formula="Start what others need first, stop it last" status={!step ? 'off' : step.change === 'failed' ? 'failure' : `${running.length} running`} tone={step?.change === 'failed' ? 'danger' : step?.change === 'skipped' ? 'signal' : 'primary'}>
       <Drawing height={236} maxWidth={560} label={`Step ${count} of ${steps.length}. ${names ? 'Running: ' + names : 'Nothing is running'}.`}>
         {width => {
@@ -120,9 +125,9 @@ export function StartupLab() {
           const w = Math.min(150, width * 0.44);
           return <>
             {parts.flatMap(part => part.needs.map(need => <Line key={part.id} from={[centre[part.id][0], centre[part.id][1] + 24]} to={[centre[need][0] + (centre[part.id][0] - centre[need][0]) * 0.3, centre[need][1] - 24]} tone={running.includes(part.id) ? tone.good : c.axis} width={running.includes(part.id) ? 4 : 2} />))}
-            {parts.map(({ id, name: title }) => { const [x, y] = centre[id]; const on = running.includes(id); const now = state(id); const colour = on ? tone.good : now === 'failed' ? tone.bad : now === 'skipped' ? tone.stock : tone.rest;
-              return <g key={id}><rect x={x - w / 2} y={y - 24} width={w} height="48" rx="6" fill={colour} fillOpacity={on ? 0.28 : 0.07} stroke={colour} strokeWidth={step?.part === id ? 4 : 2} strokeDasharray={on ? undefined : '5 4'} />
-                <Text x={x} y={y - 3}>{title}</Text><Text x={x} y={y + 15} tone={on || now === 'failed' ? c.ink : c.muted}>{on ? 'runs' : now ? { failed: 'failed', skipped: 'left out', stopped: 'stopped' }[now] : 'off'}</Text></g>; })}
+            {parts.map(({ id, name: title }) => { const [x, y] = centre[id]; const on = running.includes(id); const now = state(id); const absent = !has.includes(id); const colour = on ? tone.good : now === 'failed' ? tone.bad : now === 'skipped' ? tone.stock : tone.rest;
+              return <g key={id}><rect x={x - w / 2} y={y - 24} width={w} height="48" rx="6" fill={colour} fillOpacity={on ? 0.28 : 0.07} stroke={colour} strokeWidth={step?.part === id ? 4 : 2} strokeDasharray={on ? undefined : absent ? '1 6' : '5 4'} />
+                <Text x={x} y={y - 3} tone={absent ? c.muted : undefined}>{title}</Text><Text x={x} y={y + 15} tone={on || now === 'failed' ? c.ink : c.muted}>{absent ? 'not on this device' : on ? 'runs' : now ? { failed: 'failed', skipped: 'left out', stopped: 'stopped' }[now] : 'off'}</Text></g>; })}
           </>;
         }}
       </Drawing>

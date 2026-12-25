@@ -69,7 +69,7 @@ export function MemoryLab() {
   const series = key => Array.from({ length: cycles + 1 }, (_, round) => [round, allocationSnapshot(round, limited)[key]]);
   return <Bench caption="Each round creates eight records of 1 KiB, and two of them go into the cache. A 1 KiB table that something else uses is always reachable. The model counts the records only and removes unreachable ones between rounds."
     items={[['Allocated', `${now.allocated} KiB`], ['Reachable now', `${now.live} KiB`], ['Retained by cache', `${now.retainedByCache} KiB`]]}
-    result={limited ? `The program has created ${now.allocated} KiB. The cache lets go of its oldest records, so it never keeps more than 4 KiB.` : `The cache never lets go. It keeps 2 KiB more after every round, ${now.retainedByCache} KiB so far.`}>
+    result={limited ? `The program has created ${now.allocated} KiB. ${cycles < 3 ? 'The cache has not had to let go of a record yet. That starts in round 3.' : 'The cache lets go of its oldest records, so it never keeps more than 4 KiB.'}` : `The cache never lets go. It keeps 2 KiB more after every round, ${now.retainedByCache} KiB so far.`}>
     <StagePair>
       <PlotStage formula="Records after the last round" status={`${now.retainedByCache} kept`}><Records cycles={cycles} bounded={limited} /></PlotStage>
       <PlotStage formula="Created and still reachable" status={`${now.live} of ${now.allocated + 1} KiB`} tone={limited ? 'success' : 'danger'}>
@@ -111,7 +111,7 @@ export function LocalityLab() {
               {held && <Text x={size * 8 + 20} y={27 + line * 30} anchor="start" tone={tone.store}>in cache</Text>}</g>; })}
             {Array.from({ length: 64 }, (_, index) => <rect key={index} x={10 + index % 8 * size} y={12 + Math.floor(index / 8) * 30} width={size - 3} height="20" rx="2" fill={c.plot} stroke={c.grid} strokeWidth="1" />)}
             {visits.map(({ row, column, hit }, index) => <rect key={index} x={10 + column * size} y={12 + row * 30} width={size - 3} height="20" rx="2" fill={hit ? tone.good : tone.link} fillOpacity={hit ? 0.55 : 0.9} stroke={index === visits.length - 1 ? c.ink : 'none'} strokeWidth="2" />)}
-            <Text x={6} y={264} anchor="start" tone={c.muted}>The dark outline is the last value read.</Text>
+            {steps > 0 && <Text x={6} y={264} anchor="start" tone={c.muted}>The dark outline is the last value read.</Text>}
           </>;
         }}
       </Drawing>
@@ -136,11 +136,11 @@ export function CodecLab() {
   const longest = Math.max(result.plain, result.total);
   const top = scales.find(value => value >= longest * 1.02);
   const saves = result.plain - result.total;
-  const even = Math.abs(saves) < 0.005;
   const digits = longest < 10 ? 2 : 1;
+  const even = Math.abs(saves) < 0.5 / 10 ** digits;
   return <Bench caption="Encoding, transfer and decoding follow one another. The work is given in milliseconds for each megabyte of original data, three quarters for encoding and one for decoding. Start-up time of the connection is left out."
     items={[['As it is', ms(result.plain, digits)], ['Compressed', ms(result.total, digits)], ['Bytes sent', `${(size * share / 100).toFixed(0)} of ${size} kB`]]}
-    result={even ? 'Both ways take the same time.' : result.breakEven <= 0 ? 'Nothing gets smaller here, so the work is wasted.'
+    result={even ? `Both ways take ${Math.abs(saves) < 1e-9 ? '' : 'almost '}the same time.` : result.breakEven <= 0 ? 'Nothing gets smaller here, so the work is wasted.'
       : `Compression is ${ms(Math.abs(saves), digits)} ${saves > 0 ? 'faster' : 'slower'}. With this format it helps on links below ${result.breakEven.toFixed(1)} MB/s.`}>
     <PlotStage formula="time from start to usable data" status={even ? 'equal' : saves > 0 ? 'compress' : 'send as it is'} tone={saves > 0 ? 'success' : 'signal'}>
       <Drawing height={184} label={`As it is ${ms(result.plain, 1)}. Compressed: encode ${ms(result.encode, 1)}, transfer ${ms(result.transfer, 1)}, decode ${ms(result.decode, 1)}.`}>
@@ -160,7 +160,7 @@ export function CodecLab() {
     <ControlGroup title="Data and link">
       <Slider name="Payload" min={10} max={1000} step={10} value={size} format={value => value + ' kB'} onChange={setSize} />
       <Slider name="Size after compression" min={10} max={100} step={5} value={share} format={value => value + '%'} onChange={setShare} />
-      <Slider name="Link speed" min={1} max={100} value={rate} format={value => value + ' MB/s'} onChange={setRate} />
+      <Slider name="Link speed" min={1} max={100} step={0.5} value={rate} format={value => value + ' MB/s'} onChange={setRate} />
       <Slider name="Work for each megabyte" min={5} max={100} step={5} value={codec} format={value => value + ' ms'} onChange={setCodec} />
     </ControlGroup>
   </Bench>;
