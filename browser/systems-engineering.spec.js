@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import course from '../src/courses/systems-engineering/course.js';
-import { checkPictures } from './fixtures/picture-checks.js';
+import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 checkPictures(course);
 
