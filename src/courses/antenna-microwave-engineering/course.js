@@ -9,7 +9,8 @@ import { components } from './content/components.js';
 import { measurement } from './content/measurement.js';
 import { simulation } from './content/simulation.js';
 import { assessments, capstone } from './content/assessments.js';
-import { equationNotation, glossary, reference } from './content/reference.js';
+import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 function unit(id, title, lessons) {
   return { id, title, lessons, assessment: assessments[id] };

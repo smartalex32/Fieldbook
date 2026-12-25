@@ -64,21 +64,3 @@ export const reference = {
     { title: 'Matched two-port power', text: String.raw`\(|S_{11}|^2+|S_{21}|^2\leq 1\) for a passive two-port with matched port 2 and real positive references. The squared values are reflected and transmitted fractions of incident power.`, lessonId: 'scattering-parameters' },
   ],
 };
-
-export const equationNotation = {
-  'calibration-and-error-correction': {
-    '\\Gamma': 'Device reflection coefficient at the calibration plane, dimensionless.',
-    'Γ_m': 'Raw measured reflection coefficient before error correction, dimensionless.',
-    'e_{00}': 'Directivity leakage from the incident wave into the reflection receiver, dimensionless.',
-    'e_{10}': 'Forward tracking factor from the instrument toward the device, dimensionless.',
-    'e_{01}': 'Reverse tracking factor from the device toward the instrument, dimensionless.',
-    'e_{11}': 'Source-match reflection at the instrument test port, dimensionless.',
-  },
-  'field-regions-and-far-field': { D: 'Largest dimension of the antenna, in metres.', r: 'Distance from the antenna, in metres.', '\\lambda': 'Wavelength in metres.' },
-  'directivity-gain-efficiency': { U: 'Radiated power per unit solid angle, in watts per steradian.', D: 'Directional directivity as a dimensionless ratio.', G: 'Directional gain as a dimensionless ratio.', '\\Gamma': 'Complex reflection coefficient at the antenna feed, dimensionless.' },
-  'polarisation-and-loss-factor': { '\\delta': 'Phase of Ey minus phase of Ex, in radians or degrees as indicated.', '\\chi': 'Ellipticity angle in radians or degrees as indicated.', '\\tau': 'Tilt angle measured from the +x axis of the ellipse basis.', '\\omega': 'Angular frequency, in radians per second.' },
-  'rectangular-waveguide-modes': { a: 'Broad internal side of the guide, in metres.', b: 'Narrow internal side of the guide, in metres.', m: 'Integer mode index across the broad side.', n: 'Integer mode index across the narrow side.', f_c: 'Cutoff frequency in hertz.' },
-  'dispersion-impedance-and-cutoff-attenuation': { '\\beta': 'Axial phase constant, in radians per metre.', '\\alpha': 'Amplitude attenuation constant below cutoff, in nepers per metre.', v_p: 'Phase velocity in metres per second.', v_g: 'Group velocity in metres per second.' },
-  'matching-with-reactances-and-stubs': { Z_0: 'Real positive reference impedance, in ohms.', Z_L: 'Complex load impedance, in ohms.', '\\Gamma': 'Reflection coefficient at the indicated plane, dimensionless.' },
-  'scattering-parameters': { 'S_{11}': 'Reflection at port 1 with port 2 matched.', 'S_{21}': 'Transmission from port 1 to port 2 with port 2 matched.', a_1: 'Incident power wave at port 1, in square-root watts.', b_2: 'Outgoing power wave at port 2, in square-root watts.' },
-};

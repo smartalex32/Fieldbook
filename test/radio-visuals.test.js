@@ -4,7 +4,7 @@ import test from 'node:test';
 import { catalog, courses } from '../src/courses.js';
 import { courseEquationTerms } from './fixtures/equation-terms.js';
 
-const rebuilt = ['rf-electromagnetic-engineering'];
+const rebuilt = ['rf-electromagnetic-engineering', 'antenna-microwave-engineering'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
