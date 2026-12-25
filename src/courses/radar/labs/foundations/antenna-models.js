@@ -1,5 +1,6 @@
 import { DEG } from '../core/physics.js';
 import { normQuantile } from '../core/numeric.js';
+import { spread } from '../../figures/spread.js';
 
 /** Strength of each element. `edge` lowers the outer elements on a cosine, down to a fifth. */
 export const weights = (count, taper) => Array.from({ length: count }, (_, k) => (taper === 'edge' && count > 1 ? 0.6 - 0.4 * Math.cos(2 * Math.PI * k / (count - 1)) : 1));
@@ -26,8 +27,13 @@ export function halfPowerWidth(row) {
 /** Angles of extra full-strength lobes. */
 export function gratingAngles({ spacing, steer = 0 }) {
   const list = [];
-  for (let order = -3; order <= 3; order++) { const s = Math.sin(steer * DEG) + order / spacing; if (order && Math.abs(s) < 1) list.push(Math.asin(s) / DEG); }
+  for (let order = -3; order <= 3; order++) { const s = Math.sin(steer * DEG) + order / spacing; if (order && Math.abs(s) <= 1 + 1e-9) list.push(Math.asin(Math.max(-1, Math.min(1, s))) / DEG); }
   return list;
+}
+/** Sides, −90 or 90, where an extra lobe has partly entered the pattern without reaching its full strength. */
+export function enteringLobes(row) {
+  if (gratingAngles(row).length) return [];
+  return [-90, 90].filter(angle => Math.round(row.spacing * (Math.sin(angle * DEG) - Math.sin((row.steer ?? 0) * DEG))) !== 0 && rowLevel(row, angle) > -10);
 }
 /** Phase step from one element to the next that points the beam, in degrees. */
 export const steeringStep = (spacing, steer) => -360 * spacing * Math.sin(steer * DEG);
@@ -51,6 +57,10 @@ export function echoMargin(kind, tilt, height, ground) {
   const reach = coverage(kind, tilt)(Math.atan2(height, ground) / DEG);
   return Math.max(-30, 40 * Math.log10(Math.max(1e-6, reach) / Math.hypot(height, ground)));
 }
+
+/** Eight parts of a dish with bumps of exactly `errorMm` RMS, as arrows whose lengths sum to 1. */
+const parts = spread(8, 1569); const middle = parts.reduce((sum, v) => sum + v, 0) / 8; const rms = Math.sqrt(parts.reduce((sum, v) => sum + (v - middle) ** 2, 0) / 8);
+export const roughParts = (errorMm, wavelengthMm) => parts.map(v => 4 * Math.PI * errorMm * (v - middle) / rms / wavelengthMm).map(phase => [Math.cos(phase) / 8, Math.sin(phase) / 8]);
 
 /** Random surface error of a dish, with the exact spread asked for, and the share of gain that is left. */
 const bumps = [7, 18, 2, 12, 21, 5, 15, 0, 10, 23, 4, 13, 20, 8, 1, 17, 11, 22, 6, 14, 3, 19, 9, 16].map(k => normQuantile((k + 0.5) / 24));

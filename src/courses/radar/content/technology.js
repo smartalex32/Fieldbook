@@ -37,6 +37,7 @@ export const technology = [
     conceptFigures: {
       'Reference, wire, and broadband antennas': 'wire-antennas',
       'Reflector, slot, and active apertures': 'aperture-antennas',
+      'Coverage patterns': 'row-and-panel',
       'Angle estimates within a beam': 'sum-and-difference',
     },
     labPrompt: 'The pencil beam misses the aircraft at 40 km. Raise Beam elevation until it is detected. Then set Beam elevation to 4° again and compare how much of the flight path the fan beam and the shaped beam cover.',

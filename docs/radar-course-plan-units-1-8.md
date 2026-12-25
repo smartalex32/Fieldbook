@@ -70,7 +70,7 @@ The colours are set in one place, `tone` in `figures/parts-a.jsx`.
 | --- | --- | --- |
 | `where-an-antenna-looks` | `where-an-antenna-looks`, `antenna-pattern`, `opening-adds` | none, introduction |
 | `antenna-aperture-patterns` | `antenna-aperture-patterns`, `gain-and-area`, `ship-in-a-side-lobe` | `array`: 16 elements half a wavelength apart, equal weights |
-| `civilian-antenna-families` | `civilian-antenna-families`, `wire-antennas`, `aperture-antennas`, `sum-and-difference` | `civilian-antenna-families`: pencil beam tilted 4°, aircraft at 8 km height and 40 km distance |
+| `civilian-antenna-families` | `civilian-antenna-families`, `wire-antennas`, `aperture-antennas`, `row-and-panel`, `sum-and-difference` | `civilian-antenna-families`: pencil beam tilted 4°, aircraft at 8 km height and 40 km distance |
 | `phased-arrays-scanning` | `phased-arrays-scanning`, `where-it-adds`, `scan-budget` | `array` (`{steering:true}`): 16 elements half a wavelength apart, equal weights |
 | `reflector-shaping-and-radomes` | `reflector-shaping-and-radomes`, `equal-paths`, `radome-shift` | `reflector-surface`: 30 mm wavelength, 1 mm surface error |
 
@@ -85,7 +85,7 @@ The colours are set in one place, `tone` in `figures/parts-a.jsx`.
 | `rf-subassemblies` | `rf-subassemblies`, `filter-passes`, `pin-switch`, `encoder-delay` | `rf-subassemblies`: reflection 0.3, directivity 30 dB |
 | `receiver-noise-calibration` | `receiver-noise-calibration`, `faint-and-strong`, `clock-offset` | `receiver-noise-calibration`: 2 dB cable loss, 20 dB gain |
 | `receiver-architectures` | `receiver-architectures`, `gain-over-time`, `wide-and-narrow-noise` | `receiver-architectures`: local oscillator 100 MHz, wanted 110 MHz, other signal 92 MHz, no filter |
-| `radar-bench-measurement` | `radar-bench-measurement`, `slow-scope`, `reference-plane` | `radar-bench-measurement`: 0.1 m cable at 1 GHz, zero at the instrument |
+| `radar-bench-measurement` | `radar-bench-measurement`, `slow-scope`, `reference-plane` | `radar-bench-measurement`: 0.07 m cable at 1 GHz, zero at the instrument |
 | `waveguide-modes-and-rf-devices` | `waveguide-modes-and-rf-devices`, `slow-near-cutoff`, `electron-bunching` | `waveguide-modes`: 10 GHz in a guide 24 mm wide |
 | `low-power-radar-metrology-lab` | `low-power-radar-metrology-lab`, `phase-noise-skirt`, `angle-halves-speed` | `bench-delay`: extra delay 0, reflector at 4 m, not corrected |
 

@@ -62,7 +62,7 @@ function WaveAtLoad() {
 }
 
 function CoaxAndGuide() {
-  return <><circle cx="104" cy="82" r="50" fill={tone.frame} fillOpacity=".12" stroke={c.ink} strokeWidth="5" /><circle cx="104" cy="82" r="12" fill={c.ink} />{Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return <Arrow key={k} x1={104 + 15 * Math.cos(a)} y1={82 + 15 * Math.sin(a)} x2={104 + 44 * Math.cos(a)} y2={82 + 44 * Math.sin(a)} color={tone.sent} head={6} />; })}<Mark x={104} y={156}>coaxial cable</Mark><Note x={104} y={174}>any low frequency</Note>
+  return <><circle cx="104" cy="82" r="50" fill={tone.frame} fillOpacity=".12" stroke={c.ink} strokeWidth="5" /><circle cx="104" cy="82" r="12" fill={c.ink} />{Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return <Arrow key={k} x1={104 + 15 * Math.cos(a)} y1={82 + 15 * Math.sin(a)} x2={104 + 44 * Math.cos(a)} y2={82 + 44 * Math.sin(a)} color={tone.sent} head={6} />; })}<Mark x={104} y={156}>coaxial cable</Mark><Note x={104} y={174}>no lowest frequency</Note>
     <rect x="224" y="46" width="152" height="72" fill={tone.frame} fillOpacity=".12" stroke={c.ink} strokeWidth="5" />{[1, 2, 3, 4, 5].map(k => { const h = 60 * Math.sin(Math.PI * k / 6); return <Arrow key={k} x1={224 + 152 * k / 6} y1={82 + h / 2} x2={224 + 152 * k / 6} y2={82 - h / 2} color={tone.sent} head={6} />; })}<Mark x={300} y={156}>waveguide</Mark><Note x={300} y={174}>only above its cutoff</Note></>;
 }
 
@@ -83,7 +83,7 @@ function FilterPasses() {
 
 function PinSwitch() {
   const x = t => 30 + t * 44;
-  return <><Line d={`M${x(0)} 40H${x(2)}V62H${x(8)}`} color={c.ink} /><Mark x={x(5)} y={50}>command: open the receiver</Mark><Line d={`M${x(0)} 136H${x(2)}C${x(2.8)} 136 ${x(2.7)} 90 ${x(4)} 88H${x(8)}`} color={tone.echo} width={2.8} /><Guide d={`M${x(2)} 30V148M${x(4)} 74V148`} color={c.ink} /><Span x1={x(2)} x2={x(4)} y1={156} y2={156} /><Mark x={x(3)} y={176}>switching time</Mark><Mark x={x(6.2)} y={112}>small loss</Mark><Mark x={x(1)} y={122}>leak</Mark></>;
+  return <><Line d={`M${x(0)} 40H${x(2)}V62H${x(8)}`} color={c.ink} /><Mark x={x(5)} y={50}>command: receiver on</Mark><Line d={`M${x(0)} 136H${x(2)}C${x(2.8)} 136 ${x(2.7)} 90 ${x(4)} 88H${x(8)}`} color={tone.echo} width={2.8} /><Guide d={`M${x(2)} 30V148M${x(4)} 74V148`} color={c.ink} /><Span x1={x(2)} x2={x(4)} y1={156} y2={156} /><Mark x={x(3)} y={176}>switching time</Mark><Mark x={x(6.2)} y={112}>small loss</Mark><Mark x={x(1)} y={122}>leak</Mark></>;
 }
 
 function EncoderDelay() {
@@ -108,7 +108,7 @@ function ClockOffset() {
 
 function TwoInOneOut() {
   const x = f => 40 + (f - 85) * 11; const u = f => 60 + f * 14;
-  return <><Line d="M30 82H372" />{[[90, tone.fault, 'mirror 90'], [100, c.ink, 'oscillator 100'], [110, tone.echo, 'wanted 110']].map(([f, color, name]) => <g key={f}><Line d={`M${x(f)} 82V${f === 100 ? 40 : 48}`} color={color} width={5} /><Mark x={x(f)} y={102}>{name}</Mark></g>)}<Span x1={x(90) + 4} x2={x(100) - 4} y1={62} y2={62} /><Span x1={x(100) + 4} x2={x(110) - 4} y1={62} y2={62} /><Mark x={x(95)} y={52}>10</Mark><Mark x={x(105)} y={52}>10</Mark><Line d="M30 178H372" /><Line d={`M${u(10) - 4} 178V134`} color={tone.fault} width={5} /><Line d={`M${u(10) + 4} 178V134`} color={tone.echo} width={5} /><Arrow x1={u(10)} y1={112} x2={u(10)} y2={128} color={c.ink} /><Mark x={u(10) + 16} y={152} anchor="start">both come out at 10</Mark><Mark x={200} y={202}>Frequency (MHz)</Mark></>;
+  return <><Line d="M30 82H372" />{[[90, tone.fault, 'image 90'], [100, c.ink, 'oscillator 100'], [110, tone.echo, 'wanted 110']].map(([f, color, name]) => <g key={f}><Line d={`M${x(f)} 82V${f === 100 ? 40 : 48}`} color={color} width={5} /><Mark x={x(f)} y={102}>{name}</Mark></g>)}<Span x1={x(90) + 4} x2={x(100) - 4} y1={62} y2={62} /><Span x1={x(100) + 4} x2={x(110) - 4} y1={62} y2={62} /><Mark x={x(95)} y={52}>10</Mark><Mark x={x(105)} y={52}>10</Mark><Line d="M30 178H372" /><Line d={`M${u(10) - 4} 178V134`} color={tone.fault} width={5} /><Line d={`M${u(10) + 4} 178V134`} color={tone.echo} width={5} /><Arrow x1={u(10)} y1={112} x2={u(10)} y2={128} color={c.ink} /><Mark x={u(10) + 16} y={152} anchor="start">both come out at 10</Mark><Mark x={200} y={202}>Frequency (MHz)</Mark></>;
 }
 
 function GainOverTime() {
@@ -146,11 +146,13 @@ function SlowNearCutoff() {
 
 function Bunching() {
   const u = Array.from({ length: 46 }, (_, k) => k / 46); const stage = (x, w, b) => u.map((v, k) => [x + w * (((v * 3 + b * Math.sin(2 * Math.PI * v * 3) / (2 * Math.PI)) / 3) % 1), 74 + 10 * (((k * 7) % 5) / 2 - 1)]);
-  return <><path d="M12 46V102H52V46ZM12 46H388M12 102H388" fill="none" stroke={c.ink} strokeWidth="2.4" /><Dots points={stage(62, 84, 0)} color={tone.i} r={2.2} /><Dots points={stage(172, 84, -0.55)} color={tone.i} r={2.2} /><Dots points={stage(282, 96, -0.98)} color={tone.i} r={2.2} />{[156, 268].map((x, k) => <g key={x}><rect x={x - 6} y={34} width="12" height="80" rx="3" fill={k ? tone.sent : tone.frame} fillOpacity=".4" stroke={c.ink} strokeWidth="1.8" /></g>)}<Mark x={156} y={24}>weak wave in</Mark><Mark x={284} y={24}>strong wave out</Mark><Mark x={32} y={80}>gun</Mark><Mark x={104} y={136}>even stream</Mark><Mark x={214} y={136}>speeds differ</Mark><Mark x={332} y={136}>bunches</Mark></>;
+  // The bunches form between the cavities, so they stand before the output cavity.
+  const cavity = [130, 330];
+  return <><path d="M12 46V102H52V46ZM12 46H388M12 102H388" fill="none" stroke={c.ink} strokeWidth="2.4" /><Dots points={stage(60, 62, 0)} color={tone.i} r={2.2} /><Dots points={stage(141, 84, -0.5)} color={tone.i} r={2.2} /><Dots points={stage(236, 90, -0.98)} color={tone.i} r={2.2} /><Dots points={stage(342, 42, -0.5).filter((_, k) => k % 2)} color={tone.i} r={2.2} />{cavity.map((x, k) => <g key={x}><rect x={x - 6} y={34} width="12" height="80" rx="3" fill={k ? tone.sent : tone.frame} fillOpacity=".4" stroke={c.ink} strokeWidth="1.8" /></g>)}<Mark x={cavity[0]} y={24}>weak wave in</Mark><Mark x={cavity[1]} y={24}>strong wave out</Mark><Mark x={32} y={80}>gun</Mark><Mark x={88} y={136}>even stream</Mark><Mark x={184} y={136}>speeds differ</Mark><Mark x={282} y={136}>bunches</Mark></>;
 }
 
 function BenchLayout() {
-  return <>{box(12, 60, 84, 46)}<Mark x={54} y={80}>radar</Mark><Mark x={54} y={97}>module</Mark><Line d="M96 72H122M96 96H122" color={c.ink} /><Dish x={130} y={72} s={0.7} /><Dish x={130} y={96} s={0.7} /><path d="M330 62l22 22l-22 22Z" fill={tone.frame} fillOpacity=".3" stroke={c.ink} strokeWidth="2.2" /><Line d="M338 104V142M322 142H354" color={c.ink} /><Sent x1={150} y1={70} x2={322} y2={76} /><Echo x1={322} y1={92} x2={150} y2={98} /><Mark x={238} y={56}>known distance</Mark><Mark x={338} y={48}>reference</Mark><path d="M108 72V24H26V60" fill="none" stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 4" /><Mark x={120} y={28} anchor="start">test cable replaces the antennas</Mark><Mark x={200} y={166}>measure the cable first, then the reflector</Mark></>;
+  return <>{box(12, 60, 84, 46)}<Mark x={54} y={80}>radar</Mark><Mark x={54} y={97}>module</Mark><Line d="M96 72H146M96 96H146" color={c.ink} /><Dish x={152} y={66} s={0.7} /><Dish x={152} y={102} s={0.7} /><path d="M330 62l22 22l-22 22Z" fill={tone.frame} fillOpacity=".3" stroke={c.ink} strokeWidth="2.2" /><Line d="M338 104V142M322 142H354" color={c.ink} /><Sent x1={172} y1={68} x2={322} y2={76} /><Echo x1={322} y1={92} x2={172} y2={100} /><Mark x={246} y={60}>known distance</Mark><Mark x={338} y={48}>reference</Mark><path d="M112 72C134 74 134 94 112 96" fill="none" stroke={tone.limit} strokeWidth="3" strokeDasharray="5 3" /><Dots points={[[112, 72], [112, 96]]} color={tone.limit} r={3.4} /><Guide d="M116 34V66" color={tone.limit} dash="" /><Mark x={20} y={26} anchor="start">test cable replaces the antennas</Mark><Mark x={200} y={166}>measure the cable first, then the reflector</Mark></>;
 }
 
 function PhaseNoiseSkirt() {

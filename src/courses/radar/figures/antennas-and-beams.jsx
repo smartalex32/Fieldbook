@@ -1,5 +1,5 @@
 import React from 'react';
-import { contributions, coverage, revisitSeconds, rowPower, surface } from '../labs/foundations/antenna-models.js';
+import { contributions, coverage, revisitSeconds, roughParts, rowPower, surface } from '../labs/foundations/antenna-models.js';
 import { AngleArc, Arrow, Boat, Building, c, Cross, Curve, Dish, Dots, Echo, FigurePlot, Fronts, Grid, Guide, Land, Line, linePath, Mark, Note, Plane, samples, Sent, Span, tone, wavePath } from './parts-a.jsx';
 
 const row = { count: 12, spacing: 0.5 };
@@ -40,7 +40,7 @@ function ShipInSidelobe() {
 
 function WireAntennas() {
   const rods = (x, y, lengths, gap) => <><Line d={`M${x} ${y}h${gap * (lengths.length - 1)}`} width={2} />{lengths.map((h, k) => <Line key={k} d={`M${x + gap * k} ${y - h}V${y + h}`} color={c.ink} width={3} />)}</>;
-  return <><Line d="M56 34V70M56 76V112" color={c.ink} width={4} /><Mark x={56} y={138}>dipole</Mark><Note x={56} y={156}>two rods</Note>{rods(142, 73, [36, 32, 26, 25, 24], 20)}<Mark x={182} y={138}>Yagi</Mark><Note x={182} y={156}>one direction</Note>{rods(280, 73, [40, 32, 25, 20, 16], 20)}<Mark x={320} y={138}>log-periodic</Mark><Note x={320} y={156}>many frequencies</Note></>;
+  return <><Line d="M56 34V70M56 76V112" color={tone.sent} width={4} /><Mark x={56} y={138}>dipole</Mark><Note x={56} y={156}>two rods</Note><Line d="M142 73h80" width={2} />{[36, 0, 26, 25, 24].map((h, k) => h > 0 && <Line key={k} d={`M${142 + 20 * k} ${73 - h}V${73 + h}`} color={c.ink} width={3} />)}<Line d="M162 41V70M162 76V105" color={tone.sent} width={4} /><Mark x={170} y={26} color={tone.sent}>driven</Mark><Mark x={182} y={138}>Yagi</Mark><Note x={182} y={156}>one direction</Note>{rods(280, 73, [40, 32, 25, 20, 16], 20)}<Mark x={320} y={138}>log-periodic</Mark><Note x={320} y={156}>many frequencies</Note></>;
 }
 
 function ApertureAntennas() {
@@ -52,6 +52,13 @@ function ApertureAntennas() {
 function CoverageShapes() {
   const kinds = [['pencil', 3], ['fan', 8], ['shaped', 3]];
   return <>{kinds.map(([kind, tilt], k) => { const o = [14 + 130 * k, 118]; const fn = coverage(kind, tilt); const pts = samples(fn, 0, 60, 120).map(([a, r]) => `${(o[0] + r * 0.64 * Math.cos(a * rad)).toFixed(1)} ${(o[1] - r * 5 * Math.sin(a * rad)).toFixed(1)}`); return <g key={kind}><path d={`M${o.join(' ')}L${pts.join('L')}Z`} fill={tone.sent} fillOpacity=".2" stroke={tone.sent} strokeWidth="2" /><Guide d={`M${o[0] - 4} ${o[1]}h118`} dash="" color={tone.frame} /><Mark x={o[0] + 54} y={142}>{['pencil', 'fan', 'shaped'][k]}</Mark><Note x={o[0] + 54} y={160}>{['far, one height', 'near, many heights', 'follows a height'][k]}</Note></g>; })}</>;
+}
+
+function RowAndPanel() {
+  const element = (x, y) => <rect key={`${x} ${y}`} x={x} y={y} width="9" height="9" fill={tone.frame} fillOpacity=".35" stroke={c.ink} strokeWidth="1.4" />;
+  const eight = [0, 1, 2, 3, 4, 5, 6, 7];
+  const half = (x, name, elements, beam, note) => <g><Mark x={x} y={20}>{name}</Mark>{elements}<Arrow x1={x} y1={128} x2={x} y2={148} color={tone.sent} width={2.4} /><rect x={x - 48} y={152} width="96" height="96" fill="none" stroke={tone.frame} strokeWidth="1.6" /><ellipse cx={x} cy={200} rx={7} ry={beam} fill={tone.sent} fillOpacity=".35" stroke={tone.sent} strokeWidth="2" /><Mark x={x} y={268}>{note[0]}</Mark><Note x={x} y={286}>{note[1]}</Note></g>;
+  return <>{half(100, 'a row', eight.map(k => element(52 + 12.4 * k, 72)), 43, ['fan beam', 'narrow sideways only'])}{half(300, 'a square panel', eight.flatMap(r => eight.map(k => element(252 + 12.4 * k, 30 + 12 * r))), 7, ['pencil beam', 'narrow both ways'])}<Mark x={200} y={196}>patch</Mark><Mark x={200} y={213}>of sky</Mark><Guide d="M200 20V176M200 224V288" color={c.grid} dash="" /></>;
 }
 
 function SumDifference() {
@@ -84,8 +91,8 @@ function EqualPaths() {
 }
 
 function RoughSurface() {
-  const panel = (x, wave, name) => { const s = surface(1, wave); let p = [x, 100]; const k = 5.4; const arrows = s.phases.map((ph, i) => { const q = [p[0] + k * Math.cos(ph), p[1] - k * Math.sin(ph)]; const el = <path key={i} d={`M${p.map(v => v.toFixed(1)).join(' ')}L${q.map(v => v.toFixed(1)).join(' ')}`} stroke={tone.echo} strokeWidth="3" />; p = q; return el; }); return <g><Mark x={x + 65} y={24}>{name}</Mark>{arrows}<Arrow x1={x} y1={126} x2={x + 24 * k * Math.sqrt(s.kept)} y2={126} color={c.ink} /><Mark x={x + 65} y={156}>{`${(100 * s.kept).toFixed(0)} % of the power`}</Mark><Note x={x + 65} y={174}>{`${s.lossDb.toFixed(1).replace('-', '−')} dB`}</Note></g>; };
-  return <>{panel(34, 30, '30 mm wave')}{panel(230, 10, '10 mm wave')}<Mark x={200} y={202}>the same 1 mm of roughness</Mark></>;
+  const panel = (x, wave, name) => { const s = surface(1, wave); const start = [x, 84]; let p = start; const k = 150; const arrows = roughParts(1, wave).map(([a, b], i) => { const q = [p[0] + k * a, p[1] - k * b]; const el = <path key={i} d={`M${p.map(v => v.toFixed(1)).join(' ')}L${q.map(v => v.toFixed(1)).join(' ')}`} stroke={tone.echo} strokeOpacity={i % 2 ? 1 : 0.5} strokeWidth="4" />; p = q; return el; }); return <g><Mark x={x + 75} y={24}>{name}</Mark>{arrows}<Arrow x1={start[0]} y1={start[1]} x2={p[0]} y2={p[1]} color={c.ink} width={2.4} /><Guide d={`M${x} 124h${k}`} color={tone.truth} dash="6 4" width={2.2} /><Mark x={x + 75} y={156}>{`${(100 * s.kept).toFixed(0)}% of the power`}</Mark><Note x={x + 75} y={174}>{`${s.lossDb.toFixed(1).replace('-', '−')} dB`}</Note></g>; };
+  return <>{panel(24, 30, '30 mm wave')}{panel(226, 10, '10 mm wave')}<Mark x={200} y={202}>the same 1 mm of roughness</Mark></>;
 }
 
 function RadomeShift() {
@@ -97,7 +104,7 @@ function RadomeShift() {
 export default {
   'antenna-pattern': [208, PatternAround], 'where-an-antenna-looks': [196, TorchCone], 'opening-adds': [242, OpeningAdds],
   'gain-and-area': [204, GainArea], 'antenna-aperture-patterns': [176, BeamFootprint], 'ship-in-a-side-lobe': [206, ShipInSidelobe],
-  'wire-antennas': [166, WireAntennas], 'aperture-antennas': [158, ApertureAntennas], 'civilian-antenna-families': [170, CoverageShapes], 'sum-and-difference': [186, SumDifference],
+  'wire-antennas': [166, WireAntennas], 'aperture-antennas': [158, ApertureAntennas], 'civilian-antenna-families': [170, CoverageShapes], 'row-and-panel': [296, RowAndPanel], 'sum-and-difference': [186, SumDifference],
   'phased-arrays-scanning': [212, PhaseSteps], 'where-it-adds': [192, WhereItAdds], 'scan-budget': [178, ScanBudget],
   'equal-paths': [206, EqualPaths], 'reflector-shaping-and-radomes': [212, RoughSurface], 'radome-shift': [204, RadomeShift],
 };

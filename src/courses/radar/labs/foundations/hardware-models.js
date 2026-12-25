@@ -35,7 +35,7 @@ export const standingEnvelope = (gamma, z) => Math.sqrt(1 + gamma ** 2 + 2 * gam
 /** 20 dB coupler on a line that carries 1 W. Samples in milliwatts. The leak can add or subtract. */
 export function coupler(reflection, directivity) {
   const leak = 10 ** (-directivity / 20);
-  return { forward: 10, reverse: 10 * reflection ** 2, leak: 10 * leak ** 2, low: 10 * Math.max(0, reflection - leak) ** 2, high: 10 * (reflection + leak) ** 2 };
+  return { forward: 10, reverse: 10 * reflection ** 2, leak: 10 * leak ** 2, low: 10 * (reflection - leak) ** 2, high: 10 * (reflection + leak) ** 2 };
 }
 
 /** Noise of a cable, an amplifier and a mixer in terms of the antenna noise, which counts as 1. */

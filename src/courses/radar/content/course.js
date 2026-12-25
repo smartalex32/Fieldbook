@@ -822,8 +822,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'Full sensitivity resumes 10 µs after pulse start, so \\(R_{\\mathrm{min}}\\approx c(10\\,\\mathrm{\\mu s})/2=1.50\\,\\mathrm{km}\\).',
       },
       {
-        prompt: 'Why can backing off power-amplifier drive by 3 dB improve weak-target visibility near strong clutter reflectors even though transmit energy drops?',
-        answer: 'Operating linearly below compression preserves chirp amplitude/phase fidelity and suppresses AM/AM, AM/PM, and spectral regrowth—preventing elevated matched-filter sidelobes from strong clutter that would otherwise swamp nearby weak echoes.',
+        prompt: 'Why can running the power amplifier 3 dB below its maximum make a weak echo beside a strong one easier to see, even though less energy is sent?',
+        answer: 'Well below its maximum, the amplifier keeps the size and the phase of the pulse as they should be. There is less AM/AM and AM/PM distortion and less spectral regrowth. The false peaks beside a strong echo stay low, so they no longer cover weak echoes nearby.',
       },
     ],
     sources: [
@@ -843,7 +843,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       'A receiver has to handle faint and strong signals': 'faint-and-strong',
       'Shared clocks, timing bias, and phase calibration': 'clock-offset',
     },
-    labPrompt: 'Raise Cable loss before the amplifier from 2 to 4 dB and watch both noise bars that grow with it. Set it back to 2 dB. Then lower Amplifier gain to 10 dB. The mixer adds more noise, but the receiver can take stronger echoes.',
+    labPrompt: 'Raise Cable loss before the amplifier from 2 to 4 dB and watch every bar except the antenna grow. Set it back to 2 dB. Then lower Amplifier gain to 10 dB. The mixer adds more noise, but the receiver can take stronger echoes.',
     concepts: [
       {
         title: 'Thermal noise floor and linear Friis cascades',
@@ -860,7 +860,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         title: 'Shared clocks, timing bias, and phase calibration',
-        text: 'The transmitter, the local oscillator and the converter should all follow one master clock. If the receiver starts counting late by \\(\\Delta t\\), every range changes by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2}\\). An error of 10 ns gives 1.5 m, and 20 ns gives about 3 m.' +
+        text: 'The transmitter, the local oscillator and the converter should all follow one master clock. If every echo is recorded late by \\(\\Delta t\\), every range reads too long by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2}\\). An error of 10 ns gives 1.5 m, and 20 ns gives about 3 m.' +
           '\n\nThe same delay turns the phase of a wave of frequency \\(f_c\\) by \\(\\Delta \\phi = 2 \\pi f_{c} \\Delta t\\). Between the channels of an array this gives a wrong angle. If two oscillators drift apart, speed measurements suffer as well.' +
           '\n\nMeasure such errors with a known reference. Store each correction with the clock and the channel it belongs to, and with the place in the circuit where it was measured.',
       },
@@ -883,8 +883,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'The extra delay equals \\(10^{10}\\,\\mathrm{Hz}\\times5\\times10^{-12}\\,\\mathrm{s}=0.05\\) cycles, or 18.0°. A precision array can squint or raise sidelobes unless corrected.',
       },
       {
-        prompt: 'A marine radar shows excellent noise figure on weak offshore buoys yet distorts and misses large vessels passing within 500 m. Diagnose the likely receiver mechanism.',
-        answer: 'Close-range vessel echoes (or T/R recovery transients) exceed the receiver’s input 1 dB compression point or ADC full-scale ceiling—putting the chain in compression-limited overload rather than noise-limited operation. Sensitivity time control (STC), switched front-end attenuation, or higher-headroom stages are needed.',
+        prompt: 'A marine radar detects weak offshore buoys very well, but it distorts or misses large vessels within 500 m. What is the likely cause in the receiver?',
+        answer: 'The echoes from close range, or the moments after the change from sending to receiving, are too strong. They pass the 1 dB compression point at the receiver input or the largest number that the converter (ADC) can store. The receiver is limited by overload, not by noise. Sensitivity time control (STC), lower gain at the input for near echoes, or stages that accept stronger signals would help.',
       },
     ],
     sources: [
@@ -939,8 +939,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'Using the small-angle approximation, \\(12{,}000\\,\\mathrm{m}\\times(0.03/1.8)\\approx200\\,\\mathrm{m}\\).',
       },
       {
-        prompt: 'At the same range bin, a small kayak on antenna boresight returns −75 dBm while a container ship 18° off axis produces a mainbeam-equivalent return 50 dB stronger than the kayak through a −22 dB one-way sidelobe on a shared TX/RX antenna. Compare their received powers.',
-        answer: 'When TX and RX share the −22 dB one-way sidelobe, two-way sidelobe attenuation is −44 dB; a ship +50 dB stronger still arrives at \\(- 75 + (50 - 44) = - 69\\,\\mathrm{dBm}\\), beating the boresight kayak by +6 dB and creating a false boresight bearing unless sidelobe blanking or lower-sidelobe tapers are used.',
+        prompt: 'At the same range, a small kayak in the middle of the beam returns −75 dBm. A container ship 18° to the side would return an echo 50 dB stronger than the kayak if it were in the middle of the beam. The radar sees it through a side lobe that is 22 dB weaker each way. One antenna sends and receives. Compare the two received powers.',
+        answer: 'The side lobe weakens the ship\'s echo by 22 dB on the way out and by 22 dB on the way back, 44 dB in all. The ship still arrives at \\(- 75 + (50 - 44) = - 69\\,\\mathrm{dBm}\\). That is 6 dB above the kayak, and the display shows it in the direction of the kayak, which is wrong. Tapering the antenna to lower its side lobes would help. So would a second antenna that recognizes echoes from the side.',
       },
       {
         prompt: 'Why does tripling horizontal antenna width D at fixed wavelength improve angular resolution by ~3× without changing range resolution?',
@@ -1011,8 +1011,8 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
         answer: 'Halving both widths gives about four times as many positions, or 480 beams. Sequential coverage takes \\(480\\times15\\,\\mathrm{ms}=7.20\\,\\mathrm{s}\\).',
       },
       {
-        prompt: 'During anechoic chamber verification of a 16-element array commanded to +10.0°, the measured mainbeam peaks at +11.8° with normal sidelobes. Which calibration error explains this symptom?',
-        answer: 'A systematic linear phase slope (or uncompensated true-time-delay gradient) across the element index shifts the entire array factor in angle without severely distorting mainlobe shape, whereas random per-channel phase/gain errors primarily elevate sidelobes and shallow out nulls.',
+        prompt: 'A 16-element array is tested in a room whose walls absorb echoes. It is told to point at +10.0°, but the measured main beam peaks at +11.8°. The side lobes are normal. Which calibration error explains this?',
+        answer: 'An error in phase or delay that grows steadily along the row. It turns the whole pattern and hardly changes its shape. Random errors from element to element would mainly raise the side lobes and fill in the directions where the response should be zero.',
       },
     ],
     sources: [
