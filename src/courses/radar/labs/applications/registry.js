@@ -20,4 +20,12 @@ export const applicationLabs = {
     pipeline: ['Usual and slow updates', 'DeadlineLab'],
     'pipeline-testing-hmi': ['A track without measurements', 'PredictionLab'],
   }),
+  ...group(() => import('./EvidenceLabs.jsx'), {
+    evidence: ['How rare is a false alert?', 'RareEventLab'],
+    'uncertainty-discrepancy-hil': ['A model against the bench', 'BenchLab'],
+    'research-claims-reproduction': ['Read a claim of “15% better”', 'ClaimLab'],
+    'ablations-scientific-reporting': ['An average that changes its mind', 'SceneMixLab'],
+    'capstone-echo-chain': ['One launch, one known answer', 'EchoChainLab'],
+    'capstone-acceptance-review': ['Accept or hold', 'ReviewLab'],
+  }),
 };

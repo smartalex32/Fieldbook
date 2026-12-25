@@ -122,15 +122,24 @@ export const engineeringIntroductions = [
     id: 'what-evidence-can-a-model-give',
     title: 'What can a model tell us about a radar?',
     summary: 'A simulation supplies observations whose origin is known. A physical measurement supplies evidence about how closely the model resembles the world.',
+    intuition: 'A model railway can show whether two trains will meet at a junction. It cannot tell you that the real track floods in spring, unless somebody built that in. A radar simulation is useful in the same way, and silent in the same way.',
+    conceptFigures: {
+      'Making a known scene': 'model-known-scene',
+      'Checking the calculation and checking the description': 'model-two-checks',
+      'Why repeated trials help': 'model-shared-omission',
+    },
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['what-makes-the-instrument-a-system'],
     concepts: [
-      { title: 'Making a known scene', text: 'A model is a description that keeps some features of the world and leaves others out. An echo simulation takes choices such as a reflector’s distance and produces the signal those choices predict. The simulated distance is known because the author put it there. That makes it possible to trace a surprising output back through the calculations.' },
-      { title: 'Checking the calculation and checking the description', text: 'Verification of a model implementation asks whether the program carries out the stated rules. Validation asks how well those rules describe real behaviour for a particular use. A program can calculate exactly the delay its author specified and still disagree with a surveyed reflector if an important delay inside the real instrument was omitted.' },
-      { title: 'Why repeated trials help', text: 'A simulation can vary noise and repeat the same scene many times. Those repetitions show the spread of outcomes allowed by the model. Repeating a calculation with the same omitted delay will preserve that omission. A separate measurement can reveal a disagreement the simulated trials all share.' },
+      { title: 'Making a known scene', text: 'A model is a description that keeps some features of the world and leaves others out. An echo simulation starts from choices, such as how far away a reflector stands. It then produces the signal that those choices predict.\n\n' +
+                                         'The simulated distance is known because the author put it there. So when an output looks wrong, you can trace it back through the calculation.' },
+      { title: 'Checking the calculation and checking the description', text: 'Two different questions need two different checks.\n\n' +
+                                                                          'Verification asks whether the program carries out the stated rules. Validation asks how well those rules describe the real world, for a particular use.\n\n' +
+                                                                          'A program can compute exactly the delay its author specified and still disagree with a surveyed reflector. That happens if the real instrument has a delay that the author left out.' },
+      { title: 'Why repeated trials help', text: 'A simulation can vary the noise and repeat one scene many times. The repeats show how widely the results spread, as far as the model knows.\n\n' +
+                                             'They cannot show what the model leaves out. If a delay is missing, it is missing from every repeat. A separate measurement can reveal an error that all the simulated trials share.' },
     ],
     sources: [{ label: 'NIST IR 8298 · A Summary of Industrial Verification, Validation, and Uncertainty Quantification Procedures, sections 2–3', url: 'https://nvlpubs.nist.gov/nistpubs/ir/2020/NIST.IR.8298.pdf' }],
   },
@@ -138,15 +147,23 @@ export const engineeringIntroductions = [
     id: 'what-an-acceptance-review-decides',
     title: 'What does an acceptance review decide?',
     summary: 'A review connects an intended use, a specific requirement and the observations that bear on it.',
+    intuition: 'A driving test does not say that someone will never have an accident. It says that this person, on this day, met these conditions. An acceptance review of a radar makes the same kind of statement, with the same kind of limits.',
+    conceptFigures: {
+      'A claim with boundaries': 'review-claim-boundary',
+      'What makes a record reviewable': 'review-matched-records',
+      'What an open finding means': 'review-three-findings',
+    },
     intro: true,
     questions: [],
     minutes: 4,
-    illustration: false,
     prerequisites: ['what-makes-the-instrument-a-system', 'what-evidence-can-a-model-give'],
     concepts: [
-      { title: 'A claim with boundaries', text: 'Acceptance is a decision that a particular version of an instrument meets agreed conditions for a stated use. A claim about range agreement under clear conditions has a narrower scope than a claim about all weather and every display setting. Those boundaries tell a reviewer what evidence belongs in the decision.' },
-      { title: 'What makes a record reviewable', text: 'A measurement record can identify the scene, the time, the instrument settings and the quantity reported. A reference record says what an independent instrument or survey established about that same quantity. Keeping these records connected lets a second reader understand an agreement or trace a disagreement without depending on someone’s memory of the test.' },
-      { title: 'What an open finding means', text: 'If the reference measurement is missing, agreement with it remains unknown. If both readings exist and disagree beyond the allowed tolerance, there is evidence of a failed requirement. A review preserves that distinction so the next investigation starts with the question still open.' },
+      { title: 'A claim with boundaries', text: 'Acceptance is a decision. It says that a particular version of an instrument meets agreed conditions for a stated use.\n\n' +
+                                            '“The ranges agree in clear weather out to 10 km” is a narrower claim than “the radar works”. Its boundaries tell a reviewer which evidence belongs in the decision, and what the decision does not cover.' },
+      { title: 'What makes a record reviewable', text: 'A measurement record states the scene, the time, the settings of the instrument and the quantity it reported. A reference record states what an independent instrument or a survey found for that same quantity.\n\n' +
+                                                   'The two have to stay connected. Then a second reader can follow an agreement, or trace a disagreement, without relying on anybody’s memory of the test.' },
+      { title: 'What an open finding means', text: 'If both readings exist and differ by more than the agreed tolerance, there is evidence that the requirement was not met. If the reference reading is missing, nobody knows whether they agree.\n\n' +
+                                               'Those are different findings. A review keeps them apart. The first calls for a repair, and the second for a measurement.' },
     ],
     sources: [{ label: 'NASA · Systems Engineering Handbook, chapter 5, Product Realization', url: 'https://www.nasa.gov/reference/5-0-product-realization/' }],
   },

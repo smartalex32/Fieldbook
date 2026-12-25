@@ -5,15 +5,23 @@ import arraysCaptions from './content/diagrams/arrays-and-imaging.js';
 import arrays from './figures/arrays-and-imaging.jsx';
 import systemsCaptions from './content/diagrams/systems-engineering.js';
 import systems from './figures/systems-engineering.jsx';
+import evidenceCaptions from './content/diagrams/validation-and-evidence.js';
+import evidence from './figures/validation-and-evidence.jsx';
+import capstoneCaptions from './content/diagrams/radar-capstone.js';
+import capstone from './figures/radar-capstone.jsx';
 
 const diagrams = {
   ...arraysCaptions,
   ...systemsCaptions,
+  ...evidenceCaptions,
+  ...capstoneCaptions,
 };
 
 const drawings = {
   ...arrays,
   ...systems,
+  ...evidence,
+  ...capstone,
 };
 
 export default function Illustration({ lesson, figure = lesson.id }) {

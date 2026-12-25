@@ -7,12 +7,13 @@ import {
   rangeHistory, sarResponse, slantPosition, slantResolution, strongestSidelobe, toDb, twoWayPhase, virtualPositions,
 } from '../src/courses/radar/labs/applications/array-models.js';
 import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
+import { alertEvidence, claimReadings, mapPeak, modelAgainstBench, pooled, reviewChecks, wilson } from '../src/courses/radar/labs/applications/evidence-models.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const root = new URL('../src/courses/radar/', import.meta.url);
 const captionFolder = new URL('content/diagrams/', root);
 const units = curriculum.flatMap(group => group.units);
-const mine = ['arrays-and-imaging', 'systems-engineering'];
+const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone'];
 
 for (const id of mine) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
@@ -126,4 +127,46 @@ test('Tail latency and a stale track behave as described', () => {
   assert.ok(turnError(8, 6, 20) < predictionRadius(6));
   assert.ok(turnError(8, 12, 90) > predictionRadius(12));
   assert.equal(turnError(8, 6, 0), 0);
+});
+
+test('Evidence limits distinguish shown, open and failed', () => {
+  near(alertEvidence(2e6, 1e-6).upper * 1e6, 1.5, 0.01);
+  assert.equal(alertEvidence(2e6, 1e-6).verdict, 'open');
+  assert.equal(alertEvidence(4e6, 1e-6).verdict, 'shown');
+  assert.equal(alertEvidence(4e6, 1e-7).verdict, 'open');
+  assert.equal(alertEvidence(1e8, 1e-7).verdict, 'failed');
+  const all = alertEvidence(1e8, 1e-7);
+  assert.ok(all.lower < all.estimate && all.estimate < all.upper);
+
+  const [few, many] = [5, 200].map(runs => modelAgainstBench({ runs, delayNs: 60, included: false }));
+  assert.ok(many.spread < few.spread);
+  near(many.gap, 9, 0.6);
+  near(modelAgainstBench({ runs: 200, delayNs: 60, included: true }).gap, 0, 0.6);
+});
+
+test('Claims, scene mixes and the capstone reproduce the numbers in the lessons', () => {
+  const claim = claimReadings(70);
+  assert.equal(claim.points, 85);
+  near(claim.relative, 80.5);
+  near(pooled('new', 20), 87.4);
+  near(pooled('old', 20), 86.6);
+  assert.ok(pooled('new', 40) < pooled('old', 40));
+
+  const fast = mapPeak({ rangeKm: 12, speed: 20, pulses: 64, lateSamples: 4 });
+  assert.equal(fast.limit, 15);
+  assert.equal(fast.cell, 0.46875);
+  near(fast.apparent, -10, fast.cell / 2);
+  assert.equal(fast.bin, 1604);
+  near(fast.rangeKm, 12.03);
+  near(mapPeak({ rangeKm: 12, speed: 10, pulses: 64, lateSamples: 0 }).apparent, 10, 0.25);
+  for (let speed = -30; speed <= 30; speed += 1) for (const pulses of [32, 64, 128]) {
+    const { apparent, limit } = mapPeak({ rangeKm: 12, speed, pulses, lateSamples: 0 });
+    assert.ok(apparent >= -limit && apparent < limit, `${speed} m/s with ${pulses} pulses`);
+  }
+
+  const failed = values => reviewChecks({ coverage: 95, ageMs: 92, trials: 800, ...values }).filter(check => check.verdict !== 'pass').map(check => [check.name, check.verdict]);
+  assert.deepEqual(failed({}), []);
+  assert.deepEqual(failed({ coverage: 92 }), [['Coverage', 'fail']]);
+  assert.deepEqual(failed({ trials: 100 }), [['Detection', 'open']]);
+  assert.ok(wilson(0.93, 100)[1] > 0.9);
 });

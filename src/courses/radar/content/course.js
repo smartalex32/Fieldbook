@@ -1752,22 +1752,33 @@ const advanced = [
     id: 'echo-synthesis-monte-carlo',
     title: 'Coherent echo synthesis & rare-event Monte Carlo',
     summary: 'Simulate echoes from several reflectors and keep the simulated answer separate from the detector. Decide what repeated trials can establish about rare false alerts.',
+    intuition: 'Roll a die 20 times and see no six. Is the die broken, or were you unlucky? Seeing nothing is weak evidence until you have looked often enough. For an event that should happen once in a million, “often enough” is a very large number.',
+    conceptFigures: {
+      'Coherent baseband echo synthesis': 'synthesis-two-echoes',
+      'Keep the simulator’s answer separate from the detector': 'synthesis-answer-key',
+      'Rare-event sample sizes and conditional reporting': ['synthesis-rule-of-three', 'synthesis-pooled-rate'],
+    },
+    labPrompt: 'The requirement allows one false alert in a million cells. After 2 million cells none has been seen, but the upper limit is still 1.5 in a million, so the requirement is not yet shown. Continue to 4 million. Then choose 1 in 10 million and run to the end. Decide whether more trials would help.',
     lab: 'evidence',
     concepts: [
       {
         title: 'Coherent baseband echo synthesis',
-        text: 'A physically grounded radar digital twin sums complex delayed and phase-shifted returns before adding receiver noise: \\(s_{\\mathrm{rx}} (t) = \\sum a_{i} s_{\\mathrm{tx}} (t - \\frac{2 R_{i} (t)}{c}) \\exp (\\frac{- j 4 \\pi R_{i} (t)}{\\lambda}) + n (t)\\). Retaining the carrier phase factor \\(-4\\pi R_i/\\lambda\\) captures Doppler evolution, array steering, and coherent multi-scatterer cross-terms that power-only addition destroys.' +
-          "\n\nTo construct a simple synthetic echo, start with the transmitted waveform and apply separate delayed, phase-rotated, and amplitude-scaled copies. Sum the complex signals before adding receiver noise. These operations matter independently because an echo can line up in delay and still cancel another due to relative phase.",
+        text: 'A simulated echo starts from the transmitted pulse \\(s_{\\mathrm{tx}}(t)\\). For each reflector \\(i\\) at range \\(R_i\\), the program makes a copy that is delayed by \\(2R_i/c\\), scaled by a strength \\(a_i\\) and turned by the phase \\(-4\\pi R_i/\\lambda\\). It adds all the copies and then the receiver noise \\(n(t)\\):\n\n' +
+          '\\[s_{\\mathrm{rx}}(t) = \\sum_i a_i\\, s_{\\mathrm{tx}}\\!\\left(t - \\frac{2R_i}{c}\\right) e^{-j4\\pi R_i/\\lambda} + n(t)\\]\n\n' +
+          'The factor \\(e^{-j\\ldots}\\) is the standard way to write a turn in phase. Keeping the phase through the whole calculation is what makes the simulation coherent.\n\n' +
+          'It matters because two echoes that arrive together may add or cancel, depending on their phases. Adding only their powers would hide that. The change of phase from pulse to pulse is also what carries the Doppler information.',
       },
       {
         title: 'Keep the simulator’s answer separate from the detector',
-        text: 'Synthetic experiments generate ground-truth trajectories, RCS states, and object IDs alongside noisy simulated sensor measurements. Send the simulator’s known answers to the scoring program after the run. Give the detector and tracker only the simulated readings they would have received from an instrument. Check each part against known results (zero targets → noise-only floor; +Δτ → +cΔτ/2 range; 2R → −12.04 dB echo power).' +
-          "\n\nSimulation truth is the scripted answer. Export it to an evaluator only after the detector or tracker has produced results. Giving the algorithm ground-truth association or a perfectly known noise floor can artificially improve the result. Define the evaluator boundary before running comparisons.",
+        text: 'The simulator knows where everything is. That knowledge is called the truth, and it is the answer key. Give the detector and tracker only the readings that a real instrument would have delivered. Send the truth directly to the program that does the scoring, and use it only after the run.\n\n' +
+          'Small leaks can flatter the result. A detector that is told the exact noise level, or a tracker that is told which echo belongs to which ship, has been given part of the answer.\n\n' +
+          'Check each part against cases with a known result. With no reflectors, only noise should remain. A longer delay \\(\\Delta\\tau\\) must move the range by \\(c\\,\\Delta\\tau/2\\). Doubling the range of a small reflector must weaken its echo by 12 dB.',
       },
       {
         title: 'Rare-event sample sizes and conditional reporting',
-        text: 'Fixed seeds lock down deterministic regression tests, whereas performance estimation requires independent seeds across diverse scene geometries. By the one-sided 95% rule of three (\\(p_{\\mathrm{95}} \\approx \\frac{3}{n}\\) for zero observed events), certifying \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by direct counting takes \\(\\ge 3 \\times 10 ^{6}\\) independent \\(H _{0}\\) trials, and target \\(P_{D}\\) must be broken out by low-RCS/high-clutter corners rather than hidden in one easy average.' +
-          "\n\nRare-event estimates depend on enough independent opportunities in the conditions where the event can happen. Report how many trials you observed and uncertainty at the measured rate. A single mixture rate may hide poor behavior under sea clutter or intermittent interference, so show conditional results where consequential.",
+        text: 'A Monte Carlo study repeats a simulation with fresh random numbers and counts what happens. A seed is the starting number of the random generator. A fixed seed repeats exactly the same run, which is good for finding faults. To estimate how often something happens, use many independent runs.\n\n' +
+          'Rare events need very many. If nothing went wrong in \\(n\\) independent trials, the true rate could still be as high as about \\(3/n\\). This is the rule of three, and it holds with 95% confidence. To show directly that false alarms happen in at most one cell in a million, you need about three million noise-only cells without a single one.\n\n' +
+          'An average can hide the case that matters. If most trials are easy, the overall rate looks good even when small boats near rough water are missed. Report the hard conditions separately.',
       },
     ],
     questions: [
@@ -1802,22 +1813,34 @@ const advanced = [
     prerequisites: ['echo-synthesis-monte-carlo', 'radar-bench-measurement'],
     title: 'Sensitivity, model discrepancy & HIL validation',
     summary: 'Distinguish variation between runs, uncertain inputs, and limits of the model itself. Use that distinction to decide what to measure and test.',
+    intuition: 'You weigh a parcel ten times and the readings differ a little. Ten more readings steady the average. But if the scale starts at 200 g instead of zero, a thousand readings will not tell you. Only a known weight will.',
+    conceptFigures: {
+      'Separate three sources of uncertainty': 'uncertainty-three-kinds',
+      'Sensitivity elasticities and measurement investment': 'uncertainty-what-matters',
+      'Layered credibility: replay, bench cables, and HIL': 'uncertainty-test-layers',
+    },
+    labPrompt: 'The model puts the reflector near 300 m and the bench measures about 309 m. Raise Runs from 5 to 200. Both averages become steadier, but the 9 m between them stays. Then switch on Add the delay to the model. What closed the gap, more runs or better knowledge?',
     lab: 'uncertainty-discrepancy-hil',
     concepts: [
       {
         title: 'Separate three sources of uncertainty',
-        text: 'Aleatory uncertainty comes from variation between runs, such as thermal noise. Epistemic uncertainty comes from quantities we do not know well, such as the actual rain rate or calibration offset. Structural discrepancy comes from processes the model leaves out, such as ducting or amplifier saturation. More random trials give a better estimate of the model’s random outcomes. They leave uncertain inputs and missing physics unresolved.' +
-          "\n\nSome variability persists even with a perfect description, such as noise on repeated trials. Some comes from poorly known inputs, such as an uncertain receiver noise figure. A model can also omit a mechanism entirely, such as strong multi-path. More random draws cannot repair an omitted mechanism.",
+        text: 'Three things can make a prediction miss, and each needs a different remedy.\n\n' +
+          'Some results vary from run to run, as thermal noise does. This is called aleatory uncertainty. More trials describe it better.\n\n' +
+          'Some inputs are fixed but poorly known, such as the actual rain rate or the offset of a calibration. This is epistemic uncertainty. A better measurement of the input reduces it.\n\n' +
+          'And some processes are missing from the model altogether, such as an amplifier that overloads. This is structural discrepancy. More random trials cannot repair a missing process. Somebody has to notice it by comparing the model with the world.',
       },
       {
         title: 'Sensitivity elasticities and measurement investment',
-        text: 'In free-space thermal-limited models, \\(\\frac{\\partial\\ln R_{\\max}}{\\partial\\ln\\sigma} = \\frac14\\) means an 81-fold RCS change shifts ideal range by 3×, whereas a +40% RCS tweak shifts range by only \\(1.4 ^{\\frac{1}{4}} - 1 \\approx + 8.8 \\%\\). Tornado sensitivity sweeps cross-multiply parameter uncertainty with output leverage to target expensive field calibration where it reduces total risk most.' +
-          "\n\nCompare the percentage change in a result with a small percentage change in an input to estimate local elasticity. A high sensitivity combined with an uncertain input points to a useful measurement. Check a wider range if the change crosses a threshold or the model response is nonlinear.",
+        text: 'Which input deserves a careful measurement? Change each input a little and watch how much the result moves. The ratio of the two percentage changes is called the elasticity.\n\n' +
+          'For a radar limited only by thermal noise, the greatest range \\(R_{\\max}\\) depends on the fourth root of the radar cross section \\(\\sigma\\), so its elasticity is one quarter. A cross section 40% larger gives only about 8.8% more range. An 81-fold increase gives three times the range.\n\n' +
+          'The best candidate for measurement is an input that is both uncertain and influential. Test a wide spread too, because a small change can matter greatly near a limit such as the horizon.',
       },
       {
         title: 'Layered credibility: replay, bench cables, and HIL',
-        text: 'Verification confirms code matches equations; validation confirms models match reality within a stated domain. Recorded field I/Q replay exposes real clutter anomalies, calibrated bench delay lines isolate fixed timing/gain offsets, and shielded hardware-in-the-loop (HIL) injection tests real RF saturation, clocks, and bus deadlines before open-air trials.' +
-          "\n\nReplay tests software against recordings. A cable bench exercises physical timing and level handling in a controlled path. Hardware-in-the-loop lets conditions evolve while real interfaces operate. Field data are still needed to judge scene fidelity and installation effects that the controlled layers abstract away.",
+        text: 'Different test setups contain different pieces of reality.\n\n' +
+          'A replay runs recorded I/Q samples through the software. The clutter is real, but the recording cannot react to new hardware. A bench test sends a known signal through a cable or delay line into the real receiver. It isolates errors of timing and level.\n\n' +
+          'In a hardware-in-the-loop (HIL) test, a simulator feeds the real equipment and changes the scene as time goes on. That exercises real clocks, real overload and real deadlines, inside a shielded setup.\n\n' +
+          'Only outdoor tests add the real site, the real antenna position and the weather. Name the conditions in which each result was obtained. The result holds for those.',
       },
     ],
     questions: [
@@ -1852,22 +1875,32 @@ const advanced = [
     prerequisites: ['uncertainty-discrepancy-hil'],
     title: 'Radar research claims & numerical reproduction',
     summary: 'Turn a paper’s claim into a test you can run. Identify which parts come from equations, simulations or real measurements, and reproduce a known comparison first.',
+    intuition: '“Now 15% better!” says the label. Better than what, measured how, and 15% of what? The same three questions work for a washing powder and for a scientific paper.',
+    conceptFigures: {
+      'Auditing a research claim ledger': 'claims-two-readings',
+      'Theoretical, simulated, and experimental tiers': 'claims-three-kinds',
+      'Baseline-first numerical reproduction': 'claims-baseline-first',
+    },
+    labPrompt: 'A paper claims 15% better detection with false alarms at one in 100,000. With a baseline of 70%, that could mean 85% or 80.5%. Set the baseline to 30% and see the two readings move apart. Then look at the test: 25,000 noise cells should give only 0.25 false alarms. Raise the number until the claim could be checked.',
     lab: 'research-claims-reproduction',
     concepts: [
       {
         title: 'Auditing a research claim ledger',
-        text: 'Before trusting a headline ROC or tracking plot, record its claim ledger: exact baseline comparator, \\(P_D,\\ P_{\\mathrm{FA}}\\) operating point, pre- versus post-integration SNR convention, target fluctuation and clutter laws, train/test split isolation, confidence intervals, and compute cost. Always separate absolute percentage-point change (0.50 → 0.58 is +8 pp) from relative percent change (+16%).' +
-          "\n\nFor each numerical claim collect the metric, comparator, units, dataset or scene, sample count, and conditions of evaluation. This helps an engineer distinguish a gain in one simulated case from a performance guarantee. Ask what result would falsify the proposed explanation.",
+        text: 'Before you rely on a headline result, write down what it rests on. Which quantity was measured, and in which units? Compared with which baseline? On which scenes, with how many trials, and at which false alarm probability \\(P_{\\mathrm{FA}}\\)? How large is the uncertainty?\n\n' +
+          'Percentages need special care. If the probability of detection \\(P_D\\) rises from 0.50 to 0.58, it has gained 8 percentage points, which is a relative gain of 16%. Both figures are correct, and they sound very different.\n\n' +
+          'Then ask what result would show that the authors’ explanation is wrong. If nothing could, the claim has not really been tested.',
       },
       {
         title: 'Theoretical, simulated, and experimental tiers',
-        text: 'Closed-form derivations prove behavior under exact mathematical axioms (such as iid AWGN), Monte Carlo runs test synthetic clutter models, and calibrated field campaigns with independent truth test one real instrument and site. Promoting a synthetic curve into an "operational guarantee" is a category error.' +
-          "\n\nA derivation demonstrates what follows under its assumptions. A simulation shows how the implemented model behaves. An experiment adds measurements from a real system and its limitations. Label the evidence type beside the result so a reader understands which questions remain open.",
+        text: 'Three kinds of work support three kinds of statement.\n\n' +
+          'A derivation shows what follows if its assumptions hold, for example that the noise in different samples is independent. A simulation shows how a model behaves with the clutter and noise that somebody programmed. An experiment shows what one real instrument did, at one site, on certain days.\n\n' +
+          'Each is valuable, and none can stand in for another. A curve from a simulation is not a guarantee for service at sea. Write the kind of evidence beside the result, so that a reader can see which questions are still open.',
       },
       {
         title: 'Baseline-first numerical reproduction',
-        text: 'Credible replication starts by coding a simple independent baseline (e.g., textbook matched filter + CA-CFAR) and verifying agreement with analytical curves on fixed seeds—exposing hidden differences in FFT scaling, window ENBW, guard-cell width, or under-sampled tail counts before evaluating the novel method.' +
-          "\n\nReproduce the reference case before modifying the method. Check baseline waveform, noise convention, axis order, and normalization. An unexplained baseline disagreement can dominate the apparent advantage. Store the reproduction parameters and figures so a colleague can repeat the comparison.",
+        text: 'To check a new method, first reproduce the old one. Program a simple, well-known baseline, such as a matched filter followed by a cell-averaging detector, and compare it with the textbook curve.\n\n' +
+          'Small choices cause real differences. One author smooths the pulses with a window before the Fourier transform and another does not. They may count noise differently, or use different numbers of cells around the one under test.\n\n' +
+          'If the baseline disagrees and you cannot say why, that error may be larger than the improvement you want to judge. Save the settings, the seed and the figures, so that a colleague can repeat the comparison.',
       },
     ],
     questions: [
@@ -1898,22 +1931,32 @@ const advanced = [
     prerequisites: ['research-claims-reproduction'],
     title: 'Ablation studies, confidence & honest reporting',
     summary: 'Change one part of a method and compare both versions on the same scenes. Check whether the test set gives away answers and report what the comparison can support.',
+    intuition: 'If you change the flour, the oven and the baking time at once and the bread improves, you do not know what helped. Change one thing, bake two loaves from the same dough, and you will. Comparing radar methods calls for the same patience.',
+    conceptFigures: {
+      'Paired scenes and single-component ablations': ['ablation-paired-scenes', 'ablation-one-change'],
+      'Spotting publication failure modes': 'ablation-empty-guess',
+      'Traceable figure captions and professional ethics': 'ablation-honest-caption',
+    },
+    labPrompt: 'With 20% hard scenes the new method wins on average, 87.4% to 86.6%. Look at the bars: on hard scenes it finds far less than the old one. Raise the share of hard scenes to 40%. The winner changes, although neither method did.',
     lab: 'ablations-scientific-reporting',
     concepts: [
       {
         title: 'Paired scenes and single-component ablations',
-        text: 'Evaluating baseline and candidate algorithms on identical seeded scenes eliminates scene-to-scene difficulty variance so paired differences isolate algorithmic impact. Ablation studies remove or swap exactly one module at a time—window function, CFAR estimator, or tracker gate—while holding data splits, thresholds, and compute/latency measurements fixed.' +
-          "\n\nUse the same scenes and random draws for a baseline and an option when estimating their difference. Change one component or document a planned factorial comparison if effects interact. Report the spread of paired differences so a large improvement in one scene does not conceal weak or negative effects elsewhere.",
+        text: 'Some scenes are easier than others. If two methods run on different scenes, their difference mixes the method with the luck of the draw. So run both on the same scenes with the same random numbers, and look at the difference scene by scene. These are paired scenes.\n\n' +
+          'An ablation study changes one part at a time: only the filter, only the detector, only the tracker. Everything else stays fixed. If parts are likely to affect each other, plan a comparison that also tests them together.\n\n' +
+          'Report the spread of the differences and not only their average. One large gain can hide several small losses.',
       },
       {
         title: 'Spotting publication failure modes',
-        text: 'Common radar evaluation pitfalls include train/test leakage (sharing flights, routes, or days across splits), Gaussian thermal stand-ins for spiky urban or sea scenes, cherry-picked scans, and quoting "99% overall accuracy" on 99%-negative range–Doppler grids where predicting empty space everywhere hides zero target detections.' +
-          "\n\nWatch for metrics selected after seeing data, omitted failed trials, or a baseline tuned less carefully than the proposed method. Each can exaggerate a claimed gain. Ask for the denominator, scenario list, and independent evaluation conditions before using the result in a design trade.",
+        text: 'Some mistakes appear again and again in published comparisons.\n\n' +
+          'Data can leak: recordings from the same day or the same route appear both in the set used for tuning and in the set used for testing. A test can be too kind, with smooth noise in place of the spiky echoes of a real city or sea. Scenes can be picked after the results are known, failed runs can be left out, and a baseline can be tuned with less care than the new method.\n\n' +
+          'Accuracy can mislead by itself. If 99.8% of the cells in a scene are empty, a program that always answers “empty” is right 99.8% of the time and finds nothing. Ask how many real objects there were, and how many were found.',
       },
       {
         title: 'Traceable figure captions and professional ethics',
-        text: 'Every engineering plot caption declares metric, units, dataset/scene provenance, independent sample count n, confidence-interval method, baseline, and model assumptions. Separate direct measurements from inferred hypotheses, anonymize sensitive civil field logs, and state plainly when evidence is insufficient.' +
-          "\n\nA figure caption should identify units, axes, conditions, data version, and the relevant sample count or uncertainty. Mark simulated and measured curves clearly. Ethics includes avoiding presentation choices that make results look more general than the underlying evidence, even when the plotted values themselves are correct.",
+        text: 'A reader should be able to judge a figure from its caption. State the quantity and its units, the scenes, whether the data was simulated or measured, the number of independent trials, the baseline and how the uncertainty was worked out.\n\n' +
+          'A figure can mislead even when every plotted value is correct. A cut axis, a missing baseline or a single chosen scene can make a result look more general than it is.\n\n' +
+          'Keep what was measured apart from what you conclude. Remove personal details from recordings of real traffic. If the evidence is not enough, say so.',
       },
     ],
     questions: [
@@ -1959,23 +2002,33 @@ const advanced = [
     id: 'capstone-echo-chain',
     title: 'Capstone scenario, echo engine & range–Doppler chain',
     summary: 'Set pass conditions for a synthetic civil scene before running it. Check distance and motion estimates in a noise-free case before trying difficult cases.',
-    lab: 'range-doppler',
-    labPrompt: 'Use the synthetic map to predict the sign of a change in radial velocity and the effect of changing the pulse count. This map is an independent teaching model for the capstone checks.',
+    intuition: 'Before trusting a new kitchen scale, you put a one-kilogram weight on it. You know the answer beforehand, so any difference belongs to the scale. In this lesson the echo of a launch at a known range and speed is that weight.',
+    conceptFigures: {
+      'Pre-declared scenario contracts prevent overfitting': 'capstone-frozen-plan',
+      'Deterministic verification of the range–Doppler chain': 'capstone-late-samples',
+      'Deliberate stress cases and replay archiving': 'capstone-speed-wrap',
+    },
+    lab: 'capstone-echo-chain',
+    labPrompt: 'A launch stands at 12 km and approaches at 20 m/s. The radar can only tell speeds between −15 and +15 m/s, so it reports about −10. Set the speed to 10 m/s and the report is right to within one cell. Halve the number of pulses and watch the speed cells double in size. Then set Samples late to 4 and find the 30 m range error.',
     concepts: [
       {
         title: 'Pre-declared scenario contracts prevent overfitting',
-        text: 'An end-to-end radar prototype starts by freezing its scenario contract before algorithm tuning: coverage sector, moving target trajectories and RCS fluctuation models, nonhomogeneous coastline/weather clutter regions, compute/latency budgets, and numerical pass/fail gates—clearly marking simulated assumptions versus unvalidated hardware realities.' +
-          "\n\nDefine the expected scenario variants and metrics before tuning. Keep one collection for implementation and leave another unvisited until acceptance. A contract should specify range, tracks, environmental disturbances, output units, and the time reference shared across the simulation and processing code.",
+        text: 'This capstone builds a complete radar in software for a made-up stretch of coast. The first step is to write down what counts as success, before anything is tuned.\n\n' +
+          'This scenario contract lists the area covered, the boats and how they move, the weather and the shoreline behind them, the time allowed for processing and the pass mark for each test. It also says which parts are simulated and have never met real hardware.\n\n' +
+          'Keep two sets of scenes. Use one to build and tune. Lock the other away until the final test. A method that has been adjusted to the test scenes themselves may work on nothing else, which is called overfitting.',
       },
       {
         title: 'Deterministic verification of the range–Doppler chain',
-        text: 'Before injecting random noise, unit fixtures verify every link from delayed complex I/Q to matched-filter range bins and slow-time Doppler bins: \\(\\Delta R = \\frac{c}{2 B}\\), \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\), \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\), \\(v_{N} = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\), and \\(\\Delta v = \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N}\\). Comparing quantized bin slant range against injected truth immediately exposes group-delay or off-by-one indexing bugs.' +
-          "\n\nVerify each axis with an isolated reflector of known range and speed. Follow its peak through delay, sample index, filtered response and Doppler bin before adding clutter. Exact cases make off-by-one errors, sign flips, and hidden normalization choices visible.",
+        text: 'Start without noise, with one reflector whose range and speed you chose. Work out by hand where its peak must appear, and then look.\n\n' +
+          'Range comes first. A pulse of bandwidth \\(B\\) separates ranges that differ by \\(\\Delta R = c/(2B)\\). Pulses sent at the repetition frequency \\(\\mathrm{PRF}\\) allow ranges up to \\(R_u = c/(2\\,\\mathrm{PRF})\\) before an echo overlaps the next pulse.\n\n' +
+          'Speed comes from a group of \\(N\\) pulses, which takes \\(T_{\\mathrm{CPI}} = N/\\mathrm{PRF}\\) to collect. With wavelength \\(\\lambda\\), speeds are clear up to \\(v_N = \\lambda\\,\\mathrm{PRF}/4\\) in either direction. The speed cells are \\(\\Delta v = \\lambda\\,\\mathrm{PRF}/(2N)\\) wide.\n\n' +
+          'A peak in the wrong cell points to a specific fault. One cell off suggests counting from one instead of zero. Several cells off suggest a filter delay that nobody took away. A speed with the wrong sign suggests a swapped convention.',
       },
       {
         title: 'Deliberate stress cases and replay archiving',
-        text: 'Credible capstones test intentionally hard cases: targets exceeding unambiguous radial speed \\(v_{N}\\) (verifying predictable Doppler wrapping rather than silent corruption), weak craft beside bright harbor structures, and slow targets near zero-Doppler MTI notches—archiving config hashes, seeds, raw I/Q, and range–Doppler maps for deterministic replay.' +
-          "\n\nDeliberately exercise weak adjacent returns, an ambiguous range, a dropout, and an overloaded receiver model. Store seeds, configuration, and reason codes with replays. A failure case is valuable when a colleague can rerun it and see which behavior changed after a fix.",
+        text: 'Then test the cases that ought to be difficult. Include a boat faster than the largest unambiguous speed \\(v_N\\), a weak echo beside a bright harbour wall, a very slow boat near the notch that removes still clutter, a missing pulse and an overloaded receiver.\n\n' +
+          'Some of these will give wrong values, and that is acceptable if the error is predictable and marked. A speed that wraps to a known wrong value can be recognised. One that is silently altered cannot.\n\n' +
+          'Keep the settings, the seed, the raw samples and the reason for each failure. A failed case is worth a great deal when a colleague can run it again and see whether a repair worked.',
       },
     ],
     questions: [
@@ -2022,22 +2075,32 @@ const advanced = [
     prerequisites: ['capstone-echo-chain', 'uncertainty-discrepancy-hil'],
     title: 'Capstone detection, tracking & design review',
     summary: 'Check the detector, tracker and display together. Explain which tests passed, which findings need more evidence and which risks still apply.',
+    intuition: 'A car with perfect brakes, lights and steering but one bald tyre does not pass its inspection on average. Every essential item has to pass. And if the inspector could not check the brakes, the answer is not “probably fine”.',
+    conceptFigures: {
+      'End-to-end detector, tracker, and HMI integration': 'acceptance-time-stamp',
+      'Pass only when each required check passes': 'acceptance-six-gates',
+      'Critical design review and explicit validity limits': 'acceptance-known-limits',
+    },
+    labPrompt: 'Five checks pass, but coverage is 92% where 95% is needed, so the decision is Hold. Raise the coverage to 95% and the review can accept. Now cut the detection trials to 100. The measured rate is still 93%, but its lower limit falls below 90%. That check is open, which is different from failed.',
     lab: 'capstone-acceptance-review',
     concepts: [
       {
         title: 'End-to-end detector, tracker, and HMI integration',
-        text: 'Capstone evaluation benchmarks fixed known-noise thresholds against local CFAR variants across coastline clutter edges, feeds timestamped detections with realistic covariances into gated multi-target Kalman trackers tested through path crossings and missed scans, and verifies that UI displays preserve measurement timestamps and show coasting/stale uncertainty visibly.' +
-          "\n\nFirst demonstrate the detector, track updates, and display separately. Then pass recorded timestamps and uncertainty through the full system and compare with independent scenario truth. A good component score cannot establish that the information survives integration with the same meaning.",
+        text: 'First show that the detector, the tracker and the display each work alone. Compare the detector with a simple fixed threshold, above all along the coastline. Test the tracker with boats that cross and with scans that go missing.\n\n' +
+          'Then run the whole chain and compare it with the known scene. Good marks for each part do not prove that the meaning survives between them. If the display puts the current time on an old position, every part before it may be correct and the operator is still misled.\n\n' +
+          'Follow one measurement from end to end. Its time stamp and its uncertainty must arrive unchanged.',
       },
       {
         title: 'Pass only when each required check passes',
-        text: 'Engineering acceptance evaluates every pre-declared requirement—\\(P_{D}\\) lower confidence bound, \\(P_{\\mathrm{FA}}\\) upper confidence bound, position/velocity RMSE, ID-switch rate, p99 display age, and valid sector coverage—on consistent denominators. If five gates pass and one hard gate fails (or lacks sufficient trials), overall acceptance is HOLD pending corrective work and full re-test.' +
-          "\n\nUse conjunction for mandatory checks: all essential conditions must pass. Report HOLD if a check has missing evidence or a failed threshold, and say which condition blocks acceptance. This helps the team assign work without conflating uncertain status with measured failure.",
+        text: 'Each requirement has its own pass mark, written down in advance: the probability of detection \\(P_D\\), the probability of false alarm \\(P_{\\mathrm{FA}}\\), the errors in position and speed, the age of the display and the coverage.\n\n' +
+          'These marks are not averaged. Every essential check must pass. If one fails, the decision is Hold.\n\n' +
+          'For rates, compare the pass mark with the limit of the confidence interval as well as with the measured value. A rate of 93% from a hundred trials could easily come from a radar that manages only 88%. Such a check has not failed. It is open, and it needs more trials. A review says which of the two applies, so that the team knows whether to repair or to measure.',
       },
       {
         title: 'Critical design review and explicit validity limits',
-        text: 'A professional design review is not a victory slideshow; it invites peers to falsify assumptions, audit negative test cases, and track residual risks with named owners. An unclassified software prototype demonstrates end-to-end quantitative fluency while stating plainly that RF hardware compression, chamber calibration, multipath, and field safety accreditation remain open.' +
-          "\n\nA credible review lists where validation applies and what would invalidate the result. Report coverage, interference conditions, motion assumptions, sample count, and residual uncertainty. Separate observed performance from unsupported extrapolation when recommending a next development step.",
+        text: 'A design review invites colleagues to find what is wrong. It is not a presentation of successes. Show the failed tests too, and give each remaining risk an owner.\n\n' +
+          'State where the results hold: which coverage, which weather, which kinds of motion, how many trials. Then state what lies outside. This prototype exists only in software. Overload in a real amplifier, reflections at a real site and the approval of a safety authority all remain open.\n\n' +
+          'A recommendation should follow from what was observed. If it reaches beyond that, say so and name the test that would close the gap.',
       },
     ],
     questions: [
