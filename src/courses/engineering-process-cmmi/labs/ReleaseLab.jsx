@@ -18,7 +18,7 @@ export default function ReleaseLab() {
     caption="r42, r43 and r44 are three saved versions in order. Under Tarn’s rule both records must name the version in the package. Even a small later edit makes a new version. The records are invented.">
     <PlotStage formula="Which version does each record name?" status={ready ? 'all agree' : 'mismatch'} tone={ready ? 'primary' : 'warning'}>
       <Drawing height={226} maxWidth={560} label={`The review names r${review}, the check names r${check} and the package holds r${released}.`}>{width => {
-        const gap = Math.min(150, width * 0.29);
+        const gap = Math.min(150, width * 0.28);
         const left = width * 0.6 - gap;
         const x = revision => left + (revision - 42) * gap;
         const row = (y, name, revision, fits, below) => { const color = below ? tone.work : fits ? tone.proof : tone.fault; return <g><Mark x={8} y={y + 5} anchor="start" weight={700} color={color}>{name}</Mark><path d={below ? `M${x(revision)} ${y - 14}V146` : `M${x(revision) + (name === 'review' ? -5 : 5)} ${y + 12}V102`} stroke={color} strokeWidth="2.8" strokeDasharray={fits || below ? undefined : '5 4'} />{below ? <><rect x={x(revision) - 24} y={y - 14} width="48" height="30" rx="4" fill={color} fillOpacity=".24" stroke={color} strokeWidth="2.2" /><path d={`M${x(revision) - 24} ${y - 4}H${x(revision) + 24}`} stroke={color} strokeWidth="1.6" /></> : <Status x={x(revision) + (name === 'review' ? -5 : 5)} y={y} is={fits ? 'yes' : 'no'} r={11} />}</g>; };

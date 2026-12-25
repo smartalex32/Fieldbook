@@ -104,7 +104,7 @@ function WhatRemains() {
     <path d={`M${x(18)} 92H${x(24)}`} stroke={c.axis} strokeWidth="2" />{[18, 20, 22, 24].map(hour => <Note key={hour} x={x(hour)} y={112} mono>{(hour === 24 ? '00' : hour) + ':00'}</Note>)}
     <rect x={x(18)} y="66" width={x(20) - x(18)} height="24" fill={tone.proof} fillOpacity=".25" stroke={tone.proof} strokeWidth="1.6" /><Mark x={x(19)} y={83} halo="none">staff here</Mark><Person x={x(20) + 24} y={76} s={0.8} color={tone.proof} /><Arrow x1={x(20) + 38} y1={76} x2={x(20) + 62} y2={76} color={tone.proof} />
     <Clock x={x(22)} y={42} /><Mark x={x(22)} y={20} color={tone.limit}>alert: nobody sees it</Mark><Arrow x1={x(22)} y1={58} x2={x(22)} y2={88} color={tone.limit} />
-    <Station x={24} y={130} w={104} h={84} screen={['Full. Use', 'Elm Road.']} open={false} /><Mark x={146} y={158} anchor="start">The slot shuts before it takes a book.</Mark><Note x={146} y={178} anchor="start">Left over: some patrons are turned away.</Note><Note x={146} y={196} anchor="start">Someone named must accept that.</Note>
+    <Station x={24} y={130} w={104} h={84} screen={['Full. Use', 'Elm Road.']} open={false} /><Mark x={146} y={158} anchor="start">The slot shuts before it takes a book.</Mark><Note x={146} y={178} anchor="start">Left over: some patrons turned away.</Note><Note x={146} y={196} anchor="start">Someone named must accept that.</Note>
   </>;
 }
 

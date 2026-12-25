@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { catalog } from '../src/catalog.js';
+import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
@@ -117,10 +117,10 @@ test('a healthy probe hides a queue that grows until workers are allowed', async
   const lab = page.getByRole('region', { name: 'Balance a stalled queue' });
   await expect(metric(lab, 'Health check')).toHaveText('OK');
   await expect(metric(lab, 'Waiting at the end')).toHaveText('45');
-  await lab.getByRole('radio', { name: 'Two' }).click();
+  await lab.getByRole('radio', { name: 'Two', exact: true }).click();
   await expect(metric(lab, 'Jobs finished')).toHaveText('40');
   await expect(metric(lab, 'Waiting at the end')).toHaveText('5');
-  await lab.getByRole('radio', { name: 'One' }).click();
+  await lab.getByRole('radio', { name: 'One', exact: true }).click();
   await lab.getByRole('slider', { name: 'Arrivals per minute' }).fill('2');
   await expect(lab.getByText(/the queue stays the same length/)).toBeVisible();
 });

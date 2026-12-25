@@ -18,7 +18,7 @@ export default function EffectivenessLab() {
     <PlotStage formula="How often did it fail?" status={`limit ${rateText(ceiling)}`} tone={result.rate > ceiling ? 'warning' : 'primary'}>
       <Drawing height={226} maxWidth={560} label={`Before the fix 2.00% of runs failed. After it ${rateText(result.rate)} failed. The limit is ${rateText(ceiling)}.`}>{width => <FigurePlot x={48} y={30} w={width - 62} h={160} xDomain={[0, 2]} yDomain={[0, 2.6]} xTicks={[[0.5, 'before'], [1.5, 'after']]} yTicks={[[0, '0'], [1, '1%'], [2, '2%']]} yLabel="share of runs with a wrong row">{(px, py) => <>
         {samples.map((sample, index) => <g key={sample.id}><Bar x={px(index + 0.5)} base={py(0)} h={py(0) - py(failureRate(sample))} w={Math.min(76, width * 0.2)} color={index ? color : c.axis} />{index > 0 && result.rate === 0 && <circle cx={px(1.5)} cy={py(0)} r="6" fill={c.plot} stroke={color} strokeWidth="2.4" />}</g>)}
-        <Guide d={`M${px(0)} ${py(ceiling)}H${px(2)}`} color={tone.limit} width={2.6} /><Mark x={px(1)} y={py(ceiling) - 6} color={tone.limit}>limit</Mark>
+        <Guide d={`M${px(0)} ${py(ceiling)}H${px(2)}`} color={tone.limit} width={2.6} /><Mark x={px(1)} y={py(ceiling) + (ceiling > 2 ? 18 : -6)} color={tone.limit}>limit</Mark>
         <Mark x={px(0.5)} y={py(0) - 10} mono>24</Mark><Mark x={px(1.5)} y={py(0) - 10} mono>{followUp.failures}</Mark></>}</FigurePlot>}</Drawing>
     </PlotStage>
     <PlotStage formula="How many chances did it have to fail?" status={`${runs(followUp.runs)} runs`} tone={followUp.runs < 1200 || !followUp.matched ? 'warning' : 'primary'}>

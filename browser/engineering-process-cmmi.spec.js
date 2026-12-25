@@ -1,6 +1,6 @@
 import { devices, expect, test } from '@playwright/test';
 import course from '../src/courses/engineering-process-cmmi/course.js';
-import { catalog } from '../src/catalog.js';
+import { catalog } from '../src/courses.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
 import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 

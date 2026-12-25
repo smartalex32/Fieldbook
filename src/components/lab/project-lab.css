@@ -1,3 +1,8 @@
+/* Wide tables scroll inside the lab instead of stretching it. */
+.project-lab > * {
+  min-inline-size: 0;
+}
+
 .project-lab .lab-segmented button,
 .project-lab .lab-chip-toggle,
 .project-lab .button {

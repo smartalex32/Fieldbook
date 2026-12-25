@@ -138,13 +138,15 @@ export function checkPictures(course) {
               }
               return;
             }
-            const boxes = (await lab.getByRole('checkbox').all()).slice(0, 4).map((box, at) => [false, true].map(on => ({ name: `box ${at + 1} ${on ? 'on' : 'off'}`, apply: async () => { if (await box.isEnabled()) await box.setChecked(on); } })));
+            // A list can remove a checkbox too, so they are looked up after the lists are set.
+            const boxes = async () => (await lab.getByRole('checkbox').all()).slice(0, 4).map((box, at) => [false, true].map(on => ({ name: `box ${at + 1} ${on ? 'on' : 'off'}`, apply: async () => { if (await box.isEnabled()) await box.setChecked(on); } })));
             const lists = [];
             for (const list of await lab.locator('select').all()) {
               const values = await list.locator('option').evaluateAll(options => options.map(option => option.value));
               lists.push(values.map(value => ({ name: value, apply: () => list.selectOption(value) })));
             }
-            await everyCombination([...lists, ...boxes], async options => everyCombination(await sliderSteps(lab), limits => visit([path.join('-'), options, limits].filter(Boolean).join(', '))));
+            await everyCombination(lists, async picked => everyCombination(await boxes(), async ticked => everyCombination(await sliderSteps(lab), limits =>
+              visit([path.join('-'), picked, ticked, limits].filter(Boolean).join(', ')))));
           };
           await choices([]);
         });
