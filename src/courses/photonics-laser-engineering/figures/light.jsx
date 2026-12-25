@@ -15,7 +15,7 @@ function PatternAndClicks() {
 function TwoPathInstrument() {
   return <><Unit x={40} y={92} w={60}>source</Unit><Ray points={[[72, 92], [122, 92]]} /><Ray points={[[122, 92], [122, 34], [236, 34], [236, 92]]} color={tone.light} /><Ray points={[[122, 92], [236, 92]]} color={tone.second} dash="7 4" />
     <Line d="M112 102L132 82M226 82L246 102" color={tone.glass} width={5} /><Mirror x={122} y={34} h={34} turn={-135} /><Mirror x={236} y={34} h={34} turn={-45} />
-    <Mark x={179} y={24}>path 1</Mark><Mark x={179} y={112} color={tone.second}>path 2, dashed</Mark><Mark x={122} y={128}>split</Mark><Mark x={236} y={128}>join</Mark>
+    <Mark x={179} y={24}>path 1</Mark><Mark x={179} y={112} color={tone.second}>path 2, dashed</Mark><Mark x={118} y={130}>split</Mark><Mark x={236} y={128}>join</Mark>
     <Ray points={[[236, 92], [282, 92]]} color={tone.total} /><Detector x={284} y={92} h={36} /><Mark x={288} y={128}>detector</Mark><Line d="M309 92C330 92 326 66 346 66" color={tone.reading} /><Screen x={362} y={90} w={46} /><Mark x={362} y={106}>data</Mark></>;
 }
 
@@ -90,7 +90,7 @@ function FieldDirections() {
 function Projection() {
   const [x, y] = [40, 150];
   const [tx, ty] = [x + 120 * Math.cos(Math.PI / 3), y - 120 * Math.sin(Math.PI / 3)];
-  return <><Line d={`M20 ${y}H200`} color={tone.limit} dash="8 4" /><Mark x={204} y={y + 24} anchor="end" color={tone.limit}>analyser axis</Mark><FieldArrow x={x} y={y} length={120} degrees={60} /><Guide d={`M${tx} ${ty}V${y}`} /><FieldArrow x={x} y={y} length={60} degrees={0} color={tone.total} width={3.6} /><AngleArc cx={x} cy={y} r={26} startDeg={-60} endDeg={0} color={tone.limit} /><Label x={x + 26} y={y - 12} size={13} tone={tone.limit} anchor="start">60°</Label><Mark x={tx + 10} y={ty + 8} anchor="start">field in: 1</Mark><Mark x={x} y={y + 24} color={tone.total} anchor="start">part kept: ½</Mark>
+  return <><Line d={`M20 ${y}H200`} color={tone.limit} dash="8 4" /><Mark x={204} y={y - 10} anchor="end" color={tone.limit}>analyser axis</Mark><FieldArrow x={x} y={y} length={120} degrees={60} /><Guide d={`M${tx} ${ty}V${y}`} /><FieldArrow x={x} y={y} length={60} degrees={0} color={tone.total} width={3.6} /><AngleArc cx={x} cy={y} r={26} startDeg={-60} endDeg={0} color={tone.limit} /><Label x={x + 26} y={y - 12} size={13} tone={tone.limit} anchor="start">60°</Label><Mark x={tx + 10} y={ty + 8} anchor="start">field in: 1</Mark><Mark x={x} y={y + 24} color={tone.total} anchor="start">part kept: ½</Mark>
     <Line d={`M236 ${y}H388`} width={1.6} /><Bar x={276} base={y} w={52} h={100} color={tone.light} text="2.0 µW" /><Bar x={348} base={y} w={52} h={100 * polarizedLight(0, 0, 60).passed} color={tone.total} text="0.50 µW" /><Mark x={276} y={y + 24}>in</Mark><Mark x={348} y={y + 24}>out: ¼</Mark></>;
 }
 
