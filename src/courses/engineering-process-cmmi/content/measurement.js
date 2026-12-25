@@ -3,20 +3,21 @@ import { sources } from './sources.js';
 export const measurementLessons = [
   {
     id: 'ask-what-changed',
+    figureAfter: 'A better number can describe different work', conceptFigures: { 'Keep the slow and incomplete cases visible': 'open-at-the-cut-off' },
+    intuition: 'Your average journey to work got shorter this month. Did you find a better route, or did you work from home on the days with the worst traffic?',
     title: 'Ask what changed',
     summary: 'Find out what the turnaround dashboard counts before choosing an improvement.',
     intro: true,
     minutes: 4,
     prerequisites: ['check-process-quality'],
-    illustration: false,
     concepts: [
       {
         title: 'A better number can describe different work',
-        text: 'Tarn starts releasing more changes within a day. The same week, it receives more short wording requests and fewer calculation changes. Both groups might still take as long as before. Find out what counts as a request and when its clock starts before treating the improvement as a change in the way the team works.',
+        text: 'Tarn releases more changes within a day than it did last week. In the same week more short wording requests came in, and fewer changes to calculations. Each kind may take exactly as long as before.\n\nBefore you praise a new way of working, ask what counts as a request and when its clock starts.',
       },
       {
         title: 'Keep the slow and incomplete cases visible',
-        text: 'The population is the set of requests the team wants to describe. A measurement window defines which dates to use. Requests can be open when the dashboard is prepared. Depending on whether enough time has passed to judge them against the deadline, the dashboard may need to record that they already missed the target or that they are still awaiting observation.',
+        text: 'The **population** is the set of requests you want to describe. The **measurement window** says which dates count.\n\nSome requests are still open when the report is made. If their deadline has passed, they have missed it, and they belong in the count. If it has not passed, nobody can know yet. Put them on a separate line.',
       },
     ],
     questions: [],
@@ -24,11 +25,11 @@ export const measurementLessons = [
   },
   {
     id: 'define-a-useful-measure',
+    figureAfter: 'Define the clock and the denominator', conceptFigures: { 'Start from the decision': 'where-the-clock-starts', 'Collect a balancing measure': 'seven-days-later' },
     title: 'Define a useful measure',
     summary: 'Specify the measure, clock, denominator, and companion quality check before looking at the result.',
     minutes: 12,
     prerequisites: ['ask-what-changed', 'check-process-quality'],
-    illustration: false,
     markdown: true,
     intuition: 'If the clock starts at merge, a change that spent four days waiting for review can appear to have taken minutes.',
     equationNotation: {
@@ -39,20 +40,20 @@ export const measurementLessons = [
     concepts: [
       {
         title: 'Start from the decision',
-        text: 'Goal–question–metric is a way to define a measure by starting with a goal and asking what observation answers a decision question. Tarn’s goal is to reduce the delay from a ready request to release while maintaining quality. Ask “What fraction of ready requests are released within 24 elapsed hours?” and “Does faster release cause more corrections for customers?”',
+        text: 'A measure should help somebody to decide something. **Goal, question, metric** is a simple order for getting there. Start with the goal, ask what you need to know, and only then choose what to count.\n\nTarn wants to shorten the wait from a ready request to its release without losing quality. That gives two questions. What fraction of ready requests is released within 24 hours? Do faster releases need more corrections afterwards?',
       },
       {
         title: 'Define the clock and the denominator',
-        text: 'Start the clock at the timestamp when the request meets the entry conditions. Stop it at the recorded release. Select requests that became ready in the stated window and, for this teaching dataset, report only after every request has had at least 24 elapsed hours of observation. The denominator includes open requests older than that deadline, so overdue work stays visible. Pending cases that have not reached the deadline are held for a later report. Compare both timestamps in a common time reference.\n\n$$p = \\frac{k}{n}, \\quad n > 0$$\n\nHere $k$ is the number of eligible requests released within 24 elapsed hours, $n$ is the number of eligible requests, and $p$ is the dimensionless on-time fraction. Multiply the fraction by 100 to report a percentage. With zero eligible requests, the rate is undefined.',
+        text: 'Start the clock when the request is ready, that is, when it meets the entry conditions. Stop it at the release. Read both times from the same clock or time zone.\n\nCount only requests that have been ready for at least 24 hours, because only they have had their full chance. The **denominator** is the number you divide by. It includes requests that are still open after 24 hours, so late work stays visible. Newer requests wait for the next report.\n\n$$p = \\frac{k}{n}, \\quad n > 0$$\n\nHere $k$ is the number of eligible requests released within 24 elapsed hours, $n$ is the number of eligible requests, and $p$ is the dimensionless on-time fraction. Multiply the fraction by 100 to report a percentage. With zero eligible requests, the rate is undefined.',
       },
       {
         title: 'Collect a balancing measure',
-        text: 'A balancing measure looks for harm that could accompany improvement on the target metric. Tarn counts requests that lead to corrective work within seven days of release. A cohort is a group of requests that became ready in the same window. The lab uses closed cohorts in which all requests eventually ship and have the full follow-up, so the counts share the same denominator there. In live reporting, publish how many released changes have seven days of follow-up, and keep open or partially observed cases visible. Use the dashboard to plan process changes. Individual rankings can reward delaying the “ready” timestamp or avoiding elevated work.',
+        text: 'A **balancing measure** looks for harm that an improvement might cause. Tarn counts how many releases need corrective work within seven days.\n\nA **cohort** is a group of requests that became ready in the same period. In the lab every request has been released and followed for the full seven days, so all counts use the same total. In real reports some releases are too new. Say how many have been followed for seven days and how many have not.\n\nUse the figures to improve the process and not to rank people. A person who is ranked may simply declare requests ready later, or avoid the difficult ones.',
       },
     ],
     examples: [{
       title: 'Count a missed target even while the work is open',
-      text: 'An observed cohort has 10 ready requests, all followed for at least 24 elapsed hours. Seven were released on time, two were released late, and one is still open after 30 h. The on-time fraction is $7 / 10 = 0.70$, or 70%. Dividing by the nine released requests would omit the still-open miss and report about 77.8%. An additional request ready only 6 h ago belongs in the pending count until its deadline window is observed.',
+      text: 'An observed cohort has 10 ready requests, all followed for at least 24 elapsed hours. Seven were released on time, two were released late, and one is still open after 30 h.\n\nThe on-time fraction is $7 / 10 = 0.70$, or 70%. Dividing by the nine released requests would omit the still-open miss and report about 77.8%.\n\nAn additional request ready only 6 h ago belongs in the pending count until its deadline window is observed.',
     }],
     questions: [
       { prompt: 'In a closed observation window, 12 of 20 eligible requests meet 24 h and two of the eight misses are still open. What fraction met the target?', answer: 'Use all 20 eligible requests. The fraction is 12/20, or 60%. The two unresolved misses remain in the denominator.' },
@@ -62,20 +63,21 @@ export const measurementLessons = [
   },
   {
     id: 'read-counts-before-percentages',
+    figureAfter: 'A larger group contributes more cases', conceptFigures: { 'Compare the rates under the same mix': 'same-widths' },
+    intuition: 'Nine of ten friends liked the film, and ten of twenty colleagues did. You cannot say that 70% liked it. Count the people: 19 of 30.',
     title: 'Read counts before percentages',
     summary: 'See how group size affects a pooled percentage and how a fixed comparison mix works.',
     intro: true,
     minutes: 6,
     prerequisites: ['define-a-useful-measure'],
-    illustration: false,
     concepts: [
       {
         title: 'A larger group contributes more cases',
-        text: 'A pooled rate combines observations across groups. Tarn counts on-time requests in each group, adds those counts, and divides by all eligible requests combined. When the groups are different sizes, a simple average of the two percentages gives each group equal weight and answers a different question.',
+        text: 'A **pooled rate** treats several groups as one. Add up the requests that were on time, and divide by all requests together.\n\nThe simple average of two percentages answers another question. It gives each group the same weight, even if one is twice as large.',
       },
       {
         title: 'Compare the rates under the same mix',
-        text: 'The work mix is the share of cases in each group. A fixed-mix comparison uses the same chosen shares in both periods. For example, use the baseline shares of routine and elevated work, then apply them to each period’s own group rates. This answers what the combined rate would look like if the mix stayed fixed and those rates applied. If a group has positive weight but no observations, that group’s contribution is unknown.',
+        text: 'The **work mix** is the share of requests in each group. In a **fixed-mix comparison** you use the same shares for both periods. Take the shares of the first period, called the **baseline**, and combine them with each period’s own rates.\n\nThe answer is what the total would have been if the mix had not changed. It needs a rate for every group. If a group should count but had no requests, its rate is unknown, and so is the total.',
       },
     ],
     questions: [],
@@ -83,11 +85,11 @@ export const measurementLessons = [
   },
   {
     id: 'compare-process-performance',
+    figureAfter: 'Pool counts, inspect the groups', conceptFigures: { 'Hold the weights fixed': 'two-ways-to-compare', 'Distinguish a signal from a causal result': 'faster-and-more-rework' },
     title: 'Compare process performance',
     summary: 'Separate changes in the work mix from changes in observed performance within each group.',
     minutes: 16,
     prerequisites: ['read-counts-before-percentages'],
-    illustration: false,
     markdown: true,
     lab: 'turnaround-experiment',
     labPrompt: 'Begin with Mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Check the seven-day rework count before recommending a next step.',
@@ -103,20 +105,20 @@ export const measurementLessons = [
     concepts: [
       {
         title: 'Pool counts, inspect the groups',
-        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline has 9 of 10 routine requests on time and 10 of 20 elevated requests on time, written 9/10 and 10/20. Pool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. A larger share of cases now comes from the faster group on the same route.',
+        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline has 9 of 10 routine requests on time and 10 of 20 elevated requests on time, written 9/10 and 10/20. \n\nPool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. \n\nNobody works faster in this example. More of the requests are simply of the faster kind.',
       },
       {
         title: 'Hold the weights fixed',
-        text: 'Use baseline shares of 10/30 routine and 20/30 elevated. In each period, apply those shares to that period’s group rates.\n\n$$p_{fixed} = w_r p_r + w_e p_e$$\n\nHere $p_{fixed}$ is the dimensionless fixed-mix on-time fraction, $w_r$ and $w_e$ are the fixed routine and elevated shares, and $p_r$ and $p_e$ are the respective observed on-time fractions. The weights are nonnegative and sum to one. Keep unrounded fractions through the calculation. A fixed-mix rate is a weighted estimate and can correspond to a fractional count under the reference mix.',
+        text: 'Use baseline shares of 10/30 routine and 20/30 elevated. In each period, apply those shares to that period’s group rates.\n\n$$p_{fixed} = w_r p_r + w_e p_e$$\n\nHere $p_{fixed}$ is the dimensionless fixed-mix on-time fraction, $w_r$ and $w_e$ are the fixed routine and elevated shares, and $p_r$ and $p_e$ are the respective observed on-time fractions. The weights are never negative, and they add up to one.\n\nRound only at the end. The result is an estimate for an imagined mix, so it may not match a whole number of requests.',
       },
       {
         title: 'Distinguish a signal from a causal result',
-        text: 'Compare the per-group counts and the balancing measure before drawing a conclusion. Faster work in both groups is more informative than a pooled jump alone. External changes, case complexity within a group, staffing, and chance still offer rival explanations. Keep the measurement definitions stable and try the change in a bounded pilot with a check against comparable work.',
+        text: 'Look at each group and at the balancing measure before you conclude anything. If both groups got faster, that says more than a rise in the total.\n\nIt still does not prove that your change was the reason. The cases may have been simpler, more people may have been at work, or it may be chance. Keep the definitions the same, try the change on a small scale and compare it with similar work.',
       },
     ],
     examples: [{
       title: 'A pilot improves both observed group rates',
-      text: 'The pilot has 19/20 routine and 7/10 elevated on time, or 95% and 70%. The pooled fraction is 26/30 (86.7%). At baseline weights the comparison is $(10/30)\\,(19/20)+(20/30)\\,(7/10)=0.7833\\ldots$, or 78.3%, up from 63.3%. The seven-day rework count rose from 3/30 to 4/30. Both samples are small. Check what led to the fourth case and collect more comparable observations before broadening the change.',
+      text: 'The pilot has 19/20 routine and 7/10 elevated on time, or 95% and 70%. The pooled fraction is 26/30 (86.7%). At baseline weights the comparison is $(10/30)\\,(19/20)+(20/30)\\,(7/10)=0.7833\\ldots$, or 78.3%, up from 63.3%. \n\nThe seven-day rework count rose from 3/30 to 4/30. **Rework** is work that has to be done again. Both samples are small. Check what led to the fourth case and collect more comparable observations before broadening the change.',
     }],
     questions: [
       { prompt: 'The mix-only period rises to 23/30 from 19/30 while the routine and elevated rates stay at 90% and 50%. What caused the numerical difference in these constructed data?', answer: 'The share of routine requests rose from 10/30 to 20/30. More cases came from the group with the 90% on-time rate. With the baseline weights the comparison remains 63.3%.' },

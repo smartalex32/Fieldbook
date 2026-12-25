@@ -1,6 +1,8 @@
 import { devices, expect, test } from '@playwright/test';
 import course from '../src/courses/engineering-process-cmmi/course.js';
+import { catalog } from '../src/catalog.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 const route = '#course/' + course.id;
 const evidenceTitle = course.labs['release-evidence'].title;
@@ -9,6 +11,8 @@ const labCases = [
   ['compare-process-performance', turnaroundTitle, 'Turnaround comparison'],
   ['evaluate-an-evidence-sample', evidenceTitle, 'Release evidence ledger'],
 ];
+
+checkPictures(catalog.coursesById.get(course.id));
 
 async function assertPageWidth(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -196,7 +200,7 @@ for (const width of [320, 1280]) {
       await page.goto('/' + route + '/' + id);
       const figure = main.getByRole('img', { name: title });
       await expect(figure).toHaveAccessibleDescription(caption);
-      const expand = main.getByRole('button', { name: 'Expand diagram' });
+      const expand = main.locator('.static-illustration').filter({ has: page.getByRole('img', { name: title }) }).getByRole('button', { name: 'Expand diagram' });
       await expand.press('Enter');
       const dialog = page.getByRole('dialog', { name: title });
       await expect(dialog.getByRole('img')).toHaveAccessibleDescription(caption);
@@ -242,3 +246,26 @@ for (const width of [320, 1280]) {
     await assertPageWidth(page, width);
   });
 }
+
+test('a later edit needs its own review and check', async ({ page }) => {
+  await page.goto('/' + route + '/trace-a-release-baseline');
+  const lab = page.getByRole('region', { name: 'Tarn release match' });
+  await expect(lab.getByText('Nobody has reviewed or checked r44.')).toBeVisible();
+  await lab.getByRole('radiogroup', { name: 'Package holds' }).getByRole('radio', { name: 'r43' }).click();
+  await expect(lab.getByText('This package may go out.')).toBeVisible();
+  await lab.getByRole('radiogroup', { name: 'Check ran on' }).getByRole('radio', { name: 'r42' }).click();
+  await expect(lab.getByText('the check ran on r42')).toBeVisible();
+});
+
+test('the chart notices a jump sooner than a drift of the same size', async ({ page }) => {
+  await page.goto('/' + route + '/run-an-improvement-cycle');
+  const lab = page.getByRole('region', { name: 'Tarn waiting time chart' });
+  await expect(lab.getByText('The chart first shows it in week 22')).toBeVisible();
+  await lab.getByRole('radio', { name: 'Sudden jump' }).click();
+  await expect(lab.getByText('The chart first shows it in week 15')).toBeVisible();
+  await lab.getByRole('radio', { name: 'Slow drift' }).click();
+  await lab.getByRole('slider', { name: 'Extra waiting by week 24' }).press('Home');
+  await expect(lab.getByText(/neither rule notices it/)).toBeVisible();
+  await lab.getByRole('radio', { name: 'Nothing' }).click();
+  await expect(lab.getByRole('slider')).toHaveCount(0);
+});
