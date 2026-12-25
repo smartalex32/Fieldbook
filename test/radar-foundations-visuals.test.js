@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import radar from '../src/courses/radar/course.js';
-import { gratingAngles, halfPowerWidth, rowPower } from '../src/courses/radar/labs/foundations/antenna-models.js';
-import { clutterField, detector, falseAlarmRate, tails, thresholdFactor, twoPathPower, upperRate } from '../src/courses/radar/labs/foundations/detection-models.js';
-import { cableDelay, guide, mismatch, noiseChain } from '../src/courses/radar/labs/foundations/hardware-models.js';
+import { enteringLobes, gratingAngles, halfPowerWidth, roughParts, rowPower } from '../src/courses/radar/labs/foundations/antenna-models.js';
+import { twoEchoes } from '../src/courses/radar/labs/foundations/basics-models.js';
+import { background, cfarScene, clutterField, detector, falseAlarmRate, tails, thresholdFactor, twoPathPower, upperRate } from '../src/courses/radar/labs/foundations/detection-models.js';
+import { cableDelay, coupler, guide, mismatch, noiseChain } from '../src/courses/radar/labs/foundations/hardware-models.js';
 import { assign, combine, gateDistance, pairCost, rangeScatter, reportedPeak, trackBuoy, trackLife } from '../src/courses/radar/labs/foundations/tracking-models.js';
-import { compressed, sweepBeat } from '../src/courses/radar/labs/foundations/waveform-models.js';
-import { polarizationShare } from '../src/courses/radar/labs/foundations/waves-models.js';
+import { boatHidden, compressed, dopplerLimits, mismatchResponse, secondSeen, speedRow, strongestDelay, sweepBeat } from '../src/courses/radar/labs/foundations/waveform-models.js';
+import { beamAtStorm, beamShadows, polarizationShare } from '../src/courses/radar/labs/foundations/waves-models.js';
 
 const units = radar.curriculum.flatMap(group => group.units).slice(0, 8);
 const lessons = units.flatMap(unit => unit.lessons);
@@ -126,4 +127,86 @@ test('radar units 1 to 8 use every practice abbreviation in the reading first', 
     for (const word of abbreviations([summary, intuition, concepts, labPrompt])) known.add(word);
     assert.deepEqual([...abbreviations(questions)].filter(word => !known.has(word)), [], `${id} asks about an abbreviation it never used`);
   }
+});
+
+test('echoes separate only when the power between their peaks falls by half', () => {
+  near(twoEchoes({ widthUs: 1, separation: 0 }).ratio, 1);
+  const close = twoEchoes({ widthUs: 1, separation: 140 });
+  near(close.ratio, 0.57, 0.005);
+  assert.equal(close.separate, false);
+  assert.equal(twoEchoes({ widthUs: 1, separation: 300 }).separate, true);
+});
+
+test('a ridge and the horizon cut different parts of a low beam', () => {
+  const wide = { k: 4 / 3, antenna: 0.03, storm: 150 };
+  const flat = beamAtStorm({ ...wide, elevation: 0, ridge: 0 });
+  assert.deepEqual(beamShadows(flat, 20), [[flat.low, flat.sea, 20]]);
+  const ridge = beamAtStorm({ ...wide, elevation: 0, ridge: 0.3 });
+  assert.deepEqual(beamShadows(ridge, 20), [[ridge.low, ridge.sea, 20], [ridge.sea, Math.min(ridge.high, ridge.from), undefined]]);
+  const high = beamAtStorm({ ...wide, elevation: 5, ridge: 0 });
+  assert.deepEqual(beamShadows(high, 20), []);
+});
+
+test('the map of speeds shows the side lobes that hide the boat, and the status agrees', () => {
+  const set = { speed: 5, count: 28, tapered: false, cancel: false };
+  const ground = tapered => Math.max(...speedRow({ ...set, tapered, object: false }).filter(([v]) => Math.abs(v - 5) < 1).map(([, level]) => level));
+  assert.ok(ground(false) > 0, 'the ground alone is stronger than the boat near +5 m/s');
+  assert.ok(ground(true) < -10, 'the taper lowers it');
+  const row = speedRow(set);
+  near(row[0][0], -dopplerLimits(28).limit);
+  near(row.at(-1)[0], dopplerLimits(28).limit);
+  assert.equal(boatHidden(set), true);
+  assert.equal(boatHidden({ ...set, tapered: true }), false);
+});
+
+test('delay, Doppler and compression models name what they can and cannot separate', () => {
+  near(mismatchResponse('code', 0, 0), 1);
+  near(mismatchResponse('code', 1 / 26, 0), 0.5, 0.02);
+  near(mismatchResponse('code', 1 / 13, 0), 0, 1e-9);
+  assert.equal(strongestDelay('code', 0).clear, true);
+  near(strongestDelay('up', 2).delay, -0.2, 0.03);
+  assert.equal(strongestDelay('pulse', 0).clear, true);
+  near(sweepBeat({ distance: 120, bandwidth: 150, duration: 2 }).cell, 1.67, 0.005);
+  assert.equal(secondSeen({ pulse: 2, bandwidth: 5, gap: 50, weaker: 20, tapered: false }), false);
+});
+
+test('coupler readings span both ways in which the leak can add', () => {
+  near(coupler(0.1, 14).low, 0.099, 0.001);
+  const none = coupler(0, 14);
+  near(none.low, none.high);
+  near(coupler(1, 30).low, 10 * (1 - 10 ** (-30 / 20)) ** 2);
+});
+
+test('extra beams at the edge of the pattern are counted or announced', () => {
+  assert.deepEqual(gratingAngles({ count: 8, spacing: 1, steer: 0 }).map(Math.round), [-90, 90]);
+  const row = { count: 16, spacing: 0.65, steer: 30 };
+  assert.deepEqual(gratingAngles(row), []);
+  assert.deepEqual(enteringLobes(row), [-90]);
+  for (const steer of [0, 30]) assert.deepEqual(enteringLobes({ count: 16, spacing: 0.5, steer }), []);
+});
+
+test('the drawn parts of a rough dish add up to the printed loss', () => {
+  for (const [wave, kept] of [[30, 0.84], [10, 0.21]]) {
+    const [x, y] = roughParts(1, wave).reduce(([a, b], [u, v]) => [a + u, b + v], [0, 0]);
+    near(x * x + y * y, kept, 0.005);
+  }
+});
+
+test('labs of detection and tracking show the numbers that their prompts name', () => {
+  const powers = [[5, 9], [17, 9], [17, 3]].map(([step, extra]) => twoPathPower(step, extra));
+  assert.deepEqual(powers.map(power => power >= 2), [false, true, false]);
+  const { boats, cells } = cfarScene('step');
+  const alarms = method => cells.flatMap((v, k) => { const level = background(cells, k, 7, method); return level !== null && v > thresholdFactor(method, 7, 0.01) * level ? [k] : []; });
+  assert.deepEqual(alarms('smaller'), [30, 41, 46, 50, 75]);
+  assert.deepEqual(alarms('larger').filter(k => boats.includes(k)), [30, 75]);
+  near(trackBuoy({ trust: 6, change: 0.2 }).readingError, 6);
+  // The lower chart of the tracking lab spans 45 m, or 90 m when a run needs it.
+  for (const trust of [2, 6, 20]) for (const change of [0.02, 0.2, 1.16, 1.5]) for (const gap of [false, true]) {
+    assert.ok(trackBuoy({ trust, change, gap }).scans.every(scan => Math.abs(scan.innovation ?? 0) < 85));
+  }
+  near(gateDistance([0, 0], [4, 16], [4, 10]), 3.56);
+  near(gateDistance([0, 0], [16, 4], [4, 10]), 16.16);
+  const example = combine(150, 4, 156, 12);
+  assert.deepEqual([example.gain, example.estimate, example.variance], [0.25, 151.5, 3]);
+  assert.match(lessons.find(({ id }) => id === 'radar-display-formats').concepts.at(-1).text, /C-scope uses angles for both axes/);
 });

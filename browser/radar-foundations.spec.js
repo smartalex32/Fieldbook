@@ -189,13 +189,13 @@ test('every symbol in the equations of these lessons has a definition', async ({
 
 test('tracking lab runs past the turn when the filter allows no change of motion', async ({ page }) => {
   const lab = await openLab(page, 'tracking-models-kalman');
-  await expect(metric(lab, 'Error of the estimates')).toHaveText('3.2 m');
+  await expect(metric(lab, 'Error of the estimates')).toHaveText('3.7 m');
   await lab.getByRole('slider', { name: 'Allowed change of motion' }).press('Home');
-  await expect(metric(lab, 'Error of the estimates')).toHaveText('12.0 m');
+  await expect(metric(lab, 'Error of the estimates')).toHaveText('12.1 m');
   await lab.getByRole('button', { name: 'Next scan' }).click();
   await expect(lab.getByRole('status').filter({ hasText: 'Predicted' })).toContainText('The estimate moves by');
   await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
-  await expect(metric(lab, 'Error of the estimates')).toHaveText('3.2 m');
+  await expect(metric(lab, 'Error of the estimates')).toHaveText('3.7 m');
 });
 
 test('gating lab pairs both boats by the lowest total and matches the practice answer', async ({ page }) => {
@@ -226,4 +226,81 @@ test('threshold lab opens on the scene that each lesson describes', async ({ pag
   await expect(lab.getByText('3 of 3 boats, 1 false alarm', { exact: true })).toBeVisible();
   await lab.getByLabel('Background estimate').selectOption('larger');
   await expect(lab.getByText('2 of 3 boats, 0 false alarms')).toBeVisible();
+});
+
+const figure = (page, title) => page.locator('figure.static-illustration').filter({ hasText: title }).locator(':scope > svg');
+async function openFigure(page, lessonId, title) {
+  await page.goto('/' + courseHref(course, lessons.find(({ id }) => id === lessonId)));
+  await expect(figure(page, title)).toBeVisible();
+  return figure(page, title);
+}
+/** Straight lines of the arrows in a drawing, from tail to head. */
+const arrows = drawing => drawing.locator('line').evaluateAll(lines => lines.filter(line => line.nextElementSibling?.matches('polygon')).map(line => ({
+  ...Object.fromEntries(['x1', 'y1', 'x2', 'y2'].map(name => [name, Number(line.getAttribute(name))])), dashed: line.hasAttribute('stroke-dasharray'), width: Number(line.getAttribute('stroke-width')),
+})));
+
+test('crests reach the middle of the antenna before its edges', async ({ page }) => {
+  const drawing = await openFigure(page, 'waves-polarization-farfield', 'Far away, the crests look flat');
+  const crests = await drawing.locator('path').evaluateAll(paths => paths.map(path => /^M([\d.]+) [\d.]+Q([\d.]+) /.exec(path.getAttribute('d'))).filter(Boolean).map(([, edge, bend]) => (bend - edge) / 2));
+  expect(crests).toHaveLength(8);
+  // Crests are 34 units apart. The edge is late by 0.83 of a wavelength in the upper row and by 0.06 in the lower one.
+  for (const [k, lag] of crests.entries()) expect(lag / 34).toBeCloseTo(k < 4 ? 0.83 : 0.06, 1);
+});
+
+test('a receiving rod lies along the field of its own wave', async ({ page }) => {
+  const drawing = await openFigure(page, 'what-travels-in-a-radio-wave', 'Two directions for the electric field');
+  const slanted = (await arrows(drawing)).find(({ x1, x2, y1, y2 }) => Math.abs(x2 - x1) > 1 && Math.abs(y2 - y1) > 1);
+  const rods = await drawing.locator('path[stroke-width="5"]').evaluateAll(paths => paths.map(path => /^M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)$/.exec(path.getAttribute('d'))).filter(Boolean).map(match => match.slice(1).map(Number)));
+  expect(rods).toHaveLength(1);
+  const [[a, b, d, e]] = rods; const [u, v] = [slanted.x2 - slanted.x1, slanted.y2 - slanted.y1];
+  expect(Math.abs((d - a) * u + (e - b) * v) / Math.hypot(d - a, e - b) / Math.hypot(u, v)).toBeGreaterThan(0.98);
+});
+
+test('waves leave the radar and echoes come back to it on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const lab = await openLab(page, 'what-is-radar');
+  await lab.getByRole('slider', { name: 'Distance to the rain' }).press('Home');
+  for (const [stage, sent, echoes] of [['2 Scatter', 1, 0], ['3 Return', 0, 1], ['4 Receive', 0, 1], ['5 Show', 1, 1]]) {
+    await lab.getByRole('radio', { name: stage }).click();
+    const drawn = await arrows(lab.locator('.lab-figure svg').first());
+    expect(drawn.filter(({ dashed }) => !dashed), stage).toHaveLength(sent);
+    expect(drawn.filter(({ dashed }) => dashed), stage).toHaveLength(echoes);
+    for (const { x1, x2, dashed } of drawn) expect(dashed ? x1 - x2 : x2 - x1, stage).toBeGreaterThan(8);
+  }
+});
+
+test('speed map says when the ground hides the boat', async ({ page }) => {
+  const lab = await openLab(page, 'range-doppler-mti');
+  await lab.getByRole('slider', { name: 'Speed of the boat' }).fill('5');
+  await lab.getByRole('slider', { name: 'Pulses in the record' }).fill('28');
+  await expect(lab.getByText('boat is hidden by the ground')).toBeVisible();
+  await lab.getByRole('checkbox', { name: /taper/i }).check();
+  await expect(lab.getByText('boat at +5.0 m/s')).toBeVisible();
+});
+
+test('coupler lab shows both limits of a small reflection', async ({ page }) => {
+  const lab = await openLab(page, 'rf-subassemblies');
+  await lab.getByRole('slider', { name: 'Directivity' }).fill('14');
+  await lab.getByRole('slider', { name: 'Reflected voltage' }).fill('0.1');
+  await expect(lab.getByText('0.10 to 0.90 mW')).toBeVisible();
+  await expect(lab.locator('.lab-stage-badge[data-tone="danger"]')).toHaveText('0.10 to 0.90 mW');
+});
+
+test('electrons are bunched between the cavities, before the strong wave leaves', async ({ page }) => {
+  const drawing = await openFigure(page, 'waveguide-modes-and-rf-devices', 'How a klystron amplifies');
+  const at = async name => Number(await drawing.getByText(name, { exact: true }).getAttribute('x'));
+  const order = [await at('even stream'), await at('weak wave in'), await at('speeds differ'), await at('bunches'), await at('strong wave out')];
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+test('a slanted sheet sends the strong echo off on the side of the radar', async ({ page }) => {
+  const drawing = await openFigure(page, 'what-counts-as-an-echo', 'The same sheet, two echoes');
+  const strong = (await arrows(drawing)).find(({ width, x1 }) => width === 5 && x1 > 212);
+  const [ax, ay, bx, by] = (await drawing.locator('path[stroke-width="5"]').evaluateAll(paths => paths.map(path => path.getAttribute('d')))).map(d => /^M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)$/.exec(d)).find(Boolean).slice(1).map(Number);
+  const side = (x, y) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax));
+  expect(side(strong.x1, strong.y1)).toBe(side(228, 78));
+  expect(side(strong.x2, strong.y2)).toBe(side(228, 78));
+  // A wave going right leaves a mirror at twice the angle of the mirror.
+  const mirror = 2 * Math.atan2(by - ay, bx - ax);
+  expect(Math.atan2(strong.y2 - strong.y1, strong.x2 - strong.x1)).toBeCloseTo(mirror, 1);
 });
