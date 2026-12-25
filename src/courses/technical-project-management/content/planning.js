@@ -106,7 +106,7 @@ export const planningLessons = [
       text: 'Use 2 h of setup plus 2 configurations at 5 labour h each, for 2 + 2 × 5 = 12 labour h. At 4 productive specialist h per working day, the sequential work takes 12/4 = 3 working days. An analogy with the earlier single-configuration fixture would start from 7 h and add 5 h for the second configuration. A loaded labour rate is an hourly cost that includes overheads such as benefits and facilities along with pay. At a fictional loaded rate of €100/h, labour is €1,200. With €6,800 for fixture materials and outside services, with the required inputs available at start as planned, activity C totals €8,000. Log alignment rework and limited specialist access as assumptions to revisit.',
     }],
     lab: 'effort-to-days',
-    labPrompt: 'Start with the 12 h in the example. Change the free hours from 4 to 6 a day and read the finish. Then add a third configuration and find the free hours that bring the finish back.',
+    labPrompt: 'Start with the 12 h in the example. Change the free hours from 4 to 6 a day and read the finish. Return to 4 h, add a third configuration, and find the free hours that bring the finish back to day 5.',
     labModelNote: 'The duration is the effort divided by the free hours, rounded up to whole days. The start waits for the material.',
     questions: [
       { prompt: 'The same serial 12 h workload receives 6 productive h every working day. How long does it take with material already available?', answer: 'Divide 12 labour h by 6 productive h per working day to obtain 2 working days. The effort stays at 12 h and the estimate assumes the stated availability throughout.' },

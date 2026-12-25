@@ -158,6 +158,8 @@ test('effort becomes whole days on the calendar', () => {
   const planned = effortToDays({ setup: 2, configurations: 2, each: 5, perDay: 4, inputDay: 2 });
   assert.deepEqual(planned, { effort: 12, days: 3, start: 2, finish: 5, unused: 0 });
   assert.equal(effortToDays({ setup: 2, configurations: 2, each: 5, perDay: 5, inputDay: 0 }).unused, 3);
+  // The lab prompt: a third configuration at 4 h a day, then the free hours that bring day 5 back.
+  assert.deepEqual([4, 5, 6].map(perDay => effortToDays({ setup: 2, configurations: 3, each: 5, perDay, inputDay: 2 }).finish), [7, 6, 5]);
 });
 
 test('sparse reference checks can miss a repeating gap', () => {
@@ -174,5 +176,25 @@ test('showing work has a best interval between two costs', () => {
 
 test('the trial gate opens only when every input matches', () => {
   assert.equal(gateState({ firmware: 'v1', fixture: 'v1', station: true, witness: true }).open, true);
-  assert.deepEqual(gateState({ firmware: 'v1', fixture: 'v2', station: true, witness: false }).missing.map(({ name }) => name), ['Fixture v1 record', 'Witness confirmed']);
+  assert.deepEqual(gateState({ firmware: 'v1', fixture: 'v2', station: true, witness: false }).missing.map(({ name }) => name), ['No test record for fixture v2', 'Witness has not confirmed']);
+  assert.equal(gateState({ firmware: 'v1', fixture: 'v1', station: true, witness: true }).items[0].name, 'Firmware v1 is tested');
+});
+
+test('the steps named in the lab prompts lead where the prompts say', () => {
+  const before = earnedValue({ accepted: ['A', 'B'], spent: 20 });
+  const after = earnedValue({ accepted: ['A', 'B', 'C'], spent: 20 });
+  assert.deepEqual([before.sv, before.cv, after.sv, after.cv], [-8, -4, 0, 4]);
+  // Every setting of the lab keeps its dot inside a frame of ±22 by ±34.
+  for (const accepted of [['A'], ['A', 'B'], ['A', 'C'], ['A', 'B', 'C']]) for (const openCredit of [0, 0.5]) for (const spent of [8, 34]) {
+    const { sv, cv } = earnedValue({ accepted, openCredit, spent });
+    assert.ok(Math.abs(sv) <= 20 && Math.abs(cv) <= 30, `${sv} and ${cv}`);
+  }
+  // The forecasts almost agree at €1.10 and at no other step of 0.05.
+  const gap = efficiency => { const { atEfficiency, fromOwners } = costToFinish({ efficiency }); return Math.abs(atEfficiency - fromOwners); };
+  assert.ok(gap(1.1) < 0.1 && gap(1.05) > 1 && gap(1.15) > 1);
+  // Shortening the firmware build hands the trial to the fixture, which can wait for the instrument until day 7.
+  const waits = (B, delivery) => handoffSchedule({ durations: { B, C: 3, D: 2 }, delivery });
+  assert.deepEqual([waits(3, 4).last, waits(2, 4).last, waits(2, 7).finish, waits(2, 8).finish], [['firmware', 'fixture'], ['fixture'], 11, 12]);
+  // The slowest settings still end on the lab's axis, which stops at day 20.
+  assert.ok(statusForecast({ remaining: 5, verify: 6, qualify: 4 }).finish <= 20);
 });

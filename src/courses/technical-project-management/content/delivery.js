@@ -92,7 +92,7 @@ If the fixture record names v1 but the installed fixture is v2, the trial lead r
     labModelNote: 'The gate asks for all four inputs and does not weigh them against each other. Accepting v2 would need new evidence, which this lab does not model.',
     questions: [
       { prompt: 'F is due today and both technical results pass. The independent witness has not confirmed attendance. What should the trial lead record?', answer: 'Record the unconfirmed booking as an open dependency and hold the trial until the witness is confirmed. Obtain the next available authorised window and revise F and G to reflect it.' },
-      { prompt: 'An approved firmware version is replaced after trial. What does the operator need before using the signed trial as release evidence?', answer: 'Request an impact assessment with the tested and proposed versions. Obtain any repeated verification and trial checks required to show that the release version meets the scoped conditions. Keep the gate open until the evidence and approval apply to that version.' },
+      { prompt: 'An approved firmware version is replaced after trial. What does the operator need before using the signed trial as release evidence?', answer: 'Request an impact assessment with the tested and proposed versions. Obtain any repeated verification and trial checks required to show that the release version meets the scoped conditions. Keep the gate shut until the evidence and approval apply to that version.' },
     ],
     sources: [technicalPlanning, nasaSource('§§2.3–2.5, external and internal schedule coordination', 9), scheduleSource('Practice 2, Sequencing All Activities, pp. 27–46', 27)],
   },

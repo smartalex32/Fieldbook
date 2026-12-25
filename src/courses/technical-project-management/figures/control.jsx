@@ -9,7 +9,7 @@ const baseline = Object.fromEntries(birchSchedule().rows.map(row => [row.id, row
 
 function PlanAndPrediction() {
   const x = d => 26 + d * 26;
-  return <><Mark x={14} y={24} anchor="start">Baseline: the promise that was approved</Mark><Strip x={x(0)} y={36} w={x(12) - x(0)} h={26} tone={tone.plan} dash="6 4" text="done on day 12" /><Mark x={14} y={94} anchor="start">Forecast: what we now expect</Mark><Strip x={x(0)} y={106} w={x(6) - x(0)} h={26} tone={tone.good} text="has happened" /><Strip x={x(6)} y={106} w={x(13) - x(6)} h={26} tone={tone.trial} text="still to come" /><path d={`M${x(12)} 28V72`} stroke={tone.plan} strokeWidth="3" /><path d={`M${x(13)} 98V142`} stroke={tone.late} strokeWidth="4" /><path d={`M${x(12)} 86H${x(13)}`} stroke={tone.late} strokeWidth="6" /><DayAxis x={x} y={150} days={[0, 3, 6, 9, 12, 13].filter(d => d !== 13)} title="Working days from the start" /></>;
+  return <><Mark x={14} y={24} anchor="start">Baseline: the promise that was approved</Mark><Strip x={x(0)} y={36} w={x(12) - x(0)} h={26} tone={tone.plan} dash="6 4" text="done on day 12" /><Mark x={14} y={94} anchor="start">Forecast: what we now expect</Mark><Strip x={x(0)} y={106} w={x(6) - x(0)} h={26} tone={tone.good} text="has happened" /><Strip x={x(6)} y={106} w={x(13) - x(6)} h={26} tone={tone.trial} text="still to come" /><path d={`M${x(12)} 28V72`} stroke={tone.plan} strokeWidth="3" /><path d={`M${x(13)} 98V142`} stroke={tone.late} strokeWidth="4" /><path d={`M${x(12)} 86H${x(13)}`} stroke={tone.late} strokeWidth="6" /><DayAxis x={x} y={150} days={[0, 3, 6, 9, 12, 13]} title="Working days from the start" /></>;
 }
 
 function OneCutoff() {
@@ -19,7 +19,7 @@ function OneCutoff() {
 
 function BaselineAndForecast() {
   const x = d => 40 + (d - 2) * 30.5;
-  return <>{['C', 'D', 'E', 'F', 'G'].map((id, k) => { const y = 18 + k * 34; const now = status.forecast.get(id); const was = baseline[id]; return <g key={id}><Label x={20} y={y + 20} size={16}>{id}</Label><rect x={x(was.earlyStart)} y={y} width={x(was.earlyFinish) - x(was.earlyStart)} height="11" fill="none" stroke={tone.plan} strokeWidth="1.8" strokeDasharray="4 3" /><rect x={x(now.start)} y={y + 13} width={x(now.finish) - x(now.start)} height="14" fill={toneOf[id]} fillOpacity=".45" stroke={toneOf[id]} strokeWidth="1.6" /></g>; })}<path d={`M${x(6)} 10V190`} stroke={tone.limit} strokeWidth="2.8" strokeDasharray="7 4" /><DayAxis x={x} y={194} days={[2, 4, 6, 8, 10, 12, 13].filter(d => d < 13)} /></>;
+  return <>{['C', 'D', 'E', 'F', 'G'].map((id, k) => { const y = 18 + k * 34; const now = status.forecast.get(id); const was = baseline[id]; return <g key={id}><Label x={20} y={y + 20} size={16}>{id}</Label><rect x={x(was.earlyStart)} y={y} width={x(was.earlyFinish) - x(was.earlyStart)} height="11" fill="none" stroke={tone.plan} strokeWidth="1.8" strokeDasharray="4 3" /><rect x={x(now.start)} y={y + 13} width={x(now.finish) - x(now.start)} height="14" fill={toneOf[id]} fillOpacity=".45" stroke={toneOf[id]} strokeWidth="1.6" /></g>; })}<path d={`M${x(6)} 10V190`} stroke={tone.limit} strokeWidth="2.8" strokeDasharray="7 4" /><DayAxis x={x} y={194} days={[2, 4, 6, 8, 10, 12, 13]} /></>;
 }
 
 function ThreeRecords() {

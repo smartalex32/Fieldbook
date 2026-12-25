@@ -7,16 +7,18 @@ function DemoAndRelease() {
 
 function ForkInTheDays() {
   const x = d => 30 + (d - 6) * 48;
-  return <><path d={`M${x(6)} 90H${x(7)}`} stroke={tone.start} strokeWidth="4" /><path d={`M${x(7)} 90C${x(7.6)} 90 ${x(7.4)} 50 ${x(8)} 50H${x(12)}`} fill="none" stroke={tone.good} strokeWidth="4" strokeDasharray="8 5" /><path d={`M${x(7)} 90C${x(7.6)} 90 ${x(7.4)} 130 ${x(8)} 130H${x(13)}`} fill="none" stroke={tone.late} strokeWidth="4" /><circle cx={x(7)} cy="90" r="9" fill={c.plot} stroke={tone.limit} strokeWidth="3" /><Mark x={x(8)} y={95} anchor="start">the sponsor decides by here</Mark><path d={`M${x(12)} 40v20M${x(13)} 120v20`} stroke={tone.start} strokeWidth="4" /><Mark x={x(8)} y={38} anchor="start">recover, if help is free</Mark><Mark x={x(8)} y={118} anchor="start">carry on as we are</Mark><DayAxis x={x} y={158} days={[6, 7, 8, 9, 10, 11, 12, 13]} title="Day" /></>;
+  return <><path d={`M${x(6)} 90H${x(7)}`} stroke={tone.start} strokeWidth="4" /><path d={`M${x(7)} 90C${x(7.6)} 90 ${x(7.4)} 50 ${x(8)} 50H${x(12)}`} fill="none" stroke={tone.good} strokeWidth="4" strokeDasharray="8 5" /><path d={`M${x(7)} 90C${x(7.6)} 90 ${x(7.4)} 130 ${x(8)} 130H${x(13)}`} fill="none" stroke={tone.late} strokeWidth="4" /><circle cx={x(7)} cy="90" r="9" fill={c.plot} stroke={tone.limit} strokeWidth="3" /><Mark x={x(8)} y={95} anchor="start">the sponsor decides by here</Mark><path d={`M${x(12)} 40v20M${x(13)} 120v20`} stroke={tone.start} strokeWidth="4" /><Mark x={x(8)} y={38} anchor="start">recover, if a station is confirmed</Mark><Mark x={x(8)} y={118} anchor="start">carry on as we are</Mark><DayAxis x={x} y={158} days={[6, 7, 8, 9, 10, 11, 12, 13]} title="Day" /></>;
 }
 
 function BookEarly() {
-  return <>{Array.from({ length: 12 }, (_, d) => { const [x, y] = [22 + (d % 6) * 60, 34 + Math.floor(d / 6) * 56]; const trial = d >= 8 && d < 11; return <g key={d}><rect x={x} y={y} width="54" height="48" rx="3" fill={trial ? tone.trial : tone.plan} fillOpacity={trial ? 0.22 : 0.04} stroke={trial ? tone.trial : tone.frame} strokeWidth={trial ? 2.4 : 1.3} /><Label x={x + 8} y={y + 17} anchor="start" size={13} mono weight={500} tone={c.muted}>{d + 1}</Label>{trial && <Mark x={x + 27} y={y + 38}>booked</Mark>}</g>; })}<Mark x={22} y={22} anchor="start">Twelve working days</Mark><Guide d="M229 142V158" tone={tone.trial} /><Mark x={229} y={174}>one station, one witness, three days</Mark></>;
+  const x = d => 30 + d * 28;
+  const row = (y, name) => <g><Mark x={x(0)} y={y + 20} anchor="start">{name}</Mark><Guide d={`M${x(0) + 88} ${y + 15}H${x(8) - 6}`} tone={tone.trial} /><Activity id="F" x={x} y={y} from={8} to={11} h={30} text="booked" /></g>;
+  return <><Mark x={x(0)} y={22} anchor="start">Both must be there for the whole trial</Mark>{row(40, 'one station')}{row(84, 'one witness')}<DayAxis x={x} y={134} days={[0, 2, 4, 6, 8, 11, 12]} /></>;
 }
 
 function SmallLoops() {
   const loop = (cx, y, name) => <g><path d={`M${cx - 30} ${y}a30 30 0 1 1 12 24`} fill="none" stroke={tone.good} strokeWidth="3" /><path d={`M${cx - 24} ${y + 17}l4 13 10-9Z`} fill={tone.good} /><Text x={cx} y={y - 2} lines={name} /></g>;
-  return <>{loop(66, 92, ['time', 'first'])}{loop(198, 74, ['add', 'units'])}{loop(330, 56, ['match', 'the log'])}<Arrow x1={104} y1={84} x2={158} y2={78} color={c.muted} /><Arrow x1={236} y1={66} x2={290} y2={60} color={c.muted} /><Mark x={66} y={140}>build a little</Mark><Mark x={198} y={140}>show the operator</Mark><Mark x={330} y={140}>choose what is next</Mark></>;
+  return <>{loop(66, 92, ['time', 'first'])}{loop(198, 74, ['add', 'units'])}{loop(330, 56, ['match', 'the log'])}<Arrow x1={104} y1={84} x2={158} y2={78} color={c.muted} /><Arrow x1={236} y1={66} x2={290} y2={60} color={c.muted} /><Mark x={198} y={144}>each round: build, show, choose</Mark></>;
 }
 
 function LoopsMeetThePlan() {
@@ -44,7 +46,7 @@ function AlreadyAndMaybe() {
 
 function TwoStations() {
   const x = d => 120 + (d - 6) * 78;
-  return <><Mark x={14} y={32} anchor="start">one after</Mark><Mark x={14} y={49} anchor="start">the other</Mark><Activity id="E" x={x} y={24} from={7} to={8} text="setup 1" /><Activity id="E" x={x} y={24} from={8} to={9} text="setup 2" /><Mark x={14} y={86} anchor="start">side by side</Mark><Activity id="E" x={x} y={68} from={7} to={8} text="setup 1" /><Activity id="E" x={x} y={98} from={7} to={8} text="setup 2" /><Mark x={14} y={152} anchor="start">firmware</Mark><Activity id="D" x={x} y={136} from={6} to={8} text="D" /><path d={`M${x(8)} 60V172`} stroke={tone.good} strokeWidth="3.4" /><path d={`M${x(9)} 16V58`} stroke={tone.late} strokeWidth="3.4" /><Mark x={x(8) + 8} y={90} anchor="start">trial starts</Mark><Mark x={x(8) + 8} y={107} anchor="start">a day sooner</Mark><DayAxis x={x} y={172} days={[6, 7, 8, 9]} title="Day" /></>;
+  return <><Mark x={14} y={32} anchor="start">one after</Mark><Mark x={14} y={49} anchor="start">the other</Mark><Activity id="E" x={x} y={24} from={7} to={8} text="config 1" /><Activity id="E" x={x} y={24} from={8} to={9} text="config 2" /><Mark x={14} y={86} anchor="start">side by side</Mark><Activity id="E" x={x} y={68} from={7} to={8} text="config 1" /><Activity id="E" x={x} y={98} from={7} to={8} text="config 2" /><Mark x={14} y={152} anchor="start">firmware</Mark><Activity id="D" x={x} y={136} from={6} to={8} text="D" /><path d={`M${x(8)} 60V172`} stroke={tone.good} strokeWidth="3.4" /><path d={`M${x(9)} 16V58`} stroke={tone.late} strokeWidth="3.4" /><Mark x={x(8) + 8} y={90} anchor="start">trial starts</Mark><Mark x={x(8) + 8} y={107} anchor="start">a day sooner</Mark><DayAxis x={x} y={172} days={[6, 7, 8, 9]} title="Day" /></>;
 }
 
 function CostAgainstDay() {

@@ -60,14 +60,15 @@ export function feedbackCost({ length, every, showing, wrongGuesses }) {
   return { shows, showCost: shows * showing, rework, total: shows * showing + rework };
 }
 
-/** Which named checks still hold the trial gate shut. */
+/** Which checks still hold the trial gate shut. Each name says what is true now, split into short lines for the drawing. */
 export function gateState({ firmware, fixture, station, witness }) {
+  const tested = (part, version) => version === 'v1' ? [part + ' v1', 'is tested'] : ['No test record', `for ${part.toLowerCase()} ${version}`];
   const items = [
-    ['Firmware v1 record', firmware === 'v1', 'Firmware lead'],
-    ['Fixture v1 record', fixture === 'v1', 'Fixture lead'],
-    ['Station booked', station, 'Site owner'],
-    ['Witness confirmed', witness, 'Site owner'],
-  ].map(([name, ok, owner]) => ({ name, ok, owner }));
+    [tested('Firmware', firmware), firmware === 'v1', 'Firmware lead'],
+    [tested('Fixture', fixture), fixture === 'v1', 'Fixture lead'],
+    [station ? ['Station booked'] : ['No written', 'station booking'], station, 'Site owner'],
+    [witness ? ['Witness confirmed'] : ['Witness has', 'not confirmed'], witness, 'Site owner'],
+  ].map(([lines, ok, owner]) => ({ name: lines.join(' '), lines, ok, owner }));
   return { items, open: items.every(({ ok }) => ok), missing: items.filter(({ ok }) => !ok) };
 }
 

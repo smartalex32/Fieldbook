@@ -54,12 +54,12 @@ function GoingInACircle() {
 function ForwardPass() {
   const x = d => 34 + d * 28.5; const y = k => 22 + k * 25;
   const at = Object.fromEntries(rows.map((row, k) => [row.id, y(k)]));
-  return <>{rows.flatMap(row => row.after.map(from => <path key={from + row.id} d={`M${x(byId[from].earlyFinish)} ${at[from] + 20}V${at[row.id]}`} stroke={c.muted} strokeWidth="1.8" strokeDasharray={byId[from].earlyFinish < row.earlyStart ? '3 3' : undefined} />))}{rows.map(row => <g key={row.id}><Activity id={row.id} x={x} y={at[row.id]} from={row.earlyStart} to={row.earlyFinish} h={20} /><Label x={x(row.earlyFinish) + 6} y={at[row.id] + 15} anchor="start" size={13} mono weight={500}>{row.earlyFinish}</Label></g>)}<DayAxis x={x} y={206} days={[0, 2, 4, 6, 8, 10, 12]} /></>;
+  return <>{rows.flatMap(row => row.after.filter(from => byId[from].earlyFinish === row.earlyStart).map(from => <path key={from + row.id} d={`M${x(byId[from].earlyFinish)} ${at[from] + 20}V${at[row.id]}`} stroke={c.muted} strokeWidth="1.8" />))}<Strip x={x(7)} y={at.E} w={x(8) - x(7)} h={20} tone={tone.good} dash="4 3" />{rows.map(row => <g key={row.id}><Activity id={row.id} x={x} y={at[row.id]} from={row.earlyStart} to={row.earlyFinish} h={20} /><Label x={x(row.earlyFinish) + (row.id === 'E' ? 10 : 6)} y={at[row.id] + 15} anchor="start" size={13} mono weight={500}>{row.earlyFinish}</Label></g>)}<DayAxis x={x} y={206} days={[0, 2, 4, 6, 8, 10, 12]} /></>;
 }
 
 function ThreeKindsOfLink() {
-  const cell = (cx, title, a, b, mark, lines) => <g><Mark x={cx} y={22}>{title}</Mark><Strip x={cx - 56 + a[0]} y={38} w={a[1]} h={24} tone={tone.firmware} /><Strip x={cx - 56 + b[0]} y={82} w={b[1]} h={24} tone={tone.fixture} /><path d={`M${cx - 56 + mark} 62V80`} stroke={tone.start} strokeWidth="2.6" /><path d={`M${cx - 61 + mark} 74l5 8 5-8Z`} fill={tone.start} /><Text x={cx} y={130} lines={lines} /></g>;
-  return <>{cell(68, 'finish to start', [0, 54], [56, 54], 56, ['bake, then', 'put on icing'])}{cell(200, 'start to start', [0, 96], [16, 86], 18, ['paint soon after', 'sanding begins'])}{cell(332, 'finish to finish', [0, 90], [34, 78], 88, ['the check ends', 'after the work'])}</>;
+  const cell = (cx, title, a, b, link, tip, lines) => <g><Mark x={cx} y={22}>{title}</Mark><Strip x={cx - 56 + a[0]} y={38} w={a[1]} h={24} tone={tone.firmware} /><Strip x={cx - 56 + b[0]} y={82} w={b[1]} h={24} tone={tone.fixture} /><path d={`M${cx - 56 + link[0]} 50H${cx - 56 + link[1]}V94H${cx - 56 + link[2] - tip * 7}`} fill="none" stroke={tone.start} strokeWidth="2.6" /><path d={`M${cx - 56 + link[2]} 94l${-tip * 9} -5v10Z`} fill={tone.start} /><Text x={cx} y={130} lines={lines} /></g>;
+  return <>{cell(68, 'finish to start', [0, 48], [66, 46], [48, 56, 66], 1, ['bake, then', 'put on icing'])}{cell(200, 'start to start', [0, 92], [18, 90], [0, -10, 18], 1, ['paint soon after', 'sanding begins'])}{cell(332, 'finish to finish', [0, 78], [26, 74], [78, 112, 100], -1, ['the check ends', 'after the work'])}</>;
 }
 
 function PathThatDecides() {

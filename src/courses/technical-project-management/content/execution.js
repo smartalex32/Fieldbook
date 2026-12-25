@@ -90,7 +90,7 @@ export const executionLessons = [
       text: 'A, B and C should have qualified by day 6, so PV = 4 + 12 + 8 = €24k, where k means thousand. Evidence credits only A and B. EV = 4 + 12 = €16k. The incurred costs are €4k, €13k and €3k respectively, so AC = €20k. SV = 16 − 24 = −€8k, and CV = 16 − 20 = −€4k. SPI = 16/24 ≈ 0.667 and CPI = 16/20 = 0.8. The project earned €0.80 of budgeted work per euro incurred. Some costs have already accrued against C, whose credit is still pending under the rule. Investigate the activities before assuming that this efficiency persists.',
     }],
     lab: 'earn-the-credit',
-    labPrompt: 'Accept the fixture and watch both gaps close. Then take the acceptance back and let open work earn half. Which of the two changes shows that something is really finished?',
+    labPrompt: 'Accept the fixture. The work gap closes and the money gap turns from 4 over to 4 under. Then take the acceptance back and let open work earn half. Which of the two changes shows that something is really finished?',
     labModelNote: 'Half credit counts any activity that has started, so here it adds half of the budget of open B or C. Birch uses the rule that open work earns nothing.',
     questions: [
       { prompt: 'A snapshot has PV €24k, EV €16k and AC €20k. How many working days late does its schedule variance imply?', answer: 'SV is −€8k of budgeted accomplishment. Use the statused network to estimate time. For Birch, E’s revised finish day 9 controls the trial’s start and leads to a day-13 forecast, one day later than baseline.' },
@@ -124,7 +124,7 @@ export const executionLessons = [
       text: 'At day 6, add estimates of €5k for remaining C and €6k, €6k, €10k and €4k for D through G. ETC = €31k and EAC = €20k + €31k = €51k. With BAC €50k and CPI 0.8, the continuing-efficiency scenario gives €50k/0.8 = €62.5k. The bottom-up ledger assumes the fixture alignment issue is bounded and the rest of the work proceeds at the quoted rates. Confirm the remaining fixture quote and flag any trial rebooking cost before using €51k for a decision.',
     }],
     lab: 'spend-the-rest',
-    labPrompt: 'Start with the efficiency so far, €0.80 of work for each euro. Raise it until both forecasts agree. Would you believe that number?',
+    labPrompt: 'Start with the efficiency so far, €0.80 of work for each euro. Raise it until both forecasts almost agree. Would you believe that number?',
     labModelNote: 'The first forecast is the money spent plus the remaining budget divided by the chosen efficiency. The second is the money spent plus the owners’ own figures.',
     questions: [
       { prompt: 'Rebooking the trial would add €1.5k to remaining costs. With incurred cost €20k and previous ETC €31k, what is revised EAC?', answer: 'ETC becomes €31k + €1.5k = €32.5k. EAC = €20k + €32.5k = €52.5k. Record the assumption about rebooking as part of the forecast basis.' },
