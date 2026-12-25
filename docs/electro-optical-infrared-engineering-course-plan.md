@@ -84,37 +84,44 @@ Numbered sessions and lectures below follow the public schedules. Administrative
 
 | Group and unit | Lesson | Prerequisites | Illustration |
 | --- | --- | --- | --- |
-| Foundations · Light and measurements | seeing-and-measuring-light · What an optical instrument measures | Entry algebra | Introductory figure |
-| Foundations · Light and measurements | wavelength-power-and-direction · Wavelength, power and direction | seeing-and-measuring-light | None |
-| Foundations · Light and measurements | light-and-bands · Light, bands and measurements | wavelength-power-and-direction | Measurement-chain figure |
-| Foundations · Light and measurements | radiometric-quantities · Radiance, irradiance and photometry | light-and-bands | Receiving-cone figure |
-| Foundations · Light and measurements | thermal-spectra · Planck spectra and thermal emission | radiometric-quantities | Spectrum lab |
-| Foundations · Forming an image | what-a-lens-does · What a lens does | seeing-and-measuring-light | Introductory figure |
-| Foundations · Forming an image | rays-and-focus · Rays, lenses and focus | what-a-lens-does, light-and-bands | Ray lab |
-| Foundations · Forming an image | apertures-and-field · Apertures, throughput and field of view | rays-and-focus, radiometric-quantities | Ray lab |
-| Foundations · Forming an image | optical-diffraction · Diffraction and optical resolution | apertures-and-field | Imaging lab |
-| Applied · Detectors and sensitivity | from-light-to-pixel-readings · How light becomes a pixel reading | rays-and-focus | Introductory figure |
-| Applied · Detectors and sensitivity | focal-plane-arrays · Visible and infrared focal planes | from-light-to-pixel-readings, thermal-spectra, apertures-and-field | Detector-chain figure |
-| Applied · Detectors and sensitivity | signal-and-noise · Exposure, noise and sensitivity | focal-plane-arrays | Exposure lab |
-| Applied · Scene and atmosphere | what-reaches-an-infrared-camera · What reaches an infrared camera | thermal-spectra | None |
-| Applied · Scene and atmosphere | atmospheric-paths · Transmission and path radiance | what-reaches-an-infrared-camera, thermal-spectra | Thermal lab |
-| Applied · Scene and atmosphere | thermal-interpretation · Interpreting a thermal image | atmospheric-paths, signal-and-noise | Thermal lab |
-| Advanced · From samples to evidence | detail-readings-and-calibration · Detail, pixel values and calibration | optical-diffraction, focal-plane-arrays | None |
-| Advanced · From samples to evidence | contrast-and-sampling · Image contrast and spatial sampling | detail-readings-and-calibration, optical-diffraction, focal-plane-arrays | Imaging lab |
-| Advanced · From samples to evidence | calibrated-imagery · Calibration and image processing | contrast-and-sampling, thermal-interpretation | Processing-chain figure |
-| Advanced · Engineering decisions | how-we-know-an-image-measures · How we know what an image measures | calibrated-imagery | None |
-| Advanced · Engineering decisions | validating-performance · Validate a performance claim | how-we-know-an-image-measures, calibrated-imagery, signal-and-noise | None |
-| Advanced · Engineering decisions | design-tradeoffs · Choose a measurement architecture | validating-performance, apertures-and-field | Imaging lab |
+| Foundations · Light and measurements | seeing-and-measuring-light · What an optical instrument measures | Entry algebra | 3 figures |
+| Foundations · Light and measurements | wavelength-power-and-direction · Wavelength, power and direction | seeing-and-measuring-light | 3 figures |
+| Foundations · Light and measurements | light-and-bands · Light, bands and measurements | wavelength-power-and-direction | 3 figures and sources lab |
+| Foundations · Light and measurements | radiometric-quantities · Radiance, irradiance and photometry | light-and-bands | 4 figures and cone lab |
+| Foundations · Light and measurements | thermal-spectra · Planck spectra and thermal emission | radiometric-quantities | 4 figures and spectrum lab |
+| Foundations · Forming an image | what-a-lens-does · What a lens does | seeing-and-measuring-light | 3 figures |
+| Foundations · Forming an image | rays-and-focus · Rays, lenses and focus | what-a-lens-does, light-and-bands | 4 figures and rays lab |
+| Foundations · Forming an image | apertures-and-field · Apertures, throughput and field of view | rays-and-focus, radiometric-quantities | 5 figures and rays lab |
+| Foundations · Forming an image | optical-diffraction · Diffraction and optical resolution | apertures-and-field | 4 figures and point lab |
+| Applied · Detectors and sensitivity | from-light-to-pixel-readings · How light becomes a pixel reading | rays-and-focus | 3 figures |
+| Applied · Detectors and sensitivity | focal-plane-arrays · Visible and infrared focal planes | from-light-to-pixel-readings, thermal-spectra, apertures-and-field | 3 figures and pixel lab |
+| Applied · Detectors and sensitivity | signal-and-noise · Exposure, noise and sensitivity | focal-plane-arrays | 4 figures and exposure lab |
+| Applied · Scene and atmosphere | what-reaches-an-infrared-camera · What reaches an infrared camera | thermal-spectra | 3 figures |
+| Applied · Scene and atmosphere | atmospheric-paths · Transmission and path radiance | what-reaches-an-infrared-camera, thermal-spectra | 4 figures and thermal lab |
+| Applied · Scene and atmosphere | thermal-interpretation · Interpreting a thermal image | atmospheric-paths, signal-and-noise | 3 figures and thermal lab |
+| Advanced · From samples to evidence | detail-readings-and-calibration · Detail, pixel values and calibration | optical-diffraction, focal-plane-arrays | 3 figures |
+| Advanced · From samples to evidence | contrast-and-sampling · Image contrast and spatial sampling | detail-readings-and-calibration, optical-diffraction, focal-plane-arrays | 4 figures and imaging lab |
+| Advanced · From samples to evidence | calibrated-imagery · Calibration and image processing | contrast-and-sampling, thermal-interpretation | 3 figures and correction lab |
+| Advanced · Engineering decisions | how-we-know-an-image-measures · How we know what an image measures | calibrated-imagery | 3 figures |
+| Advanced · Engineering decisions | validating-performance · Validate a performance claim | how-we-know-an-image-measures, calibrated-imagery, signal-and-noise | 3 figures and repeats lab |
+| Advanced · Engineering decisions | design-tradeoffs · Choose a measurement architecture | validating-performance, apertures-and-field | 3 figures and imaging lab |
 
 ## Labs
 
+Every lab has a drawing of the thing itself beside a graph or a second view. Each control changes the drawing. Axes stay fixed, except where the lab says that a scale changes.
+
 | Lab | Learner controls and observations | Used in | Assumptions and limits |
 | --- | --- | --- | --- |
-| Compare thermal spectra | Adjust temperature and band edges. Compare peak wavelength with band-integrated radiance. | thermal-spectra | Ideal blackbodies in vacuum with rectangular passband. No instrument response. |
-| Focus a greenhouse camera | Change object distance, focal length or opening. Observe the ray intersection, sensor plane and defocus. | rays-and-focus, apertures-and-field | Positive ideal thin lens in air with real image. No aberration or diffraction in the drawing. |
-| Compare blur and sampling | Change aperture, wavelength, pitch or grating frequency. Observe optical contrast, pixel contrast and sampled shape. | optical-diffraction, contrast-and-sampling, design-tradeoffs | Incoherent circular pupil, square pixels with full fill, static sinusoid, shift-invariant focus. No aberrations, noise or processing. |
-| Budget a pixel exposure | Change exposure and light rates. Compare signal-to-noise ratio and saturation headroom. | signal-and-noise | Linear photon detector, independent Poisson arrivals and additive read noise. No spatial effects or quantisation. |
-| Interpret a wall and frame | Change emissivity, surroundings and path. Compare apparent temperatures and the brightness of equal-temperature surfaces. | atmospheric-paths, thermal-interpretation | Opaque diffuse grey surfaces, non-scattering isothermal path with constant absorption across a synthetic band. Two uniform patches and no instrument noise. |
+| Reflected sunlight or its own light (added) | Choose a band, temperature, reflectance and sunlight. The arrows and curves show which kind of light leaves the surface. Opens at 0.86 µm, 300 K and 0.30 reflected in daylight. | light-and-bands | Matt opaque surface facing an overhead Sun, no atmosphere. The Sun is an ideal emitter at 5,772 K. |
+| Tilt a receiver in a cone of light (added) | Change the cone and the tilt. The receiver covers less of the cone as it turns. Opens at 0.020 sr, straight on and 0.080 W/m². | radiometric-quantities | Even narrow cone and 4 W/(m²·sr) radiance |
+| Compare thermal spectra (rebuilt) | Change temperature and band edges. The curve moves and the shaded band and share bars follow. Opens at 300 K and 8–14 µm. | thermal-spectra | Ideal blackbodies in vacuum with rectangular passband. No instrument response. |
+| Focus a greenhouse camera (rebuilt) | Change object distance, focal length or opening. Rays move and three marks blur on the sensor picture. Opens in focus at 200 mm. The apertures lesson opens at 100 mm. | rays-and-focus, apertures-and-field | Positive ideal thin lens in air with real image. No aberration or diffraction in the drawing. |
+| Compare blur and sampling (rebuilt) | Change aperture, wavelength, pitch or grating frequency to compare stripes on the sensor and as recorded. | contrast-and-sampling, design-tradeoffs | Incoherent circular pupil, square pixels with full fill, static sinusoid, shift-invariant focus. No aberrations, noise or processing. |
+| Count the light in one pixel (added) | Change wavelength, irradiance, exposure and efficiency. Photons and kept electrons are drawn and plotted. Opens at 1,385 photons and 830 electrons. | focal-plane-arrays | Mean counts in a 5 µm square pixel |
+| Budget a pixel exposure (rebuilt) | Change exposure and light rates. The pixel fills with signal, background and dark charge. Opens at 5 ms and a ratio of 17.31. | signal-and-noise | Linear photon detector, independent Poisson arrivals and additive read noise. No spatial effects or quantisation. |
+| Interpret a wall and frame (rebuilt) | Change emissivity, surroundings and path. The camera picture shows the frame vanish against the wall when surroundings match the surfaces. | atmospheric-paths, thermal-interpretation | Opaque diffuse grey surfaces, non-scattering isothermal path with constant absorption across a synthetic band. Two uniform patches and no instrument noise. |
+| Correct an uneven array (added) | Remove offset, then gain and offset, drift the offsets and narrow the display. False stripes leave and return. | calibrated-imagery | Made-up linear array of 18 by 12 pixels, two exact references, no random noise |
+| Average repeated readings (added) | Change number, bias and scatter. The average settles while bias stays. Opens at 3 readings, 0.4 K bias and 0.10 K scatter. | validating-performance | Fixed list of random numbers and an exact 303.0 K reference |
 
 ## Notation
 
@@ -135,3 +142,11 @@ Interferometers, grating spectroscopy, polarisation optics, near-field diffracti
 - Author technical checks cover SI conversions, benchmark examples and model limits. Focused Node coverage checks exercise the standalone course manifest.
 - Independent technical review by Codex, 3 December 2026, checked worked results, answer keys and lab defaults and limits. The capstone now distinguishes brightness-temperature residual from corrected temperature acceptance and uses an uncertainty-aware reference rule. The thermal exercise changes baseline emissivity and surroundings separately. Corrected the ESA attribution and added a public technical radiometry reference alongside the Arizona syllabus.
 - Registry integration and responsive browser checks passed in Chromium and WebKit. Independent instructional review by Claude Sonnet, 3 December 2026, recomputed the worked and scored answers and checked progression and lab controls. The diffraction lab now teaches Airy radius first, all six unit checks use fresh transfer questions, and a worked example connects radiance, irradiance, charge and noise. Added an exposure comparison to the capstone and allotted more time for the advanced contrast and validation lessons. Human subject-matter expert approval is pending.
+
+### Drawing and lab rebuild, 24 December 2026
+
+- Each of the 21 lessons now opens with an everyday explanation and has 3 to 5 drawings, 72 in all. The course had seven drawings before. Captions, labels and shapes carry the meaning without colour. Greys in the camera pictures stay the same in both themes.
+- Five labs were rebuilt and six were added. The diffraction lesson has its own lab for the image of a single point. The Node tests cover the new models: total and band radiance, the sharing of reflected and emitted light, the Airy pattern, the width of a defocused mark, rays through a flat block, two-reference correction and averaging.
+- The solar temperature, solar radius and distance, the eye-response curve and the atmospheric-window shape in the drawings are teaching values without a listed source. The window drawing has no numerical transmission scale.
+- The exposure lab now uses a dark rate of 1,800 electrons a second, so it opens on the ratio of 17.3 worked out in the lesson. It used 1,000 before.
+- Checks: 15 course Node tests and the shared drawing and equation-term tests pass. All 391 equation terms have a definition. The course browser file passes in Chromium at 320 and 1280 px, including every low, middle and high combination of each lab. Separate checks with wide letters at 320, 375 and 1280 px, with 200% text and with every drawing expanded found no unresolved course fault and no browser error.

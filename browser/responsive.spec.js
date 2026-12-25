@@ -21,7 +21,7 @@ test.describe('phone viewport and touch', () => {
     await expect(page.getByRole('button', { name: 'Open navigation' })).toBeInViewport();
 
     await jump.getByRole('button', { name: 'Illustrations', exact: true }).tap();
-    const expand = page.getByRole('button', { name: 'Expand diagram' });
+    const expand = page.getByRole('button', { name: 'Expand diagram' }).first();
     await expand.tap();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -127,10 +127,10 @@ test.describe('phone viewport and touch', () => {
   });
 
   test('3D visuals leave vertical touch scrolling available', async ({ page }) => {
-    await page.goto('/#lab/array');
-    const canvas = page.getByRole('img', { name: /interactive 3D radiation pattern/i });
-    await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveCSS('touch-action', /pan-y/);
+    await page.goto('/#lab/geometry');
+    await expect(page.getByRole('img', { name: /rotatable three-dimensional/i })).toBeVisible();
+    const view = page.getByRole('group', { name: 'Turn the view with the arrow keys' });
+    await expect(view).toHaveCSS('touch-action', /pan-y/);
     const slider = page.locator('.experiment input[type=range]').first();
     await expect(slider).toBeVisible();
     expect((await slider.boundingBox()).height).toBeGreaterThanOrEqual(44);
