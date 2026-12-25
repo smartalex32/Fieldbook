@@ -19,7 +19,9 @@ const introductoryLessons = [
     figureAfter: 'Send, receive, measure',
     lab: 'overview',
     labOptions: { introductory: true },
-    labPrompt: 'Select each stage to follow the signal from the antenna to the rain cloud and back to the display.',
+    labPrompt: 'Choose stages 1 to 5 in order and follow the signal from the antenna to the rain and back to the display. Then move the rain to 20 km and compare the delay.',
+    intuition: 'Shine a torch into fog at night. You see the fog because it sends some of your own light back to you. A weather radar sees rain in much the same way, with radio waves in place of light.',
+    conceptFigures: { 'A way to measure from a distance': 'range-ring', 'A radio wave and its echo': 'drops-scatter' },
     concepts: [
       {
         title: 'A way to measure from a distance',
@@ -33,8 +35,8 @@ const introductoryLessons = [
       },
       {
         title: 'Send, receive, measure',
-        text: 'A transmitter produces a radio signal. An antenna sends it out and can also collect a returning signal. A receiver makes the weak echo measurable. The instrument analyzes the echo to estimate a property such as distance. A display can then show that estimate as a mark or colored patch.' +
-          "\n\nThe transmitter, receiver, and processor carry out different jobs. A receiver can report a voltage sample without knowing what produced it. The processor compares many samples and makes an estimate. The picture you see is the end of that process, and its colors or symbols must be read using the legend.",
+        text: 'A transmitter produces a radio signal. An antenna sends it out and can also collect a returning signal. A receiver makes the weak echo measurable. A processor analyses the echo to estimate a property such as distance. A display can then show that estimate as a mark or coloured patch.' +
+          '\n\nThe transmitter, receiver, and processor carry out different jobs. A receiver only reports how strong the signal is from moment to moment. It does not know what produced it. The processor compares many of these readings and makes an estimate. The picture you see is the end of that process, and its colours or symbols must be read using the legend.',
       },
     ],
     questions: [
@@ -68,11 +70,13 @@ const introductoryLessons = [
     prerequisites: ['what-is-radar'],
     intuition: 'Imagine timing a clap and its echo. The time on the stopwatch includes travel to the wall and back. A pulse radar uses the same timing idea with radio waves.',
     figureAfter: 'Out and back',
-    labModelNote: 'Compare echo onset in the timing chart, with pulse width and repetition interval held fixed. That chart uses a clear air path and one ideal reflector. The lower chart compares two separate echoes.',
+    labModelNote: 'The chart uses a clear air path, one ideal reflector and one pulse.',
     takeaways: 'In the colocated geometry, use half the total travel distance. At about 300 metres per microsecond, 1 microsecond of round-trip time represents about 150 metres of range.',
     related: ['from-echo-to-display', 'pulse-echo'],
     lab: 'pulse',
-    labPrompt: 'Set Target range to 30 km and then to 80 km. Keep the other controls at their defaults and compare when the received echo appears in the timing chart.',
+    labPrompt: 'The reflector starts at 30 km. Press play and watch when the echo arrives in the timing chart. Then set Target range to 80 km, play again and compare the two delays.',
+    conceptFigures: { 'A pulse is a short burst': 'pulse-stopwatch', 'Radio waves travel fast': 'microsecond-ruler' },
+    labOptions: { view: 'flight' },
     concepts: [
       {
         title: 'A pulse is a short burst',
@@ -81,13 +85,13 @@ const introductoryLessons = [
       },
       {
         title: 'Out and back',
-        text: 'Imagine an object 300 metres from a radar that sends and receives from the same place. The wave travels 300 metres to the object and another 300 metres back. The delay therefore describes 600 metres of travel. Halve the total travel distance to get the range. \\[R = \\frac{c\\tau}{2}\\] Here \\(R\\) is range, \\(c\\) is the speed of the radio wave, and \\(\\tau\\) (tau) is the round-trip echo delay.' +
-          "\n\nThe formula assumes the transmitter and receiver are at essentially the same location. If they are far apart, the two legs can have different lengths. The same timer still measures total path travel, but dividing by two would no longer give the distance from either station to the reflector.",
+        text: 'Imagine an object 300 metres from a radar that sends and receives from the same place. The wave travels 300 metres to the object and another 300 metres back. The delay therefore describes 600 metres of travel. Halve the total travel distance to get the range. \\[R = \\frac{c\\tau}{2}\\] Here \\(R\\) is range, \\(c\\) is the speed of the radio wave, and \\(\\tau\\) (tau) is the round-trip echo delay. The symbol \\(\\tau\\) is a Greek letter often used for a delay.' +
+          '\n\nThe formula assumes the transmitter and receiver are at almost the same place. If they are far apart, the two legs can have different lengths. The same timer still measures total path travel, but dividing by two would no longer give the distance from either station to the reflector.',
       },
       {
         title: 'Radio waves travel fast',
-        text: 'Radio waves in air move at close to 300 metres per microsecond. A microsecond is one millionth of a second. In this simplified example, an echo that takes two microseconds has traveled about 600 metres in total, so the object is about 300 metres away.' +
-          "\n\nA delay interval of 1 microsecond corresponds to about 150 metres of range because the wave has to cover both legs during that interval. So a clock error of even 0.1 microsecond would move all reported ranges by about 15 metres. Fast propagation makes small timing errors visible as meaningful distance errors.",
+        text: 'Radio waves in air move at close to 300 metres per microsecond. A microsecond is one millionth of a second. In this simplified example, an echo that takes two microseconds has travelled about 600 metres in total, so the object is about 300 metres away.' +
+          '\n\nA delay interval of 1 microsecond corresponds to about 150 metres of range because the wave has to cover both legs during that interval. So a clock error of even 0.1 microsecond would move all reported ranges by about 15 metres. Fast propagation makes small timing errors visible as meaningful distance errors.',
       },
     ],
     questions: [
@@ -110,22 +114,29 @@ const introductoryLessons = [
     title: 'From an echo to a display',
     summary: 'Read a radar mark as a measurement of distance and direction. Learn what it can tell you about the observed scene.',
     lab: 'scopes',
-    labPrompt: 'Start with the plan view, which looks down from above. Move the Look bearing control and watch which echoes the selected direction includes.',
+    labPrompt: 'The beam points at 032° and collects two echoes. Move Look bearing to 053° and then to 075°. Watch which marks fill in and what this direction receives.',
+    intuition: 'Stand in a dark field and sweep a narrow torch beam around you. You learn what is out there from where the beam is pointing when something lights up, and from how far away it seems. A radar map is built in the same way.',
+    figureAfter: 'A plan view is a map from above',
+    conceptFigures: {
+      'Distance and direction describe location': 'look-direction',
+      'A mark represents evidence': 'hill-shadow',
+    },
+    labOptions: { simple: true },
     concepts: [
       {
         title: 'Distance and direction describe location',
         text: 'Range alone tells you how far away an echo came from. A rain shower five kilometres away could be north, south, east, or west. A directional antenna can look mainly one way at a time. Its pointing direction when the echo is recorded gives a direction estimate called a bearing.' +
-          "\n\nBearings on a north-up map are usually measured clockwise from north. For example, 090° is east and 180° is south. The pointing direction is typically an estimate because a real antenna illuminates a spread of angles. Later lessons separate beamwidth from how accurately a signal can be centered within it.",
+          '\n\nBearings on a north-up map are usually measured clockwise from north. For example, 090° is east and 180° is south. The pointing direction is typically an estimate because a real antenna illuminates a spread of angles. Later lessons explain how wide that spread is and how precisely a direction can be found inside it.',
       },
       {
         title: 'A plan view is a map from above',
-        text: 'A plan view plots echoes as if you were looking down at the scene. Position on the map shows estimated distance and direction. Many displays also use color to represent a quantity such as the strength of the returned signal. Read the legend to identify what the colors mean.' +
-          "\n\nThe displayed distance can be measured along the line of sight or projected onto the ground. A nearby hill or a tall storm can make those distances differ. Look for labels such as slant range or ground range before using the map to compare two products.",
+        text: 'A plan view plots echoes as if you were looking down at the scene. Position on the map shows estimated distance and direction. Many displays also use colour to represent a quantity such as the strength of the returned signal. Read the legend to identify what the colours mean.' +
+          '\n\nThe displayed distance can be measured along the line of sight, called slant range, or along the ground, called ground range. A nearby hill or a tall storm can make those distances differ. Look for these labels before using the map to compare two products.',
       },
       {
         title: 'A mark represents evidence',
         text: 'A mark comes from a measured return. Rain, terrain, and other surfaces can all make echoes. Noise means unwanted variation in the measurement, and it can hide weak echoes. A blank patch on a display means the instrument has reported no return there under the chosen settings. That alone cannot establish what is present.' +
-          "\n\nStart by checking what the radar could observe. A hill can hide a lower object behind it, and a wide color scale can hide a weak return. Conversely, a building can give a perfectly real echo that is irrelevant to the question you are asking. A visible mark and a confident interpretation are two different things.",
+          '\n\nStart by checking what the radar could observe. A hill can hide a lower object behind it, and a wide colour scale can hide a weak return. Conversely, a building can give a perfectly real echo that is irrelevant to the question you are asking. A visible mark and a confident interpretation are two different things.',
       },
     ],
     questions: [
@@ -153,23 +164,31 @@ const militaryContextLessons = [
     id: 'radar-in-military-history',
     title: 'Radar in military history',
     summary: 'Read World War II radar as a history of instruments, operators, and the movement of ideas into peacetime research.',
+    intuition: 'A friend writes to you every few days during a journey. Between two letters you do not know where they are. Years later, with all the letters in front of you, the gaps look smaller than they did at the time.',
+    conceptFigures: {
+      'An early-warning record': 'history-three-sources',
+      'The measurement and its interpretation': 'history-steps',
+      'After the war': 'history-after-the-war',
+    },
     lab: 'radar-in-military-history',
-    labPrompt: 'Move between the fictional log entries. Identify the observation you can cite at each time and what the gap leaves unknown.',
+    labPrompt: 'This log is invented. At 12 minutes the newest entry is 4 minutes old and says 61 km. For the people in the room the object could be anywhere from 37 to 85 km away. Switch to Historian, later. The entry at 19 minutes is now known as well, and the range shrinks to 37 to 62 km. Then switch back to In the room, then, and move the time. When is the most unknown? It is at 18 minutes, just before the next entry: 120 km, against 12 km for the historian.',
     concepts: [
       {
         title: 'An early-warning record',
-        text: 'Britain used its Chain Home radar network during World War II. Museum exhibits preserve components from those stations. A surviving instrument, a dated operator record, and a later account offer different kinds of evidence about how a system was used.' +
-          "\n\nChain Home is a case study in measurement and reporting. An archived log can establish the sequence in which indications reached people, while a component illustrates the physical interface. That separation of sensor observation from interpreted report is also central to assessing modern recorded systems.",
+        text: 'During the Second World War, Britain used a network of radar stations called Chain Home. Museums keep parts of those stations.\n\n' +
+          'A surviving part shows how the equipment was built and used. A dated log shows what an operator reported and when. An account written years later explains the setting. Each is evidence of a different kind, and none replaces the others.',
       },
       {
         title: 'The measurement and its interpretation',
-        text: 'A received echo was only one part of a historical record. An operator had to read an instrument and record what the display indicated. A historian can compare that report with other records to understand what the people involved could know at the time.' +
-          "\n\nRecorded marks may combine instrument measurements, reporting conventions, and human judgment. Look for annotations about timing or confidence and corroborate events with independent records. A later narrative can explain context but it cannot retroactively add detail to the original observation.",
+        text: 'An echo was only the start. An operator had to read the display, judge it and write something down. The entry therefore mixes the measurement, the rules for reporting and a human judgement.\n\n' +
+          'A historian compares the log with other records from the same time. The aim is to find out what those people could know at that moment, and not what we know today.\n\n' +
+          'Look for notes about the time and about doubt. A later story can explain an entry. It cannot add detail that was never recorded.',
       },
       {
         title: 'After the war',
-        text: 'The wartime MIT Radiation Laboratory concentrated on microwave radar. MIT established its Research Laboratory of Electronics in 1946 as a successor, carrying wartime research experience into a peacetime university laboratory.' +
-          "\n\nThe MIT Radiation Laboratory series consolidated a body of microwave engineering into material available for later research. Compare this institutional history with weather or Earth-observation instruments to trace which shared capabilities, such as stable timing, carried over into civilian science.",
+        text: 'In the United States, the wartime Radiation Laboratory at the Massachusetts Institute of Technology (MIT) worked on microwave radar. In 1946 MIT founded its Research Laboratory of Electronics as a successor. Experience from the war moved into peacetime research.\n\n' +
+          'The Radiation Laboratory also published a series of books on microwave engineering, which other researchers could use.\n\n' +
+          'Weather radar and radar for observing the Earth need the same skills, such as stable timing. When you compare instruments, ask which skill was carried over and what was new.',
       },
     ],
     questions: [
@@ -194,23 +213,32 @@ const militaryContextLessons = [
     prerequisites: ['weather-radar', 'radar-in-military-history'],
     title: 'Military weather support & public forecasts',
     summary: 'See how the U.S. Air Force Reserve’s Hurricane Hunters and civilian forecasters combine observations of tropical storms.',
+    intuition: 'To describe a swimming pool you could photograph it from the side, or drop a thermometer in and read it on the way down. The photograph covers everything but has no temperatures. The thermometer is exact, but only along one line. Storm crews use both.',
+    conceptFigures: {
+      'Military support for a public service': 'storm-to-forecast',
+      'Radar observes echoes across a scene': 'storm-banked-aircraft',
+      'Direct measurements complement radar maps': 'storm-line-or-volume',
+    },
     lab: 'weather',
-    labPrompt: 'Use the reflectivity view to locate a storm feature. Identify which questions would still require a direct airborne measurement at a known position and time.',
+    labPrompt: 'Choose Reflectivity and find the strongest shower, about 80 km to the north-west. Then choose Velocity and read whether the drops there come closer or go away. Finally list what neither view tells you, such as the air pressure in the storm. For that, an instrument has to be there, at a known place and time.',
     concepts: [
       {
         title: 'Military support for a public service',
-        text: 'The U.S. Air Force Reserve’s 53rd Weather Reconnaissance Squadron collects storm observations for the National Hurricane Center. The center uses these data alongside other measurements to develop forecasts for the public.' +
-          "\n\nA forecast combines observations from several organizations using shared conventions for location, altitude and time. Provenance allows analysts to determine which data came directly from the storm and which fields were estimated by a model. Operational coordination matters as much as the instrument itself.",
+        text: 'The 53rd Weather Reconnaissance Squadron of the U.S. Air Force Reserve flies into tropical storms. Its crews are known as Hurricane Hunters. They send their measurements to the National Hurricane Center, which makes forecasts for the public.\n\n' +
+          'The Center combines them with data from satellites, buoys and other sources. This works only if all of them state place, height and time in the same way.\n\n' +
+          'It must also stay clear which values were measured in the storm and which were calculated by a model.',
       },
       {
         title: 'Radar observes echoes across a scene',
-        text: 'Crews use airborne weather radar to see where precipitation returns are concentrated around the aircraft. Echo strength and radial motion describe different properties. Forecasters also use other instruments because estimating the properties of a storm takes more than one type of observation.' +
-          "\n\nAn aircraft radar looks from a moving and sometimes tilted platform. Equal positions in a display can correspond to different heights when roll, pitch or tilt changes. Compare the geometry and return quantity before treating a change in displayed intensity as a change in the storm.",
+        text: 'The crews use the weather radar of the aircraft to see where rain is strong around them. The strength of an echo and its motion are two different things, and other instruments add what the radar cannot measure.\n\n' +
+          'The aircraft moves, climbs and tilts. Without correction, one side of the beam looks lower and the other higher when it banks in a turn. The same place on the display then belongs to a different height. Many weather radars keep the antenna level by themselves, but only up to a certain tilt.\n\n' +
+          'So check the position of the aircraft first. Only then call a change on the display a change in the storm.',
       },
       {
         title: 'Direct measurements complement radar maps',
-        text: 'A dropsonde is an instrument that measures atmospheric properties as it descends. It can report air pressure, temperature, and other properties along its path. A weather-radar display provides a broad view of measurable echoes, while direct measurements can characterize the air at particular points.' +
-          "\n\nA dropsonde samples points along a falling path with known times and positions. A radar value may average a much larger observation volume. Compare both in the context of this sampling difference. A disagreement can reflect real spatial variation instead of an instrument fault.",
+        text: 'A dropsonde is a small tube with sensors that falls on a parachute. On the way down it measures pressure, temperature, humidity and wind, and sends the values to the aircraft.\n\n' +
+          'It measures along one line, at known times and places. A radar value is an average over a large volume of air. If the two differ, neither has to be wrong, because the storm is not the same everywhere.\n\n' +
+          'Together they give what one alone cannot: a wide view, and exact values at some points in it.',
       },
     ],
     questions: [

@@ -47,7 +47,7 @@ Inspected 2026-12-07. The independently authored coverage authorities are Gallag
 | 3GPP TS 38.211 v18.3.0 / ETSI TS 138 211 (08/2024), [§§4, 5.1, 5.3.1](https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/18.03.00_60/ts_138211v180300p.pdf) | New Radio resource grid, modulation, OFDM example. |
 | 3GPP TS 38.212 v18.3.0 / ETSI TS 138 212 (08/2024), [Tables 5.3-1 and 5.3-2, §§6.2, 7.2–7.3](https://www.etsi.org/deliver/etsi_ts/138200_138299/138212/18.03.00_60/ts_138212v180300p.pdf) | LDPC for UL-SCH and DL-SCH transport channels and polar coding for downlink control information. |
 | IEEE Std 802.11-2024, [base revision record](https://standards.ieee.org/ieee/802.11/10548/) and [historical 802.11ax-2021 amendment](https://standards.ieee.org/ieee/802.11ax/7180/) | Official records inspected. The 2024 revision incorporates the high-efficiency WLAN amendment. Its complete normative text was identified for further study. |
-| CCSDS 131.0-B-6 (04/2026, EC1 06/2026), [Blue Book §§4–5, 8–9](https://ccsds.org/view/bluebooks/entry/4803/). [Historical Issue 5](https://ccsds.org/Pubs/131x0b5.pdf), §§3–4, 7, 9 | Both PDFs inspected. Issue 6 adds transfer frame slicing and updates synchronisation conventions. The Reed–Solomon examples use the profiles retained in Issue 6. |
+| CCSDS 131.0-B-6 (04/2026, EC1 06/2026), [Blue Book §§4–5, 8–9](https://ccsds.org/view/bluebooks/entry/4803/). [Historical Issue 5](https://ccsds.org/Pubs/131x0b5.pdf), §§3–4, 7, 9 | Both PDFs inspected. The lessons cite Issue 6 only. The Reed–Solomon examples use the profiles retained in Issue 6. |
 | ITU-T G.9807.1 [base edition (02/2023), Annex B §§B.9 and B.11](https://www.itu.int/rec/T-REC-G.9807.1-202302-I/en) and [Amd. 1 (05/2025)](https://www.itu.int/epublications/publication/itu-t-g-9807-1-2023-amd-1-2025-05) | XGS-PON nominal physical-layer line rate and burst overhead as a fibre example. |
 | LoRa Alliance TS001-1.0.4, [publication and specification](https://lora-alliance.org/resource_hub/ts001-1-0-4-lorawan-l2-1-0-4-specification/) | Identifies the separate link-layer specification. No regional channels, power, availability or limits inferred from it. |
 | Candidates only: full IEEE Std 802.11-2024 clause inventory, IEEE 802.11be amendment, LoRaWAN regional parameters, as-deployed operator profiles, DVB-S2X | No normative claims. Inspect editions and clauses if later depth requires them. |
@@ -75,7 +75,7 @@ Each row accounts for a chapter or a contiguous topic group in the inspected inv
 
 ## Outline
 
-Minutes are individual study estimates. Prerequisites are listed after the outcome. F marks a figure and L a lab. Every unit ends in a separate scored assessment.
+Minutes are individual study estimates. Prerequisites are listed after the outcome. F gives the number of drawings and L names a lab. Every unit ends in a separate scored assessment.
 
 ### Foundations
 
@@ -85,11 +85,11 @@ Read a link as a chain of representations and put bounds on what it can carry.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| from-gauge-to-gateway | From gauge to gateway · Intro: follow a water-level reading through a sender, path and receiver | Entry | F / 5 |
-| link-chain | Account for a report · Convert sensor records to bits, line rate and airtime | from-gauge-to-gateway | — / 11 |
-| noise-and-bandwidth | Read the received signal · Separate band, attenuation, noise and interference | link-chain | — / 11 |
-| decibel-ledger | Read a decibel ledger · Bridge: logarithmic ratios, dBm and gains | noise-and-bandwidth | — / 6 |
-| thermal-noise-and-budget | Calculate link margin · Gain/loss ledger, thermal noise, sensitivity and reserve | decibel-ledger | L link-budget / 15 |
+| from-gauge-to-gateway | From gauge to gateway · Intro: follow a water-level reading through a sender, path and receiver | Entry | F ×3 / 5 |
+| link-chain | Account for a report · Convert sensor records to bits, line rate and airtime | from-gauge-to-gateway | F ×3, L airtime / 11 |
+| noise-and-bandwidth | Read the received signal · Separate band, attenuation, noise and interference | link-chain | F ×3 / 11 |
+| decibel-ledger | Read a decibel ledger · Bridge: logarithmic ratios, dBm and gains | noise-and-bandwidth | F ×3 / 6 |
+| thermal-noise-and-budget | Calculate link margin · Gain/loss ledger, thermal noise, sensitivity and reserve | decibel-ledger | F ×3, L link-budget / 15 |
 
 Review `links-check`: airtime, power units and margin.
 
@@ -97,10 +97,10 @@ Review `links-check`: airtime, power units and margin.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| uncertainty-before-encoding | Which reports carry news? · Intro: predictability, encoding and finite room on a link | link-chain | — / 5 |
-| probability-and-bits | Read a two-way probability table · Bridge: probability, joint outcomes and base-two logs | uncertainty-before-encoding | — / 6 |
-| entropy-and-information | Measure uncertainty and information · Self-information, entropy, conditional entropy and mutual information | uncertainty-before-encoding, probability-and-bits | F / 14 |
-| bandwidth-and-capacity | Screen rate against bandwidth · Nyquist signalling, Shannon capacity and energy per bit | entropy-and-information, thermal-noise-and-budget | L bandwidth / 15 |
+| uncertainty-before-encoding | Which reports carry news? · Intro: predictability, encoding and finite room on a link | link-chain | F ×2 / 5 |
+| probability-and-bits | Read a two-way probability table · Bridge: probability, joint outcomes and base-two logs | uncertainty-before-encoding | F ×2 / 6 |
+| entropy-and-information | Measure uncertainty and information · Self-information, entropy, conditional entropy and mutual information | uncertainty-before-encoding, probability-and-bits | F ×3, L entropy / 14 |
+| bandwidth-and-capacity | Screen rate against bandwidth · Nyquist signalling, Shannon capacity and energy per bit | entropy-and-information, thermal-noise-and-budget | F ×4, L bandwidth / 15 |
 
 Review `limits-check`: binary symmetric channel, rate bound and energy ratio.
 
@@ -112,14 +112,14 @@ Choose a waveform, measure decisions and add protection for damaged reports.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| changing-a-carrier | Make a wave carry a choice · Intro: varying size, pace and phase | noise-and-bandwidth | — / 5 |
-| carrier-and-iq | Read two carrier coordinates · Bridge: sinusoids, phase, projections and I/Q | changing-a-carrier | F / 6 |
-| analog-modulation | Compare AM, FM and PM · Read envelope and phase, infer frequency and bandwidth | changing-a-carrier, carrier-and-iq | L waveforms / 13 |
-| digital-keying | Compare ASK, FSK and PSK · Label symbols, measure symbol rate and compare traces | analog-modulation, bandwidth-and-capacity | L waveforms / 13 |
-| constellations | Read BPSK, QPSK and QAM · Symbol energy, Gray mapping and decision distance | digital-keying, carrier-and-iq | F, L constellation / 16 |
-| reading-a-sampled-pulse | When sampled pulses overlap · Bridge: clocked sampling, delayed copy, correlation and matched response | constellations | — / 6 |
-| pulse-shaping-and-eyes | Find a useful sampling instant · Matched response, raised cosine, ISI, eye and timing | reading-a-sampled-pulse | L eye / 15 |
-| measuring-error | Compare bit and symbol errors · Detection, BER/SER counts, analytic BPSK and finite trials | constellations, pulse-shaping-and-eyes | L constellation / 15 |
+| changing-a-carrier | Make a wave carry a choice · Intro: varying size, pace and phase | noise-and-bandwidth | F ×2 / 5 |
+| carrier-and-iq | Read two carrier coordinates · Bridge: sinusoids, phase, projections and I/Q | changing-a-carrier | F ×3 / 6 |
+| analog-modulation | Compare AM, FM and PM · Read envelope and phase, infer frequency and bandwidth | changing-a-carrier, carrier-and-iq | F ×3, L waveforms / 13 |
+| digital-keying | Compare ASK, FSK and PSK · Label symbols, measure symbol rate and compare traces | analog-modulation, bandwidth-and-capacity | F ×3, L keying / 13 |
+| constellations | Read BPSK, QPSK and QAM · Symbol energy, Gray mapping and decision distance | digital-keying, carrier-and-iq | F ×3, L symbols / 16 |
+| reading-a-sampled-pulse | When sampled pulses overlap · Bridge: clocked sampling, delayed copy, correlation and matched response | constellations | F ×3 / 6 |
+| pulse-shaping-and-eyes | Find a useful sampling instant · Matched response, raised cosine, ISI, eye and timing | reading-a-sampled-pulse | F ×3, L eye / 15 |
+| measuring-error | Compare bit and symbol errors · Detection, BER/SER counts, analytic BPSK and finite trials | constellations, pulse-shaping-and-eyes | F ×3, L constellation / 15 |
 
 Review `modulation-check`: constellation reading, bandwidth, pulse overlap and error accounting.
 
@@ -127,13 +127,13 @@ Review `modulation-check`: constellation reading, bandwidth, pulse overlap and e
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| check-or-correct | What if the report changes on the way? · Intro: detect, correct and retry | measuring-error | — / 5 |
-| binary-checks | Add bits without carries · Bridge: exclusive OR, position labels and division with XOR | check-or-correct | — / 6 |
-| parity-checksum-crc | Choose a detector · Parity, additive checksum and polynomial remainder, undetected patterns | check-or-correct, binary-checks | — / 14 |
-| hamming-block-codes | Correct one bit in a block · Hamming distance, Hamming(7,4), syndrome, rate | parity-checksum-crc | F, L coding / 15 |
-| convolutional-and-viterbi | Decode a short history · Memory, path costs and survivor decisions | hamming-block-codes | F / 16 |
-| modern-code-families | Compare Reed–Solomon, LDPC and polar codes · Symbols, sparse constraints and synthetic channel reliability | convolutional-and-viterbi, entropy-and-information | — / 14 |
-| interleaving-and-retries | Protect a report against bursts · Interleaving, FEC, ARQ, retry cost and residual loss | modern-code-families, link-chain | L coding / 15 |
+| check-or-correct | What if the report changes on the way? · Intro: detect, correct and retry | measuring-error | F ×2 / 5 |
+| binary-checks | Add bits without carries · Bridge: exclusive OR, position labels and division with XOR | check-or-correct | F ×2 / 6 |
+| parity-checksum-crc | Choose a detector · Parity, additive checksum and polynomial remainder, undetected patterns | check-or-correct, binary-checks | F ×2, L detect / 14 |
+| hamming-block-codes | Correct one bit in a block · Hamming distance, Hamming(7,4), syndrome, rate | parity-checksum-crc | F ×3, L coding / 15 |
+| convolutional-and-viterbi | Decode a short history · Memory, path costs and survivor decisions | hamming-block-codes | F ×3, L viterbi / 16 |
+| modern-code-families | Compare Reed–Solomon, LDPC and polar codes · Symbols, sparse constraints and synthetic channel reliability | convolutional-and-viterbi, entropy-and-information | F ×3 / 14 |
+| interleaving-and-retries | Protect a report against bursts · Interleaving, FEC, ARQ, retry cost and residual loss | modern-code-families, link-chain | F ×3, L coding / 15 |
 
 Review `coding-check`: detection boundaries, state paths and burst/retry trade-off.
 
@@ -145,10 +145,10 @@ Recover symbols in changing channels and judge what the evidence supports.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| finding-the-symbols | What must a receiver find again? · Intro: identify the pattern, clock and carrier | pulse-shaping-and-eyes | — / 5 |
-| delay-and-correlation | Compare a trace with a delayed copy · Bridge: lag, sample tap, dot product | finding-the-symbols, reading-a-sampled-pulse | F / 6 |
-| timing-and-carrier | Locate known symbols and track rotation · Timing error, carrier offset and phase | finding-the-symbols, delay-and-correlation, carrier-and-iq | — / 14 |
-| channel-estimation-and-equalisation | Model and undo channel distortion · Multipath, Doppler, fading, pilots and equalisation | timing-and-carrier | F, L multipath / 16 |
+| finding-the-symbols | What must a receiver find again? · Intro: identify the pattern, clock and carrier | pulse-shaping-and-eyes | F ×2 / 5 |
+| delay-and-correlation | Compare a trace with a delayed copy · Bridge: lag, sample tap, dot product | finding-the-symbols, reading-a-sampled-pulse | F ×2 / 6 |
+| timing-and-carrier | Locate known symbols and track rotation · Timing error, carrier offset and phase | finding-the-symbols, delay-and-correlation, carrier-and-iq | F ×3, L timing / 14 |
+| channel-estimation-and-equalisation | Model and undo channel distortion · Multipath, Doppler, fading, pilots and equalisation | timing-and-carrier | F ×3, L multipath / 16 |
 
 Review `receivers-check`: delay and frequency estimate, plus equaliser limits.
 
@@ -156,11 +156,11 @@ Review `receivers-check`: delay and frequency estimate, plus equaliser limits.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| sharing-time-frequency-space | How can links share the same path? · Intro: separate users by time, tone, pattern or view | channel-estimation-and-equalisation | — / 5 |
-| multiplexing-and-spreading | Compare sharing methods · Time, frequency, wavelength and code, with spreading | sharing-time-frequency-space, delay-and-correlation | F / 13 |
-| tones-and-orthogonality | Read tones over a finite window · Bridge: orthogonality, tone projections and paired transforms | multiplexing-and-spreading | — / 6 |
-| ofdm-guard-and-overhead | Protect parallel tones against echoes · Subcarrier spacing, cyclic prefix, pilot/equalisation and rate | tones-and-orthogonality, channel-estimation-and-equalisation | F, L multipath / 16 |
-| mimo-and-adaptation | Choose spatial reuse or reliability · MIMO matrix/rank, diversity, feedback and modulation/code adaptation | ofdm-guard-and-overhead, modern-code-families | — / 16 |
+| sharing-time-frequency-space | How can links share the same path? · Intro: separate users by time, tone, pattern or view | channel-estimation-and-equalisation | F ×2 / 5 |
+| multiplexing-and-spreading | Compare sharing methods · Time, frequency, wavelength and code, with spreading | sharing-time-frequency-space, delay-and-correlation | F ×3, L spreading / 13 |
+| tones-and-orthogonality | Read tones over a finite window · Bridge: orthogonality, tone projections and paired transforms | multiplexing-and-spreading | F ×2 / 6 |
+| ofdm-guard-and-overhead | Protect parallel tones against echoes · Subcarrier spacing, cyclic prefix, pilot/equalisation and rate | tones-and-orthogonality, channel-estimation-and-equalisation | F ×3, L guard / 16 |
+| mimo-and-adaptation | Choose spatial reuse or reliability · MIMO matrix/rank, diversity, feedback and modulation/code adaptation | ofdm-guard-and-overhead, modern-code-families | F ×3, L mimo / 16 |
 
 Review `sharing-check`: shared resource, prefix boundary and spatial rank.
 
@@ -168,12 +168,12 @@ Review `sharing-check`: shared resource, prefix boundary and spatial rank.
 
 | ID | Title and outcome | Preparation | Media / min |
 | --- | --- | --- | --- |
-| choosing-a-link | What counts as a usable link? · Intro: payload, energy, latency, availability and evidence | mimo-and-adaptation | — / 5 |
-| software-defined-radio | Trace a software-defined receiver · Clock, gain, filtering, I/Q, synchronisation and diagnostics | choosing-a-link, timing-and-carrier | F / 12 |
-| cellular-and-wifi | Compare scheduled resources with shared local access · Pinned NR/Wi-Fi cases and limits | software-defined-radio, ofdm-guard-and-overhead | — / 14 |
-| satellite-and-optical | Read a satellite or fibre budget · Delay, gains/losses, coding and splitters | thermal-noise-and-budget, cellular-and-wifi | — / 14 |
-| telemetry-and-iot | Budget autonomous telemetry · Reporting cadence, energy, loss and gateway choices | satellite-and-optical, interleaving-and-retries | — / 14 |
-| link-evaluation | Decide if a design is ready for a field trial · Requirements, scenario tests and uncertainty | telemetry-and-iot, measuring-error, mimo-and-adaptation | — / 16 |
+| choosing-a-link | What counts as a usable link? · Intro: payload, energy, latency, availability and evidence | mimo-and-adaptation | F ×2 / 5 |
+| software-defined-radio | Trace a software-defined receiver · Clock, gain, filtering, I/Q, synchronisation and diagnostics | choosing-a-link, timing-and-carrier | F ×3, L capture / 12 |
+| cellular-and-wifi | Compare scheduled resources with shared local access · Pinned NR/Wi-Fi cases and limits | software-defined-radio, ofdm-guard-and-overhead | F ×3 / 14 |
+| satellite-and-optical | Read a satellite or fibre budget · Delay, gains/losses, coding and splitters | thermal-noise-and-budget, cellular-and-wifi | F ×3 / 14 |
+| telemetry-and-iot | Budget autonomous telemetry · Reporting cadence, energy, loss and gateway choices | satellite-and-optical, interleaving-and-retries | F ×3, L energy / 14 |
+| link-evaluation | Decide if a design is ready for a field trial · Requirements, scenario tests and uncertainty | telemetry-and-iot, measuring-error, mimo-and-adaptation | F ×3, L trials / 16 |
 
 Review `systems-check`: latency, goodput and confidence. Capstone `watershed-link-review` assembles the design and compares an uncoded and coded option in nominal and seasonal-loss cases, with independent checks and a defensible go/no-go decision.
 
@@ -181,17 +181,30 @@ Formative scored checks in `entropy-and-information`, `constellations` and `ofdm
 
 ## Labs
 
-Native controls, shared responsive axes, theme tokens, text summaries and per-lesson defaults. No acquired signals or transmission. Every stochastic trace uses a fixed seed so learners can interpret changes to one control.
+Labs use native controls, theme tokens, fixed axes, spoken text for every drawing and defaults set by the lesson. No acquired signals or transmission. Every noisy picture uses fixed values, so a change comes only from the control that moved. Three introductions teach ideas that need a lab but cannot hold one, so `symbols`, `timing` and `guard` put that experiment first in the next lesson that uses it.
 
-| ID | Controls and model | Independent calculation or boundary |
+| ID | Controls and model | Check or boundary |
 | --- | --- | --- |
-| link-budget | Path (km), excess loss (dB), receive bandwidth (kHz); 915 MHz illustrative carrier, 0 dBm transmit, unity antennas, 6 dB noise figure, 290 K reference, 6 dB required signal-to-noise ratio; no fading/interference distribution | At 1 km free-space loss 91.676 dB, noise −127.006 dBm for 12.5 kHz, with 20 dB excess the margin is 9.330 dB. Extra 12 dB gives −2.670 dB. Doubling path gives 6.021 dB additional loss. |
-| bandwidth | Channel width (kHz), received in-band SNR (dB, held fixed per control setting), constellation size (levels), ideal real low-pass signalling Nyquist rate and AWGN capacity in the same bandwidth convention | 12.5 kHz at 6 dB gives 28.956 kbit/s. Two levels yield 25 and four yield 50 kbit/s in the independent noiseless bound; bounds coincide only for some settings. 0 dB gives 1 bit/s/Hz. |
-| waveforms | Mode selection AM/FM/PM/ASK/FSK/BPSK; message tone or fixed bits, modulation strength (fraction), fixed time grid, ideal passband trace without a receive filter | Zero analog modulation gives one common carrier, binary BPSK flips sign at a boundary, continuous-phase FSK retains phase through a transition. |
-| constellation | BPSK/QPSK/16-QAM and energy per bit to density (dB); unit average symbol energy, fixed synthetic equiprobable labels and independent Gaussian I/Q decision noise, nearest-neighbour hard decisions, mode-matched coherent analytic bit error probability on a base-ten log curve with a cursor and an observed marker when the error count is nonzero; noise variance N₀/2 per real axis | Ideal minimum distances 2, √2, 2/√10; analytic coherent BPSK BER at 0 dB is 0.0786496 and at 6 dB is 0.00238829. Compute observed BER and SER from actual decisions. |
-| eye | Excess bandwidth (roll-off), echo gain and decision phase (symbol periods); noiseless raised-cosine response and echo delayed one symbol, a balanced 32-pattern display truncated at ±16 symbols, and a worst-case ±200-symbol sum | At zero echo and correct timing exact ±1 levels. Gain 0.5 with same/opposite preceding signs gives level extremes and inner opening 1. At phase 0.25 with no echo, worst-case signed gaps are about −3.563 at zero roll-off and +0.508 at roll-off 0.35. |
-| coding | First flipped bit, burst length and interleaver on/off; two Hamming(7,4) words, hard decisions, display emitted and decoded data and truth errors | Data 1011 encodes as 0110011 (parity positions 1,2,4); single-bit flips all correct. Burst at positions 1–2 makes syndrome 3 in word A and miscorrects its third bit. Interleaving puts one error in each and recovers both. CRC paper check: 1101 divided after appending 000 by 1011 leaves 001. |
-| multipath | Echo delay and guard length (samples), echo gain and cyclic copy versus zero padding; one direct path and one real echo, eight synthetic tones, two different adjacent blocks, perfect timing, noiseless discrete receiver with known channel comparison | With the previous block a unit impulse at index 7 and the current block with samples 1 and 0.5 at indices 0 and 7, use the DFT and divide received tones by nonzero transmitted tones. Echo delay 2 and gain 0.5 give gains 1.5, 1−0.5j, 0.5 on tones 0, 1, 2. A two-sample prefix gives circular convolution. One cyclic prefix sample gives +0.5 residual at retained sample 0. A two-sample zero guard omits the wrapped tail, leaving −0.25 at sample 1. Zero echo eliminates this residual at every prefix. |
+| airtime | Payload and extra bits, line rate, time between reports. Every report is sent once at a constant rate. | 192 + 64 bits at 1,000 bit/s take 0.256 s, or 0.427% of a minute. |
+| link-budget | Distance, excess loss, receiver bandwidth. 915 MHz, 0 dBm, unity antennas, 6 dB noise figure, 290 K, 6 dB required ratio. | At 1 km and 20 dB: loss 91.68 dB, margin 9.33 dB. At 32 dB the margin is −2.67 dB. Doubling the distance costs 6.02 dB. |
+| entropy | Share of rises and share of flipped labels in a binary channel. | Even labels with 12.5% flips: 1 − 0.544 = 0.456 bit. At 50% flips nothing is learned. |
+| bandwidth | Bandwidth, signal-to-noise ratio, number of levels. | 12.5 kHz at 6 dB: 28.96 kbit/s. Two and four levels give 25 and 50 kbit/s without noise. |
+| waveforms | AM, FM or PM, strength and time. | Zero strength gives one plain carrier in all three. |
+| keying | ASK, FSK or BPSK and the slot to read. | Four fixed bits, one each millisecond. |
+| symbols | First part: I and Q weights and place in the cycle. Second part: the constellation lab. | Weights 0.8 and 0.6 have size 1 and phase 36.9°. |
+| constellation | BPSK, QPSK or 16-QAM and energy per bit. 2,048 seeded symbols, nearest-point decisions. | BPSK at 0 dB: 7.86% predicted, 8.64% counted. A run with no errors is not drawn at zero on the logarithmic axis. |
+| eye | Roll-off, echo gain, sampling time. The echo is one symbol late. | Exact ±1 levels with no echo. A 0.5 echo halves the opening. |
+| detect | Seven bits of 1101001 to flip. | Bits 5 and 6: parity misses. Bits 2, 4 and 5: the cyclic redundancy check with generator 1011 misses. |
+| coding | First bit hit, burst length, sending order. Two Hamming(7,4) words. | A burst on bits 1 and 2 points to position 3 and damages the payload. Interleaved, both words recover. |
+| viterbi | Six received bits and the number of pairs read. | 11 00 00 gives message 10 at cost 1, as in the worked example. 11 01 00 gives cost 0. |
+| timing | First part: start of the pattern, noise, echo. Second part: frequency offset and pilot spacing. | A perfect match scores 7. At 300 Hz and 2 ms the estimate is −200 Hz, and at 1.5 ms it is right. At 250 Hz and 2 ms the turn is exactly half and both ±250 Hz are drawn. The status counts the whole turns missed. |
+| multipath | Echo delay, echo gain, tone to read. | Delay 2 and gain 0.5: tones 0 and 2 have gains 1.5 and 0.5. The correction gives a size and a signed turn: at gain 1 and tone 1 it is × 0.71 and +45°. |
+| guard | First part: extra turns of a second tone. Second part: guard length and contents, echo delay and gain. | Whole turns give a zero sum. A copied guard of two samples removes the error of a two-sample echo; silence leaves 0.25. |
+| spreading | Strength and early arrival of station B. | In step the average is +1 at any strength. Three times as strong and one chip early it is −0.5. |
+| mimo | Angle between the two rows of weights, noise. | At 90° each error equals the noise. The larger error is 1.4 times the noise at 60° and 6.2 times at 10°. There is no answer at 0°. |
+| capture | Peak level, tone, sample rate. | 7 kHz at 8,000 samples per second looks like 1 kHz. A tone at exactly half the sample rate has its own status. A sample counts as cut off only when the input is beyond the limit. |
+| energy | Time between reports, reply or send only, listening time. | Sending costs 0.512 mW at one report a minute, and 0.563 mW with 10% retries. |
+| trials | Reports sent and true failure chance. | 1,000 clean reports give a bound of 0.299%. |
 
 A binary crossover of 0.125 with equiprobable inputs gives conditional entropy 0.54356 bit and mutual information 0.45644 bit. A 192-bit record plus 64-bit overhead occupies 0.256 s at 1 kbit/s. The capstone compares 0.512 s coded airtime at rate 1/2 with 0.256 s uncoded airtime, uses a 6 dB procurement threshold for both candidates without coding credit for margin, and assumes acquisition has already occurred so there are no additional preamble or termination bits. At most 0.60 s transmit airtime and a 1.00 s report deadline apply. Require a one-sided 95% upper bound of at most 1% missed or late reports and positive margin in each scenario. In 1,000 independent trials per option and scenario, the synthetic failures are 12/150 (nominal/seasonal) uncoded and 0/65 coded. The packet failures come from a separate synthetic system trial that can include non-AWGN impairments. Only the coded option passes nominally. Both fail the seasonal screen. The zero-error 95% upper limit for 1,000 independent trials is `1 − 0.05^(1/1000)`, about 0.002991. Standards conformance would need dedicated fixtures.
 
@@ -210,6 +223,10 @@ Radar's `what-is-radar` teaches detection, range, echoes and instrument stages i
 - **Mobile acceptance.** The same route and keyboard checks passed at 320 px in both themes. At a 390 px touch-emulated viewport, the interleaver checkbox and shared reset accepted taps.
 - **Adversarial UI testing.** At 320 and 1280 px, in both themes, the lab routes passed the document-width check at 200% root text size. Slider endpoints and every select option produced finite reads. The zero-observed-error view displayed its count without putting zero on a log axis. The one-to-two-sample prefix transition removed the measured residual and interleaving corrected the two-bit burst.
 - The smoke check registered the course in memory for the local Vite process. Catalog registration and the full integrated browser run belong to the Batch 10 integration branch.
+
+## Visual rebuild, 24 December 2026
+
+Claude rebuilt the course visuals. There are 107 drawings (11 before) and 20 labs (7 before). Every lesson opens with an everyday picture and has at least two drawings. Every equation symbol has a definition in the notation of its own lesson, and about nine definitions that were wrong or unfinished are corrected. Long paragraphs are split and abbreviations are written out at first use. Lesson order, identifiers, questions and answers are unchanged. The desktop, mobile and adversarial results above describe the first release of the course. Independent review of the rebuilt visuals is pending.
 
 ## Future candidates
 

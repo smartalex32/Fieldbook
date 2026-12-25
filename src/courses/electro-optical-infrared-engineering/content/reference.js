@@ -4,6 +4,8 @@ export const glossary = [
   [['Photon', 'photons'], 'Quantum of electromagnetic energy. The energy per photon is Planck’s constant times frequency.'],
   [['Polarisation'], 'Orientation and relative phase of the components of the electric field.'],
   [['Passband', 'passbands'], 'Interval of wavelengths admitted by a filter or measurement channel, usually with a response that varies across the interval.'],
+  [['Monochromatic'], 'Light of a single wavelength.'],
+  [['Kelvin'], 'Unit of absolute temperature, with the symbol K. One kelvin is the same step as one degree Celsius, and 273 K is about 0 °C.'],
   [['Radiometry'], 'Measurement of optical energy and power with physical units.'],
   [['Radiant flux'], 'Rate of optical energy transfer, measured in watts.'],
   [['Solid angle', 'solid angles'], 'Angular area occupied by a bundle of directions, measured in steradians.'],

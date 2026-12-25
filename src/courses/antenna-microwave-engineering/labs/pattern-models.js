@@ -111,10 +111,27 @@ export function halfPowerBeamwidth(fieldAt) {
   return lobe ? lobe.upperDeg - lobe.lowerDeg : null;
 }
 
+/** Every stretch of a cut with at least half the peak power, as [from, to] in degrees. */
+export function halfPowerSectors(fieldAt, samples = 3600) {
+  const angleAt = i => -90 + 180 * i / samples;
+  const values = Array.from({ length: samples + 1 }, (_, i) => fieldAt(angleAt(i) * Math.PI / 180));
+  const half = Math.max(...values) * Math.SQRT1_2;
+  const found = [];
+  let from = null;
+  values.forEach((value, i) => {
+    if (value >= half && from === null) from = angleAt(i);
+    if (from !== null && (value < half || i === samples)) {
+      found.push([from, angleAt(value < half ? i - 1 : i)]);
+      from = null;
+    }
+  });
+  return found;
+}
+
 export const relativePower = (field, peak) => peak > 0 ? (field / peak) ** 2 : 0;
 
-/** Normalised dB value for plots. Floors at FLOOR_DB. */
-export const normalisedDb = (field, peak) => (field > 0 && peak > 0 ? Math.max(FLOOR_DB, 20 * Math.log10(field / peak)) : FLOOR_DB);
+/** Normalised dB value for plots, held at the bottom of the chart. */
+export const normalisedDb = (field, peak, floor = FLOOR_DB) => (field > 0 && peak > 0 ? Math.max(floor, 20 * Math.log10(field / peak)) : floor);
 
 const chebyshevT = (order, x) => (Math.abs(x) <= 1 ? Math.cos(order * Math.acos(x))
   : x > 1 ? Math.cosh(order * Math.acosh(x)) : (order % 2 ? -1 : 1) * Math.cosh(order * Math.acosh(-x)));
@@ -176,6 +193,24 @@ export function gratingLobes({ spacing, steerDeg }) {
     if (Math.abs(s) <= 1 + 1e-12) found.push(Math.asin(Math.min(1, Math.max(-1, s))) * 180 / Math.PI);
   }
   return found.sort((a, b) => a - b);
+}
+
+/**
+ * What else the total pattern holds beside the aimed beam, judged after the element pattern is multiplied in.
+ * `copies` are the angles from gratingLobes and `beam` comes from analysePatternCut.
+ */
+export function secondBeamStatus({ fieldAt, copies, beam }) {
+  const toBeam = field => field > 0 ? 20 * Math.log10(field / beam.peak) : -Infinity;
+  // The element pattern can move a copy a little, so read its level at the top of its own lobe.
+  const visible = copies.filter(at => toBeam(fieldAt(at * Math.PI / 180)) > -20)
+    .map(at => analysePatternCut(fieldAt, { steerDeg: at, samples: 1800 }))
+    .filter(({ peakAngle }) => Math.abs(peakAngle - beam.peakAngle) > 1).map(({ peak }) => toBeam(peak));
+  const copyDb = visible.length ? Math.max(...visible) : null;
+  if (copyDb > 0.05) return { kind: 'stronger-copy', copyDb };
+  if (beam.secondaryDb > 0.05) return { kind: 'stronger-lobe', copyDb };
+  if (copyDb !== null) return { kind: copyDb > -0.05 ? 'full-copy' : 'weaker-copy', copyDb };
+  if (beam.secondaryDb > -3) return { kind: 'strong-lobe', copyDb };
+  return { kind: copies.length ? 'hidden-copy' : 'one-beam', copyDb };
 }
 
 /** Largest spacing in wavelengths that keeps all grating lobes out of visible space at the scan angle. */

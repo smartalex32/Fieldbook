@@ -3,21 +3,32 @@ const waveguide = {
   prerequisites: ['transmission-lines-waveguides'],
   title: 'Waveguide modes & microwave device limits',
   summary: 'Use cutoff to identify the fields a guide supports, then connect the device and its interconnect to a measured waveform.',
-  lab: 'specialist-model',
-  labOptions: { model: 'waveguide' },
-  labPrompt: 'Move frequency through the first and second cutoffs. Compare the first mode’s group speed with the speed of a free-space signal.',
+  lab: 'waveguide-modes',
+  labPrompt: 'Lower Frequency from 10 GHz to 6.5 GHz and watch the wave stretch and slow down. Go on to 6 GHz, where it fades. Then raise it to 13 GHz and see that a second mode can travel.',
+  intuition: 'A skipping rope can swing in one loop or in two, but not in one and a half. A wave between two metal walls also has to fit a whole number of loops.',
+  figureAfter: 'From a metal cross-section to mode cutoff',
+  conceptFigures: {
+    'Group delay and bench markers': 'slow-near-cutoff',
+    'Three ways to generate or amplify RF': 'electron-bunching',
+  },
   concepts: [
     {
       title: 'From a metal cross-section to mode cutoff',
-      text: 'A waveguide mode is a field pattern that satisfies the conducting walls. In a rectangular guide with inside dimensions \\(a>b\\), transverse electric (TE) modes have no electric field along the guide. The indices \\(m,n\\) count transverse field variations. In an air-filled ideal guide, \\[f_{c,mn}=\\frac{c}{2}\\sqrt{(m/a)^2+(n/b)^2}.\\] Here \\(c\\) is the vacuum wave speed and \\(f_c\\) is the cutoff frequency of a mode that satisfies the boundary conditions. The lowest rectangular-guide mode is TE₁₀, so its cutoff is \\(c/(2a)\\). Above that cutoff it carries energy. Below it, the field of that mode decays with distance. \n\nA useful single-mode band also stays below the next allowed cutoff, which can be TE₂₀ or TE₀₁ depending on guide proportions. Circular waveguide has different boundary conditions. Its lowest TE₁₁ mode can have two orthogonal polarizations at the same cutoff, so an installer must characterize transitions and polarization as well as total transmission.',
+      text: 'A mode is a field pattern that fits between the metal walls. In a transverse electric (TE) mode, the electric field has no part along the guide. The two numbers \\(m\\) and \\(n\\) in its name count the half waves across the width and the height.' +
+        '\n\nFor an air-filled guide with inside width \\(a\\) and height \\(b\\), the lowest frequency of each mode is \\[f_{c,mn}=\\frac{c}{2}\\sqrt{(m/a)^2+(n/b)^2}.\\] This is its cutoff frequency, and \\(c\\) is the speed of light in a vacuum. With \\(a>b\\), the lowest mode is TE₁₀ with a cutoff of \\(c/(2a)\\). Below its cutoff, a mode fades with distance.' +
+        '\n\nA guide is best used where only one mode can travel, so above the first cutoff and below the next. In a round guide the lowest mode is TE₁₁. It can exist with two directions of polarization, and a bend can turn one into the other.',
     },
     {
       title: 'Group delay and bench markers',
-      text: 'The group speed describes the travel of a narrowband envelope. For an ideal propagating mode in air it is \\(v_g=c\\sqrt{1-(f_c/f)^2}\\), where \\(f\\) is frequency. Near cutoff the envelope moves slowly and different frequency components acquire different delay. A bend or transition can reflect energy and excite other modes.\n\nMeasure input reflection and through transmission with a vector network analyzer. \\(S_{11}\\) compares the reflected wave to the incident wave at the input. \\(S_{21}\\) compares the transmitted wave at port 2 with the incident wave at port 1. Its amplitude gives insertion loss and the slope of its unwrapped phase gives group delay. Use the full occupied bandwidth and declared calibration planes.',
+      text: 'The group speed is the speed of a short signal along the guide. It is \\(v_g=c\\sqrt{1-(f_c/f)^2}\\), where \\(f\\) is the frequency and \\(f_c\\) is the cutoff. Close to the cutoff the signal is slow. A signal with many frequencies then spreads out, because its parts travel at different speeds.' +
+        '\n\nA vector network analyser can show this. \\(S_{11}\\) is the reflected wave at the input compared with the arriving one. \\(S_{21}\\) is the wave at the far end compared with the arriving one. Its size gives the loss, and the slope of its phase over frequency gives the delay.' +
+        '\n\nMeasure over the whole bandwidth of the radar and state where the reference planes are.',
     },
     {
       title: 'Three ways to generate or amplify RF',
-      text: 'In a klystron, a field in an input cavity modulates electron velocities. Faster electrons overtake slower ones, forming bunches that exchange energy with a later cavity. A traveling-wave tube couples electrons to a wave slowed by a distributed structure, permitting interaction over a wider band. A magnetron typically oscillates, using crossed electric and magnetic fields and coupled cavities. Solid-state transistor stages exchange energy with a biased semiconductor channel and can be combined into distributed modules.\n\nChoose using bandwidth, waveform fidelity, output level, thermal behavior, and supportability. For a coherent sweep, measure phase and amplitude repeatability and the response after the device, coupler, and transition as installed. An excellent standalone stage can still leave the full chain distorted.',
+      text: 'In a klystron, a weak wave in the first cavity speeds up some electrons and slows down others. On the way they gather in bunches. The bunches give their energy to a later cavity.' +
+        '\n\nA travelling-wave tube slows the wave down, so that it runs beside the electrons and takes up energy over a longer distance. It works over a wider band. A magnetron uses crossed electric and magnetic fields and a ring of cavities to make an oscillation. Transistor amplifiers use a current through a semiconductor and are often combined in many modules.' +
+        '\n\nChoose by bandwidth, power, distortion, cooling and repair. Then test the amplifier together with its coupler and guide. A good amplifier in a poor installation still gives a distorted signal.',
     },
   ],
   questions: [
@@ -35,21 +46,32 @@ const reflector = {
   prerequisites: ['civilian-antenna-families'],
   title: 'Reflector geometry, shaped beams & radomes',
   summary: 'Follow phase across a reflector and see how fabrication and a protective cover change the installed pattern.',
-  lab: 'specialist-model',
-  labOptions: { model: 'reflector' },
-  labPrompt: 'Increase surface error or shorten the wavelength. Compare the predicted gain loss to the same physical surface at a longer wavelength.',
+  lab: 'reflector-surface',
+  labPrompt: 'The dish has 1 mm of roughness and the wave is 30 mm long. Read the loss of gain. Shorten Wavelength to 10 mm and compare. Then reduce Surface error to 0.5 mm.',
+  intuition: 'A shaving mirror gathers light to one point only if its surface is smooth and correctly curved. Dents spoil the image. For a dish, what counts as a dent depends on the wavelength.',
+  figureAfter: 'Synthesis and surface accuracy',
+  conceptFigures: {
+    'From a focus to a wavefront': 'equal-paths',
+    'A radome becomes part of the antenna': 'radome-shift',
+  },
   concepts: [
     {
       title: 'From a focus to a wavefront',
-      text: 'A paraboloid has the property that paths from its focus to any point on the reflector, then onward to a plane perpendicular to the axis, have the same total length. A feed at the focus therefore produces a nearly planar wavefront at the aperture. Moving the feed axially introduces defocus. Moving it sideways can steer and distort the pattern. A Cassegrain uses a secondary reflector to fold the feed path back near the main reflector vertex, which can simplify access to the feed at the expense of blockage and secondary alignment.\n\nFeed taper describes how the feed illuminates the center compared with the edge. Gentle edge illumination usually reduces spillover and sidelobes but can widen the beam. A useful specification records beamwidth, peak gain, sidelobes and polarization across frequency.',
+      text: 'A dish has the shape of a paraboloid. Every path from its focus to the surface, and on to a flat plane in front of the dish, has the same length. A feed at the focus therefore gives a wave with flat crests.' +
+        '\n\nIf the feed is moved along the axis, the beam blurs, which is called defocus. If it is moved sideways, the beam turns and becomes uneven. A Cassegrain uses a second reflector to bring the feed close to the dish. That makes it easier to reach, but the second reflector blocks part of the wave and must be aligned as well.' +
+        '\n\nThe feed usually lights the edge of the dish less than the middle. Less power then misses the edge and the side lobes are lower, but the beam is a little wider.',
     },
     {
       title: 'Synthesis and surface accuracy',
-      text: 'Shaped-beam synthesis starts with desired coverage versus angle and adjusts the aperture field, reflector shape, or array weights to approximate it. A cosecant-squared gain profile is one way to redistribute power across elevation for a constrained coverage region. A finite aperture has finite angular control. Evaluate the realized pattern across frequency and off-axis pointing.\n\nFor small random reflector surface errors, the Ruze model gives a gain factor \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\) relative to the ideal figure, where \\(\\sigma\\) is root-mean-square surface error and \\(\\lambda\\) is wavelength. Treat systematic defocus and large panel misalignment separately.',
+      text: 'A designer can start from the coverage that is needed and work back to the shape of the reflector or the way an array is fed. A cosecant-squared beam is one example. An antenna of limited size can only follow the wanted shape roughly.' +
+        '\n\nThe surface must also be accurate. For small random errors, Ruze’s formula gives the share of gain that remains: \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\). Here \\(\\sigma\\) is the typical height error (its root-mean-square, or RMS, value), \\(\\lambda\\) is the wavelength and \\(e\\) is about 2.718.' +
+        '\n\nThe ratio of error to wavelength decides the loss. A surface that is smooth enough for a 30 mm wave can be poor for a 10 mm wave. A dish that is bent as a whole, or a panel that is out of place, needs a separate check.',
     },
     {
       title: 'A radome becomes part of the antenna',
-      text: 'A radome protects the aperture while allowing radio energy through. Its layers change amplitude and phase, and incidence angle differs across a scan. Unequal phase shifts across the aperture can move the apparent boresight. Water films and seams can add loss or change polarization.\n\nMeasure a reference pattern without the cover, then repeat with it across pointing angles, frequency and polarization. With equal alignment, compare insertion loss, angle of peak response, and sidelobe levels. Record dry and representative wet conditions when the acceptance claim includes weather.',
+      text: 'A radome is a cover that protects the antenna and lets radio waves through. Its layers still change the wave a little. The effect depends on the angle at which the wave passes.' +
+        '\n\nIf one side of the wave is delayed more than the other, the beam points slightly wrong. A film of water or a seam can add loss or change the polarization.' +
+        '\n\nMeasure the antenna without the cover and then with it, at several pointing angles, frequencies and polarizations. Compare the loss, the direction of the peak and the side lobes. Record dry and wet conditions if the requirement includes weather.',
     },
   ],
   questions: [
@@ -67,21 +89,32 @@ const bench = {
   prerequisites: ['radar-bench-measurement', 'receiver-noise-calibration'],
   title: 'Low-power radar bench & uncertainty lab',
   summary: 'Work through a virtual 2.4 GHz training bench and follow speed, delay, and echo strength back to known references.',
-  lab: 'specialist-model',
-  labOptions: { model: 'calibration' },
-  labPrompt: 'Set the cable delay to zero, then add 10 ns. Compare an uncorrected range reading with the corrected result from the same echo.',
+  lab: 'bench-delay',
+  labPrompt: 'Raise Delay in the equipment from 0 to 10 ns and read the error. Change Distance to the reflector and check that the error stays the same. Then switch on Subtract the measured delay.',
+  intuition: 'Before you trust a kitchen scale you check that it shows zero when empty, and then you put on something of known weight. A radar bench is checked in the same two steps.',
+  figureAfter: 'Organize the bench around reference planes',
+  conceptFigures: {
+    'Measure sensitivity, dynamic range, and frequency stability': 'phase-noise-skirt',
+    'Separate speed and scattering uncertainty': 'angle-halves-speed',
+  },
   concepts: [
     {
       title: 'Organize the bench around reference planes',
-      text: 'A low-power teaching setup uses a source or supplied radar module, a receive path, a shared timing reference, and known loads or reference reflectors. A continuous tone checks Doppler, a modulated sweep measures range, and repeated calibrated positions can form a synthetic aperture. The virtual lab treats the receive-chain delay as a measured parameter.\n\nStart with a known electrical loopback or simulator at a named connector. Measure delay, gain, and phase across the occupied band. Then change to a known reflector and record exactly what the electrical reference removed. For physical work, use an approved training bench and follow its enclosure, termination, exposure, and equipment procedures.',
+      text: 'A small teaching bench has a low-power radar module, a shared clock and references whose values are known. A steady tone can test speed measurement, and a frequency sweep can test range.' +
+        '\n\nBegin with a cable in place of the antennas, a loopback. It shows the delay, gain and phase of the equipment alone. Then connect the antennas and use a reflector at a known distance. Write down what the first step has already removed.' +
+        '\n\nFor work with real equipment, use an approved training bench and follow its rules for shielding, connections and exposure.',
     },
     {
       title: 'Measure sensitivity, dynamic range, and frequency stability',
-      text: 'Sensitivity is the smallest specified input that meets a declared criterion, such as a detection rate with a known false-alarm rate. Inject a known weak signal and noise. Increase input level to find compression or clipping and repeat with a strong adjacent signal. State the bandwidth and how input power was calibrated.\n\nMeasure the compressed response of a known isolated return to characterize time sidelobes. Check phase noise as oscillator noise relative to the carrier at stated offset frequencies and measurement bandwidth. A strong return can spread a phase-noise skirt that masks a nearby weak Doppler component.',
+      text: 'Sensitivity is the weakest input that meets a stated rule, for example a chosen rate of detection at a known rate of false alarms. Then raise the level until the output stops following. This gives the upper limit. Repeat the test with a strong signal next to the weak one.' +
+        '\n\nA real oscillator is never perfectly steady. Its small phase changes, called phase noise, spread each echo over neighbouring frequencies. The spread of a strong echo can hide a weak one with a similar speed.' +
+        '\n\nPhase noise is stated relative to the main signal, at a given distance in frequency and for a given bandwidth.',
     },
     {
       title: 'Separate speed and scattering uncertainty',
-      text: 'For monostatic radial speed, \\(v=\\lambda f_D/2\\), with wavelength \\(\\lambda\\) and Doppler frequency \\(f_D\\) under the selected sign convention. At 2.4 GHz, \\(\\lambda\\) is about 0.125 m, so 16 Hz corresponds to 1.0 m/s radial speed. Compare with a calibrated motion reference and include alignment.\n\nFor radar cross section, a known reference reflector at the same range and geometry lets a power ratio estimate relative scattering strength if the receiver is linear. Use separate uncertainty terms for reference value, gain drift, placement, background and repeatability. Coherent background can bias a power ratio, so characterize it in a separate empty-scene measurement.',
+      text: 'When transmitter and receiver are in one place, the speed along the line of sight is \\(v=\\lambda f_D/2\\). Here \\(\\lambda\\) is the wavelength and \\(f_D\\) is the Doppler shift. At 2.4 GHz the wavelength is about 0.125 m, so 16 Hz means 1.0 m/s. If the object moves at an angle, the radar sees only the part toward it.' +
+        '\n\nTo measure how strongly an object reflects, its radar cross-section, compare it with a known reflector at the same place. The ratio of the two powers gives the answer, as long as the receiver is not overloaded.' +
+        '\n\nList the sources of error one by one, such as the reference value, drift, position and repeat scatter. The room itself also reflects. Measure it empty, because its echo can add to or weaken the wanted one.',
     },
   ],
   questions: [
@@ -100,21 +133,32 @@ const movingPlatform = {
   prerequisites: ['digital-beamforming-adaptive', 'range-doppler-mti'],
   title: 'Clutter from a moving observation platform',
   summary: 'Understand why stationary ground has Doppler in an airborne mapping experiment and how paired observations can isolate change.',
-  lab: 'specialist-model',
-  labOptions: { model: 'platform' },
-  labPrompt: 'Change platform speed and view angle. Watch why the apparent velocity of fixed terrain depends on the look direction.',
+  intuition: 'Look out of the front of a moving train and the track rushes towards you. Look sideways and a distant hill hardly gets closer at all. Nothing outside has moved. Your own motion decides how fast each still thing seems to approach.',
+  figureAfter: 'Stationary depends on the coordinate frame',
+  conceptFigures: {
+    'Compare matched viewpoints before subtracting': 'moving-matched-viewpoints',
+    'Space–time covariance and representative training': 'moving-angle-speed-ridge',
+  },
+  lab: 'moving-platform-clutter',
+  labPrompt: 'Set Look direction to 0°, 90° and 180°. The ground never moves, yet its closing speed changes from +60 to 0 to −60 m/s. Return to 60° and widen the beam to see one still scene spread over a band of speeds.',
   concepts: [
     {
       title: 'Stationary depends on the coordinate frame',
-      text: 'Imagine an airborne civil mapping radar looking ahead, sideways, and behind. Fixed terrain can approach the moving antenna along a forward-looking ray and recede along a backward-looking one. For horizontal rays and a constant platform speed \\(V\\), define the positive closing speed as \\(V\\cos\\theta\\), where \\(\\theta\\) is the angle between flight direction and line of sight. Its corresponding monostatic Doppler is \\(2V\\cos\\theta/\\lambda\\).\n\nA patch with no ground motion can therefore have a nonzero sensor-frame Doppler. A wide observation adds such returns across angles, producing an angle-dependent band of clutter rather than one stationary-frequency line.',
+      text: 'Clutter means echoes that are real but unwanted. For a radar on the ground, still terrain gives clutter at zero Doppler. An airborne mapping radar is different. Fixed ground ahead of it is getting closer, and fixed ground behind it is getting farther away.\n\n' +
+        'For horizontal rays and a constant platform speed \\(V\\), the closing speed of still ground is \\(V\\cos\\theta\\), where \\(\\theta\\) is the angle between the flight direction and the line of sight. Closing counts as positive. The matching Doppler shift is \\(2V\\cos\\theta/\\lambda\\), with \\(\\lambda\\) the wavelength.\n\n' +
+        'A patch of ground can therefore have a large Doppler shift without moving. A real beam covers a range of angles, so its ground echoes fill a band of Doppler values rather than one line.',
     },
     {
       title: 'Compare matched viewpoints before subtracting',
-      text: 'Displaced phase center antenna processing (DPCA) compares coherent measurements made as though they were acquired at the same physical observation point. A second phase center revisits the first phase center’s position after platform motion. Under ideal alignment the stationary background is repeated, so the difference emphasizes what changed.\n\nReal trajectories, channel gain and phase mismatch, and different surface illumination can leave residuals even when nothing moved. Compare stable landmarks before interpreting a difference map. A residual can indicate scene change or an incomplete registration correction.',
+      text: 'One way to remove still ground is to look at it twice from exactly the same place and subtract. A moving radar can do this with two receiving points, one behind the other. The point that an array effectively measures from is called its phase centre.\n\n' +
+        'In displaced phase centre antenna processing (DPCA), the rear phase centre arrives where the front one was a moment earlier. Under ideal alignment the still background repeats exactly, so the difference shows what changed in between.\n\n' +
+        'Real flights fall short of that. Small errors in position, gain or phase, or a change in how the surface is lit, leave a residue even when nothing moved. Check stable landmarks before reading a difference map. A residue can mean a change in the scene or an incomplete correction.',
     },
     {
       title: 'Space–time covariance and representative training',
-      text: 'Space–time adaptive processing (STAP) treats phase across array channels and pulses jointly. Covariance describes which channel and time combinations vary together across a training ensemble. The purpose in an airborne environmental survey is to distinguish a correlated background from a desired signature with a different pattern.\n\nThe available channels and pulses limit what is distinguishable, and representative calibration and training are critical. Open water and shoreline cells can have very different statistics. Compare a held-out stable scene as well as a scene with known change, and identify the cases in which the observations cannot separate them.',
+      text: 'Space–time adaptive processing (STAP) uses direction and Doppler together. For still ground the two are tied, because each look direction has one closing speed. The echoes lie along a ridge. Something that moves on the ground does not follow that rule, so it can sit beside the ridge.\n\n' +
+        'The processor learns the shape of the ridge from other cells that should contain only ground. It records how the readings of different channels and pulses vary together. That record is a covariance, the same idea used for tracking errors. It then chooses weights that suppress the shared pattern.\n\n' +
+        'The number of channels and pulses limits what can be separated, and the training cells must resemble the cell under test. Open water and shoreline can have very different statistics. Test on a stable scene that was held back as well as on one with a known change, and record the cases that cannot be separated.',
     },
   ],
   questions: [
@@ -131,21 +175,32 @@ const spectrum = {
   prerequisites: ['rf-coexistence-assurance'],
   title: 'Spectrum coordination & adaptive scheduling',
   summary: 'Translate a civilian sharing agreement into observation constraints and a reproducible coexistence test.',
-  lab: 'specialist-model',
-  labOptions: { model: 'spectrum' },
-  labPrompt: 'Increase unavailable observation slots. Compare the evidence left for the product with the original requirement.',
+  intuition: 'Two households share one washing machine. They can agree on days, buy a second machine or move one household out. Whichever they choose, someone still has to check that all the washing got done. Radio services that share a band face the same choices and the same check.',
+  conceptFigures: {
+    'Sharing depends on location, time, and services': 'spectrum-ways-to-share',
+    'Adapt observations within an allowed set': 'spectrum-dwell-count',
+    'Test at the receiver and at the product': 'spectrum-two-ways-in',
+  },
+  lab: 'spectrum-coordination-and-scheduling',
+  labPrompt: 'Three of the eight looks are lost, so five are left and the product needs six. Set Spare looks to 1 and the requirement is met. Then set it to 3. All eight looks are recovered, but the scan now takes longer than its 5 s limit.',
   concepts: [
     {
       title: 'Sharing depends on location, time, and services',
-      text: 'Two systems can use overlapping spectrum while remaining compatible in their installed contexts. Whether one harms the other depends on frequency overlap, received levels, antenna coupling, timing, and how the receiver responds. The relevant rules define which service is protected and how.\n\nDynamic frequency selection (DFS) is a detect-and-avoid mechanism used by certain wireless devices in shared 5 GHz bands. In the weather-radar case, the device has a duty to avoid protected radar use according to the rules applicable to its configuration. In the U.S. 3.5 GHz Citizens Broadband Radio Service (CBRS), a spectrum access system coordinates different priority tiers and grants access subject to incumbent protection. The two cases illustrate different control mechanisms, one device-based and one coordinated through managed access.',
+      text: 'Two systems can use the same frequencies without harming each other. It depends on how much their frequencies overlap, how strong each one is at the other’s receiver, where their antennas point, when they transmit and how each receiver reacts. The rules for a band say which service is protected, and how.\n\n' +
+        'Two real schemes show different ways to share. Dynamic frequency selection (DFS) puts the duty in the device. Certain wireless devices in shared 5 GHz bands must listen for protected radar and keep out of its way.\n\n' +
+        'The Citizens Broadband Radio Service (CBRS) in the United States shares a band near 3.5 GHz. There, a central spectrum access system decides who may transmit. It gives access by priority and protects the services that were there first.',
     },
     {
       title: 'Adapt observations within an allowed set',
-      text: 'An adaptive or cognitive radar changes an allowed resource choice in response to estimated environment or mission needs. Choices might include approved frequency channels, observation times or processing modes. State the legal and equipment limits first, then compare which choices retain usable data within the revisit budget.\n\nSkipping a corrupted dwell can protect product integrity but leaves less evidence or a longer gap. Openly mark the resulting data unavailable and report the associated quality or coverage change. A mode change should have a traceable reason rather than silently changing the measurement contract.',
+      text: 'An adaptive radar changes how it observes in response to what it senses. The choices might be an approved channel, a time to look or a way of processing. State the legal limits and the limits of the equipment first. Then compare the choices that remain, and check that each still returns to every direction in time.\n\n' +
+        'A dwell is one spell of looking in one direction. Skipping a spoiled dwell protects the product from bad data, but it leaves less evidence or a longer gap. Mark that data as unavailable and report what it does to the quality or the coverage.\n\n' +
+        'Every change of mode should have a recorded reason. The meaning of the measurements must not change silently.',
     },
     {
       title: 'Test at the receiver and at the product',
-      text: 'A compatibility test documents the signals, power reference plane, channel bandwidth, temporal overlap and affected antenna directions. Inspect both integrated interference inside the useful band and overload caused by stronger energy elsewhere in the front end.\n\nMeasure a clean baseline, exercise representative overlap cases, and compare coverage, false plots, and missed observations. Preserve mode and quality flags in a replay so another engineer can attribute a product change to the right part of the chain. Consult the appropriate authority before converting a hypothetical example into an operating decision.',
+      text: 'A compatibility test writes down the signals used, the point in the receiver where power is measured, the bandwidth, the overlap in time and the antenna directions. It looks for two effects. Interference inside the useful band adds to the noise. A stronger signal outside that band can overload the input stages before any filter removes it.\n\n' +
+        'Measure a clean baseline first. Then run representative cases of overlap and compare coverage, false plots and missed observations. Keep the mode and the quality flags with the recording, so that another engineer can replay it and find which part of the chain changed the product.\n\n' +
+        'The numbers in this lesson are examples. Ask the responsible authority before turning them into an operating decision.',
     },
   ],
   questions: [

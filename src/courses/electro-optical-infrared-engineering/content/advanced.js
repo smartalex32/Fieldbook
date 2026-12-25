@@ -10,26 +10,31 @@ export const contrastAndSampling = {
   relevance: 'The stripe example below teaches sampling locally. For a frequency-domain refresher, see [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing).',
   prerequisites: ['detail-readings-and-calibration', 'optical-diffraction', 'focal-plane-arrays'],
   intuition: 'A striped calibration card looks gray when its lines are fine. A slightly finer card can appear to have broad stripes that were never printed. Blur and undersampling explain two different outcomes.',
-  illustration: false,
   lab: 'imaging',
   labPrompt: 'At 550 nm and 45 cycles/mm, increase pixel pitch from 8 µm to 16 µm. Compare the blurred continuous trace with the sampled pattern and apparent frequency.',
+  figureAfter: 'Sampling introduces its own limit',
+  conceptFigures: {
+    'Blur the stripes, then sample them': 'blur-then-sample',
+    'Use the blur of a point to explain lost contrast': 'point-to-contrast',
+    'The circular pupil and the pixel both reduce contrast': 'transfer-curves',
+  },
   concepts: [
     {
       title: 'Blur the stripes, then sample them',
-      text: 'Along a repeating stripe image, take four fine samples [8, 8, 2, 2] and repeat the pattern to both sides. A simple blur forms each new value from one quarter of each neighbour and one half of the centre. The first output is 2/4 + 8/2 + 8/4 = 6.5. The full blur gives [6.5, 6.5, 3.5, 3.5]. Modulation, the peak minus trough divided by their sum, drops from (8 − 2)/(8 + 2) = 0.60 to (6.5 − 3.5)/(6.5 + 3.5) = 0.30. The stripe still exists between samples. Take every fourth value, starting at the first position, and the readings are all 6.5. Start two positions later and they are all 3.5. This coarser grid makes a repeating stripe look constant. Compare the full blurred sequence with the coarse readings to distinguish the two effects.',
+      text: 'Along a repeating stripe image, take four fine samples [8, 8, 2, 2] and repeat the pattern to both sides. A simple blur forms each new value from one quarter of each neighbour and one half of the centre. The first output is 2/4 + 8/2 + 8/4 = 6.5.\n\nThe full blur gives [6.5, 6.5, 3.5, 3.5]. Modulation, the peak minus trough divided by their sum, drops from (8 − 2)/(8 + 2) = 0.60 to (6.5 − 3.5)/(6.5 + 3.5) = 0.30. The stripe still exists between samples.\n\nTake every fourth value, starting at the first position, and the readings are all 6.5. Start two positions later and they are all 3.5.\n\nThis coarser grid makes a repeating stripe look constant. Compare the full blurred sequence with the coarse readings to distinguish the two effects.',
     },
     {
       title: 'Use the blur of a point to explain lost contrast',
-      text: 'For incoherent light, irradiances from independent points add. If the point spread function (PSF) is the same shape across the field, the image is a convolution, which sums shifted point responses weighted by scene irradiance. The optical transfer function (OTF) is the spatial Fourier transform of the normalised point spread function under those assumptions. It gives the gain and phase shift for each sinusoidal spatial frequency. Spatial frequency $\\xi$ measures cycles per metre of image space. The modulation transfer function (MTF) is the magnitude of the normalised OTF. For a sinusoidal stripe pattern, modulation is peak minus trough divided by peak plus trough. The MTF is the fraction of input modulation delivered to the image at that frequency.',
+      text: 'For incoherent light, irradiances from independent points add. If the point spread function (PSF) is the same shape across the field, the image is a convolution, which sums shifted point responses weighted by scene irradiance.\n\nThe optical transfer function (OTF) is the Fourier transform of the normalised point spread function under those assumptions. A Fourier transform splits a shape into the smooth, regular stripes that add up to it. It gives the gain and phase shift for each sinusoidal spatial frequency.\n\nSpatial frequency $\\xi$ measures cycles per metre of image space.\n\nThe modulation transfer function (MTF) is the magnitude of the normalised OTF. For a sinusoidal stripe pattern, modulation is peak minus trough divided by peak plus trough. The MTF is the fraction of input modulation delivered to the image at that frequency.',
     },
     {
       title: 'The circular pupil and the pixel both reduce contrast',
-      text: 'For a clear circular pupil, monochromatic incoherent light, infinity focus and the small-angle approximation in air, the optical cutoff is $\\xi_c=1/(\\lambda_0 N)$ cycles per metre, with vacuum wavelength $\\lambda_0$ in metres and dimensionless f-number $N$. Above cutoff, the ideal optical contrast is zero. In a small shift-invariant region, the optical and pre-sampling detector transfer functions multiply. A uniform full-width pixel averages the image across pitch $p$ in metres. Its axial contrast multiplier is $|\\sin(\\pi\\xi p)/(\\pi\\xi p)|$, with unit limit at zero. This average reduces modulation before sampling. It also leaves some frequencies above the sampling limit.',
+      text: 'For a clear circular pupil, monochromatic incoherent light, infinity focus and the small-angle approximation in air, the optical cutoff is $\\xi_c=1/(\\lambda_0 N)$ cycles per metre, with vacuum wavelength $\\lambda_0$ in metres and dimensionless f-number $N$. Above cutoff, the ideal optical contrast is zero.\n\nIn a small region where the blur keeps the same shape, called shift-invariant, the optical and pre-sampling detector transfer functions multiply. A uniform full-width pixel averages the image across pitch $p$ in metres. Along the rows or columns it multiplies the contrast by $|\\sin(\\pi\\xi p)/(\\pi\\xi p)|$, with unit limit at zero.\n\nThis average reduces modulation before sampling. It also leaves some frequencies above the sampling limit.',
       derivation: 'Normalise frequency as $q=|\\xi|/\\xi_c$, a unitless ratio. For incoherent imaging the transfer function is the normalised overlap of two copies of the pupil separated in proportion to frequency. For the circular pupil the area overlap yields $2[\\arccos q-q\\sqrt{1-q^2}]/\\pi$ for $0\\le q<1$, and zero at and beyond 1. Optical phase errors change this ideal response. Coherent imaging instead superposes complex fields, so its intensity response does not follow this incoherent convolution model.',
     },
     {
       title: 'Sampling introduces its own limit',
-      text: 'A pixel grid samples at $1/p$ samples per metre along an axis. Half that rate, $\\xi_N=1/(2p)$ cycles per metre, is the Nyquist frequency. Spatial aliasing occurs when a surviving frequency above this limit produces the same samples as a lower frequency. Bringing the optical cutoff below Nyquist prevents ideal aliasing for the model but sacrifices some fine contrast. Finer pitch raises Nyquist and, at equal irradiance and full fill, collects fewer photons per pixel. Detector instantaneous field of view is approximately $p/f$ radians for small angles and distant focus, with focal length $f$ in metres. It provides a sampling angle. Use a measured contrast or point response to qualify resolution.',
+      text: 'A pixel grid samples at $1/p$ samples per metre along an axis. Half that rate, $\\xi_N=1/(2p)$ cycles per metre, is the Nyquist frequency. Spatial aliasing occurs when a surviving frequency above this limit produces the same samples as a lower frequency.\n\nBringing the optical cutoff below Nyquist prevents ideal aliasing for the model but sacrifices some fine contrast.\n\nFiner pitch raises Nyquist and, at equal irradiance and full fill, collects fewer photons per pixel.\n\nDetector instantaneous field of view is approximately $p/f$ radians for small angles and distant focus, with focal length $f$ in metres. It provides a sampling angle. Use a measured contrast or point response to qualify resolution.',
     },
   ],
   examples: [{
@@ -55,18 +60,25 @@ export const calibratedImagery = {
   prerequisites: ['contrast-and-sampling', 'thermal-interpretation'],
   intuition: 'An array viewing a uniform plate shows faint vertical structure. A contrast stretch makes the stripes stronger. Compare the raw frame, a corrected frame and the display before attributing the pattern to the plate.',
   figureAfter: 'Preserve a path back to the raw frame',
+  conceptFigures: {
+    'Use references to learn the camera response': 'two-references',
+    'Calibration and display have different jobs': 'remove-the-stripes',
+  },
+  lab: 'correction',
+  labPrompt: 'Compare the raw readings with the picture after the offset is removed, then after gain and offset are removed. With both removed, drag the drift slider and find where the false stripes return. Then narrow the display range.',
+  labModelNote: 'References at 30 and 50 W/(m²·sr) were recorded before any drift. The warm patch is 4 W/(m²·sr) above the wall unless you change it. The array has no random noise.',
   concepts: [
     {
       title: 'Use references to learn the camera response',
-      text: 'Calibration estimates a relationship between instrument readings and reference inputs. In a linear region a per-pixel model is \\(y_i=g_i L+o_i\\). Here \\(y_i\\) is raw digital number (DN) at pixel \\(i\\), \\(L\\) is reference band radiance in W/(m²·sr), \\(g_i\\) is gain in DN per radiance unit, and \\(o_i\\) is offset in DN. Record a low and a high uniform reference and estimate gain from the output difference divided by the radiance difference. Subtract offset and divide by gain to invert. A dark frame measures the baseline under a stated condition. A flat field is a spatially uniform reference used to estimate pixel-to-pixel response. Validate the fit on a third radiance, and repeat if the operating state drifts.',
+      text: 'Calibration estimates a relationship between instrument readings and reference inputs. In a linear region a per-pixel model is \\(y_i=g_i L+o_i\\).\n\nHere \\(y_i\\) is raw digital number (DN) at pixel \\(i\\), \\(L\\) is reference band radiance in W/(m²·sr), \\(g_i\\) is gain in DN per radiance unit, and \\(o_i\\) is offset in DN.\n\nRecord a low and a high uniform reference and estimate gain from the output difference divided by the radiance difference. Subtract offset and divide by gain to invert.\n\nA dark frame measures the baseline under a stated condition. A flat field is a spatially uniform reference used to estimate pixel-to-pixel response.\n\nValidate the fit on a third radiance, and repeat if the operating state drifts.',
     },
     {
       title: 'Calibration and display have different jobs',
-      text: 'Even when every pixel receives the same light, their readings can differ. Nonuniformity correction adjusts each pixel using its own offset and gain. Mark invalid, saturated and interpolated pixels explicitly. Aggregate repeated independent frames to lower temporal noise, with the cost of motion blur or a slower reporting rate. Spatial smoothing reduces high-frequency noise and fine texture together. Deconvolution estimates a scene by compensating for the blur model. Where transfer is small, numerical inversion amplifies noise. Regularisation limits that amplification by favouring estimates that meet stated constraints. Once aliasing or clipping merges several possible inputs into the same raw result, sharpening cannot determine which input occurred.',
+      text: 'Even when every pixel receives the same light, their readings can differ. Nonuniformity correction adjusts each pixel using its own offset and gain.\n\nMark invalid, saturated and interpolated pixels explicitly. Aggregate repeated independent frames to lower temporal noise, with the cost of motion blur or a slower reporting rate.\n\nSpatial smoothing reduces high-frequency noise and fine texture together.\n\nDeconvolution estimates a scene by compensating for the blur model. Where transfer is small, numerical inversion amplifies noise. Regularisation limits that amplification by favouring estimates that meet stated constraints.\n\nOnce aliasing or clipping merges several possible inputs into the same raw result, sharpening cannot determine which input occurred.',
     },
     {
       title: 'Preserve a path back to the raw frame',
-      text: 'Keep raw and calibrated arrays, reference records and valid-pixel masks. Register bands to a common geometry before comparing pixel values between imagers. Interpolation can change local values and make adjacent errors correlated, so record it. A colour map, colour bar and stretch turn data into a plot. Preserve their units and bounds, and use consistent limits when visually comparing acquisitions. Separate display output from the quantitative data so another engineer can rerun the analysis.',
+      text: 'Keep raw and calibrated arrays, reference records and valid-pixel masks. Register bands to a common geometry, so that the same pixel shows the same place in each, before comparing pixel values between imagers.\n\nInterpolation can change local values and make the errors of neighbouring pixels alike, so record it.\n\nA colour map, colour bar and stretch turn data into a plot. Preserve their units and bounds, and use consistent limits when visually comparing acquisitions. Separate display output from the quantitative data so another engineer can rerun the analysis.',
     },
   ],
   examples: [{
@@ -89,19 +101,26 @@ export const validatingPerformance = {
   minutes: 20,
   prerequisites: ['how-we-know-an-image-measures', 'calibrated-imagery', 'signal-and-noise'],
   intuition: 'A thermal camera produces nearly identical readings across a stack of frames at one setting. A known reference reveals a consistent offset. Repeatability and error relative to reference answer different questions.',
-  illustration: false,
+  figureAfter: 'Report residuals and an uncertainty budget',
+  conceptFigures: {
+    'Write a claim that a measurement can decide': 'claim-range',
+    'Choose references that isolate failure modes': 'edge-to-contrast',
+  },
+  lab: 'repeats',
+  labPrompt: 'Raise the number of readings from 3 to 50. The scatter band of the average shrinks, but its distance from the reference does not. Then set the bias to zero and raise the scatter.',
+  labModelNote: 'The reference is exactly 303.0 K here. In real work it has an uncertainty of its own.',
   concepts: [
     {
       title: 'Write a claim that a measurement can decide',
-      text: 'Name the measurand, which is the quantity you intend to measure. State the range of conditions in which the measurement must work. A greenhouse requirement might specify the temperature difference between two painted patches over a defined band, distance, angle and surface temperature range. Attach a limit and measurement method to the claim. Verify that a model was implemented correctly by comparing against analytical cases and limiting values. Validate its adequacy for the claim by comparing predictions with independent physical references under the intended conditions.',
+      text: 'Name the measurand, which is the quantity you intend to measure. State the range of conditions in which the measurement must work. A greenhouse requirement might specify the temperature difference between two painted patches over a defined band, distance, angle and surface temperature range.\n\nAttach a limit and measurement method to the claim. Verify that a model was implemented correctly by comparing against analytical cases and limiting values.\n\nValidate its adequacy for the claim by comparing predictions with independent physical references under the intended conditions.',
     },
     {
       title: 'Choose references that isolate failure modes',
-      text: 'Use dark and uniform flat frames to assess baseline, temporal noise and spatial nonuniformity. For a linear photon camera, a photon transfer curve relates temporal variance to mean above the dark level across exposures. Uniform frame pairs help separate fixed pixel differences from temporal noise: half the variance of their difference estimates single-frame variance for independent frames of equal variance. Use a blackbody or known radiance levels to test thermal response. A sharp edge gives an edge spread function, measured irradiance across a spatial step. Differentiating a suitably sampled edge profile gives a line spread function. Its normalised Fourier magnitude estimates spatial modulation transfer along the measured direction. A slanted edge varies its position within the pixel grid to sample that profile more densely. Saturation, motion and an unsharp reference edge can bias the result.',
+      text: 'Use dark and uniform flat frames to assess baseline, temporal noise and spatial nonuniformity.\n\nFor a linear photon camera, a photon transfer curve relates temporal variance to mean above the dark level across exposures. Uniform frame pairs help separate fixed pixel differences from temporal noise: half the variance of their difference estimates single-frame variance for independent frames of equal variance.\n\nUse a blackbody or known radiance levels to test thermal response.\n\nA sharp edge gives an edge spread function, measured irradiance across a spatial step. Differentiating a suitably sampled edge profile gives a line spread function. Its normalised Fourier magnitude estimates spatial modulation transfer along the measured direction.\n\nA slanted edge varies its position within the pixel grid to sample that profile more densely. Saturation, motion and an unsharp reference edge can bias the result.',
     },
     {
       title: 'Report residuals and an uncertainty budget',
-      text: 'A residual is measured value minus reference. Average signed residual estimates bias and variation across repeated residuals estimates repeatability. Systematic errors common to all frames do not shrink when averaging. For independent uncertainty contributions in the same output units, combine standard uncertainties by taking the square root of the sum of squares. To convert uncertainty in an input such as emissivity to output temperature units, multiply by the absolute local derivative of the fitted temperature with respect to that input. Correlated terms require covariance, and poorly known or nonlinear terms can require a sensitivity sweep. Record the reference uncertainty and distinguish measured evidence from model projections.',
+      text: 'A residual is measured value minus reference. Average signed residual estimates bias and variation across repeated residuals estimates repeatability.\n\nSystematic errors common to all frames do not shrink when averaging. For independent uncertainty contributions in the same output units, combine standard uncertainties by taking the square root of the sum of squares.\n\nTo convert uncertainty in an input such as emissivity to output temperature units, multiply by the absolute local derivative of the fitted temperature with respect to that input.\n\nErrors that rise and fall together also need covariance, a measure of that link, and poorly known or nonlinear terms can require a sensitivity sweep. Record the reference uncertainty and distinguish measured evidence from model projections.',
     },
   ],
   examples: [{
@@ -124,22 +143,26 @@ export const designTradeoffs = {
   minutes: 15,
   prerequisites: ['validating-performance', 'apertures-and-field'],
   intuition: 'A facilities team wants to compare warm wall patches in a fixed corridor. A wider aperture can improve light collection and ideal optical contrast. It can also pass more pattern content than the sensor grid can sample without aliasing.',
-  illustration: false,
   lab: 'imaging',
   labOptions: { initialWavelengthNm: 10000, initialPitchUm: 12, initialFrequency: 20 },
   labPrompt: 'For the thermal starting case, compare 12 mm and 24 mm pupil diameters at 20 cycles/mm. Then try a 45 cycles/mm pattern. Record optical contrast, Nyquist frequency and any surviving alias.',
+  figureAfter: 'One design change can affect several limits',
+  conceptFigures: {
+    'Follow the light from scene to estimate': 'follow-the-light',
+    'Use separate tests for contrast and temperature': 'separate-tests',
+  },
   concepts: [
     {
       title: 'Follow the light from scene to estimate',
-      text: 'List the measurement requirement, scene temperature or illumination spectrum, surface and path model, optics, detector and processing assumptions. Carry band radiance through transmission, pupil collection and pixel response. Track the number of photons or incident thermal power and compare against the sensor’s noise and saturation limits. Compute the image size of the feature and predict the modulation at the required spatial frequency. Test a sensitivity range for uncertain terms. Record which outputs are modelled and which are measured.',
+      text: 'List the measurement requirement, scene temperature or illumination spectrum, surface and path model, optics, detector and processing assumptions.\n\nCarry band radiance through transmission, pupil collection and pixel response. Track the number of photons or incident thermal power and compare against the sensor’s noise and saturation limits. Compute the image size of the feature and predict the modulation at the required spatial frequency.\n\nTest a sensitivity range for uncertain terms. Record which outputs are modelled and which are measured.',
     },
     {
       title: 'One design change can affect several limits',
-      text: 'At fixed focal length, a larger pupil raises irradiance and reduces the ideal Airy radius, but also raises optical cutoff. A detector then needs adequate sampling for any newly passed detail. A broader spectral band can collect more signal and more background. It also mixes wavelength-dependent blur, emissivity and transmission. Choose the band and exposure using a model of the feature and background instead of maximising total flux alone. For an infrared photon array, consider cooling and background control. For an uncooled thermal array, check drift, temporal response and integration settings.',
+      text: 'At fixed focal length, a larger pupil raises irradiance and reduces the ideal Airy radius, but also raises optical cutoff. A detector then needs adequate sampling for any newly passed detail.\n\nA broader spectral band can collect more signal and more background. It also mixes wavelength-dependent blur, emissivity and transmission.\n\nChoose the band and exposure using a model of the feature and background instead of maximising total flux alone.\n\nFor an infrared photon array, consider cooling and background control. For an uncooled thermal array, check drift, temporal response and integration settings.',
     },
     {
       title: 'Use separate tests for contrast and temperature',
-      text: 'A spatial contrast criterion helps establish that two patches remain distinguishable. Thermometric error depends on calibration, noise and the accuracy of the surface and path model. Test contrast with a pattern or a sharp edge in the relevant band and geometry. Test temperature separately on held-out references across the operating range. If each candidate meets one limit but fails another, change the configuration or revise the claimed operating envelope. Record the measurable consequence of each choice.',
+      text: 'A spatial contrast criterion helps establish that two patches remain distinguishable. Thermometric error depends on calibration, noise and the accuracy of the surface and path model.\n\nTest contrast with a pattern or a sharp edge in the relevant band and geometry. Test temperature separately on held-out references across the operating range.\n\nIf each candidate meets one limit but fails another, change the configuration or revise the claimed operating envelope. Record the measurable consequence of each choice.',
     },
   ],
   examples: [{

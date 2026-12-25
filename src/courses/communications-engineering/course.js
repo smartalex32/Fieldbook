@@ -10,6 +10,14 @@ import { glossary, reference } from './content/reference.js';
 import { sharing } from './content/sharing.js';
 import { systems } from './content/systems.js';
 
+const foundationLabs = () => import('./labs/FoundationLabs.jsx');
+const waveLabs = () => import('./labs/WaveLabs.jsx');
+const codingLabs = () => import('./labs/CodingLabs.jsx');
+const receiverLabs = () => import('./labs/ReceiverLabs.jsx');
+const sharingLabs = () => import('./labs/SharingLabs.jsx');
+const systemLabs = () => import('./labs/SystemLabs.jsx');
+const lab = (title, load, name) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 const curriculum = [
   {
     id: 'foundations',
@@ -73,33 +81,25 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'link-budget': {
-      title: 'Received power and margin',
-      Component: lazy(() => import('./labs/BudgetLabs.jsx').then(module => ({ default: module.LinkBudgetLab }))),
-    },
-    bandwidth: {
-      title: 'Noiseless and white-noise rate bounds',
-      Component: lazy(() => import('./labs/BudgetLabs.jsx').then(module => ({ default: module.BandwidthLab }))),
-    },
-    waveforms: {
-      title: 'Compare changes to a carrier',
-      Component: lazy(() => import('./labs/WaveformLabs.jsx').then(module => ({ default: module.WaveformsLab }))),
-    },
-    eye: {
-      title: 'Pulse overlap and the eye opening',
-      Component: lazy(() => import('./labs/WaveformLabs.jsx').then(module => ({ default: module.EyeLab }))),
-    },
-    constellation: {
-      title: 'Constellation decisions and bit error curve',
-      Component: lazy(() => import('./labs/ConstellationLab.jsx')),
-    },
-    coding: {
-      title: 'Try a burst across two codewords',
-      Component: lazy(() => import('./labs/CodingLab.jsx')),
-    },
-    multipath: {
-      title: 'Echo delay and cyclic prefix',
-      Component: lazy(() => import('./labs/MultipathLab.jsx')),
-    },
+    airtime: lab('Frame time and duty', foundationLabs, 'AirtimeLab'),
+    'link-budget': lab('Received power and margin', foundationLabs, 'LinkBudgetLab'),
+    entropy: lab('Uncertainty before and after', foundationLabs, 'EntropyLab'),
+    bandwidth: lab('Two limits on the rate', foundationLabs, 'BandwidthLab'),
+    waveforms: lab('A message on a carrier', waveLabs, 'AnalogLab'),
+    keying: lab('Bits on a carrier', waveLabs, 'KeyingLab'),
+    symbols: lab('From one wave to a cloud of symbols', waveLabs, 'SymbolLab'),
+    constellation: lab('Symbols in noise', waveLabs, 'ConstellationLab'),
+    eye: lab('Pulse overlap and the eye opening', waveLabs, 'EyeLab'),
+    detect: lab('What each check can miss', codingLabs, 'DetectLab'),
+    coding: lab('A burst across two codewords', codingLabs, 'BurstLab'),
+    viterbi: lab('Keep the cheapest path', codingLabs, 'ViterbiLab'),
+    timing: lab('Find the start, then follow the phase', receiverLabs, 'TimingLab'),
+    multipath: lab('One echo at eight tones', receiverLabs, 'ResponseLab'),
+    guard: lab('Tones that separate and a guard that helps', sharingLabs, 'BlockLab'),
+    spreading: lab('Pick one station by its pattern', sharingLabs, 'SpreadingLab'),
+    mimo: lab('Two antennas and two symbols', sharingLabs, 'MimoLab'),
+    capture: lab('What the converter keeps', systemLabs, 'CaptureLab'),
+    energy: lab('Where the battery energy goes', systemLabs, 'EnergyLab'),
+    trials: lab('What a clean run proves', systemLabs, 'TrialsLab'),
   },
 };
