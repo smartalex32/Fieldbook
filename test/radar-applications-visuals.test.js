@@ -183,7 +183,7 @@ test('the weather and ocean models give the numbers named in the lessons', () =>
   near(tiltedReading(7, 0.2), 2, 0.05); near(windFromTilted(tiltedReading(7, 0.2), 0), 7.7, 0.1);
   near(rainFrom(rainAloft(10, 60).z), 10, 0.01); near(rainFrom(rainAloft(10, 160).z) / 10, 3.2, 0.1); near(rainFrom(rainAloft(10, 200).z) / 10, 0.32, 0.01);
   near(currentErrors(35, 5).across, 11.8, 0.1); near(currentErrors(90, 5).along, 5, 0.001);
-  near(soundTemperature(soundSpeed(10) + 1), 11.6, 0.1);
+  near(soundTemperature(soundSpeed(10) + 1), 11.7, 0.05);
 });
 
 test('the traffic models give the numbers named in the lessons', () => {

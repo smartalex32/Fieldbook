@@ -412,6 +412,9 @@ export const radarEquationNotation = {
     P_FA: falseAlarmProbability,
     M: 'Number of detected reports required by an M-of-N track confirmation rule.',
   },
+  'digital-beamforming-adaptive': {
+    M: 'Number of antenna elements in the array.',
+  },
   'moving-platform-clutter': {
     V: 'Speed of the observing platform, in metres per second.',
     θ: 'Angle between the platform’s motion and its look direction.',
@@ -501,6 +504,7 @@ export const radarEquationNotation = {
     s_rx: 'Simulated received waveform.',
     s_tx: 'Transmitted waveform used as the simulated reference.',
     t: 'Time in seconds.',
+    i: 'Number of a reflector in the simulated scene.',
     a_i: 'Complex amplitude scale for reflector i.',
     R_i: 'Time-dependent distance to reflector i, in metres.',
     c: waveSpeed,

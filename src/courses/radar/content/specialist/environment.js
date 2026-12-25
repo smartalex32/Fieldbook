@@ -97,7 +97,7 @@ const atmosphere = {
     'Cloud radar follows particles through height and time': 'research-cloud-profile',
   },
   lab: 'atmospheric-research-radars',
-  labPrompt: 'The air is at 10 °C, but it also rises at 1 m/s. The radar times the sound and reports 11.6 °C. Switch on Take the wind away and the error disappears. Then switch it off, set the air to sink at 2 m/s and predict the sign of the error before you look.',
+  labPrompt: 'The air is at 10 °C, but it also rises at 1 m/s. The radar times the sound and reports 11.7 °C. Switch on Take the wind away and the error disappears. Then switch it off, set the air to sink at 2 m/s and predict the sign of the error before you look.',
   concepts: [
     {
       title: 'MST radar is a clear-air observer',

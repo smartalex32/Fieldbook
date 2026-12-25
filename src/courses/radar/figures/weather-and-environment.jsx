@@ -111,7 +111,7 @@ function WindDirection() {
 
 function ScanSchedule() {
   const p = (deg, r) => [30 + r * Math.cos(radians(deg * 3)), 172 - r * Math.sin(radians(deg * 3))]; const tilts = [[0.5, '0:00'], [1.5, '0:50'], [3, '1:40'], [5, '2:30'], [8, '3:20']];
-  return <><Line d="M10 174H390" width={1.8} />{tilts.map(([deg, time], k) => { const r = deg > 6 ? 250 : 296; const at = p(deg, r); return <g key={deg}><path d={`M30 172L${p(deg - 0.5, r)}L${p(deg + 0.5, r)}Z`} fill={tone.sent} fillOpacity={k % 2 ? 0.16 : 0.3} /><Mark x={at[0] + 8} y={at[1] + 5} anchor="start">{time}</Mark></g>; })}<Dish x={30} y={174} s={0.7} /><Cloud x={210} y={72} s={1.5} drops={3} /><Note x={110} y={196}>minutes and seconds after the start</Note></>;
+  return <><Line d="M10 174H390" width={1.8} />{tilts.map(([deg, time], k) => { const r = deg > 6 ? 250 : 296; const at = p(deg, r); return <g key={deg}><path d={`M30 172L${p(deg - 0.5, r)}L${p(deg + 0.5, r)}Z`} fill={tone.sent} fillOpacity={k % 2 ? 0.16 : 0.3} /><Mark x={at[0] + 8} y={at[1] + 5} anchor="start">{time}</Mark></g>; })}<Dish x={30} y={174} s={0.7} /><Cloud x={210} y={72} s={1.5} drops={3} /><Note x={136} y={196}>minutes and seconds after the start</Note></>;
 }
 
 function SpeedCandidates() {
@@ -149,7 +149,7 @@ function SeparateParcels() {
 
 function WarmOrRising() {
   const x = v => 130 + (v - 334) * 52; const row = (y, sound, wind, title) => <g><Mark x={12} y={y + 10} anchor="start">{title[0]}</Mark><Note x={12} y={y + 27} anchor="start">{title[1]}</Note><rect x={130} y={y} width={x(sound) - 130} height="30" fill={tone.echo} fillOpacity=".4" stroke={tone.echo} strokeWidth="1.8" />{wind > 0 && <rect x={x(sound)} y={y} width={52 * wind} height="30" fill={tone.fault} fillOpacity=".4" stroke={tone.fault} strokeWidth="1.8" />}</g>;
-  return <>{row(34, 338.38, 0, ['11.6 °C', 'still air'])}{row(92, 337.38, 1, ['10.0 °C', 'rising 1 m/s'])}<Guide d={`M${x(338.38)} 24V136`} color={tone.truth} width={2.2} /><Mark x={x(338.38) + 8} y={153} anchor="end" color={tone.truth}>338.4 m/s in both</Mark><Mark x={130} y={18} anchor="start">speed seen by the radar</Mark><Note x={x(337.9)} y={82}>wind</Note></>;
+  return <>{row(34, 338.38, 0, ['11.7 °C', 'still air'])}{row(92, 337.38, 1, ['10.0 °C', 'rising 1 m/s'])}<Guide d={`M${x(338.38)} 24V136`} color={tone.truth} width={2.2} /><Mark x={x(338.38) + 8} y={153} anchor="end" color={tone.truth}>338.4 m/s in both</Mark><Mark x={130} y={18} anchor="start">speed seen by the radar</Mark><Note x={x(337.9)} y={82}>wind</Note></>;
 }
 
 function CloudProfile() {

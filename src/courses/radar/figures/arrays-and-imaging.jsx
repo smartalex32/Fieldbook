@@ -153,10 +153,10 @@ function PathError() {
 
 function LayoverShadow() {
   const i = 40; const ground = 150; const A = [130, 0]; const B = [193, 90]; const C = [235, 0]; const shadowEnd = 193 + 90 * Math.tan(radians(i));
-  const strip = ([x, h]) => 70 + slantPosition(x, h, i) * 1.45; const a = strip(A); const b = strip(B); const e = strip([shadowEnd, 0]); const start = strip([26, 0]); const end = strip([372, 0]);
+  const strip = ([x, h]) => 34 + slantPosition(x, h, i) * 1.45; const a = strip(A); const b = strip(B); const e = strip([shadowEnd, 0]); const start = strip([26, 0]); const end = strip([372, 0]);
   return <>
     <Land points={[[10, ground], [A[0], ground], [B[0], ground - B[1]], [C[0], ground], [390, ground]]} base={ground + 16} />
-    <path d={`M${B[0]} ${ground - B[1]}L${C[0]} ${ground}H${shadowEnd}Z`} fill={c.ink} fillOpacity=".45" /><Guide d={`M${B[0] - 66} ${ground - B[1] - 66 / Math.tan(radians(i))}L${shadowEnd} ${ground}`} color={tone.sent} width={2} /><Guide d={`M${A[0] - 112} ${ground - 112 / Math.tan(radians(i))}L${A[0]} ${ground}`} color={tone.sent} width={2} />
+    <path d={`M${B[0]} ${ground - B[1]}L${C[0]} ${ground}H${shadowEnd}Z`} fill={c.ink} fillOpacity=".45" /><Guide d={`M${B[0] - 44} ${ground - B[1] - 44 / Math.tan(radians(i))}L${shadowEnd} ${ground}`} color={tone.sent} width={2} /><Guide d={`M${A[0] - 112} ${ground - 112 / Math.tan(radians(i))}L${A[0]} ${ground}`} color={tone.sent} width={2} />
     <Dots points={[[A[0], ground], [B[0], ground - B[1]]]} r={5} /><Mark x={B[0] + 12} y={ground - B[1] - 4} anchor="start">B, the top</Mark><Mark x={A[0] - 10} y={ground - 9} anchor="end">A</Mark><Mark x={shadowEnd + 8} y={ground - 10} anchor="start">hidden ground</Mark><Mark x={64} y={18} anchor="start" color={tone.sent}>radar beam</Mark>
     <Mark x={14} y={194} anchor="start">Order in the image: nearest first</Mark>
     <rect x={start} y={206} width={b - start} height="28" fill={tone.echo} fillOpacity=".25" /><rect x={b} y={206} width={a - b} height="28" fill={tone.echo} fillOpacity=".75" /><rect x={a} y={206} width={e - a} height="28" fill={c.ink} fillOpacity=".55" /><rect x={e} y={206} width={end - e} height="28" fill={tone.echo} fillOpacity=".25" />

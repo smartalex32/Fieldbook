@@ -210,8 +210,11 @@ test('core lab controls still respond and reset', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset lab parameters' }).click();
   await expect(page.getByText('9.00 MHz', { exact: true })).toBeVisible();
   await openLab(page, 'weather');
-  await page.getByRole('button', { name: 'Radial velocity' }).click();
-  await expect(page.getByRole('img', { name: /showing radial velocity/i })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Speed map/ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Reflectivity' }).click();
+  await expect(page.getByRole('img', { name: /^Echo map/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset lab parameters' }).click();
+  await expect(page.getByRole('img', { name: /^Speed map/ })).toBeVisible();
   await openLab(page, 'scopes');
   await page.getByRole('group', { name: 'Radar display view' }).getByRole('button', { name: 'RHI', exact: true }).click();
   await expect(page.getByRole('img', { name: /height versus ground range/i })).toBeVisible();
