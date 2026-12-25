@@ -22,6 +22,7 @@ export const glossary = [
   [['Easy Approach to Requirements Syntax', 'EARS'], 'A family of sentence patterns that names the system response and any applicable state, event or product option.'],
   [['Elicitation'], 'Deliberate discovery of needs, constraints and context from people, documents, observations and other sources.'],
   [['Engineering change proposal', 'ECP'], 'A request that describes a proposed change, its current baseline, reasons, alternatives and assessed impacts.'],
+  [['Fixture', 'fixtures'], 'The prepared set of inputs for a test, kept so that the test can be run again.'],
   [['Functional requirement', 'functional requirements'], 'An obligation describing behavior or a capability that a system or element must provide.'],
   [['Gherkin'], 'A structured notation for behavior examples that includes Given context, When event and Then outcome.'],
   [['Gold-plating'], 'Adding design or functionality beyond the agreed scope without justification.'],

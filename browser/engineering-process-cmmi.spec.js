@@ -1,6 +1,8 @@
 import { devices, expect, test } from '@playwright/test';
 import course from '../src/courses/engineering-process-cmmi/course.js';
+import { catalog } from '../src/courses.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { checkPictures } from './fixtures/lifecycle-picture-checks.js';
 
 const route = '#course/' + course.id;
 const evidenceTitle = course.labs['release-evidence'].title;
@@ -9,6 +11,8 @@ const labCases = [
   ['compare-process-performance', turnaroundTitle, 'Turnaround comparison'],
   ['evaluate-an-evidence-sample', evidenceTitle, 'Release evidence ledger'],
 ];
+
+checkPictures(catalog.coursesById.get(course.id));
 
 async function assertPageWidth(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -165,8 +169,11 @@ for (const width of [320, 1280]) {
     for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
       const [intro, practice] = lessons;
       await page.goto('/' + route + '/' + practice.id);
-      await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter');
-      await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
+      // A lesson change moves focus to the lesson one frame later, which can take the key press from the link.
+      await expect(async () => {
+        await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter', { timeout: 1000 });
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title, { timeout: 1000 });
+      }).toPass({ timeout: 10000 });
       await main.getByRole('link', { name: /Next lesson/ }).press('Enter');
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
     }
@@ -189,14 +196,14 @@ for (const width of [320, 1280]) {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Fit the process to the work');
 
     for (const [id, title, caption] of [
-      ['map-the-process', 'A request moves through decisions', /accepted candidate/],
+      ['map-the-process', 'A request moves through decisions', /makes candidate r21\. If the review accepts it/],
       ['trace-a-release-baseline', 'Verify the revision across the release records', /package digest/],
       ['run-an-improvement-cycle', 'A pilot ends with a decision about the next cycle', /rework limit/],
     ]) {
       await page.goto('/' + route + '/' + id);
       const figure = main.getByRole('img', { name: title });
       await expect(figure).toHaveAccessibleDescription(caption);
-      const expand = main.getByRole('button', { name: 'Expand diagram' });
+      const expand = main.locator('.static-illustration').filter({ has: page.getByRole('img', { name: title }) }).getByRole('button', { name: 'Expand diagram' });
       await expand.press('Enter');
       const dialog = page.getByRole('dialog', { name: title });
       await expect(dialog.getByRole('img')).toHaveAccessibleDescription(caption);
@@ -242,3 +249,29 @@ for (const width of [320, 1280]) {
     await assertPageWidth(page, width);
   });
 }
+
+test('a later edit needs its own review and check', async ({ page }) => {
+  await page.goto('/' + route + '/trace-a-release-baseline');
+  const lab = page.getByRole('region', { name: 'Tarn release match' });
+  await expect(lab.getByText('Nobody has reviewed or checked r44.')).toBeVisible();
+  await lab.getByRole('radiogroup', { name: 'Package holds' }).getByRole('radio', { name: 'r43' }).click();
+  await expect(lab.getByText('This package may go out.')).toBeVisible();
+  await lab.getByRole('radiogroup', { name: 'Check ran on' }).getByRole('radio', { name: 'r42' }).click();
+  await expect(lab.getByText('A pass on r42 says nothing about r43.')).toBeVisible();
+});
+
+test('the chart notices a jump sooner than a drift of the same size', async ({ page }) => {
+  await page.goto('/' + route + '/run-an-improvement-cycle');
+  const lab = page.getByRole('region', { name: 'Tarn waiting time chart' });
+  await expect(lab.getByText('The chart first shows it in week 22')).toBeVisible();
+  await lab.getByRole('radio', { name: 'Sudden jump' }).click();
+  await expect(lab.getByText('The chart first shows it in week 15')).toBeVisible();
+  await lab.getByRole('slider', { name: 'Extra waiting from week 13' }).fill('5');
+  await expect(lab.getByText('when a point (29.0 h) leaves the usual range')).toBeVisible();
+  await expect(lab.getByText('13.02 to 28.98 h')).toBeVisible();
+  await lab.getByRole('radio', { name: 'Slow drift' }).click();
+  await lab.getByRole('slider', { name: 'Extra waiting by week 24' }).press('Home');
+  await expect(lab.getByText(/neither rule notices it/)).toBeVisible();
+  await lab.getByRole('radio', { name: 'Nothing' }).click();
+  await expect(lab.getByRole('slider')).toHaveCount(0);
+});

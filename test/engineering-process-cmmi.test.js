@@ -4,7 +4,9 @@ import test from 'node:test';
 import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/engineering-process-cmmi/course.js';
 import { sources } from '../src/courses/engineering-process-cmmi/content/sources.js';
-import { buildLedger, evaluateRelease } from '../src/courses/engineering-process-cmmi/labs/evidence-model.js';
+import { changes, controlLimits, firstSignals, usualWeeks, weeks } from '../src/courses/engineering-process-cmmi/labs/drift-model.js';
+import { buildLedger, evaluateRelease, recordMarks } from '../src/courses/engineering-process-cmmi/labs/evidence-model.js';
+import { releaseCheck, revisions } from '../src/courses/engineering-process-cmmi/labs/release-model.js';
 import { cohorts, summarizeCohort } from '../src/courses/engineering-process-cmmi/labs/turnaround-model.js';
 
 const catalog = createCatalog([definition]);
@@ -120,4 +122,49 @@ test('ledger checks event order and distinguishes planned actions from confirmed
   assert.equal(status({ ...substitute, exception: { ...substitute.exception, revision: 'r42' } }), 'Unresolved');
   assert.equal(status({ ...substitute, review: { ...substitute.review, decision: undefined } }), 'Unresolved');
   assert.equal(status({ ...skipped, skip: { confirmedAt: '15:55' } }), 'Unresolved');
+});
+
+test('the drawn marks of each release agree with its finding', () => {
+  for (const row of buildLedger('all', true).rows) {
+    const { review, check } = recordMarks(row);
+    const expected = review === 'no' ? 'Contradicted' : review === 'yes' && check === 'yes' ? 'Supported' : 'Unresolved';
+    assert.equal(row.finding.status, expected, String(row.id));
+  }
+});
+
+test('a package may go out only when both records name its revision', () => {
+  const settings = revisions.flatMap(review => revisions.flatMap(check => revisions.map(released => ({ review, check, released }))));
+  assert.equal(settings.length, 27);
+  assert.deepEqual(settings.filter(setting => releaseCheck(setting).ready).map(({ released }) => released), revisions);
+  assert.deepEqual(releaseCheck({ review: 43, check: 42, released: 43 }), { reviewed: true, checked: false, ready: false });
+});
+
+test('control limits follow the steady weeks and larger changes are never noticed later', () => {
+  const limits = controlLimits(usualWeeks);
+  assert.deepEqual([limits.centre, limits.usualStep, limits.lower.toFixed(1), limits.upper.toFixed(1)], [21, 3, '13.0', '29.0']);
+  const signals = (change, size) => firstSignals(weeks(change, size), limits);
+  assert.deepEqual(signals('none', 6), { outside: null, sameSide: null });
+  assert.deepEqual(signals('drift', 6), { outside: null, sameSide: 22 });
+  assert.deepEqual(signals('step', 6), { outside: 15, sameSide: 20 });
+  assert.deepEqual(signals('drift', 2), { outside: null, sameSide: null });
+  for (const change of Object.keys(changes)) {
+    let last = Infinity;
+    for (let size = 2; size <= 12; size++) {
+      const { outside, sameSide } = signals(change, size);
+      const first = Math.min(outside ?? Infinity, sameSide ?? Infinity);
+      assert.ok(first <= last && first > usualWeeks.length);
+      last = first;
+    }
+  }
+  assert.deepEqual(firstSignals([1, 1, 0, 1, 1, 1], { centre: 0, lower: -9, upper: 9 }, 3), { outside: null, sameSide: 6 });
+});
+
+test('a point is outside the limits shown at two decimals exactly when the chart says so', () => {
+  const limits = controlLimits(usualWeeks);
+  const [lower, upper] = [limits.lower, limits.upper].map(limit => Number(limit.toFixed(2)));
+  for (const change of Object.keys(changes)) for (let size = 2; size <= 12; size++) {
+    const values = weeks(change, size);
+    assert.ok(Math.max(...values) < 38, 'the week labels sit above every point');
+    for (const value of values) assert.equal(value > upper || value < lower, value > limits.upper || value < limits.lower);
+  }
 });
