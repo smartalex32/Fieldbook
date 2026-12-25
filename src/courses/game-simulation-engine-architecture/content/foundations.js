@@ -88,7 +88,7 @@ function frame(elapsed: number, scale: number) {
     ].join('\n\n'),
     questions: [
       exercise('How much simulation time enters the accumulator for a 48 ms frame at half speed?', '24 ms. With no previous balance, two 10 ms ticks run and 4 ms carries forward, assuming at least two ticks fit the work cap.'),
-      exercise('A fully paused viewport needs to respond to menu navigation. Which clock should the menu use?', 'The clock of the screen. The menu reacts to keys and pictures as usual, while no time goes into the balance of the world. Moving through a menu changes nothing in the world.'),
+      exercise('A fully paused viewport needs to respond to menu navigation. Which clock should the menu use?', 'The clock of the screen. The menu still reacts to keys and is drawn in every new picture, while no time goes into the balance of the world. Moving through a menu changes nothing in the world.'),
     ],
     sources: [time, godotTime],
   }),
@@ -185,7 +185,7 @@ export const worlds = [
     examples: [{ title: 'Repair a sparse index after removal', text: 'Cargo’s dense ID column holds 4, 7 and 11. Removing 7 at slot 1 moves 11 from slot 2 to slot 1. Repair sparse[11] to 1 and clear sparse[7], then reduce the dense length to 2. Iteration order changed. A replay that consumes cargo by sorted entity ID must still impose that order.' }],
     questions: [
       exercise('An archetype already has Position, Velocity and Cargo on 100 workers. What changes if you write one existing Cargo value?', 'Only this one value. The worker stays in its group, because it still has the same parts. Its row moves only if a part is added or taken away.'),
-      exercise('A sparse set uses a slot from an old ID. What validation prevents it returning the swapped entity?', 'Check that the slot is still inside the short list and that the ID stored there is the one you asked for. If IDs carry a number for their use, compare that too.'),
+      exercise('A sparse set uses a slot from an old ID. What validation prevents it returning the swapped entity?', 'Check that the slot is still inside the short list and that the ID stored there is the one you asked for. If each ID also has a generation number, compare that too.'),
     ],
     sources: [unity, bevy, memorial('ECS classes, structure and memory management')],
   }),

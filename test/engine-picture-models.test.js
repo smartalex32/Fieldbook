@@ -213,9 +213,14 @@ test('streaming names a chunk only while one is loading beside an old one', () =
       const over = overLimit(moment, 64, ahead);
       assert.equal(Boolean(over), moment.memory > 64);
       if (over?.cause === 'old') assert.ok(moment.loading !== null && order === 'swap');
-      if (over?.cause === 'wanted') assert.ok(over.memory > 64 && ahead > 6);
+      // The wanted chunks count in full, even those that a slow store has not delivered yet.
+      const needed = 16 + 6 * Array.from({ length: 14 }, (_, chunk) => chunk).filter(chunk => chunk >= moment.here - 1 && chunk <= moment.here + ahead).length;
+      if (over) assert.deepEqual(over, needed > 64 ? { cause: 'wanted', memory: needed } : { cause: 'old', memory: moment.memory });
     }
   }
+  const later = (ahead, order) => overLimit(streamWorld({ ahead, load: 5, order }).find(({ time }) => time === 6), 64, ahead);
+  for (const order of ['swap', 'first']) assert.deepEqual(later(9, order), { cause: 'wanted', memory: 82 });
+  assert.deepEqual(later(7, 'swap'), { cause: 'wanted', memory: 70 });
   const holes = streamWorld({ ahead: 2, load: 5, order: 'swap' }).filter(({ hole }) => hole).length / 2;
   assert.ok(holes > 10);
 });

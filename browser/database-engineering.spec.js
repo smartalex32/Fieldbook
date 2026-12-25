@@ -35,6 +35,7 @@ test('query and storage labs reach the results named in their prompts', async ({
   await reads('Joined rows', '3');
   await pick('WHERE');
   await reads('Rows after WHERE', '1');
+  await expect(lab).toContainText('A crossed-out row was removed by WHERE.');
   await expect(lab).toContainText('Every reading of B is too early for WHERE. C had only a placeholder');
 
   ({ reads, set, pick } = await openLab(page, 'db-modern-sql-ctes-windows'));
@@ -96,8 +97,11 @@ test('transaction and placement labs reach the results named in their prompts', 
   await set('Station A sends', 120);
   await reads('Busiest machine', '130 a minute, 68%');
 
-  ({ reads, tick } = await openLab(page, 'db-vacuum-bloat-tuning'));
+  ({ lab, reads, set, tick } = await openLab(page, 'db-vacuum-bloat-tuning'));
   await reads('Old versions stored', '12');
+  await expect(lab).toContainText('already fills 3 pages');
+  await set('Minutes of updates', 3);
+  await expect(lab).toContainText('The table still fits on one page');
   await tick('Long report from minute 2', false);
   await reads('Pages in use', '1');
 

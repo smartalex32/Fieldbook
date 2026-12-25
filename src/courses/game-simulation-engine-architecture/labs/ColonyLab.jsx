@@ -43,8 +43,10 @@ function Habitat({ world, goal, onPick }) {
         {world.agents.map(agent => {
           const [x, y] = hexCentre(agent.cell, map);
           const sharing = world.agents.filter(other => other.cell === agent.cell);
-          const spread = (sharing.indexOf(agent) - (sharing.length - 1) / 2) * 17;
-          return <Pawn key={agent.id} x={x + spread} y={y - r * 0.62} id={agent.id} r={7.5} filled={agent.cargo > 0} />;
+          const place = sharing.indexOf(agent);
+          // Three in a row are wider than a tile, so they form a triangle on it, clear of the number on a reed tile.
+          const [dx, dy] = sharing.length === 3 ? [[0, -9], [-8, 4.5], [8, 4.5]][place].map((value, axis) => axis && world.terrain[agent.cell].kind === 'reed' ? value - 8 : value) : [(place - (sharing.length - 1) / 2) * 17, -r * 0.62];
+          return <Pawn key={agent.id} x={x + dx} y={y + dy} id={agent.id} r={7.5} filled={agent.cargo > 0} />;
         })}
         {world.terrain.map((tile, cell) => tile.kind === 'reed' && <text key={cell} x={hexCentre(cell, map)[0]} y={hexCentre(cell, map)[1] + r * 0.5 + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)" fill="#23211a" stroke={ground.reed} strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" pointerEvents="none">{tile.stock}</text>)}</>;
     }}
@@ -127,7 +129,7 @@ export default function ColonyLab() {
 
   const total = remaining + carried + world.stored;
   return <Bench live="off"
-    result={`Tick ${world.tick}: ${remaining} bundles on the patches, ${carried} carried and ${world.stored} in the depot. Together this is ${total}.`}
+    result={`Tick ${world.tick}: ${remaining} ${remaining === 1 ? 'bundle' : 'bundles'} on the patches, ${carried} carried and ${world.stored} in the depot. Together this is ${total}.`}
     items={[['Tick', world.tick], ['Simulated time', (world.tick * tickMilliseconds / 1000).toFixed(1) + ' s'], ['Orders waiting', world.commands.length],
       ['On patches', remaining], ['Carried', carried], ['In the depot', world.stored], ['All bundles', total]]}
     caption="Three workers, 49 tiles and ticks of 100 ms. The number on a reed patch is its stock of bundles. Several workers may stand on one tile, and every step costs the same. If two workers want the last bundle, the lower number gets it. The time measurement warms up once and leaves out making the map and drawing. It does not measure frame rate."

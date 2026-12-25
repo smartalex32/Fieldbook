@@ -220,6 +220,12 @@ test('edge, depth and filter labs change their numbers with the controls', async
   const depth = lab(page, 'Depth Precision and Flicker');
   await depth.getByRole('slider', { name: 'Near plane' }).fill('0');
   await expect(metric(depth, 'Sign pixels lost')).toHaveText('25%');
+  await depth.getByRole('slider', { name: 'Near plane' }).fill('7');
+  await depth.getByRole('slider', { name: 'Gap between sign and wall' }).fill('5');
+  await expect(metric(depth, 'Sign pixels lost')).toHaveText('under 1%');
+  await expect(depth.locator('svg[aria-label$="Under 1% of its pixels are lost."]')).toBeVisible();
+  await depth.getByRole('slider', { name: 'Gap between sign and wall' }).fill('20');
+  await depth.getByRole('slider', { name: 'Near plane' }).fill('0');
   await depth.getByRole('radio', { name: '24' }).click();
   await expect(metric(depth, 'Sign pixels lost')).toHaveText('0%');
 

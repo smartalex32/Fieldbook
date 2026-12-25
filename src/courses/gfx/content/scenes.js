@@ -30,7 +30,7 @@ The **rendering equation** writes this down for solid surfaces in clear air: $L_
 Nobody can follow every direction. **Path tracing** follows random ones and averages the results. A few paths give a grainy picture. Four times as many paths halve the grain. If every path stops after a fixed number of bounces, some light is always missing, however many paths you use.`),
     ],
     lab: 'rays',
-    labPrompt: 'Move the light up or down until a light ray meets an obstacle. Then raise the number of surface hits and follow the path from mirror to mirror. Watch how the number of circle tests grows with each ray.',
+    labPrompt: 'Move the light down until a light ray meets an obstacle (Light Y about −5.5 m). Then raise the number of surface hits and follow the path from mirror to mirror. Watch how the number of circle tests grows with each ray.',
     labModelNote: 'The scene is a flat slice, so balls become circles. Every circle is a perfect mirror. A question about the light ends at the lamp.',
     examples: [worked('Reject the occluder behind the light', 'A ray from the origin along +X meets a sphere centred at (5,0,0) m with radius 1 m. Here $b=-5$ m, $q=24$ m², giving roots 4 and 6 m. The primary hit is at 4 m. A shadow ray ending at a light 3 m away has no hit in its valid interval.')],
     questions: [practice('A ray starts at the centre of a radius-2 m sphere. Which root does it use?', 'Substituting gives roots −2 m and +2 m. The forward interval accepts the positive root, representing the exit hit.')],

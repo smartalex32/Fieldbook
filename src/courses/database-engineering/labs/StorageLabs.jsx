@@ -111,7 +111,7 @@ export function VacuumLab() {
   return <Bench caption="Three stations with one current row each, and every row is replaced once a minute. A page holds six versions. Vacuum runs before each round of updates. Real tables have far larger pages, and their vacuum starts by its own rules."
     items={[['Current rows', state.live], ['Old versions stored', old], ['Pages in use', state.pages.length]]}
     result={old === 0 ? 'Every row still has its first version, so there is nothing to remove yet.'
-      : open && vacuum && minutes > 2 ? `The report opened its snapshot at minute 2, so vacuum has to keep every version replaced since then. The table still answers with three rows and already fills ${state.pages.length} pages.`
+      : open && vacuum && minutes > 2 ? `The report opened its snapshot at minute 2, so vacuum has to keep every version replaced since then. ${state.pages.length === 1 ? 'The table still fits on one page, but it will grow with every round.' : `The table still answers with three rows and already fills ${state.pages.length} pages.`}`
       : open ? `The snapshot of the report can still see the versions from minute 2${vacuum ? '' : ', and without vacuum nothing older is removed either'}.`
         : vacuum ? 'Nobody needs the old versions, so vacuum frees their places and the next round reuses them.' : 'Nobody needs the old versions, yet nothing removes them. The table grows with every round.'}>
     <PlotStage formula="Pages of the dashboard table" status={`${state.pages.length} page${state.pages.length > 1 ? 's' : ''} for 3 rows`} tone={state.pages.length > 2 ? 'danger' : 'success'}>

@@ -160,16 +160,17 @@ export function RouteLab() {
   const clock = usePlayhead({ duration: visited.length, step: 1, rate: 4, initial: 49 });
   const shown = Math.floor(clock.time + 1e-6);
   const done = shown === visited.length;
+  const length = `${path.length - 1} ${path.length === 2 ? 'step' : 'steps'}`;
   const looked = visited.slice(0, shown);
   const border = [...new Set(looked.flatMap(neighbours))].filter(cell => terrain[cell].kind !== 'water' && !looked.includes(cell));
   return <Bench
     result={!done ? `The search has looked at ${shown} ${shown === 1 ? 'tile' : 'tiles'}. ${border.length} more ${border.length === 1 ? 'is' : 'are'} next to them.`
-      : path.length ? `The shortest way has ${path.length - 1} steps. The search looked at ${visited.length} tiles to find it.`
+      : path.length ? `The shortest way has ${length}. The search looked at ${visited.length} tiles to find it.`
         : `The goal ${place(goal)} lies under water. The search looked at all ${visited.length} dry tiles before it could say so.`}
-    items={[['Route length', path.length ? path.length - 1 + ' steps' : 'No route'], ['Tiles looked at', visited.length], ['Route', path.length ? path.map(place).join(' → ') : 'none']]}
+    items={[['Route length', path.length ? length : 'No route'], ['Tiles looked at', visited.length], ['Route', path.length ? path.map(place).join(' → ') : 'none']]}
     caption="Goals and routes are given as (q, r), and the depot is (3, 3). The numbers on the map are something else: the order in which the tiles were looked at, starting with the depot as number 1. Every step costs the same. The search towards the goal is A*, with the distance on open land as its guess. Both searches find a shortest way, although it may not be the same one. Nobody else is on the map, so there is nothing to step around.">
     <PlotStage formula={guided ? 'Steps so far + steps still needed at least' : 'Oldest tile first'} status={!done ? 'searching' : path.length ? 'found' : 'no way'} tone={!done ? 'primary' : path.length ? 'success' : 'danger'}>
-      <Drawing height={mapHeight} maxWidth={640} label={`Search from the depot (3, 3) to ${place(goal)}. ${shown} of ${visited.length} tiles have been looked at.${done && path.length ? ` The way has ${path.length - 1} steps.` : ''}`}>
+      <Drawing height={mapHeight} maxWidth={640} label={`Search from the depot (3, 3) to ${place(goal)}. ${shown} of ${visited.length} tiles have been looked at.${done && path.length ? ` The way has ${length}.` : ''}`}>
         {width => {
           const map = mapPlace(width);
           return <><HexTiles terrain={terrain} {...map} />

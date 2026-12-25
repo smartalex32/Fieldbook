@@ -30,7 +30,7 @@ export function LoadLab() {
       </PlotStage>
       <PlotStage formula="How long the replies take" status={`p95 ${ms(load.p95)}`} tone={load.p95 > 100 ? 'danger' : 'success'}>
         <Drawing height={256} maxWidth={420} label={`Median ${ms(load.p50)}, p95 ${ms(load.p95)}, p99 ${ms(load.p99)}.`}>
-          {width => <FigurePlot x={46} y={34} w={width - 64} h={168} xDomain={[0, timeTop]} yDomain={[0, shareTop]} xTicks={[0, timeTop / 2, timeTop]} yTicks={[0, shareTop / 2, shareTop].map(value => [value, `${value * 100}%`])} xLabel="Response time (ms)" yLabel="Share of replies">{(px, py) => <>
+          {width => <FigurePlot x={52} y={34} w={width - 70} h={168} xDomain={[0, timeTop]} yDomain={[0, shareTop]} xTicks={[0, timeTop / 2, timeTop]} yTicks={[0, shareTop / 2, shareTop].map(value => [value, `${value * 100}%`])} xLabel="Response time (ms)" yLabel="Share of replies">{(px, py) => <>
             {bins.map((count, index) => count > 0 && <rect key={index} x={px(index * timeTop / 20) + 0.5} y={py(count / load.jobs.length)} width={px(timeTop / 20) - px(0) - 1} height={py(0) - py(count / load.jobs.length)} fill={tone.work} fillOpacity=".5" />)}
             <Limit x={px(load.p50)} from={py(shareTop)} to={py(0)} tone={tone.good} /><Limit x={px(load.p95)} from={py(shareTop)} to={py(0)} tone={tone.wait} /><Limit x={px(load.p99)} from={py(shareTop)} to={py(0)} tone={tone.bad} />
           </>}</FigurePlot>}
@@ -62,7 +62,7 @@ export function GateLab() {
       : `The change is within the limit, and ${(wrong * 100).toFixed(0)}% of the tests block it all the same. ${pairs < 15 ? 'More pairs make the middle value steadier.' : 'The true change lies close to the limit, or the noise is large.'}`}>
     <StagePair>
       <PlotStage formula="One test" status={trial.blocks ? 'block' : 'release'} tone={trial.blocks ? 'danger' : 'success'}>
-        <Drawing height={250} maxWidth={420} label={`Changes of ${pairs} pairs: ${trial.changes.map(value => value.toFixed(0)).join(', ')} ms. The middle is ${trial.median.toFixed(1)} ms.`}>
+        <Drawing height={250} maxWidth={420} label={`Changes of ${pairs} ${pairs === 1 ? 'pair' : 'pairs'}: ${trial.changes.map(value => value.toFixed(0)).join(', ')} ms. The middle is ${trial.median.toFixed(1)} ms.`}>
           {width => <FigurePlot x={20} y={34} w={width - 38} h={162} xDomain={[low, high]} yDomain={[0, 16]} xTicks={[-50, 0, 50]} xLabel="Change in p95 (ms)">{(px, py) => <>
             <rect x={px(10)} y={py(16)} width={px(high) - px(10)} height={py(0) - py(16)} fill={tone.bad} fillOpacity=".1" /><Limit x={px(10)} from={py(16)} to={py(0)} />
             {trial.changes.map((value, index) => <circle key={index} cx={px(value)} cy={py(15 - index)} r="4" fill={tone.work} />)}

@@ -46,7 +46,7 @@ export function FlameLab() {
 }
 
 function Records({ cycles, bounded }) {
-  return <Drawing height={256} maxWidth={420} label={`${cycles * 8} records created in ${cycles} rounds. ${allocationSnapshot(cycles, bounded).retainedByCache} are still in the cache.`}>
+  return <Drawing height={256} maxWidth={420} label={`${cycles * 8} records created in ${cycles} ${cycles === 1 ? 'round' : 'rounds'}. ${allocationSnapshot(cycles, bounded).retainedByCache} are still in the cache.`}>
     {width => {
       const w = Math.min(34, (width - 72) / 8);
       return <>
@@ -73,7 +73,7 @@ export function MemoryLab() {
     <StagePair>
       <PlotStage formula="Records after the last round" status={`${now.retainedByCache} kept`}><Records cycles={cycles} bounded={limited} /></PlotStage>
       <PlotStage formula="Created and still reachable" status={`${now.live} of ${now.allocated + 1} KiB`} tone={limited ? 'success' : 'danger'}>
-        <Drawing height={256} maxWidth={420} label={`After ${cycles} rounds ${now.allocated} KiB were created and ${now.live} KiB are reachable.`}>
+        <Drawing height={256} maxWidth={420} label={`After ${cycles} ${cycles === 1 ? 'round' : 'rounds'} ${now.allocated} KiB were created and ${now.live} KiB are reachable.`}>
           {width => <FigurePlot x={38} y={34} w={width - 52} h={168} xDomain={[0, 8]} yDomain={[0, 64]} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 16, 32, 48, 64]} xLabel="Rounds" yLabel="Records (KiB)">{(px, py) => <>
             <Curve points={series('allocated')} px={px} py={py} tone={tone.work} /><Curve points={series('live')} px={px} py={py} tone={tone.store} width={3} />
             <circle cx={px(cycles)} cy={py(now.allocated)} r="5" fill={tone.work} /><circle cx={px(cycles)} cy={py(now.live)} r="5" fill={tone.store} />
@@ -102,7 +102,7 @@ export function LocalityLab() {
     result={order === 'row' ? 'The next value is almost always in the row that has just arrived. The table needs eight fetches.'
       : slots < 8 ? `Going down a column touches eight different rows. The cache keeps only ${slots}, so each row is gone before it is needed again.` : 'The cache now keeps all eight rows, so the direction no longer matters.'}>
     <PlotStage formula={order === 'row' ? 'along the rows' : 'down the columns'} status={`${fetched} fetches`} tone={fetched > 8 ? 'danger' : 'success'}>
-      <Drawing height={272} maxWidth={520} label={`${steps} values read, ${fetched} fetches. Rows in the cache: ${kept.map(line => line + 1).join(', ') || 'none'}.`}>
+      <Drawing height={272} maxWidth={520} label={`${steps} ${steps === 1 ? 'value' : 'values'} read, ${fetched} ${fetched === 1 ? 'fetch' : 'fetches'}. Rows in the cache: ${kept.map(line => line + 1).join(', ') || 'none'}.`}>
         {width => {
           const size = Math.min(28, (width - 100) / 8);
           return <>
@@ -111,7 +111,7 @@ export function LocalityLab() {
               {held && <Text x={size * 8 + 20} y={27 + line * 30} anchor="start" tone={tone.store}>in cache</Text>}</g>; })}
             {Array.from({ length: 64 }, (_, index) => <rect key={index} x={10 + index % 8 * size} y={12 + Math.floor(index / 8) * 30} width={size - 3} height="20" rx="2" fill={c.plot} stroke={c.grid} strokeWidth="1" />)}
             {visits.map(({ row, column, hit }, index) => <rect key={index} x={10 + column * size} y={12 + row * 30} width={size - 3} height="20" rx="2" fill={hit ? tone.good : tone.link} fillOpacity={hit ? 0.55 : 0.9} stroke={index === visits.length - 1 ? c.ink : 'none'} strokeWidth="2" />)}
-            {steps > 0 && <Text x={6} y={264} anchor="start" tone={c.muted}>The dark outline is the last value read.</Text>}
+            {steps > 0 && <Text x={6} y={264} anchor="start" tone={c.muted}>Outlined: the last value read.</Text>}
           </>;
         }}
       </Drawing>

@@ -62,7 +62,7 @@ function NormalSigns() {
     {[[68, [-0.7, -0.7], 'below zero', 'comes closer', tone.bad], [200, [1, 0], 'zero', 'stays level', tone.rest], [332, [0.7, 0.7], 'above zero', 'moves away', tone.good]].map(([x, [dx, dy], sign, words, colour]) => <g key={sign}>
       <Floor x1={x - 56} x2={x + 56} y={96} /><Ray from={[x + (dx < 0 ? 52 : dx > 0 && dy === 0 ? -30 : -30), dy < 0 ? 46 : dy > 0 ? 86 : 78]} to={dy < 0 ? [x + 8, 90] : dy > 0 ? [x + 14, 42] : [x + 34, 78]} tone={colour} width={3} />
       <Ray from={[x - 42, 96]} to={[x - 42, 52]} tone={c.ink} width={2} /><Text x={x} y={120} tone={colour}>{sign}</Text><Text x={x} y={138}>{words}</Text></g>)}
-    <Text x={8} y={166} anchor="start">Black: the normal. Colour: the velocity.</Text>
+    <Text x={8} y={166} anchor="start">Upright: the normal. Coloured: the velocity.</Text>
   </>;
 }
 

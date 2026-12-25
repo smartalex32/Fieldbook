@@ -20,7 +20,7 @@ export function StripeLab() {
     items={[['Real stripes', `${frequency.toFixed(2)} per pixel`], ['Stripes in the picture', kind === 'even' ? 'none' : `${shown.toFixed(2)} per pixel`], ['Contrast kept by averaging', percent(left)], ['Contrast of these pixels', percent(contrast)]]}
     result={text}>
     <PlotStage formula="Real stripes, and the pixels below" status={{ real: 'faithful', limit: 'at the limit', false: 'false stripes', even: 'stripes gone', averaged: 'averaged' }[kind]} tone={wrong ? 'danger' : kind === 'limit' ? 'signal' : 'success'}>
-      <Drawing height={300} label={`Stripes at ${frequency.toFixed(2)} per pixel, sampled ${count} times in each of ${pixels} pixels. The picture shows ${kind === 'even' ? 'no stripes' : `${shown.toFixed(2)} stripes per pixel`} with ${percent(contrast)} contrast.`}>
+      <Drawing height={300} label={`Stripes at ${frequency.toFixed(2)} per pixel, sampled ${count === 1 ? 'once' : `${count} times`} in each of ${pixels} pixels. The picture shows ${kind === 'even' ? 'no stripes' : `${shown.toFixed(2)} stripes per pixel`} with ${percent(contrast)} contrast.`}>
         {width => {
           const cell = (width - 24) / pixels;
           const zoom = (width - 24) / 6;
@@ -114,7 +114,7 @@ export function EdgeLab() {
   const names = ['AB', 'BC', 'CA'];
   const outside = names.filter((_, k) => values[k] < 0);
   return <Bench caption="Each number is twice the area of the triangle between one edge and the centre of the chosen pixel, in square pixels. Its sign tells the side. Samples exactly on an edge count as inside here, while real hardware gives a shared edge to one triangle."
-    items={[['Edges AB, BC, CA', values.map(signed).join(', ')], ['Filled area', `${filled.toFixed(filled % 1 ? 2 : 0)} pixels`], ['True area', `${(Math.abs(edge(...triangle)) / 2).toFixed(1)} pixels`]]}
+    items={[['Edges AB, BC, CA', values.map(signed).join(', ')], ['Filled area', `${filled.toFixed(filled % 1 ? 2 : 0)} ${filled === 1 ? 'pixel' : 'pixels'}`], ['True area', `${(Math.abs(edge(...triangle)) / 2).toFixed(1)} pixels`]]}
     result={flat ? 'The three corners lie on one line. A triangle without area covers no samples.' : inside ? 'All three numbers are positive or zero, so the centre of this pixel is inside.' : `The number for ${outside.join(' and ')} is negative, so the centre of this pixel lies outside.`}>
     <PlotStage formula="Three edge tests for each pixel" status={inside ? 'inside' : 'outside'} tone={inside ? 'success' : 'signal'}>
       <Drawing height={width => Math.min(40, (width - 24) / columns) * rows + 24} maxWidth={600} label={`Triangle over a grid of ${columns} by ${rows} pixels. The centre of the pixel in column ${column + 1}, row ${row + 1} is ${inside ? 'inside' : 'outside'}.`}>

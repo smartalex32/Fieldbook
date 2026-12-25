@@ -52,10 +52,10 @@ export function LockLab() {
   const rate = count => 1000 * Math.min(count / (outside + hold), 1 / hold);
   return <Bench caption="Every worker repeats the same round: its own work, then the shared part under one lock. All rounds are equally long. Real rounds vary, so real throughput bends earlier and stays a little below the lines."
     items={[['Rounds in 100 ms', done], ['Long-run rate', `${perSecond.toFixed(0)} a second`], ['Limit of the lock', `${bound.toFixed(0)} a second`]]}
-    result={full ? `The lock is never free any more. ${workers > useful ? `${workers - useful} of the ${workers} workers add only waiting.` : 'One more worker would only wait.'}` : `The lock still has free time. One more worker adds ${(rate(workers + 1) - rate(workers)).toFixed(0)} rounds a second.`}>
+    result={full ? `The lock is never free any more. ${workers > useful ? `${workers - useful} of the ${workers} workers ${workers - useful === 1 ? 'adds' : 'add'} only waiting.` : 'One more worker would only wait.'}` : `The lock still has free time. One more worker adds ${(rate(workers + 1) - rate(workers)).toFixed(0)} rounds a second.`}>
     <StagePair>
       <PlotStage formula="The first 100 ms" status={full ? 'lock is full' : 'lock has gaps'} tone={full ? 'signal' : 'success'}>
-        <Drawing height={270} maxWidth={420} label={`${workers} workers finish ${done} rounds in 100 ms.`}>
+        <Drawing height={270} maxWidth={420} label={`${workers} ${workers === 1 ? 'worker finishes' : 'workers finish'} ${done} rounds in 100 ms.`}>
           {width => {
             const x = value => 26 + value * (width - 40) / 100;
             const part = (from, to, y, colour, strong) => to > from && from < 100 && <rect x={x(from)} y={y} width={x(Math.min(100, to)) - x(from)} height="18" fill={colour} fillOpacity={strong ? 0.75 : 0.25} stroke={colour} strokeWidth="1" />;

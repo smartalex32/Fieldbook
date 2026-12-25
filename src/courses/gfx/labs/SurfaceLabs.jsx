@@ -19,14 +19,15 @@ export function DepthLab() {
   const picture = useMemo(() => signOnWall({ near: nearest, far, bits, gap: metres, columns: 60, rows: 14 }), [nearest, bits, metres]);
   const cells = picture.flat();
   const lost = cells.filter(({ sign }) => !sign).length / cells.length;
+  const lostText = lost > 0 && lost < 0.005 ? 'under 1%' : `${Math.round(100 * lost)}%`;
   const safe = Math.sqrt(metres * far * nearest * 2 ** bits / (far - nearest));
   const [low, high] = [-6, 2];
   const clampLog = value => Math.min(high, Math.max(low, Math.log10(value)));
   return <Bench caption="A painted sign hangs in front of a long wall that leads from 5 m to 100 m away. The far plane is at 500 m. Depth is rounded to evenly spaced steps. Buffers with floating-point numbers and reversed depth behave differently."
-    items={[['One depth step at 5 m', small(depthStep(5, nearest, far, bits))], ['One depth step at 100 m', small(depthStep(100, nearest, far, bits))], ['Sign pixels lost', lost > 0 && lost < 0.005 ? 'under 1%' : `${Math.round(100 * lost)}%`]]}
+    items={[['One depth step at 5 m', small(depthStep(5, nearest, far, bits))], ['One depth step at 100 m', small(depthStep(100, nearest, far, bits))], ['Sign pixels lost', lostText]]}
     result={signSentence({ lost, safe })}>
     <PlotStage formula="The sign as it is drawn" status={lost ? 'flickers' : safe < 100 ? 'at risk' : 'solid'} tone={lost ? 'danger' : safe < 100 ? 'signal' : 'success'}>
-      <Drawing height={width => (width - 16) / 60 * 14 + 38} label={`Sign on a wall from 5 to 100 metres away. ${Math.round(100 * lost)}% of its pixels are lost.`}>
+      <Drawing height={width => (width - 16) / 60 * 14 + 38} label={`Sign on a wall from 5 to 100 metres away. ${lostText.replace('under', 'Under')} of its pixels are lost.`}>
         {width => <><Render x={8} y={8} cell={(width - 16) / 60} rows={picture.map(row => row.map(({ sign }) => sign))} css={sign => sign ? toCss([0.62, 0.1, 0.06]) : toCss([0.55, 0.42, 0.28])} />
           <Text x={8} y={(width - 16) / 60 * 14 + 28} anchor="start" tone={c.muted}>5 m away</Text><Text x={width - 8} y={(width - 16) / 60 * 14 + 28} anchor="end" tone={c.muted}>100 m away</Text></>}
       </Drawing>

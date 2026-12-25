@@ -14,7 +14,7 @@ function FallBench({ picker }) {
     items={[['Length of a step', (1 / steps).toFixed(3) + ' s'], ['Computed position', metres(3)(end)], ['Exact position', '1.000 m'], ['Error', metres(3)(run.error)], ['Final speed', run.velocity.toFixed(2) + ' m/s']]}
     caption="The point starts at rest and gets 2 m/s faster in each second. Positions count downwards. For this simple motion the exact position is known: time multiplied by itself, in metres.">
     <PlotStage formula={method === 'explicit' ? 'Move with the old speed, then change it' : 'Change the speed, then move with it'} status={metres(3)(end)} tone="primary">
-      <Drawing height={300} maxWidth={640} label={`Fall in ${steps} steps. The computed point ends at ${end.toFixed(3)} metres and the exact one at 1 metre.`}>
+      <Drawing height={300} maxWidth={640} label={`Fall in ${steps} ${steps === 1 ? 'step' : 'steps'}. The computed point ends at ${end.toFixed(3)} metres and the exact one at 1 metre.`}>
         {width => <FigurePlot x={44} y={36} w={width - 60} h={214} xDomain={[0, 1]} yDomain={[2, 0]} xTicks={[0, 0.5, 1]} yTicks={[0, 0.5, 1, 1.5, 2]} xLabel="Time (s)" yLabel="Distance fallen (m)">
           {(px, py) => <>
             <Curve points={samples(t => t * t, 0, 1, 40)} px={px} py={py} tone={tone.good} width={2.6} dash="7 5" />
@@ -98,7 +98,7 @@ export function ContactLab() {
     items={[['Velocity before', v(run.into)], ['Push of the wall', met ? run.impulse.toFixed(1) + ' N·s' : 'not yet'], ['Velocity after', met ? v(run.out) : 'not yet'], ['Speed after', met ? after.toFixed(1) + ' m/s' : 'not yet']]}
     caption="Seen from above. The first number of a velocity points away from the wall, and the second points along it. There is no friction, the cart does not turn, and the wall cannot move. The arrow is longer for a stronger push.">
     <PlotStage formula={mode === 'slide' ? 'Take away the motion into the wall' : 'Push = −mass × (1 + bounce) × speed along the normal'} status={met ? 'after the contact' : 'before the contact'} tone={met ? 'success' : 'primary'}>
-      <Drawing height={width => (width - 40) * 0.74 + 78} maxWidth={500} label={`The cart comes at ${speed} metres per second and leaves at ${after.toFixed(1)}. The wall pushes with ${run.impulse.toFixed(1)} newton-seconds.`}>
+      <Drawing height={width => (width - 40) * 0.74 + 78} maxWidth={500} label={met ? `The cart comes at ${speed} metres per second and leaves at ${after.toFixed(1)}. The wall pushes with ${run.impulse.toFixed(1)} newton-seconds.` : `The cart comes at ${speed} metres per second and has not reached the wall yet.`}>
         {width => {
           const unit = (width - 40) / 10;
           const wall = unit * 7.4 + 22;

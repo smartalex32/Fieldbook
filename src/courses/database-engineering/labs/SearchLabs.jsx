@@ -15,7 +15,7 @@ export function RadiusLab() {
     items={[['Boxes opened', `${search.opened} of 4`], ['Stations in the square', search.matches + search.corners], ['Rejected by distance', search.corners], ['Within the radius', search.matches]]}
     result={search.opened === 0 ? 'The search square touches no box, so no station has to be tested.' : `${tested} of 13 stations are looked at. ${search.matches + search.corners === 0 ? 'None of them lies in the search square.' : search.corners ? `${search.corners === 1 ? 'One lies' : search.corners + ' lie'} inside the square and outside the circle, so only the distance test finds the mistake.` : 'Every station in the square also passes the distance test here.'}`}>
     <PlotStage formula={`within ${radius} km of the centre`} status={`${search.matches} found`} tone="success">
-      <Drawing height={width => Math.min(width, 420) - 8} maxWidth={420} label={`${search.opened} boxes opened, ${search.corners} stations in the square but too far, ${search.matches} within the radius.`}>
+      <Drawing height={width => Math.min(width, 420) - 8} maxWidth={420} label={`${search.opened} ${search.opened === 1 ? 'box' : 'boxes'} opened, ${search.corners} ${search.corners === 1 ? 'station' : 'stations'} in the square but too far, ${search.matches} within the radius.`}>
         {(width, height) => {
           const scale = (height - 16) / 20;
           const px = value => width / 2 + value * scale;

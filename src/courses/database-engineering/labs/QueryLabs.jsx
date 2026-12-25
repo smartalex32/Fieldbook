@@ -94,7 +94,7 @@ export function JoinLab() {
   const groups = filterAfterJoin(Number(cutoff));
   const absent = stations.filter(station => !rows.some(row => row.station === station));
   const empty = rows.filter(row => row.times.length === 0).map(row => row.station);
-  return <Bench caption="Three stations and their four stored observations. A dashed NULL is a placeholder that the left join supplies. A solid NULL is a reading that arrived without a temperature."
+  return <Bench caption={`Three stations and their four stored observations. ${later ? "A crossed-out row was removed by WHERE. C's row is the placeholder that the left join supplied. B's NULL is a reading that arrived without a temperature." : 'A dashed NULL is a placeholder that the left join supplies. A solid NULL is a reading that arrived without a temperature.'}`}
     items={[[later ? 'Rows after WHERE' : 'Joined rows', rows.reduce((sum, row) => sum + row.rows, 0)], [later ? 'Observations left' : 'Matched observations', rows.reduce((sum, row) => sum + row.times.length, 0)], ['Reported temperatures', rows.reduce((sum, row) => sum + row.measurements, 0)]]}
     result={absent.length ? `${names(absent)} ${absent.length > 1 ? 'have' : 'has'} no row in the result, so a dashboard built on it would not show ${absent.length > 1 ? 'those stations' : 'that station'}.${later ? removalReason(groups) : ''}`
       : empty.length ? `Every station is listed. ${names(empty)} ${empty.length > 1 ? 'have' : 'has'} a placeholder row instead of an observation.` : 'Every station has at least one matching observation.'}>

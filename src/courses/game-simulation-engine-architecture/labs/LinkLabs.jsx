@@ -11,7 +11,7 @@ function Reports({ now, delay, trace }) {
   const both = trace.before !== null && trace.after !== null;
   const sent = Array.from({ length: Math.floor(now / 2) + 1 }, (_, index) => index * 2);
   return <PlotStage formula="Drawn moment = now − buffer" status={both ? 'a report on both sides' : 'a report is missing'} tone={both ? 'success' : 'danger'}>
-    <Drawing height={250} maxWidth={680} label={`It is tick ${now}. The view draws tick ${trace.target}. ${trace.before === null ? 'There is no earlier report' : 'The earlier report is from tick ' + trace.before} and ${trace.after === null ? 'no later one' : 'the later one from tick ' + trace.after}.`}>
+    <Drawing height={250} maxWidth={680} label={`It is tick ${now}. The view wants tick ${signed(trace.target)}. ${trace.before === null ? 'There is no earlier report' : 'The earlier report is from tick ' + trace.before} and ${trace.after === null ? 'no later one' : 'the later one from tick ' + trace.after}.`}>
       {width => {
         const x = tick => 18 + (tick + 6) / 18 * (width - 36);
         return <>

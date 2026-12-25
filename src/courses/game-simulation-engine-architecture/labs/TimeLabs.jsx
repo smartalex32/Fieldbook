@@ -33,7 +33,7 @@ export function TimingLab() {
       ['Previous position', (now.previous / 1000).toFixed(3) + ' m'], ['Current position', (now.current / 1000).toFixed(3) + ' m'], ['Drawn position', (now.drawn / 1000).toFixed(4).replace(/0$/, '') + ' m']]}
     caption="One tick covers 10 ms. The marker moves at 1 m/s, so it moves 10 mm in each tick. All eight pictures have the same length here, while a real screen is less regular. A new speed begins with the next picture. Dropped time is lost for the world and never comes back.">
     <PlotStage formula="Balance = time kept + time that passed × speed" status={shown ? `Picture ${shown} of ${pictures}` : 'Start'} tone={now.dropped ? 'danger' : 'primary'}>
-      <Drawing height={256} maxWidth={640} label={`Picture ${shown} of ${pictures}. ${now.ran} ticks run, ${now.dropped} milliseconds are dropped and ${number(now.residual)} are kept. The marker is drawn at ${number(now.drawn)} millimetres.`}>
+      <Drawing height={256} maxWidth={640} label={`Picture ${shown} of ${pictures}. ${now.ran} ${now.ran === 1 ? 'tick runs' : 'ticks run'}, ${now.dropped} milliseconds are dropped and ${number(now.residual)} are kept. The marker is drawn at ${number(now.drawn)} millimetres.`}>
         {width => {
           const wide = width - 16;
           const frame = wide / pictures;

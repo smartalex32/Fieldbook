@@ -63,6 +63,7 @@ test('the scene and contact labs show the wrong offset and the worked push', asy
   await expect(contact.getByText('3.75 s', { exact: true })).toBeVisible();
   await next(contact).click();
   await expect(metric(contact, 'Push of the wall')).toHaveText('not yet');
+  await expect(contact.locator('svg[aria-label$="has not reached the wall yet."]')).toBeVisible();
 });
 
 test('the camera, reed and pose labs answer their questions', async ({ page }) => {
@@ -97,6 +98,8 @@ test('the map labs report cut-off land and the cost of a detour', async ({ page 
   await expect(metric(route, 'Route length')).toHaveText('7 steps');
   await choose(route, '(4, 3)');
   await expect(metric(route, 'Route length')).toHaveText('No route');
+  await route.getByRole('checkbox', { name: 'Block the strip' }).uncheck();
+  await expect(metric(route, 'Route length')).toHaveText('1 step');
 });
 
 test('the network lab needs a report on both sides of the drawn moment', async ({ page }) => {
@@ -108,6 +111,7 @@ test('the network lab needs a report on both sides of the drawn moment', async (
   await section.getByRole('slider', { name: 'Render buffer (ticks)' }).fill('6');
   await expect(section.getByText('There is nothing to draw yet.')).toBeVisible();
   await expect(metric(section, 'Tick to draw')).toHaveText('−6');
+  await expect(section.locator('svg[aria-label*="The view wants tick −6."]')).toBeVisible();
   const late = await open(page, 'prediction-and-rollback');
   await late.getByRole('slider', { name: 'One-way delay (ticks)' }).fill('6');
   await expect(late.getByText('complete state of tick 3')).toBeVisible();
