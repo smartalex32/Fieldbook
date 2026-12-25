@@ -35,7 +35,7 @@ test('Each specialist lab is wired to a lesson and stays finite at its control l
   const lessons = curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
   const registered = lessons.filter(lesson => lesson.lab === 'specialist-model').map(lesson => lesson.labOptions.model);
   // These lessons replaced the shared chart with a lab of their own, registered under the lesson ID.
-  const replaced = { platform: 'moving-platform-clutter', spectrum: 'spectrum-coordination-and-scheduling', rainfall: 'weather-radar-hydrology', ocean: 'hf-ocean-current-radar' };
+  const replaced = { platform: 'moving-platform-clutter', spectrum: 'spectrum-coordination-and-scheduling', rainfall: 'weather-radar-hydrology', ocean: 'hf-ocean-current-radar', airport: 'airport-weather-and-surface-radar', marine: 'marine-arpa-relative-motion', automotive: 'automotive-mimo-and-perception', presence: 'mmwave-presence-and-privacy' };
   for (const id of Object.values(replaced)) assert.equal(lessons.find(lesson => lesson.id === id).lab, id);
   assert.deepEqual(new Set([...registered, ...Object.keys(replaced)]), new Set(Object.keys(specialistModels)));
 

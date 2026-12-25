@@ -36,4 +36,14 @@ export const applicationLabs = {
     'hf-ocean-current-radar': ['Two views of one current', 'CurrentLab'],
     'atmospheric-research-radars': ['Temperature from the speed of sound', 'SoundLab'],
   }),
+  ...group(() => import('./TrafficLabs.jsx'), {
+    'air-traffic-surveillance': ['When the messages stop', 'SourcesLab'],
+    'marine-navigation-radar': ['Past the edge of the sea', 'HorizonLab'],
+    'automotive-industrial': ['How full is the tank?', 'TankLab'],
+    'coexistence-safety': ['Peak, average and distance', 'PowerLab'],
+    'airport-weather-and-surface-radar': ['A wind map that grows old', 'DownburstLab'],
+    'marine-arpa-relative-motion': ['How close will it pass?', 'ApproachLab'],
+    'automotive-mimo-and-perception': ['Taking turns while the car moves', 'TurnsLab'],
+    'mmwave-presence-and-privacy': ['Breathing seen in the phase', 'ChestLab'],
+  }),
 };

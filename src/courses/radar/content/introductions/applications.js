@@ -31,15 +31,24 @@ export const applicationIntroductions = [
     id: 'what-a-traffic-display-knows',
     title: 'Where does a traffic symbol come from?',
     summary: 'A reflected signal, a message from a vehicle and a predicted track can each supply a different part of one symbol.',
+    intuition: 'You see a friend across a crowded square, and a moment later your phone shows a message: “I am by the fountain.” Now you know where your friend is in two ways, and each could be wrong for its own reasons. A traffic display mixes such sources in one symbol.',
+    conceptFigures: {
+      'Two ways information arrives': 'traffic-echo-or-reply',
+      'A symbol can outlive its last measurement': 'traffic-predicted-symbol',
+      'Whose motion is shown?': 'traffic-whose-motion',
+    },
     intro: true,
     questions: [],
     minutes: 5,
     prerequisites: ['what-is-a-radar-track'],
-    figureAfter: 'Two ways information arrives',
     concepts: [
-      { title: 'Two ways information arrives', text: 'A vehicle can scatter radio waves whether or not it has a working radio. Such an echo can give evidence of position. A vehicle can also carry a transponder, a radio that replies to a request with a coded signal. A reply may carry information such as an identifying code or reported altitude. These two paths explain why the position and the label beside an aircraft symbol can have different sources.' },
-      { title: 'A symbol can outlive its last measurement', text: 'Transport displays collect observations made at different times. A tracker can place a symbol at its predicted present position between fresh measurements. A time stamp or track-age indication says how much time has passed since the last observation. This matters to anyone trying to understand what part of a display was actually observed.' },
-      { title: 'Whose motion is shown?', text: 'Motion measured by a radar on shore is relative to a fixed site. A radar carried by a ship also moves. From the bridge, even a fixed harbour wall can appear to approach. A reference frame specifies which point is treated as stationary and which directions are used to describe the movement.' },
+      { title: 'Two ways information arrives', text: 'An aircraft or a ship scatters radio waves whether or not its own radio works. The echo is evidence of where it is.\n\n' +
+                                                 'It may also carry a transponder. That is a radio which answers a request with a coded signal. The answer can contain an identity code or the height that the aircraft reports.\n\n' +
+                                                 'So the position of a symbol and the label beside it can come from two different sources.' },
+      { title: 'A symbol can outlive its last measurement', text: 'The measurements on a display were made at different times. Between two of them, a tracker can place the symbol where it expects the vehicle to be now.\n\n' +
+                                                              'That place is a prediction. A time stamp, or the age of the track, says how long ago the last measurement was made. Without it, nobody can tell which part of the picture was observed.' },
+      { title: 'Whose motion is shown?', text: 'A radar on the shore stands still, so it shows how things move over the ground or the sea. A radar on a ship moves with the ship. Seen from its bridge, even a harbour wall seems to come closer.\n\n' +
+                                           'A reference frame says what is treated as standing still. Always ask for it before you read a motion from a display.' },
     ],
     sources: [
       { label: 'Federal Aviation Administration · Airport Surveillance Radar (ASR-11), primary and secondary radar', url: 'https://www.faa.gov/air_traffic/technology/asr-11' },

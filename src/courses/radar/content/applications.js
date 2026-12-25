@@ -438,36 +438,48 @@ export const applications = [
     title: "Civil air traffic surveillance: PSR, SSR, Mode S and ADS-B",
     summary:
       "Compare the echo from an aircraft with the messages it sends about itself. See how air traffic controllers use these different sources to build a single view.",
+    intuition: 'At a roll call, a teacher looks around the room and also listens for “here”. Looking works for silent pupils but gives no names. Listening gives names but fails when someone does not answer. Air traffic control does both.',
+    conceptFigures: {
+      'Primary surveillance radar (PSR)': 'atc-primary-echo',
+      'Secondary surveillance radar (SSR)': 'atc-question-and-reply',
+      'Mode S and its fixes': 'atc-overlapping-replies',
+      'ADS-B and multilateration': 'atc-own-report',
+      'Fusion and data exchange': 'atc-fused-track',
+    },
+    labPrompt: 'The aircraft turns at 10 s, and its messages stop at 12 s. At 24 s the track still flies straight on and is about 460 m away from the aircraft. Switch on Use primary radar. Its echoes are less exact, but they are newer, and the error falls to about 50 m. Read the label too: the identity is still the old one.',
     concepts: [
       {
         title: "Primary surveillance radar (PSR)",
         text:
-          "Primary surveillance radar detects an echo scattered by the aircraft itself. It can work even if the aircraft sends no message. In the point-reflector free-space model, received power falls as \\(\\frac{1}{R ^{4}}\\). Terminal radars (ASR) rotate every 4–5 s and cover about 60–100 NM. En-route radars rotate every 10–12 s and reach 200+ NM. MTI and Doppler processing reject ground clutter, and a separate weather channel can show precipitation." +
-          "\n\nA primary plot can be available without cooperation from the aircraft. It still has uncertain range and bearing, and may carry no identity. Keep evidence about existence, position, and identification distinct when diagnosing disagreements across systems.",
+          'Primary surveillance radar detects the echo from the aircraft itself. It works even when the aircraft sends nothing. The price is power: the echo of a small object falls as \\(1/R^4\\) with range \\(R\\).\n\n' +
+          'A radar near an airport turns once every 4 to 5 seconds and covers about 60 to 100 nautical miles (NM). One nautical mile is 1.85 km. Radars for long routes turn once in 10 to 12 seconds and reach 200 NM or more. Filters remove echoes from things that stand still, and a separate channel can show rain.\n\n' +
+          'An echo gives a range and a direction, both with some error. It does not say who it is.',
       },
       {
         title: "Secondary surveillance radar (SSR)",
         text:
-          "SSR interrogates on 1030 MHz and aircraft transponders reply on 1090 MHz. Mode A replies carry a 4-digit identity code and Mode C replies carry pressure altitude. Each link is one-way, so power falls only as \\(\\frac{1}{R ^{2}}\\) and modest transmitters reach long ranges. Range is c·(t − transponder delay)/2, using the standard 3 µs reply delay." +
-          "\n\nSecondary radar triggers a deliberate transponder reply. Account for the turnaround delay when interpreting the timing. Repeated replies from a device can add useful tracking evidence, but a failed or misconfigured transponder behaves differently from a weak reflected echo.",
+          'Secondary radar asks a question and waits for an answer. The ground station asks on 1030 MHz, and the transponder in the aircraft answers on 1090 MHz. In Mode A the answer is an identity code of four digits. In Mode C it is the height from the air pressure.\n\n' +
+          'Each signal travels only one way, so its power falls as \\(1/R^2\\). A modest transmitter is enough for a long range.\n\n' +
+          'The transponder takes a fixed 3 µs before it answers. The station subtracts this from the measured time, then halves the rest to get the range. If a transponder fails or is set wrongly, the answer is missing or false, although the aircraft is still there.',
       },
       {
         title: "Mode S and its fixes",
         text:
-          "When replies from nearby aircraft overlap (garbling), or when unwanted replies triggered by other interrogators arrive (FRUIT), legacy SSR degrades. Mode S gives each aircraft a unique 24-bit address and interrogates selectively, which reduces overlap and adds a data link." +
-          "\n\nAn address helps associate reports with an aircraft. It does not independently verify position or altitude. Check the source and integrity of each field separately, particularly when a cooperative message conflicts with a primary observation.",
+          'When aircraft fly close together, their answers can overlap and become unreadable. This is called garbling. A station can also receive answers that were meant for another station. These stray answers are called FRUIT, short for false replies unsynchronised with the interrogator.\n\n' +
+          'Mode S gives every aircraft its own address of 24 bits. The station can call one aircraft at a time, so fewer answers overlap. The link can also carry other data.\n\n' +
+          'An address tells you which aircraft a report belongs to. It does not prove that the reported position or height is right.',
       },
       {
         title: "ADS-B and multilateration",
         text:
-          "With ADS-B Out, aircraft broadcast their own GNSS-derived position, velocity and identity, mostly on 1090 MHz Extended Squitter. Ground or satellite receivers need no interrogator. Because ADS-B depends on the aircraft's navigation, ATC still validates it against independent sources. Multilateration locates the same transmissions from time differences of arrival at several receivers." +
-          "\n\nADS-B reports a position estimated onboard. Multilateration estimates position from arrival-time differences across ground stations. Their uncertainties have different sources. Before using their agreement as confirmation, account for shared components and ensure the estimates describe the same time.",
+          'With ADS-B (automatic dependent surveillance, broadcast), an aircraft finds its own position from navigation satellites. It then broadcasts that position, its velocity and its identity, usually on 1090 MHz. Receivers on the ground or in space only have to listen. If the navigation in the aircraft is wrong, the report is wrong too, so it is checked against other sources.\n\n' +
+          'Multilateration uses the same transmissions in another way. Several ground stations note when a signal arrives. The differences between those times give the position of the aircraft, without trusting what the message says.',
       },
       {
         title: "Fusion and data exchange",
         text:
-          "Surveillance data from many sensors is exchanged in standard formats (e.g. EUROCONTROL ASTERIX) and fused by multi-sensor trackers, which apply the gating and filtering ideas from Phase 07. Controllers see one track per aircraft with known update rate and accuracy." +
-          "\n\nAlign all reports to common coordinates and time before combining them. Record which sources contributed, whether any share errors, and how the tracker behaves on loss of a source. An apparently smooth track can coast while its actual uncertainty grows.",
+          'Many sensors send their reports in a shared format, such as ASTERIX in Europe. A tracker puts all of them on one map and one clock. Then it decides which reports belong to the same aircraft and combines them. This is called fusion. The controller sees one track for each aircraft.\n\n' +
+          'Two questions remain useful. Do the sources share an error, for example a common clock? And how old is the newest report? A track that looks smooth may be coasting on a prediction while its real uncertainty grows.',
       },
     ],
     questions: [
@@ -506,36 +518,49 @@ export const applications = [
     title: "Marine navigation radar and collision avoidance",
     summary:
       "Ship radars show coastlines, buoys and other vessels in fog and darkness. Using them well means understanding the radar horizon, sea and rain clutter, and relative-motion plotting.",
+    intuition: 'Stand on a beach and a ship on the horizon shows only its upper deck. Climb a cliff and you see its hull. The curve of the Earth hides low things first, and it does so for a ship’s radar as well.',
+    conceptFigures: {
+      'Two bands, two strengths': 'marine-two-bands',
+      'Radar horizon': 'marine-horizon',
+      'Clutter controls': 'marine-near-gain',
+      'Displays and plotting': 'marine-two-pictures',
+      Beacons: 'marine-beacons',
+    },
+    labPrompt: 'The antenna is 15 m above the sea and the other ship is 10 m high. At 25 km the curve of the sea already hides its lowest 4.8 m. Move the ship out until nothing is left, just beyond 29 km. Raise the antenna to 30 m and the ship appears again. Then make the target a boat of 1 m and find how early it is lost.',
     concepts: [
       {
         title: "Two bands, two strengths",
         text:
-          "X-band (~9.4 GHz) gives sharp bearing resolution from a compact antenna. S-band (~3 GHz) sees better through heavy rain and sea clutter. Larger ships often carry both. Horizontal beamwidth is roughly \\(\\theta \\approx \\frac{70 \\cdot \\lambda}{L}\\) degrees, so a 2.4 m X-band antenna gives about 0.9°." +
-          "\n\nX band often gives a narrower beam for the same antenna size. S band typically experiences less rain attenuation, other conditions being similar. Compare installed apertures, blind sectors, and environmental loss before assuming one band is better for a given observation.",
+          'Ship radars use two bands. X band is near 9.4 GHz, with a wavelength of about 3 cm. S band is near 3 GHz, with a wavelength of 10 cm. Large ships often carry both.\n\n' +
+          'For an antenna of length \\(L\\), the beam is about \\(\\theta \\approx 70\\,\\lambda/L\\) degrees wide. An X-band antenna of 2.4 m gives about 0.9°. The same length at S band gives about 2.9°. So X band separates directions better.\n\n' +
+          'S band has another strength. Rain weakens it much less, and the echoes of rain and waves are weaker too. In a downpour it can show a ship that X band loses.',
       },
       {
         title: "Radar horizon",
         text:
-          "Standard atmospheric refraction bends radio waves slightly downward. With the \\(\\frac{4}{3}\\)-Earth model, the radar horizon is \\(d \\approx 4.12 \\cdot (\\sqrt{h_{\\mathrm{antenna}}} + \\sqrt{h_{\\mathrm{target}}}) \\,\\mathrm{km}\\) with heights in metres. Low targets such as small boats or ice growlers can be invisible beyond a few miles. Ducting can extend the range unpredictably." +
-          "\n\nRaising an antenna can extend visibility along the surface, and a tall vessel's upper structure may be visible before its hull. Refraction, waves, and obstruction by the observing ship can reduce the usable sector relative to an ideal geometric horizon.",
+          'The air normally bends radio waves slightly downwards, so a radar sees a little farther than the eye. With heights in metres, the usual formula is \\(d \\approx 4.12 \\cdot (\\sqrt{h_{\\mathrm{antenna}}} + \\sqrt{h_{\\mathrm{target}}})\\) in kilometres.\n\n' +
+          'The first part is how far the antenna itself can see along the water. The second part is the extra distance at which something tall still rises above that edge. Low things, such as small boats or lumps of ice, disappear after a few miles.\n\n' +
+          'The formula is for normal air. Some layers of air carry the waves much farther, and others shorten the range. Large waves or parts of the own ship can also block the view.',
       },
       {
         title: "Clutter controls",
         text:
-          "Sea clutter is strongest close in, so a sensitivity-time control reduces gain at short range. Rain smears echoes, and a fast-time-constant (differentiating) filter keeps only leading edges. Overusing either control can erase real small targets, so set them with care." +
-          "\n\nSea and rain clutter controls reduce receiver or display response in selected conditions. A stronger setting can suppress a weak small boat as well as clutter. Evaluate it using repeatable reference echoes and distinguish clearer appearance from verified sensitivity.",
+          'Echoes from the waves are strongest close to the ship. A control called sensitivity time control (STC) therefore turns the receiver down for near echoes and back up for far ones.\n\n' +
+          'Rain makes a long smear. Another filter keeps only the front edge of each echo, so that a ship inside the rain stands out.\n\n' +
+          'Both controls can also remove a real small boat. A cleaner picture is not proof of a better one. Set them with care, and check them against an echo you know.',
       },
       {
         title: "Displays and plotting",
         text:
-          "The plan position indicator (PPI) shows range and bearing around own ship. Automatic radar plotting aids track targets and compute closest point of approach (CPA) and time to CPA from relative motion. Overlays on electronic charts (ECDIS) aid interpretation but must not replace a proper lookout." +
-          "\n\nRelative motion describes a target from the moving vessel. A nearby ship on the same course and speed can appear nearly stationary on a relative display. Check the presentation mode, reference heading and timestamp before comparing with an electronic chart.",
+          'The plan position indicator (PPI) is a map with the own ship in the middle. The radar can follow other ships and calculate how close they will come and when. The next lessons work this out.\n\n' +
+          'A relative display shows motion as seen from the own ship. A ship on the same course at the same speed stands still on it, although both are moving. Buoys, which are at rest, move across it.\n\n' +
+          'Check which kind of display is switched on before you compare it with a chart. Radar over an electronic chart helps, and it does not replace looking out of the window.',
       },
       {
         title: "Beacons",
         text:
-          "Racons on buoys and lighthouses reply with a coded mark when interrogated by ship radar. Search-and-rescue transponders (SARTs) show a line of dots pointing to a survival craft. Both are cooperative civil safety aids." +
-          "\n\nA beacon provides a deliberate recognizable response, while an ordinary buoy may only scatter the outgoing pulse. If a marked location disappears, check coverage, display settings and beacon status before inferring that the physical mark has moved.",
+          'Some buoys and lighthouses carry a racon, a beacon that answers a ship’s radar. The answer appears on the screen as a coded mark behind the buoy. A search and rescue transponder (SART) in a lifeboat answers with a line of 12 dots that leads to it.\n\n' +
+          'An ordinary buoy only reflects. If an expected mark is missing, check the range, the controls and the state of the beacon first. The buoy may well still be there.',
       },
     ],
     questions: [
@@ -570,36 +595,49 @@ export const applications = [
     title: "Automotive and industrial FMCW sensing",
     summary:
       "Follow the same swept radio signal in two settings. A car uses it to estimate distance and speed. A tank sensor uses it to measure the height of a liquid or solid surface.",
+    intuition: 'Two singers glide up the same scale, and one starts a moment later. At any instant they are a fixed step apart, and a longer delay makes a wider step. A swept radar compares its own rising tone with the late echo in the same way.',
+    conceptFigures: {
+      'Chirps and beat frequency': 'auto-two-ramps',
+      'Velocity from chirp to chirp': 'auto-phase-steps',
+      'Angle with MIMO': 'auto-virtual-channels',
+      'Level-probing radar': 'auto-tank',
+      'Mutual interference and coexistence': 'auto-damaged-samples',
+    },
     concepts: [
       {
         title: "Chirps and beat frequency",
         text:
-          "An FMCW radar sweeps its frequency linearly with slope S (Hz/s) and mixes the echo with the transmitted signal. A target at range R produces a beat frequency \\(f_{b} = \\frac{2 \\cdot R \\cdot S}{c}\\). An FFT over each chirp turns beat frequencies into a range profile, and range resolution is \\(\\frac{c}{2 B}\\) for swept bandwidth B." +
-          "\n\nTwo stationary objects give different beat frequencies if their delays are far enough apart. A moving object shifts that beat as well. Treat a single sweep as evidence about the combination until another sweep or the phase history separates those effects.",
+          'A chirp is a radio tone that rises steadily in frequency. A radar that sends one chirp after another is called frequency-modulated continuous-wave (FMCW) radar. Its frequency rises by \\(S\\) hertz every second.\n\n' +
+          'The echo is a delayed copy, so it is always a little lower than the tone being sent. The radar mixes the two and measures the difference, called the beat frequency. For range \\(R\\) it is \\(f_{b} = \\frac{2 \\cdot R \\cdot S}{c}\\). A farther object gives a higher beat.\n\n' +
+          'A Fourier transform (FFT) sorts the beats of all objects into a range profile. Two objects can be told apart if they are about \\(\\frac{c}{2 B}\\) apart, where \\(B\\) is the bandwidth of the sweep. Motion also shifts the beat slightly, so one chirp alone cannot separate distance from speed.',
       },
       {
         title: "Velocity from chirp to chirp",
         text:
-          "Across a train of chirps, a moving target's beat phase advances by \\(\\Delta \\phi = \\frac{4 \\pi \\cdot v \\cdot T_{c}}{\\lambda}\\) per chirp. A second FFT across chirps gives velocity, producing the range-Doppler map from Phase 09. At \\(77\\,\\mathrm{GHz} (\\lambda \\approx 3.9\\,\\mathrm{mm})\\) small motions produce large phase changes." +
-          "\n\nCompare complex phase across chirps at the same range cell. The repeat interval determines the speed span that does not alias. A time-division transmitter schedule changes the interval between chirps assigned to each channel, which can reduce that span.",
+          'Cars often use frequencies near 77 GHz, with a wavelength of 3.9 mm. Between two chirps a moving object changes the length of the path by a small part of this wavelength. The phase of the echo moves on by \\(\\Delta \\phi = \\frac{4 \\pi \\cdot v \\cdot T_{c}}{\\lambda}\\), where \\(T_{c}\\) is the time from one chirp to the next.\n\n' +
+          'A second Fourier transform, over many chirps, turns this steady turning of the phase into a speed. The result is a map with range on one side and speed on the other.\n\n' +
+          'If the phase moves by more than half a turn between chirps, the speed is misread. Shorter chirp intervals allow higher speeds.',
       },
       {
         title: "Angle with MIMO",
         text:
-          "Using \\(N_{\\mathrm{tx}}\\) transmitters and \\(N_{\\mathrm{rx}}\\) receivers with separable waveforms creates \\(N_{\\mathrm{tx}} \\times N_{\\mathrm{rx}}\\) virtual channels. A \\(3 \\times 4\\) chip gives 12 virtual elements, enough for useful azimuth resolution in a small package, subject to the calibration caveats in Vol. II 9.2." +
-          "\n\nEach separable transmit–receive pair supplies a virtual phase sample. Some pairs have duplicate positions. Motion during sequential transmissions can add phase that looks like angle. Plot the unique positions and test with stationary and moving objects before quoting angular performance.",
+          'To find a direction, the radar compares the phase at several antennas. More positions give a sharper answer. In a multiple-input multiple-output (MIMO) radar, every pair of a transmitter and a receiver acts like one antenna at its own position.\n\n' +
+          'With \\(N_{\\mathrm{tx}}\\) transmitters and \\(N_{\\mathrm{rx}}\\) receivers there are \\(N_{\\mathrm{tx}} \\times N_{\\mathrm{rx}}\\) pairs. A chip with \\(3 \\times 4\\) channels has 12 of them. The radar must be able to tell the transmitters apart, and pairs that share a position add nothing new.\n\n' +
+          'If the transmitters take turns, a moving car moves between the turns. That motion can look like a change of direction. A later lesson in this unit treats this error.',
       },
       {
         title: "Level-probing radar",
         text:
-          "In industry, an 80 GHz FMCW sensor at the top of a tank measures the distance to liquid or bulk solids, unaffected by dust, vapour or temperature. Its narrow beam avoids echoes from internal structures, and phase tracking refines range to millimetres." +
-          "\n\nA level probe measures distance down to a surface and subtracts from a known installation height. Tank fittings can produce fixed reflections and foam can change the surface signal. Compare several independent fill levels to verify the selected echo and the level mapping.",
+          'A sensor at the top of a tank uses the same chirps to measure the distance down to a liquid or to grain. The level is the height of the sensor minus this distance.\n\n' +
+          'Many of these sensors work near 80 GHz. Their beam is narrow enough to miss much of what is built into the tank. Dust and vapour disturb radar much less than they disturb light. From the phase, changes of less than a millimetre can be followed.\n\n' +
+          'Two things still mislead it. A ladder or a pipe in the beam gives a fixed echo, and foam can weaken the echo of the surface. Checking the sensor at several known levels shows whether it follows the right echo.',
       },
       {
         title: "Mutual interference and coexistence",
         text:
-          "As more cars carry radars, one sensor can receive another's chirps. This raises the noise floor or creates ghost targets. Industry practice includes detecting and excising corrupted samples, randomising chirp timing and parameters, and standardising band use. These are civil coexistence measures, discussed in the course's resilience lessons." +
-          "\n\nNearby radars can produce mismatched chirps that corrupt part of a frame. Inspect repeatability over several frames and independent sensors where available. Preserve quality flags so later processing can distinguish missing or corrupted data from an empty road.",
+          'When many cars carry radars, one can receive the chirps of another. If the two sweeps cross, a short burst spoils some samples. That raises the noise. In rare cases a similar chirp can appear as an object that is not there, called a ghost.\n\n' +
+          'A radar can find the spoiled samples and cut them out, and it can vary the timing of its chirps from one frame to the next. A ghost then rarely comes back in the same place.\n\n' +
+          'The data should keep a mark where samples were cut. Later steps can then tell a damaged measurement from an empty road.',
       },
     ],
     questions: [
@@ -616,8 +654,8 @@ export const applications = [
         answer: "\\(v = \\frac{\\lambda}{4 \\cdot T_{c}} = \\frac{3.9 \\times 10 ^{-3}}{4 \\times 50 \\times 10 ^{-6}} \\approx 19.5\\,\\mathrm{m/s}\\). Faster targets alias unless the chirp period is shortened or ambiguity is resolved.",
       },
     ],
-    lab: "fmcw",
-    labPrompt: 'Treat the reflector as a tank surface. Change its distance from a roof-mounted sensor and compare the beat frequency at a fixed slope.',
+    lab: 'automotive-industrial',
+    labPrompt: 'The sensor hangs 10 m above the floor of a tank that is filled to 5 m, and the beat frequency is 67 kHz. Lower the level to 4 m. The surface is now farther away, so the beat rises to 80 kHz, while the echo of the ladder stays where it is. Raise the level to 6 m and the two echoes merge. Then set it to 5.5 m and find the smallest bandwidth that still shows two peaks.',
     sources: [
       { label: "radartutorial.eu: FMCW radar", url: "https://www.radartutorial.eu/02.basics/en/rp08.en.html" },
       { label: "radartutorial.eu: Automotive radars", url: "https://www.radartutorial.eu/02.basics/en/rp40.en.html" },
@@ -633,30 +671,42 @@ export const applications = [
     title: "Spectrum sharing, wind turbines and RF exposure",
     summary:
       "Civil radars share spectrum and landscapes with other users. This lesson covers how sharing rules, wind-farm siting and exposure limits keep radar useful and safe.",
+    intuition: 'A lighthouse flash is dazzling, yet over a whole night it uses little energy, and each boat sees it only for a moment. To judge such a light you need to know the peak, the average and the distance. The same holds for the radio waves of a radar.',
+    conceptFigures: {
+      'Sharing the spectrum': 'share-leave-channel',
+      'Wind turbines': 'share-turbine-speeds',
+      'Peak vs average power': 'share-peak-average',
+      'Exposure limits': 'share-spreading',
+    },
+    labPrompt: 'The radar sends 1 MW, but only for 1 µs a thousand times a second. Its average power is 1 kW. Make the pulses 2 µs long and the average doubles while the peak stays the same. Go back to 1 µs and move from 100 m to 200 m: the power density falls to a quarter. Then switch on Antenna turns and see how much less arrives on average.',
     concepts: [
       {
         title: "Sharing the spectrum",
         text:
-          "Radar bands are allocated internationally and nationally. Some are shared with communications. For example, Wi-Fi devices in parts of the 5 GHz band must use dynamic frequency selection (DFS): they listen for radar pulses, such as those of C-band weather radars, and vacate the channel when they detect them. Interference typically appears as radial 'spokes' or a raised noise floor. A CFAR detector then raises its threshold and misses weak targets, which is the coexistence problem studied in Vol. II 10.3." +
-          "\n\nShared spectrum does not imply interference at every time or place. Compare occupied bandwidth, received level, timing, and the affected receiver response. Use the coordination requirements applicable to both services when deciding what coexistence tests to run.",
+          'International and national rules decide who may use which frequencies. Some bands are shared. In parts of the band near 5 GHz, Wi-Fi equipment must listen for radar pulses, for example from weather radars. If it hears them, it has to leave the channel. This is called dynamic frequency selection (DFS).\n\n' +
+          'Interference on a radar map often appears as a bright spoke in one direction, or as raised noise. A detector then raises its threshold and misses weak objects.\n\n' +
+          'Sharing a band does not always cause harm. What matters is how strong the other signal is at the radar, on which frequencies and at what times.',
       },
       {
         title: "Wind turbines",
         text:
-          "Turbine towers are large static reflectors, and spinning blades produce strong, time-varying Doppler that clutter filters do not remove. Turbines can also shadow the area behind them. Mitigation is mostly planning: siting studies, line-of-sight analysis, clutter maps, adapted processing, and coordination between developers and radar operators." +
-          "\n\nTurbines can produce strong returns, blade micro-Doppler, and some blockage. Compare representative terrain and weather with independent observations. A reduction in radar data quality has to be established under those conditions rather than inferred from distance alone.",
+          'The tower of a wind turbine is a large reflector that stands still. The blades move fast, tens of metres per second at the tips. Filters that remove still objects let the blades pass, because their echoes have a Doppler shift like those of aircraft.\n\n' +
+          'A turbine can also cast a shadow, so that the radar sees less behind it.\n\n' +
+          'Most of the cure is planning. Developers and radar operators study the line of sight before anything is built. Special maps and processing can reduce the rest. Whether a wind farm harms a given radar has to be measured or modelled, since distance alone does not decide it.',
       },
       {
         title: "Peak vs average power",
         text:
-          "Pulsed radars have high peak power but low duty cycle: \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot \\tau \\cdot \\mathrm{PRF}\\), where \\(\\tau\\) is pulse width and PRF is pulse repetition frequency. Rotating antennas further reduce the time-averaged exposure at any fixed point." +
-          "\n\nA 100 W peak waveform at 5% duty factor gives 5 W average RF power. Components and exposure assessments may respond to peak or average over different intervals. Document which is being evaluated, with the antenna conditions and applicable averaging interval.",
+          'A pulsed radar is silent most of the time. The part of the time in which it sends is called the duty cycle. The average power is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot \\tau \\cdot \\mathrm{PRF}\\), where \\(\\tau\\) is the length of a pulse and PRF is the number of pulses per second.\n\n' +
+          'For example, a peak of 100 W with a duty cycle of 5% gives an average of 5 W. If the antenna turns, a fixed place receives even less on average, because the beam passes only briefly.\n\n' +
+          'Both numbers matter. Some parts of the equipment suffer from the peak and others from the average. Always write down which one is meant, and over what time it was averaged.',
       },
       {
         title: "Exposure limits",
         text:
-          "In the far field, power density is \\(S = \\frac{P \\cdot G}{4 \\pi \\cdot r ^{2}}\\). National regulations based on international guidelines (e.g. ICNIRP, FCC) set limits that depend on frequency. Antenna sites are assessed and controlled zones marked, and maintenance follows lock-out procedures on transmitters. Follow the site's RF safety officer, not a hand calculation." +
-          "\n\nAssess exposure at accessible positions using the applicable standard and real antenna installation. Close-in fields can vary strongly over short distances. A far-field approximation can serve as an initial model only where it applies.",
+          'Far from the antenna, the power that passes through each square metre is \\(S = \\frac{P \\cdot G}{4 \\pi \\cdot r ^{2}}\\). Here \\(P\\) is the power, \\(G\\) says how strongly the antenna concentrates it, and \\(r\\) is the distance. At twice the distance it is a quarter.\n\n' +
+          'National limits, often based on the guidelines of the international commission ICNIRP, depend on the frequency. Sites are assessed, areas are marked, and the transmitter is locked off before anyone works on the antenna.\n\n' +
+          'The formula fails close to the antenna, where the field varies over short distances. It is good for understanding and for a first estimate. On a real site, follow the person responsible for radio safety and not a hand calculation.',
       },
     ],
     questions: [

@@ -11,6 +11,8 @@ import capstoneCaptions from './content/diagrams/radar-capstone.js';
 import capstone from './figures/radar-capstone.jsx';
 import weatherCaptions from './content/diagrams/weather-and-environment.js';
 import weather from './figures/weather-and-environment.jsx';
+import trafficCaptions from './content/diagrams/traffic-and-navigation.js';
+import traffic from './figures/traffic-and-navigation.jsx';
 
 const diagrams = {
   ...arraysCaptions,
@@ -18,6 +20,7 @@ const diagrams = {
   ...evidenceCaptions,
   ...capstoneCaptions,
   ...weatherCaptions,
+  ...trafficCaptions,
 };
 
 const drawings = {
@@ -26,6 +29,7 @@ const drawings = {
   ...evidence,
   ...capstone,
   ...weather,
+  ...traffic,
 };
 
 export default function Illustration({ lesson, figure = lesson.id }) {

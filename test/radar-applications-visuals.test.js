@@ -8,13 +8,14 @@ import {
 } from '../src/courses/radar/labs/applications/array-models.js';
 import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
 import { alertEvidence, claimReadings, mapPeak, modelAgainstBench, pooled, reviewChecks, wilson } from '../src/courses/radar/labs/applications/evidence-models.js';
+import { averagePower, beatKhz, burstCentre, channelPhases, closestApproach, hiddenHeight, horizonKm, powerDensity, roundTripPhase, seenAngle, slotLimit, slotPhase, trafficTrack } from '../src/courses/radar/labs/applications/traffic-models.js';
 import { clearRangeKm, currentErrors, echoFade, nyquist, rainAloft, rainFrom, soundSpeed, soundTemperature, tiltedReading, windFromTilted, wrapSpeed } from '../src/courses/radar/labs/applications/weather-models.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const root = new URL('../src/courses/radar/', import.meta.url);
 const captionFolder = new URL('content/diagrams/', root);
 const units = curriculum.flatMap(group => group.units);
-const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone', 'weather-and-environment'];
+const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone', 'weather-and-environment', 'traffic-and-navigation'];
 
 for (const id of mine) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
@@ -181,4 +182,20 @@ test('the weather and ocean models give the numbers named in the lessons', () =>
   near(rainFrom(rainAloft(10, 60).z), 10, 0.01); near(rainFrom(rainAloft(10, 160).z) / 10, 3.2, 0.1); near(rainFrom(rainAloft(10, 200).z) / 10, 0.32, 0.01);
   near(currentErrors(35, 5).across, 11.8, 0.1); near(currentErrors(90, 5).along, 5, 0.001);
   near(soundTemperature(soundSpeed(10) + 1), 11.6, 0.1);
+});
+
+test('the traffic models give the numbers named in the lessons', () => {
+  const near = (value, wanted, by) => assert.ok(Math.abs(value - wanted) <= by, `${value} is not ${wanted}`);
+  near(trafficTrack({ now: 24, stop: 12, primary: false }).error, 460, 5); near(trafficTrack({ now: 24, stop: 12, primary: true }).error, 50, 5);
+  near(hiddenHeight(15, 25), 4.8, 0.05); near(horizonKm(15, 10), 29, 0.05); near(horizonKm(30, 10), 35.6, 0.05);
+  near(beatKhz(5, 2), 67, 0.5); near(beatKhz(6, 2), 80, 0.01);
+  near(averagePower(1e6, 1, 1000), 1000, 1e-6); near(powerDensity(1000, 2500, 100) / powerDensity(1000, 2500, 200), 4, 1e-9);
+  near(burstCentre(1) - burstCentre(0), 0.48, 1e-9);
+  assert.deepEqual(closestApproach([3, 1], [-6, 0]), { time: 0.5, distance: 1 });
+  assert.equal(closestApproach([3, 1], [6, 0]).time, 0);
+  const turn = 5 * Math.PI / 180; near(closestApproach([3, 1], [-6 * Math.cos(turn), -6 * Math.sin(turn)]).distance, 0.73, 0.006);
+  near(slotPhase(5, 50), 47, 0.5); near(slotLimit(50), 9.6, 0.05);
+  near(seenAngle(channelPhases({ velocity: 5, slot: 50 })), 2.8, 0.05); near(seenAngle(channelPhases({ velocity: 5, slot: 50, corrected: true })), 0, 0.05);
+  assert.ok(Math.abs(seenAngle(channelPhases({ velocity: 10, slot: 50, corrected: true }))) > Math.abs(seenAngle(channelPhases({ velocity: 10, slot: 50 }))));
+  near(roundTripPhase(0.75, 5), 108, 1e-9); near(roundTripPhase(2.5, 5), 360, 1e-9);
 });
