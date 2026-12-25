@@ -1,0 +1,39 @@
+.security-lab .lab-segmented button,
+.security-lab .lab-chip-toggle,
+.security-lab .button {
+  min-block-size: 2.75rem;
+}
+
+/* Controls keep their own height and share a bottom line. A choice between named options gets its own row. */
+.security-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.security-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.security-lab .lab-control-group-body > .lab-chip-toggle {
+  max-inline-size: 24rem;
+}
+
+.security-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.security-lab .lab-segmented {
+  justify-self: start;
+}
+
+.security-lab .security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.security-lab .security-result {
+  display: grid;
+  gap: 0.75rem;
+}
