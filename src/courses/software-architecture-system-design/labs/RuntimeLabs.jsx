@@ -34,7 +34,7 @@ export function RuntimeDependencyLab({ initialMode = 'shared' }) {
     <LanePlayback clock={clock} readout={`${Math.round(now)}% of the exchange`} />
     <Outcome quiet={clock.playing} items={[['Booking outcome', booking], ['Reminder outcome', run.intentPending ? 'Stored intent waiting' : run.confirms ? 'Delivery path available' : 'No new intent']]}>
       {!run.bookingUp ? 'The crash in Reminders stops the shared process, so Bookings is gone as well. The handoff makes no difference.'
-        : run.confirms ? run.intentPending ? 'Bookings saves the booking with a note that a reminder is owed. The reader is confirmed, and the note waits.' : run.blocking ? 'Bookings confirms only after Reminders has answered. That works while both are up.' : 'The reader is confirmed first. The reminder follows from the stored note.'
+        : run.confirms ? run.intentPending ? 'Bookings saves the booking with a note that a reminder is owed. The reader is confirmed, and the note waits.' : run.blocking ? 'Bookings confirms only after Reminders has answered. That works while both are up. But the reminder goes out before the booking is saved. If the save failed, the reader would be reminded of a booking that does not exist.' : 'The reader is confirmed first. The reminder follows from the stored note.'
           : 'Bookings is running, but it waits for a part that cannot answer. A second process alone did not help the reader.'}
     </Outcome>
   </LaneLab>;

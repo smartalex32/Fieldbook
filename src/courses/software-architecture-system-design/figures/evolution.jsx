@@ -53,9 +53,9 @@ function CompareInTheShadow() {
 
 function OneWriterAtATime() {
   return <Lanes lanes={[{ name: 'Old writer' }, { name: 'New writer' }, { name: 'Old store' }]} x={80} w={304} y={42} gap={64} foot={22} domain={[0, 100]}
-    spans={[{ lane: 0, from: 0, to: 30, tone: tone.good, label: 'writes' }, { lane: 0, from: 30, to: 100, tone: tone.rest, dash: '4 3' }, { lane: 1, from: 44, to: 80, tone: tone.good, label: 'writes 3 dates' }]}
+    spans={[{ lane: 0, from: 0, to: 30, tone: tone.good, label: 'writes' }, { lane: 0, from: 30, to: 100, tone: tone.rest, dash: '4 3' }, { lane: 1, from: 44, to: 80, tone: tone.good, label: 'writes 3 dates' }, { lane: 2, from: 44, to: 91, tone: tone.fault, dash: '4 3', label: '3 dates missing' }]}
     messages={[{ from: 1, to: 2, at: 84, arrive: 92, tone: tone.stored, label: 'copy the 3 back', side: 'left', along: 0.55 }]}>
-    {(px, laneY) => <><path d={`M${px(30)} 24V${laneY(1) + 12}M${px(44)} 24V${laneY(1) + 12}`} stroke={tone.limit} strokeWidth="2" strokeDasharray="5 4" /><Label x={px(72)} y={laneY(0) + 5} size={13} halo="none">fenced: refuses writes</Label><Label x={px(37)} y={17} size={13} tone={tone.limit}>check records</Label><Label x={px(0)} y={laneY(2) - 12} anchor="start" size={13} tone={tone.fault}>3 dates missing</Label><Note x={px(50)} y={laneY(2) + 28}>Only then may the old writer start again.</Note></>}
+    {(px, laneY) => <><path d={`M${px(30)} 24V${laneY(1) + 12}M${px(44)} 24V${laneY(1) + 12}`} stroke={tone.limit} strokeWidth="2" strokeDasharray="5 4" /><Label x={px(72)} y={laneY(0) + 5} size={13} halo="none">fenced: refuses writes</Label><Label x={px(37)} y={17} size={13} tone={tone.limit}>check records</Label><Note x={px(50)} y={laneY(2) + 28}>Only then may the old writer start again.</Note></>}
   </Lanes>;
 }
 

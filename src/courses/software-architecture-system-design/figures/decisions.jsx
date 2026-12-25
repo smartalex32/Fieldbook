@@ -44,7 +44,7 @@ function OneKnobTwoEffects() {
   const block = (x, title, worker, drain, wait) => <g><Head x={x} y={16}>{title}</Head>{Array.from({ length: 40 }, (_, index) => <rect key={index} x={x + (index % 10) * 17} y={28 + Math.floor(index / 10) * 17} width="13" height="13" rx="2" fill={index < 40 - worker ? tone.part : tone.stored} fillOpacity=".35" stroke={index < 40 - worker ? tone.part : tone.stored} strokeWidth="1.4" />)}
     <Note x={x} y={118} anchor="start">old reminders are gone in</Note><rect x={x} y={125} width={drain * 6} height="16" rx="2" fill={tone.stored} fillOpacity=".3" stroke={tone.stored} strokeWidth="1.6" /><Label x={x + drain * 6 + 7} y={138} anchor="start" size={13}>{drain} s</Label>
     <Note x={x} y={166} anchor="start">a booking takes</Note><rect x={x} y={173} width={wait * 220} height="16" rx="2" fill={wait > 0.4 ? tone.fault : tone.part} fillOpacity=".3" stroke={wait > 0.4 ? tone.fault : tone.part} strokeWidth="1.6" /><Label x={x + wait * 220 + 7} y={186} anchor="start" size={13} tone={wait > 0.4 ? tone.fault : c.ink}>{wait.toFixed(2)} s</Label></g>;
-  return <>{block(8, '8 of 40 for reminders', 8, 20, 0.21)}{block(216, '20 of 40 for reminders', 20, 8, 0.52)}<path d="M200 8V196" stroke={c.line} strokeWidth="1.5" /></>;
+  return <>{block(8, '8 of 40 for reminders', 8, 20, 0.21)}{block(216, '20 of 40 for reminders', 20, 6, 0.52)}<path d="M200 8V196" stroke={c.line} strokeWidth="1.5" /></>;
 }
 
 function WeighTheRatings() {
@@ -57,9 +57,9 @@ function WeighTheRatings() {
 }
 
 function RecordOnOnePage() {
-  const notes = [[60, 'what forced a choice'], [112, 'what was chosen'], [146, 'what else was considered'], [198, 'what it costs us'], [250, 'when to look again']];
+  const notes = [[60, 'what forced a choice'], [112, 'what was chosen'], [146, 'what else was considered'], [198, 'what it costs us'], [266, 'when to look again']];
   return <>
-    <Page x={8} y={8} w={236} h={262} tone={tone.stored} title="ADR-007, accepted 14 May" lines={['', 'Confirm bookings while', 'reminders are down.', '', 'Reminders run in their own', 'process, in the same release.', 'Not an own service: it needs', '40 connections, 39 are free.', '', 'One release date for both.', 'We watch the oldest reminder.', '', 'Reopen if the limit changes.']} />
+    <Page x={8} y={8} w={236} h={296} tone={tone.stored} title="ADR-007, accepted 14 May" lines={['', 'Confirm bookings while', 'reminders are down.', '', 'Reminders run in their own', 'process, in the same release.', 'Not an own service: it needs', '40 connections, 39 are allowed.', '', 'One release date for both.', 'We watch the oldest reminder.', '', 'Reopen if the limit changes, or', 'the busiest second is above', '50/s two weeks in a row.']} />
     {notes.map(([y, text]) => <g key={text}><Arrow x1={286} y1={y} x2={250} y2={y} color={tone.limit} width={1.6} /><Lines x={290} y={y + (text.length > 17 ? -3 : 5)} anchor="start" gap={15} weight={550} lines={text.length > 17 ? [text.split(' ').slice(0, 2).join(' '), text.split(' ').slice(2).join(' ')] : [text]} /></g>)}
   </>;
 }
@@ -85,7 +85,7 @@ export default {
   'evaluating-tradeoffs': [196, CountAgainstTheCeiling],
   'one-knob-two-effects': [202, OneKnobTwoEffects],
   'weigh-the-ratings': [170, WeighTheRatings],
-  'architecture-decisions': [278, RecordOnOnePage],
+  'architecture-decisions': [312, RecordOnOnePage],
   'two-weeks-in-a-row': [220, TwoWeeksInARow],
   'new-record-points-back': [204, TheNewRecordPointsBack],
 };

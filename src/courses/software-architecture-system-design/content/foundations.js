@@ -172,7 +172,7 @@ export const foundations = [
       {
         title: 'Make the decision atomic and isolate competing writes',
         text: 'A transaction is a group of changes that the database treats as one. It is atomic: either all of its changes happen or none. Isolation describes how much transactions that run at the same time can notice of one another.\n\nThe dangerous pattern is to look first and save later. Two requests can both look, both see a free slot, and both save. Neither did anything wrong on its own.\n\nFor fixed slots there is a simple cure. The database allows only one active claim for each pair of room and slot. The second claim then has to fail. Save the claim, the booking and the result for the idempotency key in one transaction.',
-        details: 'If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serializable transaction gives outcomes consistent with some serial order. Applications must handle serialization failures, often by retrying the entire transaction. See the optional refresher [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).',
+        details: 'If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serializable transaction gives outcomes consistent with some serial order. Applications must handle serialisation failures, often by retrying the entire transaction. See the optional refresher [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).',
       },
       {
         title: 'Allow delayed copies only where the promise permits it',

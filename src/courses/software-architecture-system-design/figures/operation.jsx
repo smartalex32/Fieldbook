@@ -47,12 +47,12 @@ function RetriesMultiply() {
 }
 
 function SpreadTheRetries() {
-  const px = value => 74 + value * 38;
-  const row = (y, title, times) => <g><Head y={y}>{title}</Head>{times.map((list, client) => list.map(at => <path key={client + ':' + at} d={`M${px(at)} ${y + 14 + client * 12}v9`} stroke={at === 0 ? tone.rest : tone.request} strokeWidth="4" />))}<path d={`M${px(0) - 8} ${y + 64}H${px(8) + 4}`} stroke={tone.rest} /></g>;
+  const px = value => 74 + value * 30.5;
+  const row = (y, title, times) => <g><Head y={y}>{title}</Head>{times.map((list, client) => list.map(at => <path key={client + ':' + at} d={`M${px(at)} ${y + 14 + client * 12}v9`} stroke={at === 0 ? tone.rest : tone.request} strokeWidth="4" />))}<path d={`M${px(0) - 8} ${y + 64}H${px(10) + 4}`} stroke={tone.rest} /></g>;
   return <>
     {row(16, 'Same waits: the retries arrive together', Array(4).fill([0, 1, 3, 7]))}{[1, 3, 7].map(at => <Label key={at} x={px(at)} y={96} size={13} tone={tone.fault}>4</Label>)}
-    <Rule y={108} />{row(130, 'Random extra time: they spread out', [[0, 0.6, 2.4, 5.4], [0, 1.1, 3.4, 7.6], [0, 0.9, 1.9, 4.6], [0, 1.6, 4, 6.8]])}
-    {[0, 2, 4, 6, 8].map(at => <Note key={at} x={px(at)} y={212} mono>{at}</Note>)}<Note x={px(4)} y={230}>seconds after the first failure</Note><Note x={8} y={60} anchor="start">kiosks</Note><Note x={8} y={174} anchor="start">kiosks</Note>
+    <Rule y={108} />{row(130, 'Random extra time: they spread out', [[0, 1.3, 3.8, 8.4], [0, 1.9, 4.9, 9.6], [0, 1.1, 3.3, 7.6], [0, 1.6, 4.3, 9]])}
+    {[0, 2, 4, 6, 8, 10].map(at => <Note key={at} x={px(at)} y={212} mono>{at}</Note>)}<Note x={px(5)} y={230}>seconds after the first failure</Note><Note x={8} y={60} anchor="start">kiosks</Note><Note x={8} y={174} anchor="start">kiosks</Note>
   </>;
 }
 
@@ -64,21 +64,21 @@ function OutageThenDrain() {
 
 function FifteenLate() {
   return <>
-    <Head y={16}>1,000 bookings in ten minutes</Head><Dots x={14} y={32} count={100} cols={25} gap={12} r={4} toneOf={index => index >= 98 ? tone.fault : tone.good} hollow={index => index >= 98} />
-    <Note x={318} y={44} anchor="start">one dot is</Note><Note x={318} y={61} anchor="start">10 bookings</Note><Rule y={86} />
+    <Head y={16}>1,000 bookings in ten minutes</Head><Dots x={13} y={30} count={200} cols={40} gap={7.6} r={2.7} toneOf={index => index >= 197 ? tone.fault : tone.good} hollow={index => index >= 197} />
+    <Note x={318} y={44} anchor="start">one dot is</Note><Note x={318} y={61} anchor="start">5 bookings</Note><Rule y={86} />
     <Head y={108}>Late or lost, one by one</Head>{Array.from({ length: 15 }, (_, index) => <g key={index}><rect x={8 + index * 25.6} y={122} width="20" height="24" rx="3" fill={index < 10 ? tone.limit : tone.fault} fillOpacity={index < 10 ? 0.25 : 0.4} stroke={index < 10 ? tone.limit : tone.fault} strokeWidth="1.6" /></g>)}
     <path d="M262 114V154" stroke={c.ink} strokeWidth="2.2" /><Label x={134} y={168} size={13} tone={tone.limit}>10 are allowed (1%)</Label><Label x={328} y={168} size={13} tone={tone.fault}>5 too many</Label>
   </>;
 }
 
 function FollowOneBooking() {
-  const px = value => 118 + value * 660;
-  const spans = [['reserve', 0, 0.36, tone.part], ['check access', 0.03, 0.08, tone.part], ['wait in the pool', 0.08, 0.27, tone.limit], ['save R401', 0.27, 0.32, tone.stored]];
+  const px = value => 118 + value * 375;
+  const spans = [['reserve', 0, 0.62, tone.part], ['check access', 0.03, 0.08, tone.part], ['wait in the pool', 0.08, 0.53, tone.limit], ['save R401', 0.53, 0.58, tone.stored]];
   return <>
     <Head y={16}>Metric: how many are slow?</Head>{[6, 7, 5, 8, 19, 24].map((value, index) => <g key={index}><rect x={250 + index * 24} y={46 - value * 1.4} width="16" height={value * 1.4} fill={index > 3 ? tone.fault : tone.rest} fillOpacity=".5" /></g>)}<path d="M246 46H392" stroke={tone.rest} />
     <Rule y={58} /><Head y={80}>Trace: where did request q-81 spend its time?</Head>
     {spans.map(([name, from, to, colour], index) => { const y = 92 + index * 28; return <g key={name}><Label x={110} y={y + 15} anchor="end" size={13}>{name}</Label><rect x={px(from)} y={y} width={px(to) - px(from)} height="20" rx="2" fill={colour} fillOpacity=".25" stroke={colour} strokeWidth="1.6" /></g>; })}
-    <path d={`M${px(0)} 206H${px(0.4)}`} stroke={tone.rest} />{[0, 0.1, 0.2, 0.3, 0.4].map(value => <Note key={value} x={px(value)} y={222} mono>{value.toFixed(1)}</Note>)}<Note x={392} y={240} anchor="end">seconds</Note>
+    <path d={`M${px(0)} 206H${px(0.7)}`} stroke={tone.rest} /><path d={`M${px(0.4)} 88V206`} stroke={tone.limit} strokeWidth="2" strokeDasharray="6 4" /><Label x={px(0.4) + 7} y={135} anchor="start" size={13} tone={tone.limit}>limit 0.40 s</Label>{[0, 0.2, 0.4, 0.6].map(value => <Note key={value} x={px(value)} y={222} mono>{value.toFixed(1)}</Note>)}<Note x={392} y={240} anchor="end">seconds</Note>
     <Rule y={252} /><Head y={274}>Log: what exactly happened?</Head><Lines x={8} y={296} anchor="start" mono weight={500} lines={['14:02:07 q-81 pool=booking busy=12/12', '14:02:07 q-81 outcome=confirmed']} />
   </>;
 }

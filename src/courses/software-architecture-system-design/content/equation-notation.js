@@ -6,9 +6,7 @@ export default {
     "c_d": "Capacity of the shared store in requests per second.",
     "B": "Backlog, measured in requests at elapsed time T.",
     "λ": "Offered arrival rate in requests per second.",
-    "T": "Elapsed time in seconds.",
-    "X": "Measured system throughput in completed requests per second.",
-    "L": "Mean count of requests within the observation boundary, including requests in service."
+    "T": "Elapsed time in seconds."
   },
   "evaluating-tradeoffs": {
     "S": "Weighted score on the zero-to-five scale.",

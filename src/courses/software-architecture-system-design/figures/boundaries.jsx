@@ -67,8 +67,7 @@ function BreakTheCycle() {
     <Arrow x1={126} y1={52} x2={274} y2={52} color={tone.fault} /><Arrow x1={274} y1={70} x2={126} y2={70} color={tone.fault} /><Label x={200} y={44} size={13}>needs</Label><Label x={200} y={88} size={13}>needs</Label>
     <Label x={200} y={110} size={13} tone={tone.fault}>a change in either can come back round</Label>
     <Rule y={124} /><Head y={146}>Reporting reads a published list</Head>{node(20, 166, 'Availability')}{node(276, 166, 'Reporting')}
-    <Page x={152} y={160} w={96} h={50} tone={tone.stored} title="Confirmed" lines={['R401, R402']} /><Arrow x1={126} y1={183} x2={150} y2={183} color={tone.request} dashed="5 4" /><Arrow x1={274} y1={183} x2={250} y2={183} color={tone.request} />
-    <Note x={128} y={232} anchor="middle">Bookings writes the list</Note><Note x={330} y={218}>needs its format</Note>
+    <Page x={152} y={160} w={96} h={50} tone={tone.stored} title="Confirmed" lines={['R401, R402']} /><Note x={72} y={218}>stands alone</Note><Cell x={148} y={242} w={104} h={34} tone={tone.part}>Bookings</Cell><Arrow x1={200} y1={239} x2={200} y2={213} color={tone.request} /><Note x={210} y={230} anchor="start">writes it</Note><Arrow x1={274} y1={183} x2={250} y2={183} color={tone.request} /><Note x={330} y={218}>needs its format</Note>
   </>;
 }
 
@@ -106,7 +105,7 @@ export default {
   'trace-the-claim': [304, TraceTheClaim],
   'holiday-closure': [272, HolidayClosure],
   'reasons-to-change': [284, ReasonsToChange],
-  'modules-and-dependencies': [240, BreakTheCycle],
+  'modules-and-dependencies': [284, BreakTheCycle],
   'inside-the-call': [204, InsideTheCall],
   'software-contracts': [204, LostReplyRetry],
   'four-test-calls': [234, FourTestCalls],

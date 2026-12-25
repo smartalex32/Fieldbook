@@ -25,16 +25,16 @@ export function ChangeLab() {
         {width => {
           const w = Math.min(120, (width - 32) / 3);
           const x = index => 8 + index * (width - 16 - w) / 2;
-          const box = { web: [x(0), 10], kiosk: [x(1), 10], reminders: [x(2), 10], availability: [x(1) - 8, 112], reporting: [x(2), 112] };
+          const box = { web: [x(0), 10], kiosk: [x(1), 10], reminders: [x(2), 10], availability: [Math.min(x(1) - 8, x(2) - 44 - w), 112], reporting: [x(2), 112] };
           const table = [x(1) + w / 2, 214];
           const drawPart = name => { const [left, top] = box[name]; const now = state(name); return <g key={name}><Cell x={left} y={top} w={name === 'availability' ? w + 16 : w} h={34} tone={now === 'same' ? tone.part : colour[now]} strong={now !== 'same'}>{partNames[name]}</Cell>{now !== 'same' && <Label x={left + w / 2 + (name === 'availability' ? 8 : 0)} y={top + 50} size={13} tone={colour[now]}>{now}</Label>}</g>; };
           return <>
             {Object.entries(parts).map(([name, { knows, uses }]) => {
               const [left, top] = box[name];
               const active = edits.includes(name);
-              if (uses) { const [ax, ay] = box.availability; if (name === 'reporting') return <Arrow key={name} x1={left - 2} y1={top + 17} x2={ax + w + 19} y2={ay + 17} color={tone.rest} />; const index = ['web', 'kiosk', 'reminders'].indexOf(name); return <Arrow key={name} x1={left + w / 2 + (index === 1 ? 26 : 0)} y1={top + 37} x2={ax + (w + 16) / 2 + (index - 1) * w * 0.4 + (index === 1 ? 26 : 0)} y2={ay - 3} color={checks.includes(name) || (change === 'answer' && active) ? tone.request : tone.rest} />; }
+              if (uses) { const [ax, ay] = box.availability; if (name === 'reporting') return <Arrow key={name} x1={left - 2} y1={top + 17} x2={ax + w + 19} y2={ay + 17} color={tone.rest} />; const index = ['web', 'kiosk', 'reminders'].indexOf(name); return <Arrow key={name} x1={left + w / 2 + (index === 2 ? -26 : 26)} y1={top + 37} x2={ax + (w + 16) / 2 + (index - 1) * w * 0.4 + (index === 1 ? 26 : 0)} y2={ay - 3} color={checks.includes(name) || (change === 'answer' && active) ? tone.request : tone.rest} />; }
               if (!knows.includes('table')) return null;
-              const from = name === 'availability' ? [left + (w + 16) / 2 - 30, top + 37] : [left + w / 2 + (name === 'reporting' ? 0 : name === 'reminders' ? 34 : 24), top + 37];
+              const from = name === 'availability' ? [left + (left < x(1) - 8 ? w - 6 : (w + 16) / 2 - 30), top + 37] : [left + w / 2 + (name === 'reporting' ? 0 : name === 'reminders' ? 34 : 24), top + 37];
               return <Arrow key={name} x1={from[0]} y1={from[1]} x2={table[0] + ({ web: -24, kiosk: 0, reminders: 18, reporting: 26, availability: -8 })[name]} y2={table[1] - (name === 'reporting' ? 12 : 22)} color={change === 'table' && active ? tone.limit : tone.rest} dashed="5 4" />;
             })}
             <Device kind="database" x={table[0]} y={table[1]} tone={tone.stored} /><Label x={table[0] - 26} y={table[1] + 5} anchor="end" size={13}>{change === 'table' ? 'new layout' : 'hours table'}</Label>
@@ -66,13 +66,13 @@ export function RepeatLab() {
   const done = run.messages.at(-1).arrive <= now;
   const wrong = stored.length > 1 || (done && run.reply === 'taken');
   const seen = run.messages.filter(({ from, arrive, lost: gone }) => from === 1 && !gone && arrive <= now).at(-1);
-  return <LaneLab caption="The kiosk waits five seconds for an answer and then sends the request once more. Nobody else wants a room.">
+  return <LaneLab caption="The kiosk waits six seconds for an answer and then sends the request once more. Nobody else wants a room.">
     <PlotStage formula={room === 'any' ? 'any free room, 14:00' : 'Room 2, 14:00'} status={wrong ? stored.length > 1 ? 'Two bookings' : 'Wrong answer' : seen ? 'Reader knows' : 'No answer yet'} tone={wrong ? 'danger' : seen ? 'success' : 'signal'}>
       <Drawing maxWidth={640} height={256} label={`At ${now.toFixed(0)} s, ${stored.length} bookings are stored. The reader has ${seen ? `the answer ${seen.label}` : 'no answer'}.`}>
         {width => <>
           <Lanes lanes={[{ name: 'Kiosk' }, { name: 'Bookings' }]} x={70} w={width - 84} y={34} gap={88} foot={26} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} unit="seconds" now={now} cursor
             messages={run.messages.map(({ from, at, arrive, label, lost: gone }) => ({ from, to: 1 - from, at, arrive, label, lost: gone, tone: from ? label === 'taken' ? tone.limit : tone.good : tone.request, along: 0.4, side: at >= 6 ? 'left' : 'right' }))}
-            spans={run.repeated ? [{ lane: 0, from: 1, to: 6, tone: tone.limit, dash: '4 3', label: 'waits' }] : []}
+            spans={run.repeated ? [{ lane: 0, from: 0, to: 6, tone: tone.limit, dash: '4 3', label: 'waits' }] : []}
             events={run.events.map(({ at, kind }) => ({ lane: 1, at, tone: kind === 'stored' ? tone.stored : kind === 'found' ? tone.good : tone.limit }))} />
           <Rule y={196} x2={width - 8} /><Label x={8} y={228} anchor="start" size={13} weight={700}>Stored</Label>
           {[0, 1].map(index => { const w = (width - 84) / 2; const entry = stored[index]; return <Cell key={index} x={70 + index * (w + 6)} y={208} w={w} h={32} tone={entry ? index ? tone.fault : tone.stored : tone.rest} strong={Boolean(entry)} dash={entry ? undefined : '3 4'}>{entry ? `${entry.id}: Room ${entry.room}` : ''}</Cell>; })}

@@ -97,7 +97,7 @@ export const advanced = [
       },
       {
         title: 'Make an evidence gap actionable',
-        text: 'At the moment of a decision, some things are not known. Do not write “may not scale”, because nobody can act on that.\n\nWrite who will check, what they measure, and which result would make the team look at the decision again. For example: “Every week, Operations compares the busiest second of reminders with the tested rate of 50 a second. If it is higher in two weeks in a row, we reopen the decision.”\n\nThis is a review trigger. It starts a new comparison. It does not say how that comparison ends, because other things may have changed in the meantime.',
+        text: 'At the moment of a decision, some things are not known. Do not write “may not scale”, because nobody can act on that.\n\nWrite who will check, what they measure, and which result would make the team look at the decision again. For example: “Every week, Operations compares the busiest second of reminders with the tested rate of 50 a second. If it is higher in two weeks in a row, or if the connection limit changes, we reopen the decision.”\n\nThis is a review trigger. It starts a new comparison. It does not say how that comparison ends, because other things may have changed in the meantime.',
       },
       {
         title: 'Keep history while making the current choice clear',
@@ -106,7 +106,7 @@ export const advanced = [
     ],
     examples: [{
       title: 'Brookfield ADR-007',
-      text: 'Accepted. Deploy Reminders in a separate process as part of the same release. Q1 needs confirmation under a reminder outage. A separate release was considered and exceeds the present 39-connection allowance in the evaluated configuration. Consequences include a shared release schedule, an outbox relay to operate and a requirement to alert on intent age. Link the 32-connection estimate and fault-test protocol. Operations will reopen when two consecutive approved peak-load runs exceed the backlog drain target or the connection ceiling changes.',
+      text: 'Accepted. Deploy Reminders in a separate process as part of the same release. Q1 needs confirmation under a reminder outage. A separate release was considered and exceeds the present 39-connection allowance in the evaluated configuration. Consequences include a shared release schedule, an outbox relay to operate and a requirement to alert on intent age. Link the 32-connection estimate and fault-test protocol. Reopen if the connection limit changes, or if the busiest second is above 50 reminders/s two weeks in a row.',
     }],
     questions: [
       { prompt: 'A release increases the permitted ceiling to 48 connections. What should the team do with ADR-007?', answer: 'Reopen the evaluation because a constraint changed. Compare the feasible options against current isolation and simplicity preferences and test their workload. Keep ADR-007 as accepted until the team makes a new decision. If it changes, mark the old record superseded and link the replacement.' },

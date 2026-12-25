@@ -20,7 +20,7 @@ function PortsAndAdapters() {
     <Region x={128} y={40} w={144} h={142} label="application" tone={tone.part} dash="0" fill={0.1} />
     <Cell x={142} y={62} w={116} h={36} tone={tone.part} strong>Reserve</Cell><Arrow x1={200} y1={100} x2={200} y2={124} color={tone.request} /><Cell x={142} y={128} w={116} h={36} tone={tone.limit} strong>saveIfFree()</Cell><Label x={200} y={200} size={13} tone={tone.limit}>the port</Label>
     <Cell x={8} y={62} w={84} h={36} tone={tone.rest}>web page</Cell><Arrow x1={94} y1={80} x2={138} y2={80} color={tone.request} />
-    <Cell x={306} y={62} w={86} h={36} tone={tone.stored}>database</Cell><Cell x={306} y={128} w={86} h={36} tone={tone.stored} dash="4 3">memory</Cell><Note x={349} y={183}>used in tests</Note>
+    <Cell x={306} y={52} w={86} h={44} tone={tone.stored} /><Lines x={349} y={70} lines={['database', 'adapter']} /><Cell x={306} y={122} w={86} h={44} tone={tone.stored} dash="4 3" /><Lines x={349} y={140} lines={['memory', 'adapter']} /><Note x={349} y={183}>used in tests</Note>
     <Arrow x1={260} y1={138} x2={303} y2={88} color={tone.request} /><Arrow x1={304} y1={100} x2={262} y2={150} color={tone.limit} dashed="5 4" />
     <Rule y={214} /><Arrow x1={8} y1={234} x2={44} y2={234} color={tone.request} /><Label x={52} y={239} anchor="start" size={13}>a call while the program runs</Label><Arrow x1={8} y1={256} x2={44} y2={256} color={tone.limit} dashed="5 4" /><Label x={52} y={261} anchor="start" size={13}>source code that must know the other</Label>
   </>;
@@ -30,8 +30,8 @@ function InwardOnly() {
   const rings = [[8, 10, 384, 224, 'outside tools', tone.rest], [52, 44, 296, 164, 'adapters', tone.stored], [96, 80, 208, 104, 'use cases', tone.part], [132, 116, 136, 50, 'rule', tone.limit]];
   return <>
     {rings.map(([x, y, w, h, name, colour], index) => <g key={name}><rect x={x} y={y} width={w} height={h} rx="14" fill={colour} fillOpacity={0.06 + index * 0.04} stroke={colour} strokeWidth="1.8" /></g>)}
-    <Label x={200} y={31} size={13}>database driver, web server</Label><Label x={200} y={66} size={13}>booking table, web page</Label><Label x={200} y={102} size={13}>Reserve, Cancel</Label><Lines x={200} y={137} lines={['one reader', 'per room and slot']} />
-    <Arrow x1={30} y1={150} x2={66} y2={150} color={tone.limit} dashed="5 4" /><Arrow x1={76} y1={150} x2={108} y2={150} color={tone.limit} dashed="5 4" /><Arrow x1={370} y1={150} x2={334} y2={150} color={tone.limit} dashed="5 4" /><Arrow x1={324} y1={150} x2={292} y2={150} color={tone.limit} dashed="5 4" />
+    <Label x={200} y={31} size={13}>database driver, web server</Label><Label x={200} y={66} size={13}>booking table, web page</Label><Label x={200} y={102} size={13}>Reserve, Cancel</Label><Lines x={200} y={132} lines={['one reader', 'per room and slot']} />
+    <Arrow x1={30} y1={157} x2={66} y2={157} color={tone.limit} dashed="5 4" /><Arrow x1={114} y1={157} x2={140} y2={157} color={tone.limit} dashed="5 4" /><Arrow x1={286} y1={157} x2={260} y2={157} color={tone.limit} dashed="5 4" /><Arrow x1={76} y1={157} x2={108} y2={157} color={tone.limit} dashed="5 4" /><Arrow x1={370} y1={157} x2={334} y2={157} color={tone.limit} dashed="5 4" /><Arrow x1={324} y1={157} x2={292} y2={157} color={tone.limit} dashed="5 4" />
     <Label x={200} y={257} size={13} tone={tone.limit}>Source code only knows what lies further in.</Label>
   </>;
 }

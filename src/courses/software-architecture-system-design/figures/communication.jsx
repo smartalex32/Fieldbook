@@ -36,9 +36,9 @@ function OldAndNewMessages() {
 }
 
 function AskThenTell() {
-  return <Lanes lanes={[{ name: 'Reader' }, { name: 'Bookings' }, { name: 'Reporting' }, { name: 'Reminders' }]} x={84} w={300} y={36} gap={62} foot={8} domain={[0, 100]}
-    messages={[{ from: 0, to: 1, at: 4, arrive: 14, tone: tone.request, label: 'CancelBooking', along: 0.4 }, { from: 1, to: 2, at: 48, arrive: 58, tone: tone.stored, label: 'BookingCancelled', along: 0.5 }, { from: 1, to: 3, at: 48, arrive: 66, tone: tone.stored }]}
-    spans={[{ lane: 1, from: 14, to: 46, tone: tone.part, label: 'may say no' }]} events={[{ lane: 2, at: 58, label: 'count goes down', tone: tone.part, below: true, anchor: 'start', dx: 24 }, { lane: 3, at: 66, label: 'reminder dropped', tone: tone.part, anchor: 'start', dx: 12 }]} />;
+  return <Lanes lanes={[{ name: 'Reader' }, { name: 'Bookings' }, { name: 'Reporting' }, { name: 'Reminders' }]} x={84} w={300} y={36} gap={62} foot={24} domain={[0, 100]}
+    messages={[{ from: 0, to: 1, at: 3, arrive: 12, tone: tone.request, label: 'CancelBooking', along: 0.4 }, { from: 1, to: 2, at: 40, arrive: 50, tone: tone.stored, label: 'BookingCancelled', side: 'left', along: 0.55 }, { from: 1, to: 3, at: 48, arrive: 76, tone: tone.stored, label: 'BookingCancelled', along: 0.2 }]}
+    spans={[{ lane: 1, from: 12, to: 38, tone: tone.part, label: 'may say no' }]} events={[{ lane: 2, at: 50, label: 'count goes down', tone: tone.part, below: true, anchor: 'end', dx: 6 }, { lane: 3, at: 76, label: 'reminder dropped', tone: tone.part, below: true }]} />;
 }
 
 function RelayCrash() {
@@ -71,8 +71,8 @@ function ThreeQuestions() {
     {[[32, 'Reader'], [106, 'Librarian']].map(([x, name]) => <g key={name}><circle cx={x + 1} cy={48} r="6" fill="none" stroke={tone.rest} strokeWidth="2" /><path d={`M${x - 8} 70a9 11 0 0 1 18 0`} fill="none" stroke={tone.rest} strokeWidth="2" /><Label x={x + (x < 50 ? 4 : -8)} y={88} size={13}>{name}</Label></g>)}
     <Arrow x1={38} y1={94} x2={56} y2={114} color={tone.request} /><Arrow x1={98} y1={94} x2={82} y2={114} color={tone.request} /><Cell x={18} y={118} w={102} h={34} tone={tone.part} strong>booking system</Cell><Arrow x1={69} y1={154} x2={69} y2={172} color={tone.request} /><Cell x={18} y={176} w={102} h={28} tone={tone.rest}>sign-in service</Cell>
     <Cell x={150} y={42} w={100} h={32} tone={tone.part}>Bookings</Cell><Cell x={150} y={106} w={100} h={32} tone={tone.part}>Availability</Cell><Cell x={150} y={170} w={100} h={32} tone={tone.stored}>store port</Cell><Arrow x1={200} y1={76} x2={200} y2={103} color={tone.limit} dashed="5 4" /><path d="M150 58H143V186H147" fill="none" stroke={tone.limit} strokeWidth="2" strokeDasharray="5 4" /><Arrow x1={143} y1={186} x2={149} y2={186} color={tone.limit} />
-    <Region x={278} y={44} w={106} h={78} label="server 1" tone={tone.rest} dash="0" /><Cell x={284} y={60} w={94} h={26} tone={tone.part}>Booking App</Cell><Cell x={284} y={90} w={94} h={26} tone={tone.part}>Reminders</Cell><Region x={278} y={152} w={106} h={52} label="server 2" tone={tone.rest} dash="0" /><Cell x={284} y={168} w={94} h={28} tone={tone.stored}>booking store</Cell><Arrow x1={331} y1={124} x2={331} y2={149} color={tone.request} />
-    <Arrow x1={8} y1={234} x2={38} y2={234} color={tone.request} /><Label x={44} y={239} anchor="start" size={13}>uses</Label><Arrow x1={140} y1={234} x2={170} y2={234} color={tone.limit} dashed="5 4" /><Label x={176} y={239} anchor="start" size={13}>imports</Label><Arrow x1={278} y1={234} x2={308} y2={234} color={tone.request} /><Label x={314} y={239} anchor="start" size={13}>connects to</Label>
+    <Region x={278} y={44} w={106} h={78} label="server 1" tone={tone.rest} dash="0" /><Cell x={284} y={60} w={94} h={26} tone={tone.part}>Booking App</Cell><Cell x={284} y={90} w={94} h={26} tone={tone.part}>Reminders</Cell><Region x={278} y={152} w={106} h={52} label="server 2" tone={tone.rest} dash="0" /><Cell x={284} y={168} w={94} h={28} tone={tone.stored}>booking store</Cell><path d="M356 123V151M362 123V151" stroke={tone.request} strokeWidth="2" />
+    <Arrow x1={8} y1={234} x2={38} y2={234} color={tone.request} /><Label x={44} y={239} anchor="start" size={13}>uses</Label><Arrow x1={140} y1={234} x2={170} y2={234} color={tone.limit} dashed="5 4" /><Label x={176} y={239} anchor="start" size={13}>imports</Label><path d="M278 231H308M278 237H308" stroke={tone.request} strokeWidth="2" /><Label x={314} y={239} anchor="start" size={13}>connects to</Label>
   </>;
 }
 
@@ -96,7 +96,7 @@ export default {
   'api-communication': [256, ThreeWaysToAsk],
   'spend-the-budget': [256, SpendTheBudget],
   'old-and-new-messages': [226, OldAndNewMessages],
-  'ask-then-tell': [240, AskThenTell],
+  'ask-then-tell': [256, AskThenTell],
   'relay-crash': [222, RelayCrash],
   'events-and-delivery': [186, VersionGate],
   'whole-state-or-change': [186, SkipWorksForSnapshots],
