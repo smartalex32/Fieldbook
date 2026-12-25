@@ -9,6 +9,12 @@ export const performanceLessons = [
     minutes: 6,
     intro: true,
     prerequisites: ['write-observable-feedback', 'respond-to-a-raised-risk'],
+    intuition: 'If your neighbour’s music is loud, you knock on the door. If you see someone breaking their window, you call the police. Both are about the same house, but they need different doors.',
+    figureAfter: 'Find out which question you have',
+    conceptFigures: {
+      'Work with the authority you have': 'reach-of-a-manager',
+      'Use the appropriate channel at the right pace': 'three-speeds',
+    },
     concepts: [
       { title: 'Find out which question you have', text: 'Two handoffs are missing links. Mira can check the expectation and help restore access. In a different conversation a colleague reports possible retaliation, meaning harm done to someone because they raised a concern. At Alder this can include a threat of penalties for speaking up. Any legal protection depends on the activity, facts and jurisdiction. The report needs its own route even if a technical review is underway.' },
       { title: 'Work with the authority you have', text: 'Performance management is the ongoing work of agreeing expectations, reviewing evidence, supporting development and evaluating work under the local process. A formal process is an organisation’s approved procedure for consequential decisions and concerns. It defines who can act and what steps they follow. Ask the People partner or approved alternate if the appropriate route is unclear.' },
@@ -23,12 +29,16 @@ export const performanceLessons = [
     summary: 'Build a proportionate performance record with an expectation, evidence, work conditions and a review date.',
     minutes: 15,
     prerequisites: ['when-a-concern-needs-a-process', 'write-observable-feedback', 'delegate-with-guardrails', 'rebalance-a-workload'],
-    illustration: false,
-    intuition: 'Alder’s review is approaching. Mira has two handoffs with absent links and a log that shows one access issue. The records support different claims about each event.',
+    intuition: 'You could make anyone look like a bad cook by showing two burnt dinners. To be fair you would also need to see the good ones, and to know whether the oven worked.\n\nAlder’s review is approaching. Mira has two handoffs with absent links and a log that shows one access issue. The records support different claims about each event.',
+    figureAfter: 'Start with a known expectation and representative examples',
+    conceptFigures: {
+      'Check work conditions and ask for the person’s account': 'what-is-known',
+      'Support, check again and consult the process owner': 'support-then-decide',
+    },
     concepts: [
       { title: 'Start with a known expectation and representative examples', text: 'Check when the expectation was communicated, what counted as meeting it and whether the colleague could act on it. Use more than one work sample when judging a pattern. Look for positive and contrary evidence across the relevant period. A count of commits, the saved code changes, or of tickets may omit review, support and the difficulty of assignments. Connect evidence to the specific criterion.' },
       { title: 'Check work conditions and ask for the person’s account', text: 'Distinguish a missing result, a result that cannot yet be verified and a difference in where evidence was recorded. Check tools, feedback, time, workload and prior support. Give the colleague a chance to supply context or correct the record. Document what you verified and what is still open. Keep the record available only to authorised roles.' },
-      { title: 'Support, check again and consult the process owner', text: 'For a routine issue, agree the expected work, support, date and evidence for a follow-up. A continuing or serious concern may call for a formal route under local policy. Before acting, check who owns it, what evidence to supply and what procedural support applies. The U.S. Office of Personnel Management’s federal cycle illustrates planning, monitoring, development, ratings and recognition. Alder uses its own decision rights and keeps routine feedback distinct from a formal rating.' },
+      { title: 'Support, check again and consult the process owner', text: 'For a routine issue, agree the expected work, support, date and evidence for a follow-up. A continuing or serious concern may call for a formal route under local policy. Before acting, check who owns it, what evidence to supply and what procedural support applies.\n\nThe U.S. Office of Personnel Management’s federal cycle illustrates planning, monitoring, development, ratings and recognition. Alder uses its own decision rights and keeps routine feedback distinct from a formal rating.' },
     ],
     examples: [{
       title: 'Review Handoffs A and B before the day-6 update',
@@ -39,6 +49,9 @@ export const performanceLessons = [
       ],
       text: 'A successful next sample would show the current path works under the new conditions. It would leave the historical evidence questions to their own records.',
     }],
+    lab: 'choose-the-sample',
+    labPrompt: 'Move the three-handoff frame along the log. Find a place that makes the work look careless and one that makes it look perfect. Then widen the frame to the whole period and show what is known about each gap.',
+    labModelNote: 'Twelve invented handoffs. The share describes records. It is not a score for a person, and it says nothing about why a link is missing until somebody asks.',
     questions: [
       { prompt: 'A report cites two missing links but overlooks four accepted handoffs using the same requirement. What is the most useful first correction?', answer: 'Include the four accepted handoffs and their conditions. Compare the whole sample against the requirement. Remaining misses may still matter, and the broader record narrows any claim about their frequency.' },
       { prompt: 'The next two rehearsals still miss the expected evidence after access is restored and coaching is provided. Which action respects Alder’s authority boundary?', answer: 'Check the new work samples and context with Jules, keep the factual record and consult Rowan on the appropriate local route if the concern continues. Leave formal employment decisions with their authorised owners.' },
@@ -51,8 +64,12 @@ export const performanceLessons = [
     summary: 'Prepare a difficult conversation and route a sensitive concern to someone authorised to handle it.',
     minutes: 15,
     prerequisites: ['review-performance-evidence', 'respond-to-a-raised-risk'],
-    illustration: false,
-    intuition: 'Mira is ready to discuss a work handoff. Before the meeting, a different colleague raises possible retaliation for reporting a build-status concern. Each conversation needs a purpose and route.',
+    intuition: 'You owe a friend money and the longer you wait, the harder the call becomes. A plain first sentence helps. So does leaving time for them to answer.\n\nMira is ready to discuss a work handoff. Before the meeting, a different colleague raises possible retaliation for reporting a build-status concern. Each conversation needs a purpose and route.',
+    figureAfter: 'Open plainly and leave time to listen',
+    conceptFigures: {
+      'Choose the purpose and check the route first': 'before-you-open-the-door',
+      'Close on ownership and a way back': 'two-notes-two-readers',
+    },
     concepts: [
       { title: 'Choose the purpose and check the route first', text: 'A difficult conversation carries meaningful stakes or emotion for the people involved. For routine work, prepare one concrete observation, a question and the support you can offer. For an allegation or a potentially formal concern, check who can receive it and what notice, support or limits apply locally. If safety could be immediately at risk, use the approved urgent route.' },
       { title: 'Open plainly and leave time to listen', text: 'State what you want the meeting to accomplish and which facts you have. Give the other person room to speak, then check your understanding. If your evidence changes, acknowledge and record the correction. If someone reports a concern that needs a different process, explain why you need to pause and who may need the minimum necessary information. Confidentiality has limits under the applicable process.' },
@@ -80,11 +97,15 @@ export const performanceLessons = [
     minutes: 17,
     prerequisites: ['choose-a-difficult-conversation', 'rebalance-a-workload', 'onboard-through-supported-work'],
     markdown: true,
-    illustration: false,
-    intuition: 'Mira prepares for a review and practice session. Inez supplies a missing record, incident work grows and a separate report arrives. The team needs a revised plan whose reasons survive the meeting.',
+    intuition: 'Halfway to the coast you hear that the road ahead is closed. You do not go back and pretend you always knew. You say what has changed, choose another road and ring the people who are waiting.\n\nMira prepares for a review and practice session. Inez supplies a missing record, incident work grows and a separate report arrives. The team needs a revised plan whose reasons survive the meeting.',
+    figureAfter: 'Preserve what you knew when you acted',
+    conceptFigures: {
+      'Check what each owner can change': 'four-levers',
+      'Replan the work and name what would reopen it': 'find-the-last-two',
+    },
     concepts: [
       { title: 'Preserve what you knew when you acted', text: 'Write the evidence available at the first decision and mark which inferences were provisional. When a record arrives, revise the claim and keep its timing clear. A remaining review delay can justify improving a handoff even when verification was complete. Apply the revised account in later conversations so an old attribution does not keep circulating.' },
-      { title: 'Check what each owner can change', text: authority + ' A documented alternate evidence path can settle a technical question. A planning choice still needs qualified time, and formal reports still have their own channels.' },
+      { title: 'Check what each owner can change', text: authority + '\n\nA documented alternate evidence path can settle a technical question. A planning choice still needs qualified time, and formal reports still have their own channels.' },
       { title: 'Replan the work and name what would reopen it', text: 'Compare what the team owes with who can do it and when. Note any conditional decision, the person who checks it and the time or evidence that brings it back. Treat protected onboarding as part of the work. Ask the shared commitment owner to resolve any remainder after the team exercises its authority.' },
     ],
     examples: [
@@ -103,6 +124,9 @@ export const performanceLessons = [
 **Separate concern.** Mira routes E4 through the restricted channel. Inez receives the evidence for the stale-signal check. Keep the personnel report out of the release tracker.`,
       },
     ],
+    lab: 'claim-by-day',
+    labPrompt: 'On day 5, test whether anyone can say that B was never checked. Move to day 6 and test it again. Then try the claims about A.',
+    labModelNote: 'The days and records are the Alder case from the worked examples E1 and E2.',
     questions: [
       { prompt: 'E2 confirms the alternate path for B. Which issue from E1 still needs a follow-up for A?', answer: 'A’s access problem remains. Fix the access and check authorised alternate evidence or the next comparable attempt. E2 concerns B and cannot establish that A was verified.' },
       { prompt: 'After deferring dashboard polish and adding 4 h recovery, what must happen before the revised schedule can be called feasible?', answer: 'Ari must approve a plan that covers at least the remaining 2 h shortage, with qualified timing and coverage checked. Mira keeps onboarding visible and communicates the new plan after approval.' },

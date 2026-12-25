@@ -8,6 +8,12 @@ import { roleLessons } from './content/role-transition.js';
 import { staffingLessons } from './content/staffing.js';
 import { teamLessons } from './content/team-conditions.js';
 
+const lab = (title, component, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[component] }))) });
+const loadTalk = () => import('./labs/TalkLabs.jsx');
+const loadAssign = () => import('./labs/AssignLabs.jsx');
+const loadJoin = () => import('./labs/JoinLabs.jsx');
+const loadTeam = () => import('./labs/TeamLabs.jsx');
+
 export default {
   id: 'people-management-for-engineers',
   title: 'People Management for Engineers',
@@ -59,7 +65,16 @@ export default {
   ],
   labs: {
     'feedback-evidence': { title: 'Alder feedback evidence', Component: lazy(() => import('./labs/FeedbackLab.jsx')) },
+    'first-help': lab('Choose where to start helping', 'HelpLab', loadTalk),
+    'meeting-rhythm': lab('Find how long a problem waits', 'CadenceLab', loadTalk),
+    'who-settles-it': lab('Find who settles a change', 'DelegationLab', loadAssign),
+    'who-can-attend': lab('Open a review to more people', 'AccessLab', loadAssign),
+    'rate-one-answer': lab('Rate one answer', 'AnchorLab', loadJoin),
+    'plan-the-first-week': lab('Prepare a first practice', 'FirstWeekLab', loadJoin),
     'weekly-workload': { title: 'Alder weekly workload', Component: lazy(() => import('./labs/WorkloadLab.jsx')) },
+    'read-before-deciding': lab('Get the questions read in time', 'QuestionLab', loadTeam),
+    'choose-the-sample': lab('See what a small sample hides', 'SampleLab', loadTeam),
+    'claim-by-day': lab('Test a claim on each day', 'ClaimLab', loadTeam),
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

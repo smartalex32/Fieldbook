@@ -8,6 +8,12 @@ export const roleLessons = [
     summary: 'Distinguish a new manager’s responsibilities from a technical lead’s decisions.',
     minutes: 5,
     intro: true,
+    intuition: 'The best player in a football team becomes its coach. They still love the ball, but now they stand at the side. Their job is to get eleven other people playing well.',
+    figureAfter: 'One missed review presents two decisions',
+    conceptFigures: {
+      'Your work now includes the conditions for other people’s work': 'room-for-others',
+      'Learn where decisions go': 'decision-routes',
+    },
     concepts: [
       { title: 'One missed review presents two decisions', text: 'Alder is a fictional team that maintains an internal build-status service. On her first day as manager, Mira sees a change waiting for an engineering review. Inez, the technical lead, can decide if the change is sound. Mira can make sure a qualified reviewer has time. Both decisions matter to the same handoff.' },
       { title: 'Your work now includes the conditions for other people’s work', text: 'People management means taking responsibility for work agreements, support, staffing and development within the authority your organisation gives you. Technical leadership means guiding engineering decisions and standards. One person can hold both roles. Naming the role in use makes it easier to see what evidence it needs and who can challenge it.' },
@@ -23,11 +29,15 @@ export const roleLessons = [
     minutes: 11,
     prerequisites: ['from-engineer-to-manager'],
     markdown: true,
-    illustration: false,
-    intuition: 'Alder has a test result and a customer-facing date. Mira is asked to approve both while a reviewer is away. She needs to find out which decision each piece of evidence supports.',
+    intuition: 'In a restaurant the waiter can offer you a different table. Only the cook can say whether the sauce is safe for your allergy. A good waiter knows which question to carry to the kitchen.\n\nAlder has a test result and a customer-facing date. Mira is asked to approve both while a reviewer is away. She needs to find out which decision each piece of evidence supports.',
+    figureAfter: 'Check how the authority fits the situation',
+    conceptFigures: {
+      'Give each decision a verb and an owner': 'ship-it-splits',
+      'Write a decision someone can revisit': 'way-back-in',
+    },
     concepts: [
       { title: 'Give each decision a verb and an owner', text: '“Ship it” hides separate decisions. A reviewer accepts the technical evidence. A manager schedules a qualified reviewer. A commitment owner agrees to a changed date. Ask who recommends, who decides and who carries the decision out. A person with useful expertise can contribute without having the final decision.' },
-      { title: 'Check how the authority fits the situation', text: authority + ' In another organisation, consult the local instructions and ask who can approve a departure. If the missing reviewer would force a shared date change, Mira takes that trade-off to Ari with options and timing.' },
+      { title: 'Check how the authority fits the situation', text: authority + '\n\nIn another organisation, consult the local instructions and ask who can approve a departure. If the missing reviewer would force a shared date change, Mira takes that trade-off to Ari with options and timing.' },
       { title: 'Write a decision someone can revisit', text: 'Record what was observed, the action, its owner and what would bring the decision back. For a technical review, the evidence may be a test result linked to the exact change. For staffing, it may be the available reviewer slot. Keep personnel details in the approved restricted system where relevant.' },
     ],
     examples: [{
@@ -51,8 +61,12 @@ export const roleLessons = [
     summary: 'Turn a change of title into a handoff, a visible support commitment and a request for help.',
     minutes: 10,
     prerequisites: ['map-decision-authority'],
-    illustration: false,
-    intuition: 'Mira still owns the queue she used to run as an engineer. Former peers also need time to discuss blocked work and expectations. Both demands now compete for the same week.',
+    intuition: 'You move into a new flat before you have left the old one. For a while you pay two rents and look after two sets of keys. Life gets easier only when somebody else takes over the old place.\n\nMira still owns the queue she used to run as an engineer. Former peers also need time to discuss blocked work and expectations. Both demands now compete for the same week.',
+    figureAfter: 'Leave a usable handoff for your old work',
+    conceptFigures: {
+      'Say what changed with former peers': 'same-door',
+      'Make room and ask for support': 'first-week',
+    },
     concepts: [
       { title: 'Leave a usable handoff for your old work', text: 'List the work waiting on you and name the decision or action someone else must take. Confirm the recipient has access, time and decision authority. Handing over a queue means showing how to handle the next item, where a hard case goes and when you will review the arrangement.' },
       { title: 'Say what changed with former peers', text: 'Explain what you now own and how people can raise a work concern. Ask where current agreements are unclear. Use the same access to routine support across the team, including colleagues who worked outside your old circle. Share work decisions where useful and respect the limits on personal information.' },
