@@ -114,9 +114,9 @@ Follow state, messages and ordering evidence across independently running proces
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `distributed-state` — State across a network | Label state owners, messages and observable outcomes for a library reservation. | Course preparation | Static sequence diagram |
-| `partial-failure` — What a timeout tells you | Distinguish link faults, process faults and the uncertainty of partial failure. | `distributed-state` | Lab, `exchange` |
-| `latency-and-throughput` — Latency, throughput and the tail | Calculate a response budget and explain why high throughput can coexist with slow requests. | `partial-failure` | Worked case |
+| `distributed-state` — State across a network | Label state owners, messages and observable outcomes for a library reservation. | Course preparation | 3 drawings. Lab, `interleave` |
+| `partial-failure` — What a timeout tells you | Distinguish link faults, process faults and the uncertainty of partial failure. | `distributed-state` | 4 drawings. Lab, `exchange` |
+| `latency-and-throughput` — Latency, throughput and the tail | Calculate a response budget and explain why high throughput can coexist with slow requests. | `partial-failure` | 4 drawings. Lab, `fanout` |
 
 Cumulative review: `system-models-review`.
 
@@ -124,9 +124,9 @@ Cumulative review: `system-models-review`.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `request-reply` — Request and reply contracts | Compare remote procedure calls, REST and gRPC using a request that can time out. | `partial-failure` | Worked case |
-| `queues-streams-pubsub` — Queues, streams and subscriptions | Choose storage, fan-out and ordering semantics for background work. | `request-reply` | Static sequence diagram |
-| `delivery-and-idempotency` — Delivery and idempotent effects | Trace lost acknowledgements and make replay safe at the business state boundary. | `queues-streams-pubsub` | Worked case |
+| `request-reply` — Request and reply contracts | Compare remote procedure calls, REST and gRPC using a request that can time out. | `partial-failure` | 4 drawings |
+| `queues-streams-pubsub` — Queues, streams and subscriptions | Choose storage, fan-out and ordering semantics for background work. | `request-reply` | 3 drawings |
+| `delivery-and-idempotency` — Delivery and idempotent effects | Trace lost acknowledgements and make replay safe at the business state boundary. | `queues-streams-pubsub` | 3 drawings. Lab, `redelivery` |
 
 Cumulative review: `service-communication-review`.
 
@@ -134,9 +134,9 @@ Cumulative review: `service-communication-review`.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `physical-clocks` — Wall time and elapsed time | Use elapsed time for deadlines and quantify when physical timestamp order is uncertain. | `latency-and-throughput` | Worked case |
-| `happens-before` — Happens-before and causal paths | Trace a chain of local events and messages to decide whether two events are causally ordered. | `physical-clocks`, `request-reply` | Static sequence diagram |
-| `logical-clocks` — Lamport and vector clocks | Compute scalar and vector timestamps and identify which comparisons reveal causality. | `happens-before` | Lab, `clocks` |
+| `physical-clocks` — Wall time and elapsed time | Use elapsed time for deadlines and quantify when physical timestamp order is uncertain. | `latency-and-throughput` | 4 drawings. Lab, `intervals` |
+| `happens-before` — Happens-before and causal paths | Trace a chain of local events and messages to decide whether two events are causally ordered. | `physical-clocks`, `request-reply` | 4 drawings |
+| `logical-clocks` — Lamport and vector clocks | Compute scalar and vector timestamps and identify which comparisons reveal causality. | `happens-before` | 4 drawings. Lab, `clocks` |
 
 Cumulative review: `time-and-causality-review`.
 
@@ -148,9 +148,9 @@ Decide what can be read, written or committed through failures.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `replication-and-sharding` — Copies and partitions of data | Choose where a record lives and when a write is acknowledged. | `delivery-and-idempotency`, `logical-clocks` | Worked case |
-| `consistency-contracts` — What a read is allowed to return | Evaluate histories against linearizable, causal and eventual consistency contracts. | `replication-and-sharding` | Worked case |
-| `partitions-and-pacelc` — Choices during and between partitions | Use the consistency–availability trade-off to specify behavior by operation. | `consistency-contracts` | Lab, `replicas` |
+| `replication-and-sharding` — Copies and partitions of data | Choose where a record lives and when a write is acknowledged. | `delivery-and-idempotency`, `logical-clocks` | 4 drawings. Lab, `quorum` |
+| `consistency-contracts` — What a read is allowed to return | Evaluate histories against linearizable, causal and eventual consistency contracts. | `replication-and-sharding` | 3 drawings. Lab, `linearize` |
+| `partitions-and-pacelc` — Choices during and between partitions | Use the consistency–availability trade-off to specify behavior by operation. | `consistency-contracts` | 3 drawings. Lab, `replicas` |
 
 Cumulative review: `data-replication-review`.
 
@@ -158,9 +158,9 @@ Cumulative review: `data-replication-review`.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `consensus` — Agreement with missing nodes | Separate consensus safety from progress and calculate a majority threshold. | `partitions-and-pacelc` | Worked case |
-| `raft-and-paxos` — Raft logs and Paxos ballots | Trace an election and current-term commit, and explain how Paxos carries a chosen value forward. | `consensus` | Lab, `election` |
-| `coordination-and-fencing` — Leases, leaders and fencing | Protect an external resource when a paused owner outlives its leadership. | `raft-and-paxos`, `physical-clocks` | Worked case |
+| `consensus` — Agreement with missing nodes | Separate consensus safety from progress and calculate a majority threshold. | `partitions-and-pacelc` | 3 drawings. Lab, `voters` |
+| `raft-and-paxos` — Raft logs and Paxos ballots | Trace an election and current-term commit, and explain how Paxos carries a chosen value forward. | `consensus` | 4 drawings. Lab, `election` |
+| `coordination-and-fencing` — Leases, leaders and fencing | Protect an external resource when a paused owner outlives its leadership. | `raft-and-paxos`, `physical-clocks` | 4 drawings. Lab, `fencing` |
 
 Cumulative review: `coordination-review`.
 
@@ -168,9 +168,9 @@ Cumulative review: `coordination-review`.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `atomic-commit` — Two-phase commit across owners | Trace prepare and decision through a coordinator outage. | `consensus`, `consistency-contracts` | Static sequence diagram |
-| `sagas-and-compensation` — Sagas and compensating actions | Plan a workflow with committed intermediate steps and observable compensation. | `atomic-commit`, `delivery-and-idempotency` | Worked case |
-| `reliable-workflows` — Recovery across workflow boundaries | Decide which evidence is sufficient to resume a durable operation safely. | `sagas-and-compensation`, `coordination-and-fencing` | Worked case |
+| `atomic-commit` — Two-phase commit across owners | Trace prepare and decision through a coordinator outage. | `consensus`, `consistency-contracts` | 3 drawings. Lab, `commit` |
+| `sagas-and-compensation` — Sagas and compensating actions | Plan a workflow with committed intermediate steps and observable compensation. | `atomic-commit`, `delivery-and-idempotency` | 3 drawings. Lab, `saga` |
+| `reliable-workflows` — Recovery across workflow boundaries | Decide which evidence is sufficient to resume a durable operation safely. | `sagas-and-compensation`, `coordination-and-fencing` | 3 drawings |
 
 Cumulative review: `workflow-recovery-review`.
 
@@ -182,9 +182,9 @@ Keep essential work within capacity and evaluate recovery with controlled experi
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `deadlines-and-retries` — Deadlines, retry budgets and breakers | Allocate caller time and prevent retries from amplifying a dependency outage. | `latency-and-throughput`, `delivery-and-idempotency` | Worked case |
-| `backpressure-and-capacity` — Backpressure at a bottleneck | Estimate backlog growth, recovery time and capacity with a blocked worker pool. | `deadlines-and-retries`, `queues-streams-pubsub` | Lab, `failure` |
-| `discovery-and-degradation` — Routing and graceful degradation | Keep essential operations available when a pool or dependency is degraded. | `backpressure-and-capacity`, `partitions-and-pacelc` | Worked case |
+| `deadlines-and-retries` — Deadlines, retry budgets and breakers | Allocate caller time and prevent retries from amplifying a dependency outage. | `latency-and-throughput`, `delivery-and-idempotency` | 4 drawings. Lab, `retries` |
+| `backpressure-and-capacity` — Backpressure at a bottleneck | Estimate backlog growth, recovery time and capacity with a blocked worker pool. | `deadlines-and-retries`, `queues-streams-pubsub` | 4 drawings. Lab, `failure` |
+| `discovery-and-degradation` — Routing and graceful degradation | Keep essential operations available when a pool or dependency is degraded. | `backpressure-and-capacity`, `partitions-and-pacelc` | 4 drawings |
 
 Cumulative review: `resilience-review`.
 
@@ -192,9 +192,9 @@ Cumulative review: `resilience-review`.
 
 | Lesson | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- |
-| `distributed-tracing` — Tracing work across services | Read a critical path using spans and connect retries and queued work without comparing raw clocks. | `physical-clocks`, `deadlines-and-retries`, `queues-streams-pubsub` | Worked case |
-| `failure-injection` — Test histories under controlled faults | Design a reproducible fault experiment that checks an invariant and records recovery. | `distributed-tracing`, `reliable-workflows`, `backpressure-and-capacity` | Worked case |
-| `architecture-selection` — Choose a service architecture | Translate an invariant, a freshness requirement and a failure budget into an architecture decision. | `failure-injection`, `discovery-and-degradation`, `raft-and-paxos` | Static sequence diagram |
+| `distributed-tracing` — Tracing work across services | Read a critical path using spans and connect retries and queued work without comparing raw clocks. | `physical-clocks`, `deadlines-and-retries`, `queues-streams-pubsub` | 3 drawings |
+| `failure-injection` — Test histories under controlled faults | Design a reproducible fault experiment that checks an invariant and records recovery. | `distributed-tracing`, `reliable-workflows`, `backpressure-and-capacity` | 3 drawings |
+| `architecture-selection` — Choose a service architecture | Translate an invariant, a freshness requirement and a failure budget into an architecture decision. | `failure-injection`, `discovery-and-degradation`, `raft-and-paxos` | 2 drawings |
 
 Cumulative review: `architecture-evidence-review`.
 
@@ -202,15 +202,28 @@ The Harbor County Library capstone joins architecture selection, lost-response r
 
 ## Labs
 
-| Lab and lesson | Controls and expected evidence | Model assumptions |
-| --- | --- | --- |
-| Exchange, `partial-failure` | Previous/next, delivered or lost or late scenarios, deadline 60–160 ms. At 100 ms, losing the request and losing the reply both yield an unknown result, while durable hold counts are 0 and 1. | Request arrives at 20 ms and commits at 40 ms when delivered. Replies arrive at 60 ms, at 140 ms under delay, or never if omitted. A reply at the deadline is on time. No retry or reconciliation. |
-| Clock history, `logical-clocks` | Previous/next, process C offset −50 to 50 ms. A’s send [2,0,0] precedes B’s receive [2,2,0] and is concurrent with C’s independent [0,0,1]. A −10 ms offset moves C’s displayed timestamp before the send without changing the relation. | Three fixed identities and a scripted causal history. Wall timestamps share a synthetic epoch. No restarts or clock synchronisation protocol. |
-| Replicas, `partitions-and-pacelc` | Previous/next, C isolated or reachable, local or two-copy read. During isolation the write is acknowledged by A and B. C returns version 0 or cannot read. Repair restores version 1. | One writer, fixed replicas, symmetric partition, synchronous delivery stage and explicit repair. No write conflict, reconfiguration or replica promotion. |
-| Election, `raft-and-paxos` | Previous/next, healthy or isolated old leader or additional unavailable voter. A lone copy cannot commit. With B and C working, the new term acquires two votes and commits with two copies. With C unavailable a candidate cannot acquire two votes. | Fixed three-voter Raft example, empty logs, durable protocol state. No election races, conflict repair, snapshot or read protocol. Paxos uses a separate worked ballot example. |
-| Worker outage, `backpressure-and-capacity` | Previous/next, worker availability, offered 0–150 requests/s and upstream backpressure. At 90 requests/s the first fault window has 50 served, 30 queued and 10 rejected. With backpressure it has 50 served and 40 deferred. | Six one-second windows, 50 requests/s per worker and 30 waiting slots. One worker is absent in windows 1–3. No within-window distributions, deferred retries or response-time inference. |
+Every lab draws the protocol itself. Machines are lanes against one clock, or columns when the order of steps is enough. All histories come from pure functions in `labs/models.js`, which the Node tests check.
 
-Shared lab reset restores the healthy scenario and initial step. Animated markers show direction, with playback independent of model time. Under reduced motion they fade at the destination. The capacity plot shows absolute counts from the selected history, with elapsed time on the horizontal axis.
+| Lab and lesson | Opens at | Controls and expected evidence | Model assumptions |
+| --- | --- | --- | --- |
+| `interleave`, `distributed-state` | Handler A has looked | Buttons for each handler, two steps or one atomic step. Two looks before the first add give two holds. | One copy, two handlers, a shared list. |
+| `exchange`, `partial-failure` | Delivered exchange at 10 ms | Delivered, lost request, lost reply or late reply. Deadline 60–160 ms. At 100 ms, losing the request and losing the reply both yield an unknown result, while durable hold counts are 0 and 1. | Request arrives at 20 ms and commits at 40 ms when delivered. Replies arrive at 60 ms, at 140 ms under delay, or never. A reply at the deadline is on time. No retry. |
+| `fanout`, `latency-and-throughput` | 2 calls at 99% | Number of calls, share of fast calls, separate reasons or one shared stall. Five calls at 99% give 95.1%. | Expected share of joins. |
+| `redelivery`, `delivery-and-idempotency` | Crash between saving and acknowledging | Crash point and worker design. Two holds, one hold with a remembered key, none when the acknowledgement comes first. | One job, one crash, one replacement worker, second delivery at 44 ms. |
+| `intervals`, `physical-clocks` | 100 ± 4 ms and 106 ± 4 ms | B’s reading and both bounds. The order is open while the intervals touch or overlap. | Bounds are taken as certain. |
+| `clocks`, `logical-clocks` | A’s send, offset 0 | Next event, process C offset −50 to 50 ms. A’s send [2,0,0] precedes B’s receive [2,2,0] and is concurrent with C’s [0,0,1]. The offset moves only calendar times. | Three fixed identities and a scripted causal history. |
+| `quorum`, `replication-and-sharding` | 3 replicas, write 2, read 2 | Replicas 3–7, write set and read set. The smallest overlap is the sum of the two sets minus the replicas, at least 0. | Worst-case placement of the two sets. |
+| `linearize`, `consistency-contracts` | Read from 27 to 35 ms returns the old value | Start and length of the read, old or new answer. | One write from 8 to 22 ms and one read. |
+| `replicas`, `partitions-and-pacelc` | Copies are being sent | C isolated or reachable, one-copy or two-copy read. During isolation C returns version 0 or gives no answer. Repair restores version 1. | One writer, fixed replicas, synchronous delivery stage and explicit repair. |
+| `voters`, `consensus` | 5 voters split 3 and 2 | Voters 3–7, voters cut off, voters stopped. At most one side can decide. | Reachability only. Stopped voters are taken from the larger side first. |
+| `election`, `raft-and-paxos` | Before the election | All reachable, old leader isolated, or A isolated and C down. A lone copy cannot commit. With B and C working, the new term gets two votes and commits with two copies. | Fixed three-voter Raft example, empty logs, durable protocol state. No election races, conflict repair or read protocol. |
+| `fencing`, `coordination-and-fencing` | A pauses 30 s, check on | Pause 0–45 s, token check. The late write is refused once the store has seen token 15. Without the check it replaces newer work. | Lease 20 s, B writes at 25 s, A writes 2 s after waking. |
+| `commit`, `atomic-commit` | Coordinator crashed after telling East | Crash point, West waits, gives up or refuses. Only a guess after a saved commit leaves the branches apart. | One transfer, fixed delays, restart at 105 ms with the log intact, abort without a saved decision. |
+| `saga`, `sagas-and-compensation` | Seat held, supplies about to fail | Failing step, first seat reply lost. Undo steps run newest first, and a repeated call changes nothing. | Undo steps succeed. |
+| `retries`, `deadlines-and-retries` | 3 attempts in 3 layers | Attempts 2–4, layers 2–3, every caller or only the last one. 27 calls, 64 with a fourth attempt, 3 or 4 with one owner. | Every attempt fails and nothing stops the retries. |
+| `failure`, `backpressure-and-capacity` | One worker down, 90 requests/s, second 1 | Worker availability, offered 0–150 requests/s, backpressure. The first second has 50 served, 30 queued and 10 rejected. With backpressure it has 50 served and 40 held back. | Six one-second windows, 50 requests/s per worker and 30 waiting slots. No response-time inference. |
+
+Reset restores the opening state of every lab. Playback can be stepped, and the picture shows the same state when it is stepped or played.
 
 The Sources page includes a runnable Node exercise. From the repository root, run:
 

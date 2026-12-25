@@ -1,0 +1,55 @@
+.lane-lab .lab-segmented button,
+.lane-lab .lab-chip-toggle,
+.lane-lab .lab-playback button {
+  min-block-size: 2.75rem;
+}
+
+.lane-lab .lab-playback button {
+  min-inline-size: 2.75rem;
+}
+
+/* Controls keep their own height and share a bottom line. A choice between named options gets its own row. */
+.lane-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.lane-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.lane-lab .lab-control-group-body > .lab-chip-toggle {
+  max-inline-size: 22rem;
+}
+
+.lane-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.lane-lab .lab-segmented {
+  justify-self: start;
+}
+
+.lane-lab .extra-legend {
+  padding-inline: 10px;
+}
+
+.lane-outcome {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lane-outcome > p {
+  margin: 0;
+}
+
+.lane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lane-actions .button {
+  min-block-size: 2.75rem;
+}
