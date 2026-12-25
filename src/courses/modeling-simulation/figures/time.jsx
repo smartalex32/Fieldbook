@@ -52,7 +52,7 @@ function RateFollowsLevel() {
 
 function Drawdown() {
   const settings = tankBenchmark;
-  return <FigurePlot x={48} y={34} w={336} h={168} xDomain={[0, 300]} yDomain={[0, 100]} xTicks={[0, 50, 100, 200, 300]} yTicks={[0, 50, 100]} xLabel="Elapsed time (s)" yLabel="Volume (m³)">{(px, py) => <>
+  return <FigurePlot x={48} y={34} w={336} h={168} xDomain={[0, 300]} yDomain={[0, 105]} xTicks={[0, 50, 100, 200, 300]} yTicks={[0, 50, 100]} xLabel="Elapsed time (s)" yLabel="Volume (m³)">{(px, py) => <>
     <Curve points={samples(time => tankVolume(time, settings), 0, 300)} px={px} py={py} tone={tone.water} width={3} /><Guide d={`M${px(0)} ${py(100)}L${px(100)} ${py(0)}`} color={tone.estimate} width={2} dash="6 4" />
     {[0, 100, 200, 300].map(time => <g key={time}><Dots points={[[px(time), py(tankVolume(time))]]} color={tone.water} />{time > 0 && <Mark x={time === 300 ? px(300) - 4 : px(time) + 8} y={py(tankVolume(time)) - 10} anchor={time === 300 ? 'end' : 'start'} color={tone.water}>{show(tankVolume(time), 1)}</Mark>}</g>)}
     <Mark x={px(118)} y={py(92)} anchor="start" color={tone.estimate}>dashed: starting rate held</Mark><Mark x={px(150)} y={py(62)} anchor="start">each 100 s: × 0.368</Mark></>}</FigurePlot>;

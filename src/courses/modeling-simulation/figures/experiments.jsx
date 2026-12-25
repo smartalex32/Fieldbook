@@ -68,7 +68,7 @@ const spacings = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
 const risk = (arrivalSpacing, longProbability) => compareIntake({ ...intakeExperiment, replications: 256, arrivalSpacing, longProbability });
 function SpacingSweep() {
   const points = spacings.map(spacing => [spacing, 100 * risk(spacing, 0.25).oneCount / 256]);
-  return <FigurePlot x={46} y={34} w={336} h={160} xDomain={[30, 90]} yDomain={[0, 100]} xTicks={[30, 45, 60, 75, 90]} yTicks={[0, 40, 100]} xLabel="Time between arrivals (s)" yLabel="Waves over the limit (%)">{(px, py) => <>
+  return <FigurePlot x={46} y={34} w={336} h={160} xDomain={[27, 90]} yDomain={[0, 105]} xTicks={[30, 45, 60, 75, 90]} yTicks={[0, 40, 100]} xLabel="Time between arrivals (s)" yLabel="Waves over the limit (%)">{(px, py) => <>
     <rect x={px(30)} y={py(100)} width={px(90) - px(30)} height={py(40) - py(100)} fill={tone.limit} fillOpacity=".07" /><Guide d={`M${px(30)} ${py(40)}H${px(90)}`} color={tone.limit} width={2} dash="7 4" /><Mark x={px(89)} y={py(40) - 8} anchor="end" color={tone.limit}>one bay fails above 40%</Mark>
     <Curve points={points} px={px} py={py} tone={tone.one} width={2.6} /><Dots points={points.map(([x, y]) => [px(x), py(y)])} color={tone.one} r={3} />
     {[60, 45].map(spacing => <g key={spacing}><circle cx={px(spacing)} cy={py(points[spacings.indexOf(spacing)][1])} r="8" fill="none" stroke={c.ink} strokeWidth="1.8" /></g>)}<Mark x={px(60) + 12} y={py(32.8) + 20} anchor="start">baseline</Mark><Mark x={px(45) + 11} y={py(56.3) - 9} anchor="start">stress</Mark></>}</FigurePlot>;

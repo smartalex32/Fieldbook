@@ -3,7 +3,7 @@ import { Arrow, Block, c, Curve, Dots, FigurePlot, Guide, Line, Mark, Note, samp
 import { exactTemperature, finiteDifference, referenceAlpha } from '../labs/heat-model.js';
 import { dash, Strip, tone } from './parts.jsx';
 
-const alongStrip = [[0, '0 m'], [0.5, '0.5 m'], [1, '1 m']];
+const alongStrip = [[0, '0'], [0.5, '0.5 m'], [1, '1 m']];
 const cooled = (time, modes) => x => exactTemperature(x, time, referenceAlpha, modes);
 
 function CoolingStrip() {

@@ -34,7 +34,7 @@ const waits = wave.one.trucks.map(({ wait }) => wait);
 const mean = waits.reduce((sum, value) => sum + value, 0) / waits.length;
 
 function LongestWait() {
-  return <FigurePlot x={46} y={36} w={340} h={128} xDomain={[0.4, 8.6]} yDomain={[0, 100]} xTicks={[1, 2, 3, 4, 5, 6, 7, 8]} yTicks={[0, 50, 100]} xLabel="Truck" yLabel="Wait (s)">{(px, py) => <>
+  return <FigurePlot x={46} y={36} w={340} h={128} xDomain={[0.4, 8.6]} yDomain={[0, 105]} xTicks={[1, 2, 3, 4, 5, 6, 7, 8]} yTicks={[0, 50, 100]} xLabel="Truck" yLabel="Wait (s)">{(px, py) => <>
     {waits.map((wait, k) => wait > 0 ? <Block key={k} x={px(k + 1) - 13} y={py(wait)} w={26} h={py(0) - py(wait)} color={wait > 60 ? tone.limit : tone.wait} /> : <Mark key={k} x={px(k + 1)} y={py(0) - 6} mono>0</Mark>)}
     <Guide d={`M${px(0.4)} ${py(60)}H${px(8.6)}`} color={tone.limit} width={2} dash="7 4" /><Mark x={px(0.5)} y={py(60) - 7} anchor="start" color={tone.limit}>limit 60 s</Mark>
     <Guide d={`M${px(0.4)} ${py(mean)}H${px(8.6)}`} color={c.ink} width={1.8} dash="2 4" /><Mark x={px(0.5)} y={py(mean) - 7} anchor="start">{`mean ${mean} s`}</Mark>
