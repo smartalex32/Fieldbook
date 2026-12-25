@@ -37,7 +37,7 @@ export function correct(terms, raw) {
 }
 
 /** Calibrate with ideal short and open and a load of finite return loss, then correct a device whose phase is swept. */
-export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatchDb, trackingDb = 0.3, loadReturnLossDb = Infinity, points = 73 }) {
+export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatchDb, trackingDb = 0.3, loadReturnLossDb = Infinity, points = 361 }) {
   const terms = errorTerms({ directivityDb, sourceMatchDb, trackingDb });
   const loadGamma = Number.isFinite(loadReturnLossDb) ? polar(dbToMagnitude(-loadReturnLossDb), 0.8) : C(0);
   const solved = solveOnePort({
@@ -55,6 +55,9 @@ export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatc
   const span = key => Math.max(...rows.map(row => row[key])) - Math.min(...rows.map(row => row[key]));
   return { rows, rawSpanDb: span('rawDb'), correctedSpanDb: span('correctedDb'), terms, solved };
 }
+
+/** A reading in dB, or a floor for one so large that near-perfect cancellation, not the instrument, sets it. */
+export const upTo = (value, limit) => value > limit ? `over ${limit} dB` : `${value.toFixed(2)} dB`;
 
 /** Chart limits that hold every low reading and at least 16 dB above the true value, in four equal steps of a round size. */
 export function calibrationAxis(rows, deviceReturnLossDb) {

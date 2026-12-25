@@ -274,7 +274,7 @@ test('one-port calibration separates fixed leakage, load errors and instrument s
   await directivity.fill('-40');
   await expect(range).toContainText('no upper limit');
   await lab.getByRole('combobox', { name: 'Calibration load' }).selectOption('40');
-  await expect(labMetric(lab, 'Highest corrected reading')).toHaveText('76.71 dB');
+  await expect(labMetric(lab, 'Highest corrected reading')).toHaveText('over 60 dB');
   await expect(lab.getByText('An arrow at the top marks a reading above the chart.', { exact: true })).toBeVisible();
 });
 

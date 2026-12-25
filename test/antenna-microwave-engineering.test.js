@@ -6,7 +6,7 @@ import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/antenna-microwave-engineering/course.js';
 import { apertureCut, aperturePatternAt, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency, stripWeight } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
-import { calibrationAxis, calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
+import { calibrationAxis, calibrationSweep, directivityBound, upTo } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
 import { abs } from '../src/courses/antenna-microwave-engineering/labs/complex.js';
 import { analyticReflection, fieldFrames, numericalPhaseVelocity, reflectionExperiment, ringing, ringingSpectrumDb } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
 import { runsInside, smithLabelSpots } from '../src/courses/antenna-microwave-engineering/labs/drawing-helpers.js';
@@ -183,7 +183,7 @@ test('fixed leakage has a finite return loss interval except at exact cancellati
   near(Math.min(...raw.rows.map(row => row.rawDb)), 17.33, 0.005);
   near(Math.max(...raw.rows.map(row => row.rawDb)), 22.97, 0.005);
   const clippedCase = calibrationSweep({ deviceReturnLossDb: 40, directivityDb: -40, sourceMatchDb: -20, loadReturnLossDb: 40 });
-  near(Math.max(...clippedCase.rows.map(row => row.correctedDb)), 76.71, 0.005);
+  assert.ok(Math.max(...clippedCase.rows.map(row => row.correctedDb)) > 60);
 });
 
 test('the calibration chart holds every low reading and breaks curves that rise above it', () => {
@@ -509,4 +509,17 @@ test('guide, resonator, echo, noise and simulation views balance', () => {
   const { frames, probeCell } = fieldFrames(run);
   const record = reflectionExperiment(run);
   for (const frame of [57, 142]) near(frames[frame][probeCell], record.incident[2 * frame] + record.reflected[2 * frame], 1e-6);
+});
+
+test('the printed calibration swing does not depend on how finely the phase is sampled', () => {
+  for (const deviceReturnLossDb of [10, 20, 30, 40]) for (const directivityDb of [-45, -40, -30, -20, -15]) for (const sourceMatchDb of [-40, -20, -10]) for (const loadReturnLossDb of [30, 40, 50, Infinity]) {
+    const inputs = { deviceReturnLossDb, directivityDb, sourceMatchDb, loadReturnLossDb };
+    const [shown, fine] = [calibrationSweep(inputs), calibrationSweep({ ...inputs, points: 7201 })];
+    for (const key of ['rawSpanDb', 'correctedSpanDb']) {
+      const [a, b] = [shown[key], fine[key]];
+      assert.ok(Math.abs(a - b) < 0.02 || upTo(a, 20) === upTo(b, 20), `${JSON.stringify(inputs)} ${key}: ${a} and ${b}`);
+    }
+  }
+  assert.equal(upTo(1.744, 20), '1.74 dB');
+  assert.equal(upTo(42.73, 20), 'over 20 dB');
 });

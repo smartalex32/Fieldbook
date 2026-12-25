@@ -59,7 +59,7 @@ function SquareTheField() {
 
 function SineField() {
   const [x, y, r] = [200, 122, 98];
-  return <><PolarCurve x={x} y={y} r={r} value={a => dipoleField(rad(a), 0.02) / dipoleField(Math.PI / 2, 0.02)} /><path d={`M${x} ${y - 13}V${y + 13}`} stroke={tone.current} strokeWidth="7" strokeLinecap="round" /><Guide d={`M${x} 18V226`} /><Arrow x1={x} y1={y} x2={x + r} y2={y} color={tone.total} /><Arrow x1={x} y1={y} x2={x + r * 0.5} y2={y - r * 0.5} color={tone.total} /><Mark x={x + 8} y={22} anchor="start">nothing along the wire</Mark><Mark x={x + r + 8} y={y + 5} anchor="start">1 at 90°</Mark><Mark x={x + r * 0.5 + 16} y={y - r * 0.5 - 6} anchor="start">0.71 at 45°</Mark><Mark x={16} y={y + 5} anchor="start">same all round</Mark></>;
+  return <><PolarCurve x={x} y={y} r={r} value={a => dipoleField(rad(a), 0.02) / dipoleField(Math.PI / 2, 0.02)} /><path d={`M${x} ${y - 13}V${y + 13}`} stroke={tone.current} strokeWidth="7" strokeLinecap="round" /><Guide d={`M${x} 18V226`} /><Arrow x1={x} y1={y} x2={x + r} y2={y} color={tone.total} /><Arrow x1={x} y1={y} x2={x + r * 0.5} y2={y - r * 0.5} color={tone.total} /><Mark x={x + 8} y={22} anchor="start">nothing along the wire</Mark><Mark x={x + r + 8} y={y + 5} anchor="start">1 at 90°</Mark><Mark x={x + r * 0.5 + 16} y={y - r * 0.5 - 6} anchor="start">0.71 at 45°</Mark><Mark x={x - r - 6} y={y + 5} anchor="end">same all round</Mark></>;
 }
 
 function ResistanceBySize() {
@@ -95,7 +95,7 @@ function TwoCuts() {
 
 const eight = angle => arrayFactor({ alpha: rad(angle), count: 8, spacing: 0.5 });
 function LobeNames() {
-  return <FigurePlot x={48} y={36} w={334} h={150} xDomain={[-90, 90]} yDomain={[-30, 0]} xTicks={[[-90, '−90°'], [-45, '−45°'], [0, '0°'], [45, '45°'], [90, '90°']]} yTicks={[-30, -20, -10, [-3, '−3'], 0]} xLabel="Angle from broadside" yLabel="Level below the peak (dB)">{(px, py) => <><Curve points={samples(a => Math.max(-30, decibels(eight(a))), -90, 90, 720)} px={px} py={py} tone={tone.sent} width={2.6} /><Guide d={`M${px(-90)} ${py(-3)}H${px(90)}`} color={tone.limit} /><Arrow x1={px(20)} y1={py(-6.5)} x2={px(8)} y2={py(-3.6)} color={tone.limit} /><Mark x={px(22)} y={py(-6.8)} anchor="start" color={tone.limit}>half power: 12.8° wide</Mark><Mark x={px(-9)} y={py(-7)} anchor="end">main lobe</Mark><Mark x={px(58)} y={py(-12.2)}>sidelobe</Mark><Dot x={px(14.48)} y={py(-29.2)} color={tone.fault} /><Mark x={px(-14.5)} y={py(-26)} anchor="end" color={tone.fault}>null</Mark><Dot x={px(-14.48)} y={py(-29.2)} color={tone.fault} /></>}</FigurePlot>;
+  return <FigurePlot x={48} y={36} w={334} h={150} xDomain={[-90, 90]} yDomain={[-30, 0]} xTicks={[[-90, '−90°'], [-45, '−45°'], [0, '0°'], [45, '45°'], [90, '90°']]} yTicks={[-30, -20, -10, [-3, '−3'], 0]} xLabel="Angle from broadside" yLabel="Level below the peak (dB)">{(px, py) => <><Curve points={samples(a => Math.max(-30, decibels(eight(a))), -90, 90, 720)} px={px} py={py} tone={tone.sent} width={2.6} /><Guide d={`M${px(-90)} ${py(-3)}H${px(90)}`} color={tone.limit} /><Arrow x1={px(20)} y1={py(-6.5)} x2={px(8)} y2={py(-3.6)} color={tone.limit} /><Mark x={px(22)} y={py(-6.8)} anchor="start" color={tone.limit}>half power: 12.8° wide</Mark><Mark x={px(-11)} y={py(-7)} anchor="end">main lobe</Mark><Mark x={px(58)} y={py(-12.2)}>sidelobe</Mark><Dot x={px(14.48)} y={py(-29.2)} color={tone.fault} /><Mark x={px(-14.5)} y={py(-26)} anchor="end" color={tone.fault}>null</Mark><Dot x={px(-14.48)} y={py(-29.2)} color={tone.fault} /></>}</FigurePlot>;
 }
 
 function BeamPatch() {
@@ -162,7 +162,7 @@ function StandingCurrent() {
 }
 
 function SharpOrBroad() {
-  return <FigurePlot x={52} y={34} w={330} h={132} xDomain={[0.9, 1.1]} yDomain={[-4, 4]} xTicks={[0.9, 0.95, 1, 1.05, 1.1]} yTicks={[-4, 0, 4]} xLabel="Frequency / resonance" yLabel="Reactance / resistance">{(px, py) => <><rect x={px(0.9)} y={py(0.7)} width={px(1.1) - px(0.9)} height={py(-0.7) - py(0.7)} fill={tone.limit} fillOpacity=".16" /><Curve points={samples(f => 15 * (f - 1 / f), 0.9, 1.1)} px={px} py={py} tone={tone.sent} width={2.8} /><Curve points={samples(f => 60 * (f - 1 / f), 0.9676, 1.0333)} px={px} py={py} tone={tone.fault} width={2.8} dash="7 4" /><Mark x={px(1.094)} y={py(1.1)} anchor="end" color={tone.sent}>Q = 15</Mark><Mark x={px(1.03)} y={py(3)} anchor="end" color={tone.fault}>Q = 60</Mark><Mark x={px(0.905)} y={py(-0.2)} anchor="start">easy to match</Mark></>}</FigurePlot>;
+  return <FigurePlot x={52} y={34} w={330} h={132} xDomain={[0.9, 1.1]} yDomain={[-4, 4]} xTicks={[0.9, 0.95, 1, 1.05, 1.1]} yTicks={[-4, 0, 4]} xLabel="Frequency / resonance" yLabel="Reactance / resistance">{(px, py) => <><rect x={px(0.9)} y={py(0.7)} width={px(1.1) - px(0.9)} height={py(-0.7) - py(0.7)} fill={tone.limit} fillOpacity=".16" /><Curve points={samples(f => 15 * (f - 1 / f), 0.9, 1.1)} px={px} py={py} tone={tone.sent} width={2.8} /><Curve points={samples(f => 60 * (f - 1 / f), 0.9676, 1.0333)} px={px} py={py} tone={tone.fault} width={2.8} dash="7 4" /><Mark x={px(1.094)} y={py(1.1)} anchor="end" color={tone.sent}>Q = 15</Mark><Mark x={px(1.021)} y={py(3)} anchor="end" color={tone.fault}>Q = 60</Mark><Mark x={px(0.905)} y={py(-0.2)} anchor="start">easy to match</Mark></>}</FigurePlot>;
 }
 
 const half = a => dipoleField(rad(a), 0.5);
