@@ -1,55 +1,43 @@
 import React, { useState } from 'react';
-import { analyzeTrace, traceNodes } from './models.js';
-import './requirements-labs.css';
+import { c, Cell, ChipToggle, ControlGroup, Cross, Drawing, Key, Legend, PlotStage, plural, ProjectLab, Select, tone } from './parts.jsx';
+import { analyzeTrace, traceEdges, traceNodes } from './models.js';
 
-function PathList({ path, direction }) {
-  if (!path.length) return <p>No reachable records.</p>;
-
-  return <ul>{path.map(({ id, via, kind }) => (
-    <li key={id}><strong>{id}</strong> · {traceNodes[id].title} ({direction === 'upstream' ? id : via} {kind} {direction === 'upstream' ? via : id})</li>
-  ))}</ul>;
-}
+// Share of the width and row of each record, from needs at the top to checks at the bottom.
+const places = {
+  'OS-NEED-01': [0.42, 0], 'N-02': [0.905, 0], 'V-01': [0.095, 1], 'SYS-01': [0.42, 1], 'SYS-02': [0.885, 1],
+  'SW-01': [0.2, 2], 'SW-02': [0.42, 2], 'SW-03': [0.645, 2], 'IF-01': [0.095, 3], 'D-01': [0.335, 3], 'D-02': [0.535, 3],
+  'T-04': [0.085, 4], 'T-01': [0.25, 4], 'T-02': [0.415, 4], 'T-06': [0.58, 4], 'T-03': [0.745, 4], 'T-05': [0.91, 4],
+};
+const same = (a, b) => a.from === b.from && a.to === b.to;
 
 export default function TraceLab({ initialNode = 'SYS-01' }) {
   const [selected, setSelected] = useState(initialNode);
   const [sourceLinked, setSourceLinked] = useState(true);
   const [checkLinked, setCheckLinked] = useState(true);
   const { edges, upstream, downstream, orphans, missingChecks } = analyzeTrace(selected, { sourceLinked, checkLinked });
-
-  return (
-    <div className="requirements-lab">
-      <label className="field">
-        Record to trace
-        <select value={selected} onChange={event => setSelected(event.target.value)}>
-          {Object.entries(traceNodes).map(([id, { kind }]) => <option key={id} value={id}>{id} · {kind}</option>)}
-        </select>
-      </label>
-      <p>{traceNodes[selected].title}</p>
-      <label className="link-control">
-        <input type="checkbox" checked={sourceLinked} onChange={event => setSourceLinked(event.target.checked)} />
-        Keep operator need linked to SYS-01
-      </label>
-      <label className="link-control">
-        <input type="checkbox" checked={checkLinked} onChange={event => setCheckLinked(event.target.checked)} />
-        Keep T-01 linked to SW-01
-      </label>
-      <div aria-live="polite">
-        <p><strong>Requirements without approved rationale</strong> · {orphans.join(', ') || 'None'}</p>
-        <p><strong>Requirements without a planned check</strong> · {missingChecks.join(', ') || 'None'}</p>
-      </div>
-      <section>
-        <h4>Upstream of {selected}</h4>
-        <PathList path={upstream} direction="upstream" />
-      </section>
-      <section>
-        <h4>Downstream of {selected}</h4>
-        <PathList path={downstream} direction="downstream" />
-      </section>
-      <details>
-        <summary>Inspect all current links</summary>
-        <ul>{edges.map(({ from, to, kind }) => <li key={from + '/' + to}>{from} {kind} {to}</li>)}</ul>
-      </details>
-      <p className="lab-caption">Each list shows the first path found to a record. The graph checks local links, without versions or verdicts. Review other dependencies and the intended-use task when a change could affect them.</p>
-    </div>
-  );
+  const [above, below] = [upstream, downstream].map(path => path.map(({ id }) => id));
+  const names = list => list.join(', ') || 'None';
+  // An ID never breaks at its hyphen.
+  const ids = list => list.length ? list.map((id, index) => <React.Fragment key={id}>{index > 0 && ', '}<span className="project-id">{id}</span></React.Fragment>) : 'None';
+  return <ProjectLab
+    result={`${selected}: ${traceNodes[selected].title.toLowerCase()}. ${above.length ? `It rests on ${plural(above.length, 'record')}` : 'It has nothing above it'}, and ${below.length ? `${plural(below.length, 'record')} may need review if it changes` : 'no record depends on it'}.`}
+    items={[['Requirements without approved rationale', ids(orphans)], ['Requirements without a planned check', ids(missingChecks)], ['Reasons above it', ids(above)], ['Work below it', ids(below)]]}
+    caption="Links run downwards from needs, through requirements and design, to checks. A link shows that somebody recorded a relationship. It does not show that a check has passed. The project is an invented example.">
+    <PlotStage formula="Records and the links between them" status={orphans.length || missingChecks.length ? 'gap found' : undefined} tone="danger">
+      <Drawing height={322} maxWidth={680} label={`${selected} is selected. Above it: ${names(above)}. Below it: ${names(below)}.${orphans.length ? ` No approved reason: ${names(orphans)}.` : ''}${missingChecks.length ? ` No planned check: ${names(missingChecks)}.` : ''}`}>{width => {
+        const at = id => [places[id][0] * width, 24 + places[id][1] * 66];
+        const w = Math.min(66, width * 0.148);
+        const lit = edge => [selected, ...above].includes(edge.to) && above.includes(edge.from) ? tone.need : [selected, ...below].includes(edge.from) && below.includes(edge.to) ? tone.limit : c.muted;
+        return <>{traceEdges.map(edge => { const [x1, y1] = at(edge.from); const [x2, y2] = at(edge.to); const kept = edges.some(other => same(other, edge)); const color = kept ? lit(edge) : tone.fault; return <g key={edge.from + edge.to}><path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={color} strokeWidth={color === c.muted ? 1.3 : 2.8} strokeOpacity={color === c.muted ? 0.6 : 1} strokeDasharray={kept ? undefined : '5 5'} />{!kept && <Cross x={x1 + (x2 - x1) * 0.42} y={y1 + (y2 - y1) * 0.42} size={7} />}</g>; })}
+          {Object.keys(traceNodes).map(id => { const [x, y] = at(id); const gap = orphans.includes(id) || missingChecks.includes(id); const color = id === selected ? tone.change : gap ? tone.fault : above.includes(id) ? tone.need : below.includes(id) ? tone.limit : tone.frame; const wide = id === 'OS-NEED-01' ? 88 : id.length > 5 ? Math.max(w, 56) : id.length > 4 ? Math.max(w, 48) : w; return <Cell key={id} x={x - wide / 2} y={y - 15} w={wide} h={30} mono strong={color !== tone.frame} dash={color === tone.frame ? '3 3' : undefined} color={color}>{id}</Cell>; })}</>;
+      }}</Drawing>
+      <Key><Legend items={[['selected', tone.change, 'area'], ['reasons above', tone.need, 'area'], ['work below', tone.limit, 'area'], ...(orphans.length || missingChecks.length ? [['has a gap', tone.fault, 'area']] : [])]} /></Key>
+    </PlotStage>
+    <ControlGroup title="Follow and break links">
+      <Select name="Record to trace" value={selected} onChange={setSelected} options={Object.entries(traceNodes).map(([id, { kind }]) => [id, `${id}, ${kind.toLowerCase()}`])} />
+      <ChipToggle label="Keep operator need linked to SYS-01" checked={sourceLinked} onChange={setSourceLinked} />
+      <ChipToggle label="Keep T-01 linked to SW-01" checked={checkLinked} onChange={setCheckLinked} />
+    </ControlGroup>
+    <details className="project-details"><summary>What each record says</summary><ul>{Object.entries(traceNodes).map(([id, { title }]) => <li key={id}><strong>{id}</strong> {title}</li>)}</ul></details>
+  </ProjectLab>;
 }

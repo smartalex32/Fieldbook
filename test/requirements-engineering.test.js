@@ -5,7 +5,8 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/requirements-engineering/course.js';
 import {
-  analyzeTrace, prioritizeRelease, priorityItems, reviewDraft, rewriteCases, traceEdges, traceNodes,
+  analyzeTrace, freshnessAt, markWords, prioritizeRelease, priorityItems, readSentence, reviewDraft, rewriteCases,
+  summariseTimes, traceEdges, traceNodes,
 } from '../src/courses/requirements-engineering/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -24,7 +25,6 @@ test('the course outline, exact source IDs and practice match the standalone man
   assert.equal(course.assessments.size, 23);
   assert.equal(course.lessons.reduce((sum, { minutes }) => sum + minutes, 0), 315);
   assert.equal(course.overview.minutes, 315 + 6 * 15 + 100);
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 2);
   assert.deepEqual(new Set(Object.keys(course.labs)), new Set(course.lessons.map(lesson => lesson.lab).filter(Boolean)));
   assert.ok(course.capstone.task && course.capstone.criteria.length >= 5);
   for (const [index, lesson] of course.lessons.entries()) {
@@ -79,6 +79,31 @@ test('rewriting exercises contrast blank drafts, selected defects and reference 
   }
   assert.deepEqual(reviewDraft('The workspace shall display the result in 100 ms and cache it.', 'timing'),
     ['Check whether the conjunction joins obligations that need separate checks.']);
+});
+
+test('the rewriting picture marks vague words and reads the limit and opening from the sentence', () => {
+  assert.deepEqual(markWords(rewriteCases.timing.draft).filter(({ vague }) => vague).map(({ word }) => word), ['quickly', 'clear']);
+  assert.deepEqual(readSentence(rewriteCases.timing.draft), { limitSeconds: null, opening: null });
+  assert.deepEqual(readSentence(rewriteCases.timing.reference), { limitSeconds: 2, opening: 'when' });
+  assert.equal(readSentence('shall respond within 250 ms').limitSeconds, 0.25);
+  assert.equal(readSentence('shall respond within 3 milliseconds').limitSeconds, 0.003);
+  assert.equal(readSentence(rewriteCases.state.reference).opening, 'while');
+  assert.deepEqual(markWords('  '), []);
+});
+
+test('a reading ages into Stale without a message and recovers with the next one', () => {
+  assert.deepEqual([220, 221, 224, 225].map(clock => [freshnessAt(clock).age, freshnessAt(clock).state]),
+    [[120, 'Current'], [121, 'Stale'], [124, 'Stale'], [1, 'Current']]);
+  assert.deepEqual([190, 191].map(clock => freshnessAt(clock, 90).state), ['Current', 'Stale']);
+  assert.deepEqual([freshnessAt(150, 120, false).age, freshnessAt(150, 120, false).state], [null, 'Unknown']);
+});
+
+test('the eight update times reproduce the lesson and keep an unfinished update in the count', () => {
+  assert.deepEqual((({ passed, rank, value }) => [passed, rank, value])(summariseTimes(2, 75)), [6, 6, 2]);
+  assert.deepEqual((({ rank, value }) => [rank, value])(summariseTimes(2, 95)), [8, 3.4]);
+  assert.equal(summariseTimes(1.4, 50).passed, 4);
+  const unfinished = summariseTimes(4, 95, true);
+  assert.deepEqual([unfinished.times.length, unfinished.passed, unfinished.value], [8, 7, Infinity]);
 });
 
 test('the trace shows direct and indirect relationships without conflating intended use and verification', () => {

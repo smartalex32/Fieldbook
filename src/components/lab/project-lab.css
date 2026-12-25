@@ -34,3 +34,37 @@
   gap: 0.6rem;
   padding: 0 10px 10px;
 }
+
+.project-prompts,
+.project-details ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.project-lab .lab-control-group-body > .project-text {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.35rem;
+}
+
+.project-text textarea {
+  inline-size: 100%;
+  min-block-size: 6.5rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--plot);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.project-details summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.project-id {
+  white-space: nowrap;
+}

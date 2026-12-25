@@ -40,6 +40,43 @@ export function reviewDraft(text, caseId) {
   return prompts;
 }
 
+const vagueWord = /\b(quick(?:ly)?|fast|nicely|clear|old|adequate(?:ly)?|appropriate(?:ly)?)\b/i;
+const timeBound = /\b(\d+(?:\.\d+)?)\s*(milliseconds?|seconds?|ms|s)\b/i;
+
+/** Draft split into words, each marked when it is on the short list of vague words. */
+export function markWords(text) {
+  return text.trim().split(/\s+/).filter(Boolean).map(word => ({ word, vague: vagueWord.test(word) }));
+}
+
+/** What a reader can find in the sentence: a stated limit in seconds, and the word that opens it. */
+export function readSentence(text) {
+  const bound = timeBound.exec(text);
+  const opening = /^\s*(when|while)\b/i.exec(text);
+  return {
+    limitSeconds: bound ? Number(bound[1]) / (/^m/i.test(bound[2]) ? 1000 : 1) : null,
+    opening: opening ? opening[1].toLowerCase() : null,
+  };
+}
+
+/** Readings of the ageing exercise: when each was taken and when it arrived, in seconds. */
+export const stationReadings = [{ taken: 100, arrives: 100, value: 4.2 }, { taken: 224, arrives: 225, value: 5.1 }];
+
+/** The reading on screen at a clock time, its age and its label. */
+export function freshnessAt(clock, cutoff = 120, usableTime = true) {
+  const reading = stationReadings.filter(({ arrives }) => arrives <= clock).at(-1);
+  const age = usableTime ? clock - reading.taken : null;
+  return { reading, age, state: age === null || age < 0 ? 'Unknown' : age <= cutoff ? 'Current' : 'Stale' };
+}
+
+export const updateTimes = [0.8, 1.0, 1.2, 1.4, 1.7, 2.0, 2.3, 3.4];
+
+/** Pass count at an inclusive limit and the nearest-rank percentile. An unfinished update counts as Infinity. */
+export function summariseTimes(limit, percentile, unfinished = false) {
+  const times = unfinished ? [...updateTimes.slice(0, -1), Infinity] : updateTimes;
+  const rank = Math.max(1, Math.ceil(percentile * times.length / 100 - 1e-9));
+  return { times, passed: times.filter(time => time <= limit).length, rank, value: times[rank - 1] };
+}
+
 export const traceNodes = {
   'OS-NEED-01': { kind: 'Need', title: 'Determine whether the observation is current' },
   'N-02': { kind: 'Need', title: 'Retain historical observations for analysis' },
