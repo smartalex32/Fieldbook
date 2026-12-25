@@ -30,7 +30,7 @@ function KnownAnswer() {
   return <>
     <FigurePlot x={52} y={34} w={150} h={90} xDomain={[0, 6]} yDomain={[0, 1600]} xTicks={[0, 6]} yTicks={[0, 1200]} xLabel="hours" yLabel="depth, mm">{(px, py) => <Curve points={[[0, 1200], [6, 1200]]} px={px} py={py} tone={tone.spec} width={3.4} />}</FigurePlot>
     <Arrow x1={212} y1={78} x2={236} y2={78} /><Cell x={240} y={58} w={152} h={40} tone={tone.product} strong>average depth</Cell><Arrow x1={316} y1={100} x2={316} y2={120} /><Cell x={266} y={124} w={100} h={34} tone={tone.pass}>1200 mm</Cell>
-    <Lines x={8} y={192} anchor="start" weight={500} lines={['The water never moves, so the average must be', '1200 mm at any step size. No other program is needed.']} />
+    <Lines x={8} y={192} anchor="start" weight={500} lines={['The water never moves, so the average must be', '1200 mm at any step size. No second program needed.']} />
   </>;
 }
 
