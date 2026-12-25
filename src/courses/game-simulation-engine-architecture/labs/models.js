@@ -84,7 +84,8 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
   if (now < arrival) {
     return { target, before, after, correction: 'pending', replayTicks: null, position: now,
       authorityPosition: authoritative.at(-1).position, correctionDistance: null,
-      effectCount: 0, duplicateEffects: 0, cancelledMoves: 0, converged: null };
+      effectCount: 0, duplicateEffects: 0, cancelledMoves: 0, converged: null,
+      traces: { authoritative, shown: motionTrace(initial, now, null), corrected: [] } };
   }
 
   const speculative = motionTrace(initial, arrival, null);
@@ -106,24 +107,37 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
     position: present.position, authorityPosition: confirmed.position,
     correctionDistance: speculative.at(-1).position - corrected.position, effectCount, cancelledMoves,
     duplicateEffects: deliveries.length - effectCount,
-    converged: present.position === confirmed.position && present.moving === confirmed.moving };
+    converged: present.position === confirmed.position && present.moving === confirmed.moving,
+    traces: { authoritative, shown: speculative, corrected: motionTrace(canRestore ? checkpoint : corrected, now, canRestore ? 3 : null) } };
 }
 
 export function frameCost(cpu, gpu) {
   return { serial: cpu + gpu, idealPeriod: Math.max(cpu, gpu) };
 }
 
-const pairs = count => count < 2 ? 0 : count * (count - 1) / 2;
+/** Pictures that pass through two stages in turn. A stage works on one picture at a time. Returns the spans of both stages in ms. */
+export function pipeline(stages) {
+  let free = 0;
+  let done = 0;
+  return stages.map(({ cpu, gpu }) => {
+    const first = [free, free + cpu];
+    const start = Math.max(first[1], done);
+    done = start + gpu;
+    free = start;
+    return { cpu: first, gpu: [start, done] };
+  });
+}
+
+export const frameBudget = 1000 / 60;
 
 // Predicted CPU/GPU work, in ms. With ideal overlap, steady throughput follows the slower stage.
-export function budgetEstimate(cpuLoad, gpuLoad, chunks) {
+export function budgetEstimate(cpuLoad, gpuLoad) {
   const samples = [0, 0.8, 0.3, 0.2, 1.2, 0.5, 2.4, 0.9].map((jitter, index) => {
     const cpu = 3 + 0.12 * cpuLoad + jitter;
     const gpu = 2 + 0.14 * gpuLoad + (index % 3) * 0.4;
     return { cpu, gpu, frame: frameCost(cpu, gpu).idealPeriod };
   });
   const peak = samples.reduce((slowest, sample) => sample.frame > slowest.frame ? sample : slowest);
-  const misses = samples.filter(sample => sample.frame > 1000 / 60).length;
-  const balancedPairs = 8 * pairs(Math.floor(cpuLoad / 8)) + (cpuLoad % 8) * Math.floor(cpuLoad / 8);
-  return { samples, peak, misses, allPairs: pairs(cpuLoad), balancedPairs, memory: 16 + 6 * chunks };
+  return { samples, peak, misses: samples.filter(sample => sample.frame > frameBudget).length,
+    mean: samples.reduce((sum, sample) => sum + sample.frame, 0) / samples.length };
 }
