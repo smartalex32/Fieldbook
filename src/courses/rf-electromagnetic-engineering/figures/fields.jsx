@@ -49,7 +49,7 @@ function FieldMapArrows() {
 
 function SidewaysForce() {
   return <>{[[104, 'charge at rest'], [298, 'charge moving right']].map(([x, title], k) => <g key={title}><Mark x={x} y={20}>{title}</Mark>
-    {[-66, -22, 22, 66].flatMap(dx => [52, 92, 132].map(y => <OutOfPage key={dx + '-' + y} x={x + dx} y={y} r={5.5} />))}<Charge x={x} y={72} />
+    {[-66, -22, 22, 66].flatMap(dx => [52, 92, 132].map(y => !(k && dx > 0 && y === 92) && <OutOfPage key={dx + '-' + y} x={x + dx} y={y} r={5.5} />))}<Charge x={x} y={72} />
     {k ? <><Arrow x1={x + 12} y1={72} x2={x + 76} y2={72} color={c.ink} width={2.8} /><Mark x={x + 50} y={90}>motion</Mark><Arrow x1={x} y1={84} x2={x} y2={146} color={tone.total} width={3.2} /><Mark x={x + 10} y={118} anchor="start" color={tone.total}>force</Mark></> : <Mark x={x} y={114}>no force</Mark>}</g>)}
     <OutOfPage x={74} y={172} r={6} /><Note x={88} y={177} anchor="start">magnetic field pointing out of the page at you</Note></>;
 }
@@ -80,7 +80,7 @@ function MovingCharge() {
   return <>{[[72, 'at rest', null, 'no force'], [200, 'along the field', [1, 0], 'no force'], [328, 'across the field', [0, -1], 'force into']].map(([x, name, v, result]) => <g key={name}><Mark x={x} y={20}>{name}</Mark>
     {[56, 116].map(y => <Arrow key={y} x1={x - 50} y1={y} x2={x + 50} y2={y} color={tone.current} width={2} />)}<Charge x={x} y={86} r={10} />
     {v && <Arrow x1={x + 12 * v[0]} y1={86 + 12 * v[1]} x2={x + 48 * v[0]} y2={86 + 48 * v[1]} color={c.ink} width={3} />}{v?.[1] && <OutOfPage x={x + 32} y={86} into color={tone.total} r={9} />}<Mark x={x} y={148} color={tone.total}>{result}</Mark></g>)}
-    <Mark x={328} y={166} color={tone.total}>the page</Mark><Note x={122} y={176}>blue arrows show the magnetic field B,</Note><Note x={122} y={193}>and dark arrows show the motion</Note></>;
+    <Mark x={328} y={166} color={tone.total}>the page</Mark><Note x={122} y={176}>long level arrows: magnetic field B</Note><Note x={122} y={193}>arrow from the charge: its motion</Note></>;
 }
 
 function MaterialResponse() {
