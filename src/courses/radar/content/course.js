@@ -849,21 +849,32 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Antenna gain, aperture & sidelobe patterns',
     summary: 'See how the size of an antenna affects its beam. Understand why reducing its response to the sides can widen its main beam.',
     lab: 'array',
+    intuition: 'A wide paddle pushes the water in one clear direction, while a stick makes ripples all round. A wide antenna also aims better than a small one.',
+    figureAfter: 'Beamwidth scale versus angle-estimation precision',
+    conceptFigures: {
+      'Directivity, efficiency, and effective aperture': 'gain-and-area',
+      'How echoes enter from beside the beam': 'ship-in-a-side-lobe',
+    },
+    labPrompt: 'Move Direction you test from 0° to 7° and watch the row of strokes curl up until the waves cancel. Then change Number of elements to 32. Last, choose Weaker at the ends and compare the side lobes and the beam width.',
     concepts: [
       {
         title: 'Directivity, efficiency, and effective aperture',
-        text: 'Directivity \\(D_{\\mathrm{dir}}\\) measures how sharply an antenna concentrates radiated power relative to an isotropic sphere; realized gain \\(G = \\eta D_{\\mathrm{dir}}\\) (\\(0 < \\eta \\le 1\\), quoted in dBi) accounts for ohmic and feed losses. Receive capture area and linear gain obey the fundamental wavelength identity \\(A_{e} = \\frac{G \\lambda ^{2}}{4 \\pi}\\).' +
-          "\n\nDirectivity measures how strongly an antenna concentrates its radiation compared with an isotropic radiator. Gain includes losses, so an inefficient antenna can still have a narrow pattern but deliver less usable power. Effective receiving area is the flux-to-power conversion for aligned polarization at the specified direction.",
+        text: 'Directivity, \\(D_{\\mathrm{dir}}\\), says how strongly an antenna concentrates its power, compared with an ideal source that sends equally in every direction. That ideal source is called isotropic.' +
+          '\n\nReal antennas lose some power as heat and at the feed. Gain includes these losses: \\(G = \\eta D_{\\mathrm{dir}}\\), where the efficiency \\(\\eta\\) lies between 0 and 1. Gain is often quoted in dBi, which means decibels compared with the isotropic source. A lossy antenna can have a narrow beam and still deliver little power.' +
+          '\n\nOn receive, the antenna acts like a net with a certain area. This effective area is \\(A_{e} = \\frac{G \\lambda ^{2}}{4 \\pi}\\). It applies to a wave that arrives from the stated direction with matching polarization.',
       },
       {
         title: 'Beamwidth scale versus angle-estimation precision',
-        text: 'An aperture of width D produces a half-power (−3 dB) mainlobe angular width on the order of \\(\\theta_{\\mathrm{3dB}} \\approx \\frac{k \\lambda}{D}\\) radians (with \\(k \\approx 0.89\\)–1.22 depending on shape and illumination taper), spanning a cross-range spot width \\(R\\theta_{\\mathrm{3\\,dB}}\\) at distance R. While \\(\\theta_{\\mathrm{3\\,dB}}\\) governs two-target angular resolution, a calibrated high-SNR estimator can pinpoint a single isolated reflector to a small fraction of a beamwidth.' +
-          "\n\nThe beamwidth is a property of the response to angle. A sufficiently strong single return can be centered much more precisely than that width, just as the center of a broad image spot can be fitted. Two overlapping sources, channel mismatch, or a biased pointing reference change the problem and can dominate the achieved accuracy.",
+        text: 'The width of a beam is usually measured between the two directions where the power has fallen to a half, which is −3 dB. For an antenna of width \\(D\\) it is about \\(\\theta_{\\mathrm{3dB}} \\approx \\frac{k \\lambda}{D}\\) radians. The factor \\(k\\) is near 1. It depends on the shape of the antenna and on how evenly it is fed.' +
+          '\n\nAt a distance \\(R\\), the beam covers a width of about \\(R\\theta_{\\mathrm{3dB}}\\). Two reflectors at the same range must be about this far apart to appear as two.' +
+          '\n\nOne strong reflector on its own can be placed much more precisely than the beam width. In the same way, you can find the middle of a blurred spot of light. Two overlapping echoes, or an antenna that points a little wrong, spoil this precision.',
       },
       {
         title: 'How echoes enter from beside the beam',
-        text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an off-axis vessel whose boresight-equivalent echo is 35 dB stronger than a buoy can overpower it if the combined transmit and receive pattern imposes only 25 dB of sidelobe attenuation (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.' +
-          "\n\nTapering means feeding or illuminating the aperture edges less strongly. This reduces the sharp discontinuity at the edge, and typically lowers angular sidelobes at the price of a wider main beam and some peak gain. Compare the loaded pattern with representative nearby strong returns rather than reading sidelobe level alone.",
+        text: 'Outside the main beam the response is weak but not zero. The small extra lobes are called side lobes, and a strong reflector there can still be received. The display then shows it at the bearing of the main beam, which is wrong.' +
+          '\n\nSuppose a vessel beside the beam would give an echo 35 dB stronger than a buoy if both were in the beam. If the side lobe weakens it by only 25 dB, counting the way out and the way back, it still beats the buoy by 10 dB.' +
+          '\n\nThe pattern of an array has two parts, \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\). The array factor \\(\\mathrm{AF}\\) comes from adding the elements at the angle \\(\\theta\\). The element factor \\(\\mathrm{EF}\\) is the pattern of a single element. Covers, supports and nearby elements change it further.' +
+          '\n\nSide lobes can be lowered by feeding the edges of the antenna less strongly than the middle. This is called tapering. The price is a wider main beam and a little less gain.',
       },
     ],
     questions: [
@@ -899,27 +910,39 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Phased-array steering & scan schedules',
     summary: 'See how a row of antennas can change its look direction without turning. Compare time spent on each direction with time to revisit a whole scan.',
     lab: 'array',
-    labPrompt: 'Steer the array away from broadside. Increase element spacing above half a wavelength and look for an additional strong lobe in the pattern.',
+    labPrompt: 'The row is steered to 30° with elements half a wavelength apart. Raise Element spacing to 0.85 λ and find the extra main beam. Then set Direction you test to −43° and see why the waves line up there.',
+    intuition: 'Drop ten pebbles in a row at the same moment and the ripples join into a wave that runs straight ahead. Drop them one after another along the row and the wave leaves at an angle.',
+    figureAfter: 'Progressive phase gradient and grating lobes',
+    conceptFigures: {
+      'Analog, digital, and hybrid array architectures': 'where-it-adds',
+      'Coverage solid angle, dwell, and revisit budgets': 'scan-budget',
+    },
+    labOptions: { steering: true },
     concepts: [
       {
         title: 'Progressive phase gradient and grating lobes',
-        text: 'In a uniform linear array with element spacing d, a plane wave from angle \\(\\theta _{0}\\) off broadside experiences path-length step \\(d \\sin \\theta _{0}\\) between neighbors, requiring steering phase step \\(\\Delta \\phi = - (\\frac{2 \\pi d}{\\lambda}) \\sin \\theta _{0}\\) to align coherently. When d exceeds \\(\\lambda/2\\), wide steering angles allow additional directions to match \\(\\Delta\\phi\\) modulo \\(2\\pi\\)—forming ambiguous grating lobes—while projected aperture \\(\\cos \\theta _{0}\\) broadens the beam and reduces off-boresight gain.' +
-          "\n\nEach neighboring element sees a slightly different phase for a slanted wavefront. Apply the opposite relative shift and the channels add in the chosen direction. If the spacing is too large, another direction can satisfy the same phase differences modulo a full turn, so a strong grating lobe is indistinguishable by phase alone.",
+        text: 'Take a row of antenna elements a distance \\(d\\) apart. A wave from an angle \\(\\theta _{0}\\) reaches each element a little later than its neighbour, because its path is longer by \\(d \\sin \\theta _{0}\\). Angles are measured from straight ahead, called broadside.' +
+          '\n\nThe array cancels this difference by shifting the phase of each element by \\(\\Delta \\phi = - (\\frac{2 \\pi d}{\\lambda}) \\sin \\theta _{0}\\) compared with its neighbour. The waves from that direction then add in step. Changing the phase step turns the beam, and nothing moves.' +
+          '\n\nIf the elements are far apart, a second direction can also bring the waves into step, one full turn later. This makes an extra beam as strong as the main one, a grating lobe. With elements half a wavelength apart, no grating lobe can appear.' +
+          '\n\nA beam steered to the side is wider, because the row looks shorter from there by the factor \\(\\cos \\theta _{0}\\). Its gain is lower too.',
       },
       {
         title: 'Analog, digital, and hybrid array architectures',
-        text: 'Analog phased arrays apply RF/IF phase shifters and sum into one receiver, minimizing ADC cost while forming a single agile beam at a time. Digital beamforming digitizes elements or subarrays to form many simultaneous receive beams at higher data, power, and synchronization cost; hybrid subarrays balance both.' +
-          "\n\nAn analog network can combine many elements into one output before digitization. A fully digital array samples individual channels, allowing multiple beams and retrospective beam changes within the captured data. A hybrid system digitizes subarrays. The recoverable spatial information depends on where irreversible combining occurred.",
+        text: 'An analogue array shifts the phase of each element in hardware and adds all the signals in its wiring. One receiver is enough. The array forms one beam at a time, and the separate signals are lost.' +
+          '\n\nA digital array records every element, or small groups of elements, as numbers. A computer can then form many beams from the same recording. This needs more data, more power and very well matched clocks.' +
+          '\n\nA hybrid array adds small groups in hardware and records each group. Whatever has been added before the recording cannot be separated afterwards.',
       },
       {
         title: 'Coverage solid angle, dwell, and revisit budgets',
-        text: 'Surveying M beam positions sequentially with dwell \\(T_{\\mathrm{dwell}}\\) and switching overhead \\(T_{\\mathrm{sw}}\\) takes \\(T_{\\mathrm{revisit}} = M (T_{\\mathrm{dwell}} + T_{\\mathrm{sw}}) + T_{\\mathrm{frame}}\\). Halving beamwidth in both azimuth and elevation quadruples M (4×), creating a fundamental search-throughput tension between single-look integration dwell and track update latency.' +
-          "\n\nAn airport-style surveillance budget can spend longer on selected angular cells or revisit all cells sooner. Added dwell usually collects more usable measurements, but consumes time in the same scan budget. Compare the revisit interval as well as dwell and account for pointing, switching, and processing overhead.",
+        text: 'The radar looks in one direction at a time. The time it spends there is the dwell. For \\(M\\) directions the time until it returns to the first is \\(T_{\\mathrm{revisit}} = M (T_{\\mathrm{dwell}} + T_{\\mathrm{sw}}) + T_{\\mathrm{frame}}\\). Here \\(T_{\\mathrm{dwell}}\\) is the dwell, \\(T_{\\mathrm{sw}}\\) is the time to change direction and \\(T_{\\mathrm{frame}}\\) is any extra time per scan.' +
+          '\n\nA longer dwell collects more echoes from each direction and helps to detect weak ones. It also makes the next visit later. A narrower beam needs more directions. Halving its width both ways gives four times as many.' +
+          '\n\nCompare the dwell and the revisit time together. An airport radar cannot improve both without another change.',
       },
       {
         title: 'Monopulse estimation and scan-angle calibration',
-        text: 'Amplitude or phase monopulse compares simultaneous sum (Σ) and difference (Δ) beams on a single pulse so target RCS fluctuations do not corrupt angle estimates as they do in sequential lobing. Because mutual coupling and element patterns vary across steering angle and temperature, phase/gain calibration must be verified off boresight—a linear phase ramp shifts pointing, whereas random element errors raise sidelobes.' +
-          "\n\nSet a reference direction with a known source and measure the sum and difference for small offsets on each side. This establishes the sign and slope of the ratio. Recheck away from broadside because scan angle and component errors can distort both the slope and where the ratio crosses zero.",
+        text: 'An array can form a sum beam (Σ) and a difference beam (Δ) from the same pulse. Their ratio gives the angle, and a change in echo strength between pulses does no harm.' +
+          '\n\nTo calibrate it, place a known source and measure the ratio at small offsets to both sides. This gives the sign and the slope.' +
+          '\n\nRepeat this with the beam steered to the side. The elements affect each other, and they change with temperature, so the slope and the zero point can move. An error that grows steadily along the row turns the beam. Random errors raise the side lobes.',
       },
     ],
     questions: [

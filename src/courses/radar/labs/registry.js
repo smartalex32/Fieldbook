@@ -21,7 +21,6 @@ function foundationLabs(loadModule, entries) {
 
 export const labs = {
   ...labGroup(() => import('./core.jsx'), 'coreLabs', {
-    array: 'Antenna pattern in 3D',
     chirp: 'Chirps and compression',
   }),
   ...labGroup(() => import('./extra.jsx'), 'extraLabs', {
@@ -81,5 +80,10 @@ export const labs = {
     range: ['RangeLab', 'Range and received power'],
     iq: ['IqLab', 'I/Q and the turning point'],
     doppler: ['DopplerLab', 'Speed from pulse to pulse'],
+  }),
+  ...foundationLabs(() => import('./foundations/AntennaLabs.jsx'), {
+    array: ['ArrayLab', 'Waves added across an antenna'],
+    'civilian-antenna-families': ['CoverageLab', 'Compare beam shapes'],
+    'reflector-surface': ['SurfaceLab', 'A dish with a rough surface'],
   }),
 };

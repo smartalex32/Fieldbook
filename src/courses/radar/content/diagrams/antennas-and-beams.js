@@ -1,1 +1,18 @@
-export default {};
+export default {
+  'antenna-pattern': ['A drawing of where an antenna responds', 'The outline is far from the antenna in directions where it responds strongly and close to it where it responds weakly. The large lobe is the main beam.'],
+  'where-an-antenna-looks': ['The same angle covers more ground far away', 'The beam keeps its angle. The patch it covers grows with distance, so two objects side by side are harder to separate when they are far away.'],
+  'opening-adds': ['Why a wide opening makes a narrow beam', 'Each arrow is the contribution of one part of the opening. A wave from straight ahead reaches every part at once and the arrows line up. From a little to the side, the parts are out of step and nearly cancel.'],
+  'gain-and-area': ['Gain and collecting area grow together', 'At one wavelength, an antenna with four times the gain has four times the effective area. For a round dish that is twice the diameter.'],
+  'antenna-aperture-patterns': ['How wide the beam is at 12 km', 'A 1.8 m antenna at a wavelength of 3 cm has a beam about 0.95° wide. At 12 km that is 200 m. The angle is drawn larger than it is.'],
+  'ship-in-a-side-lobe': ['A strong echo can enter from the side', 'The beam points at the kayak. The much larger ship lies in a side lobe. The side lobe weakens its echo by 22 dB on the way out and by 22 dB on the way back, but that is not enough.'],
+  'wire-antennas': ['Antennas made of rods', 'The connected rod is driven by the radio. In a Yagi, the other rods steer the wave to one side. In a log-periodic antenna, rods of different lengths work at different frequencies. Both are seen from above, pointing right.'],
+  'aperture-antennas': ['Antennas with a wide opening', 'A dish turns the wave from a small feed into a broad, flat one. A second mirror lets the feed sit behind the dish. A flat panel uses many small openings.'],
+  'civilian-antenna-families': ['Three beams from the same power', 'Each outline shows how far a radar detects an aircraft at each height. Seen from the side, a pencil beam reaches far at one angle, a fan covers many angles nearby, and a shaped beam reaches just as far as a chosen height requires. Heights are stretched.'],
+  'sum-and-difference': ['Two beams give one angle', 'The echo is received at the same moment by two beams that point slightly apart. Their difference divided by their sum depends on the direction and hardly on the strength of the echo.'],
+  'phased-arrays-scanning': ['Phase steps tilt the wavefront', 'The elements are half a wavelength apart. Toward 30°, each element has a path a quarter of a wavelength longer or shorter than the next. A phase step of 90° cancels this difference, so the waves add in that direction.'],
+  'where-it-adds': ['Where the elements are added together', 'An analogue array adds the waves in its wiring and keeps one signal. A digital array records every element and can add them later in many ways. A hybrid array adds small groups first.'],
+  'scan-budget': ['Narrower beams take longer to cover the sky', 'Each position takes 12 ms of looking and 3 ms of settling. Halving the width of the beam in both directions gives four times as many positions and four times the wait. Each block is 24 positions.'],
+  'equal-paths': ['A parabola makes every path equal', 'Follow any ray from the feed to the dashed line. All of them have the same length, so the wave leaves the dish as a flat crest.'],
+  'reflector-shaping-and-radomes': ['A small error matters more to a short wave', 'Each short stroke is the contribution of one part of the dish. On the left they stay almost in line. On the right the same bumps turn them much further, and the sum, shown by the arrow, is shorter.'],
+  'radome-shift': ['A cover can move the beam', 'The cover lets nearly all the power through, yet the peak has moved to one side. The size of the shift is exaggerated.'],
+};

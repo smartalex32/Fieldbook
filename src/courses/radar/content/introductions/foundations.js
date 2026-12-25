@@ -99,10 +99,15 @@ export const foundationsIntroductions = [
     minutes: 5,
     prerequisites: ['from-echo-to-display', 'what-travels-in-a-radio-wave'],
     figureAfter: 'A beam has width',
+    intuition: 'Cup your hands behind your ears and sounds in front of you become clearer than sounds to the side. An antenna also listens better in some directions than in others.',
+    conceptFigures: { 'A directional response': 'antenna-pattern', 'What the opening contributes': 'opening-adds' },
     concepts: [
-      { title: 'A directional response', text: 'An antenna couples an electrical signal to a travelling radio wave. Its shape and size can make it much more sensitive in one direction than in another. An antenna pattern is a drawing of that response against angle. A beam is a region of relatively strong response around a favoured direction.' },
-      { title: 'A beam has width', text: 'A torch held near a wall lights a small patch. Farther away, the same cone of light covers a wider patch. A radar beam likewise covers a range of directions. Two patches at different distances can span the same angle yet have very different widths in metres. Real antenna sensitivity usually falls gradually away from the centre.' },
-      { title: 'What the opening contributes', text: 'An aperture is the region across which the antenna collects or launches a wave. Energy from different parts of that region combines. When the aperture is many wavelengths wide, a small change in direction can change how those contributions line up. That is how a broad physical opening can produce a narrow angular beam.' },
+      { title: 'A directional response', text: 'An antenna turns an electrical signal into a travelling radio wave, and turns an arriving wave back into a signal. Its shape and size can make it much more sensitive in one direction than in another.' +
+          '\n\nAn antenna pattern is a drawing of that response against angle. A beam is a region of relatively strong response around a favoured direction.' },
+      { title: 'A beam has width', text: 'A torch held near a wall lights a small patch. Farther away, the same cone of light covers a wider patch. A radar beam likewise covers a range of directions.' +
+          '\n\nTwo patches at different distances can span the same angle yet have very different widths in metres. Real antenna sensitivity usually falls gradually away from the centre.' },
+      { title: 'What the opening contributes', text: 'An aperture is the opening, the region across which the antenna collects or launches a wave. Energy from different parts of that region combines.' +
+          '\n\nWhen the aperture is many wavelengths wide, a small change in direction can change how those contributions line up. That is how a broad physical opening can produce a narrow angular beam.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 6, Radar Antennas', url: radarLectures }],
   },

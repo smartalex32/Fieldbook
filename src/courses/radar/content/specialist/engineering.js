@@ -35,21 +35,32 @@ const reflector = {
   prerequisites: ['civilian-antenna-families'],
   title: 'Reflector geometry, shaped beams & radomes',
   summary: 'Follow phase across a reflector and see how fabrication and a protective cover change the installed pattern.',
-  lab: 'specialist-model',
-  labOptions: { model: 'reflector' },
-  labPrompt: 'Increase surface error or shorten the wavelength. Compare the predicted gain loss to the same physical surface at a longer wavelength.',
+  lab: 'reflector-surface',
+  labPrompt: 'The dish has 1 mm of roughness and the wave is 30 mm long. Read the loss of gain. Shorten Wavelength to 10 mm and compare. Then reduce Surface error to 0.5 mm.',
+  intuition: 'A shaving mirror gathers light to one point only if its surface is smooth and correctly curved. Dents spoil the image. For a dish, what counts as a dent depends on the wavelength.',
+  figureAfter: 'Synthesis and surface accuracy',
+  conceptFigures: {
+    'From a focus to a wavefront': 'equal-paths',
+    'A radome becomes part of the antenna': 'radome-shift',
+  },
   concepts: [
     {
       title: 'From a focus to a wavefront',
-      text: 'A paraboloid has the property that paths from its focus to any point on the reflector, then onward to a plane perpendicular to the axis, have the same total length. A feed at the focus therefore produces a nearly planar wavefront at the aperture. Moving the feed axially introduces defocus. Moving it sideways can steer and distort the pattern. A Cassegrain uses a secondary reflector to fold the feed path back near the main reflector vertex, which can simplify access to the feed at the expense of blockage and secondary alignment.\n\nFeed taper describes how the feed illuminates the center compared with the edge. Gentle edge illumination usually reduces spillover and sidelobes but can widen the beam. A useful specification records beamwidth, peak gain, sidelobes and polarization across frequency.',
+      text: 'A dish has the shape of a paraboloid. Every path from its focus to the surface, and on to a flat plane in front of the dish, has the same length. A feed at the focus therefore gives a wave with flat crests.' +
+        '\n\nIf the feed is moved along the axis, the beam blurs, which is called defocus. If it is moved sideways, the beam turns and becomes uneven. A Cassegrain uses a second reflector to bring the feed close to the dish. That makes it easier to reach, but the second reflector blocks part of the wave and must be aligned as well.' +
+        '\n\nThe feed usually lights the edge of the dish less than the middle. Less power then misses the edge and the side lobes are lower, but the beam is a little wider.',
     },
     {
       title: 'Synthesis and surface accuracy',
-      text: 'Shaped-beam synthesis starts with desired coverage versus angle and adjusts the aperture field, reflector shape, or array weights to approximate it. A cosecant-squared gain profile is one way to redistribute power across elevation for a constrained coverage region. A finite aperture has finite angular control. Evaluate the realized pattern across frequency and off-axis pointing.\n\nFor small random reflector surface errors, the Ruze model gives a gain factor \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\) relative to the ideal figure, where \\(\\sigma\\) is root-mean-square surface error and \\(\\lambda\\) is wavelength. Treat systematic defocus and large panel misalignment separately.',
+      text: 'A designer can start from the coverage that is needed and work back to the shape of the reflector or the way an array is fed. A cosecant-squared beam is one example. An antenna of limited size can only follow the wanted shape roughly.' +
+        '\n\nThe surface must also be accurate. For small random errors, Ruze’s formula gives the share of gain that remains: \\(e^{-(4\\pi\\sigma/\\lambda)^2}\\). Here \\(\\sigma\\) is the typical height error (its root-mean-square value), \\(\\lambda\\) is the wavelength and \\(e\\) is about 2.718.' +
+        '\n\nThe ratio of error to wavelength decides the loss. A surface that is smooth enough for a 30 mm wave can be poor for a 10 mm wave. A dish that is bent as a whole, or a panel that is out of place, needs a separate check.',
     },
     {
       title: 'A radome becomes part of the antenna',
-      text: 'A radome protects the aperture while allowing radio energy through. Its layers change amplitude and phase, and incidence angle differs across a scan. Unequal phase shifts across the aperture can move the apparent boresight. Water films and seams can add loss or change polarization.\n\nMeasure a reference pattern without the cover, then repeat with it across pointing angles, frequency and polarization. With equal alignment, compare insertion loss, angle of peak response, and sidelobe levels. Record dry and representative wet conditions when the acceptance claim includes weather.',
+      text: 'A radome is a cover that protects the antenna and lets radio waves through. Its layers still change the wave a little. The effect depends on the angle at which the wave passes.' +
+        '\n\nIf one side of the wave is delayed more than the other, the beam points slightly wrong. A film of water or a seam can add loss or change the polarization.' +
+        '\n\nMeasure the antenna without the cover and then with it, at several pointing angles, frequencies and polarizations. Compare the loss, the direction of the peak and the side lobes. Record dry and wet conditions if the requirement includes weather.',
     },
   ],
   questions: [

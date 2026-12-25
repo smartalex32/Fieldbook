@@ -32,15 +32,27 @@ export const technology = [
     title: 'Antenna families & angle estimation',
     summary: 'Compare physical aperture designs and see how an antenna pattern shapes measurements.',
     lab: 'civilian-antenna-families',
+    intuition: 'A garden hose, a sprinkler and a watering can all use the same water. Each spreads it differently. Antennas share out radio power in just as many ways.',
+    figureAfter: 'Coverage patterns',
+    conceptFigures: {
+      'Reference, wire, and broadband antennas': 'wire-antennas',
+      'Reflector, slot, and active apertures': 'aperture-antennas',
+      'Angle estimates within a beam': 'sum-and-difference',
+    },
+    labPrompt: 'The pencil beam misses the aircraft at 40 km. Raise Beam elevation until it is detected. Then set Beam elevation to 4° again and compare how much of the flight path the fan beam and the shaped beam cover.',
     concepts: [
-      { title: 'Reference, wire, and broadband antennas', text: 'An isotropic radiator is a mathematical gain reference. A half-wave dipole is directional in three dimensions. A Yagi forms a directional beam with parasitic elements. A log-periodic design uses scaled elements so different parts of the structure dominate at different frequencies.' +
-          "\n\nA reference antenna may be chosen for a well-characterized pattern rather than maximum gain. A dipole has a direction into which it radiates very little, and a perpendicular linearly polarized receiver couples poorly. Specify both wanted direction and polarization when comparing candidate antennas." },
-      { title: 'Reflector, slot, and active apertures', text: 'A horn illuminates the aperture of a parabolic reflector. A Cassegrain adds a secondary reflector to route the feed near the primary vertex. Slots radiate through openings in a conductive surface or waveguide. An active array distributes transmitter or receiver modules across the aperture. Feed imbalance and reflector surface errors disturb phase and gain.' +
-          "\n\nA dish redirects fields from a feed across a broad opening. A slotted guide or active array forms its aperture from many radiating locations. An active aperture can adjust channels electronically, but phase calibration, heat, and component variations now affect the composite beam." },
-      { title: 'Coverage patterns', text: 'A pencil beam is narrow in azimuth and elevation. A fan beam trades resolution in one plane for a wide view. A cosecant-squared elevation pattern shapes illumination across a range of elevation angles. Some civil installations combine high and low beams for complementary coverage.' +
-          "\n\nA pencil beam concentrates power in a small solid angle. A fan beam can cover more elevation in one dwell, with a resolution trade in the broad plane. A shaped beam deliberately redistributes gain by look angle. A civil surveillance coverage requirement provides a better starting point for comparing shapes than peak gain alone." },
-      { title: 'Angle estimates within a beam', text: 'Monopulse compares simultaneous sum and difference channels around boresight. Historical conical scanning compares returns as a beam moves over a cycle, so changes in echo amplitude can bias the angle estimate. Large vertical apertures give civil sensors more control over elevation coverage.' +
-          "\n\nNear beam center, the signed difference between two weighted channels often changes nearly linearly with angle. Divide it by the sum to reduce sensitivity to overall echo strength, calibrate the slope, and report the region in which the estimate is valid. A small sum makes the ratio unstable." },
+      { title: 'Reference, wire, and broadband antennas', text: 'An isotropic antenna, which sends equally in all directions, does not exist. It is used as a reference for gain.' +
+          '\n\nA half-wave dipole is a straight rod, half a wavelength long and fed in the middle. It sends most power out to its sides and almost none along its ends. A Yagi adds rods that are not connected but that steer the wave one way. A log-periodic antenna has rods of many lengths, so a different part of it works at each frequency.' +
+          '\n\nWhen you choose an antenna, state both the direction and the polarization you need. For a test, a well-known pattern can matter more than high gain.' },
+      { title: 'Reflector, slot, and active apertures', text: 'A dish reflects the wave from a small feed, often a horn, and sends it out from a wide opening. A Cassegrain antenna adds a second, smaller reflector so that the feed can sit at the centre of the dish.' +
+          '\n\nA slotted waveguide is a metal tube with openings that each let out part of the wave. An active array spreads many small transmitters and receivers across a panel. It can change the beam electronically.' +
+          '\n\nIn every case the parts of the opening must work in step. An uneven feed, a dented dish or modules that heat up differently disturb the phase and weaken the beam.' },
+      { title: 'Coverage patterns', text: 'A pencil beam is narrow both sideways and up and down. It concentrates the power but covers little at a time. A fan beam is narrow one way and wide the other, so it sees many heights at once and cannot tell them apart.' +
+          '\n\nAn aircraft at a fixed height is close to the radar when it is seen at a steep angle. Less gain is enough there. A beam whose power falls as \\(1/\\sin^2\\) of the elevation angle keeps the echo equally strong along such a flight path. This is the cosecant-squared pattern.' +
+          '\n\nSome civil radars use a low and a high beam together. Start from the coverage that is needed, and only then compare gain.' },
+      { title: 'Angle estimates within a beam', text: 'One echo in one beam only tells you that something is within the beam. Monopulse compares the same echo in two or more beams at the same moment. The difference between them, divided by their sum, gives the angle from the centre. Dividing by the sum removes most of the effect of a strong or weak echo.' +
+          '\n\nOlder radars moved a single beam in a small circle and compared echoes over time, which is called conical scanning. If the echo changes strength during the circle, the angle is wrong.' +
+          '\n\nNear the centre the ratio changes evenly with angle, so its slope can be calibrated. State the range of angles for which that holds. When the sum is very small, the ratio is unreliable.' },
     ],
     questions: [{ prompt: 'Why would a weather sensor trade a narrow elevation beam for a broader one?', answer: 'A broad beam illuminates more of the storm per elevation pointing. It also averages a larger vertical volume, which can hide thin layers or blend returns from different heights.' }],
     sources: [tutorial('Radartutorial · Antenna engineering', '06.antennas/en/an01.en.html'), tutorial('Radartutorial · Radar devices index', '06.antennas/en/an02.en.html')],
