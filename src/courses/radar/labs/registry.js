@@ -21,7 +21,6 @@ function foundationLabs(loadModule, entries) {
 
 export const labs = {
   ...labGroup(() => import('./extra.jsx'), 'extraLabs', {
-    tracking: 'Tracking a drifting buoy',
     weather: 'Weather radar sweep',
     imaging: 'Synthetic aperture',
   }),
@@ -91,5 +90,10 @@ export const labs = {
     'frequency-diversity': ['FrequencyLooksLab', 'Look again at another frequency'],
     detection: ['DetectionLab', 'Choose a threshold'],
     cfar: ['CfarLab', 'A threshold that follows the background'],
+  }),
+  ...foundationLabs(() => import('./foundations/TrackingLabs.jsx'), {
+    tracking: ['TrackingLab', 'Follow a drifting buoy'],
+    'gating-association-lifecycle': ['GatingLab', 'Which reading belongs to which boat?'],
+    'estimation-accuracy-and-models': ['EstimationLab', 'How sharp, and how exact?'],
   }),
 };

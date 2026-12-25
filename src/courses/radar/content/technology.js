@@ -147,14 +147,20 @@ export const technology = [
     title: 'Radar scopes & display geometry',
     summary: 'Inspect the same three-dimensional returns as a range trace, plan view, or vertical slice.',
     lab: 'scopes',
-    labPrompt: 'Switch between A-scope, plan view and RHI. Compare which coordinates describe a reflector in each display.',
+    labPrompt: 'Compare the plan view with the RHI, which shows height. Then choose A-scope and B-scope in turn. For each view, find which of bearing, distance, height and strength it shows. Last, move Look bearing to 70° and see which echoes leave the slice.',
+    intuition: 'A map shows where a tower stands, and a photo from the side shows how tall it is. Neither is wrong. Each leaves something out.',
+    figureAfter: 'Plan and height views',
+    conceptFigures: { 'A- and B-scopes': 'trace-and-table', 'Raster and angular displays': 'cells-and-pixels' },
     concepts: [
-      { title: 'A- and B-scopes', text: 'An A-scope plots amplitude against delay or range along the current look direction. A B-scope uses a rectangular frame with bearing and range as its coordinates. Both need an explicit axis definition and scale.' +
-          "\n\nAn A-scope represents strength along a range axis for a single look. A B-scope uses a second axis for direction, often azimuth. A strong stationary echo can be inspected on the A-scope while its spread across looks is clearer on the B-scope. Check the axes before comparing widths." },
-      { title: 'Plan and height views', text: 'A plan position indicator (PPI) places echoes in azimuth and range around the sensor. The map in this lab projects horizontal range onto a plane. A range-height indicator (RHI) shows a vertical slice at a chosen bearing. A narrow slice can omit a strong return in a neighboring sector.' +
-          "\n\nA plan position indicator lays out range and bearing as a horizontal map. A range–height indicator shows the vertical distribution along a selected direction. A storm that looks compact in plan can cover several kilometres vertically. The displays do not imply every altitude was measured simultaneously." },
-      { title: 'Raster and angular displays', text: 'Raster describes how a display fills pixels and can be used with many coordinate mappings. A beta-scan display presents angular coordinates. Operators need units, orientation, age, and quality flags to interpret symbols or colors correctly.' +
-          "\n\nWhen interpolation turns angular cells into rectangular pixels, the pixel grid can look more regular than the underlying coverage. At long range the same angular interval spans more metres. Record sample spacing, effective resolution, and display projection separately." },
+      { title: 'A- and B-scopes', text: 'An A-scope shows one direction. Distance or delay runs along the axis, and the curve gives the strength of the echo.' +
+          '\n\nA B-scope shows many directions at once. Bearing runs across and distance runs upwards, in a rectangular frame. The strength is shown by brightness or colour. A buoy may appear as a wide streak, because the beam is wide.' +
+          '\n\nRead the axes and their units before you compare anything.' },
+      { title: 'Plan and height views', text: 'A plan position indicator, or PPI, is a map with the radar in the middle. It shows bearing and distance. Two echoes above each other fall on the same spot.' +
+          '\n\nA range–height indicator, or RHI, shows a vertical slice in one direction. It separates the two heights. It says nothing about echoes beside the slice.' +
+          '\n\nThe parts of a picture may have been measured at different times, because the beam needs time to move. Look for the time of each scan.' },
+      { title: 'Raster and angular displays', text: 'A radar measures in cells that are wider far away. A screen has equal square pixels. This is called a raster. The picture can therefore look finer and more regular than the measurement.' +
+          '\n\nSome displays use angles for both axes. One of them, the beta scan, shows height angle against distance for an approach to a runway.' +
+          '\n\nA good display gives its units, its orientation and the age of the data. It also marks poor data. Keep three things apart: the spacing of the samples, the true resolution and the size of a pixel.' },
     ],
     questions: [
       { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a plan-view display separate them by position?', answer: 'No. Their horizontal coordinates coincide, so the returns can occupy the same point on the display.' },
@@ -356,13 +362,20 @@ export const technology = [
     title: 'Estimation bounds & nonlinear tracking',
     summary: 'Separate the ability to resolve two echoes from the uncertainty of estimating one return.',
     lab: 'estimation-accuracy-and-models',
+    intuition: 'The middle of a wide, smooth hill can be found quite exactly. But two hills close together may look like one. Finding a middle and separating two things are different tasks.',
+    figureAfter: 'Resolution versus accuracy',
+    conceptFigures: { 'Nonlinear coordinates': 'bent-spread', 'Multiple possible histories': 'two-motions' },
+    labPrompt: 'The echo is 150 m wide, yet the results scatter by only about 6 m. Set Fixed error of the instrument to 15 m and raise Looks averaged to 16. The scatter shrinks, but the shift stays. Then switch on Second buoy 75 m farther and raise Bandwidth until two peaks appear.',
     concepts: [
-      { title: 'Resolution versus accuracy', text: 'Resolution describes how close two returns can be before they blend. Accuracy compares an estimate to a reference. Under an identifiable signal model, the Cramér–Rao bound gives a lower variance bound for unbiased estimators from Fisher information. A wider effective bandwidth or higher SNR can improve delay information.' +
-          "\n\nA broad response can be centered precisely at high signal-to-noise ratio even when two nearby objects would merge. A Cramér–Rao bound limits variance under a specified model and estimator assumptions. It is a useful reference for expected scaling, while calibration, multipath and model error may set larger practical limits." },
-      { title: 'Nonlinear coordinates', text: 'Range and bearing are nonlinear functions of Cartesian state. An extended Kalman filter uses derivatives to approximate their effects locally, while an unscented filter propagates selected points through the nonlinear mapping. Their estimates depend on initialization, geometry, and covariance assumptions.' +
-          "\n\nA radar measures angle and range while the state may be east and north position. An extended Kalman filter linearizes this transformation around the current estimate. An unscented filter sends representative sigma points through it. Compare both for wide uncertainty near the sensor, where angular geometry changes rapidly." },
-      { title: 'Multiple possible histories', text: 'An interacting multiple-model filter combines motion hypotheses. Global nearest-neighbor methods make a set of compatible assignments, while probabilistic associations distribute weight across measurements and hypothesis trackers can defer decisions. Compare these results with known truth before interpreting reported uncertainty.' +
-          "\n\nA maneuvering vessel can be consistent with several motion models at once. An interacting multiple-model filter blends predictions across motion hypotheses. An association method addresses a separate uncertainty about which observation belongs to the vessel. Distinguish motion-model choice from observation-to-track association when diagnosing errors." },
+      { title: 'Resolution versus accuracy', text: 'Resolution says how close two echoes can be before they merge. Accuracy says how far a result is from the true value. A wide echo can still have a well-known middle if the noise is low.' +
+          '\n\nThe Cramér–Rao bound gives the smallest variance that an estimate without a fixed error can reach. It is calculated from a model of the signal and the noise. More bandwidth or a higher signal-to-noise ratio lowers it.' +
+          '\n\nAveraging many looks reduces random scatter. It does not remove a fixed error, or bias, from calibration or from an echo that took a detour. In practice such errors often set the limit.' },
+      { title: 'Nonlinear coordinates', text: 'Range and bearing are not proportional to east and north. If the bearing is uncertain, the possible positions lie along an arc. The simple Kalman filter expects them along a straight line.' +
+          '\n\nAn extended Kalman filter replaces the curve by a straight line at the present estimate. An unscented Kalman filter sends a few chosen points, called sigma points, through the exact formulas and looks where they land.' +
+          '\n\nThe difference matters most when the bearing is very uncertain compared with the size of the range error. Compare both filters with a known truth, and test different starting values.' },
+      { title: 'Multiple possible histories', text: 'A boat may go straight on or turn. An interacting multiple-model filter, or IMM, runs several motion models side by side. It gives more weight to the one that fits the recent readings.' +
+          '\n\nAnother question is which reading belongs to the boat at all. That is association, treated in the previous lesson. When a track goes wrong, ask first which of the two caused it.' +
+          '\n\nTest the whole system on recorded data with known true positions. Check also whether the real errors are as large as the filter says.' },
     ],
     questions: [{ prompt: 'A range resolution of 150 m is quoted. Does that imply a single isolated echo’s range standard deviation is 150 m?', answer: 'No. Resolution is about separating nearby returns. A high-SNR isolated return can yield much finer delay precision. Noise, calibration, waveform, and estimator assumptions determine the actual accuracy.' }],
     sources: [{ label: 'MIT Lincoln Laboratory · Graduate radar', url: 'https://www.ll.mit.edu/outreach/web-based-course-radar-graduate-level' }],

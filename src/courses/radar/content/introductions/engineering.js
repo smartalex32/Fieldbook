@@ -80,10 +80,20 @@ export const engineeringIntroductions = [
     minutes: 6,
     prerequisites: ['from-echo-to-display', 'what-counts-as-an-echo'],
     figureAfter: 'A position between observations',
+    intuition: 'You see a cyclist pass behind a row of houses and look at the gap where they should appear next. You keep a position and a speed in mind, not only the last sight. A radar track does the same.',
+    conceptFigures: {
+      'A mark has no memory': 'marks-or-track',
+      'How much confidence belongs to a point?': 'spread-in-a-gap',
+    },
     concepts: [
-      { title: 'A mark has no memory', text: 'A report from one sweep of a radar gives a measured position at a particular time. The next sweep might give a mark nearby. The instrument still has to decide whether the two marks belong to the same moving object. Linking a new observation to an existing track is called association.' },
-      { title: 'A position between observations', text: 'A tracker keeps a description of motion, called a state. It may contain position and velocity. Starting from the last state, the tracker estimates where the object will be at a later time. That prediction can continue during a gap in observations. When a fresh measurement arrives, the difference between its position and the prediction gives the tracker a correction to consider.' },
-      { title: 'How much confidence belongs to a point?', text: 'A plotted position can be surrounded by a region of plausible positions. A noisy observation has a broader spread. A prediction may also spread out during a long gap because the object could have changed course. A tracking filter uses both uncertainties to decide how far the estimate should move toward a new observation.' },
+      { title: 'A mark has no memory', text: 'Each sweep of a radar reports positions at particular times. The next sweep may give a mark close to the last one. Nothing in the mark itself says that it came from the same boat.' +
+          '\n\nThe instrument has to decide which marks belong together. Linking a new reading to an existing track is called association.' },
+      { title: 'A position between observations', text: 'A tracker keeps a short description of each object, called its state. The state usually holds a position and a velocity.' +
+          '\n\nFrom the last state, the tracker works out where the object should be a little later. This is the prediction. It can continue for a while when readings are missing.' +
+          '\n\nWhen a new reading arrives, the tracker compares it with the prediction. The difference shows how the track should be corrected.' },
+      { title: 'How much confidence belongs to a point?', text: 'No position is exact. Around each point there is a region in which the object may really be. A noisy reading has a large region.' +
+          '\n\nThe region of a prediction grows with time, because the object could have changed its speed or course. After a few scans without a reading it can be wide. A new reading makes it smaller again.' +
+          '\n\nA tracking filter uses both regions to decide how far to move from the prediction toward the reading.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 9, Tracking and Parameter Estimation', url: radarLectures }],
   },

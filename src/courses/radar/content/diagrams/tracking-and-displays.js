@@ -1,1 +1,18 @@
-export default {};
+export default {
+  'marks-or-track': ['From marks to a track', 'The same four marks are shown twice. The radar measures only the marks. The order and the line are the decision of the tracker.'],
+  'what-is-a-radar-track': ['Compare the new reading with the prediction', 'The hollow circle is where the object should be now. The new reading lies elsewhere. The tracker corrects the track by part of the difference.'],
+  'spread-in-a-gap': ['Without readings, a prediction becomes less certain', 'Each dashed region shows where the object may be. It grows with every scan without a reading. The next reading makes it small again.'],
+  'tracking-models-kalman': ['One prediction and one reading', 'The hollow circle is the prediction and the dot is the reading. Both are equally uncertain here, so the new estimate lies in the middle.'],
+  'sideways-spread': ['The same angle error at two distances', 'An error of the bearing by a few degrees moves a near position a little and a far position a lot. The range error is the same in both places. The angles are enlarged.'],
+  'lag-or-jitter': ['Two poor settings of the same filter', 'The dots are readings of a buoy that turns back after 36 s. The dashed track allows almost no change of motion and runs past the turn. The solid track allows too much and follows the noise.'],
+  'two-hills': ['The estimate lies closer to the more certain value', 'The prediction is 228 m with a variance of 9 m². The reading is 220 m with a variance of 18 m². The new estimate is 225.33 m. Its curve is narrower than both, with a variance of 6 m².'],
+  'gating-association-lifecycle': ['Equal distance, different answers', 'Readings are expected to scatter by 4 m across the drawing and by 10 m up and down. The gate is long in the uncertain direction. The numbers are squared distances in units of the scatter.'],
+  'two-assignments': ['Look at all pairs together', 'A smaller number means a better fit. On the left, track A takes its best reading and leaves a poor one for B. On the right, both accept a fair one, and the total is lower.'],
+  'track-life': ['The life of one track', 'A tick is a scan with a reading and a cross is a scan without. Three hits in five scans confirm this track. Three misses in a row delete it.'],
+  'estimation-accuracy-and-models': ['Two different questions about an echo', 'Both drawings use the same 150 m resolution. For one echo with little noise, the short thick bar shows how small the error of the middle can be. Two echoes 75 m apart cannot be told apart.'],
+  'bent-spread': ['An uncertain bearing bends the region', 'The range is known well and the bearing badly, so the possible positions lie along an arc. The dashed ellipse is what a straight-line approximation gives. It misses both ends.'],
+  'two-motions': ['Which motion fits the reading?', 'Both predictions start from the same track. The new reading lies close to the turning one, so that model gets more weight.'],
+  'radar-display-formats': ['Two echoes, one spot on the map', 'A and B have the same bearing and the same distance along the ground. Only the view from the side shows that A is higher.'],
+  'trace-and-table': ['One direction or all of them', 'The A-scope shows how strong the echoes are in one direction. The B-scope shows where echoes are in every direction. The shaded strip is the direction of the A-scope.'],
+  'cells-and-pixels': ['A screen can look finer than the measurement', 'The radar measured one value in each curved cell. The screen fills many small squares with that value. The extra squares add no information.'],
+};

@@ -1163,25 +1163,38 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     relevance: 'Optional preparation: [read a covariance and its ellipse](#course/sensor-fusion-state-estimation/covariance-and-ellipses) or [apply a frame change](#course/coordinate-systems-transformations/basis-and-rotation).',
     lab: 'tracking',
     knowledgeCheck: trackingReadiness,
+    figureAfter: 'Predict first, then correct with one reading',
+    conceptFigures: {
+      'Polar measurements to Cartesian ENU state': 'sideways-spread',
+      'Dynamical motion models and process noise': 'lag-or-jitter',
+      'Use the difference between a prediction and a reading': 'two-hills',
+    },
+    labPrompt: 'Press Next scan several times and compare the prediction, the reading and the new estimate. The buoy turns back at 36 s. Lower Allowed change of motion to 0.02 m/s² and see the estimate run past the turn. Then raise it to 1.50 m/s² and see it follow every noisy reading.',
     concepts: [
       {
         title: 'Predict first, then correct with one reading',
-        text: 'A buoy was at 100 m and moving away at 2 m/s. Three seconds later the prediction is 106 m. The receiver reports 108 m in the same direction and at the same time. The measurement is 2 m above the prediction. That difference is the innovation. If their independent errors have equal variance, each gets half the weight in this scalar update, so the corrected estimate is 107 m. A less certain reading would move the estimate by less than 1 m. A covariance records the uncertainty in each component and how errors in different components vary together. The following matrix equations extend this same predict, compare, and correct sequence to several quantities.',
+        text: 'A buoy was at 100 m and moved away at 2 m/s. Three seconds later the prediction is 106 m. The radar now reads 108 m. The reading is 2 m above the prediction. This difference is called the innovation.' +
+          '\n\nIf both numbers are equally uncertain, each gets half the weight. The new estimate is 107 m. If the reading is less certain than the prediction, the estimate moves by less than 1 m.' +
+          '\n\nUncertainty is given as a variance, the square of the typical error. For several quantities at once, such as position and velocity, a covariance matrix holds all variances. It also says how the errors of two quantities go together. The equations below follow the same three steps: predict, compare and correct.',
       },
       {
         title: 'Polar measurements to Cartesian ENU state',
-        text: 'Radars naturally observe polar quantities $z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}$, whereas physical object motion is nearly linear in local East–North–Up coordinates $x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}$. Converting position via $E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})$, $N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})$, $U = R \\sin (\\mathrm{el})$ requires transforming measurement uncertainty via local Jacobian $P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}$ and propagating states to exact measurement timestamps rather than packet arrival times.' +
-          "\n\nPlace the radar and the local origin explicitly. For bearing clockwise from north, the east displacement is ground range times the sine of bearing and the north displacement uses cosine. Angular uncertainty spreads sideways with distance, so its conversion to metres depends on the measurement location.",
+        text: 'A radar measures range $R$, azimuth $\\mathrm{az}$, elevation $\\mathrm{el}$ and radial speed $v_r$. Together they form the measurement $z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}$. Objects, however, move in nearly straight lines in map coordinates. A common choice is east, north and up, or ENU. The state then is $x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}$.' +
+          '\n\nWith azimuth measured clockwise from north, the position is $E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})$, $N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})$ and $U = R \\sin (\\mathrm{el})$. These formulas place the radar at the origin. If it stands elsewhere, add its position.' +
+          '\n\nThe uncertainty has to be converted too. A small angle error becomes a sideways error that grows with distance. The conversion is $P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}$. Here $P_{\\mathrm{polar}}$ is the covariance in radar coordinates, and $J$ holds the slopes of the three formulas at this position.' +
+          '\n\nAlways use the time at which the reading was taken, not the time at which the message arrived.',
       },
       {
         title: 'Dynamical motion models and process noise',
-        text: 'State prediction $x ^{-} = F x + w$ propagates kinematics over $\\Delta t$—for instance 1D constant velocity uses $x = [p , v] ^{T}$ and $F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}$, sitting between constant-position (CP) and constant-acceleration (CA) models. Process noise covariance Q represents unmodeled target accelerations (wind gusts, turns), wholly distinct from sensor observation noise R; setting Q too small yields deceptively smooth tracks that lag real maneuvers.' +
-          "\n\nA constant-velocity model predicts a straight-line displacement over elapsed time. Real buoy motion can change under wind and waves. Process noise represents this unmodeled change. Too little makes the filter slow to adapt, while too much makes tracks jitter when the measurements themselves are noisy.",
+        text: 'A motion model says how the state changes with time: $x ^{-} = F x$. The minus sign marks a predicted value. For one direction, with position $p$ and velocity $v$, the state is $x = [p , v] ^{T}$. A constant-velocity model over a time step $\\Delta t$ uses $F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}$. Other models keep the position constant or the acceleration constant.' +
+          '\n\nReal buoys are pushed by wind and waves. The true motion is $F x + w$, where $w$ is a random change that the model does not know. Its covariance is $Q$, the process noise. The errors of the readings have their own covariance, $R$. In the matrix equations, $R$ no longer means range.' +
+          '\n\nIf $Q$ is too small, the filter trusts its model too much. The track looks smooth but lags behind a turn. If $Q$ is too large, the track follows every noisy reading.',
       },
       {
         title: 'Use the difference between a prediction and a reading',
-        text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates $P ^{-} = F P F ^{T} + Q$, computes measurement innovation $\\nu = z - H x ^{-}$ and innovation covariance $S = H P ^{-} H ^{T} + R$, and weights updates by $K = P ^{-} H ^{T} S ^{-1}$: trusted measurements (small R) pull $x ^{+} = x ^{-} + K \\nu$ strongly toward z, whereas noisy measurements receive small weight. Using Joseph form $P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}$ preserves matrix symmetry and positive definiteness in floating-point code.' +
-          "\n\nSubtract the predicted measurement from the observed one to form the innovation. Its expected covariance describes what size residual is plausible. The Kalman gain increases the contribution from measurements relative to prediction when they are informative. The Joseph covariance form helps preserve symmetry and nonnegative uncertainty in finite precision.",
+        text: 'The prediction also gets a covariance, $P ^{-} = F P F ^{T} + Q$. The innovation is $\\nu = z - H x ^{-}$. The matrix $H$ picks out what the radar measures, for example only the position. The expected scatter of the innovation is $S = H P ^{-} H ^{T} + R$.' +
+          '\n\nThe Kalman gain $K = P ^{-} H ^{T} S ^{-1}$ is the weight of the reading. The new estimate is $x ^{+} = x ^{-} + K \\nu$. Exact readings, with a small $R$, pull the estimate strongly. Noisy ones pull it only a little. Simpler trackers, called α–β trackers, use fixed weights instead.' +
+          '\n\nThe covariance after the update can be written as $P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}$, where $I$ is the identity matrix. This is the Joseph form. A computer rounds its numbers, and this form helps to keep the covariance symmetric and free of negative variances.',
       },
     ],
     questions: [
@@ -1217,21 +1230,33 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     title: 'Validation gating, association & track lifecycle',
     summary: 'Check which readings could belong to an existing track. See why two crossing objects are hard to tell apart and how to show when a track is based only on prediction.',
     lab: 'gating-association-lifecycle',
+    intuition: 'Two friends in similar coats walk through a crowd and cross. For a moment you cannot say who is who. You use where each should be by now, and you accept that sometimes nobody fits.',
+    figureAfter: 'Mahalanobis gating in measurement space',
+    conceptFigures: {
+      'Global assignment, crossings, and null hypotheses': 'two-assignments',
+      'Track lifecycle, coasting, and evaluation metrics': 'track-life',
+    },
+    labPrompt: 'Track A chooses first and takes reading 1, so track B gets no reading. Switch to Lowest total and see both tracks get one. Then set Reading 1, east to 8 m and Reading 1, north to 15 m. The squared distance from A is 6.25.',
     concepts: [
       {
         title: 'Mahalanobis gating in measurement space',
-        text: 'Before associating plots to tracks, each candidate detection \\(z\\) is tested against predicted measurement \\(Hx^-\\) using normalized innovation squared \\(d^2 = (z-Hx^-)^\\mathsf{T} S^{-1}(z-Hx^-) \\le \\gamma_{\\mathrm{gate}}\\). Crucially, the gate uses full innovation covariance \\(S = HP^-H^\\mathsf{T} + R\\) (never state covariance \\(P ^{-}\\) alone or a fixed meter circle), scaling automatically to tight range errors and wider cross-range beam errors.' +
-          "\n\nAn elliptical gate rotates and stretches with the measurement uncertainty. A residual of a given size is more plausible along its uncertain direction than along a tightly constrained direction. Compute distance in terms of innovation covariance, with bearing differences wrapped consistently across 0°.",
+        text: 'A gate is a region around the prediction. A reading outside it is not used for this track. A circle with a fixed radius is a poor gate, because radar errors differ with direction. Range is often known well, and the sideways position less well.' +
+          '\n\nThe Mahalanobis distance measures the difference in units of the expected scatter: \\(d^2 = (z-Hx^-)^\\mathsf{T} S^{-1}(z-Hx^-) \\le \\gamma_{\\mathrm{gate}}\\). Here \\(z\\) is the reading, \\(Hx^-\\) the predicted reading and \\(\\gamma_{\\mathrm{gate}}\\) the largest allowed value. The gate is an ellipse, longer in the uncertain direction.' +
+          '\n\nThe scatter \\(S = HP^-H^\\mathsf{T} + R\\) must include both the prediction \\(P^-\\) and the reading \\(R\\). Take care with bearings near north: 359° and 1° are only 2° apart.',
       },
       {
         title: 'Global assignment, crossings, and null hypotheses',
-        text: 'A reading inside the gate is close enough to fit the prediction. It could still come from the background or from a second vessel inside the same ellipse. Greedy nearest-neighbor matching can assign the wrong plot first or swap track IDs when paths cross; global 1-to-1 minimum-cost assignment (Hungarian/Munkres), JPDA, or multi-hypothesis tracking (MHT) incorporate joint likelihoods alongside explicit null assignments for missed detections and new tracks.' +
-          "\n\nWhen two boats pass, assigning each the nearest plot independently can choose the same measurement twice or swap identities. A joint assignment enforces consistency across tracks and observations. Allow an unassigned plot and a missed prediction too, otherwise the algorithm can force a wrong update when detections are missing.",
+        text: 'A reading inside the gate fits the prediction. It may still come from the background or from another boat.' +
+          '\n\nIf each track simply takes its nearest reading, two tracks can want the same one. The track that chooses second may get a poor reading or none. A global assignment looks at all pairs together and takes the lowest total cost. The Hungarian method, also named after Munkres, finds it quickly.' +
+          '\n\nTwo other methods keep more than one possibility open. Joint probabilistic data association (JPDA) gives each reading a weight. Multiple-hypothesis tracking (MHT) follows several explanations until later scans decide.' +
+          '\n\nAlways allow "no reading for this track" and "a new object". Otherwise a missed echo forces a wrong pair.',
       },
       {
         title: 'Track lifecycle, coasting, and evaluation metrics',
-        text: 'A single threshold crossing initiates only a tentative track; an M-of-N confirmation rule (e.g., 3 hits in 5 scans) filters isolated false alarms before promotion. Missed scans transition a track to coasting—propagating \\(x ^{-}\\) while expanding \\(P^- = FPF^\\mathsf{T} + Q\\)—until consecutive misses trigger deletion. Because spatial gates span many correlated cells, false-track probability never equals \\(P_{\\mathrm{FA}} ^{M}\\); evaluate ID switches, fragmentation, confirmation delay, and consistency alongside RMSE.' +
-          "\n\nTentative tracks need repeated evidence, and confirmed tracks can coast across a brief gap using predictions. During coasting, age and uncertainty increase. A coasting symbol and a measured update should look distinguishable. Evaluate false tracks, dropped tracks, and identity swaps in addition to positional error.",
+        text: 'One echo is not enough for a track. A new track is first tentative. It is confirmed when enough scans agree, for example 3 hits in 5 scans.' +
+          '\n\nWhen readings are missing, a confirmed track coasts. It continues on predictions only, and its uncertainty grows with \\(P^- = FPF^\\mathsf{T} + Q\\). After several misses in a row it is deleted. A display should show clearly which tracks are coasting.' +
+          '\n\nA gate covers many cells, and neighbouring cells are not independent. The probability of a false track is therefore not simply \\(P_{\\mathrm{FA}} ^{M}\\) for \\(M\\) hits, where \\(P_{\\mathrm{FA}}\\) is the false-alarm probability of one cell.' +
+          '\n\nTo judge a tracker, count false tracks, broken tracks and swapped identities, and measure the delay until confirmation. The position error alone is not enough. It is often given as the root-mean-square error (RMSE).',
       },
     ],
     questions: [
