@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { arrayPower, beamWidth, channelSteps, crossResolution, dopplerHz, groundClosing, lineArray, nulledResponse, nullKeeps, arraySum, sarResponse, slantResolution, strongestSidelobe, toDb, virtualPositions } from './array-models.js';
-import { Arrow, c, ChipToggle, ControlGroup, Curve, Dots, Drawing, Element, FigurePlot, Guide, ImageCells, inside, inUnit, Key, Lab, Legend, Line, Mark, Metrics, PlaneTop, PlotStage, radians, samples, Segmented, show, signed, Slider, StagePair, tone } from './kit.jsx';
+import { amount, Arrow, c, ChipToggle, ControlGroup, Curve, Dots, Drawing, Element, FigurePlot, Guide, ImageCells, inside, inUnit, Key, Lab, Legend, Line, Mark, Metrics, PlaneTop, PlotStage, radians, samples, Segmented, show, signed, Slider, StagePair, tone } from './kit.jsx';
 
 const eight = lineArray(8);
 const degreeTicks = [[-60, '−60°'], [0, '0°'], [60, '60°']];
@@ -42,7 +42,7 @@ export function MovingGroundLab() {
   const [fast, slow] = edges.map(edge => groundClosing(speed, edge));
   return <Lab caption="The ground is still and only the aircraft moves. A positive closing speed means that the patch gets nearer. The shaded part of the chart is everything inside the beam, so its height is the band of speeds the radar receives at once. Doppler is for a 10 cm wavelength.">
     <StagePair>
-      <PlotStage formula="Seen from above" status={`closing ${signed(closing, 0, 'm/s')}`}><Drawing height={272} maxWidth={440} label={`Aircraft at ${speed} metres per second looking ${look} degrees from its heading. The ground closes at ${show(closing, 1)} metres per second.`}>{width => {
+      <PlotStage formula="Seen from above" status={`closing ${signed(closing, 0, 'm/s')}`}><Drawing height={272} maxWidth={440} label={`Aircraft at ${amount(speed, 'metre')} per second looking ${amount(look, 'degree')} from its heading. The ground closes at ${show(closing, 1)} metres per second.`}>{width => {
         const at = [width / 2 - 34, 136]; const reach = 76; const point = (deg, r) => [at[0] + r * Math.sin(radians(deg)), at[1] - r * Math.cos(radians(deg))]; const patch = point(look, reach); const perSpeed = 0.55; const length = perSpeed * closing;
         const [p, q] = wedge.map(edge => point(edge, reach + 12)); const tip = [patch[0] - length * Math.sin(radians(look)), patch[1] + length * Math.cos(radians(look))];
         return <><path d={`M${at}L${p}A${reach + 12} ${reach + 12} 0 0 1 ${q}Z`} fill={tone.sent} fillOpacity=".2" stroke={tone.sent} strokeWidth="1.6" /><PlaneTop x={at[0]} y={at[1]} s={1.1} />
@@ -72,7 +72,7 @@ export function VirtualArrayLab() {
   const spacing = separation.toFixed(1) + 'λ';
   return <Lab caption="Each dot is one transmitter and receiver pair, placed at the sum of the two positions. Two dots above each other are pairs that share a position, so they add no new viewpoint. A cross marks a half-wavelength step that no pair fills. λ is one wavelength.">
     <StagePair>
-      <PlotStage formula="Where the pairs fall" status={`${places.length} different positions`}><Drawing height={262} maxWidth={440} label={`Transmitters ${separation} wavelengths apart give ${places.length} different positions, with ${holes.length} gaps.`}>{width => { const x = at => 26 + at * (width - 52) / 5.5; return <>
+      <PlotStage formula="Where the pairs fall" status={`${places.length} different positions`}><Drawing height={262} maxWidth={440} label={`Transmitters ${amount(separation, 'wavelength')} apart give ${places.length} different positions, with ${amount(holes.length, 'gap')}.`}>{width => { const x = at => 26 + at * (width - 52) / 5.5; return <>
         <Mark x={8} y={18} anchor="start">transmitters</Mark>{[0, separation].map(at => <Element key={at} x={x(at)} y={54} color={tone.sent} />)}<Mark x={8} y={82} anchor="start">receivers</Mark>{receivers.map(at => <Element key={at} x={x(at)} y={118} color={tone.echo} />)}
         <Line d={`M8 132H${width - 8}`} width={1.2} /><Mark x={8} y={154} anchor="start">pairs</Mark><Dots points={pairs.flatMap(([at, count]) => Array.from({ length: count }, (_, k) => [x(at), 206 - k * 17]))} r={6} color={tone.truth} />
         {holes.map(at => <Line key={at} d={`M${x(at) - 6} 200l12 12m0 -12l-12 12`} color={tone.fault} width={2.4} />)}<Line d={`M${x(0)} 222H${x(5.5)}${[0, 1, 2, 3, 4, 5].map(at => `M${x(at)} 218V226`).join('')}`} width={1.4} />{[0, 1, 2, 3, 4, 5].map(at => <Mark key={at} x={x(at)} y={246}>{at ? at + 'λ' : '0'}</Mark>)}</>; }}</Drawing></PlotStage>
@@ -99,7 +99,7 @@ export function FocusLab() {
   const brightest = Math.max(...samples(across, -6, 6, 120).map(([, v]) => v));
   return <Lab caption="Two equal reflectors stand 2 m apart along the track, 3 km away. The image shows one focused scene, with the brightness of the two reflectors added. The path error moves the middle of the path nearer to the scene and the parts on either side farther away, each by the amount shown. The processor does not know about it. In the image, dark means no echo and light a strong one. The wavelength is 3 cm. Brightness is 100% for one reflector in perfect focus.">
     <StagePair>
-      <PlotStage formula="The path flown" status={`${aperture} m long`}><Drawing height={270} maxWidth={440} label={`Aircraft path ${aperture} metres long with an unknown bend of ${error} millimetres.`}>{width => { const mid = width / 2; const half = aperture * (width - 60) / 200; const y = at => 62 + error * 1.7 * Math.cos(1.5 * Math.PI * at); const places = Array.from({ length: 9 }, (_, k) => -1 + k / 4); return <>
+      <PlotStage formula="The path flown" status={`${aperture} m long`}><Drawing height={270} maxWidth={440} label={`Aircraft path ${aperture} metres long with an unknown bend of ${amount(error, 'millimetre')}.`}>{width => { const mid = width / 2; const half = aperture * (width - 60) / 200; const y = at => 62 + error * 1.7 * Math.cos(1.5 * Math.PI * at); const places = Array.from({ length: 9 }, (_, k) => -1 + k / 4); return <>
         <Guide d={`M12 62H${width - 12}`} dash="5 5" /><Mark x={12} y={20} anchor="start">{error ? 'path bent out of line' : 'straight path'}</Mark>{places.map(at => <Guide key={at} d={`M${mid + at * half} ${y(at)}L${mid} 206`} color={tone.echo} width={1.2} dash="3 4" />)}
         <Line d={'M' + samples(y, -1, 1, 60).map(([at, v]) => `${mid + at * half} ${v}`).join('L')} color={error ? tone.fault : tone.sent} width={3} />{places.map(at => <circle key={at} cx={mid + at * half} cy={y(at)} r="4" fill={error ? tone.fault : tone.sent} />)}
         <circle cx={mid - 10} cy={212} r="6" fill={tone.echo} /><circle cx={mid + 10} cy={212} r="6" fill={tone.echo} /><Mark x={mid} y={240}>two reflectors, 2 m apart</Mark><Mark x={mid} y={260} color={c.muted}>not to scale</Mark></>; }}</Drawing></PlotStage>

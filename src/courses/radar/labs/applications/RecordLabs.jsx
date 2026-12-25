@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { comparison, logEntries, possibleRange } from './record-models.js';
-import { c, ControlGroup, Curve, Dots, Drawing, FigurePlot, Guide, inUnit, Key, Lab, Legend, Line, Mark, Metrics, PlotStage, samples, Segmented, show, signed, Slider, StagePair, tone } from './kit.jsx';
+import { amount, c, ControlGroup, Curve, Dots, Drawing, FigurePlot, Guide, inUnit, Key, Lab, Legend, Line, Mark, Metrics, PlotStage, samples, Segmented, show, signed, Slider, StagePair, tone } from './kit.jsx';
 
 const clock = minutes => `0:${String(minutes).padStart(2, '0')}`;
 export function LogLab() {
@@ -11,7 +11,7 @@ export function LogLab() {
   const end = reader === 'historian' ? 24 : minute;
   const band = samples(t => t, 0, end, 240).map(([t]) => ({ t, ...possibleRange(t, reader) }));
   return <Lab caption="An invented log with three entries. It assumes that the object never moves faster than 6 km a minute. For the person in the room, the shaded area shows at each minute what was possible with the entries written so far. For the historian it uses the whole log.">
-    <PlotStage formula="What the log allows" status={`${show(now.low, 0)} to ${show(now.high, 0, 'km')}`}><Drawing height={284} label={`At ${minute} minutes the object may be between ${show(now.low, 0)} and ${show(now.high, 0)} kilometres away.`}>{width => <FigurePlot x={52} y={34} w={width - 74} h={196} xDomain={[0, 24]} yDomain={[0, 160]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 50, 100, 150]} xLabel="Time (min)" yLabel="Distance (km)">{(px, py) => <>
+    <PlotStage formula="What the log allows" status={`${show(now.low, 0)} to ${show(now.high, 0, 'km')}`}><Drawing height={284} label={`At ${amount(minute, 'minute')} the object may be between ${show(now.low, 0)} and ${show(now.high, 0)} kilometres away.`}>{width => <FigurePlot x={52} y={34} w={width - 74} h={196} xDomain={[0, 24]} yDomain={[0, 160]} xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 50, 100, 150]} xLabel="Time (min)" yLabel="Distance (km)">{(px, py) => <>
       {band.length > 1 && <path d={'M' + [...band.map(p => `${px(p.t).toFixed(1)} ${py(p.high).toFixed(1)}`), ...band.toReversed().map(p => `${px(p.t).toFixed(1)} ${py(p.low).toFixed(1)}`)].join('L') + 'Z'} fill={tone.fault} fillOpacity=".18" stroke={tone.fault} strokeWidth="1.2" />}
       <Guide d={`M${px(minute)} ${py(160)}V${py(0)}`} /><Line d={`M${px(minute)} ${py(now.high)}V${py(now.low)}`} color={tone.fault} width={6} />
       {logEntries.map(([at, km]) => { const open = !known.some(entry => entry[0] === at); return <g key={at}><circle cx={px(at)} cy={py(km)} r="6" fill={open ? c.plot : tone.echo} stroke={open ? tone.clutter : tone.echo} strokeWidth="2" /></g>; })}</>}</FigurePlot>}</Drawing><Key><Legend items={[['entry in the log', tone.echo, 'dot'], ['possible distances', tone.fault, 'band'], ...known.length < 3 ? [['not written yet', tone.clutter, 'open']] : []]} /></Key></PlotStage>

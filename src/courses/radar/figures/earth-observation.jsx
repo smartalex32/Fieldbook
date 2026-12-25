@@ -30,7 +30,7 @@ function GroundCells() {
 function Mountain() {
   // Near and far half-widths differ, so that only the named slope is steeper than the view 35° from vertical.
   const hill = (x, h, near, far, title, note, shadow, color) => { const top = [x + (near - far) / 2, 130 - h]; const [foot, end] = [top[0] - near, top[0] + far]; return <g><Land points={[[x - 58, 130], [foot, 130], top, [end, 130], [x + 58, 130]]} base={150} />{shadow && <path d={`M${top}L${end} 130H${top[0] + h * Math.tan(radians(35))}Z`} fill={noEcho} stroke={tone.frame} strokeWidth="1.8" strokeLinejoin="round" />}<Line d={`M${foot} 130L${top}`} color={color} width={5} /><Arrow x1={x - 62} y1={34} x2={x - 38} y2={68} color={tone.sent} width={2.4} /><Mark x={x} y={20}>{title}</Mark><Note x={x} y={174}>{note[0]}</Note><Note x={x} y={191}>{note[1]}</Note></g>; };
-  return <>{hill(70, 26, 46, 46, 'foreshortening', ['near slope', 'too short'], false, tone.echo)}{hill(204, 48, 24, 52, 'layover', ['top comes', 'before the foot'], false, tone.fault)}{hill(334, 36, 54, 22, 'shadow', ['far slope', 'gets no wave'], true, tone.echo)}</>;
+  return <>{hill(70, 26, 46, 46, 'foreshortening', ['near slope', 'too short'], false, tone.echo)}{hill(204, 48, 24, 52, 'layover', ['top comes', 'before the foot'], false, tone.fault)}{hill(334, 36, 54, 8, 'shadow', ['far slope', 'gets no wave'], true, tone.echo)}</>;
 }
 
 function Speckle() {

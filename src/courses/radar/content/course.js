@@ -1242,7 +1242,7 @@ const advanced = [
       'Coarray gaps, coupling, and waveform separability': 'mimo-gap-pattern',
       'Distributed multistatic delay ellipsoids': 'multistatic-crossing',
     },
-    labPrompt: 'Start with the transmitters 2λ apart. The eight pairs give eight evenly spaced positions. Set the separation to 3λ and find the gap in the row and the sidelobes it raises. Then set 1λ and count how many positions are left. The sidelobes are a little lower, but the main beam is wider, because the row is shorter.',
+    labPrompt: 'Start with the transmitters 2λ apart. The eight pairs give eight evenly spaced positions. Set the separation to 3λ and find the gap in the row and the sidelobes it raises. Then set 1λ and count how many positions are left. Compared with 2λ, the sidelobes are a little lower, but the main beam is wider, because the row is shorter.',
     lab: 'mimo-virtual-apertures',
     concepts: [
       {

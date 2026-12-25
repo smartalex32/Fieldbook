@@ -33,7 +33,7 @@ function AfterTheWar() {
 }
 
 function ToForecast() {
-  return <><Plane x={52} y={40} s={0.9} /><Satellite x={56} y={96} s={0.7} /><Buoy x={56} y={164} s={0.9} /><Mark x={92} y={44} anchor="start">aircraft</Mark><Mark x={92} y={100} anchor="start">satellite</Mark><Mark x={92} y={162} anchor="start">buoy</Mark>{[[40, 80], [96, 96], [158, 112]].map(([a, b]) => <Arrow key={a} x1={156} y1={a} x2={194} y2={b} color={tone.echo} width={2.2} />)}<Panel x={200} y={66} w={92} h={60} color={tone.truth} /><Mark x={246} y={92}>hurricane</Mark><Mark x={246} y={110}>center</Mark><Arrow x1={298} y1={96} x2={322} y2={96} color={c.ink} /><Mark x={356} y={92}>public</Mark><Mark x={356} y={110}>forecast</Mark><Note x={246} y={152}>same place, height</Note><Note x={246} y={169}>and time system</Note></>;
+  return <><Plane x={52} y={40} s={0.9} /><Satellite x={56} y={96} s={0.7} /><Buoy x={56} y={164} s={0.9} /><Mark x={92} y={44} anchor="start">aircraft</Mark><Mark x={92} y={100} anchor="start">satellite</Mark><Mark x={92} y={162} anchor="start">buoy</Mark>{[[40, 80], [96, 96], [158, 112]].map(([a, b]) => <Arrow key={a} x1={156} y1={a} x2={194} y2={b} color={tone.echo} width={2.2} />)}<Panel x={200} y={66} w={92} h={60} color={tone.truth} /><Mark x={246} y={92}>Hurricane</Mark><Mark x={246} y={110}>Center</Mark><Arrow x1={298} y1={96} x2={322} y2={96} color={c.ink} /><Mark x={356} y={92}>public</Mark><Mark x={356} y={110}>forecast</Mark><Note x={246} y={152}>same place, height</Note><Note x={246} y={169}>and time system</Note></>;
 }
 
 function Banked() {

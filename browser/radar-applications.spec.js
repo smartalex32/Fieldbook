@@ -36,9 +36,9 @@ const followed = {
   'wind-profilers-scatterometers': [[[], ['2.0 m/s', '7.0 m/s']], [['Use the vertical beam'], ['7.7 m/s']]],
   'weather-radar-hydrology': [[[], ['10.0 mm/h']], [[['Distance to the town', 160]], ['melting snow', '×3.2']], [[['Distance to the town', 200]], ['×0.3']]],
   'hf-ocean-current-radar': [[[], ['11.8 cm/s']], [[['Angle between the views', 90]], ['a circle']]],
-  'atmospheric-research-radars': [[[], ['11.7°C']], [['Take the wind away'], ['error 0.0°C']]],
+  'atmospheric-research-radars': [[[], ['11.7 °C', 'error +1.7 °C']], [['Take the wind away'], ['error 0.0 °C']]],
   'air-traffic-surveillance': [[[], ['460 m']], [['Use primary radar'], ['47 m', 'Identity12 s old']]],
-  'marine-navigation-radar': [[[], ['4.8 m', '29.0 km']], [[['Antenna height', 30], ['Distance', 30]], ['top 6.7 m visible']], [[['Target height', 1], ['Distance', 45]], ['nothing visible']]],
+  'marine-navigation-radar': [[[], ['4.8 m', '29.0 km']], [[['Antenna height', 30], ['Distance', 30]], ['top 6.7 m visible']], [[['Antenna height', 15], ['Target height', 1], ['Distance', 45]], ['nothing visible', 'hidden up to 50 m here']]],
   'automotive-industrial': [[[], ['67 kHz']], [[['Level', 4]], ['80 kHz', '53 kHz']], [[['Level', 8]], ['step is under the liquid', 'no echo']]],
   'coexistence-safety': [[[], ['1.0 kW', '1 MW']], [[['Pulse length', 2]], ['2.0 kW', '1 MW']]],
   'airport-weather-and-surface-radar': [[[], ['480 m']], [[['Age of the scan', 5]], ['2,400 m']]],
@@ -122,6 +122,27 @@ test('radar images keep the same greys in light and dark, with strong echoes lig
     expect(light.length, id).toBeGreaterThan(1);
     expect(await greys('dark'), id).toEqual(light);
   }
+});
+
+test('lab pictures and their spoken labels stay true at the ends of the sliders', async ({ page }) => {
+  const open = async id => {
+    const lesson = lessons.find(item => item.id === id);
+    await page.goto('/' + courseHref(radar, lesson));
+    const lab = page.getByRole('region', { name: radar.labs[lesson.lab].title, exact: true });
+    await expect(lab.locator('.lab-stage-plot').first(), id).toBeVisible();
+    return lab;
+  };
+  const hill = await open('sar-earth-observation');
+  await apply(hill, ['Slope of the hill', 0]);
+  const strip = hill.locator('.lab-stage-plot').nth(1).locator('[fill^="rgb("]');
+  await expect.poll(async () => new Set(await strip.evaluateAll(cells => cells.map(cell => cell.getAttribute('fill')))).size).toBe(1);
+  await apply(hill, ['Slope of the hill', 50]);
+  await expect(hill.getByRole('img', { name: /The near slope is turned over and takes \d+ percent/ })).toBeVisible();
+  await expect((await open('insar-phase-and-deformation')).getByRole('img', { name: /with 1 jump\./ })).toBeVisible();
+  const asteroid = await open('planetary-delay-doppler-radar');
+  await apply(asteroid, ['Turned by', 90]);
+  await apply(asteroid, ['Your latitude', 60]);
+  await expect(asteroid.getByRole('img', { name: /1 spot is on the near side/ })).toBeVisible();
 });
 
 checkCoursePictures({ ...radar, curriculum });
