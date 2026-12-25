@@ -13,7 +13,7 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await reads('Applied at the display, wall time', '220 ms');
   await lab.getByRole('button', { name: 'Forward 40 ms' }).click();
   await lab.getByRole('button', { name: 'Forward 40 ms' }).click();
-  await lab.getByRole('button', { name: 'Play', exact: false }).click();
+  await lab.getByRole('button', { name: 'Play playback' }).click();
   await expect(lab.getByText('message on its way')).toBeVisible();
   await set('Extra wall delay', 400);
   await expect(lab.getByText('nothing sent yet')).toBeVisible();
