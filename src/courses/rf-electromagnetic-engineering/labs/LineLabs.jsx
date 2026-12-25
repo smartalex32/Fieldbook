@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Area, Arrow, ArrowSum, Box, c, ControlGroup, Curve, Dot, Drawing, FigurePlot, Guide, Key, Lab, Legend, Line, Mark, Metrics, PlayCycle, Playback, PlotStage, samples, show, showIn, Slider, SmithGrid, StagePair, tone, useCycle, usePlayhead } from './LabParts.jsx';
-import { cableDelay, cablePulse, impedance, inputReflection, lineMoment, reflection, reflectionMetrics, sectionInput, sectionReflection, standingExtrema, standingVoltage } from './models.js';
+import { arrowLabels, arrowLayout, matchFrame } from './arrow-layout.js';
+import ArrowTriangle from './ArrowTriangle.jsx';
+import { Area, Arrow, Box, c, ControlGroup, Curve, Dot, Drawing, FigurePlot, Guide, Key, Lab, Legend, Line, Mark, Metrics, PlayCycle, Playback, PlotStage, samples, show, showIn, Slider, SmithGrid, StagePair, tone, useCycle, usePlayhead } from './LabParts.jsx';
+import { cableDelay, cablePulse, impedance, inputReflection, lineMoment, pulseStage, reflection, reflectionMetrics, sectionInput, sectionReflection, standingExtrema, standingVoltage } from './models.js';
 
 const metric = (value, digits, suffix = '') => (Number.isFinite(value) ? value.toFixed(digits) : '∞') + suffix;
 const complex = ([r, x]) => Number.isFinite(r) && Number.isFinite(x)
@@ -17,7 +19,7 @@ export function PulseLab() {
   const matched = Math.abs(loadReflection) < 1e-9;
   const part = (name, x) => cablePulse(x, clock.time, setup)[name];
   const atSource = t => { const { out, back } = cablePulse(0, t, setup); return out + back; };
-  const place = clock.time < 2 ? 'is leaving the source' : clock.time < delay + 2 ? 'travels to the load' : matched ? 'was absorbed by the load' : clock.time < 2 * delay + 2 ? 'comes back' : 'has returned';
+  const place = pulseStage(clock.time, delay, matched);
 
   return <Lab caption="A short pulse leaves the source and takes 5 ns for each metre. A load equal to the cable’s 50 Ω absorbs it. Any other load sends part of it back, and the source learns about the load only when that part arrives.">
     <StagePair>
@@ -59,7 +61,7 @@ export function StandingWaveLab() {
   const here = standingVoltage(gamma, distance);
   const moment = d => lineMoment(gamma, d, clock.time);
 
-  return <Lab caption="The forward wave moves to the right and the returning wave to the left. Their sum stays inside a fixed outline, the standing wave. The arrows show why at the chosen plane: the returning arrow turns once for every half wavelength you move, so it helps in some places and opposes in others.">
+  return <Lab caption="The forward wave moves to the right and the returning wave to the left. Their sum stays inside a fixed outline, the standing wave. The arrows show why at the chosen plane: the returning arrow turns once for every half wavelength you move, so it helps in some places and opposes in others. Arrows that would lie on one line are drawn in rows.">
     <StagePair>
       <PlotStage formula="Along the line" status={size < 1e-9 ? 'no standing wave' : `VSWR ${metric(vswr, 2)}`}><Drawing height={262} maxWidth={440} label={`Voltages along one wavelength of line. The outline lies between ${show(minimum, 2)} and ${show(maximum, 2)} volts.`}>{width => <FigurePlot x={42} y={36} w={width - 62} h={168} xDomain={[1, 0]} yDomain={[-2.1, 2.1]} xTicks={[1, 0.75, 0.5, 0.25, [0, 'load']]} yTicks={[-2, -1, 0, 1, 2]} xLabel="Distance from the load (λ)" yLabel="Voltage (V)">{(px, py) => <>
         <path d={`M${[...samples(d => standingVoltage(gamma, d), 0, 1, 100), ...samples(d => -standingVoltage(gamma, d), 0, 1, 100).reverse()].map(([d, v]) => `${px(d).toFixed(1)} ${py(v).toFixed(1)}`).join('L')}Z`} fill={tone.total} fillOpacity=".12" stroke={tone.total} strokeWidth="1.6" strokeDasharray="5 4" />
@@ -67,7 +69,7 @@ export function StandingWaveLab() {
         <Guide d={`M${px(distance)} ${py(-2.1)}V${py(2.1)}`} color={tone.limit} width={2} /><Dot x={px(distance)} y={py(moment(distance).total)} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['forward', tone.sent], ['returning', tone.back, 'dashed'], ['sum and outline', tone.total], ['chosen plane', tone.limit, 'dashed']]} /></Key></PlotStage>
       <PlotStage formula="At the chosen plane" status={`peak ${show(here, 2, 'V')}`}><Drawing height={262} maxWidth={440} label={`Forward arrow of 1 volt and a returning arrow of ${show(size, 2)} volts add to ${show(here, 2)} volts at ${show(distance, 3)} wavelengths from the load.`}>{width => { const scale = Math.min(105, (width - 40) / 2.2); const [x, y] = [(width - 2 * scale) / 2, 132]; return <>
         <circle cx={x + scale} cy={y} r={scale * size} fill="none" stroke={tone.back} strokeWidth="1.4" strokeDasharray="4 4" /><Guide d={`M${x} ${y}H${x + 2 * scale}`} />
-        <Arrow x1={x} y1={y + 3} x2={x + scale} y2={y + 3} color={tone.sent} width={3} />{size > 0.03 && <Arrow x1={x + scale} y1={y} x2={x + scale * (1 + input[0])} y2={y - scale * input[1]} color={tone.back} width={3} dashed="7 3" />}{here > 0.03 && <Arrow x1={x} y1={y - 3} x2={x + scale * (1 + input[0])} y2={y - 3 - scale * input[1]} color={tone.total} width={4} head={11} />}</>; }}</Drawing><Key><Legend items={[['forward, 1 V', tone.sent], ['returning', tone.back, 'dashed'], ['sum', tone.total]]} /></Key></PlotStage>
+        <ArrowTriangle layout={arrowLayout({ x, y, scale, first: [1, 0], second: input })} /></>; }}</Drawing><Key><Legend items={[['forward, 1 V', tone.sent], ['returning', tone.back, 'dashed'], ['sum', tone.total]]} /></Key></PlotStage>
     </StagePair>
     <LoadControls {...load} />
     <ControlGroup title="Plane and moment"><Slider name="Distance toward source (λ)" min={0} max={1} step={0.005} value={distance} format={value => value.toFixed(3)} onChange={setDistance} /><Slider name="Moment in the cycle" min={0} max={360} value={Math.floor(clock.time)} onChange={clock.seek} format={showIn('°')} /><PlayCycle clock={clock} noun="waves" /></ControlGroup>
@@ -107,6 +109,7 @@ export function SmithLab() {
 }
 
 const design = 500;
+const benchHeight = width => Math.round(184 + 1.2 * matchFrame(width).scale);
 export function QuarterWaveLab() {
   const [load, setLoad] = useState(100);
   const [section, setSection] = useState(70.7);
@@ -116,24 +119,24 @@ export function QuarterWaveLab() {
   const total = reflection(...input);
   const front = reflection(section, 0);
   const later = [total[0] - front[0], total[1] - front[1]];
+  const [fromFront, fromInside] = [Math.hypot(...front) >= 0.005, Math.hypot(...later) >= 0.005];
   const share = 100 * (total[0] ** 2 + total[1] ** 2);
-  const polar = ([a, b]) => ({ size: Math.hypot(a, b), degrees: Math.atan2(b, a) * 180 / Math.PI });
   const shown = value => value < 0.05 ? 'under 0.1%' : show(value, 1, '%');
 
-  return <Lab caption="Part of the wave turns back at the front of the section. The rest enters, and some of it comes out again after travelling through the section and back. A good design makes those two returns equal and opposite. That happens only near the frequency where the section is a quarter wavelength long.">
+  return <Lab caption="Part of the wave turns back at the front of the section. The rest enters, and some of it comes out again after travelling through the section and back. A good design makes those two returns equal and opposite. That happens near the frequency where the section is a quarter wavelength long, and again at three quarters, here 1,500 MHz.">
     <StagePair>
-      <PlotStage formula="Two returns" status={`section is ${show(length, 3, 'λ')} long`}><Drawing height={340} maxWidth={440} label={`A 50 ohm feed, a ${show(section, 1)} ohm section and a ${load} ohm load. ${show(share, 1)} percent of the power returns.`}>{width => { const [a, b] = [width * 0.3, width * 0.76]; const y = 66; const scale = Math.min(128, width * 0.54); const [ox, oy] = [width / 2, 238]; return <>
+      <PlotStage formula="Two returns" status={`section is ${show(length, 3, 'λ')} long`}><Drawing height={benchHeight} maxWidth={440} label={`A 50 ohm feed, a ${show(section, 1)} ohm section and a ${load} ohm load. ${show(share, 1)} percent of the power returns.`}>{width => { const [a, b] = [width * 0.3, width * 0.76]; const y = 66; const { scale, x: ox, y: oy } = matchFrame(width); const layout = arrowLayout({ x: ox, y: oy, scale, first: front, second: later });
+        const names = [fromFront && ['first', '1'], fromInside && ['second', '2'], ['sum', 'sum']].filter(Boolean); const inks = { first: tone.back, second: tone.current, sum: tone.total }; return <>
         <Line x1={8} x2={a} y={y} gap={34} /><Line x1={a} x2={b} y={y} gap={22} color={tone.limit} fill={0.2} /><Box x={b} y={y - 22} w={width - b - 8} h={44} lines={[`${load} Ω`]} tone={c.ink} size={13} />
         <path d={'M' + samples(t => 8 * Math.sin(2 * Math.PI * length * t), 0, 1, 60).map(([t, v]) => `${(a + (b - a) * t).toFixed(1)} ${(y - v).toFixed(1)}`).join('L')} fill="none" stroke={tone.sent} strokeWidth="2.6" /><Mark x={(8 + a) / 2} y={30}>50 Ω</Mark><Mark x={(a + b) / 2} y={30} color={tone.limit}>{show(section, 1, 'Ω')}</Mark>
-        <Arrow x1={a - 4} y1={104} x2={a - 48} y2={104} color={tone.back} width={2.6} /><Mark x={a + 4} y={109} anchor="start" color={tone.back}>1. from the front</Mark><Arrow x1={a - 4} y1={128} x2={a - 48} y2={128} color={tone.current} width={2.6} dashed="7 3" /><Mark x={a + 4} y={133} anchor="start" color={tone.current}>2. from inside</Mark>
-        <circle cx={ox} cy={oy} r="2.5" fill={c.ink} /><Guide d={`M12 ${oy}H${width - 12}`} width={1.2} />
-        {Math.hypot(...front) * scale > 6 && <Arrow x1={ox} y1={oy} x2={ox + scale * front[0]} y2={oy - scale * front[1]} color={tone.back} width={3} />}{Math.hypot(...later) * scale > 6 && <Arrow x1={ox + scale * front[0]} y1={oy + 7} x2={ox + scale * total[0]} y2={oy + 7 - scale * total[1]} color={tone.current} width={3} dashed="7 3" />}
-        {Math.hypot(...total) * scale > 6 ? <Arrow x1={ox} y1={oy - 7} x2={ox + scale * total[0]} y2={oy - 7 - scale * total[1]} color={tone.total} width={4} head={11} /> : <circle cx={ox} cy={oy - 7} r="5" fill={tone.total} />}</>; }}</Drawing><Key><Legend items={[['front', tone.back], ['inside', tone.current, 'dashed'], ['both together', tone.total]]} /></Key></PlotStage>
-      <PlotStage formula="Across frequency" status={`${shown(share)} returns`}><Drawing height={340} maxWidth={440} label={`Reflected power against frequency. At ${frequency} megahertz ${show(share, 1)} percent returns.`}>{width => <FigurePlot x={46} y={36} w={width - 66} h={248} xDomain={[250, 1500]} yDomain={[0, 70]} xTicks={width < 330 ? [500, 1000, 1500] : [250, 500, 750, 1000, 1250, 1500]} yTicks={[0, 20, 40, 60]} xLabel="Frequency (MHz)" yLabel="Returned power (%)">{(px, py) => { const at = f => 100 * sectionReflection(load, section, f, design) ** 2; return <>
-        <Area points={samples(at, 250, 1500, 160)} px={px} py={py} tone={tone.total} base={0} /><Curve points={samples(at, 250, 1500, 160)} px={px} py={py} tone={tone.total} width={2.8} /><Guide d={`M${px(design)} ${py(0)}V${py(70)}`} color={tone.limit} width={2} /><Dot x={px(frequency)} y={py(at(frequency))} r={6.5} /></>; }}</FigurePlot>}</Drawing><Key><Legend items={[['returned power', tone.total], ['quarter wavelength', tone.limit, 'dashed']]} /></Key></PlotStage>
+        {fromFront && <Arrow x1={a - 4} y1={104} x2={a - 48} y2={104} color={tone.back} width={2.6} />}<Mark x={a + 4} y={109} anchor="start" color={tone.back}>{fromFront ? '1. from the front' : 'nothing from the front'}</Mark>{fromInside && <Arrow x1={a - 4} y1={128} x2={a - 48} y2={128} color={tone.current} width={2.6} dashed="7 3" />}<Mark x={a + 4} y={133} anchor="start" color={tone.current}>{fromInside ? '2. from inside' : 'nothing from inside'}</Mark>
+        <path d={`M12 146H${width - 12}`} stroke={c.grid} strokeWidth="1.4" /><Guide d={`M12 ${oy}H${width - 12}`} width={1.2} /><circle cx={ox} cy={oy} r={scale / 2} fill="none" stroke={c.axis} strokeWidth="1.3" strokeDasharray="4 4" /><Mark x={12} y={benchHeight(width) - 7} anchor="start" color={c.muted}>ring: 25% returns</Mark><ArrowTriangle layout={layout} first={tone.back} second={tone.current} />
+        {arrowLabels(layout, names, [4, 150, width - 4, benchHeight(width) - 23]).map(({ name, text, x, y: at }) => <Mark key={name} x={x} y={at + 5} color={inks[name]}>{text}</Mark>)}</>; }}</Drawing><Key><Legend items={[['front', tone.back], ['inside', tone.current, 'dashed'], ['both together', tone.total]]} /></Key></PlotStage>
+      <PlotStage formula="Across frequency" status={`${shown(share)} returns`}><Drawing height={benchHeight} maxWidth={440} label={`Reflected power against frequency. At ${frequency} megahertz ${show(share, 1)} percent returns.`}>{(width, height) => <FigurePlot x={46} y={36} w={width - 66} h={height - 92} xDomain={[250, 1500]} yDomain={[0, 50]} xTicks={width < 330 ? [500, 1000, 1500] : [250, 500, 750, 1000, 1250, 1500]} yTicks={[0, 10, 20, 30, 40, 50]} xLabel="Frequency (MHz)" yLabel="Returned power (%)">{(px, py) => { const at = f => 100 * sectionReflection(load, section, f, design) ** 2; return <>
+        <Area points={samples(at, 250, 1500, 160)} px={px} py={py} tone={tone.total} base={0} /><Curve points={samples(at, 250, 1500, 160)} px={px} py={py} tone={tone.total} width={2.8} /><Guide d={`M${px(design)} ${py(0)}V${py(50)}`} color={tone.limit} width={2} /><Dot x={px(frequency)} y={py(at(frequency))} r={6.5} /></>; }}</FigurePlot>}</Drawing><Key><Legend items={[['returned power', tone.total], ['quarter wavelength', tone.limit, 'dashed']]} /></Key></PlotStage>
     </StagePair>
     <ControlGroup title="Signal"><Slider name="Frequency" min={250} max={1500} step={25} value={frequency} onChange={setFrequency} format={showIn('MHz')} /></ControlGroup>
-    <ControlGroup title="Section and load"><Slider name="Section impedance" min={40} max={110} step={0.1} value={section} onChange={setSection} format={showIn('Ω', 1)} /><Slider name="Load resistance" min={25} max={200} step={5} value={load} onChange={setLoad} format={showIn('Ω')} /></ControlGroup>
+    <ControlGroup title="Section and load"><Slider name="Section impedance" min={50} max={110} step={0.1} value={section} onChange={setSection} format={showIn('Ω', 1)} /><Slider name="Load resistance" min={50} max={200} step={5} value={load} onChange={setLoad} format={showIn('Ω')} /></ControlGroup>
     <Metrics items={[['Input impedance', complex(input)], ['Returned power', shown(share)], ['Best section for this load', show(Math.sqrt(50 * load), 1, 'Ω')]]} />
   </Lab>;
 }

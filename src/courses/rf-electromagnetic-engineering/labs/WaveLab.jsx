@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Arrow, c, ControlGroup, Curve, Dot, Drawing, FigurePlot, Guide, Key, Lab, Legend, Mark, Metrics, PlayCycle, PlotStage, samples, show, Slider, Span, StagePair, tone, useCycle } from './LabParts.jsx';
-import { normalisedField, planeWave } from './models.js';
+import { normalisedField, planeWave, probePositions } from './models.js';
 
-const probes = [['A', 0.5, tone.back], ['B', 1, tone.total]];
+const probes = [['A', probePositions[0], tone.back], ['B', probePositions[1], tone.total]];
 
 export default function WaveLab() {
   const [frequency, setFrequency] = useState(300);

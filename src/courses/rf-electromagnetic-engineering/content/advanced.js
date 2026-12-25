@@ -41,7 +41,7 @@ export const budget = {
   figureAfter: 'Spreading and capture combine',
   conceptFigures: { 'Use dBm for a power level and dB for a ratio': 'power-scale', 'Margin is specific to a receiver requirement': 'level-diagram' },
   lab: 'link-budget',
-  labPrompt: 'At 2.4 GHz, move Distance from 1 km to 2 km. Compare received power and noise. Then halve Noise bandwidth from 1 MHz to 0.5 MHz and identify the quantity that changes.',
+  labPrompt: 'At 2.4 GHz, move Distance from 1 km to 2 km. Compare received power and noise. Then halve Noise bandwidth from 1 MHz to 0.5 MHz and see which readouts change and which stay fixed.',
   labModelNote: 'The receiver model uses 290 K source noise and fixed noise figure. The receiver unit explains how bandwidth and noise figure set the displayed sensitivity.',
   intuition: 'A water utility needs to know whether a hillside sensor can reach a rooftop gateway. The baseline ledger follows power from transmitter output to receiver input.',
   concepts: [
@@ -80,7 +80,7 @@ export const receivers = {
   },
   lab: 'receiver-sensitivity',
   labPrompt: 'Start with the amplifier at the antenna and a 3 dB cable after it. Tick Cable comes first and compare the noise figure and the weakest usable signal. Then halve Noise bandwidth from 1 MHz to 0.5 MHz.',
-  labModelNote: 'The cable is at 290 K, so its noise figure equals its loss. The later electronics have a noise figure of 8 dB, and the signal must be 13 dB above the noise.',
+  labModelNote: 'The cable is at 290 K, so its noise figure equals its loss. The amplifier has a noise figure of 1 dB and the later electronics 8 dB, and the signal must be 13 dB above the noise.',
   intuition: 'A telemetry receiver needs to hear a weak signal in a narrow channel. A wider filter passes more noise, while a filter ahead of the first amplifier can also protect against overload.',
   concepts: [
     concept('Follow the receiver chain', 'An input filter admits the desired radio band and rejects energy outside it. A low-noise amplifier (LNA) raises weak signals while adding as little noise as practical. A mixer combines the incoming waveform with a local oscillator (LO), an internal reference tone, to translate the desired band to a lower intermediate frequency (IF) or to baseband around zero frequency.\n\nA filter limits the band before an analogue-to-digital converter (ADC) samples it. Sampling can fold signals from outside the band into it, which is called aliasing. The Digital Signal Processing course covers it.\n\nA sufficiently strong unwanted signal can cause gain compression, where output stops increasing proportionally with input. Nonlinearity can also create new spectral components. An amplifier that improves sensitivity for a weak signal can reduce headroom for strong ones.'),

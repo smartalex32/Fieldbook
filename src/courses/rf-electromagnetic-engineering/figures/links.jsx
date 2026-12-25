@@ -1,5 +1,6 @@
 import React from 'react';
 import { cascade, linkBudget, thermalNoiseDbm, twoPaths } from '../labs/models.js';
+import { routes, twoTones } from './geometry.js';
 import { Amplifier, Area, Arrow, ArrowSum, Bar, Box, c, Cross, Curve, Dipole, Dot, Filter, FigurePlot, Fronts, Ground, Guide, Label, Line, Mark, Mast, Mixer, Note, Resistor, samples, show, Span, tone, Wave } from './parts.jsx';
 
 const turn = 2 * Math.PI;
@@ -20,7 +21,7 @@ function LevelAndMargin() {
 }
 
 function WaysToArrive() {
-  return <><Ground y={164} depth={10} /><Mast x={36} y={62} base={164} /><Mast x={364} y={92} base={164} /><rect x="170" y="86" width="62" height="78" fill={tone.frame} fillOpacity=".3" stroke={tone.frame} strokeWidth="2" /><path d="M36 62L364 92" stroke={tone.sent} strokeWidth="2.6" /><path d="M36 62L118 164L170 118" fill="none" stroke={tone.back} strokeWidth="2" strokeDasharray="6 4" /><Cross x={170} y={118} /><path d="M36 62L201 20L364 92" fill="none" stroke={tone.back} strokeWidth="2.2" strokeDasharray="6 4" /><path d="M150 20H252" stroke={tone.frame} strokeWidth="4" /><Mark x={128} y={90} color={tone.sent}>direct</Mark><Mark x={312} y={46} color={tone.back}>reflected</Mark><Mark x={201} y={13}>metal roof</Mark><Mark x={201} y={136}>wall</Mark><Mark x={123} y={125}>absorbed</Mark><Note x={200} y={192}>each surviving path brings its own copy</Note></>;
+  return <><Ground y={164} depth={10} /><Mast x={36} y={62} base={164} /><Mast x={364} y={92} base={164} /><rect x="170" y="86" width="62" height="78" fill={tone.frame} fillOpacity=".3" stroke={tone.frame} strokeWidth="2" /><path d="M36 62L364 92" stroke={tone.sent} strokeWidth="2.6" /><path d={'M' + routes.ground.map(p => p.join(' ')).join('L')} fill="none" stroke={tone.back} strokeWidth="2" strokeDasharray="6 4" /><Cross x={170} y={99} /><path d={'M' + routes.roof.map(p => p.join(' ')).join('L')} fill="none" stroke={tone.back} strokeWidth="2.2" strokeDasharray="6 4" /><path d="M106 20H208" stroke={tone.frame} strokeWidth="4" /><Mark x={128} y={90} color={tone.sent}>direct</Mark><Mark x={312} y={46} color={tone.back}>reflected</Mark><Mark x={157} y={13}>metal roof</Mark><Mark x={201} y={136}>wall</Mark><Mark x={118} y={113}>absorbed</Mark><Note x={200} y={192}>each surviving path brings its own copy</Note></>;
 }
 
 function ArrowsCancel() {
@@ -35,7 +36,8 @@ function NarrowAndWide() {
 }
 
 function SpreadThenCapture() {
-  return <><Dipole x={40} y={96} h={40} /><path d="M46 96L330 40M46 96L330 152" stroke={tone.sent} strokeWidth="1.8" strokeDasharray="6 4" /><Fronts x={40} y={96} radii={[120, 205, 290]} from={-11} to={11} /><rect x="322" y="82" width="28" height="28" fill={tone.back} fillOpacity=".4" stroke={tone.back} strokeWidth="2.4" /><Mark x={40} y={138}>Pₜ</Mark><Mark x={40} y={155}>with gain Gₜ</Mark><Mark x={196} y={26}>1. power spreads over the distance d</Mark><Mark x={356} y={68} color={tone.back}>Pᵣ</Mark><Mark x={340} y={174} color={tone.back}>2. gain Gᵣ sets</Mark><Mark x={340} y={191} color={tone.back}>the area caught</Mark><Span x1={46} y1={176} x2={274} y2={176} /><Mark x={160} y={194}>d</Mark></>;
+  return <><Dipole x={40} y={122} h={40} /><path d="M46 122L330 66M46 122L330 178" stroke={tone.sent} strokeWidth="1.8" strokeDasharray="6 4" /><Fronts x={40} y={122} radii={[110, 190, 270]} from={-11} to={11} /><rect x="322" y="108" width="28" height="28" fill={tone.back} fillOpacity=".4" stroke={tone.back} strokeWidth="2.4" /><Mark x={40} y={164}>Pₜ</Mark><Mark x={8} y={181} anchor="start">with gain Gₜ</Mark><Mark x={8} y={20} anchor="start">1. power spreads over the distance d</Mark><Mark x={390} y={46} anchor="end" color={tone.back}>2. gain Gᵣ sets the area caught</Mark><Guide d="M336 54V104" color={tone.back} /><Mark x={358} y={127} anchor="start" color={tone.back}>Pᵣ</Mark>
+    <Guide d="M336 140V210M40 188V210" dash="3 3" width={1.2} /><Span x1={40} y1={204} x2={336} y2={204} /><Mark x={188} y={222}>d</Mark></>;
 }
 
 function PowerScale() {
@@ -102,8 +104,8 @@ function CalibrationPlane() {
 }
 
 function TwoFilterWidths() {
-  const level = (rbw, floor) => f => 10 * Math.log10([-10, 10].reduce((sum, at) => sum + 10 ** (-20 / 10) * Math.exp(-2.77 * ((f - at) / rbw) ** 2), 10 ** (floor / 10)));
-  return <FigurePlot x={50} y={34} w={330} h={128} xDomain={[-60, 60]} yDomain={[-90, -10]} xTicks={[-50, 0, 50]} yTicks={[-80, -50, -20]} xLabel="Frequency from centre (kHz)" yLabel="Level (dBm)">{(px, py) => <><Curve points={samples(level(30, -60), -60, 60, 200)} px={px} py={py} tone={tone.limit} width={2.4} dash="7 4" /><Curve points={samples(level(3, -70), -60, 60, 400)} px={px} py={py} tone={tone.back} width={2.4} /><Mark x={px(-56)} y={py(-58)} anchor="start" color={tone.limit}>30 kHz filter</Mark><Mark x={px(19)} y={py(-62)} anchor="start" color={tone.back}>3 kHz filter</Mark></>}</FigurePlot>;
+  return <FigurePlot x={50} y={34} w={330} h={150} xDomain={[-100, 100]} yDomain={[-90, -10]} xTicks={[-100, -50, 0, 50, 100]} yTicks={[-80, -50, -20]} xLabel="Frequency from centre (kHz)" yLabel="Level (dBm)">{(px, py) => <><Curve points={samples(twoTones(30), -100, 100, 200)} px={px} py={py} tone={tone.limit} width={2.4} dash="7 4" /><Curve points={samples(twoTones(3), -100, 100, 400)} px={px} py={py} tone={tone.back} width={2.4} />
+    <Span x1={px(-93)} y1={py(-60) + 1.5} x2={px(-93)} y2={py(-70) - 1.5} width={1.8} head={5.5} /><Mark x={px(-97)} y={py(-80)} anchor="start">10 dB lower</Mark><Mark x={px(-96)} y={py(-27)} anchor="start" color={tone.limit}>30 kHz filter</Mark><Mark x={px(97)} y={py(-80)} anchor="end" color={tone.back}>3 kHz filter</Mark></>}</FigurePlot>;
 }
 
 export default {
@@ -113,7 +115,7 @@ export default {
   'ways-to-arrive': [202, WaysToArrive],
   'propagation-paths': [166, ArrowsCancel],
   'narrow-and-wide-signals': [206, NarrowAndWide],
-  'link-budgets': [202, SpreadThenCapture],
+  'link-budgets': [230, SpreadThenCapture],
   'power-scale': [174, PowerScale],
   'level-diagram': [212, LevelDiagram],
   'through-the-filter': [218, ThroughTheFilter],
@@ -125,5 +127,5 @@ export default {
   'cascade-share': [184, CascadeShare],
   'rf-measurement': [164, AnalyserWaves],
   'calibration-plane': [188, CalibrationPlane],
-  'two-filter-widths': [210, TwoFilterWidths],
+  'two-filter-widths': [232, TwoFilterWidths],
 };

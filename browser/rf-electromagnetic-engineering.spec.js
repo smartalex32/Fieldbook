@@ -16,6 +16,11 @@ test('field and boundary labs reach the results named in their prompts', async (
   await lab.getByRole('slider', { name: 'Rise time' }).fill('0.5');
   await expect(labMetric(lab, 'While the flux rises')).toHaveText('−40.0 mV');
 
+  lab = await openLab(page, course, 'waves-and-phase');
+  await expect(lab.getByText('B is 0.67 ns later', { exact: true })).toBeVisible();
+  await lab.getByRole('slider', { name: 'Relative permittivity (ratio)' }).fill('4');
+  await expect(lab.getByText('B is 1.33 ns later', { exact: true })).toBeVisible();
+
   lab = await openLab(page, course, 'polarisation');
   await lab.getByRole('slider', { name: 'Antenna angle' }).fill('60');
   await expect(labMetric(lab, 'Power taken in')).toHaveText('25.0%');
@@ -52,6 +57,12 @@ test('line and link labs reach the results named in their prompts', async ({ pag
   await expect(labMetric(lab, 'Returned power')).toHaveText('under 0.1%');
   await lab.getByRole('slider', { name: 'Frequency' }).fill('1000');
   await expect(labMetric(lab, 'Input impedance')).toHaveText('100.0 + j0.0 Ω');
+  await lab.getByRole('slider', { name: 'Frequency' }).fill('1500');
+  await expect(labMetric(lab, 'Returned power')).toHaveText('under 0.1%');
+  await lab.getByRole('slider', { name: 'Frequency' }).fill('500');
+  await lab.getByRole('slider', { name: 'Section impedance' }).fill('50');
+  await expect(lab.getByText('nothing from the front', { exact: true })).toBeVisible();
+  await expect(labMetric(lab, 'Input impedance')).toHaveText('25.0 + j0.0 Ω');
 
   lab = await openLab(page, course, 'propagation-paths');
   await lab.getByRole('slider', { name: 'Extra path length' }).fill('6.25');

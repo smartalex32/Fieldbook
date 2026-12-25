@@ -63,6 +63,9 @@ export default {
     "λ": "Wavelength, in metres."
   },
   "transmission-lines": {
+    "j": "Imaginary unit, whose square is −1.",
+    "ω": "Angular frequency, in rad/s.",
+    "t": "Time, in seconds.",
     "C′": "Capacitance per unit length, in F/m.",
     "L′": "Inductance per unit length, in H/m.",
     "Z_0": "Characteristic impedance of the line, in ohms.",
@@ -147,14 +150,14 @@ export default {
   },
   "antenna-radiation": {
     "λ": "Free-space wavelength, in metres.",
-    "d": "Distance from the antenna at which the far field starts, in metres.",
+    "d": "Distance from the antenna, in metres.",
     "a": "Largest dimension of the antenna, in metres.",
     "θ": "Angle from the axis of the dipole."
   },
   "propagation-paths": {
     "λ": "Propagation wavelength, in metres.",
-    "A_1": "Electric field amplitude of the first copy.",
-    "A_2": "Electric field amplitude of the second copy.",
+    "A_1": "Voltage amplitude of the first copy, in volts.",
+    "A_2": "Voltage amplitude of the second copy, in volts.",
     "Δφ": "Phase difference between the paths, in radians.",
     "Δd": "Extra length of the second path, in metres."
   }

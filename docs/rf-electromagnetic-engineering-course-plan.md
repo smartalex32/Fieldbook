@@ -127,14 +127,14 @@ Each lab pairs a picture of the mechanism with a chart or second view, and its c
 
 | Lab | Lesson | Controls and defaults | Limits |
 | --- | --- | --- | --- |
-| Coil voltage | `maxwell-laws` | Highest flux 2 µWb, rise 1 ms, 10 turns | Fixed 1 ms hold and 2 ms fall. Same flux through each turn. |
-| Travelling wave | `waves-and-phase` | 300 MHz, relative permittivity 1, source phase 0° | One sinusoidal plane wave in a uniform, lossless, non-magnetic material. |
+| Coil voltage | `maxwell-laws` | Highest flux 2 µWb, rise 1 ms, 10 turns | Fixed 1 ms hold and 2 ms fall. Same flux through each turn. Flux 1 to 2 µWb and 5 to 10 turns keep every voltage step readable on one fixed axis. |
+| Travelling wave | `waves-and-phase` | 300 MHz, relative permittivity 1, source phase 0° | One sinusoidal plane wave in a uniform, lossless, non-magnetic material. Probes at 0.5 m and 0.7 m, always less than one wavelength apart. |
 | Antenna and polarisation | `polarisation` | Linear wave, antenna at 0° | Ideal linear antenna. |
 | Boundary | `reflection-and-refraction` | Air into index 2 at 30° | Flat, still boundary between lossless, non-magnetic materials. |
 | Path clearance | `diffraction` | Roof at 500 m of 1,000 m, 5 m below the path, 2.4 GHz | Geometry only, with no loss in decibels. |
 | Cable pulse | `transmission-lines` | 2.0 m of 50 Ω cable, 50 Ω load | Lossless, 0.2 m/ns, matched source. |
 | Standing waves | `standing-waves` | 100 Ω load, plane at 0.125 λ | Lossless 50 Ω line, 1 V peak incident wave, passive load. |
-| Quarter-wave match | `impedance-matching` | 500 MHz, 70.7 Ω section, 100 Ω load | Section is a quarter wavelength at 500 MHz. The load is a constant resistance. |
+| Quarter-wave match | `impedance-matching` | 500 MHz, 70.7 Ω section, 100 Ω load | Section is a quarter wavelength at 500 MHz and three quarters at 1,500 MHz. The load is a constant resistance. Section 50 to 110 Ω and load 50 to 200 Ω, so the arrows can be drawn large. |
 | Smith chart | `smith-chart` | 100 Ω load, zero distance | Lossless 50 Ω line. |
 | Two paths | `propagation-paths` | Echo amplitude 0.7, no extra path, 2.4 GHz | One steady tone and two paths. |
 | Link budget | `link-budgets` | 2.4 GHz, 1 km, 1 MHz, 3 dB | Free space, matched aligned antennas, no interference or fading. |
@@ -177,4 +177,4 @@ A time trace and a spatial snapshot now introduce period and wavelength before f
 
 ## Visual rebuild, 24 December 2026
 
-Claude rebuilt the course visuals. There are 74 drawings (12 before) and 12 labs (4 before). Every lesson now opens with an everyday picture and has at least two drawings. Terms such as evanescent, broadside, passive load and noise factor are explained at first use. Lesson order, identifiers, questions and answers are unchanged. The drawings and labs use one colour meaning across the three radio courses, recorded in `src/components/lab/RadioFigure.jsx`. Independent review of the rebuilt visuals is pending.
+Claude rebuilt the course visuals. There are 74 drawings (12 before) and 12 labs (4 before). Every lesson now opens with an everyday picture and has at least two drawings. Terms such as evanescent, broadside, passive load and noise factor are explained at first use. Lesson order, identifiers, questions and answers are unchanged. The drawings and labs use one colour meaning across the three radio courses, recorded in `src/components/lab/RadioFigure.jsx`. A review on the same day corrected 24 points. Arrows that would hide one another are now drawn in rows. Coordinates that a drawing's meaning depends on live in `figures/geometry.js` and `labs/arrow-layout.js`, where the Node tests check them. The definition of a phasor moved from `waves-and-phase` to `transmission-lines`, beside its refresher links.

@@ -4,9 +4,11 @@ import test from 'node:test';
 import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/rf-electromagnetic-engineering/course.js';
+import { patches, routes, sliceEdge, twoTones } from '../src/courses/rf-electromagnetic-engineering/figures/geometry.js';
+import { arrowLabels, arrowLayout, boxClearance, matchFrame } from '../src/courses/rf-electromagnetic-engineering/labs/arrow-layout.js';
 import {
   boundaryPower, cableDelay, cablePulse, cascade, coilFlux, coilVoltage, detour, fieldTip, fresnelRadius,
-  impedance, inputReflection, lineMoment, linkBudget, normalisedField, openingField, planeWave, receivedShare, reflection,
+  impedance, inputReflection, lineMoment, linkBudget, normalisedField, openingField, planeWave, probePositions, pulseStage, rayShift, receivedShare, reflection,
   reflectionMetrics, refractedAngle, sectionInput, sectionReflection, standingExtrema, standingVoltage, thermalNoiseDbm, twoPaths, VACUUM_SPEED,
 } from '../src/courses/rf-electromagnetic-engineering/labs/models.js';
 
@@ -234,4 +236,100 @@ test('cascade noise depends on the order of cable and amplifier', () => {
   close(cascade([cable, amplifier]).gainDb, 17);
   close(thermalNoiseDbm(1e6), -113.975, 0.001);
   close(thermalNoiseDbm(5e5) - thermalNoiseDbm(1e6), -10 * Math.log10(2));
+});
+
+const apart = ([x1, y1, x2, y2], other) => Math.max(...Array.from({ length: 21 }, (_, k) => boxClearance([x1 + (x2 - x1) * k / 20, y1 + (y2 - y1) * k / 20, 0, 0], other)));
+const reach = ([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1);
+
+test('arrows that add never hide one another', () => {
+  const scale = 66;
+  for (const amplitude of [0.3, 0.7, 1]) {
+    for (let degrees = 0; degrees < 360; degrees += 3) {
+      const second = [amplitude * Math.cos(degrees * Math.PI / 180), amplitude * Math.sin(degrees * Math.PI / 180)];
+      const { first, second: echo, sum } = arrowLayout({ x: 0, y: 0, scale, first: [1, 0], second });
+      close(reach(first), scale);
+      close(reach(echo), scale * amplitude);
+      close(reach(sum), scale * Math.hypot(1 + second[0], second[1]));
+      for (const [a, b] of [[first, echo], [echo, first], [first, sum], [sum, first]]) {
+        assert.ok(reach(a) < 9 || apart(a, b) >= 9, `an arrow is covered at ${amplitude} and ${degrees} degrees`);
+      }
+    }
+  }
+  const opposed = arrowLayout({ x: 0, y: 0, scale, first: [1, 0], second: [-1, 0] });
+  assert.deepEqual([opposed.first[1], opposed.second[1], opposed.sum[1]], [-10, 0, 10]);
+});
+
+test('quarter-wave arrows and their labels stay readable at every setting', () => {
+  for (const width of [256, 330, 440]) {
+    const { scale, x, y } = matchFrame(width);
+    const frame = [4, 150, width - 4, 161 + 1.2 * scale];
+    for (let section = 50; section <= 110; section += 10) {
+      for (let load = 50; load <= 200; load += 25) {
+        for (let frequency = 250; frequency <= 1500; frequency += 50) {
+          const total = reflection(...sectionInput(load, section, 0.25 * frequency / 500));
+          const front = reflection(section, 0);
+          const inside = [total[0] - front[0], total[1] - front[1]];
+          const arrows = arrowLayout({ x, y, scale, first: front, second: inside });
+          for (const [x1, y1, x2, y2] of [arrows.first, arrows.second, arrows.sum]) {
+            assert.ok(Math.min(x1, x2) > 4 && Math.max(x1, x2) < width - 4 && Math.min(y1, y2) > 146 && Math.max(y1, y2) < 173 + 1.2 * scale);
+          }
+          const names = [Math.hypot(...front) >= 0.005 && ['first', '1'], Math.hypot(...inside) >= 0.005 && ['second', '2'], ['sum', 'sum']].filter(Boolean);
+          const labels = arrowLabels(arrows, names, frame);
+          labels.forEach(({ text, x: cx, y: cy }, k) => {
+            const box = [cx, cy, text.length * 3.8, 7];
+            for (const [name] of names) assert.ok(boxClearance(box, arrows[name]) >= 5, `label ${text} touches an arrow at ${section}, ${load}, ${frequency}, ${width}`);
+            for (const other of labels.slice(0, k)) assert.ok(Math.abs(cy - other.y) >= 16 || Math.abs(cx - other.x) >= (text.length + other.text.length) * 3.8 + 2);
+          });
+        }
+      }
+    }
+  }
+});
+
+test('a quarter-wave section matches again at three quarters of a wavelength', () => {
+  close(sectionReflection(100, Math.sqrt(5000), 1500, 500), 0);
+  assert.ok(sectionReflection(100, 70.7, 1000, 500) ** 2 > 0.11);
+});
+
+test('the two wave probes never record the same trace', () => {
+  const gap = probePositions[1] - probePositions[0];
+  close(gap, 0.2);
+  close(1e9 * gap / planeWave(300e6, 1).speed, 0.667, 0.001);
+  for (let mhz = 150; mhz <= 600; mhz += 25) {
+    for (let permittivity = 1; permittivity <= 4; permittivity += 0.25) {
+      const turns = gap / planeWave(mhz * 1e6, permittivity).wavelength;
+      assert.ok(turns > 0.09 && turns < 0.81, `${turns} turns at ${mhz} MHz and permittivity ${permittivity}`);
+    }
+  }
+});
+
+test('the arriving and returning rays stay apart near the normal', () => {
+  for (let angle = 0; angle <= 85; angle += 1) {
+    assert.ok(2 * (116 * Math.sin(angle * Math.PI / 180) + rayShift(116, angle)) >= 27.9);
+  }
+  assert.equal(rayShift(116, 7), 0);
+});
+
+test('the pulse status follows the whole pulse, not only its peak', () => {
+  assert.deepEqual([1, 5, 13, 14].map(t => pulseStage(t, 10, true)), ['is leaving the source', 'travels to the load', 'is entering the load', 'was absorbed by the load']);
+  assert.deepEqual([13, 23, 24].map(t => pulseStage(t, 10, false)), ['comes back', 'is reaching the source', 'has returned']);
+  assert.ok(cablePulse(2, 13, { lengthM: 2, loadReflection: 0 }).out > 0);
+  close(cablePulse(2, 14, { lengthM: 2, loadReflection: 0 }).out, 0);
+});
+
+test('drawings keep the geometry their captions describe', () => {
+  for (const [name, [a, b, c]] of Object.entries(routes)) {
+    const slope = ([x1, y1], [x2, y2]) => Math.atan2(Math.abs(y2 - y1), x2 - x1) * 180 / Math.PI;
+    close(slope(a, b), slope(b, c), 0.5);
+    assert.ok(b[0] > a[0] && c[0] > b[0], name);
+  }
+  close(patches.far - patches.source[0], 2 * (patches.near - patches.source[0]));
+  close(sliceEdge(patches.near), patches.side / 2);
+  close(sliceEdge(patches.far), patches.side);
+  for (const edge of [-100, -90, 90, 100]) {
+    close(twoTones(30)(edge), -60, 0.05);
+    close(twoTones(30)(edge) - twoTones(3)(edge), 10, 0.05);
+  }
+  // The wide filter shows one hump and the narrow one shows two.
+  assert.ok(twoTones(30)(0) > twoTones(30)(10) && twoTones(3)(0) < twoTones(3)(10) - 20);
 });

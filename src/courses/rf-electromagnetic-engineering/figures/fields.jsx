@@ -105,13 +105,16 @@ function ClosedBoxes() {
 }
 
 function CapacitorGap() {
-  return <><path d="M20 92H168M232 92H380" stroke={tone.frame} strokeWidth="4" /><path d="M168 48V136M232 48V136" stroke={tone.frame} strokeWidth="6" />{[60, 81, 103, 124].map(y => <Arrow key={y} x1={173} y1={y} x2={227} y2={y} color={tone.sent} width={2.2} />)}
-    <Arrow x1={30} y1={80} x2={84} y2={80} color={tone.current} width={2.8} /><Arrow x1={312} y1={80} x2={366} y2={80} color={tone.current} width={2.8} />{[112, 200, 288].map(x => <g key={x}><ellipse cx={x} cy={92} rx="13" ry="62" fill="none" stroke={tone.current} strokeWidth="2.2" strokeDasharray={x === 200 ? '6 4' : undefined} /><path d={`M${x + 8} 97l5 -9l5 9`} fill="none" stroke={tone.current} strokeWidth="2.4" /></g>)}
+  const arrows = [60, 81, 103, 124];
+  // Each ring is seen from one side. Its far half is broken where the wire or the electric field passes in front of it.
+  return <>{[112, 200, 288].map(x => <path key={x} d={`M${x} 30A13 62 0 0 0 ${x} 154`} fill="none" stroke={tone.current} strokeWidth="1.8" strokeDasharray={x === 200 ? '6 4' : undefined} />)}<path d={'M92 92H107M268 92H283' + arrows.map(y => `M180 ${y}H196`).join('')} stroke={c.plot} strokeWidth="11" />
+    <path d="M20 92H168M232 92H380" stroke={tone.frame} strokeWidth="4" /><path d="M168 48V136M232 48V136" stroke={tone.frame} strokeWidth="6" />{arrows.map(y => <Arrow key={y} x1={173} y1={y} x2={227} y2={y} color={tone.sent} width={2.2} />)}
+    <Arrow x1={30} y1={80} x2={84} y2={80} color={tone.current} width={2.8} /><Arrow x1={312} y1={80} x2={366} y2={80} color={tone.current} width={2.8} />{[112, 200, 288].map(x => <g key={x}><path d={`M${x} 30A13 62 0 0 1 ${x} 154`} fill="none" stroke={tone.current} strokeWidth="2.6" strokeDasharray={x === 200 ? '6 4' : undefined} /><path d={`M${x + 7} 107h11l-5.5 11Z`} fill={tone.current} /></g>)}
     <Mark x={56} y={178}>charge flows</Mark><Mark x={200} y={178} color={tone.sent}>electric field grows</Mark><Mark x={344} y={178}>charge flows</Mark><Note x={200} y={198}>the same magnetic circulation at all three places</Note><Mark x={200} y={18} color={tone.current}>magnetic circulation</Mark></>;
 }
 
 function TinyBoxAndLoop() {
-  return <><Mark x={104} y={20}>divergence: a tiny box</Mark><rect x="72" y="56" width="64" height="64" fill={tone.total} fillOpacity=".1" stroke={tone.total} strokeWidth="2.2" /><Arrow x1={34} y1={88} x2={70} y2={88} color={tone.sent} width={2.6} /><Arrow x1={138} y1={88} x2={194} y2={88} color={tone.sent} width={2.6} />
+  return <><Mark x={104} y={20}>divergence: a tiny box</Mark><rect x="72" y="56" width="64" height="64" fill={tone.total} fillOpacity=".1" stroke={tone.total} strokeWidth="2.2" /><Arrow x1={34} y1={88} x2={70} y2={88} color={tone.sent} width={2.6} /><Arrow x1={138} y1={88} x2={192} y2={88} color={tone.sent} width={2.6} />
     <Note x={48} y={78}>in: 2</Note><Note x={166} y={78}>out: 3</Note><Mark x={104} y={152}>out minus in, per volume</Mark><Mark x={296} y={20}>curl: a tiny loop</Mark>
     <path d="M264 56H328V120H264Z" fill={tone.total} fillOpacity=".1" stroke={tone.total} strokeWidth="2.2" /><Arrow x1={344} y1={120} x2={344} y2={62} color={tone.sent} width={2.6} /><Arrow x1={248} y1={106} x2={248} y2={76} color={tone.sent} width={2.6} /><path d="M286 78a14 14 0 1 0 20 0M308 85l-1 -8l-8 1" fill="none" stroke={tone.total} strokeWidth="2.2" /><Mark x={296} y={152}>push round the loop, per area</Mark><Note x={200} y={178}>both shrink to describe one point</Note></>;
 }
@@ -189,7 +192,7 @@ function TwoPolarisationsAtSurface() {
 }
 
 function OpeningSpreads() {
-  return <>{[[6, 60, 'wide opening', '6 wavelengths'], [2, 262, 'narrow opening', '2 wavelengths']].map(([w, x, name, size]) => { const half = w * 5; return <g key={name}><Mark x={x + 46} y={18}>{name}</Mark>{[-48, -36, -24, -12].map(dx => <path key={dx} d={`M${x + dx} 44V160`} stroke={tone.sent} strokeWidth="1.8" />)}<path d={`M${x} 34V${102 - half}M${x} ${102 + half}V170`} stroke={tone.frame} strokeWidth="6" />
+  return <>{[[6, 60, 'wide opening', '6 wavelengths'], [2, 262, 'narrow opening', '2 wavelengths']].map(([w, x, name, size]) => { const half = w * 5; return <g key={name}><Mark x={x + 46} y={18}>{name}</Mark>{[-46, -36, -26, -16].map(dx => <path key={dx} d={`M${x + dx} 44V160`} stroke={tone.sent} strokeWidth="1.8" />)}<path d={`M${x} 34V${102 - half}M${x} ${102 + half}V170`} stroke={tone.frame} strokeWidth="6" />
     <path d={'M' + Array.from({ length: 121 }, (_, k) => { const a = -75 + 150 * k / 120; const r = 118 * openingField(w, a) ** 2; return `${(x + 4 + r * Math.cos(a * rad)).toFixed(1)} ${(102 + r * Math.sin(a * rad)).toFixed(1)}`; }).join('L')} fill={tone.sent} fillOpacity=".2" stroke={tone.sent} strokeWidth="2.4" /><Note x={x + 46} y={190}>{size}</Note></g>; })}</>;
 }
 

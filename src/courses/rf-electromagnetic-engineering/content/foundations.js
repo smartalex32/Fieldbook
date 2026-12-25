@@ -8,7 +8,7 @@ export const fields = {
   summary: 'Read field direction and strength around a charge or current, and use them to predict a force.',
   outcome: 'Predict how changing charge sign, motion or material changes a field measurement.',
   minutes: 13,
-  intuition: 'A charged strip attracts loose paper while a compass turns near a powered cable. Each object responds to conditions at its own position.',
+  intuition: 'A charged strip attracts loose paper while a compass needle turns beside a wire carrying a steady current. Each object responds to conditions at its own position.',
   figureAfter: 'Charge and circulating fields',
   conceptFigures: {
     'A map of possible forces': 'field-between-plates',
@@ -86,8 +86,8 @@ export const waves = {
   figureAfter: 'A travelling electromagnetic wave',
   conceptFigures: { 'Phase is an angle with a reference': 'phase-at-two-probes', 'Field amplitude and transported power': 'field-squared-gives-power' },
   lab: 'travelling-wave',
-  labPrompt: 'Compare relative permittivity 1 and 4 at 300 MHz. Relative permittivity says how strongly the material responds to the electric field, compared with empty space. Play and pause the wave or move Source phase by 90°. Follow a crest, compare the crest spacing, and see how much later probe B reaches its peak.',
-  labModelNote: 'The picture is a spatial snapshot of one field component. Playback is slowed to show travel; the delay and wavelength readouts use the physical speed.',
+  labPrompt: 'Compare relative permittivity 1 and 4 at 300 MHz. Relative permittivity says how strongly the material responds to the electric field, compared with empty space. Play and pause the wave or move Source phase by 90°. Follow a crest, compare the crest spacing, and see how much later than probe A probe B reaches its peak.',
+  labModelNote: 'The picture is a spatial snapshot of one field component. Probe B is 0.2 m farther along the path than probe A. Playback is slowed to show travel; the delay and wavelength readouts use the physical speed.',
   intuition: 'Two probes on a bench see the same radio tone. One trace reaches its peak later because the wave takes time to cross the gap.',
   concepts: [
     concept('A travelling electromagnetic wave', math`Radio frequency (RF) refers here to electromagnetic oscillations used in radio links and measurements. Frequency \(f\) is cycles per second in hertz (Hz), period \(T=1/f\) is seconds per cycle, and wavelength \(\lambda\) is the distance in metres between equal phases at a fixed time.
@@ -98,7 +98,7 @@ Phase speed \(v\) in m/s is the speed of a fixed phase. In this medium \(v=1/\sq
     concept('Phase is an angle with a reference', math`The instantaneous electric-field component along one fixed direction can be written
 \[E(z,t)=E_0\cos(\omega t-\beta z+\phi_0),\qquad \omega=2\pi f,\quad\beta=2\pi/\lambda.\]\(E_0\) is peak amplitude in V/m, \(z\) is position in metres, \(t\) is time in seconds, \(\omega\) is angular frequency in rad/s, \(\beta\) is phase constant in rad/m and \(\phi_0\) is reference phase in radians. Keeping the cosine argument fixed while time increases requires increasing \(z\), so the wave travels in the positive \(z\) direction.
 
-A phasor is the complex amplitude that remains when the common time factor \(e^{j\omega t}\) is removed, with \(j^2=-1\). It keeps the size and the starting phase in one number and leaves out the steady rotation that every quantity in the circuit shares. Offset phase is measured modulo one full turn.
+Offset phase is measured modulo one full turn.
 
 At a fixed time, moving farther from the source by \(\Delta z\) metres shifts phase by \(-\beta\Delta z\). The corresponding propagation delay is \(\tau=\Delta z/v\) seconds in this nondispersive model, where speed is independent of frequency.`),
     concept('Field amplitude and transported power', math`The Poynting vector \(\mathbf S=\mathbf E\times\mathbf H\) gives instantaneous power flow per area in W/m². For a uniform sinusoidal plane wave in a lossless medium, wave impedance \(\eta=\sqrt{\mu/\epsilon}\) in ohms is the ratio of electric to magnetic field amplitudes.
@@ -157,8 +157,8 @@ export const boundary = {
   figureAfter: 'The wave changes direction',
   conceptFigures: { 'Normal-incidence field reflection': 'fields-meet-at-boundary', 'Oblique incidence changes the amplitude rule': 'te-and-tm-orientations' },
   lab: 'boundary-angle',
-  labPrompt: 'Start with a wave in air that meets a material of index 2 at 30°. Raise Arrival angle to 63° and compare the two returned shares. Then choose From material into air and raise the angle past 30°.',
-  labModelNote: 'Both materials are lossless and non-magnetic, and the boundary is flat and still. The chart gives shares of power, so the returned and transmitted shares add to 100%.',
+  labPrompt: 'Start with a wave in air that meets a material of index 2 at 30°. Raise Arrival angle to 63° and compare the two returned shares. Then choose From material into air, set the angle to 20° and raise it past 30°.',
+  labModelNote: 'Both materials are lossless and non-magnetic, and the boundary is flat and still. The chart gives shares of power, so the returned and transmitted shares add to 100%. Close to 0° the arriving and returning rays are drawn side by side so that both can be seen.',
   intuition: 'A radio tone hits a flat dielectric panel. A probe can detect a transmitted tone behind it and a reflected tone on the source side.',
   concepts: [
     concept('The wave changes direction', math`Reflection sends part of an incident wave back into its original medium. Transmission carries part of it into the second medium. Refraction is the change in direction of that transmitted wave.

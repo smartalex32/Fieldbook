@@ -177,6 +177,12 @@ export function coilVoltage(timeMs, { peak, riseMs, fallMs, turns }) {
   return falling ? turns * peak / fallMs : 0;
 }
 
+// Positions of the two probes on the bench, in metres. They stay less than one wavelength apart at every lab setting.
+export const probePositions = [0.5, 0.7];
+
+// Distance in drawing units by which the arriving and returning rays are moved apart, so that they stay visible near the normal.
+export const rayShift = (rayLength, angleDegrees) => Math.max(0, 14 - rayLength * Math.sin(radians(angleDegrees)));
+
 const cableSpeed = 0.2;
 
 // Smooth 1 V pulse, 4 ns wide at its foot, with its peak 2 ns after it starts.
@@ -191,6 +197,15 @@ export function cablePulse(positionM, timeNs, { lengthM, loadReflection }) {
 }
 
 export const cableDelay = lengthM => lengthM / cableSpeed;
+
+// What the 4 ns pulse is doing. Its peak leaves 2 ns after the start.
+export function pulseStage(timeNs, delayNs, matched) {
+  if (timeNs < 2) return 'is leaving the source';
+  if (timeNs < delayNs + 2) return 'travels to the load';
+  if (matched) return timeNs < delayNs + 4 ? 'is entering the load' : 'was absorbed by the load';
+  if (timeNs < 2 * delayNs + 2) return 'comes back';
+  return timeNs < 2 * delayNs + 4 ? 'is reaching the source' : 'has returned';
+}
 
 // Voltages on a line at one moment, `distance` wavelengths from the load, with a 1 V peak forward wave.
 export function lineMoment([real, imaginary], distance, phaseDegrees) {

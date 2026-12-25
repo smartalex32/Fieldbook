@@ -29,6 +29,8 @@ $$
 $v$ is in m/s, $Z_0$ in ohms, $L'$ in H/m and $C'$ in F/m. Characteristic impedance is the voltage-to-current ratio of a forward travelling wave. The actual voltage-to-current ratio at a particular point can also involve a reflected wave and can differ from $Z_0$.`),
     concept('Compare physical and electrical length', math`Electrical length is the phase accumulated along the line at the specified frequency. For a cable of length $\ell$ metres, the magnitude of the phase lag is $\beta\ell$ radians with $\beta=2\pi f/v$ in rad/m. One-way delay is $\ell/v$ seconds.
 
+A phasor is the complex amplitude that remains when the common time factor $e^{j\omega t}$ is removed, with $j^2=-1$. It keeps the size and the starting phase in one number and leaves out the steady rotation that every voltage and current on the line shares. Travelling the length $\ell$ then multiplies the phasor of the wave by $e^{-j\beta\ell}$. Here $\omega=2\pi f$ is angular frequency in rad/s and $t$ is time in seconds.
+
 For a fast step compare delay against the input rise time, the time over which the transition occurs. A cable that is electrically short at the repetition rate can still alter fast edges.
 
 A real cable attenuates its waves due to conductor and dielectric losses. Microstrip, a strip over a ground plane, can have frequency-dependent phase speed and field distribution. Use measured or specified cable delay and attenuation where those details matter.`),
@@ -54,7 +56,7 @@ export const standing = {
   figureAfter: 'Compare the waves at one plane',
   conceptFigures: { 'The load sets the returning wave': 'returns-by-load', 'The sum forms an envelope': 'standing-envelope', 'Use amplitude and power conventions': 'return-loss-scale' },
   lab: 'standing-wave',
-  labPrompt: 'Start with a 100 Ω load on a 50 Ω line. Set Load resistance to 25 Ω and leave reactance at zero. Compare the extrema and where they occur.',
+  labPrompt: 'Start with a 100 Ω load on a 50 Ω line. Set Load resistance to 25 Ω and leave reactance at zero. Compare the first maximum and the first minimum, and where they occur.',
   labModelNote: 'The incident wave is held at 1 V peak. The load is at the right end and distance is counted from it toward the source. The outline shows the largest voltage at each place, and the curve inside it shows the voltage at one moment.',
   intuition: 'Connect different loads to the same test cable. Both can send back the same amount of power, yet one can give a voltage peak at the load while the other gives a dip there.',
   concepts: [

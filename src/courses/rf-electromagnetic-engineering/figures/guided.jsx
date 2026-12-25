@@ -1,5 +1,6 @@
 import React from 'react';
 import { inputReflection, reflection, standingVoltage } from '../labs/models.js';
+import { patches, sliceEdge } from './geometry.js';
 import { AngleArc, Area, Arrow, Bar, Box, c, Cross, Curve, Dipole, Dot, FigurePlot, Fronts, Guide, Label, Line, Mark, Note, PolarCurve, Resistor, samples, show, SmithGrid, Span, tone, Trace, Wave } from './parts.jsx';
 
 const rad = Math.PI / 180;
@@ -22,7 +23,7 @@ function StepOnCable() {
 
 function LoadAnswers() {
   return <>{[[24, 'load fits the line: nothing returns', '50 Ω'], [116, 'load does not fit: part returns', '100 Ω']].map(([y, name, ohms], k) => <g key={name}><Mark x={186} y={y}>{name}</Mark><Line x1={20} x2={344} y={y + 40} gap={40} /><Resistor x={344} y1={y + 20} y2={y + 60} /><Mark x={354} y={y + 45} anchor="start">{ohms}</Mark>
-    <Trace value={bump(0.5)} x1={20} x2={210} y={y + 54} a={26} color={tone.sent} /><Arrow x1={138} y1={y + 38} x2={176} y2={y + 38} color={tone.sent} />{k === 1 && <><Trace value={t => bump(0.5)(t) / 3} x1={196} x2={344} y={y + 54} a={26} color={tone.back} /><Arrow x1={250} y1={y + 38} x2={216} y2={y + 38} color={tone.back} /></>}</g>)}</>;
+    <Trace value={bump(0.5)} x1={20} x2={210} y={y + 54} a={26} color={tone.sent} /><Arrow x1={138} y1={y + 38} x2={176} y2={y + 38} color={tone.sent} />{k === 1 && <><Trace value={t => bump(0.5, 0.1155)(t) / 3} x1={196} x2={344} y={y + 54} a={26} color={tone.back} /><Arrow x1={250} y1={y + 38} x2={216} y2={y + 38} color={tone.back} /><Mark x={115} y={y + 79} color={tone.sent}>first</Mark><Mark x={270} y={y + 79} color={tone.back}>later</Mark></>}</g>)}</>;
 }
 
 function CoaxFields() {
@@ -32,7 +33,7 @@ function CoaxFields() {
 }
 
 function StorageLadder() {
-  return <>{[0, 1, 2].map(k => { const x = 24 + 118 * k; return <g key={k}><path d={`M${x} 70h18` + 'q6 -20 12 0'.repeat(4) + 'h40'} fill="none" stroke={tone.current} strokeWidth="2.6" /><path d={`M${x + 90} 70V100M${x + 76} 100h28M${x + 76} 109h28M${x + 90} 109V140`} stroke={tone.sent} strokeWidth="2.6" fill="none" /></g>; })}<path d="M24 140H378" stroke={tone.frame} strokeWidth="3" /><Mark x={66} y={42} color={tone.current}>L′Δx</Mark><Mark x={132} y={124} anchor="start" color={tone.sent}>C′Δx</Mark><Span x1={24} y1={160} x2={142} y2={160} /><Mark x={83} y={180}>one short length Δx</Mark><Note x={262} y={34}>coil: magnetic storage</Note><Note x={286} y={180}>gap: electric storage</Note></>;
+  return <>{[0, 1, 2].map(k => { const x = 24 + 118 * k; return <g key={k}><path d={`M${x} 70h18` + 'q6 -20 12 0'.repeat(4) + 'h52'} fill="none" stroke={tone.current} strokeWidth="2.6" /><path d={`M${x + 90} 70V100M${x + 76} 100h28M${x + 76} 109h28M${x + 90} 109V140`} stroke={tone.sent} strokeWidth="2.6" fill="none" /></g>; })}<path d="M24 140H378" stroke={tone.frame} strokeWidth="3" /><Mark x={66} y={42} color={tone.current}>L′Δx</Mark><Mark x={132} y={124} anchor="start" color={tone.sent}>C′Δx</Mark><Span x1={24} y1={160} x2={142} y2={160} /><Mark x={83} y={180}>one short length Δx</Mark><Note x={262} y={34}>coil: magnetic storage</Note><Note x={286} y={180}>gap: electric storage</Note></>;
 }
 
 function ElectricalLength() {
@@ -41,7 +42,7 @@ function ElectricalLength() {
 
 function ReturnsByLoad() {
   return <>{[[72, 'open end', '+1', 1], [200, 'matched', '0', 0], [328, 'short', '−1', -1]].map(([x, name, gamma, size]) => <g key={name}><Mark x={x} y={20}>{name}</Mark><path d={`M${x - 52} 58H${x + 40}M${x - 52} 132H${x + 40}`} stroke={tone.frame} strokeWidth="3" />{name === 'short' && <path d={`M${x + 40} 58V132`} stroke={c.ink} strokeWidth="3" />}{name === 'matched' && <Resistor x={x + 40} y1={58} y2={132} />}{name === 'open end' && [58, 132].map(y => <circle key={y} cx={x + 43} cy={y} r="3.500" fill={c.plot} stroke={c.ink} strokeWidth="2" />)}
-    <Trace value={bump(0.5, 0.2)} x1={x - 50} x2={x + 16} y={94} a={24} color={tone.sent} /><Arrow x1={x + 6} y1={78} x2={x + 28} y2={78} color={tone.sent} head={6} />{size !== 0 && <><Trace value={t => size * bump(0.5, 0.2)(t)} x1={x - 50} x2={x + 16} y={size > 0 ? 126 : 104} a={20} color={tone.back} dash="5 3" /><Arrow x1={x + 32} y1={112} x2={x + 10} y2={112} color={tone.back} head={6} /></>}<Mark x={x} y={158} color={tone.back}>{`Γ = ${gamma}`}</Mark></g>)}<Note x={200} y={182}>solid pulse: going in, dashed pulse: coming back</Note></>;
+    <Trace value={bump(0.5, 0.2)} x1={x - 50} x2={x + 16} y={94} a={24} color={tone.sent} /><Arrow x1={x + 6} y1={78} x2={x + 28} y2={78} color={tone.sent} head={6} />{size !== 0 && <><Trace value={t => size * bump(0.5, 0.2)(t)} x1={x - 50} x2={x + 16} y={size > 0 ? 126 : 104} a={20} color={tone.back} dash="5 3" /><Arrow x1={x + 32} y1={112} x2={x + 10} y2={112} color={tone.back} head={6} /></>}<Mark x={x} y={158} color={tone.back}>{`Γ = ${gamma}`}</Mark></g>)}<Note x={200} y={182}>solid: going in first, dashed: coming back later</Note></>;
 }
 
 function PlanesAandB() {
@@ -73,7 +74,7 @@ function QuarterWaveSection() {
 
 function OtherMatches() {
   return <><Mark x={100} y={20}>a part in series</Mark><path d="M16 62H64M104 62H160V72M160 118V128H16" stroke={tone.frame} strokeWidth="3" fill="none" /><path d="M64 62H78M78 48V76M88 48V76M88 62H104" stroke={tone.total} strokeWidth="3" fill="none" /><Resistor x={160} y1={72} y2={118} /><Mark x={84} y={96} color={tone.total}>−j30 Ω</Mark><Mark x={148} y={116} anchor="end">50 + j30 Ω</Mark><Note x={100} y={154}>cancels the reactance</Note>
-    <Mark x={300} y={20}>a stub on the side</Mark><Line x1={214} x2={372} y={62} gap={26} /><Resistor x={372} y1={49} y2={75} /><path d="M270 75V126M296 75V126M270 126H296" stroke={tone.total} strokeWidth="3" fill="none" /><Mark x={306} y={104} anchor="start" color={tone.total}>its length sets</Mark><Mark x={306} y={121} anchor="start" color={tone.total}>its reactance</Mark><Note x={300} y={154}>a short branch of line</Note></>;
+    <Mark x={300} y={20}>a stub on the side</Mark><rect x="214" y="49" width="158" height="26" fill={tone.frame} fillOpacity=".12" /><path d="M214 49H372M214 75H271M295 75H372" stroke={tone.frame} strokeWidth="3" /><Resistor x={372} y1={49} y2={75} /><path d="M270 75V126M296 75V126M270 126H296" stroke={tone.total} strokeWidth="3" fill="none" /><Mark x={306} y={104} anchor="start" color={tone.total}>its length sets</Mark><Mark x={306} y={121} anchor="start" color={tone.total}>its reactance</Mark><Note x={300} y={154}>a short branch of line</Note></>;
 }
 
 const chart = { x: 112, y: 112, r: 92 };
@@ -115,7 +116,9 @@ function NearAndFar() {
 }
 
 function SpreadingPatches() {
-  const s = 24; return <><Dot x={28} y={104} color={c.ink} /><path d={`M28 104L372 ${104 - 1.72 * s * 1.3}M28 104L372 ${104 + 1.72 * s * 1.3}`} stroke={tone.sent} strokeWidth="1.4" strokeDasharray="5 4" /><rect x={156} y={104 - s / 2} width={s} height={s} fill={tone.sent} fillOpacity=".5" stroke={tone.sent} strokeWidth="1.8" />{[0, 1, 2, 3].map(k => <rect key={k} x={306 + s * (k % 2)} y={104 - s + s * Math.floor(k / 2)} width={s} height={s} fill={tone.sent} fillOpacity=".14" stroke={tone.sent} strokeWidth="1.8" />)}<Mark x={168} y={66}>1 patch</Mark><Mark x={330} y={176}>4 patches</Mark><Span x1={30} y1={172} x2={168} y2={172} /><Mark x={100} y={164}>d</Mark><Span x1={30} y1={196} x2={330} y2={196} /><Mark x={226} y={189}>2d</Mark><Note x={200} y={22}>the same power crosses four times the area,</Note><Note x={200} y={39}>so each patch gets a quarter</Note></>;
+  const { source: [x0, y], near, far, side: s } = patches; const end = 372;
+  return <><Dot x={x0} y={y} color={c.ink} /><path d={`M${x0} ${y}L${end} ${(y - sliceEdge(end)).toFixed(1)}M${x0} ${y}L${end} ${(y + sliceEdge(end)).toFixed(1)}`} stroke={tone.sent} strokeWidth="1.4" strokeDasharray="5 4" /><rect x={near - s / 2} y={y - s / 2} width={s} height={s} fill={tone.sent} fillOpacity=".5" stroke={tone.sent} strokeWidth="1.8" />{[0, 1, 2, 3].map(k => <rect key={k} x={far - s + s * (k % 2)} y={y - s + s * Math.floor(k / 2)} width={s} height={s} fill={tone.sent} fillOpacity=".14" stroke={tone.sent} strokeWidth="1.8" />)}<Mark x={near} y={70}>1 patch</Mark><Mark x={far} y={70}>4 patches</Mark>
+    <Guide d={`M${x0} 114V194M${near} 120V168M${far} 132V194`} dash="3 3" width={1.2} /><Span x1={x0} y1={162} x2={near} y2={162} /><Mark x={98} y={154}>d</Mark><Span x1={x0} y1={188} x2={far} y2={188} /><Mark x={228} y={180}>2d</Mark><Note x={200} y={22}>the same power crosses four times the area,</Note><Note x={200} y={39}>so each patch gets a quarter</Note></>;
 }
 
 function DipoleCut() {
@@ -124,7 +127,7 @@ function DipoleCut() {
 }
 
 function FarFieldBench() {
-  return <>{[['2 m', 88, 60, 'crests still curved'], ['15 m', 330, 900, 'crests almost flat']].map(([d, x, radius, name], k) => <g key={d}><Mark x={k ? 300 : 96} y={22}>{d}</Mark>{[0, 14, 28].map(dx => <path key={dx} d={`M${x + dx - 26} 50A${radius} ${radius} 0 0 1 ${x + dx - 26} 130`} fill="none" stroke={tone.sent} strokeWidth="2.2" />)}<path d={`M${x + 34} 44V136`} stroke={c.ink} strokeWidth="6" /><Note x={k ? 300 : 96} y={166}>{name}</Note></g>)}<Mark x={196} y={86}>aperture</Mark><Mark x={196} y={103}>0.40 m</Mark><Guide d="M168 90H132M226 90H350" /><Note x={200} y={190}>at 10 GHz the far field starts near 10.7 m</Note></>;
+  return <>{[[2, 64, 60, 'crests still curved', 96], [15, 278, 450, 'crests almost flat', 300]].map(([d, x, radius, name, at]) => <g key={d}><Mark x={at} y={22}>{`source ${d} m away`}</Mark>{[0, 14, 28].map(dx => <path key={dx} d={`M${x + dx - 26} 50A${radius} ${radius} 0 0 1 ${x + dx - 26} 130`} fill="none" stroke={tone.sent} strokeWidth="2.2" />)}<path d={`M${x + 34} 44V136`} stroke={c.ink} strokeWidth="6" /><Span x1={x + 46} y1={44} x2={x + 46} y2={136} width={1.8} head={6.5} /><Mark x={x + 53} y={87} anchor="start">aperture</Mark><Mark x={x + 53} y={104} anchor="start">0.40 m</Mark><Note x={at} y={166}>{name}</Note></g>)}<Note x={200} y={190}>at 10 GHz the far field starts near 10.7 m</Note></>;
 }
 
 function SamePowerTwoShapes() {
@@ -146,7 +149,7 @@ function CaptureArea() {
 export default {
   'inside-a-coax': [178, InsideCoax],
   'step-on-a-cable': [198, StepOnCable],
-  'load-answers': [184, LoadAnswers],
+  'load-answers': [204, LoadAnswers],
   'transmission-lines': [202, CoaxFields],
   'storage-along-the-line': [192, StorageLadder],
   'electrical-length': [212, ElectricalLength],
