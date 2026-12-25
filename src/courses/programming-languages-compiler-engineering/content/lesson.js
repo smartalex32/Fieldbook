@@ -79,7 +79,7 @@ export const web = {
 
 export function reading({ concepts, minutes = 6, ...fields }) {
   return {
-    illustration: false,
+    illustration: Boolean(fields.figureAfter),
     ...fields,
     intro: true,
     minutes,
@@ -92,7 +92,7 @@ export function reading({ concepts, minutes = 6, ...fields }) {
 
 export function practice({ concepts, example, examples, questions = [], minutes = 18, ...fields }) {
   return {
-    illustration: false,
+    illustration: Boolean(fields.figureAfter),
     ...fields,
     minutes,
     outcome: fields.outcome ?? fields.summary,

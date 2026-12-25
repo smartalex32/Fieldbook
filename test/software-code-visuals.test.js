@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { courses } from '../src/courses.js';
 
-const rebuilt = ['algorithms-data-structures'];
+const rebuilt = ['algorithms-data-structures', 'concurrency-parallel-programming', 'programming-languages-compiler-engineering'];
 
 for (const id of rebuilt) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {

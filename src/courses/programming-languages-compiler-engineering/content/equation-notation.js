@@ -7,6 +7,12 @@ const wrapping = {
 export default {
   'syntax-and-semantics': wrapping,
   'lexical-analysis': wrapping,
+  'context-free-grammars': {
+    n: 'Any number in the program.',
+    a: 'The first number of the calculation.',
+    b: 'The second number of the calculation.',
+    c: 'The third number of the calculation.',
+  },
   'compiler-pipeline': {
     m: 'Number of source languages and front ends.',
     n: 'Number of target formats and back ends.',
