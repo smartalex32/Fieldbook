@@ -29,34 +29,36 @@ export default {
     "S": "Poynting vector, power flow per unit area, in W/m².",
     "β": "Phase constant, the phase change per metre, in rad/m.",
     "λ": "Wavelength, in metres.",
-    "τ": "Travel time over the indicated separation, in seconds."
+    "τ": "Travel time over the indicated separation, in seconds.",
+    "f": "Frequency, the number of cycles each second, in hertz."
   },
   "polarisation": {
-    "E_x": "Transverse electric field component on the indicated axis, in V/m.",
-    "E_y": "Transverse electric field component on the indicated axis, in V/m.",
+    "E_x": "Part of the electric field along the x axis, in V/m.",
+    "E_y": "Part of the electric field along the y axis, in V/m.",
     "ω": "Angular frequency, in rad/s.",
     "t": "Time, in seconds.",
     "E_0": "Electric field amplitude, in V/m.",
     "ψ": "Relative orientation angle between two linearly polarised fields or antennas.",
     "x": "Transverse coordinate axis used to describe the electric field.",
-    "y": "Transverse coordinate axis used to describe the electric field."
+    "y": "Transverse coordinate axis used to describe the electric field.",
+    "z": "Direction in which the wave travels."
   },
   "reflection-and-refraction": {
-    "n_1": "Refractive index of the indicated medium.",
-    "n_2": "Refractive index of the indicated medium.",
-    "n_i": "Refractive index of the indicated medium.",
-    "θ_1": "Angle from the surface normal in the indicated medium.",
-    "θ_2": "Angle from the surface normal in the indicated medium.",
-    "θ_i": "Angle from the surface normal in the indicated medium.",
+    "n_1": "Refractive index of the first medium, where the wave arrives.",
+    "n_2": "Refractive index of the second medium.",
+    "n_i": "Refractive index of medium i, where i is 1 or 2.",
+    "θ_1": "Angle from the normal in the first medium.",
+    "θ_2": "Angle from the normal in the second medium.",
+    "θ_i": "Angle from the normal in medium i.",
     "c": "Speed of light in vacuum, in m/s.",
     "v_i": "Phase speed in medium i, in m/s.",
     "Γ_E": "Reflected electric field divided by incident electric field at the boundary.",
-    "η_2": "Intrinsic wave impedance in medium 2 or 1, in ohms.",
-    "η_1": "Intrinsic wave impedance in medium 2 or 1, in ohms."
+    "η_2": "Wave impedance of the second medium, in ohms.",
+    "η_1": "Wave impedance of the first medium, in ohms."
   },
   "diffraction": {
-    "d_1": "Distance from the obstacle plane to the transmitter or receiver, in metres.",
-    "d_2": "Distance from the obstacle plane to the transmitter or receiver, in metres.",
+    "d_1": "Distance from the transmitter to the obstacle, in metres.",
+    "d_2": "Distance from the obstacle to the receiver, in metres.",
     "r_1": "First Fresnel zone radius at the obstacle plane, in metres.",
     "λ": "Wavelength, in metres."
   },
@@ -95,7 +97,7 @@ export default {
     "β": "Phase constant of the line, in rad/m."
   },
   "smith-chart": {
-    "z_n": "Dimensionless normalized impedance, actual impedance divided by line impedance.",
+    "z_n": "Normalised impedance, the actual impedance divided by the line impedance. It has no unit.",
     "Γ": "Complex voltage reflection coefficient.",
     "Z": "Actual impedance at the indicated plane, in ohms.",
     "Z_0": "Line characteristic impedance, in ohms.",
@@ -120,22 +122,22 @@ export default {
     "Γ": "Complex voltage reflection coefficient at the antenna input."
   },
   "link-budgets": {
-    "G_t": "Transmit or receive antenna gain toward the other end, in linear units.",
-    "G_r": "Transmit or receive antenna gain toward the other end, in linear units.",
+    "G_t": "Gain of the transmit antenna toward the receiver, as a ratio.",
+    "G_r": "Gain of the receive antenna toward the transmitter, as a ratio.",
     "λ": "Wavelength, in metres.",
     "π": "Ratio of a circle's circumference to its diameter.",
     "d": "Separation between the antennas, in metres.",
     "L_fs": "Free-space path loss in decibels.",
-    "P_t": "Transmit or received power at the stated reference plane, in watts.",
-    "P_r": "Transmit or received power at the stated reference plane, in watts.",
+    "P_t": "Transmitted power at the transmit antenna input, in watts.",
+    "P_r": "Received power at the receive antenna output, in watts.",
     "P": "Power being converted to the dBm scale, in watts."
   },
   "receivers-and-noise": {
     "k_B": "Boltzmann constant, in J/K.",
     "NF": "Noise figure, ten times the base-ten logarithm of noise factor, in dB.",
-    "F_total": "Overall cascaded noise factor in linear units.",
-    "F_1": "First- or second-stage noise factor in linear units.",
-    "F_2": "First- or second-stage noise factor in linear units.",
+    "F_total": "Noise factor of the whole chain, as a ratio.",
+    "F_1": "Noise factor of the first stage, as a ratio.",
+    "F_2": "Noise factor of the second stage, as a ratio.",
     "P_n": "Available thermal noise power, in watts.",
     "T_0": "Reference absolute temperature, in kelvins.",
     "B_n": "Equivalent noise bandwidth, in hertz.",
@@ -144,12 +146,16 @@ export default {
     "x": "Level of a power ratio expressed in decibels in the conversion example."
   },
   "antenna-radiation": {
-    "λ": "Free-space wavelength, in metres."
+    "λ": "Free-space wavelength, in metres.",
+    "d": "Distance from the antenna at which the far field starts, in metres.",
+    "a": "Largest dimension of the antenna, in metres.",
+    "θ": "Angle from the axis of the dipole."
   },
   "propagation-paths": {
     "λ": "Propagation wavelength, in metres.",
-    "A_1": "Electric field amplitude on the indicated propagation path.",
-    "A_2": "Electric field amplitude on the indicated propagation path.",
-    "Δφ": "Phase difference between the paths, in radians."
+    "A_1": "Electric field amplitude of the first copy.",
+    "A_2": "Electric field amplitude of the second copy.",
+    "Δφ": "Phase difference between the paths, in radians.",
+    "Δd": "Extra length of the second path, in metres."
   }
 };

@@ -83,15 +83,15 @@ Explain what fields do and predict how a wave moves or changes at an interface.
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
-| Fields and waves | `what-is-a-radio-wave` Describe what changes in a radio wave and distinguish its period from its wavelength. | Entry | Figure |
-| Fields and waves | `reading-a-field-map` Explain what a direction and a length mean on a field map. | `what-is-a-radio-wave` | — |
-| Fields and waves | `electric-and-magnetic-fields` Interpret electric and magnetic field vectors | Entry preparation | Charge/loop figure |
-| Fields and waves | `maxwell-laws` Map observations to the four laws | Forces, flux and materials | — |
-| Fields and waves | `waves-and-phase` Convert distance, delay and phase | Coupled fields and material response | Wave-direction figure and wave lab |
-| Waves at boundaries | `when-a-wave-meets-a-surface` Identify the incident, reflected and transmitted parts of a wave at an interface. | `waves-and-phase` | — |
-| Waves at boundaries | `polarisation` Predict orientation mismatch | Transverse fields and phase | Linear/circular traces |
-| Waves at boundaries | `reflection-and-refraction` Track frequency, direction and reflected power | Wave speed, phase and polarisation | Boundary ray figure |
-| Waves at boundaries | `diffraction` Estimate the first Fresnel-zone radius | Wavelength and phase addition | Fresnel geometry |
+| Fields and waves | `what-is-a-radio-wave` Describe what changes in a radio wave and distinguish its period from its wavelength. | Entry | 3 drawings |
+| Fields and waves | `reading-a-field-map` Explain what a direction and a length mean on a field map. | `what-is-a-radio-wave` | 3 drawings |
+| Fields and waves | `electric-and-magnetic-fields` Interpret electric and magnetic field vectors | Entry preparation | 4 drawings |
+| Fields and waves | `maxwell-laws` Map observations to the four laws | Forces, flux and materials | 4 drawings. Lab: Watch a changing flux make a voltage |
+| Fields and waves | `waves-and-phase` Convert distance, delay and phase | Coupled fields and material response | 3 drawings. Lab: Follow the phase of a travelling wave |
+| Waves at boundaries | `when-a-wave-meets-a-surface` Identify the incident, reflected and transmitted parts of a wave at an interface. | `waves-and-phase` | 3 drawings |
+| Waves at boundaries | `polarisation` Predict orientation mismatch | Transverse fields and phase | 3 drawings. Lab: Turn an antenna in a polarised wave |
+| Waves at boundaries | `reflection-and-refraction` Track frequency, direction and reflected power | Wave speed, phase and polarisation | 3 drawings. Lab: Send a wave into another material |
+| Waves at boundaries | `diffraction` Estimate the first Fresnel-zone radius | Wavelength and phase addition | 4 drawings. Lab: Check the space around a radio path |
 
 ### Applied
 
@@ -99,14 +99,14 @@ Work with guided waves and interpret antenna specifications.
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
-| Guided signals | `how-a-cable-guides-a-wave` Distinguish the properties of a travelling wave from the properties of the device connected at the end. | `reflection-and-refraction` | — |
-| Guided signals | `transmission-lines` Compare cable delay and characteristic impedance | Waves, field storage and boundary reflection | Line cross-section |
-| Guided signals | `standing-waves` Infer reflection and mismatch from a voltage envelope | Guided waves and phase | Standing-wave lab |
-| Guided signals | `impedance-matching` Choose and assess a narrowband match | Line impedance and load reflection | — |
-| Guided signals | `smith-chart` Translate between impedance and reflection along a line | Matching and reference planes | Smith lab |
-| Antennas | `what-an-antenna-does` Explain the difference between a direction pattern and the physical shape of an antenna. | `polarisation`, `how-a-cable-guides-a-wave` | — |
-| Antennas | `antenna-radiation` Interpret pattern and field region | Fields, current, waves and diffraction | Dipole power-pattern cut |
-| Antennas | `antenna-gain` Calculate gain from directivity and efficiency | Power patterns and mismatch | — |
+| Guided signals | `how-a-cable-guides-a-wave` Distinguish the properties of a travelling wave from the properties of the device connected at the end. | `reflection-and-refraction` | 3 drawings |
+| Guided signals | `transmission-lines` Compare cable delay and characteristic impedance | Waves, field storage and boundary reflection | 3 drawings. Lab: Send a pulse down a cable |
+| Guided signals | `standing-waves` Infer reflection and mismatch from a voltage envelope | Guided waves and phase | 4 drawings. Lab: Compare standing-wave envelopes |
+| Guided signals | `impedance-matching` Choose and assess a narrowband match | Line impedance and load reflection | 3 drawings. Lab: Cancel a reflection with a quarter wavelength |
+| Guided signals | `smith-chart` Translate between impedance and reflection along a line | Matching and reference planes | 3 drawings. Lab: Move along a lossless line |
+| Antennas | `what-an-antenna-does` Explain the difference between a direction pattern and the physical shape of an antenna. | `polarisation`, `how-a-cable-guides-a-wave` | 3 drawings |
+| Antennas | `antenna-radiation` Interpret pattern and field region | Fields, current, waves and diffraction | 3 drawings |
+| Antennas | `antenna-gain` Calculate gain from directivity and efficiency | Power patterns and mismatch | 3 drawings |
 
 ### Advanced
 
@@ -114,19 +114,31 @@ Separate propagation, receiver limits and instrument uncertainty in a civil link
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
-| Civil radio links | `the-parts-of-a-radio-link` Explain how a receiver can see a weaker signal while the wave still carries energy. | `antenna-gain`, `reflection-and-refraction` | — |
-| Civil radio links | `propagation-paths` Explain fades with path phase and loss | Diffraction, reflection and fields | Multipath geometry |
-| Civil radio links | `link-budgets` Compute input power and margin at a stated plane | Gain, free-space geometry and losses | Link budget lab |
-| Receivers and instrumentation | `what-a-radio-receiver-measures` Distinguish bandwidth, gain and noise before interpreting receiver sensitivity. | `link-budgets` | — |
-| Receivers and instrumentation | `receivers-and-noise` Estimate sensitivity and identify front-end trade-offs | Link power, log ratios and bandwidth | Receiver chain |
-| Receivers and instrumentation | `rf-measurement` Choose an instrument and a repeatable test | Line reflection, patterns and receivers | — |
+| Civil radio links | `the-parts-of-a-radio-link` Explain how a receiver can see a weaker signal while the wave still carries energy. | `antenna-gain`, `reflection-and-refraction` | 3 drawings |
+| Civil radio links | `propagation-paths` Explain fades with path phase and loss | Diffraction, reflection and fields | 3 drawings. Lab: Add an echo to a direct wave |
+| Civil radio links | `link-budgets` Compute input power and margin at a stated plane | Gain, free-space geometry and losses | 3 drawings. Lab: Compare received power and sensitivity |
+| Receivers and instrumentation | `what-a-radio-receiver-measures` Distinguish bandwidth, gain and noise before interpreting receiver sensitivity. | `link-budgets` | 3 drawings |
+| Receivers and instrumentation | `receivers-and-noise` Estimate sensitivity and identify front-end trade-offs | Link power, log ratios and bandwidth | 4 drawings. Lab: Find the weakest signal a receiver can use |
+| Receivers and instrumentation | `rf-measurement` Choose an instrument and a repeatable test | Line reflection, patterns and receivers | 3 drawings |
 
 ## Labs
 
-- **Wave phase** varies frequency and relative permittivity. A position snapshot moves on demand at a visual rate. A manual phase slider provides the same comparisons in reduced motion. It models a single sinusoidal lossless plane wave in a homogeneous non-magnetic medium, with no boundaries.
-- **Standing waves** varies load resistance and reactance on a 50 Ω line. It shows the total peak voltage and its extrema up to half a guided wavelength from the load. The line is lossless, the incident amplitude fixed at 1 V peak and the load passive.
-- **Smith chart** varies the same load and adds reference-plane distance in guided wavelengths. It plots constant-resistance and constant-reactance curves in the reflection plane. The same lossless, 50 Ω model makes the load-to-input motion a constant-radius rotation.
-- **Link budget** varies frequency, distance, bandwidth and additional loss. It combines a far-field free-space path, co-polarised matched antennas, fixed endpoint gains, and 290 K input source noise. It models excess loss as a scenario input. It omits fading distributions and interference.
+Each lab pairs a picture of the mechanism with a chart or second view, and its controls change both. The defaults match the lesson prompt.
+
+| Lab | Lesson | Controls and defaults | Limits |
+| --- | --- | --- | --- |
+| Coil voltage | `maxwell-laws` | Highest flux 2 µWb, rise 1 ms, 10 turns | Fixed 1 ms hold and 2 ms fall. Same flux through each turn. |
+| Travelling wave | `waves-and-phase` | 300 MHz, relative permittivity 1, source phase 0° | One sinusoidal plane wave in a uniform, lossless, non-magnetic material. |
+| Antenna and polarisation | `polarisation` | Linear wave, antenna at 0° | Ideal linear antenna. |
+| Boundary | `reflection-and-refraction` | Air into index 2 at 30° | Flat, still boundary between lossless, non-magnetic materials. |
+| Path clearance | `diffraction` | Roof at 500 m of 1,000 m, 5 m below the path, 2.4 GHz | Geometry only, with no loss in decibels. |
+| Cable pulse | `transmission-lines` | 2.0 m of 50 Ω cable, 50 Ω load | Lossless, 0.2 m/ns, matched source. |
+| Standing waves | `standing-waves` | 100 Ω load, plane at 0.125 λ | Lossless 50 Ω line, 1 V peak incident wave, passive load. |
+| Quarter-wave match | `impedance-matching` | 500 MHz, 70.7 Ω section, 100 Ω load | Section is a quarter wavelength at 500 MHz. The load is a constant resistance. |
+| Smith chart | `smith-chart` | 100 Ω load, zero distance | Lossless 50 Ω line. |
+| Two paths | `propagation-paths` | Echo amplitude 0.7, no extra path, 2.4 GHz | One steady tone and two paths. |
+| Link budget | `link-budgets` | 2.4 GHz, 1 km, 1 MHz, 3 dB | Free space, matched aligned antennas, no interference or fading. |
+| Receiver sensitivity | `receivers-and-noise` | Amplifier first, 3 dB cable, 20 dB gain, 1 MHz | Amplifier 1 dB and later stages 8 dB noise figure. 13 dB signal-to-noise ratio needed. |
 
 ## Notation
 
@@ -162,3 +174,7 @@ Author verification on 2026-12-03 checked manifest structure, coverage destinati
 ## December 2026 sequence review
 
 A time trace and a spatial snapshot now introduce period and wavelength before force laws. A second reading introduces vectors, normal components and flux in words. Boundaries, cables, antennas, propagation paths and receivers each have a physical description before the worked calculations. The cable stage uses complex impedance and the link/receiver stage uses power ratios in decibels. [NASA on wave quantities](https://science.nasa.gov/ems/02_anatomy/) · [MIT electromagnetic field and antenna lectures](https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/pages/lecture-notes/).
+
+## Visual rebuild, 24 December 2026
+
+Claude rebuilt the course visuals. There are 74 drawings (12 before) and 12 labs (4 before). Every lesson now opens with an everyday picture and has at least two drawings. Terms such as evanescent, broadside, passive load and noise factor are explained at first use. Lesson order, identifiers, questions and answers are unchanged. The drawings and labs use one colour meaning across the three radio courses, recorded in `src/components/lab/RadioFigure.jsx`. Independent review of the rebuilt visuals is pending.
