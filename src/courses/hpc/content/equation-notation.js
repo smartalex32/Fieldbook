@@ -21,6 +21,11 @@ export default {
     "s_x": "Row step or column step in memory, in bytes.",
     "O": "Big-O notation for an asymptotic bound on operations or storage."
   },
+  "hpc-floating-point-reproducibility": {
+    "a": "The first number in the sum.",
+    "b": "The second number in the sum.",
+    "c": "The third number in the sum."
+  },
   "hpc-sparse-matrix-formats": {
     "y": "Output vector obtained by multiplying the matrix by the input vector.",
     "x": "Input vector.",

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createCatalog } from '../src/catalog.js';
 import { catalog as registry } from '../src/courses.js';
 import hpc from '../src/courses/hpc/course.js';
-import { cacheTrace, haloBudget, logPoint, multiplyRow, rooflinePoint,
-  sparseFormats, stencilMatrix } from '../src/courses/hpc/labs/models.js';
+import { branchSlots, cacheTrace, chunkCost, haloBudget, haloRun, heatRun, logPoint, loopOffsets, multiplyMisses, multiplyRow,
+  offloadTime, placeJob, rooflinePoint, rowWork, scalingTime, scheduleRows, sparseFormats, stencilMatrix, sumTenths, waveError } from '../src/courses/hpc/labs/models.js';
 
 test('HPC catalog covers every lesson with sources, worked practice and a scored check', () => {
   const catalog = createCatalog([hpc]);
@@ -163,4 +163,90 @@ test('the scaffolded HPC walks reproduce their stencil, sparse, Roofline and ord
     const match = links.find(link => link[2] === wanted);
     assert.ok(match && registry.coursesById.get(match[1]).lessonsById.has(wanted), wanted);
   }
+});
+
+test('heat steps keep every value inside its old range up to a ratio of one half', () => {
+  for (const ratio of [0.05, 0.25, 0.5]) for (const row of heatRun(ratio, 24)) {
+    assert.ok(row.every(value => value >= 280 - 1e-9 && value <= 288 + 1e-9), `ratio ${ratio}`);
+  }
+  const firstCold = ratio => heatRun(ratio, 24).findIndex(row => row.some(value => value < 279.999));
+  assert.equal(firstCold(0.6), 4);
+  assert.equal(firstCold(0.525), 12);
+});
+
+test('binary32 sums lose digits in a running total and keep them in pairs or with a correction', () => {
+  let total = Math.fround(0);
+  for (let count = 0; count < 131072; count++) total = Math.fround(total + Math.fround(0.1));
+  const naive = sumTenths(131072, 'naive', 1);
+  assert.equal(naive.total, total);
+  assert.equal(naive.error.toFixed(2), '-13.58');
+  assert.notEqual(sumTenths(131072, 'naive', 2).error, naive.error);
+  assert.equal(sumTenths(131072, 'pairwise', 1).error, 0);
+  assert.equal(sumTenths(131072, 'kahan', 1).error, 0);
+});
+
+test('each loop order visits every address once and only one order moves eight bytes', () => {
+  for (const order of ['row', 'column']) for (const inner of ['col', 'row']) {
+    const visits = loopOffsets(3, 4, order, inner).map(visit => visit.offset);
+    assert.deepEqual([...visits].sort((a, b) => a - b), Array.from({ length: 12 }, (_, k) => 8 * k));
+    assert.equal(visits[1] - visits[0], (order === 'row') === (inner === 'col') ? 8 : order === 'row' ? 32 : 24);
+  }
+});
+
+test('tiles change the traffic of a matrix product but never its arithmetic', () => {
+  const runs = capacity => [1, 2, 4, 8, 16, 32].map(tile => multiplyMisses(32, tile, capacity));
+  assert.ok(runs(32).every(run => run.flops === 2 * 32 ** 3));
+  const best = capacity => { const all = runs(capacity); return all.indexOf(all.reduce((a, b) => b.bytes < a.bytes ? b : a)); };
+  assert.equal(best(16), 2);
+  assert.equal(best(32), 3);
+  assert.deepEqual([branchSlots(8, 0, 4, 4).slots, branchSlots(8, 1, 4, 4).slots, branchSlots(8, 8, 4, 4).slots], [4, 8, 4]);
+  assert.equal(branchSlots(8, 4, 4, 4).share, 0.5);
+});
+
+test('schedules do all the work once and never beat the longest row', () => {
+  const total = rowWork.reduce((sum, work) => sum + work, 0);
+  for (const threads of [1, 3, 8]) for (const kind of ['static', 'dynamic']) for (const chunk of [1, 5, 8]) {
+    const plan = scheduleRows(threads, kind, chunk, 0);
+    assert.equal(plan.chunks.reduce((sum, part) => sum + part.work, 0), total);
+    assert.deepEqual(plan.chunks.flatMap(part => part.rows).sort((a, b) => a - b), rowWork.map((_, row) => row));
+    assert.ok(plan.finish >= Math.max(total / threads, ...rowWork));
+  }
+  assert.equal(scheduleRows(4, 'static', 1).finish, 68);
+  assert.equal(scheduleRows(4, 'dynamic', 1, 1).finish, 34);
+});
+
+test('fresh edge values give the single-computer field and stale ones lose or gain heat', () => {
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  for (const { split, whole, error } of haloRun(24, true)) {
+    assert.ok(error < 1e-12);
+    assert.ok(Math.abs(sum(split) - sum(whole)) < 1e-12);
+  }
+  assert.deepEqual(haloRun(24, false).map(row => row.error > 0).indexOf(true), 3);
+});
+
+test('resident data shares one round trip and scaling tests keep their stated work', () => {
+  assert.equal(offloadTime(24, 10, false).copy, 40);
+  assert.equal(offloadTime(24, 10, true).copy, 4);
+  assert.deepEqual(offloadTime(24, 1, true), offloadTime(24, 1, false));
+  for (const ranks of [1, 4, 64, 256]) {
+    assert.ok(Math.abs(scalingTime(ranks, 'strong', 0).work * ranks - 64) < 1e-9);
+    assert.equal(scalingTime(ranks, 'weak', 0).work, 64);
+  }
+});
+
+test('chunk costs match the lesson and ranks never share the cores they own', () => {
+  assert.deepEqual([chunkCost(1, 64, 'map').amplification, chunkCost(1, 64, 'point').amplification], [1, 4096]);
+  assert.deepEqual([chunkCost(16, 8, 'map').amplification, chunkCost(16, 8, 'point').amplification], [16, 64]);
+  assert.equal(placeJob({ nodes: 2, tasks: 2, cpus: 4, threads: 4 }).busiest, 1);
+  assert.equal(placeJob({ nodes: 2, tasks: 2, cpus: 4, threads: 8 }).busiest, 2);
+  assert.deepEqual(placeJob({ nodes: 2, tasks: 2, cpus: 2, threads: 4 }).load, [2, 2, 2, 2, 0, 0, 0, 0]);
+  assert.equal(placeJob({ nodes: 1, tasks: 3, cpus: 4, threads: 1 }).fits, false);
+});
+
+test('refinement separates a second-order program from its two faults', () => {
+  const errors = fault => [8, 16, 32, 64].map(count => waveError(count, fault).error);
+  const orders = fault => errors(fault).slice(1).map((error, k) => Math.log2(errors(fault)[k] / error));
+  assert.ok(orders('none').every(order => order > 1.9 && order < 2.1));
+  assert.ok(orders('upwind').every(order => order > 0.85 && order < 1.1));
+  assert.ok(errors('halo')[3] > errors('halo')[1]);
 });
