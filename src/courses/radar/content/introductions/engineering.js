@@ -51,12 +51,20 @@ export const engineeringIntroductions = [
     intro: true,
     questions: [],
     minutes: 6,
-    illustration: false,
     prerequisites: ['how-echo-strength-is-described', 'what-a-waveform-tells-the-receiver'],
+    intuition: 'At a noisy party you hear many sounds, and only some are your name. Sometimes you turn round for nothing, and sometimes you miss a call. A detector makes the same two mistakes.',
+    figureAfter: 'A surface sends energy in many directions',
+    conceptFigures: {
+      'Real echoes can be background': 'echo-clutter-noise',
+      'A decision has two ways to be wrong': 'two-mistakes',
+    },
     concepts: [
-      { title: 'A surface sends energy in many directions', text: 'An echo depends on what the wave met and which way that surface faced. A smooth sheet seen face-on can return much more energy to the antenna than the same sheet seen at a slant. Material, wavelength and viewing angle all influence how bright the return appears. This pattern of behaviour is part of an echo signature.' },
-      { title: 'Real echoes can be background', text: 'When rain is the subject of an observation, returns from raindrops are useful. A nearby building may also return a strong, real echo. Unwanted echoes from the scene are called clutter. Noise is the random variation added to the measurement, including variation from the electronics. A weak return can disappear among either kind of background.' },
-      { title: 'A decision has two ways to be wrong', text: 'A detector compares a measured quantity with a decision level, or threshold. Random variation can carry a background reading above it, producing a false alarm. A useful echo can fall below it, producing a miss. With the same readings, raising the threshold can reduce false alarms and leave more real echoes unreported. Judging a detector therefore requires knowing which observations actually contained the phenomenon of interest.' },
+      { title: 'A surface sends energy in many directions', text: 'An echo depends on what the wave met and which way that surface faced. A smooth sheet seen face-on can return much more energy to the antenna than the same sheet seen at a slant.' +
+          '\n\nMaterial, wavelength and viewing angle all influence how bright the return appears. This pattern of behaviour is part of an echo signature.' },
+      { title: 'Real echoes can be background', text: 'When rain is the subject of an observation, returns from raindrops are useful. A nearby building may also return a strong, real echo. Unwanted echoes from the scene are called clutter.' +
+          '\n\nNoise is the random variation added to the measurement, including variation from the electronics. A weak return can disappear among either kind of background.' },
+      { title: 'A decision has two ways to be wrong', text: 'A detector compares a measured quantity with a decision level, or threshold. Random variation can carry a background reading above it, producing a false alarm. A useful echo can fall below it, producing a miss.' +
+          '\n\nWith the same readings, raising the threshold can reduce false alarms and leave more real echoes unreported. Judging a detector therefore requires knowing which observations actually contained the phenomenon of interest.' },
     ],
     sources: [
       { label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lectures 4 and 5, radar cross section and detection', url: radarLectures },

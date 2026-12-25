@@ -1027,6 +1027,13 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     relevance: 'Optional preparation: [conditional probability](#course/probability-statistics-data-analysis/conditional-probability) and [event counts and waiting times](#course/probability-statistics-data-analysis/rates-and-waiting).',
     lab: 'detection',
     knowledgeCheck: detectionReadiness,
+    figureAfter: 'ROC operating points and scan-level false alarms',
+    conceptFigures: {
+      'Count alerts separately in each labelled group': 'count-by-group',
+      'Binary hypotheses and exponential power thresholds': 'noise-tail',
+      'Target RCS fluctuation and fade penalties': 'fading-scans',
+    },
+    labPrompt: 'Lower Threshold from 9 to 5. More echoes are found, but watch the number of false alarms. Set it back to 9 and switch on Echo fades from scan to scan. The mean strength is the same, yet more echoes are missed.',
     concepts: [
       {
         title: 'Count alerts separately in each labelled group',
@@ -1043,18 +1050,21 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
       },
       {
         title: 'Binary hypotheses and exponential power thresholds',
-        text: 'Each resolution cell poses a statistical test between $H _{0}$ (noise/clutter only) and $H _{1}$ (target plus background). For circular complex Gaussian thermal noise $z \\sim \\mathrm{CN} (0 , \\mu _{0})$, a single square-law sample $T = | z | ^{2}$ follows an exponential distribution under $H _{0}$ with survival $P (T > \\gamma | H _{0}) = \\exp (\\frac{- \\gamma}{\\mu _{0}})$, yielding analytical threshold $\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}})$.' +
-          "\n\nA threshold turns a continuous statistic into a decision between noise-only and signal-present hypotheses. First derive the probability of crossing it under noise alone, then evaluate signal-present data at that same threshold. The exponential result assumes an ideal power statistic from circular complex Gaussian noise.",
+        text: 'In every cell the detector chooses between two statements. $H_0$ says that there is only noise or clutter. $H_1$ says that there is an echo as well.' +
+          '\n\nThe power of receiver noise in one reading follows an exponential distribution. If its mean is $\\mu_0$, the chance that a reading $T$ exceeds a threshold $\\gamma$ is $P(T>\\gamma \\mid H_0)=\\exp(-\\gamma/\\mu_0)$. This chance is the false-alarm probability, $P_{\\mathrm{FA}}$.' +
+          '\n\nYou can turn the formula round. Choose the false-alarm probability you accept, and the threshold is $\\gamma=-\\mu_0\\ln(P_{\\mathrm{FA}})$. The formula holds for this kind of noise only.',
       },
       {
         title: 'ROC operating points and scan-level false alarms',
-        text: 'Raising threshold $\\gamma$ lowers false-alarm probability $P_{\\mathrm{FA}} = \\Pr(\\text{decide } H_1 \\mid H_0)$ while simultaneously lowering detection probability $P_D = \\Pr(\\text{decide } H_1 \\mid H_1)$, tracing a receiver operating characteristic (ROC) curve. Testing $N_{\\mathrm{cells}}$ independent range–Doppler–angle cells per scan produces $N_{\\mathrm{cells}} \\cdot P_{\\mathrm{FA}}$ expected raw false alarms per scan, and $P_{\\mathrm{FA}}$ is never equal to $1 - \\Pr(H_1 \\mid \\text{alarm})$, which also depends on target prior prevalence.' +
-          "\n\nA ROC plots detection probability against false-alarm probability as the threshold changes. The expected count depends on how many cells are tested and their per-cell false-alarm probabilities. Correlation changes how crossings cluster and how the count varies from scan to scan. For rare independent events, a million tests can turn a seemingly tiny one-in-a-million cell rate into about one expected crossing.",
+        text: 'The detection probability $P_D$ is the chance of an alert when there is an echo. A higher threshold lowers both $P_{\\mathrm{FA}}$ and $P_D$. The receiver operating characteristic (ROC) shows all these pairs as one curve. A better detector has a curve closer to the upper left corner.' +
+          '\n\nA radar tests many cells in each scan. With $N_{\\mathrm{cells}}$ empty cells you expect $N_{\\mathrm{cells}}\\cdot P_{\\mathrm{FA}}$ false alarms. A rate of one in a million still gives about one false alarm in a million cells.' +
+          '\n\nThe false-alarm probability is not the share of alerts that are wrong. That share also depends on how many real echoes there are.',
       },
       {
         title: 'Target RCS fluctuation and fade penalties',
-        text: 'Real aircraft, ships, and buoys rarely return constant power; classical Swerling I (exponential RCS constant within one scan, independent scan-to-scan) and Swerling II (independent pulse-to-pulse) capture stylized decorrelation limits. At high target $P_{D}$ (e.g., 0.90), deep RCS fades demand several decibels more mean SNR than a steady reflector of equal average cross section.' +
-          "\n\nA fluctuating reflector can be quite strong on average but sometimes nearly disappear. Models such as the Swerling families distinguish how quickly strength changes and how much variation occurs. Whether strength stays fixed across one dwell or refreshes pulse by pulse matters to how integration improves detection.",
+        text: 'The echo of a ship or an aircraft is not steady. Its parts add in a different way each time the angle changes. On average it can be strong and still almost vanish in some scans.' +
+          '\n\nThe Swerling models describe this. In Swerling I the strength stays the same during one scan and changes from scan to scan. In Swerling II it changes from pulse to pulse. Both use an exponential distribution of strength.' +
+          '\n\nTo find 90% of the echoes, a fading object needs several decibels more average strength than a steady one. If the strength changes from pulse to pulse, averaging many pulses helps, because they do not all fade together.',
       },
     ],
     questions: [
@@ -1094,21 +1104,32 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     title: 'CFAR adaptive thresholds & detector testing',
     summary: 'Set a threshold using nearby background readings and see when a change in background makes it unreliable. Use observed counts to report how much a test tells you about rare false alerts.',
     lab: 'cfar',
+    intuition: 'In a quiet library a whisper stands out. In a busy street you would not notice it. A fair rule compares each sound with the noise around it, and this is what a CFAR detector does.',
+    figureAfter: 'Cell-averaging CFAR and CFAR loss',
+    conceptFigures: {
+      'Clutter edges, masking, and GO/OS-CFAR variants': 'edge-threshold',
+      'Finite-trial uncertainty and the rule of three': 'rule-of-three',
+    },
+    labOptions: { start: 'pair', test: 34 },
+    labPrompt: 'Two boats lie close together. The weaker one, in cell 34, is missed because its strong neighbour raises the average. Change Background estimate to Ranked cell (OS) and compare. Then return to the mean and raise Design false-alarm rate to 10% to see many false alarms.',
     concepts: [
       {
         title: 'Cell-averaging CFAR and CFAR loss',
-        text: 'Because real background noise and clutter vary across range and azimuth, constant false alarm rate (CFAR) detectors estimate local mean power M̂ from N reference cells surrounding the cell under test (CUT), skipping adjacent guard cells so target mainlobe/sidelobe energy does not self-null the detector. Under iid exponential noise, CA-CFAR sets \\(\\gamma = \\alpha \\hat{M}\\) with \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\), which exceeds \\(- \\ln (P_{\\mathrm{FA}})\\) because the random background estimate requires a higher multiplier to maintain the same false-alarm probability.' +
-          "\n\nA constant false-alarm rate detector scales its threshold using neighboring training cells. Guard cells between the test cell and training window keep the target's own energy out of the noise estimate. The name describes a design goal under a statistical model, so measure false alarms when the neighborhood violates it.",
+        text: 'The background changes from place to place, so a fixed threshold is too high in one region and too low in another. A constant false-alarm rate (CFAR) detector sets a threshold for each cell from its neighbours.' +
+          '\n\nThe cell being tested is the cell under test. The cells next to it are guard cells and are skipped, because the echo itself may spill into them. The \\(N\\) training cells beyond them give an average \\(\\hat M\\). The threshold is \\(\\gamma = \\alpha \\hat{M}\\).' +
+          '\n\nFor exponential noise, cell-averaging CFAR (CA-CFAR) uses \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\). This is more than the factor \\(- \\ln (P_{\\mathrm{FA}})\\) that a perfectly known background would need. An average of a few cells is uncertain, and the extra margin pays for that. It is called the CFAR loss.',
       },
       {
         title: 'Clutter edges, masking, and GO/OS-CFAR variants',
-        text: 'CA-CFAR fails when its reference window straddles two populations: approaching a sharp sea-to-land clutter step underestimates background and spikes false alarms, while placing the CUT just inside quiet water beside bright land—or having a second strong target in the training cells—inflates \\(\\gamma\\) and masks real echoes. Greatest-of (GO-CFAR) tames clutter-edge false alarms, whereas order-statistic (OS-CFAR) selects a sorted rank to resist isolated bright interferers.' +
-          "\n\nAt a land–sea boundary, the two halves of the training window can see very different echo levels. The larger-of-two approach raises the threshold near such transitions, while an order statistic can be more robust to a few outlying cells. Their response to neighboring targets and missed weak echoes should be compared on the same scenes.",
+        text: 'The method assumes that the neighbours have the same background as the tested cell. This fails at the edge between sea and land. On the quiet side the threshold is too high, and weak boats are missed. On the strong side it is too low, and false alarms appear.' +
+          '\n\nA second boat among the training cells also raises the threshold and can hide the first. This is called masking.' +
+          '\n\nGreatest-of CFAR (GO-CFAR) takes the larger of the averages of the two sides. It avoids false alarms at edges but can hide more weak echoes. Order-statistic CFAR (OS-CFAR) sorts the training cells by strength and uses one of a chosen rank. One very strong neighbour then hardly matters.',
       },
       {
         title: 'Finite-trial uncertainty and the rule of three',
-        text: 'Credible ROC validation reserves held-out scenes, accounts for spatial correlation across oversampled bins, and reports binomial confidence intervals (such as Wilson or Clopper–Pearson). Observing zero false alarms across n independent \\(H _{0}\\) trials never proves \\(P_{\\mathrm{FA}} = 0\\); it bounds \\(P_{\\mathrm{FA}}\\) only to roughly \\(p_{\\mathrm{upper},95} \\approx \\frac{3}{n}\\) at 95% confidence.' +
-          "\n\nSeeing zero false detections in 1,000 independent trials still allows a 95% upper rate near 0.003. To substantiate a lower rate, collect more independent trials or use a validated rare-event method. Larger grids increase the raw number of cells, but correlations can reduce the number of independent opportunities.",
+        text: 'Suppose a test with \\(n\\) independent empty cells gives no false alarm. That does not prove that the rate is zero. It may just be small. At 95% confidence the rate is below about \\(p_{\\mathrm{upper},95} \\approx \\frac{3}{n}\\). This is the rule of three. After 1,000 trials the rate can still be 0.003.' +
+          '\n\nNeighbouring cells often resemble each other. A test with a million cells can then contain far fewer independent trials.' +
+          '\n\nTest on scenes that were not used to set up the detector, and always give a confidence interval with the result.',
       },
     ],
     questions: [
@@ -1248,21 +1269,31 @@ const advanced = [
     title: 'Scattering centers, aspect RCS & micro-Doppler',
     summary: 'Explain why the same object can send back different amounts of energy from different angles. See how moving parts leave a changing frequency pattern.',
     lab: 'micro-doppler',
+    intuition: 'Tilt a mirror ball a little and some spots flash while others go dark. Let it turn and the flashes come in a rhythm. Radar echoes from complex objects behave in a similar way.',
+    figureAfter: 'Micro-Doppler signatures and window tradeoffs',
+    conceptFigures: {
+      'Conditional radar cross section and dBsm': 'equal-sphere',
+      'Coherent multi-scatterer addition and deep fades': 'two-parts-add',
+    },
+    labPrompt: 'Press play and follow the two tips. Then compare pieces of 20 ms with pieces of 250 ms in the lower chart. Last, raise Viewing angle above the disc to 90° and see the Doppler shift disappear.',
     concepts: [
       {
         title: 'Conditional radar cross section and dBsm',
-        text: 'Radar cross section σ (in m² or \\(\\sigma_{\\mathrm{dBsm}} = 10 \\log _{10} (\\frac{\\sigma}{1\\,\\mathrm{m^2}})\\)) relates far-field power scattered toward the receiver to incident power density. Rather than representing literal physical surface area, σ is a conditional electromagnetic response that depends strongly on carrier wavelength, transmit/receive polarization, monostatic-versus-bistatic angles, object material, and calibrated background subtraction.' +
-          "\n\nRadar cross section is the area of a reference scatterer that would return the same power in the specified geometry. It can exceed the object's geometric area when energy is redirected efficiently back toward the receiver. Quote frequency, viewing aspect, and polarization because those can change the measured value.",
+        text: 'Radar cross section, \\(\\sigma\\), says how strongly an object sends the wave back to the radar. It is given as an area in m². It is the area of an imagined object that catches the wave and spreads it evenly in all directions, with the same echo as the real one.' +
+          '\n\nThis is not the size of the object. A flat sheet seen face-on can have a far larger value than its own area. The value also depends on the frequency, the direction and the polarization, so state all three.' +
+          '\n\nOn the decibel scale, \\(\\sigma_{\\mathrm{dBsm}} = 10 \\log _{10} (\\frac{\\sigma}{1\\,\\mathrm{m^2}})\\), which means decibels compared with one square metre.',
       },
       {
         title: 'Coherent multi-scatterer addition and deep fades',
-        text: 'Extended civilian reflectors—ships, aircraft, buoys, bridges—comprise multiple scattering centers whose complex fields superpose as \\(E_{\\mathrm{scat}} = \\sum a_{i} e ^{j \\phi_{i}}\\) before squaring. Tiny aspect shifts of fractions of a degree alter two-way path differences by \\(\\lambda/2\\), swinging two equal scatterers \\(| 1 + e ^{j \\Delta \\phi} | ^{2} = 2 + 2 \\cos \\Delta \\phi\\) from +6.02 dB constructive glints down to deep nulls that constant-RCS lookup tables miss.' +
-          "\n\nConsider two reflecting surfaces with similar strengths but a relative path change of half a wavelength. Their fields can nearly cancel, yielding a weak total even when both scatter well independently. Measure a range of aspects or frequencies before interpreting one deep fade as a stable property.",
+        text: 'A ship or a bridge has many parts that reflect. Their waves add with their phases: \\(E_{\\mathrm{scat}} = \\sum a_{i} e ^{j \\phi_{i}}\\). Here \\(a_i\\) is the strength and \\(\\phi_i\\) the phase of part \\(i\\).' +
+          '\n\nFor two equal parts of 1 m² with a phase difference \\(\\Delta\\phi\\), the total is \\(2 + 2 \\cos \\Delta \\phi\\) in m². It lies between 4 m² and zero. A tiny change of the viewing angle changes the path difference by a fraction of a wavelength, and that is enough to turn a strong echo into a weak one.' +
+          '\n\nOne weak reading therefore says little about an object. Measure from several angles or at several frequencies.',
       },
       {
         title: 'Micro-Doppler signatures and window tradeoffs',
-        text: 'Alongside bulk translational radial motion, rotating wind-turbine blades, helicopter/drone rotors, spinning wheels, and pedestrian limbs impart time-varying radial velocities that generate sidebands \\(f_{\\mathrm{micro}} (t) \\approx \\frac{2 v_{\\mathrm{rad}} (t)}{\\lambda}\\) in time–frequency spectrograms. Short STFT windows pinpoint rapid blade flashes in time with wide spectral blur, whereas long windows sharpen harmonic spacing while smearing fast transients—and scan-to-scan fades challenge track continuity.' +
-          "\n\nThe bulk motion of a wind turbine or vehicle sets a reference Doppler. Rotating or vibrating components cause sidebands or traces around it. Short windows localize motion in time but smear frequency, while longer ones can blend different rotation phases. The plot supports physical hypotheses that need independent corroboration.",
+        text: 'A wind turbine stands still, but its blades move. Each part has its own speed toward the radar, \\(v_{\\mathrm{rad}}(t)\\), and so its own Doppler shift, \\(f_{\\mathrm{micro}} (t) \\approx \\frac{2 v_{\\mathrm{rad}} (t)}{\\lambda}\\). This pattern around the shift of the whole object is called micro-Doppler.' +
+          '\n\nA spectrogram shows it as a map of frequency over time. The record is cut into short pieces, and each piece gets its own spectrum. Short pieces show when something happens but blur the frequency. Long pieces show the frequency finely but blur the time.' +
+          '\n\nA rhythm in the map suggests turning parts. It does not prove what the object is.',
       },
     ],
     questions: [
@@ -1306,21 +1337,31 @@ const advanced = [
     title: 'Environmental clutter models & signature limits',
     summary: 'Describe strong background echoes and how nearby readings can vary together. Distinguish noticing an echo from identifying what produced it.',
     lab: 'clutter-statistics-attribution',
+    intuition: 'If you only know that the average wave is one metre high, you may still be surprised by the one that soaks you. For false alarms, the rare large values matter most.',
+    figureAfter: 'Scene-dependent and heavy-tailed clutter laws',
+    conceptFigures: {
+      'Spatial and Doppler covariance beyond histograms': 'same-counts-two-scenes',
+      'Detection, broad classification, and dataset leakage': 'split-by-day',
+    },
+    labPrompt: 'Note the number of false alarms. Change Kind of background to Spiky sea at the same threshold. Then set Where the strong cells lie to Along wave crests. The number stays the same, but the false alarms join into fewer groups.',
     concepts: [
       {
         title: 'Scene-dependent and heavy-tailed clutter laws',
-        text: 'Clutter is physically real backscatter from sea waves, terrain, forests, rain, or buildings, quantified relative to thermal noise by CNR \\(= \\frac{P_{\\mathrm{clutter}}}{P_{\\mathrm{thermal}}}\\). While uniform multi-scatterer speckle gives exponential power tails, low-grazing sea spikes and urban corners follow heavy-tailed Weibull, lognormal, K, or compound-Gaussian distributions that produce orders-of-magnitude more false alarms than Gaussian thermal models predict.' +
-          "\n\nClutter means echoes that are real but irrelevant to the measurement task. Sea surface spikes can occur more often than a simple exponential model predicts. A threshold based only on the mean can then miss the intended false-alert rate. Check the distribution tails for the operating conditions.",
+        text: 'Clutter is a real echo that you do not want for the task, for example from waves, trees or buildings. The clutter-to-noise ratio (CNR) compares it with the noise of the receiver, \\(\\frac{P_{\\mathrm{clutter}}}{P_{\\mathrm{thermal}}}\\).' +
+          '\n\nMany small reflectors together give powers with an exponential distribution. Strong values are then rare in a known way. The sea at a low viewing angle and the corners of buildings behave differently. They give very strong echoes more often. Such a distribution has a heavy tail. The Weibull, lognormal and K distributions are common models.' +
+          '\n\nA threshold based only on the average then gives many more false alarms than planned. Check how often the rare strong values occur.',
       },
       {
         title: 'Spatial and Doppler covariance beyond histograms',
-        text: 'Two simulations can produce the same counts of weak and strong echoes. If one clusters the strong echoes and the other scatters them at random, a detector can behave differently on them. Two random fields with identical power histograms behave completely differently if one consists of independent pixels and the other forms wind-driven wave crests, spatial streaks, and sharp land–water clutter edges that bias adjacent CFAR cells and initiate persistent false tracks.' +
-          "\n\nTwo scenes can have the same histogram but different organization. A ridge can create clusters of strong neighboring cells, while moving foliage can spread energy over Doppler. Record correlations and representative scene slices because a bank of neighboring samples does not necessarily supply independent evidence.",
+        text: 'A histogram counts how often each strength occurs. It does not say where. Two scenes with the same histogram can look quite different. In one, the strong cells are scattered. In the other they form wave crests or the edge of the land.' +
+          '\n\nA detector that uses its neighbours, and a tracker that looks for repeated echoes, react differently to the two. Moving leaves and waves also spread their echoes over several speeds.' +
+          '\n\nFor this reason, store examples of whole scenes and measure how strongly neighbouring cells resemble each other. Neighbours that resemble each other are not independent evidence.',
       },
       {
         title: 'Detection, broad classification, and dataset leakage',
-        text: 'Threshold detection (something reflected energy), broad classification (e.g., bird flock vs. rain shaft vs. small craft), and unique identification carry vastly different evidential burdens. Credible signature studies hold out entire sites, days, weather conditions, and physical exemplars between train and test splits, reporting precision TP / (TP + FP), recall TP / (TP + FN), and probability calibration curves.' +
-          "\n\nA model trained and tested on adjacent frames from the same run can learn background or instrument fingerprints. Hold out sessions, locations, or hardware before evaluating classification. A repeatable Doppler feature can support a broad interpretation, but the score alone cannot show the physical cause.",
+        text: 'Three questions need more and more evidence. Is there an echo? What kind of thing may it be, such as birds, rain or a small boat? Which one is it exactly?' +
+          '\n\nA computer model that sorts echoes must be tested on data it has not met. Pictures from the same morning share the weather, the place and the settings of the radar. If some of them are used for learning and others for testing, the model can recognise the morning instead of the birds. Keep whole days, places or instruments apart for the test.' +
+          '\n\nPrecision is the share of alerts that were right, TP / (TP + FP). Recall is the share of real cases that were found, TP / (TP + FN). Here TP means true positives, FP false positives and FN false negatives.',
       },
     ],
     questions: [

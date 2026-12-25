@@ -21,13 +21,9 @@ function foundationLabs(loadModule, entries) {
 
 export const labs = {
   ...labGroup(() => import('./extra.jsx'), 'extraLabs', {
-    detection: 'Thresholds and detection',
     tracking: 'Tracking a drifting buoy',
     weather: 'Weather radar sweep',
     imaging: 'Synthetic aperture',
-  }),
-  ...labGroup(() => import('./special.jsx'), 'specialLabs', {
-    cfar: 'CFAR in uneven clutter',
   }),
   ...labGroup(() => import('./engineering.jsx'), 'engineeringLabs', {
     pipeline: 'Latency and deadline budget',
@@ -36,10 +32,6 @@ export const labs = {
   gpr: {
     title: 'Ground-penetrating radargram',
     Component: lazyView(() => import('./gpr.jsx'), module => module.GroundRadar),
-  },
-  'micro-doppler': {
-    title: 'Micro-Doppler spectrogram',
-    Component: lazyView(() => import('./micro-doppler.jsx'), module => module.MicroDoppler),
   },
   'specialist-model': {
     title: 'Explore the measurement model',
@@ -92,5 +84,12 @@ export const labs = {
     'pulsed-coverage-and-revisit': ['CoverageTimingLab', 'Share time between range, speed and directions'],
     'radar-plot-processing': ['PlotExtractionLab', 'From cells to plots'],
     fmcw: ['FmcwLab', 'Measure with a frequency sweep'],
+  }),
+  ...foundationLabs(() => import('./foundations/DetectionLabs.jsx'), {
+    'micro-doppler': ['MicroDopplerLab', 'Doppler shifts of a turning disc'],
+    'clutter-statistics-attribution': ['ClutterLab', 'False alarms from the sea'],
+    'frequency-diversity': ['FrequencyLooksLab', 'Look again at another frequency'],
+    detection: ['DetectionLab', 'Choose a threshold'],
+    cfar: ['CfarLab', 'A threshold that follows the background'],
   }),
 };

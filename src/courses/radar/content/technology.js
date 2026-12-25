@@ -169,13 +169,17 @@ export const technology = [
     title: 'Frequency diversity & fading',
     summary: 'Use independent looks to understand why an echo can fade even when the observed surface has changed very little.',
     lab: 'frequency-diversity',
+    intuition: 'In a room, one musical note can sound faint at your chair while the next note is loud. Moving the pitch a little moves the quiet spots. A radar can do the same by changing its frequency.',
+    figureAfter: 'Coherent cancellation',
+    conceptFigures: { 'Independent looks': 'near-and-far-looks', 'Calibration and combining': 'combine-looks' },
+    labPrompt: 'Two looks 5 MHz apart are both rather weak. Raise Step between looks to 17 MHz and compare. Then lower Extra length of the second path to 3 m. Now 17 MHz is no longer far enough for a strong second look.',
     concepts: [
-      { title: 'Coherent cancellation', text: 'Two scattering paths add as fields. A change in frequency changes their phase difference, so an echo can be strong at one frequency and weak at another. This sensitivity is one reason a single amplitude reading is hard to interpret.' +
-          "\n\nSuppose a direct reflection and a ground-bounce reflection arrive with similar strength and opposite phases. Changing frequency changes the phase corresponding to their path difference and may move the null. This can complement repeated looks at one frequency when the scene remains essentially fixed." },
-      { title: 'Independent looks', text: 'Frequency diversity combines results from sufficiently separated frequency channels. The benefit depends on how quickly echoes decorrelate across frequency and how the channels are weighted. Power, bandwidth, receiver noise, and processing losses still have to be accounted for.' +
-          "\n\nTwo nearby bands may fade together if the path differences are small. Treat frequency looks as independent only after estimating their dependence across representative scenes. Effective diversity is a property of both the chosen spacing and the scattering environment." },
-      { title: 'Calibration and combining', text: 'Estimate response and background noise in each channel before comparing or combining measurements. Phase alignment is required for coherent sums. Power-based sums or decision fusion avoid that phase requirement but have different probability statistics.' +
-          "\n\nCorrect per-band gain and delay before comparing or combining returns. Coherent combining requires a trustworthy relative phase model. Power combining relaxes that requirement but has different detection statistics and cannot reconstruct a phase history." },
+      { title: 'Coherent cancellation', text: 'An echo can reach the radar by two paths, for example directly and by way of the ground. The two waves add with their phases. If they arrive in opposite phase, they cancel and the echo fades.' +
+          '\n\nThe phase difference depends on the path difference divided by the wavelength. Another frequency has another wavelength, so the same scene can give a strong echo there. A single reading at one frequency is therefore hard to judge.' },
+      { title: 'Independent looks', text: 'Frequency diversity uses echoes at two or more frequencies. It helps only if they do not all fade together. With a small path difference, the echo changes slowly with frequency. The looks must then be farther apart.' +
+          '\n\nDo not assume that looks are independent. Measure it in scenes like the ones you care about. Remember also that the power is now shared between several channels.' },
+      { title: 'Calibration and combining', text: 'Before you combine two channels, correct each for its own gain, delay and noise.' +
+          '\n\nYou can add the waves themselves. This gives the best result, but only if the phase between the channels is known. Or you can add the powers. This is safe without the phase, but it gains less against noise. A third way is to let each channel decide and then combine the decisions.' },
     ],
     questions: [{ prompt: 'Do two tightly spaced frequencies guarantee independent fades?', answer: 'No. If the scene’s response changes slowly over that spacing, the two amplitudes remain correlated and can fade together. Independence is an assumption to test with data.' }],
     sources: [tutorial('Radartutorial · Frequency diversity index', '05.bistatic/en/bs02.en.html')],
@@ -323,14 +327,24 @@ export const technology = [
     title: 'Detection statistics & clutter boundaries',
     summary: 'See where a threshold model breaks when its training cells come from different environments.',
     lab: 'cfar',
-    labPrompt: 'Compare the threshold behavior on the two sides of the clutter boundary. Change the size of the training window and inspect where estimates mix the two backgrounds.',
+    labPrompt: 'Land begins at cell 50 and gives a false alarm there. Look at the marked neighbours on both sides. Choose Larger of two sides (GO). The false alarm goes, but the boat in cell 46 is now missed. Then try Smaller of two sides (SO).',
+    intuition: 'To judge whether a house is tall, you compare it with its neighbours. At the edge of a village, half the neighbours are fields, and the comparison goes wrong.',
+    figureAfter: 'CA, GO, SO, and OS',
+    conceptFigures: {
+      'Decision criterion and ROC curves': 'same-budget',
+      'Heavy tails and changing scenes': 'heavy-tail',
+    },
+    labOptions: { start: 'step', test: 50 },
     concepts: [
-      { title: 'Decision criterion and ROC curves', text: 'The Neyman–Pearson criterion maximizes detection probability subject to a false alarm constraint, under specified signal and noise models. A curve of detection probability against false alarm probability describes the tradeoff across thresholds. Coherent integration, magnitude detection, and amplitude fluctuation change the curves.' +
-          "\n\nA decision threshold is chosen under a specific constraint or cost model. For a fixed false-alarm budget, compare how many true returns different statistics detect on held-out scenes. Report both rates and the conditions because a stronger detection curve in one clutter regime may reverse in another." },
-      { title: 'CA, GO, SO, and OS', text: 'Cell averaging uses all training powers. Greatest-of and smallest-of choose the larger or smaller local mean from the two sides. Ordered-statistic detection selects a ranked training sample. Variant choice affects clutter edges and contamination from neighboring echoes. Each estimator requires its own calibration under its assumed background statistics.' +
-          "\n\nCell averaging uses the mean of all training samples. Greatest-of and smallest-of compare the means on either side. Ordered-statistic CFAR sorts training samples and picks a rank. Compare thresholds at a boundary and around nearby echoes to see what each method treats as representative background." },
-      { title: 'Heavy tails and changing scenes', text: 'Weather, land, and sea clutter can have different intensity distributions and correlation lengths. Log-normal or compound models sometimes fit heavy tails better than exponential noise. A clutter map uses repeated background observations to represent persistent structure.' +
-          "\n\nHeavy tails imply more very large samples than a light-tailed noise model predicts. A clutter map can track repeatable echoes in a coordinate frame aligned to the sensor and scene. Revisit after rain, changing seas, or instrument adjustments because an old map can bias thresholds in a changed environment." },
+      { title: 'Decision criterion and ROC curves', text: 'How should two detectors be compared? The Neyman–Pearson rule fixes the false-alarm probability first. The better detector is then the one that finds more echoes.' +
+          '\n\nWhich one wins can depend on the scene. A detector that is best in even noise may be worse at the edge of the land. Averaging, fading and the kind of background all change the ROC curve.' +
+          '\n\nReport both the false-alarm rate and the detection rate, and describe the conditions of the test.' },
+      { title: 'CA, GO, SO, and OS', text: 'Four rules for the background are common. Cell averaging (CA) takes the mean of all training cells. Greatest-of (GO) takes the larger mean of the two sides, and smallest-of (SO) takes the smaller. Order statistic (OS) sorts the cells and takes one of a chosen rank.' +
+          '\n\nGO protects against false alarms at an edge. SO finds weak echoes beside a strong neighbour or an edge, but it gives more false alarms there. OS copes with a few strong cells.' +
+          '\n\nEach rule needs its own factor to reach the same false-alarm rate in even noise.' },
+      { title: 'Heavy tails and changing scenes', text: 'The factors are usually calculated for exponential noise. Sea, land and weather can have a heavy tail, with far more strong values. The real false-alarm rate is then higher than the design says. Lognormal and other models describe such backgrounds better.' +
+          '\n\nA clutter map is another aid. It remembers the usual echo of each place from earlier scans. That works for a radar that stands still.' +
+          '\n\nThe map grows old. Check it again after rain, a change in the sea or work on the radar.' },
     ],
     questions: [{ prompt: 'Why can a noise-only cell just before a sudden clutter increase have an unexpectedly low false-alarm rate?', answer: 'Training cells on the high-background side lift its estimated threshold above the level appropriate for the lower-power test cell. A cell immediately on the high side can experience the reverse bias.' }],
     sources: [{ label: 'MIT Lincoln Laboratory · Graduate radar', url: 'https://www.ll.mit.edu/outreach/web-based-course-radar-graduate-level' },
