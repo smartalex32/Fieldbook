@@ -4,7 +4,7 @@ const rows = [
   [1, 0], [-3, 5], [0, 5], [3, 5], [6, 5], [9, 5], [12, 5], [15, 5], [10, 0],
 ];
 export const circles = rows.map((center, i) => ({ id: i + 1, center, radius: i === 7 ? 1.4 : 0.9 }));
-export const rayDefaults = { camera: [-7, -4], light: [-4, 4], aim: [1, -0.75], bounces: 2 };
+export const rayDefaults = { camera: [-7, -4], light: [-4, 0], aim: [-4.25, 1], bounces: 2 };
 const offset = 1e-6;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const sub = (a, b) => a.map((value, i) => value - b[i]);
@@ -66,13 +66,15 @@ export function buildBvh(shapes) {
 
 export const rayTree = buildBvh(circles);
 
-export function closestHit(origin, direction, { tree, shapes = circles, max = Infinity } = {}) {
+// `log` receives the id of every circle that is tested.
+export function closestHit(origin, direction, { tree, shapes = circles, max = Infinity, log } = {}) {
   let hit = null;
   let primitives = 0;
   let boxes = 0;
   const limit = () => hit?.distance ?? max;
   function testCircle(circle) {
     primitives++;
+    log?.push(circle.id);
     const distance = circleHit(origin, direction, circle, offset, limit());
     if (distance !== null && (!hit || distance < hit.distance || circle.id < hit.id)) {
       hit = { id: circle.id, distance, circle };
@@ -98,7 +100,7 @@ export function closestHit(origin, direction, { tree, shapes = circles, max = In
   return { hit, primitives, boxes };
 }
 
-export function traceScene({ camera, light, aim, bounces }, tree) {
+export function traceScene({ camera, light, aim, bounces }, tree, log) {
   const points = [];
   const initial = sub(aim, camera);
   const length = Math.hypot(...initial);
@@ -108,7 +110,7 @@ export function traceScene({ camera, light, aim, bounces }, tree) {
   let primitives = 0;
   let boxes = 0;
   function query(from, along, max) {
-    const result = closestHit(from, along, { tree, max });
+    const result = closestHit(from, along, { tree, max, log });
     primitives += result.primitives;
     boxes += result.boxes;
     return result.hit;

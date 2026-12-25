@@ -9,7 +9,7 @@ export function lesson(id, fields) {
   return {
     id: gfxId(id),
     markdown: true,
-    ...(content.lab ? { illustration: false } : {}),
+    illustration: Boolean(content.figureAfter || content.conceptFigures),
     ...content,
     prerequisites: prerequisites.map(gfxId),
     knowledgeCheck: {

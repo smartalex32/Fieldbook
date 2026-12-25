@@ -95,14 +95,14 @@ Use deterministic time and a stable world model before attaching subsystems.
 
 | Unit | Lesson and teaching order | Preparation | Media |
 | --- | --- | --- | --- |
-| Time | `why-a-world-needs-a-clock` · Why a world needs a clock · opening, picture and simulation as separate jobs | entry | state flow |
-| Time | `ticks-and-frames` · Ticks and frames · variable elapsed time, fixed steps, pacing | why-a-world-needs-a-clock | timing |
-| Time | `clock-accumulator` · Carry time between frames · residual, cap, interpolation, extrapolation, pause/scale | ticks-and-frames | timing |
-| Time | `commands-and-events` · Order commands and events · intent, queue, stable order, seed, notifications | clock-accumulator | — |
-| World | `what-belongs-in-a-world` · What belongs in the world? · opening, identity, ownership and game-wide modes | commands-and-events | — |
-| World | `objects-and-components` · Objects, components and systems · object-oriented and data-oriented choices, entity ID | what-belongs-in-a-world | storage |
-| World | `archetypes-and-queries` · Store and query components · columns, sparse set, membership changes and command buffering | objects-and-components | storage and layout figure |
-| World | `scenes-assets-and-plugins` · Connect scenes, assets and plugins · two-node translation, pipeline, versioned configuration and lifecycle | archetypes-and-queries | — |
+| Time | `why-a-world-needs-a-clock` · Why a world needs a clock · opening, picture and simulation as separate jobs | entry | Figures only |
+| Time | `ticks-and-frames` · Ticks and frames · variable elapsed time, fixed steps, pacing | why-a-world-needs-a-clock | Lab `timing` |
+| Time | `clock-accumulator` · Carry time between frames · residual, cap, interpolation, extrapolation, pause/scale | ticks-and-frames | Lab `timing` |
+| Time | `commands-and-events` · Order commands and events · intent, queue, stable order, seed, notifications | clock-accumulator | Lab `queue` |
+| World | `what-belongs-in-a-world` · What belongs in the world? · opening, identity, ownership and game-wide modes | commands-and-events | Figures only |
+| World | `objects-and-components` · Objects, components and systems · object-oriented and data-oriented choices, entity ID | what-belongs-in-a-world | Lab `storage` |
+| World | `archetypes-and-queries` · Store and query components · columns, sparse set, membership changes and command buffering | objects-and-components | Lab `storage`, sparse start |
+| World | `scenes-assets-and-plugins` · Connect scenes, assets and plugins · two-node translation, pipeline, versioned configuration and lifecycle | archetypes-and-queries | Lab `scene` |
 
 A timing readiness check follows the first practice. Time review covers residual and command order. World review covers lifetime, query membership and configuration.
 
@@ -112,25 +112,25 @@ Connect bounded motion, presentation, terrain, behaviour and external input to t
 
 | Unit | Lesson and teaching order | Preparation | Media |
 | --- | --- | --- | --- |
-| Motion | `why-things-bump` · Why things bump · opening, move, find neighbours and respond | ticks-and-frames | — |
-| Motion | `vectors-for-motion` · Describe motion with arrows · bridge, components, dot product, signed normal | why-things-bump | — |
-| Motion | `motion-in-ticks` · Integrate motion one tick at a time · force, mass, explicit and semi-implicit Euler, stability | why-things-bump, vectors-for-motion | collision |
-| Motion | `collision-pipeline` · Find candidates, then test contact · broad/narrow, spatial bounds, swept tests | motion-in-ticks | collision and sweep figure |
-| Motion | `contact-and-control` · Resolve contacts and control bodies · impulse, constraint, substep, controller, transform sync | collision-pipeline | collision |
-| Presentation | `from-world-to-pixel` · How a world becomes a picture · opening, camera, passes and visible detail | scenes-assets-and-plugins | — |
-| Presentation | `world-views` · Project the world through a camera · coordinate spaces, projection, shared visual state | from-world-to-pixel, scenes-assets-and-plugins | camera figure |
-| Presentation | `passes-and-visibility` · Budget passes and visible work · graph dependencies, shaders, depth, culling, instancing, LOD | world-views | render graph |
-| Presentation | `poses-and-particles` · Animate rigs and effects · pose, skinning, blend, IK, particles, effects events | passes-and-visibility | — |
-| Terrain and agents | `how-a-world-grows` · How a colony map grows · opening, local rules, routes, intentions | commands-and-events | — |
-| Terrain and agents | `terrain-from-rules` · Generate terrain from a seed · sampled noise, terrain thresholds, CA, WFC and reachability | how-a-world-grows | generation |
-| Terrain and agents | `maps-as-graphs` · Turn a map into connections · bridge, nodes/edges, frontier, cost and failure | terrain-from-rules | — |
-| Terrain and agents | `hex-routes` · Route across a hex map · axial distance, breadth-first, weighted/A*, navmesh and steering | maps-as-graphs | route lab and figure |
-| Terrain and agents | `choose-agent-actions` · Choose and carry out an action · FSM, behaviour tree, utility, GOAP, scheduled agents | hex-routes | colony |
-| Interfaces | `two-copies-of-a-world` · What happens when copies disagree? · opening, local response, authority and delayed messages | commands-and-events | — |
-| Interfaces | `input-and-picking` · Turn input into an intention · devices, gesture ownership, accessibility, screen to world | two-copies-of-a-world, world-views | colony |
-| Interfaces | `snapshots-and-saves` · Save and replay a world · snapshots, validity/version, state comparison and replay | input-and-picking | colony |
-| Interfaces | `replicas-and-latency` · Replicate a world under delay · authority, snapshots, interpolation and packet disorder | two-copies-of-a-world, snapshots-and-saves | network |
-| Interfaces | `prediction-and-rollback` · Respond before agreement · prediction, reconciliation, lockstep, rollback and effect IDs | replicas-and-latency | network and correction figure |
+| Motion | `why-things-bump` · Why things bump · opening, move, find neighbours and respond | ticks-and-frames | Figures only |
+| Motion | `vectors-for-motion` · Describe motion with arrows · bridge, components, dot product, signed normal | why-things-bump | Figures only |
+| Motion | `motion-in-ticks` · Integrate motion one tick at a time · force, mass, explicit and semi-implicit Euler, stability | why-things-bump, vectors-for-motion | Lab `collision`, fall start |
+| Motion | `collision-pipeline` · Find candidates, then test contact · broad/narrow, spatial bounds, swept tests | motion-in-ticks | Lab `collision`, slab start |
+| Motion | `contact-and-control` · Resolve contacts and control bodies · impulse, constraint, substep, controller, transform sync | collision-pipeline | Lab `contact` |
+| Presentation | `from-world-to-pixel` · How a world becomes a picture · opening, camera, passes and visible detail | scenes-assets-and-plugins | Figures only |
+| Presentation | `world-views` · Project the world through a camera · coordinate spaces, projection, shared visual state | from-world-to-pixel, scenes-assets-and-plugins | Lab `camera` |
+| Presentation | `passes-and-visibility` · Budget passes and visible work · graph dependencies, shaders, depth, culling, instancing, LOD | world-views | Lab `visible` |
+| Presentation | `poses-and-particles` · Animate rigs and effects · pose, skinning, blend, IK, particles, effects events | passes-and-visibility | Lab `pose` |
+| Terrain and agents | `how-a-world-grows` · How a colony map grows · opening, local rules, routes, intentions | commands-and-events | Figures only |
+| Terrain and agents | `terrain-from-rules` · Generate terrain from a seed · sampled noise, terrain thresholds, CA, WFC and reachability | how-a-world-grows | Lab `generation` |
+| Terrain and agents | `maps-as-graphs` · Turn a map into connections · bridge, nodes/edges, frontier, cost and failure | terrain-from-rules | Figures only |
+| Terrain and agents | `hex-routes` · Route across a hex map · axial distance, breadth-first, weighted/A*, navmesh and steering | maps-as-graphs | Lab `route` |
+| Terrain and agents | `choose-agent-actions` · Choose and carry out an action · FSM, behaviour tree, utility, GOAP, scheduled agents | hex-routes | Lab `colony` |
+| Interfaces | `two-copies-of-a-world` · What happens when copies disagree? · opening, local response, authority and delayed messages | commands-and-events | Figures only |
+| Interfaces | `input-and-picking` · Turn input into an intention · devices, gesture ownership, accessibility, screen to world | two-copies-of-a-world, world-views | Lab `colony` |
+| Interfaces | `snapshots-and-saves` · Save and replay a world · snapshots, validity/version, state comparison and replay | input-and-picking | Lab `colony` |
+| Interfaces | `replicas-and-latency` · Replicate a world under delay · authority, snapshots, interpolation and packet disorder | two-copies-of-a-world, snapshots-and-saves | Lab `network` |
+| Interfaces | `prediction-and-rollback` · Respond before agreement · prediction, reconciliation, lockstep, rollback and effect IDs | replicas-and-latency | Lab `network`, correction start |
 
 Motion review tests candidates, dynamics and sync. Presentation review tests passes, culling and pose ownership. Terrain review tests a generation invariant, route cost and action choice. Interface review tests buffer, version and correction behaviour.
 
@@ -140,31 +140,84 @@ Measure the real bottleneck, then establish portable engine and replay evidence.
 
 | Unit | Lesson and teaching order | Preparation | Media |
 | --- | --- | --- | --- |
-| Performance | `find-the-slow-stage` · Where did the frame time go? · opening, time budgets, long frames, measurements | passes-and-visibility | — |
-| Performance | `measure-a-frame` · Read CPU and GPU timings · pacing, parallel stage bottlenecks, tail latency and instrumentation | find-the-slow-stage | budgets |
-| Performance | `queries-jobs-and-locality` · Schedule work around data · locality, pooling, job dependencies, spatial index | measure-a-frame, archetypes-and-queries | storage |
-| Performance | `memory-and-streaming` · Stream within a memory budget · chunks, preload, lifetime, fallback and eviction | queries-jobs-and-locality | budgets |
-| Delivery | `what-would-prove-it-works` · What would prove the colony works? · opening, reproducible cases and measurement | memory-and-streaming, prediction-and-rollback | — |
-| Delivery | `headless-evidence` · Reproduce a failure without a renderer · invariant, replay fixture, first divergent tick | what-would-prove-it-works, snapshots-and-saves | colony |
-| Delivery | `portable-engine-boundaries` · Move an engine across platforms · adapters, capabilities, versions, lifecycles and fixtures | headless-evidence | — |
-| Delivery | `ship-the-colony` · Review the Reedbank colony · build the full tick, draw, save, replay and measure evidence chain | portable-engine-boundaries, choose-agent-actions | colony |
+| Performance | `find-the-slow-stage` · Where did the frame time go? · opening, time budgets, long frames, measurements | passes-and-visibility | Figures only |
+| Performance | `measure-a-frame` · Read CPU and GPU timings · pacing, parallel stage bottlenecks, tail latency and instrumentation | find-the-slow-stage | Lab `budgets` |
+| Performance | `queries-jobs-and-locality` · Schedule work around data · locality, pooling, job dependencies, spatial index | measure-a-frame, archetypes-and-queries | Lab `buckets` |
+| Performance | `memory-and-streaming` · Stream within a memory budget · chunks, preload, lifetime, fallback and eviction | queries-jobs-and-locality | Lab `streaming` |
+| Delivery | `what-would-prove-it-works` · What would prove the colony works? · opening, reproducible cases and measurement | memory-and-streaming, prediction-and-rollback | Figures only |
+| Delivery | `headless-evidence` · Reproduce a failure without a renderer · invariant, replay fixture, first divergent tick | what-would-prove-it-works, snapshots-and-saves | Lab `colony` |
+| Delivery | `portable-engine-boundaries` · Move an engine across platforms · adapters, capabilities, versions, lifecycles and fixtures | headless-evidence | Lab `startup` |
+| Delivery | `ship-the-colony` · Review the Reedbank colony · build the full tick, draw, save, replay and measure evidence chain | portable-engine-boundaries, choose-agent-actions | Lab `colony` |
 
 Performance review checks dominant stage, worst-case candidates and peak memory. Delivery review checks version rejection, replay equivalence and evidence. Capstone assembles and challenges the full subsystem chain.
 
 ## Labs
 
-| Lab | Controls and observation | Assumptions and limits |
-| --- | --- | --- |
-| Timing | Frame duration, speed and work limit. Compare ticks, residual, discarded time and rendered position. | One bounded frame with constant illustrative motion. No animation timer or measured display performance. |
-| Storage | Entity count, matching fraction and layout. Compare visited rows, selected IDs and the resulting work. | Counts explain access patterns. They are neither machine time nor a general ECS benchmark. |
-| Collision | Step size, motion/integration mode, speed and discrete/swept mode. Compare final positions and hit outcomes. | A falling point and a separate point crossing a slab. No contact solver or rotational sweeps. |
-| Generation | Seed and neighbour smoothing. Compare tile count, map morphology and reachable land. | Small original axial map; bounded value noise and cellular passes. WFC uses a separate worked contradiction in prose. |
-| Route | Goal and blocking choice. Compare the path and visited cells. | Six axial neighbours and uniform costs in the lab. Weighted and navmesh cases are worked in the lesson. |
-| Network | Observation, packet delay and render buffer. Inspect snapshot bracket, restore availability, replay count, corrected state and confirmed effect count. | Integer synthetic network ticks and a fixed trace. Local controls replay a scripted transport without a socket. |
-| Budgets | CPU/GPU workload and world chunk count. Compare predicted frame bottleneck, misses and residency. | Synthetic stage times, with declared ideal overlap and memory assumptions. |
-| Colony | Seed, worker, tile goal and finite step actions. Inspect named behaviour-tree selector/sequence outcomes, capture and restore save, verify replay and measure a bounded headless run. | Small original Reedbank habitat, fixed 100 ms ticks, finite integer resources, deterministic BFS (breadth-first search), no rigid-body physics, no external libraries. Browser projection has a textual equivalent. |
+The Media column of the outline names the lab of each lesson. Openings and bridges have figures and no lab.
 
-The seven figures show state flow, component layout, swept collision, camera, render-pass dependencies, axial routes and rollback. Use existing Fieldbook figure controls. Use native labelled controls, responsive readouts, explicit mode changes and text alongside charts. Work only on control changes or bounded button actions. The integration lead owns route/browser integration.
+| Lab | Controls (opening state) and observation | Assumptions and limits |
+| --- | --- | --- |
+| `timing` · Carry time between frames | Frame duration (35 ms), tick limit (5), speed (normal), stepping through eight pictures. Ticks, time kept, time dropped and the drawn position. | Equal pictures and a 10 ms tick. A marker moves at 1 m/s. No measured display times. |
+| `queue` · Sort orders for one tick | Rule (order number), third order (on), stepping through eight ticks. Two computers side by side. | Three scripted orders whose arrival differs between the computers. |
+| `storage` · Compare component storage | Layout (object records or sparse lists), entity count (128), share that matches (25%). Every entity that is read or looked up is marked. | Counts explain access patterns. They are neither machine time nor a general ECS benchmark. |
+| `scene` · Hang a lantern on a worker | Turn in steps of 15°, position of the worker (3.0 m), offset turned with the parent (on). | One parent and one child in the plane, without scale. |
+| `collision` · Compare integration and collision tests | A falling point with steps (2) and rule (new speed), or a point and a slab with speed (6 m/s) and rule (test at the end). | No contact response and no rotation. |
+| `contact` · Roll a cart into a wall | Speed (3 m/s), direction (0°), mass (2 kg), bounce (0.5) or slide, playback of 2 s. | A point mass, a fixed wall and no friction. |
+| `camera` · Look at a world through a camera | View (from above), camera position (10 m), scale (20 px/m), nearest surface kept (on). Map and picture beside each other. | Three equal workers and a level camera. |
+| `visible` · Draw only the reeds in view | Camera position (12 m), reeds in a group (40), simple shapes far away (off). | One bed of 240 reeds seen from above, with example corner counts. |
+| `pose` · Blend a walk and place a foot | Walking share (25%), bank height (15 cm), foot correction (on), stepping through a stride. | A made-up walk in the plane. Two-part leg with equal lengths. |
+| `generation` · Generate a walkable habitat | Seed (14), smoothing passes (1), search from the depot (on). | Small axial map with value noise and cellular passes. Wave Function Collapse is covered by a figure. |
+| `route` · Find a route on a hex map | Goal (tile 26), kind of search (in rings), blocked strip (off), stepping tile by tile. | Six neighbours and equal costs. Weighted costs are covered by a figure. |
+| `network` · View a delayed colony copy | Reports view with tick (8), delay (2) and buffer (3), or correction view with tick (12), delay (5) and repeated effects (suppressed). | Integer ticks, equal delays and a scripted stop. No socket. |
+| `budgets` · Estimate frame times | Workers on the CPU (24) and shapes on the GPU (24). Two processor lanes and eight picture times. | Invented times, ideal overlap and no waiting for the screen. |
+| `buckets` · Find neighbours with a grid | Workers (128), crowding (0%), side of a square (10 m). | Counts of pairs only. The cost of updating the grid is left out. |
+| `streaming` · Stream a map within a memory limit | Order (load, then drop), chunks ahead (6), loading time (2 s), stepping by 0.5 s. | 14 chunks of 6 MiB, 16 MiB of basic data, one load at a time and no unpacking space. |
+| `startup` · Start and stop an engine | Device (desktop), part that cannot start (none), stepping. | Four parts. Which parts a device needs is an example. |
+| `colony` · Run the Reedbank colony | Seed (7), worker, tile, single ticks. Decision trace, save, restore, replay and a bounded time measurement. | Fixed 100 ms ticks, whole bundles and deterministic breadth-first search. No rigid bodies. |
+
+All lab drawings use the shared lab bench, the course colours listed in `parts.jsx` and text that repeats what the picture shows. Work happens only after a control change or a step. Playback starts paused.
+
+## Figures
+
+The 114 drawings live in `figures/time.jsx`, `worlds.jsx`, `motion.jsx`, `views.jsx`, `terrain.jsx`, `links.jsx` and `budget.jsx`, with titles and captions in `content/diagrams.js`. Maps, routes, traces, grids, memory curves and colony states are computed by the example modules and the models in `labs/`.
+
+| Lesson | Figures |
+| --- | --- |
+| `why-a-world-needs-a-clock` | why-a-world-needs-a-clock, state-record, two-paces |
+| `ticks-and-frames` | ticks-and-frames, gate-missed, ticks-per-frame, uneven-pacing |
+| `clock-accumulator` | clock-accumulator, overload-spiral, blend-samples, predict-overshoot |
+| `commands-and-events` | commands-and-events, event-fans-out, separate-dice |
+| `what-belongs-in-a-world` | what-belongs-in-a-world, two-views-one-world, session-modes |
+| `objects-and-components` | objects-and-components, shared-parts, memory-layouts |
+| `archetypes-and-queries` | archetypes-and-queries, archetype-move, swap-removal, stale-handle |
+| `scenes-assets-and-plugins` | scenes-assets-and-plugins, lantern-turn, cook-asset, start-and-undo |
+| `why-things-bump` | why-things-bump, shape-and-picture, bump-responses |
+| `vectors-for-motion` | vectors-for-motion, along-the-normal, normal-signs, axis-choice |
+| `motion-in-ticks` | motion-in-ticks, mass-and-push, spring-stability |
+| `collision-pipeline` | collision-pipeline, broad-grid, circle-gap, boxes-not-shapes |
+| `contact-and-control` | contact-and-control, stack-passes, slide-wall, two-owners |
+| `from-world-to-pixel` | from-world-to-pixel, layers-in-order |
+| `world-views` | world-views, map-or-perspective, nearest-sample |
+| `passes-and-visibility` | passes-and-visibility, shader-jobs, reed-cull, detail-band |
+| `poses-and-particles` | poses-and-particles, skin-weights, foot-on-bank, particle-cap |
+| `how-a-world-grows` | how-a-world-grows, cut-off-bed |
+| `terrain-from-rules` | terrain-from-rules, lattice-heights, six-votes, edge-pieces, reach-fill |
+| `maps-as-graphs` | maps-as-graphs, frontier-rings |
+| `hex-routes` | hex-routes, cheap-route, search-effort, route-and-avoid |
+| `choose-agent-actions` | choose-agent-actions, two-modes, score-margin, thinking-turns |
+| `two-copies-of-a-world` | two-copies-of-a-world, wait-or-guess |
+| `input-and-picking` | input-and-picking, dead-zone, gesture-owner, ray-pick |
+| `snapshots-and-saves` | snapshots-and-saves, lost-order, safe-swap, stock-adds |
+| `replicas-and-latency` | replicas-and-latency, jitter, late-report, delta-base |
+| `prediction-and-rollback` | prediction-and-rollback, press-to-see, lockstep-wait, effect-once |
+| `find-the-slow-stage` | find-the-slow-stage, one-long-frame |
+| `measure-a-frame` | measure-a-frame, submit-is-not-done, four-samples |
+| `queries-jobs-and-locality` | queries-jobs-and-locality, pool-slots, job-lanes, merge-order |
+| `memory-and-streaming` | memory-and-streaming, load-ahead, fence-evict |
+| `what-would-prove-it-works` | what-would-prove-it-works, first-difference |
+| `headless-evidence` | headless-evidence, extra-bundle |
+| `portable-engine-boundaries` | portable-engine-boundaries, order-of-adding |
+| `ship-the-colony` | ship-the-colony, mean-and-slowest |
 
 ## Capstone
 
@@ -184,12 +237,12 @@ Reedbank is an original wetland restoration colony. Workers visit reed patches a
 
 ### Local implementation evidence
 
-- **Maintainability review.** The course manifest imports in Node and indexes to 3 groups, 8 units, 35 lessons, 7 figures, 8 lab components, 19 lab routes, 74 glossary terms and 32 scored items. The 8 openings and 2 bridges are explanation-only. Reviewed worked answers, scored keys, prerequisites, source sections, bounded limits, async media ownership and save schema. Purpose-built tests exercise 11 cases, including the exact ordered selector trace, numerical limits and KaTeX.
-- **Desktop acceptance.** In a temporary production build, Chromium at 1,280 px in both themes opened all 35 lessons and lazy media. Course start, direct preparation, figure expand/keyboard focus, lab reset, tile selection, behaviour trace, save, restore, replay, network recovery, benchmark, scored unit persistence and downloadable examples passed.
-- **Mobile acceptance.** Chromium touch emulation at 390 px in Field Paper and at 320 px in both themes repeated the full lesson and interaction flows. Touch tile selection and its labelled menu returned equivalent command choices.
-- **Adversarial UI testing.** Exercised 200% text on all 19 lab routes at 320 and 1,280 px in both themes. Checked document width, non-finite readouts and uncaught page errors. An unsupported save version was rejected and the valid capture remained restorable. A late input beyond the history limit resynchronised. Unit scoring persisted after reload. The temporary Vite registration left the repository registry and browser suites with the integration lead.
+- **Maintainability review.** The course manifest imports in Node and indexes to 3 groups, 8 units, 35 lessons, 114 figures, 17 labs in 25 lessons and 32 scored items. Figures and labs read their numbers from the same tested models. `test/game-simulation-engine-architecture.test.js` covers the manifest, terrain, colony, saves and KaTeX, and `test/engine-picture-models.test.js` covers the models behind the drawings and labs.
+- **Desktop acceptance.** Chromium at 1,280 px opened every lesson, figure and lab. `browser/game-simulation-engine-architecture.spec.js` moves every lab through combinations of its low, middle and high settings and checks that drawings stay inside their frames, and it repeats the worked numbers of the lessons in the labs. The Batch 10 checks cover the colony run, its saves and the correction after a late message.
+- **Mobile acceptance.** The same lab sweep runs at 320 px. Contact sheets of all figures and labs at 1,280 px and 375 px in the light theme and at 320 px in the dark theme show no label problems. The 1,280 px and 320 px figure sheets were also reviewed by eye, and the 375 px sheets in part.
+- **Adversarial UI testing.** All figures and labs were checked with wider letters at 320, 375 and 1,280 px and with 200% text at 320 and 1,280 px. An unsupported save is rejected and the valid capture stays restorable. A late message beyond the stored history falls back to a full correction.
 - **Headless reference result.** Seed 7 starts with 57 bundles. The dry depot and starter beds enter the initial classification and remain dry on every smoothing pass. Seed 14 changes from 9 to 7 water tiles and 40 to 42 reachable cells between one and three passes. A tick-1 command to cell 25 produces event `1:visit:0:25:0`, and changing the destination to cell 23 first changes Worker 0’s committed location at tick 1. Both the uninterrupted and loaded runs reach the same tick-6 JSON as the replay. The stopwatch result varies by device and was about 0.012 ms/tick on the author’s Node 26.14.0 run.
-- **Remaining review.** The integration lead owns final registry and Batch 10 browser coverage. Independent human subject-matter review and physical device or assistive-technology sessions remain pending.
+- **Remaining review.** Independent subject-matter review and sessions on physical devices or with assistive technology remain pending.
 
 ## Future candidates
 

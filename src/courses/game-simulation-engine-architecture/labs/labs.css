@@ -1,0 +1,40 @@
+.engine-lab .lab-segmented button,
+.engine-lab .lab-chip-toggle,
+.engine-lab .button {
+  min-block-size: 2.75rem;
+}
+
+.engine-fields,
+.engine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.engine-field {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.engine-field :is(input, select, textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+}
+
+.engine-field textarea {
+  resize: vertical;
+}
+
+.engine-trace {
+  overflow-wrap: anywhere;
+}
+
+.engine-downloads a[download] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}

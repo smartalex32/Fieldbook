@@ -77,26 +77,42 @@ Each lesson has an outcome, prerequisite IDs where needed, substantive concepts,
 
 ## Figures
 
-Original diagrams with text captions. The remaining lessons use a lab or an explanation and runnable example.
+All 65 drawings live in `figures/measure.jsx`, `profile.jsx`, `waiting.jsx` and `release.jsx`, with titles and captions in `content/diagrams.js`. Heap curves, cache-line walks, lock schedules, queues, percentiles and the saturation curve come from `labs/models.js`. Other numbers come from the lesson text or are called an example in the caption. `parts.jsx` records the one meaning that each colour has in this course.
 
-| Lesson | Figure contents and check |
-| --- | --- |
-| performance-contracts | Seven workflow stages in order and a correctness loop back to requirements. |
-| latency-throughput-utilisation | 100 ms lane with CPU 30 ms, wait 50 ms, CPU 20 ms. Total CPU 50 ms. |
-| disk-and-network-io | Application, filesystem cache or socket, device or peer. Labels identify where observed completion occurs. |
-| blocking-and-async | Two blocking tasks end at 12 ms versus two overlapped waits ending at 7 ms under fixed 5 ms waits and 1 ms serial dispatch each. |
-| locks-and-pools | Four workers feed one serial lock owner. Instance count does not widen the exclusive region. |
-| database-query-plans | Full scan examines all candidates. Indexed range lookup produces only matching candidates and may still visit the table. |
-| startup-and-warmup | Launch, readiness, first response and warm measurements marked as different boundaries. |
-| browser-rendering-and-vitals | Input delay 40 ms, processing 30 ms, presentation 20 ms. Total 90 ms. |
-| load-and-capacity | Offered-load points versus goodput, with the admissible operating point constrained by tail and error budgets. |
+| Lesson | Figures | Lab |
+| --- | --- | --- |
+| performance-contracts | performance-contracts, critical-path, predict-then-measure |  |
+| latency-throughput-utilisation | latency-throughput-utilisation, goodput-count, cores-busy, hot-core |  |
+| reproducible-benchmarks | drift-in-order, nearest-rank, pooled-tail, paired-savings |  |
+| sampling-and-flame-graphs | sampling-ticks, stacks-to-flame, cumulative-internal | flame-graph |
+| allocations-gc-and-leaks | heap-sawtooth, reachable-graph, after-collection | memory |
+| complexity-and-locality | growth-doubling, cache-lines, system-benefit | locality |
+| disk-and-network-io | disk-and-network-io, small-or-large, download-budget |  |
+| serialisation-costs | wire-bytes, compress-or-not, lost-in-format | codec |
+| blocking-and-async | blocking-and-async, loop-blocked, loop-delay | event-loop |
+| locks-and-pools | locks-and-pools, shorter-hold, queue-moves, slots-bound | lock |
+| batching-and-backpressure | batch-cost, fill-wait, burst-or-overload, long-job-first | queue |
+| caches-and-invalidation | key-needs-tenant, stale-window, hits-and-tail | cache |
+| database-query-plans | database-query-plans, scan-or-seek, round-trips |  |
+| startup-and-warmup | startup-and-warmup, warm-batches, recording-lanes |  |
+| browser-rendering-and-vitals | browser-rendering-and-vitals, frame-budget, layout-thrash, three-vitals |  |
+| react-rendering | state-too-high, render-in-interaction, unstable-identity |  |
+| load-and-capacity | load-and-capacity, open-closed, worker-trace, little-law, visits-busy, saturation-curve | load |
+| regression-and-tradeoffs | count-or-clock, median-gate, tradeoff-gates | gate |
+| performance-case-study | case-baseline, case-round-trips, case-result |  |
 
 ## Lab specifications and independent oracles
 
-- **Flame graph and call tree.** Choose a CPU or waiting dataset and a path using native controls. The CPU fixture totals 100 samples across four stacks. `request → decode` has inclusive 60 and self 10. Waiting stacks total 100 units and move the widest region to `socket`. Deselecting or resetting returns to the root. Width represents event count, sibling order carries no time information. Absence of a wait stack in a CPU profile cannot rule out waiting.
-- **Allocation and retention.** Change cycles and bounded versus growing cache. Each cycle allocates eight 1 KiB records and only two can be added to the strongly reachable cache. One 1 KiB shared lookup remains rooted independently. Four cycles yield 32 KiB churn and either 5 KiB reachable (4-item cap) or 9 KiB reachable (growing). The cache’s retained size excludes the independently rooted lookup. This is explicit reachability accounting, with GC event cost, RSS and metadata outside the model.
-- **Tails and queues.** Change interarrival spacing, queue slots and occasional long service. FIFO single server, zero-time admission at a completion, waiting limit excludes active work. Four jobs at 0, 2, 4, 6 ms with 5 ms service and two waiting slots yield latencies 5, 8, 11, 14 ms, p95 14 ms. With zero waiting slots only the first and fourth are admitted. Report rejected count alongside completed-only tails. No client retries, cancellations, scheduling cost or randomness.
-- **Cache before and after.** Change TTL and invalidation, replay reads at 0, 2, 4, 6 ms and an origin update at 3 ms. Hits and misses carry assigned costs of 1 and 8 ms. Lookups and fills occur at logical event times, and the assigned costs leave the replay clock unchanged. An unbounded TTL gives one miss, three hits and two stale responses. Write invalidation gives two misses, two hits and zero stale responses. TTL expires at the age boundary. No network fan-out, concurrency or stampede.
+- **Flame graph (`flame-graph`).** CPU or waiting stacks and one call path, chosen in the list or in the picture. The CPU fixture totals 100 samples across four stacks. `request → decode` has inclusive 60 and self 10. Waiting stacks total 100 ms, and `socket` holds 75 of them. Width is weight and the order carries no time.
+- **Allocation and retention (`memory`).** Request cycles (4) and a cache of at most four records or without a limit. Each cycle creates eight 1 KiB records and caches two. One 1 KiB lookup table is rooted separately. Four cycles create 32 KiB and leave 5 KiB reachable (limit of four) or 9 KiB (no limit). Collector cost, RSS and metadata are outside the model.
+- **Locality (`locality`).** Reading order (rows), cached rows (2) and playback over 64 reads (opens at 16). Least recently used replacement. Rows need 8 fetches. Columns need 64 until the cache holds all eight rows, then 8. No times are shown.
+- **Compression (`codec`).** Payload (200 kB), compressed size (30%), link speed (5 MB/s) and codec work (40 ms for each MB, split 3 to 1 between encoding and decoding). All steps are serial. The opening state gives 40 ms against 20 ms and a break-even speed of 17.5 MB/s.
+- **Event loop (`event-loop`).** Job length (120 ms) and pieces (1). Five presses of 5 ms each go before the next piece. The slowest press takes 87 ms with one piece and 7 ms with twelve, and the job ends at 140 and 150 ms.
+- **Lock (`lock`).** Workers (2), hold time (5 ms) and own work (15 ms) with fixed rounds. The long-run rate is the smaller of workers / round and 1 / hold time.
+- **Tails and queues (`queue`).** Arrival spacing (2 ms), waiting slots (2) and an occasional 15 ms job. FIFO single server, a completion frees its place before a simultaneous arrival, and the waiting limit excludes active work. Jobs at 0, 2, 4, 6 ms with 5 ms service and two slots take 5, 8, 11, 14 ms. With zero slots only the first and fourth are admitted. No retries, cancellations or randomness.
+- **Cache replay (`cache`).** Time to live (10 ms) and invalidation on write (off). Reads at 0, 2, 4, 6 ms and a change at 3 ms. Assigned costs of 1 and 8 ms leave the clock unchanged. The opening state gives one miss, three hits and two stale reads. Invalidation gives two misses, two hits and none stale. An entry expires at the age boundary. No concurrent fills.
+- **Load (`load`).** Arrival rate (50 a second), run number and fixed or varied work. Poisson arrivals at one worker for 20 s, with a mean of 10 ms of work and every request admitted. Seeded, so a run repeats exactly.
+- **Release rule (`gate`).** True change (0 ms), noise of one pair (8 ms standard deviation) and pairs (1). A sum of six uniform numbers approximates bell-shaped noise. Two hundred repeated tests show how often the median crosses the limit of 10 ms.
 
 ## Assessments and capstone
 

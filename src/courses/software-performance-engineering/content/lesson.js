@@ -5,7 +5,7 @@ export function scored(lessonId, id, prompt, choices, correct, explanation) {
 export function lesson({ check, ...content }) {
   return {
     markdown: true,
-    illustration: false,
+    illustration: Boolean(content.figureAfter || content.conceptFigures),
     minutes: 20,
     ...content,
     knowledgeCheck: {

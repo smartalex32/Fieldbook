@@ -40,12 +40,15 @@ const curriculum = [
   },
 ];
 
-function lab(title, exportName) {
-  return {
-    title,
-    Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module[exportName] }))),
-  };
+function lab(title, load, exportName) {
+  return { title, Component: lazy(() => load().then(module => ({ default: module[exportName] }))) };
 }
+
+const queryLabs = () => import('./labs/QueryLabs.jsx');
+const storageLabs = () => import('./labs/StorageLabs.jsx');
+const transactionLabs = () => import('./labs/TransactionLabs.jsx');
+const placementLabs = () => import('./labs/PlacementLabs.jsx');
+const searchLabs = () => import('./labs/SearchLabs.jsx');
 
 export default {
   id: 'database-engineering',
@@ -75,11 +78,19 @@ export default {
   glossary,
   reference,
   labs: {
-    'lab-db-01': lab('Compare B+ tree and sorted-run lookup', 'IndexLab'),
-    'lab-db-02': lab('Explore an EXPLAIN-style plan', 'PlanLab'),
-    'lab-db-03': lab('Replay concurrent station pauses', 'IsolationLab'),
-    'lab-db-04': lab('Search a neighbour graph', 'VectorLab'),
-    'lab-db-05': lab('Compare inner and left joins', 'JoinLab'),
+    'lab-db-01': lab('Compare ways to look up a key', storageLabs, 'IndexLab'),
+    'lab-db-02': lab('Explore an EXPLAIN-style plan', queryLabs, 'PlanLab'),
+    'lab-db-03': lab('Replay concurrent station pauses', transactionLabs, 'IsolationLab'),
+    'lab-db-04': lab('Search a neighbour graph', searchLabs, 'VectorLab'),
+    'lab-db-05': lab('Compare inner and left joins', queryLabs, 'JoinLab'),
+    'lab-db-06': lab('Slide a window over readings', queryLabs, 'WindowLab'),
+    'lab-db-07': lab('Cut the power during two updates', transactionLabs, 'CrashLab'),
+    'lab-db-08': lab('Share a few connections', transactionLabs, 'PoolLab'),
+    'lab-db-09': lab('Follow changes to a standby', placementLabs, 'ReplicaLab'),
+    'lab-db-10': lab('Spread writes over machines', placementLabs, 'ShardLab'),
+    'lab-db-11': lab('Watch old row versions pile up', storageLabs, 'VacuumLab'),
+    'lab-db-12': lab('Search inside a radius', searchLabs, 'RadiusLab'),
+    'lab-db-13': lab('Skip groups of pages', storageLabs, 'BlockRangeLab'),
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
