@@ -37,3 +37,13 @@
   display: grid;
   gap: 0.75rem;
 }
+
+/* Keeps a focused control clear of the sticky lesson bar. */
+.security-lab :is(button, input, select) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+/* Colour keys keep the same distance from the frame as the drawing below them. */
+.security-lab .lab-stage-plot .extra-legend {
+  padding: 0.5rem 0.75rem 0;
+}

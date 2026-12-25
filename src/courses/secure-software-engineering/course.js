@@ -12,6 +12,47 @@ import {
 } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
+// Unit introductions open with an everyday picture and carry their own drawings.
+function withPictures(curriculum) {
+  return curriculum.map(group => ({
+    ...group,
+    units: group.units.map(unit => {
+      const [first, ...rest] = unit.lessons;
+      const { intuition, conceptFigures } = introductions[unit.id];
+      return { ...unit, lessons: [{ ...first, intuition, illustration: true, conceptFigures }, ...rest] };
+    }),
+  }));
+}
+
+const designLabs = () => import('./labs/DesignLabs.jsx');
+const dataLabs = () => import('./labs/DataLabs.jsx');
+const accessLabs = () => import('./labs/AccessLabs.jsx');
+const releaseLabs = () => import('./labs/ReleaseLabs.jsx');
+function lab(title, load, name) {
+  return { title, Component: lazy(async () => ({ default: (await load())[name] })) };
+}
+
+const labs = {
+  'requirement-check': lab('Test an allowed and a denied read', designLabs, 'RequirementLab'),
+  'flow-boundaries': lab('Follow Cedar Watch data flows', designLabs, 'FlowLab'),
+  'attack-tree-review': lab('Close the paths of an attack tree', designLabs, 'AttackTreeLab'),
+  'reading-validation': lab('Check a sample batch', dataLabs, 'ValidationLab'),
+  'request-intent': lab('Tell a real click from a false one', dataLabs, 'RequestIntentLab'),
+  'outgoing-request': lab('Stop a request to the wrong place', dataLabs, 'OutgoingLab'),
+  'check-then-convert': lab('Check a count before or after converting it', dataLabs, 'CheckConvertLab'),
+  'acknowledgement-state': lab('Compare two acknowledgement decisions', dataLabs, 'AcknowledgementLab'),
+  'log-fields': lab('Choose the fields of a log event', dataLabs, 'LogFieldsLab'),
+  'session-clock': lab('End a session in time', accessLabs, 'SessionLab'),
+  'access-matrix': lab('Inspect the station access matrix', accessLabs, 'AccessLab'),
+  'token-desk': lab('Present a token to the readings API', accessLabs, 'TokenLab'),
+  'service-reach': lab('Limit what a taken-over worker can reach', releaseLabs, 'ReachLab'),
+  'digest-join': lab('Match records to a build', releaseLabs, 'DigestLab'),
+  'release-review': lab('Review a candidate evidence packet', releaseLabs, 'ReleaseLab'),
+  'validator-map': lab('Try every count and size', releaseLabs, 'ValidatorLab'),
+  'finding-order': lab('Decide which finding comes first', releaseLabs, 'FindingLab'),
+  'denial-rate': lab('Compare refusals with attempts', releaseLabs, 'DenialLab'),
+};
+
 export default {
   id: 'secure-software-engineering',
   title: 'Secure Software Engineering',
@@ -32,7 +73,7 @@ export default {
       { label: 'Read small functions, an HTTP request and response, and a simple database query.', note: 'Examples provide the policy, inputs and expected results. Lesson links offer optional preparation in related Fieldbook courses.' },
     ],
   },
-  curriculum: withUnitIntroductions([
+  curriculum: withPictures(withUnitIntroductions([
     {
       id: 'design',
       title: 'Design',
@@ -60,23 +101,8 @@ export default {
         { id: 'verification-and-response', title: 'Verification and response', lessons: [verification, triage, response], assessment: operationsReview },
       ],
     },
-  ], introductions),
-  labs: {
-    'flow-boundaries': { title: 'Follow Cedar Watch data flows', Component: lazy(() => import('./labs/FlowLab.jsx')) },
-    'reading-validation': {
-      title: 'Check a sample batch',
-      Component: lazy(() => import('./labs/RequestLabs.jsx').then(module => ({ default: module.ValidationLab }))),
-    },
-    'acknowledgement-state': {
-      title: 'Compare two acknowledgement decisions',
-      Component: lazy(() => import('./labs/RequestLabs.jsx').then(module => ({ default: module.AcknowledgementLab }))),
-    },
-    'access-matrix': {
-      title: 'Inspect the station access matrix',
-      Component: lazy(() => import('./labs/RequestLabs.jsx').then(module => ({ default: module.AccessLab }))),
-    },
-    'release-review': { title: 'Review a candidate evidence packet', Component: lazy(() => import('./labs/ReleaseLab.jsx')) },
-  },
+  ], introductions)),
+  labs,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   glossary,

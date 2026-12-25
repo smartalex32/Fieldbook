@@ -7,9 +7,9 @@ export const flowViews = {
       { id: 'store', label: 'Readings store', type: 'Store', zone: 'Data' },
     ],
     flows: [
-      { id: 'request', label: 'Reading request', from: 'browser', to: 'api', lane: -1, check: 'Verify the session and apply policy to the resolved reading.' },
-      { id: 'response', label: 'Reading response', from: 'api', to: 'browser', lane: 1, check: 'Project authorised fields and apply the sensitive-response cache policy.' },
-      { id: 'query', label: 'Tenant-scoped query', from: 'api', to: 'store', check: 'Bind query values and use the scope-limited service principal.' },
+      { id: 'request', label: 'Reading request', carries: 'reading 14?', from: 'browser', to: 'api', lane: -1, check: 'Find the session, then apply the rules to the real reading.' },
+      { id: 'response', label: 'Reading response', carries: '5.1 m', from: 'api', to: 'browser', lane: 1, check: 'Send only the fields this person may see, and tell caches not to keep them.' },
+      { id: 'query', label: 'Store query', carries: 'North, 14', from: 'api', to: 'store', check: 'Pass the values separately from the query, and use a database account with few rights.' },
     ],
   },
   exports: {
@@ -21,9 +21,9 @@ export const flowViews = {
       { id: 'archive', label: 'Archive', type: 'External service', zone: 'Destination' },
     ],
     flows: [
-      { id: 'enqueue', label: 'Queue write', from: 'api', to: 'queue', check: 'Require the current approved job version and write it under the producer identity.' },
-      { id: 'delivery', label: 'Queue delivery', from: 'queue', to: 'worker', check: 'Authenticate the worker to the queue and verify current approval and tenant scope.' },
-      { id: 'send', label: 'Approved export', from: 'worker', to: 'archive', check: 'Use the approved destination, bounded response handling and egress controls.' },
+      { id: 'enqueue', label: 'Queue write', carries: 'job 31', from: 'api', to: 'queue', check: 'Write the job only if this version of it is approved.' },
+      { id: 'delivery', label: 'Queue delivery', carries: 'job 31', from: 'queue', to: 'worker', check: 'The worker proves who it is, then looks up the approval and the tenant.' },
+      { id: 'send', label: 'Approved export', carries: 'export', from: 'worker', to: 'archive', check: 'Send only to the approved archive, and limit how much of its answer is read.' },
     ],
   },
 };
