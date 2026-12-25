@@ -28,4 +28,5 @@ export const glossary = [
   [['Residual risk'], 'The risk that remains after the chosen actions, under stated conditions and assumptions.'],
   [['Sensitivity analysis'], 'A check of how results or decisions change as specified inputs vary.'],
   [['Switching point', 'switching points'], 'An input value at which the preferred action or its eligibility changes.'],
+  [['Witness', 'witnesses'], 'A separate count, record or check that supports a result.'],
 ];

@@ -64,6 +64,8 @@ export default {
   labs: {
     'lab-req-01': { title: 'Rewrite a requirement', Component: lazy(() => import('./labs/RewriteLab.jsx')) },
     'lab-req-02': { title: 'Inspect and repair trace links', Component: lazy(() => import('./labs/TraceLab.jsx')) },
+    'lab-req-05': { title: 'Read a pass fraction and a percentile', Component: lazy(() => import('./labs/PercentileLab.jsx')) },
+    'lab-req-06': { title: 'Watch a reading go stale', Component: lazy(() => import('./labs/AgeingLab.jsx')) },
     'lab-req-04': { title: 'Prioritize a constrained release', Component: lazy(() => import('./labs/PriorityLab.jsx')) },
   },
   Sources: lazy(() => import('./Sources.jsx')),

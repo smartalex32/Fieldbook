@@ -16,6 +16,7 @@ export const glossary = [
   [['Evidence ledger', 'Provenance ledger'], 'A record of observations, origin, versions, acquisition conditions and their links to inferences.'],
   [['Exposure'], 'Eligible opportunities for the mechanism or outcome to occur during an observation window.'],
   [['Fault tree'], 'A logical model connecting one defined top event to combinations of contributing events.'],
+  [['Fixture', 'fixtures'], 'A fixed set of inputs that is saved and run again, so that two runs can be compared.'],
   [['Fishbone diagram', 'Cause-and-effect diagram'], 'A branching map of possible contributors to one defined effect.'],
   [['Five Whys', 'Why chain'], 'Iterative questions that propose an upstream explanation for each link and help surface investigation leads.'],
   [['Intervention'], 'A deliberate change used to alter a condition, test a mechanism or limit an outcome.'],
@@ -28,13 +29,14 @@ export const glossary = [
   [['Root cause'], 'A supported mechanism or upstream condition whose change can prevent or reduce recurrence within the specified scope.'],
   [['Top event'], 'The specified adverse state or outcome that a fault tree explains.'],
   [['Trigger'], 'An event or change that initiates the causal sequence under study.'],
+  [['Witness', 'witnesses'], 'A record, count or check that supports a claim, best obtained separately from the thing it supports.'],
 ];
 
 export const reference = {
   sheet: [
     { title: 'Discrepancy statement', lessonId: 'define-the-discrepancy', text: 'Give the reference and observed value, common units and conditions, confirmed population and open scope.' },
     { title: 'Evidence ledger', lessonId: 'preserve-evidence', text: 'Record source identity, date, producer, versions, filters and artifact link. Preserve transformations and name gaps in coverage.' },
-    { title: 'Clock ordering', lessonId: 'bound-event-order', text: 'Strict precedence requires the first upper limit below the second lower limit. Meeting endpoints allow coincidence. A verified sequence can supply a separate witness.' },
+    { title: 'Clock ordering', lessonId: 'bound-event-order', text: 'Strict precedence requires the first upper limit below the second lower limit. Meeting endpoints allow coincidence. A verified sequence can supply separate evidence.' },
     { title: 'Fault logic', lessonId: 'find-minimal-sets', text: 'Name distinct event identities. AND needs all inputs, OR needs at least one. Remove any sufficient set containing a smaller sufficient set.' },
     { title: 'Discrimination', lessonId: 'design-a-discriminator', text: 'State competing predictions, isolate the comparison and verify the setup can observe the predicted difference. Report indeterminate tests.' },
     { title: 'Corrective action', lessonId: 'choose-a-corrective-action', text: 'Link owner, intervention and completion test to the supported mechanism or failed barrier. Check side effects and independent detection.' },

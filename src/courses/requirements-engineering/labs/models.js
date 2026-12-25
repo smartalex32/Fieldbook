@@ -15,6 +15,37 @@ export const rewriteCases = {
   },
 };
 
+const numberWords = { half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, sixty: 60, ninety: 90 };
+const time = String.raw`(?<![\w.,-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|${Object.keys(numberWords).join('|')})[\s-]*(?:an?\s+)?(milliseconds?|ms|minutes?|mins?|seconds?|secs?|s)\b`;
+const measuredAge = String.raw`[\s-]+(?:old\b|of\s+age\b)`;
+const statedTime = new RegExp(time + `(?!${measuredAge})`, 'gi');
+const limitBefore = /\b(?:within|in|in the next|at most|up to|under|less than|not exceed|maximum of|(?:no|not|never)\s+(?:\w+\s+){0,3}(?:more|longer|later|greater) than)\s+$/i;
+const limitAfter = /^\s*,?\s*(?:or (?:less|sooner|faster|earlier|under)|at most|at the latest|maximum)\b/i;
+const notLimit = /\b(?:for|every|each|than|least|after|last|past|previous|over|above|exceeds?|waits?)\s+(?:the\s+)?$/i;
+const standsAlone = /^\s*(?:$|[.,;:!?)]|(?:after|of|from|once|when|and|or)\b)/i;
+
+/**
+ * Response limit in seconds. A time after a word such as "within" comes first, and one after "shall" beats an earlier one.
+ * Without such a word, the first time after "shall" that is not a duration, a minimum or a description counts.
+ * An age, a condition in the opening clause or a 30 second replay is not a limit.
+ */
+export function statedLimit(text) {
+  const shall = text.search(/\bshall\b/i);
+  const condition = /^\s*(?:when|while|if|where)\b[^,]*,\s/i.exec(text)?.[0].length ?? 0;
+  const times = [...text.matchAll(statedTime)].map(found => {
+    const before = text.slice(0, found.index);
+    const after = text.slice(found.index + found[0].length);
+    return { found, before, after, obliged: shall >= 0 && found.index > shall };
+  }).filter(({ found, before }) => found.index >= condition && !/\bage\b[^,.]*$/i.test(before));
+  const limits = times.filter(({ before, after }) => limitBefore.test(before) || limitAfter.test(after));
+  const plain = times.filter(({ before, after, obliged }) => obliged && !notLimit.test(before) && standsAlone.test(after));
+  const chosen = limits.find(({ obliged }) => obliged) ?? limits[0] ?? plain[0];
+  if (!chosen) return null;
+  const [, amount, unit] = chosen.found;
+  const size = /^(ms|milli)/i.test(unit) ? 0.001 : /^min/i.test(unit) ? 60 : 1;
+  return (numberWords[amount.toLowerCase()] ?? Number(amount.replaceAll(',', ''))) * size;
+}
+
 export function reviewDraft(text, caseId) {
   if (!text.trim()) return ['Write a candidate obligation to review.'];
 
@@ -25,19 +56,57 @@ export function reviewDraft(text, caseId) {
   if (!/\bthe workspace\s+shall\b/i.test(text)) {
     prompts.push('Name the workspace as the responsible subject immediately before “shall”.');
   }
-  if (/\b(quick(?:ly)?|fast|nicely|clear|old|adequate(?:ly)?|appropriate(?:ly)?)\b/i.test(text)) {
+  if (markWords(text).some(({ vague }) => vague)) {
     prompts.push('Check vague words. Replace them with an observable result or defined condition.');
   }
   if (/\bshall\b[^.]*\band\b/i.test(text)) {
     prompts.push('Check whether the conjunction joins obligations that need separate checks.');
   }
-  if (caseId === 'timing' && !/\b\d+(?:\.\d+)?\s*(?:milliseconds?|seconds?|ms|s)\b/i.test(text)) {
+  if (caseId === 'timing' && statedLimit(text) === null) {
     prompts.push(rewriteCases.timing.measure);
   }
   if (caseId === 'state' && !/^\s*while\b/i.test(text)) {
     prompts.push(rewriteCases.state.measure);
   }
   return prompts;
+}
+
+const timeUnit = /^(?:\d+(?:\.\d+)?-?)?(?:milliseconds?|ms|minutes?|mins?|seconds?|secs?|s)$/i;
+const vagueWord = /\b(quick(?:ly)?|fast|nicely|clear|old|adequate(?:ly)?|appropriate(?:ly)?)\b/i;
+
+/** Draft split into words, each marked when it is on the short list of vague words. */
+export function markWords(text) {
+  // "Old" is measured, not vague, in "30 seconds old".
+  return text.trim().split(/\s+/).filter(Boolean).map((word, index, words) =>
+    ({ word, vague: vagueWord.test(word) && !(/^old\b/i.test(word) && timeUnit.test(words[index - 1])) }));
+}
+
+/** What a reader can find in the sentence: a stated limit in seconds, and the word that opens it. */
+export function readSentence(text) {
+  const opening = /^\s*(when|while)\b/i.exec(text);
+  return {
+    limitSeconds: statedLimit(text),
+    opening: opening ? opening[1].toLowerCase() : null,
+  };
+}
+
+/** Readings of the ageing exercise: when each was taken and when it arrived, in seconds. */
+export const stationReadings = [{ taken: 100, arrives: 100, value: 4.2 }, { taken: 224, arrives: 225, value: 5.1 }];
+
+/** The reading on screen at a clock time, its age and its label. */
+export function freshnessAt(clock, cutoff = 120, usableTime = true) {
+  const reading = stationReadings.filter(({ arrives }) => arrives <= clock).at(-1);
+  const age = usableTime ? clock - reading.taken : null;
+  return { reading, age, state: age === null || age < 0 ? 'Unknown' : age <= cutoff ? 'Current' : 'Stale' };
+}
+
+export const updateTimes = [0.8, 1.0, 1.2, 1.4, 1.7, 2.0, 2.3, 3.4];
+
+/** Pass count at an inclusive limit and the nearest-rank percentile. An unfinished update counts as Infinity. */
+export function summariseTimes(limit, percentile, unfinished = false) {
+  const times = unfinished ? [...updateTimes.slice(0, -1), Infinity] : updateTimes;
+  const rank = Math.max(1, Math.ceil(percentile * times.length / 100 - 1e-9));
+  return { times, passed: times.filter(time => time <= limit).length, rank, value: times[rank - 1] };
 }
 
 export const traceNodes = {
