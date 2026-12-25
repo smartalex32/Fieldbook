@@ -4,7 +4,8 @@ import test from 'node:test';
 import { assessmentHref, createCatalog, courseHref } from '../src/catalog.js';
 import course from '../src/courses/modeling-simulation/course.js';
 import {
-  compareIntake, createStream, intakeExperiment, intakeTrace, simulateIntake, simulateTank, tankVolume,
+  compareIntake, createStream, drawWaves, eventTimes, intakeExperiment, intakeTrace, queueAt, simulateIntake, simulateTank, tankReadings,
+  tankVolume, tankWithInflow, worstGap,
 } from '../src/courses/modeling-simulation/labs/models.js';
 
 test('the Modeling & Simulation manifest resolves its course, lessons and assessments independently', () => {
@@ -137,4 +138,63 @@ test('deterministic experiment limits preserve the strict exceedance threshold',
   const limit = compareIntake({ ...intakeExperiment, arrivalSpacing: 40, longProbability: 1 });
   assert.equal(limit.oneCount, intakeExperiment.replications);
   assert.equal(limit.twoCount, 0);
+});
+
+test('at every event each arrived truck is in line, in a bay or gone', () => {
+  const { arrivals, durations } = intakeTrace;
+  for (const bays of [1, 2]) {
+    const { trucks } = simulateIntake(arrivals, durations, bays);
+    for (const time of eventTimes(trucks)) {
+      const { waiting, serving, left } = queueAt(trucks, time, bays);
+      const seen = [...waiting, ...serving.filter(truck => truck >= 0), ...left].sort();
+      assert.deepEqual(seen, trucks.flatMap(({ arrival }, index) => arrival <= time ? [index] : []));
+      assert.equal(serving.length, bays);
+    }
+  }
+  assert.deepEqual(eventTimes(simulateIntake(arrivals, durations, 1).trucks), [0, 30, 80, 125, 165, 195]);
+  assert.deepEqual(queueAt(simulateIntake(arrivals, durations, 1).trucks, 80, 1), { waiting: [2], serving: [1], left: [0] });
+});
+
+test('a second bay never makes a wave worse, and the drawn waves match the counts', () => {
+  for (const arrivalSpacing of [30, 45, 60, 90]) {
+    for (const longProbability of [0, 0.25, 0.75, 1]) {
+      const settings = { seed: 2026, replications: 128, arrivalSpacing, longProbability };
+      const waves = drawWaves(settings);
+      assert.ok(waves.every(({ one, two, oneOver, twoOver }) => two.maxWait <= one.maxWait && oneOver >= twoOver));
+      const { oneCount, twoCount } = compareIntake(settings);
+      assert.equal(waves.filter(wave => wave.oneOver).length, oneCount);
+      assert.equal(waves.filter(wave => wave.twoOver).length, twoCount);
+    }
+  }
+  const eighth = drawWaves({ ...intakeExperiment, replications: 8 }).at(-1);
+  assert.deepEqual(eighth.one.trucks.map(({ wait }) => wait), [0, 0, 0, 40, 20, 0, 40, 80]);
+  assert.equal(eighth.two.maxWait, 0);
+});
+
+test('the teaching-example counts quoted in the lessons and drawings hold', () => {
+  const count = change => compareIntake({ ...intakeExperiment, replications: 256, ...change }).oneCount;
+  assert.deepEqual([{}, { arrivalSpacing: 45 }, { longProbability: 0.5 }, { arrivalSpacing: 45, longProbability: 0.5 }].map(count), [84, 144, 201, 243]);
+  assert.deepEqual([{ seed: 2027 }, { longProbability: 0.3 }, { arrivalSpacing: 55 }].map(count), [77, 111, 101]);
+});
+
+test('the tank with inflow keeps its balance and settles where inflow equals outflow', () => {
+  const settings = { initialVolume: 30, rate: 0.01, inflow: 0.5 };
+  for (const time of [0, 40, 180]) {
+    const slope = (tankWithInflow(time + 1e-4, settings) - tankWithInflow(time - 1e-4, settings)) / 2e-4;
+    assert.ok(Math.abs(slope - (0.5 - 0.01 * tankWithInflow(time, settings))) < 1e-6);
+  }
+  assert.ok(Math.abs(tankWithInflow(5000, settings) - 50) < 1e-9);
+  assert.equal(tankWithInflow(70, { initialVolume: 100, rate: 0.01, inflow: 0 }), tankVolume(70));
+});
+
+test('tuning the outlet coefficient can pass one tank run but never both', () => {
+  const times = [0, 25, 50, 75, 100, 125, 150, 175, 200];
+  const [tuning, fresh] = [100, 40].map(volume => tankReadings(volume, times));
+  assert.ok([...tuning, ...fresh].every(([, volume]) => volume >= 0));
+  const gaps = Array.from({ length: 16 }, (_, index) => (5 + index) / 1000).map(rate => [
+    rate, worstGap(tuning, { initialVolume: 100, rate }), worstGap(fresh, { initialVolume: 40, rate }),
+  ]);
+  assert.deepEqual(gaps.filter(([, gap]) => gap <= 8).map(([rate]) => rate), [0.014]);
+  assert.ok(gaps.every(([, first, second]) => Math.max(first, second) > 8));
+  assert.ok(Math.abs(gaps.find(([rate]) => rate === 0.01)[1] - 16.363) < 1e-3);
 });

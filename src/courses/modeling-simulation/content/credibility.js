@@ -8,20 +8,23 @@ export const verificationAndValidation = {
   minutes: 12,
   markdown: true,
   prerequisites: ['discrete-events', 'step-size', 'sensitivity-and-robustness'],
-  illustration: false,
+  conceptFigures: { 'Verify the implementation and calculation': 'check-the-trace', 'Validate for the intended use': 'compare-with-readings', 'State the domain your evidence covers': 'evidence-domain' },
+  lab: 'outlet-check',
+  labPrompt: 'Raise the loss coefficient k until the worst gap in the tuning run is as small as you can make it. Check that it passes the 8 m³ limit. Then read the fresh run and decide whether the tuned model is good enough.',
+  labModelNote: 'The 8 m³ limit is an example of a tolerance chosen before looking at the results.',
   intuition: 'The tank code can match an exact decay curve and still mispredict the physical tank. The calculation might implement the assumed outlet law faithfully even when that law represents the real outlet poorly.',
   concepts: [
     {
       title: 'Verify the implementation and calculation',
-      text: '**Verification** checks that the program follows the model’s rules and that its calculations are accurate enough. Hand-working a queue trace gives you an expected result to check against the program. Use hand traces of known cases, checks on properties that should always hold, and benchmarks for numerical settings. For the depot, test that every truck starts at or after arrival, no bay serves overlapping trucks, and equal timestamps follow the stated rule. For the tank, compare the Euler result against exact decay and record the endpoint error and the tested step size. Different tests can catch different failures, so include edge cases such as an empty arrival schedule.',
+      text: '**Verification** checks that the program follows the model’s rules and that its calculations are accurate enough.\n\nHand-working a queue trace gives you an expected result to check against the program. Use hand traces of known cases, checks on properties that should always hold, and benchmarks for numerical settings.\n\nFor the depot, test that every truck starts at or after arrival, no bay serves overlapping trucks, and equal timestamps follow the stated rule. For the tank, compare the Euler result against exact decay and record the endpoint error and the tested step size.\n\nDifferent tests can catch different failures, so include edge cases such as an empty arrival schedule.',
     },
     {
       title: 'Validate for the intended use',
-      text: '**Validation** checks whether the model matches the real system closely enough for the decision. For the tank, compare predicted water volumes with measurements from the physical tank. Choose operating conditions, comparison outputs and acceptable discrepancies before looking at results. For queue staffing, compare predicted and observed wait distributions and wave exceedances over representative arrival waves. Record how timestamps, staffing and service durations were measured. For a tank benchmark tied to a real installation, compare predicted drawdown against independently observed volume over a range of initial volumes. A declared threshold for decision error can matter more than matching an overall mean.',
+      text: '**Validation** checks whether the model matches the real system closely enough for the decision. For the tank, compare predicted water volumes with measurements from the physical tank.\n\nChoose operating conditions, comparison outputs and acceptable discrepancies before looking at results. For queue staffing, compare predicted and observed wait distributions and wave exceedances over representative arrival waves. Record how timestamps, staffing and service durations were measured.\n\nFor a tank benchmark tied to a real installation, compare predicted drawdown against independently observed volume over a range of initial volumes. A declared threshold for decision error can matter more than matching an overall mean.',
     },
     {
       title: 'State the domain your evidence covers',
-      text: '**Calibration** adjusts model parameters using observations. Testing against the same observations can hide poor performance on new conditions. Reserve independent validation observations that cover the intended conditions and record their measurement uncertainty. A model checked on dry mornings and one operating bay has limited evidence for wet-day two-bay operation. Document failures and gaps, and revisit the next proposed use if it lies outside the supported domain.',
+      text: '**Calibration** adjusts model parameters using observations. Testing against the same observations can hide poor performance on new conditions.\n\nReserve independent validation observations that cover the intended conditions and record their measurement uncertainty.\n\nA model checked on dry mornings and one operating bay has limited evidence for wet-day two-bay operation. Document failures and gaps, and revisit the next proposed use if it lies outside the supported domain.',
     },
   ],
   examples: [{
@@ -55,20 +58,20 @@ export const reporting = {
   minutes: 13,
   markdown: true,
   prerequisites: ['sensitivity-and-robustness', 'verification-and-validation'],
-  illustration: false,
+  conceptFigures: { 'Tie the recommendation to the decision rule': 'rule-applied', 'Make the evidence reproducible': 'what-the-record-fixes', 'Bound the claim and name the next evidence': 'next-evidence' },
   intuition: 'A depot manager receives a slide saying “two bays eliminate excessive waits”. Its model never tested delays from a shared weighbridge. The decision needs the conditions behind the result and a plan to find out whether they hold.',
   concepts: [
     {
       title: 'Tie the recommendation to the decision rule',
-      text: 'Say which options you compared, what you measured, what passed and under which conditions. In the depot study, the synthetic rule chooses the smaller staffing option among those whose estimated wave exceedance probability stays at or below 40% in every named scenario. Compare the conclusion with the uncertainty and sensitivity results. Where estimates sit close to the threshold, report the unresolved margin and identify what would reduce it.',
+      text: 'Say which options you compared, what you measured, what passed and under which conditions. In the depot study, the synthetic rule chooses the smaller staffing option among those whose estimated wave exceedance probability stays at or below 40% in every named scenario.\n\nCompare the conclusion with the uncertainty and sensitivity results. Where estimates sit close to the threshold, report the unresolved margin and identify what would reduce it.',
     },
     {
       title: 'Make the evidence reproducible',
-      text: 'Record the model version, scenario parameters with units, initial conditions, run horizon, seed, random draw assignment and replication count. Include the outcome definition and denominator. For the tank, keep the model equation, exact benchmark, comparison time, number of steps and tolerance with the numerical result. For the depot, report the two counts and totals for each scenario and the estimated paired difference. A second person should be able to reproduce the table and tell when a changed input would invalidate a comparison.',
+      text: 'Record the model version, scenario parameters with units, initial conditions, run horizon, seed, random draw assignment and replication count. Include the outcome definition and denominator.\n\nFor the tank, keep the model equation, exact benchmark, comparison time, number of steps and tolerance with the numerical result. For the depot, report the two counts and totals for each scenario and the estimated paired difference. A second person should be able to reproduce the table and tell when a changed input would invalidate a comparison.',
     },
     {
       title: 'Bound the claim and name the next evidence',
-      text: 'Use the **credibility** of the result, meaning the strength of evidence for using it in this decision, to set the strength of the recommendation. The depot exercise can screen staffing options under stated assumptions. A real staffing change needs evidence about actual arrival clusters, service times, shared constraints and the ability to operate both bays together. A memo can recommend a measured pilot and say which missing observation could reverse the recommendation.',
+      text: 'Use the **credibility** of the result, meaning the strength of evidence for using it in this decision, to set the strength of the recommendation.\n\nThe depot exercise can screen staffing options under stated assumptions. A real staffing change needs evidence about actual arrival clusters, service times, shared constraints and the ability to operate both bays together. A memo can recommend a measured pilot and say which missing observation could reverse the recommendation.',
     },
   ],
   examples: [{
@@ -76,7 +79,7 @@ export const reporting = {
     text: '“Under the synthetic baseline (60 s spacing and 25% long jobs), one bay exceeded 60 s of maximum wait in 84/256 waves. With spacing shortened to 45 s, this rose to 144/256. Two bays had 0/256 at both settings. Both comparisons used seed 2026, the same draws per wave for both options, and an initially empty depot. The shorter spacing moves one bay above the 40% rule. Advance two bays to a trial and collect actual waits and bay availability before changing routine staffing.”',
   }],
   questions: [
-    { prompt: 'A memo reports 0/256 exceedances for two bays under 60 s spacing. What would establish that result within the model for every possible service sequence?', answer: 'With 60 s spacing, every arrival from vehicle 3 onward comes at least 120 s after the arrival two places before it. Under immediate starts, that earlier vehicle must finish within 100 s of arrival. Starting with two free bays, this ensures by induction that a bay is available for every truck. The bound establishes zero wait for that synthetic scenario. The field claim still depends on evidence about arrival spacing, service durations and bay availability.' },
+    { prompt: 'A memo reports 0/256 exceedances for two bays under 60 s spacing. What would establish that result within the model for every possible service sequence?', answer: 'With 60 s spacing, every arrival from vehicle 3 onward comes at least 120 s after the arrival two places before it. Under immediate starts, that earlier vehicle must finish within 100 s of arrival. Starting with two free bays, the same argument applies to each truck in turn, so a bay is available for every truck. The bound establishes zero wait for that synthetic scenario. The field claim still depends on evidence about arrival spacing, service durations and bay availability.' },
     { prompt: 'The next version adds a shared weighbridge. What should the team log before comparing its result with the earlier version?', answer: 'Record the changed boundary, the weighbridge state, service times and availability assumptions, both model versions, and the same decision metric and scenario definitions. Record any differences in how the random draws map to vehicles so the comparison can be reproduced.' },
   ],
   knowledgeCheck: {
