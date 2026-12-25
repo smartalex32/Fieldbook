@@ -73,11 +73,6 @@ export const wifi = {
   url: 'https://standards.ieee.org/ieee/802.11/10548/',
 };
 
-export const ccsdsHistorical = {
-  label: 'CCSDS 131.0-B-5 (09/2023) · Historical edition, §§3–4, 7, 9',
-  url: 'https://ccsds.org/Pubs/131x0b5.pdf',
-};
-
 export const opticalBase = {
   label: 'ITU-T G.9807.1 (02/2023) · XGS-PON, base recommendation, Annex B §§B.9, B.11',
   url: 'https://www.itu.int/rec/T-REC-G.9807.1-202302-I/en',

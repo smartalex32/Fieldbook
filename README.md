@@ -56,6 +56,7 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 
 - [Source inventory](docs/source-audit.md) maps the material to the coursebooks and Radartutorial.
 - [Curriculum cross-check](docs/curriculum-crosscheck.md) compares the scope with public radar references and records specialized topics for possible follow-up.
+- Radar visual plans for [units 1 to 8](docs/radar-course-plan-units-1-8.md) and [units 9 to 16](docs/radar-course-plan-units-9-16.md) record every drawing, each lab's opening state and the claims that still need a source.
 - [Specialist lesson coverage and references](docs/radar-extension-references.md) maps the elective and backlog topics to the new lessons and records the primary references.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.
 

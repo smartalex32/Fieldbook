@@ -3,20 +3,32 @@ const sar = {
   prerequisites: ['sar-earth-observation', 'waves-polarization-farfield'],
   title: 'Spaceborne SAR products & polarimetry',
   summary: 'Choose the right satellite product for measurements of terrain, water, or vegetation and trace what processing does to the data.',
+  intuition: 'A sound recording can be kept as the full recording, as a loudness curve or as a note that says “noisy”. Each is useful, and each step throws something away for good. Satellite products differ in the same way.',
+  conceptFigures: {
+    'Focusing builds a complex image': 'products-focus',
+    'Detection, projection, and normalization': 'products-what-is-kept',
+    'Polarimetry compares scattering mechanisms': 'polar-three-ways-back',
+  },
   lab: 'spaceborne-sar-polarimetry-products',
-  labPrompt: 'Change the phase of the second pixel while holding amplitude fixed. Compare the information in the complex components and the detected intensity.',
+  labPrompt: 'Two passes saw the same pixel. Both arrows are equally long, but the second is turned by 90°. In the complex product you can read that angle. Switch to the detected product: only the two brightnesses are left, and they are equal. Change the phase again and check that nothing in this view moves. Then change the brightness and see what each product shows.',
   concepts: [
     {
       title: 'Focusing builds a complex image',
-      text: 'Start with received samples, a transmitted reference, time tags and accurately known platform positions. A range processor correlates the waveform to concentrate each delay response. Azimuth focusing aligns the phase of repeated views across the synthetic aperture. Backprojection predicts the range and phase history for every candidate image pixel and sums the corresponding corrected samples. A range–Doppler processor organizes a comparable focusing problem into transforms and corrections suited to a particular geometry.\n\nA single-look complex (SLC) product normally preserves amplitude and phase in a slant-range geometry. Raw or level-0 products retain the underlying instrument data and require focusing. Processing representations and level labels vary by mission, so read the product specification.',
+      text: 'The raw data of a satellite do not look like an image. Each point on the ground is spread over many echoes. The processor needs those echoes, a copy of the pulse, exact times and the exact orbit.\n\n' +
+        'It first sharpens the echoes in range. Then it lines up the phases of all looks at the same place and adds them. One way is to do this pixel by pixel, which is called backprojection. Faster ways use Fourier transforms.\n\n' +
+        'The result is a single-look complex (SLC) product. For each pixel it keeps an amplitude and a phase. The names of the product levels differ between missions, so read the specification.',
     },
     {
       title: 'Detection, projection, and normalization',
-      text: 'A detected product retains intensity or amplitude without usable absolute per-pixel complex phase. A ground-range detected (GRD) product supports intensity mapping but cannot by itself supply the phase needed for conventional interferometry. A radiometrically terrain-corrected (RTC) product uses terrain heights and imaging geometry to improve map registration and normalize power by an appropriate illuminated area.\n\nSigma nought (\\(\\sigma^0\\)) and gamma nought (\\(\\gamma^0\\)) use different area normalizations. Check the product metadata, power or amplitude scale, polarization, incidence angle, and terrain-quality masks before comparing. A map grid does not reconstruct terrain hidden in radar shadow or separate multiple surfaces laid over into the same sample.',
+      text: 'A detected product keeps only how strong each pixel is. The phase is gone, and no later step can bring it back. A ground-range detected (GRD) product is of this kind. It is good for maps of brightness and useless for measuring movement by phase.\n\n' +
+        'A radiometrically terrain-corrected (RTC) product goes further. It uses a map of heights to place each pixel correctly and to correct brightness that came only from the slope.\n\n' +
+        'Brightness can be stated per area on the ground, as \\(\\sigma^0\\), or per area seen face-on, as \\(\\gamma^0\\). Before you compare two products, check which one is used, in what scale, at which polarization and at what angle. Ground in radar shadow stays unknown in all of them.',
     },
     {
       title: 'Polarimetry compares scattering mechanisms',
-      text: 'Polarimetric SAR (PolSAR) uses measured amplitude and relative phase from selected transmit and receive polarizations. Channels HH and VV are co-polarized, while HV and VH are cross-polarized. A smooth surface may reflect energy away, vertically structured vegetation may depolarize it, and a vertical surface beside the ground can form a strong double-bounce path. None of these mechanisms is identified by intensity alone.\n\nL-band signals can undergo Faraday rotation of polarization in the ionosphere. Use mission calibration and quality guidance when interpreting polarimetric channels. For flood mapping, account for wind roughening and bright double bounce in inundated vegetation. For forests compare calibrated, matched-angle observations and independent field evidence rather than treating a channel directly as biomass.',
+      text: 'A radar can send and receive waves that swing horizontally (H) or vertically (V). HH and VV use the same direction both ways. HV and VH are crossed.\n\n' +
+        'A smooth surface sends the wave away. Branches turn part of it, so the crossed channel gets stronger. A wall or a trunk beside flat ground gives double bounce. Comparing the channels helps to tell these cases apart. The method is called polarimetric SAR, or PolSAR. One brightness alone cannot do it.\n\n' +
+        'Care is needed. Wind makes water rough and bright. At L band the ionosphere can turn the polarization, which is called Faraday rotation. And a channel is not a measurement of wood in a forest until it has been compared with trees measured on the ground.',
     },
   ],
   questions: [
@@ -35,21 +47,32 @@ const insar = {
   prerequisites: ['spaceborne-sar-polarimetry-products', 'phase-as-a-place-in-a-cycle'],
   title: 'InSAR coherence, phase unwrapping & deformation',
   summary: 'Compare two radar passes to estimate how far the surface moved along the radar’s viewing direction, and explain what can limit that estimate.',
-  lab: 'specialist-model',
-  labOptions: { model: 'insar' },
-  labPrompt: 'Increase displacement through one full fringe. Compare the wrapped phase with the unwrapped model and the movement seen along the line of sight.',
+  intuition: 'The minute hand of a clock shows you the minutes exactly but not how many hours have passed. To know the total, you must have watched it go round. Radar phase is such a hand, and one full turn is a few centimetres of movement.',
+  conceptFigures: {
+    'Register repeat-pass complex pixels': ['insar-two-passes', 'insar-agreement'],
+    'A phase fringe has a physical scale': 'insar-staircase',
+    'Time series and independent checks': ['insar-one-view', 'insar-trend'],
+  },
+  lab: 'insar-phase-and-deformation',
+  labPrompt: 'The right side has sunk by 30 mm. Along the line of sight that is 25 mm, a little less than one fringe of 28 mm. Raise it to 80 mm and count the jumps in the phase. Without the river, joining them gives the right answer. Switch on River in the middle. The two banks can no longer be joined with certainty, and the result is wrong by exactly one fringe.',
   concepts: [
     {
       title: 'Register repeat-pass complex pixels',
-      text: 'An interferogram multiplies a complex SLC pixel by the complex conjugate of its partner after aligning both acquisitions to the same geometry. Its angle gives their phase difference. The difference can include orbit geometry, topography, atmospheric path delay, surface motion, and noise. Use a terrain model and orbit information to account for the expected geometry and record the reference date and location.\n\nInterferometric coherence estimates normalized similarity of the complex observations in a neighborhood, commonly expressed from zero to one. A low value can arise from vegetation change, different angular views, water or low signal quality. It signals reduced reliability of inferred phase. Coherence is not a direct measure of the size of motion.',
+      text: 'Take two complex images of the same place, from two passes of the satellite. Shift one until every pixel lies on its partner. Then subtract the phases pixel by pixel. The picture of these differences is an interferogram.\n\n' +
+        'The difference contains several things at once: a slightly different orbit, the shape of the land, delays in the air, noise and the movement you are looking for. The first two can be calculated from the orbit and a terrain model.\n\n' +
+        'Coherence says how well a small group of pixels agrees between the two passes. It runs from 0 to 1. Water, snow or growing plants make it low, and then the phase means little. A low value does not say that the ground moved far.',
     },
     {
       title: 'A phase fringe has a physical scale',
-      text: 'The instrument reports phase modulo a full turn. Use \\(\\Delta\\phi=4\\pi\\Delta d/\\lambda\\) as a magnitude relation, with wavelength \\(\\lambda\\) and line-of-sight distance change \\(\\Delta d\\). Signed displacement depends on the order of the interferogram and the product convention. One complete fringe corresponds to a line-of-sight displacement increment of half a wavelength.\n\nPhase unwrapping attempts to add the appropriate integer number of turns across connected pixels. Noise, true discontinuities, or incoherent gaps can make the correct connection ambiguous. Keep a coherence mask, identify disconnected components, and state the reference. An error of one wrap then has a known physical size.',
+      text: 'The phase starts again after each full turn. The size of the change is \\(\\Delta\\phi=4\\pi\\Delta d/\\lambda\\), with wavelength \\(\\lambda\\) and movement \\(\\Delta d\\) along the line of sight. One turn, or fringe, is therefore half a wavelength. Which sign means “towards” depends on the product, so check it.\n\n' +
+        'Unwrapping means adding the missing full turns. A computer walks from pixel to pixel and assumes that neighbours differ by less than half a turn.\n\n' +
+        'This works only while the path is good. Across a river or a sharp break in the ground, the number of turns can be lost. Each side is then right in itself, but the step between them can be wrong by whole fringes. This unknown whole number of turns is called an integer offset. Many products carry connected-component flags. They number the parts that were joined without a break, so that you compare only pixels of the same part. State the reference point as well.',
     },
     {
       title: 'Time series and independent checks',
-      text: 'Persistent scatterer interferometry (often called PS-InSAR) looks for pixels that return stable phase across many acquisitions, such as isolated structures. A time series can help separate a sustained displacement trend from transient atmospheric artifacts, provided the viewing geometry and references remain consistent.\n\nA single view measures the line-of-sight component. Interpreting it as vertical requires an assumption about horizontal motion. Compare independent observations such as ground surveying or GNSS, and use other look directions or constraints where available. A small formal error on coherent pixels does not validate a poorly connected or moving reference.',
+      text: 'Many images say more than two. Some pixels, such as buildings, stay stable for years. Persistent scatterer interferometry (PS-InSAR) follows them over time. A steady movement continues from image to image, while the effect of the weather comes and goes.\n\n' +
+        'One direction of view measures only one part of the movement. To call it sinking, you must assume that the ground did not also move sideways. A second direction of view helps.\n\n' +
+        'Compare the result with surveying or with satellite navigation receivers on the ground. And check the reference point. If that moved, everything else is wrong by the same amount.',
     },
   ],
   questions: [
@@ -67,20 +90,32 @@ const gpr = {
   prerequisites: ['ground-penetrating-radar', 'radar-bench-measurement'],
   title: 'Ground-penetrating radar for infrastructure surveys',
   summary: 'Plan a survey grid, calibrate wave speed, and turn a radargram into evidence with stated uncertainty.',
-  lab: 'gpr',
-  labPrompt: 'Keep the buried reflector fixed and change relative permittivity. Compare how the observed arc changes even though the physical target did not move.',
+  intuition: 'A doctor who takes an X-ray writes down the side, the angle and the settings, or the picture is worth little a year later. A radar survey of a bridge needs the same discipline. The picture alone does not say how deep, how sure or where nobody looked.',
+  conceptFigures: {
+    'Record where and when each trace was taken': 'survey-grid',
+    'From travel time to calibrated depth': ['survey-known-layer', 'survey-focus'],
+    'Test competing explanations': 'survey-three-answers',
+  },
+  lab: 'gpr-infrastructure-survey',
+  labPrompt: 'The concrete has a permittivity of 9, but the software starts with 4. It places the bar at 0.45 m, and its dashed arc does not fit the echoes. Change the assumed value until the arcs match. Read the depth again: 0.30 m. Then change the value by one either way and see how far the depth moves.',
   concepts: [
     {
       title: 'Record where and when each trace was taken',
-      text: 'A bridge-deck or pavement survey logs traces against measured distance along each line. Calibrate the distance encoder and check the time origin using a surface return or another documented reference. A ground-coupled instrument uses a different air path from an air-coupled one. Keep antenna orientation, lift-off, and survey direction in the metadata.\n\nChoose line and trace spacing against feature size and coverage. Repeat a line crossing a known feature and acquire perpendicular lines when elongated targets may be direction-sensitive. Store unprocessed traces and position records so that later gain changes do not obscure acquisition errors.',
+      text: 'A survey of a bridge deck or a road runs along lines. A wheel measures the distance, so check it against a tape. Check the time zero as well, for example with the echo from the surface.\n\n' +
+        'Write down how the antenna was turned, how high it was above the ground and in which direction it moved.\n\n' +
+        'Choose the spacing of the lines from the smallest thing you want to find. Long objects show best when a line crosses them, so survey in two directions. Repeat one line over a known feature. Keep the original records, because later amplification can hide a fault in the measurement.',
     },
     {
       title: 'From travel time to calibrated depth',
-      text: 'For a low-loss, nonmagnetic material with relative permittivity \\(\\epsilon_r\\), approximate speed is \\(v=c/\\sqrt{\\epsilon_r}\\). If transmitter and receiver are close and the path is vertical, depth is \\(d=v\\tau/2\\), where \\(\\tau\\) is the corrected round-trip time. If a reference layer at 12 cm produces a delay of 2.4 ns, the inferred speed is 0.10 m/ns and \\(\\epsilon_r\\) is about 9.\n\nA migrated radargram uses an assumed velocity to focus the curved response of a point back toward its location. The wrong velocity can overfocus or underfocus the image and bias depth. Use independent references or fit multiple well-defined events, then show how the inferred depth varies across plausible material conditions.',
+      text: 'In a material with relative permittivity \\(\\epsilon_r\\) and little loss, the speed is about \\(v=c/\\sqrt{\\epsilon_r}\\). With both antennas close together, the depth is \\(d=v\\tau/2\\), where \\(\\tau\\) is the corrected time there and back.\n\n' +
+        'Suppose a layer is known to lie at 12 cm and its echo takes 2.4 ns. The speed is then 0.10 m/ns, which means that \\(\\epsilon_r\\) is about 9.\n\n' +
+        'The same speed is used to pull arcs together into points. If it is wrong, a point becomes a frown or a smile, and its depth is wrong as well. Use several known features, and show how the depth changes over all plausible speeds.',
     },
     {
       title: 'Test competing explanations',
-      text: 'In reinforced concrete, strong rebar reflections can mask deeper features. Water and dissolved salts can increase attenuation. An amplitude anomaly can arise from depth, material loss, antenna coupling, surface condition or processing gain. Corrections need a defensible physical and measurement reference.\n\nCompare the measured positions and timing with drawings, limited verified samples, or another nondestructive method. Mark weak or obscured areas separately from areas that were well inspected but did not show an anomaly. A utility or structural decision requires the applicable independent checks.',
+      text: 'In reinforced concrete the steel bars reflect strongly and can hide what is below. Water and salt weaken the wave.\n\n' +
+        'A weak echo can therefore have many causes: greater depth, more loss, poor contact of the antenna, a rough surface or a setting in the software. Before you correct for one of them, show that it is the right one.\n\n' +
+        'Compare with drawings, with a few drilled samples or with another method. Mark three kinds of area on the map: something found, nothing found, and not inspected well enough. The last two are not the same.',
     },
   ],
   questions: [
@@ -99,21 +134,32 @@ const passive = {
   prerequisites: ['architecture-viewing-geometry', 'ambiguity-and-stretch'],
   title: 'Passive bistatic sensing with ambient broadcasts',
   summary: 'Read excess path and bistatic Doppler as geometric measurements with a reference supplied by an external transmitter.',
-  lab: 'specialist-model',
-  labOptions: { model: 'passive' },
-  labPrompt: 'Move the reflector perpendicular to the baseline. Compare total reflected path with the direct broadcast path as the excess delay grows.',
+  intuition: 'In a valley you hear a church bell and then its echo from a cliff. You did not ring it, yet you can work out something about the cliff. Passive radar listens to a broadcast in the same way, once directly and once by a detour.',
+  conceptFigures: {
+    'The broadcast supplies its own reference': 'passive-two-copies',
+    'Excess path length is not a one-station range': ['passive-ellipse', 'passive-no-doppler'],
+    'Read a comparison rather than just a bright peak': 'passive-peaks',
+  },
+  lab: 'civilian-passive-bistatic-radar',
+  labPrompt: 'The object is 4 km off the line between transmitter and receiver. Its detour is 3.3 km longer than the direct path, or 11 µs. Move it farther from the line and the detour grows. Go back to 4 km and slide the object to 6 km along the line, nearer to the receiver. Now set its distance from the line to 3.75 km. The detour is 3.3 km again, because this place lies on the first ellipse.',
   concepts: [
     {
       title: 'The broadcast supplies its own reference',
-      text: 'An illuminator of opportunity is a transmitter serving another purpose, such as commercial FM radio, digital television or satellite navigation. A passive system can observe a direct copy as a reference and compare it with signals received from a scene. Civil research examples include comparing observations against known civil traffic or studying reflected navigation signals in environmental monitoring.\n\nThe receiver does not prescribe the broadcast waveform or schedule. Signal format, strength, continuity, bandwidth and ambiguity properties influence the measurement. The directly received signal can be much stronger than reflections, so characterize front-end dynamic range and whether the synchronized reference is trustworthy.',
+      text: 'Passive radar has no transmitter of its own. It uses one that is there for another purpose, such as FM radio, digital television or navigation satellites. One antenna receives the broadcast directly. This copy is the reference. Another receives the weak reflections.\n\n' +
+        'Scientists use the idea to measure wind over the sea from reflected navigation signals, or to compare what they receive with known civil air traffic.\n\n' +
+        'The receiver cannot choose the signal. Its bandwidth, its strength and its programme are given. The direct signal is also far stronger than any reflection, so the receiver has to handle both at once.',
     },
     {
       title: 'Excess path length is not a one-station range',
-      text: 'Let \\(d_T\\) and \\(d_R\\) be distances from the transmitter and receiver to the same reflector, and \\(b\\) be their fixed separation. The reflected path travels \\(d_T+d_R\\). Comparing with the directly received path subtracts \\(b\\), giving \\[\\tau_{ex}=(d_T+d_R-b)/c.\\] Equal excess delays trace ellipses in a horizontal slice through the two sites. Many points can match one value. An independent bearing or another view can constrain the position.\n\nBistatic Doppler follows the rate of change of both legs. Near some geometries, motion changes one leg in the opposite direction to the other, giving little net Doppler despite appreciable speed.',
+      text: 'Let \\(d_T\\) be the distance from the transmitter to the object and \\(d_R\\) the distance from the object to the receiver. The two stations are \\(b\\) apart. The reflected signal travels \\(d_T+d_R\\), and the direct one travels \\(b\\). The receiver measures the difference in time: \\[\\tau_{ex}=(d_T+d_R-b)/c.\\]\n\n' +
+        'Many places have the same sum of distances. On a map they form an ellipse around the two stations. One measurement says that the object is somewhere on it. A direction, or a second pair of stations, is needed to say where.\n\n' +
+        'The Doppler shift follows the change of the whole path. If one part shortens as fast as the other lengthens, there is almost no shift, although the object may move fast.',
     },
     {
       title: 'Read a comparison rather than just a bright peak',
-      text: 'A delay–Doppler comparison tests shifted reference copies against the received observation. Direct-path leakage, reflections from the surroundings and ambiguity sidelobes can dominate weak scattered signals. Reference quality, calibration offsets and propagation can shift or broaden peaks.\n\nValidate one known geometry at a time before interpreting complex scenes. State whether the display is in measured excess metres, travel time or projected coordinates. A passive observation and an active radar range may both be accurate and differ because they report different quantities.',
+      text: 'The processor slides the reference along the received signal and looks for places where they match. A match gives a peak at its extra delay.\n\n' +
+        'The highest peak is usually the direct signal itself. Buildings and hills add more. Around each strong peak lie smaller ones that depend on the broadcast, and they can cover a weak reflection.\n\n' +
+        'Test with an object whose place is known. And state what an axis shows: extra metres, extra time or a place on a map. A passive result and an ordinary radar range can both be right and still differ, because they are different quantities.',
     },
   ],
   questions: [
@@ -131,20 +177,32 @@ const history = {
   prerequisites: ['military-weather-and-flight-safety', 'research-claims-reproduction'],
   title: 'Civil radar history through instrument case studies',
   summary: 'Trace how new measurements became usable civil products in weather research, ocean observation and airport safety.',
+  intuition: 'A new kitchen scale is worth little until you put a known weight on it. And one that weighs flour well may be useless for letters. The history of radar instruments is full of the same two questions: was it checked, and does it fit the task?',
+  conceptFigures: {
+    'Union City and operational Doppler weather radar': 'case-same-minute',
+    'Seasat separated ocean questions into different measurements': 'case-three-questions',
+    'Terminal Doppler weather radar addressed a local gap': 'case-fit-for-purpose',
+  },
   lab: 'civil-radar-instrument-case-studies',
-  labPrompt: 'Change the applied altimeter correction and compare the result with an independent height reference. Identify which instrument product this comparison can verify.',
+  labPrompt: 'The altimeter reads about 4 cm higher than the tide gauge. Set the correction to 4 cm and the average difference of the first passes becomes zero. That proves little, because you chose the value to make it so. Now switch to Later passes, which played no part in the choice. The average stays within 1 cm, and the scatter is still there.',
   concepts: [
     {
       title: 'Union City and operational Doppler weather radar',
-      text: 'At Union City, Oklahoma, on May 24, 1973, NOAA researchers recorded a tornado with experimental Doppler radar and field teams documented it visually. A rotation signature in radial velocity had meaning because the measurements could be compared in time with the independent event record. Experience from this research helped inform later weather radar development.\n\nThe architectural shift was from mapping echo strength to also estimating motion using repeated phase measurements. Operational deployment then required repeatable scan schedules, usable displays, training, and broader validation. The prototype observation was valuable evidence within that larger engineering process.',
+      text: 'On 24 May 1973 a tornado crossed Union City in Oklahoma. Researchers recorded it with an experimental Doppler radar, while teams in the field filmed and photographed it.\n\n' +
+        'The radar showed strong motion towards it right beside strong motion away from it. This is the sign of rotation. The pattern could be trusted because the films showed what happened at the same minutes.\n\n' +
+        'One good observation was not yet a service. Regular scans, clear displays, training and many more comparisons had to follow before weather services could rely on it.',
     },
     {
       title: 'Seasat separated ocean questions into different measurements',
-      text: 'NASA launched Seasat in 1978 with a radar altimeter, a scatterometer and a synthetic aperture radar among its instruments. Each radar saw the sea through a different measurement model. The altimeter used travel time for surface height, the scatterometer related calibrated backscatter to surface winds, and SAR focused phase history into an image.\n\nThe mission ended after 105 days, but its recorded observations and instrument experience informed later Earth-observation programs. The case illustrates why calibration, precise navigation data, and archiving belong to the product design from the start.',
+      text: 'NASA launched the satellite Seasat in 1978. It carried three different radars, and each looked at the sea with its own question.\n\n' +
+        'The altimeter measured travel time to find the height of the surface. The scatterometer measured the strength of the echo to find the wind. The synthetic aperture radar used the phase of many echoes to make images.\n\n' +
+        'The mission ended after 105 days. Its data were kept and used for years, and later satellites built on the experience. Calibration, exact orbits and a good archive were part of the design from the start.',
     },
     {
       title: 'Terminal Doppler weather radar addressed a local gap',
-      text: 'Research on hazardous low-level wind shear drove development of TDWR for airport approach and departure areas. The change was more specific than installing another general weather radar. It linked low-altitude scans, timely detection, and timely delivery to a defined user need.\n\nAn instrument case study should identify the measurement, the decision it supports, and what validation establishes their connection. Transfer that framework to a new application before assuming a historically successful sensor architecture will fit a different environment.',
+      text: 'Sudden changes of wind near the ground had caused accidents at airports. The ordinary weather radars did not look low and often enough to show them.\n\n' +
+        'Terminal Doppler Weather Radar was built for that one need. It scans low over the approach, finds the pattern and warns quickly.\n\n' +
+        'This gives three questions for any instrument. What does it measure? Which decision does it support? What shows that the first is good enough for the second? A design that worked in one place still has to answer them in the next.',
     },
   ],
   questions: [

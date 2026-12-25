@@ -1,9 +1,22 @@
-const sections = (entries) => entries.map(([title, text]) => ({ title, text }));
+/** Each concept is [title, text, drawings]. `drawings` is a figure ID or a list of them, shown after the text. */
+const sections = entries => entries.map(([title, text]) => ({ title, text }));
 
-export function reading({ id, title, summary, concepts, sources, prerequisites = [], figure = false }) {
+/** The drawing named after the lesson is its main figure. The others are placed by concept. */
+function placeDrawings(id, concepts) {
+  let figureAfter;
+  const conceptFigures = {};
+  for (const [title, , drawings = []] of concepts) {
+    const others = [drawings].flat().filter(figure => figure !== id);
+    if (others.length < [drawings].flat().length) figureAfter = title;
+    if (others.length) conceptFigures[title] = others;
+  }
+  return { figureAfter, ...(Object.keys(conceptFigures).length && { conceptFigures }) };
+}
+
+export function reading({ id, title, summary, intuition, concepts, sources, prerequisites = [] }) {
   return {
-    id, title, summary, concepts: sections(concepts), sources, prerequisites,
-    intro: true, minutes: 5, questions: [], illustration: figure,
+    id, title, summary, intuition, concepts: sections(concepts), sources, prerequisites,
+    intro: true, minutes: 5, questions: [], ...placeDrawings(id, concepts),
   };
 }
 
@@ -12,11 +25,11 @@ export function scored(id, lessonId, [prompt, choices, correct, explanation]) {
 }
 
 export function lesson({
-  id, title, summary, concepts, sources, prerequisites, example, practice, check,
-  equationNotation, figure = false, lab, labPrompt, relevance, minutes = 19,
+  id, title, summary, intuition, concepts, sources, prerequisites, example, practice, check,
+  equationNotation, lab, labOptions, labPrompt, relevance, minutes = 19,
 }) {
   return {
-    id, title, summary, markdown: true, minutes, prerequisites, relevance,
+    id, title, summary, intuition, markdown: true, minutes, prerequisites, relevance,
     concepts: sections(concepts),
     examples: sections([example]),
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),
@@ -25,7 +38,7 @@ export function lesson({
       title: 'Check your understanding',
       questions: [scored('apply', id, check)],
     },
-    sources, equationNotation, illustration: figure,
-    ...(lab && { lab, labPrompt }),
+    sources, equationNotation, ...placeDrawings(id, concepts),
+    ...(lab && { lab, labOptions, labPrompt }),
   };
 }

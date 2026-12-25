@@ -10,36 +10,48 @@ export const applications = [
     title: "Where radar works for everyone: a civilian map",
     summary:
       "Weather forecasting, air traffic, ships, cars, satellites and buried utilities all use one idea: send a known wave, time and compare its echo, and turn the result into a measurement with stated uncertainty.",
+    intuition: 'A doctor’s stethoscope, a mechanic’s ear at an engine and a knock on a wall all use sound, yet each listens for something different. Radar is like that. One idea serves many trades, and each trade cares about a different part of the echo.',
+    conceptFigures: {
+      'One principle, many measurements': 'landscape-what-each-measures',
+      'Point targets vs distributed targets': 'landscape-point-and-volume',
+      'Choosing a frequency': 'landscape-frequency-scale',
+      'Radar, lidar and sonar': 'landscape-three-sensors',
+      'Measurement discipline': 'landscape-measured-or-inferred',
+    },
+    labPrompt: 'Start at 20 km and move out to 40 km. The echo of the aircraft falls by 12 dB, but the echo of the rain falls by only 6 dB. The beam is twice as high there, and also twice as wide into the page, so it holds four times as much rain. Then make the shower only 1 km wide and go to 150 km. The beam is now wider than the rain, and its echo fades as quickly as the aircraft’s.',
     concepts: [
       {
         title: "One principle, many measurements",
         text:
-          "Every radar measures some combination of delay (range), Doppler shift (radial velocity), echo strength (reflectivity or cross section), direction (antenna pointing or array phase) and polarization. Applications differ mainly in which of these they care about and in what the 'target' is: a raindrop population, an aircraft, a sea surface, a buried pipe." +
-          "\n\nBegin with the observable a user needs. Navigation estimates the motion of discrete reflectors, while a weather product estimates properties of a distributed population. Delay and phase remain familiar measurements, but the physical model translating them into a useful product changes.",
+          'Every radar works from the same few properties of an echo: its delay, its Doppler shift, its strength, the direction it came from and its polarization. The uses differ in which of these matter, and in what sends the echo back. It may be a cloud of raindrops, an aircraft, the surface of the sea or a buried pipe.\n\n' +
+          'Start from what the user needs to know. Then ask which property carries that knowledge, and what has to be assumed to get from one to the other.',
       },
       {
         title: "Point targets vs distributed targets",
         text:
-          "An aircraft or a car is a point-like target: its echo power falls as \\(\\frac{1}{R ^{4}}\\). Rain, the ocean surface or the ground fill the resolution cell. As range grows the cell grows too, so for a beam-filling volume target such as rain, echo power falls only as about \\(\\frac{1}{R ^{2}}\\). Choosing the right model is the first step in any application." +
-          "\n\nA buoy that fits inside one resolution cell can be modeled as a point. Rain occupies a larger volume as the beam widens with distance. Use the appropriate spreading model. A surface return from the ocean has its own illuminated-area geometry and does not automatically obey the volume law.",
+          'An aircraft is small compared with the patch that the radar examines. It behaves like a point, and its echo power falls as \\(1/R^4\\) with range \\(R\\).\n\n' +
+          'Rain is different. It fills the whole beam, and the beam widens with distance. At twice the range, the patch is four times as large in area and contains four times as many drops. That gain cancels part of the loss, so the echo falls only as about \\(1/R^2\\).\n\n' +
+          'The surface of the sea follows yet another rule, because the beam lights up an area and not a volume. Choosing the right rule is the first step in any use of radar.',
       },
       {
         title: "Choosing a frequency",
         text:
-          "Lower frequencies (HF to L-band) travel farther through rain, vegetation and soil but need large antennas for fine angular resolution. Higher frequencies (X-band to 80 GHz) give compact antennas and wide bandwidths for fine range resolution, but suffer more atmospheric and rain attenuation. Every civil system sits somewhere on this trade." +
-          "\n\nCarrier frequency determines wavelength and therefore influences beamwidth for a fixed aperture. Available waveform bandwidth governs range resolution. Look at both along with absorption and the actual civil allocation. A higher carrier alone does not guarantee finer range resolution.",
+          'Low frequencies travel farther through rain, plants and soil. But a beam as narrow needs a much larger antenna. High frequencies allow small antennas, and wide bandwidths are easier to find there. They also lose more strength in rain and in the air itself.\n\n' +
+          'Two facts are often confused. The wavelength and the size of the antenna set the width of the beam. The bandwidth sets the detail in range. A higher frequency does not improve range detail by itself.\n\n' +
+          'What is allowed matters too. Each service has its own bands.',
       },
       {
         title: "Radar, lidar and sonar",
         text:
-          "Lidar uses optical wavelengths. It gives very fine resolution but is blocked by cloud and fog. Sonar uses sound in water, where radio waves are absorbed within metres. Radar's niche is all-weather, day-and-night sensing at ranges from centimetres to thousands of kilometres." +
-          "\n\nCompare the available signal paths for the measurement. Cameras and lidar can provide detailed views under clear conditions. Radar can see through some optical obscurants but still suffers from blockage and attenuation. Sonar fits underwater surveys where electromagnetic waves attenuate rapidly.",
+          'Lidar works like radar but uses laser light. Its detail is very fine, and cloud or fog can block it. Sonar uses sound. It serves under water, where radio waves used by most radars fade within centimetres to metres.\n\n' +
+          'Radar works by day and night, through cloud and through most rain. It measures over distances from centimetres to thousands of kilometres. It has limits as well. Hills block it, and heavy rain weakens it at the higher frequencies.\n\n' +
+          'The question is always which kind of wave can make the journey.',
       },
       {
         title: "Measurement discipline",
         text:
-          "Civil radars feed forecasts, safety decisions and scientific records. Their value depends on calibration, documented assumptions and honest uncertainty, the same habits the course's notebook and gate policy teach." +
-          "\n\nList which quantities were directly observed and which were inferred. Echo strength and an estimated rain rate differ in how much interpretation they require. Keep both provenance and independent validation when the inferred product is used to make decisions.",
+          'Forecasts, safety decisions and scientific records all rest on radar data. Their value depends on calibration, on written assumptions and on an honest statement of uncertainty.\n\n' +
+          'Keep two lists: what was measured and what was worked out from it. The strength of an echo is measured. The rainfall it stands for is inferred, using an assumption about the sizes of the drops. When a decision depends on the second list, look for an independent check, such as a rain gauge.',
       },
     ],
     questions: [
@@ -73,36 +85,50 @@ export const applications = [
     title: "Weather radar: reflectivity, velocity and dual polarization",
     summary:
       "Read what weather echoes tell you about rainfall, the motion of drops and the kinds of particles in the air. Check the part of the sky from which the reading came.",
+    intuition: 'Stand on a railway bridge in the wind and turn around slowly. The wind blows into your face, then past your ears, then onto your back. A radar turning in a steady wind feels the same change, and from it can work out where the wind comes from.',
+    conceptFigures: {
+      'Reflectivity factor Z and dBZ': 'weather-drop-size',
+      'Radial velocity and the Nyquist limit': 'weather-speed-or-distance',
+      'Dual polarization': 'weather-drop-shapes',
+      'Beam height and scan strategy': 'weather-beam-height',
+      'Weather-specific clutter': 'weather-false-rain',
+    },
+    labPrompt: 'The wind blows from the west at 20 m/s. Follow the curve around the compass: closing in the west, zero in the north and south, going away in the east. Raise the wind to 40 m/s. Part of the curve now jumps to the wrong sign, because the radar can only show up to 26.8 m/s. Raise the pulse rate until the jump disappears, and read what happens to the greatest range. Then show Reflectivity on the map. A strong shower stands out in the north-west, but the speed map shows nothing special there. How strong the rain is and how fast it moves are two separate facts.',
     concepts: [
       {
         title: "Reflectivity factor Z and dBZ",
         text:
-          "Raindrops are small compared with S- or C-band wavelengths, so they scatter in the Rayleigh regime. Each drop's backscatter scales as \\(D ^{6}\\). The reflectivity factor \\(Z = \\sum_i D_i^6\\) per unit volume \\((\\,\\mathrm{mm^6/m^3})\\) summarises the drop population and is reported as \\(\\,\\mathrm{dBZ} = 10 \\cdot \\log _{10} (Z)\\). Drizzle may read 15–20 dBZ, moderate rain around 40 dBZ, and hail cores above 55 dBZ. Rain rate comes from an empirical Z–R relation such as \\(Z = 200 \\cdot R ^{1.6}\\), so it inherits the uncertainty of the assumed drop-size distribution." +
-          "\n\nA few large particles can create the same reflectivity as a larger population of smaller drops with a different water flux. Convert dBZ to linear reflectivity before applying a physical relation or taking a linear-power mean. The resulting rain rate still depends on the model.",
+          'Raindrops are small compared with the wavelength of most weather radars. A small drop of diameter \\(D\\) then scatters in proportion to \\(D^6\\). So one drop of 2 mm sends back as much as 64 drops of 1 mm, although the 64 small ones hold eight times as much water.\n\n' +
+          'The reflectivity factor \\(Z\\) adds up \\(D^6\\) for all drops in a cubic metre of air, in \\(\\mathrm{mm^6/m^3}\\). Because it covers a huge span, it is given in decibels: \\(\\mathrm{dBZ} = 10\\log_{10}(Z)\\). Drizzle may read 15 to 20 dBZ, moderate rain about 40, and hail more than 55.\n\n' +
+          'A rule such as \\(Z = 200R^{1.6}\\) turns this into a rain rate \\(R\\) in millimetres per hour. The rule assumes a typical mixture of drop sizes. If the mixture is different, the rain rate is wrong even when the reflectivity is right. Take averages of \\(Z\\) itself, not of the decibels.',
       },
       {
         title: "Radial velocity and the Nyquist limit",
         text:
-          "Pulse-pair processing compares the phase of successive echoes from the same range gate. This gives the mean radial velocity of the scatterers toward or away from the radar. The unambiguous velocity is \\(v_{\\mathrm{max}} = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\) and the unambiguous range is \\(\\frac{c}{2 \\cdot \\mathrm{PRF}}\\), so raising the PRF to widen one shrinks the other (the 'Doppler dilemma'). Velocities beyond \\(\\pm v_{\\mathrm{max}}\\) fold over and must be 'dealiased'." +
-          "\n\nA beam samples one velocity projection, and rain or hail can fall relative to the air. An apparent abrupt sign change near the Nyquist limit may be a wrapped value. Compare nearby gates and scans before treating it as a physical reversal.",
+          'The radar compares the phase of echoes from the same patch, pulse after pulse. The change gives the average speed of the drops towards or away from it.\n\n' +
+          'There is a largest speed that can be told apart, \\(v_{\\max} = \\lambda\\,\\mathrm{PRF}/4\\), called the Nyquist velocity. Here \\(\\lambda\\) is the wavelength and PRF is the pulse repetition frequency. A faster wind wraps around and appears with the wrong sign. The greatest clear range is \\(c/(2\\,\\mathrm{PRF})\\). More pulses each second raise the first limit and lower the second. This is known as the Doppler dilemma.\n\n' +
+          'So a sudden change of sign on the map can be a real change of wind or a wrapped value. Undoing the wrap is called dealiasing. Compare neighbouring patches before you decide.',
       },
       {
         title: "Dual polarization",
         text:
-          "Transmitting and receiving both horizontal and vertical polarization adds shape information. Large raindrops flatten as they fall, so \\(Z_{H} > Z_{V}\\) and the differential reflectivity \\(Z_{\\mathrm{DR}} = 10 \\cdot \\log _{10} (\\frac{Z_{H}}{Z_{V}})\\) is positive. Tumbling hail looks round on average (\\(Z_{\\mathrm{DR}}\\) near 0). The correlation coefficient \\(\\rho_{\\mathrm{HV}}\\) is near 1 for uniform rain and drops for mixtures and non-weather echoes such as birds, insects or airborne debris." +
-          "\n\nDifferential reflectivity compares returned horizontal and vertical power. Correlation describes the similarity of the signals. Differential phase measures their phase difference along the signal path. Use these observations together because mixtures, low signal strength and clutter can distort individual estimates.",
+          'Many weather radars send waves that vibrate horizontally and waves that vibrate vertically. This is dual polarization, and it adds information about shape.\n\n' +
+          'Large raindrops flatten as they fall, so they return more of the horizontal wave. The ratio of the two, in decibels, is the differential reflectivity \\(Z_{\\mathrm{DR}} = 10\\log_{10}(Z_H/Z_V)\\), and it is above zero for heavy rain. Hail tumbles, so on average it looks round and gives a value near zero.\n\n' +
+          'The correlation coefficient \\(\\rho_{\\mathrm{HV}}\\) says how alike the two echoes are. It is close to 1 in plain rain and lower for mixtures, birds, insects or debris in the air. A third quantity, the differential phase, compares how much each wave was slowed on its way. Use them together, because each can be misled on its own.',
       },
       {
         title: "Beam height and scan strategy",
         text:
-          "Radar beams curve less than the Earth. With the standard \\(\\frac{4}{3}\\)-Earth model, beam height is \\(h \\approx R \\cdot \\sin \\theta + \\frac{R ^{2}}{2 \\cdot k _{e} \\cdot a}\\), with \\(k _{e} = \\frac{4}{3}\\) and \\(a = 6371\\,\\mathrm{km}\\). At 0.5° elevation and 200 km range the beam centre is about 4 km up, so a distant radar can overshoot shallow snow or drizzle. Operational radars repeat a volume coverage pattern of several elevation tilts every few minutes." +
-          "\n\nA low beam crosses a higher altitude far from the site, while higher tilts sample still higher volumes. Each tilt also has a different timestamp. Match the product's height and age to the question, such as near-surface rainfall versus the depth of a storm.",
+          'The Earth curves away beneath a radar beam. The air bends the beam down a little, but not enough to follow. Its height above ground at range \\(R\\) is about \\(h \\approx R\\sin\\theta + R^2/(2k_e a)\\). Here \\(\\theta\\) is the upward tilt, \\(a = 6371\\) km is the radius of the Earth and \\(k_e = 4/3\\) allows for the usual bending.\n\n' +
+          'With a tilt of 0.5°, the middle of the beam is about 4 km up at 200 km. It can pass right over snow or drizzle from a low cloud.\n\n' +
+          'A radar therefore repeats a fixed set of tilts every few minutes, called a volume coverage pattern. Each tilt has its own height and its own time. Check both before you use an echo to say what is reaching the ground.',
       },
       {
         title: "Weather-specific clutter",
         text:
-          "Ground clutter, anomalous propagation under temperature inversions, partial beam blockage by terrain, the melting-layer 'bright band', and wind-farm echoes all contaminate products. Quality control combines clutter filtering, polarimetric screening and comparison with rain gauges." +
-          "\n\nA zero-speed filter can remove real precipitation moving mostly across the viewing direction. Inspect archived reflectivity, velocity and quality data together so a change in processing can be distinguished from a change in the weather.",
+          'Not every colour on a rain map is rain. Hills and buildings reflect, wind turbines turn, and birds and insects fly. When warm air lies above cold air, the beam may bend down to the ground and return a strong echo from it. Melting snow, which reflects like very large drops, makes a bright band at one height.\n\n' +
+          'Filters remove echoes that do not move. They can also remove real rain that is crossing the beam at right angles, because its motion towards the radar is zero.\n\n' +
+          'Quality control combines the motion, the two polarizations and rain gauges. Keep the original data, so that a change of filter is never mistaken for a change in the weather.',
       },
     ],
     questions: [
@@ -151,30 +177,42 @@ export const applications = [
     title: "Clear-air and ocean-wind remote sensing",
     summary:
       "Wind profilers hear echoes from turbulence in clear air, and scatterometers read wind from the roughness of the sea. Both rely on Bragg scattering, the resonance between the radar wavelength and a periodic structure in the medium.",
+    intuition: 'On a hot day the air above a road shimmers. Nothing is there but air, yet light passes through it unevenly. Radio waves feel such small differences too. With the right wavelength, even clear air sends back a faint echo.',
+    conceptFigures: {
+      'Bragg scattering': 'clear-air-half-wave',
+      'Building a wind profile': 'clear-air-three-beams',
+      'RASS: temperature from sound': 'clear-air-sound-ladder',
+      Scatterometers: ['clear-air-rough-sea', 'clear-air-wind-direction'],
+    },
+    labPrompt: 'The tilted beam measures 2.0 m/s and the wind blows at 7.0 m/s. Switch off Use the vertical beam and the estimate rises to 7.7 m/s, because a little rising air was counted as wind. Raise the vertical motion to 1 m/s, as in a shower, and compare both estimates again.',
     concepts: [
       {
         title: "Bragg scattering",
         text:
-          "When a medium contains structure with spacing equal to half the radar wavelength along the line of sight, the echoes from successive crests add in phase. A 915 MHz profiler \\((\\lambda \\approx 33\\,\\mathrm{cm})\\) is therefore most sensitive to turbulent refractive-index eddies about 16 cm across. These come from small fluctuations in humidity and temperature, so no rain is needed." +
-          "\n\nSmall variations in atmospheric refractive index can reflect radio waves even when there are few raindrops. Structures near half the radar wavelength can contribute coherently. Echo strength therefore depends on turbulence and need not correlate with precipitation intensity.",
+          'Imagine many faint reflecting layers, one behind the other. If they are half a wavelength apart, the wave from the second travels one whole wavelength farther than the wave from the first, and the two add. All the layers with this spacing help each other. This is Bragg scattering.\n\n' +
+          'Clear air contains swirls with slightly different temperature and humidity, and these reflect a little. A radar at 915 MHz has a wavelength \\(\\lambda\\) of about 33 cm, so it hears swirls of about 16 cm best. It needs no rain.\n\n' +
+          'A strong echo from such a radar therefore points to turbulence in the air. It does not mean that rain is falling.',
       },
       {
         title: "Building a wind profile",
         text:
-          "A profiler points one beam vertically and two or more beams tilted about 15° off zenith in different directions. Each beam measures a radial velocity \\(v_{r} = u \\cdot \\sin \\theta + w \\cdot \\cos \\theta\\) for its azimuth, where u is the horizontal wind component along that azimuth and w is vertical motion. Combining beams and range gates gives horizontal wind versus height every few minutes." +
-          "\n\nTilted looks in several directions measure independent velocity projections. Combining them assumes they represent approximately the same wind field. Check matching altitude, time, and distance between the illuminated volumes, particularly near a strong front.",
+          'A wind profiler points one beam straight up and others about 15° to the side. Each beam feels only the motion along its own direction.\n\n' +
+          'A tilted beam mixes two motions. Its reading is \\(v_r = u\\sin\\theta + w\\cos\\theta\\). Here \\(u\\) is the horizontal wind in that direction, \\(w\\) is the vertical motion and \\(\\theta\\) is the tilt from vertical. Positive means away from the radar. The upright beam measures \\(w\\) by itself, so \\(w\\) can be taken out and \\(u\\) remains.\n\n' +
+          'The beams look at different patches of air. The method assumes that the wind is the same in all of them. That is reasonable on a quiet day and doubtful near a front or a thunderstorm.',
       },
       {
         title: "RASS: temperature from sound",
         text:
-          "A Radio Acoustic Sounding System adds a loudspeaker. The radar tracks the speed of the sound pulse it sees through Bragg matching, and because sound speed depends on temperature, this gives a virtual-temperature profile." +
-          "\n\nAn acoustic wave makes a moving refractive disturbance. The radar measures its speed relative to the ground, which can include air motion along the observation direction. Correct for the relevant wind component to infer the acoustic speed used in the virtual-temperature estimate.",
+          'Sound travels faster in warm air. A radio acoustic sounding system (RASS) uses this. A loudspeaker sends a tone upwards, and the crests of the sound wave slightly change the way the air bends radio waves. If the crests are half a radar wavelength apart, they act as Bragg layers, and the radar can follow them.\n\n' +
+          'The Doppler shift gives the speed of the sound at each height, and the speed gives a temperature. Strictly, it is the virtual temperature, which also allows for water vapour.\n\n' +
+          'If the air itself is rising, it carries the sound along. That part has to be measured and taken away first.',
       },
       {
         title: "Scatterometers",
         text:
-          "A spaceborne scatterometer measures the normalised radar cross section \\(\\sigma ^{0}\\) of the ocean. Wind raises centimetre-scale ripples, at the Bragg scale for C- or Ku-band, so \\(\\sigma ^{0}\\) grows with wind speed and depends on wind direction relative to the look. Viewing each patch from several azimuths and inverting an empirical 'geophysical model function' gives vector winds over the global ocean." +
-          "\n\nA scatterometer infers wind indirectly through short surface waves. The backscatter changes with look angle and wind direction as well as wind speed. Multiple looks help resolve direction, but heavy rain, coastal contamination and ambiguous solutions can still limit the estimate.",
+          'A calm sea reflects a slanting radar beam away, like a mirror. Wind raises ripples a few centimetres long, and these send some of the wave back by Bragg scattering. More wind makes more ripples. A scatterometer on a satellite measures this strength as \\(\\sigma^0\\), the radar cross section for each square metre of surface.\n\n' +
+          'The echo also depends on where the wind blows relative to the view. One look could mean a strong wind from one side or a weaker one head-on. The instrument therefore looks at each patch from several directions and searches for the wind that fits them all.\n\n' +
+          'The relation between echo and wind comes from comparisons with buoys and weather models. Rain, coasts and more than one fitting answer can still spoil it.',
       },
     ],
     questions: [
@@ -208,36 +246,51 @@ export const applications = [
     title: "Synthetic aperture radar for Earth observation",
     summary:
       "See how a satellite builds radar images of floods, ice, vegetation and changing ground through cloud or darkness. Learn how to read the detail, geometry and grain in those images.",
+    intuition: 'A wide telescope shows finer detail than a narrow one. A satellite cannot carry a radar antenna kilometres wide. So it uses a small one, takes many looks as it flies, and joins them as if one huge antenna had looked once.',
+    conceptFigures: {
+      'Two resolutions from two mechanisms': 'sar-ground-cells',
+      'Side-looking geometry': 'sar-mountain',
+      'Speckle and multilooking': 'sar-speckle',
+      'Wavelength and polarization tell different stories': 'sar-forest-depth',
+      'Interferometry (InSAR)': 'sar-one-fringe',
+    },
+    labPrompt: 'The radar looks down at 35° from the vertical, and a hill rises at 20°. In the image the near slope shrinks to 48% of the length it would have on flat ground. Make the hill steeper until the slope vanishes at 35°. Beyond that the top appears before the foot. Then read what the angle does to the ground resolution: 2.6 m at 35°, and worse as the view gets steeper.',
     concepts: [
       {
         title: "Two resolutions from two mechanisms",
         text:
-          "Range resolution comes from bandwidth: slant-range resolution is \\(\\Delta R_s = \\frac{c}{2B}\\), where \\(c\\) is the speed of light and \\(B\\) is bandwidth. Ground-range resolution is \\(\\Delta R_g = \\frac{\\Delta R_s}{\\sin\\theta_i}\\), where \\(\\theta_i\\) is the incidence angle. Along-track (azimuth) resolution comes from coherently combining echoes while the satellite moves. For a strip-map SAR it is about \\(L/2\\) for an antenna of length \\(L\\), independent of range, because farther targets stay in the beam longer." +
-          "\n\nBandwidth separates objects in slant range, while coherent measurements along the orbit provide along-track resolution. Product sampling may be finer than either resolution value. Check the projected ground spacing and incidence angle before making a feature-size claim.",
+          'A synthetic aperture radar (SAR) gets its detail in two different ways.\n\n' +
+          'Across the flight path, detail comes from the bandwidth. Along the slanted view it is \\(\\Delta R_s = \\frac{c}{2B}\\), with the speed of light \\(c\\) and the bandwidth \\(B\\). On flat ground a cell covers more, \\(\\Delta R_g = \\frac{\\Delta R_s}{\\sin\\theta_i}\\). Here \\(\\theta_i\\) is the incidence angle, measured from the vertical.\n\n' +
+          'Along the flight path, detail comes from joining many echoes. For a steady strip image it is about \\(L/2\\), where \\(L\\) is the length of the real antenna. The finest detail in this direction is called the azimuth resolution. The strip image is called strip-map or stripmap. The distance does not matter, because a place farther away also stays in the beam for longer.\n\n' +
+          'The pixels of a product may be smaller than either value. Smaller pixels do not add detail.',
       },
       {
         title: "Side-looking geometry",
         text:
-          "SAR images are arranged by range, not by height, which produces characteristic distortions. Foreshortening compresses slopes facing the radar. Layover places a mountain top before its base when the slope is steeper than the incidence angle. Shadow leaves back-slopes with no data. Correcting this terrain distortion needs a digital elevation model." +
-          "\n\nA steep facing slope can project into fewer range cells, and its summit can appear closer than its base. Its far side can be unilluminated. Use terrain and acquisition geometry to interpret apparent features before comparing scenes from different viewing directions.",
+          'The radar sorts echoes by distance and not by height. Hills are therefore distorted in three ways.\n\n' +
+          'A slope that faces the radar looks too short. This is foreshortening. If the slope is steeper than the incidence angle, the top is nearer to the radar than the foot, so it appears first. This is layover. A steep slope on the far side may receive no wave at all. It stays black, and this is radar shadow.\n\n' +
+          'A terrain model, which is a map of heights, helps to correct the positions. It cannot bring back what was in shadow.',
       },
       {
         title: "Speckle and multilooking",
         text:
-          "Many small returns add within one pixel. In one pixel their phases may line up and produce a bright value. In a nearby pixel they may cancel and give a darker value even if the terrain is similar. This grain is called speckle. Averaging N independent looks reduces speckle variance roughly by N but coarsens resolution. Never interpret single bright pixels as objects without considering speckle." +
-          "\n\nCoherent addition makes unresolved scatterers produce a grainy pattern. Averaging independent-looking samples reduces that variability but can sacrifice detail. Compare products with similar filtering and pixel support before interpreting a smoother scene as a physical change.",
+          'One pixel covers many small reflectors, such as stones and leaves. Their echoes add up like arrows with random directions. In one pixel they happen to agree, and it is bright. In the next they cancel, and it is dark, although the ground is the same. The result is a grain called speckle.\n\n' +
+          'Averaging \\(N\\) independent looks makes the variance about \\(N\\) times smaller. The price is detail, because each averaged pixel covers more ground.\n\n' +
+          'A single bright pixel is therefore no proof of an object. And a smoother image may only have been averaged more.',
       },
       {
         title: "Wavelength and polarization tell different stories",
         text:
-          "X-band (~3 cm) senses surfaces and canopy tops. C-band (~5.6 cm, e.g. Sentinel-1) is a workhorse for sea ice, floods and agriculture. L-band (~24 cm, e.g. NISAR) penetrates vegetation and supports forest biomass studies. Smooth water reflects away from the radar and appears dark, which makes flood mapping possible. Cross-polarized returns highlight volume scattering in vegetation." +
-          "\n\nPolarization changes how the signal interacts with oriented structures, and wavelength changes the structures to which it responds. Brightness also depends on incidence angle and calibration. Use several channels or independent information when identifying a surface type.",
+          'Short waves stop at small things. X band, about 3 cm, sees mostly the top of a forest. C band, about 5.6 cm, is widely used for sea ice, floods and fields, for example by Sentinel-1. L band, about 24 cm, reaches through leaves to branches and trunks. The NISAR mission uses it.\n\n' +
+          'Smooth open water reflects specularly, which means away like a mirror. It looks dark, so a flood stands out from dry land. A flooded forest can look very bright. The water and a trunk stand at a right angle and form a corner, called a dihedral. The wave bounces from one to the other and straight back, which is called double bounce.\n\n' +
+          'Branches also turn the polarization of the wave. A channel that receives the crossed polarization therefore shows plants well. No single channel identifies a surface with certainty.',
       },
       {
         title: "Interferometry (InSAR)",
         text:
-          "Comparing the phase of two images from nearly the same orbit at different times shows line-of-sight ground motion. One full \\(2\\pi\\) fringe corresponds to \\(\\lambda/2\\) of motion: 2.8 cm at C-band. Atmospheric delay, orbit error and loss of coherence (vegetation growth, snow) are the main error sources. Calibrated corner reflectors on the ground anchor both radiometry and geolocation." +
-          "\n\nAfter aligning complex images, phase can contain motion, topography, atmospheric delay and noise. Low coherence indicates that a stable phase comparison may be impossible. An interferometric estimate represents displacement along the radar line of sight unless other observations resolve the full motion.",
+          'Two images taken from almost the same orbit can be compared by phase. If the ground has moved towards or away from the radar, the phase changes. A full turn of \\(2\\pi\\), called a fringe, stands for a movement of \\(\\lambda/2\\). At C band that is 2.8 cm.\n\n' +
+          'The picture of these phase differences is an interferogram. The method is called SAR interferometry, or InSAR. It measures only the movement along the line of sight.\n\n' +
+          'Other things change the phase as well: water vapour in the air, errors in the orbit, plants that grew and snow that fell. Where the surface has changed too much, the phases cannot be compared at all. Metal corner reflectors at known places help to check the position and the brightness.',
       },
     ],
     questions: [
@@ -285,30 +338,41 @@ export const applications = [
     title: "Radar altimetry: measuring sea level and ice from orbit",
     summary:
       "Follow a downward-looking radar’s echo from time to height. See why a precise sea-level estimate also needs the satellite’s position, atmospheric corrections and information about waves.",
+    intuition: 'Lower a stone on a string from a bridge until it touches the water. If you know the height of the bridge, the length of the string tells you the level of the river. The bridge must be known as well as the string, and waves make the touch uncertain.',
+    conceptFigures: {
+      'Height from time': 'altimeter-three-heights',
+      'Correct for changes along the path and at the surface': 'altimeter-corrections',
+      'Reading the returned waveform': 'altimeter-leading-edge',
+      'Aircraft radar altimeters': 'altimeter-aircraft',
+    },
+    labPrompt: 'The waves are 2 m high. Raise them to 8 m. The echo now rises more slowly, but the middle of the rise stays at the same time. Go back to 2 m and raise the sea by 0.5 m. The whole edge arrives 3.3 ns earlier and keeps its slope. Then change both and try to read the two answers from the edge alone.',
     concepts: [
       {
         title: "Height from time",
         text:
-          "The altimeter measures two-way travel time t to the surface directly below, giving range \\(R = \\frac{c \\cdot t}{2}\\). Sea-surface height is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\), where \\(H\\) is the satellite altitude from precise orbit determination and \\(\\Delta R_{\\mathrm{corr}}\\) represents net range corrections. A 1 cm range error corresponds to about 67 ps of two-way time, so the timing must be extremely stable." +
-          "\n\nSubtract calibrated slant distance from antenna altitude relative to the chosen datum to derive surface height in near-nadir geometry. Orbit or platform altitude uncertainty enters directly. A precisely timed echo can still give a biased height if the orbital reference is wrong.",
+          'An altimeter looks straight down and measures the time \\(t\\) until the echo returns. The range is \\(R = \\frac{c \\cdot t}{2}\\). The height of the sea is \\(h = H - R - \\Delta R_{\\mathrm{corr}}\\). Here \\(H\\) is the height of the satellite, known from its orbit, and \\(\\Delta R_{\\mathrm{corr}}\\) stands for all corrections of the range together. The corrected range is \\(R + \\Delta R_{\\mathrm{corr}}\\). If the air makes the range 2.3 m too long, \\(\\Delta R_{\\mathrm{corr}}\\) is −2.3 m, and the sea comes out 2.3 m higher.\n\n' +
+          'An error of 1 cm in range is only 67 picoseconds of travel time. A picosecond is a millionth of a microsecond.\n\n' +
+          'An exact time is not enough. If the height of the orbit is wrong by 1 cm, the sea level is wrong by 1 cm too.',
       },
       {
         title: "Correct for changes along the path and at the surface",
         text:
-          "The ionosphere slows the signal in a frequency-dependent way, so missions carry two frequencies (e.g. Ku and C) to estimate it. Dry and wet tropospheric delays are removed using weather models and an onboard microwave radiometer. Sea-state bias, tides and the inverse-barometer effect are also modelled." +
-          "\n\nThe corrections move the observed range or height to a common basis for comparison. Record their signs, units and time. Real tides and wave conditions can otherwise be mistaken for a long-term height trend when repetitions are compared.",
+          'The wave travels a little slower through the atmosphere, so the range seems too long. In the ionosphere, the electrically charged upper layer, this delay depends on the frequency. Such a delay is called dispersive. It falls roughly as \\(1/f^2\\). Altimeters therefore use two frequencies and work the delay out from the difference.\n\n' +
+          'The delay of dry air is calculated from the air pressure. For water vapour, an extra instrument on board measures how much there is.\n\n' +
+          'The sea itself also needs care. Troughs reflect a little better than crests, so the average echo comes from slightly too low. Tides and air pressure move the water. Keep the sign, the unit and the time of every correction. A forgotten one can look like a trend.',
       },
       {
         title: "Reading the returned waveform",
         text:
-          "Over the ocean the echo's leading edge rises as the pulse footprint spreads across the surface. The edge's midpoint gives range, its slope gives significant wave height (rougher sea, slower rise), and its amplitude \\((\\sigma ^{0})\\) relates to wind speed. Newer delay-Doppler (SAR-mode) altimeters process along-track Doppler for a sharper footprint near coasts and sea ice." +
-          "\n\nAn altimeter sees a footprint, not one perfectly sharp reflecting point. The leading edge of a rough-surface return can spread over time. The fitted model usually depends on the surface type, and a land–sea transition can make an ocean retracker unreliable.",
+          'The pulse first touches the sea in one spot and then spreads into a growing disc. The echo therefore climbs, and this climb is called the leading edge.\n\n' +
+          'The middle of the edge gives the range. Its slope gives the height of the waves, because crests answer early and troughs late. The value is reported as significant wave height, which is roughly what a sailor would call the height of the waves. The strength of the echo, written \\(\\sigma^0\\), is related to the wind.\n\n' +
+          'Newer altimeters also use the Doppler shift along the flight path. They look at narrower strips, which helps near coasts and between ice floes. Where land and water share the footprint, the usual reading can fail.',
       },
       {
         title: "Aircraft radar altimeters",
         text:
-          "Civil aircraft use short-range FMCW radar altimeters (4.2–4.4 GHz) to measure height above terrain during approach and landing. Protecting that band from adjacent-band interference is an ongoing spectrum-management topic." +
-          "\n\nAircraft radar height is measured relative to the reflecting surface in its footprint. Barometric altitude uses pressure and a different reference. Terrain, aircraft attitude, and reflectivity determine how closely either measurement matches the operational quantity being discussed.",
+          'Airliners carry a small radar altimeter too. It sends a rising tone between 4.2 and 4.4 GHz and measures the height above the ground during the approach and landing. Its band has to be protected from strong signals in neighbouring bands.\n\n' +
+          'The other height in the cockpit comes from the air pressure. It counts from an agreed pressure level, not from the ground below. Over a hill the radar height falls at once, while the pressure height stays the same. Both are right, and they answer different questions.',
       },
     ],
     questions: [
@@ -340,36 +404,50 @@ export const applications = [
     title: "Ground-penetrating radar",
     summary:
       "Follow a ground-penetrating radar pulse through soil, concrete or ice. An echo can reveal where electrical properties change, such as at a buried pipe or the bottom of a glacier.",
+    intuition: 'Drop a pebble into deep honey and into water, and it takes longer to reach the bottom in the honey. The time alone does not tell you the depth. You must know what it fell through, and that is the main question in ground radar as well.',
+    conceptFigures: {
+      'Speed in a material': 'gpr-speeds',
+      'What reflects': 'gpr-part-returns',
+      'Depth vs resolution': 'gpr-depth-or-detail',
+      'Hyperbolas in B-scans': 'gpr-arc',
+      'Practice and regulation': 'gpr-checks',
+    },
+    labPrompt: 'A pipe lies 0.5 m deep in dry sand, with a permittivity of 4. Above it the echo takes 6.7 ns. Raise the permittivity to 16, as in moist soil. The pipe has not moved, but the echo now takes 13.3 ns. Then move the antenna to both sides and follow the dot along the arc.',
     concepts: [
       {
         title: "Speed in a material",
         text:
-          "In a low-loss material the wave speed is \\(v = \\frac{c}{\\sqrt{\\epsilon _{r}}}\\), where \\(c\\) is the speed of light in a vacuum and \\(\\epsilon_r\\) is relative permittivity. Dry sand \\((\\epsilon _{r} \\approx 4)\\) gives about 0.15 m/ns, concrete (\\(\\epsilon _{r} \\approx 6\\)–9) about 0.10–0.12 m/ns, and water \\((\\epsilon _{r} \\approx 81)\\) only 0.033 m/ns. Depth \\(= \\frac{v \\cdot t}{2}\\), so the material's permittivity sets the whole depth scale and must be calibrated." +
-          "\n\nWater content can raise permittivity and increase losses. The same delay can then map to a shallower depth than it would in dry ground. Calibrate speed from a known thickness or a suitable feature before using the displayed depth scale.",
+          'The speed of the wave depends on a property of the material called relative permittivity, written \\(\\epsilon_r\\). If little energy is lost, the speed is \\(v = \\frac{c}{\\sqrt{\\epsilon _{r}}}\\), where \\(c\\) is the speed of light in empty space.\n\n' +
+          'In dry sand, with \\(\\epsilon_r \\approx 4\\), it is about 0.15 m/ns. In concrete, with values of 6 to 9, it is 0.10 to 0.12 m/ns. In water, with \\(\\epsilon_r \\approx 81\\), it is only 0.033 m/ns. Moist ground is therefore slow.\n\n' +
+          'The depth is \\(\\frac{v \\cdot t}{2}\\), where \\(t\\) is the time there and back. A wrong speed stretches or squeezes the whole picture. Measure it over something with a known depth.',
       },
       {
         title: "What reflects",
         text:
-          "Reflections occur where permittivity changes: pipes, voids, rebar, soil layers, the water table, bedrock or the bottom of a glacier. The normal-incidence reflection coefficient is \\(r = \\frac{\\sqrt{\\epsilon _{1}} - \\sqrt{\\epsilon _{2}}}{\\sqrt{\\epsilon _{1}} + \\sqrt{\\epsilon _{2}}}\\). Metal reflects almost totally." +
-          "\n\nAn echo forms at a contrast in electromagnetic properties. A saturated layer can produce a distinct return even without a void. A metal reinforcement grid can both reflect strongly and hide material below it. Corroborate interpretations with drawings or independent evidence.",
+          'An echo comes from any change of permittivity: a pipe, a hollow, a steel bar, a soil layer, the water table or the bed of a glacier.\n\n' +
+          'For a wave that meets a flat boundary head-on, the reflected part of the field is \\(r = \\frac{\\sqrt{\\epsilon _{1}} - \\sqrt{\\epsilon _{2}}}{\\sqrt{\\epsilon _{1}} + \\sqrt{\\epsilon _{2}}}\\). The reflected power is \\(r^2\\). A minus sign means that the wave comes back upside down. Metal returns almost everything.\n\n' +
+          'A dense grid of steel bars also hides what lies below it. And a strong echo does not say what the object is. Use drawings or other evidence for that.',
       },
       {
         title: "Depth vs resolution",
         text:
-          "Electrical conductivity attenuates the signal, especially in wet clay and saline soils. Low frequencies (25–200 MHz) reach metres to tens of metres with coarse resolution. High frequencies (1–2.6 GHz) resolve centimetre detail in concrete but reach only tens of centimetres." +
-          "\n\nChoose antenna frequency and survey spacing against the smallest feature of interest and the required reach. A wider usable bandwidth may sharpen the image, but a material with strong loss can prevent the needed echoes from reaching the receiver.",
+          'Wet clay and salty ground conduct electricity and swallow the wave. Low frequencies survive longer than high ones.\n\n' +
+          'Antennas of 25 to 200 MHz can reach metres to tens of metres, with coarse detail. Antennas of 1 to 2.6 GHz show detail of a few centimetres in concrete, but only down to some tens of centimetres.\n\n' +
+          'So start from the smallest thing you have to find and from its depth. If the ground swallows too much, no setting will help, and another method is needed.',
       },
       {
         title: "Hyperbolas in B-scans",
         text:
-          "Imagine walking a survey line above a buried pipe. The path from the antenna to the pipe is shortest directly over it and gets longer to either side. The repeated echoes trace a curved arc, a hyperbola, on the distance-versus-time display called a radargram (B-scan). Fitting the hyperbola's shape estimates the local velocity, and migration processing collapses it back to a point." +
-          "\n\nThe closest pass above a point gives the smallest round-trip time. Adjacent positions follow longer paths and draw a hyperbola. This shape encodes survey geometry and effective wave speed as well as feature depth. Its width alone does not give the pipe diameter.",
+          'Imagine walking across a buried pipe with the antenna. Right above the pipe the path is shortest. To either side it is longer, because the radar also sees sideways.\n\n' +
+          'In the picture the pipe therefore draws an arc, with its top above the pipe. The mathematical name of this shape is hyperbola. The picture itself is called a radargram or a B-scan.\n\n' +
+          'The shape of the arc reveals the speed in the ground. A computer can use it to pull the arc back together into a point, which is called migration. The width of the arc does not give the thickness of the pipe.',
       },
       {
         title: "Practice and regulation",
         text:
-          "GPR devices are ultra-wideband transmitters operated under national spectrum rules. Interpretations should be checked against records or test excavations. Before digging, use the official utility-locate service." +
-          "\n\nRecord antenna spacing, alignment, path position, and the time-zero reference. Align any verification observations to the same coordinates. Clearly label wet, disturbed or metal-obscured zones where the survey cannot reliably separate competing interpretations.",
+          'A ground radar uses a very wide range of frequencies, so national radio rules apply to it.\n\n' +
+          'Keep a record of the antenna spacing, the direction, the position along the line and the instant that counts as time zero. Mark places that are wet, disturbed or covered by metal, since the survey may have seen nothing there.\n\n' +
+          'Check an interpretation against plans or a small test hole. Before anybody digs, ask the official service that knows where cables and pipes run.',
       },
     ],
     questions: [
@@ -400,36 +478,48 @@ export const applications = [
     title: "Civil air traffic surveillance: PSR, SSR, Mode S and ADS-B",
     summary:
       "Compare the echo from an aircraft with the messages it sends about itself. See how air traffic controllers use these different sources to build a single view.",
+    intuition: 'At a roll call, a teacher looks around the room and also listens for “here”. Looking works for silent pupils but gives no names. Listening gives names but fails when someone does not answer. Air traffic control does both.',
+    conceptFigures: {
+      'Primary surveillance radar (PSR)': 'atc-primary-echo',
+      'Secondary surveillance radar (SSR)': 'atc-question-and-reply',
+      'Mode S and its fixes': 'atc-overlapping-replies',
+      'ADS-B and multilateration': 'atc-own-report',
+      'Fusion and data exchange': 'atc-fused-track',
+    },
+    labPrompt: 'The aircraft turns at 10 s, and its messages stop at 12 s. At 24 s the track still flies straight on and is about 460 m away from the aircraft. Switch on Use primary radar. Its echoes are less exact, but they are newer, and the error falls to about 50 m. Read the label too: the identity is still the old one.',
     concepts: [
       {
         title: "Primary surveillance radar (PSR)",
         text:
-          "Primary surveillance radar detects an echo scattered by the aircraft itself. It can work even if the aircraft sends no message. In the point-reflector free-space model, received power falls as \\(\\frac{1}{R ^{4}}\\). Terminal radars (ASR) rotate every 4–5 s and cover about 60–100 NM. En-route radars rotate every 10–12 s and reach 200+ NM. MTI and Doppler processing reject ground clutter, and a separate weather channel can show precipitation." +
-          "\n\nA primary plot can be available without cooperation from the aircraft. It still has uncertain range and bearing, and may carry no identity. Keep evidence about existence, position, and identification distinct when diagnosing disagreements across systems.",
+          'Primary surveillance radar detects the echo from the aircraft itself. It works even when the aircraft sends nothing. The price is power: the echo of a small object falls as \\(1/R^4\\) with range \\(R\\).\n\n' +
+          'A radar near an airport turns once every 4 to 5 seconds and covers about 60 to 100 nautical miles (NM). One nautical mile is 1.85 km. Radars for long routes turn once in 10 to 12 seconds and reach 200 NM or more. Filters remove echoes from things that stand still, and a separate channel can show rain.\n\n' +
+          'An echo gives a range and a direction, both with some error. It does not say who it is.',
       },
       {
         title: "Secondary surveillance radar (SSR)",
         text:
-          "SSR interrogates on 1030 MHz and aircraft transponders reply on 1090 MHz. Mode A replies carry a 4-digit identity code and Mode C replies carry pressure altitude. Each link is one-way, so power falls only as \\(\\frac{1}{R ^{2}}\\) and modest transmitters reach long ranges. Range is c·(t − transponder delay)/2, using the standard 3 µs reply delay." +
-          "\n\nSecondary radar triggers a deliberate transponder reply. Account for the turnaround delay when interpreting the timing. Repeated replies from a device can add useful tracking evidence, but a failed or misconfigured transponder behaves differently from a weak reflected echo.",
+          'Secondary radar asks a question and waits for an answer. The ground station asks on 1030 MHz, and the transponder in the aircraft answers on 1090 MHz. In Mode A the answer is an identity code of four digits. In Mode C it is the height from the air pressure.\n\n' +
+          'Each signal travels only one way, so its power falls as \\(1/R^2\\). A modest transmitter is enough for a long range.\n\n' +
+          'The transponder takes a fixed 3 µs before it answers. The station subtracts this from the measured time, then halves the rest to get the range. If a transponder fails or is set wrongly, the answer is missing or false, although the aircraft is still there.',
       },
       {
         title: "Mode S and its fixes",
         text:
-          "When replies from nearby aircraft overlap (garbling), or when unwanted replies triggered by other interrogators arrive (FRUIT), legacy SSR degrades. Mode S gives each aircraft a unique 24-bit address and interrogates selectively, which reduces overlap and adds a data link." +
-          "\n\nAn address helps associate reports with an aircraft. It does not independently verify position or altitude. Check the source and integrity of each field separately, particularly when a cooperative message conflicts with a primary observation.",
+          'When aircraft fly close together, their answers can overlap and become unreadable. This is called garbling. A station can also receive answers that were meant for another station. These stray answers are called FRUIT, short for false replies unsynchronised with the interrogator.\n\n' +
+          'Mode S gives every aircraft its own address of 24 bits. The station can call one aircraft at a time, so fewer answers overlap. The link can also carry other data.\n\n' +
+          'An address tells you which aircraft a report belongs to. It does not prove that the reported position or height is right.',
       },
       {
         title: "ADS-B and multilateration",
         text:
-          "With ADS-B Out, aircraft broadcast their own GNSS-derived position, velocity and identity, mostly on 1090 MHz Extended Squitter. Ground or satellite receivers need no interrogator. Because ADS-B depends on the aircraft's navigation, ATC still validates it against independent sources. Multilateration locates the same transmissions from time differences of arrival at several receivers." +
-          "\n\nADS-B reports a position estimated onboard. Multilateration estimates position from arrival-time differences across ground stations. Their uncertainties have different sources. Before using their agreement as confirmation, account for shared components and ensure the estimates describe the same time.",
+          'With ADS-B (automatic dependent surveillance, broadcast), an aircraft finds its own position from navigation satellites. It then broadcasts that position, its velocity and its identity, usually on 1090 MHz. Receivers on the ground or in space only have to listen. If the navigation in the aircraft is wrong, the report is wrong too, so it is checked against other sources.\n\n' +
+          'Multilateration uses the same transmissions in another way. Several ground stations note when a signal arrives. The differences between those times give the position of the aircraft, without trusting what the message says.',
       },
       {
         title: "Fusion and data exchange",
         text:
-          "Surveillance data from many sensors is exchanged in standard formats (e.g. EUROCONTROL ASTERIX) and fused by multi-sensor trackers, which apply the gating and filtering ideas from Phase 07. Controllers see one track per aircraft with known update rate and accuracy." +
-          "\n\nAlign all reports to common coordinates and time before combining them. Record which sources contributed, whether any share errors, and how the tracker behaves on loss of a source. An apparently smooth track can coast while its actual uncertainty grows.",
+          'Many sensors send their reports in a shared format, such as ASTERIX in Europe. A tracker puts all of them on one map and one clock. Then it decides which reports belong to the same aircraft and combines them. This is called fusion. The controller sees one track for each aircraft.\n\n' +
+          'Two questions remain useful. Do the sources share an error, for example a common clock? And how old is the newest report? A track that looks smooth may be coasting on a prediction while its real uncertainty grows.',
       },
     ],
     questions: [
@@ -468,36 +558,49 @@ export const applications = [
     title: "Marine navigation radar and collision avoidance",
     summary:
       "Ship radars show coastlines, buoys and other vessels in fog and darkness. Using them well means understanding the radar horizon, sea and rain clutter, and relative-motion plotting.",
+    intuition: 'Stand on a beach and a ship on the horizon shows only its upper deck. Climb a cliff and you see its hull. The curve of the Earth hides low things first, and it does so for a ship’s radar as well.',
+    conceptFigures: {
+      'Two bands, two strengths': 'marine-two-bands',
+      'Radar horizon': 'marine-horizon',
+      'Clutter controls': 'marine-near-gain',
+      'Displays and plotting': 'marine-two-pictures',
+      Beacons: 'marine-beacons',
+    },
+    labPrompt: 'The antenna is 15 m above the sea and the other ship is 10 m high. At 25 km the curve of the sea already hides its lowest 4.8 m. Move the ship out until nothing is left, just beyond 29 km. Raise the antenna to 30 m and the ship appears again. Then make the target a boat of 1 m and find how early it is lost.',
     concepts: [
       {
         title: "Two bands, two strengths",
         text:
-          "X-band (~9.4 GHz) gives sharp bearing resolution from a compact antenna. S-band (~3 GHz) sees better through heavy rain and sea clutter. Larger ships often carry both. Horizontal beamwidth is roughly \\(\\theta \\approx \\frac{70 \\cdot \\lambda}{L}\\) degrees, so a 2.4 m X-band antenna gives about 0.9°." +
-          "\n\nX band often gives a narrower beam for the same antenna size. S band typically experiences less rain attenuation, other conditions being similar. Compare installed apertures, blind sectors, and environmental loss before assuming one band is better for a given observation.",
+          'Ship radars use two bands. X band is near 9.4 GHz, with a wavelength of about 3 cm. S band is near 3 GHz, with a wavelength of 10 cm. Large ships often carry both.\n\n' +
+          'For an antenna of length \\(L\\), the beam is about \\(\\theta \\approx 70\\,\\lambda/L\\) degrees wide. An X-band antenna of 2.4 m gives about 0.9°. The same length at S band gives about 2.9°. So X band separates directions better.\n\n' +
+          'S band has another strength. Rain weakens it much less, and the echoes of rain and waves are weaker too. In a downpour it can show a ship that X band loses.',
       },
       {
         title: "Radar horizon",
         text:
-          "Standard atmospheric refraction bends radio waves slightly downward. With the \\(\\frac{4}{3}\\)-Earth model, the radar horizon is \\(d \\approx 4.12 \\cdot (\\sqrt{h_{\\mathrm{antenna}}} + \\sqrt{h_{\\mathrm{target}}}) \\,\\mathrm{km}\\) with heights in metres. Low targets such as small boats or ice growlers can be invisible beyond a few miles. Ducting can extend the range unpredictably." +
-          "\n\nRaising an antenna can extend visibility along the surface, and a tall vessel's upper structure may be visible before its hull. Refraction, waves, and obstruction by the observing ship can reduce the usable sector relative to an ideal geometric horizon.",
+          'The air normally bends radio waves slightly downwards, so a radar sees a little farther than the eye. With heights in metres, the usual formula is \\(d \\approx 4.12 \\cdot (\\sqrt{h_{\\mathrm{antenna}}} + \\sqrt{h_{\\mathrm{target}}})\\) in kilometres.\n\n' +
+          'The first part is how far the antenna itself can see along the water. The second part is the extra distance at which something tall still rises above that edge. Low things, such as small boats or lumps of ice, disappear after a few miles.\n\n' +
+          'The formula is for normal air. Some layers of air carry the waves much farther, and others shorten the range. Large waves or parts of the own ship can also block the view.',
       },
       {
         title: "Clutter controls",
         text:
-          "Sea clutter is strongest close in, so a sensitivity-time control reduces gain at short range. Rain smears echoes, and a fast-time-constant (differentiating) filter keeps only leading edges. Overusing either control can erase real small targets, so set them with care." +
-          "\n\nSea and rain clutter controls reduce receiver or display response in selected conditions. A stronger setting can suppress a weak small boat as well as clutter. Evaluate it using repeatable reference echoes and distinguish clearer appearance from verified sensitivity.",
+          'Echoes from the waves are strongest close to the ship. A control called sensitivity time control (STC) therefore turns the receiver down for near echoes and back up for far ones.\n\n' +
+          'Rain makes a long smear. Another filter keeps only the front edge of each echo, so that a ship inside the rain stands out.\n\n' +
+          'Both controls can also remove a real small boat. A cleaner picture is not proof of a better one. Set them with care, and check them against an echo you know.',
       },
       {
         title: "Displays and plotting",
         text:
-          "The plan position indicator (PPI) shows range and bearing around own ship. Automatic radar plotting aids track targets and compute closest point of approach (CPA) and time to CPA from relative motion. Overlays on electronic charts (ECDIS) aid interpretation but must not replace a proper lookout." +
-          "\n\nRelative motion describes a target from the moving vessel. A nearby ship on the same course and speed can appear nearly stationary on a relative display. Check the presentation mode, reference heading and timestamp before comparing with an electronic chart.",
+          'The plan position indicator (PPI) is a map with the own ship in the middle. The radar can follow other ships and calculate how close they will come and when. The smallest distance is called the closest point of approach (CPA). A CPA near zero means the two ships are heading for a collision. The next lessons work this out.\n\n' +
+          'A relative display shows motion as seen from the own ship. A ship on the same course at the same speed stands still on it, although both are moving. Buoys, which are at rest, move across it.\n\n' +
+          'Check which kind of display is switched on before you compare it with a chart. Radar over an electronic chart helps, and it does not replace looking out of the window.',
       },
       {
         title: "Beacons",
         text:
-          "Racons on buoys and lighthouses reply with a coded mark when interrogated by ship radar. Search-and-rescue transponders (SARTs) show a line of dots pointing to a survival craft. Both are cooperative civil safety aids." +
-          "\n\nA beacon provides a deliberate recognizable response, while an ordinary buoy may only scatter the outgoing pulse. If a marked location disappears, check coverage, display settings and beacon status before inferring that the physical mark has moved.",
+          'Some buoys and lighthouses carry a racon, a beacon that answers a ship’s radar. The answer appears on the screen as a coded mark behind the buoy. A search and rescue transponder (SART) in a lifeboat answers with a line of 12 dots that leads to it.\n\n' +
+          'An ordinary buoy only reflects. If an expected mark is missing, check the range, the controls and the state of the beacon first. The buoy may well still be there.',
       },
     ],
     questions: [
@@ -513,7 +616,7 @@ export const applications = [
       {
         prompt: "A target's bearing stays constant while its range decreases. What does that indicate?",
         answer:
-          "A risk of collision: the target is on a collision course (CPA near zero). Take early, substantial avoiding action according to the collision regulations.",
+          "A risk of collision: the target is on a collision course (closest point of approach, CPA, near zero). Take early, substantial avoiding action according to the collision regulations.",
       },
     ],
     lab: "marine-navigation-radar",
@@ -532,36 +635,49 @@ export const applications = [
     title: "Automotive and industrial FMCW sensing",
     summary:
       "Follow the same swept radio signal in two settings. A car uses it to estimate distance and speed. A tank sensor uses it to measure the height of a liquid or solid surface.",
+    intuition: 'Two singers glide up the same scale, and one starts a moment later. At any instant they are a fixed step apart, and a longer delay makes a wider step. A swept radar compares its own rising tone with the late echo in the same way.',
+    conceptFigures: {
+      'Chirps and beat frequency': 'auto-two-ramps',
+      'Velocity from chirp to chirp': 'auto-phase-steps',
+      'Angle with MIMO': 'auto-virtual-channels',
+      'Level-probing radar': 'auto-tank',
+      'Mutual interference and coexistence': 'auto-damaged-samples',
+    },
     concepts: [
       {
         title: "Chirps and beat frequency",
         text:
-          "An FMCW radar sweeps its frequency linearly with slope S (Hz/s) and mixes the echo with the transmitted signal. A target at range R produces a beat frequency \\(f_{b} = \\frac{2 \\cdot R \\cdot S}{c}\\). An FFT over each chirp turns beat frequencies into a range profile, and range resolution is \\(\\frac{c}{2 B}\\) for swept bandwidth B." +
-          "\n\nTwo stationary objects give different beat frequencies if their delays are far enough apart. A moving object shifts that beat as well. Treat a single sweep as evidence about the combination until another sweep or the phase history separates those effects.",
+          'A chirp is a radio tone that rises steadily in frequency. A radar that sends one chirp after another is called frequency-modulated continuous-wave (FMCW) radar. Its frequency rises by \\(S\\) hertz every second.\n\n' +
+          'The echo is a delayed copy, so it is always a little lower than the tone being sent. The radar mixes the two and measures the difference, called the beat frequency. For range \\(R\\) it is \\(f_{b} = \\frac{2 \\cdot R \\cdot S}{c}\\). A farther object gives a higher beat.\n\n' +
+          'A Fourier transform (FFT) sorts the beats of all objects into a range profile. Two objects can be told apart if they are about \\(\\frac{c}{2 B}\\) apart, where \\(B\\) is the bandwidth of the sweep. Motion also shifts the beat slightly, so one chirp alone cannot separate distance from speed.',
       },
       {
         title: "Velocity from chirp to chirp",
         text:
-          "Across a train of chirps, a moving target's beat phase advances by \\(\\Delta \\phi = \\frac{4 \\pi \\cdot v \\cdot T_{c}}{\\lambda}\\) per chirp. A second FFT across chirps gives velocity, producing the range-Doppler map from Phase 09. At \\(77\\,\\mathrm{GHz} (\\lambda \\approx 3.9\\,\\mathrm{mm})\\) small motions produce large phase changes." +
-          "\n\nCompare complex phase across chirps at the same range cell. The repeat interval determines the speed span that does not alias. A time-division transmitter schedule changes the interval between chirps assigned to each channel, which can reduce that span.",
+          'Cars often use frequencies near 77 GHz, with a wavelength of 3.9 mm. Between two chirps a moving object changes the length of the path by a small part of this wavelength. The phase of the echo moves on by \\(\\Delta \\phi = \\frac{4 \\pi \\cdot v \\cdot T_{c}}{\\lambda}\\), where \\(T_{c}\\) is the time from one chirp to the next.\n\n' +
+          'A second Fourier transform, over many chirps, turns this steady turning of the phase into a speed. The result is a map with range on one side and speed on the other.\n\n' +
+          'If the phase moves by more than half a turn between chirps, the speed is misread. Shorter chirp intervals allow higher speeds.',
       },
       {
         title: "Angle with MIMO",
         text:
-          "Using \\(N_{\\mathrm{tx}}\\) transmitters and \\(N_{\\mathrm{rx}}\\) receivers with separable waveforms creates \\(N_{\\mathrm{tx}} \\times N_{\\mathrm{rx}}\\) virtual channels. A \\(3 \\times 4\\) chip gives 12 virtual elements, enough for useful azimuth resolution in a small package, subject to the calibration caveats in Vol. II 9.2." +
-          "\n\nEach separable transmit–receive pair supplies a virtual phase sample. Some pairs have duplicate positions. Motion during sequential transmissions can add phase that looks like angle. Plot the unique positions and test with stationary and moving objects before quoting angular performance.",
+          'To find a direction, the radar compares the phase at several antennas. More positions give a sharper answer. In a multiple-input multiple-output (MIMO) radar, every pair of a transmitter and a receiver acts like one antenna at its own position.\n\n' +
+          'With \\(N_{\\mathrm{tx}}\\) transmitters and \\(N_{\\mathrm{rx}}\\) receivers there are \\(N_{\\mathrm{tx}} \\times N_{\\mathrm{rx}}\\) pairs. A chip with \\(3 \\times 4\\) channels has 12 of them. The radar must be able to tell the transmitters apart, and pairs that share a position add nothing new.\n\n' +
+          'If the transmitters take turns, a moving car moves between the turns. That motion can look like a change of direction. A later lesson in this unit treats this error.',
       },
       {
         title: "Level-probing radar",
         text:
-          "In industry, an 80 GHz FMCW sensor at the top of a tank measures the distance to liquid or bulk solids, unaffected by dust, vapour or temperature. Its narrow beam avoids echoes from internal structures, and phase tracking refines range to millimetres." +
-          "\n\nA level probe measures distance down to a surface and subtracts from a known installation height. Tank fittings can produce fixed reflections and foam can change the surface signal. Compare several independent fill levels to verify the selected echo and the level mapping.",
+          'A sensor at the top of a tank uses the same chirps to measure the distance down to a liquid or to grain. The level is the height of the sensor minus this distance.\n\n' +
+          'Many of these sensors work near 80 GHz. Their beam is narrow enough to miss much of what is built into the tank. Dust and vapour disturb radar much less than they disturb light. From the phase, changes of less than a millimetre can be followed.\n\n' +
+          'Two things still mislead it. A ladder or a pipe in the beam gives a fixed echo, and foam can weaken the echo of the surface. Checking the sensor at several known levels shows whether it follows the right echo.',
       },
       {
         title: "Mutual interference and coexistence",
         text:
-          "As more cars carry radars, one sensor can receive another's chirps. This raises the noise floor or creates ghost targets. Industry practice includes detecting and excising corrupted samples, randomising chirp timing and parameters, and standardising band use. These are civil coexistence measures, discussed in the course's resilience lessons." +
-          "\n\nNearby radars can produce mismatched chirps that corrupt part of a frame. Inspect repeatability over several frames and independent sensors where available. Preserve quality flags so later processing can distinguish missing or corrupted data from an empty road.",
+          'When many cars carry radars, one can receive the chirps of another. If the two sweeps cross, a short burst spoils some samples. That raises the noise. In rare cases a similar chirp can appear as an object that is not there, called a ghost.\n\n' +
+          'A radar can find the spoiled samples and cut them out, and it can vary the timing of its chirps from one frame to the next. A ghost then rarely comes back in the same place.\n\n' +
+          'The data should keep a mark where samples were cut. Later steps can then tell a damaged measurement from an empty road.',
       },
     ],
     questions: [
@@ -578,8 +694,8 @@ export const applications = [
         answer: "\\(v = \\frac{\\lambda}{4 \\cdot T_{c}} = \\frac{3.9 \\times 10 ^{-3}}{4 \\times 50 \\times 10 ^{-6}} \\approx 19.5\\,\\mathrm{m/s}\\). Faster targets alias unless the chirp period is shortened or ambiguity is resolved.",
       },
     ],
-    lab: "fmcw",
-    labPrompt: 'Treat the reflector as a tank surface. Change its distance from a roof-mounted sensor and compare the beat frequency at a fixed slope.',
+    lab: 'automotive-industrial',
+    labPrompt: 'The sensor hangs 10 m above the floor of a tank that is filled to 5 m, and the beat frequency is 67 kHz. Lower the level to 4 m. The surface is now farther away, so the beat rises to 80 kHz, while the echo of the ladder stays where it is. Raise the level to 6 m and the two echoes merge. Then set it to 5.5 m and find the smallest bandwidth that still shows two peaks.',
     sources: [
       { label: "radartutorial.eu: FMCW radar", url: "https://www.radartutorial.eu/02.basics/en/rp08.en.html" },
       { label: "radartutorial.eu: Automotive radars", url: "https://www.radartutorial.eu/02.basics/en/rp40.en.html" },
@@ -595,30 +711,42 @@ export const applications = [
     title: "Spectrum sharing, wind turbines and RF exposure",
     summary:
       "Civil radars share spectrum and landscapes with other users. This lesson covers how sharing rules, wind-farm siting and exposure limits keep radar useful and safe.",
+    intuition: 'A lighthouse flash is dazzling, yet over a whole night it uses little energy, and each boat sees it only for a moment. To judge such a light you need to know the peak, the average and the distance. The same holds for the radio waves of a radar.',
+    conceptFigures: {
+      'Sharing the spectrum': 'share-leave-channel',
+      'Wind turbines': 'share-turbine-speeds',
+      'Peak vs average power': 'share-peak-average',
+      'Exposure limits': 'share-spreading',
+    },
+    labPrompt: 'The radar sends 1 MW, but only for 1 µs a thousand times a second. Its average power is 1 kW. Make the pulses 2 µs long and the average doubles while the peak stays the same. Go back to 1 µs and move from 100 m to 200 m: the power density falls to a quarter. Then switch on Antenna turns and see how much less arrives on average.',
     concepts: [
       {
         title: "Sharing the spectrum",
         text:
-          "Radar bands are allocated internationally and nationally. Some are shared with communications. For example, Wi-Fi devices in parts of the 5 GHz band must use dynamic frequency selection (DFS): they listen for radar pulses, such as those of C-band weather radars, and vacate the channel when they detect them. Interference typically appears as radial 'spokes' or a raised noise floor. A CFAR detector then raises its threshold and misses weak targets, which is the coexistence problem studied in Vol. II 10.3." +
-          "\n\nShared spectrum does not imply interference at every time or place. Compare occupied bandwidth, received level, timing, and the affected receiver response. Use the coordination requirements applicable to both services when deciding what coexistence tests to run.",
+          'International and national rules decide who may use which frequencies. Some bands are shared. In parts of the band near 5 GHz, Wi-Fi equipment must listen for radar pulses, for example from weather radars. If it hears them, it has to leave the channel. This is called dynamic frequency selection (DFS).\n\n' +
+          'Interference on a radar map often appears as a bright spoke in one direction, or as raised noise. A detector then raises its threshold and misses weak objects.\n\n' +
+          'Sharing a band does not always cause harm. What matters is how strong the other signal is at the radar, on which frequencies and at what times.',
       },
       {
         title: "Wind turbines",
         text:
-          "Turbine towers are large static reflectors, and spinning blades produce strong, time-varying Doppler that clutter filters do not remove. Turbines can also shadow the area behind them. Mitigation is mostly planning: siting studies, line-of-sight analysis, clutter maps, adapted processing, and coordination between developers and radar operators." +
-          "\n\nTurbines can produce strong returns, blade micro-Doppler, and some blockage. Compare representative terrain and weather with independent observations. A reduction in radar data quality has to be established under those conditions rather than inferred from distance alone.",
+          'The tower of a wind turbine is a large reflector that stands still. The blades move fast, tens of metres per second at the tips. Filters that remove still objects let the blades pass, because their echoes have a Doppler shift like those of aircraft.\n\n' +
+          'A turbine can also cast a shadow, so that the radar sees less behind it.\n\n' +
+          'Most of the cure is planning. Developers and radar operators study the line of sight before anything is built. Special maps and processing can reduce the rest. Whether a wind farm harms a given radar has to be measured or modelled, since distance alone does not decide it.',
       },
       {
         title: "Peak vs average power",
         text:
-          "Pulsed radars have high peak power but low duty cycle: \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot \\tau \\cdot \\mathrm{PRF}\\), where \\(\\tau\\) is pulse width and PRF is pulse repetition frequency. Rotating antennas further reduce the time-averaged exposure at any fixed point." +
-          "\n\nA 100 W peak waveform at 5% duty factor gives 5 W average RF power. Components and exposure assessments may respond to peak or average over different intervals. Document which is being evaluated, with the antenna conditions and applicable averaging interval.",
+          'A pulsed radar is silent most of the time. The part of the time in which it sends is called the duty cycle. The average power is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot \\tau \\cdot \\mathrm{PRF}\\), where \\(\\tau\\) is the length of a pulse and PRF is the number of pulses per second.\n\n' +
+          'For example, a peak of 100 W with a duty cycle of 5% gives an average of 5 W. If the antenna turns, a fixed place receives even less on average, because the beam passes only briefly.\n\n' +
+          'Both numbers matter. Some parts of the equipment suffer from the peak and others from the average. Always write down which one is meant, and over what time it was averaged.',
       },
       {
         title: "Exposure limits",
         text:
-          "In the far field, power density is \\(S = \\frac{P \\cdot G}{4 \\pi \\cdot r ^{2}}\\). National regulations based on international guidelines (e.g. ICNIRP, FCC) set limits that depend on frequency. Antenna sites are assessed and controlled zones marked, and maintenance follows lock-out procedures on transmitters. Follow the site's RF safety officer, not a hand calculation." +
-          "\n\nAssess exposure at accessible positions using the applicable standard and real antenna installation. Close-in fields can vary strongly over short distances. A far-field approximation can serve as an initial model only where it applies.",
+          'Far from the antenna, the power that passes through each square metre is \\(S = \\frac{P \\cdot G}{4 \\pi \\cdot r ^{2}}\\). Here \\(P\\) is the power, \\(G\\) says how strongly the antenna concentrates it, and \\(r\\) is the distance. At twice the distance it is a quarter.\n\n' +
+          'National limits, often based on the guidelines of the international commission ICNIRP, depend on the frequency. Sites are assessed, areas are marked, and the transmitter is locked off before anyone works on the antenna.\n\n' +
+          'The formula fails close to the antenna, where the field varies over short distances. It is good for understanding and for a first estimate. On a real site, follow the person responsible for radio safety and not a hand calculation.',
       },
     ],
     questions: [

@@ -44,7 +44,7 @@ export const reading = content => ({
 
 export function lesson({ example, ...content }) {
   return {
-    markdown: true, minutes: content.lab ? 20 : 15, illustration: false,
+    markdown: true, minutes: content.lab ? 20 : 15, illustration: true,
     examples: [example], ...content,
   };
 }
