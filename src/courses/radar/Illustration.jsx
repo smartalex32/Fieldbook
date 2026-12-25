@@ -9,12 +9,15 @@ import evidenceCaptions from './content/diagrams/validation-and-evidence.js';
 import evidence from './figures/validation-and-evidence.jsx';
 import capstoneCaptions from './content/diagrams/radar-capstone.js';
 import capstone from './figures/radar-capstone.jsx';
+import weatherCaptions from './content/diagrams/weather-and-environment.js';
+import weather from './figures/weather-and-environment.jsx';
 
 const diagrams = {
   ...arraysCaptions,
   ...systemsCaptions,
   ...evidenceCaptions,
   ...capstoneCaptions,
+  ...weatherCaptions,
 };
 
 const drawings = {
@@ -22,6 +25,7 @@ const drawings = {
   ...systems,
   ...evidence,
   ...capstone,
+  ...weather,
 };
 
 export default function Illustration({ lesson, figure = lesson.id }) {

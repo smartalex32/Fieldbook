@@ -28,4 +28,12 @@ export const applicationLabs = {
     'capstone-echo-chain': ['One launch, one known answer', 'EchoChainLab'],
     'capstone-acceptance-review': ['Accept or hold', 'ReviewLab'],
   }),
+  ...group(() => import('./WeatherLabs.jsx'), {
+    'civil-radar-landscape': ['One aircraft or a whole shower', 'FillLab'],
+    weather: ['A storm in two views', 'StormLab'],
+    'wind-profilers-scatterometers': ['Wind from a tilted beam', 'ProfilerLab'],
+    'weather-radar-hydrology': ['From the beam down to the ground', 'RainLab'],
+    'hf-ocean-current-radar': ['Two views of one current', 'CurrentLab'],
+    'atmospheric-research-radars': ['Temperature from the speed of sound', 'SoundLab'],
+  }),
 };

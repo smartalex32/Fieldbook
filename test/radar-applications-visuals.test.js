@@ -8,12 +8,13 @@ import {
 } from '../src/courses/radar/labs/applications/array-models.js';
 import { cfarScene, designOutcome, percentile, predictionRadius, reportedRange, sharedScan, turnError, updateTimes } from '../src/courses/radar/labs/applications/system-models.js';
 import { alertEvidence, claimReadings, mapPeak, modelAgainstBench, pooled, reviewChecks, wilson } from '../src/courses/radar/labs/applications/evidence-models.js';
+import { clearRangeKm, currentErrors, echoFade, nyquist, rainAloft, rainFrom, soundSpeed, soundTemperature, tiltedReading, windFromTilted, wrapSpeed } from '../src/courses/radar/labs/applications/weather-models.js';
 
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const root = new URL('../src/courses/radar/', import.meta.url);
 const captionFolder = new URL('content/diagrams/', root);
 const units = curriculum.flatMap(group => group.units);
-const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone'];
+const mine = ['arrays-and-imaging', 'systems-engineering', 'validation-and-evidence', 'radar-capstone', 'weather-and-environment'];
 
 for (const id of mine) {
   test(`${id} places every captioned drawing once beside an existing concept`, async () => {
@@ -169,4 +170,15 @@ test('Claims, scene mixes and the capstone reproduce the numbers in the lessons'
   assert.deepEqual(failed({ coverage: 92 }), [['Coverage', 'fail']]);
   assert.deepEqual(failed({ trials: 100 }), [['Detection', 'open']]);
   assert.ok(wilson(0.93, 100)[1] > 0.9);
+});
+
+test('the weather and ocean models give the numbers named in the lessons', () => {
+  const near = (value, wanted, by) => assert.ok(Math.abs(value - wanted) <= by, `${value} is not ${wanted}`);
+  near(echoFade(40, 10).aircraft, -12, 0.1); near(echoFade(40, 10).rain, -6, 0.1);
+  near(echoFade(150, 1).rain - echoFade(75, 1).rain, -12, 0.1);
+  near(nyquist(1000), 26.8, 0.1); near(clearRangeKm(1000), 150, 0.1); near(wrapSpeed(40, 26.75), -13.5, 0.01);
+  near(tiltedReading(7, 0.2), 2, 0.05); near(windFromTilted(tiltedReading(7, 0.2), 0), 7.7, 0.1);
+  near(rainFrom(rainAloft(10, 60).z), 10, 0.01); near(rainFrom(rainAloft(10, 160).z) / 10, 3.2, 0.1); near(rainFrom(rainAloft(10, 200).z) / 10, 0.32, 0.01);
+  near(currentErrors(35, 5).across, 11.8, 0.1); near(currentErrors(90, 5).along, 5, 0.001);
+  near(soundTemperature(soundSpeed(10) + 1), 11.6, 0.1);
 });

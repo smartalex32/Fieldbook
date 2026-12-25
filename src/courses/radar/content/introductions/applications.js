@@ -3,15 +3,24 @@ export const applicationIntroductions = [
     id: 'what-is-inside-a-weather-echo',
     title: 'What is inside a weather echo?',
     summary: 'An observation can represent a collection of moving drops or waves spread over a region.',
+    intuition: 'Look at a swarm of bees from far away and you see one dark cloud, not each bee. You can say how dense the cloud is and which way it drifts. A weather radar sees rain in the same way, as one combined echo from a great many drops.',
+    conceptFigures: {
+      'A patch of air has depth': 'weather-echo-volume',
+      'Brightness and motion describe different properties': 'weather-bright-or-fast',
+      'What is moving at the sea surface?': 'weather-waves-on-current',
+    },
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['where-an-antenna-looks', 'from-echo-to-display'],
     concepts: [
-      { title: 'A patch of air has depth', text: 'A weather radar sends a pulse into a beam of finite width. Echoes received during one short listening interval come from a range of distances. Together, the beam width and that interval pick out a volume of air. Many drops or pieces of ice can lie inside it. One coloured patch on a map represents their combined return.' },
-      { title: 'Brightness and motion describe different properties', text: 'Reflectivity expresses how strongly the material in that volume scatters energy back. A motion measurement uses changes from one pulse to the next. It describes motion toward or away from the radar, along the viewing direction. Rain falling through moving air can contribute to both measurements, but a bright return alone says little about which way the air is moving.' },
-      { title: 'What is moving at the sea surface?', text: 'Over the ocean, a radio wave can scatter from a pattern of surface waves. The water current carries that pattern along as the waves also travel through the water. Extracting the current along the viewing direction depends on accounting for both motions. The echo carries information about the part of the environment that scattered it.' },
+      { title: 'A patch of air has depth', text: 'A weather radar sends a short pulse into a beam that has some width. The echoes that arrive during one short listening interval come from a small span of distances. The width of the beam and that span together pick out a volume of air.\n\n' +
+                                             'Many drops or pieces of ice can lie inside it. One coloured patch on the map stands for all of them together.' },
+      { title: 'Brightness and motion describe different properties', text: 'Reflectivity says how strongly the contents of that volume scatter energy back. It sets the colour on a rain map.\n\n' +
+                                                                        'Motion is measured separately, from changes between one pulse and the next. It covers only the part of the motion towards or away from the radar.\n\n' +
+                                                                        'Falling rain in moving air affects both measurements. But a bright echo by itself says little about which way the air is moving.' },
+      { title: 'What is moving at the sea surface?', text: 'Over the ocean, a radio wave can scatter from a regular pattern of surface waves. Two motions are mixed in that echo. The waves travel through the water, and the current carries the water along.\n\n' +
+                                                       'To find the current along the viewing direction, the known speed of the waves has to be taken away. The echo describes whatever scattered it, and that is the pattern of waves.' },
     ],
     sources: [
       { label: 'World Meteorological Organization · Guide to Instruments and Methods of Observation, chapter 9, Radar Measurements', url: 'https://www.weather.gov/media/epz/mesonet/CWOP-WMO8.pdf#page=531' },

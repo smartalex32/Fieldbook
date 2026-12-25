@@ -10,36 +10,48 @@ export const applications = [
     title: "Where radar works for everyone: a civilian map",
     summary:
       "Weather forecasting, air traffic, ships, cars, satellites and buried utilities all use one idea: send a known wave, time and compare its echo, and turn the result into a measurement with stated uncertainty.",
+    intuition: 'A doctor’s stethoscope, a mechanic’s ear at an engine and a knock on a wall all use sound, yet each listens for something different. Radar is like that. One idea serves many trades, and each trade cares about a different part of the echo.',
+    conceptFigures: {
+      'One principle, many measurements': 'landscape-what-each-measures',
+      'Point targets vs distributed targets': 'landscape-point-and-volume',
+      'Choosing a frequency': 'landscape-frequency-scale',
+      'Radar, lidar and sonar': 'landscape-three-sensors',
+      'Measurement discipline': 'landscape-measured-or-inferred',
+    },
+    labPrompt: 'Start at 20 km and move out to 40 km. The echo of the aircraft falls by 12 dB, but the echo of the rain falls by only 6 dB. Look at the beam to see why: at twice the distance it holds four times as much rain. Then make the shower only 1 km wide and go to 150 km. The beam is now wider than the rain, and its echo fades as quickly as the aircraft’s.',
     concepts: [
       {
         title: "One principle, many measurements",
         text:
-          "Every radar measures some combination of delay (range), Doppler shift (radial velocity), echo strength (reflectivity or cross section), direction (antenna pointing or array phase) and polarization. Applications differ mainly in which of these they care about and in what the 'target' is: a raindrop population, an aircraft, a sea surface, a buried pipe." +
-          "\n\nBegin with the observable a user needs. Navigation estimates the motion of discrete reflectors, while a weather product estimates properties of a distributed population. Delay and phase remain familiar measurements, but the physical model translating them into a useful product changes.",
+          'Every radar works from the same few properties of an echo: its delay, its Doppler shift, its strength, the direction it came from and its polarization. The uses differ in which of these matter, and in what sends the echo back. It may be a cloud of raindrops, an aircraft, the surface of the sea or a buried pipe.\n\n' +
+          'Start from what the user needs to know. Then ask which property carries that knowledge, and what has to be assumed to get from one to the other.',
       },
       {
         title: "Point targets vs distributed targets",
         text:
-          "An aircraft or a car is a point-like target: its echo power falls as \\(\\frac{1}{R ^{4}}\\). Rain, the ocean surface or the ground fill the resolution cell. As range grows the cell grows too, so for a beam-filling volume target such as rain, echo power falls only as about \\(\\frac{1}{R ^{2}}\\). Choosing the right model is the first step in any application." +
-          "\n\nA buoy that fits inside one resolution cell can be modeled as a point. Rain occupies a larger volume as the beam widens with distance. Use the appropriate spreading model. A surface return from the ocean has its own illuminated-area geometry and does not automatically obey the volume law.",
+          'An aircraft is small compared with the patch that the radar examines. It behaves like a point, and its echo power falls as \\(1/R^4\\) with range \\(R\\).\n\n' +
+          'Rain is different. It fills the whole beam, and the beam widens with distance. At twice the range, the patch is four times as large in area and contains four times as many drops. That gain cancels part of the loss, so the echo falls only as about \\(1/R^2\\).\n\n' +
+          'The surface of the sea follows yet another rule, because the beam lights up an area and not a volume. Choosing the right rule is the first step in any use of radar.',
       },
       {
         title: "Choosing a frequency",
         text:
-          "Lower frequencies (HF to L-band) travel farther through rain, vegetation and soil but need large antennas for fine angular resolution. Higher frequencies (X-band to 80 GHz) give compact antennas and wide bandwidths for fine range resolution, but suffer more atmospheric and rain attenuation. Every civil system sits somewhere on this trade." +
-          "\n\nCarrier frequency determines wavelength and therefore influences beamwidth for a fixed aperture. Available waveform bandwidth governs range resolution. Look at both along with absorption and the actual civil allocation. A higher carrier alone does not guarantee finer range resolution.",
+          'Low frequencies travel farther through rain, plants and soil. But a beam as narrow needs a much larger antenna. High frequencies allow small antennas, and wide bandwidths are easier to find there. They also lose more strength in rain and in the air itself.\n\n' +
+          'Two facts are often confused. The wavelength and the size of the antenna set the width of the beam. The bandwidth sets the detail in range. A higher frequency does not improve range detail by itself.\n\n' +
+          'What is allowed matters too. Each service has its own bands.',
       },
       {
         title: "Radar, lidar and sonar",
         text:
-          "Lidar uses optical wavelengths. It gives very fine resolution but is blocked by cloud and fog. Sonar uses sound in water, where radio waves are absorbed within metres. Radar's niche is all-weather, day-and-night sensing at ranges from centimetres to thousands of kilometres." +
-          "\n\nCompare the available signal paths for the measurement. Cameras and lidar can provide detailed views under clear conditions. Radar can see through some optical obscurants but still suffers from blockage and attenuation. Sonar fits underwater surveys where electromagnetic waves attenuate rapidly.",
+          'Lidar works like radar but uses laser light. Its detail is very fine, and cloud or fog can block it. Sonar uses sound. It serves under water, where radio waves used by most radars fade within centimetres to metres.\n\n' +
+          'Radar works by day and night, through cloud and through most rain. It measures over distances from centimetres to thousands of kilometres. It has limits as well. Hills block it, and heavy rain weakens it at the higher frequencies.\n\n' +
+          'The question is always which kind of wave can make the journey.',
       },
       {
         title: "Measurement discipline",
         text:
-          "Civil radars feed forecasts, safety decisions and scientific records. Their value depends on calibration, documented assumptions and honest uncertainty, the same habits the course's notebook and gate policy teach." +
-          "\n\nList which quantities were directly observed and which were inferred. Echo strength and an estimated rain rate differ in how much interpretation they require. Keep both provenance and independent validation when the inferred product is used to make decisions.",
+          'Forecasts, safety decisions and scientific records all rest on radar data. Their value depends on calibration, on written assumptions and on an honest statement of uncertainty.\n\n' +
+          'Keep two lists: what was measured and what was worked out from it. The strength of an echo is measured. The rainfall it stands for is inferred, using an assumption about the sizes of the drops. When a decision depends on the second list, look for an independent check, such as a rain gauge.',
       },
     ],
     questions: [
@@ -73,36 +85,50 @@ export const applications = [
     title: "Weather radar: reflectivity, velocity and dual polarization",
     summary:
       "Read what weather echoes tell you about rainfall, the motion of drops and the kinds of particles in the air. Check the part of the sky from which the reading came.",
+    intuition: 'Stand on a railway bridge in the wind and turn around slowly. The wind blows into your face, then past your ears, then onto your back. A radar turning in a steady wind feels the same change, and from it can work out where the wind comes from.',
+    conceptFigures: {
+      'Reflectivity factor Z and dBZ': 'weather-drop-size',
+      'Radial velocity and the Nyquist limit': 'weather-speed-or-distance',
+      'Dual polarization': 'weather-drop-shapes',
+      'Beam height and scan strategy': 'weather-beam-height',
+      'Weather-specific clutter': 'weather-false-rain',
+    },
+    labPrompt: 'The wind blows from the west at 20 m/s. Follow the curve around the compass: closing in the west, zero in the north and south, going away in the east. Raise the wind to 40 m/s. Part of the curve now jumps to the wrong sign, because the radar can only show up to 26.8 m/s. Raise the pulse rate until the jump disappears, and read what happens to the greatest range.',
     concepts: [
       {
         title: "Reflectivity factor Z and dBZ",
         text:
-          "Raindrops are small compared with S- or C-band wavelengths, so they scatter in the Rayleigh regime. Each drop's backscatter scales as \\(D ^{6}\\). The reflectivity factor \\(Z = \\sum_i D_i^6\\) per unit volume \\((\\,\\mathrm{mm^6/m^3})\\) summarises the drop population and is reported as \\(\\,\\mathrm{dBZ} = 10 \\cdot \\log _{10} (Z)\\). Drizzle may read 15–20 dBZ, moderate rain around 40 dBZ, and hail cores above 55 dBZ. Rain rate comes from an empirical Z–R relation such as \\(Z = 200 \\cdot R ^{1.6}\\), so it inherits the uncertainty of the assumed drop-size distribution." +
-          "\n\nA few large particles can create the same reflectivity as a larger population of smaller drops with a different water flux. Convert dBZ to linear reflectivity before applying a physical relation or taking a linear-power mean. The resulting rain rate still depends on the model.",
+          'Raindrops are small compared with the wavelength of most weather radars. A small drop of diameter \\(D\\) then scatters in proportion to \\(D^6\\). So one drop of 2 mm sends back as much as 64 drops of 1 mm, although the 64 small ones hold eight times as much water.\n\n' +
+          'The reflectivity factor \\(Z\\) adds up \\(D^6\\) for all drops in a cubic metre of air, in \\(\\mathrm{mm^6/m^3}\\). Because it covers a huge span, it is given in decibels: \\(\\mathrm{dBZ} = 10\\log_{10}(Z)\\). Drizzle may read 15 to 20 dBZ, moderate rain about 40, and hail more than 55.\n\n' +
+          'A rule such as \\(Z = 200R^{1.6}\\) turns this into a rain rate \\(R\\) in millimetres per hour. The rule assumes a typical mixture of drop sizes. If the mixture is different, the rain rate is wrong even when the reflectivity is right. Take averages of \\(Z\\) itself, not of the decibels.',
       },
       {
         title: "Radial velocity and the Nyquist limit",
         text:
-          "Pulse-pair processing compares the phase of successive echoes from the same range gate. This gives the mean radial velocity of the scatterers toward or away from the radar. The unambiguous velocity is \\(v_{\\mathrm{max}} = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\) and the unambiguous range is \\(\\frac{c}{2 \\cdot \\mathrm{PRF}}\\), so raising the PRF to widen one shrinks the other (the 'Doppler dilemma'). Velocities beyond \\(\\pm v_{\\mathrm{max}}\\) fold over and must be 'dealiased'." +
-          "\n\nA beam samples one velocity projection, and rain or hail can fall relative to the air. An apparent abrupt sign change near the Nyquist limit may be a wrapped value. Compare nearby gates and scans before treating it as a physical reversal.",
+          'The radar compares the phase of echoes from the same patch, pulse after pulse. The change gives the average speed of the drops towards or away from it.\n\n' +
+          'There is a largest speed that can be told apart, \\(v_{\\max} = \\lambda\\,\\mathrm{PRF}/4\\), called the Nyquist velocity. Here \\(\\lambda\\) is the wavelength and PRF is the pulse repetition frequency. A faster wind wraps around and appears with the wrong sign. The greatest clear range is \\(c/(2\\,\\mathrm{PRF})\\). More pulses each second raise the first limit and lower the second. This is known as the Doppler dilemma.\n\n' +
+          'So a sudden change of sign on the map can be a real change of wind or a wrapped value. Undoing the wrap is called dealiasing. Compare neighbouring patches before you decide.',
       },
       {
         title: "Dual polarization",
         text:
-          "Transmitting and receiving both horizontal and vertical polarization adds shape information. Large raindrops flatten as they fall, so \\(Z_{H} > Z_{V}\\) and the differential reflectivity \\(Z_{\\mathrm{DR}} = 10 \\cdot \\log _{10} (\\frac{Z_{H}}{Z_{V}})\\) is positive. Tumbling hail looks round on average (\\(Z_{\\mathrm{DR}}\\) near 0). The correlation coefficient \\(\\rho_{\\mathrm{HV}}\\) is near 1 for uniform rain and drops for mixtures and non-weather echoes such as birds, insects or airborne debris." +
-          "\n\nDifferential reflectivity compares returned horizontal and vertical power. Correlation describes the similarity of the signals. Differential phase measures their phase difference along the signal path. Use these observations together because mixtures, low signal strength and clutter can distort individual estimates.",
+          'Many weather radars send waves that vibrate horizontally and waves that vibrate vertically. This is dual polarization, and it adds information about shape.\n\n' +
+          'Large raindrops flatten as they fall, so they return more of the horizontal wave. The ratio of the two, in decibels, is the differential reflectivity \\(Z_{\\mathrm{DR}} = 10\\log_{10}(Z_H/Z_V)\\), and it is above zero for heavy rain. Hail tumbles, so on average it looks round and gives a value near zero.\n\n' +
+          'The correlation coefficient \\(\\rho_{\\mathrm{HV}}\\) says how alike the two echoes are. It is close to 1 in plain rain and lower for mixtures, birds, insects or debris in the air. A third quantity, the differential phase, compares how much each wave was slowed on its way. Use them together, because each can be misled on its own.',
       },
       {
         title: "Beam height and scan strategy",
         text:
-          "Radar beams curve less than the Earth. With the standard \\(\\frac{4}{3}\\)-Earth model, beam height is \\(h \\approx R \\cdot \\sin \\theta + \\frac{R ^{2}}{2 \\cdot k _{e} \\cdot a}\\), with \\(k _{e} = \\frac{4}{3}\\) and \\(a = 6371\\,\\mathrm{km}\\). At 0.5° elevation and 200 km range the beam centre is about 4 km up, so a distant radar can overshoot shallow snow or drizzle. Operational radars repeat a volume coverage pattern of several elevation tilts every few minutes." +
-          "\n\nA low beam crosses a higher altitude far from the site, while higher tilts sample still higher volumes. Each tilt also has a different timestamp. Match the product's height and age to the question, such as near-surface rainfall versus the depth of a storm.",
+          'The Earth curves away beneath a radar beam. The air bends the beam down a little, but not enough to follow. Its height above ground at range \\(R\\) is about \\(h \\approx R\\sin\\theta + R^2/(2k_e a)\\). Here \\(\\theta\\) is the upward tilt, \\(a = 6371\\) km is the radius of the Earth and \\(k_e = 4/3\\) allows for the usual bending.\n\n' +
+          'With a tilt of 0.5°, the middle of the beam is about 4 km up at 200 km. It can pass right over snow or drizzle from a low cloud.\n\n' +
+          'A radar therefore repeats a fixed set of tilts every few minutes, called a volume coverage pattern. Each tilt has its own height and its own time. Check both before you use an echo to say what is reaching the ground.',
       },
       {
         title: "Weather-specific clutter",
         text:
-          "Ground clutter, anomalous propagation under temperature inversions, partial beam blockage by terrain, the melting-layer 'bright band', and wind-farm echoes all contaminate products. Quality control combines clutter filtering, polarimetric screening and comparison with rain gauges." +
-          "\n\nA zero-speed filter can remove real precipitation moving mostly across the viewing direction. Inspect archived reflectivity, velocity and quality data together so a change in processing can be distinguished from a change in the weather.",
+          'Not every colour on a rain map is rain. Hills and buildings reflect, wind turbines turn, and birds and insects fly. When warm air lies above cold air, the beam may bend down to the ground and return a strong echo from it. Melting snow, which reflects like very large drops, makes a bright band at one height.\n\n' +
+          'Filters remove echoes that do not move. They can also remove real rain that is crossing the beam at right angles, because its motion towards the radar is zero.\n\n' +
+          'Quality control combines the motion, the two polarizations and rain gauges. Keep the original data, so that a change of filter is never mistaken for a change in the weather.',
       },
     ],
     questions: [
@@ -151,30 +177,42 @@ export const applications = [
     title: "Clear-air and ocean-wind remote sensing",
     summary:
       "Wind profilers hear echoes from turbulence in clear air, and scatterometers read wind from the roughness of the sea. Both rely on Bragg scattering, the resonance between the radar wavelength and a periodic structure in the medium.",
+    intuition: 'On a hot day the air above a road shimmers. Nothing is there but air, yet light passes through it unevenly. Radio waves feel such small differences too. With the right wavelength, even clear air sends back a faint echo.',
+    conceptFigures: {
+      'Bragg scattering': 'clear-air-half-wave',
+      'Building a wind profile': 'clear-air-three-beams',
+      'RASS: temperature from sound': 'clear-air-sound-ladder',
+      Scatterometers: ['clear-air-rough-sea', 'clear-air-wind-direction'],
+    },
+    labPrompt: 'The tilted beam measures 2.0 m/s and the wind blows at 7.0 m/s. Switch off Use the vertical beam and the estimate rises to 7.7 m/s, because a little rising air was counted as wind. Raise the vertical motion to 1 m/s, as in a shower, and compare both estimates again.',
     concepts: [
       {
         title: "Bragg scattering",
         text:
-          "When a medium contains structure with spacing equal to half the radar wavelength along the line of sight, the echoes from successive crests add in phase. A 915 MHz profiler \\((\\lambda \\approx 33\\,\\mathrm{cm})\\) is therefore most sensitive to turbulent refractive-index eddies about 16 cm across. These come from small fluctuations in humidity and temperature, so no rain is needed." +
-          "\n\nSmall variations in atmospheric refractive index can reflect radio waves even when there are few raindrops. Structures near half the radar wavelength can contribute coherently. Echo strength therefore depends on turbulence and need not correlate with precipitation intensity.",
+          'Imagine many faint reflecting layers, one behind the other. If they are half a wavelength apart, the wave from the second travels one whole wavelength farther than the wave from the first, and the two add. All the layers with this spacing help each other. This is Bragg scattering.\n\n' +
+          'Clear air contains swirls with slightly different temperature and humidity, and these reflect a little. A radar at 915 MHz has a wavelength \\(\\lambda\\) of about 33 cm, so it hears swirls of about 16 cm best. It needs no rain.\n\n' +
+          'A strong echo from such a radar therefore points to turbulence in the air. It does not mean that rain is falling.',
       },
       {
         title: "Building a wind profile",
         text:
-          "A profiler points one beam vertically and two or more beams tilted about 15° off zenith in different directions. Each beam measures a radial velocity \\(v_{r} = u \\cdot \\sin \\theta + w \\cdot \\cos \\theta\\) for its azimuth, where u is the horizontal wind component along that azimuth and w is vertical motion. Combining beams and range gates gives horizontal wind versus height every few minutes." +
-          "\n\nTilted looks in several directions measure independent velocity projections. Combining them assumes they represent approximately the same wind field. Check matching altitude, time, and distance between the illuminated volumes, particularly near a strong front.",
+          'A wind profiler points one beam straight up and others about 15° to the side. Each beam feels only the motion along its own direction.\n\n' +
+          'A tilted beam mixes two motions. Its reading is \\(v_r = u\\sin\\theta + w\\cos\\theta\\). Here \\(u\\) is the horizontal wind in that direction, \\(w\\) is the vertical motion and \\(\\theta\\) is the tilt from vertical. Positive means away from the radar. The upright beam measures \\(w\\) by itself, so \\(w\\) can be taken out and \\(u\\) remains.\n\n' +
+          'The beams look at different patches of air. The method assumes that the wind is the same in all of them. That is reasonable on a quiet day and doubtful near a front or a thunderstorm.',
       },
       {
         title: "RASS: temperature from sound",
         text:
-          "A Radio Acoustic Sounding System adds a loudspeaker. The radar tracks the speed of the sound pulse it sees through Bragg matching, and because sound speed depends on temperature, this gives a virtual-temperature profile." +
-          "\n\nAn acoustic wave makes a moving refractive disturbance. The radar measures its speed relative to the ground, which can include air motion along the observation direction. Correct for the relevant wind component to infer the acoustic speed used in the virtual-temperature estimate.",
+          'Sound travels faster in warm air. A radio acoustic sounding system (RASS) uses this. A loudspeaker sends a tone upwards, and the crests of the sound wave slightly change the way the air bends radio waves. If the crests are half a radar wavelength apart, they act as Bragg layers, and the radar can follow them.\n\n' +
+          'The Doppler shift gives the speed of the sound at each height, and the speed gives a temperature. Strictly, it is the virtual temperature, which also allows for water vapour.\n\n' +
+          'If the air itself is rising, it carries the sound along. That part has to be measured and taken away first.',
       },
       {
         title: "Scatterometers",
         text:
-          "A spaceborne scatterometer measures the normalised radar cross section \\(\\sigma ^{0}\\) of the ocean. Wind raises centimetre-scale ripples, at the Bragg scale for C- or Ku-band, so \\(\\sigma ^{0}\\) grows with wind speed and depends on wind direction relative to the look. Viewing each patch from several azimuths and inverting an empirical 'geophysical model function' gives vector winds over the global ocean." +
-          "\n\nA scatterometer infers wind indirectly through short surface waves. The backscatter changes with look angle and wind direction as well as wind speed. Multiple looks help resolve direction, but heavy rain, coastal contamination and ambiguous solutions can still limit the estimate.",
+          'A calm sea reflects a slanting radar beam away, like a mirror. Wind raises ripples a few centimetres long, and these send some of the wave back by Bragg scattering. More wind makes more ripples. A scatterometer on a satellite measures this strength as \\(\\sigma^0\\), the radar cross section for each square metre of surface.\n\n' +
+          'The echo also depends on where the wind blows relative to the view. One look could mean a strong wind from one side or a weaker one head-on. The instrument therefore looks at each patch from several directions and searches for the wind that fits them all.\n\n' +
+          'The relation between echo and wind comes from comparisons with buoys and weather models. Rain, coasts and more than one fitting answer can still spoil it.',
       },
     ],
     questions: [
