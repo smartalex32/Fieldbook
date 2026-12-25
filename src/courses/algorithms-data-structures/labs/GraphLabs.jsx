@@ -90,7 +90,7 @@ export function FlowLab() {
           return <Link key={a + b} from={place(back ? b : a)} to={place(back ? a : b)} r={16} tone={color} width={flow[k] || back || cut ? 3.2 : 1.8} dash={back ? '6 4' : undefined} label={`${flow[k]}/${cap}`} off={back ? -17 : 17} at={0.5} />;
         })}
         {Object.keys(relaySpots).map(v => { const inside = last && undo && reached.includes(v); return <Knot key={v} x={place(v)[0]} y={place(v)[1]} r={16} tone={inside ? tone.extra : tone.data} strong={inside}>{v}</Knot>; })}
-        <Note x={w / 2} y={248}>{last && undo ? 'the marked links are the narrowest cut' : last ? total === most ? 'no route left, and this happens to be the most possible' : 'stuck, though T may still have room' : ' '}</Note>
+        <Note x={w / 2} y={248}>{last && undo ? 'the marked links are the narrowest cut' : last ? total === most ? 'stuck, but this is already the most' : 'stuck, though T may still have room' : ' '}</Note>
       </>;
     }}
     legend={[['route of this unit', tone.now], ['sent earlier', tone.done], ['taken back', tone.wrong, 'dashed'], ...(undo ? [['narrowest cut', tone.extra]] : [])]}

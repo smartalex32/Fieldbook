@@ -78,12 +78,18 @@ test('foundation labs reach the results named in their prompts', async ({ page }
 
   ({ reads, said, next, pick, choose, end } = await openLab(page, 'balanced-search-trees'));
   await next();
-  await said('rotate right at 30');
+  await said('Delete 40.');
+  await next();
+  await said('Rotate right at 30.');
   await reads('Levels', '3');
   await choose('Insertion order', 'inside');
   await pick('AVL');
-  await end();
-  await said('rotate left at 10, rotate right at 30');
+  await said('One side of 30 is now two levels taller');
+  await next();
+  await said('Rotate left at 10.');
+  await next();
+  await said('Rotate right at 30.');
+  await reads('Levels', '2');
 });
 
 test('graph and strategy labs reach the results named in their prompts', async ({ page }) => {
@@ -98,7 +104,7 @@ test('graph and strategy labs reach the results named in their prompts', async (
   ({ reads, end, pick } = await openLab(page, 'traversals-and-dependencies'));
   await end();
   await pick('F');
-  await reads('Route to F', 'none yet');
+  await reads('Route to F', 'none');
 
   ({ reads, end, choose } = await openLab(page, 'shortest-paths'));
   await end();
