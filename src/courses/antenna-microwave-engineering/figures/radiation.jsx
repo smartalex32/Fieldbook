@@ -8,12 +8,20 @@ const rad = degrees => degrees * Math.PI / 180;
 const outline = points => 'M' + points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
 const decibels = value => 20 * Math.log10(Math.max(value, 1e-4));
 
-/** Field lines of an oscillating short wire, from the exact field. `scale` is the length of one wavelength. */
+/** Field lines of an oscillating short wire, from the exact field. `scale` is the length of one wavelength. Arrowheads sit on the tops of the innermost loops. */
 export function FieldLoops({ x, y, scale, phase, levels = [0.3, 0.55, 0.85], reach = 2.4, box }) {
   const id = useId();
   const [x1, y1, w, h] = box;
-  return <g><clipPath id={id}><rect x={x1} y={y1} width={w} height={h} /></clipPath><g clipPath={`url(#${id})`}>{[1, -1].flatMap(side => levels.flatMap(level => dipoleFieldLoops(phase, level, reach).map((loop, k) =>
-    <path key={`${side} ${level} ${k}`} d={outline(loop.map(([a, b]) => [x + side * scale * a, y - scale * b])) + 'Z'} fill="none" stroke={tone.sent} strokeWidth="1.7" strokeLinejoin="round" />)))}</g></g>;
+  const loops = [1, -1].flatMap(side => levels.flatMap(level => dipoleFieldLoops(phase, level, reach).map((loop, k) =>
+    ({ key: `${side} ${level} ${k}`, level, points: loop.map(([a, b]) => [x + side * scale * a, y - scale * b]) }))));
+  return <g><clipPath id={id}><rect x={x1} y={y1} width={w} height={h} /></clipPath><g clipPath={`url(#${id})`}>
+    {loops.map(({ key, points }) => <path key={key} d={outline(points) + 'Z'} fill="none" stroke={tone.sent} strokeWidth="1.7" strokeLinejoin="round" />)}
+    {loops.filter(({ level }) => level === Math.max(...levels)).map(({ key, points }) => {
+      const top = points.reduce((best, point, i) => point[1] < points[best][1] ? i : best, 0);
+      const [[ax, ay], [bx]] = [points[top], points[(top + 1) % points.length]];
+      const way = Math.sign(bx - ax) * 6;
+      return y - ay > 20 && Math.abs(ax - x) < w / 2 - 10 && <Arrow key={key} x1={ax - way} y1={ay} x2={ax + way} y2={ay} color={tone.sent} width={1.7} head={11} />;
+    })}</g></g>;
 }
 
 /* Radiated fields and received power */
@@ -27,7 +35,7 @@ function SwingOrLeave() {
 }
 
 function FourQuestions() {
-  return <><PolarCurve x={34} y={84} r={56} value={a => Math.cos(rad(a - 90)) > 0 ? Math.cos(rad(a - 90)) ** 4 : 0} /><circle cx="150" cy="84" r="17" fill="none" stroke={tone.limit} strokeWidth="2" strokeDasharray="4 3" /><PolarCurve x={150} y={84} r={40} value={a => ((1 + Math.cos(rad(a))) / 2) ** 2} />
+  return <><PolarCurve x={34} y={84} r={56} value={a => Math.cos(rad(a - 90)) > 0 ? Math.cos(rad(a - 90)) ** 4 : 0} /><circle cx="150" cy="84" r="14" fill="none" stroke={tone.limit} strokeWidth="2" strokeDasharray="4 3" /><PolarCurve x={150} y={84} r={42} value={a => ((1 + Math.cos(rad(a))) / 2) ** 2} />
     <circle cx="250" cy="84" r="38" fill="none" stroke={tone.frame} strokeWidth="1.8" /><Arrow x1={226} y1={102} x2={276} y2={65} color={tone.sent} width={3} />
     <Dipole x={316} y={84} h={30} /><Fronts x={316} y={84} radii={[18, 32]} from={-46} to={46} /><path d="M368 48V120M382 48V120" stroke={tone.sent} strokeWidth="2.2" />
     {[[50, 'Where?', 'pattern'], [150, 'How much?', 'gain'], [250, 'Which tilt?', 'polarisation'], [350, 'How far?', 'far field']].map(([x, q, a]) => <g key={q}><Mark x={x} y={24}>{q}</Mark><Note x={x} y={148}>{a}</Note></g>)}</>;
@@ -59,7 +67,9 @@ function ResistanceBySize() {
 }
 
 function TwoSmallSources() {
-  return <><PolarCurve x={100} y={100} r={74} value={a => Math.sin(rad(a)) ** 2} /><path d="M100 88V112" stroke={tone.current} strokeWidth="6" strokeLinecap="round" /><PolarCurve x={248} y={100} r={118} value={a => ((1 + Math.sin(rad(a))) / 2) ** 2} color={tone.back} /><path d="M248 88V112" stroke={tone.current} strokeWidth="6" strokeLinecap="round" /><circle cx="248" cy="100" r="9" fill="none" stroke={tone.current} strokeWidth="2.6" /><Mark x={100} y={22}>current element</Mark><Mark x={296} y={22}>element and loop together</Mark><Mark x={100} y={182}>1.5 times, 1.76 dBi</Mark><Mark x={296} y={182}>3 times, 4.77 dBi</Mark><Note x={200} y={206}>peak power compared with an even spread</Note></>;
+  // One length for a directivity of 1, so the reach of each curve is its directivity.
+  const unit = 39;
+  return <><PolarCurve x={100} y={100} r={1.5 * unit} value={a => Math.sin(rad(a)) ** 2} /><path d="M100 88V112" stroke={tone.current} strokeWidth="6" strokeLinecap="round" /><PolarCurve x={248} y={100} r={3 * unit} value={a => ((1 + Math.sin(rad(a))) / 2) ** 2} color={tone.back} /><path d="M248 88V112" stroke={tone.current} strokeWidth="6" strokeLinecap="round" /><circle cx="248" cy="100" r="9" fill="none" stroke={tone.current} strokeWidth="2.6" /><Mark x={100} y={22}>current element</Mark><Mark x={296} y={22}>element and loop together</Mark><Mark x={100} y={182}>1.5 times, 1.76 dBi</Mark><Mark x={296} y={182}>3 times, 4.77 dBi</Mark><Note x={200} y={206}>peak power compared with an even spread</Note></>;
 }
 
 function ThreeRegions() {
@@ -108,7 +118,8 @@ function PowerFlow() {
 }
 
 function CatchArea() {
-  return <>{[36, 58, 80].map(x => <path key={x} d={`M${x} 36V168`} stroke={tone.sent} strokeWidth="2.2" />)}<Arrow x1={88} y1={102} x2={128} y2={102} color={tone.sent} /><rect x="142" y="42" width="116" height="116" fill={tone.back} fillOpacity=".25" stroke={tone.back} strokeWidth="2.2" /><Dish x={194} y={100} r={24} flip /><rect x="322" y="93" width="15" height="15" fill={tone.back} fillOpacity=".4" stroke={tone.back} strokeWidth="2" /><Dipole x={308} y={100} h={41} /><Mark x={200} y={180}>20 dBi: 213 cm²</Mark><Mark x={326} y={180}>dipole: 3.5 cm²</Mark><Mark x={58} y={22}>5.8 GHz wave</Mark><Note x={262} y={22}>area that each one collects from</Note></>;
+  // 7.95 units per centimetre: the wave repeats every 5.17 cm and the dipole is 2.58 cm long.
+  return <>{[17, 58, 99].map(x => <path key={x} d={`M${x} 36V168`} stroke={tone.sent} strokeWidth="2.2" />)}<Arrow x1={105} y1={102} x2={135} y2={102} color={tone.sent} /><rect x="142" y="42" width="116" height="116" fill={tone.back} fillOpacity=".25" stroke={tone.back} strokeWidth="2.2" /><Dish x={194} y={100} r={24} flip /><rect x="322" y="93" width="15" height="15" fill={tone.back} fillOpacity=".4" stroke={tone.back} strokeWidth="2" /><Dipole x={308} y={100} h={20.5} /><Mark x={200} y={180}>20 dBi: 213 cm²</Mark><Mark x={326} y={180}>dipole: 3.5 cm²</Mark><Mark x={58} y={22}>5.8 GHz wave</Mark><Note x={262} y={22}>area that each one collects from</Note></>;
 }
 
 function BothWays() {
@@ -169,12 +180,12 @@ function MirrorInGround() {
 }
 
 function BuriedInLoss() {
-  return <><Mark x={14} y={20} anchor="start">share of the power that leaves, with 1 Ω of loss</Mark>{[['λ/10', 0.1], ['λ/20', 0.05], ['λ/40', 0.025]].map(([name, length], k) => { const r = shortDipoleResistance(length, true); const share = r / (r + 1); const y = 38 + 48 * k; return <g key={name}><path d={`M${24} ${y + 14}h${480 * length + 8}`} stroke={c.ink} strokeWidth="5" strokeLinecap="round" /><Mark x={92} y={y + 19} anchor="start">{name}</Mark><rect x="136" y={y} width={172 * share} height="28" fill={tone.sent} fillOpacity=".4" stroke={tone.sent} strokeWidth="1.8" /><rect x={136 + 172 * share} y={y} width={172 * (1 - share)} height="28" fill={tone.fault} fillOpacity=".22" stroke={tone.fault} strokeWidth="1.8" /><Mark x={316} y={y + 19} anchor="start">{`${show(100 * share, 0, '%')} leaves`}</Mark></g>; })}<Mark x={136} y={194} anchor="start" color={tone.sent}>radiated</Mark><Mark x={308} y={194} anchor="end" color={tone.fault}>heat</Mark></>;
+  return <><Mark x={14} y={20} anchor="start">share of the power that leaves, with 1 Ω of loss</Mark>{[['λ/10', 0.1], ['λ/20', 0.05], ['λ/40', 0.025]].map(([name, length], k) => { const r = shortDipoleResistance(length, true); const share = r / (r + 1); const y = 38 + 48 * k; return <g key={name}><path d={`M20 ${y + 14}h${640 * length}`} stroke={c.ink} strokeWidth="5" /><Mark x={92} y={y + 19} anchor="start">{name}</Mark><rect x="136" y={y} width={172 * share} height="28" fill={tone.sent} fillOpacity=".4" stroke={tone.sent} strokeWidth="1.8" /><rect x={136 + 172 * share} y={y} width={172 * (1 - share)} height="28" fill={tone.fault} fillOpacity=".22" stroke={tone.fault} strokeWidth="1.8" /><Mark x={316} y={y + 19} anchor="start">{`${show(100 * share, 0, '%')} leaves`}</Mark></g>; })}<Mark x={136} y={194} anchor="start" color={tone.sent}>radiated</Mark><Mark x={308} y={194} anchor="end" color={tone.fault}>heat</Mark></>;
 }
 
 function SizeSetsQ() {
   const at = r => Math.log10(smallAntennaLimit(r).q);
-  return <FigurePlot x={56} y={34} w={326} h={138} xDomain={[0.015, 0.16]} yDomain={[0, 3.2]} xTicks={[0.04, 0.08, 0.12, 0.16]} yTicks={[[0, '1'], [1, '10'], [2, '100'], [3, '1,000']]} xLabel="Radius of the sphere (wavelengths)" yLabel="Lowest possible Q">{(px, py) => <><path d={outline(samples(at, 0.0162, 0.16, 100).map(([r, v]) => [px(r), py(v)])) + `V${py(0)}H${px(0.0162)}Z`} fill={tone.fault} fillOpacity=".12" /><Curve points={samples(at, 0.0162, 0.16, 100)} px={px} py={py} tone={tone.limit} width={2.8} /><Dot x={px(0.0362)} y={py(at(0.0362))} /><Mark x={px(0.044)} y={py(2.1)} anchor="start" color={tone.total}>the 25 mm sensor: 89.5</Mark><Mark x={px(0.022)} y={py(0.35)} anchor="start" color={tone.fault}>no antenna can be here</Mark></>}</FigurePlot>;
+  return <FigurePlot x={56} y={34} w={326} h={138} xDomain={[0.015, 0.16]} yDomain={[0, 3.2]} xTicks={[0.04, 0.08, 0.12, 0.16]} yTicks={[[0, '1'], [1, '10'], [2, '100'], [3, '1,000']]} xLabel="Radius of the sphere (wavelengths)" yLabel="Lowest Q, one mode">{(px, py) => <><path d={outline(samples(at, 0.0162, 0.16, 100).map(([r, v]) => [px(r), py(v)])) + `V${py(0)}H${px(0.0162)}Z`} fill={tone.fault} fillOpacity=".12" /><Curve points={samples(at, 0.0162, 0.16, 100)} px={px} py={py} tone={tone.limit} width={2.8} /><Dot x={px(0.0362)} y={py(at(0.0362))} /><Mark x={px(0.044)} y={py(2.1)} anchor="start" color={tone.total}>the 25 mm sensor: 89.5</Mark><Mark x={px(0.022)} y={py(0.35)} anchor="start" color={tone.fault}>not with one lossless mode</Mark></>}</FigurePlot>;
 }
 
 function PatchField() {
@@ -182,7 +193,7 @@ function PatchField() {
 }
 
 function PatchDimensions() {
-  return <><rect x="88" y="34" width="144" height="186" fill={tone.frame} fillOpacity=".25" stroke={c.ink} strokeWidth="2.2" /><path d="M74 34V220M246 34V220" stroke={tone.sent} strokeWidth="2.2" strokeDasharray="6 4" /><Span x1={88} y1={62} x2={232} y2={62} /><Mark x={160} y={54}>L = 28.8 mm</Mark><Span x1={210} y1={34} x2={210} y2={220} /><Mark x={202} y={206} anchor="end">W = 37.2 mm</Mark><path d="M20 127H139" stroke={tone.current} strokeWidth="9" /><path d="M88 118H139V136H88" fill="none" stroke={c.plot} strokeWidth="5" /><path d="M20 127H139" stroke={tone.current} strokeWidth="8" /><Span x1={88} y1={148} x2={139} y2={148} color={tone.current} /><Mark x={113} y={168} color={tone.current}>10.2 mm</Mark><Mark x={258} y={58} anchor="start" color={tone.sent}>ΔL = 0.74 mm</Mark><Note x={258} y={76} anchor="start">extra length from the</Note><Note x={258} y={93} anchor="start">fringing, each end</Note><Mark x={258} y={150} anchor="start">2.45 GHz on FR-4</Mark><Note x={258} y={168} anchor="start">1.6 mm board</Note><Mark x={18} y={112} anchor="start">feed</Mark></>;
+  return <><rect x="88" y="34" width="144" height="186" fill={tone.frame} fillOpacity=".25" stroke={c.ink} strokeWidth="2.2" /><path d="M74 34V220M246 34V220" stroke={tone.sent} strokeWidth="2.2" strokeDasharray="6 4" /><Span x1={88} y1={62} x2={232} y2={62} /><Mark x={160} y={54}>L = 28.8 mm</Mark><Span x1={210} y1={34} x2={210} y2={220} /><Mark x={202} y={206} anchor="end">W = 37.2 mm</Mark><path d="M20 127H139" stroke={tone.current} strokeWidth="9" /><path d="M88 118H139V136H88" fill="none" stroke={c.plot} strokeWidth="5" /><path d="M20 127H139" stroke={tone.current} strokeWidth="8" /><Span x1={88} y1={148} x2={139} y2={148} color={tone.current} /><Mark x={119} y={168} color={tone.current}>10.2 mm</Mark><Mark x={258} y={58} anchor="start" color={tone.sent}>ΔL = 0.74 mm</Mark><Note x={258} y={76} anchor="start">extra length from the</Note><Note x={258} y={93} anchor="start">fringing, each end</Note><Mark x={258} y={150} anchor="start">2.45 GHz on FR-4</Mark><Note x={258} y={168} anchor="start">1.6 mm board</Note><Mark x={18} y={112} anchor="start">feed</Mark></>;
 }
 
 function InsetResistance() {

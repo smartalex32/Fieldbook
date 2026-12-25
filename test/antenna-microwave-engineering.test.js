@@ -6,14 +6,15 @@ import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/antenna-microwave-engineering/course.js';
 import { apertureCut, aperturePatternAt, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency, stripWeight } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
-import { calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
+import { calibrationAxis, calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
 import { abs } from '../src/courses/antenna-microwave-engineering/labs/complex.js';
-import { analyticReflection, fieldFrames, numericalPhaseVelocity, reflectionExperiment } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
-import { dipoleFieldLoops, echoResponse, echoShape, edgePhaseDeg, feedNoise, finiteDistanceField, hornShare, loadedQ, outwardFlow, patchImpedance, pointingLossDb, resonatorTransmission, shortDipoleResistance, smallAntennaLimit } from '../src/courses/antenna-microwave-engineering/labs/field-models.js';
+import { analyticReflection, fieldFrames, numericalPhaseVelocity, reflectionExperiment, ringing, ringingSpectrumDb } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
+import { runsInside, smithLabelSpots } from '../src/courses/antenna-microwave-engineering/labs/drawing-helpers.js';
+import { dipoleFieldLoops, echoesMerge, echoResponse, echoShape, edgePhaseDeg, feedNoise, finiteDistanceField, hornShare, loadedQ, outwardFlow, patchImpedance, pointingLossDb, resonatorTransmission, shortDipoleResistance, smallAntennaLimit } from '../src/courses/antenna-microwave-engineering/labs/field-models.js';
 import { dB, effectiveArea, farFieldDistance, freeSpaceLossDb, friisPower, mismatchEfficiency, patchDimensions, reactiveNearFieldLimit, reflectorGain, ruzeEfficiency, skinDepth, systemTemperature } from '../src/courses/antenna-microwave-engineering/labs/link-models.js';
-import { fractionalBandwidth, gammaOf, impedanceOf, lineInput, lSection, lSectionGamma, matchTrajectory, mismatchLossDb, quarterWaveImpedance, rotateToward, singleStub, stubGamma } from '../src/courses/antenna-microwave-engineering/labs/matching-models.js';
+import { blockedMatchCircles, fractionalBandwidth, gammaOf, impedanceOf, lineInput, lSection, lSectionGamma, matchTrajectory, mismatchLossDb, quarterWaveImpedance, rotateToward, singleStub, stubGamma } from '../src/courses/antenna-microwave-engineering/labs/matching-models.js';
 import { evaluateNetwork, magnitudeDb, normalisedDelay, shiftReference } from '../src/courses/antenna-microwave-engineering/labs/network-models.js';
-import { analysePatternCut, arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, normalisedDb, relativePower, maxGratingFreeSpacing } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
+import { analysePatternCut, arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, halfPowerSectors, normalisedDb, relativePower, maxGratingFreeSpacing, secondBeamStatus } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
 import { ellipse, fieldAt, polarisationLossFactor, receivers, receiverTrace, waveJones } from '../src/courses/antenna-microwave-engineering/labs/polarisation-models.js';
 import { bands, bounceAngleDeg, C0, circularCutoffHz, CIRCULAR_ROOTS, cutoffHz, propagation, singleModeWindow, transverseField, transverseVector } from '../src/courses/antenna-microwave-engineering/labs/waveguide-models.js';
 
@@ -124,6 +125,51 @@ test('beam landmarks follow the commanded lobe when aliases tie or exceed its pe
   assert.ok(scanned.secondaryDb > 0);
 });
 
+test('the array status is judged from the total pattern, not from the array factor alone', () => {
+  const judge = settings => {
+    const field = alpha => arrayFieldAt({ count: 8, ...settings, alpha });
+    const beam = analysePatternCut(field, { steerDeg: settings.steerDeg });
+    return { ...secondBeamStatus({ fieldAt: field, copies: gratingLobes(settings), beam }), beam };
+  };
+  assert.equal(judge({ spacing: 0.5, steerDeg: 30 }).kind, 'one-beam');
+  assert.equal(judge({ spacing: 0.75, steerDeg: 30 }).kind, 'full-copy');
+  assert.equal(judge({ spacing: 0.65, steerDeg: 30 }).kind, 'strong-lobe');
+  assert.equal(judge({ spacing: 0.5, steerDeg: 60, taper: 'hamming' }).kind, 'strong-lobe');
+  assert.equal(judge({ spacing: 1, steerDeg: 0, element: 'dipole' }).kind, 'hidden-copy');
+  near(judge({ spacing: 0.75, steerDeg: 30, element: 'dipole' }).copyDb, -4.54, 0.01);
+  const stronger = judge({ spacing: 0.75, steerDeg: 60, element: 'dipole' });
+  assert.equal(stronger.kind, 'stronger-copy');
+  near(stronger.copyDb, 5.63, 0.01);
+  near(stronger.beam.secondaryDb, stronger.copyDb, 0.01);
+  // Whatever the settings, "one main beam" and "hidden" never sit beside a lobe within 3 dB of the beam.
+  for (const element of ['isotropic', 'dipole']) for (const taper of ['uniform', 'hamming']) for (const count of [2, 5, 8]) for (const spacing of [0.5, 0.65, 0.8, 1.2]) for (const steerDeg of [0, 30, 60]) {
+    const { kind, beam } = judge({ count, spacing, steerDeg, element, taper });
+    if (['one-beam', 'hidden-copy'].includes(kind)) assert.ok(beam.secondaryDb <= -3, `${element} ${taper} ${count} ${spacing} ${steerDeg}`);
+  }
+});
+
+test('every direction above half power is shaded, also when tilted lobes appear beside the main one', () => {
+  const cut = length => halfPowerSectors(alpha => dipoleFieldAtElevation(alpha, length));
+  assert.equal(cut(0.5).length, 1);
+  near(cut(0.5)[0][1] - cut(0.5)[0][0], 78.08, 0.12);
+  // Beside the tilted beams, broadside itself stays above half power: at 1.5 λ it is only 2.9 dB down.
+  for (const length of [1.4, 1.45, 1.5]) assert.equal(cut(length).length, 3);
+  near(cut(1.5)[1][1], 1.8, 0.05);
+  near(cut(1.5)[2][1] - cut(1.5)[2][0], halfPowerBeamwidth(alpha => dipoleFieldAtElevation(alpha, 1.5)), 0.12);
+});
+
+test('wire worked examples keep one antenna from start to finish', () => {
+  const reflection = resistance => Math.abs(resistance - 50) / (resistance + 50);
+  near(-20 * Math.log10(reflection(70)), 15.6, 0.05);
+  near(mismatchLossDb(reflection(70)), 0.12, 0.005);
+  near(-20 * Math.log10(reflection(35)), 15.1, 0.05);
+  // The longest dipole inside the 25 mm sphere, at 433.92 MHz.
+  const resistance = shortDipoleResistance(0.05 / 0.6909, true);
+  near(resistance, 1.03, 0.005);
+  near(resistance / (resistance + 1), 0.51, 0.005);
+  near(10 * Math.log10(resistance / (resistance + 1)), -2.9, 0.05);
+});
+
 test('fixed leakage has a finite return loss interval except at exact cancellation', () => {
   const bound = directivityBound(30, -25);
   near(bound.lowDb, 21.12, 0.005);
@@ -138,6 +184,69 @@ test('fixed leakage has a finite return loss interval except at exact cancellati
   near(Math.max(...raw.rows.map(row => row.rawDb)), 22.97, 0.005);
   const clippedCase = calibrationSweep({ deviceReturnLossDb: 40, directivityDb: -40, sourceMatchDb: -20, loadReturnLossDb: 40 });
   near(Math.max(...clippedCase.rows.map(row => row.correctedDb)), 76.71, 0.005);
+});
+
+test('the calibration chart holds every low reading and breaks curves that rise above it', () => {
+  for (const device of [10, 20, 30, 40]) for (const directivityDb of [-45, -30, -15]) for (const sourceMatchDb of [-40, -10]) for (const loadReturnLossDb of [Infinity, 30]) {
+    const { rows } = calibrationSweep({ deviceReturnLossDb: device, directivityDb, sourceMatchDb, loadReturnLossDb });
+    const { low, high, step } = calibrationAxis(rows, device);
+    assert.ok(rows.every(row => Math.min(row.rawDb, row.correctedDb, row.trueDb) >= low) && device + 14 <= high);
+    assert.ok(low % 4 === 0 && step % 4 === 0 && high === low + 4 * step);
+  }
+  // A spike above the top becomes two parts that end on the edge, never a flat line along it.
+  const { runs, beyond } = runsInside([[0, 0], [1, 5], [2, 15], [3, 5]], 0, 10);
+  assert.deepEqual(runs, [[[0, 0], [1, 5], [1.5, 10]], [[2.5, 10], [3, 5]]]);
+  assert.deepEqual(beyond.map(({ side, x }) => [side, x]), [[1, 2]]);
+  assert.deepEqual(runsInside([[0, -50], [1, -60]], -40, 0).runs, []);
+});
+
+test('a blocked L-section is explained by two circles that never meet', () => {
+  for (const [resistance, reactance, topology] of [[100, 0, 'series-first'], [60, 80, 'series-first'], [25, 0, 'shunt-first'], [30, -15, 'shunt-first']]) {
+    const load = { resistance, reactance, topology };
+    assert.equal(lSection(load).feasible, false);
+    const { reach, finish } = blockedMatchCircles(load);
+    const onCircle = ([re, im], { centre, radius }) => near(Math.hypot(re - centre, im), radius, 1e-9);
+    // The first part really follows the solid circle, and the match lies on the dashed one.
+    for (const added of [-90, 0, 40]) onCircle(gammaOf(topology === 'series-first' ? [resistance, reactance + added] : (() => {
+      const size = resistance ** 2 + reactance ** 2;
+      const [g, b] = [resistance / size, -reactance / size + added / 2500];
+      return [g / (g * g + b * b), -b / (g * g + b * b)];
+    })()), reach);
+    onCircle([0, 0], finish);
+    assert.ok(Math.abs(reach.centre - finish.centre) > reach.radius + finish.radius);
+  }
+});
+
+test('Smith chart numbers keep clear of the matching paths at phone and desktop size', () => {
+  for (const [width, r] of [[280, 124], [440, 154]]) {
+    const [x, y] = [width / 2, r + 26];
+    const at = ([a, b]) => [x + r * a, y - r * b];
+    const ring = ([cx, cy], size) => Array.from({ length: 25 }, (_, k) => [cx + size * Math.cos(k * Math.PI / 12), cy + size * Math.sin(k * Math.PI / 12)]);
+    for (const resistance of [30, 75, 100, 200]) for (const reactance of [-40, 0, 40]) for (const topology of ['shunt-first', 'series-first']) for (const branch of ['low-pass', 'high-pass']) {
+      const load = { resistance, reactance, topology };
+      const design = lSection({ ...load, branch });
+      if (!design.feasible) continue;
+      const { first, second, node } = matchTrajectory({ ...load, ...design });
+      const spots = smithLabelSpots({ x, y, r, labels: [0.2, 0.5, 1, 2, 5], paths: [ring(at(first[0]), 7), ring(at(node), 7), ring([x, y], 9), first.map(at), second.map(at)] });
+      for (const { room, value } of spots) assert.ok(room > 3, `${JSON.stringify(load)} ${branch} covers ${value}`);
+    }
+  }
+});
+
+test('the network and filter lessons quote values that their models give', () => {
+  // A resistive divider of three 50/3 Ω arms gives each output a quarter of the power.
+  const arm = 50 / 3;
+  const branch = (arm + 50) / 2;
+  near((branch / (arm + branch) * 50 / (arm + 50)) ** 2, 0.25);
+  near(60 * Math.log(2.3), 50, 0.05);
+  near(60 / 1.5 * Math.log(3.5), 50, 0.2);
+  const through = (order, ratio) => abs(evaluateNetwork({ network: 'chebyshev', parameter: order, ratio }).s21) ** 2;
+  near(through(3, 1.167), 0.5, 0.002);
+  near(20 * Math.log10(abs(evaluateNetwork({ network: 'chebyshev', parameter: 7, ratio: 2 }).s21)), -64.9, 0.05);
+  near(720 * 30 / 99.9308, 216.1, 0.05);
+  const passing = Object.values({ a: [1, 0], b: [2, 0], c: [0, 1], d: [1, 1] }).filter(([m, n]) => cutoffHz({ a: 15.8e-3, b: 7.9e-3, m, n }) < 20e9);
+  assert.equal(passing.length, 3);
+  near(systemTemperature({ antennaK: 30, lineLossDb: 2, lnaNoiseK: 50 }), 279, 0.5);
 });
 
 test('P1 lesson examples retain separate directivity, mismatch and power-balance witnesses', () => {
@@ -294,7 +403,21 @@ test('field drawings agree with the closed forms for radiation, distance and sma
     const steps = 360;
     near(Array.from({ length: steps }, (_, k) => outwardFlow(radius, 2 * Math.PI * k / steps)).reduce((sum, flow) => sum + flow) / steps, 1, 1e-9);
   }
-  for (const loop of dipoleFieldLoops(1, 0.4)) for (const point of loop) assert.ok(point.every(Number.isFinite));
+  // A field line has no long straight piece, and it runs the other way round in the next group of loops.
+  for (const [phase, reach] of [[0.4, 2.4], [1, 1.6], [2.9, 2]]) for (const level of [0.3, 0.55, 0.85]) {
+    const loops = dipoleFieldLoops(phase, level, reach);
+    const ways = loops.map(loop => {
+      let area = 0;
+      loop.forEach((point, i) => {
+        const next = loop[(i + 1) % loop.length];
+        assert.ok(point.every(Number.isFinite));
+        assert.ok(Math.hypot(next[0] - point[0], next[1] - point[1]) < 0.3, `${phase} ${level} has a false edge`);
+        area += point[0] * next[1] - next[0] * point[1];
+      });
+      return Math.sign(area);
+    });
+    assert.ok(ways.length > 1 && ways.every((way, k) => !k || way === -ways[k - 1]));
+  }
   // Far away an evenly lit slot has the sinc pattern. At 2D²/λ its first null is still partly filled.
   const size = 8;
   for (const angle of [0, 3, 10, 20]) {
@@ -360,9 +483,27 @@ test('guide, resonator, echo, noise and simulation views balance', () => {
   const setup = { echoes: [{ at: 3, size: 0.06 }], spanHz: 2e9, points: 31, speed: C0 };
   near(echoResponse(setup, 0).range, 2.248, 1e-3);
   near(echoResponse(setup, 3 - echoResponse(setup, 0).range).size, 0.06, 1e-9);
+  // The merge rule agrees with the number of peaks in the drawn curve, wherever nothing folds back.
+  for (let span = 0.5; span <= 4; span += 0.5) for (let fault = 0.6; fault < 2.96; fault += 0.05) {
+    const drawn = Array.from({ length: 401 }, (_, i) => echoResponse({ echoes: [{ at: 0.5, size: 0.1 }, { at: fault, size: 0.06 }], spanHz: span * 1e9, points: 201, speed: C0 }, 3 * i / 400).size);
+    const peaks = drawn.filter((size, i) => size > 0.02 && size > drawn[i - 1] && size >= drawn[i + 1]).length;
+    assert.equal(peaks, echoesMerge(fault - 0.5, 1.95 * C0 / (2 * span * 1e9)) ? 1 : 2, `${span} GHz, ${fault} m`);
+  }
   const example = { antennaK: 30, lossDb: 0.5, cableK: 290, amplifierK: 50 };
   near(feedNoise(example).total, systemTemperature({ antennaK: 30, lineLossDb: 0.5, lnaNoiseK: 50 }), 1e-9);
   near(feedNoise({ ...example, lossDb: 3, amplifierFirst: true }).total, 30 + 50 + 290 * (10 ** 0.3 - 1) / 100, 1e-9);
+  // The spectrum in the drawing is the transform of the signal beside it, and stopping early lowers and widens the peak.
+  const transform = (ratio, end) => {
+    let [re, im] = [0, 0];
+    for (let k = 0; k < 8000; k++) {
+      const t = end * (k + 0.5) / 8000;
+      re += ringing.at(t) * Math.cos(2 * Math.PI * ringing.cycles * ratio * t);
+      im += ringing.at(t) * Math.sin(2 * Math.PI * ringing.cycles * ratio * t);
+    }
+    return Math.hypot(re, im) * end / 8000;
+  };
+  for (const ratio of [0.6, 0.85, 1, 1.05, 1.4]) near(ringingSpectrumDb(ratio, 3), 20 * Math.log10(transform(ratio, 3) / transform(1, 40)), 0.01);
+  assert.ok(ringingSpectrumDb(1, 3) < -4 && ringingSpectrumDb(0.95, 3) < ringingSpectrumDb(1, 3) && ringingSpectrumDb(0.9, 3) > ringingSpectrumDb(0.9));
   // The drawn frames are the same run that the probe records.
   const run = { cellsPerWavelength: 20, courant: 1, epsilonR: 4 };
   const { frames, probeCell } = fieldFrames(run);

@@ -105,7 +105,7 @@ export const measurement = [
     labPrompt: 'Start with the 0.5 dB lead from the example and read 121 K. Raise the loss to 3.0 dB and the total passes 400 K, although the sky and the amplifier are unchanged. Then put the amplifier at the antenna. The total falls to about 83 K.',
     labModelNote: 'All stages are matched. The amplifier has a gain of 20 dB, and noise from later stages is left out.',
     concepts: [
-      ['Represent noise by an equivalent temperature', 'For a matched receiver with a flat noise spectrum across the measurement band, noise power is kBTB. Here kB is the Boltzmann constant, 1.381 × 10⁻²³ joules per kelvin, T is equivalent temperature in kelvin and B is bandwidth in hertz.\n\nThe equivalent temperature is a way of stating noise power. A cold sky gives a low antenna temperature. The cable’s physical temperature is a separate input.'],
+      ['Represent noise by an equivalent temperature', 'For a matched receiver with a flat noise spectrum across the measurement band, noise power is $P = k_\\mathrm{B} T B$. Here $k_\\mathrm{B}$ is the Boltzmann constant, 1.381 × 10⁻²³ joules per kelvin, $T$ is equivalent temperature in kelvin and $B$ is bandwidth in hertz.\n\nThe equivalent temperature is a way of stating noise power. A cold sky gives a low antenna temperature. The cable’s physical temperature is a separate input.'],
       ['Move each contribution to the same plane', String.raw`Let the matched cable have power loss $L\geq 1$ as a linear ratio and physical temperature $T_\mathrm{p}$ in kelvin. It adds $(1-1/L)T_\mathrm{p}$ at its output.
 
 Multiplying by $L$ gives its equivalent contribution at the antenna end. The low-noise amplifier contributes $T_\mathrm{amp}$ at its own input, so refer that noise back through the cable by multiplying by $L$ as well.
@@ -114,7 +114,7 @@ The total is $$T_\mathrm{sys}=T_\mathrm{ant}+(L-1)T_\mathrm{p}+LT_\mathrm{amp}.$
     ],
     examples: [['A teaching receiver with a warm lead', 'A 0.5 dB lead has L = 10^(0.5/10) ≈ 1.122. With the antenna at 30 K, the cable at 290 K and the amplifier equivalent to 50 K, the total is 30 K + 0.122 × 290 K + 1.122 × 50 K ≈ 121 K. With a lossless lead it would be 80 K.']],
     questions: [
-      ['What system temperature does a 0 dB feed line give with a 30 K antenna and a 50 K amplifier?', 'A 0 dB line has L = 1. Its term vanishes and the remaining temperatures add to 80 K.'],
+      ['A 2 dB lead at 290 K joins a 30 K antenna to a 50 K amplifier. What is the system temperature at the antenna end?', 'A 2 dB lead has $L = 10^{0.2} = 1.585$. The lead adds $0.585 \\times 290 = 170$ K and the amplifier counts as $1.585 \\times 50 = 79$ K. With the 30 K from the antenna, the total is about 279 K.'],
       ['Why might you mount the first amplifier at the feed of a teaching radio telescope?', 'Reducing loss ahead of the first amplifier reduces noise from the warm cable and reduces the multiplier on amplifier noise. Compare the proposed changes at the same reference plane.'],
     ],
     sources: [pozar('Ch. 10, thermal noise and cascaded noise'), constants],

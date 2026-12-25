@@ -36,9 +36,9 @@ function WavesAtConnector() {
 }
 
 function PlaneTurns() {
-  const [x, y, r] = [306, 100, 62]; const at = a => [x + 40 * Math.cos(rad(a)), y - 40 * Math.sin(rad(a))]; const [p, q] = [at(60), at(-30)];
+  const [x, y, r] = [300, 100, 60]; const at = a => [x + 40 * Math.cos(rad(a)), y - 40 * Math.sin(rad(a))]; const [p, q] = [at(60), at(-30)];
   return <><Line x1={16} x2={188} y={92} gap={44} /><rect x="188" y="66" width="18" height="52" fill={tone.frame} /><Guide d="M176 48V136" color={tone.back} dash="6 4" width={2.4} /><Guide d="M88 48V136" color={tone.limit} dash="none" width={2.6} /><Arrow x1={96} y1={84} x2={168} y2={84} color={tone.sent} /><Arrow x1={168} y1={102} x2={96} y2={102} color={tone.back} /><Mark x={198} y={52}>load</Mark><Mark x={166} y={40} anchor="end" color={tone.back}>old plane</Mark><Mark x={88} y={156} color={tone.limit}>new plane</Mark><Mark x={132} y={176}>λ/8 out, λ/8 back</Mark>
-    <circle cx={x} cy={y} r={r} fill="none" stroke={tone.frame} strokeWidth="1.8" /><path d={`M${x - r} ${y}h${2 * r}`} stroke={tone.frame} strokeWidth="1.2" /><Arrow x1={x} y1={y} x2={p[0]} y2={p[1]} color={tone.back} width={3} dashed="6 3" /><Arrow x1={x} y1={y} x2={q[0]} y2={q[1]} color={tone.limit} width={3} /><Fronts x={x} y={y} radii={[50]} from={-56} to={22} color={c.ink} width={1.8} /><Arrow x1={x + 50 * Math.cos(rad(16))} y1={y + 50 * Math.sin(rad(16))} x2={x + 50 * Math.cos(rad(27))} y2={y + 50 * Math.sin(rad(27))} color={c.ink} width={1.8} /><Mark x={x} y={26}>reflection</Mark><Mark x={x} y={184}>turns 90° clockwise</Mark></>;
+    <circle cx={x} cy={y} r={r} fill="none" stroke={tone.frame} strokeWidth="1.8" /><path d={`M${x - r} ${y}h${2 * r}`} stroke={tone.frame} strokeWidth="1.2" /><Arrow x1={x} y1={y} x2={p[0]} y2={p[1]} color={tone.back} width={3} dashed="6 3" /><Arrow x1={x} y1={y} x2={q[0]} y2={q[1]} color={tone.limit} width={3} /><Fronts x={x} y={y} radii={[50]} from={-56} to={22} color={c.ink} width={1.8} /><Arrow x1={x + 50 * Math.cos(rad(16))} y1={y + 50 * Math.sin(rad(16))} x2={x + 50 * Math.cos(rad(27))} y2={y + 50 * Math.sin(rad(27))} color={c.ink} width={1.8} /><Mark x={x - 4} y={26}>outline of a Smith chart</Mark><Mark x={x - r + 7} y={y - 6} anchor="start">short</Mark><Mark x={x + r + 5} y={y + 5} anchor="start">open</Mark><Mark x={x - 4} y={y + 19} anchor="end">match</Mark><Mark x={x} y={184}>turns 90° clockwise</Mark></>;
 }
 
 function SeriesOrParallel() {
@@ -62,7 +62,7 @@ function MatchPath() {
 }
 
 function StubAndQuarter() {
-  return <><Line x1={24} x2={206} y={64} gap={22} /><Line x1={206} x2={322} y={64} gap={22} color={tone.sent} fill={0.16} /><path d="M195 75V150M217 75V150" stroke={tone.total} strokeWidth="3" /><rect x="195" y="75" width="22" height="75" fill={tone.total} fillOpacity=".16" /><Resistor x={344} y1={44} y2={84} /><Wire d="M322 53H336V44H344M322 75H336V84H344" /><Mark x={264} y={40}>line 0.152 λ</Mark><Mark x={228} y={138} anchor="start">open stub 0.402 λ</Mark><Mark x={344} y={106}>100 Ω</Mark><Mark x={98} y={40}>50 Ω line</Mark><Mark x={14} y={16} anchor="start">single stub</Mark>
+  return <><Line x1={24} x2={206} y={64} gap={22} /><Line x1={206} x2={322} y={64} gap={22} color={tone.sent} fill={0.16} /><path d="M195 75V150M217 75V150" stroke={tone.total} strokeWidth="3" /><rect x="195" y="75" width="22" height="75" fill={tone.total} fillOpacity=".16" /><Resistor x={344} y1={44} y2={84} /><Wire d="M322 53H336V44H344M322 75H336V84H344" /><Mark x={264} y={40}>line 0.152 λ</Mark><Mark x={228} y={138} anchor="start">open stub 0.402 λ</Mark><Mark x={344} y={106}>100 Ω</Mark><Mark x={98} y={40}>50 Ω line</Mark><Mark x={14} y={16} anchor="start">single stub</Mark><Note x={392} y={16} anchor="end">lengths not to scale</Note>
     <Line x1={24} x2={150} y={212} gap={22} /><Line x1={150} x2={322} y={212} gap={13} color={tone.sent} fill={0.16} /><Resistor x={344} y1={192} y2={232} /><Wire d="M322 206H334V192H344M322 218H334V232H344" /><Mark x={236} y={194}>70.7 Ω, λ/4 long</Mark><Mark x={86} y={194}>50 Ω line</Mark><Mark x={344} y={254}>100 Ω</Mark><Mark x={14} y={176} anchor="start">quarter-wave section</Mark></>;
 }
 
@@ -133,7 +133,7 @@ function LadderOfParts() {
 
 function LowToBand() {
   const g = butterworthPrototype(3); const low = f => Math.max(-40, ladder(g, Math.abs(f)));
-  return <>{[[46, 'low-pass', [0, 3], [[0, '0'], [1, 'edge']], low], [246, 'band-pass', [0.7, 1.35], [[1, 'centre']], f => low((f - 1 / f) / 0.1)]].map(([x, name, domain, ticks, at]) => <g key={name}><FigurePlot x={x} y={36} w={138} h={76} xDomain={domain} yDomain={[-40, 0]} xTicks={ticks} yTicks={[-40, -20, 0]}>{(px, py) => <Curve points={samples(at, ...domain, 160)} px={px} py={py} tone={tone.sent} width={2.6} />}</FigurePlot><Mark x={x + 69} y={22}>{name}</Mark></g>)}
+  return <>{[[46, 'low-pass', [0, 3], [[0, '0'], [1, 'edge']], low], [246, 'band-pass', [0.8, 1.25], [[1, 'centre']], f => low((f - 1 / f) / 0.1)]].map(([x, name, domain, ticks, at]) => <g key={name}><FigurePlot x={x} y={36} w={138} h={76} xDomain={domain} yDomain={[-40, 0]} xTicks={ticks} yTicks={[-40, -20, 0]}>{(px, py) => <Curve points={samples(at, ...domain, 160)} px={px} py={py} tone={tone.sent} width={2.6} />}</FigurePlot><Mark x={x + 69} y={22}>{name}</Mark></g>)}
     <Capacitor x={60} y1={152} y2={206} /><Coil x1={112} x2={156} y={180} /><Arrow x1={176} y1={180} x2={222} y2={180} color={c.ink} width={2.6} /><Wire d="M252 158H292M252 200H292" /><Capacitor x={252} y1={158} y2={200} /><g transform="rotate(90 292 158)"><Coil x1={292} x2={334} y={158} /></g><Coil x1={322} x2={352} y={180} /><g transform="rotate(-90 352 180)"><Capacitor x={352} y1={180} y2={214} /></g><Mark x={60} y={228}>C</Mark><Mark x={134} y={228}>L</Mark><Mark x={272} y={228}>L beside C</Mark><Mark x={354} y={228}>L then C</Mark></>;
 }
 

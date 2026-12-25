@@ -30,7 +30,7 @@ function OpeningLosses() {
 }
 
 function BeamFromWidth() {
-  return <FigurePlot x={52} y={36} w={330} h={142} xDomain={[-15, 15]} yDomain={[-40, 0]} xTicks={[[-15, '−15°'], [-10, '−10°'], [-5, '−5°'], [0, '0°'], [5, '5°'], [10, '10°'], [15, '15°']]} yTicks={[-40, -30, -20, -10, [-3, '−3']]} xLabel="Angle from straight ahead" yLabel="Level (dB)">{(px, py) => <><Curve points={samples(a => decibels(rectangularField('uniform', 10, Math.sin(rad(a))), -40), -15, 15, 480)} px={px} py={py} tone={tone.sent} width={2.6} /><Guide d={`M${px(-2.54)} ${py(-3)}H${px(2.54)}`} color={tone.limit} dash="none" width={3} /><Mark x={px(3.4)} y={py(-4)} anchor="start" color={tone.limit}>half power: 5.1° wide</Mark><Dot x={px(5.74)} y={py(-39)} color={tone.fault} /><Mark x={px(6.3)} y={py(-30.5)} anchor="start" color={tone.fault}>null at 5.7°</Mark><Mark x={px(-8.3)} y={py(-10.4)}>−13.3 dB</Mark></>}</FigurePlot>;
+  return <FigurePlot x={52} y={36} w={330} h={142} xDomain={[-15, 15]} yDomain={[-40, 0]} xTicks={[[-15, '−15°'], [-10, '−10°'], [-5, '−5°'], [0, '0°'], [5, '5°'], [10, '10°'], [15, '15°']]} yTicks={[-40, -30, -20, -10, [-3, '−3']]} xLabel="Angle from straight ahead" yLabel="Level (dB)">{(px, py) => <><Curve points={samples(a => decibels(rectangularField('uniform', 10, Math.sin(rad(a))), -40), -15, 15, 480)} px={px} py={py} tone={tone.sent} width={2.6} /><Guide d={`M${px(-2.54)} ${py(-3)}H${px(2.54)}`} color={tone.limit} dash="none" width={3} /><Mark x={px(3.4)} y={py(-4)} anchor="start" color={tone.limit}>half power: 5.1° wide</Mark><Dot x={px(5.74)} y={py(-39)} color={tone.fault} /><Mark x={px(4.9)} y={py(-32)} anchor="end" color={tone.fault}>null at 5.7°</Mark><Mark x={px(-8.3)} y={py(-10.4)}>−13.3 dB</Mark></>}</FigurePlot>;
 }
 
 function RoundTapers() {

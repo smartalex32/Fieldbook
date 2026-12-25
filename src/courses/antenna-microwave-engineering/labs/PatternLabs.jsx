@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Arrow, ArrowSum, c, ControlGroup, Curve, Dot, Drawing, FigurePlot, Guide, Key, Lab, Legend, Mark, Metrics, PlayCycle, PlotStage, PolarCurve, samples, Segmented, Select, show, showIn, Slider, StagePair, tone, useCycle } from './LabParts.jsx';
 import { edgePhaseDeg, finiteDistanceField, smallAntennaLimit, shortDipoleResistance } from './field-models.js';
-import { analysePatternCut, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, FLOOR_DB, gratingLobes, normalisedDb, relativePower, tapers } from './pattern-models.js';
+import { analysePatternCut, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, FLOOR_DB, gratingLobes, halfPowerSectors, normalisedDb, relativePower, secondBeamStatus, tapers } from './pattern-models.js';
 import { ellipse, fieldAt, polarisationLossFactor, receivers, receiverTrace, toDb, trace, waveJones } from './polarisation-models.js';
 
 const radians = degrees => degrees * Math.PI / 180;
@@ -15,11 +15,11 @@ const scales = [['db', 'Decibels'], ['power', 'Power']];
 const levelText = power => power < 1e-9 ? 'null' : inDb(power) < -60 ? 'below −60 dB' : show(inDb(power), 1, 'dB');
 
 /** Pattern against angle, with the half-power sectors shaded and the chosen direction marked. */
-function CutChart({ width, scale, fieldAt, strongest, sectors, look, height = 176, children }) {
+function CutChart({ width, scale, fieldAt, strongest, sectors, look, height = 176, bottom = FLOOR_DB, children }) {
   const power = scale === 'power';
-  const floor = power ? 0 : FLOOR_DB;
-  const level = degrees => power ? relativePower(fieldAt(radians(degrees)), strongest) : normalisedDb(fieldAt(radians(degrees)), strongest);
-  return <FigurePlot x={46} y={34} w={width - 66} h={height} xDomain={[-90, 90]} yDomain={power ? [0, 1] : [FLOOR_DB, 0]} xTicks={[-90, -45, 0, 45, 90]} yTicks={power ? [0, 0.5, 1] : [-30, -20, -10, 0]} xLabel="Angle from broadside (°)" yLabel={power ? 'Relative power' : 'Relative level (dB)'}>{(px, py) => <>
+  const floor = power ? 0 : bottom;
+  const level = degrees => power ? relativePower(fieldAt(radians(degrees)), strongest) : normalisedDb(fieldAt(radians(degrees)), strongest, bottom);
+  return <FigurePlot x={46} y={34} w={width - 66} h={height} xDomain={[-90, 90]} yDomain={[floor, power ? 1 : 0]} xTicks={[-90, -45, 0, 45, 90]} yTicks={power ? [0, 0.5, 1] : [-40, -30, -20, -10, 0].filter(tick => tick >= bottom)} xLabel="Angle from broadside (°)" yLabel={power ? 'Relative power' : 'Relative level (dB)'}>{(px, py) => <>
     {sectors.map(([from, to]) => <rect key={from} x={px(from)} y={py(power ? 1 : 0)} width={px(to) - px(from)} height={height} fill={tone.limit} fillOpacity=".16" />)}
     {children?.(px, py, level)}
     <Curve points={samples(level, -90, 90, 360)} px={px} py={py} tone={tone.sent} width={2.6} />
@@ -32,20 +32,19 @@ export function PatternLab({ initialLength = 0.5 }) {
   const [look, setLook] = useState(30);
   const [scale, setScale] = useState('db');
   const fieldAt = alpha => dipoleFieldAtElevation(alpha, length);
-  const { beam, directivity } = useMemo(() => {
+  const { beam, directivity, sectors } = useMemo(() => {
     const field = alpha => dipoleFieldAtElevation(alpha, length);
-    return { beam: analysePatternCut(field), directivity: directivityFromElevation(field) };
+    return { beam: analysePatternCut(field), directivity: directivityFromElevation(field), sectors: halfPowerSectors(field) };
   }, [length]);
   const { lowerDeg, upperDeg, strongest } = beam;
   const split = Math.abs(beam.peakAngle) > 0.05;
-  const sectors = split ? [[lowerDeg, upperDeg], [-upperDeg, -lowerDeg]] : [[lowerDeg, upperDeg]];
   const here = relativePower(fieldAt(radians(look)), strongest);
   const current = z => Math.sin(2 * Math.PI * (length / 2 - Math.abs(z)));
   const largest = length >= 0.5 ? 1 : current(0);
   const reversed = length > 1.001;
   const radius = (fromUp) => { const field = fieldAt(elevation(fromUp)); return scale === 'power' ? relativePower(field, strongest) : 1 - normalisedDb(field, strongest) / FLOOR_DB; };
 
-  return <Lab caption="Every short piece of the wire sends its own wave. Straight out from the wire those waves travel equal distances and arrive in step. Along other directions they arrive at different times and partly cancel. Along the wire itself nothing is sent.">
+  return <Lab caption="Every short piece of the wire sends its own wave. Straight out from the wire those waves travel equal distances. They arrive in step if all the current flows the same way. A reversed part cancels some of the total. Along other directions they arrive at different times and partly cancel. Along the wire itself nothing is sent.">
     <StagePair>
       <PlotStage formula="Wire and pattern" status={reversed ? 'part of the current is reversed' : 'current all one way'}><Drawing height={width => 2 * Math.min(108, (width - 122) / 2) + 66} maxWidth={440} label={`A wire ${show(length, 2)} wavelengths long, with its current drawn beside it, and its pattern in the plane of the wire. The strongest direction is ${split ? 'plus and minus ' : ''}${show(Math.abs(beam.peakAngle), 1)} degrees from broadside.`}>{(width, height) => {
         const r = Math.min(108, (width - 122) / 2); const [wx, x, y] = [44, 84 + (width - 122) / 2, height / 2 + 2]; const u = 2 * r / 1.5;
@@ -61,7 +60,7 @@ export function PatternLab({ initialLength = 0.5 }) {
           <PolarCurve x={x} y={y} r={r} value={radius} step={1} />
           <Guide d={`M${x} ${y}L${x + r * Math.sin(spoke)} ${y - r * Math.cos(spoke)}`} color={c.ink} /><Dot x={x + r * radius(90 - look) * Math.sin(spoke)} y={y - r * radius(90 - look) * Math.cos(spoke)} r={6} />
           <Mark x={x + r + 6} y={y + 5} anchor="start">0°</Mark><Mark x={x} y={y - r - 9}>90°</Mark><Mark x={x} y={y + r + 20}>−90°</Mark></>; }}</Drawing><Key><Legend items={[['current', tone.current], ['pattern', tone.sent], ['chosen direction', tone.total, 'dot']]} /></Key></PlotStage>
-      <PlotStage formula="Same pattern, straightened out" status={`beam ${angle(upperDeg - lowerDeg)} wide`}><Drawing height={268} maxWidth={440} label={`Level against angle. At ${show(look, 0)} degrees it is ${levelText(here)}. The half-power width is ${show(upperDeg - lowerDeg, 1)} degrees.`}>{width => <CutChart {...{ width, scale, fieldAt, strongest, sectors, look }} />}</Drawing><Key><Legend items={[['above half power', tone.limit, 'band'], ['chosen direction', tone.total, 'dot']]} /></Key></PlotStage>
+      <PlotStage formula="Same pattern, straightened out" status={`${split ? 'tilted beams' : 'beam'} ${angle(upperDeg - lowerDeg)} wide`}><Drawing height={268} maxWidth={440} label={`Level against angle. At ${show(look, 0)} degrees it is ${levelText(here)}. The half-power width is ${show(upperDeg - lowerDeg, 1)} degrees.`}>{width => <CutChart {...{ width, scale, fieldAt, strongest, sectors, look }} />}</Drawing><Key><Legend items={[['above half power', tone.limit, 'band'], ['chosen direction', tone.total, 'dot']]} /></Key></PlotStage>
     </StagePair>
     <ControlGroup title="Wire"><Slider name="Dipole length" min={0.1} max={1.5} step={0.05} value={length} onChange={setLength} format={showIn('λ', 2)} /></ControlGroup>
     <ControlGroup title="Reading"><Slider name="Direction from broadside" min={-90} max={90} step={5} value={look} onChange={setLook} format={showIn('°')} /><Segmented label="Scale" value={scale} options={scales} onChange={setScale} /></ControlGroup>
@@ -103,6 +102,11 @@ export function GainLab() {
   </Lab>;
 }
 
+const besideTheBeam = {
+  'stronger-copy': 'a copy is stronger than the beam', 'stronger-lobe': 'a second lobe is stronger', 'full-copy': 'full-strength copy in view',
+  'strong-lobe': 'strong second lobe', 'hidden-copy': 'copy hidden by the element pattern', 'one-beam': 'one main beam',
+};
+const ARRAY_FLOOR = -40;
 const elements = [['isotropic', 'Even in all directions'], ['dipole', 'Half-wave dipoles in line']];
 
 export function ArrayLab({ initialScan = 0 }) {
@@ -115,12 +119,16 @@ export function ArrayLab({ initialScan = 0 }) {
   const [scale, setScale] = useState('db');
   const shortest = element === 'dipole' ? 0.5 : 0.25;
   const spacing = Math.max(chosenSpacing, shortest);
-  const { weights, fieldAt, beam, directivity, lobes } = useMemo(() => {
+  const { weights, fieldAt, beam, directivity, lobes, beside } = useMemo(() => {
     const drive = tapers[taper].weights(count);
     const field = alpha => arrayFieldAt({ alpha, count, spacing, steerDeg: scan, weights: drive, element });
-    return { weights: drive, fieldAt: field, beam: analysePatternCut(field, { steerDeg: scan }), directivity: directivityFromElevation(field), lobes: gratingLobes({ spacing, steerDeg: scan }) };
+    const aimed = analysePatternCut(field, { steerDeg: scan });
+    const copies = gratingLobes({ spacing, steerDeg: scan });
+    return { weights: drive, fieldAt: field, beam: aimed, directivity: directivityFromElevation(field) * (aimed.peak / aimed.strongest) ** 2, lobes: copies, beside: secondBeamStatus({ fieldAt: field, copies, beam: aimed }) };
   }, [count, spacing, scan, taper, element]);
-  const { lowerDeg, upperDeg, strongest, peak, secondaryDb, firstNulls } = beam;
+  const { lowerDeg, upperDeg, strongest, secondaryDb, firstNulls } = beam;
+  const dipoles = element === 'dipole';
+  const besides = beside.kind === 'weaker-copy' ? `copy in view, ${show(beside.copyDb, 1, 'dB')}` : besideTheBeam[beside.kind];
   const step = 360 * spacing * (Math.sin(radians(look)) - Math.sin(radians(scan)));
   const total = weights.reduce((sum, w) => sum + w, 0);
   // Phases count from the middle of the row, turned so that the sum always points right.
@@ -128,9 +136,9 @@ export function ArrayLab({ initialScan = 0 }) {
   const arrows = weights.map((w, n) => ({ size: w / total, degrees: (n - (count - 1) / 2) * step + (middle < 0 ? 180 : 0), color: tone.sent }));
   const sector = lowerDeg !== null && upperDeg !== null;
   const edge = (value, digits = 2) => value === null ? 'outside the view' : angle(value, digits);
-  const here = relativePower(fieldAt(radians(look)), peak);
+  const here = relativePower(fieldAt(radians(look)), strongest);
 
-  return <Lab caption="Each element sends an equal wave, shown as one arrow. In the chosen direction every element is a little nearer than its neighbour, so each arrow turns by the same step. Where the arrows line up, there is a beam. Where they curl back to their start, there is a null.">
+  return <Lab caption="Each arrow is the wave from one element. Its length shows how strongly that element is driven. The turn from one arrow to the next combines the difference in path and the difference in feed phase. When that turn is zero or a whole circle, the arrows line up and there is a beam. Where they curl back to their start, there is a null.">
     <StagePair>
       <PlotStage formula="In the chosen direction" status={`each arrow turns ${show(step, 0, '°')}`}><Drawing height={width => 176 + Math.min(180, (width - 34) / 1.5)} maxWidth={440} label={`${count} elements spaced ${show(spacing, 2)} wavelengths apart, seen from ${show(look, 0)} degrees. Neighbouring waves differ by ${show(step, 0)} degrees. Their sum is ${show(100 * Math.abs(middle), 0)} percent of the most possible.`}>{(width, height) => {
         const size = Math.min(180, (width - 34) / 1.5); const perWave = Math.min(56, width * 0.5 / ((count - 1) * spacing)); const gap = perWave * spacing; const y = 92; const at = n => width / 2 + gap * (n - (count - 1) / 2);
@@ -140,9 +148,9 @@ export function ArrayLab({ initialScan = 0 }) {
           <path d={`M${width - 12 - perWave} 22h${perWave}m0 -4v8m${-perWave} -8v8`} fill="none" stroke={c.ink} strokeWidth="1.8" /><Mark x={width - 12} y={42} anchor="end">1 λ</Mark>
           <Mark x={12} y={top + 18} anchor="start">Arrows added end to end</Mark>
           <ArrowSum x={start[0]} y={start[1]} scale={size} parts={arrows} /></>; }}</Drawing><Key><Legend items={[['one element’s wave', tone.sent], ['sum', tone.total], ['drive strength', tone.current, 'band'], ['aimed direction', tone.limit, 'dashed']]} /></Key></PlotStage>
-      <PlotStage formula="Every direction" status={lobes.length ? 'full-strength copy in view' : 'one main beam'}><Drawing height={316} maxWidth={440} label={`Array pattern. The aimed beam peaks at ${show(beam.peakAngle, 2)} degrees. ${lobes.length ? `Array copies of the beam appear at ${lobes.map(a => show(a, 1)).join(' and ')} degrees.` : 'No copy of the beam appears.'}`}>{width => <CutChart {...{ width, scale, fieldAt, strongest, look }} height={222} sectors={sector ? [[lowerDeg, upperDeg]] : []}>{(px, py) => <>
-        {element === 'dipole' && <Curve points={samples(a => { const field = dipoleFieldAtElevation(radians(a), 0.5); return scale === 'power' ? field ** 2 : normalisedDb(field, 1); }, -90, 90, 120)} px={px} py={py} tone={tone.back} width={2} dash="7 4" />}
-        {lobes.map(a => <Guide key={a} d={`M${px(a)} ${py(scale === 'power' ? 0 : FLOOR_DB)}V${py(scale === 'power' ? 1 : 0)}`} color={tone.fault} width={2} dash="2 4" />)}</>}</CutChart>}</Drawing><Key><Legend items={[['array', tone.sent], ...(element === 'dipole' ? [['one dipole', tone.back, 'dashed']] : []), ...(lobes.length ? [['grating lobe', tone.fault, 'dashed']] : []), ['chosen direction', tone.total, 'dot']]} /></Key></PlotStage>
+      <PlotStage formula="Every direction" status={besides}><Drawing height={316} maxWidth={440} label={`Array pattern. The aimed beam peaks at ${show(beam.peakAngle, 2)} degrees. ${lobes.length ? `The array factor copies the beam at ${lobes.map(a => show(a, 1)).join(' and ')} degrees.` : 'The array factor makes no copy of the beam.'} Result: ${besides}.`}>{width => <CutChart {...{ width, scale, fieldAt, strongest, look }} height={222} bottom={ARRAY_FLOOR} sectors={sector ? [[lowerDeg, upperDeg]] : []}>{(px, py) => <>
+        {dipoles && <Curve points={samples(a => { const field = dipoleFieldAtElevation(radians(a), 0.5); return scale === 'power' ? field ** 2 : normalisedDb(field, 1, ARRAY_FLOOR); }, -90, 90, 120)} px={px} py={py} tone={tone.back} width={2} dash="7 4" />}
+        {lobes.map(a => <Guide key={a} d={`M${px(a)} ${py(scale === 'power' ? 0 : ARRAY_FLOOR)}V${py(scale === 'power' ? 1 : 0)}`} color={tone.fault} width={2} dash="2 4" />)}</>}</CutChart>}</Drawing><Key><Legend items={[['array', tone.sent], ...(dipoles ? [['one dipole', tone.back, 'dashed']] : []), ...(sector ? [['beam above half power', tone.limit, 'band']] : []), ...(lobes.length ? [[dipoles ? 'array-factor copy' : 'grating lobe', tone.fault, 'dashed']] : []), ['chosen direction', tone.total, 'dot']]} /></Key></PlotStage>
     </StagePair>
     <ControlGroup title="Array"><Slider name="Number of elements" min={2} max={16} value={count} onChange={setCount} /><Slider name="Element spacing" min={shortest} max={1.5} step={0.05} value={spacing} onChange={setSpacing} format={showIn('λ', 2)} /><Slider name="Scan angle" min={-60} max={60} step={5} value={scan} onChange={setScan} format={showIn('°')} /></ControlGroup>
     <ControlGroup title="Elements and drive"><Segmented label="Each element" value={element} options={elements} onChange={setElement} /><Select name="Drive strength" value={taper} options={Object.entries(tapers).map(([key, { label }]) => [key, label])} onChange={setTaper} /></ControlGroup>
@@ -150,8 +158,8 @@ export function ArrayLab({ initialScan = 0 }) {
     <Metrics items={[
       ['Beam peak', angle(beam.peakAngle, 2)], ['Beamwidth', sector ? angle(upperDeg - lowerDeg) : 'reaches the edge'], ['Half-power edges', `${edge(lowerDeg)} and ${edge(upperDeg)}`],
       ['First nulls', firstNulls.some(value => value !== null) ? firstNulls.map(value => value === null ? 'none' : angle(value, 2)).join(' and ') : 'none in view'],
-      ['Highest other peak', Number.isFinite(secondaryDb) ? show(secondaryDb, 1, 'dB') : 'none in view'], ['Grating lobes', lobes.length ? lobes.map(a => angle(a)).join(', ') : 'none in view'],
-      ['Directivity', show(inDb(directivity), 2, 'dBi')], ['Level this way', levelText(here)],
+      ['Highest other peak', !Number.isFinite(secondaryDb) ? 'none in view' : secondaryDb > 0.05 ? `${show(secondaryDb, 1, 'dB')} above the beam` : show(secondaryDb, 1, 'dB')], [dipoles ? 'Array-factor copies' : 'Grating lobes', lobes.length ? lobes.map(a => angle(a)).join(', ') : 'none in view'],
+      ['Beam directivity', show(inDb(directivity), 2, 'dBi')], ['Level this way', levelText(here)],
     ]} />
   </Lab>;
 }
@@ -196,7 +204,7 @@ export function SmallAntennaLab() {
         <circle cx={x} cy={y} r={r} fill={tone.sent} fillOpacity=".1" stroke={tone.sent} strokeWidth="2" strokeDasharray="5 4" /><path d={`M${x} ${y - r}V${y + r}`} stroke={c.ink} strokeWidth="4" strokeLinecap="round" />
         <path d={'M' + samples(t => t, 0, 1, 60).map(([t]) => `${(x + (t - 0.5) * 0.5 * u).toFixed(1)} ${(186 - 12 * Math.sin(Math.PI * t)).toFixed(1)}`).join('L')} fill="none" stroke={tone.sent} strokeWidth="2.6" /><Mark x={x} y={206}>half a wavelength, same scale</Mark>
         <rect x={12} y={234} width={Math.max(0, cut - 12)} height="24" fill={tone.sent} fillOpacity=".4" stroke={tone.sent} strokeWidth="1.6" />{loss > 0 && <rect x={cut} y={234} width={width - 12 - cut} height="24" fill={tone.fault} fillOpacity=".14" stroke={tone.fault} strokeWidth="1.6" strokeDasharray="4 3" />}<Mark x={12} y={226} anchor="start">Accepted power</Mark><Mark x={12} y={278} anchor="start">{`wave ${show(efficiency, 0, '%')}`}</Mark><Mark x={width - 12} y={278} anchor="end" color={tone.fault}>{`heat ${show(100 - efficiency, 0, '%')}`}</Mark></>; }}</Drawing></PlotStage>
-      <PlotStage formula="Widest band the size allows" status={`${show(100 * bandwidth, bandwidth < 0.01 ? 2 : 1, '%')} of the centre frequency`}><Drawing height={300} maxWidth={440} label={`Greatest matched bandwidth against sphere radius, on a logarithmic scale. At ${show(radius, 3)} wavelengths it is ${show(100 * bandwidth, 2)} percent.`}>{width => <FigurePlot x={54} y={34} w={width - 74} h={208} xDomain={[0.02, 0.12]} yDomain={[-1, 1.5]} xTicks={[0.02, 0.07, 0.12]} yTicks={[[-1, '0.1'], [0, '1'], [1, '10']]} xLabel="Sphere radius (λ)" yLabel="Bandwidth (%)">{(px, py) => <><Curve points={samples(a => log(100 * smallAntennaLimit(a).bandwidth), 0.02, 0.12, 80)} px={px} py={py} tone={tone.total} width={2.8} /><Dot x={px(radius)} y={py(log(100 * bandwidth))} r={6.5} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['limit for VSWR 2, no loss', tone.total]]} /></Key></PlotStage>
+      <PlotStage formula="Widest band the size allows" status={`${show(100 * bandwidth, bandwidth < 0.01 ? 2 : 1, '%')} of the centre frequency`}><Drawing height={300} maxWidth={440} label={`Greatest matched bandwidth against sphere radius, on a logarithmic scale. At ${show(radius, 3)} wavelengths it is ${show(100 * bandwidth, 2)} percent.`}>{width => <FigurePlot x={54} y={34} w={width - 74} h={208} xDomain={[0.02, 0.12]} yDomain={[-1, 1.5]} xTicks={[0.02, 0.07, 0.12]} yTicks={[[-1, '0.1'], [0, '1'], [1, '10']]} xLabel="Sphere radius (λ)" yLabel="Bandwidth (%)">{(px, py) => <><Curve points={samples(a => log(100 * smallAntennaLimit(a).bandwidth), 0.02, 0.12, 80)} px={px} py={py} tone={tone.total} width={2.8} /><Dot x={px(radius)} y={py(log(100 * bandwidth))} r={6.5} /></>}</FigurePlot>}</Drawing><Key><Legend items={[['limit for one mode, VSWR 2, no loss', tone.total]]} /></Key></PlotStage>
     </StagePair>
     <ControlGroup title="Antenna"><Slider name="Sphere radius" min={0.02} max={0.12} step={0.001} value={radius} onChange={setRadius} format={showIn('λ', 3)} /><Slider name="Loss resistance" min={0} max={5} step={0.25} value={loss} onChange={setLoss} format={showIn('Ω', 2)} /></ControlGroup>
     <Metrics items={[['Electrical size ka', show(ka, 3)], ['Lowest Q', show(q, 1)], ['Radiation resistance', show(resistance, 2, 'Ω')], ['Radiation efficiency', show(efficiency, 0, '%')]]} />

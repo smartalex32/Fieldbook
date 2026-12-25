@@ -4,14 +4,19 @@ import { C, abs, add, div, scale } from './complex.js';
 
 const turn = 2 * Math.PI;
 
-/** One electric field line of an oscillating short dipole: closed loops as lists of [across, along] in wavelengths. `level` picks the line. */
+/**
+ * One electric field line of an oscillating short dipole: closed loops as lists of [across, along] in wavelengths. `level` picks the line.
+ * Points run the way the field points. Every loop that starts inside `reach` is returned whole, so a drawing must clip it.
+ */
 export function dipoleFieldLoops(phase, level, reach = 1.6, count = 480) {
   // The lines are contours of sin²θ · g(r), with g from the exact field of an oscillating dipole.
   const strength = r => { const x = turn * r; return Math.cos(x - phase) / x + Math.sin(x - phase); };
   const beyond = r => Math.abs(strength(r)) - level;
   const edges = beyond(0.02) > 0 ? [0.02] : [];
-  for (let i = 1; i <= count; i++) {
-    let [a, b] = [0.02 + (reach - 0.02) * (i - 1) / count, 0.02 + (reach - 0.02) * i / count];
+  const step = (reach - 0.02) / count;
+  // A loop still open at `reach` closes within half a wavelength, because the field reverses there.
+  for (let i = 1; i <= count || (edges.length % 2 && 0.02 + step * i < reach + 1); i++) {
+    let [a, b] = [0.02 + step * (i - 1), 0.02 + step * i];
     if (beyond(a) > 0 === beyond(b) > 0) continue;
     for (let pass = 0; pass < 30; pass++) {
       const middle = (a + b) / 2;
@@ -19,16 +24,16 @@ export function dipoleFieldLoops(phase, level, reach = 1.6, count = 480) {
     }
     edges.push((a + b) / 2);
   }
-  if (edges.length % 2) edges.push(reach);
   // Each pair of edges bounds one loop. Points gather at its two ends, where the line turns fastest.
-  return Array.from({ length: edges.length / 2 }, (_, k) => {
+  return Array.from({ length: Math.floor(edges.length / 2) }, (_, k) => {
     const [from, to] = [edges[2 * k], edges[2 * k + 1]];
     const upper = Array.from({ length: 49 }, (_, i) => {
       const r = (from + to) / 2 - (to - from) / 2 * Math.cos(Math.PI * i / 48);
       const theta = Math.asin(Math.sqrt(Math.min(1, level / Math.abs(strength(r)))));
       return [r * Math.sin(theta), r * Math.cos(theta)];
     });
-    return [...upper, ...upper.map(([across, along]) => [across, -along]).reverse()];
+    const loop = [...upper, ...upper.map(([across, along]) => [across, -along]).reverse()];
+    return strength((from + to) / 2) > 0 ? loop : loop.reverse();
   });
 }
 
@@ -96,6 +101,9 @@ export function echoShape(x, beta = 6) {
   const value = root < 1e-6 ? 1 : inside > 0 ? Math.sinh(root) / root : Math.sin(root) / root;
   return value * beta / Math.sinh(beta);
 }
+
+/** Two neighbouring echoes show as one peak until their gap is a little more than one peak width. */
+export const echoesMerge = (gap, peakWidth) => gap < 1.1 * peakWidth;
 
 /** Size of the time response at `distance` metres. The response repeats after half a wave per frequency step. */
 export function echoResponse({ echoes, spanHz, points, speed, centreHz = 6e9 }, distance) {

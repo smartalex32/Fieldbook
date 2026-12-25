@@ -1,6 +1,7 @@
 import React from 'react';
 import { calibrationSweep, measure } from '../labs/calibration-models.js';
 import { C, polar } from '../labs/complex.js';
+import { ringing, ringingSpectrumDb } from '../labs/fdtd-models.js';
 import { echoResponse, feedNoise } from '../labs/field-models.js';
 import { Arrow, Box, c, Cross, Curve, Dish, Dot, FigurePlot, Fronts, Guide, Line, Mark, Note, samples, show, Span, Tick, tone, Wave } from './parts.jsx';
 
@@ -41,7 +42,7 @@ function ThreeTerms() {
 const shown = { e00: polar(0.16, 0.9), e11: polar(0.22, -1.2), tracking: polar(0.78, 0.45) };
 function ThreeStandards() {
   const [y, r] = [98, 62]; const place = (x, [a, b]) => [x + r * a, y - r * b];
-  return <>{[[82, 'what they truly are', g => g], [298, 'what the analyser reads', g => measure(shown, g)]].map(([x, name, read]) => <g key={name}><circle cx={x} cy={y} r={r} fill="none" stroke={tone.frame} strokeWidth="1.8" /><path d={`M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`} stroke={tone.frame} strokeWidth="1" />{[[-1, 'short'], [1, 'open'], [0, 'load']].map(([g, label]) => { const [px, py] = place(x, read(C(g))); return <g key={label}><Dot x={px} y={py} color={x > 200 ? tone.back : tone.total} /><Mark x={px + (g === 1 ? -6 : 0)} y={py + (g ? 21 : -10)} anchor={g === 1 ? 'end' : g ? 'start' : 'middle'}>{label}</Mark></g>; })}<Mark x={x} y={22}>{name}</Mark></g>)}<Arrow x1={160} y1={98} x2={216} y2={98} color={c.ink} width={2.6} /><Note x={200} y={186}>three known parts are enough to find three errors</Note></>;
+  return <>{[[82, 'what they truly are', g => g], [298, 'what the analyser reads', g => measure(shown, g)]].map(([x, name, read]) => <g key={name}><circle cx={x} cy={y} r={r} fill="none" stroke={tone.frame} strokeWidth="1.8" /><path d={`M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`} stroke={tone.frame} strokeWidth="1" />{[[-1, 'short', 7, 21, 'middle'], [1, 'open', 10, -4, 'start'], [0, 'load', 9, -5, 'start']].map(([g, label, dx, dy, anchor]) => { const [px, py] = place(x, read(C(g))); return <g key={label}><Dot x={px} y={py} color={x > 200 ? tone.back : tone.total} />{x > 200 ? <Mark x={px + dx} y={py + dy} anchor={anchor}>{label}</Mark> : <Mark x={px - 8 * g + (g ? 0 : 8)} y={py + (g ? -8 : 16)} anchor={g === 1 ? 'end' : 'start'}>{label}</Mark>}</g>; })}<Mark x={x} y={22}>{name}</Mark></g>)}<Arrow x1={160} y1={98} x2={216} y2={98} color={c.ink} width={2.6} /><Note x={200} y={186}>three known parts are enough to find three errors</Note></>;
 }
 
 function WhatIsLeft() {
@@ -66,7 +67,7 @@ function ReflectionRipple() {
 }
 
 function NoiseTemperature() {
-  return <>{[[82, 30, 'cold sky', '30 K'], [298, 290, 'warm cable', '290 K']].map(([x, kelvin, name, text]) => { const a = 24 * Math.sqrt(kelvin / 290); return <g key={name}><rect x={x - 76} y="44" width="152" height="66" fill={kelvin > 100 ? tone.fault : tone.back} fillOpacity=".1" /><path d={outline(Array.from({ length: 77 }, (_, k) => [x - 76 + 2 * k, 77 + a * grain(k * 1.7 + (kelvin > 100 ? 3 : 0))]))} fill="none" stroke={kelvin > 100 ? tone.fault : tone.back} strokeWidth="1.8" strokeLinejoin="round" /><Mark x={x} y={26}>{name}</Mark><Mark x={x} y={134} mono>{text}</Mark></g>; })}<Note x={200} y={158}>a warmer source gives more noise power, k·T·B</Note></>;
+  return <>{[[82, 30, 'cold sky', '30 K'], [298, 290, 'warm cable', '290 K']].map(([x, kelvin, name, text]) => { const a = 24 * Math.sqrt(kelvin / 290); return <g key={name}><rect x={x - 76} y="44" width="152" height="66" fill={kelvin > 100 ? tone.fault : tone.back} fillOpacity=".1" /><path d={outline(Array.from({ length: 77 }, (_, k) => [x - 76 + 2 * k, 77 + a * grain(k * 1.7 + (kelvin > 100 ? 3 : 0))]))} fill="none" stroke={kelvin > 100 ? tone.fault : tone.back} strokeWidth="1.8" strokeLinejoin="round" /><Mark x={x} y={26}>{name}</Mark><Mark x={x} y={134} mono>{text}</Mark></g>; })}<Note x={200} y={158}>a warmer source gives more noise power</Note></>;
 }
 
 function NoiseAtOnePlane() {
@@ -109,13 +110,12 @@ function PulseAndBand() {
 }
 
 function OpenBoundary() {
-  return <>{[[102, 'absorbs, λ/4 away', true], [300, 'a wall sends it back', false]].map(([x, name, good]) => <g key={name}>{good && <rect x={x - 88} y="36" width="176" height="126" fill={tone.back} fillOpacity=".3" />}<rect x={x - 76} y="48" width="152" height="102" fill={c.plot} stroke={good ? tone.back : tone.frame} strokeWidth={good ? 1.6 : 5} /><path d={`M${x} 82V116`} stroke={c.ink} strokeWidth="5" strokeLinecap="round" /><Fronts x={x} y={99} radii={[24, 42]} from={-50} to={50} /><Fronts x={x} y={99} radii={[24, 42]} from={130} to={230} />{!good && [1, -1].map(s => <Arrow key={s} x1={x + s * 72} y1={74} x2={x + s * 36} y2={60} color={tone.fault} width={2.6} />)}{good && <Span x1={x + 3} y1={138} x2={x + 74} y2={138} />}<Mark x={x} y={22}>{name}</Mark></g>)}<Note x={300} y={182}>looks like a false resonance</Note><Note x={102} y={182}>like open space</Note></>;
+  return <>{[[102, 'absorbs, at least λ/4 away', true], [300, 'a wall sends it back', false]].map(([x, name, good]) => <g key={name}>{good && <rect x={x - 88} y="36" width="176" height="126" fill={tone.back} fillOpacity=".3" />}<rect x={x - 76} y="48" width="152" height="102" fill={c.plot} stroke={good ? tone.back : tone.frame} strokeWidth={good ? 1.6 : 5} /><path d={`M${x} 82V116`} stroke={c.ink} strokeWidth="5" strokeLinecap="round" /><Fronts x={x} y={99} radii={[36]} from={-50} to={50} /><Fronts x={x} y={99} radii={[36]} from={130} to={230} />{!good && [1, -1].map(s => <Arrow key={s} x1={x + s * 72} y1={74} x2={x + s * 36} y2={60} color={tone.fault} width={2.6} />)}{good && <Span x1={x + 3} y1={138} x2={x + 74} y2={138} />}<Mark x={x} y={22}>{name}</Mark></g>)}<Note x={300} y={182}>looks like a false resonance</Note><Note x={102} y={182}>like open space</Note></>;
 }
 
 function StopTooEarly() {
-  const ring = t => Math.exp(-t / 3) * Math.cos(2 * Math.PI * 1.3 * t);
-  const line = f => 1 / Math.hypot(1, 9 * (f - 1)); const cut = f => { const u = f - 1; const a = 2 * Math.PI * 1.55; return Math.hypot(1 - 0.36 * Math.cos(a * u * 6), 0.36 * Math.sin(a * u * 6)) / Math.hypot(1, 9 * u) / 1; };
-  return <><FigurePlot x={36} y={38} w={142} h={92} xDomain={[0, 12]} yDomain={[-1, 1]} xTicks={[]} yTicks={[-1, 0, 1]}>{(px, py) => <><Curve points={samples(ring, 0, 12, 300)} px={px} py={py} tone={tone.sent} width={1.8} /><Guide d={`M${px(3)} ${py(1)}V${py(-1)}`} color={tone.fault} width={2.6} dash="6 4" /></>}</FigurePlot><Mark x={107} y={22}>field at a port</Mark><Mark x={76} y={150} color={tone.fault}>stopped here</Mark><FigurePlot x={226} y={38} w={156} h={92} xDomain={[0.4, 1.6]} yDomain={[0, 1.4]} xTicks={[]} yTicks={[0, 1]}>{(px, py) => <><Curve points={samples(cut, 0.4, 1.6, 200)} px={px} py={py} tone={tone.fault} dash="5 3" /><Curve points={samples(line, 0.4, 1.6, 160)} px={px} py={py} tone={tone.sent} width={2.8} /></>}</FigurePlot><Mark x={304} y={22}>its spectrum</Mark><Mark x={304} y={150} color={tone.fault}>dashed: false ripple</Mark></>;
+  const stop = 3; const spectrum = end => samples(f => ringingSpectrumDb(f, end), 0.5, 1.5, 200);
+  return <><FigurePlot x={36} y={38} w={142} h={104} xDomain={[0, 12]} yDomain={[-1, 1]} xTicks={[]} yTicks={[-1, 0, 1]}>{(px, py) => <><Curve points={samples(ringing.at, 0, 12, 300)} px={px} py={py} tone={tone.sent} width={1.8} /><Guide d={`M${px(stop)} ${py(1)}V${py(-1)}`} color={tone.fault} width={2.6} dash="6 4" /></>}</FigurePlot><Mark x={107} y={22}>field at a port</Mark><Mark x={76} y={162} color={tone.fault}>stopped here</Mark><FigurePlot x={234} y={38} w={150} h={104} xDomain={[0.5, 1.5]} yDomain={[-36, 0]} xTicks={[]} yTicks={[-30, -20, -10, 0]}>{(px, py) => <><Curve points={spectrum(Infinity)} px={px} py={py} tone={tone.sent} width={2.8} /><Curve points={spectrum(stop)} px={px} py={py} tone={tone.fault} width={2.2} dash="5 3" /></>}</FigurePlot><Mark x={304} y={22}>its spectrum (dB)</Mark><Mark x={304} y={162} color={tone.fault}>dashed: stopped early</Mark><Note x={304} y={180}>solid: left to die away</Note></>;
 }
 
 function TwoQuestions() {
@@ -155,7 +155,7 @@ export default {
   'cost-of-halving': [194, CostOfHalving],
   'sources-ports-and-boundaries': [178, PulseAndBand],
   'open-boundary': [192, OpenBoundary],
-  'stop-too-early': [160, StopTooEarly],
+  'stop-too-early': [190, StopTooEarly],
   'two-questions': [194, TwoQuestions],
   'is-the-simulation-credible': [218, Settling],
   'input-uncertainty': [212, InputUncertainty],

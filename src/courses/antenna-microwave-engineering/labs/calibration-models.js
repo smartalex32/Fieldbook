@@ -56,6 +56,15 @@ export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatc
   return { rows, rawSpanDb: span('rawDb'), correctedSpanDb: span('correctedDb'), terms, solved };
 }
 
+/** Chart limits that hold every low reading and at least 16 dB above the true value, in four equal steps of a round size. */
+export function calibrationAxis(rows, deviceReturnLossDb) {
+  const middle = 4 * Math.round(deviceReturnLossDb / 4);
+  const smallest = Math.min(...rows.flatMap(row => [row.rawDb, row.correctedDb, row.trueDb]));
+  const low = Math.max(0, Math.min(middle - 16, 4 * Math.floor(smallest / 4)));
+  const step = Math.max(8, 4 * Math.ceil((middle + 16 - low) / 16));
+  return { low, high: low + 4 * step, step };
+}
+
 /** Return loss of two fixed magnitudes with any relative phase and no other error terms. */
 export const directivityBound = (deviceReturnLossDb, directivityDb) => {
   const g = dbToMagnitude(-deviceReturnLossDb);

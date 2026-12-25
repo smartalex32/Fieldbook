@@ -76,6 +76,23 @@ export function reflectionExperiment({ cellsPerWavelength, courant, epsilonR }) 
   };
 }
 
+/** A port signal that keeps ringing: exp(−t/3) cos(2π 1.3 t), with t in the same units as `stop`. */
+export const ringing = { decay: 3, cycles: 1.3, at: t => Math.exp(-t / 3) * Math.cos(2 * Math.PI * 1.3 * t) };
+
+/** Size of the spectrum of that signal when the run ends at `stop`, in dB below the peak of a full run. `ratio` is frequency over the ringing frequency. */
+export function ringingSpectrumDb(ratio, stop = Infinity) {
+  const rate = 1 / ringing.decay;
+  const centre = 2 * Math.PI * ringing.cycles;
+  const part = (f, end) => [1, -1].reduce(([re, im], sign) => {
+    const w = centre * (f - sign);
+    const left = Math.exp(-rate * end);
+    const [a, b] = left ? [1 - left * Math.cos(w * end), left * Math.sin(w * end)] : [1, 0];
+    const size = 2 * (rate ** 2 + w ** 2);
+    return [re + (a * rate + b * w) / size, im + (b * rate - a * w) / size];
+  }, [0, 0]);
+  return 20 * Math.log10(Math.hypot(...part(ratio, stop)) / Math.hypot(...part(1, Infinity)));
+}
+
 /** The whole field at `perPeriod` moments in each carrier period, for drawing the pulse as it moves. */
 export function fieldFrames({ cellsPerWavelength, courant, epsilonR, perPeriod = 10 }) {
   const stepsPerFrame = cellsPerWavelength / courant / perPeriod;

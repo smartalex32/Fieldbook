@@ -118,6 +118,7 @@ test('antenna labs reach the results named in their prompts', async ({ page }) =
   lab = await openLab(page, course, 'small-antennas-and-bandwidth');
   await lab.getByRole('slider', { name: 'Sphere radius' }).fill('0.036');
   await expect(labMetric(lab, 'Lowest Q')).toHaveText('90.8');
+  await expect(labMetric(lab, 'Radiation efficiency')).toHaveText('51%');
 
   lab = await openLab(page, course, 'patch-antennas');
   await lab.getByRole('slider', { name: 'Feed depth' }).fill('0.355');
@@ -128,6 +129,9 @@ test('antenna labs reach the results named in their prompts', async ({ page }) =
   await expect(labMetric(lab, 'Half-power beamwidth')).toHaveText('5.9°');
   await lab.getByRole('slider', { name: 'Diameter' }).fill('20');
   await expect(labMetric(lab, 'Half-power beamwidth')).toHaveText('2.9°');
+  await lab.getByRole('radio', { name: 'Square' }).click();
+  await lab.getByRole('combobox', { name: 'Field across the opening' }).selectOption({ label: 'Cosine, both ways' });
+  await expect(labMetric(lab, 'Taper efficiency')).toHaveText('0.657');
 
   lab = await openLab(page, course, 'reflector-antennas');
   await expect(labMetric(lab, 'Gain toward the target')).toHaveText('40.6 dBi');
@@ -139,12 +143,16 @@ test('network and evidence labs reach the results named in their prompts', async
   await expect(labMetric(lab, 'Transformation Q')).toHaveText('1.00');
   await lab.getByRole('combobox', { name: 'Network' }).selectOption('series-first');
   await expect(lab.getByRole('status').filter({ hasText: 'this network cannot match the load' })).toBeVisible();
+  await expect(labMetric(lab, 'Band below −10 dB')).toHaveText('no network');
+  await expect(lab.getByText('one more part can finish from here', { exact: true })).toBeVisible();
+  await expect(lab.getByText('load without a match', { exact: true })).toBeVisible();
   await lab.getByRole('combobox', { name: 'Network' }).selectOption('stub');
   await lab.getByRole('slider', { name: 'Load resistance' }).fill('50');
   await expect(labMetric(lab, 'Second part')).toHaveText('stub 0.0000 λ');
 
   lab = await openLab(page, course, 'scattering-parameters');
   await expect(labMetric(lab, 'Insertion loss')).toHaveText('6.00 dB');
+  await expect(lab.getByText('S₁₁: nothing returns', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Pad attenuation' }).press('Home');
   await expect(labMetric(lab, 'Insertion loss')).toHaveText('0.00 dB');
   await expect(labMetric(lab, 'Return loss')).toHaveText('nothing returns');
@@ -157,6 +165,8 @@ test('network and evidence labs reach the results named in their prompts', async
   await expect(labMetric(lab, 'Angle of S₁₁')).toHaveText('−133.3°');
   await expect(labMetric(lab, 'Angle of S₂₁')).toHaveText('−88.3°');
   await expect(labMetric(lab, 'Return loss')).toHaveText('12.30 dB');
+  await lab.getByRole('slider', { name: 'Load on port 2' }).fill('50');
+  await expect(lab.getByText('S₁₁ is zero, so only S₂₁ turns', { exact: true })).toBeVisible();
 
   lab = await openLab(page, course, 'filters-from-prototypes');
   await expect(labMetric(lab, 'Loss at f₀')).toHaveText('3.01 dB');
@@ -164,6 +174,7 @@ test('network and evidence labs reach the results named in their prompts', async
   await expect(labMetric(lab, 'Loss at 2 f₀')).toHaveText('42.1 dB');
   await lab.getByRole('radio', { name: /Chebyshev/ }).click();
   await expect(labMetric(lab, 'Loss at 2 f₀')).toHaveText('64.9 dB');
+  await expect(labMetric(lab, 'Loss at f₀')).toHaveText('0.50 dB');
 
   lab = await openLab(page, course, 'resonators-and-quality-factor');
   await expect(labMetric(lab, 'Insertion loss at the peak')).toHaveText('6.02 dB');
@@ -171,6 +182,8 @@ test('network and evidence labs reach the results named in their prompts', async
   lab = await openLab(page, course, 'network-analyser-measurements');
   await expect(lab.getByText('two separate peaks', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Distance to the fault' }).fill('0.6');
+  await expect(lab.getByText('the two peaks merge', { exact: true })).toBeVisible();
+  await lab.getByRole('slider', { name: 'Distance to the fault' }).fill('0.65');
   await expect(lab.getByText('the two peaks merge', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Distance to the fault' }).fill('3');
   await lab.getByRole('slider', { name: 'Number of points' }).fill('31');
@@ -209,6 +222,11 @@ test('array landmarks follow the intended lobe with equal end-fire aliases', asy
   const spacing = lab.getByRole('slider', { name: 'Element spacing' });
   await spacing.fill('0.75');
   await expect(labMetric(lab, 'Grating lobes')).toHaveText('−56.4°');
+  await expect(lab.getByText('full-strength copy in view', { exact: true })).toBeVisible();
+  await spacing.fill('0.65');
+  await expect(labMetric(lab, 'Grating lobes')).toHaveText('none in view');
+  await expect(labMetric(lab, 'Highest other peak')).toHaveText('−0.6 dB');
+  await expect(lab.getByText('strong second lobe', { exact: true })).toBeVisible();
   await spacing.fill('1');
   await lab.getByRole('slider', { name: 'Scan angle' }).fill('0');
   await expect(labMetric(lab, 'Beam peak')).toHaveText('0.00°');
@@ -221,6 +239,17 @@ test('array landmarks follow the intended lobe with equal end-fire aliases', asy
   await lab.getByRole('radio', { name: 'Half-wave dipoles in line' }).click();
   await expect(spacing).toHaveValue('0.5');
   await expect(spacing).toHaveAttribute('min', '0.5');
+  await expect(lab.getByText('one main beam', { exact: true })).toBeVisible();
+  await spacing.fill('1');
+  await expect(labMetric(lab, 'Array-factor copies')).toHaveText('−90.0°, 90.0°');
+  await expect(lab.getByText('copy hidden by the element pattern', { exact: true })).toBeVisible();
+  await spacing.fill('0.75');
+  await lab.getByRole('slider', { name: 'Scan angle' }).fill('60');
+  await lab.getByRole('slider', { name: 'Chosen direction' }).fill('-28');
+  await expect(lab.getByText('a copy is stronger than the beam', { exact: true })).toBeVisible();
+  await expect(labMetric(lab, 'Highest other peak')).toHaveText('5.6 dB above the beam');
+  await expect(labMetric(lab, 'Beam directivity')).toHaveText('4.21 dBi');
+  await expect(labMetric(lab, 'Level this way')).toHaveText('0.0 dB');
 });
 
 test('one-port calibration separates fixed leakage, load errors and instrument symbols', async ({ page }) => {
@@ -246,6 +275,7 @@ test('one-port calibration separates fixed leakage, load errors and instrument s
   await expect(range).toContainText('no upper limit');
   await lab.getByRole('combobox', { name: 'Calibration load' }).selectOption('40');
   await expect(labMetric(lab, 'Highest corrected reading')).toHaveText('76.71 dB');
+  await expect(lab.getByText('An arrow at the top marks a reading above the chart.', { exact: true })).toBeVisible();
 });
 
 test('cutoff and pulse landmarks have written equivalents', async ({ page }) => {

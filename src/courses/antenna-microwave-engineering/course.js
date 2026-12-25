@@ -64,7 +64,7 @@ export default {
       .reduce((minutes, lesson) => minutes + lesson.minutes, 75),
     audience: 'STEM professionals working with civilian radio links, scientific receivers or educational electromagnetic measurements.',
     prerequisites: [
-      { label: 'Start with algebra, trigonometry, graph reading and SI units. Review radio waves, phasors, power ratios and transmission lines as needed.' },
+      { label: 'Start with algebra, trigonometry, graph reading and SI units. Review radio waves, phasors, power ratios and transmission lines as needed. The linked Smith chart lesson is required before the matching and microwave networks unit, which gives only a short recap.' },
     ],
     objectives: [
       'Read an antenna pattern and account for gain, efficiency, pointing, matching and polarisation separately.',
