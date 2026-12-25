@@ -17,7 +17,8 @@ export const diagrams = {
   'choose-the-time': ['A test that sets its own time', 'With the real clock, the same test can give two answers. With a fixed clock, a test can stand exactly on the limit or one second past it.'],
   'fail-early-or-late': ['When does the missing clock show up?', 'The program that looks up its clock runs until the first check needs one. The program that must be given a clock cannot even be built without it.'],
 
-  'pat-creational-patterns-modern': ['A reader and a writer that belong together', 'Two separate choices can contradict each other. One factory hands out both parts, so the file keeps its format.'],
+  'pat-creational-patterns-modern': ['One open step, or one choice for a pair', 'The base importer always runs the same steps. Each subclass only decides which reader the dashed step makes. An abstract factory is chosen once and hands out several parts that fit together.'],
+  'matching-pair': ['A reader and a writer that belong together', 'Two separate choices can contradict each other. One factory hands out both parts, so the file keeps its format.'],
   'collect-then-build': ['Collect first, check once, then hand over', 'The settings arrive over three screens. build() looks at all of them together, and an unusable combination never gets out.'],
   'copy-the-style-too': ['A copy that still shares something', 'Somebody colours the copy gold. If both notes point to one style, the original changes too.'],
   'tests-that-share': ['The first test changes the world of the second', 'With one shared object, test 1 switches the unit to °F and test 2 finds it that way. With separate objects, the order of the tests does not matter.'],
@@ -35,13 +36,14 @@ export const diagrams = {
   'same-drag-three-rules': ['One drag, three places to land', 'The shape is dragged to 13 each time. The grid has a line every 10, and the guide is a line at 12. The rule alone decides where the shape lands.'],
   'first-who-can-help': ['Pass it on until somebody takes it', 'The three handlers are asked from left to right. As soon as one takes the drag, nobody after it is asked.'],
 
-  'pat-behavioral-observer-state': ['The news and the truth should agree', 'Each horizontal line is one part of the program, and time runs to the right. The badge hears “changed!” and asks back at once. It gets the right answer only if the mode was saved first.'],
-  'the-mode-decides': ['The same button does two things', 'Cancel always ends in idle. What has to be done on the way depends on the mode in which it was pressed.'],
+  'pat-behavioral-observer-state': ['The news and the truth should agree', 'Each horizontal line is one part of the program, and time runs to the right. The badge and the chart each hear “changed!” and ask back at once. They get the right answer only if the mode was saved first.'],
+  'the-mode-decides': ['Each mode has its own Cancel', 'The connection passes Cancel to its current mode, here connecting. Each mode is an object with its own answer. When the mode changes, the pointer moves to another object.'],
   'hub-not-web': ['Six connections or four', 'With four parts that all call one another, there are six connections to keep working. With a controller in the middle, each part has one.'],
   'one-step-is-open': ['A fixed order with one open step', 'The dashed step is left open by the parent. Each subclass supplies its own way to read, and nobody can change the order.'],
   'one-at-a-time': ['The tree inside, the sequence outside', 'The caller asks for the next element again and again. It gets A, B, C, D, E and never learns that they are stored as a tree.'],
 
-  'pat-functional-alternatives-adts': ['Which side of the table grows?', 'Each row is an operation and each column is a kind of shape. A new operation fills one row in one place. A new kind adds a cell to every operation.'],
+  'pat-functional-alternatives-adts': ['Two calls find the right method', 'The document asks each shape to accept the same visitor. The shape then calls the method for its own kind. It returns a new shape on the grid line at 10 with the other field kept.'],
+  'row-or-column': ['Which side of the table grows?', 'Each row is an operation and each column is a kind of shape. A new operation fills one row in one place. A new kind adds a cell to every operation.'],
   'one-of-these': ['A tag says which fields to expect', 'A node is a note or a rectangle, and each has its own fields. If a line is added, the compiler can point to the case that move does not handle yet.'],
   'both-must-pass': ['A stored rule, tested on two readings', 'The rule “fresh AND from Hill” is a small tree. Each lower box answers yes or no, and AND needs two times yes.'],
 

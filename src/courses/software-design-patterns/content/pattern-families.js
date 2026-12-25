@@ -243,7 +243,7 @@ For a fixed set of modes, a table or one function can list what each mode does f
       prompt: 'An importer always runs read, validate and publish in that order, but the read step varies with input. How can it express that invariant order?',
       answer: 'Use a Template Method that calls read, validate and publish in order, with read supplied by a subclass. Passing one read function also keeps the order fixed.',
     }, {
-      prompt: 'Reconnect and send both switch among five connection modes. Where should that repeated mode behavior live?',
+      prompt: 'Reconnect and send both switch among five connection modes. Where should that repeated mode behaviour live?',
       answer: 'Give each mode a State object, or use one function listing what every mode does for each event if the modes form a fixed set.',
     },
       {

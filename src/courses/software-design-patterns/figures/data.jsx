@@ -9,6 +9,13 @@ function RowOrColumn() {
   return <>{grid(8, 'A new operation', 'operation', ['One new row, in one', 'visitor or function.'])}<path d="M200 8V196" stroke={c.line} strokeWidth="1.5" />{grid(214, 'A new kind', 'kind', ['Every operation has', 'to be edited.'])}</>;
 }
 
+function AcceptThenVisit() {
+  const row = (y, title, kind, does, back) => <g transform={`translate(0 ${y})`}><Head y={16}>{title}</Head><Lanes lanes={[{ name: 'Document' }, { name: kind }, { name: 'Move', sub: 'visitor' }]} x={84} w={300} y={42} gap={50} foot={0} domain={[0, 100]}
+    messages={[{ from: 0, to: 1, at: 3, arrive: 11, tone: tone.call, label: 'accept(move)', along: 0.45 }, { from: 1, to: 2, at: 15, arrive: 23, tone: tone.call, label: `visit(this ${kind.toLowerCase()})`, along: 0.45 }, { from: 2, to: 1, at: 70, arrive: 78, tone: tone.good }, { from: 1, to: 0, at: 82, arrive: 90, tone: tone.good, label: back, side: 'left', along: 0.5 }]}
+    spans={[{ lane: 2, from: 23, to: 70, tone: tone.swap, label: does }]} /></g>;
+  return <>{row(0, 'A note picks the method for notes', 'Note', 'keeps the text', 'x = 10, “Hall”')}<Rule y={166} />{row(172, 'A rectangle picks the other one', 'Rectangle', 'keeps the width', 'x = 10, width 7')}</>;
+}
+
 function OneOfTheseAllOfThose() {
   const card = (x, tag, fields, shape, colour, dash) => <g><rect x={x} y={34} width="118" height="104" rx="5" fill={colour} fillOpacity=".06" stroke={colour} strokeWidth="1.8" strokeDasharray={dash} />{shape}<Label x={x + 10} y={56} anchor="start" size={13} mono weight={700} tone={colour}>{tag}</Label>{fields.map((field, index) => <Label key={field} x={x + 10} y={82 + index * 20} anchor="start" size={13} mono weight={500}>{field}</Label>)}</g>;
   return <>
@@ -31,8 +38,8 @@ function FromTextToRow() {
 
 function SameReadingThreeForms() {
   return <>
-    {[['DTO', 'as it arrives', ['id: "Hill"', 'time: "120"', 'temp: "183"'], tone.call, 8, 116], ['Observation', 'what the app means', ['Hill', 'second 120', '18.3 °C'], tone.part, 146, 108], ['Row', 'as it is stored', ['HILL | 120', '18.3', ''], tone.stored, 276, 116]].map(([name, what, lines, colour, x, w]) => <g key={name}><Label x={x + w / 2} y={16} size={13} weight={700}>{name}</Label><Page x={x} y={44} w={w} h={72} tone={colour} lines={lines} mono /><Note x={x + w / 2} y={34}>{what}</Note></g>)}
-    <Arrow x1={125} y1={80} x2={143} y2={80} color={tone.rest} /><Arrow x1={256} y1={72} x2={274} y2={72} color={tone.rest} /><Arrow x1={274} y1={88} x2={256} y2={88} color={tone.rest} /><Label x={134} y={136} size={13}>check</Label><Label x={265} y={136} size={13}>data mapper</Label><Rule y={148} /><Label x={8} y={170} anchor="start" size={13}>A repository hands out observations, never rows.</Label>
+    {[['DTO', 'as it arrives', ['id: "Hill"', 'time: "120"', 'temp: "183"'], tone.call, 8, 110], ['Observation', 'what the app means', ['Hill', 'second 120', '18.3 °C'], tone.part, 140, 108], ['Row', 'as it is stored', ['station: Hill', 'second: 120', 'temperature_c:', '18.3'], tone.stored, 266, 126]].map(([name, what, lines, colour, x, w]) => <g key={name}><Label x={x + w / 2} y={16} size={13} weight={700}>{name}</Label><Page x={x} y={44} w={w} h={88} tone={colour} lines={lines} mono /><Note x={x + w / 2} y={34}>{what}</Note></g>)}
+    <Arrow x1={119} y1={88} x2={137} y2={88} color={tone.rest} /><Arrow x1={250} y1={80} x2={264} y2={80} color={tone.rest} /><Arrow x1={264} y1={96} x2={250} y2={96} color={tone.rest} /><Label x={128} y={152} size={13}>check</Label><Label x={259} y={152} size={13}>data mapper</Label><Rule y={164} /><Label x={8} y={186} anchor="start" size={13}>A repository hands out observations, never rows.</Label>
   </>;
 }
 
@@ -69,11 +76,12 @@ function EachPickerItsOwn() {
 }
 
 export default {
-  'pat-functional-alternatives-adts': [202, RowOrColumn],
+  'pat-functional-alternatives-adts': [334, AcceptThenVisit],
+  'row-or-column': [202, RowOrColumn],
   'one-of-these': [192, OneOfTheseAllOfThose],
   'both-must-pass': [174, BothMustPass],
   'from-text-to-row': [168, FromTextToRow],
-  'same-reading-three-forms': [180, SameReadingThreeForms],
+  'same-reading-three-forms': [196, SameReadingThreeForms],
   'pat-enterprise-data-boundaries': [226, BothOrNeither],
   'same-promise-two-stores': [230, SamePromiseTwoStores],
   'refresh-travels': [198, RefreshTravels],

@@ -74,7 +74,7 @@ export function wrapperLog({ failures, pause, order }) {
 export const connectionStories = {
   open: { name: 'Open, then success', events: [[6, 'open', 1], [52, 'success', 1]] },
   cancel: { name: 'Open, cancel, late success', events: [[6, 'open', 1], [32, 'cancel'], [64, 'success', 1]] },
-  again: { name: 'Open, cancel, open again', events: [[6, 'open', 1], [27, 'cancel'], [47, 'open', 2], [74, 'success', 1], [86, 'success', 2]] },
+  again: { name: 'Open, cancel, open again', events: [[6, 'open', 1], [23, 'cancel'], [40, 'open', 2], [57, 'success', 1], [70, 'success', 2]] },
 };
 export function connectionRun({ story, checkAttempt, saveFirst }) {
   const log = [];
@@ -83,16 +83,17 @@ export function connectionRun({ story, checkAttempt, saveFirst }) {
   let real = 'idle';
   for (const [at, kind, number] of connectionStories[story].events) {
     const before = mode;
+    // A late answer belongs to an attempt that is over.
+    const late = kind === 'success' && (real !== 'connecting' || number !== attempt);
     if (kind === 'open') { mode = 'connecting'; attempt = number; real = 'connecting'; }
     if (kind === 'cancel') { mode = 'idle'; real = 'idle'; }
     if (kind === 'success') {
-      const current = real === 'connecting' && number === attempt;
-      if (current) real = 'ready';
-      if ((checkAttempt ? current : true) && mode !== 'ready') mode = 'ready';
+      if (!late) real = 'ready';
+      if (!late || !checkAttempt) mode = 'ready';
     }
     const changed = mode !== before;
     // News leaves 4 units after the event and reaches the badge 6 units later. The badge asks at once. Saving late means saving after that.
-    log.push({ at, kind, number, changed, mode, real, savedAt: changed ? at + (saveFirst ? 1 : 14) : null, toldAt: changed ? at + 4 : null, badge: changed ? saveFirst ? mode : before : null });
+    log.push({ at, kind, number, late, changed, mode, real, savedAt: changed ? at + (saveFirst ? 1 : 14) : null, toldAt: changed ? at + 4 : null, badge: changed ? saveFirst ? mode : before : null });
   }
   return log;
 }
@@ -101,6 +102,11 @@ export function connectionAt(log, now) {
   const badge = log.filter(({ toldAt }) => toldAt !== null && toldAt + 6 <= now).at(-1)?.badge ?? 'idle';
   const real = log.filter(({ at }) => at <= now).at(-1)?.real ?? 'idle';
   return { mode, badge, real };
+}
+/** Cuts one saved or shown mode into parts that were true and parts that were not. Only “ready” can claim too much. */
+export function connectionParts(log, { mode, from, to }) {
+  const cuts = [from, ...log.map(({ at }) => at).filter(at => mode === 'ready' && at > from && at < to), to];
+  return cuts.slice(1).map((end, index) => ({ from: cuts[index], to: end, wrong: mode === 'ready' && connectionAt(log, cuts[index]).real !== 'ready' }));
 }
 
 /* One reading is saved to history and, if it is newer, the latest pointer moves to it. */

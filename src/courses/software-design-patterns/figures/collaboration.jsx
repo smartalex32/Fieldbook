@@ -92,15 +92,16 @@ function FirstWhoCanHelp() {
 }
 
 function SaveThenTell() {
-  const part = (y, title, savedAt, told, answer, colour) => <g transform={`translate(0 ${y})`}><Head y={16}>{title}</Head><Lanes lanes={[{ name: 'Connection' }, { name: 'Badge' }]} x={90} w={294} y={48} gap={58} foot={0} domain={[0, 100]} spans={[{ lane: 0, from: 0, to: savedAt, tone: tone.stored, label: 'connecting' }, { lane: 0, from: savedAt + 0.6, to: 100, tone: tone.stored, label: 'idle' }]}>{(px, laneY) => { const [top, low] = [laneY(0) + 11, laneY(1)]; return <><Arrow x1={px(told)} y1={top} x2={px(told + 6)} y2={low - 2} color={tone.call} /><Arrow x1={px(told + 8)} y1={low} x2={px(told + 14)} y2={top} color={tone.call} /><Arrow x1={px(told + 17)} y1={top} x2={px(told + 23)} y2={low - 2} color={colour} /><Label x={px(told) - 4} y={top + 26} anchor="end" size={13}>changed!</Label><Label x={px(told + 23)} y={top + 26} anchor="start" size={13}>{answer}</Label></>; }}</Lanes></g>;
-  return <>{part(0, 'Save first, then tell', 34, 42, '“idle”', tone.good)}<Rule y={128} />{part(134, 'Tell first, then save', 62, 28, '“connecting”', tone.fault)}</>;
+  const part = (y, title, savedAt, told, later, answer, colour) => <g transform={`translate(0 ${y})`}><Head y={16}>{title}</Head><Lanes lanes={[{ name: 'Connection' }, { name: 'Badge' }, { name: 'Chart' }]} x={90} w={294} y={46} gap={48} foot={0} domain={[0, 100]} spans={[{ lane: 0, from: 0, to: savedAt, tone: tone.stored, label: 'connecting' }, { lane: 0, from: savedAt + 0.6, to: 100, tone: tone.stored, label: 'idle' }]}>{(px, laneY) => [[1, told], [2, later]].map(([lane, at]) => { const [top, low] = [laneY(0) + 11, laneY(lane)]; return <g key={lane}><Arrow x1={px(at)} y1={top} x2={px(at + 5)} y2={low - 2} color={tone.call} /><Arrow x1={px(at + 7)} y1={low} x2={px(at + 12)} y2={top} color={tone.call} /><Arrow x1={px(at + 14)} y1={top} x2={px(at + 19)} y2={low - 2} color={colour} /><Label x={px(at) - (lane === 1 ? 4 : -6)} y={laneY(lane) - 18} anchor="end" size={13}>changed!</Label>{lane === 1 ? <Label x={px(at + 19)} y={low - 18} anchor="start" size={13}>{answer}</Label> : <Label x={px(at + 15)} y={low + 20} size={13}>{answer}</Label>}</g>; })}</Lanes></g>;
+  return <>{part(0, 'Save first, then tell', 28, 34, 72, '“idle”', tone.good)}<Rule y={174} />{part(180, 'Tell first, then save', 86, 14, 64, '“connecting”', tone.fault)}</>;
 }
 
 function TheModeDecides() {
   return <>
-    {[['idle', 8], ['connecting', 146], ['ready', 306]].map(([name, x], index) => <Cell key={name} x={x} y={70} w={index === 1 ? 108 : 86} h={40} tone={tone.stored} strong>{name}</Cell>)}
-    <Arrow x1={96} y1={82} x2={142} y2={82} color={tone.call} /><Label x={119} y={64} size={13}>Open</Label><Arrow x1={256} y1={90} x2={302} y2={90} color={tone.good} /><Label x={279} y={64} size={13}>success</Label>
-    <path d="M200 112V148H56V116" fill="none" stroke={tone.swap} strokeWidth="2.2" /><Arrow x1={56} y1={124} x2={56} y2={113} color={tone.swap} /><Label x={128} y={141} size={13}>Cancel: stop trying</Label><path d="M349 68V26H40V64" fill="none" stroke={tone.swap} strokeWidth="2.2" /><Arrow x1={40} y1={56} x2={40} y2={67} color={tone.swap} /><Label x={196} y={19} size={13}>Cancel: close the connection</Label>
+    <Label x={92} y={24} anchor="end" size={13}>Cancel</Label><Arrow x1={98} y1={19} x2={144} y2={19} color={tone.call} /><Cell x={148} y={4} w={108} h={32} tone={tone.part} strong>connection</Cell><Arrow x1={202} y1={38} x2={202} y2={73} color={tone.swap} width={3} /><Label x={212} y={60} anchor="start" size={13} tone={tone.swap}>current mode</Label>
+    {[['idle', 8, 92, 'ignored'], ['connecting', 150, 104, 'stops trying'], ['ready', 312, 80, 'closes it']].map(([name, x, w, does], index) => <g key={name}><Cell x={x} y={76} w={w} h={72} tone={tone.stored} strong={index === 1} /><Label x={x + w / 2} y={95} size={13} weight={700}>{name}</Label><Lines x={x + w / 2} y={118} lines={['Cancel:', does]} /></g>)}
+    <Arrow x1={102} y1={112} x2={146} y2={112} color={tone.call} /><Label x={124} y={104} size={13}>Open</Label><Arrow x1={256} y1={112} x2={308} y2={112} color={tone.good} /><Label x={283} y={104} size={13}>success</Label>
+    <path d="M202 150V170H66V156M352 150V188H42V156" fill="none" stroke={tone.swap} strokeWidth="2.2" /><Arrow x1={66} y1={164} x2={66} y2={151} color={tone.swap} /><Arrow x1={42} y1={164} x2={42} y2={151} color={tone.swap} /><Label x={202} y={208} size={13}>after Cancel, the pointer moves to idle</Label>
   </>;
 }
 
@@ -139,8 +140,8 @@ export default {
   'pat-behavioral-strategy-command': [204, RestoreWhatWasThere],
   'same-drag-three-rules': [212, SameDragThreeRules],
   'first-who-can-help': [194, FirstWhoCanHelp],
-  'pat-behavioral-observer-state': [254, SaveThenTell],
-  'the-mode-decides': [158, TheModeDecides],
+  'pat-behavioral-observer-state': [352, SaveThenTell],
+  'the-mode-decides': [218, TheModeDecides],
   'hub-not-web': [192, HubNotWeb],
   'one-step-is-open': [152, OneStepIsOpen],
   'one-at-a-time': [184, OneAtATime],

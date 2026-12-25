@@ -135,7 +135,7 @@ The labs are in `labs/WrapperLabs.jsx`, `EditorLabs.jsx`, `ServiceLabs.jsx` and 
 | `lab-pat-01` (LAB-PAT-01), `pat-structural-adapter-facade-proxy` | Old sensor with a Proxy | Need and wrapper, with the calls step by step. One wrapper fits each need. | Four single-purpose wrappers. 183 tenths yields 18.3 °C. The drawing shows order, not duration. |
 | `wrapper-order`, `pat-structural-decorator-composite` | One failure, no pause, timer outside | Order, failures and pause. 13 ms outside, 5 + 8 ms inside. Pauses never appear in the inner log. | Fixed times of 5 ms and 8 ms, wrappers cost nothing. |
 | `lab-pat-02` (LAB-PAT-02), `pat-behavioral-strategy-command` | x = 28, width 54, three edits | Move, resize, recolour, undo, redo or clear history. Undo twice, redo once, then move to 40 and observe an empty redo stack. | One shape, one editor, at most 20 edits. |
-| `connection-modes`, `pat-behavioral-observer-state` | Open, cancel, late success, no check | Story, check of the attempt number, order of saving and telling. The check rejects the late answer. Telling first leaves the badge one mode behind. | One connection, one listener, fixed travel times. |
+| `connection-modes`, `pat-behavioral-observer-state` | Open, cancel, late success, no check | Story, check of the attempt number, order of saving and telling. The check rejects the late answer. Without it, the last story is right only by luck. Telling first leaves the badge one mode behind. | One connection, one listener, fixed travel times. |
 | `commit-boundary`, `pat-enterprise-data-boundaries` | One by one, second write fails | Two commits or one transaction, failure, and a reading from second 120 or 105. Only the transaction keeps history and latest in agreement at every step. | One writer. No model of how a database stores data. |
 | `station-selection`, `pat-frontend-component-patterns` | One owner, Hill selected | Station, filter and design. One owner clears the hidden station. Two copies disagree. | Three fixed stations, no loading. |
 | `lab-pat-03` (LAB-PAT-03), `pat-refactoring-toward-patterns` | Stage 0 | Four executable TypeScript stages with their code. All eight cases match at 1000 s. At 1001 s, three limit cases turn stale and one future case turns fresh. | Integer seconds on a synthetic clock. |
@@ -143,7 +143,7 @@ The labs are in `labs/WrapperLabs.jsx`, `EditorLabs.jsx`, `ServiceLabs.jsx` and 
 
 ### Visual direction
 
-Figures and labs follow the [Fieldbook design language](visualization-design-language.md). One meaning per colour holds in the whole course and is recorded in `parts.jsx`. The figures show calls, stored values and edits at work in OpenSky and the drawing editor. The `figures` folder holds the drawings and `content/diagrams.js` their titles and captions. The course has 54 drawings. All example data in them is invented.
+Figures and labs follow the [Fieldbook design language](visualization-design-language.md). One meaning per colour holds in the whole course and is recorded in `parts.jsx`. The figures show calls, stored values and edits at work in OpenSky and the drawing editor. The `figures` folder holds the drawings and `content/diagrams.js` their titles and captions. The course has 56 drawings. All example data in them is invented.
 
 ## Handoff decisions and verification register
 

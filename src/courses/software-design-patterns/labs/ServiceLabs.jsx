@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Arrow, c, Cell, ChipToggle, ControlGroup, Cross, Drawing, Head, Label, LaneLab, LanePlayback, Lanes, Note, Outcome, PlotStage, Region, Segmented, Select, Slider, Tick, tone, useMoments,
 } from './kit.jsx';
-import { clockRuns, connectionAt, connectionRun, connectionStories, freshLimit, selectionCopies } from './models.js';
+import { clockRuns, connectionAt, connectionParts, connectionRun, connectionStories, freshLimit, selectionCopies } from './models.js';
 import { emptySelection, selectStation, stations, visibleStations } from './selection-model.js';
 
 export function ClockLab() {
@@ -56,29 +56,33 @@ export function ConnectionLab() {
   const saved = [{ mode: 'idle', at: 0 }, ...log.filter(({ savedAt }) => savedAt !== null).map(({ mode: next, savedAt }) => ({ mode: next, at: savedAt }))];
   const seen = [{ mode: 'idle', at: 0 }, ...log.filter(({ toldAt }) => toldAt !== null).map(({ badge: next, toldAt }) => ({ mode: next, at: toldAt + 6 }))];
   // Each strip lasts until the next mode. The label is left out where it does not fit.
-  const strips = (list, truth) => list.map(({ mode: name, at }, index) => ({ name, at, to: Math.min(now, list[index + 1]?.at ?? 100), colour: truth(name, at) ? modeTone[name] : tone.fault })).filter(({ at }) => at < now);
+  const strips = (list, truth) => list.flatMap(({ mode: name, at }, index) => connectionParts(log, { mode: name, from: at, to: list[index + 1]?.at ?? 100 })
+    .map(({ from, to, wrong }) => ({ name, at: from, to: Math.min(now, to), colour: wrong || !truth(name, at) ? tone.fault : modeTone[name] }))).filter(({ at }) => at < now);
   const modeAt = at => saved.filter(entry => entry.at <= at).at(-1).mode;
   const wrongMode = mode === 'ready' && real !== 'ready';
+  // The mode can be right in the end although it trusted a late answer for a while.
+  const tooEarly = saved.flatMap(({ mode: name, at }, index) => connectionParts(log, { mode: name, from: at, to: saved[index + 1]?.at ?? 100 })).find(({ wrong }) => wrong);
+  const lucky = now >= 100 && !wrongMode && Boolean(tooEarly);
   const wrongBadge = badge !== mode && now >= 100;
-  const arrows = log.flatMap(({ at, kind, number, changed, toldAt }) => [
-    kind === 'success' ? { from: 1, to: 2, at: at - 5, arrive: at, label: `yes, ${number}`, tone: changed ? tone.good : tone.rest, dash: changed ? undefined : '4 4', left: number === 1 } : { from: 0, to: 2, at: at - 4, arrive: at, label: kind === 'open' && story === 'again' ? `Open ${number}` : eventNames[kind], tone: kind === 'open' ? tone.call : tone.swap, above: kind === 'open' ? 11 : 27 },
+  const arrows = log.flatMap(({ at, kind, number, late, toldAt }) => [
+    kind === 'success' ? { from: 1, to: 2, at: at - 5, arrive: at, label: `yes, ${number}`, tone: !late ? tone.good : checkAttempt ? tone.rest : tone.fault, dash: late && checkAttempt ? '4 4' : undefined, left: number === 1 } : { from: 0, to: 2, at: at - 4, arrive: at, label: kind === 'open' && story === 'again' ? `Open ${number}` : eventNames[kind], tone: kind === 'open' ? tone.call : tone.swap, above: kind === 'open' ? 11 : 27 },
     ...(toldAt === null ? [] : [{ from: 2, to: 3, at: toldAt, arrive: toldAt + 6, tone: tone.call }]),
   ]).filter(({ at }) => at <= now);
   return <LaneLab caption="The user opens and cancels. The network answers later, and it does not know about the cancel. The badge asks for the mode as soon as it hears of a change.">
-    <PlotStage formula={connectionStories[story].name.toLowerCase()} status={wrongMode ? 'Ready is not true' : wrongBadge ? 'Badge is behind' : `Mode: ${mode}`} tone={wrongMode || wrongBadge ? 'danger' : 'success'}>
-      <Drawing maxWidth={680} height={286} label={`The connection says ${mode} and the badge shows ${badge}. The connection is really ${real}.`}>
+    <PlotStage formula={connectionStories[story].name.toLowerCase()} status={wrongMode ? 'Ready is not true' : wrongBadge ? 'Badge is behind' : lucky ? 'Right only by luck' : `Mode: ${mode}`} tone={wrongMode || wrongBadge ? 'danger' : lucky ? 'signal' : 'success'}>
+      <Drawing maxWidth={680} height={308} label={`The connection says ${mode} and the badge shows ${badge}. The connection is really ${real}.`}>
         {width => <><Lanes lanes={[{ name: 'User' }, { name: 'Network' }, { name: 'Mode' }, { name: 'Badge' }]} x={70} w={width - 80} y={44} gap={60} foot={16} domain={[0, 100]} now={now} cursor={now < 100}>
           {(px, laneY) => <>
             {arrows.map(({ from, to, at, arrive, label, tone: colour, dash, left, above }, index) => {
               const [top, low] = [laneY(from) + (from === 2 ? 11 : 0), laneY(to) - 11];
               const done = Math.min(1, (now - at) / (arrive - at));
               return <g key={index}>{done < 1 ? <path d={`M${px(at)} ${top}L${px(at + (arrive - at) * done)} ${top + (low - top) * done}`} stroke={colour} strokeWidth="2.4" /> : <Arrow x1={px(at)} y1={top} x2={px(arrive)} y2={low} color={colour} dashed={dash} />}
-                {label && <Label x={px(at) + (above ? 0 : left ? -3 : 7)} y={laneY(from) + (above ? -above : 25)} anchor={above ? 'middle' : left ? 'end' : 'start'} size={13}>{label}</Label>}</g>;
+                {label && <Label x={px(at) + (above ? 0 : left ? 16 : 0)} y={laneY(from) - (above || 7)} anchor={above ? 'middle' : left ? 'end' : 'start'} size={13}>{label}</Label>}</g>;
             })}
             {[[strips(saved, name => name !== 'ready' || real === 'ready'), 2], [strips(seen, (name, at) => name === modeAt(at + 5)), 3]].map(([list, lane]) => list.map(({ name, at, to, colour }) => { const w = px(to) - px(at); return <Cell key={`${lane}:${at}`} x={px(at)} y={laneY(lane) - 10} w={Math.max(1, w - 1)} h={20} tone={colour} dash={colour === tone.rest ? '3 3' : undefined}>{w > (name === 'connecting' ? 78 : 40) ? name : undefined}</Cell>; }))}
           </>}
         </Lanes>
-        {['idle', 'connecting', 'ready'].map((name, index) => <g key={name}><Cell x={[8, 66, 168][index]} y={258} w={18} h={14} tone={modeTone[name]} dash={name === 'idle' ? '3 3' : undefined} /><Label x={[31, 89, 191][index]} y={270} anchor="start" size={13}>{name}</Label></g>)}</>}
+        {['idle', 'connecting', 'ready'].map((name, index) => <g key={name}><Cell x={[8, 66, 168][index]} y={258} w={18} h={14} tone={modeTone[name]} dash={name === 'idle' ? '3 3' : undefined} /><Label x={[31, 89, 191][index]} y={270} anchor="start" size={13}>{name}</Label></g>)}<Cell x={8} y={282} w={18} h={14} tone={tone.fault} /><Label x={31} y={294} anchor="start" size={13}>wrong at that moment</Label></>}
       </Drawing>
     </PlotStage>
     <LanePlayback clock={clock} readout={`${Math.round(now)}% of the story`} />
@@ -88,7 +92,7 @@ export function ConnectionLab() {
       <ChipToggle label="Check the attempt number" checked={checkAttempt} onChange={setCheck} />
     </ControlGroup>
     <Outcome quiet={clock.playing} items={[['Connection says', mode], ['Badge shows', badge], ['Really', real]]}>
-      {wrongMode ? 'An answer to an old attempt was taken for a new one. The mode says ready, although nothing is connected.' : wrongBadge ? 'The badge asked before the new mode was saved, so it got the old one. Nobody tells it again.' : now >= 100 ? checkAttempt && story !== 'open' ? 'The late answer belongs to an attempt that is over, so it changes nothing.' : 'The badge and the connection agree.' : 'Step on to see the next event.'}
+      {wrongMode ? 'An answer to an old attempt was taken for a new one. The mode says ready, although nothing is connected.' : wrongBadge ? 'The badge asked before the new mode was saved, so it got the old one. Nobody tells it again.' : lucky ? `Right only by luck: from ${tooEarly.from}% to ${tooEarly.to}% of the story, the mode said ready on the word of attempt 1. Attempt 2 was still connecting.` : now >= 100 ? checkAttempt && story !== 'open' ? 'The late answer belongs to an attempt that is over, so it changes nothing.' : 'The badge and the connection agree.' : 'Step on to see the next event.'}
     </Outcome>
   </LaneLab>;
 }

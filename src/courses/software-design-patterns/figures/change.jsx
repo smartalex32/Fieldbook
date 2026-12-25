@@ -87,8 +87,10 @@ function ShortDecision() {
 }
 
 function KeepOnlyWhatYouUse() {
-  const row = (y, need, items, colour, note) => <g><Head y={y}>{need}</Head><Slots x={8} y={y + 12} w={74} h={34} gap={4} items={items} tone={colour} /><Note x={392} y={y + 34} anchor="end">{note}</Note></g>;
-  return <>{row(16, '“Go back to an earlier drawing”', ['drawing 1', 'drawing 2', 'drawing 3'], tone.stored, 'snapshots')}<Rule y={76} />{row(98, '“Who changed what, and undo it exactly”', ['Ana: move', '4 → 10', 'Ben: colour'], tone.call, 'command + saved state')}</>;
+  const edits = [['Ana', 'move', '4 → 10'], ['Ben', 'colour', 'blue → gold']];
+  return <><Head y={16}>“Go back to an earlier drawing”</Head><Slots x={8} y={28} w={74} h={34} gap={4} items={['drawing 1', 'drawing 2', 'drawing 3']} tone={tone.stored} /><Note x={392} y={50} anchor="end">snapshots</Note><Rule y={76} />
+    <Head y={98}>“Who changed what, and undo it exactly”</Head>{['who', 'what', 'before → after'].map((name, index) => <Note key={name} x={[36, 101, 188][index]} y={120}>{name}</Note>)}
+    {edits.map(([who, what, values], index) => { const y = 128 + index * 38; return <g key={who}><Cell x={8} y={y} w={56} h={32} tone={tone.call}>{who}</Cell><Cell x={66} y={y} w={70} h={32} tone={tone.call}>{what}</Cell><Cell x={138} y={y} w={100} h={32} tone={tone.stored}>{values}</Cell></g>; })}<Note x={392} y={157} anchor="end">command +</Note><Note x={392} y={174} anchor="end">saved state</Note></>;
 }
 
 export default {
@@ -103,5 +105,5 @@ export default {
   'who-has-to-edit': [222, WhoHasToEdit],
   'pat-selection-tradeoffs-adrs': [202, CountTheEdits],
   'short-decision': [214, ShortDecision],
-  'keep-only-what-you-use': [154, KeepOnlyWhatYouUse],
+  'keep-only-what-you-use': [206, KeepOnlyWhatYouUse],
 };

@@ -63,7 +63,7 @@ export function HistoryLab() {
           const stack = (x, title, entries, colour) => <g>
             <Head x={x} y={122}>{title}</Head>
             {entries.length ? entries.slice(-4).reverse().map((entry, index) => <Cell key={entries.length - index} x={x} y={132 + index * 34} w={half} h={28} tone={colour} strong={index === 0}>{editText(entry)}</Cell>) : <Cell x={x} y={132} w={half} h={28} tone={tone.rest} dash="3 4">empty</Cell>}
-            {entries.length > 4 && <Note x={x} y={286} anchor="start">{`and ${entries.length - 4} older`}</Note>}
+            {entries.length > 4 && <Note x={x} y={286} anchor="start">{`and ${entries.length - 4} more`}</Note>}
           </g>;
           return <>
             <EditorRect x={px(shape.x)} y={14} w={px(shape.width) - px(0)} h={34} colour={shape.colour === 'blue' ? tone.part : tone.swap} /><Label x={px(shape.x + shape.width / 2)} y={36} size={13}>{shape.colour}</Label>

@@ -52,7 +52,7 @@ export function WrapperOrderLab() {
   const [pause, setPause] = useState(0);
   const { attempts, log, waited, logged } = wrapperLog({ failures, pause, order });
   const outside = order === 'outside';
-  const end = [30, 60, 90].find(limit => limit >= waited);
+  const end = 90;
   return <LaneLab caption="A failed attempt takes 5 ms and the successful one 8 ms. The wrappers themselves cost no time here, and the last attempt always works.">
     <PlotStage formula={outside ? 'Timed(Retry(read))' : 'Retry(Timed(read))'} status={log.length === 1 ? '1 entry in the log' : `${log.length} entries in the log`} tone="primary">
       <Drawing maxWidth={680} height={216} label={`${attempts.length} attempts over ${waited} ms. The timer logs ${log.map(({ from, to }) => `${to - from} ms`).join(', ')}.`}>

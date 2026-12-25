@@ -72,6 +72,10 @@ test('history, connection and data labs reach the results named in their prompts
   await expect(labMetric(lab, 'Connection says')).toHaveText('idle');
   await pick(lab, 'Told, then saved');
   await expect(labMetric(lab, 'Badge shows')).toHaveText('connecting');
+  await pick(lab, 'Saved, then told');
+  await tick(lab, 'Check the attempt number').uncheck();
+  await lab.getByLabel('What happens').selectOption('again');
+  await expect(lab.getByText('Right only by luck', { exact: true })).toBeVisible();
 
   lab = await openLab(page, course, 'pat-enterprise-data-boundaries');
   await expect(labMetric(lab, 'History')).toHaveText('100, 110, 120');

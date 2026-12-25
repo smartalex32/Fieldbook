@@ -277,6 +277,7 @@ The collaborator supplies the time and the service owns the comparison. Instanti
 A drawing editor meets all three problems when it makes objects. It needs a reader and a writer for the same file format, settings that fit together, and copied notes with a colour of their own. How can code make each kind of object safely?`,
     figureAfter: 'Vary a product or a family',
     conceptFigures: {
+      'Vary a product or a family': ['matching-pair'],
       'Assemble a value or copy a configuration': ['collect-then-build', 'copy-the-style-too'],
       'Decide how long instances should live': ['tests-that-share'],
     },

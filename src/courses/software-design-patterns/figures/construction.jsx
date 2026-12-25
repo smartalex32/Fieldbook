@@ -27,6 +27,14 @@ function FailEarlyOrLate() {
   </Lanes>;
 }
 
+function OneStepPicksTheReader() {
+  return <>
+    <Head y={16}>Factory Method: one importer, one open step</Head>{['make reader', 'read', 'validate', 'save'].map((name, index) => { const x = [8, 132, 220, 322][index]; const w = [104, 68, 82, 70][index]; return <g key={name}><Cell x={x} y={30} w={w} h={36} tone={index ? tone.part : tone.swap} dash={index ? undefined : '5 4'} strong={!index}>{name}</Cell>{index < 3 && <Arrow x1={x + w + 2} y1={48} x2={x + w + 17} y2={48} color={tone.call} />}</g>; })}
+    {[['text importer', 'text reader', 8], ['binary importer', 'binary reader', 208]].map(([maker, product, x], index) => <g key={maker}><Arrow x1={x + 60} y1={106} x2={index ? 88 : 60} y2={70} color={tone.swap} dashed="5 4" /><Cell x={x} y={110} w={118} h={32} tone={tone.swap}>{maker}</Cell><Arrow x1={x + 59} y1={144} x2={x + 59} y2={164} color={tone.good} /><Cell x={x} y={168} w={118} h={32} tone={tone.good}>{product}</Cell></g>)}<Note x={76} y={159} anchor="start">makes</Note><Note x={276} y={159} anchor="start">makes</Note>
+    <Rule y={214} /><Head y={236}>Abstract Factory: one choice, a whole pair</Head><Cell x={8} y={267} w={104} h={36} tone={tone.swap} strong>B factory</Cell><Region x={158} y={254} w={234} h={62} label="same format" tone={tone.good} dash="0" />{['B reader', 'B writer'].map((name, index) => <Cell key={name} x={170 + index * 110} y={271} w={100} h={34} tone={tone.good}>{name}</Cell>)}<Arrow x1={114} y1={285} x2={154} y2={285} color={tone.good} /><Note x={134} y={276}>makes</Note>
+  </>;
+}
+
 function MatchingPair() {
   const row = (y, title, writer, saved, ok) => <g><Head y={y}>{title}</Head><Page x={8} y={y + 14} w={52} h={42} tone={tone.stored} lines={['', 'B']} gap={8} /><Arrow x1={62} y1={y + 35} x2={86} y2={y + 35} color={tone.call} /><Cell x={90} y={y + 18} w={78} h={34} tone={tone.swap}>B reader</Cell><Arrow x1={170} y1={y + 35} x2={196} y2={y + 35} color={tone.call} /><Cell x={200} y={y + 18} w={78} h={34} tone={ok ? tone.swap : tone.fault} strong={!ok}>{writer} writer</Cell><Arrow x1={280} y1={y + 35} x2={304} y2={y + 35} color={ok ? tone.good : tone.fault} /><Page x={308} y={y + 14} w={52} h={42} tone={ok ? tone.good : tone.fault} strong lines={['', saved]} gap={8} />{ok ? <Tick x={380} y={y + 35} /> : <Cross x={380} y={y + 35} />}</g>;
   return <>{row(16, 'Two separate choices', 'A', 'A', false)}<Label x={8} y={90} anchor="start" size={13} tone={tone.fault}>You open a B file, and it is saved as A.</Label><Rule y={104} />{row(126, 'One choice: the B factory', 'B', 'B', true)}<path d="M129 192v14h110v-14" fill="none" stroke={tone.swap} strokeWidth="1.8" /><Label x={184} y={224} size={13} tone={tone.swap}>both come from one factory</Label></>;
@@ -58,7 +66,8 @@ export default {
   'pat-dependency-injection-ioc': [216, FirstWireThenCall],
   'choose-the-time': [246, ChooseTheTime],
   'fail-early-or-late': [184, FailEarlyOrLate],
-  'pat-creational-patterns-modern': [232, MatchingPair],
+  'pat-creational-patterns-modern': [328, OneStepPicksTheReader],
+  'matching-pair': [232, MatchingPair],
   'collect-then-build': [190, CollectThenBuild],
   'copy-the-style-too': [196, CopyTheStyleToo],
   'tests-that-share': [230, TestsThatShare],

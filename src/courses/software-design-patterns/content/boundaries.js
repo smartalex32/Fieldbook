@@ -13,6 +13,7 @@ export const boundaries = [
 Code has the same choice. In the drawing editor, a note has text and a rectangle has a width. Both have a position. When the editor moves either shape, it must keep the other fields. Where should the move operation live?`,
     figureAfter: 'Put an operation in one place with Visitor',
     conceptFigures: {
+      'Put an operation in one place with Visitor': ['row-or-column'],
       'List the kinds of shape the editor supports': ['one-of-these'],
       'Store a filter as a small expression': ['both-must-pass'],
     },

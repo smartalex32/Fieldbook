@@ -7,7 +7,7 @@ import course from '../src/courses/software-design-patterns/course.js';
 import { boundaryCases, boundaryPatterns, classifyBoundary } from '../src/courses/software-design-patterns/labs/boundary-model.js';
 import { editHistory, initialHistory } from '../src/courses/software-design-patterns/labs/history-model.js';
 import {
-  attemptTime, clockRuns, commitFrames, connectionAt, connectionRun, connectionStories, framesAgree, freshLimit, packetChoices, packetTrace, selectionCopies, snap, snapRules, wrapperLog, wrapperRun,
+  attemptTime, clockRuns, commitFrames, connectionAt, connectionParts, connectionRun, connectionStories, framesAgree, freshLimit, packetChoices, packetTrace, selectionCopies, snap, snapRules, wrapperLog, wrapperRun,
 } from '../src/courses/software-design-patterns/labs/models.js';
 import { emptySelection, selectStation, visibleStations } from '../src/courses/software-design-patterns/labs/selection-model.js';
 
@@ -245,6 +245,13 @@ test('the outer timer logs the whole wait and the inner timer leaves out the pau
   }
 });
 
+test('without the check, the last story is right in the end but wrong on the way', () => {
+  const log = connectionRun({ story: 'again', checkAttempt: false, saveFirst: true });
+  assert.deepEqual(connectionAt(log, 100), { mode: 'ready', badge: 'ready', real: 'ready' });
+  assert.deepEqual(connectionParts(log, { mode: 'ready', from: 58, to: 100 }), [{ from: 58, to: 70, wrong: true }, { from: 70, to: 100, wrong: false }]);
+  assert.deepEqual(log.filter(({ kind }) => kind === 'success').map(({ number, late }) => [number, late]), [[1, true], [2, false]]);
+});
+
 test('the attempt number rejects late answers and saving first keeps the badge right', () => {
   const end = options => connectionAt(connectionRun(options), 100);
   assert.deepEqual(end({ story: 'cancel', checkAttempt: false, saveFirst: true }), { mode: 'ready', badge: 'ready', real: 'idle' });
@@ -254,6 +261,7 @@ test('the attempt number rejects late answers and saving first keeps the badge r
     for (const saveFirst of [true, false]) {
       const log = connectionRun({ story, checkAttempt: true, saveFirst });
       for (let now = 0; now <= 100; now += 1) assert.ok(connectionAt(log, now).mode !== 'ready' || connectionAt(log, now).real === 'ready');
+      for (const from of log.map(({ savedAt }) => savedAt).filter(at => at !== null)) assert.ok(connectionParts(log, { mode: connectionAt(log, from).mode, from, to: 100 }).every(({ wrong }) => !wrong));
       const { mode, badge } = connectionAt(log, 100);
       assert.equal(mode === badge, saveFirst, story);
       // The late save always comes after the badge has asked and before the next event.
