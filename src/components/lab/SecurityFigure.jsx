@@ -159,13 +159,13 @@ export function Brace({ x1, x2, y, up = false, tone: colour = tone.idle }) {
 }
 
 /** Dial with `count` positions. `hand` points at a position, `dots` marks others. Zero is at the top. */
-export function Dial({ x, y, r, count, hand, dots = {}, labels = [], tone: colour = tone.sealed }) {
+export function Dial({ x, y, r, count, hand, dots = {}, labels = [], fill = c.plot, tone: colour = tone.sealed }) {
   const at = (value, radius) => {
     const angle = (value / count) * 2 * Math.PI - Math.PI / 2;
     return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)];
   };
   return <g>
-    <circle cx={x} cy={y} r={r} fill={c.plot} stroke={c.axis} strokeWidth="1.6" />
+    <circle cx={x} cy={y} r={r} fill={fill} stroke={c.axis} strokeWidth="1.6" />
     {Array.from({ length: count }, (_, value) => {
       const [px, py] = at(value, r);
       const own = dots[value];

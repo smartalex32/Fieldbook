@@ -133,7 +133,7 @@ function RecordNowReadLater() {
     <path d={`M${x(2026)} 120H${x(2046)}`} stroke={c.axis} strokeWidth="2" />{[2026, 2036, 2046].map(year => <Note key={year} x={x(year)} y={140} mono>{year}</Note>)}
     <Cell x={x(2027)} y={30} w={x(2042) - x(2027)} h={30} tone={tone.sealed} strong /><Label x={x(2032)} y={50} size={13} halo="none">must stay secret</Label><Note x={x(2027)} y={22} anchor="start">recorded in 2027, for 15 years</Note>
     <path d={`M${x(2037)} 30V120`} stroke={tone.bad} strokeWidth="2.4" strokeDasharray="6 4" /><rect x={x(2037)} y="68" width={x(2042) - x(2037)} height="22" fill={tone.bad} fillOpacity=".25" stroke={tone.bad} /><Note x={x(2037) - 6} y={84} anchor="end" tone={tone.bad}>readable too early</Note>
-    <Note x={x(2037) + 6} y={110} anchor="start" tone={tone.bad}>assumed break</Note><Note x={200} y={168}>2037 is an assumption for this drawing. Nobody knows the date.</Note>
+    <Note x={x(2037) + 6} y={110} anchor="start" tone={tone.bad}>assumed break</Note><Note x={200} y={168}>2037 is only assumed here. Nobody knows the date.</Note>
   </>;
 }
 

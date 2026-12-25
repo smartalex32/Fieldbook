@@ -22,7 +22,7 @@ export function ReachLab() {
           const left = width - 112;
           const wall = left - 58;
           return <>
-            <Device kind="server" x={34} y={118} tone={tone.bad} label="worker" size={13} /><Note x={34} y={170} tone={tone.bad}>taken over</Note>
+            <Device kind="server" x={34} y={118} tone={tone.bad} label="worker" size={13} /><Note x={38} y={170} tone={tone.bad}>taken over</Note>
             {separate ? <KeyShape x={36} y={76} s={0.9} /> : <><KeyShape x={30} y={70} s={0.9} /><KeyShape x={40} y={84} s={0.9} /></>}<Note x={34} y={50}>{separate ? 'own key' : 'both keys'}</Note>
             <path d={`M${wall} 12V228`} stroke={network ? tone.sealed : tone.idle} strokeWidth={network ? 4 : 1.6} strokeDasharray={network ? undefined : '2 8'} />
             {targets.map((target, index) => {

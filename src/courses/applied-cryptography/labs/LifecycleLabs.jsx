@@ -16,7 +16,7 @@ export function RotationLab() {
   const safe = cutover - 1 + keepDays;
   return <Bench caption="One backup is made each day and kept for 14 days. The number in a box is the day it was made.">
     <PlotStage formula={`day ${day}`} status={lost ? `${plural(lost, 'backup')} cannot be opened` : 'Every backup opens'} tone={lost ? 'danger' : 'success'}>
-      <Drawing height={246} maxWidth={620} label={`On day ${day}, ${needOld} kept backups need version 3 and ${lost} cannot be opened.`}>
+      <Drawing height={246} maxWidth={620} label={`On day ${day}, ${plural(needOld, 'kept backup')} ${needOld === 1 ? 'needs' : 'need'} version 3 and ${lost} cannot be opened.`}>
         {width => {
           const step = (width - 16) / 10;
           return <>
@@ -138,7 +138,7 @@ export function MigrationLab() {
   const { lastOld, sensitiveUntil, exposed, safeBefore } = migrationExposure({ secretFor, migration, breakYear, start: firstYear });
   return <Bench caption="The year of the break is an assumption that you choose. Nobody can give a reliable date.">
     <PlotStage formula={`secret for ${plural(secretFor, 'year')}`} status={exposed ? `${plural(exposed, 'year')} exposed` : 'No exposure'} tone={exposed ? 'danger' : 'success'}>
-      <Drawing height={226} maxWidth={620} label={`The last old record is made in ${lastOld} and stays sensitive until ${sensitiveUntil}. The assumed break is in ${breakYear}. ${exposed} years are exposed.`}>
+      <Drawing height={226} maxWidth={620} label={`The last old record is made in ${lastOld} and stays sensitive until ${sensitiveUntil}. The assumed break is in ${breakYear}. ${plural(exposed, 'year')} ${exposed === 1 ? 'is' : 'are'} exposed.`}>
         {width => {
           const x = year => 14 + (year - firstYear) / (lastYear - firstYear) * (width - 28);
           const late = x(breakYear) > width - 90;

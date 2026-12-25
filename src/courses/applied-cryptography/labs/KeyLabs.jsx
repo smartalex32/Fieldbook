@@ -49,7 +49,7 @@ export function PasswordLab() {
       <Select name="Server memory" value={serverMemory} onChange={setServerMemory} options={[['512', '512 MiB'], ['1024', '1,024 MiB'], ['2048', '2,048 MiB']]} />
     </ControlGroup>
     <Result items={[['Memory needed', `${needed.toLocaleString('en-GB')} MiB`], ['Time for one check', `${seconds.toFixed(2)} s`], ['Guesses a day', Math.round(guessesPerDay).toLocaleString('en-GB')]]}>
-      {waiting ? `${plural(waiting, 'person has', 'people have')} to wait. The setting is hard on a guesser, and on your own server too.` : fits === logins ? 'The server is exactly full. One more login, or more memory for each check, would make someone wait.' : `There is room for ${plural(fits - logins, 'more check')}. More memory for each check would slow a guesser further.`}
+      {waiting ? `${plural(waiting, 'person has', 'people have')} to wait. The setting is hard on a guesser, and on your own server too.` : needed === room ? 'The server is exactly full. One more login, or more memory for each check, would make someone wait.' : fits === logins ? `All checks fit, and ${(room - needed).toLocaleString('en-GB')} MiB is left. That is too little for one more check.` : `There is room for ${plural(fits - logins, 'more check')}. More memory for each check would slow a guesser further.`}
     </Result>
   </Bench>;
 }

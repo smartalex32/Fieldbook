@@ -74,6 +74,23 @@ test('the station stops at a certificate with the wrong name', async ({ page }) 
   await expect(metric(lab, 'Keys on both sides')).toHaveText('Traffic keys');
 });
 
+test('the server is called full only when no memory is left', async ({ page }) => {
+  const lab = await open(page, 'key-derivation');
+  await lab.getByRole('slider', { name: 'Memory for one check' }).fill('96');
+  await expect(metric(lab, 'Memory needed')).toHaveText('960 MiB');
+  await expect(lab.getByText('All checks fit, and 64 MiB is left.')).toBeVisible();
+  await lab.getByRole('slider', { name: 'Memory for one check' }).fill('64');
+  await lab.getByRole('slider', { name: 'Logins at once' }).fill('16');
+  await expect(lab.getByText('The server is exactly full.')).toBeVisible();
+});
+
+test('the dial leaves the path of the jumps visible', async ({ page }) => {
+  const lab = await open(page, 'modular-arithmetic');
+  const path = lab.locator('svg path[stroke-opacity]').first();
+  await expect(path).toBeVisible();
+  expect(await path.evaluate(line => [...line.ownerSVGElement.querySelectorAll('circle')].filter(circle => Number(circle.getAttribute('r')) > 50 && getComputedStyle(circle).fill !== 'none').length)).toBe(0);
+});
+
 test('key operations report lost backups, repeated numbers and exposed years', async ({ page }) => {
   let lab = await open(page, 'key-management');
   await lab.getByRole('slider', { name: 'Day', exact: true }).fill('15');

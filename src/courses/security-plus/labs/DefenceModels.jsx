@@ -242,7 +242,7 @@ export function BackupModel() {
   const timeOk = restore <= 4;
   return <Bench caption="Goals: lose at most 1 hour of data (RPO) and be back within 4 hours (RTO). The failure is at 09:40.">
     <PlotStage formula="failure at 09:40" status={lossOk && timeOk ? 'both goals met' : [!lossOk && 'RPO', !timeOk && 'RTO'].filter(Boolean).join(' and ') + ' missed'} tone={lossOk && timeOk ? 'success' : 'danger'}>
-      <Drawing height={166} maxWidth={640} label={`The last backup is ${hourText(lost)} old. The service is back after ${restore} hours.`}>
+      <Drawing height={166} maxWidth={640} label={`The last backup is ${hourText(lost)} old. The service is back after ${hourText(restore)}.`}>
         {width => { const x = hour => 12 + hour / 17 * (width - 24); const backups = Array.from({ length: Math.floor(failureHour / Number(every)) + 1 }, (_, index) => index * Number(every)); return <>
           <rect x={x(last)} y="42" width={Math.max(2, x(failureHour) - x(last))} height="34" fill={tone.bad} fillOpacity=".3" stroke={tone.bad} strokeWidth="1.8" /><rect x={x(failureHour)} y="42" width={x(back) - x(failureHour)} height="34" fill={tone.limit} fillOpacity=".3" stroke={tone.limit} strokeWidth="1.8" />
           {backups.map(hour => <path key={hour} d={`M${x(hour)} 82V96`} stroke={hour === last ? tone.good : tone.sealed} strokeWidth={hour === last ? 5 : 2} />)}<path d={`M${x(failureHour)} 28V100`} stroke={c.ink} strokeWidth="2.4" />

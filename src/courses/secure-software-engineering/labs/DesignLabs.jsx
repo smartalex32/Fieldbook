@@ -97,7 +97,7 @@ export function FlowLab() {
   const changeView = next => { setViewId(next); setFlowId(flowViews[next].flows[0].id); };
   return <Bench caption="Dashed lines are trust boundaries. The post shows which side makes the check.">
     <PlotStage formula={`${flow.origin.label} to ${flow.destination.label}`} status={flow.crossesBoundary ? 'Crosses a trust boundary' : 'Stays in one zone'} tone={flow.crossesBoundary ? 'signal' : 'primary'}>
-      <Drawing height={170} maxWidth={620} label={`${view.label}: ${carries} goes from ${flow.origin.label} to ${flow.destination.label}.`}>
+      <Drawing height={170} maxWidth={620} label={`${view.label}: ${carries} goes from ${flow.origin.label} to ${flow.destination.label}. The check is made by the ${flow.checkAt === flow.origin.id ? flow.origin.label : flow.destination.label}.`}>
         {width => {
           const { nodes } = view;
           const step = (width - 60) / (nodes.length - 1);

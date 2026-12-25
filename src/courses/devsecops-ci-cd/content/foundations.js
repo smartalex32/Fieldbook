@@ -20,7 +20,7 @@ export const collaboration = [
     examples: [{ title: 'Turn an operator observation into a test', text: 'An operator reports three dated readings in the dashboard even though the station process is up. The team adds a fixture, meaning a saved example input, with numbered observations and timestamps. It checks freshness at ingest during verification, confirms it after deployment and assigns an owner to investigate a future freshness alert. This follows the service outcome across process boundaries.' }],
     questions: [
       { prompt: 'A new station version is installed on Monday and operators enable its new conversion on Wednesday. When was the version deployed?', answer: 'It was deployed on Monday, when the new version was installed in the environment.' },
-      { prompt: 'A new station version is installed on Monday and operators enable its new conversion on Wednesday. When was the new behavior released?', answer: 'It was released on Wednesday, when users first received that behavior.' },
+      { prompt: 'A new station version is installed on Monday and operators enable its new conversion on Wednesday. When was the new behaviour released?', answer: 'It was released on Wednesday, when users first received that behaviour.' },
       { prompt: 'An advisory about a library arrives a month after release. Which part of the delivery loop owns the response?', answer: 'The service and security owners identify the deployed versions affected, decide and prioritise remediation, and deliver a verified change. The lifecycle carries that evidence from operation back into planning.' },
     ],
     takeaways: 'Follow both the change and the feedback. Attach an owner and evidence to every consequential handoff.',

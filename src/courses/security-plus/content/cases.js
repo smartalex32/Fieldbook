@@ -32,7 +32,7 @@ export const cases = {
   },
   'objective-1-2': {
     context: 'A security update changes how a payment gateway checks client certificates. Some registered clients still rely on a legacy trust chain. The update goes first to a small group of real clients, called a canary.',
-    observations: [['Test environment', 'Modern client passes'], ['Legacy client', 'Behavior unknown'], ['Backout approver', 'Operations lead']],
+    observations: [['Test environment', 'Modern client passes'], ['Legacy client', 'Behaviour unknown'], ['Backout approver', 'Operations lead']],
     decisions: [
       decision('What is the strongest prerequisite to release?', ['Publish the release and test legacy clients the next morning', 'Remove the certificate check for the whole maintenance window', 'Test the legacy dependency and agree rollback conditions with the owner'], 2,
         'Impact analysis includes compatibility with dependent clients. A clear decision point and a tested backout path protect availability.'),

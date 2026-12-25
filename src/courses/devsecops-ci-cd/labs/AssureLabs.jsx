@@ -45,9 +45,10 @@ export function AdvisoryLab() {
   const [part, version] = advisories[advisory];
   const { covered, affected, found, stations } = matchAdvisory({ part, version, scope });
   const tool = covered && !stations.length;
+  const partName = part === 'compiler' ? 'the compiler' : part;
   return <Bench caption="Dashed parts are really in the build, but this kind of list does not show them.">
     <PlotStage formula={`advisory: ${part} ${version}`} status={!covered ? 'list cannot answer' : tool ? `${plural(found.length, 'build')} used it` : `${plural(found.length, 'image')} found`} tone={covered ? 'signal' : 'danger'}>
-      <Drawing height={222} maxWidth={620} label={covered ? tool ? `${part} ${version} was used to build image ${found.join(' and ')}. No station has it.` : `${part} ${version} is in image ${found.join(' and ')}, at ${stations.join(', ')}.` : `This list leaves out the ${part}. Really affected: image ${affected.join(' and ')}.`}>
+      <Drawing height={222} maxWidth={620} label={covered ? tool ? `${part} ${version} was used to build image ${found.join(' and ')}. No station has it.` : `${part} ${version} is in image ${found.join(' and ')}, at ${stations.join(', ')}.` : `This list leaves out ${partName}. Really affected: image ${affected.join(' and ')}.`}>
         {width => {
           const step = (width - 8) / 3;
           return stationImages.map((image, column) => { const x = 8 + column * step; const w = step - 8; const hit = !tool && found.includes(image.id); return <g key={image.id}>
@@ -63,7 +64,7 @@ export function AdvisoryLab() {
       <Segmented label="List of parts" value={scope} onChange={setScope} options={[['build', 'Recorded during the build'], ['image', 'Made from the finished image']]} />
     </ControlGroup>
     <Result items={[['Stations to check', covered ? stations.length : 'unknown'], tool ? ['Check instead', `build computers of ${found.join(' and ')}`] : ['List shows the part', covered ? 'yes' : 'no']]}>
-      {!covered ? `Nothing was found, but the list leaves out ${part}. Use the other list.` : tool ? 'The compiler was used for A and B but is not inside them. Check the build computers.' : `Go to ${stations.join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${stationImages.length - found.length === 1 ? 'The other image has' : 'The other images have'} another version.`}
+      {!covered ? `Nothing was found, but the list leaves out ${partName}. Use the other list.` : tool ? 'The compiler was used for A and B but is not inside them. Check the build computers.' : `Go to ${stations.join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${stationImages.length - found.length === 1 ? 'The other image has' : 'The other images have'} another version.`}
     </Result>
   </Bench>;
 }

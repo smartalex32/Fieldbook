@@ -79,7 +79,7 @@ export function ThresholdModel() {
   const { tp, fp, fn, precision, recall } = alertCounts(threshold);
   return <Bench caption="Red dots are the four real incidents, green dots the nine harmless events. In real work you do not see the colours beforehand.">
     <PlotStage formula={`alert from score ${threshold}`} status={`${tp + fp} alerts, ${fn} missed`} tone={fn ? 'signal' : 'success'}>
-      <Drawing height={156} maxWidth={620} label={`${tp} incidents and ${fp} harmless events are flagged. ${fn} incidents are missed.`}>
+      <Drawing height={156} maxWidth={620} label={`Flagged: ${plural(tp, 'incident')} and ${plural(fp, 'harmless event')}. Missed: ${plural(fn, 'incident')}.`}>
         {width => { const x = score => 16 + score / 10 * (width - 32); return <>
           <rect x={x(threshold)} y="10" width={x(10) - x(threshold)} height="102" fill={tone.limit} fillOpacity=".13" /><path d={`M${x(threshold)} 10V112`} stroke={tone.limit} strokeWidth="2.8" />
           {scoredEvents.map(({ score, incident }) => { const flagged = score >= threshold; const colour = incident ? tone.bad : tone.good; return <circle key={score} cx={x(score)} cy={incident ? 36 : 84} r="8" fill={colour} fillOpacity={flagged ? 0.8 : 0.12} stroke={colour} strokeWidth="2" />; })}
@@ -120,7 +120,7 @@ export function RetryModel() {
   const made = accountsMade(lost, numbered);
   return <Bench caption="A cross is an answer that did not arrive. The program then sends its request again.">
     <PlotStage formula={numbered ? 'every request says no. 71' : 'requests without a number'} status={`${plural(made, 'account')} made`} tone={made === 1 ? 'success' : 'danger'}>
-      <Drawing height={206} maxWidth={560} label={`${lost + 1} requests are sent and ${made} accounts are made.`}>
+      <Drawing height={206} maxWidth={560} label={`Sent: ${plural(lost + 1, 'request')}. Made: ${plural(made, 'account')}.`}>
         {width => { const server = width * 0.55; return <>
           {Array.from({ length: lost + 1 }, (_, index) => { const y = 24 + index * 46; return <g key={index}><Envelope x={40} y={y} w={60} h={32} tone={tone.open}>{numbered ? 'no. 71' : 'new'}</Envelope><Arrow x1={74} y1={y - 5} x2={server - 24} y2={y - 5} color={tone.open} /><path d={`M${server - 24} ${y + 9}H${index < lost ? 116 : 78}`} stroke={index < lost ? tone.bad : tone.good} strokeWidth="2" strokeDasharray={index < lost ? '4 4' : undefined} />{index < lost ? <Cross x={106} y={y + 9} size={5} /> : <Tick x={86} y={y + 19} size={4} />}{(!numbered || index === 0) ? <Cell x={width - 76} y={y - 15} w={68} h={30} tone={index ? tone.bad : tone.good} strong>{index ? 'account ' + (index + 1) : 'account'}</Cell> : <Note x={width - 42} y={y + 5}>known</Note>}</g>; })}
           <rect x={server - 20} y="8" width="36" height="172" rx="5" fill={tone.sealed} fillOpacity=".14" stroke={tone.sealed} strokeWidth="2" /><Note x={server - 2} y={194} tone={c.ink}>server</Note>
@@ -193,7 +193,7 @@ export function AvailabilityModel() {
   const { counted, supplier, user } = availability(start, length);
   return <Bench caption="One outage in a month of 30 days. The contract counts only 08:00 to 20:00.">
     <PlotStage formula={`${length} h down, ${counted} h counted`} status={supplier >= 0.995 ? 'promise kept: 99.5%' : 'promise broken: 99.5%'} tone={supplier >= 0.995 ? 'success' : 'danger'}>
-      <Drawing height={150} maxWidth={640} label={`The outage lasts from ${start}:00 for ${length} hours. ${counted} hours count.`}>
+      <Drawing height={150} maxWidth={640} label={`The outage lasts from ${start}:00 for ${plural(length, 'hour')}. ${plural(counted, 'hour')} ${counted === 1 ? 'counts' : 'count'}.`}>
         {width => { const x = hour => 12 + hour / 24 * (width - 24); const from = Math.max(start, 8); return <>
           <Note x={x(14)} y={20} tone={tone.sealed}>hours in the contract</Note><rect x={x(0)} y="30" width={x(24) - x(0)} height="40" fill={tone.idle} fillOpacity=".08" stroke={tone.idle} /><rect x={x(8)} y="30" width={x(20) - x(8)} height="40" fill={tone.sealed} fillOpacity=".15" stroke={tone.sealed} strokeWidth="2" />
           <rect x={x(start)} y="38" width={x(start + length) - x(start)} height="24" fill={tone.bad} fillOpacity=".25" stroke={tone.bad} strokeWidth="1.8" strokeDasharray="4 3" />{counted > 0 && <rect x={x(from)} y="38" width={x(from + counted) - x(from)} height="24" fill={tone.bad} fillOpacity=".6" />}
@@ -239,7 +239,7 @@ export function SampleModel() {
   const { cases, found, units } = drawSample(count, way === 'spread');
   return <Bench caption="Every square is one access review that should have been done. Four of the forty are missing.">
     <PlotStage formula={`${count} of 40 examined`} status={`${found.length} missing found`} tone={found.length ? 'signal' : 'primary'}>
-      <Drawing height={162} maxWidth={560} label={`${count} cases from ${units.join(', ')}. ${found.length} missing reviews found.`}>
+      <Drawing height={162} maxWidth={560} label={`${plural(count, 'case')} from ${units.join(', ')}. ${plural(found.length, 'missing review')} found.`}>
         {width => { const step = (width - 84) / 10; return reviewUnits.map((unit, row) => <g key={unit}><Note x={8} y={31 + row * 38} anchor="start" tone={units.includes(unit) ? c.ink : c.muted}>{unit}</Note>{Array.from({ length: 10 }, (_, column) => { const id = row * 10 + column; const looked = cases.has(id); const bad = found.includes(id); return <g key={column}><rect x={76 + column * step} y={12 + row * 38} width={step - 4} height="28" rx="2" fill={looked ? bad ? tone.bad : tone.good : tone.idle} fillOpacity={looked ? 0.45 : 0.05} stroke={looked ? bad ? tone.bad : tone.good : tone.idle} strokeWidth="1.8" strokeDasharray={looked ? undefined : '3 3'} />{bad && <Cross x={76 + column * step + (step - 4) / 2} y={26 + row * 38} size={4} />}</g>; })}</g>); }}
       </Drawing>
     </PlotStage>
@@ -258,7 +258,7 @@ export function ReportModel() {
   const last = 480;
   return <Bench caption="180 people received the exercise message. Each step up is one report.">
     <PlotStage formula={`${result.reports} ÷ 180`} status={`${(result.rate * 100).toFixed(1)}%`} tone={repeats && result.repeats ? 'danger' : 'primary'}>
-      <Drawing height={186} maxWidth={620} label={`After ${minutes} minutes ${result.people} people have reported, and ${result.repeats} messages are repetitions.`}>
+      <Drawing height={186} maxWidth={620} label={`After ${plural(minutes, 'minute')} ${plural(result.people, 'person has', 'people have')} reported, and ${plural(result.repeats, 'message is a repetition', 'messages are repetitions')}.`}>
         {width => { const x = value => 40 + value / last * (width - 60); const y = value => 142 - value * 2.1; const line = reportMinutes.map((time, index) => `H${x(time)}V${y(index + 1)}`).join(''); return <>
           {[0, 15, 30, 45, 60].map(value => <g key={value}><path d={`M${x(0)} ${y(value)}H${x(last)}`} stroke={c.grid} strokeWidth="1.2" /><Note x={34} y={y(value) + 5} anchor="end" mono>{value}</Note></g>)}
           <path d={`M${x(0)} ${y(0)}${line}H${x(last)}`} fill="none" stroke={tone.good} strokeWidth="2.6" /><path d={`M${x(minutes)} 14V142`} stroke={tone.limit} strokeWidth="2.4" /><circle cx={x(minutes)} cy={y(result.people)} r="6" fill={tone.good} />{repeats && result.repeats > 0 && <circle cx={x(minutes)} cy={y(result.reports)} r="6" fill={tone.bad} />}

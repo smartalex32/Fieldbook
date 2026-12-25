@@ -27,7 +27,7 @@ If two or more answers were unfamiliar, work [Networking and systems before secu
     },
     {
       title: 'Five exam domains',
-      text: 'The blueprint is the official plan of the exam. For SY0-801 it assigns 16% to general concepts, 24% to threats and vulnerabilities, 19% to architecture, 27% to operations, and 14% to program management.\n\nEach numbered objective has a corresponding lesson here. Learn the core concepts first, then use the weights to decide where to spend additional time after your first diagnostic pass.\n\nSome objectives ask you to explain a difference. Others describe a situation and ask what you would do. For the second kind, practise two things: say which evidence makes your answer right, and name one fact that would change it.',
+      text: 'The blueprint is the official plan of the exam. For SY0-801 it assigns 16% to general concepts, 24% to threats and vulnerabilities, 19% to architecture, 27% to operations, and 14% to programme management.\n\nEach numbered objective has a corresponding lesson here. Learn the core concepts first, then use the weights to decide where to spend additional time after your first diagnostic pass.\n\nSome objectives ask you to explain a difference. Others describe a situation and ask what you would do. For the second kind, practise two things: say which evidence makes your answer right, and name one fact that would change it.',
     },
     {
       title: 'Multiple-choice and performance-based items',

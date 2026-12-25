@@ -217,7 +217,7 @@ export function LogFieldsLab() {
   const setField = (id, on) => setIncluded(on ? [...included, id] : included.filter(item => item !== id));
   return <Bench caption="A number next to a field shows which question it helps to answer.">
     <PlotStage formula={plural(included.length, 'field')} status={secret ? 'A secret is in the log' : risks.length ? 'Private data in the log' : answered === 3 ? 'All 3 questions answered' : `${answered} of 3 questions answered`} tone={risks.length ? 'danger' : answered === 3 ? 'success' : 'signal'}>
-      <Drawing height={width => (width < 480 ? 390 : 250)} maxWidth={640} label={`The log has ${included.length} fields and answers ${answered} of 3 questions.${secret ? ' It contains a session token.' : ''}`}>
+      <Drawing height={width => (width < 480 ? 390 : 250)} maxWidth={640} label={`The log has ${plural(included.length, 'field')} and answers ${answered} of 3 questions.${secret ? ' It contains a session token.' : ''}`}>
         {width => {
           const narrow = width < 480;
           const pageWidth = narrow ? width - 16 : 268;

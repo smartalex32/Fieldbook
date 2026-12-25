@@ -145,7 +145,7 @@ function ContainerWalls() {
     <rect x="8" y="10" width="384" height="120" rx="8" fill={tone.idle} fillOpacity=".07" stroke={tone.idle} strokeWidth="1.8" /><Note x={18} y={122} anchor="start" tone={c.ink}>host with one shared kernel</Note>
     {[[20, 'API'], [210, 'export worker']].map(([x, name]) => <g key={name}><rect x={x} y="22" width="170" height="76" rx="6" fill={c.plot} stroke={tone.sealed} strokeWidth="2.4" /><Head x={x + 10} y={40}>{name}</Head><Padlock x={x + 22} y={66} s={0.8} /><Note x={x + 38} y={72} anchor="start">files fixed</Note></g>)}
     <Cell x={318} y={64} w={54} h={26} tone={tone.limit} dash="4 3">/tmp</Cell>
-    <Note x={200} y={152}>Only the marked box can be written. A kernel fault affects both.</Note>
+    <Note x={200} y={152}>Only the marked box can change. A kernel fault affects both.</Note>
   </>;
 }
 

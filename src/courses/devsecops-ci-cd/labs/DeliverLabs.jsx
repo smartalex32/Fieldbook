@@ -88,7 +88,7 @@ export function DeployQueueLab() {
   const good = !run.overlap && run.final === 42;
   return <Bench caption="Version 42 is newer than version 41. The last installation decides which one stays.">
     <PlotStage formula={`version ${run.final} stays`} status={run.overlap ? `${run.overlap} min at once` : good ? 'Newest version, no overlap' : 'Older version stays'} tone={good ? 'success' : 'danger'}>
-      <Drawing height={208} maxWidth={640} label={`Version 42 installs from minute ${run.newer}. Version 41 ${run.refused ? 'is refused' : `installs from minute ${run.older}`}. ${run.overlap} minutes overlap. Version ${run.final} stays.`}>
+      <Drawing height={208} maxWidth={640} label={`Version 42 installs from minute ${run.newer}. Version 41 ${run.refused ? 'is refused' : `installs from minute ${run.older}`}. The overlap lasts ${plural(run.overlap, 'minute')}. Version ${run.final} stays.`}>
         {width => {
           const x = minute => 12 + minute / 36 * (width - 24);
           const span = deployMinutes / 36 * (width - 24);

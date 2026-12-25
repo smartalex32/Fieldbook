@@ -81,7 +81,7 @@ export function LayersModel() {
   const [controls, setControls] = useState({ factor: true, alert: true, backup: true });
   const answer = layerOutcome(event, controls);
   const ids = Object.keys(controls);
-  return <Bench caption="A grey layer is switched off, or it cannot help against this event.">
+  return <Bench caption="The green layer answers this event. A dashed layer is switched off, and a grey one has nothing to do here.">
     <PlotStage formula={eventNames[event].toLowerCase()} status={answer ? `answered by: ${controlNames[answer].toLowerCase()}` : 'nothing answers'} tone={answer ? 'success' : 'danger'}>
       <Drawing height={226} maxWidth={560} label={answer ? `${eventNames[event]} is answered by ${controlNames[answer]}, which ${controlWork[answer]}. Records: ${recordsAfter[answer]}.` : `${eventNames[event]} is not answered by any layer. Records: ${recordsWithout[event]}.`}>
         {width => { const step = (width - 100) / 3; const x = index => 46 + step * (index + 0.5); return <>

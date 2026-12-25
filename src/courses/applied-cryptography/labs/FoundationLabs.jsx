@@ -86,7 +86,7 @@ export function ModularLab() {
   const signed = value => (value < 0 ? `(−${-value})` : value);
   return <Bench caption="Small public numbers, for learning only. A real program leaves this to a maintained library.">
     <PlotStage formula={`jumps of ${residue} on ${modulus} places`} status={inverse ? `Reaches 1 after ${plural(inverse, 'jump')}` : 'Never reaches 1'} tone={inverse ? 'success' : 'signal'}>
-      <Drawing height={width => (width < 480 ? 420 : 250)} maxWidth={620} label={`Jumps of ${residue} on a dial with ${modulus} places visit ${stops.length} places. ${inverse ? `Jump ${inverse} lands on 1.` : 'None of them is 1.'}`}>
+      <Drawing height={width => (width < 480 ? 420 : 250)} maxWidth={620} label={`Jumps of ${residue} on a dial with ${modulus} places visit ${plural(stops.length, 'place')}. ${inverse ? `Jump ${inverse} lands on 1.` : 'None of them is 1.'}`}>
         {width => {
           const wide = width >= 480;
           const cx = wide ? 126 : width / 2;
@@ -97,7 +97,7 @@ export function ModularLab() {
           const top = wide ? 30 : 258;
           return <>
             {residue > 0 && <path d={path} fill="none" stroke={tone.open} strokeWidth="1.4" strokeOpacity=".75" />}
-            <Dial x={cx} y={124} r={r} count={modulus} dots={{ ...visited, 0: visited[0] ?? c.ink, 1: inverse ? tone.good : tone.bad, ...(residue > 1 && { [residue]: tone.key }) }} labels={[...new Set([0, 1, residue])].filter(value => modulus > 6 || value < 2)} tone={tone.idle} />
+            <Dial x={cx} y={124} r={r} fill="none" count={modulus} dots={{ ...visited, 0: visited[0] ?? c.ink, 1: inverse ? tone.good : tone.bad, ...(residue > 1 && { [residue]: tone.key }) }} labels={[...new Set([0, 1, residue])].filter(value => modulus > 6 || value < 2)} tone={tone.idle} />
             <Head x={left} y={top}>Divide until nothing is left</Head>
             {divisions.map(({ a, b, quotient, remainder }, index) => <Note key={index} x={left} y={top + 22 + index * 19} anchor="start" mono tone={b === gcd ? tone.good : c.ink}>{`${a} = ${quotient} × ${b} + ${remainder}`}</Note>)}
             {!divisions.length && <Note x={left} y={top + 22} anchor="start">The residue is already 0.</Note>}
@@ -191,7 +191,7 @@ export function GuessLab() {
   const ways = 100 / percent;
   return <Bench caption="A source with 16 possible values. The other 15 share the rest evenly. The scale runs from 0 to 100%.">
     <PlotStage formula="16 possible values" status={`${minEntropy.toFixed(1)} bits`} tone={minEntropy > 3.9 ? 'success' : minEntropy < 1.01 ? 'danger' : 'signal'}>
-      <Drawing height={226} maxWidth={620} label={`The most likely value has a chance of ${percent}%. ${plural(guesses, 'guess', 'guesses')} succeed with a chance of ${(hit * 100).toFixed(1)}%.`}>
+      <Drawing height={226} maxWidth={620} label={`The most likely value has a chance of ${percent}%. ${plural(guesses, 'guess', 'guesses')} ${guesses === 1 ? 'succeeds' : 'succeed'} with a chance of ${(hit * 100).toFixed(1)}%.`}>
         {width => {
           const left = 44;
           const step = (width - left - 8) / 16;
@@ -220,7 +220,7 @@ export function LayoutLab() {
   const { blocks, paddedBytes, padding, streamBlocks } = messageLayout(bytes);
   return <Bench caption="One square is one byte. The nonce, the IV and the tag are not counted here.">
     <PlotStage formula={`${plural(bytes, 'byte')} to protect`} status={plural(padding, 'padding byte')} tone={padding === 16 ? 'signal' : 'primary'}>
-      <Drawing height={width => 8 * (Math.min(14, (width - 20) / 32) + 5) + 134} maxWidth={620} label={`${bytes} bytes fill ${blocks} padded blocks, ${paddedBytes} bytes. The stream needs ${streamBlocks} blocks of keystream and sends ${bytes} bytes.`}>
+      <Drawing height={width => 8 * (Math.min(14, (width - 20) / 32) + 5) + 134} maxWidth={620} label={`${plural(bytes, 'byte')} ${bytes === 1 ? 'fills' : 'fill'} ${plural(blocks, 'padded block')}, ${plural(paddedBytes, 'byte')}. The stream needs ${plural(streamBlocks, 'block')} of keystream and sends ${plural(bytes, 'byte')}.`}>
         {width => {
           const size = Math.min(14, (width - 20) / 32);
           const left = (width - size * 32) / 2;
