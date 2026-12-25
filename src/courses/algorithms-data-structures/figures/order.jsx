@@ -77,7 +77,7 @@ function DecisionTree() {
   const q = (x, y, text) => <Slot key={text + x} x={x - 27} y={y} w={54} h={26} tone={tone.aid}>{text}</Slot>;
   const leaf = (x, y, text) => <Slot key={text} x={x - 23} y={y} w={46} h={26} tone={tone.done}>{text}</Slot>;
   const line = (a, b, text, side) => <g key={a + ',' + b}><Wire d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} width={1.6} /><Note x={(a[0] + b[0]) / 2 + side} y={(a[1] + b[1]) / 2 + 2}>{text}</Note></g>;
-  return <>{line([200, 40], [110, 66], 'yes', -20)}{line([200, 40], [290, 66], 'no', 18)}{line([110, 92], [34, 170], 'yes', -18)}{line([110, 92], [136, 118], 'no', 16)}{line([290, 92], [366, 170], 'no', 16)}{line([290, 92], [264, 118], 'yes', -18)}{line([136, 144], [92, 170], '', 0)}{line([136, 144], [150, 170], '', 0)}{line([264, 144], [250, 170], '', 0)}{line([264, 144], [308, 170], '', 0)}
+  return <>{line([200, 40], [110, 66], 'yes', -26)}{line([200, 40], [290, 66], 'no', 23)}{line([110, 92], [34, 170], 'yes', -18)}{line([110, 92], [136, 118], 'no', 16)}{line([290, 92], [366, 170], 'no', 16)}{line([290, 92], [264, 118], 'yes', -18)}{line([136, 144], [92, 170], '', 0)}{line([136, 144], [150, 170], '', 0)}{line([264, 144], [250, 170], '', 0)}{line([264, 144], [308, 170], '', 0)}
     {q(200, 14, 'a < b')}{q(110, 66, 'b < c')}{q(290, 66, 'a < c')}{q(136, 118, 'a < c')}{q(264, 118, 'b < c')}{leaf(34, 170, 'abc')}{leaf(92, 170, 'acb')}{leaf(150, 170, 'cab')}{leaf(250, 170, 'bac')}{leaf(308, 170, 'cba')}{leaf(366, 170, 'bca')}<Note x={200} y={214}>six possible orders need six different endings</Note></>;
 }
 

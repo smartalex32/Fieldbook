@@ -30,7 +30,7 @@ export function traceBounds(items, capacity, useBound) {
       steps.push({ upTo: id, best, message: `With ${label}, even taking everything left gives at most ${bound}. The best so far is ${best}, so leave this branch.` });
       return;
     }
-    steps.push({ upTo: id, best, message: `With ${label}, ${room} slots are free and the value is ${value}. Decide on ${items[index].name} next.` });
+    steps.push({ upTo: id, best, message: `With ${label}, ${room} ${room === 1 ? 'slot is' : 'slots are'} free and the value is ${value}. Decide on ${items[index].name} next.` });
     visit(index + 1, taken + items[index].name, room - items[index].cost, value + items[index].value, id, 'take');
     visit(index + 1, taken, room, value, id, 'skip');
   };

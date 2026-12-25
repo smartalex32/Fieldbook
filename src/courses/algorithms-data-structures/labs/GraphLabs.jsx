@@ -122,7 +122,7 @@ export function SpanningLab() {
         <Note x={w / 2} y={236}>{groups.length === 1 ? 'every station is connected' : `${groups.length} separate groups`}</Note>
       </>;
     }}
-    legend={[['taken now', tone.now], ['in the tree', tone.done], ['would close a loop', tone.wrong, 'dashed'], ['not looked at', c.axis]]}
+    legend={[['taken now', tone.now], ['in the tree', tone.done], ['would close a loop', tone.wrong, 'dashed'], ['not taken', c.axis]]}
     metrics={[['Cost of the tree', steps.at(-1).cost], ['Cables in it', steps.at(-1).state.filter(s => s === 'taken').length], ['Groups now', groups.length]]}
     caption="The numbers are the costs of the cables, chosen for this example. Both methods end with four cables for five stations and the same total cost.">
     <Segmented label="Method" value={method} onChange={setMethod} options={[['kruskal', 'Kruskal'], ['prim', 'Prim']]} />

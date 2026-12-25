@@ -52,7 +52,7 @@ function SafeEdge() {
 function TreeNotPath() {
   const line = (dx, a, b, w, colour) => <Link key={a + b + dx} from={[triangle[a][0] + dx, triangle[a][1]]} to={[triangle[b][0] + dx, triangle[b][1]]} plain tone={colour ?? c.axis} width={colour ? 4 : 1.8} dash={colour ? undefined : '5 4'} label={w} off={a === 'A' && b === 'C' ? 14 : -13} />;
   const dots = dx => Object.entries(triangle).map(([name, [x, y]]) => <Knot key={name + dx} x={x + dx} y={y}>{name}</Knot>);
-  return <><Mark x={100} y={14}>cheapest tree: 2 + 3</Mark>{line(-34, 'A', 'B', 2, tone.done)}{line(-34, 'B', 'C', 3, tone.done)}{line(-34, 'A', 'C', 4)}{dots(-34)}<Mark x={300} y={14}>shortest A to C: 4</Mark>{line(176, 'A', 'B', 2)}{line(176, 'B', 'C', 3)}{line(176, 'A', 'C', 4, tone.done)}{dots(176)}<Note x={200} y={186}>the tree joins every station, and its A–C route costs 5</Note></>;
+  return <><Mark x={100} y={14}>cheapest tree: 2 + 3</Mark>{line(-30, 'A', 'B', 2, tone.done)}{line(-30, 'B', 'C', 3, tone.done)}{line(-30, 'A', 'C', 4)}{dots(-30)}<Mark x={300} y={14}>shortest A to C: 4</Mark>{line(170, 'A', 'B', 2)}{line(170, 'B', 'C', 3)}{line(170, 'A', 'C', 4, tone.done)}{dots(170)}<Note x={200} y={186}>the tree joins every station, and its A–C route costs 5</Note></>;
 }
 
 function FinishFirstFails() {

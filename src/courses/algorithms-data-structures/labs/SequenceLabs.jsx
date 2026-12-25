@@ -127,7 +127,7 @@ export function OrderLab({ initialAlgorithm = 'binary', initialOrder = 'mixed', 
   const boundary = searching && area[0] === area[1] ? area[0] : undefined;
   const ties = records.filter(r => r.key === 3).map(r => r.tag);
   const kept = ties.join() === [...ties].sort().join();
-  return <StepLab title={{ binary: `Find the first key of at least ${target}`, insertion: 'Insertion sort', selection: 'Selection sort', merge: 'Merge sort' }[algorithm]} status={`${comparisons} comparisons`} height={212} steps={steps} index={index} onStep={setIndex}
+  return <StepLab title={{ binary: `Find the first key of at least ${target}`, insertion: 'Insertion sort', selection: 'Selection sort', merge: 'Merge sort' }[algorithm]} status={`${comparisons} ${comparisons === 1 ? 'comparison' : 'comparisons'}`} height={212} steps={steps} index={index} onStep={setIndex}
     label={`Records ${records.map(r => r.key + r.tag).join(', ')}. ${steps[index].message}`}
     draw={w => {
       const cell = Math.min(62, (w - 28) / records.length);
@@ -183,7 +183,7 @@ export function WindowLab() {
         <line x1={20} x2={20} y1={160} y2={190} stroke={c.axis} strokeWidth="1.6" />
         <line x1={20 + budget * unit} x2={20 + budget * unit} y1={156} y2={196} stroke={tone.extra} strokeWidth="2.6" strokeDasharray="6 4" />
         <Label x={20 + budget * unit} y={214} size={13} tone={tone.extra}>{`budget ${budget}`}</Label>
-        <Note x={w / 2} y={240}>{`${moves} moves so far, at most ${2 * samples.length}`}</Note>
+        <Note x={w / 2} y={240}>{`${moves} ${moves === 1 ? 'move' : 'moves'} so far, at most ${2 * samples.length}`}</Note>
       </>;
     }}
     metrics={[['Longest found so far', best[1] - best[0]], ['Longest there is', truth], ['Moves of the two ends', moves]]}

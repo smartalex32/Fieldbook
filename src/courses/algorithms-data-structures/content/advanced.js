@@ -55,7 +55,7 @@ export const largeData = [
     sources: [algorithms('§5.3, Substring Search', '53substring/'), algorithms('§5.5, Data Compression', '55compression/')],
     intuition: "When a text match breaks partway through, some letters can still begin the next match. A prefix table tells you which part to keep, so you do not start from scratch.",
     lab: 'match',
-    labPrompt: 'Step to the first mismatch and see which letters are kept. Then choose “Start again” and compare the number of comparisons. Try the text AAAAAA…, where the difference is larger.',
+    labPrompt: 'The lab opens at the first mismatch. See which letters are kept. Then choose “Start again” and compare the number of comparisons. Try the text AAAAAA…, where the difference is larger.',
     labModelNote: 'One comparison is one letter of the text against one letter of the pattern. Building the small table is not counted.',
     concepts: [
       ['Reuse partial pattern matches', 'The **Knuth–Morris–Pratt (KMP)** method first studies the pattern. For each length of matched text it notes how many letters at the end of the match also begin the pattern. The whole match does not count, only a shorter part.\n\nOn mismatch after matching a prefix, fall back to that length and retry the same text symbol. The text cursor never rewinds. A fallback can only give up letters that were matched earlier, so there are no more fallbacks than matches. Preparing the table and searching together use $O(m+n)$ work for $m$ pattern symbols and $n$ text symbols. The table has $O(m)$ entries.'],

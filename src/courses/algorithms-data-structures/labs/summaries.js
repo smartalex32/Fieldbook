@@ -28,11 +28,3 @@ export function falseAlarms(keys, hashes, size, trials = 400) {
 }
 
 export const idealFalseAlarms = (n, hashes, size) => (1 - Math.exp(-hashes * n / size)) ** hashes;
-
-/** Count–Min table for a list of keys. */
-export function countMin(keys, rows, width) {
-  const table = Array.from({ length: rows }, () => Array(width).fill(0));
-  for (const key of keys) table.forEach((row, seed) => { row[position(key, seed + 7, width)]++; });
-  return table;
-}
-export const countMinCells = (key, rows, width) => Array.from({ length: rows }, (_, seed) => position(key, seed + 7, width));

@@ -102,6 +102,7 @@ export function MemoryLab({ initialLines = 2, initialPattern = 'sequential' }) {
   const cache = done.at(-1)?.cache ?? [];
   const seen = new Map(done.map(read => [`${read.part}${read.record}`, read]));
   const total = modelMemory(count, layout, lines, pattern);
+  const loaded = done.filter(read => !read.hit).length;
   const now = done.at(-1);
   const rows = count / 8;
   const height = layout === 'packed' ? 34 + 8 * 32 + 12 : 34 + 8 * 24 + 40 + 8 * 24 + 10;
@@ -125,8 +126,8 @@ export function MemoryLab({ initialLines = 2, initialPattern = 'sequential' }) {
         {Array.from({ length: count }, (_, k) => { const [x, y] = [12 + (k % 8) * box, top + Math.floor(k / 8) * 24]; return <g key={k}>{cell(`payload${k}`, x, y, box - 6, 15)}{inCache(rows + k, x - 2.5, y - 3, box - 1, 21)}</g>; })}</>}
     </>;
   };
-  return <StepLab title={layout === 'packed' ? 'Packed array' : 'Array of addresses'} status={`${done.filter(r => !r.hit).length} lines loaded`} height={height} draw={draw} steps={steps} index={index} onStep={setIndex}
-    label={`${count} records, ${layout} layout. After ${index} reads, ${done.filter(r => !r.hit).length} lines were loaded and ${done.filter(r => r.hit).length} reads were hits`}
+  return <StepLab title={layout === 'packed' ? 'Packed array' : 'Array of addresses'} status={`${loaded} ${loaded === 1 ? 'line' : 'lines'} loaded`} height={height} draw={draw} steps={steps} index={index} onStep={setIndex}
+    label={`${count} records, ${layout} layout. After ${index} ${index === 1 ? 'read' : 'reads'}, ${loaded} ${loaded === 1 ? 'line was' : 'lines were'} loaded and ${done.filter(r => r.hit).length} reads were hits`}
     legend={[['read, line had to be loaded', tone.wrong], ['read, line was there', tone.done], ['line now in the cache', tone.aid]]}
     metrics={[['Reads in all', total.accesses], ['Line fills in all', total.fills], ['Hits in all', total.hits], ['Allocations', total.allocations], ['Memory reserved', `${total.reservedBytes} bytes`]]}
     caption="A line holds 64 bytes, and a number or an address takes 8. When the cache is full, the line that has gone unused for longest makes room. Sequential access takes the records in order. Strided access takes every eighth record, then starts again one place further on.">

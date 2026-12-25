@@ -44,7 +44,7 @@ export function traceMatch(text, pattern, method) {
       i++;
     } else if (k > 0) {
       const keep = table[k - 1];
-      capture(start, k, false, `${text[i]} is not ${pattern[k]}. ${keep ? `The last ${keep} matched letters also begin the pattern, so slide it along and keep them.` : 'Nothing matched so far can be kept, so slide the pattern past it.'}`);
+      capture(start, k, false, `${text[i]} is not ${pattern[k]}. ${keep ? `The last ${keep === 1 ? 'matched letter also begins' : `${keep} matched letters also begin`} the pattern, so slide it along and keep ${keep === 1 ? 'it' : 'them'}.` : 'Nothing matched so far can be kept, so slide the pattern past it.'}`);
       k = keep;
     } else {
       capture(start, 0, false, `${text[i]} is not ${pattern[0]}. Move on one letter.`);

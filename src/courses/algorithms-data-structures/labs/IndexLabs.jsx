@@ -51,7 +51,7 @@ export function HeapLab() {
   const steps = traceHeap(heapInputs[input], removals);
   const index = at(steps);
   const { heap, active, removed, swaps } = steps[index];
-  return <StepLab title="Smallest key at the top" status={`${swaps} swaps so far`} height={300} steps={steps} index={index} onStep={setIndex}
+  return <StepLab title="Smallest key at the top" status={`${swaps} ${swaps === 1 ? 'swap' : 'swaps'} so far`} height={300} steps={steps} index={index} onStep={setIndex}
     label={`Heap ${heap.join(', ') || 'empty'}. Removed ${removed.join(', ') || 'nothing yet'}. ${steps[index].message}`}
     draw={w => {
       const spots = heapSpots(6, { x: 6, w: w - 12, y: 24, row: 52 });
@@ -67,7 +67,7 @@ export function HeapLab() {
     }}
     legend={[['moved in this step', tone.now], ['in the heap', tone.data]]}
     metrics={[['Keys in the heap', heap.length], ['Swaps', swaps]]}
-    caption="The tree and the array show the same keys. The children of slot i are in slots 2i + 1 and 2i + 2. Only one path between the top and the bottom ever changes, so a heap of a thousand keys needs about ten swaps at most.">
+    caption="The tree and the array show the same keys. The children of slot i are in slots 2i + 1 and 2i + 2. Adding a key or taking one out changes only one path between the top and the bottom. With a thousand keys that is fewer than ten swaps.">
     <Segmented label="Keys arrive" value={input} onChange={setInput} options={[['mixed', 'Mixed'], ['falling', 'Largest first'], ['rising', 'Smallest first']]} />
     <Slider name="Times the smallest is taken" min={0} max={6} value={removals} onChange={setRemovals} />
   </StepLab>;

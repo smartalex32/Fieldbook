@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { prefixTable, traceMatch } from './matching.js';
 import { bloomPositions, bloomState, falseAlarms, idealFalseAlarms, sensorKeys } from './summaries.js';
-import { Arrow, Brace, c, Label, Mark, Note, Segmented, Slider, Slot, Slots, StepLab, tone, useSteps } from './StepLab.jsx';
+import { Arrow, Brace, Mark, Note, Segmented, Slider, Slot, Slots, StepLab, tone, useSteps } from './StepLab.jsx';
 
 const texts = { lesson: ['ABABABCABABC', 'ABABC'], stubborn: ['AAAAAAAAAAAB', 'AAAAB'], plain: ['CBDCABDBCABC', 'ABC'] };
 
@@ -15,7 +15,7 @@ export function MatchLab() {
   const { start, at: place, same, compared, found } = steps[index];
   const table = prefixTable(pattern);
   const keep = method === 'kmp' && place > 0 && !same ? table[place - 1] : 0;
-  return <StepLab title={method === 'kmp' ? 'Keep what still matches' : 'Start again at the next place'} status={`${compared} comparisons`} height={236} steps={steps} index={index} onStep={setIndex}
+  return <StepLab title={method === 'kmp' ? 'Keep what still matches' : 'Start again at the next place'} status={`${compared} ${compared === 1 ? 'comparison' : 'comparisons'}`} height={236} steps={steps} index={index} onStep={setIndex}
     label={`Text ${text}, pattern ${pattern} at place ${start}. ${steps[index].message}`}
     draw={w => {
       const cell = Math.min(40, (w - 16) / text.length);
