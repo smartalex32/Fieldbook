@@ -11,7 +11,13 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   test.slow();
   let { lab, reads, set, choose, tick } = await openLab(page, course, 'interoperability-contracts');
   await reads('Applied at the display, wall time', '220 ms');
+  await lab.getByRole('button', { name: 'Forward 40 ms' }).click();
+  await lab.getByRole('button', { name: 'Forward 40 ms' }).click();
+  await lab.getByRole('button', { name: 'Play', exact: false }).click();
+  await expect(lab.getByText('message on its way')).toBeVisible();
   await set('Extra wall delay', 400);
+  await expect(lab.getByText('nothing sent yet')).toBeVisible();
+  await expect(lab.getByRole('button', { name: /^Pause/ })).toHaveCount(0);
   await reads('Applied at the display, wall time', '620 ms');
   await reads('Timestamp in the message', '5 s of simulation time');
 

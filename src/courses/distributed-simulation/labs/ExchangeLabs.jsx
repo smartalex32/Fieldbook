@@ -29,7 +29,7 @@ export function FederationLab() {
     <PlotStage formula="Wall clock" status={`${show(now, 0)} ms`}><Drawing height={132} maxWidth={620} label={`The update is sent at 80, forwarded at 120, received at ${arrival} and applied at ${applied} milliseconds of wall time.`}>{width => { const x = ms => 24 + ms * (width - 48) / duration; return <>
       <Line d={`M${x(0)} 62H${x(duration)}`} width={2} />{[0, 200, 400, 600, 800].map(ms => <g key={ms}><Line d={`M${x(ms)} 58v8`} width={1.6} /><Mark x={x(ms)} y={84} color={c.muted} mono>{ms}</Mark></g>)}<Line d={`M${x(80)} 62H${x(arrival)}`} color={tone.late} width={6} /><Dots points={[[x(80), 62]]} color={tone.tram} r={6} /><Dots points={[[x(applied), 62]]} color={tone.signal} r={6} /><Mark x={x(80) - 6} y={46} anchor="start" color={tone.tram}>sent</Mark><Mark x={x(applied)} y={46} anchor={delay > 400 ? 'end' : 'start'} color={tone.signal}>applied</Mark><Guide d={`M${x(now)} 24V70`} color={c.ink} /><Mark x={width / 2} y={112} color={c.muted}>Wall time (ms)</Mark></>; }}</Drawing></PlotStage>
     <Playback clock={clock} stepLabel="Forward 40 ms" readout={milliseconds(now)} />
-    <ControlGroup title="Network"><Slider name="Extra wall delay" value={delay} min={0} max={600} step={20} format={milliseconds} onChange={setDelay} /></ControlGroup>
+    <ControlGroup title="Network"><Slider name="Extra wall delay" value={delay} min={0} max={600} step={20} format={milliseconds} onChange={value => { setDelay(value); clock.reset(); }} /></ControlGroup>
     <Metrics items={[['Latest record', reached.label], ['Applied at the display, wall time', milliseconds(applied)], ['Timestamp in the message', '5 s of simulation time']]} />
   </Lab>;
 }

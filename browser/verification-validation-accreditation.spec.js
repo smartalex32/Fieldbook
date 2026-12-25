@@ -55,14 +55,16 @@ test('labs reach the results named in their prompts', async ({ page }) => {
   await reads('Standard error of that mean', '0.011 K');
   await reads('Lowest to highest possible', '3.01 to 4.07 K');
 
-  ({ reads, set, tick } = await openLab(page, course, 'calibration-and-holdout'));
+  ({ lab, reads, set, tick } = await openLab(page, course, 'calibration-and-holdout'));
   await set('Cooling rate', 153);
   await reads('Fitting run: model minus reading', '−0.01 K');
   await tick('Open the kept-back run');
   await reads('Kept-back run: model minus reading', '−0.51 K');
   await reads('Independent test?', 'yes');
   await tick('Open the kept-back run', false);
-  await reads('Independent test?', 'opened once');
+  await reads('Independent test?', 'yes, if the rate stays put');
+  await reads('Kept-back run: model minus reading', 'hidden again');
+  await expect(lab.getByText('reading hidden again')).toBeVisible();
   await set('Cooling rate', 140);
   await reads('Independent test?', 'no, needs a fresh run');
 
