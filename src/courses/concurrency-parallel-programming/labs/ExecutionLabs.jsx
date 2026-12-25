@@ -28,7 +28,7 @@ export function ExecutionLab() {
   return <StepLab title={cores === 1 ? 'Two threads share one core' : 'Two threads on two cores'} status={`${index} of ${frames.length} ms`} height={184 + (cores - 1) * 36} steps={steps} index={index} onStep={setIndex}
     label={`Threads A and B on ${cores} ${cores === 1 ? 'core' : 'cores'}. ${steps[index].message}`}
     draw={w => {
-      const x = 62;
+      const x = 66;
       const cell = (w - x - 6) / 10;
       const box = (k, y, color, props, text) => <Span key={k + '-' + y} x={x + k * cell + 1} y={y} w={cell - 2} color={color} {...props}>{text}</Span>;
       return <>
