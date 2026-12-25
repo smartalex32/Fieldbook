@@ -6,7 +6,7 @@ function TwoChanges() {
 }
 
 function SameCoreTwoLists() {
-  return <><Checklist x={12} y={14} w={176} title="routine" color={work.routine} rows={[['independent review'], ['automated check']]} /><Checklist x={212} y={14} w={176} title="elevated" color={work.elevated} rows={[['independent review'], ['automated check'], ['expert reviewer'], ['reference case']]} /><path d="M100 98V122H206" fill="none" stroke={c.muted} strokeWidth="1.8" /><Mark x={100} y={142}>never left out</Mark></>;
+  return <><Checklist x={12} y={14} w={176} title="routine" color={work.routine} rows={[['independent review'], ['automated check']]} /><Checklist x={212} y={14} w={176} title="elevated" color={work.elevated} rows={[['independent review'], ['automated check'], ['expert reviewer'], ['reference case']]} /><path d="M190 46H195V88H190M210 46H205V88H210M195 67H205M200 67V134H164" fill="none" stroke={tone.proof} strokeWidth="2.2" /><Mark x={156} y={139} anchor="end" color={tone.proof}>never left out</Mark></>;
 }
 
 function LibraryShelf() {

@@ -14,7 +14,7 @@ export default function FaultTreeLab() {
   const heading = top === 0 ? 'Nothing in this tree can stop the loop.' : `${main} Together they reach ${share(top)} of shifts.`;
   return <ProjectLab result={heading}
     items={[['Loss of circulation', `${share(top)} of shifts`], ['Path through the feed', share(shared / 100)], ['Path through both pumps', share(pair)], ['If the pumps were treated as unrelated', share(unrelated)]]}
-    caption="With the feed intact, the two pump failures are assumed to be independent and to last for the rest of the shift. The last figure counts each feed loss as if it struck each pump separately, which hides most of the shared path.">
+    caption="With the feed intact, the two pump failures are assumed to be independent and to last for the rest of the shift. The last figure counts each feed loss as if it struck each pump separately, which gives too low an answer whenever the feed can fail.">
     <PlotStage formula="Which failures stop the loop?" status={share(top)}>
       <Drawing height={296} maxWidth={620} label={`Fault tree. Loss of circulation ${share(top)}. Shared feed lost ${share(shared / 100)}. Both pumps fail with the feed intact ${share(pair)}, from A at ${localA}% and B at ${localB}%.`}>{width => {
         const [left, right, middle] = [width * 0.24, width * 0.7, width * 0.47];

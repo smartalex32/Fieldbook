@@ -13,8 +13,8 @@ function WeekOfEasyWork() {
 
 function OpenAtTheCutOff() {
   const x = hour => 96 + hour * 3.9;
-  const row = (y, name, from, to, open, verdict, color) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M${x(from)} ${y}H${x(to)}`} stroke={color} strokeWidth="9" strokeOpacity=".45" />{!open && <circle cx={x(to)} cy={y} r="6" fill={color} />}<Guide d={`M${x(from + 24)} ${y - 13}V${y + 13}`} color={tone.limit} width={2} /><Mark x={x(from)} y={y + 28} anchor="start" color={color}>{verdict}</Mark></g>;
-  return <><path d={`M${x(66)} 18V170`} stroke={c.ink} strokeWidth="2.4" /><Mark x={x(66)} y={13}>report is made</Mark>{row(40, 'request 1', 0, 18, false, 'met the target', tone.proof)}{row(98, 'request 2', 20, 66, true, 'still open, already late', tone.fault)}{row(156, 'request 3', 41, 66, true, 'late by one hour', tone.fault)}</>;
+  const row = (y, name, from, to, open, verdict, color, end) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M${x(from)} ${y}H${x(to)}`} stroke={color} strokeWidth="9" strokeOpacity=".45" />{!open && <circle cx={x(to)} cy={y} r="6" fill={color} />}<Guide d={`M${x(from + 24)} ${y - 13}V${y + 13}`} color={tone.limit} width={2} /><Mark x={end ? x(to) - 8 : x(from)} y={y + 28} anchor={end ? 'end' : 'start'} color={end ? c.muted : color}>{verdict}</Mark></g>;
+  return <><path d={`M${x(66)} 18V170`} stroke={c.ink} strokeWidth="2.4" /><Mark x={x(66)} y={13}>report is made</Mark>{row(40, 'request 1', 0, 18, false, 'met the target', tone.proof)}{row(98, 'request 2', 20, 66, true, 'still open, already late', tone.fault)}{row(156, 'request 3', 50, 66, true, 'still open, too early to tell', c.axis, true)}</>;
 }
 
 function WhereTheClockStarts() {
@@ -58,8 +58,9 @@ function TwoWaysToCompare() {
 }
 
 function FasterAndMoreRework() {
-  const row = (y, name, before, after, color) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M${150 + before * 2} ${y}H${150 + after * 2}`} stroke={color} strokeWidth="3" /><circle cx={150 + before * 2} cy={y} r="6" fill={c.plot} stroke={color} strokeWidth="2.4" /><circle cx={150 + after * 2} cy={y} r="7" fill={color} /><Mark x={150 + before * 2 - 12} y={y + 5} anchor="end" mono>{before}</Mark><Mark x={150 + after * 2 + 13} y={y + 5} anchor="start" mono>{after + '%'}</Mark></g>;
-  return <>{row(28, 'routine', 90, 95, work.routine)}{row(64, 'elevated', 50, 70, work.elevated)}<Note x={12} y={98} anchor="start">open mark: baseline, filled mark: pilot</Note><Rule y={114} /><Mark x={12} y={142} anchor="start">needed rework</Mark>{[[3, 160, 'baseline'], [4, 280, 'pilot']].map(([count, x, name]) => <g key={name}>{Array.from({ length: count }, (_, index) => <rect key={index} x={x + index * 19} y="129" width="15" height="15" rx="2" fill={tone.fault} fillOpacity=".6" stroke={tone.fault} />)}<Note x={x} y={164} anchor="start">{name}</Note></g>)}</>;
+  const x = share => 150 + (share - 40) * 3.5;
+  const row = (y, name, before, after, color) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M${x(before)} ${y}H${x(after)}`} stroke={color} strokeWidth="3" /><circle cx={x(before)} cy={y} r="6" fill={c.plot} stroke={color} strokeWidth="2.4" /><circle cx={x(after)} cy={y} r="7" fill={color} /><Mark x={x(before) - 12} y={y + 5} anchor="end" mono>{before}</Mark><Mark x={x(after) + 13} y={y + 5} anchor="start" mono>{after + '%'}</Mark></g>;
+  return <>{row(24, 'routine', 90, 95, work.routine)}{row(56, 'elevated', 50, 70, work.elevated)}<path d={`M${x(40)} 80H${x(100)}M${x(40)} 75V85M${x(100)} 75V85`} stroke={c.axis} strokeWidth="1.8" /><Note x={x(40)} y={101} mono>40%</Note><Note x={(x(40) + x(100)) / 2} y={101}>released within a day</Note><Note x={x(100)} y={101} mono>100%</Note><Note x={12} y={126} anchor="start">open mark: baseline, filled mark: pilot</Note><Rule y={140} /><Mark x={12} y={168} anchor="start">needed rework</Mark>{[[3, 160, 'baseline'], [4, 280, 'pilot']].map(([count, start, name]) => <g key={name}>{Array.from({ length: count }, (_, index) => <rect key={index} x={start + index * 19} y="155" width="15" height="15" rx="2" fill={tone.fault} fillOpacity=".6" stroke={tone.fault} />)}<Note x={start} y={190} anchor="start">{name}</Note></g>)}</>;
 }
 
 export default {
@@ -72,5 +73,5 @@ export default {
   'same-widths': [178, SameWidths],
   'compare-process-performance': [190, OnlyTheWidthsMove],
   'two-ways-to-compare': [200, TwoWaysToCompare],
-  'faster-and-more-rework': [174, FasterAndMoreRework],
+  'faster-and-more-rework': [200, FasterAndMoreRework],
 };

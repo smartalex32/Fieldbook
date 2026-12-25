@@ -6,7 +6,7 @@ import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/requirements-engineering/course.js';
 import {
   analyzeTrace, freshnessAt, markWords, prioritizeRelease, priorityItems, readSentence, reviewDraft, rewriteCases,
-  summariseTimes, traceEdges, traceNodes,
+  statedLimit, summariseTimes, traceEdges, traceNodes,
 } from '../src/courses/requirements-engineering/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -169,5 +169,15 @@ test('all interactive planning inputs keep dependencies ordered and effort withi
         assert.ok(item.prerequisites.every(id => selected.slice(0, index).includes(id)));
       }
     }
+  }
+});
+
+test('a draft states a limit only where a time follows a limiting word', () => {
+  const cases = [['within two seconds', 2], ['within 1 minute', 60], ['within 500 ms', 0.5], ['at most 2.5 s', 2.5],
+    ['replay the 30 second fixture and respond within 2 seconds', 2], ['replay the 30 second fixture', null], ['quickly', null]];
+  for (const [text, limit] of cases) {
+    assert.equal(statedLimit(text), limit, text);
+    assert.equal(readSentence(text).limitSeconds, limit, text);
+    assert.equal(reviewDraft(`The workspace shall answer ${text}.`, 'timing').includes(rewriteCases.timing.measure), limit === null, text);
   }
 });

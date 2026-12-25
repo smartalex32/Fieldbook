@@ -86,6 +86,10 @@ The [Batch 12 design guidance](batch-12/visual-design.md#root-cause-analysis) in
 
 Replaced four box diagrams with 71 drawings, rebuilt the four labs on the shared lab kit and added the workload mix and stalled queue labs. Every lesson opens with an everyday example. Rewrote dense passages and defined terms such as parser, cache, payload, sink, ledger and percentile at first use. Questions and answers are unchanged.
 
+## Independent review fixes, 2026-12-25
+
+The closing and reopening rule is now the same in every lesson: a traced mix-up or a rate above 1% reopens the case. The six follow-up failures were traced to samples corrected after the report went out. RUN-K is recorded as the same settings as RUN-P, and the timeline names ingress, worker and receipt. The fault-tree lab also appears in `find-minimal-sets`. Three practice answers were reworded, in `compare-with-a-baseline`, `use-five-whys` and `trace-a-simulation-discrepancy`. Scored questions are unchanged.
+
 ## Registered integration evidence
 
 The course is registered in Engineering practice with 26 lessons in seven units, four figure placements, four labs, 29 glossary entries and 27 scored items in 13 assessments. Study time is 557 minutes with the seven unit reviews and capstone. The registry supplies four verified nonblocking preparation links.

@@ -36,11 +36,11 @@ function WhatCrossesTheBoundary() {
   </>;
 }
 
-function OneSentenceThreeParts() {
+function OneSentenceFourParts() {
   return <>
-    <Sentence y={30} parts={[['If a shared feed trips', tone.fault], ' while the loop']} /><Sentence y={52} parts={['is in service, ', ['both pumps may stop', tone.change], ',']} /><Sentence y={74} parts={['causing ', ['a lost bench run', tone.need], '.']} />
+    <Sentence y={30} parts={[['If a shared feed trips', tone.fault], ' ', ['while the loop', tone.limit]]} /><Sentence y={52} parts={[['is in service', tone.limit], ', ', ['both pumps may stop', tone.change], ',']} /><Sentence y={74} parts={['causing ', ['a lost bench run', tone.need], '.']} />
     <Rule y={94} />
-    {[[tone.fault, 'what goes wrong', 'the feed trips'], [tone.change, 'what it does to the loop', 'no pump is running'], [tone.need, 'why anyone cares', 'the shift is lost']].map(([color, name, text], index) => <g key={name}><circle cx="20" cy={117 + index * 27} r="6" fill={color} /><Mark x={36} y={122 + index * 27} anchor="start">{name}</Mark><Note x={218} y={122 + index * 27} anchor="start">{text}</Note></g>)}
+    {[[tone.limit, 'condition', 'when it matters'], [tone.fault, 'event', 'what goes wrong'], [tone.change, 'effect', 'what it does to the loop'], [tone.need, 'consequence', 'why anyone cares']].map(([color, name, text], index) => <g key={name}><circle cx="20" cy={117 + index * 27} r="6" fill={color} /><Mark x={36} y={122 + index * 27} anchor="start">{name}</Mark><Note x={150} y={122 + index * 27} anchor="start">{text}</Note></g>)}
   </>;
 }
 
@@ -101,7 +101,7 @@ export default {
   'frame-a-risk-decision': [176, ConditionEventConsequence],
   'varies-or-unknown': [204, VariesOrUnknown],
   'identify-and-record-risks': [228, WhatCrossesTheBoundary],
-  'one-sentence-three-parts': [190, OneSentenceThreeParts],
+  'one-sentence-three-parts': [216, OneSentenceFourParts],
   'fact-cause-unknown': [184, FactCauseUnknown],
   'likelihood-consequence-and-calibration': [204, EightInTwoHundred],
   'rare-and-large': [184, RareAndLarge],

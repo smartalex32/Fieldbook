@@ -12,7 +12,7 @@ export default function PercentileLab() {
   return <ProjectLab
     result={`${passed} of ${times.length} updates meet the ${limit.toFixed(1)} s limit. ${Number.isFinite(value) ? `The ${percentile}th percentile is update ${rank}, at ${value.toFixed(1)} s.` : `The ${percentile}th percentile lands on the update that never finished, so it has no time to report.`}`}
     items={[['Pass fraction', `${passed} ÷ ${times.length} = ${(passed / times.length * 100).toFixed(1)}%`], ['Rank to read', `${percentile}% of ${times.length}, rounded up: ${rank}`], [`${percentile}th percentile`, seconds(value)]]}
-    caption="Eight invented times from pressing accept to seeing the update, sorted from the fastest. A percentile here is one of the eight measured times. An update that never finishes stays in the count as a miss.">
+    caption="Eight invented times from the workspace accepting an update to the update appearing on screen, sorted from the fastest. A percentile here is one of the eight measured times. An update that never finishes stays in the count as a miss.">
     <PlotStage formula="Each row is one update" status={`${passed} of ${times.length} pass`}>
       <Drawing height={284} maxWidth={620} label={`Sorted times: ${times.map(seconds).join(', ')}. The limit is ${limit.toFixed(1)} seconds. Rank ${rank} is marked for the ${percentile}th percentile.`}>{width => {
         const x = value => 40 + value * (width - 62) / 4;

@@ -31,6 +31,6 @@ export const diagrams = {
   'configuration-change': ['The proposal outlives the memory', 'The kiosk would repeat for up to 36 hours, but the catalogue remembers an event for only 24. In the shaded 12 hours a repeat could be posted as a new return.'],
   'repeat-or-reuse': ['What a change makes you check again', 'Each change points to the tests it could affect. Other results can stay in use if someone records why nothing they depend on has changed.'],
   handover: ['What changes hands', 'The branch takes over a release, its open issues, trained people and support. The question mark shows a fallback plan that is not agreed yet, so the handover should wait.'],
-  'operations-retirement': ['Watch the oldest waiting return', 'The age rises for four weeks before it passes the agreed limit. The trend gives the owner time to act.'],
+  'operations-retirement': ['Watch the oldest waiting return', 'The age rises for three weeks and passes the agreed limit in the fourth. The trend gives the owner time to act.'],
   'final-batch': ['Account for all forty books', 'Staff can match 38 returns to posted records. The other two books stay in the branch, and each exception has a named owner. The names are examples.'],
 };

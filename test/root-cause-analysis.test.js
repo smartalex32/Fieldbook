@@ -70,3 +70,16 @@ test('the queue count balances at every setting and stalls when no worker is all
     assert.ok(Math.min(...lengths) >= 0);
   }
 });
+
+test('the repaired key and the parser-only build are one configuration, and two different samples expose the day-only key', () => {
+  const run = id => replaySteps.find(step => step.id === id);
+  const settings = id => [run(id).parser, run(id).key];
+  assert.deepEqual(settings('RUN-K'), settings('RUN-P'));
+  assert.deepEqual([settings('RUN-3')[1], settings('RUN-4')[0]], [settings('RUN-P')[1], settings('RUN-K')[0]]);
+  for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) {
+    const samples = stationSamples.map((sample, index) => ({ ...sample, raw: String(index ? b : a) }));
+    const wrong = id => replayBuild(samples, run(id)).some(row => row.input !== row.output);
+    assert.equal(wrong('RUN-4'), a !== b);
+    assert.equal(wrong('RUN-K'), false);
+  }
+});

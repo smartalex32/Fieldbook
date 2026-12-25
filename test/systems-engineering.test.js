@@ -5,7 +5,7 @@ import { createCatalog } from '../src/catalog.js';
 import { scoreAssessment } from '../src/learning.js';
 import definition from '../src/courses/systems-engineering/course.js';
 import { diagrams } from '../src/courses/systems-engineering/content/diagrams.js';
-import { binResponse, classifyLatency, outageTarget, rankReturnOptions, returnExchange, returnOptions } from '../src/courses/systems-engineering/labs/models.js';
+import { binResponse, classifyLatency, exchangeOutcome, outageTarget, rankReturnOptions, returnExchange, returnOptions } from '../src/courses/systems-engineering/labs/models.js';
 
 const catalog = createCatalog([definition]);
 const course = catalog.coursesById.get('systems-engineering');
@@ -128,4 +128,10 @@ test('bin headroom agrees with the lesson, its practice answer and the capacity 
 test('a site survey that finds 119 places removes branch storage from the ranking', () => {
   const surveyed = returnOptions.map(option => option.id === 'branch' ? { ...option, capacity: 119 } : option);
   assert.deepEqual(rankReturnOptions(50, outageTarget, surveyed).leaders, ['kiosk']);
+});
+
+test('the verdict on a lost message separates a safe design from a lucky one', () => {
+  const outcome = (loss, keepId) => exchangeOutcome({ loss, keepId });
+  assert.deepEqual(['none', 'request', 'reply'].map(loss => outcome(loss, true)), ['first', 'safe', 'safe']);
+  assert.deepEqual(['none', 'request', 'reply'].map(loss => outcome(loss, false)), ['first', 'luck', 'twice']);
 });

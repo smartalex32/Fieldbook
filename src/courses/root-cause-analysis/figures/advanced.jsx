@@ -69,7 +69,7 @@ function CapTwoCapZero() {
 
 function RestartFadesAway() {
   const x = hour => 40 + hour * 32;
-  return <><path d={`M${x(0)} 92H${x(10.5)}`} stroke={c.axis} strokeWidth="1.8" />{[[0, 'no'], [1.5, 'no'], [4, 'yes'], [5.5, 'yes'], [8, 'no'], [9.5, 'no']].map(([hour, is]) => <Status key={hour} x={x(hour)} y={92} is={is} />)}<Guide d={`M${x(2.8)} 34V114`} color={tone.change} width={2.4} /><Mark x={x(2.8)} y={26} color={tone.change}>restart</Mark><Guide d={`M${x(6.8)} 34V114`} color={tone.fault} width={2.4} /><Mark x={x(6.8)} y={26} color={tone.fault}>two stations again</Mark><Note x={x(4.8)} y={134}>looks fixed</Note><Note x={x(8.8)} y={134}>same fault</Note></>;
+  return <><path d={`M${x(0)} 92H${x(10.5)}`} stroke={c.axis} strokeWidth="1.8" />{[[0, 'no'], [1.5, 'no'], [4, 'yes'], [5.5, 'yes'], [8, 'no'], [9.5, 'no']].map(([hour, is]) => <Status key={hour} x={x(hour)} y={92} is={is} />)}<Guide d={`M${x(2.8)} 34V114`} color={tone.change} width={2.4} /><Mark x={x(2.8)} y={26} color={tone.change}>restart</Mark><Guide d={`M${x(6.8)} 34V114`} color={tone.fault} width={2.4} /><Mark x={x(6.8)} y={26} color={tone.fault}>two stations again</Mark><Note x={x(4.8)} y={134}>one station only</Note><Note x={x(8.8)} y={134}>same fault</Note></>;
 }
 
 function PreventCatchLimit() {
@@ -87,7 +87,7 @@ function EveryFixHasAPrice() {
 
 function InstalledIsNotEffective() {
   const x = [44, 164, 344];
-  return <><path d="M24 54H380" stroke={c.axis} strokeWidth="2" />{[['installed', 'Mon', tone.work], ['two-order test', 'Mon', tone.work], ['1,200 runs seen', 'six weeks on', tone.proof]].map(([name, when, color], index) => <g key={name}><circle cx={x[index]} cy="54" r="8" fill={color} /><Mark x={x[index]} y={34}>{name}</Mark><Note x={x[index]} y={78}>{when}</Note></g>)}<path d="M36 92V100H200V92M210 92V100H376V92" fill="none" stroke={c.muted} strokeWidth="1.8" /><Mark x={118} y={120}>the change is in place</Mark><Mark x={292} y={120} color={tone.proof}>the change works</Mark></>;
+  return <><path d="M24 54H380" stroke={c.axis} strokeWidth="2" />{[['installed', 'Mon', tone.work], ['two-order test', 'Mon', tone.work], ['1,200 runs seen', 'six weeks on', tone.proof]].map(([name, when, color], index) => <g key={name}><circle cx={x[index]} cy="54" r="8" fill={color} /><Mark x={x[index]} y={34}>{name}</Mark><Note x={x[index]} y={78}>{when}</Note></g>)}<path d="M36 92V100H200V92M210 92V100H376V92" fill="none" stroke={c.muted} strokeWidth="1.8" /><Mark x={118} y={120}>the change is in place</Mark><Mark x={292} y={120} color={tone.proof}>the rule is met</Mark></>;
 }
 
 const rates = [[baseline, 'before'], [followUps.matched, 'after']];
@@ -99,7 +99,7 @@ function BeforeAndAfter() {
 
 function EnoughRunsLowEnoughRate() {
   return <FigurePlot x={48} y={26} w={330} h={150} xDomain={[0, 1400]} yDomain={[0, 1.6]} xTicks={[[0, '0'], [400, '400'], [800, '800'], [1200, '1,200']]} yTicks={[[0, '0'], [0.5, '0.5%'], [1, '1%'], [1.5, '1.5%']]} xLabel="runs followed" yLabel="share of runs with a wrong row">{(px, py) => <>
-    <rect x={px(1200) - 13} y={py(1)} width={px(1400) - px(1200) + 13} height={py(0) - py(1)} fill={tone.proof} fillOpacity=".16" stroke={tone.proof} strokeWidth="1.8" /><Mark x={px(1130)} y={py(0.85)} anchor="end" color={tone.proof}>may close in here</Mark>
+    <rect x={px(1200)} y={py(1)} width={px(1400) - px(1200)} height={py(0) - py(1)} fill={tone.proof} fillOpacity=".16" stroke={tone.proof} strokeWidth="1.8" /><Mark x={px(1130)} y={py(0.85)} anchor="end" color={tone.proof}>may close in here</Mark>
     {Object.values(followUps).map(sample => { const ok = effectiveness(sample, 1).passes; const [x, y] = [px(sample.runs), py(failureRate(sample))]; return <g key={sample.id}><circle cx={x} cy={y} r="6.5" fill={ok ? tone.proof : c.plot} stroke={ok ? tone.proof : tone.fault} strokeWidth="2.4" /><Mark x={x + (sample.runs < 500 ? -13 : -20)} y={y + (sample.runs < 500 ? -9 : 5)} anchor={sample.runs < 500 ? 'start' : 'end'}>{{ F1: 'F1', F2: 'F2: too few', F3: 'F3: other work', F4: 'F4: too many' }[sample.id]}</Mark></g>; })}
   </>}</FigurePlot>;
 }
@@ -120,7 +120,7 @@ function StoryWithGaps() {
 }
 
 function WhatReopensIt() {
-  return <><Page x={146} y={48} w={108} h={64} color={tone.proof} strong title="closed" lines={['F1 passed']} />{[[14, 12, 'the fault comes back', 146, 58, 120, 34], [262, 12, 'a third station', 254, 58, 290, 34], [14, 136, 'a new test disagrees', 146, 100, 120, 128], [262, 136, 'another use', 254, 100, 290, 128]].map(([x, y, text, x2, y2, x1, y1]) => <g key={text}><Mark x={x} y={y + 13} anchor="start">{text}</Mark><Arrow x1={x1} y1={y1} x2={x2 + (x2 < 200 ? -4 : 4)} y2={y2} color={tone.fault} /></g>)}</>;
+  return <><Page x={146} y={48} w={108} h={64} color={tone.proof} strong title="closed" lines={['F1 passed']} />{[[14, 12, 'a mix-up is traced', 146, 58, 120, 34], [262, 12, 'a third station', 254, 58, 290, 34], [14, 136, 'a new test disagrees', 146, 100, 120, 128], [262, 136, 'another use', 254, 100, 290, 128]].map(([x, y, text, x2, y2, x1, y1]) => <g key={text}><Mark x={x} y={y + 13} anchor="start">{text}</Mark><Arrow x1={x1} y1={y1} x2={x2 + (x2 < 200 ? -4 : 4)} y2={y2} color={tone.fault} /></g>)}</>;
 }
 
 export default {

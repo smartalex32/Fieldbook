@@ -93,7 +93,7 @@ export const evaluationLessons = [
       { prompt: 'The backup reviewer pilot ran during a week with unusually simple elevated changes. Which design change would help separate reviewer coverage from the type of elevated work?', answer: 'Compare cases with similar elevated complexity under the original and backup routes, for example using a comparable team or a planned alternating rollout where feasible. Record workload and availability so the comparison can be interpreted.' },
       { prompt: 'The original run recorded 3/30 rework and the pilot records 4/30. Tarn’s trial rule permits at most 10%. Does the pilot meet the rule?', answer: 'No. The allowed count at 30 cases is three. Four is 13.3%. Tarn should investigate and revise or repeat the pilot before expanding it.' },
     ],
-    sources: [sources.chart, sources.improvement, sources.quality],
+    sources: [sources.chart, sources.runs, sources.improvement, sources.quality],
   },
   {
     id: 'write-a-bounded-finding',

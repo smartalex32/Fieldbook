@@ -54,17 +54,17 @@ function RecordWithItsHistory() {
 
 function LoggedBeforeDone() {
   const x = [70, 200, 330];
-  return <><path d="M30 70H376" stroke={c.axis} strokeWidth="2" />{[['ready to write', tone.proof], ['writing fails', tone.fault], ['nothing saved', tone.fault]].map(([name, color], index) => <g key={name}><circle cx={x[index]} cy="70" r="7" fill={index ? c.plot : color} stroke={color} strokeWidth="2.4" /><Mark x={x[index]} y={98} color={color}>{name}</Mark></g>)}<Page x={26} y={8} w={88} h={34} color={tone.proof} title="log: done" /><Guide d="M70 44V62" /><Note x={200} y={36}>not logged</Note><Note x={330} y={36}>not logged</Note><Mark x={200} y={128}>The log entry was true when it was made.</Mark></>;
+  return <><path d="M30 70H376" stroke={c.axis} strokeWidth="2" />{[['ready to write', tone.proof], ['writing fails', tone.fault], ['nothing saved', tone.fault]].map(([name, color], index) => <g key={name}><circle cx={x[index]} cy="70" r="7" fill={index ? c.plot : color} stroke={color} strokeWidth="2.4" /><Mark x={x[index]} y={98} color={color}>{name}</Mark></g>)}<Page x={26} y={8} w={88} h={34} color={tone.proof} title="log: ready" /><Guide d="M70 44V62" /><Note x={200} y={36}>not logged</Note><Note x={330} y={36}>not logged</Note><Mark x={200} y={128}>The log entry was true when it was made.</Mark></>;
 }
 
 function SilenceNeedsCover() {
   const x = minute => 90 + minute * 29;
   const row = (y, name, off, verdict, color) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M${x(0)} ${y}H${x(10)}`} stroke={c.axis} strokeWidth="2" />{[0.6, 1.8, 2.9].map(at => <path key={at} d={`M${x(at)} ${y - 9}V${y + 9}`} stroke={tone.work} strokeWidth="3" />)}{off && <rect x={x(3.6)} y={y - 14} width={x(8.4) - x(3.6)} height="28" fill={tone.limit} fillOpacity=".22" stroke={tone.limit} strokeDasharray="4 3" />}<path d={`M${x(9.2)} ${y - 9}V${y + 9}`} stroke={tone.work} strokeWidth="3" /><Mark x={x(6)} y={y + (off ? 5 : -9)} color={off ? tone.limit : c.muted}>{off ? 'logging off' : 'no entries'}</Mark><Mark x={x(0)} y={y + 36} anchor="start" color={color}>{verdict}</Mark></g>;
-  return <>{row(34, 'log on', false, 'silence is evidence that it did not happen', tone.proof)}{row(104, 'log off', true, 'silence says nothing at all', tone.fault)}</>;
+  return <>{row(34, 'log on', false, 'silence counts, if this event is logged and kept', tone.proof)}{row(104, 'log off', true, 'silence says nothing at all', tone.fault)}</>;
 }
 
 const seconds = second => 28 + (second - 4) * 17;
-const closer = second => 28 + (second - 6) * 14;
+const closer = second => 72 + (second - 8) * 12;
 function Interval({ y, at, bound, name, color, x = seconds }) {
   return <g><path d={`M${x(at - bound)} ${y}H${x(at + bound)}`} stroke={color} strokeWidth="9" strokeOpacity=".34" /><path d={`M${x(at - bound)} ${y - 8}V${y + 8}M${x(at + bound)} ${y - 8}V${y + 8}`} stroke={color} strokeWidth="2.4" /><circle cx={x(at)} cy={y} r="5" fill={color} />{name && <Mark x={x(at)} y={y - 13} color={color}>{name}</Mark>}</g>;
 }
@@ -74,7 +74,7 @@ function ReadingWithMargin() {
 }
 
 function OverlapTouchApart() {
-  return <>{[[4, 'may be either order', tone.limit], [2, 'A first, or together', tone.limit], [1, 'A was first', tone.proof]].map(([bound, text, color], index) => { const y = 30 + index * 66; return <g key={bound}><Interval y={y} at={12} bound={bound} x={closer} color={station.A} /><Interval y={y + 22} at={16} bound={bound} x={closer} color={station.B} /><Mark x={252} y={y + 5} anchor="start" mono>{'±' + bound + ' s'}</Mark><Mark x={252} y={y + 27} anchor="start" color={color}>{text}</Mark></g>; })}<path d={`M${closer(6)} 200H${closer(21)}`} stroke={c.axis} strokeWidth="1.8" />{[8, 12, 16, 20].map(at => <Note key={at} x={closer(at)} y={218} mono>{at}</Note>)}<Mark x={12} y={35} color={station.A} anchor="start">A</Mark><Mark x={12} y={57} color={station.B} anchor="start">B</Mark></>;
+  return <>{[[4, 'either order', tone.limit], [2, 'ingress first, or tied', tone.limit], [1, 'ingress was first', tone.proof]].map(([bound, text, color], index) => { const y = 30 + index * 66; return <g key={bound}><Interval y={y} at={12} bound={bound} x={closer} color={tone.need} /><Interval y={y + 22} at={16} bound={bound} x={closer} color={c.ink} /><Mark x={236} y={y + 5} anchor="start" mono>{'±' + bound + ' s'}</Mark><Mark x={236} y={y + 27} anchor="start" color={color}>{text}</Mark><Mark x={8} y={y + 5} color={tone.need} anchor="start">ingress</Mark><Mark x={8} y={y + 27} anchor="start">worker</Mark></g>; })}<path d={`M${closer(7)} 200H${closer(21)}`} stroke={c.axis} strokeWidth="1.8" />{[8, 12, 16, 20].map(at => <Note key={at} x={closer(at)} y={218} mono>{at}</Note>)}</>;
 }
 
 function FirstIsNotCause() {

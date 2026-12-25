@@ -15,6 +15,8 @@ export default function AgeingLab() {
   const [time, setTime] = useState('usable');
   const usable = time === 'usable';
   const { reading, age, state } = freshnessAt(clock, cutoff, usable);
+  // The station sends at both ends of the quiet stretch.
+  const sending = clock === stationReadings[0].arrives || clock >= stationReadings[1].arrives;
   const taken = usable ? `taken at ${reading.taken} s` : 'time missing';
   return <ProjectLab result={why[state](age, cutoff)}
     items={[['Label', state], ['Age', age === null ? 'Cannot be worked out' : `${age} s`], ['Reading on screen', `${reading.value.toFixed(1)} °C, ${taken}`]]}
@@ -30,8 +32,8 @@ export default function AgeingLab() {
           </> : <Mark x={px(170)} y={py(75)}>no time, no age</Mark>}</FigurePlot>}</Drawing>
       </PlotStage>
       <PlotStage formula="What the operator sees" status={state}>
-        <Drawing height={250} maxWidth={460} label={`North 07 shows ${reading.value.toFixed(1)} degrees, ${taken}, labelled ${state}. The station is ${clock >= 225 ? 'sending again' : 'silent'}.`}>{width => { const w = Math.min(190, width - 100); return <>
-          <Mast x={42} y={100} silent={clock < 225 && usable} color={clock < 225 && usable ? tone.frame : tone.work} />{usable && <Mark x={10} y={156} anchor="start" color={clock < 225 ? c.muted : tone.need}>{clock < 225 ? 'silent' : 'sending'}</Mark>}
+        <Drawing height={250} maxWidth={460} label={`North 07 shows ${reading.value.toFixed(1)} degrees, ${taken}, labelled ${state}.${usable ? ` The station is ${sending ? 'sending' : 'silent'}.` : ''}`}>{width => { const w = Math.min(190, width - 100); return <>
+          <Mast x={42} y={100} silent={!sending && usable} color={!sending && usable ? tone.frame : tone.work} />{usable && <Mark x={10} y={156} anchor="start" color={sending ? tone.need : c.muted}>{sending ? 'sending' : 'silent'}</Mark>}
           <Screen x={86} y={60} w={w} h={110} value={reading.value.toFixed(1) + ' °C'} time={taken} state={state} color={stateTone[state]} strong /><Mark x={86} y={196} anchor="start">{usable ? `workspace clock ${clock} s` : 'workspace clock running'}</Mark></>; }}</Drawing>
       </PlotStage>
     </StagePair>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, Bottle, c, Cell, Cross, Gate, Guide, Lines, Link, Mark, Note, Page, Passage, Person, Report, Route, Rule, Shelf, station, Status, tone } from './parts.jsx';
+import { Arrow, Bottle, c, Cell, Cross, Gate, Guide, Lines, Link, Mark, Note, Page, Passage, Person, Report, Route, Rule, Shelf, SideGate, station, Status, tone } from './parts.jsx';
 
 function ThreeRoutesToOneValue() {
   const row = (y, name, detail, bad) => <g>{[96, 176, 256].map((x, index) => <g key={x}>{index > 0 && <path d={`M${x - 62} ${y}H${x - 16}`} stroke={c.axis} strokeWidth="2" />}<circle cx={x} cy={y} r="11" fill={index === bad ? tone.fault : c.plot} fillOpacity={index === bad ? 0.3 : 1} stroke={index === bad ? tone.fault : c.axis} strokeWidth="2.2" />{index === bad && <Cross x={x} y={y} size={5} />}</g>)}<Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M270 ${y}L330 88`} stroke={c.axis} strokeWidth="1.6" /><Note x={96} y={y + 29} anchor="start">{detail}</Note></g>;
@@ -11,7 +11,7 @@ function WhoSeesWhat() {
 }
 
 function WhyChainWithProof() {
-  const steps = [['The report shows 23 for B.', 'yes', 'report file'], ['The lookup gave back A’s value.', 'yes', 'trace'], ['A and B use the same label.', 'yes', 'key in the trace'], ['Nobody tested two stations at once.', 'open', 'test list?']];
+  const steps = [['The report shows 23 for B.', 'yes', 'report file'], ['The lookup gave back A’s value.', 'yes', 'trace'], ['A and B use the same label.', 'yes', 'key in the trace'], ['Release 4 left the station out.', 'yes', 'release list']];
   return steps.map(([text, is, proof], index) => <g key={text}><Mark x={42} y={26 + index * 48} anchor="start">{text}</Mark><Note x={390} y={26 + index * 48} anchor="end">{proof}</Note><Status x={20} y={21 + index * 48} is={is} r={9} />{index < 3 && <><Arrow x1={20} y1={34 + index * 48} x2={20} y2={56 + index * 48} width={1.8} /><Mark x={42} y={49 + index * 48} anchor="start" color={tone.change}>why?</Mark></>}</g>);
 }
 
@@ -41,7 +41,7 @@ function CausesWithEvidence() {
 }
 
 function OneDriverTwoEffects() {
-  return <><Cell x={12} y={66} w={112} h={42} color={tone.change} strong>flood exercise</Cell><Arrow x1={126} y1={78} x2={170} y2={44} /><Arrow x1={126} y1={96} x2={170} y2={130} /><Cell x={174} y={22} w={104} h={38} color={tone.limit}>more reports</Cell><Cell x={174} y={114} w={104} h={38} color={tone.limit}>more logging</Cell><Arrow x1={280} y1={46} x2={316} y2={74} color={tone.proof} width={2.6} /><Arrow x1={280} y1={128} x2={316} y2={100} color={tone.limit} dashed="5 5" /><Cell x={312} y={68} w={78} h={38} color={tone.fault} strong>slower</Cell><Status x={326} y={130} is="open" r={9} /></>;
+  return <><Cell x={12} y={66} w={112} h={42} color={tone.change} strong>flood exercise</Cell><Arrow x1={126} y1={78} x2={170} y2={44} /><Arrow x1={126} y1={96} x2={170} y2={130} /><Cell x={174} y={22} w={104} h={38} color={tone.limit}>more reports</Cell><Cell x={174} y={114} w={104} h={38} color={tone.limit}>more logging</Cell><Arrow x1={280} y1={46} x2={307} y2={72} color={tone.proof} width={2.6} /><Arrow x1={280} y1={128} x2={307} y2={102} color={tone.limit} dashed="5 5" /><Cell x={312} y={68} w={78} h={38} color={tone.fault} strong>slower</Cell><Status x={326} y={130} is="open" r={9} /></>;
 }
 
 function LoopLaidOut() {
@@ -69,13 +69,14 @@ function BeforeNine() {
 }
 
 function GateIgnoresOrder() {
-  const row = (y, first, second) => <g><Cell x={12} y={y} w={78} h={30} color={tone.limit}>{first}</Cell><Arrow x1={94} y1={y + 15} x2={116} y2={y + 15} /><Cell x={120} y={y} w={78} h={30} color={tone.limit}>{second}</Cell><path d={`M202 ${y + 15}H250`} stroke={c.ink} strokeWidth="2" /></g>;
-  return <>{row(16, 'Q first', 'then R')}{row(74, 'R first', 'then Q')}<path d="M250 31V89M250 60H268" stroke={c.ink} strokeWidth="2" /><Gate x={286} y={60} color={tone.work} /><path d="M302 60H324" stroke={c.ink} strokeWidth="2" /><Status x={340} y={60} is="yes" r={13} /><Mark x={340} y={94}>true</Mark><Note x={12} y={132} anchor="start">The gate gives one answer for both. Dates tell them apart.</Note></>;
+  const half = (x, title, q, r) => <g><Mark x={x + 90} y={20} weight={700}>{title}</Mark><Cell x={x} y={36} w={92} h={32} color={tone.limit} strong>{`Q at ${q}`}</Cell><Cell x={x} y={84} w={92} h={32} color={tone.limit} strong>{`R at ${r}`}</Cell>
+    <path d={`M${x + 92} 52H${x + 106}V69H${x + 116}M${x + 92} 100H${x + 106}V83H${x + 116}M${x + 148} 76H${x + 158}`} fill="none" stroke={c.ink} strokeWidth="2" /><SideGate x={x + 132} y={76} /><Status x={x + 170} y={76} is="yes" /><Mark x={x + 170} y={106}>true</Mark></g>;
+  return <>{half(8, 'Q came first', '08:10', '08:20')}<path d="M200 10V120" stroke={c.line} />{half(212, 'R came first', '08:20', '08:10')}<Note x={200} y={144}>Same answer. Only the times tell them apart.</Note></>;
 }
 
 function SmallestSets() {
   const row = (y, set, verdict, is) => <g>{['Q', 'R', 'C'].map((name, index) => { const on = set.includes(name); return <g key={name}><circle cx={34 + index * 42} cy={y} r="14" fill={on ? tone.limit : c.plot} fillOpacity={on ? 0.4 : 1} stroke={on ? tone.limit : c.axis} strokeWidth="2" strokeDasharray={on ? undefined : '3 3'} />{on && <Mark x={34 + index * 42} y={y + 5} halo="none">{name}</Mark>}</g>; })}<Status x={164} y={y} is={is} /><Mark x={186} y={y + 5} anchor="start">{verdict}</Mark></g>;
-  return <>{row(24, ['Q'], 'not enough, the standby works', 'no')}{row(66, ['Q', 'R'], 'enough, and nothing to spare', 'yes')}{row(108, ['C'], 'enough by itself', 'yes')}{row(150, ['Q', 'C'], 'enough, but Q is not needed', 'open')}</>;
+  return <>{row(24, ['Q'], 'not enough, the standby works', 'no')}{row(66, ['Q', 'R'], 'enough and minimal', 'yes')}{row(108, ['C'], 'enough and minimal', 'yes')}{row(150, ['Q', 'C'], 'enough, not minimal: drop Q', 'yes')}</>;
 }
 
 function OneServiceTwoBranches() {
@@ -83,8 +84,10 @@ function OneServiceTwoBranches() {
 }
 
 function OneStepOrTwo() {
-  const wall = (x, y, h = 42) => <rect x={x} y={y - h / 2} width="10" height={h} rx="2" fill={tone.work} fillOpacity=".4" stroke={tone.work} strokeWidth="1.8" />;
-  return <><Mark x={12} y={24} anchor="start" weight={700}>needs A and B</Mark><path d="M30 60H326" stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 5" />{wall(130, 60)}{wall(230, 60)}<Mark x={135} y={98}>primary</Mark><Mark x={235} y={98}>standby</Mark><circle cx="346" cy="60" r="14" fill={tone.fault} fillOpacity=".2" stroke={tone.fault} strokeWidth="2" /><Mark x={346} y={92}>failure</Mark><Rule y={112} /><Mark x={12} y={136} anchor="start" weight={700}>needs only C</Mark><Arrow x1={30} y1={164} x2={328} y2={164} color={tone.fault} width={3} /><circle cx="346" cy="164" r="14" fill={tone.fault} fillOpacity=".2" stroke={tone.fault} strokeWidth="2" /><Note x={180} y={154}>straight past both of them</Note></>;
+  const wall = (y, name) => <g><rect x="186" y={y - 15} width="10" height="30" rx="2" fill={tone.work} fillOpacity=".4" stroke={tone.work} strokeWidth="1.8" /><Mark x={204} y={y - 7} anchor="start">{name}</Mark></g>;
+  const failure = y => <><circle cx="352" cy={y} r="14" fill={tone.fault} fillOpacity=".2" stroke={tone.fault} strokeWidth="2" /><Mark x={352} y={y + 32}>failure</Mark></>;
+  return <><Mark x={12} y={22} anchor="start" weight={700}>needs A and B</Mark>{[['A', 50, 'primary'], ['B', 96, 'standby']].map(([name, y, text]) => <g key={name}><Cell x={30} y={y - 14} w={32} h={28} color={tone.limit} strong>{name}</Cell><path d={`M62 ${y}H280V${y < 73 ? 66 : 80}H292`} fill="none" stroke={tone.limit} strokeWidth="2.4" />{wall(y, text)}</g>)}<SideGate x={308} y={73} color={tone.fault} /><path d="M325 73H337" stroke={tone.fault} strokeWidth="2.4" />{failure(73)}
+    <Rule y={122} /><Mark x={12} y={146} anchor="start" weight={700}>needs only C</Mark><Cell x={30} y={172} w={32} h={28} color={tone.fault} strong>C</Cell>{wall(163, 'primary')}{wall(209, 'standby')}<Arrow x1={64} y1={186} x2={334} y2={186} color={tone.fault} width={3} />{failure(186)}</>;
 }
 
 function RouteThroughWeakPoints() {
@@ -118,7 +121,7 @@ function FailFirst() {
 }
 
 function OneLabelOrTwo() {
-  return <><Mark x={96} y={20} weight={700}>label: date</Mark><Shelf x={48} y={32} slots={[['17 Jan', 'A', 23]]} /><Arrow x1={20} y1={100} x2={60} y2={78} color={station.A} /><Arrow x1={172} y1={100} x2={132} y2={78} color={station.B} /><Mark x={16} y={118} color={station.A} anchor="start">A puts</Mark><Mark x={178} y={118} color={station.B} anchor="end">B takes 23</Mark><Status x={96} y={104} is="no" /><path d="M200 10V136" stroke={c.line} /><Mark x={300} y={20} weight={700}>label: date and station</Mark><Shelf x={246} y={32} w={108} slots={[['17 Jan, A', 'A', 23], ['17 Jan, B', 'B', 31]]} /><Status x={374} y={74} is="yes" /></>;
+  return <><Mark x={96} y={20} weight={700}>label: date</Mark><Shelf x={48} y={32} slots={[['17 Jan', 'A', 23]]} /><Arrow x1={20} y1={100} x2={60} y2={78} color={station.A} /><Arrow x1={132} y1={78} x2={166} y2={100} color={station.B} /><Mark x={16} y={118} color={station.A} anchor="start">A puts</Mark><Mark x={178} y={118} color={station.B} anchor="end">B takes 23</Mark><Status x={96} y={104} is="no" /><path d="M200 10V136" stroke={c.line} /><Mark x={300} y={20} weight={700}>label: date and station</Mark><Shelf x={246} y={32} w={108} slots={[['17 Jan, A', 'A', 23], ['17 Jan, B', 'B', 31]]} /><Status x={374} y={74} is="yes" /></>;
 }
 
 function WhereItFirstDiffers() {
@@ -147,10 +150,10 @@ export default {
   'setting-reaches-both': [164, SettingReachesBoth],
   'build-a-fault-tree': [234, GateTree],
   'before-nine': [160, BeforeNine],
-  'gate-ignores-order': [144, GateIgnoresOrder],
+  'gate-ignores-order': [154, GateIgnoresOrder],
   'find-minimal-sets': [176, SmallestSets],
   'one-service-two-branches': [156, OneServiceTwoBranches],
-  'one-step-or-two': [188, OneStepOrTwo],
+  'one-step-or-two': [226, OneStepOrTwo],
   'identify-failed-barriers': [150, RouteThroughWeakPoints],
   'what-each-check-sees': [162, WhatEachCheckSees],
   'two-repairs-two-places': [174, TwoRepairsTwoPlaces],

@@ -158,3 +158,13 @@ test('control limits follow the steady weeks and larger changes are never notice
   }
   assert.deepEqual(firstSignals([1, 1, 0, 1, 1, 1], { centre: 0, lower: -9, upper: 9 }, 3), { outside: null, sameSide: 6 });
 });
+
+test('a point is outside the limits shown at two decimals exactly when the chart says so', () => {
+  const limits = controlLimits(usualWeeks);
+  const [lower, upper] = [limits.lower, limits.upper].map(limit => Number(limit.toFixed(2)));
+  for (const change of Object.keys(changes)) for (let size = 2; size <= 12; size++) {
+    const values = weeks(change, size);
+    assert.ok(Math.max(...values) < 38, 'the week labels sit above every point');
+    for (const value of values) assert.equal(value > upper || value < lower, value > limits.upper || value < limits.lower);
+  }
+});

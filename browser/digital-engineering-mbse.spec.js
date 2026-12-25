@@ -43,3 +43,21 @@ test('hiding a link drops the power sum from the review list', async ({ page }) 
   await expect(metric(lab, 'Missed by the links')).toHaveText('POWER-01');
   await expect(lab.getByRole('listitem')).toHaveCount(6);
 });
+
+test('limits that meet at one period agree in both charts, and zero energy sets no lower limit', async ({ page }) => {
+  const lab = await openLab(page, 'trade-studies', 'sampling-trade');
+  await lab.getByRole('slider', { name: 'Reporting deadline' }).fill('25');
+  await lab.getByRole('slider', { name: 'Extra cycle energy' }).fill('7');
+  await expect(lab.getByText('One listed period meets both limits: 20 s.')).toBeVisible();
+  await expect(lab.getByText('they overlap')).toBeVisible();
+  await lab.getByRole('slider', { name: 'Reporting deadline' }).fill('15');
+  await lab.getByRole('slider', { name: 'Extra cycle energy' }).fill('0');
+  await lab.getByRole('slider', { name: 'Downstream time bound' }).fill('10');
+  await expect(lab.getByText(/although any period up to 5 s would/)).toBeVisible();
+});
+
+test('a second outage is counted in the picture', async ({ page }) => {
+  const lab = await openLab(page, 'state-machines', 'delivery-states');
+  for (const name of ['Store and send M-1', 'Lose the link', 'Restore the link', 'Lose the link', 'Restore the link']) await lab.getByRole('button', { name }).click();
+  await expect(lab.getByText('sent 3 times')).toBeVisible();
+});

@@ -12,7 +12,7 @@ export default function EffectivenessLab() {
   const samples = [baseline, followUp];
   const color = result.rate > ceiling ? tone.fault : tone.proof;
   return <div className="rca-lab"><ProjectLab
-    result={result.passes ? 'Same kind of work, enough runs and few enough failures. The rule allows this one to close.' : `The investigation stays open. ${result.reasons.length === 1 ? 'One requirement is' : `${result.reasons.length} requirements are`} not met.`}
+    result={result.passes ? 'Same kind of work, enough runs and few enough failures. The rule allows this one to close.' : `The investigation stays open. ${result.reasons.length === 1 ? 'One requirement is' : `${result.reasons.length} requirements are`} not met.${followUp.matched ? '' : ' Most of these runs had only one station, so they could not have failed this way. The runs that count are far fewer than 1,200.'}`}
     items={[['Observed follow-up rate', rateText(result.rate)], ['Follow-up runs', runs(followUp.runs)], ['Follow-up criteria', result.passes ? 'Met in this comparison' : 'Open']]}
     caption="All counts are invented. The rule asks for the same kind of work, at least 1,200 runs and a failure rate at or below the ceiling. Meeting it does not prove that the fix caused the change.">
     <PlotStage formula="How often did it fail?" status={`limit ${rateText(ceiling)}`} tone={result.rate > ceiling ? 'warning' : 'primary'}>
@@ -34,7 +34,7 @@ export default function EffectivenessLab() {
       <Slider name="Maximum observed rate" min={0.25} max={2.5} step={0.05} value={ceiling} format={rateText} onChange={setCeiling} />
     </ControlGroup>
   </ProjectLab>
-  <EvidenceTable title="Inspect comparison denominators" columns={['Window', 'Failures', 'Eligible runs', 'Rate', 'Workload', 'Evidence ID']}
+  <EvidenceTable title="Inspect comparison denominators" columns={['Window', 'Failures', 'Runs followed', 'Rate', 'Workload', 'Evidence ID']}
     rows={samples.map(sample => [sample.label, sample.failures, sample.runs, rateText(failureRate(sample)),
       sample === baseline ? 'Reference' : sample.matched ? 'Matched' : 'Changed', sample.id])} />
   </div>;

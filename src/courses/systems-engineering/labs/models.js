@@ -61,6 +61,13 @@ export function returnExchange({ loss = 'none', keepId = true }) {
   return steps;
 }
 
+/** How the exchange ends. A new identifier is luck, not safety, when the first request was the message that got lost. */
+export function exchangeOutcome({ loss, keepId }) {
+  if (loss === 'none') return 'first';
+  if (keepId) return 'safe';
+  return returnExchange({ loss, keepId }).at(-1).posted.length > 1 ? 'twice' : 'luck';
+}
+
 export const binCapacity = 150;
 
 /** Bin that fills at a steady rate. Times are hours after the alert. Staff empty it `response` hours after the alert. */

@@ -31,3 +31,9 @@ export function Passage({ y, at = [32, 116, 200, 284, 368], names = ['samples', 
     x => <><circle cx={x} cy={y} r="11" /><path d={`M${x} ${y - 16}V${y - 11}M${x} ${y + 11}V${y + 16}M${x - 16} ${y}H${x - 11}M${x + 11} ${y}H${x + 16}`} /></>, x => <path d={`M${x - 15} ${y - 15}H${x + 15}V${y + 15}H${x - 15}ZM${x - 15} ${y}H${x + 15}M${x} ${y - 15}V${y + 15}`} />, x => <path d={`M${x - 13} ${y - 16}H${x + 13}V${y + 16}H${x - 13}ZM${x - 7} ${y - 7}H${x + 7}M${x - 7} ${y}H${x + 7}M${x - 7} ${y + 7}H${x + 2}`} />];
   return <g>{at.map((x, index) => <g key={names[index]}>{index > 0 && <path d={`M${at[index - 1] + 21} ${y}H${x - 25}M${x - 30} ${y - 5}l6 5l-6 5`} fill="none" stroke={color(index)} strokeWidth="2" />}<g fill={color(index)} fillOpacity=".12" stroke={color(index)} strokeWidth="2" strokeLinejoin="round">{icon[index](x)}</g><Mark x={x} y={y + 36}>{names[index]}</Mark></g>)}</g>;
 }
+
+/** AND gate lying on its side, with inputs on the left and the output on the right. The label stays upright. */
+export function SideGate({ x, y, color = tone.work }) {
+  const d = `M${x - 15} ${y - 16}H${x}a16 16 0 0 1 0 32H${x - 15}Z`;
+  return <g><path d={d} fill={c.plot} /><path d={d} fill={color} fillOpacity=".14" stroke={color} strokeWidth="2" strokeLinejoin="round" /><Mark x={x - 1} y={y + 5} weight={700} halo="none">&amp;</Mark></g>;
+}

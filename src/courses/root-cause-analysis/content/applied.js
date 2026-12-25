@@ -18,7 +18,7 @@ export const hypotheses = [
       ['Translate human actions into testable conditions', '“Someone forgot” names a person and an outcome. It does not say what to change. Ask what that person could see at the time, which tools they had and why nothing caught the error.\n\nLook for evidence against your account as well, such as a record showing that the check was in fact done.'],
     ],
     examples: [['Make a Cedar chain testable', 'The row for B shows A’s value. Why? Perhaps the lookup returned the value stored for A. Why would it? Perhaps both requests use a label made from the date alone, a day-only key.\n\nTwo checks can test these links. Read how the key is built, and run a replay with both stations. If the value is already wrong before the lookup, drop this chain and follow the parser instead.']],
-    questions: [['What question would turn “the reviewer missed it” into an engineering lead?', 'Which fixture, review rule or report preview would expose the two-station mismatch, and what records show whether it was applied?'], ['Is a cause established because a chain ends in a broad team practice?', 'Only the links with supporting evidence can be treated as findings. A broad practice can remain a hypothesis while the action targets a tested mechanism.']],
+    questions: [['What question would turn “the reviewer missed it” into an engineering lead?', 'Which test case, review rule or report preview would have shown the mismatch between the two stations? Do the records show that it was used?'], ['Is a cause established because a chain ends in a broad team practice?', 'Only the links with supporting evidence can be treated as findings. A broad practice can remain a hypothesis while the action targets a tested mechanism.']],
     sources: [asq('Five Whys and Five Hows', 'five-whys'), doe('§5.2.1 · Events and causal factors, p. 9', 9), sre],
   }),
   practice({
@@ -60,8 +60,8 @@ export const logic = [
     prerequisites: ['when-conditions-combine'],
     summary: 'Use AND and OR to show what has to fail for the Cedar report to miss its deadline.',
     lab: 'fault-combinations',
-    labPrompt: 'Enable the primary blockage without disabling recovery. Then disable recovery and observe the top event. Finally enable only invalid configuration and record which path is sufficient.',
-    labModelNote: 'A fixed-window Boolean model assumes any valid standby can meet the report deadline and either worker rejects the invalid configuration.',
+    labPrompt: 'Tick only “Q · Primary queue blocked” and read the top event. Then tick “R · Standby unavailable” as well. Finally clear both and tick only “C · Invalid configuration”. Say which route reaches the top each time. The dots in the grid of eight combinations belong to the next lesson, so you can leave them for now.',
+    labModelNote: 'Each condition is either true or false for one report and its deadline. A working standby always finishes in time, and an invalid setting stops both workers.',
     concepts: [
       ['State the top event and boundary', 'The **top event** is the failure that the whole tree explains, such as “no valid Cedar report by 09:00”. Every condition in the tree refers to the same report and the same deadline.\n\nBe exact. A stopped worker may only cause a delay. A report can also arrive on time and be wrong. Those are different top events and need different trees.'],
       ['Use gates to make combinations inspectable', 'A **gate** joins conditions. An OR gate passes the failure on when at least one of its inputs is true. An AND gate passes it on only when all of them are true.\n\nOR here includes the case where both are true. Check a tree by changing one condition at a time and asking whether the real system would do the same.'],
@@ -75,6 +75,9 @@ export const logic = [
   practice({
     id: 'find-minimal-sets', title: 'Find minimal combinations and repeated conditions', minutes: 20,
     prerequisites: ['build-a-fault-tree'],
+    lab: 'fault-combinations',
+    labPrompt: 'Set Fault model to “Shared dependency”. Tick only A and read the result. Tick B as well. Then clear both and tick only C. Compare the last two sets with the two dots in the grid. Finally tick A and C together and see which one is not needed.',
+    labModelNote: 'C is one store that both workers need, so it is one condition with two wires. The lab lists every combination and marks a set with a dot when nothing in it can be left out.',
     summary: 'Find the smallest combinations that cause the failure and count a shared cause once.',
     concepts: [
       ['Test sufficiency and minimality separately', 'A **cut set** is a group of conditions that is enough to make the top event happen. It is a **minimal cut set** if you cannot leave any of them out, while all other conditions stay false.\n\nA larger set may also cause the failure. It then holds a smaller one and something that is not needed.'],
@@ -124,8 +127,8 @@ export const discrimination = [
     prerequisites: ['design-a-discriminator'],
     summary: 'Replay the wrong report, change one part at a time and trace where one station gets another’s value.',
     lab: 'diagnostic-replay',
-    labPrompt: 'Compare RUN-3 with RUN-P to isolate the parser. Compare RUN-4 with RUN-K to isolate the key. Reverse station order in RUN-4 and follow the payload source. Record which prediction each comparison supports.',
-    labModelNote: 'Each run starts with fixture C14 and an empty cache. Parser P3 accepts integer text as recorded. P4 trims surrounding whitespace before applying the same integer check. K1 uses the date alone. K2 uses date and station.',
+    labPrompt: 'Each step of the Replay stage slider names its run. Compare RUN-3 with RUN-P, where only the parser differs. Compare RUN-4 with RUN-K, where only the key differs. Then go back to RUN-4, set Station sequence to “B then A” and see which row is wrong now. Say which explanation each comparison supports.',
+    labModelNote: 'Each run starts with the saved samples C14 and an empty cache. RUN-K has the same settings as RUN-P. It is listed twice because it answers two questions. Parser P3 accepts integer text as recorded. P4 trims surrounding whitespace before applying the same integer check. K1 uses the date alone. K2 uses date and station.',
     concepts: [
       ['Build the smallest case that preserves the mechanism', 'The fault needs two different values from two stations on one day. It also needs both requests to use the same part of the cache, called a **cache namespace**. Leave any of these out and the fault disappears.\n\nThe label under which a value is stored is its **key**. Cedar’s new key holds only the date. Record the order of the requests, what was in the cache and the versions. These can matter as much as the samples.'],
       ['Probe intermediate values', 'Follow the station name and the value from step to step: the sample, the parser, the key, the value that comes back from the cache (the **payload**) and the row in the report.\n\nThe first place where something is wrong tells you where to look. Keep in mind that a wrong value there may come from something stored earlier.'],

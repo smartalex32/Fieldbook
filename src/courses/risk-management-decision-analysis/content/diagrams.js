@@ -5,7 +5,7 @@ export const diagrams = {
   'varies-or-unknown': ['Two reasons for not being sure', 'Demand moves about from shift to shift, however well you measure it. Pump behaviour under heavy load is only a gap in the records, and a test could fill it. The points are invented.'],
 
   'identify-and-record-risks': ['What crosses the edge of the loop', 'The dashed line is the boundary. Two pumps look like a spare for each other, but the arrow at the top shows one electrical feed that both need.'],
-  'one-sentence-three-parts': ['One sentence with three jobs', 'The underlined parts name what goes wrong, what it does to the loop and why it matters. Each part can be checked against different records.'],
+  'one-sentence-three-parts': ['One sentence with four parts', 'The underlined parts name the condition, the event, its effect on the loop and the consequence. Each part can be checked against different records.'],
   'fact-cause-unknown': ['Keep what was seen apart from what is suspected', 'A solid border is something recorded. A dashed or dotted border still needs work. The last line says what will make the team look again. The entries are invented.'],
 
   'likelihood-consequence-and-calibration': ['Eight interrupted shifts out of 200', 'Each square is one shift. The share is the filled squares divided by all of them, so a missing shift would change the answer.'],
@@ -28,7 +28,7 @@ export const diagrams = {
   'average-hides-tail': ['The lower average has the worse surprise', 'The height of each bar is a chance. Option A usually loses nothing, but 5% of the time it lands deep in the shaded part. Option B always loses 2 hours and never gets there.'],
   'hour-that-hurts-more': ['When the ninth hour costs more than the first', 'The solid line treats every hour alike, so an average works well. The dashed line jumps at 8 hours. An average of hours hides that jump, so state it as a separate limit. The curves are invented.'],
 
-  'decision-tree-rollback': ['The Alder tree with its averages filled in', 'Squares are choices and circles are chance. The heavy path inspects first, then keeps standard on an ordinary day and reinforced on a high-load day. All hours after “inspect” include the 8 spent looking.'],
+  'decision-tree-rollback': ['The Alder tree with its averages filled in', 'Squares are choices and circles are chance. The thick path inspects first, then keeps standard on an ordinary day and reinforced on a high-load day. All hours after “inspect” include the 8 spent looking.'],
   'average-or-choose': ['Two rules for working backwards', 'You cannot pick the load, so a circle takes the average of its branches. You can pick the setup, so a square keeps the better branch and drops the other.'],
   'price-of-knowing': ['What the answer is worth, and what it costs', 'Knowing the load would save 9.1 hours on average. Looking costs 8, so inspecting still comes out 1.1 hours ahead of the best guess.'],
 

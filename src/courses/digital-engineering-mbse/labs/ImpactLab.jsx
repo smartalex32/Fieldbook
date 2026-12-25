@@ -37,7 +37,7 @@ export default function ImpactLab() {
     {affected.length > 0 && <ol className="project-prompts">{affected.map(({ id, via, reason }) => <li key={id}><strong>{id}</strong>, {lower(impactItems[id])}. {reason}, because of {via}.</li>)}</ol>}
     <ControlGroup title="What changed?">
       <Select name="Changed artifact" value={start} onChange={setStart} options={['R-17', 'P-03', 'IF-02', 'VC-17'].map(id => [id, `${id}, ${lower(impactItems[id])}`])} />
-      {['R-17', 'P-03'].includes(start) && <ChipToggle label="Include sampling-to-power dependency" checked={linked} onChange={setLinked} />}
+      <ChipToggle label="Include sampling-to-power dependency" checked={linked} onChange={setLinked} />
     </ControlGroup>
   </ProjectLab>;
 }

@@ -142,7 +142,7 @@ function WhileAndWhen() {
   const event = (x, color) => <Arrow x1={x} y1={96} x2={x} y2={74} color={color} width={3} />;
   return <>
     <rect x="96" y="40" width="214" height="30" fill={tone.work} fillOpacity=".2" stroke={tone.work} strokeWidth="1.6" /><Mark x={203} y={60} halo="none">while North 07 is selected</Mark><path d="M24 70H384" stroke={c.axis} strokeWidth="1.8" />
-    {event(52, tone.frame)}{event(156, tone.need)}{event(350, tone.frame)}<Mark x={156} y={114} color={tone.need}>new reading</Mark><Note x={52} y={114}>ignored</Note><Note x={350} y={114}>ignored</Note>
+    {event(52, tone.frame)}{event(156, tone.need)}{event(350, tone.frame)}<Mark x={156} y={114} color={tone.need}>new reading</Mark><Note x={52} y={114}>no 2 s limit</Note><Note x={344} y={114}>no 2 s limit</Note>
     <rect x="156" y="126" width="80" height="16" fill={tone.proof} fillOpacity=".3" stroke={tone.proof} strokeWidth="1.6" /><Mark x={246} y={139} anchor="start" color={tone.proof}>2 s to show it</Mark><Mark x={203} y={24}>both conditions must hold</Mark>
   </>;
 }

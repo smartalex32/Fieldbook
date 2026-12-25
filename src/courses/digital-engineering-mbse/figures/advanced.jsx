@@ -12,9 +12,9 @@ function ThreadToStation() {
 
 function WhoOwnsWhich() {
   return <>
-    <Mark x={100} y={20} color={tone.work}>what should run</Mark><Page x={30} y={32} w={140} h={44} color={tone.work} title="design model" lines={['P-03: 15 s']} /><Mark x={300} y={20} color={tone.proof}>what does run</Mark><Page x={230} y={32} w={140} h={44} color={tone.proof} title="install record" lines={['P-03: 30 s']} />
-    <path d="M178 46H222M178 62H222M206 34L194 74" stroke={tone.fault} strokeWidth="3" strokeLinecap="round" /><Mark x={200} y={102} color={tone.fault}>different, and both may be right</Mark><Rule y={116} />
-    <Mark x={12} y={140} anchor="start">Ask the record that owns the question:</Mark><Note x={12} y={162} anchor="start">What did we approve? The design model.</Note><Note x={12} y={182} anchor="start">What is on site today? The install record.</Note>
+    <Mark x={100} y={20} color={tone.work}>what should run</Mark><Page x={30} y={32} w={140} h={62} color={tone.work} title="design model" lines={['P-03: 15 s', 'planned change']} /><Mark x={300} y={20} color={tone.proof}>what does run</Mark><Page x={230} y={32} w={140} h={62} color={tone.proof} title="install record" lines={['P-03: 30 s', 'in use today']} />
+    <path d="M178 54H222M178 70H222M206 42L194 82" stroke={tone.fault} strokeWidth="3" strokeLinecap="round" /><Mark x={200} y={118} color={tone.fault}>different, and both may be right</Mark><Rule y={132} />
+    <Mark x={12} y={156} anchor="start">Ask the record that owns the question:</Mark><Note x={12} y={178} anchor="start">What should it become? The design model.</Note><Note x={12} y={198} anchor="start">What is on site today? The install record.</Note>
   </>;
 }
 
@@ -86,7 +86,7 @@ function MissingLink() {
 
 export default {
   'digital-thread-and-twins': [294, ThreadToStation],
-  'who-owns-which': [192, WhoOwnsWhich],
+  'who-owns-which': [208, WhoOwnsWhich],
   'twin-and-simulation': [234, TwinAndSimulation],
   'model-exchange': [222, OutAndBack],
   'same-element-two-versions': [208, SameElementTwoVersions],

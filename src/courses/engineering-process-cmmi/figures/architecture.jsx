@@ -6,7 +6,8 @@ function FourDesks() {
 }
 
 function TrailBack() {
-  return <><Page x={12} y={12} w={108} h={64} color={tone.need} title="request" lines={['shows 2.5,', 'wants 2.50']} /><Page x={146} y={12} w={108} h={64} color={tone.proof} title="review" lines={['r21 accepted']} /><Page x={280} y={12} w={108} h={64} color={tone.work} title="release" lines={['r21 is live']} /><Link x1={120} y1={44} x2={146} y2={44} /><Link x1={254} y1={44} x2={280} y2={44} /><path d="M334 82V102H66V84" fill="none" stroke={c.muted} strokeWidth="2" strokeDasharray="5 4" /><path d="M61 91l5 -8l5 8" fill="none" stroke={c.muted} strokeWidth="2" /><Mark x={200} y={124}>a year later: why did this change?</Mark></>;
+  const back = (from, to) => <Route points={[[from, 78], [from, 100], [to, 100], [to, 80]]} color={c.muted} dash="5 4" />;
+  return <><Page x={12} y={12} w={108} h={64} color={tone.need} title="request 7" lines={['shows 2.5,', 'wants 2.50']} /><Page x={146} y={12} w={108} h={64} color={tone.proof} title="review" lines={['for request 7', 'r21 accepted']} /><Page x={280} y={12} w={108} h={64} color={tone.work} title="release" lines={['r21 is live']} /><Link x1={120} y1={44} x2={146} y2={44} /><Link x1={254} y1={44} x2={280} y2={44} />{back(334, 214)}{back(186, 66)}<Mark x={200} y={124}>a year later: why did this change?</Mark></>;
 }
 
 function TwoPlacesInLife() {
@@ -17,16 +18,16 @@ function TwoPlacesInLife() {
 function Path({ d }) { return <><path d={d} fill="none" stroke={tone.fault} strokeWidth="2" strokeDasharray="5 4" /><path d="M130 126L131 115L140 121" fill="none" stroke={tone.fault} strokeWidth="2" /></>; }
 
 function Handoff() {
-  return <><Page x={8} y={44} w={96} h={58} color={tone.need} title="ready" lines={['with example']} /><Arrow x1={108} y1={72} x2={146} y2={72} width={2.4} /><Diamond x={194} y={72} w={88} h={62}>review</Diamond><Arrow x1={242} y1={72} x2={282} y2={72} color={tone.proof} width={2.4} /><Mark x={262} y={60} color={tone.proof}>yes</Mark><Page x={286} y={44} w={106} h={58} color={tone.work} title="release" lines={['r21, checked']} /><Route points={[[194, 104], [194, 132], [56, 132], [56, 106]]} color={tone.fault} width={2.4} /><Mark x={206} y={126} anchor="start" color={tone.fault}>no: revise it</Mark><Note x={56} y={20}>no example?</Note><Note x={56} y={36}>do not start</Note></>;
+  return <><Page x={6} y={44} w={76} h={62} color={tone.need} title="ready" lines={['with an', 'example']} /><Arrow x1={84} y1={76} x2={104} y2={76} width={2.4} /><Page x={108} y={44} w={86} h={62} title="develop" lines={['makes r21']} /><Arrow x1={196} y1={76} x2={212} y2={76} width={2.4} /><Diamond x={256} y={76} w={82} h={62}>review</Diamond><Arrow x1={299} y1={76} x2={316} y2={76} color={tone.proof} width={2.4} /><Mark x={302} y={39} color={tone.proof}>yes</Mark><Page x={320} y={44} w={74} h={62} color={tone.work} title="release" lines={['r21,', 'checked']} /><Route points={[[256, 109], [256, 136], [151, 136], [151, 110]]} color={tone.fault} width={2.4} /><Mark x={266} y={134} anchor="start" color={tone.fault}>no: revise it</Mark><Note x={8} y={20} anchor="start">no example?</Note><Note x={8} y={36} anchor="start">do not start</Note></>;
 }
 
 function StoredAndShown() {
-  const row = (y, name, stored, shown, ok, text) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><Mark x={146} y={y + 5} mono color={stored === '2.50' ? c.ink : tone.fault}>{stored}</Mark><Mark x={226} y={y + 5} mono color={shown === '2.50' ? c.ink : tone.fault}>{shown}</Mark><Status x={270} y={y} is={ok ? 'yes' : 'no'} r={9} /><Mark x={288} y={y + 5} anchor="start" color={ok ? tone.proof : tone.fault}>{text}</Mark></g>;
-  return <><Note x={146} y={20}>stored</Note><Note x={226} y={20}>shown</Note>{row(46, 'today', '2.50', '2.5', false, 'fix needed')}<Rule y={66} />{row(88, 'first try', '2.5', '2.50', false, 'back to work')}{row(120, 'second try', '2.50', '2.50', true, 'release it')}{row(152, 'live report', '2.50', '2.5', false, 'open follow-up')}</>;
+  const row = (y, name, stored, shown, ok, text) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><Mark x={146} y={y + 5} mono color={stored === '2.496' ? c.ink : tone.fault}>{stored}</Mark><Mark x={226} y={y + 5} mono color={shown === '2.50' ? c.ink : tone.fault}>{shown}</Mark><Status x={270} y={y} is={ok ? 'yes' : 'no'} r={9} /><Mark x={288} y={y + 5} anchor="start" color={ok ? tone.proof : tone.fault}>{text}</Mark></g>;
+  return <><Note x={146} y={20}>stored</Note><Note x={226} y={20}>shown</Note>{row(46, 'today', '2.496', '2.5', false, 'fix needed')}<Rule y={66} />{row(88, 'first try', '2.500', '2.50', false, 'back to work')}{row(120, 'second try', '2.496', '2.50', true, 'release it')}{row(152, 'live report', '2.496', '2.5', false, 'open follow-up')}</>;
 }
 
 function OwnerAndCases() {
-  return <><Person x={56} y={46} /><Mark x={56} y={84} weight={700}>process owner</Mark><Arrow x1={92} y1={48} x2={136} y2={48} /><Page x={140} y={18} w={108} h={60} color={tone.change} strong title="shared guide" lines={['version 3']} /><path d="M194 80V96M62 114V96H338V114M200 96V114" fill="none" stroke={c.ink} strokeWidth="2" />{[62, 200, 338].map((x, index) => <g key={x}><Cell x={x - 46} y={116} w={92} h={34} color={tone.work}>{`change ${index + 12}`}</Cell><Note x={x} y={170}>{['typo', 'rounding', 'new unit'][index]}</Note></g>)}<Mark x={262} y={44} anchor="start">looks after</Mark><Mark x={262} y={62} anchor="start">every case</Mark></>;
+  return <><Person x={56} y={46} /><Mark x={56} y={84} weight={700}>process owner</Mark><Mark x={137} y={38}>looks after</Mark><Arrow x1={90} y1={48} x2={184} y2={48} /><Page x={188} y={18} w={108} h={60} color={tone.change} strong title="shared guide" lines={['version 3']} /><path d="M242 80V96M62 114V96H338V114M200 96V114" fill="none" stroke={c.ink} strokeWidth="2" />{[62, 200, 338].map((x, index) => <g key={x}><Cell x={x - 46} y={116} w={92} h={34} color={tone.work}>{`change ${index + 12}`}</Cell><Note x={x} y={170}>{['typo', 'rounding', 'new unit'][index]}</Note></g>)}<Mark x={304} y={44} anchor="start">every change</Mark><Mark x={304} y={62} anchor="start">follows it</Mark></>;
 }
 
 function WhoDecides() {

@@ -25,7 +25,7 @@ function PlannedAndPassed() {
 function SharedCause() {
   return <>
     <Mark x={12} y={20} anchor="start" color={tone.fault} weight={700}>two symptoms</Mark><Mark x={214} y={20} anchor="start" color={tone.change} weight={700}>one cause</Mark>
-    <Page x={12} y={32} w={150} h={46} color={tone.fault} lines={['screen says Stale', 'at 120 s']} /><Page x={12} y={90} w={150} h={46} color={tone.fault} lines={['report says Current', 'at 120 s']} />
+    <Page x={12} y={32} w={150} h={46} color={tone.fault} lines={['screen says Stale', 'age 121 s']} /><Page x={12} y={90} w={150} h={46} color={tone.fault} lines={['report says Current', 'age 119 s']} />
     <path d="M166 55H186V113H166" fill="none" stroke={c.ink} strokeWidth="2" /><Arrow x1={186} y1={84} x2={210} y2={84} /><Page x={216} y={50} w={172} h={68} color={tone.change} strong title="“age” defined twice" lines={['from time taken', 'from time received']} />
     <Rule y={152} /><Mark x={12} y={176} anchor="start" color={tone.proof}>1 agree one definition</Mark><Mark x={12} y={197} anchor="start" color={tone.proof}>2 rerun 119, 120 and 121 s in both places</Mark><Mark x={12} y={218} anchor="start" color={tone.proof}>3 review new uses of “age”</Mark>
   </>;

@@ -34,7 +34,7 @@ export const reference = {
   sheet: [
     { title: 'Discrepancy statement', lessonId: 'define-the-discrepancy', text: 'Give the reference and observed value, common units and conditions, confirmed population and open scope.' },
     { title: 'Evidence ledger', lessonId: 'preserve-evidence', text: 'Record source identity, date, producer, versions, filters and artifact link. Preserve transformations and name gaps in coverage.' },
-    { title: 'Clock ordering', lessonId: 'bound-event-order', text: 'Strict precedence requires the first upper limit below the second lower limit. Meeting endpoints allow coincidence. A verified sequence can supply a separate witness.' },
+    { title: 'Clock ordering', lessonId: 'bound-event-order', text: 'Strict precedence requires the first upper limit below the second lower limit. Meeting endpoints allow coincidence. A verified sequence can supply separate evidence.' },
     { title: 'Fault logic', lessonId: 'find-minimal-sets', text: 'Name distinct event identities. AND needs all inputs, OR needs at least one. Remove any sufficient set containing a smaller sufficient set.' },
     { title: 'Discrimination', lessonId: 'design-a-discriminator', text: 'State competing predictions, isolate the comparison and verify the setup can observe the predicted difference. Report indeterminate tests.' },
     { title: 'Corrective action', lessonId: 'choose-a-corrective-action', text: 'Link owner, intervention and completion test to the supported mechanism or failed barrier. Check side effects and independent detection.' },

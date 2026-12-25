@@ -9,21 +9,22 @@ export default function MitigationLab() {
   const [shared, setShared] = useState(2);
   const [weight, setWeight] = useState(60);
   const { options, winners, margin, switchWeight } = mitigationTrade(shared / 100, weight / 100);
-  const [, pumps, feed] = options;
+  const [current, pumps, feed] = options;
+  const drawn = current.eligible ? options : [pumps, feed];
   const tieLabel = switchWeight === null ? 'No tie from 0–100%' : percent(switchWeight, 2);
   const passing = options.filter(option => option.eligible);
   const weights = [...new Set([0, weight / 100, switchWeight, 1].filter(value => value !== null))].sort((a, b) => a - b);
 
   return <ProjectLab
     result={!winners.length ? 'Every option is over the limit. No weight can fix that, so the design has to change.'
-      : passing.length === 1 ? `Only ${passing[0].label.toLowerCase()} is within the limit, so the weight does not matter here.`
-        : `${passing.length} options are within the limit. At this weight ${winners.map(option => option.label.toLowerCase()).join(' and ')} ${winners.length > 1 ? 'tie' : 'scores highest'}.`}
+      : passing.length === 1 ? `One option is within the limit: ${passing[0].label.toLowerCase()}. The weight does not matter here.`
+        : `${passing.length} options are within the limit. At this weight the highest score ${winners.length > 1 ? 'is shared by' : 'goes to'} ${winners.map(option => option.label.toLowerCase()).join(' and ')}.`}
     items={[
       ['Highest eligible value at this estimate', winners.length ? winners.map(option => option.label).join(' / ') : 'No option passes'],
       ['Hard gate', 'At most ' + percent(riskGate, 1) + ' per shift'],
       ['Risk + labour weights', weight + '% + ' + (100 - weight) + '% = 100%'],
       ['Split feed − better pumps', score(margin)],
-      ['Score tie at risk weight', tieLabel],
+      ['Pumps and split feed tie at', tieLabel],
     ]}
     caption="Better pumps cut each pump’s chance of failing from 10% to 5%. Split feed leaves the pumps alone and is assumed to cut the shared loss to a quarter. The risk value runs from 1 at 0% to 0 at 5% and stays at 0 above that. The labour value runs from 1 at 20 h to 0 at 60 h.">
     <StagePair>
@@ -35,13 +36,13 @@ export default function MitigationLab() {
         <div className="project-key project-note">Amber: the shared feed. Blue: both pumps. Dashed line: the limit.</div>
       </PlotStage>
       <PlotStage formula="Then the preference" status={`weight ${weight}%`}>
-        <Drawing height={262} maxWidth={460} label={'Scores against risk weight for better pumps and split feed. Score tie: ' + tieLabel + '.'}>{width =>
+        <Drawing height={262} maxWidth={460} label={`Scores against risk weight. At ${weight}%: ${drawn.map(option => `${option.label.toLowerCase()} ${score(option.value)}${option.eligible ? '' : ', over the limit'}`).join('; ')}. Better pumps and split feed tie: ${tieLabel}.`}>{width =>
           <FigurePlot x={44} y={28} w={width - 62} h={184} xDomain={[0, 100]} yDomain={[0, 1]} xTicks={[[0, '0'], [50, '50%'], [100, '100%']]} yTicks={[[0, '0'], [0.5, '0.5'], [1, '1.0']]} xLabel="weight given to risk" yLabel="total score">{(px, py) => <>
             <Guide d={`M${px(weight)} ${py(0)}V${py(1)}`} color={c.axis} />
-            {[pumps, feed].map(option => <g key={option.id}><Curve points={[[0, optionValue(option, 0)], [100, optionValue(option, 1)]]} px={px} py={py} tone={colors[option.id]} width={option.eligible ? 3 : 1.8} dash={option.eligible ? undefined : '3 5'} /><circle cx={px(weight)} cy={py(option.value)} r="5.5" fill={option.eligible ? colors[option.id] : c.plot} stroke={colors[option.id]} strokeWidth="2.2" /></g>)}
+            {drawn.map(option => <g key={option.id}><Curve points={[[0, optionValue(option, 0)], [100, optionValue(option, 1)]]} px={px} py={py} tone={colors[option.id]} width={option.eligible ? 3 : 1.8} dash={!option.eligible ? '3 5' : option === current ? '11 5' : undefined} /><circle cx={px(weight)} cy={py(option.value)} r="5.5" fill={option.eligible ? colors[option.id] : c.plot} stroke={colors[option.id]} strokeWidth="2.2" /></g>)}
             {switchWeight !== null && <circle cx={px(switchWeight * 100)} cy={py(optionValue(pumps, switchWeight))} r="9" fill="none" stroke={c.ink} strokeWidth="2" />}
           </>}</FigurePlot>}</Drawing>
-        <div className="project-key project-note">Blue: better pumps. Violet: split feed. A dotted line is over the limit. The ring marks a tie.</div>
+        <div className="project-key project-note">Blue: better pumps. Violet: split feed. Grey long dashes: current pumps, drawn only when they are within the limit. A dotted line is over the limit. The ring marks a tie between better pumps and split feed.</div>
       </PlotStage>
     </StagePair>
     <ControlGroup title="Change an estimate, then a preference">

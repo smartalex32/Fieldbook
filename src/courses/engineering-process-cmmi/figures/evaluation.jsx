@@ -11,8 +11,8 @@ function VagueToCheckable() {
 }
 
 function RecordsAgree() {
-  const card = (x, y, title, value, ok) => <Page key={value + title + y} x={x} y={y} w={112} h={46} color={ok ? tone.proof : tone.fault} title={title} lines={[value]} />;
-  return <><Mark x={12} y={22} anchor="start" weight={700}>release 41</Mark>{card(12, 32, 'index', 'r41', true)}{card(144, 32, 'review', 'r41', true)}{card(276, 32, 'check run', 'r41', true)}<path d="M124 56H144M256 56H276" stroke={tone.proof} strokeWidth="3" /><Mark x={12} y={112} anchor="start" weight={700}>release 42</Mark>{card(12, 122, 'index', 'r42', true)}{card(144, 122, 'review', 'r42', true)}{card(276, 122, 'check run', 'r41', false)}<path d="M124 146H144" stroke={tone.proof} strokeWidth="3" /><path d="M256 146H276" stroke={tone.fault} strokeWidth="2.4" strokeDasharray="4 3" /></>;
+  const card = (x, y, title, value, ok) => <Page key={value + title + y} x={x} y={y} w={112} h={46} color={ok ? tone.proof : tone.limit} title={title} lines={[value]} />;
+  return <><Mark x={12} y={22} anchor="start" weight={700}>release 41</Mark>{card(12, 32, 'index', 'r41', true)}{card(144, 32, 'review', 'r41', true)}{card(276, 32, 'check run', 'r41', true)}<path d="M124 56H144M256 56H276" stroke={tone.proof} strokeWidth="3" /><Mark x={12} y={112} anchor="start" weight={700}>release 42</Mark>{card(12, 122, 'index', 'r42', true)}{card(144, 122, 'review', 'r42', true)}{card(276, 122, 'check run', 'r41', false)}<path d="M124 146H144" stroke={tone.proof} strokeWidth="3" /><path d="M256 146H276" stroke={tone.limit} strokeWidth="2.4" strokeDasharray="4 3" /></>;
 }
 
 function ThreeAnswers() {
@@ -20,12 +20,12 @@ function ThreeAnswers() {
 }
 
 function TheEasyFour() {
-  return <>{rows.map((row, index) => { const x = 34 + index * 47; const easy = [41, 43, 46, 48].includes(row.id); return <g key={row.id}><rect x={x - 19} y={easy ? 26 : 52} width="38" height="44" rx="4" fill={easy ? tone.work : c.axis} fillOpacity={easy ? 0.18 : 0.08} stroke={easy ? tone.work : c.axis} strokeWidth="2" /><Mark x={x} y={(easy ? 26 : 52) + 27} mono halo="none">{row.id}</Mark><Status x={x} y={128} is={mark[row.finding.status]} /></g>; })}<Mark x={12} y={16} anchor="start" color={tone.work}>raised: easy to find</Mark><Note x={12} y={164} anchor="start">All four easy ones are fine. None of the others is.</Note></>;
+  return <>{rows.map((row, index) => { const x = 34 + index * 47; const easy = [41, 43, 46, 48].includes(row.id); return <g key={row.id}><rect x={x - 19} y={easy ? 26 : 52} width="38" height="44" rx="4" fill={easy ? tone.work : c.axis} fillOpacity={easy ? 0.18 : 0.08} stroke={easy ? tone.work : c.axis} strokeWidth="2" /><Mark x={x} y={(easy ? 26 : 52) + 27} mono halo="none">{row.id}</Mark><Status x={x} y={128} is={mark[row.finding.status]} /></g>; })}<Mark x={12} y={16} anchor="start" color={tone.work}>raised: easy to find</Mark><Note x={12} y={164} anchor="start">Easy four: all supported. Others: three open, one broken.</Note></>;
 }
 
 function BeforeTheRelease() {
-  const row = (y, name, at, right, is) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M110 ${y}H360`} stroke={c.grid} strokeWidth="1.8" /><circle cx={at} cy={y} r="7" fill={right ? tone.proof : tone.fault} /><Status x={380} y={y} is={is} r={9} /></g>;
-  return <><Guide d="M280 20V146" color={tone.work} width={2.4} /><Mark x={280} y={14} color={tone.work}>release</Mark>{row(42, 'decision', 170, true, 'yes')}{row(76, 'check', 222, true, 'yes')}{row(120, 'decision', 330, false, 'no')}<Rule y={98} /><Note x={110} y={170} anchor="start">A decision made afterwards does not count.</Note></>;
+  const row = (y, name, at, right, is) => <g><Mark x={12} y={y + 5} anchor="start">{name}</Mark><path d={`M110 ${y}H360`} stroke={c.grid} strokeWidth="1.8" /><circle cx={at} cy={y} r="7" fill={right ? tone.proof : tone.limit} /><Status x={380} y={y} is={is} r={9} /></g>;
+  return <><Guide d="M280 20V146" color={tone.work} width={2.4} /><Mark x={280} y={14} color={tone.work}>release</Mark>{row(42, 'decision', 170, true, 'yes')}{row(76, 'check', 222, true, 'yes')}{row(120, 'decision', 330, false, 'open')}<Rule y={98} /><Note x={12} y={164} anchor="start">A late decision cannot support the claim.</Note><Note x={12} y={183} anchor="start">Look for an earlier one.</Note></>;
 }
 
 function ImprovementLoop() {
@@ -70,7 +70,7 @@ function HowFarItReaches() {
 export default {
   'start-with-an-evidence-claim': [172, VagueToCheckable],
   'records-agree': [178, RecordsAgree],
-  'before-the-release': [180, BeforeTheRelease],
+  'before-the-release': [194, BeforeTheRelease],
   'evaluate-an-evidence-sample': [174, ThreeAnswers],
   'the-easy-four': [174, TheEasyFour],
   'ordinary-weeks': [234, OrdinaryWeeks],

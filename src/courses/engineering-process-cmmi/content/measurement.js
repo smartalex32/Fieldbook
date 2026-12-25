@@ -48,7 +48,7 @@ export const measurementLessons = [
       },
       {
         title: 'Collect a balancing measure',
-        text: 'A **balancing measure** looks for harm that an improvement might cause. Tarn counts how many releases need corrective work within seven days.\n\nA **cohort** is a group of requests that became ready in the same period. In the lab every request has been released and followed for the full seven days, so all counts use the same total. In real reports some releases are too new. Say how many have been followed for seven days and how many have not.\n\nUse the figures to improve the process and not to rank people. A person who is ranked may simply declare requests ready later, or avoid the difficult ones.',
+        text: 'A **balancing measure** looks for harm that an improvement might cause. Tarn counts how many releases need corrective work within seven days.\n\nA **cohort** is a group of requests that became ready in the same period. In the lab of the lesson “Compare process performance”, every request has been released and followed for the full seven days, so all counts use the same total. In real reports some releases are too new. Say how many have been followed for seven days and how many have not.\n\nUse the figures to improve the process and not to rank people. A person who is ranked may simply declare requests ready later, or avoid the difficult ones.',
       },
     ],
     examples: [{
@@ -92,7 +92,7 @@ export const measurementLessons = [
     prerequisites: ['read-counts-before-percentages'],
     markdown: true,
     lab: 'turnaround-experiment',
-    labPrompt: 'Begin with Mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Check the seven-day rework count before recommending a next step.',
+    labPrompt: 'Begin with Mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Then check the seven-day rework count. Tarn decided before the pilot that at most 10% may need rework, which is 3 of 30. Recommend a next step.',
     labModelNote: 'The lab uses two synthetic groups and fixed datasets. A fixed mix removes this particular composition effect. Other changes in cases or operating conditions need their own investigation.',
     intuition: 'After a busy month, Tarn’s dashboard looks better. The team should decide whether the faster headline comes from changes in how it worked or from which requests arrived.',
     equationNotation: {

@@ -254,7 +254,7 @@ test('a later edit needs its own review and check', async ({ page }) => {
   await lab.getByRole('radiogroup', { name: 'Package holds' }).getByRole('radio', { name: 'r43' }).click();
   await expect(lab.getByText('This package may go out.')).toBeVisible();
   await lab.getByRole('radiogroup', { name: 'Check ran on' }).getByRole('radio', { name: 'r42' }).click();
-  await expect(lab.getByText('the check ran on r42')).toBeVisible();
+  await expect(lab.getByText('A pass on r42 says nothing about r43.')).toBeVisible();
 });
 
 test('the chart notices a jump sooner than a drift of the same size', async ({ page }) => {
@@ -263,6 +263,9 @@ test('the chart notices a jump sooner than a drift of the same size', async ({ p
   await expect(lab.getByText('The chart first shows it in week 22')).toBeVisible();
   await lab.getByRole('radio', { name: 'Sudden jump' }).click();
   await expect(lab.getByText('The chart first shows it in week 15')).toBeVisible();
+  await lab.getByRole('slider', { name: 'Extra waiting from week 13' }).fill('5');
+  await expect(lab.getByText('when a point (29.0 h) leaves the usual range')).toBeVisible();
+  await expect(lab.getByText('13.02 to 28.98 h')).toBeVisible();
   await lab.getByRole('radio', { name: 'Slow drift' }).click();
   await lab.getByRole('slider', { name: 'Extra waiting by week 24' }).press('Home');
   await expect(lab.getByText(/neither rule notices it/)).toBeVisible();

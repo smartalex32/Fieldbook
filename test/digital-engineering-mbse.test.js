@@ -5,7 +5,7 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/digital-engineering-mbse/course.js';
 import {
-  assessImpact, crossingTimeline, deliveryStep, evidenceRuns, exportedPeriods, impactGraph, impactItems, importPeriod, initialDelivery, reviewEvidence, samplePeriods, screenSampling,
+  assessImpact, boundsOverlap, crossingTimeline, deliveryStep, evidenceRuns, exportedPeriods, impactGraph, impactItems, importPeriod, initialDelivery, reviewEvidence, samplePeriods, samplingBounds, screenSampling,
 } from '../src/courses/digital-engineering-mbse/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -173,4 +173,25 @@ test('an exported period keeps its meaning only when the unit is used or guessed
 
 test('the drawn change graph joins known records', () => {
   for (const { from, to } of impactGraph()) assert.ok(impactItems[from] && impactItems[to], from + ' to ' + to);
+});
+
+test('a listed period that meets both limits always lies where the two limits overlap', () => {
+  let shared = 0;
+  for (let deadline = 15; deadline <= 45; deadline++) for (let energy = 0; energy <= 9; energy += 0.5) for (let downstream = 2; downstream <= 10; downstream++) {
+    const bounds = samplingBounds(energy, deadline, downstream);
+    const passing = samplePeriods.filter(period => screenSampling(period, energy, deadline, downstream).feasible);
+    for (const period of passing) assert.ok(period >= bounds.minPeriod - 1e-9 && period <= bounds.maxPeriod + 1e-9);
+    if (passing.length) assert.ok(boundsOverlap(bounds), `${deadline} s, ${energy} J, ${downstream} s`);
+    if (Math.abs(bounds.minPeriod - bounds.maxPeriod) < 1e-9) shared++;
+  }
+  assert.equal(shared, 15);
+  assert.equal(boundsOverlap(samplingBounds(6, 20, 5)), false);
+});
+
+test('every outage adds one transmission and never a second record', () => {
+  let state = deliveryStep(initialDelivery, 'send');
+  for (let outages = 1; outages <= 4; outages++) {
+    state = deliveryStep(deliveryStep(state, 'lose-link'), 'restore-link');
+    assert.deepEqual([state.transmissions, state.storedRecords, state.pending], [outages + 1, 1, 'M-1']);
+  }
 });

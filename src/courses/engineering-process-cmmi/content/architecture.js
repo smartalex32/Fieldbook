@@ -48,7 +48,7 @@ export const architectureLessons = [
     ],
     examples: [{
       title: 'A reproducible request becomes a release',
-      text: 'A request supplies one input value, 2.50 megapascals (MPa), a unit of stress, and shows that the displayed summary says 2.5 MPa. Tarn wants two decimal places while keeping the same stored measurement.\n\n The developer changes the formatter. The reviewer and automated check exercise the example on the candidate revision. The operator publishes the checked version and records an observed display of 2.50 MPa. The next request can use the same sequence with a different example.',
+      text: 'A request supplies one stored value, 2.496 megapascals (MPa), a unit of stress, and shows that the displayed summary says 2.5 MPa. Tarn wants two decimal places while keeping the same stored measurement.\n\n The developer changes the formatter. The reviewer and automated check exercise the example on the candidate revision. The operator publishes the checked version and records an observed display of 2.50 MPa. The next request can use the same sequence with a different example.',
     }],
     questions: [
       { prompt: 'A release decision accepts candidate r21 but the implementation team supplies r22. Which exit condition should the release step check?', answer: 'It should check that the decision and the automated check apply to the candidate being released. Send r22 back for a decision and check, or release r21 if it is still the intended approved candidate.' },
@@ -101,7 +101,7 @@ export const architectureLessons = [
     concepts: [
       {
         title: 'Locate the term in the model',
-        text: '**Capability Maturity Model Integration (CMMI)** is a published model for improving the way organisations work. ISACA, the professional association that owns it, maintains the model and the method for checking against it.\n\nThe model is arranged in layers. A **domain** gives the setting, such as Development. A **Capability Area** groups related topics. Each topic is a Practice Area. Within a Practice Area, a **practice group** collects the practices of one level.\n\nThe public names of version 3.0 help you to find a topic. Configuration Management fits a talk about released versions. Process Quality Assurance is about keeping to agreed work. Managing Performance & Measurement is about using measures. Tarn’s own checklist is not part of the model. It is a local **process asset**, something reusable that helps to carry out the work.',
+        text: '**Capability Maturity Model Integration (CMMI)** is a published model for improving the way organisations work. ISACA, the professional association that owns it, maintains the model and the method for checking against it.\n\nThe model is arranged in layers. A **domain** gives the setting, such as Development. A **Capability Area** groups related topics. Each topic is a Practice Area. Within a Practice Area, a **practice group** collects the practices of one level.\n\nMany Practice Areas, including the three below, form a core that every domain shares. A domain adds a few of its own.\n\nThe public names of version 3.0 help you to find a topic. Configuration Management fits a talk about released versions. Process Quality Assurance is about keeping to agreed work. Managing Performance & Measurement is about using measures. Tarn’s own checklist is not part of the model. It is a local **process asset**, something reusable that helps to carry out the work.',
       },
       {
         title: 'Read two scales with two scopes',

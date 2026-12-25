@@ -25,7 +25,7 @@ export const stationArchitecture = [
       },
       {
         title: 'Version 2 separates definitions and usages',
-        text: 'Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs.\n\nViews select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification.\n\nIn v1, «deriveReqt», «satisfy» and «verify» express the derivation, satisfaction and verification links introduced earlier. In v2, a verification case names a subject and an objective identifying what it verifies. An executed case can produce a pass, fail, inconclusive or error verdict.',
+        text: 'Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs.\n\nViews select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification.\n\nIn v1, «deriveReqt», «satisfy» and «verify» express the derivation, satisfaction and verification links introduced earlier. In a v1 diagram these arrows point back to the requirement: from the design for «satisfy», from the test case for «verify», and from the derived requirement to its source for «deriveReqt». In v2, a verification case names a subject and an objective identifying what it verifies. An executed case can produce a pass, fail, inconclusive or error verdict.',
       },
       {
         title: 'Compare meaning during migration',
@@ -149,8 +149,8 @@ export const stationArchitecture = [
     }],
     questions: [
       { prompt: 'What happens if acknowledgement M-2 arrives while the controller awaits M-1?', answer: 'The match guard fails, so M-1 remains pending and the model stays in Awaiting receipt. The out-of-scope acknowledgement can be logged for investigation.' },
-      { prompt: 'Which SysML behavior representation answers whether acquire precedes send?', answer: 'An activity describes ordering and data prerequisites, so use it to trace the dependency from acquire to send.' },
-      { prompt: 'Which SysML behavior representation shows how a controller responds to a restore event in its current state?', answer: 'A state machine selects behavior based on the current state and event.' },
+      { prompt: 'Which SysML behaviour representation answers whether acquire precedes send?', answer: 'An activity describes ordering and data prerequisites, so use it to trace the dependency from acquire to send.' },
+      { prompt: 'Which SysML behaviour representation shows how a controller responds to a restore event in its current state?', answer: 'A state machine selects behaviour based on the current state and event.' },
     ],
     takeaways: 'Test both the transitions that should fire and the guards that should prevent an effect.',
     sources: [sysml1('Clause 13, State Machines'), sysml2('§7.18, States')],

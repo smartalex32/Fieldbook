@@ -1,6 +1,6 @@
 import React from 'react';
-import { samplingBounds, samplePeriods, screenSampling } from '../labs/models.js';
-import { Arrow, Cell, Clock, Cross, Curve, Device, Dots, FigurePlot, Guide, Ladder, Lines, Link, Mark, Note, Page, Person, Route, Rule, samples, Span, Status, StreamStation, tone, c } from './parts.jsx';
+import { boundsOverlap, samplingBounds, samplePeriods, screenSampling } from '../labs/models.js';
+import { Arrow, Cell, Clock, Cross, Curve, Device, Diamond, Dots, FigurePlot, Guide, Ladder, Lines, Link, Mark, Note, Page, Person, Route, Rule, samples, Span, Status, StreamStation, tone, c } from './parts.jsx';
 
 function KindRoleUnit() {
   return <>
@@ -69,21 +69,20 @@ function JobIntoActions() {
 function SampleToReport() {
   return <>
     <path d="M24 14V88H176" fill="none" stroke={c.axis} strokeWidth="1.8" /><Guide d="M24 46H176" color={tone.limit} width={2.2} /><Mark x={184} y={51} anchor="start" color={tone.limit}>reporting level</Mark><Dots points={[[48, 72], [90, 62]]} color={tone.frame} r={5.5} /><Dots points={[[132, 32]]} color={tone.need} r={6.5} /><Note x={24} y={106} anchor="start">water level at three samples</Note>
-    <Cell x={24} y={122} w={104} h={32}>acquire</Cell><Arrow x1={130} y1={138} x2={154} y2={138} /><Cell x={158} y={122} w={104} h={32} color={tone.limit} strong>above it?</Cell><Arrow x1={264} y1={138} x2={300} y2={138} /><Note x={282} y={130}>no</Note><Cell x={304} y={122} w={84} h={32} color={tone.frame}>stop</Cell>
-    <Arrow x1={210} y1={156} x2={210} y2={180} color={tone.need} /><Mark x={220} y={174} anchor="start" color={tone.need}>yes</Mark><Cell x={158} y={184} w={104} h={32} strong>keep a copy</Cell><Arrow x1={210} y1={218} x2={210} y2={236} /><Cell x={158} y={240} w={104} h={32}>send</Cell><Arrow x1={210} y1={274} x2={210} y2={292} /><Cell x={158} y={296} w={104} h={32} color={tone.proof} strong>receipt?</Cell>
-    <Arrow x1={264} y1={312} x2={300} y2={312} color={tone.proof} /><Mark x={282} y={304} color={tone.proof}>yes</Mark><Cell x={304} y={296} w={84} h={32} color={tone.proof}>clear copy</Cell><Route points={[[156, 312], [92, 312], [92, 256], [154, 256]]} color={tone.limit} dash="6 4" /><Mark x={84} y={280} anchor="end" color={tone.limit}>no: wait,</Mark><Mark x={84} y={297} anchor="end" color={tone.limit}>try again</Mark>
+    <Cell x={16} y={142} w={92} h={32}>acquire</Cell><Arrow x1={110} y1={158} x2={150} y2={158} /><Mark x={128} y={134}>level, time</Mark><Diamond x={212} y={158} w={116} h={48} color={tone.limit} strong>above it?</Diamond><Arrow x1={272} y1={158} x2={302} y2={158} /><Note x={286} y={148}>no</Note><Cell x={306} y={142} w={84} h={32} color={tone.frame}>stop</Cell>
+    <Arrow x1={212} y1={184} x2={212} y2={204} color={tone.need} /><Mark x={222} y={200} anchor="start" color={tone.need}>yes</Mark><Cell x={160} y={208} w={104} h={32} strong>keep a copy</Cell><Arrow x1={212} y1={242} x2={212} y2={256} /><Cell x={160} y={260} w={104} h={32}>send</Cell><Arrow x1={212} y1={294} x2={212} y2={304} /><Diamond x={212} y={330} w={116} h={48} color={tone.proof} strong>receipt?</Diamond>
+    <Arrow x1={272} y1={330} x2={302} y2={330} color={tone.proof} /><Mark x={286} y={320} color={tone.proof}>yes</Mark><Cell x={306} y={314} w={84} h={32} color={tone.proof}>clear copy</Cell><Route points={[[152, 330], [92, 330], [92, 276], [156, 276]]} color={tone.limit} dash="6 4" /><Mark x={84} y={300} anchor="end" color={tone.limit}>no: wait,</Mark><Mark x={84} y={317} anchor="end" color={tone.limit}>try again</Mark>
   </>;
 }
 
 function WhoDoesWhat() {
-  const lanes = [['sensor', tone.need, [[0, 'acquire']]], ['controller', tone.work, [[1, 'qualify'], [2, 'retain'], [5, 'clear']]], ['modem', tone.change, [[3, 'send']]], ['service', tone.proof, [[4, 'store']]]];
-  const x = step => 90 + step * 50;
-  const at = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 3, 5: 1 };
+  const lanes = [['sensor', tone.need], ['controller', tone.work], ['modem', tone.change], ['service', tone.proof]];
+  const actions = [['acquire', 0, 94], ['qualify', 1, 134], ['retain', 1, 212], ['send', 2, 258], ['store', 3, 306], ['clear', 1, 356]];
   const y = lane => 14 + lane * 42;
   return <>
-    {lanes.map(([name, color, actions], lane) => <g key={name}><rect x="8" y={y(lane)} width="384" height="42" fill={color} fillOpacity=".06" stroke={c.line} /><Mark x={16} y={y(lane) + 26} anchor="start" color={color} halo="none">{name}</Mark></g>)}
-    {[1, 2, 3, 4, 5].map(step => { const [a, b] = [at[step - 1], at[step]]; const [x1, x2] = [x(step - 1) + 18, x(step) + 18]; return <path key={step} d={`M${x1 + 6} ${y(a) + 21}H${(x1 + x2) / 2}V${y(b) + 21}H${x2}`} fill="none" stroke={c.muted} strokeWidth="1.8" />; })}
-    {lanes.flatMap(([name, color, actions], lane) => actions.map(([step, action]) => <Cell key={action} x={x(step) - 8} y={y(lane) + 8} w={52} h={26} color={color} strong>{action}</Cell>))}
+    {lanes.map(([name, color], lane) => <g key={name}><rect x="8" y={y(lane)} width="384" height="42" fill={color} fillOpacity=".06" stroke={c.line} /><Mark x={16} y={y(lane) + 26} anchor="start" color={color} halo="none">{name}</Mark></g>)}
+    {actions.slice(1).map(([name, lane, x], index) => { const [, from, start] = actions[index]; const row = y(from) + 21; return <Route key={name} points={from === lane ? [[start + 26, row], [x - 28, row]] : [[start + 26, row], [x, row], [x, lane > from ? y(lane) + 6 : y(lane) + 36]]} color={c.muted} width={1.8} />; })}
+    {actions.map(([name, lane, x]) => <Cell key={name} x={x - 26} y={y(lane) + 8} w={52} h={26} color={lanes[lane][1]} strong>{name}</Cell>)}
     <Mark x={200} y={202}>time →</Mark>
   </>;
 }
@@ -96,10 +95,10 @@ function SameEventThreeStates() {
 
 function DeliveryStates() {
   return <>
-    <Cell x={12} y={60} w={96} h={48} color={tone.frame} strong>idle</Cell><Cell x={256} y={60} w={132} h={48} strong>awaiting receipt</Cell><Cell x={256} y={186} w={132} h={48} color={tone.limit} strong>offline</Cell>
-    <Arrow x1={110} y1={72} x2={252} y2={72} /><Mark x={181} y={62}>keep and send</Mark><Arrow x1={252} y1={96} x2={110} y2={96} color={tone.proof} /><Mark x={181} y={118} color={tone.proof}>receipt matches</Mark><Mark x={181} y={135} color={tone.proof}>clear the copy</Mark>
-    <Arrow x1={290} y1={110} x2={290} y2={182} color={tone.limit} /><Mark x={280} y={152} anchor="end" color={tone.limit}>link lost</Mark><Arrow x1={356} y1={184} x2={356} y2={112} /><Mark x={364} y={142} anchor="start">back:</Mark><Mark x={364} y={159} anchor="start">send</Mark>
-    <Route points={[[322, 58], [322, 30], [366, 30], [366, 56]]} color={tone.fault} dash="4 3" /><Mark x={314} y={28} anchor="end" color={tone.fault}>receipt for M-2: no change</Mark><Page x={134} y={186} w={110} h={42} color={tone.limit} title="M-1" lines={['still kept']} />
+    <Cell x={12} y={62} w={96} h={48} color={tone.frame} strong>idle</Cell><Cell x={256} y={62} w={132} h={48} strong>awaiting receipt</Cell><Cell x={256} y={212} w={132} h={48} color={tone.limit} strong>offline</Cell>
+    <Mark x={181} y={49}>crossing found</Mark><Mark x={181} y={66}>keep and send</Mark><Arrow x1={110} y1={76} x2={252} y2={76} /><Arrow x1={252} y1={98} x2={110} y2={98} color={tone.proof} /><Mark x={181} y={117} color={tone.proof}>receipt [same ID]</Mark><Mark x={181} y={134} color={tone.proof}>clear the copy</Mark>
+    <Arrow x1={278} y1={112} x2={278} y2={208} color={tone.limit} /><Mark x={268} y={167} anchor="end" color={tone.limit}>link lost</Mark><Mark x={268} y={184} anchor="end" color={tone.limit}>keep the copy</Mark><Arrow x1={376} y1={210} x2={376} y2={114} /><Mark x={327} y={157}>link back</Mark><Mark x={327} y={174}>send again</Mark>
+    <Route points={[[322, 60], [322, 26], [366, 26], [366, 58]]} color={tone.fault} dash="4 3" /><Mark x={314} y={24} anchor="end" color={tone.fault}>receipt for M-2: no change</Mark><Page x={134} y={212} w={110} h={42} color={tone.limit} title="M-1" lines={['still kept']} />
   </>;
 }
 
@@ -168,7 +167,7 @@ function PassBothLimits() {
 
 function LimitsThatDoNotMeet() {
   const x = seconds => 30 + seconds * 13;
-  const row = (y, joules) => { const { minPeriod, maxPeriod } = samplingBounds(joules, 20, 5); const meet = minPeriod <= maxPeriod; return <g key={joules}><Mark x={12} y={y - 14} anchor="start">{`${joules} J each cycle`}</Mark><rect x={x(0)} y={y} width={x(maxPeriod) - x(0)} height="15" fill={tone.need} fillOpacity=".28" stroke={tone.need} strokeWidth="1.6" /><rect x={x(minPeriod)} y={y + 19} width={x(27) - x(minPeriod)} height="15" fill={tone.limit} fillOpacity=".28" stroke={tone.limit} strokeWidth="1.6" />{meet ? <rect x={x(minPeriod)} y={y - 5} width={x(maxPeriod) - x(minPeriod)} height="44" fill={tone.proof} fillOpacity=".18" stroke={tone.proof} strokeWidth="2" /> : <Status x={x(16.1)} y={y + 17} r={9} is="no" />}<Mark x={388} y={y - 14} anchor="end" color={meet ? tone.proof : tone.fault}>{meet ? `${minPeriod.toFixed(1)} to ${maxPeriod} s works` : 'no period works'}</Mark></g>; };
+  const row = (y, joules) => { const bounds = samplingBounds(joules, 20, 5); const { minPeriod, maxPeriod } = bounds; const meet = boundsOverlap(bounds); return <g key={joules}><Mark x={12} y={y - 14} anchor="start">{`${joules} J each cycle`}</Mark><rect x={x(0)} y={y} width={x(maxPeriod) - x(0)} height="15" fill={tone.need} fillOpacity=".28" stroke={tone.need} strokeWidth="1.6" /><rect x={x(minPeriod)} y={y + 19} width={x(27) - x(minPeriod)} height="15" fill={tone.limit} fillOpacity=".28" stroke={tone.limit} strokeWidth="1.6" />{meet ? <rect x={x(minPeriod)} y={y - 5} width={x(maxPeriod) - x(minPeriod)} height="44" fill={tone.proof} fillOpacity=".18" stroke={tone.proof} strokeWidth="2" /> : <Status x={x(16.1)} y={y + 17} r={9} is="no" />}<Mark x={388} y={y - 14} anchor="end" color={meet ? tone.proof : tone.fault}>{meet ? `${minPeriod.toFixed(1)} to ${maxPeriod} s works` : 'no period works'}</Mark></g>; };
   return <>{row(36, 6)}{row(118, 3)}<path d={`M${x(0)} 168H${x(27)}`} stroke={c.axis} strokeWidth="1.8" />{[0, 5, 10, 15, 20, 25].map(at => <Note key={at} x={x(at)} y={187} mono>{at}</Note>)}<Mark x={12} y={210} anchor="start" color={tone.need}>top bar: fast enough</Mark><Mark x={388} y={210} anchor="end" color={tone.limit}>lower bar: low enough power</Mark></>;
 }
 
@@ -187,10 +186,10 @@ export default {
   'structure-and-interfaces': [236, InsideStation],
   'unit-mismatch': [192, UnitMismatch],
   'job-into-actions': [180, JobIntoActions],
-  'functions-and-activities': [338, SampleToReport],
+  'functions-and-activities': [356, SampleToReport],
   'who-does-what': [212, WhoDoesWhat],
   'same-event-three-states': [176, SameEventThreeStates],
-  'state-machines': [244, DeliveryStates],
+  'state-machines': [270, DeliveryStates],
   'record-kept': [182, RecordKept],
   'sequence-and-viewpoints': [250, ReceiptAfterStorage],
   'two-views': [206, TwoViews],

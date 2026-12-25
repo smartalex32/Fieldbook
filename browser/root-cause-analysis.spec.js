@@ -14,14 +14,14 @@ test('clock uncertainty and shared conditions change the supported conclusion', 
   await page.goto(path('bound-event-order'));
   const timeline = page.getByRole('region', { name: 'Compare two clock intervals' });
   const clock = timeline.getByRole('slider', { name: 'Bound per clock' });
-  await expect(metric(timeline, 'A to B')).toHaveText('Both orders and coincidence are possible');
+  await expect(metric(timeline, 'Ingress and worker')).toHaveText('Either could be first, or both together');
   await clock.press('ArrowLeft');
   await clock.press('ArrowLeft');
-  await expect(metric(timeline, 'A to B')).toHaveText('First precedes or coincides with second');
+  await expect(metric(timeline, 'Ingress and worker')).toHaveText('Ingress was first, or both together');
   await clock.press('Home');
-  await expect(metric(timeline, 'A to B')).toHaveText('First strictly precedes second');
+  await expect(metric(timeline, 'Ingress and worker')).toHaveText('Ingress was first');
   await timeline.locator('summary').press('Enter');
-  await expect(timeline.getByRole('row', { name: /A · Ingress/ })).toContainText('12–12 s');
+  await expect(timeline.getByRole('row', { name: /^Ingress/ })).toContainText('12–12 s');
   await timeline.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(clock).toHaveValue('4');
 
@@ -71,6 +71,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await expect(effect.getByText('Observation window has too few eligible runs')).toBeVisible();
     await window.selectOption('changed');
     await expect(effect.getByText('Workload does not match the baseline')).toBeVisible();
+    await expect(effect.getByText(/they could not have failed this way/)).toBeVisible();
     await window.selectOption('repeated');
     await expect(effect.getByText('Observed failure rate exceeds the ceiling')).toBeVisible();
     await effect.locator('summary').press('Enter');
@@ -123,4 +124,15 @@ test('a healthy probe hides a queue that grows until workers are allowed', async
   await lab.getByRole('radio', { name: 'One', exact: true }).click();
   await lab.getByRole('slider', { name: 'Arrivals per minute' }).fill('2');
   await expect(lab.getByText(/the queue stays the same length/)).toBeVisible();
+});
+
+test('the shared dependency tree in the lesson on minimal sets marks both smallest sets', async ({ page }) => {
+  await page.goto(path('find-minimal-sets'));
+  const tree = page.getByRole('region', { name: 'Test fault-tree combinations' });
+  await tree.getByRole('combobox', { name: 'Fault model' }).selectOption('shared');
+  await tree.getByRole('checkbox', { name: /Primary local fault/ }).check();
+  await expect(metric(tree, 'Top event')).toHaveText('Inactive');
+  await tree.getByRole('checkbox', { name: /Standby local fault/ }).check();
+  await expect(metric(tree, 'Top event')).toHaveText('Active');
+  await expect(tree.getByText('A with B reach the top. Nothing here is spare.')).toBeVisible();
 });

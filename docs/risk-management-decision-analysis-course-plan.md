@@ -169,6 +169,10 @@ Chromium and WebKit exercised 320 px and 1,280 px in both themes at 200% root te
 
 Replaced four box diagrams with 46 drawings, rebuilt the three labs on the shared lab kit and added the risk matrix and fault tree labs. Every lesson now opens with an everyday example. Split dense paragraphs and defined escalation at first use. Questions and answers are unchanged.
 
+## Independent review fixes, 2026-12-25
+
+The mitigation lab draws the current pumps whenever they are within the limit and names them when they score highest, as they do at a 1% shared interruption and 20% risk weight. The risk sentence now shows its four parts, and the sampling and fault-tree drawings match their captions. Questions and answers are unchanged.
+
 ## Review revision validation
 
 ### Maintainability review

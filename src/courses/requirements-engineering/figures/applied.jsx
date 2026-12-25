@@ -158,14 +158,14 @@ function ChangeRipples() {
   return <>
     <Mark x={12} y={22} anchor="start" color={tone.change}>C-07: 120 s becomes 90 s</Mark><Arrow x1={64} y1={32} x2={64} y2={86} color={tone.change} width={3} />
     <Arrow x1={102} y1={96} x2={160} y2={62} color={tone.limit} /><Arrow x1={102} y1={102} x2={160} y2={102} color={tone.limit} /><Arrow x1={102} y1={108} x2={160} y2={142} color={tone.limit} /><Arrow x1={238} y1={143} x2={286} y2={143} color={tone.limit} />
-    {node('SW-01', 64, 102, 'start')}{node('D-01', 200, 58, how('D-01'))}{node('T-01', 200, 102, how('T-01'))}{node('IF-01', 200, 144, how('IF-01'))}{node('T-04', 326, 144, how('T-04'))}{node('T-02', 326, 58, how('T-02'))}{node('V-01', 326, 102, how('V-01'))}
+    {node('SW-01', 64, 102, 'start')}{node('D-01', 200, 58, how('D-01'))}{node('T-01', 200, 102, how('T-01'))}{node('IF-01', 200, 144, how('IF-01'))}{node('T-04', 326, 144, how('T-04'))}{node('T-03', 326, 18, how('T-03'))}{node('T-02', 326, 58, how('T-02'))}{node('V-01', 326, 102, how('V-01'))}
     <Rule y={172} /><Cell x={12} y={184} w={22} h={18} color={tone.limit} strong /><Mark x={42} y={198} anchor="start">reached by links: review</Mark><Cell x={220} y={184} w={22} h={18} color={tone.frame} dash="4 3" /><Mark x={250} y={198} anchor="start">no link: ask a person</Mark>
   </>;
 }
 
 function OldEvidence() {
   return <>
-    <Mark x={98} y={20} weight={700}>SW-01, revision 2</Mark><Mark x={302} y={20} weight={700} color={tone.change}>SW-01, revision 3</Mark><Page x={34} y={32} w={128} h={46} lines={['Stale after', '120 s']} gap={18} /><Arrow x1={168} y1={56} x2={232} y2={56} color={tone.change} width={2.8} /><Page x={238} y={32} w={128} h={46} color={tone.change} strong lines={['Stale after', '90 s']} gap={18} />
+    <Mark x={98} y={20} weight={700}>SW-01, revision 3</Mark><Mark x={302} y={20} weight={700} color={tone.change}>SW-01, revision 4</Mark><Page x={34} y={32} w={128} h={46} lines={['Stale after', '120 s']} gap={18} /><Arrow x1={168} y1={56} x2={232} y2={56} color={tone.change} width={2.8} /><Page x={238} y={32} w={128} h={46} color={tone.change} strong lines={['Stale after', '90 s']} gap={18} />
     <Link x1={98} y1={82} x2={98} y2={112} /><Link x1={302} y1={82} x2={302} y2={112} dash="4 3" color={tone.limit} /><Page x={34} y={116} w={128} h={48} color={tone.proof} title="T-01 passed" lines={['119, 120, 121']} mono /><Page x={238} y={116} w={128} h={48} color={tone.limit} dash="5 4" title="T-01 to run" lines={['89, 90, 91']} mono />
     <Link x1={166} y1={150} x2={234} y2={74} broken /><Note x={200} y={190}>The old pass stays true for the old rule only.</Note>
   </>;

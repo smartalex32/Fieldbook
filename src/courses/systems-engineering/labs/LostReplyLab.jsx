@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
 import { Ladder, ladderHeight } from '../../../components/lab/SystemFigure.jsx';
 import { ControlGroup, Drawing, Page, plural, PlotStage, ProjectLab, Segmented, Steps, tone } from './parts.jsx';
-import { returnExchange } from './models.js';
+import { exchangeOutcome, returnExchange } from './models.js';
 
 const describe = ({ from, id, lost, known }, index) => from === 'kiosk'
   ? { from: 0, to: 1, tone: tone.need, lost, label: `post ${id}${index ? ', second try' : ''}` }
   : { from: 1, to: 0, tone: tone.proof, lost, label: known ? 'already posted' : 'posted' };
+
+const outcomes = {
+  first: 'The first try worked, so no repeat was needed.',
+  safe: 'One book, one posted return. The repeat was safe.',
+  luck: 'One posted return, but only by luck. The kiosk could not know that the request was lost. Had the reply been lost, the new identifier would have posted the book twice.',
+  twice: 'One book now has two posted returns. The second identifier hid the repeat from the catalogue.',
+};
 
 export default function LostReplyLab() {
   const [loss, setLoss] = useState('reply');
@@ -17,8 +24,7 @@ export default function LostReplyLab() {
   const done = step === steps.length;
   const count = now.posted.length;
   const result = !done ? now.waiting && now.lost ? 'The kiosk hears nothing. It cannot tell a lost request from a lost reply, so the return stays waiting.' : 'The kiosk is still waiting for an answer.'
-    : count > 1 ? 'One book now has two posted returns. The second identifier hid the repeat from the catalogue.'
-      : loss === 'none' ? 'The first try worked, so no repeat was needed.' : 'One book, one posted return. The repeat was safe.';
+    : outcomes[exchangeOutcome({ loss, keepId: keepId === 'same' })];
   return <ProjectLab result={result} items={[['Kiosk record', now.waiting ? 'Waiting' : 'Posted'], ['Posted returns for this book', String(count)], ['Identifiers the catalogue saved', now.posted.join(', ') || 'none']]}
     caption="Time runs down the picture. Faint arrows are still to come. The kiosk and the catalogue each see only the messages that reach them.">
     <PlotStage formula="One book, B6" status={count > 1 ? 'posted twice' : undefined} tone="danger">

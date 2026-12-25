@@ -20,7 +20,7 @@ export default function BinHeadroomLab() {
     <StagePair>
       <PlotStage formula="Bin when staff arrive" status={late ? 'slot shut' : undefined} tone="danger">
         <Drawing height={230} maxWidth={320} label={`The bin holds ${Math.round(atArrival)} of ${binCapacity} books when staff arrive. The alert is at ${alertAt}.`}>{width => { const x = width / 2 - 62; const y = books => 210 - 2 - books * 176 / binCapacity; return <>
-          <Bin x={x} base={210} w={104} h={180} level={atArrival / binCapacity} color={late ? tone.fault : tone.work} /><Guide d={`M${x - 14} ${y(alertAt)}H${x + 118}`} color={tone.limit} width={2.4} /><Mark x={x - 18} y={y(alertAt) + 5} anchor="end" color={tone.limit}>alert</Mark><Mark x={x + 52} y={y(atArrival) + 22} halo="none">{Math.round(atArrival)}</Mark>
+          <Bin x={x} base={210} w={104} h={180} level={atArrival / binCapacity} color={late ? tone.fault : tone.work} /><Guide d={`M${x - 14} ${y(alertAt)}H${x + 118}`} color={tone.limit} width={2.4} /><Mark x={x - 18} y={y(alertAt) + 5} anchor="end" color={tone.limit}>alert</Mark><Mark x={x + 52} y={192} halo="none">{Math.round(atArrival)}</Mark>
           {late && <path d={`M${x - 8} 26H${x + 112}`} stroke={tone.fault} strokeWidth="6" />}<Person x={x + 142} y={194} color={tone.proof} /></>; }}</Drawing>
       </PlotStage>
       <PlotStage formula="Books in the bin over time">

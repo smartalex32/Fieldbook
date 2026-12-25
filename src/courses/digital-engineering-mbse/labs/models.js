@@ -64,6 +64,9 @@ export function samplingBounds(cycleJoules, deadlineSeconds, downstreamSeconds) 
   return { minPeriod: cycleJoules / (budgetWatts - idleWatts), maxPeriod: deadlineSeconds - downstreamSeconds };
 }
 
+/** Whether any period satisfies both bounds. A shared end counts, whatever the rounding of the division. */
+export const boundsOverlap = ({ minPeriod, maxPeriod }) => minPeriod <= maxPeriod + 1e-9;
+
 // Synthetic course fixtures, never observations from a field station.
 export const configurations = {
   A: { label: 'Baseline A', periodSeconds: 30, cycleJoules: 6, deadlineSeconds: 35, build: 'FW-17.0', revision: 'CFG-A.1' },

@@ -8,7 +8,7 @@ function Route({ width, rows, entry, samples }) {
   const [source, parser, shelf, report] = [width * 0.09, width * 0.28, width * 0.58, width * 0.9];
   const w = Math.min(120, width * 0.32);
   const lanes = [78, 178];
-  if (!entry.parser) return <><Note x={source} y={18}>samples</Note><Note x={width * 0.55} y={18}>source record C14</Note>{samples.map(({ station: name, value }, index) => <g key={name}><Bottle x={source + 6} y={lanes[index] - 34} name={name} value={value} /><Arrow x1={source + 34} y1={lanes[index]} x2={width * 0.36} y2={lanes[index]} /><Mark x={width * 0.4} y={lanes[index] + 5} anchor="start">{`${name} was accepted: ${value}`}</Mark><Status x={width - 20} y={lanes[index]} is="yes" /></g>)}</>;
+  if (!entry.parser) return <><Note x={source} y={18}>sample</Note><Note x={width * 0.55} y={18}>source record C14</Note>{samples.map(({ station: name, value }, index) => <g key={name}><Bottle x={source + 6} y={lanes[index] - 34} name={name} value={value} /><Arrow x1={source + 34} y1={lanes[index]} x2={width * 0.36} y2={lanes[index]} /><Mark x={width * 0.4} y={lanes[index] + 5} anchor="start">{`${name} was accepted: ${value}`}</Mark><Status x={width - 20} y={lanes[index]} is="yes" /></g>)}</>;
   const keys = [...new Set(rows.map(row => row.key))];
   return <><Note x={source} y={18}>sample</Note><Note x={parser} y={18}>{entry.parser}</Note><Note x={shelf} y={18}>{`shelf, ${entry.key}`}</Note><Note x={report} y={18}>report</Note>
     {rows.map(({ station: name, input, output, hit }, index) => { const y = lanes[index]; const wrong = output !== input; const slot = keys.length === 1 ? 128 : y; const shift = keys.length === 1 ? (index ? 12 : -12) : 0; return <g key={name}>
@@ -44,7 +44,7 @@ export default function ReplayLab() {
       <div><dt>Finding</dt><dd>{finding}</dd></div>
     </dl>
     <ControlGroup title="Choose a run">
-      <Slider name="Replay stage" min={1} max={replaySteps.length} value={step} onChange={setStep} format={value => value + ' · ' + replaySteps[value - 1].title} />
+      <Slider name="Replay stage" min={1} max={replaySteps.length} value={step} onChange={setStep} format={value => `${value} · ${replaySteps[value - 1].id}, ${replaySteps[value - 1].title}`} />
       <Select name="Station sequence" value={order} options={[['a', 'A then B'], ['b', 'B then A']]} onChange={setOrder} />
     </ControlGroup>
   </ProjectLab>

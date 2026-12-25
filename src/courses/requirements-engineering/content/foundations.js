@@ -103,7 +103,7 @@ export const authoringLessons = [
     prerequisites: ['req-iso29148-gtwr-quality', 'req-conops-operational-scenarios'],
     lab: 'lab-req-01',
     labOptions: { initialCase: 'state' },
-    labPrompt: 'The draft opens with When, so the picture shows a single moment. Rewrite it with While and watch the promise stretch from one reading to the next. Then switch to the timing case, where a limit matters instead.',
+    labPrompt: 'The draft opens with When, so the picture shows a single moment. Rewrite it with While and watch the promise stretch from the moment the reading turns stale until a new reading arrives. Then switch to the timing case, where a limit matters instead.',
     labModelNote: 'A visible keyword helps reviewers find the condition. The exercise cannot establish that the condition is modeled correctly.',
     concepts: [
       concept('Match the language to what activates the obligation', 'Easy Approach to Requirements Syntax (EARS) provides sentence patterns for writing requirements. Pick a pattern based on when a rule applies.\n\nThe ubiquitous form applies throughout the specified scope without a trigger clause. For example, the workspace shall display a station identifier beside every observation in the review view. Use When for a triggering event and While for a condition that remains active.'),

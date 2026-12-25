@@ -10,9 +10,9 @@ export default function ReleaseLab() {
   const [released, setReleased] = useState(44);
   const { reviewed, checked, ready } = releaseCheck({ review, check, released });
   const result = ready ? `The decision and the check both belong to r${released}. This package may go out.`
-    : reviewed ? `The reviewer saw r${released}, but the check ran on r${check}. Run it again on r${released}.`
+    : reviewed ? `A pass on r${check} says nothing about r${released}. Run the check again on r${released}.`
       : checked ? `The check ran on r${released}, but the reviewer saw r${review}. Ask for a decision on r${released}.`
-        : `Nobody has reviewed or checked r${released}. A tick on another revision does not carry over.`;
+        : `Nobody has reviewed or checked r${released}. A record for another revision does not carry over.`;
   return <ProjectLab result={result}
     items={[['Decision fits the package', reviewed ? 'Yes' : 'No'], ['Check fits the package', checked ? 'Yes' : 'No'], ['May be released', ready ? 'Yes' : 'No']]}
     caption="r42, r43 and r44 are three saved versions in order. Under Tarn’s rule both records must name the version in the package. Even a small later edit makes a new version. The records are invented.">

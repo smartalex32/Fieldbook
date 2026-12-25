@@ -15,8 +15,8 @@ export const diagrams = {
   'sharp-but-wrong': ['Fine marks do not make a clock right', 'The first clock shows thousandths of a second and is four seconds fast. The second shows whole seconds only and is right.'],
 
   'preserve-evidence': ['One record and its history', 'The record alone says that a value was found. The four notes around it let somebody else judge the record and find it again. The details are invented.'],
-  'logged-before-done': ['An entry can come before the event', 'The program logged “done” when it was ready to write. The write then failed, and nothing was logged about that. Look for a record from the receiving end.'],
-  'silence-needs-cover': ['When silence counts as evidence', 'Each bar is a log entry. In the first row the log was running, so a quiet stretch means something. In the second row it was off, and anything may have happened.'],
+  'logged-before-done': ['An entry can come before the event', 'The program logged “ready to write”, and that was true. The write then failed, and nothing was logged about that. Look for a record from the receiving end.'],
+  'silence-needs-cover': ['When silence counts as evidence', 'Each bar is a log entry. A quiet stretch means something only if the log was running, it covers this kind of event and its entries were kept. In the second row the log was off, and anything may have happened.'],
 
   'bound-event-order': ['One reading and its margin', 'The dot is what the clock said. The wide bar holds every time at which the event may really have happened. Its half width is the largest error of the clock.'],
   'overlap-touch-apart': ['The same two records with three margins', 'The readings stay at 12 s and 16 s. With a margin of 4 s the bars overlap. With 2 s they only touch at 14 s. With 1 s there is a gap, and the order is settled.'],
@@ -29,7 +29,7 @@ export const diagrams = {
   'make-room-for-alternatives': ['Three routes to the same wrong number', 'Each row is a different story, and the cross marks where it goes wrong. All three end in 23. Looking earlier in the process tells them apart.'],
   'who-sees-what': ['Nobody sees the whole route', 'Each bracket shows the part one person knows well. A fault between two brackets may be a surprise to everyone.'],
 
-  'use-five-whys': ['Four answers with their evidence', 'A tick means that a record supports the answer. The question mark means that nobody has checked yet. The chain is only as good as its weakest arrow.'],
+  'use-five-whys': ['One problem and three answers', 'A tick means that a record supports the line, and the record is named on the right. The last answer is a change that the team can undo. The chain is only as good as its weakest arrow.'],
   'why-branches': ['One question with two answers', 'The wrong row was made, and then nobody noticed it. Each branch leads to a different repair.'],
   'forgot-to-condition': ['From a person to a condition', 'The preview told the reviewer that two rows had arrived, and that was true. It gave no sign that one of them was wrong. That can be changed.'],
 
@@ -46,11 +46,11 @@ export const diagrams = {
 
   'build-a-fault-tree': ['The Cedar report as a fault tree', 'Read it upwards. Q and R meet in an AND gate, marked &, so both are needed. C joins at the OR gate, marked ≥1, and is enough by itself.'],
   'before-nine': ['The same fault before and after the deadline matters', 'In the first row the report had already gone out when the queue stopped. In the second it had not. Only the second belongs in this tree.'],
-  'gate-ignores-order': ['Two orders, one answer', 'An AND gate asks whether both conditions are true, not which came first. When the order matters, use a timeline.'],
+  'gate-ignores-order': ['Two orders, one answer', 'In both halves Q and R are true in the end, so the gate gives the same answer. An AND gate asks whether both conditions are true, not which came first. When the order matters, use a timeline.'],
 
-  'find-minimal-sets': ['Which combinations are just enough', 'A filled circle is a condition that is true. The second and third rows are minimal, because nothing in them can be left out. The last row works only because of C.'],
+  'find-minimal-sets': ['Which combinations are just enough', 'A filled circle is a condition that is true. A tick means that the set is enough for the failure. The second and third rows are also minimal, because nothing in them can be left out. The last row works only because of C.'],
   'one-service-two-branches': ['One outage reaches both workers', 'A stops only the primary and B stops only the standby. C is one store that both need. Count it once, although two arrows leave it.'],
-  'one-step-or-two': ['How many barriers does each set get past?', 'A and B have to defeat the primary and the standby one after the other. C goes past both in a single step, which is why it deserves attention first.'],
+  'one-step-or-two': ['How many barriers does each set get past?', 'A and B are both needed, in any order, to defeat the primary and the standby. C defeats both at once, which is why it deserves attention first.'],
 
   'identify-failed-barriers': ['How the fault reached a reader', 'The release started it and the short label let it go on. The gate was there, but with a hole in it. It could not see a wrong value.'],
   'what-each-check-sees': ['Two checks look at the same report', 'Counting rows finds nothing wrong, because there are two. Comparing the value with the sample finds the fault at once.'],
@@ -82,12 +82,12 @@ export const diagrams = {
   'healthy-and-idle': ['Alive is not the same as working', 'The health check gets an answer every time. Meanwhile the number of waiting jobs climbs and no job is finished.'],
   'cap-two-cap-zero': ['The stop comes and goes with the setting', 'The same 40 jobs were replayed three times, and only the limit on workers was changed. The jobs finish with a limit of two and stop with a limit of zero.'],
 
-  'the-fix-is-a-new-hypothesis': ['A quiet period is not a repair', 'After the restart the reports are right for a while. The fault returns with the next day on which two stations report. The restart did not touch its cause.'],
+  'the-fix-is-a-new-hypothesis': ['A quiet period is not a repair', 'After the restart only one station reported for two days, so nothing could be mixed up. The fault returned once two stations reported again. The restart did not touch its cause. The marks show a few chosen reports.'],
   'prevent-catch-limit': ['Three moments to act', 'The arrow is a fault on its way to doing harm. One action keeps it from starting, one notices it and one makes the damage smaller.'],
 
   'choose-a-corrective-action': ['Where each action works', 'The new label works at the shelf and the comparison works at the report. Going back to version 3 repairs neither place, but it keeps the harm small in the meantime.'],
   'every-fix-has-a-price': ['Three designs and their costs', 'The bars are rough guesses to show the trade. Both of the last two designs give the right report. They differ in what they cost.'],
-  'installed-is-not-effective': ['In place on Monday, proven weeks later', 'Installing and testing show that the change was made. Only the runs that follow can show that the fault stays away. The dates are invented.'],
+  'installed-is-not-effective': ['In place on Monday, judged weeks later', 'Installing and testing show that the change was made. The runs that follow show whether the rule is met. At about 30 reports a day, 1,200 runs take about six weeks. The dates are invented.'],
 
   'test-action-effectiveness': ['Failures before and after the change', 'Both bars come from 1,200 runs of the same kind of work, so their heights can be compared. The rate falls from 2% to 0.5%, which is below the limit.'],
   'enough-runs-low-enough-rate': ['Four follow-ups and one rule', 'A follow-up may close the case only inside the shaded area. F3 lies inside, but it did a different kind of work, so it fails the rule for another reason.'],
@@ -95,5 +95,5 @@ export const diagrams = {
 
   'story-with-gaps': ['A timeline that shows its gap', 'The dots are events with a record. The shaded stretch is a restart from which no copy of the shelf was kept. A reader needs to know that. The times are invented.'],
   'write-the-investigation-record': ['One finding taken apart', 'The dashed underlines divide the finding into three parts. Each part can be checked, and the note says what the test covered.'],
-  'what-reopens-it': ['Closed, but not for ever', 'The case is closed because one follow-up, F1, met the rule. Any of the four events around it is a reason to look again.'],
+  'what-reopens-it': ['Closed, but not for ever', 'The case is closed because one follow-up, F1, met the rule. Any of the four events around it is a reason to look again. A mix-up is a row filled from another station’s slot. A wrong row with another cause counts towards the 1% limit.'],
 };

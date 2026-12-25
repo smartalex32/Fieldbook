@@ -65,7 +65,7 @@ export const tailoringLessons = [
     id: 'trace-a-release-baseline',
     conceptFigures: { 'Identify the things that need control': 'one-byte-different', 'Keep the approved state retrievable': 'keep-it-long-enough' },
     lab: 'release-match',
-    labPrompt: 'The review and the check both name r43, but the package holds r44, one edit later. Find two ways to make the release acceptable. Then set the check back to r42 and read why its tick does not count.',
+    labPrompt: 'The review and the check both name r43, but the package holds r44, one edit later. Find two ways to make the release acceptable. Leave the review and the package on the same version, then set the check to r42 and read why that pass does not count.',
     labModelNote: 'The lab compares version names only. A real release also needs the right reviewer, the right times and the package digest.',
     title: 'Trace a release baseline',
     summary: 'Connect the approved candidate to the exact inputs, automated check, and package that shipped.',

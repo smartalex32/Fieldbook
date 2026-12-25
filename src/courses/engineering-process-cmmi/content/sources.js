@@ -12,6 +12,7 @@ export const sources = {
   appraisals: { label: 'CMMI Institute · Types of CMMI Appraisals', url: 'https://cmmiinstitute.com/learning/appraisals/types' },
   method: { label: 'CMMI Institute · The CMMI Appraisal Method', url: 'https://cmmiinstitute.com/learning/appraisals/method' },
   chart: { label: 'NIST/SEMATECH e-Handbook of Statistical Methods, §6.3.2, Control charts for individual measurements', url: 'https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm' },
+  runs: { label: 'NIST/SEMATECH e-Handbook of Statistical Methods, §6.3.2, What are Variables Control Charts? (eight points in a row)', url: 'https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm' },
   approvals: { label: 'GitLab Docs · Merge request approvals', url: 'https://docs.gitlab.com/user/project/merge_requests/approvals/' },
   branches: { label: 'GitLab Docs · Protected branches', url: 'https://docs.gitlab.com/user/project/repository/branches/protected/' },
   artifacts: { label: 'GitLab Docs · Job artifacts and expiry', url: 'https://docs.gitlab.com/ci/jobs/job_artifacts/' },

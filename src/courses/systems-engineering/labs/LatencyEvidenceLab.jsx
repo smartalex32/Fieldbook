@@ -22,7 +22,7 @@ export default function LatencyEvidenceLab() {
         const x = tenths => 22 + tenths * (width - 44) / 56;
         return <>
           <rect x={x(0)} y="34" width={x(latencyLimitTenths) - x(0)} height="96" fill={tone.proof} fillOpacity=".09" /><Mark x={x(15)} y={24} color={tone.proof}>in time</Mark><Mark x={x(43)} y={24} color={tone.fault}>late</Mark>
-          <Guide d={`M${x(latencyLimitTenths)} 14V130`} color={tone.change} width={2.6} />
+          <Guide d={`M${x(latencyLimitTenths)} 62V130`} color={tone.change} width={2.6} />
           {upper > lower && <rect x={x(lower)} y="70" width={x(upper) - x(lower)} height="26" fill={color} fillOpacity=".3" stroke={color} strokeWidth="2" />}
           <path d={`M${x(elapsed)} 62V104`} stroke={color} strokeWidth="3.4" /><Mark x={Math.min(width - 48, Math.max(48, x(elapsed)))} y={54}>{'reading ' + seconds(elapsed)}</Mark>
           <path d={`M${x(0)} 130H${x(56)}`} stroke={c.axis} strokeWidth="1.8" />{[0, 10, 20, 30, 40, 50].map(tick => <g key={tick}><path d={`M${x(tick)} 126V134`} stroke={c.axis} strokeWidth="1.8" /><Note x={x(tick)} y={150} mono>{tick / 10}</Note></g>)}<Note x={width / 2} y={169}>seconds since the deposit was detected</Note>

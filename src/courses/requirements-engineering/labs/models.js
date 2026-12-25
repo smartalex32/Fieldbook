@@ -15,6 +15,18 @@ export const rewriteCases = {
   },
 };
 
+const numberWords = { half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, sixty: 60, ninety: 90 };
+const statedTime = new RegExp(String.raw`\b(?:within|in|at most|no more than|no later than|not exceed|less than|under|up to)\s+(\d+(?:\.\d+)?|${Object.keys(numberWords).join('|')})[\s-]*(?:an?\s+)?(milliseconds?|ms|minutes?|mins?|seconds?|secs?|s)\b`, 'i');
+
+/** Limit in seconds stated after a word such as "within". A time used in another way, such as a 30 second replay, is not a limit. */
+export function statedLimit(text) {
+  const found = statedTime.exec(text);
+  if (!found) return null;
+  const [, amount, unit] = found;
+  const size = /^(ms|milli)/i.test(unit) ? 0.001 : /^min/i.test(unit) ? 60 : 1;
+  return (numberWords[amount.toLowerCase()] ?? Number(amount)) * size;
+}
+
 export function reviewDraft(text, caseId) {
   if (!text.trim()) return ['Write a candidate obligation to review.'];
 
@@ -31,7 +43,7 @@ export function reviewDraft(text, caseId) {
   if (/\bshall\b[^.]*\band\b/i.test(text)) {
     prompts.push('Check whether the conjunction joins obligations that need separate checks.');
   }
-  if (caseId === 'timing' && !/\b\d+(?:\.\d+)?\s*(?:milliseconds?|seconds?|ms|s)\b/i.test(text)) {
+  if (caseId === 'timing' && statedLimit(text) === null) {
     prompts.push(rewriteCases.timing.measure);
   }
   if (caseId === 'state' && !/^\s*while\b/i.test(text)) {
@@ -41,7 +53,6 @@ export function reviewDraft(text, caseId) {
 }
 
 const vagueWord = /\b(quick(?:ly)?|fast|nicely|clear|old|adequate(?:ly)?|appropriate(?:ly)?)\b/i;
-const timeBound = /\b(\d+(?:\.\d+)?)\s*(milliseconds?|seconds?|ms|s)\b/i;
 
 /** Draft split into words, each marked when it is on the short list of vague words. */
 export function markWords(text) {
@@ -50,10 +61,9 @@ export function markWords(text) {
 
 /** What a reader can find in the sentence: a stated limit in seconds, and the word that opens it. */
 export function readSentence(text) {
-  const bound = timeBound.exec(text);
   const opening = /^\s*(when|while)\b/i.exec(text);
   return {
-    limitSeconds: bound ? Number(bound[1]) / (/^m/i.test(bound[2]) ? 1000 : 1) : null,
+    limitSeconds: statedLimit(text),
     opening: opening ? opening[1].toLowerCase() : null,
   };
 }

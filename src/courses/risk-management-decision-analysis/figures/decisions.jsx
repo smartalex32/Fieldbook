@@ -82,7 +82,7 @@ function TreeInOrder() {
   return <>
     {line('M30 120L112 36M30 120L112 72', c.axis)}{line('M30 120L112 180', tone.change, 4)}<Choice x={24} y={120} r={11} strong />
     <Mark x={120} y={41} anchor="start">standard now</Mark><Mark x={390} y={41} anchor="end" mono>{standardNow.toFixed(1)}</Mark><Mark x={120} y={77} anchor="start">reinforced now</Mark><Mark x={390} y={77} anchor="end" mono>{reinforcedNow.toFixed(1)}</Mark>
-    <Mark x={76} y={204}>inspect</Mark><Mark x={390} y={184} anchor="end" mono color={tone.change}>{inspectFirst.toFixed(1)}</Mark><Rule y={94} x1={114} />
+    <Mark x={70} y={210} color={tone.change}>{`inspect ${inspectFirst.toFixed(1)}`}</Mark><Rule y={94} x1={114} />
     {line('M122 180L206 138M122 180L206 226')}<Chance x={122} y={180} r={11} /><Mark x={146} y={142} anchor="middle">70%</Mark><Mark x={146} y={226}>30%</Mark>
     {line('M214 138L292 122', tone.change, 3.4)}{line('M214 138L292 152M214 226L292 210', c.axis)}{line('M214 226L292 240', tone.change, 3.4)}<Choice x={212} y={138} /><Choice x={212} y={226} /><Mark x={212} y={120}>ordinary</Mark><Mark x={212} y={254}>high load</Mark>
     {end(122, 'standard', '18', true)}{end(152, 'reinforced', '31', false)}{end(210, 'standard', '68', false)}{end(240, 'reinforced', '36', true)}

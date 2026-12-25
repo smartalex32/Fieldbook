@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { c, ControlGroup, Drawing, Guide, Label, Mark, Note, plural, PlotStage, ProjectLab, Segmented, show, Span, tone } from './parts.jsx';
+import { c, ControlGroup, Drawing, Guide, Label, Mark, Note, plural, PlotStage, ProjectLab, Segmented, Span, tone } from './parts.jsx';
 import { markWords, readSentence, reviewDraft, rewriteCases } from './models.js';
 
 /** Words placed on lines of at most `limit` characters. A longer word is cut to one line. */
@@ -20,12 +20,12 @@ function Meaning({ y, width, caseId, limitSeconds, opening }) {
   const at = share => left + (right - left) * share;
   const axis = <path d={`M${left} ${y + 34}H${right}`} stroke={c.axis} strokeWidth="1.8" />;
   if (caseId === 'timing') return <>{axis}<circle cx={at(0.08)} cy={y + 34} r="5" fill={tone.work} /><Note x={at(0.08)} y={y + 56} anchor="start">start</Note>
-    {limitSeconds === null ? <><Guide d={`M${at(0.08)} ${y + 20}H${right}`} color={tone.fault} width={2.4} /><Mark x={at(0.5)} y={y + 9} color={tone.fault}>no limit: any delay passes</Mark></>
-      : <><Span x1={at(0.08)} y1={y + 20} x2={at(0.7)} y2={y + 20} color={tone.proof} /><Guide d={`M${at(0.7)} ${y + 12}V${y + 44}`} color={tone.limit} width={2.4} /><Mark x={at(0.39)} y={y + 9} color={tone.proof}>{limitSeconds < 1 ? `${show(limitSeconds * 1000, 0)} ms` : `${show(limitSeconds, limitSeconds % 1 ? 1 : 0)} s`}</Mark><Note x={at(0.85)} y={y + 24}>late</Note></>}</>;
+    {limitSeconds === null ? <><Guide d={`M${at(0.08)} ${y + 20}H${right}`} color={tone.fault} width={2.4} /><Mark x={at(0.5)} y={y + 9} color={tone.fault}>no limit found</Mark></>
+      : <><Span x1={at(0.08)} y1={y + 20} x2={at(0.7)} y2={y + 20} color={tone.proof} /><Guide d={`M${at(0.7)} ${y + 12}V${y + 44}`} color={tone.limit} width={2.4} /><Mark x={at(0.39)} y={y + 9} color={tone.proof}>{limitSeconds < 1 ? `${Number((limitSeconds * 1000).toFixed(3))} ms` : `${Number(limitSeconds.toFixed(3))} s`}</Mark><Note x={at(0.85)} y={y + 24}>late</Note></>}</>;
   return <>{axis}{opening === 'while'
     ? <><rect x={at(0.25)} y={y + 14} width={at(0.8) - at(0.25)} height="20" fill={tone.proof} fillOpacity=".28" stroke={tone.proof} strokeWidth="1.8" /><Mark x={at(0.525)} y={y + 6} color={tone.proof}>holds the whole time</Mark></>
     : opening === 'when' ? <><path d={`M${at(0.25)} ${y + 6}V${y + 34}`} stroke={tone.limit} strokeWidth="3.4" /><Mark x={at(0.25) + 10} y={y + 14} anchor="start" color={tone.limit}>one moment, then nothing</Mark></>
-      : <Mark x={at(0.5)} y={y + 14} color={tone.fault}>no opening: when does it apply?</Mark>}
+      : <Mark x={at(0.5)} y={y + 14} color={tone.fault}>no When or While found</Mark>}
   <Note x={at(0.25)} y={y + 56}>turns stale</Note><Note x={at(0.8)} y={y + 56}>new reading</Note></>;
 }
 

@@ -35,7 +35,8 @@ All sources were accessed 9 December 2026. The numerical datasets, roles, identi
 - **ISACA Scope** — Ron Lear, ISACA, “Four New CMMI Adoption Pieces Available for Community,” 18 August 2023, public V3.0 domain framing. ISACA, *CMMI Domain Differentiation*, 2024, public domain and selected Practice Area names. ISACA, *CMMI Model Quick Reference Guide* landing page, 25 August 2026, corroborates the public structural terms. The gated guide itself is outside the source inventory. [V3.0 announcement](https://www.isaca.org/resources/news-and-trends/isaca-now-blog/2023/four-new-cmmi-adoption-pieces-available-for-community) · [Public domain chart](https://cmmiinstitute.com/getattachment/4addb5b3-12ee-4f05-8aee-1d61e2b45e50/ISACA-CMMI-Domain-Chart_fnl.pdf) · [Quick reference landing page](https://www.isaca.org/resources/reference-guide/cmmi-model-quick-reference-guide).
 - **ISACA Levels** — CMMI Institute (ISACA), “CMMI Levels of Capability and Performance,” live public reference. Supports the scope of capability and maturity, their ranges, and cumulative interpretation. [Levels](https://cmmiinstitute.com/learning/appraisals/levels).
 - **ISACA Appraisal** — CMMI Institute (ISACA), “The CMMI Appraisal Method” and “Types of CMMI Appraisals,” live public references. Supports official method, scope, and the distinction between a Benchmark rating and a flexible Evaluation Appraisal without ratings. [Method](https://cmmiinstitute.com/learning/appraisals/method) · [Types](https://cmmiinstitute.com/learning/appraisals/types).
-- **NIST/SEMATECH e-Handbook of Statistical Methods**, §6.3.2, control charts for individual measurements. Used for limits at three times the mean moving range divided by 1.128, and for the rule about eight points on one side. Accessed 24 December 2026. [Individuals charts](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm)
+- **NIST/SEMATECH e-Handbook of Statistical Methods**, §6.3.2, control charts for individual measurements. Used for limits at three times the mean moving range divided by 1.128, and for the signal of a single point outside them. Accessed 24 December 2026. [Individuals charts](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm)
+- **NIST/SEMATECH e-Handbook of Statistical Methods**, §6.3.2, What are Variables Control Charts? Used for the rule about eight points in a row on one side of the centre line. Accessed 25 December 2026. [Variables charts](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm)
 - **GitLab** — GitLab, *GitLab Docs*, live “Merge request approvals,” “Protected branches,” and “Job artifacts.” Covers optional Free approvals and configurable required approval rules on Premium/Ultimate, distinction between push and merge permissions, and artifact retention settings. Examples assume project-level rules and no overlapping rule that grants direct push. Check the instance version, tier, effective permissions, and retention settings before adoption. [Approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/) · [Protected branches](https://docs.gitlab.com/user/project/repository/branches/protected/) · [Job artifacts](https://docs.gitlab.com/ci/jobs/job_artifacts/).
 
 ## Coverage map
@@ -128,6 +129,10 @@ There are 45 drawings, two to four in each lesson, directly after the concept th
 ### Visual and plain-English rebuild, 2026-12-24
 
 Replaced three box diagrams with 45 drawings, rebuilt both labs on the shared lab kit and added the release match and waiting time labs. Every lesson opens with an everyday example. Rewrote dense passages, defined terms at first use and added a short explanation of a control chart. Questions and answers are unchanged.
+
+### Independent review fixes, 2026-12-25
+
+The worked example uses one stored value, 2.496 megapascals, in every lesson. The waiting-time lab prints its limits to two decimals so a point at 29.0 h is visibly outside 28.98 h. The 10% rework ceiling is stated before it is used, the release lab explains each mismatch, and the evidence and measurement drawings agree with the text. Practice and scored questions are unchanged.
 
 ### Maintainability review
 

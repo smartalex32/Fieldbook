@@ -209,3 +209,13 @@ test('fault-tree paths add up and agree with the unrelated product only without 
   close(circulationPaths(0.02, 0.05, 0.05).top, 224.5 / 10000);
   close(circulationPaths(0.01, 0.1, 0.1).top, 0.0199);
 });
+
+test('current pumps can pass the limit and win, and treating pumps as unrelated is too low once the feed can fail', () => {
+  const trade = mitigationTrade(0.01, 0.20);
+  assert.ok(trade.options.every(option => option.eligible));
+  assert.deepEqual(trade.winners.map(option => option.id), ['baseline']);
+  for (let shared = 0; shared <= 10; shared++) for (const local of [5, 10, 50]) {
+    const { top, unrelated } = circulationPaths(shared / 100, local / 100, local / 100);
+    assert.equal(top - unrelated > 1e-9, shared > 0);
+  }
+});

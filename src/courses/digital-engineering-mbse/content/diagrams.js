@@ -26,11 +26,11 @@ export const diagrams = {
   'unit-mismatch': ['A connected line can still carry a mistake', 'The sender means 720 mm. The receiver expects metres and reads 720 m. The connection works perfectly, and the value is wrong by a factor of 1000.'],
 
   'job-into-actions': ['One job broken into five', 'Each small job is named by what it does. Together they make up the whole. Which part of the station does each one is decided later.'],
-  'functions-and-activities': ['Two samples end early and one becomes a report', 'The first two samples are below the reporting level, so the routine stops. The third is above it and goes down the longer path. The copy is cleared only after the receipt.'],
-  'who-does-what': ['Each action has one owner', 'Follow the thin line from left to right as time passes. Every row belongs to one part. The controller appears three times because it keeps the copy until the end.'],
+  'functions-and-activities': ['Two samples end early and one becomes a report', 'The first two samples are below the reporting level, so the routine stops. The third is above it and goes down the longer path. Diamonds are decisions. The words on the first arrow name what it carries. The copy is cleared only after the receipt.'],
+  'who-does-what': ['Each action has one owner', 'Follow the thin arrows from left to right as time passes. Every row belongs to one part. The controller appears three times because it keeps the copy until the end.'],
 
   'same-event-three-states': ['The same receipt means different things', 'The event is identical in each row. What happens depends on the state the station is in when it arrives.'],
-  'state-machines': ['Three states and what moves between them', 'Each arrow names an event and what the station does about it. The dashed loop is a receipt for a different report. It changes nothing, so M-1 stays safe.'],
+  'state-machines': ['Three states and what moves between them', 'On each solid arrow the first line is the event and the second is what the station does. Square brackets hold a condition that must be true. The dashed loop is a receipt for a different report. It changes nothing, so M-1 stays safe.'],
   'record-kept': ['The copy outlives the broken link', 'Time runs from the first send to the receipt. The link goes down in the middle, and the station keeps its copy throughout. The lengths are not to scale.'],
 
   'sequence-and-viewpoints': ['The receipt comes after the record is saved', 'Time runs down the page. The service saves M-1 first and answers second. The controller clears its own copy only when the answer arrives.'],
