@@ -86,7 +86,7 @@ export const waves = {
   figureAfter: 'A travelling electromagnetic wave',
   conceptFigures: { 'Phase is an angle with a reference': 'phase-at-two-probes', 'Field amplitude and transported power': 'field-squared-gives-power' },
   lab: 'travelling-wave',
-  labPrompt: 'Compare relative permittivity 1 and 4 at 300 MHz. Relative permittivity says how strongly the material responds to the electric field, compared with empty space. Play and pause the wave or move Source phase by 90°. Follow a crest, compare the crest spacing, and see how much later than probe A probe B reaches its peak.',
+  labPrompt: 'Compare relative permittivity 1 and 4 at 300 MHz. Relative permittivity says how strongly the material responds to the electric field, compared with empty space. Play and pause the wave or move Source phase by 90°. Follow a crest and compare the crest spacing. Then see how long after probe A the peak reaches probe B.',
   labModelNote: 'The picture is a spatial snapshot of one field component. Probe B is 0.2 m farther along the path than probe A. Playback is slowed to show travel; the delay and wavelength readouts use the physical speed.',
   intuition: 'Two probes on a bench see the same radio tone. One trace reaches its peak later because the wave takes time to cross the gap.',
   concepts: [
