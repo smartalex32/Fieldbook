@@ -58,7 +58,7 @@ function OfferBothWays() {
 }
 
 function CarryTheObjection() {
-  return <><Colleague x={42} y={56} tone={tone.archive} /><Colleague x={42} y={134} tone={tone.ops} /><path d="M66 58C110 58 110 92 140 92M66 134C110 134 110 100 140 100" fill="none" stroke={tone.frame} strokeWidth="2.4" /><Sheet x={146} y={36} w={132} h={122} title="For Ruth" tone={tone.lead}><Mark x={156} y={78} anchor="start">two options</Mark><Mark x={156} y={98} anchor="start">what is known</Mark><rect x="152" y="108" width="118" height="42" fill={tone.gap} fillOpacity=".16" stroke={tone.gap} strokeWidth="1.6" /><Mark x={158} y={125} anchor="start">Nadia objects:</Mark><Mark x={158} y={143} anchor="start">no way back yet</Mark></Sheet><Arrow x1={284} y1={96} x2={318} y2={96} color={tone.lead} /><Colleague x={350} y={92} tone={tone.record} name="Ruth" /><Mark x={350} y={62}>decides</Mark></>;
+  return <><Colleague x={42} y={56} tone={tone.archive} /><Colleague x={42} y={134} tone={tone.ops} /><path d="M66 58C110 58 110 92 140 92M66 134C110 134 110 100 140 100" fill="none" stroke={tone.frame} strokeWidth="2.4" /><Sheet x={146} y={36} w={132} h={122} title="For Ruth" tone={tone.lead}><Mark x={156} y={78} anchor="start">move the date,</Mark><Mark x={156} y={98} anchor="start">or do less</Mark><rect x="152" y="108" width="118" height="42" fill={tone.gap} fillOpacity=".16" stroke={tone.gap} strokeWidth="1.6" /><Mark x={158} y={125} anchor="start">Nadia objects:</Mark><Mark x={158} y={143} anchor="start">no way back yet</Mark></Sheet><Arrow x1={284} y1={96} x2={318} y2={96} color={tone.lead} /><Colleague x={350} y={92} tone={tone.record} name="Ruth" /><Mark x={350} y={42}>decides the</Mark><Mark x={350} y={58}>date or scope</Mark></>;
 }
 
 export default {

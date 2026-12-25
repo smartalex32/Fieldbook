@@ -130,7 +130,7 @@ Formal employment actions, legal obligations and collections-control design, bec
 
 ## Integration handoff
 
-The new course adds 3 groups, 4 units, 14 lessons, 9 worked examples, 18 revealable practice items, 4 unit assessments and 1 capstone with 16 scored questions in total. Five lessons are explanation-only, including the replay evidence bridge. The course has 42 original diagrams, 9 deterministic labs, 19 glossary entries, 7 reference entries and a Sources page.
+The new course adds 3 groups, 4 units, 14 lessons, 9 worked examples, 18 revealable practice items, 4 unit assessments and 1 capstone with 16 scored questions in total. Five lessons are explanation-only, including the replay evidence bridge. The course has 42 original diagrams, 9 deterministic labs, 20 glossary entries, 7 reference entries and a Sources page.
 
 The integration registry owns the professional-domain entry and optional overview refreshers. The lessons also link to these existing preparation routes at first use.
 

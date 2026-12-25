@@ -101,7 +101,7 @@ export const architectureLessons = [
     ],
     examples: [{
       title: 'Two readings of the same review',
-      context: 'Mara has the initial bench packet. The required outcome covers both receivers, elapsed replay and a rehearsed rollback. The pre-read contains the build combination and the receipts.',
+      context: 'Mara has the initial bench packet. The required outcome covers both receivers, elapsed replay and a rehearsed rollback. The papers sent out before the meeting, called the pre-read, contain the build combination and the receipts.',
       comparison: [
         { title: 'Meeting note', text: '“The direct build is faster. Ship if the operations team is comfortable.”' },
         {
@@ -157,7 +157,7 @@ export const architectureLessons = [
       text: 'Ivo warns that the scheduled version differs from the one in E-17. Mara reopens A-04. Sol and Ivo agree on the exact new combination and both receiver checks. Nadia holds activation and decides whether the reservation can remain provisional. The team can ask Ruth for a later window or propose retaining the old combination, with the version commitment recorded and confirmed by Ivo.',
     }],
     lab: 'ready-by-the-booking',
-    labPrompt: 'Move “Version confirmed after” to 5 days and read how late the packet is. Then run the replay and the rehearsal in one shared slot. Does that save the booking?',
+    labPrompt: 'Move “Version confirmed after” to 5 days and read how late the packet is. Then run the replay and the rehearsal in one shared slot. Is the packet ready before the gallery opens?',
     labModelNote: 'The version comes first because both checks need the exact builds. The lab counts whole days and leaves out approvals, which also need time.',
     questions: [
       { prompt: 'Nadia has reserved Tuesday. Sol provides a run ID without the receiver versions. What receipt remains open?', answer: 'The evidence-to-version receipt remains open. Sol supplies the exact tested combination and Ivo confirms the archive side. Mara verifies that A-04 covers the intended configuration. The reservation stays provisional while Nadia waits for the evidence.' },

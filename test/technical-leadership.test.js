@@ -255,4 +255,19 @@ test('a dispute matters only when the estimates fall on different sides', () => 
   assert.equal(upkeepChoice({ ...year, low: 2, high: 9 }).verdict, 'depends');
   assert.equal(upkeepChoice({ ...year, low: 9, high: 8 }).verdict, 'direct');
   assert.equal(upkeepChoice({ ...year, branches: 4, low: 2, high: 5 }).even, 10);
+  // The prompt: both keep the adapter at 6 branches, and adding branches ends the agreement.
+  assert.deepEqual([6, 7, 8, 9].map(branches => upkeepChoice({ branches, upgrade: 40, low: 2, high: 5 }).verdict), ['adapter', 'adapter', 'depends', 'depends']);
+  assert.equal(upkeepChoice({ branches: 8, upgrade: 40, low: 5, high: 5 }).verdict, 'tie');
+});
+
+test('the pilot prompts lead where they say', () => {
+  const plan = { versionDay: 5, replay: 2, rehearsal: 2 };
+  assert.equal(packetReady({ ...plan, together: false }).ready, 9);
+  assert.equal(packetReady({ ...plan, together: true }).ready, 7);
+  assert.ok(catchUp({ backlog: 250, sending: 18, arriving: 1 }).minutes < 15);
+  assert.ok(catchUp({ backlog: 300, sending: 18, arriving: 1 }).minutes > 15);
+  assert.ok(catchUp({ backlog: 200, sending: 15, arriving: 1 }).minutes < 15);
+  assert.ok(catchUp({ backlog: 200, sending: 14, arriving: 1 }).minutes > 15);
+  const longest = Math.max(...[4, 40].map(sending => { const { net } = catchUp({ backlog: 600, sending, arriving: 12 }); return 600 - net * 30; }));
+  assert.ok(longest <= 900, 'the fixed axis covers the largest queue');
 });

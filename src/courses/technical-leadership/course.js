@@ -81,7 +81,7 @@ export default {
     },
     'route-a-change': lab('Find who must say yes', 'ApprovalLab', loadDecision),
     'clear-the-backlog': lab('Clear the backlog in time', 'CatchUpLab', loadDecision),
-    'ready-by-the-booking': lab('Be ready by the booked day', 'PacketLab', loadDecision),
+    'ready-by-the-booking': lab('Be ready before the gallery opens', 'PacketLab', loadDecision),
     'does-it-change-the-choice': lab('Test whether a dispute matters', 'UpkeepLab', loadDecision),
     'place-the-checkpoint': lab('Place a checkpoint', 'CheckpointLab', loadPractice),
     'fool-the-check': lab('Try to fool a check', 'MatchLab', loadPractice),

@@ -56,7 +56,7 @@ export const mentoringLessons = [
     ],
     examples: [{
       title: 'Sol’s assignment for the next build',
-      text: 'By the review pre-read, the papers circulated before the meeting, send Mara and Ivo a versioned replay packet for both receivers. Include expected and observed identifiers, field comparisons, elapsed replay and a record of the rehearsal to be confirmed by Nadia. Sol may choose the comparison method and bench test order. Meet after the first reconciliation to examine one unexpected record. Stop and bring the evidence back if either receiver changes versions, a record fails integrity, or Operations cannot confirm the rehearsal.',
+      text: 'By the review pre-read, send Mara and Ivo a versioned replay packet for both receivers. Include expected and observed identifiers, field comparisons, elapsed replay and a record of the rehearsal to be confirmed by Nadia. Sol may choose the comparison method and bench test order. Meet after the first reconciliation to examine one unexpected record. Stop and bring the evidence back if either receiver changes versions, a record fails integrity, or Operations cannot confirm the rehearsal.',
     }],
     lab: 'place-the-checkpoint',
     labPrompt: 'The first checkpoint comes late. Move it earlier until the wrong turn is seen before the archive starts to use the format. Then move the wrong turn and see whether your checkpoint still helps.',

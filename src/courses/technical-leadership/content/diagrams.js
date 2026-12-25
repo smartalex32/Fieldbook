@@ -41,5 +41,5 @@ export const diagrams = {
   'work-through-disagreement': ['Three sentences that need three different answers', 'A claim can be checked, a need can be explored, and a decision belongs to somebody. Arguing works badly on all three.'],
   'updated-runs': ['Two runs, two different reasons to wait', 'E-19 is one minute over the limit. E-20 is quick and complete, but nobody has rehearsed the way back on that build.'],
   'offer-both-ways': ['A request with something in it for both', 'Mara asks for an hour of Ivo’s team and brings the prepared readings and a test slot. Ivo can say yes, no, or what is in the way.'],
-  'carry-the-objection': ['The objection travels with the decision', 'Ruth sees the options, the facts and Nadia’s concern on one page. Nobody has to win the argument before it goes up.'],
+  'carry-the-objection': ['The objection travels with the decision', 'Ruth sees both options and Nadia’s concern on one page. Nobody has to win the argument before it goes up. Ruth can change the date or the scope, and Nadia still has to say yes before anything goes live.'],
 };
