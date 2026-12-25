@@ -66,10 +66,10 @@ Define a decision and verify the simulation implementation.
 
 | Unit | Lesson and outcome | Relies on | Illustration |
 | --- | --- | --- | --- |
-| Scope the claim | `intended-use` — write a testable, bounded use statement | Background only | Evidence flow |
-| Scope the claim | `conceptual-validation` — challenge assumptions with referents and counterexamples | Intended use | Bench system boundary |
-| Verify the calculation | `software-verification` — design an independent check and an invariant | Conceptual model | None |
-| Verify the calculation | `numerical-verification` — assess error under time-step refinement | Software verification, basic algebra and logarithms | Convergence lab |
+| Scope the claim | `intended-use` — write a testable, bounded use statement | Background only | Four drawings |
+| Scope the claim | `conceptual-validation` — challenge assumptions with referents and counterexamples | Intended use | Three drawings and the well-mixed lab |
+| Verify the calculation | `software-verification` — design an independent check and an invariant | Conceptual model | Three drawings and the fault lab |
+| Verify the calculation | `numerical-verification` — assess error under time-step refinement | Software verification, basic algebra and logarithms | Three drawings and the convergence lab |
 
 ### Applied
 
@@ -77,12 +77,12 @@ Build trustworthy comparisons and distinguish the sources of uncertainty behind 
 
 | Unit | Lesson and outcome | Relies on | Illustration |
 | --- | --- | --- | --- |
-| Design evidence | `data-provenance` — audit a reference dataset for provenance and fitness | Conceptual boundary and referents | Data lineage |
-| Design evidence | `experimental-design` — plan matched replications and reveal an interaction | Intended use, data fitness | Factorial lab |
-| Design evidence | `sensitivity-analysis` — use sensitivity to prioritise evidence collection | Factorial contrasts | Factorial lab |
-| Test credibility | `uncertainty-quantification` — propagate uncertain inputs and account for remaining error | Sensitivity, numerical verification, data provenance | None |
-| Test credibility | `calibration-and-holdout` — freeze fitted parameters and design independent evaluation | Data roles, uncertainty and paired runs | Data roles diagram |
-| Test credibility | `statistical-validation` — interpret a paired interval against a predeclared margin | Calibration split, replication and uncertainty | Paired comparison lab |
+| Design evidence | `data-provenance` — audit a reference dataset for provenance and fitness | Conceptual boundary and referents | Four drawings and the clock lab |
+| Design evidence | `experimental-design` — plan matched replications and reveal an interaction | Intended use, data fitness | Three drawings and the factorial lab |
+| Design evidence | `sensitivity-analysis` — use sensitivity to prioritise evidence collection | Factorial contrasts | Three drawings and the factorial lab |
+| Test credibility | `uncertainty-quantification` — propagate uncertain inputs and account for remaining error | Sensitivity, numerical verification, data provenance | Three drawings and the propagation lab |
+| Test credibility | `calibration-and-holdout` — freeze fitted parameters and design independent evaluation | Data roles, uncertainty and paired runs | Four drawings and the holdout lab |
+| Test credibility | `statistical-validation` — interpret a paired interval against a predeclared margin | Calibration split, replication and uncertainty | Four drawings and the paired comparison lab |
 
 ### Advanced
 
@@ -90,19 +90,28 @@ Assemble a reproducible evidence package and maintain a bounded decision.
 
 | Unit | Lesson and outcome | Relies on | Illustration |
 | --- | --- | --- | --- |
-| Make evidence reviewable | `acceptance-and-traceability` — trace decision criteria to evidence and classify gaps | Intended use, statistical validation | Claim-to-decision chain |
-| Make evidence reviewable | `reproducible-baselines` — record a replayable evidence baseline and check changes | Verification, lineage, traceability | None |
-| Decide and maintain | `accreditation-decision` — issue a scoped, owned recommendation and explain policy applicability | Criteria and reproducible baselines | Evidence decision lab |
-| Decide and maintain | `continuous-validation` — define triggers, owners and responses as use changes | Accreditation, baselines and residuals | Operational feedback sequence |
+| Make evidence reviewable | `acceptance-and-traceability` — trace decision criteria to evidence and classify gaps | Intended use, statistical validation | Three drawings |
+| Make evidence reviewable | `reproducible-baselines` — record a replayable evidence baseline and check changes | Verification, lineage, traceability | Two drawings and the change lab |
+| Decide and maintain | `accreditation-decision` — issue a scoped, owned recommendation and explain policy applicability | Criteria and reproducible baselines | Two drawings and the evidence decision lab |
+| Decide and maintain | `continuous-validation` — define triggers, owners and responses as use changes | Accreditation, baselines and residuals | Three drawings and the weekly check lab |
 
 ## Labs
 
-| Lab | Controls and output | Assumptions and limits |
-| --- | --- | --- |
-| Convergence | Coarse step count, three time-step levels, exact and computed end temperatures, error and observed order | 600 s, initial excess 10 K, constant ambient and cooling rate of 1/600 s⁻¹, forward Euler, no observation or model form comparison. |
-| Factorial comparison | Vent opening and interaction strength; all four endpoint estimates and both fan effects | Deterministic synthetic response surface for two fan levels, no experimental error and no measurements. Higher opening can change the effect of increased fan setting. |
-| Paired comparison | Mean shift and scatter scale; ten explicit differences, paired interval, and classification at a fixed ±0.5 K criterion | Fixed teaching residual pattern transformed by the two controls. Assumes independent approximately normal differences for inferential interpretation. Shifting constructed residuals illustrates mechanics. |
-| Evidence decision | Verified numerical evidence, observed interval status, requested use within or beyond scope; recommendation and reasons | Three simplified gates for a restricted screening use, no automatic authorisation. Production use needs a separate decision and fresh evidence. |
+Every lesson opens with an everyday picture. Drawings sit beside the concept each one explains. Titles and captions are in `content/diagrams.js`, drawings in `figures/` and calculations in `labs/models.js`. Drawings that show a result compute it with the same functions as the labs. The colour map is in `figures/parts.jsx`.
+
+| Lab | Opens with | Shows | Assumptions and limits |
+| --- | --- | --- | --- |
+| Does one temperature fit the rig? | Vent at 0.1 of full, 600 s | Centre and corner probes cooling at different rates, and the gap against 0.5 K | Synthetic two-zone balance with rates chosen to give the 4.0 K and 5.2 K readings of the worked example |
+| Hide a fault and see which check finds it | Report one record early | Known answer, rule and saved-run checks on the same program | Two 300 s Euler steps and one fault at a time |
+| Refine a 600 s cooling calculation | 4, 8 and 16 steps | Stepped paths against the exact curve, and error against the 0.10 K budget | 600 s, 10 K start, rate 1/600 s⁻¹, forward Euler, no bench comparison |
+| Line up the log with the model | Assumed shutoff at 0 s | The residual that a 45 s clock error creates | One synthetic log that reads 3.8 K at 645 s |
+| Compare fan effects across vent positions | Full opening, or half in `sensitivity-analysis`, with 2 K interaction | Four endpoints, both fan savings, and excess against opening | Deterministic synthetic surface, linear in opening |
+| Send uncertain inputs through the model | 10 K start, rate 0.0015–0.0020 s⁻¹, 200 draws | Runs, where they end and the extremes | Independent, evenly spread inputs. No numerical error or model discrepancy |
+| Fit one run, test on another | Rate 0.00125 s⁻¹, kept-back run closed | Fit gap, forecast gap and whether the test is still independent | One synthetic endpoint per run |
+| Test a paired mean against a margin | Mean 0.20 K, scatter ×1 | Ten differences, the 95% interval and the ±0.5 K range | Fixed residual pattern. Assumes independent, roughly normal differences |
+| Trace what a change affects | New rule for reading log times | Lines from a changed part to the evidence made with it | Three parts and three evidence items |
+| Review the screening recommendation | All gates open | Evidence against its limits and three gates | Three simplified gates, no automatic authorisation |
+| Watch for a changed rig | 0.8 K shift, two misses in a row | Thirty weekly residuals and when a review opens | One fixed synthetic series, scatter 0.26 K |
 
 ## Notation
 

@@ -1,6 +1,7 @@
 export const glossary = [
   [['Acceptance criterion', 'acceptance criteria'], 'A predefined rule for deciding whether evidence meets a requirement for the intended use. It names the quantity, conditions, method and threshold.'],
   [['Accreditation'], 'A designated authority’s recorded decision to accept a model or simulation for a specific use.'],
+  [['Ambient', 'ambient temperature'], 'The surrounding air outside the enclosure. In this course its temperature stays nearly constant during a run.'],
   [['Baseline', 'baselines'], 'An agreed configuration snapshot that identifies the assets and settings used to produce evidence.'],
   [['Block', 'blocks'], 'A group of experimental units that share a condition that could affect the results.'],
   [['Calculation verification'], 'Checking how much numerical error a particular calculation might contain.'],
@@ -31,6 +32,7 @@ export const glossary = [
   [['Model discrepancy'], 'A difference between the specified model and the actual system under aligned conditions that persists after accounting for the relevant input, numerical and observation effects.'],
   [['Monte Carlo propagation'], 'Running a model at repeated draws from input and parameter distributions to estimate the resulting output distribution.'],
   [['Numerical error'], 'Difference between a computed value and the mathematical result for the specified model and inputs.'],
+  [['Offset', 'offsets'], 'An error that shifts every reading by the same amount in the same direction.'],
   [['Operating envelope'], 'The conditions and range of inputs for which a claim is intended to apply.'],
   [['Parameter uncertainty'], 'Limited knowledge about the numerical coefficients used by a model.'],
   [['Referent', 'referents'], 'An independent reference used to check a claim about a model.'],
@@ -39,6 +41,7 @@ export const glossary = [
   [['Reproducibility'], 'The ability to regenerate a reported result from documented materials and procedures according to a stated agreement criterion.'],
   [['Residual', 'residuals'], 'The signed prediction minus observation difference for a matched run in this course. Sensor Fusion uses observation minus prediction for the pre-update innovation.'],
   [['Sensitivity analysis'], 'A study of how variation in inputs or assumptions affects an output or decision.'],
+  [['Solver'], 'The part of a program that calculates the solution of the model’s equations.'],
   [['Temperature excess'], 'Inside temperature minus ambient temperature, expressed in kelvins in this course.'],
   [['Test oracle'], 'An independent basis for the result or behaviour that an implementation is expected to produce.'],
   [['Traceability'], 'The ability to follow a claim to its rationale, criterion, evidence, configuration and result, and back from evidence to affected claims.'],
