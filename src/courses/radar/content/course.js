@@ -622,21 +622,31 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Digital I/Q sampling & pulse compression',
     summary: 'Follow an echo from an electrical signal to samples. See how comparing the echo with a swept pulse can separate nearby returns while retaining the energy of a longer pulse.',
     lab: 'chirp',
+    intuition: 'A long, slow drum roll carries more energy than a single tap, but it is hard to say when it happened. If the roll has a pattern you know by heart, you can place it exactly.',
+    figureAfter: 'Chirp compression and sidelobe masking',
+    conceptFigures: {
+      'Quadrature digitization, range bins, and clipping': 'round-and-clip',
+      'Matched filtering maximizes output SNR': 'matched-filter-peak',
+    },
+    labPrompt: 'The second boat is lost among the side lobes of the first. Switch on Taper the filter to find it. Then raise Pulse length to 20 μs. The echoes get longer, but the peaks keep their width. Last, lower Bandwidth to 5 MHz and see the peaks merge.',
     concepts: [
       {
         title: 'Quadrature digitization, range bins, and clipping',
-        text: 'A digital receiver filters the selected band, mixes to I/Q baseband against a phase-locked oscillator, and samples at rate \\(f_{s}\\), spacing adjacent fast-time range samples by \\(\\Delta R_{s} = \\frac{c}{2 f_{s}}\\). Effective dynamic range depends on analog linearity, clock jitter, and effective number of bits (ENOB)—not nominal ADC bit count alone—and increasing \\(f_{s}\\) never restores a waveform clipped by analog saturation.' +
-          "\n\nA sample carries a timestamp and a digital amplitude. Quantization rounds that amplitude, while clipping discards values beyond full scale. A later filter can reduce quantization noise in some settings, but it cannot recover clipped peaks. Inspect raw I/Q and sample-clock metadata before trusting range bins.",
+        text: 'A digital receiver first moves the echo to a low frequency and splits it into the two readings I and Q. It then stores numbers at a steady rate \\(f_{s}\\). Two neighbouring numbers are \\(\\Delta R_{s} = \\frac{c}{2 f_{s}}\\) apart in range. Each such step is a range bin.' +
+          '\n\nEvery number is rounded, which adds a small error. If the signal is larger than the largest number, it is clipped, and what was cut off is lost. A faster rate or a later filter cannot bring it back.' +
+          '\n\nThe number of bits on the data sheet promises more than the converter delivers. The effective number of bits (ENOB) also counts noise, distortion and an unsteady clock.',
       },
       {
         title: 'Matched filtering maximizes output SNR',
-        text: 'For a known waveform \\(s(t)\\) corrupted by additive white Gaussian noise (AWGN), the linear filter maximizing peak output SNR is the time-reversed complex conjugate \\(h(t) = s^*(T-t)\\). At peak alignment, signal contributions sum coherently to total pulse energy \\(E = \\int \\lvert s(t) \\rvert^2\\,dt\\) so output SNR scales with \\(\\frac{E}{N _{0}}\\) rather than instantaneous peak transmit power.' +
-          "\n\nThe matched filter computes how well the received samples agree with a delayed replica of the transmitted waveform. At the correct delay, signal terms line up with the replica while uncorrelated noise mostly does not. If the waveform or Doppler differs significantly from the replica, the resulting processing gain can fall.",
+        text: 'The receiver knows the signal it sent, \\(s(t)\\). It slides a copy along the record and adds up how well the two agree. At the right delay all parts of the echo add. Noise has no fixed relation to the copy and mostly cancels.' +
+          '\n\nAs a filter this is written \\(h(t) = s^*(T-t)\\), where \\(T\\) is the length of the signal and the star marks the complex conjugate. It is called the matched filter. For steady noise with equal power at all frequencies, no other linear filter gives a better signal-to-noise ratio (SNR).' +
+          '\n\nThe result depends on the energy of the pulse, \\(E = \\int \\lvert s(t) \\rvert^2\\,dt\\), compared with the noise density \\(N _{0}\\). A long, weak pulse can therefore do as well as a short, strong one. If the echo differs from the copy, for example through a large Doppler shift, the gain is smaller.',
       },
       {
         title: 'Chirp compression and sidelobe masking',
-        text: 'Sweeping a long pulse of duration T across modulation bandwidth B (time–bandwidth product BT ≫ 1) decouples transmitted energy from range resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). However, linear-FM ambiguity surfaces exhibit range–Doppler coupling and sinc-like range sidelobes (the first is about −13.3 dB for an unweighted, large-BT chirp) that can bury a weak echo sitting beside a strong reflector unless mismatched/windowed compression is applied.' +
-          "\n\nFor equal peak power, a longer chirp carries more energy. Its useful bandwidth determines how narrowly a matched processor can concentrate a return in delay. The response also has sidelobes, which may conceal a weak neighboring echo. A window can reduce sidelobes while broadening the main peak.",
+        text: 'A plain pulse must be short to separate two objects, and a short pulse carries little energy. A sweep, or chirp, avoids this. Its length \\(T\\) sets the energy. Its bandwidth \\(B\\), the range of frequencies, sets the resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). The matched filter turns the long echo into a short peak. This is pulse compression.' +
+          '\n\nThe product \\(BT\\) says how much shorter the peak is than the pulse.' +
+          '\n\nBeside the peak lie smaller ones, the side lobes. For a long sweep the first is about 13 dB below the peak. A weak echo next to a strong one can vanish under it. A taper, also called a window, lowers the side lobes. In return the peak becomes wider and a little signal is lost.',
       },
     ],
     questions: [
@@ -688,26 +698,38 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     title: 'Range–Doppler maps, MTI & windowing',
     summary: 'Read a sheet of echoes by delay across each row and by changes from pulse to pulse down a column. See what this shows about distance, motion and background.',
     lab: 'range-doppler',
+    intuition: 'Photograph a busy square again and again from the same place. What stays the same is a building and what changes is a person. A radar compares its pulses in this way and can also tell how fast each thing moves.',
+    figureAfter: 'Two-dimensional fast-time / slow-time processing',
+    conceptFigures: {
+      'Coherent versus noncoherent integration': 'add-in-step',
+      'MTI clutter cancellation and blind speeds': 'blind-speeds',
+      'Window sidelobes, ENBW, and FFT scaling contracts': 'taper-doppler',
+    },
+    labPrompt: 'Lower Speed of the boat from +18 to +5 m/s and watch it sink into the skirt of the ground echo. Switch on Taper the record. Then switch it off, switch on Subtract the previous pulse and set the speed to +55 m/s.',
     concepts: [
       {
         title: 'Two-dimensional fast-time / slow-time processing',
-        text: 'In a pulsed-Doppler coherent processing interval (CPI) of N uniform pulses at rate PRF (duration \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\)), each pulse is first compressed in fast time to form a range–pulse matrix y[r, p], then transformed across pulses via an N-point slow-time FFT at every range bin. Doppler bin spacing is \\(\\Delta f_{D} = \\frac{\\mathrm{PRF}}{N}\\), corresponding to radial velocity spacing \\(\\Delta v \\approx \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N} = \\frac{\\lambda}{2 T_{\\mathrm{CPI}}}\\).' +
-          "\n\nLay the samples out with fast time across each row and pulse number down the columns. Range processing runs along rows, then Doppler processing follows each range gate down a column. A swapped axis or clock can move a perfectly recognizable peak to the wrong physical coordinates.",
+        text: 'The radar stores \\(N\\) pulses, one per row. First it compresses each row, which gives range. Then it looks down each column. The phase in a column turns at a rate that depends on the speed. A fast Fourier transform (FFT) sorts each column by this rate. The result is a map of range against speed.' +
+          '\n\nThe time covered by the pulses is the coherent processing interval (CPI), \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\). Here PRF is the number of pulses per second. The steps in Doppler frequency are \\(\\Delta f_{D} = \\frac{\\mathrm{PRF}}{N}\\) wide. In speed that is \\(\\Delta v \\approx \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N} = \\frac{\\lambda}{2 T_{\\mathrm{CPI}}}\\), where \\(\\lambda\\) is the wavelength.' +
+          '\n\nA longer record therefore separates closer speeds.',
       },
       {
         title: 'Coherent versus noncoherent integration',
-        text: 'Summing N phase-aligned pulses coherently \\((| \\sum z_{n} | ^{2})\\) boosts output SNR by up to \\(N (10 \\log _{10} N \\,\\mathrm{dB})\\) in independent AWGN while preserving Doppler sign. If target phase fluctuates randomly, radial acceleration smears energy across Doppler bins, or range migrates across cells during \\(T_{\\mathrm{CPI}}\\), coherent gain drops; noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) tolerates unknown phase but loses velocity sign.' +
-          "\n\nCoherent integration aligns complex samples before summing. With equal aligned signals and independent noise, amplitude grows as the number of pulses while noise power grows linearly, yielding an SNR gain proportional to pulse count. Noncoherent integration combines detected magnitudes or powers when phase alignment is unavailable.",
+        text: 'Coherent integration adds the echoes together with their phase. If the phases are brought into line, the amplitude grows \\(N\\) times and the noise power also grows \\(N\\) times. The signal-to-noise ratio improves by up to \\(N\\), or \\(10 \\log _{10} N\\) in dB.' +
+          '\n\nThis needs a predictable phase. It works less well if the object speeds up, turns or moves into the next range cell during the record.' +
+          '\n\nNoncoherent integration adds only the strength of each echo. It gains less, but it works when the phase is unknown. The direction of motion is then lost.',
       },
       {
         title: 'MTI clutter cancellation and blind speeds',
-        text: 'Stationary terrain and buildings cluster near \\(f_{D} = 0\\,\\mathrm{Hz}\\) for a fixed sensor. A two-pulse moving-target indicator (MTI) canceller \\(y [p] = x [p] - x [p - 1]\\) applies high-pass response \\(| H (f_{D}) | = | 1 - e ^{\\frac{- j 2 \\pi f_{D}}{\\mathrm{PRF}}} | = 2 | \\sin (\\frac{\\pi f_{D}}{\\mathrm{PRF}}) |\\), nulling static clutter at \\(f_{D} = 0\\) but also erasing real targets near zero radial speed and at recurring blind speeds \\(v_{r} = \\frac{m \\lambda \\cdot \\mathrm{PRF}}{2}\\).' +
-          "\n\nA two-pulse canceler subtracts consecutive samples, giving zero for a return unchanged between pulses. A moving echo can also be nulled when its phase advances by a whole cycle per interval. This explains blind speeds even when a true object is strong at the receiver.",
+        text: 'Unwanted echoes, for example from ground and buildings, are called clutter. For a radar that stands still, most of them do not change from pulse to pulse.' +
+          '\n\nA moving-target indicator (MTI) subtracts each pulse from the next: \\(y [p] = x [p] - x [p - 1]\\), where \\(p\\) counts the pulses. Whatever stays the same disappears. An echo with Doppler shift \\(f_D\\) is multiplied by \\(| H (f_{D}) | = 2 | \\sin (\\frac{\\pi f_{D}}{\\mathrm{PRF}}) |\\).' +
+          '\n\nThe phase of some moving objects makes exactly one or more full turns between pulses. They look still and vanish too. These blind speeds are \\(v_{r} = \\frac{m \\lambda \\cdot \\mathrm{PRF}}{2}\\) for \\(m = 1, 2, 3\\) and so on. Changing the PRF moves them.',
       },
       {
         title: 'Window sidelobes, ENBW, and FFT scaling contracts',
-        text: 'Replacing a rectangular slow-time window (−13.3 dB peak sidelobe, \\(\\mathrm{ENBW} = 1.0\\) bin) with a Hann taper drops peak sidelobes to −31.5 dB so weak moving echoes stand clear of wind-blown clutter skirts, at the price of doubling mainlobe null width, halving coherent amplitude gain, and widening equivalent noise bandwidth to 1.5 bins. Downstream detectors require documented FFT scaling.' +
-          "\n\nA window depresses the ends of the observation so energy from an off-bin tone leaks less strongly into distant bins. It also widens the mainlobe and changes signal and noise scaling. Equivalent noise bandwidth expresses the noise admitted relative to a reference bin. Record the window and normalization with any reported dB values.",
+        text: 'A record has a sudden beginning and end. This spreads a strong echo over many speeds, as side lobes. The first one is about 13 dB below the peak. A window, or taper, fades the record in and out. A Hann window lowers the highest side lobe to about 31.5 dB below the peak.' +
+          '\n\nThe price is a wider peak. The equivalent noise bandwidth (ENBW) says how much noise each step of the FFT collects. It is 1 step without a window and 1.5 steps with a Hann window.' +
+          '\n\nPrograms also scale an FFT in different ways. Write down which scale is used. A threshold that was set for one scale is wrong for another.',
       },
     ],
     questions: [
@@ -1330,21 +1352,30 @@ const advanced = [
     title: 'FMCW beat ranging & chirp-sequence radar',
     summary: 'Find distance from the frequency difference between a sweep and its delayed echo. Use a series of sweeps to tell motion apart from distance.',
     lab: 'fmcw',
+    intuition: 'Two people walk up the same staircase at the same pace, one a little later. The number of steps between them never changes, and it tells you how much later the second one started.',
+    figureAfter: 'Linear sweeps and dechirp beat frequency',
+    conceptFigures: {
+      'Range–Doppler coupling in a single sweep': 'one-beat-many-pairs',
+      'Fast-chirp 2D FFTs and continuous-wave constraints': 'sweep-train',
+    },
+    labPrompt: 'Double Reflector range from 36 to 72 m and watch the beat frequency double. Switch on Second object 4 m behind and set Sweep bandwidth to 25 MHz. The two peaks merge. Then raise Speed toward the radar above +20 m/s.',
     concepts: [
       {
         title: 'Linear sweeps and dechirp beat frequency',
-        text: 'Frequency-modulated continuous-wave (FMCW) radar sweeps carrier frequency linearly across bandwidth B in sweep duration \\(T_{\\mathrm{sweep}}\\) (slope \\(S = \\frac{B}{T_{\\mathrm{sweep}}}\\)) while mixing received echoes directly with a replica of the transmit chirp. For a stationary reflector at delay \\(\\tau = \\frac{2 R}{c}\\), mixer output is a low-frequency beat tone \\(\\lvert f_b\\rvert \\approx S\\tau = \\frac{2 S R}{c}\\), yielding \\(R = \\frac{c\\lvert f_b \\rvert}{2 S}\\) and nominal resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\) using modest ADC sample rates.' +
-          "\n\nOn a linear ramp the transmitted frequency has advanced while the echo was traveling. For a stationary point, their frequency difference equals the sweep slope times the round-trip delay. A steeper ramp turns the same delay into a larger beat frequency and may require a wider sampling bandwidth.",
+        text: 'A frequency-modulated continuous-wave (FMCW) radar sends sweeps. Each one rises by the bandwidth \\(B\\) in the time \\(T_{\\mathrm{sweep}}\\). Its slope is \\(S = \\frac{B}{T_{\\mathrm{sweep}}}\\).' +
+          '\n\nThe echo is a delayed copy of the sweep. While it travelled, the sent frequency has moved on. The receiver mixes the two and keeps the difference, the beat frequency \\(\\lvert f_b\\rvert \\approx S\\tau = \\frac{2 S R}{c}\\). Here \\(\\tau\\) is the delay and \\(R\\) is the range. Solved for the range, this is \\(R = \\frac{c\\lvert f_b \\rvert}{2 S}\\).' +
+          '\n\nTwo objects can be separated if they are about \\(\\Delta R \\approx \\frac{c}{2 B}\\) apart. The beat frequency is much lower than the bandwidth, so an ordinary converter can record it.',
       },
       {
         title: 'Range–Doppler coupling in a single sweep',
-        text: 'When a reflector moves radially, Doppler shift \\(f_{D} = \\frac{2 v_{r}}{\\lambda}\\) adds to or subtracts from delay beat frequency (\\(f_{\\mathrm{IF}} \\approx S \\tau \\pm f_{D}\\) depending on up/down slope and mixer sign convention). Consequently, one scalar beat frequency from a single chirp cannot uniquely separate target range and velocity without multi-slope waveforms or multi-chirp phase tracking.' +
-          "\n\nFor a moving reflector, the beat contains both the delay-related term and a Doppler term whose sign depends on the mixer convention. Treating the entire beat as range can bias the estimate. Up and down ramps can separate the terms in a controlled single-target example after pairing the corresponding echoes.",
+        text: 'A moving object also shifts the frequency of the echo, by \\(f_{D} = \\frac{2 v_{r}}{\\lambda}\\). Here \\(v_r\\) is the speed toward the radar and \\(\\lambda\\) is the wavelength. On a rising sweep this makes the beat lower for an approaching object, and on a falling sweep it makes it higher.' +
+          '\n\nOne beat frequency therefore fits many pairs of range and speed. A rising and a falling sweep together settle the question for a single object. With several objects, the radar must first find out which beats belong together.',
       },
       {
         title: 'Fast-chirp 2D FFTs and continuous-wave constraints',
-        text: 'Modern automotive and industrial chirp-sequence radars transmit rapid microsecond sweeps spaced by repetition interval \\(T_{\\mathrm{rep}} = T_{\\mathrm{sweep}} + T_{\\mathrm{idle}}\\): a fast-time FFT along each chirp resolves beat range while a slow-time FFT across chirps measures \\(\\Delta \\phi = 2 \\pi f_{D} T_{\\mathrm{rep}}\\) for unambiguous velocity \\(| v_{r} | < \\frac{\\lambda}{4 T_{\\mathrm{rep}}}\\). Performance is bounded by TX-to-RX self-leakage, LO phase noise on close clutter, and IF anti-alias filter cutoff.' +
-          "\n\nRange processing follows fast time inside a sweep. Velocity processing follows the phase across sweeps at a matched range gate. The longest beat your receiver can digitize limits visible range, and the chirp interval limits unambiguous speed. Gaps and multiple transmitters change the sampling interval seen by each channel.",
+        text: 'Many modern radars, for example in cars, send a long row of very fast sweeps. The beat within each sweep gives the range. From sweep to sweep, the phase of the beat turns by \\(\\Delta \\phi = 2 \\pi f_{D} T_{\\mathrm{rep}}\\). This gives the speed. The two steps are two FFTs, one along each sweep and one across the sweeps.' +
+          '\n\nThe time \\(T_{\\mathrm{rep}} = T_{\\mathrm{sweep}} + T_{\\mathrm{idle}}\\) runs from the start of one sweep to the start of the next, with the pause included. The speed is clear only below \\(| v_{r} | < \\frac{\\lambda}{4 T_{\\mathrm{rep}}}\\).' +
+          '\n\nThe receiver listens while the transmitter works. Leakage and the noise of the oscillator can hide weak echoes. The fastest beat that the converter can record limits the range.',
       },
     ],
     questions: [

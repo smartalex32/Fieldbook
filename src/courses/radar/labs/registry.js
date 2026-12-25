@@ -20,9 +20,6 @@ function foundationLabs(loadModule, entries) {
 }
 
 export const labs = {
-  ...labGroup(() => import('./core.jsx'), 'coreLabs', {
-    chirp: 'Chirps and compression',
-  }),
   ...labGroup(() => import('./extra.jsx'), 'extraLabs', {
     detection: 'Thresholds and detection',
     tracking: 'Tracking a drifting buoy',
@@ -30,21 +27,12 @@ export const labs = {
     imaging: 'Synthetic aperture',
   }),
   ...labGroup(() => import('./special.jsx'), 'specialLabs', {
-    fmcw: 'FMCW beat frequency',
     cfar: 'CFAR in uneven clutter',
   }),
   ...labGroup(() => import('./engineering.jsx'), 'engineeringLabs', {
     pipeline: 'Latency and deadline budget',
     evidence: 'Rare events and validation',
   }),
-  'range-doppler': {
-    title: 'Range–Doppler map',
-    Component: lazyView(() => import('./range-doppler.jsx'), module => module.RangeDoppler),
-  },
-  ambiguity: {
-    title: 'Delay–Doppler ambiguity',
-    Component: lazyView(() => import('./ambiguity.jsx'), module => module.Ambiguity),
-  },
   gpr: {
     title: 'Ground-penetrating radargram',
     Component: lazyView(() => import('./gpr.jsx'), module => module.GroundRadar),
@@ -95,5 +83,14 @@ export const labs = {
     'radar-bench-measurement': ['ReferencePlaneLab', 'Move the zero point of a measurement'],
     'waveguide-modes': ['WaveguideLab', 'Which waves fit in a guide'],
     'bench-delay': ['BenchLab', 'Find and remove a fixed delay'],
+  }),
+  ...foundationLabs(() => import('./foundations/WaveformLabs.jsx'), {
+    'radar-principle-families': ['PrincipleLab', 'Which wave can measure distance?'],
+    chirp: ['CompressionLab', 'Turn a long pulse into a sharp peak'],
+    ambiguity: ['AmbiguityLab', 'When speed looks like delay'],
+    'range-doppler': ['RangeDopplerLab', 'Sort echoes by range and speed'],
+    'pulsed-coverage-and-revisit': ['CoverageTimingLab', 'Share time between range, speed and directions'],
+    'radar-plot-processing': ['PlotExtractionLab', 'From cells to plots'],
+    fmcw: ['FmcwLab', 'Measure with a frequency sweep'],
   }),
 };

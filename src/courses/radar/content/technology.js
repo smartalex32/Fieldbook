@@ -120,13 +120,23 @@ export const technology = [
     title: 'Coherent processing & plot extraction',
     summary: 'Distinguish radio samples, detections, consolidated plots, and tracks.',
     lab: 'radar-plot-processing',
+    intuition: 'On a photo of the night sky one bright star covers several pixels. You still count one star and mark its middle. A radar does the same with its cells.',
+    figureAfter: 'Plot extraction',
+    conceptFigures: {
+      'Phase, frequency, and pulse-pair estimates': 'pulse-pair',
+      'Clutter handling': 'notch-cuts-rain',
+    },
+    labPrompt: 'The two boats give two plots. Lower Threshold to 1.5 and see plots that belong to no boat. Then set Threshold to 4 and lower Cells between the boats until only one plot remains.',
     concepts: [
-      { title: 'Phase, frequency, and pulse-pair estimates', text: 'I/Q demodulation preserves signed phase rotation. Pulse-pair processing estimates mean Doppler from the phase of successive-sample correlation. An FFT shows energy across Doppler bins. Magnitude-only detection discards the phase reference. Blind speeds arise when a sampled periodic phase increment wraps to the same value as a stationary echo.' +
-          "\n\nPulse-pair processing averages products of successive samples and takes their argument to estimate the average phase increment. Convert the phase to a frequency with the known pulse interval. If the correlation is weak or the phase wrapped, report the confidence and ambiguity limits before interpreting it as wind speed." },
-      { title: 'Clutter handling', text: 'A clutter map records recurring background returns by position. Moving-return filters use slow-time variation. A wind estimate can help distinguish atmospheric drift from other phenomena in weather processing. Legacy approaches include Dicke Fix for short interference spikes and fast time constant filtering for removing slowly varying components.' +
-          "\n\nStationary terrain and precipitation can overlap in measured Doppler, especially near zero radial wind. Removing a narrow band around zero can reduce clutter while also suppressing valid weather. Compare processed and unprocessed data and mark where the filter has materially reduced sensitivity." },
-      { title: 'Plot extraction', text: 'A detector flags cells, a plot extractor merges neighboring returns or consecutive hits, and a plot combiner reconciles observations from channels or sweeps. A sliding window can test local persistence. A weighted center gives a candidate position, while measurement timestamps let later software compare or fuse reports at the correct time.' +
-          "\n\nA threshold crossing is one candidate range–angle or range–Doppler cell. Nearby candidates often belong to the same physical response, so plot extraction clusters them and estimates location and uncertainty. A tracker needs the plot timestamp and formation choices to distinguish a real trajectory change from processing jitter." },
+      { title: 'Phase, frequency, and pulse-pair estimates', text: 'The phase of an echo shows small movements. Pulse-pair processing compares each pulse with the next and averages the turn in phase. With the time between pulses, this gives the mean speed. Weather radars often use it.' +
+          '\n\nAn FFT shows more. It lists how much echo there is at each speed. If the radar keeps only the strength of the echo, the phase is gone and so is the speed.' +
+          '\n\nThe average turn is reliable only if the pulses resemble each other. A turn of more than half a circle is read as a smaller one, so the speed can be wrong.' },
+      { title: 'Clutter handling', text: 'Clutter is every echo you do not want for the task at hand. A clutter map stores the usual echo of each place. A filter can also remove whatever hardly moves.' +
+          '\n\nSuch a filter is not free of side effects. Rain that moves across the beam has almost no speed toward the radar, so it is weakened as well. Compare the data before and after the filter, and mark where the radar has become less sensitive.' +
+          '\n\nOlder sets used special circuits. The Dicke Fix reduced short bursts of interference. A fast time constant filter reduced echoes that change slowly with range.' },
+      { title: 'Plot extraction', text: 'A detector marks each cell whose echo is above a threshold. One object usually fills several cells. The plot extractor joins neighbouring cells into one plot and gives its centre, often weighted by strength.' +
+          '\n\nA plot is a single report of an object at one time. A track, which comes later, joins plots from several scans.' +
+          '\n\nEvery plot needs the time at which it was measured. A moving object has already gone on when the report arrives. Without the right time, its predicted place is wrong.' },
     ],
     questions: [{ prompt: 'Why retain a precise measurement timestamp when forwarding a consolidated plot?', answer: 'Beam dwell, processing, and transport all introduce delays. A tracker predicts to the measurement time before comparing a plot to its prediction. Treating arrival time as measurement time systematically shifts a moving estimate.' }],
     sources: [tutorial('Radartutorial · Signal processing', '10.processing/en/sp01.en.html'), tutorial('Radartutorial · Radar devices index', '06.antennas/en/an02.en.html')],
@@ -259,13 +269,23 @@ export const technology = [
     title: 'Radar modes, geometries & waveform families',
     summary: 'Compare what a radar can learn from different outgoing waveforms and from different placements of its transmitter and receiver.',
     lab: 'radar-principle-families',
+    intuition: 'You can measure how far away someone is by a clap, by a tune or by overhearing a church bell and its echo. Radars use all three ideas.',
+    figureAfter: 'CW, pulsed, FMCW, and impulse radar',
+    conceptFigures: {
+      'Coded and noise-like waveforms': 'code-match',
+      'Baseline and passive sensing': 'passive-radar-scene',
+    },
+    labPrompt: 'With Steady tone selected, move Distance to the object. The echo shifts, but the chart below does not change. Then choose Short pulse and Sweep and find the peak.',
     concepts: [
-      { title: 'CW, pulsed, FMCW, and impulse radar', text: 'Unmodulated CW measures radial motion by Doppler but has no timing marker for absolute distance. Pulsed radar measures echo delay directly. FMCW encodes delay in the beat frequency. Ultra-wideband impulse systems use short time structure to separate closely spaced delays.' +
-          "\n\nAn unmodulated continuous tone reveals radial motion through phase evolution but has no unique transmit-time feature to measure range. A pulse provides an obvious time origin. A linear frequency sweep encodes delay as the frequency difference between the current waveform and its delayed copy." },
-      { title: 'Coded and noise-like waveforms', text: 'Phase or frequency codes let a receiver correlate returns with a known waveform. Barker and Frank codes are examples of distinct families. Noise radar adds a recorded or reproducible noise-like reference to make that correlation possible. The ambiguity function summarizes how the response changes with delay and Doppler.' +
-          "\n\nAfter receiving a coded waveform, compare the captured samples with shifted copies of the known code. At the matching delay the contributions add. Wrong alignments leave residual sidelobes. The receiver needs a trustworthy reference even when the waveform looks random in an ordinary time plot." },
-      { title: 'Baseline and passive sensing', text: 'With separate transmit and receive sites, a measured travel time describes the sum of two path lengths. Constant path sum traces an ellipse in a plane. A passive receiver can use an independent illumination source and a reference channel. Interpretation then depends on that source’s waveform and geometry, which the instrument does not control.' +
-          "\n\nA passive receiver often uses the direct broadcast as a reference and a separate surveillance channel for scattered copies. The two channels lead to excess-path delay and a bistatic Doppler estimate. A cooperative aircraft transponder, by contrast, generates an intentional reply." },
+      { title: 'CW, pulsed, FMCW, and impulse radar', text: 'A continuous-wave (CW) radar sends a steady tone. Motion changes the frequency of the echo, so the radar can measure speed. The tone has no mark in time, so it cannot measure distance.' +
+          '\n\nA pulsed radar sends short bursts and measures the delay of each echo. A frequency-modulated continuous-wave (FMCW) radar sends sweeps. While the echo travels, the sweep moves on. The difference in frequency then shows the delay.' +
+          '\n\nAn impulse radar sends extremely short bursts with a very wide range of frequencies, called ultra-wideband. It can separate objects that lie close together.' },
+      { title: 'Coded and noise-like waveforms', text: 'A long signal can carry a code, for example a known order of phase changes. The receiver compares the echo with shifted copies of the code, which is called correlation. At the right shift all parts agree. At other shifts a small rest remains, the side lobes. Barker and Frank codes are two examples.' +
+          '\n\nNoise radar works in the same way. Its signal looks random, but the receiver keeps an exact copy.' +
+          '\n\nHow well a signal separates different delays and speeds is described by its ambiguity function. A later lesson draws it.' },
+      { title: 'Baseline and passive sensing', text: 'A bistatic radar has its transmitter and receiver in different places. The delay then tells the length of the whole path, out and back. All points with the same total lie on an ellipse around the two places.' +
+          '\n\nA passive radar uses a signal that someone else sends, such as a broadcast. One channel receives it directly as the reference. A second channel looks for scattered copies, which arrive a little later. How well this works depends on a transmitter that the radar does not control.' +
+          '\n\nThe transponder of an aircraft is something else. It answers on purpose with its own signal.' },
     ],
     questions: [{ prompt: 'Can an uninterrupted, single-frequency CW signal distinguish two stationary reflectors at different ranges?', answer: 'A single tone has no unambiguous time reference. A composite phase can result from many ranges. Add frequency or time structure to make delay observable.' }],
     sources: [tutorial('Radartutorial · Radar principles', '02.basics/en/rp03.en.html'), tutorial('Radartutorial · Bistatic radar', '05.bistatic/en/bs03.en.html')],
@@ -276,13 +296,21 @@ export const technology = [
     title: 'Pulsed coverage, blanking & revisit',
     summary: 'Relate the time available for a scan to usable range, velocity, and coverage.',
     lab: 'pulsed-coverage-and-revisit',
+    intuition: 'A lighthouse keeper with one lamp must choose. Turn quickly and see each boat often but briefly, or turn slowly and look longer. A scanning radar makes the same choice.',
+    figureAfter: 'Blanking and second-trip echoes',
+    conceptFigures: {
+      'Dwell per solid angle': 'dwell-and-revisit',
+      'The range–velocity tradeoff': 'range-speed-trade',
+    },
+    labPrompt: 'Move Distance to the object from 100 to 200 km and compare the true and the shown distance. Then lower Pulse repetition frequency to 700 Hz. The distance is right again. Read the new speed limit and the time for one full turn.',
     concepts: [
-      { title: 'Blanking and second-trip echoes', text: 'A shared-antenna pulsed receiver often cannot hear during transmit and recovery. A first approximation to minimum measurable range is \\(\\frac{c(\\tau+t_r)}{2}\\), using the speed of light \\(c\\), pulse duration \\(\\tau\\), and recovery time \\(t_r\\). A late echo from an earlier pulse can be reported at an apparently short range if the processor assigns it to the next pulse.' +
-          "\n\nBlanking creates an interval during which receive data are invalid. A first pulse may have finished transmitting but still be too recent for a stable echo measurement. A second-trip echo has the opposite problem: it arrives very late and can be assigned to the wrong pulse, so the reported range appears too short." },
-      { title: 'Dwell per solid angle', text: 'If a scan must come back every minute, looking in more directions leaves less time for each. Dwell is the time spent on one look. Revisit time is the time between successive looks in the same direction. In an idealized uniform search, received energy per direction scales with average transmit power, receive effective aperture, and scan time, divided by the scanned solid angle. Pattern overlap, scan loss, propagation, and clutter change real performance.' +
-          "\n\nRevisit time measures how long until observations return to the same region. Dwell measures exposure during a single look. Spending additional dwell on one sector improves its data but lengthens or reallocates the scan. A coverage map with revisit statistics shows this trade better than looking at average rotation alone." },
-      { title: 'The range–velocity tradeoff', text: 'For uniform PRF, unambiguous range scales inversely with PRF while the two-sided Doppler span grows with PRF. Weather processors can compare observations made with more than one repetition interval to test range or velocity alias hypotheses.' +
-          "\n\nPlot the maximum conventional unambiguous range and speed against pulse repetition frequency. They move in opposite directions when wavelength is fixed. Choosing a repetition pattern starts with the required region and motion, then checks whether multiple measurements can support the necessary ambiguity resolution." },
+      { title: 'Blanking and second-trip echoes', text: 'A radar with a shared antenna cannot hear while it sends, or while its receiver recovers. The nearest range is about \\(\\frac{c(\\tau+t_r)}{2}\\). Here \\(c\\) is the speed of light, \\(\\tau\\) is the pulse length and \\(t_r\\) is the recovery time.' +
+          '\n\nAn echo can also come too late. If the next pulse has already left, a simple radar measures the delay from that pulse. The object then appears much too close. This is a second-trip echo.' },
+      { title: 'Dwell per solid angle', text: 'The time a radar spends on one direction is the dwell. The time until it looks there again is the revisit time.' +
+          '\n\nIf the time for a full scan is fixed, more directions leave less time for each. For a simple search, three things increase the energy that comes back from each direction. They are more average power, a larger receiving antenna and a longer scan. A larger piece of sky reduces it.' +
+          '\n\nA radar can spend more time on one sector, but the rest then waits longer. A map of revisit times shows this better than the speed of rotation.' },
+      { title: 'The range–velocity tradeoff', text: 'The pulse repetition frequency (PRF) sets two limits. A high PRF leaves little time before the next pulse, so the largest clear range is short. A low PRF leaves the phase much time to turn, so the largest clear speed is low.' +
+          '\n\nAt a fixed wavelength you cannot improve both with a single PRF. Weather radars often measure with two or more and compare the results. A wrong range or speed changes between them, while the right one stays.' },
     ],
     questions: [{ prompt: 'A pulse lasts 1 μs and receiver recovery needs another 0.5 μs. What is the nominal blanked range?', answer: 'About 225 m, using 150 m per microsecond of round-trip delay. Actual availability also depends on protection, receiver settling, and the minimum usable fraction of an echo.' }],
     sources: [tutorial('Radartutorial · Radar timing', '01.basics/en/rb02.en.html'),
@@ -359,13 +387,21 @@ export const technology = [
     title: 'Ambiguity functions & stretch processing',
     summary: 'See how Doppler changes the matched-filter estimate of delay for a swept pulse.',
     lab: 'ambiguity',
+    intuition: 'If a familiar song sounds too high, you may guess it was sped up or that you came in at a different place. When a song only ever rises, the two guesses are easy to mix up. A rising sweep has this problem.',
+    figureAfter: 'Delay and Doppler jointly',
+    conceptFigures: {
+      'Coupling in a linear sweep': 'two-shifts-look-alike',
+      'Stretch processing and phase codes': 'stretch-processing',
+    },
+    labPrompt: 'Raise Doppler shift of the echo to +2.0 turns and see the peak move to the wrong delay. Choose Falling sweep and compare the direction. Then choose Plain pulse. Now the match collapses instead of sliding.',
     concepts: [
-      { title: 'Delay and Doppler jointly', text: 'An ambiguity function compares a waveform with copies shifted in time and frequency. Its main lobe shows how delay and Doppler deviations affect the response. The zero-Doppler slice is the magnitude of the waveform autocorrelation.' +
-          "\n\nCompare a waveform with a copy that has both shifted in time and rotated in phase at a constant rate. Sweep those shifts to obtain the ambiguity surface. Cuts at zero Doppler or zero delay answer different resolution questions, and an isolated bright origin is desirable when both quantities must be estimated independently." },
-      { title: 'Coupling in a linear sweep', text: 'At a fixed Doppler mismatch, a delay shift can partially compensate the chirp’s frequency shift. This tilts the ambiguity ridge. Opposite sweep directions tilt the ridge in opposite directions. Real waveforms and receiver windows change sidelobes and peak width.' +
-          "\n\nMixing a delayed chirp with a reference creates a beat frequency proportional to delay in the stationary case. A Doppler shift changes the same beat frequency, so one measurement admits several pairs of delay and Doppler. Distinct sweep slopes or repeated chirps provide additional constraints." },
-      { title: 'Stretch processing and phase codes', text: 'Stretch processing mixes a wideband received chirp with a reference chirp to map relative delays to a narrower beat-frequency band around a chosen range interval. Phase-coded pulses have a different correlation shape because their time structure comes from phase transitions.' +
-          "\n\nStretch processing samples the lower-frequency result after mixing a wide chirp with a reference chirp. The sampled beat band corresponds to a chosen range neighborhood. A phase-coded pulse instead changes phase according to a known sequence and uses correlation to focus delay. Compare the ambiguity and sidelobes under realistic Doppler." },
+      { title: 'Delay and Doppler jointly', text: 'The ambiguity function answers one question. How well does an echo match a copy that is wrong in both delay and Doppler shift? You can draw it as a map, with delay along one axis and Doppler along the other.' +
+          '\n\nA single small spot in the middle would be ideal, because then any error would be noticed. Real signals have ridges and side lobes. Along the line of zero Doppler, the map shows the usual output of the matched filter for an object at rest.' },
+      { title: 'Coupling in a linear sweep', text: 'An object that comes closer raises the frequency of the echo. On a rising sweep, a higher frequency also belongs to an earlier echo. The matched filter cannot tell the two apart, so it finds its best match at a slightly shorter delay.' +
+          '\n\nOn the map this makes a slanted ridge. A falling sweep slants the other way. Using both slopes, or many sweeps in a row, lets the radar separate distance and speed.' },
+      { title: 'Stretch processing and phase codes', text: 'A sweep with a wide bandwidth would need a very fast converter. Stretch processing avoids this. It mixes the echo with a reference sweep and keeps only the difference in frequency. Each delay becomes a steady tone, and the tones lie in a narrow band.' +
+          '\n\nThe price is a limited range window, because an echo far from the chosen range gives a tone outside the band.' +
+          '\n\nA phase-coded pulse works differently. It is found by comparing it with its code. Its peak does not slide along a ridge, but it can drop quickly when the Doppler shift is large.' },
     ],
     questions: [{ prompt: 'Why can the largest matched-filter response occur at the wrong delay when a chirped echo has unmodeled Doppler?', answer: 'Within the overlap of two chirps, changing the delay of the reference also changes its frequency. A delay offset can partly compensate the missing Doppler adjustment, shifting the peak along the tilted ambiguity ridge.' }],
     sources: [

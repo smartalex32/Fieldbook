@@ -8,11 +8,18 @@ export const engineeringIntroductions = [
     intro: true,
     questions: [],
     minutes: 5,
-    illustration: false,
     prerequisites: ['what-travels-in-a-radio-wave', 'how-an-echo-measures-distance'],
+    intuition: 'If you clap in a tunnel you can time the echo. If you hum steadily you cannot, because the echo of the hum sounds like the hum itself.',
+    figureAfter: 'A drawing against time',
+    conceptFigures: {
+      'A feature that can be recognised twice': 'recognise-twice',
+      'Processing means comparing records': 'slide-to-match',
+    },
     concepts: [
-      { title: 'A drawing against time', text: 'A waveform describes how a signal changes with time at a particular point. A signal may continue at a steady frequency, arrive in short bursts called pulses, or change frequency during a burst. The rapid underlying oscillation is the carrier. A slower rise and fall in its amplitude gives the burst its outline, called the envelope.' },
-      { title: 'A feature that can be recognised twice', text: 'A short burst has a beginning the receiver can recognise when it returns. A continuous, unchanging tone has no distinctive beginning in the middle of its transmission. Many possible delays would leave the same part of the cycle visible. A sweep, also called a chirp, changes frequency in a known sequence and gives successive parts of the transmission different frequencies.' },
+      { title: 'A drawing against time', text: 'A waveform describes how a signal changes with time at a particular point. A signal may continue at a steady frequency, arrive in short bursts called pulses, or change frequency during a burst.' +
+          '\n\nThe rapid underlying oscillation is the carrier. A slower rise and fall in its amplitude gives the burst its outline, called the envelope.' },
+      { title: 'A feature that can be recognised twice', text: 'A short burst has a beginning the receiver can recognise when it returns. A continuous, unchanging tone has no distinctive beginning in the middle of its transmission. Many possible delays would leave the same part of the cycle visible.' +
+          '\n\nA sweep, also called a chirp, changes frequency in a known sequence and gives successive parts of the transmission different frequencies.' },
       { title: 'Processing means comparing records', text: 'The receiver records a sequence of samples, individual readings taken at known times. A processor can compare this record with a copy of the transmitted pattern and look for a time shift that brings the two into line. The structure in the original signal determines which shifts can be told apart.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lectures 1 and 5, basic radar and pulse compression', url: radarLectures }],
@@ -26,9 +33,13 @@ export const engineeringIntroductions = [
     minutes: 5,
     prerequisites: ['what-a-waveform-tells-the-receiver', 'iq-phasors-spectra'],
     figureAfter: 'The same delay on successive pulses',
+    intuition: 'A teacher marks attendance on one row per day and one column per pupil. Reading along a row or down a column answers different questions. A radar record works the same way.',
+    conceptFigures: { 'One listening interval': 'one-row-of-samples', 'Which differences survive': 'turning-column' },
     concepts: [
-      { title: 'One listening interval', text: 'Imagine a page with a new row for every transmitted pulse. The first entry in a row is taken just after that pulse, the next a little later, and so on. Reading across a row follows time since transmission. Echoes farther along this row had longer journeys, provided they all came from the same pulse.' },
-      { title: 'The same delay on successive pulses', text: 'Reading down one column follows the same delay after successive transmissions. The strength or phase can change down the column even if the echo stays in roughly the same range interval. Timing within one pulse record is called fast time. Timing from one pulse to the next is called slow time. Both are ordinary time, indexed in different ways.' },
+      { title: 'One listening interval', text: 'Imagine a page with a new row for every transmitted pulse. The first entry in a row is taken just after that pulse, the next a little later, and so on.' +
+          '\n\nReading across a row follows time since transmission. Echoes farther along this row had longer journeys, provided they all came from the same pulse.' },
+      { title: 'The same delay on successive pulses', text: 'Reading down one column follows the same delay after successive transmissions. The strength or phase can change down the column even if the echo stays in roughly the same range interval.' +
+          '\n\nTiming within one pulse record is called fast time. Timing from one pulse to the next is called slow time. Both are ordinary time, indexed in different ways.' },
       { title: 'Which differences survive', text: 'The width and shape of an echo influence whether two returns can be separated along a row. The number of rows and the time between them influence which pulse-to-pulse changes can be seen. This is why the same record can tell us about both range and motion.' },
     ],
     sources: [{ label: 'MIT Lincoln Laboratory · Introduction to Radar Systems, lecture 8, Pulse Doppler Techniques', url: radarLectures }],
