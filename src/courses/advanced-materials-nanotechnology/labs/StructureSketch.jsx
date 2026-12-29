@@ -279,7 +279,7 @@ export function CarbonEdge({ form }) {
   const sheetY = 118;
   const line = (y, key, dashed) => <line key={key} x1={40} x2={320} y1={y} y2={y} stroke={carbon} strokeWidth={5}
     strokeLinecap="round" strokeDasharray={dashed} />;
-  const groupsAt = form === 'oxide' ? [70, 120, 170, 220, 270] : form === 'reduced' ? [200] : [];
+  const groupsAt = form === 'oxide' ? oxideGroups.map((_, i) => 70 + 65 * i) : form === 'reduced' ? [200] : [];
   const path = {
     sheet: { text: 'one continuous in-plane path', broken: false },
     stack: { text: 'fast along sheets, slower across gaps', broken: false },

@@ -4,10 +4,20 @@
 
 ## Visible errors and mismatches
 
-- `labs/SurfaceScaling.jsx:69–75,93–104`. At default n=1 the clock starts at its end, so status claims exposed cut faces despite 1³=1 intact piece. For n=2 at reset, “Pieces touching” accompanies the separated result 120000 nm². The exposed exterior is still 60000 nm². Give n=1 its own intact status and label the separated prediction throughout replay. Plot gain n under its own formula.
-- `labs/Confinement.jsx:21,38–46,80`. Energy marks stay 120 drawing units apart as the physical gap quadruples from 2 to 1 nm. Label the axis E/E₁ and distinguish the real part of a wave from probability. At phase π/2 the first drawn curve goes flat because cos(π/2)=0, yet the probability density of this stationary state is unchanged. Add a stationary squared envelope.
-- `labs/StructureSketch.jsx:36–37,282` draws four oxide groups in plan but five on the paired path. Use the same four sites or explicitly identify separate sketches. The counts are symbolic.
-- `labs/Confinement.jsx:17–21` also changes well width on a compressed scale. A 1 nm well spans 60 drawing units and 10000 nm spans 190. Label the horizontal drawing schematic. Use the labelled width for comparisons.
+The reproductions below describe the original source at `ea3499c7`. Use `git show ea3499c7:src/courses/advanced-materials-nanotechnology/path` for those line numbers. The status at the start of each item records this correction pass. The rest of the plan describes future work.
+
+- **Corrected.** Separated the area exposed now from the prediction and hid playback for an intact cube. [`labs/SurfaceScaling.jsx:71`](../src/courses/advanced-materials-nanotechnology/labs/SurfaceScaling.jsx#L71) · [`labs/SurfaceScaling.jsx:93`](../src/courses/advanced-materials-nanotechnology/labs/SurfaceScaling.jsx#L93) · [`labs/models.js:35`](../src/courses/advanced-materials-nanotechnology/labs/models.js#L35)
+  - Before — `labs/SurfaceScaling.jsx:69–75,93–104`. At default n=1 the clock starts at its end, so status claims exposed cut faces despite 1³=1 intact piece. For n=2 at reset, “Pieces touching” accompanies the separated result 120000 nm². The exposed exterior is still 60000 nm². Give n=1 its own intact status and label the separated prediction throughout replay. Plot gain n under its own formula.
+  - Check — At n = 2, reset exposes 60,000 nm² and a separation step exposes 120,000 nm². The predicted gain remains 2×.
+- **Corrected.** The axis uses E/E₁. Stationary shading shows relative probability density alongside the moving real part. [`labs/Confinement.jsx:38`](../src/courses/advanced-materials-nanotechnology/labs/Confinement.jsx#L38) · [`labs/Confinement.jsx:81`](../src/courses/advanced-materials-nanotechnology/labs/Confinement.jsx#L81) · [`labs/models.js:42`](../src/courses/advanced-materials-nanotechnology/labs/models.js#L42)
+  - Before — `labs/Confinement.jsx:21,38–46,80`. Energy marks stay 120 drawing units apart as the physical gap quadruples from 2 to 1 nm. Label the axis E/E₁ and distinguish the real part of a wave from probability. At phase π/2 the first drawn curve goes flat because cos(π/2)=0, yet the probability density of this stationary state is unchanged. Add a stationary squared envelope.
+  - Check — Four phase steps reach 90°. The ground-state line goes flat while its density at the centre stays at its peak.
+- **Corrected.** Both views now use the same count of oxygen groups. [`labs/StructureSketch.jsx:282`](../src/courses/advanced-materials-nanotechnology/labs/StructureSketch.jsx#L282)
+  - Before — `labs/StructureSketch.jsx:36–37,282` draws four oxide groups in plan but five on the paired path. Use the same four sites or explicitly identify separate sketches. The counts are symbolic.
+  - Check — Count four squares in each oxide view and one in each reduced view.
+- **Corrected.** Marked the well width as schematic and directed readers to L. [`labs/Confinement.jsx:50`](../src/courses/advanced-materials-nanotechnology/labs/Confinement.jsx#L50)
+  - Before — `labs/Confinement.jsx:17–21` also changes well width on a compressed scale. A 1 nm well spans 60 drawing units and 10000 nm spans 190. Label the horizontal drawing schematic. Use the labelled width for comparisons.
+  - Check — Compare the labelled 1, 2 and 10,000 nm widths with the compressed schematic.
 - Scoring. No wrong key established. The spectral width question at `carbon.js:59` agrees with Mak and colleagues.
 
 ## Sequence and shared parts
