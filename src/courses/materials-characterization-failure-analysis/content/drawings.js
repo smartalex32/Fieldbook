@@ -62,6 +62,32 @@ const placements = {
     ['Track mass under a declared programme', 'mass-steps'],
     ['Keep the denominator and atmosphere', 'residue-pair'],
   ],
+  'choose-a-load-test': [
+    ['Start with how the load arrives', 'load-history'],
+    ['Separate geometry from response', 'geometry-pair'],
+  ],
+  'tensile-stress-strain': [
+    ['Divide by original dimensions', 'coupon-gauge'],
+    ['Read the slope and the offset', 'slope-offset'],
+    ['Read the maximum and what follows', 'last-load'],
+  ],
+  'compression-hardness-and-impact': [
+    ['Check compression geometry and alignment', 'crush-bow'],
+    ['Use a declared hardness scale', 'indent-read'],
+    ['Measure impact energy under matched conditions', 'pendulum-loss'],
+  ],
+  'fracture-toughness': [
+    ['Account for a sharp crack', 'fracture-toughness'],
+    ['Use compatible conditions', 'toughness-test'],
+  ],
+  'fatigue-testing': [
+    ['Describe the load cycle', 'cycle-extrema'],
+    ['Keep runouts and avoid unsupported extrapolation', 'runout-arrows'],
+  ],
+  'creep-testing': [
+    ['Hold a condition and measure the other quantity', 'hold-pair'],
+    ['Read the shape and rate', 'rate-segment'],
+  ],
 };
 export function illustrate(lesson) {
   if (!placements[lesson.id]) return lesson;

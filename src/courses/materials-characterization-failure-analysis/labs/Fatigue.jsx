@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { Arrow, DualStage, Lab, Plot, PlotStage, Schematic, Select, Text, number, primary, secondary, tone, warning } from './LabParts.jsx';
-import { fatigueSummary } from './models.js';
+import { cycleExtremes, fatigueSummary } from './models.js';
 
 // The stress ratio fixes both extrema. The waveform between them is illustrative.
 function LoadingCycle({ amplitude }) {
-  const ratio = 0.1;
-  const high = 2 * amplitude / (1 - ratio);
-  const low = high * ratio;
-  const mean = (high + low) / 2;
+  const { high, mean, low } = cycleExtremes(amplitude);
   const y = stress => 210 - stress * 0.38;
   const points = Array.from({ length: 121 }, (_, index) =>
     [94 + 2 * index, y(mean - amplitude * Math.cos(Math.PI * index / 30))].join(','));
@@ -36,6 +33,7 @@ export default function Fatigue({ amplitude = 120 }) {
     choices={[[ '120', '120 MPa' ], [ '180', '180 MPa' ]]} />}
     metrics={[
       ['Specimens / recorded failures', rows.length + ' / ' + failures],
+      ['Maximum stress', number(cycleExtremes(Number(load)).high) + ' MPa'],
       ['Omitted invalid records', omitted],
       ['Sample median of failure lives', median == null ? 'Unresolved' : median.toLocaleString('en-US') + ' cycles'],
     ]}

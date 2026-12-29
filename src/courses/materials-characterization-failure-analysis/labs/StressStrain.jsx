@@ -13,7 +13,7 @@ function Coupon({ section, length, selected }) {
   const right = rest + extensionMm * 70;
   const reach = forceKn * 6;
   return <Schematic height={180}
-    label={`Tensile specimen with ${section} mm² original section and ${length} mm original gauge. At ${forceKn} kN the gauge extends by ${extensionMm} mm.`}>
+    label={`A-T1 tensile specimen with ${section} mm² original section and ${length} mm original gauge. At ${forceKn} kN the gauge extends by ${extensionMm} mm.`}>
     <Dimension x1={left} y1={80 - half} x2={rest} y2={80 - half} offset={half - 43} size={14} label={length + ' mm'} />
     <path d={`M${left - 44} 53h21Q${left - 15} ${80 - half} ${left} ${80 - half}H${right}
       Q${right + 15} ${80 - half} ${right + 23} 53h21v54h-21
@@ -68,7 +68,7 @@ export default function StressStrain({ area = 20, gauge = 50, row = 1 }) {
     rows={rows.map((record, idx) => [idx === rows.length - 1 ? '6 · Final recorded' : String(idx + 1),
       record.forceKn, record.extensionMm, number(record.stressMpa, 6), number(record.strain, 9)])}
     interpretation="One synthetic force–extension record stays fixed. Changing the original section or gauge changes its reported engineering curve. This sparse record supports an illustrative slope and a maximum, with no reported yield value or material allowable.">
-    <PlotStage formula="Tensile specimen" status={`Row ${index + 1} of ${rows.length}`}
+    <PlotStage formula="A-T1 · Tensile specimen" status={`Row ${index + 1} of ${rows.length}`}
       captionLeft="Pull arrows scale with load. Extension is exaggerated and width indicates original area.">
       <Coupon section={section} length={length} selected={selected} />
     </PlotStage>

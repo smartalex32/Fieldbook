@@ -129,6 +129,17 @@ export function engineeringCurve(areaMm2 = 20, gaugeMm = 50) {
     maxStressMpa: Math.max(...rows.map(row => row.stressMpa)) };
 }
 
+// Mode I, wide plate. Convert the edge length from millimetres to metres for MPa√m.
+export function openingValue(lengthMm, stressMpa) {
+  return 1.12 * stressMpa * Math.sqrt(Math.PI * lengthMm / 1000);
+}
+
+export function cycleExtremes(amplitude, ratio = 0.1) {
+  const high = 2 * amplitude / (1 - ratio);
+  const low = high * ratio;
+  return { high, low, mean: (high + low) / 2 };
+}
+
 const fatigueCases = {
   120: [[800000, 'failure'], [1000000, 'runout'], [1000000, 'runout']],
   180: [[200000, 'failure'], [300000, 'failure'], [400000, 'failure']],
