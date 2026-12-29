@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { courseHref } from '../../src/courses.js';
+import { eachEquation } from './each-equation.js';
 
 /** Opens the lab of one lesson, with short ways to read a result and set a control. */
 export async function openLab(page, course, lessonId) {
@@ -23,7 +24,7 @@ export async function expectEquationsExplained(page, course) {
     await page.goto('/' + courseHref(course, lesson));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
     if (lesson.markdown) await expect(page.locator('#concepts article .lesson-markdown').first()).toBeVisible();
-    for (const equation of await page.locator('main .equation-trigger').all()) {
+    for await (const equation of eachEquation(page, page.locator('main .equation-trigger'))) {
       if (!await equation.isVisible()) continue;
       await equation.press('Enter');
       const terms = page.getByRole('tooltip');
