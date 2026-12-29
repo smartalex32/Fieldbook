@@ -5,7 +5,9 @@ import { diagrams } from './content/diagrams.js';
 import Mission from './figures/Mission.jsx';
 import Ground from './figures/Ground.jsx';
 import Visibility from './figures/Visibility.jsx';
+import Planning from './figures/Planning.jsx';
 const drawings = {
+  ...Planning,
   ...Visibility,
   ...Ground,
   ...Mission,

@@ -99,4 +99,48 @@ export const diagrams = {
     'Only the middle carries data',
     'At 50 Mbit/s the shaded 490 seconds carry 24.5 Gbit. The empty ends of this 619.63-second pass still count as time above the mask.',
   ],
+  'shared-antenna': [
+    'One dish promised twice',
+    'Both jobs need the antenna from 10:06 to 10:08. The hatched two minutes cannot go to both missions.',
+  ],
+  'plan-gap': [
+    'Space between bookings',
+    'Starting the second job at 10:10 removes the overlap. The station still needs until 10:13 to get ready.',
+  ],
+  'conflict-lanes': [
+    'Ten fixed requests',
+    'Pairs of rows show one station. Each dashed tail allows five minutes to reset it. The hatched part of R4 and R6 also demands Wren at two stations at once.',
+  ],
+  'best-subset': [
+    'Which bookings change?',
+    'The best weighted plan drops R2 and adds R1 and R5. Those two changes bring 17 Gbit more data and 42 more weighted units.',
+  ],
+  'recorder-step': [
+    'A single recording',
+    'The darker section shows the new 36 Gbit beside the original 40 Gbit. Together they occupy 76 Gbit of the 256 Gbit recorder.',
+  ],
+  'recorder-peaks': [
+    'The busiest moment of the day',
+    'The solid portion shows what remains at the end of the day. The open extension reaches the peak. With Highmoor alone just 16 Gbit of space remain at the peak.',
+  ],
+  'activity-bars': [
+    'Two jobs on one supply',
+    'Imaging adds 120 W to the 180 W basic load. The transmitter adds another 90 W while both run.',
+  ],
+  'power-cap': [
+    'Time above the 360 W limit',
+    'Starting both jobs at 13:40 draws 390 W for six minutes. Waiting until the image ends keeps the peak at 300 W.',
+  ],
+  'shadow-energy': [
+    'Where the battery energy goes',
+    'During the 33.34-minute eclipse the spacecraft uses 100.02 Wh. At 90% efficiency the battery supplies about 111.13 Wh. The difference is lost in conversion.',
+  ],
+  'image-phase': [
+    'Move the same six minutes',
+    'The first recording starts in sunlight. The second lies inside the shaded eclipse and costs the battery an extra 13.33 Wh.',
+  ],
+  'charge-floor': [
+    'Lowest energy on the first lap',
+    'With the early image the lowest energy is about 488.87 Wh. That leaves about 69 Wh above the 420 Wh floor.',
+  ],
 };

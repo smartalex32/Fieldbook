@@ -279,6 +279,9 @@ export function recorderTimeline({
   const windows = passes ?? contactPlan({ stationIds, maskDeg, orbit }).passes;
   const capacity = capacityGbit * 1e9;
   let fill = Math.min(initialGbit * 1e9, capacity);
+  // Keep exact turns for the plot, independently of the five-minute inspection table.
+  const profile = [{ t: 0, fillGbit: fill / 1e9, lostGbit: 0 }];
+  let previousChange;
   let generated = 0; let downlinked = 0; let lost = 0; let peak = fill;
   const rows = [];
   for (let t = 0; t < 86400 - 1e-9; t += stepS) {
@@ -288,16 +291,23 @@ export function recorderTimeline({
     const imaging = timeSinceImagingStart < imagingMinPerOrbit * 60;
     const contact = windows.some(pass => pass.start <= mid && mid < pass.end);
     const gain = imaging ? imagingRateBps * dt : 0;
+    const before = fill;
+    const previousLoss = lost;
     generated += gain;
     fill += gain;
     const drain = Math.min(contact ? downlinkRateBps * dt : 0, fill);
     fill -= drain;
     downlinked += drain;
     if (fill > capacity) { lost += fill - capacity; fill = capacity; }
+    const change = fill - before;
+    const point = { t: t + dt, fillGbit: fill / 1e9, lostGbit: lost / 1e9 };
+    if (change === previousChange && lost === previousLoss && !previousLoss) profile[profile.length-1] = point;
+    else profile.push(point);
+    previousChange = change;
     peak = Math.max(peak, fill);
     if (Math.round(t) % 300 === 0) rows.push({ t: t + dt, fillGbit: fill / 1e9, lostGbit: lost / 1e9, contact, imaging });
   }
-  return { rows, generatedGbit: generated / 1e9, downlinkedGbit: downlinked / 1e9, lostGbit: lost / 1e9, endGbit: fill / 1e9, peakGbit: peak / 1e9 };
+  return { profile, rows, generatedGbit: generated / 1e9, downlinkedGbit: downlinked / 1e9, lostGbit: lost / 1e9, endGbit: fill / 1e9, peakGbit: peak / 1e9 };
 }
 
 // ---------- Energy ----------

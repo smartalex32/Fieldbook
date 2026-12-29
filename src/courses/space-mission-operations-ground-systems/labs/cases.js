@@ -8,3 +8,11 @@ export function deliveryBatch(late) {
 export function bufferedMbit(minute, failure = 4) {
   return Math.max(0, Math.min(9, minute) - failure) * 60;
 }
+
+export function activityLoad(offset) {
+  const watts = Array.from(
+    { length: 16 },
+    (_, minute) => 180 + (minute < 6 ? 120 : 0) + (minute >= offset && minute < offset + 6 ? 90 : 0),
+  );
+  return { watts, overlap: watts.filter(w => w > 360).length, peak: Math.max(...watts) };
+}
