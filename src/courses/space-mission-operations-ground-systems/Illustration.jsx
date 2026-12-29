@@ -11,7 +11,9 @@ import Packets from './figures/Packets.jsx';
 import Products from './figures/Products.jsx';
 import Health from './figures/Health.jsx';
 import Recovery from './figures/Recovery.jsx';
+import Readiness from './figures/Readiness.jsx';
 const drawings = {
+  ...Readiness,
   ...Recovery,
   ...Health,
   ...Products,

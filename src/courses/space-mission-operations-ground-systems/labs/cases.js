@@ -39,3 +39,8 @@ export function recoveryHold(charge, passes, approved) {
   if (!approved) return 'Await approval of this step.';
   return null;
 }
+
+export function guardCheck(plan, station, age) {
+  const ready = [plan, station, age !== null && age <= 2];
+  return { ready, eligible: ready.every(Boolean) };
+}

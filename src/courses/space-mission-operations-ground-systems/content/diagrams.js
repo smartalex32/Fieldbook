@@ -307,4 +307,36 @@ export const diagrams = {
     'One pass is still missing',
     'The open ring marks an unverified temperature. One good pass and an approval still leave the two-pass check incomplete.',
   ],
+  'rehearsal-time': [
+    'Room for another rehearsal',
+    'The three gaps each last a month. Starting three months before launch leaves time to correct problems and repeat the exercise.',
+  ],
+  'test-coverage': [
+    'What takes part in the test?',
+    'The first test uses a simulated radio alone. Adding the real desk and team lets us check what people see and how they respond.',
+  ],
+  'drill-lanes': [
+    'Five minutes to store at the station',
+    'The radio receives for nine minutes. When the network fails at minute 4, the station must keep the remaining five minutes locally.',
+  ],
+  'decision-trace': [
+    'Age of the last update',
+    'At minute 9 the last live receipt is five minutes old. The two-minute allowance ended at minute 6. Keep the original times when replaying stored frames.',
+  ],
+  'source-branches': [
+    'Two readings from the same source',
+    'Count 2731 gives 14.62 °C under version 7. Both the archive replay and the live console should give that value for this sample.',
+  ],
+  'release-cut': [
+    'A change between two readings',
+    'The first sample uses version 7 even when replayed after version 8 takes effect. Choose by the time of measurement.',
+  ],
+  'auto-gates': [
+    'Two out of three checks',
+    'The plan and the station are ready. The open ring marks missing evidence about the age of the sample. The next step stays on hold.',
+  ],
+  'age-rule': [
+    'Keep listening during a hold',
+    'A seven-minute-old sample exceeds the two-minute limit by five minutes. The dashed mark shows the limit. Reception continues while the uplink waits.',
+  ],
 };
