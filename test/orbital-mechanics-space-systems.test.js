@@ -7,6 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
+import { compareForces, compareSteps } from '../src/courses/orbital-mechanics-space-systems/labs/propagation-model.js';
 import { driftSpread, upCorrection, weightedMean } from '../src/courses/orbital-mechanics-space-systems/labs/evidence-model.js';
 import { reserve, transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
 import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
@@ -82,6 +83,7 @@ test('lesson equations survive Markdown parsing and the reference equations type
       ...lesson.questions.map(question => question.answer),
     ].filter(Boolean);
     for (const text of passages) {
+      assert.ok(!text.includes('\\n\\n'), lesson.id + ' has a literal paragraph escape');
       const expected = [...text.matchAll(/(\$\$?)([^$]+)\1/g)].length;
       let parsed = 0;
       renderToStaticMarkup(React.createElement(Markdown, {
@@ -403,4 +405,23 @@ test('all 65 in-flow drawings have a unique place, title and caption', () => {
   assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
   assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 12);
   for (const [title, caption] of Object.values(diagrams)) assert.ok(title && caption);
+});
+
+test('energy, node and force readouts cover extreme and coincident paths', () => {
+  for (const [e, step] of [[0, 10], [0.55, 180]]) {
+    const { series, momentumDrift } = compareSteps(e, step);
+    assert.ok(series.every(s => Number.isFinite(s.separation) && Number.isFinite(s.drift)));
+    assert.ok(Number.isFinite(momentumDrift));
+    assert.equal(series[0].drift, 0);
+  }
+  const polar = compareForces(1, 90, { j2: true });
+  near(polar.rate, 0, 1e-12);
+  assert.ok(polar.difference.at(-1).separation > 0);
+  const vacuum = compareForces(1, 10, { drag: true, densityScale: 0, areaPerMass: 0.005 });
+  assert.equal(vacuum.axisDelta, 0);
+  assert.ok(vacuum.difference.every(s => s.separation === 0));
+  const all = compareForces(6, 170, { j2: true, radiation: true, drag: true, areaPerMass: 0.1, densityScale: 5 });
+  assert.ok(all.dragMag < 8e-5 && all.srpMag < 6e-7);
+  near(all.srpMag, 5.928e-7, 1e-15);
+  assert.equal(all.dominant, 'Earth oblateness (J2)');
 });

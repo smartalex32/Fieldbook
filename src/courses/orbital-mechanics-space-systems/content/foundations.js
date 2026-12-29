@@ -208,7 +208,7 @@ Write $R_z$ and $R_x$ for right-handed turns about the fixed z and x axes. A pos
 
 $$C_{I\leftarrow P}=R_z(\Omega)R_x(i)R_z(\omega)$$
 
-Read the product from the right. Set the argument of periapsis $\omega$, then inclination $i$, then the node angle $\Omega$.` },
+Read the product from the right. Set the argument of periapsis $\omega$, then inclination $i$, then the node angle $\Omega$, the right ascension of the ascending node (RAAN).` },
     { title: 'Recover elements with oriented angles', text: math`Working backwards, the cross product of position $\mathbf r$ and velocity $\mathbf v$ points along the orbit normal. Cross the north direction into that normal to find the ascending node. In our example the plane tilts 30° and the node lies on the positive y axis.
 
 If the plane lies on the equator, the two normals line up or oppose each other. Their cross product vanishes. Report longitude instead of a node angle. If the orbit is circular, use a combined angle since there is no unique periapsis.`,

@@ -66,13 +66,12 @@ function Digits() {
 
 function Cycles({ eclipse=false }) {
   return <>
-    <Label x={200} y={30}>{eclipse?'One eclipse in each lap':'15 mean revolutions'}</Label>
+    <Label x={200} y={22}>{eclipse?'One eclipse in each lap':'15 mean revolutions'}</Label>
     {Array.from({length:15},(_,i)=><g key={i}>
       <rect x={35+i*22} y="61" width="22" height="32" stroke={c.primary} fill={c.primary} fillOpacity=".09" />
       {eclipse && <rect x={35+(i+2/3)*22} y="61" width={22/3} height="32" fill={c.violet} />}
     </g>)}
-    {[0,8,16,24].map((t,i)=><Label key={t} x={35+i*110} y={117}>{t} h</Label>)}
-    <Span x1={35} x2={57} y={47} />
+    {[0,8,16,24].map((t,i)=><Label key={t} x={35+i*110} y={53}>{t} h</Label>)}
     <Line from={[35,94]} to={[35,169]} dash="3 3" />
     <Line from={[57,94]} to={[365,169]} dash="3 3" />
     <Line from={[35,169]} to={[365,169]} color={c.primary} width={6} />

@@ -46,9 +46,9 @@ function Inverse() {
       <Label x={x} y={25}>Tilt {i}°</Label>
       <Line from={[x - 80, 151]} to={[x + 80, 151]} />
       <Line from={[x, 151]} to={[x, 41]} dash="4 3" />
-      <Arrow x1={x} y1={151} x2={x + 100 * Math.sin(i * RAD)} y2={151 - 100 * Math.cos(i * RAD)} color={c.primary} />
+      <Arrow x1={x} y1={151} x2={x + 100 * Math.sin(i * RAD)} y2={151 - 100 * Math.cos(i * RAD)} color={c.primary} width={3} />
       <Label x={x - 9} y={79} anchor="end" fill={c.primary}>Normal</Label>
-      {i > 0 && <Arrow x1={x} y1={151} x2={x + 50} y2={151} color={c.accent} />}
+      {i > 0 && <Arrow x1={x} y1={151} x2={x + 50} y2={151} color={c.accent} width={3.2} />}
       <Dot at={[x,151]} color={c.ink} />
       <Label x={x} y={186}>{i ? 'Node length 0.5' : 'No node'}</Label>
     </g>;
@@ -94,7 +94,7 @@ function OpenClocks() {
       {e < 1 ? <Line from={[x + 15,126]} to={[x + 33,126]} color={c.accent} width={4} /> :
         [[0, 4], [-5, -1]].map(([a,b]) => {
           const [x1,y1] = project(vectors.at(a)), [x2,y2] = project(vectors.at(b));
-          return <Arrow key={a} {...{ x1,y1,x2,y2 }} color={c.primary} />;
+          return <Arrow key={a} {...{ x1,y1,x2,y2 }} color={c.primary} head={12} width={3} />;
         })}
       <Label x={x - 10} y={245}>{e < 1 ? 'Returns' : 'Open'}</Label>
     </g>;

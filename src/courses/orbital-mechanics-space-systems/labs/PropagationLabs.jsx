@@ -2,10 +2,7 @@ import React, { useId, useMemo, useState } from 'react';
 import { Arrow, c, Dot, Label, Line } from '../figures/parts.jsx';
 import { ChipToggle, ControlGroup, LabInstrument, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Axes, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
-import {
-  conicState, dragAcceleration, EARTH_RADIUS, integrate, j2Acceleration, keplerState, MU,
-  nodalRate, norm, period, RAD, SOLAR_PRESSURE, specificEnergy, subtract,
-} from './orbit-model.js';
+import { compareForces, compareSteps } from './propagation-model.js';
 
 function formatDistance(meters) {
   const abs = Math.abs(meters);
@@ -78,8 +75,7 @@ function SeparationPlot({ samples, label }) {
 
 function DriftPlot({ samples }) {
   const duration = samples.at(-1).elapsed / 60;
-  const initial = specificEnergy(samples[0]);
-  const drift = samples.map(s => (specificEnergy(s) - initial) / Math.abs(initial));
+  const drift = samples.map(s => s.drift);
   const magnitude = Math.max(...drift.map(Math.abs), 1e-15);
   const exponent = Math.floor(Math.log10(magnitude));
   const unit = 10 ** exponent;
@@ -101,28 +97,9 @@ export function PropagationLab() {
   const [maxStep, setMaxStep] = useState(120);
   const [eccentricity, setEccentricity] = useState(0.20);
 
-  const { separation, rk4Samples, step, energyDrift, momentumDrift, orbitPeriodMin } = useMemo(() => {
-    const elements = { periapsis: 7e6, eccentricity };
-    const initial = conicState(elements);
-    const orbitPeriod = period(elements.periapsis / (1 - eccentricity));
-    const { step, samples } = integrate(initial, orbitPeriod, maxStep);
-    const energy = specificEnergy(initial);
-    const end = samples.at(-1);
-    return {
-      step,
-      rk4Samples: samples,
-      orbitPeriodMin: orbitPeriod / 60,
-      energyDrift: (specificEnergy(end) - energy) / Math.abs(energy),
-      // This motion stays in the equator, so h is entirely along z.
-      momentumDrift: (end.position[0] * end.velocity[1] - end.position[1] * end.velocity[0]) / (initial.position[0] * initial.velocity[1]) - 1,
-      separation: samples.map(sample => ({
-        elapsed: sample.elapsed,
-        separation: norm(subtract(sample.position, keplerState(elements, sample.elapsed).position)),
-      })),
-    };
-  }, [eccentricity, maxStep]);
-
-  const finalSep = separation.at(-1).separation;
+  const { series, step, momentumDrift, orbitPeriodMin } = useMemo(
+    () => compareSteps(eccentricity, maxStep), [eccentricity, maxStep]);
+  const { separation: finalSep, drift: energyDrift } = series.at(-1);
   return (
     <LabInstrument>
       <div className="lab-dual-stage">
@@ -131,12 +108,12 @@ export function PropagationLab() {
           status={finalSep.toFixed(3) + ' m'}
           captionLeft={'One orbit · ' + fixed(orbitPeriodMin, 1) + ' min'}
           captionRight={'Step ' + fixed(step, 2) + ' s'}>
-          <SeparationPlot samples={separation} label="RK4 minus Kepler position magnitude" />
+          <SeparationPlot samples={series} label="RK4 minus Kepler position magnitude" />
         </PlotStage>
         <PlotStage formula="Energy drift" status={energyDrift.toExponential(2)}
           captionLeft="Change as a fraction of initial energy magnitude"
-          captionRight={rk4Samples.length - 1 + ' steps'}>
-          <DriftPlot samples={rk4Samples} />
+          captionRight={series.length - 1 + ' steps'}>
+          <DriftPlot samples={series} />
         </PlotStage>
       </div>
       <div className="lab-controls">
@@ -191,39 +168,9 @@ export function PerturbationLab({ air = false }) {
   const [areaPerMass, setAreaPerMass] = useState(0.02);
   const [densityScale, setDensityScale] = useState(1);
   const [hours, setHours] = useState(4);
-  const radius = EARTH_RADIUS + 500000;
-
-  const { difference, axisDelta, dominant, dragMag, srpMag } = useMemo(() => {
-    const initial = conicState({ periapsis: radius, eccentricity: 0, inclination: inclination * RAD });
-    const { samples: baseline } = integrate(initial, hours * 3600, 20);
-    const { samples } = integrate(initial, hours * 3600, 20, { j2, drag, radiation, areaPerMass, densityScale });
-
-    const j2Mag = j2 ? norm(j2Acceleration(initial.position)) : 0;
-    const dragMag = drag ? norm(dragAcceleration(initial.position, initial.velocity, areaPerMass, densityScale)) : 0;
-    const srpMag = radiation ? SOLAR_PRESSURE * 1.3 * areaPerMass : 0;
-    const maxMag = Math.max(j2Mag, dragMag, srpMag);
-    let dominant = { badge: 'CENTRAL ONLY', metric: 'None (central only)', tone: 'primary' };
-    if (maxMag > 0) {
-      if (j2Mag >= dragMag && j2Mag >= srpMag) {
-        dominant = { badge: 'J2 DOMINANT', metric: 'Earth oblateness (J2)', tone: 'primary' };
-      } else if (dragMag >= srpMag) {
-        dominant = { badge: 'DRAG DOMINANT', metric: 'Atmospheric drag', tone: 'danger' };
-      } else {
-        dominant = { badge: 'SRP DOMINANT', metric: 'Solar radiation pressure', tone: 'signal' };
-      }
-    }
-
-    return {
-      difference: samples.map((sample, index) => ({
-        elapsed: sample.elapsed,
-        separation: norm(subtract(sample.position, baseline[index].position)),
-      })),
-      axisDelta: -MU / (2 * specificEnergy(samples.at(-1))) + MU / (2 * specificEnergy(baseline.at(-1))),
-      dominant, dragMag, srpMag,
-    };
-  }, [radius, hours, inclination, j2, drag, radiation, areaPerMass, densityScale]);
-
-  const rate = j2 ? nodalRate(radius, 0, inclination * RAD) * 86400 / RAD : 0;
+  const { difference, axisDelta, dominant, dragMag, srpMag, rate } = useMemo(
+    () => compareForces(hours, inclination, { j2, drag, radiation, areaPerMass, densityScale }),
+    [hours, inclination, j2, drag, radiation, areaPerMass, densityScale]);
   const finalSep = difference.at(-1).separation;
   const rateText = (Math.abs(rate) < 1e-8 ? 0 : rate).toFixed(5) + ' °/day';
   return <LabInstrument>
@@ -254,7 +201,7 @@ export function PerturbationLab({ air = false }) {
       ['Final position separation', formatDistance(finalSep)],
       ['Final semimajor axis difference', formatDistance(axisDelta)],
       ['First-order J2 nodal rate', rateText],
-      ['Largest initial correction', dominant.metric],
+      ['Largest initial correction', dominant],
     ]} />
     <p className="lab-caption">Both paths start on the same 500 km circular orbit and use 20 s steps.
       The arrows compare magnitudes on separate square-root scales. Full length is 8 × 10⁻⁵ m/s² for drag and 6 × 10⁻⁷ m/s² for light.

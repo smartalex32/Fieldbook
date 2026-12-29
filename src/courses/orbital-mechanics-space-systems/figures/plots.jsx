@@ -11,16 +11,16 @@ export function axes(xs, ys, left = 66, right = 373, top = 46, bottom = 201) {
 export function Grid({ plot, horizontal, vertical, formatX = String, formatY = String }) {
   const { xs, ys, left, right, top, bottom, x, y } = plot;
   return <>
-    <Label x={left} y={21} anchor="start">{vertical}</Label>
+    {vertical && <Label x={left} y={21} anchor="start">{vertical}</Label>}
     {ys.map(t => <g key={t}>
       <Line from={[left, y(t)]} to={[right, y(t)]} color={t === 0 ? c.axis : c.grid} />
       <Label x={left - 10} y={y(t) + 5} anchor="end">{formatY(t)}</Label>
     </g>)}
     {xs.map(t => <g key={t}>
       <Line from={[x(t), top]} to={[x(t), bottom + 5]} color={t === 0 ? c.axis : c.grid} />
-      <Label x={x(t)} y={bottom + 24}>{formatX(t)}</Label>
+      <Label x={x(t)} y={bottom + 29}>{formatX(t)}</Label>
     </g>)}
-    <Label x={(left + right) / 2} y={bottom + 51}>{horizontal}</Label>
+    <Label x={(left + right) / 2} y={bottom + 55}>{horizontal}</Label>
   </>;
 }
 

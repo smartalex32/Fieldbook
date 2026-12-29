@@ -27,7 +27,9 @@ For a spacecraft, first rotate the velocity into the new axes, then subtract the
 $$\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I.$$
 
 Here $\dot C$ is the change in the matrix per second. For spin about the shared pole with angular velocity $\boldsymbol\omega_F$, the correction is $-\boldsymbol\omega_F\times\mathbf r_F$.` },
-    { title: 'Place an observer on Earth', text: math`Geocentric latitude measures the angle of the radius above the equator. Geodetic latitude uses the line perpendicular to the surface of a chosen model of Earth, a slightly flattened sphere called an ellipsoid. That line defines local up. East and north lie in the local horizon. On a sphere the two latitudes agree.\n\nRecord the station latitude, longitude, date and height above the ellipsoid. Name the datum, the reference used to define the coordinates. A height above mean sea level needs conversion first.` },
+    { title: 'Place an observer on Earth', text: math`Geocentric latitude measures the angle of the radius above the equator. Geodetic latitude uses the line perpendicular to the surface of a chosen model of Earth, a slightly flattened sphere called an ellipsoid. That line defines local up. East and north lie in the local horizon. On a sphere the two latitudes agree.
+
+Record the station latitude, longitude, date and height above the ellipsoid. Name the datum, the reference used to define the coordinates. A height above mean sea level needs conversion first.` },
   ],
   examples: [{ title: 'A point carried along by Earth', text: math`At the equator with spin rate $\omega$ and radius $r=6378.137$ km, the speed due to rotation is $\omega r\approx465.1$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.1,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
   questions: [{ prompt: 'At a spin angle of 90°, where does an inertial position on +x appear in fixed components?', answer: 'Along −y in fixed coordinates. The axes have turned +90°, so use the −90° component rotation.' }],
@@ -48,15 +50,17 @@ export const time = {
   mainFigure: 'clock-rulers',
   conceptFigures: { 'Account for each motion of Earth’s axes': 'meridian-error' },
   concepts: [
-    { title: 'A timestamp has a scale', text: math`A time scale tells us how to count and label seconds. International Atomic Time (TAI) counts continuously. Terrestrial Time (TT) keeps the same rate. Add 32.184 seconds to the TAI reading to get the TT reading for the same event.\n\nCoordinated Universal Time (UTC) labels civil dates and can include an extra leap second. Convert UTC labels to elapsed seconds with a time library and the leap-second history before calculating motion. Universal Time 1 (UT1) follows Earth’s turn. Published values of UT1 minus UTC connect the two.` },
-    { title: 'Account for each motion of Earth’s axes', text: math`A one-second error in Earth’s turn shifts the map by about 465.1 m at the equator. For precise work we also need to know how the pole moves.
+    { title: 'A timestamp has a scale', text: math`A time scale tells us how to count and label seconds. International Atomic Time (TAI) counts continuously. Terrestrial Time (TT) keeps the same rate. Add 32.184 seconds to the TAI reading to get the TT reading for the same event.
+
+Coordinated Universal Time (UTC) labels civil dates and can include an extra leap second. Convert UTC labels to elapsed seconds with a time library and the leap-second history before calculating motion. Universal Time 1 (UT1) follows Earth’s turn. Published values of UT1 minus UTC connect the two.` },
+    { title: 'Account for each motion of Earth’s axes', text: math`Using a rotation time one second too late shifts the map by about 465.1 m at the equator. For precise work we also need to know how the pole moves.
 
 The International Earth Rotation and Reference Systems Service (IERS) gives a rotation $C_{C\leftarrow T}=Q R W$ from terrestrial to celestial coordinates. Read from the right. $W$ allows for the pole moving relative to the ground. $R$ turns Earth using UT1. $Q$ places the pole in space, including a slow change called precession, smaller oscillations called nutation and measured corrections. Transpose the matrix for the reverse rotation at the same instant.
 
 Earth orientation parameters (EOP) give polar motion, UT1 minus UTC and pole offsets. Record the dates covered, how you estimate values between entries and which entries are predictions.` },
     { title: 'Separate ideal geometry from dated operations', text: 'A constant spin and arbitrary zero at elapsed time zero are sufficient to demonstrate daily rotation. A station prediction at a UTC label requires a defined orientation at that date. Check EOP coverage before converting a trajectory and compare velocity as well as position after a transform. Propagation, frame conversion, and station elevation should all use the same instant.' },
   ],
-  examples: [{ title: 'A one-second spin mismatch', text: math`Hold the spacecraft fixed in space. At Earth’s spin rate $\omega_E$, a UT1 error of $\Delta t=1$ s moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcsec), about 465.1 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
+  examples: [{ title: 'A one-second spin mismatch', text: math`Hold the spacecraft fixed in space. At Earth’s spin rate $\omega_E$, a UT1 error of $\Delta t=1$ s moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcseconds), about 465.1 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
   questions: [{ prompt: 'A 2016-12-31 UTC timestamp goes from 23:59:59 to 2017-01-01 00:00:00 across an inserted leap second. What elapsed time should a dynamics model receive?', answer: '2 s. The civil label 23:59:60 came in between. Convert both endpoints with a leap-aware time scale.' }],
   takeaways: 'Use UT1 for Earth rotation and a continuous elapsed duration for integration. Record the data used to link them.',
   sources: [sources.iers, sources.parameters, sources.frames],
@@ -91,7 +95,9 @@ At the same instant, subtract the station position $\mathbf s_F$ from the spacec
 $$\mathrm{el}=\operatorname{atan2}(\rho_U,\sqrt{\rho_E^2+\rho_N^2})$$
 
 When $\mathrm{el}\ge\mathrm{el}_{\min}$ the geometry allows contact. The dish must also be available, pointed correctly and able to receive a usable signal.` },
-    { title: 'Find when a pass begins and ends', text: math`Take a circular orbit 600 km above Earth tilted at 55°. Start overhead at an equatorial station. With a 10° mask we have 264.83 seconds left. A 30° mask leaves only 128.32 seconds.\n\nTo find either boundary, subtract the mask from each elevation. Look for a change of sign and narrow the interval around it. Rising through zero starts access and falling through zero ends it. A brief pass can fall between samples. Use a finer spacing and check for peaks if short passes matter.` },
+    { title: 'Find when a pass begins and ends', text: math`Take a circular orbit 600 km above Earth tilted at 55°. Start overhead at an equatorial station. With a 10° mask we have 264.83 seconds left. A 30° mask leaves only 128.32 seconds.
+
+To find either boundary, subtract the mask from each elevation. Look for a change of sign and narrow the interval around it. Rising through zero starts access and falling through zero ends it. A brief pass can fall between samples. Use a finer spacing and check for peaks if short passes matter.` },
   ],
   examples: [{ title: 'An equatorial circuit misses its old longitude', text: math`For a circular orbit of radius 7000 km, $T\approx5828.5$ s. After one orbit the inertial position returns while Earth turns about $24.35^\circ$ east. The sub-satellite longitude at that point is about $24.35^\circ$ farther west, modulo the longitude wrap.` }],
   lab: 'ground-track',
@@ -116,7 +122,9 @@ export const propagation = {
   conceptFigures: { 'Compare at a common epoch': 'step-error' },
   concepts: [
     { title: 'Choose a solution method for the force model', text: math`For Earth and a spacecraft alone, Kepler’s equation takes us from time to position. This analytical solution gives a useful reference. A numerical method instead takes steps in time, updating position and velocity. We can add other forces at each step. Some specialised methods combine formulas and steps. Use them with the particular averaged orbit parameters they expect.` },
-    { title: 'Step the full state', text: math`Runge–Kutta of order four (RK4) blends four estimates of the rate of change into each step. For a 60 s step, try the start, the midpoint twice and the end. Each trial uses the previous estimate to predict a new state. Recalculate acceleration at every trial.\n\nAn adaptive method adjusts the step using an estimate of its error. You can still record the results at regular times.`,
+    { title: 'Step the full state', text: math`Runge–Kutta of order four (RK4) blends four estimates of the rate of change into each step. For a 60 s step, try the start, the midpoint twice and the end. Each trial uses the previous estimate to predict a new state. Recalculate acceleration at every trial.
+
+An adaptive method adjusts the step using an estimate of its error. You can still record the results at regular times.`,
       derivation: math`The state $\mathbf x$ contains position and velocity. Its rate of change at time $t$ is $\dot{\mathbf x}=f(t,\mathbf x)=(\mathbf v,\mathbf a)^T$, with velocity $\mathbf v$ and acceleration $\mathbf a$ stacked as a column. For a step $\Delta t$ the four estimates are
 
 $$k_1=f(t,x)$$
@@ -128,7 +136,9 @@ $$k_3=f(t+\Delta t/2,x+\Delta t\,k_2/2)$$
 $$k_4=f(t+\Delta t,x+\Delta t\,k_3)$$
 
 Add $\Delta t(k_1+2k_2+2k_3+k_4)/6$ to the starting state. The weights sum to one.` },
-    { title: 'Compare at a common epoch', text: math`For a smooth orbit and sufficiently small steps, halving the step tends to divide the final RK4 error by 16. For example, a gap of 32 m at 60 s would fall to about 2 m at 30 s.\n\nKeep the forces, starting state and comparison time fixed. Check the position gap, how far round the orbit each solution has gone and how much the energy and angular momentum have changed. Fast motion near periapsis can need smaller steps. A wrong gravity parameter still gives a wrong orbit.` },
+    { title: 'Compare at a common epoch', text: math`For a smooth orbit and sufficiently small steps, halving the step tends to divide the final RK4 error by 16. For example, a gap of 32 m at 60 s would fall to about 2 m at 30 s.
+
+Keep the forces, starting state and comparison time fixed. Check the position gap, how far round the orbit each solution has gone and how much the energy and angular momentum have changed. Fast motion near periapsis can need smaller steps. A wrong gravity parameter still gives a wrong orbit.` },
   ],
   examples: [{ title: 'A convergence check', text: 'Suppose an RK4 trajectory differs from Kepler by 32 m after one orbit at a 60 s step. Fourth-order behaviour would predict roughly 2 m at 30 s and 0.125 m at 15 s, at the same comparison time. A persistent 20 m error across refinement suggests checking initial state, frame and reference, or looking for a dominant non-integration error.' }],
   lab: 'propagation-comparison',
@@ -205,17 +215,17 @@ For air turning with Earth without wind, subtract $\boldsymbol\omega_E\times\mat
 
 $$\mathbf a_{\mathrm{SRP}}=P_\odot C_R(A/m)\hat{\mathbf s}$$
 
-The pressure falls with the square of distance and drops in shadow. The lab holds the direction fixed and keeps the craft lit.` },
-    { title: 'Prioritise forces by the predicted quantity', text: 'Third-body gravity in an Earth-centred model is the difference between that body’s pull on the spacecraft and its pull on Earth. Consider it for long or high arcs, alongside non-spherical gravity, drag, radiation, tides and thrust where relevant. Vary uncertain inputs, such as density and area-to-mass ratio, and inspect the quantities the mission actually uses, such as access time or ground footprint.' },
+Double the distance from the Sun and the pressure falls to one quarter. It drops in shadow. The lab holds the direction fixed and keeps the craft lit.` },
+    { title: 'Prioritise forces by the predicted quantity', text: 'The Moon pulls on Earth as well as on the spacecraft. Subtract those pulls per unit mass to get its effect on the motion relative to Earth. This is called third-body gravity. It can matter on long flights or high orbits. Try each extra force in turn, including tides or thrust where relevant. Vary uncertain inputs such as air density and check the change in contact time or the area seen on the ground.' },
   ],
-  examples: [{ title: 'Compare two accelerations', text: math`Set $\rho=10^{-12}$ kg/m³, $v_\mathrm{rel}=7500$ m/s, $A/m=0.02$ m²/kg and $C_D=2.2$. Drag magnitude is $1.238\times10^{-6}$ m/s². With $C_R=1.3$, the same area-to-mass ratio and full Sun at 1 au give $1.186\times10^{-7}$ m/s² from radiation. At 0.04 m²/kg the light acceleration rises to $2.371\times10^{-7}$ m/s². These are illustrative values for one state.` }],
+  examples: [{ title: 'Compare two accelerations', text: math`For this example use air density $\rho=10^{-12}$ kg/m³, $v_\mathrm{rel}=7500$ m/s, $A/m=0.02$ m²/kg and $C_D=2.2$. Drag magnitude is $1.238\times10^{-6}$ m/s². With $C_R=1.3$, the same area-to-mass ratio and full Sun at 1 au give $1.186\times10^{-7}$ m/s² from radiation. At 0.04 m²/kg the light acceleration rises to $2.371\times10^{-7}$ m/s². These are illustrative values for one state.` }],
   labOptions: { air: true },
   lab: 'perturbations',
   labPrompt: 'Keep the bulge off. Try drag and sunlight separately. Double the area per mass from 0.02 to 0.04 m²/kg. With drag alone, set density to zero.',
   labModelNote: 'The teaching atmosphere rotates with Earth. Its density at 500 km is 2 × 10⁻¹² kg/m³ before scaling and falls by a factor of about 2.72 every 65 km. The model uses a drag coefficient of 2.2, a light response of 1.3 and constant illumination.',
   questions: [
     { prompt: 'The atmospheric density predicted for a spacecraft doubles while flow-relative velocity and attitude stay fixed. What happens to its instantaneous drag magnitude?', answer: 'It doubles because the model\'s drag force is proportional to density at fixed velocity, attitude and drag coefficient.' },
-    { prompt: 'The atmospheric density predicted for a spacecraft doubles while all illumination and attitude conditions stay fixed. What happens to its modeled solar radiation pressure force?', answer: 'It stays the same because the model depends on illumination and geometry, independently of atmospheric density.' },
+    { prompt: 'The atmospheric density predicted for a spacecraft doubles while all illumination and attitude conditions stay fixed. What happens to its modelled solar radiation pressure force?', answer: 'It stays the same because the model depends on illumination and geometry, independently of atmospheric density.' },
   ],
   takeaways: 'Model uncertainty in environmental inputs separately from the numerical integration error.',
   sources: [sources.drag, sources.weather, sources.forces],

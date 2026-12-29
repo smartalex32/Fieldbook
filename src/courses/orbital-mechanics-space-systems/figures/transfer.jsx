@@ -15,9 +15,10 @@ export function TransferPath({ model, firstOnly = false, extent = model.outer })
     <Label x={200} y={192}>Earth</Label>
     {firstOnly ? <>
       <Line from={[x2,169]} to={[x1,169]} />
+      <Dot at={[200,169]} color={c.ink} />
       <Span x1={x2} x2={200-s*inner} y={193} />
-      <Label x={66} y={221}>2000 km</Label>
-      <Label x={123} y={156}>9000 km</Label>
+      <Label x={56} y={228}>2000 km</Label>
+      <Label x={137} y={156}>9000 km</Label>
       <Label x={260} y={156}>7000 km</Label>
     </> : outer > inner && <>
       <Arrow x1={x1} y1={169} x2={x1} y2={116} color={c.accent} width={3} />

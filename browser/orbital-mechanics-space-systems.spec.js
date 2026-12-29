@@ -84,3 +84,87 @@ for (const width of [320, 1280]) {
     });
   });
 }
+
+for (const width of [320, 1280]) {
+  test.describe('Mission calculations at ' + width, { tag: '@course:' + course }, () => {
+    test.use({ viewport: { width, height: 800 }, hasTouch: width === 320, colorScheme: width === 320 ? 'dark' : 'light', reducedMotion: 'reduce' });
+
+    test('the clock, burns, battery and fit follow the worked examples and limiting cases', async ({ page }) => {
+      const lab = page.locator('.experiment');
+      const set = (name, value) => lab.getByRole('slider', { name }).fill(String(value));
+      const read = (name, value) => expect(metric(lab, name)).toHaveText(value);
+      await page.goto(base + 'orbital-time-of-flight');
+      await read('Helper angle', '1.8135 rad');
+      await lab.getByRole('button', { name: '+¼ period', exact: true }).press('Enter');
+      await read('Angle from Earth', '180.0°');
+      await lab.getByRole('button', { name: 'Reset playback' }).click();
+      await read('Angle from Earth', '0.0°');
+      await set('Fraction of period', 0.25);
+      await set('Eccentricity', 0);
+      await read('Angle from Earth', '90.0°');
+      await set('Fraction of period', 1);
+      await read('Angle from Earth', '360.0°');
+
+      await page.goto(base + 'impulsive-manoeuvres');
+      await read('First burn', '0.458 km/s');
+      await read('Second burn', '0.430 km/s');
+      await set('Outer radius', 7000);
+      await read('Coast time', '0 s');
+      await read('Second burn', '0.000 km/s');
+
+      await page.goto(base + 'spacecraft-subsystems');
+      await read('Installed', '33.33 Wh');
+      await set('Minutes in eclipse', 16);
+      await read('Delivered', '12 Wh');
+      await read('Installed', '16.67 Wh');
+
+      await page.goto(base + 'orbit-determination');
+      await read('Up correction', '+15 m');
+      await set('Range residual', -12);
+      await read('Up correction', '-15 m');
+      await set('Range residual', 0);
+      await read('Up correction', '0 m');
+
+      await page.goto(base + 'uncertainty-and-validation');
+      await read('Combined', '63.25 m');
+      await lab.getByRole('button', { name: 'Play playback' }).press('Enter');
+      await lab.getByRole('button', { name: 'Pause playback' }).press('Enter');
+      await lab.getByRole('button', { name: 'Reset playback' }).press('Enter');
+      await read('Combined', '20.00 m');
+      await lab.getByRole('button', { name: '+200 s', exact: true }).press('Enter');
+      await read('Combined', '28.28 m');
+      await expect(lab.getByRole('status').filter({ hasText: 'contributions are equal' })).toBeVisible();
+    });
+
+    test('separate numerical error, nodal drift, drag and light', async ({ page }) => {
+      const lab = page.locator('.experiment');
+      const set = (name, value) => lab.getByRole('slider', { name }).fill(String(value));
+      const toggle = name => lab.getByRole('checkbox', { name }).press('Space');
+      const read = (name, value) => expect(metric(lab, name)).toHaveText(value);
+      await page.goto(base + 'propagation-methods');
+      for (const [step, gap] of [[120, '388.064 m'], [60, '18.363 m'], [30, '0.968 m']]) {
+        await set('Maximum RK4 step', step);
+        await read('Final position separation', gap);
+      }
+      await page.goto(base + 'oblateness-and-node-drift');
+      for (const [i, rate] of [[82, '-1.06481'], [90, '0.00000'], [98, '1.06481']]) {
+        await set('Inclination', i);
+        await read('First-order J2', rate + ' °/day');
+      }
+      await page.goto(base + 'drag-and-radiation');
+      await set('Density multiplier', 0);
+      await read('Final position separation', '0.000 m');
+      await toggle('Atmospheric drag');
+      await toggle('Solar radiation pressure');
+      await expect(lab.getByText('1.186e-7 m/s²')).toBeVisible();
+      await set('Area per mass', 0.04);
+      await expect(lab.getByText('2.371e-7 m/s²')).toBeVisible();
+      await set('Area per mass', 0.1);
+      await toggle('Atmospheric drag');
+      await set('Density multiplier', 5);
+      await set('Propagation span', 6);
+      await expect(lab.locator('svg').evaluateAll(labelProblems)).resolves.toEqual([]);
+      await expect(lab).not.toContainText(/NaN|Infinity/);
+    });
+  });
+}
