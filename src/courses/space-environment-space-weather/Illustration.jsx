@@ -7,7 +7,9 @@ import { diagrams } from './content/diagrams.js';
 import orientation from './figures/orientation.jsx';
 import solar from './figures/solar.jsx';
 
-const drawings = { ...orientation, ...solar };
+import flares from './figures/Flares.jsx';
+
+const drawings = { ...flares, ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },

@@ -19,3 +19,10 @@ export function sunlight(distanceAu = 1) {
   const areaRatio = distanceAu ** 2;
   return { distanceAu, areaRatio, irradiance: CONSTANTS.totalSolarIrradiance / areaRatio };
 }
+
+// NOAA radio blackout thresholds in multiples of the M1 irradiance.
+export const flareLevels = {
+  M1: { multiple: 1, level: 'R1' },
+  M5: { multiple: 5, level: 'R2' },
+  X1: { multiple: 10, level: 'R3' },
+};

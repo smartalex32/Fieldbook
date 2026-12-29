@@ -30,7 +30,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 37);
   const originalFigures = outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id);
   const illustrated = lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id);
-  const planned = new Set([...originalFigures, 'solar-activity-introduction']);
+  const planned = new Set([...originalFigures, ...lessons.filter(l => l.figureAfter).map(l => l.id)]);
   assert.deepEqual(illustrated, outline.map(([_, id]) => id).filter(id => planned.has(id)));
   const sourceRegister = plan.slice(plan.indexOf('## Sources'), plan.indexOf('### Cited, not retrieved'));
   const symbolTable = plan.slice(plan.indexOf('## Symbols'), plan.indexOf('## Visual direction'));

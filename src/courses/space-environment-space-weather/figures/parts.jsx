@@ -60,3 +60,28 @@ export function Reading({ units, reading, reference, maximum, name }) {
     <Mark x={x(reading) + 12} y={101} anchor="start" fill={c.primary}>{reading}</Mark>
   </>;
 }
+
+export function Dot({ x, y, color = c.primary, r = 4.5, hollow = false }) {
+  return <circle cx={x} cy={y} r={r} stroke={color} strokeWidth="2" fill={hollow ? c.plot : color} />;
+}
+
+export function Slab({ x, y, w, h, color = c.primary, dash, opacity = .2 }) {
+  return <rect x={x} y={y} width={w} height={h} stroke={color} strokeWidth="1.8" strokeDasharray={dash} fill={color} fillOpacity={opacity} />;
+}
+
+export function Hatch({ x, y, w, h, color = c.warning }) {
+  const id = React.useId();
+  return <>
+    <pattern id={id} width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 8L8 0" stroke={color} strokeWidth="1.6" />
+    </pattern>
+    <rect x={x} y={y} width={w} height={h} fill={'url(#' + id + ')'} />
+  </>;
+}
+
+export function Span({ x, end, y, children, color = c.ink }) {
+  return <>
+    <Line d={`M${x} ${y - 5}v10m0 -5H${end}m0 -5v10`} color={color} />
+    <Mark x={(x + end) / 2} y={y - 11} fill={color}>{children}</Mark>
+  </>;
+}

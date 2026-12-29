@@ -51,4 +51,12 @@ export const diagrams = {
     'A high day against a quieter background',
     'The dot marks today’s 150 solar flux units. The dashed mark is the mean of 120. The difference of 30 is a quarter of the mean. A density model can use both readings.',
   ],
+  'flare-scale': [
+    'One step from M1 to X1',
+    'Equal distances on this scale multiply the reading by equal factors. M5 is five times M1 and reaches R2. Doubling M5 reaches X1 and R3.',
+  ],
+  'sunlit-path': [
+    'Which radio path meets the flare?',
+    'The hatched air absorbs more of the daytime signal. Earth blocks direct flare X-rays on the night side. The two curved radio paths are schematic.',
+  ],
 };

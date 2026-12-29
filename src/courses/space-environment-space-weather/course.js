@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'flare-peak': { title: 'Read a flare peak', Component: lazy(() => import('./labs/FlaresLabs.jsx').then(m => ({ default: m.FlarePeak }))) },
     'particle-exposure': { title: 'Count particles over time', Component: lazy(() => import('./labs/ExposureTimeLab.jsx')) },
     'solar-irradiance': { title: 'Move a panel away from the Sun', Component: lazy(() => import('./labs/IrradianceLab.jsx')) },
     magnetosphere: { title: 'Compress the magnetosphere', Component: lazy(() => import('./labs/MagnetosphereLab.jsx')) },
