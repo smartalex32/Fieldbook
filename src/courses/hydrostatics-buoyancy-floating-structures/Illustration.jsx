@@ -202,7 +202,16 @@ const figures = {
   'offshore-platform-tradeoffs': [Platforms, 'Three ways of arranging buoyancy and ballast', 'A research barge spreads its waterplane. A semisubmersible puts much of that area in separate columns. A deep spar uses low ballast. The silhouettes are schematic.'],
 };
 
-export default function Illustration({ lesson }) {
+import pressure from './figures/pressure.jsx';
+import floating from './figures/floating.jsx';
+
+const drawings = { ...pressure, ...floating };
+
+export default function Illustration({ lesson, figure = lesson.figureId }) {
+  if (figure) {
+    const [height, Drawing, title, caption] = drawings[figure];
+    return <StaticFigure fitPhone title={title} caption={caption} viewBox={'0 0 400 ' + height}><Drawing /></StaticFigure>;
+  }
   const [Diagram, title, caption] = figures[lesson.id] ?? [];
   if (!Diagram) return null;
   return <StaticFigure fitPhone title={title} caption={caption} viewBox="0 0 560 222"><Diagram /></StaticFigure>;

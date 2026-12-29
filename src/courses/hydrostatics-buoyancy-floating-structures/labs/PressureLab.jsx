@@ -29,9 +29,11 @@ function PressurePrism({ topDepth, height, inclination, result }) {
   const bottom = along(height);
   const centroid = along(height / 2);
   const pressurePoint = along(result.pressureAlongFace ?? 0);
+  // Separate the two symbols across the normal, even when the depth gap is tiny.
+  const square = [centroid[0] - 17 * down, centroid[1] + 17 * across];
   const arrowLength = 43;
   // Depth ruler at the drawing scale, labelled every 1, 2 or 3 m so labels never crowd.
-  const rulerDepths = Array.from({ length: Math.floor(142 / scale) + 1 }, (_, d) => d);
+  const rulerDepths = Array.from({ length: Math.floor(126 / scale) + 1 }, (_, d) => d);
   const labelStep = scale >= 22 ? 1 : scale >= 11 ? 2 : 3;
   return <Schematic label={hasResultant ? 'Flat panel with arrows normal to the face, an open square at its area centroid and a diamond at the centre of pressure' : 'Flat panel with zero length and no resultant force'}>
     <path d="M18 40H322" stroke={ink.water} strokeWidth="2" />
@@ -46,7 +48,8 @@ function PressurePrism({ topDepth, height, inclination, result }) {
       return pressure > 0 && <Arrow key={fraction} from={tip(height * fraction, pressure)} to={along(height * fraction)} tone={ink.pressure} head={4} />;
     })}
     {height > 0 && <line x1={top[0]} y1={top[1]} x2={bottom[0]} y2={bottom[1]} stroke={ink.text} strokeWidth="3" />}
-    {height > 0 && <rect x={centroid[0] - 4} y={centroid[1] - 4} width="8" height="8" fill="var(--plot)" stroke={ink.text} strokeWidth="2" />}
+    {height > 0 && <path d={'M' + square.join(' ') + 'L' + centroid.join(' ')} stroke={ink.text} strokeWidth="2" />}
+    {height > 0 && <rect x={square[0] - 4} y={square[1] - 4} width="8" height="8" fill="var(--plot)" stroke={ink.text} strokeWidth="2" />}
     {hasResultant && <>
       <Arrow from={pressurePoint} to={[pressurePoint[0] + arrowLength * down, pressurePoint[1] - arrowLength * across]} tone={ink.model} />
       <rect x={pressurePoint[0] - 4} y={pressurePoint[1] - 4} width="8" height="8" rx="1"
@@ -75,12 +78,12 @@ export default function PressureLab() {
   const value = n => n === null ? 'No resultant' : fixed(n, 4);
   const hasForce = result.force > 0;
   return <HydroLab>
-    <Scope><strong>Synthetic inputs.</strong> Uniform density and a 1 m wide plate. The pressure prism is a static calculation for teaching calculations on plane surfaces.</Scope>
+    <Scope><strong>Synthetic inputs.</strong> Uniform density and a 1 m wide plate. {hasForce && 'Follow the short line from the square to the midpoint. Compare it with the diamond on the plate.'}</Scope>
     <div className="hydro-visuals">
-      <PlotStage formula="p = ρ g h" status={'F ' + fixed(result.force / 1000, 2) + ' kN'} tone={hasForce ? 'primary' : 'signal'}>
+      <PlotStage formula="Pressure along the face" status={'Force ' + fixed(result.force / 1000, 3) + ' kN'} tone={hasForce ? 'primary' : 'signal'}>
         <PressurePrism {...settings} result={result} />
       </PlotStage>
-      {hasForce && <PlotStage formula="y_P − y_C = I / (A y_C)" status={'OFFSET ' + fixed(offset, 3) + ' m'}>
+      {hasForce && <PlotStage formula="Vertical gap between centres" status={'OFFSET ' + fixed(offset, 3) + ' m'}>
         <Plot label="Centre of pressure offset decreases with top-edge depth"
           xLabel="Top-edge depth (m)" yLabel="Pressure centre offset (m)" xDomain={[0, 6]} yDomain={[0, 0.55]}
           xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.1, 0.2, 0.3, 0.4, 0.5]}>
@@ -105,9 +108,9 @@ export default function PressureLab() {
       ['Centre of pressure depth', result.pressureDepth === null ? 'No resultant' : fixed(result.pressureDepth, 3) + ' m'],
     ]} />
     <Takeaway>{hasForce
-      ? 'Pressure grows in a straight line with depth, so the arrows lengthen down the panel. The force acts at the diamond, below the area centre, because the deep part pushes harder. Lower the whole panel and the pressures become more even, so the diamond moves towards the square.'
+      ? 'Pressure grows in a straight line with depth, so the arrows lengthen down the panel. The force acts at the diamond, farther down the face than the midpoint, because the deep part pushes harder. Lower the whole panel and the pressures become more even, so the diamond moves towards the midpoint.'
       : 'A panel of zero length has no area. The force is zero and there is no centre of pressure.'}</Takeaway>
-    <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The ruler gives depth below the surface at the drawing scale. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
+    <Limits>The face is flat with water on one side and air at surface pressure on the other. The view fits the selected depth. The longest incoming arrow always represents the bottom pressure. The outgoing arrow gives direction only. The ruler gives depth below the surface at the drawing scale. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
     <ExactValues title="Inspect pressure and hinge values" columns={['Quantity', 'Value', 'Unit']} rows={[
       ...(result.centroidDepth === null ? [] : [['Area centre depth', fixed(result.centroidDepth, 4), 'm']]),
       ['Pressure centre depth', value(result.pressureDepth), 'm'],

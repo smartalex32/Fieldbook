@@ -63,7 +63,7 @@ function UprightSection({ result, hullDepth, beam, tank, showMetacentre }) {
     {upright && <>
       <path d={'M' + (left + width + 14) + ' ' + water + 'V' + bottom + 'M' + (left + width + 9) + ' ' + water + 'h10M' + (left + width + 9) + ' ' + bottom + 'h10'}
         stroke={ink.water} strokeWidth="1.6" fill="none" />
-      <Label x={left + width + 22} y={(water + bottom) / 2 + 5} style={{ fontSize: 13 }}>{'T ' + fixed(result.draft, 2)}</Label>
+      <Label x={left + width + 22} y={(water + bottom) / 2 + 5} style={{ fontSize: 13 }}>{fixed(result.draft, 2) + ' m'}</Label>
     </>}
     <rect x={gX - 4} y={gY - 4} width="8" height="8" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
     <Label x={gX + 12} y={gY + 4}>G</Label>
@@ -204,7 +204,7 @@ function LoadChart({ mode, settings, result }) {
   }
   const sweep = afloat(runs(settings, 'ballastMass', masses));
   const deck = Math.max(1.6, hullDepth);
-  return <PlotStage formula="T = m / (ρ L B)" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'NO FREEBOARD'} tone={floating ? 'primary' : 'danger'}>
+  return <PlotStage formula="Draft from mass and density" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'NO FREEBOARD'} tone={floating ? 'primary' : 'danger'}>
     <Plot label="Upright draft versus ballast mass with the deck height as the limit" xLabel="Ballast mass (kg)" yLabel="Upright draft (m)"
       xDomain={[0, 9000]} yDomain={[0, deck]} xTicks={[0, 3000, 6000, 9000]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
       {(x, y, top, bottom) => <>
@@ -241,7 +241,7 @@ function LoadView({ mode, initialBallast }) {
     </Scope>
     <div className="hydro-visuals">
       <PlotStage formula={trim ? 'Stern left · bow right' : 'K keel · B buoyancy · G gravity'}
-        status={floating ? 'T ' + fixed(result.draft, 3) + ' m' : 'NO SURFACE BALANCE'} tone={floating ? 'primary' : 'danger'}>
+        status={floating ? 'DRAFT ' + fixed(result.draft, 3) + ' m' : result.status === 'immersed' ? 'ZERO RESERVE' : 'OVERLOADED'} tone={floating ? 'primary' : 'danger'}>
         {trim ? <Profile hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft}
           showEstimate={floating && result.trimAngle !== null} /> :
           <UprightSection result={result} hullDepth={hullDepth} beam={settings.beam} tank={tank} showMetacentre={showMetacentre} />}
@@ -280,7 +280,8 @@ function LoadView({ mode, initialBallast }) {
         ['Estimated stern draft', localEstimate(result.sternDraft, metres)],
       ] : []),
     ]} />
-    <Takeaway>{takeaways[mode]}</Takeaway>
+    <Takeaway>{result.status === 'overloaded' ? 'The whole sealed box displaces too little water to carry this mass. The deck line marks full immersion, with no equilibrium at the surface.' :
+      result.status === 'immersed' ? 'The water just reaches the deck. Weight and buoyancy balance at full immersion with no dry volume left.' : takeaways[mode]}</Takeaway>
     <Limits>
       {trim ? 'The solid line gives the upright draft. The dashed line shows the estimated end drafts when both ends cut the water between keel and deck. For list, the water must also meet both sides between keel and deck. We check each tilt separately and stop at contact, above 10° or if stiffness is zero or negative.' :
         'K marks the keel, B the centre of buoyancy and G the centre of gravity. The diagram holds the hull upright.'}
