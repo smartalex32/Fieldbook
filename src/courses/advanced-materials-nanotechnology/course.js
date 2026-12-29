@@ -84,6 +84,9 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    supports: { title: 'Follow heat through the supports', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Supports }))) },
+    squares: { title: 'Count squares along a film', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Squares }))) },
+    thickness: { title: 'Change the reporting thickness', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Thickness }))) },
     'atomic-structures': { title: 'Explore molecules and crystals', Component: lazy(() => import('./labs/AtomicStructures.jsx')) },
     'surface-scaling': { title: 'Expose surface at fixed volume', Component: lazy(() => import('./labs/SurfaceScaling.jsx')) },
     confinement: { title: 'Compare confined energy levels', Component: lazy(() => import('./labs/Confinement.jsx')) },

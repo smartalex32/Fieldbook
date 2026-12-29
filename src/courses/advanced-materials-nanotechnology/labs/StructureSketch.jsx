@@ -282,7 +282,7 @@ export function CarbonEdge({ form }) {
   const groupsAt = form === 'oxide' ? oxideGroups.map((_, i) => 70 + 65 * i) : form === 'reduced' ? [200] : [];
   const path = {
     sheet: { text: 'one continuous in-plane path', broken: false },
-    stack: { text: 'fast along sheets, slower across gaps', broken: false },
+    stack: { text: '3 sheets · 2 gaps to cross', broken: false },
     tube: { text: 'path runs along the wrapped wall', broken: false },
     oxide: { text: 'groups interrupt the conducting network', broken: true },
     reduced: { text: 'path partly restored around defects', broken: false },

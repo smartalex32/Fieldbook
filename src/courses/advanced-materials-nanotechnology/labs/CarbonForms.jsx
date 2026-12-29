@@ -11,7 +11,7 @@ export default function CarbonForms() {
   const { label, layers, topology, change } = carbonForms[form];
   return <Lab
     controls={<Select name="Carbon form" value={form} onChange={setForm} options={options} />}
-    scope="Structural schematics. Circles mark carbon sites, squares mark illustrative oxygen groups and a dotted circle marks an illustrative defect. The edge-on view shows where a conducting path can run in each model. Counts describe the displayed model. Tube wrap, sheet separation and group placement are schematic."
+    scope="Structural schematics. Circles mark carbon sites, squares mark illustrative oxygen groups and a dotted circle marks an illustrative defect. The edge-on view shows where a conducting path can run in each model. Counts describe the displayed model. Three sheets leave two gaps. Tube wrap, sheet separation and group placement are schematic."
     metrics={[[ 'Model arrangement', topology], ['Layers or walls', layers]]}
     headers={['Structure shown', 'Layers or walls', 'Arrangement', 'Engineering implication']}
     rows={[[label, layers, topology, change]]}

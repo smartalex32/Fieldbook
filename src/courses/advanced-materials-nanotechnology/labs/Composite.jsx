@@ -36,7 +36,7 @@ const gaps = sites.map((site, index) => ({ x: site.x + PITCH / 2, y: site.y + PI
 
 /** Section through a synthetic specimen: fibre count follows the fibre fraction, voids the void fraction. */
 function FibreSection({ fibre, alignment, transfer, voids }) {
-  const count = Math.min(order.length, Math.round(fibre / 100 * SIDE * SIDE / (Math.PI * RADIUS * RADIUS)));
+  const count = Math.min(order.length, Math.round(fibre / 100 * (1 - voids / 100) * SIDE * SIDE / (Math.PI * RADIUS * RADIUS)));
   const voidCount = Math.round(voids * 1.6);
   const weak = transfer < 0.95;
   const [ox, oy] = ORIGIN;
@@ -99,7 +99,7 @@ export default function Composite() {
   const upper = seriesValues('equalStrain');
   const lower = seriesValues('equalStress');
   const outsideSolidAssumptions = result.adjusted < result.equalStress - 1e-9;
-  const max = Math.max(60, Math.ceil(upper.at(-1)[1] / 100) * 100);
+  const max = Math.ceil(upper.at(-1)[1] / 100) * 100;
   const meets = result.porous >= GATE;
   const axes = {
     label: 'Ideal equal-strain and equal-stress envelope with a separate process sensitivity curve and 35 GPa screen',
@@ -120,7 +120,7 @@ export default function Composite() {
       <Slider name="Load-transfer factor" value={transfer} onChange={setTransfer} min={0.2} max={1} step={0.1} format={v => v.toFixed(2)} />
       <Slider name="Void fraction of entire specimen" value={voids} onChange={setVoids} min={0} max={10} format={percent} />
     </>}
-    scope="Synthetic 3 GPa matrix. Ideal bounds assume small elastic strains and perfectly bonded solid phases: side-by-side phases share strain, phases in series share stress. The separate teaching estimate scales the fibre contribution by alignment and load transfer, then scales the total by the solid volume fraction. The section drawing follows the same fibre and void fractions; fibre positions and shapes are schematic. It has no calibrated scatter or part-level strength."
+    scope="Synthetic 3 GPa matrix. Ideal bounds assume small elastic strains and perfectly bonded solid phases. Side-by-side phases share strain, phases in series share stress. The separate teaching estimate scales the fibre contribution by alignment and load transfer, then scales the total by the solid volume fraction. The drawing shows approximate counts. The vertical scale adjusts to keep the stiffest fibre result visible. It has no calibrated scatter or part-level strength."
     metrics={[
       ['Ideal equal-strain modulus', gpa(result.equalStrain)],
       ['Ideal equal-stress modulus', gpa(result.equalStress)],
@@ -132,17 +132,17 @@ export default function Composite() {
   >
     <DualStage>
       <PlotStage formula="Specimen section" status={alignments[alignment].label}
-        captionLeft="Fibre count follows the fibre fraction">
+        captionLeft="Fibre count reflects the whole section">
         <FibreSection fibre={fibre} alignment={alignment} transfer={transfer} voids={voids} />
       </PlotStage>
-      <PlotStage formula="E = V_f E_f η + V_m E_m" status={meets ? 'Estimate meets the floor' : 'Estimate under the floor'}
-        tone={meets ? 'success' : 'signal'}>
+      <PlotStage formula={'Modulus scale · 0–' + max + ' GPa'} status={outsideSolidAssumptions ? 'Check load transfer' : meets ? 'Estimate meets the floor' : 'Estimate under the floor'}
+        tone={!outsideSolidAssumptions && meets ? 'success' : 'signal'}>
         <ModelPlot axes={axes} series={series} height={262} band={{ upper, lower, label: 'Ideal envelope' }}
-          threshold={{ value: GATE, label: 'Decision floor, 35 GPa', tag: 'floor' }}
+          threshold={{ value: GATE, label: 'Minimum, 35 GPa', tag: 'floor' }}
           active={[{ label: 'Selected process estimate ' + gpa(result.porous), x: fibre, y: result.porous, legend: 'Selected estimate' }]} />
       </PlotStage>
     </DualStage>
-    <p className="materials-decision"><strong>Model screen.</strong> {outsideSolidAssumptions
+    <p className="materials-decision">{outsideSolidAssumptions
       ? 'The teaching estimate falls below the perfectly bonded solid comparison even before the void penalty. Ineffective load transfer can behave like a weak interface. Measure the response before using this estimate for a design decision.'
       : (result.porous >= GATE ? 'Meets' : 'Below') + ' 35 GPa.'}
       {fibre === 0 && voids > 0 ? ' The selected point represents a porous matrix.' : ''}</p>

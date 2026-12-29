@@ -1,9 +1,10 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
+import carbon from './figures/carbon.jsx';
 import foundations from './figures/foundations.jsx';
 import Previous from './figures/previous.jsx';
 
-const drawings = { ...foundations };
+const drawings = { ...foundations, ...carbon };
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
   if (!drawings[figure]) return <Previous lesson={lesson} />;

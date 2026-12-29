@@ -118,3 +118,24 @@ export function stiffnessIndex(modulus, density, geometry) {
   if (geometry !== 'panel' && geometry !== 'tie') throw new RangeError('Choose a panel or a tie.');
   return modulus ** (geometry === 'panel' ? 1 / 3 : 1) / density;
 }
+
+// Dividing force per width (N/m) by thickness in nm gives gigapascals.
+export function sheetConvention(thicknessNm) {
+  requirePositive(thicknessNm, 'Reporting thickness');
+  return { modulus: 340 / thicknessNm, strength: 42 / thicknessNm };
+}
+
+export function filmStrip(lengthMm, widthMm) {
+  requirePositive(lengthMm, 'Strip length');
+  requirePositive(widthMm, 'Strip width');
+  const squares = lengthMm / widthMm;
+  return { squares, resistance: 30 * squares };
+}
+
+export function supportLoss(count) {
+  if (!Number.isInteger(count)) throw new RangeError('Use a whole number of supports.');
+  requireRange(count, 0, 4, 'Support count');
+  const insulation = 20 * 0.020;
+  const supports = 20 * 0.015 * count;
+  return { insulation, supports, total: insulation + supports };
+}
