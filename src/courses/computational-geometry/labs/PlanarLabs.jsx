@@ -3,7 +3,7 @@ import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/Figure
 import { PlaybackBar, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Label, Schematic } from '../../../components/lab/Apparatus.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
-import { containmentTrace, convexHull, orientation, segmentIntersection, triangulateEars, twiceArea } from './planar.js';
+import { containmentTrace, hullFixture, orientation, segmentIntersection, triangulateEars, twiceArea } from './planar.js';
 
 const extent = 1_000_000_000;
 const baselineStart = [0, 0];
@@ -25,7 +25,7 @@ export function PredicateLab() {
     finding={nearScale
       ? 'The rounded products cancel. The exact determinant is ' + result.exact.toString() + ' m². '
         + (result.near ? 'C lies inside the band but the turn is still clockwise.' : 'Widen the band to include C without changing the clockwise turn.')
-      : 'The sign puts C on the ' + turn.toLowerCase() + ' side of AB. Change the near band to test distance without changing the turn.'}
+      : 'The sign puts C on the ' + turn.toLowerCase() + ' side of AB. Set Offset step to 0 m, then compare Near band at 0 and 1 nm.'}
     controls={<>
       <Slider name="Offset step (m)" value={offset} min={-2} max={2} onChange={setOffset} />
       <Slider name="Near band (nm)" value={band} min={0} max={3} onChange={setBand} />
@@ -153,15 +153,7 @@ export function ContainmentLab() {
 export function HullLab() {
   const [mode, setMode] = useState('normal');
   const [px, setX] = useState(0);
-  const variants = {
-    normal: [[-3, -2], [3, -2], [3, 2], [-3, 2], [-1, 0], [px, 1]],
-    duplicates: [[-3, -2], [3, -2], [3, 2], [-3, 2], [-1, 0], [3, 2], [px, 1]],
-    collinear: [[-3, 0], [-1, 0], [2, 0], [px, 0], [2, 0]],
-  };
-  const points = variants[mode];
-  const hull = convexHull(points);
-  const movable = points.at(-1);
-  const extreme = hull.some(([x, y]) => x === movable[0] && y === movable[1]);
+  const { points, hull, movable, extreme } = hullFixture(mode, px);
   return <Lab formula="Convex hull" status={extreme ? 'P is extreme' : 'P omitted'}
     finding={hull.length === 2 ? 'All sites lie on one line. Its two extremes enclose no area.'
       : extreme ? 'Moving P beyond the rectangle adds an extreme vertex and increases the enclosed area.'
@@ -178,7 +170,7 @@ export function HullLab() {
     ]}
     note="Monotone chain omits duplicate coordinates and interior collinear edge points. The square marker is the movable site."
   >
-    <Plane label={'Convex hull with ' + hull.length + ' extreme vertices'} domain={[-5, 5]} ticks={[-4, -2, 0, 2, 4]}>
+    <Plane label={`Convex hull with ${hull.length} extreme vertices. P at (${movable.join(', ')}) m is ${extreme ? 'an extreme point' : 'inside the hull or along an edge'}.`} domain={[-5, 5]} ticks={[-4, -2, 0, 2, 4]}>
       {(x, y) => <g>
         {hull.length > 2
           ? <polygon points={polygonPoints(hull, x, y)} fill={c.primary} fillOpacity=".18" stroke={c.primary} strokeWidth="2" />

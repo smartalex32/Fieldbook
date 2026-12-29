@@ -27,9 +27,9 @@ The magnitude of $\mathbf r=(r_x,r_y,r_z)$ is $\sqrt{r_x^2+r_y^2+r_z^2}$. A **un
 More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$, where $\theta$ is the angle between nonzero vectors. For force and displacement this gives work in joules when force is in newtons and displacement in metres and the force stays constant.`,
       },
       {
-        title: 'A cross product gives the rotation axis',
-        text: math`The **cross product** of two three-dimensional vectors gives a vector perpendicular to both. For an applied force the **moment**, or turning effect, about the origin is $\mathbf M=\mathbf r\times\mathbf F$. Here $\mathbf r$ points from the origin to the force application point, and its unit is metres. The magnitude $\|\mathbf r\|\,\|\mathbf F\|\sin\theta$ has units of newton metres if the force is in newtons. In a right-handed frame, curl from $\mathbf r$ toward $\mathbf F$ and the thumb shows the positive moment direction. Swapping the order reverses the result.`,
-        details: math`For vectors $\mathbf r$ and $\mathbf F$, compute the components as $(r_y F_z-r_z F_y,\ r_z F_x-r_x F_z,\ r_x F_y-r_y F_x)$. A force whose line of action passes through the origin has zero moment about it.`,
+        title: 'A moment measures the turning effect of a force',
+        text: math`The **cross product** of two three-dimensional vectors gives a vector perpendicular to both. For an applied force the **moment**, or turning effect, about the origin is $\mathbf M=\mathbf r\times\mathbf F$. Here $\mathbf r$ points from the origin to the force application point, and its unit is metres. The magnitude $\|\mathbf r\|\,\|\mathbf F\|\sin\theta$ has units of newton metres if the force is in newtons. If the force acts along a line through the origin, the moment is zero and has no direction. For a non-zero moment in a right-handed frame, curl your fingers from $\mathbf r$ toward $\mathbf F$ and your thumb shows the direction of the moment. Swapping the two vectors reverses the moment. How the bracket actually moves depends on its supports.`,
+        details: math`For vectors $\mathbf r$ and $\mathbf F$, compute the components as $(r_y F_z-r_z F_y,\ r_z F_x-r_x F_z,\ r_x F_y-r_y F_x)$.`,
       },
     ],
     examples: [
@@ -118,7 +118,7 @@ In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf 
       },
       {
         title: 'Use the residual pattern to test the fit',
-        text: 'Residuals can flag an offset, a misread point, or a systematic curve left by a straight-line model. Ordinary least squares in this lesson treats reference depths as fixed and reading residuals as equally important. A good fit at the measured depths leaves open how the sensor behaves outside them, and the geometric fit alone gives no uncertainty interval.',
+        text: 'Residuals can reveal a misread point or a curve that a straight line misses. If every reading increases by 30 mm, the fitted intercept also increases by 30 mm. The residuals stay the same. To check for a common offset, compare the intercept with the expected reading at zero depth. Ordinary least squares in this lesson treats reference depths as fixed and reading residuals as equally important. A good fit at the measured depths leaves open how the sensor behaves outside them, and the geometric fit alone gives no uncertainty interval.',
       },
     ],
     examples: [

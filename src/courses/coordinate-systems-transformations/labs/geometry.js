@@ -127,10 +127,10 @@ export function transformCovariance(jacobian, covariance) {
   return multiply(multiply(jacobian, covariance), transpose(jacobian));
 }
 
-// Planar bearing from +x, range in metres and bearing in radians; both evaluated at the mean.
-export function polarJacobian(rangeM, bearingRad) {
-  const c = Math.cos(bearingRad);
-  const s = Math.sin(bearingRad);
+// Planar azimuth runs anticlockwise from +x. Evaluate range (m) and azimuth (rad) at the mean.
+export function polarJacobian(rangeM, azimuthRad) {
+  const c = Math.cos(azimuthRad);
+  const s = Math.sin(azimuthRad);
   return [[c, -rangeM * s], [s, rangeM * c]];
 }
 

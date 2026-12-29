@@ -158,6 +158,17 @@ export function convexHull(points) {
   return [...chain(sorted), ...chain(sorted.reverse())];
 }
 
+export function hullFixture(mode, px) {
+  const movable = [px, mode === 'collinear' ? 0 : 1];
+  const points = mode === 'collinear'
+    ? [[-3, 0], [-1, 0], [2, 0], movable, [2, 0]]
+    : [[-3, -2], [3, -2], [3, 2], [-3, 2], [-1, 0], movable];
+  if (mode === 'duplicates') points.push([3, 2]);
+  const hull = convexHull(points);
+  const extreme = hull.some(point => samePoint(point, movable));
+  return { points, hull, movable, extreme };
+}
+
 export function triangulateEars(ring) {
   if (!isSimpleRing(ring) || ring.some((point, i) => (
     determinant(ring.at(i - 1), point, ring[(i + 1) % ring.length]) === 0n

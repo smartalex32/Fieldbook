@@ -2,18 +2,25 @@ import { components, laplacian, makeGraph, modularity, symmetricEigen } from './
 
 // Spectral family generators. Every graph has at most 14 vertices.
 export const families = {
-  barbell: { label: 'Two cliques joined by bridge edges' },
+  barbell: { label: 'Two cliques' },
   three: { label: 'Three 4-vertex clusters in a ring' },
   path: { label: 'Path' },
   cycle: { label: 'Cycle' },
 };
 
+export function minimumSize(family) {
+  if (family === 'barbell') return 3;
+  // Paths and cycles have twice the selected size. A simple cycle needs at least three vertices.
+  return family === 'cycle' ? 2 : 1;
+}
+
 export function spectralGraph({ family, size = 4, bridges = 1 }) {
+  const boundedSize = Math.max(minimumSize(family), Math.min(7, size));
   if (family === 'path' || family === 'cycle') {
-    const n = Math.max(2, Math.min(14, 2 * size));
+    const n = 2 * boundedSize;
     const nodes = Array.from({ length: n }, (_, i) => String(i + 1));
     const edges = nodes.slice(1).map((node, i) => [nodes[i], node]);
-    if (family === 'cycle' && n > 2) edges.push([nodes[n - 1], nodes[0]]);
+    if (family === 'cycle') edges.push([nodes[n - 1], nodes[0]]);
     const positions = Object.fromEntries(nodes.map((node, i) => {
       if (family === 'path') {
         // Fold the longest paths once so neighbouring labels stay separate.
@@ -27,7 +34,7 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
     return { ...makeGraph(nodes, edges), positions, planted: Object.fromEntries(nodes.map((node, i) => [node, i < n / 2 ? 0 : 1])) };
   }
   const blocks = family === 'three' ? 3 : 2;
-  const k = family === 'three' ? 4 : Math.max(3, Math.min(7, size));
+  const k = family === 'three' ? 4 : boundedSize;
   const nodes = [];
   const edges = [];
   const planted = {};
@@ -43,7 +50,7 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
       for (let j = 0; j < i; j++) edges.push([String.fromCharCode(65 + b) + (j + 1), name]);
     }
   }
-  // Bridge edges join vertex i of one block to vertex i of the next, so every count is reproducible.
+  // Links between groups join vertex i of one block to vertex i of the next, so every count is reproducible.
   const pairs = blocks === 2 ? [[0, 1]] : [[0, 1], [1, 2], [2, 0]];
   for (const [b, c] of pairs) {
     for (let i = 0; i < Math.min(bridges, k); i++) {

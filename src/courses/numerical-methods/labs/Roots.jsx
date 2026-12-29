@@ -116,7 +116,7 @@ export default function Roots({ initialIterations = 4, initialMethod = 'newton' 
   const takeaway = `After ${iterations} halvings the bracket guarantees the midpoint lies within ${sci(bound(last))} m of the root; `
     + `its actual error is ${sci(bisectionError)} m, ${ratio >= 1.05 ? `${ratio.toFixed(1)} times smaller than the bound` : 'right at the bound'}. `
     + (leaves
-      ? `Newton's first tangent from ${start.toFixed(2)} m overshoots to ${firstNewton.toFixed(2)} m, outside the [1, 2] m bracket, so its error after ${iterations} updates is still ${sci(newtonError)} m.`
+      ? `Newton's first tangent from ${start.toFixed(2)} m overshoots to ${firstNewton.toFixed(2)} m, outside the [1, 2] m bracket. After ${iterations} updates the error is ${sci(newtonError)} m.`
       : `Newton's first update stays inside the bracket at ${firstNewton.toFixed(3)} m and its error after ${iterations} updates is ${newtonError < 1e-16 ? 'at the display floor' : sci(newtonError) + ' m'}${newtonError < bisectionError ? ', below the bisection error' : ''}.`);
 
   return <NumericLab

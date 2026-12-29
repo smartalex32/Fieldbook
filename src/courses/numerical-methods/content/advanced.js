@@ -33,7 +33,7 @@ $$
 u_i^{n+1}=u_i^n+\mu(u_{i-1}^n-2u_i^n+u_{i+1}^n),\qquad \mu=\alpha\Delta t/\Delta x^2.
 $$
 
-For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is the usual stability restriction. Then the update weights are nonnegative and sum to one. Halving space spacing requires a fourfold reduction of the stable time step. This bound is specific to this discretization and equation. Implicit time stepping can relax the stability restriction at the cost of solving coupled equations and still needs an accuracy study.` },
+For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is the usual stability restriction. Then the update weights are nonnegative and sum to one. Halving the distance between grid points reduces the maximum stable time step to a quarter of its previous value. You can keep your current step if it already fits the new limit. This bound is specific to this discretization and equation. Implicit time stepping can relax the stability restriction at the cost of solving coupled equations and still needs an accuracy study.` },
     ],
     examples: [
       { title: 'Choose a stable step along a short rod', text: math`For an ideal 1 m rod with $\alpha=0.01\,\mathrm{m^2/s}$ and $\Delta x=0.125$ m, the standard limit is $\Delta x^2/(2\alpha)=0.78125$ s. Taking 0.5 s gives $\mu=0.32$. Keeping that 0.5 s step after halving spacing raises $\mu$ to 1.28, outside the stable range.` },
