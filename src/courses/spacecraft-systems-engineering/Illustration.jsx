@@ -1,14 +1,19 @@
 import React, { useId, useState } from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { Arrow, Dimension, EarthGlyph, HaloLabel, LegendStrip, svgColors as c } from '../../components/lab/FigureKit.jsx';
+import { diagrams } from './content/diagrams.js';
+import lake from './figures/lake.jsx';
+import architecture from './figures/architecture.jsx';
+import budgets from './figures/budgets.jsx';
 import './illustration.css';
+
+const drawings = { ...lake, ...architecture, ...budgets };
 
 const W = 450;
 const paths = [
   ['all', 'All paths'], ['power', 'Electrical power'], ['data', 'Digital data'],
   ['physical', 'Mechanical and thermal'],
 ];
-const dash = { data: '7 4', physical: '2 4', dashdot: '8 3 2 3' };
 
 function Text({ x, y, children, anchor = 'middle', size = 14.2, weight = 600, fill = c.ink, mono = false, halo = c.plot }) {
   return <HaloLabel x={x} y={y} anchor={anchor} size={size} weight={weight} fill={fill} mono={mono} halo={halo}>{children}</HaloLabel>;
@@ -27,16 +32,6 @@ function Node({ x, y, w, h = 44, lines, stroke = c.axis, tint, size = 14.2, step
       <circle cx={x + 2} cy={y + 2} r="11" fill={stroke} />
       <text x={x + 2} y={y + 6.5} textAnchor="middle" fontSize="14.2" fontWeight="700" fill={c.plot} fontFamily="var(--mono)">{step}</text>
     </g>}
-  </g>;
-}
-
-/** Polyline route that ends in an arrowhead. */
-function Route({ points, color = c.axis, dashed, width = 2, opacity = 1 }) {
-  const head = points.slice(-2);
-  return <g opacity={opacity}>
-    {points.length > 2 && <polyline points={points.slice(0, -1).map(point => point.join(',')).join(' ')}
-      fill="none" stroke={color} strokeWidth={width} strokeDasharray={dashed} strokeLinejoin="round" />}
-    <Arrow x1={head[0][0]} y1={head[0][1]} x2={head[1][0]} y2={head[1][1]} color={color} width={width} dashed={dashed} head={8 + width} />
   </g>;
 }
 
@@ -90,106 +85,6 @@ function IsoBox({ ox, oy, a, b, L, s, units = [1, 1, 1], tone = c.primary, name,
 }
 
 const figures = {
-  'mission-architecture-introduction': {
-    title: 'Larkspur Concept at a glance',
-    caption: 'The synthetic mission places a radiometer in a circular near-polar orbit at 550 km. Its teaching inputs include a 95 kg allocation and 20 Mbit/s while imaging. A bus provides services and downlinks data during supplied ground contacts.',
-    box: `0 0 ${W} 280`,
-    draw: () => <>
-      <ellipse cx="96" cy="128" rx="84" ry="66" fill="none" stroke={c.secondary} strokeWidth="2" strokeDasharray="6 3" transform="rotate(-28 96 128)" />
-      <EarthGlyph cx={96} cy={128} r={50} sunDir={-1} labelSize={14.2} />
-      <rect x="152" y="66" width="14" height="14" rx="2" fill={c.violet} />
-      <line x1="140" y1="73" x2="178" y2="73" stroke={c.violet} strokeWidth="3" />
-      <Text x={96} y={232} size={14.2}>Circular orbit</Text>
-      <Text x={96} y={252} size={14.2} weight={500} fill={c.muted} mono>550 km · near-polar</Text>
-      <Node x={208} y={22} w={232} h={56} stroke={c.violet} tint={c.violet} lines={['Radiometer', 'water colour and temperature']} size={14.2} />
-      <Node x={208} y={112} w={232} h={56} stroke={c.secondary} tint={c.secondary} lines={['Spacecraft bus', '95 kg total allocation']} size={14.2} />
-      <Node x={208} y={202} w={232} h={56} stroke={c.primary} tint={c.primary} lines={['Ground station', 'supplied contact windows']} size={14.2} />
-      <Arrow x1={324} y1={110} x2={324} y2={80} color={c.secondary} />
-      <Arrow x1={324} y1={170} x2={324} y2={200} color={c.primary} dashed="6 4" />
-      <Text x={332} y={99} anchor="start" size={14.2} weight={500} fill={c.muted}>services</Text>
-      <Text x={332} y={190} anchor="start" size={14.2} weight={500} fill={c.muted}>downlink</Text>
-      <Route points={[[180, 73], [206, 50]]} color={c.violet} width={1.6} dashed="3 3" />
-    </>,
-  },
-  'payload-and-bus': {
-    title: 'Payload and bus resource paths',
-    caption: 'Solid lines carry electrical power. Dashed lines carry digital commands and data. Dotted lines carry load or heat through physical interfaces. The pointing and propulsion systems have their own services and command links.',
-    box: `0 0 ${W} 292`,
-    draw: selected => {
-      const focus = key => selected === 'all' || selected === key;
-      const weight = key => (selected === key ? 3.6 : 2.2);
-      const fade = key => (focus(key) ? 1 : 0.28);
-      return <>
-        <Node x={150} y={12} w={150} h={44} stroke={c.violet} tint={c.violet} lines="Radiometer" />
-        <rect x="6" y="84" width="438" height="164" rx="8" fill="none" stroke={c.axis} strokeDasharray="5 4" />
-        <Text x={436} y={240} anchor="end" size={14.2} weight={500} fill={c.muted}>Bus subsystems</Text>
-        <Route points={[[86, 100], [86, 34], [148, 34]]} color={c.accent} width={weight('power')} opacity={fade('power')} />
-        <Route points={[[302, 34], [364, 34], [364, 98]]} color={c.primary} dashed={dash.data} width={weight('data')} opacity={fade('data')} />
-        <Route points={[[372, 146], [372, 178]]} color={c.primary} dashed={dash.data} width={weight('data')} opacity={fade('data')} />
-        <Route points={[[225, 100], [225, 58]]} color={c.secondary} dashed={dash.physical} width={weight('physical')} opacity={fade('physical')} />
-        <Route points={[[167, 56], [167, 160], [148, 160], [148, 178]]} color={c.secondary} dashed={dash.physical} width={weight('physical')} opacity={fade('physical')} />
-        <Node x={13} y={100} w={146} lines="Electrical power" stroke={c.accent} tint={selected === 'power' ? c.accent : undefined} />
-        <Node x={175} y={100} w={100} lines="Structure" stroke={c.secondary} tint={selected === 'physical' ? c.secondary : undefined} />
-        <Node x={291} y={100} w={146} lines="Command and data" stroke={c.primary} tint={selected === 'data' ? c.primary : undefined} />
-        <Node x={14} y={180} w={84} h={40} lines="Attitude" />
-        <Node x={108} y={180} w={80} h={40} lines="Thermal" stroke={c.secondary} tint={selected === 'physical' ? c.secondary : undefined} />
-        <Node x={198} y={180} w={100} h={40} lines="Propulsion" />
-        <Node x={308} y={180} w={128} h={40} lines="Communications" stroke={c.primary} tint={selected === 'data' ? c.primary : undefined} />
-        <LegendStrip x={18} y={276} gap={140} size={14.2} items={[
-          { label: 'Power', color: c.accent },
-          { label: 'Data', color: c.primary, pattern: 'dashed' },
-          { label: 'Heat and load', color: c.secondary, pattern: 'dotted' },
-        ]} />
-      </>;
-    },
-  },
-  'functional-architecture-and-modes': {
-    title: 'Representative transitions between Larkspur Concept modes',
-    caption: 'After separation, detumble and acquire the Sun before scheduling science or downlink. A fault can call for safe mode from any active mode. Return to standby after health and pointing are confirmed.',
-    box: `0 0 ${W} 300`,
-    draw: () => <>
-      <Arrow x1={92} y1={42} x2={124} y2={42} />
-      <Arrow x1={272} y1={42} x2={308} y2={42} />
-      <Route points={[[340, 66], [340, 92], [238, 92], [238, 120]]} color={c.primary} />
-      <Arrow x1={392} y1={66} x2={392} y2={120} color={c.primary} />
-      <Arrow x1={238} y1={166} x2={238} y2={218} color={c.warning} dashed="6 4" />
-      <Route points={[[392, 166], [392, 192], [300, 192], [292, 218]]} color={c.warning} dashed="6 4" />
-      <Route points={[[310, 242], [442, 242], [442, 42], [422, 42]]} color={c.secondary} dashed="4 3" />
-      <Text x={246} y={198} anchor="start" size={14.2} fill={c.warning}>fault</Text>
-      <Text x={432} y={288} anchor="end" size={14.2} weight={500} fill={c.secondary}>recover through standby</Text>
-      <Node x={8} y={20} w={84} lines="Launch" />
-      <Node x={124} y={14} w={148} h={56} lines={['Detumble', 'acquire Sun']} />
-      <Node x={308} y={20} w={112} lines="Standby" stroke={c.secondary} tint={c.secondary} />
-      <Node x={180} y={122} w={116} lines="Imaging" stroke={c.primary} tint={c.primary} />
-      <Node x={334} y={122} w={98} lines="Downlink" stroke={c.primary} tint={c.primary} />
-      <Node x={176} y={220} w={134} lines="Safe mode" stroke={c.warning} tint={c.warning} />
-    </>,
-  },
-  'resource-budgets-introduction': {
-    title: 'A mass estimate and reserved headroom',
-    caption: 'The 73.3 kg basic estimate plus 10.055 kg of modelled growth is 83.355 kg. The 95 kg allocation leaves 11.645 kg of reserve, above the 9.5 kg policy. The solid, dashed and dash-dot marks identify three different uses of mass.',
-    box: `0 0 ${W} 236`,
-    draw: () => {
-      const x = kg => 20 + kg * 410 / 95;
-      return <>
-        {[0, 25, 50, 75, 95].map(tick => <g key={tick}>
-          <line x1={x(tick)} x2={x(tick)} y1="70" y2="150" stroke={c.grid} />
-          <Text x={x(tick)} y={168} size={14.2} weight={500} fill={c.muted} mono anchor={tick === 0 ? 'start' : tick === 95 ? 'end' : 'middle'}>{tick + (tick === 95 ? ' kg' : '')}</Text>
-        </g>)}
-        <rect x={x(0)} y="86" width={x(95) - x(0)} height="48" rx="3" fill="none" stroke={c.axis} strokeWidth="1.5" />
-        <rect x={x(0)} y="86" width={x(73.3) - x(0)} height="48" rx="3" fill={c.primary} fillOpacity="0.3" stroke={c.primary} strokeWidth="2" />
-        <rect x={x(73.3)} y="86" width={x(83.355) - x(73.3)} height="48" fill={c.accent} fillOpacity="0.22" stroke={c.accent} strokeWidth="2" strokeDasharray="5 3" />
-        <line x1={x(85.5)} x2={x(85.5)} y1="62" y2="150" stroke={c.warning} strokeWidth="2.4" strokeDasharray={dash.dashdot} />
-        <Text x={x(36.6)} y={115} size={14.5}>73.3 kg basic estimate</Text>
-        <Text x={x(78.3)} y={58} size={14.2} fill={c.accent} anchor="end">growth 10.1 kg ↘</Text>
-        <path d={`M${x(83.355)} 192V180M${x(83.355)} 186H${x(95)}M${x(95)} 180V192`} fill="none" stroke={c.secondary} strokeWidth="1.8" />
-        <Text x={x(95)} y={212} anchor="end" size={14.2} fill={c.secondary}>held reserve 11.6 kg</Text>
-        <Text x={x(85.5) - 8} y={30} anchor="end" size={14.2} fill={c.warning}>dash-dot · 9.5 kg policy threshold</Text>
-        <line x1={x(85.5) - 4} x2={x(85.5)} y1="36" y2="60" stroke={c.warning} strokeWidth="1.2" />
-        <Text x={20} y={212} anchor="start" size={14.2} weight={500} fill={c.muted}>95 kg allocation</Text>
-      </>;
-    },
-  },
   'launch-loads': {
     title: 'Different forms of launch loading',
     caption: 'Illustrative time traces show a slow push, repeated acceleration, fluctuating sound pressure and a rapid separation shock. These sketches compare shapes. The launch provider supplies actual levels, durations and spectra.',
@@ -552,27 +447,34 @@ const figures = {
   },
 };
 
-function Figure({ entry, selection }) {
+function Figure({ entry }) {
   return <div className="spacecraft-figure">
     <StaticFigure fitPhone title={entry.title} caption={entry.caption} viewBox={entry.box}>
-      {entry.draw(selection)}
+      {entry.draw()}
     </StaticFigure>
   </div>;
 }
 
-export default function Illustration({ lesson }) {
+export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
   const [path, setPath] = useState('all');
   const pathGroup = useId();
-  const entry = figures[lesson.id];
-  if (!entry) return null;
+  if (!Object.hasOwn(drawings, figure)) {
+    return figures[figure] ? <Figure entry={figures[figure]} /> : null;
+  }
+  const [height, Drawing] = drawings[figure];
+  const [title, caption] = diagrams[figure];
   return <>
-    {lesson.id === 'payload-and-bus' && <fieldset className="spacecraft-figure-control">
+    {figure === 'payload-and-bus' && <fieldset className="spacecraft-figure-control">
       <legend>Emphasise a bus interface</legend>
       {paths.map(([key, label]) => <label key={key} data-checked={path === key || undefined}>
         <input type="radio" name={pathGroup} value={key} checked={path === key} onChange={() => setPath(key)} />
         {label}
       </label>)}
     </fieldset>}
-    <Figure entry={entry} selection={path} />
+    <div className="spacecraft-figure">
+      <StaticFigure title={title} caption={caption} fitPhone viewBox={'0 0 400 ' + height}>
+        <Drawing selection={path} />
+      </StaticFigure>
+    </div>
   </>;
 }
