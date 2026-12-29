@@ -7,20 +7,22 @@ export const staticsLessons = [
     summary: 'Draw the loads and supports on a plank or beam, then find the support forces that hold it still.',
     outcome: 'Draw a free-body diagram for a simply supported beam and solve for its two support reactions.',
     minutes: 14,
-    intuition: 'A plank spans a ditch and a person stands on it. Each bank pushes up on an end of the plank. The two pushes together must carry the person, and the nearer bank must push harder. Statics turns that sentence into numbers.',
-    figureAfter: 'Cut the body free',
+    intuition: 'Which end of a plank takes more weight? A plank spans a ditch and a person stands on it. Each bank pushes up on an end of the plank. The two pushes together must carry the person, and the nearer bank must push harder. Statics turns that sentence into numbers.',
+    lab: 'plank',
+    labPrompt: 'Move the load from 1.5 m to 3 m from A. Which reaction grows? Check that the two still add to 6 kN.',
+    labModelNote: 'Ignore the weight of the plank. The pin and roller let the ends turn freely.',
     concepts: [
       {
         title: 'Cut the body free',
-        text: 'A free-body diagram shows one body on its own, with every outside push and pull drawn as an arrow. The outside actions are the loads (given) and the reactions (unknown forces from supports). A pin support can push in any direction, so it has two unknown force components. A roller support pushes only perpendicular to its rolling surface, so it has one. A fixed (built-in) support also resists rotation, so it has two forces and a moment. Name each unknown before writing any equation.',
+        text: 'A free-body diagram shows one body on its own, with every outside push and pull drawn as an arrow. The outside actions are the loads (given) and the reactions (unknown forces from supports). A roller pushes square to its track. A pin can also push sideways. Draw one unknown force for the roller and two components for the pin. A fixed (built-in) support also resists rotation, so it has two force components and a turning effect called a moment. A kilonewton (kN) is 1000 N. Name each unknown before writing any equation.',
       },
       {
         title: 'Balance forces and moments',
-        text: String.raw`A body that is not accelerating is in static equilibrium. In a flat (two-dimensional) problem three conditions must hold. \[\sum F_x=0,\qquad \sum F_y=0,\qquad \sum M_A=0.\] Here \(F_x\) and \(F_y\) are force components in newtons (N), and \(M_A\) is the moment in newton-metres (N·m) about any point \(A\). A moment is force times the perpendicular distance from the point to the force's line of action. Take moments about a point where an unknown force acts. That force then has zero arm and drops out of the equation.`,
+        text: String.raw`A body that stays still is in static equilibrium. Count anticlockwise turns as positive and clockwise turns as negative. The symbol Σ means to add the signed values. In a flat (two-dimensional) problem three conditions must hold. \[\sum F_x=0,\qquad \sum F_y=0,\qquad \sum M_A=0.\] Here \(F_x\) and \(F_y\) are force components in newtons (N), and \(M_A\) is the moment in newton-metres (N·m) about any point \(A\). A moment is force times the perpendicular distance from the point to the force's line of action. Take moments about a point where an unknown force acts. That force then has zero arm and drops out of the equation.`,
       },
       {
         title: 'Replace distributed loads and know the limits',
-        text: String.raw`A load spread along a beam, such as the beam's own weight, has intensity \(w\) in N/m. For equilibrium it can be replaced by one resultant force \(wL\) (N) acting at the centroid, the middle of a uniform load. A two-dimensional body has three equilibrium equations. If a support set has more than three unknowns, the beam is statically indeterminate, and equilibrium alone cannot find them. The deformation of the beam must be added, as later lessons show. This course treats loads as steady and the supports as ideal.`,
+        text: String.raw`A load spread evenly over length L along a beam, such as the beam's own weight, has intensity \(w\) in N/m. For equilibrium it can be replaced by one resultant force \(wL\) (N) acting at the centroid, the middle of a uniform load. A two-dimensional body has three equilibrium equations. If a support set has more than three unknowns, the beam is statically indeterminate, and equilibrium alone cannot find them. The deformation of the beam must be added, as later lessons show. This calculation treats loads as steady and the supports as ideal.`,
       },
     ],
     examples: [{
@@ -52,7 +54,7 @@ export const staticsLessons = [
     outcome: 'Combine dead and live loads with illustrative factors and compute a factor of safety.',
     minutes: 12,
     prerequisites: ['equilibrium-and-free-bodies'],
-    intuition: 'A workshop floor beam carries its own weight, the boards above it and whatever people and equipment sit on it. Some of that load never changes and some comes and goes. A designer must decide which combination to check, and by how much to stay below failure.',
+    intuition: 'How much floor rests on one beam? A workshop floor beam carries its own weight, the boards above it and whatever people and equipment sit on it. Some of that load never changes and some comes and goes. A designer must decide which combination to check, and by how much to stay below failure.',
     concepts: [
       {
         title: 'Kinds of load and the load path',
@@ -60,7 +62,7 @@ export const staticsLessons = [
       },
       {
         title: 'Combine loads, then keep a margin',
-        text: String.raw`Loads rarely peak together, so a designer checks combinations. In limit-state design, each load type is multiplied by a factor chosen for its uncertainty. The classroom example uses the illustrative combination \(1.2D+1.6L\), with dead load \(D\) and live load \(L\) in the same force or force-per-length units. ASCE 7, the American Society of Civil Engineers load standard, and the European structural codes called the Eurocodes show how real jurisdictions define loads and combinations. The factor of safety (FS) compares capacity, the load a part can carry, with demand, the load it must carry. \[\text{FS}=\frac{\text{capacity}}{\text{demand}}.\] Both must be in the same unit and refer to the same failure mode, for example yield force against applied force.`,
+        text: String.raw`Loads rarely peak together, so a designer checks combinations. In limit-state design, each way the structure might cease to work is checked. Each load type is multiplied by a factor chosen for its uncertainty. The classroom example uses the illustrative combination \(1.2D+1.6L\), with dead load \(D\) and live load \(L\) in the same force or force-per-length units. ASCE 7, the American Society of Civil Engineers load standard, and the European structural codes called the Eurocodes show how real jurisdictions define loads and combinations. The factor of safety (FS) compares capacity, the load a part can carry, with demand, the load it must carry. \[\text{FS}=\frac{\text{capacity}}{\text{demand}}.\] Both must be in the same unit and refer to the same failure mode, for example the force that leaves a permanent stretch (yield) against the applied force.`,
       },
       {
         title: 'Where this course stops',
@@ -96,8 +98,7 @@ export const staticsLessons = [
     outcome: 'Solve a three-member truss by the method of joints and state which members are in tension.',
     minutes: 14,
     prerequisites: ['equilibrium-and-free-bodies'],
-    intuition: 'A footbridge or a roof frame is built from straight bars joined at their ends, so it can span a long gap with little material. Each bar is either being stretched or squeezed. Knowing which one tells you whether to worry about breaking or buckling.',
-    figureAfter: 'Why truss members carry only axial force',
+    intuition: 'Why does a roof triangle need a bottom tie? A footbridge or a roof frame is built from straight bars joined at their ends, so it can span a long gap with little material. Each bar is either being stretched or squeezed. Knowing which one tells you whether to worry about breaking or buckling.',
     concepts: [
       {
         title: 'Why truss members carry only axial force',
@@ -105,7 +106,7 @@ export const staticsLessons = [
       },
       {
         title: 'The method of joints',
-        text: String.raw`Draw each pin as a free body. The forces on it are the loads, reactions and the pull or push of each connected member. A pin is a point, so only force balance applies: \(\sum F_x=0\) and \(\sum F_y=0\). Start at a joint with at most two unknown members, find them, then move to the next joint. Assume every member is in tension at first. A negative answer then shows compression.`,
+        text: String.raw`Draw each pin as a free body. The forces on it are the loads, reactions and the pull or push of each connected member. A pin is a point, so only force balance applies: \(\sum F_x=0\) and \(\sum F_y=0\). Start at a joint with at most two unknown members, find them, then move to the next joint. Draw each member pulling away from the pin at first. A negative answer then shows compression.`,
       },
       {
         title: 'The method of sections',
@@ -114,7 +115,7 @@ export const staticsLessons = [
     ],
     examples: [{
       title: 'A three-member truss',
-      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At joint A, the vertical balance is \(F_{AC}\sin\theta=6\) kN, so member AC pushes with 10 kN of compression. The horizontal balance gives \(F_{AB}=10(0.8)=8\) kN of tension. The base member AB is stretched. The sloping members are squeezed.`,
+      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At joint A, write the size of the compressive force as F_AC. Its downward component balances the reaction, so \(F_{AC}\sin\theta=6\) kN, so member AC pushes with 10 kN of compression. The horizontal balance gives \(F_{AB}=10(0.8)=8\) kN of tension. The base member AB is stretched. The sloping members are squeezed.`,
     }],
     questions: [
       {
@@ -140,7 +141,10 @@ export const dynamicsLessons = [
     outcome: 'Calculate the tension in an accelerating hoist cable and the radial force from an unbalanced rotor.',
     minutes: 12,
     prerequisites: ['equilibrium-and-free-bodies'],
-    intuition: 'A hoist lifts a load at steady speed with a cable force equal to the weight. Start or stop it quickly and the cable force changes, though the load is the same. A small off-centre mass on a fast shaft can pull harder than the whole machine weighs.',
+    intuition: 'Why does a washing machine shake harder on fast spin? A hoist lifts a load at steady speed with a cable force equal to the weight. Start or stop it quickly and the cable force changes, though the load is the same. A small off-centre mass on a fast shaft can pull harder than the whole machine weighs.',
+    lab: 'spin',
+    labPrompt: 'Double the speed from 1500 to 3000 revolutions per minute. Compare the peak pull and count the waves in 40 milliseconds.',
+    labModelNote: 'A rigid shaft carries a 2 kg mass 0.05 m from its axis. Ignore movement of the mounts and the weight of the rotor.',
     concepts: [
       {
         title: 'Newton’s law with moving parts',
@@ -148,16 +152,16 @@ export const dynamicsLessons = [
       },
       {
         title: 'Rotating unbalance',
-        text: String.raw`A mass \(m\) moving in a circle of radius \(r\) (m) at angular speed \(\omega\) (rad/s) needs an inward force \(F=m\omega^2r\) in newtons. A shaft turning at \(n\) revolutions per minute has \(\omega=2\pi n/60\). A small uneven mass on a rotor must be held by the shaft and bearings, so they feel this force. It turns with the shaft, so the support sees an oscillating load at the shaft's turning frequency. Doubling the speed multiplies the force by four.`,
+        text: String.raw`Unbalance means the centre of mass lies off the spin axis. A mass \(m\) moving in a circle of radius \(r\) (m) at angular speed (angle swept per second) \(\omega\) (rad/s) needs an inward force \(F=m\omega^2r\) in newtons. A shaft turning at \(n\) revolutions per minute has \(\omega=2\pi n/60\). A small uneven mass on a rotor must be held by the shaft and bearings, so they feel this force. It turns with the shaft, so the support sees an oscillating load at the shaft's turning frequency. The shaft pulls the mass inwards. The mass pulls the shaft outwards. Doubling the speed multiplies the force by four.`,
       },
       {
         title: 'Torque, power and speed',
-        text: String.raw`A rotating machine part transmits power \(P=T\omega\), with torque \(T\) in N·m and power \(P\) in watts (W). Power and speed together give the torque the shaft must carry, \(T=P/\omega\). Torque is what twists and stresses the shaft. A slower shaft carrying the same power carries more torque.`,
+        text: String.raw`A rotating machine part transmits power \(P=Q\omega\), with torque (turning moment) \(Q\) in N·m and power \(P\) in watts (W). Power and speed together give the torque the shaft must carry, \(Q=P/\omega\). Torque is what twists and stresses the shaft. A slower shaft carrying the same power carries more torque.`,
       },
     ],
     examples: [{
       title: 'Hoist start-up and rotor unbalance',
-      text: String.raw`A 500 kg load has static weight \(500(9.81)=4905\) N. Lifting with \(a=0.8\) m/s² needs \(T=500(9.81+0.8)=5305\) N, which is 8% more. A rotor carries a 2 kg off-centre mass at \(r=0.05\) m and turns at 3000 revolutions per minute (rpm). Then \(\omega=2\pi(3000)/60=314.2\) rad/s and \(F=2(0.05)(314.2)^2=9870\) N. The mass weighs only 19.6 N, so the spinning force is about 500 times its weight.`,
+      text: String.raw`A 500 kg load has static weight \(500(9.81)=4905\) N. Lifting with \(a=0.8\) m/s² needs \(T=500(9.81+0.8)=5305\) N, which is 8% more. A rotor carries a 2 kg off-centre mass at \(r=0.05\) m and turns at 3000 revolutions per minute (rpm). Then \(\omega=2\pi(3000)/60=314.2\) rad/s and \(F=2(0.05)(100\pi)^2=9870\) N. The mass weighs only 19.6 N, so the spinning force is about 500 times its weight.`,
     }],
     questions: [
       {
@@ -170,7 +174,7 @@ export const dynamicsLessons = [
       },
       {
         prompt: 'A motor delivers 15 kW to a shaft at 1500 rpm. What torque does the shaft carry?',
-        answer: 'ω = 2π(1500)/60 = 157.1 rad/s. T = P/ω = 15 000 W / 157.1 rad/s = 95.5 N·m. The same power at 750 rpm would need 191 N·m.',
+        answer: 'ω = 2π(1500)/60 = 157.1 rad/s. Q = P/ω = 15 000 W / 157.1 rad/s = 95.5 N·m. The same power at 750 rpm would need 191 N·m.',
       },
     ],
     takeaways: ['Cable tension is T = m(g + a), so acceleration changes the load.', 'Unbalance force grows with ω² and turns with the shaft.', 'Torque is power divided by angular speed.'],

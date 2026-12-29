@@ -1,3 +1,4 @@
+import loads from './figures/loads.jsx';
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { Arrow, Dimension, HaloLabel, svgColors as c } from '../../components/lab/FigureKit.jsx';
@@ -46,69 +47,6 @@ function FixedEdge({ x, y, half = 20, up = false }) {
 }
 
 const figures = {
-  'equilibrium-and-free-bodies': {
-    title: 'Free-body diagram of a simply supported beam',
-    caption: 'The beam is the system, drawn inside the dashed boundary. The supports (faint) are replaced by the forces they exert: reaction R_A at the pin and R_B at the roller. The 6 kN load is a known action. Arrow lengths follow force: 6, 3.75 and 2.25 kN.',
-    viewBox: '0 0 400 240',
-    body: () => <>
-      <rect x="32" y="96" width="336" height="44" rx="8" fill="none" stroke={c.axis} strokeWidth="1.6" strokeDasharray="6 4" />
-      <Muted x={364} y={90} anchor="end">system: the beam</Muted>
-      <Line d="M50 118H350" tone={primary} width={8} />
-      <Pin x={50} y={123} faint /><Roller x={350} y={123} faint />
-      <Arrow x1={162.5} y1={40} x2={162.5} y2={112} color={warning} width={3.2} head={11} />
-      <T x={172} y={52} fill={warning}>6 kN load</T>
-      <Arrow x1={50} y1={195} x2={50} y2={150} color={secondary} width={3.2} head={11} />
-      <Arrow x1={350} y1={177} x2={350} y2={150} color={secondary} width={3.2} head={11} />
-      <T x={60} y={190} fill={secondary}>R_A = 3.75 kN</T>
-      <T x={340} y={176} anchor="end" fill={secondary}>R_B = 2.25 kN</T>
-      <Muted x={364} y={206} anchor="end">arrow length ∝ force</Muted>
-      <Dimension x1={50} y1={70} x2={162.5} y2={70} offset={0} label="" />
-      <Muted x={106} y={64} anchor="middle" mono>1.5 m</Muted>
-      <Dimension x1={50} y1={228} x2={350} y2={228} offset={0} label="" />
-      <Muted x={156} y={222} anchor="middle" mono>4 m span</Muted>
-    </>,
-  },
-  'trusses-and-internal-forces': {
-    title: 'A three-member truss with an apex load',
-    caption: 'Span 4 m, rise 1.5 m, load 12 kN at the apex, drawn to scale. Each support pushes up with 6 kN. The sloping members are in compression (solid, labelled C, arrows pressing into the joints) and the base is in tension (dashed, labelled T, arrows pulling the joints together).',
-    viewBox: '0 0 400 260',
-    body: () => {
-      const pair = (x1, y1, x2, y2, tension, tone) => {
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        const ux = (x2 - x1) / len;
-        const uy = (y2 - y1) / len;
-        const near = 10;
-        const far = 34;
-        return [-1, 1].map(side => {
-          const a = [mx + ux * side * near, my + uy * side * near];
-          const b = [mx + ux * side * far, my + uy * side * far];
-          const [from, to] = tension ? [b, a] : [a, b];
-          return <Arrow key={side} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} color={tone} width={2.2} head={8} />;
-        });
-      };
-      return <>
-        <Line d="M60 190L200 85L340 190" tone={primary} width={6} />
-        <Line d="M60 190H340" tone={secondary} width={5} dash="10 5" />
-        {pair(60, 190, 200, 85, false, primary)}{pair(200, 85, 340, 190, false, primary)}
-        {[[60, 190], [340, 190], [200, 85]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="6.5" fill={c.plot} stroke={structure} strokeWidth="2.5" />)}
-        <Arrow x1={200} y1={22} x2={200} y2={76} color={warning} width={3.2} head={11} />
-        <T x={210} y={38} fill={warning}>12 kN</T>
-        <Arrow x1={60} y1={246} x2={60} y2={200} color={accent} width={3} head={10} />
-        <Arrow x1={340} y1={246} x2={340} y2={200} color={accent} width={3} head={10} />
-        <T x={70} y={240} fill={accent}>6 kN</T>
-        <T x={330} y={240} anchor="end" fill={accent}>6 kN</T>
-        <T x={104} y={116} anchor="end">AC: 10 kN C</T>
-        <T x={296} y={116} anchor="start">BC: 10 kN C</T>
-        <T x={200} y={214} anchor="middle" fill={secondary}>AB: 8 kN T</T>
-        <T x={46} y={184} anchor="end">A</T><T x={354} y={184}>B</T><T x={214} y={84}>C</T>
-        <Dimension x1={372} y1={190} x2={372} y2={85} offset={0} label="" />
-        <Muted x={368} y={140} anchor="end" mono>1.5 m</Muted>
-        <Muted x={200} y={236} anchor="middle" mono>span 4 m</Muted>
-      </>;
-    },
-  },
   'tensile-test-and-stress-strain-curve': {
     title: 'Anatomy of a tensile stress–strain curve',
     caption: 'A ductile metal (solid) starts with elastic slope E. The 0.2% offset line meets the curve at the proof point. Necking begins at the ultimate tensile strength (UTS), the peak engineering stress. A brittle ceramic (dashed) is steeper and ends early. The shaded triangle represents elastic energy.',
@@ -425,10 +363,9 @@ const figures = {
   },
 };
 
-export default function Illustration({ lesson }) {
-  const figure = figures[lesson.id];
-  if (!figure) return null;
-  return <StaticFigure fitPhone title={figure.title} caption={figure.caption} viewBox={figure.viewBox}>
-    {figure.body()}
+export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
+  const drawing = loads[figure] ?? figures[figure];
+  return <StaticFigure fitPhone title={drawing.title} caption={drawing.caption} viewBox={drawing.viewBox}>
+    {drawing.body()}
   </StaticFigure>;
 }

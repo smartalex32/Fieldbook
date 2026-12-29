@@ -5,18 +5,18 @@ export default {
     summary: 'Follow a load from where it acts, through members and joints, into the ground.',
     preparation: 'Bring free-body diagrams from [Forces and friction](#course/physics-for-engineers/forces-and-friction) and torque from [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation). Refresh components of angled forces in [Vectors and projections](#course/applied-engineering-mathematics/vectors-and-projections) before the truss lesson.',
     concepts: [
-      ['A load needs a path', 'A person stands on a footbridge. The deck pushes on the beams, the beams push on the supports, and the supports push on the ground. A structure is safe only if every step of that path can carry its share. Engineers first ask which way the load travels, then how big the force is at each step.'],
+      ['A load needs a path', 'Where does the weight of a box go when you put it on a shelf? A box weighing 600 newtons (N) in the middle pushes down through two matching brackets. Each takes 300 N. Follow each push to the wall and down to the ground. This route is the load path. Now picture someone on a footbridge. The deck pushes on the beams, the beams push on the supports, and the supports push on the ground. A structure is safe only if every step of that path can carry its share. Engineers first ask which way the load travels, then how big the force is at each step.'],
       ['Drawing a body free', 'To find a force you cannot see, imagine cutting the body away from everything touching it. Replace each contact with an arrow. The picture is a free-body diagram. For a body that is not accelerating, the arrows must balance, in force and in turning effect. That balance is statics, and it gives the support forces in the first lesson.'],
       ['Where this course draws the line', 'The examples include machines, a workshop beam, a floor strip and a footbridge truss. They use the same equations, so one set of skills applies. This course gives screening calculations for simple members. A building or a bridge also needs the loads, factors and detailing rules of its design code, applied by a qualified engineer.'],
     ],
   },
   dynamics: {
     title: 'When the load moves or shakes',
-    summary: 'See why a moving, dropped or vibrating load is more demanding than the same weight at rest.',
+    summary: 'Find out when motion adds to the force on a support.',
     preparation: 'Use work and energy from [Work, energy and power](#course/physics-for-engineers/work-energy-power) and the spring–mass response from [Driven response and damping](#course/physics-for-engineers/oscillator-response).',
     concepts: [
-      ['Acceleration adds load', 'A cable holding a load at rest carries its weight. Start the lift and the cable must also accelerate the load, so it pulls harder. A spinning part with a little extra mass on one side tugs on its bearings every turn. These are inertial loads. They come from changes in motion, and they add to the weight.'],
-      ['Sudden and repeated loads', 'Set a crate on a shelf gently, then drop it from a hand\'s height. The shelf bends further the second time because it must absorb the crate\'s motion. A regular push near a structure\'s natural rhythm can make it shake far more than the same push held steady. Both ideas turn up again in fatigue.'],
+      ['Acceleration adds load', 'Why does a lift feel heavier as it starts upwards? A cable holding a load at rest carries its weight. Start the lift upwards and the cable must also accelerate the load, so it pulls harder. A spinning part with a little extra mass on one side tugs on its bearings every turn. These are inertial loads. They come from changes in motion. They can add to the load on a support or reduce it.'],
+      ['Sudden and repeated loads', 'Set a crate on a shelf gently, then drop it from a hand\'s height. The shelf bends further the second time because it must absorb the crate\'s motion. A regular push near a structure\'s natural rhythm can make it shake far more than the same push held steady. One full repeat is a cycle. The number of cycles per second is the frequency, in hertz (Hz). Repeated changes can eventually crack a part. This is fatigue.'],
     ],
   },
   'stress-and-strain': {

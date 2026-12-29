@@ -1,0 +1,13 @@
+// Loads in kN on a weightless four-metre span. Position is measured from A.
+export function reactions(position) {
+  const right = (6 * position) / 4;
+  return { left: 6 - right, right };
+}
+
+// The eccentric mass starts on the positive horizontal axis. Time is in milliseconds.
+export function rotor(rpm, milliseconds = 0) {
+  const speed = (2 * Math.PI * rpm) / 60;
+  const angle = (speed * milliseconds) / 1000;
+  const force = 2 * 0.05 * speed ** 2;
+  return { force, angle, horizontal: force * Math.cos(angle) };
+}

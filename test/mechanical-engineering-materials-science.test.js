@@ -233,3 +233,23 @@ test('revised unit scenarios preserve saved scores and pass behaviour', () => {
     assert.equal(scoreAssessment(assessment.questions, answers), scores[id].total);
   }
 });
+
+import { reactions, rotor } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
+
+test('a moving load balances about either support, including at the ends', () => {
+  for (const x of [0, 1.5, 3, 4]) {
+    const { left, right } = reactions(x);
+    assert.equal(left + right, 6);
+    assert.equal(4 * right, 6 * x);
+    assert.equal(4 * left, 6 * (4 - x));
+  }
+});
+
+test('unbalance has a signed projection and a quadratic amplitude', () => {
+  assert.equal(rotor(0, 40).force, 0);
+  const start = rotor(1500);
+  assert.equal(Math.round(start.force), 2467);
+  assert.equal(rotor(3000).force, 4 * start.force);
+  assert.ok(Math.abs(rotor(1500, 10).horizontal) < 1e-9);
+  assert.equal(rotor(1500, 20).horizontal, -start.force);
+});

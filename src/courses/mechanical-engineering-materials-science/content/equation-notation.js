@@ -23,6 +23,8 @@ export default {
   },
   'inertial-and-rotating-loads': {
     'T': 'Tension in a cable, in newtons.',
+    'Q': 'Torque transmitted by the shaft in newton-metres.',
+    'F': 'Force in newtons.',
     'm': 'Mass, in kilograms.',
     'g': 'Gravitational acceleration, 9.81 m/s².',
     'a': 'Upward acceleration, in m/s².',

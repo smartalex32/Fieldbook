@@ -1,3 +1,4 @@
+import { illustrate } from './content/drawings.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import { capstone, checks, lessonChecks } from './content/assessments.js';
@@ -74,7 +75,7 @@ const curriculum = withUnitIntroductions([
   ...group,
   units: group.units.map(item => {
     const bridge = bridges[item.id];
-    if (!bridge) return item;
+    if (!bridge) return { ...item, lessons: item.lessons.map(illustrate) };
     const [introduction, ...lessons] = item.lessons;
     // The shared helper copies the first practice prerequisites to the introduction.
     return {
@@ -83,7 +84,7 @@ const curriculum = withUnitIntroductions([
         { ...introduction, prerequisites: introduction.prerequisites.filter(id => id !== bridge.id) },
         { ...bridge, illustration: false },
         ...lessons,
-      ],
+      ].map(illustrate),
     };
   }),
 }));
@@ -118,6 +119,14 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'spin': {
+      title: 'Follow the pull on a bearing',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.SpinLab }))),
+    },
+    'plank': {
+      title: 'Share a load between two supports',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.PlankLab }))),
+    },
     'stress-strain': {
       title: 'Compare tensile curves and unloading',
       Component: lazy(() => import('./labs/SolidLabs.jsx').then(module => ({ default: module.StressStrainLab }))),
