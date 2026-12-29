@@ -37,7 +37,7 @@ function Latch({ start = 0 }) {
           {bar(102, 44, 44 + 100 * i, 24, i ? warm : blue)}
           {bar(142 + 100 * i, 30, 8, 52, i ? warm : blue)}
           {bar(330, 28, 9, 58, ink)}
-          {label(274, 27, start + 2 * i + ' mm', i ? warm : blue)}
+          {label(146 + 100 * i, 20, start + 2 * i + ' mm', i ? warm : blue)}
         </g>
       ))}
       {guide('M146 86V197M246 173V197')}
@@ -87,7 +87,7 @@ export function FilterPlot({ angle }) {
                       46 + 3.08 * v,
                       y,
                       i ? teal : blue,
-                      selected ? 7 : 5,
+                      selected ? 4 : 3.5,
                       selected ? (i ? teal : blue) : 'var(--plot)',
                     )}
                     {label(93 + 213 * i, y + 35, (i ? '30° · ' : '0° · ') + v + '%', i ? teal : blue)}

@@ -173,8 +173,8 @@ export function AtomicGeometry({ form, lit = new Set(['corner', 'face', 'body', 
   if (form === 'graphene') {
     return <g>
       <Honeycomb form="sheet" cx={162} cy={128} primitive={lit.has('cell')} />
-      <Text x={20} y={28} anchor="start" size={13.5}>dashed rhombus: one primitive cell</Text>
-      <Text x={20} y={280} anchor="start" size={13} weight={500} fill={tone.muted}>bold sites: 2 per cell · bold bonds: 3 neighbours</Text>
+      <Text x={20} y={28} anchor="start" size={13.5}>{lit.has('cell') ? 'Dashed outline · one primitive cell' : 'Find the repeating pattern'}</Text>
+      <Text x={20} y={280} anchor="start" size={13} weight={500} fill={tone.muted}>{lit.has('cell') ? '2 sites per cell · 3 neighbours per site' : 'Count next reveals one repeat cell'}</Text>
     </g>;
   }
   if (form === 'water') return <WaterMolecule lit={lit} />;
@@ -250,7 +250,8 @@ export function CountLedger({ rows, shown, unit, label }) {
   const counted = rows.slice(0, shown);
   const total = counted.reduce((sum, row) => sum + row.count * row.share, 0);
   const complete = shown >= rows.length;
-  return <Schematic width={360} height={height} label={label + '. Running total ' + total + ' ' + unit}>
+  const reading = total + ' ' + (total === 1 ? unit.replace('atoms', 'atom') : unit);
+  return <Schematic width={360} height={height} label={label + '. Running total ' + reading}>
     <Text x={16} y={22} anchor="start" size={13} weight={600} fill={tone.muted}>sites × share inside = atoms</Text>
     {rows.map((row, index) => {
       const y = top + index * rowHeight;
@@ -268,7 +269,7 @@ export function CountLedger({ rows, shown, unit, label }) {
     <line x1={16} x2={344} y1={height - 52} y2={height - 52} stroke={tone.axis} strokeWidth={1.5} />
     <Text x={16} y={height - 24} anchor="start" size={15} weight={700}>{complete ? 'Total' : 'Running total'}</Text>
     <Text x={344} y={height - 24} anchor="end" size={15} mono weight={700} fill={complete ? 'var(--chart-primary)' : tone.ink}>
-      {total + ' ' + unit}
+      {reading}
     </Text>
   </Schematic>;
 }

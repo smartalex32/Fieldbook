@@ -1,8 +1,8 @@
 import React from 'react';
 import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx';
-import { FigurePlot, Curve, samples, linePath } from '../../../components/lab/FigurePlot.jsx';
+import { FigurePlot, Curve, samples } from '../../../components/lab/FigurePlot.jsx';
 
-export { c, Curve, samples, linePath };
+export { c, Curve, samples };
 export const blue = c.primary,
   warm = c.accent,
   teal = c.secondary,

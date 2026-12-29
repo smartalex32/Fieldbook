@@ -6,6 +6,10 @@ import { functionalSystems, manufacturing } from './content/manufacturing.js';
 import { glossary, reference } from './content/reference.js';
 import { selection, service } from './content/service.js';
 
+function trial(title, name) {
+  return { title, Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module[name] }))) };
+}
+
 function unit(id, title, lessons) {
   return { id, title, lessons, assessment: assessments[id] };
 }
@@ -84,18 +88,18 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    repairs: { title: 'Count six years of service', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Repairs }))) },
-    electrode: { title: 'Weigh the whole electrode', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Electrode }))) },
-    filter: { title: 'Test the window at two angles', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Filter }))) },
-    supports: { title: 'Follow heat through the supports', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Supports }))) },
-    squares: { title: 'Count squares along a film', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Squares }))) },
-    thickness: { title: 'Change the reporting thickness', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Thickness }))) },
     'atomic-structures': { title: 'Explore molecules and crystals', Component: lazy(() => import('./labs/AtomicStructures.jsx')) },
     'surface-scaling': { title: 'Expose surface at fixed volume', Component: lazy(() => import('./labs/SurfaceScaling.jsx')) },
     confinement: { title: 'Compare confined energy levels', Component: lazy(() => import('./labs/Confinement.jsx')) },
     transport: { title: 'Trace electrical and thermal resistance', Component: lazy(() => import('./labs/Transport.jsx')) },
+    thickness: trial('Change the reporting thickness', 'Thickness'),
     'carbon-forms': { title: 'Compare carbon architectures', Component: lazy(() => import('./labs/CarbonForms.jsx')) },
+    squares: trial('Count squares along a film', 'Squares'),
     composite: { title: 'Compare composite load sharing', Component: lazy(() => import('./labs/Composite.jsx')) },
+    supports: trial('Follow heat through the supports', 'Supports'),
+    filter: trial('Test the window at two angles', 'Filter'),
+    electrode: trial('Weigh the whole electrode', 'Electrode'),
+    repairs: trial('Count six years of service', 'Repairs'),
     'material-selection': { title: 'Screen enclosure materials', Component: lazy(() => import('./labs/Selection.jsx')) },
   },
 };

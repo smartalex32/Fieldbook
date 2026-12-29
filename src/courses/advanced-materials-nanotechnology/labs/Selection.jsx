@@ -83,7 +83,6 @@ function SelectionPlot({ candidates, floor, geometry, best }) {
         {best && <line data-index-guide={guide}
           x1={x(from)} x2={x(to)} y1={y(intercept + slope * from)} y2={y(intercept + slope * to)}
           stroke={primary} strokeDasharray="7 4" strokeWidth={2.2} />}
-        {best && <Tag x={left + 6} y={top + 14} fill={primary}>{'slope ' + slope + ': ' + (geometry === 'panel' ? 'E^⅓/ρ' : 'E/ρ') + ' constant'}</Tag>}
         <line x1={x(0)} x2={x(0.6)} y1={y(Math.log10(floor))} y2={y(Math.log10(floor))}
           stroke={warning} strokeDasharray="8 3 2 3" strokeWidth={2} />
         {candidates.map(candidate => {
@@ -103,7 +102,7 @@ function SelectionPlot({ candidates, floor, geometry, best }) {
     </Axes>
     <div className="materials-legend"><Legend items={[
       ['Pass all gates (ring)', secondary, 'marker'], ['Fail a gate (cross)', blue, 'marker'], ['Stiffness floor ' + floor + ' GPa (dash-dot)', warning, 'dashdot'],
-      ...(best ? [['Equal-index guide at the lightest passing option (dashed)', primary, 'dashed']] : []),
+      ...(best ? [['Equal-index guide through lightest passing design (dashed)', primary, 'dashed']] : []),
     ]} /></div>
   </>;
 }
@@ -139,7 +138,7 @@ export default function Selection() {
           limits={{ mass: mass / 100, modulus, retention }} />
       </PlotStage>
       <PlotStage formula={geometry === 'panel' ? 'log E = 3 log ρ + c' : 'log E = log ρ + c'}
-        status={best ? best.label + ' selected' : 'No feasible option'} tone={best ? 'primary' : 'danger'}>
+        status={best ? best.label + ' · slope ' + (geometry === 'panel' ? 3 : 1) : 'No feasible option'} tone={best ? 'primary' : 'danger'}>
         <SelectionPlot candidates={screened} floor={modulus} geometry={geometry} best={best} />
       </PlotStage>
     </DualStage>

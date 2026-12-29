@@ -86,6 +86,25 @@ function FibreSection({ fibre, alignment, transfer, voids }) {
   </Schematic>;
 }
 
+// Keep a linear close-up of the requirement alongside the full range of possible fibre moduli.
+function ThresholdDetail({ value }) {
+  const x = amount => 30 + amount * 5;
+  const beyond = value > 60;
+  return <Schematic width={360} height={104} label={'Estimate ' + gpa(value) + ' compared with the 35 GPa minimum.'}>
+    <Text x={16} y={22} anchor="start" size={14}>Near the minimum</Text>
+    <Text x={344} y={22} anchor="end" size={14} fill={primary}>{gpa(value)}</Text>
+    <rect x={x(GATE)} y={43} width={x(60) - x(GATE)} height={20} fill={secondary} fillOpacity={0.2} />
+    <path d="M30 53H330" stroke={tone.axis} strokeWidth={2} />
+    <path d="M205 34V73" stroke={tone.signal} strokeWidth={2.5} strokeDasharray="5 3" />
+    {beyond
+      ? <path d="M330 45l15 8 -15 8Z" fill={primary} />
+      : <circle cx={x(value)} cy={53} r={6} fill={primary} stroke={tone.ink} strokeWidth={1.4} />}
+    <Text x={30} y={90}>0</Text>
+    <Text x={205} y={90} fill={tone.signal}>35 GPa</Text>
+    <Text x={330} y={90}>60</Text>
+  </Schematic>;
+}
+
 export default function Composite() {
   const [fibre, setFibre] = useState(40);
   const [modulus, setModulus] = useState(120);
@@ -99,13 +118,13 @@ export default function Composite() {
   const upper = seriesValues('equalStrain');
   const lower = seriesValues('equalStress');
   const outsideSolidAssumptions = result.adjusted < result.equalStress - 1e-9;
-  const max = Math.ceil(upper.at(-1)[1] / 100) * 100;
+  const max = 625;
   const meets = result.porous >= GATE;
   const axes = {
     label: 'Ideal equal-strain and equal-stress envelope with a separate process sensitivity curve and 35 GPa screen',
     xLabel: 'Fibre in solids (%)', yLabel: 'Modulus (GPa)',
     xDomain: [0, MAX_FIBRE], yDomain: [0, max], xTicks: [0, 15, 30, 45, MAX_FIBRE],
-    compactXTicks: [0, 15, 30, 45, MAX_FIBRE], yTicks: [0, max / 2, max],
+    compactXTicks: [0, 15, 30, 45, MAX_FIBRE], yTicks: [0, 200, 400, max],
   };
   const series = [
     { label: 'Ideal equal strain, dotted', tone: secondary, dash: '2 3', values: upper },
@@ -120,7 +139,7 @@ export default function Composite() {
       <Slider name="Load-transfer factor" value={transfer} onChange={setTransfer} min={0.2} max={1} step={0.1} format={v => v.toFixed(2)} />
       <Slider name="Void fraction of entire specimen" value={voids} onChange={setVoids} min={0} max={10} format={percent} />
     </>}
-    scope="Synthetic 3 GPa matrix. Ideal bounds assume small elastic strains and perfectly bonded solid phases. Side-by-side phases share strain, phases in series share stress. The separate teaching estimate scales the fibre contribution by alignment and load transfer, then scales the total by the solid volume fraction. The drawing shows approximate counts. The vertical scale adjusts to keep the stiffest fibre result visible. It has no calibrated scatter or part-level strength."
+    scope="Synthetic 3 GPa matrix. Ideal bounds assume small elastic strains and perfectly bonded solid phases. Side-by-side phases share strain, phases in series share stress. The separate teaching estimate scales the fibre contribution by alignment and load transfer, then scales the total by the solid volume fraction. The drawing shows approximate counts. The graph covers every setting. The strip below magnifies 0 to 60 GPa. An arrow means the estimate exceeds that range. This model predicts no breaking strength."
     metrics={[
       ['Ideal equal-strain modulus', gpa(result.equalStrain)],
       ['Ideal equal-stress modulus', gpa(result.equalStress)],
@@ -138,8 +157,9 @@ export default function Composite() {
       <PlotStage formula={'Modulus scale · 0–' + max + ' GPa'} status={outsideSolidAssumptions ? 'Check load transfer' : meets ? 'Estimate meets the floor' : 'Estimate under the floor'}
         tone={!outsideSolidAssumptions && meets ? 'success' : 'signal'}>
         <ModelPlot axes={axes} series={series} height={262} band={{ upper, lower, label: 'Ideal envelope' }}
-          threshold={{ value: GATE, label: 'Minimum, 35 GPa', tag: 'floor' }}
+          threshold={{ value: GATE, label: 'Minimum, 35 GPa' }}
           active={[{ label: 'Selected process estimate ' + gpa(result.porous), x: fibre, y: result.porous, legend: 'Selected estimate' }]} />
+        <ThresholdDetail value={result.porous} />
       </PlotStage>
     </DualStage>
     <p className="materials-decision">{outsideSolidAssumptions

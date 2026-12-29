@@ -125,6 +125,7 @@ export function sheetConvention(thicknessNm) {
   return { modulus: 340 / thicknessNm, strength: 42 / thicknessNm };
 }
 
+// Uniform 30 Ω per square film contacted across the entire width at both ends.
 export function filmStrip(lengthMm, widthMm) {
   requirePositive(lengthMm, 'Strip length');
   requirePositive(widthMm, 'Strip width');
@@ -132,6 +133,7 @@ export function filmStrip(lengthMm, widthMm) {
   return { squares, resistance: 30 * squares };
 }
 
+// Fixed 20 K difference. Conductances in W/K give independent heat flows in watts.
 export function supportLoss(count) {
   if (!Number.isInteger(count)) throw new RangeError('Use a whole number of supports.');
   requireRange(count, 0, 4, 'Support count');
@@ -140,6 +142,7 @@ export function supportLoss(count) {
   return { insulation, supports, total: insulation + supports };
 }
 
+// Measured shares in per cent for the example. The smaller signed margin is in percentage points.
 export function filterTest(angle) {
   if (angle !== 0 && angle !== 30) throw new RangeError('Only 0° and 30° were measured.');
   const desired = angle === 0 ? 90 : 82;
@@ -147,6 +150,7 @@ export function filterTest(angle) {
   return { desired, glare, margin: Math.min(desired - 80, 10 - glare) };
 }
 
+// Mass in grams. Only the powder contributes capacity, rated at 300 mAh/g.
 export function electrodeCapacity(extraMass) {
   requireRange(extraMass, 0, 0.8, 'Extra mass');
   const active = 0.8;
@@ -155,6 +159,7 @@ export function electrodeCapacity(extraMass) {
   return { active, charge, total, perGram: charge / total };
 }
 
+// Six years of matched service. All energies in MJ. Positive saving favours keeping the panel.
 export function panelEnergy(repair) {
   requireRange(repair, 0, 20, 'Repair energy');
   const replacement = (6 / 2) * 18;

@@ -166,7 +166,7 @@ function Pores() {
       {label(87, 25, i ? 'Connected' : 'Isolated')}
       {bar(0, 58, 174, 120, teal, 0.25)}
       {bar(0, 178, 174, 17, ink)}
-      {repeat(3, (j) => dot(i ? 87 : 45 + 40 * j, 78 + 40 * j, blue, i ? 22 : 15, c.plot))}
+      {repeat(3, (j) => dot(i ? 87 : 45 + 40 * j, i ? 78 + 40 * j : 86 + 32 * j, blue, 22, c.plot))}
       {i ? arrow(87, 34, 87, 177, blue, 3) : arrow(87, 34, 87, 56, blue, 3)}
       {label(87, 224, i ? '1 open path' : '0 open paths', blue)}
     </g>
@@ -456,7 +456,7 @@ export default {
     242,
     Pores,
     'Trace a route from water to metal',
-    'Each coating contains three pores. Only the connected set gives water a path through to the solid base. The openings have been enlarged to show where they meet.',
+    'Each coating contains three pores. Only the connected set gives water a path through to the solid base. The pores have the same diameter in both sketches. Only their positions change.',
   ],
   'cube-split': [
     250,
