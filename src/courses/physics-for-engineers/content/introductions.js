@@ -32,7 +32,7 @@ export default {
     preparation: 'Bring the idea of work from the mechanics unit. Use absolute temperature when the gas and heat-engine lessons compare temperatures in a ratio.',
     concepts: [
       ['Decide what belongs inside', 'What crosses the walls of a closed flask? Draw a boundary around its contents before counting what enters. Temperature, pressure and volume describe its current state. The container can gain energy through its wall, or perform work if its wall moves. Heat and work name two ways energy crosses that boundary.'],
-      ['The same energy can have different uses', 'A heat engine turns some of the heat entering it into work and releases the rest. Warm air can heat a colder instrument on its own. A refrigerator moves energy in the reverse direction while consuming work. The unit compares the energy ledger with the limits on what a process can do.'],
+      ['The same energy can have different uses', 'A heat engine turns some of the heat entering it into work and releases the rest. Warm air can heat a colder instrument on its own. A refrigerator moves energy in the reverse direction while consuming work. Counting the energy tells us how much is available. We also need to know which way heat can flow on its own.'],
     ],
   },
   'heat-transfer': {
@@ -40,8 +40,8 @@ export default {
     summary: 'Trace the paths that carry heat from a warm instrument to its surroundings.',
     preparation: 'Use the system boundary and energy balance from Thermodynamics. A graph of an exponential approach helps with the later temperature-over-time calculation.',
     concepts: [
-      ['Find the paths between temperatures', 'Why does a metal lid feel warm before its handle? A heat path is a route from a warmer place to a cooler one. Heat travels through the enclosure wall, from its surface into moving air and by radiation to surrounding surfaces. Conduction, convection and radiation describe those three paths. A thermal resistance relates the temperature difference along a path to the rate of heat transfer in an appropriate model.'],
-      ['A temperature can take time to settle', 'The difference between its temperature and the room temperature is the temperature rise. The enclosure can store internal energy as it warms. A short test can finish before the temperature reaches the value it would eventually approach under steady conditions. The unit first follows heat paths and then adds storage to explain the warm-up.'],
+      ['Find the paths between temperatures', 'Why does a metal lid feel warm before its handle? A heat path is a route from a warmer place to a cooler one. Heat travels through the enclosure wall, from its surface into moving air and by radiation to surrounding surfaces. Conduction carries heat through the wall. Convection transfers it between the wall and air. Radiation carries it as electromagnetic waves. A thermal resistance relates the temperature difference along a path to the rate of heat transfer in an appropriate model.'],
+      ['A temperature can take time to settle', 'The difference between the enclosure temperature and the room temperature is the temperature rise. The enclosure can store internal energy as it warms. A short test can finish before the temperature reaches the value it would eventually approach under steady conditions. The unit first follows heat paths and then adds storage to explain the warm-up.'],
     ],
   },
   'wave-physics': {
@@ -49,7 +49,7 @@ export default {
     summary: 'Follow a pulse across water and a sound down a duct before comparing frequency and phase.',
     preparation: 'Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases. After studying electromagnetic waves, continue to [charge, field and voltage](#course/electrical-engineering-fundamentals/charge-field-voltage) for the electrical engineering treatment.',
     concepts: [
-      ['A change moves across the medium', 'A float can rise and fall as a wave passes while remaining near the same place. The disturbance moves across the surface while the local water moves around its resting position. Frequency describes how often the motion repeats and wavelength describes the spacing between repeats.'],
+      ['A change moves across the medium', 'Does a cork travel with a passing ripple? Follow one cork, then follow the high point of the ripple. A float can rise and fall as a wave passes while remaining near the same place. The disturbance moves across the surface while the local water moves around its resting position. Frequency describes how often the motion repeats and wavelength describes the spacing between repeats.'],
       ['Two disturbances can meet', 'Two small waves can add at the same location. Their relative phase describes how the peaks and dips line up. A wave reflecting in a duct can create places that move little and other places that move more. The unit takes that reasoning into sound and light.'],
     ],
   },
@@ -58,7 +58,7 @@ export default {
     summary: 'Separate a balance calculation, a simulation check and a physical measurement.',
     preparation: 'Bring at least one balance from the mechanics or transport units. Before the simulation exercise, review [error and convergence](#course/numerical-methods/error-and-convergence) and try the [time-step experiment](#course/modeling-simulation/step-size) if those ideas are new.',
     concepts: [
-      ['Account for what crosses the boundary', 'A station tank gains water when inflow exceeds outflow. That accounting can apply to many tank designs. A separate relationship predicts how much flow a particular opening allows. The balance and that relationship use different evidence.'],
+      ['Account for what crosses the boundary', 'Can you check a tank meter with a bucket? Count everything entering and leaving during the same time. A station tank gains water when inflow exceeds outflow. That accounting can apply to many tank designs. A separate relationship predicts how much flow a particular opening allows. The balance and that relationship use different evidence.'],
       ['Compare against an independent observation', 'A simulation can settle on nearly the same value when you make its time steps smaller and still miss the rig reading. Check the calculation first, then compare the prediction with measured data and its uncertainty. Use the resulting range when the design sits near a limit.'],
     ],
   },

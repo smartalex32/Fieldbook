@@ -108,7 +108,7 @@ export function ForcesLab() {
         <Playback playhead={playhead}
           readout={result.sliding ? `t ${fixed(playhead.time, 2)} s · ${fixed(travel, 2)} m travelled` : 'At rest · nothing to play'} />
       </PlotStage>
-      <PlotStage formula="F_net = P − F_f" status={`BREAKAWAY ${fixed(result.breakaway, 1)} N`}
+      <PlotStage formula="F_net = P − F_f" status={`BREAKAWAY ${fixed(result.breakaway, 2)} N`}
         captionLeft={`Pull ${pull} N · net ${fixed(result.net, 1)} N`} captionRight="Dot: selected pull">
         <Trace label="Friction and net force on the crate as the pull increases, with the breakaway threshold marked"
           xLabel="Pull (N)" yLabel="Force (N)" xRange={[0, 200]} yRange={[0, 200]}
@@ -295,13 +295,13 @@ export function CollisionLab() {
     takeaway="Momentum is the same before and after contact for every setting. Restitution decides how much kinetic energy survives, and a heavier target can send the incoming cart back."
     notes="One-dimensional contact with a 2 kg incoming cart and an initially stationary target. External impulse is negligible. Contact is treated as instantaneous at t = 0. Position scales adjust to fit the trip. Velocity arrows use a fixed scale. On the chart each line's slope is that cart's velocity.">
     <StagePair>
-      <PlotStage formula="m₁v₁ = m₁v₁′ + m₂v₂′" status={rebound ? 'INCOMING CART REBOUNDS' : restitution === 0 ? 'CARTS MOVE TOGETHER' : 'BOTH CARTS MOVE ON'}
+      <PlotStage formula="m₁u₁ = m₁v₁ + m₂v₂" status={rebound ? 'INCOMING CART REBOUNDS' : restitution === 0 ? 'CARTS MOVE TOGETHER' : Math.abs(result.incomingAfter)<1e-9 ? 'INCOMING CART STOPS' : 'BOTH CARTS MOVE ON'}
         tone={rebound ? 'signal' : 'primary'}>
         <TrackScene time={time} positions={[incomingAt(time), targetAt(time)]} velocities={velocities}
           masses={[incomingMass, targetMass]} range={y.domain} momentum={result.momentum} />
         <Playback playhead={playhead} readout={`${time < 0 ? 'Approach' : 'After contact'} · t ${fixed(time, 2)} s`} />
       </PlotStage>
-      <PlotStage formula="e = (v₂′ − v₁′) / v₁" status={`${fixed(100 * retained, 1)}% KE RETAINED`}
+      <PlotStage formula="e = (v₂ − v₁) / u₁" status={`${fixed(100 * retained, 1)}% KINETIC ENERGY RETAINED`}
         captionLeft="Slope = velocity" captionRight="Cursor: playback time">
         <Trace label="Position of each cart's contact face against time, before and after the collision"
           xLabel="Time from contact (s)" yLabel="Position (m)" xRange={[-beforeSeconds, afterSeconds]} yRange={y.domain}
@@ -364,8 +364,8 @@ function OscillatorScene({ gain, lagDegrees, phase, drive }) {
     <rect x={massX} y={52} width={massW} height={90} rx="4" fill={tone.card} stroke={tone.ink} strokeWidth="2" />
     <Label x={massX + massW / 2} y={102} size={15}>mass</Label>
     <Label x={rest} y={170} size={13.5} weight={500} fill={tone.muted}>rest position</Label>
-    {Math.abs(force) > 0.08 && <Arrow x1={massX + massW + 4} y1={98} x2={forceTip} y2={98} color={tone.violet} width={2.8} head={10} />}
-    <Label x={Math.min(396, massX + massW + 6)} y={82} anchor={massX + massW + 56 > 396 ? 'end' : 'start'} size={14} fill={tone.violet}>force</Label>
+    {Math.abs(force) > 0.08 && <Arrow x1={massX + massW + 4} y1={40} x2={forceTip} y2={40} color={tone.violet} width={2.8} head={10} />}
+    <Label x={Math.min(396, massX + massW + 6)} y={27} anchor={massX + massW + 56 > 396 ? 'end' : 'start'} size={14} fill={tone.violet}>force</Label>
 
     <Label x={28} y={stripTop - 8} anchor="start" size={13.5} fill={tone.violet}>force (dashed)</Label>
     <Label x={376} y={stripTop - 8} anchor="end" size={13.5} fill={tone.ink}>{`displacement · lag ${fixed(lagDegrees, 0)}°`}</Label>
@@ -373,7 +373,7 @@ function OscillatorScene({ gain, lagDegrees, phase, drive }) {
     <line x1={28} x2={382} y1={stripTop + stripH / 2} y2={stripTop + stripH / 2} stroke={tone.grid} />
     <path d={wave(0)} fill="none" stroke={tone.violet} strokeWidth="2.2" strokeDasharray="6 4" />
     <path d={wave(lag)} fill="none" stroke={tone.ink} strokeWidth="2.6" />
-    <Label x={205} y={stripTop + stripH + 20} size={13.5} weight={500} fill={tone.muted}>last two cycles · each trace to its own peak</Label>
+    <Label x={205} y={stripTop + stripH + 20} size={13.5} weight={500} fill={tone.muted}>{drive ? 'last two cycles · each trace to its own peak' : 'Steady force and displacement coincide'}</Label>
   </Schematic>;
 }
 
@@ -403,7 +403,7 @@ export function OscillatorLab() {
     takeaway="With light damping, driving near the natural frequency can amplify the motion. More damping lowers the peak and shifts it towards lower frequencies. At a damping ratio of 1/√2 or more, a steady force gives the largest displacement."
     notes="Single mode with linear stiffness and viscous damping, under steady sinusoidal forcing. The peak includes the static limit. Gain is relative to static displacement. The animation is slowed to one drive cycle every two seconds and the mass travel is drawn to a fixed scale.">
     <StagePair>
-      <PlotStage formula="m ẍ + c ẋ + k x = F cos ωt" status={nearPeak ? 'NEAR RESONANCE' : drive === natural ? 'AT NATURAL' : drive < natural ? 'BELOW NATURAL' : 'ABOVE NATURAL'}
+      <PlotStage formula="m ẍ + b ẋ + k x = F₀ cos ωt" status={nearPeak ? 'NEAR RESONANCE' : drive === natural ? 'AT NATURAL' : drive < natural ? 'BELOW NATURAL' : 'ABOVE NATURAL'}
         tone={nearPeak ? 'signal' : 'primary'}>
         <OscillatorScene gain={selectedGain} lagDegrees={lag} phase={playhead.time} drive={drive} />
         <Playback playhead={playhead} readout={drive > 0 ? `Slowed · cycle ${fixed(playhead.time, 2)}` : 'Constant force · static deflection'} />

@@ -12,15 +12,15 @@ export function crateForces(mass, pull, staticCoefficient) {
 }
 
 export function projectile(speed, angleDegrees, height) {
-  const angle = angleDegrees * Math.PI / 180;
+  const angle = (angleDegrees * Math.PI) / 180;
   const vx = angleDegrees === 90 ? 0 : speed * Math.cos(angle);
   const vy = speed * Math.sin(angle);
   const time = (vy + Math.sqrt(vy * vy + 2 * gravity * height)) / gravity;
   return {
     time,
     range: vx * time,
-    peak: height + vy * vy / (2 * gravity),
-    at: seconds => [vx * seconds, Math.max(0, height + seconds * (vy - 0.5 * gravity * seconds))],
+    peak: height + (vy * vy) / (2 * gravity),
+    at: (seconds) => [vx * seconds, Math.max(0, height + seconds * (vy - 0.5 * gravity * seconds))],
   };
 }
 
@@ -57,9 +57,8 @@ export function gasExpansion(initialPressure, volumeRatio, process) {
   const isothermal = process === 'isothermal';
   const pressure = initialPressure / volumeRatio ** (isothermal ? 1 : gamma);
   const temperatureRatio = isothermal ? 1 : volumeRatio ** (1 - gamma);
-  const work = initialPressure * startingVolume * (isothermal
-    ? Math.log(volumeRatio)
-    : (1 - temperatureRatio) / (gamma - 1));
+  const work =
+    initialPressure * startingVolume * (isothermal ? Math.log(volumeRatio) : (1 - temperatureRatio) / (gamma - 1));
   return { pressure, temperature: startingTemperature * temperatureRatio, work };
 }
 
@@ -76,26 +75,26 @@ export function soundAt(distance, pathLossDbPerMetre, sourceSpeed) {
   const emittedFrequency = 500;
   return {
     levelChange: -20 * Math.log10(distance / referenceDistance) - pathLossDbPerMetre * (distance - referenceDistance),
-    frequency: emittedFrequency * soundSpeed / (soundSpeed - sourceSpeed),
+    frequency: (emittedFrequency * soundSpeed) / (soundSpeed - sourceSpeed),
   };
 }
 
 // Steady-state displacement lag behind a sinusoidal force, in degrees from 0 to 180.
 export function oscillatorPhase(naturalHz, dampingRatio, driveHz) {
   const ratio = driveHz / naturalHz;
-  return Math.atan2(2 * dampingRatio * ratio, 1 - ratio ** 2) * 180 / Math.PI;
+  return (Math.atan2(2 * dampingRatio * ratio, 1 - ratio ** 2) * 180) / Math.PI;
 }
 
 // Average powers in watts for the 15 kg sampler raised 2 m without a speed change.
 export function liftPower(seconds, efficiencyPercent) {
-  const useful = 15 * gravity * 2 / seconds;
-  const input = useful * 100 / efficiencyPercent;
+  const useful = (15 * gravity * 2) / seconds;
+  const input = (useful * 100) / efficiencyPercent;
   return { useful, input, waste: input - useful };
 }
 
 // Vertical forces on a weightless arm in newtons. Positive pivot reaction points up.
 export function tieForces(armMetres) {
-  const tension = 32 * 1.25 / armMetres;
+  const tension = (32 * 1.25) / armMetres;
   return { tension, pivot: 32 - tension };
 }
 
@@ -112,25 +111,25 @@ export function modelSpeeds(lengthFraction) {
 
 // Reversible lower bound for removing 58 W from a space at 290 K.
 export function cooler(hotKelvin) {
-  const work = 58 * (hotKelvin - 290) / 290;
+  const work = (58 * (hotKelvin - 290)) / 290;
   return { work, rejected: 58 + work };
 }
 
 // Pressure amplitude relative to its maximum. Position runs from 0 to 1.
 // Both pipes are open at the left. The right end can be closed.
 export function pipeModes(lengthMetres, closed) {
-  return [1, 2].map(n => {
+  return [1, 2].map((n) => {
     const halfWaves = closed ? n - 0.5 : n;
     return {
-      frequency: halfWaves * 340 / (2 * lengthMetres),
-      amplitude: fraction => Math.sin(Math.PI * halfWaves * fraction),
-      nodes: Array.from({ length: Math.floor(halfWaves)+1 }, (_,i) => i / halfWaves),
+      frequency: (halfWaves * 340) / (2 * lengthMetres),
+      amplitude: (fraction) => Math.sin(Math.PI * halfWaves * fraction),
+      nodes: Array.from({ length: Math.floor(halfWaves) + 1 }, (_, i) => i / halfWaves),
     };
   });
 }
 
 // Excess temperature (K) at elapsed seconds over one 600 s time constant.
-export const exactCooling = seconds => 10 * Math.exp(-seconds / 600);
+export const exactCooling = (seconds) => 10 * Math.exp(-seconds / 600);
 export function coolingSteps(count) {
-  return Array.from({length: count+1}, (_,i) => [600*i/count, 10*(1-1/count)**i]);
+  return Array.from({ length: count + 1 }, (_, i) => [(600 * i) / count, 10 * (1 - 1 / count) ** i]);
 }

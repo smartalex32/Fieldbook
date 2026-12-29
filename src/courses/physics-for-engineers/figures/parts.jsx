@@ -55,9 +55,12 @@ export function Chart({
   yDomain = [0, yTicks.at(-1)],
 }) {
   return (
-    <>{label(20,20,yLabel,ink,'start')}<FigurePlot x={54} y={40} w={316} h={148} {...{ xTicks, yTicks, xLabel, xDomain, yDomain }}>
-      {children}
-    </FigurePlot></>
+    <>
+      {label(20, 20, yLabel, ink, 'start')}
+      <FigurePlot x={54} y={40} w={316} h={148} {...{ xTicks, yTicks, xLabel, xDomain, yDomain }}>
+        {children}
+      </FigurePlot>
+    </>
   );
 }
 export function cart(x, y, mass, color = blue) {

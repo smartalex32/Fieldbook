@@ -59,11 +59,10 @@ export const measurement = [
     outcome: 'Resolve a velocity into components and interpret the slope of a velocity plot.',
     minutes: 12,
     prerequisites: ['units-and-dimensions'],
-    figureAfter: 'Components inherit the frame',
     concepts: [
       {
         title: 'Components inherit the frame',
-        text: String.raw`A scalar has a magnitude such as 5 kg. A vector also has a direction. Fix an origin, choose \(+x\) down the bank and \(+y\) upward, and measure angle \(\theta\) anticlockwise from \(+x\). A velocity of magnitude \(v\) in m/s then has components \(v_x=v\cos\theta\) and \(v_y=v\sin\theta\), both in m/s. Changing the axes changes the components but describes the same motion.`,
+        text: String.raw`A quantity with size alone is a scalar. A mass of 5 kg is one example. A vector also has a direction. Fix an origin, choose \(+x\) down the bank and \(+y\) upward, and measure angle \(\theta\) anticlockwise from \(+x\). A velocity of magnitude \(v\) in m/s then has components \(v_x=v\cos\theta\) and \(v_y=v\sin\theta\), both in m/s. Changing the axes changes the components but describes the same motion.`,
       },
       {
         title: 'From position to acceleration',
@@ -121,7 +120,6 @@ export const forces = [
     outcome: 'Determine the breakaway threshold, then calculate slide acceleration under a horizontal pull.',
     minutes: 15,
     prerequisites: ['vectors-and-kinematics'],
-    figureAfter: 'Isolate one object',
     lab: 'forces',
     labPrompt: 'Keep the 10 kg crate and coefficient of 0.50. Try a pull of 49 N, then 60 N. When does the crate move? Compare friction with the pull.',
     labModelNote: 'At the threshold the crate can still be at rest. A cable tilted upward would reduce the contact force and lower the threshold.',
@@ -183,18 +181,17 @@ export const forces = [
     outcome: 'Combine momentum conservation with restitution and interpret the energy budget.',
     minutes: 15,
     prerequisites: ['work-energy-power'],
-    figureAfter: 'Track the two-cart system',
     lab: 'collisions',
     labPrompt: 'Keep the incoming speed at 3 m/s. Set target mass to 4 kg and restitution to 0.5. Which cart stops? Then raise restitution to 1 and check the direction.',
     labModelNote: 'A negative departure velocity means the incoming cart rebounds. The retained energy describes translational motion of both carts.',
     concepts: [
       {
         title: 'Impulse changes momentum',
-        text: String.raw`Multiply mass m in kilograms by velocity v in metres per second. The result is linear momentum, \(\mathbf p=m\mathbf v\) in kg·m/s. Add the net force F in newtons over short time intervals dt in seconds. The impulse \(\mathbf J=\int \mathbf F\,dt\) in N·s is the area under a force-time curve and equals change in momentum. An average 100 N contact over 0.02 s supplies 2 N·s, as does an average 20 N over 0.10 s. A compliant stop can spread impulse over a longer time. Peak force additionally depends on the shape of the force history.`,
+        text: String.raw`Multiply mass m in kilograms by velocity v in metres per second. The result is linear momentum, \(\mathbf p=m\mathbf v\) in kg·m/s. Add the net force F in newtons over short time intervals dt in seconds. The impulse \(\mathbf J=\int \mathbf F\,dt\) in N·s is the area under a force-time curve and equals change in momentum. An average 100 N contact over 0.02 s supplies 2 N·s, as does an average 20 N over 0.10 s. A stop that bends or compresses can spread impulse over a longer time. Peak force additionally depends on the shape of the force history.`,
       },
       {
         title: 'Track the two-cart system',
-        text: String.raw`When external impulse is negligible, the total signed momentum before and after contact is the same. Moment of inertia measures how hard it is to change the spin about this axis. A radian (rad) measures angle and a full turn covers 2π radians. For masses \(m_1,m_2\) in kg, the centre-of-mass velocity \(v_{\rm cm}=(m_1u_1+m_2u_2)/(m_1+m_2)\) (m/s) stays constant, where \(u_1,u_2\) are signed incoming velocities in m/s. During contact the opposing forces transfer momentum within the system.`,
+        text: String.raw`When external impulse is negligible, the total signed momentum before and after contact is the same. For masses \(m_1,m_2\) in kg, the centre-of-mass velocity \(v_{\rm cm}=(m_1u_1+m_2u_2)/(m_1+m_2)\) (m/s) stays constant, where \(u_1,u_2\) are signed incoming velocities in m/s. During contact the opposing forces transfer momentum within the system.`,
       },
       {
         title: 'Use restitution to connect the outgoing speeds',
@@ -219,15 +216,14 @@ export const rotation = [
     outcome: 'Calculate a signed torque and reason about how the rotation axis changes inertia.',
     minutes: 14,
     prerequisites: ['forces-and-friction'],
-    figureAfter: 'Torque depends on the lever arm',
     concepts: [
       {
         title: 'Torque depends on the lever arm',
-        text: String.raw`A rigid body keeps the distances between its points fixed. A force can translate it and turn it. Torque \(\boldsymbol\tau=\mathbf r\times\mathbf F\) (N·m) uses the displacement \(\mathbf r\) in m from the pivot to the force application and force \(\mathbf F\) in N. Its size equals force times the perpendicular distance to its line of action. For a drawing in the page plane, assign anticlockwise torque positive and keep the same pivot for all terms.`,
+        text: String.raw`A rigid body keeps the distances between its points fixed. A force can move it as a whole and turn it. In the formula for torque the cross sign combines two vectors. The turning effect depends only on the part of the force perpendicular to the arm. Torque \(\boldsymbol\tau=\mathbf r\times\mathbf F\) (N·m) uses the displacement \(\mathbf r\) in m from the pivot to the force application and force \(\mathbf F\) in N. Its size equals force times the perpendicular distance to its line of action. For a drawing in the page plane, assign anticlockwise torque positive and keep the same pivot for all terms.`,
       },
       {
         title: 'Mass placement sets moment of inertia',
-        text: String.raw`For masses \(m_i\) (kg) at perpendicular distances \(r_i\) (m) from a fixed axis, moment of inertia is \(I=\sum m_ir_i^2\) (kg·m²). A continuous body uses an integral over mass. A rigid object rotating about a fixed axis obeys \(\sum\tau=I\alpha\), where \(\alpha\) is angular acceleration in rad/s². Angular velocity \(\omega\) is in rad/s and a point there moves at \(v=r\omega\) in m/s.`,
+        text: String.raw`Moment of inertia measures how hard it is to change the spin about this axis. A radian (rad) measures angle and a full turn covers 2π radians. For masses \(m_i\) (kg) at perpendicular distances \(r_i\) (m) from a fixed axis, moment of inertia is \(I=\sum m_ir_i^2\) (kg·m²). A continuous body uses an integral over mass. A rigid object rotating about a fixed axis obeys \(\sum\tau=I\alpha\), where \(\alpha\) is angular acceleration in rad/s². Angular velocity \(\omega\) is in rad/s and a point there moves at \(v=r\omega\) in m/s.`,
       },
       {
         title: 'Equilibrium includes force and moment',
@@ -249,7 +245,7 @@ export const rotation = [
     concepts: [
       {
         title: 'Track the chosen axis',
-        text: String.raw`Angular momentum measures motion around a chosen point or axis. A particle with momentum \(\mathbf p\) (kg·m/s) at offset \(\mathbf r\) (m) has angular momentum \(\mathbf L=\mathbf r\times\mathbf p\) (kg·m²/s). Net external torque about a fixed inertial origin equals \(d\mathbf L/dt\). For a rigid body spinning about a fixed axis the component along the axis is \(I\omega\). If external torque along it vanishes, a configuration change that decreases \(I\) increases \(\omega\). Actuator work can still change the rotational energy \(\tfrac12 I\omega^2\) (J).`,
+        text: String.raw`Angular momentum measures motion around a chosen point or axis. A particle with momentum \(\mathbf p\) (kg·m/s) at offset \(\mathbf r\) (m) has angular momentum \(\mathbf L=\mathbf r\times\mathbf p\) (kg·m²/s). Net external torque about a fixed inertial origin equals \(d\mathbf L/dt\). For a rigid body spinning about a fixed axis the component along the axis is \(I\omega\). Here I is the moment of inertia in kg·m² and ω is spin rate in radians per second. If external torque along that axis vanishes, a configuration change that decreases \(I\) increases \(\omega\). Work done by the mechanism that moves the weights can still change the rotational energy \(\tfrac12 I\omega^2\) (J).`,
       },
       {
         title: 'A central force has zero central torque',
@@ -257,7 +253,7 @@ export const rotation = [
       },
       {
         title: 'Pick a scale for constant gravity',
-        text: String.raw`Near the surface, local altitude change \(h\) (m) is often tiny compared with Earth's radius \(R_E\) (m). The field ratio is \(g(R_E+h)/g(R_E)=(1+h/R_E)^{-2}\), approximately \(1-2h/R_E\) for small \(h/R_E\). The corresponding near-surface potential change is \(mg h\) (J) using local \(g\). For h/R of 0.01 the estimate gives 0.9800 against 0.9803 exactly to four decimals. At 0.1 it gives 0.8 against 0.8264, already over 3% low. Use the exact ratio when that error matters. Latitude and location can matter earlier than altitude across a short mast.`,
+        text: String.raw`Near the surface, local altitude change \(h\) (m) is often tiny compared with Earth's radius \(R_E\) (m). The field ratio is \(g(R_E+h)/g(R_E)=(1+h/R_E)^{-2}\), approximately \(1-2h/R_E\) for small \(h/R_E\). The corresponding near-surface potential change is \(mg h\) (J) using local \(g\). For an altitude of 0.01 times Earth’s radius the estimate gives 0.9800 against 0.9803 exactly to four decimals. At 0.1 it gives 0.8 against 0.8264, already over 3% low. Use the exact ratio when that error matters. Latitude and location can matter earlier than altitude across a short mast.`,
       },
     ],
     examples: [{ title: 'A changing test rotor', text: 'A nearly torque-free rig spins at 4 rad/s with axial inertia 0.50 kg·m². Moving two contained weights inward reduces inertia to 0.40 kg·m², so the maintained 2.0 kg·m²/s gives 5 rad/s. Rotational energy rises from 4 J to 5 J. The adjustment mechanism supplies the difference.' },
@@ -280,15 +276,15 @@ export const rotation = [
     concepts: [
       {
         title: 'A restoring force sets a natural frequency',
-        text: String.raw`One complete swing is one cycle, or 2π radians of phase. One hertz (Hz) means one cycle per second. A bracket moved a small distance from equilibrium may act like a mass \(m\) (kg) on a spring with stiffness \(k\) (N/m). The spring force \(-kx\) opposes displacement \(x\) (m). Two dots over x mean acceleration. Without losses and driving, \(m\ddot x+kx=0\) gives simple harmonic motion at angular frequency \(\omega_n=\sqrt{k/m}\) in rad/s and frequency \(f_n=\omega_n/(2\pi)\) in Hz. A small-angle pendulum instead has \(\omega_n\approx\sqrt{g/\ell}\) for length \(\ell\) (m).`,
+        text: String.raw`One complete swing is one cycle, or 2π radians of phase. One hertz (Hz) means one cycle per second. A bracket moved a small distance from equilibrium may act like a mass \(m\) (kg) on a spring with stiffness \(k\) (N/m). The spring force \(-kx\) opposes displacement \(x\) (m). Two dots over x mean acceleration. Without losses and driving, \(m\ddot x+kx=0\) gives simple harmonic motion at angular frequency \(\omega_n=\sqrt{k/m}\) in rad/s and frequency \(f_n=\omega_n/(2\pi)\) in Hz. For a pendulum the swing angle in radians and its sine nearly agree at small angles. At 5° they are 0.08727 and 0.08716. At 30° they are 0.5236 and 0.5, so a 1% tolerance on the restoring force would rule out that approximation. For small swings the pendulum has \(\omega_n\approx\sqrt{g/\ell}\) for length \(\ell\) (m).`,
       },
       {
         title: 'Damping changes the free response',
-        text: String.raw`A linear viscous damper adds the opposing force \(-b\dot x\), with \(b\) in N·s/m and velocity \(\dot x\) in m/s. The damping ratio \(\zeta=b/(2\sqrt{km})\) is dimensionless. When \(0<\zeta<1\), free oscillations decay with envelope \(\exp(-\zeta\omega_n t)\) at time \(t\) (s) and frequency \(\omega_n\sqrt{1-\zeta^2}\) in rad/s. Critical damping at \(\zeta=1\) separates oscillatory from nonoscillatory free solutions.`,
+        text: String.raw`A damper resists motion. A linear viscous damper adds the opposing force \(-b\dot x\), with \(b\) in N·s/m and velocity \(\dot x\) in m/s. The damping ratio \(\zeta=b/(2\sqrt{km})\) is dimensionless. When \(0<\zeta<1\), free oscillations decay with envelope \(\exp(-\zeta\omega_n t)\) at time \(t\) (s) and frequency \(\omega_n\sqrt{1-\zeta^2}\) in rad/s. Critical damping at \(\zeta=1\) separates oscillatory from nonoscillatory free solutions.`,
       },
       {
         title: 'Driving produces a frequency-dependent response',
-        text: String.raw`Gain compares the size of a steady vibration with the bend from a steady push. A force \(F_0\cos(\omega t)\) of amplitude \(F_0\) (N) drives the oscillator at \(\omega\) (rad/s). After the initial motion dies away, divide displacement amplitude by \(F_0/k\) (m) to get gain \([ (1-r^2)^2+(2\zeta r)^2 ]^{-1/2}\), with \(r=\omega/\omega_n\). For \(0<\zeta<1/\sqrt2\), the displacement peak occurs at \(r=\sqrt{1-2\zeta^2}\). Increasing damping reduces and broadens the peak. The frequency of the decaying free motion is a different quantity.`,
+        text: String.raw`Gain compares the size of a steady vibration with the bend from a steady push. A force \(F_0\cos(\omega t)\) of amplitude \(F_0\) (N) drives the oscillator at \(\omega\) (rad/s). After the initial motion dies away, divide displacement amplitude by \(F_0/k\) (m) to get gain \([ (1-r^2)^2+(2\zeta r)^2 ]^{-1/2}\), with \(r=\omega/\omega_n\). For \(0<\zeta<1/\sqrt2\), the displacement peak occurs at \(r=\sqrt{1-2\zeta^2}\). Increasing damping reduces and broadens the peak. At or above that damping threshold the largest displacement comes from a steady force. Lag is the angle by which the displacement cycle trails the applied force. At matched frequencies it is 90°, a quarter of a cycle.`,
       },
     ],
     examples: [{ title: 'Screen a 5 Hz pump disturbance', text: 'A mount of 2 kg with stiffness 2,000 N/m has natural frequency √(2,000/2)/(2π) ≈ 5.03 Hz. At drive ratio 1 with damping ratio 0.10, the gain is 5. A 2 N drive gives 1 mm of static displacement and about 5 mm of steady vibration. Check that this displacement stays within the linear range.' }],

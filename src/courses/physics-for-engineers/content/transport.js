@@ -12,7 +12,6 @@ export const fluids = [
     outcome: 'Compute signed gauge pressure and predict equilibrium displacement of a float.',
     minutes: 12,
     prerequisites: ['forces-and-friction'],
-    figureAfter: 'A water column has weight',
     concepts: [
       {
         title: 'A water column has weight',
@@ -39,7 +38,6 @@ export const fluids = [
     outcome: 'Predict section speed and pressure for steady flow, then identify effects requiring extra terms.',
     minutes: 14,
     prerequisites: ['pressure-and-buoyancy', 'work-energy-power'],
-    figureAfter: 'Follow mass through a section',
     lab: 'fluid',
     labPrompt: 'Reduce the diameter ratio from 0.75 to 0.50. Watch the outlet pressure and speed. Then set speed to zero and raise the outlet.',
     labModelNote: 'An outlet above the inlet has lower pressure even with the water at rest. During flow a contraction adds a dynamic pressure change.',
@@ -69,7 +67,6 @@ export const fluids = [
     outcome: 'Compute a Reynolds number, choose a friction model and interpret fluid force components.',
     minutes: 15,
     prerequisites: ['continuity-and-bernoulli'],
-    figureAfter: 'A wall develops a boundary layer',
     concepts: [
       {
         title: 'Viscosity transfers momentum across layers',
@@ -81,7 +78,7 @@ export const fluids = [
       },
       {
         title: 'Separate passage loss from external loads',
-        text: String.raw`A straight, round, fully developed pipe loses \(\Delta p=f_D(L/D)\rho v^2/2\) (Pa), where \(f_D\) is the dimensionless Darcy friction factor, \(L\) the run length and \(D\) inside diameter, both in m. Fully developed laminar flow has \(f_D=64/\mathrm{Re}\). For turbulence use a roughness- and Reynolds-dependent correlation. External drag is along the incident flow and lift is perpendicular to it. With dynamic pressure \(\rho v^2/2\) (Pa), reference area \(A\) (m²), and dimensionless coefficients \(C_D,C_L\), the respective forces are \(\tfrac12\rho v^2AC_D\) and \(\tfrac12\rho v^2AC_L\) in N. Surface pressure and shear contribute to both forces. An asymmetric pressure distribution can produce lift even for a stationary tilted cover. Choose coefficients for the geometry, orientation and regime.`,
+        text: String.raw`Fully developed flow has a speed profile that no longer changes along the pipe. In a straight round pipe the pressure drop is \(\Delta p=f_D(L/D)\rho v^2/2\) (Pa), where \(f_D\) is the dimensionless Darcy friction factor, \(L\) the run length and \(D\) inside diameter, both in m. Fully developed laminar flow has \(f_D=64/\mathrm{Re}\). For turbulence use a roughness- and Reynolds-dependent correlation. External drag is along the incident flow and lift is perpendicular to it. With dynamic pressure \(\rho v^2/2\) (Pa), reference area \(A\) (m²), and dimensionless coefficients \(C_D,C_L\), the respective forces are \(\tfrac12\rho v^2AC_D\) and \(\tfrac12\rho v^2AC_L\) in N. Surface pressure and shear contribute to both forces. An asymmetric pressure distribution can produce lift even for a stationary tilted cover. Choose coefficients for the geometry, orientation and regime.`,
       },
     ],
     examples: [{ title: 'A laminar sample tube', text: 'In 3.0 m of 4 mm round tubing, fresh water at ρ = 1,000 kg/m³ and μ = 0.001 Pa·s flows at 0.10 m/s. Re = 400, fD = 0.16 and Δp = (0.16)(3.0/0.004)(5 Pa) = 600 Pa. Use this estimate for the developed straight run and add entrance or fitting losses separately.' }],
@@ -102,7 +99,7 @@ export const fluids = [
     concepts: [
       {
         title: 'Match effects as well as shape',
-        text: String.raw`Geometric similarity preserves ratios of lengths, angles and relative roughness where relevant. Dynamic similarity also preserves ratios of governing effects. Match Reynolds number for a viscous comparison. Where free-surface waves and gravity matter, check Froude number \(\mathrm{Fr}=v/\sqrt{gL}\), using speed \(v\) (m/s), gravity \(g\) (m/s²) and length \(L\) (m). Two groups can demand different model speeds. Choose which effect drives the decision and bound the other mismatch.`,
+        text: String.raw`Geometric similarity means copying angles and scaling all lengths by the same factor, including the size of rough patches where relevant. Dynamic similarity also preserves ratios of governing effects. Match Reynolds number for a viscous comparison. Where free-surface waves and gravity matter, check Froude number \(\mathrm{Fr}=v/\sqrt{gL}\), using speed \(v\) (m/s), gravity \(g\) (m/s²) and length \(L\) (m). Two groups can demand different model speeds. Choose which effect drives the decision and bound the other mismatch.`,
       },
       {
         title: 'Use Mach number to screen density changes',
@@ -110,7 +107,7 @@ export const fluids = [
       },
       {
         title: 'Give the numerical model a physical target',
-        text: 'Computational fluid dynamics (CFD) splits the space the fluid occupies into a grid or mesh. It uses conservation of mass and momentum, and often energy, to calculate how the flow behaves across that mesh. Specify wall, inlet and outlet conditions, fluid properties and any turbulence closure. The mass residual is the imbalance left after accounting for storage. With steady inflow of 2 kg/s and outflow of 1.98 kg/s it is 0.02 kg/s. Check that imbalance and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
+        text: 'Computational fluid dynamics (CFD) splits the space the fluid occupies into a grid or mesh. It uses conservation of mass and momentum, and often energy, to calculate how the flow behaves across that mesh. Specify wall, inlet and outlet conditions, fluid properties and the rule used to estimate the effect of unresolved turbulent motion. The mass residual is the imbalance left after accounting for storage. With steady inflow of 2 kg/s and outflow of 1.98 kg/s it is 0.02 kg/s. Check that imbalance and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
       },
     ],
     examples: [{ title: 'A half-scale free-surface intake', text: 'With the same water, matching Reynolds number at half length requires twice the speed. Matching Froude instead requires 0.707 times full-scale speed. If drawdown of the surface drives the decision, prioritise Froude similarity and check whether the Reynolds mismatch changes separation or losses.' }],
@@ -131,7 +128,7 @@ export const thermodynamics = [
     concepts: [
       {
         title: 'A state describes equilibrium',
-        text: 'A thermodynamic system is the chosen matter or region. At equilibrium there is no net change or unbalanced drive for change. We describe that state with properties such as pressure, volume and temperature. The zeroth law underlies thermometry. If a thermometer is in thermal equilibrium with each of two systems under the same reading, the two systems are at the same temperature. A hot enclosure may need time to reach near-uniform conditions.',
+        text: 'A thermodynamic system is the chosen matter or region. At equilibrium there is no net change or unbalanced drive for change. We describe that state with properties such as pressure, volume and temperature. The zeroth law of thermodynamics explains why a thermometer works. If a thermometer is in thermal equilibrium with each of two systems under the same reading, the two systems are at the same temperature. A hot enclosure may need time to reach near-uniform conditions.',
       },
       {
         title: 'Use kelvin and absolute pressure',
@@ -154,10 +151,9 @@ export const thermodynamics = [
     outcome: 'Compute boundary work and distinguish isothermal, adiabatic and constant-volume processes.',
     minutes: 15,
     prerequisites: ['thermal-states-and-ideal-gas', 'work-energy-power'],
-    figureAfter: 'Boundary work is an area',
     lab: 'gas',
     labPrompt: 'At twice the starting volume, switch from constant temperature to reversible insulated expansion. Compare the shaded area and the thermometer. Then try a volume ratio of 1.',
-    labModelNote: 'The area under the pressure–volume curve gives work by the gas. Between the same two volumes, the isothermal path delivers more work because heat enters as the gas expands.',
+    labModelNote: 'The area under the pressure–volume curve gives work by the gas. During expansion between two distinct volumes, the isothermal path delivers more work because heat enters as the gas expands.',
     concepts: [
       {
         title: 'Keep heat and work signs consistent',
@@ -169,7 +165,7 @@ export const thermodynamics = [
       },
       {
         title: 'Insulation changes the path',
-        text: String.raw`**Adiabatic** means no heat crosses the boundary, so \(Q=0\). A reversible adiabatic ideal-gas process with constant heat capacities obeys \(pV^\gamma=\text{constant}\), where \(\gamma\) is the dimensionless ratio of constant-pressure to constant-volume heat capacities (5/3 for a monatomic ideal gas). During expansion it does positive work and cools. For any ideal gas with constant molar heat capacity \(C_V\) in J/(mol·K), \(\Delta U=nC_V\Delta T\). Fast irreversible expansion still needs its own model for the boundary work.`,
+        text: String.raw`**Adiabatic** means no heat crosses the boundary, so \(Q=0\). A reversible process could run backwards and restore both gas and surroundings. A reversible adiabatic ideal-gas process with constant heat capacities obeys \(pV^\gamma=\text{constant}\), where \(\gamma\) is the dimensionless ratio of constant-pressure to constant-volume heat capacities (5/3 for a monatomic ideal gas, whose particles are single atoms). During expansion it does positive work and cools. For any ideal gas with constant molar heat capacity \(C_V\) in J/(mol·K), \(\Delta U=nC_V\Delta T\). Fast irreversible expansion still needs its own model for the boundary work.`,
       },
     ],
     examples: [{ title: 'Double a one-litre gas volume', text: 'From 100 kPa and 1.0 L, p₁V₁ is 100 J. In an isothermal ideal expansion to 2.0 L the final pressure is 50 kPa and the work is (100 J) ln(2) = 69.3 J. Internal energy change is zero, so 69.3 J of heat enters during the expansion.' }],
@@ -198,7 +194,7 @@ export const thermodynamics = [
       },
       {
         title: 'Cooling moves heat using work',
-        text: String.raw`A refrigerator removes \(Q_c\) from the cold space using positive work input \(W_{\rm in}\) (J), with coefficient of performance \(\mathrm{COP}_{\rm cool}=Q_c/W_{\rm in}\). Its reversible bound is \(T_c/(T_h-T_c)\). A heat pump values delivered heat \(Q_h\), with \(\mathrm{COP}_{\rm heat}=Q_h/W_{\rm in}=\mathrm{COP}_{\rm cool}+1\) for the same cycle. The calculated ratios describe heat moved per unit work, and can exceed one.`,
+        text: String.raw`A refrigerator removes \(Q_c\) from the cold space using positive work input \(W_{\rm in}\) (J), with coefficient of performance (COP) \(\mathrm{COP}_{\rm cool}=Q_c/W_{\rm in}\). Its reversible bound is \(T_c/(T_h-T_c)\). A heat pump values delivered heat \(Q_h\), with \(\mathrm{COP}_{\rm heat}=Q_h/W_{\rm in}=\mathrm{COP}_{\rm cool}+1\) for the same cycle. The calculated ratios describe heat moved per unit work, and can exceed one.`,
       },
     ],
     examples: [{ title: 'Cool a housing against a warmer sink', text: 'A 290 K enclosure rejects heat to a 310 K sink. Reversible cooling COP is 290/(310 − 290) = 14.5. Moving 58 W of heat needs at least 4 W of input at those reservoir temperatures. Finite temperature differences and losses increase the required input.' }],
@@ -210,13 +206,12 @@ export const thermodynamics = [
 export const heat = [
   {
     id: 'heat-paths-and-resistance',
-    intuition: 'Can a bolt let heat bypass insulation? Heat from an instrument can pass through the wall, into passing air or toward nearby surfaces. Draw those paths before calculating the total heat lost.',
+    intuition: 'Can a bolt let heat bypass insulation? Heat from an instrument can pass through the wall, into passing air or towards nearby surfaces. Draw those paths before calculating the total heat lost.',
     title: 'Conduction, convection and radiation',
     summary: 'Build a steady thermal-resistance model of an instrument wall and decide when to include radiation.',
     outcome: 'Compute the heat rate through a wall and identify series and parallel heat paths.',
     minutes: 15,
     prerequisites: ['first-law-and-processes'],
-    figureAfter: 'Series and parallel paths',
     concepts: [
       {
         title: 'A wall conducts down a temperature gradient',
@@ -245,7 +240,7 @@ export const heat = [
     prerequisites: ['heat-paths-and-resistance'],
     lab: 'heat',
     labPrompt: 'Set power to 10 W, resistance to 2 K/W and heat capacity to 300 J/K. Read the rise at 10 minutes, then double the capacity and compare the early temperature and steady target.',
-    labModelNote: 'At 10 minutes the default node has passed one time constant. Doubling capacity gives a smaller early rise at the same steady temperature.',
+    labModelNote: 'At 10 minutes one time constant has elapsed for the original sensor. Doubling capacity gives a smaller early rise at the same steady temperature.',
     concepts: [
       {
         title: 'Thermal mass delays the response',
@@ -253,11 +248,11 @@ export const heat = [
       },
       {
         title: 'Read the target and time constant separately',
-        text: String.raw`The steady target is \(T_\infty=T_a+PR_\theta\) in K, and the time constant is \(\tau_\theta=R_\theta C_\theta\) in s. Starting at \(T_0\) (K), the response is \(T(t)=T_\infty+(T_0-T_\infty)e^{-t/\tau_\theta}\). After one time constant the node has travelled 63.2% of the initial-to-final difference. Increasing capacity slows the approach while holding the steady target fixed.`,
+        text: String.raw`The steady target is \(T_\infty=T_a+PR_\theta\) in K, and the time constant is \(\tau_\theta=R_\theta C_\theta\) in s. Starting at \(T_0\) (K), the response is \(T(t)=T_\infty+(T_0-T_\infty)e^{-t/\tau_\theta}\). After one time constant the temperature has covered 63.2% of the gap to the target. The exponential uses the number e, about 2.718. Increasing capacity slows the approach while holding the steady target fixed.`,
       },
       {
         title: 'Screen internal gradients',
-        text: String.raw`For a homogeneous solid exchanging with a fluid, Biot number \(\mathrm{Bi}=hL_c/k_{\rm th}\) compares internal conduction resistance to surface convection resistance. Here \(h\) is in W/(m²·K), \(L_c=V/A\) in m and \(k_{\rm th}\) in W/(m·K), with \(A\) the convecting area. \(\mathrm{Bi}<0.1\) is a common screen for lumped cooling. Local heating, contact resistance or separate parts can still require multiple nodes or a spatial model. Measure the actual part whose temperature is limited.`,
+        text: String.raw`For a solid made of the same material throughout, the Biot number \(\mathrm{Bi}=hL_c/k_{\rm th}\) compares internal conduction resistance to surface convection resistance. Here \(h\) is in W/(m²·K), \(L_c=V/A\) in m and \(k_{\rm th}\) in W/(m·K), with \(A\) the convecting area. \(\mathrm{Bi}<0.1\) is a common screen for lumped cooling. Local heating, contact resistance or separate parts can still require multiple nodes or a spatial model. Measure the actual part whose temperature is limited.`,
       },
     ],
     examples: [{ title: 'Warm up a station module', text: 'At 20 °C ambient, 10 W through 2 K/W gives a steady target of 40 °C. With 300 J/K, τθ = 600 s = 10 min. Starting at ambient, the temperature after 10 min is 20 °C + 20 K × 0.6321 ≈ 32.6 °C.' }],
@@ -272,7 +267,6 @@ export const heat = [
     outcome: 'Use capacity rates and effectiveness to compute outlet temperatures and verify the heat balance.',
     minutes: 14,
     prerequisites: ['heat-paths-and-resistance', 'continuity-and-bernoulli'],
-    figureAfter: 'Use both fluid balances',
     concepts: [
       {
         title: 'Use both fluid balances',
@@ -284,7 +278,7 @@ export const heat = [
       },
       {
         title: 'Respect local gradients and fouling',
-        text: 'In counterflow, the cold outlet can be warmer than the hot outlet because they are at opposite ends. Each passive location must still transfer heat from locally warmer to locally cooler fluid. Deposits add resistance and a kink or filter can change mass flow. Recalculate capacity rates and compare both outlet temperatures before attributing a change to a fouled surface.',
+        text: 'In counterflow the two streams run in opposite directions. In this arrangement, the cold outlet can be warmer than the hot outlet because they are at opposite ends. Each passive location must still transfer heat from locally warmer to locally cooler fluid. Deposits add resistance and a kink or filter can change mass flow. Recalculate capacity rates and compare both outlet temperatures before attributing a change to a fouled surface.',
       },
     ],
     examples: [{ title: 'Cool a 40 °C sample with a 15 °C stream', text: 'Take hot and cold capacity rates of 40 and 80 W/K and measured effectiveness 0.60. Duty is 0.60 × (40 W/K)(25 K) = 600 W. The sample outlet is 40 °C − 15 K = 25 °C and the cold outlet is 15 °C + 7.5 K = 22.5 °C.' }],

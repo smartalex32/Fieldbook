@@ -9,20 +9,12 @@ import { capstone, checks, lessonChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
-const figureLessons = new Set([
-  'measure-and-model', 'vectors-and-kinematics', 'forces-and-friction', 'impulse-and-collisions', 'rigid-body-rotation',
-  'pressure-and-buoyancy', 'continuity-and-bernoulli', 'viscous-flow-and-loads', 'first-law-and-processes',
-  'heat-paths-and-resistance', 'heat-exchangers', 'waves-and-phase', 'interference-and-modes', 'fields-light-and-optics',
-  'balance-and-closure',
-]);
-
 function unit(id, title, lessons, assessment) {
   return {
     id,
     title,
     lessons: lessons.map(lesson => ({
       ...lesson,
-      illustration: figureLessons.has(lesson.id),
       knowledgeCheck: lessonChecks[lesson.id],
     })),
     assessment,
@@ -89,6 +81,18 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    station: {
+      title: 'Screen the two station options',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.StationLab }))),
+    },
+    cooling: {
+      title: 'Step through a cooling calculation',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CoolingLab }))),
+    },
+    modes: {
+      title: 'Which notes fit the pipe?',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.PipeLab }))),
+    },
     cooler: {
       title: 'Work needed to cool the enclosure',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CoolerLab }))),

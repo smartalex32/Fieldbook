@@ -62,7 +62,7 @@ function PipeScene({ speed, ratio, elevation, result, offset }) {
   const parcels = parcelPositions(ratio, elevation, offset);
   return <Schematic height={304}
     label={`Pipe with an outlet ${fixed(ratio, 2)} times the inlet diameter, raised ${fixed(elevation, 1)} metres. Piezometer tubes show the outlet pressure head ${fixed(result.pressureChange / 1000 / 9.8, 2)} metres relative to the inlet. Dots mark equal volumes of water.`}>
-    <Label x={12} y={22} anchor="start" size={15}>Side view · heads to scale</Label>
+    <Label x={12} y={22} anchor="start" size={15}>Head scale fixed</Label>
     <line x1={20} x2={392} y1={energyLine} y2={energyLine} stroke={tone.amber} strokeWidth="1.8" strokeDasharray="8 3 2 3" />
     <Label x={390} y={energyLine - 8} anchor="end" size={14} fill={tone.amber}>total head</Label>
     <polygon points={[...wallPoints(-1), ...wallPoints(1).reverse()].join(' ')} fill={tone.blue} fillOpacity="0.14" />
@@ -92,7 +92,7 @@ function PipeScene({ speed, ratio, elevation, result, offset }) {
     {elevation !== 0 && <>
       <line x1={228} x2={386} y1={200} y2={200} stroke={tone.muted} strokeDasharray="3 3" />
       <Arrow x1={380} y1={200} x2={380} y2={200 - pxPerMetre * elevation} color={tone.muted} width={1.4} head={6} />
-      <Label x={374} y={36} anchor="end" size={14} weight={500} fill={tone.muted}>{`Outlet height ${elevation > 0 ? '+' : ''}${fixed(elevation, 1)} m`}</Label>
+      <Label x={390} y={22} anchor="end" size={14} weight={500} fill={tone.muted}>{`Outlet height ${elevation > 0 ? '+' : ''}${fixed(elevation, 1)} m`}</Label>
     </>}
   </Schematic>;
 }
@@ -160,10 +160,11 @@ function CylinderScene({ volume, process, state, maxVolume = 4 }) {
   const barrelEnd = x0 + maxVolume * perLitre + 18;
   const insulated = process === 'adiabatic';
   return <Schematic height={262}
-    label={`Piston and cylinder holding ${fixed(volume, 2)} litres of gas at ${fixed(state.pressure / 1000, 1)} kilopascals and ${fixed(state.temperature, 2)} kelvin. ${insulated ? 'The walls are insulated, so no heat crosses.' : 'Heat flows in from a reservoir at 293.15 kelvin.'}`}>
-    <Label x={12} y={22} anchor="start" size={15}>{insulated ? 'Insulated cylinder' : 'Cylinder on a 293 K reservoir'}</Label>
+    label={`Piston and cylinder holding ${fixed(volume, 2)} litres of gas at ${fixed(state.pressure / 1000, 1)} kilopascals and ${fixed(state.temperature, 2)} kelvin. ${insulated ? 'The walls are insulated, so no heat crosses.' : 'The reservoir stays at 293.15 kelvin.'}`}>
+    <Label x={12} y={22} anchor="start" size={15}>{insulated ? 'Insulated cylinder' : 'Cylinder on a 293.15 K reservoir'}</Label>
     <Label x={12} y={48} anchor="start" size={14.5} mono>{`p ${fixed(state.pressure / 1000, 1)} kPa`}</Label>
     <Label x={150} y={48} anchor="start" size={14.5} mono>{`T ${fixed(state.temperature, 2)} K`}</Label>
+    <Label x={340} y={22} size={13.5}>0 to 300 K</Label>
     <rect x="295" y="33" width="93" height="12" fill="none" stroke={tone.ink}/>
     <rect x="296" y="34" width={91*state.temperature/300} height="10" fill={tone.rose}/>
     {insulated && <path d={`M${x0 - 9} ${top - 9}H${barrelEnd}M${x0 - 9} ${bottom + 9}H${barrelEnd}M${x0 - 9} ${top - 9}V${bottom + 9}`}
@@ -174,7 +175,7 @@ function CylinderScene({ volume, process, state, maxVolume = 4 }) {
     <path d={`M${barrelEnd} ${top}H${x0}V${bottom}H${barrelEnd}`} fill="none" stroke={tone.ink} strokeWidth="2.6" />
     <rect x={piston} y={top + 2} width="12" height={bottom - top - 4} fill={tone.card} stroke={tone.ink} strokeWidth="2" />
     <line x1={piston + 12} x2={Math.min(396, piston + 46)} y1={(top + bottom) / 2} y2={(top + bottom) / 2} stroke={tone.ink} strokeWidth="4" />
-    {volume > 1 && volume < maxVolume - 0.4 && <Arrow x1={piston + 20} y1={(top + bottom) / 2 - 16} x2={piston + 48} y2={(top + bottom) / 2 - 16} color={tone.violet} width={2.4} head={9} />}
+    {volume > 1 && <Arrow x1={piston + 20} y1={(top + bottom) / 2 - 16} x2={piston + 48} y2={(top + bottom) / 2 - 16} color={tone.violet} width={2.4} head={9} />}
     {[1, 2, 3, 4].map(litres => <g key={litres}>
       <line x1={x0 + litres * perLitre} x2={x0 + litres * perLitre} y1={bottom + 12} y2={bottom + 19} stroke={tone.muted} strokeWidth="1.5" />
       <Label x={x0 + litres * perLitre} y={bottom + 35} size={14} weight={500} fill={tone.muted} mono>{litres + ' L'}</Label>
@@ -182,7 +183,7 @@ function CylinderScene({ volume, process, state, maxVolume = 4 }) {
     {volume === 1 ? <Label x={200} y={232}>Initial state · no work yet</Label> : insulated
       ? <Label x={200} y={232} size={14} fill={tone.muted}>No heat crosses: the gas cools as it works</Label>
       : <>
-        {[0.5, 1.5, 2.5, 3.5].map(litres => <Arrow key={litres} x1={x0 + litres * perLitre} y1={218} x2={x0 + litres * perLitre} y2={bottom + 4}
+        {[0.5, 1.5, 2.5, 3.5].filter(litres => litres < volume).map(litres => <Arrow key={litres} x1={x0 + litres * perLitre} y1={218} x2={x0 + litres * perLitre} y2={bottom + 4}
           color={tone.amber} width={2.2} head={8} />)}
         <rect x={x0} y={220} width={maxVolume * perLitre} height="22" rx="3" fill={tone.amber} fillOpacity="0.2" stroke={tone.amber} />
         <Label x={x0 + maxVolume * perLitre / 2} y={236} size={14} fill={tone.ink}>heat in from the reservoir</Label>

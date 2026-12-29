@@ -9,8 +9,9 @@ const soundSpeed = 340;
 const emittedFrequency = 500;
 const sourceX = 52;
 const pxPerMetre = 15.5;
-const frontSpeed = 84;
+
 const emitEvery = 0.5;
+const frontSpeed = 4 * soundSpeed * pxPerMetre / (emittedFrequency * emitEvery);
 
 /**
  * Wavefronts seen from the source: each circle left the source some time ago from where the
@@ -28,7 +29,7 @@ function WaveScene({ distance, speed, levelChange, frequency, phase }) {
   const behind = (soundSpeed + speed) / emittedFrequency;
   const axisY = 132;
   return <Schematic height={256}
-    label={`Point source sending ${emittedFrequency} hertz sound to a listener ${distance} metres away. The source moves at ${speed} metres per second toward the listener, so wavefronts are ${fixed(ahead, 2)} metres apart ahead and ${fixed(behind, 2)} metres behind. The listener hears ${fixed(frequency, 2)} hertz at ${fixed(levelChange, 1)} decibels relative to 4 metres.`}>
+    label={`Point source sending ${emittedFrequency} hertz sound to a listener ${distance} metres away. The source moves at ${speed} metres per second towards the listener, so wavefronts are ${fixed(ahead, 2)} metres apart ahead and ${fixed(behind, 2)} metres behind. The listener hears ${fixed(frequency, 2)} hertz at ${fixed(levelChange, 1)} decibels relative to 4 metres.`}>
     <defs>
       <clipPath id={clip}><rect x="6" y="30" width="388" height="186" /></clipPath>
     </defs>
@@ -81,13 +82,13 @@ export default function AcousticsLab() {
       ['Received frequency', `${result.frequency.toFixed(2)} Hz`, speed ? 'signal' : undefined],
       ['Spreading part of the change', `${spreading.toFixed(2)} dB`],
     ]}
-    takeaway="Spreading alone reduces the sound level by about 6 dB each time the distance doubles. Any extra loss along the path adds to that drop. A source moving toward the listener crowds its wavefronts together, which raises the pitch heard."
-    notes="A 500 Hz point source and a stationary listener, with still-air sound speed 340 m/s. The level estimate adds synthetic loss per metre to free-field spreading. Actual air absorption depends on frequency and atmospheric conditions. Wavefront spacing is drawn at a slowed pace but in the true ahead-to-behind proportion.">
+    takeaway="Spreading alone reduces the sound level by about 6 dB each time the distance doubles. Any extra loss along the path adds to that drop. A source moving towards the listener crowds its wavefronts together, which raises the pitch heard."
+    notes="A 500 Hz point source and a stationary listener, with still-air sound speed 340 m/s. The level estimate adds synthetic loss per metre to free-field spreading. Actual air absorption depends on frequency and atmospheric conditions. Each ring marks every fourth crest on the distance scale. Playback slows the motion. The level and pitch calculations are independent.">
     <StagePair>
       <PlotStage formula="f′ = f · c / (c − v)" status={speed > 0 ? `PITCH UP ${fixed(shift, 1)} Hz` : speed < 0 ? `PITCH DOWN ${fixed(-shift, 1)} Hz` : 'NO SHIFT'}
         tone={speed ? 'signal' : 'primary'}>
         <WaveScene distance={distance} speed={speed} levelChange={result.levelChange} frequency={result.frequency} phase={playhead.time} />
-        <Playback playhead={playhead} readout="Fronts slowed · spacing to scale" />
+        <Playback playhead={playhead} readout="Every fourth crest · slowed" />
       </PlotStage>
       <PlotStage formula="ΔL = −20 log₁₀(r/4) − α(r − 4)" status={`${fixed(result.levelChange, 1)} dB`}
         captionLeft="−6 dB per doubling from spreading" captionRight="Dot: listener">
