@@ -384,12 +384,12 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
     <PlotStage formula={`alert when ${persistence} consecutive sample${persistence > 1 ? 's' : ''} > limit`}
       status={`${clockTime(cursor * 60).slice(0, 5)} · ${fixed(atCursor, 2)} °C`} tone={cursorTone}
       captionLeft={`${result.yellowEvents.length} caution · ${result.redEvents.length} action · ${result.falseAlarms} from glitches`}
-      captionRight={result.alarmDelayMin === null ? 'Sustained event not detected' : `Sustained event detected after ${result.alarmDelayMin} min`}>
+      captionRight={result.alarmDelayMin === null ? 'Sustained event not detected' : `Delay from first high sample · ${result.alarmDelayMin} min`}>
       <div className="ops-stage-stack">
         <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
         {window === 'day' && <>
-          <p className="lab-caption">First sustained rise · minutes 1096–1111</p>
-          <LimitPlot first={1096} last={1111} cursor={cursor} yellow={yellow} red={red} result={result} />
+          <p className="lab-caption">First sustained rise · minutes 1096–1115</p>
+          <LimitPlot first={1096} last={1115} cursor={cursor} yellow={yellow} red={red} result={result} />
         </>}
       </div>
     </PlotStage>
@@ -411,7 +411,7 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
       ['Decision sustained-event delay', result.alarmDelayMin === null ? 'No caution triggered' : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
     ]} />
     <Scope>Observed synthetic samples at one-minute intervals · Model seeded ±0.3 °C noise and fixed events · Decision high limits and persistence.</Scope>
-    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. A sustained change starts at minute 1100. The alarm strip latches each alert until the reading returns to its limit.</p>
+    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. Count the delay from its first reading above the yellow limit. The alarm strip latches each alert until the reading returns to its limit.</p>
     <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Decision']}
       rows={tableMinutes.map(minute => [minute, fixed(oneDay[minute], 2),
         [result.yellowEvents.includes(minute) ? 'Caution' : '', result.redEvents.includes(minute) ? 'Action' : ''].filter(Boolean).join(' and ') || 'No new alert'])} />

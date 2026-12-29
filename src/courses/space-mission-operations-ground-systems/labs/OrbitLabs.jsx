@@ -387,15 +387,13 @@ function RatePlot({ adaptive, fixedRate, endMin, capBps }) {
     label="Adaptive data rate step profile compared with the fixed reference rate profile over the same pass"
     xLabel="Elapsed pass time (min)" yLabel="Data rate (Mbit/s)" xDomain={[0, endMin]} yDomain={[0, top]}
     xTicks={xTicks} yTicks={[0,50,100,150]}>
-    {(x, y, plotTop, bottom, left, right) => {
+    {(x, y) => {
       const rate = sample => sample.rateBps / 1e6;
       const adaptivePath = stepPath(adaptive.samples, x, y, rate, endMin);
-      const lastX = x(endMin);
       return <>
         <path d={adaptivePath + `V${y(0)}H${x(0)}Z`} fill={wave} fillOpacity=".2" />
         <path d={adaptivePath} fill="none" stroke={wave} strokeWidth="2.2" />
         <path d={stepPath(fixedRate.samples, x, y, rate, endMin)} fill="none" stroke={secondary} strokeWidth="2.2" />
-        <line x1={left} x2={Math.min(right, lastX)} y1={y(capBps / 1e6)} y2={y(capBps / 1e6)} stroke={muted} strokeDasharray="3 3" />
       </>;
     }}
   </Axes>;

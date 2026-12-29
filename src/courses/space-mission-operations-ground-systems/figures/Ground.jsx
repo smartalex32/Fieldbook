@@ -8,11 +8,11 @@ export function Route({ down = false }) {
       <Craft x={337} y={42} rotate={-16} />
       <Dish x={188} y={144} tilt={49} />
       <Desk x={52} y={143} />
-      <Line d="M18 175H382" />
-      <Label x={53} y={202}>
+      <Line d="M18 192H382" />
+      <Label x={53} y={219}>
         {down ? 'Archive' : 'Control'}
       </Label>
-      <Label x={188} y={202}>
+      <Label x={188} y={219}>
         Station
       </Label>
       <Label x={330} y={92}>
@@ -29,8 +29,8 @@ export function Route({ down = false }) {
       {down && (
         <>
           <Arrow x1={92} x2={150} y1={155} y2={155} color={c.secondary} head={11} />
-          <Label x={120} y={228} color={c.secondary}>
-            Receipt →
+          <Label x={121} y={178} color={c.secondary}>
+            Receipt
           </Label>
         </>
       )}
@@ -162,8 +162,8 @@ export function BufferPlot({ failure = 4, width = 400 }) {
 }
 
 export default {
-  'up-path': [221, Route],
-  'down-path': [248, () => <Route down />],
+  'up-path': [240, Route],
+  'down-path': [240, () => <Route down />],
   'control-trace': [240, Trace],
   'desk-lanes': [250, Desks],
   'dish-chain': [280, Dishes],

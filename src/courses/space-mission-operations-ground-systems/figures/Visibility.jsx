@@ -15,10 +15,18 @@ function Rise() {
     <>
       <Dish x={61} y={85} tilt={82} />
       <Line d="M61 85H371" dash="5 4" />
-      <Line d="M61 85L346 60" color={c.primary} />
-      <Craft x={349} y={58} rotate={-8} />
+      {[4.8, 5.2].map((angle, i) => (
+        <Line
+          key={angle}
+          d={'M61 85L320 ' + (85 - 259 * Math.tan((angle * Math.PI) / 180))}
+          color={i ? c.primary : c.secondary}
+          dash={i ? undefined : '4 4'}
+          width={1.6}
+        />
+      ))}
+      <Craft x={349} y={59} rotate={-5} />
       <Label x={202} y={31}>
-        5° above horizontal
+        Threshold · 5°
       </Label>
       <Label x={363} y={111} anchor="end">
         Local horizontal
@@ -29,7 +37,7 @@ function Rise() {
       <Line d="M45 186H355" />
       {[4.8, 5, 5.2].map((e, i) => (
         <g key={e}>
-          <Dot x={45 + i * 155} y={186} open={i === 1} color={i === 1 ? c.accent : c.primary} />
+          <Dot x={45 + i * 155} y={186} open={i === 1} color={[c.secondary, c.accent, c.primary][i]} />
           <Label x={45 + i * 155} y={218}>
             {e}°
           </Label>

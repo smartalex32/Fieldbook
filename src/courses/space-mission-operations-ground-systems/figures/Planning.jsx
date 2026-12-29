@@ -37,6 +37,14 @@ function Conflicts() {
           <Label x={22} y={20} anchor="start">
             {station}
           </Label>
+          <Line d="M201 15h20" color={c.primary} width={5} />
+          <Label x={229} y={20} anchor="start">
+            Larkspur
+          </Label>
+          <Line d="M307 15h20" color={c.secondary} width={5} />
+          <Label x={335} y={20} anchor="start">
+            Wren
+          </Label>
           {scheduleRequests
             .filter(r => r.station === station)
             .map(r => {

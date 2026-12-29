@@ -340,6 +340,7 @@ function RecorderGauge({ result, capacity }) {
 }
 
 function RecorderPlot({ rows, passes, skipped, capacity, max }) {
+  const hatch = useId();
   const onset = rows.find(row => row.lostGbit > 0);
   return (
     <Axes
@@ -385,6 +386,17 @@ function RecorderPlot({ rows, passes, skipped, capacity, max }) {
               strokeDasharray="7 4"
             />
             <path d={stored} fill="none" stroke={wave} strokeWidth="2.4" strokeLinejoin="round" />
+            {onset && (
+              <>
+                <pattern id={hatch} width={9} height={9} patternUnits="userSpaceOnUse">
+                  <path d="M0 9L9 0" stroke={danger} strokeWidth={1.4} opacity=".55" />
+                </pattern>
+                <path
+                  d={pathThrough(rows, x, y, hours, row => row.lostGbit) + `L${x(24)} ${y(0)}L${x(0)} ${y(0)}Z`}
+                  fill={`url(#${hatch})`}
+                />
+              </>
+            )}
             <polyline
               points={rows.map(row => x(hours(row)) + ',' + y(Math.min(max, row.lostGbit))).join(' ')}
               fill="none"
@@ -497,7 +509,7 @@ export function RecorderLab({
       <Legend
         items={[
           ['Model stored (filled)', wave, 'band'],
-          ['Model cumulative overflow', danger],
+          ['Cumulative loss (hatched when present)', danger],
           [`Capacity · ${capacityGbit} Gbit`, signal, 'dashed'],
           ['Contact window', secondary, 'band'],
           ...(missed ? [['Missed pass', danger, 'band']] : []),
@@ -599,6 +611,50 @@ function intervals(rows, flag) {
     previous = row.t;
   }
   return spans;
+}
+
+function MinimumCharge({ betaDeg, imagingMin, arrayW, orbits }) {
+  const cases = [20, 45].map(phase => ({
+    phase,
+    minimum: 100 * energyTimeline({ betaDeg, imagingMin, imagingPhase: phase / 100, arrayW, orbits }).minSoc,
+  }));
+  const low = Math.max(0, 5 * Math.floor((Math.min(...cases.map(item => item.minimum)) - 1) / 5));
+  const high = Math.min(100, Math.max(low + 10, 5 * Math.ceil(Math.max(...cases.map(item => item.minimum)) / 5)));
+  return (
+    <SectionPlot
+      height={150}
+      label={cases
+        .map(({ phase, minimum }) => `Start at ${phase}% gives ${minimum.toFixed(2)}% minimum charge`)
+        .join('. ')}
+    >
+      {width => (
+        <>
+          {cases.map(({ phase, minimum }, i) => {
+            const y = 45 + 53 * i;
+            const x = 20 + ((width - 40) * (minimum - low)) / (high - low);
+            return (
+              <g key={phase}>
+                <T x={20} y={y - 16} tone={ink} weight={600}>
+                  Start at {phase}% · low {minimum.toFixed(2)}%
+                </T>
+                <line x1={20} x2={width - 20} y1={y} y2={y} stroke={axis} />
+                <circle cx={x} cy={y} r={6} fill={wave} />
+              </g>
+            );
+          })}
+          <T x={20} y={130}>
+            {low}%
+          </T>
+          <T x={width / 2} y={130} anchor="middle">
+            Minimum charge
+          </T>
+          <T x={width - 20} y={130} anchor="end">
+            {high}%
+          </T>
+        </>
+      )}
+    </SectionPlot>
+  );
 }
 
 function EnergyPlot({ result, orbits }) {
@@ -736,7 +792,10 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
         }
         captionRight="Strip: ECL eclipse · IMG imaging · DL downlink"
       >
-        <EnergyPlot result={result} orbits={orbits} />
+        <div className="ops-stage-stack">
+          <EnergyPlot result={result} orbits={orbits} />
+          <MinimumCharge betaDeg={betaDeg} imagingMin={imagingMin} arrayW={arrayW} orbits={orbits} />
+        </div>
       </PlotStage>
       <Legend
         items={[
@@ -805,9 +864,10 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
         Decision 70% charge floor.
       </Scope>
       <p className="lab-caption">
-        The profile starts with a full battery, uses 90% efficiency on charge and discharge, and carries recurring
-        activities through orbit boundaries. Charge stops at zero. Unmet load accumulates separately. The model
-        omits battery ageing and thermal effects.
+        The curve uses your chosen start. The lower scales enlarge the two fixed starts for comparison and adjust
+        to their minima. The profile starts with a full battery, uses 90% efficiency on charge and discharge, and
+        carries recurring activities through orbit boundaries. Charge stops at zero. Unmet load accumulates
+        separately. The model omits battery ageing and thermal effects.
       </p>
       <Ledger
         label="Inspect energy replay intervals"

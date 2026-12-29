@@ -169,13 +169,10 @@ function Poll({ shift = false }) {
         13:50
       </Label>
       <Label x={371} y={26} anchor="end">
-        14:02
+        Pass · 14:02
       </Label>
       <Line d="M29 46H371" />
       <Dot x={371} y={46} />
-      <Label x={378} y={shift ? 202 : 85} anchor="end">
-        Pass starts
-      </Label>
       {shift ? (
         <>
           <Label x={200} y={26}>

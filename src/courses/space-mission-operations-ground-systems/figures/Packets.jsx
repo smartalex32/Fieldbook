@@ -118,7 +118,7 @@ function Wrap() {
               color={v === 1 ? c.accent : c.primary}
               r={7}
             />
-            <Label x={200 - 157 * Math.cos(a)} y={212 - 189 * Math.sin(a)}>
+            <Label x={[60, 66, 200, 334, 340][i]} y={[212, 60, 21, 60, 212][i]}>
               {v}
             </Label>
           </g>

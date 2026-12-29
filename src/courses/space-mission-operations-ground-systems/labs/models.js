@@ -281,7 +281,7 @@ export function recorderTimeline({
   let fill = Math.min(initialGbit * 1e9, capacity);
   // Keep exact turns for the plot, independently of the five-minute inspection table.
   const profile = [{ t: 0, fillGbit: fill / 1e9, lostGbit: 0 }];
-  let previousChange;
+  let previousChange, previousLossChange;
   let generated = 0; let downlinked = 0; let lost = 0; let peak = fill;
   const rows = [];
   for (let t = 0; t < 86400 - 1e-9; t += stepS) {
@@ -301,9 +301,13 @@ export function recorderTimeline({
     if (fill > capacity) { lost += fill - capacity; fill = capacity; }
     const change = fill - before;
     const point = { t: t + dt, fillGbit: fill / 1e9, lostGbit: lost / 1e9 };
-    if (change === previousChange && lost === previousLoss && !previousLoss) profile[profile.length-1] = point;
+    // Preserve the first lost sample even when the overflow rate stays constant.
+    const lossChange = lost - previousLoss;
+    const firstLost = previousLoss > 0 && profile.at(-2)?.lostGbit === 0;
+    if (!firstLost && change === previousChange && lossChange === previousLossChange) profile[profile.length - 1] = point;
     else profile.push(point);
     previousChange = change;
+    previousLossChange = lossChange;
     peak = Math.max(peak, fill);
     if (Math.round(t) % 300 === 0) rows.push({ t: t + dt, fillGbit: fill / 1e9, lostGbit: lost / 1e9, contact, imaging });
   }
