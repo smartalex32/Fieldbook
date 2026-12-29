@@ -7,7 +7,7 @@ export const trackingAndCommand = unit('telemetry-tracking-command', 'Telemetry,
     ['Hear what the spacecraft reports', 'The first check after a quiet night is whether the spacecraft is healthy. Telemetry means measurements and status reports sent from the spacecraft. Housekeeping telemetry describes the condition of the vehicle, for example battery voltage and instrument temperature. Science data describes what the instrument measured about Earth.'],
     ['Measure where it is and direct its work', 'Tracking makes observations about the spacecraft’s motion, such as distance or a change in radio frequency. Flight dynamics uses those measurements to improve the orbit estimate. A telecommand is an instruction sent from the ground, for example a request to collect an image in the afternoon. These three jobs together are called telemetry, tracking and command (TT&C).'],
     ['Close the loop with evidence', 'The team sends an approved request, looks for reports of its progress and checks the result. That feedback closes the loop. If a report is absent, the evidence is incomplete. The team keeps its prior assumptions visible and decides what to check at the next contact.'],
-  ], [ecss('§4.3.4 Ground station system'), soa('§11.5 Ground station components'), pus('§6.1 Request verification')], { illustration: true }),
+  ], [ecss('§4.3.4 Ground station system'), soa('§11.5 Ground station components'), pus('§6.1 Request verification')]),
   practice('commanding-safely', 'Sending commands safely', 'Distinguish command acceptance, execution and the evidence that the intended result occurred.', {
     outcome: 'Use reports and fresh spacecraft state to identify which milestone a tagged command has reached.',
     teach: [
@@ -65,7 +65,7 @@ export const spaceStandards = unit('space-data-standards', 'Space data standards
     ['Agree on the boundary between systems', 'A partner station wants to support Larkspur using software it already operates. The Consultative Committee for Space Data Systems (CCSDS) publishes common formats and services. Cross support is one organisation supplying services to another mission under an agreed interface. The missions still agree on options, identities and quality reports.'],
     ['Wrap each kind of data for its job', 'A space packet carries application data, such as one instrument report, with a header that identifies it. A transfer frame moves a portion of the data stream across a space link, with fields for link delivery. A frame can carry several small packets or a piece of a large one. Ground software uses frame information to recover the packet stream and then uses packet fields to interpret it.'],
     ['Preserve evidence through each layer', 'A good radio frame says something about the link. An accepted packet says something about its file or application stream only after more checks. The finished science product needs a record of what was received, what was missing and what the processing did.'],
-  ], [ccsdsOverview('§§2–3 Space communications architectures and protocols'), spacePacket('§2 Overview'), tmFrame('§2 Overview')], { illustration: true }),
+  ], [ccsdsOverview('§§2–3 Space communications architectures and protocols'), spacePacket('§2 Overview'), tmFrame('§2 Overview')]),
   practice('space-packets', 'Decoding a space packet header', 'Read six header bytes and distinguish wrap, repeat and missing counts in a stream.', {
     outcome: 'Decode the primary header’s data length and explain which count is missing in a sequence that wraps.',
     teach: [
@@ -98,7 +98,7 @@ export const spaceStandards = unit('space-data-standards', 'Space data standards
     ],
     check: ['What identifies a logical stream within one spacecraft’s TM master channel?', ['The virtual channel identifier', 'The receiving station identifier', 'The application process identifier'], 0, 'The virtual channel identifier belongs to the link layer.'],
     review: ['Two adjacent spacecraft frames belong to different virtual channels. Which count should advance across both?', ['The master channel frame count', 'The first virtual channel’s frame count', 'The application packet sequence count'], 0, 'The master count covers the interleaved stream.'],
-    sources: [tmFrame('§4.1 TM transfer frame'), ccsdsOverview('§3 Space data link protocols and security services')], illustration: true,
+    sources: [tmFrame('§4.1 TM transfer frame'), ccsdsOverview('§3 Space data link protocols and security services')],
   }),
   practice('packet-services-and-files', 'Standard services, files and cross support', 'Choose evidence at the request, file or station-service boundary.', {
     outcome: 'Select the transaction or service log that can confirm a file arrived or a partner station delivered frames.',
@@ -124,7 +124,7 @@ export const timeAndProducts = unit('time-and-data-flow', 'Time and data flow',
     ['Put a position beside the right instant', 'A seven-millisecond timing error can move a spacecraft position estimate about 50 m along track when it travels roughly 7.5 km/s. The position error in a final map also depends on viewing geometry and processing. The ground needs the instant the sensor exposed the image and the later instant when radio data arrived.'],
     ['Name the clocks and scales', 'Onboard time can be a counter measured from an epoch, a named starting instant. International Atomic Time (TAI) counts continuously in atomic seconds. Coordinated Universal Time (UTC) is the civil time scale. Leap seconds are adjustments to UTC’s difference from atomic time so UTC remains near the time from Earth’s rotation. Use a maintained conversion table for the observation date.'],
     ['Tie the two records together', 'Time correlation estimates how the onboard counter maps to a reference scale. Offset measures the difference at a reference point, and drift describes change in that difference. Resets can start a new correlation interval. Preserve the original counter with the converted timestamp, the conversion version and its uncertainty.'],
-  ], [timeCodes('§§1.5 and 3 Time code formats'), bulletinC], { illustration: true }),
+  ], [timeCodes('§§1.5 and 3 Time code formats'), bulletinC]),
   practice('time-systems-and-correlation', 'Correlating onboard time with civil time', 'Fit onboard clock pairs on a continuous scale and test the effect of station and travel delay.', {
     outcome: 'Correct a received timestamp for travel and equipment delay, then identify when a clock fit needs to be replaced.',
     teach: [
@@ -159,7 +159,7 @@ export const timeAndProducts = unit('time-and-data-flow', 'Time and data flow',
     ],
     check: ['What level is calibrated radiance in this example?', ['Level 0', 'Level 3', 'Level 1B'], 2, 'Radiance is calibrated sensor data, before deriving or gridding water extent.'],
     review: ['One strip is absent. What should its downstream pixels represent?', ['Zero water extent with a dry-land flag', 'Unknown water extent with a coverage flag', 'Water extent copied from the nearest strip'], 1, 'A coverage flag preserves missing evidence.'],
-    sources: [dataLevels, ecss('§4.3.3 Payload operations and data system')], illustration: true,
+    sources: [dataLevels, ecss('§4.3.3 Payload operations and data system')],
   }),
   practice('archive-and-distribution', 'Archiving and distributing products', 'Trace a product revision through archival and customer acknowledgement, including retries.', {
     outcome: 'Choose a delivery identity that survives retries and distinguishes a new revision for the same customer.',

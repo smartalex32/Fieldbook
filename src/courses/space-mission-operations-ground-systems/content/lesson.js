@@ -2,7 +2,16 @@ export function source(label, url) {
   return { label, url };
 }
 
-const concepts = entries => entries.map(([title, text, extra = {}]) => ({ title, text, ...extra }));
+function sections(entries) {
+  const figures = entries.filter(([, , figure]) => figure);
+  if (!figures.length) return { concepts: entries.map(([title, text]) => ({title, text})), illustration: false };
+  const [[figureAfter, , figureId], ...others] = figures;
+  return {
+    concepts: entries.map(([title, text]) => ({ title, text })),
+    illustration: true, figureAfter, figureId,
+    conceptFigures: Object.fromEntries(others.map(([title, , figure]) => [title, figure])),
+  };
+}
 const course = 'space-mission-operations-ground-systems';
 // The revised choices can change which answer a saved choice index denotes.
 const assessmentRevision = 2;
@@ -11,7 +20,7 @@ export const refresher = (courseId, lessonId, why) => `${why} [Open the refreshe
 /** Explanation-only unit opening. */
 export function intro(id, title, summary, entries, sources, fields = {}) {
   return { id, title, summary, intro: true, minutes: 7, markdown: true,
-    illustration: false, concepts: concepts(entries), questions: [], sources, ...fields };
+    ...sections(entries), questions: [], sources, ...fields };
 }
 
 function item(id, [prompt, choices, correct, explanation], lessonId) {
@@ -27,8 +36,8 @@ export function practice(id, title, summary, {
 }) {
   return {
     lesson: {
-      id, title, summary, outcome, minutes: minutes ?? (lab ? 22 : 18), markdown: true, illustration: false,
-      concepts: concepts(teach), examples: examples.map(([exampleTitle, text]) => ({ title: exampleTitle, text })),
+      id, title, summary, outcome, minutes: minutes ?? (lab ? 22 : 18), markdown: true,
+      ...sections(teach), examples: examples.map(([exampleTitle, text]) => ({ title: exampleTitle, text })),
       questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
       knowledgeCheck: { id: `${id}-check`, revision: assessmentRevision, title: 'Check your understanding', questions: [item('apply', check, id)] },
       ...(lab ? { lab, labOptions, labPrompt, labModelNote } : {}),

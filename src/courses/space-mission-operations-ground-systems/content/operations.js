@@ -41,7 +41,6 @@ export const readiness = unit('readiness-and-automation', 'Readiness and automat
     check: ['Why record a configuration baseline alongside a run?', ['To confirm every raw observation is within limits', 'To identify the exact definitions and software used', 'To show the same commands run on any configuration'], 1, 'A baseline makes the run’s conditions available for reproduction and review.'],
     review: ['Which release is ready to ship together?', ['Updated telemetry units with existing limits checked on test data', 'An updated packet profile with only the archive consumer checked', 'Compatible definitions and consumers checked on the approved baseline'], 2, 'A coordinated baseline avoids interpreting the same data with mixed rules.'],
     sources: [ecss('§5.7 Operational configuration management and §6.4 Verification'), soa('§§11.5.3 and 11.6.1 Ground and mission operations software'), openMct],
-    illustration: true,
   }),
   practice('mission-automation', 'Automating routine operations', 'Specify an unattended pass workflow with guards, evidence and escalation.', {
     outcome: 'Choose an approved hold when an input is missing and specify how to verify an external action after a restart.',

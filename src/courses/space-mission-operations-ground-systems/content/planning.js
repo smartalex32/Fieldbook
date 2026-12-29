@@ -10,7 +10,7 @@ export const contacts = unit('contacts-and-visibility', 'Contacts and visibility
     ['Look up from the station', 'Calder hears Larkspur briefly, then the signal disappears. Radio travels along a line of sight. When the spacecraft slips behind Earth, the ground station loses that path. Elevation is the angle up from the station’s local horizontal. A spacecraft directly overhead is at 90°.'],
     ['Raise the working horizon', 'A station can require the spacecraft to clear a hill or keep away from noisy low angles. An elevation mask is the lowest angle the station plans to use. The prediction crosses that angle twice in a full pass. Teams often label the predicted start acquisition of signal (AOS) and the predicted end loss of signal (LOS). Actual radio acquisition and loss can occur at different times.'],
     ['Read the footprint', 'The visibility footprint is the region of Earth from which a spacecraft at this height clears the chosen mask. You can also draw the equivalent region around a station and ask whether the point beneath the spacecraft falls inside it. A track crossing the region gives a candidate contact. A booked antenna and a usable link are separate requirements.'],
-  ], [soa('§11.5.1 Ground station operation')], { illustration: true, relevance: geometry }),
+  ], [soa('§11.5.1 Ground station operation')], { relevance: geometry }),
   practice('ground-tracks-for-operations', 'Ground tracks for operators', 'Use a circular orbit and a station mask to explain track spacing and contact opportunities.', {
     outcome: 'Calculate the period for a circular orbit and relate the time per orbit to the westward shift between successive tracks.',
     teach: [
@@ -73,7 +73,7 @@ export const planning = unit('scheduling-and-resources', 'Scheduling and resourc
     ['Start with everyone’s requests', 'Larkspur wants imaging and downlink. Wren, another synthetic civilian mission, needs the same antenna. A planning horizon is the time covered by this plan. Each request needs a window, its duration, a priority and the resources it uses. A resource can be an antenna or a spacecraft capability such as the imager.'],
     ['Check the whole plan', 'A constraint is a condition the plan must meet. One antenna can only support one spacecraft at a time in this case. The recorder has a finite capacity and the battery has a charge floor. A conflict happens when requests cannot both be served as proposed. A schedule says what the team selected and what it left open.'],
     ['Keep commitments visible', 'A timeline orders activities and checks. An approved command load groups the commands that carry out the timeline. Keep versions, a record of decisions, and a plan for what to do if a contact or resource check fails. Later evidence says whether the approved plan actually ran.'],
-  ], [ecss('§4.3.2 Mission operations system and §5.8.2 Operations execution'), soa('§11.9.3 Scheduling and mission operations software')], { illustration: true }),
+  ], [ecss('§4.3.2 Mission operations system and §5.8.2 Operations execution'), soa('§11.9.3 Scheduling and mission operations software')]),
   practice('station-scheduling', 'Allocating station time', 'Compare station allocation policies and explain which requests each leaves unserved.', {
     outcome: 'Check two requests for conflicts and explain how a change in policy or turnaround affects the allocation.',
     teach: [
