@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  activityLoad, bufferedMbit, deliveryBatch, deliveryHistory, guardCheck, modeCheck, recoveryHold, riverSurvey, temperature,
+} from '../src/courses/space-mission-operations-ground-systems/labs/cases.js';
+import {
   anomalyScenarios, batteryTemperatureDay, carrierToNoiseDensity, clockCorrelation, contactPlan, dailyAverageTemperatures,
   dailyVolume, decodePrimaryHeader, diagnose, eclipseMinutes, energyTimeline, findPasses, fitTrend, footprint,
   freeSpaceLoss, groundTrack, limitEvents, limitReport, look, mulberry32, orbitalPeriod, passLinkProfile, recorderTimeline,
@@ -244,4 +247,59 @@ test('anomaly diagnosis removes inconsistent hypotheses and proposes the most di
   assert.deepEqual(diagnose(anomalyScenarios.pointing).consistent, ['pointing']);
   assert.deepEqual(diagnose(anomalyScenarios.battery).consistent, ['battery']);
   assert.deepEqual(diagnose({ sband: false }).consistent, [], 'evidence no hypothesis predicts leaves none standing');
+});
+
+test('each map counts once, including a stored revision whose receipt was lost', () => {
+  for (const late of [0, 1, 2, 10]) {
+    const batch = deliveryBatch(late);
+    assert.equal(batch.percentage, (10 - late) * 10);
+    assert.equal(batch.hours.filter(hours => hours > 6).length, late);
+  }
+  assert.deepEqual(deliveryHistory(false, 'B'), { sends: ['B', 'B'], stored: 1 });
+  assert.deepEqual(deliveryHistory(true, 'B'), { sends: ['B'], stored: 1 });
+  for (const receipt of [true, false]) {
+    assert.deepEqual(deliveryHistory(receipt, 'C'), { sends: ['B', 'C'], stored: 2 });
+  }
+});
+
+test('a nine-minute pass buffers only after the outage and demand adds only during overlap', () => {
+  assert.deepEqual([0, 4, 9].map(t => bufferedMbit(t)), [0, 0, 300]);
+  assert.deepEqual([0, 4, 9].map(failure => bufferedMbit(9, failure)), [540, 300, 0]);
+  for (let offset = 0; offset <= 8; offset++) {
+    const { overlap, peak, watts } = activityLoad(offset);
+    assert.equal(overlap, Math.max(0, 6 - offset));
+    assert.equal(peak, offset < 6 ? 390 : 300);
+    assert.equal(watts.reduce((a, b) => a + b), 16 * 180 + 6 * (90 + 120));
+  }
+});
+
+test('quality, time since switch and active mode determine the temperature decision', () => {
+  assert.equal(temperature(2731, false), null);
+  assert.deepEqual([0, 2000, 2731, 4095].map(n => temperature(n)), [-40, 0, 14.62, 41.9]);
+  for (const safe of [true, false]) {
+    assert.equal(modeCheck(safe, 0).reading, 'Pending');
+    assert.equal(modeCheck(safe, 1).wait, 9);
+    assert.equal(modeCheck(safe, 9).reading, 'Pending');
+    for (const t of [10, 15]) assert.equal(modeCheck(safe, t).reading, safe ? 'Caution' : 'Clear');
+  }
+});
+
+test('approval cannot replace missing temperatures or stale evidence', () => {
+  for (const charge of [70, 78, 79, 80, 90]) for (const passes of [0, 1, 2]) for (const approval of [true, false]) {
+    assert.equal(recoveryHold(charge, passes, approval) === null, charge >= 80 && passes === 2 && approval);
+  }
+  assert.match(recoveryHold(78, 1, false), /2 more/);
+  assert.match(recoveryHold(80, 1, false), /two consecutive/);
+  for (const age of [0, 2, 3, 7, 10, null]) for (const plan of [true, false]) for (const station of [true, false]) {
+    assert.equal(guardCheck(plan, station, age).eligible, plan && station && [0, 2].includes(age));
+  }
+});
+
+test('only a four-minute strip covers the priority reach and meets the deadline', () => {
+  for (let minutes = 1; minutes <= 6; minutes++) {
+    const result = riverSurvey(minutes);
+    assert.equal(result.data, 100 * 60 * minutes / 1000);
+    assert.equal(result.covered, Math.min(4, minutes));
+    assert.equal(result.reading, minutes < 4 ? 'Partial reach' : minutes > 4 ? 'Too large' : 'Fits and covers');
+  }
 });
