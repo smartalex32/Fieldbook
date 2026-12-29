@@ -67,7 +67,7 @@ export const matrices = [
     ],
     figure: 'Find a slowly changing profile',
     lab: 'spectral', labOptions: { initialFamily: 'barbell' },
-    labPrompt: 'Set Links per pair of groups to 1, then 2, then 0. Watch the second eigenvalue and the split. Repeat with the normalised Laplacian.',
+    labPrompt: 'Set Links per pair of groups to 1, then 2, then 0. Watch the second eigenvalue and the split. Repeat with the normalized Laplacian.',
     worked: ['Split the barbell', 'Join two complete graphs of four vertices each by one edge. Each side has six internal edges and one crossing end, giving volume 13. The split crosses one edge, so its conductance is 1/13 ≈ 0.077. The low-energy profile can be nearly constant on each side while changing across just the bridge.'],
     transfer: ['A cut on a four-vertex path', 'The middle-edge split has volumes 3 and 3 and conductance 1/3. Isolating one endpoint gives volume 1 on the small side and still crosses one edge, for conductance 1. Equal cut sizes can have very different conductance.'],
     exercises: [
