@@ -109,7 +109,7 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
         ['p10–p90 interval', chart.violet, 'band'],
         ...(exceedAbove ? [['Science ends at 3 y', chart.muted, 'dotted']] : []),
         ['Median (p50)', chart.nominal, 'dashed'],
-        [exceedAbove ? 'Lifetime limit' : 'Arrival deadline', matchColor, 'solid'],
+        [exceedAbove ? 'Lifetime limit' : 'Arrival deadline', matchColor, exceedAbove && threshold === 3 ? 'dotted' : 'solid'],
       ]} />
     </>
   );

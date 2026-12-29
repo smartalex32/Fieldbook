@@ -59,10 +59,10 @@ function Profiles() {
             width={2.5}
           />
           <Dot x={x(450)} y={y(moderate[20][1])} color={c.secondary} hollow />
-          <Mark x={254} y={75} fill={c.primary}>
+          <Mark x={216} y={90} fill={c.primary}>
             Active
           </Mark>
-          <Mark x={101} y={119} fill={c.secondary}>
+          <Mark x={101} y={123} fill={c.secondary}>
             Moderate
           </Mark>
         </>

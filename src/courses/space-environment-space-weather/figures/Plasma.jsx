@@ -125,6 +125,7 @@ export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1
     <>
       <Line d={'M' + width * 0.4 + ' ' + y + 'H' + (width - 12)} dash="5 4" />
       <Arrow x1={width - 24} y1={y} x2={width - 10} y2={y} head={8} color={c.axis} />
+      <Line d={orbitPath(edge)} color={c.primary} width={2.5} />
       {reference && (
         <circle
           cx={end}
@@ -136,7 +137,6 @@ export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1
           strokeDasharray="4 3"
         />
       )}
-      <Line d={orbitPath(edge)} color={c.primary} width={2.5} />
       <Line d={orbitPath(lateral)} color={c.primary} width={2.5} />
       <Line d={'M' + end + ' ' + y + 'L' + a + ' ' + b} color={c.secondary} />
       {r > 10 && (

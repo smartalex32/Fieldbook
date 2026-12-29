@@ -172,8 +172,8 @@ function Strike({ threshold }) {
         <Slab x={centre - 96} y={43} w={192} h={80} color={c.muted} opacity={.05} />
         <Slab x={centre - 51} y={62} w={102} h={42} color={tone} />
         <Line d={`M${centre - 35} 65.5l70 35`} color={tone} width={10} />
-        {[-30, -10, 10, 30].map(dx => <Dot key={dx} x={centre + dx} y={83 + dx / 2} r={3} hollow color={c.ink} />)}
         <Arrow x1={centre - 98} x2={centre + 98} y1={34} y2={132} head={10} color={c.ink} />
+        {[-30, -10, 10, 30].map(dx => <Dot key={dx} x={centre + dx} y={83 + dx / 2} r={3} hollow color={c.ink} />)}
         <Mark x={centre} y={164}>Ion · 8 MeV cm²/mg</Mark>
         <Line d={`M24 196H${x(100)}`} color={c.grid} width={6} />
         <Slab x={24} y={188} w={x(exampleLet) - 24} h={16} color={tone}/>

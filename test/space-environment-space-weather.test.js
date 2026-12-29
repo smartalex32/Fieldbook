@@ -8,7 +8,7 @@ import { diagrams } from '../src/courses/space-environment-space-weather/content
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
 import { msisTable } from '../src/courses/space-environment-space-weather/labs/msis-table.js';
-import { particleExposure, sunlight } from '../src/courses/space-environment-space-weather/labs/solar.js';
+import { flarePeak, particleExposure, sunlight } from '../src/courses/space-environment-space-weather/labs/solar.js';
 
 const earth = 6_371_000;
 const mu = 3.986004418e14;
@@ -576,4 +576,41 @@ test('every displayed dose fits the fixed log axis and includes all four sources
       assert.ok(dose.total >= 0.01 && 10 * dose.total <= 100000);
     }
   }
+});
+
+test('flare slider reaches all five levels and crosses the M5 boundary in one step', () => {
+  const peaks = Array.from({ length: 349 }, (_, step) => flarePeak(step));
+  assert.ok(peaks.every((item, i) => !i || item.value >= peaks[i - 1].value));
+  for (const [name, level] of [['C1', 'Below R1'], ['M1', 'R1'], ['M4.9', 'R1'], ['M5', 'R2'],
+    ['X1', 'R3'], ['X2', 'R3'], ['X10', 'R4'], ['X20', 'R5']]) {
+    assert.equal(peaks.find(p => p.name === name)?.level, level, name);
+  }
+  assert.equal(peaks[169].name, 'M4.9');
+  assert.equal(peaks[170].name, 'M5');
+});
+
+test('nominal and possible geostationary crossings meet the plotted boundary', () => {
+  const quiet = m.shueMagnetopause(0, m.dynamicPressure(5, 400) * 1e9);
+  assert.equal(m.crossingAngle(quiet), 0);
+  const compressed = m.shueMagnetopause(-20, m.dynamicPressure(30, 800) * 1e9);
+  near(m.crossingAngle(compressed) * 180 / Math.PI, 59.8, 0.1);
+  const marginal = m.shueMagnetopause(-10, m.dynamicPressure(10, 800) * 1e9);
+  assert.ok(marginal.r0 > m.GEOSTATIONARY_RE && marginal.r0 - 0.8 < m.GEOSTATIONARY_RE);
+  for (const shape of [compressed, marginal]) for (const offset of [0, -0.8]) {
+    const angle = m.crossingAngle(shape, offset);
+    if (shape.r0 + offset >= m.GEOSTATIONARY_RE) assert.equal(angle, 0);
+    else near(shape.radiusAt(angle) + offset, m.GEOSTATIONARY_RE, 1e-9);
+  }
+});
+
+test('the 30 degree proton shares one shell, field and energy for all three periods', () => {
+  const inputs = { energyEv: 10e6, L: 4, pitchDeg: 30 };
+  const gyro = m.gyration({ ...inputs, fieldT: m.dipoleMagnitude(inputs.L) });
+  near(gyro.period, 0.143, 0.001);
+  near(m.bouncePeriod(inputs), 2.39, 0.01);
+  near(m.driftPeriod(inputs), 74.7, 0.1);
+  near(m.driftPeriod(inputs) / gyro.period, 520, 5);
+  const { initialTurns } = m.traceParticle(inputs);
+  assert.ok(initialTurns.length >= 3 * 24 + 1);
+  near(initialTurns.at(-1)[0], gyro.period * 3, gyro.period / 32);
 });
