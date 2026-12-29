@@ -194,12 +194,25 @@ test('Burton integration approaches the analytic constant-driver trajectory', ()
   near(storm.series.at(-1).dstStar, Q * tau * (1 - Math.exp(-15.4 / tau)), .12);
   near(m.burtonStorm({ driver: () => ({ ...wind(), bz: 1 }), hours: 7.7, stepHours: .025, initialDstStar: -100 })
     .series.at(-1).dstStar, -100 * Math.exp(-7.7 / tau), .08);
-  assert.match(m.stormClass(-100), /Intense/);
   near(m.ringCurrentEnergy(-100), 3.844e15, .002e15);
   const event = m.syntheticCmeDriver({});
   assert.equal(event(6).phase, 'Shocked sheath');
   assert.equal(event(12).phase, 'Magnetic cloud');
   assert.equal(event(24).phase, 'Recovering wind');
+});
+
+test('the storm lab reports minimum Dst in nanoteslas independently of Kp', () => {
+  for (const [cloudBz, expected, hour] of [[-20, -468.97, 24], [20, -66.78, 12]]) {
+    const driver = m.syntheticCmeDriver({ cloudBz });
+    const { minimum } = m.burtonStorm({ driver, hours: 48, stepHours: 0.25 });
+    near(minimum.dst, expected, 0.01);
+    assert.equal(minimum.hour, hour);
+  }
+  for (const dst of [-250, -100, -50, 0]) {
+    assert.match(m.stormClass(dst), /nT/);
+    assert.doesNotMatch(m.stormClass(dst), /G[1-5]/);
+  }
+  assert.match(m.stormClass(-100), /Intense/);
 });
 
 test('frozen MSIS table preserves every node, falls with height and interpolates density in log space', () => {
