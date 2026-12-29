@@ -21,7 +21,7 @@ export default function EllipseClockLab() {
       <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onStep={clock.step} onReset={clock.reset} stepLabel="+¼ period" />
     </>}
     result={(Math.abs(E - mean) < 1e-9 ? 'All three directions agree.' : 'The hollow ring on the circle is ' + (E > mean ? 'ahead of' : 'behind') + ' the clock hand. The craft lies directly above or below the ring.') + ' The circle keeps a radius of 10,000 km.'}
-    items={[['Clock angle M', mean.toFixed(4) + ' rad'], ['Helper angle E', E.toFixed(4) + ' rad'], ['Angle from Earth ν', (angle / RAD).toFixed(1) + '°']]}>
+    items={[['Clock angle M', mean.toFixed(4) + ' rad'], ['Helper angle E', E.toFixed(4) + ' rad'], ['Angle from Earth', (angle / RAD).toFixed(1) + '°']]}>
     <Clock reading={reading} />
   </Experiment>;
 }

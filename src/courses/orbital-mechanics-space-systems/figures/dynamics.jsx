@@ -31,13 +31,13 @@ function Steps() {
 function Slopes() {
   return <>
     {[60,200,340].map((x,i)=><g key={x}>
-      <Line from={[x,40]} to={[x,181]} dash="3 4" />
+      <Line from={[x,[133,48,66][i]]} to={[x,181]} dash="3 4" />
       <Label x={x} y={203}>{30*i} s</Label>
     </g>)}
     {[[60,144],[200,59],[200,140],[340,77]].map(([x,y],i)=><g key={i}>
       <Arrow x1={x-23} y1={y+17-i*3} x2={x+23} y2={y-17+i*3} color={c.primary} width={3} />
       <Dot at={[x,y]} r={4} />
-      <Label x={x} y={y-26}>k{'₁₂₃₄'[i]} × {[1,2,2,1][i]}</Label>
+      <Label x={i===2?248:x} y={y-26}>k{'₁₂₃₄'[i]} × {[1,2,2,1][i]}</Label>
     </g>)}
   </>;
 }

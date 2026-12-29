@@ -1,6 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import { HaloLabel, svgColors } from '../../../components/lab/FigureKit.jsx';
-import { ControlGroup, LabInstrument, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
+import { ControlGroup, LabInstrument, PlaybackBar, PlotStage, Segmented, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
 import {
   EARTH_RADIUS, period, RAD, splitGroundTrack, trackSample, visibilityWindows, wrapSigned,
@@ -87,6 +87,7 @@ export default function GroundTrackLab() {
   const [inclination, setInclination] = useState(55);
   const [latitude, setLatitude] = useState(0);
   const [longitude, setLongitude] = useState(0);
+  const [windowView, setWindowView] = useState('first');
   const [mask, setMask] = useState(10);
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -94,7 +95,7 @@ export default function GroundTrackLab() {
   const radius = EARTH_RADIUS + altitude * 1000;
   const duration = 2 * period(radius);
 
-  const { samples, chunks, windows, elements, station, visibleArcs, footprint } = useMemo(() => {
+  const { firstPass, samples, chunks, windows, elements, station, visibleArcs, footprint } = useMemo(() => {
     const elements = { periapsis: radius, eccentricity: 0, inclination: inclination * RAD };
     const station = { latitude: latitude * RAD, longitude: longitude * RAD };
     const sampleAt = elapsed => trackSample(elements, station, elapsed);
@@ -119,7 +120,17 @@ export default function GroundTrackLab() {
     }
 
     const footprint = buildVisibilityFootprint(latitude, longitude, radius, mask);
-    return { elements, station, samples, chunks, windows, visibleArcs, footprint };
+    // Keep the time scale fixed as the mask moves across the same pass.
+    let firstPass;
+    if (windows.length) {
+      const horizon = visibilityWindows(samples, elapsed => sampleAt(elapsed).elevation, 0);
+      const [rise, set] = horizon.find(([a,b]) => a <= windows[0][0] && b >= windows[0][1]);
+      const start = Math.max(0, Math.floor((rise - 30) / 60) * 60);
+      const end = Math.min(duration, Math.ceil((set + 30) / 60) * 60);
+      const trace = Array.from({ length: 151 }, (_, i) => sampleAt(start + (end - start) * i / 150));
+      firstPass = { start, end, trace };
+    }
+    return { firstPass, elements, station, samples, chunks, windows, visibleArcs, footprint };
   }, [radius, duration, inclination, latitude, longitude, mask]);
 
   usePlayback({
@@ -136,6 +147,10 @@ export default function GroundTrackLab() {
   const minutes = elapsed => fixed(elapsed / 60) + ' min';
   const endMinutes = duration / 60;
   const first = windows[0];
+  const zoom = windowView === 'first' && firstPass;
+  const time = elapsed => zoom ? elapsed : elapsed / 60;
+  const from = zoom ? zoom.start : 0;
+  const to = zoom ? zoom.end : endMinutes;
   const maskRad = mask * RAD;
   const aboveMask = current.elevation >= maskRad;
   const atPole = current.longitude === null;
@@ -341,24 +356,26 @@ export default function GroundTrackLab() {
           formula="Elevation above the horizon"
           status={`${windows.length} ${windows.length === 1 ? 'PASS' : 'PASSES'} IN 2 ORBITS`}
           tone={windows.length > 0 ? 'success' : 'signal'}
-          captionLeft={`Elevation mask ${mask}° · geometric line-of-sight`}
+          captionLeft={first ? 'Elevation mask ' + mask + '°' : 'No pass detected in two orbits.'}
           captionRight={`Current el = ${fixed(current.elevation / RAD)}°`}
         >
+          <Segmented label="Elevation view" value={zoom ? 'first' : 'all'}
+            options={first ? [['first', 'First pass'], ['all', 'Two orbits']] : [['all', 'Two orbits']]} onChange={setWindowView} />
           <Axes
             label="Station elevation over time with elevation mask and geometric access windows"
-            xLabel="Elapsed time (min)"
+            xLabel={zoom ? "Elapsed time (s)" : "Elapsed time (min)"}
             yLabel="Elevation (°)"
             yUnit="Elevation (°)"
-            xDomain={[0, endMinutes]}
-            yDomain={[-90, 90]}
-            xTicks={[0, ...[0.25, 0.5, 0.75, 1].map(fraction => Math.floor(endMinutes * fraction))]}
-            yTicks={[-90, -45, 0, 45, 90]}
+            xDomain={[from, to]}
+            yDomain={zoom ? [-10, 90] : [-90, 90]}
+            xTicks={[0, 1, 2, 3, 4].map(i => Math.round(from + (to - from) * i / 4))}
+            yTicks={zoom ? [0, 30, 60, 90] : [-90, -45, 0, 45, 90]}
             fitContainer
             height={254}
           >
             {(x, y, top, bottom, left, right) => {
               const elevClip = `${clipId}-elev`;
-              const curX = x(current.elapsed / 60);
+              const curX = x(time(current.elapsed));
               const curY = y(current.elevation / RAD);
               const maskY = y(mask);
 
@@ -375,9 +392,9 @@ export default function GroundTrackLab() {
                     {windows.map(([start, end]) => (
                       <rect
                         key={start}
-                        x={x(start / 60)}
+                        x={x(time(start))}
                         y={top}
-                        width={Math.max(1.5, x(end / 60) - x(start / 60))}
+                        width={Math.max(1.5, x(time(end)) - x(time(start)))}
                         height={bottom - top}
                         fill={color.teal}
                         opacity="0.2"
@@ -389,18 +406,7 @@ export default function GroundTrackLab() {
 
                     {/* Elevation mask threshold */}
                     <line x1={left} x2={right} y1={maskY} y2={maskY} stroke="var(--lab-signal)" strokeWidth="1.5" strokeDasharray="5 4" />
-                    <HaloLabel
-                      x={right - 6}
-                      y={maskY - 5}
-                      anchor="end"
-                      size={9.5}
-                      mono
-                      weight={650}
-                      fill="var(--lab-signal-ink)"
-                      halo="var(--lab-plot)"
-                    >
-                      {`Mask ${mask}°`}
-                    </HaloLabel>
+
 
                     {/* Current elapsed time cursor */}
                     <line x1={curX} x2={curX} y1={top} y2={bottom} stroke={svgColors.muted} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
@@ -412,9 +418,12 @@ export default function GroundTrackLab() {
                       strokeWidth="2.1"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      points={samples.map(sample => `${x(sample.elapsed / 60).toFixed(1)},${y(sample.elevation / RAD).toFixed(1)}`).join(' ')}
+                      points={(zoom ? zoom.trace : samples).map(sample => `${x(time(sample.elapsed)).toFixed(1)},${y(sample.elevation / RAD).toFixed(1)}`).join(' ')}
                     />
 
+                    {zoom && first.map(t => t > 0 && t < duration && (
+                      <circle key={t} cx={x(t)} cy={maskY} r="5" fill="var(--lab-signal)" stroke="var(--lab-plot)" strokeWidth="1.8" />
+                    ))}
                     {/* Current time marker */}
                     <circle
                       cx={curX}

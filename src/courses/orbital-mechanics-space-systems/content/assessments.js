@@ -63,9 +63,9 @@ const assessment = (id, title, questions) => ({
 });
 
 export const gravityAssessment = assessment('gravity-assessment', 'Apply the central-force model', [
-  question('energy', 'energy-and-momentum', 'At 7000 km radius with a transverse speed of 8.0 km/s, what is the specific energy (Earth GM ≈ 3.986 × 10¹⁴ m³/s²)?',
+  question('energy', 'energy-and-momentum', 'At 7000 km radius the craft moves exactly sideways at 8.0 km/s with no radial speed. What is the specific energy (Earth GM ≈ 3.986 × 10¹⁴ m³/s²)?',
     ['−56.94 MJ/kg', '−24.94 MJ/kg', '+32.00 MJ/kg'], 1, 'Kinetic energy per mass is 32 MJ/kg. Add the potential of −56.94 MJ/kg. The resulting orbit is bound.'),
-  question('apsis', 'conic-trajectories', 'At a transverse speed of 8.0 km/s at 7000 km radius, where on the resulting ellipse is the spacecraft?',
+  question('apsis', 'conic-trajectories', 'At 7000 km radius the craft moves exactly sideways at 8.0 km/s with no radial speed. Where on the resulting ellipse is the spacecraft?',
     ['At apoapsis', 'At quadrature', 'At periapsis'], 2, 'The radial speed is zero and transverse speed exceeds the 7.546 km/s circular value. At this apsis the radial distance will start increasing.'),
   question('units', 'gravity-and-state', 'To propagate that state using Earth GM in m³/s², which input packet is ready?',
     ['Inertial position in m and velocity in m/s with a named epoch and frame', 'An altitude of 7000 km and speed of 8 km/s', 'A position in kilometres, labelled Earth-centred'], 0, 'The differential equations use both vectors in matching units and a stated frame.'),
@@ -112,7 +112,7 @@ export const operationsAssessment = assessment('spacecraft-operations-assessment
     ['SGP4 to TEME, then a timed frame conversion for station geometry', 'TLE angles straight to ITRF', 'Kepler propagation of the raw fields into GCRF'], 0, 'The TLE and SGP4 are paired. TEME needs a timed conversion before computing terrestrial access.'),
   question('contact', 'spacecraft-subsystems', 'A usable contact is 5 min at a constant 8 Mbit/s net. How much data can be offloaded?',
     ['40 Mbit', '4800 Mbit', '2400 Mbit'], 2, 'Five minutes is 300 seconds. Multiply by 8 Mbit/s to get 2400 Mbit.'),
-  question('density', 'space-environment', 'The 5 min, 8 Mbit/s contact just covered 2400 Mbit of backlog. After a solar storm, updated tracking supports only 4 min of usable time. What should the team plan for?',
+  question('density', 'space-environment', 'At the start of the planned 5 min, 8 Mbit/s contact, 2400 Mbit is still waiting to be sent. After a solar storm, updated tracking supports only 4 min of usable time. What should the team plan for?',
     ['No backlog, because the downlink bitrate has not changed', '480 Mbit of backlog and a revised schedule with an access uncertainty margin', '1920 Mbit of backlog and the original schedule'], 1, 'Four minutes carries 1920 Mbit at the same net rate, leaving 480 Mbit. Updated tracking and access uncertainty should inform the revised schedule.'),
 ]);
 

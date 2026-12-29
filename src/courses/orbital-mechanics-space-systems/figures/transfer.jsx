@@ -23,7 +23,7 @@ export function TransferPath({ model, firstOnly = false, extent = model.outer })
     </> : outer > inner && <>
       <Arrow x1={x1} y1={169} x2={x1} y2={116} color={c.accent} width={3} />
       <Arrow x1={x2} y1={169} x2={x2} y2={222} color={c.accent} width={3} />
-      <Label x={x1+18} y={166}>1</Label>
+      <Label x={x1-20} y={174}>1</Label>
       <Label x={x2-18} y={166}>2</Label>
     </>}
     <Dot at={[x1,169]} />

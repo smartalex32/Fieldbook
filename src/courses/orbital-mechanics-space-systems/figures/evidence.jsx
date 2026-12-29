@@ -98,9 +98,8 @@ function Legs() {
     <path d="M290 154V138H306" fill="none" stroke={c.muted} strokeWidth="1.5" />
     <Line from={[66,154]} to={[306,74]} color={c.accent} width={3} />
     <Label x={188} y={185}>From speed · {motion} m</Label>
-    <Label x={318} y={117} anchor="start">{initial} m</Label>
-    <Label x={154} y={89}>{combined.toFixed(2)} m</Label>
-    <Label x={298} y={48}>Initial spread</Label>
+    <Label x={327} y={117} transform="rotate(-90 327 117)">Initial · {initial} m</Label>
+    <Label x={173} y={84} transform="rotate(-18.435 173 84)">Combined · {combined.toFixed(2)} m</Label>
   </>;
 }
 
@@ -113,7 +112,7 @@ function Validation() {
     <Label x={36} y={99}>0 s</Label>
     <Label x={200} y={99}>600 s</Label>
     <Label x={353} y={99}>1200 s</Label>
-    <Line from={[365,76]} to={[365,212]} dash="4 4" />
+    <Line from={[365,111]} to={[365,212]} dash="4 4" />
     <Line from={[52,157]} to={[365,157]} color={c.muted} />
     <Line from={[52,205]} to={[365,205]} color={c.muted} />
     <Dot at={[365,157]} color={c.accent} />

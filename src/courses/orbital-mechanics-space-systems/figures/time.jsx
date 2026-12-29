@@ -30,7 +30,7 @@ function Rotations() {
       const color = [c.muted, c.secondary, c.violet, c.primary][i];
       return <g key={i}>
         <Arrow {...{ x1, y1, x2, y2, color }} width={3} />
-        <Label x={x2 + [2, 13, 0, -8][i]} y={y2 + [21, 17, -12, -12][i]} fill={color}>{['Start', '1 · 60°', '2 · 30°', '3 · 90°'][i]}</Label>
+        <Label x={x2 + [2, 39, 0, -8][i]} y={y2 + [21, 8, -12, -12][i]} fill={color}>{['Start', '1 · 60°', '2 · 30°', '3 · 90°'][i]}</Label>
       </g>;
     })}
     <Dot at={[x1, y1]} color={c.ink} />

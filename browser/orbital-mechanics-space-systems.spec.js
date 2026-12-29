@@ -168,3 +168,23 @@ for (const width of [320, 1280]) {
     });
   });
 }
+
+test('the enlarged first pass keeps its scale and a missed station falls back to the full span', { tag: '@course:' + course }, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + 'ground-tracks-and-visibility');
+  const lab = page.locator('.experiment');
+  const elevation = lab.getByRole('img', { name: /Station elevation/ });
+  const set = (name, v) => lab.getByRole('slider', { name }).fill(String(v));
+  await expect(elevation).toContainText('Elapsed time (s)');
+  await expect(metric(lab, 'First window')).toHaveText('0.00 s to 264.83 s');
+  const ticks = await elevation.locator('text').allTextContents();
+  await set('Elevation mask', 30);
+  await expect(metric(lab, 'First window')).toHaveText('0.00 s to 128.32 s');
+  expect(await elevation.locator('text').allTextContents()).toEqual(ticks);
+  await lab.getByRole('radio', { name: 'Two orbits' }).click();
+  await expect(elevation).toContainText('Elapsed time (min)');
+  await lab.getByRole('radio', { name: 'First pass' }).click();
+  await set('Station latitude', 85);
+  await expect(lab.getByRole('radio', { name: 'First pass' })).toHaveCount(0);
+  await expect(lab).toContainText('No pass detected in two orbits.');
+});

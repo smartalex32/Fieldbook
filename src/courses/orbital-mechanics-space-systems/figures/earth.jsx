@@ -88,7 +88,7 @@ function Rulers() {
         <Line from={[81,y]} to={[359,y]} />
         {[-2,-1,0,1,2].map(j=><Line key={j} from={[201+59*j,y-6]} to={[201+59*j,y+6]} />)}
         <Dot at={[201,y]} color={c.accent} />
-        <Label x={201} y={y+28}>{k ? '32.184 s' : '0 s'}</Label>
+        <Label x={187} y={y+28} anchor="end">{k ? '32.184 s' : '0 s'}</Label>
       </g>;
     })}
     <Span x1={260} x2={319} y={106} />
