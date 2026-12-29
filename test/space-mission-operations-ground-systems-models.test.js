@@ -4,7 +4,7 @@ import {
   activityLoad, bufferedMbit, deliveryBatch, deliveryHistory, guardCheck, modeCheck, recoveryHold, riverSurvey, temperature,
 } from '../src/courses/space-mission-operations-ground-systems/labs/cases.js';
 import {
-  anomalyScenarios, batteryTemperatureDay, carrierToNoiseDensity, clockCorrelation, contactPlan, dailyAverageTemperatures,
+  anomalyScenarios, hypotheses, batteryTemperatureDay, carrierToNoiseDensity, clockCorrelation, contactPlan, dailyAverageTemperatures,
   dailyVolume, decodePrimaryHeader, diagnose, eclipseMinutes, energyTimeline, findPasses, fitTrend, footprint,
   freeSpaceLoss, groundTrack, limitEvents, limitReport, look, mulberry32, orbitalPeriod, passLinkProfile, recorderTimeline,
   requestsConflict, scheduleRequests, scheduleStations, sequenceGaps, slantRange, stations, supportedRate, trackShift,
@@ -248,6 +248,10 @@ test('orbit, link, schedule and trend models reject invalid domains', () => {
 test('anomaly diagnosis removes inconsistent hypotheses and proposes the most discriminating test', () => {
   assert.deepEqual(diagnose({}), { consistent: ['transmitter', 'station', 'pointing', 'plan', 'battery'], nextTest: 'transmitter', split: 2 });
   assert.deepEqual(diagnose({ transmitter: true }).consistent, ['station', 'pointing', 'plan']);
+  for (const { id, expects } of hypotheses) assert.deepEqual(diagnose(expects).consistent, [id]);
+  assert.deepEqual(diagnose({ command: false }).consistent, ['plan']);
+  assert.deepEqual(diagnose({ transmitter: true, attitude: false }).consistent, ['pointing']);
+  assert.deepEqual(diagnose({ transmitter: true, attitude: false, sband: false }).consistent, []);
   assert.deepEqual(diagnose(anomalyScenarios.pointing).consistent, ['pointing']);
   assert.deepEqual(diagnose(anomalyScenarios.battery).consistent, ['battery']);
   assert.deepEqual(diagnose({ sband: false }).consistent, [], 'evidence no hypothesis predicts leaves none standing');
@@ -292,8 +296,8 @@ test('approval cannot replace missing temperatures or stale evidence', () => {
   for (const charge of [70, 78, 79, 80, 90]) for (const passes of [0, 1, 2]) for (const approval of [true, false]) {
     assert.equal(recoveryHold(charge, passes, approval) === null, charge >= 80 && passes === 2 && approval);
   }
-  assert.match(recoveryHold(78, 1, false), /2 more/);
-  assert.match(recoveryHold(80, 1, false), /two consecutive/);
+  assert.deepEqual(recoveryHold(78, 1, false), ['2 more percentage points of charge', 'one more good pass', 'approval']);
+  assert.deepEqual(recoveryHold(80, 0, false), ['two consecutive good passes', 'approval']);
   for (const age of [0, 2, 3, 7, 10, null]) for (const plan of [true, false]) for (const station of [true, false]) {
     assert.equal(guardCheck(plan, station, age).eligible, plan && station && [0, 2].includes(age));
   }

@@ -207,3 +207,25 @@ export function River({ x = 20, y = 20, w = 360, h = 66 }) {
     </g>
   );
 }
+
+export function EventLanes({ lanes }) {
+  return lanes.map(([title, ...events], i) => (
+    <g key={title} transform={`translate(${i * 197} 0)`}>
+      <Label x={100} y={25}>
+        {title}
+      </Label>
+      <Line d="M18 53V218l-6 -9m6 9l6 -9" color={i ? c.secondary : c.primary} />
+      {events.map(
+        (s, k) =>
+          s && (
+            <g key={s}>
+              <Dot x={18} y={56 + k * 37} color={i ? c.secondary : c.primary} r={5} />
+              <Label x={31} y={61 + k * 37} anchor="start">
+                {s}
+              </Label>
+            </g>
+          ),
+      )}
+    </g>
+  ));
+}

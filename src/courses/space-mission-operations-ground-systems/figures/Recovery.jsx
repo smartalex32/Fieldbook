@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bar, Bars, Dot, Label, Line, Ruler, Events, Craft, Dish, c } from './parts.jsx';
+import { Bar, Bars, Dot, Label, Line, Ruler, EventLanes, Events, Craft, Dish, c } from './parts.jsx';
 import { hypotheses, evidenceItems, diagnose } from '../labs/models.js';
 function Split() {
   return (
@@ -21,20 +21,12 @@ function Split() {
 }
 function Alarm() {
   return (
-    <>
-      <Label x={200} y={25}>
-        Report time · 02:15
-      </Label>
-      <Line d="M200 42V143" dash="4 5" />
-      {['Battery alarm', 'Safe mode'].map((s, i) => (
-        <g key={s}>
-          <Label x={166} y={73 + i * 50} anchor="end">
-            {s}
-          </Label>
-          <Dot x={200} y={68 + i * 50} color={i ? c.secondary : c.accent} r={7} />
-        </g>
-      ))}
-    </>
+    <EventLanes
+      lanes={[
+        ['On board', 'Battery alarm', 'Safe mode', 'Science off', 'Charging favoured'],
+        ['Ground', 'No contact', null, 'Next pass', 'Compare reports', 'Cause still open'],
+      ]}
+    />
   );
 }
 function SunCharge() {
@@ -86,49 +78,76 @@ function Pass() {
     </>
   );
 }
-const names = ['Transmitter', 'Station', 'Pointing', 'Plan', 'Battery'];
+const causes = {
+  transmitter: 'Radio',
+  station: 'Station',
+  pointing: 'Pointing',
+  plan: 'Plan',
+  battery: 'Battery',
+};
+const rows = {
+  sband: 'S-band normal',
+  wren: 'Wren affected',
+  array: 'Solar current low',
+  command: 'Full downlink ran',
+  attitude: 'Pointing within limits',
+  transmitter: 'Transmitter power normal',
+  battery: 'Battery current as expected',
+};
+export const predictionHeight = 454;
+export function survivingCauses(ids) {
+  return ids.map(id => causes[id]).join(', ') || 'none';
+}
 export function PredictionGrid({ width = 400, observations = {} }) {
   const { consistent, nextTest } = diagnose(observations);
-  const x = i => 105 + (i * (width - 125)) / 6;
-  const size = width < 345 ? 12 : 15;
+  const x = i => ((i + 0.5) * width) / hypotheses.length;
+  const fontSize = width < 350 ? 12 : 15;
+  const style = fill => ({ fill, fontSize, fontWeight: 600, fontFamily: 'var(--font-sans)' });
   return (
     <>
-      <Label x={10} y={27} anchor="start" size={size}>
-        Claim
-      </Label>
-      <Label x={10} y={64} anchor="start" size={size}>
-        Observed
-      </Label>
-      {evidenceItems.map(({ id }, i) => (
-        <g key={id}>
-          <Label x={x(i)} y={27} size={size}>
-            {i + 1}
-          </Label>
-          {observations[id] === undefined ? (
-            <Dot x={x(i)} y={59} open r={5} />
-          ) : (
-            <Label x={x(i)} y={64} size={size}>
-              {observations[id] ? 'Y' : 'N'}
-            </Label>
-          )}
-          {id === nextTest && <Bar x={x(i) - 10} y={80} w={20} h={184} dash="5 4" opacity={0.05} />}
-        </g>
+      {hypotheses.map(({ id }, i) => (
+        <text
+          key={id}
+          textAnchor="middle"
+          x={x(i)}
+          y={22}
+          style={style(consistent.includes(id) ? c.ink : c.muted)}
+        >
+          {causes[id]}
+        </text>
       ))}
-      {hypotheses.map(({ id, expects }, row) => {
-        const y = 103 + row * 35;
-        const fit = consistent.includes(id);
+      {evidenceItems.map(({ id }, i) => {
+        const value = observations[id];
         return (
-          <g key={id}>
-            <Label x={10} y={y + 5} anchor="start" size={size} color={fit ? c.ink : c.muted}>
-              {names[row]}
-            </Label>
-            {evidenceItems.map(({ id: key }, i) =>
-              observations[key] !== undefined && observations[key] !== expects[key] ? (
-                <Line key={key} d={`M${x(i) - 5} ${y - 5}l10 10m0 -10l-10 10`} color={c.accent} />
+          <g key={id} transform={`translate(0 ${34 + 59 * i})`}>
+            {id === nextTest ? (
+              <Bar x={3} y={0} w={width - 6} h={55} opacity={0.07} dash="5 4" />
+            ) : (
+              <Line d={`M4 0H${width - 4}`} color={c.grid} width={1} />
+            )}
+            <text x={12} y={19} style={style(c.ink)}>
+              {rows[id]}
+            </text>
+            {value === undefined ? (
+              <Dot x={width - 20} y={14} open r={5} />
+            ) : (
+              <text x={width - 20} y={19} textAnchor="middle" style={style(c.ink)}>
+                {value ? 'Yes' : 'No'}
+              </text>
+            )}
+            {hypotheses.map(({ id: cause, expects }, j) =>
+              value !== undefined && value !== expects[id] ? (
+                <Line key={cause} d={`M${x(j) - 5} 34l10 10m0 -10l-10 10`} color={c.accent} />
               ) : (
-                <Label key={key} x={x(i)} y={y + 5} size={size} color={fit ? c.primary : c.muted}>
-                  {expects[key] ? 'Y' : 'N'}
-                </Label>
+                <text
+                  key={cause}
+                  x={x(j)}
+                  y={44}
+                  textAnchor="middle"
+                  style={style(consistent.includes(cause) ? c.primary : c.muted)}
+                >
+                  {expects[id] ? 'Y' : 'N'}
+                </text>
               ),
             )}
           </g>
@@ -176,10 +195,10 @@ export default {
     ),
   ],
   'explanation-split': [205, Split],
-  'safe-trigger': [165, Alarm],
+  'safe-trigger': [235, Alarm],
   'charge-rise': [230, SunCharge],
   'pass-evidence': [200, Pass],
-  'prediction-grid': [280, PredictionGrid],
+  'prediction-grid': [predictionHeight, PredictionGrid],
   'charge-gate': [155, Charge],
   'two-passes': [130, Checks],
 };

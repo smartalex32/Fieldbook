@@ -201,3 +201,12 @@
   font-size: .875rem;
   line-height: 1.45;
 }
+
+.ops-prediction-key {
+  display: grid;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.ops-prediction-key p {
+  margin: 0;
+}

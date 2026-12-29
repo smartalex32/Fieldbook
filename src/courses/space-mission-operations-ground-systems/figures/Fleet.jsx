@@ -1,19 +1,19 @@
 import React from 'react';
-import { Bar, Bars, Line, Label, Dot, Events, Craft, River, Dish, Span, Arrow, c } from './parts.jsx';
+import { Bar, Bars, Line, Label, Dot, EventLanes, Craft, River, EarthGlyph, Span, Arrow, c } from './parts.jsx';
 import { riverSurvey } from '../labs/cases.js';
 function Identity() {
-  return ['A', 'B'].map((s, i) => (
+  return ['Larkspur', 'Larkspur-B'].map((s, i) => (
     <g key={s} transform={'translate(0 ' + 85 * i + ')'}>
       <Line d="M23 68Q90 2 170 49" color={c.axis} dash="6 4" />
       <Craft x={98} y={30} />
       <Label x={283} y={49}>
-        Larkspur {s} · report 42
+        {s} · report 42
       </Label>
     </g>
   ));
 }
 function Cloud() {
-  return ['A · clear', 'B · cloud'].map((s, i) => (
+  return ['Larkspur · clear', 'Larkspur-B · cloud'].map((s, i) => (
     <g key={s} transform={'translate(0 ' + 113 * i + ')'}>
       <Label x={21} y={22} anchor="start">
         {s}
@@ -30,29 +30,28 @@ function Cloud() {
     </g>
   ));
 }
-function Bookings() {
+function Approval() {
   return (
     <>
-      {['Wren', 'Larkspur'].map((s, i) => (
-        <g key={s}>
-          <Label x={88} y={27 + i * 114}>
-            {s} · 10:00
+      <Bar x={92} y={10} w={216} h={61} />
+      <Label x={200} y={33}>
+        Approval
+      </Label>
+      <Label x={200} y={57}>
+        Larkspur · config 8
+      </Label>
+      {['Larkspur', 'Wren'].map((name, i) => (
+        <g key={name}>
+          <Arrow x1={200} y1={72} x2={100 + i * 200} y2={105} head={10} />
+          <Craft x={100 + i * 200} y={134} />
+          <Label x={100 + i * 200} y={177}>
+            {name}
           </Label>
-          <Craft x={88} y={62 + i * 114} />
-          <Arrow
-            x1={135}
-            y1={62 + i * 114}
-            x2={247}
-            y2={105 + i * 24}
-            color={i ? c.primary : c.secondary}
-            head={10}
-          />
+          <Label x={100 + i * 200} y={201} color={i ? c.accent : c.secondary}>
+            {i ? 'Refused' : 'Accepted'}
+          </Label>
         </g>
       ))}
-      <Dish x={306} y={115} scale={1.3} />
-      <Label x={306} y={179}>
-        Highmoor
-      </Label>
     </>
   );
 }
@@ -120,30 +119,64 @@ function Reserve() {
       <Label x={21} y={23} anchor="start">
         {s}
       </Label>
-      {[20, 206].map(x => (
-        <Bar key={x} x={x} y={42} w={173} h={25} hatch={!i} color={i ? c.secondary : c.accent} />
+      {[20, 206].map((x, j) => (
+        <g key={x}>
+          <Bar x={x} y={34} w={173} h={36} hatch={!i} color={i ? c.secondary : c.accent} />
+          <Label x={x + 86} y={57}>
+            {i ? 'Spare' : 'Image ' + (j + 1)}
+          </Label>
+        </g>
       ))}
     </g>
   ));
 }
+function Disposal() {
+  return (
+    <>
+      <Label x={200} y={24}>
+        Protected up to 2,000 km
+      </Label>
+
+      <Label x={98} y={191}>
+        Direct re-entry
+      </Label>
+      <Label x={302} y={191}>
+        Decay orbit
+      </Label>
+      {[98, 302].map(x => (
+        <g key={x}>
+          <circle cx={x} cy={104} r={65} fill="none" stroke={c.axis} strokeWidth={2} strokeDasharray="5 4" />
+          <EarthGlyph cx={x} cy={104} r={34} labelSize={15} />
+        </g>
+      ))}
+      <Arrow x1={50} y1={90} x2={61} y2={106} head={9} color={c.accent} />
+      <Line d="M66 67Q50 72 50 90" color={c.accent} />
+      <Line d="M302 48a55 55 0 1 1 -1 110a50 50 0 1 1 1 -100a44 44 0 1 1 0 88" color={c.primary} />
+      <Arrow x1={302} y1={146} x2={285} y2={142} head={8} />
+      <Label x={302} y={214}>
+        25 years at most
+      </Label>
+    </>
+  );
+}
+function CloseOut() {
+  return (
+    <EventLanes
+      lanes={[
+        ['Craft · decay orbit', 'Last image', 'Disposal move', 'Check orbit', 'Make energy safe'],
+        ['Ground', 'Archive receipt', null, 'End bookings', 'Revoke access'],
+      ]}
+    />
+  );
+}
 export default {
   'fleet-identity': [170, Identity],
   'fleet-return': [236, Cloud],
-  'identity-lanes': [215, Bookings],
+  'identity-lanes': [215, Approval],
   'wren-slot': [210, Move],
   'river-strip': [336, Strip],
   'science-cut': [336, () => <Strip minutes={4} />],
   'reserve-end': [180, Reserve],
-  'archive-end': [
-    135,
-    () => (
-      <Events
-        items={[
-          ['Last image', 'Capture'],
-          ['Contact', 'Check 1', 'decision'],
-          ['Archive', 'Check 2', 'decision'],
-        ]}
-      />
-    ),
-  ],
+  'disposal-orbits': [226, Disposal],
+  'archive-end': [235, CloseOut],
 };

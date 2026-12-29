@@ -579,7 +579,7 @@ export const evidenceItems = Object.freeze([
   ['sband', 'S-band signal strength at Highmoor was normal'],
   ['wren', 'Wren’s pass at Highmoor was also degraded'],
   ['array', 'Solar array current was below prediction in sunlight'],
-  ['command', 'The downlink start command was verified as executed'],
+  ['command', 'The downlink ran for its full planned time'],
   ['attitude', 'Attitude error telemetry stayed within limits'],
   ['transmitter', 'X-band transmitter output power telemetry was nominal'],
   ['battery', 'Battery discharge current in eclipse matched prediction'],

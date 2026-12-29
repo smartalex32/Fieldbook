@@ -28,7 +28,9 @@ export function RecoveryLab({ initialCharge }) {
           />
         </>
       }
-      note={reason ?? 'All three conditions hold for a limited check.'}
+      note={
+        reason ? 'Still needed · ' + reason.join(', ') + '.' : 'All three conditions hold for a limited check.'
+      }
     >
       {width => (
         <>

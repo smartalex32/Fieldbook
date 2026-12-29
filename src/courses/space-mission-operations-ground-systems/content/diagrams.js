@@ -288,8 +288,8 @@ export const diagrams = {
     'Check the shared dish with a second spacecraft. If Wren also had a weak return, look for a problem both contacts had in common.',
   ],
   'safe-trigger': [
-    'Two reports in one minute',
-    'Both reports say 02:15. Use a more precise clock or a sequence record to tell which came first.',
+    'Protection before the next pass',
+    'Read down the two lanes together. After the alarm, Larkspur enters safe mode before anyone on the ground can check the cause.',
   ],
   'charge-rise': [
     'Is charge recovering?',
@@ -301,7 +301,7 @@ export const diagrams = {
   ],
   'prediction-grid': [
     'Which observation divides the candidates?',
-    'Read across each row for seven predictions. Rings mark missing evidence. In column 6 three rows predict normal transmitter power and two predict low power. That test can narrow the list either way.',
+    'The rings are empty before you enter any pass 7 evidence. In the dashed row, three causes predict normal transmitter power and two predict low power. Either result narrows the list.',
   ],
   'charge-gate': [
     'How far short of the target?',
@@ -345,15 +345,15 @@ export const diagrams = {
   ],
   'fleet-identity': [
     'Two reports numbered 42',
-    'Each spacecraft can send report 42. Keep A and B in the record so one report cannot overwrite the other.',
+    'Each spacecraft can send report 42. Keep Larkspur and Larkspur-B in the record so one report cannot overwrite the other.',
   ],
   'fleet-return': [
     'Which view can we use?',
-    'Both views cover the valley. Cloud blocks the target in B. Only A supplies a clear view of the river.',
+    'Both views cover the valley. Cloud blocks the target in Larkspur-B’s image. Only Larkspur supplies a clear view of the river.',
   ],
   'identity-lanes': [
-    'Two requests for one dish',
-    'At 10:00 both teams want Highmoor. Only one can use this antenna at that time.',
+    'One approval for one spacecraft',
+    'Larkspur accepts the approval for configuration 8. Wren refuses it because the spacecraft name differs.',
   ],
   'wren-slot': [
     'A required report comes first',
@@ -369,10 +369,14 @@ export const diagrams = {
   ],
   'reserve-end': [
     'What remains after two more images?',
-    'Two spare cycles minus two imaging cycles leaves no recovery time. Keeping both in reserve protects the closing plan.',
+    'Hatching marks cycles already used. Two spare cycles minus two imaging cycles leaves no recovery time. Keeping both in reserve protects the closing plan.',
+  ],
+  'disposal-orbits': [
+    'Two routes through the protected region',
+    'Direct re-entry takes one descent. In a decay orbit, drag lowers the craft over many turns. The 25 years start at the end of the disposal phase. Dashed circles mark the upper boundary. Distances are schematic.',
   ],
   'archive-end': [
     'Checks after the last image',
-    'Check the last contact record and the later archive receipt. Neither confirms that the spacecraft reached its required final state.',
+    'Read down each lane for this decay orbit. The archive receipt confirms delivery. Only a separate tracking check can confirm the orbit.',
   ],
 };

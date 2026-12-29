@@ -114,6 +114,7 @@ test('all planned drawings and the review additions follow the concepts named in
     const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([\w-]+)` after “(.+?)”\. /gm)]
       .map(([, id, after]) => [after, id]);
     if (lesson.id === 'link-during-a-pass') expected.splice(1, 0, ['Keep the decibel ledger', 'link-ledger']);
+    if (lesson.id === 'end-of-life-operations') expected.splice(1, 0, ['Work from the approved disposal plan', 'disposal-orbits']);
     const positions = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
     assert.deepEqual(positions, expected, lesson.id);
     for (const [after, id] of positions) {
@@ -121,5 +122,5 @@ test('all planned drawings and the review additions follow the concepts named in
       ids.add(id);
     }
   }
-  assert.equal(ids.size, 94);
+  assert.equal(ids.size, 95);
 });

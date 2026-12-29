@@ -212,10 +212,13 @@ test('Conflicting evidence can rule out every candidate', { tag: '@course:' + co
   const status = lab.locator('.lab-stage-badge').last();
   await lab.getByRole('button', { name: 'Reveal next case observation' }).click();
   await expect(status).toHaveText('3 causes consistent');
+  await expect(lab).toContainText('Still fits · Station, Pointing, Plan');
   await lab.getByRole('combobox', { name: /Attitude error telemetry/ }).selectOption('no');
   await expect(status).toHaveText('1 cause consistent');
+  await expect(lab).toContainText('Still fits · Pointing');
   await lab.getByRole('combobox', { name: /S-band signal strength/ }).selectOption('no');
   await expect(status).toHaveText('No cause survives');
+  await expect(lab).toContainText('Still fits · none');
 });
 
 test('An incomplete header clears the previous decoding until reset', { tag: '@course:' + course.id }, async ({ page }) => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PredictionGrid } from '../figures/Recovery.jsx';
+import { PredictionGrid, predictionHeight, survivingCauses } from '../figures/Recovery.jsx';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import {
@@ -540,10 +540,13 @@ export function DiagnosisLab({ initialScenario }) {
       tone={count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'}
       captionLeft={next ? `Suggested next: ${next.label}` : 'No remaining observation splits the candidates'}
       captionRight={next ? `Split · ${count - result.split} and ${result.split}` : decision}>
-      <SectionPlot height={280} label={'Remaining explanations · ' + (result.consistent.join(', ') || 'none')}>
+      <SectionPlot height={predictionHeight} label={'Remaining explanations · ' + survivingCauses(result.consistent)}>
         {width => <PredictionGrid width={width} observations={observations} />}
       </SectionPlot>
-      <p className="lab-caption">Rings mean unknown. Y means yes and N means no. A cross marks a contradiction. The dashed column shows the suggested test.</p>
+      <div className="ops-prediction-key">
+        <p role="status">Still fits · {survivingCauses(result.consistent)}</p>
+        <p className="lab-caption">Each ring marks an unknown observation. Y predicts yes and N predicts no. A cross marks a contradiction. The dashed row suggests the next test.</p>
+      </div>
     </PlotStage>
     <Controls>
       <Select name="Evidence case" options={scenarioOptions} value={scenario} onChange={value => { setScenario(value); setObservations({}); }} />
@@ -570,7 +573,7 @@ export function DiagnosisLab({ initialScenario }) {
     ]} />
     <Scope>The exercise assumes one fault at a time. Compare each claim with the five predictions before choosing a further test.</Scope>
     <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
-    <Ledger label="Inspect evidence and model signatures" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
+    <Ledger label="Inspect evidence and predictions" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
       rows={evidenceItems.map(item => [item.label, evidenceLabel(observations[item.id]), ...hypotheses.map(hypothesis => evidenceLabel(hypothesis.expects[item.id]))])} />
   </OpsLab>;
 }

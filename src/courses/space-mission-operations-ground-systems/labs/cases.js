@@ -34,10 +34,11 @@ export function modeCheck(safe, elapsed) {
 }
 
 export function recoveryHold(charge, passes, approved) {
-  if (charge < 80) return 'Need ' + (80 - charge) + ' more percentage points of charge.';
-  if (passes < 2) return 'Need two consecutive passes with valid temperatures in range.';
-  if (!approved) return 'Await approval of this step.';
-  return null;
+  const missing = [];
+  if (charge < 80) missing.push(`${80 - charge} more percentage point${charge === 79 ? '' : 's'} of charge`);
+  if (passes < 2) missing.push(passes ? 'one more good pass' : 'two consecutive good passes');
+  if (!approved) missing.push('approval');
+  return missing.length ? missing : null;
 }
 
 export function guardCheck(plan, station, age) {
