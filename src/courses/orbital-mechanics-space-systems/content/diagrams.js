@@ -47,4 +47,12 @@ export const diagrams = {
   'orbit-scale': ['How much farther out is the high orbit?', 'Both circles use one scale. The outer radius is 6.02 times the inner one. The higher craft can see farther round Earth, but its signal travels farther too.'],
   'fixed-longitude': ['Same period, different ground tracks', 'The dot stays above one point on the equator. A tilt of 20° produces the blue loop in the same time. Longitude is enlarged relative to latitude.'],
   'sun-node': ['Keep the same angle to noon', 'Looking down from the north, the mean noon direction turns about 9.86° in ten days. An equal eastward turn of the node keeps the same separation from noon.'],
+  'store-image': ['Where one photograph waits', 'The camera records an image. The recorder holds it until the dish can send it to a station. The dashed outline shows the cutaway spacecraft body.'],
+  'sun-contact': ['Six minutes of contact in shadow', 'In this example Earth blocks sunlight from minute 64 to 96. The station can still receive pictures from minute 80 to 86 if the battery can power the transmitter.'],
+  'tle-digits': ['Where the missing decimal goes', 'Read each digit by its place. The first nonzero digit is in the thousandths column. The seven digits 0012500 represent an eccentricity of 0.00125.'],
+  'model-time': ['A mean cycle is a guide to timing', 'Fifteen mean cycles fit in 24 hours. The enlarged first interval is 5760 seconds long. The example contact needs a station and a predicted path to locate it within the interval.'],
+  'spacecraft-subsystems': ['How quickly can the dish empty the recorder?', 'With no new pictures arriving, a steady 4 Mbit/s link removes 30 MB each minute. The recorder starts with 180 MB and empties in six minutes.'],
+  'dark-load': ['Only part of the battery powers the load', 'Leave 20% in the battery. Delivery loses a tenth of the other 80%, or 8% of installed capacity. That leaves 72% to deliver the required 24 Wh.'],
+  'cycle-ruler': ['Count the dark intervals', 'On this schedule each 96-minute lap includes 32 minutes in shadow. There are 15 shaded intervals in 24 hours. A real orbit can have seasons without eclipses.'],
+  'cycle-margin': ['From expected use to a test count', 'At 15 cycles per day, 180 days give 2700 cycles. The chosen 20% allowance adds 540 cycles to the test.'],
 };

@@ -61,8 +61,8 @@ function FixedPoint() {
     <Grid plot={plot} vertical="Latitude (°)" horizontal="East longitude (°)" />
     <Curve plot={plot} values={points} />
     <Dot at={plot.point([0,0])} color={c.accent} r={6} />
-    <Label x={plot.x(0)+14} y={plot.y(0)+5} anchor="start">No tilt</Label>
-    <Label x={75} y={plot.y(14)} anchor="start">20° tilt</Label>
+    <Label x={plot.x(0)+59} y={plot.y(0)+5} anchor="start">No tilt</Label>
+    <Label x={plot.x(0)} y={plot.y(12)}>20° tilt</Label>
   </>;
 }
 

@@ -7,7 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
-import { transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
+import { reserve, transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
 import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
@@ -375,4 +375,13 @@ test('tangent transfers start and finish at the two circular radii', () => {
     assert.equal(coast === 0, outer === 7000);
   }
   assert.equal(Math.round(transfer(9000).coast), 3561);
+});
+
+test('battery input, retained energy and delivery losses balance at both limits', () => {
+  for (const minutes of [0, 16, 32, 48]) {
+    const { delivered, nominal } = reserve(minutes);
+    assert.equal(delivered, 0.75 * minutes);
+    near(nominal * 0.72, delivered, 1e-12);
+  }
+  assert.equal(reserve(32).nominal.toFixed(2), '33.33');
 });

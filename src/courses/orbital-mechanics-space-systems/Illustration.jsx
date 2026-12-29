@@ -14,63 +14,9 @@ import dynamics from './figures/dynamics.jsx';
 
 import design from './figures/design.jsx';
 
-const drawings = { ...gravity, ...shape, ...time, ...earth, ...dynamics, ...design };
+import operations from './figures/operations.jsx';
 
-function Spacecraft() {
-  return (
-    <StaticFigure fitPhone
-      title="Observation, storage and delivery"
-      caption="The payload generates data. Onboard avionics buffer it until the link can carry it to a ground station. Shared bus services keep each step within limits."
-      viewBox="0 0 450 218"
-    >
-      {/* Space segment enclosure */}
-      <rect x="14" y="14" width="310" height="190" rx="10" fill="none" stroke={svgColors.axis} strokeWidth="1.2" strokeDasharray="4 4" />
-      <HaloLabel x={24} y={28} anchor="start" size={14.2} mono weight={600} fill={svgColors.muted}>
-        SPACE SEGMENT
-      </HaloLabel>
-      <HaloLabel x={392} y={28} anchor="middle" size={14.2} mono weight={600} fill={svgColors.muted}>
-        GROUND
-      </HaloLabel>
-
-      {/* Primary data-flow blocks */}
-      <g fill={svgColors.surfaceMuted} stroke={svgColors.line} strokeWidth="1.6">
-        <rect x="24" y="50" width="80" height="46" rx="6" />
-        <rect x="128" y="50" width="82" height="46" rx="6" />
-        <rect x="234" y="50" width="80" height="46" rx="6" />
-        <rect x="352" y="50" width="82" height="46" rx="6" stroke={svgColors.secondary} />
-      </g>
-
-      {/* Shared bus services bar (spacecraft only) */}
-      <rect x="24" y="140" width="290" height="50" rx="6" fill={svgColors.surfaceMuted} stroke={svgColors.secondary} strokeWidth="1.6" />
-
-      {/* Data flow arrows & rate labels */}
-      <Arrow x1={105} y1={73} x2={126} y2={73} color={svgColors.primary} width={2.2} head={6.5} />
-      <HaloLabel x={116} y={46} size={14.2} mono fill={svgColors.primary}>Capture</HaloLabel>
-
-      <Arrow x1={211} y1={73} x2={232} y2={73} color={svgColors.primary} width={2.2} head={6.5} />
-      <HaloLabel x={222} y={46} size={14.2} mono fill={svgColors.primary}>Buffer</HaloLabel>
-
-      <Arrow x1={316} y1={73} x2={350} y2={73} color={svgColors.warning} width={2.2} head={7} dashed="4 3" />
-      <HaloLabel x={333} y={46} size={14.2} mono fill={svgColors.warning}>RF link</HaloLabel>
-
-      {/* Bus service supply arrows */}
-      <Arrow x1={64} y1={139} x2={64} y2={98} color={svgColors.secondary} width={2} head={6.5} />
-      <Arrow x1={169} y1={139} x2={169} y2={98} color={svgColors.secondary} width={2} head={6.5} />
-      <Arrow x1={274} y1={139} x2={274} y2={98} color={svgColors.secondary} width={2} head={6.5} />
-      <HaloLabel x={221.5} y={122} size={14.2} mono fill={svgColors.secondary}>Bus support</HaloLabel>
-
-      {/* Block labels */}
-      <HaloLabel x={64} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Payload</HaloLabel>
-      <HaloLabel x={169} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Avionics</HaloLabel>
-      <HaloLabel x={274} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Radio</HaloLabel>
-      <HaloLabel x={393} y={78} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Station</HaloLabel>
-      <HaloLabel x={169} y={161} size={14.2} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Shared bus services</HaloLabel>
-      <HaloLabel x={169} y={179} size={14.2} mono weight={500} fill={svgColors.muted} halo={svgColors.surfaceMuted}>
-        Power · Pointing · Thermal
-      </HaloLabel>
-    </StaticFigure>
-  );
-}
+const drawings = { ...gravity, ...shape, ...time, ...earth, ...dynamics, ...design, ...operations };
 
 function Determination() {
   // Station at (60, 176), equal-range locus radius = 205, sightline at -25 deg.
@@ -126,7 +72,6 @@ function Determination() {
 }
 
 const figures = {
-  'spacecraft-subsystems': Spacecraft,
   'orbit-determination': Determination,
 };
 
