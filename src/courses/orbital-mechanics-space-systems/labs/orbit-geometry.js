@@ -1,4 +1,4 @@
-import { conicState, keplerState, maximumDrawnAnomaly, MU, norm, period, RAD, wrapSigned } from './orbit-model.js';
+import { conicState, keplerState, maximumDrawnAnomaly, MU, norm, period, perifocalToInertial, RAD, wrapSigned } from './orbit-model.js';
 
 // Keep kilometres and degrees at the controls. All vectors below use metres and seconds.
 export function orbitElements(radiusKm, eccentricity, tilt = 0, node = 0, argument = 0) {
@@ -56,4 +56,15 @@ export function orbitReading(elements, phase) {
   const state = conicState(elements, phase * RAD);
   const radius = norm(state.position);
   return { ...state, radius, speed: norm(state.velocity), escape: Math.sqrt(2 * MU / radius) };
+}
+
+// A hyperbola approaches two lines through its centre, displaced from the focus.
+export function hyperbolaGuides(elements, extent) {
+  const { periapsis, eccentricity: e } = elements;
+  const centre = periapsis * e / (e - 1);
+  const slope = Math.sqrt(e * e - 1);
+  return [-1, 1].map(sign => [-1, 1].map(end => {
+    const x = end * (centre + 4 * extent);
+    return perifocalToInertial([x, sign * slope * (x - centre), 0], elements);
+  }));
 }

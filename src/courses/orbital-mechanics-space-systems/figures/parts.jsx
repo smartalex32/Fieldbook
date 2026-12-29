@@ -61,3 +61,26 @@ export function Turn({ centre, r, start, end, color = c.accent, dash }) {
 export function Span({ x1, x2, y, color = c.muted }) {
   return <path d={`M` + x1 + ' ' + y + 'H' + x2 + 'm0 -6v12M' + x1 + ' ' + (y - 6) + 'v12'} stroke={color} fill="none" strokeWidth="1.8" />;
 }
+
+/** The same right-handed axes as the orbit. A direction viewed end-on has no arrow. */
+export function Triad({ x, y, azimuth, elevation, surface = c.plot }) {
+  const project = view(x, y, 25, azimuth, elevation);
+  const labels = [];
+  return <>
+    {[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((axis, index) => {
+      const [tx, ty] = project(axis);
+      if (Math.hypot(tx - x, ty - y) < 6) return null;
+      const angle = Math.atan2(y - ty, tx - x) / RAD;
+      // Keep letters apart when looking nearly along a coordinate plane.
+      const at = [0, 32, -32, 64, -64].map(offset => polar([x, y], 37, angle + offset))
+        .find(([u, v]) => labels.every(([a, b]) => Math.hypot(u - a, v - b) > 19));
+      if (!at) return null;
+      labels.push(at);
+      return <g key={index}>
+        <Arrow x1={x} y1={y} x2={tx} y2={ty} color={c.muted} head={7} width={1.7} />
+        <Label x={at[0]} y={at[1] + 5} halo={surface} size={15}>{'xyz'[index]}</Label>
+      </g>;
+    })}
+    <Dot at={[x, y]} r={2.7} color={c.ink} surface={surface} />
+  </>;
+}
