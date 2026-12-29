@@ -6,6 +6,9 @@ import { c, Dot, Line, Mark, Slab } from './parts.jsx';
 export function Graph({ width = 400, x, y, bottom, top, line, at = [], children, color = c.primary }) {
   const values = ticks => ticks.map(tick => (Array.isArray(tick) ? tick[0] : tick));
   const domain = ticks => [values(ticks)[0], values(ticks).at(-1)];
+  // Let long labels extend inwards from the origin, clear of the bottom y tick.
+  const first = Array.isArray(x[0]) ? x[0][1] : String(x[0]).replace('-', '−');
+  const inset = first.length > 1;
   const points = typeof line === 'function' ? samples(line, ...domain(x), 160) : line;
   return (
     <FigurePlot
@@ -15,7 +18,7 @@ export function Graph({ width = 400, x, y, bottom, top, line, at = [], children,
       h={130}
       xDomain={domain(x)}
       yDomain={domain(y)}
-      xTicks={x}
+      xTicks={inset ? x.slice(1) : x}
       yTicks={y}
       xLabel={bottom}
     >
@@ -24,6 +27,19 @@ export function Graph({ width = 400, x, y, bottom, top, line, at = [], children,
           <Mark x={22} y={20} size={14} anchor="start">
             {top}
           </Mark>
+          {inset && (
+            <Mark
+              x={px(domain(x)[0]) - 2}
+              y={py(domain(y)[0]) + 20}
+              anchor="start"
+              size={13}
+              weight={500}
+              fill={c.muted}
+              mono
+            >
+              {first}
+            </Mark>
+          )}
           {children?.(px, py)}
           {points && <Curve points={points} px={px} py={py} tone={color} width={2.8} />}
           {at.map(point => {

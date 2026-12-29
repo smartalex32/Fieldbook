@@ -71,13 +71,13 @@ function Axes() {
       <Mark x={67} y={148}>
         Geographic
       </Mark>
-      <Mark x={67} y={167}>
+      <Mark x={67} y={173}>
         equator
       </Mark>
       <Mark x={336} y={171} fill={c.accent}>
         Magnetic
       </Mark>
-      <Mark x={336} y={190} fill={c.accent}>
+      <Mark x={336} y={196} fill={c.accent}>
         equator
       </Mark>
     </>
@@ -154,9 +154,11 @@ function Crossing() {
       <Mark x={276} y={53}>
         Boundary
       </Mark>
-      <Span x={276 - orbit} end={276} y={153}>
+      <Line d={`M${276 - orbit} 139V161M276 131V161`} dash="3 4" />
+      <Line d={`M${276 - orbit} 156v10m0 -5H276m0 -5v10`} color={c.ink} />
+      <Mark x={233} y={184}>
         6.62 Earth radii
-      </Span>
+      </Mark>
     </>
   );
 }
