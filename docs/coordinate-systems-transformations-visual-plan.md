@@ -2,9 +2,9 @@
 
 14 lessons. Drawings 5 → 30. Lessons with a lab 9 → 12.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `workflows.js:55` calls θ a bearing after `foundations.js:35` defines compass bearing clockwise from north. At 50 m, angle zero gives east (50,0) here but north (0,50) for the compass. Say “mathematical azimuth” throughout the example and use “increase azimuth by 0.01 rad”. The computed 50 sin(0.01)=0.499992 m north is correct.
+- **Corrected**. The concept, model note, worked example and Jacobian parameter use mathematical azimuth throughout. Original finding at `workflows.js:55` calls θ a bearing after `foundations.js:35` defines compass bearing clockwise from north. At 50 m, angle zero gives east (50,0) here but north (0,50) for the compass. Say “mathematical azimuth” throughout the example and use “increase azimuth by 0.01 rad”. The computed 50 sin(0.01)=0.499992 m north is correct.
 
 **Scored items**. No incorrect key identified. Keep the explicit convention in questions.
 
@@ -169,7 +169,7 @@ Does turning the sensor change the size of its error cloud?
 `workflows.js:41` Explain covariance as the tendency of two errors to move together. Use squared metres for its entries.
 
 - Add `tilted-cloud` after “Rotate the covariance with the mean”. Rotate ellipse radii 2,1 m by 45°. Both variances (4+1)/2=2.5, cross term (4−1)/2=1.5 m². Axes change, shape stays.
-- Add `bearing-fan` after “Linearise a range and bearing report”. Draw eastward 50 m ray, radial spread 0.2 and transverse 50×0.01=0.5 m. Small angles can dominate at range.
+- Add `bearing-fan` after “Linearise a range and azimuth report”. Draw eastward 50 m ray, radial spread 0.2 and transverse 50×0.01=0.5 m. Small angles can dominate at range.
 
 **Reuse `uncertainty`**. Yaw ±180° (45), spreads 0.25–4 m (2,1). Rotate ellipse and compute R diag(σx²,σy²) Rᵀ. “Compare 0°,45°,90°, then equalise spreads.” Diagonals (4,1),(2.5,2.5),(1,4). Equal spreads give zero cross term. Known pose, independent inputs, no probability coverage promised.
 
