@@ -44,12 +44,12 @@ function RawPanel({ slow, result }) {
 }
 
 /** What a classic histogram keeps: cumulative counts at each upper bound, against the true staircase. */
-function CumulativePanel({ slow, result, coarse }) {
+function CumulativePanel({ slow, result, coarse, onTime }) {
   const { bins, p95Bin } = result;
   let running = 0;
   const points = [[0, 0], ...bins.map(bin => { running += bin.count; return [bin.upper, running]; })];
   return <SectionPlot height={260}
-    label={`Cumulative count at or below each bound: ${points.slice(1).map(([bound, count]) => `${count} at ${bound} ms`).join(', ')}. Rank 95 falls in (${p95Bin.lower}, ${p95Bin.upper}] ms.${coarse ? ' The count at 250 ms is not stored.' : ''}`}>
+    label={`Cumulative count at or below each bound: ${points.slice(1).map(([bound, count]) => `${count} at ${bound} ms`).join(', ')}. Rank 95 falls in (${p95Bin.lower}, ${p95Bin.upper}] ms.${coarse ? ' The count at 250 ms is not stored.' : ''} On-time share from counts: ${onTime}.`}>
     {width => {
       const { frame, sx, sy, box } = chartFrame({
         width, height: 260, left: 40, top: 36,
@@ -70,7 +70,7 @@ function CumulativePanel({ slow, result, coarse }) {
           <T x={sx(bound) + (bound === 500 ? -8 : 6)} y={sy(count) + (count > 90 ? 16 : -8)} anchor={bound === 500 ? 'end' : 'start'} tone={violet} size={11} weight={650}>{count}</T>
         </g>)}
         <line x1={sx(contractMs)} x2={sx(contractMs)} y1={box.top} y2={box.bottom} stroke={danger} strokeWidth="2" />
-        {coarse && <T x={sx(contractMs) + 6} y={sy(40)} tone={danger} weight={700}>? at 250</T>}
+        {coarse && <T x={sx(contractMs) + 6} y={sy(40)} tone={danger} weight={700}>{onTime}{width < 300 ? ' ≤250' : ' by 250 ms'}</T>}
       </>;
     }}
   </SectionPlot>;
@@ -80,7 +80,8 @@ export default function HistogramLab() {
   const [slow, setSlow] = useState(6);
   const [coarse, setCoarse] = useState(false);
   const result = histogram(slow, coarse);
-  const { bins, p95, p95Bin, mean, deadlineShare } = result;
+  const { bins, p95, p95Bin, mean, deadlineShare, deadlineBounds } = result;
+  const onTime = deadlineShare === null ? deadlineBounds.join('–') + '%' : `${Math.round(deadlineShare * 100)}%`;
 
   return <SystemLab>
     <PlotStage formula="p95 = value at rank ⌈0.95 × 100⌉ = rank 95"
@@ -88,7 +89,7 @@ export default function HistogramLab() {
       captionLeft={coarse ? 'Coarse bounds: 100, 500 ms' : 'Bounds: 100, 250, 500 ms'} captionRight="100 observations">
       <div className="lab-dual-stage">
         <RawPanel slow={slow} result={result} />
-        <CumulativePanel slow={slow} result={result} coarse={coarse} />
+        <CumulativePanel slow={slow} result={result} coarse={coarse} onTime={onTime} />
       </div>
     </PlotStage>
     <Legend items={[['Raw observations', wave], ['Bucket bound and stored count', violet, 'dashed'], ['Rank 95 and its bucket', signal, 'band'],
@@ -101,9 +102,9 @@ export default function HistogramLab() {
       ...bins.map(({ lower, upper, count }, index) => [`Bucket ${index + 1}, (${lower}, ${upper}] ms`, count]),
       ['Raw p95', `${p95} ms`, p95 > contractMs ? 'danger' : 'success'], ['Mean', `${mean.toFixed(1)} ms`],
       ['p95 bucket', `(${p95Bin.lower}, ${p95Bin.upper}] ms`, 'signal'],
-      ['At or below 250 ms from counts', deadlineShare === null ? 'Unknown within bucket' : `${Math.round(deadlineShare * 100)}%`, deadlineShare === null ? 'danger' : undefined],
+      ['At or below 250 ms from counts', onTime, deadlineShare === null ? 'danger' : undefined],
     ]} />
-    <Takeaway>Once only bucket counts are stored, you know which bucket the percentile is in, not its exact value. Put a bucket edge at the contract threshold and the share of good requests stays exact.</Takeaway>
-    <p className="lab-caption">Every observation is either 90 ms or 350 ms. Spikes show the raw values, and the numbers above the first plot are the disjoint counts each bucket stores. The raw percentile uses the value at rank 95. A storage system retaining only the counts loses the within-bucket positions.</p>
+    <Takeaway>Counts locate the percentile within a bucket. A boundary at 250 ms gives the exact on-time share. Without it, the share is still exact if the bucket crossing 250 ms is empty. A good response must also be correct.</Takeaway>
+    <p className="lab-caption">Every observation is either 90 ms or 350 ms. Spikes show the raw values, and the numbers above the first plot are counts for separate intervals. Subtract adjacent cumulative counts in the second plot to get them. The raw percentile uses the value at rank 95. A storage system retaining only the counts loses the within-bucket positions.</p>
   </SystemLab>;
 }
