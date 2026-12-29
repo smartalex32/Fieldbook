@@ -65,6 +65,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'carrier-count': { title: 'Count full and partial waves', Component: lazy(() => import('./labs/PhaseLab.jsx')) },
 
     'height-reference': { title: 'Change the height reference', Component: lazy(() => import('./labs/HeightLab.jsx')) },
     'sky-mask': { title: 'Test a local horizon', Component: lazy(() => import('./labs/MaskLab.jsx')) },

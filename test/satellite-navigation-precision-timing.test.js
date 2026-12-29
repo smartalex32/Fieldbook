@@ -261,3 +261,14 @@ test('correction signs are independent of spread and of evidence availability', 
   }
   near(positionEstimate(90,'redundant',0).pdop*13,32.7159492,1e-6);
 });
+
+import { coverageMinutes, phaseReading } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
+
+test('whole cycles change distance without moving the dial, while coverage can be split',()=>{
+  for(const [whole,part,path] of [[118,0,22.42],[120,.25,22.8475],[121,.25,23.0375],[121,.35,23.0565],[122,.99,23.3681]]){
+    near(phaseReading(whole,part).path,path);
+    near(phaseReading(whole,part).degrees,360*part);
+  }
+  assert.equal(coverageMinutes([[0,4],[6,10]]),8);
+  assert.equal(coverageMinutes([[0,8]]),8);
+});

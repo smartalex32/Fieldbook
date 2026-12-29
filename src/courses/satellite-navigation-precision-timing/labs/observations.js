@@ -22,3 +22,11 @@ export function northProjection(step,elevation) {
   const along = step * north;
   return { north, up, along, change: along === 0 ? 0 : -along };
 }
+
+export function phaseReading(whole,fraction) {
+  return {path: .19*(whole+fraction), degrees: 360*fraction};
+}
+
+export function coverageMinutes(intervals) {
+  return intervals.reduce((total,[start,end])=>total+end-start,0);
+}
