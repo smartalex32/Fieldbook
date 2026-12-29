@@ -7,6 +7,7 @@ export function CalibrationLab({ initialCount }) {
   const [count, set] = useState(initialCount);
   const [valid, mark] = useState(true);
   const value = temperature(count, valid);
+  const nextCount = count === 2000 ? 2731 : 2000;
   const reading = valid ? value.toFixed(2) + ' °C' : 'Unknown';
   return (
     <CaseLab
@@ -17,6 +18,9 @@ export function CalibrationLab({ initialCount }) {
       controls={
         <>
           <Slider name="Count" min={0} max={4095} value={count} onChange={set} />
+          <button type="button" className="button ops-action" onClick={() => set(nextCount)}>
+            Set count to {nextCount.toLocaleString('en-GB')}
+          </button>
           <Segmented
             label="Quality"
             value={valid}

@@ -94,10 +94,10 @@ export function Events({ items, y = 70, width = 400 }) {
   );
 }
 
-export function Ruler({ width = 400, y, values, x, label }) {
+export function Ruler({ width = 400, y, values, x, label, max = values.at(-1) }) {
   return (
     <>
-      <Line d={`M${x(values[0])} ${y}H${x(values.at(-1))}`} />
+      <Line d={`M${x(values[0])} ${y}H${x(max)}`} />
       {values.map(v => (
         <g key={v}>
           <Line d={`M${x(v)} ${y}v6`} />
@@ -130,9 +130,9 @@ export function Bars({ rows, max, width = 400, limit, top = 0 }) {
   });
 }
 
-export function Graph({ width = 400, x, y, top, bottom, children }) {
+export function Graph({ width = 400, x, xMax = x.at(-1), y, top, bottom, children }) {
   const scale = (ticks, start, length) => v => start + (length * (v - ticks[0])) / (ticks.at(-1) - ticks[0]);
-  const px = scale(x, 51, width - 85),
+  const px = scale([x[0], xMax], 51, width - 85),
     py = scale(y, 171, -125);
   return (
     <>
@@ -148,7 +148,7 @@ export function Graph({ width = 400, x, y, top, bottom, children }) {
         </g>
       ))}
       <Line d="M51 46V171" />
-      <Ruler width={width} y={171} values={x} x={px} label={bottom} />
+      <Ruler width={width} y={171} values={x} x={px} max={xMax} label={bottom} />
       {children(px, py)}
     </>
   );

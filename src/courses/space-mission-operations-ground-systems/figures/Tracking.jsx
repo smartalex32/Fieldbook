@@ -50,7 +50,8 @@ export function Calibration({ width = 400, count = 2731, valid = true }) {
   return (
     <Graph
       width={width}
-      x={[0, 1365, 2730, 4095]}
+      x={[0, 1000, 2000, 3000, 4000]}
+      xMax={4095}
       y={[-50, -25, 0, 25, 50]}
       top="Temperature (°C)"
       bottom="Raw count"
