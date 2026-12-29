@@ -20,12 +20,12 @@ function Section({ point, angle, loading }) {
   const [mX, mY] = draw([km * Math.sin(phase), km * Math.cos(phase)]);
   const armY = 188;
   const keelLabelY = Math.min(181, Math.max(kY + 21, gY + 24, bY + 19));
-  const labelWaterOnRight = gX < 120 && Math.abs(gY - 104) < 16;
+  const labelWaterOnRight = gX + bX <= 340;
   return <Schematic label="To-scale heeled hull section with submerged region, horizontal waterline and vertical weight and buoyancy force lines">
     <polygon points={path(hull)} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
     <polygon points={path(wetHull)} fill={ink.pressure} fillOpacity=".18" stroke={ink.pressure} strokeWidth="1.5" strokeDasharray="4 3" />
     <line x1="18" x2="322" y1="113" y2="113" stroke={ink.water} strokeWidth="2" />
-    <Label x={labelWaterOnRight ? 322 : 18} y="104" textAnchor={labelWaterOnRight ? 'end' : 'start'}>Waterline</Label>
+    <Label x={labelWaterOnRight ? 322 : 18} y="26" textAnchor={labelWaterOnRight ? 'end' : 'start'}>Waterline</Label>
     <path d={'M' + gX + ' ' + gY + 'V' + armY + 'M' + bX + ' ' + bY + 'V' + armY}
       stroke={ink.hull} fill="none" strokeDasharray="2 4" />
     {Math.abs(bX - gX) >= 2 && <path d={'M' + gX + ' ' + armY + 'H' + bX}
@@ -34,8 +34,8 @@ function Section({ point, angle, loading }) {
     <Arrow from={[gX, gY]} to={[gX, gY + 27]} tone={ink.model} />
     <circle cx={bX} cy={bY} r="4" fill={ink.water} />
     <rect x={gX - 3.5} y={gY - 3.5} width="7" height="7" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
-    <Label x={bX - 8} y={bY - 4} textAnchor="end">B</Label>
-    <Label x={gX + 9} y={gY + 1}>G</Label>
+    <Label x={bX + (bX > gX ? 10 : -10)} y={bY - 4} textAnchor={bX > gX ? 'start' : 'end'}>B</Label>
+    <Label x={gX + (bX > gX ? -10 : 10)} y={gY + 1} textAnchor={bX > gX ? 'end' : 'start'}>G</Label>
     <path d={`M${kX} ${kY}l8 ${keelLabelY - kY - 5}`} stroke={ink.hull} />
     <Label x={kX + 10} y={keelLabelY}>K</Label>
     {Math.abs(angle) <= 10 && mY >= 20 && mY < 163 && <>
@@ -150,8 +150,11 @@ function StabilityResults({ study, settings, angle, controls, sweep, onReset }) 
       ['First deck-edge contact', fixed(deckAngle, 2) + '°'],
       ['Geometry at selected heel', contact],
     ]} />
-    <Takeaway>While the dot sits above zero for right-down heel (or below zero for left-down heel), buoyancy pushes the hull back towards level. For this box the curve usually peaks near the angle where a deck edge goes under, then falls. Where it crosses zero again, the hull has no more righting ability at that angle.</Takeaway>
-    <Limits>{initialResponse}. M marks the upright initial metacentre where visible near level. Fixed-load hydrostatics estimates moment at a held angle from −90° to +90°. The sealed model continues through deck contact. Water entry, tank liquid shifts and waves require other models. The 16.05 m maximum package height is exaggerated so the 600 kg package can take the baseline through zero initial stiffness without changing displacement. The table extends the initial guide for comparison. The guide is GM sin θ − x<sub>G,0</sub> cos θ, where GM is initial metacentric height, θ is held heel and x<sub>G,0</sub> is the upright sideways offset of the centre of gravity. The table estimates signed cumulative area from upright by trapezoids in radians.</Limits>
+    <Takeaway>{Math.abs(selected.rightingArm) < 1e-8 ? 'The vertical force lines coincide. The two forces exert no net turning moment at this angle.' :
+      angle === 0 ? 'The weight is off centre. Even at zero heel there is a turning moment.' :
+      selected.rightingArm * angle > 0 ? 'Buoyancy and weight tend to turn the hull back towards level.' : 'Buoyancy and weight tend to increase this tilt.'}
+      {wet && ' The low deck edge is at or below water. This calculation assumes it stays sealed.'}</Takeaway>
+    <Limits>{initialResponse}. M marks the upright initial metacentre where visible near level. The drawing fits the section and the graph fits the arm range. Read the axis values when comparing loads. Fixed-load hydrostatics estimates moment at a held angle from −90° to +90°. The sealed model continues through deck contact. Water entry, tank liquid shifts and waves require other models. The 16.05 m maximum package height is exaggerated so the 600 kg package can take the baseline through zero initial stiffness without changing displacement. The table extends the initial guide for comparison. The guide is GM sin θ − x<sub>G,0</sub> cos θ, where GM is initial metacentric height, θ is held heel and x<sub>G,0</sub> is the upright sideways offset of the centre of gravity. The table estimates signed cumulative area from upright by trapezoids in radians.</Limits>
     <ExactValues title="Inspect the selected section" columns={['Quantity', 'Value']} rows={[
       ['Wet area (m²)', fixed(selected.area, 5)],
       ['Displaced volume (m³)', fixed(loading.targetVolume + selected.volumeResidual, 5)],
@@ -172,7 +175,10 @@ export default function StabilityLab({ initialAngle = 0 }) {
   const [settings, setSettings] = useState(loadingDefaults);
   const { beam, hullDepth, payloadHeight, transverse, ballastMass } = settings;
   const study = useMemo(() => buildStudy(settings), [settings]);
-  const change = key => value => setSettings(current => ({ ...current, [key]: value }));
+  const change = key => value => {
+    sweep.stop();
+    setSettings(current => ({ ...current, [key]: value }));
+  };
   const sweep = useSweep({ value: angle, onChange: setAngle, min: -90, max: 90, rate: 30, round: Math.round });
   const controls = <Controls>
     <Slider name="Held heel · right down" value={angle} onChange={value => { sweep.stop(); setAngle(value); }} min={-90} max={90} format={degrees} />

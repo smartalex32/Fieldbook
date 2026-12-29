@@ -97,10 +97,10 @@ function FloodingView() {
   return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> A level 9,000 kg rectangular pontoon with one full-width, centred compartment in free communication with still water. Use the result as a lost-buoyancy illustration.</Scope>
     <div className="hydro-visuals">
-      <PlotStage formula="T = m / (ρ (A − μ ℓ B))" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'DECK LIMIT'} tone={floating ? 'primary' : 'danger'}>
-        <Profile hullDepth={hullDepth} draft={result.draft} intactDraft={result.intactDraft} floodedLength={permeability > 0 ? floodedLength : 0} />
+      <PlotStage formula="Draft after flooding" status={floating ? 'FREEBOARD ' + fixed(result.freeboard, 2) + ' m' : 'DECK LIMIT'} tone={floating ? 'primary' : 'danger'}>
+        <Profile showEstimate={floating} hullDepth={hullDepth} draft={result.draft} intactDraft={result.intactDraft} floodedLength={permeability > 0 ? floodedLength : 0} />
       </PlotStage>
-      <PlotStage formula="sinkage grows with lost waterplane" status={'INTACT T ' + fixed(result.intactDraft, 2) + ' m'}>
+      <PlotStage formula="sinkage grows with lost waterplane" status={'INTACT DRAFT ' + fixed(result.intactDraft, 2) + ' m'}>
         <Plot label="Flooded draft versus flooded length with the deck height as the limit" xLabel="Flooded length (m)" yLabel="Draft (m)"
           xDomain={[0, 6]} yDomain={[0, 1.6]} xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
           {(x, y, top, bottom) => <>
@@ -153,7 +153,7 @@ function LoadChart({ mode, settings, result }) {
     const values = sweep.map(([, run]) => pick(run));
     const lo = Math.floor(Math.min(0, ...values) * 2) / 2;
     const hi = Math.ceil(Math.max(1, ...values) * 2) / 2;
-    return <PlotStage formula={mode === 'weights' ? 'KG = Σ m z / Σ m' : 'GM = KB + BM − KG'}
+    return <PlotStage formula={mode === 'weights' ? 'Height of G' : 'Height of M above G'}
       status={floating ? (mode === 'weights' ? 'KG ' : 'GM ') + fixed(pick(result), 3) + ' m' : 'NO BALANCE'}
       tone={mode === 'metacentre' && floating && result.effectiveGM < 0 ? 'danger' : 'primary'}>
       <Plot label={mode === 'weights' ? 'Combined centre of gravity height versus package height' : 'Initial stiffness versus package height with the zero line'}
@@ -171,7 +171,7 @@ function LoadChart({ mode, settings, result }) {
   if (mode === 'trim') {
     const sweep = runs(settings, 'longitudinal', range(-3, 3, 48)).filter(([, run]) => run.status === 'floating' && run.bowDraft !== null);
     const deck = Math.max(1.6, hullDepth);
-    return <PlotStage formula="tan(trim) ≈ y_G / GM_L" status={floating && result.trimAngle !== null ? 'TRIM ' + fixed(result.trimAngle, 2) + '°' : 'OUTSIDE ESTIMATE'}
+    return <PlotStage formula="Near-level trim" status={floating && result.trimAngle !== null ? 'TRIM ' + fixed(result.trimAngle, 2) + '°' : 'OUTSIDE ESTIMATE'}
       tone={floating && result.trimAngle !== null ? 'primary' : 'signal'}>
       <Plot label="Estimated bow and stern drafts versus package position along the hull" xLabel="Package towards bow (m)" yLabel="End draft (m)"
         xDomain={[-3, 3]} yDomain={[0, deck]} xTicks={[-3, -2, -1, 0, 1, 2, 3]} compactXTicks={[-3, 0, 3]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
@@ -185,12 +185,12 @@ function LoadChart({ mode, settings, result }) {
       <p className="hydro-key">Solid: bow · dashed: stern · dash-dot: deck</p>
     </PlotStage>;
   }
-  const masses = range(0, 9000, 60);
+  const masses = range(0, 9000, 180);
   if (mode === 'ballast') {
     const arrangements = [['fixed', ink.model, undefined], ['slack', ink.flood, '6 4'], ['split', ink.pressure, '2 3']];
     const curves = arrangements.map(([tank, stroke, dash]) =>
-      [tank, stroke, dash, afloat(runs({ ...settings, tank }, 'ballastMass', masses)).map(([mass, run]) => [mass, run.effectiveGM])]);
-    return <PlotStage formula="GM_eff = GM − ρ_t i_t / m" status={floating ? 'GM_eff ' + fixed(result.effectiveGM, 3) + ' m' : 'NO BALANCE'}>
+      [tank, stroke, dash, afloat(runs({ ...settings, tank }, 'ballastMass', masses.filter(m => tank === 'fixed' || m >= 1000))).map(([mass, run]) => [mass, run.effectiveGM])]);
+    return <PlotStage formula="Height after liquid correction" status={floating ? 'GM_eff ' + fixed(result.effectiveGM, 3) + ' m' : 'NO BALANCE'}>
       <Plot label="Effective initial stiffness versus ballast mass for fixed, slack and split tanks" xLabel="Ballast mass (kg)" yLabel="Effective GM (m)"
         xDomain={[0, 9000]} yDomain={[0, 1.5]} xTicks={[0, 3000, 6000, 9000]} yTicks={[0, 0.5, 1, 1.5]}>
         {(x, y, top, bottom) => <>
@@ -221,7 +221,9 @@ function LoadChart({ mode, settings, result }) {
 function LoadView({ mode, initialBallast }) {
   const [settings, setSettings] = useState(() => ({ ...loadingDefaults, ballastMass: initialBallast }));
   const { density, hullDepth, payloadHeight, transverse, longitudinal, ballastMass, tank } = settings;
-  const change = key => value => setSettings(current => ({ ...current, [key]: value }));
+  const change = key => value => setSettings(current => ({
+    ...current, [key]: value, ...(key === 'ballastMass' && value < 1000 && { tank: 'fixed' }),
+  }));
   const result = pontoonLoading(settings);
   const floating = result.status === 'floating';
   const draft = mode === 'draft';

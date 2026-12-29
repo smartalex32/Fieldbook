@@ -28,8 +28,8 @@ function LayerSection({ offset, result, lowerDensity }) {
     })}
     <Label x="238" y={top - 8} style={{ fontSize: 13 }}>{fixed(result.topPressure / 1000, 1) + ' kPa'}</Label>
     <Label x="238" y={top + 31 * instrument.height + 18} style={{ fontSize: 13 }}>{fixed(result.bottomPressure / 1000, 1) + ' kPa'}</Label>
-    <Arrow from={[186, b]} to={[186, b - 25]} tone={ink.water} />
-    <Arrow from={[196, y(midpoint)]} to={[196, y(midpoint) + 25]} tone={ink.model} />
+    <Arrow from={[191, b]} to={[191, b - 25]} tone={ink.water} />
+    <Arrow from={[191, y(midpoint)]} to={[191, y(midpoint) + 25]} tone={ink.model} />
     <Label x="177" y={b - 13} textAnchor="end">F<tspan baselineShift="sub">B</tspan></Label>
     <Label x="207" y={y(midpoint) + 19}>W</Label>
     <Label x="18" y="25">Free surface</Label>
@@ -46,13 +46,13 @@ export default function InstrumentLab() {
   const result = layeredInstrument(settings);
   const points = [-1, -0.5, 0.5, 1].map(centre =>
     [centre, layeredInstrument({ ...settings, offset: centre }).netUp]);
-  const forceMax = Math.max(10, Math.ceil(Math.max(...points.map(([, force]) => Math.abs(force))) / 10) * 10);
+  const forceMax = 60 // from −5 kg to +6 kg of excess displaced mass
   const sweep = useSweep({ value: offset, onChange: setOffset, min: -1, max: 1, rate: 0.3, round: v => Math.round(v * 20) / 20 });
   const neutral = Math.abs(result.netUp) < 1e-9;
   return <HydroLab>
     <Scope><strong>Synthetic inputs.</strong> Rigid 1 m instrument with a 0.10 m² section. A two-layer static calculation tracks buoyant force while the instrument is held upright.</Scope>
     <div className="hydro-visuals">
-      <PlotStage formula="F_B = g (ρ₁ V₁ + ρ₂ V₂)" status={neutral ? 'NEUTRAL' : result.netUp > 0 ? 'TENDS TO RISE' : 'TENDS TO SINK'}
+      <PlotStage formula="Upward push and weight" status={neutral ? 'NEUTRAL' : result.netUp > 0 ? 'TENDS TO RISE' : 'TENDS TO SINK'}
         tone={neutral ? 'success' : result.netUp > 0 ? 'primary' : 'signal'}>
         <LayerSection offset={offset} lowerDensity={lowerDensity} result={result} />
         <div className="hydro-stage-foot">
@@ -61,7 +61,7 @@ export default function InstrumentLab() {
             readout={'Lower through the boundary · ' + fixed(result.lowerHeight, 2) + ' m in lower layer'} />
         </div>
       </PlotStage>
-      <PlotStage formula="net = F_B − W" status={'NET ' + fixed(result.netUp, 2) + ' N'} tone={neutral ? 'success' : result.netUp > 0 ? 'primary' : 'signal'}>
+      <PlotStage formula="Buoyancy minus weight" status={'NET ' + fixed(result.netUp, 2) + ' N'} tone={neutral ? 'success' : result.netUp > 0 ? 'primary' : 'signal'}>
         <Plot label="Net upward force versus midpoint depth below the layer boundary"
           xLabel="Midpoint below boundary (m)" yLabel="Net upward force (N)" xDomain={[-1, 1]} yDomain={[-forceMax, forceMax]}
           xTicks={[-1, -0.5, 0, 0.5, 1]} compactXTicks={[-1, 0, 1]} yTicks={[-forceMax, -forceMax / 2, 0, forceMax / 2, forceMax]}>
@@ -85,8 +85,8 @@ export default function InstrumentLab() {
       ['Net upward force', fixed(result.netUp, 3) + ' N'],
       ['Vertical tendency', neutral ? 'Neutral vertical force' : result.netUp > 0 ? 'Tends to rise' : 'Tends to sink'],
     ]} />
-    <Takeaway>Buoyancy is the difference between the push on the bottom and the push on the top. In one uniform layer that difference stays the same at any depth. Only while the instrument straddles the boundary (shaded band) does more of it sit in denser water, so the net force changes and can pass through zero.</Takeaway>
-    <Limits>The water surface is 3 m above the layer boundary. The model compares static forces on a fully submerged body with no tether. The short dashed curve and dot show net upward force. The dash-dot reference is zero. Short arrows on the ends show gauge pressure at the drawing scale. The calculation assumes the weight line through the midpoint. Rotation, currents, mixing and compression are outside the model.</Limits>
+    <Takeaway>Buoyancy is the difference between the push on the bottom and the push on the top. In one uniform layer that difference stays the same at any depth. {lowerDensity === freshwater ? ' Both layers now have the same density. Lowering the camera raises both pressures equally.' : ' As the camera crosses the boundary (shaded band), it displaces more of the denser water. The upward force increases.'}</Takeaway>
+    <Limits>The water surface is 3 m above the layer boundary. The model compares static forces on a fully submerged body with no tether. The short dashed curve and dot show net upward force. The dash-dot reference is zero. Short arrows on the ends show gauge pressure at the drawing scale. The arrows for buoyancy and weight give direction only. The calculation assumes the weight line through the midpoint. Rotation, currents, mixing and compression are outside the model.</Limits>
     <ExactValues title="Inspect pressure and displaced water" columns={['Quantity', 'Value', 'Unit']} rows={[
       ['Height in upper layer', fixed(result.upperHeight, 3), 'm'],
       ['Height in lower layer', fixed(result.lowerHeight, 3), 'm'],

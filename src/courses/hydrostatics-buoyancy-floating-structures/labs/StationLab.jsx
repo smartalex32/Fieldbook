@@ -68,14 +68,14 @@ export default function StationLab() {
   return <HydroLab>
     <Scope><strong>Synthetic geometry.</strong> An upright 6 m survey hull with vertical sides and quadratic width. Compare station sums with the closed-form volume.</Scope>
     <div className="hydro-visuals">
-      <PlotStage formula="b(x) = 3 − t (2x / L)²" status={(intervals + 1) + ' STATIONS'}>
+      <PlotStage formula="Width along the hull" status={(intervals + 1) + ' STATIONS'}>
         <HullPlan result={result} taper={taper} />
       </PlotStage>
-      <PlotStage formula="V ≈ Σ ½ (A_i + A_i+1) Δx" status={'EXACT ' + fixed(result.analytical, 3) + ' m³'}>
+      <PlotStage formula="Wet area at each cut" status={'EXACT ' + fixed(result.analytical, 3) + ' m³'}>
         <StationAreas result={result} />
       </PlotStage>
     </div>
-    {percent !== null && <PlotStage formula="error = (V − V_trap) / V" status={'TRAPEZOID −' + fixed(percent, 2) + '%'} tone={percent > 1 ? 'signal' : 'success'}>
+    {percent !== null && <PlotStage formula="Error as a share of exact volume" status={'SHORT BY ' + fixed(percent, 2) + '%'} tone="primary">
       <ErrorPlot settings={settings} selected={percent} />
     </PlotStage>}
     <Controls>
@@ -86,11 +86,12 @@ export default function StationLab() {
     <Metrics items={[
       ['Exact volume', volume(result.analytical)],
       ['Trapezoid estimate', volume(result.trapezoid)],
+      ['Absolute gap', unit('m³', 5)(Math.abs(result.analytical - result.trapezoid))],
       ['Simpson estimate', volume(result.simpson)],
       ['Trapezoid underestimate', percent === null ? 'No relative error at zero volume' : fixed(percent, 4) + '%'],
       ['Buoyancy centre above keel', draft === 0 ? 'No displaced volume' : fixed(draft / 2, 3) + ' m'],
     ]} />
-    <Takeaway>Straight chords between stations cut inside a curved outline, so the trapezoid sum comes out low whenever the ends narrow. Doubling the stations cuts that error by about four. Simpson’s rule fits a curve through each set of three stations, so it is exact for this quadratic hull with only two intervals.</Takeaway>
+    <Takeaway>{draft === 0 ? 'No section is wet. A zero volume has no centre and no percentage error.' : taper === 0 ? 'All sections have the same area. Both rules give the exact rectangular volume.' : 'The straight joins miss part of the curved outline. Double the number of intervals to cut this error to one quarter. Simpson’s rule fits the quadratic exactly even with two intervals.'}</Takeaway>
     <Limits>In the plan, the dashed outline joins station widths with straight chords. Squares are exact section areas for the stated hull. Dashed segments join those samples as trapezoids. On the error plot the dashed curve and dot show trapezoid error and its selected value. The solid line marks zero error, also the Simpson result for this profile. A real hull needs geometry sampled closely enough to capture changes between stations.</Limits>
     <ExactValues title="Inspect the station samples" columns={['Station', 'Position from midlength (m)', 'Wet area (m²)']}
       rows={result.stations.map((point, index) => [index + 1, fixed(point.x, 3), fixed(point.area, 5)])} />
