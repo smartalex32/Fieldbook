@@ -71,6 +71,8 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'cloud-time': { title: 'Time a travelling cloud', Component: lazy(() => import('./labs/WindLabs.jsx').then(m => ({ default: m.CloudTime }))) },
+    'wind-pressure': { title: 'Measure the push of the wind', Component: lazy(() => import('./labs/WindLabs.jsx').then(m => ({ default: m.WindPressure }))) },
     'flare-peak': { title: 'Read a flare peak', Component: lazy(() => import('./labs/FlaresLabs.jsx').then(m => ({ default: m.FlarePeak }))) },
     'particle-exposure': { title: 'Count particles over time', Component: lazy(() => import('./labs/ExposureTimeLab.jsx')) },
     'solar-irradiance': { title: 'Move a panel away from the Sun', Component: lazy(() => import('./labs/IrradianceLab.jsx')) },

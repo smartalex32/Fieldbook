@@ -9,7 +9,9 @@ import solar from './figures/solar.jsx';
 
 import flares from './figures/Flares.jsx';
 
-const drawings = { ...flares, ...orientation, ...solar };
+import wind from './figures/Wind.jsx';
+
+const drawings = { ...wind, ...flares, ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },

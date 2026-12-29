@@ -59,4 +59,36 @@ export const diagrams = {
     'Which radio path meets the flare?',
     'The hatched air absorbs more of the daytime signal. Earth blocks direct flare X-rays on the night side. The two curved radio paths are schematic.',
   ],
+  'wind-out': [
+    'A parcel spreads out as it travels',
+    'At a steady 400 km/s the gas moves 400 × 3,600 = 1.44 million km in an hour. The same six dots occupy a wider stream.',
+  ],
+  'arrival-rails': [
+    'One distance, two time scales',
+    'Light takes about 499 seconds. At 400 km/s the wind needs about 374,000 seconds, or 4.33 days. The lower clock counts days.',
+  ],
+  'wind-bars': [
+    'Twice the speed gives four times the push',
+    'Twice as many protons arrive each second and each carries twice the momentum. Both bars use the same scale.',
+  ],
+  'wind-field': [
+    'The field can flip without changing pressure',
+    'The horizontal flow stays fixed. The vertical arrows show opposite field directions, so only the sign of the north–south component changes.',
+  ],
+  'front-shell': [
+    'The shock arrives ahead of the cloud',
+    'Read from Earth towards the Sun. In this fast event the shock reaches Earth first, then the compressed sheath, then the magnetic cloud.',
+  ],
+  'front-time': [
+    'Speed changes matter most at the slow end',
+    'At 800, 1,000 and 1,200 km/s the trip takes about 51.9, 41.6 and 34.6 hours. The second speed increase saves less time.',
+  ],
+  'particle-pop': [
+    'A burst on top of a steady background',
+    'This invented event adds 400 proton flux units to a background of 20. The detector sees the sum, 420, at the peak.',
+  ],
+  'proton-ruler': [
+    'Which threshold did the peak cross?',
+    'The shaded S2 range includes 100 and stops just below 1,000. The example peak of 420 falls inside it. Only protons at or above the stated energy count.',
+  ],
 };
