@@ -224,3 +224,48 @@ test('midship flooding loses buoyant area and stops at the deck limit', () => {
     assert.equal('draft' in result, false);
   }
 });
+
+test('panel and loading prompts change the quantities shown in the drawings', () => {
+  const deep = pressurePanel({ ...panelDefaults, topDepth: 1 });
+  close(deep.topPressure, 9810);
+  close(deep.bottomPressure, 29430);
+  close(pressurePanel({ ...panelDefaults, height: 1 }).force, 4905);
+  const heavier = pontoonLoading({ ...loadingDefaults, ballastMass: 900 });
+  close(heavier.reserve, 11.7);
+  close(heavier.draft, 0.55);
+  for (const [tank, correction] of [['fixed', 0], ['slack', 2 / 15], ['split', 1 / 30]]) {
+    const r = pontoonLoading({ ...loadingDefaults, tank, ballastMass: 1000 });
+    close(r.gravityPoint.z, 0.78);
+    close(r.effectiveGM, 5 / 18 + 1.35 - 0.78 - correction);
+  }
+});
+
+test('the sealed comparisons use unrounded force lines and conserve wet area', () => {
+  for (const [angle, hullDepth, arm, clearance] of [
+    [10, 1.2, 0.16033, 0.42889], [10, 0.75, 0.15972, -0.01447],
+    [25, 1.2, 0.40059, 0.01562], [30, 1.2, 0.42493, -0.10538],
+    [40, 1.2, 0.38383, -0.34386], [40, 0.75, 0.04699, -0.99831],
+  ]) {
+    const result = heeledPontoon({ ...loadingDefaults, hullDepth }, angle);
+    close(result.area, 1.5);
+    close(result.rightingArm, arm, 0.000005);
+    close(result.lowDeckClearance, clearance, 0.000006);
+    const shifted = heeledPontoon({ ...loadingDefaults, hullDepth, transverse: 1.5 }, angle);
+    close(shifted.rightingArm, result.rightingArm - 0.1 * Math.cos(angle * Math.PI / 180));
+  }
+  const offset = { ...loadingDefaults, transverse: 1.5 };
+  assert.ok(heeledPontoon(offset, 6.27).rightingArm < 0);
+  assert.ok(heeledPontoon(offset, 6.28).rightingArm > 0);
+  const moved = heeledPontoon(offset, 30);
+  close(moved.rightingArm, 0.33832, 0.000005);
+  close(moved.rightingMoment / 1000, 29.87, 0.005);
+});
+
+test('station refinement reaches the lesson tolerance at sixteen intervals', () => {
+  for (let intervals = 2; intervals <= 24; intervals += 2) {
+    const result = integrateStations({ ...stationsDefaults, intervals });
+    close(8 - result.trapezoid, 2 / intervals ** 2);
+    close(result.simpson, 8);
+    assert.equal(8 - result.trapezoid < 0.01, intervals >= 16);
+  }
+});

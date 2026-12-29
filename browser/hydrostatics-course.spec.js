@@ -67,7 +67,7 @@ test.describe('Hydrostatics and floating structures', () => {
 
   test('the static restoring diagram conserves wet area and shows a restoring lever', async ({ page }) => {
     await page.goto(route('why-a-float-returns'));
-    const figure = page.locator('.static-illustration > svg');
+    const figure = page.locator('.static-illustration > svg').filter({ has: page.locator('[data-section]') });
     await expect(figure).toBeVisible();
     const readSection = name => figure.locator('g[data-section="' + name + '"]').evaluate(section => {
       const [hull, wet] = [...section.querySelectorAll('polygon')].map(poly =>
@@ -266,15 +266,22 @@ test.describe('Hydrostatics and floating structures', () => {
             document.documentElement.style.fontSize = '200%';
             await document.fonts.ready;
           });
-          const figure = page.locator('.static-illustration > svg');
-          await expect(figure).toBeVisible();
-          const clippedLabels = await figure.evaluate(svg => {
-            const { width, height } = svg.viewBox.baseVal;
-            return [...svg.querySelectorAll('text')].filter(label => {
-              const { x, y, width: w, height: h } = label.getBBox();
-              return x < 0 || y < 0 || x + w > width || y + h > height;
+          const figures = page.locator('.static-illustration > svg');
+          await expect(figures).toHaveCount(1 + Object.values(lesson.conceptFigures).flat().length);
+          const clippedLabels = await figures.evaluateAll(nodes => nodes.flatMap(svg => {
+            // Paired drawings use translated groups. Compare in screen coordinates.
+            const frame = svg.getBoundingClientRect();
+            const labels = [...svg.querySelectorAll('text')];
+            return labels.filter((label, index) => {
+              const a = label.getBoundingClientRect();
+              if (a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom) return true;
+              return labels.slice(0, index).some(other => {
+                const b = other.getBoundingClientRect();
+                return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+                  && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+              });
             }).map(label => label.textContent);
-          });
+          }));
           expect(clippedLabels, lesson.title).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }
