@@ -41,7 +41,7 @@ const stationOptions = Object.values(stations).map(({ id, name }) => [id, name])
 const min = value => value + ' min';
 const gbit = value => value + ' Gbit';
 const percent = value => fixed(value * 100, 2) + '%';
-const priorityTone = { 1: signal, 2: ink, 3: muted };
+const priorityTone = { 1: ink, 2: ink, 3: muted };
 
 function scheduleLayout(width) {
   const narrow = width < 440;
@@ -50,7 +50,7 @@ function scheduleLayout(width) {
   const header = narrow ? 18 : 4;
   const row = 25;
   const lane = header + 3 * row + 10;
-  return { narrow, left, right, header, row, lane, top: 8, height: 8 + 3 * lane + 26 };
+  return { narrow, left, right, header, row, lane, top: 8, height: 8 + 3 * lane + 47 };
 }
 
 // Every bar, guard and label for one request lives in its own group: the bar is the group's first rectangle.
@@ -65,7 +65,7 @@ function SchedulePlot({ served, turnaround }) {
         const { narrow, left, right, header, row, lane, top, height } = scheduleLayout(width);
         const scale = (right - left) / 60;
         const x = minute => left + scale * minute;
-        const axisY = height - 24;
+        const axisY = height - 45;
         return (
           <>
             <defs>
@@ -81,10 +81,13 @@ function SchedulePlot({ served, turnaround }) {
                   y={axisY + 16}
                   anchor={tick === 0 && narrow ? 'start' : tick === 60 ? 'end' : 'middle'}
                 >
-                  {tick} min
+                  {tick}
                 </T>
               </g>
             ))}
+            <T x={width / 2} y={height - 7} anchor="middle">
+              Minutes
+            </T>
             {stationOptions.map(([id, name], index) => {
               const y = top + lane * index + header;
               // The fixture has at most two overlapping requests per station.
@@ -119,31 +122,18 @@ function SchedulePlot({ served, turnaround }) {
                       const showPriority = barWidth >= textWidth(request.id) + textWidth('P1') + 14;
                       return (
                         <g key={request.id}>
-                          {booked ? (
-                            <rect
-                              x={x(request.start)}
-                              y={rowY}
-                              width={barWidth}
-                              height="20"
-                              rx="3"
-                              fill={wave}
-                              fillOpacity=".24"
-                              stroke={wave}
-                              strokeWidth="1.4"
-                            />
-                          ) : (
-                            <rect
-                              x={x(request.start)}
-                              y={rowY}
-                              width={barWidth}
-                              height="20"
-                              rx="3"
-                              fill="none"
-                              stroke={danger}
-                              strokeWidth="1.4"
-                              strokeDasharray="4 3"
-                            />
-                          )}
+                          <rect
+                            x={x(request.start)}
+                            y={rowY}
+                            width={barWidth}
+                            height="20"
+                            rx="3"
+                            fill={request.mission === 'Wren' ? secondary : wave}
+                            fillOpacity=".22"
+                            stroke={booked ? ink : danger}
+                            strokeWidth="1.5"
+                            strokeDasharray={booked ? undefined : '4 3'}
+                          />
                           {booked && turnaround > 0 && request.end < 60 && (
                             <rect
                               x={x(request.end)}
@@ -205,11 +195,20 @@ export function ScheduleLab({ initialPolicy, initialTurnaround }) {
       </PlotStage>
       <Legend
         items={[
-          ['Decision booked (solid, upper row)', wave, 'band'],
+          ['Larkspur', wave, 'band'],
+          ['Wren', secondary, 'band'],
+          ['Booked (upper row)', ink],
           ['Unserved (dashed, lower rows)', danger, 'dashed'],
           ['Station turnaround (hatched)', signal, 'band'],
         ]}
       />
+      <ul className="ops-request-key">
+        {scheduleRequests.map(r => (
+          <li key={r.id}>
+            <strong>{r.id}</strong> · {r.mission} · <strong>P{r.priority}</strong> · {r.volumeGbit} Gbit
+          </li>
+        ))}
+      </ul>
       <Controls>
         <Select
           name="Scheduling policy"
@@ -229,26 +228,25 @@ export function ScheduleLab({ initialPolicy, initialTurnaround }) {
       <Metrics
         items={[
           [
-            'Decision requests booked',
+            'Requests booked',
             result.served.length + ' of ' + scheduleRequests.length,
             ratio >= 0.7 ? 'success' : ratio >= 0.5 ? 'signal' : 'danger',
           ],
-          ['Model booked volume', gbit(result.volumeGbit), 'primary'],
-          ['Model weighted value', result.weightedValue + ' weighted units'],
+          ['Booked volume', gbit(result.volumeGbit), 'primary'],
+          ['Weighted value', result.weightedValue + ' weighted units'],
           [
-            'Decision highest-priority requests served',
+            'Highest-priority requests served',
             result.priorityOneServed + ' of ' + result.priorityOneTotal,
             result.priorityOneServed === result.priorityOneTotal ? 'success' : 'signal',
           ],
         ]}
       />
       <Scope>
-        Given ten synthetic requests · Model fixed windows and requested volumes · Decision allocation policy and
-        turnaround.
+        Choose a booking rule and a turnaround time. All ten requests keep their own time windows and volumes.
       </Scope>
       <p className="lab-caption">
-        Modelled station and spacecraft conflicts both apply. The exhaustive policy maximises the declared score
-        over ten requests. Volumes are assumptions held fixed across policies.
+        Station and spacecraft conflicts both apply. The exhaustive policy maximises the declared score over ten
+        requests. Volumes are assumptions held fixed across policies.
       </p>
       <Ledger
         label="Inspect requests and conflicts"
@@ -260,7 +258,7 @@ export function ScheduleLab({ initialPolicy, initialTurnaround }) {
           'End (min)',
           'Priority',
           'Volume (Gbit)',
-          'Decision',
+          'Outcome',
           'Conflicts with booked',
         ]}
         rows={scheduleRequests.map(request => [
@@ -347,7 +345,7 @@ function RecorderPlot({ rows, passes, skipped, capacity, max }) {
       fitContainer
       height={292}
       yUnit="Data (Gbit)"
-      label="Model recorder fill as a filled area, cumulative overflow, station windows and the capacity limit, with the missed pass and overflow onset marked"
+      label="Recorder fill as a filled area, cumulative overflow, station windows and the capacity limit, with the missed pass and overflow onset marked"
       xLabel="Elapsed time (h)"
       yLabel="Data (Gbit)"
       xDomain={[0, 24]}
@@ -508,7 +506,7 @@ export function RecorderLab({
       </PlotStage>
       <Legend
         items={[
-          ['Model stored (filled)', wave, 'band'],
+          ['Stored (filled)', wave, 'band'],
           ['Cumulative loss (hatched when present)', danger],
           [`Capacity · ${capacityGbit} Gbit`, signal, 'dashed'],
           ['Contact window', secondary, 'band'],
@@ -562,14 +560,14 @@ export function RecorderLab({
       <Metrics
         items={[
           [
-            'Model peak fill',
+            'Peak fill',
             gbit(fixed(result.peakGbit, 1)),
             result.peakGbit > 0.9 * capacityGbit ? 'signal' : 'primary',
           ],
-          ['Model data downlinked', gbit(fixed(result.downlinkedGbit, 1)), 'success'],
-          ['Model data lost', gbit(fixed(result.lostGbit, 1)), overflow ? 'danger' : undefined],
-          ['Model final fill', gbit(fixed(result.endGbit, 1))],
-          ['Decision capacity status', overflow ? 'Overflow' : 'Within capacity', overflow ? 'danger' : 'success'],
+          ['Data downlinked', gbit(fixed(result.downlinkedGbit, 1)), 'success'],
+          ['Data lost', gbit(fixed(result.lostGbit, 1)), overflow ? 'danger' : undefined],
+          ['Final fill', gbit(fixed(result.endGbit, 1))],
+          ['Capacity status', overflow ? 'Overflow' : 'Within capacity', overflow ? 'danger' : 'success'],
         ]}
       />
       {overflow && (
@@ -578,8 +576,8 @@ export function RecorderLab({
         </p>
       )}
       <Scope>
-        Given recording rate and recorder size · Model 10 s replay at a stable 5° contact mask · Decision imaging
-        duration and contact availability.
+        The recorder updates every ten seconds using a minimum elevation of 5°. Change the imaging time or remove a
+        contact to check the effect on storage.
       </Scope>
       <p className="lab-caption">
         Starts with {gbit(actualStart)} after applying capacity to the requested starting fill. The vertical scale
@@ -799,9 +797,9 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
       </PlotStage>
       <Legend
         items={[
-          ['Model charge', wave],
+          ['Charge', wave],
           ['Below floor', danger],
-          ['Decision 70% floor', signal, 'dashed'],
+          ['70% floor', signal, 'dashed'],
           ['Eclipse', muted, 'band'],
           ['Imaging', wave, 'band'],
           ['Downlink', secondary, 'band'],
@@ -845,23 +843,15 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
       </Controls>
       <Metrics
         items={[
-          [
-            'Model eclipse each orbit',
-            result.eclipseMin === 0 ? 'Full sun · 0 min' : min(fixed(result.eclipseMin, 2)),
-          ],
-          ['Model minimum charge', percent(result.minSoc), result.minSoc < 0.7 ? 'danger' : 'primary'],
-          ['Model ending charge', percent(result.endSoc)],
-          [
-            'Model unmet demand',
-            fixed(result.unservedWh, 1) + ' Wh',
-            result.unservedWh > 0 ? 'danger' : undefined,
-          ],
-          ['Decision floor check', status, tone],
+          ['Eclipse each orbit', result.eclipseMin === 0 ? 'Full sun · 0 min' : min(fixed(result.eclipseMin, 2))],
+          ['Minimum charge', percent(result.minSoc), result.minSoc < 0.7 ? 'danger' : 'primary'],
+          ['Ending charge', percent(result.endSoc)],
+          ['Unmet demand', fixed(result.unservedWh, 1) + ' Wh', result.unservedWh > 0 ? 'danger' : undefined],
+          ['Floor check', status, tone],
         ]}
       />
       <Scope>
-        Given load, battery capacity and array power · Model cylindrical shadow and constant loads between events ·
-        Decision 70% charge floor.
+        The shadow is cylindrical. Loads stay constant between changes. Check whether charge falls below 70%.
       </Scope>
       <p className="lab-caption">
         The curve uses your chosen start. The lower scales enlarge the two fixed starts for comparison and adjust
@@ -894,7 +884,7 @@ export function LoadLab({ initialOffset }) {
       label={`Combined demand reaches ${peak} watts`}
       height={238}
       controls={<Slider name="Radio start (min)" min={0} max={8} value={offset} onChange={set} format={min} />}
-      note={`Model peak ${peak} W. The dashed line marks this plan’s limit. Both jobs last six minutes. Moving a transmission also needs a station booking.`}
+      note={`Peak ${peak} W. The dashed line marks this plan’s limit. Both jobs last six minutes. Moving a transmission also needs a station booking.`}
     >
       {width => <Demand width={width} offset={offset} />}
     </CaseLab>

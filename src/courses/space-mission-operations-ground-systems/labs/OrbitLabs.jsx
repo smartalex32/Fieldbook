@@ -189,7 +189,7 @@ export function GroundTrackLab({ initialAltitude, initialInclination, initialOrb
       onStep={() => { setPlaying(false); setTime(value => (Math.min(value,total) + period / 24) % total); }}
       onReset={() => { setPlaying(false); setTime(0); }} stepLabel="Step 1/24 lap"
       readout={`Orbit ${Math.min(orbits, Math.floor(now / period) + 1)} of ${orbits} · elevation ${fixed(elevationDeg, 1)}°`} />
-    <Legend items={[[`${station.name} station`, ink, 'square'], ['Model ground track', wave], ['Access arc inside footprint', secondary],
+    <Legend items={[[`${station.name} station`, ink, 'square'], ['Ground track', wave], ['Access arc inside footprint', secondary],
       ['Footprint at elevation mask', signal, 'band']]} />
     <Controls>
       <Slider name="Elapsed seconds" min={0} max={Math.round(total)} value={Math.round(now)} format={() => clockTime(now)} onChange={value=>{setPlaying(false);setTime(Math.min(value,total));}} />
@@ -200,12 +200,12 @@ export function GroundTrackLab({ initialAltitude, initialInclination, initialOrb
       <Select name="Station" options={stationOptions} value={stationId} onChange={setStation} />
     </Controls>
     <Metrics items={[
-      ['Model orbital period', fixed(period / 60, 2) + ' min', 'primary'],
-      ['Model westward shift', fixed(trackShift(altitudeKm).degrees, 2) + '° per orbit'],
-      ['Model footprint radius', fixed(edge.groundRadiusKm, 0) + ' km on surface', 'signal'],
-      ['Model range at mask', fixed(edge.slantRangeKm, 0) + ' km'],
+      ['Orbital period', fixed(period / 60, 2) + ' min', 'primary'],
+      ['Westward shift', fixed(trackShift(altitudeKm).degrees, 2) + '° per orbit'],
+      ['Footprint radius', fixed(edge.groundRadiusKm, 0) + ' km on surface', 'signal'],
+      ['Range at mask', fixed(edge.slantRangeKm, 0) + ' km'],
     ]} />
-    <Scope>Given altitude and station coordinates · Model circular orbit and spherical Earth, with fixed node drift · Decision station elevation mask.</Scope>
+    <Scope>Choose the station and minimum elevation. The orbit is circular and Earth is a sphere. The orbit plane turns at a fixed rate.</Scope>
     <p className="lab-caption">The section keeps the station at the top. The blue point follows the angular distance to the spacecraft on one side, regardless of compass direction. The orange arc is the footprint. The map shows longitude horizontally and latitude vertically, with coarse coastlines for orientation. The teaching sphere uses a radius of {earthRadius} km. At a 90° mask the footprint reduces to the station point. The fixed node drift is a teaching input for all settings.</p>
     <Ledger label="Inspect ground-track coordinates" columns={['Elapsed time', 'Latitude (°)', 'Longitude (°)']}
       rows={segments.flat().filter((_, index) => index % 16 === 0).map(point =>
@@ -303,19 +303,19 @@ export function ContactWindowsLab({ initialMask, initialNetwork, initialHours })
       <WindowPlot hours={hours} stationIds={stationIds} matches={byStation} gap={gap} />
       <FirstWindows id={stationIds[0]} hours={hours} selected={byStation[stationIds[0]].passes} mask={maskDeg} />
     </PlotStage>
-    <Legend items={[['Model window (fill height = peak elevation)', wave, 'band'], ['Longest uncovered gap', danger, 'band']]} />
+    <Legend items={[['Window (fill height = peak elevation)', wave, 'band'], ['Longest uncovered gap', danger, 'band']]} />
     <Controls>
       <Slider name="Elevation mask (°)" min={0} max={90} value={maskDeg} format={degrees} onChange={setMask} />
       <Select name="Station network" options={networkOptions} value={network} onChange={setNetwork} />
       <Slider name="Planning horizon (h)" min={4} max={24} step={4} value={hours} format={value => value + ' h'} onChange={setHours} />
     </Controls>
     <Metrics items={[
-      ...stationIds.map(id => [`Model ${stations[id].name} windows`, byStation[id].count + ' · ' + fixed(byStation[id].totalMin, 2) + ' min',
+      ...stationIds.map(id => [`${stations[id].name} windows`, byStation[id].count + ' · ' + fixed(byStation[id].totalMin, 2) + ' min',
         byStation[id].count ? 'primary' : 'danger']),
-      ['Model station-minutes', fixed(totalMin, 1) + ' min'],
-      ['Model longest uncovered gap', fixed(gapMin, 1) + ' min', tone],
+      ['Station-minutes', fixed(totalMin, 1) + ' min'],
+      ['Longest uncovered gap', fixed(gapMin, 1) + ' min', tone],
     ]} />
-    <Scope>Given orbit and station positions · Model predicted windows on a 10 s sample grid · Decision minimum elevation.</Scope>
+    <Scope>The orbit and station positions determine when the spacecraft is visible. The lab samples every ten seconds and refines the crossing times for the elevation you choose.</Scope>
     <p className="lab-caption">The teaching sphere uses a radius of {earthRadius} km. Windows are clipped at the planning horizon. Simultaneous contacts count separately toward station-minutes and as shared coverage in the uncovered gap. The badge compares that gap with one {fixed(periodMin, 1)} min orbit. The ten-second sampling can miss short passes. The model omits terrain and refraction and supplies no calibrated timing error.</p>
     <Ledger label="Inspect predicted contact windows" columns={['Station', 'Start', 'End', 'Duration (min)', 'Peak elevation (°)']}
       rows={passes.length ? passes.map(pass => [stations[pass.station].name, clockTime(pass.start),
@@ -356,7 +356,7 @@ function LinkPlot({ samples, link, endMin }) {
   const xTicks = niceTicks(0, endMin, 5).filter(value => value <= endMin + 1e-9);
   const peak = samples.reduce((best, sample) => sample.margin > best.margin ? sample : best, samples[0]);
   return <Axes fitContainer height={262} yUnit="Margin (dB)"
-    label="Model margin at the selected fixed rate with a 1.5 decibel sensitivity band either side, the 3 decibel decision reserve, and the usable fixed-rate interval"
+    label="Margin at the selected fixed rate with a 1.5 decibel sensitivity band either side, the 3 decibel reserve, and the usable fixed-rate interval"
     xLabel="Elapsed pass time (min)" yLabel="Fixed-rate margin (dB)" xDomain={[0, endMin]} yDomain={[yTicks[0], yTicks.at(-1)]}
     xTicks={xTicks} yTicks={yTicks}>
     {(x, y, top, bottom, left, right) => {
@@ -429,13 +429,12 @@ export function PassLinkLab({ initialMask, initialPolicy, initialRate, initialSe
       captionRight={policy === 'adaptive' ? 'Adaptive rate selected' : `Fixed ${rate} Mbit/s selected`}>
       {profile ? <div className="ops-stage-stack">
         <LinkPlot samples={samples} link={link} endMin={endMin} />
+        <Legend items={[['Fixed-rate margin', wave], ['±1.5 dB sensitivity', wave, 'band'], ['3 dB reserve', signal, 'dashed'], ['Usable at fixed rate', secondary]]} />
         {reference && <RatePlot adaptive={adaptive} fixedRate={reference} endMin={endMin}
           capBps={link.maxRateBps} />}
+        {reference && <Legend items={[[`Adaptive · ${fixed(adaptive.volumeBits/1e9,2)} Gbit`, wave, 'band'], [`Fixed · ${fixed(reference.volumeBits/1e9,2)} Gbit`, secondary]]} />}
       </div> : <p role="status" className="lab-caption" style={{ padding: '1rem' }}>No contact above mask.</p>}
     </PlotStage>
-    <Legend items={[['Model fixed-rate margin', wave], ['±1.5 dB sensitivity', wave, 'band'], ['Decision 3 dB reserve', signal, 'dashed'],
-      ['Usable at fixed rate', secondary],
-      ...(reference ? [[`Adaptive · ${fixed(adaptive.volumeBits/1e9,2)} Gbit`, wave, 'band'], [`Fixed · ${fixed(reference.volumeBits/1e9,2)} Gbit`, secondary]] : [])]} />
     <Controls>
       <Slider name="Elevation mask (°)" min={0} max={90} value={maskDeg} format={degrees} onChange={value => { setMask(value); setRank(0); }} />
       <Select name="Highmoor pass by peak elevation" options={passes.length ? passes.map((item, index) =>
@@ -446,13 +445,13 @@ export function PassLinkLab({ initialMask, initialPolicy, initialRate, initialSe
       <Slider name="Station gain-to-noise temperature (dB/K)" min={15} max={35} value={gain} format={value => value + ' dB/K'} onChange={setGain} />
     </Controls>
     <Metrics items={[
-      ['Model geometric duration', fixed(profile?.geometricS ?? 0, 2) + ' s'],
-      ['Model usable duration', fixed(usable, 2) + ' s', usable > 0 ? 'success' : 'danger'],
-      ['Model nominal transfer volume', fixed((profile?.volumeBits ?? 0) / 1e9, 2) + ' Gbit', 'primary'],
+      ['Geometric duration', fixed(profile?.geometricS ?? 0, 2) + ' s'],
+      ['Usable duration', fixed(usable, 2) + ' s', usable > 0 ? 'success' : 'danger'],
+      ['Nominal transfer volume', fixed((profile?.volumeBits ?? 0) / 1e9, 2) + ' Gbit', 'primary'],
       ...(comparison ? [[policy === 'fixed' ? 'Adaptive comparison' : 'Fixed comparison', fixed(comparison.volumeBits / 1e9, 2) + ' Gbit']] : []),
-      ['Model maximum range at mask', fixed(footprint(larkspurOrbit.altitudeKm, maskDeg).slantRangeKm, 0) + ' km'],
+      ['Maximum range at mask', fixed(footprint(larkspurOrbit.altitudeKm, maskDeg).slantRangeKm, 0) + ' km'],
     ]} />
-    <Scope>Given X-band frequency and station sensitivity · Model free-space budget with ±1.5 dB illustrative sensitivity · Decision 3 dB reserve.</Scope>
+    <Scope>The X-band calculation allows a 3 dB reserve. The band shows the effect of changing the signal relative to noise by 1.5 dB in either direction.</Scope>
     <p className="lab-caption">The axes adjust to pass length and margin. The upper chart keeps the fixed rate as a reference in both policies. The adaptive estimate holds required energy per bit relative to noise density constant across rates. It caps the rate at 150 Mbit/s and counts no transfer below the synthetic modem’s 1 Mbit/s minimum. Real modems switch between modes that can have different requirements. The replay leaves out acquisition time and payload overhead.</p>
     <Ledger label="Inspect pass geometry and budget" columns={['Elapsed time', 'Elevation (°)', 'Range (km)', 'C/N₀ (dBHz)', 'Policy rate (Mbit/s)', 'Volume to end of step (Gbit)']}
       rows={profile ? profile.samples.filter((_, index, rows) => index % 30 === 0 || index === rows.length - 1).map(sample =>

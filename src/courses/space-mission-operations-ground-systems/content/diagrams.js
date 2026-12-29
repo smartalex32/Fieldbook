@@ -1,7 +1,7 @@
 export const diagrams = {
   'river-request': [
     'From request to recording',
-    'The wait from 09:00 to 13:40 is 4 hours 40 minutes. The river image still has to reach a station and become a map.',
+    'The request waits 4 hours 40 minutes for the image. The station must still receive it and the science team must turn it into a map for the agency.',
   ],
   'station-globe': [
     'Three places to listen',
@@ -95,6 +95,10 @@ export const diagrams = {
     'Two radio paths at one altitude',
     'At a 5° elevation the path stretches to 2,329 km. Straight overhead it is 600 km. The longer path adds about 11.78 dB of loss at the same frequency.',
   ],
+  'link-ledger': [
+    'What remains at the edge of the pass?',
+    'At 5° the carrier-to-noise density ratio is 82.53 dBHz. Subtract the rate term and the receiver requirement. The enlarged scale shows a shortfall of 1.86 dB.',
+  ],
   'rate-area': [
     'Only the middle carries data',
     'At 50 Mbit/s the shaded 490 seconds carry 24.5 Gbit. The empty ends of this 619.63-second pass still count as time above the mask.',
@@ -117,7 +121,7 @@ export const diagrams = {
   ],
   'recorder-step': [
     'A single recording',
-    'The darker section shows the new 36 Gbit beside the original 40 Gbit. Together they occupy 76 Gbit of the 256 Gbit recorder.',
+    'The solid section shows the new 36 Gbit beside the original 40 Gbit. Together they occupy 76 Gbit of the 256 Gbit recorder.',
   ],
   'recorder-peaks': [
     'The busiest moment of the day',

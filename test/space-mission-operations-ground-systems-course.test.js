@@ -105,7 +105,7 @@ test('course media follows the outline and lazy-loads away from the catalog', ()
   assert.equal(course.Sources.$$typeof, Symbol.for('react.lazy'));
 });
 
-test('all 93 drawings follow the concepts named in the visual plan', () => {
+test('all planned drawings and the review additions follow the concepts named in the visual plan', () => {
   const document = readFileSync(new URL('../docs/space-mission-operations-ground-systems-visual-plan.md', import.meta.url), 'utf8');
   const sections = document.split(/^### \d+\. /m).slice(1);
   assert.equal(sections.length, lessons.length);
@@ -113,6 +113,7 @@ test('all 93 drawings follow the concepts named in the visual plan', () => {
   for (const [i, lesson] of lessons.entries()) {
     const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([\w-]+)` after “(.+?)”\. /gm)]
       .map(([, id, after]) => [after, id]);
+    if (lesson.id === 'link-during-a-pass') expected.splice(1, 0, ['Keep the decibel ledger', 'link-ledger']);
     const positions = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
     assert.deepEqual(positions, expected, lesson.id);
     for (const [after, id] of positions) {
@@ -120,5 +121,5 @@ test('all 93 drawings follow the concepts named in the visual plan', () => {
       ids.add(id);
     }
   }
-  assert.equal(ids.size, 93);
+  assert.equal(ids.size, 94);
 });

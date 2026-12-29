@@ -1,22 +1,48 @@
 import React from 'react';
-import { Bar, Dot, Label, Line, River, Ruler, Span, c } from './parts.jsx';
+import { Bar, Arrow, Craft, Desk, Dish, Dot, Label, Line, River, Ruler, Span, c } from './parts.jsx';
 import { deliveryBatch } from '../labs/cases.js';
 import { stations } from '../labs/models.js';
 
 function Request() {
   return (
     <>
-      <River />
-      <Line d="M20 103H380M20 103v-22M380 103v-22" color={c.secondary} />
-      <Label x={20} y={127} anchor="start">
-        Request · 09:00
-      </Label>
-      <Label x={380} y={127} anchor="end">
-        Capture · 13:40
-      </Label>
-      <Span x={20} end={380} y={176}>
+      <Span x={61} end={326} y={42}>
         4 h 40 min
       </Span>
+      <Label x={61} y={73}>
+        09:00
+      </Label>
+      <Label x={326} y={73}>
+        13:40
+      </Label>
+      <Bar x={42} y={92} w={38} h={47} />
+      <Line d="M49 104h24m-24 10h24m-24 10h16" color={c.ink} />
+      <Desk x={192} y={113} />
+      <Craft x={326} y={102} />
+      <River x={274} y={131} w={104} h={21} />
+      <Arrow x1={95} x2={146} y1={115} y2={115} />
+      <Arrow x1={236} x2={279} y1={115} y2={115} />
+      {['Request', 'Control team', 'Capture'].map((s, i) => (
+        <Label x={61 + 132 * i} y={180} key={s}>
+          {s}
+        </Label>
+      ))}
+      <Arrow x1={326} x2={326} y1={194} y2={224} />
+      <Label x={233} y={216}>
+        Later
+      </Label>
+      <Dish x={326} y={272} tilt={0} />
+      <Desk x={192} y={267} />
+      <River x={25} y={243} w={72} h={47} />
+      <Line d="M25 243h72v47H25zM49 243v47m24 0v-47" />
+      {[287, 148].map(x => (
+        <Arrow key={x} x1={x} x2={x - 40} y1={266} y2={266} />
+      ))}
+      {['Map delivered', 'Science team', 'Station'].map((s, i) => (
+        <Label x={61 + 132 * i} y={328} key={s}>
+          {s}
+        </Label>
+      ))}
     </>
   );
 }
@@ -207,7 +233,7 @@ function Poll({ shift = false }) {
           </Label>
           <path d="M200 34l12 12-12 12-12 -12Z" fill={c.secondary} />
           <Label x={200} y={85}>
-            Decision
+            Go or hold
           </Label>
           <Span x={29} end={371} y={201}>
             12 min
@@ -219,7 +245,7 @@ function Poll({ shift = false }) {
 }
 
 export default {
-  'river-request': [198, Request],
+  'river-request': [355, Request],
   'station-globe': [282, Globe],
   'phase-strip': [270, Phases],
   'staffing-strip': [255, Staffing],

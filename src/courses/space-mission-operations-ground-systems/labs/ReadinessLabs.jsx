@@ -10,8 +10,9 @@ export function GuardLab({ initialAge }) {
   const age = known ? minutes : null;
   const { eligible, ready } = guardCheck(plan, station, age);
   const count = ready.filter(Boolean).length;
-  const reasons = ['plan missing', 'station unavailable', known ? 'sample too old' : 'sample time missing']
-    .filter((_, i) => !ready[i]);
+  const reasons = ['plan missing', 'station unavailable', known ? 'sample too old' : 'sample time missing'].filter(
+    (_, i) => !ready[i],
+  );
   const reception = station ? 'Reception continues.' : 'No reception without a station.';
   return (
     <CaseLab

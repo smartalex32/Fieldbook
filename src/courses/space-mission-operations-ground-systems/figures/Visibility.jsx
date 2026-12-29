@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bar, Craft, Dish, Dot, Graph, Label, Line, Ruler, Span, c } from './parts.jsx';
+import { Bar, Arrow, Craft, Dish, Dot, Graph, Label, Line, Ruler, Span, c } from './parts.jsx';
 import {
   EARTH_RADIUS_KM,
   findPasses,
@@ -73,6 +73,62 @@ export function Cap({ angle = footprint(600, 5).centralAngleDeg, separation = 0,
   );
 }
 
+function Edge() {
+  const angle = footprint(600, 5).centralAngleDeg;
+  const a = (angle * Math.PI) / 180;
+  const r = 180,
+    cy = 251,
+    edge = 200 + r * Math.sin(a),
+    h = cy - r * Math.cos(a);
+  const satellite = cy - r * (1 + 600 / EARTH_RADIUS_KM);
+  return (
+    <>
+      <path
+        d="M20 251A180 180 0 0 1 380 251"
+        stroke={c.axis}
+        strokeWidth={2}
+        fill={c.secondary}
+        fillOpacity={0.06}
+      />
+      <Line d={`M${400 - edge} ${h}A180 180 0 0 1 ${edge} ${h}`} color={c.accent} width={6} />
+      <Line d={`M200 ${satellite}V251L${edge} ${h}`} dash="5 5" />
+      <Line d={`M200 ${satellite}L${edge} ${h}`} color={c.primary} width={3} />
+      <Dot x={200} y={satellite} />
+      <Dot x={200} y={251} color={c.ink} r={3} />
+      <Line d="M200 194A57 57 0 0 1 219 197" color={c.primary} />
+      <Label x={200} y={30}>
+        Larkspur · 600 km
+      </Label>
+      <Label x={113} y={138}>
+        Footprint
+      </Label>
+      <Line d="M126 119L156 81" color={c.accent} />
+      <Label x={267} y={194}>
+        19.42°
+      </Label>
+      <Line d="M219 188L231 182" />
+      <Label x={200} y={281}>
+        Earth’s centre
+      </Label>
+      <Label x={200} y={312}>
+        View from the edge · enlarged
+      </Label>
+      <Line d="M37 368H365" dash="5 4" />
+      <Line d="M37 368L365 339.3" color={c.primary} width={3} />
+      <Dot x={37} y={368} />
+      <Label x={205} y={339}>
+        Sight line
+      </Label>
+      <Label x={331} y={360}>
+        5°
+      </Label>
+      <Label x={205} y={394}>
+        Local horizontal
+      </Label>
+    </>
+  );
+}
+
 function Tracks() {
   const period = orbitalPeriod(600);
   const x = d => 200 + d,
@@ -96,10 +152,30 @@ function Tracks() {
         return (
           <g key={i}>
             <Line d={path} color={color} dash={i ? '6 4' : undefined} />
+            <Arrow
+              x1={x(data[6].lonDeg)}
+              y1={y(data[6].latDeg)}
+              x2={x(data[27].lonDeg)}
+              y2={y(data[27].latDeg)}
+              color={color}
+              head={12}
+            />
+            <Label x={i ? 136 : 240} y={122} color={color}>
+              Lap {i + 1}
+            </Label>
             <Dot x={x(data[0].lonDeg)} y={136} color={color} />
           </g>
         );
       })}
+      <Label x={284} y={162}>
+        Equator
+      </Label>
+      <Label x={284} y={85}>
+        60° N
+      </Label>
+      <Label x={284} y={205}>
+        60° S
+      </Label>
       {[-180, -90, 0, 90, 180].map(d => (
         <Label key={d} x={x(d)} y={250} size={13}>
           {d}°
@@ -252,28 +328,102 @@ function Area() {
   const fixed = passLinkProfile(pass, stations.highmoor, { policy: 'fixed' });
   const start = fixed.samples.find(s => s.rateBps > 0).t;
   return (
-    <Graph top="Rate (Mbit/s)" bottom="Seconds from rise" x={[0, 175, 350, 525, 700]} y={[0, 20, 40, 60]}>
-      {(x, y) => (
-        <>
-          <Bar x={x(start)} y={y(50)} w={x(fixed.usableS) - x(0)} h={171 - y(50)} />
-          <Line d={`M${x(fixed.geometricS)} 46V171`} color={c.accent} dash="4 4" />
-          <Label x={x(310)} y={y(30)}>
-            24.5 Gbit
-          </Label>
-        </>
-      )}
-    </Graph>
+    <g transform="translate(0 52)">
+      <Label x={367} y={-25} anchor="end">
+        Pass ends · {fixed.geometricS.toFixed(2)} s
+      </Label>
+      <Line d="M330 -16V36" dash="4 4" />
+      <Graph top="Rate (Mbit/s)" bottom="Seconds from rise" x={[0, 175, 350, 525, 700]} y={[0, 20, 40, 60]}>
+        {(x, y) => (
+          <>
+            <Bar x={x(start)} y={y(50)} w={x(fixed.usableS) - x(0)} h={171 - y(50)} />
+            <Line d={`M${x(fixed.geometricS)} 36V171`} color={c.muted} dash="4 4" />
+            <Span x={x(start)} end={x(start + fixed.usableS)} y={49}>
+              {fixed.usableS} s
+            </Span>
+            <Label x={x(310)} y={y(30) + 6}>
+              24.5 Gbit
+            </Label>
+          </>
+        )}
+      </Graph>
+    </g>
+  );
+}
+
+function LinkLedger() {
+  const steps = [
+    ['Radiated power', 10],
+    ['Path loss', -178.07],
+    ['Other losses', -3],
+    ['Station gain / noise', 25],
+    ['Boltzmann term', 228.6],
+  ];
+  const x = v => 256 + v * 1.16;
+  let total = 0;
+  return (
+    <>
+      <Label x={200} y={24}>
+        Link at 5° · decibel steps
+      </Label>
+      {steps.map(([name, v], i) => {
+        const from = total;
+        total += v;
+        const y = 51 + 46 * i;
+        return (
+          <g key={name}>
+            <Label x={27} y={y} anchor="start">
+              {name}
+            </Label>
+            <Label x={373} y={y} anchor="end">
+              {v > 0 ? '+' : '−'}
+              {Math.abs(v)}
+            </Label>
+            <Arrow
+              x1={x(from)}
+              x2={x(total)}
+              y1={y + 15}
+              y2={y + 15}
+              head={Math.min(8, Math.abs(v) * 0.8)}
+              color={v < 0 ? c.accent : c.primary}
+            />
+          </g>
+        );
+      })}
+      <Label x={200} y={291}>
+        Carrier to noise · {total.toFixed(2)} dBHz
+      </Label>
+      <Label x={200} y={326}>
+        82.53 − 76.99 for rate = 5.54 dB
+      </Label>
+      <Label x={200} y={354}>
+        5.54 − 4.40 required = 1.14 dB
+      </Label>
+      <Label x={200} y={392}>
+        Margin · enlarged scale (dB)
+      </Label>
+      <Label x={30} y={424} anchor="start">
+        Available · 1.14
+      </Label>
+      <Label x={371} y={424} anchor="end">
+        Reserve · 3
+      </Label>
+      <Bar x={30} y={438} w={85 * 1.14} h={18} />
+      <Line d="M285 431V465" dash="5 4" color={c.accent} width={3} />
+      <Ruler x={v => 30 + 85 * v} y={470} values={[0, 1, 2, 3, 4]} label="" />
+    </>
   );
 }
 
 export default {
   'local-rise': [240, Rise],
-  'access-cap': [272, Cap],
+  'access-cap': [405, Edge],
   'track-seam': [295, Tracks],
   'lap-time': [302, Radius],
   'mask-radius': [240, Mask],
   'pass-cross': [240, Cross],
   'day-gaps': [230, Gaps],
   'slant-link': [251, Slant],
-  'rate-area': [240, Area],
+  'link-ledger': [512, LinkLedger],
+  'rate-area': [295, Area],
 };

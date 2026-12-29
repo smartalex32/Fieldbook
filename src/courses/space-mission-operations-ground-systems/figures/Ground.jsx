@@ -101,21 +101,27 @@ function Dishes() {
 function Offers() {
   return (
     <>
-      <Label x={20} y={25} anchor="start">
-        A · 22 dB/K
-      </Label>
-      <Label x={380} y={25} anchor="end">
-        B · 25 dB/K
+      <Label x={200} y={34}>
+        High pass
       </Label>
       <Line d="M30 189Q200 -85 370 189" color={c.primary} width={3} />
       <Line d="M30 189Q200 90 370 189" color={c.secondary} dash="5 4" width={3} />
       <Line d="M30 112H370" color={c.accent} dash="6 5" />
-      <Label x={43} y={97} color={c.accent}>
-        20°
+      <Label x={200} y={98} color={c.accent}>
+        B needs 20°
+      </Label>
+      <Label x={200} y={168} color={c.secondary}>
+        Low pass
       </Label>
       <Line d="M30 189H370" />
-      <Label x={200} y={215}>
+      <Label x={200} y={216}>
         Time through each pass
+      </Label>
+      <Label x={24} y={254} anchor="start">
+        A · 22 dB/K · takes both
+      </Label>
+      <Label x={24} y={283} anchor="start">
+        B · 25 dB/K · takes the high pass only
       </Label>
     </>
   );
@@ -167,7 +173,7 @@ export default {
   'control-trace': [240, Trace],
   'desk-lanes': [250, Desks],
   'dish-chain': [280, Dishes],
-  'offer-cut': [235, Offers],
+  'offer-cut': [305, Offers],
   'two-links': [216, Links],
   'held-frames': [240, BufferPlot],
 };

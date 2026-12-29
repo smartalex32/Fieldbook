@@ -116,14 +116,24 @@ export function Guards({ width = 400, plan = true, station = true, age = null })
   const { ready } = guardCheck(plan, station, age);
   return (
     <>
-      {['Plan','Station','Age'].map((name,i)=>{
-        const states=[plan ? 'Approved' : 'Missing',station ? 'Ready' : 'Unavailable',age === null ? 'Unknown' : age + ' min'];
-        const y=24+i*39;
-        return <g key={name}>
-          <Dot x={25} y={y} open={!ready[i]} color={ready[i]?c.secondary:c.accent} r={7}/>
-          <Label x={43} y={y+5} anchor="start">{name}</Label>
-          <Label x={width-20} y={y+5} anchor="end">{states[i]}</Label>
-        </g>
+      {['Plan', 'Station', 'Age'].map((name, i) => {
+        const states = [
+          plan ? 'Approved' : 'Missing',
+          station ? 'Ready' : 'Unavailable',
+          age === null ? 'Unknown' : age + ' min',
+        ];
+        const y = 24 + i * 39;
+        return (
+          <g key={name}>
+            <Dot x={25} y={y} open={!ready[i]} color={ready[i] ? c.secondary : c.accent} r={7} />
+            <Label x={43} y={y + 5} anchor="start">
+              {name}
+            </Label>
+            <Label x={width - 20} y={y + 5} anchor="end">
+              {states[i]}
+            </Label>
+          </g>
+        );
       })}
     </>
   );
@@ -142,7 +152,13 @@ export function Age({ width = 400, age = 7, station = true }) {
       <Label x={width / 2} y={167}>
         {station ? 'Reception continues' : 'No reception'}
       </Label>
-      {station ? <Arrow x1={24} y1={190} x2={width - 24} y2={190} color={c.secondary} head={10} /> : <Label x={width/2} y={192}>Station unavailable</Label>}
+      {station ? (
+        <Arrow x1={24} y1={190} x2={width - 24} y2={190} color={c.secondary} head={10} />
+      ) : (
+        <Label x={width / 2} y={192}>
+          Station unavailable
+        </Label>
+      )}
     </>
   );
 }

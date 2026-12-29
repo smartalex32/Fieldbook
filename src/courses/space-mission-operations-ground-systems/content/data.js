@@ -148,7 +148,7 @@ A residual is a corrected reading minus the time predicted for that pair. Choose
       + '\n\n' + refresher('probability-statistics-data-analysis', 'least-squares', 'Review the least-squares method for fitting a line.'),
     sources: [timeCodes('§3.2 Unsegmented and §3.3 Day segmented time codes'), bulletinC],
     lab: 'time-correlation', labOptions: { initialPairs: 8, initialCorrection: true, initialHours: 24 }, labPrompt: 'Turn delay correction off at eight fitted pairs. Compare the residual and the signed extrapolation error, then restore the correction and fit just two pairs.',
-    labModelNote: 'The clock is linear and the fixture supplies known truth. Uniform seeded timestamp noise is bounded by ±50 µs. The displayed extrapolation difference is only available in simulation.',
+    labModelNote: 'The clock is linear and we know the true time in this simulation. Uniform seeded timestamp noise is bounded by ±50 µs. The displayed extrapolation difference is only available in simulation.',
   }),
   practice('data-processing-levels', 'From raw frames to science products', 'Classify a data product by what processing it has received and report its coverage and timing.', {
     outcome: 'Identify the processing level of calibrated readings and carry missing coverage into a derived flood map.',

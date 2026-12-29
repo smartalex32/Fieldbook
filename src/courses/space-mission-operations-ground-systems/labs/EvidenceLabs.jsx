@@ -186,7 +186,7 @@ export function PacketLab({ initialPreset, initialSequence }) {
       ['Decoded packet size', header.packetOctets + ' octets'],
       ['Sequence gaps', gaps.missing + ' missing under ordered delivery', gaps.missing ? 'danger' : anomalies ? 'signal' : 'success'],
     ]} />}
-    <Scope>Given synthetic octets · Reference standard field layout · Decision which sequence gaps need investigation.</Scope>
+    <Scope>Read the six example bytes using the standard header fields. Check any gaps before deciding what happened.</Scope>
     <p className="lab-caption">Observed counter example: {counts.join(' → ')}. {gaps.gaps.map(gap =>
       gap.repeated ? 'Repeated ' + gap.after + '.' : gap.reordered ? 'Out-of-order or ambiguous count after ' + gap.after + '.' :
         gap.missing + ' absent after ' + gap.after + '.').join(' ') || 'No gaps or repeats.'} This replay treats backward jumps less than half the counter range as possible reordering. A field value alone cannot establish completeness or a loss cause.</p>
@@ -218,7 +218,7 @@ function ClockPlot({ result, extrapolateHours }) {
   const yTicks = niceTicks(Math.min(0, ...values) * scale, Math.max(0, ...values) * scale, 4);
   const xTicks = niceTicks(0, end, 5).filter(value => value <= end);
   return <Axes fitContainer height={286} yUnit={micro ? 'Time error (µs)' : 'Time error (ms)'}
-    label="Fitted clock time error against fixture truth for each pair, the fitted line, its extrapolation to the horizon and a two-sigma uncertainty envelope"
+    label="Fitted clock time error against the true clock for each pair, the fitted line, its extrapolation to the horizon and a two-sigma uncertainty envelope"
     xLabel="Onboard count (h)" yLabel="Time error" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)}
     xDomain={[0, end]} yDomain={[yTicks[0], yTicks.at(-1)]} yTicks={yTicks}>
     {(x, y, top, bottom, left, right) => {
@@ -290,13 +290,13 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
       <ChipToggle label="Correct travel and station delay" checked={correctDelay} onChange={setCorrect} />
     </Controls>
     <Metrics items={[
-      ['Model slope departure', fixed(result.driftPpm, 3) + ' ppm', 'primary'],
-      ['Model offset at count zero', fixed(result.offsetMs, 3) + ' ms'],
+      ['Slope departure', fixed(result.driftPpm, 3) + ' ppm', 'primary'],
+      ['Offset at count zero', fixed(result.offsetMs, 3) + ' ms'],
       ['Fit residual (root mean square)', fixed(result.rmsResidualUs, 2) + ' µs', result.rmsResidualUs > 100 ? 'danger' : 'success'],
-      ['Model extrapolation minus fixture truth', fixed(result.extrapolationErrorMs, 3) + ' ms', errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'],
+      ['Forecast error against the true clock', fixed(result.extrapolationErrorMs, 3) + ' ms', errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'],
     ]} />
-    <Scope>Given synthetic timestamp pairs with ±50 µs noise · Model constant drift and delay · Decision which pairs and corrections to use.</Scope>
-    <p className="lab-caption">The upper chart compares the inputs and fitted line with the known simulation clock. The axes adjust to the time span and error. Read microseconds (µs) or milliseconds (ms) as labelled. Its envelope uses the larger of the fit scatter and the fixture’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of fixture truth and must instead test the fit against fresh pairs.</p>
+    <Scope>The simulated clock drifts at a constant rate. Each arrival includes a delay and up to 50 µs of timing noise.</Scope>
+    <p className="lab-caption">The upper chart compares the inputs and fitted line with the known simulation clock. The axes adjust to the time span and error. Read microseconds (µs) or milliseconds (ms) as labelled. Its envelope uses the larger of the fit scatter and the simulation’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of the true clock and must instead test the fit against fresh pairs.</p>
     <Ledger label="Inspect synthetic clock pairs" columns={['Onboard count (s)', 'Range (km)', 'Observed arrival (s)', 'Input to fit (s)', 'Residual (µs)']}
       rows={result.rows.map(row => [row.count, fixed(row.rangeKm, 0), fixed(row.received, 6), fixed(row.estimate, 6),
         row.used ? fixed(row.residualS * 1e6, 1) : 'Excluded'])} />
@@ -397,22 +397,22 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
       [`Action ${red} °C (triangle)`, danger, 'dashed'], ['Inspection cursor', ink, 'dotted'], ['Caution active', signal, 'band'], ['Action active', danger, 'band']]} />
     <Controls>
       <Slider name="Persistence (samples)" min={1} max={8} value={persistence} onChange={setPersistence} />
-      <Slider name="Yellow caution (°C)" min={24} max={28} value={yellow} format={value => value + ' °C'} onChange={setYellow} />
-      <Slider name="Red action (°C)" min={29} max={35} value={red} format={value => value + ' °C'} onChange={setRed} />
+      <Slider name="Caution (°C)" min={24} max={28} value={yellow} format={value => value + ' °C'} onChange={setYellow} />
+      <Slider name="Action (°C)" min={29} max={35} value={red} format={value => value + ' °C'} onChange={setRed} />
       <Select name="Telemetry view" options={Object.entries(limitWindows).map(([id, [name]]) => [id, name])}
         value={window} onChange={value => { setWindow(value); setCursor(limitWindows[value][1]); }} />
       <Slider name="Inspect timestamp (min)" min={first} max={last} value={cursor} format={value => clockTime(value * 60)} onChange={setCursor} />
     </Controls>
     <Metrics items={[
       ['Observed at cursor', fixed(atCursor, 2) + ' °C', cursorTone],
-      ['Decision yellow alerts (day)', result.yellowEvents.length, result.yellowEvents.length ? 'signal' : undefined],
-      ['Decision red alerts (day)', result.redEvents.length, result.redEvents.length ? 'danger' : undefined],
-      ['Fixture glitch alerts (day)', result.falseAlarms, result.falseAlarms ? 'danger' : 'success'],
-      ['Decision sustained-event delay', result.alarmDelayMin === null ? 'No caution triggered' : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
+      ['Caution alerts today', result.yellowEvents.length, result.yellowEvents.length ? 'signal' : undefined],
+      ['Action alerts today', result.redEvents.length, result.redEvents.length ? 'danger' : undefined],
+      ['Alerts from glitches', result.falseAlarms, result.falseAlarms ? 'danger' : 'success'],
+      ['Delay in spotting the real rise', result.alarmDelayMin === null ? 'No caution triggered' : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
     ]} />
-    <Scope>Observed synthetic samples at one-minute intervals · Model seeded ±0.3 °C noise and fixed events · Decision high limits and persistence.</Scope>
-    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. Count the delay from its first reading above the yellow limit. The alarm strip latches each alert until the reading returns to its limit.</p>
-    <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Decision']}
+    <Scope>Readings come once a minute with up to 0.3 °C of noise. You choose the limits and how many consecutive high readings trigger an alert.</Scope>
+    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. Count the delay from its first reading above the caution limit. The alarm strip latches each alert until the reading returns to its limit.</p>
+    <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Outcome']}
       rows={tableMinutes.map(minute => [minute, fixed(oneDay[minute], 2),
         [result.yellowEvents.includes(minute) ? 'Caution' : '', result.redEvents.includes(minute) ? 'Action' : ''].filter(Boolean).join(' and ') || 'No new alert'])} />
   </OpsLab>;
@@ -476,18 +476,18 @@ export function TrendLab({ initialDays, initialThreshold }) {
       <TrendPlot fit={fit} days={days} threshold={threshold} />
     </PlotStage>
     <Legend items={[['Observed and fitted', secondary, 'marker'], ['Earlier observations', muted, 'square'],
-      ['Model trend', wave], ['Slope sensitivity band', wave, 'band'], [`Review at ${threshold} °C`, signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
+      ['Trend', wave], ['Slope sensitivity band', wave, 'band'], [`Review at ${threshold} °C`, signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
     <Controls>
       <Slider name="Days used in fit" min={10} max={60} value={days} format={value => value + ' days'} onChange={setDays} />
       <Slider name="Review threshold (°C)" min={22} max={32} value={threshold} format={value => value + ' °C'} onChange={setThreshold} />
     </Controls>
     <Metrics items={[
-      ['Model slope', fixed(fit.slope, 3) + ' °C/day', 'primary'],
-      ['Model residual spread', fixed(fit.residual, 3) + ' °C'],
-      ['Model crossing', crossing, tone],
-      ['Model slope sensitivity', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
+      ['Slope', fixed(fit.slope, 3) + ' °C/day', 'primary'],
+      ['Residual spread', fixed(fit.residual, 3) + ' °C'],
+      ['Crossing', crossing, tone],
+      ['Range of crossing days', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
     ]} />
-    <Scope>Observed synthetic daily means · Model linear fit with a two-standard-error slope sensitivity · Decision review threshold.</Scope>
+    <Scope>The line fits daily averages. The band shows the effect of changing the slope by two standard errors either way.</Scope>
     <p className="lab-caption">Latest observed mean is on day 59. The temperature scale adjusts to the fit. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures, and the thick threshold segment spans its earliest to latest crossing. It omits seasonal and calibration changes.</p>
     <Ledger label="Inspect daily means and fitted values" columns={['Day', 'Observed mean (°C)', 'Used in fit', 'Fitted mean (°C)']}
       rows={dailyMeans.map((value, day) => [day, fixed(value, 2), day >= 60 - days ? 'Yes' : 'No',
@@ -545,11 +545,11 @@ export function DiagnosisLab({ initialScenario }) {
     </div>
     <Metrics items={[
       ['Observed claims checked', Object.keys(observations).length + ' of ' + evidenceItems.length],
-      ['Model consistent causes', count, count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'],
-      ['Model suggested discriminator', next?.label ?? 'No remaining split', next ? 'signal' : undefined],
-      ['Decision in the exercise', decision, 'primary'],
+      ['Consistent causes', count, count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'],
+      ['Suggested check', next?.label ?? 'No remaining split', next ? 'signal' : undefined],
+      ['Next step', decision, 'primary'],
     ]} />
-    <Scope>Observed confirmed or contradicted synthetic evidence · Model five single-fault signatures · Decision next test and recovery hold.</Scope>
+    <Scope>The exercise assumes one fault at a time. Compare each claim with the five predictions before choosing a further test.</Scope>
     <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
     <Ledger label="Inspect evidence and model signatures" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
       rows={evidenceItems.map(item => [item.label, evidenceLabel(observations[item.id]), ...hypotheses.map(hypothesis => evidenceLabel(hypothesis.expects[item.id]))])} />

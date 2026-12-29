@@ -13,7 +13,7 @@ export function Timely({ initialLate }) {
       label={batch.timely + ' of ten maps delivered by the deadline'}
       height={274}
       controls={<Slider name="Late maps" min={0} max={10} value={late} onChange={set} />}
-      note={`Decision for this batch. ${batch.timely} of 10 meet the six-hour deadline. That ${batch.timely >= 9 ? 'meets' : 'misses'} the 90% target. Each map takes either five or ten hours.`}
+      note={`${batch.timely} of 10 meet the six-hour deadline. That ${batch.timely >= 9 ? 'meets' : 'misses'} the 90% target. Each map takes either five or ten hours.`}
     >
       {width => <Deliveries width={width} batch={batch} />}
     </CaseLab>

@@ -122,6 +122,7 @@ function Storage({ peak = false }) {
           <Label x={24} y={26} anchor="start">
             Waiting · 40 Gbit
           </Label>
+          <Line d="M51 33V42" />
           <Bar x={24} y={42} w={352} h={38} color={c.axis} opacity={0.07} />
           <Bar x={24} y={42} w={55} h={38} />
           <Bar x={79} y={42} w={49.5} h={38} opacity={0.8} />
@@ -137,21 +138,60 @@ function Storage({ peak = false }) {
 }
 
 function Activities() {
-  return [
-    ['Basic load · 180 W', 0, 14],
-    ['Image · 120 W', 0, 6],
-    ['Radio · 90 W', 0, 6],
-  ].map(([label, start, end], i) => (
-    <g key={i} transform={`translate(0 ${i * 66})`}>
-      <Label x={24} y={25} anchor="start">
-        {label}
+  const x = t => 32 + 24 * t;
+  const y = w => 210 - w * 0.39;
+  return (
+    <>
+      <Label x={32} y={27} anchor="start">
+        Together · 390 W
       </Label>
-      <Bar x={24 + 25 * start} y={39} w={25 * (end - start)} color={[c.muted, c.primary, c.secondary][i]} />
-      {i === 2 && (
-        <Ruler x={t => 24 + 25 * t} y={79} values={[0, 2, 4, 6, 8, 10, 12, 14]} label="Minutes after 13:40" />
-      )}
-    </g>
-  ));
+      {[
+        [0, 180, 'Base · 180 W', c.muted],
+        [180, 120, 'Image · 120 W', c.primary],
+        [300, 90, 'Radio · 90 W', c.secondary],
+      ].map(([low, power, label, color]) => (
+        <g key={label}>
+          <Bar x={32} w={x(low ? 6 : 14) - 32} y={y(low + power)} h={0.39 * power} color={color} />
+          <Label x={low ? 104 : 200} y={y(low + power / 2) + 5}>
+            {label}
+          </Label>
+        </g>
+      ))}
+      <Ruler x={x} y={210} values={[0, 2, 4, 6, 8, 10, 12, 14]} label="Minutes after 13:40" />
+    </>
+  );
+}
+
+function CompareStarts() {
+  const x = t => 32 + 22 * t;
+  const y = w => 234 - 0.42 * w;
+  return (
+    <>
+      {[0, 6].map((offset, i) => {
+        const { watts, peak } = activityLoad(offset);
+        const color = i ? c.secondary : c.primary;
+        return (
+          <g key={offset}>
+            <Line d={`M26 ${20 + 30 * i}h39`} color={color} dash={i ? '6 4' : undefined} width={3} />
+            <Label x={77} y={25 + 30 * i} anchor="start">
+              Radio at 13:4{offset} · peak {peak} W
+            </Label>
+            <Line
+              d={watts.map((w, j) => (j ? 'V' + y(w) : 'M32 ' + y(w)) + 'H' + x(j + 1)).join('')}
+              color={color}
+              width={3}
+              dash={i ? '6 4' : undefined}
+            />
+          </g>
+        );
+      })}
+      <Line d={`M32 ${y(360)}H384`} color={c.accent} dash="3 5" />
+      <Label x={303} y={74}>
+        360 W limit
+      </Label>
+      <Ruler x={x} y={234} values={[0, 4, 8, 12, 16]} label="Minutes after 13:40" />
+    </>
+  );
 }
 
 export function Demand({ offset = 0, width = 400 }) {
@@ -264,7 +304,7 @@ export default {
   'recorder-step': [214, Storage],
   'recorder-peaks': [214, () => <Storage peak />],
   'activity-bars': [280, Activities],
-  'power-cap': [240, Demand],
+  'power-cap': [308, CompareStarts],
   'shadow-energy': [210, Battery],
   'image-phase': [237, ImagePhase],
   'charge-floor': [240, Floor],
