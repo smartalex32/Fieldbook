@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { correctionBudget } from './models.js';
 import {
-  ChipToggle, ExactValues, Lab, Legend, Metrics, PlotStage, Select, signed, Slider, StatusBanner, useMeasuredWidth,
+  Arrow, ChipToggle, ExactValues, Lab, Legend, Metrics, PlotStage, Select, signed, Slider, StatusBanner, useMeasuredWidth,
 } from './views.jsx';
 
 const metres = value => value === null ? 'Unavailable' : signed(value) + ' m';
@@ -25,7 +25,7 @@ const ink = {
 function Waterfall({ budget, uncertainty }) {
   const [ref, width] = useMeasuredWidth(420, 270);
   const left = 84;
-  const right = width - 18;
+  const right = width - 42;
   const top = 30;
   const rowH = 26;
   const terms = [...budget.errorTerms.map(([name, value]) => [shortNames[name] ?? name, value]), ['Local', budget.localM]];
@@ -39,13 +39,9 @@ function Waterfall({ budget, uncertainty }) {
   const barH = 15;
   let running = 0;
 
-  // Label beyond the bar end, or just inside it when the plot edge is too close.
-  const valueLabel = (value, end, yy, color) => {
-    const ex = x(end);
-    const after = value >= 0 ? ex + 30 <= right : ex - 30 < left;
-    return <text className="station-tag" x={after ? ex + 6 : ex - 6} y={yy + 4} textAnchor={after ? 'start' : 'end'}
-      style={{ fill: color }}>{signed(value)}</text>;
-  };
+  // A fixed value column also fits the longest remaining bar at +14 m.
+  const valueLabel = (value, yy, color) =>
+    <text className="station-tag" x={width-6} y={yy+4} textAnchor="end" style={{fill: color}}>{signed(value)}</text>;
 
   return <figure className="station-figure" ref={ref}>
     <svg viewBox={`0 0 ${width} ${height}`} role="img"
@@ -71,7 +67,7 @@ function Waterfall({ budget, uncertainty }) {
             rx="2" fill={color} fillOpacity="0.72" />
           {index > 0 && <line x1={x(start)} x2={x(start)} y1={yy - rowH + barH / 2} y2={yy - barH / 2}
             stroke="var(--lab-muted)" strokeDasharray="2 2" />}
-          {valueLabel(value, running, yy, 'var(--lab-ink)')}
+          {valueLabel(value, yy, 'var(--lab-ink)')}
         </g>;
       })}
       {(() => {
@@ -82,7 +78,7 @@ function Waterfall({ budget, uncertainty }) {
         return <>
           <text className="station-tag" x={left - 8} y={rawY + 4} textAnchor="end">Raw</text>
           <rect x={x(0)} y={rawY - barH / 2} width={x(rawM) - x(0)} height={barH} rx="2" fill={ink.raw} fillOpacity="0.8" />
-          {valueLabel(rawM, rawM, rawY, ink.raw)}
+          {valueLabel(rawM, rawY, ink.raw)}
           <line x1={x(rawM)} x2={x(rawM)} y1={rawY + barH / 2} y2={appliedY - barH / 2} stroke="var(--lab-muted)" strokeDasharray="2 2" />
           <text className="station-tag" x={left - 8} y={appliedY + 4} textAnchor="end">Applied</text>
           <text className="station-tag" x={left - 8} y={remainY + 4} textAnchor="end">Remaining</text>
@@ -95,19 +91,18 @@ function Waterfall({ budget, uncertainty }) {
             : <>
               {appliedM === 0
                 ? <circle className="station-model-point" cx={x(rawM)} cy={appliedY} r="5" />
-                : <rect className="station-model-bar" x={Math.min(x(rawM), x(rawM + appliedM))} y={appliedY - barH / 2}
-                  width={Math.abs(x(rawM + appliedM) - x(rawM))} height={barH} rx="2"
-                  style={{ fill: 'var(--chart-primary)', fillOpacity: 0.16 }} />}
+                : <Arrow x1={x(rawM)} y1={appliedY} x2={x(correctedM)} y2={appliedY}
+                  head={Math.min(11,Math.abs(x(correctedM)-x(rawM)))} width={3} color={ink.applied} />}
               {appliedM === 0
-                ? <text className="station-note" x={x(rawM) + 10} y={appliedY + 4}>none</text>
-                : valueLabel(appliedM, rawM + appliedM, appliedY, ink.applied)}
+                ? <text className="station-note" x={width-6} textAnchor="end" y={appliedY + 4}>0</text>
+                : valueLabel(appliedM, appliedY, ink.applied)}
               <line x1={x(correctedM)} x2={x(correctedM)} y1={appliedY + barH / 2} y2={remainY - barH / 2}
                 stroke="var(--lab-muted)" strokeDasharray="2 2" />
               {correctedM === 0
                 ? <circle className="station-model-point" cx={x(0)} cy={remainY} r="5" />
                 : <rect x={Math.min(x(0), x(correctedM))} y={remainY - barH / 2} width={Math.abs(x(correctedM) - x(0))}
                   height={barH} rx="2" fill={appliedM === 0 ? ink.raw : ink.remaining} fillOpacity="0.8" />}
-              {valueLabel(correctedM, correctedM, remainY, appliedM === 0 ? ink.raw : ink.remaining)}
+              {valueLabel(correctedM, remainY, appliedM === 0 ? ink.raw : ink.remaining)}
             </>}
         </>;
       })()}
@@ -138,14 +133,14 @@ function RssBars({ budget, top, left, right }) {
       </g>;
     })}
     <text className="station-note" x={right} y={top + 24} textAnchor="end">{a}² + {b}² + {c}² = {variance} m²</text>
-    <text className="station-tag" x={left - 8} y={top + 50} textAnchor="end">RSS</text>
+    <text className="station-tag" x={left - 8} y={top + 50} textAnchor="end">Spread</text>
     <rect x={left} y={top + 42} width={metresX(budget.rangeStdM) - left} height="16" rx="2" fill="var(--chart-primary)" fillOpacity="0.8" />
     <text className="station-tag" x={metresX(budget.rangeStdM) + 6} y={top + 54}>{budget.rangeStdM} m</text>
     <text className="station-tag" x={left - 8} y={top + 76} textAnchor="end">Plain sum</text>
     <rect x={left} y={top + 68} width={metresX(linear) - left} height="16" rx="2" fill="none"
       stroke="var(--lab-muted)" strokeDasharray="4 3" />
     <text className="station-note" x={Math.min(right, metresX(linear) + 6)} y={top + 80}
-      textAnchor={metresX(linear) + 40 > right ? 'end' : 'start'}>{linear} m</text>
+      textAnchor="start">{linear} m</text>
   </g>;
 }
 
@@ -228,7 +223,7 @@ export default function CorrectionLab({ mode = 'range', estimatedCommonM = 6, ap
         captionLeft="Signed terms in metres" captionRight={uncertainty ? 'Spread shown separately' : undefined}>
         <Waterfall budget={budget} uncertainty={uncertainty} />
       </PlotStage>
-      <PlotStage formula="satellite → layers → receivers" status={available ? 'REFERENCE OK' : 'NO REFERENCE'}
+      <PlotStage formula="Signal paths" status={available ? 'REFERENCE OK' : 'NO REFERENCE'}
         tone={available ? 'success' : 'danger'} captionLeft="Not to scale">
         <SlantPath budget={budget} apply={apply} />
       </PlotStage>
@@ -236,17 +231,17 @@ export default function CorrectionLab({ mode = 'range', estimatedCommonM = 6, ap
     controls={<>
       {mode === 'reference' && <Select name="Reference evidence" value={reference} onChange={setReference}
         options={[['available', 'Available'], ['missing', 'Missing']]} />}
-      <Slider name="Estimated common contribution" value={estimate} onChange={setEstimate}
-        min={-6} max={12} format={metres} />
-      <ChipToggle label="Apply reference estimate" checked={apply} onChange={setApply} />
+      {available && <Slider name="Estimated common contribution" value={estimate} onChange={setEstimate}
+        min={-6} max={12} format={metres} />}
+      {available && <ChipToggle label="Apply reference estimate" checked={apply} onChange={setApply} />}
     </>}
-    status={<StatusBanner tone={remainingTone === 'signal' ? 'primary' : remainingTone}>{statusText}</StatusBanner>}
+    status={<StatusBanner tone={remainingTone === 'signal' ? 'primary' : remainingTone}>{statusText} {available && !apply && 'Applying the current estimate would leave '+metres(budget.rawM-estimate)+'.'}</StatusBanner>}
     metrics={<Metrics items={items} />}>
     <Legend items={[
       ['Lengthens range', ink.positive, 'band'],
       ['Shortens range', ink.negative, 'band'],
       ['Raw total', ink.raw, 'band'],
-      ['Applied adjustment', ink.applied, 'dashed'],
+      ['Applied adjustment', ink.applied],
       ['Remaining', ink.remaining, 'band'],
     ]} />
     <ExactValues title="Inspect signed range terms" columns={['Term', 'Value']}
@@ -261,6 +256,6 @@ export default function CorrectionLab({ mode = 'range', estimatedCommonM = 6, ap
         ...budget.independentSpreadM.map((value, index) => ['Independent contributor ' + (index + 1), value + ' m']),
         ['Root-sum-square', budget.rangeStdM + ' m'],
       ]} />}
-    <p className="lab-caption">Each named term starts where the previous one ended, so the five bars build the raw synthetic error. The applied row shows the signed adjustment from the raw total and the remaining row shows what is left. A circle marks a zero value. This one-satellite model keeps the receiver clock fixed and leaves the local rover contribution in place. {uncertainty && 'The independent zero-mean spread inputs add as variances and are separate from the signed terms.'}</p>
+    <p className="lab-caption">Each named term starts where the previous one ended, so the five bars build the raw synthetic error. The arrow in the applied row shows the signed adjustment from the raw total and the remaining row shows what is left. A circle marks a zero value. This one-satellite model keeps the receiver clock fixed and leaves the local rover contribution in place. {uncertainty && 'The independent zero-mean spread inputs add as variances and are separate from the signed terms.'}</p>
   </Lab>;
 }

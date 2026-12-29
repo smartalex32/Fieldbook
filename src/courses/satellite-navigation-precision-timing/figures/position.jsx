@@ -111,7 +111,7 @@ function Projection({values:[step,elevation]}) {
   </>;
 }
 
-export function FitSky({elevation=90,minimum=false}) {
+export function FitSky({elevation=90,minimum=false,compact=false}) {
   const {observations}=positionEstimate(elevation,minimum?'minimum':'redundant',0);
   return <>
     {[100,100*2/3].map(r=><circle key={r} cx={196} cy={132} r={r} fill="none" stroke={c.axis} strokeWidth="1.5" strokeDasharray={r===100?undefined:'5 5'} />)}
@@ -122,7 +122,7 @@ export function FitSky({elevation=90,minimum=false}) {
       return <g key={id}>
         <Line from={[196,132]} to={p} color={h?c.accent:c.primary} width={3} dash={h?'6 4':undefined} />
         {h?<path d={`M${p[0]} ${p[1]-10}l10 10-10 10-10-10Z`} stroke={c.accent} strokeWidth="3" fill="none" />:<Dot at={p} r={6} />}
-        <Label x={h?p[0]+22:x} y={h?p[1]-13:y+5}>{id}</Label>
+        <Label size={compact?21:16} x={h?p[0]+22:x} y={h?p[1]-13:y+5}>{id}</Label>
       </g>;
     })}
   </>;

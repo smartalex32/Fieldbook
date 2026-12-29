@@ -4,19 +4,32 @@ import { sources as s } from './sources.js';
 export const errors = [
   reading({
     id: 'errors-overview',
+    figure: true,
+    mainFigure: 'offset-cloud',
+    figureAfter: 'Two ways a result can vary',
+    conceptFigures: {
+      'Separate the model and the evidence': 'evidence-gap',
+    },
     title: 'Read a tight cluster that missed its mark',
     summary: 'A set of repeatable readings can still land on the wrong side of a surveyed reference.',
     outcome: 'Distinguish a signed shift, random scatter and error against a reference.',
     prerequisites: ['geometry-and-dop'],
     sources: [s.measurements, s.geometry],
     concepts: [
-      ['Two ways a result can vary', 'Repeated east coordinates may gather closely around a point one metre from the control mark. The repeatable shift is a bias. The variation around the cluster is scatter. A correction for a known bias moves the centre. Averaging independent fluctuations narrows the spread of the average. A shared error can remain in every average.'],
-      ['Separate the model and the evidence', 'A measurement model lists effects that may shift or scatter a reading. An uncertainty estimate uses the model and evidence to describe how much doubt remains. A comparison with a control mark measures disagreement under stated conditions. The mark has its own uncertainty and needs a compatible coordinate frame.'],
+      ['Two ways a result can vary', 'Your scales give the same weight every morning. Are they accurate? Suppose three readings put the receiver 2, 3 and 4 m east of the surveyed mark. Another set gives −1, 0 and 1 m. Both span 2 m. Scatter describes how far readings spread around their centre. Bias shifts that centre away from the reference. A correction for a known bias moves the centre. Averaging independent fluctuations narrows the spread of the average. A shared error can remain in every average.'],
+      ['Separate the model and the evidence', 'A predicted spread of 1 m and a measured mean shift of +3 m answer different questions. A measurement model lists effects that may shift or scatter a reading. An uncertainty estimate uses the model and evidence to describe how much doubt remains. A comparison with a control mark measures disagreement under stated conditions. The mark has its own uncertainty and needs a compatible coordinate frame.'],
       ['Which decision comes next?', 'First identify what the receiver counted as range. Then trace the corrections and remaining errors. Finally test the fit against observations that can disagree with it. Each step gives a different kind of evidence for using the station report.'],
     ],
   }),
   lesson({
     id: 'range-errors',
+    figure: true,
+    mainFigure: 'clock-orbit',
+    figureAfter: 'Satellite clock and orbit move the prediction differently',
+    conceptFigures: {
+      'The atmosphere changes travel': 'air-layers',
+      'Nearby objects and receiver noise': 'wall-bounce',
+    },
     title: 'Trace a code range through its corrections',
     summary: 'A receiver reading includes propagation, satellite estimates, local reflections and noise.',
     outcome: 'Apply signed terms to a synthetic code observation and identify what remains local.',
@@ -26,11 +39,11 @@ export const errors = [
     labOptions: { mode: 'range', estimatedCommonM: 6, applied: false },
     labPrompt: 'With the correction off, read each signed range contribution. Turn it on at +6 m, then set the estimated common contribution to −6 m. Compare the remaining signed errors.',
     concepts: [
-      ['Satellite clock and orbit move the prediction differently', 'The estimated satellite clock maps its time labels to system time. If its clock is fast by a known amount, the clock contribution to raw code is negative. Remove that term by adding its magnitude. An orbit error moves the predicted satellite position. Only the part of that displacement along the line of sight contributes to first-order range error, with a sign set by the observed-minus-predicted convention.'],
-      ['The atmosphere changes travel', 'The ionosphere is a region with free electrons. It delays the code and has an opposite first-order effect on carrier phase expressed in metres. The ionospheric effect depends on frequency, so two frequencies can help estimate or cancel its first-order part. The electrically neutral lower atmosphere delays both. Its dry and water-vapour contributions depend on path and conditions. Lower angles often lengthen the atmospheric path.'],
-      ['Nearby objects and receiver noise', 'A reflected signal can combine with the direct path. This is multipath, and it can change the timing or phase the receiver estimates. Nearby roofs, water and equipment can produce effects unique to one antenna. Receiver noise also scatters repeated observations. Space weather can change ionospheric delay and cause rapid fading, called scintillation, that increases noise or interrupts tracking.'],
+      ['Satellite clock and orbit move the prediction differently', 'Why does a position jump when you walk beside a wall? The estimated satellite clock maps its time labels to system time. If its clock is fast by a known amount, the clock contribution to raw code is negative. Remove that term by adding its magnitude. An orbit error moves the predicted satellite position. For a small error, only its part along the sightline changes range to first order. Suppose a fast clock shortens the reading by 3 m and an orbit error adds 2 m to the observed distance minus the prediction. The effects partly cancel.'],
+      ['The atmosphere changes travel', 'In our code example the upper layer adds 5 m and the lower air adds 2 m. The ionosphere is a region with free electrons. It delays the code and has an opposite first-order effect on carrier phase expressed in metres. The ionospheric effect depends on frequency, so two frequencies can help estimate or cancel its first-order part. The electrically neutral lower atmosphere delays both. Its dry and water-vapour contributions depend on path and conditions. Lower angles often lengthen the atmospheric path.'],
+      ['Nearby objects and receiver noise', 'A reflected signal can combine with the direct signal. In this example the mixed signal adds 2 m to the apparent range. The extra distance along the reflected path can be much greater. This is multipath, and it can change the timing or phase the receiver estimates. Nearby roofs, water and equipment can produce effects unique to one antenna. Receiver noise also scatters repeated observations. Space weather can change ionospheric delay and cause rapid fading, called scintillation, that increases noise or interrupts tracking.'],
     ],
-    example: ['A ledger in metres', 'After handling the receiver clock, the synthetic raw range error includes −3 m satellite clock, +2 m orbit projection, +5 m ionosphere and +2 m lower atmosphere. The sum is +6 m. Add +2 m local reflection error to get +8 m raw error. Subtract a +6 m estimate of the shared terms to leave +2 m. The terms and local error are known in this teaching fixture. A field receiver generally estimates them with uncertainty.'],
+    example: ['A ledger in metres', 'After handling the receiver clock, the synthetic raw range error includes −3 m satellite clock, +2 m orbit projection, +5 m ionosphere and +2 m lower atmosphere. The sum is +6 m. Add +2 m local reflection error to get +8 m raw error. Subtract a +6 m estimate of the shared terms to leave +2 m. The terms and local error are known in this example. A field receiver generally estimates them with uncertainty.'],
     practice: [
       ['A satellite clock contributes −2 m to raw code. The receiver estimates that contribution exactly. What numerical correction does it add?', 'Add +2 m. Subtracting the signed estimate, −(−2 m), removes the contribution.'],
       ['A metal roof reflects the signal beside the rover while its reference antenna is in an open field. Will the same correction remove that effect?', 'The reflection is local to the rover. A shared estimate based on the open reference site offers no direct measurement of that reflection.'],
@@ -39,6 +52,13 @@ export const errors = [
   }),
   lesson({
     id: 'uncertainty-budget',
+    figure: true,
+    mainFigure: 'variance-squares',
+    figureAfter: 'Read the units before adding',
+    conceptFigures: {
+      'Give noisier observations less weight': 'weight-ratio',
+      'Predicted spread and measured agreement answer different questions': 'spread-transfer',
+    },
     equationNotation: {
       i: 'Index of one independent source of measurement uncertainty.',
       σ_i: 'Standard deviation due to one source of error, in metres for a range measurement.',
@@ -52,14 +72,14 @@ export const errors = [
     sources: [s.geometry, s.measurements],
     lab: 'corrections',
     labOptions: { mode: 'uncertainty', estimatedCommonM: 6, applied: true },
-    labPrompt: 'Sweep the signed correction estimate through +6 m. Notice that the modelled standard uncertainty stays at 13 m while the remaining signed error changes.',
+    labPrompt: 'Move the estimate from 0 to +6 and then +12 m. Which width stays fixed while the remaining error changes sign?',
     concepts: [
-      ['Read the units before adding', 'Standard deviation measures typical scatter around a mean. Variance is its square. For independent random contributions to one range, add their variances and take a square root to return to metres. This operation is called root-sum-square. It applies to the random parts after the model handles known offsets.'],
-      ['Give noisier observations less weight', 'The position lab gave every range the same weight. If independent range observations have different variances, a weighted fit divides each squared residual by that observation’s variance. For example, standard deviations of 1 m and 2 m give variances of 1 m² and 4 m². An equal-sized residual contributes one quarter as much to the fit’s objective for the noisier observation. When errors vary together, those separate weights alone miss the shared variation.'],
+      ['Read the units before adding', 'Can you add three error estimates like lengths of string? Standard deviation measures typical scatter around a mean. Square each standard deviation to get a variance in square metres. For independent random contributions to one range, add their variances and take a square root to return to metres. This operation is called root-sum-square. It applies to the random parts after the model handles known offsets.'],
+      ['Give noisier observations less weight', 'The position lab gave every range the same weight. If independent range observations have different variances, a weighted fit divides each squared residual by that observation’s variance. For example, standard deviations of 3 m and 12 m give variances of 9 m² and 144 m². An equal miss on the noisier reading counts only one sixteenth as much. When errors vary together, those separate weights alone miss the shared variation.'],
       ['Shared errors need extra care', 'If two contributions move together, include covariance, the measure of their joint variation. Two perfectly shared uncertainties add coherently when their signs match. An unknown common bias can shift the fitted receiver clock without leaving conspicuous residuals. Report any plausible unmodelled bias separately and explain how it was bounded or checked.'],
       ['Predicted spread and measured agreement answer different questions', 'With equal independent range scatter, position dilution of precision (PDOP) multiplies range standard deviation to predict the root-sum-square of position spread. An accuracy claim against a survey control needs measured errors from a compatible reference. A bound for an integrity decision needs assumptions about faults and a stated alert requirement as well.'],
     ],
-    example: ['Independent range terms', 'Assign standard deviations of 3, 4 and 12 m to three independent zero-mean residual contributions. Their variance sum is 9 + 16 + 144 = 169 m². The range standard deviation is 13 m. At PDOP 2.5166 the three-axis model spread would be about 32.7 m if all satellite rows shared the same independent range variance. A signed +2 m local error remains a separate quantity.'],
+    example: ['Independent range terms', 'Assign standard deviations of 3, 4 and 12 m to three independent zero-mean residual contributions. Their variance sum is 9 + 16 + 144 = 169 m². The range standard deviation is 13 m. At PDOP 2.5166 the three-axis model spread would be about 32.72 m if all satellite rows shared the same independent range variance. A signed +2 m local error remains a separate quantity.'],
     practice: [
       ['Two independent terms have 6 m and 8 m standard deviation. What is their combined standard deviation?', 'Add 36 + 64 = 100 m² and take the square root to obtain 10 m.'],
       ['The same 6 m uncertainty enters twice with identical variation and sign. What is the combined standard deviation?', 'The same quantity is doubled. Its standard deviation therefore doubles to 12 m. The independent formula would misrepresent the shared contribution.'],
@@ -68,6 +88,13 @@ export const errors = [
   }),
   lesson({
     id: 'residuals-and-integrity',
+    figure: true,
+    mainFigure: 'extra-row',
+    figureAfter: 'A spare measurement can disagree',
+    conceptFigures: {
+      'Integrity needs an alert contract': 'warning-line',
+      'A small residual can hide a real error': 'hidden-clock',
+    },
     title: 'Use extra observations to check a fit',
     summary: 'A fifth range lets the team see a disagreement that four adjustable values can hide.',
     outcome: 'Distinguish no solution, a fit without redundancy, and a residual warning.',
@@ -77,9 +104,9 @@ export const errors = [
     labOptions: { mode: 'integrity', elevationDeg: 90, observationSet: 'redundant', mismatchM: 0 },
     labPrompt: 'Set North measurement mismatch to 8 m with five observations and read the residual warning. Choose Four observations and compare the fitted result with the lost cross-check.',
     concepts: [
-      ['A spare measurement can disagree', 'Redundancy means there are more observations than independent unknowns. Four independent rows can fit four unknowns exactly, even when a range is wrong. With five rows the least-squares solution may leave a visible residual, the observed difference minus the fitted difference. A large residual can signal an inconsistent set. It can also reflect a missing model term.'],
-      ['Integrity needs an alert contract', 'Integrity concerns how much to trust a reported result and whether the system warns in time when the allowed error may be exceeded. An alert limit is the greatest position or time error the task allows. A protection level estimates a bound under defined noise and fault assumptions. Receiver autonomous integrity monitoring uses redundant observations to check consistency under a declared model. Fault detection and reliable identification or exclusion of the faulty observation require different evidence and usually different redundancy.'],
-      ['A small residual can hide a real error', 'A common offset across all ranges can be absorbed into the receiver clock. A pattern that matches a position change can also fit with little residual. The lab warns when a redundant fit exceeds an illustrative 1.50 m peak residual threshold. That diagnostic is neither an error bound nor proof of which satellite contributed the mismatch. Look for independent evidence before using the report.'],
+      ['A spare measurement can disagree', 'Would a perfect fit reassure you if there were no spare readings? A residual is what remains after fitting. A spare observation can expose disagreement. Redundancy means there are more observations than independent unknowns. Four independent rows can fit four unknowns exactly, even when a range is wrong. With five rows the least-squares solution may leave a visible residual, the observed difference minus the fitted difference. A large residual can signal an inconsistent set. It can also reflect a missing model term.'],
+      ['Integrity needs an alert contract', 'Our teaching rule flags residuals whose magnitude exceeds 1.50 m. Equality passes. Integrity concerns how much to trust a reported result and whether the system warns in time when the allowed error may be exceeded. An alert limit is the greatest position or time error the task allows. A protection level estimates a bound under defined noise and fault assumptions. Receiver autonomous integrity monitoring uses redundant observations to check consistency under a declared model. Fault detection and reliable identification or exclusion of the faulty observation require different evidence and usually different redundancy.'],
+      ['A small residual can hide a real error', 'A shared +3 m shift in all the readings can appear as an extra 10.01 nanoseconds on the receiver clock. Every residual could still be zero. A pattern that matches a position change can also fit with little residual. The lab warns when a redundant fit exceeds an illustrative 1.50 m peak residual threshold. That diagnostic is neither an error bound nor proof of which satellite contributed the mismatch. Look for independent evidence before using the report.'],
     ],
     example: ['Five rows, one synthetic disagreement', 'Add +8 m to the north observation in the five-row example with the fifth satellite overhead. The fitted north change moves about 4.62 m further south and fitted Up and clock range each increase by 4 m. The north, east, south and west residuals are +2, −2, +2 and −2 m, and the fifth is zero. Peak magnitude 2 m exceeds the 1.50 m demonstration threshold. The signs on several residuals illustrate how one disagreement is distributed through the fit.'],
     practice: [

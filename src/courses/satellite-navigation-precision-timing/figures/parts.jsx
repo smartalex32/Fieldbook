@@ -47,7 +47,7 @@ export function Span({ x1, x2, y, color = c.muted }) {
   return <path d={`M${x1} ${y}H${x2}m0 -6v12M${x1} ${y-6}v12`} stroke={color} fill="none" strokeWidth="1.8" />;
 }
 
-export function Sticks({ rows, ticks, unit, digits = 0, left = 119, right = 306, gap = 36, top = 27 }) {
+export function Sticks({ rows, ticks, unit, digits = 0, left = 119, right = 306, gap = 36, top = 27, signed = true }) {
   const x = v => left+(right-left)*(v-ticks[0])/(ticks.at(-1)-ticks[0]);
   const end = top+gap*rows.length;
   return <>
@@ -59,7 +59,7 @@ export function Sticks({ rows, ticks, unit, digits = 0, left = 119, right = 306,
         <Label x={left-12} y={y+5} anchor="end">{name}</Label>
         <Line from={[x(0),y]} to={[x(v),y]} width={5} color={color} />
         <Dot at={[x(v),y]} color={color} r={6} />
-        <Label x={390} y={y+5} anchor="end">{value>0?'+':''}{value.toFixed(digits)}</Label>
+        <Label x={390} y={y+5} anchor="end">{signed && value>0?'+':''}{value.toFixed(digits)}</Label>
       </g>;
     })}
     <Ruler x={x} y={end} ticks={ticks} label={unit} />

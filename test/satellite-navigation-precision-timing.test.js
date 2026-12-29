@@ -249,3 +249,15 @@ test('lowering H worsens dilution and the alarm uses a strict comparison', () =>
   const four = positionEstimate(90,'minimum',8);
   [16.61880215,-12.61880215,13,37.9792458].forEach((v,i)=>near(four.stateM[i],v));
 });
+
+test('correction signs are independent of spread and of evidence availability', () => {
+  for(const estimate of [-6,0,6,12]){
+    for(const apply of [false,true]) {
+      const caseData=correctionBudget(estimate,apply);
+      assert.equal(caseData.correctedM,apply?8-estimate:8);
+      assert.equal(caseData.rangeStdM,13);
+      assert.equal(correctionBudget(estimate,apply,false).correctedM,null);
+    }
+  }
+  near(positionEstimate(90,'redundant',0).pdop*13,32.7159492,1e-6);
+});

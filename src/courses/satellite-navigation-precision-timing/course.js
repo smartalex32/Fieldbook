@@ -65,6 +65,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+
     'height-reference': { title: 'Change the height reference', Component: lazy(() => import('./labs/HeightLab.jsx')) },
     'sky-mask': { title: 'Test a local horizon', Component: lazy(() => import('./labs/MaskLab.jsx')) },
     'range-clock': { title: 'Compare travel time and receiver clock', Component: lazy(() => import('./labs/RangeClockLab.jsx')) },
