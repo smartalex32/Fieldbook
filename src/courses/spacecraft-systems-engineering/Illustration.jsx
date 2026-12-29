@@ -8,9 +8,10 @@ import budgets from './figures/budgets.jsx';
 import resources from './figures/resources.jsx';
 import structures from './figures/structures.jsx';
 import power from './figures/power.jsx';
+import thermal from './figures/thermal.jsx';
 import './illustration.css';
 
-const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...budgets };
+const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...thermal, ...budgets };
 
 const W = 450;
 const paths = [

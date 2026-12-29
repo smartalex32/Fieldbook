@@ -65,7 +65,7 @@ function Oscillation() {
   return <>
     <Plot xt={[0,22.3,44.6,66.9,89.2]} yt={[-1,0,1]} yTitle="Tip movement (mm)" xTitle="Time (ms)"
       lines={[[samples(160,i=>Math.cos(Math.PI*i/40)).map(([i,v])=>[i*89.2/160,v])]]} />
-    <Arrow x1={62} x2={214} y1={65} y2={65} doubleEnded color={c.ink} />
+    <Arrow x1={62} x2={214} y1={59} y2={59} doubleEnded color={c.ink} />
     <Label x={138} y={89}>44.6 ms</Label>
     {[98,286].map((x,i)=><g key={x}>
       <Line d={`M${x-38} 332h76M${x} 332v-56`} dash="4 3" />
@@ -79,7 +79,7 @@ function Oscillation() {
 function Frequency() {
   const f = k => springFrequency({massKg:100,stiffnessN_M:k*1e6});
   return <>
-    <Plot xt={[0,1,2,3,4]} yt={[0,10,20,25,35]} yTitle="Frequency (Hz)" xTitle="Stiffness (million N/m)"
+    <Plot xt={[0,1,2,3,4]} yt={[0,10,25,35]} yTitle="Frequency (Hz)" xTitle="Stiffness (million N/m)"
       lines={[[samples(100,i=>f(i/25)).map(([i,v])=>[i/25,v])],[[[0,25],[4,25]],c.ink,'6 4']]}>
       {(x,y)=><Dot x={x(1.98)} y={y(f(1.98))} />}
     </Plot>

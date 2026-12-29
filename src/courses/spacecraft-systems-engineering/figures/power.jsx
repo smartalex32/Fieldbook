@@ -166,7 +166,7 @@ function Recharge({ compare = false }) {
   if (compare) lines.push([chargeCurve(85),c.primary,'6 4']);
   return <>
     <Plot xt={[0,95.6,191.2,286.8]} yt={[80,90,100,110,120]} yTitle="Stored energy (Wh)" xTitle="Time (min)" lines={lines}>
-      {(x)=>[60,155.6,251.2].map(t=><rect key={t} x={x(t)} y={40} width={x(35.6)-x(0)} height={144} fill={c.axis} opacity=".12" />)}
+      {(x)=>[60,155.6,251.2].map(t=><rect key={t} x={x(t)} y={49} width={x(35.6)-x(0)} height={135} fill={c.axis} opacity=".12" />)}
     </Plot>
     <Key y={269} color={wire}>94 W array</Key>
     {compare ? <Key x={207} y={269} dash="6 4">85 W array</Key> : <Label x={382} y={269} anchor="end">Shading = eclipse</Label>}

@@ -16,22 +16,22 @@ export function Bars({ rows, max, limit, y = 0, step = 58 }) {
 // Children get the same coordinate scales as the traces, for measured overlays.
 export function Plot({ xt, yt, xTitle, yTitle, lines, children, bottom = 184 }) {
   const x = v => 62 + (v - xt[0]) * 304 / (xt.at(-1) - xt[0]);
-  const y = v => bottom - (v - yt[0]) * (bottom - 40) / (yt.at(-1) - yt[0]);
+  const y = v => bottom - (v - yt[0]) * (bottom - 49) / (yt.at(-1) - yt[0]);
   return <>
-    <Label x={16} y={23} anchor="start">{yTitle}</Label>
+    <Label x={62} y={23} anchor="start">{yTitle}</Label>
     {yt.map(t => <g key={t}>
       <Line d={`M62 ${y(t)}H366`} color={c.grid} />
       <Label x={53} y={y(t) + 5} anchor="end">{t}</Label>
     </g>)}
     {xt.map(t => <g key={t}>
       <Line d={`M${x(t)} ${bottom}v6`} />
-      <Label x={x(t)} y={bottom + 25}>{t}</Label>
+      <Label x={x(t)} y={bottom + 29}>{t}</Label>
     </g>)}
-    <Line d={`M62 40V${bottom}H366`} />
+    <Line d={`M62 49V${bottom}H366`} />
     {lines.map(([points, color = c.primary, dash], i) =>
       <Line key={i} d={'M' + points.map(([a, b]) => [x(a), y(b)].join(' ')).join('L')} width={3} color={color} dash={dash} />)}
     {children?.(x, y)}
-    <Label x={214} y={bottom + 51}>{xTitle}</Label>
+    <Label x={214} y={bottom + 54}>{xTitle}</Label>
   </>;
 }
 

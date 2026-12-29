@@ -80,7 +80,7 @@ export function Queue({ after = 4 }) {
   const { events } = recorder(after);
   const points = events.flatMap(([,v], i) => [[i, v], [i + 1, v]]);
   return <>
-    <Plot xt={[0,1,2,3,4,5,6]} yt={[0, 7.2, 14.4, 21.6, 28.8]} xTitle="Event number (0 = start)" yTitle="Stored data (Gbit)"
+    <Plot xt={[0,1,2,3,4,5]} yt={[0, 7.2, 14.4, 21.6, 28.8]} xTitle="Event number (0 = start)" yTitle="Stored data (Gbit)"
       lines={[[points.slice(0,-1)]]}>
       {(x,y) => <>
         <Line d={`M${x(after+1)} ${y(events[after][1])}V184`} color={c.secondary} width={4} />

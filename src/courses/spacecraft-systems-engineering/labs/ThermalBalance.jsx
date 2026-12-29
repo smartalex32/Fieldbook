@@ -51,8 +51,8 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
       <Arrow x1={122} y1={162} x2={122} y2={146} color={tone.cyan} width={Math.min(4, width(heat.internalW))} />
       <HaloLabel x={206} y={86} anchor="start" size={11} mono fill={tone.cyan}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
     </>}
-    <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} />
-    <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>{'εσAT⁴'}</HaloLabel>
+    {emittedW > 0 && <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} />}
+    <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>Emitted</HaloLabel>
     <HaloLabel x={262} y={146} size={11} mono fill={tone.teal}>{w1(emittedW)}</HaloLabel>
     {heaterW > 0.05 && <>
       <rect x="176" y="150" width="22" height="10" rx="2" fill={tone.amber} />
@@ -98,7 +98,7 @@ export default function ThermalBalance({ view }) {
   const within = celsiusNow >= 0 && celsiusNow <= 30;
   const status = (celsiusNow > 30 ? 'HOT · ' : celsiusNow < 0 ? 'COLD · ' : 'WITHIN 0–30 °C · ') + fixed(celsiusNow, 1) + ' °C';
   const emittedW = emissivity * STEFAN_BOLTZMANN * radiatingAreaM2 * kelvinNow ** 4;
-  return <Lab scope={'Reference input: ' + SOLAR_IRRADIANCE_W_M2 + ' W/m² at 1 au. Model: one thermal node with illustrative ±15 K band. Limits: 0–30 °C.'}
+  return <Lab scope={'Sunlight supplies ' + SOLAR_IRRADIANCE_W_M2 + ' W/m² at Earth’s distance from the Sun. Check the estimate against the limits of 0 and 30 °C.'}
     controls={<>
       <ControlGroup title="Surface and environment">
         <Select name="Surface finish" value={finish} onChange={applyFinish}
@@ -131,7 +131,7 @@ export default function ThermalBalance({ view }) {
       ['Total absorbed', fixed(heatNow.totalW, 2) + ' W'], ['Equilibrium', kelvin(kelvinNow)],
     ]}>
     <DualStage>
-      <PlotStage formula="T_eq = (Q_abs / εσA)^¼" status={status} tone={within ? 'success' : 'danger'}
+      <PlotStage formula="Equilibrium temperature" status={status} tone={within ? 'success' : 'danger'}
         captionLeft={'α/ε ' + fixed(absorptivity / emissivity, 2)} captionRight={'ε ' + fixed(emissivity, 2) + ' · A ' + fixed(radiatingAreaM2, 2) + ' m²'}>
         <Trace label="Single-node temperature estimate versus coating absorptivity at the selected emissivity"
           xLabel="Solar absorptivity / emissivity" yLabel="Equilibrium (°C)"
@@ -141,7 +141,7 @@ export default function ThermalBalance({ view }) {
           hBands={[{ from: 0, to: 30, tone: tone.success, name: '0–30 °C allowed range' }]}
           limits={[{ name: '0 °C minimum', value: 0, tone: tone.blue }, { name: '30 °C maximum', value: 30 }]} />
       </PlotStage>
-      <PlotStage formula="εσAT⁴ = Q_sun + Q_alb + Q_IR + Q_int" status={'ABSORBED ' + w1(heatNow.totalW)} tone="primary"
+      <PlotStage formula="Heat into the camera" status={'TOTAL INPUT ' + w1(heatNow.totalW)} tone="primary"
         captionLeft={cases.find(([key]) => key === caseId)[1]}>
         <FluxBalance heat={heatNow} emittedW={emittedW} heaterW={heaterW} celsius={celsiusNow} inSun={inSun} earthCase={earthCases} />
       </PlotStage>

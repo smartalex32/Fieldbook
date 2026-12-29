@@ -104,6 +104,7 @@ export default {
   glossary,
   reference,
   labs: {
+    'plate-emission': { title: 'Halve the absolute temperature', Component: lazy(() => import('./labs/Emission.jsx')) },
     'panel-tilt': { title: 'Turn the panel away from the Sun', Component: lazy(() => import('./labs/Tilt.jsx')) },
     'rod-expansion': { title: 'Compare two expanding rods', Component: lazy(() => import('./labs/Expansion.jsx')) },
     'recorder-queue': { title: 'Move the ground contact', Component: lazy(() => import('./labs/Queue.jsx')) },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
-import { chargeCurve, extensionMicrons, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
+import { chargeCurve, emission, extensionMicrons, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
 
 test('the balance point follows the battery in either direction', () => {
   for (const x of [-0.2, 0, 0.2]) assert.equal(+shiftMm(x).toFixed(2), 18 * x);
@@ -33,4 +33,10 @@ test('projected area halves at 60 degrees and vanishes edge on', () => {
 test('the smaller array ends the third night with less stored energy', () => {
   assert.equal(chargeCurve(94).at(-1)[1].toFixed(2), '88.36');
   assert.equal(chargeCurve(85).at(-1)[1].toFixed(2), '82.67');
+});
+
+test('radiation depends on absolute temperature to the fourth power', () => {
+  assert.equal(emission(300).toFixed(2), '73.49');
+  assert.equal(emission(150).toFixed(2), '4.59');
+  assert.equal(emission(150) * 16, emission(300));
 });

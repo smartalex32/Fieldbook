@@ -68,7 +68,7 @@ function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, pass, f
       <line x1="0" y1="0" x2={ringR * 0.72} y2={-ringR * 0.72} stroke={tone.muted} strokeWidth="1.2" />
       <HaloLabel x={4} y={-4} anchor="start" size={11.5} mono fill={tone.ink}>R</HaloLabel>
       <HaloLabel x={0} y={ringR + 18} size={11.5} mono fill={tone.muted}>{'R ' + fixed(radius * 1000, 0) + ' mm'}</HaloLabel>
-      <HaloLabel x={0} y={ringR + 33} size={11.5} mono fill={tone.muted}>{'t ' + fixed(wall, 1) + ' mm'}</HaloLabel>
+      <HaloLabel x={0} y={ringR + 37} size={11.5} mono fill={tone.muted}>{'t ' + fixed(wall, 1) + ' mm'}</HaloLabel>
       <HaloLabel x={0} y={-ringR - 9} size={11} weight={600} fill={tone.muted}>section</HaloLabel>
     </g>
     <line x1={cx + half + deflection * 0.4 + 4} x2={198} y1={groundY - tubeH * 0.55} y2={groundY - tubeH * 0.55} stroke={tone.blue} strokeWidth="1" strokeDasharray="2 3" />

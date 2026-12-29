@@ -1,4 +1,4 @@
-import { solarArraySizing, energyTimeline } from './models.js';
+import { solarArraySizing, energyTimeline, STEFAN_BOLTZMANN } from './models.js';
 // Displacements from the initial balance point. All other masses stay put.
 export const shiftMm = offsetM => 1000 * 1.5 * offsetM / 83.4;
 
@@ -26,3 +26,5 @@ export function chargeCurve(arrayPowerW) {
   return energyTimeline({ periodMin: 95.6, eclipseMin: 35.6, sunLoadW: 53, eclipseLoadW: 48, capacityWh: 120, arrayPowerW })
     .samples.map(([t,fraction]) => [t,120*fraction]);
 }
+
+export const emission = kelvin => 0.8 * STEFAN_BOLTZMANN * 0.2 * kelvin ** 4;
