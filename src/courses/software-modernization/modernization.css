@@ -1,92 +1,20 @@
-.modern-figure-pair {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 1rem;
-}
-
-.concept-list article:has(> .modern-figure-pair) {
-  grid-column: 1 / -1;
-}
-
-.modern-figure-pair .static-illustration {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-}
-
-.modern-figure-pair .static-illustration > svg {
-  border-right: 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.modern-lab,
-.modern-lab-controls,
 .modern-lab-results {
   display: grid;
   gap: 1rem;
   min-width: 0;
 }
 
-.modern-lab-controls {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+.modern-plain-fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
 
-.modern-lab-controls label {
-  display: grid;
-  gap: 0.3rem;
-  align-content: start;
-  font-weight: 650;
-}
-
-.modern-lab-controls select {
-  width: 100%;
-  min-height: 44px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding-inline: 0.45rem;
-  font: inherit;
-}
-
-.modern-lab-controls .modern-checkbox {
-  display: flex;
-  gap: 0.55rem;
-  align-items: center;
-  min-height: 44px;
-  grid-column: 1 / -1;
-}
-
-.modern-checkbox input {
-  flex-shrink: 0;
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: var(--accent);
-}
-
-.modern-lab-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  grid-column: 1 / -1;
-}
-
-.modern-lab-actions .button,
-.modern-lab summary {
-  min-height: 44px;
-}
-
-.modern-lab summary {
-  padding-block: 0.55rem;
+.modern-details summary {
+  min-block-size: 2.75rem;
+  align-content: center;
   cursor: pointer;
-}
-
-.modern-lab :is(button, input, select, summary, [tabindex]) {
-  scroll-margin-block: 5rem 1rem;
-}
-
-.modern-lab p {
-  margin-block: 0;
 }
 
 .modern-decision {
@@ -95,16 +23,8 @@
   background: var(--plot);
 }
 
-.modern-limits {
-  color: var(--muted);
-}
-
-.modern-route-plot,
 .modern-table {
   min-width: 0;
-}
-
-.modern-table {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -128,7 +48,7 @@
 .modern-table td {
   padding: 0.5rem;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .modern-table :is(th, td):last-child {
@@ -147,10 +67,6 @@
 }
 
 @media (min-width: 1051px) {
-  .modern-figure-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .modern-lab-results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

@@ -139,9 +139,26 @@ Unit assessments review runtime isolation and boundary behaviour, then cutover, 
 
 ## Labs and figures
 
-- **Notice Data**, `migrate-data-formats`. A three-row table holds old notice strings and nullable new integers. Expand, copy and compare by key. The writer choice supplies an assumption about which writer is active. A new compatible edit to R2 produces a witness for that selection and invalidates the previous value comparison. Promotion requires both a current matching comparison and a witness since the last writer change. Equal row counts can coexist with a stale value. The store uses ordered events. Locks, concurrent transactions, other writers and capacity require separate evidence.
-- **Workshop Cutover**, `gate-the-cutover`. Select the Java fee or TypeScript notice case and supply divergent, missing or matching observations. Record a shadow window before exposing the 10% canary. Record a separate live candidate cohort window before attempting 100%. Changing window inputs requires a new record for that window. A rejected promotion leaves the current share in place. Successful rollback clears the old windows and returns to shadow. The drill checkbox supplies current earlier-path compatibility. The worked recovery ledger handles individual writes separately. Retirement also requires evidence of downstream consumer coverage, an observation window and a recovery rehearsal.
-- Dependency figures use two shared StaticFigure panels, before then after. They are equal-width on desktop and stack in the same reading order on mobile. Arrow direction is labelled as caller reliance and the supplier boundary names the team responsible. Additional figures show capability routing and paths through recovery using the same Figure component and theme tokens. Tables supplement plots with exact decision results. Keyboard focus, reduced motion, text enlargement and narrow-screen overflow are checked in the rehearsal.
+Every lesson opens with an everyday situation and has two to four drawings, 69 in all. Each drawing stands beside the concept it explains. `content/diagrams.js` holds the titles and captions, `figures/` the drawings and `parts.jsx` the meaning of each colour. Violet always stands for the earlier system, blue for the new version, green for agreed results and red for differences or losses.
+
+| Lab | Lesson | What the learner does |
+| --- | --- | --- |
+| `impact-map` | `map-dependencies` | Switch sources of evidence on and see which affected parts were unknown. |
+| `debt-break-even` | `prioritise-debt` | Change effort, saving and number of changes, and find the break-even point. |
+| `baseline-cases` | `characterise-before-change` | Choose saved cases until four planted faults are caught. |
+| `route-share` | `route-by-capability` | Move quotes and saves at the router while a job bypasses it. |
+| `version-pairs` | `evolve-api-contracts` | Step through a rollout in either order and see which versions meet. |
+| `notice-data` | `migrate-data-formats` | Expand, copy, edit, compare by key and promote the reads. |
+| `rounding-cases` | `upgrade-the-java-runtime` | Move a fee past a tie under two rounding rules, as text and as a binary number. |
+| `default-operators` | `migrate-javascript-to-typescript` | Send payloads through the arrival check and the two default operators. |
+| `package-doors` | `upgrade-node-module-boundaries` | Change the package files, the exports map and Node.js and see who can load it. |
+| `workshop-cutover` | `gate-the-cutover` | Record windows, pass or fail the gate, roll back and retire. |
+| `operation-ledger` | `recover-after-cutover` | Decide what to do with K41, K42 and K43 until each is stored once. |
+| `quiet-window` | `retire-the-earlier-path` | Lengthen the observation window until every user of the route shows up. |
+
+- **Notice Data**. The writer choice is an assumption. A new compatible edit to R2 shows what that writer does and makes the previous comparison out of date. Promotion needs a current matching comparison and an edit seen since the last change of writer. Equal counts can hide a stale value.
+- **Workshop Cutover**. Changing an input after recording requires a new record for that window. A rejected promotion leaves the share in place. A successful rollback clears the old windows and returns to shadow. The drawing shows the next result that the controls supply. The table shows what was recorded.
+- All labs work by keyboard and have one status sentence. Models are in `labs/models.js`, `labs/cutover.js` and `labs/notice-data.js` and are tested without a browser.
 
 ## Future candidates
 

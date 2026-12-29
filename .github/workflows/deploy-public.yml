@@ -126,3 +126,9 @@ jobs:
           curl --fail --silent --show-error --max-time 15 --retry 5 --retry-all-errors "$PUBLIC_ORIGIN/" \
             --output "$RUNNER_TEMP/fieldbook-index.html"
           grep -Fq 'id="root"' "$RUNNER_TEMP/fieldbook-index.html"
+      # The app answers /healthz with 200 or 503. Any other status comes from Cloudflare.
+      - name: Show who refused the readiness check
+        if: failure() && steps.revision.outputs.current == 'true'
+        run: |
+          curl --silent --max-time 15 --dump-header - --output /dev/null "$PUBLIC_ORIGIN/healthz" \
+            | grep -iE '^(HTTP/|server:|cf-mitigated:|cf-ray:)'

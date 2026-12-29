@@ -1,4 +1,7 @@
 export default {
+  "ux-hcd-iso9241-myths": {
+    "p": "Probability that one test session shows the issue."
+  },
   "ux-interaction-fitts-hick-laws": {
     "MT": "Predicted mean movement time in milliseconds.",
     "a": "Fitts’s law intercept in milliseconds.",

@@ -20,7 +20,7 @@ test('lesson card paragraphs use the available reading width on desktop', async 
   const grouping = page.locator('#concepts article').filter({
     has: page.getByRole('heading', { name: 'Grouping changes what belongs together', exact: true }),
   });
-  await expectParagraphToFillContainer(grouping.locator('p'));
+  await expectParagraphToFillContainer(grouping.locator('p').first());
 
   const practice = page.locator('#practice .practice-question').first();
   await practice.getByRole('button', { name: 'Reveal answer' }).click();

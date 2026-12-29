@@ -43,7 +43,8 @@ test.describe('phone viewport and touch', () => {
   test('the expanded UX shape diagram fits on open and after reopening', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 640 });
     await page.goto(uxLesson);
-    const expand = page.getByRole('button', { name: 'Expand diagram' });
+    const figure = page.locator('.static-illustration').filter({ hasText: 'A unique shape versus a shape–shade conjunction' });
+    const expand = figure.getByRole('button', { name: 'Expand diagram' });
     await expand.tap();
     const dialog = page.getByRole('dialog', { name: 'A unique shape versus a shape–shade conjunction' });
     const diagram = dialog.getByRole('region', { name: 'Expanded diagram' });

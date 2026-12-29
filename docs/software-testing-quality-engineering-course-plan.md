@@ -66,44 +66,59 @@ A is an independent industry syllabus and B is a textbook. Destinations below ma
 
 | Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Quality and strategy | `quality-claims` | Classify evidence as QA, QC, verification or validation in context | Basic programming | — |
-| Quality and strategy | `risk-strategy` | Allocate test effort by impact, likelihood and evidence cost | `quality-claims` | — |
-| Quality and strategy | `test-levels-types` | Select the test level, objective and information basis | `risk-strategy` | — |
-| Systematic design | `partitions-boundaries` | Derive boundary inputs and independent expected results | `test-levels-types` | Boundary test design lab |
-| Systematic design | `decisions-and-states` | Cover feasible condition combinations and event sequences | `partitions-boundaries` | Observation state diagram |
-| Systematic design | `coverage-and-mutation` | Interpret structural coverage and demonstrate a surviving mutant | `partitions-boundaries`, `decisions-and-states` | Coverage and detection lab |
+| Quality and strategy | `quality-claims` | Classify evidence as QA, QC, verification or validation in context | Basic programming | 4 drawings |
+| Quality and strategy | `risk-strategy` | Allocate test effort by impact, likelihood and evidence cost | `quality-claims` | 4 drawings, planning lab |
+| Quality and strategy | `test-levels-types` | Select the test level, objective and information basis | `risk-strategy` | 3 drawings |
+| Systematic design | `partitions-boundaries` | Derive boundary inputs and independent expected results | `test-levels-types` | 4 drawings, boundary lab |
+| Systematic design | `decisions-and-states` | Cover feasible condition combinations and event sequences | `partitions-boundaries` | 3 drawings, state lab |
+| Systematic design | `coverage-and-mutation` | Interpret structural coverage and demonstrate a surviving mutant | `partitions-boundaries`, `decisions-and-states` | 4 drawings, coverage lab |
 
 ### Executable tests — Choose feedback appropriate to each boundary
 
 | Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Tests in code | `properties-and-parser-inputs` | Generate bounded grammar samples and preserve counterexamples | `coverage-and-mutation` | — |
-| Tests in code | `doubles-and-isolation` | Choose a double, state its blind spots and test the real adapter | `test-levels-types`, `partitions-boundaries` | — |
-| Tests in code | `tdd-and-bdd` | Turn a collaborative example into test-first feedback | `doubles-and-isolation` | — |
-| Interfaces and experiences | `contracts-and-integration` | Verify interface promises in both consumer and provider builds | `doubles-and-isolation` | — |
-| Interfaces and experiences | `ui-and-accessibility` | Combine semantic browser tests with manual accessibility evaluation | `contracts-and-integration` | — |
-| Interfaces and experiences | `performance-and-load` | Judge a latency objective with an explicit workload and denominator | `test-levels-types` | — |
+| Tests in code | `properties-and-parser-inputs` | Generate bounded grammar samples and preserve counterexamples | `coverage-and-mutation` | 3 drawings, generator lab |
+| Tests in code | `doubles-and-isolation` | Choose a double, state its blind spots and test the real adapter | `test-levels-types`, `partitions-boundaries` | 4 drawings, clock lab |
+| Tests in code | `tdd-and-bdd` | Turn a collaborative example into test-first feedback | `doubles-and-isolation` | 4 drawings, test-first lab |
+| Interfaces and experiences | `contracts-and-integration` | Verify interface promises in both consumer and provider builds | `doubles-and-isolation` | 3 drawings, contract lab |
+| Interfaces and experiences | `ui-and-accessibility` | Combine semantic browser tests with manual accessibility evaluation | `contracts-and-integration` | 3 drawings, waiting lab |
+| Interfaces and experiences | `performance-and-load` | Judge a latency objective with an explicit workload and denominator | `test-levels-types` | 4 drawings, load lab |
 
 ### Evidence and decisions — Test assumptions and use results in release decisions
 
 | Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Complex behaviour | `concurrency-and-distribution` | Expose an interleaving defect and verify a retry invariant | `decisions-and-states`, `contracts-and-integration` | Lost update lab |
-| Complex behaviour | `numerical-software` | Choose a numerical oracle, tolerance and refinement check | `properties-and-parser-inputs` | — |
-| Complex behaviour | `flakes-and-root-cause` | Distinguish infrastructure, test and product faults with discriminating evidence | `concurrency-and-distribution` | — |
-| Release evidence | `traceability` | Carry a requirement through to a versioned observation and residual risk | `flakes-and-root-cause` | Bidirectional evidence trace |
-| Release evidence | `ci-quality-gates` | Decide whether a candidate can advance using current evidence | `traceability`, `performance-and-load` | Release evidence lab |
-| Release evidence | `quality-improvement` | Design and evaluate a corrective-action experiment | `ci-quality-gates` | — |
-| Release evidence | `model-use-decision` | Recommend approval or a restriction for a defined model use | `numerical-software`, `ci-quality-gates` | — |
+| Complex behaviour | `concurrency-and-distribution` | Expose an interleaving defect and verify a retry invariant | `decisions-and-states`, `contracts-and-integration` | 3 drawings, lost update lab |
+| Complex behaviour | `numerical-software` | Choose a numerical oracle, tolerance and refinement check | `properties-and-parser-inputs` | 4 drawings, closeness lab |
+| Complex behaviour | `flakes-and-root-cause` | Distinguish infrastructure, test and product faults with discriminating evidence | `concurrency-and-distribution` | 4 drawings, test order lab |
+| Release evidence | `traceability` | Carry a requirement through to a versioned observation and residual risk | `flakes-and-root-cause` | 3 drawings, retest lab |
+| Release evidence | `ci-quality-gates` | Decide whether a candidate can advance using current evidence | `traceability`, `performance-and-load` | 3 drawings, release gate lab |
+| Release evidence | `quality-improvement` | Design and evaluate a corrective-action experiment | `ci-quality-gates` | 4 drawings, observation period lab |
+| Release evidence | `model-use-decision` | Recommend approval or a restriction for a defined model use | `numerical-software`, `ci-quality-gates` | 3 drawings, evidence lab |
 
 ## Labs
 
-| Lab | Interaction | Assumptions and limits |
-| --- | --- | --- |
-| Boundary test design | Add integer samples and inspect partitions, target boundary points and first disagreeing oracle | Fixed depth domain 0–3000 mm inclusive, with integer inputs and an off-by-one at the upper end. Type, calibration and integration behaviour are outside the model |
-| Coverage and detection | Toggle candidate inputs, then change the assertion from integer type to exact expected result | Boolean above-threshold decision with manually tracked branch outcomes in the reference. Three selected single-change mutants. Mutation score is about this set |
-| Lost update | Select step order, then compare separate reads/writes with an atomic increment | Two workers, one counter and no time model. Six order-preserving schedules under the split operation. No claim about their runtime probabilities |
-| Release evidence | Set evidence states, then inspect how current, missing, failing or stale evidence affects promotion | Three mandatory synthetic claims. All three must pass on the candidate. Approval policy and deployment remain human and organisational concerns |
+Every lesson opens with an everyday situation. `content/diagrams.js` holds the titles and captions of the 67 drawings, `figures/` the drawings and `parts.jsx` the meaning of each colour: blue for requirements and expected results, violet for the software under test, green for passes, red for failures, amber for limits and waiting.
+
+| Lab | Lesson | What the learner does | Limits of the model |
+| --- | --- | --- | --- |
+| `tester-days` | `risk-strategy` | Fill 16 hours with tests and see which risks stay open | Each test fully covers one risk. Hours and risks are examples |
+| `boundary-design` | `partitions-boundaries` | Add depths and compare expected and observed decisions | Whole numbers only. One strict comparison at the upper end |
+| `station-states` | `decisions-and-states` | Send events, use every transition and find an extra record | Three states, three events, one possible fault |
+| `coverage-detection` | `coverage-and-mutation` | Change inputs and the assertion and see which mutants survive | Two decision outcomes and three selected mutants |
+| `parser-inputs` | `properties-and-parser-inputs` | Generate five kinds of label and shrink a failure | Fixed seed, 40 inputs of each kind, at most one fault in each parser |
+| `controlled-clock` | `doubles-and-isolation` | Set the time, the comparison and the source of the age | One reading and one clock correction of 30 s |
+| `test-first` | `tdd-and-bdd` | Add agreed examples and choose the smallest code that passes | Five versions of one line of code |
+| `contract-check` | `contracts-and-integration` | Change the provider and see which check stops a wrong depth | One reply and an unchanged consumer |
+| `browser-wait` | `ui-and-accessibility` | Compare a pause, a loading sign and a wait for the reading | One arrival time, an 8 s deadline |
+| `load-driver` | `performance-and-load` | Run an open and a closed loop against one worker | Six requests with equal service time |
+| `lost-update` | `concurrency-and-distribution` | Step through every order of two workers | No time model and no claim about how often an order occurs |
+| `closeness` | `numerical-software` | Move a comparison across the floor and the relative allowance | The symmetric rule from the lesson |
+| `test-order` | `flakes-and-root-cause` | Change the order, the storage and the product | Three tests. Isolation empties the storage completely |
+| `trace-retest` | `traceability` | Choose a change and the tests to run again | Links are assumed to be complete |
+| `release-evidence` | `ci-quality-gates` | Set the evidence for three claims and watch the gate | Reuse arguments are outside the model |
+| `defect-window` | `quality-improvement` | Lengthen the observation period and halve the use | Ten later faults at fixed points of use |
+| `use-envelope` | `model-use-decision` | Compare the measured conditions with two intended uses | Eight invented measurements. Approval stays with the authority |
 
 ## Worked capstone
 
@@ -144,7 +159,7 @@ Hold B8 for the failed workload gate and incomplete integrity and accessibility 
 
 ## Review and validation
 
-- Author review checked the worked calculations, answer keys and stated model limits. The four labs have deterministic examples for the inclusive endpoint, surviving threshold mutant, order-dependent lost update and stale release evidence.
+- Author review checked the worked calculations, answer keys and stated model limits. The labs are deterministic, and their models are tested without a browser.
 - The Node suite checks the standalone catalog and routes, plan alignment, KaTeX equations and lab results. A temporary in-memory production build includes the new course and verifies its four lab chunks and source view.
 - The JavaScript, TypeScript, Java and Python snippets ran from the published lesson text. The TypeScript and Java checks also rejected their documented incorrect variants.
 - The course is registered on the Batch 4 integration branch. Six focused browser tests passed in Chromium and six in WebKit. They cover all lessons and media at 320 and 1280 px in both themes, preparation and search, scoring and progress, and a coverage comparison in which the threshold mutant survives until the equality case is added. The local Firefox runner could not launch its temporary profile.
