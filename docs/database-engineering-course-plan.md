@@ -63,19 +63,19 @@ Design an observation schema, query it and inspect the work behind the result.
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-relational-model-constraints | Relations, keys and constraints | 20 | — | Figure |
-| db-relational-model-normalization | Normalise a telemetry export | 19 | db-relational-model-constraints | Figure |
-| db-sql-joins-aggregates | Relational operations, joins and aggregates | 23 | db-relational-model-constraints | Figure + LAB-DB-05 |
-| db-modern-sql-ctes-windows | Subqueries, common table expressions and windows | 20 | db-sql-joins-aggregates | Figure |
-| db-jsonb-hybrid-modeling | Relational columns and JSONB | 14 | db-modern-sql-ctes-windows | — |
+| db-relational-model-constraints | Relations, keys and constraints | 20 | — | 4 figures |
+| db-relational-model-normalization | Normalise a telemetry export | 19 | db-relational-model-constraints | 4 figures |
+| db-sql-joins-aggregates | Relational operations, joins and aggregates | 23 | db-relational-model-constraints | 4 figures + LAB-DB-05 |
+| db-modern-sql-ctes-windows | Subqueries, common table expressions and windows | 20 | db-sql-joins-aggregates | 3 figures + LAB-DB-06 |
+| db-jsonb-hybrid-modeling | Relational columns and JSONB | 14 | db-modern-sql-ctes-windows | 4 figures |
 
 #### Storage, indexes and execution
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-storage-pages-btrees-lsm | Pages, B+ trees and sorted runs | 18 | db-relational-model-constraints | Figure + LAB-DB-01 |
-| db-indexing-strategies-selectivity | Choose an index for a query | 18 | db-storage-pages-btrees-lsm, db-sql-joins-aggregates, db-jsonb-hybrid-modeling | Figure + LAB-DB-01 |
-| db-query-planning-explain | Read and troubleshoot execution plans | 22 | db-indexing-strategies-selectivity | LAB-DB-02 |
+| db-storage-pages-btrees-lsm | Pages, B+ trees and sorted runs | 18 | db-relational-model-constraints | 5 figures + LAB-DB-01 |
+| db-indexing-strategies-selectivity | Choose an index for a query | 18 | db-storage-pages-btrees-lsm, db-sql-joins-aggregates, db-jsonb-hybrid-modeling | 6 figures + LAB-DB-01 |
+| db-query-planning-explain | Read and troubleshoot execution plans | 22 | db-indexing-strategies-selectivity | 4 figures + LAB-DB-02 |
 
 ### Applied
 
@@ -85,25 +85,25 @@ Protect changes from concurrency, interruptions and incompatible clients.
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-acid-isolation-anomalies | Transactions and isolation anomalies | 22 | db-sql-joins-aggregates | LAB-DB-03 |
-| db-mvcc-locking-ssi | Row versions, locks and transaction retries | 20 | db-acid-isolation-anomalies, db-storage-pages-btrees-lsm | Figure + LAB-DB-03 |
-| db-wal-crash-recovery | Write-ahead logging and crash recovery | 18 | db-storage-pages-btrees-lsm, db-acid-isolation-anomalies | Figure |
+| db-acid-isolation-anomalies | Transactions and isolation anomalies | 22 | db-sql-joins-aggregates | 5 figures + LAB-DB-03 |
+| db-mvcc-locking-ssi | Row versions, locks and transaction retries | 20 | db-acid-isolation-anomalies, db-storage-pages-btrees-lsm | 4 figures + LAB-DB-03 |
+| db-wal-crash-recovery | Write-ahead logging and crash recovery | 18 | db-storage-pages-btrees-lsm, db-acid-isolation-anomalies | 3 figures + LAB-DB-07 |
 
 #### Embedded and document databases
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-sqlite-wal-embedded-patterns | SQLite at the monitoring station | 16 | db-wal-crash-recovery, db-mvcc-locking-ssi | — |
-| db-mongodb-document-modeling | Model bounded documents in MongoDB | 16 | db-jsonb-hybrid-modeling, db-acid-isolation-anomalies | — |
+| db-sqlite-wal-embedded-patterns | SQLite at the monitoring station | 16 | db-wal-crash-recovery, db-mvcc-locking-ssi | 3 figures |
+| db-mongodb-document-modeling | Model bounded documents in MongoDB | 16 | db-jsonb-hybrid-modeling, db-acid-isolation-anomalies | 3 figures |
 
 #### Schema changes, access and recovery
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-migrations-backup-pitr | Compatible schema migrations | 18 | db-indexing-strategies-selectivity, db-wal-crash-recovery | Figure |
-| db-backup-restore-dr | Backups, restore and disaster recovery | 19 | db-wal-crash-recovery, db-migrations-backup-pitr | — |
-| db-pooling-security-rls | Data access, pooling and defensive controls | 20 | db-mvcc-locking-ssi, db-query-planning-explain | — |
-| db-data-integrity-quality | Integrity and observation quality | 15 | db-sql-joins-aggregates, db-migrations-backup-pitr | — |
+| db-migrations-backup-pitr | Compatible schema migrations | 18 | db-indexing-strategies-selectivity, db-wal-crash-recovery | 4 figures |
+| db-backup-restore-dr | Backups, restore and disaster recovery | 19 | db-wal-crash-recovery, db-migrations-backup-pitr | 3 figures |
+| db-pooling-security-rls | Data access, pooling and defensive controls | 20 | db-mvcc-locking-ssi, db-query-planning-explain | 4 figures + LAB-DB-08 |
+| db-data-integrity-quality | Integrity and observation quality | 15 | db-sql-joins-aggregates, db-migrations-backup-pitr | 3 figures |
 
 ### Advanced
 
@@ -113,28 +113,40 @@ Reason about data placement, specialised workloads and the cost of operating mul
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-replication-ha-failover | Replication, read freshness and failover | 20 | db-wal-crash-recovery, db-backup-restore-dr | Figure |
-| db-partitioning-sharding | Partitioning and horizontal sharding | 19 | db-indexing-strategies-selectivity, db-replication-ha-failover | — |
-| db-vacuum-bloat-tuning | Diagnose PostgreSQL version buildup | 18 | db-mvcc-locking-ssi, db-query-planning-explain | — |
+| db-replication-ha-failover | Replication, read freshness and failover | 20 | db-wal-crash-recovery, db-backup-restore-dr | 3 figures + LAB-DB-09 |
+| db-partitioning-sharding | Partitioning and horizontal sharding | 19 | db-indexing-strategies-selectivity, db-replication-ha-failover | 3 figures + LAB-DB-10 |
+| db-vacuum-bloat-tuning | Diagnose PostgreSQL version buildup | 18 | db-mvcc-locking-ssi, db-query-planning-explain | 3 figures + LAB-DB-11 |
 
 #### Specialised data workloads
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-geospatial-postgis-rtrees | Spatial filtering and distance | 16 | db-indexing-strategies-selectivity | Figure |
-| db-timeseries-storage-brin | Time-series ingestion, rollups and retention | 16 | db-modern-sql-ctes-windows, db-partitioning-sharding | Figure |
-| db-vector-search-hnsw | Vector similarity and approximate search | 21 | db-indexing-strategies-selectivity | LAB-DB-04 |
-| db-polyglot-architecture-tradeoffs | Choose a database by workload and guarantees | 20 | db-backup-restore-dr, db-pooling-security-rls, db-data-integrity-quality, db-mongodb-document-modeling, db-timeseries-storage-brin, db-vector-search-hnsw, db-geospatial-postgis-rtrees | — |
+| db-geospatial-postgis-rtrees | Spatial filtering and distance | 16 | db-indexing-strategies-selectivity | 4 figures + LAB-DB-12 |
+| db-timeseries-storage-brin | Time-series ingestion, rollups and retention | 16 | db-modern-sql-ctes-windows, db-partitioning-sharding | 4 figures + LAB-DB-13 |
+| db-vector-search-hnsw | Vector similarity and approximate search | 21 | db-indexing-strategies-selectivity | 4 figures + LAB-DB-04 |
+| db-polyglot-architecture-tradeoffs | Choose a database by workload and guarantees | 20 | db-backup-restore-dr, db-pooling-security-rls, db-data-integrity-quality, db-mongodb-document-modeling, db-timeseries-storage-brin, db-vector-search-hnsw, db-geospatial-postgis-rtrees | 4 figures |
+
+## Figures
+
+All 91 drawings live in `figures/modeling.jsx`, `storage.jsx`, `transactions.jsx`, `operations.jsx`, `scale.jsx` and `specialties.jsx`, with titles and captions in `content/diagrams.js`. They reuse the station and observation tables of the SQL fixture. Row counts, join results, window means, page counts and distances come from the lab models or from the numbers in the lesson text. Any other data is described as an example in its caption. `parts.jsx` records the one meaning that each colour has in this course.
 
 ## Labs
 
-| Handoff and manifest IDs | Lessons and controls | Meaning and scope |
+| Handoff and manifest IDs | Lessons, controls and opening state | Meaning and scope |
 | --- | --- | --- |
-| LAB-DB-01, `lab-db-01` | Storage and indexing. Row count and equality/range predicate. | Computes packed tree levels and page visits from 200 entries per leaf and 100 children per internal page. A range covers up to 400 aligned entries. Reports four potentially overlapping sorted runs and whether a hash index supports the predicate. Omits page splits, physical I/O and compaction scheduling. |
-| LAB-DB-02, `lab-db-02` | Query planning. Index, predicate shape, matching fraction and stale estimate. | Simulates a choice between full scan and index scan with disclosed cost units on one million rows. Displays an aggregation node, estimated rows and synthetic observed work. Omits expression indexes and other plan alternatives. The separate SQL exercise exposes actual EXPLAIN output. |
-| LAB-DB-03, `lab-db-03` | Isolation and MVCC. Isolation, previous step and next step. | Replays two station pauses at Repeatable Read and Serializable. Shows pending writes, committed coverage and a scripted abort and retry. The schedule illustrates one possible failure and does not implement engine conflict detection. |
-| LAB-DB-04, `lab-db-04` | Vector search. Query landmark and expansion budget. | Uses a connected, single-layer graph over nine 2D synthetic points. Counts expansions and compares discovered neighbours against exact top three with stable tie handling. Teaches the search-budget relationship separately from a production HNSW implementation. |
-| LAB-DB-05, `lab-db-05` | Relational operations. Inner/left join and event-time cutoff. | Matches the four-row fixture, preserves unmatched stations for a left join, and distinguishes joined rows from available temperatures. |
+| LAB-DB-01, `lab-db-01` | Storage and indexing. Rows (1,000) and one key or a range of 400 keys. Storage opens with one key and compares sorted runs. Indexing opens with a range and compares a hash index. | Computes packed tree levels and page visits from 200 entries per leaf and 100 children per internal page. Draws the path through the tree beside four overlapping runs or five hash buckets. Omits page splits, physical I/O and compaction scheduling. |
+| LAB-DB-02, `lab-db-02` | Query planning. Predicate (computed), broad match, index (available) and outdated statistics. | Chooses between a table scan and an index scan with disclosed cost units on one million rows. Draws the plan, both costs and the pages read. Omits expression indexes, bitmap scans and other alternatives. |
+| LAB-DB-03, `lab-db-03` | Isolation (Repeatable Read) and MVCC (Serializable). Previous and next step. | Replays two station pauses on two lifelines with a lamp for each station. Shows pending writes, committed coverage and a scripted abort and retry. Does not implement engine conflict detection. |
+| LAB-DB-04, `lab-db-04` | Vector search. Query (East) and expansion budget (2). | A connected, single-layer graph over nine 2D points. Draws the followed links, the returned points and the exact top three. Separate from a production HNSW implementation. |
+| LAB-DB-05, `lab-db-05` | Joins. Inner join, cutoff 120 s and, for a left join, the place of the time test. | Draws the matches as lines and the joined rows as a table before grouping. Separates a supplied NULL from a reading that arrived without a temperature. |
+| LAB-DB-06, `lab-db-06` | Windows. RANGE or ROWS, frame of 300 s, third reading at 480 s. | Trailing mean over three readings of station A. The reading on the edge at 180 s leaves the frame when the third reading moves to 481 s. |
+| LAB-DB-07, `lab-db-07` | Crash recovery. Moment (3 of 6), power cut and an answer before the flush. | Follows two updates through memory, log and data file and computes what readers see after a restart. Omits full-page images, group commit and log segments. |
+| LAB-DB-08, `lab-db-08` | Pooling. Connections (2) and holding time (40 ms). | Ten requests arrive every 10 ms and wait in order for a free connection. |
+| LAB-DB-09, `lab-db-09` | Replication. Acknowledgement (primary only), time (6 s), one-way delay (0.5 s) and replay time (1.5 s). | One commit a second. Shows what is committed, answered, stored and readable, and which answered changes a failover would lose. |
+| LAB-DB-10, `lab-db-10` | Sharding. Placement (time), machines (4) and writes of station A (10 a minute). | Eight stations with a capacity of 100 writes a minute for each machine. The hash is a teaching function. |
+| LAB-DB-11, `lab-db-11` | Version build-up. Minutes (6), long report from minute 2 and vacuum. | Three rows replaced once a minute on pages with six places. Omits HOT updates, fill factor and autovacuum thresholds. |
+| LAB-DB-12, `lab-db-12` | Spatial search. Radius (5 km) and centre. | Thirteen stations in four index boxes on a flat map. Counts opened boxes, candidates in the square and matches in the circle. |
+| LAB-DB-13, `lab-db-13` | BRIN. Late rows (0) and start of the wanted 15 s (125 s). | Six ranges of 120 one-second rows. A late row widens the stored minimum of the range that receives it. |
 
 Notation in the reference sheet uses (s=m/n), where (m) and (n) are matching and total row counts, and (r_k=|A_k∩E_k|/k), where (A_k) and (E_k) are returned and exact top-k ID sets at the same filter and metric. Counts are dimensionless. Event and receipt times use the suffix `_s`, and temperature uses `_c` in °C. Log positions are illustrative ordering positions, with no direct time conversion.
 
@@ -152,6 +164,7 @@ Notation in the reference sheet uses (s=m/n), where (m) and (n) are matching and
 | --- | --- |
 | Author review, 2026-12-03 | Checked all lesson and assessment IDs, key reasoning, fixture results, figure labels, model limits, citations and ownership. Applied Radar’s three-concept, two-practice entry pacing as calibration from `what-is-radar` and `how-an-echo-measures-distance`; used the explicit assumptions and worked engineering reasoning of `pulse-echo` and `iq-phasors-spectra` for advanced lessons. |
 | Course model and catalog | Seven focused Node tests passed, including the catalog index, source-map and prerequisite alignment, one test per interactive model, and SQLite CLI fixture queries and constraint failures. The full worktree suite passed 223 tests. |
+| Visual rebuild, 2026-12-24 | All 91 drawings and 13 labs were rendered and inspected at 1280 px light, 375 px light and 320 px dark. No label problems were found at those sizes or with wide letters. Node tests check the lab models, and Chromium checks every lab at its low, middle and high settings. |
 | Production compilation | The baseline app build passed with existing chunk-size and dependency directive warnings. A Vite build using the course as its own entry compiled the manifest, lazy illustrations, labs and Sources view before registry integration. |
 | PostgreSQL SQL examples | Disposable PostgreSQL 17.12 database ran the schema, join, missing and recursive queries, numeric RANGE window, quality report, JSONB with GIN, composite lookup, migration, metadata queries, minute buckets and partition creation. The defensive reader policy returned only A; the parameter-bound correction returned B once; logical dump/restore brought back four observations. |
 | PostgreSQL plan drill | On the supplied 100,000-row fixture, the computed predicate produced Seq Scan, the direct range produced Index Only Scan. Both returned 100 rows with one loop. Estimates and buffers are version-, cache- and data-dependent. |

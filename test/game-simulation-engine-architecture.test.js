@@ -31,8 +31,8 @@ test('the course indexes its complete planned sequence, sources, labs and assess
   assert.deepEqual(lessons.map(lesson => lesson.id), planned);
   const coverage = plan.split('## Coverage map')[1].split('## Outline')[0];
   for (const [, id] of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(planned.includes(id), id);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 7);
-  assert.equal(lessons.filter(lesson => lesson.lab).length, 19);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 35);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 25);
   assert.deepEqual(new Set(lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   for (const unit of units) {
     const [opening, next] = unit.lessons;
@@ -250,13 +250,15 @@ test('rollback converges within history and full resync handles the missed check
 
 test('synthetic bottlenecks and the stopwatch measurement have distinct metrics', () => {
   assert.deepEqual(frameCost(6, 10), { serial: 16, idealPeriod: 10 });
-  const cpu = budgetEstimate(128, 0, 8);
+  const cpu = budgetEstimate(128, 0);
   assert.ok(cpu.peak.cpu > cpu.peak.gpu);
   assert.equal(cpu.misses, 8);
-  assert.deepEqual([cpu.allPairs, cpu.balancedPairs, cpu.memory], [8128, 960, 64]);
-  const gpu = budgetEstimate(0, 128, 12);
+  const gpu = budgetEstimate(0, 128);
   assert.ok(gpu.peak.gpu > gpu.peak.cpu);
-  assert.deepEqual([gpu.misses, gpu.allPairs, gpu.memory], [8, 0, 88]);
+  assert.equal(gpu.misses, 8);
+  // An average below the limit can hide late pictures.
+  const uneven = budgetEstimate(100, 100);
+  assert.ok(uneven.mean < 1000 / 60 && uneven.misses > 0);
   const times = [0, 240, 240, 960, 960, 1440];
   assert.deepEqual(measureColony(7, () => times.shift()), { ticksPerRun: 240, means: [1, 3, 2], medianPerTick: 2 });
 });

@@ -6,6 +6,7 @@ import domain5 from './content/domain-5.js';
 import { examDomains, objectives, objectiveSource } from './content/exam.js';
 import { casework, orientation, practiceExam, primer } from './content/preparation.js';
 import { cases } from './content/cases.js';
+import { caseModelNote, casePrompts } from './content/case-prompts.js';
 
 const units = [
   [
@@ -51,7 +52,8 @@ function withCase(lesson) {
     ...lesson,
     lab: 'decision-case',
     labOptions: { caseId: lesson.id },
-    labPrompt: 'Read the evidence, choose a response for each decision, and check the reasoning.',
+    labPrompt: casePrompts[lesson.id] + ' After that, decide the case below the model.',
+    labModelNote: caseModelNote,
   };
 }
 

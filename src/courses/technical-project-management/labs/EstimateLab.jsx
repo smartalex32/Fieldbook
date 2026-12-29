@@ -1,44 +1,24 @@
 import React, { useState } from 'react';
-import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { c, ControlGroup, days, DayAxis, Drawing, Key, Lab, Label, Legend, Mark, Metrics, PlotStage, Slider, tone, within } from './LabParts.jsx';
 import { pertEstimate } from './estimate-model.js';
-import './project-labs.css';
 
-const formatDays = value => value.toFixed(3).replace(/\.?0+$/, '') + ' working days';
+const LAST = 12;
 
 export default function EstimateLab() {
-  const [optimistic, setOptimistic] = useState(2);
-  const [mostLikely, setMostLikely] = useState(3);
-  const [pessimistic, setPessimistic] = useState(4);
+  const [points, setPoints] = useState([2, 3, 4]);
+  const [optimistic, mostLikely, pessimistic] = points;
   const { expected, spread } = pertEstimate(optimistic, mostLikely, pessimistic);
-  const maxPessimistic = 12;
-  const lower = pertEstimate(optimistic, mostLikely, mostLikely);
-  const upper = pertEstimate(optimistic, mostLikely, maxPessimistic);
+  // A value pushed past its neighbour takes the neighbour along, so the order always holds.
+  const move = index => value => setPoints(points.map((point, k) => k < index ? Math.min(point, value) : k > index ? Math.max(point, value) : value));
+  const loads = [[optimistic, 1, tone.good, 'O'], [mostLikely, 4, tone.fixture, 'M'], [pessimistic, 1, tone.late, 'P']];
 
-  return <div className="extra-lab tpm-lab">
-    <p>Estimate the same Birch fixture under one working calendar and fixed scope and capacity. Use 2 days for smooth alignment, 3 days for routine alignment and a longer pessimistic estimate when repeated checks are plausible. The controls preserve the order of the estimates.</p>
-    <div className="tpm-controls">
-      <Slider name="Optimistic duration" value={optimistic} min={1} max={mostLikely} onChange={setOptimistic} format={formatDays} />
-      <Slider name="Most likely duration" value={mostLikely} min={optimistic} max={pessimistic} onChange={setMostLikely} format={formatDays} />
-      <Slider name="Pessimistic duration" value={pessimistic} min={mostLikely} max={maxPessimistic} onChange={setPessimistic} format={formatDays} />
-    </div>
-    <Metrics items={[
-      ['Baseline inputs', '2 / 3 / 4 working days'],
-      ['Baseline mean and spread', '3 / 0.333 working days'],
-      ['Selected mean', formatDays(expected)],
-      ['Selected spread', formatDays(spread)],
-    ]} />
-    <Axes responsive xLabel="Pessimistic input (working days)" yLabel="Result (working days)"
-      label={'Expected duration ' + formatDays(expected) + ' and classical spread ' + formatDays(spread) + ' at the selected inputs.'}
-      xTicks={[0, 3, 6, 9, 12]} yTicks={[0, 3, 6, 9, 12]} xDomain={[0, 12]} yDomain={[0, 12]}>
-      {(x, y) => <>
-        <path d={`M${x(mostLikely)} ${y(lower.expected)}L${x(maxPessimistic)} ${y(upper.expected)}`}
-          fill="none" stroke="var(--chart-primary)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-        <path d={`M${x(mostLikely)} ${y(lower.spread)}L${x(maxPessimistic)} ${y(upper.spread)}`}
-          fill="none" stroke="var(--chart-secondary)" strokeWidth="2.5" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
-        <circle cx={x(pessimistic)} cy={y(expected)} r="5" fill="var(--chart-primary)" />
-        <rect x={x(pessimistic) - 4} y={y(spread) - 4} width="8" height="8" fill="var(--chart-secondary)" />
-      </>}
-    </Axes>
-    <p className="lab-caption">The solid line and circle show the expected duration. The dashed line and square show the spread approximation. Each curve holds the optimistic and most likely durations at the selected values. Use the mean as one scheduling input in a separate scenario.</p>
-  </div>;
+  return <Lab caption="Each block is one of the six shares, placed at its number of days. The wedge marks the mean, where the beam balances. The band reaches one spread to each side. It is a rule of thumb and gives no chance of finishing on time.">
+    <PlotStage formula="Six shares on one beam" status={`balances at ${Number(expected.toFixed(2))} days`}><Drawing height={258} maxWidth={620} label={`Optimistic ${optimistic}, most likely ${mostLikely} and pessimistic ${pessimistic} days. The mean is ${expected.toFixed(2)} and the spread ${spread.toFixed(2)} days.`}>{width => { const x = d => 22 + d * (width - 44) / (LAST + 1); const w = Math.min(26, (width - 44) / 13 - 2); const piles = {}; return <>
+      <rect x={x(expected - spread)} y="146" width={Math.max(2, x(expected + spread) - x(expected - spread))} height="20" fill={tone.trial} fillOpacity=".2" />
+      {loads.flatMap(([d, n, color, letter]) => Array.from({ length: n }, (_, k) => { const level = piles[d] = (piles[d] ?? 0) + 1; return <g key={letter + k}><rect x={x(d) - w / 2} y={146 - level * 21} width={w} height="19" rx="3" fill={color} fillOpacity=".4" stroke={color} strokeWidth="1.7" /><Label x={x(d)} y={146 - level * 21 + 14} size={13} halo="none">{letter}</Label></g>; }))}
+      <path d={`M${x(0)} 148H${x(LAST + 1)}`} stroke={tone.start} strokeWidth="5" /><path d={`M${x(expected)} 151l-16 30h32Z`} fill={tone.trial} fillOpacity=".5" stroke={tone.trial} strokeWidth="2" />
+      <DayAxis x={x} y={200} days={[0, 2, 4, 6, 8, 10, 12]} title="Working days for the fixture" at={width / 2} /></>; }}</Drawing><Key><Legend items={[['O: it fits first time', tone.good], ['M: as usual', tone.fixture], ['P: again and again', tone.late], ['mean and spread', tone.trial]]} /></Key></PlotStage>
+    <ControlGroup title="Three estimates of the same job"><Slider name="Optimistic duration" value={optimistic} min={1} max={LAST} onChange={move(0)} format={days} /><Slider name="Most likely duration" value={mostLikely} min={1} max={LAST} onChange={move(1)} format={days} /><Slider name="Pessimistic duration" value={pessimistic} min={1} max={LAST} onChange={move(2)} format={days} /></ControlGroup>
+    <Metrics items={[['Selected mean', days(expected)], ['Selected spread', days(spread)], ['With 2, 3 and 4 days', '3 working days, spread 0.333']]} />
+  </Lab>;
 }

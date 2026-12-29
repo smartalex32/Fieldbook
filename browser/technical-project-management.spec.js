@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import course from '../src/courses/technical-project-management/course.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 const base = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
 
 test.skip(!catalog.coursesById.has(course.id), 'Requires Technical Project Management in the catalog.');
+
+checkCoursePictures(course);
 
 function metric(lab, label) {
   return lab.locator('.lab-metrics').getByText(label, { exact: true }).locator('..').locator('dd');
@@ -15,7 +18,7 @@ function metric(lab, label) {
 async function openLab(page, lessonId, labId) {
   await page.goto(base + lessonId);
   const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
-  await expect(lab.getByRole('img')).toBeVisible();
+  await expect(lab.getByRole('img').first()).toBeVisible();
   return lab;
 }
 
@@ -39,12 +42,14 @@ for (const width of [320, 1280]) {
           await page.goto(base + lesson.id);
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
           if (lesson.illustration !== false) {
-            await expect(main.locator('.static-illustration').getByRole('img')).toBeVisible();
+            await expect(main.locator('.static-illustration').getByRole('img').first()).toBeVisible();
           }
           if (lesson.lab) {
             const lab = main.getByRole('region', { name: course.labs[lesson.lab].title });
-            await expect(lab.getByRole('img')).toBeVisible();
-            await lab.getByRole('slider').first().press('End');
+            await expect(lab.getByRole('img').first()).toBeVisible();
+            const slider = lab.getByRole('slider').first();
+            if (await slider.count()) await slider.press('End');
+            else await lab.getByRole('checkbox').first().click();
             await fits();
             await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
           }
@@ -79,10 +84,10 @@ test('preparation, catalog search, glossary, answers and scored progress work th
   await expect(progress).toHaveAttribute('value', '0');
   await main.getByRole('link', { name: 'Start course' }).click();
   await expect(page).toHaveURL(base + lessons[0].id);
-  const expand = main.getByRole('button', { name: 'Expand diagram' });
+  const expand = main.getByRole('button', { name: 'Expand diagram' }).first();
   await expand.press('Enter');
   const dialog = main.getByRole('dialog');
-  await expect(dialog.getByText(/test|24 h trial evidence/)).toBeVisible();
+  await expect(dialog.getByText(/look at a complete record and accept it/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(expand).toBeFocused();

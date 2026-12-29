@@ -4,7 +4,7 @@ import securityPlus from '../src/courses/security-plus/course.js';
 import { cases } from '../src/courses/security-plus/content/cases.js';
 import { examDomains, objectives, objectiveDocument } from '../src/courses/security-plus/content/exam.js';
 import { mockQuestions } from '../src/courses/security-plus/content/mock-exam.js';
-import { figures } from '../src/courses/security-plus/figures.js';
+import { diagrams } from '../src/courses/security-plus/content/diagrams.js';
 import { assembleForm, scoreForm } from '../src/courses/security-plus/labs/exam-model.js';
 import { domainReadiness, saveExamReadiness } from '../src/courses/security-plus/labs/readiness.js';
 import katex from 'katex';
@@ -31,8 +31,8 @@ test('Security+ publishes a distinct route and covers all SY0-801 objectives in 
   }
 });
 
-test('Every lesson has a dedicated figure and each workbook has usable original decisions', () => {
-  assert.deepEqual(new Set(Object.keys(figures)), new Set(lessons.map(lesson => lesson.id)));
+test('Every lesson has a main drawing and each workbook has usable original decisions', () => {
+  for (const { id } of lessons) assert.ok(Object.hasOwn(diagrams, id), id);
   const labs = lessons.filter(lesson => lesson.lab === 'decision-case');
   assert.deepEqual(new Set(labs.map(lesson => lesson.labOptions.caseId)), new Set(Object.keys(cases)));
 
