@@ -351,7 +351,7 @@ export function burtonStorm({ driver, hours = 72, stepHours = 0.1, initialDstSta
   return { series, minimum, closest };
 }
 
-/** Storm class from minimum Dst using the Gonzalez et al. (1994) thresholds. */
+/** Illustrative bands for minimum Dst in nT. NOAA G levels require a separate Kp observation. */
 export function stormClass(minimumDst) {
   if (minimumDst <= -250) return 'Super-storm (≤ −250 nT)';
   if (minimumDst <= -100) return 'Intense (−100 to −250 nT)';

@@ -5,10 +5,10 @@ import {
   STEFAN_BOLTZMANN, absorbedHeat, batteryCapacity, burnTime, coupledTrade, dataBudget, deltaVBudget,
   disturbanceTorques, dumpingDipole, eclipseCurve, eclipseCycles, eclipseGeometry, energyTimeline,
   equilibriumTemperature, exponentialReliability, freeSpaceLossDb, heaterPower, kOfNReliability, linkEbN0,
-  marginOfSafety, massBudget, minimumSlewTime, nadirViewFactor, orbitalPeriodMinutes, parallelReliability,
+  marginOfSafety, massBudget, meetsLateralFrequency, minimumSlewTime, nadirViewFactor, orbitalPeriodMinutes, parallelReliability,
   powerModes, propellantMass, radiationDesignMargin, radiativeTimeConstant, radiatorArea, redundancyModel,
   restrainedThermalStress, rocketDeltaV, secondOrderOvershoot, seriesReliability, slewSimulation,
-  solarArraySizing, specificStiffness, thermalTransient, tubeStructure, upsetRate,
+  solarArraySizing, specificStiffness, springFrequency, thermalTransient, tubeStructure, upsetRate,
 } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
 
 const near = (actual, expected, tolerance = 1e-9) =>
@@ -134,6 +134,17 @@ test('radiators, heaters and the radiative time constant behave as stated', () =
   assert.equal(thermalTransient({ ...stiff, orbits: 0 }), null);
 });
 
+test('the starting heater exercise warms the node and uses 20.3 minutes of power over three orbits', () => {
+  const node = { periodMin: 95.6, eclipseMin: 35.6, orbits: 3, initialK: 293.15, heatCapacityJ_K: 4000,
+    radiatingAreaM2: 0.15, emissivity: 0.85, absorbedSunW: 72, absorbedEclipseW: 12 };
+  const cold = thermalTransient(node);
+  const heated = thermalTransient({ ...node, heater: { powerW: 35, onBelowK: 283.15, offAboveK: 287.15 } });
+  near(cold.minK - 273.15, 5.0, 0.05);
+  assert.equal(cold.heaterAverageW, 0);
+  near(heated.minK - 273.15, 10.0, 0.05);
+  near(heated.heaterAverageW, 35 * 20.3 / 286.8, 1e-6);
+});
+
 test('thermostat heater holds a node through eclipse and reports its average power', () => {
   const orbit = eclipseGeometry({ altitudeKm: 550, betaDeg: 0 });
   const common = { absorbedSunW: 60, absorbedEclipseW: 5, emissivity: 0.8, radiatingAreaM2: 0.15, heatCapacityJ_K: 2000,
@@ -216,6 +227,14 @@ test('disturbance torques and dumping match hand calculations', () => {
   assert.equal(disturbanceTorques({ altitudeKm: 550, inertiaDifference: 4, offVerticalDeg: 0, residualDipoleAm2: 0, magneticFieldT: 0,
     sunlitAreaM2: 0, reflectance: 0, solarOffsetM: 0, density: 0, dragAreaM2: 0, dragOffsetM: 0 }).total, 0);
   near(dumpingDipole({ momentumNms: 0.05, fieldT: 25e-6, timeS: 2000 }), 1, 1e-12);
+});
+
+test('the launcher accepts exactly 25 Hz and rejects frequencies just below it', () => {
+  const atLimit = springFrequency({ stiffnessN_M: 100 * (2 * Math.PI * 25) ** 2, massKg: 100 });
+  assert.equal(atLimit, 25);
+  assert.equal(meetsLateralFrequency(24.999), false);
+  assert.equal(meetsLateralFrequency(atLimit), true);
+  assert.equal(meetsLateralFrequency(25.001), true);
 });
 
 test('tube structure frequencies, stresses and margins follow beam theory', () => {

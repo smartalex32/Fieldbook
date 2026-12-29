@@ -90,6 +90,15 @@ test('station scheduling policies match the exhaustive witness', () => {
   assert.throws(() => scheduleStations({ policy: 'missing' }), RangeError);
 });
 
+test('spare daily capacity cannot recover images lost before the first contact', () => {
+  const passes = [1800, 23400, 45000, 66600].map(start => ({ start, end: start + 8 * 60 }));
+  const day = recorderTimeline({ passes, initialGbit: 250, capacityGbit: 256, imagingRateBps: 20e6, downlinkRateBps: 90e6 });
+  near(day.generatedGbit, 108, 1e-9); // 15 imaging sessions in this 24-hour window.
+  near(day.downlinkedGbit, 172.8, 1e-9);
+  near(day.lostGbit, 1.2, 1e-9);
+  assert.ok(day.rows.some(row => row.t < passes[0].start && row.lostGbit > 0));
+});
+
 test('recorder fill balances generation, downlink and loss', () => {
   const all = recorderTimeline();
   near(all.generatedGbit, 540, 1e-6); near(all.peakGbit, 127.0, 0.01); near(all.endGbit, 15.0, 0.01); near(all.lostGbit, 0, 1e-9);

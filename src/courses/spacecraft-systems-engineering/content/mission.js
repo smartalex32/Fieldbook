@@ -219,13 +219,13 @@ const data = lesson({
   concepts: [
     ['Data generated', math`The payload produces data at a rate $R_p$ in megabits per second (Mbit/s) while imaging. Over an orbit with $t_i$ minutes of imaging, the volume is $60\,t_i R_p$ Mbit. Multiply by orbits per day to get daily volume. One gigabit (Gbit) is 1000 Mbit here, and one byte is 8 bits. Data volumes use decimal prefixes.`],
     ['Downlink capacity is an input', math`The ground segment decides which passes Larkspur Concept gets. That contact time is an **input** to the spacecraft design. With $t_c$ minutes of contact per day at channel rate $R_d$ in Mbit/s and a protocol efficiency $\eta_p$ for framing and retransmission overhead, daily capacity is $60\,t_c R_d \eta_p$ Mbit. Contact time from the ground schedule is the binding external number. The radio's rate is a design choice.`],
-    ['Backlog and storage', 'If generation exceeds capacity, the **backlog** of stored, unsent data grows each day. Onboard storage then fills in storage ÷ daily growth days. After that the spacecraft must stop imaging or overwrite data. Housekeeping telemetry, the health data about the spacecraft itself, also competes for the link but is small for Larkspur Concept.'],
+    ['Backlog and storage', 'If generation exceeds capacity, the **backlog** of stored, unsent data grows each day. Starting empty, divide storage capacity by daily growth to estimate the number of days to fill. The recorder can fill sooner if several images arrive before the next contact. After that the spacecraft must stop imaging or overwrite data. Housekeeping telemetry, the health data about the spacecraft itself, also competes for the link but is small for Larkspur Concept.'],
   ],
   examples: [
-    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. Capacity exceeds generation, so no backlog builds. The minimum contact time needed is 108.4 × 1000 / (60 × 90) = 20.1 minutes per day.'],
+    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. To send a day’s images takes 108.4 × 1000 / (60 × 90) = 20.1 minutes of usable contact. The schedule offers more than that, but timing matters. Suppose the 256 Gbit recorder already holds 250 Gbit. One imaging session before the first pass brings the total to 250 + 7.2 = 257.2 Gbit. There is no room for the last 1.2 Gbit.'],
   ],
   practice: [
-    ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. How fast does the backlog grow, and how long until 256 Gbit of storage fills?', 'Using the rounded orbit count, generation is 10 × 60 × 20 × 15.05 / 1000 ≈ 180.6 Gbit per day. Capacity stays 172.8 Gbit. Backlog grows about 7.8 Gbit per day, so 256 Gbit fills in about 33 days. More usable downlink capacity or less imaging would restore the daily balance.'],
+    ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. If all the contact time is usable, how fast does the backlog grow? Estimate the time to fill an empty 256 Gbit recorder from the daily totals.', 'Using the rounded orbit count, generation is 10 × 60 × 20 × 15.05 / 1000 ≈ 180.6 Gbit per day. Capacity stays 172.8 Gbit. The backlog grows by 180.6 − 172.8 = 7.8 Gbit per day. That gives 256 ÷ 7.8 ≈ 33 days. Check the fill level before each pass because the recorder could fill sooner.'],
     ['A colleague reports "Larkspur Concept stores 256 GB". The radio team plans in Gbit. How many gigabits is 256 gigabytes?', 'Multiply by 8 bits per byte: 256 × 8 = 2048 Gbit. Confirm which unit the storage supplier means before using the number in a budget.'],
   ],
   check: ['Contact time per day is set by the ground schedule. What role does it play in the spacecraft data budget?', [
@@ -233,7 +233,7 @@ const data = lesson({
     'A model estimate calculated from the payload data rate',
     'A design decision made by the radiometer team',
   ], 0, 'Contact time comes from the ground segment. The spacecraft team chooses rates, storage and imaging time around it.'],
-  takeaways: 'Compare daily generation with downlink capacity. A positive difference fills storage at a predictable rate.',
+  takeaways: 'Compare daily generation with downlink capacity. Then follow the stored data through each imaging session and contact to check the highest fill level.',
   sources: [s.soaCommunications, s.mit('lectures 20–21, Telemetry and Satellite Communication')],
 });
 
