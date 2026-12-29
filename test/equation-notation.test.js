@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { notationKey } from '../src/components/lesson/equation-notation.js';
 
 test('a command keeps its letter when a subscript follows it', () => {
@@ -13,4 +14,14 @@ test('a command keeps its letter when a subscript follows it', () => {
 test('a function name in a subscript matches the rendered symbol', () => {
   assert.equal(notationKey('Q_{\\max}'), 'Q_max');
   assert.equal(notationKey('Q_max\u2061'), 'Q_max');
+});
+
+test('a tilde keeps a transformed matrix distinct from the original matrix', () => {
+  const lesson = {
+    concepts: [{ text: '\\(\\tilde A=A+I\\)' }],
+    questions: [],
+    equationNotation: { '\\tilde A': 'With self-links.', A: 'Original links.', I: 'Identity.' },
+  };
+  const terms = courseEquationTerms({ lessons: [lesson] });
+  assert.deepEqual(terms.map(term => term.explanation), ['With self-links.', 'Original links.', 'Identity.']);
 });
