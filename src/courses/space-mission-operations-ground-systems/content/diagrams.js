@@ -31,4 +31,36 @@ export const diagrams = {
     'An open action crosses shifts',
     'Six minutes on either side of handover give twelve minutes in all. Both rings refer to the same unresolved check.',
   ],
+  'up-path': [
+    'Two legs of a command',
+    'The command travels over land to a station. Only the radio leg from dish to spacecraft is the uplink.',
+  ],
+  'down-path': [
+    'An image and a reply',
+    'Follow one image down by radio and on to the science archive. The archive sends a receipt back across the ground network.',
+  ],
+  'control-trace': [
+    'A reading crosses the limit',
+    'The first sample above the illustrative 26 °C limit arrives at 10:14. The controller needs to check what the camera was doing.',
+  ],
+  'desk-lanes': [
+    'Three jobs at 10:14',
+    'The temperature goes to control, the range measurement to flight dynamics and the imaging request to planning.',
+  ],
+  'dish-chain': [
+    'From reflector to receiver',
+    'The larger reflector spans about 1.46 times the diameter of the smaller one. Both direct signals to a feed. Receiver noise matters too.',
+  ],
+  'offer-cut': [
+    'Which passes qualify?',
+    'Offer B gains 3 dB in receiving quality. Its 20° rule excludes the lower pass altogether. The dashed arc never reaches that height.',
+  ],
+  'two-links': [
+    'One pass, two links',
+    'The station hears the whole nine-minute pass. The centre loses its live connection after four minutes.',
+  ],
+  'held-frames': [
+    'What waits at the station?',
+    'At one megabit each second, five minutes of local recording leave 300 megabits waiting to go to the centre.',
+  ],
 };

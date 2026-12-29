@@ -3,7 +3,9 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 import { diagrams } from './content/diagrams.js';
 
 import Mission from './figures/Mission.jsx';
+import Ground from './figures/Ground.jsx';
 const drawings = {
+  ...Ground,
   ...Mission,
 };
 
