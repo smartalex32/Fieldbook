@@ -223,3 +223,29 @@ test('the eastern ridge masks a higher part of the sky and includes the boundary
   assert.deepEqual(skyPoint(100,100,90,90,15),[175,100]);
   assert.deepEqual(skyPoint(100,100,90,270,90),[100,100]);
 });
+
+import { markHeight, northProjection, ringRadius } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
+
+test('shell tangency, signed geoid separation and opposite moves have different limits', () => {
+  near(ringRadius(2),Math.sqrt(24));
+  assert.equal(ringRadius(6),4);
+  assert.equal(ringRadius(10),0);
+  assert.equal(ringRadius(12),null);
+  assert.deepEqual([-50,-27.5,0,27.5,50].map(markHeight),[170,147.5,120,92.5,70]);
+  for(const step of [-10,-1,0,1,10]){
+    near(northProjection(step,30).change,-step*Math.sqrt(3)/2);
+    assert.equal(northProjection(step,90).change,0);
+    near(northProjection(step,0).change,-step);
+  }
+});
+
+test('lowering H worsens dilution and the alarm uses a strict comparison', () => {
+  const mid = positionEstimate(60,'redundant',0);
+  near(mid.pdop,3.45072,5e-6);
+  near(mid.gdop,3.93497,5e-6);
+  const limit = positionEstimate(90,'redundant',6);
+  near(limit.peakResidualM,1.5);
+  assert.equal(limit.status,'within-example-threshold');
+  const four = positionEstimate(90,'minimum',8);
+  [16.61880215,-12.61880215,13,37.9792458].forEach((v,i)=>near(four.stateM[i],v));
+});

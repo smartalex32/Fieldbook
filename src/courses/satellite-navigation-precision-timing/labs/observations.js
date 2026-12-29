@@ -8,3 +8,17 @@ export function skyPoint(x, y, radius, bearing, elevation) {
   const angle = bearing * Math.PI / 180;
   return [x + distance * Math.sin(angle), y - distance * Math.cos(angle)];
 }
+
+export function ringRadius(distance) {
+  return distance > 10 ? null : Math.sqrt(25 - (distance / 2) ** 2);
+}
+
+export const markHeight = separation => 120 - separation;
+
+export function northProjection(step,elevation) {
+  const angle = elevation * Math.PI / 180;
+  const north = elevation === 90 ? 0 : Math.cos(angle);
+  const up = Math.sin(angle);
+  const along = step * north;
+  return { north, up, along, change: along === 0 ? 0 : -along };
+}

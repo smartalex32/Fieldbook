@@ -14,7 +14,7 @@ export function rangeReading(flightMs, receiverOffsetNs) {
   return { geometricM, clockM, observedM: geometricM + clockM };
 }
 
-const referenceStateM = [12, -8, 5, 100 * CLOCK_RANGE_M_PER_NS];
+export const referenceStateM = [12, -8, 5, 100 * CLOCK_RANGE_M_PER_NS];
 const cardinal = [
   { id: 'N', azimuthDeg: 0, elevationDeg: 30 },
   { id: 'E', azimuthDeg: 90, elevationDeg: 30 },
@@ -22,7 +22,7 @@ const cardinal = [
   { id: 'W', azimuthDeg: 270, elevationDeg: 30 },
 ];
 
-function rangeRow({ azimuthDeg, elevationDeg }) {
+export function rangeRow({ azimuthDeg, elevationDeg }) {
   const azimuth = azimuthDeg * Math.PI / 180;
   const elevation = elevationDeg * Math.PI / 180;
   const east = Math.sin(azimuth) * Math.cos(elevation);
