@@ -149,7 +149,7 @@ export function Exchange({ width = 400, received = false, next = 'B' }) {
       {[0, 1].map(i => (
         <g key={i} transform={`translate(0 ${112 * i})`}>
           {i && !retry ? (
-            <Label x={width / 2} y={194}>
+            <Label x={width / 2} y={82}>
               No retry
             </Label>
           ) : (

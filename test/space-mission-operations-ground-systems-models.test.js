@@ -100,6 +100,10 @@ test('spare daily capacity cannot recover images lost before the first contact',
   near(day.downlinkedGbit, 172.8, 1e-9);
   near(day.lostGbit, 1.2, 1e-9);
   assert.ok(day.rows.some(row => row.t < passes[0].start && row.lostGbit > 0));
+  // At 20 Mbit/s, the remaining 6 Gbit fills in 300 s. Resolve the next 10 s step on the graph.
+  const firstLoss = day.profile.findIndex(row => row.lostGbit > 0);
+  assert.deepEqual(day.profile[firstLoss - 1], { t: 1460, fillGbit: 256, lostGbit: 0 });
+  assert.deepEqual(day.profile[firstLoss], { t: 1470, fillGbit: 256, lostGbit: 0.2 });
 });
 
 test('recorder fill balances generation, downlink and loss', () => {

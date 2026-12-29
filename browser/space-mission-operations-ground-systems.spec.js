@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { catalog, courseHref } from '../src/courses.js';
+import { expectLessonFigures } from './fixtures/course-experience.js';
+import { labelProblems } from './fixtures/label-problems.js';
 
 const courseRoute = '/#course/space-mission-operations-ground-systems/';
 const scheduleRoute = courseRoute + 'station-scheduling';
@@ -114,4 +117,136 @@ test.describe('on a touch phone', () => {
       await expect(lab.getByText('5 of 10', { exact: true })).toBeVisible();
     });
   }
+});
+
+const course = catalog.coursesById.get('space-mission-operations-ground-systems');
+const scenarios = {
+  'timely-maps': ['90%', ['ArrowRight', '80%'], ['Home', '100%'], ['End', '0%']],
+  'station-buffer': ['300 Mbit', ['ArrowRight', '240 Mbit'], ['Home', '540 Mbit'], ['End', '0 Mbit']],
+  'load-overlap': ['6 min', ['ArrowRight', '5 min'], ['End', '0 min']],
+  calibration: ['14.62 °C', ['ArrowRight', '14.64 °C'], ['Quality', 'Unknown']],
+  'delivery-retry-lab': ['1 of 2 sent', ['First receipt', '1 of 1 sent'], ['Next revision', '2 of 2 sent']],
+  'settled-mode': ['Clear', ['Mode', 'Caution'], ['Home', 'Pending']],
+  'recovery-hold': ['Hold', ['ArrowRight', 'Eligible', 2], ['Home', 'Hold', 1, 1]],
+  'uplink-guards': ['Hold', ['ArrowLeft', 'Eligible', 5], ['Sample age', 'Hold']],
+  'river-duration': ['Too large', ['ArrowLeft', 'Fits and covers', 2], ['ArrowLeft', 'Partial reach']],
+};
+
+async function compareSettings(lab, id, activate) {
+  const [initial, ...changes] = scenarios[id];
+  const result = lab.locator('.lab-stage-badge').last();
+  await expect(result).toHaveText(initial);
+  if (id === 'calibration') {
+    await activate(lab.getByRole('button', { name: 'Set count to 2,000' }));
+    await expect(result).toHaveText('0.00 °C');
+    await activate(lab.getByRole('button', { name: 'Set count to 2,731' }));
+    await expect(result).toHaveText(initial);
+  }
+  for (const [action, expected, steps = 1, index = 0] of changes) {
+    if (['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(action)) {
+      for (let i = 0; i < steps; i++) await lab.getByRole('slider').nth(index).press(action);
+    } else {
+      await lab.getByRole('radiogroup', { name: action }).getByRole('radio').first().press('End');
+    }
+    await expect(result).toHaveText(expected);
+    await expect.poll(() => lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
+  }
+  await activate(lab.getByRole('button', { name: 'Reset lab parameters' }));
+  await expect(result).toHaveText(initial);
+}
+
+for (const width of [320, 1280]) {
+  test.describe('Mission operations at ' + width + 'px', { tag: '@course:' + course.id }, () => {
+    test.use({
+      viewport: { width, height: 820 },
+      hasTouch: width === 320,
+      reducedMotion: 'reduce',
+    });
+    for (const colorScheme of ['light', 'dark']) {
+      test('read, enlarge and compare in ' + colorScheme, async ({ page }) => {
+        test.setTimeout(300_000);
+        await page.emulateMedia({ colorScheme });
+        const activate = button => (width === 320 ? button.tap() : button.click());
+        for (const lesson of course.lessons) {
+          await page.goto('/' + courseHref(course, lesson));
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+          await expectLessonFigures(page, lesson);
+          if (lesson.lab) await expect(page.locator('.experiment .lab-stage-plot').first()).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+          const pictures = page.locator('.static-illustration > svg, .experiment svg:visible');
+          await expect.poll(() => pictures.evaluateAll(labelProblems), lesson.id).toEqual([]);
+          for (const open of await page.locator('.expand-figure').all()) {
+            await activate(open);
+            const dialog = page.getByRole('dialog');
+            await activate(dialog.getByRole('button', { name: 'Zoom in on diagram' }));
+            const region = dialog.getByRole('region', {
+              name: 'Expanded diagram',
+            });
+            await region.press('End');
+            await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+            expect.soft(await region.locator('svg').evaluateAll(labelProblems), lesson.id).toEqual([]);
+            await page.keyboard.press('Escape');
+            // The close handler returns focus after the native Escape event.
+            await expect(page.locator('.figure-zoom')).toHaveCount(0);
+            await expect(open).toBeFocused();
+          }
+          if (scenarios[lesson.lab]) await compareSettings(page.locator('.experiment'), lesson.lab, activate);
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = '200%';
+          });
+          await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          await expect.poll(() => pictures.evaluateAll(labelProblems)).toEqual([]);
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = '';
+          });
+        }
+      });
+    }
+  });
+}
+
+test('Conflicting evidence can rule out every candidate', { tag: '@course:' + course.id }, async ({ page }) => {
+  const lesson = course.lessons.find(l => l.lab === 'anomaly-diagnosis');
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = page.locator('.experiment');
+  const status = lab.locator('.lab-stage-badge').last();
+  await lab.getByRole('button', { name: 'Reveal next case observation' }).click();
+  await expect(status).toHaveText('3 causes consistent');
+  await lab.getByRole('combobox', { name: /Attitude error telemetry/ }).selectOption('no');
+  await expect(status).toHaveText('1 cause consistent');
+  await lab.getByRole('combobox', { name: /S-band signal strength/ }).selectOption('no');
+  await expect(status).toHaveText('No cause survives');
+});
+
+test('An incomplete header clears the previous decoding until reset', { tag: '@course:' + course.id }, async ({ page }) => {
+  const lesson = course.lessons.find(l => l.lab === 'packet-decoder');
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = page.locator('.experiment');
+  const header = lab.getByRole('textbox', { name: 'Primary header in hexadecimal' });
+  const badge = lab.locator('.lab-stage-badge');
+  await expect(badge).toContainText('38 octets');
+  for (const [input, message] of [
+    ['08 01', 'at least 6 bytes'],
+    ['08 01 ZZ', 'only hexadecimal digits'],
+    ['08 01 C0 01 00 1F 00', 'just the six header bytes'],
+  ]) {
+    await header.fill(input);
+    await expect(badge).toHaveText('Header not decoded');
+    await expect(lab.locator('.lab-status-banner')).toContainText(message);
+    await expect(lab).not.toContainText('Decoded packet size');
+  }
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(badge).toContainText('38 octets');
+});
+
+test('The detailed temperature plot reflects the persistence delay', { tag: '@course:' + course.id }, async ({ page }) => {
+  const lesson = course.lessons.find(l => l.lab === 'telemetry-limits');
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = page.locator('.experiment');
+  await expect(lab.getByRole('img', { name: /Synthetic battery temperature samples/ })).toHaveCount(2);
+  await expect(lab).toContainText('0 from glitches');
+  await expect(lab).toContainText('Delay from first high sample · 2 min');
+  await lab.getByRole('slider', { name: /Persistence/ }).press('Home');
+  await expect(lab).toContainText('4 from glitches');
+  await expect(lab).toContainText('Delay from first high sample · 0 min');
 });
