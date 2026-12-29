@@ -45,11 +45,15 @@ export const orbitalClock = {
   title: 'Why does the angle advance unevenly?',
   summary: 'Relate time on an elliptical orbit to the area swept out from Earth.',
   outcome: 'Distinguish the angle seen from Earth from an angle that advances uniformly in time.',
-  minutes: 3, intro: true, prerequisites: ['state-conversions'], questions: [], illustration: false,
+  minutes: 3, intro: true, prerequisites: ['state-conversions'], questions: [], illustration: true,
+  intuition: 'A clock ticks evenly. Why does a satellite hurry through one end of an oval orbit and linger at the other?',
+  figureAfter: 'Equal times sweep equal areas',
+  mainFigure: 'sweep-clock',
+  conceptFigures: { 'A circle connects the clock to the ellipse': 'auxiliary-circle' },
   concepts: [
-    { title: 'Equal times sweep equal areas', text: 'Picture a line joining Earth’s centre to the satellite. As the satellite moves, the line sweeps out a narrow fan. In the two-body model it sweeps equal areas in equal times. Close to Earth the line is shorter, so it must swing through a larger angle in the same time.' },
+    { title: 'Equal times sweep equal areas', text: 'Draw a line from Earth’s centre to a satellite. As the satellite moves, the line covers a patch of the orbit plane. This is what we mean by sweeping out an area. In a two-body orbit equal times sweep out equal areas.\n\nTake two intervals, each one eighth of a lap in time. Each patch covers one eighth of the area inside the ellipse. Near Earth the line is shorter, so it has to swing through a bigger angle. Our example uses an eccentricity of 0.25.' },
     { title: 'A clock hand supplies a different angle', text: 'An imaginary clock hand can turn at a steady rate and make one revolution in the orbital period. Its angle measured from the time of closest approach is called the mean anomaly. The actual angle seen from the attracting body is the true anomaly. They agree throughout a circular orbit when measured from the same starting direction.' },
-    { title: 'A circle connects the clock to the ellipse', text: 'A circle drawn around the ellipse touches its two ends along the long axis. Projecting the satellite onto that circle along a line perpendicular to the long axis defines a third angle at the circle’s centre, the eccentric anomaly. Kepler’s equation relates this angle to the clock hand. The geometry then locates the satellite.' },
+    { title: 'A circle connects the clock to the ellipse', text: 'Draw a helper circle around the ellipse. It touches the two ends of the long axis. In our example the long axis is 20,000 km across. The circle has a radius of 10,000 km and Earth sits a quarter of that radius from its centre.\n\nDraw a line from the satellite to the nearer side of the circle, perpendicular to the long axis. The angle around the centre of the circle from the nearest end of the orbit to this point is the eccentric anomaly. Kepler’s equation links this angle to the clock.' },
   ],
   sources: [sources.gravity, sources.timeOfFlight],
 };

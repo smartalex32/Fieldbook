@@ -15,4 +15,12 @@ export const diagrams = {
   'date-dot': ['Two times on one circle', 'Start at the right. One quarter of 5828.5 seconds later, about 1457 seconds, the satellite reaches the top. A path alone cannot tell us which dot to use.'],
   'node-angles': ['Where each turn begins', 'Measure 35° from +x to the northward crossing, then tilt by 55° about that line. Facing the orbit, start at the node. Turn 35° to periapsis and a further 70° to reach the craft.'],
   'circle-origin': ['Two ways to mark one position', 'The solid arcs split the turn into 35° and 70°. The dashed arc goes straight through 105° from the node. Both arrive at the same point because a circle has no unique nearest point.'],
+  'plane-state': ['At the nearest point, all motion is sideways', 'The dashed radius a quarter turn away is 7700 km. At the craft, 7000 km from Earth’s centre, the velocity points along the tangent.'],
+  'rotate-state': ['Three turns of the same radius', 'Read the arrows in order. Each is 7000 km long in space. Tilting towards or away from us changes the length on the page. Apply the same turns to velocity.'],
+  'inverse-state': ['When the crossing disappears', 'Viewed edge on, the horizontal part of a unit normal has the same length as the node vector formed with that normal. The orange segment shrinks to zero when the planes coincide.'],
+  'orbital-time-of-flight': ['A quarter turn on the clock', 'The clock hand points straight up. The ring on the helper circle is ahead at 1.8135 radians. Drop straight down from it to the craft, then look from Earth to see the true direction.'],
+  'solve-clock': ['Find the angle that gives the clock reading', 'Start at π/2 on the vertical axis. Follow the horizontal line to the curve and read down. The first estimate of 1.8208 radians is just to the right of the answer.'],
+  'open-clock': ['Which flight comes back?', 'Only the ellipse crosses the marked starting point again. On each open path the craft arrives along the lower arm and departs along the upper arm.'],
+  'sweep-clock': ['Same time, different turns', 'The line from Earth turns through about 75° near Earth but only 28° at the far end. The two shaded patches have the same area.'],
+  'auxiliary-circle': ['Two points on one vertical line', 'The helper circle has a radius of 10,000 km. Earth is 2500 km to the right of its centre. A quarter turn about the centre puts the circle point directly above the craft. From Earth the craft is already past a quarter turn.'],
 };

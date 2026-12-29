@@ -188,17 +188,39 @@ export const conversions = {
   minutes: 14,
   markdown: true,
   prerequisites: ['classical-elements'],
+  intuition: 'Rotate a map on your phone. The pin that marks your position and the arrow that shows your direction of travel must turn together. How do we do that for a spacecraft?',
+  figureAfter: 'Construct position and velocity in the orbit plane',
+  mainFigure: 'plane-state',
+  conceptFigures: { 'Rotate both vectors into inertial coordinates': 'rotate-state', 'Recover elements with oriented angles': 'inverse-state' },
   concepts: [
-    { title: 'Construct position and velocity in the orbit plane', text: math`Use a right-handed **perifocal frame** $P$ whose first axis points to periapsis and whose third is parallel to $\mathbf h$. In metres and metres per second,
+    { title: 'Construct position and velocity in the orbit plane', text: math`**Perifocal** means measured in the orbit’s own plane, starting towards its closest point. Call these axes $P$. Point the first axis towards periapsis, the second a quarter turn along the orbit and the third along the orbit normal. For a circle choose and record a starting direction.
 
-$$
-\mathbf r_P=r(\cos\nu,\sin\nu,0)^T,\qquad
-\mathbf v_P=\sqrt{\mu/p}(-\sin\nu,e+\cos\nu,0)^T.
-$$
+Take a nearest radius $r_p$ of 7000 km and eccentricity $e=0.10$. The radius a quarter turn on is $p=r_p(1+e)=7700$ km. At periapsis the true anomaly $\nu$ is zero. The radial speed is zero and the sideways speed is $\sqrt{\mu(1+e)/r_p}=7.914$ km/s, using Earth’s gravitational parameter $\mu$ in km³/s².
 
-Choose an explicit first axis for a circle and measure the phase from it.` },
-    { title: 'Rotate both vectors into inertial coordinates', text: math`Use active right-handed rotations on column vectors. The mapping from perifocal components to inertial components is $C_{I\leftarrow P}=R_z(\Omega)R_x(i)R_z(\omega)$. The rightmost factor acts first. Multiply both vectors by the same $C_{I\leftarrow P}$. For example, $R_z(+90^\circ)$ maps $+x$ to $+y$. This is a same-epoch map between fixed bases for the instantaneous conversion. First turn about the starting $z$ by $\omega$ to set periapsis within the plane. Next rotate about the intermediate $x$ by $i$ to tilt the plane. Finally turn about the inertial $z$ by $\Omega$ to place the ascending node. These are the axes in the matrix product as each factor acts on the current components.` },
-    { title: 'Recover elements with oriented angles', text: math`Start with an ordinary eccentric inclined orbit so the directions exist. Form $\mathbf h=\mathbf r\times\mathbf v$, $\mathbf N=\hat{\mathbf z}\times\mathbf h$, and the **eccentricity vector** $\mathbf e=(\mathbf v\times\mathbf h)/\mu-\mathbf r/r$. Its magnitude is $e$ and it points toward periapsis when defined. Find $i=\operatorname{atan2}(\|\mathbf N\|,h_z)$, $\Omega=\operatorname{atan2}(N_y,N_x)$, $p=h^2/\mu$ and $a=-\mu/(2\varepsilon)$ away from the parabolic limit. Find $\omega$ from $\mathbf N$ to $\mathbf e$ and $\nu$ from $\mathbf e$ to $\mathbf r$ using the oriented angle about $\hat{\mathbf h}$. For unit directions $\hat{\mathbf u},\hat{\mathbf w}$ its formula is $\operatorname{atan2}(\hat{\mathbf h}\cdot(\hat{\mathbf u}\times\hat{\mathbf w}),\hat{\mathbf u}\cdot\hat{\mathbf w})$. Use the worked round trip below in the ordinary case. When a reference vector is nearly zero, branch to the meaningful combined angles before normalising it.` },
+At any angle, use the current radius $r$ to construct the position $\mathbf r_P$ and velocity $\mathbf v_P$. The superscript $T$ turns each row into a column.
+
+$$\mathbf r_P=r(\cos\nu,\sin\nu,0)^T$$
+
+$$\mathbf v_P=\sqrt{\mu/p}(-\sin\nu,e+\cos\nu,0)^T$$` },
+    { title: 'Rotate both vectors into inertial coordinates', text: math`Turn the radius at periapsis by 60° about the north axis, tilt by 30° about the horizontal x axis, then turn by 90° about north. The tip ends up at about (−5250, 3500, 3031) km. Use the very same turns for velocity.
+
+Write $R_z$ and $R_x$ for right-handed turns about the fixed z and x axes. A positive quarter turn about z sends x towards y. The matrix $C_{I\leftarrow P}$ takes a column from orbit axes to inertial axes at one instant.
+
+$$C_{I\leftarrow P}=R_z(\Omega)R_x(i)R_z(\omega)$$
+
+Read the product from the right. Set the argument of periapsis $\omega$, then inclination $i$, then the node angle $\Omega$.` },
+    { title: 'Recover elements with oriented angles', text: math`Working backwards, the cross product of position $\mathbf r$ and velocity $\mathbf v$ points along the orbit normal. Cross the north direction into that normal to find the ascending node. In our example the plane tilts 30° and the node lies on the positive y axis.
+
+If the plane lies on the equator, the two normals line up or oppose each other. Their cross product vanishes. Report longitude instead of a node angle. If the orbit is circular, use a combined angle since there is no unique periapsis.`,
+      derivation: math`Use specific angular momentum $\mathbf h=\mathbf r\times\mathbf v$ with length $h$. Hats denote unit directions. The node vector is $\mathbf N=\hat{\mathbf z}\times\mathbf h$. The eccentricity vector $\mathbf e=(\mathbf v\times\mathbf h)/\mu-\mathbf r/r$ points to periapsis and has length $e$.
+
+Subscripts x, y and z pick out components. The function atan2 uses both signs to choose the quadrant. Compute $i=\operatorname{atan2}(\|\mathbf N\|,h_z)$ and, for a distinct crossing, $\Omega=\operatorname{atan2}(N_y,N_x)$. Recover $p=h^2/\mu$ and, for nonzero specific energy $\varepsilon$, semimajor axis $a=-\mu/(2\varepsilon)$.
+
+For a tilted eccentric orbit measure $\omega$ from $\mathbf N$ to $\mathbf e$, then $\nu$ from $\mathbf e$ to $\mathbf r$. For each pair take unit directions $\hat{\mathbf u},\hat{\mathbf w}$ in that order. The signed angle is
+
+$$\operatorname{atan2}(\hat{\mathbf h}\cdot(\hat{\mathbf u}\times\hat{\mathbf w}),\hat{\mathbf u}\cdot\hat{\mathbf w}).$$
+
+Check for a nearly zero vector before dividing by its length.` },
   ],
   examples: [{ title: 'Round trip an eccentric inclined orbit', text: math`Use $r_p=7000$ km, $e=0.10$, $\omega=60^\circ$, $i=30^\circ$, $\Omega=90^\circ$ and $\nu=0$. Then $p=7700$ km and the starting vectors are 7000 km times $[1,0,0]^\mathsf T$ and 7.914 km/s times $[0,1,0]^\mathsf T$. Track those **unit directions** before applying the two magnitudes.
 
@@ -211,8 +233,8 @@ Choose an explicit first axis for a circle and measure the phase from it.` },
 For the reverse check, use unrounded vectors and take their cross product. The unit normal is $(0.5,0,0.866)$, giving inclination 30° and node direction $+y$, hence RAAN 90°. The eccentricity vector is 0.10 times the final position direction, confirming $\nu=0$ and $e=0.10$. The node’s dot product with the unit periapsis direction is 0.5, and the cross product points along the orbit normal, giving a positive $\omega=60^\circ$. The angular momentum gives $p=7700$ km again, so $a=p/(1-e^2)\approx7777.8$ km. Reconstruct both Cartesian vectors and compare at the same epoch before interpreting a different angle convention as an error.` },
   { title: 'A perpendicular plane at periapsis', text: math`Take $r_p=7000$ km, $e=0.10$, $\Omega=90^\circ$, $i=90^\circ$, $\omega=\nu=0$. Then $p=7700$ km. The rotation sends the position to $(0,7000,0)$ km and the velocity to $(0,0,7.914)$ km/s. The cross product points along $+x$, so $\hat{\mathbf z}\times\mathbf h$ points along $+y$, recovering the specified ascending node.` }],
   lab: 'orbit-elements',
-  labPrompt: 'Set periapsis radius to 7000 km, eccentricity to 0.10, inclination and RAAN to 90°, and argument and phase to 0°. Check the displayed position and velocity components.',
-  labModelNote: 'Components use the inertial axes even if you rotate the camera. The lab uses the same two-body parameter for position and velocity.',
+  labPrompt: 'Set the nearest radius to 7000 km and eccentricity to 0.10. Start with all four orbit angles at zero. Raise the node angle and inclination to 90°. Which axis now carries the velocity?',
+  labModelNote: 'At zero tilt the node is a chosen reference. Read the inertial components below the controls. Moving the camera leaves them unchanged.',
   questions: [
     { prompt: 'In the worked orbital state conversion, set the node angle to 0° and leave the remaining angles fixed. What direction does the position vector point?', answer: 'The final rotation around +z is the identity. The position unit vector is approximately (0.500, 0.750, 0.433).' },
     { prompt: 'In the worked orbital state conversion, set the node angle to 0° and leave the remaining angles fixed. What direction does the velocity vector point?', answer: 'With no final rotation about +z, the worked orbit gives direction (−0.866, 0.433, 0.250).' },
@@ -230,13 +252,43 @@ export const anomaly = {
   minutes: 14,
   markdown: true,
   prerequisites: ['why-orbital-angle-is-not-a-clock', 'state-conversions'],
+  intuition: 'A quarter of the journey time has passed. Has the satellite turned through a right angle as seen from Earth?',
   figureAfter: 'Advance time on an ellipse',
+  conceptFigures: { 'Solve then recover the geometric position': 'solve-clock', 'Open conics use different clocks': 'open-clock' },
   concepts: [
-    { title: 'Advance time on an ellipse', text: math`True anomaly does not grow uniformly along an ellipse. Define mean motion $n=\sqrt{\mu/a^3}$ in rad/s and **mean anomaly** $M(t)=M_0+n\Delta t$, where $M_0$ is the initial value in radians. **Eccentric anomaly** $E$ is an angle on the circle of radius $a$ about the ellipse centre. Its horizontal component gives $x_P=a(\cos E-e)$ in the focus-centred orbit plane. Kepler’s equation relates $E$ to time through $M=E-e\sin E$.` },
-    { title: 'Solve then recover the geometric position', text: math`Iterate $E_{k+1}=E_k-(E_k-e\sin E_k-M)/(1-e\cos E_k)$. The **residual** is the difference between the two sides of Kepler’s equation. For $0\le e<1$, this difference always increases as $E$ increases, so the equation crosses zero only once. A bracket $[M-e,M+e]$ supports bisection and guards Newton steps near unity eccentricity. Then $y_P=a\sqrt{1-e^2}\sin E$, $r=a(1-e\cos E)$ and $\nu=\operatorname{atan2}(y_P,x_P)$. Keep whole revolutions when computing elapsed time across a wrap.` },
-    { title: 'Open conics use different clocks', text: math`For a hyperbola use hyperbolic anomaly $H$, with $e\sinh H-H=\sqrt{\mu/(-a)^3}(t-t_p)$ and $r=(-a)(e\cosh H-1)$. For a parabola use $D=\tan(\nu/2)$ and Barker’s equation $t-t_p=\tfrac12\sqrt{p^3/\mu}(D+D^3/3)$. Here $t_p$ is periapsis time, within the same time scale. Neither time equation wraps.` },
+    { title: 'Advance time on an ellipse', text: math`For eccentricity $e=0.25$ a quarter period from periapsis puts the craft about 117.5° around the orbit. Three angles describe the same instant. Mean anomaly $M$ is the angle on an even clock. Eccentric anomaly $E$ labels the helper circle. True anomaly $\nu$ points from Earth to the craft.
+
+Kepler’s equation connects the first two angles in radians.
+
+$$M=E-e\sin E$$
+
+At a quarter period $M=2\pi/4=\pi/2$ and $E\approx1.8135$ rad. For any time $t$, add the turn over the elapsed seconds $\Delta t$ to the starting angle $M_0$. The clock rate, or mean motion, is $n=\sqrt{\mu/a^3}$ rad/s for semimajor axis $a$ and gravitational parameter $\mu$. So $M(t)=M_0+n\Delta t$.` },
+    { title: 'Solve then recover the geometric position', text: math`Try a helper angle, compute the clock reading and compare it with the one you want. The difference is the **residual**. Once it is small enough, read the position from the circle. The horizontal and vertical distances from Earth in the orbit plane are
+
+$$x_P=a(\cos E-e),\qquad y_P=a\sqrt{1-e^2}\sin E.$$
+
+At $a=10{,}000$ km our quarter period gives (−4903, 9399) km. The radius is $r=a(1-e\cos E)$ and the direction is $\nu=\operatorname{atan2}(y_P,x_P)$. Keep track of complete turns when measuring elapsed time.`,
+      derivation: math`Newton’s method corrects the current guess $E_k$ by dividing the residual by the slope. The index $k$ counts corrections.
+
+$$E_{k+1}=E_k-\frac{E_k-e\sin E_k-M}{1-e\cos E_k}$$
+
+Starting at $\pi/2$, the first correction adds 0.25 rad. The slope stays positive for $0\le e<1$, so there is one solution. Since sine lies between −1 and 1, it must be in $[M-e,M+e]$. Keep the half containing the root if a proposed step leaves the interval.` },
+    { title: 'Open conics use different clocks', text: math`A spacecraft on an open path passes periapsis once. Measure time $t$ from that event at $t_p$ using one time scale. Never wrap the answer to a new lap.
+
+For a hyperbola the signed semimajor axis is negative. Solve for the hyperbolic anomaly $H$ using hyperbolic sine, then use hyperbolic cosine to get the radius.
+
+$$e\sinh H-H=\sqrt{\mu/(-a)^3}(t-t_p)$$
+
+$$r=(-a)(e\cosh H-1)$$
+
+For a parabola set $D=\tan(\nu/2)$ and use the radius $p$ at a quarter turn. Barker’s equation gives
+
+$$t-t_p=\tfrac12\sqrt{p^3/\mu}(D+D^3/3).$$` },
   ],
-  examples: [{ title: 'A quarter of an elliptic period', text: math`For $a=10,000$ km, $e=0.25$ and $M_0=0$, a quarter period gives $M=\pi/2$. Starting at $E_0=M$ gives $E_1=1.8208$ rad and convergence near $1.8134$ rad. This puts the spacecraft at $\nu\approx117.5^\circ$ and $r\approx10,600$ km.` }],
+  examples: [{ title: 'A quarter of an elliptic period', text: math`For $a=10,000$ km, $e=0.25$ and $M_0=0$, a quarter period gives $M=\pi/2$. Starting at $E_0=M$ gives $E_1=1.8208$ rad and convergence near $1.8135$ rad. This puts the spacecraft at $\nu\approx117.5^\circ$ and $r\approx10,600$ km.` }],
+  lab: 'ellipse-clock',
+  labPrompt: 'At a quarter period, set eccentricity to zero and raise it to 0.25. Which point runs ahead? Try three quarters of a period too.',
+  labModelNote: 'Earth and the spacecraft are the only bodies. The ellipse has a fixed semimajor axis of 10,000 km. Positions use Earth as the origin.',
   questions: [{ prompt: 'On a parabola with p = 14,000 km, how long after periapsis is true anomaly 90°?', answer: math`Here $D=1$, so $\Delta t=\tfrac23\sqrt{p^3/\mu}\approx1749$ s, or 29.2 min.` }],
   takeaways: 'Keep radians inside time equations. Identify the conic before choosing a solver.',
   sources: [sources.timeOfFlight, sources.escape],

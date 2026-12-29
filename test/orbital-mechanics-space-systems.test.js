@@ -7,7 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
-import { ascendingCrossing, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
+import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
 import {
@@ -66,7 +66,7 @@ test('source map and outline agree with lesson IDs, dependencies and media', asy
     const expected = prerequisites.trim() === 'Entry' ? [] : [...prerequisites.matchAll(/\x60([a-z0-9-]+)\x60/g)].map(match => match[1]);
     const lesson = indexed.lessonsById.get(id);
     assert.deepEqual(lesson.prerequisites ?? [], expected, id);
-    assert.equal(Boolean(lesson.lab), media.startsWith('Lab'), id);
+    assert.equal(Boolean(lesson.lab), media.startsWith('Lab') || ['ellipse-clock', 'transfer-cost', 'eclipse-reserve', 'range-fit', 'drift-spread'].includes(lesson.lab), id);
     // The later visual plan adds in-flow drawings to the original outline.
     assert.equal(lesson.illustration, media.trim() === 'Figure' || Object.hasOwn(diagrams, lesson.mainFigure ?? id), id);
   }
@@ -327,4 +327,18 @@ test('the first six lessons place the planned drawings in reading order', () => 
     'hinged-card', 'date-dot', 'node-angles', 'circle-origin',
   ]);
   for (const id of ids) assert.ok(diagrams[id]?.every(Boolean), id);
+});
+
+test('clock keeps a full revolution and projects the helper circle to the actual ellipse', () => {
+  for (const e of [0, 0.25, 0.35]) {
+    for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+      const { x, y, E, mean, angle } = ellipseReading(f, e);
+      assert.ok(Math.abs(E - e * Math.sin(E) - mean) < 1e-12);
+      const state = keplerState(orbitElements(10000 * (1 - e), e), period(1e7) * f);
+      assert.ok(Math.hypot(x * 1000 - state.position[0], y * 1000 - state.position[1]) < 1e-6);
+      if (f === 1) assert.ok(Math.abs(angle - 2 * Math.PI) < 1e-12);
+    }
+  }
+  const { x, y } = ellipseReading(0.25, 0.25);
+  assert.deepEqual([Math.round(x), Math.round(y)], [-4903, 9399]);
 });

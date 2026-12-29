@@ -1,4 +1,4 @@
-import { conicState, keplerState, maximumDrawnAnomaly, MU, norm, period, perifocalToInertial, RAD, wrapSigned } from './orbit-model.js';
+import { eccentricAnomaly, TAU, conicState, keplerState, maximumDrawnAnomaly, MU, norm, period, perifocalToInertial, RAD, wrapSigned } from './orbit-model.js';
 
 // Keep kilometres and degrees at the controls. All vectors below use metres and seconds.
 export function orbitElements(radiusKm, eccentricity, tilt = 0, node = 0, argument = 0) {
@@ -67,4 +67,12 @@ export function hyperbolaGuides(elements, extent) {
     const x = end * (centre + 4 * extent);
     return perifocalToInertial([x, sign * slope * (x - centre), 0], elements);
   }));
+}
+
+export function ellipseReading(fraction, e, a = 10000) {
+  const mean = fraction * TAU;
+  const E = mean + wrapSigned(eccentricAnomaly(mean, e) - mean);
+  const b = a * Math.sqrt(1 - e * e);
+  const x = a * (Math.cos(E) - e), y = b * Math.sin(E);
+  return { a, b, mean, E, x, y, angle: mean + wrapSigned(Math.atan2(y, x) - mean) };
 }

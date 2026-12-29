@@ -6,68 +6,9 @@ import { diagrams } from './content/diagrams.js';
 import gravity from './figures/gravity.jsx';
 import shape from './figures/shape.jsx';
 
-const drawings = { ...gravity, ...shape };
+import time from './figures/time.jsx';
 
-function Anomalies() {
-  const cx = 176;
-  const cy = 128;
-  const rx = 94;
-  const ry = 62;
-  const fx = 246.6;
-  const px = 217.2;
-  const auxY = 43.5;
-  const scY = 72.3;
-
-  return (
-    <StaticFigure fitPhone
-      title="True anomaly and eccentric anomaly"
-      caption="The spacecraft and the auxiliary point share an x coordinate. True anomaly is measured from the focus and eccentric anomaly from the centre of the auxiliary circle."
-      viewBox="0 0 450 246"
-    >
-      {/* Auxiliary circle */}
-      <circle cx={cx} cy={cy} r={rx} fill="none" stroke={svgColors.muted} strokeWidth="1.7" strokeDasharray="5 4" />
-
-      {/* Shaded Kepler sweep sector from periapsis to spacecraft */}
-      <path
-        d={`M ${fx} ${cy} L ${cx + rx} ${cy} A ${rx} ${ry} 0 0 0 ${px} ${scY} Z`}
-        fill={svgColors.primary}
-        fillOpacity="0.14"
-      />
-
-      {/* Orbit ellipse */}
-      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={svgColors.primary} strokeWidth="2.5" />
-
-      {/* Major axis & vertical projection line */}
-      <line x1={cx - rx - 8} y1={cy} x2={cx + rx + 12} y2={cy} stroke={svgColors.axis} strokeWidth="1.2" strokeDasharray="4 3" />
-      <line x1={px} y1={auxY} x2={px} y2={cy} stroke={svgColors.muted} strokeWidth="1.3" strokeDasharray="3 3" />
-      <path d={`M ${px - 7} ${cy} V ${cy - 7} H ${px}`} fill="none" stroke={svgColors.muted} strokeWidth="1.1" />
-
-      {/* Radii from centre and focus */}
-      <line x1={cx} y1={cy} x2={px} y2={auxY} stroke={svgColors.secondary} strokeWidth="2" />
-      <line x1={fx} y1={cy} x2={px} y2={scY} stroke={svgColors.primary} strokeWidth="2" />
-
-      {/* Angle arcs */}
-      <AngleArc cx={cx} cy={cy} r={28} startDeg={-64} endDeg={0} color={svgColors.secondary} label="E" labelRadius={40} size={14.2} />
-      <AngleArc cx={fx} cy={cy} r={19} startDeg={-118} endDeg={0} color={svgColors.warning} label="ν" labelRadius={30} size={14.2} />
-
-      {/* Focus Earth & key points */}
-      <EarthGlyph cx={fx} cy={cy} r={9} label="" />
-      <circle cx={cx} cy={cy} r="3.5" fill={svgColors.muted} />
-      <circle cx={px} cy={auxY} r="4.5" fill={svgColors.secondary} stroke={svgColors.plot} strokeWidth="1.5" />
-      <circle cx={px} cy={scY} r="4.8" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.6" />
-      <circle cx={cx + rx} cy={cy} r="3.5" fill={svgColors.primary} />
-
-      {/* Labels */}
-      <HaloLabel x={232} y={42} anchor="start" size={14.2} fill={svgColors.secondary}>Auxiliary point</HaloLabel>
-      <HaloLabel x={232} y={74} anchor="start" size={14.2} fill={svgColors.primary}>Spacecraft</HaloLabel>
-      <HaloLabel x={286} y={102} anchor="start" size={14.2} fill={svgColors.primary}>Swept sector</HaloLabel>
-      <HaloLabel x={282} y={132} anchor="start" size={14.2} fill={svgColors.muted}>Periapsis</HaloLabel>
-      <line x1={fx + 6} y1={cy + 8} x2="282" y2="166" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" />
-      <HaloLabel x={286} y={172} anchor="start" size={14.2} fill={svgColors.ink}>Focus (Earth)</HaloLabel>
-      <HaloLabel x={cx - 8} y={154} anchor="middle" size={14.2} fill={svgColors.muted}>Centre</HaloLabel>
-    </StaticFigure>
-  );
-}
+const drawings = { ...gravity, ...shape, ...time };
 
 function Frames() {
   const cx = 172;
@@ -286,7 +227,6 @@ function Determination() {
 }
 
 const figures = {
-  'orbital-time-of-flight': Anomalies,
   'reference-frames': Frames,
   'impulsive-manoeuvres': Transfer,
   'spacecraft-subsystems': Spacecraft,
