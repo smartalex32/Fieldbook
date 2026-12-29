@@ -6,6 +6,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
 import { msisTable } from '../src/courses/space-environment-space-weather/labs/msis-table.js';
+import { particleExposure, sunlight } from '../src/courses/space-environment-space-weather/labs/solar.js';
 
 const earth = 6_371_000;
 const mu = 3.986004418e14;
@@ -352,4 +353,30 @@ test('forecast transit and seeded ensembles match deterministic, percentile and 
   assert.deepEqual(censored.samples, [100, 100, 100]);
   assert.equal(censored.capped, 3);
   assert.equal(censored.probability, 1);
+});
+
+test('a short intense exposure equals 120 seconds at the lower rate', () => {
+  assert.equal(particleExposure().total, 9000);
+  for (let seconds = 0; seconds <= 180; seconds++) {
+    const { end, strong, weak, total } = particleExposure(seconds);
+    assert.equal(end, 30 + seconds);
+    assert.equal(strong, 6000);
+    assert.equal(weak, 50 * seconds);
+    assert.equal(total, 6000 + 50 * seconds);
+  }
+  assert.equal(particleExposure(120).weak, particleExposure(120).strong);
+  assert.throws(() => particleExposure(-1), RangeError);
+});
+
+test('a steady Sun spreads the same power over a larger area', () => {
+  for (const [distance, area, watts] of [[0.5, 0.25, 5444], [1, 1, 1361], [1.5, 2.25, 604.888889], [2, 4, 340.25]]) {
+    const result = sunlight(distance);
+    assert.equal(result.areaRatio, area);
+    near(result.irradiance, watts, 1e-6);
+  }
+  assert.throws(() => sunlight(0), RangeError);
+  assert.throws(() => sunlight(NaN), RangeError);
+  near(m.CONSTANTS.astronomicalUnit / m.CONSTANTS.speedOfLight, 499, 0.01);
+  const density = altitudeKm => m.thermosphereDensity({ altitudeKm }).value;
+  near(density(450) / density(700), 34.706, 0.001);
 });
