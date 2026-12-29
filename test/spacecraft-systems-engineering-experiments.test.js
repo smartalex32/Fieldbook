@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
-import { chargeCurve, emission, extensionMicrons, gyroError, linkMargin, lowRuns, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
+import { chargeCurve, emission, extensionMicrons, gyroError, linkMargin, lowRuns, panelOutput, recorder, scaledBody, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
 
 test('the balance point follows the battery in either direction', () => {
   for (const x of [-0.2, 0, 0.2]) assert.equal(+shiftMm(x).toFixed(2), 18 * x);
@@ -59,4 +59,10 @@ test('a normal sample breaks the run for every three-sample pattern', () => {
     assert.equal(runs[2]===3,mask===7);
     if(mask===5) assert.deepEqual(runs,[1,0,1]);
   }
+});
+
+test('area, volume and inertia scale with different powers of length', () => {
+  assert.deepEqual(scaledBody(1),{area:2,volume:.2,inertia:16});
+  assert.deepEqual(scaledBody(.5),{area:.5,volume:.025,inertia:.5});
+  assert.equal(scaledBody(.25).inertia,1/64);
 });

@@ -14,9 +14,10 @@ import avionics from './figures/avionics.jsx';
 import propulsion from './figures/propulsion.jsx';
 import integration from './figures/integration.jsx';
 import dependability from './figures/dependability.jsx';
+import small from './figures/small.jsx';
 import './illustration.css';
 
-const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...thermal, ...attitude, ...avionics, ...propulsion, ...integration, ...dependability, ...budgets };
+const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...thermal, ...attitude, ...avionics, ...propulsion, ...integration, ...dependability, ...small, ...budgets };
 
 const W = 450;
 const paths = [

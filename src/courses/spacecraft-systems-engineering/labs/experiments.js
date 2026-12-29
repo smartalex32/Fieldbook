@@ -38,3 +38,9 @@ export function lowRuns(samples) {
   let count = 0;
   return samples.map(sample => sample === 'low' ? ++count : (count = 0));
 }
+
+export const scaledBody = scale => ({
+  area: 2 * scale ** 2,
+  volume: 0.2 * scale ** 3,
+  inertia: 16 * scale ** 5,
+});
