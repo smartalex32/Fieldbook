@@ -12,13 +12,22 @@ export function histogram(slow, coarse) {
     return { lower, upper, count };
   });
   const p95 = nearestRank(observations, 0.95);
+  // With 100 observations these counts are also percentages. A bin crossing
+  // the deadline could contribute anywhere from none to all of its readings.
+  const guaranteed = bins.filter(bin => bin.upper <= 250).reduce((sum, bin) => sum + bin.count, 0);
+  const possible = bins.filter(bin => bin.lower < 250).reduce((sum, bin) => sum + bin.count, 0);
   return {
     bins, p95,
     p95Bin: bins.find(bin => p95 > bin.lower && p95 <= bin.upper),
     mean: (90 * (100 - slow) + 350 * slow) / 100,
-    // A boundary at 250 ms supports the exact fraction directly from counts.
-    deadlineShare: coarse ? null : (bins[0].count + bins[1].count) / 100,
+    deadlineBounds: [guaranteed, possible],
+    deadlineShare: guaranteed === possible ? guaranteed / 100 : null,
   };
+}
+
+// One outcome in the objective lab changes the share by 0.002 percentage points.
+export function observedShare(fraction) {
+  return fraction === null ? 'No measurement' : `${(fraction * 100).toFixed(3)}%`;
 }
 
 export function cycleAvailability(upHours, downHours) {

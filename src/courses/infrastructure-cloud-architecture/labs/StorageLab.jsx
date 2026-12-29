@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
-import { estimateStorage, storageFixtures } from './models.js';
+import { estimateStorage, storageFixtures, storageTicks } from './models.js';
 import {
   chartFrame, danger, SystemLab, ink, muted, plotFill, SectionPlot, secondary, Select, signal, T, Takeaway, violet, wave,
 } from '../../../components/lab/SystemPlot.jsx';
 
 const quantity = (value, unit) => fixed(value, Number.isInteger(value) ? 0 : 2) + ' ' + unit;
 const sizes = Array.from({ length: 41 }, (_, index) => 2 ** (index * 8 / 40));
-const compact = value => value >= 1000 ? +(value / 1000).toFixed(1) + 'k' : value >= 1 ? fixed(value, 0) : fixed(value, value >= 0.1 ? 1 : 2);
+const compact = value => value === 1000000 ? '1M' : value >= 1000 ? +(value / 1000).toFixed(1) + 'k' : value >= 1 ? fixed(value, 0) : fixed(value, value >= 0.1 ? 1 : 2);
 const sizeTicks = [1, 4, 16, 64, 256].map(value => [value, value + ' kB']);
 const narrowSizeTicks = [1, 4, 16, 64, 256].map(value => [value, value === 256 ? '256 kB' : String(value)]);
 
@@ -30,8 +30,9 @@ const dashes = { ops: '7 4', inFlight: '3 3', bytes: '9 3 2 3' };
 function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
   const unit = bytes ? 'MB/s' : 'ops/s';
   const convert = (opsPerSecond, sizeKB) => bytes ? opsPerSecond * sizeKB / 1000 : opsPerSecond;
-  const yDomain = bytes ? [0.01, 2000] : [10, 100000];
-  const yTicks = (bytes ? [0.01, 0.1, 1, 10, 100, 1000] : [10, 100, 1000, 10000, 100000]).map(value => [value, compact(value)]);
+  const ticks = bytes ? storageTicks.bytes : storageTicks.ops;
+  const yDomain = [ticks[0], ticks.at(-1)];
+  const yTicks = ticks.map(value => [value, compact(value)]);
   const current = convert(result.opsPerSecond, requestKB);
   return <SectionPlot height={238}
     label={`${bytes ? 'Byte rate' : 'Operation rate'} against request size on logarithmic axes. The achievable envelope is the lowest of the operation, in-flight and byte-path ceilings. At ${requestKB} kB it is ${quantity(current, unit)}.`}>

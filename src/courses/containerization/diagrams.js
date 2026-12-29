@@ -6,7 +6,7 @@ export const diagrams = {
   },
   'kernel-isolation': {
     title: 'Separate views and budgets',
-    caption: 'Namespaces decide what the process can see, such as process IDs, network interfaces and mounts. A control group decides what it can use. Over its CPU limit a process is throttled. Over its memory limit it can be killed.',
+    caption: 'Namespaces decide what the process can see, such as process IDs, network interfaces and mounts. A control group decides what it can use. Over its CPU limit a process is throttled. The memory gauge is at the limit. If the process asks for more and the kernel cannot free enough memory, it may kill a process.',
   },
   'runtime-stack': {
     title: 'One Linux execution stack',
@@ -18,7 +18,7 @@ export const diagrams = {
   },
   'build-an-image': {
     title: 'A dependency cache and two stages',
-    caption: 'Stage 1 copies the lockfile and installs dependencies before it copies the source. After a source edit, those first steps are reused from the cache and only the later steps run again. Stage 2 copies only the built files onto the web-server base.',
+    caption: 'The full Dockerfile names stage 1 build. In /app it copies package.json and package-lock.json and installs dependencies before copying the rest of the build context. After a source edit, those first steps are reused from the cache and only the later steps run again. Stage 2 copies only the built files onto the web-server base.',
   },
   'network-traffic': {
     title: 'Published and internal connections',
@@ -30,7 +30,7 @@ export const diagrams = {
   },
   'compose-a-stack': {
     title: 'A front end and an internal peer',
-    caption: 'Each part of compose.yaml becomes a running object. Both services join the project network. Only pages publishes a host port, and pages reaches renderer by its service name. The renderer mounts the named cache volume.',
+    caption: 'Both services join the project network. Only pages publishes a host port ("127.0.0.1:8080:80"). The exercise runs wget inside pages to contact renderer by name. The web server does not forward browser requests automatically. The renderer mounts render-cache:/var/cache/nginx.',
   },
   'cluster-control-loop': {
     title: 'From desired state to a worker node',
@@ -38,7 +38,7 @@ export const diagrams = {
   },
   'stateful-workloads': {
     title: 'Persistent identity and storage',
-    caption: 'Each StatefulSet replica keeps a stable name and DNS entry and its own claim. Each claim binds to a volume backed by a disk in one zone. The database itself must replicate data between replicas.',
+    caption: 'Each StatefulSet replica keeps its name. With the headless Service shown here, DNS normally publishes a replacement Pod’s address once it is ready. A claim template gives each replica its own storage claim. Each claim binds to a volume backed by a disk in one zone. The database itself must replicate data between replicas.',
   },
   'service-discovery': {
     title: 'A stable name and replaceable backends',
@@ -62,7 +62,7 @@ export const diagrams = {
   },
   'service-mesh': {
     title: 'Identity and traffic policy between services',
-    caption: 'In sidecar mode each app talks to a proxy in its own Pod over localhost. The proxies authenticate each other with mutual TLS and apply the routing rules and certificates supplied by the control plane.',
+    caption: 'Pages calls renderer by its service name. In transparent sidecar mode the local proxy captures the outbound call. The receiving proxy delivers it to the renderer app. The proxies authenticate each other with mutual TLS and apply the routing rules and certificates supplied by the control plane.',
   },
   'isolation-options': {
     title: 'Where application requests go',

@@ -33,7 +33,7 @@ export const desiredState = [
       ['Inspect before submitting', 'In a known training context, `kubectl diff -f cedar.yaml -n cedar` compares the proposed apply with live configuration. A server-side dry run sends the request through server processing without persisting the change. These checks end before the change runs. Apply a reviewed manifest to its intended destination, then check whether the workload can serve requests.'],
     ],
     examples: [['Read a small Pod description', [
-      'This YAML is for reading. Its image is a placeholder for an approved, pinned Cedar image.',
+      'Read this example without running it. The placeholder image uses a tag (`:training`). A tag can point to different content later. The Deployment example shows how a digest identifies a particular image.',
       '~~~yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cedar-demo\n  namespace: cedar\n  labels:\n    app: cedar\nspec:\n  containers:\n    - name: catalogue\n      image: registry.example.test/cedar/catalogue:training\n~~~',
       'In context lab-east, this identifies the Pod cedar-demo in namespace cedar. The list contains one container named catalogue. The label matches app=cedar. A stored copy of this file says nothing about whether a node has pulled the image.',
     ].join('\n\n')]],

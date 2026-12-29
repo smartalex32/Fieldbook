@@ -5,7 +5,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/observability-reliability-engineering/course.js';
 import { meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
-  cascade, cycleAvailability, fastBurn, histogram, serviceLevel,
+  cascade, cycleAvailability, fastBurn, histogram, observedShare, serviceLevel,
 } from '../src/courses/observability-reliability-engineering/labs/models.js';
 
 const oracle = JSON.parse(readFileSync(new URL('../src/courses/observability-reliability-engineering/capstone/station-oracle-v1.json', import.meta.url), 'utf8'));
@@ -190,4 +190,18 @@ test('the scaffolded telemetry lessons carry one histogram, unequal-traffic burn
   assert.deepEqual([10, 20, 200, 10].reduce((sum, value) => sum + value, 0), 240);
   assert.ok(evidence[0].text.includes('#course/containerization/pods-and-probes'));
   assert.ok(course.overview.prerequisites.some(item => item.label.includes('rate') && item.label.includes('shell command')));
+});
+
+test('counts give an exact on-time share when a coarse crossing bucket is empty', () => {
+  assert.equal(histogram(0, true).deadlineShare, 1);
+  assert.deepEqual(histogram(0, true).deadlineBounds, [100, 100]);
+  assert.deepEqual(histogram(6, true).deadlineBounds, [94, 100]);
+  assert.deepEqual(histogram(6, false).deadlineBounds, [94, 94]);
+  assert.deepEqual(histogram(100, true).deadlineBounds, [0, 100]);
+});
+
+test('one failure either side of the objective stays visible', () => {
+  const display = bad => observedShare(serviceLevel(50_000, bad, 999_000).goodShare);
+  assert.deepEqual([49, 50, 51].map(display), ['99.902%', '99.900%', '99.898%']);
+  assert.equal(observedShare(serviceLevel(0, 0, 999_000).goodShare), 'No measurement');
 });

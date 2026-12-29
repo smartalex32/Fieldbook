@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { axis, danger, grid, ink, muted, SectionPlot, signal, success, SystemLab, T, Takeaway, wave } from '../../../components/lab/SystemPlot.jsx';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { cycleAvailability, fastBurn, serviceLevel } from './models.js';
+import { cycleAvailability, fastBurn, observedShare, serviceLevel } from './models.js';
 
 const percent = fraction => `${(100 * fraction).toFixed(2)}%`;
 const hours = value => `${value} h`;
@@ -87,7 +87,7 @@ export function ObjectiveLab() {
   const eligible = hasTraffic ? 50_000 : 0;
   const { goodShare, allowed, remaining } = serviceLevel(eligible, hasTraffic ? bad : 0, ppm);
   return <SystemLab>
-    <PlotStage formula="budget = eligible × (1 − objective)" status={!hasTraffic ? 'No data' : remaining < 0 ? 'Over budget' : remaining === 0 ? 'Budget used' : 'Within budget'}
+    <PlotStage formula="budget = eligible × (1 − objective)" status={!hasTraffic ? 'No eligible requests' : remaining < 0 ? 'Over budget' : remaining === 0 ? 'Budget used' : 'Within budget'}
       tone={!hasTraffic || remaining === 0 ? 'signal' : remaining < 0 ? 'danger' : 'success'} captionLeft="Error budget" captionRight="Requests">
       {hasTraffic ? <Comparison limit={allowed} limitLabel="Allowance" format={String}
         label={`Error budget: ${bad} bad requests, ${allowed} allowed, ${remaining} remaining.`}
@@ -95,13 +95,13 @@ export function ObjectiveLab() {
         : <Takeaway>No eligible requests. Restore traffic to measure the good share.</Takeaway>}
     </PlotStage>
     <ControlGroup title="Service objective">
-      <Slider name="Bad requests" value={bad} min={0} max={200} format={requests} onChange={setBad} />
+      {hasTraffic && <Slider name="Bad requests" value={bad} min={0} max={200} format={requests} onChange={setBad} />}
       <Slider name="Good-event objective" value={ppm} min={995_000} max={999_900} step={100}
         format={value => percent(value / 1_000_000)} onChange={setPpm} />
       <ChipToggle label="Window has eligible traffic" checked={hasTraffic} onChange={setHasTraffic} />
     </ControlGroup>
     <Metrics items={[
-      ['Eligible requests', eligible.toLocaleString('en')], ['Good share', goodShare === null ? 'No measurement' : percent(goodShare)],
+      ['Eligible requests', eligible.toLocaleString('en')], ['Good share', observedShare(goodShare)],
       ['Allowed bad requests', allowed], ['Remaining budget', remaining],
     ]} />
     <Takeaway>{!hasTraffic ? 'An empty window gives no evidence of success or failure.' : remaining < 0 ? `The service missed its objective by ${-remaining} requests.` : `${remaining} more failures would use up this window’s allowance.`}</Takeaway>

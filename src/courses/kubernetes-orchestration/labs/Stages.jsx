@@ -2,7 +2,7 @@ import React from 'react';
 import { Playback, usePlayhead } from '../../../components/lab/Apparatus.jsx';
 import { PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Arrow, Block, Label, LegendStrip, Pod, Station, Zone, c } from '../Diagram.jsx';
-import { rolloutSurge } from './steps.js';
+import { replicaCounts, rolloutSurge } from './steps.js';
 
 function Stage({ height, label, children, ...props }) {
   return <PlotStage {...props} grid>
@@ -18,13 +18,14 @@ const actors = ['Controller', 'Scheduler', 'Kubelet', 'Kubelet'];
 
 export function ReconciliationStage({ state, apiReachable }) {
   const { stage, available, desired } = state;
+  const { existing, missing, shortfall } = replicaCounts(state);
   const matched = available === desired;
   const next = matched ? actions.length : reconciliationStages.indexOf(stage);
   const flow = apiReachable ? c.primary : c.muted;
   return <Stage height={274} formula="Desired − available = shortfall"
     status={apiReachable ? matched ? 'Target met' : 'Reconciling' : 'API unavailable'}
     tone={!apiReachable ? 'danger' : matched ? 'success' : 'primary'}
-    label={`Target ${desired}, ${available} available. ${!apiReachable ? 'The API is unreachable.' : matched ? 'No action needed.' : 'Next action: ' + actions[next] + '.'}`}
+    label={`Target ${desired}, ${existing} Pods exist, ${missing} missing. ${available} available, shortfall ${shortfall}. ${!apiReachable ? 'The API is unreachable.' : matched ? 'No action needed.' : 'Next action: ' + actions[next] + '.'}`}
     captionLeft={apiReachable ? 'The loop checks the target again after each action.' : 'The loop pauses. Running Pods keep serving.'}>
     <Station x={18} y={14} w={150} name="Desired" detail={desired + ' Pods'} color={c.violet} />
     <Station x={232} y={14} w={150} name="Available" detail={available + ' Pods'} color={c.secondary} />
@@ -47,7 +48,7 @@ export function ReconciliationStage({ state, apiReachable }) {
     <Label x={200} y={239} color={flow} size={17}>
       {!apiReachable ? 'Waiting for the API' : matched ? 'No further action' : actors[next] + ' → ' + actions[next]}
     </Label>
-    <Label x={200} y={262} size={14} color={c.muted}>{`${desired} desired − ${available} available = ${desired - available} missing`}</Label>
+    <Label x={200} y={262} size={14} color={c.muted}>{`${existing} Pods · ${missing} missing · ${shortfall} short of availability target`}</Label>
   </Stage>;
 }
 
