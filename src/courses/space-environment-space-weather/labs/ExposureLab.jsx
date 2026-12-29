@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { DoseBreakdown } from './DoseBreakdown.jsx';
 import LabCanvas from '../../../components/lab/LabCanvas.jsx';
 import {
   crisp, drawDimension, drawVector, graticule, haloLabel,
@@ -110,6 +111,7 @@ function Dose({ comparison = false }) {
         ['Part rating', result.pass ? chart.physical : chart.danger, 'solid'],
       ]} />
 
+      <DoseBreakdown {...{regime, shieldMm, years, comparison}}/>
       <Controls>
         <Select name="Orbit" value={regime} onChange={setRegime} options={orbitOptions} />
         <Slider name="Aluminium-equivalent shielding" value={shieldMm} onChange={setShield} min={1} max={10} step={0.5} format={unit('mm')} />
@@ -172,9 +174,8 @@ function drawSeeSchematic({ ctx, width, height, colors }, { threshold, perYear }
   ctx.fill();
   ctx.stroke();
 
-  // Sensitive junction volume inside silicon (size visually reflects vulnerability: lower threshold = larger effective cross-section)
-  const vuln = Math.max(0.22, Math.min(1, 1 - Math.log10(threshold) / 2.15));
-  const svW = devW * (0.3 + 0.28 * vuln);
+  // The physical dimensions of the junction stay fixed as the threshold changes.
+  const svW = devW * .48;
   const svH = devH * 0.48;
   const svX = devX + (devW - svW) * 0.52;
   const svY = devY + (devH - svH) * 0.44;
@@ -191,7 +192,7 @@ function drawSeeSchematic({ ctx, width, height, colors }, { threshold, perYear }
   // Heavy ion strike track entering top-left and crossing sensitive volume
   const x1 = devX - 18;
   const y1 = devY - 12;
-  const x2 = svX + svW * 0.68;
+  const x2 = svX + svW * .9;
   const y2 = devY + devH + 10;
 
   // Ionization charge plume along track inside silicon
@@ -228,13 +229,13 @@ function drawSeeSchematic({ ctx, width, height, colors }, { threshold, perYear }
   haloLabel(ctx, colors, 'Heavy-ion track (LET)', Math.max(66, devX + 36), Math.max(16, devY - 14), {
     color: upsetActive ? colors.danger : colors.wave, size: 10, weight: 600,
   });
-  haloLabel(ctx, colors, 'Sensitive volume', svX + svW * 0.5, svY + svH + 14, {
+  haloLabel(ctx, colors, 'Sensitive volume', svX + svW * 0.28, svY + svH + 14, {
     color: upsetActive ? colors.signalInk : colors.secondary, size: 10, weight: 600,
   });
   haloLabel(ctx, colors, 'Silicon substrate', devX + devW - 6, devY + 14, {
     align: 'right', color: colors.muted, size: 9.5,
   });
-  haloLabel(ctx, colors, `Gate: LET > ${threshold} MeV·cm²/mg`, width * 0.5, height - 10, {
+  haloLabel(ctx, colors, `Threshold ${threshold} MeV·cm²/mg`, width * 0.5, height - 10, {
     color: colors.ink, size: 10.5, weight: 600,
   });
 }
@@ -252,7 +253,7 @@ function Events() {
     : null;
 
   const rateTone = result.perYear === 0 ? 'success' : result.perYear >= 0.5 ? 'danger' : result.perYear >= 0.05 ? 'signal' : 'primary';
-  const rateBadge = result.perYear === 0 ? 'ABOVE CUTOFF (0/YR)' : `${number(result.perYear)} EVENTS / YR`;
+  const rateBadge = result.perYear === 0 ? 'NO CONTRIBUTING BINS' : `${number(result.perYear)} EVENTS / YR`;
 
   const drawSchematic = useCallback(
     frame => drawSeeSchematic(frame, { threshold, perYear: result.perYear }),
@@ -263,11 +264,11 @@ function Events() {
     <LabInstrument>
       <div className="lab-dual-stage">
         <PlotStage
-          formula="R = Σ σ(LET) · ΔΦ(LET)"
+          formula="Event rate"
           status={rateBadge}
           tone={rateTone}
           captionLeft="Bin upset contribution above device LET threshold"
-          captionRight={`LET_th = ${threshold} MeV·cm²/mg`}
+          captionRight={`Threshold ${threshold} MeV·cm²/mg`}
         >
           <Plot
             label="Synthetic single-event contribution by energy transfer bin with device LET threshold gate and integrated upset area"
@@ -316,7 +317,7 @@ function Events() {
 
         <PlotStage
           formula="Charge along a track"
-          status={result.perYear === 0 ? 'BELOW THRESHOLD' : 'UPSET REGION ACTIVE'}
+          status={result.perYear === 0 ? 'NO BIN ABOVE LIMIT' : 'ABOVE-THRESHOLD BINS'}
           tone={rateTone}
           captionLeft="Heavy-ion charge deposition in sensitive volume"
           captionRight={REGIMES[regime].label.split(' (')[0]}
@@ -332,7 +333,7 @@ function Events() {
       <Legend items={[
         ['Nominal bin rate', chart.nominal, 'solid'],
         ['×/÷ 2 flux band', chart.nominal, 'band'],
-        ['Integrated upset area', chart.decision, 'band'],
+        ['Contributing bins', chart.decision, 'band'],
         ['LET threshold gate', chart.decision, 'dashed'],
       ]} />
 
@@ -410,14 +411,13 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
   ctx.lineTo(filmRight + 8, crisp(filmBot + 2));
   ctx.stroke();
 
-  // Ram atomic-oxygen flux vectors arriving from top (angle & density reflect ram-facing exposure)
-  const arrowCount = exposure <= 0 ? 0 : Math.max(3, Math.round(3 + exposure * 4));
+  // Ram atomic-oxygen flux vectors arriving from top (number reflects ram-facing exposure)
+  const arrowCount = exposure <= 0 ? 0 : Math.max(1, Math.round(exposure * 8));
   const arrowStartY = 24;
   const arrowEndY = Math.max(arrowStartY + 18, intactTop - 6);
-  const tiltDx = (1 - exposure) * 28;
   for (let i = 0; i < arrowCount; i++) {
     const ax = filmLeft + ((i + 0.5) / arrowCount) * (filmRight - filmLeft);
-    drawVector(ctx, colors, ax - tiltDx, arrowStartY, ax, arrowEndY, {
+    drawVector(ctx, colors, ax, arrowStartY, ax, arrowEndY, {
       color: colors.cyan,
       width: 1.7,
       headSize: 5.5,
@@ -426,7 +426,7 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
   ctx.restore();
 
   // Labels
-  haloLabel(ctx, colors, exposure === 0 ? 'Wake / 0% ram (no O impact)' : `Ram O flux · ${Math.round(exposure * 100)}% facing`, width * 0.5, 16, {
+  haloLabel(ctx, colors, exposure === 0 ? 'No forward exposure' : `Ram O flux · ${Math.round(exposure * 100)}% facing`, width * 0.5, 16, {
     color: colors.cyan, size: 10.5, weight: 600,
   });
 
@@ -440,7 +440,7 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
     ctx,
     colors,
     breached
-      ? `Eroded ${number(recessionUm)} µm (exceeds 125 µm foil)`
+      ? `Foil gone · 125 µm limit`
       : `Intact: ${number(Math.max(0, REFERENCE_KAPTON_UM - recessionUm))} / ${REFERENCE_KAPTON_UM} µm`,
     width * 0.5,
     breached ? (filmTop + filmBot) * 0.5 + 4 : Math.min(filmBot - 10, Math.max(intactTop + 15, (intactTop + filmBot) * 0.5 + 4)),
@@ -486,11 +486,11 @@ function Oxygen() {
     <LabInstrument>
       <div className="lab-dual-stage">
         <PlotStage
-          formula="Δx = Φ_AO · E_y"
-          status={`Δx = ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} µm`}
+          formula="Material loss"
+          status={`Depth ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} µm`}
           tone={filmTone}
           captionLeft="Kapton H recession over time · ×/÷ 2 density band"
-          captionRight={`E_y = 3.0×10⁻²⁴ cm³/atom`}
+          captionRight={`Yield 3.0×10⁻²⁴ cm³/atom`}
         >
           <Plot
             label="Estimated Kapton recession with density sensitivity band"
@@ -526,7 +526,7 @@ function Oxygen() {
         </PlotStage>
 
         <PlotStage
-          formula="Φ_AO = n_O · v_ram · f_ram · t"
+          formula="Oxygen exposure"
           status={filmBadge}
           tone={filmTone}
           captionLeft="Kapton H 125 µm cross-section erosion gauge"

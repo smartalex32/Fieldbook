@@ -43,9 +43,9 @@ const noaaGScale = [
 
 function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, high, pressureNpa }) {
   // Choose Earth-radius scale so even high standoff (~16 RE) + bow shock fits nicely
-  const earthX = width * 0.62;
+  const earthX = width * 0.66;
   const earthY = height * 0.52;
-  const maxSunwardRe = Math.max(15.5, high * 1.32 + 3.2);
+  const maxSunwardRe = 24;
   const pxPerRe = Math.min((earthX - 24) / maxSunwardRe, (height * 0.44) / 14.5);
   const xOf = re => earthX + re * pxPerRe;
   const yOf = re => earthY - re * pxPerRe;
@@ -150,7 +150,7 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
   });
 
   // Solar-wind dynamic pressure vectors (ρv²) pushing from left
-  const windTipX = Math.max(46, xOf(-shape.r0 * 1.28) - 8);
+  const windTipX = xOf(-shape.r0 * 1.28) - 8;
   const windStartX = Math.max(10, windTipX - 38);
   if (windTipX - windStartX >= 18) {
     for (const dy of [-34, 0, 34]) {
@@ -160,7 +160,7 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
         headSize: dy === 0 ? 6 : 5,
       });
     }
-    haloLabel(ctx, colors, 'ρv²', (windStartX + windTipX) * 0.5, earthY - 42, {
+    haloLabel(ctx, colors, 'Wind', (windStartX + windTipX) * 0.5, earthY - 42, {
       color: colors.signalInk, size: 10.5, weight: 650,
     });
   }
@@ -174,7 +174,7 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
       color: colors.wave,
       width: 1.8,
       headSize: 5.5,
-      label: 'B²/2μ₀',
+      label: 'Field',
       labelDx: 8,
       labelDy: -8,
     });
@@ -182,27 +182,14 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
 
   // Standoff dimension r0 below the Sun-Earth line
   const dimY = earthY + Math.max(24, geoR * 0.42);
-  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, `r₀ ${shape.r0.toFixed(2)} R_E`, {
+  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, '', {
     color: colors.wave, headSize: 5,
   });
 
-  // Labels for Bow shock, Sheath, GEO
-  const bowTop = bowPts[12];
-  haloLabel(ctx, colors, 'Bow shock', Math.max(44, bowTop[0] - 8), Math.max(18, bowTop[1] - 4), {
-    align: 'right', color: colors.signalInk, size: 10, weight: 600,
-  });
-  const sheathX = (bowPts[20][0] + mpPts[20][0]) * 0.5;
-  const sheathY = (bowPts[20][1] + mpPts[20][1]) * 0.5;
-  if (sheathY > 22 && sheathY < height - 22) {
-    haloLabel(ctx, colors, 'Sheath', sheathX, sheathY, {
-      color: colors.muted, size: 9.5, weight: 600,
-    });
-  }
-
   // GEO label in bottom-right
-  const geoLabelX = Math.min(width - 10, earthX + geoR * 0.85);
-  const geoLabelY = Math.min(height - 14, earthY + geoR * 0.82 + 12);
-  haloLabel(ctx, colors, exposed ? 'GEO (noon exposed)' : 'GEO (6.6 R_E)', geoLabelX, geoLabelY, {
+  const geoLabelX = earthX + 13;
+  const geoLabelY = Math.min(height - 14, earthY + geoR + 18);
+  haloLabel(ctx, colors, 'GEO', geoLabelX, geoLabelY, {
     align: 'right',
     color: exposed ? colors.danger : marginal ? colors.signalInk : colors.secondary,
     size: 10,
@@ -210,7 +197,7 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
   });
 
   // Pressure callout in top-right
-  haloLabel(ctx, colors, `P_dyn = ${number(pressureNpa)} nPa`, width - 12, 18, {
+  haloLabel(ctx, colors, `Wind ${number(pressureNpa)} nPa`, width - 12, 18, {
     align: 'right', color: colors.muted, size: 10,
   });
 }
@@ -254,8 +241,8 @@ function Standoff() {
         formula="Sunward nose"
         status={statusBadge[0]}
         tone={statusBadge[1]}
-        captionLeft="Sunward Shue boundary · ±0.8 R_E band · bow shock & sheath"
-        captionRight={`r₀ = ${shape.r0.toFixed(2)} R_E vs GEO 6.62 R_E`}
+        captionLeft="Shue boundary with bow shock and sheath"
+        captionRight={`Nose at ${shape.r0.toFixed(2)} Earth radii`}
       >
         <LabCanvas
           draw={drawScene}
@@ -266,9 +253,9 @@ function Standoff() {
 
       <Legend items={[
         ['Shue magnetopause', chart.nominal, 'solid'],
-        ['±0.8 R_E sensitivity', chart.nominal, 'band'],
+        ['±0.8 Earth radii', chart.nominal, 'band'],
         ['Bow shock', chart.decision, 'dashed'],
-        ['GEO orbit (6.62 R_E)', chart.physical, 'dashed'],
+        ['GEO (6.62 Earth radii)', chart.physical, 'dashed'],
       ]} />
 
       <Drawing height={237} maxWidth={520} label="Three models on one scale from zero to 17 Earth radii">
@@ -306,7 +293,7 @@ function Standoff() {
         <ToneScale items={noaaGScale} activeId={g} label="NOAA geomagnetic storm scale" />
       </div>
 
-      <ModelNote>The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing. Kp is a separate scenario input. Pressure and the fitted nose do not determine a geomagnetic storm level.</ModelNote>
+      <ModelNote>All three bars run from zero to 17 Earth radii. The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing. Kp is a separate scenario input. Pressure and the fitted nose do not determine a geomagnetic storm level.</ModelNote>
 
       <ExactValues
         title="Inspect standoff estimates and space weather scale inputs"
@@ -315,7 +302,7 @@ function Standoff() {
           ['Dipole balance', dipoleNose, 'Physics approximation'],
           ['ECSS balance', ecssNose, 'Pressure-only fit'],
           ['Shue band', number(low) + '–' + number(high) + ' Earth radii', 'Empirical fit and teaching allowance'],
-          ['GEO orbit radius', number(GEOSTATIONARY_RE, 4) + ' Earth radii', 'Reference geometry'],
+          ['GEO orbit radius', number(GEOSTATIONARY_RE) + ' Earth radii', 'Reference geometry'],
           ...scaleRows,
         ]}
       />

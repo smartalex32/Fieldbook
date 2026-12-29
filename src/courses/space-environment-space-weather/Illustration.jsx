@@ -15,10 +15,28 @@ import debris from './figures/Debris.jsx';
 import forecast from './figures/Forecast.jsx';
 import qualification from './figures/Qualification.jsx';
 
-const drawings = { ...qualification, ...forecast, ...debris, ...materials, ...electronics, ...air, ...storm, ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
+const drawings = {
+  ...qualification,
+  ...forecast,
+  ...debris,
+  ...materials,
+  ...electronics,
+  ...air,
+  ...storm,
+  ...boundary,
+  ...plasma,
+  ...wind,
+  ...flares,
+  ...orientation,
+  ...solar,
+};
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
   const [title, caption] = diagrams[figure];
   const [height, Drawing] = drawings[figure];
-  return <StaticFigure title={title} caption={caption} viewBox={'0 0 400 ' + height} fitPhone><Drawing /></StaticFigure>;
+  return (
+    <StaticFigure title={title} caption={caption} viewBox={'0 0 400 ' + height} fitPhone>
+      <Drawing />
+    </StaticFigure>
+  );
 }

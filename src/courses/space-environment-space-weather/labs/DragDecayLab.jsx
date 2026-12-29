@@ -54,7 +54,7 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
   return (
     <>
       <PlotStage
-        formula="ρ(h) = ρ₀ exp(−Δh / H)"
+        formula="Density profile"
         status={`${badgeText} · H = ${number(scaleHeightKm)} km`}
         tone={badgeTone}
         captionLeft="NRLMSIS 2.1 global-mean neutral density · quiet reference"
@@ -119,7 +119,7 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
   );
 }
 
-function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180, lifetimeYears, capped }) {
+function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180, finalAltitude, lifetimeYears, capped }) {
   const cx = width * 0.5;
   const cy = height * 0.54;
   const maxR = Math.min(width, height) * 0.41;
@@ -135,6 +135,7 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180
   const reentryR = altToR(150);
   const startR = altToR(altitudeKm);
   const midR = altToR(alt180);
+  const endRadius = altToR(finalAltitude);
 
   // Shaded dense-thermosphere re-entry zone (Earth to 150 km)
   ctx.save();
@@ -145,7 +146,7 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180
   ctx.globalAlpha = 0.16;
   ctx.fill();
 
-  // 150 km stop boundary ring
+  // 150 km stop ring
   ctx.strokeStyle = colors.danger;
   ctx.lineWidth = 1.6;
   ctx.setLineDash([4, 3]);
@@ -171,7 +172,7 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180
     const u = i / steps;
     const ang = -Math.PI * 0.5 + u * turns * Math.PI * 2;
     // Accelerating inward decay (quadratic in u)
-    const r = startR - (startR - reentryR) * (u * u);
+    const r = startR - (startR - endRadius) * (u * u);
     const px = cx + r * Math.cos(ang);
     const py = cy + r * Math.sin(ang);
     if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
@@ -180,8 +181,8 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180
 
   // Arrowhead at end of decay spiral on 150 km shell
   const endAng = -Math.PI * 0.5 + turns * Math.PI * 2;
-  const endX = cx + reentryR * Math.cos(endAng);
-  const endY = cy + reentryR * Math.sin(endAng);
+  const endX = cx + endRadius * Math.cos(endAng);
+  const endY = cy + endRadius * Math.sin(endAng);
   ctx.fillStyle = colors.signal;
   arrowhead(ctx, endX, endY, endAng + Math.PI * 0.62, 6);
 
@@ -225,10 +226,10 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, alt180
   }
 
   // Bottom readout
-  haloLabel(ctx, colors, capped ? `Decay > ${lifetimeYears} y` : `Re-entry ~${number(lifetimeYears)} y`, width - 10, height - 10, {
+  haloLabel(ctx, colors, capped ? `Decay > ${lifetimeYears} y` : `Stop at ${lifetimeYears.toFixed(2)} y`, width - 10, height - 10, {
     align: 'right', color: colors.muted, size: 10, weight: 600,
   });
-  haloLabel(ctx, colors, 'Exaggerated shell scale', 10, height - 10, {
+  haloLabel(ctx, colors, 'Height enlarged', 10, height - 10, {
     align: 'left', color: colors.muted, size: 9.5,
   });
 }
@@ -251,7 +252,7 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
 
   const horizon = Math.max(8, Math.ceil(Math.max(slow.years, quiet.years) / 5) * 5);
   const ticks = niceHorizonTicks(horizon);
-  const sample = run => indexed(161, i => {
+  const bandEdge = run => indexed(161, i => {
     const time = horizon * i / 160;
     return [time, altitudeAtYears(run.track, time)];
   });
@@ -264,20 +265,21 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
     frame => drawShrinkingOrbit(frame, {
       altitudeKm,
       alt180: alt180Nominal,
+      finalAltitude: nominal.track.at(-1)[1],
       lifetimeYears: nominal.years,
       capped: nominal.capped,
     }),
-    [altitudeKm, alt180Nominal, nominal.years, nominal.capped],
+    [altitudeKm, alt180Nominal, nominal],
   );
 
   return (
     <>
       <div className="lab-dual-stage">
         <PlotStage
-          formula="da/dt = −ρ √(μ a) / C_b"
+          formula="Orbit height"
           status={exceedsScreen ? 'EXCEEDS 8-YR SCREEN' : 'DECAYS WITHIN 8 YR'}
           tone={exceedsScreen ? 'signal' : 'success'}
-          captionLeft="Circular altitude decay · 150 km stop boundary"
+          captionLeft="Circular altitude decay · 150 km stop"
           captionRight={`Nominal ${lifetime(nominal)}`}
         >
           <Plot
@@ -295,11 +297,9 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
                 {/* Shaded re-entry threshold band near 150 km */}
                 <rect x={x(0)} y={y(185)} width={x(horizon) - x(0)} height={y(150) - y(185)} fill={chart.danger} fillOpacity={0.14} />
                 <line x1={x(0)} x2={x(horizon)} y1={y(150)} y2={y(150)} stroke={chart.danger} strokeWidth={1.8} strokeDasharray="5 3" />
-                <text x={x(horizon) - 4} y={y(162)} textAnchor="end" fill={chart.danger}>150 km stop</text>
-
-                <Band lower={sample(fast)} upper={sample(slow)} x={x} y={y} fill={chart.nominal} opacity={0.18} />
-                <Curve points={sample(quiet)} x={x} y={y} stroke={chart.physical} dash="5 4" width={1.8} />
-                <Curve points={sample(nominal)} x={x} y={y} stroke={chart.nominal} width={2.4} />
+                <Band lower={bandEdge(fast)} upper={bandEdge(slow)} x={x} y={y} fill={chart.nominal} opacity={0.18} />
+                <Curve points={quiet.track} x={x} y={y} stroke={chart.physical} dash="5 4" width={1.8} />
+                <Curve points={nominal.track} x={x} y={y} stroke={chart.nominal} width={2.4} />
 
                 {/* 8-year disposal screen vertical line */}
                 <line x1={x(8)} x2={x(8)} y1={top} y2={bottom} stroke={chart.decision} strokeWidth={1.6} strokeDasharray="3 3" />
@@ -322,16 +322,16 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
         </PlotStage>
 
         <PlotStage
-          formula="h₀ → 150 km"
-          status={`Δh₁₈₀d = −${earlyLoss(nominal)} km`}
+          formula="First 180 days"
+          status={`Drop ${earlyLoss(nominal)} km`}
           tone={Number(earlyLoss(nominal)) > 15 ? 'signal' : 'primary'}
           captionLeft="Shrinking circular orbit · spiral decay toward 150 km"
-          captionRight={`C_b = ${settings.ballisticCoefficient} kg/m²`}
+          captionRight={`Coefficient ${settings.ballisticCoefficient} kg/m²`}
         >
           <LabCanvas
             draw={drawOrbit}
             className="lab-canvas"
-            label={`Orbital decay schematic showing a spacecraft starting at ${altitudeKm} km spiraling inward to the 150 km stop boundary over ${lifetime(nominal)}`}
+            label={`Orbital decay schematic showing a spacecraft starting at ${altitudeKm} km with a 150 km model stop and a calculated lifetime of ${lifetime(nominal)}`}
           />
         </PlotStage>
       </div>
@@ -341,7 +341,7 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
         [`×/÷ ${factor} density band`, chart.nominal, 'band'],
         ['Quiet reference (65 sfu)', chart.physical, 'dashed'],
         ['8-year screen', chart.decision, 'dotted'],
-        ['150 km stop stop', chart.danger, 'dashed'],
+        ['150 km stop', chart.danger, 'dashed'],
       ]} />
 
       <Metrics items={[
@@ -405,7 +405,7 @@ export default function DragDecayLab({ mode = 'profile' }) {
           : ['Physics · initial altitude rate', number(rate) + ' m/day', 'signal'],
       ]} />
 
-      <ModelNote>The density table uses NRLMSIS 2.1 global means for 20 March 2026. {!profile && 'The time axis adjusts to the longest run shown. The eight-year guide combines an illustrative three-year mission with five years for disposal.'} It averages over differences between day and night and across latitude, and does not represent different seasons. The band divides or multiplies density by the selected factor. Lifetime assumes a circular orbit and fixed coefficient, without atmospheric rotation or orbit maintenance. The 150 km stop and 100-year horizon are model boundaries.{cycle ? ' The ideal cycle starts at ' + cycleF107(0) + ' sfu and repeats every 11 years.' : ''}</ModelNote>
+      <ModelNote>The density table uses NRLMSIS 2.1 global means for 20 March 2026. It averages across latitudes and times of day. It covers one season. {!profile && 'The time axis adjusts to the longest run shown. The eight-year guide combines an illustrative three-year mission with five years for disposal.'} The band divides or multiplies density by the selected factor. Lifetime assumes a circular orbit and fixed coefficient, without atmospheric rotation or orbit maintenance. The calculation ends at 150 km or 100 years, whichever comes first. The 180-day drop counts only time up to that stop.{cycle ? ' The ideal cycle starts at ' + cycleF107(0) + ' sfu and repeats every 11 years.' : ''}</ModelNote>
 
       {profile && (
         <ExactValues
