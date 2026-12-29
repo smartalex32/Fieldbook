@@ -210,7 +210,7 @@ export function ComposeStack() {
       </g>;
     })}
     <Box x={204} y={12} w={184} h={44} lines={['Browser', '127.0.0.1:8080']} mono />
-    <Frame x={196} y={70} w={196} h={176} tone={run} label="PROJECT NETWORK" />
+    <Frame x={196} y={70} w={196} h={176} tone={run} label="NETWORK" />
     <Route points={[[296, 56], [296, 100]]} />
     <Box x={212} y={102} w={164} h={46} lines={['pages', 'publishes 8080 → 80']} strong />
     <Route points={[[296, 148], [296, 182]]} tone={run} />

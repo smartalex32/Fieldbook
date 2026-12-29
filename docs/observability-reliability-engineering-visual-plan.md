@@ -19,7 +19,7 @@ Corrected in this change. The original findings below refer to `42227862`. Each 
 - `advanced.js:49`. The command name alone is incomplete for the suggested aggregation. Give `jfr view all-views sample.jfr` with a supplied recording. `advanced.js:81–87` reports use at the limit, but 198/200=99%. Say “Near its limit. Throttling was recorded in 45% of periods.” This does not establish the cause of lost readiness.
   - **Corrected.** `content/advanced.js:49,87`. Checked the [JDK 21 view syntax](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html). The example now names the recording. It reports 99% use and 45% of periods throttled without inferring a cause for lost readiness.
 
-**Scored items.** Corrected only “inside” to “at or before” in `content/assessments.js:15`. The explanation and key still hold because 20+max(60,30)=80 ms exactly. Flag for review only at `content/assessments.js:14`. The explanation calls the 68 on-time responses “good outcomes” without evidence of correctness. The key is sound because 68/110 ≈ 61.8% were on time. Left unchanged.
+**Scored items.** `content/assessments.js:15` now asks which change lets the 20 requests finish “at or before” the deadline, because 20+max(60,30)=80 ms exactly. The explanation at `content/assessments.js:14` now says “on-time requests” instead of “good outcomes”, because the question does not show they were correct. Both keys are unchanged.
 
 ## Sequence and shared parts
 
