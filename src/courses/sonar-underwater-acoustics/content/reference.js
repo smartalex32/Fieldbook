@@ -79,7 +79,7 @@ export const reference = {
     { title: 'Side-scan shadow', text: math`\(h=HL_s/x_e\) gives estimated protrusion in metres, using altitude \(H\), ground shadow length \(L_s\) and ground range to the shadow end \(x_e\) in metres. This assumes a flat bed and straight rays.`, lessonId: 'side-scan-imaging-and-backscatter' },
     { title: 'Opposing current beams', text: math`\(u=(b_1-b_2)/(2\sin\phi),\ w=(b_1+b_2)/(2\cos\phi)\). Velocities are in m/s. Radial beam speeds are positive away from the head, and the inferred components are eastward and downward. Tilt \(\phi\) is measured from vertical.`, lessonId: 'adcp-current-profiling' },
     { title: 'Reduced depth', text: math`\(d=d_m+D+q-h-\eta\). All terms are lengths in metres. Add head draft and squat, subtract upward heave and water level above chart datum.`, lessonId: 'reducing-soundings-to-a-datum' },
-    { title: '95% vertical uncertainty and allowance', text: math`\(TVU_{95}=1.96\sqrt{\sum_i\sigma_i^2}\) under the independent normal model. IHO S-44 Edition 6.2.0 gives \(TVU_{\max}=\sqrt{a^2+(bd)^2}\) with reduced depth \(d\) and \(a\) in metres.`, lessonId: 'uncertainty-and-survey-standards' },
+    { title: '95% vertical uncertainty and allowance', text: math`\(\mathrm{TVU}_{95}=1.96\sqrt{\sum_i\sigma_i^2}\) under the independent normal model. IHO S-44 Edition 6.2.0 gives \(\mathrm{TVU}_{\max}=\sqrt{a^2+(bd)^2}\) with reduced depth \(d\) and \(a\) in metres.`, lessonId: 'uncertainty-and-survey-standards' },
   ],
 };
 
@@ -93,6 +93,7 @@ const powerRatio = 'Dimensionless ratio of reflected to incident acoustic pressu
 
 export const equationNotation = {
   'pressure-and-particle-motion': {
+    'λ': 'Distance between successive wave crests, in metres.', f: frequency,
     Z: 'Impedance, how hard the water is to push into motion, in rayls.', 'ρ': 'Fluid density in kilograms per cubic metre.', c,
     p: 'Acoustic pressure in pascals.', u: 'Particle velocity in metres per second.',
     I: 'Time-averaged acoustic intensity in watts per square metre.',
@@ -103,6 +104,7 @@ export const equationNotation = {
     k: 'Wavenumber, how much of the cycle fits in each metre, in radians per metre.', x: 'Separation along the travelling wave in metres.',
   },
   'underwater-decibels': {
+    'μ': 'Micro, one millionth of the unit that follows.',
     L_p: 'Sound pressure level in decibels.', p_rms: 'Root-mean-square pressure.',
     p_0: 'Reference pressure. Use 1 µPa for underwater pressure levels.',
   },
@@ -137,6 +139,7 @@ export const equationNotation = {
   },
   'uncertainty-and-survey-standards': {
     i: 'Number of one part of the doubt.', 'σ_i': 'Doubt in depth from part i (one standard deviation), in metres.', 'σ_z': 'Doubt in depth from all the parts together (one standard deviation), in metres.',
+    TVU_95: 'Estimated range of depth error on either side of the sounding at 95% confidence, in metres.',
     TVU_max: 'Largest vertical doubt that the S-44 standard allows, at 95% confidence, in metres.', d: 'Depth below chart datum in metres.',
     a: 'Part of the allowance that is the same at every depth, in metres.', b: 'Part of the allowance that grows with depth, for each metre of depth.',
   },

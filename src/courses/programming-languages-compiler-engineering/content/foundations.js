@@ -216,7 +216,7 @@ export const scanning = [
     example: ['Decide between shift and reduce', 'After reading `n + n`, the stack is `0 E 1 + 6 T 9` and the next token is `*`. State 9 contains `E → E + T •` and `T → T • * F`. `*` is not in FOLLOW(E) = { `+`, `)`, `$` }, so the table shifts `*`. The multiplication completes first and becomes part of the right operand of `+`.'],
     questions: [
       ['Why can an LR parser handle the left-recursive rule `E → E + T` when an LL(1) parser cannot?', 'The LR parser reduces only after it has seen a complete `E + T`. It never has to predict which E production to use before reading the tokens, so left recursion does not cause endless expansion.'],
-      ['In state 9 the next token is `+`. Does the parser shift or reduce, and what grouping results?', 'It reduces by `E → E + T`, because `+` is in FOLLOW(E). The first addition finishes before the second begins, so `a + b + c` groups as $(a + b) + c$.'],
+      ['In state 9 the next token is `+`. Does the parser shift or reduce, and what grouping results?', 'It reduces by `E → E + T`, because `+` is in FOLLOW(E). The first addition finishes before the second begins, so `a + b + c` groups as `(a + b) + c`.'],
     ],
   }),
 ];

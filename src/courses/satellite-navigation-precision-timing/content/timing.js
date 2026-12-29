@@ -57,6 +57,11 @@ export const timing = [
   }),
   lesson({
     id: 'clock-holdover',
+    equationNotation: {
+      U: 'Upper bound on the size of the clock error after the stated time, in nanoseconds.',
+      U_0: 'Initial bound on the size of the clock error when updates stop, in nanoseconds.',
+      t: 'Time since the last accepted clock update, in seconds.',
+    },
     title: 'Decide when a free-running clock runs out of margin',
     summary: 'An environmental station can continue briefly on its local oscillator after the reference goes away.',
     outcome: 'Compute an allowable duration from an initial time allowance and a bound on clock rate error.',

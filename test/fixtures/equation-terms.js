@@ -80,7 +80,9 @@ const lessonScope = lesson => ({
 export function courseEquationTerms(course) {
   const found = [];
   function read(where, text, markdown, scope) {
-    for (const match of text.matchAll(markdown ? dollars : delimited)) {
+    // Shell variables and SQL placeholders in code are literal dollars. Keep offsets for nearby prose.
+    const prose = markdown ? text.replace(/(`+)[\s\S]*?\1/g, code => code.replaceAll('$', ' ')) : text;
+    for (const match of prose.matchAll(markdown ? dollars : delimited)) {
       const display = markdown ? match[1] !== undefined : match[2] !== undefined;
       const tex = (match[1] ?? match[2]).trim();
       for (const { id, key, explanation } of equationTerms(readMath(tex, display), { ...scope, source: text, offset: match.index, glossary: course.glossary })) {

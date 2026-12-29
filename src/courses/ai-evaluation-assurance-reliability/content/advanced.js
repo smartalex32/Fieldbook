@@ -68,6 +68,7 @@ The centre lies closer to one half than the measured rate. This pull is strong f
     lab: 'experiments',
     labOptions: { initialMode: 'pairs', pairedComparison: true },
     equationNotation: {
+      Δ: 'Candidate success rate minus baseline success rate on the same tasks, expressed as a fraction.',
       '\\hat p': 'Observed candidate pass proportion, dimensionless.',
       'n': 'Independent task count.',
       'z': 'Standard normal cutoff for the nominal confidence level, dimensionless.',

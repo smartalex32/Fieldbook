@@ -39,6 +39,11 @@ export const errors = [
   }),
   lesson({
     id: 'uncertainty-budget',
+    equationNotation: {
+      i: 'Index of one independent source of measurement uncertainty.',
+      σ_i: 'Standard deviation due to one source of error, in metres for a range measurement.',
+      σ: 'Combined standard deviation of the independent errors, in metres for a range measurement.',
+    },
     title: 'Budget spread separately from signed error',
     summary: 'A survey team needs to understand both where its readings land and how widely they vary.',
     outcome: 'Combine independent uncertainty components and recognize a shared bias that the calculation leaves out.',

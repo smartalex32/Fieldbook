@@ -93,6 +93,7 @@ export default {
     't': 'Plate thickness, in metres.',
   },
   'torsion-of-circular-shafts': {
+    '\\tau': 'Shear stress in pascals, averaged over the area for direct shear or evaluated at the chosen radius for a twisting shaft.',
     'V': 'Shear force acting across the section, in newtons.',
     'A': 'Area over which the shear force acts, in square metres.',
     'd': 'Diameter of a solid shaft or inside diameter of a hollow shaft, in metres or millimetres.',
