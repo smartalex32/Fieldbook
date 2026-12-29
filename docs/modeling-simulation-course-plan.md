@@ -59,11 +59,11 @@ Turn a decision into rules that can be executed and checked.
 
 | Unit | Lesson ID and title | Prerequisite lessons and ideas | Outcome | Visual |
 | --- | --- | --- | --- | --- |
-| Purpose and representation | `intended-use` — Start with the decision | Entry preparation | State a use, metric, conditions and decision rule | Decision boundary figure |
-| Purpose and representation | `conceptual-models` — From a system to a model | `intended-use` (decision boundary and metric) | Specify state, initial conditions, inputs, parameters and output rules | Model flow figure |
-| Time and numerical behaviour | `discrete-events` — Jump to the next event | `conceptual-models` (state, inputs and rules) | Trace a finite first-come-first-served queue and explain a tie policy | Queue timeline lab |
-| Time and numerical behaviour | `continuous-time` — Keep track of a changing quantity | `conceptual-models` (state and boundary), `discrete-events` (event clock) | Construct a storage balance and predict simple drawdown | Storage balance figure |
-| Time and numerical behaviour | `step-size` — Check the effect of the time step | `continuous-time` (rate and exact decay) | Compare Euler outputs at the same final time against known behaviour | Drawdown lab |
+| Purpose and representation | `intended-use` — Start with the decision | Entry preparation | State a use, metric, conditions and decision rule | Decision boundary figure and two concept drawings |
+| Purpose and representation | `conceptual-models` — From a system to a model | `intended-use` (decision boundary and metric) | Specify state, initial conditions, inputs, parameters and output rules | State and input figure, two concept drawings and a lab on two equal-looking lines |
+| Time and numerical behaviour | `discrete-events` — Jump to the next event | `conceptual-models` (state, inputs and rules) | Trace a finite first-come-first-served queue and explain a tie policy | Queue trace lab and three concept drawings |
+| Time and numerical behaviour | `continuous-time` — Keep track of a changing quantity | `conceptual-models` (state and boundary), `discrete-events` (event clock) | Construct a storage balance and predict simple drawdown | Exact drawdown figure, two concept drawings and a tank balance lab |
+| Time and numerical behaviour | `step-size` — Check the effect of the time step | `continuous-time` (rate and exact decay) | Compare Euler outputs at the same final time against known behaviour | Drawdown lab and three concept drawings |
 
 ### Experiments and evidence
 
@@ -71,19 +71,25 @@ Estimate what the model implies and communicate the limits of using it.
 
 | Unit | Lesson ID and title | Prerequisite lessons and ideas | Outcome | Visual |
 | --- | --- | --- | --- | --- |
-| Simulation experiments | `stochastic-inputs` — Design a simulation experiment | `intended-use` (decision and output), `discrete-events` (queue trace) | Specify the experimental unit, input generator, scenarios and stop rule | None |
-| Simulation experiments | `replication-and-uncertainty` — Repeat runs and compare options | `stochastic-inputs` (run inputs, seed and horizon) | Use run-level replication and report paired estimates and sampling uncertainty | Queue experiment lab |
-| Simulation experiments | `sensitivity-and-robustness` — Test assumptions that could change the decision | `step-size` (numerical sensitivity), `replication-and-uncertainty` (pairs and sampling noise) | Test a decision against alternate input assumptions, including a joint change | Queue experiment lab |
-| Credibility and decisions | `verification-and-validation` — Check the implementation and the model | `discrete-events` (trace), `step-size` (benchmark), `sensitivity-and-robustness` (operating range) | Match evidence to a verification or validation claim and state what remains unresolved | None |
-| Credibility and decisions | `reporting-a-decision` — Report what the evidence supports | `sensitivity-and-robustness` (decision reversals), `verification-and-validation` (evidence limits) | Produce a bounded recommendation with reproducibility information and next evidence | None |
+| Simulation experiments | `stochastic-inputs` — Design a simulation experiment | `intended-use` (decision and output), `discrete-events` (queue trace) | Specify the experimental unit, input generator, scenarios and stop rule | Wave-drawing lab and three concept drawings |
+| Simulation experiments | `replication-and-uncertainty` — Repeat runs and compare options | `stochastic-inputs` (run inputs, seed and horizon) | Use run-level replication and report paired estimates and sampling uncertainty | Queue experiment lab and three concept drawings |
+| Simulation experiments | `sensitivity-and-robustness` — Test assumptions that could change the decision | `step-size` (numerical sensitivity), `replication-and-uncertainty` (pairs and sampling noise) | Test a decision against alternate input assumptions, including a joint change | Queue experiment lab and three concept drawings |
+| Credibility and decisions | `verification-and-validation` — Check the implementation and the model | `discrete-events` (trace), `step-size` (benchmark), `sensitivity-and-robustness` (operating range) | Match evidence to a verification or validation claim and state what remains unresolved | Outlet tuning lab and three concept drawings |
+| Credibility and decisions | `reporting-a-decision` — Report what the evidence supports | `sensitivity-and-robustness` (decision reversals), `verification-and-validation` (evidence limits) | Produce a bounded recommendation with reproducibility information and next evidence | Three concept drawings |
 
 Unit assessments use a new parameter, changed condition or trace to connect preceding lessons. The capstone asks for a reproducible synthetic depot staffing study with baseline and stress evidence, a separate integration check on a buffer tank, and a recommendation bounded by evidence. Closed decisions have explanatory keys. The evidence memo uses a self-review rubric.
 
-## Labs
+## Drawings and labs
 
-- **Trace the intake queue** in `discrete-events`. Change bay count and see each waiting and service interval for a fixed four-vehicle schedule, including a simultaneous arrival and completion. An initially empty queue assigns the earliest available bay with indexed tie priority. Service is uninterrupted and every arrived vehicle is followed through completion.
-- **Compare step sizes in tank drawdown** in `step-size`. Change the number of equal steps over 200 s. Compare explicit Euler to exponential decay of 100 m³ with rate coefficient 0.01 s⁻¹. No inflow and a constant proportional outflow are assumed. Show negative numerical values where they occur. This is an analytical benchmark with synthetic parameters.
-- **Replicate the intake experiment** in `replication-and-uncertainty` and `sensitivity-and-robustness`. Change base seed, replication count, long-service probability and arrival spacing. Compare one and two bays on the same generated input per shift. Eight vehicles, an empty start, deterministic spacing and two independent service classes under the assumed probability model define each shift. The toy seeded generator consumes contiguous non-reused blocks of eight draws. Treat these as approximately independent for the sampling indicator. Operational deployment requires empirical inputs and a suitable production generator.
+Every lesson opens with an everyday picture. The course has 30 drawings, placed beside the concept each one explains, and seven labs. Titles and captions are in `content/diagrams.js`, drawings in `figures/` and the calculations in `labs/models.js`. Drawings that show a result compute it with the same functions as the labs. The colour map is in `figures/parts.jsx`.
+
+- **Two lines that look the same** in `conceptual-models`. Three trucks wait at each of two depots. The lab opens at 20 s, with bay A free from 5 s and bay B from 50 s.
+- **Trace the intake queue** in `discrete-events`. Opens at the 80 s event with one bay, where vehicle 1 leaves, vehicle 3 arrives and vehicle 2 starts. Step through the events and compare one and two bays for a fixed four-vehicle schedule. An initially empty queue assigns the earliest available bay with indexed tie priority. Service is uninterrupted and every arrived vehicle is followed through completion.
+- **Fill and drain the tank** in `continuous-time`. Opens at 50 s with no inflow and 100 m³. The curve is the exact solution with a steady inflow. The slope at the chosen moment is inflow minus outflow.
+- **Compare step sizes in tank drawdown** in `step-size`. Opens with 4 steps over 200 s, drawn to the end. Compare explicit Euler to exponential decay of 100 m³ with rate coefficient 0.01 s⁻¹. The volume axis stays at −100 to 100 m³ so that impossible volumes are visible. The second view shows the endpoint error for every step length.
+- **Turn draws into a wave of trucks** in `stochastic-inputs`. Opens on wave 8 of seed 2026, where the longest one-bay wait is 80 s. The draws stay fixed while the staffing changes.
+- **Replicate the intake experiment** in `replication-and-uncertainty` and `sensitivity-and-robustness`. Change base seed, replication count, long-service probability and arrival spacing. The first lesson opens at 32 pairs and shows the running reduction with one standard error each way. The second opens at 256 pairs and shows the risk against spacing with the 40% rule. Eight vehicles, an empty start, deterministic spacing and two independent service classes define each wave. The toy seeded generator consumes contiguous non-reused blocks of eight draws. Treat these as approximately independent for the sampling indicator. Operational deployment requires empirical inputs and a suitable production generator.
+- **Tune the model, then test it** in `verification-and-validation`. Opens at k = 0.010 s⁻¹. The fresh run stays closed until the learner opens it. Synthetic readings follow an outflow proportional to the square root of the volume with a small fixed scatter. Only k = 0.014 s⁻¹ passes the 8 m³ limit on the tuning run, and it fails the fresh run.
 
 ## Symbols and units
 
@@ -114,3 +120,5 @@ Military simulation applications. The scope is civil infrastructure.
 - Integrated Chromium checks passed at 320 and 1280 px in both themes. Human subject-matter expert approval is pending.
 
 2026-12-03, independent Claude instructional review. Revised the project to require transfer to different inputs, a case where both options miss the rule, and a tighter numerical tolerance. An independent event-calendar implementation reproduced the four scenario counts and paired standard errors. Clarified time-order decisions and reduced ambiguous glossary highlighting.
+
+2026-12-24, visual rebuild by Claude. Read all ten lessons in order, added an opening to the four lessons without one, split long paragraphs and explained “first-order”, “numerically stable” and “synthetic” where they first appear. The author checked every drawing and lab by eye at phone and desktop widths. Independent review is pending.

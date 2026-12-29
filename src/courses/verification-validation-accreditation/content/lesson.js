@@ -16,7 +16,6 @@ export const factorial = {
 export function lesson({ concepts, example, practice, check, ...fields }) {
   return {
     markdown: true,
-    illustration: Boolean(fields.figureAfter),
     ...fields,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: example[0], text: example[1] }],
