@@ -80,7 +80,7 @@ export function EchoPlot({ echo }) {
             <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
               stroke={status === 'localised' ? primary : warning} strokeWidth="2.5" />
             <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
-            <Tag x={x(delay)} y={y(0.53)} anchor={status === 'outside' ? 'end' : 'middle'}>{status === 'outside' ? 'Late return' : 'Echo'}</Tag>
+            <Tag x={status === 'outside' ? x(back)-7 : x(delay)-7} y={y(status === 'outside' ? 0.77 : 0.54)} anchor="end">{status === 'outside' ? 'Late return' : 'Echo'}</Tag>
           </g>}
         </>}
       </Plot>

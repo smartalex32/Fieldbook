@@ -159,6 +159,12 @@ export function fatigueSummary(amplitudeMpa = 120, records) {
   };
 }
 
+// The centres lie on the original ray. Resolve their separation perpendicular to the new ray.
+export function projection(angle) {
+  const radians = angle * Math.PI / 180;
+  return { spacing: 10 * Math.sin(radians), along: 10 * Math.cos(radians) };
+}
+
 export const echoDelays = { available: 10, missing: null, wall: 50 / 3, late: 20 };
 
 export function echoDepth(delayUs, { speed, thickness } = compositeEcho) {

@@ -88,6 +88,24 @@ const placements = {
     ['Hold a condition and measure the other quantity', 'hold-pair'],
     ['Read the shape and rate', 'rate-segment'],
   ],
+  'look-before-cutting': [
+    ['Plan coverage and a reference', 'coverage-gap'],
+    ['Think about a returned signal', 'round-trip'],
+  ],
+  'ultrasonic-inspection': [
+    ['Send sound and compare echoes', 'echo-wall'],
+    ['Halve the round trip', 'face-datum'],
+    ['Keep a map and a detection boundary', 'echo-map'],
+  ],
+  'radiographic-inspection': [
+    ['Follow what reaches the detector', 'path-loss'],
+    ['Separate projection from depth', 'radiographic-inspection'],
+  ],
+  'compare-delamination-evidence': [
+    ['Distinguish likely geometries', 'ply-gaps'],
+    ['Compare before and after', 'compare-delamination-evidence'],
+    ['Combine methods at different scales', 'section-link'],
+  ],
 };
 export function illustrate(lesson) {
   if (!placements[lesson.id]) return lesson;

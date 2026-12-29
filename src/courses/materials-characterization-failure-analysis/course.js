@@ -68,6 +68,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'projection': { title: 'Separate two projected centres', Component: lazy(() => import('./labs/Projection.jsx')) },
     'edge-crack': { title: 'Change the crack length and the pull', Component: lazy(() => import('./labs/EdgeCrack.jsx')) },
     'uncertainty': { title: 'Compare the two sources of uncertainty', Component: lazy(() => import('./labs/Uncertainty.jsx')) },
     microstructure: { title: 'Sample prepared microstructure fields', Component: lazy(() => import('./labs/Microstructure.jsx')) },
