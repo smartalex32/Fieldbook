@@ -63,7 +63,7 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await lab.getByRole('slider', { name: 'Imaging per orbit' }).fill('10');
-    await expect(lab.locator('dl div').filter({ hasText: 'Binding check' })).toContainText('Daily data downlinked');
+    await expect(lab.locator('dl div').filter({ hasText: 'Binding check' })).toContainText('Daily downlink capacity');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
