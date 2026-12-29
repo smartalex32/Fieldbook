@@ -209,18 +209,21 @@ export function River({ x = 20, y = 20, w = 360, h = 66 }) {
 }
 
 export function EventLanes({ lanes }) {
+  const rowY = step => 56 + step * 37;
+  const lastStep = Math.max(...lanes.map(lane => lane.length - 2));
+  const end = rowY(lastStep) + 30;
   return lanes.map(([title, ...events], i) => (
     <g key={title} transform={`translate(${i * 197} 0)`}>
       <Label x={100} y={25}>
         {title}
       </Label>
-      <Line d="M18 53V218l-6 -9m6 9l6 -9" color={i ? c.secondary : c.primary} />
+      <Line d={`M18 53V${end}l-6 -9m6 9l6 -9`} color={i ? c.secondary : c.primary} />
       {events.map(
         (s, k) =>
           s && (
             <g key={s}>
-              <Dot x={18} y={56 + k * 37} color={i ? c.secondary : c.primary} r={5} />
-              <Label x={31} y={61 + k * 37} anchor="start">
+              <Dot x={18} y={rowY(k)} color={i ? c.secondary : c.primary} r={5} />
+              <Label x={31} y={rowY(k) + 5} anchor="start">
                 {s}
               </Label>
             </g>

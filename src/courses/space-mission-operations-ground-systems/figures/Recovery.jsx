@@ -24,7 +24,7 @@ function Alarm() {
     <EventLanes
       lanes={[
         ['On board', 'Battery alarm', 'Safe mode', 'Science off', 'Charging favoured'],
-        ['Ground', 'No contact', null, 'Next pass', 'Compare reports', 'Cause still open'],
+        ['Ground', 'No contact', null, null, null, 'Next pass', 'Compare reports', 'Cause still open'],
       ]}
     />
   );
@@ -195,7 +195,7 @@ export default {
     ),
   ],
   'explanation-split': [205, Split],
-  'safe-trigger': [235, Alarm],
+  'safe-trigger': [325, Alarm],
   'charge-rise': [230, SunCharge],
   'pass-evidence': [200, Pass],
   'prediction-grid': [predictionHeight, PredictionGrid],

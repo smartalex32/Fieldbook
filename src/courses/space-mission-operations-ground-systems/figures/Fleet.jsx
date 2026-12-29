@@ -164,7 +164,7 @@ function CloseOut() {
     <EventLanes
       lanes={[
         ['Craft · decay orbit', 'Last image', 'Disposal move', 'Check orbit', 'Make energy safe'],
-        ['Ground', 'Archive receipt', null, 'End bookings', 'Revoke access'],
+        ['Ground', null, 'Archive receipt', null, null, 'End bookings', 'Revoke access'],
       ]}
     />
   );
@@ -178,5 +178,5 @@ export default {
   'science-cut': [336, () => <Strip minutes={4} />],
   'reserve-end': [180, Reserve],
   'disposal-orbits': [226, Disposal],
-  'archive-end': [235, CloseOut],
+  'archive-end': [288, CloseOut],
 };
