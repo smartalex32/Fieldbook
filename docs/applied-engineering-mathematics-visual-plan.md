@@ -2,10 +2,10 @@
 
 15 lessons. Drawings 8 → 34. Lessons with a lab 4 → 7.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `linear.js:121` implies residuals from this fit can flag a constant offset. Add 30 mm to all three readings. The intercept goes from −5 to 25 mm, yet residuals stay (5,−10,5) mm because the fitted line rises too. Compare the intercept with calibration zero to check a common offset. Inspect residuals for curvature or an isolated miss.
-- `linear.js:30–32` qualify the heading about a rotation axis. A parallel force (2,0,0) kN at (2,0,0) m gives 2×0=0 moment and no axis from the product. Even a non-zero moment gives the direction of turning effort, which need not be the actual rotation axis of a constrained body.
+- **Corrected**. The fitted intercept carries a common shift. Original finding at `linear.js:121` implies residuals from this fit can flag a constant offset. Add 30 mm to all three readings. The intercept goes from −5 to 25 mm, yet residuals stay (5,−10,5) mm because the fitted line rises too. Compare the intercept with calibration zero to check a common offset. Inspect residuals for curvature or an isolated miss.
+- **Corrected**. The heading, explanation and glossary now distinguish a moment from the motion it may cause. Original finding at `linear.js:30–32` qualify the heading about a rotation axis. A parallel force (2,0,0) kN at (2,0,0) m gives 2×0=0 moment and no axis from the product. Even a non-zero moment gives the direction of turning effort, which need not be the actual rotation axis of a constrained body.
 
 **Scored items**. No incorrect key identified. In particular a −12 mm final offset gives (−2,4,−2) mm.
 
@@ -89,7 +89,7 @@ How much of a sideways pull travels along a brace?
 `linear.js:24` Make the direction arrow one unit long by dividing both steps by five. A negative answer points back.
 
 - Keep `vectors-and-projections` after “A dot product extracts a signed component”. Draw 3–4–5 brace and perpendicular from (6,−8) kN. (18−32)/5=−2.8 kN. The foot falls behind the origin.
-- Add `bracket-turn` after “A cross product gives the rotation axis”. Apply the same pull 2 m along x. Mark +y into page, moment 2×8=16 kN m versus zero at pivot. Position matters.
+- Add `bracket-turn` after “A moment measures the turning effect of a force”. Apply the same pull 2 m along x. Mark +y into page, moment 2×8=16 kN m versus zero at pivot. Position matters.
 
 ### 7. Matrices and coupled equations · `matrix-models`
 
