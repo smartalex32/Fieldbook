@@ -63,4 +63,40 @@ export const diagrams = {
     'What waits at the station?',
     'At one megabit each second, five minutes of local recording leave 300 megabits waiting to go to the centre.',
   ],
+  'local-rise': [
+    'Rising through the working horizon',
+    'The angle starts at the station’s own horizontal line. The enlarged scale separates two positions only 0.4° apart. The working limit lies between them.',
+  ],
+  'access-cap': [
+    'The part of Earth in reach',
+    'A 600 km orbit and a 5° mask give 19.42° on each side of the point below the spacecraft. The highlighted arc spans 38.84° at Earth’s centre.',
+  ],
+  'track-seam': [
+    'Two northbound crossings',
+    'Follow the solid track through zero longitude. The next lap crosses 24.17° farther west. The curve continues across the map edges.',
+  ],
+  'lap-time': [
+    'Radius starts at the centre',
+    'Add the 600 km altitude to the model Earth radius. The resulting orbital radius is 6,978.137 km. One lap takes 96.69 minutes.',
+  ],
+  'mask-radius': [
+    'How much surface remains in view?',
+    'At 600 km, masks of 0°, 5° and 10° leave angular radii of 23.93°, 19.42° and 15.82°. Raising the minimum elevation reduces coverage.',
+  ],
+  'pass-cross': [
+    'Between two readings',
+    'The 5° line crosses the straight segment halfway between samples. With this approximation the signal reaches the mask five seconds after the first sample.',
+  ],
+  'day-gaps': [
+    'Which contacts disappear?',
+    'The first two short Highmoor windows vanish. Other windows shrink too. Across this day the station loses about 30 minutes of possible contact.',
+  ],
+  'slant-link': [
+    'Two radio paths at one altitude',
+    'At a 5° elevation the path stretches to 2,329 km. Straight overhead it is 600 km. The longer path adds about 11.78 dB of loss at the same frequency.',
+  ],
+  'rate-area': [
+    'Only the middle carries data',
+    'At 50 Mbit/s the shaded 490 seconds carry 24.5 Gbit. The empty ends of this 619.63-second pass still count as time above the mask.',
+  ],
 };
