@@ -75,10 +75,9 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
             const py = y(altitudeKm);
             const px2 = x(Math.max(-15.8, Math.min(-8.2, logRho2)));
             const py2 = y(h2);
-            const bracketRight = px < (left + right) * 0.45;
-            const scaleText = right - left < 230
-              ? `H = ${number(scaleHeightKm)} km`
-              : `H = ${number(scaleHeightKm)} km (ρ${goUp ? '/e' : '×e'})`;
+            const labelRight = px < right - 68;
+            const labelX = px + (labelRight ? 18 : -18);
+            const labelY = (py + py2) / 2;
             return (
               <>
                 <Band lower={lower} upper={upper} x={x} y={y} fill={chart.nominal} opacity={0.18} />
@@ -95,13 +94,9 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
                 />
                 <circle cx={px2} cy={py2} r="3" fill={chart.decision} />
                 <circle cx={px} cy={py} r="4.8" fill={chart.decision} stroke="var(--lab-plot)" strokeWidth={1.5} />
-                <text
-                  x={bracketRight ? Math.min(right - 4, px + 8) : Math.max(left + 4, px - 8)}
-                  y={(py + py2) / 2 + 4}
-                  textAnchor={bracketRight ? 'start' : 'end'}
-                  fill={chart.decision}
-                >
-                  {scaleText}
+                <path d={`M${px} ${labelY}H${labelX + (labelRight ? -4 : 4)}`} stroke={chart.decision} />
+                <text x={labelX} y={labelY + 4} textAnchor={labelRight ? 'start' : 'end'} fill={chart.decision}>
+                  H = {Math.round(scaleHeightKm)} km
                 </text>
               </>
             );

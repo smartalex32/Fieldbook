@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, c, Dot, EarthGlyph, Kittiwake, Line, Mark, Slab, Span, Sun } from './parts.jsx';
+import { Arrow, c, Dot, EarthGlyph, Kittiwake, Line, Mark, Slab, Sun } from './parts.jsx';
 import { Graph } from './plots.jsx';
 import { ionosphericDelay, orbitalLifetime, scaledDensity, thermosphereDensity } from '../labs/models.js';
 import { orbitPath } from './Plasma.jsx';
@@ -11,7 +11,9 @@ function Gas() {
       {[0, 1, 2, 3, 4, 5, 6].map(i =>
         Array.from({ length: 2 + i * 3 }, (_, j) => {
           const x = 24 + (350 * (j + 0.45)) / (2 + i * 3);
-          return <Dot key={i + '-' + j} x={x} y={22 + 24 * i + (x - 200) ** 2 / 1200} color={c.secondary} r={1.6} />;
+          return (
+            <Dot key={i + '-' + j} x={x} y={22 + 24 * i + (x - 200) ** 2 / 1200} color={c.secondary} r={1.6} />
+          );
         }),
       )}
       {[32, 122].map((y, i) => (
@@ -73,13 +75,18 @@ function Column() {
   return (
     <>
       {[0, 1].map(i => (
-        <g key={i} transform={'translate(0 ' + i * 74 + ')'}>
-          <Slab x={85} y={15} w={155} h={74} opacity={0.12} />
+        <g key={i} transform={'translate(0 ' + i * 98 + ')'}>
+          <Slab x={85} y={15} w={155} h={i ? 50 : 98} opacity={0.12} />
           {Array.from({ length: 15 }, (_, j) => (
-            <Dot key={j} r={2} x={103 + 29 * (j % 5)} y={30 + 20 * Math.floor(j / 5)} />
+            <Dot
+              key={j}
+              r={2}
+              x={103 + 29 * (j % 5)}
+              y={i ? 26 + 14 * Math.floor(j / 5) : 33 + 30 * Math.floor(j / 5)}
+            />
           ))}
-          <Arrow x1={70} y1={23} x2={70} y2={73} color={c.accent} head={12} />
-          <Mark x={255} y={59} anchor="start">
+          <Arrow x1={70} y1={19} x2={70} y2={61} color={c.accent} head={12} />
+          <Mark x={255} y={i ? 43 : 65} anchor="start">
             Equal weight
           </Mark>
         </g>
@@ -112,6 +119,21 @@ function Heat() {
       <Mark x={307} y={25}>
         Particles
       </Mark>
+      <ellipse
+        cx={316}
+        cy={57}
+        rx={34}
+        ry={8}
+        stroke={c.violet}
+        fill="none"
+        strokeWidth={2.5}
+        transform="rotate(22 316 57)"
+      />
+      <Arrow x1={300} y1={43} x2={316} y2={49} color={c.violet} head={7} />
+      <Line d="M351 66L374 57" color={c.violet} />
+      <Mark x={379} y={45} anchor="end" fill={c.violet}>
+        Currents
+      </Mark>
     </>
   );
 }
@@ -119,25 +141,25 @@ function Heat() {
 function Event() {
   return (
     <>
-      <Line d="M28 134H371" />
-      <Dot x={99} y={134} />
-      <Dot x={301} y={134} color={c.secondary} />
-      <Kittiwake x={99} y={80} tilt={-18} />
-      <Mark x={99} y={34}>
-        Low orbit
-      </Mark>
-      <Mark x={299} y={34}>
-        Density estimate
-      </Mark>
-      {Array.from({ length: 24 }, (_, i) => (
-        <Dot key={i} color={c.secondary} x={252 + (i % 8) * 14} y={64 + Math.floor(i / 8) * 15} r={2} />
+      {['Before storm', 'During storm'].map((name, i) => (
+        <g key={name} transform={'translate(' + i * 200 + ' 0)'}>
+          <Mark x={100} y={22}>
+            {name}
+          </Mark>
+          <Slab x={20} y={38} w={160} h={93} opacity={0.06} />
+          {Array.from({ length: i ? 24 : 16 }, (_, j) => (
+            <Dot
+              key={j}
+              x={36 + 18 * (j % 8)}
+              y={i ? 56 + 28 * Math.floor(j / 8) : 67 + 35 * Math.floor(j / 8)}
+              r={3}
+            />
+          ))}
+          <Mark x={100} y={160}>
+            {i ? '1.5 × density' : 'Initial density'}
+          </Mark>
+        </g>
       ))}
-      <Mark x={99} y={163}>
-        3 Feb 2022
-      </Mark>
-      <Mark x={301} y={163}>
-        4 Feb 2022
-      </Mark>
     </>
   );
 }
@@ -153,9 +175,12 @@ function Face() {
       <Mark x={109} y={93}>
         150 kg
       </Mark>
-      <Span x={56} end={162} y={192}>
-        0.90 m²
-      </Span>
+      <Mark x={109} y={181}>
+        Front view
+      </Mark>
+      <Mark x={109} y={204}>
+        Area 0.90 m²
+      </Mark>
       <g transform="translate(235 0)">
         {[48, 92, 136].map(y => (
           <Arrow key={y} x1={-26} y1={y} x2={72} y2={y} head={12} />
@@ -200,16 +225,19 @@ function Decay() {
 function Tube() {
   return (
     <>
-      <path d="M17 139Q128 110 244 221" fill="none" stroke={c.secondary} strokeWidth="13" strokeOpacity=".25" />
+      <path d="M52 78Q165 -27 296 131L230 213Q146 97 86 164Z" fill={c.secondary} fillOpacity=".16" />
       <g transform="translate(89 181) rotate(-29)">
         <Slab x={0} y={-14} w={257} h={28} />
         {Array.from({ length: 10 }, (_, i) => (
-          <Dot key={i} x={13 + 25 * i} y={i % 2 ? 6 : -6} r={2.5} />
+          <Dot key={i} x={14 + (i === 9 ? 225 : 19 * i)} y={i % 2 ? 6 : -6} r={2.5} />
         ))}
       </g>
       <EarthGlyph cx={63} cy={204} r={32} label="" />
       <Kittiwake x={344} y={36} scale={0.85} />
-      <Mark x={115} y={39}>
+      <Mark x={138} y={96}>
+        Ionosphere
+      </Mark>
+      <Mark x={115} y={24}>
         10 groups of 10¹⁶
       </Mark>
       <Mark x={272} y={180}>
@@ -293,7 +321,7 @@ export default {
     ),
   ],
   'event-strip': [182, Event],
-  'area-mass': [206, Face],
+  'area-mass': [223, Face],
   'initial-rate': [
     224,
     () => (

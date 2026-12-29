@@ -210,7 +210,7 @@ export const diagrams = {
   ],
   'column-weight': [
     'What the base of a column supports',
-    'The lower surface must support the weight of both layers. Here each layer adds the same load per square metre.',
+    'Both layers weigh the same. The lower one carries the load above it, squeezing its gas into less height.',
   ],
   'scale-fall': [
     'One scale height up',
@@ -218,7 +218,7 @@ export const diagrams = {
   ],
   'heat-routes': [
     'Two routes into the upper air',
-    'Sunlight heats the day side. Charged particles also deposit energy at high latitudes.',
+    'Sunlight heats the day side. Electric currents and charged particles also deposit energy at high latitudes.',
   ],
   'model-nodes': [
     'Three global means at one height',
@@ -226,7 +226,7 @@ export const diagrams = {
   ],
   'event-strip': [
     'A disturbance soon after launch',
-    'The density estimate for 4 February follows the low orbit insertion by one day. The conditions at that height cannot simply be copied to 450 km.',
+    'In equal volumes, 24 dots instead of 16 illustrate a 50% rise at the low end of the February 2022 simulation. Denser air increases drag at the same speed.',
   ],
   'area-mass': [
     'The area facing the flow',
@@ -246,7 +246,7 @@ export const diagrams = {
   ],
   'group-delay': [
     'Why a second frequency helps',
-    'At 10 TECU, doubling frequency from 1 to 2 GHz cuts the excess path from 4.03 m to about 1.01 m.',
+    'At 10 TECU, doubling frequency from 1 to 2 GHz cuts the excess path from 4.03 m to about 1.01 m. Comparing arrival times lets the receiver estimate the electron column and correct the delay.',
   ],
   'flicker-wave': [
     'A late pulse and a weak pulse',
