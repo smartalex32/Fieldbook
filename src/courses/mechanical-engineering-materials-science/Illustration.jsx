@@ -1,3 +1,4 @@
+import matter from './figures/matter.jsx';
 import beams from './figures/beams.jsx';
 import stress from './figures/stress.jsx';
 import loads from './figures/loads.jsx';
@@ -75,7 +76,7 @@ const figures = {
   },
   'bonding-and-crystal-structures': {
     title: 'Body-centred and face-centred cubic unit cells',
-    caption: 'BCC has an atom at each corner and one at the centre: 2 atoms per cell, packing factor 0.68. FCC adds an atom on each face: 4 atoms per cell, packing factor 0.74. Atoms are drawn smaller than they touch, so the positions are visible.',
+    caption: 'The corners count as 8 × ⅛ = 1 atom. The body-centred cube adds one whole atom, giving 2. The face-centred cube adds six halves, giving 4. Atoms are shrunk to show their positions.',
     viewBox: '0 0 400 260',
     body: () => {
       const cube = (x, y) => <g transform={`translate(${x} ${y})`}>
@@ -97,34 +98,9 @@ const figures = {
       </>;
     },
   },
-  'defects-slip-and-strengthening': {
-    title: 'An edge dislocation and slip',
-    caption: 'An extra half-plane of atoms ends inside the crystal. A shear stress moves the dislocation along the slip plane one atomic row at a time, so the crystal deforms at far lower stress than moving a whole plane. The Burgers vector b gives the size and direction of the slip step.',
-    viewBox: '0 0 400 260',
-    body: () => <>
-      {Array.from({ length: 7 }, (_, row) => Array.from({ length: 9 }, (_, col) => {
-        const halfPlane = col === 4 && row < 3;
-        const x = 72 + col * 32 + (col === 4 ? 0 : col < 4 ? (row < 3 ? -5 : 0) : row < 3 ? 5 : 0);
-        const y = 48 + row * 24;
-        if (col === 4 && row >= 3) return null;
-        return <circle key={`${row}-${col}`} cx={x} cy={y} r="7" fill={halfPlane ? primary : 'none'} stroke={halfPlane ? primary : structure} strokeWidth="2" />;
-      }))}
-      <Line d="M50 108H350" tone={warning} width={2.4} dash="9 4" />
-      <path d="M200 108v-10M192 108h16" stroke={rose} strokeWidth="3" fill="none" />
-      <Arrow x1={72} y1={222} x2={104} y2={222} color={accent} width={3.2} head={10} />
-      <T x={112} y={228} fill={accent}>Burgers vector b</T>
-      <Arrow x1={34} y1={48} x2={78} y2={48} color={secondary} width={3.2} head={10} />
-      <Arrow x1={366} y1={214} x2={322} y2={214} color={secondary} width={3.2} head={10} />
-      <T x={30} y={54} anchor="end" fill={secondary}>τ</T><T x={372} y={220} fill={secondary}>τ</T>
-      <T x={392} y={104} anchor="end" fill={warning} size={14}>slip plane</T>
-      <T x={214} y={30}>extra half-plane</T>
-
-      <Muted x={392} y={252} anchor="end" fill={rose}>⊥ marks the dislocation</Muted>
-    </>,
-  },
   'phase-diagrams-and-microstructure': {
     title: 'Lead–tin eutectic diagram with a tie line',
-    caption: 'The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions contain 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The inset isolates the limiting tie line as the temperature approaches 183 °C from above. A 40 wt% Sn alloy lies between the alpha and liquid endpoints, with mass fractions of about 0.50 each.',
+    caption: 'The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions contain 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The inset isolates the limiting tie line as the temperature approaches 183 °C from above. A 40 wt% Sn alloy lies between the alpha and liquid endpoints, with mass fractions of of 21.9 ÷ 43.6 = 50.2% alpha and 49.8% liquid.',
     viewBox: '0 0 400 380',
     body: () => {
       const px = composition => 52 + composition * 3.2;
@@ -190,7 +166,7 @@ const figures = {
 };
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
-  const drawing = beams[figure] ?? stress[figure] ?? loads[figure] ?? figures[figure];
+  const drawing = matter[figure] ?? beams[figure] ?? stress[figure] ?? loads[figure] ?? figures[figure];
   return <StaticFigure fitPhone title={drawing.title} caption={drawing.caption} viewBox={drawing.viewBox}>
     {drawing.body()}
   </StaticFigure>;

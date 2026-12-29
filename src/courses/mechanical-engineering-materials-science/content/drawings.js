@@ -111,6 +111,46 @@ const placements = {
     ['Three stages and relaxation', 'creep-traces'],
     ['Time–temperature trade-off', 'hot-life'],
   ],
+  'atoms-to-microstructure-introduction': [
+    ['Structure sets property', 'grain-count'],
+    ['Maps of what forms', 'cool-map'],
+  ],
+  'bonding-and-crystal-structures': [
+    ['Atoms pack in repeating cells', 'bonding-and-crystal-structures'],
+    ['Density from the lattice', 'iron-cell'],
+  ],
+  'defects-slip-and-strengthening': [
+    ['Dislocations let planes slide one row at a time', 'defects-slip-and-strengthening'],
+    ['Four ways to strengthen a metal', 'grain-barrier'],
+  ],
+  'phase-diagrams-and-microstructure': [
+    ['A tie line gives compositions and a lever gives amounts', 'phase-diagrams-and-microstructure'],
+    ['Two diagrams to know', 'solder-islands'],
+  ],
+  'steel-heat-treatment': [
+    ['Cooling rate chooses the structure', 'pearlite-fields'],
+    ['Thick parts do not quench evenly', 'quench-section'],
+  ],
+  'material-classes-introduction': [
+    ['Four families, four personalities', 'handle-cut'],
+    ['Compare per kilogram', 'mass-cubes'],
+  ],
+  'metals-and-alloys': [
+    ['Compare per unit mass', 'tie-areas'],
+    ['Treat the table as typical, not guaranteed', 'tie-masses'],
+  ],
+  'polymers-and-viscoelasticity': [
+    ['Long chains and three families', 'chain-links'],
+    ['Viscoelastic response', 'clip-force'],
+  ],
+  'ceramics-and-glasses': [
+    ['Flaws set the strength', 'ceramic-flaws'],
+    ['Loaded in compression or cooled quickly', 'crack-faces'],
+  ],
+  'composites': [
+    ['Strong fibres in a light matrix', 'fibre-cut'],
+    ['Rule of mixtures', 'fibre-axes'],
+  ],
 };
 
 export function illustrate(lesson) {

@@ -23,3 +23,10 @@ import { eulerLoad } from './models.js';
 export function column(length) {
  return { buckling:eulerLoad({modulus:200,inertia:2.866e-6,length})/1000,yieldLoad:250*1900/1000 };
 }
+
+import { leverRule, compositeModulus } from './models.js';
+
+// Percentages by mass for lead–tin and by volume for the carbon composite.
+export const solder = tin => leverRule(tin, 18.3, 61.9);
+export const ply = percent => compositeModulus(230, 3.5, percent / 100);
+export const clipForce = hours => Math.exp(-hours / 1000);

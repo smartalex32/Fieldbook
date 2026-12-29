@@ -60,7 +60,7 @@ export default {
     summary: 'Connect atom stacking, defects and phases to the properties seen in the tensile test.',
     preparation: 'You need school-level atomic structure and the idea of a mixture. The MIT [3.091SC syllabus](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/pages/syllabus/) lists a fuller treatment of bonding and crystals.',
     concepts: [
-      ['Structure sets property', 'Aluminium and steel are both metals. Aluminium is far lighter, and steel is far stiffer. The reasons lie in the atoms, how strongly they bond and how they stack. Heat treatment and alloying change the stacking and the defects inside, which is why the same steel can be soft or hard.'],
+      ['Structure sets property', 'Why can two steel blades wear differently? A grain is a patch of crystal whose atoms form a repeating pattern in one orientation. The size and arrangement of grains are part of the microstructure, the detail visible under a microscope. Grain boundaries can interrupt sliding of atomic layers. Aluminium and steel are both metals. Aluminium is far lighter, and steel is far stiffer. The reasons lie in the atoms, how strongly they bond and how they stack. Heat treatment and alloying change the stacking and the defects inside, which is why the same steel can be soft or hard.'],
       ['Maps of what forms', 'A phase is a physically uniform form of a material, such as a liquid alloy or a solid solution with a particular crystal structure. A phase diagram shows which phases coexist at equilibrium for a given composition and temperature. Metallurgists use it to plan casting, solders and heat treatment.'],
     ],
   },
@@ -69,7 +69,7 @@ export default {
     summary: 'Compare the four main material classes before choosing among them.',
     preparation: 'The unit uses bonding, defects and the stress–strain curve from earlier units. Fracture toughness from the failure unit is needed for ceramics.',
     concepts: [
-      ['Four families, four personalities', 'Metals are strong and tough and can be shaped. Polymers are light and easy to form. They are also soft and sensitive to temperature and time. Ceramics are hard and heat-resistant, and they crack without warning. Composites combine two materials to get a mix none has alone.'],
+      ['Four families, four personalities', 'Why choose a different material for a handle and its blade? We group materials by what holds them together. Many metals combine strength with toughness and can be shaped. Polymers are light and easy to form. Many are soft and sensitive to temperature and time. Many ceramics are hard and heat-resistant but can crack with little warning. Composites combine two materials to get a mix none has alone.'],
       ['Compare per kilogram', 'Parts that move or fly cost more when heavy. Dividing a property by density shows which material gives the most stiffness or strength per kilogram. The answer often surprises people. Steel, aluminium and titanium have almost the same stiffness per kilogram.'],
     ],
   },

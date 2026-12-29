@@ -133,3 +133,33 @@ export function ColumnLab(){
  result={buckling>yieldLoad?'The tube would yield before it reached the elastic buckling load.':'Sideways buckling gives the lower ideal limit.'}
  note="The round marker follows the Euler curve. The square stays at the yield load for 1900 mm² of steel at 250 MPa. Real columns may fail below both limits.">{comparison(length)}</Bench>
 }
+
+import { lever, relaxation, fibres } from '../figures/matter.jsx';
+import { solder, clipForce, ply } from './experiments.js';
+
+export function SolderLab(){
+ const [tin,set]=useState(40),alpha=solder(tin);
+ return <Bench title="Primary alpha" height={225}
+ controls={<Slider name="Tin by mass" value={tin} min={18.3} max={61.9} step={0.1} onChange={set} format={v=>v.toFixed(1)+'%'}/>}
+ rows={[['Solid alpha',(100*alpha).toFixed(1)+'%'],['Liquid',(100*(1-alpha)).toFixed(1)+'%']]}
+ result={tin===18.3?'The liquid fraction falls to zero at the alpha end.':tin===61.9?'At the liquid end no primary alpha remains.':tin===40.1?'The two arms are equal, so the phases have equal mass.':tin<40.1?'The arm towards the liquid end is longer. More than half the mass is solid alpha.':'The arm towards the alpha end is longer. More than half the mass is liquid.'}
+ note="The triangle marks the composition of the whole alloy. The part of the line to its right sets the fraction of solid alpha just above the eutectic temperature.">{lever(tin)}</Bench>
+}
+
+export function ClipLab(){
+ const [hours,set]=useState(500),part=clipForce(hours);
+ return <Bench title="Grip remaining" height={230}
+ controls={<Slider name="Time held open" value={hours} min={0} max={3000} step={50} onChange={set} format={v=>v+' h'}/>}
+ rows={[['Force left',(100*part).toFixed(1)+'%'],['Force lost',(100*(1-part)).toFixed(1)+'%']]}
+ result={hours?'The jaws stay the same distance apart while the force falls.':'At the instant of opening, the clip still supplies its full initial force.'}
+ note="For each 1000 hours at the same temperature, the force falls to about 37% of what it was at the beginning of those hours.">{relaxation(hours)}</Bench>
+}
+
+export function FibreLab(){
+ const [share,set]=useState(60),{along,across}=ply(share);
+ return <Bench title="Along the fibres" height={266}
+ controls={<Slider name="Fibre volume fraction" value={share} min={0} max={80} step={1} onChange={set} format={v=>v+'%'}/>}
+ rows={[['Along',along.toFixed(2)+' GPa'],['Across',across.toFixed(2)+' GPa']]}
+ result={share?'The fibres carry most of the pull along their length. Across them, the softer matrix stretches much more easily.':'Without fibres, both rules give the matrix modulus.'}
+ note="The blue strips run vertically. The arrows below compare the two moduli on one scale. This assumes perfect bonding and ignores defects.">{fibres(share)}</Bench>
+}

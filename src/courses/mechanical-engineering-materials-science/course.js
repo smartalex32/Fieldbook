@@ -119,6 +119,18 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'fibres': {
+      title: 'Change the share of fibres',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.FibreLab }))),
+    },
+    'relaxation': {
+      title: 'Hold a clip open',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ClipLab }))),
+    },
+    'solder': {
+      title: 'Balance the solder tie line',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.SolderLab }))),
+    },
     'buckling': {
       title: 'Compare buckling and yielding',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ColumnLab }))),

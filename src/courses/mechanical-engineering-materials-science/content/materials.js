@@ -8,8 +8,7 @@ export const structureLessons = [
     outcome: 'Count atoms in a cubic unit cell, find the packing factor and compute a density from lattice data.',
     minutes: 14,
     prerequisites: ['hookes-law-and-elastic-constants'],
-    figureAfter: 'Atoms pack in repeating cells',
-    intuition: 'Aluminium is light and soft. Steel is heavy and stiff. Both are metals made of atoms that are bonded and stacked in neat repeating patterns. The type of bond and the stacking explain much of what the stress–strain curve showed.',
+    intuition: 'How much matter fits in a tiny crystal cube? Aluminium is light and soft. Steel is heavy and stiff. Both are metals made of atoms that are bonded and stacked in neat repeating patterns. The type of bond and the stacking explain much of what the stress–strain curve showed.',
     concepts: [
       {
         title: 'Bonds set stiffness and melting point',
@@ -17,7 +16,7 @@ export const structureLessons = [
       },
       {
         title: 'Atoms pack in repeating cells',
-        text: String.raw`A crystal repeats a small box of atoms, the unit cell. Three cells cover most metals. Body-centred cubic (BCC) has an atom at each corner and one in the centre, so 2 atoms per cell. Face-centred cubic (FCC) has atoms at corners and face centres, 4 atoms per cell. Hexagonal close-packed (HCP) is a stack of close-packed layers. The atomic packing factor, the fraction of the cell filled by spheres, is 0.68 for BCC and 0.74 for both FCC and HCP. Iron is BCC at room temperature, and aluminium, copper and nickel are FCC.`,
+        text: String.raw`A crystal repeats a small box of atoms, the unit cell. Count only the share of each atom inside that box. Eight cells share a corner and two share a face. Three cells cover most metals. Body-centred cubic (BCC) has an atom at each corner and one in the centre, so 2 atoms per cell. Face-centred cubic (FCC) has atoms at corners and face centres, 4 atoms per cell. Hexagonal close-packed (HCP) is a stack of close-packed layers. The atomic packing factor, the fraction of the cell filled by spheres, is 0.68 for BCC and 0.74 for both FCC and HCP. Iron is BCC at room temperature, and aluminium, copper and nickel are FCC.`,
       },
       {
         title: 'Density from the lattice',
@@ -53,12 +52,11 @@ export const structureLessons = [
     outcome: 'Describe dislocation slip and apply the Hall–Petch relation to estimate a yield stress from grain size.',
     minutes: 14,
     prerequisites: ['bonding-and-crystal-structures', 'yield-hardening-and-necking'],
-    figureAfter: 'Dislocations let planes slide one row at a time',
-    intuition: 'Moving a rug is easier if you push a wrinkle along it than if you drag the whole rug at once. A crystal does the same. It slips by moving a line defect called a dislocation, which breaks and remakes one row of bonds at a time. Shearing a whole plane of bonds at once would take far more force.',
+    intuition: 'Why does rolling metal make further bending harder? Moving a rug is easier if you push a wrinkle along it than if you drag the whole rug at once. A crystal does the same. It slips by moving a line defect called a dislocation, which breaks and remakes one row of bonds at a time. Shearing a whole plane of bonds at once would take far more force.',
     concepts: [
       {
         title: 'Real crystals have defects',
-        text: 'A point defect is a missing atom (vacancy), an extra atom squeezed between sites (interstitial) or a foreign atom on a lattice site (substitutional). A dislocation is a line defect. In the edge-dislocation example it marks where an extra half-plane of atoms ends. A planar defect is a grain boundary between crystals of different orientation. Most engineering metals are polycrystalline, made of many tiny grains. Vacancies let atoms move into adjacent empty lattice sites, and small interstitial atoms can hop between gaps. These are two mechanisms of diffusion, the net redistribution of atoms that helps set how fast a microstructure changes.',
+        text: 'A dislocation is a line where the usual stacking goes wrong. A point defect is a missing atom (vacancy), an extra atom squeezed between sites (interstitial) or a foreign atom on a lattice site (substitutional). A dislocation is a line defect. In the edge-dislocation example it marks where an extra half-plane of atoms ends. A planar defect is a grain boundary between crystals of different orientation. Most engineering metals are polycrystalline, made of many tiny grains. Vacancies let atoms move into adjacent empty lattice sites, and small interstitial atoms can hop between gaps. These are two mechanisms of diffusion, the net redistribution of atoms that helps set how fast a microstructure changes.',
       },
       {
         title: 'Dislocations let planes slide one row at a time',
@@ -98,12 +96,14 @@ export const structureLessons = [
     outcome: 'Use a tie line and the lever rule on a eutectic and an iron–carbon diagram.',
     minutes: 16,
     prerequisites: ['defects-slip-and-strengthening'],
-    figureAfter: 'A tie line gives compositions and a lever gives amounts',
-    intuition: 'Cool a salty water solution and ice forms first, leaving saltier liquid. A phase diagram records this for an alloy. It tells you what exists at each temperature and composition once things have reached equilibrium.',
+    intuition: 'What freezes first in a drop of solder? In the lead-rich example, solid rich in lead forms first. This leaves more tin in the liquid. A phase diagram helps explain why. It tells you what exists at each temperature and composition once things have reached equilibrium.',
+    lab: 'solder',
+    labPrompt: 'Move from 40 to 50% tin by mass. Which part of the lower bar grows? Compare it with the opposite arm of the lever.',
+    labModelNote: 'Use the limiting equilibrium compositions just above 183 °C. The bar gives mass fractions, not volume fractions.',
     concepts: [
       {
         title: 'Phases and composition',
-        text: 'A phase is a region of uniform structure and composition, such as liquid, a particular solid solution or a compound. A binary phase diagram plots temperature against the composition of a two-element alloy, here as weight percent (wt%). At equilibrium, a point on the diagram tells the phases present. A eutectic is the composition where one liquid freezes at a single temperature into two solids. A eutectoid is the same change within a solid.',
+        text: 'A phase is a region of uniform structure and composition, such as liquid, a particular solid solution or a compound. A binary phase diagram plots temperature against the composition of a two-element alloy, here as weight percent (wt%). At equilibrium, a point on the diagram tells the phases present. A eutectic is the composition where one liquid freezes at a single temperature into two solids. At a eutectoid, one solid turns into two other solids.',
       },
       {
         title: 'A tie line gives compositions and a lever gives amounts',
@@ -121,7 +121,7 @@ export const structureLessons = [
       },
       {
         title: 'A 0.40 wt% C steel',
-        text: String.raw`Just above 727 °C the structure is ferrite and austenite, with ends at 0.022 and 0.76 wt% C. Ferrite is \((0.76-0.40)/(0.76-0.022)=0.488\) and austenite is 0.512. The austenite becomes pearlite on cooling, so the slow-cooled steel is 49% proeutectoid ferrite and 51% pearlite. Proeutectoid ferrite is the ferrite that formed before the eutectoid temperature was reached.`,
+        text: String.raw`Just above 727 °C the structure is ferrite and austenite, with ends at 0.022 and 0.76 wt% C. Ferrite is \((0.76-0.40)/(0.76-0.022)=0.488\) and austenite is 0.512. The austenite becomes pearlite on cooling, so the slow-cooled steel is 49% proeutectoid ferrite and 51% pearlite by mass. Pearlite contains alternating layers of ferrite and iron carbide. Proeutectoid ferrite is the ferrite that formed before the eutectoid temperature was reached.`,
       },
     ],
     questions: [
@@ -149,11 +149,11 @@ export const structureLessons = [
     outcome: 'Name the structures produced by slow and fast cooling and explain what tempering does.',
     minutes: 12,
     prerequisites: ['phase-diagrams-and-microstructure'],
-    intuition: 'Two coupons have the same steel composition. One cools slowly and stays easy to bend. The other cools quickly and becomes harder and more brittle. Reheating the second coupon changes that balance again.',
+    intuition: 'Why does a thick shaft harden unevenly? Two coupons have the same steel composition. One cools slowly and stays easy to bend. The other cools quickly and becomes harder and more brittle. Reheating the second coupon changes that balance again.',
     concepts: [
       {
         title: 'Cooling rate chooses the structure',
-        text: 'At sufficiently high temperature the steel in this example becomes fully austenitic. Austenite is the face-centred cubic (FCC) iron phase with carbon dissolved in it. The temperature for complete transformation depends on the carbon content. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. Cooling fast enough to suppress diffusion-driven transformations can produce martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
+        text: 'Pearlite is a mixture of ferrite and iron carbide in layers. At sufficiently high temperature the steel in this example becomes fully austenitic. Austenite is the face-centred cubic (FCC) iron phase with carbon dissolved in it. The temperature for complete transformation depends on the carbon content. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. Cooling fast enough to suppress diffusion-driven transformations can produce martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
       },
       {
         title: 'Martensite is hard and brittle until tempered',
@@ -192,6 +192,7 @@ export const classLessons = [
     outcome: 'Calculate specific stiffness and specific strength for common alloys and explain why they rank differently.',
     minutes: 11,
     prerequisites: ['defects-slip-and-strengthening'],
+    intuition: 'Is an aluminium tie lighter once it is stiff enough?',
     concepts: [
       {
         title: 'Why use alloys',
@@ -208,7 +209,7 @@ export const classLessons = [
     ],
     examples: [{
       title: 'Equal stiffness, different mass',
-      text: String.raw`A tie must have a stiffness \(k=AE/L\) of \(4\times10^7\) N/m at \(L=2\) m, so \(AE=8\times10^7\) N. Steel needs \(A=400\) mm² and has mass \(7850(400\times10^{-6})(2)=6.3\) kg. Aluminium needs \(A=1160\) mm², which has mass \(2700(1160\times10^{-6})(2)=6.3\) kg. Because \(E/\rho\) is nearly equal, the masses match. Only the shape, thicker aluminium, changes.`,
+      text: String.raw`A tie must have a stiffness \(k=AE/L\) of \(4\times10^7\) N/m at \(L=2\) m, so \(AE=8\times10^7\) N. Steel needs \(A=400\) mm² and has mass \(7850(400\times10^{-6})(2)=6.3\) kg. Aluminium needs \(A=1160\) mm², which has mass \(2700(1160\times10^{-6})(2)=6.3\) kg. Because \(E/\rho\) is nearly equal, the masses nearly match. The aluminium tie needs a much larger section.`,
     }],
     questions: [
       {
@@ -231,6 +232,10 @@ export const classLessons = [
     outcome: 'Distinguish thermoplastics, thermosets and elastomers and use a simple relaxation or creep model.',
     minutes: 12,
     prerequisites: ['creep-and-relaxation', 'bonding-and-crystal-structures'],
+    intuition: 'Why does a plastic clip lose grip?',
+    lab: 'relaxation',
+    labPrompt: 'Move from 500 to 1000 hours. How much of the original grip remains while the gap stays fixed?',
+    labModelNote: 'Assume one relaxation time of 1000 hours at constant temperature. The force arrows use the same scale throughout.',
     concepts: [
       {
         title: 'Long chains and three families',
@@ -238,7 +243,7 @@ export const classLessons = [
       },
       {
         title: 'The glass transition and temperature',
-        text: 'Below its glass transition temperature (Tg) a polymer is stiff and glassy. Above Tg the chains move easily and it becomes soft or rubbery. A part must work well away from Tg. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
+        text: 'Near the glass transition, sections of a polymer chain can move more easily. Below its glass transition temperature (Tg) a polymer is stiff and glassy. Above Tg the chains move easily and it becomes soft or rubbery. A part must work well away from Tg. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
       },
       {
         title: 'Viscoelastic response',
@@ -270,6 +275,7 @@ export const classLessons = [
     outcome: 'Estimate the tensile strength of a ceramic from its toughness and flaw size.',
     minutes: 11,
     prerequisites: ['stress-concentration-and-fracture'],
+    intuition: 'Why does a chipped cup break more easily?',
     concepts: [
       {
         title: 'Hard, stiff and brittle',
@@ -281,7 +287,7 @@ export const classLessons = [
       },
       {
         title: 'Loaded in compression or cooled quickly',
-        text: 'Cracks close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, meaning its atoms have no regular crystal order and it has no grains. Tempering puts the surface of glass in compression, which closes small surface cracks and raises its practical tensile strength.',
+        text: 'Opening a flaw concentrates the pull at its tip. Cracks tend to close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, meaning its atoms have no regular crystal order and it has no grains. Tempering puts the surface of glass in compression, which closes small surface cracks and raises its practical tensile strength.',
       },
     ],
     examples: [{
@@ -309,6 +315,10 @@ export const classLessons = [
     outcome: 'Use the rule of mixtures for aligned fibres, and explain why composites are directional.',
     minutes: 12,
     prerequisites: ['metals-and-alloys', 'polymers-and-viscoelasticity', 'ceramics-and-glasses'],
+    intuition: 'Why does a fishing rod bend differently across its fibres?',
+    lab: 'fibres',
+    labPrompt: 'Reduce the fibre share from 60% to 40%. Which modulus falls more in gigapascals?',
+    labModelNote: 'Use perfectly bonded continuous fibres at 230 GPa in a 3.5 GPa matrix. These two loading rules give ideal bounds.',
     concepts: [
       {
         title: 'Strong fibres in a light matrix',
@@ -316,7 +326,7 @@ export const classLessons = [
       },
       {
         title: 'Rule of mixtures',
-        text: String.raw`For continuous aligned fibres with volume fraction \(V_f\), fibre modulus \(E_f\) and matrix modulus \(E_m\), the modulus loaded along the fibres is \[E_\parallel=V_fE_f+(1-V_f)E_m\] and, loaded across them, \[E_\perp=\left[\frac{V_f}{E_f}+\frac{1-V_f}{E_m}\right]^{-1}.\] Density mixes the same way along its volume fractions. The first is an upper bound, because fibres and matrix strain together. The second is a lower bound, because they carry the same stress in series.`,
+        text: String.raw`Volume fraction is the share of space taken up by the fibres. For continuous aligned fibres with volume fraction \(V_f\), fibre modulus \(E_f\) and matrix modulus \(E_m\), the modulus loaded along the fibres is \[E_\parallel=V_fE_f+(1-V_f)E_m\] and, loaded across them, \[E_\perp=\left[\frac{V_f}{E_f}+\frac{1-V_f}{E_m}\right]^{-1}.\] Density mixes the same way along its volume fractions. The first is an upper bound, because fibres and matrix strain together. The second is a lower bound, because they carry the same stress in series.`,
       },
       {
         title: 'Directional behaviour and failure',
