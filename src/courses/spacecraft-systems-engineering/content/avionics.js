@@ -10,7 +10,7 @@ const opening = introduction({
   conceptFigures: { 'Protect the critical work': 'critical-path' },
   concepts: [
     ['Keep working without a ground contact', 'Larkspur Concept may fly over a lake hours before it can transmit the image. Its onboard computers and electronics, called **avionics**, run the observation, collect status readings, timestamp the result and store it for later. A computer on the ground may be unable to intervene until the next contact.'],
-    ['Protect the critical work', 'A **data bus** carries digital information between devices. The spacecraft uses these links for commands, measurements and health reports. Several devices can need attention at once. The flight computer must keep some work going even if another device stalls or the main program restarts.'],
+    ['Protect the critical work', 'A **data bus** carries digital information between devices. A command tells the spacecraft what to do. Urgent commands need to get through even while the recorder is busy. The spacecraft uses these links for commands, measurements and health reports. Several devices can need attention at once. The flight computer must keep some work going even if another device stalls or the main program restarts.'],
   ],
   sources: [s.soaAvionics('Introduction and onboard computing')],
 });

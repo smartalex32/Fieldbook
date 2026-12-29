@@ -22,6 +22,7 @@ const interfaces = lesson({
   prerequisites: [opening.id],
   figureAfter: 'Describe the boundary in one place',
   figureId: 'pin-match',
+  intuition: 'Two plugs fit together. Does that tell you which wire carries the supply?',
   conceptFigures: { 'Make each interface checkable': 'inrush-envelope' },
   concepts: [
     ['Describe the boundary in one place', 'An interface is the boundary where parts meet. Both teams need the same revision of the connector drawing. An approved **interface control document** records agreed boundaries and is maintained jointly. Identify the reference frames, connectors, limits, software format, heat paths, alignment targets and owners. The version and approval history matter because both sides change during design.'],
