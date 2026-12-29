@@ -2,10 +2,10 @@
 
 20 lessons. Drawings 5 → 41. Lessons with a lab 3 → 11.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `foundations.js:49–50` restrict the finite population claim to statistics such as the sample mean. A census removes selection variation, but the claim about reduced variation does not hold for every statistic. From {0,1,2}, two draws give absolute difference 1 or 2 without replacement. Take the indicator of difference 2. Without replacement variance is 2/9, with replacement (2/9)(7/9)=14/81, smaller. Say “For the sample mean, drawing distinct units gives extra precision compared with independent draws from that same list.”
-- `applications.js:148–155` and the opening mix temperature settings and enclosure settings. The four plotted temperatures 52,46,48,38 °C are outcomes. Name open/closed and low/high fan as the two inputs from the outset.
+- **Corrected**. The comparison now specifies the sample mean, equal sample sizes and the cases that allow a strict reduction. Original finding at `foundations.js:49–50` restrict the finite population claim to statistics such as the sample mean. A census removes selection variation, but the claim about reduced variation does not hold for every statistic. From {0,1,2}, two draws give absolute difference 1 or 2 without replacement. Take the indicator of difference 2. Without replacement variance is 2/9, with replacement (2/9)(7/9)=14/81, smaller. Say “For the sample mean, drawing distinct units gives extra precision compared with independent draws from that same list.”
+- **Corrected**. The opening now names the two inputs from the worked example. Original finding at `applications.js:145` introduced temperature settings while the example at `applications.js:160` used enclosure settings. The four plotted temperatures 52,46,48,38 °C are outcomes. Name open/closed and low/high fan as the two inputs from the outset.
 
 **Scored items**. No wrong key identified in the checks inspected.
 

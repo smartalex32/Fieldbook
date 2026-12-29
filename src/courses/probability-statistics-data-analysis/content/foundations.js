@@ -47,7 +47,7 @@ export const data = [
       },
       {
         title: 'Selection without replacement changes the next draw',
-        text: 'Once one station ID is drawn without replacement, it cannot appear again. If the draw is a small fraction of a large frame, treating draws as independent is often adequate. For a large fraction, use the actual finite-population design. The dependence shrinks sampling variation for a simple random sample and measuring the entire frame eliminates selection variation within that frame.',
+        text: 'Once one station ID is drawn without replacement, it cannot appear again. If the draw is a small fraction of a large frame, treating draws as independent is often adequate. For a large fraction, use the actual finite-population design. For a simple random sample of a given size, the sample mean varies less from draw to draw without replacement than with replacement, provided you draw at least two units and the values differ across the list. Measuring the whole list removes variation due to selection within that list.',
       },
     ],
     examples: [{ title: 'Combine unequal sampling fractions', text: 'Weekdays account for 80% of visits and weekends 20%. Take 50 observations from each stratum for coverage. If the measured delay rates are 10% and 30%, the weighted estimate is 0.80 × 0.10 + 0.20 × 0.30 = 0.14, or 14%. The raw pooled rate of 20% describes this deliberately balanced sample.' }],
