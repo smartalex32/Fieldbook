@@ -4,6 +4,7 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/electrical-engineering-fundamentals/course.js';
 import {
   divider, firstOrderStep, ohmicLoad, rcLowPass, seriesRlcFilter,
+  fork, transformer, limiter, sampledTone, switchDrive, halfPowerEdges,
   seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower,
 } from '../src/courses/electrical-engineering-fundamentals/labs/models.js';
 
@@ -129,4 +130,74 @@ test('series RLC resistor output agrees at resonance and both half-power points'
   close(atOmega(midpoint + halfWidth).magnitude, Math.SQRT1_2);
   close(atOmega(midpoint + halfWidth).phaseDegrees, -45);
   assert.ok(atOmega(1e6 * omega0).magnitude < 1e-6);
+});
+
+test('all 58 circuits and traces follow the named concepts', () => {
+  const [indexed] = indexCatalog([course]).courses;
+  const drawings = new Set();
+  for (const lesson of indexed.lessons) {
+    const entries = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.ok(entries.length >= 2);
+    for (const [title, id] of entries) {
+      assert.ok(lesson.concepts.some(c => c.title === title), title);
+      assert.ok(!drawings.has(id), id);
+      drawings.add(id);
+    }
+  }
+  assert.equal(drawings.size, 58);
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 16);
+});
+
+test('a stiff source holds the first branch current and the transformer conserves power', () => {
+  for (let n = 1; n <= 6; n++) {
+    const split = fork(n);
+    close(split.first, 6);
+    close(split.second * n, 6);
+    close(split.total, 6 + 6 / n);
+    const winding = transformer(n);
+    close(winding.turns, n * 2);
+    close(winding.secondary * n, 12);
+    close(12 * winding.inputCurrent, winding.power);
+    close(4 * winding.outputCurrent ** 2, winding.power);
+  }
+  close(transformer(3).power, 4);
+  close(transformer(6).power, 1);
+});
+
+test('the limiter respects the knee and the switch mean equals volt-seconds per period', () => {
+  for (let n = 0; n <= 33; n++) {
+    const s = limiter(n / 10);
+    close(s.output + s.milliamps, s.input);
+    assert.ok(s.milliamps >= 0 && s.output <= .7);
+    if (n <= 7) close(s.milliamps, 0);
+    else close(s.output, .7);
+  }
+  close(limiter(2).milliamps, 1.3);
+  for (let n = 20; n <= 90; n++) {
+    const s = switchDrive(n / 100);
+    close(s.duty + s.off, 1);
+    close((5 - s.average) * s.duty - s.average * s.off, 0);
+  }
+});
+
+test('the aliased cosine agrees at all sample instants, including the Nyquist boundary', () => {
+  for (let rate = 60; rate <= 160; rate += 5) {
+    const s = sampledTone(rate);
+    assert.ok(s.apparent <= rate / 2);
+    for (const [time, volts] of s.samples) {
+      close(volts, Math.cos(2 * Math.PI * s.apparent * time / 1000));
+    }
+  }
+  close(sampledTone(80).apparent, 30);
+  close(sampledTone(120).apparent, 50);
+});
+
+test('the plotted bandwidth markers enclose the resonance at every selectable resistance', () => {
+  for (let r = 5; r <= 40; r++) {
+    const { low, high, centre, width } = halfPowerEdges(r, .01, .0001);
+    close(high - low, width);
+    close(width, r / (.02 * Math.PI));
+    assert.ok(low > 0 && low < centre && centre < high && high < 5 * centre);
+    for (const hz of [low, high]) close(seriesRlcFilter(hz, r, .01, .0001).magnitude ** 2, .5);
+  }
 });
