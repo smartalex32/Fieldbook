@@ -229,20 +229,12 @@ function ClockPlot({ result, extrapolateHours }) {
       const horizonError = errorMs(horizon * 3600);
       return <>
         <rect x={x(hours[0])} y={top} width={Math.max(1, x(lastH) - x(hours[0]))} height={bottom - top} fill={wave} fillOpacity=".06" />
-        <T x={x(hours[0]) + 4} y={top + 12} tone={wave} weight={650}>fit interval</T>
         <polygon points={envelope} fill={wave} fillOpacity=".14" />
         {yTicks[0] < 0 && <line x1={left} x2={right} y1={fy(0)} y2={fy(0)} stroke={axis} />}
         <line x1={x(0)} x2={x(lastH)} y1={fy(errorMs(0))} y2={fy(errorMs(lastH * 3600))} stroke={wave} strokeWidth="2.4" />
         <line x1={x(lastH)} x2={horizonX} y1={fy(errorMs(lastH * 3600))} y2={fy(horizonError)} stroke={wave} strokeWidth="2" strokeOpacity=".7" />
         <line x1={horizonX} x2={horizonX} y1={top} y2={bottom} stroke={signal} strokeWidth="1.5" strokeDasharray="5 4" />
         <circle cx={horizonX} cy={fy(horizonError)} r="4.5" fill={signal} stroke={plotFill} strokeWidth="2" />
-        <T x={horizonX > right - 90 ? horizonX - 6 : horizonX + 6} y={top + 12} anchor={horizonX > right - 90 ? 'end' : 'start'} tone={signal} weight={650}>
-          horizon +{extrapolateHours} h
-        </T>
-        <T x={horizonX > right - 90 ? horizonX - 8 : horizonX + 8} y={fy(horizonError) + (horizonError * scale > (yTicks[0] + yTicks.at(-1)) / 2 ? 16 : -8)}
-          anchor={horizonX > right - 90 ? 'end' : 'start'} tone={ink} weight={650}>
-          {micro ? fixed(horizonError * 1000, 0) + ' µs' : fixed(horizonError, 2) + ' ms'}
-        </T>
         {result.rows.map(row => row.used
           ? <circle key={row.count} cx={x(row.count / 3600)} cy={fy(pointMs(row))} r="4" fill={secondary} stroke={plotFill} strokeWidth="1.5" />
           : <rect key={row.count} x={x(row.count / 3600) - 3.5} y={fy(pointMs(row)) - 3.5} width="7" height="7" fill={plotFill} stroke={muted} strokeWidth="1.5" />)}
@@ -268,9 +260,6 @@ function DelayPlot({ rows, correctDelay }) {
           {correctDelay && <path d={`M${cx - 6} ${y(item.path + item.station) - 4}l12 ${y(0) - y(item.path + item.station) + 4}`} stroke={muted} strokeWidth="1" />}
         </g>;
       })}
-      <T x={x(0.4)} y={top + 12} tone={correctDelay ? 'var(--lab-success, var(--green))' : danger} weight={700}>
-        {correctDelay ? 'Removed before fit' : 'Left in fit input'}
-      </T>
     </>}
   </Axes>;
 }
@@ -282,7 +271,7 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
   const result = clockCorrelation({ pairs, correctDelay, extrapolateHours });
   const errorUs = Math.abs(result.extrapolationErrorMs) * 1000;
   return <OpsLab>
-    <PlotStage formula="t_ref ≈ a + (1 + d) · count"
+    <PlotStage formula="Clock fit"
       status={`Horizon error ${fixed(result.extrapolationErrorMs, 3)} ms`} tone={errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'}
       captionLeft={`${pairs} pairs fitted · drift ${fixed(result.driftPpm, 3)} ppm`}
       captionRight={correctDelay ? 'Delay corrected before fit' : 'Raw arrival times fitted'}>
@@ -291,8 +280,8 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
         <DelayPlot rows={result.rows} correctDelay={correctDelay} />
       </div>
     </PlotStage>
-    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'], ['Excluded from fit (square)', muted, 'marker'],
-      ['Fitted line and extrapolation', wave], ['±2σ envelope', wave, 'band'], ['Horizon', signal, 'dashed'],
+    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'], ['Excluded from fit', muted, 'square'],
+      ['Fitted line and extrapolation', wave], ['Twice the estimated spread', wave, 'band'], ['Horizon', signal, 'dashed'],
       ['Propagation delay', secondary, 'band'], ['Station delay 1.5 ms', signal, 'band']]} />
     <Controls>
       <Slider name="Pairs in the fit" min={2} max={12} value={pairs} onChange={setPairs} />
@@ -302,11 +291,11 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
     <Metrics items={[
       ['Model slope departure', fixed(result.driftPpm, 3) + ' ppm', 'primary'],
       ['Model offset at count zero', fixed(result.offsetMs, 3) + ' ms'],
-      ['Fit residual (root mean square)', fixed(result.rmsResidualUs, 1) + ' µs', result.rmsResidualUs > 100 ? 'danger' : 'success'],
+      ['Fit residual (root mean square)', fixed(result.rmsResidualUs, 2) + ' µs', result.rmsResidualUs > 100 ? 'danger' : 'success'],
       ['Model extrapolation minus fixture truth', fixed(result.extrapolationErrorMs, 3) + ' ms', errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'],
     ]} />
     <Scope>Given synthetic timestamp pairs with ±50 µs noise · Model constant drift and delay · Decision which pairs and corrections to use.</Scope>
-    <p className="lab-caption">The upper chart compares each input and the fitted line with fixture truth. Its envelope uses the larger of the fit scatter and the fixture’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of fixture truth and must instead test the fit against fresh pairs.</p>
+    <p className="lab-caption">The upper chart compares the inputs and fitted line with the known simulation clock. The axes adjust to the time span and error. Read microseconds (µs) or milliseconds (ms) as labelled. Its envelope uses the larger of the fit scatter and the fixture’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of fixture truth and must instead test the fit against fresh pairs.</p>
     <Ledger label="Inspect synthetic clock pairs" columns={['Onboard count (s)', 'Range (km)', 'Observed arrival (s)', 'Input to fit (s)', 'Residual (µs)']}
       rows={result.rows.map(row => [row.count, fixed(row.rangeKm, 0), fixed(row.received, 6), fixed(row.estimate, 6),
         row.used ? fixed(row.residualS * 1e6, 1) : 'Excluded'])} />

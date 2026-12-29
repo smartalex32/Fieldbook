@@ -20,3 +20,9 @@ export function activityLoad(offset) {
 export function temperature(count, valid = true) {
   return valid ? (count - 2000) / 50 : null;
 }
+
+// The agency stores revision B even if the first acknowledgement goes missing.
+export function deliveryHistory(received, next) {
+  const sends = received && next === 'B' ? ['B'] : ['B', next];
+  return { sends, stored: new Set(sends).size };
+}

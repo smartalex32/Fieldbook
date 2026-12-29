@@ -8,7 +8,9 @@ import Visibility from './figures/Visibility.jsx';
 import Planning from './figures/Planning.jsx';
 import Tracking from './figures/Tracking.jsx';
 import Packets from './figures/Packets.jsx';
+import Products from './figures/Products.jsx';
 const drawings = {
+  ...Products,
   ...Packets,
   ...Tracking,
   ...Planning,

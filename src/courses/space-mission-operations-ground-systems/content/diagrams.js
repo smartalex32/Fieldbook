@@ -211,4 +211,36 @@ export const diagrams = {
     'Where the evidence stops',
     'The station, file service and archive each report success. The open ring marks a customer receipt still to be found.',
   ],
+  'time-offset': [
+    'Seven milliseconds along the orbit',
+    'At 7,500 metres per second the spacecraft moves 52.5 metres between these positions. The shift on a map also depends on the viewing angle.',
+  ],
+  'offset-drift': [
+    'Two clocks that start together',
+    'If the reference advances three extra seconds per million counted, the gap reaches 0.2592 s after 86,400 counted seconds. The difference is enlarged here.',
+  ],
+  'delay-ruler': [
+    'Work back to the image time',
+    'Subtract 1.50 ms at the station and 4.00 ms of travel from the arrival time. The signal left at 1000.00300 s on the reference clock.',
+  ],
+  'fit-extension': [
+    'Carry the fit forward',
+    'The dots compare eight corrected times with the known simulation clock. Extending the line 24 hours beyond the last pair gives a positive error of about 91 microseconds.',
+  ],
+  'strip-gap': [
+    'A gap in the river survey',
+    'Only two of the three strips arrived. The hatching records missing coverage, so it cannot be counted as dry ground.',
+  ],
+  'water-grid': [
+    'The same patch at three levels',
+    'The tilted sensor cells become a common grid in this example. Blue marks water at levels 2 and 3. Two of the three known cells are wet. The hatched cell stays unknown.',
+  ],
+  'delivery-retry': [
+    'One missing receipt, two sends',
+    'The customer stores F17 B on the first attempt. When the reply goes missing, a second copy gets a receipt without a second publication.',
+  ],
+  'revision-line': [
+    'What makes a new revision?',
+    'The first two sends carry the same revision B. Revision C has its own identity. The agency ends up with two distinct revisions.',
+  ],
 };
