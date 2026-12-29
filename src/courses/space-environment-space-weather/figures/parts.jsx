@@ -22,7 +22,7 @@ export function Sun({ x, y, r, children }) {
 export function Spot({ x, y, r = 5 }) {
   return <g transform={`translate(${x} ${y})`}>
     <ellipse rx={1.5 * r} ry={1.2 * r} fill={c.accent} opacity=".68" />
-    <ellipse rx={r} ry={r * .8} fill={c.ink} />
+    <ellipse rx={r} ry={r * .8} fill="light-dark(var(--text), var(--plot))" />
   </g>;
 }
 

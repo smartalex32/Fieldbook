@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
+import { diagrams } from '../src/courses/space-environment-space-weather/content/diagrams.js';
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
 import { msisTable } from '../src/courses/space-environment-space-weather/labs/msis-table.js';
@@ -26,9 +27,10 @@ test('the course follows the recovered outline and keeps its preparation, scorin
   assert.deepEqual(lessons.map(lesson => lesson.id), outline.map(([, id]) => id));
   assert.equal(lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 6 * units.length + 60, course.overview.minutes);
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 37);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 24);
-  assert.deepEqual(lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id),
-    outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id));
+  const originalFigures = outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id);
+  const illustrated = lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id);
+  const planned = new Set([...originalFigures, 'solar-activity-introduction']);
+  assert.deepEqual(illustrated, outline.map(([_, id]) => id).filter(id => planned.has(id)));
   const sourceRegister = plan.slice(plan.indexOf('## Sources'), plan.indexOf('### Cited, not retrieved'));
   const symbolTable = plan.slice(plan.indexOf('## Symbols'), plan.indexOf('## Visual direction'));
   const seen = new Set();
@@ -379,4 +381,20 @@ test('a steady Sun spreads the same power over a larger area', () => {
   near(m.CONSTANTS.astronomicalUnit / m.CONSTANTS.speedOfLight, 499, 0.01);
   const density = altitudeKm => m.thermosphereDensity({ altitudeKm }).value;
   near(density(450) / density(700), 34.706, 0.001);
+});
+
+test('the opening six lessons place every planned diagram beside its concept', () => {
+  const visualPlan = readFileSync(new URL('../docs/space-environment-space-weather-visual-plan.md', import.meta.url), 'utf8');
+  const lessons = course.curriculum[0].units.flatMap(unit => unit.lessons).slice(0, 6);
+  const sections = visualPlan.split(/^### [0-9]+\. /m).slice(1, 7);
+  for (const [i, lesson] of lessons.entries()) {
+    const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([a-z-]+)` after “([^”]+)”/gm)];
+    const actual = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.deepEqual(actual, expected.map(([, id, title]) => [title, id]));
+    for (const [title, id] of actual) {
+      assert.ok(lesson.concepts.some(concept => concept.title === title));
+      assert.ok(diagrams[id].every(text => text.length));
+    }
+  }
+  assert.deepEqual(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab), ['particle-exposure', 'solar-irradiance']);
 });

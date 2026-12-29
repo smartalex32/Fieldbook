@@ -3,11 +3,11 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 import {
   AngleArc, Arrow, Dimension, EarthGlyph, HaloLabel, LegendStrip, svgColors as c,
 } from '../../components/lab/FigureKit.jsx';
-
 import { diagrams } from './content/diagrams.js';
 import orientation from './figures/orientation.jsx';
+import solar from './figures/solar.jsx';
 
-const drawings = { ...orientation };
+const drawings = { ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },
@@ -107,98 +107,6 @@ function Flow({ data: [title, caption, entries, connected = true] }) {
           </g>
         );
       })}
-    </StaticFigure>
-  );
-}
-
-function Sun() {
-  const cx = 122;
-  const cy = 112;
-  return (
-    <StaticFigure fitPhone
-      title="The Sun from core to corona"
-      caption="Schematic cross-section. Fusion powers the core. Energy travels outward through radiative and convective regions. The photosphere emits the visible disk, and the corona extends beyond it."
-      viewBox="0 0 450 224"
-    >
-      {/* Subtle coronal rays */}
-      {[0, 40, 80, 120, 160, 200, 240, 280, 320].map(deg => {
-        const rad = deg * Math.PI / 180;
-        return (
-          <line
-            key={deg}
-            x1={cx + 80 * Math.cos(rad)}
-            y1={cy + 80 * Math.sin(rad)}
-            x2={cx + 102 * Math.cos(rad)}
-            y2={cy + 102 * Math.sin(rad)}
-            stroke={c.warning}
-            strokeWidth="1.4"
-            opacity="0.45"
-          />
-        );
-      })}
-      <circle cx={cx} cy={cy} r="94" fill="none" stroke={c.warning} strokeWidth="2" strokeDasharray="5 4" />
-      <circle cx={cx} cy={cy} r="76" fill={c.warning} fillOpacity="0.16" stroke={c.warning} strokeWidth="2.2" />
-      <circle cx={cx} cy={cy} r="54" fill={c.secondary} fillOpacity="0.22" stroke={c.secondary} strokeWidth="2" />
-      <circle cx={cx} cy={cy} r="28" fill={c.accent} fillOpacity="0.34" stroke={c.accent} strokeWidth="2" />
-
-      {/* Leader lines to labels */}
-      <path d="M 190 48 L 222 48 L 244 48" fill="none" stroke={c.muted} strokeWidth="1.5" />
-      <path d="M 192 84 L 222 84 L 244 90" fill="none" stroke={c.muted} strokeWidth="1.5" />
-      <path d="M 171 124 L 222 124 L 244 134" fill="none" stroke={c.muted} strokeWidth="1.5" />
-      <path d="M 142 122 L 210 176 L 244 176" fill="none" stroke={c.muted} strokeWidth="1.5" />
-
-      <circle cx="190" cy="48" r="3" fill={c.warning} />
-      <circle cx="192" cy="84" r="3" fill={c.warning} />
-      <circle cx="171" cy="124" r="3" fill={c.secondary} />
-      <circle cx="142" cy="122" r="3" fill={c.accent} />
-
-      <HaloLabel x={252} y={53} anchor="start" size={14.2} weight={650} fill={c.ink}>Corona & chromosphere</HaloLabel>
-      <HaloLabel x={252} y={95} anchor="start" size={14.2} weight={650} fill={c.ink}>Photosphere</HaloLabel>
-      <HaloLabel x={252} y={139} anchor="start" size={14.2} weight={650} fill={c.ink}>Convection zone</HaloLabel>
-      <HaloLabel x={252} y={181} anchor="start" size={14.2} weight={650} fill={c.ink}>Radiative zone & core</HaloLabel>
-    </StaticFigure>
-  );
-}
-
-function Cycle() {
-  return (
-    <StaticFigure fitPhone
-      title="Two activity peaks and a polarity cycle"
-      caption="Schematic, with time in years from a minimum. The Sun’s large-scale polarity reverses near each activity maximum. Real cycles vary in length, amplitude and timing."
-      viewBox="0 0 450 220"
-    >
-      {/* Gridlines */}
-      {[72, 118, 164].map(y => (
-        <line key={y} x1="44" x2="424" y1={y} y2={y} stroke={c.grid} strokeWidth="1" />
-      ))}
-      <line x1="234" x2="234" y1="42" y2="164" stroke={c.axis} strokeWidth="1.2" strokeDasharray="3 3" />
-
-      {/* Filled cycle lobes */}
-      <path
-        d="M 44 164 C 96 164 88 70 139 70 S 182 164 234 164 C 286 164 278 82 329 82 S 372 164 424 164 Z"
-        fill={c.primary}
-        fillOpacity="0.16"
-      />
-      <path
-        d="M 44 164 C 96 164 88 70 139 70 S 182 164 234 164 C 286 164 278 82 329 82 S 372 164 424 164"
-        fill="none"
-        stroke={c.primary}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      <path d="M 44 42 V 164 H 424" fill="none" stroke={c.axis} strokeWidth="1.6" />
-
-      {/* Polarity flip markers */}
-      <circle cx="139" cy="70" r="4.5" fill={c.warning} />
-      <circle cx="329" cy="82" r="4.5" fill={c.warning} />
-      <HaloLabel x={139} y={52} size={14.2} weight={650} fill={c.warning}>Polarity flip (N→S)</HaloLabel>
-      <HaloLabel x={329} y={64} size={14.2} weight={650} fill={c.warning}>Polarity flip (S→N)</HaloLabel>
-
-      <HaloLabel x={44} y={22} anchor="start" size={14.2} weight={600} fill={c.muted}>Relative solar activity</HaloLabel>
-      <HaloLabel x={44} y={186} size={14.2} mono fill={c.muted}>0</HaloLabel>
-      <HaloLabel x={234} y={186} size={14.2} mono fill={c.muted}>11</HaloLabel>
-      <HaloLabel x={420} y={186} anchor="end" size={14.2} mono fill={c.muted}>22</HaloLabel>
-      <HaloLabel x={234} y={208} size={14.2} weight={650} fill={c.ink}>Years (22-year magnetic cycle)</HaloLabel>
     </StaticFigure>
   );
 }
@@ -883,8 +791,6 @@ function ForecastLine() {
 }
 
 const figures = {
-  'solar-structure-and-radiation': <Sun />,
-  'sunspots-and-the-solar-cycle': <Cycle />,
   'flares-and-radio-blackouts': <FlareScale />,
   'solar-wind-and-imf': <Spiral />,
   'coronal-mass-ejections': <CmeStructure />,

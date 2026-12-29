@@ -51,7 +51,7 @@ function DragPath() {
     <Mark x={146} y={143} fill={c.danger}>Drag</Mark>
     <Arrow x1={264} y1={116} x2={356} y2={116} width={3} head={11} />
     <Mark x={311} y={143} fill={c.primary}>Motion</Mark>
-    <Mark x={240} y={29}>Air density at A vs B · {Math.round(ratio)}×</Mark>
+    <Mark x={240} y={29}>Density at A ≈ {Math.round(ratio)} × that at B</Mark>
     <Mark x={235} y={64} fill={c.primary}>After heating</Mark>
     <Mark x={252} y={179} fill={c.muted}>Before heating</Mark>
   </>;
@@ -76,7 +76,7 @@ function Paths() {
     <Mark x={264} y={163} fill={c.violet}>Field in wind</Mark>
     <Line d="M49 82C109 3 281 4 350 86" color={c.primary} width={2.3} />
     <Arrow x1={335} y1={71} x2={350} y2={86} head={12} width={2.4} />
-    {[[100, 43], [150, 28], [250, 30]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="4.5" fill={c.primary} />)}
+    {[[100, 43], [150, 28], [250, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.5" fill={c.primary} />)}
     <Mark x={199} y={52} fill={c.primary}>Fast particles</Mark>
     <Arrow x1={40} y1={185} x2={361} y2={185} doubleEnded color={c.muted} />
     <Mark x={200} y={208}>149.6 million km</Mark>

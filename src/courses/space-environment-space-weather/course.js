@@ -72,6 +72,7 @@ export default {
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
     'particle-exposure': { title: 'Count particles over time', Component: lazy(() => import('./labs/ExposureTimeLab.jsx')) },
+    'solar-irradiance': { title: 'Move a panel away from the Sun', Component: lazy(() => import('./labs/IrradianceLab.jsx')) },
     magnetosphere: { title: 'Compress the magnetosphere', Component: lazy(() => import('./labs/MagnetosphereLab.jsx')) },
     'particle-motion': { title: 'Trace a charged particle', Component: lazy(() => import('./labs/ParticleMotionLab.jsx')) },
     'drag-decay': { title: 'Predict density and orbital decay', Component: lazy(() => import('./labs/DragDecayLab.jsx')) },
