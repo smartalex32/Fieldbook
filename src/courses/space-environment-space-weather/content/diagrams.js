@@ -171,4 +171,32 @@ export const diagrams = {
     'Reversing the field in the wind',
     'At 600 km/s the northward example contributes zero. The southward example gives 6 mV/m.',
   ],
+  'storm-front': [
+    'Compression and the later response',
+    'In this sketch compressed wind arrives at hour 6 and a magnetic cloud follows at hour 12. The field near Earth is still recovering after the cloud passes at hour 24.',
+  ],
+  'index-time': [
+    'One report or three?',
+    'Three hourly Dst readings fit into one Kp interval. The indices also draw on different measurements.',
+  ],
+  'kp-steps': [
+    'When a storm reaches G5',
+    'Each step marks the start of a NOAA storm level. The reported G5 on 10 May 2024 corresponds to Kp 9.',
+  ],
+  'dst-curve': [
+    'The lowest Dst comes later',
+    'In this simulation the nose is closest to Earth at hour 6. Dst reaches its minimum at hour 24, eighteen hours later.',
+  ],
+  'recovery-tail': [
+    'Recovery slows with time',
+    'After 7.7 hours the corrected index has risen from −100 to −36.8 nT. It takes another 7.7 hours to shrink the remaining gap by the same fraction.',
+  ],
+  'belt-slice': [
+    'Where the orbit meets the inner belt',
+    'The dot shows a low pass through a belt displaced from Earth’s centre. This schematic enlarges the orbital height and the offset.',
+  ],
+  'belt-count': [
+    'Short visits add up',
+    'At four minutes per visit, fifteen passes give 3600 seconds of exposure. At 200 particles per cm² each second that totals 720,000 per cm².',
+  ],
 };

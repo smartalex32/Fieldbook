@@ -152,10 +152,10 @@ function Drift(){
     <g transform="translate(0 35) scale(.5)"><Meridian/></g>
     <circle cx={296} cy={110} r={74} fill="none" stroke={c.primary} strokeWidth={3}/>
     <EarthGlyph cx={296} cy={110} r={18.5} label=""/>
-    <Arrow x1={284} y1={36} x2={308} y2={36} color={c.primary}/>
+    <Arrow head={14} x1={280} y1={36} x2={312} y2={36} color={c.primary}/>
     <Line d={orbitPath(t=>[150+23*Math.sin(tau*t),110+22*Math.cos(tau*t)])} color={c.accent} width={2}/>
     <Mark x={102} y={199}>Loop enlarged</Mark>
-    <Span x={222} end={370} y={226}>Radius 25,484 km</Span>
+    <Span x={296} end={370} y={226}>25,484 km</Span>
   </>;
 }
 

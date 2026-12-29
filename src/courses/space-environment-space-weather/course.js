@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'belt-visits': { title: 'Count particles over repeated visits', Component: lazy(() => import('./labs/StormLabs.jsx').then(m => ({ default: m.BeltVisits }))) },
     'southward': { title: 'Reverse the field', Component: lazy(() => import('./labs/BoundaryLabs.jsx').then(m => ({ default: m.Southward }))) },
     'field-line': { title: 'Trace one magnetic field line', Component: lazy(() => import('./labs/BoundaryLabs.jsx').then(m => ({ default: m.FieldLine }))) },
     'screening': { title: 'Measure electric screening', Component: lazy(() => import('./labs/PlasmaLabs.jsx').then(m => ({ default: m.Screening }))) },

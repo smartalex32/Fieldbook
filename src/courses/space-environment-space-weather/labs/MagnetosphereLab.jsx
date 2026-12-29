@@ -386,11 +386,11 @@ function Storm() {
   return (
     <LabInstrument>
       <PlotStage
-        formula="dDst*/dt = Q(E_y) − Dst*/τ"
+        formula="Storm response"
         status={`Minimum Dst ${number(minDst)} nT`}
         tone={stormTone}
         captionLeft="Linked solar-wind Bz driver (top) and Burton Dst response (bottom)"
-        captionRight={`Example Dst band · ${stormClass(minDst)}`}
+        captionRight={`Illustrative Dst band · ${stormClass(minDst)}`}
       >
         <Plot
           label="Synthetic solar-wind north-south magnetic field Bz driver over 48 hours"

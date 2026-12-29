@@ -695,3 +695,6 @@ export function noseDistances(density=5,speed=400,bz=0) {
   const p=dynamicPressure(density,speed);
   return [pressureBalanceStandoff(p),ecssStandoff(density,speed),shueMagnetopause(bz,p*1e9).r0];
 }
+
+export const beltExposure = minutes => 15 * 60 * minutes * 200;
+export const recovery = hours => -100*Math.exp(-hours/7.7);

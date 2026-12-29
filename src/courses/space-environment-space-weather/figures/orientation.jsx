@@ -80,7 +80,7 @@ function Paths() {
     <Line d="M49 82C109 3 281 4 350 86" color={c.primary} width={2.3} />
     <Arrow x1={335} y1={71} x2={350} y2={86} head={12} width={2.4} />
     {[[100, 43], [150, 28], [250, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.5" fill={c.primary} />)}
-    <Mark x={199} y={53} size={14} fill={c.primary}>Fast particles · minutes to hours</Mark>
+    <Mark x={199} y={60} size={14} fill={c.primary}>Fast particles · minutes to hours</Mark>
     <Arrow x1={40} y1={199} x2={361} y2={199} doubleEnded color={c.muted} />
     <Mark x={200} y={221}>149.6 million km</Mark>
   </>;

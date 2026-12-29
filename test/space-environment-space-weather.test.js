@@ -424,3 +424,8 @@ test('one shell and three nose estimates use Earth-centred distances', () => {
   }
   assert.deepEqual([-20,-10,0,10,20].map(b=>m.dawnDuskField(600,b)),[12,6,0,0,0]);
 });
+
+test('loss of driving and repeated belt visits have different time laws',()=>{
+  near(m.recovery(7.7),-36.8,.05);
+  assert.deepEqual([0,4,8,10].map(m.beltExposure),[0,720000,1440000,1800000]);
+});
