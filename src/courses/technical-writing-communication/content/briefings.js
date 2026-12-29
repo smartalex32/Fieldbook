@@ -9,7 +9,11 @@ export const briefingLessons = [
     intro: true,
     minutes: 5,
     prerequisites: ['reports-and-uncertainty'],
-    illustration: false,
+    intuition: 'Telling somebody that the roof leaks is a report. Asking them for the money to mend it by Friday is a request. If you want the roof mended, you need both.',
+    conceptFigures: {
+      'Move from a result to a request': 'back-and-forward',
+      'Use speaking time for the decision': 'minutes-for-the-decision',
+    },
     concepts: [
       {
         title: 'Move from a result to a request',
@@ -30,15 +34,19 @@ export const briefingLessons = [
     minutes: 11,
     prerequisites: ['decisions-in-practice', 'revision-lab', 'decision-records'],
     markdown: true,
-    illustration: false,
+    intuition: 'You are not sure about a new paint colour, so you paint one square on the wall and look at it for a day. You also decide beforehand what would make you say no.',
+    figureAfter: 'Specify what the work will establish',
+    conceptFigures: {
+      'Give the decision maker a choice': 'cost-of-each-choice',
+    },
     concepts: [
       {
         title: 'Give the decision maker a choice',
-        text: 'Name the action, authority, resources and date at the top. Link the evidence that makes the work worth doing and explain the cost of waiting. A reasonable alternative could be keeping the current design while diagnosing the gap. Compare alternatives using the relevant consequence and acknowledge costs such as staff time, disturbance to operations or delay.',
+        text: 'Name the action, authority, resources and date at the top. Link the evidence that makes the work worth doing and explain the cost of waiting.\n\nA reasonable alternative could be keeping the current design while diagnosing the gap. Compare alternatives using the relevant consequence and acknowledge costs such as staff time, disturbance to operations or delay.',
       },
       {
         title: 'Specify what the work will establish',
-        text: 'A **pilot** is a limited trial designed to learn before a wider commitment. Name its question, method, owner and deliverable. State a measurable criterion for the next decision and a **stop condition**, the evidence or event that pauses the work. Choose criteria before observing the new data. Keep bench performance and deployment approval as distinct decisions, each with its own evidence needs.',
+        text: 'A **pilot** is a limited trial designed to learn before a wider commitment. Name its question, method, owner and deliverable. State a measurable criterion for the next decision and a **stop condition**, the evidence or event that pauses the work. Choose criteria before observing the new data.\n\nKeep bench performance and deployment approval as distinct decisions, each with its own evidence needs.',
       },
     ],
     examples: [{
@@ -58,6 +66,9 @@ export const briefingLessons = [
 
 The request commits time and a learning objective. A clean set of bench runs would support reviewing a pilot, with field conditions and risks still to be considered.`,
     }],
+    lab: 'open-the-gate',
+    labPrompt: 'One result keeps the gate shut. Find it and repair it, but first decide what you may change. Is it fair to raise the limit after you have seen the result?',
+    labModelNote: 'P-02 also stops when a log is invalid or a reading is missing. The lab leaves those two cases out.',
     questions: [
       {
         prompt: 'In the first matched busy-load run, one candidate ID has a 20 s reading with a ±1 s bound. What should the test engineer do under P-02?',
@@ -77,11 +88,15 @@ The request commits time and a learning objective. A clean set of bench runs wou
     minutes: 12,
     prerequisites: ['pilot-proposal', 'evidence-diagrams'],
     markdown: true,
-    illustration: false,
+    intuition: 'You catch the bus driver at a stop with one question. You ask, “Do you go to the station?” You do not start with your whole journey, because the doors are about to close.',
+    figureAfter: 'Build a through-line for the meeting',
+    conceptFigures: {
+      'Answer within the evidence': 'answer-inside-the-fence',
+    },
     concepts: [
       {
         title: 'Build a through-line for the meeting',
-        text: 'A **through-line** is the sequence of claims that takes the audience from its question to a decision. Start with what people should decide. Use each slide to make one relevant step. Write a sentence heading stating the point and show the visual or fact that supports it. Move the full ledger and method to a backup slide with references. Keep enough source and context on the main slide that a reader can tell what the numbers measure.',
+        text: 'A **through-line** is the sequence of claims that takes the audience from its question to a decision. Start with what people should decide. Use each slide to make one relevant step. Write a sentence heading stating the point and show the visual or fact that supports it.\n\nMove the full ledger and method to a backup slide with references. Keep enough source and context on the main slide that a reader can tell what the numbers measure.',
       },
       {
         title: 'Answer within the evidence',
@@ -103,6 +118,9 @@ The request commits time and a learning objective. A clean set of bench runs wou
 
 The briefing preserves the same case boundary as the report and ends with the decision the sponsor can actually make.`,
     }],
+    lab: 'four-of-four',
+    labPrompt: 'Four successes in a row look perfect. Read how low the true rate could still be. Then find how many successes in a row you would need before you could speak of 95%.',
+    labModelNote: 'This assumes separate trials under the same conditions. Four readings in one run share that run, so they say even less.',
     questions: [
       {
         prompt: 'A proposed slide heading reads “Results”. Write a sentence heading for the sponsor based on Q1, which confirmed all four expected acknowledgements by 20 s in one normal-load run.',

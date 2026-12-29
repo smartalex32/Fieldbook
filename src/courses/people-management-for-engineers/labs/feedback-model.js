@@ -24,3 +24,10 @@ export function feedbackCase(opening, alternateFound) {
       : 'Revisit this claim if Inez finds a contemporaneous record or confirms a genuine gap.',
   };
 }
+
+/** Each part of the opening, and what the records say about it. */
+export function openingParts(opening, alternateFound) {
+  return opening === 'assumption'
+    ? [['You skipped the check', alternateFound ? 'wrong' : 'unknown'], ['Take it seriously', 'guess']]
+    : [['The link is absent', 'seen'], ['Review paused', 'seen'], ['Where is it?', alternateFound ? 'answered' : 'asked']];
+}

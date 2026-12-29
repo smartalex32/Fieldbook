@@ -32,7 +32,7 @@ export function lesson({
     ...fields,
     prerequisites,
     markdown: true,
-    illustration: Boolean(figureAfter),
+    illustration: Boolean(figureAfter || fields.conceptFigures),
     figureAfter,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: example[0], text: example[1] }],

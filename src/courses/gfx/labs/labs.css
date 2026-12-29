@@ -1,0 +1,20 @@
+.gfx-lab .lab-segmented button,
+.gfx-lab .lab-chip-toggle,
+.gfx-lab .button {
+  min-block-size: 2.75rem;
+}
+
+.gfx-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 25rem;
+  color: var(--text);
+  font: 0.75rem var(--mono);
+  text-align: right;
+}
+
+.gfx-drag {
+  touch-action: none;
+  cursor: crosshair;
+}

@@ -6,6 +6,11 @@ import { planningLessons } from './content/planning.js';
 import { glossary, reference } from './content/reference.js';
 import { schedulingLessons } from './content/scheduling.js';
 
+const loadPlan = () => import('./labs/PlanLabs.jsx');
+const loadControl = () => import('./labs/ControlLabs.jsx');
+const loadDelivery = () => import('./labs/DeliveryLabs.jsx');
+const lab = (title, name, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[name] }))) });
+
 export default {
   id: 'technical-project-management',
   title: 'Technical Project Management',
@@ -37,6 +42,15 @@ export default {
     'fixture-estimate': { title: 'Birch fixture estimate', Component: lazy(() => import('./labs/EstimateLab.jsx')) },
     'dependency-schedule': { title: 'Birch dependency schedule', Component: lazy(() => import('./labs/ScheduleLab.jsx')) },
     'bench-capacity': { title: 'Birch bench capacity', Component: lazy(() => import('./labs/CapacityLab.jsx')) },
+    'reference-checks': lab('Catch a wandering logger', 'ReferenceLab', loadPlan),
+    'effort-to-days': lab('Turn hours into days', 'EffortLab', loadPlan),
+    'move-the-handoffs': lab('Move the handoffs', 'HandoffLab', loadPlan),
+    'day-six-forecast': lab('Rebuild the day-6 forecast', 'StatusLab', loadControl),
+    'earn-the-credit': lab('Earn the credit', 'EarnedLab', loadControl),
+    'spend-the-rest': lab('Finish the budget two ways', 'CostLab', loadControl),
+    'show-it-more-often': lab('Choose how often to show work', 'FeedbackRoundsLab', loadDelivery),
+    'open-the-gate': lab('Open the trial gate', 'GateLab', loadDelivery),
+    'choose-a-recovery': lab('Win back a day', 'RecoveryLab', loadDelivery),
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

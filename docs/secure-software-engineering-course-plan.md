@@ -96,7 +96,7 @@ The [lesson concept map](batch-09/lesson-flow.md#secure-software-engineering) li
 | | `private-data` | atomic-state, files-and-egress | Derive a safe response and a minimally useful audit record from one rejected operation. |
 | Implementation / Identity and access | `people-and-sessions` | browser-boundaries, private-data | Define login, renewal, expiry and revoke boundaries. |
 | | `object-authorisation` | people-and-sessions, atomic-state | Compute decisions with server-known membership, object scope and actor separation. Policy lab. |
-| | `delegation-and-service-identity` | object-authorisation, people-and-sessions | Distinguish delegated API permission, sign-in assertions and workload identity. Static token-flow figure. |
+| | `delegation-and-service-identity` | object-authorisation, people-and-sessions | Distinguish delegated API permission, sign-in assertions and workload identity. Token-flow figure and token lab. |
 | Operations / Delivery and release | `runtime-boundaries` | delegation-and-service-identity, files-and-egress | Assign service-specific secrets, network permissions and runtime defaults. |
 | | `build-and-supply-chain` | runtime-boundaries | Tie dependencies, build and restricted promotion checks to one artifact. |
 | | `release-evidence` | build-and-supply-chain, object-authorisation | Decide whether available evidence covers the candidate and environment. Evidence lab. |
@@ -109,7 +109,7 @@ The [lesson concept map](batch-09/lesson-flow.md#secure-software-engineering) li
 | Model | Controls and assumptions | Independent reference and limiting cases |
 | --- | --- | --- |
 | `flow-boundaries` | Pick a directed flow and user or export view. Fixed local actor, process and store topology. Crossing means different trust zones. | Hand-enumerate flows and zones. Verify same-zone and crossing edges, missing flow and view. |
-| `reading-validation` | Pick sensor, sample count and encoded bytes. Known sensor, 1–32 samples, exactly 4 bytes/sample and 128 bytes maximum. Floor/ceiling limits include equality. | Enumerate allowed integers and compute expected sizes by repeated addition. Verify zero, 1, 32, 33, unequal size and non-integers. |
+| `reading-validation` | Pick sensor, sample count (0–34) and measured bytes (0–136) with sliders. Known sensor, 1–32 samples, exactly 4 bytes/sample and 128 bytes maximum. Floor/ceiling limits include equality. | Enumerate allowed integers and compute expected sizes by repeated addition. Verify zero, 1, 32, 33, unequal size and non-integers. |
 | `acknowledgement-state` | Two authorised operators share a captured version, choose submission order and second snapshot version. The model is a single atomic state transition. | Only the first current-version pending request can advance state. Check stale compare, replay, already acknowledged, both orders and no version wrap. |
 | `access-matrix` | Pick principal, action, alert and membership status, inspect the matrix and reasons. Use fixed server-known object facts. | Hand-authored truth table over all principals and actions. Check other tenant, suspended/missing subject, expired membership and same requester/approver. |
 | `release-review` | Choose sealed, stale-advisory, missing-deployment or mixed-digest records. Required scopes are bound to the candidate, and a synthetic advisory freshness policy is explicit. | Hand-classify unchanged, stale, absent, failed and mismatched cases. Check exactly at freshness limit, future age and missing candidate. |
@@ -124,6 +124,35 @@ Each lesson gets a worked exercise and one scored item. Each unit assessment com
 | Runtime evidence required | Verify identity provider settings, token and session lifecycle, database isolation and concurrent transactions, file quarantine, egress and container policy, trusted builder and deployed digests, logging, retention and alert delivery in the actual environment. |
 | Human decisions required | Review data classification, operational failure behaviour, exception risk and expiry, incident escalation and coordinated disclosure. |
 | Fieldbook integration | Verify registry and direct routes, mobile and desktop interaction, persistence, both themes and adversarial UI on the integration branch. |
+
+## Drawings and labs
+
+Every lesson opens with an everyday comparison. Practice lessons have two to four drawings and one lab, and unit introductions have two drawings. Captions are in `content/diagrams.js` and drawings in `figures/`. Calculations are in `labs/models.js`, `labs/flows.js` and `labs/lab-models.js`.
+
+The colours have the same meaning as in Applied Cryptography: orange is unchecked data, blue is the system’s own parts, violet is a credential, green is allowed, red is refused or leaked, amber is a rule, limit or time, and grey is unused.
+
+| Lesson | Lab | Opens with |
+| --- | --- | --- |
+| `security-requirements` | `requirement-check`: one read, and a report of the allowed and the denied case | North reading, tenant rule on |
+| `data-flow-boundaries` | `flow-boundaries`: what is sent on each arrow and where it is checked | Dashboard, reading request |
+| `threats-and-design` | `attack-tree-review`: protections that close OR and AND branches | Both paths open |
+| `input-contracts` | `reading-validation`: every byte of a batch, grouped by sample | 8 samples, 32 bytes |
+| `browser-boundaries` | `request-intent`: cookie and token on a real and a false request | Dashboard, token check on |
+| `files-and-egress` | `outgoing-request`: approved list and egress rule | Approved archive, both controls on |
+| `safe-parsing` | `check-then-convert`: bits of a count before and after narrowing | 2³² + 8, check first |
+| `atomic-state` | `acknowledgement-state`: two operators and one stored version | Jules first, Lee with version 4 |
+| `private-data` | `log-fields`: fields, the questions they answer and what they expose | Six fields, one of them not needed |
+| `people-and-sessions` | `session-clock`: idle limit, sign-out and a copied session | 105 minutes, still signed in |
+| `object-authorisation` | `access-matrix`: four gates and all answers for one person | Morgan approves the North export |
+| `delegation-and-service-identity` | `token-desk`: five checks at the readings API | Access token, North |
+| `runtime-boundaries` | `service-reach`: what a taken-over worker reaches | Shared credential, no network rules |
+| `build-and-supply-chain` | `digest-join`: a changed package and three records | Version 2.1, all records fit |
+| `release-evidence` | `release-review`: four packets for one candidate | All four records fit |
+| `defensive-verification` | `validator-map`: 4,386 pairs and two planted faults | Correct rule |
+| `vulnerability-triage` | `finding-order`: presence and exploitation before the score | A absent, B in use |
+| `monitor-and-respond` | `denial-rate`: refusals, attempts and lost events | 12 of 40, none lost |
+
+The limits, times and readings are examples. No lab sends anything or contains a working attack.
 
 ## Future candidates
 

@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 const course = catalog.coursesById.get('people-management-for-engineers');
 const base = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
+const reportingLabs = ['feedback-evidence', 'weekly-workload'];
+
+checkCoursePictures(course);
 
 async function expectFeedbackInsideCard(lab) {
   await expect.poll(() => lab.evaluate(card => {
@@ -44,7 +48,7 @@ for (const width of [320, 1280]) {
           await page.goto(base + lesson.id);
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
           if (lesson.illustration !== false) {
-            const figure = main.locator('.static-illustration');
+            const figure = main.locator('.static-illustration').first();
             await expect(figure.getByRole('img')).toBeVisible();
             const expand = figure.getByRole('button', { name: 'Expand diagram' });
             await expand.press('Enter');
@@ -61,7 +65,8 @@ for (const width of [320, 1280]) {
           }
           if (lesson.lab) {
             const lab = main.getByRole('region', { name: course.labs[lesson.lab].title });
-            await expect(lab.getByRole('status', { name: /^(Feedback|Workload) result$/ })).toContainText('Next action');
+            await expect(lab.locator('.lab-stage-plot').first()).toBeVisible();
+            if (reportingLabs.includes(lesson.lab)) await expect(lab.getByRole('status', { name: /^(Feedback|Workload) result$/ })).toContainText('Next action');
             if (lesson.id === 'write-observable-feedback') {
               await expectFeedbackInsideCard(lab);
             }
@@ -109,7 +114,7 @@ test('catalog, preparation, glossary, practice and assessment persist through th
     await expect(page).toHaveURL(base + practice.id);
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(practice.title);
     if (practice.lab) {
-      await expect(main.getByRole('region', { name: course.labs[practice.lab].title }).getByRole('combobox').first()).toBeVisible();
+      await expect(main.getByRole('region', { name: course.labs[practice.lab].title }).locator('select, input').first()).toBeVisible();
     }
     await page.reload();
     await expect(main.getByRole('link', { name: 'Previous', exact: true })).toHaveAttribute('href', base.slice(1) + intro.id);
@@ -239,8 +244,11 @@ test.describe('touch and narrow overflow', () => {
     const table = main.getByRole('group', { name: 'Scrollable lesson table' });
     await expect(main.getByText('Insufficient evidence', { exact: true })).toBeVisible();
     const lastHeader = table.getByRole('columnheader').last();
-    const precedingTerm = main.locator('#concepts .definition-term').last();
-    await precedingTerm.focus();
+    // The control just before the table, whether that is a defined term or a button that enlarges a drawing.
+    await table.evaluate(element => {
+      const controls = [...document.querySelectorAll('main button, main a[href], main [tabindex="0"]')].filter(control => control.checkVisibility());
+      controls[controls.indexOf(element) - 1].focus();
+    });
     const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await page.keyboard.press(tab);
     await expect(table).toBeFocused();
@@ -269,7 +277,7 @@ test.describe('representative phone', () => {
     await page.goto(base + 'from-engineer-to-manager');
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
-    const expand = main.getByRole('button', { name: 'Expand diagram' });
+    const expand = main.getByRole('button', { name: 'Expand diagram' }).first();
     await expand.tap();
     const dialog = main.getByRole('dialog');
     await expect(dialog.getByRole('img')).toBeVisible();

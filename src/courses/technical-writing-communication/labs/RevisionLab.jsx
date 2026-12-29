@@ -1,5 +1,7 @@
 import React, { useId, useState } from 'react';
 import EvidenceLedger from '../EvidenceLedger.jsx';
+import { PlotStage } from './LabParts.jsx';
+import { RunPicture } from './EvidenceLabs.jsx';
 import { deadline, expectedIds, observationEnd, timingBound } from '../content/parkline.js';
 import { originalClaim, revisionCase } from './revision-model.js';
 
@@ -46,6 +48,7 @@ export default function RevisionLab() {
       </label>
     </div>
     {readerTask}
+    <PlotStage formula="The runs you may use"><RunPicture runs={review.runs} /></PlotStage>
     <EvidenceLedger runs={review.runs} />
     {original}
     <fieldset className="parkline-choices">

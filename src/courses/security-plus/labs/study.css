@@ -1,3 +1,9 @@
+.security-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
 .security-study {
   display: grid;
   gap: 1rem;

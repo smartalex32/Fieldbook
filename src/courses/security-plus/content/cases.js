@@ -31,8 +31,8 @@ export const cases = {
     ],
   },
   'objective-1-2': {
-    context: 'A security update changes how a payment gateway checks client certificates. Some registered clients still rely on a legacy trust chain.',
-    observations: [['Test environment', 'Modern client passes'], ['Legacy client', 'Behavior unknown'], ['Backout approver', 'Operations lead']],
+    context: 'A security update changes how a payment gateway checks client certificates. Some registered clients still rely on a legacy trust chain. The update goes first to a small group of real clients, called a canary.',
+    observations: [['Test environment', 'Modern client passes'], ['Legacy client', 'Behaviour unknown'], ['Backout approver', 'Operations lead']],
     decisions: [
       decision('What is the strongest prerequisite to release?', ['Publish the release and test legacy clients the next morning', 'Remove the certificate check for the whole maintenance window', 'Test the legacy dependency and agree rollback conditions with the owner'], 2,
         'Impact analysis includes compatibility with dependent clients. A clear decision point and a tested backout path protect availability.'),
@@ -45,7 +45,7 @@ export const cases = {
     observations: [['Download', 'Check came from the same mirror as the package'], ['Distribution need', 'Public package with verifiable publisher'], ['Credential store', 'Identical passwords should not produce identical verifiers']],
     decisions: [
       decision('What gives clients evidence of publisher identity and package integrity?', ['Encryption with a password published on the mirror', 'A verified digital signature and a trusted publisher key', 'A CRC supplied by the same mirror'], 1,
-        'A signature binds the package to the private key holder. The recipient needs an independently trusted public key or certificate chain.'),
+        'A signature binds the package to the private key holder. The recipient needs an independently trusted public key or certificate chain. A CRC (cyclic redundancy check) finds only accidental damage.'),
       decision('How should the portal store a password verifier?', ['A reversible copy encrypted with a shared key', 'A fast unsalted hash', 'A unique salt and a suitable password-hashing function'], 2,
         'A salt prevents identical inputs from sharing stored verifiers and defeats precomputation across accounts. Use a deliberately expensive password hashing method.'),
     ],
@@ -111,7 +111,7 @@ export const cases = {
     ],
   },
   'objective-3-1': {
-    context: 'A manufacturing firm wants remote reporting for plant sensors. The controller network must continue operating if the city’s WAN fails.',
+    context: 'A manufacturing firm wants remote reporting for plant sensors. The controller network must continue operating if the city’s wide area network (WAN) fails.',
     observations: [['Plant', 'Physical operations depend on local timing'], ['Reporting', 'May tolerate several hours of delay'], ['Hosted platform', 'Elastic computing with shared responsibility']],
     decisions: [
       decision('Which architecture fits these requirements?', ['Keep the control loop local and publish limited telemetry through a controlled boundary', 'Move every control decision to a managed public API', 'Give reporting clients direct controller access'], 0,

@@ -17,7 +17,7 @@ test('joins the catalog and renders every Security+ objective on mobile', async 
   for (const { id, number } of objectives) {
     await page.evaluate(lesson => { window.location.hash = 'course/security-plus/' + lesson; }, id);
     await expect(page.getByRole('link', { name: 'CompTIA Security+ SY0-801 objectives v2.0 · ' + number, exact: true })).toBeVisible();
-    const illustration = page.locator('.static-illustration svg');
+    const illustration = page.locator('.static-illustration svg').first();
     await expect(illustration).toBeVisible();
     titles.add(await illustration.locator('title').textContent());
     await expect(page.getByLabel('Scenario evidence')).toBeVisible();

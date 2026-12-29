@@ -6,6 +6,10 @@ import { evidenceLessons } from './content/evidence.js';
 import { glossary } from './content/glossary.js';
 import { informationLessons } from './content/information.js';
 
+const lab = (title, component, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[component] }))) });
+const loadDuties = () => import('./labs/DutyLabs.jsx');
+const loadEvidence = () => import('./labs/EvidenceLabs.jsx');
+
 export default {
   id: 'engineering-ethics',
   title: 'Engineering Ethics',
@@ -72,7 +76,14 @@ export default {
   },
   capstone,
   labs: {
+    'duty-reach': lab('See which duties reach an engineer', 'AuthorityLab', loadDuties),
+    'conflict-control': lab('Move the judgement to someone else', 'InfluenceLab', loadDuties),
     'release-evidence': { title: 'Release evidence rehearsal', Component: lazy(() => import('./labs/ReleaseLab.jsx')) },
+    'run-count': lab('Settle the six open runs', 'RunCountLab', loadEvidence),
+    'notice-clock': lab('Work out who must be told', 'NoticeLab', loadEvidence),
+    'small-groups': lab('Hide people in a count', 'SmallGroupLab', loadEvidence),
+    'locker-energy': { title: 'Compare electricity over the years', Component: lazy(() => import('./labs/LockerLab.jsx')) },
+    'group-errors': lab('Look inside an average', 'GroupErrorLab', loadEvidence),
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
