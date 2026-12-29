@@ -234,9 +234,6 @@ export default {
     () => (
       <>
         <Meridian current={45} showRadii />
-        <Mark x={64} y={30}>
-          45°
-        </Mark>
         <Mark x={304} y={27}>
           L = 4
         </Mark>

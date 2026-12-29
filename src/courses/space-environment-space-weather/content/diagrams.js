@@ -132,8 +132,8 @@ export const diagrams = {
     'The enlarged loop is centred on the field line. Its centre travels between mirror points on the left. From above the north pole, the proton also drifts clockwise round Earth on the right.',
   ],
   'drift-ruler': [
-    'Two clocks for one proton',
-    'A 10 MeV proton on L = 4 at 90° makes about 445 small loops in the time it takes to drift once round Earth.',
+    'Three times for one proton',
+    'At 30° on L = 4, one drift takes about 520 equatorial loop periods for this 10 MeV proton. The actual loops speed up away from the equator.',
   ],
   'nose-section': [
     'The sunward boundary',

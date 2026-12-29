@@ -117,6 +117,9 @@ test(
     await expect(warning.locator('.lab-stage-badge').last()).toHaveText('23.33 min');
 
     const drift = await open(course.lessons.find(l => l.id === 'drift-shells-and-trapping'));
+    await expect(drift).toContainText('Traced maximum latitude');
+    await expect(drift).toContainText('Round-trip bounce');
+    await drift.getByRole('slider', {name:/Equatorial pitch/}).press('End');
     await expect(drift).toContainText('63.53 s westward');
     await expect(drift).toContainText('Full turn in 63.22 s');
     await drift.getByRole('slider', { name: /energy/i }).press('Home');

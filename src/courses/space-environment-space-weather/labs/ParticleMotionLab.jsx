@@ -6,6 +6,7 @@ import { Graph } from '../figures/plots.jsx';
 import { LabInstrument, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
 import {
   CONSTANTS,
+  bouncePeriod,
   SPECIES,
   dipoleMagnitude,
   driftPeriod,
@@ -47,6 +48,9 @@ function Uniform() {
   const alongKm =
     Math.abs((exact.parallelSpeed * exact.period) / 1e3) < 1e-9 ? 0 : (exact.parallelSpeed * exact.period) / 1e3;
 
+  const initialRadius = gyration({ energyEv: 1e4, fieldT: 1e-7 }).gyroradius;
+  const radius = exact.gyroradius / initialRadius;
+  const scale = ratio => 41 * Math.log1p(60 * ratio) / Math.log1p(60 * 51);
   const turn = pitch === 0 ? 'Straight motion' : species === 'proton' ? 'Clockwise' : 'Anticlockwise';
   return (
     <LabInstrument>
@@ -57,7 +61,7 @@ function Uniform() {
         captionRight={'Advance ' + formatAlongFieldKm(alongKm)}
       >
         <Drawing
-          height={180}
+          height={216}
           maxWidth={500}
           label={turn + ' viewed with the field pointing towards you. The side view has the field pointing right.'}
         >
@@ -69,9 +73,20 @@ function Uniform() {
               <Mark x={width * 0.68} y={24}>
                 Side
               </Mark>
-              <Helix width={width} y={91} pitch={pitch} phase={phase} sign={species === 'proton' ? 1 : -1} />
+              <Helix
+                radius={scale(radius)}
+                reference={scale(1)}
+                width={width}
+                y={91}
+                pitch={pitch}
+                phase={phase}
+                sign={species === 'proton' ? 1 : -1}
+              />
               <Mark x={width / 2} y={165}>
                 Period {number(exact.period)} s
+              </Mark>
+              <Mark x={width / 2} y={196} size={13} fill={c.secondary}>
+                Dashed · initial 144 km
               </Mark>
             </>
           )}
@@ -95,8 +110,23 @@ function Uniform() {
 
       <Controls>
         <Select name="Particle species" value={species} onChange={setSpecies} options={speciesOptions} />
-        <Slider name="Kinetic energy" value={energy} onChange={setEnergy} min={1} max={1000} format={unit('keV')} />
-        <Slider name="Pitch angle" value={pitch} onChange={setPitch} min={0} max={90} step={5} format={unit('°')} />
+        <Slider
+          name="Kinetic energy"
+          value={energy}
+          onChange={setEnergy}
+          min={1}
+          max={1000}
+          format={unit('keV')}
+        />
+        <Slider
+          name="Pitch angle"
+          value={pitch}
+          onChange={setPitch}
+          min={0}
+          max={90}
+          step={5}
+          format={unit('°')}
+        />
         <Slider
           name="Field strength"
           value={field}
@@ -122,10 +152,10 @@ function Uniform() {
       />
 
       <ModelNote>
-        The field points towards you in the end view and right in the side view. Both dots follow the same particle.
-        The arrow shows its turn. The two axes use separate scales, each relative to the greatest possible travel in
-        that direction at this energy and field. Use the readings for distances. The field is uniform and there are no
-        collisions. The table samples three periods numerically.
+        The field points towards you in the end view and right in the side view. Both dots follow the same
+        particle. The arrow shows its turn. The dashed circle marks the initial proton radius. Both radii share one
+        fixed logarithmic scale with a small offset to include zero. Compare distances using the numbers. The side view scales the advance separately. The field is
+        uniform and there are no collisions. The table samples three periods numerically.
       </ModelNote>
 
       <ExactValues
@@ -140,34 +170,48 @@ function Uniform() {
 }
 
 function Longitude({ trace, phase, shell, east }) {
-  const points = trace?.points ?? [];
-  const index = Math.round(phase * (points.length - 1));
-  const a = (east ? 1 : -1) * 2 * Math.PI * phase;
+  // The shell gives the full guiding-centre path even when the numerical trace stops early.
+  const a = (east ? -1 : 1) * 2 * Math.PI * phase;
+  const turns = trace?.initialTurns;
   return (
     <Drawing
-      height={248}
+      height={turns ? 386 : 254}
       maxWidth={430}
-      label={trace ? 'Sampled proton path seen from north' : 'Estimated drift path seen from north'}
+      label="Guiding-centre drift from north and enlarged initial proton motion"
     >
       {width => {
-        const u = 90 / shell;
-        const project = ([, x, y]) => [
-          width / 2 + (x * u) / CONSTANTS.earthRadius,
-          124 - (y * u) / CONSTANTS.earthRadius,
-        ];
-        const [x, y] = trace ? project(points[index]) : [width / 2 + 90 * Math.cos(a), 124 - 90 * Math.sin(a)];
+        const cx = width / 2;
+        let inset;
+        if (turns) {
+          const xs = turns.map(p => p[1]),
+            ys = turns.map(p => p[2]);
+          const extent = values => [Math.min(...values), Math.max(...values)];
+          const [l, r] = extent(xs),
+            [b, t] = extent(ys);
+          const k = Math.min((width - 50) / (r - l), 93 / (t - b));
+          inset =
+            'M' +
+            turns.map(([, x, y]) => [cx + k * (x - (l + r) / 2), 321 - k * (y - (t + b) / 2)].join(' ')).join('L');
+        }
         return (
           <>
-            <circle cx={width / 2} cy={124} r={90} stroke={c.axis} strokeDasharray="5 4" fill="none" />
-            <EarthGlyph cx={width / 2} cy={124} r={u} label="" />
-            {trace && <Line d={'M' + points.map(p => project(p).join(' ')).join('L')} color={c.primary} />}
-            <Dot x={x} y={y} color={c.accent} />
-            <Mark x={width / 2} y={18}>
-              {trace ? 'Proton trace' : 'Electron estimate'}
+            <Mark x={cx} y={20}>
+              {east ? 'Eastward' : 'Westward'} · from north
             </Mark>
-            <Mark x={width / 2} y={242}>
-              From north · {east ? 'eastward' : 'westward'}
+            <EarthGlyph cx={cx} cy={123} r={90 / shell} label="" />
+            <circle cx={cx} cy={123} r={90} fill="none" stroke={c.primary} strokeWidth={3} />
+            <Dot x={cx + 90 * Math.cos(a)} y={123 + 90 * Math.sin(a)} color={c.accent} r={6} />
+            <Mark x={cx} y={239}>
+              Guiding centre · full turn
             </Mark>
+            {turns && (
+              <>
+                <Mark x={cx} y={264}>
+                  Start of trace · enlarged
+                </Mark>
+                <Line d={inset} color={c.secondary} width={2} />
+              </>
+            )}
           </>
         );
       }}
@@ -179,7 +223,7 @@ function Dipole({ mode }) {
   const drift = mode === 'drift';
   const [species, setSpecies] = useState('proton');
   const [energy, setEnergy] = useState(4);
-  const [pitch, setPitch] = useState(drift ? 90 : 30);
+  const [pitch, setPitch] = useState(30);
   const [shell, setShell] = useState(4);
   const [playing, setPlaying] = useState(false);
   const [phase, setPhase] = useState(0.15);
@@ -204,6 +248,8 @@ function Dipole({ mode }) {
   );
   const limit = Math.min(mirror, loss.footLatitudeDeg);
   const current = lost ? phase * limit : limit * Math.sin(2 * Math.PI * phase);
+  const needed = 1 / Math.sin((pitch * Math.PI) / 180) ** 2;
+  const bounce = bouncePeriod({ species, energyEv, pitchDeg: pitch, L: shell });
   const ratio = lat => Math.log10(dipoleMagnitude(shell, lat) / fieldT);
   const result = lost ? '100 km boundary' : mirror === 0 ? 'At equator' : 'Mirror';
   const driftTime = driftPeriod({ energyEv, L: shell, pitchDeg: pitch, species });
@@ -246,16 +292,16 @@ function Dipole({ mode }) {
           <PlotStage
             formula="Field / equator"
             status={number(10 ** ratio(limit)) + ' ×'}
-            captionLeft="Log scale"
+            captionLeft={`Needs ${number(needed)}× · ${number(10 ** ratio(loss.footLatitudeDeg))}× available`}
             captionRight={'100 km at ' + number(loss.footLatitudeDeg) + '°'}
           >
             <Drawing height={222} label="Field increase from the equator to the 100 km boundary">
               {width => (
                 <Graph
                   width={width}
-                  top="Field ratio"
+                  top={`Dashed · need ${number(needed)}×`}
                   bottom="Absolute latitude (°)"
-                  x={[0, 20, 40, 60, 70]}
+                  x={[0, 17.5, 35, 52.5, 70]}
                   y={[
                     [0, '1'],
                     [1, '10'],
@@ -270,7 +316,7 @@ function Dipole({ mode }) {
                   {(x, y) => (
                     <>
                       <Line
-                        d={'M' + x(0) + ' ' + y(ratio(limit)) + 'H' + x(limit) + 'V' + y(0)}
+                        d={'M' + x(0) + ' ' + y(Math.log10(needed)) + 'H' + x(70)}
                         color={c.secondary}
                         dash="4 4"
                       />
@@ -297,7 +343,10 @@ function Dipole({ mode }) {
         }}
         stepLabel="Step motion"
         readout={
-          'Latitude ' + number(current) + '°' + (drift && !lost ? ' · ' + Math.round(phase * 100) + '% of path' : '')
+          'Latitude ' +
+          number(current) +
+          '°' +
+          (drift && !lost ? ' · ' + Math.round(phase * 100) + '% of path' : '')
         }
       />
 
@@ -334,7 +383,10 @@ function Dipole({ mode }) {
       <Metrics
         items={[
           ['Model · equatorial field', number(fieldT * 1e6) + ' µT'],
-          ['Physics · local gyroradius', number(gyro.gyroradius / 1e3) + ' km'],
+          ['Gyroradius at the equator', number(gyro.gyroradius / 1e3) + ' km'],
+          ...(!lost
+            ? [['Gyroradius at the mirror', number(gyro.gyroradius / Math.sqrt(needed) / 1e3) + ' km']]
+            : []),
           [
             'Gyroradius as a fraction of shell radius',
             number((100 * gyro.gyroradius) / (shell * CONSTANTS.earthRadius)) + '%',
@@ -345,13 +397,11 @@ function Dipole({ mode }) {
             lost ? 'danger' : 'success',
           ],
           ['Model · loss-cone limit', number(loss.pitchDeg) + '°', 'signal'],
-          [
-            'Guiding-centre outcome',
-            lost ? 'Precipitates in the loss cone' : 'Trapped in this idealisation',
-            lost ? 'danger' : 'success',
-          ],
+          ['Outcome', lost ? 'Lost to the atmosphere' : 'Trapped in this model', lost ? 'danger' : 'success'],
           ...(drift && !lost
             ? [
+                ['Equatorial loop', number(gyro.period, 3) + ' s'],
+                ['Round-trip bounce', pitch === 90 ? 'At equator' : number(bounce, 3) + ' s'],
                 [
                   'Analytic drift estimate',
                   driftTime.toFixed(2) + ' s ' + (species === 'proton' ? 'westward' : 'eastward'),
@@ -361,6 +411,7 @@ function Dipole({ mode }) {
             : []),
           ...(trace
             ? [
+                ['Traced maximum latitude', number(trace.maxLatitudeDeg) + '°'],
                 [
                   'Numerical trace',
                   trace.lost
@@ -378,12 +429,12 @@ function Dipole({ mode }) {
 
       <ModelNote>
         {mirror === 0
-          ? 'At 90° the guiding centre stays on the equator.'
+          ? 'At 90° the particle stays at the equator.'
           : 'The orange dot follows the field line up to the open ring. Latitude varies schematically.'}{' '}
         The drawing rescales to fit each shell. Energy and species change the loop radius but leave the mirror
         latitude fixed in this small-loop approximation. There is no scattering or electric field.{' '}
         {drift && !lost
-          ? 'The two views each replay one path, on different time scales. Only protons have a numerical trace, limited to 60,000 steps. The dashed circle shows the ideal shell. Large loops can shift the traced path.'
+          ? 'The dots replay one bounce and one estimated drift on separate time scales. The drift dot follows the ideal guiding centre. Only protons have a numerical trace, limited to 60,000 steps. The inset looks down on the first three equatorial periods. Large loops can shift the traced path.'
           : 'On the graph each vertical step multiplies the field ratio by ten. The line ends at 100 km.'}
       </ModelNote>
 

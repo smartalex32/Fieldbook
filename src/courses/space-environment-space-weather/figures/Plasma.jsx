@@ -110,9 +110,9 @@ function Cloud() {
   );
 }
 
-export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1 }) {
+export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1, radius, reference }) {
   const angle = (pitch * Math.PI) / 180;
-  const r = 39 * Math.sin(angle);
+  const r = radius ?? 39 * Math.sin(angle);
   const end = width * 0.23;
   const side = width * 0.68;
   const run = pitch === 90 ? 0 : (width * 0.5 - 15) * Math.cos(angle);
@@ -124,6 +124,18 @@ export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1
   return (
     <>
       <Line d={'M' + width * 0.4 + ' ' + y + 'H' + (width - 12)} dash="5 4" />
+      <Arrow x1={width - 24} y1={y} x2={width - 10} y2={y} head={8} color={c.axis} />
+      {reference && (
+        <circle
+          cx={end}
+          cy={y}
+          r={reference}
+          stroke={c.secondary}
+          fill="none"
+          strokeWidth={2}
+          strokeDasharray="4 3"
+        />
+      )}
       <Line d={orbitPath(edge)} color={c.primary} width={2.5} />
       <Line d={orbitPath(lateral)} color={c.primary} width={2.5} />
       <Line d={'M' + end + ' ' + y + 'L' + a + ' ' + b} color={c.secondary} />
@@ -147,15 +159,18 @@ function Gyro() {
   return (
     <>
       <Mark x={92} y={20}>
-        End view
+        Proton · end
       </Mark>
       <Mark x={272} y={20}>
-        Side view
+        Side · field right
+      </Mark>
+      <Mark x={92} y={39} size={13}>
+        Field towards you
       </Mark>
       {[90, 30].map((pitch, i) => (
         <g key={pitch}>
-          <Helix y={82 + 92 * i} pitch={pitch} />
-          <Mark x={25} y={87 + 92 * i}>
+          <Helix y={96 + 92 * i} pitch={pitch} />
+          <Mark x={25} y={101 + 92 * i}>
             {pitch}°
           </Mark>
         </g>
@@ -199,7 +214,7 @@ function Squeeze() {
   return (
     <>
       {[-1, -0.5, 0, 0.5, 1].map(k => (
-        <Line key={k} d={orbitPath(t => [22 + 356 * t, 105 + (k * 78) / (1 + 3 * t)])} color={c.axis} />
+        <Line key={k} d={orbitPath(t => [22 + 356 * t, 105 + (k * 78) / Math.sqrt(1 + 3 * t)])} color={c.axis} />
       ))}
       <Line
         d={orbitPath(
@@ -212,19 +227,20 @@ function Squeeze() {
         color={c.primary}
         width={2.5}
       />
-      <Arrow x1={95} y1={33} x2={320} y2={33} color={c.secondary} />
-      <Mark x={209} y={21}>
-        Stronger field
-      </Mark>
-      <Mark x={336} y={72}>
-        4 × field
-      </Mark>
-      <Mark x={334} y={157}>
-        2 × speed
-      </Mark>
-      <Mark x={100} y={203}>
-        Across-field speed
-      </Mark>
+      <Arrow x1={155} y1={25} x2={239} y2={25} color={c.secondary} />
+      {[0, 1].map(i => (
+        <g key={i}>
+          <Mark x={99 + i * 204} y={205}>
+            {i ? '4 × field' : '1 × field'}
+          </Mark>
+          <Mark x={99 + i * 204} y={229}>
+            {i ? '2 × across speed' : '1 × across speed'}
+          </Mark>
+          <Mark x={99 + i * 204} y={253}>
+            {i ? 'Radius ½' : 'Radius 1'}
+          </Mark>
+        </g>
+      ))}
     </>
   );
 }
@@ -257,7 +273,26 @@ export function Meridian({
       {showRadii ? (
         <>
           <Line d={'M' + x + ' 124L' + a + ' ' + b} color={c.accent} width={2.4} />
+          {current > 0 && (
+            <Line
+              d={orbitPath(t => [
+                x + u * 0.85 * Math.cos(((current * Math.PI) / 180) * t),
+                y - u * 0.85 * Math.sin(((current * Math.PI) / 180) * t),
+              ])}
+              width={2.5}
+              color={c.accent}
+            />
+          )}
           <Dot x={x} y={y} r={3} color={c.ink} />
+          <Mark x={x} y={y - u * 0.43} fill={c.ink}>
+            {current}°
+          </Mark>
+          <Mark x={16} y={236} anchor="start">
+            Magnetic equator
+          </Mark>
+          <Line d={`M17 218V131`} dash="4 4" />
+          <Line d={`M17 124H${x - u - 8}`} dash="5 4" />
+          <Line d={`M${x} 124h${u}`} dash="4 3" />
         </>
       ) : (
         [-1, 1].map(s => (
@@ -295,9 +330,46 @@ function Cone() {
       <Mark x={282} y={109} fill={c.danger}>
         5° inside
       </Mark>
-      <Mark x={194} y={207}>
-        5.47° either side of the field
+      <Mark x={47} y={187} anchor="start">
+        Field direction
       </Mark>
+      <Mark x={200} y={216}>
+        Loss cone · 5.47° each side
+      </Mark>
+      <g transform="translate(12 400)">
+        <EarthGlyph cx={70} cy={0} r={67} label="" />
+        <Line
+          d={orbitPath(t => {
+            const a = (t * lossCone(4).footLatitudeDeg * Math.PI) / 180;
+            return [70 + 268 * Math.cos(a) ** 3, -268 * Math.cos(a) ** 2 * Math.sin(a)];
+          })}
+          color={c.danger}
+          width={4}
+        />
+        <Line
+          d={orbitPath(t => {
+            const a = (t * mirrorLatitude(30) * Math.PI) / 180;
+            return [70 + 268 * Math.cos(a) ** 3, -268 * Math.cos(a) ** 2 * Math.sin(a)];
+          })}
+          color={c.primary}
+          width={4}
+        />
+        <Dot x={70 + 268 * Math.cos((mirrorLatitude(30) * Math.PI) / 180) ** 3} y={-103} hollow r={6} />
+        <Dot x={104.2} y={-58.7} color={c.danger} r={6} />
+        <Mark x={248} y={23}>
+          Equator
+        </Mark>
+        <Line d="M291 18L338 8" dash="4 4" />
+        <Mark x={249} y={-129}>
+          30° turns at 33.2°
+        </Mark>
+        <Mark x={124} y={-39} anchor="start" fill={c.danger}>
+          5° reaches 100 km
+        </Mark>
+        <Mark x={150} y={-15} anchor="start">
+          at 59.7°
+        </Mark>
+      </g>
     </>
   );
 }
@@ -345,25 +417,39 @@ function Drift() {
 }
 
 function Clocks() {
+  const x = v => 32 + 112 * (1 + Math.log10(v));
   return (
     <>
-      {[0, 1].map(i => (
-        <g key={i} transform={'translate(' + (103 + 194 * i) + ' 90)'}>
-          <circle r="64" fill="none" stroke={c.axis} strokeWidth="2" />
-          {Array.from({ length: i ? 60 : 12 }, (_, n) => (
-            <g key={n} transform={'rotate(' + n * (i ? 6 : 30) + ')'}>
-              <Line d="M0 -63v8" />
-            </g>
-          ))}
-          <Arrow x1={0} y1={0} x2={0} y2={-50} color={c.primary} />
-          <Mark x={0} y={29}>
-            {i ? '63.53 s' : '0.143 s'}
+      <Span x={x(0.143)} end={x(74.7)} y={41}>
+        About 520 loops
+      </Span>
+      <Line d="M32 109H368" />
+      {[
+        [0.143, 'Loop', '0.143 s'],
+        [2.39, 'Bounce', '2.39 s'],
+        [74.7, 'Drift', '74.7 s'],
+      ].map(([v, name, t]) => (
+        <g key={name}>
+          <Mark x={x(v)} y={71}>
+            {name}
           </Mark>
-          <Mark x={0} y={90}>
-            {i ? 'One drift' : 'One loop'}
+          <Mark x={x(v)} y={92}>
+            {t}
+          </Mark>
+          <Dot x={x(v)} y={109} r={6} />
+        </g>
+      ))}
+      {[0.1, 1, 10, 100].map(v => (
+        <g key={v}>
+          <Line d={'M' + x(v) + ' 109v7'} />
+          <Mark x={x(v)} y={137}>
+            {v}
           </Mark>
         </g>
       ))}
+      <Mark x={200} y={173}>
+        Seconds · each step is tenfold
+      </Mark>
     </>
   );
 }
@@ -387,7 +473,7 @@ export default {
   ],
   'gyro-split': [218, Gyro],
   'gyro-time': [260, Period],
-  'squeeze-field': [217, Squeeze],
+  'squeeze-field': [272, Squeeze],
   'mirror-latitude': [
     252,
     () => (
@@ -402,7 +488,7 @@ export default {
       </>
     ),
   ],
-  'loss-angle': [218, Cone],
+  'loss-angle': [483, Cone],
   'drift-ring': [238, Drift],
   'drift-ruler': [197, Clocks],
 };

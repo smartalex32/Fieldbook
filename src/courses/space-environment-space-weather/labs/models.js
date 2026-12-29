@@ -243,6 +243,8 @@ export function traceParticle({
   const measuredDriftPeriod = mode === 'dipole' && Math.abs(longitude) > 0.05
     ? 2 * Math.PI * time / Math.abs(longitude) : null;
   return {
+    // Keep up to three unthinned turns for the enlarged projection.
+    initialTurns: raw.slice(0, 1 + Math.ceil(3 * stepsPerGyration * strongest / (uniform ? fieldT : dipoleMagnitude(L, 0)))),
     points, steps, time, lost, capped: steps >= maxSteps,
     maxLatitudeDeg: maxLatitude,
     longitudeTravelledDeg: longitude / deg,
