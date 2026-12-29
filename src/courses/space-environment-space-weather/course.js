@@ -71,6 +71,8 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'cold-plate': { title: 'Read the cold plate', Component: lazy(() => import('./labs/MaterialsLabs.jsx').then(m => ({ default: m.ColdPlate }))) },
+    'layer-charge': { title: 'Charge an insulating layer', Component: lazy(() => import('./labs/MaterialsLabs.jsx').then(m => ({ default: m.LayerCharge }))) },
     'pulse-delay': { title: 'Time two radio pulses', Component: lazy(() => import('./labs/AirLabs.jsx').then(m => ({ default: m.PulseDelay }))) },
     'belt-visits': { title: 'Count particles over repeated visits', Component: lazy(() => import('./labs/StormLabs.jsx').then(m => ({ default: m.BeltVisits }))) },
     'southward': { title: 'Reverse the field', Component: lazy(() => import('./labs/BoundaryLabs.jsx').then(m => ({ default: m.Southward }))) },

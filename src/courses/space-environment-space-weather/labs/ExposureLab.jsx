@@ -469,7 +469,7 @@ function Oxygen() {
 
   const { density, flux } = atomicOxygen({ altitudeKm, f107, exposure });
   const recession = aoErosion({ fluxM2s: flux, years });
-  const end = Math.max(1, recession.recessionUm * 2);
+  const end = Number(Math.max(1, recession.recessionUm * 2.05).toPrecision(3));
   const rows = [0, 0.25, 0.5, 0.75, 1].map(fraction => [years * fraction, recession.recessionUm * fraction]);
 
   const breached = recession.recessionUm >= REFERENCE_KAPTON_UM;
@@ -487,7 +487,7 @@ function Oxygen() {
       <div className="lab-dual-stage">
         <PlotStage
           formula="Δx = Φ_AO · E_y"
-          status={`Δx = ${number(recession.recessionUm)} µm`}
+          status={`Δx = ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} µm`}
           tone={filmTone}
           captionLeft="Kapton H recession over time · ×/÷ 2 density band"
           captionRight={`E_y = 3.0×10⁻²⁴ cm³/atom`}
@@ -535,7 +535,7 @@ function Oxygen() {
           <LabCanvas
             draw={drawGauge}
             className="lab-canvas"
-            label={`Kapton film cross-section showing ${number(recession.recessionUm)} micrometers eroded out of a 125 micrometer reference foil under ${Math.round(exposure * 100)} percent ram exposure at ${altitudeKm} km`}
+            label={`Kapton film cross-section showing ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} micrometers eroded out of a 125 micrometer reference foil under ${Math.round(exposure * 100)} percent ram exposure at ${altitudeKm} km`}
           />
         </PlotStage>
       </div>
@@ -556,11 +556,11 @@ function Oxygen() {
       <Metrics items={[
         ['Empirical · oxygen density', density.toExponential(2) + ' atoms/m³'],
         ['Model · ram fluence', recession.fluence.toExponential(2) + ' atoms/cm²', 'primary'],
-        ['Model · Kapton H recession', number(recession.recessionUm) + ' µm', filmTone],
+        ['Model · Kapton H recession', number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4) + ' µm', filmTone],
         ['Sensitivity · recession', number(recession.recessionUm / 2) + ' to ' + number(recession.recessionUm * 2) + ' µm'],
       ]} />
 
-      <ModelNote>The density is a frozen global average for the March equinox. It averages over differences between day and night and across latitude. The model uses a fixed 7.6 km/s ram speed at ap 15. The band divides and multiplies density by two as a sensitivity exercise. Real fluence needs density along the trajectory, surface orientation and a measured material erosion yield.</ModelNote>
+      <ModelNote>The graph rescales to fit the chosen duration and erosion range. Beyond 125 µm it shows the depth in a thicker sample. The density is a frozen global average for the March equinox. It averages over differences between day and night and across latitude. The model uses a fixed 7.6 km/s ram speed at ap 15. The band divides and multiplies density by two as a sensitivity exercise. Real fluence needs density along the trajectory, surface orientation and a measured material erosion yield.</ModelNote>
 
       <ExactValues
         title="Inspect oxygen exposure over time"

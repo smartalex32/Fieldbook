@@ -701,3 +701,8 @@ export const recovery = hours => -100*Math.exp(-hours/7.7);
 
 export const pulseDelayNs = (tecu, ghz) => ionosphericDelay(tecu,ghz*1e9)*1e9/c;
 export const scaledDensity = km => 3*Math.exp(-km/50);
+
+export const layerField = seconds => internalChargingField({
+  seconds, currentDensity:1e-9, resistivity:1e14, relativePermittivity:2.66e-11/CONSTANTS.vacuumPermittivity,
+}).field;
+export const massPercent = mg => 100*mg/2000;

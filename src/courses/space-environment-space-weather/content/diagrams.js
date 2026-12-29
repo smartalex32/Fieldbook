@@ -291,4 +291,52 @@ export const diagrams = {
     'Only one bin contributes',
     'Multiply each flux per cm² per day by its own area in cm² per device. The first product vanishes despite the larger flux. Multiply the sum by 365.25 for a year.',
   ],
+  'film-optic': [
+    'Light lost at the surface',
+    'With 100 units arriving each time, 90 reach the detector before the film forms and 87 afterwards. The film costs three units.',
+  ],
+  'surface-change': [
+    'Which way did the surface move?',
+    'One micrometre of film raises the surface. Removing one micrometre by erosion lowers it. Both changes are enlarged.',
+  ],
+  'surface-arrows': [
+    'A surface gains negative charge',
+    'Three electrons arrive and two leave in the same interval. The extra electron changes the potential of an isolated surface.',
+  ],
+  'buried-field': [
+    'Charge beneath the surface',
+    'Electrons that stop inside the insulator create a field between them and positive charge on the conductor. Leakage limits the build-up.',
+  ],
+  'collector-view': [
+    'Where the lost material goes',
+    'Only 3 of the 12 mg released reach the plate here. That is a quarter of the lost mass.',
+  ],
+  'loss-bars': [
+    'Two checks on the same sample',
+    'The loss of 0.60% stays below its dashed limit. The collected fraction of 0.15% exceeds its own limit.',
+  ],
+  'oxygen-face': [
+    'Oxygen arriving head on',
+    'Each second a square metre of this face sweeps through 7600 m³ of gas. At the example density that brings about 1.02 × 10¹⁸ oxygen atoms.',
+  ],
+  'eroded-edge': [
+    'How far the surface recedes',
+    'Hatching marks the depth the model would remove in three years at 450 km. It assumes a thick unprotected sample and a constant yield.',
+  ],
+  'uv-change': [
+    'The same sunlight heats a changed coating',
+    'Increasing the absorbed fraction from 0.2 to 0.3 adds 10 W of heating for every 100 W received.',
+  ],
+  'joint-slip': [
+    'How far the free ends would separate',
+    'For a 50 K rise the two 100 mm layers would differ in length by 0.1 mm if free to slide. The difference is enlarged.',
+  ],
+  'joint-stress': [
+    'Stress when both ends are held',
+    'Stopping the extra expansion gives 3 MPa in the ideal elastic layer. A joint that can flex may relieve some stress.',
+  ],
+  'cycle-dwell': [
+    'Same swing, different time at the top',
+    'Follow the dashed descent after a one-minute hold or the solid descent after ten minutes. Both tests use a 50 K change.',
+  ],
 };

@@ -21,7 +21,9 @@ import air from './figures/Air.jsx';
 
 import electronics from './figures/Electronics.jsx';
 
-const drawings = { ...electronics, ...air, ...storm, ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
+import materials from './figures/Materials.jsx';
+
+const drawings = { ...materials, ...electronics, ...air, ...storm, ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },

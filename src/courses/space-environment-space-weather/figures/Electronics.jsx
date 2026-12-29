@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow,c,Dot,Hatch,Line,Mark,Slab,Span } from './parts.jsx';
+import { Arrow,c,Dot,Line,Mark,Slab,Span } from './parts.jsx';
 import { Graph,Bars } from './plots.jsx';
 import { doseMargin } from '../labs/models.js';
 

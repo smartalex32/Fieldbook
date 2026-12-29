@@ -28,8 +28,8 @@ function Profiles(){
     {(x,y)=><>
       <Line d={'M'+moderate.map(([h,v])=>x(h)+' '+y(v)).join('L')} dash="6 4" color={c.secondary} width={2.5}/>
       <Dot x={x(450)} y={y(moderate[20][1])} color={c.secondary} hollow/>
-      <Mark x={207} y={81} fill={c.primary}>Active</Mark>
-      <Mark x={255} y={136} fill={c.secondary}>Moderate</Mark>
+      <Mark x={254} y={75} fill={c.primary}>Active</Mark>
+      <Mark x={162} y={99} fill={c.secondary}>Moderate</Mark>
     </>}
   </Graph>;
 }

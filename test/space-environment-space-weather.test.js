@@ -452,3 +452,12 @@ test('device threshold changes leave the incident bins fixed',()=>{
     near(r.required,2*total,.00002);
   }
 });
+
+test('two charging time constants, contamination limit and oxygen facing',()=>{
+  for(const [seconds,field] of [[0,0],[2660,63212],[5320,86466],[7980,95021]]) near(m.layerField(seconds),field,.5);
+  assert.deepEqual([0,2,3,12].map(m.massPercent),[0,.1,.15,.6]);
+  for(const [altitudeKm,exposure,depth] of [[450,1,131.41],[700,1,3.229],[700,.5,1.615],[350,0,0]]){
+    const {flux}=m.atomicOxygen({altitudeKm,exposure});
+    near(m.aoErosion({fluxM2s:flux,years:3}).recessionUm,depth,.005);
+  }
+});
