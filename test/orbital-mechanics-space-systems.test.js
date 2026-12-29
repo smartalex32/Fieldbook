@@ -7,6 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
+import { ascendingCrossing, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
 import {
   acceleration, conicState, cross, dot, dragAcceleration, EARTH_RADIUS, EARTH_SPIN, earthFixedPosition,
@@ -252,4 +253,59 @@ test('coastal science capstone gives a single clipped window and positive averag
     near(windows[0][1], end, 0.001);
   }
   near(nodalRate(radius, 0, 98 * RAD) * 86400 / RAD, 1.01235, 0.00001);
+});
+
+test('the ten-second fall, opposing velocities and signed energy agree with the teaching cases', () => {
+  const { drop, along } = circularDrop(7000, 10);
+  near(drop, 406.73, 0.01);
+  near(2 * circularDrop(7000, 1).along, 15092.1, 0.1);
+  near(along, 75459, 1);
+  nearVector(energyTerms(7000, 7.5), [28.125, -56.94291943, -28.81791943], 1e-7);
+  near(norm(acceleration([7e6, 0, 0])), 8.1347028, 1e-7);
+  near(norm(acceleration([14e6, 0, 0])), 2.0336757, 1e-7);
+  near(period(8e6), 7121.08163, 1e-5);
+});
+
+test('equal times near and far sweep equal areas despite a twofold speed change', () => {
+  const orbit = orbitElements(7000, 1 / 3);
+  const area = angle => {
+    const arc = sweptArc(orbit, angle, -1 / 16, 1 / 16, 512);
+    return arc.slice(1).reduce((sum, point, i) => sum + cross(arc[i], point)[2] / 2, 0);
+  };
+  const expected = Math.PI * 10.5e6 ** 2 * Math.sqrt(8 / 9) / 8;
+  for (const angle of [0, Math.PI]) near(area(angle) / expected, 1, 0.000003);
+  near(orbitReading(orbit, 0).speed / orbitReading(orbit, 180).speed, 2, 1e-12);
+  assert.deepEqual(sweptArc(orbitElements(7000, 1), 0, 0, 1), []);
+});
+
+test('orbit gauge, clipping and phase controls agree on both sides of escape', () => {
+  for (const q of [6500, 7000, 14000]) {
+    for (const e of [0, 0.2, 0.6, 0.99, 1, 1.01, 1.4, 1.6]) {
+      const elements = orbitElements(q, e, 55, 35, 25);
+      const size = orbitSize(elements);
+      assert.equal(size.far === null, e >= 1);
+      assert.equal(size.duration === null, e >= 1);
+      for (const phase of [-size.maxPhase, 0, size.maxPhase]) {
+        const reading = orbitReading(elements, phase);
+        near(reading.radius / (1000 * q), phase === 0 ? 1 : e >= 1 ? 4 : (1 + e) / (1 - e), 1e-9);
+        near(specificEnergy(reading), size.energy, 1e-6);
+      }
+    }
+  }
+});
+
+test('node landmarks and circular phase conventions survive camera changes', () => {
+  const at = (tilt, argument, e = 0) => orbitElements(7000, e, tilt, 90, argument);
+  const first = orbitReading(at(55, 35), 70);
+  const second = orbitReading(at(55, 0), 105);
+  nearVector(first.position, second.position, 1e-8);
+  nearVector(first.velocity, second.velocity, 1e-10);
+  near(first.position[2] / 1000, 5538.681, 0.001);
+  nearVector(ascendingCrossing(at(55, 35)), [0, 7e6, 0], 1e-8);
+  for (const tilt of [0, 180]) {
+    assert.equal(ascendingCrossing(at(tilt, 35)), null);
+    near(orbitReading(at(tilt, 35), 70).position[2], 0, 1e-8);
+  }
+  assert.equal(ascendingCrossing(at(55, 180, 1.4)), null);
+  nearVector(projectOrbit([1, 2, 3], 0, Math.PI / 2), [1, 2], 1e-12);
 });

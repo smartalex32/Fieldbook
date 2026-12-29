@@ -210,8 +210,8 @@ export function integrate(initial, duration, maxStep, forceOptions) {
   return { step, samples };
 }
 
-// Orthographic camera about inertial z, then tilt about screen x.
+// Orthographic camera about inertial z, positive elevation looks down from the north.
 export function projectOrbit(vector, azimuth, elevation) {
   const [x, y, z] = rotateZ(vector, -azimuth);
-  return [x, z * Math.cos(elevation) - y * Math.sin(elevation)];
+  return [x, z * Math.cos(elevation) + y * Math.sin(elevation)];
 }
