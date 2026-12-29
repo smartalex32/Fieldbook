@@ -149,7 +149,7 @@ export function PacketLab({ initialPreset, initialSequence }) {
   const [preset, setPreset] = useState(initialPreset);
   const [hexText, setHex] = useState(packetExamples[initialPreset][1]);
   const [sequence, setSequence] = useState(initialSequence);
-  const header = decodePrimaryHeader(hexText);
+  const header = hexText.replace(/\s/g, '').length > 12 ? { ok: false, error: 'Enter just the six header bytes.' } : decodePrimaryHeader(hexText);
   const counts = sequences[sequence][1];
   const gaps = sequenceGaps(counts);
   const fields = header.ok ? [

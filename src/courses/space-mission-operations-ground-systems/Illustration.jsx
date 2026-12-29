@@ -7,7 +7,9 @@ import Ground from './figures/Ground.jsx';
 import Visibility from './figures/Visibility.jsx';
 import Planning from './figures/Planning.jsx';
 import Tracking from './figures/Tracking.jsx';
+import Packets from './figures/Packets.jsx';
 const drawings = {
+  ...Packets,
   ...Tracking,
   ...Planning,
   ...Visibility,

@@ -175,4 +175,40 @@ export const diagrams = {
     'Two ranges in a plane',
     'Each circle joins positions at one distance from a station. Both highlighted intersections fit these two distances. Other observations can distinguish them.',
   ],
+  'layer-cut': [
+    'A packet inside one frame',
+    'Six header bytes and 32 data bytes make a 38-byte packet. The outer frame has its own boundary and can carry other data.',
+  ],
+  'split-frame': [
+    'One packet across two frames',
+    'The first frame carries 20 bytes of the packet. The next carries the remaining 18. Reassemble the pieces in order.',
+  ],
+  'hex-pair': [
+    'Two digits make eight bits',
+    'In hexadecimal 1F, the 1 contributes sixteen and F contributes fifteen. Together the eight bits represent 31.',
+  ],
+  'packet-words': [
+    'Three words in the header',
+    'Read the highlighted bits in each row. The last word stores 31. Add one for 32 data bytes and six more for the header.',
+  ],
+  'wrap-ring': [
+    'The step after the maximum',
+    'Follow the arc across the wrap from 16,383 to 0. The open circle at 1 shows the missing count between 0 and 2 in this ordered stream.',
+  ],
+  'frame-weave': [
+    'Four slots on one radio link',
+    'The master count advances every time a frame goes out. Two health frames surround two image frames in this example.',
+  ],
+  'counter-gap': [
+    'Where did a count go missing?',
+    'Master count 82 is absent. The two health counts still run from 12 to 13. Check the other channels before assigning the gap.',
+  ],
+  'file-parts': [
+    'Two pieces of one file',
+    'Each half contains 12 Gbit. Matching the expected 24 Gbit is a size check. The receiver still needs to check the contents.',
+  ],
+  'receipt-boundary': [
+    'Where the evidence stops',
+    'The station, file service and archive each report success. The open ring marks a customer receipt still to be found.',
+  ],
 };
