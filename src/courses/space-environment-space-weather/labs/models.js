@@ -490,8 +490,8 @@ export function ionosphericDelay(tecu, frequencyHz) {
  * secondary X-ray term with synthetic coefficients. The curves illustrate those relationships.
  */
 export const REGIMES = Object.freeze({
-  'leo-low': { label: 'LEO 450 km, 51.6° (option A)', electrons: 3, electronScale: 0.55, protons: 0.6, protonScale: 1.5, protonPower: 1, floor: 0.01, letFlux: 3, aoExposed: true, hazards: 'Drag, atomic oxygen, South Atlantic Anomaly protons, debris' },
-  'leo-polar': { label: 'LEO 700 km sun-synchronous (option B)', electrons: 15, electronScale: 0.6, protons: 1.6, protonScale: 1.5, protonPower: 1, floor: 0.02, letFlux: 10, aoExposed: true, hazards: 'Polar-cap solar particles, auroral charging, South Atlantic Anomaly, densest debris band' },
+  'leo-low': { label: 'A · 450 km, 51.6°', electrons: 3, electronScale: 0.55, protons: 0.6, protonScale: 1.5, protonPower: 1, floor: 0.01, letFlux: 3, aoExposed: true, hazards: 'Drag, atomic oxygen, South Atlantic Anomaly protons, debris' },
+  'leo-polar': { label: 'B · 700 km, sun-synchronous', electrons: 15, electronScale: 0.6, protons: 1.6, protonScale: 1.5, protonPower: 1, floor: 0.02, letFlux: 10, aoExposed: true, hazards: 'Polar-cap solar particles, auroral charging, South Atlantic Anomaly, drag, atomic oxygen and debris' },
   meo: { label: 'MEO 20 200 km, 55°', electrons: 6000, electronScale: 0.85, protons: 3, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 35, floor: 0.02, letFlux: 25, aoExposed: false, hazards: 'Outer-belt electrons, internal charging, high total dose' },
   geo: { label: 'GEO 35 786 km', electrons: 1500, electronScale: 0.7, protons: 0.5, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 18, floor: 0.02, letFlux: 28, aoExposed: false, hazards: 'Surface and internal charging, outer-belt electrons, solar particles, magnetopause crossings' },
   interplanetary: { label: 'Interplanetary near 1 au', electrons: 0, electronScale: 1, protons: 4, protonScale: 1, protonPower: 1.3, floor: 0.02, letFlux: 30, aoExposed: false, hazards: 'Unshielded solar particle events and galactic cosmic rays' },

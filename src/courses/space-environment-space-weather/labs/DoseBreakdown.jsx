@@ -1,20 +1,21 @@
 import React from 'react';
 import { c, Dot, Line, Mark } from '../figures/parts.jsx';
+import { chart } from './views.jsx';
 import { annualDose } from './models.js';
 import { Drawing } from './Experiment.jsx';
 
 const sources = [
-  ['electron', 'Electrons', c.primary],
-  ['proton', 'Protons', c.secondary],
-  ['secondaryXRay', 'X-rays', c.accent],
+  ['electron', 'Electrons', chart.cyan],
+  ['proton', 'Protons', chart.violet],
+  ['secondaryXRay', 'X-rays', chart.accent],
   ['floor', 'Other', c.axis],
 ];
 const regimes = [
-  ['leo-low', 'A'],
-  ['leo-polar', 'B'],
-  ['meo', 'Medium'],
-  ['geo', 'GEO'],
-  ['interplanetary', 'Cruise'],
+  ['leo-low', 'A · 450 km'],
+  ['leo-polar', 'B · 700 km'],
+  ['meo', 'Medium orbit'],
+  ['geo', 'Geostationary'],
+  ['interplanetary', 'Interplanetary'],
 ];
 
 export function DoseBreakdown({ regime, shieldMm, years, comparison }) {

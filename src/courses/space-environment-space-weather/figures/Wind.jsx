@@ -52,7 +52,7 @@ function Travel() {
       {[
         [499 / 60, 'Light · 499 s', 26],
         [transitHours(1000) * 60, 'Cloud · 41.6 h', 61],
-        [transitHours(400) * 60, 'Wind · 4.33 d', 99],
+        [transitHours(400) * 60, 'Wind · 4.33 d', 26],
       ].map(([v, s, y], i) => (
         <g key={s}>
           <Line d={`M${x(v)} ${y + 9}V139`} color={i ? c.primary : c.accent} />
