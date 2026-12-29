@@ -30,7 +30,7 @@ export function uncertainty({ reading, calibration, combined, centre, low, high 
       {line('M92 155L164 ' + y, warm, 3, '6 4')}
       {calibration >= 0.02 && line('M154 155v-10h10', grey, 1.4)}
       {dot(164, y, 4, teal)}
-      {label(115, 26, 'N-04', ink)}
+      {label(115, 26, 'Film F-03', ink)}
       {label(128, 180, 'Reading ' + reading + ' µm', blue)}
       {label(184, 72, 'Calibration', teal, 'start')}
       {label(184, 94, calibration.toFixed(2) + ' µm', teal, 'start')}
@@ -131,7 +131,7 @@ export default {
       )),
   ),
   'specimens-and-controls': drawing(
-    'Trace both cuts to board E-17',
+    'Trace both pieces to board E-17',
     'Schematic plan. The notch fixes the orientation. Photograph the intact board before cutting. Take E-17-A at the suspect contact and retain the half with E-17-B for comparison.',
     222,
     () => (

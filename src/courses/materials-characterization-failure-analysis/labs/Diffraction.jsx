@@ -119,15 +119,15 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
   const scanned = model.values.filter(([x]) => x <= scanX);
   return <Lab controls={controls} metrics={[
     ['Gaussian component width at half maximum', coordinate(model.fwhm)],
-    [raman ? 'Selected first centre' : 'Common model centre', coordinate(model.lines[0].centre)],
+    [raman ? 'Selected first centre' : 'Shared line centre', coordinate(model.lines[0].centre)],
     ['Pattern evidence', raman ? 'Neighbouring bands can blend' : 'Shared first line is ambiguous'],
-    ['Model signal at ' + coordinate(comparisonX), number(comparisonSignal, 5)],
+    ['Predicted signal at ' + coordinate(comparisonX), number(comparisonSignal, 5)],
   ]} headers={['Assigned reference line', 'Nominal centre', 'Simulated centre', 'Simulated component height']} rows={rows}
     interpretation={raman
       ? 'A wider component can make its neighbour hard to separate on the dashed synthetic curve. Compare additional bands before identifying a compound.'
       : 'Each line appears when the detector reaches the angle at which reflections from one set of planes add in step. A shared line can fit both phases. Compare additional lines before assigning the phase. Inferring composition from height would require a different model.'}>
     <DualStage>
-      <PlotStage formula={raman ? 'Raman shift = laser − scattered' : 'nλ = 2d sin θ'} status={raman ? 'Spectrometer' : 'θ–2θ scan'}
+      <PlotStage formula={raman ? 'Raman shift · wavenumber lost' : 'nλ = 2d sin θ'} status={raman ? 'Spectrometer' : 'θ–2θ scan'}
         captionLeft="Instrument geometry, schematic">
         {raman ? <Spectrometer shift={Math.round(scanX)} range={range} /> : <Goniometer twoTheta={scanX} scanning={scanning} />}
         <div className="characterization-stage-foot">
@@ -136,7 +136,7 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
             readout={scanning ? 'Scan at ' + number(scanX, 1) + ' ' + unit : 'Scan complete'} />
         </div>
       </PlotStage>
-      <PlotStage formula={raman ? 'Synthetic Raman lines' : 'Cu Kα, first order'}
+      <PlotStage formula={raman ? 'Synthetic Raman lines' : 'Copper X-rays · first order'}
         status={raman ? 'Bands can blend' : 'Shared line is ambiguous'} tone="signal">
         <Plot height={256} axes={{ label: raman ? 'Synthetic Raman pattern with assigned candidate line positions' :
           'Synthetic diffraction pattern with an ambiguous common line at ' + coordinate(model.lines[0].centre),

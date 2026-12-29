@@ -37,9 +37,9 @@ export default function Uncertainty({ calibration }) {
           ? 'The band widens as calibration uncertainty grows. The corrected thickness stays at 4.18 µm.'
           : 'The reading alone still contributes 0.12 µm.'
       }
-      interpretation="The diagonal gives the half-width. The horizontal axis below uses a different scale to show the band around the corrected reading."
+      interpretation="The diagonal gives the half-width. The lower axis shows thickness. The centre stays fixed and each edge sits one diagonal length away."
     >
-      <PlotStage formula="N-04 · Film thickness" status={'±' + combined.toFixed(3) + ' µm'}>
+      <PlotStage formula="F-03 · Film thickness" status={'±' + combined.toFixed(3) + ' µm'}>
         <Schematic
           width={400}
           height={304}
