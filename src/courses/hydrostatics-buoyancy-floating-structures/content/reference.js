@@ -58,7 +58,7 @@ export const reference = {
 export const equationNotation = {
   'density-and-depth': { p_g: 'Gauge pressure, Pa.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', h: 'Vertical depth below the free surface, m.' },
   'loads-on-plane-surfaces': { F: 'Resultant normal force, N.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', h_c: 'Vertical depth of the wetted area centroid, m.', A: 'Wetted area, m².' },
-  'centre-of-pressure': { I_c: 'Second moment of wetted area about the horizontal axis through the face centroid, m⁴.', '\\alpha': 'Face angle above horizontal.', h_c: 'Vertical depth of the face centroid, m.', A: 'Wetted face area, m².' },
+  'centre-of-pressure': { kPa: 'Kilopascals, each equal to a thousand pascals of pressure.', I_c: 'Second moment of wetted area about the horizontal axis through the face centroid, m⁴.', '\\alpha': 'Face angle above horizontal.', h_c: 'Vertical depth of the face centroid, m.', A: 'Wetted face area, m².' },
   'archimedes-and-draft': { F_B: 'Buoyant force, N.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', V: 'Displaced volume, m³.', W: 'Weight, N.', m: 'Mass of the floating body, kg.' },
   'weight-ledger-and-moments': { r_G: 'Coordinate of the combined gravity centre, m.', r_i: 'Coordinate of item i, m.', m_i: 'Item mass, kg.', m: 'Total mass, kg.', i: 'Index of the item.' },
   'waterplane-and-metacentre': {

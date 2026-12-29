@@ -120,7 +120,7 @@ export const equationNotation = {
   'trees-and-spanning': forLesson('n', 'm'),
   'euler-and-hamilton': forLesson('n'),
   planarity: { ...forLesson('n', 'm'), F: 'Number of faces, including the unbounded face.' },
-  'graph-coloring': { q: 'Number of vertices that are all adjacent to one another. Each needs a different colour.', ...forLesson('G', '\\mu_{\\max}'), '\\chi': 'Minimum number of colours in a proper vertex colouring.', '\\Delta': 'Largest vertex degree.' },
+  'graph-coloring': { q: 'Number of vertices that are all adjacent to one another. Each needs a different colour.', G: 'The graph whose vertices are being coloured.', ...forLesson('\\mu_{\\max}'), '\\chi': 'Minimum number of colours in a proper vertex colouring.', '\\Delta': 'Largest vertex degree.' },
   'matchings-and-covers': { X: 'Subset of vertices on the side we want to match.', N: 'Gives all neighbours of a set of vertices, here the jobs at least one technician in the set can do.' },
   'cliques-independent-sets': forLesson('n', 'm', 'k_v', 'v'),
   'connectivity-and-cuts': { '\\kappa': 'Vertex connectivity.', '\\lambda_E': 'Edge connectivity.', '\\delta': 'Smallest vertex degree.' },

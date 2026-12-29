@@ -93,6 +93,8 @@ export default {
     't': 'Plate thickness, in metres.',
   },
   'torsion-of-circular-shafts': {
+    'V': 'Shear force acting across the section, in newtons.',
+    'A': 'Area over which the shear force acts, in square metres.',
     'd': 'Diameter of a solid shaft or inside diameter of a hollow shaft, in metres or millimetres.',
     'D': 'Outside diameter of the hollow shaft, in millimetres in the example.',
     '\\omega': 'Shaft rotation rate, in radians per second.',
@@ -141,6 +143,7 @@ export default {
     'h': 'Section depth, in metres.',
   },
   'beam-deflection': {
+    '\\delta': 'Downward movement of the beam at the central load, in metres.',
     'L': 'Beam length between supports or from the fixed end to the free tip, in metres.',
     'w': 'Downward-positive deflection, in metres.',
     'q': 'Uniform downward load intensity, in newtons per metre.',
@@ -298,6 +301,10 @@ export default {
     '\\mathbf f': 'Vector of nodal forces, in newtons.',
   },
   'verification-and-validation-of-structures': {
+    'k': 'Axial stiffness of the bar element, the force per metre of extension, in newtons per metre.',
+    'E': 'Young’s modulus of the bar material, the stress per unit of elastic strain, in pascals.',
+    'A': 'Cross-sectional area of the bar element, in square metres.',
+    '\\ell': 'Length of the bar element, in metres.',
     'h': 'Typical element length on the coarsest mesh, in the model’s units of length.',
     'p': 'Observed order of convergence.',
     'f_1': 'Result on the coarsest mesh.',
