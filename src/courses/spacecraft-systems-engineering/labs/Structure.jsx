@@ -100,7 +100,7 @@ export default function Structure({ view }) {
   const status = stress
     ? 'MoS ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
     : 'f_lat ' + fixed(result.lateralFrequencyHz, 1) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
-  return <Lab scope="Input: 100 kg supported mass and synthetic launch loads. Model: mass on a thin-walled tube. Decision: frequency and strength screens."
+  return <Lab scope="A thin tube supports 100 kg. Check how fast it shakes and whether it can carry the load."
     controls={<>
       <Select name="Illustrative material" value={material} onChange={setMaterial} wide
         choices={Object.entries(MATERIALS).map(([key, value]) => [key, value.label])} />
@@ -118,7 +118,7 @@ export default function Structure({ view }) {
       ['Decisions', (lateralPass ? 'Lateral pass' : 'Lateral below 25 Hz') + ' · ' +
         strengthLabel + (strengthPass ? ' pass' : ' exceeded'), lateralPass && strengthPass ? 'success' : 'danger'],
     ]}
-    assumptions="Rigid mass on a massless, clamped tube for frequency. The illustrative factors are 1.25 against metal yield and 1.5 against composite ultimate strength in the nominal loading direction. Real laminate strength depends on layup, loading direction and failure mode. The lower-modulus case tests sensitivity. No joints, local modes, amplification, buckling or flight allowables."
+    assumptions="The tube is fixed at the base. We ignore its mass when finding the frequency. The illustrative factors are 1.25 against metal yield and 1.5 against composite ultimate strength in the nominal loading direction. Real laminate strength depends on layup, loading direction and failure mode. The lower-modulus case tests sensitivity. The calculation omits joints, local vibration and buckling."
     headers={['Model estimate', 'Value', 'Unit']}
     rows={[
       ['Axial frequency', fixed(result.axialFrequencyHz, 2), 'Hz'], ['Lateral frequency', fixed(result.lateralFrequencyHz, 2), 'Hz'],

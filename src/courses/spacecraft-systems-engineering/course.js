@@ -104,6 +104,7 @@ export default {
   glossary,
   reference,
   labs: {
+    'rod-expansion': { title: 'Compare two expanding rods', Component: lazy(() => import('./labs/Expansion.jsx')) },
     'recorder-queue': { title: 'Move the ground contact', Component: lazy(() => import('./labs/Queue.jsx')) },
     'battery-offset': { title: 'Slide the battery past the centre mark', Component: lazy(() => import('./labs/Balance.jsx')) },
     'pointing-offset': { title: 'Where does the lake pixel land?', Component: lazy(() => import('./labs/Pointing.jsx')) },

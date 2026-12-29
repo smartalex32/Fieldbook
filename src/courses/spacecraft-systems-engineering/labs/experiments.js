@@ -14,3 +14,5 @@ export function recorder(after) {
   }
   return { events, peak: Math.max(...events.map(([, value]) => value)), end: stored };
 }
+
+export const extensionMicrons = (material, deltaK) => 0.4 * material.expansionPerK * 1e6 * deltaK;
