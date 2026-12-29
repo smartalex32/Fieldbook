@@ -164,7 +164,7 @@ function Activities() {
 
 function CompareStarts() {
   const x = t => 32 + 22 * t;
-  const y = w => 234 - 0.42 * w;
+  const y = w => 254 - 0.42 * w;
   return (
     <>
       {[0, 6].map((offset, i) => {
@@ -186,10 +186,10 @@ function CompareStarts() {
         );
       })}
       <Line d={`M32 ${y(360)}H384`} color={c.accent} dash="3 5" />
-      <Label x={303} y={74}>
+      <Label x={303} y={94}>
         360 W limit
       </Label>
-      <Ruler x={x} y={234} values={[0, 4, 8, 12, 16]} label="Minutes after 13:40" />
+      <Ruler x={x} y={254} values={[0, 4, 8, 12, 16]} label="Minutes after 13:40" />
     </>
   );
 }
@@ -304,7 +304,7 @@ export default {
   'recorder-step': [214, Storage],
   'recorder-peaks': [214, () => <Storage peak />],
   'activity-bars': [280, Activities],
-  'power-cap': [308, CompareStarts],
+  'power-cap': [328, CompareStarts],
   'shadow-energy': [210, Battery],
   'image-phase': [237, ImagePhase],
   'charge-floor': [240, Floor],
