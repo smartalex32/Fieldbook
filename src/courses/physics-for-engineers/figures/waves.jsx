@@ -258,7 +258,7 @@ function Packet() {
               3,
             ),
           )}
-          {label(319, 75, i ? '3.82 eV' : '1.91 eV')}
+          {label(319, 75, i ? '3.81 eV' : '1.91 eV')}
         </g>
       ))}
       {span(22, 34, 127, 34)}
@@ -358,7 +358,7 @@ export default {
     236,
     Packet,
     'Count equal packets at the same wavelength',
-    'Each 650 nm photon carries about 3.06 × 10⁻¹⁹ J, or 1.91 electronvolts (eV). Two photons carry 3.82 eV in total. The waves indicate wavelength only.',
+    'Each 650 nm photon carries about 3.06 × 10⁻¹⁹ J, or 1.91 electronvolts (eV). Double the unrounded energy (about 1.90745 eV) to get 3.81 eV for two photons. The waves indicate wavelength only.',
   ],
   'clock-ratio': [
     240,
