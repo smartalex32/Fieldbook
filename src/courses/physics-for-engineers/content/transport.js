@@ -3,7 +3,10 @@ import { cfd, choking, feynman, fluidDynamics, gasFlow, heatTransfer, si, univer
 export const fluids = [
   {
     id: 'pressure-and-buoyancy',
-    intuition: 'After a storm a submerged probe reads more pressure. Before calling it a rise in the river, subtract the pressure from the air above the water.',
+    lab: 'probe',
+    labPrompt: 'Raise air pressure to 105 kPa. Does the depth change? Compare the two dials before moving the surface.',
+    labModelNote: 'The absolute reading includes the air above the surface. Only the excess above air tells us the water depth.',
+    intuition: 'How does a floating bottle stay up? Water pushes harder on its underside. To measure that extra push, put a probe below the surface. Before calling it a rise in the river, subtract the pressure from the air above the water.',
     title: 'Pressure, depth and buoyancy',
     summary: 'Translate the station’s pressure reading into water depth and determine how much water a float displaces.',
     outcome: 'Compute signed gauge pressure and predict equilibrium displacement of a float.',
@@ -13,7 +16,7 @@ export const fluids = [
     concepts: [
       {
         title: 'A water column has weight',
-        text: String.raw`Pressure \(p\) (Pa) is normal force per area. In a static liquid of constant density \(\rho\) (kg/m³), vertical force balance on a thin layer gives \(dp/dz=-\rho g\) with height \(z\) (m) positive upward and local gravity \(g\) (m/s²). At depth \(d\) (m) below the free surface, \(p=p_{\rm air}+\rho gd\), where \(p_{\rm air}\) (Pa) is the absolute air pressure. Gauge pressure relative to that same air is just \(\rho gd\).`,
+        text: String.raw`An absolute reading uses vacuum as zero, so it includes air pressing on the river. Pressure \(p\) (Pa) is the force at right angles to a surface divided by its area. In a static liquid of constant density \(\rho\) (kg/m³), vertical force balance on a thin layer gives \(dp/dz=-\rho g\) with height \(z\) (m) positive upward and local gravity \(g\) (m/s²). At depth \(d\) (m) below the free surface, \(p=p_{\rm air}+\rho gd\), where \(p_{\rm air}\) (Pa) is the absolute air pressure. Gauge pressure relative to that same air is just \(\rho gd\).`,
       },
       {
         title: 'The difference in pressure supports a float',
@@ -30,7 +33,7 @@ export const fluids = [
   },
   {
     id: 'continuity-and-bernoulli',
-    intuition: 'Water speeds up in a narrower section of a full pipe. Use the same water flow through both sections, then account separately for pressure, height and losses.',
+    intuition: 'Why does a hose jet speed up at a narrow end? Use the same water flow through both sections, then account separately for pressure, height and losses.',
     title: 'Continuity and Bernoulli’s equation',
     summary: 'Follow water through a change in pipe area and compare ideal pressure with a loss budget.',
     outcome: 'Predict section speed and pressure for steady flow, then identify effects requiring extra terms.',
@@ -38,16 +41,16 @@ export const fluids = [
     prerequisites: ['pressure-and-buoyancy', 'work-energy-power'],
     figureAfter: 'Follow mass through a section',
     lab: 'fluid',
-    labPrompt: 'Set inlet speed to 1 m/s and halve the outlet diameter at equal elevations. Compare outlet speed and pressure, then reduce speed to zero and raise the outlet.',
+    labPrompt: 'Reduce the diameter ratio from 0.75 to 0.50. Watch the outlet pressure and speed. Then set speed to zero and raise the outlet.',
     labModelNote: 'An outlet above the inlet has lower pressure even with the water at rest. During flow a contraction adds a dynamic pressure change.',
     concepts: [
       {
         title: 'Follow mass through a section',
-        text: String.raw`A control volume is a region bounded by surfaces you choose. Through a section of area \(A\) (m²), uniform normal speed \(v\) (m/s) carries volume flow \(\dot V=Av\) (m³/s) and mass flow \(\dot m=\rho Av\) (kg/s). At steady state with one inlet, one outlet and no leakage, inlet and outlet mass rates match. For fixed density, \(A_1v_1=A_2v_2\). Halving a circular diameter quarters area.`,
+        text: String.raw`A control volume is a region bounded by surfaces you choose. Through a section of area \(A\) (m²), uniform normal speed \(v\) (m/s) carries volume flow \(\dot V=Av\) (m³/s) and mass flow \(\dot m=\rho Av\) (kg/s). At steady state with one inlet, one outlet and no leakage, inlet and outlet mass rates match. The dots over volume and mass mean rates per second. Use subscripts 1 and 2 for inlet and outlet. For fixed density, \(A_1v_1=A_2v_2\). Halving a circular diameter quarters area.`,
       },
       {
         title: 'Follow mechanical energy along a streamline',
-        text: String.raw`A **streamline** follows the direction of a flow at every point, the way an arrow drawn on water would point along its motion. In steady, incompressible, inviscid flow with only gravity as a body force, \(p+\tfrac12\rho v^2+\rho gz\) is constant along a streamline. All three terms have units Pa. Pressure \(p\) (Pa), speed \(v\) (m/s), density \(\rho\) (kg/m³), gravity \(g\) (m/s²) and elevation \(z\) (m) must refer to consistent stations and references. Across streamlines the constant can differ.`,
+        text: String.raw`A **streamline** follows the direction of a flow at every point, the way an arrow drawn on water would point along its motion. Suppose the flow stays steady, the density stays constant and we ignore friction. Then in this incompressible, inviscid flow with only gravity as a body force, \(p+\tfrac12\rho v^2+\rho gz\) is constant along a streamline. All three terms have units Pa. Pressure \(p\) (Pa), speed \(v\) (m/s), density \(\rho\) (kg/m³), gravity \(g\) (m/s²) and elevation \(z\) (m) must refer to consistent stations and references. Across streamlines the constant can differ.`,
       },
       {
         title: 'Budget head in real hardware',
@@ -60,7 +63,7 @@ export const fluids = [
   },
   {
     id: 'viscous-flow-and-loads',
-    intuition: 'Water rubs along a narrow sample tube, and air pushes on a station enclosure outside. Look at where each fluid moves and where the load acts before using a formula.',
+    intuition: 'Why is a thin drinking straw hard to draw through? Water rubs along a narrow sample tube, and air pushes on a station enclosure outside. Look at where each fluid moves and where the load acts before using a formula.',
     title: 'Viscosity, boundary layers, drag and lift',
     summary: 'Estimate pipe loss and distinguish the effects of shear, separation and pressure around a station enclosure.',
     outcome: 'Compute a Reynolds number, choose a friction model and interpret fluid force components.',
@@ -70,7 +73,7 @@ export const fluids = [
     concepts: [
       {
         title: 'Viscosity transfers momentum across layers',
-        text: String.raw`For a Newtonian fluid in simple shear, shear stress \(\tau_{\rm shear}=\mu\,du/dy\) (Pa). Here dynamic viscosity \(\mu\) is in Pa·s, and \(du/dy\) is the velocity gradient in s⁻¹ normal to the surface. Reynolds number \(\mathrm{Re}=\rho vL/\mu\) compares inertial to viscous effects using density \(\rho\) (kg/m³), speed \(v\) (m/s) and a specified length \(L\) (m). For pipe flow use inside diameter and bulk speed.`,
+        text: String.raw`Viscosity measures resistance to neighbouring layers sliding past one another. Shear stress means the sideways force per unit area. In a Newtonian fluid it is proportional to how quickly speed u changes with distance y across layers. In simple shear, \(\tau_{\rm shear}=\mu\,du/dy\) (Pa). Here dynamic viscosity \(\mu\) is in Pa·s, and \(du/dy\) is the velocity gradient in s⁻¹ normal to the surface. Reynolds number \(\mathrm{Re}=\rho vL/\mu\) compares inertial to viscous effects using density \(\rho\) (kg/m³), speed \(v\) (m/s) and a specified length \(L\) (m). For pipe flow use inside diameter and bulk speed.`,
       },
       {
         title: 'A wall develops a boundary layer',
@@ -87,7 +90,10 @@ export const fluids = [
   },
   {
     id: 'flow-similarity-and-cfd',
-    intuition: 'A small copy of the intake has the right shape, but water in it may respond differently. Check which effects must stay in the same proportion to make the trial useful.',
+    lab: 'similarity',
+    labPrompt: 'Shrink the length fraction from a half to a quarter. Can one speed match both effects? Then try full size.',
+    labModelNote: 'The solid curve matches the Reynolds number and the dashed curve matches the Froude number.',
+    intuition: 'Will a half-size river model make the right waves? A scale model can copy shape yet give the wrong balance of forces. Check which effects must stay in the same proportion to make the trial useful.',
     title: 'Flow similarity, compressibility and CFD',
     summary: 'Design a scaled intake trial and decide what evidence a computation needs.',
     outcome: 'Select dimensionless groups for a regime and distinguish convergence checks from validation.',
@@ -104,7 +110,7 @@ export const fluids = [
       },
       {
         title: 'Give the numerical model a physical target',
-        text: 'Computational fluid dynamics (CFD) splits the space the fluid occupies into a grid or mesh. It uses conservation of mass and momentum, and often energy, to calculate how the flow behaves across that mesh. Specify wall, inlet and outlet conditions, fluid properties and any turbulence closure. Check the mass residual and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
+        text: 'Computational fluid dynamics (CFD) splits the space the fluid occupies into a grid or mesh. It uses conservation of mass and momentum, and often energy, to calculate how the flow behaves across that mesh. Specify wall, inlet and outlet conditions, fluid properties and any turbulence closure. The mass residual is the imbalance left after accounting for storage. With steady inflow of 2 kg/s and outflow of 1.98 kg/s it is 0.02 kg/s. Check that imbalance and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
       },
     ],
     examples: [{ title: 'A half-scale free-surface intake', text: 'With the same water, matching Reynolds number at half length requires twice the speed. Matching Froude instead requires 0.707 times full-scale speed. If drawdown of the surface drives the decision, prioritise Froude similarity and check whether the Reynolds mismatch changes separation or losses.' }],
@@ -116,7 +122,7 @@ export const fluids = [
 export const thermodynamics = [
   {
     id: 'thermal-states-and-ideal-gas',
-    intuition: 'A sealed instrument housing warms in the sun. The gas has the same amount and space, so the pressure changes. Use an absolute temperature scale to predict by how much.',
+    intuition: 'Why does a sealed box push outwards in sunshine? The gas has the same amount and space, so the pressure changes. Use an absolute temperature scale to predict by how much.',
     title: 'Thermal states and the ideal gas',
     summary: 'Use absolute pressure and temperature to estimate how a sealed instrument housing responds to warming.',
     outcome: 'Identify state variables and calculate a pressure ratio for a fixed amount of gas.',
@@ -125,11 +131,11 @@ export const thermodynamics = [
     concepts: [
       {
         title: 'A state describes equilibrium',
-        text: 'A thermodynamic system is the chosen matter or region. Its equilibrium state has measurable properties such as pressure, volume and temperature. The zeroth law underlies thermometry. If a thermometer is in thermal equilibrium with each of two systems under the same reading, the two systems are at the same temperature. A hot enclosure may need time to reach near-uniform conditions.',
+        text: 'A thermodynamic system is the chosen matter or region. At equilibrium there is no net change or unbalanced drive for change. We describe that state with properties such as pressure, volume and temperature. The zeroth law underlies thermometry. If a thermometer is in thermal equilibrium with each of two systems under the same reading, the two systems are at the same temperature. A hot enclosure may need time to reach near-uniform conditions.',
       },
       {
         title: 'Use kelvin and absolute pressure',
-        text: String.raw`For a dilute gas near equilibrium, \(pV=nRT\). Pressure \(p\) is absolute in Pa, volume \(V\) is in m³, amount \(n\) is in mol, the gas constant \(R\) is approximately 8.314 J/(mol·K), and \(T\) is in K. Add 273.15 to a numerical temperature in °C to get kelvin. A temperature difference has the same size in the two units. The equation is a constitutive relation, which gives material behaviour under specified conditions.`,
+        text: String.raw`A mole (mol) counts a fixed number of particles. Here the count stays the same. For a dilute gas near equilibrium, \(pV=nRT\). Pressure \(p\) is absolute in Pa, volume \(V\) is in m³, amount \(n\) is in mol, the gas constant \(R\) is approximately 8.314 J/(mol·K), and \(T\) is in K. Add 273.15 to a numerical temperature in °C to get kelvin. A temperature difference has the same size in the two units. The equation is a constitutive relation, which gives material behaviour under specified conditions.`,
       },
       {
         title: 'Name which variables are held fixed',
@@ -142,7 +148,7 @@ export const thermodynamics = [
   },
   {
     id: 'first-law-and-processes',
-    intuition: 'A gas can expand to the same final volume along different pressure paths. Compare how much heat and work cross the boundary along each path.',
+    intuition: 'Why does an expanding gas cool in an insulated cylinder? A gas can expand to the same final volume along different pressure paths. Compare how much heat and work cross the boundary along each path.',
     title: 'The first law and thermodynamic paths',
     summary: 'Read a pressure–volume diagram and trace energy across the boundary during gas expansion.',
     outcome: 'Compute boundary work and distinguish isothermal, adiabatic and constant-volume processes.',
@@ -150,7 +156,7 @@ export const thermodynamics = [
     prerequisites: ['thermal-states-and-ideal-gas', 'work-energy-power'],
     figureAfter: 'Boundary work is an area',
     lab: 'gas',
-    labPrompt: 'At a volume ratio of 2, switch between isothermal and reversible adiabatic paths. Compare work and final temperature, then return volume ratio to 1.',
+    labPrompt: 'At twice the starting volume, switch from constant temperature to reversible insulated expansion. Compare the shaded area and the thermometer. Then try a volume ratio of 1.',
     labModelNote: 'The area under the pressure–volume curve gives work by the gas. Between the same two volumes, the isothermal path delivers more work because heat enters as the gas expands.',
     concepts: [
       {
@@ -159,7 +165,7 @@ export const thermodynamics = [
       },
       {
         title: 'Boundary work is an area',
-        text: String.raw`During quasi-static expansion against the gas pressure, \(W=\int p\,dV\) (J) is area under the pressure–volume path, with \(p\) in Pa and volume \(V\) in m³. At fixed volume the boundary work is zero. Isothermal means constant temperature. For a fixed amount \(n\) (mol) of ideal gas the isothermal work is \(nRT\ln(V_2/V_1)\), with \(R\) in J/(mol·K), \(T\) in K and \(V_2,V_1\) in m³.`,
+        text: String.raw`The piston sweeps out a little volume with each move. Multiply that volume by the resisting pressure to find the work done in that move. In quasi-static expansion the gas stays so close to balance that we can use its pressure for this sum. Then \(W=\int p\,dV\) (J) is area under the pressure–volume path, with \(p\) in Pa and volume \(V\) in m³. At fixed volume the boundary work is zero. Isothermal means constant temperature. For a fixed amount \(n\) (mol) of ideal gas the isothermal work is \(nRT\ln(V_2/V_1)\), with \(R\) in J/(mol·K), \(T\) in K and \(V_2,V_1\) in m³.`,
       },
       {
         title: 'Insulation changes the path',
@@ -172,7 +178,10 @@ export const thermodynamics = [
   },
   {
     id: 'entropy-and-machines',
-    intuition: 'A cooler must move heat from an enclosure to warmer air. Track the work it needs and ask what the best possible cooler could achieve.',
+    lab: 'cooler',
+    labPrompt: 'Raise the hot side to 330 K. What happens to the shortest possible work arrow? Check the heat reaching the room.',
+    labModelNote: 'This comparison holds the cold space at 290 K and the cooling rate at 58 W.',
+    intuition: 'Why is the back of a fridge warm? A cooler must move heat from an enclosure to warmer air. Track the work it needs and ask what the best possible cooler could achieve.',
     title: 'Entropy, engines and heat pumps',
     summary: 'Use the second law to screen cooling and power claims for the Cedar enclosure.',
     outcome: 'Compute reversible limits and distinguish thermal efficiency from coefficient of performance.',
@@ -181,7 +190,7 @@ export const thermodynamics = [
     concepts: [
       {
         title: 'Energy balances give direction only with entropy',
-        text: String.raw`Entropy \(S\) (J/K) is a state property. For a reversible heat increment \(\delta Q_{\rm rev}\) (J) at absolute temperature \(T\) (K), \(dS=\delta Q_{\rm rev}/T\). Irreversible processes generate entropy. A subsystem can lose entropy by exporting heat. For an isolated total system \(\Delta S\ge0\). Transfer of heat magnitude \(Q\) from hot to cold reservoirs creates \(Q(1/T_c-1/T_h)\) J/K, where \(T_h>T_c\) are their kelvin temperatures. The third law places a further limit on cooling. A finite sequence of cooling steps cannot reach absolute zero.`,
+        text: String.raw`Imagine two large bodies that barely change temperature as heat passes between them. We call each a reservoir. To see which way heat can flow on its own, compare the heat transferred per kelvin on each side. Entropy \(S\) (J/K) is a state property. For a reversible heat increment \(\delta Q_{\rm rev}\) (J) at absolute temperature \(T\) (K), \(dS=\delta Q_{\rm rev}/T\). Irreversible processes generate entropy. A subsystem can lose entropy by exporting heat. For an isolated total system \(\Delta S\ge0\). Transfer of heat magnitude \(Q\) from hot to cold reservoirs creates \(Q(1/T_c-1/T_h)\) J/K, where \(T_h>T_c\) are their kelvin temperatures. The third law places a further limit on cooling. A finite sequence of cooling steps cannot reach absolute zero.`,
       },
       {
         title: 'An engine rejects some input heat',
@@ -201,7 +210,7 @@ export const thermodynamics = [
 export const heat = [
   {
     id: 'heat-paths-and-resistance',
-    intuition: 'Heat from an instrument can pass through the wall, into passing air or toward nearby surfaces. Draw those paths before calculating the total heat lost.',
+    intuition: 'Can a bolt let heat bypass insulation? Heat from an instrument can pass through the wall, into passing air or toward nearby surfaces. Draw those paths before calculating the total heat lost.',
     title: 'Conduction, convection and radiation',
     summary: 'Build a steady thermal-resistance model of an instrument wall and decide when to include radiation.',
     outcome: 'Compute the heat rate through a wall and identify series and parallel heat paths.',
@@ -211,11 +220,11 @@ export const heat = [
     concepts: [
       {
         title: 'A wall conducts down a temperature gradient',
-        text: String.raw`Fourier’s law gives heat flux \(q''=-k_{\rm th}\,dT/dx\) (W/m²) through a material of thermal conductivity \(k_{\rm th}\) in W/(m·K), with temperature \(T\) in K and distance \(x\) in m. A steady plane layer of thickness \(L\) (m), area \(A\) (m²) and constant conductivity has thermal resistance \(R_\theta=L/(k_{\rm th}A)\) in K/W and heat rate \(\dot Q=\Delta T/R_\theta\) in W.`,
+        text: String.raw`Heat flux measures power crossing each square metre. The temperature gradient is the change per metre through the wall. Fourier’s law gives heat flux \(q''=-k_{\rm th}\,dT/dx\) (W/m²) through a material of thermal conductivity \(k_{\rm th}\) in W/(m·K), with temperature \(T\) in K and distance \(x\) in m. A steady plane layer of thickness \(L\) (m), area \(A\) (m²) and constant conductivity has thermal resistance \(R_\theta=L/(k_{\rm th}A)\) in K/W and heat rate \(\dot Q=\Delta T/R_\theta\) in W.`,
       },
       {
         title: 'The surface exchanges heat with its surroundings',
-        text: String.raw`Convection uses \(\dot Q=hA(T_s-T_\infty)\) for surface temperature \(T_s\) and bulk fluid temperature \(T_\infty\) in K. The coefficient \(h\) in W/(m²·K) depends on geometry and flow, and gives resistance \(1/(hA)\). A small diffuse grey surface facing a large isothermal surrounding can also exchange radiation: \(\dot Q=\varepsilon\sigma A(T_s^4-T_{\rm sur}^4)\), with emissivity \(\varepsilon\) dimensionless, \(\sigma\approx5.6704\times10^{-8}\) W/(m²·K⁴) and absolute surrounding temperature \(T_{\rm sur}\) in K. A sunlit surface additionally absorbs shortwave power.`,
+        text: String.raw`Bulk temperature means the fluid temperature away from the wall. Convection uses \(\dot Q=hA(T_s-T_\infty)\) for surface temperature \(T_s\) and bulk fluid temperature \(T_\infty\) in K. The coefficient \(h\) in W/(m²·K) depends on geometry and flow, and gives resistance \(1/(hA)\). A grey surface emits the same fraction of ideal radiation at every wavelength. For a small surface radiating evenly in all directions inside a large enclosure at one temperature, the net rate is \(\dot Q=\varepsilon\sigma A(T_s^4-T_{\rm sur}^4)\), with emissivity \(\varepsilon\) dimensionless, \(\sigma\approx5.6704\times10^{-8}\) W/(m²·K⁴) and absolute surrounding temperature \(T_{\rm sur}\) in K. A sunlit surface additionally absorbs shortwave power.`,
       },
       {
         title: 'Series and parallel paths',
@@ -228,7 +237,7 @@ export const heat = [
   },
   {
     id: 'thermal-transients',
-    intuition: 'After power-up, an enclosure does not jump straight to its final temperature. Estimate how quickly it warms and check whether one temperature can describe the whole enclosure.',
+    intuition: 'How long before a sealed sensor gets hot? After power-up, an enclosure does not jump straight to its final temperature. Estimate how quickly it warms and check whether one temperature can describe the whole enclosure.',
     title: 'Thermal transients and the lumped model',
     summary: 'Predict enclosure warming after power-up and decide when temperature gradients invalidate a single node.',
     outcome: 'Compute a thermal time constant, an intermediate temperature and a lumped-model eligibility check.',
@@ -240,7 +249,7 @@ export const heat = [
     concepts: [
       {
         title: 'Thermal mass delays the response',
-        text: String.raw`A **lumped model** uses a single temperature \(T\) (K) for the whole instrument. That approximation works when temperatures within the instrument stay nearly uniform. Its thermal capacity \(C_\theta=mc_p\) in J/K uses mass \(m\) in kg and specific heat \(c_p\) in J/(kg·K). With constant internal power \(P\) (W), ambient \(T_a\) (K) and thermal resistance \(R_\theta\) (K/W), the energy balance is \(C_\theta\,dT/dt=P-(T-T_a)/R_\theta\), with time \(t\) in s.`,
+        text: String.raw`A single temperature works only if heat spreads quickly inside. A **lumped model** uses a single temperature \(T\) (K) for the whole instrument. That approximation works when temperatures within the instrument stay nearly uniform. Its thermal capacity \(C_\theta=mc_p\) in J/K uses mass \(m\) in kg and specific heat \(c_p\) in J/(kg·K). With constant internal power \(P\) (W), ambient \(T_a\) (K) and thermal resistance \(R_\theta\) (K/W), the energy balance is \(C_\theta\,dT/dt=P-(T-T_a)/R_\theta\), with time \(t\) in s.`,
       },
       {
         title: 'Read the target and time constant separately',
@@ -257,7 +266,7 @@ export const heat = [
   },
   {
     id: 'heat-exchangers',
-    intuition: 'A hot sample and a cold stream pass through opposite sides of a wall. Track the heat each stream loses or gains to find both outlet temperatures.',
+    intuition: 'How much can a cool stream chill a warm sample? A hot sample and a cold stream pass through opposite sides of a wall. Track the heat each stream loses or gains to find both outlet temperatures.',
     title: 'Exchanger duty and outlet temperatures',
     summary: 'Check both fluid outlets when a passive exchanger cools the station sample stream.',
     outcome: 'Use capacity rates and effectiveness to compute outlet temperatures and verify the heat balance.',
@@ -267,7 +276,7 @@ export const heat = [
     concepts: [
       {
         title: 'Use both fluid balances',
-        text: String.raw`A heat exchanger transfers energy between streams without mixing them in this model. In a steady, externally insulated exchanger with no phase change, a stream has capacity rate \(C=\dot m c_p\) in W/K, where mass flow \(\dot m\) is in kg/s and specific heat \(c_p\) is in J/(kg·K). Heat duty \(\dot Q\) in W satisfies \(\dot Q=C_h(T_{h,i}-T_{h,o})=C_c(T_{c,o}-T_{c,i})\), with temperatures in K and \(h,c,i,o\) indicating hot, cold, inlet and outlet.`,
+        text: String.raw`A heat exchanger transfers energy between streams without mixing them in this model. Heat capacity tells us how many joules warm a body by one degree. Capacity rate tells us how many watts warm a moving stream by one degree. In a steady, externally insulated exchanger with no phase change, a stream has capacity rate \(C=\dot m c_p\) in W/K, where mass flow \(\dot m\) is in kg/s and specific heat \(c_p\) is in J/(kg·K). Heat duty \(\dot Q\) in W satisfies \(\dot Q=C_h(T_{h,i}-T_{h,o})=C_c(T_{c,o}-T_{c,i})\), with temperatures in K and \(h,c,i,o\) indicating hot, cold, inlet and outlet.`,
       },
       {
         title: 'The smaller capacity rate sets a bound',

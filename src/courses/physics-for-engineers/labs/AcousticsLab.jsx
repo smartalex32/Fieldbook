@@ -28,7 +28,7 @@ function WaveScene({ distance, speed, levelChange, frequency, phase }) {
   const behind = (soundSpeed + speed) / emittedFrequency;
   const axisY = 132;
   return <Schematic height={256}
-    label={`Point source sending ${emittedFrequency} hertz sound to a listener ${distance} metres away. The source moves at ${speed} metres per second toward the listener, so wavefronts are ${fixed(ahead, 2)} metres apart ahead and ${fixed(behind, 2)} metres behind. The listener hears ${fixed(frequency, 1)} hertz at ${fixed(levelChange, 1)} decibels relative to 4 metres.`}>
+    label={`Point source sending ${emittedFrequency} hertz sound to a listener ${distance} metres away. The source moves at ${speed} metres per second toward the listener, so wavefronts are ${fixed(ahead, 2)} metres apart ahead and ${fixed(behind, 2)} metres behind. The listener hears ${fixed(frequency, 2)} hertz at ${fixed(levelChange, 1)} decibels relative to 4 metres.`}>
     <defs>
       <clipPath id={clip}><rect x="6" y="30" width="388" height="186" /></clipPath>
     </defs>
@@ -48,7 +48,7 @@ function WaveScene({ distance, speed, levelChange, frequency, phase }) {
       <circle cx={listenerX} cy={axisY} r="9" fill={tone.plot} stroke={tone.teal} strokeWidth="2.6" />
       <circle cx={listenerX} cy={axisY} r="3" fill={tone.teal} />
       <Label x={Math.min(listenerX, 356)} y={axisY + 48} size={14.5} fill={tone.teal}>listener</Label>
-      <Label x={Math.min(listenerX, 350)} y={axisY - 30} size={14} fill={tone.teal} mono>{`${fixed(frequency, 1)} Hz`}</Label>
+      <Label x={Math.min(listenerX, 350)} y={axisY - 30} size={14} fill={tone.teal} mono>{`${fixed(frequency, 2)} Hz`}</Label>
     </g>
     <line x1={sourceX} x2={listenerX} y1={228} y2={228} stroke={tone.muted} strokeWidth="1.2" />
     <line x1={sourceX} x2={sourceX} y1={222} y2={234} stroke={tone.muted} strokeWidth="1.2" />
@@ -73,12 +73,12 @@ export default function AcousticsLab() {
       <Slider name="Listener distance" value={distance} min={4} max={20} onChange={setDistance} format={value => `${value} m`} />
       <Slider name="Extra path loss" value={pathLoss} min={0} max={0.5} step={0.01}
         onChange={setPathLoss} format={value => `${value.toFixed(2)} dB/m`} />
-      <Slider name="Source speed toward listener" value={speed} min={-25} max={25} onChange={setSpeed}
+      <Slider name="Source speed towards listener" value={speed} min={-25} max={25} onChange={setSpeed}
         format={value => `${value} m/s`} />
     </>}
     metrics={[
       ['Level change from 4 m', `${result.levelChange.toFixed(2)} dB`],
-      ['Received frequency', `${result.frequency.toFixed(1)} Hz`, speed ? 'signal' : undefined],
+      ['Received frequency', `${result.frequency.toFixed(2)} Hz`, speed ? 'signal' : undefined],
       ['Spreading part of the change', `${spreading.toFixed(2)} dB`],
     ]}
     takeaway="Spreading alone reduces the sound level by about 6 dB each time the distance doubles. Any extra loss along the path adds to that drop. A source moving toward the listener crowds its wavefronts together, which raises the pitch heard."

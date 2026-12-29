@@ -50,9 +50,9 @@ return <>
 {arrow(338,134,338,134+32*.55,warm)}{label(338,177,'32 N',warm)}
 {distance?<>{arrow(x,134,x,134-tension*.55,blue)}
 {arrow(58,134,58,134-pivot*.55,teal)}
-{label(15,22,'Tie',blue,'start')}{label(15,45,tension.toFixed(1)+' N',blue,'start')}
+{label(383,25,'Tie',blue,'end')}{label(383,48,tension.toFixed(1)+' N',blue,'end')}
 {label(70,207,'Pin '+Math.abs(pivot).toFixed(1)+' N ↓',teal,'start')}
-{span(58,164,x,164)}{label((58+x)/2,187,distance.toFixed(2)+' m')}
+{span(65,164,x,164)}{label((58+x)/2,187,distance.toFixed(2)+' m')}
 </>:<>{span(58,72,338,72)}{guide('M58 72V133')}{label(198,56,'1.25 m')}{label(62,170,'Pivot')}{label(220,207,'40 N·m clockwise',warm)}</>}
 </>
 }
@@ -84,7 +84,7 @@ const gain=oscillatorGain(5,.1,5)
 return <>{repeat(2,i=><g transform={`translate(0 ${i*90})`}>
 {label(36,38,i?'Matched drive · 5 mm peak':'Steady push · 1 mm',ink,'start')}
 {bar(36,53,60*(i?gain:1),24,i?blue:teal)}
-</g>)}{guide('M96 50V184')}</>
+</g>)}{guide('M96 50V95M96 138V184')}</>
 }
 export default {
 'lift-height':[235,Lift,'The bucket gains height','At steady speed the rope pulls up with 15 × 9.8 = 147 N. Moving the bucket up 2 m transfers 147 × 2 = 294 joules (J).'],
@@ -96,7 +96,7 @@ export default {
 'rigid-body-rotation':[225,Arm,'Measure across to the load line','The vertical load line lies 1.25 m from the pin. The load supplies 32 × 1.25 = 40 N·m clockwise, so its signed torque is −40 N·m.'],
 'tie-balance':[240,()=> <Arm distance={.4}/>,'Balance the turns and the forces','The tie pulls up with 40/0.40 = 100 N. The pin pushes down with 100 − 32 = 68 N to keep the arm from rising.'],
 'spin-rig':[220,Spin,'Slide the weights towards the axis','The radii are schematic. With no outside torque, both arrangements carry 0.50 × 4 = 0.40 × 5 = 2 kg·m²/s of angular momentum.'],
-'radial-torque':[230,Radial,'The pull points through the centre','At either position on this circular orbit, the perpendicular distance from the centre to the force line is zero. Gravity changes the direction of motion without turning the body about the centre by a torque.'],
+'radial-torque':[230,Radial,'The pull points through the centre','At either position on this circular orbit, the perpendicular distance from the centre to the force line is zero. Gravity bends the path but produces zero torque about the centre.'],
 'spring-sag':[235,Spring,'A steady pull stretches a spring','The spring needs 2,000 N for each metre of stretch. A 2 N force moves the face by 2/2,000 = 0.001 m, or 1 mm. The movement is enlarged.'],
 'resonant-bend':[202,Bend,'Compare the peak with the steady bend','At the natural frequency and damping ratio 0.10, gain is 1/(2 × 0.10) = 5. A repeated force of peak size 2 N gives 5 mm of motion to either side of rest.']
 }

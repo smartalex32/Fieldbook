@@ -22,8 +22,8 @@ export default {
     summary: 'Follow water from a quiet tank into a station intake to see what pressure and flow describe.',
     preparation: 'Bring force, area and energy from the mechanics units. The later flow lessons use ratios to compare the main effects at different scales.',
     concepts: [
-      ['Water pushes on surfaces', 'A submerged panel is pushed by the water in contact with it. Pressure describes the local push per unit area. In still water pressure rises with depth, which makes the bottom of a floating body experience a greater push than the top.'],
-      ['Moving water carries material and energy', 'In a full pipe carrying a steady flow of water, every cross-section passes the same amount per second if there are no leaks or branches. The velocity changes when the area changes. Viscous effects and the shape of the path influence how much pressure the pump must supply.'],
+      ['Water pushes on surfaces', 'Why does the bottom of a bag of water bulge? Measure depth straight down from the surface. A submerged panel is pushed by the water in contact with it. Pressure describes the local push per unit area. In still water pressure rises with depth, which makes the bottom of a floating body experience a greater push than the top.'],
+      ['Moving water carries material and energy', 'In a full pipe carrying a steady flow of water, every cross-section passes the same amount per second if there are no leaks or branches. The velocity changes when the area changes. Friction between moving layers and the shape of the path influence how much pressure the pump must supply.'],
     ],
   },
   thermodynamics: {
@@ -31,8 +31,8 @@ export default {
     summary: 'Use a sealed container and a cooler to distinguish a physical state from an energy transfer.',
     preparation: 'Bring the idea of work from the mechanics unit. Use absolute temperature when the gas and heat-engine lessons compare temperatures in a ratio.',
     concepts: [
-      ['Decide what belongs inside', 'Draw a boundary around the air in a sealed container. Temperature, pressure and volume describe its current state. The container can gain energy through its wall, or perform work if its wall moves. Heat and work name two ways energy crosses that boundary.'],
-      ['The same energy can have different uses', 'Warm air can heat a colder instrument on its own. A refrigerator moves energy in the reverse direction while consuming work. The unit compares the energy ledger with the limits on what a process can do.'],
+      ['Decide what belongs inside', 'What crosses the walls of a closed flask? Draw a boundary around its contents before counting what enters. Temperature, pressure and volume describe its current state. The container can gain energy through its wall, or perform work if its wall moves. Heat and work name two ways energy crosses that boundary.'],
+      ['The same energy can have different uses', 'A heat engine turns some of the heat entering it into work and releases the rest. Warm air can heat a colder instrument on its own. A refrigerator moves energy in the reverse direction while consuming work. The unit compares the energy ledger with the limits on what a process can do.'],
     ],
   },
   'heat-transfer': {
@@ -40,8 +40,8 @@ export default {
     summary: 'Trace the paths that carry heat from a warm instrument to its surroundings.',
     preparation: 'Use the system boundary and energy balance from Thermodynamics. A graph of an exponential approach helps with the later temperature-over-time calculation.',
     concepts: [
-      ['Find the paths between temperatures', 'Heat travels through the enclosure wall, from its surface into moving air and by radiation to surrounding surfaces. Conduction, convection and radiation describe those three paths. A thermal resistance relates the temperature difference along a path to the rate of heat transfer in an appropriate model.'],
-      ['A temperature can take time to settle', 'The enclosure can store internal energy as it warms. A short test can finish before the temperature reaches the value it would eventually approach under steady conditions. The unit first follows heat paths and then adds storage to explain the warm-up.'],
+      ['Find the paths between temperatures', 'Why does a metal lid feel warm before its handle? A heat path is a route from a warmer place to a cooler one. Heat travels through the enclosure wall, from its surface into moving air and by radiation to surrounding surfaces. Conduction, convection and radiation describe those three paths. A thermal resistance relates the temperature difference along a path to the rate of heat transfer in an appropriate model.'],
+      ['A temperature can take time to settle', 'The difference between its temperature and the room temperature is the temperature rise. The enclosure can store internal energy as it warms. A short test can finish before the temperature reaches the value it would eventually approach under steady conditions. The unit first follows heat paths and then adds storage to explain the warm-up.'],
     ],
   },
   'wave-physics': {

@@ -231,7 +231,7 @@ function TrackScene({ time, positions, velocities, masses, range, momentum }) {
   const right = 384 - widths[1];
   const px = value => left + (value - range[0]) * (right - left) / (range[1] - range[0]);
   const rail = 168;
-  const maxSpeed = Math.max(1, ...velocities.map(Math.abs));
+  const maxSpeed = 8;
   const carts = [
     { x0: px(positions[0]) - widths[0], tone: tone.blue, name: 'Incoming', pattern: 'solid' },
     { x0: px(positions[1]), tone: tone.teal, name: 'Target', pattern: 'dashed' },
@@ -254,9 +254,9 @@ function TrackScene({ time, positions, velocities, masses, range, momentum }) {
         <circle cx={x0 + 9} cy={rail + 3} r="6" fill={tone.plot} stroke={tone.ink} strokeWidth="1.6" />
         <circle cx={x0 + width - 9} cy={rail + 3} r="6" fill={tone.plot} stroke={tone.ink} strokeWidth="1.6" />
         <Label x={mid} y={rail - 17} size={14.5}>{masses[index]} kg</Label>
-        {arrowLength >= 6 && <Arrow x1={mid - Math.sign(v) * arrowLength / 2} y1={rail - 58 - index * 30}
-          x2={mid + Math.sign(v) * arrowLength / 2} y2={rail - 58 - index * 30} color={stroke} width={2.6} head={9} />}
-        <Label x={mid} y={rail - 66 - index * 30} size={14} fill={stroke} mono>{Math.abs(v) < 0.005 ? 'at rest' : `${fixed(v, 2)} m/s`}</Label>
+        {arrowLength >= 1 && <Arrow x1={mid - Math.sign(v) * arrowLength / 2} y1={rail - 58 - index * 30}
+          x2={mid + Math.sign(v) * arrowLength / 2} y2={rail - 58 - index * 30} color={stroke} width={2.6} head={Math.min(9,arrowLength*.7)} />}
+        <Label x={Math.min(352,Math.max(48,mid))} y={rail - 66 - index * 30} size={14} fill={stroke} mono>{Math.abs(v) < 0.005 ? 'at rest' : `${fixed(v, 2)} m/s`}</Label>
       </g>;
     })}
     <Label x={200} y={232} size={14} weight={500} fill={tone.muted}>{`Momentum ${fixed(momentum, 2)} kg·m/s throughout`}</Label>
@@ -293,7 +293,7 @@ export function CollisionLab() {
       ['Kinetic energy retained', `${(100 * retained).toFixed(1)}%`],
     ]}
     takeaway="Momentum is the same before and after contact for every setting. Restitution decides how much kinetic energy survives, and a heavier target can send the incoming cart back."
-    notes="One-dimensional contact with a 2 kg incoming cart and an initially stationary target. External impulse is negligible. Contact is treated as instantaneous at t = 0. On the chart each line's slope is that cart's velocity.">
+    notes="One-dimensional contact with a 2 kg incoming cart and an initially stationary target. External impulse is negligible. Contact is treated as instantaneous at t = 0. Position scales adjust to fit the trip. Velocity arrows use a fixed scale. On the chart each line's slope is that cart's velocity.">
     <StagePair>
       <PlotStage formula="m₁v₁ = m₁v₁′ + m₂v₂′" status={rebound ? 'INCOMING CART REBOUNDS' : restitution === 0 ? 'CARTS MOVE TOGETHER' : 'BOTH CARTS MOVE ON'}
         tone={rebound ? 'signal' : 'primary'}>

@@ -89,6 +89,18 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    cooler: {
+      title: 'Work needed to cool the enclosure',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CoolerLab }))),
+    },
+    similarity: {
+      title: 'Matching a smaller channel',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ScaleLab }))),
+    },
+    probe: {
+      title: 'Two pressure readings at one depth',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ProbeLab }))),
+    },
     tie: {
       title: 'Where to attach a tie',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.TieLab }))),

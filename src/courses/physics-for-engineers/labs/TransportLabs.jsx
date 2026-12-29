@@ -84,15 +84,15 @@ function PipeScene({ speed, ratio, elevation, result, offset }) {
         <rect x={x - 4} y={columnTop} width="8" height={Math.max(0, pipeTop - columnTop)} fill={tone.blue} fillOpacity="0.55" />
         <line x1={x - 9} x2={x + 9} y1={columnTop} y2={columnTop} stroke={tone.blue} strokeWidth="2" />
         {vHead * pxPerMetre > 7 && <Arrow x1={x + 14} y1={columnTop} x2={x + 14} y2={energyLine} color={tone.violet} width={1.4} head={6} doubleEnded />}
-        <Label x={x} y={centre + radius + 21} size={14.5}>{name}</Label>
-        <Label x={x} y={centre + radius + 39} size={14} weight={500} fill={tone.muted} mono>{`${fixed(index ? outletSpeed : speed, 2)} m/s`}</Label>
+        <Label x={x} y={268} size={14.5}>{name}</Label>
+        <Label x={x} y={288} size={14} weight={500} fill={tone.muted} mono>{`${fixed(index ? outletSpeed : speed, 2)} m/s`}</Label>
       </g>;
     })}
     {velocityHead2 * pxPerMetre > 22 && <Label x={282} y={(top2 + energyLine) / 2 + 5} anchor="end" size={14} fill={tone.violet}>speed head</Label>}
     {elevation !== 0 && <>
       <line x1={228} x2={386} y1={200} y2={200} stroke={tone.muted} strokeDasharray="3 3" />
       <Arrow x1={380} y1={200} x2={380} y2={200 - pxPerMetre * elevation} color={tone.muted} width={1.4} head={6} />
-      <Label x={374} y={200 - pxPerMetre * elevation / 2 + 5} anchor="end" size={14} weight={500} fill={tone.muted}>{`${elevation > 0 ? '+' : ''}${fixed(elevation, 1)} m`}</Label>
+      <Label x={374} y={36} anchor="end" size={14} weight={500} fill={tone.muted}>{`Outlet height ${elevation > 0 ? '+' : ''}${fixed(elevation, 1)} m`}</Label>
     </>}
   </Schematic>;
 }
@@ -118,7 +118,7 @@ export function FluidLab() {
       ['Outlet minus inlet pressure', `${deltaKPa.toFixed(2)} kPa`, deltaKPa < 0 ? 'signal' : undefined],
       ['Outlet to inlet area ratio', (diameter ** 2).toFixed(3)],
     ]}
-    takeaway="The same volume passes every section each second, so a narrower outlet runs faster. Faster water and a higher outlet both take head away from pressure, while the total head line stays level."
+    takeaway={speed===0 ? 'With the water at rest, only elevation changes the pressure difference.' : "The same volume passes every section each second, so a narrower outlet runs faster. Faster water and a higher outlet both take head away from pressure, while the total head line stays level."}
     notes="Uniform section speeds for 1,000 kg/m³ water and steady ideal flow without losses or a pump. The inlet column height is arbitrary because only differences matter. Absolute pressure and vapour margin require a measured inlet pressure.">
     <StagePair>
       <PlotStage formula="A₁v₁ = A₂v₂" status={`OUTLET ${fixed(result.outletSpeed, 2)} m/s`}>
@@ -160,10 +160,12 @@ function CylinderScene({ volume, process, state, maxVolume = 4 }) {
   const barrelEnd = x0 + maxVolume * perLitre + 18;
   const insulated = process === 'adiabatic';
   return <Schematic height={262}
-    label={`Piston and cylinder holding ${fixed(volume, 2)} litres of gas at ${fixed(state.pressure / 1000, 1)} kilopascals and ${fixed(state.temperature, 1)} kelvin. ${insulated ? 'The walls are insulated, so no heat crosses.' : 'Heat flows in from a reservoir at 293.15 kelvin.'}`}>
+    label={`Piston and cylinder holding ${fixed(volume, 2)} litres of gas at ${fixed(state.pressure / 1000, 1)} kilopascals and ${fixed(state.temperature, 2)} kelvin. ${insulated ? 'The walls are insulated, so no heat crosses.' : 'Heat flows in from a reservoir at 293.15 kelvin.'}`}>
     <Label x={12} y={22} anchor="start" size={15}>{insulated ? 'Insulated cylinder' : 'Cylinder on a 293 K reservoir'}</Label>
     <Label x={12} y={48} anchor="start" size={14.5} mono>{`p ${fixed(state.pressure / 1000, 1)} kPa`}</Label>
-    <Label x={150} y={48} anchor="start" size={14.5} mono>{`T ${fixed(state.temperature, 1)} K`}</Label>
+    <Label x={150} y={48} anchor="start" size={14.5} mono>{`T ${fixed(state.temperature, 2)} K`}</Label>
+    <rect x="295" y="33" width="93" height="12" fill="none" stroke={tone.ink}/>
+    <rect x="296" y="34" width={91*state.temperature/300} height="10" fill={tone.rose}/>
     {insulated && <path d={`M${x0 - 9} ${top - 9}H${barrelEnd}M${x0 - 9} ${bottom + 9}H${barrelEnd}M${x0 - 9} ${top - 9}V${bottom + 9}`}
       stroke={tone.muted} strokeWidth="7" strokeDasharray="3 3" fill="none" />}
     <rect x={x0} y={top} width={piston - x0} height={bottom - top} fill={tone.blue} fillOpacity={0.06 + 0.16 * Math.min(1, state.pressure / 150000)} />
@@ -172,12 +174,12 @@ function CylinderScene({ volume, process, state, maxVolume = 4 }) {
     <path d={`M${barrelEnd} ${top}H${x0}V${bottom}H${barrelEnd}`} fill="none" stroke={tone.ink} strokeWidth="2.6" />
     <rect x={piston} y={top + 2} width="12" height={bottom - top - 4} fill={tone.card} stroke={tone.ink} strokeWidth="2" />
     <line x1={piston + 12} x2={Math.min(396, piston + 46)} y1={(top + bottom) / 2} y2={(top + bottom) / 2} stroke={tone.ink} strokeWidth="4" />
-    {volume < maxVolume - 0.4 && <Arrow x1={piston + 20} y1={(top + bottom) / 2 - 16} x2={piston + 48} y2={(top + bottom) / 2 - 16} color={tone.violet} width={2.4} head={9} />}
+    {volume > 1 && volume < maxVolume - 0.4 && <Arrow x1={piston + 20} y1={(top + bottom) / 2 - 16} x2={piston + 48} y2={(top + bottom) / 2 - 16} color={tone.violet} width={2.4} head={9} />}
     {[1, 2, 3, 4].map(litres => <g key={litres}>
       <line x1={x0 + litres * perLitre} x2={x0 + litres * perLitre} y1={bottom + 12} y2={bottom + 19} stroke={tone.muted} strokeWidth="1.5" />
       <Label x={x0 + litres * perLitre} y={bottom + 35} size={14} weight={500} fill={tone.muted} mono>{litres + ' L'}</Label>
     </g>)}
-    {insulated
+    {volume === 1 ? <Label x={200} y={232}>Initial state · no work yet</Label> : insulated
       ? <Label x={200} y={232} size={14} fill={tone.muted}>No heat crosses: the gas cools as it works</Label>
       : <>
         {[0.5, 1.5, 2.5, 3.5].map(litres => <Arrow key={litres} x1={x0 + litres * perLitre} y1={218} x2={x0 + litres * perLitre} y2={bottom + 4}
@@ -215,11 +217,11 @@ export function GasLab() {
       ['Work done by the gas', `${result.work.toFixed(2)} J`],
       ['Work on the other path', `${otherWork.toFixed(2)} J`],
     ]}
-    takeaway="Work done by the gas is the area under its pressure–volume curve. Held at constant temperature, heat flows in during expansion and keeps the pressure higher, so the isothermal path does more work than the insulated one."
+    takeaway={ratio===1 ? 'With no change of volume both paths give zero work and unchanged temperature.' : "Work done by the gas is the area under its pressure–volume curve. Held at constant temperature, heat flows in during expansion and keeps the pressure higher, so the isothermal path does more work than the insulated one."}
     notes="A fixed amount of monatomic ideal gas starts at 1 L and 293.15 K in each run. The paths are quasi-static. The adiabatic path is reversible and exchanges no heat. Playback replays the expansion from 1 L to the selected final volume.">
     <StagePair>
       <PlotStage formula={process === 'isothermal' ? 'pV = constant' : 'pV^γ = constant, γ = 5/3'}
-        status={process === 'isothermal' ? 'HEAT IN = WORK OUT' : 'NO HEAT · GAS COOLS'} tone={process === 'isothermal' ? 'signal' : 'primary'}>
+        status={ratio === 1 ? 'NO EXPANSION' : process === 'isothermal' ? 'HEAT IN = WORK OUT' : 'NO HEAT · GAS COOLS'} tone={process === 'isothermal' ? 'signal' : 'primary'}>
         <CylinderScene volume={volume} process={process} state={now} />
         <Playback playhead={playhead}
           readout={`V ${fixed(volume, 2)} L · W ${fixed(now.work, 1)} J so far`} />
@@ -324,12 +326,13 @@ export function HeatLab() {
       ['Rise at selected time', `${rise.toFixed(2)} K`],
       ['Steady rise above ambient', `${steadyRise.toFixed(2)} K`],
       ['Thermal time constant', `${tauMinutes.toFixed(2)} min`],
-      ['Share of steady rise reached', `${(100 * fraction).toFixed(1)}%`],
+      ['Temperature at selected time', `${(20+rise).toFixed(2)} °C`],
+      ['Share of steady rise reached', !power ? 'No rise' : `${(100 * fraction).toFixed(1)}%`],
     ]}
     takeaway="Power times thermal resistance gives the final temperature rise. Resistance times heat capacity gives the time constant. After one time constant the rise reaches about 63% of its final value."
-    notes="A single uniform node starts at ambient. Input power, ambient temperature and thermal resistance stay constant. The dashed comparison curve doubles the heat capacity at the same power and resistance.">
+    notes="A single uniform node starts at room temperature (20 °C). Input power, ambient temperature and thermal resistance stay constant. The dashed comparison curve doubles the heat capacity at the same power and resistance.">
     <StagePair>
-      <PlotStage formula="P = C dT/dt + ΔT / R" status={fraction > 0.99 ? 'AT STEADY STATE' : `${fixed(100 * fraction, 0)}% OF STEADY RISE`}
+      <PlotStage formula="P = C dT/dt + ΔT / R" status={!power ? 'NO HEATING' : fraction > 0.99 ? 'WITHIN 1% OF TARGET' : `${fixed(100 * fraction, 0)}% OF STEADY RISE`}
         tone={fraction > 0.99 ? 'success' : 'primary'}>
         <ThermalScene power={power} resistance={resistance} capacity={capacity} state={current} />
         <div className="apparatus-stage-foot">

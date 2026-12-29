@@ -39,3 +39,38 @@ export function TieLab(){
  notes="The arm has negligible weight. The load acts downwards 1.25 m from the pin. All force arrows use the same fixed scale.">
  <Arm distance={arm}/></Trial>
 }
+
+import { Gauge, Speeds } from '../figures/fluids.jsx';
+import { Fridge } from '../figures/thermal.jsx';
+import { probePressure, modelSpeeds, cooler } from './models.js';
+
+export function ProbeLab(){
+ const [depth,setDepth]=useState(.8),[air,setAir]=useState(100);
+ const {absolute,excess}=probePressure(depth,air);
+ return <Trial title="Pressure at the probe" height={242} controls={<>
+ <Slider name="Probe depth" min={0} max={2} step={.05} value={depth} onChange={setDepth} format={inUnit('m')}/>
+ <Slider name="Air pressure" min={95} max={105} value={air} onChange={setAir} format={inUnit('kPa',0)}/></>}
+ metrics={[['Absolute',inUnit('kPa')(absolute)],['Above air',inUnit('kPa')(excess)]]}
+ takeaway={depth?'Subtract '+air+' kPa from the absolute reading. The remaining '+excess.toFixed(2)+' kPa comes from water alone.':'At the surface the probe reads air pressure alone.'}
+ notes="Still fresh water at 1,000 kg/m³. Both dials run clockwise from 0 to 130 kPa. The extra water pressure is 9.8 kPa per metre.">
+ <Gauge depth={depth} air={air}/></Trial>
+}
+
+export function ScaleLab(){
+ const [fraction,set]=useState(.5), {reynolds,froude}=modelSpeeds(fraction);
+ return <Trial title="Speed relative to full size"
+ controls={<Slider name="Length fraction" min={.25} max={1} step={.05} value={fraction} onChange={set} format={v=>v.toFixed(2)}/>}
+ metrics={[[ 'Reynolds',reynolds.toFixed(3)+'×'],['Froude',froude.toFixed(3)+'×']]}
+ takeaway={fraction===1?'At full length both markers meet at the original speed.':'The ring moves above full speed to match viscous effects. The solid dot moves below it to match waves.'}
+ notes="The fluid and gravity stay the same. Surface tension is ignored. Each speed matches one ratio.">
+ <Speeds fraction={fraction}/></Trial>
+}
+export function CoolerLab(){
+ const [hot,set]=useState(310),{work,rejected}=cooler(hot);
+ return <Trial title="Reversible refrigerator"
+ controls={<Slider name="Hot side" min={300} max={330} value={hot} onChange={set} format={inUnit('K',0)}/>}
+ metrics={[[ 'Minimum work rate',inUnit('W',1)(work)],['Heat to room',inUnit('W',1)(rejected)]]}
+ takeaway={'Moving 58 W across a '+(hot-290)+' K gap needs at least '+work.toFixed(1)+' W. That power also reaches the room.'}
+ notes="Only the length of the work arrow measures power. The horizontal arrows show direction. Real machines need more work than this reversible limit.">
+ <Fridge hot={hot}/></Trial>
+}

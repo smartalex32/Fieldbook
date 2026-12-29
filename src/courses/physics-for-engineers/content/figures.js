@@ -47,6 +47,58 @@ const placements = {
     figureId: 'spring-sag', figureAfter: 'A restoring force sets a natural frequency',
     conceptFigures: {'Driving produces a frequency-dependent response': 'resonant-bend'},
   },
+  'fluids-introduction': {
+    figureId: 'bag-load', figureAfter: 'Water pushes on surfaces',
+    conceptFigures: {'Moving water carries material and energy': 'bucket-flow'},
+  },
+  'pressure-and-buoyancy': {
+    figureId: 'pressure-and-buoyancy', figureAfter: 'A water column has weight',
+    conceptFigures: {'The difference in pressure supports a float': 'float-volume'},
+  },
+  'continuity-and-bernoulli': {
+    figureId: 'continuity-and-bernoulli', figureAfter: 'Follow mass through a section',
+    conceptFigures: {'Budget head in real hardware': 'head-budget'},
+  },
+  'viscous-flow-and-loads': {
+    figureId: 'viscous-flow-and-loads', figureAfter: 'A wall develops a boundary layer',
+    conceptFigures: {'Separate passage loss from external loads': 'tube-loss'},
+  },
+  'flow-similarity-and-cfd': {
+    figureId: 'scale-fork', figureAfter: 'Match effects as well as shape',
+    conceptFigures: {'Give the numerical model a physical target': 'mesh-taps'},
+  },
+  'thermodynamics-introduction': {
+    figureId: 'flask-cut', figureAfter: 'Decide what belongs inside',
+    conceptFigures: {'The same energy can have different uses': 'energy-split'},
+  },
+  'thermal-states-and-ideal-gas': {
+    figureId: 'kelvin-ruler', figureAfter: 'Use kelvin and absolute pressure',
+    conceptFigures: {'Name which variables are held fixed': 'sealed-load'},
+  },
+  'first-law-and-processes': {
+    figureId: 'first-law-and-processes', figureAfter: 'Boundary work is an area',
+    conceptFigures: {'Insulation changes the path': 'cold-piston'},
+  },
+  'entropy-and-machines': {
+    figureId: 'entropy-pair', figureAfter: 'Energy balances give direction only with entropy',
+    conceptFigures: {'Cooling moves heat using work': 'fridge-work'},
+  },
+  'heat-transfer-introduction': {
+    figureId: 'lid-fork', figureAfter: 'Find the paths between temperatures',
+    conceptFigures: {'A temperature can take time to settle': 'warm-delay'},
+  },
+  'heat-paths-and-resistance': {
+    figureId: 'wall-section', figureAfter: 'A wall conducts down a temperature gradient',
+    conceptFigures: {'Series and parallel paths': 'heat-paths-and-resistance'},
+  },
+  'thermal-transients': {
+    figureId: 'heat-store', figureAfter: 'Thermal mass delays the response',
+    conceptFigures: {'Read the target and time constant separately': 'rise-clock'},
+  },
+  'heat-exchangers': {
+    figureId: 'heat-exchangers', figureAfter: 'Use both fluid balances',
+    conceptFigures: {'The smaller capacity rate sets a bound': 'duty-ceiling'},
+  },
 };
 
 export function placeFigures(curriculum) {
