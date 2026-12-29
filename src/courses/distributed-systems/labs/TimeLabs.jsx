@@ -97,7 +97,7 @@ export function ReadLab() {
   const [writeStart, writeEnd] = [8, 22];
   const result = placeRead({ writeStart, writeEnd, readStart: start, readEnd: start + length, sawWrite: saw === 'new' });
   const overlap = start <= writeEnd && start + length >= writeStart;
-  return <LaneLab caption="A bar runs from the call to the answer. A linearizable system must be able to place each operation at one instant inside its bar.">
+  return <LaneLab caption="A bar runs from the call to the answer. A linearisable system must be able to place each operation at one instant inside its bar.">
     <PlotStage formula="one write, one read" status={result.legal ? 'Allowed' : 'Not allowed'} tone={result.legal ? 'success' : 'danger'}>
       <Drawing height={212} maxWidth={680} label={`The write runs from 8 to 22 ms and the read from ${start} to ${start + length} ms. The answer is ${result.legal ? 'allowed' : 'not allowed'}.`}>
         {width => {

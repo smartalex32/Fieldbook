@@ -80,6 +80,9 @@ test('flow and protocol labs reach the results named in their prompts', async ({
   await expect(labMetric(lab, 'Time to drain')).toHaveText('85.5 min');
   await slide(lab, 'Disk holds', 4);
   await expect(labMetric(lab, 'Lost')).toHaveText('864,000');
+  await slide(lab, 'Link after the outage', 150);
+  await expect(labMetric(lab, 'Lost')).toHaveText('4,833,000');
+  await expect(lab.locator('svg[role="img"]')).toHaveAttribute('aria-label', /4,833,000 are lost in total/);
 
   lab = await openLab(page, course, 'coap');
   await press(lab, 'Next step', 2);

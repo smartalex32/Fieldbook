@@ -171,7 +171,7 @@ export function RecoveryLab() {
   const middle = top > 5 ? Math.round(top / 2) : null;
   return <LaneLab caption="120 readings of 200 B arrive each second, during the outage and after it. The disk is measured in hours of that traffic. When it is full, new readings are lost. Losses after the outage are counted up to the right-hand end of the chart.">
     <PlotStage formula={`${outageHours} h outage`} status={never ? 'Never catches up' : lost ? 'Readings lost' : 'Complete'} tone={never || lost ? 'danger' : 'success'}>
-      <Drawing maxWidth={680} height={328} label={`${integer(plan.stored)} readings are stored when the link returns. ${integer(plan.lost)} did not fit. The link carries ${Math.round(plan.linkRate)} readings a second.`}>
+      <Drawing maxWidth={680} height={328} label={`${integer(plan.stored)} readings are stored when the link returns. ${plan.lostAfterReconnect ? `${integer(lost)} are lost in total.` : `${integer(plan.lost)} did not fit.`} The link carries ${Math.round(plan.linkRate)} readings a second.`}>
         {width => {
           const scale = (width - 24) / 1250;
           const used = Math.min(plan.linkRate, 120);
@@ -202,7 +202,7 @@ export function RecoveryLab() {
       {never ? plan.spare === 0 ? 'The link carries exactly what arrives, so the backlog never gets smaller.'
         : bufferHours ? 'The link carries less than what arrives, so the backlog keeps growing until the disk is full.'
           : `There is no disk, and the link is too slow. ${Math.round(-plan.spare)} readings are lost every second even after the outage.`
-        : lost ? `${bufferHours ? `The disk was full after ${bufferHours} h.` : 'There is no room on the disk.'} ${plan.lost ? ' The thick part of the limit line marks the time in which every new reading was lost.' : ''}`
+        : lost ? `${bufferHours ? `The disk was full after ${bufferHours} h.` : 'There is no room on the disk.'}${plan.lost ? ' The thick part of the limit line marks the time in which every new reading was lost.' : ''}`
           : plan.stored === 0 ? 'Nothing had to be stored.' : `The link has ${integer(Math.round(plan.spare))} readings a second to spare. The backlog is gone after ${duration(plan.drainSeconds)}.`}
     </Outcome>
   </LaneLab>;

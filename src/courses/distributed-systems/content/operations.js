@@ -112,7 +112,7 @@ If more work is let in than the workers can do, a finite queue fills sooner or l
     lab: 'failure',
     labPrompt: 'One of two workers is down for the first three seconds. Step to the last second and note how much work was rejected in all. Turn on backpressure and run it again. Compare the rejected work with the work that the sender had to hold back.',
     labModelNote: 'A deterministic one-second model serves before capping queued excess. Upstream deferrals are counted and left outside the model. It gives counts rather than response-time percentiles.',
-    check: ['A worker pool sustains 90 completions/s while 110 requests/s are admitted. How does a nonempty unbounded queue change?', ['It grows at 20 requests/s', 'It drains at 20 requests/s', 'It stabilizes at 20 requests'], 0, 'The rate difference is 110 − 90 = 20 requests/s until a limit or policy changes one of the rates.'],
+    check: ['A worker pool sustains 90 completions/s while 110 requests/s are admitted. How does a nonempty unbounded queue change?', ['It grows at 20 requests/s', 'It drains at 20 requests/s', 'It stabilises at 20 requests'], 0, 'The rate difference is 110 − 90 = 20 requests/s until a limit or policy changes one of the rates.'],
     sources: [s.overload, s.cascade, s.tail, s.little],
   }),
   lesson({
@@ -120,7 +120,7 @@ If more work is let in than the workers can do, a finite queue fills sooner or l
     title: 'Routing and graceful degradation',
     summary: 'Decide which critical requests can still work when some servers or services go offline.',
     prerequisites: ['backpressure-and-capacity', 'partitions-and-pacelc'],
-    intuition: 'When a restaurant’s oven breaks, it can close, or it can offer the cold dishes. The second is better, as long as nobody is promised a roast.\n\nCatalog recommendations fail during a node rollout. Searching and reserving should remain possible.',
+    intuition: 'When a restaurant’s oven breaks, it can close, or it can offer the cold dishes. The second is better, as long as nobody is promised a roast.\n\nCatalogue recommendations fail during a node rollout. Searching and reserving should remain possible.',
     concepts: [
       ['Discover endpoints and select a destination', '**Service discovery** turns a stable service name into the current endpoints, the addresses of the running copies. **Load balancing** chooses one of them for each request.\n\nIn Kubernetes a running copy is a pod, and a Service gives a changing set of pods one stable name. The current addresses are kept in lists called EndpointSlices. It takes time until a change in that list has reached everybody, and a connection that is already open does not look at the list again. Both affect which pods really receive traffic.\n\nRound robin takes the servers in turn and fits requests that are all alike. Least-outstanding routing picks the server with the fewest unfinished requests. It can help when some requests take much longer than others, if the balancer sees enough of the current load.', ['find-a-pod', 'least-busy']],
       ['Isolate faults and pick what may degrade', '**Fault tolerance** keeps a specified function working through stated faults. Use replicas in independent failure domains, bounded worker pools and enough spare capacity to take over.\n\n**Graceful degradation** gives up optional work so that the essential work continues. Recommendations can be switched off, and the catalogue can be shown with its age. The service that owns reservations still makes every reservation.\n\nA separate dependency, quota or cache keeps faults from spreading only if it is really separate.', 'discovery-and-degradation'],
@@ -131,7 +131,7 @@ If more work is let in than the workers can do, a finite queue fills sooner or l
       ['A name resolves correctly but a request still reaches a terminating backend. What distinctions should you check?', 'Check readiness, how quickly endpoint changes reach the balancer, and connection reuse or draining. Working name resolution only establishes the discovery step.'],
       ['A healthy zone has 70 requests/s spare capacity before a peer fails and inherits 95 requests/s. What design action follows?', 'There is a 25 requests/s deficit. Add tested headroom, slow or reject some traffic, or remove optional work. Failover alone moves the load.'],
     ],
-    check: ['Catalog recommendations are slow and holds remain healthy. Which fallback preserves the reservation contract?', ['Route hold writes to any reachable cached catalog', 'Disable recommendations while serving authoritative holds', 'Retry every recommendation before serving any hold'], 1, 'Isolate optional work so it consumes less shared capacity. Preserve the authority that checks the reservation invariant.'],
+    check: ['Catalogue recommendations are slow and holds remain healthy. Which fallback preserves the reservation contract?', ['Route hold writes to any reachable cached catalogue', 'Disable recommendations while serving authoritative holds', 'Retry every recommendation before serving any hold'], 1, 'Isolate optional work so it consumes less shared capacity. Preserve the authority that checks the reservation invariant.'],
     sources: [s.discovery, s.cache, s.overload, s.cascade],
   }),
 ];

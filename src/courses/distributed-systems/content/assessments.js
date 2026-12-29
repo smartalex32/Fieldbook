@@ -2,8 +2,8 @@ import { review } from './lesson.js';
 
 export const modelReview = review('system-models-review', 'Review · System and failure models', [
   ['distributed-state', 'Two readers race for the last copy while their displays are stale. Which state proves the outcome?',
-    ['The earliest kiosk timestamp', 'The reservation owner’s atomic result', 'The most recent catalog refresh'], 1,
-    'Catalog copies are observations. The owner’s atomic operation decides the hold.'],
+    ['The earliest kiosk timestamp', 'The reservation owner’s atomic result', 'The most recent catalogue refresh'], 1,
+    'Catalogue copies are observations. The owner’s atomic operation decides the hold.'],
   ['partial-failure', 'Two paths share a 120 ms deadline. One commits at 40 ms but loses its reply and the other loses its request. Which result do both callers see?',
     ['Unknown', 'Committed', 'Aborted'], 0,
     'The observed timeout hides which of the two paths occurred.'],
@@ -14,7 +14,7 @@ export const modelReview = review('system-models-review', 'Review · System and 
 
 export const communicationReview = review('service-communication-review', 'Review · Calls and messages', [
   ['request-reply', 'An HTTP hold request yields 202 and a job identifier. Which user-facing status follows from that evidence?',
-    ['Hold confirmed', 'Hold canceled', 'Request accepted'], 2,
+    ['Hold confirmed', 'Hold cancelled', 'Request accepted'], 2,
     'The acknowledgement covers acceptance. Completion needs separate evidence.'],
   ['queues-streams-pubsub', 'Two consumers need separate ordered replay of changes for a book. Which routing fits?',
     ['Key the retained stream by book with independent consumer positions', 'Spread each book’s events randomly with one shared position', 'Use one acknowledged queue and alternate workers across teams'], 0,
@@ -41,9 +41,9 @@ export const storageReview = review('data-replication-review', 'Review · Copies
     ['Two replicas', 'Three replicas', 'Four replicas'], 1,
     'Three plus two equals five, which can leave disjoint sets. Three plus three exceeds five.'],
   ['consistency-contracts', 'A successful hold update ends before a separate read begins, and the read returns the old value. What does this show if no other update intervened?',
-    ['The history violates linearizability', 'The history proves eventual convergence', 'The history violates all consistency models'], 0,
-    'A linearizable history must respect the completed update before the later read.'],
-  ['partitions-and-pacelc', 'Catalog reads use a local copy when links are healthy to avoid a 45 ms round trip. What trade-off is this?',
+    ['The history violates linearisability', 'The history proves eventual convergence', 'The history violates all consistency models'], 0,
+    'A linearisable history must respect the completed update before the later read.'],
+  ['partitions-and-pacelc', 'Catalogue reads use a local copy when links are healthy to avoid a 45 ms round trip. What trade-off is this?',
     ['Partition availability for partition consistency', 'Weaker freshness for lower healthy-path latency', 'Clock uncertainty for request throughput'], 1,
     'PACELC’s else case compares healthy latency with the consistency provided by coordination.'],
 ]);
@@ -92,14 +92,14 @@ export const evidenceReview = review('architecture-evidence-review', 'Review · 
     ['Drop the reply after commit and retry the same key', 'Drop every request before the service receives it', 'Restart a read-only cache before a healthy hold request'], 0,
     'Only the first creates an unknown caller result after a durable mutation.'],
   ['architecture-selection', 'Search may be stale temporarily but confirmed holds must stay unique. Which architecture fits a branch partition?',
-    ['Confirm hold writes at every local catalog replica', 'Let each isolated branch accept holds from its latest replica', 'Allow labelled stale search and require authority for confirmed holds'], 2,
-    'Specify behavior per operation. Search can keep its weaker guarantee while hold allocation requires current authority.'],
+    ['Confirm hold writes at every local catalogue replica', 'Let each isolated branch accept holds from its latest replica', 'Allow labelled stale search and require authority for confirmed holds'], 2,
+    'Specify behaviour per operation. Search can keep its weaker guarantee while hold allocation requires current authority.'],
 ]);
 
 export const capstone = {
   ...review('library-service-capstone', 'Capstone · Harbor County Library', [
     ['partitions-and-pacelc', 'East is isolated from the other two copies. How should it handle a request for the last copy?',
-      ['Confirm using the last replicated catalog state', 'Assign a hold when a second kiosk retries the same copy', 'Wait or reject until the owner can confirm the hold'], 2,
+      ['Confirm using the last replicated catalogue state', 'Assign a hold when a second kiosk retries the same copy', 'Wait or reject until the owner can confirm the hold'], 2,
       'The last-copy invariant requires evidence from the authoritative path.'],
     ['delivery-and-idempotency', 'The client retries a timed-out operation. Which key should it send?',
       ['The original caller-scoped operation key', 'A new unique key for each retry', 'The trace ID of a different successful call'], 0,

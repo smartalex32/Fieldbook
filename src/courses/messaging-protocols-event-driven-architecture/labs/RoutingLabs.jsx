@@ -50,7 +50,7 @@ export function FanoutLab() {
     <Outcome items={[['Copies made', copies], ['Archive received', `${archive.received.length} of ${published}`], ['Taking turns on the alert queue', alertQueue.length]]}>
       {published === 0 ? 'Publish a reading to see who receives it.' : archiveShares
         ? 'The archive now competes for work. From now on, a reading that an alert worker takes never reaches it.'
-        : `Each reading gives three copies: forecast, archive and one alert worker. ${workers === 1 ? 'The only alert worker takes every new one.' : 'More alert workers divide the same copies.'}`}
+        : `${archive.received.length < published ? 'From now on, each' : 'Each'} reading gives three copies: forecast, archive and one alert worker. ${workers === 1 ? 'The only alert worker takes every new one.' : 'More alert workers divide the same copies.'}`}
     </Outcome>
   </LaneLab>;
 }
@@ -154,7 +154,7 @@ export function PartitionLab() {
     </ControlGroup>
     <Outcome items={[['Workers with a partition', result.active], ['Stations kept together', `${result.orderedStations} of 6`], ['Most records for one worker', result.busiest]]}>
       {result.active === 0 ? 'The only worker has failed. The records stay in the partitions until somebody reads them.'
-        : (failFirst ? 'C1 has failed, and the other workers have taken over its partitions. ' : '') + (keyStrategy === 'station' ? 'Every station stays on one partition, so its order can be kept. ' + (result.active === 1 ? 'One worker has to do all the work.' : 'The load is uneven, because some stations send more.')
+        : (failFirst ? (result.active === 1 ? 'C1 has failed, and the remaining worker has taken over its partitions. ' : 'C1 has failed, and the other workers have taken over its partitions. ') : '') + (keyStrategy === 'station' ? 'Every station stays on one partition, so its order can be kept. ' + (result.active === 1 ? 'One worker has to do all the work.' : 'The load is uneven, because some stations send more.')
           : partitions === 1 ? 'With one partition, taking turns changes nothing.' : 'The partitions fill evenly, but the records of one station are spread over several of them. Their order is no longer kept in one place.')
           + (unread ? ` ${unread} of the workers ${unread === 1 ? 'has a partition' : 'have partitions'} with nothing to read.` : '')}
     </Outcome>

@@ -118,10 +118,10 @@ function SerialOrders() {
     <Label x={62} y={89} anchor="end" size={13}>T2</Label><Operation px={px} y={84} from={22} to={36} label="reads stock 1" colour={tone.work} />
     <path d="M72 104H392" stroke={c.axis} /><Note x={382} y={120} anchor="end">time</Note>
     <Rule y={130} />
-    <Head y={152}>Serializable accepts this story</Head>
+    <Head y={152}>Serialisable accepts this story</Head>
     <Cell x={72} y={164} w={104} tone={tone.work} strong>T2 reads 1</Cell><Arrow x1={180} y1={177} x2={204} y2={177} color={tone.machine} /><Cell x={208} y={164} w={104} tone={tone.request} strong>T1 sets 0</Cell><Tick x={336} y={177} />
     <Note x={72} y={208} anchor="start">Some order explains both results</Note>
-    <Head y={236}>Strict serializable refuses it</Head>
+    <Head y={236}>Strict serialisable refuses it</Head>
     <Note x={72} y={256} anchor="start">T1 had finished before T2 began</Note><Cross x={336} y={251} />
   </>;
 }
