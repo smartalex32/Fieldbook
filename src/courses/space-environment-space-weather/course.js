@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'pulse-delay': { title: 'Time two radio pulses', Component: lazy(() => import('./labs/AirLabs.jsx').then(m => ({ default: m.PulseDelay }))) },
     'belt-visits': { title: 'Count particles over repeated visits', Component: lazy(() => import('./labs/StormLabs.jsx').then(m => ({ default: m.BeltVisits }))) },
     'southward': { title: 'Reverse the field', Component: lazy(() => import('./labs/BoundaryLabs.jsx').then(m => ({ default: m.Southward }))) },
     'field-line': { title: 'Trace one magnetic field line', Component: lazy(() => import('./labs/BoundaryLabs.jsx').then(m => ({ default: m.FieldLine }))) },

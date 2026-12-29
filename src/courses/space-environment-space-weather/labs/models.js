@@ -698,3 +698,6 @@ export function noseDistances(density=5,speed=400,bz=0) {
 
 export const beltExposure = minutes => 15 * 60 * minutes * 200;
 export const recovery = hours => -100*Math.exp(-hours/7.7);
+
+export const pulseDelayNs = (tecu, ghz) => ionosphericDelay(tecu,ghz*1e9)*1e9/c;
+export const scaledDensity = km => 3*Math.exp(-km/50);

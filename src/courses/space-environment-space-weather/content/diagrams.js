@@ -199,4 +199,56 @@ export const diagrams = {
     'Short visits add up',
     'At four minutes per visit, fifteen passes give 3600 seconds of exposure. At 200 particles per cm² each second that totals 720,000 per cm².',
   ],
+  'gas-section': [
+    'Gas along two paths',
+    'Each dot stands for neutral gas. The higher path at 700 km meets fewer atoms in this example. The drawing enlarges the height difference.',
+  ],
+  'hot-profile': [
+    'A change at the same height',
+    'Read up from 450 km. The active case has about 4.82 times the mass density of the moderate case there.',
+  ],
+  'column-weight': [
+    'What the base of a column supports',
+    'The lower surface must support the weight of both layers. Here each layer adds the same load per square metre.',
+  ],
+  'scale-fall': [
+    'One scale height up',
+    'Climbing 50 km leaves about 37% of the starting density in this example. The next 50 km removes the same fraction of what remains.',
+  ],
+  'heat-routes': [
+    'Two routes into the upper air',
+    'Sunlight heats the day side. Charged particles also deposit energy at high latitudes.',
+  ],
+  'model-nodes': [
+    'Three global means at one height',
+    'The vertical scale increases tenfold per step. Both activity inputs change between the quiet and active cases, giving about 24 times the density.',
+  ],
+  'event-strip': [
+    'A disturbance soon after launch',
+    'The density estimate for 4 February follows the low orbit insertion by one day. The conditions at that height cannot simply be copied to 450 km.',
+  ],
+  'area-mass': [
+    'The area facing the flow',
+    'The front view gives the area in the drag calculation. Turning the narrow edge into the flow would reduce that area.',
+  ],
+  'initial-rate': [
+    'One day at the starting rate',
+    'Holding the initial rate fixed for 86,400 seconds gives a drop of about 105 m. The rate changes as the spacecraft descends.',
+  ],
+  'decay-shape': [
+    'Two descents to 150 km',
+    'The drop steepens as each orbit reaches denser gas. The moderate model reaches its stopping height in 1.52 years from 450 km and 66.70 years from 700 km.',
+  ],
+  'electron-tube': [
+    'Count along the whole path',
+    'The ten groups in the tube represent 10¹⁷ electrons in a column one square metre across. All contribute to the delay.',
+  ],
+  'group-delay': [
+    'Why a second frequency helps',
+    'At 10 TECU, doubling frequency from 1 to 2 GHz cuts the excess path from 4.03 m to about 1.01 m.',
+  ],
+  'flicker-wave': [
+    'A late pulse and a weak pulse',
+    'The middle group has shifted in time. In the last group the peaks stay in place but their strengths change. The pulse shapes are schematic.',
+  ],
 };

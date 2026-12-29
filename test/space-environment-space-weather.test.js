@@ -429,3 +429,13 @@ test('loss of driving and repeated belt visits have different time laws',()=>{
   near(m.recovery(7.7),-36.8,.05);
   assert.deepEqual([0,4,8,10].map(m.beltExposure),[0,720000,1440000,1800000]);
 });
+
+test('density and radio comparisons reproduce both heights and arrival markers',()=>{
+  near(m.scaledDensity(50),1.104,.001);
+  near(m.thermosphereDensity({altitudeKm:450,f107:250,ap:100}).value/1.77e-12,4.82,.005);
+  for(const [startKm,years] of [[450,1.52],[700,66.70]]) {
+    near(m.orbitalLifetime({startKm}).years,years,.005);
+    near(m.orbitalLifetime({startKm,densityFactor:2}).years,years/2,.005);
+  }
+  for(const [n,f,delay] of [[10,1,13.44],[10,2,3.36],[0,.5,0],[50,.5,268.85]]) near(m.pulseDelayNs(n,f),delay,.01);
+});
