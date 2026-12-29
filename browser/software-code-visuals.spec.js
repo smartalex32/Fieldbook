@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
+import { eachEquation } from './fixtures/each-equation.js';
 import { checkNarrowVisuals } from './fixtures/narrow-visuals.js';
 
 const rebuilt = ['algorithms-data-structures', 'concurrency-parallel-programming', 'programming-languages-compiler-engineering'];
@@ -14,7 +15,7 @@ for (const id of rebuilt) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
       const equations = page.getByRole('main').locator('button.equation-trigger:visible');
       const seen = new Set();
-      for (const equation of await equations.all()) {
+      for await (const equation of eachEquation(page, equations)) {
         const text = await equation.textContent();
         if (seen.has(text)) continue;
         seen.add(text);
