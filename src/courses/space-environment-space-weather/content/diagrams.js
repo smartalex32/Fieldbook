@@ -93,7 +93,7 @@ export const diagrams = {
   ],
   'sideways-force': [
     'How a positive charge turns',
-    'The crosses point into the page. The charge moves right and feels an upward force at right angles to its motion.',
+    'Each cross represents a field pointing into the page. The charge moves right and feels an upward force at right angles to its motion.',
   ],
   'helix-split': [
     'Two parts of one velocity',
@@ -121,7 +121,7 @@ export const diagrams = {
   ],
   'mirror-latitude': [
     'Two turning points on one line',
-    'For 30° pitch at the magnetic equator the field reaches four times its starting value at both white rings. There the motion along the field reverses.',
+    'For 30° pitch at the magnetic equator the field reaches four times its starting value at both open rings. There the motion along the field reverses.',
   ],
   'loss-angle': [
     'Which way leads into the air?',
