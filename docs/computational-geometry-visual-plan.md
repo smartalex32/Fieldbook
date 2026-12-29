@@ -2,10 +2,10 @@
 
 33 lessons. Drawings 12 → 67. Lessons with a lab 13 → 17.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `labs/PlanarLabs.jsx:159–165,179,189` collinear preset places [px,0] before the final duplicate [2,0], then takes the last record as movable. At x=0 the square sits at 2 and reports extreme though 0 is interior to [−3,2]. At x=4 it stays at 2 and reports omitted though 4 is the right extreme. Bind P to the actual controlled record and retain the duplicate as a separate observation.
-- `labs/PlanarLabs.jsx:28–31` at default offset 1 m the suggested band change cannot reach the point. Distance is (10⁹−1)/hypot(10⁹,10⁹−1)≈0.707 m, over 200 million times the maximum 3 nm. Ask for offset zero first, as the lesson does.
+- **Corrected** in `labs/planar.js:161–169` and `labs/PlanarLabs.jsx:156–157,173–181`. The marker, label and status now follow the slider point P. At `24f91c45`, `labs/PlanarLabs.jsx:159–165` took the last record, a duplicate at (2, 0), as P in the collinear preset. At x = 0 the true P lies between −3 and 2 and is omitted. At x = 4 it is the right endpoint. The old display reversed both results.
+- **Corrected** in `labs/PlanarLabs.jsx:28`. The prompt previously asked for a change to the band while the default offset was 1 m. The distance (10⁹ − 1)/hypot(10⁹, 10⁹ − 1) ≈ 0.707 m is over 200 million times the maximum band of 3 nm. At the suggested zero offset the distance is about −0.707 nm. Changing the band from 0 to 1 nm then changes the distance report while the turn stays clockwise.
 
 **Scored items**. No wrong key identified among the checks inspected.
 
