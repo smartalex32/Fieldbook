@@ -157,7 +157,7 @@ function readTerms(root, names) {
     return element?.localName === 'mi' && element.getAttribute('mathvariant') === 'normal'
       && /^[\p{L}]$/u.test(element.textContent);
   }
-  const accents = { '^': 'hat', 'ˆ': 'hat', '‾': 'bar', 'ˉ': 'bar', '˜': 'tilde',
+  const accents = { '^': 'hat', 'ˆ': 'hat', '‾': 'bar', 'ˉ': 'bar', '˜': 'tilde', '~': 'tilde',
     '˙': 'dot', '¨': 'ddot', '→': 'vec' };
   function identifier(element) {
     if (!element) return null;

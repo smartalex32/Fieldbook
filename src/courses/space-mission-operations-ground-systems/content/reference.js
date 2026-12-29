@@ -64,7 +64,14 @@ export const reference = {
 
 export const equationNotation = {
   'ground-tracks-for-operations': { R_E: 'Radius of the spherical Earth model in kilometres.', h: 'Orbit altitude in kilometres.', r: 'Orbit radius in kilometres.', T: 'Period of the circular orbit in seconds.', '\\mu': 'Earth’s gravitational parameter in cubic kilometres per second squared.', '\\lambda': 'Central angle of the footprint edge.', '\\varepsilon_m': 'Station’s elevation mask, in the same angular unit as the central angle.' },
-  'link-during-a-pass': { L_fs: 'Free-space loss in decibels.', '\\rho': 'Slant range in metres in the free-space loss equation.', f: 'Carrier frequency in hertz.', c: 'Speed of light in metres per second.', 'G/T': 'Receive antenna gain divided by system noise temperature, in decibels referenced to the reciprocal of kelvin.', 'C/N_0': 'Carrier-to-noise density in decibels referenced to hertz.', 'E_b/N_0': 'Energy per bit relative to the noise density in decibels.', R_b: 'Bit rate in bits per second.', M: 'Margin above the stated receiver requirement, in decibels.' },
+  'link-during-a-pass': {
+    G: 'Receive antenna gain in the signal direction, in decibels relative to an antenna that receives equally from all directions.',
+    T: 'Equivalent temperature of the receiving system’s noise, in kelvins.',
+    C: 'Power in the carrier signal at the receiver, in watts.',
+    N_0: 'Noise power per unit of bandwidth at the receiver, in watts per hertz.',
+    E_b: 'Energy received per bit, in joules.',
+    L_fs: 'Free-space loss in decibels.', '\\rho': 'Slant range in metres in the free-space loss equation.', f: 'Carrier frequency in hertz.', c: 'Speed of light in metres per second.', 'G/T': 'Receive antenna gain divided by system noise temperature, in decibels referenced to the reciprocal of kelvin.', 'C/N_0': 'Carrier-to-noise density in decibels referenced to hertz.', 'E_b/N_0': 'Energy per bit relative to the noise density in decibels.', R_b: 'Bit rate in bits per second.', M: 'Margin above the stated receiver requirement, in decibels.',
+  },
   'time-systems-and-correlation': { t: 'Elapsed time on the reference scale in seconds.', a: 'Fitted offset in seconds at count zero.', d: 'Reference-time slope departure in parts per million.', N: 'Onboard counter reading expressed in seconds.' },
   'telemetry-trending': { x: 'Day number from the start of the observation record.', y: 'Projected temperature in degrees Celsius.', a: 'Fitted day-zero temperature in degrees Celsius.', b: 'Warming rate in degrees Celsius per day.', y_lim: 'Temperature threshold in degrees Celsius.' },
 };

@@ -1,11 +1,18 @@
 export default {
+  'gfx-raster-vector-sampling': {
+    Δx: 'Distance between neighbouring samples, in pixels.',
+    f_s: 'Number of samples taken per pixel.',
+  },
   'gfx-color-spaces-linear': {
+    S: 'Stored colour channel value on the curved sRGB scale from 0 to 1.',
+    L: 'Amount of light in that channel as a fraction of its maximum, from 0 to 1.',
     'α': 'Dimensionless opacity of the foreground, from zero to one.',
     L_o: 'Blended result in linear light.',
     L_s: 'Foreground colour in linear light.',
     L_d: 'Background colour in linear light.',
   },
   'gfx-primitives-meshes': {
+    normalize: 'Scales the vector perpendicular to the triangle to length one without changing its direction.',
     A: 'First vertex of the triangle, in metres.',
     B: 'Second vertex of the triangle, in metres.',
     C: 'Third vertex of the triangle, in metres.',
@@ -75,6 +82,7 @@ export default {
     n: 'Positive near-plane distance in metres.',
   },
   'gfx-lighting-phong-blinn': {
+    normalize: 'Scales the sum of the light and viewing directions to length one to get the halfway direction.',
     'ρ': 'Dimensionless diffuse reflectance at the surface.',
     R: 'Dimensionless reflected-light direction.',
     N: 'Dimensionless unit surface normal.',
@@ -98,6 +106,9 @@ export default {
     c: 'Linear-light base colour, represented per channel.',
   },
   'gfx-ray-tracing-fundamentals': {
+    L_o: 'Radiance leaving the surface towards the eye, in watts per square metre per steradian.',
+    L_e: 'Radiance the surface emits towards the eye, in watts per square metre per steradian.',
+    L_i: 'Radiance arriving from the chosen direction, in watts per square metre per steradian.',
     o: 'Ray origin in metres.',
     p: 'Point on the ray in metres.',
     d: 'Dimensionless unit ray direction.',
@@ -128,6 +139,7 @@ export default {
     'θ': 'Vertical field of view.',
   },
   'gfx-sciviz-fields-volumes': {
+    Q: 'Difference between the products for opposite corners, in squared field units. Its sign helps choose how to join the crossings.',
     t: 'Dimensionless interpolation fraction along the grid edge.',
     a: 'Scalar field sample at a corner of the cell, in the same units as the requested level.',
     b: 'Scalar field sample at a corner of the cell, in the same units as the requested level.',

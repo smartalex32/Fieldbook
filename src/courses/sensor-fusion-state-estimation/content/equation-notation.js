@@ -74,6 +74,7 @@ export default {
     "w_k": "Process disturbance added during the step."
   },
   "kalman-filter": {
+    "Q": "Covariance of the errors added by the motion model in one step. Each entry has the units of the two state quantities multiplied together, such as square metres for position variance.",
     "P": "State covariance. Minus indicates the predicted value and plus the updated value.",
     "ν": "Measurement innovation, or the observed-minus-predicted reading.",
     "\\hatx": "Estimated state. Minus indicates prediction and plus indicates the measurement update.",

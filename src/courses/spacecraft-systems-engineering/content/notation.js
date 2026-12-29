@@ -74,6 +74,7 @@ export default {
     '\\ddot\\theta': 'Angular acceleration in rad/s².', '\\omega': 'Angular rate in rad/s.',
   },
   'communications-subsystem': {
+    EIRP: 'Power an antenna radiating equally in all directions would need to match the signal in the chosen direction, in decibels relative to one watt.',
     L: 'Free-space path loss in decibels.', d: 'Slant distance in metres.', '\\lambda': 'Radio wavelength in metres.',
     L_other: 'Other propagation and system losses in decibels.',
     C: 'Received carrier power.', N_0: 'Receiver noise power per hertz.',

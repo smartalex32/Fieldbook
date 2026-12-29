@@ -8,12 +8,16 @@ export default {
     i: 'Bit position, counted from 0 at the least significant bit.',
   },
   'gates-and-adders': {
+    b: 'Second input bit in a single column, or the whole number being subtracted.',
+    '\\bar b': 'Second input with every bit flipped, changing zeros to ones and ones to zeros.',
+    c_in: 'Bit carried into this column from the column to its right.',
     t_add: 'Total ripple-carry adder delay, in gate delays.',
     n: 'Number of bits in the adder.',
     t_c: 'Carry delay of one stage, in gate delays.',
     t_s: 'Delay of the final sum gate, in gate delays.',
   },
   'clocks-and-registers': {
+    n: 'Number of bits the register holds, one per flip-flop.',
     t_clk: 'Clock period, in seconds.',
     t_cq: 'Clock-to-output delay of the source register, in seconds.',
     't_logic,max': 'Longest combinational delay between two registers, in seconds.',
@@ -57,6 +61,7 @@ export default {
     t_pen: 'Extra time a miss takes beyond a hit.',
   },
   'cache-organisation': {
+    W: 'Number of places in a cache set where a block can go.',
     o: 'Number of offset bits.',
     i: 'Number of index bits.',
     t: 'Number of tag bits.',
@@ -120,8 +125,28 @@ export default {
     P_max: 'Highest sustainable power, in watts.',
   },
   'amdahl-roofline-benchmarks': {
+    n: 'Number of benchmark ratios combined in the geometric mean.',
     S: 'Overall speedup.',
     p: 'Fraction of the original execution time that is improved.',
     s: 'Speedup of the improved part.',
+  },
+  'rv32i-registers-and-arithmetic': {
+    b: 'Byte address of the first word in the array.',
+    i: 'Position of the word in the array, counting from zero.',
+  },
+  'superscalar-and-dependences': {
+    L: 'Time needed for the longest chain of instructions that depend on each other, in clock cycles.',
+    n: 'Number of instructions in the block.',
+  },
+  'ordering-and-atomics': {
+    x: 'Shared memory location written by core 0 and read by core 1.',
+    y: 'Shared memory location written by core 1 and read by core 0.',
+    r_1: 'Register holding the value core 0 reads from y.',
+    r_2: 'Register holding the value core 1 reads from x.',
+  },
+  'choosing-a-platform': {
+    I: 'Floating-point operations per byte of data moved.',
+    P_peak: 'Peak computing rate, in billions of floating-point operations per second.',
+    β: 'Memory bandwidth, in gigabytes per second.',
   },
 };
