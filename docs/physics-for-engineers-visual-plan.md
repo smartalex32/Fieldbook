@@ -4,12 +4,26 @@
 
 ## Visible errors and mismatches
 
-- `Illustration.jsx:46–49` puts the upward support at the top and weight at the bottom. Follow the arrow tails from y=63 and 111 against the base at 110. Start support at contact and weight at the centre of mass. The directions and balance are sound.
-- `introductions.js:7` leaves the wheels inside a cart boundary while counting their force as external. Isolate the complete cart and wheel forces cancel internally. Draw the ground reaction instead.
-- `mechanics.js:109` and `labs/MechanicsLabs.jsx:167` disagree on available precision. 1.225/0.05=24.5 steps. Neither adjacent position reproduces the half-second flight. Halve the step.
-- `labs/MechanicsLabs.jsx:175,401`. A horizontal launch from height starts with vertical velocity zero. After 0.1 s velocity is −0.98 m/s and vertical speed has **increased** to 0.98 m/s. Say “Upward velocity falls by 9.8 m/s each second.” At release height 3 m and speed 1 m/s the best angle is atan(1/√(1+2×9.8×3))≈7.38°, so remove “a little” below 45°. For the oscillator at matched frequencies and damping ratio 1 the gain is 1/2. Explain that amplification depends on damping. Above 1/√2 the largest displacement gain occurs at zero drive frequency.
-- `labs/TransportLabs.jsx:329` credits resistance alone for final temperature. Holding R=2 K/W and doubling power from 5 to 10 W changes the final rise from 10 to 20 K. Say “Power times thermal resistance sets the final rise. Resistance times heat capacity sets the time scale.”
-- `labs/AcousticsLab.jsx:84`. At 0.5 dB/m and 4→8 m the total loss is 6.02+2=8.02 dB. Attribute 6 dB per doubling to spreading alone.
+The reproductions below describe the original source at `ea3499c7`. Use `git show ea3499c7:src/courses/physics-for-engineers/path` for those line numbers. The status at the start of each item records this correction pass. The rest of the plan describes future work.
+
+- **Corrected.** Moved the deck forces to contact and weight to the centre. [`Illustration.jsx:46`](../src/courses/physics-for-engineers/Illustration.jsx#L46)
+  - Before — `Illustration.jsx:46–49` puts the upward support at the top and weight at the bottom. Follow the arrow tails from y=63 and 111 against the base at 110. Start support at contact and weight at the centre of mass. The directions and balance are sound.
+  - Check — Follow the arrow tails to the base at y = 110 and the centre at y = 86.5.
+- **Corrected.** Named the ground as the source of support. [`content/introductions.js:7`](../src/courses/physics-for-engineers/content/introductions.js#L7)
+  - Before — `introductions.js:7` leaves the wheels inside a cart boundary while counting their force as external. Isolate the complete cart and wheel forces cancel internally. Draw the ground reaction instead.
+  - Check — With wheels included, only the ground acts from outside at that contact.
+- **Corrected.** The control now accepts 0.025 m steps. [`labs/MechanicsLabs.jsx:167`](../src/courses/physics-for-engineers/labs/MechanicsLabs.jsx#L167) · [`labs/models.js:3`](../src/courses/physics-for-engineers/labs/models.js#L3)
+  - Before — `mechanics.js:109` and `labs/MechanicsLabs.jsx:167` disagree on available precision. 1.225/0.05=24.5 steps. Neither adjacent position reproduces the half-second flight. Halve the step.
+  - Check — The 49th step reaches 1.225 m and the flight lasts 0.50 s over 2.00 m.
+- **Corrected.** Distinguished velocity from speed, removed the angle qualifier and explained the damping threshold. [`labs/MechanicsLabs.jsx:175`](../src/courses/physics-for-engineers/labs/MechanicsLabs.jsx#L175) · [`labs/MechanicsLabs.jsx:401`](../src/courses/physics-for-engineers/labs/MechanicsLabs.jsx#L401)
+  - Before — `labs/MechanicsLabs.jsx:175,401`. A horizontal launch from height starts with vertical velocity zero. After 0.1 s velocity is −0.98 m/s and vertical speed has **increased** to 0.98 m/s. Say “Upward velocity falls by 9.8 m/s each second.” At release height 3 m and speed 1 m/s the best angle is atan(1/√(1+2×9.8×3))≈7.38°, so remove “a little” below 45°. For the oscillator at matched frequencies and damping ratio 1 the gain is 1/2. Explain that amplification depends on damping. Above 1/√2 the largest displacement gain occurs at zero drive frequency.
+  - Check — The low-speed case shows 7.4°. At matched 5 Hz and damping ratio 1 the gain is 0.50 and the maximum is static.
+- **Corrected.** Both power and resistance now enter the final rise. [`labs/TransportLabs.jsx:329`](../src/courses/physics-for-engineers/labs/TransportLabs.jsx#L329)
+  - Before — `labs/TransportLabs.jsx:329` credits resistance alone for final temperature. Holding R=2 K/W and doubling power from 5 to 10 W changes the final rise from 10 to 20 K. Say “Power times thermal resistance sets the final rise. Resistance times heat capacity sets the time scale.”
+  - Check — At 2 K/W the 5 and 10 W settings give 10 and 20 K.
+- **Corrected.** Separated spreading from extra path loss. [`labs/AcousticsLab.jsx:84`](../src/courses/physics-for-engineers/labs/AcousticsLab.jsx#L84)
+  - Before — `labs/AcousticsLab.jsx:84`. At 0.5 dB/m and 4→8 m the total loss is 6.02+2=8.02 dB. Attribute 6 dB per doubling to spreading alone.
+  - Check — At 8 m the spreading and total changes are −6.02 and −8.02 dB.
 - Scored items separately. No wrong key established. No independent certification of all assessment distractors.
 
 ## Sequence and shared parts

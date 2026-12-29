@@ -15,12 +15,21 @@ import {
   oscillatorPeak,
   oscillatorPhase,
   projectile,
+  releaseHeightStep,
   soundAt,
 } from '../src/courses/physics-for-engineers/labs/models.js';
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
 }
+
+test('the release height control reaches the worked horizontal toss exactly', () => {
+  const height = Math.round(1.225 / releaseHeightStep) * releaseHeightStep;
+  near(height, 1.225);
+  const shot = projectile(4, 0, height);
+  near(shot.time, 0.5);
+  near(shot.range, 2);
+});
 
 test('the published station screen agrees with independent wind, intake and thermal calculations', () => {
   const results = Object.values(candidates).map(candidate => {

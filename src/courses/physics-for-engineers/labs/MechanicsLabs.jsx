@@ -3,7 +3,7 @@ import { StagePair, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { Bench, Label, Playback, Schematic, Trace, niceScale, sampleCurve, tone, usePlayhead } from '../../../components/lab/Apparatus.jsx';
-import { cartCollision, crateForces, oscillatorGain, oscillatorPeak, oscillatorPhase, projectile } from './models.js';
+import { cartCollision, crateForces, oscillatorGain, oscillatorPeak, oscillatorPhase, projectile, releaseHeightStep } from './models.js';
 
 /** Hatched solid ground or wall used under apparatus drawings. */
 function Ground({ x, y, width }) {
@@ -164,7 +164,7 @@ export function TrajectoryLab() {
     controls={<>
       <Slider name="Launch speed" value={speed} min={0} max={16} step={0.1} onChange={setSpeed} format={value => `${value} m/s`} />
       <Slider name="Launch angle" value={angle} min={0} max={90} onChange={setAngle} format={value => `${value}°`} />
-      <Slider name="Release height" value={height} min={0} max={3} step={0.05} onChange={setHeight} format={value => `${value} m`} />
+      <Slider name="Release height" value={height} min={0} max={3} step={releaseHeightStep} onChange={setHeight} format={value => `${value} m`} />
     </>}
     metrics={[
       ['Flight time', `${shot.time.toFixed(2)} s`],
@@ -172,7 +172,7 @@ export function TrajectoryLab() {
       ['Peak above landing plane', `${shot.peak.toFixed(2)} m`],
       ['Maximum-range angle', speed > 0 ? `${best.toFixed(1)}°` : 'No horizontal motion'],
     ]}
-    takeaway="Horizontal speed never changes, while vertical speed falls by 9.8 m/s every second. Raising the release point lets a launch angle a little below 45° travel furthest."
+    takeaway="Horizontal speed stays constant. With upwards positive, vertical velocity falls by 9.8 m/s each second. For a non-zero launch speed, releasing above the landing plane puts the best angle for range below 45°."
     notes="Constant downward gravity at 9.8 m/s², with level ground and no drag or wind. The axes use different scales. The axes rescale only with speed and height, so angle changes share one frame. The arrow at the moving marker shows the velocity over the next 0.3 s on the same axes.">
     <StagePair>
       <PlotStage formula="y = h + v sinθ·t − ½gt²" status={`RANGE ${fixed(shot.range, 2)} m`}
@@ -398,7 +398,7 @@ export function OscillatorLab() {
       ['Peak frequency', peak ? `${peak.toFixed(2)} Hz` : 'Static maximum'],
       ['Displacement lag', `${lag.toFixed(1)}°`],
     ]}
-    takeaway="Driving near the natural frequency multiplies the motion, and damping sets how large that peak gets. Well below resonance the mass follows the force; well above, it lags by nearly half a cycle and barely moves."
+    takeaway="With light damping, driving near the natural frequency can amplify the motion. More damping lowers the peak and shifts it towards lower frequencies. At a damping ratio of 1/√2 or more, a steady force gives the largest displacement."
     notes="Single mode with linear stiffness and viscous damping, under steady sinusoidal forcing. The peak includes the static limit. Gain is relative to static displacement. The animation is slowed to one drive cycle every two seconds and the mass travel is drawn to a fixed scale.">
     <StagePair>
       <PlotStage formula="m ẍ + c ẋ + k x = F cos ωt" status={nearPeak ? 'NEAR RESONANCE' : drive === natural ? 'AT NATURAL' : drive < natural ? 'BELOW NATURAL' : 'ABOVE NATURAL'}

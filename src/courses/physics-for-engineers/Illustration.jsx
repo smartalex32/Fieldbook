@@ -39,14 +39,14 @@ const diagrams = {
   },
   'forces-and-friction': {
     title: 'External forces on a level-deck crate',
-    caption: 'The crate is the system. Vertical forces balance on the level deck. The friction force is drawn opposing the trial pull. Arrow lengths here show direction only.',
+    caption: 'Weight acts through the centre of the crate. The deck pushes up at the base and friction there opposes the pull. The vertical forces balance. Arrow lengths here show direction only.',
     fills: [['M163 110V63H237V110Z', primary], ['M36 112H365V122H36Z', structure]],
     paths: [
       ['M36 111H365M163 110V63H237V110Z', structure],
-      [[200, 63, 200, 22], primary], [[200, 111, 200, 143], primary],
-      [[237, 85, 324, 85], secondary], [[163, 85, 76, 85], secondary],
+      [[218, 110, 218, 22], primary], [[200, 86.5, 200, 143], primary],
+      [[237, 85, 324, 85], secondary], [[163, 110, 76, 110], secondary],
     ],
-    labels: [[211, 28, 'Normal'], [210, 147, 'Weight'], [309, 73, 'Pull'], [63, 73, 'Friction'], [181, 92, 'Crate']],
+    labels: [[228, 28, 'Normal'], [210, 147, 'Weight'], [309, 73, 'Pull'], [63, 100, 'Friction'], [168, 55, 'Crate']],
   },
   'impulse-and-collisions': {
     title: 'Two snapshots of the equal-mass elastic limit',
