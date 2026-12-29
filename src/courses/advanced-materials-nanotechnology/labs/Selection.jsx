@@ -25,7 +25,7 @@ function GateMatrix({ candidates, geometry, best, limits }) {
   ];
   const colX = [166, 240, 310];
   return <Schematic width={360} height={290}
-    label={`${panel ? 'Panel in bending' : 'Tie in tension'} index. Gate matrix: ${candidates.map(candidate => candidate.label + (candidate.failures.length ? ' fails ' + candidate.failures.join(', ') : ' passes')).join('; ')}.`}>
+    label={`${panel ? 'Panel in bending' : 'Tie in tension'} index. Limits. ${candidates.map(candidate => candidate.label + (candidate.failures.length ? ' fails ' + candidate.failures.join(', ') : ' passes')).join('. ')}.`}>
     {panel ? <g>
       <rect x={60} y={44} width={150} height={10} rx={2} fill={secondary} fillOpacity={0.3} stroke={secondary} strokeWidth={1.6} />
       <path d="M60 54l-8 14h16zM210 54l-8 14h16z" fill={tone.axis} />
@@ -39,8 +39,8 @@ function GateMatrix({ candidates, geometry, best, limits }) {
       <Text x={135} y={34} size={12.5} weight={600}>pulled along its length</Text>
     </g>}
     <Text x={344} y={44} anchor="end" size={14} mono weight={700} fill={primary}>{panel ? 'E^⅓ / ρ' : 'E / ρ'}</Text>
-    <Text x={344} y={62} anchor="end" size={12} weight={500} fill={tone.muted}>higher is lighter</Text>
-    <Text x={16} y={98} anchor="start" size={12.5} weight={600} fill={tone.muted}>gates</Text>
+    <Text x={344} y={62} anchor="end" size={12} weight={500} fill={tone.muted}>ideal index</Text>
+    <Text x={16} y={98} anchor="start" size={12.5} weight={600} fill={tone.muted}>Limits</Text>
     {columns.map(([key, name, limit], index) => <g key={key}>
       <Text x={colX[index]} y={98} size={13} weight={650}>{name}</Text>
       <Text x={colX[index]} y={116} size={12} mono weight={500} fill={tone.muted}>{limit}</Text>
@@ -123,7 +123,7 @@ export default function Selection() {
       <Slider name="Minimum wet stiffness retention" value={retention} onChange={setRetention} min={75} max={100} format={v => v + '%'} />
       <Select name="Ideal index geometry" value={geometry} onChange={setGeometry} options={geometries} />
     </>}
-    scope="Inputs are synthetic candidate designs. The gate matrix shows which requirement each candidate fails. The logarithmic material map uses conservative directional modulus. The ideal geometry index uses the same modulus and the supplied density; materials on one dashed guide have equal index, and materials above it are better for that loading. The trial ranks eligible options by supplied part mass."
+    scope="Inputs are synthetic candidate designs. A ring means the requirement is met. Each cross marks a missed limit. The graph uses base-ten logarithms of lower modulus E in GPa and density ρ in Mg/m³. The constant c places the dashed guide through the lightest passing design. Along it the ideal shape index is constant. Above it the index is higher. The trial ranks passing parts by listed dry mass."
     metrics={[[ 'Candidates passing all gates', passing.length], ...(best ? [['Lightest passing option', best.label], ['Passing dry mass', massFormat(best.mass)]] : [])]}
     headers={['Candidate', 'Mass (kg)', 'Density (Mg/m³)', 'Nominal (GPa)', 'Conservative (GPa)', 'Wet retention (%)', 'Ideal material index', 'Decision']}
     rows={screened.map(option => [

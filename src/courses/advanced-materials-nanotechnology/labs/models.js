@@ -146,3 +146,18 @@ export function filterTest(angle) {
   const glare = angle === 0 ? 8 : 23;
   return { desired, glare, margin: Math.min(desired - 80, 10 - glare) };
 }
+
+export function electrodeCapacity(extraMass) {
+  requireRange(extraMass, 0, 0.8, 'Extra mass');
+  const active = 0.8;
+  const charge = 300 * active;
+  const total = active + extraMass;
+  return { active, charge, total, perGram: charge / total };
+}
+
+export function panelEnergy(repair) {
+  requireRange(repair, 0, 20, 'Repair energy');
+  const replacement = (6 / 2) * 18;
+  const durable = 42 + repair;
+  return { replacement, durable, saving: replacement - durable };
+}

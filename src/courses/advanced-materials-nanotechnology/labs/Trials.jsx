@@ -3,7 +3,8 @@ import { Slider } from '../../../components/lab/PlotKit.jsx';
 import { Lab, PlotStage, Schematic, Select, format } from './LabParts.jsx';
 import { Convention, Tiles, HeatPaths } from '../figures/carbon.jsx';
 import { FilterPlot } from '../figures/manufacturing.jsx';
-import { filterTest, filmStrip, sheetConvention, supportLoss } from './models.js';
+import { Mass, Years, BreakEven } from '../figures/service.jsx';
+import { electrodeCapacity, panelEnergy, filterTest, filmStrip, sheetConvention, supportLoss } from './models.js';
 
 function Trial({ title, height, metrics, scope, children, controls, headers, rows }) {
   const reading = metrics.map((pair) => pair.join(' ')).join('. ');
@@ -145,6 +146,62 @@ export function Filter() {
       })}
     >
       <FilterPlot angle={angle} />
+    </Trial>
+  );
+}
+
+export function Electrode() {
+  const [extra, set] = useState(0.4);
+  const r = electrodeCapacity(extra);
+  return (
+    <Trial
+      title="Charge per gram of electrode"
+      height={364}
+      controls={
+        <Slider name="Other mass" value={extra} min={0} max={0.8} step={0.05} onChange={set} format={format('g', 2)} />
+      }
+      metrics={[
+        ['Electrode mass', format('g', 2)(r.total)],
+        ['Total charge', r.charge + ' mAh'],
+        ['Per gram', format('mAh/g', 2)(r.perGram)],
+      ]}
+      scope="The active 0.80 g stores 300 mAh per gram. Binder, conductor and collector add weight. They store no extra charge in this example. A cell comparison would also need voltage, the other electrode and packaging."
+      headers={['Active mass (g)', 'Other mass (g)', 'Total mass (g)', 'Charge (mAh)', 'Electrode (mAh/g)']}
+      rows={[[r.active, extra.toFixed(2), r.total.toFixed(2), r.charge, r.perGram.toFixed(4)]]}
+    >
+      <Mass extra={extra} curve />
+    </Trial>
+  );
+}
+
+export function Repairs() {
+  const [repair, set] = useState(6);
+  const { replacement, durable, saving } = panelEnergy(repair);
+  const verdict =
+    saving === 0
+      ? 'Both use the same energy.'
+      : (saving > 0 ? 'Keeping the panel' : 'Replacing panels') + ' saves ' + Math.abs(saving) + ' MJ.';
+  return (
+    <Trial
+      title="Energy over six years"
+      height={493}
+      controls={<Slider name="Repair energy" value={repair} min={0} max={20} onChange={set} format={format('MJ')} />}
+      metrics={[
+        ['Replacement', replacement + ' MJ'],
+        ['Keep and repair', durable + ' MJ'],
+        ['Difference', Math.abs(saving) + ' MJ'],
+      ]}
+      scope={
+        verdict +
+        ' The strips show time in service. The graph counts only manufacture and repairs. The ring marks equal energy. The dot shows the current repair total.'
+      }
+      headers={['Repairs (MJ)', 'Replacement (MJ)', 'Keep (MJ)', 'Saving from keeping (MJ)']}
+      rows={[[repair, replacement, durable, saving]]}
+    >
+      <Years repair={repair} />
+      <g transform="translate(0 250)">
+        <BreakEven repair={repair} />
+      </g>
     </Trial>
   );
 }

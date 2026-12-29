@@ -41,7 +41,7 @@ export function Camera({ cell = false }) {
           {bar(277, 101, 39, 45, teal)}
           {bar(289, 94, 15, 7, teal)}
           {label(297, 88, 'Cell', teal)}
-          {label(200, 230, '1.92 Wh stored · 1.80 Wh needed')}
+          {label(200, 230, '1.92 Wh delivered · 1.80 Wh needed')}
         </>
       ) : (
         <>
