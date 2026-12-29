@@ -367,4 +367,40 @@ export const diagrams = {
     'Two separate checks at retirement',
     'This example keeps energy available through the last manoeuvre. Confirm the resulting orbit and check the remaining stored energy separately.',
   ],
+  'solar-window': [
+    'The range from early images',
+    'At constant speeds of 1200 and 800 km/s the same journey takes 34.6 and 51.9 hours. The possible arrivals span 17.3 hours.',
+  ],
+  'upstream-window': [
+    'The last part of the journey',
+    'By the time the front reaches the L1 monitor there are only 1.5 million km left. At 800 km/s that takes 1875 seconds. Objects are enlarged.',
+  ],
+  'corona-view': [
+    'Motion in the image',
+    'The front has moved beyond its dashed starting position. At 800 km/s across the image it covers 2.88 million km in an hour. Depth remains uncertain.',
+  ],
+  'monitor-lead': [
+    'Where the warning time goes',
+    'The front takes 31.25 minutes to reach Earth. If processing takes ten minutes, only 21.25 minutes remain for action.',
+  ],
+  'side-view': [
+    'A second line of sight',
+    'The two blue sightlines meet the same front. From L5, 60° round the orbit from Earth, more of its outward motion appears across the image.',
+  ],
+  'arrival-band': [
+    'Will the front arrive before hour 48?',
+    'At 900 km/s the model gives 46.17 hours. The dot lies only 1.83 hours before the dashed deadline.',
+  ],
+  'signed-errors': [
+    'Early and late errors partly cancel',
+    'The mean signed error is two hours late. Ignoring the signs gives a mean distance of ten hours from the observations.',
+  ],
+  'sample-range': [
+    'Which runs make up the middle?',
+    'Read the ordered sample down each column from left to right. Removing the first and last 20 runs leaves 160 of 200, or 80%.',
+  ],
+  'sample-cut': [
+    'How many exceed the limit?',
+    'In this separate 200-run example the last three columns cross the eight-year limit. That is 30 out of 200, or 15%. The lab uses 160 runs.',
+  ],
 };

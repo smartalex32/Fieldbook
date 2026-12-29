@@ -465,3 +465,21 @@ test('two charging time constants, contamination limit and oxygen facing',()=>{
 test('a mean count of one or two still allows zero encounters',()=>{
   for(const [n,p] of [[0,0],[.0054,.539],[1,63.21],[2,86.47],[3,95.02]]) near(100*m.impactProbability(n,1,1),p,.005);
 });
+
+test('warning time, mixed deadline bins and censored runs',()=>{
+  assert.deepEqual([[400,0],[800,0],[800,40],[1200,60]].map(p=>m.warningLead(...p)),[62.5,31.25,0,0]);
+  const a=m.arrivalEnsemble({samples:160});
+  near(a.p10,35.486,.001);
+  near(a.p90,62.754,.001);
+  assert.equal(a.probability,93/160);
+  assert.equal(m.arrivalEnsemble({samples:160,speedSigma:0}).probability,1);
+  const sum=(bins,key)=>bins.reduce((s,b)=>s+b[key],0);
+  assert.equal(sum(m.outcomeBins([47,48,49],0,200,48,false),'matches'),1);
+  for(const [startKm,count] of [[450,7],[700,160]]){
+    const e=m.lifetimeEnsemble({startKm,samples:160,limitYears:8});
+    const bins=m.outcomeBins(e.samples,0,110,8,true,100);
+    assert.equal(sum(bins,'matches'),count);
+    assert.equal(sum(bins,'stopped'),e.capped);
+    if(startKm===700)assert.equal(e.capped,64);
+  }
+});

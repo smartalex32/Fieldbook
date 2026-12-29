@@ -706,3 +706,15 @@ export const layerField = seconds => internalChargingField({
   seconds, currentDensity:1e-9, resistivity:1e14, relativePermittivity:2.66e-11/CONSTANTS.vacuumPermittivity,
 }).field;
 export const massPercent = mg => 100*mg/2000;
+
+export const warningLead = (speed, processing) => Math.max(0,l1LeadMinutes(speed)-processing);
+
+// Split each bar by actual outcomes, including bins that straddle a deadline.
+export function outcomeBins(values, low, high, threshold, above, horizon) {
+  const matches = values.filter(v=>above?v>threshold:v<threshold);
+  const flagged = histogram(matches,low,high);
+  const stopped = histogram(values.filter(v=>horizon!=null && v>=horizon),low,high);
+  return histogram(values,low,high).map((bin,i)=>({
+    ...bin, matches:flagged[i].count, stopped:stopped[i].count,
+  }));
+}

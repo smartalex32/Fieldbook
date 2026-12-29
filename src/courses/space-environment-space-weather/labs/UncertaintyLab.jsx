@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { Hatch } from '../figures/parts.jsx';
 import { Shuffle } from 'lucide-react';
 import { LabInstrument, PlotStage } from '../../../components/lab/LabBench.jsx';
-import { arrivalEnsemble, histogram, lifetimeEnsemble } from './models.js';
+import { arrivalEnsemble, outcomeBins, lifetimeEnsemble } from './models.js';
 import {
   chart, Controls, ExactValues, Legend, Metrics, ModelNote, number, Plot, Slider, unit,
 } from './views.jsx';
@@ -21,7 +22,7 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
   const step = timeUnit === 'years' ? 10 : 24;
   const low = Math.max(0, Math.floor((minimum - step / 4) / step) * step);
   const high = Math.max(low + step, Math.ceil((maximum + step / 4) / step) * step);
-  const bins = histogram(result.samples, low, high, 20);
+  const bins = outcomeBins(result.samples, low, high, threshold, exceedAbove, horizon);
   const counts = Math.max(1, ...bins.map(bin => bin.count));
   const top = Math.max(4, counts + (counts % 2) + 2);
   const mid = (low + high) / 2;
@@ -59,9 +60,6 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
             const p50X = x(result.p50);
             const thX = x(threshold);
             const bandW = Math.max(2, p90X - p10X);
-            const p50OnRight = p50X + 90 > right;
-            const thOnRight = thX + 105 > right;
-
             return (
               <g>
                 {/* p10–p90 shaded interval */}
@@ -79,25 +77,14 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
 
                 {/* Histogram bars colored semantically relative to threshold */}
                 {bins.filter(bin => bin.count > 0).map(bin => {
-                  const midVal = (bin.start + bin.end) / 2;
-                  const isMatch = exceedAbove ? midVal > threshold : midVal < threshold;
-                  const barCol = isMatch ? matchColor : otherColor;
-                  const bx = x(bin.start);
-                  const bw = Math.max(2, x(bin.end) - bx - 1);
-                  return (
-                    <rect
-                      key={bin.start}
-                      x={bx + 0.5}
-                      y={y(bin.count)}
-                      width={bw}
-                      height={Math.max(0, bottom - y(bin.count))}
-                      rx="1.5"
-                      fill={barCol}
-                      fillOpacity={0.55}
-                      stroke={barCol}
-                      strokeWidth={1.1}
-                    />
-                  );
+                  const bx = x(bin.start)+.5;
+                  const bw = Math.max(2, x(bin.end)-bx-.5);
+                  const base = bin.count-bin.matches;
+                  return <g key={bin.start}>
+                    {base>0 && <rect x={bx} y={y(base)} width={bw} height={bottom-y(base)} fill={otherColor} fillOpacity={.7}/>}
+                    {bin.matches>0 && <rect x={bx} y={y(bin.count)} width={bw} height={y(base)-y(bin.count)} fill={matchColor} fillOpacity={.65}/>}
+                    {bin.stopped>0 && <Hatch x={bx} y={y(bin.count)} w={bw} h={y(bin.count-bin.stopped)-y(bin.count)} color={chart.muted}/>}
+                  </g>;
                 })}
 
                 {/* Median p50 vertical line */}
@@ -106,35 +93,6 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
                 {/* Decision threshold vertical line */}
                 <line x1={thX} x2={thX} y1={plotTop} y2={bottom} stroke={matchColor} strokeWidth={2.2} />
 
-                {/* On-plot haloed callouts arranged to prevent collisions */}
-                {bandW >= 34 && (
-                  <text
-                    x={(p10X + p90X) / 2}
-                    y={plotTop + 12}
-                    textAnchor="middle"
-                    fill={chart.nominal}
-                  >
-                    p10–p90
-                  </text>
-                )}
-
-                <text
-                  x={p50X + (p50OnRight ? -5 : 5)}
-                  y={plotTop + (bandW >= 34 ? 26 : 13)}
-                  textAnchor={p50OnRight ? 'end' : 'start'}
-                  fill={chart.nominal}
-                >
-                  p50 {display(result.p50, horizon)}{unitShort}
-                </text>
-
-                <text
-                  x={thX + (thOnRight ? -5 : 5)}
-                  y={plotTop + (bandW >= 34 ? 41 : 28)}
-                  textAnchor={thOnRight ? 'end' : 'start'}
-                  fill={matchColor}
-                >
-                  {exceedAbove ? 'Limit' : 'Deadline'} {threshold}{unitShort}
-                </text>
               </g>
             );
           }}
@@ -201,7 +159,7 @@ function Arrival() {
         threshold={windowHours}
         timeUnit="hours"
         exceedAbove={false}
-        formula="t = 1 au / v_CME"
+        formula="Time to Earth"
         status={`${pct}% ARRIVE < ${windowHours} h`}
         tone={tone}
       />
@@ -218,10 +176,10 @@ function Arrival() {
       <Metrics items={[
         ['Model · median arrival', number(result.p50) + ' h', 'primary'],
         ['Model · middle 80%', number(result.p10) + '–' + number(result.p90) + ' h'],
-        ['Decision threshold · arrives before ' + windowHours + ' h', pct + '% of model members', tone],
+        ['Decision threshold · arrives before ' + windowHours + ' h', Math.round(sampleSize * result.probability) + ' of ' + sampleSize + ' (' + pct + '%)', tone],
       ]} />
 
-      <ModelNote>Synthetic draws from a normal speed distribution, clipped to 250–3,000 km/s. Each Earth-directed cloud travels one astronomical unit at fixed speed. Direction, surrounding wind and magnetic field can change impact or severity.</ModelNote>
+      <ModelNote>Both axes adjust to the sample. Synthetic draws from a normal speed distribution, clipped to 250–3,000 km/s. Each Earth-directed cloud travels one astronomical unit at fixed speed. Direction, surrounding wind and magnetic field can change impact or severity.</ModelNote>
 
       <EnsembleValues result={result} timeUnit="hours" />
     </LabInstrument>
@@ -247,7 +205,7 @@ function Lifetime() {
         threshold={limitYears}
         timeUnit="years"
         exceedAbove
-        formula="P(T_decay > T_limit)"
+        formula="Lifetime beyond limit"
         status={pct === 0 ? `0% EXCEED ${limitYears} y` : `${pct}% EXCEED ${limitYears} y`}
         tone={tone}
         horizon={100}
@@ -265,11 +223,11 @@ function Lifetime() {
       <Metrics items={[
         ['Model · median time to 150 km', display(ensemble.p50, 100) + ' y', 'primary'],
         ['Model · middle 80%', display(ensemble.p10, 100) + ' to ' + display(ensemble.p90, 100) + ' y'],
-        ['Decision threshold · exceeds ' + limitYears + ' y', pct + '% of model members', tone],
+        ['Decision threshold · exceeds ' + limitYears + ' y', Math.round(sampleSize * ensemble.probability) + ' of ' + sampleSize + ' (' + pct + '%)', tone],
         ['Model horizon · members stopped at 100 y', ensemble.capped + ' of ' + sampleSize],
       ]} />
 
-      <ModelNote>Each member holds its sampled solar and geomagnetic activity fixed. The frozen density table averages one date. The model reports censored members at 100 years. Values near the horizon and the exceedance fraction are conditional on these teaching inputs.</ModelNote>
+      <ModelNote>Both axes adjust to the sample. Hatching marks runs still in orbit at the 100-year stop. Each member holds its sampled solar and geomagnetic activity fixed. The frozen density table averages one date. The model reports censored members at 100 years. Values near the horizon and the exceedance fraction are conditional on these teaching inputs.</ModelNote>
 
       <EnsembleValues result={ensemble} timeUnit="years" horizon={100} />
     </LabInstrument>

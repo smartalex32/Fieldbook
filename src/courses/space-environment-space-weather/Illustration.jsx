@@ -25,7 +25,9 @@ import materials from './figures/Materials.jsx';
 
 import debris from './figures/Debris.jsx';
 
-const drawings = { ...debris, ...materials, ...electronics, ...air, ...storm, ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
+import forecast from './figures/Forecast.jsx';
+
+const drawings = { ...forecast, ...debris, ...materials, ...electronics, ...air, ...storm, ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },
