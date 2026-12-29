@@ -125,14 +125,17 @@ function Oxide() {
       <Mark x={91} y={135}>
         Silicon
       </Mark>
-      <Line d="M212 45V168H385" />
-      <Line d="M212 156H256Q266 156 271 134L292 51" color={c.axis} dash="5 4" width={2.5} />
-      <Line d="M212 156H308Q318 156 323 134L344 51" color={c.primary} width={3} />
-      <Mark x={241} y={36}>
-        Before
+      <Mark x={212} y={20} anchor="start">
+        Current
       </Mark>
-      <Mark x={346} y={36}>
+      <Line d="M212 35V168H385" />
+      <Line d="M212 156H308Q318 156 323 134L344 62" color={c.axis} dash="5 4" width={2.5} />
+      <Line d="M212 156H256Q266 156 271 134L292 62" color={c.primary} width={3} />
+      <Mark x={282} y={47} fill={c.primary}>
         After
+      </Mark>
+      <Mark x={356} y={47}>
+        Before
       </Mark>
       <Mark x={291} y={198}>
         Gate voltage

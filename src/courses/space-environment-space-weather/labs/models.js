@@ -297,6 +297,13 @@ export function shueMagnetopause(bzNt, pressureNpa) {
 
 export const GEOSTATIONARY_RE = 42164e3 / RE;
 
+// Invert the Shue radius at GEO. The displayed band is an additive radial offset.
+export function crossingAngle(shape, offset = 0) {
+  const target = GEOSTATIONARY_RE - offset;
+  if (shape.r0 >= target) return 0;
+  return Math.acos(2 * (shape.r0 / target) ** (1 / shape.alpha) - 1);
+}
+
 /** Dawn–dusk electric field E_y = v Bs in mV/m (Bs = −Bz when Bz < 0, else 0). */
 export const dawnDuskField = (speedKmS, bzNt) => speedKmS * Math.max(0, -bzNt) * 1e-3;
 

@@ -129,7 +129,7 @@ export const diagrams = {
   ],
   'drift-ring': [
     'Three motions on L = 4',
-    'The small loop travels between mirror points on the left. From above the north pole, the proton also drifts clockwise round Earth on the right.',
+    'The enlarged loop is centred on the field line. Its centre travels between mirror points on the left. From above the north pole, the proton also drifts clockwise round Earth on the right.',
   ],
   'drift-ruler': [
     'Two clocks for one proton',
@@ -161,7 +161,7 @@ export const diagrams = {
   ],
   'geo-cross': [
     'A crossing near noon',
-    'A satellite can lie outside the compressed boundary near the nose while other parts of the same orbit remain inside. The boundary here is illustrative.',
+    'A satellite can lie outside the compressed boundary near the nose while other parts of the same orbit remain inside. With the strong compression preset, the Shue boundary crosses this orbit about 60° either side of noon.',
   ],
   'join-lines': [
     'Field lines change partners',
@@ -273,7 +273,7 @@ export const diagrams = {
   ],
   'trapped-charge': [
     'A shift in switching voltage',
-    'Positive charge trapped in the oxide can shift the voltage where current begins to rise. The curves show a possible change in current, with no calibrated scale.',
+    'Positive charge trapped in the oxide helps the gate. This n-channel transistor begins to conduct at a lower voltage. Defects at the interface can shift the threshold the other way.',
   ],
   'moved-atom': [
     'One atom out of place',

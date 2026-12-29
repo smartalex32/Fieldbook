@@ -365,15 +365,13 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
   graticule(ctx, colors, width, height, 20, height * 0.5, 28);
 
   const filmTop = height * 0.42;
-  const filmBot = height * 0.80;
+  const filmBot = height * 0.72;
   const filmLeft = width * 0.14;
   const filmRight = width * 0.86;
   const fullThicknessPx = filmBot - filmTop;
-  const scaleMaxUm = Math.max(REFERENCE_KAPTON_UM, Math.ceil(recessionUm / 25) * 25);
-  const erodedFrac = Math.min(1, recessionUm / REFERENCE_KAPTON_UM);
-  const erodedPx = Math.min(fullThicknessPx, (recessionUm / scaleMaxUm) * fullThicknessPx);
   const breached = recessionUm >= REFERENCE_KAPTON_UM;
-  const intactTop = filmTop + erodedPx;
+  const intactTop = breached ? filmBot : filmTop + fullThicknessPx * recessionUm / REFERENCE_KAPTON_UM;
+  const erodedPx = intactTop - filmTop;
 
   ctx.save();
   // Original Kapton outline (ghosted eroded zone)
@@ -383,7 +381,7 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
   ctx.globalAlpha = 1;
 
   // Remaining intact Kapton H polymer cross-section (amber-gold tint)
-  if (intactTop < filmBot) {
+  if (!breached) {
     ctx.fillStyle = colors.signal;
     ctx.globalAlpha = 0.34;
     ctx.fillRect(filmLeft, intactTop, filmRight - filmLeft, filmBot - intactTop);
@@ -443,7 +441,7 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
       ? `Foil gone · 125 µm limit`
       : `Intact: ${number(Math.max(0, REFERENCE_KAPTON_UM - recessionUm))} / ${REFERENCE_KAPTON_UM} µm`,
     width * 0.5,
-    breached ? (filmTop + filmBot) * 0.5 + 4 : Math.min(filmBot - 10, Math.max(intactTop + 15, (intactTop + filmBot) * 0.5 + 4)),
+    filmBot + 19,
     {
       color: breached ? colors.danger : colors.ink,
       size: 10.5,
@@ -454,11 +452,7 @@ function drawKaptonGauge({ ctx, width, height, colors }, { recessionUm, exposure
   haloLabel(ctx, colors, `h = ${altitudeKm} km · ${(flux * 1e-4).toExponential(1)} cm⁻² s⁻¹`, width * 0.5, height - 10, {
     color: colors.muted, size: 9.5,
   });
-  if (erodedFrac > 0.02 && erodedFrac < 1) {
-    haloLabel(ctx, colors, `−${number(recessionUm)} µm`, filmLeft + 6, filmTop + Math.min(erodedPx - 3, 13), {
-      align: 'left', color: colors.danger, size: 9.5, weight: 600,
-    });
-  }
+
 }
 
 function Oxygen() {
@@ -515,7 +509,7 @@ function Oxygen() {
                 {REFERENCE_KAPTON_UM <= end && (
                   <>
                     <line x1={x(0)} x2={x(years)} y1={y(REFERENCE_KAPTON_UM)} y2={y(REFERENCE_KAPTON_UM)} stroke={chart.danger} strokeWidth={1.5} strokeDasharray="5 3" />
-                    <text x={x(years) - 4} y={y(REFERENCE_KAPTON_UM) - 5} textAnchor="end" fill={chart.danger}>125 µm foil</text>
+                    <text x={recession.recessionUm < 250 ? x(0) + 5 : x(years) - 5} y={y(REFERENCE_KAPTON_UM) - 6} textAnchor={recession.recessionUm < 250 ? "start" : "end"} fill={chart.danger}>125 µm foil</text>
                   </>
                 )}
                 <Curve points={rows} x={x} y={y} stroke={chart.nominal} width={2.4} />
@@ -535,7 +529,7 @@ function Oxygen() {
           <LabCanvas
             draw={drawGauge}
             className="lab-canvas"
-            label={`Kapton film cross-section showing ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} micrometers eroded out of a 125 micrometer reference foil under ${Math.round(exposure * 100)} percent ram exposure at ${altitudeKm} km`}
+            label={breached ? `The 125 micrometre foil is fully removed at ${altitudeKm} km` : `Kapton film cross-section showing ${number(recession.recessionUm, recession.recessionUm >= 100 ? 5 : 4)} micrometres eroded out of a 125 micrometre reference foil under ${Math.round(exposure * 100)} percent ram exposure at ${altitudeKm} km`}
           />
         </PlotStage>
       </div>

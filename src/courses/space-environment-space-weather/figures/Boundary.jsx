@@ -1,8 +1,15 @@
 import React from 'react';
 import { Arrow, c, Dot, EarthGlyph, Line, Mark, Span, Sun } from './parts.jsx';
 import { Bars } from './plots.jsx';
-import { Meridian } from './Plasma.jsx';
-import { dawnDuskField, noseDistances, GEOSTATIONARY_RE } from '../labs/models.js';
+import { Meridian, orbitPath } from './Plasma.jsx';
+import {
+  crossingAngle,
+  dynamicPressure,
+  shueMagnetopause,
+  dawnDuskField,
+  noseDistances,
+  GEOSTATIONARY_RE,
+} from '../labs/models.js';
 
 function Flow({ tail = false }) {
   return (
@@ -84,38 +91,49 @@ function Axes() {
   );
 }
 
+function polarPath(cx, cy, scale, radius, limit) {
+  return orbitPath(t => {
+    const angle = (2 * t - 1) * limit;
+    const r = scale * radius(angle);
+    return [cx - r * Math.cos(angle), cy + r * Math.sin(angle)];
+  });
+}
+
 function Balance() {
-  const [a] = noseDistances(),
-    [b] = noseDistances(5, 800);
   const x = v => 330 - v * 21;
+  const [a, b] = [400, 800].map(speed => noseDistances(5, speed)[0]);
   return (
     <>
       <EarthGlyph cx={330} cy={111} r={21} label="" />
-      {[a, b].map((v, i) => (
-        <Line
-          key={i}
-          d={'M' + (x(v) + 45) + ' 42q-90 69 0 138'}
-          color={i ? c.secondary : c.primary}
-          dash={i ? '5 4' : undefined}
-          width={3}
-        />
-      ))}
-      <Arrow head={13} x1={29} y1={111} x2={x(a) - 4} y2={111} color={c.accent} />
-      <Arrow head={13} x1={209} y1={111} x2={x(a) + 4} y2={111} color={c.primary} />
-      <Mark x={63} y={94}>
+      {[a, b].map((nose, i) => {
+        // Keep the pressure-balance nose and use the empirical flaring away from it.
+        const shape = shueMagnetopause(0, dynamicPressure(5, i ? 800 : 400) * 1e9);
+        return (
+          <Line
+            key={i}
+            d={polarPath(330, 111, 21, theta => (nose * shape.radiusAt(theta)) / shape.r0, 0.32)}
+            color={i ? c.secondary : c.primary}
+            dash={i ? '5 4' : undefined}
+            width={3}
+          />
+        );
+      })}
+      <Arrow head={11} x1={23} y1={111} x2={x(a) - 4} y2={111} color={c.accent} />
+      <Arrow head={11} x1={257} y1={111} x2={x(a) + 4} y2={111} color={c.primary} />
+      <Mark x={67} y={94}>
         Wind
       </Mark>
-      <Mark x={259} y={93}>
+      <Mark x={245} y={94}>
         Field
       </Mark>
-      <Mark x={145} y={25}>
+      <Mark x={115} y={25}>
         Initial
       </Mark>
-      <Mark x={272} y={25} fill={c.secondary}>
+      <Mark x={227} y={25} fill={c.secondary}>
         4 × pressure
       </Mark>
       <Mark x={200} y={211}>
-        10.08 → 8.00 Earth radii
+        {a.toFixed(2)} → {b.toFixed(2)} Earth radii
       </Mark>
     </>
   );
@@ -138,26 +156,34 @@ export function Noses({ width = 400, values = noseDistances(), max = 12 }) {
 }
 
 function Crossing() {
-  const orbit = GEOSTATIONARY_RE * 22;
+  const shape = shueMagnetopause(-20, dynamicPressure(30, 800) * 1e9);
+  const angle = crossingAngle(shape);
+  const arc = t => polarPath(208, 148, 15, () => GEOSTATIONARY_RE, t);
   return (
     <>
-      <Line d={'M187 16A' + orbit + ' ' + orbit + ' 0 0 0 187 246'} dash="5 4" />
-      <EarthGlyph cx={276} cy={131} r={22} label="" />
-      <Line d="M240 17Q52 131 240 245" color={c.primary} width={3} />
-      <Dot x={276 - orbit} y={131} color={c.accent} />
-      <Mark x={73} y={114}>
-        Satellite
+      <Line d={arc(Math.PI)} color={c.secondary} width={3} />
+      <Line d={arc(angle)} color={c.accent} width={5} />
+      <Line d={polarPath(208, 148, 15, shape.radiusAt, 1.36)} color={c.primary} width={3} />
+      {[-1, 1].map(s => (
+        <Dot
+          key={s}
+          x={208 - 15 * GEOSTATIONARY_RE * Math.cos(angle)}
+          y={148 + s * 15 * GEOSTATIONARY_RE * Math.sin(angle)}
+          hollow
+        />
+      ))}
+      <EarthGlyph cx={208} cy={148} r={15} label="" />
+      <Mark x={57} y={153} fill={c.accent}>
+        Outside
       </Mark>
-      <Mark x={83} y={50}>
-        Orbit
+      <Mark x={230} y={108} fill={c.secondary}>
+        Inside
       </Mark>
-      <Mark x={276} y={53}>
+      <Mark x={167} y={19} anchor="end">
         Boundary
       </Mark>
-      <Line d={`M${276 - orbit} 139V161M276 131V161`} dash="3 4" />
-      <Line d={`M${276 - orbit} 156v10m0 -5H276m0 -5v10`} color={c.ink} />
-      <Mark x={233} y={184}>
-        6.62 Earth radii
+      <Mark x={261} y={278}>
+        Orbit · 6.62 Earth radii
       </Mark>
     </>
   );
@@ -219,7 +245,7 @@ export default {
   ],
   'nose-balance': [225, Balance],
   'nose-three': [237, Noses],
-  'geo-cross': [262, Crossing],
+  'geo-cross': [298, Crossing],
   'join-lines': [211, Connect],
   'south-field': [170, Coupling],
 };

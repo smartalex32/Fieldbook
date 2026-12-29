@@ -7,12 +7,14 @@ function Force() {
   return (
     <>
       {[60, 125, 190, 255, 320].map(x =>
-        [45, 105, 165].map(y => (
-          <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ')'}>
-            <circle r="10" fill="none" stroke={c.axis} />
-            <Line d="M-6 -6L6 6M-6 6L6 -6" />
-          </g>
-        )),
+        [45, 105, 165]
+          .filter(y => x !== 320 || y !== 105)
+          .map(y => (
+            <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ')'}>
+              <circle r="10" fill="none" stroke={c.axis} />
+              <Line d="M-6 -6L6 6M-6 6L6 -6" />
+            </g>
+          )),
       )}
       <Mark x={17} y={21} anchor="start">
         Field into page
@@ -42,7 +44,9 @@ export function orbitPath(fn, n = 100) {
 function Split() {
   return (
     <>
-      <Arrow x1={32} y1={115} x2={365} y2={115} color={c.secondary} />
+      <Line d="M188 115H351" dash="5 4" />
+      <Arrow x1={351} y1={115} x2={365} y2={115} color={c.axis} head={9} />
+      <Arrow x1={32} y1={115} x2={188} y2={115} color={c.secondary} />
       <Arrow x1={188} y1={115} x2={188} y2={25} color={c.accent} />
       <Arrow x1={32} y1={115} x2={188} y2={25} color={c.primary} />
       <Mark x={88} y={55} fill={c.primary}>
@@ -199,7 +203,10 @@ function Squeeze() {
       ))}
       <Line
         d={orbitPath(
-          t => [34 + 323 * t + 6 * Math.sin(tau * 9 * t), 105 - (44 * Math.cos(tau * 9 * t)) / Math.sqrt(1 + 3 * t)],
+          t => [
+            34 + 323 * t + 6 * Math.sin(tau * 9 * t),
+            105 - (44 * Math.cos(tau * 9 * t)) / Math.sqrt(1 + 3 * t),
+          ],
           300,
         )}
         color={c.primary}
@@ -230,7 +237,7 @@ export function Meridian({
   lost = false,
   showRadii = false,
 }) {
-  const u = Math.min((width - 55) / (shell + 1), 102 / (shell * 0.39));
+  const u = Math.min((width - 55) / (shell + 1), 102 / (shell * 0.39), 112);
   const x = width / 2 - ((shell - 1) * u) / 2;
   const y = 124;
   const foot = lossCone(shell, showRadii ? 0 : 100).footLatitudeDeg;
@@ -296,6 +303,8 @@ function Cone() {
 }
 
 function Drift() {
+  // The equatorial crossing of the half-size L = 4 meridian.
+  const centre = 100 + 1.25 * Math.min(345 / 5, 102 / (4 * 0.39));
   return (
     <>
       <Mark x={101} y={23}>
@@ -304,20 +313,30 @@ function Drift() {
       <Mark x={296} y={23}>
         Westward drift
       </Mark>
-      <g transform="translate(0 35) scale(.5)">
+      <g transform="translate(0 45) scale(.5)">
         <Meridian />
       </g>
+      <ellipse cx={centre} cy={107} rx={25} ry={6} stroke={c.accent} strokeWidth={2.5} fill="none" />
+      <Dot x={centre + 25} y={107} color={c.accent} />
+      <Dot x={centre} y={107} color={c.primary} r={4} />
+      {[-1, 1].map(s => (
+        <Arrow
+          key={s}
+          x1={centre - 2}
+          y1={107 + s * 11}
+          x2={centre - 10}
+          y2={107 + s * 32}
+          color={c.primary}
+          head={9}
+        />
+      ))}
+      <Line d={`M${centre - 5} 113L128 172V181`} />
+      <Mark x={116} y={203}>
+        Guiding centre
+      </Mark>
       <circle cx={296} cy={110} r={74} fill="none" stroke={c.primary} strokeWidth={3} />
       <EarthGlyph cx={296} cy={110} r={18.5} label="" />
       <Arrow head={14} x1={280} y1={36} x2={312} y2={36} color={c.primary} />
-      <Line
-        d={orbitPath(t => [150 + 23 * Math.sin(tau * t), 110 + 22 * Math.cos(tau * t)])}
-        color={c.accent}
-        width={2}
-      />
-      <Mark x={102} y={199}>
-        Loop enlarged
-      </Mark>
       <Span x={296} end={370} y={226}>
         25,484 km
       </Span>
