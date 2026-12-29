@@ -81,11 +81,15 @@ export const predictingMotion = {
   title: 'What goes into an orbit prediction?',
   summary: 'Distinguish the physics that changes a path from the arithmetic that follows it.',
   outcome: 'Identify what changes when a force or the length of a calculation step changes.',
-  minutes: 3, intro: true, prerequisites: ['orbital-time-of-flight'], questions: [], illustration: false,
+  minutes: 3, intro: true, prerequisites: ['orbital-time-of-flight'], questions: [], illustration: true,
+  intuition: 'Two weather apps disagree about where a storm will be tomorrow. Did they use different physics, or did one calculate in shorter steps?',
+  figureAfter: 'A prediction starts from an instant',
+  mainFigure: 'start-date',
+  conceptFigures: { 'A time step changes the calculation': 'step-count' },
   concepts: [
-    { title: 'A prediction starts from an instant', text: 'To propagate an orbit means to start with a position and velocity at a known time and follow their evolution to another time. For an ideal spherical Earth acting alone, a formula gives a complete orbit. Its smooth curve provides a reference against which more complicated predictions can be compared.' },
+    { title: 'A prediction starts from an instant', text: 'A state gives starting position and velocity together at one instant. At 7.5 km/s, a one-second mistake in that starting time can put the craft about 7.5 km away from the position you expect.\n\nTo propagate an orbit is to follow the state to another time. For a spherical Earth acting alone we can use a formula. That gives us a path to check other calculations against.' },
     { title: 'An extra force changes the physical story', text: 'Earth bulges at the equator, so its pull differs slightly from that of a sphere. Even thin air can push on a low satellite moving through it. A perturbation is a departure from the reference motion due to effects like these. A small change during one circuit can accumulate over many circuits.' },
-    { title: 'A time step changes the calculation', text: 'A computer can advance a state through short intervals, estimating how velocity and position change within each one. Each interval is a time step. Shorter steps can reduce the error in following a chosen force model. Any force omitted from that model remains absent at every step.' },
+    { title: 'A time step changes the calculation', text: 'A computer can follow the craft a short time at a time. Each interval is a time step. To predict 120 seconds ahead, try two steps of 60 seconds. Then try four of 30 seconds with the same forces. Shorter steps can reduce calculation error. A force left out at the start stays missing however short the steps become.' },
   ],
   sources: [sources.rk, sources.j2, sources.weather],
 };

@@ -139,7 +139,7 @@ function Overhead() {
 }
 
 function Pass() {
-  const plot=axes([0,100,200,300],[0,30,60,90]);
+  const plot=axes([0,100,200,300],[0,30,60,90],66,364,46,238);
   const orbit={ periapsis: EARTH_RADIUS + 600000, eccentricity: 0, inclination: 55*RAD };
   const sample=t=>trackSample(orbit,{ latitude:0, longitude:0 },t);
   return <>
@@ -162,5 +162,5 @@ function Pass() {
 export default {
   'spin-shift':[284,Shift], 'sky-line':[243,Sky], 'reference-frames':[276,Frames],
   'moving-axes':[194,Motion], 'clock-rulers':[215,Rulers], 'meridian-error':[273,Wedge],
-  'wrap-track':[217,Seam], 'local-sky':[250,Overhead], 'mask-window':[270,Pass],
+  'wrap-track':[217,Seam], 'local-sky':[250,Overhead], 'mask-window':[304,Pass],
 };

@@ -10,7 +10,9 @@ import time from './figures/time.jsx';
 
 import earth from './figures/earth.jsx';
 
-const drawings = { ...gravity, ...shape, ...time, ...earth };
+import dynamics from './figures/dynamics.jsx';
+
+const drawings = { ...gravity, ...shape, ...time, ...earth, ...dynamics };
 
 function Transfer() {
   const cx = 216;

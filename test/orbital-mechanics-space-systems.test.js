@@ -352,3 +352,15 @@ test('the equatorial pass starts in view and ends sooner as the mask rises', () 
     assert.equal(Number(end.toFixed(2)), expected);
   }
 });
+
+test('the three maximum steps land on the same final time and recover the displayed metre gaps', () => {
+  const initial = conicState(orbitElements(7000, 0.2));
+  const duration = period(8750000);
+  for (const [limit, gap] of [[120, 388.064], [60, 18.363], [30, 0.968]]) {
+    const { samples, step } = integrate(initial, duration, limit);
+    assert.ok(step <= limit);
+    assert.equal(samples.at(-1).elapsed, duration);
+    near(norm(subtract(samples.at(-1).position, initial.position)), gap, 0.0005);
+  }
+  near(nodalRate(EARTH_RADIUS + 500000, 0, 98 * RAD) * 86400 / RAD, 1.06481, 0.000005);
+});

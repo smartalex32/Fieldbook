@@ -110,15 +110,30 @@ export const propagation = {
   minutes: 14,
   markdown: true,
   prerequisites: ['what-an-orbit-prediction-contains', 'orbital-time-of-flight'],
+  intuition: 'How much would a route estimate change if you recalculated twice as often? We can test that idea on a path with a known answer.',
+  figureAfter: 'Step the full state',
+  mainFigure: 'rk-samples',
+  conceptFigures: { 'Compare at a common epoch': 'step-error' },
   concepts: [
-    { title: 'Choose a solution method for the force model', text: 'The two-body case gives a Kepler solution from the initial elements and elapsed time, including a scalar anomaly solve. It is fast and offers a reference for tests. A numerical method integrates position and velocity directly, allowing additional accelerations and events. Specialised analytic and semi-analytic models trade force-model detail for runtime and may use model-specific mean elements.' },
-    { title: 'Step the full state', text: math`Write $\dot{\mathbf x}=f(t,\mathbf x)=(\mathbf v,\mathbf a)^T$. Classical fourth-order Runge–Kutta (RK4) evaluates four slopes. With a step $\Delta t$, take $k_1=f(t,x)$, $k_2=f(t+\Delta t/2,x+\Delta t\,k_1/2)$, $k_3=f(t+\Delta t/2,x+\Delta t\,k_2/2)$ and $k_4=f(t+\Delta t,x+\Delta t\,k_3)$. Advance by $\Delta t(k_1+2k_2+2k_3+k_4)/6$. Evaluate acceleration at each intermediate state. Adaptive integrators use error estimates to adjust step size. Output cadence can be chosen separately from integration steps.` },
-    { title: 'Compare at a common epoch', text: 'Keep force model, initial state and output times fixed when changing the step. Compare position error, phase and invariant drift. For smooth dynamics in the asymptotic regime, halving the RK4 step reduces global error by about a factor of 16. Periapsis can require shorter steps than apoapsis. Tightening tolerance does not correct a wrong gravity parameter or a missing force.' },
+    { title: 'Choose a solution method for the force model', text: math`For Earth and a spacecraft alone, Kepler’s equation takes us from time to position. This analytical solution gives a useful reference. A numerical method instead takes steps in time, updating position and velocity. We can add other forces at each step. Some specialised methods combine formulas and steps. Use them with the particular averaged orbit parameters they expect.` },
+    { title: 'Step the full state', text: math`Runge–Kutta of order four (RK4) blends four estimates of the rate of change into each step. For a 60 s step, try the start, the midpoint twice and the end. Each trial uses the previous estimate to predict a new state. Recalculate acceleration at every trial.\n\nAn adaptive method adjusts the step using an estimate of its error. You can still record the results at regular times.`,
+      derivation: math`The state $\mathbf x$ contains position and velocity. Its rate of change at time $t$ is $\dot{\mathbf x}=f(t,\mathbf x)=(\mathbf v,\mathbf a)^T$, with velocity $\mathbf v$ and acceleration $\mathbf a$ stacked as a column. For a step $\Delta t$ the four estimates are
+
+$$k_1=f(t,x)$$
+
+$$k_2=f(t+\Delta t/2,x+\Delta t\,k_1/2)$$
+
+$$k_3=f(t+\Delta t/2,x+\Delta t\,k_2/2)$$
+
+$$k_4=f(t+\Delta t,x+\Delta t\,k_3)$$
+
+Add $\Delta t(k_1+2k_2+2k_3+k_4)/6$ to the starting state. The weights sum to one.` },
+    { title: 'Compare at a common epoch', text: math`For a smooth orbit and sufficiently small steps, halving the step tends to divide the final RK4 error by 16. For example, a gap of 32 m at 60 s would fall to about 2 m at 30 s.\n\nKeep the forces, starting state and comparison time fixed. Check the position gap, how far round the orbit each solution has gone and how much the energy and angular momentum have changed. Fast motion near periapsis can need smaller steps. A wrong gravity parameter still gives a wrong orbit.` },
   ],
   examples: [{ title: 'A convergence check', text: 'Suppose an RK4 trajectory differs from Kepler by 32 m after one orbit at a 60 s step. Fourth-order behaviour would predict roughly 2 m at 30 s and 0.125 m at 15 s, at the same comparison time. A persistent 20 m error across refinement suggests checking initial state, frame and reference, or looking for a dominant non-integration error.' }],
   lab: 'propagation-comparison',
-  labPrompt: 'Compare the final position separation at 120 s, 60 s and 30 s maximum steps. Increase eccentricity and check how the same coarse step performs near periapsis.',
-  labModelNote: 'Both solvers use point-mass gravity and an identical state at periapsis. RK4 uses equal steps between output samples, shortened to land at the requested endpoint. The lab reports actual step size and two-body energy drift.',
+  labPrompt: 'Halve the maximum step twice from 120 s. Read the final gap each time. Increase eccentricity and repeat.',
+  labModelNote: 'Both paths start at periapsis, 7000 km from Earth’s centre. Only point-mass gravity acts. The solver takes enough equal steps to finish exactly one period without exceeding your limit. It measures numerical error against Kepler’s solution.',
   questions: [{ prompt: 'Two numerical models converge under refinement but stay 800 m apart. What controlled experiment would isolate the force model difference?', answer: 'Start from the same position and velocity, propagate over the same dates in the same frame, and use the same integrator settings. Toggle one force at a time and verify that each comparison is stable under refinement.' }],
   takeaways: 'A convergence result verifies a numerical calculation under its force assumptions. Validate against independent evidence for a physical prediction.',
   sources: [sources.rk, sources.timeOfFlight, sources.forces],
@@ -132,8 +147,13 @@ export const oblateness = {
   minutes: 14,
   markdown: true,
   prerequisites: ['propagation-methods', 'classical-elements'],
+  intuition: 'Why does the line where an orbit crosses the equator turn a little each day, even when the engine stays off?',
+  figureAfter: 'Earth’s equatorial bulge alters gravity',
+  mainFigure: 'bulge-section',
+  conceptFigures: { 'Use the long-term rate of drift': 'node-sign' },
   concepts: [
-    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth bulges at its equator. The largest correction to the spherical gravity model accounts for that bulge. It is the degree-two zonal term, with dimensionless coefficient $J_2\approx0.00108263$. Zonal means symmetric about the reference spin axis. In aligned inertial axes, the extra acceleration is
+    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth is slightly wider at the equator than from pole to pole. $J_2$ is a number describing the leading effect of that bulge on gravity. It is about 0.001083 and has no units. The extra pull can turn the orbit plane. That moves the ascending node, the northward crossing of the equator.`,
+      derivation: math`The correction is called zonal because it has the same form at every longitude. Use $J_2=0.00108263$, equatorial radius $R_E=6378137$ m and Earth’s gravitational parameter $\mu$. Measure the position components $x,y,z$ in metres with z north. Let $r$ be the distance from Earth’s centre. The extra acceleration is
 
 $$
 \mathbf a_{J_2} = \frac{3J_2\mu R_E^2}{2r^5}
@@ -142,14 +162,20 @@ x(5z^2/r^2-1)\\y(5z^2/r^2-1)\\z(5z^2/r^2-3)
 \end{bmatrix}.
 $$
 
-Here $R_E=6378137$ m is the adopted equatorial reference radius, and $x,y,z$ are position components in m. The term can torque the orbit normal. Higher harmonics and a precise orientation model matter in higher-fidelity propagation.` },
-    { title: 'Osculating and mean elements', text: 'An osculating conic is the two-body trajectory that shares the instantaneous position and velocity. In a perturbed orbit its elements change. Mean elements remove selected short-period terms according to a specified theory. Comparing differently averaged elements can create an apparent difference even when their predicted trajectories agree.' },
-    { title: 'Use the long-term rate of drift', text: math`The first-order averaged rate of RAAN is $\dot\Omega=-\tfrac32J_2 n (R_E/p)^2\cos i$ in rad/s. Prograde inclinations away from the equator give a westward node drift, polar inclination gives zero in this approximation, and retrograde orbits have eastward drift. Short-period variations remain in a numerical osculating RAAN. J2 also changes the orientation of periapsis, so an inertial longitude history cannot generally be inferred from the node alone.` },
+For greater precision include finer variations in gravity and the measured orientation of Earth.` },
+    { title: 'Osculating and mean elements', text: math`Freeze the motion at one instant. The two-body path matching that position and velocity is the osculating orbit. As extra forces act, its shape and orientation change. Mean elements average out selected short changes. Check which averaging method produced a set of elements before comparing it with another.` },
+    { title: 'Use the long-term rate of drift', text: math`On a circular orbit of radius 7000 km, a tilt of 82° gives about 1° of westward drift per day. A polar orbit at 90° has zero average drift from this term. At 98° the drift is eastward.
+
+For an orbit with a distinct node, the average change in node angle per second is
+
+$$\dot\Omega=-\tfrac32J_2 n (R_E/p)^2\cos i.$$
+
+Here $n$ is the mean motion in radians per second, $R_E$ the equatorial radius, $p$ the radius a quarter turn from periapsis and $i$ the inclination. This first approximation leaves out short swings. The bulge also turns the direction of periapsis.` },
   ],
   examples: [{ title: 'Precession for a circular 7000 km orbit', text: math`At $i=98^\circ$, $n\approx0.001078$ rad/s and $p=7000$ km. Substitution gives $\dot\Omega\approx2.02\times10^{-7}$ rad/s, or $+1.00^\circ$/day. At $82^\circ$, the cosine changes sign and gives about $-1.00^\circ$/day.` }],
   lab: 'perturbations',
-  labPrompt: 'Enable J2 alone. Compare 82°, 90° and 98° inclinations in the mean nodal-rate readout and inspect how the propagated positions separate.',
-  labModelNote: 'The rate is an orbit-averaged first-order estimate. Separation is a short-arc comparison of integrated states and includes short-period motion. These quantities answer different questions.',
+  labPrompt: 'Leave just the bulge on. Try inclinations of 82°, 90° and 98°. When the drift reaches zero, do the two positions coincide?',
+  labModelNote: 'This orbit has a radius of 6878.137 km. The drift rate averages over one orbit. The position gap also includes short changes within each orbit.',
   questions: [{ prompt: 'At the same inclination and zero eccentricity, what happens to the magnitude of first-order J2 nodal drift when the orbital radius doubles?', answer: math`It falls by $2^{7/2}\approx11.3$. Mean motion contributes $a^{-3/2}$ and $(R_E/p)^2$ contributes $a^{-2}$.` }],
   takeaways: 'Report the gravity coefficient convention and distinguish mean nodal drift from instantaneous osculating changes.',
   sources: [sources.j2, sources.geopotential, sources.esa],
@@ -163,15 +189,30 @@ export const nonGravity = {
   minutes: 14,
   markdown: true,
   prerequisites: ['oblateness-and-node-drift', 'reference-frames'],
+  intuition: 'Hold a sheet edge on to a breeze, then turn the broad face towards it. Which way does it pull harder?',
+  figureAfter: 'Drag uses velocity through the atmosphere',
+  mainFigure: 'relative-wind',
+  conceptFigures: { 'Photons transfer momentum': 'light-push' },
   concepts: [
-    { title: 'Drag uses velocity through the atmosphere', text: math`The simple drag model is $\mathbf a_D=-\tfrac12\rho C_D(A/m)\|\mathbf v_{\mathrm{rel}}\|\mathbf v_{\mathrm{rel}}$. Density $\rho$ is in kg/m³, effective area $A$ in m², mass $m$ in kg, and drag coefficient $C_D$ is dimensionless. With a co-rotating atmosphere and no wind, subtract $\boldsymbol\omega_E\times\mathbf r$ from inertial velocity. Drag removes energy from the flow-relative motion and usually reduces orbital energy for an Earth satellite. Thermospheric density responds to solar and geomagnetic conditions, and projected area changes with attitude.` },
-    { title: 'Photons transfer momentum', text: math`A simple illuminated spacecraft has $\mathbf a_{\mathrm{SRP}}=P_\odot C_R(A/m)\hat{\mathbf s}$, with $\hat{\mathbf s}$ directed away from the Sun. At 1 au use $P_\odot\approx4.56\times10^{-6}$ N/m², approximately solar irradiance divided by the speed of light. $C_R$ models the radiation response. Pressure falls with inverse squared Sun distance and drops in eclipse. A fixed direction and constant projected area isolate the effect over a short arc.` },
+    { title: 'Drag uses velocity through the atmosphere', text: math`Subtract the air’s velocity first. The arrow left over is $\mathbf v_{\mathrm{rel}}$, the craft’s velocity through the air. With the craft at 8000 m/s and air at 500 m/s in the same direction, the relative speed is 7500 m/s. Drag points the other way.
+
+Use density $\rho$ in kg/m³, drag coefficient $C_D$, exposed area $A$ in m² and mass $m$ in kg. The drag acceleration is
+
+$$\mathbf a_D=-\tfrac12\rho C_D(A/m)\|\mathbf v_{\mathrm{rel}}\|\mathbf v_{\mathrm{rel}}.$$
+
+For air turning with Earth without wind, subtract $\boldsymbol\omega_E\times\mathbf r$ from inertial velocity. Here $\boldsymbol\omega_E$ is Earth’s spin vector and $\mathbf r$ the spacecraft position. Solar activity changes the density of the upper atmosphere. Turning the craft changes its exposed area.` },
+    { title: 'Photons transfer momentum', text: math`Light carries momentum. Doubling the lit area at the same mass doubles the acceleration. At Earth’s mean distance from the Sun, one astronomical unit (au), take sunlight pressure $P_\odot\approx4.56\times10^{-6}$ N/m². Use a response coefficient $C_R$ for the surface and a unit arrow $\hat{\mathbf s}$ pointing away from the Sun.
+
+$$\mathbf a_{\mathrm{SRP}}=P_\odot C_R(A/m)\hat{\mathbf s}$$
+
+The pressure falls with the square of distance and drops in shadow. The lab holds the direction fixed and keeps the craft lit.` },
     { title: 'Prioritise forces by the predicted quantity', text: 'Third-body gravity in an Earth-centred model is the difference between that body’s pull on the spacecraft and its pull on Earth. Consider it for long or high arcs, alongside non-spherical gravity, drag, radiation, tides and thrust where relevant. Vary uncertain inputs, such as density and area-to-mass ratio, and inspect the quantities the mission actually uses, such as access time or ground footprint.' },
   ],
-  examples: [{ title: 'Compare two accelerations', text: math`Set $\rho=10^{-12}$ kg/m³, $v_\mathrm{rel}=7500$ m/s, $A/m=0.02$ m²/kg and $C_D=2.2$. Drag magnitude is $1.24\times10^{-6}$ m/s². With $C_R=1.3$, the same area-to-mass ratio and full Sun at 1 au give $1.19\times10^{-7}$ m/s² from radiation. These are illustrative values for one state.` }],
+  examples: [{ title: 'Compare two accelerations', text: math`Set $\rho=10^{-12}$ kg/m³, $v_\mathrm{rel}=7500$ m/s, $A/m=0.02$ m²/kg and $C_D=2.2$. Drag magnitude is $1.238\times10^{-6}$ m/s². With $C_R=1.3$, the same area-to-mass ratio and full Sun at 1 au give $1.186\times10^{-7}$ m/s² from radiation. At 0.04 m²/kg the light acceleration rises to $2.371\times10^{-7}$ m/s². These are illustrative values for one state.` }],
+  labOptions: { air: true },
   lab: 'perturbations',
-  labPrompt: 'Switch off J2. Turn drag and radiation on one at a time, then raise area per mass. Compare both the separation curves and the final osculating semimajor axis change.',
-  labModelNote: 'The atmosphere follows a synthetic exponential profile with scale height 65 km and density 2 × 10⁻¹² kg/m³ at 500 km. The atmosphere co-rotates, the Sun direction is fixed, and shadow is omitted. Coefficients are fixed at CD = 2.2 and CR = 1.3.',
+  labPrompt: 'Keep the bulge off. Try drag and sunlight separately. Double the area per mass from 0.02 to 0.04 m²/kg. With drag alone, set density to zero.',
+  labModelNote: 'The teaching atmosphere rotates with Earth. Its density at 500 km is 2 × 10⁻¹² kg/m³ before scaling and falls by a factor of about 2.72 every 65 km. The model uses a drag coefficient of 2.2, a light response of 1.3 and constant illumination.',
   questions: [
     { prompt: 'The atmospheric density predicted for a spacecraft doubles while flow-relative velocity and attitude stay fixed. What happens to its instantaneous drag magnitude?', answer: 'It doubles because the model\'s drag force is proportional to density at fixed velocity, attitude and drag coefficient.' },
     { prompt: 'The atmospheric density predicted for a spacecraft doubles while all illumination and attitude conditions stay fixed. What happens to its modeled solar radiation pressure force?', answer: 'It stays the same because the model depends on illumination and geometry, independently of atmospheric density.' },

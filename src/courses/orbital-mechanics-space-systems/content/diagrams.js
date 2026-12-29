@@ -32,4 +32,12 @@ export const diagrams = {
   'wrap-track': ['The map edge splits a short trip', 'From +179° to −179° the spacecraft goes just 2° east across the seam. Drawing straight across the middle would show a false journey of 358°.'],
   'local-sky': ['Start at the antenna', 'With a craft 600 km directly above the antenna the horizontal distance is zero. The sight line makes a right angle with the horizon.'],
   'mask-window': ['A higher cut ends the pass sooner', 'The recording starts with the craft overhead. The falling curve meets 30° after 128.3 s and 10° after 264.8 s. The rise happened before the recording began.'],
+  'start-date': ['One second out at the start', 'At 7.5 km/s the craft travels about 7.5 km in one second. Match the time labels before blaming the prediction.'],
+  'step-count': ['Two routes to the same time', 'From the same starting state, take two 60 s steps or four 30 s steps. Compare the predictions at 120 s.'],
+  'rk-samples': ['Two trials at the same midpoint', 'Each arrow represents an estimate of the rate of change. The two trials at 30 s start from different guesses. Give each twice the weight of an end estimate, then divide the sum by six.'],
+  'step-error': ['An ideal fourth-order trend', 'Both scales use ratios. Moving one tick left halves the step. The error falls one tick, from 32 to 2 m, a factor of 16. These are illustrative errors.'],
+  'bulge-section': ['Earth is wider at the equator', 'The dashed outline is a sphere. The solid outline exaggerates Earth’s bulge. The extra pull depends on latitude.'],
+  'node-sign': ['Crossing 90° reverses the drift', 'For a circular orbit of radius 7000 km the northward crossing drifts west by about 1° per day at 82°. At 90° the mean rate is zero. At 98° it drifts east by about 1° per day.'],
+  'relative-wind': ['Subtract the motion of the air', 'In this example the air travels in the same direction as the craft. The relative speed is 7500 m/s. The drag arrow shows direction only.'],
+  'light-push': ['Double the lit area for the same mass', 'At the same distance from the Sun, twice the area receives twice the momentum per second. The blue arrows compare accelerations.'],
 };
