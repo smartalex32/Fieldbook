@@ -24,7 +24,7 @@ export const equationNotation = {
   },
   'mass-and-continuity': {
     ρ: density, U: meanSpeed, Q: 'Volumetric flow rate in cubic metres per second.',
-    A: 'Pipe section area in square metres.', t: time,
+    A: 'Pipe section area in square metres.', t: time, u: 'Fluid velocity in metres per second.',
   },
   'momentum-and-energy': {
     Δ: 'Difference between two readings.', p: pressure, 'Δp': pressureLoss, ρ: density, u: speed,
@@ -34,7 +34,7 @@ export const equationNotation = {
   'euler-and-navier-stokes': {
     ρ: density, μ: dynamicViscosity, p: pressure, t: time, u: 'Velocity in metres per second.',
     D: 'Rate following a moving parcel when used in D/Dt.', y: 'Distance across the sliding layers in metres.',
-    τ: 'Shear stress in pascals.',
+    τ: 'Shear stress in pascals.', g: 'Acceleration due to gravity in metres per second squared.',
   },
   'reynolds-and-similarity': {
     ρ: density, μ: dynamicViscosity, ν: kinematicViscosity, U: meanSpeed, Re: reynolds,

@@ -67,7 +67,7 @@ function PlateProfile() {
   const [speed, setSpeed] = useState(0.5);
   const [distance, setDistance] = useState(0.2);
   const { reynolds, scale, thickness, skinFriction } = boundaryLayer(speed, distance, fluids[fluid]);
-  const maxHeight = 8 * scale * 1000;
+  const maxHeight = fluid === 'water' ? 8 : 32;
   const thicknessMm = thickness * 1000;
   const thicknessTick = Number(thicknessMm.toPrecision(2));
   const sampleSpeed = heightMm => speed * blasiusSpeed(heightMm / (1000 * scale));
@@ -80,11 +80,11 @@ function PlateProfile() {
       <PlotStage formula="u/U = F′(η) · η = y √(U / ν x)" status={'δ ' + thicknessMm.toFixed(2) + ' mm'} tone={screened ? 'signal' : 'primary'}>
         <Chart label="Laminar Blasius velocity versus height and its approximate 99 percent thickness"
           xLabel="Speed fraction u/U" yLabel="Height (mm)" xDomain={[0, 1]} yDomain={[0, maxHeight]}
-          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, thicknessTick]}>
+          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, thicknessTick, maxHeight]}>
           {(x, y) => <>
             <PlotLine name="Approximate 99% thickness" x={x} y={y} tone="limit" points={[[0, thicknessMm], [1, thicknessMm]]} />
-            <PlotLine name="Blasius similarity" x={x} y={y} points={samples(0, 8, 81)
-              .map(eta => [blasiusSpeed(eta), eta * scale * 1000])} />
+            <PlotLine name="Blasius similarity" x={x} y={y} points={samples(0, maxHeight, 161)
+              .map(height => [sampleSpeed(height) / speed, height])} />
           </>}
         </Chart>
         <SeriesKey entries={[['Blasius similarity reference', 'reference'], ['Approximate 99% thickness', 'limit']]} />
@@ -106,7 +106,7 @@ function PlateProfile() {
       ['Local skin-friction coefficient', skinFriction.toFixed(6)],
     ]} />
     <Takeaway>The slowed layer thickens with the square root of distance and thins as speed rises. Air has about 15 times the kinematic viscosity of water, so its layer is roughly four times thicker at the same speed and station.</Takeaway>
-    <p className="lab-caption">Blasius similarity reference, integrated in the browser. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
+    <p className="lab-caption">Height stays fixed at 0 to {maxHeight} mm for this fluid. Switching fluid changes the vertical scale in both views. Beyond eight similarity lengths the plot holds the outer speed at its last calculated value. This teaching profile assumes a steady laminar layer on a smooth aligned plate, with zero pressure gradient. A separated or turbulent layer requires different physics.</p>
     <ExactValues label="Velocity samples in the plate model" columns={['Height (mm)', 'Speed (m/s)', 'Speed fraction u/U']}
       rows={[['Wall', 0], ['2 mm probe', 2], ['Approximate thickness', thicknessMm]].map(([name, height]) =>
         [name + ' · ' + height.toFixed(3), sampleSpeed(height).toFixed(5), (sampleSpeed(height) / speed).toFixed(5)])} />

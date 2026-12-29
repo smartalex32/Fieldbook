@@ -61,7 +61,7 @@ export default {
     {
       id: 'compute-and-test',
       title: 'Compute and test a solution',
-      description: 'Discretize familiar balances, follow a tracer and determine what the resulting evidence supports.',
+      description: 'Discretise familiar balances, follow a tracer and determine what the resulting evidence supports.',
       units: [
         unit('discrete-models', 'Build the calculation', discretization),
         unit('tracer-flow', 'Track environmental transport', transport),
@@ -76,11 +76,16 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'nozzle-area': { title: 'Speed at a nozzle', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
+    'balance-outlet': { title: 'Balance the outlet', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
+    'dispersion': { title: 'Spread a tracer', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
+    'grid-cost': { title: 'Count storage and updates', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
+    'flap-motion': { title: 'Measure the remaining gap', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
     'flow-traces': { title: 'Compare three flow lines', Component: lazy(() => import('./labs/FlowTracesLab.jsx')) },
     'pipe-profile': { title: 'Read a developed pipe', Component: lazy(() => import('./labs/PipeLab.jsx')) },
     'wall-layer': { title: 'Measure an attached wall layer', Component: lazy(() => import('./labs/WallLayerLab.jsx')) },
     'cylinder-flow': { title: 'Sample flow around an ideal cylinder', Component: lazy(() => import('./labs/CylinderLab.jsx')) },
-    'method-comparison': { title: 'Compare three discretizations', Component: lazy(() => import('./labs/DiscretizationLab.jsx')) },
+    'method-comparison': { title: 'Compare three discretisations', Component: lazy(() => import('./labs/DiscretizationLab.jsx')) },
     'tracer-transport': { title: 'Transport a tracer pulse', Component: lazy(() => import('./labs/TransportLab.jsx')) },
     'grid-refinement': { title: 'Measure observed grid convergence', Component: lazy(() => import('./labs/GridRefinementLab.jsx')) },
   },

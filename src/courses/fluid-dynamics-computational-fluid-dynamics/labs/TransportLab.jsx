@@ -130,7 +130,7 @@ export default function TransportLab() {
       ...(numericalDiffusivity === null ? [] : [['Upwind numerical diffusivity', numericalDiffusivity.toFixed(4) + ' m²/s']]),
     ]} />
     <Takeaway>At C = 0 no time passes. Between 0 and 1, upwind blurs the pulse but stays between neighbouring values. Lax–Wendroff can dip below zero. At C = 1 both shift the pulse exactly one cell per step. Above 1 both can overshoot. The centred scheme is unstable for any positive C here. Every scheme keeps the signed mass, so mass alone cannot prove a run is right.</Takeaway>
-    <p className="lab-caption">Exact translated pulse and discretized teaching model. The periodic 4 m channel has 1 m/s speed, a 1 m² section and zero physical diffusivity. The concentration is a cell average. This model has no measured plume or field boundary.</p>
+    <p className="lab-caption">The plot expands its vertical scale for large errors. Read the multiplier on the concentration axis. The periodic 4 m channel has 1 m/s speed, a 1 m² section and zero physical diffusivity. The concentration is a cell average. This model has no measured plume or field boundary.</p>
     <ExactValues label="Concentration and signed error by cell" columns={['Centre (m)', 'Exact (kg/m³)', 'Computed (kg/m³)', 'Error (kg/m³)']}
       rows={computed.map((value, i) => [(width * (i + 0.5)).toFixed(3), concentration(exact[i]), concentration(value),
         concentration(value - exact[i])])} />

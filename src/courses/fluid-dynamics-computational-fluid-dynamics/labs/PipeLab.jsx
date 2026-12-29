@@ -129,8 +129,8 @@ export default function PipeLab() {
       ['Pressure loss', pressureText],
       ...(laminar ? [['Centre speed', (2 * meanSpeed).toFixed(3) + ' m/s']] : []),
     ]} />
-    {laminar && <DualStage>
-      <PlotStage formula="u = 2V (1 − r²/R²)" status={'CENTRE ' + (2 * meanSpeed).toFixed(3) + ' m/s'} tone="success">
+    {!transition && <DualStage>
+      {laminar && <PlotStage formula="u = 2V (1 − r²/R²)" status={'CENTRE ' + (2 * meanSpeed).toFixed(3) + ' m/s'} tone="success">
         <Chart label="Exact parabolic pipe velocity profile" xLabel="Radius fraction r/R" yLabel="Speed (m/s)"
           xDomain={[0, 1]} yDomain={[0, yMax]} xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, yMax / 2, yMax].map(value => Number(value.toFixed(3)))} height={240}>
           {(x, y) => <>
@@ -140,12 +140,12 @@ export default function PipeLab() {
           </>}
         </Chart>
         <SeriesKey entries={[['Exact laminar speed', 'reference'], ['Mean speed V', 'limit']]} />
-      </PlotStage>
+      </PlotStage>}
       <PlotStage formula="p(x) falls linearly" status={'Δp ' + pressureText} tone="success">
-        <Chart label="Exact pipe pressure relative to the downstream tap" xLabel="Distance from tap A (m)" yLabel="Pressure above tap B (Pa)"
+        <Chart label="Pipe pressure relative to the downstream tap" xLabel="Distance from tap A (m)" yLabel="Pressure above tap B (Pa)"
           xDomain={[0, pipe.tapSpan]} yDomain={[0, pressureMax]}
           xTicks={[0, 1, 2, 3]} yTicks={[0, pressureMax / 2, pressureMax]} height={240}>
-          {(x, y) => <PlotLine name="Poiseuille pressure" x={x} y={y} points={[[0, pressureLoss], [pipe.tapSpan, 0]]} />}
+          {(x, y) => <PlotLine name={laminar ? "Poiseuille pressure" : "Haaland pressure"} x={x} y={y} points={[[0, pressureLoss], [pipe.tapSpan, 0]]} />}
         </Chart>
       </PlotStage>
     </DualStage>}
@@ -154,7 +154,7 @@ export default function PipeLab() {
       : transition
         ? 'Between Reynolds numbers 2300 and 4000 the flow can switch between regimes, so no single friction factor or loss is reported. Measure it or move the design away from this band.'
         : 'In turbulent flow mixing flattens the profile, and the loss grows roughly with speed squared. Roughness now matters, so the Haaland estimate rises as the wall gets rougher.'}</Takeaway>
-    <p className="lab-caption">Water reference: 1000 kg/m³, 0.001 Pa·s and {pipe.tapSpan} m between taps. This model assumes steady, fully developed flow in a straight circular bore. It gives an exact laminar reference or a turbulent friction estimate. Entry and fitting losses require separate evidence. Water-column heights in the sketch are not to scale.</p>
+    <p className="lab-caption">Water reference: 1000 kg/m³, 0.001 Pa·s and {pipe.tapSpan} m between taps. This model assumes steady, fully developed flow in a straight circular bore. It gives an exact laminar reference or a turbulent friction estimate. Entry and fitting losses require separate evidence. The profile and pressure axes expand to fit large readings. Water columns show direction only. Roughness moves the turbulent curve at every setting but affects the selected loss only above Reynolds number 4000.</p>
     <ExactValues label="Pipe loss and laminar profile samples" columns={['Quantity', 'Value', 'Evidence']}
       rows={[
         ['Reynolds number', reynolds.toFixed(2), 'Calculated from inputs'],
