@@ -72,6 +72,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'transfer-cost': { title: 'Compare the two burns', Component: lazy(() => import('./labs/TransferCostLab.jsx')) },
     'ellipse-clock': { title: 'Follow the three angles', Component: lazy(() => import('./labs/EllipseClockLab.jsx')) },
     'orbit-elements': {
       title: 'Explore orbit geometry',

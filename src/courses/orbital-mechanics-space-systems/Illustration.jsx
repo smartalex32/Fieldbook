@@ -12,66 +12,9 @@ import earth from './figures/earth.jsx';
 
 import dynamics from './figures/dynamics.jsx';
 
-const drawings = { ...gravity, ...shape, ...time, ...earth, ...dynamics };
+import design from './figures/design.jsx';
 
-function Transfer() {
-  const cx = 216;
-  const cy = 128;
-  const r1 = 48;
-  const r2 = 96;
-  const depX = cx - r1; // 168
-  const arrX = cx + r2; // 312
-
-  return (
-    <StaticFigure fitPhone
-      title="Two tangential burns on a Hohmann transfer"
-      caption="The outward transfer begins at the near apsis and ends at the far apsis. Both burns add velocity in the direction of motion. Geometry is exaggerated."
-      viewBox="0 0 450 250"
-    >
-      {/* Target outer orbit & initial inner orbit */}
-      <circle cx={cx} cy={cy} r={r2} fill="none" stroke={svgColors.secondary} strokeWidth="2" />
-      <circle cx={cx} cy={cy} r={r1} fill="none" stroke={svgColors.muted} strokeWidth="1.8" strokeDasharray="5 4" />
-
-      {/* Radius guides r1 and r2 */}
-      <line x1={cx} y1={cy} x2={cx - r1 * 0.707} y2={cy + r1 * 0.707} stroke={svgColors.muted} strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1={cx} y1={cy} x2={arrX} y2={cy} stroke={svgColors.secondary} strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8" />
-      <HaloLabel x={206} y={167} anchor="middle" size={14.2} mono fill={svgColors.muted}>r₁</HaloLabel>
-      <HaloLabel x={286} y={121} anchor="middle" size={14.2} mono fill={svgColors.secondary}>r₂</HaloLabel>
-
-      {/* Unused lower half of transfer ellipse */}
-      <path d={`M ${arrX} ${cy} A 72 67.9 0 0 1 ${depX} ${cy}`} fill="none" stroke={svgColors.primary} strokeWidth="1.6" strokeDasharray="4 4" opacity="0.45" />
-
-      {/* Active upper Hohmann transfer coast */}
-      <path d={`M ${depX} ${cy} A 72 67.9 0 0 1 ${arrX} ${cy}`} fill="none" stroke={svgColors.primary} strokeWidth="3" strokeLinecap="round" />
-      <polygon points="247,60 237,55 237,65" fill={svgColors.primary} />
-
-      {/* Earth */}
-      <EarthGlyph cx={cx} cy={cy} r={21} label="Earth" labelSize={14.2} />
-
-      {/* Tangential burn arrows */}
-      <Arrow x1={depX} y1={cy} x2={depX} y2={82} color={svgColors.warning} width={2.5} head={7.5} />
-      <Arrow x1={arrX} y1={cy} x2={arrX} y2={174} color={svgColors.warning} width={2.5} head={7.5} />
-
-      {/* Burn points */}
-      <circle cx={depX} cy={cy} r="5" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.6" />
-      <circle cx={arrX} cy={cy} r="5" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.6" />
-
-      {/* Clean labels clear of both rings */}
-      <line x1="112" y1="128" x2="160" y2="128" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={106} y={132} anchor="end" size={14.2} fill={svgColors.ink}>Departure</HaloLabel>
-      <HaloLabel x={158} y={92} anchor="end" size={14.2} mono fill={svgColors.warning}>Δv₁</HaloLabel>
-
-      <HaloLabel x={326} y={126} anchor="start" size={14.2} fill={svgColors.ink}>Arrival</HaloLabel>
-      <HaloLabel x={326} y={164} anchor="start" size={14.2} mono fill={svgColors.warning}>Δv₂</HaloLabel>
-
-      <line x1="316" y1="30" x2="274" y2="66" stroke={svgColors.primary} strokeWidth="1" strokeDasharray="2 2" opacity="0.8" />
-      <HaloLabel x={322} y={32} anchor="start" size={14.2} fill={svgColors.primary}>Transfer coast</HaloLabel>
-
-      <line x1="316" y1="218" x2="282" y2="184" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={322} y={222} anchor="start" size={14.2} fill={svgColors.muted}>Unused half</HaloLabel>
-    </StaticFigure>
-  );
-}
+const drawings = { ...gravity, ...shape, ...time, ...earth, ...dynamics, ...design };
 
 function Spacecraft() {
   return (
@@ -183,7 +126,6 @@ function Determination() {
 }
 
 const figures = {
-  'impulsive-manoeuvres': Transfer,
   'spacecraft-subsystems': Spacecraft,
   'orbit-determination': Determination,
 };

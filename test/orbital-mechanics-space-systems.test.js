@@ -7,6 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
+import { transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
 import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
@@ -363,4 +364,15 @@ test('the three maximum steps land on the same final time and recover the displa
     near(norm(subtract(samples.at(-1).position, initial.position)), gap, 0.0005);
   }
   near(nodalRate(EARTH_RADIUS + 500000, 0, 98 * RAD) * 86400 / RAD, 1.06481, 0.000005);
+});
+
+test('tangent transfers start and finish at the two circular radii', () => {
+  for (const outer of [7000, 9000, 14000]) {
+    const { first, second, departure, arrival, coast } = transfer(outer);
+    const ellipse = orbitElements(7000, (outer - 7000) / (outer + 7000));
+    near(norm(conicState(ellipse).velocity), (departure + first) * 1000, 1e-8);
+    near(norm(conicState(ellipse, Math.PI).velocity), (arrival - second) * 1000, 1e-8);
+    assert.equal(coast === 0, outer === 7000);
+  }
+  assert.equal(Math.round(transfer(9000).coast), 3561);
 });

@@ -40,4 +40,11 @@ export const diagrams = {
   'node-sign': ['Crossing 90° reverses the drift', 'For a circular orbit of radius 7000 km the northward crossing drifts west by about 1° per day at 82°. At 90° the mean rate is zero. At 98° it drifts east by about 1° per day.'],
   'relative-wind': ['Subtract the motion of the air', 'In this example the air travels in the same direction as the craft. The relative speed is 7500 m/s. The drag arrow shows direction only.'],
   'light-push': ['Double the lit area for the same mass', 'At the same distance from the Sun, twice the area receives twice the momentum per second. The blue arrows compare accelerations.'],
+  'velocity-kick': ['One point, two possible speeds', 'The two arrows start at the same place and point along the same tangent. A short forward burn adds 0.458 km/s.'],
+  'far-end': ['Where the extra height appears', 'Both paths pass through the point on the right. The blue arc reaches 9000 km on the left, 2000 km beyond the original circle. All radii start at Earth’s centre.'],
+  'impulsive-manoeuvres': ['The second push keeps the craft up', 'At 1 the craft starts the blue half ellipse. After 3561 seconds it reaches 2. There it travels at 6.225 km/s. A forward burn takes it to 6.655 km/s so it follows the larger circle. Arrows show direction.'],
+  'plane-chord': ['Measure from tip to tip', 'The two long arrows show equal speeds 10° apart. The short arrow from the old tip to the new one gives the required change in velocity, 1.315 km/s.'],
+  'orbit-scale': ['How much farther out is the high orbit?', 'Both circles use one scale. The outer radius is 6.02 times the inner one. The higher craft can see farther round Earth, but its signal travels farther too.'],
+  'fixed-longitude': ['Same period, different ground tracks', 'The dot stays above one point on the equator. A tilt of 20° produces the blue loop in the same time. Longitude is enlarged relative to latitude.'],
+  'sun-node': ['Keep the same angle to noon', 'Looking down from the north, the mean noon direction turns about 9.86° in ten days. An equal eastward turn of the node keeps the same separation from noon.'],
 };
