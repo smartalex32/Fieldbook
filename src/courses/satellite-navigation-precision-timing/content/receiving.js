@@ -58,6 +58,14 @@ export const receiving = [
   }),
   lesson({
     id: 'pseudorange-and-clock',
+    equationNotation: {
+      P: 'Apparent distance from signal travel time, including the effect of clock offsets, in metres.',
+      ρ: 'Actual distance between the satellite and receiver antennas, in metres.',
+      c: 'Speed of light in a vacuum, 299,792,458 metres per second.',
+      δ: 'Marks a clock offset. Subtract system time from the clock reading at the same instant.',
+      t_r: 'Receiver clock reading at reception, in seconds. With δ, it gives the receiver clock offset.',
+      t_s: 'Satellite clock reading at transmission, in seconds. With δ, it gives the satellite clock offset.',
+    },
     title: 'Turn travel time and clock bias into metres',
     summary: 'A receiver clock ahead at reception makes the measured trip seem longer.',
     outcome: 'Convert one-way time to distance and keep the receiver and satellite clock signs straight.',

@@ -101,6 +101,16 @@ export const scoreOutputs = [
   }),
   practice({
     id: 'score-classification', title: 'Read a confusion matrix',
+    equationNotation: {
+      TP: 'Number of requests correctly sent for review.',
+      FP: 'Number of requests sent for review unnecessarily.',
+      FN: 'Number of requests that needed review but were missed.',
+      TN: 'Number of requests correctly left for self-service.',
+      Precision: 'Fraction of review alerts that really needed review.',
+      Recall: 'Fraction of requests needing review that the system caught.',
+      F_1: 'Score that combines precision and recall and falls when either is low.',
+      Accuracy: 'Fraction of all requests the system classified correctly.',
+    },
     summary: 'Raising the review cutoff can spare engineers unnecessary alerts and also hide cases they need to see.',
     outcome: 'Use the four outcomes to explain the effect of a review threshold.',
     prerequisites: ['read-a-score', 'write-reference-answers'],
