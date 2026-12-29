@@ -4,10 +4,20 @@
 
 ## Visible errors and mismatches
 
-- `Illustration.jsx:74–78` shows a series resistor ahead of the branches for Kirchhoff’s laws. `foundations.js:110` places 6 V directly across them. Even a 1 kΩ extra resistor makes the parallel voltage 6×(2/3)/(1+2/3)=2.4 V and total current 3.6 mA instead of 9. Remove that resistor in this view alone. Preserve the three-resistor circuit for line 134.
-- `Illustration.jsx:144–145` draws four versus three loops. Counting them in the 12 V example predicts 9 V instead of 4 V. Match the example or explicitly mark symbolic windings.
-- `advanced.js:109` rounds the corner. `labs/ResponseLabs.jsx:326–328` gives 1/(2π×400×0.0001)=3.97887 Hz. Ratio 12.5 is 49.74 Hz. Mark approximate frequencies. This is rounding, not a filter error.
-- `labs/ResponseLabs.jsx:233,357`. The phasor takeaway equates an angle with a time. At 50 Hz, 90° corresponds to (90/360)/50=0.005 s. Say “The angle gives the fraction of a cycle between peaks.” The RC takeaway gives exactly 20 dB loss for every decade above the corner. At ratios 1 and 10 the readings are −3.0103 and −20.0432 dB, a difference of 17.03 dB. Say “Far above the corner the fall approaches 20 dB per tenfold rise.”
+The reproductions below describe the original source at `ea3499c7`. Use `git show ea3499c7:src/courses/electrical-engineering-fundamentals/path` for those line numbers. The status at the start of each item records this correction pass. The rest of the plan describes future work.
+
+- **Corrected.** Only the mesh view retains the series resistor. [`Illustration.jsx:75`](../src/courses/electrical-engineering-fundamentals/Illustration.jsx#L75)
+  - Before — `Illustration.jsx:74–78` shows a series resistor ahead of the branches for Kirchhoff’s laws. `foundations.js:110` places 6 V directly across them. Even a 1 kΩ extra resistor makes the parallel voltage 6×(2/3)/(1+2/3)=2.4 V and total current 3.6 mA instead of 9. Remove that resistor in this view alone. Preserve the three-resistor circuit for line 134.
+  - Check — Trace the wire from the source to X. Only the mesh lesson has a component on that wire.
+- **Corrected.** The drawing and caption show six loops to two. [`Illustration.jsx:144`](../src/courses/electrical-engineering-fundamentals/Illustration.jsx#L144) · [`Illustration.jsx:259`](../src/courses/electrical-engineering-fundamentals/Illustration.jsx#L259)
+  - Before — `Illustration.jsx:144–145` draws four versus three loops. Counting them in the 12 V example predicts 9 V instead of 4 V. Match the example or explicitly mark symbolic windings.
+  - Check — Count the arcs and apply 12 × 2/6 = 4 V.
+- **Corrected.** Kept the exact 4 Hz example and distinguished the lab frequencies in the model note. [`content/advanced.js:110`](../src/courses/electrical-engineering-fundamentals/content/advanced.js#L110)
+  - Before — `advanced.js:109` rounds the corner. `labs/ResponseLabs.jsx:326–328` gives 1/(2π×400×0.0001)=3.97887 Hz. Ratio 12.5 is 49.74 Hz. Mark approximate frequencies. This is rounding, not a filter error.
+  - Check — Ratios 0.5 and 12.5 display 1.99 Hz and 49.74 Hz.
+- **Corrected.** Converted angle to a fraction of a cycle and qualified the high-frequency slope. [`labs/ResponseLabs.jsx:233`](../src/courses/electrical-engineering-fundamentals/labs/ResponseLabs.jsx#L233) · [`labs/ResponseLabs.jsx:357`](../src/courses/electrical-engineering-fundamentals/labs/ResponseLabs.jsx#L357)
+  - Before — `labs/ResponseLabs.jsx:233,357`. The phasor takeaway equates an angle with a time. At 50 Hz, 90° corresponds to (90/360)/50=0.005 s. Say “The angle gives the fraction of a cycle between peaks.” The RC takeaway gives exactly 20 dB loss for every decade above the corner. At ratios 1 and 10 the readings are −3.0103 and −20.0432 dB, a difference of 17.03 dB. Say “Far above the corner the fall approaches 20 dB per tenfold rise.”
+  - Check — A quarter of 20 ms gives 5 ms. The first decade above the corner loses about 17 dB.
 - Scoring. No incorrect key established in the review. Leave all scored content in place.
 
 ## Sequence and shared parts

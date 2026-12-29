@@ -107,7 +107,7 @@ export const instrumentation = [
     },
     lab: 'frequency-response',
     labPrompt: 'Model a buffered RC section by comparing its magnitude at 0.5 and 12.5 times the corner frequency. These are 2 and 50 Hz for a 4 Hz corner.',
-    labModelNote: 'This model isolates the passive frequency-selective section. Buffer loading, gain limits and amplifier stability must be checked separately.',
+    labModelNote: 'The lab uses 400 Ω and 100 µF. Its corner is about 3.98 Hz, so the two settings give about 1.99 and 49.74 Hz. Buffer loading, gain limits and amplifier stability must be checked separately.',
     takeaways: 'Choose gain, filter corner and supply headroom together. A buffer can preserve the source model assumed by a filter.',
     sources: [mit('Lectures 21–23 Feedback, Summing and Op-amp Filters'), sources.opAmp],
   }),

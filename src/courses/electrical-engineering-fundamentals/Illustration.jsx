@@ -72,7 +72,7 @@ function Loops({ mesh = false }) {
     <rect x="93" y="43" width="183" height="101" fill={accent} fillOpacity=".08" stroke="none" />
     <rect x="280" y="43" width="182" height="101" fill={secondary} fillOpacity=".08" stroke="none" />
     <path d="M92 85V41H150M206 41H278V75M278 111V145H92V123M278 41H464V75M464 111V145H278" />
-    <rect x="150" y="32" width="56" height="18" />
+    {mesh ? <rect x="150" y="32" width="56" height="18" /> : <path d="M150 41H206" />}
     <rect x="269" y="75" width="18" height="36" />
     <rect x="455" y="75" width="18" height="36" />
     <Source x={92} y={104} />
@@ -141,8 +141,8 @@ function ThreePhase() {
 
 function Transformer() {
   return <>
-    <path d="M74 48H226a12 12 0 0 1 0 24a12 12 0 0 1 0 24a12 12 0 0 1 0 24a12 12 0 0 1 0 24H74
-      M487 48H333a16 16 0 0 0 0 32a16 16 0 0 0 0 32a16 16 0 0 0 0 32H487" />
+    <path d="M74 48H226a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16H74
+      M487 48H333a24 24 0 0 0 0 48a24 24 0 0 0 0 48H487" />
     <rect x="269" y="40" width="19" height="111" fill={accent} fillOpacity=".15" stroke={accent} />
     {arrow(279, 129, 279, 64)}
     <circle cx="212" cy="55" r="4" fill={accent} /><circle cx="348" cy="55" r="4" fill={accent} />
@@ -256,7 +256,7 @@ const figures = {
   'source-equivalents': ['Two models of the same port', 'The open-circuit voltage and the slope of terminal voltage versus delivered current are the same for both models.', Equivalents],
   'capacitors-inductors': ['Two energy-storage states', 'Capacitor voltage and inductor current carry across a switching event with finite excitation.', Storage],
   'ac-power': ['Three phases separated by a third of a cycle', 'Each panel spans one cycle with the same time origin and shows a different phase offset.', ThreePhase],
-  transformers: ['Coupled windings', 'Dots identify corresponding winding polarity. Changing flux couples the windings across the core without a conductive path between them.', Transformer],
+  transformers: ['Coupled windings', 'Six primary loops and two secondary loops show the example’s 3:1 turns ratio. Dots identify corresponding winding polarity. Changing flux couples the windings across the core without a conductive path between them.', Transformer],
   'diodes-transistors': ['Two ways to control conduction', 'Forward diode current enters the anode. In the simplified transistor sketch, the gate field controls the drain-to-source channel.', Devices],
   'op-amps-filters': ['Negative feedback in a non-inverting amplifier', 'The resistor divider feeds a fraction of output voltage back to the inverting input. The signal enters the non-inverting input.', Amplifier],
   'digital-logic': ['A trigger derived from two inputs', 'The AND gate issues a high trigger only when the system is armed and the sample is ready.', Trigger],
