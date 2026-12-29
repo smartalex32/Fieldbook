@@ -2,11 +2,11 @@
 
 44 lessons. Drawings 12 → 94. Lessons with a lab 25 → 29.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `labs/Spectral.jsx:44–46`, `labs/spectral-model.js:12–16`. Choose Cycle, half-size 1. spectralGraph returns two vertices and one link. Both degrees are 1, so this is a path, not a simple cycle. Limit cycle half-size to 2–7 and clamp when switching from a two-vertex path.
-- `labs/Spectral.jsx:47` calls all cross-links “Bridges”. At size 4 and two links either can be removed without disconnecting the graph. Each lies on a four-cycle. Use “Links per pair of groups” throughout, reserving bridge for a single cut edge.
-- `labs/RandomNetworks.jsx:50,59` distinguish expected from measured mean degree on the **control**. With 40 vertices, seed 12 and input 2 the model gives 43 edges, observed mean 86/40=2.15. Call the slider “Expected mean degree”.
+- **Corrected** in `labs/Spectral.jsx:45–46` and `labs/spectral-model.js:11–23`. At half-size 1 the old cycle had two vertices and one edge, so both degrees were 1. The model and control now limit cycles to half-sizes 2–7, even after switching from a two-vertex path. The smallest available cycle has four edges and four vertices of degree 2.
+- **Corrected** in `labs/Spectral.jsx:47`, `labs/spectral-model.js:5` and `content/matrices.js:48,70`. The control called all cross-links “Bridges”. With two size-four groups and two links, each link lies on a four-cycle. Either can be removed without disconnecting the graph. The control and prompts now say “Links per pair of groups”.
+- **Corrected** in `labs/RandomNetworks.jsx:50,59,62`, `content/centrality.js:71` and `content/random-networks.js:23,29`. The control now says “Expected mean degree” to distinguish the input from the measured result. With 40 vertices, seed 12 and input 2 the model gives 43 edges and an observed mean of 86/40 = 2.15.
 
 **Scored items**. No incorrect scored key identified in inspected cases. Keep the checks and their answers unchanged.
 

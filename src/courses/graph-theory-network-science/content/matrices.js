@@ -45,7 +45,7 @@ export const matrices = [
       ['Count trees with a determinant', math`The **matrix-tree theorem** counts spanning trees of an undirected graph by deleting any one row and its matching column from $L$ and taking the determinant. For a $2\times2$ array with rows $(a,b)$ and $(c,d)$, the determinant is $ad-bc$. Its role here is to count different edge sets, so the output is a nonnegative integer. A disconnected graph with two or more vertices has no spanning tree.`],
     ],
     lab: 'spectral', labOptions: { initialFamily: 'barbell' },
-    labPrompt: 'Set Bridges to 0. Compare the component and zero-eigenvalue counts with one bridge.',
+    labPrompt: 'Set Links per pair of groups to 0, then to 1. Compare the number of connected components with the number of zero eigenvalues.',
     worked: ['A three-vertex path', math`On A–B–C, use $x=(1,3,2)$ in reading units. The two edge differences have squares 4 and 1, so energy is 5 squared reading units. Delete row and column C from $L$. The remaining rows are $(1,-1)$ and $(-1,2)$, giving determinant $2-1=1$. Only the two-edge path itself spans all vertices.`],
     transfer: ['A three-vertex triangle', 'Each degree is 2. Delete one row and column to get rows (2,−1) and (−1,2). The determinant is 4−1=3. Each spanning tree deletes one of the three edges.'],
     exercises: [
@@ -67,7 +67,7 @@ export const matrices = [
     ],
     figure: 'Find a slowly changing profile',
     lab: 'spectral', labOptions: { initialFamily: 'barbell' },
-    labPrompt: 'Compare one bridge with two and with none. Inspect the second eigenvalue and the split, then switch to the normalized spectrum.',
+    labPrompt: 'Set Links per pair of groups to 1, then 2, then 0. Watch the second eigenvalue and the split. Repeat with the normalised Laplacian.',
     worked: ['Split the barbell', 'Join two complete graphs of four vertices each by one edge. Each side has six internal edges and one crossing end, giving volume 13. The split crosses one edge, so its conductance is 1/13 ≈ 0.077. The low-energy profile can be nearly constant on each side while changing across just the bridge.'],
     transfer: ['A cut on a four-vertex path', 'The middle-edge split has volumes 3 and 3 and conductance 1/3. Isolating one endpoint gives volume 1 on the small side and still crosses one edge, for conductance 1. Equal cut sizes can have very different conductance.'],
     exercises: [

@@ -47,7 +47,7 @@ export default function RandomNetworks({ initialModel = 'er' }) {
       <Select name="Random model" value={model} onChange={setModel} options={generators} />
       <Slider name="Graph size (vertices)" min={20} max={120} step={10} value={n} onChange={setSize} />
       <Slider name="Seed (integer)" min={1} max={40} value={seed} onChange={setSeed} />
-      {model === 'er' && <Slider name="Mean degree (neighbours per vertex)" min={0} max={8} step={0.25} value={mean} onChange={setMean} />}
+      {model === 'er' && <Slider name="Expected mean degree (neighbours per vertex)" min={0} max={8} step={0.25} value={mean} onChange={setMean} />}
       {model === 'ws' && <>
         <Slider name="Initial ring degree (neighbours)" min={4} max={8} step={2} value={k} onChange={setDegree} />
         <Slider name="Rewiring (probability)" min={0} max={1} step={0.01} value={rewire} format={value => format(value, 2)} onChange={setRewire} />
@@ -59,7 +59,7 @@ export default function RandomNetworks({ initialModel = 'er' }) {
       ['Observed mean degree', format(result.meanDegree)], ['Largest component share', format(result.giantFraction)],
       ['Clustering', format(result.clustering)], ['Mean distance (hops)', result.averagePath === null ? 'N/A (no edges)' : format(result.averagePath)],
       ['Reachable pairs (share)', format(result.reachableFraction)],
-      ...(model === 'er' ? [['Mean-degree-one edge probability', format(1 / (n - 1), 4)]] : []),
+      ...(model === 'er' ? [['Edge probability for expected mean degree 1', format(1 / (n - 1), 4)]] : []),
     ]} />
     <p className="lab-model-note">These are synthetic, loopless simple graphs. The drawing is circular. Mean distance averages all reachable distinct pairs, with their share reported. Local clustering counts as zero below degree two. A finite draw can differ from the large-graph model.</p>
     <DataTable label="Vertex degrees" columns={['Vertex', 'Degree']} rows={graph.nodes.map(node => [node, result.degree[node]])} />

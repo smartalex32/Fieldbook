@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { format } from './graph-core.js';
-import { families, spectralGraph, spectralSummary } from './spectral-model.js';
+import { families, minimumSize, spectralGraph, spectralSummary } from './spectral-model.js';
 import { DataTable, GraphView, Select, Toggle } from './lab-kit.jsx';
 
 export default function Spectral({ initialFamily = 'barbell' }) {
@@ -43,8 +43,8 @@ export default function Spectral({ initialFamily = 'barbell' }) {
     <div className="graph-controls">
       <Select name="Graph family" value={family} onChange={setFamily} options={Object.entries(families).map(([key, entry]) => [key, key === 'barbell' ? 'Two cliques' : key === 'three' ? 'Three clusters' : entry.label])} />
       {family !== 'three' && <Slider name={family === 'barbell' ? 'Cluster size (vertices)' : 'Half the graph size (vertices)'}
-        min={family === 'barbell' ? 3 : 1} max={7} value={family === 'barbell' ? Math.max(3, size) : size} onChange={setSize} />}
-      {(family === 'three' || family === 'barbell') && <Slider name="Bridges (edges per adjacent pair of clusters)"
+        min={minimumSize(family)} max={7} value={Math.max(minimumSize(family), size)} onChange={setSize} />}
+      {(family === 'three' || family === 'barbell') && <Slider name="Links per pair of groups"
         min={0} max={3} value={bridges} onChange={setBridges} />}
       <Toggle checked={normalized} onChange={setNormalized}>Normalized Laplacian</Toggle>
     </div>

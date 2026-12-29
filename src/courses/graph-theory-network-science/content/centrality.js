@@ -68,7 +68,7 @@ export const ranking = [
       ['Keep the sampling rule with the result', 'A partial crawl misses vertices and edges. Missing a cross-team edge can increase measured distances, and dropping a disconnected group can make the surviving sample look more connected. A statistic is exact for a recorded graph. A claim about the system requires a sampling argument and a baseline.'],
     ],
     lab: 'random-graph',
-    labPrompt: 'Reduce Mean degree to 0 in the Erdős–Rényi model. Check Clustering, Reachable pairs and whether Mean distance is defined.',
+    labPrompt: 'Reduce Expected mean degree to 0 in the Erdős–Rényi model. Check Clustering, Reachable pairs and whether Mean distance is defined.',
     worked: ['Local versus global closure', 'In the eight-vertex mesh, A and H have clustering 1. B, C, F and G have 2/3, and D and E have 1/3. Their average is 2/3. There are 4 triangles and 20 centre-and-neighbour-pair triples, giving transitivity 12/20 = 0.6.'],
     transfer: ['One isolated site changes the summary', 'On a four-vertex graph with A–B–C and isolated D, A–B, B–C and A–C have distances 1, 1 and 2. There are three reachable pairs of six total. Report a reachable-pair mean of 4/3 hops and coverage 1/2.'],
     exercises: [
