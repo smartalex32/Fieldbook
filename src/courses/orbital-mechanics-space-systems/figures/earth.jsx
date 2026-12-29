@@ -57,8 +57,8 @@ function Frames() {
       <Line from={[x,201]} to={[x,44]} dash="5 4" />
       <Line from={start} to={tip} color={c.primary} width={4} />
       <Line from={start} to={polar(start,56,a+90)} color={c.primary} width={4} />
-      <Label x={x+(k ? 17 : 60)} y={k?63:111}>x</Label>
-      <Label x={x-(k ? 59 : 15)} y={k?111:63}>y</Label>
+      <Label x={x+(k ? 17 : 69)} y={k?57:104}>x</Label>
+      <Label x={x-(k ? 68 : 15)} y={k?104:57}>y</Label>
       <Craft at={[x+90,124]} />
       {k===1 && <Turn centre={start} r={41} start={0} end={90} />}
       <Label x={x} y={229}>Space (r, 0)</Label>

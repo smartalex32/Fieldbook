@@ -109,12 +109,12 @@ function NodeAngles() {
 
     <Line from={[212, 114]} to={[386, 114]} dash="5 4" color={c.secondary} width={2.3} />
     <Line from={polar(side,70,235)} to={polar(side,82,55)} color={c.primary} width={3} />
-    <Line from={side} to={[276,45]} dash="4 3" />
+    <Line from={side} to={[276,63]} dash="4 3" />
     <Arrow x1={276} y1={114} x2={217} y2={73} color={c.accent} width={3} />
     <Turn centre={side} r={41} start={90} end={145} color={c.accent} />
     <Dot at={side} color={c.ink} />
     <Label x={225} y={59} fill={c.accent}>h</Label>
-    <Label x={280} y={43}>North</Label>
+    <Label x={276} y={57}>North</Label>
     <Label x={363} y={62}>Orbit</Label>
     <Label x={348} y={137}>Equator</Label>
     <Label x={274} y={191}>Tilt i = 55°</Label>

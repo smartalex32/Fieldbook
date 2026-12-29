@@ -177,7 +177,7 @@ export default {
     "x": "Position component along the gravity model's reference axes, in metres.",
     "y": "Position component along the gravity model's reference axes, in metres.",
     "z": "Position component along the gravity model's reference axes, in metres.",
-    "\\dotΩ": "Secular rate of change of ascending-node longitude.",
+    "\\dotΩ": "Long-term average rate of change of the node angle.",
     "n": "Orbital mean motion, in rad/s.",
     "p": "Semilatus rectum, in metres.",
     "i": "Orbital inclination.",

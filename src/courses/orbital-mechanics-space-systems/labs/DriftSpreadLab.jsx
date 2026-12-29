@@ -20,7 +20,7 @@ function Key({ entries, y }) {
   });
 }
 export default function DriftSpreadLab() {
-  const clock = usePlayhead({ initial: 600, duration: 600, rate: 100, step: 200 });
+  const clock = usePlayhead({ initial: 0, duration: 600, rate: 100, step: 200 });
   const seconds = Math.round(clock.time / 10) * 10;
   const {initial, motion, combined} = driftSpread(seconds);
   const lead = offsets[seconds/10][1].toFixed(1)+' m';
@@ -30,7 +30,7 @@ export default function DriftSpreadLab() {
       <Slider name="Prediction time" min={0} max={600} value={seconds} step={10} format={v=>v+' s'} onChange={clock.seek} />
       <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onStep={clock.step} onReset={clock.reset} stepLabel="+200 s" />
     </>}
-    result={<>In the straight-line estimate, {motion === initial ? 'the two contributions are equal. Combine their squares to get the total spread.' :
+    result={seconds === 0 ? 'Both paths start together. The initial position spread is 20 m. Step forward to see how much the speed error adds.' : <>In the straight-line estimate, {motion === initial ? 'the two contributions are equal. Combine their squares to get the total spread.' :
       motion > initial ? 'the speed contribution is now larger. It grows with time.' : 'the initial position contributes more than speed so far.'} For a +0.1 m/s error alone, the straight line gives {motion} m and gravity gives a lead of {lead}.</>}
     items={[['Initial position', '20 m'], ['From speed', motion+' m'], ['Combined', combined.toFixed(2)+' m']]}>
     <Grid plot={plot} vertical="Position spread (m)" horizontal="Prediction time (s)" />

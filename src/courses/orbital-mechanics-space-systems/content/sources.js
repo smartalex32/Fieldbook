@@ -15,6 +15,7 @@ export const sources = {
   geopotential: { label: 'IERS Conventions (2010), chapter 6 · Geopotential', url: 'https://iers-conventions.obspm.fr/chapter6.php' },
   esa: { label: 'ESA Mission Conventions Document, issue 4.19 · Frames, propagation and ground tracks (§§5–7)', url: 'https://eop-cfi.esa.int/Repo/PUBLIC/DOCUMENTATION/SYSTEM_SUPPORT_DOCS/Mission%20Convention%20Documents/MCD_conventions_v4_19.pdf' },
   gp: { label: 'Vallado et al. · Revisiting Spacetrack Report #3, AIAA 2006-6753', url: 'https://celestrak.org/publications/AIAA/2006-6753/' },
+  tleFields: { label: 'CelesTrak · Frequently Asked Questions, two-line element fields 1.9 to 1.13', url: 'https://celestrak.org/columns/v04n03/' },
   gpFormats: { label: 'CelesTrak · A New Way to Obtain GP Data, catalogue numbers and formats', url: 'https://celestrak.org/NORAD/documentation/gp-data-formats.php' },
   tle: { label: 'CelesTrak · NORAD two-line element set format', url: 'https://celestrak.org/NORAD/documentation/tle-fmt.php' },
   spacecraft: { label: 'NASA Small Spacecraft Technology State-of-the-Art, May 2026', url: 'https://www.nasa.gov/smallsat-institute/sst-soa/' },

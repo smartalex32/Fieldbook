@@ -126,6 +126,10 @@ for (const width of [320, 1280]) {
       await read('Up correction', '0 m');
 
       await page.goto(base + 'uncertainty-and-validation');
+      await expect(lab.getByRole('slider', { name: 'Prediction time' })).toHaveValue('0');
+      await read('Combined', '20.00 m');
+      await expect(lab.locator('svg polyline')).toHaveCount(5);
+      await set('Prediction time', 600);
       await read('Combined', '63.25 m');
       await expect(lab.getByRole('slider', { name: 'Prediction time' })).toHaveAttribute('max', '600');
       await expect(lab.getByRole('status').filter({hasText: '43.6 m'})).toBeVisible();
