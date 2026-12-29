@@ -117,18 +117,31 @@ function Cells() {
         {name}
       </Label>
       <g transform={`translate(${69 + i * 131} 112) rotate(${i === 2 ? 0 : -13})`}>
-        {[0, 1, 2, 3].map(k => (
-          <Bar
-            key={k}
-            x={(k % 2) * 47 - 46}
-            y={Math.floor(k / 2) * 47 - 46}
-            h={43}
-            w={43}
-            color={k === 3 ? c.accent : !i ? c.ink : k === 2 ? c.axis : c.primary}
-            opacity={!i ? [0.2, 0.32, 0.7][k] || 0.4 : k === 2 ? 0.16 : 0.8}
-            hatch={k === 3}
-          />
-        ))}
+        {[0, 1, 2, 3].map(k =>
+          !i && k < 3 ? (
+            <rect
+              key={k}
+              x={(k % 2) * 47 - 46}
+              y={Math.floor(k / 2) * 47 - 46}
+              width={43}
+              height={43}
+              fill={['#343434', '#555555', '#dbdbdb'][k]}
+              stroke={c.ink}
+              strokeWidth={1.6}
+            />
+          ) : (
+            <Bar
+              key={k}
+              x={(k % 2) * 47 - 46}
+              y={Math.floor(k / 2) * 47 - 46}
+              h={43}
+              w={43}
+              color={k === 3 ? c.accent : !i ? c.ink : k === 2 ? c.axis : c.primary}
+              opacity={k === 2 ? 0.16 : 0.8}
+              hatch={k === 3}
+            />
+          ),
+        )}
       </g>
     </g>
   ));

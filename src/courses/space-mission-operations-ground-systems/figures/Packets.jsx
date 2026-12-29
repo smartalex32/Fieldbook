@@ -17,9 +17,10 @@ function Envelope({ split = false }) {
             <g key={i}>
               <Arrow x1={x} x2={x} y1={107} y2={145} head={12} color={i ? c.secondary : c.primary} />
               <Bar x={x - 84} y={154} w={168} h={48} color={c.axis} opacity={0.05} />
-              <Bar x={x - 70} y={166} w={bytes * 7} h={24} color={i ? c.secondary : c.primary} />
+              <Bar x={x - 74} y={166} w={22} h={24} color={c.accent} hatch />
+              <Bar x={x - 48} y={166} w={bytes * 6} h={24} color={i ? c.secondary : c.primary} />
               <Label x={x} y={232}>
-                Frame {i + 1} · {bytes} bytes
+                Frame {i + 1} carries {bytes}
               </Label>
             </g>
           );
@@ -31,16 +32,22 @@ function Envelope({ split = false }) {
       <Label x={20} y={24} anchor="start">
         Frame
       </Label>
-      <Bar x={20} y={37} w={360} h={126} color={c.axis} opacity={0.07} />
-      <Bar x={48} y={90} w={48} h={37} color={c.accent} />
-      <Bar x={96} y={90} w={256} h={37} />
-      <Label x={72} y={73}>
-        Header · 6
+      <Bar x={20} y={37} w={360} h={134} color={c.axis} opacity={0.07} />
+      <Bar x={32} y={89} w={32} h={38} color={c.accent} hatch />
+      <Line d="M48 131v8h35" />
+      <Label x={92} y={148} anchor="start">
+        Frame header
       </Label>
-      <Label x={224} y={73}>
+      <Bar x={80} y={89} w={45} h={38} color={c.accent} />
+      <Bar x={125} y={89} w={240} h={38} />
+      <Label x={103} y={65}>
+        Packet header · 6
+      </Label>
+      <Line d="M103 71V86" />
+      <Label x={257} y={65}>
         Data · 32
       </Label>
-      <Span x={48} end={352} y={219}>
+      <Span x={80} end={365} y={219}>
         Packet · 38 bytes
       </Span>
     </>
@@ -142,8 +149,8 @@ function Frames({ gap = false }) {
           {s}
         </Label>
       ))}
-      {[80, 81, 82, 83].map((n, i) => {
-        const x = 123 + 74 * i;
+      {(gap ? [80, 81, 82, 83, 84] : [80, 81, 82, 83]).map((n, i) => {
+        const x = gap ? 105 + 64 * i : 123 + 74 * i;
         const health = i === 0 || i === 3;
         const color = health ? c.primary : c.secondary;
         return (
@@ -157,6 +164,11 @@ function Frames({ gap = false }) {
               <>
                 <Line d={`M${x} 66V${health ? 97 : 166}`} dash="4 4" color={color} />
                 <Bar x={x - 25} y={health ? 99 : 168} w={50} h={32} color={color} />
+                {!health && gap && (
+                  <Label x={x} y={190}>
+                    {n === 81 ? 40 : 42}
+                  </Label>
+                )}
                 {health && gap && (
                   <Label x={x} y={121}>
                     {i ? 13 : 12}

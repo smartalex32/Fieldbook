@@ -161,7 +161,7 @@ export const diagrams = {
   ],
   'receipt-ladder': [
     'What is still missing?',
-    'The filled circle confirms that Larkspur accepted C42. With no file record the second check remains open.',
+    'Only acceptance is confirmed. Open circles mark checks still to make. The mission chooses which reports to request. A file record separately confirms the effect.',
   ],
   'count-curve': [
     'One scale for raw counts',
@@ -181,11 +181,11 @@ export const diagrams = {
   ],
   'layer-cut': [
     'A packet inside one frame',
-    'Six header bytes and 32 data bytes make a 38-byte packet. The outer frame has its own boundary and can carry other data.',
+    'Six header bytes and 32 data bytes make a 38-byte packet. The frame adds its own header outside the 38 bytes.',
   ],
   'split-frame': [
     'One packet across two frames',
-    'The first frame carries 20 bytes of the packet. The next carries the remaining 18. Reassemble the pieces in order.',
+    'The first frame carries 20 bytes of the packet. The next carries the remaining 18. The hatched frame headers are separate from these packet bytes.',
   ],
   'hex-pair': [
     'Two digits make eight bits',
@@ -205,7 +205,7 @@ export const diagrams = {
   ],
   'counter-gap': [
     'Where did a count go missing?',
-    'Master count 82 is absent. The two health counts still run from 12 to 13. Check the other channels before assigning the gap.',
+    'Master count 82 is absent. Health advances from 12 to 13, but image jumps from 40 to 42. In this ordered stream, the missing frame carried image count 41.',
   ],
   'file-parts': [
     'Two pieces of one file',
@@ -237,7 +237,7 @@ export const diagrams = {
   ],
   'water-grid': [
     'The same patch at three levels',
-    'The tilted sensor cells become a common grid in this example. Blue marks water at levels 2 and 3. Two of the three known cells are wet. The hatched cell stays unknown.',
+    'Lighter cells sent more light to the sensor. Here water looks darker than land. Blue marks water at levels 2 and 3. Two of the three known cells are wet. The hatched cell stays unknown.',
   ],
   'delivery-retry': [
     'One missing receipt, two sends',

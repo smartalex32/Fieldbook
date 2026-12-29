@@ -244,9 +244,11 @@ test('The detailed temperature plot reflects the persistence delay', { tag: '@co
   await page.goto('/' + courseHref(course, lesson));
   const lab = page.locator('.experiment');
   await expect(lab.getByRole('img', { name: /Synthetic battery temperature samples/ })).toHaveCount(2);
-  await expect(lab).toContainText('0 from glitches');
+  await expect(lab).toContainText('Cautions 2 (0 from glitches) · Actions 0 (0 from glitches)');
   await expect(lab).toContainText('Delay from first high sample · 2 min');
   await lab.getByRole('slider', { name: /Persistence/ }).press('Home');
-  await expect(lab).toContainText('4 from glitches');
+  await expect(lab).toContainText('Cautions 4 (2 from glitches) · Actions 2 (2 from glitches)');
   await expect(lab).toContainText('Delay from first high sample · 0 min');
+  await lab.getByRole('slider', { name: /Caution/ }).press('End');
+  await expect(lab).toContainText('The rise stays below this caution limit');
 });

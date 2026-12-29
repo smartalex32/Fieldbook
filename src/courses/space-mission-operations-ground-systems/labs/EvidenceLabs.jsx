@@ -102,26 +102,27 @@ function BitRuler({ header }) {
 /** Display-only classification of each arrival, following the same counter rules as `sequenceGaps`. */
 function arrivals(counts, modulus = 16384) {
   let latest = counts[0];
-  return counts.slice(1).map(count => {
+  return counts.slice(1).map((count,index) => {
     const step = (count - latest + modulus) % modulus;
     if (step === 0) return { label: 'repeat', tone: signal };
     if (step >= modulus / 2) return { label: 'back-step', tone: signal };
     const wrapped = count < latest;
+    const from = counts[index] === latest ? '' : ' from ' + latest;
     latest = count;
     if (step > 1) return { label: `${step - 1} missing`, tone: danger };
-    return wrapped ? { label: 'wrap +1', tone: wave } : { label: '+1', tone: secondary };
+    return wrapped ? { label: 'wrap', tone: wave } : { label: '+1' + from, tone: secondary };
   });
 }
 
 function SequenceStrip({ counts }) {
   const events = arrivals(counts);
-  return <SectionPlot height={76} label={'Sequence counter arrivals: ' + counts.join(', ') + '. Transitions: ' + events.map(event => event.label).join(', ')}>
+  return <SectionPlot height={106} label={'Sequence counter arrivals: ' + counts.join(', ') + '. Transitions: ' + events.map(event => event.label).join(', ')}>
     {width => {
-      const nodeW = 52;
+      const nodeW = width < 400 ? 43 : 52;
       const left = 12 + nodeW / 2;
       const right = width - 12 - nodeW / 2;
       const step = (right - left) / (counts.length - 1);
-      const cy = 50;
+      const cy = 77;
       return <>
         <T x={12} y={14} tone={ink} weight={650}>Arrival order →</T>
         {events.map((event, index) => {
@@ -130,7 +131,7 @@ function SequenceStrip({ counts }) {
           return <g key={index}>
             <line x1={x1} x2={x2 - 5} y1={cy} y2={cy} stroke={event.tone} strokeWidth="2" />
             <path d={`M${x2} ${cy}l-6 -4v8Z`} fill={event.tone} />
-            <T x={(x1 + x2) / 2} y={cy - 12} anchor="middle" tone={event.tone} weight={700}>{event.label}</T>
+            <T x={(x1 + x2) / 2} y={cy - (width<380 && index===1 ? 41 : 21)} anchor="middle" tone={event.tone} weight={700}>{event.label}</T>
           </g>;
         })}
         {counts.map((count, index) => {
@@ -265,6 +266,14 @@ function DelayPlot({ rows, correctDelay }) {
   </Axes>;
 }
 
+function OpenSquareKey({children}) {
+  return <div className="extra-legend"><span>
+    <svg width="16" height="12" aria-hidden="true">
+      <rect x="4" y="2" width="8" height="8" stroke={muted} strokeWidth="1.5" fill="none"/>
+    </svg>{children}
+  </span></div>;
+}
+
 export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
   const [pairs, setPairs] = useState(initialPairs);
   const [correctDelay, setCorrect] = useState(initialCorrection);
@@ -281,9 +290,11 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
         <DelayPlot rows={result.rows} correctDelay={correctDelay} />
       </div>
     </PlotStage>
-    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'], ['Excluded from fit', muted, 'square'],
+    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'],
       ['Fitted line and extrapolation', wave], ['Twice the estimated spread', wave, 'band'], ['Horizon', signal, 'dashed'],
       ['Propagation delay', secondary, 'band'], ['Station delay 1.5 ms', signal, 'band']]} />
+    <OpenSquareKey>Excluded from fit</OpenSquareKey>
+    {correctDelay && <p className="lab-caption">Struck-through bars have been subtracted.</p>}
     <Controls>
       <Slider name="Pairs in the fit" min={2} max={12} value={pairs} onChange={setPairs} />
       <Slider name="Extrapolation after last fitted sample (h)" min={0} max={72} value={extrapolateHours} format={value => value + ' h'} onChange={setHours} />
@@ -376,6 +387,12 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
   const [cursor, setCursor] = useState(limitWindows[initialWindow][1]);
   const [, first, last] = limitWindows[window];
   const result = limitReport(oneDay, { yellow, red, persistence });
+  const fromGlitch = minute => (minute >= 300 && minute <= 301) || minute === 900;
+  const cautionGlitches = result.yellowEvents.filter(fromGlitch).length;
+  const actionGlitches = result.redEvents.filter(fromGlitch).length;
+  const missed = Math.max(...oneDay.slice(1100,1160)) <= yellow
+    ? 'The rise stays below this caution limit'
+    : 'Not enough high readings in a row';
   const tableMinutes = [...new Set([first, cursor, last, ...result.yellowEvents, ...result.redEvents])]
     .filter(value => value >= first && value <= last).sort((a, b) => a - b);
   const atCursor = oneDay[cursor];
@@ -383,8 +400,8 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
   return <OpsLab>
     <PlotStage formula={`alert when ${persistence} consecutive sample${persistence > 1 ? 's' : ''} > limit`}
       status={`${clockTime(cursor * 60).slice(0, 5)} · ${fixed(atCursor, 2)} °C`} tone={cursorTone}
-      captionLeft={`${result.yellowEvents.length} caution · ${result.redEvents.length} action · ${result.falseAlarms} from glitches`}
-      captionRight={result.alarmDelayMin === null ? 'Sustained event not detected' : `Delay from first high sample · ${result.alarmDelayMin} min`}>
+      captionLeft={`Cautions ${result.yellowEvents.length} (${cautionGlitches} from glitches) · Actions ${result.redEvents.length} (${actionGlitches} from glitches)`}
+      captionRight={result.alarmDelayMin === null ? missed : `Delay from first high sample · ${result.alarmDelayMin} min`}>
       <div className="ops-stage-stack">
         <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
         {window === 'day' && <>
@@ -407,11 +424,12 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
       ['Observed at cursor', fixed(atCursor, 2) + ' °C', cursorTone],
       ['Caution alerts today', result.yellowEvents.length, result.yellowEvents.length ? 'signal' : undefined],
       ['Action alerts today', result.redEvents.length, result.redEvents.length ? 'danger' : undefined],
-      ['Alerts from glitches', result.falseAlarms, result.falseAlarms ? 'danger' : 'success'],
-      ['Delay in spotting the real rise', result.alarmDelayMin === null ? 'No caution triggered' : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
+      ['Cautions from glitches', cautionGlitches, cautionGlitches ? 'signal' : 'success'],
+      ['Actions from glitches', actionGlitches, actionGlitches ? 'danger' : 'success'],
+      ['Delay in spotting the real rise', result.alarmDelayMin === null ? missed : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
     ]} />
     <Scope>Readings come once a minute with up to 0.3 °C of noise. You choose the limits and how many consecutive high readings trigger an alert.</Scope>
-    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. Count the delay from its first reading above the caution limit. The alarm strip latches each alert until the reading returns to its limit.</p>
+    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. If a reading dips to the caution limit or below and then climbs again, the same rise can trigger a second caution. Count the delay from its first reading above the caution limit. The alarm strip latches each alert until the reading returns to its limit.</p>
     <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Outcome']}
       rows={tableMinutes.map(minute => [minute, fixed(oneDay[minute], 2),
         [result.yellowEvents.includes(minute) ? 'Caution' : '', result.redEvents.includes(minute) ? 'Action' : ''].filter(Boolean).join(' and ') || 'No new alert'])} />
@@ -475,8 +493,9 @@ export function TrendLab({ initialDays, initialThreshold }) {
       captionLeft={`Fitted days ${60 - days}–59`} captionRight="Band: slope ± 2 standard errors">
       <TrendPlot fit={fit} days={days} threshold={threshold} />
     </PlotStage>
-    <Legend items={[['Observed and fitted', secondary, 'marker'], ['Earlier observations', muted, 'square'],
+    <Legend items={[['Observed and fitted', secondary, 'marker'],
       ['Trend', wave], ['Slope sensitivity band', wave, 'band'], [`Review at ${threshold} °C`, signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
+    <OpenSquareKey>Earlier observations</OpenSquareKey>
     <Controls>
       <Slider name="Days used in fit" min={10} max={60} value={days} format={value => value + ' days'} onChange={setDays} />
       <Slider name="Review threshold (°C)" min={22} max={32} value={threshold} format={value => value + ' °C'} onChange={setThreshold} />

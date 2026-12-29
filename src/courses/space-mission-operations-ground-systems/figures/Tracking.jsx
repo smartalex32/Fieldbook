@@ -27,7 +27,37 @@ function Replies() {
   );
 }
 
-function Slots({ quality = false }) {
+function Ladder() {
+  return (
+    <>
+      <Label x={24} y={25} anchor="start">
+        C42 · command reports
+      </Label>
+      <Line d="M41 59V191" />
+      {['Accepted', 'Started', 'Progress', 'Completed'].map((word, i) => (
+        <g key={word}>
+          <Dot x={41} y={59 + 44 * i} r={8} open={i !== 0} />
+          <Label x={66} y={64 + 44 * i} anchor="start">
+            {word}
+          </Label>
+          <Label x={375} y={64 + 44 * i} anchor="end">
+            {['12:11', 'Due 13:40', 'If requested', 'To check'][i]}
+          </Label>
+        </g>
+      ))}
+      <Line d="M24 220H376" dash="4 5" />
+      <Label x={24} y={247} anchor="start">
+        Evidence of the effect
+      </Label>
+      <Dot x={41} y={280} r={8} open color={c.accent} />
+      <Label x={66} y={285} anchor="start">
+        File in recorder
+      </Label>
+    </>
+  );
+}
+
+function Slots() {
   return (
     <>
       <Line d="M42 112H357" dash="4 6" />
@@ -35,10 +65,10 @@ function Slots({ quality = false }) {
         <g key={i}>
           <Dot x={103 + i * 194} y={112} r={11} open={!!i} color={i ? c.accent : c.secondary} />
           <Label x={103 + i * 194} y={55}>
-            {(quality ? ['Sample 1', 'Sample 2'] : ['Acceptance', 'File record'])[i]}
+            {['Sample 1', 'Sample 2'][i]}
           </Label>
           <Label x={103 + i * 194} y={161} color={i ? c.accent : c.secondary}>
-            {(quality ? ['14.62 °C', 'Invalid'] : ['Confirmed', 'Unknown'])[i]}
+            {['14.62 °C', 'Invalid'][i]}
           </Label>
         </g>
       ))}
@@ -159,9 +189,9 @@ export default {
   ],
   'loop-evidence': [251, Replies],
   'issue-clock': [163, Issue],
-  'receipt-ladder': [190, Slots],
+  'receipt-ladder': [310, Ladder],
   'count-curve': [241, Calibration],
-  'quality-gap': [190, () => <Slots quality />],
+  'quality-gap': [190, Slots],
   'echo-clock': [240, Echo],
   'range-shell': [285, Ranges],
 };

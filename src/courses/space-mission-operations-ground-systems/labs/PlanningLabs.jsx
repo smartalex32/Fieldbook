@@ -581,9 +581,9 @@ export function RecorderLab({
       </Scope>
       <p className="lab-caption">
         Starts with {gbit(actualStart)} after applying capacity to the requested starting fill. The vertical scale
-        expands with capacity or accumulated loss. The model generates {gbit(fixed(result.generatedGbit, 1))}.{' '}
+        expands with capacity or accumulated loss. The camera generates {gbit(fixed(result.generatedGbit, 1))}.{' '}
         {missed
-          ? 'Missed model contact: ' + stations[longest.station].name + ' at ' + clockTime(longest.start) + '.'
+          ? 'Missed contact · ' + stations[longest.station].name + ' at ' + clockTime(longest.start) + '.'
           : 'No missed contact injected.'}{' '}
         Downlink assumes one active link at the selected rate, even in overlapping windows.
       </p>
@@ -666,7 +666,7 @@ function EnergyPlot({ result, orbits }) {
       fitContainer
       height={318}
       yUnit="Charge (%)"
-      label="Battery state of charge through each model eclipse with the 70 percent decision floor, and a strip of eclipse, imaging and downlink intervals below"
+      label="Battery state of charge through each eclipse with the 70 percent minimum, and a strip of eclipse, imaging and downlink intervals below"
       xLabel="Elapsed time (h)"
       yLabel="Charge (%)"
       xDomain={[0, end]}
@@ -857,7 +857,7 @@ export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialAr
         The curve uses your chosen start. The lower scales enlarge the two fixed starts for comparison and adjust
         to their minima. The profile starts with a full battery, uses 90% efficiency on charge and discharge, and
         carries recurring activities through orbit boundaries. Charge stops at zero. Unmet load accumulates
-        separately. The model omits battery ageing and thermal effects.
+        separately. The calculation omits battery ageing and thermal effects.
       </p>
       <Ledger
         label="Inspect energy replay intervals"

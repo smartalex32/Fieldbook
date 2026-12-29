@@ -316,7 +316,7 @@ export function ContactWindowsLab({ initialMask, initialNetwork, initialHours })
       ['Longest uncovered gap', fixed(gapMin, 1) + ' min', tone],
     ]} />
     <Scope>The orbit and station positions determine when the spacecraft is visible. The lab samples every ten seconds and refines the crossing times for the elevation you choose.</Scope>
-    <p className="lab-caption">The teaching sphere uses a radius of {earthRadius} km. Windows are clipped at the planning horizon. Simultaneous contacts count separately toward station-minutes and as shared coverage in the uncovered gap. The badge compares that gap with one {fixed(periodMin, 1)} min orbit. The ten-second sampling can miss short passes. The model omits terrain and refraction and supplies no calibrated timing error.</p>
+    <p className="lab-caption">The teaching sphere uses a radius of {earthRadius} km. Windows are clipped at the planning horizon. Simultaneous contacts count separately toward station-minutes and as shared coverage in the uncovered gap. The badge compares that gap with one {fixed(periodMin, 1)} min orbit. The ten-second sampling can miss short passes. The calculation omits terrain and refraction and supplies no calibrated timing error.</p>
     <Ledger label="Inspect predicted contact windows" columns={['Station', 'Start', 'End', 'Duration (min)', 'Peak elevation (°)']}
       rows={passes.length ? passes.map(pass => [stations[pass.station].name, clockTime(pass.start),
         clockTime(pass.end), fixed(pass.durationS / 60, 2), fixed(pass.maxElevationDeg, 1)]) : [['No contact above mask', '—', '—', '0', '—']]} />
