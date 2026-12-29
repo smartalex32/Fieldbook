@@ -7,8 +7,8 @@ import { cubeScaling } from './models.js';
 
 const subdivisions = [1, 2, 3, 4, 5, 6];
 const axes = {
-  label: 'Geometric surface area increases linearly with the number of subdivisions per edge',
-  xLabel: 'Subdivisions per edge', yLabel: 'Exposed area gain (×)',
+  label: 'Separated surface area increases linearly with the number of subdivisions per edge',
+  xLabel: 'Subdivisions per edge', yLabel: 'Separated gain (×)',
   xDomain: [1, 6], yDomain: [0, 6], xTicks: subdivisions, compactXTicks: [1, 2, 3, 4, 5, 6], yTicks: [0, 2, 4, 6],
 };
 const scientific = value => value.toExponential(3);
@@ -30,11 +30,11 @@ function CubeCuts({ edge, divisions, spread }) {
   const last = divisions - 1;
   const step = piece + gap;
   const centre = extent / 2;
-  const shown = spread > 0.02;
+  const shown = spread > 0;
   const corner = p(centre, centre, -centre);
   const left = p(-centre, centre, -centre);
   return <Schematic width={360} height={300}
-    label={`Cube of edge ${edge} nanometres cut into ${divisions ** 3} pieces of edge ${(edge / divisions).toFixed(2)} nanometres, ${shown ? 'pulled apart so every cut face is exposed' : 'still touching'}`}>
+    label={divisions === 1 ? `Intact cube of edge ${edge} nanometres` : `Cube of edge ${edge} nanometres cut into ${divisions ** 3} pieces of edge ${(edge / divisions).toFixed(2)} nanometres, ${shown ? 'pulled apart so every cut face is exposed' : 'still touching'}`}>
     {pieces.map(([i, j, k]) => {
       const x = i * step - centre;
       const y = j * step - centre;
@@ -68,38 +68,38 @@ function CubeCuts({ edge, divisions, spread }) {
 export default function SurfaceScaling() {
   const [edge, setEdge] = useState(100);
   const [divisions, setDivisions] = useState(1);
-  const clock = usePlayhead({ duration: 1, rate: 0.6, step: 0.25, startAtEnd: true });
-  const result = cubeScaling(edge, divisions);
+  const clock = usePlayhead({ duration: 1, rate: 0.6, step: 0.25, startAtEnd: true, disabled: divisions === 1 });
+  const separated = divisions > 1 && clock.time > 0;
+  const result = cubeScaling(edge, divisions, separated);
   const series = [{ label: 'Exact smooth-cube geometry, solid', tone: secondary, dash: 'none',
     values: [[1, 1], [6, 6]] }];
-  const separated = clock.time > 0.02;
   return <Lab
     controls={<>
       <Slider name="Original cube edge" value={edge} onChange={setEdge} min={10} max={10000} step={10} format={format('nm')} />
       <Slider name="Subdivisions per edge" value={divisions} onChange={setDivisions} min={1} max={6} />
     </>}
-    scope="Exact geometry for smooth cubes at conserved solid volume. The teaching model exposes every face and assumes the pieces are completely separated. Play the separation to see the cut faces that become new surface. The area gain depends only on the subdivisions, while area per volume also depends on the piece edge."
+    scope="Exact geometry for smooth cubes at conserved solid volume. Touching faces are hidden. Any gap exposes all the cut faces in this model. The graph and table predict the result after separation. The area gain depends only on the subdivisions, while area per volume also depends on the piece edge."
     metrics={[
-      ['Separated pieces', result.pieces], ['Piece edge', format('nm', 2)(result.edge)],
-      ['Area per volume', scientific(result.ratio) + ' m⁻¹'], ['Area gain', divisions + '×'],
+      ['Pieces', result.pieces], ['Exposed area now', scientific(result.exposedArea) + ' nm²'], ['Piece edge', format('nm', 2)(result.edge)],
+      ['Area per volume after separation', scientific(result.ratio) + ' m⁻¹'], ['Gain after separation', divisions + '×'],
     ]}
-    headers={['Subdivisions', 'Pieces', 'Edge (nm)', 'Total area (nm²)', 'Total volume (nm³)', 'Area per volume (m⁻¹)']}
+    headers={['Subdivisions', 'Pieces', 'Edge (nm)', 'Separated area (nm²)', 'Total volume (nm³)', 'Area per volume (m⁻¹)']}
     rows={subdivisions.map(count => {
       const state = cubeScaling(edge, count);
       return [count, state.pieces, state.edge.toFixed(3), scientific(state.totalArea), scientific(state.volume), scientific(state.ratio)];
     })}
   >
     <DualStage>
-      <PlotStage formula="A_total = 6 L² × n" status={separated ? 'Cut faces exposed' : 'Pieces touching'}
+      <PlotStage formula="After separation: A = 6 L² × n" status={divisions === 1 ? 'Intact cube' : separated ? 'Cut faces exposed' : 'Pieces touching'}
         tone={separated ? 'success' : 'signal'} captionLeft="Isometric view, not to scale">
         <CubeCuts edge={edge} divisions={divisions} spread={clock.time} />
-        <div className="materials-stage-foot">
+        {divisions > 1 && <div className="materials-stage-foot">
           <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onReset={clock.reset}
             onStep={clock.step} stepLabel="Separate"
             readout={'Separation ' + Math.round(clock.time * 100) + '%'} />
-        </div>
+        </div>}
       </PlotStage>
-      <PlotStage formula="A/V = 6 / a" status={divisions + ' × the intact area'}>
+      <PlotStage formula="Separated area / intact area = n" status={divisions + ' × the intact area'}>
         <ModelPlot axes={axes} series={series} height={262}
           active={[{ label: 'Selected area gain ' + divisions + ' times', x: divisions, y: divisions, legend: 'Selected subdivision' }]}
           overlay={(x, y) => <>

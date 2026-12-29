@@ -17,14 +17,19 @@ const fields = {
   unusable: { id: 'C-04-X', voidCells: null, widthUm: null },
 };
 
-export function microstructure(field = 'A', sample = 'selected') {
+export function microstructure(field = 'A', sample = 'selected', rows = 10) {
   const active = Object.hasOwn(fields, field) ? fields[field] : fields.A;
   const companion = active === fields.B ? fields.A : fields.B;
   const parts = sample === 'both' ? [active, companion] : [active];
-  const usable = parts.filter(part => part.voidCells);
-  const counted = usable.length * 100;
-  const marked = usable.reduce((total, part) => total + part.voidCells.length, 0);
-  return { active, companion, parts, omitted: parts.length - usable.length, counted, marked,
+  const counts = parts.map(part => {
+    if (!part.voidCells) return { part, counted: 0, marked: null };
+    const counted = part === active ? Math.max(0, Math.min(10, Math.floor(rows))) * 10 : 100;
+    return { part, counted, marked: part.voidCells.filter(index => index < counted).length };
+  });
+  const counted = counts.reduce((sum, item) => sum + item.counted, 0);
+  const marked = counts.reduce((sum, item) => sum + (item.marked ?? 0), 0);
+  const omitted = counts.filter(item => item.marked == null).length;
+  return { active, companion, parts, counts, omitted, counted, marked,
     fraction: counted ? marked / counted : null };
 }
 
@@ -192,7 +197,6 @@ export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, l
     const [id, time, kind] = compositeRecords.map;
     records[1] = [id, time, kind, 'Record withheld. The map delay, coverage and baseline area are unavailable.', 'Unavailable'];
   }
-  const active = records.at(-1);
   const hasCompression = composite && count >= 3;
   const finalCompositeStage = composite && count === 4;
   const measured = hasCompression ? retention(loadKn, referenceLoadKn) : null;
@@ -206,7 +210,9 @@ export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, l
   const timing = !composite || count < 2 ? null : count === 2
     ? hasPreloadMap ? 'U1 records a response before loading.' : 'Awaiting the opposite-face inspection.'
     : hasPreloadMap ? 'U1 and O1 record responses before the 10:20 load.' : 'O1 still records a response before the 10:20 load.';
-  return { active, title: entry.title, alternatives: entry.alternatives, followup: entry.followup, records, retention: measured,
+  const active = records.at(-1);
+  const mapDepth = composite && count >= 2 && hasPreloadMap ? echoDepth(echoDelays.available).depth : null;
+  return { active, mapDepth, title: entry.title, alternatives: entry.alternatives, followup: entry.followup, records, retention: measured,
     areaChange: finalCompositeStage && hasPreloadMap ? postLoadAreaMm2 - baselineAreaMm2 : null,
     timing: finalCompositeStage ? timing + ' The later cut establishes local separation at 11:35. Its start time and cause remain open.' : timing,
     disposition: !finalCompositeStage || measured == null ? 'Release decision pending.'

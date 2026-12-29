@@ -24,7 +24,7 @@ function requirePositive(value, label) {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(label + ' must be finite and positive.');
 }
 
-export function cubeScaling(edgeNm, divisions) {
+export function cubeScaling(edgeNm, divisions, separated = true) {
   requirePositive(edgeNm, 'Cube edge');
   if (!Number.isSafeInteger(divisions) || divisions < 1) throw new RangeError('Use a positive integer subdivision count.');
   const edge = edgeNm / divisions;
@@ -32,9 +32,16 @@ export function cubeScaling(edgeNm, divisions) {
     edge,
     pieces: divisions ** 3,
     volume: edgeNm ** 3,
+    exposedArea: 6 * edgeNm ** 2 * (separated ? divisions : 1),
     totalArea: 6 * edgeNm ** 2 * divisions,
     ratio: 6e9 / edge,
   };
+}
+
+// Shapes relative to their peak values. Phase changes the real part only.
+export function wellProfile(n, positionFraction, phase) {
+  const shape = Math.sin(n * Math.PI * positionFraction);
+  return { real: shape * Math.cos(n * n * phase), density: shape ** 2 };
 }
 
 // CODATA 2022, plus exact SI definitions for h and the joule per eV.

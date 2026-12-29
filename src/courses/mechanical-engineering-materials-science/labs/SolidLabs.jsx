@@ -63,10 +63,10 @@ function TensileSpecimen({ material, strain, maximum, state, showUnload }) {
   const middle = (gaugeStart + gaugeEnd) / 2;
   const gap = fractured ? 7 : 0;
   const stressShare = clamp(state.stress / 900, 0, 1);
-  const arrowLength = fractured ? 0 : 14 + stressShare * 30;
+  const arrowLength = state.carriedStress === 0 ? 0 : 14 + stressShare * 30;
   const gaugeNow = gaugeMm * (1 + strain);
   const decimals = material.ductile ? 1 : 3;
-  const label = `Tensile specimen of ${material.name} held between a fixed grip and a moving crosshead. The 50 millimetre gauge length is now ${gaugeNow.toFixed(decimals)} millimetres at ${(strain * 100).toFixed(2)} percent strain, carrying ${significant(state.stress)} megapascals.${necking > 0 ? ' A neck has formed in the middle of the gauge.' : ''}${fractured ? ' The specimen has fractured.' : ''} Elongation is drawn ${Math.round(magnification)} times larger than scale.`;
+  const label = `Tensile specimen of ${material.name} held between a fixed grip and a moving crosshead. The 50 millimetre gauge length is now ${gaugeNow.toFixed(decimals)} millimetres at ${(strain * 100).toFixed(2)} percent strain, carrying ${significant(state.carriedStress)} megapascals.${necking > 0 ? ' A neck has formed in the middle of the gauge.' : ''}${fractured ? ' The specimen has fractured.' : ''} Elongation is drawn ${Math.round(magnification)} times larger than scale.`;
   return <Schematic width={400} height={226} label={label}>
     {fractured ? <>
       <polygon points={specimenOutline({ ...shape, left: 30, right: middle - gap, gaugeEnd })} fill={tone.cyan} fillOpacity="0.16" stroke={tone.ink} strokeWidth="1.8" strokeLinejoin="round" />
@@ -92,7 +92,7 @@ function TensileSpecimen({ material, strain, maximum, state, showUnload }) {
       <Arrow x1={gripLeft + 6} y1={cy + 58} x2={gripLeft + 6 - arrowLength * 0.5} y2={cy + 58} color={tone.amber} width={2.6} head={9} />
       <Arrow x1={gripRight + 52} y1={cy + 58} x2={Math.min(396, gripRight + 52 + arrowLength * 0.5)} y2={cy + 58} color={tone.amber} width={2.6} head={9} />
     </>}
-    <Text x={200} y={196} anchor="middle" mono>{`σ = F/A₀ = ${significant(state.stress)} MPa`}</Text>
+    <Text x={200} y={196} anchor="middle" mono>{`σ = F/A₀ = ${significant(state.carriedStress)} MPa`}</Text>
     <Text x={200} y={216} anchor="middle" size={13.5} weight={500} fill={tone.muted}>{`stretch drawn ×${Math.round(magnification)} · ε = ${(strain * 100).toFixed(material.ductile ? 1 : 3)}%`}</Text>
   </Schematic>;
 }
@@ -155,7 +155,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
     </>}
     metrics={[
       ['Young’s modulus E', `${material.modulus} GPa`],
-      ['Current stress σ', `${significant(state.stress)} MPa`],
+      ['Current stress σ', `${significant(state.carriedStress)} MPa`],
       ['0.2% proof point', proofStrain === null ? 'Brittle preset' : `${material.yield} MPa at ${(proofStrain * 100).toFixed(3)}% strain`],
       ['Permanent strain εp', fractured ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
       ['Strain energy density', `${significant(energy)} MJ/m³`],
@@ -178,9 +178,9 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
             stepLabel="Stretch" readout={`Run the test · ε ${(applied * 100).toFixed(material.ductile ? 1 : 3)}%`} />
         </div>
       </PlotStage>
-      <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${significant(state.stress)} MPa`} tone={statusTone}
+      <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
         captionLeft="Engineering stress against strain" captionRight={material.name}>
-        <LabPlot label={`Stress against strain for ${material.name}. Engineering stress is ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
+        <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
           xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
           series={series} points={[...keyPoints, { x: applied * 100, y: state.stress, tone: tone.amber, shape: 'diamond' }]} />
       </PlotStage>

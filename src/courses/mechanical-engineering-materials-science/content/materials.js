@@ -166,7 +166,7 @@ export const structureLessons = [
     ],
     examples: [{
       title: 'Same steel, three treatments',
-      text: String.raw`Take a 0.40 wt% C steel. Furnace cooling gives 49% ferrite and 51% coarse pearlite, soft and ductile. Air cooling gives a finer pearlite and a somewhat higher strength. If a thin coupon cools fast enough for this composition, mostly martensite can form, giving a hard, brittle response. Tempering the quenched part at a moderate temperature restores toughness at some cost in hardness. The chemical composition stayed the same each time.`,
+      text: String.raw`Take a 0.40 wt% C steel. Furnace cooling gives 49% proeutectoid ferrite and 51% coarse pearlite by mass, soft and ductile. Air cooling gives a finer pearlite and a somewhat higher strength. If a thin coupon cools fast enough for this composition, mostly martensite can form, giving a hard, brittle response. Tempering the quenched part at a moderate temperature restores toughness at some cost in hardness. The chemical composition stayed the same each time.`,
     }],
     questions: [
       {

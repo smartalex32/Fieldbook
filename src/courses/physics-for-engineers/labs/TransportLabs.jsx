@@ -326,7 +326,7 @@ export function HeatLab() {
       ['Thermal time constant', `${tauMinutes.toFixed(2)} min`],
       ['Share of steady rise reached', `${(100 * fraction).toFixed(1)}%`],
     ]}
-    takeaway="Resistance alone sets how hot the enclosure finally gets. Heat capacity only sets how long it takes: after one time constant the rise reaches 63% of the way, and after about five it is effectively there."
+    takeaway="Power times thermal resistance gives the final temperature rise. Resistance times heat capacity gives the time constant. After one time constant the rise reaches about 63% of its final value."
     notes="A single uniform node starts at ambient. Input power, ambient temperature and thermal resistance stay constant. The dashed comparison curve doubles the heat capacity at the same power and resistance.">
     <StagePair>
       <PlotStage formula="P = C dT/dt + ΔT / R" status={fraction > 0.99 ? 'AT STEADY STATE' : `${fixed(100 * fraction, 0)}% OF STEADY RISE`}

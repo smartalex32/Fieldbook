@@ -78,7 +78,7 @@ const takeaways = {
   weights: 'The combined centre of gravity is a mass-weighted average. A 600 kg package moves it only one-fifteenth as far as the package itself moves.',
   metacentre: 'Raising the package lifts G towards the fixed metacentre M. When G reaches M the hull has no initial stiffness, and above it the upright hull would lean over.',
   trim: 'The hull is twice as long as it is wide, so it resists pitch far more than roll. The same package shift gives a small trim but a larger list.',
-  ballast: 'Liquid that can slosh shifts towards the low side and acts like a raised weight. Splitting one tank into two halves cuts that loss of stiffness to a quarter.',
+  ballast: 'Liquid that can slosh shifts towards the low side and acts like a raised weight. Halving the tank width with a sealed divider cuts the sideways correction to a quarter. The fore-and-aft correction stays the same.',
 };
 const tiltDegrees = value => fixed(value, 2) + '°';
 const localEstimate = (value, format) => value === null ? 'Outside local estimate' : format(value);
@@ -125,7 +125,7 @@ function FloodingView() {
       ['Freeboard', floating ? metres(result.freeboard) : 'No below-deck balance'],
       ['Effective buoyant waterplane', fixed(result.effectiveArea, 3) + ' m²'],
     ]} />
-    <Takeaway>Flooding a compartment open to the sea removes its waterplane from the buoyant hull, so the rest of the hull must sink deeper to carry the same mass. When the required draft reaches the deck, this simple balance has no answer.</Takeaway>
+    <Takeaway>Only the fraction of the compartment that water can enter stops providing buoyancy. At zero permeability the draft stays the same. As more space floods, the hull sinks deeper. When the required draft reaches the deck, this simple balance has no answer.</Takeaway>
     <Limits>Solid line marks intact draft. On the chart the dash-dot line is the deck height. The dashed line follows the flooded balance or stops at the deck. The compartment is symmetric, so this example uses parallel sinkage with no heel or trim. A reach to the deck ends this below-deck model. Real ingress, closures and progressive flooding require vessel-specific analysis.</Limits>
     <ExactValues title="Inspect flooding and sinkage values" columns={['Quantity', 'Value']} rows={[
       ['Intact draft (m)', fixed(result.intactDraft, 4)],
@@ -171,7 +171,7 @@ function LoadChart({ mode, settings, result }) {
   if (mode === 'trim') {
     const sweep = runs(settings, 'longitudinal', range(-3, 3, 48)).filter(([, run]) => run.status === 'floating' && run.bowDraft !== null);
     const deck = Math.max(1.6, hullDepth);
-    return <PlotStage formula="trim = KG_long offset / GM_L" status={floating && result.trimAngle !== null ? 'TRIM ' + fixed(result.trimAngle, 2) + '°' : 'OUTSIDE ESTIMATE'}
+    return <PlotStage formula="tan(trim) ≈ y_G / GM_L" status={floating && result.trimAngle !== null ? 'TRIM ' + fixed(result.trimAngle, 2) + '°' : 'OUTSIDE ESTIMATE'}
       tone={floating && result.trimAngle !== null ? 'primary' : 'signal'}>
       <Plot label="Estimated bow and stern drafts versus package position along the hull" xLabel="Package towards bow (m)" yLabel="End draft (m)"
         xDomain={[-3, 3]} yDomain={[0, deck]} xTicks={[-3, -2, -1, 0, 1, 2, 3]} compactXTicks={[-3, 0, 3]} yTicks={[0, 0.4, 0.8, 1.2, 1.6]}>
@@ -282,7 +282,7 @@ function LoadView({ mode, initialBallast }) {
     ]} />
     <Takeaway>{takeaways[mode]}</Takeaway>
     <Limits>
-      {trim ? 'The solid line gives the upright draft. The dashed line shows the estimated end drafts when both ends cut the water between keel and deck. List and trim are independent estimates within 10° and require positive stiffness on their respective axes.' :
+      {trim ? 'The solid line gives the upright draft. The dashed line shows the estimated end drafts when both ends cut the water between keel and deck. For list, the water must also meet both sides between keel and deck. We check each tilt separately and stop at contact, above 10° or if stiffness is zero or negative.' :
         'K marks the keel, B the centre of buoyancy and G the centre of gravity. The diagram holds the hull upright.'}
       {showMetacentre && ' M marks the initial metacentre when it fits in the diagram.'}
       {weights && ' The 16.05 m maximum package height exaggerates the lever so the change in the combined height is easier to see.'}

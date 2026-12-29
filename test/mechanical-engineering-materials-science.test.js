@@ -60,7 +60,12 @@ test('tensile presets meet offset, true conversion, unloading and brittle endpoi
     const material = { modulus, yield: yieldStress, uniformStrain, tensile, ...rest };
     assert.equal(tensileState(material, 0).stress, 0);
     assert.equal(strainEnergyDensity(material, 0), 0);
-    assert.equal(tensileState(material, material.fractureStrain).regime, 'Fractured');
+    const intact = tensileState(material, material.fractureStrain / 2);
+    near(intact.carriedStress, intact.stress);
+    const broken = tensileState(material, material.fractureStrain);
+    assert.equal(broken.regime, 'Fractured');
+    near(broken.stress, material.ductile ? 0.85 * tensile : tensile);
+    assert.equal(broken.carriedStress, 0);
     if (material.ductile) {
       const proof = tensileState(material, yieldStress / (modulus * 1000) + 0.002);
       near(proof.stress, yieldStress);

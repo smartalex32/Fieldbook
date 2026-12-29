@@ -22,6 +22,12 @@ function strainAtStress(material, stress, exponent) {
 
 // Engineering stress (MPa) at engineering strain, with permanent set after elastic unloading.
 export function tensileState(material, strain) {
+  const point = tensileCurvePoint(material, strain);
+  return { ...point, carriedStress: point.regime === 'Fractured' ? 0 : point.stress };
+}
+
+// The curve stops at the last intact reading, including when integrating its area.
+function tensileCurvePoint(material, strain) {
   const modulusMPa = material.modulus * 1000;
   if (strain <= 0) return { stress: 0, plasticStrain: 0, regime: 'Elastic' };
   if (!material.ductile) {

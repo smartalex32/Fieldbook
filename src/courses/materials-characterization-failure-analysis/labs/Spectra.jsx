@@ -57,7 +57,7 @@ export default function Spectra({ mode = 'raman' }) {
     ['Supported film minus matched blank', number(selected.difference) + ' ' + unit],
   ]} headers={['Coordinate (cm⁻¹)', 'Supported film', 'Bare support', 'Difference']}
     rows={rows.map(item => [item.x, item.specimen, item.blank, item.difference])}
-    interpretation="Filled points are synthetic readings. The blank is the bare support measured by the same method, so subtracting it removes the support’s own signal at each coordinate. Subtract only within the same method and scale. The difference neither identifies a compound nor estimates a mass fraction.">
+    interpretation="Filled points are synthetic readings. The blank is the bare support. Subtracting it estimates the film contribution if the support signal stays the same under the film and the signals add. Subtract only within the same method and scale. The difference neither identifies a compound nor estimates a mass fraction.">
     <DualStage>
       <PlotStage formula="film − blank, same method" status={'At ' + selected.x + ' cm⁻¹'} captionLeft="Specimens and readings, schematic">
         <MatchedBlank raman={isRaman} selected={selected} unit={unit} />

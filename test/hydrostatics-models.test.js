@@ -42,6 +42,19 @@ test('upright pontoon matches all preflight witnesses and separates shifts from 
   close(added.gravityPoint.z, 7785 / 9900);
 });
 
+test('list stops at either deck edge even below 10 degrees, independently of trim', () => {
+  for (const transverse of [-1.5, 1.5]) {
+    const load = { ...loadingDefaults, hullDepth: 0.75, transverse };
+    const before = pontoonLoading({ ...load, payloadHeight: 6 });
+    assert.ok(Math.abs(before.list) > 9 && Math.abs(before.list) < 10);
+    for (const payloadHeight of [6.05, 6.35]) {
+      const result = pontoonLoading({ ...load, payloadHeight });
+      assert.equal(result.list, null);
+      close(result.trimAngle, 0);
+    }
+  }
+});
+
 test('local trim stops when an end reaches the deck or emerges', () => {
   for (const longitudinal of [-3, 3]) {
     const tooDeep = pontoonLoading({ ...loadingDefaults, hullDepth: 0.75, ballastMass: 4000, longitudinal });
