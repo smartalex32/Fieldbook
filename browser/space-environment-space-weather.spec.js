@@ -6,7 +6,7 @@ import { labelProblems } from './fixtures/label-problems.js';
 const course = catalog.coursesById.get('space-environment-space-weather');
 const cases = {
   'particle-exposure': ['9,000 per cm²', 12, '12,000 per cm²', '6,000 per cm²', '15,000 per cm²'],
-  'solar-irradiance': ['1,361 W/m²', 10, '604.89 W/m²', '5,444 W/m²', '340.25 W/m²'],
+  'solar-irradiance': ['1,361 W/m²', 10, '605 W/m²', '5,444 W/m²', '340 W/m²'],
 };
 
 async function checkLab(lab, id, activate) {

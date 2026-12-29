@@ -28,7 +28,7 @@ function Beam({ width, distanceAu, areaRatio }) {
 export default function IrradianceLab() {
   const [distance, setDistance] = useState(1);
   const result = sunlight(distance);
-  const power = show(result.irradiance);
+  const power = show(result.irradiance, 0);
   const area = show(result.areaRatio, 4);
   const place = distance === 1 ? '1 astronomical unit' : distance + ' astronomical units';
   const spread = distance === 1 ? 'the reference area' : area + ' times the reference area';

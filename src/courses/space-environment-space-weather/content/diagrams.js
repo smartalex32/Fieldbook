@@ -5,11 +5,11 @@ export const diagrams = {
   ],
   'kite-path': [
     'The air expands into the satellite’s path',
-    'The curves follow gas of the same density before and after heating. Drag acts against motion through the gas. At moderate activity the model gives 1.77 trillionths of a kilogram per cubic metre at A and 0.051 at B. The ratio of these global averages is about 35.',
+    'Heating spreads the same gas higher. More particles now hit the satellite at the dashed height, so drag grows. Dots show the change schematically.',
   ],
   'solar-paths': [
-    'One eruption can send several signals',
-    'Light takes about 149.6 million km ÷ 300,000 km/s ≈ 499 seconds. Fast particles can follow curved magnetic field lines. The slower wind carries the dashed field with it. The paths are offset for clarity.',
+    'Different journeys from the Sun',
+    'Light takes about 149.6 million km ÷ 300,000 km/s ≈ 499 seconds. Fast particles can arrive in tens of minutes to a few hours. The wind carries the dashed magnetic field. At 400–800 km/s the wind takes about 2.2–4.3 days.',
   ],
   'flux-stairs': [
     'The shorter spell contributes more',

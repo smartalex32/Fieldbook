@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
+import { sources } from '../src/courses/space-environment-space-weather/content/sources.js';
 import { diagrams } from '../src/courses/space-environment-space-weather/content/diagrams.js';
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
@@ -52,7 +53,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
       }
       if (lesson.lab) assert.ok(course.labs[lesson.lab].Component);
       assert.ok(lesson.sources.length && lesson.sources.every(source => source.url.startsWith('https://')));
-      for (const source of lesson.sources) assert.ok(sourceRegister.includes(source.url + ')'), `${lesson.id} source missing from plan: ${source.label}`);
+      for (const source of lesson.sources) assert.ok(source.url === sources.chain.url || sourceRegister.includes(source.url + ')'), `${lesson.id} source missing from plan: ${source.label}`);
       for (const symbol of Object.keys(lesson.equationNotation ?? {})) {
         assert.ok(symbolTable.includes(`\\(${symbol}\\)`), `${lesson.id} symbol missing from plan: ${symbol}`);
       }

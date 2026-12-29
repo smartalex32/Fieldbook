@@ -1,5 +1,5 @@
 import React from 'react';
-import { CONSTANTS, thermosphereDensity } from '../labs/models.js';
+import { CONSTANTS } from '../labs/models.js';
 import { particleExposure } from '../labs/solar.js';
 import { Arrow, c, EarthGlyph, Kittiwake, Line, Mark, Reading, Sun } from './parts.jsx';
 import { FluxPlot } from './exposure.jsx';
@@ -37,23 +37,26 @@ function Orbits() {
 }
 
 function DragPath() {
-  const density = altitudeKm => thermosphereDensity({ altitudeKm }).value;
-  const ratio = density(450) / density(700);
   return <>
-    <path d={layer(110) + 'V260H0Z'} fill={c.primary} fillOpacity=".09" />
-    <Line d={layer(110)} color={c.primary} width={2.2} />
-    <Line d={layer(40)} color={c.muted} dash="6 5" />
-    <Ground />
-    <Mark x={56} y={22} fill={c.accent}>Sunlight</Mark>
-    {[12, 35, 58].map(x => <Arrow key={x} x1={x} y1={34} x2={x + 54} y2={133} color={c.accent} width={2.2} head={10} />)}
-    <Kittiwake x={219} y={116} />
-    <Arrow x1={174} y1={116} x2={117} y2={116} color={c.danger} width={3} head={11} />
-    <Mark x={146} y={143} fill={c.danger}>Drag</Mark>
-    <Arrow x1={264} y1={116} x2={356} y2={116} width={3} head={11} />
-    <Mark x={311} y={143} fill={c.primary}>Motion</Mark>
-    <Mark x={240} y={29}>Density at A ≈ {Math.round(ratio)} × that at B</Mark>
-    <Mark x={235} y={64} fill={c.primary}>After heating</Mark>
-    <Mark x={252} y={179} fill={c.muted}>Before heating</Mark>
+    {[false, true].map(hot => <g key={String(hot)} transform={`translate(${hot ? 200 : 0} 0)`}>
+      <Mark x={100} y={22}>{hot ? 'After heating' : 'Before heating'}</Mark>
+      {hot && [18, 39, 60].map(x => <Arrow key={x} x1={x} y1={36} x2={x + 19} y2={77} color={c.accent} />)}
+      {hot && <Mark x={91} y={51} anchor="start" fill={c.accent}>Sunlight</Mark>}
+      {Array.from({ length: 132 }, (_, i) => {
+        const x = 10 + (i * 107 % 181);
+        const y = 201 - Math.pow((i * 31 % 133) / 132, 2.6) * (hot ? 124 : 95);
+        return <circle key={i} cx={x} cy={y} r="2" fill={c.secondary} />;
+      })}
+      <Line d="M9 110H191" dash="4 5" />
+      <Kittiwake x={103} y={110} scale={.65} />
+      <Arrow x1={133} y1={110} x2={183} y2={110} head={10} width={2.5} />
+      <Arrow x1={73} y1={110} x2={hot ? 14 : 51} y2={110} head={10} color={c.danger} width={3} />
+      <Mark x={41} y={96} fill={c.danger}>Drag</Mark>
+      <Mark x={158} y={96} fill={c.primary}>Motion</Mark>
+      <Line d="M7 207H193" color={c.secondary} width={3} />
+      <Mark x={100} y={228}>Earth</Mark>
+    </g>)}
+    <Line d="M200 10V230" color={c.grid} />
   </>;
 }
 
@@ -72,14 +75,14 @@ function Paths() {
     </g>)}
     <Arrow x1={85} y1={116} x2={326} y2={116} color={c.secondary} width={2.6} head={10} />
     <Line d="M73 122Q212 122 332 131" color={c.violet} dash="8 4" width={3} />
-    <Mark x={125} y={163} fill={c.secondary}>Solar wind</Mark>
-    <Mark x={264} y={163} fill={c.violet}>Field in wind</Mark>
+    <Mark x={118} y={181} fill={c.secondary}>Solar wind · 2.2–4.3 days</Mark>
+    <Mark x={255} y={159} fill={c.violet}>Field in wind</Mark>
     <Line d="M49 82C109 3 281 4 350 86" color={c.primary} width={2.3} />
     <Arrow x1={335} y1={71} x2={350} y2={86} head={12} width={2.4} />
     {[[100, 43], [150, 28], [250, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.5" fill={c.primary} />)}
-    <Mark x={199} y={52} fill={c.primary}>Fast particles</Mark>
-    <Arrow x1={40} y1={185} x2={361} y2={185} doubleEnded color={c.muted} />
-    <Mark x={200} y={208}>149.6 million km</Mark>
+    <Mark x={199} y={53} size={14} fill={c.primary}>Fast particles · minutes to hours</Mark>
+    <Arrow x1={40} y1={199} x2={361} y2={199} doubleEnded color={c.muted} />
+    <Mark x={200} y={221}>149.6 million km</Mark>
   </>;
 }
 
@@ -103,7 +106,7 @@ function Ratio() {
 export default {
   'kite-orbits': [240, Orbits],
   'kite-path': [240, DragPath],
-  'solar-paths': [224, Paths],
+  'solar-paths': [236, Paths],
   'flux-stairs': [228, () => <FluxPlot exposure={particleExposure()} fixed />],
   'density-point': [192, () => <Reading units="12:00 · 450 km · Density (10⁻¹² kg/m³)" name="Model" reading={4} reference={3} maximum={5} />],
   'ratio-check': [148, Ratio],
