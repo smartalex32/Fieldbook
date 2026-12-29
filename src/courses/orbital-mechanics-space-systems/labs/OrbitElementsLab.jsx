@@ -69,7 +69,7 @@ function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
           <Arrow x1={point[0]} y1={point[1]} x2={tip[0]} y2={tip[1]} width={3.3} head={10} color={c.accent} />}
         <Dot at={point} surface={lab} r={6.5} />
       </g>
-      {spatial && <Triad x={47} y={47} {...camera} surface={lab} />}
+      {spatial && <Triad x={50} y={53} {...camera} surface={lab} />}
       <path d="M14 334v10m0-5h67m0-5v10" stroke={c.ink} strokeWidth="1.7" fill="none" />
       <Label x={88} y={344} anchor="start" halo={lab} size={15}>{km(extent / 2)}</Label>
     </svg>

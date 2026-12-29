@@ -63,11 +63,15 @@ export const observingEarth = {
   title: 'An orbit above a turning Earth',
   summary: 'Distinguish the path through space, its trace on Earth and the view from a station.',
   outcome: 'Explain why another circuit of an orbit can pass over different ground.',
-  minutes: 3, intro: true, prerequisites: ['orbital-time-of-flight'], questions: [], illustration: false,
+  minutes: 3, intro: true, prerequisites: ['orbital-time-of-flight'], questions: [], illustration: true,
+  intuition: 'Spin a globe under a fixed hoop. When a bead on the hoop comes round again, will it pass above the same town?',
+  figureAfter: 'Two views of one motion',
+  mainFigure: 'spin-shift',
+  conceptFigures: { 'A station has a local sky': 'sky-line' },
   concepts: [
-    { title: 'Two views of one motion', text: 'Imagine a transparent globe turning inside a fixed hoop that represents a circular orbit. A bead travels around the hoop. Mark the globe directly below the bead at successive instants. This trail on the surface is the ground track. By the time the bead completes a lap, the globe has turned under it.' },
+    { title: 'Two views of one motion', text: 'A ground track joins the places directly below the craft. Picture marking each of those places on a turning globe.\n\nOn a circular path 7000 km from Earth’s centre, one circuit takes about 5828.5 seconds. The globe turns 24.35° east during that time. Look down at the next northward crossing of the equator. A different place has come into view.' },
     { title: 'Coordinates depend on what stays still', text: 'An Earth-fixed frame uses axes that turn with the globe. The coordinates of a stationary ground antenna stay nearly constant in it. An inertial frame keeps its axes aligned with distant directions to a useful approximation. Comparing positions between the two frames requires the angle through which Earth has turned at the observation time.' },
-    { title: 'A station has a local sky', text: 'At the station, up points away from the surface and the horizon divides the local sky from the ground. A pass is the interval during which the satellite is visible above a chosen elevation angle. The ground track and the view from the antenna describe different aspects of the same orbit.' },
+    { title: 'A station has a local sky', text: 'Stand at the antenna and look along a level line. This is the local horizon. The angle up from it is called elevation. A nearby roof may block the lowest 10° of the sky. The interval when the satellite rises above this limit and stays in view is a pass. The antenna needs that local view as well as a map of the track.' },
   ],
   sources: [sources.esa, sources.iers],
 };

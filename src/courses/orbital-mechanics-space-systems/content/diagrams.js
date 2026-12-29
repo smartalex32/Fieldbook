@@ -23,4 +23,13 @@ export const diagrams = {
   'open-clock': ['Which flight comes back?', 'Only the ellipse crosses the marked starting point again. On each open path the craft arrives along the lower arm and departs along the upper arm.'],
   'sweep-clock': ['Same time, different turns', 'The line from Earth turns through about 75° near Earth but only 28° at the far end. The two shaded patches have the same area.'],
   'auxiliary-circle': ['Two points on one vertical line', 'The helper circle has a radius of 10,000 km. Earth is 2500 km to the right of its centre. A quarter turn about the centre puts the circle point directly above the craft. From Earth the craft is already past a quarter turn.'],
+  'spin-shift': ['The first site moves east', 'Looking down from the north pole, Earth turns anticlockwise. After one circuit the craft crosses the equator at the same place in space. On the globe this is 24.35° west of the first site.'],
+  'sky-line': ['A roof hides the horizon', 'At 0° the view ends at the wall. A ray at 10° just clears the roof. Straight up is 90°.'],
+  'reference-frames': ['The same mark after a quarter turn', 'Look down on the equator from the north. R is Earth’s radius. The blue axis turns with the mark while the dashed axes stay fixed in space.'],
+  'moving-axes': ['Why the station reads zero', 'At the equator the station moves east at 465.1 m/s in space. Subtract the motion of the ground axes and the two arrows cancel.'],
+  'clock-rulers': ['One event has two labels', 'Use the same clock origin for the two scales. When the atomic clock reads zero seconds the terrestrial clock reads 32.184 seconds. The tick spacing is identical.'],
+  'meridian-error': ['How far does a meridian turn in a second?', 'The angle is greatly enlarged. A meridian is a line of constant longitude. At the equator its intersection moves about 465.1 m east in one second.'],
+  'wrap-track': ['The map edge splits a short trip', 'From +179° to −179° the spacecraft goes just 2° east across the seam. Drawing straight across the middle would show a false journey of 358°.'],
+  'local-sky': ['Start at the antenna', 'With a craft 600 km directly above the antenna the horizontal distance is zero. The sight line makes a right angle with the horizon.'],
+  'mask-window': ['A higher cut ends the pass sooner', 'The recording starts with the craft overhead. The falling curve meets 30° after 128.3 s and 10° after 264.8 s. The rise happened before the recording began.'],
 };

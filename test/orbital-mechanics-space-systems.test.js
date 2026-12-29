@@ -342,3 +342,13 @@ test('clock keeps a full revolution and projects the helper circle to the actual
   const { x, y } = ellipseReading(0.25, 0.25);
   assert.deepEqual([Math.round(x), Math.round(y)], [-4903, 9399]);
 });
+
+test('the equatorial pass starts in view and ends sooner as the mask rises', () => {
+  const orbit = orbitElements(EARTH_RADIUS / 1000 + 600, 0, 55);
+  const sample = t => trackSample(orbit, { latitude: 0, longitude: 0 }, t);
+  for (const [mask, expected] of [[10, 264.83], [30, 128.32]]) {
+    const [[start, end]] = visibilityWindows([sample(0), sample(300)], t => sample(t).elevation, mask * RAD);
+    assert.equal(start, 0);
+    assert.equal(Number(end.toFixed(2)), expected);
+  }
+});

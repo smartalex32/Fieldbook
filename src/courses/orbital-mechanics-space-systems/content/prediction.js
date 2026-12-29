@@ -10,15 +10,28 @@ export const frames = {
   minutes: 14,
   markdown: true,
   prerequisites: ['orbit-above-a-turning-earth', 'state-conversions'],
+  intuition: 'Watch a tree from a moving train. The tree stays beside the track but moves past your window. What counts as still depends on the observer.',
   figureAfter: 'Two sets of axes, one spacecraft',
+  conceptFigures: { 'Include the change in the axes when converting velocity': 'moving-axes' },
   concepts: [
-    { title: 'Two sets of axes, one spacecraft', text: math`An Earth-centred inertial frame is suitable for the central-force equations. An Earth-fixed frame turns with Earth, making surface stations approximately stationary over an orbit. Earth-centred inertial (ECI) and Earth-centred Earth-fixed (ECEF) describe families of frames. For an exchange, identify the actual frames, such as GCRF (geocentric celestial reference frame) and a named ITRF (International Terrestrial Reference Frame) realisation. For the lab let $C_{F\leftarrow I}=R_z(-\theta)$ map inertial to fixed components, with $\theta$ the positive rotation angle of the fixed axes relative to inertial axes.` },
-    { title: 'Include the change in the axes when converting velocity', text: math`With a shared origin, $\mathbf r_F=C\mathbf r_I$ and $\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I$. Under constant spin about the shared pole, the second term is $-\boldsymbol\omega_F\times\mathbf r_F$. A position-only rotation applied to velocity drops the motion of the axes. The full transform also matters for range rate and velocity relative to a co-rotating atmosphere.` },
-    { title: 'Place an observer on Earth', text: 'Geocentric latitude is the angle of the radius above the equator. Geodetic latitude is the angle of the chosen reference ellipsoid’s normal above the equator. They coincide on a sphere. The local east, north and up frame uses that normal for up. To use a measured station, document latitude, longitude, ellipsoidal height, datum and station epoch. In particular, a height referenced to mean sea level needs a datum conversion before use as ellipsoidal height.' },
+    { title: 'Two sets of axes, one spacecraft', text: math`Inertial axes here point towards distant stars. Earth-fixed axes turn with the ground. A mark on the equator stays at (R, 0) in ground coordinates, where R is Earth’s radius. After a quarter turn it moves from (R, 0) to (0, R) in the axes fixed in space.
+
+For a positive Earth turn $\theta$, rotate the spacecraft’s components back by that angle. The matrix $C_{F\leftarrow I}=R_z(-\theta)$ turns about the north axis from inertial components (I) to fixed components (F).
+
+Earth-centred inertial (ECI) and Earth-centred Earth-fixed (ECEF) each describe a family of frames. When sharing data, name the actual frames. Examples include the Geocentric Celestial Reference Frame (GCRF) and a specific version of the International Terrestrial Reference Frame (ITRF).` },
+    { title: 'Include the change in the axes when converting velocity', text: math`Try a ground mark that moves east at 465.1 m/s in space. The ground axes carry it east at exactly that speed. Subtract 465.1 m/s and the mark is stationary in the ground frame.
+
+For a spacecraft, first rotate the velocity into the new axes, then subtract the velocity the spinning frame would give a point there. This correction matters for the rate of change of range and for speed relative to moving air.`,
+      derivation: math`Let $C$ rotate components from inertial to fixed axes at the same instant. For position $\mathbf r$ and velocity $\mathbf v$, subscripts F and I identify the axes. With a shared origin the position is $\mathbf r_F=C\mathbf r_I$. Differentiating the product gives
+
+$$\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I.$$
+
+Here $\dot C$ is the change in the matrix per second. For spin about the shared pole with angular velocity $\boldsymbol\omega_F$, the correction is $-\boldsymbol\omega_F\times\mathbf r_F$.` },
+    { title: 'Place an observer on Earth', text: math`Geocentric latitude measures the angle of the radius above the equator. Geodetic latitude uses the line perpendicular to the surface of a chosen model of Earth, a slightly flattened sphere called an ellipsoid. That line defines local up. East and north lie in the local horizon. On a sphere the two latitudes agree.\n\nRecord the station latitude, longitude, date and height above the ellipsoid. Name the datum, the reference used to define the coordinates. A height above mean sea level needs conversion first.` },
   ],
-  examples: [{ title: 'A point carried along by Earth', text: math`At the equator and $r=6378.137$ km, the speed due to rotation is $\omega r\approx465.10$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.10,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
+  examples: [{ title: 'A point carried along by Earth', text: math`At the equator with spin rate $\omega$ and radius $r=6378.137$ km, the speed due to rotation is $\omega r\approx465.1$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.1,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
   questions: [{ prompt: 'At a spin angle of 90°, where does an inertial position on +x appear in fixed components?', answer: 'Along −y in fixed coordinates. The axes have turned +90°, so use the −90° component rotation.' }],
-  takeaways: 'Frame transforms for states carry rotation rates. State the transform direction and date.',
+  takeaways: 'Give the direction and date of a frame change. Include the motion of the axes when converting velocity.',
   sources: [sources.iers, sources.esa, sources.frames],
 };
 
@@ -30,12 +43,20 @@ export const time = {
   minutes: 14,
   markdown: true,
   prerequisites: ['reference-frames'],
+  intuition: 'Two clocks show the same digits. Did they label the same instant? Before you compare their readings, check how each clock counts time.',
+  figureAfter: 'A timestamp has a scale',
+  mainFigure: 'clock-rulers',
+  conceptFigures: { 'Account for each motion of Earth’s axes': 'meridian-error' },
   concepts: [
-    { title: 'A timestamp has a scale', text: 'Coordinated Universal Time (UTC) labels civil timestamps and includes leap seconds. International Atomic Time (TAI) is a continuous atomic time scale. TT (Terrestrial Time) runs at the same rate as TAI with a fixed offset TT = TAI + 32.184 s. Universal Time 1 (UT1) follows Earth’s measured rotation, and published UT1−UTC connects it to UTC. Use a time library and leap-second history to turn UTC inputs into elapsed SI seconds. A count of civil dates alone does not give the duration across a leap second.' },
-    { title: 'Account for each motion of Earth’s axes', text: math`The International Earth Rotation and Reference Systems Service (IERS) convention maps terrestrial to celestial components with $C_{C\leftarrow T}=Q R W$. The rightmost polar-motion factor $W$ acts first, $R$ accounts for Earth rotation using UT1, and $Q$ accounts for celestial-pole motion (precession, nutation and corrections). Use the transpose for the reverse rotation at the same epoch. Earth orientation parameters (EOP) include polar motion, UT1−UTC and celestial-pole offsets. Record series, coverage, interpolation and predicted versus final values.` },
+    { title: 'A timestamp has a scale', text: math`A time scale tells us how to count and label seconds. International Atomic Time (TAI) counts continuously. Terrestrial Time (TT) keeps the same rate. Add 32.184 seconds to the TAI reading to get the TT reading for the same event.\n\nCoordinated Universal Time (UTC) labels civil dates and can include an extra leap second. Convert UTC labels to elapsed seconds with a time library and the leap-second history before calculating motion. Universal Time 1 (UT1) follows Earth’s turn. Published values of UT1 minus UTC connect the two.` },
+    { title: 'Account for each motion of Earth’s axes', text: math`A one-second error in Earth’s turn shifts the map by about 465.1 m at the equator. For precise work we also need to know how the pole moves.
+
+The International Earth Rotation and Reference Systems Service (IERS) gives a rotation $C_{C\leftarrow T}=Q R W$ from terrestrial to celestial coordinates. Read from the right. $W$ allows for the pole moving relative to the ground. $R$ turns Earth using UT1. $Q$ places the pole in space, including a slow change called precession, smaller oscillations called nutation and measured corrections. Transpose the matrix for the reverse rotation at the same instant.
+
+Earth orientation parameters (EOP) give polar motion, UT1 minus UTC and pole offsets. Record the dates covered, how you estimate values between entries and which entries are predictions.` },
     { title: 'Separate ideal geometry from dated operations', text: 'A constant spin and arbitrary zero at elapsed time zero are sufficient to demonstrate daily rotation. A station prediction at a UTC label requires a defined orientation at that date. Check EOP coverage before converting a trajectory and compare velocity as well as position after a transform. Propagation, frame conversion, and station elevation should all use the same instant.' },
   ],
-  examples: [{ title: 'A one-second spin mismatch', text: math`At the equator, a 1 s UT1 error at unchanged inertial state moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcsec), about 465 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
+  examples: [{ title: 'A one-second spin mismatch', text: math`Hold the spacecraft fixed in space. At Earth’s spin rate $\omega_E$, a UT1 error of $\Delta t=1$ s moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcsec), about 465.1 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
   questions: [{ prompt: 'A 2016-12-31 UTC timestamp goes from 23:59:59 to 2017-01-01 00:00:00 across an inserted leap second. What elapsed time should a dynamics model receive?', answer: '2 s. The civil label 23:59:60 came in between. Convert both endpoints with a leap-aware time scale.' }],
   takeaways: 'Use UT1 for Earth rotation and a continuous elapsed duration for integration. Record the data used to link them.',
   sources: [sources.iers, sources.parameters, sources.frames],
@@ -49,15 +70,33 @@ export const visibility = {
   minutes: 14,
   markdown: true,
   prerequisites: ['orbital-time-of-flight', 'time-and-earth-orientation'],
+  intuition: 'The satellite is above the horizon but behind a hill. When can the dish see it?',
+  figureAfter: 'Project a propagated position',
+  mainFigure: 'wrap-track',
+  conceptFigures: { 'Subtract the station before measuring elevation': 'local-sky', 'Find when a pass begins and ends': 'mask-window' },
   concepts: [
-    { title: 'Project a propagated position', text: math`The **ground track** connects the sub-satellite points at successive epochs. On a sphere after inertial-to-fixed rotation, $\lambda=\operatorname{atan2}(y_F,x_F)$ and $\phi=\operatorname{atan2}(z_F,\sqrt{x_F^2+y_F^2})$. Use an ellipsoid-normal projection for geodetic coordinates. Break the drawn track at the longitude seam to avoid a spurious line across the map. A near-polar track reaches high latitudes, while an equatorial track stays at the equator.` },
-    { title: 'Subtract the station before measuring elevation', text: math`At a common epoch in the fixed frame, the line of sight is $\boldsymbol\rho=\mathbf r_F-\mathbf s_F$, where $\mathbf s_F$ is station position. Resolve it into local east, north and up components. Elevation is $\operatorname{atan2}(\rho_U,\sqrt{\rho_E^2+\rho_N^2})$. Geometric access satisfies $\mathrm{el}\ge\mathrm{el}_{\min}$. This mask can approximate local horizon constraints. A communications pass also needs antenna pointing, an adequate link, station availability and observation constraints.` },
-    { title: 'Find when a pass begins and ends', text: 'A rising threshold crossing starts a geometric window and the falling crossing ends it. Sample the elevation-minus-mask function, then bracket sign changes and solve between samples. A very short pass or grazing contact may evade the samples. Use finer spacing and a maximum-elevation check where missing short passes matters.' },
+    { title: 'Project a propagated position', text: math`The point directly underneath is the **sub-satellite point**. Join these points to draw the ground track. Split the line at the map edge. Going east from +179° to −179° crosses only 2° of longitude.
+
+On a sphere, first rotate the position into the Earth-fixed components $x_F,y_F,z_F$. Measure east longitude $\lambda$ around the equator and geocentric latitude $\phi$ up from it.
+
+$$\lambda=\operatorname{atan2}(y_F,x_F)$$
+
+$$\phi=\operatorname{atan2}(z_F,\sqrt{x_F^2+y_F^2})$$
+
+Longitude is undefined at a pole. For geodetic coordinates project along the normal to the chosen ellipsoid.` },
+    { title: 'Subtract the station before measuring elevation', text: math`For a craft 600 km directly overhead, the angle above the horizon is $\operatorname{atan2}(600,0)=90^\circ$. The **mask** is the lowest elevation the station can use.
+
+At the same instant, subtract the station position $\mathbf s_F$ from the spacecraft position $\mathbf r_F$. The result $\boldsymbol\rho=\mathbf r_F-\mathbf s_F$ points along the sight line. Resolve it into local east, north and up distances $\rho_E,\rho_N,\rho_U$. Compare elevation $\mathrm{el}$ with the mask $\mathrm{el}_{\min}$.
+
+$$\mathrm{el}=\operatorname{atan2}(\rho_U,\sqrt{\rho_E^2+\rho_N^2})$$
+
+When $\mathrm{el}\ge\mathrm{el}_{\min}$ the geometry allows contact. The dish must also be available, pointed correctly and able to receive a usable signal.` },
+    { title: 'Find when a pass begins and ends', text: math`Take a circular orbit 600 km above Earth tilted at 55°. Start overhead at an equatorial station. With a 10° mask we have 264.83 seconds left. A 30° mask leaves only 128.32 seconds.\n\nTo find either boundary, subtract the mask from each elevation. Look for a change of sign and narrow the interval around it. Rising through zero starts access and falling through zero ends it. A brief pass can fall between samples. Use a finer spacing and check for peaks if short passes matter.` },
   ],
   examples: [{ title: 'An equatorial circuit misses its old longitude', text: math`For a circular orbit of radius 7000 km, $T\approx5828.5$ s. After one orbit the inertial position returns while Earth turns about $24.35^\circ$ east. The sub-satellite longitude at that point is about $24.35^\circ$ farther west, modulo the longitude wrap.` }],
   lab: 'ground-track',
-  labPrompt: 'Start at the equatorial station with a 10° mask. Raise the mask to 30° and compare the first access window. Then change station latitude and check whether the pass remains.',
-  labModelNote: 'The station sits on a spherical, uniformly rotating Earth with the prime meridian aligned to inertial +x at time zero. The chart covers two periods. Access uses 480 intervals and refines bracketed crossings; short unbracketed passes may be missed.',
+  labPrompt: 'Raise the mask from 10° to 30°. How much of the first window remains? Move the station north and watch the elevation curve.',
+  labModelNote: 'The lab follows two circular orbits over a uniformly spinning sphere. At the start, zero longitude lines up with the inertial x axis. It checks 480 intervals and refines crossings. A short pass between samples can be missed.',
   questions: [{ prompt: 'At one instant the local range vector in east, north and up is (300, 400, 200) km. Is elevation above a 25° mask?', answer: 'Horizontal range is 500 km and elevation is atan2(200, 500) = 21.8°. This instant is below the mask.' }],
   takeaways: 'Inertial repetition, ground-track repetition and a usable station pass are separate tests.',
   sources: [sources.esa, sources.iers],

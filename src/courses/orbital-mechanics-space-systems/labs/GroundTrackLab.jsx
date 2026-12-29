@@ -161,7 +161,7 @@ export default function GroundTrackLab() {
     <LabInstrument>
       <div className="lab-dual-stage">
         <PlotStage
-          formula="λ(t) = λ₀ − ω⊕·t"
+          formula="Earth-fixed ground track"
           status={mapBadgeText}
           tone={aboveMask ? 'success' : 'signal'}
           captionLeft={`2 orbits · ${fixed(endMinutes, 1)} min · footprint r ≈ ${footprint.radiusKm.toLocaleString('en-GB')} km`}
@@ -338,7 +338,7 @@ export default function GroundTrackLab() {
         </PlotStage>
 
         <PlotStage
-          formula="el = atan2(ρᵤ, √(ρₑ² + ρₙ²))"
+          formula="Elevation above the horizon"
           status={`${windows.length} ${windows.length === 1 ? 'PASS' : 'PASSES'} IN 2 ORBITS`}
           tone={windows.length > 0 ? 'success' : 'signal'}
           captionLeft={`Elevation mask ${mask}° · geometric line-of-sight`}
@@ -432,6 +432,21 @@ export default function GroundTrackLab() {
         </PlotStage>
       </div>
 
+      <div className="lab-controls">
+        <ControlGroup title="Ground station">
+          <Slider name="Elevation mask" value={mask} min={0} max={60} format={degrees} onChange={setMask} />
+          <p className="lab-caption" role="status">{first ? 'First window from ' + first[0].toFixed(2) + ' to ' + first[1].toFixed(2) + ' s.' : 'No pass detected in two orbits.'}</p>
+          <Slider name="Station latitude" value={latitude} min={-85} max={85} format={degrees} onChange={setLatitude} />
+          <Slider name="Station longitude" value={longitude} min={-180} max={180} format={degrees} onChange={setLongitude} />
+        </ControlGroup>
+        <ControlGroup title="Orbit & playback">
+          <Slider name="Circular orbit altitude" value={altitude} min={400} max={2000} step={20} format={value => value + ' km'} onChange={setAltitude} />
+          <Slider name="Inclination" value={inclination} min={0} max={180} format={degrees} onChange={setInclination} />
+          <Slider name="Elapsed time" value={progress} min={0} max={100} step={0.1} format={value => minutes(duration * value / 100)} onChange={value => { setPlaying(false); setProgress(value); }} />
+        </ControlGroup>
+
+      </div>
+
       <PlaybackBar
         playing={playing}
         onTogglePlay={() => setPlaying(value => !value)}
@@ -443,24 +458,10 @@ export default function GroundTrackLab() {
 
       <Legend items={[
         ['Ground track & elevation', 'var(--lab-wave)', 'solid'],
-        ['In-visibility pass', 'var(--lab-success)', 'solid'],
+        ['Above the mask', 'var(--lab-success)', 'solid'],
         ['Station & elevation mask', 'var(--lab-signal)', 'dashed'],
-        ['Visibility footprint / access', color.teal, 'band'],
+        ['Area in view', color.teal, 'band'],
       ]} />
-
-      <div className="lab-controls">
-        <ControlGroup title="Orbit & playback">
-          <Slider name="Circular orbit altitude" value={altitude} min={400} max={2000} step={20} format={value => value + ' km'} onChange={setAltitude} />
-          <Slider name="Inclination" value={inclination} min={0} max={180} format={degrees} onChange={setInclination} />
-          <Slider name="Elapsed time" value={progress} min={0} max={100} step={0.1} format={value => minutes(duration * value / 100)} onChange={value => { setPlaying(false); setProgress(value); }} />
-        </ControlGroup>
-
-        <ControlGroup title="Ground station">
-          <Slider name="Station latitude" value={latitude} min={-85} max={85} format={degrees} onChange={setLatitude} />
-          <Slider name="Station longitude" value={longitude} min={-180} max={180} format={degrees} onChange={setLongitude} />
-          <Slider name="Elevation mask" value={mask} min={0} max={60} format={degrees} onChange={setMask} />
-        </ControlGroup>
-      </div>
 
       <Metrics items={[
         ['Current elevation', fixed(current.elevation / RAD) + '°', aboveMask ? 'success' : undefined],

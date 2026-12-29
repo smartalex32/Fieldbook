@@ -8,55 +8,9 @@ import shape from './figures/shape.jsx';
 
 import time from './figures/time.jsx';
 
-const drawings = { ...gravity, ...shape, ...time };
+import earth from './figures/earth.jsx';
 
-function Frames() {
-  const cx = 172;
-  const cy = 148;
-
-  return (
-    <StaticFigure fitPhone
-      title="Inertial and Earth-fixed coordinates"
-      caption="Viewed along the north pole, fixed axes rotate east relative to inertial axes. Components of the same vector are obtained with the opposite signed rotation."
-      viewBox="0 0 450 240"
-    >
-      {/* Out-of-plane north pole marker */}
-      <circle cx="28" cy="24" r="7" fill="none" stroke={svgColors.muted} strokeWidth="1.4" />
-      <circle cx="28" cy="24" r="2.2" fill={svgColors.muted} />
-      <HaloLabel x={41} y={28} anchor="start" size={14.2} mono fill={svgColors.muted}>
-        +z (North pole)
-      </HaloLabel>
-
-      {/* Earth */}
-      <EarthGlyph cx={cx} cy={cy} r={52} label="" />
-      <HaloLabel x={cx} y={cy + 34} size={14.2} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Earth</HaloLabel>
-
-      {/* Earth spin rate arrow */}
-      <path d="M 112 166 A 62 62 0 0 0 138 202" fill="none" stroke={svgColors.secondary} strokeWidth="2.1" strokeLinecap="round" />
-      <polygon points="142,204 132,204 137,196" fill={svgColors.secondary} />
-      <HaloLabel x={102} y={206} anchor="end" size={14.2} mono fill={svgColors.secondary}>
-        ω⊕
-      </HaloLabel>
-
-      {/* Inertial axes */}
-      <Arrow x1={cx} y1={cy} x2={334} y2={cy} color={svgColors.primary} width={2.3} head={7.5} />
-      <Arrow x1={cx} y1={cy} x2={cx} y2={22} color={svgColors.primary} width={2.3} head={7.5} />
-
-      {/* Earth-fixed axes rotated CCW by 24 deg */}
-      <Arrow x1={cx} y1={cy} x2={316} y2={84} color={svgColors.secondary} width={2.3} head={7.5} />
-      <Arrow x1={cx} y1={cy} x2={114} y2={52} color={svgColors.secondary} width={2.3} head={7.5} />
-
-      {/* Rotation angle theta */}
-      <AngleArc cx={cx} cy={cy} r={78} startDeg={-24} endDeg={0} color={svgColors.warning} label="θ = ω⊕t" labelRadius={112} size={14.2} />
-
-      {/* Labels */}
-      <HaloLabel x={342} y={152} anchor="start" size={14.2} fill={svgColors.primary}>Inertial x</HaloLabel>
-      <HaloLabel x={184} y={28} anchor="start" size={14.2} fill={svgColors.primary}>Inertial y</HaloLabel>
-      <HaloLabel x={324} y={86} anchor="start" size={14.2} fill={svgColors.secondary}>Fixed x</HaloLabel>
-      <HaloLabel x={106} y={56} anchor="end" size={14.2} fill={svgColors.secondary}>Fixed y</HaloLabel>
-    </StaticFigure>
-  );
-}
+const drawings = { ...gravity, ...shape, ...time, ...earth };
 
 function Transfer() {
   const cx = 216;
@@ -227,7 +181,6 @@ function Determination() {
 }
 
 const figures = {
-  'reference-frames': Frames,
   'impulsive-manoeuvres': Transfer,
   'spacecraft-subsystems': Spacecraft,
   'orbit-determination': Determination,

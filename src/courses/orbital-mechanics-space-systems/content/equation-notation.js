@@ -120,14 +120,15 @@ export default {
     "C": "Rotation matrix mapping inertial coordinates into Earth-fixed components.",
     "R_z": "Rotation about the reference z axis.",
     "θ": "Inertial-to-fixed Earth rotation angle in the simplified model.",
-    "r_F": "Position vector expressed in Earth-fixed or inertial axes, in metres.",
-    "r_I": "Position vector expressed in Earth-fixed or inertial axes, in metres.",
-    "v_F": "Velocity expressed in Earth-fixed or inertial axes, in m/s.",
-    "v_I": "Velocity expressed in Earth-fixed or inertial axes, in m/s.",
+    "r_F": "Position in Earth-fixed axes, in metres.",
+    "r_I": "Position in inertial axes, in metres.",
+    "v_F": "Velocity relative to Earth in Earth-fixed axes, in m/s.",
+    "v_I": "Inertial velocity in inertial axes, in m/s.",
     "\\dotC": "Time derivative of the transformation matrix, accounting for the rotating axes.",
-    "r": "Distance to the spin axis in the equatorial example, in metres.",
+    "r": "Position vector in m, or distance from the spin axis at the equator in km.",
     "ω": "Earth spin angular speed in the simplified example, in rad/s.",
-    "ω_F": "Earth angular velocity vector expressed in fixed axes, in rad/s."
+    "ω_F": "Earth angular velocity vector expressed in fixed axes, in rad/s.",
+    "v": "Velocity vector in m/s."
   },
   "time-and-earth-orientation": {
     "C_C←T": "Transformation matrix from terrestrial to celestial frame components.",
