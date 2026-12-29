@@ -16,3 +16,7 @@ export function activityLoad(offset) {
   );
   return { watts, overlap: watts.filter(w => w > 360).length, peak: Math.max(...watts) };
 }
+
+export function temperature(count, valid = true) {
+  return valid ? (count - 2000) / 50 : null;
+}

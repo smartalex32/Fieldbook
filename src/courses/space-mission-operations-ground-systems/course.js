@@ -48,6 +48,7 @@ export default {
     { id: 'operations-at-scale', title: 'Operations at scale and end of mission', description: 'Advanced readiness, fleet and close-out decisions.', units: [readiness, fleet] },
   ],
   labs: {
+    'calibration': lab('Read a temperature sensor', () => import('./labs/TrackingLabs.jsx'), 'CalibrationLab'),
     'load-overlap': lab('Move a transmission', () => import('./labs/PlanningLabs.jsx'), 'LoadLab'),
     'station-buffer': lab('Store a pass during an outage', () => import('./labs/GroundLabs.jsx'), 'BufferLab'),
     'timely-maps': lab('Meet the delivery target', () => import('./labs/MissionLabs.jsx'), 'Timely'),

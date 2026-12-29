@@ -143,4 +143,36 @@ export const diagrams = {
     'Lowest energy on the first lap',
     'With the early image the lowest energy is about 488.87 Wh. That leaves about 69 Wh above the 420 Wh floor.',
   ],
+  'health-age': [
+    'A reading ages on the way',
+    'At 10:02 the controller sees what the sensor measured two minutes earlier. Check the sample time before acting.',
+  ],
+  'loop-evidence': [
+    'A request and two replies',
+    'C42 travels up. An acceptance report and a later file record travel back. Only the file record confirms that the camera stored a result.',
+  ],
+  'issue-clock': [
+    'The wait after acceptance',
+    'The controller gets a reply one minute after issue. Another 89 minutes pass before the planned image.',
+  ],
+  'receipt-ladder': [
+    'What is still missing?',
+    'The filled circle confirms that Larkspur accepted C42. With no file record the second check remains open.',
+  ],
+  'count-curve': [
+    'One scale for raw counts',
+    'Count 2,000 gives 0 °C. The highlighted count of 2,731 gives 14.62 °C. A raw count of zero would give −40 °C.',
+  ],
+  'quality-gap': [
+    'One good sample out of two',
+    'The second slot records a failed check. Leaving the reading blank keeps a bad sample separate from a real zero.',
+  ],
+  'echo-clock': [
+    'The time an echo takes',
+    'After equipment delays are removed, the eight milliseconds cover both directions. Four milliseconds of travel put the spacecraft about 1,200 km away.',
+  ],
+  'range-shell': [
+    'Two ranges in a plane',
+    'Each circle joins positions at one distance from a station. Both highlighted intersections fit these two distances. Other observations can distinguish them.',
+  ],
 };
