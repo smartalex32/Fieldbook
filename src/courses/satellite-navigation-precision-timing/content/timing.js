@@ -4,19 +4,36 @@ import { sources as s } from './sources.js';
 export const timing = [
   reading({
     id: 'timing-overview',
+    figure: true,
+    mainFigure: 'event-delay',
+    figureAfter: 'What did the station timestamp?',
+    conceptFigures: {
+      'Offset and frequency answer different questions': 'clock-slope',
+      'Position helps several timing methods': 'path-time',
+    },
     title: 'Compare when two stations saw the same event',
     summary: 'A difference in recorded times can come from the event, the clocks or the equipment.',
     outcome: 'Separate a clock reading difference, a rate difference and a delay through equipment.',
     prerequisites: ['pseudorange-and-clock'],
     sources: [s.sync, s.time, s.pnt],
     concepts: [
-      ['What did the station timestamp?', 'A river station detects a rising edge and assigns it a time. Another station does the same downstream. The difference is useful only if both timestamps use a known time scale and comparable event definitions. The sensor, cable and input electronics may each delay the event before a timestamp is assigned.'],
-      ['Offset and frequency answer different questions', 'Clock offset is the reading difference at an instant. Frequency describes how fast a clock runs. Two clocks can display the same time now and separate as one gains time. Synchronization aligns their readings. Matching their rates helps keep the readings aligned between checks.'],
-      ['Position helps several timing methods', 'A fixed antenna at a surveyed position can use the known geometric path to estimate receiver time from a corrected observation. A misplaced antenna adds an error to its predicted travel time. Comparing two station clocks through a common satellite can reduce shared effects. When the reference disappears, a local oscillator carries the station for a limited time, called holdover.'],
+      ['What did the station timestamp?', 'When did the sensor detect the flood pulse, and when did the recorder label it? A rising edge is the instant the sensor output switches from low to high. Suppose the recorder labels that edge eight nanoseconds (ns) later. A nanosecond is a billionth of a second. Another station does the same downstream. The difference is useful only if both timestamps use a known time scale and comparable event definitions. The sensor, cable and input electronics may each delay the event before a timestamp is assigned.'],
+      ['Offset and frequency answer different questions', 'Clock offset is the reading difference at an instant. Frequency describes how fast a clock runs. Two clocks can display the same time now and separate as one gains time. A gain of 2 ns per second puts one clock 60 ns ahead after 30 seconds. Synchronisation aligns their readings. Matching their rates helps keep the readings aligned between checks.'],
+      ['Position helps several timing methods', 'A fixed antenna at a surveyed position can use the known geometric path to estimate receiver time from a corrected observation. A 3 m error along the signal path changes the predicted travel time by about 10 ns. Divide metres by light speed, 299,792,458 metres per second, to get seconds. Comparing two station clocks through a common satellite can reduce shared effects. When the reference disappears, a local oscillator carries the station for a limited time, called holdover.'],
     ],
   }),
   lesson({
     id: 'clock-rates-and-scales',
+    figure: true,
+    mainFigure: 'rate-cross',
+    figureAfter: 'Atomic clocks supply stable rates',
+    conceptFigures: {
+      'Gravity and motion change the rate': 'orbit-rate',
+    },
+    lab: 'clock-rate',
+    labOptions: { rate: 2, seconds: 60 },
+    labPrompt: 'At 60 seconds, change the rate from +2 to zero and then −2 parts per billion. Where does the clock finish?',
+    labModelNote: 'The clock starts 35 ns behind. The rate difference stays constant throughout each run.',
     title: 'Read the clock rate and the time scale',
     summary: 'Two readings can refer to the same instant and use different time labels.',
     outcome: 'Convert a rate offset over a stated interval and distinguish civil and navigation time conventions.',
@@ -24,9 +41,9 @@ export const timing = [
     relevance: 'Compare the four broadcast frames and time scales in [Put both ends of a range in the same frame](#course/satellite-navigation-precision-timing/frames-and-epochs).',
     sources: [s.relativity, s.gpsInterface, s.galileoInterface, s.glonassTime, s.beidou],
     concepts: [
-      ['Atomic clocks supply stable rates', 'An atomic clock uses the repeatable frequency of an atomic transition as its reference. The ground system monitors the ensemble of clocks and publishes corrections for individual satellites. A fractional frequency offset is the rate difference divided by the reference rate. A positive 1 part per billion (ppb) gains one nanosecond (ns) per second, as long as the rate stays constant.'],
-      ['Reading time requires a named scale', 'Coordinated Universal Time (UTC) gives civil time labels and includes leap seconds under its current convention. Global Positioning System (GPS) Time, Galileo System Time and BeiDou Time use continuous counts with their own origins and time relationships. GLONASS Time is steered to UTC(SU), the Russian realization of UTC, and follows its leap-second handling. Read the system-specific conversion metadata at the observation epoch. A clock offset inside a receiver is a different quantity from a stated offset between scales.'],
-      ['Gravity and motion change the rate', 'A higher orbit has weaker gravity and tends to make a satellite clock run faster relative to a terrestrial clock. The satellite’s motion contributes in the opposite direction. The approximate net rate difference for the nominal GPS orbit would amount to a gain of about 38 microseconds per day without adjustment. A nominal rate adjustment and a varying correction for the changing orbit are both relevant. Consult the specific signal documentation before applying any correction, since broadcast conventions determine what is already accounted for.'],
+      ['Atomic clocks supply stable rates', 'A watch starts slow but gains each day. When will it read correctly? An atomic clock uses the repeatable frequency of a change between energy levels in an atom as its reference. The ground system monitors the group of clocks and publishes corrections for individual satellites. A fractional frequency offset is the rate difference divided by the reference rate. A positive 1 part per billion (ppb) gains one nanosecond (ns) per second, as long as the rate stays constant. A watch starting 35 ns behind and gaining 2 ns each second reads correctly after 17.5 seconds. It keeps gaining after that.'],
+      ['Reading time requires a named scale', 'Coordinated Universal Time (UTC) gives civil time labels and includes leap seconds under its current convention. Global Positioning System (GPS) Time, Galileo System Time and BeiDou Time use continuous counts with their own origins and time relationships. The Russian Global Navigation Satellite System (GLONASS) uses a time scale that is steered to UTC(SU), the Russian realisation of UTC, and follows its leap-second handling. Read the system-specific conversion metadata at the observation epoch. A clock offset inside a receiver is a different quantity from a stated offset between scales.'],
+      ['Gravity and motion change the rate', 'A higher orbit has weaker gravity and tends to make a satellite clock run faster relative to a terrestrial clock. The satellite’s motion contributes in the opposite direction. The approximate net rate difference for the nominal GPS orbit would amount to a gain of about 38 microseconds per day without adjustment. That is about 76 microseconds in two days at a steady rate. Never add this again to an already corrected reading. A nominal rate adjustment and a varying correction for the changing orbit are both relevant. Consult the specific signal documentation before applying any correction, since broadcast conventions determine what is already accounted for.'],
     ],
     example: ['Gain over one minute', 'A local station clock gains time at a steady +2 parts per billion. Each second adds +2 nanoseconds. After 60 s it has gained +120 ns. If its starting offset was −35 ns, the new offset is −35 + 120 = +85 ns. To express the corresponding timestamp in a civil time label, also apply the scale conversion valid on that date.'],
     practice: [
@@ -37,16 +54,26 @@ export const timing = [
   }),
   lesson({
     id: 'synchronize-stations',
+    figure: true,
+    mainFigure: 'one-way',
+    figureAfter: 'One way needs a known path',
+    conceptFigures: {
+      'Common view subtracts a shared clock': 'common-difference',
+      'Verify the output the application consumes': 'pulse-label',
+    },
+    lab: 'equipment-delay',
+    labOptions: { difference: 8 },
+    labPrompt: 'Reverse the equipment difference from +8 to −8 ns. What happens to the corrected time difference and its uncertainty?',
+    labModelNote: 'Both stations observe the same satellite at the same instant. Their independent uncertainties stay fixed.',
     title: 'Calibrate the path from the satellite to the timestamp',
     summary: 'A receiver can agree with system time while a delayed instrument input still shifts event labels.',
     outcome: 'Compare one-way and common-view time transfer and remove a signed differential equipment delay.',
     prerequisites: ['timing-overview', 'clock-rates-and-scales', 'uncertainty-budget'],
-    figure: true,
     sources: [s.oneWay, s.sync, s.measurements],
     concepts: [
-      ['One way needs a known path', 'One-way time transfer compares a local clock with a reference signal after estimating how long the signal spent travelling. Given a surveyed antenna and code pseudorange with other terms corrected, subtract the geometric range and divide the remaining receiver clock range by the speed of light. Account for receiver, antenna, cable and distribution delays between that estimate and the event timestamp.'],
-      ['Common view subtracts a shared clock', 'Two stations viewing the same satellite at the same time can compare their local-minus-reference observations. Subtract one station’s observation from the other. The common satellite clock contribution cancels. Unequal atmospheric paths and unequal equipment delays can remain. A calibrated difference in receive chains can remove a known relative delay.'],
-      ['Verify the output the application consumes', 'A pulse-per-second output marks a second boundary. A separate time label identifies which second it is. Timing an environmental record, a scientific observation or a distributed instrument requires both. Compare the actual recorded event against an independent reference and include uncertainties from path, equipment calibration, the local oscillator and timestamp generation. Shared references can correlate very precise-looking readings.'],
+      ['One way needs a known path', 'Two clocks receive the same tick. Do their cables add the same delay? One-way time transfer compares a local clock with a reference signal after estimating how long the signal spent travelling. Given a surveyed antenna and code pseudorange with other terms corrected, subtract the geometric range and divide the remaining receiver clock range by the speed of light. For example, 29.979 m of clock range corresponds to about 100 nanoseconds (ns). Account for receiver, antenna, cable and distribution delays between that estimate and the event timestamp.'],
+      ['Common view subtracts a shared clock', 'Common view means both stations observe the same satellite at the same instant. Suppose their clocks appear 52 ns and 19 ns ahead of that reference. Their readings differ by 33 ns. Subtract one station’s observation from the other. The common satellite clock contribution cancels. Unequal atmospheric paths and unequal equipment delays can remain. If equipment at A adds 8 ns more than at B, subtract 8 ns. The corrected difference is 25 ns.'],
+      ['Verify the output the application consumes', 'A pulse-per-second output marks a second boundary. A separate time label identifies which second it is. Timing an environmental record, a scientific observation or a distributed instrument requires both. Compare the actual recorded event against an independent reference and include uncertainties from path, equipment calibration, the local oscillator and timestamp generation. Independent uncertainties of 3 ns and 4 ns combine to 5 ns. Shared references can make readings vary together.'],
     ],
     example: ['Compare the station clocks', 'After path modelling, station A’s indicated local-minus-reference offset is +52 ns and B’s is +19 ns on the same satellite at the same epoch. Their indicated difference is +33 ns. A calibration in this sign convention found that A’s indicated offset is raised by 8 ns relative to B’s by equipment. Subtract the signed +8 ns contribution to obtain A minus B = +25 ns. The 3 ns standard uncertainty of the observed difference and the 4 ns standard uncertainty of the calibration are independent in this example. Square and add them to get 9 ns² + 16 ns² = 25 ns². Take the square root to get 5 ns. Report the +25 ns estimate, 5 ns standard uncertainty, time scale and calibration configuration.'],
     practice: [
@@ -57,9 +84,17 @@ export const timing = [
   }),
   lesson({
     id: 'clock-holdover',
+    figure: true,
+    mainFigure: 'clock-coast',
+    figureAfter: 'Keep time locally for a limited period',
+    conceptFigures: {
+      'Carry a conservative allowance': 'bound-wedge',
+      'Keep the elapsed time and quality status': 'clock-status',
+    },
     equationNotation: {
       U: 'Upper bound on the size of the clock error after the stated time, in nanoseconds.',
       U_0: 'Initial bound on the size of the clock error when updates stop, in nanoseconds.',
+      r: 'Largest allowed clock gain or loss per second, in nanoseconds per second.',
       t: 'Time since the last accepted clock update, in seconds.',
     },
     title: 'Decide when a free-running clock runs out of margin',
@@ -69,13 +104,15 @@ export const timing = [
     sources: [s.pnt, s.sync],
     lab: 'holdover',
     labOptions: { elapsedS: 30, ratePpb: 2, receiverReport: 'unavailable' },
-    labPrompt: 'Keep the rate bound at 2 parts per billion and move elapsed time from 30 s to 40 s, then 41 s. Compare the state with the 100 ns requirement. Select the inconsistent receiver report to see why the station needs a separate fallback decision.',
+    labPrompt: 'Keep the rate bound at 2 parts per billion and move elapsed time from 30 s to 40 s, then 41 s. Compare the state with the 100 ns requirement. Return to 30 s and select the inconsistent receiver report to see why the station needs a separate fallback decision.',
     concepts: [
-      ['Keep time locally for a limited period', 'A disciplined oscillator uses received updates to keep its local time and rate close to a reference. Holdover starts when the station stops accepting those updates. The oscillator continues free-running from the most recent accepted estimate. Temperature, ageing and disturbances can change how far it wanders.'],
-      ['Carry a conservative allowance', String.raw`Let \(U_0\) be the starting magnitude allowance in nanoseconds, \(r\) a maximum absolute rate error in nanoseconds per second and \(t\) elapsed seconds. The bound \(U(t)=U_0+rt\) follows by accumulating the worst allowed rate in the same direction as the starting error. One part per billion corresponds to one nanosecond per second. The bound applies for the stated interval and oscillator conditions. A statistical spread, a signed prediction and an integrity protection level require their own assumptions.`],
-      ['Keep the elapsed time and quality status', 'Compare the allowance with the task’s timestamp requirement and mark data as holdover while using a local clock. At the limit, follow the stated inclusion rule. Once the limit passes, withhold synchronized labels or use a verified independent reference. An inconsistent fresh report requires a check before acceptance even if the previous holdover calculation still looks favourable.'],
+      ['Keep time locally for a limited period', 'How long can a clock coast after its last trusted update? Holdover means keeping time locally between reliable updates. A bound is the most error we allow for. An oscillator supplies the regular ticks. A disciplined oscillator uses received updates to keep its local time and rate close to a reference. Holdover starts when the station stops accepting those updates. The oscillator continues free-running from the most recent accepted estimate. Our independent checks put the station 10 ns ahead at the last update and 62 ns ahead 30 seconds later. Temperature, ageing and disturbances can change how far it wanders.'],
+      ['Carry a conservative allowance', String.raw`Start with 20 ns and allow 2 ns more for each second. After 40 seconds the allowance reaches 100 ns. One second later it reaches 102 ns.
+
+Let \(U_0\) be the starting magnitude allowance in nanoseconds, \(r\) a maximum absolute rate error in nanoseconds per second and \(t\) elapsed seconds. The bound \(U(t)=U_0+rt\) follows by accumulating the worst allowed rate in the same direction as the starting error. One part per billion corresponds to one nanosecond per second. The bound applies for the stated interval and oscillator conditions. A statistical spread, a signed prediction and an integrity protection level require their own assumptions.`],
+      ['Keep the elapsed time and quality status', 'Compare the allowance with the task’s timestamp requirement and mark data as holdover while using a local clock. Here the station accepts exactly 100 ns, so second 40 is included and second 41 is outside. Once the limit passes, withhold synchronised labels or use a verified independent reference. An inconsistent fresh report requires a check before acceptance even if the previous holdover calculation still looks favourable.'],
     ],
-    example: ['Forty seconds under the chosen conditions', 'The station starts at a 20 ns magnitude allowance. Characterization supplies a maximum rate error of 2 parts per billion for this run. Thirty seconds add up to 60 ns, for a total of 80 ns. At 40 s the allowance reaches 100 ns, which meets the inclusive requirement. At 41 s the allowance is 102 ns, so the timing service should degrade or switch to a verified independent reference.'],
+    example: ['Forty seconds under the chosen conditions', 'The station starts at a 20 ns magnitude allowance. Testing supplies a maximum rate error of 2 parts per billion for this run. Thirty seconds add up to 60 ns, for a total of 80 ns. At 40 s the allowance reaches 100 ns, which meets the inclusive requirement. At 41 s the allowance is 102 ns, so the timing service should degrade or switch to a verified independent reference.'],
     practice: [
       ['At 4 parts per billion with the same 20 ns initial allowance, how long can the model stay within 100 ns?', 'The margin is 100 − 20 = 80 ns. Divide by 4 ns/s to get 20 s, including the boundary.'],
       ['The local clock is still within its allowance and a new receiver timestamp disagrees with an independent clock. What should happen?', 'Keep the new report out of normal synchronized service. Mark the quality state, retain observations and compare with the approved independent reference before resuming.'],

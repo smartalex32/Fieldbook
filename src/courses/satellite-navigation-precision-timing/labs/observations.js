@@ -30,3 +30,10 @@ export function phaseReading(whole,fraction) {
 export function coverageMinutes(intervals) {
   return intervals.reduce((total,[start,end])=>total+end-start,0);
 }
+
+export const clockOffset = (seconds,rate) => -35 + rate*seconds;
+
+export function commonView(equipment) {
+  const raw=52-19;
+  return { raw, corrected: raw-equipment, spread: Math.hypot(3,4) };
+}

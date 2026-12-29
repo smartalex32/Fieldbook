@@ -272,3 +272,14 @@ test('whole cycles change distance without moving the dial, while coverage can b
   assert.equal(coverageMinutes([[0,4],[6,10]]),8);
   assert.equal(coverageMinutes([[0,8]]),8);
 });
+
+import { clockOffset, commonView } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
+
+test('offset includes its initial value and subtracting negative delay increases the clock difference',()=>{
+  assert.deepEqual([2,0,-2].map(rate=>clockOffset(60,rate)),[85,-35,-155]);
+  assert.equal(clockOffset(17.5,2),0);
+  assert.equal(clockOffset(120,-5),-635);
+  assert.equal(clockOffset(120,5),565);
+  assert.equal(clockOffset(0,5),-35);
+  for(const delay of [-20,-8,0,8,20])assert.deepEqual(commonView(delay),{raw:33,corrected:33-delay,spread:5});
+});

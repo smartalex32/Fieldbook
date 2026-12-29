@@ -7,7 +7,7 @@ import {
 const statuses = {
   accepted: 'Use the fresh accepted update.',
   holdover: 'Holdover within the example time allowance.',
-  withhold: 'Withhold synchronized timestamps or use qualified fallback.',
+  withhold: 'Withhold synchronised timestamps or use qualified fallback.',
 };
 
 const reasons = {
@@ -30,7 +30,7 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
   const end = holdoverBudget(120, rate).allowanceNs;
   const extent = Math.max(120, Math.ceil(end / 100) * 100);
   const initialNs = timing.initialNs;
-  const yTicks = [0, extent / 3, 2 * extent / 3, extent].map(Math.round);
+  const yTicks = extent <= 300 ? (extent === 120 ? [0,50,100,120] : extent===200 ? [0,50,100,150,200] : [0,100,200,300]) : [0,extent/3,2*extent/3,extent].map(Math.round);
   const first = timing.checked[0].elapsedS;
   const futureDisagreement = timing.checked.find(point => point.elapsedS > elapsed && !point.withinBound);
   // Inclusive crossing of the requirement by the linear allowance ε₀ + |ḟ|·t.
@@ -40,30 +40,22 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
   const tone = tones[timing.status];
 
   return <Lab
-    visual={<PlotStage formula="|ε(t)| ≤ ε₀ + |ḟ|·t" status={within ? 'WITHIN ' + TIMESTAMP_REQUIREMENT_NS + ' ns' : 'EXCEEDS REQUIREMENT'}
+    visual={<PlotStage formula="Error allowance" status={within ? 'WITHIN ' + TIMESTAMP_REQUIREMENT_NS + ' ns' : 'EXCEEDS REQUIREMENT'}
       tone={within ? 'success' : 'danger'}
       captionLeft={expiryInView ? 'Allowance reaches ' + TIMESTAMP_REQUIREMENT_NS + ' ns at ' + Number(expiryS.toFixed(1)) + ' s'
         : 'Allowance stays inside the requirement to 120 s'}
-      captionRight={'ε₀ = ' + initialNs + ' ns · |ḟ| = ' + rate + ' ppb'}>
+      captionRight={'Scale follows the rate · '+rate+' ppb'}>
       <Plot label="Magnitude of independent clock checks, holdover allowance and timestamp requirement"
         xLabel="Time since acceptance (s)" yUnit="Time magnitude (ns)"
         xDomain={[0, 120]} yDomain={[0, extent]} xTicks={[0, 30, 60, 90, 120]} yTicks={yTicks}>
         {(x, y, top, bottom, left, right) => {
           const requirementY = y(TIMESTAMP_REQUIREMENT_NS);
           const expiryX = expiryInView ? x(expiryS) : null;
-          const calloutLeft = expiryX !== null && expiryX > (left + right) / 2;
           return <>
             <rect x={left} y={requirementY} width={right - left} height={bottom - requirementY}
               fill="var(--lab-success)" opacity="0.08" />
             <rect x={left} y={top} width={right - left} height={requirementY - top}
               fill="var(--lab-danger)" opacity="0.06" />
-            <text x={right - 6} y={Math.min(bottom - 4, requirementY + 15)} textAnchor="end"
-              style={{ fill: 'var(--lab-success)', fontWeight: 600 }}>
-              WITHIN {TIMESTAMP_REQUIREMENT_NS} ns
-            </text>
-            <text x={right - 6} y={top + 14} textAnchor="end" style={{ fill: 'var(--lab-danger)', fontWeight: 600 }}>
-              EXCEEDS REQUIREMENT
-            </text>
             <path d={`M${x(first)} ${y(initialNs)}L${x(120)} ${y(initialNs)}L${x(120)} ${y(end)}Z`}
               fill="var(--chart-primary)" opacity="0.1" />
             <line x1={x(first)} x2={x(120)} y1={y(initialNs)} y2={y(initialNs)}
@@ -74,10 +66,6 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
               <line x1={expiryX} x2={expiryX} y1={requirementY} y2={bottom} stroke="var(--lab-danger)" strokeWidth="1.2"
                 strokeDasharray="3 3" />
               <circle cx={expiryX} cy={requirementY} r="4.5" fill="var(--lab-danger)" />
-              <text x={calloutLeft ? expiryX - 6 : expiryX + 6} y={bottom - 6} textAnchor={calloutLeft ? 'end' : 'start'}
-                style={{ fill: 'var(--lab-danger)', fontWeight: 600 }}>
-                expires {Number(expiryS.toFixed(1))} s
-              </text>
             </g>}
             <line x1={x(elapsed)} x2={x(elapsed)} y1={top} y2={bottom} stroke="var(--chart-primary)" strokeWidth="1.2"
               opacity="0.6" />
@@ -110,8 +98,8 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
       ['Inclusive requirement', TIMESTAMP_REQUIREMENT_NS + ' ns', 'signal'],
     ]} />}>
     <Legend items={[
-      ['Allowance ε₀ + |ḟ|·t', 'var(--chart-primary)', 'dashed'],
-      ['Requirement', 'var(--chart-warning)', 'dashdot'],
+      ['Allowance', 'var(--chart-primary)', 'dashed'],
+      ['100 ns requirement', 'var(--chart-warning)', 'dashdot'],
       ['Check inside bound', 'var(--lab-success)', 'marker'],
       ['Check exceeds bound', 'var(--lab-danger)', 'marker'],
       ['Growth fan', 'var(--chart-primary)', 'band'],

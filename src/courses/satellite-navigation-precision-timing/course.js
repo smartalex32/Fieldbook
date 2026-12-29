@@ -65,6 +65,8 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'clock-rate': { title: 'Compare a clock with a steady reference', Component: lazy(() => import('./labs/RateLab.jsx')) },
+    'equipment-delay': { title: 'Calibrate a pair of clocks', Component: lazy(() => import('./labs/CommonLab.jsx')) },
     'carrier-count': { title: 'Count full and partial waves', Component: lazy(() => import('./labs/PhaseLab.jsx')) },
 
     'height-reference': { title: 'Change the height reference', Component: lazy(() => import('./labs/HeightLab.jsx')) },

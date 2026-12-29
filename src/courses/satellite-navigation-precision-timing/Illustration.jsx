@@ -6,8 +6,9 @@ import receiving from './figures/receiving.jsx';
 import position from './figures/position.jsx';
 import errors from './figures/errors.jsx';
 import corrections from './figures/corrections.jsx';
+import timing from './figures/timing.jsx';
 
-const drawings = { ...corrections, ...errors, ...position, ...receiving };
+const drawings = { ...timing, ...corrections, ...errors, ...position, ...receiving };
 
 export default function Illustration({ lesson, figure = lesson.mainFigure }) {
   if (!figure) return <Original lesson={lesson} />;
