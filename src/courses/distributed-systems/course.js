@@ -9,7 +9,10 @@ import { communication, models } from './content/foundations.js';
 import { evidence, resilience, transactions } from './content/operations.js';
 import { glossary, reference } from './content/reference.js';
 
-const SystemsLab = lazy(() => import('./labs/SystemsLab.jsx'));
+const foundationLab = name => lazy(() => import('./labs/FoundationLabs.jsx').then(module => ({ default: module[name] })));
+const timeLab = name => lazy(() => import('./labs/TimeLabs.jsx').then(module => ({ default: module[name] })));
+const replicaLab = name => lazy(() => import('./labs/ReplicaLabs.jsx').then(module => ({ default: module[name] })));
+const operationLab = name => lazy(() => import('./labs/OperationLabs.jsx').then(module => ({ default: module[name] })));
 
 export default {
   id: 'distributed-systems',
@@ -69,11 +72,22 @@ export default {
   reference,
   capstone,
   labs: {
-    exchange: { title: 'Compare a lost request and a lost reply', Component: SystemsLab },
-    clocks: { title: 'Follow causality across process clocks', Component: SystemsLab },
-    replicas: { title: 'Read three replicas across a partition', Component: SystemsLab },
-    election: { title: 'Elect a leader and commit a log entry', Component: SystemsLab },
-    failure: { title: 'Keep a queue bounded during a worker outage', Component: SystemsLab },
+    interleave: { title: 'Interleave two handlers', Component: foundationLab('InterleaveLab') },
+    exchange: { title: 'Compare a lost request and a lost reply', Component: foundationLab('ExchangeLab') },
+    fanout: { title: 'Wait for the slowest call', Component: foundationLab('FanoutLab') },
+    redelivery: { title: 'Crash a worker and offer its job again', Component: foundationLab('RedeliveryLab') },
+    intervals: { title: 'Compare two uncertain timestamps', Component: timeLab('IntervalLab') },
+    clocks: { title: 'Follow causality across process clocks', Component: timeLab('ClockLab') },
+    quorum: { title: 'Overlap a write set and a read set', Component: replicaLab('QuorumLab') },
+    linearize: { title: 'Place a read beside a write', Component: timeLab('ReadLab') },
+    replicas: { title: 'Read three replicas across a partition', Component: replicaLab('ReplicaLab') },
+    voters: { title: 'Split and stop a group of voters', Component: replicaLab('VoterLab') },
+    election: { title: 'Elect a leader and commit a log entry', Component: replicaLab('ElectionLab') },
+    fencing: { title: 'Wake a worker after its lease', Component: replicaLab('FencingLab') },
+    commit: { title: 'Crash the coordinator of a transfer', Component: operationLab('CommitLab') },
+    saga: { title: 'Undo the finished steps of a booking', Component: operationLab('SagaLab') },
+    retries: { title: 'Multiply calls with retries', Component: operationLab('RetryLab') },
+    failure: { title: 'Keep a queue bounded during a worker outage', Component: operationLab('QueueLab') },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

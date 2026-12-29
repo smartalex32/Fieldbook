@@ -71,6 +71,9 @@ export function pontoonLoading(input) {
   const effectiveGM = gm - freeSurfaceCorrection;
   const effectiveLongitudinalGM = longitudinalGM - freshwater * tankPitchMoment / mass;
   const list = localTilt(gravityPoint.x, effectiveGM);
+  // Check side contact independently of the fore-and-aft estimate.
+  const sideShift = list === null ? null : beam / 2 * Math.abs(gravityPoint.x) / effectiveGM;
+  const validList = sideShift !== null && sideShift < Math.min(draft, hullDepth - draft) - 1e-10;
   const trimAngle = localTilt(gravityPoint.y, effectiveLongitudinalGM);
   const endShift = trimAngle === null ? null : length / 2 * gravityPoint.y / effectiveLongitudinalGM;
   // The level waterplane only describes trim while both ends cut the water between keel and deck.
@@ -78,7 +81,7 @@ export function pontoonLoading(input) {
   return {
     mass, weight, gravityPoint, targetVolume, reserve, status: 'floating',
     draft, freeboard: hullDepth - draft, kb, transverseMoment, longitudinalMoment, bm, gm, longitudinalGM,
-    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM, list,
+    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM, list: validList ? list : null,
     trimAngle: validTrim ? trimAngle : null,
     bowDraft: validTrim ? draft + endShift : null,
     sternDraft: validTrim ? draft - endShift : null,

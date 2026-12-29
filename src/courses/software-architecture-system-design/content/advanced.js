@@ -8,20 +8,25 @@ export const advanced = [
     outcome: 'Place and test an authorisation decision for a reservation operation at the enforcing boundary.',
     minutes: 14,
     prerequisites: ['api-communication', 'state-and-invariants', 'observability'],
+    intuition: 'Staff may cancel bookings of their own branch. The web page hides the Cancel button for other branches, and everyone is satisfied. Then someone notices that the staff importer can cancel anything. It has no buttons. A hidden button is a courtesy, not a lock.',
+    markdown: true,
+    lab: 'access-check',
+    labPrompt: 'The web page checks the rule, and the booking belongs to Branch B. Send the same request through the importer. Then try the other two places for the check. In which one can a false message change nothing?',
+    labModelNote: 'The person is already signed in. The lab leaves out missing sign-ins and a rules service that is down.',
     figureAfter: 'Mark where trust changes',
-    intuition: 'Librarians can cancel bookings at their own branch. The website hides controls for other branches. A privacy review asks where the decision is actually enforced, including work sent by the staff importer.',
+    conceptFigures: { 'Reduce access and data exposure': 'only-the-keys-you-need', 'Choose safe failure and assess it': 'say-no-when-unsure' },
     concepts: [
       {
         title: 'Mark where trust changes',
-        text: 'A trust boundary marks an exchange where assumptions about identity, privilege or control change. Map who submits a booking or cancellation, where credentials are verified, where policy is checked and which service may write. Authentication verifies who is acting. Authorisation checks whether that identity can perform this action on this specific record in the current context. The booking authority applies the same rule for web and importer requests. Treat a caller’s claimed branch as input and check the branch of the authoritative record.',
+        text: 'A trust boundary is a line between two sides that cannot simply believe each other. Between the web page and Bookings there is such a line, because a message can say anything.\n\nTwo questions have to be answered at this line. Authentication asks who this is. Authorisation asks whether this person may do this particular thing to this particular record.\n\nBookings has to answer the second question itself, for every way in: the web page, the importer, and whatever comes later. A message that says “I am from Branch A” is only a claim. The branch of the signed-in person comes from the sign-in, and the branch of the booking comes from the stored record.',
       },
       {
         title: 'Reduce access and data exposure',
-        text: 'Least privilege grants an identity only the rights needed for its job. A reminder worker can claim delivery intents and report delivery outcomes without the power to cancel bookings. Use service identities for internal requests and protect data in transit and at rest according to the trust model. Data minimisation retains and shares only information needed for a defined purpose. The reporting view can use branch and room identifiers for counts, so reader names can stay within the booking and delivery boundaries.',
+        text: 'Least privilege means that each person and each program gets only the rights that its job needs. The reminder worker may fetch messages to send and report that they were sent. It cannot cancel a booking, and so a stolen password for the worker cannot either.\n\nGive each program an identity of its own, so that rights can be set for each one. Protect data on the way and in storage, normally by encrypting it.\n\nData minimisation means that you collect, pass on and keep only what a stated purpose needs. Reporting counts bookings per branch and room. For that it does not need the names of the readers, so do not send them.',
       },
       {
         title: 'Choose safe failure and assess it',
-        text: 'If the booking authority cannot establish eligibility for a privileged operation, prevent the write and report the appropriate failure. A separate public view may remain available under its own policy. Record the actor, requested action, target and policy outcome in restricted audit records. Define a defensive verification matrix covering permitted and denied operations, alternate entry points, absent credentials and temporary policy-service loss. Compare stored booking state as well as responses. Review access to audit records and test retention.',
+        text: 'Sometimes the service that knows the rules cannot be reached. Then Bookings cannot tell whether a cancellation is allowed. The safe answer is to refuse and to say why. A public page that only shows how many rooms are free can stay open, because it follows another rule.\n\nWrite a record of each such decision, with who asked, what for, which booking, and the answer. Limit who can read these records.\n\nThen test more than the normal case. Try allowed and forbidden actions, every way in, a missing sign-in, and a rules service that is down. After each test, look at the stored booking and not only at the reply on the screen.',
       },
     ],
     examples: [{
@@ -43,21 +48,24 @@ export const advanced = [
     minutes: 14,
     prerequisites: ['capacity-and-bottlenecks', 'defensive-architecture'],
     lab: 'design-decision',
-    labPrompt: 'At the 48-connection ceiling, compare the options at 50% and 80% isolation weight and find the tie. Lower the ceiling to 39 to screen out the independent service, then to 31 to screen out both.',
-    labModelNote: 'The connection estimates and ratings are synthetic. The scores rank only eligible options for the stated preferences.',
-    intuition: 'The library has one operations team. It needs to isolate reminder faults without exhausting a database connection allowance. The team can choose either a jointly released delivery worker or an independent reminder service.',
+    labPrompt: 'With a ceiling of 48 connections, compare the designs at an isolation weight of 50% and 80%, and find the weight at which they tie. Then lower the ceiling to 39 and to 31. What can the weight still change?',
+    labModelNote: 'The connection counts and ratings are invented. A score only orders designs that already fit.',
+    intuition: 'You are choosing a flat. One is above your budget. However lovely the balcony is, that flat is out. Among those that you can afford, you compare the rest: quiet or central, large or new. Designs are compared in the same order. First ask what is possible at all, and only then what you like better.',
+    markdown: true,
+    figureAfter: 'Screen options before ranking preferences',
+    conceptFigures: { 'Recognise sensitivity and tradeoff points': 'one-knob-two-effects', 'Vary assumptions and inspect the crossing': 'weigh-the-ratings' },
     concepts: [
       {
         title: 'Screen options before ranking preferences',
-        text: 'A trade study compares viable designs against objectives under stated assumptions. Carry forward mandatory system constraints, such as one booking authority and a database connection ceiling. Compare each candidate using the same demand, fault and evidence standard. A design that needs more than the allowed connections must be revised or ruled out for this configuration. A favourable score cannot pay for a mandatory violation. Record the reason when an option is ineligible or when feasibility remains unverified.',
+        text: 'A trade study compares possible designs against the same goals and under the same assumptions.\n\nBegin with the conditions that must be met. At Brookfield there may be only one authority for bookings, and the database allows a limited number of connections. A design that needs more than the limit is out, or has to be changed. A good score elsewhere cannot make up for it.\n\nTest each candidate with the same load, the same fault and the same kind of evidence. Write down why a design was ruled out. If you could not check a condition yet, write that down too. “Not checked” is something else than “fits”.',
       },
       {
         title: 'Recognise sensitivity and tradeoff points',
-        text: 'The Architecture Tradeoff Analysis Method (ATAM) examines how architectural approaches support prioritised quality scenarios. A sensitivity point is a decision or parameter that strongly affects a quality response. A tradeoff point affects several qualities, potentially in different directions. A larger reminder pool may drain outstanding work faster but raise database contention and jeopardise timely confirmation. An evaluation walks a concrete failure or change through each design and records risks, assumptions and evidence needed. This lesson’s short scoring exercise complements scenario analysis without trying to reproduce the full method.',
+        text: 'Some decisions have a much larger effect than others. A sensitivity point is a decision or a number that strongly affects one quality. A tradeoff point affects several qualities, often in opposite directions.\n\nThe division of database connections is a tradeoff point. If the reminder worker gets more of them, it catches up faster after an outage. But fewer are left for bookings, and readers wait longer.\n\nThe Architecture Tradeoff Analysis Method (ATAM) is a full procedure for finding such points. People walk through concrete scenarios, such as a fault or a change, for each design, and record the risks and the open questions. The scoring in this lesson is a much smaller exercise, and it does not replace that conversation.',
       },
       {
         title: 'Vary assumptions and inspect the crossing',
-        text: String.raw`Use two anchored criteria rated from 0 (least preferred) to 5 (most preferred). For isolation, a 5 supports independent deployment and runtime isolation in the modelled fault, while 3 offers runtime isolation with a coordinated release. For operational simplicity, a 5 reuses the existing release and on-call workflow and a 2 requires a separate release, compatibility management and alert ownership. \[S = wi + (1-w)m\] Here \(S\) is the weighted score on the 0–5 scale, \(w\) is the dimensionless isolation weight between 0 and 1, and \(i\) and \(m\) are isolation and simplicity ratings on the same scale. These ratings encode stakeholder preferences. Probe the effect of different weights and ratings rather than treating the number as evidence of an outcome.`,
+        text: 'Among the designs that fit, a simple score can show how your preferences play out. Rate each design from 0 to 5 on two points.\n\nFor isolation, 5 means that the reminders have their own process and their own release. The value 3 means their own process but a shared release. For simplicity, 5 means that today’s release and on-call routine is enough. The value 2 means that a second release, compatible versions and another set of alerts must be looked after.\n\n$$S = wi + (1-w)m$$\n\nHere $S$ is the score from 0 to 5, $w$ is the weight of isolation between 0 and 1, $i$ is the isolation rating and $m$ is the simplicity rating. If isolation gets a weight of 0.6, simplicity gets the remaining 0.4.\n\nThe ratings express what people prefer. They are not measurements. So change the weight and the ratings a little, and see when the order flips. If a small change is enough, the score has not decided the matter.',
       },
     ],
     examples: [{
@@ -78,24 +86,27 @@ export const advanced = [
     outcome: 'Write a decision record with a testable review trigger and links to scenarios and views.',
     minutes: 14,
     prerequisites: ['evaluating-tradeoffs', 'communicating-views'],
-    intuition: 'Six months after choosing joint release, a new developer sees a worker in a separate process. They cannot tell why a service split was postponed or whether the same rationale still applies.',
+    intuition: 'You find a strange detour in the code. Was it a clever answer to a problem that still exists, or did someone just run out of time? The person who knew left half a year ago. A few lines written on the day of the decision would have told you.',
+    markdown: true,
+    figureAfter: 'Preserve why a decision was made',
+    conceptFigures: { 'Make an evidence gap actionable': 'two-weeks-in-a-row', 'Keep history while making the current choice clear': 'new-record-points-back' },
     concepts: [
       {
         title: 'Preserve why a decision was made',
-        text: 'An architecture decision record (ADR) describes one significant decision. Give it a date, title, context and status. Name the choice and alternatives, the relevant evidence, and the consequences of making the change. Link to constraints, quality scenarios, tested configurations and diagrams. Include both the burden the team accepts and the benefits it expects. The record should be small enough that a future reader can recover the reason for the choice without reconstructing a meeting.',
+        text: 'An architecture decision record (ADR) is a short text about one important decision. It has a title, a date and a status. It says what forced a choice, what was chosen, what else was considered and what follows from it.\n\nInclude the drawbacks. Every choice costs something, and the next reader should see that you knew it.\n\nLink the evidence: the limit, the scenario, the test and the diagram. Keep the record so short that people really read it. A page is usually enough. The aim is that someone can understand the reason without having been in the meeting.',
       },
       {
         title: 'Make an evidence gap actionable',
-        text: 'For each uncertainty, name who will check it, what they will measure and what result would make the team revisit the decision. “May not scale” gives the team little to investigate. “Operations will compare the weekly maximum delivery workload against the joint worker’s tested drain rate and revisit after two consecutive weeks outside that envelope” specifies what to observe. A trigger opens an evaluation. The team still needs to compare alternatives and examine whether the environment or assumptions changed.',
+        text: 'At the moment of a decision, some things are not known. Do not write “may not scale”, because nobody can act on that.\n\nWrite who will check, what they measure, and which result would make the team look at the decision again. For example: “Every week, Operations compares the busiest second of reminders with the tested rate of 50 a second. If it is higher in two weeks in a row, or if the connection limit changes, we reopen the decision.”\n\nThis is a review trigger. It starts a new comparison. It does not say how that comparison ends, because other things may have changed in the meantime.',
       },
       {
         title: 'Keep history while making the current choice clear',
-        text: 'Proposed, accepted, deprecated and superseded are useful statuses. When circumstances change, make a successor that links to the prior record, and update the earlier record’s status and pointer. Link the current ADR from the deployment and ownership views. Capture both the intended design and the configuration that actually ran in a test. A clean document alone provides no evidence that the current software follows it.',
+        text: 'A record has a status. Proposed means that it is still under discussion. Accepted means that it applies. Deprecated means that it should no longer be followed. Superseded means that a newer record has replaced it.\n\nWhen a decision changes, do not rewrite the old record. Write a new one, link the two in both directions, and set the old one to superseded. In this way the history stays readable, and it is clear what applies today.\n\nLink the current record from the diagrams it explains. And keep in mind that a record describes an intention. Whether the running system follows it is a separate question, and only a look at the system can answer it.',
       },
     ],
     examples: [{
       title: 'Brookfield ADR-007',
-      text: 'Accepted. Deploy Reminders in a separate process as part of the same release. Q1 needs confirmation under a reminder outage. A separate release was considered and exceeds the present 39-connection allowance in the evaluated configuration. Consequences include a shared release schedule, an outbox relay to operate and a requirement to alert on intent age. Link the 32-connection estimate and fault-test protocol. Operations will reopen when two consecutive approved peak-load runs exceed the backlog drain target or the connection ceiling changes.',
+      text: 'Accepted. Deploy Reminders in a separate process as part of the same release. Q1 needs confirmation under a reminder outage. A separate release was considered and exceeds the present 39-connection allowance in the evaluated configuration. Consequences include a shared release schedule, an outbox relay to operate and a requirement to alert on intent age. Link the 32-connection estimate and fault-test protocol. Reopen if the connection limit changes, or if the busiest second is above 50 reminders/s two weeks in a row.',
     }],
     questions: [
       { prompt: 'A release increases the permitted ceiling to 48 connections. What should the team do with ADR-007?', answer: 'Reopen the evaluation because a constraint changed. Compare the feasible options against current isolation and simplicity preferences and test their workload. Keep ADR-007 as accepted until the team makes a new decision. If it changes, mark the old record superseded and link the replacement.' },
@@ -110,19 +121,22 @@ export const advanced = [
     outcome: 'Build an as-is view with confirmed edges, open questions and the first safe migration boundary.',
     minutes: 14,
     prerequisites: ['communicating-views', 'observability'],
-    intuition: 'The municipal recycling calendar has an old diagram that gives one application ownership of collection dates. Support sees updates at midnight even when the web process is offline.',
+    intuition: 'The town’s recycling calendar has an old diagram. It says that only the web page changes the collection dates. Yet dates change at midnight, when the web page is switched off. Either the diagram is wrong, or there is a ghost. How do you find out who is really writing?',
+    markdown: true,
+    figureAfter: 'Reconstruct a path from multiple artefacts',
+    conceptFigures: { 'Distinguish observed behaviour from inference': 'who-writes-at-midnight', 'Pin the behaviour before changing the seam': 'pin-the-holiday' },
     concepts: [
       {
         title: 'Reconstruct a path from multiple artefacts',
-        text: 'Architecture recovery is the reconstruction of existing structures and decisions from evidence. Begin with one user operation and trace repository entry points and imports, runtime routes and identities, deployment settings, scheduled jobs and storage. The source tree suggests possible paths. Configuration determines which of many paths is deployed. A trace or audit record shows some observed behaviour under a particular configuration. Label each confirmed edge by source, time and scenario.',
+        text: 'Architecture recovery means working out how an existing system is built, from the evidence that it leaves.\n\nStart with one thing that users do, or one record that changes, and follow it. Three sources tell you different things. The source code shows what is possible. The settings on the server show which of these possibilities are switched on. Logs and traces show what really happened, at one time and under one set of settings.\n\nNo source is enough on its own. Code that writes a date may be switched off. A diagram may show a wish from years ago. For each connection that you confirm, note where you saw it, when, and in which situation.',
       },
       {
         title: 'Distinguish observed behaviour from inference',
-        text: 'A midnight update could be a job, a user or a replication process. Trace the update to its writer identity and compare the schedule, deployment configuration and audit timestamps. Where a sampling gap leaves little evidence, mark the edge as unverified and revisit during the relevant period. Check after-hours and exception workflows. Ask operators what they do during outages, as a manual import may be a critical writer despite rare use.',
+        text: 'A change at midnight could come from a scheduled job, a person, or a copy from another system. You can guess, or you can compare. Which identity wrote the record? Which job was due at that time? Do the timestamps fit?\n\nBe careful with silence. If you watched for one hour in the morning, you know nothing about the night. Mark such a connection as not verified, and look again when the thing could happen.\n\nAsk the people who operate the system what they do when it breaks. A manual import that is used twice a year can be the most important writer of all.',
       },
       {
         title: 'Pin the behaviour before changing the seam',
-        text: 'A seam is a boundary where behaviour can be substituted or observed with limited change. A characterisation test captures representative existing behaviour to reveal what a later change affects. Include known exceptions and distinguish behaviour stakeholders need from incidental quirks. Start with a read path where output can be compared with the old system. A write-path migration requires a complete inventory of paths which can mutate the agreed authority.',
+        text: 'A seam is a place where you can exchange a part, or look at what passes, without changing much else. The call from the web page to the calendar is a seam.\n\nBefore you change anything there, record what the old system does. A characterisation test stores real inputs and the results they give today. It does not say that the results are right. It only shows you when they change.\n\nInclude the odd cases, such as a week with a public holiday. Then ask which oddities people rely on and which are accidents.\n\nStart with reading, because you can compare the answers of the old and the new system without risk. Before you move writing, you must know every program that writes.',
       },
     ],
     examples: [{
@@ -142,20 +156,25 @@ export const advanced = [
     outcome: 'Plan staged cutover with evidence gates, a single write path and a state-aware fallback.',
     minutes: 14,
     prerequisites: ['recovering-legacy-architecture', 'state-and-invariants', 'architecture-decisions'],
+    intuition: 'A bridge has to be replaced, but the traffic cannot stop. So the new lanes are built beside the old ones, a few cars are sent across, and only then does the rest follow. For software there is an extra difficulty. If both bridges sell tickets, who has the right list?',
+    markdown: true,
+    lab: 'writer-cutover',
+    labPrompt: 'For a few minutes both writers are open. Move the two sliders until there is one writer at a time. Then choose “Go back” and see which changes are missing. What has to happen first?',
+    labModelNote: 'Each change is copied without a fault. The lab leaves out changes to the same date and messages that are still waiting to be sent.',
     figureAfter: 'Move a slice and compare',
-    intuition: 'The recycling calendar can be replaced branch by branch. A legacy importer still changes dates. Sending half the writes to a new system would let the two systems disagree on which dates are authoritative.',
+    conceptFigures: { 'Expand compatibility before redirecting work': 'add-move-remove', 'Separate traffic rollback from state rollback': 'one-writer-at-a-time' },
     concepts: [
       {
         title: 'Expand compatibility before redirecting work',
-        text: 'The expand–migrate–contract pattern adds support for old and new callers, moves callers in controlled steps, then removes the old path once evidence supports retirement. For a new region field, add it alongside the old zone field and define how both representations agree. Backfill, meaning populate historical records with the new field, using restartable work. Validate exceptional dates and old consumers, then stop depending on the old field before removing it.',
+        text: 'Suppose that the old calendar stores a zone, and the new one needs a region. If you replace the field in one step, every program that still reads the zone breaks.\n\nThe expand–migrate–contract pattern takes three steps. First, add the new field beside the old one, and define how the two fit together. Then move the callers, one after another. Finally remove the old field, when nothing uses it any more.\n\nRecords that already exist also need the new field. Filling it in for them is called a backfill. Write it so that it can stop and continue, and check the special dates by hand.',
       },
       {
         title: 'Move a slice and compare',
-        text: 'A strangler fig migration diverts selected operations through an intercepting boundary to a replacement while the legacy software continues to serve the rest. Start with a read path. Use a shadow comparison, sending the same read to the new implementation without serving its result to users, then compare outputs and latency. A canary exposes a small, controlled audience or workload to the new path. Require agreed mismatch and freshness limits before expanding. Suppress external effects during shadow testing for any path that could write or send a message.',
+        text: 'In a strangler fig migration, a switch stands in front of the old system and sends some operations to the new one. Over time it sends more and more, until the old system has nothing left to do. The name comes from a plant that grows around a tree.\n\nBegin with reading. In a shadow comparison, each request also goes to the new system, but the user only sees the old answer. You compare the two answers and lose nothing if the new one is wrong. Make sure that the shadow copy cannot send letters or change records.\n\nAfter that comes a canary. A small group really uses the new system. Agree beforehand how many differences and how much delay you accept, and go on only if the result stays inside those limits.',
       },
       {
         title: 'Separate traffic rollback from state rollback',
-        text: 'Keep legacy as the only writer while the new reader is compared. When the new service takes write authority, stop or fence old writers first, meaning prevent them from accepting further writes, and reconcile records through the cutover point. Record compatible fallback options and practise them. Reconcile acknowledged records, unexpired request outcomes, pending delivery intents and evidence of completed deliveries before restoring the old writer. Retry a request whose reply was lost and check that the original receipt is returned. Check that its intent is delivered once or remains safely pending. Pause or fence writers throughout reconciliation. A forward fix can preserve accepted facts when the old system cannot represent them.',
+        text: 'Sending readers back to the old system is easy. Records are harder.\n\nWhile you compare reading, the old system stays the only writer. When the new one takes over, first stop the old writer. This is called fencing: the old writer is prevented from accepting anything more. Then check that all records up to this moment have arrived, and only then let the new writer start.\n\nSuppose that you have to go back after the new system has accepted three changes. The old store does not know them. Stop the new writer, bring the three changes back, check them, and only then start the old writer. Look also at requests that were never answered and at messages that were still waiting to be sent, so that nothing is lost or sent twice.\n\nSometimes the old system has no place for the new data. Then repairing the new system is safer than going back.',
       },
     ],
     examples: [{
@@ -175,19 +194,22 @@ export const advanced = [
     outcome: 'Assemble a traceable claim, a reproducible comparison and a counterexample with a disposition.',
     minutes: 14,
     prerequisites: ['incremental-modernisation', 'reliability-and-resilience', 'evaluating-tradeoffs'],
-    intuition: 'A reviewer asks whether the booking service can honestly promise prompt confirmation through a delivery outage. The proposal contains a diagram and a benchmark with every dependency healthy.',
+    intuition: 'A reviewer asks a simple question: “Will readers still get their confirmation while the reminders are down?” The team shows a neat diagram and a speed test. In that test, nothing was broken. Both are fine pieces of work, and neither answers the question.',
+    markdown: true,
+    figureAfter: 'State the claim and walk its scenario',
+    conceptFigures: { 'Reproduce the comparison': 'count-the-timeouts', 'Give every unresolved risk a disposition': 'map-of-the-evidence' },
     concepts: [
       {
         title: 'State the claim and walk its scenario',
-        text: 'Start with a requirement ID, the user’s operation and operating condition. Walk the runtime view using a representative request. Name the write authority, success point and shared dependencies. Show the degraded outcome from the user’s perspective. Ask what happens if the response is lost, an old writer remains live or an isolation assumption fails. Record the counterexample and which condition or design decision it challenges.',
+        text: 'Begin with one claim, and name the requirement it belongs to, the operation, and the conditions. Then walk through it with one real request. Who may write? When is the booking safe? What do several parts share?\n\nA good reviewer looks for a counterexample, which is a case in which the claim fails. What if the reply is lost? What if an old writer is still running? What if the store itself stops?\n\nA counterexample does not always sink the design. Often it shows where the claim ends. Write it down, together with the condition or decision that it touches.',
       },
       {
         title: 'Reproduce the comparison',
-        text: 'State the input workload, fault, version or configuration, sample size and measurement method. Publish both outcome numerator and denominator. Keep predicted and measured results labelled. A model run can check arithmetic and reveal sensitivity. A controlled scenario test can establish behaviour for one configuration. Neither establishes operation outside the tested or modelled envelope. Make exclusions explicit so reviewers can challenge them.',
+        text: 'Someone else should be able to repeat your test and get the same picture. State the load, the fault, the version, the settings, the number of requests and how you measured.\n\nGive both numbers behind each percentage. “100%” sounds perfect. “100 of 100, and we left out four that never answered” does not.\n\nKeep apart what a model predicted and what a test measured. A model can check your arithmetic. A test shows how one configuration behaved once. Neither says anything about conditions that you did not try, so name what you left out.',
       },
       {
         title: 'Give every unresolved risk a disposition',
-        text: 'Name the person who owns the next piece of evidence and what decision it can change. Record whether the team accepts the risk in a stated scope, will revise and retest the design, or will decide after gathering more evidence. Preserve a link from the decision to the views, tests and open risks. Track a rollback or recovery demonstration alongside release eligibility when state changes authority. Reviewers should be able to reproduce the decision under the stated inputs and identify where a changed assumption affects it.',
+        text: 'Some questions will stay open. A disposition says what happens with each of them.\n\nThere are three honest answers. The team accepts the risk, within stated limits. It changes the design and tests again. Or it waits for more evidence, with a name and a date.\n\nConnect the decision to the views, the tests and the open risks. If the change moves records to a new writer, practise the way back as well, before the release is approved.\n\nA reviewer who repeats your steps with the same inputs should reach the same decision. And they should be able to say which change in the assumptions would lead to another one.',
       },
     ],
     examples: [{

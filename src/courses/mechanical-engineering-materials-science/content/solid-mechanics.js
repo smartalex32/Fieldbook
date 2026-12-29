@@ -164,7 +164,7 @@ export const stressStrainLessons = [
     ],
     examples: [{
       title: 'A36 steel pulled to 5% strain',
-      text: String.raw`In the model, A36 steel at \(\varepsilon=0.05\) reaches \(\sigma=383.5\) MPa. Elastic recovery is \(383.5/200\,000=0.00192\), so the permanent strain is \(0.050-0.0019=0.0481\), about 4.8%. At its tensile strength, \(\varepsilon_u=0.16\) and \(\sigma=450\) MPa, so \(\sigma_T=450(1.16)=522\) MPa and \(\varepsilon_T=\ln1.16=0.148\). The true stress at the point of necking is 16% above the engineering stress.`,
+      text: String.raw`Switch from aluminium to A36 steel and keep the strain at 5%. In the model, A36 steel at \(\varepsilon=0.05\) reaches \(\sigma=383.5\) MPa. Elastic recovery is \(383.5/200\,000=0.00192\), so the permanent strain is \(0.050-0.0019=0.0481\), about 4.8%. At its tensile strength, \(\varepsilon_u=0.16\) and \(\sigma=450\) MPa, so \(\sigma_T=450(1.16)=522\) MPa and \(\varepsilon_T=\ln1.16=0.148\). The true stress at the point of necking is 16% above the engineering stress.`,
     }],
     questions: [
       {

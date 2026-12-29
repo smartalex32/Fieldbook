@@ -257,7 +257,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
       ['Stress range Δσ', `${range} MPa`],
     ]}
     takeaway={fracture
-      ? 'Stress intensity grows with both the stress and the square root of crack length. When it reaches the material’s toughness the crack runs unstably, so a tough metal tolerates a crack many millimetres long while glass fails from a flaw far smaller than a millimetre.'
+      ? 'Stress intensity grows with both the stress and the square root of crack length. When it reaches the material’s toughness the crack grows unstably. At 150 MPa with geometry factor Y = 1, the glass preset reaches this limit at about 0.008 mm. At 10 MPa it takes a 1.79 mm flaw.'
       : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Most of the life is spent while the crack is still short, so finding cracks early buys far more inspection time than finding them late.'}
     notes={['Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration. The plate drawing is to scale across a 120 mm width; the crack opening and the dashed plastic-zone rings are exaggerated.']}
     table={{ summary: fracture ? 'Inspect critical crack lengths' : 'Inspect crack growth samples',

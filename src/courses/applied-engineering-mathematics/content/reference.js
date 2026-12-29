@@ -22,7 +22,7 @@ export const glossary = [
   [['Superposition'], 'Addition of component responses to obtain the combined response of a linear system.'],
   [['Unit vector', 'unit vectors'], 'A vector of magnitude one. It describes direction when obtained by dividing a nonzero vector by its magnitude.'],
   [['Dot product'], 'The scalar obtained by multiplying matching vector components and adding the products. With a unit direction it gives the signed component along that direction.'],
-  [['Cross product'], 'A three-dimensional vector perpendicular to its two operands. Its direction follows the right-hand rule and reversing the operand order reverses it.'],
+  [['Cross product'], 'A three-dimensional vector perpendicular to its two operands. If the vectors are parallel or either is zero, the result is zero and has no direction. Otherwise the right-hand rule gives its direction. Swapping the two vectors reverses it.'],
   [['Moment', 'moments'], 'A turning effect about a chosen point or axis. For a force about a point, take the cross product of the lever-arm vector with the applied force.'],
   [['Gaussian elimination', 'elimination'], 'Row operations that successively eliminate variables in a linear system while preserving its solutions.'],
   [['Transpose'], 'The matrix produced by swapping rows and columns.'],

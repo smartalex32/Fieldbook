@@ -52,6 +52,8 @@ export default {
     "r_out": "Output price in US dollars per million tokens."
   },
   "weights-and-training": {
+    "N": "Number of weights stored for the model.",
+    "b": "Number of bits used to store each weight.",
     "M_W": "Memory occupied by model weights alone, in bytes before metadata and padding.",
   },
 };

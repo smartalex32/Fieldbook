@@ -32,7 +32,11 @@ export const followEvidence = [
     check: ['Two rankings put a relevant passage first. One puts a second relevant passage at rank 2. Which measure gives the fraction of the known relevant set retrieved at cutoff 2?', ['The reciprocal rank of the first hit.', 'The precision across two result slots.', 'The recall within two result slots.'], 2, 'Recall uses the known relevant set as its denominator. The first hit stays at rank 1 in both rankings.'],
     lab: 'retrieval', labOptions: { initialCutoff: 3, showClaims: false }, labPrompt: 'At cutoff 3 one of the two relevant passages is inside the line. Move the cutoff to 2 and then to 4. Then choose “Unassessed relevance” and see why no score appears.',
     labModelNote: 'The saved ranking never changes. Where relevant passages are known, every passage has been judged.',
-    equationNotation: { k: 'Number of ranked result slots inspected. A positive count.' },
+    equationNotation: {
+      k: 'Number of ranked result slots inspected. A positive count.',
+      P_k: 'Fraction of the inspected slots that contain a relevant passage.',
+      R_k: 'Fraction of all known relevant passages found in the inspected slots.',
+    },
     figureAfter: 'Count within the cutoff',
     conceptFigures: { 'Declare what counts as relevant': 'judged-relevant', 'Check when the first useful item appears': 'first-useful-rank' },
     cites: ['retrieval', 'stanford'],
@@ -138,6 +142,9 @@ export const compareJudgement = [
   }),
   practice({
     id: 'measure-rater-agreement', title: 'Measure agreement and inspect disagreement',
+    equationNotation: {
+      κ: 'Share of possible agreement beyond chance that the two reviewers achieved.',
+    },
     summary: 'Seven matching labels tell part of the story. Each rater’s use of the two categories supplies the comparison.',
     outcome: 'Use paired counts and Cohen’s kappa to describe how two people applied a binary rubric.',
     prerequisites: ['design-human-review'],

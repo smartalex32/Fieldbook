@@ -104,7 +104,9 @@ export default function PressureLab() {
       ['Resultant force', fixed(result.force / 1000, 2) + ' kN'],
       ['Centre of pressure depth', result.pressureDepth === null ? 'No resultant' : fixed(result.pressureDepth, 3) + ' m'],
     ]} />
-    <Takeaway>Pressure grows in a straight line with depth, so the arrows lengthen down the panel. The force acts at the diamond, below the area centre, because the deep part pushes harder. Lower the whole panel and the pressures become more even, so the diamond moves towards the square.</Takeaway>
+    <Takeaway>{hasForce
+      ? 'Pressure grows in a straight line with depth, so the arrows lengthen down the panel. The force acts at the diamond, below the area centre, because the deep part pushes harder. Lower the whole panel and the pressures become more even, so the diamond moves towards the square.'
+      : 'A panel of zero length has no area. The force is zero and there is no centre of pressure.'}</Takeaway>
     <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The ruler gives depth below the surface at the drawing scale. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
     <ExactValues title="Inspect pressure and hinge values" columns={['Quantity', 'Value', 'Unit']} rows={[
       ...(result.centroidDepth === null ? [] : [['Area centre depth', fixed(result.centroidDepth, 4), 'm']]),

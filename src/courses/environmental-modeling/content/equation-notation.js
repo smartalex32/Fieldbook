@@ -19,6 +19,7 @@ export default {
     t: 'Time since the start of the runoff event, in hours.',
   },
   'air-pressure-and-energy': {
+    T: 'Rise in the planet’s temperature above its starting value, in kelvins.',
     I: 'Net energy imbalance in watts per square metre.',
     'λ': 'Restoring feedback, the additional outgoing power per square metre per kelvin of warming.',
   },
@@ -48,6 +49,7 @@ export default {
     t: 'Elapsed time in hours.',
   },
   'assimilation-and-state': {
+    V_o: 'Variance of the error in observed water storage, in squared cubic metres.',
     S_f: 'Forecast water storage in cubic metres.',
     S_a: 'Analysed water storage in cubic metres after applying the observation correction.',
     S_o: 'Observed water storage in cubic metres.',

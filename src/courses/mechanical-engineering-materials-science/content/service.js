@@ -152,12 +152,12 @@ export const serviceLessons = [
       },
       {
         title: 'Cost and volume',
-        text: String.raw`Processes differ in tooling cost and per-part cost. A die or mould costs a lot to make and little per part. Machining from stock needs no tooling and costs more per part. The break-even volume where the total costs match is \(N=\dfrac{C_{tool}}{c_{machine}-c_{cast}}\). Also check the buy-to-fly ratio, the mass of stock bought for each kilogram of finished part. High values mean waste.`,
+        text: String.raw`Processes differ in tooling cost and per-part cost. A die or mould costs a lot to make and little per part. Here “no tooling” means the quote includes the cutting tools in the price per part. Machining costs more per part but has no separate tooling charge. The break-even volume where the total costs match is \(N=\dfrac{C_{tool}}{c_{machine}-c_{cast}}\). Also check the buy-to-fly ratio, the mass of stock bought for each kilogram of finished part. High values mean waste.`,
       },
     ],
     examples: [{
       title: 'Machine it or cast it?',
-      text: String.raw`Machining from billet costs 50 cost units per part with no tooling. A die casting costs 5 per part after a 40 000 unit tool. Break-even is \(40\,000/(50-5)=889\) parts, so machining wins below about 900 parts. A 2 kg bracket cut from a 10 kg billet has a buy-to-fly ratio of 5, wasting 8 kg of material per part.`,
+      text: String.raw`Machining from billet costs 50 cost units per part with no separate tooling charge. A die casting costs 5 per part after a 40 000 unit tool. Break-even is \(40\,000/(50-5)\approx889\) parts. Casting first costs less at 889 parts. A 2 kg bracket cut from a 10 kg billet has a buy-to-fly ratio of 5, wasting 8 kg of material per part.`,
     }],
     questions: [
       {

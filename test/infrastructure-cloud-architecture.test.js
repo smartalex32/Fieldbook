@@ -5,7 +5,7 @@ import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import definition from '../src/courses/infrastructure-cloud-architecture/course.js';
 import {
-  estimateCapacity, estimateMonthlyCost, estimateRecovery, estimateStorage, traceRequest,
+  estimateCapacity, estimateMonthlyCost, estimateRecovery, estimateStorage, lowestCostOptions, queueOutcome, storageTicks, traceRequest,
 } from '../src/courses/infrastructure-cloud-architecture/labs/models.js';
 
 const prefix = '#course/' + definition.id;
@@ -130,4 +130,24 @@ test('monthly fixture preserves fixed costs, transfer sensitivity and the hybrid
   assert.equal(estimateMonthlyCost(60, 6300).hybrid, 2500);
   assert.equal(estimateMonthlyCost(60, 11450).cloud, 2500);
   assert.equal(estimateMonthlyCost(720, 20000).hybrid, 4652);
+});
+
+test('the timeline distinguishes growth, a standing queue, recovery and no queue', () => {
+  const outcome = (demand, ceiling, startup = 30) => queueOutcome(demand, estimateCapacity(demand, startup, ceiling));
+  assert.match(outcome(140, 2), /growing by 40 jobs\/s/);
+  assert.match(outcome(140, 2, 0), /growing by 40 jobs\/s/);
+  assert.match(outcome(150, 3), /stays at 1500 jobs/);
+  assert.match(outcome(140, 4), /clears the queue in 20 s/);
+  assert.match(outcome(80, 4), /stays empty/);
+  assert.match(outcome(0, 4), /stays empty/);
+});
+
+test('storage axes show the full byte and concurrency ceilings', () => {
+  assert.ok(storageTicks.ops.at(-1) >= 500 * 1000 / 1);
+  assert.ok(storageTicks.bytes.at(-1) >= 32 * 1000 / 1 * 256 / 1000);
+});
+
+test('cost comparison marks all and only the lowest totals', () => {
+  assert.deepEqual(lowestCostOptions(estimateMonthlyCost(320, 1100)), ['owned', 'hybrid']);
+  assert.deepEqual(lowestCostOptions(estimateMonthlyCost(60, 2000)), ['cloud']);
 });

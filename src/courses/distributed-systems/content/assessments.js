@@ -2,8 +2,8 @@ import { review } from './lesson.js';
 
 export const modelReview = review('system-models-review', 'Review · System and failure models', [
   ['distributed-state', 'Two readers race for the last copy while their displays are stale. Which state proves the outcome?',
-    ['The earliest kiosk timestamp', 'The reservation owner’s atomic result', 'The most recent catalog refresh'], 1,
-    'Catalog copies are observations. The owner’s atomic operation decides the hold.'],
+    ['The earliest kiosk timestamp', 'The reservation owner’s atomic result', 'The most recent catalogue refresh'], 1,
+    'Catalogue copies are observations. The owner’s atomic operation decides the hold.'],
   ['partial-failure', 'Two paths share a 120 ms deadline. One commits at 40 ms but loses its reply and the other loses its request. Which result do both callers see?',
     ['Unknown', 'Committed', 'Aborted'], 0,
     'The observed timeout hides which of the two paths occurred.'],
@@ -14,7 +14,7 @@ export const modelReview = review('system-models-review', 'Review · System and 
 
 export const communicationReview = review('service-communication-review', 'Review · Calls and messages', [
   ['request-reply', 'An HTTP hold request yields 202 and a job identifier. Which user-facing status follows from that evidence?',
-    ['Hold confirmed', 'Hold canceled', 'Request accepted'], 2,
+    ['Hold confirmed', 'Hold cancelled', 'Request accepted'], 2,
     'The acknowledgement covers acceptance. Completion needs separate evidence.'],
   ['queues-streams-pubsub', 'Two consumers need separate ordered replay of changes for a book. Which routing fits?',
     ['Key the retained stream by book with independent consumer positions', 'Spread each book’s events randomly with one shared position', 'Use one acknowledged queue and alternate workers across teams'], 0,
@@ -41,10 +41,10 @@ export const storageReview = review('data-replication-review', 'Review · Copies
     ['Two replicas', 'Three replicas', 'Four replicas'], 1,
     'Three plus two equals five, which can leave disjoint sets. Three plus three exceeds five.'],
   ['consistency-contracts', 'A successful hold update ends before a separate read begins, and the read returns the old value. What does this show if no other update intervened?',
-    ['The history violates linearizability', 'The history proves eventual convergence', 'The history violates all consistency models'], 0,
-    'A linearizable history must respect the completed update before the later read.'],
-  ['partitions-and-pacelc', 'Catalog reads use a local copy when links are healthy to avoid a 45 ms round trip. What trade-off is this?',
-    ['Partition availability for partition consistency', 'Healthy-path latency for stronger freshness', 'Clock uncertainty for request throughput'], 1,
+    ['The history violates linearisability', 'The history proves eventual convergence', 'The history violates all consistency models'], 0,
+    'A linearisable history must respect the completed update before the later read.'],
+  ['partitions-and-pacelc', 'Catalogue reads use a local copy when links are healthy to avoid a 45 ms round trip. What trade-off is this?',
+    ['Partition availability for partition consistency', 'Weaker freshness for lower healthy-path latency', 'Clock uncertainty for request throughput'], 1,
     'PACELC’s else case compares healthy latency with the consistency provided by coordination.'],
 ]);
 
@@ -92,14 +92,14 @@ export const evidenceReview = review('architecture-evidence-review', 'Review · 
     ['Drop the reply after commit and retry the same key', 'Drop every request before the service receives it', 'Restart a read-only cache before a healthy hold request'], 0,
     'Only the first creates an unknown caller result after a durable mutation.'],
   ['architecture-selection', 'Search may be stale temporarily but confirmed holds must stay unique. Which architecture fits a branch partition?',
-    ['Confirm hold writes at every local catalog replica', 'Let each isolated branch accept holds from its latest replica', 'Allow labelled stale search and require authority for confirmed holds'], 2,
-    'Specify behavior per operation. Search can keep its weaker guarantee while hold allocation requires current authority.'],
+    ['Confirm hold writes at every local catalogue replica', 'Let each isolated branch accept holds from its latest replica', 'Allow labelled stale search and require authority for confirmed holds'], 2,
+    'Specify behaviour per operation. Search can keep its weaker guarantee while hold allocation requires current authority.'],
 ]);
 
 export const capstone = {
   ...review('library-service-capstone', 'Capstone · Harbor County Library', [
     ['partitions-and-pacelc', 'East is isolated from the other two copies. How should it handle a request for the last copy?',
-      ['Confirm using the last replicated catalog state', 'Assign a hold when a second kiosk retries the same copy', 'Wait or reject until the owner can confirm the hold'], 2,
+      ['Confirm using the last replicated catalogue state', 'Assign a hold when a second kiosk retries the same copy', 'Wait or reject until the owner can confirm the hold'], 2,
       'The last-copy invariant requires evidence from the authoritative path.'],
     ['delivery-and-idempotency', 'The client retries a timed-out operation. Which key should it send?',
       ['The original caller-scoped operation key', 'A new unique key for each retry', 'The trace ID of a different successful call'], 0,
@@ -111,9 +111,9 @@ export const capstone = {
       ['Whether the hold persisted in the final store', 'Whether the fault was within the declared model', 'Whether the queue recovered within its objective'], 2,
       'The durable reservation count checks one safety claim. Recovery requires time and backlog evidence.'],
   ]),
-  description: 'Use a design record and synthetic histories to defend a library reservation and catalog architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',
+  description: 'Use a design record and synthetic histories to defend a library reservation and catalogue architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',
   task: [
-    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalog data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
+    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalogue data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
     '1. Draw a service diagram and list the owner, acknowledgement boundary and consistency promise for lookup, reservation and notification. Compare a single-owner design with replicated or sharded ownership and write down when you would switch.',
     '2. Use the exchange, replica and capacity labs or the Node fixtures on the Sources page to capture a baseline, a lost reply, an isolated replica and a worker outage. The lab uses 50 requests/s per worker to show queue mechanics. Calculate the capstone’s capacity separately from the figures above. Record control values and the model’s limits. Sketch a durable state history for a retry and relay replay with stable keys.',
     '3. Compute the post-fault deficit and the upper bound on the steady-state success fraction. Change one operating control or capacity assumption and predict its effect on the objective. Specify a controlled load test that could disprove the 200 ms objective, including timeouts, rejected requests, queue age and what counts as successful recovery.',
@@ -122,7 +122,7 @@ export const capstone = {
   criteria: [
     'The diagram locates authoritative state and defines consistency, acknowledgement and a distinct user-visible outcome for each operation.',
     'The fault model declares reachability, durable recovery and correlated failures. The last-copy invariant holds through the illustrated partition and retry histories.',
-    'The record gives repeatable lab settings, traces, observations and a clear limit on how the synthetic results generalize.',
+    'The record gives repeatable lab settings, traces, observations and a clear limit on how the synthetic results generalise.',
     'The calculation identifies the 10 lookups/s deficit and the 110/120 ≈ 91.7% capacity ceiling. Show how the proposed change affects the objective, count misses against attempted work and check recovery.',
     'The alternatives are compared against the actual requirements, and the decision includes a concrete trigger for reconsideration.',
   ],

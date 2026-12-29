@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup, PlaybackBar, PlotStage, usePlayback } from '../../../components/lab/LabBench.jsx';
-import { estimateCapacity } from './models.js';
+import { estimateCapacity, queueOutcome } from './models.js';
 import {
   axis, chartFrame, danger, SystemLab, ink, muted, plotFill, SectionPlot, signal, T, Takeaway, violet, wave,
 } from '../../../components/lab/SystemPlot.jsx';
@@ -38,11 +38,11 @@ function horizonFor(startup, result) {
   return Math.ceil(raw / step) * step;
 }
 
-function WorkerRack({ result, startup, time }) {
+function WorkerRack({ result, startup, time, ceiling }) {
   const hatch = useId();
   const ready = time === null || time >= startup;
   return <SectionPlot height={96}
-    label={`Worker pool: ${result.requestedReplicas} requested, ${result.readyReplicas} allowed by the ceiling, ${ready ? 'new workers ready' : 'new workers still starting'}.`}>
+    label={`Worker pool: ${result.requestedReplicas} requested, ${result.readyReplicas} allowed by the ceiling, ${result.readyReplicas === initialWorkers ? 'no new workers' : ready ? 'new workers ready' : 'new workers still starting'}.`}>
     {width => {
       const pad = 6;
       const gap = width < 420 ? 4 : 7;
@@ -72,12 +72,12 @@ function WorkerRack({ result, startup, time }) {
           </g>;
         })}
         <T x={pad} y={13} tone={ink} weight={650}>{result.readyReplicas} of {result.requestedReplicas} requested workers allowed</T>
-        {result.readyReplicas < maxWorkers && <g>
-          <line x1={x(result.readyReplicas) - gap / 2} x2={x(result.readyReplicas) - gap / 2} y1={18} y2={70} stroke={danger} strokeWidth="2" />
-          <T x={Math.min(width - 4, Math.max(pad, x(result.readyReplicas) - gap / 2))} y={84}
-            anchor={x(result.readyReplicas) > width - 100 ? 'end' : x(result.readyReplicas) < 100 ? 'start' : 'middle'} tone={danger} weight={600}>ceiling</T>
+        {ceiling < maxWorkers && <g>
+          <line x1={x(ceiling) - gap / 2} x2={x(ceiling) - gap / 2} y1={18} y2={70} stroke={danger} strokeWidth="2" />
+          <T x={Math.min(width - 4, Math.max(pad, x(ceiling) - gap / 2))} y={84}
+            anchor={x(ceiling) > width - 100 ? 'end' : x(ceiling) < 100 ? 'start' : 'middle'} tone={danger} weight={600}>ceiling</T>
         </g>}
-        <T x={pad} y={84} size={11}>{x(result.readyReplicas) < 220 ? '' : '50 jobs/s each when ready'}</T>
+        <T x={pad} y={84} size={11}>{x(ceiling) < 220 ? '' : '50 jobs/s each when ready'}</T>
       </>;
     }}
   </SectionPlot>;
@@ -94,7 +94,7 @@ function Timeline({ demand, startup, result, time }) {
   const xTicks = ticks(horizon, 5).filter(value => value <= horizon).map(value => [value, value]);
   const clearsAt = result.drainSeconds === null ? null : startup + result.drainSeconds;
   return <SectionPlot height={330}
-    label={`Timeline over ${horizon} s. Demand ${demand} jobs/s; ready capacity ${initialWorkers * workerRate} jobs/s until ${startup} s, then ${result.capacity} jobs/s. Backlog peaks at ${quantity(result.backlog, 'jobs')} when workers become ready and ${clearsAt === null ? 'does not clear' : `clears at ${fixed(clearsAt, 0)} s`}.`}>
+    label={`Timeline over ${horizon} s. Demand ${demand} jobs/s; ready capacity ${initialWorkers * workerRate} jobs/s until ${startup} s, then ${result.capacity} jobs/s. At ${startup} s, ${result.backlog} jobs are waiting. ${queueOutcome(demand, result)}`}>
     {width => {
       const top = chartFrame({
         width, height: 160, left: 48, top: 24, bottom: 33,
@@ -116,7 +116,7 @@ function Timeline({ demand, startup, result, time }) {
         <g>
           {top.frame}
           <rect x={sx(0)} y={top.box.top} width={Math.max(0, startX - sx(0))} height={top.box.bottom - top.box.top} fill={signal} fillOpacity=".08" />
-          {startX - sx(0) > 155 && <T x={startX - 4} y={top.box.top + 12} anchor="end" tone={signal} size={11} weight={600}>workers starting</T>}
+          {startX - sx(0) > 155 && <T x={startX - 4} y={top.box.top + 12} anchor="end" tone={signal} size={11} weight={600}>{result.readyReplicas > initialWorkers ? 'workers starting' : 'observation interval'}</T>}
           {result.requestedReplicas > result.readyReplicas && <line x1={startX} x2={sx(horizon)} y1={top.sy(result.requestedReplicas * workerRate)}
             y2={top.sy(result.requestedReplicas * workerRate)} stroke={violet} strokeWidth="1.6" strokeDasharray="2 3" />}
           <line x1={sx(0)} x2={sx(horizon)} y1={top.sy(demand)} y2={top.sy(demand)} stroke={signal} strokeWidth="2.2" strokeDasharray="7 4" />
@@ -138,7 +138,7 @@ function Timeline({ demand, startup, result, time }) {
             <line x1={sx(clearsAt)} x2={sx(clearsAt)} y1={bottom.box.top} y2={bottom.box.bottom} stroke={wave} strokeDasharray="3 3" />
             <T x={Math.min(width - 4, sx(clearsAt) + 4)} y={bottom.box.bottom - 6} anchor={sx(clearsAt) > width - 90 ? 'end' : 'start'} tone={wave} weight={650}>clear</T>
           </g>}
-          {clearsAt !== null && clearsAt > horizon && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={wave} weight={650}>clears at {fixed(clearsAt, 0)} s →</T>}
+          {clearsAt !== null && clearsAt > horizon && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={wave} weight={650}>clears at {quantity(clearsAt, 's')} →</T>}
           {clearsAt === null && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={danger} weight={650}>does not clear</T>}
         </g>
         {startup > 0 && <line x1={startX} x2={startX} y1={top.box.top} y2={160 + bottom.box.bottom} stroke={axis} strokeDasharray="4 3" />}
@@ -175,10 +175,10 @@ export function CapacityLab() {
   const drainTone = result.drainSeconds === null ? 'danger' : result.backlog > 0 ? 'signal' : 'success';
 
   return <SystemLab>
-    <PlotStage formula="workers = ceil(demand ÷ 35), capped · backlog = max(0, demand − 100) × startup"
-      status={result.drainSeconds === null ? 'Backlog never clears' : result.backlog === 0 ? 'No backlog' : `Clears ${fixed(result.drainSeconds, 0)} s after ready`}
+    <PlotStage formula="workers = min(ceiling, max(2, ceil(demand ÷ 35))) · backlog = max(0, demand − 100) × startup"
+      status={result.drainSeconds === null ? 'Backlog never clears' : result.backlog === 0 ? 'No backlog' : `Clears ${quantity(result.drainSeconds, 's')} after ready`}
       tone={drainTone} captionLeft="Constant demand from t = 0 · two workers already running" captionRight="Schematic time axis">
-      <WorkerRack result={result} startup={startup} time={time} />
+      <WorkerRack ceiling={ceiling} result={result} startup={startup} time={time} />
       <Timeline demand={demand} startup={startup} result={result} time={time} />
       <PlaybackBar playing={running} stepLabel="+10 s"
         readout={time === null ? 'Still view · press play to run the clock' : `t = ${fixed(time, 0)} s · queue ${fixed(queueNow, 0)} jobs`}
@@ -203,7 +203,7 @@ export function CapacityLab() {
       ['Backlog after interval', quantity(result.backlog, 'jobs'), result.backlog > 0 ? 'signal' : undefined],
       ['Time to clear after interval', result.drainSeconds === null ? 'Does not clear' : quantity(result.drainSeconds, 's'), drainTone],
     ]} /></div>
-    <Takeaway>Scaling out does not help until new workers are ready, so the queue grows during startup. It only drains if ready capacity is above demand; a low ceiling can leave it growing for good.</Takeaway>
+    <Takeaway>At {startup} s, {result.backlog} jobs are waiting. {queueOutcome(demand, result)}</Takeaway>
     <p className="lab-caption">The model starts with two workers and targets 35 jobs/s per worker for sizing. Ready workers serve up to 50 jobs/s each when draining the queue. Demand is constant and new workers become ready together.</p>
   </SystemLab>;
 }

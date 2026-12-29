@@ -230,7 +230,7 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
     ]}
     takeaway={showPower
       ? 'Only the part of the current in step with the voltage delivers average power. As the lag grows, active power falls with cos φ while the reactive part, which only shuttles energy back and forth, grows.'
-      : 'A phasor is a rotating arrow whose shadow on the real axis traces the waveform. The angle between the two arrows is the same as the time shift between their peaks.'}
+      : 'A phasor is a rotating arrow whose shadow on the real axis traces the waveform. Divide the angle between the arrows by 360° to get the fraction of a cycle between peaks. At 50 Hz, a 90° lag means a delay of 5 ms.'}
     notes={'Single-phase sinusoids in steady state. Each waveform and arrow has unit peak or length, so compare shapes and timing, not size.' + (showPower ? ' The power values use the selected RMS amplitudes.' : '')}>
     <StagePair>
       <PlotStage formula="v = √2 V cos ωt · i = √2 I cos(ωt − φ)" status={lag > 0 ? `CURRENT LAGS ${lag}°` : lag < 0 ? `CURRENT LEADS ${-lag}°` : 'IN PHASE'}
@@ -354,7 +354,7 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
       ['Input impedance magnitude', result.impedanceMagnitude.toFixed(1) + ' Ω'],
     ]}
     takeaway={mode === 'rc'
-      ? 'A capacitor passes more current as frequency rises, so less signal stays across it. Below the corner the output follows the input; at the corner it is 3 dB down and 45° behind; above it falls by 20 dB for every tenfold rise.'
+      ? 'A capacitor passes more current as frequency rises, so less signal stays across it. Well below the corner the output follows the input. At the corner it is 3 dB down and 45° behind. Far above the corner the fall approaches 20 dB per tenfold rise in frequency.'
       : 'At resonance the inductor and capacitor cancel, so the whole input appears across the resistor in phase. A smaller resistance gives a narrower, more selective peak.'}
     notes="Ideal source, unloaded voltage output and ideal components. RC uses 400 Ω and 100 µF. Series RLC uses 10 mH and 100 µF with the selected resistance. Values below −50 dB appear at the plot floor. The waveform strip is slowed to show the shape and timing.">
     <StagePair>

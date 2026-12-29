@@ -1,5 +1,6 @@
 // All quantities are SI except where the function name or parameter states otherwise.
 const gravity = 9.8;
+export const releaseHeightStep = 0.025;
 
 export function crateForces(mass, pull, staticCoefficient) {
   const normal = mass * gravity;

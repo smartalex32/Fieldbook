@@ -5,9 +5,9 @@ import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import { catalog } from '../src/courses.js';
 import course from '../src/courses/distributed-systems/course.js';
-import { diagrams } from '../src/courses/distributed-systems/content/diagrams.js';
 import {
-  capacityHistory, clockHistory, compareVectors, electionHistory, exchangeHistory, replicaHistory, replicaMajority,
+  capacityHistory, clockHistory, commitHistory, compareVectors, electionHistory, exchangeHistory, fanoutSuccess, fencingHistory, interleaveHistory,
+  intervalOrder, placeRead, quorumOverlap, redeliveryHistory, replicaHistory, replicaMajority, retryCalls, sagaHistory, voterGroups,
 } from '../src/courses/distributed-systems/labs/models.js';
 
 const { courses: [indexed] } = indexCatalog([course]);
@@ -23,7 +23,6 @@ test('the standalone course has linked practice, assessments and media in prereq
   assert.equal(indexed.assessments.size, 33);
   assert.equal(lessons.reduce((minutes, lesson) => minutes + lesson.minutes, 120), course.overview.minutes);
   assert.deepEqual(Object.keys(course.labs), lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab));
-  assert.deepEqual(Object.keys(diagrams), lessons.filter(lesson => lesson.figureAfter).map(lesson => lesson.id));
 
   const seen = new Set();
   for (const lesson of lessons) {
@@ -34,7 +33,6 @@ test('the standalone course has linked practice, assessments and media in prereq
     assert.ok(lesson.sources.length > 0, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
     if (lesson.lab) {
-      assert.equal(lesson.labOptions.mode, lesson.lab);
       assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
     }
     if (lesson.figureAfter) {
@@ -200,4 +198,121 @@ test('point-of-use refreshers resolve to published lessons', () => {
   assert.deepEqual([...new Set(links.map(([, courseId, lessonId]) => courseId + '/' + lessonId))].sort(),
     ['computer-networking/transport-choices', 'concurrency-parallel-programming/conc-races-deadlocks-liveness']);
   for (const [, courseId, lessonId] of links) assert.ok(catalog.coursesById.get(courseId).lessonsById.has(lessonId));
+});
+
+test('two handlers break the rule only when both look before either adds', () => {
+  const orders = ['AABB', 'ABAB', 'ABBA', 'BAAB', 'BABA', 'BBAA'];
+  const broken = orders.filter(order => interleaveHistory([...order]).at(-1).list.length > 1);
+  assert.deepEqual(broken, ['ABAB', 'ABBA', 'BAAB', 'BABA']);
+  for (const order of ['AB', 'BA']) assert.deepEqual(interleaveHistory([...order], true).at(-1).list, [order[0]]);
+});
+
+test('separate calls multiply their chance of being fast and a shared stall does not', () => {
+  assert.ok(Math.abs(fanoutSuccess(5, 0.99) - 0.95099) < 1e-5);
+  assert.equal(fanoutSuccess(5, 0.99, true), 0.99);
+  assert.equal(fanoutSuccess(1, 0.95), 0.95);
+});
+
+test('a crash between the two worker steps repeats or loses the work, and a remembered key does neither', () => {
+  const holds = options => redeliveryHistory(options).saves.length;
+  assert.equal(holds({ crash: 'between' }), 2);
+  assert.equal(holds({ crash: 'between', remembers: true }), 1);
+  assert.equal(holds({ crash: 'between', ackFirst: true }), 0);
+  for (const crash of ['none', 'start']) for (const ackFirst of [false, true]) for (const remembers of [false, true]) assert.equal(holds({ crash, ackFirst, remembers }), 1);
+  assert.equal(redeliveryHistory({ crash: 'none' }).deliveries, 1);
+});
+
+test('interval order agrees with every pair of true times inside the bounds', () => {
+  for (let b = 90; b <= 120; b += 3) {
+    for (const boundA of [0, 4, 10]) {
+      for (const boundB of [0, 4, 10]) {
+        const [earliest, latest] = [b - boundB - (100 + boundA), b + boundB - (100 - boundA)];
+        const expected = earliest > 0 ? 'A first' : latest < 0 ? 'B first' : 'Open';
+        assert.equal(intervalOrder({ a: 100, b, boundA, boundB }), expected);
+      }
+    }
+  }
+});
+
+test('the worst-case overlap matches an enumeration of all write and read sets', () => {
+  const subsets = (count, size) => Array.from({ length: 2 ** count }, (_, mask) => [...Array(count).keys()].filter(index => mask >> index & 1)).filter(set => set.length === size);
+  for (let replicas = 3; replicas <= 5; replicas += 1) {
+    for (let written = 1; written <= replicas; written += 1) {
+      for (let read = 1; read <= replicas; read += 1) {
+        const least = Math.min(...subsets(replicas, written).flatMap(left => subsets(replicas, read).map(right => left.filter(index => right.includes(index)).length)));
+        assert.equal(quorumOverlap(replicas, written, read), least);
+      }
+    }
+  }
+});
+
+test('a legal read always gets two instants inside the operations in the order its value needs', () => {
+  for (let readStart = 0; readStart <= 40; readStart += 1) {
+    for (let length = 2; length <= 12; length += 1) {
+      for (const sawWrite of [false, true]) {
+        const readEnd = readStart + length;
+        const { legal, read, write } = placeRead({ readStart, readEnd, sawWrite });
+        assert.equal(legal, sawWrite ? readEnd >= 8 : readStart <= 22);
+        if (!legal) continue;
+        assert.ok(write >= 8 && write <= 22 && read >= readStart && read <= readEnd, `${readStart} ${length} ${sawWrite}`);
+        assert.ok(sawWrite ? write <= read : read <= write);
+      }
+    }
+  }
+});
+
+test('at most one side of a split can decide and stopped voters are counted once', () => {
+  for (let voters = 3; voters <= 7; voters += 1) {
+    for (let cutOff = 0; cutOff <= Math.floor(voters / 2); cutOff += 1) {
+      for (let stopped = 0; stopped <= voters; stopped += 1) {
+        const { groups, need, canLose } = voterGroups({ voters, cutOff, stopped });
+        assert.ok(groups.filter(({ canDecide }) => canDecide).length <= 1);
+        assert.equal(groups.reduce((sum, { live }) => sum + live, 0), voters - stopped);
+        assert.equal(need + canLose, voters);
+        if (!cutOff) assert.equal(groups[0].canDecide, stopped <= canLose);
+      }
+    }
+  }
+});
+
+test('a token check refuses the late write once the store has seen the newer token', () => {
+  const late = options => fencingHistory(options).writes.find(({ worker }) => worker === 'A');
+  assert.deepEqual([10, 15, 20, 30].map(pause => late({ pause }).accepted), [true, true, false, false]);
+  assert.equal(late({ pause: 30, check: false }).accepted, true);
+  assert.equal(late({ pause: 15 }).lateOwner, true);
+  assert.equal(late({ pause: 10 }).lateOwner, false);
+});
+
+test('two-phase commit leaves the branches apart only when a yes voter guesses after a saved commit', () => {
+  const broken = [];
+  for (const crash of ['none', 'before', 'after']) {
+    for (const west of ['waits', 'gives up', 'refuses']) {
+      const run = commitHistory({ crash, west });
+      if (!run.whole) broken.push([crash, west]);
+      assert.ok(run.finish.east <= run.moments.at(-1) && run.finish.west <= run.moments.at(-1));
+      if (run.decision === 'commit') assert.ok(run.messages.filter(({ kind }) => kind === 'commit').every(({ at }) => at > run.decided));
+      if (run.down) assert.ok(run.messages.every(({ from, at }) => from !== 0 || at < run.down.from || at > run.down.to));
+    }
+  }
+  assert.deepEqual(broken, [['after', 'gives up']]);
+  assert.equal(commitHistory({ crash: 'after' }).finish.west - commitHistory({ crash: 'none' }).finish.west, 72);
+});
+
+test('a saga ends with every step done or every finished step undone, and a repeated call changes nothing', () => {
+  for (const fails of ['none', 'supplies', 'mail']) {
+    const plain = sagaHistory({ fails });
+    const repeated = sagaHistory({ fails, lostReply: true });
+    assert.deepEqual(repeated.changes.map(({ service, state }) => service + ' ' + state), plain.changes.map(({ service, state }) => service + ' ' + state));
+    assert.equal(repeated.messages.length, plain.messages.length + 2);
+    assert.ok(repeated.end <= 106);
+  }
+  assert.deepEqual(sagaHistory({ fails: 'mail' }).changes.map(({ service, state }) => service + ' ' + state),
+    ['seats held', 'supplies reserved', 'mail refused', 'supplies released', 'seats released']);
+  assert.equal(sagaHistory().result, 'confirmed');
+});
+
+test('retries multiply through layers and add up at one layer', () => {
+  assert.deepEqual(retryCalls({ layers: 3, attempts: 3 }), [1, 3, 9, 27]);
+  assert.deepEqual(retryCalls({ layers: 3, attempts: 3, owner: 'last' }), [1, 1, 1, 3]);
+  assert.equal(retryCalls({ layers: 3, attempts: 4 }).at(-1), 64);
 });

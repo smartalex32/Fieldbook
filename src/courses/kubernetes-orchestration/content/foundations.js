@@ -33,7 +33,7 @@ export const desiredState = [
       ['Inspect before submitting', 'In a known training context, `kubectl diff -f cedar.yaml -n cedar` compares the proposed apply with live configuration. A server-side dry run sends the request through server processing without persisting the change. These checks end before the change runs. Apply a reviewed manifest to its intended destination, then check whether the workload can serve requests.'],
     ],
     examples: [['Read a small Pod description', [
-      'This YAML is for reading. Its image is a placeholder for an approved, pinned Cedar image.',
+      'Read this example without running it. The placeholder image uses a tag (`:training`). A tag can point to different content later. The Deployment example shows how a digest identifies a particular image.',
       '~~~yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cedar-demo\n  namespace: cedar\n  labels:\n    app: cedar\nspec:\n  containers:\n    - name: catalogue\n      image: registry.example.test/cedar/catalogue:training\n~~~',
       'In context lab-east, this identifies the Pod cedar-demo in namespace cedar. The list contains one container named catalogue. The label matches app=cedar. A stored copy of this file says nothing about whether a node has pulled the image.',
     ].join('\n\n')]],
@@ -178,7 +178,7 @@ export const placement = [
       ['Calculate the overlap and availability floor', 'The maximum surge (maxSurge) allows extra replicas above the desired count during a rolling update. Maximum unavailability (maxUnavailable) sets the planned reduction in availability. The controller rounds a percentage surge up and a percentage unavailable down. The availability budget is $$A_{min}=D-U.$$ Here $A_{min}$ is the planned minimum number of available replicas, $D$ is the desired number and $U$ is the resolved maximum unavailable count. These are counts of Pods. Node loss can still drop observed availability below the planned floor.'],
       ['Keep readiness and capacity as separate gates', 'A new copy needs a machine with room for it. It counts as available after it stays ready for the configured number of seconds (minReadySeconds). Pods that are shutting down can still use resources during the time allowed for them to exit. A stalled rollout can report ProgressDeadlineExceeded in the Deployment conditions. The controller reports the condition and keeps processing. An operator or delivery system must decide how to recover.'],
     ],
-    equationNotation: { 'A_{min}': 'Planned availability floor in replicas.', D: 'Desired replica count.', U: 'Resolved maximum unavailable replica count.' },
+    equationNotation: { 'A_{min}': 'Planned availability floor in replicas.', D: 'Desired replica count.', U: 'Maximum number of replicas allowed to be out of service during the update, after rounding.' },
     examples: [['Resolve the 25% budgets for three copies', 'Three × 25% = 0.75 replicas. Surge rounds up to 1 and unavailable rounds down to 0. The controller aims to keep at least 3 − 0 = 3 available and may target up to 3 + 1 = 4 non-terminating copies during the update. If the new copy fails readiness, the old three still meet the floor and none can be removed under this bounded scenario.']],
     applications: [
       'Read this synthetic Deployment before running the stepper. The image digest identifies an illustrative version at a reserved address. In a real release this would resolve to the approved catalogue build. The three replicas all share the same template.',

@@ -142,7 +142,7 @@ export const experiments = [
     minutes: 14,
     prerequisites: ['randomised-experiments', 'adjusted-regression'],
     figureAfter: 'Check the simple effects before averaging',
-    intuition: 'A cooling process has two temperature settings and two fan speeds. The useful speed may depend on the temperature you choose.',
+    intuition: 'A fan cools a machine inside an enclosure. Does switching from low to high speed reduce the temperature by the same amount with the enclosure open and closed?',
     concepts: [
       {
         title: 'Cover all combinations',

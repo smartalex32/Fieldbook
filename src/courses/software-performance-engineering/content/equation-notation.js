@@ -1,5 +1,6 @@
 export default {
   "load-and-capacity": {
+    "\\lambda": "Average number of requests passing through the system per second in steady operation.",
     "L": "Mean number of requests within the observation boundary.",
     "X": "System throughput in completed requests per second.",
     "W": "Mean time a request spends inside the boundary, in seconds.",
@@ -24,6 +25,7 @@ export default {
     "x_(⌈np⌉)": "Measurement at one-based rank ⌈np⌉ in the sorted sample."
   },
   "complexity-and-locality": {
+    "n": "Number of rows in the input list.",
     "S": "Overall speedup relative to the original serial runtime.",
     "f": "Fraction of the original runtime spent in the portion being accelerated.",
     "s": "Speedup factor of the accelerated portion alone."

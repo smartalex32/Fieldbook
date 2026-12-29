@@ -198,7 +198,7 @@ export function FemLab() {
       ['Exact stress at first element midpoint', `${exactMidpointStress.toFixed(1)} MPa`],
       ['Exact stress at fixed root', `${exactRootStress.toFixed(1)} MPa`],
     ]}
-    takeaway="Each element can only hold one stress, so a coarse mesh turns a smooth stress rise into a staircase and misses the peak. Refining the mesh shrinks the steps and the displacement error falls quickly, which is the evidence that the answer has converged."
+    takeaway="One element is exact for a uniform bar. For a tapered bar, each element holds one stress, so a coarse mesh turns a smooth stress rise into a staircase and misses the peak. Refining the mesh shrinks the steps and the displacement error falls quickly, which is the evidence that the answer has converged."
     notes={['One-dimensional steel bar, 1 m long and 1000 mm² at the root, with E = 200 GPa. The area tapers linearly. For this tip-loaded bar each element carries the same force and uses its midpoint area, so its constant stress equals the exact stress there. The exact root stress uses the root area. The plot shows absolute tip error. The readout and table show signed error, with negative values indicating that the mesh underestimates tip displacement.']}
     table={{ summary: 'Inspect convergence table', caption: 'Tip displacement and error at 1 to 32 elements', columns: ['Elements', 'FE tip (mm)', 'Signed error (%)'], rows }}>
     <PlotStage formula="k_e = E·A_e / ℓ_e · K u = f" status={`${elements} ${elements === 1 ? 'element' : 'elements'}`} captionLeft="Mesh of the tapered bar" captionRight="Darker = higher element stress">
@@ -230,7 +230,7 @@ export function FemLab() {
           series={[{ data: exactStress, tone: tone.teal, dash: '6 4', name: 'Exact stress' }, { data: stressSteps, tone: tone.amber, name: 'Element stress' }]} />
       </PlotStage>
     </DualStage>
-    <PlotStage formula="error = (u_FE − u_exact) / u_exact" status={`${(result.error * 100).toFixed(3)}%`} tone={errorTone} captionLeft="Convergence of the tip displacement" captionRight="Amber: current mesh">
+    <PlotStage formula="Plot: |u_FE − u_exact| / u_exact × 100%" status={`Signed error: ${(result.error * 100).toFixed(3)}%`} tone={errorTone} captionLeft="Convergence of the tip displacement" captionRight="Amber: current mesh">
       <LabPlot label={`Absolute tip displacement error in percent against the number of elements. At ${elements} elements the error is ${(Math.abs(result.error) * 100).toFixed(4)} percent.`}
         xLabel="Number of elements" yLabel="Absolute tip error (%)" xTicks={[0, 8, 16, 24, 32]} compactXTicks={[0, 16, 32]} yTicks={niceTicks(0, topError, 4)} height={220}
         series={[{ data: errorCurve, tone: tone.blue, name: 'Absolute tip error' }]}

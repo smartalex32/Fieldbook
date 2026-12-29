@@ -4,7 +4,7 @@ import test from 'node:test';
 import course from '../src/courses/advanced-materials-nanotechnology/course.js';
 import { catalog } from '../src/courses.js';
 import {
-  alignments, atomicStructures, carbonForms, compositeModulus, cubeScaling, screenEnclosures,
+  alignments, atomicStructures, carbonForms, compositeModulus, cubeScaling, wellProfile, screenEnclosures,
   stiffnessIndex, stripTransport, wellLevels,
 } from '../src/courses/advanced-materials-nanotechnology/labs/models.js';
 
@@ -89,6 +89,9 @@ test('structure views expose specific counts for geometric models', () => {
 test('separated cubes conserve volume and double area when halved per edge', () => {
   const intact = cubeScaling(100, 1);
   const split = cubeScaling(100, 2);
+  assert.equal(intact.exposedArea, 60000);
+  assert.equal(cubeScaling(100, 2, false).exposedArea, 60000);
+  assert.equal(split.exposedArea, 120000);
   assert.equal(intact.ratio, 6e7);
   assert.equal(split.ratio, 1.2e8);
   assert.equal(split.pieces, 8);
@@ -96,6 +99,16 @@ test('separated cubes conserve volume and double area when halved per edge', () 
   assert.equal(split.totalArea / intact.totalArea, 2);
   assert.equal(cubeScaling(10, 1).ratio / cubeScaling(10000, 1).ratio, 1000);
   assert.equal(cubeScaling(10, 6).pieces, 216);
+});
+
+test('a quarter cycle flattens the real ground state but leaves its density unchanged', () => {
+  const initial = wellProfile(1, 0.5, 0);
+  const quarter = wellProfile(1, 0.5, Math.PI / 2);
+  near(initial.real, 1);
+  near(quarter.real, 0);
+  near(quarter.density, 1);
+  near(wellProfile(2, 0.5, 0).density, 0);
+  near(wellProfile(2, 0.125, Math.PI / 2).density, 0.5);
 });
 
 test('infinite well follows inverse-square width and preserves tiny positive energies', () => {

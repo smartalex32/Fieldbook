@@ -14,6 +14,7 @@ export default {
     "\\hat y": "Fitted or predicted value in the same units as the outcome."
   },
   "show-uncertainty": {
+    "n": "Number of independent forecast errors used to estimate the offset.",
     "σ": "Known standard deviation of independent Gaussian calibration errors, in kelvins.",
     "h_mean": "Pointwise 95% interval half-width for the estimated mean, in kelvins.",
     "h_pred": "Pointwise 95% prediction interval half-width for an individual observation, in kelvins.",

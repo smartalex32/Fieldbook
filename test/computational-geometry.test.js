@@ -5,7 +5,7 @@ import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computational-geometry/course.js';
 import {
-  containmentTrace, convexHull, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
+  containmentTrace, convexHull, hullFixture, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
   segmentIntersection, triangulateEars, twiceArea, voronoiCells,
 } from '../src/courses/computational-geometry/labs/planar.js';
 import { buildPointTree, collisionFixture, queryPointTree } from '../src/courses/computational-geometry/labs/spatial.js';
@@ -164,6 +164,16 @@ test('the parity drawing counts both parcel and hole edges and skips a boundary 
   assert.equal(trace([-1, 3]).crossings.length, 2);
   assert.equal(trace([-1, 1]).crossings.length, 4);
   assert.deepEqual(containmentTrace([3, 3], bowTie), { kind: 'invalid', crossings: [] });
+});
+
+test('the collinear hull marker follows the slider even beside a duplicate endpoint', () => {
+  for (const [x, extreme] of [[0, false], [4, true], [2, true], [-4, true]]) {
+    const scene = hullFixture('collinear', x);
+    assert.deepEqual(scene.movable, [x, 0]);
+    assert.equal(scene.extreme, extreme);
+    assert.equal(scene.points.length, 5);
+    assert.deepEqual(scene.hull, [[Math.min(-3, x), 0], [Math.max(2, x), 0]]);
+  }
 });
 
 test('monotone hull excludes duplicate, interior and collinear non-extreme sites', () => {

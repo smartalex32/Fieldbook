@@ -7,19 +7,22 @@ export const foundations = [
     summary: 'State what the service must do for its users and decide what evidence would show that it works.',
     outcome: 'Write a scenario with an operating condition, response and measurable result.',
     minutes: 14,
-    intuition: 'Brookfield library wants readers to reserve study rooms. A reader gets a blank screen on submitting a booking. Meanwhile a librarian sees the room occupied. Which promise did the software make and which part of its structure can keep that promise?',
+    intuition: 'Brookfield library lets readers reserve study rooms. A reader presses Book and gets a blank screen. Did it work? The reader does not know. The librarian looks at the list and sees the room as taken. Somewhere, the software made a promise and did not keep it. Which promise was it, and which part should have kept it?',
+    markdown: true,
+    figureAfter: 'Make the consequential choices visible',
+    conceptFigures: { 'Translate a need into a quality scenario': 'quality-scenario', 'Trace the promise to a decision and evidence': 'trace-the-claim' },
     concepts: [
       {
         title: 'Make the consequential choices visible',
-        text: 'Software architecture describes the important structures of the software, their relationships and the decisions that constrain them. In Brookfield, the browser sends a room and time, the request handler hands them to Bookings, and Bookings stores a reservation record. The handler can then reply with its booking ID. Choosing who can confirm that reservation and where the authoritative record is stored changes how multiple teams can work and what happens when equipment fails. A screen layout can usually change locally. A different authority for accepting bookings may alter every client, its records and the recovery procedure.',
+        text: 'Software architecture is about the important parts of a program, how they are connected, and the decisions that are hard to change later.\n\nFollow one booking at Brookfield. The browser sends a room and a time. A piece of code on the server, the request handler, receives them and passes them to a part called Bookings. Bookings stores a record, and the handler replies with the booking ID, for example R401.\n\nOne choice matters more than it seems. Who is allowed to say “yes, this room is yours”? If every kiosk decides from its own list, two readers can get the same room. If only Bookings decides, one of them is told that the room is taken.\n\nThe layout of a screen can usually be changed in one place. A change of who may confirm a booking affects every screen, the stored records and the plan for recovering after a failure. Such decisions belong to the architecture.',
       },
       {
         title: 'Translate a need into a quality scenario',
-        text: 'A stakeholder is a person or group with an interest in the system. A need expresses their desired outcome. A measurable requirement makes a promise that can be checked under defined conditions. A quality attribute describes a property such as response time, reliability or ease of change. To make it actionable, name the source of a stimulus, the stimulus itself or triggering event, the operating environment, the affected part, the expected response and its measure. Include the workload and where measurement begins and ends.',
+        text: 'A stakeholder is anyone with an interest in the system, such as a reader, a librarian or the person who runs the server. A need says what they want to happen: “I must know whether I have the room.”\n\nA need is too vague to test. A requirement is a promise that can be checked under stated conditions. Many requirements concern a quality attribute, which is a property such as speed, reliability or ease of change.\n\nA quality scenario turns such a property into something testable. It names who starts it, what they do, the conditions at that moment, the part that is affected, the response you expect, and the measure that decides between pass and fail.\n\nSay also how much work arrives, and where the clock starts and stops. “Fast” is no promise. “99 of 100 confirmed within 0.40 s of pressing Book, at 20 requests a second” is one.',
       },
       {
         title: 'Trace the promise to a decision and evidence',
-        text: 'Traceability is the ability to follow a claim back to its reason and forward to the decisions and evidence that address it. Label the need N1, the software requirement Q1, the decision D1 and the test E1. If Q1 later changes from a normal-load target to a guarantee during a storage outage, D1 and E1 must be reviewed. Ask which choices would make the new promise impossible and ask the service owner who can approve a changed promise.',
+        text: 'Traceability means that you can follow a promise in both directions: back to the reason for it, and forward to the decisions and tests that support it.\n\nGive each item a short label. The need is N1, the requirement is Q1, the design decision is D1 and the test is E1.\n\nThe labels pay off when something changes. Suppose that Q1 must now also hold while the storage is broken. Then D1 and E1 no longer prove anything, and the labels show that both must be reviewed.\n\nAsk which design choices would make the new promise impossible. Ask also who is allowed to change a promise. Usually that is the owner of the service, not the developer who found it difficult.',
       },
     ],
     examples: [{
@@ -40,20 +43,25 @@ export const foundations = [
     outcome: 'Identify hidden decisions, coupling and cohesion in alternative decompositions.',
     minutes: 14,
     prerequisites: ['architecture-drivers'],
-    intuition: 'One branch changes its opening hours. The web form, the kiosk and a reminder job each have their own rule for whether a room can be booked. How many edits does the same decision require?',
+    intuition: 'One branch of the library will close on 25 December. The web form, the kiosk and the reminder job each contain their own rule for opening hours. Someone changes two of them and forgets the third. A reader stands in front of a locked door with a friendly reminder on the phone. How many places should such a decision live in?',
+    markdown: true,
+    lab: 'change-trace',
+    labPrompt: 'Close on 25 December with copied rules and count the edits. Then give the rule one owner. Which change still reaches every caller, and which design is caught out by a new table layout?',
+    labModelNote: 'Five small parts stand for a whole application. The lab counts places, not the hours of work in each.',
     figureAfter: 'Draw dependencies in the direction of knowledge',
+    conceptFigures: { 'Design around the decisions that change': 'holiday-closure', 'Distinguish coupling and cohesion': 'reasons-to-change' },
     concepts: [
       {
         title: 'Design around the decisions that change',
-        text: 'Decomposition divides the software into parts with responsibilities. A module groups code behind an interface, the operations that other code may use. Abstraction exposes the relevant promise, such as “can this slot be booked?”, while omitting details like the way hours are stored. Encapsulation makes that hiding effective by limiting which callers can reach the representation. Move opening-hours rules and exception dates into Availability so both clients ask the same question. If reminders require a separate decision about delivery time, keep that decision with Reminders.',
+        text: 'Decomposition means dividing software into parts that each have a job. A module is such a part. It keeps its code behind an interface, which is the set of operations that other code may use.\n\nTwo ideas make a module useful. Abstraction means that it offers what callers need, such as “can this slot be booked?”, and leaves out how the answer is found. Encapsulation means that callers cannot get around this and reach the details directly.\n\nLook for a decision that is likely to change and give it one home. At Brookfield, the opening hours and the holiday dates move into a module called Availability. The web form, the kiosk and the reminder job all ask it the same question.\n\nDo not move everything there. When to send a reminder is another decision, so it stays with Reminders.',
       },
       {
         title: 'Distinguish coupling and cohesion',
-        text: 'Coupling is the degree to which one part relies on another part’s decisions. The clients still depend on the meaning of an Availability answer and may depend on its timing. Hiding a table layout reduces one kind of coupling. Cohesion is how closely the responsibilities inside a part serve one purpose. Branch hours and holiday exceptions both determine bookability. Printing monthly activity serves a separate reporting purpose. A shared utility that collects unrelated rules may have few callers while still having weak cohesion.',
+        text: 'Coupling is how much one part relies on the decisions of another. The web form still relies on what an answer from Availability means, and perhaps on how quickly it comes. It no longer relies on how the hours are stored. So hiding the storage removes one kind of coupling, but not all.\n\nCohesion is how well the jobs inside one part belong together. Branch hours and holiday exceptions both decide whether a room can be booked, so they fit together. Printing a monthly report serves another purpose.\n\nA useful test is to ask who would request a change. If branch staff, finance and a designer all send change requests for the same file, that file has three jobs. This is weak cohesion, even if few other parts use the file.',
       },
       {
         title: 'Draw dependencies in the direction of knowledge',
-        text: 'Draw a source dependency A → B when A needs an interface exported by B in order to compile or load. A cycle is a path of dependencies that leads back to where it began. If Availability imports Reporting, which imports Availability, a change in either interface can propagate around the cycle. Give Reporting a published input such as a list of confirmed reservations. Check imports in the build and check storage access too. A shared private table can create a dependency that the code import graph misses.',
+        text: 'Draw an arrow A → B when the source code of A needs to know the interface of B before it can be compiled or loaded. This is a source dependency. In code it often shows up as an import.\n\nA cycle is a chain of such arrows that leads back to its start. If Availability imports Reporting and Reporting imports Availability, a change in either one can force a change in the other, and then back again.\n\nTo break the cycle, give Reporting something simpler to read, such as a published list of confirmed bookings. Now it needs to know the format of that list, and Availability no longer needs to know Reporting.\n\nTools can check the imports. They do not see everything. If two modules read the same private table, they depend on each other’s layout although no import shows it.',
       },
     ],
     examples: [{
@@ -75,19 +83,24 @@ export const foundations = [
     minutes: 14,
     markdown: true,
     prerequisites: ['modules-and-dependencies'],
-    intuition: 'A reader presses Book again after the kiosk loses its connection. The first request might already have succeeded. How can the kiosk discover what happened without making a second reservation?',
+    intuition: 'A reader presses Book, and at that moment the kiosk loses its connection. The reader presses Book again. Perhaps the first request had already worked. Will there now be two bookings? A person at a desk would ask, “Did I not just do this for you?” The software needs a way to ask the same question.',
+    lab: 'repeat-request',
+    labPrompt: 'The first reply is lost. Step on and see what the second request with the same key gets. Then choose a new key, first for Room 2 and then for any free room. What goes wrong each time?',
+    labModelNote: 'One reader, one repeat and no other bookings. The keys never expire here.',
+    figureAfter: 'Make ambiguity and repetition explicit',
+    conceptFigures: { 'Give the boundary a behavioural promise': 'inside-the-call', 'Test a shared meaning across changes': 'four-test-calls' },
     concepts: [
       {
         title: 'Give the boundary a behavioural promise',
-        text: 'An interface contract tells callers what they must supply and what they can expect in return. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.\n\nFor an optional refresher, [Interfaces between owners](#course/systems-engineering/interface-contracts) follows the same distinction between an accepted record and the reply in a library return.',
+        text: 'An interface contract tells callers what they must supply and what they can expect in return. It covers more than the names and types of the fields. It also says what each outcome means.\n\nA precondition is what must be true before the call. A postcondition is what the operation promises afterwards. For `reserve`, the caller supplies a reader, a slot and a key that identifies this attempt. Bookings checks whether the reader may book and whether the slot is free. On success it stores the booking first and then returns its ID.\n\nThe check happens when the request is handled. The screen that the reader looked at may already be out of date.\n\nFor an optional refresher, [Interfaces between owners](#course/systems-engineering/interface-contracts) follows the same distinction between an accepted record and the reply in a library return.',
       },
       {
         title: 'Make ambiguity and repetition explicit',
-        text: 'A timeout is a caller giving up waiting after a stated duration. The callee may still have applied the request. Idempotency means repeating the same operation has the same intended effect as doing it once. Bookings can define an idempotency key per reader and operation, store it with the durable outcome, and make a repeat return the original outcome. Enforce one claim for each scoped key. If identical requests run concurrently, one owns the claim and saves the outcome. The other waits or retries the lookup, checks that its payload matches, and returns the saved result. Reject changed payloads under the same key. Set a retention period that covers the retry window and provide a status lookup for unresolved attempts.',
+        text: 'A timeout means that the caller has stopped waiting. It says nothing about what the other side did. The request may have been lost, or the booking may exist and only the reply was lost.\n\nAn operation is idempotent if doing it again has the same intended effect as doing it once. A booking can be made idempotent with an idempotency key. The kiosk invents a key such as K17 for one press of the button and sends the same key with every repeat. Bookings stores the key together with the outcome. When K17 comes again, it returns the stored outcome instead of booking again.\n\nThe details matter:\n\n- Only one request may claim a key. If two copies arrive at the same time, one does the work, and the other waits for its result.\n- If the same key arrives with a different room, refuse it. Something is wrong in the caller.\n- Keep the keys at least as long as callers may repeat a request, and offer a way to look up an attempt that was never answered.',
       },
       {
         title: 'Test a shared meaning across changes',
-        text: 'The contract includes which conflicts are business outcomes and which failures are temporary. Two different valid requests can compete for one slot. That produces a conflict even if neither is a repeat. Add tests for the first success, an identical repeat, a conflicting key reuse, and a response lost after storing. For a new optional field decide what absence means. Run retained examples from older callers against the proposed implementation.',
+        text: 'Some refusals are normal results. If two readers want the same slot, one of them gets “taken”. This is a conflict, not a fault, and repeating the request does not help. Other failures are temporary, and then a repeat makes sense. The contract must say which is which.\n\nTest at least four cases: the first success, an identical repeat, the same key with another room, and a reply that is lost after the booking was stored.\n\nContracts also change. When you add an optional field, decide what it means if the field is missing. Keep examples of requests from older callers, and run them against every new version.',
       },
     ],
     examples: [{
@@ -108,20 +121,22 @@ export const foundations = [
     outcome: 'Trace how a use case can call storage at runtime while keeping source dependencies inward.',
     minutes: 14,
     prerequisites: ['modules-and-dependencies', 'software-contracts'],
-    intuition: 'A developer wants to test weekend booking rules without running a web server or signing in to a database. The current test calls a route which imports a driver before it reaches the rule.',
+    intuition: 'A developer wants to test one rule: no bookings on Sundays. To run that test, they have to start a web server, sign in to a database and send a request. The rule is three lines long. Why should it need all that?',
+    markdown: true,
     figureAfter: 'Ports and adapters separate policy from technology',
+    conceptFigures: { 'Layered architecture classifies responsibilities': 'layers-and-tiers', 'Clean Architecture adds an ordering of policy': 'inward-only' },
     concepts: [
       {
         title: 'Layered architecture classifies responsibilities',
-        text: 'A layered architecture groups responsibilities such as presentation, application logic and persistence and applies rules about which layers may depend on which. A simple arrangement lets each layer call only the next lower layer. This gives a predictable path but can make business code depend on persistence details. A tier is a runtime or deployment partition. A three-tier web design might put the presentation, server-side application and database in separately operated locations. Three logical layers can also ship in one process.',
+        text: 'A layered architecture groups code by its kind of job and limits which group may use which. A common choice has three layers: the screens, the rules of the application, and the code that stores data. In the simplest form, each layer may only call the one below it.\n\nThis gives a path that is easy to follow. But the rules now sit on top of the storage code and depend on it, so they can be hard to test alone.\n\nDo not confuse a layer with a tier. A layer is a group of code. A tier is a place where part of the system runs, such as the browser, the server or the database machine. Three layers can run in one process, which is one running program with its own memory. They can also run on three machines.',
       },
       {
         title: 'Ports and adapters separate policy from technology',
-        text: 'Hexagonal architecture expresses the application’s boundary through ports, or interfaces for a purposeful interaction. An adapter translates between a port and a technology. An incoming web adapter calls the Reserve use case. An outgoing database adapter implements the Booking Store port, which Reserve owns and depends on. A test can provide an adapter backed by memory. At runtime Reserve calls the injected adapter through the port. In source code the adapter imports the port and Reserve can load without importing the adapter.',
+        text: 'Hexagonal architecture, also called ports and adapters, puts the rules in the middle and keeps the technology outside. The name comes from a drawing. The number six has no meaning.\n\nA port is an interface that describes what the application wants, in its own words. Reserve wants to save a booking if the slot is free, so it defines a port called `saveIfFree`. An adapter connects a port to one technology. The database adapter carries out `saveIfFree` with a real database. Another adapter does the same with a list in memory, which is enough for a test.\n\nTwo directions are easy to mix up. While the program runs, Reserve calls the database adapter. In the source code it is the other way round: the adapter must know the port, and Reserve does not know the adapter at all. This is why Reserve can be tested without a database.',
       },
       {
         title: 'Clean Architecture adds an ordering of policy',
-        text: 'Clean Architecture separates enterprise rules, application use cases, interface adaptation and external details. Its dependency rule makes the code that handles outside tools depend on the application rules. The rules themselves can run without those tools. An inner use case defines the output it needs and outer code supplies the implementation. The styles overlap and can coexist. Choose the separation by what needs to vary independently. A direct layered design for a small read-only reporting screen may be easier to follow. A complex core with changing delivery and persistence mechanisms benefits more from explicit ports.',
+        text: 'Clean Architecture arranges the same idea in rings. In the centre are the rules that would hold even without a computer, such as one reader per room and slot. Around them are the use cases, which are the things the application can do. Then come the adapters, and outside are the tools, such as the web server and the database driver.\n\nIts dependency rule is short: source code may only know what lies further in. If a use case needs to save something, it says so in its own words, and code further out does the saving.\n\nThese styles overlap, and you can mix them. Choose the separation by what is likely to change on its own. For a small screen that only shows a report, plain layers may be easier to follow. If the rules are complex and the technology around them changes, ports are worth the extra code.',
       },
     ],
     examples: [{
@@ -143,20 +158,25 @@ export const foundations = [
     minutes: 16,
     markdown: true,
     prerequisites: ['software-contracts'],
-    intuition: 'Two readers see Room 2 free at 14:00. They submit within the same second. Both saw accurate information when their screens loaded. Only one can receive a confirmed slot.',
+    intuition: 'Two readers look at Room 2 at 14:00. Both screens say “free”, and both screens are right. They press Book within the same second. Only one of them can have the room. So a correct screen is not enough. Something else has to decide.',
+    lab: 'booking-race',
+    labPrompt: 'Step through “Look, then save” with reader B 20 ms later and count the bookings. Find the smallest delay that avoids the double booking. Then choose “One claim per slot” and go back to 20 ms.',
+    labModelNote: 'The times are fixed, so the same settings always give the same result. In real use the delay varies, and the fault appears only now and then.',
+    figureAfter: 'Make the decision atomic and isolate competing writes',
+    conceptFigures: { 'Give a fact one write authority': 'one-door', 'Allow delayed copies only where the promise permits it': 'copy-lags-behind' },
     concepts: [
       {
         title: 'Give a fact one write authority',
-        text: 'State is information that persists between operations. To **commit** a booking means to finish the database operation successfully and make its changes final. Brookfield uses a durable commit, so the saved changes survive a restart of the database. An **acknowledgement** is the reply reporting the result to the caller. An invariant is a condition every committed state must satisfy, such as at most one active reservation per room and fixed slot. A write authority is the component permitted to establish and change that fact. Two copies may store it, but every accepting path has to enforce the same rule. Name the owner, which changes it accepts, and what confirms acceptance.',
+        text: 'State is information that stays between operations, such as the list of bookings. To **commit** a booking is to finish the database operation and make its changes final. Brookfield uses a durable commit, which means that the saved booking survives a restart. An **acknowledgement** is the reply that tells the caller about the result.\n\nAn invariant is a rule that must be true after every commit. Here it is: at most one active booking for each room and slot.\n\nA rule needs a guard. The write authority is the one part that may create and change a fact. At Brookfield this is Bookings. Copies of the data may exist elsewhere, but every path that accepts a booking has to go through the same check. One importer that writes directly to the table is enough to break the rule.',
       },
       {
         title: 'Make the decision atomic and isolate competing writes',
-        text: 'An atomic transaction applies all its changes together or none of them. Isolation describes how concurrent transactions’ intermediate work and outcomes interact. An unchecked “read free, then insert” can let two callers pass the same check. For discrete slots, Bookings can enforce a unique active claim on the room-and-slot pair at the database. Commit the claim, booking and idempotency result in one transaction.',
-        details: 'If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serializable transaction gives outcomes consistent with some serial order. Applications must handle serialization failures, often by retrying the entire transaction. See the optional refresher [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).',
+        text: 'A transaction is a group of changes that the database treats as one. It is atomic: either all of its changes happen or none. Isolation describes how much transactions that run at the same time can notice of one another.\n\nThe dangerous pattern is to look first and save later. Two requests can both look, both see a free slot, and both save. Neither did anything wrong on its own.\n\nFor fixed slots there is a simple cure. The database allows only one active claim for each pair of room and slot. The second claim then has to fail. Save the claim, the booking and the result for the idempotency key in one transaction.',
+        details: 'If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serialisable transaction gives outcomes consistent with some serial order. Applications must handle serialisation failures, often by retrying the entire transaction. See the optional refresher [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).',
       },
       {
         title: 'Allow delayed copies only where the promise permits it',
-        text: 'A replica is a copy of data maintained across storage instances. A projection reshapes existing facts for a lookup or report. A cache keeps a faster copy of an answer. Each can lag the authoritative record. Define a freshness limit and the behaviour when it cannot be met. An availability list may show a recently booked slot until it refreshes, provided confirmation still checks the authority. Read-after-write is a promise that a subsequent eligible read can see the acknowledged write. The confirmation screen can honour it by consulting the authority for that receipt.',
+        text: 'Reading everything from one place can be slow, so systems keep copies. A replica is a full copy kept by another database. A projection is a copy in another shape, made for one question, such as a list of free rooms. A cache keeps a recent answer close at hand.\n\nEvery copy can be behind. Decide how far behind it may be, and what happens when it is further behind than that.\n\nThe list of free rooms may show a room that was booked a moment ago. This is acceptable, because Bookings checks again before it confirms.\n\nOther screens need more. After a reader has booked, their own booking must be there when they look. This promise is called read-after-write. The confirmation page can keep it by asking Bookings directly.',
       },
     ],
     examples: [{
@@ -187,23 +207,26 @@ Both initial reads were accurate. If the database accepted another booking for B
     outcome: 'Separate module, release, process, data and failure boundaries in a design decision.',
     minutes: 14,
     prerequisites: ['application-architectures', 'state-and-invariants'],
-    intuition: 'Bookings and Reminders have clean code boundaries. A bug in the reminder sender can still stop the process running both. The team is considering sending reminders from a separate process.',
+    intuition: 'Bookings and Reminders are tidy, separate modules. Then a bug in the reminder code crashes the program, and nobody can book a room either. Separate code did not mean separate trouble. Would it help to run the reminders as a program of their own?',
     lab: 'runtime-dependency',
     labOptions: { initialMode: 'shared' },
-    labPrompt: 'Start with shared deployment. Mark the reminder process failed, then compare separate deployment with blocking and deferred handoff. Watch Booking outcome and Reminder outcome.',
-    labModelNote: 'The shared fault stops the whole application process. The booking store remains healthy, and a deferred handoff stores a delivery intent with the booking. A delivery intent is a durable record that a notification is owed.',
+    labPrompt: 'Start with the shared process and mark the reminder process as failed. Then choose separate processes, first with a blocking and then with a deferred handoff. Watch the booking outcome and the reminder outcome.',
+    labModelNote: 'The fault is one crash of the reminder code. A blocking handoff waits for the answer. A deferred handoff stores a delivery intent with the booking, which is a lasting note that a reminder is still owed.',
+    markdown: true,
+    figureAfter: 'Distinguish the boundaries',
+    conceptFigures: { 'Follow the failure dependencies': 'split-but-waiting', 'Compare cost and benefit over a concrete scenario': 'releases-overlap' },
     concepts: [
       {
         title: 'Distinguish the boundaries',
-        text: 'A modular monolith is a system deployed as a single application with explicit internal module boundaries. In-process calls avoid a network hop between those modules. A microservice is a service designed for deployment independent of its peers, typically around a capability it can own. Separate processes alone can run the same application release. Independent deployment also needs compatible contracts, data ownership and an operational team that can run the service.',
+        text: '“Separate” can mean at least three things. Two parts can have separate code, run as separate processes, or be released separately. To deploy means to put a version into operation, and a release is such a version.\n\nA modular monolith is one application with clear modules inside. It is released as a whole. Calls between its modules stay inside the process, so they do not cross a network.\n\nA microservice is a service that can be deployed without its neighbours. Usually it covers one job and owns the data for that job.\n\nThere is something in between. A worker can run in its own process and still belong to the same release. Independent releases ask for more: contracts that tolerate different versions, clear ownership of data, and people who look after each service.',
       },
       {
         title: 'Follow the failure dependencies',
-        text: 'A failure domain groups parts that can stop working together when one resource fails. When Bookings and Reminders share a process, a fatal process failure takes both down. After splitting them, if Bookings still waits for Reminders before confirming, a reminder outage can keep readers from getting confirmation. A host, network or credential shared across processes is another common dependency. Follow the actual operation after a fault to see whether a split produces the isolation you need.',
+        text: 'A failure domain is a group of parts that can stop together because one thing fails. If Bookings and Reminders share a process, a crash stops both.\n\nSuppose you split them. If Bookings still waits for an answer from Reminders before it confirms, a reader still gets no confirmation while Reminders is down. The process survived, but the booking did not.\n\nOther things can be shared as well: the machine, the network, or a password that both use. So follow one real operation after a fault, step by step, and see where it stops. Only this shows whether the split helped.',
       },
       {
         title: 'Compare cost and benefit over a concrete scenario',
-        text: 'One deployable can enforce the slot invariant in one database and keep operations simple. Independent deployment may let the reminder team roll back a release or scale it without redeploying Bookings. In exchange the design must handle ambiguous communication, version skew, more operational signals and lag between state changes and readers of that state. Before moving authority, make the contract, the owner and the change scenario explicit. A separate worker is also an option when the system needs process isolation but the teams release together.',
+        text: 'One release has real advantages. One database can guard the rule about slots, and there is only one thing to install and watch.\n\nSeparate releases let the reminder team take back a bad version, or run more copies, without touching Bookings. The price is that both sides must cope with lost replies, with data that arrives late, and with version skew. Version skew means that different versions run at the same time. After each release, a new Bookings may talk to an old Reminders for weeks.\n\nBefore you split, write down the contract, the owner of each fact and the change that the split should make easier. If you only need protection from crashes, a separate worker in the same release may be enough.',
       },
     ],
     examples: [{

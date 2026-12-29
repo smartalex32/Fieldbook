@@ -43,6 +43,12 @@ export const position = [
   }),
   reading({
     id: 'range-rows',
+    equationNotation: {
+      g: 'Row of four numbers that turn small changes in position and clock range into a change in the predicted distance.',
+      u_E: 'How far a unit step towards the satellite goes east, as a signed fraction of the step.',
+      u_N: 'How far a unit step towards the satellite goes north, as a signed fraction of the step.',
+      u_U: 'How far a unit step towards the satellite goes up, as a signed fraction of the step.',
+    },
     title: 'Predict a small range change',
     summary: 'A step east shortens the path to a satellite in the east.',
     outcome: 'Write a row of position and clock effects for an observation near a trial location.',

@@ -8,7 +8,15 @@ export const boundaries = [
     prerequisites: ['pat-composition-over-inheritance', 'pat-behavioral-observer-state', 'pat-creational-patterns-modern'],
     summary: 'Work with a fixed list of shapes using a function or a Visitor.',
     outcome: 'Choose where to put an operation by asking whether new shapes or new operations arrive more often.',
-    intuition: 'A note has text and a rectangle has a width. Both have a position. When the editor moves either shape, it must keep the other fields. Where should the move operation live?',
+    intuition: `A cookery book can be sorted by dish or by ingredient. One order makes it easy to add a dish. The other makes it easy to add an ingredient.
+
+Code has the same choice. In the drawing editor, a note has text and a rectangle has a width. Both have a position. When the editor moves either shape, it must keep the other fields. Where should the move operation live?`,
+    figureAfter: 'Put an operation in one place with Visitor',
+    conceptFigures: {
+      'Put an operation in one place with Visitor': ['row-or-column'],
+      'List the kinds of shape the editor supports': ['one-of-these'],
+      'Store a filter as a small expression': ['both-must-pass'],
+    },
     concepts: [
       {
         title: 'Put an operation in one place with Visitor',
@@ -20,11 +28,17 @@ Once the nodes have \`accept\` methods, you can add another visitor that fits th
         title: 'List the kinds of shape the editor supports',
         text: `An **algebraic data type (ADT)** builds a type out of fields you keep together and cases you choose between. A note has a position **and** text. Those fields form a *product*. An editor node is a note **or** a rectangle. Those cases form a *sum*. A **closed** set lists all the cases the program knows about.
 
-In TypeScript, a **discriminated union** gives each case a tag, such as \`kind: "note"\` or \`kind: "rect"\`. A function can switch on that tag. An **exhaustive** switch handles every case. A \`never\` check tells TypeScript to report an error if any case is left over. In Java 21, a \`sealed\` interface can name its allowed implementations, and a \`switch\` can check that all of them are covered. Validate incoming data at runtime too. A type checked during development cannot verify a packet from outside the app.`,
+In TypeScript, a **discriminated union** gives each case a tag, such as \`kind: "note"\` or \`kind: "rect"\`. A function can switch on that tag. An **exhaustive** switch handles every case. A \`never\` check tells TypeScript to report an error if any case is left over.
+
+In Java 21, a \`sealed\` interface can name its allowed implementations, and a \`switch\` can check that all of them are covered.
+
+Validate incoming data at runtime too. A type checked during development cannot verify a packet from outside the app.`,
       },
       {
         title: 'Store a filter as a small expression',
-        text: `An **Interpreter** evaluates expressions written in a small language. Its **grammar** says which expressions you can build. For a station filter, \`fresh\` and \`station Hill\` can each be a complete expression. \`AND\` can join any two expressions. To check \`fresh AND station Hill\`, test whether the reading is fresh and whether it is from Hill. A stale Hill reading fails the first test.
+        text: `An **Interpreter** evaluates expressions written in a small language. Its **grammar** says which expressions you can build. For a station filter, \`fresh\` and \`station Hill\` can each be a complete expression. \`AND\` can join any two expressions.
+
+To check \`fresh AND station Hill\`, test whether the reading is fresh and whether it is from Hill. A stale Hill reading fails the first test.
 
 Putting the rule in data lets you save it and read it back. If you have two fixed filter options, ordinary function arguments may be enough. If the language grows large, use tools designed for reading and evaluating languages.`,
       },
@@ -124,8 +138,18 @@ Both examples depend on knowing all the node kinds. If outside teams must add ne
     prerequisites: ['pat-dependency-injection-ioc', 'pat-structural-adapter-facade-proxy'],
     summary: 'Follow a reading from an incoming message to storage and see how two writes can succeed together.',
     outcome: 'Say what the app should do with valid data, missing data and a failed write.',
-    intuition: 'OpenSky saves a reading and updates the record that tells it which reading is latest. The new reading can appear in history while the latest badge still shows an old reading if that second write fails. How can both writes succeed or fail together?',
+    intuition: `When you move money between two accounts, both balances have to change. If only one does, money has vanished or appeared from nowhere.
+
+OpenSky also makes two changes that belong together. It saves a new reading, and it updates the note that says which reading is the latest. If the second write fails, the history shows a reading that the “latest” badge does not know about. How can both writes succeed or fail together?`,
     figureAfter: 'Give a use case one commit boundary',
+    conceptFigures: {
+      'Follow a temperature through one accepted observation': ['from-text-to-row'],
+      'Use the vocabulary that the caller needs': ['same-reading-three-forms'],
+      'Put the caller in control of the promise': ['same-promise-two-stores'],
+    },
+    lab: 'commit-boundary',
+    labPrompt: 'The second write fails, and each write is permanent at once. Compare the history with the latest reading. Then make the writes permanent together. Step through both versions. Finally, choose “120, works”, then the late reading from second 105.',
+    labModelNote: 'One writer works at a time here. With two writers, the database must also protect the check for the newest reading. The lab shows results and leaves out how a database stores them.',
     concepts: [
       {
         title: 'Follow a temperature through one accepted observation',
@@ -140,7 +164,9 @@ The app decides which reading counts as latest. The storage code turns the readi
       },
       {
         title: 'Use the vocabulary that the caller needs',
-        text: `A **Domain Model** represents the things the app works with and the rules they follow. Here the app deals with observations, and it accepts one only after checking its station, time and temperature. A **Data Transfer Object (DTO)** carries data between parts or programs. An incoming message might carry a timestamp as text. A **Data Mapper** converts between an app object and stored data. It knows that an observation’s temperature goes in \`temperature_c\`.
+        text: `A **Domain Model** represents the things the app works with and the rules they follow. Here the app deals with observations, and it accepts one only after checking its station, time and temperature. A **Data Transfer Object (DTO)** carries data between parts or programs. An incoming message might carry a timestamp as text.
+
+A **Data Mapper** converts between an app object and stored data. It knows that an observation’s temperature goes in \`temperature_c\`.
 
 A **Repository** gives the app a way to find or save those objects without working with database rows. A chart asks \`latestFor("Hill")\` and gets a reading or an empty result. State which time decides the winner and how to break ties. A report that needs just a few columns may be simpler as a direct query.`,
       },
@@ -185,14 +211,23 @@ Test this with the actual database. Also test two writes arriving at the same ti
     prerequisites: ['pat-composition-over-inheritance', 'pat-behavioral-observer-state'],
     summary: 'Give related controls one place to read and change shared state.',
     outcome: 'Keep a picker and detail panel in sync and choose how other screens can reuse them.',
-    intuition: 'An OpenSky station picker and its detail panel each store a station ID. A filter hides the selected station from the picker while the detail panel still claims it is selected.',
+    intuition: `Two people keep their own copy of a guest list. One of them crosses out a name. The other still sets a place at the table.
+
+An OpenSky station picker and the panel with the details each store which station is selected. A filter hides that station from the picker, and the details still show it. Who should keep the list?`,
+    figureAfter: 'Give related values one owner',
+    conceptFigures: {
+      'Separate interaction from domain and display': ['refresh-travels'],
+      'Share behaviour or assemble cooperating parts': ['each-picker-its-own'],
+    },
     lab: 'station-selection',
-    labPrompt: 'Select Hill and filter to fresh stations. Compare the picker and detail readouts, then clear the filter and inspect whether the old selection returns.',
-    labModelNote: 'These three sample stations keep the same freshness throughout the lab. Each action updates the state immediately. The lab has no network loading.',
+    labPrompt: 'Hill is selected. Show fresh stations only, and compare the picker with the details. Show all stations again. Does the old selection come back? Now choose “A copy in each” and switch the filter on again.',
+    labModelNote: 'These three sample stations keep the same freshness throughout. Each action takes effect at once, and nothing is loaded from a network.',
     concepts: [
       {
         title: 'Separate interaction from domain and display',
-        text: `**Model–View–Controller (MVC)** splits three jobs. The model holds the app’s data and rules. The view shows them. The controller handles input and calls the model. For example, Refresh can tell the controller to fetch a reading, and the view shows the resulting temperature. A desktop widget and a web request can trigger those steps differently.
+        text: `**Model–View–Controller (MVC)** splits three jobs. The model holds the app’s data and rules. The view shows them. The controller handles input and calls the model.
+
+For example, Refresh can tell the controller to fetch a reading, and the view shows the resulting temperature. A desktop widget and a web request can trigger those steps differently.
 
 In **Model–View–ViewModel (MVVM)**, a view model prepares values and actions for the view to use. A freshness badge can read a ready-made label such as “Stale” and connect its button to a refresh action. You can test those values without drawing the badge. A view can format a simple label itself when a separate object adds little.`,
       },
@@ -200,7 +235,9 @@ In **Model–View–ViewModel (MVVM)**, a view model prepares values and actions
         title: 'Give related values one owner',
         text: `A **controlled component** gets its current value from a parent and tells the parent when the user asks to change it. An **uncontrolled component** stores its own value and may take a starting value. If the picker and detail panel need the same station, let their closest shared parent store it.
 
-A **reducer** is a function that takes the old state and an action and returns the next state. It leaves the old state alone and does no outside work, such as fetching data. For “show fresh only,” it can turn on the filter and clear a hidden selection in one step. The view can calculate which rows to show from the filter each time it draws. There is then one list of stations to keep up to date.`,
+A **reducer** is a function that takes the old state and an action and returns the next state. It leaves the old state alone and does no outside work, such as fetching data.
+
+For “show fresh only,” it can turn on the filter and clear a hidden selection in one step. The view can calculate which rows to show from the filter each time it draws. There is then one list of stations to keep up to date.`,
       },
       {
         title: 'Share behaviour or assemble cooperating parts',

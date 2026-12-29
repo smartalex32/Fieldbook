@@ -105,33 +105,45 @@ Prerequisites below are lesson IDs with the common `pat-` prefix omitted. Empty 
 
 | Group and unit | Lesson ID | Study time | Prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Foundations · Modularity and design principles | `pat-coupling-cohesion-deep-modules` | 15 min | — | Deep module diagram |
-| | `pat-solid-principles-tradeoffs` | 17 min | coupling-cohesion-deep-modules | Contract sequence in prose |
-| | `pat-composition-over-inheritance` | 17 min | solid-principles-tradeoffs | Annotated note delegation and UML association |
-| Foundations · Inversion of control and construction | `pat-dependency-injection-ioc` | 15 min | composition-over-inheritance | Dependency diagram and Java example |
-| | `pat-creational-patterns-modern` | 19 min | dependency-injection-ioc | Worked product family |
-| Applied patterns · Structural and behavioural design | `pat-structural-adapter-facade-proxy` | 18 min | composition-over-inheritance | LAB-PAT-01 |
-| | `pat-structural-decorator-composite` | 22 min | structural-adapter-facade-proxy | Retry/timing interaction and one glyph shared by two placements |
-| | `pat-behavioral-strategy-command` | 20 min | composition-over-inheritance | LAB-PAT-02 |
-| | `pat-behavioral-observer-state` | 21 min | behavioral-strategy-command | Transition and observer lifelines |
-| Applied patterns · Functional, data and presentation boundaries | `pat-functional-alternatives-adts` | 20 min | composition-over-inheritance, behavioral-observer-state, creational-patterns-modern | Equivalent note movement through a TypeScript switch or a Java Visitor |
-| | `pat-enterprise-data-boundaries` | 21 min | dependency-injection-ioc, structural-adapter-facade-proxy | Temperature from message to committed row, with transaction diagram |
-| | `pat-frontend-component-patterns` | 19 min | composition-over-inheritance, behavioral-observer-state | Station selection lab |
-| Evolution and trade-offs · Refactoring and code smells | `pat-code-smells-antipatterns` | 15 min | enterprise-data-boundaries | Worked threshold change |
-| | `pat-refactoring-toward-patterns` | 21 min | code-smells-antipatterns, behavioral-strategy-command | LAB-PAT-03 |
-| Evolution and trade-offs · Extension and pattern selection | `pat-extensible-plugin-architectures` | 22 min | functional-alternatives-adts, enterprise-data-boundaries, refactoring-toward-patterns | Registry flow and runnable TypeScript example |
-| | `pat-selection-tradeoffs-adrs` | 16 min | extensible-plugin-architectures, frontend-component-patterns | Decision record example |
+| Foundations · Modularity and design principles | `pat-coupling-cohesion-deep-modules` | 15 min | — | 3 drawings |
+| | `pat-solid-principles-tradeoffs` | 17 min | coupling-cohesion-deep-modules | 3 drawings |
+| | `pat-composition-over-inheritance` | 17 min | solid-principles-tradeoffs | 4 drawings, lab `snap-rules` |
+| Foundations · Inversion of control and construction | `pat-dependency-injection-ioc` | 15 min | composition-over-inheritance | 3 drawings, lab `injected-clock` |
+| | `pat-creational-patterns-modern` | 19 min | dependency-injection-ioc | 4 drawings |
+| Applied patterns · Structural and behavioural design | `pat-structural-adapter-facade-proxy` | 18 min | composition-over-inheritance | 3 drawings, lab `lab-pat-01` |
+| | `pat-structural-decorator-composite` | 22 min | structural-adapter-facade-proxy | 4 drawings, lab `wrapper-order` |
+| | `pat-behavioral-strategy-command` | 20 min | composition-over-inheritance | 3 drawings, lab `lab-pat-02` |
+| | `pat-behavioral-observer-state` | 21 min | behavioral-strategy-command | 5 drawings, lab `connection-modes` |
+| Applied patterns · Functional, data and presentation boundaries | `pat-functional-alternatives-adts` | 20 min | composition-over-inheritance, behavioral-observer-state, creational-patterns-modern | 3 drawings |
+| | `pat-enterprise-data-boundaries` | 21 min | dependency-injection-ioc, structural-adapter-facade-proxy | 4 drawings, lab `commit-boundary` |
+| | `pat-frontend-component-patterns` | 19 min | composition-over-inheritance, behavioral-observer-state | 3 drawings, lab `station-selection` |
+| Evolution and trade-offs · Refactoring and code smells | `pat-code-smells-antipatterns` | 15 min | enterprise-data-boundaries | 3 drawings |
+| | `pat-refactoring-toward-patterns` | 21 min | code-smells-antipatterns, behavioral-strategy-command | 3 drawings, lab `lab-pat-03` |
+| Evolution and trade-offs · Extension and pattern selection | `pat-extensible-plugin-architectures` | 22 min | functional-alternatives-adts, enterprise-data-boundaries, refactoring-toward-patterns | 3 drawings, lab `packet-registry` |
+| | `pat-selection-tradeoffs-adrs` | 16 min | extensible-plugin-architectures, frontend-component-patterns | 3 drawings |
 
 Each unit has a scenario review with two scored questions. The project capstone has eight diagnostic questions plus four implementation and design tasks with five self-review criteria. The diagnostic score measures only the closed questions.
 
 ## Labs and assumptions
 
-| Handoff ID and manifest key | Controls and outputs | Scope and benchmark |
-| --- | --- | --- |
-| LAB-PAT-01, `lab-pat-01` | Pick a need and choose a pattern. Compare the ordered calls and feedback. Each option introduces its intent before a prediction. | Four deterministic, single-purpose wrappers. Legacy 183 tenths yields 18.3 °C. Lazy access preserves the read interface while first use opens the connection. |
-| LAB-PAT-02, `lab-pat-02` | Move, resize, recolour, undo, redo or clear history. Observe a rectangle and the direction of both stacks. | One shape with immutable before/after values, one editor, at most 20 edits. The default position is 28 editor units with a width of 54 after three seed edits. Undo twice, redo once, then move to 40 and observe an empty redo stack. |
-| LAB-PAT-03, `lab-pat-03` | Switch among four executable TypeScript stages. Compare preceding/current code and actual outcomes. At the final stage advance the injected clock by 1 s. | Integer seconds on a synthetic clock. All eight characterisation cases match at 1000 s in each stage. Advancing the clock to 1001 s changes three exact-limit cases to stale and one previously future case to fresh. |
-| Added, `station-selection` | Choose a station and toggle filtering. Both components read one reducer state. | Three fixed stations. Filtering away stale Hill clears the selection and it stays cleared when the filter is removed. |
+The labs are in `labs/WrapperLabs.jsx`, `EditorLabs.jsx`, `ServiceLabs.jsx` and `ChangeLabs.jsx`. Their results come from pure functions in the model files and from the two TypeScript examples, which the Node tests check over the control settings.
+
+| Manifest key and lesson | Opens at | Controls and expected evidence | Scope and limits |
+| --- | --- | --- | --- |
+| `snap-rules`, `pat-composition-over-inheritance` | Note, grid rule, dragged to 13 | Shape, rule and position. 13 lands on 10, 12 or 13. Each shape keeps its own rule and position. | One direction. Grid step 10, guide at 12 with a reach of 5 editor units. |
+| `injected-clock`, `pat-dependency-injection-ioc` | Real clock, first run after 58 s | Clock, first run and fixed time. All five runs pass up to a start at 56 s and all fail from 61 s. A fixed clock gives five equal results. | Five runs one second apart, limit 60 s inclusive. |
+| `lab-pat-01` (LAB-PAT-01), `pat-structural-adapter-facade-proxy` | Old sensor with a Proxy | Need and wrapper, with the calls step by step. One wrapper fits each need. | Four single-purpose wrappers. 183 tenths yields 18.3 °C. The drawing shows order, not duration. |
+| `wrapper-order`, `pat-structural-decorator-composite` | One failure, no pause, timer outside | Order, failures and pause. 13 ms outside, 5 + 8 ms inside. Pauses never appear in the inner log. | Fixed times of 5 ms and 8 ms, wrappers cost nothing. |
+| `lab-pat-02` (LAB-PAT-02), `pat-behavioral-strategy-command` | x = 28, width 54, three edits | Move, resize, recolour, undo, redo or clear history. Undo twice, redo once, then move to 40 and observe an empty redo stack. | One shape, one editor, at most 20 edits. |
+| `connection-modes`, `pat-behavioral-observer-state` | Open, cancel, late success, no check | Story, check of the attempt number, order of saving and telling. The check rejects the late answer. Without it, the last story is right only by luck. Telling first leaves the badge one mode behind. | One connection, one listener, fixed travel times. |
+| `commit-boundary`, `pat-enterprise-data-boundaries` | One by one, second write fails | Two commits or one transaction, failure, and a reading from second 120 or 105. Only the transaction keeps history and latest in agreement at every step. | One writer. No model of how a database stores data. |
+| `station-selection`, `pat-frontend-component-patterns` | One owner, Hill selected | Station, filter and design. One owner clears the hidden station. Two copies disagree. | Three fixed stations, no loading. |
+| `lab-pat-03` (LAB-PAT-03), `pat-refactoring-toward-patterns` | Stage 0 | Four executable TypeScript stages with their code. All eight cases match at 1000 s. At 1001 s, three limit cases turn stale and one future case turns fresh. | Integer seconds on a synthetic clock. |
+| `packet-registry`, `pat-extensible-plugin-architectures` | Two bytes, binary/v1 installed | Seven packets, installed formats and a duplicate key. The answers are accepted, invalid, unsupported or a refused startup. | Runs `examples/telemetry.ts` with trusted decoders. |
+
+### Visual direction
+
+Figures and labs follow the [Fieldbook design language](visualization-design-language.md). One meaning per colour holds in the whole course and is recorded in `parts.jsx`. The figures show calls, stored values and edits at work in OpenSky and the drawing editor. The `figures` folder holds the drawings and `content/diagrams.js` their titles and captions. The course has 56 drawings. All example data in them is invented.
 
 ## Handoff decisions and verification register
 
@@ -165,6 +177,7 @@ Revised all 16 lessons in order. The examples still use the weather app and draw
 
 - An independent GPT-6.2 Sol technical review checked all 23 classic pattern definitions, seven figures and four lab models. Nine focused Node tests and five Java fixture checks passed. The reviewer also ran the displayed Java and TypeScript movement examples and verified the stated positions and unchanged text or width. The revision now describes exactly which function the first refactoring step extracts and how the lab clock differs from the app clock.
 - An independent GPT-6.2 Sol instructional review checked definitions, examples, order and practice across all 16 lessons. The revision labels the two Visitor lesson code examples by language, clarifies the snapping and undo questions, and adds a worked decision-record exercise to the final lesson. Human subject-matter expert approval is pending.
+- Drawings, labs and reading order. Claude Opus 5.6 (author), 25 December 2026. Rebuilt the figures and the four labs, added six labs, an everyday opening for each lesson and definitions at first use. Every drawing and lab was inspected at phone and desktop widths. Human subject-matter expert approval is pending.
 
 ## Future candidates
 

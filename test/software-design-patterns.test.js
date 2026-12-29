@@ -4,8 +4,11 @@ import test from 'node:test';
 import { transformWithOxc } from 'vite';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/software-design-patterns/course.js';
-import { classifyBoundary } from '../src/courses/software-design-patterns/labs/boundary-model.js';
+import { boundaryCases, boundaryPatterns, classifyBoundary } from '../src/courses/software-design-patterns/labs/boundary-model.js';
 import { editHistory, initialHistory } from '../src/courses/software-design-patterns/labs/history-model.js';
+import {
+  attemptTime, clockRuns, commitFrames, connectionAt, connectionParts, connectionRun, connectionStories, framesAgree, freshLimit, packetChoices, packetTrace, selectionCopies, snap, snapRules, wrapperLog, wrapperRun,
+} from '../src/courses/software-design-patterns/labs/models.js';
 import { emptySelection, selectStation, visibleStations } from '../src/courses/software-design-patterns/labs/selection-model.js';
 
 // Run the same TypeScript that Vite builds for learners, including on Node 20.
@@ -53,7 +56,7 @@ test('design patterns resolves each handoff lesson and review with the shared ca
     assert.ok(lesson.examples.length && lesson.questions.length && lesson.sources.length, lesson.id);
   }
   assert.deepEqual(indexed.lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab),
-    ['lab-pat-01', 'lab-pat-02', 'station-selection', 'lab-pat-03']);
+    ['snap-rules', 'injected-clock', 'lab-pat-01', 'wrapper-order', 'lab-pat-02', 'connection-modes', 'commit-boundary', 'station-selection', 'lab-pat-03', 'packet-registry']);
   assert.equal(indexed.assessments.size, 23);
   const units = indexed.curriculum.flatMap(group => group.units);
   for (const assessment of [...units.map(unit => unit.assessment), indexed.capstone]) {
@@ -187,4 +190,117 @@ test('decoder assembly rejects duplicate keys and distinguishes malformed packet
     kind: 'accepted',
     observation: { ...envelope, temperatureC: 2.5 },
   });
+});
+
+test('snap rules return a line of their own or the proposed position', () => {
+  assert.deepEqual(Object.keys(snapRules).map(rule => snap(rule, 13)), [10, 12, 13]);
+  for (let x = 0; x <= 40; x += 1) {
+    assert.equal(snap('grid', x) % 10, 0);
+    assert.ok(Math.abs(snap('grid', x) - x) <= 5);
+    assert.equal(snap('free', x), x);
+    assert.equal(snap('guide', x), x >= 7 && x <= 17 ? 12 : x);
+  }
+});
+
+test('a real clock makes the result depend on the start and a fixed clock does not', () => {
+  const passes = options => clockRuns(options).filter(({ result }) => result === 'fresh').length;
+  assert.equal(passes({ clock: 'real', firstRun: 58, fixedAt: 60 }), 3);
+  for (let firstRun = 50; firstRun <= 70; firstRun += 1) {
+    assert.equal(passes({ clock: 'real', firstRun, fixedAt: 60 }), Math.min(5, Math.max(0, freshLimit - firstRun + 1)));
+    for (let fixedAt = 50; fixedAt <= 70; fixedAt += 1) assert.equal(passes({ clock: 'fixed', firstRun, fixedAt }), fixedAt <= 60 ? 5 : 0);
+  }
+});
+
+test('exactly the matching wrapper does each job, and every call follows the one before it', () => {
+  for (const { id } of boundaryCases) {
+    for (const pattern of Object.keys(boundaryPatterns)) {
+      const run = wrapperRun(id, pattern);
+      assert.equal(run.fits, classifyBoundary(id, pattern).correct, `${id} with ${pattern}`);
+      assert.equal(run.messages.filter(({ from }) => from === 0).length, run.appCalls);
+      run.messages.forEach(({ from, at, arrive }, index) => {
+        assert.ok(arrive > at && arrive <= 100, `${id} with ${pattern}, message ${index}`);
+        const before = run.messages[index - 1];
+        // A call can only leave a part after the message that reached it. The app starts by itself.
+        if (from !== 0 && !(id === 'import' && pattern === 'Facade')) assert.ok(before.to === from && before.arrive <= at);
+        if (before) assert.ok(before.at < at);
+      });
+      for (const { from, to } of run.spans) assert.ok(to > from && to <= 100);
+    }
+  }
+});
+
+test('the outer timer logs the whole wait and the inner timer leaves out the pauses', () => {
+  assert.deepEqual(wrapperLog({ failures: 1, pause: 0, order: 'outside' }).log.map(({ from, to }) => to - from), [13]);
+  assert.deepEqual(wrapperLog({ failures: 1, pause: 0, order: 'inside' }).log.map(({ from, to }) => to - from), [5, 8]);
+  for (let failures = 0; failures <= 3; failures += 1) {
+    for (let pause = 0; pause <= 20; pause += 5) {
+      const outer = wrapperLog({ failures, pause, order: 'outside' });
+      const inner = wrapperLog({ failures, pause, order: 'inside' });
+      assert.equal(outer.waited, failures * (attemptTime.fails + pause) + attemptTime.works);
+      assert.ok(outer.waited <= 90, 'fits the time axis');
+      assert.equal(outer.logged, outer.waited);
+      assert.equal(inner.log.length, failures + 1);
+      assert.equal(inner.waited - inner.logged, failures * pause);
+    }
+  }
+});
+
+test('without the check, the last story is right in the end but wrong on the way', () => {
+  const log = connectionRun({ story: 'again', checkAttempt: false, saveFirst: true });
+  assert.deepEqual(connectionAt(log, 100), { mode: 'ready', badge: 'ready', real: 'ready' });
+  assert.deepEqual(connectionParts(log, { mode: 'ready', from: 58, to: 100 }), [{ from: 58, to: 70, wrong: true }, { from: 70, to: 100, wrong: false }]);
+  assert.deepEqual(log.filter(({ kind }) => kind === 'success').map(({ number, late }) => [number, late]), [[1, true], [2, false]]);
+});
+
+test('the attempt number rejects late answers and saving first keeps the badge right', () => {
+  const end = options => connectionAt(connectionRun(options), 100);
+  assert.deepEqual(end({ story: 'cancel', checkAttempt: false, saveFirst: true }), { mode: 'ready', badge: 'ready', real: 'idle' });
+  assert.deepEqual(end({ story: 'cancel', checkAttempt: true, saveFirst: true }), { mode: 'idle', badge: 'idle', real: 'idle' });
+  assert.deepEqual(end({ story: 'cancel', checkAttempt: true, saveFirst: false }), { mode: 'idle', badge: 'connecting', real: 'idle' });
+  for (const story of Object.keys(connectionStories)) {
+    for (const saveFirst of [true, false]) {
+      const log = connectionRun({ story, checkAttempt: true, saveFirst });
+      for (let now = 0; now <= 100; now += 1) assert.ok(connectionAt(log, now).mode !== 'ready' || connectionAt(log, now).real === 'ready');
+      for (const from of log.map(({ savedAt }) => savedAt).filter(at => at !== null)) assert.ok(connectionParts(log, { mode: connectionAt(log, from).mode, from, to: 100 }).every(({ wrong }) => !wrong));
+      const { mode, badge } = connectionAt(log, 100);
+      assert.equal(mode === badge, saveFirst, story);
+      // The late save always comes after the badge has asked and before the next event.
+      log.forEach(({ savedAt, toldAt }, index) => { if (savedAt !== null && !saveFirst) assert.ok(savedAt > toldAt + 6 && savedAt < (log[index + 1]?.at ?? 101)); });
+    }
+  }
+});
+
+test('one transaction never shows a reader half of the change', () => {
+  for (const second of [105, 120]) {
+    for (const fails of [true, false]) {
+      const together = commitFrames({ mode: 'together', fails, second });
+      const separate = commitFrames({ mode: 'separate', fails, second });
+      assert.equal(together.length, 4);
+      assert.equal(separate.length, 4);
+      assert.ok(together.every(framesAgree));
+      const lost = fails && second === 120;
+      assert.equal(framesAgree(separate.at(-1)), !lost);
+      assert.equal(separate.at(-1).pointer, lost || second === 105 ? 110 : 120);
+      assert.equal(together.at(-1).history.length, lost ? 2 : 3);
+    }
+  }
+});
+
+test('two copies of a selection drift apart when a filter hides the station', () => {
+  const start = shared => ({ freshOnly: false, selectedId: 'Hill', detailId: 'Hill', shared });
+  const hide = { type: 'filter', freshOnly: true };
+  assert.equal(selectionCopies(start(true), hide, selectStation).detailId, '');
+  const split = selectionCopies(start(false), hide, selectStation);
+  assert.deepEqual([split.selectedId, split.detailId], ['', 'Hill']);
+  assert.equal(selectionCopies(split, { type: 'select', id: 'River' }, selectStation).detailId, 'River');
+});
+
+test('each packet of the registry lab gets the answer of the course example', () => {
+  const all = ['json/v1', 'legacy/v1', 'binary/v1'];
+  const answers = Object.keys(packetChoices).map(choice => { const { kind, decoded } = packetTrace(choice, all, ingest); return [choice, kind, decoded]; });
+  assert.deepEqual(answers, [
+    ['json', 'accepted', 18.3], ['legacy', 'accepted', 18.3], ['binary', 'accepted', 18.3], ['negative', 'accepted', -12],
+    ['short', 'invalid', null], ['next', 'unsupported', null], ['early', 'invalid', 18.3],
+  ]);
+  assert.equal(packetTrace('binary', all.slice(0, 2), ingest).kind, 'unsupported');
 });

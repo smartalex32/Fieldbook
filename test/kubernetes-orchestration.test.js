@@ -5,7 +5,7 @@ import course from '../src/courses/kubernetes-orchestration/course.js';
 import containerization from '../src/courses/containerization/course.js';
 import cloud from '../src/courses/infrastructure-cloud-architecture/course.js';
 import { placePod, traceRequest } from '../src/courses/kubernetes-orchestration/labs/topology.js';
-import { advanceRollout, reconcile, startReconciliation, startRollout } from '../src/courses/kubernetes-orchestration/labs/steps.js';
+import { advanceRollout, appendStep, reconcile, replicaCounts, startReconciliation, startRollout } from '../src/courses/kubernetes-orchestration/labs/steps.js';
 import { advanceRecovery, startRecovery } from '../src/courses/kubernetes-orchestration/labs/recovery.js';
 import { cedarReleases, cedarRequest, cedarRestore } from '../src/courses/kubernetes-orchestration/cedar.js';
 import { learningRecordKey, readLearningRecords, scoreAssessment } from '../src/learning.js';
@@ -230,4 +230,29 @@ test('only the credential grading revision invalidates earlier course scores', (
   assert.equal(records[course.id].lastLesson, 'deliver-settings-and-secrets');
   assert.deepEqual(Object.keys(records[course.id].scores), Object.keys(scores).filter(id => id !== defensiveId));
   assert.equal(scoreAssessment(course.capstone.questions, Object.fromEntries(course.capstone.questions.map(q => [q.id, q.correct]))), 6);
+});
+
+test('created Pods count towards existence before availability', () => {
+  const start = startReconciliation();
+  assert.deepEqual(replicaCounts(start), { existing: 2, missing: 1, shortfall: 1 });
+  assert.deepEqual(replicaCounts(reconcile(start, true)), { existing: 3, missing: 0, shortfall: 1 });
+  assert.deepEqual(replicaCounts(startReconciliation(2)), { existing: 2, missing: 0, shortfall: 0 });
+});
+
+test('held and finished traces retain their evidence until the next distinct event', () => {
+  for (const [spare, passesReadiness, end] of [[0, true, 2], [1, false, 3], [2, false, 3], [1, true, 13]]) {
+    const advance = state => advanceRollout(state, { spare, unavailable: 0, passesReadiness });
+    let trace = [{ ...startRollout(), index: 0 }];
+    for (let i = 0; i < 24; i++) trace = appendStep(trace, advance);
+    assert.equal(trace[0].index, 0);
+    assert.equal(trace.at(-1).index, end);
+    if (passesReadiness && spare) assert.equal(trace[12].updated, 3);
+  }
+  const paused = state => reconcile(state, false);
+  const resume = state => reconcile(state, true);
+  const held = appendStep([{ ...startReconciliation(2), index: 0 }], paused);
+  assert.equal(appendStep(held, paused), held);
+  const matched = appendStep(held, resume);
+  assert.match(matched.at(-1).event, /No action/);
+  assert.equal(appendStep(matched, resume), matched);
 });

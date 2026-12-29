@@ -89,28 +89,26 @@ function RecoveryTimeline({ interval, linkRate, result }) {
 }
 
 function SiteDrawing({ linkRate }) {
-  return <SectionPlot height={96} label={`Primary site lost. Backups are copied to the recovery site and restored over a ${quantity(linkRate, 'Gbit/s')} sustained link.`}>
+  return <SectionPlot height={96} label={`Primary site lost. A protected copy is already at the recovery site. ${linkRate ? `Restore link: ${quantity(linkRate, 'Gbit/s')}.` : 'No restore link.'}`}>
     {width => {
       const boxW = Math.min(150, width * 0.32);
       const rightX = width - boxW - 6;
       const linkW = linkRate === 0 ? 0 : 2 + linkRate * 4;
       const racks = boxW >= 120 ? [0, 1, 2] : [0];
       return <>
-        <rect x={6} y={14} width={boxW} height={64} rx="6" fill={danger} fillOpacity=".08" stroke={danger} strokeWidth="1.6" strokeDasharray="5 3" />
-        {racks.map(rack => <rect key={rack} x={18 + rack * 18} y={30} width="12" height="36" rx="1.5" fill={cardFill} stroke={muted} />)}
-        <path d={`M${boxW - 34} 30l26 32m0-32-26 32`} stroke={danger} strokeWidth="3" strokeLinecap="round" />
-        <T x={6 + boxW / 2} y={14} anchor="middle" tone={danger} weight={650}>Primary site</T>
-        <rect x={rightX} y={14} width={boxW} height={64} rx="6" fill={wave} fillOpacity=".08" stroke={wave} strokeWidth="1.6" />
-        {racks.map(rack => <rect key={rack} x={rightX + 12 + rack * 18} y={30} width="12" height="36" rx="1.5" fill={cardFill} stroke={wave} />)}
-        <path d={`M${rightX + boxW - 44} 34h28v28h-28Z`} fill={secondary} fillOpacity=".25" stroke={secondary} />
-        <T x={rightX + boxW - 30} y={52} anchor="middle" size={10} tone={ink} weight={650}>GB</T>
-        <T x={rightX + boxW / 2} y={14} anchor="middle" tone={wave} weight={650}>Recovery site</T>
+        <rect x={6} y={18} width={width - 12} height={70} rx="6" fill={wave} fillOpacity=".08" stroke={wave} />
+        <T x={width / 2} y={14} anchor="middle" weight={650}>Recovery site after primary loss</T>
+        <rect x={boxW / 2 - 16} y={30} width={44} height={32} rx="3" fill={secondary} fillOpacity=".25" stroke={secondary} />
+        <T x={boxW / 2 + 6} y={50} anchor="middle" size={11} tone={ink}>120 GB</T>
+        <T x={boxW / 2 + 6} y={80} anchor="middle" size={11}>Saved copy</T>
+        <T x={rightX + boxW / 2} y={80} anchor="middle" size={11}>Servers</T>
+        {racks.map(rack => <rect key={rack} x={rightX + boxW / 2 - racks.length * 9 + rack * 18} y={30} width="12" height="36" rx="1.5" fill={cardFill} stroke={wave} />)}
         <line x1={6 + boxW + 8} x2={rightX - 8} y1={46} y2={46} stroke={linkRate === 0 ? danger : wave}
           strokeWidth={Math.max(1.5, linkW)} strokeDasharray={linkRate === 0 ? '4 4' : undefined} strokeOpacity={linkRate === 0 ? 1 : 0.55} />
         <T x={(6 + boxW + rightX) / 2} y={38 - linkW / 2} anchor="middle" tone={linkRate === 0 ? danger : ink} weight={650} size={11.5}>
           {linkRate === 0 ? 'no link' : quantity(linkRate, 'Gbit/s')}
         </T>
-        <T x={(6 + boxW + rightX) / 2} y={68 + linkW / 2} anchor="middle" size={11}>{width < 400 ? '' : 'protected copy → restore'}</T>
+        <T x={(6 + boxW + rightX) / 2} y={68 + linkW / 2} anchor="middle" size={11}>{linkRate === 0 ? '' : 'restore →'}</T>
       </>;
     }}
   </SectionPlot>;
@@ -164,11 +162,12 @@ export function RecoveryLab() {
   const [linkRate, setLinkRate] = useState(1.2);
   const result = estimateRecovery(scenario, pools, interval, linkRate);
   const siteLoss = scenario === 'site-loss';
+  const timeStatus = result.restoreMinutes === null ? 'No restore path, time target unmet' : result.meetsTime ? 'Meets RTO' : 'Misses RTO';
   const both = siteLoss && result.meetsTime && result.meetsPoint;
   return <SystemLab>
     {siteLoss
-      ? <PlotStage formula="restore = 45 min + 8 × 120 GB ÷ link · data age = interval + 5 min"
-        status={both ? 'Meets RTO and RPO' : `${result.meetsTime ? 'Meets' : 'Misses'} RTO · ${result.meetsPoint ? 'meets' : 'misses'} RPO`}
+      ? <PlotStage formula="restore (min) = 45 + 960 Gbit ÷ link (Gbit/s) ÷ 60 · data age = interval + 5 min"
+        status={both ? 'Meets RTO and RPO' : `${timeStatus} · ${result.meetsPoint ? 'meets' : 'misses'} RPO`}
         tone={both ? 'success' : 'danger'} captionLeft="Synthetic fixture · decimal GB" captionRight="Recovery copy lags 5 min">
         <SiteDrawing linkRate={linkRate} />
         <RecoveryTimeline interval={interval} linkRate={linkRate} result={result} />
@@ -189,7 +188,7 @@ export function RecoveryLab() {
     </ControlGroup>
     <div aria-live="polite"><Metrics items={siteLoss ? [
       ['Estimated restore time', result.restoreMinutes === null ? 'Unavailable · no restore link' : quantity(result.restoreMinutes, 'min')],
-      [`Time objective · ${recoveryObjectives.timeMinutes} min`, result.meetsTime ? 'Meets' : result.restoreMinutes === null ? 'Unavailable' : 'Misses', result.meetsTime ? 'success' : 'danger'],
+      [`Time objective · ${recoveryObjectives.timeMinutes} min`, timeStatus, result.meetsTime ? 'success' : 'danger'],
       ['Worst-case data age', quantity(result.dataAgeMinutes, 'min')],
       [`Data objective · ${recoveryObjectives.pointMinutes} min`, result.meetsPoint ? 'Meets' : 'Misses', result.meetsPoint ? 'success' : 'danger'],
     ] : [
@@ -198,7 +197,7 @@ export function RecoveryLab() {
       ['Capacity shortfall', quantity(result.shortfall, 'requests/s'), result.shortfall > 0 ? 'danger' : 'success'],
     ]} /></div>
     <Takeaway>{siteLoss
-      ? 'Two separate clocks: the backup interval sets how much data you lose, and the restore path sets how long users wait. Fixing one does not fix the other.'
+      ? 'The backup interval and copy delay set how much work you could lose. The restore path affects how long users wait. Fixing one does not fix the other.'
       : 'Spare capacity must survive the failure you plan for. Two pools carry the load until one is lost; then the survivor alone is too small.'}</Takeaway>
     <p className="lab-caption">Each pool can supply 60 requests/s. Site recovery assumes 120 GB to restore, 45 min for detection, setup and validation, and 5 min until a copy can be recovered.</p>
   </SystemLab>;

@@ -178,7 +178,7 @@ export default function TraceLab({ initialScenario = 'baseline' }) {
       ['Correlated event', correlated ? trace.event.eventName.replaceAll('_', ' ') : 'On another span'],
       ['Journey result', trace.degraded ? 'Reading with overlay unavailable' : trace.reading ? 'Reading returned' : 'Reading unavailable', tone],
     ]} />
-    <Takeaway>The two calls overlap, so only the longer branch sets the finish time. Speeding up the other branch does not change the response. The log line shares the trace ID, so it lands on a specific span.</Takeaway>
+    <Takeaway>The two calls overlap, so only the longer branch sets the finish time. Speeding up the other branch does not change the response. The trace ID links the log to this request. The span ID identifies the particular operation.</Takeaway>
     <p>Trace and log share trace ID <code style={{ overflowWrap: 'anywhere' }}>{trace.traceId}</code>. Event <code style={{ overflowWrap: 'anywhere' }}>{trace.event.eventName}</code> belongs to {eventSpan.label}.</p>
     <p className="lab-caption">The replay shows one affected request using a shared logical clock. It assumes both branches complete before the response. The metadata handler interval is nested within the client span and only the longer parallel branch sets the join time. The model omits clock skew, sampling and unrelated background work. The waterfall spans 0–{scale} ms.</p>
   </SystemLab>;

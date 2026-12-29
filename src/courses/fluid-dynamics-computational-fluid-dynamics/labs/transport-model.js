@@ -54,6 +54,7 @@ export function transportPulse(scheme, cells, courant, requestedSteps) {
   const rmsError = Math.sqrt(computed.reduce((sum, value, i) => sum + (value - exact[i]) ** 2, 0) / cells);
   return {
     width, timeStep, time, steps, haltedAt, stable, computed, exact, mass, rmsError,
+    nextStep: haltedAt === null && steps < stepLimit ? steps + 1 : null,
     min: Math.min(...computed),
     max: Math.max(...computed),
     numericalDiffusivity: scheme === 'upwind' && stable && courant > 0 ? width * (1 - courant) / 2 : null,

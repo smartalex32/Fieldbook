@@ -28,5 +28,5 @@ export const equationNotation = {
   'neural-dynamics': { ...time, q: 'Displacement in metres.', v: 'Velocity in metres per second.', '\\omega': 'Angular frequency in radians per second.' },
   'heat-operator': { ...heat, k: 'Spatial mode number.', g_k: 'Dimensionless gain of one mode.' },
   'conserve-transport': { m_1: 'Mass in the first cell in grams.', m_2: 'Mass in the second cell in grams.', F: 'Signed flux in grams per second.', '\\Delta t': 'Step duration in seconds.' },
-  'compare-cost': { 'N_∗': 'Break-even number of queries.', T_setup: 'One-time cost in milliseconds.', C_solver: 'Conventional per-query time in milliseconds.', C_fit: 'Fitted per-query time in milliseconds.' },
+  'compare-cost': { C: 'Time for one query, in milliseconds. The subscript identifies the solver or the fitted model.', 'N_∗': 'Break-even number of queries.', T_setup: 'One-time cost in milliseconds.', C_solver: 'Conventional per-query time in milliseconds.', C_fit: 'Fitted per-query time in milliseconds.' },
 };

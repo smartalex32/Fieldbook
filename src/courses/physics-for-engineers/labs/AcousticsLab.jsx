@@ -81,7 +81,7 @@ export default function AcousticsLab() {
       ['Received frequency', `${result.frequency.toFixed(1)} Hz`, speed ? 'signal' : undefined],
       ['Spreading part of the change', `${spreading.toFixed(2)} dB`],
     ]}
-    takeaway="Sound from a small source spreads over ever larger spheres, so each doubling of distance costs about 6 dB. A source moving toward the listener crowds its wavefronts together, which raises the pitch heard."
+    takeaway="Spreading alone reduces the sound level by about 6 dB each time the distance doubles. Any extra loss along the path adds to that drop. A source moving toward the listener crowds its wavefronts together, which raises the pitch heard."
     notes="A 500 Hz point source and a stationary listener, with still-air sound speed 340 m/s. The level estimate adds synthetic loss per metre to free-field spreading. Actual air absorption depends on frequency and atmospheric conditions. Wavefront spacing is drawn at a slowed pace but in the true ahead-to-behind proportion.">
     <StagePair>
       <PlotStage formula="f′ = f · c / (c − v)" status={speed > 0 ? `PITCH UP ${fixed(shift, 1)} Hz` : speed < 0 ? `PITCH DOWN ${fixed(-shift, 1)} Hz` : 'NO SHIFT'}

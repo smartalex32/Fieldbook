@@ -21,7 +21,7 @@ function blob(cx, cy, seed) {
 }
 
 /** Polished section with an equal-area 10 × 10 grid; the scan reveals marked centres row by row. */
-function Field({ active, annotated, rows }) {
+function Field({ active, annotated, rows, marked }) {
   const hatch = useId().replace(/:/g, '');
   if (!active.voidCells) {
     return <Schematic width={360} height={276} label={'Field ' + active.id + ' is unreadable. No grid centres can be assigned.'}>
@@ -38,9 +38,8 @@ function Field({ active, annotated, rows }) {
     </Schematic>;
   }
   const scanned = Math.min(10, Math.floor(rows));
-  const marked = active.voidCells.filter(index => Math.floor(index / 10) < scanned).length;
   return <Schematic width={360} height={276}
-    label={`Synthetic field ${active.id}, 10 by 10 equal-area sampling grid, ${active.voidCells.length} centres assigned to openings${annotated ? '' : ', annotations hidden'}`}>
+    label={`Synthetic field ${active.id}, 10 by 10 equal-area sampling grid, ${marked} of ${10 * scanned} scanned centres assigned to openings${annotated ? '' : ', annotations hidden'}`}>
     <Text x={16} y={24} anchor="start" size={13.5}>{'Field ' + active.id}</Text>
     <rect x={OX} y={OY} width={FIELD} height={FIELD} fill="var(--chart-blue)" fillOpacity="0.12" stroke={tone.axis} strokeWidth="1.6" />
     {Array.from({ length: 5 }, (_, ply) => <rect key={ply} x={OX} y={OY + ply * 40} width={FIELD} height={20}
@@ -82,23 +81,15 @@ function Field({ active, annotated, rows }) {
 }
 
 /** Fraction bars for each sampled field and the pooled estimate. Axis is a unitless fraction. */
-function CountBars({ parts, activeId, rows, pooled }) {
+function CountBars({ counts: rowsUsed, marked, counted, fraction }) {
   const left = 16;
   const right = 340;
   const max = 0.3;
   const position = value => left + (right - left) * Math.min(value, max) / max;
-  const rowsUsed = parts.map(part => {
-    if (!part.voidCells) return { part, marked: null, counted: 0 };
-    const limit = part.id === activeId ? Math.min(10, Math.floor(rows)) : 10;
-    return { part, counted: limit * 10, marked: part.voidCells.filter(index => Math.floor(index / 10) < limit).length };
-  });
-  const usable = rowsUsed.filter(item => item.marked != null);
-  const runningCounted = usable.reduce((sum, item) => sum + item.counted, 0);
-  const runningMarked = usable.reduce((sum, item) => sum + item.marked, 0);
   const height = 60 + rowsUsed.length * 58 + 86;
   const pooledY = 44 + rowsUsed.length * 58;
   return <Schematic width={360} height={height}
-    label={'Point-count fractions. ' + rowsUsed.map(({ part, marked, counted }) => part.id + (marked == null ? ' excluded' : ' ' + marked + ' of ' + counted)).join('; ')}>
+    label={'Point-count fractions. ' + rowsUsed.map(({ part, marked, counted }) => part.id + (marked == null ? ' excluded' : !counted ? ' not yet counted' : ' ' + marked + ' of ' + counted)).join('; ')}>
     <Text x={left} y={22} anchor="start" size={13} fill={tone.muted}>marked centres ÷ centres counted</Text>
     {rowsUsed.map(({ part, marked, counted }, index) => {
       const y = 44 + index * 58;
@@ -107,7 +98,7 @@ function CountBars({ parts, activeId, rows, pooled }) {
         <Text x={left} y={y + 12} anchor="start" size={13.5}>{part.id}</Text>
         {marked == null
           ? <Text x={right} y={y + 12} anchor="end" size={12.5} mono fill={tone.danger}>excluded</Text>
-          : <Text x={right} y={y + 12} anchor="end" size={12.5} mono>{marked + ' / ' + counted}</Text>}
+          : <Text x={right} y={y + 12} anchor="end" size={12.5} mono>{counted ? marked + ' / ' + counted : 'Not yet counted'}</Text>}
         <rect x={left} y={y + 20} width={right - left} height={16} rx="3" fill={tone.card} />
         {marked != null && <rect x={left} y={y + 20} width={Math.max(0, position(fraction) - left)} height={16} rx="3"
           fill="var(--chart-blue)" fillOpacity="0.7" />}
@@ -115,8 +106,8 @@ function CountBars({ parts, activeId, rows, pooled }) {
     })}
     <line x1={left} x2={right} y1={pooledY + 4} y2={pooledY + 4} stroke={tone.axis} />
     <Text x={left} y={pooledY + 26} anchor="start" size={14} weight={700}>pooled</Text>
-    <Text x={right} y={pooledY + 26} anchor="end" size={13} mono weight={650} fill={pooled == null ? tone.danger : 'var(--chart-primary)'}>
-      {pooled == null ? 'no usable cells' : runningMarked + ' / ' + runningCounted + ' = ' + number(runningCounted ? runningMarked / runningCounted : 0, 3)}
+    <Text x={right} y={pooledY + 26} anchor="end" size={13} mono weight={650} fill={fraction == null ? tone.muted : 'var(--chart-primary)'}>
+      {fraction == null ? 'No centres counted' : marked + ' / ' + counted + ' = ' + number(fraction, 3)}
     </Text>
     {[0, 0.1, 0.2, 0.3].map(tick => <g key={tick}>
       <line x1={position(tick)} x2={position(tick)} y1={pooledY + 40} y2={pooledY + 46} stroke={tone.axis} />
@@ -133,9 +124,10 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
   const [view, setView] = useState(fieldChoices.some(([id]) => id === field) ? field : 'A');
   const [marks, setMarks] = useState(overlay === 'raw' ? 'raw' : 'annotated');
   const [sampling, setSampling] = useState(sample === 'both' ? 'both' : 'selected');
-  const clock = usePlayhead({ duration: 10, rate: 2.5, step: 1, startAtEnd: true });
-  const { active, companion, parts, omitted, counted, marked, fraction } = microstructure(view, sampling);
   const annotated = marks === 'annotated';
+  const clock = usePlayhead({ duration: 10, rate: 2.5, step: 1, startAtEnd: true, disabled: !annotated || view === 'unusable' });
+  const rows = annotated ? clock.time : 10;
+  const { active, companion, parts, counts, omitted, counted, marked, fraction } = microstructure(view, sampling, rows);
   const controls = <>
     <Select label="Prepared field" value={view} change={setView} choices={fieldChoices} />
     <label className="characterization-checkbox">
@@ -146,18 +138,18 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
       choices={[[ 'selected', active.id + ' only' ], [ 'both', active.id + ' + ' + companion.id ]]} />
   </>;
   return <Lab controls={controls} metrics={[
-    ['Marked grid centres', marked + ' / ' + counted],
+    ['Marked grid centres', counted ? marked + ' / ' + counted : 'No centres counted'],
     ['Sampled area fraction', fraction == null ? 'Unavailable' : number(100 * fraction, 1) + '%'],
     ['Fields omitted', omitted],
-  ]} status={fraction == null ? 'No usable cells remain. Area fraction is unavailable.' : undefined}
-    headers={['Section record', 'Points', 'Marked', 'Field width', 'Preparation']}
+  ]} status={omitted === parts.length ? 'No usable cells remain. Area fraction is unavailable.' : undefined}
+    headers={['Section record', 'Full grid points', 'Full grid marked', 'Field width', 'Preparation']}
     rows={parts.map(part => [part.id, part.voidCells ? '100' : 'Excluded', part.voidCells?.length ?? 'Unavailable',
       part.widthUm == null ? 'Unavailable' : part.widthUm + ' µm', 'Polished synthetic C-04 laminate section, equal-area grid'])}
-    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn dark pixel area has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. Play the scan to count one grid row at a time.">
+    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn dark pixel area has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. Play the scan to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
     <DualStage>
       <PlotStage formula="A_A ≈ P_P = marked ÷ points" status={active.widthUm ? 'Field 240 µm wide' : active.voidCells ? 'Length scale missing' : 'Unreadable'}
         tone={active.widthUm ? 'primary' : active.voidCells ? 'signal' : 'danger'} captionLeft="Synthetic polished section">
-        <Field active={active} annotated={annotated} rows={clock.time} />
+        <Field active={active} annotated={annotated} rows={rows} marked={counts[0].marked} />
         {active.voidCells && annotated && <div className="characterization-stage-foot">
           <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onReset={clock.reset}
             onStep={clock.step} stepLabel="Count row" readout={'Scanned ' + Math.floor(clock.time) + ' of 10 rows'} />
@@ -165,7 +157,7 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
       </PlotStage>
       <PlotStage formula="Pooled over usable fields" status={fraction == null ? 'Unavailable' : omitted ? omitted + ' field omitted' : 'All fields usable'}
         tone={fraction == null ? 'danger' : omitted ? 'signal' : 'success'}>
-        <CountBars parts={parts} activeId={active.id} rows={annotated ? clock.time : 10} pooled={fraction} />
+        <CountBars counts={counts} marked={marked} counted={counted} fraction={fraction} />
       </PlotStage>
     </DualStage>
   </Lab>;

@@ -1,10 +1,12 @@
 export default {
   'cartesian-and-polar': {
+    hypot: 'Finds the length in metres from two perpendicular distances by taking the square root of the sum of their squares.',
     r: 'Distance from the origin in metres.',
     'θ': 'Mathematical azimuth measured counterclockwise from the positive x-axis.',
     'β': 'Compass bearing measured clockwise from north, in degrees.',
   },
   'cylindrical-and-spherical': {
+    hypot: 'Finds the length in metres from two perpendicular distances by taking the square root of the sum of their squares.',
     x: 'Horizontal Cartesian coordinate along the first axis in metres.',
     y: 'Horizontal Cartesian coordinate along the second axis in metres.',
     'θ': 'Azimuth measured from positive x toward positive y.',

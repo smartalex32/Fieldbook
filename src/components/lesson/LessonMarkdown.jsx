@@ -53,7 +53,7 @@ const components = {
     if (node.properties.className?.includes('language-math')) {
       const displayMode = !node.properties.className.includes('math-inline');
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<span hidden data-loading />}>
           <LessonEquation math={children.trim()} displayMode={displayMode}
             source={node.properties.equationSource} offset={node.position?.start.offset}
             interactive={node.properties.equationSource !== undefined} />

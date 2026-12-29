@@ -172,6 +172,19 @@ test('the tracer conserves signed mass and refinement improves error at the same
   assert.equal(transportPulse('upwind', 40, 0.5, -1), null);
 });
 
+test('transport playback stops on the first rejected step and retains the last trace', () => {
+  for (const [scheme, rejected] of Object.entries({ laxWendroff: 19, centred: 26, upwind: 35 })) {
+    const last = transportPulse(scheme, 40, 1.2, rejected - 1);
+    assert.equal(last.nextStep, rejected);
+    const stopped = transportPulse(scheme, 40, 1.2, last.nextStep);
+    assert.equal(stopped.nextStep, null);
+    assert.equal(stopped.haltedAt, rejected);
+    assert.deepEqual(stopped.computed, last.computed);
+    near(stopped.time, 0.12 * (rejected - 1));
+  }
+  assert.equal(transportPulse('upwind', 40, 0.5, 40).nextStep, null);
+});
+
 test('transport edge values stay finite and an unstable step halts before the display cap', () => {
   for (const scheme of Object.keys(schemes)) {
     for (const cells of cellCounts) {

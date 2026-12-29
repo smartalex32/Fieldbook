@@ -64,6 +64,18 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   }
 });
 
+test('running counts distinguish an empty scan from a measured zero and include the complete companion', () => {
+  const start = microstructure('A', 'selected', 0);
+  assert.equal(start.counted, 0);
+  assert.equal(start.fraction, null);
+  const first = microstructure('A', 'selected', 1);
+  assert.equal(first.counted, 10);
+  assert.equal(first.fraction, 0);
+  assert.equal(microstructure('A', 'selected', 2.5).fraction, 2 / 20);
+  assert.equal(microstructure('A', 'both', 1).fraction, 20 / 110);
+  assert.equal(microstructure('A', 'both', 10).fraction, 28 / 200);
+});
+
 test('microstructure counts usable cells independently of scale and excludes unreadable fields', () => {
   assert.equal(microstructure().fraction, 0.08);
   assert.equal(microstructure('B').fraction, 0.20);
@@ -180,6 +192,12 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   assert.deepEqual(ids(dossier('composite', 2)), throughOpposite.slice(0, 3));
   const throughLoad = [...throughOpposite, 'C-17-L1', 'C-18-L1'];
   assert.deepEqual(ids(dossier('composite', 3)), throughLoad);
+  const loaded = dossier('composite', 3);
+  assert.equal(loaded.active, loaded.records.at(-1));
+  assert.equal(loaded.active[1], '10:20');
+  assert.equal(loaded.mapDepth, 15);
+  assert.equal(dossier('composite', 1).mapDepth, null);
+  assert.equal(dossier('composite', 3, false).mapDepth, null);
   const finalIds = [...throughLoad, 'C-17-U2', 'C-17-S1', 'C-17-D1'];
   const full = dossier('composite', 4);
   const withdrawn = dossier('composite', 4, false);

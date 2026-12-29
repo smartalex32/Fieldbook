@@ -171,6 +171,16 @@ test('the matching, Hall violator and König cover each certify the rota', () =>
   assert.equal(matchingLab([['W2', 'J3']]).size, 4);
 });
 
+test('switching from the smallest path to a cycle gives a closed simple cycle', () => {
+  const path = spectralGraph({ family: 'path', size: 1 });
+  assert.equal(path.nodes.length, 2);
+  const cycle = spectralGraph({ family: 'cycle', size: 1 });
+  assert.equal(cycle.nodes.length, 4);
+  assert.equal(cycle.edges.length, 4);
+  assert.deepEqual(Object.values(degrees(cycle)).map(d => d.total), [2, 2, 2, 2]);
+  assert.deepEqual(bridgesAndCutVertices(cycle).bridges, []);
+});
+
 test('path, barbell and mesh verify exact spectral and modularity witnesses', () => {
   const path = spectralGraph({ family: 'path', size: 2 });
   const pathSpectrum = spectralSummary(path).values;

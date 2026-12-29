@@ -27,7 +27,7 @@ export const internalFlow = [
     ],
     example: ['Compare two water tubes', 'Take water at $ν=10^{-6}$ m²/s. A 10 mm pipe at 0.020 m/s has $\\mathrm{Re}=0.020 × 0.010/10^{-6}=200$. A geometrically similar 5 mm test pipe needs 0.040 m/s for the same Reynolds number. Scale lengths and comparable roughness as well if the comparison depends on them.'],
     exercises: [
-      ['For the same water in a 20 mm tube, what mean speed gives Reynolds number 200?', '$U=Reν/D=200 × 10^{-6}/0.020=0.010$ m/s.'],
+      ['For the same water in a 20 mm tube, what mean speed gives Reynolds number 200?', '$U=\\mathrm{Re}ν/D=200 × 10^{-6}/0.020=0.010$ m/s.'],
       ['A circular pipe operates at Reynolds number 2900. Which detail would help establish the regime?', 'Check disturbances and inlet conditions and examine data such as pressure variation or velocity fluctuations. The Reynolds number lies in a range where the state is sensitive to the setup.'],
     ],
     lab: 'pipe-profile',
