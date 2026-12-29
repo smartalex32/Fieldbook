@@ -68,13 +68,14 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
       <input type="checkbox" checked={preload} onChange={event => setPreload(event.target.checked)} />
       Pre-load map available
     </label>}
-    {caseWithEcho && <Select label="U1 echo evidence" value={echoKey} change={setEcho} choices={echoChoices} />}
+    {caseWithEcho && <Select label="Trial trace for U1 echo evidence" value={echoKey} change={setEcho} choices={echoChoices} />}
     {composite && step >= 3 && <Select label="Compression record" value={loadKn} change={setLoad} choices={loadChoices} />}
   </>;
   return <Lab controls={controls} metrics={[
-    ['Stage', kind],
-    ['U1 depth from face A', composite && localisation.depth != null ? number(localisation.depth) + ' mm' :
+    ['Selected record', kind],
+    ['Acquired U1 depth from face A', result.mapDepth != null ? number(result.mapDepth) + ' mm' :
       composite ? 'Unavailable' : 'Different inspection method'],
+    ...(caseWithEcho ? [['Trial trace depth from face A', localisation.depth != null ? number(localisation.depth) + ' mm' : 'Unavailable']] : []),
     ...(composite && step === 4 ? [['Mapped indication change', result.areaChange == null
       ? 'Unavailable without U1' : '+' + number(result.areaChange) + ' mm²']] : []),
     ['Retention / teaching gate', result.retention == null ? 'Awaiting an applicable result' :
@@ -89,7 +90,7 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
     <RecordTrail result={result} step={step} load={loadKn} />
     {result.timing && <p className="lab-caption">{result.timing}</p>}
     {caseWithEcho && <>
-      <p className="lab-caption">The U1 echo control tests what a single trace could localise. The table retains the acquired map and its coverage.</p>
+      <p className="lab-caption">The plot shows a trial trace. Changing it leaves the acquired U1 map and its recorded delay unchanged.</p>
       {localisation.status !== 'localised' && <p className="lab-caption">{echoMessages[localisation.status]}</p>}
       <EchoPlot echo={echoKey} />
     </>}
