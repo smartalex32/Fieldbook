@@ -24,6 +24,8 @@ export const sources = {
   propagation: item('Navipedia, Atmospheric Effects Modelling', nav('Atmospheric_Effects_Modelling')),
   providerTime: item('United Nations ICG, provider time scale and geodetic reference templates', 'https://www.unoosa.org/oosa/en/ourwork/icg/resources/Regl-ref.html'),
   time: item('Navipedia, Time References in GNSS', nav('Time_References_in_GNSS')),
+  leapSeconds: item('NIST, Leap second and UT1-UTC information', 'https://www.nist.gov/pml/time-and-frequency-division/time-realization/leap-seconds'),
+  gpsRates: item('NIST, Putting Einstein to the Test, GPS clock rates', 'https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test'),
   relativity: item('Navipedia, Relativistic Clock Correction, equations 1–2', nav('Relativistic_Clock_Correction')),
   dgnss: item('Navipedia, Differential GNSS, correction principle and limits', nav('Differential_GNSS')),
   sbas: item('Navipedia, SBAS Fundamentals, wide-area corrections and integrity', nav('SBAS_Fundamentals')),

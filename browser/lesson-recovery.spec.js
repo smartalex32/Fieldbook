@@ -27,7 +27,7 @@ for (const { width, hasTouch, colorScheme } of [
       if (hasTouch) await start.tap();
       else await start.click();
       await expect(heading).toHaveText('How can a satellite keep falling?');
-      await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeVisible();
+      await expect(main.getByRole('button', { name: 'Expand diagram' }).first()).toBeVisible();
 
       await page.route(markdown, route => route.fulfill({ status: 404, body: 'Not found' }));
       const [response] = await Promise.all([
@@ -57,7 +57,7 @@ for (const { width, hasTouch, colorScheme } of [
       await expect(main.getByRole('alert')).toHaveCount(0);
       await expect(heading).toHaveText('Gravity and the orbital state');
       await expect(main.getByText('Two spacecraft at the same position', { exact: false })).toBeVisible();
-      await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeVisible();
+      await expect(main.getByRole('button', { name: 'Expand diagram' }).first()).toBeVisible();
 
       await page.goto(overview);
       await expect(main.getByRole('progressbar')).toHaveAttribute('value', '1');

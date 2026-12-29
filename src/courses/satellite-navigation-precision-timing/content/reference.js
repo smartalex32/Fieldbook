@@ -12,7 +12,7 @@ export const glossary = [
   [['Clock range', 'Clock-range bias'], 'A clock offset expressed in metres by multiplying seconds of offset by the speed of light.'],
   [['Carrier phase'], 'Position within a cycle of the received radio wave and its accumulated changes during tracking. The initial whole-cycle offset is unknown.'],
   [['Doppler'], 'A measured frequency shift that contains information about range rate and clock rates.'],
-  [['Reference frame', 'Frames'], 'A defined origin, axes and scale, with a realization that permits coordinates to be compared.'],
+  [['Reference frame', 'Frames'], 'A defined origin, axes and scale, tied to measured points so that crews can compare coordinates.'],
   [['Epoch', 'Epochs'], 'The instant that a coordinate, observation or reference refers to.'],
   [['Earth-centred, Earth-fixed', 'ECEF'], 'Three Cartesian axes with origin at Earth’s centre that rotate with Earth.'],
   [['East, north and up', 'ENU'], 'Local directions at a specified origin. Up is normal to the chosen ellipsoid at that origin.'],
@@ -53,7 +53,7 @@ export const reference = {
   ],
   equations: [
     { title: 'Clock-only pseudorange', text: String.raw`\(P=\rho+c(\delta t_r-\delta t_s)\). \(P\) and geometric distance \(\rho\) are in metres, \(c\) is 299,792,458 m/s and clock offsets \(\delta t_r,\delta t_s\) are receiver and satellite clock minus system time, in seconds. Propagation and hardware effects are held at zero.`, lessonId: 'pseudorange-and-clock' },
-    { title: 'Local range row', text: String.raw`\(g=(-u_E,-u_N,-u_U,1)\). \(g\) is the dimensionless geometry row, and \(u_E,u_N,u_U\) are components of the direction from receiver to satellite. Multiply the row by east, north, up and clock range changes in metres. Use for small changes near the given linearization point.`, lessonId: 'range-rows' },
+    { title: 'Local range row', text: String.raw`\(g=(-u_E,-u_N,-u_U,1)\). \(g\) is the dimensionless geometry row, and \(u_E,u_N,u_U\) are components of the direction from receiver to satellite. Multiply the row by east, north, up and clock range changes in metres. Use for small changes near the starting position.`, lessonId: 'range-rows' },
     { title: 'Independent uncertainty components', text: String.raw`\(\sigma=\sqrt{\sum_i \sigma_i^2}\). \(\sigma_i\) is the standard deviation of independent random input component \(i\), with the same units as the combined standard deviation \(\sigma\). Keep fixed signed effects outside the sum.`, lessonId: 'uncertainty-budget' },
     { title: 'Conservative time allowance', text: String.raw`\(U(t)=U_0+rt\). Over elapsed time \(t\) in seconds, \(U_0\) and \(U(t)\) are magnitude allowances in nanoseconds and \(r\) is a valid rate magnitude bound in nanoseconds per second for that period.`, lessonId: 'clock-holdover' },
   ],

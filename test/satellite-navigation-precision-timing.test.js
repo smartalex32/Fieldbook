@@ -5,8 +5,12 @@ import { catalog } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords } from '../src/learning.js';
 import course from '../src/courses/satellite-navigation-precision-timing/course.js';
 import {
-  correctionBudget, holdoverBudget, positionEstimate, rangeReading, timingDecision,
+  correctionBudget, correctionOutcome, holdoverBudget, positionEstimate, rangeReading, timingDecision,
 } from '../src/courses/satellite-navigation-precision-timing/labs/models.js';
+import { audit, inertialGap, outage } from '../src/courses/satellite-navigation-precision-timing/labs/assurance.js';
+import {
+  clockOffset, commonView, coverageMinutes, markHeight, northProjection, phaseReading, ringRadius, skyPoint, visibility,
+} from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
 
 const near = (value, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(value - expected) <= tolerance, value + ' differs from ' + expected);
@@ -159,6 +163,26 @@ test('a redundant north observation can trigger a consistency warning without pr
   }
 });
 
+test('correction feedback distinguishes a match, chance cancellation, overshoot and lost evidence', () => {
+  for (const [estimate, tone, sentence] of [
+    [6, 'success', /shared \+6 m.*local \+2 m/],
+    [8, 'primary', /by chance.*0 m/],
+    [12, 'signal', /Overshoot.*-4 m/],
+    [0, 'primary', /leaves \+8 m/],
+    [-6, 'danger', /\+14 m.*worse than the raw \+8 m/],
+  ]) {
+    const outcome = correctionOutcome(correctionBudget(estimate, true), true);
+    assert.equal(outcome.tone, tone);
+    assert.equal(outcome.badge, 'APPLIED');
+    assert.match(outcome.sentence, sentence);
+  }
+  const missing = correctionOutcome(correctionBudget(6, true, false), true);
+  assert.equal(missing.badge, 'UNAVAILABLE');
+  assert.equal(missing.tone, 'danger');
+  assert.match(missing.sentence, /uncorrected.*only in this example/);
+  assert.equal(correctionOutcome(correctionBudget(6, false), false).badge, 'RAW');
+});
+
 test('reference estimates subtract with a sign and leave uncertainty in a separate budget', () => {
   const before = correctionBudget(6, false);
   assert.equal(before.rawM, 8);
@@ -210,4 +234,104 @@ test('holdover counts the inclusive limit and passive discrepancies without chan
     assert.equal(holdoverBudget(time, rate), null);
   }
   assert.equal(timingDecision(0, 2, 'unknown'), null);
+});
+
+test('the eastern ridge masks a higher part of the sky and includes the boundary', () => {
+  assert.deepEqual(visibility(90,15), {cutoff:20,margin:-5,visible:false});
+  assert.equal(visibility(270,15).margin,5);
+  assert.equal(visibility(90,20).visible,true);
+  assert.equal(visibility(270,0).visible,false);
+  assert.equal(visibility(90,90).margin,70);
+  assert.deepEqual(skyPoint(100,100,90,90,15),[175,100]);
+  assert.deepEqual(skyPoint(100,100,90,270,90),[100,100]);
+});
+
+test('shell tangency, signed geoid separation and opposite moves have different limits', () => {
+  near(ringRadius(2),Math.sqrt(24));
+  assert.equal(ringRadius(6),4);
+  assert.equal(ringRadius(10),0);
+  assert.equal(ringRadius(12),null);
+  assert.deepEqual([-50,-27.5,0,27.5,50].map(markHeight),[170,147.5,120,92.5,70]);
+  for(const step of [-10,-1,0,1,10]){
+    near(northProjection(step,30).change,-step*Math.sqrt(3)/2);
+    assert.equal(northProjection(step,90).change,0);
+    near(northProjection(step,0).change,-step);
+  }
+});
+
+test('lowering H worsens dilution and the alarm uses a strict comparison', () => {
+  const mid = positionEstimate(60,'redundant',0);
+  near(mid.pdop,3.45072,5e-6);
+  near(mid.gdop,3.93497,5e-6);
+  const limit = positionEstimate(90,'redundant',6);
+  near(limit.peakResidualM,1.5);
+  near(positionEstimate(35,'redundant',6).knownErrorM,59.055696,1e-6);
+  near(positionEstimate(90,'minimum',8).knownErrorM,10.3,0.05);
+  assert.equal(limit.status,'within-example-threshold');
+  const four = positionEstimate(90,'minimum',8);
+  [16.61880215,-12.61880215,13,37.9792458].forEach((v,i)=>near(four.stateM[i],v));
+});
+
+test('correction signs are independent of spread and of evidence availability', () => {
+  for(const estimate of [-6,0,6,12]){
+    for(const apply of [false,true]) {
+      const caseData=correctionBudget(estimate,apply);
+      assert.equal(caseData.correctedM,apply?8-estimate:8);
+      assert.equal(caseData.rangeStdM,13);
+      assert.equal(correctionBudget(estimate,apply,false).correctedM,null);
+    }
+  }
+  near(positionEstimate(90,'redundant',0).pdop*13,32.7159492,1e-6);
+});
+
+test('whole cycles change distance without moving the dial, while coverage can be split',()=>{
+  for(const [whole,part,path] of [[118,0,22.42],[120,.25,22.8475],[121,.25,23.0375],[121,.35,23.0565],[122,.99,23.3681]]){
+    near(phaseReading(whole,part).path,path);
+    near(phaseReading(whole,part).degrees,360*part);
+  }
+  assert.equal(coverageMinutes([[0,4],[6,10]]),8);
+  assert.equal(coverageMinutes([[0,8]]),8);
+});
+
+test('offset includes its initial value and subtracting negative delay increases the clock difference',()=>{
+  assert.deepEqual([2,0,-2].map(rate=>clockOffset(60,rate)),[85,-35,-155]);
+  assert.equal(clockOffset(17.5,2),0);
+  assert.equal(clockOffset(120,-5),-635);
+  assert.equal(clockOffset(120,5),565);
+  assert.equal(clockOffset(0,5),-35);
+  for(const delay of [-20,-8,0,8,20])assert.deepEqual(commonView(delay),{raw:33,corrected:33-delay,spread:5});
+});
+
+test('a five-minute job excludes its ending minute and a one-minute outage preserves availability',()=>{
+  for(let start=0;start<10;start++){
+    assert.equal(outage(start).interrupted,[2,3,4,5,6].includes(start));
+    near(outage(start).fraction,.9);
+  }
+});
+
+test('drift is signed area and vanishes for either zero input',()=>{
+  near(inertialGap(10,.02).velocity,.2);
+  for(const [seconds,bias,expected] of [[0,.02,0],[10,.02,1],[20,.02,4],[20,0,0],[30,.05,22.5],[30,-.05,-22.5]]){
+    near(inertialGap(seconds,bias).drift,expected);
+  }
+});
+
+test('a missing report counts only in service totals, never in measured error',()=>{
+  for(const [alert,m,f,u] of [[0,1,0,2],[1,1,1,1],[2,0,0,2],[3,1,1,1]]){
+    const {reports,misses,falseAlerts,usable,labelled,mean,rms}=audit(alert);
+    assert.deepEqual([misses,falseAlerts,usable,labelled],[m,f,u,3]);
+    assert.equal(reports[3].status,'Missing');
+    near(mean,80/3);
+    near(rms,Math.sqrt(20200/3));
+  }
+});
+
+test('all 70 diagrams follow their named concepts, with three adjustable introductory diagrams',()=>{
+  const lessons=catalog.coursesById.get(course.id).lessons;
+  const figures=lessons.flatMap(l=>[l.mainFigure,...Object.values(l.conceptFigures)]);
+  assert.equal(figures.length,70);
+  assert.equal(new Set(figures).size,70);
+  const interactive=['shell-intersection','negative-slope','availability-strip'];
+  assert.equal(lessons.filter(l=>l.lab).length,15);
+  for(const id of interactive)assert.ok(lessons.some(l=>l.intro && [l.mainFigure,...Object.values(l.conceptFigures)].includes(id)));
 });

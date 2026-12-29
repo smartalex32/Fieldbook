@@ -72,10 +72,6 @@
   flex: 1 1 auto;
 }
 
-.station-lab .station-stage-legend {
-  padding: .45rem .15rem 0;
-}
-
 .station-figure {
   margin: 0;
   min-width: 0;
@@ -131,10 +127,6 @@
   fill: none;
 }
 
-.station-lab .lab-canvas.station-canvas {
-  height: clamp(236px, 64vw, 300px);
-}
-
 /* Skyplot */
 .station-sky {
   margin: 0;
@@ -180,15 +172,11 @@
   stroke-dasharray: 4 3;
 }
 
-.station-reference, .station-model-line, .station-limit {
+.station-model-line, .station-limit {
   stroke-width: 2.2;
 }
 
-.station-reference {
-  stroke: var(--chart-blue);
-}
-
-.station-model-line, .station-model-bar {
+.station-model-line {
   stroke: var(--chart-primary);
   stroke-dasharray: 6 4;
   fill: none;
@@ -252,13 +240,6 @@
   .station-lab .lab-control output {
     font-size: .8em;
   }
-}
-
-.station-column {
-  display: grid;
-  align-content: start;
-  gap: .6rem;
-  min-width: 0;
 }
 
 .station-figure.station-square > svg {

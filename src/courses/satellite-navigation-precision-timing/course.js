@@ -13,7 +13,7 @@ const unit = (id, title, lessons) => ({ id, title, lessons, assessment: review(i
 export default {
   id: 'satellite-navigation-precision-timing',
   title: 'Satellite Navigation & Precision Timing',
-  summary: 'Learn how satellite measurements locate a survey mark, synchronize station clocks and support decisions when evidence disagrees.',
+  summary: 'Learn how satellite measurements locate a survey mark, synchronise station clocks and support decisions when evidence disagrees.',
   overview: {
     discipline: 'space-systems',
     difficulty: 'Foundations',
@@ -27,7 +27,7 @@ export default {
       'Evaluate accuracy, integrity, availability and continuity from independent synthetic observations for separate survey and timing decisions.',
     ],
     prerequisites: [
-      { label: 'Required preparation', note: 'Read a graph, rearrange an equation and convert seconds, milliseconds, nanoseconds, metres and kilometres. All exercises use synthetic observations in the browser. Later lessons teach range linearization and variance before using them.' },
+      { label: 'Required preparation', note: 'Read a graph, rearrange an equation and convert seconds, milliseconds, nanoseconds, metres and kilometres. All exercises use synthetic observations in the browser. Later lessons teach how small steps change a range and how to combine independent spreads before using them.' },
       { label: 'Optional refresher · Describing an orbit', courseId: 'orbital-mechanics-space-systems', lessonId: 'describing-an-orbit', note: 'Review how altitude and inclination describe an orbit before considering sky visibility.' },
       { label: 'Optional refresher · Timing and carrier', courseId: 'communications-engineering', lessonId: 'timing-and-carrier', note: 'Review a signal’s time marker and carrier phase before reading measurements.' },
       { label: 'Optional refresher · Geodetic and Earth-fixed coordinates', courseId: 'coordinate-systems-transformations', lessonId: 'geodetic-and-ecef', note: 'Review how an ellipsoid gives a local vertical before comparing survey frames.' },
@@ -65,9 +65,16 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'sky-mask': { title: 'Test a local horizon', Component: lazy(() => import('./labs/MaskLab.jsx')) },
     'range-clock': { title: 'Compare travel time and receiver clock', Component: lazy(() => import('./labs/RangeClockLab.jsx')) },
+    'height-reference': { title: 'Change the height reference', Component: lazy(() => import('./labs/HeightLab.jsx')) },
     geometry: { title: 'Fit position and receiver clock', Component: lazy(() => import('./labs/GeometryLab.jsx')) },
     corrections: { title: 'Inspect a signed correction budget', Component: lazy(() => import('./labs/CorrectionLab.jsx')) },
+    'carrier-count': { title: 'Count full and partial waves', Component: lazy(() => import('./labs/PhaseLab.jsx')) },
+    'clock-rate': { title: 'Compare a clock with a steady reference', Component: lazy(() => import('./labs/RateLab.jsx')) },
+    'equipment-delay': { title: 'Calibrate a pair of clocks', Component: lazy(() => import('./labs/CommonLab.jsx')) },
     holdover: { title: 'Compare a clock holdover bound', Component: lazy(() => import('./labs/HoldoverLab.jsx')) },
+    'motion-gap': { title: 'Follow a prediction through a gap', Component: lazy(() => import('./labs/MotionLab.jsx')) },
+    'alert-audit': { title: 'Audit timely warnings', Component: lazy(() => import('./labs/AuditLab.jsx')) },
   },
 };

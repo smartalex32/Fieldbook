@@ -7,11 +7,16 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
+import { compareForces, compareSteps } from '../src/courses/orbital-mechanics-space-systems/labs/propagation-model.js';
+import { driftSpread, speedOffsets, upCorrection, weightedMean } from '../src/courses/orbital-mechanics-space-systems/labs/evidence-model.js';
+import { reserve, transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
+import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
+import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
 import {
   acceleration, conicState, cross, dot, dragAcceleration, EARTH_RADIUS, EARTH_SPIN, earthFixedPosition,
   eccentricAnomaly, integrate, J2, j2Acceleration, keplerState, maximumDrawnAnomaly, MU, nodalRate,
-  norm, orbitPath, period, projectOrbit, RAD, SOLAR_PRESSURE, specificEnergy, sphericalAngles,
+  norm, orbitPath, peakElevation, period, projectOrbit, RAD, SOLAR_PRESSURE, specificEnergy, sphericalAngles,
   splitGroundTrack, stationElevation, subtract, trackSample, visibilityWindows, wrapSigned,
 } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-model.js';
 
@@ -64,8 +69,9 @@ test('source map and outline agree with lesson IDs, dependencies and media', asy
     const expected = prerequisites.trim() === 'Entry' ? [] : [...prerequisites.matchAll(/\x60([a-z0-9-]+)\x60/g)].map(match => match[1]);
     const lesson = indexed.lessonsById.get(id);
     assert.deepEqual(lesson.prerequisites ?? [], expected, id);
-    assert.equal(Boolean(lesson.lab), media.startsWith('Lab'), id);
-    assert.equal(lesson.illustration, media.trim() === 'Figure', id);
+    assert.equal(Boolean(lesson.lab), media.startsWith('Lab') || ['ellipse-clock', 'transfer-cost', 'eclipse-reserve', 'range-fit', 'drift-spread'].includes(lesson.lab), id);
+    // The later visual plan adds in-flow drawings to the original outline.
+    assert.equal(lesson.illustration, media.trim() === 'Figure' || Object.hasOwn(diagrams, lesson.mainFigure ?? id), id);
   }
 });
 
@@ -77,6 +83,7 @@ test('lesson equations survive Markdown parsing and the reference equations type
       ...lesson.questions.map(question => question.answer),
     ].filter(Boolean);
     for (const text of passages) {
+      assert.ok(!text.includes('\\n\\n'), lesson.id + ' has a literal paragraph escape');
       const expected = [...text.matchAll(/(\$\$?)([^$]+)\1/g)].length;
       let parsed = 0;
       renderToStaticMarkup(React.createElement(Markdown, {
@@ -252,4 +259,193 @@ test('coastal science capstone gives a single clipped window and positive averag
     near(windows[0][1], end, 0.001);
   }
   near(nodalRate(radius, 0, 98 * RAD) * 86400 / RAD, 1.01235, 0.00001);
+});
+
+test('the ten-second fall, opposing velocities and signed energy agree with the teaching cases', () => {
+  const { drop, along } = circularDrop(7000, 10);
+  near(drop, 406.73, 0.01);
+  near(2 * circularDrop(7000, 1).along, 15092.1, 0.1);
+  near(along, 75459, 1);
+  nearVector(energyTerms(7000, 7.5), [28.125, -56.94291943, -28.81791943], 1e-7);
+  near(norm(acceleration([7e6, 0, 0])), 8.1347028, 1e-7);
+  near(norm(acceleration([14e6, 0, 0])), 2.0336757, 1e-7);
+  near(period(8e6), 7121.08163, 1e-5);
+});
+
+test('equal times near and far sweep equal areas despite a twofold speed change', () => {
+  const orbit = orbitElements(7000, 1 / 3);
+  const area = angle => {
+    const arc = sweptArc(orbit, angle, -1 / 16, 1 / 16, 512);
+    return arc.slice(1).reduce((sum, point, i) => sum + cross(arc[i], point)[2] / 2, 0);
+  };
+  const expected = Math.PI * 10.5e6 ** 2 * Math.sqrt(8 / 9) / 8;
+  for (const angle of [0, Math.PI]) near(area(angle) / expected, 1, 0.000003);
+  near(orbitReading(orbit, 0).speed / orbitReading(orbit, 180).speed, 2, 1e-12);
+  assert.deepEqual(sweptArc(orbitElements(7000, 1), 0, 0, 1), []);
+});
+
+test('orbit gauge, clipping and phase controls agree on both sides of escape', () => {
+  for (const q of [6500, 7000, 14000]) {
+    for (const e of [0, 0.2, 0.6, 0.99, 1, 1.01, 1.4, 1.6]) {
+      const elements = orbitElements(q, e, 55, 35, 25);
+      const size = orbitSize(elements);
+      assert.equal(size.far === null, e >= 1);
+      assert.equal(size.duration === null, e >= 1);
+      for (const phase of [-size.maxPhase, 0, size.maxPhase]) {
+        const reading = orbitReading(elements, phase);
+        near(reading.radius / (1000 * q), phase === 0 ? 1 : e >= 1 ? 4 : (1 + e) / (1 - e), 1e-9);
+        near(specificEnergy(reading), size.energy, 1e-6);
+      }
+    }
+  }
+});
+
+test('node landmarks and circular phase conventions survive camera changes', () => {
+  const at = (tilt, argument, e = 0) => orbitElements(7000, e, tilt, 90, argument);
+  const first = orbitReading(at(55, 35), 70);
+  const second = orbitReading(at(55, 0), 105);
+  nearVector(first.position, second.position, 1e-8);
+  nearVector(first.velocity, second.velocity, 1e-10);
+  near(first.position[2] / 1000, 5538.681, 0.001);
+  nearVector(ascendingCrossing(at(55, 35)), [0, 7e6, 0], 1e-8);
+  for (const tilt of [0, 180]) {
+    assert.equal(ascendingCrossing(at(tilt, 35)), null);
+    near(orbitReading(at(tilt, 35), 70).position[2], 0, 1e-8);
+  }
+  assert.equal(ascendingCrossing(at(55, 180, 1.4)), null);
+  nearVector(projectOrbit([1, 2, 3], 0, Math.PI / 2), [1, 2], 1e-12);
+});
+
+test('the first six lessons place the planned drawings in reading order', () => {
+  const ids = indexed.lessons.slice(0, 6).flatMap(lesson => {
+    const figures = lesson.concepts.flatMap(({ title }) => title === lesson.figureAfter
+      ? [lesson.mainFigure ?? lesson.id] : lesson.conceptFigures?.[title] ?? []);
+    assert.ok(lesson.illustration);
+    return figures;
+  });
+  assert.deepEqual(ids, [
+    'why-a-satellite-stays-up', 'turn-arrows',
+    'fork-state', 'gravity-and-state', 'radius-law',
+    'energy-ledger', 'normal-hand', 'equal-slices',
+    'focus-family', 'apsis-rule', 'period-rail',
+    'hinged-card', 'date-dot', 'node-angles', 'circle-origin',
+  ]);
+  for (const id of ids) assert.ok(diagrams[id]?.every(Boolean), id);
+});
+
+test('clock keeps a full revolution and projects the helper circle to the actual ellipse', () => {
+  for (const e of [0, 0.25, 0.35]) {
+    for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+      const { x, y, E, mean, angle } = ellipseReading(f, e);
+      assert.ok(Math.abs(E - e * Math.sin(E) - mean) < 1e-12);
+      const state = keplerState(orbitElements(10000 * (1 - e), e), period(1e7) * f);
+      assert.ok(Math.hypot(x * 1000 - state.position[0], y * 1000 - state.position[1]) < 1e-6);
+      if (f === 1) assert.ok(Math.abs(angle - 2 * Math.PI) < 1e-12);
+    }
+  }
+  const { x, y } = ellipseReading(0.25, 0.25);
+  assert.deepEqual([Math.round(x), Math.round(y)], [-4903, 9399]);
+});
+
+test('the equatorial pass starts in view and ends sooner as the mask rises', () => {
+  const orbit = orbitElements(EARTH_RADIUS / 1000 + 600, 0, 55);
+  const sample = t => trackSample(orbit, { latitude: 0, longitude: 0 }, t);
+  for (const [mask, expected] of [[10, 264.83], [30, 128.32]]) {
+    const [[start, end]] = visibilityWindows([sample(0), sample(300)], t => sample(t).elevation, mask * RAD);
+    assert.equal(start, 0);
+    assert.equal(Number(end.toFixed(2)), expected);
+  }
+});
+
+test('peak elevation uses the first visible pass, including an overhead start, and both laps on a miss', () => {
+  const elements = orbitElements((EARTH_RADIUS + 600000) / 1000, 0, 55);
+  const duration = 2 * period(elements.periapsis);
+  for (const [latitude, time, degrees] of [[0,0,90], [10,142.64,41.84], [20,286.96,21.10], [85,null,null]]) {
+    const station = { latitude: latitude * RAD, longitude: 0 };
+    const sample = t => trackSample(elements, station, t);
+    const samples = Array.from({length:481}, (_, i) => sample(duration * i / 480));
+    const [window] = visibilityWindows(samples, t => sample(t).elevation, 10 * RAD);
+    const peak = peakElevation(samples, sample, window);
+    if (time === null) {
+      assert.equal(window, undefined);
+      assert.ok(peak.elevation < 10 * RAD);
+      assert.ok(samples.every(p => p.elevation <= peak.elevation));
+    } else {
+      near(peak.elapsed, time, 0.01);
+      near(peak.elevation / RAD, degrees, 0.01);
+    }
+  }
+});
+
+test('the three maximum steps land on the same final time and recover the displayed metre gaps', () => {
+  const initial = conicState(orbitElements(7000, 0.2));
+  const duration = period(8750000);
+  for (const [limit, gap] of [[120, 388.064], [60, 18.363], [30, 0.968]]) {
+    const { samples, step } = integrate(initial, duration, limit);
+    assert.ok(step <= limit);
+    assert.equal(samples.at(-1).elapsed, duration);
+    near(norm(subtract(samples.at(-1).position, initial.position)), gap, 0.0005);
+  }
+  near(nodalRate(EARTH_RADIUS + 500000, 0, 98 * RAD) * 86400 / RAD, 1.06481, 0.000005);
+});
+
+test('tangent transfers start and finish at the two circular radii', () => {
+  for (const outer of [7000, 9000, 14000]) {
+    const { first, second, departure, arrival, coast } = transfer(outer);
+    const ellipse = orbitElements(7000, (outer - 7000) / (outer + 7000));
+    near(norm(conicState(ellipse).velocity), (departure + first) * 1000, 1e-8);
+    near(norm(conicState(ellipse, Math.PI).velocity), (arrival - second) * 1000, 1e-8);
+    assert.equal(coast === 0, outer === 7000);
+  }
+  assert.equal(Math.round(transfer(9000).coast), 3561);
+});
+
+test('battery input, retained energy and delivery losses balance at both limits', () => {
+  for (const minutes of [0, 16, 32, 48]) {
+    const { delivered, nominal } = reserve(minutes);
+    assert.equal(delivered, 0.75 * minutes);
+    near(nominal * 0.72, delivered, 1e-12);
+  }
+  assert.equal(reserve(32).nominal.toFixed(2), '33.33');
+});
+
+test('range fits preserve sign, weight precise observations and combine independent errors', () => {
+  for (const m of [-20, -12, 0, 12, 20]) near(0.8 * upCorrection(m), m, 1e-10);
+  near(weightedMean([[30, 10], [-10, 20]]), 22, 1e-10);
+  const offsets = speedOffsets(600);
+  near(offsets[20][1], 19.4, 0.1);
+  near(offsets[60][1], 43.6, 0.1);
+  near(speedOffsets(period(7e6)).at(-1)[1], -1749, 1);
+  for (const [seconds, expected] of [[0,20],[200,28.28],[600,63.25]]) {
+    near(driftSpread(seconds).combined, expected, 0.005);
+  }
+});
+
+test('all 67 in-flow drawings have a unique place, title and caption', () => {
+  const ids = indexed.lessons.flatMap(lesson => lesson.concepts.flatMap(({ title }) =>
+    title === lesson.figureAfter ? [lesson.mainFigure ?? lesson.id] : lesson.conceptFigures[title] ?? []));
+  assert.equal(ids.length, 67);
+  assert.equal(new Set(ids).size, 67);
+  assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 12);
+  for (const [title, caption] of Object.values(diagrams)) assert.ok(title && caption);
+});
+
+test('energy, node and force readouts cover extreme and coincident paths', () => {
+  for (const [e, step] of [[0, 10], [0.55, 180]]) {
+    const { series, momentumDrift } = compareSteps(e, step);
+    assert.ok(series.every(s => Number.isFinite(s.separation) && Number.isFinite(s.drift)));
+    assert.ok(Number.isFinite(momentumDrift));
+    assert.equal(series[0].drift, 0);
+  }
+  const polar = compareForces(1, 90, { j2: true });
+  near(polar.rate, 0, 1e-12);
+  assert.ok(polar.difference.at(-1).separation > 0);
+  const vacuum = compareForces(1, 10, { drag: true, densityScale: 0, areaPerMass: 0.005 });
+  assert.equal(vacuum.axisDelta, 0);
+  assert.ok(vacuum.difference.every(s => s.separation === 0));
+  const all = compareForces(6, 170, { j2: true, radiation: true, drag: true, areaPerMass: 0.1, densityScale: 5 });
+  assert.ok(all.dragMag < 8e-5 && all.srpMag < 6e-7);
+  near(all.srpMag, 5.928e-7, 1e-15);
+  assert.equal(all.dominant, 'Earth oblateness (J2)');
 });
