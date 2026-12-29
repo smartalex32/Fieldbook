@@ -189,16 +189,16 @@ export const target = `
 
 int main() {
     constexpr int n = 1024;
-    float input[n], output[n];
+    float input[n], t[n], output[n];
     for (int i = 0; i < n; ++i) input[i] = i;
 
-    #pragma omp target data map(to: input[0:n]) map(from: output[0:n])
+    #pragma omp target data map(to: input[0:n]) map(alloc: t[0:n]) map(from: output[0:n])
     {
         #pragma omp target teams distribute parallel for
-        for (int i = 0; i < n; ++i) output[i] = 2.0f * input[i] + 1.0f;
+        for (int i = 0; i < n; ++i) t[i] = 2.0f * input[i] + 1.0f;
 
         #pragma omp target teams distribute parallel for
-        for (int i = 0; i < n; ++i) output[i] += 3.0f;
+        for (int i = 0; i < n; ++i) output[i] = t[i] + 3.0f;
     }
     for (int i = 0; i < n; ++i) assert(output[i] == 2.0f * i + 4.0f);
     std::cout << "checked " << n << " values, devices " << omp_get_num_devices() << '\\n';
@@ -237,7 +237,7 @@ export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export OMP_DYNAMIC=FALSE
 export OMP_PLACES=cores
 export OMP_PROC_BIND=close
-srun --cpu-bind=cores ./halo
+srun --cpus-per-task="$SLURM_CPUS_PER_TASK" --cpu-bind=cores ./halo
 `.trimStart();
 
 export const convergence = `

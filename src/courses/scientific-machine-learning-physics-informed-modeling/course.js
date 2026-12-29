@@ -9,12 +9,16 @@ import { capstone, reviews } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 import { equationNotation } from './content/notation.js';
 
-const illustrated = new Set(['heat-brief', 'heat-baselines', 'operator-architectures', 'compare-cost']);
+/** One loader for each file of labs, so a lesson fetches only the file it needs. */
+const lab = load => name => lazy(() => load().then(module => ({ default: module[name] })));
+const heatLab = lab(() => import('./labs/HeatLabs.jsx'));
+const fitLab = lab(() => import('./labs/FitLabs.jsx'));
+const stateLab = lab(() => import('./labs/StateLabs.jsx'));
+const releaseLab = lab(() => import('./labs/ReleaseLabs.jsx'));
 
 function unit(id, title, lessons) {
   return {
-    id, title,
-    lessons: lessons.map(lesson => ({ ...lesson, illustration: illustrated.has(lesson.id) })),
+    id, title, lessons,
     assessment: { id: id + '-review', title: title + ' review', questions: reviews[id] },
   };
 }
@@ -80,10 +84,23 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'heat-reference': { title: 'Compare exact and numerical cooling', Component: lazy(() => import('./labs/HeatLab.jsx')) },
-    'surrogate-comparison': { title: 'Compare surrogate predictions', Component: lazy(() => import('./labs/SurrogateLab.jsx')) },
-    'constraint-fit': { title: 'Fit and inspect the physical constraints', Component: lazy(() => import('./labs/ConstraintLab.jsx')) },
-    'inverse-estimate': { title: 'Estimate diffusivity from synthetic observations', Component: lazy(() => import('./labs/InverseLab.jsx')) },
-    'heat-operator': { title: 'Compare predicted fields from a new start', Component: lazy(() => import('./labs/OperatorLab.jsx')) },
+    'cooling-rate': { title: 'Warm or cool a point by its neighbours', Component: heatLab('NeighbourLab') },
+    'heat-reference': { title: 'Compare exact and numerical cooling', Component: heatLab('HeatLab') },
+    'split-runs': { title: 'Hold back points or whole runs', Component: heatLab('SplitLab') },
+    'surrogate-comparison': { title: 'Compare surrogate predictions', Component: fitLab('ShapesLab') },
+    'probe-uncertainty': { title: 'Predict a probe reading with a band', Component: fitLab('ProbeLab') },
+    'train-network': { title: 'Train a small network', Component: fitLab('TrainingLab') },
+    'derivative-steps': { title: 'Find a slope in two ways', Component: fitLab('DerivativeLab') },
+    'constraint-fit': { title: 'Fit and inspect the physical constraints', Component: fitLab('ConstraintLab') },
+    'inverse-estimate': { title: 'Estimate diffusivity from synthetic observations', Component: stateLab('InverseLab') },
+    'step-sensitivity': { title: 'Carry a sensitivity through the steps', Component: stateLab('SensitivityLab') },
+    'blend-forecast': { title: 'Correct a forecast with readings', Component: stateLab('BlendLab') },
+    'rate-to-motion': { title: 'Turn a learned rate into motion', Component: stateLab('MotionLab') },
+    'heat-operator': { title: 'Compare predicted fields from a new start', Component: stateLab('OperatorLab') },
+    'keep-frequencies': { title: 'Keep some frequencies and drop the rest', Component: releaseLab('FrequencyLab') },
+    'shared-transfer': { title: 'Move dye between cells', Component: releaseLab('TransferLab') },
+    'check-conditions': { title: 'Report errors by kind of start', Component: releaseLab('ConditionLab') },
+    'break-even': { title: 'Find when a fitted model pays off', Component: releaseLab('CostLab') },
+    'route-runs': { title: 'Choose a limit for the fitted map', Component: releaseLab('RouteLab') },
   },
 };
