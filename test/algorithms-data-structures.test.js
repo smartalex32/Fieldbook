@@ -280,6 +280,7 @@ test('memoisation and tabulation agree with subset enumeration and tie handling'
 test('operation counts match direct copies, uneven recursion and cache reuse limits', () => {
   assert.deepEqual(modelGrowth(0).levels, []);
   assert.equal(modelGrowth(1).mergeWork, 0);
+  assert.deepEqual([1, 2, 3].map(size => modelGrowth(size).triangular), [0, 1, 3]);
   assert.deepEqual(modelGrowth(5).levels, [
     { calls: 1, bases: 0, work: 5 }, { calls: 2, bases: 0, work: 5 },
     { calls: 4, bases: 3, work: 2 }, { calls: 2, bases: 2, work: 0 },
@@ -306,6 +307,9 @@ test('the drawings and labs agree with exhaustive answers for the new models', (
   assert.equal(traceScan([8, 8, 3], 'unchecked').at(-1).holds, false);
   const stuck = traceScan([8, 8, 3], 'stuck');
   assert.ok(stuck.every(({ holds }) => holds) && stuck.at(-1).left > 0);
+  const retries = traceScan([18, 23, 18, 5, 23], 'stuck').slice(-3);
+  assert.deepEqual(retries.map(({ comparisons, left }) => [comparisons, left]), [[2, 3], [3, 3], [4, 3]]);
+  assert.deepEqual(traceScan([8, 3, 3], 'stuck').slice(-3).map(step => step.comparisons), [3, 5, 7]);
 
   let ring = ringFrom(4, 3, 2);
   assert.deepEqual(ring.slots, [2, null, null, 1]);

@@ -19,8 +19,8 @@ export function DecisionsLab() {
   const filled = table.slice(1).flat().filter(v => v !== null).length;
   const room = [];
   if (last) for (const name of witness) for (let k = 0; k < items.find(i => i.name === name).cost; k++) room.push(name);
-  return <StepLab title={evaluation === 'table' ? 'Fill the whole table' : 'Work out only what is asked'} status={`${filled} ${filled === 1 ? 'cell' : 'cells'} worked out`} height={72 + (items.length + 1) * 46 + 72} steps={steps} index={index} onStep={setIndex}
-    label={`Best values for ${items.length} items and up to ${capacity} slots. ${steps[index].message}`}
+  return <StepLab inset={0.04} title={evaluation === 'table' ? 'Fill the whole table' : 'Work out only what is asked'} status={`${filled} ${filled === 1 ? 'cell' : 'cells'} worked out`} height={72 + (items.length + 1) * 46 + 72} steps={steps} index={index} onStep={setIndex}
+    label={`Best values for ${items.length} items and up to ${capacity} slot${capacity === 1 ? '' : 's'}. ${steps[index].message}`}
     draw={w => {
       const left = 56;
       const cell = Math.min(52, (w - left - 8) / 7);
@@ -63,7 +63,7 @@ export function BoundsLab() {
   const shown = nodes.filter(n => n.id <= upTo);
   const full = traceBounds(searchItems, capacity, false).nodes.length;
   return <StepLab title="Take or leave each item" status={`best so far ${best}`} height={272} steps={steps} index={index} onStep={setIndex}
-    label={`Search tree with ${shown.length} points opened. ${steps[index].message}`}
+    label={`Search tree with ${shown.length} point${shown.length === 1 ? '' : 's'} opened. ${steps[index].message}`}
     draw={w => {
       const spots = new Map();
       for (const n of nodes) {
@@ -79,7 +79,7 @@ export function BoundsLab() {
         {shown.map(n => { const { x, y } = spots.get(n.id); const here = n.id === upTo; const winner = n.state === 'leaf' && n.value === best && !shown.some(m => m.id < n.id && m.state === 'leaf' && m.value === best);
           return n.state === 'misfit' ? <g key={n.id}><circle cx={x} cy={y} r={r} fill={c.plot} stroke={tone.wrong} strokeWidth={here ? 3 : 1.8} /><Cross x={x} y={y} size={5} /></g>
             : <Knot key={n.id} x={x} y={y} r={r} tone={winner ? tone.done : here ? tone.now : n.state === 'pruned' ? tone.extra : tone.data} strong={here || winner} dash={n.state === 'pruned'}>{n.value}</Knot>; })}
-        <Note x={w / 2} y={252}>{shown.some(n => n.state === 'pruned') ? 'dashed: left because of its ceiling' : `${shown.length} points opened so far`}</Note>
+        <Note x={w / 2} y={252}>{shown.some(n => n.state === 'pruned') ? 'dashed: left because of its ceiling' : `${shown.length} point${shown.length === 1 ? '' : 's'} opened so far`}</Note>
       </>;
     }}
     legend={[['take the item', tone.done, 'line'], ['leave it', c.axis, 'line'], ['needs too much room', tone.wrong, 'open'], ['cannot beat the best', tone.extra, 'open']]}

@@ -69,8 +69,8 @@ function ThreeShapes() {
 function MergeHeads() {
   const cell = (v, t, strong) => ({ v, tone: t, strong });
   return <><Note x={83} y={18}>left run</Note><Slots x={14} y={26} w={46} items={[{ v: '1C', dash: true, tone: tone.rest }, cell('3A', tone.now, true), '3B']} /><Note x={317} y={18}>right run</Note><Slots x={248} y={26} w={46} items={[{ v: '2D', dash: true, tone: tone.rest }, cell('3E', tone.now, true), '5F']} />
-    <Arrow x1={83} y1={60} x2={149} y2={104} color={tone.now} width={2.6} /><Mark x={196} y={82} anchor="start" color={tone.now}>equal keys: the left goes first</Mark><Note x={8} y={126} anchor="start">output</Note>
-    <Slots x={62} y={106} w={46} items={[cell('1C', tone.done), cell('2D', tone.done), cell('3A', tone.now, true), ...['', '', ''].map(v => ({ v, dash: true, tone: tone.rest }))]} /><Note x={200} y={160}>only the two front records are ever compared</Note></>;
+    <Arrow x1={83} y1={60} x2={187} y2={104} color={tone.now} width={2.6} /><Mark x={196} y={82} anchor="start" color={tone.now}>equal keys: the left goes first</Mark><Note x={17} y={126} anchor="start">output</Note>
+    <Slots x={72} y={106} w={46} items={[cell('1C', tone.done), cell('2D', tone.done), cell('3A', tone.now, true), ...['', '', ''].map(v => ({ v, dash: true, tone: tone.rest }))]} /><Note x={200} y={160}>only the two front records are ever compared</Note></>;
 }
 
 function DecisionTree() {

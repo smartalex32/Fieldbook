@@ -104,7 +104,8 @@ test('fixed, scaled, occupancy and work-span models retain their separate baseli
   assert.equal(scaling({ ...settings, parallel: 1 }).fixed, 16);
   assert.equal(scaling({ ...settings, parallel: 1 }).ceiling, Infinity);
   assert.equal(scaling({ ...settings, parallel: 0 }).fixed, 1);
-  assert.equal(scaling({ ...settings, scaledSerial: 1 }).scaled, 1);
+  assert.equal(scaling({ ...settings, cores: 64, scaledSerial: 1 }).scaled, 1);
+  assert.equal(scaling({ ...settings, cores: 64, parallel: 1, overhead: 0.05 }).fixed, 1 / (1 / 64 + 63 * 0.05));
   assert.ok(scaling({ ...settings, cores: 8, overhead: 0.01 }).fixed >
     scaling({ ...settings, overhead: 0.01 }).fixed);
   assert.equal(occupancy(500, 0.04), 20);

@@ -8,13 +8,14 @@ import { useMeasuredWidth } from './SystemPlot.jsx';
  * parts work in a 400-unit StaticFigure and in a measured SectionPlot.
  */
 
-/** Lab drawing in CSS pixels. `children(width, height)` lays out for the space available. */
-export function Drawing({ label, height, minWidth = 256, maxWidth = 760, children }) {
+/** Lab drawing in CSS pixels. `children(width, height)` lays out between the side insets, each a fraction of the width. */
+export function Drawing({ label, height, minWidth = 256, maxWidth = 760, inset = 0, children }) {
   const [ref, measured] = useMeasuredWidth();
-  const width = Math.min(maxWidth, Math.max(minWidth, measured));
+  const width = Math.max(minWidth, Math.min(maxWidth, measured) * (1 - 2 * inset));
+  const outerWidth = width / (1 - 2 * inset);
   const drawnHeight = Math.round(typeof height === 'function' ? height(width) : height);
   return <figure ref={ref} className="lab-figure system-drawing">
-    <svg viewBox={`0 0 ${width} ${drawnHeight}`} role="img" aria-label={label}
+    <svg viewBox={`${-outerWidth * inset} 0 ${outerWidth} ${drawnHeight}`} role="img" aria-label={label}
       style={{ display: 'block', width: '100%', maxWidth, height: 'auto', marginInline: 'auto' }}>
       {children(width, drawnHeight)}
     </svg>

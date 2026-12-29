@@ -9,19 +9,19 @@ export function QueueLab() {
   const [service, setService] = useState(4);
   const { at, setIndex } = useSteps(4);
   const trace = queueTrace({ capacity, offered, service, seconds: 8 });
-  const steps = [{ message: 'The queue starts empty.' }, ...trace.map((row, k) => ({ message: `Second ${k + 1}: the writer takes ${row.completed}. Of ${offered} offers, ${row.admitted} get in${row.rejected ? ` and ${row.rejected} ${row.rejected === 1 ? 'is' : 'are'} refused` : ''}. ${row.queued} ${row.queued === 1 ? 'waits' : 'wait'} at the end.` }))];
+  const steps = [{ message: 'The queue starts empty.' }, ...trace.map((row, k) => ({ message: `Second ${k + 1}: the writer takes ${row.completed}. Of ${offered} offer${offered === 1 ? '' : 's'}, ${row.admitted} ${row.admitted === 1 ? 'gets' : 'get'} in${row.rejected ? ` and ${row.rejected} ${row.rejected === 1 ? 'is' : 'are'} refused` : ''}. ${row.queued} ${row.queued === 1 ? 'waits' : 'wait'} at the end.` }))];
   const index = at(steps);
   const now = index ? trace[index - 1] : { queued: 0, rejected: 0 };
   const total = key => trace.slice(0, index).reduce((sum, row) => sum + row[key], 0);
-  return <StepLab title="A queue with a limit" status={`${now.queued} of ${capacity} ${capacity === 1 ? 'place' : 'places'}`} height={w => 220 + Math.ceil(24 / Math.floor((w - 16) / 26)) * 34} steps={steps} index={index} onStep={setIndex}
-    label={`Second ${index}. ${now.queued} of ${capacity} places are taken. ${total('rejected')} offers have been refused.`}
+  return <StepLab inset={0.04} title="A queue with a limit" status={`${now.queued} of ${capacity} ${capacity === 1 ? 'place' : 'places'}`} height={w => 220 + Math.ceil(24 / Math.floor((w - 16) / 26)) * 34} steps={steps} index={index} onStep={setIndex}
+    label={`Second ${index}. Places taken: ${now.queued} of ${capacity}. Offers refused so far: ${total('rejected')}.`}
     draw={w => {
       const rows = Math.ceil(24 / Math.floor((w - 16) / 26));
       const top = 28 + rows * 34 + 38;
       return <>
         <Mark x={8} y={18} anchor="start">Places in the queue</Mark>
         <Places x={8} y={28} w={w - 16} items={Array.from({ length: capacity }, (_, k) => ({ v: '', tone: k < now.queued ? tone.a : tone.rest, strong: k < now.queued, dash: k >= now.queued }))} />
-        <FigurePlot x={38} y={top} w={w - 50} h={106} xDomain={[0, 8]} yDomain={[0, 24]} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 12, 24]} yLabel="waiting" xLabel="seconds">{(px, py) => <>
+        <FigurePlot x={38} y={top} w={w - 50} h={106} xDomain={[0, 8]} yDomain={[0, 27]} xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 12, 24]} yLabel="waiting" xLabel="seconds">{(px, py) => <>
           <line x1={px(0)} x2={px(8)} y1={py(capacity)} y2={py(capacity)} stroke={tone.hold} strokeWidth="2.2" strokeDasharray="6 4" />
           {trace.slice(0, index).map((row, k) => <g key={k}><rect x={px(k) + 1.5} y={py(row.queued)} width={px(1) - px(0) - 3} height={py(0) - py(row.queued)} fill={tone.a} fillOpacity=".35" stroke={tone.a} strokeWidth="1.5" />{row.rejected > 0 && <Cross x={px(k + 0.5)} y={py(capacity) - 9} size={4.5} />}</g>)}
         </>}</FigurePlot>

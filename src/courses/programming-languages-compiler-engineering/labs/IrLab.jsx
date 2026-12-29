@@ -23,7 +23,7 @@ export default function IrOptimizationLab({ initialPreset = 'const-fold', initia
   const [chosen, setChosen] = useState('main');
   const built = useMemo(() => buildIR(program.source, program.inputs, enabled), [program.source, program.inputs, enabled]);
   const editor = <SourceEditor presetIds={presetIds} program={program} />;
-  if (!built.module) return <CompilerLab title="No intermediate code yet" status="front end stopped" tone="rose" label="Source text with the line of the first error marked." picture={column([sourceText(program.source, { errors: built.front.errors })])}
+  if (!built.module) return <CompilerLab inset={0.04} title="No intermediate code yet" status="front end stopped" tone="rose" label="Source text with the line of the first error marked." picture={column([sourceText(program.source, { errors: built.front.errors })])}
     legend={[['Line with an error', tone.bad, 'band']]} metrics={[['Errors', built.front.errors.length]]} caption="Correct the errors, and the program can be translated.">{editor}<Diagnostics errors={built.front.errors} /></CompilerLab>;
   const stage = { lowered: built.module, ssa: built.ssa }[view] ?? built.optimised;
   const names = stage.functions.map(({ name }) => name);
@@ -44,10 +44,10 @@ export default function IrOptimizationLab({ initialPreset = 'const-fold', initia
   const placed = built.construction.flatMap(({ name, placed: phis }) => phis.map(phi => [name, phi.name, phi.block]));
   const info = built.info.find(({ name }) => name === selected);
   const how = ({ error, output, result }) => error ? `traps (${error})` : `prints ${output.join(', ') || 'nothing'} and returns ${result}`;
-  return <CompilerLab title={{ lowered: 'Three-address code', ssa: 'Static single assignment', optimised: 'After the chosen passes', llvm: 'LLVM text after the chosen passes' }[view]} status={`${lines} line${lines > 1 ? 's' : ''} in ${fn.blocks.length} block${fn.blocks.length > 1 ? 's' : ''}`}
+  return <CompilerLab inset={0.04} title={{ lowered: 'Three-address code', ssa: 'Static single assignment', optimised: 'After the chosen passes', llvm: 'LLVM text after the chosen passes' }[view]} status={`${lines} line${lines > 1 ? 's' : ''} in ${fn.blocks.length} block${fn.blocks.length > 1 ? 's' : ''}`}
     label={describeFlow(fn, `Control-flow graph of ${selected}`)} picture={column([flowGraph(fn, { mark })])}
     view={view === 'llvm' ? <Listing label="LLVM text after the chosen passes" text={toLlvm(built.optimised)} mark={llvmKind} /> : undefined}
-    legend={view === 'llvm' ? [['Block name, branch or return', tone.b], ['phi', tone.good]] : [...(fn.blocks.length > 1 ? flowLegend : []), ...(plainPhi ? [['Phi: picks by the block before', tone.b, 'band']] : []), ...(view === 'optimised' ? [['New or changed line', tone.good, 'band']] : [])]}
+    legend={view === 'llvm' ? [['Block name, branch or return', tone.b], ['phi', tone.good]] : [...(fn.blocks.length > 1 ? flowLegend : []), ...(plainPhi ? [['Phi: picks by the block before', tone.b, 'band']] : []), ...(fresh && Object.values(fresh).some(lines => lines.length) ? [['New or changed line', tone.good, 'band']] : [])]}
     metrics={optimising ? [['Instructions written', `${was.instructions} → ${now.instructions}`], ['Instructions run, input 10', incomplete ? 'incomplete' : before.error || after.error ? 'trap' : `${before.executed} → ${after.executed}`]] : [['Instructions written', view === 'ssa' ? was.instructions : built.module.functions.reduce((sum, { blocks }) => sum + blocks.reduce((n, { instrs }) => n + instrs.length + 1, 0), 0)], ...(view === 'ssa' ? [['Phis', was.phis]] : [])]}
     details={<Disclosure summary="Open the listings, the changes and the edges">
       <Table caption="Control-flow edges" columns={['From', 'To', 'When', 'Back edge']} rows={edges.length ? edges.map(({ start, end, kind, back }) => [start, end, kind === 'jump' ? 'always' : kind, back ? 'yes' : 'no']) : [['—', '—', 'no edges', '—']]} />
@@ -81,7 +81,7 @@ export function LivenessLab({ initialPreset = 'sum-loop', initialStep = 0 }) {
   const index = at(steps);
   const { pass, block: current, added, sets } = all[index];
   const row = (names, block, words, here) => titled(words, chips(names.map(v => ({ v, tone: here && block === current && added.includes(v) ? tone.good : tone.a, strong: here && block === current && added.includes(v) })), { empty: 'nothing', rows: 3 }));
-  return <CompilerLab title="Which values are still needed?" status={pass ? `pass ${pass} of ${all[last].pass}` : 'before pass 1'}
+  return <CompilerLab inset={0.04} title="Which values are still needed?" status={pass ? `pass ${pass} of ${all[last].pass}` : 'before pass 1'}
     label={`${describeFlow(fn, 'Control-flow graph')} Needed on entry: ${fn.blocks.map(({ label }) => `${label} ${list(sets[label].in)}`).join('; ')}.`}
     picture={column([flowGraph(fn, { current, above: ({ label }) => row(sets[label].in, label, 'needed on entry', true), below: ({ label }) => row(sets[label].out, label, 'needed at the end', false) })])}
     steps={steps} index={index} onStep={setIndex}

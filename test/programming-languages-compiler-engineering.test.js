@@ -100,6 +100,8 @@ test('Calx parses grouping and recovers, then rejects invalid types and scopes a
     assert.deepEqual(result.errors.map(error => [error.stage, error.line, error.col]), [[stage, line, col]]);
     assert.equal(bytecodeFor(code).compiled, undefined);
   }
+  const mismatch = frontEnd(presets['type-err'].source).checked.walk.find(entry => entry.type === 'error');
+  assert.deepEqual([mismatch.found, mismatch.node.expectedType], ['bool', 'int']);
   const recovered = frontEnd(presets['syntax-errors'].source);
   assert.equal(recovered.checked, null);
   assert.deepEqual(recovered.errors.map(error => error.line), [1, 2]);
@@ -166,7 +168,7 @@ for (const [name, source, inputs, expected] of witnesses) {
     const { front, results } = runEverywhere(source, inputs, names);
     assert.equal(front.ok, true, JSON.stringify(front.errors));
     for (const [engine, result] of Object.entries(results)) assert.deepEqual(outcome(result), expected, engine);
-    for (const registers of [1, 3, 4, 6]) {
+    for (const registers of [1, 3, 4, 5, 6]) {
       const machine = machineFor(source, names, allPasses, registers);
       assert.deepEqual(outcome(runMachine(machine.functions, { inputs })), expected, `${registers} registers`);
     }

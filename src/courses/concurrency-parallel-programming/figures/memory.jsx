@@ -31,7 +31,7 @@ function FlagWithoutOrder() {
   return <>
     <Lanes x={62} w={328} y={14} end={4} row={86} lanes={[['writer', tone.a, [[0, 1.3, 'mean = 290'], [1.4, 2.7, 'ready = true']]], ['reader', tone.b, [[1.5, 2.8, 'sees ready'], [2.9, 4, 'mean = 0', 'bad']]]]} />
     <Arrow x1={226} y1={42} x2={226} y2={96} color={tone.b} dashed="5 4" /><Note x={234} y={62} anchor="start">the flag value arrives,</Note><Note x={234} y={79} anchor="start">no order comes with it</Note>
-    <Mark x={390} y={150} anchor="end" color={tone.bad}>an old value is possible here</Mark>
+    <Mark x={382} y={150} anchor="end" color={tone.bad}>an old value is possible here</Mark>
   </>;
 }
 

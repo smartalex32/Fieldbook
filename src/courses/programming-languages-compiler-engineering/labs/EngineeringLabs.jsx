@@ -72,8 +72,8 @@ export function PartsLab({ initialFronts = 1, initialBacks = 4, initialShared = 
   const [shared, setShared] = useState(initialShared);
   const [sum, product] = [fronts + backs, fronts * backs];
   const count = shared ? sum : product;
-  return <CompilerLab title={shared ? `${fronts} + ${backs} = ${sum}` : `${fronts} × ${backs} = ${product}`} status={`${count} translator${count === 1 ? '' : 's'}`}
-    label={`${fronts} ${fronts === 1 ? 'language' : 'languages'} and ${backs} ${backs === 1 ? 'machine' : 'machines'} ${shared ? 'joined through one shared form' : 'joined directly'}. ${count} translators.`}
+  return <CompilerLab inset={0.04} title={shared ? `${fronts} + ${backs} = ${sum}` : `${fronts} × ${backs} = ${product}`} status={`${count} translator${count === 1 ? '' : 's'}`}
+    label={`${fronts} ${fronts === 1 ? 'language' : 'languages'} and ${backs} ${backs === 1 ? 'machine' : 'machines'} ${shared ? 'joined through one shared form' : 'joined directly'}. ${count} translator${count === 1 ? '' : 's'}.`}
     picture={column([partsPicture(fronts, backs, shared)])}
     said={sum < product ? `The shared form saves ${product - sum} translator${product - sum === 1 ? '' : 's'}.` : sum === product ? 'Both ways need the same number of translators.' : `Here the shared form costs ${sum - product} translator${sum - product === 1 ? '' : 's'} more.`}
     legend={[['One translator', tone.good, 'line'], ...(shared ? [['Shared form', tone.b]] : [])]} metrics={[['With a shared form', sum], ['Without', product]]}

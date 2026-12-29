@@ -17,11 +17,15 @@ export function traceScan(records, rule) {
   for (let index = 0; index < records.length; index++) {
     const value = records[index];
     const at = output.indexOf(value);
-    comparisons += at < 0 ? output.length : at + 1;
+    const checks = at < 0 ? output.length : at + 1;
+    comparisons += checks;
     const repeat = at >= 0 && rule !== 'unchecked';
     if (!repeat) output.push(value);
     if (rule === 'stuck' && at >= 0) {
-      for (let turn = 1; turn <= 3; turn++) capture(index, `Turn ${turn} on the record at index ${index}: ${value} is a repeat, and the scan does not move on. The output stays correct but the work left never shrinks.`);
+      for (let turn = 1; turn <= 3; turn++) {
+        if (turn > 1) comparisons += checks;
+        capture(index, `Turn ${turn} on the record at index ${index}: ${value} is a repeat, and the scan does not move on. The output stays correct but the work left never shrinks.`);
+      }
       return steps;
     }
     capture(index + 1, `Read ${value}. ${at < 0 ? 'It is new, so add it to the output.' : repeat ? 'It is already in the output, so leave the output alone.' : 'It is already in the output, but this version adds it again.'}`);

@@ -71,7 +71,7 @@ export function BytecodeVmLab({ initialPreset = 'sum-loop', initialOptimised = f
     titled(`instructions of ${fn.name}`, code(lines, step?.fn === fn.name ? step.pc : -1, { size: 14 })),
     column([titled('stack, the top is used next', pile((step?.stack ?? []).map((v, k, all) => ({ v, strong: k === all.length - 1 })), { most: 6 })), titled(`names in ${step?.localsOwner ?? fn.name}`, chips(locals, { empty: 'none', rows: 3 }))]), 0.6, 440)]);
   const incomplete = run && [run.error, reference.error].some(isBudgetStop);
-  return <CompilerLab title="Stack machine" status={step ? step.text.split(' ')[0] : 'not running'} label={step ? `Instruction ${step.pc} of ${fn.name}, ${step.text}, has run. Stack: ${step.stack.join(', ') || 'empty'}. Names: ${locals.map(({ v }) => v).join(', ') || 'none'}.` : 'The source text.'}
+  return <CompilerLab inset={0.04} title="Stack machine" status={step ? step.text.split(' ')[0] : 'not running'} label={step ? `Instruction ${step.pc} of ${fn.name}, ${step.text}, has run. Stack: ${step.stack.join(', ') || 'empty'}. Names in ${step.localsOwner ?? fn.name}: ${locals.map(({ v }) => v).join(', ') || 'none'}.` : 'The source text.'}
     picture={picture} steps={steps} index={index} onStep={setIndex}
     legend={run && [['Value on the stack', tone.a], ['Named value', tone.b], ...(step?.unset.length ? [['Nothing stored yet', tone.rest, 'dashed']] : []), ['Instruction that just ran', tone.hold]]}
     metrics={run && [['Instructions run', run.steps], ['Return value', incomplete ? 'incomplete' : run.error ? 'trap' : run.result], ['Printed', run.output.join(', ') || 'nothing']]}
@@ -98,8 +98,8 @@ export function TiersLab({ initialCalls = 12, initialThreshold = 8 }) {
   const least = Math.min(...ways.map(([id]) => now[id]));
   const best = ways.filter(([id]) => now[id] === least).map(([, name]) => name);
   const compiled = calls >= threshold;
-  return <CompilerLab title="Time for all calls so far" status={`after ${calls} call${calls > 1 ? 's' : ''}`}
-    label={`Total time against the number of calls for three ways to run a function. After ${calls} calls: ${ways.map(([id, name]) => `${name.toLowerCase()} ${now[id]}`).join(', ')}.`}
+  return <CompilerLab inset={0.04} title="Time for all calls so far" status={`after ${calls} call${calls > 1 ? 's' : ''}`}
+    label={`Total time against the number of calls for three ways to run a function. After ${calls} call${calls === 1 ? '' : 's'}: ${ways.map(([id, name]) => `${name.toLowerCase()} ${now[id]}`).join(', ')}.`}
     picture={w => ({ h: 282, el: <FigurePlot x={46} y={28} w={w - 62} h={200} xDomain={[0, 40]} yDomain={[0, 420]} xTicks={[0, 10, 20, 30, 40]} yTicks={[0, 100, 200, 300, 400]} xLabel="calls" yLabel="time, units">
       {(px, py) => <>
         <line x1={px(calls)} x2={px(calls)} y1={py(420)} y2={py(0)} stroke={tone.hold} strokeWidth="2" />

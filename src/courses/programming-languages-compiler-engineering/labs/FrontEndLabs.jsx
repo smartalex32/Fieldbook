@@ -38,8 +38,8 @@ export function LexerParserLab({ initialPreset = 'precedence', initialView = 'to
       : titled('syntax tree', tree(treeData(result.program, node => node === step?.node ? { strong: true, tone: tone.hold, now: true } : {})));
   const drawing = column([sourceText(program.source, { span, errors: result.errors }), picture]);
   const depth = Math.max(0, ...rows.map(({ level }) => level));
-  const label = `Source text and ${view === 'tokens' ? `${tokens.length} tokens. Token ${index + 1} is marked` : view === 'trace' ? `the open rules of the parser. The newest is ${step?.rule ?? 'none'}` : `a syntax tree with ${rows.length} nodes and depth ${depth}. The marked node is ${step ? short(step.label) : 'none'}`}.`;
-  return <CompilerLab title={{ tokens: 'Text into tokens', trace: 'The parser at work', ast: 'Syntax tree' }[view]} status={result.errors.length ? `${result.errors.length} error${result.errors.length > 1 ? 's' : ''}` : 'no errors'}
+  const label = `Source text and ${view === 'tokens' ? (step ? `${tokens.length} token${tokens.length === 1 ? '' : 's'}. Token ${index + 1} is marked` : 'no tokens') : view === 'trace' ? `the open rules of the parser. The newest is ${step?.rule ?? 'none'}` : `a syntax tree with ${rows.length} node${rows.length === 1 ? '' : 's'} and depth ${depth}. The marked node is ${step ? short(step.label) : 'none'}`}.`;
+  return <CompilerLab inset={0.04} title={{ tokens: 'Text into tokens', trace: 'The parser at work', ast: 'Syntax tree' }[view]} status={result.errors.length ? `${result.errors.length} error${result.errors.length > 1 ? 's' : ''}` : 'no errors'}
     label={label} picture={drawing} steps={steps} index={index} onStep={setIndex}
     legend={[...(view === 'trace' ? [] : [['Names and numbers', tone.a]]), [view === 'trace' ? 'Open rule' : 'Keywords and operators', tone.b], ['Looked at now', tone.hold], ...(result.errors.length ? [['Line with an error', tone.bad, 'band']] : [])]}
     metrics={[['Tokens', tokens.length], ['Tree nodes', rows.length], ['Tree depth', depth]]}
@@ -60,7 +60,7 @@ export function TypeScopeLab({ initialPreset = 'shadowing', initialView = 'scope
   const [view, setView] = useState(initialView);
   const result = useMemo(() => compileFrontEnd(program.source, program.inputs), [program.source, program.inputs]);
   const walk = result.checked?.walk ?? [];
-  const steps = walk.map(({ label, line, col, type, found, owner }) => ({ message: `${short(label)}, at line ${line}, column ${col} of ${owner === null ? 'the program' : owner}, ${type === 'error' ? found ? `has type ${found}, but the code around it needs another type.` : 'breaks a type rule.' : type === 'unknown' ? 'has no known type.' : `has type ${type}.`}` }));
+  const steps = walk.map(({ label, line, col, type, found, owner, node }) => ({ message: `${short(label)}, at line ${line}, column ${col} of ${owner === null ? 'the program' : owner}, ${type === 'error' ? found ? `has type ${found}, but the code around it needs ${node.expectedType}.` : 'breaks a type rule.' : type === 'unknown' ? 'has no known type.' : `has type ${type}.`}` }));
   const index = Math.max(0, at(steps));
   const entry = walk[index];
   const types = new Map(walk.slice(0, index + 1).map(({ node, type, found }) => [node, type === 'error' && found ? `${found} !` : type]));
@@ -73,8 +73,8 @@ export function TypeScopeLab({ initialPreset = 'shadowing', initialView = 'scope
     chips(names.map(name => ({ v: name, tone: tone.a, strong: level === entry.scopes.length - 1 })), { empty: 'no names yet', rows: 3 }))).reverse() : [note('The checker did not run.')];
   const picture = column([sourceText(program.source, { span: spanAt(result.tokens, entry), errors: result.errors }), ...(view === 'scopes' ? scopes : [titled('types found so far', tree(typed))])]);
   const typeErrors = result.errors.filter(({ stage }) => stage === 'types').length;
-  return <CompilerLab title={view === 'scopes' ? 'Names in scope' : 'Types climb the tree'} status={entry ? `${entry.scopes.length} scope${entry.scopes.length > 1 ? 's' : ''} open` : 'not checked'}
-    label={`Source text and ${view === 'scopes' ? `the open scopes: ${entry?.scopes.map((names, k) => `${k ? 'block' : 'outermost'} ${names.join(', ') || 'empty'}`).join('; ') ?? 'none'}` : `a syntax tree with the types found so far. ${entry ? `${short(entry.label)} is ${entry.type}` : 'None'}`}.`}
+  return <CompilerLab inset={0.04} title={view === 'scopes' ? 'Names in scope' : 'Types climb the tree'} status={entry ? `${entry.scopes.length} scope${entry.scopes.length > 1 ? 's' : ''} open` : 'not checked'}
+    label={`Source text and ${view === 'scopes' ? `the open scopes: ${entry?.scopes.map((names, k) => `${k ? 'block' : 'outermost'} ${names.join(', ') || 'empty'}`).join('; ') ?? 'none'}` : `a syntax tree with the types found so far. ${steps[index]?.message ?? 'No types found.'}`}`}
     picture={picture} steps={steps} index={index} onStep={setIndex}
     legend={view === 'scopes' ? [['Name that can be used here', tone.a], ['Looked at now', tone.hold]] : [['Not checked yet', tone.a, 'dashed'], ['Looked at now', tone.hold], ['Breaks a rule', tone.bad]]}
     metrics={[['Nodes checked', `${walk.length ? index + 1 : 0} of ${walk.length}`], ['Type errors', typeErrors], ['Result type', result.checked?.resultType ?? 'not checked']]}
@@ -125,8 +125,8 @@ export function GrammarLab({ initialGrammar = 'expression-ll', initialAlgorithm 
   const table = useMemo(() => down ? ll1Table(grammar) : slrAutomaton(grammar), [down, grammar]);
   const terms = [...terminals(grammar), END];
   const verdict = run.accepted ? 'accepted' : run.conflicts.length ? 'table conflict' : 'rejected';
-  return <CompilerLab title={down ? 'Predict from the top down' : 'Shift and reduce from the bottom up'} status={verdict}
-    label={step ? `Step ${index + 1}. Stack ${step.stack}. Remaining input ${step.input}. ${step.action}.` : `${verdict}. ${run.conflicts.length} cells of the parse table hold more than one action.`}
+  return <CompilerLab inset={0.04} title={down ? 'Predict from the top down' : 'Shift and reduce from the bottom up'} status={verdict}
+    label={step ? `Step ${index + 1}. Stack ${step.stack}. Remaining input ${step.input}. ${steps[index].message}` : run.conflicts.length ? `Table conflict. ${run.conflicts.length} ${run.conflicts.length === 1 ? 'cell has' : 'cells have'} more than one action.` : `Input rejected. ${run.errors.join(' ') || run.error}`}
     picture={picture} steps={steps} index={index} onStep={setIndex}
     said={step ? null : run.errors.join(' ') || run.error}
     legend={step ? [['Token', tone.a], ['Name of a rule', tone.b], ['Next token, or rule used now', tone.hold], down ? ['Already read', tone.rest, 'dashed'] : ['State number, or already read', tone.rest]] : [['More than one choice', tone.bad]]}

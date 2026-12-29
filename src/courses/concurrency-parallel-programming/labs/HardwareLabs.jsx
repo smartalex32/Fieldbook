@@ -20,8 +20,8 @@ export function CacheLab() {
     const which = !separate ? line === 0 ? [0, 1].indexOf(k) : -1 : k === 0 ? line : -1;
     return which < 0 ? { v: '', tone: tone.rest } : { v: shown[which], tone: which ? tone.b : tone.a, strong: true };
   });
-  return <StepLab title={separate ? 'Each counter has its own line' : 'Two counters in one line'} status={`${invalidations} lost ${invalidations === 1 ? 'copy' : 'copies'}`} height={252} steps={steps} index={index} onStep={setIndex}
-    label={`${index} writes. ${invalidations} copies were taken away. ${steps[index].message}`}
+  return <StepLab inset={0.04} title={separate ? 'Each counter has its own line' : 'Two counters in one line'} status={`${invalidations} lost ${invalidations === 1 ? 'copy' : 'copies'}`} height={252} steps={steps} index={index} onStep={setIndex}
+    label={`${index} write${index === 1 ? '' : 's'}. ${invalidations} ${invalidations === 1 ? 'copy was' : 'copies were'} taken away. ${steps[index].message}`}
     draw={w => {
       const half = (w - 24) / 2;
       const core = index ? (index - 1) % 2 : -1;
@@ -46,8 +46,8 @@ export function PublishLab() {
   const [mode, setMode] = useState('release');
   const [early, setEarly] = useState(false);
   const { events, edges, reads, ordered } = publishTrace(mode, early);
-  const verdict = !reads ? 'The flag was still false. The reader leaves the data alone and has to look again.' : ordered ? 'The arrows lead from the write of the mean to the read. The reader must see 290.' : 'No arrow crosses from the writer to the reader. The language does not promise that the reader sees 290.';
-  return <StepLab title="Does the order carry across?" status={!reads ? 'reader waits' : ordered ? '290 is guaranteed' : 'not guaranteed'} height={226}
+  const verdict = !reads ? 'The flag was still false. The reader leaves the data alone and has to look again.' : ordered ? 'The solid arrows lead from the write of the mean to the read. The reader must see 290.' : 'No solid arrow links the writer to the reader. The dashed arrow shows that the reader saw true, but the mean could still have its old value.';
+  return <StepLab inset={0.04} title="Does the order carry across?" status={!reads ? 'reader waits' : ordered ? '290 is guaranteed' : 'not guaranteed'} height={226}
     label={verdict}
     draw={w => {
       const wide = w >= 420;
@@ -67,7 +67,7 @@ export function PublishLab() {
       </>;
     }}
     legend={[['promised order', tone.good], ...(mode === 'relaxed' && !early ? [['the flag value only', tone.rest, 'dashed']] : [])]}
-    caption="The numbers give the order in time in this run. Only the arrows are promises of the language, and only a chain of them makes the read safe.">
+    caption="The numbers show the order in time in this run. Solid arrows show the order the language guarantees. A dashed arrow shows only which flag value the reader saw.">
     <p className="step-kit-said" role="status">{verdict}</p>
     <Segmented label="The flag is stored and loaded with" value={mode} onChange={setMode} options={[['release', 'Release and acquire'], ['relaxed', 'Relaxed']]} />
     <ChipToggle label="The reader looks before the flag is set" checked={early} onChange={setEarly} />
@@ -79,20 +79,21 @@ export function LanesLab() {
   const [lanes, setLanes] = useState(4);
   const [layout, setLayout] = useState('arrays');
   const { vectors, tail, steps, loads } = laneCounts(count, lanes, layout);
+  const summary = lanes === 1 ? 'no vectors' : `${vectors} whole ${vectors === 1 ? 'vector' : 'vectors'}, ${tail} left over`;
   const records = layout === 'records';
   const colorOf = k => k >= vectors * lanes ? tone.hold : Math.floor(k / lanes) % 2 ? tone.b : tone.a;
   const cells = records ? Array.from({ length: count * 2 }, (_, k) => k % 2 ? { v: 't', tone: tone.rest } : { v: k / 2, tone: colorOf(k / 2), strong: true }) : Array.from({ length: count }, (_, k) => ({ v: k, tone: colorOf(k), strong: true }));
   const per = w => Math.floor((w - 16) / 29 / 8) * 8 || 8;
   const rows = w => Math.ceil(64 / per(w));
-  return <StepLab title={lanes === 1 ? 'One reading at a time' : vectors ? `${lanes} readings in one calculation` : `Too few readings to fill ${lanes} lanes`} status={`${steps} ${steps === 1 ? 'calculation' : 'calculations'}`} height={w => 84 + rows(w) * 34}
-    label={`${count} readings with ${lanes} lanes: ${vectors} whole vectors and ${tail} left over.`}
+  return <StepLab inset={0.04} title={lanes === 1 ? 'One reading at a time' : vectors ? `${lanes} readings in one calculation` : `Too few readings to fill ${lanes} lanes`} status={`${steps} ${steps === 1 ? 'calculation' : 'calculations'}`} height={w => 84 + rows(w) * 34}
+    label={`${count} reading${count === 1 ? '' : 's'} with ${lanes} lane${lanes === 1 ? '' : 's'}: ${summary}.`}
     draw={w => {
       const n = per(w);
       const cell = Math.min(36, (w - 16) / n);
       return <>
         <Mark x={8} y={18} anchor="start">{records ? 'Records: a temperature and its time' : 'Temperatures side by side'}</Mark>
         {Array.from({ length: Math.ceil(cells.length / n) }, (_, r) => <Slots key={r} x={8} y={28 + r * 34} w={cell} h={28} items={cells.slice(r * n, (r + 1) * n)} />)}
-        <Note x={8} y={28 + Math.ceil(cells.length / n) * 34 + 18} anchor="start">{lanes === 1 ? 'no vectors' : `${vectors} whole ${vectors === 1 ? 'vector' : 'vectors'}, ${tail} left over`}</Note>
+        <Note x={8} y={28 + Math.ceil(cells.length / n) * 34 + 18} anchor="start">{summary}</Note>
       </>;
     }}
     legend={[...(vectors ? [['whole vectors, in turn', tone.a], ['', tone.b]] : []), ...(tail ? [['one at a time', tone.hold]] : []), ...(records ? [['time, not needed', tone.rest]] : [])].filter(([name]) => name)}
@@ -109,8 +110,8 @@ export function OffloadLab() {
   const [keep, setKeep] = useState(false);
   const { cpu, gpu, trips } = offloadTimes(rounds, keep);
   const crossing = Array.from({ length: 20 }, (_, k) => k + 1).find(n => offloadTimes(n, keep).gpu < offloadTimes(n, keep).cpu);
-  return <StepLab title="Calculation and travel" status={gpu < cpu ? 'GPU is faster' : 'CPU is faster'} height={230}
-    label={`${rounds} filter rounds: CPU ${cpu.toFixed(1)} milliseconds, GPU path ${gpu.toFixed(1)} milliseconds.`}
+  return <StepLab inset={0.04} title="Calculation and travel" status={gpu < cpu ? 'GPU is faster' : 'CPU is faster'} height={230}
+    label={`${rounds} filter round${rounds === 1 ? '' : 's'}: CPU ${cpu.toFixed(1)} milliseconds, GPU path ${gpu.toFixed(1)} milliseconds.`}
     draw={w => {
       const x = 46;
       // Sending in every round is always the slowest path, so its time sets the scale for both settings.

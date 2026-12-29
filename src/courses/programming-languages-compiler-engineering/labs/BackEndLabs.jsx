@@ -9,7 +9,7 @@ import { c, Label, Mark, Span, tone } from '../figures/parts.jsx';
 import { column, sourceText, titled } from './drawings.jsx';
 import { Badge, ChipToggle, CompilerLab, Diagnostics, Disclosure, Listing, Segmented, Select, Slider, SourceEditor, Table, useProgram } from './LabParts.jsx';
 
-const stopped = (program, front, editor) => <CompilerLab title="No code yet" status="front end stopped" tone="rose" label="Source text with the line of the first error marked." picture={column([sourceText(program.source, { errors: front.errors })])}
+const stopped = (program, front, editor) => <CompilerLab inset={0.04} title="No code yet" status="front end stopped" tone="rose" label="Source text with the line of the first error marked." picture={column([sourceText(program.source, { errors: front.errors })])}
   legend={[['Line with an error', tone.bad, 'band']]} metrics={[['Errors', front.errors.length]]} caption="Correct the errors, and the program can be translated.">{editor}<Diagnostics errors={front.errors} /></CompilerLab>;
 
 /** One bar per value, from its first to its last instruction, with the place it was given. */
@@ -51,8 +51,8 @@ export function RegisterLab({ initialPreset = 'licm-loop', initialRegisters = 3,
   const [run, reference] = [runMachine(built.functions, { inputs }), interpret(built.front.program, { inputs })];
   const agrees = reference.output.join() === run.output.join() && reference.error === run.error && reference.result === run.result;
   const incomplete = [run.error, reference.error].some(isBudgetStop);
-  return <CompilerLab title="Who gets a register, and when" status={spilled.size ? `${spilled.size} in memory` : 'all in registers'}
-    label={`Lifetimes of ${intervals.length} values. ${intervals.map(({ name, start, end }) => `${name} from ${start} to ${end} in ${assignment.get(name) ?? 'memory'}`).join('; ')}.`}
+  return <CompilerLab inset={0.04} title="Who gets a register, and when" status={spilled.size ? `${spilled.size} in memory` : 'all in registers'}
+    label={`Lifetimes of ${intervals.length} value${intervals.length === 1 ? '' : 's'}. ${intervals.map(({ name, start, end }) => `${name} from ${start} to ${end} in ${assignment.get(name) ?? 'memory'}`).join('; ')}.`}
     picture={column([intervals.length ? lifetimes(allocation) : titled('No value needs a place', () => ({ h: 4, el: null }))])}
     legend={[['In a register, named on the bar', tone.a], ['Kept in memory', tone.hold]]}
     said={spilled.size ? `${[...spilled.keys()].join(', ').replace(/, ([^,]*)$/, ' and $1')} ${spilled.size > 1 ? 'have' : 'has'} no register, so the code gets ${stats.loads} load${stats.loads === 1 ? '' : 's'} and ${stats.stores} store${stats.stores === 1 ? '' : 's'}.` : 'Every value has a register, so no trips to memory are needed.'}

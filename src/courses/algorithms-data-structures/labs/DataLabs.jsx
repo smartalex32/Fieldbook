@@ -51,8 +51,8 @@ export function BloomLab() {
   const newest = count ? bloomPositions(stored.at(-1), hashes, size) : [];
   const said = maybe ? inserted ? `Every bit for ${key} is on. It was stored, so this is right.` : `Every bit for ${key} is on, but it was never stored. Other keys turned the bits on. This is a false positive.` : `At least one bit for ${key} is off, so it was certainly never stored.`;
   const percent = v => `${(100 * v).toFixed(v < 0.1 ? 1 : 0)}%`;
-  return <StepLab title="A set that remembers only bits" status={`${full} of ${size} bits on`} height={274}
-    label={`Bloom filter of ${size} bits holding ${count} keys. ${said}`}
+  return <StepLab inset={0.04} title="A set that remembers only bits" status={`${full} of ${size} bits on`} height={274}
+    label={`Bloom filter of ${size} bits holding ${count} key${count === 1 ? '' : 's'}. ${said}`}
     draw={w => {
       const cell = Math.min(34, (w - 16) / 16);
       const x0 = (w - cell * 16) / 2;

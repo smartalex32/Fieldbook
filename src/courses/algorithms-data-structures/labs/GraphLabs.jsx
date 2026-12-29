@@ -76,8 +76,8 @@ export function FlowLab() {
   const { flow, path, total, reached } = steps[index];
   const last = index === steps.length - 1;
   const most = traceFlow(edges, true).at(-1).total;
-  return <StepLab title="Send as much as possible from S to T" status={`${total} ${total === 1 ? 'unit' : 'units'} arriving`} height={264} steps={steps} index={index} onStep={setIndex}
-    label={`Relay network carrying ${total} units. ${steps[index].message}`}
+  return <StepLab inset={0.04} title="Send as much as possible from S to T" status={`${total} ${total === 1 ? 'unit' : 'units'} arriving`} height={264} steps={steps} index={index} onStep={setIndex}
+    label={`Relay network carrying ${total} unit${total === 1 ? '' : 's'}. ${steps[index].message}`}
     draw={w => {
       const place = v => [26 + relaySpots[v][0] * (w - 52), 58 + relaySpots[v][1] * 140];
       return <>

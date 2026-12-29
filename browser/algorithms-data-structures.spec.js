@@ -38,12 +38,17 @@ test('foundation labs reach the results named in their prompts', async ({ page }
   await end();
   await expect(lab.getByText('the rule holds', { exact: true })).toBeVisible();
   await reads('Records left', '3');
+  await reads('Comparisons', '4');
 
-  ({ reads, set } = await openLab(page, 'growth-and-inputs'));
+  ({ lab, reads, set } = await openLab(page, 'growth-and-inputs'));
   await reads('Compare with all earlier ones', '28');
   await set('Input size', 16);
   await reads('Compare with all earlier ones', '120');
   await reads('Halvings', '4');
+  await set('Input size', 1);
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/for 1 record,/);
+  await set('Input size', 2);
+  await expect(lab.getByRole('img').getByText('1 comparison', { exact: true })).toBeVisible();
 
   ({ lab, reads } = await openLab(page, 'sequences-and-deques'));
   await lab.getByRole('button', { name: 'Add an item' }).click();

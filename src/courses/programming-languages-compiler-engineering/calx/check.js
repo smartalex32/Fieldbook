@@ -54,6 +54,7 @@ export function check(program, { inputs = [] } = {}) {
     if (a.tag === 'var') { parent.set(a.id, b); return true; }
     if (b.tag === 'var') { parent.set(b.id, a); return true; }
     node.invalidType = true;
+    node.expectedType = b.tag;
     fail(node, `Type mismatch in ${reason}: expected ${b.tag}, found ${a.tag}.`, 'types');
     return false;
   };

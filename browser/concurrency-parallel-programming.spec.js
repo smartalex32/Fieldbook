@@ -37,7 +37,7 @@ test('execution labs reach the results named in their prompts', async ({ page })
   await reads('Time with both on a core', '2 ms');
   await reads('Both finished after', '6 ms');
 
-  ({ lab, reads, set, pick } = await openLab(page, 'conc-scaling-laws-amdahl-gustafson'));
+  ({ lab, reads, set, pick, badge } = await openLab(page, 'conc-scaling-laws-amdahl-gustafson'));
   await set('Extra cost of each added core', 0.01);
   await reads('Speed against one core', '3.27 times');
   await expect(lab.getByText('limit without extra cost', { exact: true })).toBeVisible();
@@ -47,6 +47,15 @@ test('execution labs reach the results named in their prompts', async ({ page })
   await reads('Inside on average', '20.0');
   await set('Time inside', 20);
   await reads('Inside on average', '10.0');
+  await pick('Larger batch');
+  await set('Cores', 64);
+  await set('Share of the time that is not split', 1);
+  await badge('same speed');
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/same speed as one core/);
+  await pick('Same batch');
+  await set('Share of the work that can be split', 1);
+  await set('Extra cost of each added core', 0.05);
+  await expect(lab.getByRole('img').getByText('0.32×')).toBeVisible();
 
   ({ reads, set, pick } = await openLab(page, 'conc-python-gil-free-threading'));
   await reads('One thread alone', '80 ms');
@@ -146,6 +155,7 @@ test('shared-state labs follow the orders named in their prompts', async ({ page
   await badge('290 is guaranteed');
   await pick('Relaxed');
   await badge('not guaranteed');
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/No solid arrow.*dashed arrow.*old value/);
   await pick('Release and acquire');
   await lab.getByRole('checkbox', { name: 'The reader looks before the flag is set' }).check();
   await badge('reader waits');

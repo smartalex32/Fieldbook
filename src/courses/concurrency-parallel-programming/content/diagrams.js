@@ -57,7 +57,7 @@ export const diagrams = {
   'conc-cpu-caches-false-sharing': ['One line, two owners', 'Core 0 and core 1 write in turn, each to its own counter. Both counters lie in the same cache line, and only one core at a time may write to a line. So each write takes the line away from the other core.'],
   'separate-lines': ['Two layouts for two counters', 'A belongs to core 0 and B to core 1. At 8 bytes apart they share line 0, and each write disturbs the other core. At 64 bytes apart each has a line to itself.'],
 
-  'flag-without-order': ['A flag without ordering promises nothing about the data', 'The writer sets the mean and then the flag. Some atomic flags ask for no ordering. They are called relaxed. With such a flag the reader may see true and still read the mean from before.'],
+  'flag-without-order': ['A flag without ordering promises nothing about the data', 'Here both the mean and the flag are atomic. The writer sets the mean first. With relaxed accesses to the flag, the reader can see true and still read the old mean.'],
   'conc-memory-models-happens-before': ['Release and acquire carry the data across', 'The writer stores the mean first and then the flag with release. The reader loads the flag with acquire. If it sees the value from that release, everything the writer did before it is visible too.'],
   'both-read-zero': ['A result that no order explains', 'A sets x and then reads y. B sets y and then reads x. If the four steps ran one after another in some order, at least one thread would read 1. With relaxed access both may read 0. The first cell of each pair is what A reads.'],
 

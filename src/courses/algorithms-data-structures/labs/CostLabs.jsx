@@ -9,10 +9,10 @@ const grid = (x, y, n, size, across, color, solid = 0.6) => Array.from({ length:
 function Triangle({ w, size }) {
   const s = Math.min(11, (w - 24) / 32);
   const base = 34 + 31 * s;
-  const halvings = modelGrowth(size).halvings;
+  const { halvings, triangular } = modelGrowth(size);
   return <>
     <Label x={12} y={18} anchor="start">Check against all earlier ones</Label>
-    <Label x={12} y={38} anchor="start" size={13} tone={tone.extra}>{`${size * (size - 1) / 2} comparisons`}</Label>
+    <Label x={12} y={38} anchor="start" size={13} tone={tone.extra}>{`${triangular} comparison${triangular === 1 ? '' : 's'}`}</Label>
     {Array.from({ length: size }, (_, k) => <g key={k}>{Array.from({ length: k }, (__, j) => <rect key={j} x={12 + k * s} y={base - (j + 1) * s} width={s - 1.5} height={s - 1.5} fill={tone.extra} fillOpacity="0.6" />)}</g>)}
     <line x1={12} x2={12 + 32 * s} y1={base + 1} y2={base + 1} stroke={c.axis} strokeWidth="1.6" />
     <Label x={12} y={base + 18} anchor="start" size={13} tone={c.muted}>arrivals, one column each</Label>
@@ -81,8 +81,8 @@ export function GrowthLab({ initialModel = 'comparisons', initialSize = 8 }) {
   const [model, setModel] = useState(initialModel);
   const [size, setSize] = useState(initialSize);
   const { Picture, height, caption, legend, metrics } = growthViews[model];
-  return <StepLab title={{ comparisons: 'Comparisons', append: 'Writes to a growing array', recursion: 'Calls of merge sort' }[model]} status={`${size} ${size === 1 ? 'record' : 'records'}`}
-    label={`Counted operations for ${size} records, ${metrics(modelGrowth(size)).map(([name, v]) => `${name}: ${v}`).join(', ')}`} height={w => height(w, size)} draw={w => <Picture w={w} size={size} />} legend={legend} metrics={metrics(modelGrowth(size))} caption={caption}>
+  return <StepLab inset={0.04} title={{ comparisons: 'Comparisons', append: 'Writes to a growing array', recursion: 'Calls of merge sort' }[model]} status={`${size} ${size === 1 ? 'record' : 'records'}`}
+    label={`Counted operations for ${size} record${size === 1 ? '' : 's'}, ${metrics(modelGrowth(size)).map(([name, v]) => `${name}: ${v}`).join(', ')}`} height={w => height(w, size)} draw={w => <Picture w={w} size={size} />} legend={legend} metrics={metrics(modelGrowth(size))} caption={caption}>
     <Slider name="Input size" format={value => `${value} ${value === 1 ? 'record' : 'records'}`} min={1} max={32} value={size} onChange={setSize} />
     <Segmented label="Cost model" value={model} onChange={setModel} options={[['comparisons', 'Comparisons'], ['append', 'Dynamic array'], ['recursion', 'Merge recursion']]} />
   </StepLab>;
@@ -126,8 +126,8 @@ export function MemoryLab({ initialLines = 2, initialPattern = 'sequential' }) {
         {Array.from({ length: count }, (_, k) => { const [x, y] = [12 + (k % 8) * box, top + Math.floor(k / 8) * 24]; return <g key={k}>{cell(`payload${k}`, x, y, box - 6, 15)}{inCache(rows + k, x - 2.5, y - 3, box - 1, 21)}</g>; })}</>}
     </>;
   };
-  return <StepLab title={layout === 'packed' ? 'Packed array' : 'Array of addresses'} status={`${loaded} ${loaded === 1 ? 'line' : 'lines'} loaded`} height={height} draw={draw} steps={steps} index={index} onStep={setIndex}
-    label={`${count} records, ${layout} layout. After ${index} ${index === 1 ? 'read' : 'reads'}, ${loaded} ${loaded === 1 ? 'line was' : 'lines were'} loaded and ${done.filter(r => r.hit).length} reads were hits`}
+  return <StepLab inset={0.04} title={layout === 'packed' ? 'Packed array' : 'Array of addresses'} status={`${loaded} ${loaded === 1 ? 'line' : 'lines'} loaded`} height={height} draw={draw} steps={steps} index={index} onStep={setIndex}
+    label={`${count} records, ${layout} layout. After ${index} ${index === 1 ? 'read' : 'reads'}, ${loaded} ${loaded === 1 ? 'line was' : 'lines were'} loaded. Cache hits: ${done.filter(r => r.hit).length}.`}
     legend={[['read, line had to be loaded', tone.wrong], ['read, line was there', tone.done], ['line now in the cache', tone.aid]]}
     metrics={[['Reads in all', total.accesses], ['Line fills in all', total.fills], ['Hits in all', total.hits], ['Allocations', total.allocations], ['Memory reserved', `${total.reservedBytes} bytes`]]}
     caption="A line holds 64 bytes, and a number or an address takes 8. When the cache is full, the line that has gone unused for longest makes room. Sequential access takes the records in order. Strided access takes every eighth record, then starts again one place further on.">

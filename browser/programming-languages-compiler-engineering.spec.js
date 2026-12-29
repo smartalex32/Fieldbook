@@ -172,11 +172,16 @@ test('front-end labs show what their prompts name', async ({ page }) => {
 
   ({ lab, until, choose } = await openLab(page, 'top-down-parsing'));
   await until("Predict E' → ε");
+  await lab.getByRole('textbox', { name: 'Input tokens' }).fill('*');
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/next token is \*\.$/);
   await choose('Grammar', 'expression-lr');
   await expect(lab.getByText('table conflict', { exact: true })).toBeVisible();
 
   ({ lab, until, choose } = await openLab(page, 'bottom-up-parsing'));
   await until('Shift *');
+  await lab.getByRole('textbox', { name: 'Input tokens' }).fill('2 +');
+  await lab.getByRole('slider', { name: 'Step' }).press('End');
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/state 6 for \$\.$/);
   await choose('Grammar', 'ambiguous');
   await expect(lab.getByText('table conflict', { exact: true })).toBeVisible();
 
@@ -217,6 +222,7 @@ test('labs on names, types and calls show what their prompts name', async ({ pag
   ({ lab, until, said, choose } = await openLab(page, 'type-checking'));
   await until('ok, at line 2');
   await said('has type bool');
+  await expect(lab.getByRole('img')).toHaveAccessibleName(/ok, .*has type bool, .*needs int\./);
   await expect(lab.getByRole('img').getByText('ok : bool !')).toBeVisible();
   await lab.getByText('Open the symbol table and the equations').press('Enter');
   await expect(lab.getByRole('table', { name: 'Symbol table' })).toContainText('bool');
@@ -276,6 +282,8 @@ test('intermediate code and optimiser labs show what their prompts name', async 
   const moved = await counts.textContent();
   await lab.getByRole('checkbox', { name: 'Loop-invariant code motion' }).press('Space');
   await expect(counts).not.toHaveText(moved);
+  for (const pass of await lab.getByRole('checkbox').all()) await pass.uncheck();
+  await expect(lab.getByText('New or changed line')).toHaveCount(0);
 
   ({ lab, pick, choose } = await openLab(page, 'llvm-ir'));
   await expect(lab.getByRole('region', { name: 'LLVM text after the chosen passes' })).toContainText('phi i32');

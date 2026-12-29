@@ -64,8 +64,8 @@ export function ScalingLab() {
     const first = Math.ceil((now - stay) / gap + 1e-9);
     const crossing = Array.from({ length: Math.max(0, Math.ceil(now / gap - 1e-9) - first) + 1 }, (_, k) => (first + k) * gap).filter(t => t <= now && t + stay > now);
     const shown = crossing.slice(0, 40);
-    return <StepLab title="How many are inside at one moment?" status={`${mean.toFixed(1)} on average`} height={218}
-      label={`${rate} observations a second stay ${stay} milliseconds each. On average ${mean.toFixed(1)} are inside.`}
+    return <StepLab inset={0.04} title="How many are inside at one moment?" status={`${mean.toFixed(1)} on average`} height={218}
+      label={`${rate} observations a second stay ${stay} milliseconds each. Average number inside: ${mean.toFixed(1)}.`}
       draw={w => {
         const x = 12;
         const px = t => x + t * (w - 24) / window;
@@ -97,17 +97,24 @@ export function ScalingLab() {
   const many = fixed ? 100 / value : 100;
   const before = fixed ? 100 * (1 - parallel) : 100 * serial;
   const extra = fixed ? 100 * overhead * (cores - 1) : 0;
-  return <StepLab title={fixed ? 'The same batch on more cores' : 'A larger batch in the same time'} status={`${value.toFixed(2)} times ${value < 1 ? 'as fast' : 'faster'}`} height={330}
-    label={`${cores} cores are ${value.toFixed(2)} times as fast as one on ${fixed ? 'a fixed batch' : 'a batch that grows with the cores'}.`}
+  const same = Math.abs(value - 1) < 1e-9;
+  const speed = same ? 'same speed' : `${value.toFixed(2)} times as fast`;
+  return <StepLab title={fixed ? 'The same batch on more cores' : 'Batch size in a fixed time'} status={speed} height={330}
+    label={`${cores} ${cores === 1 ? 'core' : 'cores'} on ${fixed ? 'a fixed batch' : 'a batch sized for a fixed time'}: ${same ? 'the same speed as one core' : `${speed} as one core`}.`}
     draw={w => {
-      const x = 70;
-      const scale = (w - x - 8) / Math.max(one, many);
+      const margin = Math.ceil(w * 0.04);
+      const x = 62 + margin;
+      const scale = (w - x - margin) / Math.max(one, many);
+      // Leave six units around the end points so the marker fits even at the lowest speed.
+      const plotWidth = w - 2 * margin - 36;
+      const pad = 6 * 63 / (plotWidth - 12);
       const bar = (y, from, length, color, text, wait) => length * scale > 0.5 && <Span x={x + from * scale} y={y} w={Math.max(1, length * scale - 1)} color={color} wait={wait}>{length * scale > String(text ?? '').length * 7.4 + 6 ? text : ''}</Span>;
       return <>
         <Label x={x - 8} y={30} anchor="end" size={13}>1 core</Label>{bar(12, 0, before, tone.hold)}{bar(12, before, one - before, tone.a, 'can be shared')}
         <Label x={x - 8} y={66} anchor="end" size={13}>{`${cores} ${cores === 1 ? 'core' : 'cores'}`}</Label>{bar(48, 0, before, tone.hold)}{bar(48, before, many - before - extra, tone.a, 'shared')}{bar(48, many - extra, extra, tone.bad)}
-        <Note x={x} y={94} anchor="start">{`${many.toFixed(0)} against ${one.toFixed(0)} units of time`}</Note>
-        <FigurePlot x={44} y={132} w={w - 58} h={148} xDomain={[1, 64]} yDomain={[0, top * 1.05]} xTicks={[1, 16, 32, 48, 64]} yTicks={[0, top / 2, top]} xLabel="cores" yLabel="times faster">{(px, py) => <>
+        <Note x={w / 2} y={94}>{`${many.toFixed(0)} against ${one.toFixed(0)} units of time`}</Note>
+        <Mark x={w - margin} y={122} anchor="end">{value.toFixed(2)}×</Mark>
+        <FigurePlot x={margin + 30} y={132} w={plotWidth} h={148} xDomain={[1 - pad, 64 + pad]} yDomain={[-top * 0.05, top * 1.05]} xTicks={[1, 16, 32, 48, 64]} yTicks={[0, top / 2, top]} xLabel="cores" yLabel="speed vs one core">{(px, py) => <>
           {fixed && ceiling <= top && <line x1={px(1)} x2={px(64)} y1={py(ceiling)} y2={py(ceiling)} stroke={tone.hold} strokeWidth="2" strokeDasharray="6 4" />}
           <Curve points={points} px={px} py={py} tone={tone.a} /><circle cx={px(cores)} cy={py(value)} r="5.5" fill={tone.a} />
         </>}</FigurePlot>
@@ -115,7 +122,7 @@ export function ScalingLab() {
     }}
     legend={[['one core only', tone.hold], ['can be shared', tone.a], ...(extra ? [['cost of extra cores', tone.bad]] : []), ...(fixed && ceiling <= top ? [['limit without extra cost', tone.hold, 'dashed']] : [])]}
     metrics={[['Speed against one core', `${value.toFixed(2)} times`], ['Best in this range', `${best[0]} ${best[0] === 1 ? 'core' : 'cores'}`], ...(fixed ? [['Limit without extra cost', Number.isFinite(ceiling) ? ceiling.toFixed(1) : 'none']] : [['Work compared with one share', (one / 100).toFixed(1)]])]}
-    caption={fixed ? 'The bars compare the time on one core with the time on the chosen number. The curve shows the same comparison for 1 to 64 cores.' : 'The batch is made larger so that every core stays busy for the same time. The upper bar is the time that one core would need for that larger batch.'}>
+    caption={fixed ? 'The bars compare the time on one core with the time on the chosen number. The curve shows the same comparison for 1 to 64 cores.' : 'The time stays fixed. Each extra core adds only as much work as it can do during the parallel part. If all the work is serial, the batch stays the same size. The upper bar shows how long one core would take for this batch.'}>
     <Questions value={question} onChange={setQuestion} />
     <Slider name="Cores" value={cores} onChange={setCores} min={1} max={64} />
     {fixed ? <><Slider name="Share of the work that can be split" value={parallel} onChange={setParallel} min={0} max={1} step={0.05} format={percent} />
@@ -209,8 +216,8 @@ function poolSteps({ frames, stuck, finished }, parents) {
   return frames.map((frame, k) => {
     const last = k === frames.length - 1;
     const doing = frame.slots.filter(Boolean).map(job => job.kind === 'blocked' ? `parent ${letter(job.id)} waits for its child` : job.kind === 'child' ? `child ${letter(job.id)} runs` : job.kind === 'finish' ? `parent ${letter(job.id)} finishes` : `parent ${letter(job.id)} starts`);
-    const text = doing.length ? doing.join(', ') : 'all workers are free';
-    return { message: last && stuck ? `Time ${frame.time}: every worker holds a parent that waits. The children in the queue can never start. ${finished} of ${parents} parents have finished.` : `Time ${frame.time}: ${text}.` };
+    const text = doing.length ? doing.join(', ') : frame.slots.length === 1 ? 'the worker is free' : 'all workers are free';
+    return { message: last && stuck ? `Time ${frame.time}: every worker holds a parent that waits. No job in the queue can start. Parents finished: ${finished} of ${parents}.` : `Time ${frame.time}: ${text}.` };
   });
 }
 export function PoolLab() {
@@ -225,8 +232,8 @@ export function PoolLab() {
   const jobTone = id => id % 2 ? tone.b : tone.a;
   // A child runs for two units in a row, which are drawn as one box.
   const again = (r, k) => k > 0 && frames[k].slots[r]?.kind === 'child' && frames[k - 1].slots[r]?.kind === 'child' && frames[k].slots[r].id === frames[k - 1].slots[r].id;
-  return <StepLab title={style === 'wait' ? 'Parents wait on their worker' : 'Parents hand over and leave'} status={stuck ? 'gets stuck' : `done at ${frames.at(-1).time}`} height={workers * 36 + 108} steps={steps} index={index} onStep={setIndex}
-    label={`Pool of ${workers} workers and ${parents} parents. ${steps[index].message}`}
+  return <StepLab inset={0.04} title={style === 'wait' ? 'Parents wait on their worker' : 'Parents hand over and leave'} status={stuck ? 'gets stuck' : `done at ${frames.at(-1).time}`} height={workers * 36 + 108} steps={steps} index={index} onStep={setIndex}
+    label={`Pool of ${workers} worker${workers === 1 ? '' : 's'} and ${parents} parent${parents === 1 ? '' : 's'}. ${steps[index].message}`}
     draw={w => {
       const x = 70;
       const columns = Math.max(8, frames.length);

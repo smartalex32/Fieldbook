@@ -190,7 +190,7 @@ export const flowGraph = (fn, { mark = () => undefined, current = null, above, b
     </g>)}
   </> };
 };
-export const describeFlow = (fn, title) => `${title}: ${fn.blocks.length} basic blocks. ${routes(fn).edges.map(({ start, end, kind, back }) => `${start} to ${end}${kind === 'jump' ? '' : ` when ${kind}`}${back ? ' (back edge)' : ''}`).join('; ')}.`;
+export const describeFlow = (fn, title) => `${title}: ${fn.blocks.length} basic block${fn.blocks.length === 1 ? '' : 's'}. ${routes(fn).edges.map(({ start, end, kind, back }) => `${start} to ${end}${kind === 'jump' ? '' : ` when ${kind}`}${back ? ' (back edge)' : ''}`).join('; ')}.`;
 
 /** Numbered lines of code with an arrow at the current one. */
 export const program = (lines, current, { size = 12, mark = () => undefined } = {}) => w => {

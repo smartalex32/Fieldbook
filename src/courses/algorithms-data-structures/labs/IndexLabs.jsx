@@ -19,8 +19,8 @@ export function TreeLab() {
   const all = keysOf(root);
   const levels = root?.height ?? 0;
   const text = steps[index].message.replace(' if present', '');
-  return <StepLab title={strategy === 'avl' ? 'AVL tree' : 'Plain binary search tree'} status={`${levels} ${levels === 1 ? 'level' : 'levels'}`} height={336} steps={steps.map((step, k) => k === index ? { message: text } : step)} index={index} onStep={setIndex}
-    label={`Search tree with ${levels} levels. ${placeTree(root).map(n => n.parent === null ? `${n.key} is the root` : `${n.key} is below ${n.parent}`).join(', ') || 'It is empty'}`}
+  return <StepLab inset={0.04} title={strategy === 'avl' ? 'AVL tree' : 'Plain binary search tree'} status={`${levels} ${levels === 1 ? 'level' : 'levels'}`} height={336} steps={steps.map((step, k) => k === index ? { message: text } : step)} index={index} onStep={setIndex}
+    label={`Search tree with ${levels} level${levels === 1 ? '' : 's'}. ${placeTree(root).map(n => n.parent === null ? `${n.key} is the root` : `${n.key} is below ${n.parent}`).join(', ') || 'It is empty'}`}
     draw={w => {
       const nodes = placeTree(root, { x: 24, w: w - 48, y: 24, row: 44 });
       const cell = all.length > 1 ? (w - 48) / (all.length - 1) : 0;

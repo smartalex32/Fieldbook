@@ -11,9 +11,9 @@ export { ChipToggle, Segmented, Select, Slider } from '../../../components/lab/L
 export { useSteps } from '../../../components/lab/StepLab.jsx';
 
 /** Lab with one picture. `picture(width)` returns { h, el }. `view` replaces the picture with a listing. */
-export function CompilerLab({ title, status, tone, label, picture, view, legend, steps, index, onStep, said, controls, children, metrics, details, caption }) {
+export function CompilerLab({ title, status, tone, label, picture, inset, view, legend, steps, index, onStep, said, controls, children, metrics, details, caption }) {
   return <LabInstrument className="system-lab step-lab compiler-lab">
-    <PlotStage formula={title} status={status} tone={tone}>{view ?? <Drawing label={label} height={w => picture(w).h} maxWidth={620}>{w => picture(w).el}</Drawing>}</PlotStage>
+    <PlotStage formula={title} status={status} tone={tone}>{view ?? <Drawing inset={inset} label={label} height={w => picture(w).h} maxWidth={620}>{w => picture(w).el}</Drawing>}</PlotStage>
     {legend && <Legend items={legend} />}
     {steps?.length > 0 && <Stepper index={index} count={steps.length} onChange={onStep}>{steps[index].message}</Stepper>}
     {said && <p className="step-kit-said" role="status">{said}</p>}

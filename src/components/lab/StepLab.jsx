@@ -10,9 +10,9 @@ export function useSteps(initial = 0) {
 }
 
 /** Lab with one drawing, its key, optional stepping, controls and counts. `draw(width)` returns the picture. */
-export function StepLab({ title, status, label, height, draw, legend, steps, index, onStep, children, metrics, caption }) {
+export function StepLab({ title, status, label, height, inset, draw, legend, steps, index, onStep, children, metrics, caption }) {
   return <LabInstrument className="system-lab step-lab">
-    <PlotStage formula={title} status={status}><Drawing label={label} height={height} maxWidth={620}>{draw}</Drawing></PlotStage>
+    <PlotStage formula={title} status={status}><Drawing inset={inset} label={label} height={height} maxWidth={620}>{draw}</Drawing></PlotStage>
     {legend && <Legend items={legend} />}
     {steps && <Stepper index={index} count={steps.length} onChange={onStep}>{steps[index].message}</Stepper>}
     {children}

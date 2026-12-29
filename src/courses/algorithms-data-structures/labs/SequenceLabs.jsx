@@ -17,7 +17,7 @@ export function ScanLab() {
   const { output, left, holds, comparisons, index: read } = steps[index];
   const wanted = firstCopies(records.slice(0, read));
   const w0 = 44;
-  return <StepLab title="Keep the first copy of each identifier" status={holds ? 'the rule holds' : 'the rule is broken'} height={262} steps={steps} index={index} onStep={setIndex}
+  return <StepLab inset={0.04} title="Keep the first copy of each identifier" status={holds ? 'the rule holds' : 'the rule is broken'} height={262} steps={steps} index={index} onStep={setIndex}
     label={`Records ${records.join(', ')}. ${read} read. Output ${output.join(', ') || 'empty'}. The rule ${holds ? 'holds' : 'is broken'}. ${left} left to read`}
     draw={() => <>
       <Mark x={10} y={18} anchor="start">Records</Mark>
