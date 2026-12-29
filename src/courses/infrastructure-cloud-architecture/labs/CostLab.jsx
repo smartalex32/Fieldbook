@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
-import { estimateMonthlyCost } from './models.js';
+import { estimateMonthlyCost, lowestCostOptions } from './models.js';
 import {
   chartFrame, SystemLab, ink, muted, plotFill, SectionPlot, secondary, signal, T, Takeaway, violet, wave,
 } from '../../../components/lab/SystemPlot.jsx';
@@ -31,10 +31,9 @@ function niceMax(value) {
   return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(step => step * power).find(step => step >= value);
 }
 
-function CostBars({ result }) {
+function CostBars({ result, cheapest }) {
   const parts = breakdown(result);
   const max = niceMax(Math.max(result.owned, result.cloud, result.hybrid) * 1.05);
-  const cheapest = ['owned', 'cloud', 'hybrid'].reduce((best, key) => result[key] < result[best] ? key : best, 'owned');
   return <SectionPlot height={196}
     label={'Monthly totals by component: ' + Object.keys(parts).map(key => `${optionNames[key]} ${credit(result[key])}`).join(', ') + '.'}>
     {width => {
@@ -67,7 +66,7 @@ function CostBars({ result }) {
                 <title>{`${name}: ${credit(value)}`}</title>
               </g>;
             })}
-            <T x={x(result[key]) + 6} y={y + 18} tone={key === cheapest ? ink : muted} weight={key === cheapest ? 700 : 550}>{fixed(result[key], 0)}{key === cheapest ? ' ✓' : ''}</T>
+            <T x={x(result[key]) + 6} y={y + 18} tone={cheapest.includes(key) ? ink : muted} weight={cheapest.includes(key) ? 700 : 550}>{fixed(result[key], 0)}{cheapest.includes(key) ? ' ✓' : ''}</T>
           </g>;
         })}
       </>;
@@ -102,14 +101,14 @@ function TransferSensitivity({ burstHours, transferGB, result }) {
           if (gb < 0 || gb > maxTransfer) return null;
           return <g key={key}>
             <circle cx={sx(gb)} cy={sy(atZero.owned)} r="4.5" fill={plotFill} stroke={optionTones[key]} strokeWidth="2" />
-            <T x={sx(gb)} y={sy(atZero.owned) - 9} anchor={sx(gb) > box.right - 40 ? 'end' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb / 1000, 1)}k</T>
+            <T x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -10 : 20)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
           </g>;
         })}
         <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['owned', 'cloud', 'hybrid'].map(key => <circle key={key} cx={px} cy={sy(result[key])} r="4" fill={optionTones[key]} stroke={plotFill} strokeWidth="1.8" />)}
         <T x={box.right - 4} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -7 : 16)} anchor="end" tone={wave} weight={650}>cloud</T>
         <T x={box.right - 4} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -7 : 16)} anchor="end" tone={violet} weight={650}>hybrid</T>
-        <T x={box.left + 4} y={sy(atZero.owned) - 7} tone={muted} weight={650}>owned</T>
+        <T x={box.right - 4} anchor="end" y={sy(atZero.owned) + 16} tone={muted} weight={650}>owned</T>
       </>;
     }}
   </SectionPlot>;
@@ -119,13 +118,13 @@ export function CostLab() {
   const [burstHours, setBurstHours] = useState(60);
   const [transferGB, setTransferGB] = useState(2000);
   const result = estimateMonthlyCost(burstHours, transferGB);
-  const cheapest = ['owned', 'cloud', 'hybrid'].reduce((best, key) => result[key] < result[best] ? key : best, 'owned');
+  const cheapest = lowestCostOptions(result);
   return <SystemLab>
     <PlotStage formula="slot-h × 0.40 cr + GB × 0.08 cr + fixed charges"
-      status={`Lowest · ${optionNames[cheapest]} ${fixed(result[cheapest], 0)} cr`} tone="primary"
+      status={`Lowest · ${cheapest.map(key => optionNames[key]).join(' + ')} ${fixed(result[cheapest[0]], 0)} cr`} tone="primary"
       captionLeft="720 h window · matched service scope" captionRight="Fictional credits">
       <div className="lab-dual-stage">
-        <CostBars result={result} />
+        <CostBars result={result} cheapest={cheapest} />
         <TransferSensitivity burstHours={burstHours} transferGB={transferGB} result={result} />
       </div>
     </PlotStage>
@@ -136,9 +135,9 @@ export function CostLab() {
       <Slider name="Billable cloud or hybrid transfer (GB)" value={transferGB} min={0} max={20000} step={100} onChange={setTransferGB} format={v => quantity(v, 'GB')} />
     </ControlGroup>
     <div aria-live="polite"><Metrics items={[
-      ['Expanded owned', credit(result.owned), cheapest === 'owned' ? 'success' : undefined],
-      ['Public cloud', credit(result.cloud), cheapest === 'cloud' ? 'success' : undefined],
-      ['Hybrid', credit(result.hybrid), cheapest === 'hybrid' ? 'success' : undefined],
+      ['Expanded owned', credit(result.owned), cheapest.includes('owned') ? 'success' : undefined],
+      ['Public cloud', credit(result.cloud), cheapest.includes('cloud') ? 'success' : undefined],
+      ['Hybrid', credit(result.hybrid), cheapest.includes('hybrid') ? 'success' : undefined],
       ['Billable transfer charge', credit(result.transfer)],
     ]} /></div>
     <Takeaway>Transfer adds the same charge to cloud and hybrid, so it only changes how they compare with owned capacity. Burst hours change the gap between cloud and hybrid.</Takeaway>

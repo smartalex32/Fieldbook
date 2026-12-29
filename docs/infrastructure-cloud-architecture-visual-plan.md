@@ -4,10 +4,16 @@
 
 ## Live errors and misleading results
 
+Corrected in this change. The original findings below refer to `42227862`. Each fix gives the updated lines relative to this course. Checked the affected lessons at 390 and 1280 px in light and dark.
+
 - `labs/CapacityLab.jsx:97,178–179,206` against `labs/models.js:45–53`. The displayed rule omits the two-worker floor. At zero jobs/s it suggests zero workers. The accessible description calls the interval end a peak even at 140 jobs/s, 30 s and ceiling 2. No worker joins and the queue grows from 1200 to 2400 by 60 s. At 80 jobs/s no queue forms or clears. Use the full rule in lesson 15 and describe growing, flat, draining and always empty separately.
+  - **Corrected.** `labs/CapacityLab.jsx:45,75–80,97,119,178–181,206` and `labs/models.js:63–68` now show the floor, chosen ceiling and actual queue outcome. Checked 140/30 with ceilings 2 and 4, 150/30/3 (1500 waiting), 80/30/4 and 0/30/12 (empty).
 - `labs/RecoveryLab.jsx:92–113,170–171,192`. The header adds seconds to minutes. At 1.2 Gbit/s the transfer is 960/1.2=800 s. Divide by 60 before adding 45 min as the model already does. Draw the protected copy at the recovery site before loss. The current link appears to fetch from a crossed-out primary. At zero rate report “No restore path, time target unmet” consistently across status and metric.
+  - **Corrected.** `labs/RecoveryLab.jsx:92–112,165–170,191` shows a saved copy and servers together, divides seconds by 60 and marks a missing path unmet in both places. Checked 58.33 min and no link.
 - `labs/CostLab.jsx:37,70,122–125,139–141`. At 320 h and 1100 GB hybrid costs 1900+512+88=2500 cr, owned 2500, cloud 1392+1024+88=2504. Strict less-than reduction ticks only owned. Mark both minima.
+  - **Corrected.** `labs/CostLab.jsx:69,100–110,121–140` and `labs/models.js:105–109` mark both winners at 320 h and 1100 GB. The crossing labels now distinguish 1050 from 1100 GB.
 - `labs/StorageLab.jsx:33–45`. The local byte ceiling at 1 kB is 400000 operations/s. Clamping makes it look flat at 100000 until 4 kB. Clip with an off-scale indicator. At 32 in flight and 256 kB the concurrency line likewise represents 8192 MB/s above 2000. The minimum is sound.
+  - **Corrected.** `labs/StorageLab.jsx:33–35` and `labs/models.js:26–30` extend both axes to whole decades. Checked 1 kB and 256 kB with 32 in flight. Even the remote byte ceiling of 500000 operations/s fits.
 
 **Scored items.** No incorrect key found in lesson, unit or project answer comparisons. Preserve all keys.
 

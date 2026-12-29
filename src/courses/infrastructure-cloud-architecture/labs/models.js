@@ -23,6 +23,12 @@ export const storageFixtures = {
   object: { label: 'Remote object', serviceMs: 20, maxOpsPerSecond: 1500, maxMBPerSecond: 500 },
 };
 
+// Full log decades cover 500,000 ops/s at 1 kB and 8,192 MB/s at 32 in flight.
+export const storageTicks = {
+  ops: [10, 100, 1000, 10000, 100000, 1000000],
+  bytes: [0.01, 0.1, 1, 10, 100, 1000, 10000],
+};
+
 export function estimateStorage(fixture, requestKB, inFlight) {
   const { serviceMs, maxOpsPerSecond, maxMBPerSecond } = storageFixtures[fixture];
   const caps = {
@@ -52,6 +58,13 @@ export function estimateCapacity(demandPerSecond, startupSeconds, replicaLimit) 
     ? null
     : backlog === 0 ? 0 : backlog / surplus;
   return { requestedReplicas, readyReplicas, capacity, backlog, drainSeconds };
+}
+
+export function queueOutcome(demand, { capacity, backlog, drainSeconds }) {
+  if (demand > capacity) return `The queue keeps growing by ${demand - capacity} jobs/s.`;
+  if (!backlog) return 'The queue stays empty.';
+  if (demand === capacity) return `The queue stays at ${backlog} jobs because workers only keep up with new arrivals.`;
+  return `Spare capacity clears the queue in ${+drainSeconds.toFixed(2)} s after the interval.`;
 }
 
 export const recoveryObjectives = { timeMinutes: 90, pointMinutes: 30 };
@@ -87,4 +100,10 @@ export function estimateMonthlyCost(burstHours, billableGB) {
   const cloud = 240 + 0.40 * (baselineSlotHours + cloudBurstSlotHours) + transfer;
   const hybrid = 1800 + 100 + 0.40 * hybridBurstSlotHours + transfer;
   return { owned, cloud, hybrid, transfer, cloudBurstSlotHours, hybridBurstSlotHours, baselineSlotHours };
+}
+
+export function lowestCostOptions(result) {
+  const options = ['owned', 'cloud', 'hybrid'];
+  const minimum = Math.min(...options.map(key => result[key]));
+  return options.filter(key => result[key] === minimum);
 }
