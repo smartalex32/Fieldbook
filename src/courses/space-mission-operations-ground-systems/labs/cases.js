@@ -44,3 +44,12 @@ export function guardCheck(plan, station, age) {
   const ready = [plan, station, age !== null && age <= 2];
   return { ready, eligible: ready.every(Boolean) };
 }
+
+export function riverSurvey(minutes) {
+  const data = minutes * 6;
+  return {
+    data,
+    covered: Math.min(minutes, 4),
+    reading: data > 24 ? 'Too large' : minutes < 4 ? 'Partial reach' : 'Fits and covers',
+  };
+}

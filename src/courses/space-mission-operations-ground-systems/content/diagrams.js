@@ -339,4 +339,36 @@ export const diagrams = {
     'Keep listening during a hold',
     'A seven-minute-old sample exceeds the two-minute limit by five minutes. The dashed mark shows the limit. Reception continues while the uplink waits.',
   ],
+  'fleet-identity': [
+    'Two reports numbered 42',
+    'Each spacecraft can send report 42. Keep A and B in the record so one report cannot overwrite the other.',
+  ],
+  'fleet-return': [
+    'Which view can we use?',
+    'Both views cover the valley. Cloud blocks the target in B. Only A supplies a clear view of the river.',
+  ],
+  'identity-lanes': [
+    'Two requests for one dish',
+    'At 10:00 both teams want Highmoor. Only one can use this antenna at that time.',
+  ],
+  'wren-slot': [
+    'A required report comes first',
+    'Missing Highmoor would put Wren two hours over its 12-hour limit. Moving Larkspur to Calder delays its contact by 90 minutes. Check its recorder can wait.',
+  ],
+  'river-strip': [
+    'A long strip with a short deadline',
+    'Each minute adds 6 Gbit. The six-minute strip needs 36 Gbit, 12 more than the contact can carry. The bracket marks the priority reach.',
+  ],
+  'science-cut': [
+    'Keep the first four minutes',
+    'The hatched last two minutes are omitted. Four minutes cover the priority reach using all 24 Gbit. Mark unobserved areas separately from cloudy ones.',
+  ],
+  'reserve-end': [
+    'What remains after two more images?',
+    'Two spare cycles minus two imaging cycles leaves no recovery time. Keeping both in reserve protects the closing plan.',
+  ],
+  'archive-end': [
+    'Checks after the last image',
+    'Check the last contact record and the later archive receipt. Neither confirms that the spacecraft reached its required final state.',
+  ],
 };

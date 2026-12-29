@@ -4,7 +4,6 @@ export function source(label, url) {
 
 function sections(entries) {
   const figures = entries.filter(([, , figure]) => figure);
-  if (!figures.length) return { concepts: entries.map(([title, text]) => ({title, text})), illustration: false };
   const [[figureAfter, , figureId], ...others] = figures;
   return {
     concepts: entries.map(([title, text]) => ({ title, text })),

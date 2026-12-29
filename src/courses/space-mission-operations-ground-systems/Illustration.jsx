@@ -12,7 +12,9 @@ import Products from './figures/Products.jsx';
 import Health from './figures/Health.jsx';
 import Recovery from './figures/Recovery.jsx';
 import Readiness from './figures/Readiness.jsx';
+import Fleet from './figures/Fleet.jsx';
 const drawings = {
+  ...Fleet,
   ...Readiness,
   ...Recovery,
   ...Health,
