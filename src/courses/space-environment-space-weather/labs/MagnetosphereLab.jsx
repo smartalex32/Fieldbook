@@ -429,10 +429,13 @@ function Storm() {
               <rect x={x(12)} y={top} width={x(cloudEnd) - x(12)} height={bottom - top} fill={chart.violet} fillOpacity={0.14} />
               <line x1={x(0)} x2={x(48)} y1={y(0)} y2={y(0)} stroke="var(--lab-axis)" strokeWidth={1} />
               {thresholds.map(([level, label, col]) => {
-                const labelY = y(level) + (level === -100 ? 12 : 3);
+                // The −50 and −100 nT lines are too close for both labels to sit above a line.
+                const onLine = level !== -100;
+                const labelY = y(level) + (onLine ? 3 : 12);
+                const lineStart = x(0) + (onLine ? label.length * 7 + 8 : 0);
                 return (
                   <g key={level}>
-                    <line x1={x(0)} x2={x(48)} y1={y(level)} y2={y(level)} stroke={col} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.85} />
+                    <line x1={lineStart} x2={x(48)} y1={y(level)} y2={y(level)} stroke={col} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.85} />
                     <text x={x(0) + 4} y={labelY} fill={col}>{label}</text>
                   </g>
                 );
