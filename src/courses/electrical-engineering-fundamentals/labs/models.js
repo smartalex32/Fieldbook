@@ -93,3 +93,42 @@ export function seriesRlcFilter(frequencyHz, resistance, inductance, capacitance
     impedanceMagnitude,
   };
 }
+
+// A 6 V source holds both branches at the same voltage. Currents in mA.
+export function fork(kilohms) {
+  const first = 6;
+  const second = 6 / kilohms;
+  return { first, second, total: first + second, kilohms };
+}
+
+export function transformer(ratio) {
+  const secondary = 12 / ratio;
+  const outputCurrent = secondary / 4;
+  return { turns: 2 * ratio, secondary, outputCurrent, inputCurrent: outputCurrent / ratio, power: secondary * outputCurrent };
+}
+
+export function limiter(input) {
+  const output = Math.min(input, 0.7);
+  return { input, output, milliamps: input - output };
+}
+
+export function sampledTone(rate) {
+  const apparent = Math.abs(50 - rate * Math.round(50 / rate));
+  const wave = (ms, frequency = 50) => Math.cos(2 * Math.PI * frequency * ms / 1000);
+  const samples = Array.from({ length: Math.floor(rate * .05) + 1 }, (_, i) => {
+    const ms = i * 1000 / rate;
+    return [ms, wave(ms)];
+  });
+  return { apparent, rate, samples, wave };
+}
+
+export function switchDrive(duty) {
+  return { duty, average: 5 * duty, off: 1 - duty };
+}
+
+export function halfPowerEdges(resistance, inductance, capacitance) {
+  const width = resistance / (2 * Math.PI * inductance);
+  const centre = 1 / (2 * Math.PI * Math.sqrt(inductance * capacitance));
+  const midpoint = Math.hypot(centre, width / 2);
+  return { low: midpoint - width / 2, high: midpoint + width / 2, width, centre };
+}
