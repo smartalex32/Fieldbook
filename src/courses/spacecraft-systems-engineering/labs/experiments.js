@@ -33,3 +33,8 @@ export const gyroError = (seconds, biasDegPerS) => seconds * biasDegPerS;
 
 // Use the lesson's rounded carrier-to-noise density (85.86 dB-Hz).
 export const linkMargin = rateMbps => 85.86 - 10 * Math.log10(rateMbps * 1e6) - 4;
+
+export function lowRuns(samples) {
+  let count = 0;
+  return samples.map(sample => sample === 'low' ? ++count : (count = 0));
+}

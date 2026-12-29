@@ -104,6 +104,7 @@ export default {
   glossary,
   reference,
   labs: {
+    'persistent-low': { title: 'Count consecutive low readings', Component: lazy(() => import('./labs/Persistence.jsx')) },
     'bit-rate': { title: 'Trade bit rate for link margin', Component: lazy(() => import('./labs/BitRate.jsx')) },
     'gyro-bias': { title: 'Bridge a gap between star fixes', Component: lazy(() => import('./labs/Gyro.jsx')) },
     'plate-emission': { title: 'Halve the absolute temperature', Component: lazy(() => import('./labs/Emission.jsx')) },

@@ -86,7 +86,7 @@ export default function Redundancy() {
   const capLine = times.map(time => [time, redundancyModel({ years: time, commonCauseRatePerHour: commonRate * 1e-6, functions: [] }).commonCause * 100]);
   const y = niceScale(Math.min(90, ...lines.map(line => line.data.at(-1)[1])), 100, 5);
   const meets = chosen.reliability * 100 >= goal;
-  return <Lab scope="Input: synthetic failure rates and mission duration. Model: independent units plus shared cause. Limit: illustrative 95% mission reliability."
+  return <Lab scope="Check whether the chance of keeping the function for the whole mission reaches 95%."
     controls={<>
       <Slider name="Mission duration" min={0} max={10} step={0.5} value={years} onChange={setYears} format={format('years', 1)} />
       <Slider name="Unit failure rate" min={0} max={15} value={rate} onChange={setRate} format={format('per million h')} />
@@ -99,11 +99,11 @@ export default function Redundancy() {
       ['Selected mission estimate', percent(chosen.reliability), meets ? 'success' : 'danger'],
       ['Reliability decision', meets ? 'Meets illustrative goal' : 'Below illustrative goal', meets ? 'success' : 'danger'],
     ]}
-    assumptions="The assumptions are constant synthetic rates, identical independent units within each success rule, a separate common-cause path and perfect switching. Operational and environmental changes may invalidate these estimates."
+    assumptions="Identical units fail independently at a steady rate. A separate fault can disable all of them. Switching always works. Operational and environmental changes may invalidate these estimates."
     headers={['Scheme', 'Independent group', 'With common cause']}
     rows={schemes.map((scheme, position) => [scheme.label, fixed(results[position].rows[0].reliability * 100, 3) + '%', fixed(results[position].reliability * 100, 3) + '%'])}>
     <DualStage>
-      <PlotStage formula="R = R_cc · Σᵢ₌ₖⁿ C(n,i) Rᵢ(1 − R)ⁿ⁻ⁱ" status={(meets ? 'MEETS 95% · ' : 'BELOW 95% · ') + percent(chosen.reliability)}
+      <PlotStage formula="Chance of keeping the function" status={(meets ? 'MEETS 95% · ' : 'BELOW 95% · ') + percent(chosen.reliability)}
         tone={meets ? 'success' : 'danger'} captionLeft={'Mission ' + fixed(years, 1) + ' years'}>
         <Trace label="Mission reliability estimates with alternative success rules and a shared failure path"
           xLabel="Mission duration (years)" yLabel="Survival (%)" xRange={[0, 10]} yRange={y.domain}
@@ -111,7 +111,7 @@ export default function Redundancy() {
           lines={[...lines, { name: 'Shared-path cap', data: capLine, tone: tone.amber, pattern: 'dotted', width: 1.6 }]}
           limits={[{ name: 'Illustrative 95% goal', value: goal, tone: tone.danger }]} />
       </PlotStage>
-      <PlotStage formula="R_sys = R_cc × R_group" status={schemes[index].rule.toUpperCase()} tone="primary">
+      <PlotStage formula="Which units must work?" status={schemes[index].rule.toUpperCase()} tone="primary">
         <BlockDiagram scheme={schemes[index]} result={chosen} goal={goal} />
       </PlotStage>
     </DualStage>
