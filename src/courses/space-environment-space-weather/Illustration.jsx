@@ -4,6 +4,11 @@ import {
   AngleArc, Arrow, Dimension, EarthGlyph, HaloLabel, LegendStrip, svgColors as c,
 } from '../../components/lab/FigureKit.jsx';
 
+import { diagrams } from './content/diagrams.js';
+import orientation from './figures/orientation.jsx';
+
+const drawings = { ...orientation };
+
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },
   decision: { stroke: c.warning, fill: c.surface },
@@ -11,38 +16,6 @@ const boxRoleStyle = {
 };
 
 const sequences = {
-  'space-environment-introduction': [
-    'From a driver to a design choice',
-    'The spacecraft meets a changed environment. The team estimates its effect before deciding how to respond.',
-    [
-      ['1 · Driver', 'Solar EUV heating'],
-      ['2 · Environment', 'Denser gas'],
-      ['3 · Effect', 'More orbit drag'],
-      ['4 · Decision', 'Plan orbit hold', 'decision'],
-    ],
-    true,
-  ],
-  'drivers-environments-and-effects': [
-    'Four paths from solar activity',
-    'These schematic paths can overlap. Each path has a different travel time, interaction and spacecraft effect.',
-    [
-      ['Light (8 min)', 'Dayside heating'],
-      ['Solar wind', 'Field pressure'],
-      ['CME cloud', 'Storm & Bz turn'],
-      ['Fast particles', 'Circuit upsets'],
-    ],
-    false,
-  ],
-  'observations-models-and-decisions': [
-    'Three lines in the density record',
-    'Synthetic example. A dated observation has an instrument context. A model has input assumptions. An engineering decision states what requirement or margin applies.',
-    [
-      ['Observation', 'Sensor reading'],
-      ['Model', 'Density estimate', 'model'],
-      ['Decision', 'Sizing margin', 'decision'],
-    ],
-    true,
-  ],
   'energetic-particles-and-cosmic-rays': [
     'Two sources of energetic particles',
     'Both sources can contribute to spacecraft exposure. Solar events can give a brief rise. The galactic background persists and varies with solar activity and geomagnetic access.',
@@ -931,7 +904,12 @@ const figures = {
   'environments-across-orbital-regimes': <Hazards />,
 };
 
-export default function Illustration({ lesson }) {
+export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
+  if (Object.hasOwn(diagrams, figure)) {
+    const [title, caption] = diagrams[figure];
+    const [height, Drawing] = drawings[figure];
+    return <StaticFigure title={title} caption={caption} viewBox={'0 0 400 ' + height} fitPhone><Drawing /></StaticFigure>;
+  }
   const sequence = sequences[lesson.id];
   return sequence ? <Flow data={sequence} /> : figures[lesson.id] ?? null;
 }
