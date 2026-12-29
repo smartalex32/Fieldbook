@@ -213,7 +213,7 @@ export const diagrams = {
   'science-pixel': ['How much shoreline can one reading cover?',
     'Each orange square spans the same 120 m of ground. Four fine pixels fit inside one coarse pixel. A coarse reading can mix water and land.'],
   'cubesat-standards-and-architecture': ['What fits between the rails?',
-    'The three outlines share a scale. The enlarged section below shows where rails take up space. Use the actual dispenser drawing for clearances. The hatched widths are illustrative.'],
+    'The three outlines share a scale. The enlarged end view shows a rail at each corner. Use the actual dispenser drawing for clearances. The hatched widths are illustrative.'],
   'cube-fit': ['Which dimension prevents a fit?',
     'The instrument is 14 mm wider than the 12U outline across a short side. Centring it leaves 7 mm sticking out on each side. Extra length does not help in this orientation.'],
   'scale-grid': ['How much is left at half size?',

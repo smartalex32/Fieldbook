@@ -51,17 +51,22 @@ function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, pass, f
     <HaloLabel x={cx} y={topY - massH / 2 + 4.5} size={12.5} weight={700} fill={tone.ink} halo={tone.card}>100 kg</HaloLabel>
 
     <Arrow x1={cx} y1={topY - massH - axialLen - 4} x2={cx} y2={topY - massH - 3} color={tone.violet} width={2.4} />
-    <HaloLabel x={cx + 7} y={topY - massH - axialLen / 2} anchor="start" size={12} mono fill={tone.violet}>{'a_z ' + fixed(axialG, 1) + ' g'}</HaloLabel>
+    <HaloLabel x={cx + 7} y={topY - massH - axialLen / 2} anchor="start" size={12} mono fill={tone.violet}>{'Along ' + fixed(axialG, 1) + ' g'}</HaloLabel>
     {lateralLen > 0 && <>
       <Arrow x1={cx - massW / 2 - lateralLen - 4} y1={topY - massH / 2} x2={cx - massW / 2 - 3} y2={topY - massH / 2} color={tone.amber} width={2.4} />
-      <HaloLabel x={cx - massW / 2 - 6} y={topY - massH - 6} anchor="end" size={12} mono fill={tone.signal}>{'a_y ' + fixed(lateralG, 1) + ' g'}</HaloLabel>
+      <HaloLabel x={8} y={topY - massH - 6} anchor="start" size={11} mono fill={tone.signal}>{'Sideways ' + fixed(lateralG, 1) + ' g'}</HaloLabel>
     </>}
 
     <Dimension x1={cx - half - 18} y1={groundY} x2={cx - half - 18} y2={topY} offset={0} label="" />
     <HaloLabel x={cx - half - 24} y={(groundY + topY) / 2 + 4} anchor="end" size={12} mono fill={tone.muted}>{'H ' + fixed(height, 2) + ' m'}</HaloLabel>
 
-    <circle cx={cx} cy={groundY - 3} r="4.5" fill={hot} stroke={tone.plot} strokeWidth="1.5" />
-    {stress && <HaloLabel x={cx - half - 4} y={groundY - 10} anchor="end" size={11.5} mono fill={hot}>σ max</HaloLabel>}
+    {stress && <>
+      {(lateralG ? [1] : [-1, 1]).map(side =>
+        <circle key={side} cx={cx + side * (half - wallPx / 2)} cy={groundY - 4} r="4.5" fill={hot} stroke={tone.plot} strokeWidth="1.5" />)}
+      <HaloLabel x={cx + half + 10} y={groundY - 5} anchor="start" size={11.5} fill={hot}>
+        {lateralG ? 'Peak stress' : 'Same stress all round'}
+      </HaloLabel>
+    </>}
 
     <g transform="translate(262 62)">
       <circle r={ringR} fill="none" stroke={tone.teal} strokeWidth={ringT} />
@@ -98,7 +103,7 @@ export default function Structure({ view }) {
   const strengthPass = result.marginOfSafety >= 0;
   const stagePass = stress ? strengthPass : lateralPass;
   const status = stress
-    ? 'MoS ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
+    ? 'Margin ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
     : 'Lateral ' + fixed(result.lateralFrequencyHz, 2) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
   return <Lab scope="A thin tube supports 100 kg. Check how fast it shakes and whether it can carry the load."
     controls={<>

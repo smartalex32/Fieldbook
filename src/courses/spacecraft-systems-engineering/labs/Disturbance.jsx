@@ -62,7 +62,7 @@ function LeverArmInset({ offVerticalDeg, offset, area, dipole, field, drag }) {
 
 function TorqueView() {
   const [altitudeKm, setAltitude] = useState(550);
-  const [densityUnits, setDensity] = useState(4);
+  const [densityUnits, setDensity] = useState(0.42);
   const [field, setField] = useState(30);
   const [dipole, setDipole] = useState(0.1);
   const [offVerticalDeg, setOffVertical] = useState(20);
@@ -95,7 +95,7 @@ function TorqueView() {
         <Slider name="Residual magnetic dipole" min={0} max={0.4} step={0.01} value={dipole} onChange={setDipole} format={format('A·m²', 2)} />
       </ControlGroup>
       <ControlGroup title="Solar pressure and drag">
-        <Slider name="Atmospheric density" min={0} max={10} step={0.5} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 1)} />
+        <Slider name="Air density at this altitude" min={0} max={10} step={0.01} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 2)} />
         <Slider name="Projected solar and drag area" min={0.1} max={1.6} step={0.1} value={area} onChange={setArea} format={format('m²', 1)} />
         <Slider name="Solar and drag lever arm" min={0} max={0.20} step={0.01} value={offset} onChange={setOffset} format={format('m', 2)} />
       </ControlGroup>
@@ -105,20 +105,21 @@ function TorqueView() {
       ['Sum of magnitudes', microunit(result.total * 1e6)],
       ['Drag torque at twice the density', microunit(doubled.aerodynamic * 1e6), 'signal'],
     ]}
-    assumptions="The scale adjusts to the largest estimate. Each bar assumes the most effective force direction separately. Tilt affects gravity only. The offset is perpendicular to the force. CM marks the centre of mass and CP the point where the force acts. We assume a circular orbit, reflectance of 0.3 and drag coefficient of 2.2."
+    assumptions="The density starts at an estimate for moderate solar and geomagnetic activity at 550 km. It stays where you set it. Real air thins rapidly with height, so lower the density when you raise the orbit. Each bar assumes the most effective force direction separately. Tilt affects gravity only. The offset is perpendicular to the force. CM marks the centre of mass and CP the point where the force acts. We assume a circular orbit, reflectance of 0.3 and drag coefficient of 2.2."
     headers={['Source', 'Nominal (µN·m)', 'Twice density (µN·m)']}
     rows={torques.map(([label, value], index) => [label, fixed(value * 1e6, 3), fixed((index === 3 ? doubled.aerodynamic : value) * 1e6, 3)])}>
     <DualStage>
       <PlotStage formula="Turning effects" status={allZero ? 'ALL ZERO' : 'LARGEST · ' + largest.toUpperCase()} tone="primary"
-        captionLeft={'Sum ' + microunit(result.total * 1e6)}>
-        <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={Math.max(1, peak * 1.1)}
+        captionLeft={'Sum ' + microunit(result.total * 1e6)}
+        captionRight={peak > 30 ? 'Scale expanded above 30 µN·m' : 'Scale fixed up to 30 µN·m'}>
+        <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={Math.max(30, peak)}
           limit={allZero ? undefined : peak} limitTag="largest" limitLabel={allZero ? undefined : 'Largest displayed estimate'}
           bars={values.map(([name, value], index) => ({
             name, valueTone: name === largest ? tone.ink : tone.muted,
             parts: [{ key: name, value, tone: sourceTones[index], estimate: name !== largest }],
           }))} />
       </PlotStage>
-      <PlotStage formula="Force and offset" status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
+      <PlotStage formula="Force and offset" captionLeft="Offset perpendicular to the flow, drawn out of scale." status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
         <LeverArmInset offVerticalDeg={offVerticalDeg} offset={offset} area={area} dipole={dipole} field={field} drag={densityUnits > 0} />
       </PlotStage>
     </DualStage>

@@ -317,11 +317,13 @@ export function Drift({ gap = 10, bias = 0.002, camera = false }) {
       </Key>
       {camera && (
         <>
-          <Line d="M122 416V303" dash="4 3" />
-          <g transform={`rotate(${error * 750} 122 416)`}>
-            <Line d="M122 416V303" color={c.primary} width={3} />
-            <Camera x={122} y={397} />
+          <g transform={`rotate(${error * 750} 122 394)`}>
+            <Line d="M122 394V309" color={c.primary} width={3} />
           </g>
+          <Line d="M122 394V309" dash="5 4" color={c.ink} width={2} />
+          <Camera x={122} y={419} />
+          <Label x={104} y={325} anchor="end">True</Label>
+          <Label x={248} y={326} fill={c.primary}>Estimated</Label>
           <Label x={380} y={381} anchor="end">
             Angle ×750
           </Label>

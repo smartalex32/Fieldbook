@@ -80,7 +80,7 @@ const disturbance = lesson({
   outcome: 'Compare disturbance scales and estimate momentum accumulation from a supplied mean torque.',
   prerequisites: [dynamics.id],
   lab: 'disturbance-torques',
-  labPrompt: 'Double the density setting from 4 to 8 and see which torque changes. Compare the worst-case sum with the separate constant-mean torque used in the momentum view.',
+  labPrompt: 'Double the air density setting from 0.42 to 0.84. Which torque doubles? Does it overtake the gravity-gradient torque? Compare the worst-case sum with the separate constant-mean torque used in the momentum view.',
   labModelNote: 'Peak magnitudes assume simplifying orientations. Their sum is an upper screening bound and does not predict secular torque.',
   intuition: 'Why does a spinning wheel speed up while the picture stays still?',
   figureAfter: 'Compare four sources',
@@ -94,7 +94,7 @@ const disturbance = lesson({
   examples: [['Persistent torque', 'A mean torque of 2 × 10⁻⁵ N·m for 95.65 min adds 2 × 10⁻⁵ N·m × 5,739 s ≈ 0.115 N·m·s of wheel momentum. This is a conditional estimate based on the mean, independent of the separately calculated worst-case magnitudes.']],
   practice: [['Two equal intervals each last 300 s, the first with +4 × 10⁻⁵ N·m and the second with −4 × 10⁻⁵ N·m. What is the net momentum change?', 'The first adds 0.012 N·m·s and the second removes 0.012 N·m·s. Net change is zero even though the wheel needs room for the intermediate peak.']],
   check: ['Which result helps choose the interval between momentum dumps?', ['The sum of four unsigned peak torques alone', 'A single field strength without direction or history', 'Available wheel momentum and integrated signed torque'], 2, 'Saturation depends on how much net momentum accumulates and how much room remains.'],
-  sources: [s.markley('Environmental torques and momentum management'), s.soaGnc('Actuators')],
+  sources: [s.atmosphere, s.markley('Environmental torques and momentum management'), s.soaGnc('Actuators')],
 });
 
 const sensors = lesson({

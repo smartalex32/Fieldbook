@@ -91,16 +91,15 @@ function Envelopes() {
       <IsoBox ox={45} oy={196} a={100} b={100} L={113.5} s={0.36} name="1U" />
       <IsoBox ox={177} oy={173} a={100} b={226.3} L={366} s={0.36} units={[1, 2, 3]} name="6U" nameY={-2} />
       <IsoBox ox={302} oy={150} a={226.3} b={226.3} L={366} s={0.36} units={[2, 2, 3]} name="12U" nameY={-2} />
-      <Label x={200} y={259}>
-        12U end face · about 226 mm across
-      </Label>
-      <Box x={85} y={277} w={230} h={68} />
-      {[85, 301].map(x => (
-        <Hatch key={x} x={x} y={277} width={14} height={68} />
-      ))}
-      <Label x={200} y={317}>
-        Between rails
-      </Label>
+      <Label x={200} y={256}>12U end face</Label>
+      <Box x={130} y={276} w={140} h={140} />
+      {[130, 253].map(x => [276, 399].map(y => (
+        <Hatch key={x + '-' + y} x={x} y={y} width={17} height={17} />
+      )))}
+      <Line d="M270 285H303M130 427V435H270V427" />
+      <Label x={310} y={290} anchor="start">Rail</Label>
+      <Label x={200} y={351}>Between rails</Label>
+      <Label x={200} y={457}>226 mm</Label>
     </g>
   );
 }
@@ -171,7 +170,7 @@ function Exterior() {
 export default {
   'scale-body': [250, CameraFit],
   'science-pixel': [245, Pixels],
-  'cubesat-standards-and-architecture': [392, Envelopes],
+  'cubesat-standards-and-architecture': [500, Envelopes],
   'cube-fit': [365, Fit],
   'scale-grid': [367, Scaling],
   'face-use': [196, Exterior],

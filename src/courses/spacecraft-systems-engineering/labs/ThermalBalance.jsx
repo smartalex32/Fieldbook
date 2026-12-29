@@ -26,7 +26,7 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     label={`Thermal node balance: solar ${w1(heat.solarW)}, albedo ${w1(heat.albedoW)}, Earth infrared ${w1(heat.earthIrW)}, internal ${w1(heat.internalW)} in; ${w1(emittedW)} radiated at ${fixed(celsius, 1)} °C`}>
     <circle cx="26" cy="28" r="14" fill={tone.amber} fillOpacity={inSun ? 0.9 : 0.15} stroke={tone.amber} strokeWidth="1.5" />
     <HaloLabel x={46} y={24} anchor="start" size={11.5} weight={700} fill={tone.ink}>Sun</HaloLabel>
-    <path d="M-20 300 A 140 140 0 0 1 118 242" fill={earthCase ? tone.blue : tone.card} fillOpacity={earthCase ? 0.16 : 0.5}
+    <path d="M-20 260Q25 232 70 220Q110 211 150 232Q200 250 210 280" fill={earthCase ? tone.blue : tone.card} fillOpacity={earthCase ? 0.16 : 0.5}
       stroke={tone.blue} strokeWidth="1.8" />
     <HaloLabel x={14} y={252} anchor="start" size={11.5} weight={700} fill={tone.ink}>Earth</HaloLabel>
 
@@ -36,22 +36,22 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     <HaloLabel x={158} y={140} size={12} mono fill={nodeTone} halo={tone.plot}>{fixed(celsius, 1) + ' °C'}</HaloLabel>
 
     {heat.solarW > 0.05 && <>
-      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.teal} width={width(heat.solarW)} />
+      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.teal} width={width(heat.solarW)} head={Math.max(9, 2.2 * width(heat.solarW))} />
       <HaloLabel x={8} y={106} anchor="start" size={11} mono fill={tone.signal}>{'Solar ' + w1(heat.solarW)}</HaloLabel>
     </>}
     {heat.albedoW > 0.05 && <>
-      <Arrow x1={70} y1={208} x2={114} y2={160} color={tone.teal} width={width(heat.albedoW)} dashed="6 4" />
-      <HaloLabel x={52} y={180} anchor="middle" size={11} mono fill={tone.teal}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
+      <Arrow x1={70} y1={220} x2={114} y2={160} color={tone.teal} width={width(heat.albedoW)} head={Math.max(9, 2.2 * width(heat.albedoW))} dashed="6 4" />
+      <HaloLabel x={47} y={171} anchor="middle" size={11} mono fill={tone.teal}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
     </>}
     {heat.earthIrW > 0.05 && <>
-      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.teal} width={width(heat.earthIrW)} dashed="2 3" />
+      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.teal} width={width(heat.earthIrW)} head={Math.max(9, 2.2 * width(heat.earthIrW))} dashed="2 3" />
       <HaloLabel x={156} y={214} anchor="start" size={11} mono fill={tone.teal}>{'Earth IR ' + w1(heat.earthIrW)}</HaloLabel>
     </>}
     {heat.internalW > 0.05 && <>
-      <Arrow x1={122} y1={162} x2={122} y2={146} color={tone.teal} width={Math.min(4, width(heat.internalW))} />
-      <HaloLabel x={206} y={86} anchor="start" size={11} mono fill={tone.teal}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
+      <Arrow x1={158} y1={85} x2={158} y2={109} head={10} color={tone.teal} width={Math.min(4, width(heat.internalW))} />
+      <HaloLabel x={121} y={80} anchor="start" size={11} mono fill={tone.teal}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
     </>}
-    {emittedW > 0 && <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} />}
+    {emittedW > 0 && <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} head={Math.max(9, 2.2 * width(emittedW))} />}
     <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>Emitted</HaloLabel>
     <HaloLabel x={262} y={146} size={11} mono fill={tone.teal}>{w1(emittedW)}</HaloLabel>
     {heaterW > 0.05 && <>
@@ -137,7 +137,7 @@ export default function ThermalBalance({ view }) {
           xLabel="Solar absorptivity / emissivity" yLabel="Equilibrium (°C)"
           xRange={x.domain} yRange={y.domain} xTicks={x.ticks} yTicks={y.ticks}
           lines={[{ name: 'One-node estimate', data: sweep, marker: [absorptivity / emissivity, celsiusNow] }]}
-          band={{ label: 'Illustrative ±15 K', lower, upper, tone: tone.teal }}
+          band={{ label: 'Illustrative ±15 K', lower, upper, tone: tone.blue }}
           hBands={[{ from: 0, to: 30, tone: tone.success, name: '0–30 °C allowed range' }]}
           limits={[{ name: '0 °C minimum', value: 0, tone: tone.blue }, { name: '30 °C maximum', value: 30 }]} />
       </PlotStage>
