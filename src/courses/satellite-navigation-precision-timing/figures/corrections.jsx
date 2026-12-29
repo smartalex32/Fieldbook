@@ -231,8 +231,8 @@ export default {
   'regional-net': [
     324,
     Network,
-    'Check the service boundary',
-    'A single nearby base can share a local estimate. The three monitors support a region, but the second rover is outside the dashed service boundary.',
+    'From monitors to a rover',
+    'Three monitors send readings to a processing site. It uploads corrections and alerts, and the satellite broadcasts them. The rover inside the dashed boundary can use the service. The second rover is outside it.',
   ],
   'cycle-slip': [
     238, Slip, 'One lost cycle',

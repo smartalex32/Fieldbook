@@ -51,6 +51,25 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await expect(page).toHaveURL(route(uncertainty.id));
   });
 
+  test('the RTK and PPP comparison fits on desktop and scrolls locally on a phone', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(route('rtk-and-ppp'));
+      const box = page.getByRole('group', { name: 'Scrollable lesson table' });
+      await expect(box.getByText('Seconds to minutes')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await box.evaluate(el => el.scrollWidth - el.clientWidth);
+      if (width === 1280) {
+        expect(overflow).toBe(0);
+      } else {
+        expect(overflow).toBeGreaterThan(0);
+        await box.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+        await expect.poll(() => box.evaluate(el => el.scrollLeft)).toBe(overflow);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    }
+  });
+
   test('the worked fit, optional geometry calculation and broadcast metadata are readable', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });

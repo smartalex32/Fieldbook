@@ -204,8 +204,8 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
           captionLeft={integrity ? 'Screen ±' + RESIDUAL_WARNING_M.toFixed(2) + ' m' : 'Five equal weights'} captionRight={resolved ? result.residualDegrees + ' spare row' + (result.residualDegrees === 1 ? '' : 's') : ''}>
           <ResidualPanel result={result} screen={integrity} />
         </PlotStage>
-        : <PlotStage formula="Spread multipliers" status={badge} tone={resolved ? (result.pdop > 6 ? 'signal' : 'primary') : 'danger'}
-          captionLeft="Linear scale · 0 to 20 m">
+        : <PlotStage formula="Typical spread" status={badge} tone={resolved ? (result.pdop > 6 ? 'signal' : 'primary') : 'danger'}
+          captionLeft="At H = 90°, Up is √5 m ≈ 2.24 m">
           <SpreadPanel result={result} />
         </PlotStage>}
     </div>}
