@@ -179,6 +179,7 @@ export default {
     C_q: 'Square-root discharge coefficient in metres to the five-halves power per second.',
   },
   'second-order-response': {
+    Re: 'Takes the real part of the complex expression to give the applied force in newtons.',
     m: 'Oscillating mass in kilograms.',
     c: 'Viscous damping coefficient in newton seconds per metre.',
     k_s: 'Spring stiffness in newtons per metre.',

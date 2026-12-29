@@ -142,6 +142,8 @@ export const aiMlEquationNotation = {
     w: weightVector,
   },
   'foundations-sup-erm': {
+    '\\tilde I': 'Diagonal matrix that leaves the intercept out of the penalty and includes the other weights.',
+    D: 'Training set of input examples paired with their observed targets.',
     'ℓ': 'Loss comparing the model\'s prediction with one observed target.',
     'σ': 'Singular value of the design matrix. The subscript identifies which value is being used.',
     ...trainingExamples,
@@ -385,6 +387,7 @@ export const aiMlEquationNotation = {
     '\\hatp_R,0': 'Observed class-zero fraction in the right child.',
   },
   'classical-tk-ensembles': {
+    '\\tilde L': 'Approximate cost of adding this tree, including the penalty for its complexity.',
     ...trainingExamples,
     B: 'Number of individually fitted models in the bagged ensemble.',
     b: 'Index of one model in the bagged ensemble.',
@@ -500,6 +503,8 @@ export const aiMlEquationNotation = {
     BIC: 'Bayesian information criterion, which balances fit against the number of fitted parameters.',
   },
   'classical-unsup-dimred': {
+    '\\tilde X': 'Data table with the mean of each column subtracted from every value in that column.',
+    '\\tilde x_i': 'Feature values for observation i after subtracting each feature’s training mean.',
     'θ': 'Projection direction angle. The laboratory control measures it in degrees.',
     z: 'Coordinate of an observation projected onto the selected direction.',
     S: 'Covariance matrix of the mean-centred features.',
@@ -582,6 +587,7 @@ export const aiMlEquationNotation = {
     δ_k: 'Loss gradient with respect to preactivation of unit k.',
   },
   'dl-nn-stability': {
+    m: 'Number of layers the gradient passes through on its way back.',
     L: 'In a layer index, the final layer. In a derivative, the training objective.',
     h: 'Activation vector at the indicated layer.',
     l: 'Layer or residual-block index.',
@@ -627,6 +633,10 @@ export const aiMlEquationNotation = {
     σ: 'Standard deviation of the activations in the worked normalization example.',
   },
   'dl-ib-cnn': {
+    W: 'Bold W holds the filter weights. In the pooling formula, plain W counts columns in the output map.',
+    c_out: 'Index of the filter that produces this output channel.',
+    W_in: 'Width of the input image in pixels.',
+    Δ: 'Distance and direction of the image shift, measured in pixels.',
     Y: 'Output feature map.',
     'Y_cout,i,j': 'Output value in channel c out at row i and column j.',
     'Y_0,0': 'First output value in the worked convolution.',
@@ -674,6 +684,8 @@ export const aiMlEquationNotation = {
     H: 'Height of the output map in samples.',
   },
   'dl-ib-seq': {
+    '\\tilde c_t': 'Proposed new memory at this step, before the input gate decides how much to keep.',
+    softmax: 'Turns each row of attention scores into positive weights that add up to one.',
     h_t: 'Recurrent hidden-state vector after processing input at step t.',
     h_T: 'Hidden state at the final step T.',
     h_k: 'Hidden state at the earlier step k.',
@@ -726,6 +738,11 @@ export const aiMlEquationNotation = {
     e: eulerNumber,
   },
   'dl-ib-reg-transfer': {
+    '\\tilde h': 'Activations after dropout sets some values to zero and scales up the rest.',
+    '\\tilde h_j': 'Activation at position j after dropout and rescaling.',
+    '\\tilde x': 'Input made by blending two training examples.',
+    '\\tilde y': 'Target probabilities blended in the same proportions as the two inputs.',
+    L_2: 'Penalty based on the sum of squared weights, which discourages large weights.',
     h: 'Input activations. A tilde denotes the rescaled activations after dropout.',
     m: 'Binary dropout mask, with one for each activation retained.',
     p: 'Probability of dropping an individual activation.',
@@ -752,6 +769,9 @@ export const aiMlEquationNotation = {
     D_KL: kl,
   },
   'genai-tf-arch': {
+    '\\tilde S': 'Attention scores after masking future tokens so they receive no weight.',
+    d_model: 'Number of values used to represent each token across all heads.',
+    l: 'Position of the current block in the stack of transformer blocks.',
     head: 'Output of one attention head.',
     i: 'Attention head index, or coordinate-pair index in the rotary embedding equation.',
     Attention: 'Computes a query-dependent weighted sum of the value vectors.',
@@ -800,6 +820,7 @@ export const aiMlEquationNotation = {
     'A_1,:': 'First row of the attention weights, with one entry per key position.',
   },
   'genai-tf-scaling': {
+    V: 'Vocabulary, the set of tokens the model can predict. The bars count them.',
     P_θ: 'Token or sequence probability assigned by the language model with parameters θ.',
     x_1: 'First token of the sequence.',
     x_T: 'Final token of the sequence.',
@@ -884,6 +905,7 @@ export const aiMlEquationNotation = {
     l_DPO: 'DPO loss for one observed preference comparison.',
   },
   'genai-aa-rag': {
+    v_d: 'Vector of numbers representing the passage, scaled to length one.',
     L_InfoNCE: 'Contrastive retrieval loss that favours the matched document over the alternatives.',
     v_q: 'Embedding vector of the query.',
     'v_d+': 'Embedding vector of the relevant document.',
@@ -906,6 +928,7 @@ export const aiMlEquationNotation = {
     B: 'Second candidate document in the worked rank-fusion example.',
   },
   'genai-aa-eval': {
+    '\\hat p': 'Estimated chance of success in one attempt, the fraction of sampled answers that pass.',
     n: 'Number of sampled candidate completions.',
     k: 'Number of candidate completions chosen to have at least one success.',
     c: 'Number of sampled completions that pass the test.',
@@ -970,6 +993,7 @@ export const aiMlEquationNotation = {
     'D_KL,j': 'Kullback–Leibler divergence contribution of latent coordinate j.',
   },
   'rlprod-rl-mdp': {
+    t: 'Current step in the sequence of actions and rewards.',
     G_t: returnFromStep,
     'G_t+1': 'Discounted return starting one step later.',
     k: 'Number of steps into the future relative to the current step.',
@@ -1075,6 +1099,9 @@ export const aiMlEquationNotation = {
     '\\hatx': 'Floating-point reconstruction of the quantized vector.',
   },
   'rlprod-ops-risk': {
+    D_KS: 'Largest gap between the training and live fractions across all thresholds.',
+    F_train: 'Fraction of training values at or below the chosen threshold.',
+    F_live: 'Fraction of live values at or below the same threshold.',
     B: 'Number of bins used to compare the two distributions.',
     b: 'Index of one monitoring bin.',
     q_b: 'Fraction of the current or production sample in bin b.',
