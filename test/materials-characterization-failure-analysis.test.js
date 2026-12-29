@@ -4,6 +4,7 @@ import test from 'node:test';
 import { catalog, courses } from '../src/courses.js';
 import course from '../src/courses/materials-characterization-failure-analysis/course.js';
 import {
+  cycleExtremes, filmBand, gaussian, openingValue, projection,
   braggAngle, dossier, echoDepth, engineeringCurve, fatigueSummary, filmSpectrum, massLoss,
   microstructure, phasePattern, retention, specificEnergy, thermalScan,
 } from '../src/courses/materials-characterization-failure-analysis/labs/models.js';
@@ -21,8 +22,16 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   const plannedIds = [...outline.matchAll(/^\| `([a-z-]+)` \|/gm)].map(match => match[1]);
   assert.deepEqual(lessons.map(lesson => lesson.id), plannedIds);
   assert.equal(units.length, 7);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 7);
-  assert.equal(lessons.filter(lesson => lesson.lab).length, 9);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 30);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
+  const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures)]);
+  assert.equal(drawings.length, 68);
+  assert.equal(new Set(drawings).size, drawings.length);
+  for (const lesson of lessons) {
+    const headings = lesson.concepts.map(concept => concept.title);
+    const positions = [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)].map(title => headings.indexOf(title));
+    assert.ok(positions.every((index, i) => index >= 0 && (!i || index > positions[i - 1])), lesson.id);
+  }
   const known = new Set();
   for (const unit of units) {
     const [opening] = unit.lessons;
@@ -221,5 +230,50 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   for (const [id, time, kind, observation] of full.records.slice(0, -1)) {
     assert.ok(course.capstone.task.includes(`| ${id} | ${time} · ${kind}`));
     assert.ok(course.capstone.task.includes(observation));
+  }
+});
+
+test('independent uncertainties widen the interval without moving the film reading', () => {
+  const nominal = filmBand(0.05);
+  near(nominal.low, 4.05);
+  near(nominal.high, 4.31);
+  near(filmBand(0).combined, 0.12);
+  near(filmBand(0.16).combined, 0.20);
+  near(filmBand(0.20).combined, 0.2332380758);
+  near(filmBand(0.20).centre, nominal.centre);
+});
+
+test('each pattern component has the declared full width between half-height points', () => {
+  for (const width of [0.2, 0.4, 1, 4, 8, 24]) {
+    near(gaussian(0, width), 1);
+    near(gaussian(-width / 2, width), 0.5);
+    near(gaussian(width / 2, width), 0.5);
+  }
+});
+
+test('opening intensity follows square root length and a proportional change in remote stress', () => {
+  near(openingValue(2, 80), 7.10228251731);
+  near(openingValue(8, 80), 2 * openingValue(2, 80));
+  near(openingValue(0.5, 40), 1.77557062933);
+  near(openingValue(8, 120), 21.30684755193);
+});
+
+test('fatigue amplitudes preserve the assigned ratio and the separate bracket example', () => {
+  const bracket = cycleExtremes(80, 1 / 9);
+  near(bracket.low, 20);
+  near(bracket.mean, 100);
+  near(bracket.high, 180);
+  near(cycleExtremes(120).high, 800 / 3);
+  near(cycleExtremes(180).high, 400);
+  near(cycleExtremes(180).low, 40);
+});
+
+test('the detector resolves the perpendicular component while the points remain 10 mm apart', () => {
+  near(projection(0).spacing, 0);
+  near(projection(30).spacing, 5);
+  near(projection(60).spacing, 8.66025403784);
+  for (let angle = 0; angle <= 60; angle++) {
+    const { spacing, along } = projection(angle);
+    near(Math.hypot(spacing, along), 10);
   }
 });

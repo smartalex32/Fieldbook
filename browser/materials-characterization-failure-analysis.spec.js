@@ -43,6 +43,13 @@ test.describe('Materials characterization application', () => {
     await expect(pattern.getByRole('slider', { name: 'Instrument zero offset' })).toHaveCount(0);
     await expect(pattern.getByRole('table').getByText('410 cm⁻¹', { exact: true })).toHaveCount(2);
 
+    const width = pattern.getByRole('slider', { name: /Gaussian component/ });
+    await width.press('Home');
+    await expect(width).toHaveValue('4');
+    await width.press('End');
+    await expect(width).toHaveValue('24');
+    await expect(pattern.getByRole('table').getByText('410 cm⁻¹', { exact: true })).toHaveCount(2);
+
     await page.goto(route('differential-scanning-calorimetry'));
     const heat = page.getByRole('region', { name: 'Compare heat flow and mass change' });
     await expect(heat.getByText('24 J/g')).toBeVisible();
@@ -95,7 +102,9 @@ test.describe('Materials characterization application', () => {
     const map = table.getByRole('row', { name: /C-17-U1/ });
     const opposite = table.getByRole('row', { name: /C-17-O1/ });
     await lab.getByText('Inspect exact values').press('Enter');
-    await expect(lab.getByRole('img')).toHaveCount(0);
+    const scan = lab.getByRole('img', { name: /^C-17 inspection/ });
+    await expect(scan).toHaveAccessibleName(/hatched strip.*missed/);
+    await expect(lab.getByRole('img', { name: /pulse-echo/ })).toHaveCount(0);
     await expect(map).toHaveCount(0);
     await step.press('ArrowRight');
     await expect(map).toContainText('24 mm²');
@@ -103,8 +112,11 @@ test.describe('Materials characterization application', () => {
     const echo = lab.getByRole('combobox', { name: 'U1 echo evidence' });
     await echo.selectOption('wall');
     await expect(lab.getByRole('img').getByText('Wall + return', { exact: true })).toBeVisible();
-    await expect(lab.getByRole('img').locator('circle')).toHaveCount(0);
+    await expect(lab.getByRole('img', { name: /pulse-echo/ }).locator('circle')).toHaveCount(0);
     await expect(lab.getByRole('definition').filter({ hasText: /^Unavailable$/ })).toBeVisible();
+    await echo.selectOption('missing');
+    await expect(scan).toHaveAccessibleName(/24 mm²/);
+    await expect(lab.getByRole('definition').filter({ hasText: /^15 mm$/ })).toBeVisible();
     await echo.selectOption('available');
     await step.press('ArrowRight');
     await expect(opposite).toContainText(/09:50.*Face B.*10 mm from B.*matched sound insert/);
@@ -122,12 +134,17 @@ test.describe('Materials characterization application', () => {
     await expect(map).toContainText('Record withheld');
     await expect(map).not.toContainText('24 mm²');
     await expect(opposite).toBeVisible();
-    await expect(lab.getByRole('img')).toHaveCount(0);
+    await expect(scan).toHaveAccessibleName(/missing map.*60 mm²/);
+    await expect(scan.getByText('24 mm²')).toHaveCount(0);
+    await expect(lab.getByRole('img', { name: /pulse-echo/ })).toHaveCount(0);
     await expect(lab.getByText('Unavailable without U1', { exact: true })).toBeVisible();
     await lab.getByRole('combobox', { name: 'Compression record' }).selectOption('304');
     await expect(lab.locator('p[role=status]')).toContainText('Production evidence and release approval remain pending.');
     await lab.getByRole('combobox', { name: 'Case file' }).selectOption('electronics');
     await expect(lab.getByText(/Hold the return and companion units/).first()).toBeVisible();
+    await lab.getByRole('combobox', { name: 'Case file' }).selectOption('aerospace');
+    await expect(table.getByText(/Hold the bracket/)).toBeVisible();
+    await expect(scan).toHaveCount(0);
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(step).toHaveValue('1');
 
@@ -295,3 +312,68 @@ test.describe('Materials characterization application', () => {
     await expect(lab.getByRole('slider', { name: 'Instrument zero offset' })).toBeEnabled();
   });
 });
+
+test('uncertainty, counting and crack controls distinguish the physical quantities', async ({ page }) => {
+  await page.goto(route('sampling-and-uncertainty'));
+  const band = page.getByRole('region', { name: 'Compare the two sources of uncertainty' });
+  const calibration = band.getByRole('slider', { name: 'Calibration contribution' });
+  await expect(band.locator('.lab-metrics')).toContainText('4.050 µm');
+  await calibration.press('End');
+  for (let i = 0; i < 4; i++) await calibration.press('ArrowLeft');
+  await expect(band.locator('.lab-metrics')).toContainText('3.980 µm');
+  await expect(band.locator('.lab-metrics')).toContainText('4.380 µm');
+  await calibration.press('Home');
+  await expect(band.locator('.lab-metrics')).toContainText('0.120 µm');
+
+  await page.goto(route('optical-microscopy'));
+  const micro = page.getByRole('region', { name: 'Sample prepared microstructure fields' });
+  await micro.getByRole('combobox', { name: 'Prepared field' }).selectOption('unscaled');
+  await expect(micro.getByText('Length scale missing')).toBeVisible();
+  await expect(micro.locator('.lab-metrics')).toContainText('8%');
+  await micro.getByRole('button', { name: 'Reset playback' }).press('Enter');
+  await expect(micro.locator('.lab-metrics')).toContainText('No centres counted');
+  await micro.getByRole('button', { name: 'Count row' }).press('Enter');
+  await expect(micro.locator('.lab-metrics')).toContainText('0 / 10');
+
+  await page.goto(route('fracture-toughness'));
+  const crack = page.getByRole('region', { name: 'Change the crack length and the pull' });
+  await expect(crack.locator('.lab-metrics')).toContainText('7.10 MPa√m');
+  await crack.getByRole('slider', { name: 'Edge crack length' }).press('End');
+  await expect(crack.locator('.lab-metrics')).toContainText('14.20 MPa√m');
+  await crack.getByRole('slider', { name: 'Remote stress' }).press('End');
+  await expect(crack.locator('.lab-metrics')).toContainText('21.31 MPa√m');
+});
+
+for (const width of [320, 375, 1280]) {
+  for (const colorScheme of ['light', 'dark']) {
+    test.describe(`projection at ${width}px in ${colorScheme}`, () => {
+      test.use({ viewport: { width, height: 820 }, hasTouch: true, colorScheme, reducedMotion: 'reduce' });
+      test('zoom returns focus and the detector bands merge at zero', async ({ page }) => {
+        await page.goto(route('radiographic-inspection'));
+        const lab = page.getByRole('region', { name: 'Separate two projected centres' });
+        const slider = lab.getByRole('slider', { name: 'View angle' });
+        await expect(slider).toHaveValue('30');
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        const expand = page.getByRole('button', { name: 'Expand diagram' }).last();
+        await expand.tap();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('button', { name: 'Zoom in on diagram' }).tap();
+        await dialog.getByRole('region', { name: 'Expanded diagram' }).press('End');
+        await page.keyboard.press('Escape');
+        await expect(expand).toBeFocused();
+        const bounds = await slider.boundingBox();
+        for (const [x, value, distance] of [[3, '0', '0.00'], [bounds.width - 3, '60', '8.66']]) {
+          await slider.tap({ position: { x, y: bounds.height / 2 } });
+          await expect(slider).toHaveValue(value);
+          await expect(lab.locator('.lab-metrics')).toContainText(distance + ' mm');
+          const separation = await lab.locator('.detector-band').evaluateAll(([a, b]) =>
+            Math.abs(b.getBBox().y - a.getBBox().y) / 6);
+          expect(separation.toFixed(2)).toBe(distance);
+        }
+        await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
+        await expect(lab.locator('.lab-metrics')).toContainText('5.00 mm');
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      });
+    });
+  }
+}

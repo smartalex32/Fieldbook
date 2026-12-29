@@ -14,10 +14,8 @@ import {
   repeat,
   plot,
   pair,
-  trace,
   label,
   drawing,
-  bars,
 } from './parts.jsx';
 import { filmBand } from '../labs/models.js';
 import { referenceLoadKn, retentionGate } from '../content/composite-case.js';

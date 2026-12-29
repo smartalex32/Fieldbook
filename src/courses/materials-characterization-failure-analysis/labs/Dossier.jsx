@@ -1,11 +1,32 @@
 import React, { useState } from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
-import { DualStage, Lab, PlotStage, Select, number } from './LabParts.jsx';
-import { referenceLoadKn, retentionGate } from '../content/composite-case.js';
+import { DualStage, Lab, PlotStage, Schematic, Select, number } from './LabParts.jsx';
+import { coverage, mappedArea } from '../figures/inspection.jsx';
+import { mapComparison } from '../figures/investigation.jsx';
+import { label } from '../figures/parts.jsx';
+import { baselineAreaMm2, referenceLoadKn, retentionGate } from '../content/composite-case.js';
 import { dossier, dossierCases, echoDelays, echoDepth } from './models.js';
 import { EchoPlot, echoChoices, echoMessages } from './Ultrasound.jsx';
 
 const loadChoices = [[ '216', '216 kN · Returned C-17' ], [ '304', '304 kN · Alternate test' ]];
+
+function InspectionMap({ step, preload }) {
+  const intake = step === 1;
+  const comparison = step === 4;
+  const note = intake
+    ? 'The hatched strip at the insert was missed. U1 will be ' + (preload ? 'available' : 'withheld') + ' at step 2.'
+    : (preload ? 'U1 covers 24 mm².' : 'Hatching marks a missing map. The area is unknown.') +
+      (comparison ? ' U2 covers 60 mm². Align both views on the insert ring.' : '');
+  return <PlotStage formula={intake ? 'Original scan coverage' : 'Acquired maps'} status="C-17" captionLeft={note}>
+    <Schematic width={400} height={216} label={'C-17 inspection. ' + note}>
+      {intake ? coverage() : comparison ? mapComparison(preload) :
+        <g transform="translate(200 0)">
+          {label(0, 25, preload ? 'U1 · Before' : 'U1 · Withheld')}
+          {mappedArea(preload ? baselineAreaMm2 : null)}
+        </g>}
+    </Schematic>
+  </PlotStage>;
+}
 
 function RecordTrail({ result, step, load }) {
   const [activeId, time, kind, observation] = result.active;
@@ -88,6 +109,7 @@ export default function Dossier({ caseId = 'composite', stage = 1, hasPreload = 
       ? 'Proceed to the next record and ask which hypotheses would give the same observation.'
       : result.alternatives + ' ' + result.followup}>
     <RecordTrail result={result} step={step} load={loadKn} />
+    {composite && <InspectionMap step={step} preload={preload} />}
     {result.timing && <p className="lab-caption">{result.timing}</p>}
     {caseWithEcho && <>
       <p className="lab-caption">The plot shows a trial trace. Changing it leaves the acquired U1 map and its recorded delay unchanged.</p>

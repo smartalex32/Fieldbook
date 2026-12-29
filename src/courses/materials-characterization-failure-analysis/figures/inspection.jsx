@@ -10,14 +10,11 @@ import {
   arrow,
   plate,
   dot,
-  span,
   repeat,
   plot,
   pair,
-  trace,
   label,
   drawing,
-  bars,
 } from './parts.jsx';
 import { projection, echoDepth, echoDelays } from '../labs/models.js';
 import { compositeEcho, baselineAreaMm2, postLoadAreaMm2 } from '../content/composite-case.js';

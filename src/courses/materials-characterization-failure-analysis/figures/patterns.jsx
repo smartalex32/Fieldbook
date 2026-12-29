@@ -10,7 +10,6 @@ import {
   arrow,
   plate,
   dot,
-  span,
   repeat,
   plot,
   pair,

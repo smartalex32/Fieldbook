@@ -106,9 +106,29 @@ const placements = {
     ['Compare before and after', 'compare-delamination-evidence'],
     ['Combine methods at different scales', 'section-link'],
   ],
+  'investigate-with-the-piece-intact': [
+    ['Record what changed and when', 'event-line'],
+    ['Put different claims in different records', 'record-match'],
+  ],
+  'corrosion-and-degradation': [
+    ['Check the conditions for corrosion', 'washer-pairs'],
+    ['Measure retained function after exposure', 'pit-profile'],
+  ],
+  'fractography-and-failure-surfaces': [
+    ['Locate candidate origins at low magnification', 'fractography-and-failure-surfaces'],
+    ['Read local features and limits', 'feature-inset'],
+  ],
+  'trace-the-root-cause': [
+    ['Build a time-ordered evidence table', 'record-order'],
+    ['Ask what the alternatives predict', 'map-withheld'],
+  ],
+  'qualification-decision': [
+    ['Qualify the method for its intended use', 'reference-target'],
+    ['Check the material against independent requirements', 'load-gate'],
+    ['Choose a disposition with uncertainty', 'release-gap'],
+  ],
 };
 export function illustrate(lesson) {
-  if (!placements[lesson.id]) return lesson;
   const [[figureAfter, figureId], ...rest] = placements[lesson.id];
   return { ...lesson, illustration: true, figureAfter, figureId, conceptFigures: Object.fromEntries(rest) };
 }

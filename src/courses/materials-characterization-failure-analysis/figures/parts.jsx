@@ -75,25 +75,6 @@ export function repeat(n, render) {
 export function trace(count, point) {
   return 'M' + Array.from({ length: count + 1 }, (_, i) => point(i / count).join(' ')).join('L');
 }
-export function supports(y, left = 50, right = 350) {
-  return (
-    <>
-      {repeat(2, (i) => (
-        <g transform={`translate(${i ? right : left} ${y})`}>
-          {line('M0 0L-14 20H14Z', grey, 2, undefined, c.plot)}
-          {i === 1 && (
-            <>
-              {dot(-8, 24, 3, grey, c.plot)}
-              {dot(8, 24, 3, grey, c.plot)}
-            </>
-          )}
-          {line(i ? 'M-19 28H19' : 'M-19 20H19')}
-        </g>
-      ))}
-    </>
-  );
-}
-
 // Plot coordinates are data values. Tick lists include both ends of each axis.
 export function plot(xTitle, yTitle, xTicks, yTicks, render) {
   const map = (a, b, ticks) => (v) => a + ((b - a) * (v - ticks[0])) / (ticks.at(-1) - ticks[0]);
@@ -136,15 +117,11 @@ export function bars(rows, limit, max, unit) {
             {label(22, y, name, ink, 'start')}
             {label(376, y, value + ' ' + unit, ink, 'end')}
             {plate(22, y + 10, (354 * value) / max, 18, i ? teal : blue, 0.32)}
+            {limit !== null && line('M' + (22 + (354 * limit) / max) + ' ' + (y + 5) + 'v28', warm, 3)}
           </>
         );
       })}
-      {limit !== null && (
-        <>
-          {line('M' + (22 + (354 * limit) / max) + ' 34v' + (68 * rows.length - 36), warm, 2.5, '6 4')}
-          {label(200, 68 * rows.length + 20, 'Limit ' + limit + ' ' + unit, warm)}
-        </>
-      )}
+      {limit !== null && <>{label(200, 68 * rows.length + 20, 'Limit ' + limit + ' ' + unit, warm)}</>}
     </>
   );
 }
