@@ -58,20 +58,20 @@ function SourceAndProcess() {
   return <>
     <Heading y={20}>In the source</Heading><Heading x={196} y={20}>While it runs</Heading>
     <rect x="8" y="32" width="160" height="146" rx="6" fill={c.surface} stroke={c.axis} />
-    {[['loans/', 24], ['  booking', 40], ['  fees', 40], ['jobs/', 24], ['  report', 40]].map(([name, x], index) => <Label key={index} x={x} y={58 + index * 26} anchor="start" size={13} mono weight={name.includes('fees') ? 700 : 500} tone={name.includes('fees') ? tone.old : c.ink} halo="none">{name.trim()}</Label>)}
+    {[['loans/', 24], ['  booking', 40], ['  fees', 40], ['jobs/', 24], ['  late fees', 40]].map(([name, x], index) => <Label key={index} x={x} y={58 + index * 26} anchor="start" size={13} mono weight={name === '  fees' ? 700 : 500} tone={name === '  fees' ? tone.old : c.ink} halo="none">{name.trim()}</Label>)}
     <rect x="196" y="32" width="196" height="66" rx="8" fill="none" stroke={tone.old} strokeWidth="2" /><Label x={206} y={50} anchor="start" size={13} weight={500}>web process</Label><Cell x={206} y={60} w={82} tone={tone.rest}>booking</Cell><Cell x={300} y={60} w={82} tone={tone.old} strong>fees</Cell>
-    <rect x="196" y="112" width="196" height="66" rx="8" fill="none" stroke={tone.old} strokeWidth="2" /><Label x={206} y={130} anchor="start" size={13} weight={500}>nightly process</Label><Cell x={206} y={140} w={82} tone={tone.rest}>report</Cell><Cell x={300} y={140} w={82} tone={tone.old} strong>fees</Cell>
+    <rect x="196" y="112" width="196" height="66" rx="8" fill="none" stroke={tone.old} strokeWidth="2" /><Label x={206} y={130} anchor="start" size={13} weight={500}>nightly process</Label><Cell x={206} y={140} w={82} tone={tone.rest}>late fees</Cell><Cell x={300} y={140} w={82} tone={tone.old} strong>fees</Cell>
     <Label x={200} y={204} size={13} weight={500}>one folder called fees, loaded in two processes</Label>
   </>;
 }
 
 function EvidenceOnTheMap() {
   const row = (y, from, to, dash, colour, mark, text) => <g><Cell x={8} y={y} w={92} h={32} tone={tone.rest}>{from}</Cell><Wire d={`M102 ${y + 16}H166`} tone={colour} dash={dash} /><Arrow x1={164} y1={y + 16} x2={172} y2={y + 16} color={colour} /><Cell x={176} y={y} w={76} h={32} tone={tone.old}>{to}</Cell>
-    {mark}<Label x={284} y={y + 21} anchor="start" size={13} weight={500}>{text}</Label></g>;
+    {mark}<Lines x={284} y={y + 29 - text.length * 8} anchor="start" gap={16} weight={500} lines={text} /></g>;
   return <>
-    {row(16, 'booking', 'fees', undefined, tone.good, <Tick x={267} y={32} />, 'seen in a trace')}
-    {row(68, 'report', 'ledger', '7 4', tone.limit, <Label x={267} y={89} size={15} tone={tone.limit}>~</Label>, 'only in the code')}
-    {row(120, 'reviewer', 'ledger?', '2 5', tone.stop, <Label x={267} y={141} size={15} tone={tone.stop}>?</Label>, 'ask the owner')}
+    {row(16, 'booking', 'fees', undefined, tone.good, <Tick x={267} y={32} />, ['seen in a trace'])}
+    {row(68, 'report', 'ledger', '7 4', tone.limit, <Label x={267} y={89} size={15} tone={tone.limit}>~</Label>, ['only in the', 'job settings'])}
+    {row(120, 'reviewer', 'ledger?', '2 5', tone.stop, <Label x={267} y={141} size={15} tone={tone.stop}>?</Label>, ['ask the owner'])}
     <Label x={200} y={184} size={13} weight={500}>start where the fee change can reach</Label>
   </>;
 }

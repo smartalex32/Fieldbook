@@ -129,7 +129,12 @@ export const plannedTests = [
 export function planResult(chosen) {
   const hours = plannedTests.filter(({ id }) => chosen.includes(id)).reduce((sum, test) => sum + test.hours, 0);
   const open = plannedTests.filter(({ id }) => !chosen.includes(id));
-  return { hours, left: testerHours - hours, open, severe: open.filter(({ harm }) => harm === 'severe').length };
+  const planned = plannedTests.filter(({ id }) => chosen.includes(id));
+  return {
+    hours, left: testerHours - hours, open,
+    severe: open.filter(({ harm }) => harm === 'severe').length,
+    quickOnly: planned.length > 0 && planned.every(({ harm }) => harm === 'small'),
+  };
 }
 
 export const stationArrows = ['commit', 'early', 'fails', 'confirm', 'repeat'];
@@ -156,11 +161,21 @@ export const labelParsers = {
   right: { name: 'Correct parser', pattern: /^LEVEL:(0|[1-9][0-9]{0,3})$/ },
 };
 
+const changed = {
+  small: depth => 'level:' + depth,
+  zero: depth => 'LEVEL:0' + depth % 1000,
+  plus: depth => 'LEVEL:+' + depth,
+};
+/** Each generator returns a label and the number that a correct parser gives back, or null for a label that it must refuse. */
 export const inputKinds = {
-  round: { name: 'Round trip', make: draw => 'LEVEL:' + draw % 3001 },
-  small: { name: 'Small letters', make: draw => 'level:' + draw % 3001 },
-  zero: { name: 'Leading zero', make: draw => 'LEVEL:0' + draw % 1000 },
-  plus: { name: 'Plus sign', make: draw => 'LEVEL:+' + draw % 3001 },
+  round: { name: 'Round trip', make: draw => ['LEVEL:' + draw % 3001, draw % 3001] },
+  small: { name: 'Small letters', make: draw => [changed.small(draw % 3001), null] },
+  zero: { name: 'Leading zero', make: draw => [changed.zero(draw % 3001), null] },
+  plus: { name: 'Plus sign', make: draw => [changed.plus(draw % 3001), null] },
+  random: { name: 'Random changes', make: draw => {
+    const change = Object.values(changed)[Math.floor(draw / 3001) % 9];
+    return change ? [change(draw % 3001), null] : inputKinds.round.make(draw);
+  } },
 };
 
 export function parseLabel(text, parser) {
@@ -168,13 +183,12 @@ export function parseLabel(text, parser) {
   return level <= 3000 ? level : null;
 }
 
-/** Forty inputs of one kind from a fixed seed. Only the round trip expects a number back. */
+/** Forty inputs of one kind from a fixed seed. */
 export function generatedRun(kind, parser, count = 40) {
   let seed = 17;
   return Array.from({ length: count }, () => {
     seed = seed * 48271 % 2147483647;
-    const text = inputKinds[kind].make(seed);
-    const wanted = kind === 'round' ? Number(text.slice(6)) : null;
+    const [text, wanted] = inputKinds[kind].make(seed);
     return { text, fails: parseLabel(text, parser) !== wanted };
   });
 }

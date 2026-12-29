@@ -82,10 +82,10 @@ function RightRed() {
 
 function SharedExample() {
   return <>
-    <Person x={34} y={40} /><Label x={34} y={74} size={13}>operator</Label><Bubble x={64} y={14} w={148} tail={74}>“Is 60 s still fine?”</Bubble>
-    <Person x={366} y={40} /><Label x={366} y={74} size={13}>engineer</Label><Bubble x={226} y={14} w={112} tail={326}>“Yes, over 60.”</Bubble>
-    <Arrow x1={200} y1={60} x2={200} y2={86} color={tone.person} />
-    <Note x={52} y={90} w={296} h={84} title="Example that both agree on" lines={[]} />{[['Given', 'measured at 1000 s'], ['When', 'it arrives at 1061 s'], ['Then', 'the reading says Stale']].map(([word, text], row) => <g key={word}><Label x={64} y={128 + row * 18} anchor="start" size={13} weight={700} tone={tone.spec} halo="none">{word}</Label><Label x={114} y={128 + row * 18} anchor="start" size={13} weight={500} halo="none">{text}</Label></g>)}
+    <Person x={36} y={40} /><Label x={40} y={74} size={13}>engineer</Label><Bubble x={66} y={14} w={176} tail={76}>“Is 60 s still fresh?”</Bubble>
+    <Person x={364} y={90} /><Label x={360} y={124} size={13}>operator</Label><Bubble x={104} y={64} w={232} tail={326}>“Yes. Stale starts after 60 s.”</Bubble>
+    <Arrow x1={200} y1={108} x2={200} y2={132} color={tone.person} />
+    <Note x={52} y={136} w={296} h={84} title="Example that both agree on" lines={[]} />{[['Given', 'measured at 1000 s'], ['When', 'it arrives at 1060 s'], ['Then', 'the reading says Fresh']].map(([word, text], row) => <g key={word}><Label x={64} y={174 + row * 18} anchor="start" size={13} weight={700} tone={tone.spec} halo="none">{word}</Label><Label x={114} y={174 + row * 18} anchor="start" size={13} weight={500} halo="none">{text}</Label></g>)}
   </>;
 }
 
@@ -180,7 +180,7 @@ function Cutoff() {
 export default {
   'example-or-property': [186, ExampleOrProperty], 'properties-and-parser-inputs': [292, RoundTrip], shrink: [228, Shrink],
   'doubles-and-isolation': [272, ControlledClock], 'four-doubles': [248, FourDoubles], 'result-or-call': [232, ResultOrCall], 'fake-misses': [226, FakeMisses],
-  'tdd-and-bdd': [214, RedGreenRefactor], 'right-red': [162, RightRed], 'shared-example': [182, SharedExample], 'three-places': [200, ThreePlaces],
+  'tdd-and-bdd': [214, RedGreenRefactor], 'right-red': [162, RightRed], 'shared-example': [228, SharedExample], 'three-places': [200, ThreePlaces],
   'contracts-and-integration': [198, SameShape], 'both-sides': [234, BothSides], 'contract-gap': [198, ContractGap],
   'ui-and-accessibility': [200, WhatOperatorSees], 'pause-or-wait': [256, PauseOrWait], 'scan-and-person': [196, ScanAndPerson],
   'load-shapes': [218, LoadShapes], 'performance-and-load': [330, OpenClosed], 'slow-tail': [224, SlowTail], cutoff: [258, Cutoff],

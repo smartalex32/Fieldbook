@@ -34,9 +34,10 @@ export function BrowserWait() {
       <ChipToggle label="It never appears" checked={never} onChange={setNever} />
       <Select name="The test waits" value={strategy} onChange={setStrategy} options={[['pause', 'For a fixed 3 s'], ['sign', 'Until the loading sign is gone'], ['row', 'For the reading itself']]} />
     </ControlGroup>
-    <Result items={[['Test looks at', seconds(looked)], ['Time wasted', seconds(wasted)], ['Page', pageRight ? 'works' : 'too late']]}>
-      {passed ? wasted > 0 ? 'The test is right, but it waits longer than it has to.' : 'The test goes on as soon as the reading is there.'
-        : pageRight ? strategy === 'sign' ? 'The loading sign is gone before the reading is there. The test fails although the page works.' : 'The pause was too short. The test fails although the page works.' : 'The reading is not there in time, and the test says so.'}
+    <Result items={[['Test looks at', seconds(looked)], ['Time wasted', seconds(wasted)], ['Page', pageRight ? 'works' : never ? 'never shows it' : 'too late']]}>
+      {passed ? wasted > 0 ? 'The test is right, but it waits longer than it has to.' : strategy === 'pause' ? 'The pause happened to be just long enough.' : 'The test goes on as soon as the reading is there.'
+        : pageRight ? strategy === 'sign' ? 'The loading sign is gone before the reading is there. The test fails although the page works.' : 'The pause was too short. The test fails although the page works.'
+          : strategy === 'row' ? 'The reading is not there in time, and the test says so.' : 'The test fails, but it stopped looking before the deadline. It would also fail on a page that works.'}
     </Result>
   </Bench>;
 }

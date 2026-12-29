@@ -60,8 +60,10 @@ for (const id of rebuilt) {
 const near = (value, expected, tolerance = 1e-6) => assert.ok(Math.abs(value - expected) <= tolerance, `${value} is not ${expected}`);
 
 test('the UX refresh and stream labs count age from the observation and never from the screen', () => {
-  assert.deepEqual(ux.refreshedView(3, false), { now: 4, observed: -2, age: 360, status: 'Stale' });
-  assert.deepEqual(ux.refreshedView(3, true), { now: 4, observed: 4, age: 0, status: 'Current' });
+  const press = (view, ...presses) => presses.reduce(ux.refresh, view);
+  assert.deepEqual(press(ux.firstView, false, false, false), { now: 4, observed: -2 });
+  assert.deepEqual(press(ux.firstView, false, true), { now: 3, observed: 3 });
+  assert.deepEqual(press(ux.firstView, true, false, false), { now: 4, observed: 2 }, 'a silent station keeps the last reading that a refresh fetched');
   assert.deepEqual(ux.streamView(8, 3, null), { now: 8, observed: 3, age: 300, status: 'Stale', trendEnd: 3, waiting: 0 });
   assert.deepEqual(ux.streamView(8, 12, 5), { now: 8, observed: 8, age: 0, status: 'Current', trendEnd: 5, waiting: 3 });
   assert.equal(ux.streamView(5, 3, null).status, 'Current');
@@ -70,6 +72,8 @@ test('the UX refresh and stream labs count age from the observation and never fr
 test('the UX discovery and search models match hand calculations', () => {
   near(ux.discoveryChance(0.31, 5), 0.8436, 1e-4);
   near(ux.discoveryChance(0.05, 5), 0.2262, 1e-4);
+  assert.deepEqual([ux.discoveryChance(0.31, 15), 0.9962, 0.995, 0.994, 0.5, 0.004, 0, 1].map(ux.chanceText),
+    ['over 99%', 'over 99%', 'over 99%', '99%', '50%', 'under 1%', '0%', '100%']);
   for (const kind of ['shape', 'both']) for (const count of [8, 32]) for (let trial = 0; trial < 12; trial += 1) {
     const marks = ux.searchDisplay(kind, count, trial);
     assert.equal(marks.length, count);
@@ -87,6 +91,11 @@ test('the UX pointer starts at rest, arrives at its predicted time and stays the
 test('each UX theme role is readable on its surface and the copied colour fails in the dark', () => {
   for (const { text, surface } of Object.values(ux.themeTokens)) assert.ok(ux.contrastRatio(text, surface) >= 4.5);
   assert.ok(ux.contrastRatio(ux.paints['amber-700'], ux.themeTokens.dark.surface) < 3);
+});
+
+test('24 px circles may touch, so 20 px buttons with a 4 px gap pass by spacing', () => {
+  assert.deepEqual([16, 19, 20, 23, 24].map(size => ux.targetSize(size, 4)), ['close', 'close', 'spacing', 'spacing', 'size']);
+  assert.equal(ux.targetSize(20, 3), 'close');
 });
 
 test('the UX prototype loses an empty note only without an error path', () => {
@@ -119,9 +128,9 @@ test('a deadband raises the hovering alarm once where a single limit raises it f
 });
 
 test('the UX freeze probe changes its answers when the reading becomes stale', () => {
-  assert.deepEqual(ux.probeAnswers(0), { seen: 'a', meaning: 'yes', soon: 'no' });
+  assert.deepEqual(ux.probeAnswers(0), { seen: 'a', meaning: 'yes', soon: 'yes' });
   assert.deepEqual(ux.probeAnswers(30), { seen: 'b', meaning: 'yes', soon: 'no' });
-  assert.deepEqual(ux.probeAnswers(45), { seen: 'c', meaning: 'no', soon: 'no' });
+  assert.deepEqual(ux.probeAnswers(50), { seen: 'c', meaning: 'no', soon: 'no' });
 });
 
 test('a sticky panel hides the lower controls until space is reserved for it', () => {
@@ -137,6 +146,7 @@ test('UX tables sort by age with unknown ages last, and the paired pilot saves t
   assert.equal(ux.stationRows.filter(ux.stationFilters.windy.test).length, 0);
   assert.equal(ux.paired.reduce((sum, { a, b }) => sum + a - b, 0) / ux.paired.length, 3);
   assert.equal(ux.ratioError(1.5, [10, 15]), 0);
+  for (const [first, second] of ux.guessPairs) near(second / first * 10, Math.round(second / first * 10));
   near(ux.ratioError(1, [4, 12]), 66.6667, 1e-3);
 });
 
@@ -178,6 +188,9 @@ test('the fee lab rounds ties by rule and loses the tie in a binary number', () 
   assert.deepEqual([12344, 12345, 12346, 12355, 12365].map(fee => cents(fee, 'up')), ['12.34', '12.35', '12.35', '12.36', '12.37']);
   assert.deepEqual([12344, 12345, 12346, 12355, 12365].map(fee => cents(fee, 'even')), ['12.34', '12.34', '12.35', '12.36', '12.36']);
   for (let fee = 12330; fee <= 12370; fee += 1) assert.equal(cents(fee, 'up', 'binary'), cents(fee, 'even', 'binary'));
+  // The lab says that these four stored values lie above the middle and 1.005 below it.
+  for (const tie of [12335, 12345, 12355, 12365]) assert.equal(cents(tie, 'even', 'binary'), ((tie + 5) / 1000).toFixed(2));
+  assert.deepEqual([cents(1005, 'up'), cents(1005, 'up', 'binary')], ['1.01', '1.00']);
 });
 
 test('the default lab agrees with the policy only with ?? and the arrival check', () => {
@@ -215,6 +228,8 @@ test('two tester days hold both severe risks, but not the load test as well', ()
   assert.deepEqual(quality.planResult(['layout', 'export']).severe, 2);
   assert.equal(quality.planResult(['stale', 'reply', 'keyboard', 'layout']).left, 0);
   assert.equal(quality.planResult(['stale', 'reply', 'load']).left, -1);
+  assert.deepEqual([[], ['layout'], ['layout', 'export'], ['keyboard'], ['layout', 'load']].map(chosen => quality.planResult(chosen).quickOnly), [false, true, true, false, false]);
+  assert.deepEqual(['layout', 'export'].map(kept => quality.planResult(['stale', 'reply', 'keyboard', kept]).left), [0, 0]);
 });
 
 test('three states can be visited without the arrow that reveals a second record', () => {
@@ -228,7 +243,12 @@ test('three states can be visited without the arrow that reveals a second record
 test('each parser fault shows only with its own kind of input and shrinks to a label that still fails', () => {
   const kinds = Object.keys(quality.inputKinds);
   const failing = parser => kinds.filter(kind => quality.generatedRun(kind, parser).some(result => result.fails));
-  assert.deepEqual(['right', 'plus', 'zero', 'small'].map(failing), [[], ['plus'], ['zero'], ['small']]);
+  assert.deepEqual(['right', 'plus', 'zero', 'small'].map(failing), [[], ['plus', 'random'], ['zero', 'random'], ['small', 'random']]);
+  for (const parser of ['plus', 'zero', 'small']) {
+    const hits = kind => quality.generatedRun(kind, parser).filter(result => result.fails).length;
+    assert.equal(hits(parser), 40);
+    assert.ok(hits('random') > 0 && hits('random') < 10, parser);
+  }
   for (const [parser, last] of [['plus', 'LEVEL:+0'], ['zero', 'LEVEL:00'], ['small', 'level:0']]) {
     const chain = quality.shrinkLabel(quality.generatedRun(parser, parser).find(result => result.fails).text, parser);
     assert.equal(chain.at(-1), last);

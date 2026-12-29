@@ -5,16 +5,15 @@ import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import { c, Cross, Drawing, Label, Tick, Wire } from '../../../components/lab/SystemFigure.jsx';
 import { Select } from '../../../components/lab/SystemPlot.jsx';
 import { Arrow, Cell, tone } from '../parts.jsx';
-import { advanceCutover, changeCutoverEvidence, compareCutover, initialCutover, phases, recordCutoverWindow, rollBackCutover, suppliedAnswer } from './cutover.js';
+import { advanceCutover, changeCutoverEvidence, compareCutover, initialCutover, phases, recordCutoverWindow, rollBackCutover } from './cutover.js';
 import ScrollableTable from './ScrollableTable.jsx';
 import '../modernization.css';
 
-function RouteDrawing({ phase, evidence }) {
+function RouteDrawing({ phase, evidence, answer }) {
   const { label, share } = phases[phase];
-  const answer = suppliedAnswer(evidence);
   const retired = label === 'Retired';
   const shadow = label === 'Shadow';
-  const answerTone = answer.result === 'Match' ? tone.good : answer.result === 'Divergence' ? tone.stop : tone.rest;
+  const answerTone = answer.status === 'Match' ? tone.good : answer.status === 'Divergence' ? tone.stop : tone.rest;
   return <Drawing height={330} maxWidth={620} label={`Live routes by phase. Current phase ${label}, candidate share ${share} percent.`}>
     {width => {
       const gap = (width - 24) / 20;
@@ -28,9 +27,9 @@ function RouteDrawing({ phase, evidence }) {
         {share < 100 && <Arrow x1={left} y1={104} x2={left} y2={128} color={tone.old} />}{share > 0 ? <Arrow x1={right} y1={104} x2={right} y2={128} color={tone.next} /> : shadow ? <Wire d={`M${left + 20} 116H${right}V126`} tone={tone.next} dash="4 4" /> : null}
         {shadow && <Label x={right} y={109} size={13} tone={tone.next}>private copy</Label>}
         <Cell x={8} y={132} w={box} h={38} tone={retired ? tone.rest : tone.old} strong={!retired} dash={retired ? '5 4' : undefined}>{retired ? 'removed' : 'earlier version'}</Cell><Cell x={width - 8 - box} y={132} w={box} h={38} tone={tone.next} strong={share > 0}>new version</Cell>
-        <Label x={right} y={196} size={13} weight={500}>next answer</Label><Cell x={width - 8 - box} y={204} w={box} h={32} tone={answerTone} strong dash={answer.observed ? undefined : '5 4'}>{answer.observed ?? 'no result'}</Cell>
+        <Label x={right} y={196} size={13} weight={500}>next answer</Label><Cell x={width - 8 - box} y={204} w={box} h={32} tone={answerTone} strong dash={answer.observed ? undefined : '5 4'}>{phase === 0 ? 'not running' : answer.observed ?? 'no result'}</Cell>
         <Label x={left} y={196} size={13} weight={500}>agreed answer</Label><Cell x={8} y={204} w={box} h={32} tone={tone.good}>{answer.expected}</Cell>
-        {[[evidence.overlap, 'one writer'], [evidence.earlierCompatible, 'way back works'], [evidence.retirementReady, 'users all moved']].map(([ok, name], index) => <g key={name}>{ok ? <Tick x={18} y={260 + index * 26} /> : <Cross x={18} y={260 + index * 26} size={5} tone={index === 2 && phase < 3 ? tone.rest : tone.stop} />}<Label x={34} y={265 + index * 26} anchor="start" size={13} weight={500} tone={ok ? c.ink : c.muted}>{name}</Label></g>)}
+        {[[evidence.overlap, 'one writer'], [!retired && evidence.earlierCompatible, retired ? 'old way back is gone' : 'way back works'], [evidence.retirementReady, retired ? 'users moved, new plan practised' : 'users all moved']].map(([ok, name], index) => <g key={name}>{ok ? <Tick x={18} y={260 + index * 26} /> : <Cross x={18} y={260 + index * 26} size={5} tone={retired || (index === 2 && phase < 3) ? tone.rest : tone.stop} />}<Label x={34} y={265 + index * 26} anchor="start" size={13} weight={500} tone={ok ? c.ink : c.muted}>{name}</Label></g>)}
       </>;
     }}
   </Drawing>;
@@ -54,7 +53,7 @@ export default function WorkshopCutover() {
   return <Bench caption="The canary always serves 10 of 100 requests. A recorded window keeps the results that were true when you recorded it.">
     <div className="modern-lab-results">
       <PlotStage formula={`${state.phase + 1} of 5: ${current.label}`} status={current.window ? windows[current.window] ? 'Window recorded' : 'Nothing recorded' : 'No window here'} tone={current.window && windows[current.window] ? 'success' : 'primary'}>
-        <RouteDrawing phase={state.phase} evidence={evidence} />
+        <RouteDrawing phase={state.phase} evidence={evidence} answer={compare[1]} />
       </PlotStage>
       <ScrollableTable label="Cutover comparison table">
         <table>

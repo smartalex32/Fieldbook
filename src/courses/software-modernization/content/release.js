@@ -42,11 +42,11 @@ export const release = [
       explanation('Look at the exposed cohort itself', 'The **cohort** is the group whose requests the new version really handled. Work out the error rate from these requests alone. If the group is small, its errors nearly vanish in the total.\n\nA rule such as “no divergence in these nine fees” tells you something about those nine fees. For a wider step you also need ordinary requests over a longer time, the waiting times, the stored data and what the people say.'),
     ],
     examples: [
-      explanation('Decide from the canary record', 'Of 100 quote attempts, 10 go to the candidate. Two of those candidate attempts return an error. The earlier path has zero errors in 90 attempts. Combined error fraction is 2/100 = 2%. The candidate fraction is 2/10 = 20%. The synthetic gate permits at most 3% candidate errors and requires all mandatory cases. Reject the cutover, record both denominators and restore the earlier route if its recovery checks allow. The fraction is an observation of this window. It does not establish the long-run rate.'),
+      explanation('Decide from the canary record', 'Of 100 quote requests, 10 go to the new version, and 2 of those fail. The other 90 go to the earlier version without a failure. Overall that is 2 of 100, or 2%. For the new version it is 2 of 10, or 20%. In this example the gate allows at most 3% failures in the new version and needs a result for every required case. So the new version must not take over. Record both fractions, and send its requests back to the earlier version if the way back has been checked. The 20% describes these ten requests. It does not tell you the failure rate in the long run.'),
     ],
     questions: [
-      practice('The TypeScript candidate returns seven days on explicit zero, and otherwise has a successful canary health result. What is the decision?', 'Block widening. A successful health check cannot satisfy the required notice contract. Preserve the observed zero-to-seven mismatch and retest after correcting and identifying the candidate.'),
-      practice('A canary has no mismatches in the five compared records. Two mandatory post-write observations are missing. What should the gate report?', 'Report five matches and two indeterminate required cases. Hold promotion, preserve the actual cohort size, and collect the missing evidence for the current artifact and state.'),
+      practice('The new TypeScript version turns a chosen 0 into seven days. Otherwise its canary looks healthy. What do you decide?', 'Do not give it more requests. A program that runs well and gives a wrong notice period still breaks the contract. Record the result, correct the program and test the corrected version under its own version number.'),
+      practice('Five compared records of a canary match. For two required cases nobody could see what was stored. What should the gate report?', 'Report five matches and two indeterminate cases, and do not go on yet. Write down how many requests the canary really served. Then get the two missing results from this same version.'),
     ],
     sources: [maintenance, sei('chapters 3, 10 and 13'), strangler],
   }),
@@ -72,20 +72,20 @@ export const release = [
       explanation('Rehearse the decision and verify return to service', 'Write down in advance what makes you stop, who decides, which version and settings you go back to and what happens to new saves. Then practise it and measure how long it takes.\n\nBefore you reopen, check that people can do their work, that the ledger holds each confirmed change exactly once, that the scheduled jobs run and that only one program writes. Do not mix up what was tried with what was confirmed.'),
     ],
     examples: [
-      explanation('Protect two saves after the restore point', [
-        'At 09:00 there is a known-consistent backup. At 09:02 the candidate acknowledges K41 and K42 using a new representation, and K43 loses its reply. The earlier writer cannot handle that representation. Freeze the affected writer and check the authoritative ledger for all three operation IDs. A restore to 09:00 by itself would lose the acknowledged saves.',
-        `| Operation | Durable evidence | Recovery action |
+      explanation('Protect two saves after the backup', [
+        'At 09:00 there is a good backup. At 09:02 the new version confirms K41 and K42 and stores them in a new form. The answer for K43 is lost. The earlier version cannot read the new form. Stop the program that writes these loans, and look up all three numbers in the trusted ledger. Going back to 09:00 alone would lose the two confirmed loans.',
+        `| Loan | What we know | What to do |
 | --- | --- | --- |
-| K41 | Acknowledged after 09:00 | Reconcile K41 into compatible state and verify one committed effect. |
-| K42 | Acknowledged after 09:00 | Reconcile K42 into compatible state and verify one committed effect. |
-| K43, commit found | The original ID has a committed effect despite the lost reply. | Preserve that effect and return the stored result on retry. |
-| K43, no commit | The authoritative lookup establishes absence after pending writes are resolved. | Replay with the original ID through a tested compatible writer and verify one committed effect. |`,
-        'Reopen only after the recovered records and their retries pass the read/write checks under a single write authority. If the earlier writer still cannot handle the recovered state, keep writes controlled and use a compatible bridge or a forward repair.',
+| K41 | Confirmed after 09:00 | Store K41 in a form that the running version can read. Check that it is there exactly once. |
+| K42 | Confirmed after 09:00 | Store K42 in a form that the running version can read. Check that it is there exactly once. |
+| K43, found | K43 is in the ledger, although the answer was lost. | Keep it. If the caller asks again, return the stored result. |
+| K43, not found | Nothing is still being written, and a complete search does not find K43. | Repeat it under the same number with a tested version. Check that it is there exactly once. |`,
+        'Open the desk again only when these loans can be read, changed and repeated correctly, and when only one program writes. If the earlier version still cannot read the data, do not let it save. Translate the data for it, or repair the new version instead.',
       ].join('\n\n')),
     ],
     questions: [
-      practice('A router can return traffic to the old application in a second, but the old writer updates only the retired format. What condition prevents using that switch?', 'The earlier writer is incompatible with live state. Restore a verified compatible bridge or choose state recovery or a forward correction. Keep writes controlled while resolving the discrepancy.'),
-      practice('Why inspect the durable operation ledger for K43 before deciding how to replay it?', 'A lost reply can follow a successful commit. The identity and stored result show whether a replay needs to return the existing result or complete a missing operation. A verified retry rule prevents a second save.'),
+      practice('A router can send all requests back to the old application in one second. But the old application can store only the old format. Why is the switch not enough?', 'The live data now holds values that the old application cannot read, and it would not keep the new format up to date. First translate the data with something you have tested, or repair the new version. Until then, limit who may save.'),
+      practice('Why look in the ledger for K43 before you repeat it?', 'A lost answer does not mean a lost save. If K43 is there, return the stored result. If it is not, run it once under the same number. A tested rule for repeats prevents a second loan.'),
     ],
     sources: [overlap, sei('chapters 8, 10, 13 and 15')],
   }),
@@ -110,11 +110,11 @@ export const release = [
       explanation('Assign ownership after removal', 'Remove what existed only for the old route: passwords, keys, scheduled jobs and alerts. A forgotten password is an open door. A forgotten alert wakes somebody for nothing.\n\nUpdate the map and the **runbook**, the written instructions for the people who operate the system. Record who the last users were and when they moved. Keep only the records that your organisation has to keep, and name the person responsible for them.'),
     ],
     examples: [
-      explanation('Wait for the whole reporting cycle', 'The old quote route shows no traffic for nine days. An identified month-end report reads the earlier amount format and has never run with the new provider. Keep its adapter and the necessary recovery path. Exercise the report on paired data, observe a scheduled run across the agreed boundary and check both route and fallback telemetry. Then remove temporary routing and review the old representation separately.'),
+      explanation('Wait for the month-end report', 'The old quote route has had no traffic for nine days. A month-end report still reads the amount in the old format and has never run with the new version. Keep its adapter and a way back for now. Run the report on the same data in both versions. Then watch one real month-end run and check the records of who used the old route. Only then remove the temporary routing. Whether the old data format can go is a separate decision.'),
     ],
     questions: [
-      practice('What evidence would justify removing the legacy notice column after the newer reader reaches 100%?', 'Identify and verify every reader and writer including scheduled jobs, reconcile the replacement values, check fallback telemetry for the agreed window, confirm retention and test recovery without that column. Get the data and service owners’ signed decision.'),
-      practice('Which dependency would a scanner of application source likely miss during retirement?', 'A scheduled export, manual recovery script or reporting consumer may run outside that source tree. Check job inventory, access logs, restore rehearsals and owner attestations for the defined period.'),
+      practice('All readers now use the new notice column. What must you know before you delete the old one?', 'Check every program that reads or writes it, including scheduled jobs, and compare both columns loan by loan. Look at the records of who still used the old column during the agreed time. Find out how long it must be kept, and test a recovery without it. Then get a written decision from the owners of the data and the service.'),
+      practice('You search the code of the application for users of the old route. What could this search miss?', 'A scheduled export, a script that someone starts by hand after a failure, or a report that is kept somewhere else. Check the list of jobs, the access records and the last recovery practice, and ask for written confirmation from the owners.'),
     ],
     sources: [maintenance, sei('chapters 13, 16 and 18'), deprecation],
   }),

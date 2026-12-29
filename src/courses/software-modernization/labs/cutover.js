@@ -52,16 +52,12 @@ function comparisons({ caseId, observation, overlap, earlierCompatible }, availa
   });
 }
 
-/** The boundary result that the controls currently supply, recorded or not. */
-export const suppliedAnswer = evidence => {
-  const { expected, observed, status } = comparisons(evidence)[1];
-  return { expected, observed, result: status };
-};
-
 export function compareCutover({ phase, evidence, windows }) {
   const window = phases[phase].window;
   if (window) return windows[window] ?? comparisons(evidence, false);
-  return comparisons(evidence, phase > 0);
+  const report = comparisons(evidence, phase > 0);
+  // Nothing is left of the earlier path that a drill could test.
+  return phases[phase].label === 'Retired' ? report.slice(0, -1) : report;
 }
 
 export function changeCutoverEvidence(current, key, value) {

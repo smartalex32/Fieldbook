@@ -18,14 +18,15 @@ export function ParserInputs() {
   const chain = first ? shrinkLabel(first.text, parser) : [];
   const shown = chain[Math.min(cuts, chain.length - 1)];
   const done = first && cuts >= chain.length - 1;
+  const onlyRandom = first && runs.every(run => run.kind === 'random' || !run.results.some(result => result.fails));
   const failures = runs.reduce((sum, run) => sum + run.results.filter(result => result.fails).length, 0);
-  return <Bench caption="Each dot is one generated label. A round-trip label must give its number back. All other kinds must be refused.">
+  return <Bench caption="Each dot is one generated label. An unchanged label must give its number back. A changed label must be refused. The random changes leave most labels as they are.">
     <PlotStage formula={labelParsers[parser].name.toLowerCase()} status={first ? 'Fault found' : runs.length ? 'All pass' : 'No inputs'} tone={first ? 'danger' : runs.length ? 'success' : 'warning'}>
-      <Drawing height={250} maxWidth={620} label={runs.map(({ kind, results }) => `${inputKinds[kind].name}: ${results.filter(result => result.fails).length} of 40 wrong`).join('. ') || 'No inputs are generated.'}>
+      <Drawing height={296} maxWidth={620} label={runs.map(({ kind, results }) => `${inputKinds[kind].name}: ${results.filter(result => result.fails).length} of 40 wrong`).join('. ') || 'No inputs are generated.'}>
         {width => <>
           {Object.entries(inputKinds).map(([kind, { name }], row) => { const y = 10 + row * 46; const run = runs.find(item => item.kind === kind); const gap = (width - 134) / 20; return <g key={kind}><Label x={8} y={y + 21} anchor="start" size={13} weight={600} tone={run ? c.ink : c.muted}>{name}</Label>
             {Array.from({ length: 40 }, (_, index) => <circle key={index} cx={122 + index % 20 * gap + gap / 2} cy={y + 9 + Math.floor(index / 20) * 15} r={Math.min(5, gap / 2 - 0.6)} fill={!run ? 'none' : run.results[index].fails ? tone.fail : tone.pass} stroke={run ? 'none' : c.grid} strokeWidth="1.3" />)}</g>; })}
-          <path d={`M8 196H${width - 8}`} stroke={c.line} />{first ? <><Label x={8} y={226} anchor="start" size={13} weight={600}>wrongly accepted</Label><Cell x={128} y={206} w={Math.min(136, width - 136)} h={32} tone={tone.fail} strong mono>{shown}</Cell></> : <Label x={8} y={226} anchor="start" size={13} weight={500}>{runs.length ? 'no failing input so far' : 'select a kind of input'}</Label>}
+          <path d={`M8 242H${width - 8}`} stroke={c.line} />{first ? <><Label x={8} y={272} anchor="start" size={13} weight={600}>wrongly accepted</Label><Cell x={128} y={252} w={Math.min(136, width - 136)} h={32} tone={tone.fail} strong mono>{shown}</Cell></> : <Label x={8} y={272} anchor="start" size={13} weight={500}>{runs.length ? 'no failing input so far' : 'select a kind of input'}</Label>}
         </>}
       </Drawing>
     </PlotStage>
@@ -36,8 +37,8 @@ export function ParserInputs() {
     <Actions><button type="button" className="button" aria-disabled={!first || done} onClick={() => first && !done && setCuts(cuts + 1)}>Shrink the failing input</button></Actions>
     <Result items={[['Inputs tried', String(runs.length * 40)], ['Wrong answers', String(failures)], ['Input to keep', first ? shown : 'none']]}>
       {!runs.length ? 'Nothing has been tried, so nothing has been shown.'
-        : first ? done ? 'This is the shortest label that still fails. Keep it as a test that always runs.' : 'The parser accepts a label that it should refuse. Shrink it to see what matters.'
-          : parser === 'right' ? kinds.length === 4 ? 'The correct parser passes all four kinds of input.' : 'Nothing is wrong with these inputs. The kinds that are switched off remain open.' : 'Everything passes, and the parser still has a fault. These inputs never touch it.'}
+        : first ? done ? 'This is the shortest label that still fails. Keep it as a test that always runs.' : onlyRandom ? `Only ${failures} of the 40 random labels find the fault, so a single example could easily miss it. Shrink the failing label to see what matters.` : 'The parser accepts a label that it should refuse. Shrink it to see what matters.'
+          : parser === 'right' ? kinds.length === 5 ? 'The correct parser passes all five kinds of input.' : 'Nothing is wrong with these inputs. The kinds that are switched off remain open.' : 'Everything passes, and the parser still has a fault. These inputs never touch it.'}
     </Result>
   </Bench>;
 }
@@ -129,7 +130,7 @@ export function ContractCheck() {
       {Object.entries(checks).map(([id, name]) => <ChipToggle key={id} label={name} checked={active.includes(id)} onChange={on => setActive(toggled(active, id, on))} />)}
     </ControlGroup>
     <Result items={[['Real depth', '1200 mm'], ['Dashboard shows', shown], ['Release', stopped ? 'stopped' : 'goes ahead']]}>
-      {!usable ? stopped ? 'The dashboard cannot use this reply, and a check stops the release.' : active.includes('shape') ? 'The value is still a number, so the check of the shape passes. The wrong depth reaches the operator.' : 'No active check notices the change. The wrong depth reaches the operator.'
+      {!usable ? stopped ? 'The dashboard cannot use this reply, and a check stops the release.' : active.includes('shape') ? 'The value is still a number, so the check of the shape passes. The wrong depth reaches the operator.' : reply.depth === undefined ? 'No active check notices the change. The operator sees no depth at all.' : 'No active check notices the change. The wrong depth reaches the operator.'
         : stopped ? 'The dashboard ignores the extra field and works. The exact list blocks a change that harms nobody.' : 'The dashboard shows the real depth, and the release goes ahead.'}
     </Result>
   </Bench>;

@@ -114,7 +114,7 @@ export const releaseLessons = [
       'Use the trace to direct retesting': 'change-reach',
     },
     lab: 'trace-retest',
-    labPrompt: 'Choose what changed in build B8. Then mark the tests that have to run again. Can you clear every outdated result without running a test that is not affected?',
+    labPrompt: 'Choose what changed in build B8 and compare it with the parts that each test uses. Mark the tests that have to run again, then press “Check the plan”. Can you clear every outdated result without running a test that is not affected?',
     labModelNote: 'All four tests passed on B7. A result stays valid only if none of the parts it depends on has changed. The links are assumed to be complete, which a real team would have to check.',
     concepts: [
       concept('Follow the claim in both directions', '**Traceability** means that you can follow the links between a requirement, its risks, its tests, their results and the decision.\n\nGoing **forward**, you start at a requirement and ask whether a suitable test exists. Going **backward**, you start at a test and ask why it is there. One test can support several requirements, and one requirement may need several tests.\n\nA link to a test shows only that somebody planned a check. The decision needs its result.'),

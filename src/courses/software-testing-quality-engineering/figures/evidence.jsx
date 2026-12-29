@@ -12,14 +12,14 @@ function LostUpdate() {
 
 function LostReply() {
   return <><Ladder top={30} step={38} actors={[{ x: 50, label: 'station' }, { x: 200, label: 'service', tone: tone.product }, { x: 350, label: 'storage', tone: tone.product }]}
-    messages={[{ from: 0, to: 1, label: 'save O17', tone: tone.person }, { from: 1, to: 2, label: 'store O17', tone: tone.product }, { from: 1, to: 0, label: 'saved', lost: true }, { from: 0, to: 1, label: 'save O17 again', tone: tone.person }, { from: 1, to: 2, label: 'already there', tone: tone.product, dash: '5 4' }, { from: 1, to: 0, label: 'saved', tone: tone.pass }]} />
-    <Store x={284} y={296} w={108} title="storage" tone={tone.product} rows={[['O17', '1200']]} /><Lines x={8} y={322} anchor="start" lines={['Two requests, one record.', 'The second reply is the first', 'that the station sees.']} weight={500} /></>;
+    messages={[{ from: 0, to: 1, label: 'save O17', tone: tone.person }, { from: 1, to: 2, label: 'store O17', tone: tone.product }, { from: 1, to: 0, label: 'saved', lost: true }, { from: 0, to: 1, label: 'save O17 again', tone: tone.person }, { from: 1, to: 2, label: 'store O17 again', tone: tone.product }, { from: 2, to: 1, label: 'already there', tone: tone.product, dash: '5 4' }, { from: 1, to: 0, label: 'saved', tone: tone.pass }]} />
+    <Store x={284} y={334} w={108} title="storage" tone={tone.product} rows={[['O17', '1200']]} /><Lines x={8} y={360} anchor="start" lines={['Two requests, one record.', 'The second reply is the first', 'that the station sees.']} weight={500} /></>;
 }
 
 function NeverAndInTime() {
   const x = second => 80 + second * 38;
   return <>
-    <Heading y={20}>Must never happen</Heading><path d={`M${x(0)} 52H${x(8)}`} stroke={tone.pass} strokeWidth="12" strokeOpacity=".35" /><Label x={x(4)} y={57} size={13} halo="none">no reading is counted twice, at any moment</Label>
+    <Heading y={20}>Must hold at every moment</Heading><path d={`M${x(0)} 52H${x(8)}`} stroke={tone.pass} strokeWidth="12" strokeOpacity=".35" /><Label x={x(4)} y={57} size={13} halo="none">no reading is counted twice</Label>
     <path d="M8 76H392" stroke={c.line} /><Heading y={100}>Must happen in time</Heading>
     <rect x={x(0)} y="112" width={x(2) - x(0)} height="28" fill={tone.fail} fillOpacity=".2" stroke={tone.fail} /><Label x={x(1)} y={131} size={13} halo="none">cut off</Label><rect x={x(2)} y="112" width={x(7) - x(2)} height="28" fill={tone.limit} fillOpacity=".13" stroke={tone.limit} strokeDasharray="5 4" /><path d={`M${x(5)} 106V146`} stroke={tone.pass} strokeWidth="4" /><Label x={x(5) - 8} y={131} anchor="end" size={13} halo="none">saves again</Label>
     <path d={`M${x(7)} 106V150`} stroke={tone.limit} strokeWidth="2.4" /><Label x={x(7)} y={168} size={13} tone={tone.limit}>limit: 5 s</Label><Label x={x(2)} y={168} size={13}>link is back</Label>
@@ -100,7 +100,7 @@ function TraceChain() {
 function ResultLabel() {
   return <>
     <Cell x={8} y={62} w={92} h={56} tone={tone.rest}>passed</Cell><Lines x={54} y={142} weight={500} lines={['of what?', 'when?']} />
-    <Note x={132} y={10} w={260} h={172} tone={tone.pass} title="T-21 passed" lines={['requirement: R-04 rev 1', 'build: B7', 'place: test system, clock 3', 'expected: Stale by 2 s', 'observed: Stale at 1.4 s', 'date: 3 March, 09:12', 'left out: screen reader']} />
+    <Note x={132} y={10} w={260} h={172} tone={tone.pass} title="T-21 passed" lines={['requirement: R-02 rev 1', 'build: B7', 'place: test system, clock 3', 'expected: Stale by 2 s', 'observed: Stale at 1.4 s', 'date: 3 March, 09:12', 'left out: screen reader']} />
   </>;
 }
 
@@ -187,7 +187,7 @@ function Envelope() {
 }
 
 export default {
-  'concurrency-and-distribution': [230, LostUpdate], 'lost-reply': [364, LostReply], 'never-and-in-time': [180, NeverAndInTime],
+  'concurrency-and-distribution': [230, LostUpdate], 'lost-reply': [402, LostReply], 'never-and-in-time': [180, NeverAndInTime],
   'known-answer': [218, KnownAnswer], 'numerical-software': [234, AllowanceCurve], 'two-comparisons': [272, TwoComparisons], 'step-sizes': [232, StepSizes],
   'keep-first-run': [190, KeepFirstRun], 'flakes-and-root-cause': [258, LeftoverRecord], 'three-suspects': [230, ThreeSuspects], quarantine: [152, Quarantine],
   traceability: [250, TraceChain], 'result-label': [192, ResultLabel], 'change-reach': [192, ChangeReach],

@@ -5,8 +5,8 @@ import { Arrow, Cell, Heading, Lines, Paper, Step, tone } from '../parts.jsx';
 function OneChangeAtATime() {
   const box = (x, y, w, name, colour, strong) => <Cell x={x} y={y} w={w} h={36} tone={colour} strong={strong}>{name}</Cell>;
   return <>
-    <Heading y={20}>Both at once</Heading>{box(8, 32, 116, 'Java and checks', tone.next, true)}<Arrow x1={126} y1={50} x2={152} y2={50} />{box(156, 32, 92, 'fee 12.34', tone.stop, true)}<Label x={262} y={55} anchor="start" size={13} tone={tone.stop}>which one did it?</Label>
-    <path d="M8 88H392" stroke={c.line} /><Heading y={112}>One after the other</Heading>{box(8, 124, 74, 'Java', tone.next, true)}<Arrow x1={84} y1={142} x2={98} y2={142} />{box(102, 124, 92, 'fee 12.35', tone.good)}<Arrow x1={196} y1={142} x2={210} y2={142} />{box(214, 124, 74, 'checks', tone.next, true)}<Arrow x1={290} y1={142} x2={300} y2={142} />{box(302, 124, 90, 'fee 12.34', tone.stop, true)}
+    <Heading y={20}>Both at once</Heading>{box(8, 32, 116, 'Java and library', tone.next, true)}<Arrow x1={126} y1={50} x2={152} y2={50} />{box(156, 32, 92, 'fee 12.34', tone.stop, true)}<Label x={262} y={55} anchor="start" size={13} tone={tone.stop}>which one did it?</Label>
+    <path d="M8 88H392" stroke={c.line} /><Heading y={112}>One after the other</Heading>{box(8, 124, 74, 'Java', tone.next, true)}<Arrow x1={84} y1={142} x2={98} y2={142} />{box(102, 124, 92, 'fee 12.35', tone.good)}<Arrow x1={196} y1={142} x2={210} y2={142} />{box(214, 124, 74, 'library', tone.next, true)}<Arrow x1={290} y1={142} x2={300} y2={142} />{box(302, 124, 90, 'fee 12.34', tone.stop, true)}
     <Label x={251} y={182} size={13} tone={tone.stop}>the second change did it</Label>
   </>;
 }
@@ -66,10 +66,12 @@ function TieUpAndTieEven() {
 }
 
 function IndependentAnswers() {
+  const row = (y, title, expected, colour, verdict) => <g><Heading y={y}>{title}</Heading><Label x={209} y={y + 24} size={13} weight={500}>answer</Label><Label x={303} y={y + 24} size={13} weight={500}>expected</Label>
+    <Cell x={8} y={y + 32} w={116} h={38} tone={tone.next}>new code</Cell><Arrow x1={126} y1={y + 51} x2={164} y2={y + 51} /><Cell x={168} y={y + 32} w={82} h={38} tone={tone.stop} mono>12.34</Cell><Cell x={262} y={y + 32} w={82} h={38} tone={colour} strong={expected === '12.35'} dash={expected === '12.35' ? undefined : '5 4'} mono>{expected}</Cell><Label x={366} y={y + 56} size={13} tone={colour}>{verdict}</Label></g>;
   return <>
-    <Heading y={20}>Expected value copied from the new code</Heading><Cell x={8} y={34} w={116} h={38} tone={tone.next}>new code</Cell><Arrow x1={126} y1={53} x2={164} y2={53} /><Cell x={168} y={34} w={82} h={38} tone={tone.stop} mono>12.34</Cell><path d="M66 76V88H300V74" fill="none" stroke={tone.stop} strokeWidth="2" strokeDasharray="5 4" /><Cell x={262} y={34} w={82} h={38} tone={tone.stop} mono dash="5 4">12.34</Cell><Label x={366} y={58} size={13} tone={tone.stop}>pass</Label>
-    <path d="M8 104H392" stroke={c.line} /><Heading y={128}>Expected value from the fee policy</Heading><Cell x={8} y={142} w={116} h={38} tone={tone.next}>new code</Cell><Arrow x1={126} y1={161} x2={164} y2={161} /><Cell x={168} y={142} w={82} h={38} tone={tone.stop} mono>12.34</Cell><Cell x={262} y={142} w={82} h={38} tone={tone.good} strong mono>12.35</Cell><Label x={368} y={166} size={13} tone={tone.good}>fail</Label>
-    <Label x={200} y={206} size={13} weight={500}>only the second check can find the wrong rounding</Label>
+    {row(20, 'Expected value copied from the new code', '12.34', tone.stop, 'pass')}<path d="M66 94V106H303V94" fill="none" stroke={tone.stop} strokeWidth="2" strokeDasharray="5 4" />
+    <path d="M8 124H392" stroke={c.line} />{row(148, 'Expected value from the fee policy', '12.35', tone.good, 'fail')}
+    <Label x={200} y={244} size={13} weight={500}>only the second check can find the wrong rounding</Label>
   </>;
 }
 
@@ -83,10 +85,10 @@ function MixedFolder() {
 }
 
 function NarrowingGates() {
-  const gate = (x, lines) => <g><path d={`M${x} 36V172`} stroke={tone.limit} strokeWidth="3" /><Lines x={x} y={18} lines={lines} size={13} /></g>;
-  const row = (y, value, stop, verdict, colour) => <g><Cell x={8} y={y} w={58} h={28} tone={tone.person} mono>{value}</Cell><Arrow x1={68} y1={y + 14} x2={stop - 6} y2={y + 14} color={colour} /><Cell x={stop} y={y} w={392 - stop > 110 ? 96 : 392 - stop} h={28} tone={colour} strong>{verdict}</Cell></g>;
-  return <>{gate(150, ['number?'])}{gate(260, ['0 to 30?'])}{row(46, '"0"', 158, 'invalid', tone.stop)}{row(88, '31', 268, 'invalid', tone.stop)}{row(130, '0', 306, '0 days', tone.good)}
-    <Label x={200} y={196} size={13} weight={500}>after both gates the checker knows it is a number</Label></>;
+  const gate = (x, lines) => <g><path d={`M${x} 42V206`} stroke={tone.limit} strokeWidth="3" /><Lines x={x} y={16} gap={17} lines={lines} size={13} /></g>;
+  const row = (y, value, stop, verdict, colour) => <g><Cell x={8} y={y} w={58} h={28} tone={tone.person} mono>{value}</Cell><Arrow x1={68} y1={y + 14} x2={stop - 6} y2={y + 14} color={colour} /><Cell x={stop} y={y} w={86} h={28} tone={colour} strong>{verdict}</Cell></g>;
+  return <>{gate(150, ['number,', 'or empty?'])}{gate(262, ['empty, or', 'whole 0 to 30?'])}{row(54, '"0"', 160, 'invalid', tone.stop)}{row(92, '31', 272, 'invalid', tone.stop)}{row(130, '0', 298, '0 days', tone.good)}{row(168, 'null', 298, '7 days', tone.good)}
+    <Label x={200} y={230} size={13} weight={500}>only whole numbers in range and empty values pass</Label></>;
 }
 
 function OrOrNullish() {
@@ -148,7 +150,7 @@ function ShadowThenCanary() {
     <Cell x={8} y={28} w={176} h={38} tone={tone.rest}>shadow window</Cell><Cell x={216} y={28} w={176} h={38} tone={tone.next} strong>canary window</Cell><Label x={96} y={90} size={13} weight={500}>earlier version answers</Label><Label x={304} y={90} size={13} weight={500}>new answers 10 of 100</Label>
     <Arrow x1={186} y1={47} x2={212} y2={47} />
     <Cell x={34} y={108} w={124} h={32} tone={tone.good}>its own results</Cell><Cell x={242} y={108} w={124} h={32} tone={tone.good}>its own results</Cell><Wire d="M160 124H234" tone={tone.stop} dash="5 4" /><Cross x={200} y={124} />
-    <Label x={200} y={170} size={13} tone={tone.stop}>private results do not approve the live step</Label>
+    <Label x={200} y={170} size={13} tone={tone.stop}>shadow results do not count as canary results</Label>
   </>;
 }
 
@@ -214,9 +216,9 @@ export default {
   'declared-or-loaded': [182, DeclaredOrLoaded],
   'compile-for-21': [176, CompileForTwentyOne],
   'upgrade-the-java-runtime': [244, TieUpAndTieEven],
-  'independent-answers': [220, IndependentAnswers],
+  'independent-answers': [258, IndependentAnswers],
   'mixed-folder': [180, MixedFolder],
-  'narrowing-gates': [210, NarrowingGates],
+  'narrowing-gates': [244, NarrowingGates],
   'migrate-javascript-to-typescript': [218, OrOrNullish],
   'upgrade-node-module-boundaries': [206, TwoDoors],
   'exports-map': [188, ExportsMap],

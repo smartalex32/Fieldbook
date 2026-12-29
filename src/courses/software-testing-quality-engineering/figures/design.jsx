@@ -7,7 +7,7 @@ function VagueToTestable() {
   return <>
     <Person x={30} y={38} /><Bubble x={62} y={14} w={232} tail={78}>“The dashboard must be reliable.”</Bubble><Cross x={316} y={29} /><Label x={330} y={34} anchor="start" size={13} weight={500}>no test</Label>
     <Arrow x1={200} y1={62} x2={200} y2={86} />
-    {[['when', 'a late reading', 'arrives'], ['we see', 'the label', 'Stale'], ['how fast', 'within', '2 seconds']].map(([name, ...lines], index) => { const x = 8 + index * 130; return <g key={name}><Label x={x + 62} y={108} size={13} weight={700}>{name}</Label><Cell x={x} y={118} w={124} h={54} tone={tone.spec} strong /><Lines x={x + 62} y={141} halo="none" lines={lines} /></g>; })}
+    {[['what happens', 'a late reading', 'arrives'], ['conditions', 'normal', 'service'], ['we see', 'Stale', 'within 2 s']].map(([name, ...lines], index) => { const x = 8 + index * 130; return <g key={name}><Label x={x + 62} y={108} size={13} weight={700}>{name}</Label><Cell x={x} y={118} w={124} h={54} tone={tone.spec} strong /><Lines x={x + 62} y={141} halo="none" lines={lines} /></g>; })}
     <Tick x={74} y={196} /><Label x={200} y={201} size={13} weight={500}>each part can be checked</Label>
   </>;
 }
@@ -67,17 +67,17 @@ function BasisToTestware() {
 function TesterDays() {
   const day = (y, name, blocks) => { let hour = 0; return <g><Label x={8} y={y + 26} anchor="start" size={13} weight={700}>{name}</Label>{blocks.map(([label, hours, colour, strong]) => { const left = 66 + hour * 40.7; hour += hours; return <Cell key={label} x={left} y={y} w={hours * 40.7 - 3} h={42} tone={colour} strong={strong}>{label}</Cell>; })}</g>; };
   return <>
-    {day(14, 'day 1', [['build clock fixture', 4, tone.limit, true], ['stale check', 2.5, tone.spec, true], ['notes', 1.5, tone.rest]])}
-    {day(70, 'day 2', [['lost reply test', 3, tone.spec, true], ['explore', 2, tone.person, true], ['fix, run again', 3, tone.pass]])}
+    {day(14, 'day 1', [['build a test clock', 4, tone.limit, true], ['stale check', 2, tone.spec, true], ['explore', 2, tone.person, true]])}
+    {day(70, 'day 2', [['lost reply test', 5, tone.spec, true], ['fix, run again', 3, tone.pass]])}
     <path d="M66 124H391" stroke={c.axis} />{[0, 2, 4, 6, 8].map(hour => <Label key={hour} x={66 + hour * 40.7 - (hour === 8 ? 5 : 0)} y={142} size={13} mono weight={500}>{hour}</Label>)}<Label x={228} y={161} size={13} weight={500}>hours</Label>
     <Lines x={8} y={186} anchor="start" weight={500} lines={['Severe risks come first. The clipped heading waits,', 'and the report says so.']} />
   </>;
 }
 
 function Pyramid() {
-  const layers = [['browser flow', 'a few, minutes each', 100, tone.limit], ['adapter and contract', 'dozens, seconds each', 190, tone.product], ['small rules in code', 'hundreds, milliseconds each', 280, tone.pass]];
+  const layers = [['browser flow', 'a few tests, minutes each', 100, tone.limit], ['adapter and contract', 'dozens of tests, seconds each', 190, tone.product], ['small rules in code', 'hundreds, milliseconds each', 280, tone.pass]];
   return <>
-    {layers.map(([name, count, w, colour], row) => { const y = 14 + row * 58; const top = w - 74; return <g key={name}><path d={`M${150 - top / 2} ${y}H${150 + top / 2}L${150 + w / 2} ${y + 50}H${150 - w / 2}Z`} fill={colour} fillOpacity=".18" stroke={colour} strokeWidth="1.8" />{row > 0 && <Label x={150} y={y + 31} size={13} halo="none">{name}</Label>}{row === 0 && <Label x={150} y={y + 40} size={13} halo="none">browser</Label>}<Lines x={392} y={y + 23} anchor="end" weight={500} lines={row === 2 ? [] : count.split(', ')} /></g>; })}
+    {layers.map(([name, count, w, colour], row) => { const y = 14 + row * 58; const top = w - 74; return <g key={name}><path d={`M${150 - top / 2} ${y}H${150 + top / 2}L${150 + w / 2} ${y + 50}H${150 - w / 2}Z`} fill={colour} fillOpacity=".18" stroke={colour} strokeWidth="1.8" />{row > 0 && <Label x={150} y={y + 31} size={13} halo="none">{name}</Label>}{row === 0 && <Label x={150} y={y + 40} size={13} halo="none">browser</Label>}<Lines x={392} y={y + 23} anchor="end" weight={500} lines={row === 2 ? [] : count.split(/(?<=,) /)} /></g>; })}
     <Label x={150} y={200} size={13} weight={500}>hundreds, milliseconds each</Label>
   </>;
 }
@@ -99,7 +99,7 @@ function TwoQuestions() {
     <Lines x={280} y={114} anchor="start" lines={['How well?', 'answer in 180 ms']} /><Label x={280} y={149} anchor="start" size={13} tone={tone.limit}>non-functional</Label>
     <path d="M8 168H392" stroke={c.line} />
     <rect x="8" y="184" width="72" height="48" rx="5" fill={c.muted} fillOpacity=".35" stroke={c.ink} strokeWidth="1.8" /><Label x={44} y={215} size={18} weight={700} halo="none">?</Label><Lines x={90} y={204} anchor="start" lines={['black box: cases', 'from the rule']} />
-    <rect x="210" y="184" width="72" height="48" rx="5" fill={c.plot} stroke={c.ink} strokeWidth="1.8" /><Label x={246} y={213} size={13} mono halo="none">if d≤3</Label><Lines x={292} y={204} anchor="start" lines={['white box:', 'from the code']} />
+    <rect x="210" y="184" width="72" height="48" rx="5" fill={c.plot} stroke={c.ink} strokeWidth="1.8" /><Label x={246} y={213} size={13} mono halo="none">{'d<=3000'}</Label><Lines x={292} y={204} anchor="start" lines={['white box:', 'from the code']} />
   </>;
 }
 
@@ -177,7 +177,7 @@ function ObservationStates() {
 function EdgesNotNodes() {
   const run = (y, title, repeat, verdict, colour) => <g><Heading y={y}>{title}</Heading><State x={8} y={y + 40} name="Pending" /><State x={152} y={y + 40} name="Stored" /><State x={296} y={y + 40} name="Published" /><Arrow x1={106} y1={y + 61} x2={149} y2={y + 61} color={tone.pass} width={3} /><Arrow x1={250} y1={y + 61} x2={293} y2={y + 61} color={tone.pass} width={3} />
     <Wire d={`M328 ${y + 38}V${y + 18}H360V${y + 28}`} tone={repeat ? tone.pass : c.axis} width={repeat ? 3 : 2} dash={repeat ? undefined : '3 4'} /><Arrow x1={360} y1={y + 24} x2={360} y2={y + 38} color={repeat ? tone.pass : c.axis} /><Label x={318} y={y + 26} anchor="end" size={13} tone={colour}>{verdict}</Label></g>;
-  return <>{run(20, 'Three states visited', false, 'repeat not tried', tone.fail)}<path d="M8 118H392" stroke={c.line} />{run(142, 'Every arrow used', true, 'repeat tried', tone.pass)}</>;
+  return <>{run(20, 'Three states, 2 of 5 arrows', false, 'repeat not tried', tone.fail)}<path d="M8 118H392" stroke={c.line} />{run(142, 'Three states, 3 of 5 arrows', true, 'repeat tried', tone.pass)}</>;
 }
 
 function CodeLines({ x, y, lines, run }) {

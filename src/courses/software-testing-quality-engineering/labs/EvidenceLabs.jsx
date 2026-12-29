@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bench, Result } from '../../../components/lab/Bench.jsx';
+import { Actions, Bench, Result } from '../../../components/lab/Bench.jsx';
 import { Curve, FigurePlot } from '../../../components/lab/FigurePlot.jsx';
 import { ChipToggle, ControlGroup, PlotStage, Segmented } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
@@ -46,23 +46,37 @@ export function Closeness() {
 export function TraceRetest() {
   const [change, setChange] = useState('clock');
   const [rerun, setRerun] = useState([]);
+  const [checked, setChecked] = useState(false);
   const { rows, outdated, extra } = traceResult(change, rerun);
-  return <Bench caption="Each row links a claim to its test and to the build of its last result. All tests passed on B7.">
-    <PlotStage formula={`${buildChanges[change].toLowerCase()} changed`} status={outdated ? `${outdated} outdated` : 'All results apply'} tone={outdated ? 'danger' : 'success'}>
-      <Drawing height={216} maxWidth={600} label={rows.map(row => `${row.id}, ${row.claim}: ${row.rerun ? 'passed on B8' : row.valid ? 'result from B7 still applies' : 'outdated'}`).join('. ') + '.'}>
-        {width => { const third = (width - 16) / 3; const claim = third + (width < 340 ? 18 : 0); const id = third - 14 - (width < 340 ? 26 : 0); return <>
-          {['claim', 'test', 'last pass'].map((name, index) => <Label key={name} x={[8 + (claim - 14) / 2, 8 + claim + 7 + id / 2, width - 8 - (third - 14) / 2][index]} y={18} size={13} weight={700}>{name}</Label>)}
-          {rows.map((row, index) => { const y = 28 + index * 46; const colour = !row.valid ? tone.fail : row.rerun ? tone.pass : tone.rest; return <g key={row.id}><path d={`M8 ${y + 17}H${width - 8}`} stroke={row.affected ? tone.limit : c.grid} strokeWidth={row.affected ? 5 : 2} /><Cell x={8} y={y} w={claim - 14} h={34} tone={row.affected ? tone.limit : tone.spec} strong={row.affected}>{row.claim}</Cell><Cell x={8 + claim + 7} y={y} w={id} h={34} tone={tone.product}>{row.id}</Cell><Cell x={width - 8 - third + 14} y={y} w={third - 14} h={34} tone={colour} strong={row.rerun} dash={row.valid ? undefined : '5 4'}>{row.rerun ? 'B8' : row.valid ? 'B7, valid' : 'B7, old'}</Cell></g>; })}
-        </>; }}
+  const old = rows.filter(row => !row.valid).map(row => row.id).join(' and ');
+  const lastPass = row => row.rerun ? 'B8' : !checked ? 'B7' : row.valid ? 'B7, valid' : 'B7, old';
+  return <Bench caption="Each row links a claim to its test and to the build of its last result. The small words are the parts that the test uses. The framed part has changed. All tests passed on B7.">
+    <PlotStage formula={`${buildChanges[change].toLowerCase()} changed`} status={!checked ? 'Not checked yet' : outdated ? `${outdated} outdated` : 'All results apply'} tone={!checked ? 'primary' : outdated ? 'danger' : 'success'}>
+      <Drawing height={278} maxWidth={600} label={rows.map(row => `${row.id}, ${row.claim}, uses ${row.parts.join(', ')}: ${!checked ? 'last pass on ' + (row.rerun ? 'B8' : 'B7') : row.rerun ? 'passed on B8' : row.valid ? 'result from B7 still applies' : 'outdated'}`).join('. ') + '.'}>
+        {width => {
+          const claim = Math.max(112, width * 0.38); const last = Math.min(150, width * 0.3); const id = Math.min(100, width - claim - last - 40);
+          const testX = (8 + claim + width - 8 - last - id) / 2; const lastX = width - 8 - last;
+          return <>
+            {[['claim', 8 + claim / 2], ['test', testX + id / 2], ['last pass', lastX + last / 2]].map(([name, x]) => <Label key={name} x={x} y={18} size={13} weight={700}>{name}</Label>)}
+            {rows.map((row, index) => { const y = 28 + index * 58; const colour = !checked ? tone.rest : !row.valid ? tone.fail : row.rerun ? tone.pass : tone.rest; return <g key={row.id}>
+              <path d={`M8 ${y + 15}H${width - 8}`} stroke={checked && row.affected ? tone.limit : c.grid} strokeWidth={checked && row.affected ? 5 : 2} />
+              <Cell x={8} y={y} w={claim} h={30} tone={checked && row.affected ? tone.limit : tone.spec} strong={checked && row.affected}>{row.claim}</Cell><Cell x={testX} y={y} w={id} h={30} tone={tone.product}>{row.id}</Cell>
+              <Cell x={lastX} y={y} w={last} h={30} tone={colour} strong={checked && row.rerun} dash={checked && !row.valid ? '5 4' : undefined}>{lastPass(row)}</Cell>
+              {row.parts.map((part, slot) => { const x = 14 + slot % 2 * 88; const at = y + 47 + Math.floor(slot / 2) * 21; const hit = part === change; return <g key={part}>{hit && <rect x={x - 5} y={at - 14} width={part.length * 7.4 + 10} height="19" rx="4" fill={tone.limit} fillOpacity=".14" stroke={tone.limit} strokeWidth="1.8" />}<Label x={x} y={at} anchor="start" size={13} weight={hit ? 700 : 500} halo="none">{part}</Label></g>; })}
+            </g>; })}
+          </>;
+        }}
       </Drawing>
     </PlotStage>
+    <Actions><button type="button" className="button button-primary" onClick={() => setChecked(true)}>Check the plan</button></Actions>
     <ControlGroup title="Change and retest">
-      <Select name="Changed in B8" value={change} onChange={value => { setChange(value); setRerun([]); }} options={Object.entries(buildChanges)} />
-      {rows.map(row => <ChipToggle key={row.id} label={'Run ' + row.id} checked={row.rerun} onChange={on => setRerun(toggled(rerun, row.id, on))} />)}
+      <Select name="Changed in B8" value={change} onChange={value => { setChange(value); setRerun([]); setChecked(false); }} options={Object.entries(buildChanges)} />
+      {rows.map(row => <ChipToggle key={row.id} label={'Run ' + row.id} checked={row.rerun} onChange={on => { setRerun(toggled(rerun, row.id, on)); setChecked(false); }} />)}
     </ControlGroup>
-    <Result items={[['Outdated results', String(outdated)], ['Tests run again', String(rerun.length)], ['Not needed', String(extra)]]}>
-      {outdated ? 'The amber links lead from the change to results that no longer count.'
-        : extra ? 'Nothing is outdated, but you also ran a test that the change does not touch.' : 'You ran exactly the tests that the change affects. The other results still apply.'}
+    <Result items={[['Outdated results', checked ? String(outdated) : 'not checked'], ['Tests run again', String(rerun.length)], ['Not needed', checked ? String(extra) : 'not checked']]}>
+      {!checked ? 'Tick every test that uses the changed part. Then check your plan.'
+        : outdated ? <>A result from B7 no longer counts if its test uses the changed part. Still outdated: <span style={{ whiteSpace: 'nowrap' }}>{old}.</span></>
+          : extra ? 'Nothing is outdated, but you also ran a test that does not use the changed part.' : 'You ran exactly the tests that use the changed part. The other results still apply.'}
     </Result>
   </Bench>;
 }
@@ -134,8 +148,8 @@ export function UseEnvelope() {
         {width => <FigurePlot x={44} y={34} w={width - 60} h={170} xDomain={[0, 10]} yDomain={[-32, 32]} xTicks={[0, 2, 4, 6, 8, 10]} yTicks={[-20, 0, 20]} xLabel="rise of the water, mm per minute" yLabel="error, mm">
           {(px, py) => <>
             <rect x={px(0)} y={py(limit)} width={px(measuredUpTo) - px(0)} height={py(-limit) - py(limit)} fill={errorOk ? tone.pass : tone.fail} fillOpacity=".14" /><path d={`M${px(0)} ${py(limit)}H${px(10)}M${px(0)} ${py(-limit)}H${px(10)}`} stroke={tone.limit} strokeWidth="1.8" strokeDasharray="5 4" /><path d={`M${px(0)} ${py(0)}H${px(10)}`} stroke={c.axis} />
-            {holdout.map(([speed, error]) => <circle key={speed} cx={px(speed)} cy={py(error)} r="5" fill={Math.abs(error) <= limit ? tone.pass : tone.fail} />)}<Label x={px(6.6)} y={py(limit < 14 ? 20 : 0) - 10} size={13} weight={500} tone={c.muted}>no measurements</Label>
-            <path d={`M${px(rise)} 34V204`} stroke={tone.person} strokeWidth="2.6" /><path d={`M${px(0)} 259H${px(upTo)}`} stroke={tone.spec} strokeWidth="9" /><Label x={px(upTo / 2)} y={280} size={13} tone={tone.spec}>needed</Label>
+            {holdout.map(([speed, error]) => <circle key={speed} cx={px(speed)} cy={py(error)} r="5" fill={Math.abs(error) <= limit ? tone.pass : tone.fail} />)}
+            <path d={`M${px(rise)} 34V204`} stroke={tone.person} strokeWidth="2.6" /><Label x={px(6.6)} y={py(limit < 14 ? 20 : 0) - 10} size={13} weight={500} tone={c.muted}>no measurements</Label><path d={`M${px(0)} 259H${px(upTo)}`} stroke={tone.spec} strokeWidth="9" /><Label x={px(upTo / 2)} y={280} size={13} tone={tone.spec}>needed</Label>
           </>}
         </FigurePlot>}
       </Drawing>

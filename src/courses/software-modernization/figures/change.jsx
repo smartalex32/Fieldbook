@@ -58,11 +58,13 @@ function RouteOneCapability() {
 }
 
 function ShadowOrLive() {
-  const panel = (x, title, live) => <g><Heading x={x} y={20}>{title}</Heading><Person x={x + 20} y={96} /><Cell x={x + 92} y={36} w={92} h={36} tone={tone.old}>earlier</Cell><Cell x={x + 92} y={118} w={92} h={36} tone={tone.next} strong={live}>new</Cell>
-    <Wire d={`M${x + 38} 86L${x + 88} 58`} tone={tone.person} /><Wire d={`M${x + 38} 98L${x + 88} 132`} tone={tone.person} dash={live ? undefined : '5 4'} /></g>;
+  const panel = (x, title, live) => <g><Heading x={x} y={20}>{title}</Heading><Person x={x + 14} y={96} /><Arrow x1={x + 30} y1={94} x2={x + 42} y2={94} color={tone.person} /><Cell x={x + 45} y={79} w={50} h={30} tone={tone.limit} strong>router</Cell>
+    <Cell x={x + 112} y={36} w={72} h={36} tone={tone.old}>earlier</Cell><Cell x={x + 112} y={118} w={72} h={36} tone={tone.next} strong={live}>new</Cell>
+    <Arrow x1={x + 74} y1={76} x2={x + 108} y2={56} color={tone.old} />{live ? <Arrow x1={x + 74} y1={112} x2={x + 108} y2={134} color={tone.next} />
+      : <><Wire d={`M${x + 74} 112L${x + 100} 129`} tone={tone.next} dash="4 3" /><Arrow x1={x + 99} y1={128} x2={x + 108} y2={134} color={tone.next} /><Label x={x + 74} y={138} anchor="end" size={13} tone={tone.next}>copy</Label></>}</g>;
   return <>
-    {panel(8, 'Shadow: a copy', false)}<Label x={146} y={90} size={13} tone={tone.old}>answers</Label><Label x={146} y={174} size={13} weight={500}>only compared</Label>
-    {panel(208, 'Live: a small group', true)}<Label x={346} y={90} size={13} tone={tone.old}>answers most</Label><Label x={346} y={174} size={13} tone={tone.next}>answers some</Label>
+    {panel(8, 'Shadow: a copy', false)}<Label x={156} y={90} size={13} tone={tone.old}>answers</Label><Label x={148} y={174} size={13} weight={500}>only compared</Label>
+    {panel(208, 'Live: a small group', true)}<Label x={384} y={90} anchor="end" size={13} tone={tone.old}>most staff</Label><Label x={384} y={174} anchor="end" size={13} tone={tone.next}>a few staff</Label>
   </>;
 }
 

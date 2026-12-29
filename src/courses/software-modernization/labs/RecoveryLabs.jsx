@@ -26,7 +26,7 @@ export function OperationLedger() {
           const start = narrow ? 94 : width * 0.34;
           const w = (width - start - 14) / 2;
           return <>
-            <Label x={8} y={18} anchor="start" size={13} weight={700}>borrower was told</Label><Label x={width - 8} y={18} anchor="end" size={13} weight={700}>in the ledger</Label>
+            <Label x={8} y={18} anchor="start" size={13} weight={700}>borrower was told</Label><Label x={narrow ? width - 14 : start} y={18} anchor={narrow ? 'end' : 'start'} size={13} weight={700}>in the ledger</Label>
             {rows.map((row, index) => { const y = 32 + index * 50; return <g key={row.id}><Label x={8} y={y + (narrow ? 15 : 25)} anchor="start" size={13} mono>{row.id}</Label><Label x={narrow ? 8 : 42} y={y + (narrow ? 33 : 25)} anchor="start" size={13} weight={500} tone={row.id === 'K43' ? tone.limit : tone.good}>{told[row.id]}</Label>
               {[0, 1].map(slot => { const there = slot < row.copies; const extra = slot === 1 || !row.underOwnNumber; return (slot === 0 || there) && <Cell key={slot} x={start + slot * (w + 6)} y={y} w={w} h={38} tone={!there ? tone.stop : extra ? tone.stop : tone.good} strong={there} dash={there ? undefined : '5 4'}>{!there ? 'nothing' : !extra ? row.id : narrow ? '' : 'new number'}</Cell>; })}{narrow && [0, 1].map(slot => slot < row.copies && (slot === 1 || !row.underOwnNumber) && <Lines key={slot} x={start + slot * (w + 6) + w / 2} y={y + 16} gap={15} halo="none" lines={['new', 'number']} />)}</g>; })}
           </>;
@@ -41,7 +41,7 @@ export function OperationLedger() {
     </ControlGroup>
     <Result items={[['Missing', lost], ['Stored twice', twice], ['May reopen', ok ? 'yes' : 'no']]}>
       {ok ? 'Every loan is there once and under its own number. A later repeat will find it.'
-        : lost ? base === 'backup' ? 'The backup is older than these loans. Borrowers were promised something that the ledger no longer knows.' : 'Somebody has looked and K43 is not there. Repeat it under its own number.'
+        : lost ? base === 'backup' ? rows.some(row => row.id !== 'K43' && row.copies === 0) ? 'The backup is older than these loans. Borrowers were promised something that the ledger no longer knows.' : 'K43 was never confirmed. The backup does not hold it, so repeat it under its own number.' : 'Somebody has looked and K43 is not there. Repeat it under its own number.'
           : twice ? 'The loan was already stored. Under a new number the service could not know that.' : misnamed ? 'The loan is there, but under a new number. If the borrower’s program repeats the old one, a second loan appears.' : ''}
     </Result>
   </Bench>;

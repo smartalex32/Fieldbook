@@ -40,6 +40,7 @@ export default function NoticeData() {
   const promoted = state.phase === 'Candidate reads';
   const rows = compareNoticeData(state.rows);
   const differs = state.compared && rows.some(row => row.status === 'Divergence');
+  const incomplete = state.compared && rows.some(row => row.status === 'Indeterminate');
 
   useLayoutEffect(() => {
     if (promoted) decision.current.focus();
@@ -47,7 +48,7 @@ export default function NoticeData() {
   }, [expanded, promoted]);
 
   return <Bench caption="Three loans of the workshop. An edit always changes loan R2.">
-    <PlotStage formula={state.phase} status={differs ? 'Values differ' : state.compared ? 'Compared' : 'Not compared'} tone={differs ? 'danger' : state.compared ? 'success' : 'primary'}>
+    <PlotStage formula={state.phase} status={differs ? 'Values differ' : incomplete ? 'Values missing' : state.compared ? 'Compared' : 'Not compared'} tone={differs ? 'danger' : state.compared && !incomplete ? 'success' : 'primary'}>
       <FieldDrawing rows={rows} writer={state.writer} expanded={expanded} compared={state.compared} promoted={promoted} />
     </PlotStage>
     <Actions>

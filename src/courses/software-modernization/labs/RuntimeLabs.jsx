@@ -15,16 +15,21 @@ export function RoundingCases() {
   const up = roundFee(fee, 'up', reading);
   const even = roundFee(fee, 'even', reading);
   const agree = up.cents === even.cents;
+  // A double cannot hold these amounts, so the stored value is no longer halfway.
+  const tieLost = fee % 10 === 5 && !up.tie;
   return <Bench caption="The line shows whole cents from 12.33 to 12.37. Both rules get the same amount.">
-    <PlotStage formula={`fee ${amount(fee)}`} status={agree ? 'Rules agree' : 'Rules differ'} tone={agree ? 'success' : 'danger'}>
+    <PlotStage formula={`fee ${amount(fee)}`} status={tieLost ? 'Tie lost' : agree ? 'Rules agree' : 'Rules differ'} tone={tieLost ? 'signal' : agree ? 'success' : 'danger'}>
       <Drawing height={190} maxWidth={620} label={`${amount(fee)} becomes ${up.text} with half up and ${even.text} with half even.`}>
         {width => {
           const x = value => 30 + (value - 12330) * (width - 60) / 40;
-          const jump = (y, target, colour, name) => <g><circle cx={x(fee)} cy={y} r="4" fill={colour} />{Math.abs(x(target) - x(fee)) > 9 ? <Arrow x1={x(fee)} y1={y} x2={x(target)} y2={y} color={colour} /> : <path d={`M${x(target)} ${y - 7}v14`} stroke={colour} strokeWidth="3" />}<Label x={8} y={y - 13} anchor="start" size={13} tone={colour}>{name}</Label></g>;
+          // The names stay on the side that the amount and its arrows do not use.
+          const nameSide = fee < 12350 ? { x: width - 14, anchor: 'end' } : { x: 14, anchor: 'start' };
+          const jump = (y, target, colour, name) => <g><circle cx={x(fee)} cy={y} r="4" fill={colour} />{Math.abs(x(target) - x(fee)) > 9 ? <Arrow x1={x(fee)} y1={y} x2={x(target)} y2={y} color={colour} /> : <path d={`M${x(target)} ${y - 7}v14`} stroke={colour} strokeWidth="3" />}<Label {...nameSide} y={y - 13} size={13} tone={colour}>{name}</Label></g>;
           return <>
+            <path d={`M${x(fee)} 26V132`} stroke={tone.limit} strokeWidth="1.6" strokeDasharray="4 4" />
             {jump(38, up.cents * 10, tone.good, `half up: ${up.text}`)}{jump(92, even.cents * 10, tone.next, `half even: ${even.text}`)}
             <path d={`M${x(12330)} 132H${x(12370)}`} stroke={c.axis} strokeWidth="2" />{[0, 1, 2, 3, 4].map(cent => <g key={cent}><path d={`M${x(12330 + cent * 10)} 122v20`} stroke={c.axis} strokeWidth="2" /><Label x={x(12330 + cent * 10)} y={160} size={13} mono weight={500}>{(12.33 + cent / 100).toFixed(2)}</Label></g>)}
-            <path d={`M${x(fee)} 26V132`} stroke={tone.limit} strokeWidth="1.6" strokeDasharray="4 4" /><circle cx={x(fee)} cy="132" r="7" fill={tone.limit} /><Label x={Math.min(width - 60, Math.max(60, x(fee)))} y={182} size={13} tone={tone.limit}>{up.tie ? 'exactly halfway' : 'not halfway'}</Label>
+            <circle cx={x(fee)} cy="132" r="7" fill={tone.limit} /><Label x={Math.min(width - 60, Math.max(60, x(fee)))} y={182} size={13} tone={tone.limit}>{up.tie ? 'exactly halfway' : 'not halfway'}</Label>
           </>;
         }}
       </Drawing>
@@ -36,7 +41,7 @@ export function RoundingCases() {
     <Result items={[['Half up', up.text], ['Half even', even.text], ['Value that is rounded', reading === 'text' ? amount(fee) : (fee / 1000).toFixed(18)]]}>
       {!agree ? 'The amount is exactly halfway, and the lower cent has the even digit. Here the rules part.'
         : up.tie ? 'The amount is exactly halfway, but the upper cent has the even digit. Both rules go up.'
-          : reading === 'binary' && fee % 10 === 5 ? 'A binary number cannot store this amount exactly. What is stored lies just beside the middle, so the tie has disappeared.' : 'One cent is clearly nearer, so the rule for ties is not used.'}
+          : tieLost ? 'A binary number cannot store this amount exactly. Here the stored value lies slightly above the middle. For 1.005 it lies slightly below, so half up would give 1.00 instead of 1.01. Read money from decimal text.' : 'One cent is clearly nearer, so the rule for ties is not used.'}
     </Result>
   </Bench>;
 }
@@ -59,7 +64,7 @@ export function DefaultOperators() {
           const middle = width / 2;
           return <>
             <Cell x={middle - 60} y={8} w={120} h={32} tone={tone.person} strong>{label}</Cell><Arrow x1={middle} y1={42} x2={middle} y2={60} />
-            <Cell x={middle - 110} y={64} w={220} h={36} tone={checked ? tone.limit : tone.rest} dash={checked ? undefined : '5 4'}>{checked ? 'whole number, 0 to 30?' : 'no check on arrival'}</Cell>
+            <Cell x={middle - 110} y={64} w={220} h={36} tone={checked ? tone.limit : tone.rest} dash={checked ? undefined : '5 4'}>{checked ? 'empty, or whole 0 to 30?' : 'no check on arrival'}</Cell>
             {refused ? <Cross x={middle} y={122} /> : <Arrow x1={middle} y1={102} x2={middle} y2={128} />}
             <Cell x={middle - 110} y={132} w={220} h={36} tone={refused ? tone.rest : tone.next} dash={refused ? '5 4' : undefined}>{refused ? 'not reached' : replaced ? 'replaced by 7' : 'kept'}</Cell>
             {!refused && <Arrow x1={middle} y1={170} x2={middle} y2={188} />}
@@ -114,8 +119,8 @@ export function PackageDoors() {
       <Segmented label="Runtime" value={node} onChange={setNode} options={[['18', 'Node.js 18'], ['24', 'Node.js 24']]} />
     </ControlGroup>
     <Result items={[['Programs that load', `${3 - locked.length} of 3`], ['Older job', doors[0].note], ['Notice runner', doors[1].note]]}>
-      {locked.some(door => door.id === 'rules') ? 'The map lists only the main entrance. The inner file is still there, and callers can no longer reach it.'
-        : locked.length ? 'Node.js 18 refuses to load an ES module with require. Keep a .cjs file until the older job has moved.'
+      {locked.length ? [locked.some(door => door.id === 'rules') && 'The map lists only the main entrance. The inner file is still there, and callers can no longer reach it.',
+        locked.some(door => door.id === 'require') && 'Node.js 18 refuses to load an ES module with require. Keep a .cjs file until the older job has moved.'].filter(Boolean).join(' ')
           : files === 'mjs' ? 'Node.js 24 can load this ES module with require. The job receives an object with the exports, so test how it uses them.' : 'Every program finds an entrance that fits the way it loads the package.'}
     </Result>
   </Bench>;

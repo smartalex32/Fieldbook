@@ -40,11 +40,11 @@ export const discovery = [
       explanation('Follow data and indirect links', 'A part can depend on another without ever calling it. Booking asks the calculator for a fee and writes it to the **loan ledger**, the table of all loans. The report reads that ledger. If the calculator starts to round differently, the report changes too.\n\nTo find such links, follow the value and not only the calls. Look at the tables, the settings, the job schedule and the notes of the owners. If you cannot find evidence for a link, mark it as open and write down how you will check it.'),
     ],
     examples: [
-      explanation('Start with three edges', '| Caller | Relies on | Operation | Evidence and next step |\n| --- | --- | --- | --- |\n| Booking screen | Quote calculator | Call | Source plus daytime trace. Check the support console too. |\n| Booking service | Loan ledger | Write | Staging trace. Confirm field units with the data owner. |\n| Day-end report | Loan ledger | Read | Job configuration. Observe a closure run. |\n\nThe report is an indirect consumer of the fee output. Keep it on the impact list even if the first increment changes only how the fee is calculated.'),
+      explanation('Start with three arrows', '| Who needs something | What it needs | Call, read or write | How we know, and what to check next |\n| --- | --- | --- | --- |\n| Booking screen | Fee calculator | Call | Seen in the code and in a daytime trace. Does the support console call it too? |\n| Booking service | Loan ledger | Write | Seen in a trace of a test system. Ask the ledger’s owner which unit each field uses. |\n| Day-end report | Loan ledger | Read | Named in the job settings. Watch one evening run. |\n\nThe report never calls the calculator, but it prints a fee that comes from there. Keep it on the list of affected parts, even if the first step changes only how the fee is calculated.'),
     ],
     questions: [
-      practice('A one-hour trace shows no listener of the day-end export. What evidence would resolve the consumer question?', 'Inspect the scheduled job, file destination and readership, and observe a completed closure cycle. An hour of request traffic has no coverage of a job that runs at close.'),
-      practice('A support console writes fees to the loan ledger. Where does its write arrow point and whom should you contact?', 'Draw support console → loan ledger and record the console and ledger owners. Ask which fields it writes, how the edit is authorised and whether it bypasses the calculator rule.'),
+      practice('A trace of one hour shows nobody who reads the day-end export. How could you find out who uses it?', 'Look at the job schedule, at where the file is put and at who can open it. Then watch one complete day-end run. An hour of daytime requests says nothing about a job that runs when the desk closes.'),
+      practice('The support console writes fees to the loan ledger. Where does its arrow point, and whom should you ask?', 'Draw support console → loan ledger, labelled “write”, and note who owns the console and who owns the ledger. Ask which fields it writes, who may make such a change and whether it follows the same fee rule as the calculator.'),
     ],
     sources: [maintenance, sei('chapters 5 and 6')],
   }),
@@ -54,7 +54,7 @@ export const discovery = [
     summary: 'Compare how the code is organised with what runs, then draw what the proposed change would touch.',
     minutes: 16,
     prerequisites: ['map-dependencies'],
-    intuition: 'An old house has a floor plan in a drawer. The plan shows a wall that is no longer there and does not show the pipe you just drilled into. Before you move a wall, you draw what is really there.\n\nThe workshop has a diagram that puts the fee calculator inside Booking. Watching a real quote shows that the request goes through another part first.',
+    intuition: 'An old house has a floor plan in a drawer. The plan shows a wall that is no longer there and does not show the pipe you just drilled into. Before you move a wall, you draw what is really there.\n\nThe workshop has a diagram that shows one fee calculator inside Booking. Watching the running system shows a second copy at work in a nightly job.',
     figureAfter: 'Separate the proposed boundary from the recovered view',
     conceptFigures: {
       'Recover what exists': 'source-and-process',
@@ -66,11 +66,11 @@ export const discovery = [
       explanation('Separate the proposed boundary from the recovered view', 'Keep two maps: one of what exists and one of what you want. Today Booking calls one particular calculator and writes the fee to the ledger. In the proposal Booking calls a **fee interface**, an agreed way to ask for a fee, and one team is responsible for what the answer means.\n\nThe report stays on both maps. It does not call the interface, but it needs the saved fee. The lower map in the figure is still a plan. Nobody has shown yet that it works.'),
     ],
     examples: [
-      explanation('Reconcile a migration-blocking uncertainty', 'A source search finds one calculator call. The support console loads its implementation through a runtime registry populated by deployment settings. A staging run with those settings records a second caller. Add it to the module and runtime notes, identify the owner, and rehearse its quote path before switching the supplier. Label the empty result from the earlier search “direct calls only”.'),
+      explanation('Find the caller that the search missed', 'A search through the code finds one call to the calculator. The support console, however, picks its calculator by a name in its settings while it runs, so the search cannot see that call. A test run with the real settings records it. Add this second caller to both views, find its owner and try its quote on the test system before you change the calculator. Label the result of the earlier search “direct calls only”, because it missed the second caller.'),
     ],
     questions: [
-      practice('A source dependency points to a fee library. What additional evidence tells you whether it crosses a process boundary?', 'Follow a representative request and inspect the deployment wiring. A local library call stays in the process. An adapter may send a request to another process. Match the trace to the deployed configuration.'),
-      practice('A monthly reviewer job is unresolved. Which part of the proposed move would you postpone?', 'Postpone any change to its supported input or the removal of the earlier representation until the job is traced, or exclude that write or route from the increment. A pure fee runner can still be evaluated locally.'),
+      practice('The code shows that booking uses a fee library. How do you find out whether the fee is calculated in the same process or in another one?', 'Follow one ordinary request and look at how the program is installed. A library call stays inside the process, but some libraries only pass the question on to another process. Make sure that the system you watched has the same settings as the real one.'),
+      practice('You have not found out yet what a monthly job of the reviewer reads. Which part of the change should wait?', 'Do not change the data that the job may read, and do not remove the old form of it, until someone has traced the job. A new calculation that only returns a fee and stores nothing can still be tested.'),
     ],
     sources: [maintenance, sei('chapters 5, 6 and 12')],
   }),
@@ -86,7 +86,7 @@ export const discovery = [
       'Tie debt to friction': 'where-it-hurts',
     },
     lab: 'debt-break-even',
-    labPrompt: 'Start with the worked example: 30 hours of work, 4 hours saved per change and 8 changes. Lower the number of changes to 3. Then find out how many hours each change must save for 3 changes to pay for the work.',
+    labPrompt: 'Start with the worked example: 30 hours of work, 4 hours saved per change and 8 changes. Lower the number of changes to 6. Then find out how many hours each change must save for 6 changes to pay for the work.',
     labModelNote: 'The model compares hours only. It leaves out the risk of the change, a support date and the value of being able to release alone.',
     concepts: [
       explanation('Tie debt to friction', '**Technical debt** is something in the software or around it that makes later changes slower or riskier. Describe it so that somebody can check it: what gets in the way, who pays for it, how often, and what it would take to remove.\n\nA test that needs three teams for every fee change is debt you can count. The age of a program is not enough. Old software that nobody needs to change costs little.'),
@@ -94,11 +94,11 @@ export const discovery = [
       explanation('Set a decision and a way to revisit it', 'You always have at least three choices: leave the part as it is, repair it where it is, or replace it. For the choice you make, write down what should get better, who has to agree and which event would make you decide again.\n\nIf a supplier is involved, check the support dates in your own contract. Then start with the change whose cost you have really observed.'),
     ],
     examples: [
-      explanation('Compare a fee seam against continued coordination', 'Adding the fee interface, checking both implementations and removing the temporary wrapper costs an estimated 30 work-hours. Each fee change currently spends 6 work-hours on avoidable coordination and the seam is expected to save 4 of those. Eight changes save 32 work-hours, roughly the transition effort. At three changes the saving is 12 work-hours. Compare that range alongside the independent-release benefit and the need to preserve the report.'),
+      explanation('Does the fee interface pay for itself?', 'Adding the fee interface, checking both calculators and removing the temporary parts is estimated at 30 hours of work. Each fee change now needs 6 hours of coordination that could be avoided, and the interface is expected to save 4 of them. Eight changes save 8 × 4 = 32 hours, just more than the work costs. Three changes save only 12 hours. Look at both cases, and also at what the hours do not show: the fee rule could be released alone, and the report must still work.'),
     ],
     questions: [
-      practice('A 24 work-hour repair avoids 3 work-hours per release. Six releases are expected. What does this estimate support?', 'The expected saving is 18 work-hours over six releases, 6 fewer than the repair effort. The effort case alone favours waiting over that window. Support or reliability risk could still change the decision.'),
-      practice('What would make an unsupported component worth moving even with few planned feature changes?', 'Evidence that a support expiry or operational constraint threatens a stated outcome can justify an increment despite low feature churn. Record the date, dependency, consequence and the owners who can evaluate the alternatives.'),
+      practice('A repair takes 24 hours of work and saves 3 hours per release. Six releases are expected. What does this estimate say?', 'The saving is 6 × 3 = 18 hours, 6 hours less than the repair costs. On hours alone, waiting is better for now. A support date or a risk of failure could still change the decision.'),
+      practice('When is it worth replacing a part that its supplier no longer supports, although you plan few changes to it?', 'When the end of support threatens something that people rely on, for example because security faults are no longer repaired. Write down the date, what depends on the part, what could happen and who can judge the alternatives.'),
     ],
     sources: [maintenance, sei('chapters 3, 4 and 17')],
   }),
@@ -162,11 +162,11 @@ export const behaviour = [
       explanation('Classify what you observed', 'An observed result is not automatically right. For each example keep two things: what the old version did, and what the person responsible says it should do. Where they differ, keep both and release the correction as a change of its own.\n\nThe expected result has to come from somewhere other than the new program. If you copy it from there, the test agrees with every mistake the program makes.'),
     ],
     examples: [
-      explanation('Save two small baselines before either upgrade', '| Fixture | Earlier result to record | Reason to retain |\n| --- | --- | --- |\n| Fee text `12.345` | `12.35` | Positive half-cent tie rounds up under the agreed fee policy. |\n| Fee text `12.344` | `12.34` | Adjacent value stays below the tie. |\n| Desk payload `{}` | 7 days | Default for absence. |\n| Desk payload `{"noticeDays":0}` | 0 days | Explicit same-day notice. |\n| Desk payload `{"noticeDays":"0"}` | Invalid | String inputs are outside the boundary contract. |\n\nRecord the currency amount as text for this interface. For the read-only examples, also assert that the loan ledger does not gain a row.'),
+      explanation('Save two small baselines before either upgrade', '| Saved case | Earlier result | Why keep it |\n| --- | --- | --- |\n| Fee text `12.345` | `12.35` | Exactly halfway between two cents. The agreed rule goes up. |\n| Fee text `12.344` | `12.34` | The neighbour just below halfway. |\n| Desk message `{}` | 7 days | No value was given, so the usual seven days apply. |\n| Desk message `{"noticeDays":0}` | 0 days | Someone chose a notice on the due date. |\n| Desk message `{"noticeDays":"0"}` | Refused | A text is not accepted where a number is expected. |\n\nKeep the amount as text, because the fee service takes and returns text. None of these cases should store anything, so check as well that the loan ledger does not gain a row.'),
     ],
     questions: [
-      practice('The old build outputs 7 for an explicit zero. Staff confirm that zero means same-day notice in the agreed policy. What should the fixture say?', 'Record observed 7 and policy target 0 as different entries. Identify the authorised behaviour correction, its release scope and the test that verifies it. An observation alone cannot approve a change in the rule.'),
-      practice('The only rounding example is 12.349 → 12.35. Add one example that can distinguish half-up from ties-to-even.', 'Use 12.345. Half-up gives 12.35. Ties-to-even gives 12.34 because the lower option ends in an even digit. Use exact decimal input so the test actually reaches the tie.'),
+      practice('The old version turns a chosen 0 into 7 days. The policy owner confirms that 0 means notice on the due date. What should the saved case say?', 'Keep two entries: observed 7, agreed 0. Plan the correction as a change of its own, with a release and a test that shows the new result. The observation alone does not make 7 right.'),
+      practice('The only rounding example is 12.349 → 12.35. Add one that can tell rounding half up from rounding half to even.', 'Use 12.345. Half up gives 12.35. Half to even gives 12.34, because 4 is even. Give the amount as decimal text, so that the program really receives the value halfway.'),
     ],
     sources: [maintenance, sei('chapters 5 and 10'), rounding],
   }),
@@ -188,13 +188,13 @@ export const behaviour = [
       explanation('Report three outcomes', 'Use three words and keep them apart:\n\n- A **match**: you have both results and they satisfy the rule.\n- A **divergence**: you have both results and they differ.\n- **Indeterminate**: a result is missing or cannot be used.\n\nA report also names the exact version and the cases that were tested. “No differences” in twenty cases is a statement about those twenty cases. Rare inputs, heavy load and other programs that read the data need tests of their own.'),
     ],
     examples: [
-      explanation('Compare a retry after a lost response', 'Both paths return the same success body on a replay of acceptance K17. Query the ledger by K17. Earlier path shows one record for 12.35. Candidate shows two records for 12.35. The replies match. The saved records show a divergence because the candidate wrote two. If the query times out, the comparison is indeterminate because you cannot tell how many records it saved. To pass, you need evidence of exactly one record.'),
+      explanation('Compare a repeat after a lost answer', 'Loan K17 is accepted, the answer is lost, and the caller sends the same request again. Both versions answer with the same “saved” message. Now look up K17 in the ledger. The earlier version has one record for 12.35. The new version has two. The replies match, but the stored records are a divergence. If the look-up gets no answer, the result is indeterminate, because you do not know how many records there are. Only a look-up that shows exactly one record is a pass.'),
     ],
     questions: [
-      practice('A new fee endpoint outputs 12.3 for the agreed text amount 12.30, and the comparators convert both to numbers. Is there enough evidence to pass the fee contract?', 'The comparison has erased a declared observation. Compare the exact wire strings, report the difference, or agree and validate a revised contract with affected clients.'),
-      practice('Twenty matching replies are paired with only 19 usable effect records. How should the report count the evidence?', 'Report 20 reply matches and 19 effect matches, with one unresolved effect. A combined contract-and-effect check requiring complete evidence remains indeterminate.'),
+      practice('The fee should be the text 12.30. The new service returns 12.3, and the comparison turns both into numbers. Does the new service pass?', 'No. Turning the texts into numbers hid the difference. Compare the texts exactly as they were sent and report the difference. If 12.3 should be allowed, the owners of the programs that use the fee must agree to it first.'),
+      practice('Twenty pairs of replies match, but you could read the stored records for only 19 of them. How do you report this?', 'Report 20 matching replies, 19 matching stored records and one stored record that is unknown. If a pass needs both for every case, the whole result is indeterminate.'),
     ],
-    takeaways: 'For every comparison, record the input scope, pinned artifacts, required observations and the treatment of missing evidence.',
+    takeaways: 'For every comparison, write down which cases you ran, the exact version of each program, what had to match and what you did when a result was missing.',
     sources: [maintenance, sei('chapters 10 and 11')],
   }),
 ];

@@ -10,7 +10,7 @@ export const toggled = (list, item, on) => on ? [...list, item] : list.filter(ot
 
 export function TesterDays() {
   const [chosen, setChosen] = useState(['layout', 'export']);
-  const { hours, left, open, severe } = planResult(chosen);
+  const { hours, left, open, severe, quickOnly } = planResult(chosen);
   const harmTone = { severe: tone.fail, medium: tone.limit, small: tone.rest };
   return <Bench caption="Each block is one test, and its width is the time it takes. The dashed line marks the end of the second day.">
     <PlotStage formula={`${hours} of ${testerHours} hours`} status={left < 0 ? `${-left} h too many` : severe ? `${severe} severe open` : 'Severe risks covered'} tone={left < 0 || severe ? 'danger' : 'success'}>
@@ -32,7 +32,7 @@ export function TesterDays() {
     </ControlGroup>
     <Result items={[['Hours left', String(left)], ['Severe risks open', String(severe)], ['All risks open', String(open.length)]]}>
       {left < 0 ? 'This does not fit into two days. Something has to wait, and the report has to say what.'
-        : severe ? left > 0 && severe === 2 ? 'The quick tests are green, and both severe risks are still open.' : 'A severe risk is still open.'
+        : severe ? !chosen.length ? 'Nothing is planned, so every risk is open.' : quickOnly ? 'The quick tests are green, and both severe risks are still open.' : severe === 2 ? 'Both severe risks are still open.' : 'A severe risk is still open.'
           : open.length ? `Both severe risks are covered. Still open: ${open.map(test => test.risk).join(', ')}.` : 'Every risk is covered.'}
     </Result>
   </Bench>;
@@ -81,11 +81,11 @@ export function StationStates() {
   const can = event => event === 'confirm' || (event === 'commit' ? state === 'Pending' : state === 'Stored');
   const send = event => can(event) && setReading(stationStep(reading, event, faulty));
   const reached = states.slice(0, used.includes('confirm') ? 3 : used.includes('commit') ? 2 : 1).length;
-  return <Bench caption="Bold arrows have been used since the first event. Starting the next reading keeps them, so you can cover the rest.">
+  return <Bench caption="Bold arrows have been used since the first event. Starting the next reading keeps them, so you can cover the rest. Changing the program starts again.">
     <PlotStage formula={faulty ? 'faulty version' : 'correct version'} status={records > 1 ? 'Too many records' : arrow === 'early' ? 'Refused' : state} tone={records > 1 ? 'danger' : arrow === 'early' ? 'warning' : 'success'}>
-      <Drawing height={206} maxWidth={560} label={`The reading is ${state} with ${records} publication records. Arrows used: ${used.map(name => arrowNames[name]).join(', ') || 'none'}.`}>
+      <Drawing height={width => width < 360 ? 232 : 206} maxWidth={560} label={`The reading is ${state} with ${records} publication records. Arrows used: ${used.map(name => arrowNames[name]).join(', ') || 'none'}.`}>
         {width => {
-          const w = Math.min(100, width * 0.27); const x = index => 4 + index * (width - 8 - w) / 2;
+          const [recordX, recordY] = width < 360 ? [8, 200] : [154, 176]; const w = Math.min(100, width * 0.27); const x = index => 4 + index * (width - 8 - w) / 2;
           const paint = name => used.includes(name) ? tone.pass : c.axis;
           const loop = (index, name) => <g><Wire d={`M${x(index) + w / 2 - 16} 86V58H${x(index) + w / 2 + 16}V74`} tone={paint(name)} width={used.includes(name) ? 3.4 : 1.8} dash={used.includes(name) ? undefined : '4 4'} /><Arrow x1={x(index) + w / 2 + 16} y1={70} x2={x(index) + w / 2 + 16} y2={86} color={paint(name)} /></g>;
           return <>
@@ -93,7 +93,7 @@ export function StationStates() {
             {[['commit', 0], ['confirm', 1]].map(([name, index]) => <g key={name}><Arrow x1={x(index) + w + 2} y1={111} x2={x(index + 1) - 3} y2={111} color={paint(name)} width={used.includes(name) ? 3.4 : 1.8} dashed={used.includes(name) ? undefined : '4 4'} /><Label x={(x(index) + w + x(index + 1)) / 2} y={154} size={13}>{name}</Label></g>)}
             {loop(0, 'early')}{loop(1, 'fails')}{loop(2, 'repeat')}
             <Lines x={x(0) + w / 2} y={26} lines={['early', 'confirm']} /><Lines x={x(1) + w / 2} y={26} lines={['send', 'fails']} /><Lines x={x(2) + w / 2} y={26} lines={['repeat', 'confirm']} />
-            <Label x={8} y={190} anchor="start" size={13} weight={700}>publication records</Label>{Array.from({ length: Math.min(records, 6) }, (_, index) => <rect key={index} x={154 + index * 24} y="176" width="18" height="18" rx="3" fill={index ? tone.fail : tone.pass} fillOpacity=".4" stroke={index ? tone.fail : tone.pass} strokeWidth="1.8" />)}
+            <Label x={8} y={190} anchor="start" size={13} weight={700}>publication records</Label>{Array.from({ length: Math.min(records, 6) }, (_, index) => <rect key={index} x={recordX + index * 24} y={recordY} width="18" height="18" rx="3" fill={index ? tone.fail : tone.pass} fillOpacity=".4" stroke={index ? tone.fail : tone.pass} strokeWidth="1.8" />)}{records > 6 && <Label x={recordX + 150} y={recordY + 14} anchor="start" size={13} tone={tone.fail}>{`+${records - 6} more`}</Label>}
           </>;
         }}
       </Drawing>
@@ -103,7 +103,7 @@ export function StationStates() {
       <button type="button" className="button" onClick={() => setReading({ ...opening, used })}>Next reading</button>
     </Actions>
     <ControlGroup title="Program">
-      <ChipToggle label="Faulty version" checked={faulty} onChange={setFaulty} />
+      <ChipToggle label="Faulty version" checked={faulty} onChange={on => { setFaulty(on); setReading(opening); }} />
     </ControlGroup>
     <Result items={[['States visited', reached + ' of 3'], ['Arrows used', used.length + ' of ' + stationArrows.length], ['Records', String(records)]]}>
       {records > 1 ? 'The repeated confirmation added another record. Only a test that uses this arrow can find that.'
@@ -139,7 +139,7 @@ export function CoverageDetection() {
       <Select name="Assertion" value={oracle} onChange={setOracle} options={[['integer', 'Result is an integer'], ['exact', 'Result equals the expected depth']]} />
     </ControlGroup>
     <Result items={[['Branch coverage', coverage * 50 + '%'], ['Mutants detected', killed + ' / ' + results.length]]}>
-      {killed === 3 ? coverage === 2 ? 'All three are caught. The coverage was already complete before the last test was added.' : 'All three are caught.'
+      {killed === 3 ? coverage === 2 ? 'All three are caught. Coverage was also 100% with 999 and 1001 alone, when one mutant survived.' : 'All three are caught.'
         : oracle === 'integer' ? coverage === 2 ? 'Both branches run, some answers are wrong, and nobody compares them.' : 'A whole number is always returned, so this check never fails.'
           : coverage === 2 && killed === 2 ? 'Both branches are covered, and one altered program survives. Which depth would give it away?' : 'Exact checks catch a mutant only at a depth where it gives a different answer.'}
     </Result>

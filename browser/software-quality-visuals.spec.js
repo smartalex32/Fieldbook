@@ -12,9 +12,10 @@ async function openLab(page, course, labId) {
   return lab;
 }
 
-/** The moment of silence can only be seen once the clock has passed it. */
+/** Some controls act only later: the silence once the clock has passed it, the supplied results once a window is recorded. */
 const prepare = {
   'stream-clock': async lab => { for (let minute = 0; minute < 8; minute += 1) await lab.getByRole('button', { name: '1 min' }).click(); },
+  'workshop-cutover': async lab => { for (const name of ['Start shadow', 'Record shadow window']) await lab.getByRole('button', { name, exact: true }).click(); },
 };
 
 /** Moves one control away from its opening value. */
@@ -72,7 +73,9 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await walk();
     await expect(lab.getByText('Needs a note')).toBeVisible();
     await lab.getByRole('button', { name: 'Write the note' }).press('Enter');
-    await lab.getByRole('button', { name: 'Submit', exact: true }).press('Enter');
+    await expect(lab.getByText('Ready to submit')).toBeVisible();
+    await expect(lab.getByRole('button', { name: 'Submit', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(lab.getByText('The task is complete, and the result says so.')).toBeVisible();
   });
 
@@ -89,11 +92,70 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await expect(lab.getByRole('status')).toContainText('Refresh 1 complete');
   });
 
+  test('a mouse click does not count as visible keyboard focus', async ({ page }) => {
+    const lab = await openLab(page, course, 'accessibility');
+    await lab.getByRole('radio', { name: 'Focus and status' }).click();
+    await lab.getByRole('button', { name: 'Refresh view' }).click();
+    await expect(lab.getByText('Use the keyboard')).toBeVisible();
+    await page.keyboard.press('Shift+Tab');
+    await expect(lab.getByText('Focus is visible')).toBeVisible();
+  });
+
+  test('buttons of 20 px pass by spacing and buttons of 16 px do not', async ({ page }) => {
+    const lab = await openLab(page, course, 'accessibility');
+    await lab.getByRole('radio', { name: 'Target size' }).click();
+    await expect(lab.getByText('Passes by spacing')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Button size' }).fill('16');
+    await expect(lab.getByText('Too small, too close')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Button size' }).fill('24');
+    await expect(lab.getByText('Meets 24 px')).toBeVisible();
+  });
+
+  test('a station that sends again changes the view only at the next refresh', async ({ page }) => {
+    const lab = await openLab(page, course, 'refresh-times');
+    const press = () => lab.getByRole('button', { name: 'Refresh view' }).press('Enter');
+    await press();
+    await lab.getByRole('checkbox', { name: 'Station is sending' }).press('Space');
+    await expect(lab.getByText('It changes only when you press “Refresh view”.')).toBeVisible();
+    await press();
+    await expect(lab.getByText('this refresh fetched it')).toBeVisible();
+    await lab.getByRole('checkbox', { name: 'Station is sending' }).press('Space');
+    await expect(lab.getByText('The store keeps this last reading.')).toBeVisible();
+  });
+
+  test('the general error reports where the focus really stayed', async ({ page }) => {
+    const lab = await openLab(page, course, 'form-recovery');
+    await lab.getByLabel('Station identifier (required)').press('Enter');
+    await expect(lab.locator('dd').last()).toHaveText('Station field');
+    await lab.getByRole('button', { name: 'Submit handoff' }).press('Enter');
+    await expect(lab.locator('dd').last()).toHaveText('Submit button');
+  });
+
+  test('a paused trend is released when the clock starts over', async ({ page }) => {
+    const lab = await openLab(page, course, 'stream-clock');
+    const next = lab.getByRole('button', { name: '1 min' });
+    for (let minute = 0; minute < 3; minute += 1) await next.press('Enter');
+    const pause = lab.getByRole('checkbox', { name: 'Pause the trend' });
+    await pause.press('Space');
+    await expect(pause).toBeChecked();
+    for (let minute = 0; minute < 9; minute += 1) await next.press('Enter');
+    await expect(pause).toBeChecked();
+    await lab.locator('.lab-playback-buttons button').first().press('Enter');
+    await expect(pause).not.toBeChecked();
+  });
+
+  test('the colour map explains false edges before the silent cells have a cue', async ({ page }) => {
+    const lab = await openLab(page, course, 'colour-scale');
+    await expect(lab.getByText('The bright bands look like edges')).toBeVisible();
+    await expect(lab.getByText('Cells without a reading still look like calm air.')).toBeVisible();
+  });
+
   test('the station table explains an empty result, clears the filter and sorts by keyboard', async ({ page }) => {
     const lab = await openLab(page, course, 'dashboard-density');
     await lab.getByRole('combobox', { name: 'Filter' }).selectOption('windy');
-    await expect(lab.getByText('No station has a wind above 20 m/s.')).toBeVisible();
+    await expect(lab.getByText('No reading is above 20 m/s.')).toBeVisible();
     await lab.getByRole('button', { name: 'Clear the filter' }).press('Enter');
+    await expect(lab.getByRole('region', { name: 'Station table' })).toBeFocused();
     await expect(lab.getByRole('rowheader')).toHaveCount(4);
     await lab.getByRole('button', { name: 'Age (s)' }).press('Enter');
     await lab.getByRole('button', { name: 'Age (s)' }).press('Enter');
@@ -110,8 +172,8 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await lists.nth(0).selectOption('a');
     await lists.nth(1).selectOption('no');
     await lists.nth(2).selectOption('no');
-    await expect(lab.getByText('2 of 3 right')).toBeVisible();
-    await expect(lab.getByRole('img', { name: /North 07 90 seconds old/ })).toBeVisible();
+    await expect(lab.getByText('1 of 3 right')).toBeVisible();
+    await expect(lab.getByRole('img', { name: /North 07 75 seconds old/ })).toBeVisible();
   });
 
   test('reserved space keeps every focus above the panel', async ({ page }) => {
@@ -142,6 +204,7 @@ test.describe('software-modernization labs', { tag: '@course:software-modernizat
     await expect(lab.getByText('One program writes')).toBeVisible();
     await lab.getByRole('checkbox', { name: 'Send saves there too' }).press('Space');
     await expect(lab.getByText('Two programs write')).toBeVisible();
+    await expect(lab.getByText('or stop the job before you move the saves')).toBeVisible();
   });
 
   test('a service-first rollout fails until an adapter helps the old clients', async ({ page }) => {
@@ -152,10 +215,81 @@ test.describe('software-modernization labs', { tag: '@course:software-modernizat
     await expect(lab.getByText('All pairs work')).toBeVisible();
   });
 
+  test('the rollout text fits the first and the last step', async ({ page }) => {
+    const lab = await openLab(page, course, 'version-pairs');
+    await lab.getByRole('radio', { name: 'Client first' }).click();
+    await expect(lab.getByText('Only the old versions are in use. The client is released first.')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Step' }).press('End');
+    await expect(lab.getByText('Both sides are new. No failing pair met on the way.')).toBeVisible();
+    await lab.getByRole('radio', { name: 'Service first' }).click();
+    await expect(lab.getByText('Both sides are new.', { exact: true })).toBeVisible();
+  });
+
+  test('six changes pay for the work at five saved hours each', async ({ page }) => {
+    const lab = await openLab(page, course, 'debt-break-even');
+    for (let step = 0; step < 2; step += 1) await lab.getByRole('slider', { name: 'Later changes' }).press('ArrowLeft');
+    await lab.getByRole('slider', { name: 'Saved per later change' }).press('ArrowRight');
+    await expect(lab.getByText('3 h short')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Saved per later change' }).press('ArrowRight');
+    await expect(lab.getByText('Just even')).toBeVisible();
+  });
+
+  test('a binary number loses the tie, and the lab warns about it', async ({ page }) => {
+    const lab = await openLab(page, course, 'rounding-cases');
+    await lab.getByRole('radio', { name: 'Binary number' }).click();
+    await expect(lab.getByText('Tie lost')).toBeVisible();
+    await expect(lab.getByText('Read money from decimal text.')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Fee' }).press('ArrowRight');
+    await expect(lab.getByText('Rules agree')).toBeVisible();
+  });
+
+  test('two callers locked out for two reasons get both explanations', async ({ page }) => {
+    const lab = await openLab(page, course, 'package-doors');
+    await lab.getByRole('radio', { name: '.mjs', exact: true }).click();
+    await lab.getByRole('combobox', { name: 'Exports map' }).selectOption('main');
+    await expect(lab.getByText('2 locked out')).toBeVisible();
+    await expect(lab.getByText(/lists only the main entrance.*Node\.js 18 refuses/)).toBeVisible();
+  });
+
+  test('a comparison without values is not a green result', async ({ page }) => {
+    const lab = await openLab(page, course, 'notice-data');
+    await lab.getByRole('button', { name: 'Expand fields' }).press('Enter');
+    await lab.getByRole('button', { name: 'Compare by key' }).press('Enter');
+    await expect(lab.getByText('Values missing')).toBeVisible();
+  });
+
+  test('the cutover drawing shows a result only after a window is recorded', async ({ page }) => {
+    const lab = await openLab(page, course, 'workshop-cutover');
+    const picture = lab.getByRole('img');
+    const act = name => lab.getByRole('button', { name, exact: true }).press('Enter');
+    const observe = value => lab.getByRole('combobox', { name: 'Boundary observation' }).selectOption(value);
+    await expect(picture.getByText('not running')).toBeVisible();
+    await lab.getByRole('combobox', { name: 'Candidate case' }).selectOption('notice');
+    await expect(picture.getByText('0 days')).toBeVisible();
+    await lab.getByRole('combobox', { name: 'Candidate case' }).selectOption('fee');
+    await act('Start shadow');
+    await observe('matching');
+    await expect(picture.getByText('no result')).toBeVisible();
+    await act('Record shadow window');
+    await expect(picture.getByText('12.35')).toHaveCount(2);
+    await act('Attempt canary');
+    await observe('matching');
+    await act('Record candidate cohort window');
+    await act('Attempt cutover');
+    await expect(picture.getByText('way back works')).toBeVisible();
+    await lab.getByRole('checkbox', { name: /All consumers verified/ }).press('Space');
+    await act('Attempt retirement');
+    await expect(picture.getByText('old way back is gone')).toBeVisible();
+    await expect(lab.getByRole('row', { name: /earlier-path drill/ })).toHaveCount(0);
+  });
+
   test('each loan ends up in the ledger once when it keeps its number', async ({ page }) => {
     const lab = await openLab(page, course, 'operation-ledger');
     await expect(lab.getByText('3 missing')).toBeVisible();
-    for (const id of ['K41', 'K42', 'K43']) await lab.getByRole('combobox', { name: id }).selectOption('same');
+    await expect(lab.getByText('Borrowers were promised something')).toBeVisible();
+    for (const id of ['K41', 'K42']) await lab.getByRole('combobox', { name: id }).selectOption('same');
+    await expect(lab.getByText('K43 was never confirmed.')).toBeVisible();
+    await lab.getByRole('combobox', { name: 'K43' }).selectOption('same');
     await expect(lab.getByText('Each loan once')).toBeVisible();
     await lab.getByRole('combobox', { name: 'Work from' }).selectOption('saved');
     await expect(lab.getByText('Each loan once')).toBeVisible();
@@ -181,6 +315,58 @@ test.describe('software-testing-quality-engineering labs', { tag: '@course:softw
     await expect(lab.getByText('All three states have been visited.')).toBeVisible();
     await lab.getByRole('button', { name: 'Confirm', exact: true }).press('Enter');
     await expect(lab.getByText('Too many records')).toBeVisible();
+    for (let repeat = 0; repeat < 6; repeat += 1) await lab.getByRole('button', { name: 'Confirm', exact: true }).press('Enter');
+    await expect(lab.getByText('+2 more')).toBeVisible();
+    await lab.getByRole('checkbox', { name: 'Faulty version' }).press('Space');
+    await expect(lab.getByText('0 of 5')).toBeVisible();
+    await expect(lab.getByText('Too many records')).toBeHidden();
+  });
+
+  test('the plan text names quick tests only when quick tests are planned', async ({ page }) => {
+    const lab = await openLab(page, course, 'tester-days');
+    await expect(lab.getByText('The quick tests are green')).toBeVisible();
+    for (const name of [/^Layout checks/, /^Export format/]) await lab.getByRole('checkbox', { name }).press('Space');
+    await expect(lab.getByText('Nothing is planned, so every risk is open.')).toBeVisible();
+    await lab.getByRole('checkbox', { name: /^Keyboard run/ }).press('Space');
+    await expect(lab.getByText('Both severe risks are still open.', { exact: true })).toBeVisible();
+  });
+
+  test('a renamed field leaves the operator without a depth', async ({ page }) => {
+    const lab = await openLab(page, course, 'contract-check');
+    await lab.getByRole('combobox', { name: 'Change in the provider' }).selectOption('renamed');
+    await lab.getByRole('checkbox', { name: 'Depth is a number' }).press('Space');
+    await expect(lab.getByText('The operator sees no depth at all.')).toBeVisible();
+  });
+
+  test('random changes find the parser fault only a few times', async ({ page }) => {
+    const lab = await openLab(page, course, 'parser-inputs');
+    await lab.getByRole('checkbox', { name: 'Random changes' }).press('Space');
+    await expect(lab.getByText('Only 6 of the 40 random labels find the fault')).toBeVisible();
+  });
+
+  test('the retest lab judges a plan only after the learner checks it', async ({ page }) => {
+    const lab = await openLab(page, course, 'trace-retest');
+    const check = lab.getByRole('button', { name: 'Check the plan' });
+    await expect(lab.getByText('B7, old')).toHaveCount(0);
+    await lab.getByRole('checkbox', { name: 'Run T-21' }).press('Space');
+    await check.press('Enter');
+    await expect(check).toBeFocused();
+    await expect(lab.getByText('Still outdated: T-30.')).toBeVisible();
+    await lab.getByRole('checkbox', { name: 'Run T-30' }).press('Space');
+    await expect(lab.getByText('Not checked yet')).toBeVisible();
+    await check.press('Enter');
+    await expect(lab.getByText('All results apply')).toBeVisible();
+  });
+
+  test('a fixed pause gets no credit for noticing a missing reading', async ({ page }) => {
+    const lab = await openLab(page, course, 'browser-wait');
+    for (let step = 0; step < 4; step += 1) await lab.getByRole('slider', { name: 'Reading appears after' }).press('ArrowRight');
+    await expect(lab.getByText('The pause happened to be just long enough.')).toBeVisible();
+    await lab.getByRole('checkbox', { name: 'It never appears' }).press('Space');
+    await expect(lab.getByText('it stopped looking before the deadline')).toBeVisible();
+    await expect(lab.getByText('never shows it')).toBeVisible();
+    await lab.getByRole('combobox', { name: 'The test waits' }).selectOption('row');
+    await expect(lab.getByText('the test says so')).toBeVisible();
   });
 
   test('a failing input shrinks to the shortest label', async ({ page }) => {

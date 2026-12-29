@@ -42,7 +42,7 @@ export function ImpactMap() {
   const known = reached(start, sources);
   const all = reached(start, everySource);
   const missing = all.length - known.length;
-  return <Bench caption="Arrows follow the fee from one part to the next. Dotted lines are links that none of your sources has shown.">
+  return <Bench caption="These arrows show where the fee travels. In a map of needs, the arrows between booking and the calculator and between the report and the ledger point the other way. Dotted lines are links that none of your sources has shown.">
     <PlotStage formula={`${names[start]} changes`} status={missing ? `${missing} not found yet` : 'All found'} tone={missing ? 'danger' : 'success'}>
       <MapDrawing start={start} sources={sources} known={known} />
     </PlotStage>
@@ -70,8 +70,8 @@ export function DebtBreakEven() {
       <Drawing height={250} maxWidth={620} label={`${changes} changes save ${saved} hours. The work costs ${cost} hours.`}>
         {width => <FigurePlot x={48} y={36} w={width - 68} h={158} xDomain={[0, 12]} yDomain={[0, 80]} xTicks={[0, 4, 8, 12]} yTicks={[0, 20, 40, 60, 80]} yLabel="hours" xLabel="later changes">
           {(px, py) => <>
-            <path d={`M${px(0)} ${py(cost)}H${px(12)}`} stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 4" /><Label x={px(0) + 6} y={py(cost) - 7} anchor="start" size={13} tone={tone.limit}>work {cost} h</Label>
-            <Curve points={[[0, 0], [12, 12 * saving]]} px={px} py={py} tone={tone.next} />
+            <path d={`M${px(0)} ${py(cost)}H${px(12)}`} stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 4" />
+            <Curve points={[[0, 0], [12, 12 * saving]]} px={px} py={py} tone={tone.next} /><Label x={px(0) + 6} y={py(cost) - 7} anchor="start" size={13} tone={tone.limit}>work {cost} h</Label>
             <path d={`M${px(changes)} ${py(0)}V${py(saved)}`} stroke={colour} strokeWidth="2" /><circle cx={px(changes)} cy={py(saved)} r="7" fill={colour} />
           </>}
         </FigurePlot>}

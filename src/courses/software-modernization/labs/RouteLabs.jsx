@@ -63,7 +63,7 @@ export function RouteShare() {
       <ChipToggle label="Send saves there too" checked={saves} onChange={setSaves} />
     </ControlGroup>
     <Result items={[['Routes moved at the router', `${moved} of 3`], ['Callers that still need the earlier app', old], ['Programs that write to the ledger', writers]]}>
-      {writers > 1 ? 'Saves now go to the new version, but the month-end job still writes through the earlier one. Move or stop it before the saves.'
+      {writers > 1 ? 'Saves now go to the new version, but the month-end job still writes through the earlier one. Move the job and the saves together, or stop the job before you move the saves.'
         : moved === 0 ? 'The router is in place and changes nothing. That is the safe first step.'
           : quotes === 'training' ? 'Only the training desk works with the new quotes. A fault there affects few people.' : 'All quotes have moved. Saves and the month-end job keep the earlier application busy.'}
     </Result>
@@ -103,7 +103,8 @@ export function VersionPairs() {
     <Result items={[['Pairs that can meet', meeting.length], ['Failing now', broken], ['Adapter', adapter ? 'in place' : 'none']]}>
       {broken ? 'An old client that refuses unknown fields has reached the new service.'
         : adapter && client.includes('old') && service.includes('new') ? 'The adapter leaves out the new field for old clients, so this order works too.'
-          : first === 'client' ? 'New clients accept both replies, so the service can follow later.' : step === 0 ? 'Only the old versions are in use.' : 'Every old client has gone, so nobody refuses the new field.'}
+          : step === 0 ? `Only the old versions are in use. The ${first} is released first.` : step === 4 ? 'Both sides are new.' + (first === 'client' ? ' No failing pair met on the way.' : '')
+            : first === 'client' ? 'New clients accept both replies, so the service can follow later.' : 'Every old client has gone, so nobody refuses the new field.'}
     </Result>
   </Bench>;
 }

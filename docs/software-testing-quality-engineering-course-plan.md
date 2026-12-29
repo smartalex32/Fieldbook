@@ -106,7 +106,7 @@ Every lesson opens with an everyday situation. `content/diagrams.js` holds the t
 | `boundary-design` | `partitions-boundaries` | Add depths and compare expected and observed decisions | Whole numbers only. One strict comparison at the upper end |
 | `station-states` | `decisions-and-states` | Send events, use every transition and find an extra record | Three states, three events, one possible fault |
 | `coverage-detection` | `coverage-and-mutation` | Change inputs and the assertion and see which mutants survive | Two decision outcomes and three selected mutants |
-| `parser-inputs` | `properties-and-parser-inputs` | Generate four kinds of label and shrink a failure | Fixed seed, 40 inputs of each kind, at most one fault in each parser |
+| `parser-inputs` | `properties-and-parser-inputs` | Generate five kinds of label and shrink a failure | Fixed seed, 40 inputs of each kind, at most one fault in each parser |
 | `controlled-clock` | `doubles-and-isolation` | Set the time, the comparison and the source of the age | One reading and one clock correction of 30 s |
 | `test-first` | `tdd-and-bdd` | Add agreed examples and choose the smallest code that passes | Five versions of one line of code |
 | `contract-check` | `contracts-and-integration` | Change the provider and see which check stops a wrong depth | One reply and an unchanged consumer |

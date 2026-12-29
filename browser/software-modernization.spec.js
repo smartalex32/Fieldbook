@@ -78,7 +78,7 @@ for (const width of [320, 1280]) {
     await page.goto(capstone);
     await main.getByRole('link', { name: 'Recover after a cutover', exact: true }).click();
     await expect(page).toHaveURL(base + '/recover-after-cutover');
-    for (const operation of ['K41', 'K42', 'K43, commit found', 'K43, no commit']) {
+    for (const operation of ['K41', 'K42', 'K43, found', 'K43, not found']) {
       await expect(main.getByRole('cell', { name: operation, exact: true })).toBeVisible();
     }
     await fits(page, width);
