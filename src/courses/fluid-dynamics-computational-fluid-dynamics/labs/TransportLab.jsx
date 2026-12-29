@@ -54,18 +54,16 @@ export default function TransportLab() {
   const [requestedSteps, setSteps] = useState(20);
   const [playing, setPlaying] = useState(false);
   const elapsed = useRef(0);
-  const latest = useRef(requestedSteps);
-  latest.current = requestedSteps;
   const result = useMemo(() => transportPulse(scheme, cells, courant, requestedSteps),
     [scheme, cells, courant, requestedSteps]);
+  const canAdvance = result.nextStep !== null;
   usePlayback({
-    playing,
+    playing: playing && canAdvance,
     onTick: dt => {
       elapsed.current += dt;
       if (elapsed.current < 0.18) return;
       elapsed.current = 0;
-      if (latest.current >= stepLimit) setPlaying(false);
-      else setSteps(latest.current + 1);
+      if (canAdvance) setSteps(result.nextStep);
     },
   });
   const { min, max, width, timeStep, time, steps, haltedAt, stable, computed, exact, mass,
@@ -81,6 +79,7 @@ export default function TransportLab() {
   const badge = haltedAt || !stable ? 'UNSTABLE' : hasUndershoot ? 'UNDERSHOOT' : 'STABLE';
   const tone = haltedAt || !stable ? 'danger' : hasUndershoot ? 'signal' : 'success';
   const stepTo = value => {
+    elapsed.current = 0;
     setPlaying(false);
     setSteps(value);
   };
@@ -99,24 +98,24 @@ export default function TransportLab() {
       </Chart>
       <SeriesKey entries={[['Exact transported cell averages', 'reference'], ['Numerical update', 'model']]} />
       <div className="cfd-stage-foot">
-        <PlaybackBar playing={playing && requestedSteps < stepLimit} disabled={requestedSteps >= stepLimit}
+        <PlaybackBar playing={playing && canAdvance} disabled={!canAdvance}
           onTogglePlay={() => setPlaying(on => !on)} onReset={() => stepTo(0)}
           readout={'Step ' + steps + ' of ' + requestedSteps + ' · t ' + time.toFixed(2) + ' s'} />
       </div>
     </PlotStage>
     <Controls>
-      <LabSelect name="Transport scheme" choices={Object.entries(schemes)} value={scheme} onChange={setScheme} />
+      <LabSelect name="Transport scheme" choices={Object.entries(schemes)} value={scheme} onChange={value => { setPlaying(false); setScheme(value); }} />
       <LabSelect name="Transport grid" choices={cellCounts.map(count => [count, count + ' cells'])}
-        value={cells} onChange={value => setCells(Number(value))} />
+        value={cells} onChange={value => { setPlaying(false); setCells(Number(value)); }} />
       <Slider name="Courant number (cell widths travelled per step)" min={0} max={1.2} step={0.05} value={courant}
-        onChange={setCourant} format={value => value.toFixed(2)} />
+        onChange={value => { setPlaying(false); setCourant(value); }} format={value => value.toFixed(2)} />
       <Slider name="Requested time steps" min={0} max={stepLimit} value={requestedSteps}
         onChange={stepTo} format={value => value + ' steps'} />
       <div className="cfd-step-buttons">
         <button type="button" className="button" aria-disabled={requestedSteps === 0}
-          onClick={() => stepTo(Math.max(0, requestedSteps - 1))}>Previous step</button>
-        <button type="button" className="button" aria-disabled={requestedSteps === stepLimit}
-          onClick={() => stepTo(Math.min(stepLimit, requestedSteps + 1))}>Next step</button>
+          onClick={() => stepTo(Math.max(0, (haltedAt ?? requestedSteps) - 1))}>Previous step</button>
+        <button type="button" className="button" aria-disabled={!canAdvance}
+          onClick={() => canAdvance && stepTo(result.nextStep)}>Next step</button>
       </div>
     </Controls>
     <p className="cfd-status" data-warning={!stable || hasUndershoot}>{status}</p>
@@ -130,7 +129,7 @@ export default function TransportLab() {
       ['RMS error', concentration(rmsError) + ' kg/m³'],
       ...(numericalDiffusivity === null ? [] : [['Upwind numerical diffusivity', numericalDiffusivity.toFixed(4) + ' m²/s']]),
     ]} />
-    <Takeaway>Upwind smears the square pulse but never overshoots. Lax–Wendroff keeps it sharper but rings below zero. The centred scheme is unstable at any Courant number above zero, so its wiggles grow every step. Every scheme keeps the signed mass, so mass alone cannot prove a run is right.</Takeaway>
+    <Takeaway>At C = 0 no time passes. Between 0 and 1, upwind blurs the pulse but stays between neighbouring values. Lax–Wendroff can dip below zero. At C = 1 both shift the pulse exactly one cell per step. Above 1 both can overshoot. The centred scheme is unstable for any positive C here. Every scheme keeps the signed mass, so mass alone cannot prove a run is right.</Takeaway>
     <p className="lab-caption">Exact translated pulse and discretized teaching model. The periodic 4 m channel has 1 m/s speed, a 1 m² section and zero physical diffusivity. The concentration is a cell average. This model has no measured plume or field boundary.</p>
     <ExactValues label="Concentration and signed error by cell" columns={['Centre (m)', 'Exact (kg/m³)', 'Computed (kg/m³)', 'Error (kg/m³)']}
       rows={computed.map((value, i) => [(width * (i + 0.5)).toFixed(3), concentration(exact[i]), concentration(value),

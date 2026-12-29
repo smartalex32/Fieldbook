@@ -4,9 +4,17 @@
 
 ## Visible errors and mismatches
 
-- `labs/TransportLab.jsx:133` says upwind never overshoots. In `labs/transport-model.js:37–42` one step at C=1.2 takes a 0 cell behind a 1 upstream value to 1.2, and the opposite edge to −0.2. Say “Upwind stays between neighbouring values for 0≤C≤1. Exactly at one the pulse shifts by a whole cell.” At C=1 Lax–Wendroff also shifts exactly. At zero no scheme advances physical time.
-- `labs/TransportLab.jsx:60–69,102–104` advances requested steps after the numerical trace stops. Running transportPulse with 40 cells, C=1.2 and 40 requests gives first rejected steps 19,26,35 for Lax–Wendroff, centred and upwind. Playback checks only 40. Pause on the first rejected step and retain the last valid state and time.
-- `labs/WallLayerLab.jsx:176` makes the Mach 0.3 rule mandatory. The model gives (1+0.2×0.30²)^2.5−1=4.56% density rise on bringing the flow to rest. A 1% budget and a 10% budget give different decisions. Ask for the permitted error and conditions instead of prescribing a universal switch.
+The reproductions below describe the original source at `ea3499c7`. Use `git show ea3499c7:src/courses/fluid-dynamics-computational-fluid-dynamics/path` for those line numbers. The status at the start of each item records this correction pass. The rest of the plan describes future work.
+
+- **Corrected.** Explained zero, partial and full shifts, overshoot and instability. [`labs/TransportLab.jsx:132`](../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/TransportLab.jsx#L132)
+  - Before — `labs/TransportLab.jsx:133` says upwind never overshoots. In `labs/transport-model.js:37–42` one step at C=1.2 takes a 0 cell behind a 1 upstream value to 1.2, and the opposite edge to −0.2. Say “Upwind stays between neighbouring values for 0≤C≤1. Exactly at one the pulse shifts by a whole cell.” At C=1 Lax–Wendroff also shifts exactly. At zero no scheme advances physical time.
+  - Check — One step at 1.2 produces −0.2 and 1.2. Check zero elapsed time at C = 0 and a one-cell shift at C = 1.
+- **Corrected.** The model gives no next step after rejection. Playback and stepping honour that stop and Previous returns to the last completed step. [`labs/transport-model.js:57`](../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/transport-model.js#L57) · [`labs/TransportLab.jsx:59`](../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/TransportLab.jsx#L59) · [`labs/TransportLab.jsx:101`](../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/TransportLab.jsx#L101)
+  - Before — `labs/TransportLab.jsx:60–69,102–104` advances requested steps after the numerical trace stops. Running transportPulse with 40 cells, C=1.2 and 40 requests gives first rejected steps 19,26,35 for Lax–Wendroff, centred and upwind. Playback checks only 40. Pause on the first rejected step and retain the last valid state and time.
+  - Check — After the three rejected steps, completed times stay at 2.16, 3.00 and 4.08 s respectively. Reset returns to step zero.
+- **Corrected.** Replaced the universal cut-off with the density change and a question about error tolerance. [`labs/WallLayerLab.jsx:176`](../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/WallLayerLab.jsx#L176)
+  - Before — `labs/WallLayerLab.jsx:176` makes the Mach 0.3 rule mandatory. The model gives (1+0.2×0.30²)^2.5−1=4.56% density rise on bringing the flow to rest. A 1% budget and a 10% budget give different decisions. Ask for the permitted error and conditions instead of prescribing a universal switch.
+  - Check — The stagnation density ratio at Mach 0.30 is about 1.046.
 - Scoring. No wrong key established. `assessments.js:72` correctly limits averaging to the open interval.
 
 ## Sequence and shared models

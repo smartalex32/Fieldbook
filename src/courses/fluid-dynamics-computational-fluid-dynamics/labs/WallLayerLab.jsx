@@ -173,7 +173,7 @@ function GasRatios() {
       ['Sound speed', ratio.soundSpeed.toFixed(2) + ' m/s'],
       ['Static to stagnation density increase', ((ratio.density - 1) * 100).toFixed(2) + '%'],
     ]} />
-    <Takeaway>Below about Mach 0.3 the density at the probe nose rises by less than 5%, so a constant-density model is usually acceptable. Above it the bars separate quickly and density changes must be modelled.</Takeaway>
+    <Takeaway>At Mach 0.3 the air becomes about 4.6% denser as it stops at the probe nose. How much error can you allow? Check local speeds, heating and pressure changes before assuming constant density.</Takeaway>
     <p className="lab-caption">Analytical teaching reference for dry air at 288.15 K. Stagnation ratios assume reversible adiabatic deceleration in a perfect gas. They cannot represent loss through shocks or heating in a real duct.</p>
     <ExactValues label="Stagnation values at the chosen Mach number" columns={['Mach', 'Temperature ratio', 'Pressure ratio', 'Density ratio']}
       rows={[[mach.toFixed(2), ratio.temperature.toFixed(4), ratio.pressure.toFixed(4), ratio.density.toFixed(4)]]} />
