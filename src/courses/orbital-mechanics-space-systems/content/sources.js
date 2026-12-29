@@ -8,6 +8,7 @@ export const sources = {
   drag: { label: 'MIT 16.346, lecture 28 · Effect of atmospheric drag on satellite orbits', url: mit + '821eea8e59931990b954f9af04dd754a_lec_28.pdf' },
   rk: { label: 'MIT 16.346, lecture 33 · Runge–Kutta method of numerical integration', url: mit + '5180b58ee82654aa5a341d146ae81a53_lec_33.pdf' },
   covariance: { label: 'MIT 16.346, lecture 22 · Covariance, information and estimator matrices', url: mit + '311d5c5c6ad73b874fc534fb20e2081a_lec_22.pdf' },
+  earthSize: { label: 'National Geospatial-Intelligence Agency · World Geodetic System 1984, defining parameters', url: 'https://earth-info.nga.mil/?action=wgs84&dir=wgs84' },
   parameters: { label: 'NASA/JPL Solar System Dynamics · Astrodynamic parameters (DE440)', url: 'https://ssd.jpl.nasa.gov/astro_par.html' },
   iers: { label: 'IERS Conventions (2010), chapter 5 · ITRS to GCRS', url: 'https://iers-conventions.obspm.fr/chapter5.php' },
   geopotential: { label: 'IERS Conventions (2010), chapter 6 · Geopotential', url: 'https://iers-conventions.obspm.fr/chapter6.php' },

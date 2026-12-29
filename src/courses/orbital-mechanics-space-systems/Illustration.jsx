@@ -2,73 +2,11 @@ import React, { useId } from 'react';
 import { AngleArc, Arrow, Dimension, EarthGlyph, HaloLabel, svgColors } from '../../components/lab/FigureKit.jsx';
 import StaticFigure from '../../components/StaticFigure.jsx';
 
-function Gravity() {
-  // Earth centre at (162, 154), orbit radius 92, spacecraft at +38 deg CCW from +x.
-  const cx = 162;
-  const cy = 154;
-  const sx = 234.5;
-  const sy = 97.4;
+import { diagrams } from './content/diagrams.js';
+import gravity from './figures/gravity.jsx';
+import shape from './figures/shape.jsx';
 
-  return (
-    <StaticFigure fitPhone
-      title="Free fall in an inertial frame"
-      caption="View along the fixed inertial +z axis towards Earth. The curved arrow shows Earth’s surface rotating inside the fixed x–y axes. Position is measured from the centre, velocity is tangent, and acceleration points inward. Vector lengths use separate scales."
-      viewBox="0 0 450 250"
-    >
-      {/* Out-of-plane +z indicator */}
-      <circle cx="28" cy="26" r="7" fill="none" stroke={svgColors.muted} strokeWidth="1.4" />
-      <circle cx="28" cy="26" r="2.2" fill={svgColors.muted} />
-      <HaloLabel x={41} y={30} anchor="start" size={14.2} mono fill={svgColors.muted}>
-        +z (out)
-      </HaloLabel>
-
-      {/* Fixed inertial x-y axes */}
-      <Arrow x1={cx} y1={cy} x2={412} y2={cy} color={svgColors.axis} width={1.4} head={6.5} />
-      <Arrow x1={cx} y1={cy} x2={cx} y2={20} color={svgColors.axis} width={1.4} head={6.5} />
-      <HaloLabel x={420} y={158} anchor="start" size={14.2} mono fill={svgColors.ink}>+x</HaloLabel>
-      <HaloLabel x={150} y={26} anchor="end" size={14.2} mono fill={svgColors.ink}>+y</HaloLabel>
-
-      {/* Circular orbit path */}
-      <circle cx={cx} cy={cy} r="92" fill="none" stroke={svgColors.muted} strokeWidth="1.6" strokeDasharray="5 4" />
-
-      {/* Earth with surface spin arrow (CCW eastward) */}
-      <EarthGlyph cx={cx} cy={cy} r={40} label="" />
-      <HaloLabel x={cx} y={cy + 29} size={14.2} weight={650} fill={svgColors.ink} halo={svgColors.surfaceMuted}>Earth</HaloLabel>
-      <path d="M 115 166 A 48 48 0 0 0 137 195" fill="none" stroke={svgColors.secondary} strokeWidth="2.1" strokeLinecap="round" />
-      <polygon points="141,197 132,197 137,189" fill={svgColors.secondary} />
-      <HaloLabel x={18} y={218} anchor="start" size={14.2} fill={svgColors.secondary}>
-        Earth spin
-      </HaloLabel>
-      <line x1="84" y1="212" x2="122" y2="188" stroke={svgColors.secondary} strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
-
-      {/* Position vector r (slightly lower-right of radial line) */}
-      <Arrow x1={cx + 3} y1={cy + 3.5} x2={sx + 2.5} y2={sy + 3.5} color={svgColors.muted} width={2} head={7} />
-      <line x1="210" y1="125" x2="260" y2="134" stroke={svgColors.muted} strokeWidth="1" strokeDasharray="2 2" opacity="0.75" />
-      <HaloLabel x={265} y={138} anchor="start" size={14.2} fill={svgColors.muted}>
-        Position from centre (r)
-      </HaloLabel>
-
-      {/* Inward gravitational acceleration a_g (slightly upper-left of radial line) */}
-      <Arrow x1={sx - 2.5} y1={sy - 3.5} x2={196} y2={122} color={svgColors.warning} width={2.4} head={7.5} />
-      <line x1="219" y1="104" x2="260" y2="108" stroke={svgColors.warning} strokeWidth="1" strokeDasharray="2 2" opacity="0.8" />
-      <HaloLabel x={265} y={112} anchor="start" size={14.2} fill={svgColors.warning}>
-        Inward acceleration (a<tspan dy="3" fontSize="9.5">g</tspan><tspan dy="-3">)</tspan>
-      </HaloLabel>
-
-      {/* Tangent velocity vector v */}
-      <Arrow x1={sx} y1={sy} x2={194} y2={45} color={svgColors.primary} width={2.5} head={8} />
-      <HaloLabel x={206} y={44} anchor="start" size={14.2} fill={svgColors.primary}>
-        Velocity (v)
-      </HaloLabel>
-
-      {/* Spacecraft */}
-      <circle cx={sx} cy={sy} r="5.2" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.8" />
-      <HaloLabel x={250} y={84} anchor="start" size={14.2} fill={svgColors.ink}>
-        Spacecraft
-      </HaloLabel>
-    </StaticFigure>
-  );
-}
+const drawings = { ...gravity, ...shape };
 
 function Anomalies() {
   const cx = 176;
@@ -347,65 +285,7 @@ function Determination() {
   );
 }
 
-function FallingAroundEarth() {
-  const clipId = useId();
-  // Earth centre at (116, 260), R_earth = 148, satellite at (116, 56) -> R_orbit = 204.
-  return (
-    <StaticFigure fitPhone
-      title="Sideways motion in free fall"
-      caption="All paths start at the same height. Without gravity the satellite coasts straight ahead; too slow and it strikes Earth. At orbital speed it falls at the same rate Earth’s surface curves away."
-      viewBox="0 0 450 232"
-    >
-      <defs>
-        <clipPath id={clipId}>
-          <rect x="0" y="0" width="450" height="232" />
-        </clipPath>
-      </defs>
-
-      <g clipPath={`url(#${clipId})`}>
-        {/* Curved Earth limb */}
-        <circle cx="116" cy="260" r="154" fill={svgColors.secondary} fillOpacity="0.08" />
-        <circle cx="116" cy="260" r="148" fill={svgColors.surfaceMuted} stroke={svgColors.secondary} strokeWidth="2.2" />
-
-        {/* Straight coast without gravity */}
-        <line x1="116" y1="56" x2="352" y2="56" stroke={svgColors.muted} strokeWidth="2" strokeDasharray="6 4" />
-
-        {/* Sub-orbital trajectory (too slow, impacts surface) */}
-        <path d="M 116 56 Q 178 56 216 151" fill="none" stroke={svgColors.warning} strokeWidth="2" strokeDasharray="4 3" />
-        <circle cx="216" cy="151" r="3.5" fill={svgColors.warning} />
-
-        {/* Circular orbit matching Earth curvature (r = 204 around (116, 260)) */}
-        <path d="M 116 56 A 204 204 0 0 1 308 190" fill="none" stroke={svgColors.primary} strokeWidth="3" strokeLinecap="round" />
-
-        {/* Vertical gravitational drop from straight line to circular orbit at x = 250 */}
-        <Arrow x1={250} y1={58} x2={250} y2={104} color={svgColors.muted} width={1.4} head={5.5} dashed="3 2" />
-        <HaloLabel x={258} y={84} anchor="start" size={14.2} fill={svgColors.muted}>Continuous fall</HaloLabel>
-
-        {/* Initial velocity & inward gravity vectors */}
-        <Arrow x1={116} y1={56} x2={170} y2={56} color={svgColors.primary} width={2.4} head={7} />
-        <Arrow x1={116} y1={62} x2={116} y2={102} color={svgColors.secondary} width={2.2} head={7} />
-
-        {/* Satellite dot */}
-        <circle cx="116" cy="56" r="5.2" fill={svgColors.primary} stroke={svgColors.plot} strokeWidth="1.8" />
-
-        {/* Labels */}
-        <HaloLabel x={104} y={48} anchor="end" size={14.2} fill={svgColors.ink}>Satellite</HaloLabel>
-        <HaloLabel x={242} y={42} anchor="middle" size={14.2} fill={svgColors.muted}>Without gravity</HaloLabel>
-        <HaloLabel x={104} y={88} anchor="end" size={14.2} fill={svgColors.secondary}>Gravity</HaloLabel>
-        <HaloLabel x={116} y={184} anchor="middle" size={14.2} weight={700} fill={svgColors.ink} halo={svgColors.surfaceMuted}>
-          Earth
-        </HaloLabel>
-        <HaloLabel x={224} y={138} anchor="start" size={14.2} fill={svgColors.warning}>Too slow</HaloLabel>
-        <HaloLabel x={306} y={136} anchor="start" size={14.2} fill={svgColors.primary}>Orbital speed</HaloLabel>
-        <HaloLabel x={306} y={154} anchor="start" size={14.2} weight={500} fill={svgColors.muted}>(falls around Earth)</HaloLabel>
-      </g>
-    </StaticFigure>
-  );
-}
-
 const figures = {
-  'why-a-satellite-stays-up': FallingAroundEarth,
-  'gravity-and-state': Gravity,
   'orbital-time-of-flight': Anomalies,
   'reference-frames': Frames,
   'impulsive-manoeuvres': Transfer,
@@ -413,7 +293,12 @@ const figures = {
   'orbit-determination': Determination,
 };
 
-export default function Illustration({ lesson }) {
-  const Figure = figures[lesson.id];
+export default function Illustration({ lesson, figure = lesson.mainFigure ?? lesson.id }) {
+  if (Object.hasOwn(diagrams, figure)) {
+    const [title, caption] = diagrams[figure];
+    const [height, Drawing] = drawings[figure];
+    return <StaticFigure fitPhone title={title} caption={caption} viewBox={'0 0 400 ' + height}><Drawing /></StaticFigure>;
+  }
+  const Figure = figures[figure];
   return Figure ? <Figure /> : null;
 }

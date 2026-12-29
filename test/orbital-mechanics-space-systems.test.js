@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import { ascendingCrossing, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
+import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
 import course from '../src/courses/orbital-mechanics-space-systems/course.js';
 import {
   acceleration, conicState, cross, dot, dragAcceleration, EARTH_RADIUS, EARTH_SPIN, earthFixedPosition,
@@ -66,7 +67,8 @@ test('source map and outline agree with lesson IDs, dependencies and media', asy
     const lesson = indexed.lessonsById.get(id);
     assert.deepEqual(lesson.prerequisites ?? [], expected, id);
     assert.equal(Boolean(lesson.lab), media.startsWith('Lab'), id);
-    assert.equal(lesson.illustration, media.trim() === 'Figure', id);
+    // The later visual plan adds in-flow drawings to the original outline.
+    assert.equal(lesson.illustration, media.trim() === 'Figure' || Object.hasOwn(diagrams, lesson.mainFigure ?? id), id);
   }
 });
 
@@ -308,4 +310,21 @@ test('node landmarks and circular phase conventions survive camera changes', () 
   }
   assert.equal(ascendingCrossing(at(55, 180, 1.4)), null);
   nearVector(projectOrbit([1, 2, 3], 0, Math.PI / 2), [1, 2], 1e-12);
+});
+
+test('the first six lessons place the planned drawings in reading order', () => {
+  const ids = indexed.lessons.slice(0, 6).flatMap(lesson => {
+    const figures = lesson.concepts.flatMap(({ title }) => title === lesson.figureAfter
+      ? [lesson.mainFigure ?? lesson.id] : lesson.conceptFigures?.[title] ?? []);
+    assert.ok(lesson.illustration);
+    return figures;
+  });
+  assert.deepEqual(ids, [
+    'why-a-satellite-stays-up', 'turn-arrows',
+    'fork-state', 'gravity-and-state', 'radius-law',
+    'energy-ledger', 'normal-hand', 'equal-slices',
+    'focus-family', 'apsis-rule', 'period-rail',
+    'hinged-card', 'date-dot', 'node-angles', 'circle-origin',
+  ]);
+  for (const id of ids) assert.ok(diagrams[id]?.every(Boolean), id);
 });

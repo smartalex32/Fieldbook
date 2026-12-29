@@ -11,13 +11,15 @@ export const freeFall = {
   summary: 'Follow a freely moving object as gravity bends its path around Earth.',
   outcome: 'Explain how sideways motion and an inward pull can produce an orbit.',
   minutes: 4, intro: true, questions: [], illustration: true,
+  intuition: 'Throw a ball sideways and it hits the ground. What if it travelled so far while falling that the ground curved away beneath it?',
   figureAfter: 'Sideways motion carries the satellite past the ground',
+  conceptFigures: { 'An arrow can change while its length stays the same': 'turn-arrows' },
   concepts: [
-    { title: 'Gravity reaches above the atmosphere', text: 'A satellite is an object moving around another body under gravity. The Moon is a natural satellite of Earth. An artificial satellite can coast with its engine off. At each instant Earth pulls it towards the centre, just as Earth pulls a dropped stone.' },
-    { title: 'Sideways motion carries the satellite past the ground', text: 'At a given instant the satellite has a direction of travel. Without gravity it would continue along a straight line in that direction. As time passes, gravity bends its path inward. With sufficient sideways speed and a path clear of the surface and appreciable air resistance, it can keep falling around Earth.' },
-    { title: 'An arrow can change while its length stays the same', text: 'Velocity describes both speed and direction. An arrow drawn along the path shows the direction, and its length can represent the speed. On a circular orbit the speed stays steady while the arrow keeps turning. Acceleration is the rate at which velocity changes, so the satellite accelerates even on that circle.' },
+    { title: 'Gravity reaches above the atmosphere', text: 'Earth pulls a dropped ball towards its centre. That pull, gravity, reaches all the way to the Moon. The Moon also falls around Earth. Any object that travels around another body under gravity is a satellite. Its path is an orbit.' },
+    { title: 'Sideways motion carries the satellite past the ground', text: 'Imagine releasing a spacecraft high enough for air resistance to be tiny. Without gravity it would go straight on. That straight line along its initial direction is the tangent. Gravity pulls the craft below the tangent. With the right sideways speed, it falls just far enough to stay the same distance from Earth’s centre. It can circle Earth with its engine off.\n\nAt 7000 kilometres (km) from the centre, a craft on a circular orbit travels about 75 km in ten seconds. It ends up about 407 metres (m) below the tangent. The drawing exaggerates this small drop so you can see it.' },
+    { title: 'An arrow can change while its length stays the same', text: 'Speed tells us how fast the spacecraft moves. Here it covers about 7.55 kilometres each second (km/s). Velocity tells us both speed and direction. Draw an arrow along the tangent. Its length shows speed and its tip points the way the craft is moving.\n\nAfter a quarter of a circle the arrow has turned through 90 degrees (90°). It still has the same length. Acceleration means the rate at which velocity changes. The change in direction alone tells us the craft is accelerating.' },
   ],
-  sources: [spaceFlight],
+  sources: [spaceFlight, sources.parameters],
 };
 
 export const geometry = {
@@ -25,13 +27,17 @@ export const geometry = {
   title: 'What information describes an orbit?',
   summary: 'Separate the shape of a path, its tilt in space and a satellite’s place along it.',
   outcome: 'Explain why drawing an ellipse leaves the satellite’s position undetermined.',
-  minutes: 3, intro: true, prerequisites: ['conic-trajectories'], questions: [], illustration: false,
+  minutes: 3, intro: true, prerequisites: ['conic-trajectories'], questions: [], illustration: true,
+  intuition: 'Tilt a paper hoop over a globe. If you put it down, what would someone else need to know to put it back exactly?',
+  figureAfter: 'An ellipse can be lifted off the page',
+  mainFigure: 'hinged-card',
+  conceptFigures: { 'The moving dot needs a date': 'date-dot' },
   concepts: [
-    { title: 'An ellipse can be lifted off the page', text: 'A closed two-body orbit lies in a flat plane. An ellipse drawn on a transparent sheet has a size and a stretch. Tilting or turning the sheet changes where that path lies in space while preserving both its size and its stretch.' },
-    { title: 'There is a reference for each angle', text: 'For an Earth orbit, the equator supplies a reference plane. The tilted orbit crosses this plane twice on a circuit. The crossing where the satellite moves north gives a landmark for describing the orientation. Within the tilted plane, the nearest point to Earth supplies a second landmark unless the orbit is circular.' },
-    { title: 'The moving dot needs a date', text: 'Many satellites could occupy the same path at different places. A set of orbital elements uses distances, a measure of stretch and angles to specify the path and one satellite’s place at a particular instant. This instant is called the epoch.' },
+    { title: 'An ellipse can be lifted off the page', text: 'The equator is the circle halfway between Earth’s poles. Imagine a flat sheet through that circle. This is our reference plane, the surface we measure tilt from.\n\nDraw an ellipse on a second sheet and hinge it to the first along a line through Earth’s centre. Lift it through 55°. From your seat the oval may look narrower. Looking straight at the lifted sheet, you would see the same ellipse you drew.' },
+    { title: 'There is a reference for each angle', text: 'The tilted orbit crosses the equator’s plane twice each circuit. Pick the crossing where the satellite travels northwards. This gives you a starting direction in the tilted sheet. Measure from there to the point closest to Earth. On a circle every point is equally close, so you can start at the crossing itself.' },
+    { title: 'The moving dot needs a date', text: 'Trace the path with your finger. Mark where the satellite is now and write down the time. On a circle of radius 7000 kilometres (km), a lap takes about 5828.5 seconds (s). Just 1457 seconds later the same satellite is a quarter of a lap further on.\n\nOrbital elements are numbers giving the size, shape and orientation of the orbit and the satellite’s place on it. Record the date and time those numbers describe. That instant is the epoch.' },
   ],
-  sources: [sources.esa, sources.timeOfFlight],
+  sources: [sources.esa, sources.timeOfFlight, sources.parameters],
 };
 
 export const orbitalClock = {

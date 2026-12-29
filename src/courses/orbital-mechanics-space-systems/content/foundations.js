@@ -6,90 +6,171 @@ export const gravity = {
   id: 'gravity-and-state',
   title: 'Gravity and the orbital state',
   prerequisites: ['why-a-satellite-stays-up'],
-  summary: 'Describe where a satellite is, how it is moving, when those values apply and how gravity changes its motion.',
-  outcome: 'Specify an inertial state and calculate central gravitational acceleration.',
+  summary: 'Describe a satellite’s position and motion at one instant and find how hard gravity pulls there.',
+  outcome: 'Give enough information to predict motion and calculate acceleration towards Earth.',
   minutes: 14,
   markdown: true,
-  intuition: 'An Earth observation spacecraft moves sideways while gravity pulls inward. Its velocity changes direction continuously, so free fall can trace a closed path around Earth.',
+  intuition: 'Two drivers pass the same junction in opposite directions. Where will each be a minute later? The location of the junction alone cannot tell you.',
   figureAfter: 'Read the Earth-centred sketch',
+  conceptFigures: {
+    'A position needs a velocity': 'fork-state',
+    'Acceleration points inward': 'radius-law',
+  },
   concepts: [
-    { title: 'A position needs a velocity', text: 'The **state** is the position vector and velocity vector at a named **epoch**, the instant when they apply. Use right-handed Cartesian column vectors with an Earth-centred inertial origin for the teaching model. State the frame definition, time scale and units alongside the numbers. Two spacecraft at the same position can have different futures because they have different velocities.' },
-    { title: 'Read the Earth-centred sketch', text: math`Look down the fixed inertial $+z$ axis. The $+x$ and $+y$ axes in the drawing stay aligned with distant directions while Earth’s surface turns about the centre. A surface mark would move through the inertial axes over time. At the chosen instant, the observation spacecraft is 7000 km along $+x$ from the centre. Its circular speed of about 7.55 km/s is along $+y$, so its velocity is tangent to the path. Acceleration is along $-x$: it turns the velocity inward. Altitude is measured from the surface, so for a reference radius of 6378.137 km the altitude is about 622 km. The following force law takes the full 7000 km as its radius.` },
-    { title: 'Acceleration points inward', text: math`Newton’s second law gives acceleration as force per unit mass. In Newtonian gravity, point masses separated by $r$ attract with magnitude $Gm_1m_2/r^2$, where $G$ is the gravitational constant and $m_1,m_2$ are their masses. Subtract the two accelerations to obtain the relative two-body equation $$\ddot{\mathbf r}=-\mu\frac{\mathbf r}{r^3},\qquad \mu=G(m_1+m_2).$$ The spacecraft mass is negligible for the Earth case. Take $\mu=3.98600436\times10^{14}$ m³/s² and use $r=\|\mathbf r\|$ in metres. The minus sign points toward Earth’s centre.` },
-    { title: 'From acceleration to prediction', text: math`The derivatives of the state are $\dot{\mathbf r}=\mathbf v$ and $\dot{\mathbf v}=\ddot{\mathbf r}$. Given a starting position and velocity and a rule for the forces, you can predict the state at a different time. That calculation is called **propagation**. Treat the bodies as points, or use the exterior field of a spherical mass. This model omits the atmosphere, Earth’s non-spherical field, the Sun and Moon, and thrust.` },
+    { title: 'A position needs a velocity', text: math`Imagine two possible flights past the same point, 7000 kilometres (km) from Earth’s centre. One heads north at 7.55 kilometres per second (km/s), the other south at the same speed. A second later the two possible positions are about 15.1 km apart.
+
+A **vector** is an arrow with a length and a direction. The position vector points from the centre to the craft. The velocity vector tells you how fast and which way it travels. Together they give the **state**. Record the **epoch**, the instant when both apply, with the date, time and the time scale used by the clock.` },
+    { title: 'Read the Earth-centred sketch', text: math`Choose a **frame**, an origin and three directions called axes. Here the origin is Earth’s centre. Our axes stay lined up with distant stars while Earth turns. We treat this frame as **inertial**, so we can use Newton’s laws without correcting for rotating axes.
+
+For **Cartesian coordinates**, write the three distances along perpendicular axes in a column. We list them in the order $x,y,z$. Point $+x$ to the right and $+y$ up the page. Curl your right fingers from $+x$ towards $+y$. Your thumb points along $+z$, out of the page. This is a right-handed frame. In this view we look down from the north pole, so both $x$ and $y$ lie in the equatorial plane.
+
+Take a circular orbit with position $(7000,0,0)$ km and velocity about $(0,7.55,0)$ km/s. The **radius** runs all the way from the centre. **Altitude** starts at the surface. Using a spherical Earth of radius 6378.137 km gives an altitude of 7000 − 6378.137 = 621.863 km.` },
+    { title: 'Acceleration points inward', text: math`At twice the distance, gravity gives a quarter of the acceleration. This **inverse-square law** uses the whole radius. With the craft on the positive $x$ axis, the pull is along $-x$.
+
+In the **two-body model**, only Earth and the craft attract one another. Call their masses $m_1$ and $m_2$ in kilograms. Multiply their sum by the gravitational constant $G$ to get the gravitational parameter $\mu=G(m_1+m_2)$. The craft adds so little that we use Earth’s value, often called Earth GM. It is $3.98600436\times10^{14}$ cubic metres per second squared (m³/s²).
+
+Write the position arrow as $\mathbf r$ and its length in metres as $r$. Divide by the length to get an arrow of length one. Reverse it and multiply by the strength $\mu/r^2$ to get the acceleration.
+$$\ddot{\mathbf r}=-\frac{\mu}{r^2}\frac{\mathbf r}{r}.$$
+The two dots mean the rate of change of velocity, measured in metres per second squared (m/s²).` },
+    { title: 'From acceleration to prediction', text: math`One dot means a rate of change with time. Position changes at the velocity $\dot{\mathbf r}=\mathbf v$ in metres per second (m/s). Velocity changes at the acceleration $\dot{\mathbf v}=\ddot{\mathbf r}$. Over a short time, use the velocity to update position and gravity to update velocity. Then calculate the pull again at the new position.
+
+Predicting a state at another time is **propagation**. Here we treat Earth as a sphere and the craft as a point outside it. We leave out air resistance, Earth’s bulge, the Sun, the Moon and thrust.` },
   ],
-  examples: [{ title: 'Acceleration at 7000 km radius', text: math`Use $r=7.00\times10^6$ m to obtain $\mu/r^2=8.13$ m/s². At $(r,0,0)$ the acceleration vector is approximately $(-8.13,0,0)$ m/s². Against a reference radius of 6378.137 km the altitude is about 622 km.` }],
+  examples: [{ title: 'Acceleration at 7000 km radius', text: math`Convert 7000 km to 7,000,000 m to match Earth’s gravitational parameter. Divide $3.98600436\times10^{14}$ by $7{,}000{,}000^2$. The result is 8.135 m/s² to three decimal places. At $(7000,0,0)$ km the acceleration is approximately $(-8.135,0,0)$ m/s².` }],
   questions: [
-    { prompt: 'An observation spacecraft sits on +y at 400 km altitude above a spherical Earth of radius 6,378 km. What radius enters the gravitational force law?', answer: 'The distance to Earth\'s centre is 6,378 km + 400 km = 6,778 km, or 6.778 million metres.' },
-    { prompt: 'An observation spacecraft sits on +y at 400 km altitude above a spherical Earth of radius 6,378 km. In which direction does gravitational acceleration point?', answer: 'Toward Earth\'s centre, along −y in the stated inertial coordinates.' }, { prompt: 'Compare gravitational acceleration at geocentric distances of 7000 km and 14,000 km.', answer: 'Doubling radius gives one quarter of the acceleration, so it falls from 8.13 m/s² to 2.03 m/s². The direction stays inward.' },
+    { prompt: 'A craft is 400 km above a spherical Earth of radius 6378 km. What radius enters the force law?', answer: 'Add the altitude to Earth’s radius. The distance from the centre is 6378 km + 400 km = 6778 km, or 6,778,000 m.' },
+    { prompt: 'The craft is on the positive y axis. In which direction does gravitational acceleration point?', answer: 'The position arrow points along +y. Reverse that arrow to point towards Earth’s centre, along −y.' },
+    { prompt: 'How does acceleration change between radii of 7000 km and 14,000 km?', answer: 'The radius doubles, so its square grows by a factor of four. Divide 8.135 m/s² by four to get about 2.034 m/s². The pull still points inwards.' },
   ],
-  takeaways: 'Carry epoch, frame and units with both vectors. Earth-centred radius and height above Earth describe different distances.',
-  sources: [sources.gravity, sources.parameters],
+  takeaways: 'Record the time, axes and units with both vectors. Use the distance from the centre in the gravity law.',
+  sources: [sources.gravity, sources.parameters, sources.earthSize],
 };
 
 export const energy = {
   id: 'energy-and-momentum',
   title: 'Energy, angular momentum and Kepler’s laws',
-  summary: 'Use energy and angular momentum, two quantities that stay constant in this model, to reason about orbit size, tilt and speed.',
-  outcome: 'Calculate specific energy and angular momentum from an inertial state.',
+  summary: 'Use two quantities that stay constant under gravity alone to explain the path and changes in speed.',
+  outcome: 'Calculate energy and angular momentum per kilogram from position and velocity.',
   minutes: 14,
   markdown: true,
   prerequisites: ['gravity-and-state'],
-  intuition: 'A spacecraft moves faster near periapsis, the closest point of its ellipse, than at apoapsis, its farthest point. Two conserved quantities let you compare those points before solving for the time between them.',
+  intuition: 'Can a fast throw leave Earth for good? Imagine throwing sideways high above the atmosphere. As the object climbs, gravity slows it. Will it run out of speed and turn back?',
+  figureAfter: 'Specific energy is energy per unit mass',
+  mainFigure: 'energy-ledger',
+  conceptFigures: {
+    'Angular momentum fixes the plane': 'normal-hand',
+    'Kepler’s three laws': 'equal-slices',
+  },
   concepts: [
-    { title: 'Specific energy is energy per unit mass', text: math`For a central inverse-square force, $\varepsilon=v^2/2-\mu/r$, where $v$ is inertial speed in m/s and $r$ is radius in m. Kinetic energy is energy of motion, half the mass times speed squared. Potential energy tracks work against gravity, with zero at infinite distance. Divide each by mass to obtain these specific quantities, both in J/kg or m²/s². Gravity exchanges kinetic and potential energy with their sum fixed. Specific energy below zero gives a bound orbit for nonzero angular momentum.`,
-      derivation: math`Taking the time derivative using $\dot r=\mathbf r\cdot\mathbf v/r$ gives $\dot\varepsilon=\mathbf v\cdot(-\mu\mathbf r/r^3)+\mu\dot r/r^2=0$.` },
-    { title: 'Angular momentum fixes the plane', text: math`The specific angular momentum $\mathbf h=\mathbf r\times\mathbf v$ has units m²/s and points along the right-hand normal to the orbital plane. In the observation orbit, gravity can turn the velocity but has no lever arm about Earth’s centre: the force and radius are parallel or antiparallel. Their cross product (torque) is zero. With no external torque about that origin, both magnitude and direction of $\mathbf h$ stay fixed. A purely radial state has $\mathbf h=0$ and needs separate treatment. Its orbital plane is undefined.` },
-    { title: 'Kepler’s three laws', text: math`A bound non-radial two-body orbit is an ellipse with the attracting focus at the origin. The line to the spacecraft sweeps equal areas in equal times because $\dot A=\|\mathbf h\|/2$. The period $T$ satisfies $T^2=4\pi^2a^3/\mu$, where $a$ is the ellipse’s semimajor axis in m. Near the closest point the radius is shorter, so a larger transverse speed sweeps the same area per second.` },
+    { title: 'Specific energy is energy per unit mass', text: math`**Specific** means per kilogram. Motion gives the craft kinetic energy. Climbing against gravity increases its potential energy. Choose zero potential energy infinitely far away. At any finite distance the potential energy is negative. Its size tells us how much energy the craft needs to climb the rest of the way.
+
+Use kilometres (km) and seconds (s). At 7000 km from Earth’s centre a speed of 7.5 km/s gives 28.125 megajoules per kilogram (MJ/kg) of kinetic energy. The potential energy is about −56.943 MJ/kg. The sum is negative, so the craft cannot escape.
+
+Call the sum **specific energy** $\varepsilon$. With speed $v$ in km/s, radius $r$ in km and Earth’s gravitational parameter $\mu=398600.436$ km³/s², we have
+$$\varepsilon=\frac{v^2}{2}-\frac{\mu}{r}.$$
+Squaring 1000 metres gives a million square metres. One km²/s² therefore gives a million joules per kilogram, or one MJ/kg. Gravity alone trades energy between the two terms while keeping the sum fixed. Negative energy means the path is **bound**, so the craft stays within a finite distance of Earth.`,
+      derivation: math`A dot above a symbol means change per second. The dot between two arrows multiplies matching components and adds them. In particular, $\dot r=\mathbf r\cdot\mathbf v/r$ is the speed outwards. With position $\mathbf r$ and velocity $\mathbf v$, the change in kinetic energy per second cancels the change in potential energy.
+$$\dot\varepsilon=\mathbf v\cdot(-\mu\mathbf r/r^3)+\mu\dot r/r^2=0.$$` },
+    { title: 'Angular momentum fixes the plane', text: math`Point your right fingers along the position arrow. Curl them towards the velocity arrow through the smaller angle. Your thumb points perpendicular to both, along the **normal** to the flat plane of motion.
+
+The **cross product** makes an arrow in that thumb direction. Its length is the radius times the **transverse speed**, the part of the speed across the radius. Applied to position and velocity, this gives specific angular momentum $\mathbf h=\mathbf r\times\mathbf v$ in km²/s. Write its length as $h$. If the craft moves straight towards or away from Earth, this length is zero and the two arrows cannot pick out a plane.
+
+A turning effect about the centre is called **torque**. Gravity pulls directly through the centre, so it has no leverage. With zero torque, both the length and direction of the angular momentum arrow stay fixed.` },
+    { title: 'Kepler’s three laws', text: math`**Shape.** A bound orbit with some sideways motion traces an ellipse, an oval that includes the circle as a special case. Earth’s centre sits at one of two special points called foci. The sum of the distances from a point on the ellipse to the two foci stays fixed.
+
+**Area.** Imagine the line from Earth’s centre to the satellite painting a patch as it moves. It covers equal areas in equal times. A shorter line must move faster across the radius. The area covered per second, $\dot A$, is half the specific angular momentum magnitude, $\dot A=h/2$, in km²/s. A short sweep is almost a triangle with the radius as its base and the sideways distance as its height.
+
+**Time.** Half the longest width is the **semimajor axis** $a$ in km. A bigger ellipse takes longer to go round. The **period** $T$, the time for one lap in seconds, obeys $T^2=4\pi^2a^3/\mu$. Here $\pi$ is the circumference of a circle divided by its diameter. These laws assume two bodies under gravity alone.` },
   ],
-  examples: [{ title: 'A state in the equator', text: math`At $\mathbf r=(7.0\times10^6,0,0)$ m with $\mathbf v=(0,7500,0)$ m/s, $\varepsilon \approx 28.125-56.943=-28.818$ MJ/kg. The orbit is bound. $\mathbf h=(0,0,5.25\times10^{10})$ m²/s, so motion lies in the equatorial plane and is prograde (along the positive sense about the reference pole).` }],
-  questions: [{ prompt: 'At apoapsis a satellite is twice as far from the centre as at periapsis. Compare the speeds at those two points.', answer: 'At both extrema the velocity is transverse, so the same h = rv gives twice the speed at periapsis.' }],
-  takeaways: 'Check specific energy and angular momentum when verifying propagation of a central-force model.',
-  sources: [sources.gravity],
+  examples: [{ title: 'A sideways flight over the equator', text: math`At a radius of 7000 km, take a velocity of 7.5 km/s at right angles to the radius. Half the speed squared is $7.5^2/2=28.125$ MJ/kg. Subtract $398600.436/7000\approx56.943$ MJ/kg to get −28.818 MJ/kg. The craft is bound.
+
+Point the radius right and velocity up the page. Then $h=7000\times7.5=52500$ km²/s. The normal points out of the page. Viewed from the north pole the motion is anticlockwise, the same sense as Earth’s spin. This is called prograde motion.` }],
+  questions: [{ prompt: 'On a different ellipse the farthest point (apoapsis) is twice as far from the centre as the closest point (periapsis). Compare the speeds there.', answer: 'At each end the craft travels at right angles to the radius. The product of radius and speed stays fixed. Going from 7000 to 14,000 km doubles the radius, so the speed at the far end is half the speed at the near end.' }],
+  takeaways: 'Energy tells you whether the craft can escape. Angular momentum fixes the plane and the area covered per second.',
+  sources: [sources.gravity, sources.parameters],
 };
 
 export const conics = {
   id: 'conic-trajectories',
   title: 'Circular, elliptic, parabolic and hyperbolic motion',
-  summary: 'Use the two-body model to find the shape, closest and farthest points where they exist, speed and time for a full circuit when the path closes.',
-  outcome: 'Classify a conic and calculate physically meaningful radii, speeds and periods.',
+  summary: 'Decide whether a path closes and calculate distances, speeds and the time for a circuit.',
+  outcome: 'Identify the four path shapes and recognise the boundary between return and escape.',
   minutes: 14,
   markdown: true,
   prerequisites: ['energy-and-momentum'],
+  intuition: 'A tracking plot ends at the edge of the screen. Will the craft return? You need to know the shape of the whole path.',
+  figureAfter: 'Shape about the attracting focus',
+  mainFigure: 'focus-family',
+  conceptFigures: {
+    'Apsides and the signed semimajor axis': 'apsis-rule',
+    'Speed and period': 'period-rail',
+  },
   concepts: [
-    { title: 'Shape about the attracting focus', text: math`For nonzero angular momentum, the distance is $r=p/(1+e\cos\nu)$. The **semilatus rectum** is $p=h^2/\mu$ in m, $e$ is **eccentricity**, and **true anomaly** $\nu$ is the signed angle measured in the orbital plane from **periapsis**, the closest point. The farthest point of an ellipse is **apoapsis**. A circle ($e=0$) has constant radius and an arbitrary reference direction for phase. An ellipse ($0<e<1$) closes. A parabola ($e=1$) is the escape threshold. A hyperbola ($e>1$) has positive energy and approaches asymptotes. For an open path use the branch on which $1+e\cos\nu>0$.` },
-    { title: 'Apsides and the signed semimajor axis', text: math`The nearest radius is $r_p=p/(1+e)$ and for an ellipse the farthest is $r_a=p/(1-e)$. For ellipses, $a=(r_p+r_a)/2$ and $p=a(1-e^2)$. Use signed $a<0$ for a hyperbola and $1/a=0$ in the parabolic limit. For a physical spacecraft check whether the conic cuts through Earth before interpreting a full trajectory as a flight path.` },
-    { title: 'Speed and period', text: math`With $\varepsilon=-\mu/(2a)$, the **vis-viva** relation gives $v=\sqrt{\mu(2/r-1/a)}$. Circular speed is $\sqrt{\mu/r}$ and escape speed at the same radius is $\sqrt{2\mu/r}$. A hyperbola retains excess speed $v_\infty=\sqrt{-\mu/a}$. A circle or ellipse repeats after $T=2\pi\sqrt{a^3/\mu}$ seconds. Open conics have no period.` },
+    { title: 'Shape about the attracting focus', text: math`Send four craft sideways from the same point, 7000 kilometres (km) from Earth’s centre. Give each a little more speed than the last. With gravity alone the paths are curves called **conics**. Earth’s centre sits at the **focus**, the point from which we measure distance.
+
+**Eccentricity** $e$ is a number without units that describes the shape. At $e=0$ the path is a circle. At $e=0.6$ it is a stretched ellipse. Both close and have negative energy. At $e=1$ the path is a parabola. The craft just escapes with zero total energy. Above one, for example $e=1.4$, it follows a hyperbola and keeps some speed even very far away.
+
+The nearest point is **periapsis**. Measure the angle $\nu$ from that direction in the orbit plane, positive in the direction of motion. This is **true anomaly**, also called phase here. On a circle choose a zero direction. The radius at 90° is the **semilatus rectum** $p$. At any angle on the path the radius is
+$$r=\frac{p}{1+e\cos\nu}.$$
+Here $\cos\nu$ is the cosine of the angle. It is 1 at 0°, zero at 90° and −1 at 180°. Use only angles giving a positive denominator. With specific angular momentum magnitude $h$ in km²/s and Earth’s gravitational parameter $\mu=398600.436$ km³/s², $p=h^2/\mu$ in km. This model needs some sideways motion.` },
+    { title: 'Apsides and the signed semimajor axis', text: math`The two ends of an ellipse are its **apsides**. At the near end the radius is $r_p=p/(1+e)$. At the far end, **apoapsis**, it is $r_a=p/(1-e)$. Add the two radii to get the full width. Half of that gives the semimajor axis $a=(r_p+r_a)/2$ in km. The focus is offset from the middle by $ae$.
+
+For example, with radii 7000 and 9000 km, the half-width is 8000 km. The offset is 8000 − 7000 = 1000 km. Divide by the half-width to get $e=1000/8000=0.125$.
+
+On an ellipse $p=a(1-e^2)$. Keeping this rule on a hyperbola gives a negative $a$. A parabola has no finite $a$, so use $1/a=0$ in the speed formula. Neither open path has a farthest point. Before treating any curve as a flight path, check that it clears Earth.` },
+    { title: 'Speed and period', text: math`Near Earth the craft trades potential energy for speed. Specific energy $\varepsilon$ in megajoules per kilogram (MJ/kg) is $-\mu/(2a)$. Combine this with the energy of motion to find speed $v$ in kilometres per second (km/s). This is the **vis-viva** relation.
+$$v=\sqrt{\mu(2/r-1/a)}.$$
+On a circle $a=r$, so the speed is $\sqrt{\mu/r}$. At zero energy the speed is $\sqrt{2\mu/r}$, the **escape speed**. On a hyperbola the remaining speed very far away is $v_\infty=\sqrt{-\mu/a}$. The curve approaches straight lines called asymptotes.
+
+For a closed orbit take the square root of Kepler’s period law. One lap takes $T=2\pi\sqrt{a^3/\mu}$ seconds (s), where $\pi$ is about 3.14159. Open paths never complete a lap.` },
   ],
-  examples: [{ title: 'An ellipse between 7000 and 9000 km', text: 'The semimajor axis is 8000 km and eccentricity is (9000 − 7000)/(9000 + 7000) = 0.125. With consistent SI inputs the period is 7121 s (118.7 min). Vis-viva gives 8.004 km/s at periapsis and 6.225 km/s at apoapsis.' }],
+  examples: [{ title: 'A lap between 7000 and 9000 km', text: math`Use the half-width of 8000 km. The period is $2\pi\sqrt{8000^3/398600.436}\approx7121$ s, or 118.7 minutes. A circle of radius 7000 km takes only 5829 s.
+
+At the near end, multiply $2/7000-1/8000$ by 398600.436 and take the square root. This gives 8.004 km/s. At the far end use $2/9000-1/8000$ instead. The speed drops to 6.225 km/s. At both ends motion is entirely sideways. The faster end exceeds the local circular speed and the slower end falls below it.` }],
   lab: 'orbit-elements',
   labOptions: { spatial: false },
-  labPrompt: 'Set eccentricity to 0, 0.6, 1 and 1.4 at a fixed periapsis radius. Observe when the path stops closing and how the sign of specific energy changes. Compare the ellipse’s apoapsis with the drawing limit for open paths.',
-  labModelNote: 'The focus stays at Earth’s centre. The view clips open branches and shows a finite segment. Phase is an angle within the plotted segment. Equal phase steps generally span unequal times.',
-  questions: [{ prompt: 'At 7000 km radius, compare circular and escape speed.', answer: 'Circular speed is 7.546 km/s. Escape requires √2 times that speed, or 10.672 km/s, in the ideal two-body model.' }],
-  takeaways: 'Eccentricity sets shape. Energy supplies the same bound or escape classification for non-radial two-body states.',
+  labPrompt: 'Keep the nearest radius at 7000 km. Move eccentricity from 0 through 0.6 to 1 and 1.4. Which paths come back? Watch the energy marker cross zero.',
+  labModelNote: 'For a circle the far radius is also 7000 km. At 0.6 it is 28,000 km. Open paths continue beyond the drawing, which stops at four times the nearest radius. The model omits air resistance and does not check for a surface crossing.',
+  questions: [{ prompt: 'At 7000 km radius, compare circular and escape speed.', answer: math`Divide 398600.436 km³/s² by 7000 km. The square root of 56.943 km²/s² gives 7.546 km/s for the circle. Double the number inside the root to get the escape speed, about 10.672 km/s. This assumes gravity alone and a clear path.` }],
+  takeaways: 'Below eccentricity one the path closes. At one the energy reaches zero and escape becomes possible.',
   sources: [sources.gravity, sources.escape, sources.parameters],
 };
 
 export const elements = {
   id: 'classical-elements',
   title: 'Classical orbital elements and singularities',
-  summary: 'Describe how an orbit sits in space and choose an angle you can still measure when its usual reference point is missing.',
-  outcome: 'Identify the six elements and select equivalent angles for circular or equatorial motion.',
+  summary: 'Describe how an orbit sits in space and choose an angle you can still measure when a landmark disappears.',
+  outcome: 'Identify six orbital elements and combine angles for circles and orbits over the equator.',
   minutes: 14,
   markdown: true,
   prerequisites: ['describing-an-orbit', 'conic-trajectories'],
+  intuition: 'Turn a tilted hoop around a globe without changing its tilt. Which angle changed? Watch where the hoop crosses the equator.',
+  figureAfter: 'Three angles orient the orbit',
+  mainFigure: 'node-angles',
+  conceptFigures: { 'Some orbit shapes leave an angle undefined': 'circle-origin' },
   concepts: [
-    { title: 'Three angles orient the orbit', text: math`In the chosen inertial frame, inclination $i$ is the angle between $\mathbf h$ and the reference pole, from 0 to 180°. The **ascending node** is the south-to-north crossing of the reference plane. Right ascension of the ascending node $\Omega$ (RAAN) runs from inertial $+x$ towards $+y$ to that node. Argument of periapsis $\omega$ runs from the ascending node to periapsis in the direction of motion. True anomaly $\nu$ then locates the spacecraft. Together with $a$ and $e$, these give six elements. Use $p$ in place of $a$ if representing the parabolic case.` },
-    { title: 'Some orbit shapes leave an angle undefined', text: math`A circular inclined orbit has a node but no unique periapsis. Use argument of latitude $u=\omega+\nu$, measured from the node. An eccentric prograde equatorial orbit has a periapsis but no ascending node. Use its longitude of periapsis $\varpi=\Omega+\omega$. A circular prograde equatorial orbit has only true longitude $\lambda=\Omega+\omega+\nu$. At $i=180^\circ$ the equatorial orbit is retrograde. Use Cartesian states or an explicitly retrograde-compatible convention rather than reusing prograde sums.` },
-    { title: 'Element representations have a purpose', text: 'Classical elements explain geometry well away from their singularities. Near a circular or equatorial limit, small state errors can swing an ill-defined angle by many degrees. Keep Cartesian states for general exchange and seek a documented nonsingular representation, such as an equinoctial formulation with the appropriate inclination convention, when fitting smooth element parameters.' },
+    { title: 'Three angles orient the orbit', text: math`Use the flat plane through Earth’s equator as the reference. Keep the axes fixed relative to the stars. The positive $z$ axis points north. The positive $x$ and $y$ axes lie in the reference plane.
+
+1. The **ascending node** is where the craft crosses the plane northwards. Its direction round the equator is the **right ascension of the ascending node** (RAAN), written $\Omega$. Measure from $+x$ towards $+y$. Turning the hoop around the pole changes this angle.
+2. Tilt the orbit around the line through the node and Earth’s centre. This tilt is the **inclination** $i$. Measure it from the north pole direction to the angular momentum arrow $\mathbf h$, which stands perpendicular to the orbit. It runs from 0° to 180°.
+3. In the tilted plane, measure from the node to the closest point, **periapsis**, following the direction of motion. This is the **argument of periapsis** $\omega$.
+
+From periapsis, travel through the **true anomaly** $\nu$ to find the craft at the recorded time. These four angles plus the semimajor axis $a$ (size) and eccentricity $e$ (shape) give six **orbital elements**. For a parabola replace $a$ with the semilatus rectum $p$, the radius at 90° from periapsis.` },
+    { title: 'Some orbit shapes leave an angle undefined', text: math`On a tilted circle the craft still crosses the equator, but every point is equally close to Earth. Choosing a different starting point for phase changes two angles. Their sum, the **argument of latitude** $u=\omega+\nu$, still measures the angle from the ascending node to the craft.
+
+At zero tilt the craft travels over the equator in the direction of Earth’s spin (**prograde**). It never crosses from south to north, so there is no ascending node. For an ellipse with a distinct near end, measure straight from $+x$ to that end. This is the **longitude of periapsis** $\varpi=\Omega+\omega$. For a circle measure straight to the craft. This is the **true longitude** $\lambda=\Omega+\omega+\nu$. In these sums a missing landmark can be placed anywhere by agreement.
+
+At $i=180^\circ$ the motion is opposite to Earth’s spin (**retrograde**). The prograde sums no longer apply. Use position and velocity along the three axes instead.` },
+    { title: 'Element representations have a purpose', text: 'A **singularity** here means a choice of coordinates has lost a reference direction. The spacecraft still has a definite position and velocity. Even on a nearly circular orbit a tiny measurement change can move the estimated nearest point a long way around the circle. Use the combined angle on a circle. To exchange measurements near either limit, give the Cartesian state, the three components of position and of velocity, with axes and time.' },
   ],
-  examples: [{ title: 'Combine angles in a circular inclined orbit', text: math`With $i=55^\circ$ and a nominal $\omega=35^\circ,\ \nu=70^\circ$, the node-to-spacecraft angle is $u=105^\circ$. The pair $0^\circ,105^\circ$ describes exactly the same position and velocity on that circle.` }],
+  examples: [{ title: 'Find the same point two ways', text: math`Tilt a circle of radius 7000 kilometres (km) by 55°. Choose a starting direction 35° from the node, then go another 70°. The result is $u=35^\circ+70^\circ=105^\circ$. Start at the node instead and go the full 105°. Both choices give exactly the same position and velocity.
+
+To check, first take the part of the radius across the hinge in the sheet, $7000\sin105^\circ$ km. Tilting lifts a fraction $\sin55^\circ$ of that distance north of the equator. Here sine gives the fraction perpendicular to the starting line. The northward coordinate is $z=7000\sin105^\circ\sin55^\circ\approx5539$ km.` }],
   lab: 'orbit-elements',
-  labPrompt: 'Hold phase fixed and vary inclination and RAAN. Rotate the camera to inspect the tilted plane, then set eccentricity to zero and trade argument of periapsis against phase.',
-  labModelNote: 'The spatial view projects a three-dimensional Cartesian trajectory onto the screen. The reference plane and node line are aids. At singularities, a chosen slider angle acts as a reference convention.',
-  questions: [{ prompt: 'For an eccentric prograde equatorial orbit, which angle locates the periapsis?', answer: 'Use its longitude measured from inertial +x. The physical periapsis exists, but a separate node angle does not because the orbit never crosses the equator out of its plane.' }],
-  takeaways: 'Choose angles according to which geometric references exist, and carry frame, epoch and anomaly type.',
+  labPrompt: 'Keep inclination at 55°. Turn the node (RAAN) from 35° to 90°. Set eccentricity to zero. Set argument of periapsis to 35° and true anomaly to 70°. Compare with 0° and 105°. Does the dot end up in the same place?',
+  labModelNote: 'The camera changes only your view. Azimuth turns the view around the pole and elevation looks from above or below. At zero tilt the northward coordinate is zero and the node angle is just a choice of reference. The model ignores air resistance and does not test for a surface crossing.',
+  questions: [{ prompt: 'For an eccentric prograde equatorial orbit, which angle locates periapsis?', answer: 'The orbit stays in the equatorial plane, so it has no ascending node. It still has one closest point. Measure from the fixed +x axis to that point in the direction of motion. The result is longitude of periapsis.' }],
+  takeaways: 'Start each angle at a landmark you can identify. If a landmark disappears, combine the angles or give position and velocity directly.',
   sources: [sources.gravity, sources.esa],
 };
 
