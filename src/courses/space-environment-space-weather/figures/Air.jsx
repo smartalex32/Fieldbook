@@ -44,7 +44,7 @@ function Profiles() {
   return (
     <Graph
       x={[400, 450, 500, 550]}
-      y={[0, 5, 10, 15, 18]}
+      y={[0, 5, 10, 15, 20]}
       top="Density (10⁻¹² kg/m³)"
       bottom="Height (km)"
       line={active}
@@ -169,7 +169,7 @@ function Face() {
     <>
       <Slab x={56} y={28} w={106} h={126} />
       {[1, 2, 3, 4, 5].map(i => (
-        <Line key={i} d={'M56 ' + (28 + 21 * i) + 'h106'} color={c.primary} />
+        <Line key={i} d={'M56 ' + (28 + 21 * i) + (i >= 2 && i <= 4 ? 'h26m54 0h26' : 'h106')} color={c.primary} />
       ))}
       <Slab x={82} y={67} w={54} h={48} color={c.ink} />
       <Mark x={109} y={93}>
@@ -199,8 +199,8 @@ function Decay() {
     high = orbitalLifetime({ startKm: 700 });
   return (
     <Graph
-      x={[0, 10, 30, 50, 70]}
-      y={[150, 450, 700]}
+      x={[0, 14, 28, 42, 56, 70]}
+      y={[150, 300, 450, 600, 750]}
       top="Height (km)"
       bottom="Years from start"
       line={high.track}

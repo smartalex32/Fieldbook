@@ -17,8 +17,8 @@ function nextSeed(current) {
 }
 
 function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, status, tone, horizon }) {
-  const minimum = Math.min(result.sorted[0], threshold);
-  const maximum = Math.max(result.sorted.at(-1), threshold);
+  const minimum = Math.min(result.sorted[0], threshold, exceedAbove ? 3 : Infinity);
+  const maximum = Math.max(result.sorted.at(-1), threshold, exceedAbove ? 3 : 0);
   const step = timeUnit === 'years' ? 10 : 24;
   const low = Math.max(0, Math.floor((minimum - step / 4) / step) * step);
   const high = Math.max(low + step, Math.ceil((maximum + step / 4) / step) * step);
@@ -28,8 +28,8 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
   const mid = (low + high) / 2;
   const ticks = [...new Set([low, Math.round(mid), high])];
 
-  const matchLabel = exceedAbove ? `Exceeds ${threshold} y (miss)` : `Before ${threshold} h (in window)`;
-  const otherLabel = exceedAbove ? `Within ${threshold} y (pass)` : `At/after ${threshold} h`;
+  const matchLabel = exceedAbove ? `Over ${threshold} y` : `Before ${threshold} h`;
+  const otherLabel = exceedAbove ? `Within ${threshold} y` : `At/after ${threshold} h`;
   const matchColor = exceedAbove ? chart.danger : chart.decision;
   const otherColor = exceedAbove ? chart.physical : chart.nominal;
   const unitShort = timeUnit === 'years' ? 'y' : 'h';
@@ -52,7 +52,7 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
           xTicks={ticks}
           yTicks={[0, Math.round(top / 2), top]}
           height={284}
-          topBand={34}
+          topBand={exceedAbove ? 55 : 34}
         >
           {(x, y, plotTop, bottom, left, right) => {
             const p10X = x(result.p10);
@@ -68,9 +68,9 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
                   y={plotTop}
                   width={bandW}
                   height={bottom - plotTop}
-                  fill={chart.nominal}
+                  fill={chart.violet}
                   fillOpacity={0.14}
-                  stroke={chart.nominal}
+                  stroke={chart.violet}
                   strokeWidth={1}
                   strokeDasharray="3 3"
                 />
@@ -90,8 +90,12 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
                 {/* Median p50 vertical line */}
                 <line x1={p50X} x2={p50X} y1={plotTop} y2={bottom} stroke={chart.nominal} strokeWidth={2.2} strokeDasharray="6 3" />
 
+                {exceedAbove && <>
+                  <line x1={x(3)} x2={x(3)} y1={plotTop} y2={bottom} stroke={chart.muted} strokeWidth={2.5} strokeDasharray="3 3" />
+                  <text x={x(3)} y={plotTop-31} textAnchor="start" fill={chart.muted}>Science ends · 3 y</text>
+                </>}
                 {/* Decision threshold vertical line */}
-                <line x1={thX} x2={thX} y1={plotTop} y2={bottom} stroke={matchColor} strokeWidth={2.2} />
+                <line x1={thX} x2={thX} y1={plotTop} y2={bottom} stroke={matchColor} strokeWidth={2.2} strokeDasharray={exceedAbove && threshold===3 ? "3 3" : undefined} strokeDashoffset={3} />
 
               </g>
             );
@@ -102,7 +106,8 @@ function EnsemblePlot({ result, threshold, timeUnit, exceedAbove, formula, statu
       <Legend items={[
         [otherLabel, otherColor, 'band'],
         [matchLabel, matchColor, 'band'],
-        ['p10–p90 interval', chart.nominal, 'band'],
+        ['p10–p90 interval', chart.violet, 'band'],
+        ...(exceedAbove ? [['Science ends at 3 y', chart.muted, 'dotted']] : []),
         ['Median (p50)', chart.nominal, 'dashed'],
         [exceedAbove ? 'Lifetime limit' : 'Arrival deadline', matchColor, 'solid'],
       ]} />
@@ -196,7 +201,7 @@ function Lifetime() {
   }), [startKm, limitYears, coefficientSpread, seed]);
 
   const pct = Math.round(100 * ensemble.probability);
-  const tone = pct >= 50 ? 'danger' : pct >= 15 ? 'signal' : 'success';
+  const tone = pct >= 50 ? 'danger' : pct >= 15 ? 'signal' : 'primary';
 
   return (
     <LabInstrument>
@@ -227,7 +232,7 @@ function Lifetime() {
         ['Model horizon · members stopped at 100 y', ensemble.capped + ' of ' + sampleSize],
       ]} />
 
-      <ModelNote>Both axes adjust to the sample. Hatching marks runs still in orbit at the 100-year stop. Each member holds its sampled solar and geomagnetic activity fixed. The frozen density table averages one date. The model reports censored members at 100 years. Values near the horizon and the exceedance fraction are conditional on these teaching inputs.</ModelNote>
+      <ModelNote>Both axes adjust to the sample. Hatching marks runs still in orbit at the 100-year stop. Each member holds its sampled solar and geomagnetic activity fixed. The frozen density table averages one date. Runs stopped at 100 years are called censored because their full lifetime is unknown. The fraction checks only the upper limit. A run shorter than three years would end the science early. Values near the horizon and the exceedance fraction are conditional on these teaching inputs.</ModelNote>
 
       <EnsembleValues result={ensemble} timeUnit="years" horizon={100} />
     </LabInstrument>

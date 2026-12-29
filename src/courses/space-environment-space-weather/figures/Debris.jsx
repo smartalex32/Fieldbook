@@ -33,14 +33,14 @@ function Tracks() {
       ].map(([x, y], i) => (
         <g key={x}>
           <Dot x={x} y={y} />
-          <Mark x={x + 12 - i * 12} y={y - 15}>
+          <Mark x={x + 12 - i * 12} y={i === 1 ? y - 15 : y + 25}>
             {i} min
           </Mark>
         </g>
       ))}
-      <Slab x={24} y={116} w={352} h={64} color={c.secondary} opacity={0.1} />
+      <Slab x={24} y={129} w={352} h={56} color={c.secondary} opacity={0.1} />
       {Array.from({ length: 34 }, (_, i) => (
-        <Dot key={i} x={35 + ((i * 97) % 330)} y={125 + ((i * 29) % 47)} r={2} color={c.secondary} />
+        <Dot key={i} x={35 + ((i * 97) % 330)} y={136 + ((i * 29) % 41)} r={2} color={c.secondary} />
       ))}
       <Mark x={200} y={210}>
         Possible encounters

@@ -9,7 +9,7 @@ function Phases() {
       <Mark x={27} y={28} anchor="start">
         Insertion
       </Mark>
-      <Line d="M30 38V137" color={c.ink} />
+      <Line d="M30 38V118" color={c.ink} />
       <Slab x={30} y={63} w={126} h={49} />
       <Hatch x={156} y={63} w={210} h={49} color={c.secondary} />
       <Mark x={93} y={91}>
@@ -68,7 +68,7 @@ function Heights() {
         [350, '35,786'],
       ].map(([x, v], i) => (
         <g key={x}>
-          <Dot x={x} y={104} r={4} />
+          {i === 0 ? <Line d="M33 97v14" color={c.ink} width={2.5} /> : <Dot x={x} y={104} r={4} />}
           <Mark x={x} y={i % 2 ? 83 : 136}>
             {v}
           </Mark>

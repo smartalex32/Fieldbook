@@ -314,7 +314,7 @@ export const diagrams = {
   ],
   'loss-bars': [
     'Two checks on the same sample',
-    'The loss of 0.60% stays below its dashed limit. The collected fraction of 0.15% exceeds its own limit.',
+    'The loss of 0.60% stays below its 1% limit. The collected fraction of 0.15% exceeds its own limit.',
   ],
   'oxygen-face': [
     'Oxygen arriving head on',
@@ -333,8 +333,8 @@ export const diagrams = {
     'For a 50 K rise the two 100 mm layers would differ in length by 0.1 mm if free to slide. The difference is enlarged.',
   ],
   'joint-stress': [
-    'Stress when both ends are held',
-    'Stopping the extra expansion gives 3 MPa in the ideal elastic layer. A joint that can flex may relieve some stress.',
+    'Stress when one layer holds the other',
+    'The stiff lower layer stops the upper layer’s extra expansion. This gives 3 MPa in the ideal elastic case. A joint that can flex may relieve some stress.',
   ],
   'cycle-dwell': [
     'Same swing, different time at the top',

@@ -149,7 +149,15 @@ function Collector() {
         [170, 53],
         [277, 58],
       ].map(([x, y], i) => (
-        <Arrow key={x} x1={48 + i * 28} y1={156} x2={x} y2={y} color={i === 3 ? c.secondary : c.primary} head={12} />
+        <Arrow
+          key={x}
+          x1={48 + i * 28}
+          y1={156}
+          x2={x}
+          y2={y}
+          color={i === 3 ? c.secondary : c.primary}
+          head={12}
+        />
       ))}
       <Mark x={311} y={104}>
         3 mg caught
@@ -243,17 +251,21 @@ function Joint({ clamped = false }) {
           color={i ? c.secondary : c.primary}
         />
       ))}
-      <Hatch x={34} y={40} w={20} h={132} color={c.ink} />
+      {!clamped && <Hatch x={34} y={40} w={20} h={132} color={c.ink} />}
       {clamped ? (
         <>
-          <Hatch x={312} y={40} w={20} h={132} color={c.ink} />
+          <Slab x={55} y={52} w={311} h={56} opacity={0} dash="5 5" color={c.axis} />
+          <Mark x={207} y={31}>
+            Free length
+          </Mark>
+          <Line d="M55 108H311" color={c.ink} width={4} />
           <Arrow x1={64} y1={85} x2={142} y2={85} head={12} />
           <Arrow x1={300} y1={85} x2={222} y2={85} head={12} />
           <Mark x={182} y={91}>
             3 MPa
           </Mark>
-          <Mark x={184} y={188}>
-            Both ends fixed
+          <Mark x={184} y={140}>
+            Stiffer layer
           </Mark>
         </>
       ) : (
