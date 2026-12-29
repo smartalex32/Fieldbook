@@ -105,10 +105,10 @@ export function OrbitStrip({ phases, left, right, bottom, scale, labelY }) {
   return <>
     {bands.map(({ name, start, width, y, powerW }) => <g key={name}>
       <Label x={start + width / 2} y={labelY}>{name}</Label>
-      <rect x={start} y={y} width={width} height={bottom - y} fill={c.primary} fillOpacity=".17" />
+      <rect x={start} y={y} width={width} height={bottom - y} fill={c.accent} fillOpacity=".17" />
       <Label x={start + width / 2} y={y - 10} size={18}>{powerW} W</Label>
     </g>)}
-    <Line d={`M${left} ${bands[0].y}` + bands.map(b => `V${b.y}H${b.start + b.width}`).join('')} width={3} color={c.primary} />
+    <Line d={`M${left} ${bands[0].y}` + bands.map(b => `V${b.y}H${b.start + b.width}`).join('')} width={3} color={c.accent} />
     <Line d={`M${left} ${bottom}H${right}`} />
   </>;
 }

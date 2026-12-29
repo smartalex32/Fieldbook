@@ -40,7 +40,7 @@ function MassView() {
     assumptions="Hatching shows expected growth. Each item gets a fixed 5%, 10% or 20% allowance. The dashed outline sets aside the reserve. The spare board draws another 4 W when running."
     headers={['Item', 'Basic (kg)', 'Growth (kg)', 'Predicted (kg)']}
     rows={result.rows.map(row => [row.name, fixed(row.massKg, 2), fixed(row.allowanceKg, 3), fixed(row.predictedKg, 3)])}>
-    <PlotStage formula="Mass after growth" status={met ? 'Reserve policy met' : 'Reserve below policy'}
+    <PlotStage formula="Mass after growth" status={result.marginKg < 0 ? 'Over launch limit' : met ? 'Reserve policy met' : 'Reserve below policy'}
       statusLive tone={met ? 'success' : 'danger'} captionLeft={decision}>
       <Schematic width={400} height={275} label={'Predicted mass ' + massText(result.predictedKg) + '. Policy limit ' + massText(result.policyLimitKg) + '. ' + decision}>
         <MassPolicy result={result} />

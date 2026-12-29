@@ -135,7 +135,7 @@ export function Lab({ scope, controls, children, metrics, assumptions, headers, 
     <div className="spacecraft-controls">{controls}</div>
     <Metrics items={metrics} />
     <div className="spacecraft-notes">
-      <p className="lab-caption">{scope} Synthetic teaching model.</p>
+      <p className="lab-caption">{scope} The numbers are made up for this example.</p>
       <p className="lab-caption">{assumptions}</p>
     </div>
     <details className="spacecraft-details">

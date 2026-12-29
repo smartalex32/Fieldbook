@@ -79,18 +79,18 @@ export function AimTriangle({ angleDeg, offset }) {
 export function LakeFootprint({ offset }) {
   const x = centre(offset.pixels);
   return <>
-    <rect x="12" y="50" width="376" height="166" fill={c.axis} fillOpacity=".08" />
+    <rect x="12" y="50" width="376" height="166" fill={c.secondary} fillOpacity=".15" />
     <path d="M12 50H211Q159 79 202 99T181 149Q138 156 184 177T203 216H12Z"
-      stroke={c.secondary} strokeWidth="2" fill={c.secondary} fillOpacity=".26" />
+      stroke={c.primary} strokeWidth="2" fill={c.primary} fillOpacity=".22" />
     <Label x={44} y={36} anchor="start">Water</Label>
     <Label x={356} y={36} anchor="end">Land</Label>
     {[0, 1, 2].map(i => <rect key={i} x={centre(i) - side / 2} y="81" width={side} height={side} fill="none" stroke={c.axis} strokeWidth="1.5" />)}
-    <rect x={x - side / 2} y="81" width={side} height={side} fill={c.primary} fillOpacity=".20" stroke={c.primary} strokeWidth="3" />
+    <rect x={x - side / 2} y="81" width={side} height={side} fill={c.accent} fillOpacity=".20" stroke={c.accent} strokeWidth="3" />
     <rect x={44} y="81" width={side} height={side} fill="none" stroke={c.ink} strokeWidth="2.5" strokeDasharray="7 5" />
     <path d="M87 133H105M96 124V142" stroke={c.ink} strokeWidth="3" />
-    <circle cx={x} cy="133" r="6" stroke={c.primary} strokeWidth="3" fill={c.plot} />
+    <circle cx={x} cy="133" r="6" stroke={c.accent} strokeWidth="3" fill={c.plot} />
     <Line d="M32 246H68" color={c.ink} dash="7 4" width={3} /><Label x={78} y={252} anchor="start">True pixel</Label>
-    <Line d="M196 246H232" color={c.primary} width={3} /><Label x={242} y={252} anchor="start">Map estimate</Label>
+    <Line d="M196 246H232" color={c.accent} width={3} /><Label x={242} y={252} anchor="start">Map estimate</Label>
   </>;
 }
 
