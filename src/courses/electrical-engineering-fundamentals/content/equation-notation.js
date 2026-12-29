@@ -54,15 +54,17 @@ export default {
   'source-equivalents': {
     V_o: 'Output voltage across the load, in volts.',
     R_L: 'Resistive load at the output terminals, in ohms.',
-    I_N: 'Norton equivalent current in amperes, equal to current delivered to a modeled short.',
+    I_N: 'Norton equivalent current in amperes, equal to current delivered to a modelled short.',
     V_th: 'Thévenin open-circuit terminal voltage in volts.',
     R_th: 'Equivalent resistance at the port in ohms.',
   },
   'capacitors-inductors': {
+    L: 'Inductance of the coil in henries. It gives the voltage for each ampere per second of current change.',
+    C: 'Capacitance in farads. One farad stores one coulomb on each plate per volt.',
     q: 'Charge on the capacitor\'s positive plate in coulombs.',
     v_C: 'Voltage across the capacitor in volts.',
     i_C: 'Capacitor current entering its positive terminal, in amperes.',
-    d: 'Differential marker. A ratio such as dv/dt expresses a derivative.',
+    d: 'Plate spacing in metres in the geometry formula. In dv/dt the two d symbols indicate a rate of change.',
     t: 'Time in seconds.',
     W_C: 'Energy stored in the capacitor in joules.',
     'μ': 'Micro prefix, a scale factor of one millionth.',
@@ -149,6 +151,7 @@ export default {
     P_total: 'Total real power across the balanced three-phase load, in watts.',
   },
   'transformers': {
+    E: 'Voltage induced across the winding by changing magnetic flux, in volts.',
     Z_in: 'Secondary load impedance referred to the input winding, in ohms.',
     A: 'Magnetic-flux surface area in square metres.',
     N: 'Number of winding turns linking the same flux.',

@@ -40,7 +40,7 @@ export function OhmLab() {
   const [voltage, setVoltage] = useState(5);
   const [resistance, setResistance] = useState(1000);
   const { current, power } = ohmicLoad(voltage, resistance);
-  const playhead = usePlayhead({ duration: 220, rate: pxPerSecondPerMilliamp * current * 1000, step: 22, loop: true });
+  const playhead = usePlayhead({ duration: 220, rate: pxPerSecondPerMilliamp * current * 1000, step: 11, loop: true, disabled: current === 0 });
   const line = r => [[0, 0], [5, ohmicLoad(5, r).current * 1000]];
   return <Bench
     controls={<>
@@ -48,7 +48,7 @@ export function OhmLab() {
       <Slider name="Resistance" value={resistance} min={100} max={2000} step={100} format={ohms} onChange={setResistance} />
     </>}
     metrics={[['Current', milliamps(current)], ['Power', (power * 1000).toFixed(2) + ' mW']]}
-    takeaway="For a fixed resistor, current rises in a straight line with voltage. Doubling the resistance halves the current, and because power is voltage times current it halves the heat too."
+    takeaway="For a fixed resistor, current rises in a straight line with voltage. At fixed voltage, doubling resistance halves the current and the heating power."
     notes="Ideal voltage source and linear resistor at a fixed temperature. The dot marks the selected voltage on the current–voltage line. Reference lines show 500 Ω and 2,000 Ω.">
     <StagePair>
       <PlotStage formula="I = V / R" status={current > 0 ? `${fixed(current * 1000, 2)} mA` : 'NO CURRENT'} tone={current > 0 ? 'primary' : 'signal'}>
@@ -118,7 +118,7 @@ function DividerScene({ voltage, lower, load, connected, result, offset }) {
   </Schematic>;
 }
 
-export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
+export function DividerLab({ initialLoad = 10, initiallyConnected = false, showPort = false }) {
   const [voltage, setVoltage] = useState(5);
   const [lowerResistance, setLowerResistance] = useState(10);
   const [loadResistance, setLoadResistance] = useState(initialLoad);
@@ -126,6 +126,7 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
   const result = divider(voltage, upper, lowerResistance * 1000, connected ? loadResistance * 1000 : null);
   const playhead = usePlayhead({ duration: 600, rate: 1, step: 0.5, loop: true, disabled: voltage === 0 });
   const outputKilohms = result.outputResistance / 1000;
+  const preview = divider(voltage, upper, lowerResistance * 1000, loadResistance * 1000);
   const loaded = kilohms => divider(voltage, upper, lowerResistance * 1000, kilohms * 1000).outputVoltage;
   const curve = Array.from({ length: 161 }, (_, index) => {
     const exponent = Math.log10(5) + (3 - Math.log10(5)) * index / 160;
@@ -142,20 +143,33 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
     </>}
     metrics={[
       ['Output voltage', volts(result.outputVoltage), connected && drop > 0.1 ? 'signal' : undefined],
+      ['Output to 1 mV', result.outputVoltage.toFixed(3) + ' V'],
       ['Supply current', milliamps(result.sourceCurrent)],
       ['Lower-leg current', milliamps(result.lowerCurrent)],
       ['Load current', milliamps(result.loadCurrent)],
       ['Open-circuit output', volts(result.openVoltage)],
     ]}
-    takeaway="A load in parallel with the lower leg draws extra current through the upper resistor, so the output sags. The sag is small only when the load is much larger than the divider's output resistance; a load equal to it halves the output."
-    notes="Ideal source, wires and resistors. The two lower currents add to the supply current. The load axis is logarithmic, so each step of ten takes equal width.">
+    takeaway={voltage === 0 ? 'Both branches are at zero volts. No current flows.' :
+      connected ? 'The load draws current through the upper resistor. A load equal to the output resistance halves the open voltage.' :
+        'The open switch leaves the lower leg alone. The ring predicts ' + preview.outputVoltage.toFixed(3) + ' V if the load is connected.'}
+    notes={showPort ? 'On the port line, each extra milliamp lowers the output by ' + outputKilohms.toFixed(3) + ' V. The two lower currents add to the supply current.'
+      : 'The two lower currents add to the supply current. Equal widths on the load axis represent equal ratios of resistance.'}>
     <StagePair>
       <PlotStage formula="I_supply = I_lower + I_load" status={connected ? `LOADED · ${fixed(100 * drop, 1)}% SAG` : 'OPEN CIRCUIT'}
         tone={connected && drop > 0.1 ? 'signal' : connected ? 'primary' : 'success'}>
         <DividerScene voltage={voltage} lower={lowerResistance} load={loadResistance} connected={connected} result={result} offset={playhead.time} />
         <Playback playhead={playhead} readout="Dots paced by branch current" />
       </PlotStage>
-      <PlotStage formula="V_out = V_oc · R_L / (R_L + R_th)" status={`R_th ${fixed(outputKilohms, 2)} kΩ`}
+      {showPort ? <PlotStage formula="Terminal voltage = open voltage − current × output resistance"
+        status={connected ? 'LOAD CONNECTED' : 'OPEN PORT'}>
+        <Trace label="Terminal voltage versus current delivered to the load"
+          xLabel="Load current (mA)" yLabel="Terminal voltage (V)" xRange={[0,.5]} yRange={[0,3.5]}
+          xTicks={[0,.1,.2,.3,.4,.5]} yTicks={[0,1,2,3]}
+          lines={[{ name:'Port line', data:[[0,result.openVoltage],[voltage/10,0]], tone:tone.teal }]}
+          markers={[{ name:'Present output', at:[result.loadCurrent*1000,result.outputVoltage], tone:tone.ink }]}
+          overlay={(x,y)=>!connected && <circle cx={x(preview.loadCurrent*1000)} cy={y(preview.outputVoltage)}
+            r="6" fill="none" stroke={tone.amber} strokeWidth="2.5" />} />
+      </PlotStage> : <PlotStage formula="V_out = V_oc · R_L / (R_L + R_th)" status={`R_th ${fixed(outputKilohms, 2)} kΩ`}
         captionLeft={`Open circuit ${volts(result.openVoltage)}`} captionRight={connected ? 'Dot: connected load' : 'Ring: load if connected'}>
         <Trace label="Divider output voltage against load resistance on a logarithmic axis, with the open-circuit voltage and the output resistance marked"
           xLabel="Load resistance (kΩ, log scale)" yLabel="Output voltage (V)" xRange={[Math.log10(5), 3]} yRange={[0, yTop]}
@@ -178,7 +192,7 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
             {!connected && <circle cx={x(Math.log10(loadResistance))} cy={y(loaded(loadResistance))} r="5.5" fill="none" stroke={tone.teal} strokeWidth="2.2" />}
           </g>}
           markers={connected ? [{ at: [Math.log10(loadResistance), result.outputVoltage], tone: tone.teal }] : []} />
-      </PlotStage>
+      </PlotStage>}
     </StagePair>
   </Bench>;
 }

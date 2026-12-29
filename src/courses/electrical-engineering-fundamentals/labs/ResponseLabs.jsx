@@ -5,7 +5,7 @@ import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { Bench, Label, Playback, Schematic, Select, Trace, sampleCurve, tone, usePlayhead } from '../../../components/lab/Apparatus.jsx';
 import { Capacitor, Inductor, Joint, Resistor, Source, Switch, Wire } from './circuit.jsx';
 import {
-  firstOrderStep, rcLowPass, seriesRlcFilter, seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower,
+  halfPowerEdges, firstOrderStep, rcLowPass, seriesRlcFilter, seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower,
 } from './models.js';
 
 const capacitance = 100e-6;
@@ -59,7 +59,7 @@ function StepScene({ mode, resistance, fraction, time, finalText }) {
     <Label x={94} y={top - 22} size={13.5} weight={500} fill={tone.muted}>t = 0</Label>
     <Label x={152} y={top - 22} size={14.5} mono>{resistance + ' Ω'}</Label>
     {mode === 'rlc' && <Label x={224} y={top - 22} size={14} mono>10 mH</Label>}
-    {mode !== 'rl' && <Label x={mode === 'rlc' ? 310 : 284} y={137} anchor="start" size={14} mono fill={tone.teal}>100 µF</Label>}
+    {mode !== 'rl' && <Label x={mode === 'rlc' ? 265 : 240} y={137} anchor="end" size={14} mono fill={tone.teal}>100 µF</Label>}
     {mode === 'rl' && <>
       <Label x={284} y={137} anchor="start" size={14} mono fill={tone.teal}>10 mH</Label>
       {closed && <Arrow x1={256} y1={116} x2={256} y2={150} color={tone.teal} width={1.5 + 3 * Math.min(1, fraction)} head={9} />}
@@ -109,11 +109,11 @@ export function TransientLab({ initialMode = 'rc' }) {
         ['Overshoot above final value', (100 * overshoot).toFixed(1) + '%', overshoot > 0 ? 'signal' : undefined]]
       : [['Final state', finalState], ['Time constant', (1000 * timeConstant).toFixed(2) + ' ms'], ['Fraction at one time constant', '63.2%']]}
     takeaway={mode === 'rlc'
-      ? 'Below the critical resistance the stored energy sloshes between inductor and capacitor, so the voltage overshoots and rings. At or above it the voltage creeps up without overshoot, more slowly as resistance grows.'
+      ? 'Below the critical resistance energy moves between the coil and capacitor, so the voltage overshoots and rings. At or above it the voltage rises without overshoot, more slowly as resistance grows.'
       : mode === 'rc'
         ? 'A capacitor charges quickly at first and then ever more slowly. More resistance limits the charging current, so the time constant RC grows and the curve stretches out.'
         : 'An inductor resists sudden changes in current. More resistance shortens the time constant L/R and also lowers the final current.'}
-    notes="Ideal 5 V step with zero initial stored energy, L = 10 mH and C = 100 µF where present. The chart shows the fraction of each mode's own final state; compare the final-state readout for the actual value. Playback replays the switch closing at t = 0.">
+    notes="Ideal 5 V step with zero initial stored energy, L = 10 mH and C = 100 µF where present. The time axis changes with the circuit type. The chart uses a fraction of each final state. Compare the final-state readout for the actual value. Playback replays the switch closing at t = 0.">
     <StagePair>
       <PlotStage formula={mode === 'rc' ? 'τ = RC' : mode === 'rl' ? 'τ = L / R' : 'R_crit = 2√(L/C)'} status={status}
         tone={mode === 'rlc' && underdamped ? 'signal' : 'primary'}>
@@ -195,10 +195,12 @@ function PowerTriangle({ power }) {
     <Label x={210} y={36} anchor="start" size={16}>Power triangle</Label>
     {power.active * scale >= 4 && <Arrow x1={ox} y1={oy} x2={px} y2={oy} color={tone.blue} width={3} head={10} />}
     {Math.abs(power.reactive * scale) >= 4 && <Arrow x1={px} y1={oy} x2={px} y2={qy} color={tone.amber} width={2.6} head={10} dashed="7 4" />}
-    <Arrow x1={ox} y1={oy} x2={px} y2={qy} color={tone.ink} width={2.4} head={10} />
+    {Math.abs(power.reactive * scale) >= 4 && power.active * scale >= 4
+      ? <Arrow x1={ox} y1={oy} x2={px} y2={qy} color={tone.ink} width={2.4} head={10} />
+      : <Label x={100} y={192} size={14} weight={500}>{power.active * scale < 4 ? '|S| = |Q|' : '|S| = P'}</Label>}
     <Label x={210} y={75} anchor="start" size={14} fill={tone.blue} mono>{`P ${fixed(power.active, 2)} W`}</Label>
     <Label x={210} y={105} anchor="start" size={14} fill={tone.amber} mono>{`Q ${fixed(power.reactive, 2)} var`}</Label>
-    <Label x={210} y={135} anchor="start" size={14} mono>{`S ${fixed(power.apparent, 2)} VA`}</Label>
+    <Label x={210} y={135} anchor="start" size={14} mono>{`|S| ${fixed(power.apparent, 2)} VA`}</Label>
     <Label x={210} y={175} anchor="start" size={14} weight={500} fill={tone.muted}>{`Power factor ${fixed(power.factor, 3)}`}</Label>
   </Schematic>;
 }
@@ -229,9 +231,9 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
       ] : []),
     ]}
     takeaway={showPower
-      ? 'Only the part of the current in step with the voltage delivers average power. As the lag grows, active power falls with cos φ while the reactive part, which only shuttles energy back and forth, grows.'
+      ? 'Only the part of the current in step with the voltage delivers average power. For fixed amplitudes, moving away from zero phase reduces active power. Reactive power is positive for lag and negative for lead.'
       : 'A phasor is a rotating arrow whose shadow on the real axis traces the waveform. Divide the angle between the arrows by 360° to get the fraction of a cycle between peaks. At 50 Hz, a 90° lag means a delay of 5 ms.'}
-    notes={'Single-phase sinusoids in steady state. Each waveform and arrow has unit peak or length, so compare shapes and timing, not size.' + (showPower ? ' The power values use the selected RMS amplitudes.' : '')}>
+    notes={'Single-phase sinusoids in steady state. Each waveform and arrow has unit peak or length, so compare shapes and timing, not size.' + (showPower ? ' The triangle scales its longest side to fit. Read the numbers for the selected root mean square amplitudes.' : '')}>
     <StagePair>
       <PlotStage formula="v = √2 V cos ωt · i = √2 I cos(ωt − φ)" status={lag > 0 ? `CURRENT LAGS ${lag}°` : lag < 0 ? `CURRENT LEADS ${-lag}°` : 'IN PHASE'}
         tone={lag ? 'signal' : 'success'}>
@@ -255,7 +257,7 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
           ]} />
       </PlotStage>
     </StagePair>
-    {showPower && <PlotStage formula="S² = P² + Q² · pf = cos φ" status={`PF ${fixed(power.factor, 3)}`} tone={power.factor < 0.8 ? 'signal' : 'success'}>
+    {showPower && <PlotStage formula="|S|² = P² + Q² · pf = cos φ" status={`PF ${fixed(power.factor, 3)}`} tone={power.factor < 0.8 ? 'signal' : 'success'}>
       <PowerTriangle power={power} />
     </PlotStage>}
   </Bench>;
@@ -335,6 +337,7 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
     setMode(value);
     setRatio(1);
   };
+  const edges = halfPowerEdges(resistance, inductance, capacitance);
   const maximum = mode === 'rc' ? 20 : 5;
   const playhead = usePlayhead({ duration: 1, rate: 0.4, step: 1 / 8, loop: true });
   const db = decibels(result.magnitude);
@@ -349,17 +352,19 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
     metrics={[
       [mode === 'rc' ? 'Corner' : 'Resonance', referenceFrequency.toFixed(2) + ' Hz'],
       ['Selected frequency', (ratio * referenceFrequency).toFixed(2) + ' Hz'],
+      ...(mode === 'rlc' ? [['Half-power width', edges.width.toFixed(2) + ' Hz']] : []),
+      ['Voltage ratio', result.magnitude.toFixed(4)],
       ['Magnitude', db.toFixed(2) + ' dB', passing ? 'success' : undefined],
-      ['Phase', result.phaseDegrees.toFixed(1) + '°'],
+      ['Phase', result.phaseDegrees.toFixed(2) + '°'],
       ['Input impedance magnitude', result.impedanceMagnitude.toFixed(1) + ' Ω'],
     ]}
     takeaway={mode === 'rc'
       ? 'A capacitor passes more current as frequency rises, so less signal stays across it. Well below the corner the output follows the input. At the corner it is 3 dB down and 45° behind. Far above the corner the fall approaches 20 dB per tenfold rise in frequency.'
-      : 'At resonance the inductor and capacitor cancel, so the whole input appears across the resistor in phase. A smaller resistance gives a narrower, more selective peak.'}
-    notes="Ideal source, unloaded voltage output and ideal components. RC uses 400 Ω and 100 µF. Series RLC uses 10 mH and 100 µF with the selected resistance. Values below −50 dB appear at the plot floor. The waveform strip is slowed to show the shape and timing.">
+      : 'At resonance the inductor and capacitor cancel, so the whole input appears across the resistor in phase. The two marks at half power move further apart as resistance rises. The peak stays at a voltage ratio of one.'}
+    notes="Ideal source, unloaded voltage output and ideal components. RC uses 400 Ω and 100 µF. Series RLC uses 10 mH and 100 µF with the selected resistance. The frequency axis ends at 20 times the corner for RC and 5 times resonance for RLC. Values below −50 dB appear at the plot floor. The waveform strip is slowed to show the shape and timing.">
     <StagePair>
       <PlotStage formula={mode === 'rc' ? 'H = 1 / (1 + jωRC)' : 'H = R / (R + jωL + 1/(jωC))'}
-        status={passing ? 'PASSES' : 'ATTENUATED'} tone={passing ? 'success' : 'signal'}>
+        status={passing ? 'IN PASSBAND' : 'ATTENUATED'} tone={passing ? 'success' : 'signal'}>
         <FilterScene mode={mode} resistance={resistance} result={result} ratio={ratio} phase={playhead.time} />
         <Playback playhead={playhead} readout={`${fixed(ratio * referenceFrequency, 2)} Hz · slowed`} />
       </PlotStage>
@@ -376,7 +381,10 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
             { name: mode === 'rc' ? 'Corner' : 'Resonance', value: 1, vertical: true, tone: tone.muted, pattern: 'dotted' },
           ]}
           cursor={ratio}
-          markers={[{ at: [ratio, plottedDecibels(result.magnitude)], tone: tone.ink }]} />
+          markers={[
+            ...(mode === 'rlc' ? [edges.low, edges.high].map(hz => ({ at: [hz/referenceFrequency, -3.0103], tone: tone.amber })) : []),
+            { at: [ratio, plottedDecibels(result.magnitude)], tone: tone.ink },
+          ]} />
       </PlotStage>
     </StagePair>
   </Bench>;

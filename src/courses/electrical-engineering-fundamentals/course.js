@@ -66,6 +66,11 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'fork': { title: 'Follow a current split', Component: lazy(() => import('./labs/Experiments.jsx')) },
+    'turns': { title: 'Change the turns ratio', Component: lazy(() => import('./labs/Experiments.jsx')) },
+    'clip': { title: 'Trace a diode limiter', Component: lazy(() => import('./labs/Experiments.jsx')) },
+    'sampling': { title: 'Sample a 50 Hz tone', Component: lazy(() => import('./labs/Experiments.jsx')) },
+    'buck': { title: 'Average the switch voltage', Component: lazy(() => import('./labs/Experiments.jsx')) },
     ohm: {
       title: 'Voltage, current and resistance',
       Component: lazy(() => import('./labs/CircuitsLab.jsx').then(module => ({ default: module.OhmLab }))),
