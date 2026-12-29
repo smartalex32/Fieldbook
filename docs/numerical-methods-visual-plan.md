@@ -2,11 +2,11 @@
 
 17 lessons. Drawings 4 → 34. Lessons with a lab 10 → 14.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `linear.js:47` “Update one estimate at a time” suggests immediate reuse. From (0.5,1.5), c=0.6, updating in place gives second entry 1.6−0.6×0.7=1.18. Jacobi and the lab give 1.6−0.6×0.5=1.3. Lead with “Keep the old row until the new row is complete.” Require **every** diagonal entry non-zero.
-- `advanced.js:36` the maximum stable step quarters. An already smaller step need not. At α=0.01 and spacings 0.125 and 0.0625 m, 0.1 s gives μ=0.064 and 0.256, both safe unchanged.
-- `labs/Roots.jsx:119` qualifies any first overshoot as leaving error “still” present. Run compareRoots(0.1,10). The first jump to 10.05 is real but the eventual error against stored √2 is around machine precision. Report the two observations separately.
+- **Corrected**. The Jacobi heading and diagonal condition now match the simultaneous update. Original finding at `linear.js:47` “Update one estimate at a time” suggests immediate reuse. From (0.5,1.5), c=0.6, updating in place gives second entry 1.6−0.6×0.7=1.18. Jacobi and the lab give 1.6−0.6×0.5=1.3. Lead with “Keep the old row until the new row is complete.” Require **every** diagonal entry non-zero.
+- **Corrected**. The text now distinguishes the stability limit from the chosen step. Original finding at `advanced.js:36` the maximum stable step quarters. An already smaller step need not. At α=0.01 and spacings 0.125 and 0.0625 m, 0.1 s gives μ=0.064 and 0.256, both safe unchanged.
+- **Corrected**. The lab reports the first jump and final error separately. Original finding at `labs/Roots.jsx:119` qualifies any first overshoot as leaving error “still” present. Run compareRoots(0.1,10). The first jump to 10.05 is real but the eventual error against stored √2 is around machine precision. Report the two observations separately.
 
 **Scored items**. No incorrect key identified in inspected examples. Leave all scoring intact.
 
@@ -105,7 +105,7 @@ Two teams revise each other’s estimates overnight.
 
 `linear.js:47` Show arrows from yesterday’s values only. A sweep updates both entries once.
 
-- Add `old-row` after “Update one estimate at a time”. Cross arrows from (0.5,1.5) to (1.6−0.9,1.6−0.3)=(0.7,1.3). No within-row arrows.
+- Add `old-row` after “Use the previous round for every Jacobi update”. Cross arrows from (0.5,1.5) to (1.6−0.9,1.6−0.3)=(0.7,1.3). No within-row arrows.
 - Add `shrinking-mode` after “Examine the propagation of errors”. On x+y=2 mark first errors 0.5,0.3,0.18 from (1,1). Each ratio 0.6. The starting error follows one direction.
 
 **Reuse `linear-convergence`**. “After eight rounds try 0.60, 0.95 and 1.10. Which gap grows?” E=0.5c⁸ gives 0.00840,0.33171,1.07179. Other starting directions can alternate.
