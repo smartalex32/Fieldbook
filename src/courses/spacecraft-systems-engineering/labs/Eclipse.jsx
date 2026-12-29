@@ -83,10 +83,6 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
 
   drawEarthDisc(ctx, colors, cx, cy, R, { sunAngle: Math.PI, label: 'Earth' });
 
-  if (uMax > R * 1.6) {
-    haloLabel(ctx, colors, 'Umbra', Math.min(width - 8, cx + r + 10), cy + 4, { align: 'left', color: colors.wave, size: 10.5, weight: 600 });
-  }
-
   if (ratio * Math.sin(beta) < 1) {
     haloLabel(ctx, colors, 'Dark arc', cx + r + 14, cy + 4, { align: 'left', size: 11, color: colors.wave });
   }
@@ -128,6 +124,7 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
   ctx.fillRect(ex, sy0 - rho, width - 6 - ex, 2 * rho);
   ctx.globalAlpha = 1;
   drawVector(ctx, colors, 6, sy0, ex - chord - 12, sy0, { color: colors.signal, width: 1.6, headSize: 6 });
+  haloLabel(ctx, colors, 'Umbra', width - 14, sy0 + 4, { align: 'right', color: colors.wave, size: 10.5, weight: 600 });
   haloLabel(ctx, colors, 'Side view', 8, y0 + 15, { align: 'left', color: colors.ink, size: 10.5, weight: 600 });
 
   ctx.fillStyle = colors.card;

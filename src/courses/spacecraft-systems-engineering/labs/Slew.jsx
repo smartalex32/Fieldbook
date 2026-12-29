@@ -86,7 +86,7 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   const tipX = cx + (reach + 10) * Math.cos(theta);
   const tipY = cy - reach * Math.sin(theta);
   haloLabel(ctx, colors, 'Camera aim', tipX, tipY + (tipY > cy + 2 ? 16 : -10),
-    { color: colors.wave, size: 10.5, weight: 600 });
+    { align: angleDeg < 0 ? 'left' : 'center', color: colors.wave, size: 10.5, weight: 600 });
 
   const bodyMomentum = rateDeg * Math.PI / 180;
   if (Math.abs(rateDeg) > 0.02) {
@@ -96,7 +96,8 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   }
 
   const wx = width * 0.8;
-  const wy = height * 0.6;
+  // Keep the wheel in the half of the drawing opposite the commanded turn.
+  const wy = height * (targetDeg < 0 ? 0.25 : 0.6);
   const rw = Math.min(width * 0.085, height * 0.13);
   const flash = saturated ? 0.55 + 0.45 * Math.sin(time * 1.4) : 1;
   ctx.save();

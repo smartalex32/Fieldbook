@@ -174,7 +174,11 @@ function Margins() {
       </Label>
       {[0, 0.2, 0.4, 0.6].map((m) => (
         <g key={m}>
-          <Line d={`M${x(m)} 41V309`} color={m ? c.axis : c.ink} dash={m ? '3 4' : undefined} />
+          <Line
+            d={m === 0.2 ? `M${x(m)} 41V152m0 24V274m0 24V309` : `M${x(m)} 41V309`}
+            color={m ? c.axis : c.ink}
+            dash={m ? '3 4' : undefined}
+          />
           <Label x={x(m)} y={335}>
             {100 * m}%
           </Label>

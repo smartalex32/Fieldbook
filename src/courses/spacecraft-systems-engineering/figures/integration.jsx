@@ -117,7 +117,7 @@ function Limits() {
           yt={[0, 1, 2, 3]}
           bottom={159}
           xTitle="Time since start (ms)"
-          yTitle="Start current (A)"
+          yTitle="Start current at 28 V (A)"
           lines={[
             [cameraStart(200), c.accent],
             [
@@ -170,7 +170,7 @@ function Units() {
             {unit}
           </Label>
           <Label x={155} y={0} anchor="start">
-            {i === 2 ? 'Limit' : 'Limit + 3 dB'}
+            {i === 2 ? 'Expected level' : 'Expected + 3 dB'}
           </Label>
           <Label x={382} y={0} anchor="end">
             {minutes} min

@@ -288,7 +288,7 @@ function Pulse() {
         xt={[0, 10, 20, 30, 40, 50]}
         yt={[0, 0.5, 1, 1.5, 2, 2.5]}
         xTitle="Time (ms)"
-        yTitle="Camera current (A)"
+        yTitle="Camera current at 28 V (A)"
         lines={[
           [cameraStart(50), wire],
           [

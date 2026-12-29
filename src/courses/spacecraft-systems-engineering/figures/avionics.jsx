@@ -266,7 +266,7 @@ function Ledger() {
               {Math.abs(value).toFixed(2)}
             </Label>
             <Label x={386} y={0} anchor="end">
-              {total.toFixed(2)}
+              {total.toFixed(2).replace('-', '−')}
             </Label>
           </g>
         );
