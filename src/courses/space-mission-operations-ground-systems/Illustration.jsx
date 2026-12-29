@@ -10,7 +10,9 @@ import Tracking from './figures/Tracking.jsx';
 import Packets from './figures/Packets.jsx';
 import Products from './figures/Products.jsx';
 import Health from './figures/Health.jsx';
+import Recovery from './figures/Recovery.jsx';
 const drawings = {
+  ...Recovery,
   ...Health,
   ...Products,
   ...Packets,

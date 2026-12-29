@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PredictionGrid } from '../figures/Recovery.jsx';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import {
@@ -498,129 +499,6 @@ const scenarioOptions = [['pointing', 'Pointing evidence'], ['battery', 'Battery
 const evidenceOptions = [['unknown', 'Unknown'], ['yes', 'Confirmed'], ['no', 'Contradicted']];
 const evidenceLabel = value => value === true ? 'Yes' : value === false ? 'No' : 'Unknown';
 
-// Signal and fault chain from spacecraft power to the ground receiver. `id` matches a model hypothesis.
-const chain = [
-  { key: 'battery', id: 'battery', name: 'Battery', role: 'cell fault' },
-  { key: 'bus', id: null, name: 'Power bus', role: 'load shedding' },
-  { key: 'pointing', id: 'pointing', name: 'Pointing', role: 'attitude error' },
-  { key: 'plan', id: 'plan', name: 'Command load', role: 'short downlink' },
-  { key: 'transmitter', id: 'transmitter', name: 'X-band TX', role: 'output power' },
-  { key: 'station', id: 'station', name: 'Highmoor RX', role: 'receiver fault' },
-];
-const links = [['battery', 'bus'], ['bus', 'pointing'], ['bus', 'plan'], ['bus', 'transmitter'], ['pointing', 'transmitter'], ['plan', 'transmitter']];
-
-function chainLayout(width) {
-  if (width >= 540) {
-    const pad = 14;
-    const gap = 22;
-    const w = Math.min(120, (width - 2 * pad - 4 * gap - 24) / 5);
-    const h = 56;
-    const total = 5 * w + 4 * gap + 24;
-    const x0 = (width - total) / 2;
-    const col = index => x0 + index * (w + gap) + (index === 4 ? 24 : 0);
-    const mid = 104;
-    return {
-      w, h, height: 196, wide: true,
-      at: { battery: [col(0), mid], bus: [col(1), mid], pointing: [col(2), mid - 38], plan: [col(2), mid + 38], transmitter: [col(3), mid], station: [col(4), mid] },
-      craft: [col(0) - 8, 20, col(3) + w + 8 - (col(0) - 8), 168],
-      ground: [col(4) - 8, 20, w + 16, 168],
-    };
-  }
-  const pad = 10;
-  const gap = 10;
-  const half = (width - 2 * pad - 16 - gap) / 2;
-  const single = Math.min(180, width - 2 * pad - 16);
-  const h = 52;
-  const rowY = index => 42 + index * (h + 18) + (index === 4 ? 30 : 0) + h / 2;
-  const centre = (width - single) / 2;
-  return {
-    w: single, h, height: rowY(4) + h / 2 + 16, wide: false, half,
-    at: {
-      battery: [centre, rowY(0)], bus: [centre, rowY(1)], pointing: [pad + 8, rowY(2)], plan: [pad + 8 + half + gap, rowY(2)],
-      transmitter: [centre, rowY(3)], station: [centre, rowY(4)],
-    },
-    craft: [pad, 18, width - 2 * pad, rowY(3) + h / 2 + 10 - 18],
-    ground: [pad, rowY(4) - h / 2 - 10, width - 2 * pad, h + 20],
-  };
-}
-
-function DiagnosisPlot({ consistent, split }) {
-  return <SectionPlot height={width => chainLayout(width).height}
-    label={'Spacecraft-to-ground signal and fault chain. Consistent with current evidence: ' +
-      (consistent.length ? hypotheses.filter(item => consistent.includes(item.id)).map(item => item.label).join(', ') : 'none') + '.'}>
-    {width => {
-      const layout = chainLayout(width);
-      const nodeWidth = key => !layout.wide && (key === 'pointing' || key === 'plan') ? layout.half : layout.w;
-      const centreOf = key => [layout.at[key][0] + nodeWidth(key) / 2, layout.at[key][1]];
-      const edge = (from, to) => {
-        const [ax, ay] = centreOf(from);
-        const [bx, by] = centreOf(to);
-        if (layout.wide) {
-          const x1 = layout.at[from][0] + nodeWidth(from);
-          const x2 = layout.at[to][0];
-          return `M${x1} ${ay}C${(x1 + x2) / 2} ${ay} ${(x1 + x2) / 2} ${by} ${x2 - 6} ${by}`;
-        }
-        const y1 = ay + layout.h / 2;
-        const y2 = by - layout.h / 2;
-        return `M${ax} ${y1}C${ax} ${(y1 + y2) / 2} ${bx} ${(y1 + y2) / 2} ${bx} ${y2 - 6}`;
-      };
-      const [tx, ty] = centreOf('transmitter');
-      const [rx, ry] = centreOf('station');
-      const linkStart = layout.wide ? [layout.at.transmitter[0] + layout.w, ty] : [tx, ty + layout.h / 2];
-      const linkEnd = layout.wide ? [layout.at.station[0] - 6, ry] : [rx, ry - layout.h / 2 - 6];
-      const wavePath = (() => {
-        const [x1, y1] = linkStart;
-        const [x2, y2] = linkEnd;
-        const n = 6;
-        let d = `M${x1} ${y1}`;
-        for (let k = 1; k <= n; k++) {
-          const px = x1 + (x2 - x1) * k / n;
-          const py = y1 + (y2 - y1) * k / n;
-          const off = (k % 2 ? 4 : -4);
-          d += layout.wide ? `Q${x1 + (x2 - x1) * (k - 0.5) / n} ${y1 + off} ${px} ${py}` : `Q${x1 + off} ${y1 + (y2 - y1) * (k - 0.5) / n} ${px} ${py}`;
-        }
-        return d;
-      })();
-      return <>
-        <rect x={layout.craft[0]} y={layout.craft[1]} width={layout.craft[2]} height={layout.craft[3]} rx="10" fill="none" stroke={axis} strokeDasharray="5 4" />
-        <T x={layout.craft[0] + 8} y={layout.craft[1] + 14} size={10} weight={700}>LARKSPUR SPACECRAFT</T>
-        <rect x={layout.ground[0]} y={layout.ground[1]} width={layout.ground[2]} height={layout.ground[3]} rx="10" fill="none" stroke={axis} strokeDasharray="5 4" />
-        <T x={layout.ground[0] + 8} y={layout.ground[1] + 14} size={10} weight={700}>GROUND</T>
-        {links.map(([from, to]) => <g key={from + to}>
-          <path d={edge(from, to)} fill="none" stroke={axis} strokeWidth="1.6" />
-          <path d={layout.wide
-            ? `M${layout.at[to][0]} ${centreOf(to)[1]}l-7 -4v8Z`
-            : `M${centreOf(to)[0]} ${layout.at[to][1] - layout.h / 2}l-4 -7h8Z`} fill={axis} />
-        </g>)}
-        <path d={wavePath} fill="none" stroke={wave} strokeWidth="2" />
-        <path d={layout.wide ? `M${layout.at.station[0]} ${ry}l-7 -4v8Z` : `M${rx} ${ry - layout.h / 2}l-4 -7h8Z`} fill={wave} />
-        <T x={(linkStart[0] + linkEnd[0]) / 2 + (layout.wide ? 0 : 10)} y={layout.wide ? ty - 10 : (linkStart[1] + linkEnd[1]) / 2 + 4}
-          anchor={layout.wide ? 'middle' : 'start'} tone={wave} weight={650}>X-band</T>
-        {chain.map(node => {
-          const [nx, ny] = layout.at[node.key];
-          const w = nodeWidth(node.key);
-          const top = ny - layout.h / 2;
-          const fits = node.id && consistent.includes(node.id);
-          const out = node.id && !fits;
-          const tone = !node.id ? axis : fits ? wave : danger;
-          const hint = node.id && fits && split ? split[node.id] : null;
-          return <g key={node.key}>
-            <rect x={nx} y={top} width={w} height={layout.h} rx="7" fill={fits ? wave : cardFill} fillOpacity={fits ? 0.14 : 1}
-              stroke={tone} strokeWidth={fits ? 2 : 1.2} strokeDasharray={out ? '4 3' : undefined} />
-            <T x={nx + w / 2} y={top + 17} anchor="middle" tone={out ? muted : ink} weight={700}>{node.name}</T>
-            {out && <line x1={nx + w / 2 - textWidth(node.name) / 2 - 2} x2={nx + w / 2 + textWidth(node.name) / 2 + 2} y1={top + 13} y2={top + 13} stroke={danger} strokeWidth="1.4" />}
-            <T x={nx + w / 2} y={top + 32} anchor="middle" size={10} tone={!node.id ? muted : fits ? wave : danger} weight={600}>
-              {!node.id ? 'shared path' : fits ? 'consistent' : 'ruled out'}
-            </T>
-            {hint && <T x={nx + w / 2} y={top + 46} anchor="middle" size={10} tone="var(--lab-signal-ink, var(--warm))" weight={650}>{hint}</T>}
-            {!hint && <T x={nx + w / 2} y={top + 46} anchor="middle" size={10}>{node.role}</T>}
-          </g>;
-        })}
-      </>;
-    }}
-  </SectionPlot>;
-}
-
 export function DiagnosisLab({ initialScenario }) {
   const [scenario, setScenario] = useState(initialScenario);
   const [observations, setObservations] = useState({});
@@ -630,8 +508,6 @@ export function DiagnosisLab({ initialScenario }) {
   const decision = result.consistent.length === 0 ? 'Verify evidence and broaden the candidate set'
     : result.consistent.length === 1 ? 'Seek independent confirmation before recovery'
       : 'Gather discriminating evidence and retain the hold';
-  const split = next ? Object.fromEntries(hypotheses.filter(item => result.consistent.includes(item.id)).map(item =>
-    [item.id, item.expects[next.id] === true ? 'stays if yes' : item.expects[next.id] === false ? 'stays if no' : null])) : null;
   const changeEvidence = (id, value) => setObservations(previous => {
     const changed = { ...previous };
     if (value === 'unknown') delete changed[id];
@@ -644,8 +520,11 @@ export function DiagnosisLab({ initialScenario }) {
       status={count === 0 ? 'No cause survives' : count === 1 ? '1 cause consistent' : `${count} causes consistent`}
       tone={count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'}
       captionLeft={next ? `Suggested next: ${next.label}` : 'No remaining observation splits the candidates'}
-      captionRight="Dashed red = ruled out">
-      <DiagnosisPlot consistent={result.consistent} split={split} />
+      captionRight={next ? `Split · ${count - result.split} and ${result.split}` : decision}>
+      <SectionPlot height={280} label={'Remaining explanations · ' + (result.consistent.join(', ') || 'none')}>
+        {width => <PredictionGrid width={width} observations={observations} />}
+      </SectionPlot>
+      <p className="lab-caption">Rings mean unknown. Y means yes and N means no. A cross marks a contradiction. The dashed column shows the suggested test.</p>
     </PlotStage>
     <Controls>
       <Select name="Evidence case" options={scenarioOptions} value={scenario} onChange={value => { setScenario(value); setObservations({}); }} />
@@ -656,9 +535,9 @@ export function DiagnosisLab({ initialScenario }) {
     </Controls>
     <div className="ops-evidence-group">
       <ControlGroup title="Evidence checklist">
-        {evidenceItems.map(item => <div key={item.id} className="ops-evidence" data-suggested={item.id === next?.id || undefined}>
+        {evidenceItems.map((item, i) => <div key={item.id} className="ops-evidence" data-suggested={item.id === next?.id || undefined}>
           {item.id === next?.id && <span className="ops-suggest-tag" aria-hidden="true">Suggested next</span>}
-          <Select name={item.label} options={evidenceOptions}
+          <Select name={`${i + 1}. ${item.label}`} options={evidenceOptions}
             value={observations[item.id] === undefined ? 'unknown' : observations[item.id] ? 'yes' : 'no'}
             onChange={value => changeEvidence(item.id, value)} />
         </div>)}
@@ -671,7 +550,7 @@ export function DiagnosisLab({ initialScenario }) {
       ['Decision in the exercise', decision, 'primary'],
     ]} />
     <Scope>Observed confirmed or contradicted synthetic evidence · Model five single-fault signatures · Decision next test and recovery hold.</Scope>
-    <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly, and each consistent block shows whether it survives a yes or a no. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
+    <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
     <Ledger label="Inspect evidence and model signatures" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
       rows={evidenceItems.map(item => [item.label, evidenceLabel(observations[item.id]), ...hypotheses.map(hypothesis => evidenceLabel(hypothesis.expects[item.id]))])} />
   </OpsLab>;

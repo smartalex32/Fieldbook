@@ -275,4 +275,36 @@ export const diagrams = {
     'Two rates through one point',
     'From day 54.5 at 23.27 °C the steeper solid line gains 0.07 °C a day and reaches 26 °C on day 93.5. The dotted line gains 0.05 °C a day and arrives on day 109.1.',
   ],
+  'short-return': [
+    'Half the expected data',
+    'The station received 12 of the planned 24 Gbit. That is 50% of the plan. The missing half gives us a question to investigate.',
+  ],
+  'explanation-split': [
+    'Two places to investigate',
+    'Check the shared dish with a second spacecraft. If Wren also had a weak return, look for a problem both contacts had in common.',
+  ],
+  'safe-trigger': [
+    'Two reports in one minute',
+    'Both reports say 02:15. Use a more precise clock or a sequence record to tell which came first.',
+  ],
+  'charge-rise': [
+    'Is charge recovering?',
+    'With science off in sunlight, charge rose from 72% to 78%. Those six percentage points show improvement during this interval. The original cause remains open.',
+  ],
+  'pass-evidence': [
+    'Compare the records for pass 7',
+    'A start report and normal S-band health signal can coexist with a short X-band return. Check the two links separately.',
+  ],
+  'prediction-grid': [
+    'Which observation divides the candidates?',
+    'Read across each row for seven predictions. Rings mark missing evidence. In column 6 three rows predict normal transmitter power and two predict low power. That test can narrow the list either way.',
+  ],
+  'charge-gate': [
+    'How far short of the target?',
+    'The dot marks 78% charge. The dashed line marks 80%. A further two percentage points are needed before the next check.',
+  ],
+  'two-passes': [
+    'One pass is still missing',
+    'The open ring marks an unverified temperature. One good pass and an approval still leave the two-pass check incomplete.',
+  ],
 };

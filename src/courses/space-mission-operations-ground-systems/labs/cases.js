@@ -32,3 +32,10 @@ export function modeCheck(safe, elapsed) {
   const wait = Math.max(0, 10 - elapsed);
   return { limit, wait, reading: wait ? 'Pending' : 27 > limit ? 'Caution' : 'Clear' };
 }
+
+export function recoveryHold(charge, passes, approved) {
+  if (charge < 80) return 'Need ' + (80 - charge) + ' more percentage points of charge.';
+  if (passes < 2) return 'Need two consecutive passes with valid temperatures in range.';
+  if (!approved) return 'Await approval of this step.';
+  return null;
+}
