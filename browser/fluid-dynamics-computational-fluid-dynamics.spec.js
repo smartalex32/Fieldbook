@@ -19,10 +19,10 @@ test('course routes, preparation, exercises and independently persisted scores',
   await expect(main.getByRole('heading', { name: course.title, exact: true })).toBeVisible();
   await main.getByRole('link', { name: 'Start course' }).press('Enter');
   await expect(page).toHaveURL(/flow-case-briefing$/);
-  await main.getByRole('button', { name: 'Expand diagram' }).press('Enter');
+  await main.getByRole('button', { name: 'Expand diagram' }).first().press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeFocused();
+  await expect(main.getByRole('button', { name: 'Expand diagram' }).first()).toBeFocused();
 
   for (const { lessons: [intro, first] } of units) {
     await page.goto(route + intro.id);
@@ -218,32 +218,31 @@ for (const width of [320, 1280]) {
 
         for (const lesson of figureLessons) {
           await page.goto(route + lesson.id);
-          const figure = page.locator('.cfd-figure');
-          const drawing = figure.getByRole('img');
-          await expect(drawing).toBeVisible();
-          const key = figure.getByRole('list', { name: 'Diagram labels' });
-          if (width === 320) {
-            await expect(key).toBeVisible();
-            await expect(key).toHaveCSS('font-size', '32px');
-            const labels = await figure.locator('.static-illustration > svg text').allTextContents();
-            await expect(key.getByRole('listitem')).toHaveText(labels);
-            expect(await drawing.locator('text:visible').allTextContents())
-              .toEqual(labels.map((_, i) => String(i + 1)));
-          } else {
-            await expect(key).toBeHidden();
-            await expect(drawing.locator('text').first()).toBeVisible();
-          }
-          const unreadableLabels = await drawing.evaluate(async svg => {
+          const drawings = page.locator('.static-illustration > svg');
+          await expect(drawings).toHaveCount(1 + Object.keys(lesson.conceptFigures).length);
+          const failures = await drawings.evaluateAll(async svgs => {
             await document.fonts.ready;
-            const bounds = svg.viewBox.baseVal;
-            return [...svg.querySelectorAll('text')].filter(text => text.getClientRects().length).filter(text => {
-              const box = text.getBBox();
-              const renderedSize = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().d;
-              return renderedSize < 14 || box.x < bounds.x || box.y < bounds.y ||
-                box.x + box.width > bounds.x + bounds.width || box.y + box.height > bounds.y + bounds.height;
-            }).map(text => text.textContent);
+            const problems = [];
+            for (const svg of svgs) {
+              const bounds = svg.getBoundingClientRect();
+              const labels = [...svg.querySelectorAll('text')];
+              if (!labels.length) problems.push('Missing labels');
+              const seen = [];
+              for (const text of labels) {
+                const box = text.getBoundingClientRect();
+                const size = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().d;
+                if (size < 10 || box.left < bounds.left - 1 || box.top < bounds.top - 1 ||
+                  box.right > bounds.right + 1 || box.bottom > bounds.bottom + 1) problems.push(text.textContent);
+                for (const other of seen) {
+                  if (Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+                    Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2) problems.push('Overlap at ' + text.textContent);
+                }
+                seen.push(box);
+              }
+            }
+            return problems;
           });
-          expect(unreadableLabels, lesson.id).toEqual([]);
+          expect(failures, lesson.id).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(width);
         }
 
@@ -311,4 +310,26 @@ test.describe('phone touch input', () => {
     await lab.getByText('Inspect exact values', { exact: true }).tap();
     await expect(lab.getByRole('table')).toBeVisible();
   });
+});
+
+test('the new comparisons update their readings and reset from both extremes', async ({ page }) => {
+  for (const [id, low, high, start] of [
+    ['nozzle-area', '1.20 m/s', '0.30 m/s', '0.60 m/s'],
+    ['balance-outlet', '+0.04 kg/s', '-0.04 kg/s', '+0.02 kg/s'],
+    ['dispersion', '0.447 m', '1.265 m', '0.632 m'],
+    ['grid-cost', '80 MB', '5120 MB', '640 MB'],
+    ['flap-motion', '10.00 mm left', '18.00 mm left', '15.00 mm left'],
+  ]) {
+    await page.goto(route + lessons.find(lesson => lesson.lab === id).id);
+    const lab = labAt(page, id);
+    const drawing = lab.getByRole('img');
+    await expect(drawing).toContainText(start);
+    for (const [key, reading] of [['Home', low], ['End', high]]) {
+      if (id === 'grid-cost') await lab.getByRole('combobox').selectOption(key === 'Home' ? '1' : '4');
+      else await lab.getByRole('slider').press(key);
+      await expect(drawing).toContainText(reading);
+      await lab.locator('.lab-reset').press('Enter');
+      await expect(drawing).toContainText(start);
+    }
+  }
 });

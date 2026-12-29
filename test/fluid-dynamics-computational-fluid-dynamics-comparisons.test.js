@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import course from '../src/courses/fluid-dynamics-computational-fluid-dynamics/course.js';
+import { balance, dispersion, flap, nozzle, refinement } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/comparison-models.js';
+
+test('each flow diagram follows an existing heading and each lesson has at least two', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const ids = [];
+  for (const lesson of lessons) {
+    const titles = lesson.concepts.map(concept => concept.title);
+    const entries = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.ok(entries.length >= 2);
+    for (const [heading, id] of entries) {
+      assert.ok(titles.includes(heading), heading);
+      ids.push(id);
+    }
+  }
+  assert.equal(new Set(ids).size, 68);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 16);
+});
+
+test('the slot keeps the same volume flow and a correction balances both sides of one face', () => {
+  for (let area = 500; area <= 2000; area += 50) {
+    assert.ok(Math.abs(area * nozzle(area).speed - 600) < 1e-10);
+  }
+  for (let i = 8; i <= 16; i++) {
+    const { outlet, correction } = balance(i/100);
+    assert.ok(Math.abs(outlet + correction - 0.12) < 1e-12);
+    assert.equal(Math.sign(correction), Math.sign(12-i));
+  }
+});
+
+test('spreading conserves tracer and leaves the peak centred at five metres', () => {
+  for (let i = 1; i <= 8; i++) {
+    const { centre, sigma, density } = dispersion(i/200);
+    assert.equal(centre, 5);
+    let mass = 0, variance = 0;
+    for (let j = -1000; j <= 1000; j++) {
+      const dx = j/100;
+      const portion = density(5+dx)/100;
+      mass += portion;
+      variance += portion * dx * dx;
+    }
+    assert.ok(Math.abs(mass - 1) < 1e-10);
+    assert.ok(Math.abs(variance - i/5) < 1e-10);
+    assert.ok(Math.abs(sigma * sigma - variance) < 1e-10);
+  }
+});
+
+test('refinement counts bytes separately from work and the static flap stays clear', () => {
+  assert.deepEqual([1,2,4].map(r => refinement(r).megabytes), [80,640,5120]);
+  assert.deepEqual([1,2,4].map(r => refinement(r).updates), [1,16,256]);
+  assert.deepEqual([200,400,800,1000].map(k => flap(k).clearance), [10,15,17.5,18]);
+});
