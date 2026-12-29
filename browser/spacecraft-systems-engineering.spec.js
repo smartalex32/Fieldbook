@@ -62,15 +62,16 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
   });
 
   for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
-    test(`mission drawings stay legible and expand in reading order at ${width}px`, async ({ page }) => {
+    test(`course drawings stay legible and expand in reading order at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      for (const lesson of course.lessons.slice(0, 6)) {
+      test.setTimeout(180_000);
+      for (const lesson of course.lessons) {
         await page.goto('/' + courseHref(course, lesson));
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
         const drawings = page.locator('main .static-illustration');
-        await expect(drawings).toHaveCount(2);
-        if (lesson.lab) await expect(page.locator('.spacecraft-controls')).toBeVisible();
+        await expect(drawings).toHaveCount(1 + Object.keys(lesson.conceptFigures ?? {}).length);
+        if (lesson.lab) await expect(page.locator('.spacecraft-controls').first()).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const collisions = await page.locator('main svg[role=img]').evaluateAll(images => {
           const problems = [];
@@ -105,6 +106,33 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
       }
     });
   }
+
+  test('the camera can record four images but only transmit data already waiting', async ({ page }) => {
+    const lab = await openLab(page, 'data-volume-and-downlink');
+    const remaining = lab.locator('dl div').filter({ hasText: 'Still waiting' }).locator('dd');
+    await expect(remaining).toHaveText('0.0 Gbit');
+    await lab.getByRole('slider').fill('2');
+    await expect(remaining).toHaveText('14.4 Gbit');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('Peak 14.4 Gbit');
+  });
+
+  test('an edge-on array has no finite sizing solution', async ({ page }) => {
+    const lab = await openLab(page, 'solar-array-sizing');
+    const angle = lab.getByRole('slider');
+    await angle.fill('60');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('0.779 m²');
+    await angle.press('End');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('No finite area');
+    await expect(lab).not.toContainText(/Infinity|NaN/);
+  });
+
+  test('one normal sample interrupts a run and the next low starts a new count', async ({ page }) => {
+    const lab = await openLab(page, 'fault-management');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('Flag raised');
+    await lab.getByRole('combobox', { name: 'Sample 2' }).selectOption('normal');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('No flag');
+    await expect(lab.locator('dl div').filter({ hasText: 'Final count' }).locator('dd')).toHaveText('1');
+  });
 
   test('signed slews preserve overshoot and reset restores the forward slew', async ({ page }) => {
     const lab = await openLab(page, 'rigid-body-attitude-dynamics');
@@ -145,7 +173,7 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await material.selectOption('cfrp');
     await expect(lab.locator('dt').getByText('Ultimate margin of safety')).toBeVisible();
     await lab.getByText('Inspect exact model values', { exact: true }).press('Enter');
-    await expect(lab.getByRole('row', { name: /Typical ultimate comparison/ })).toHaveText(/500\.00.*MPa/);
+    await expect(lab.getByRole('row', { name: /Assumed ultimate comparison/ })).toHaveText(/500\.00.*MPa/);
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(material).toHaveValue('aluminium');
   });

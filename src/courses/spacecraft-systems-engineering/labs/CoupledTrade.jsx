@@ -42,8 +42,9 @@ function ResourceMargins({ checks, binding }) {
         const barY = rowTop + 20;
         const isBinding = check.key === binding.key;
         const fill = check.pass ? tone.success : tone.danger;
-        const end = x(Number.isFinite(check.margin) ? check.margin : 1);
-        const capped = !Number.isFinite(check.margin) || Math.abs(check.margin) > 1;
+        const noDemand = !Number.isFinite(check.margin);
+        const end = x(noDemand ? 0 : check.margin);
+        const capped = !noDemand && Math.abs(check.margin) > 1;
         return <g key={check.key}>
           {isBinding && <rect x={2} y={rowTop - 2} width={width - 4} height={rowH - 4} rx="6"
             fill={tone.amber} fillOpacity="0.12" stroke={tone.amber} strokeWidth="1.2" />}
@@ -52,7 +53,7 @@ function ResourceMargins({ checks, binding }) {
             {check.label + (isBinding ? ' · binding' : '')}
           </HaloLabel>
           <line x1={zero} x2={zero} y1={barY - 4} y2={barY + 24} stroke={tone.amber} strokeWidth="2" strokeDasharray="8 3 2 3" />
-          <rect x={Math.min(zero, end)} y={barY} width={Math.max(1.5, Math.abs(end - zero))} height="20" rx="2"
+          <rect x={Math.min(zero, end)} y={barY} width={noDemand ? 0 : Math.max(1.5, Math.abs(end - zero))} height="20" rx="2"
             fill={fill} fillOpacity="0.8" stroke={fill} strokeWidth="1.2" />
           {capped && <path d={check.margin < 0
             ? `M${end + 7} ${barY + 3}l-6 7 6 7`
@@ -110,7 +111,7 @@ export default function CoupledTrade() {
       check.pass ? 'Pass' : 'Fail',
     ])}>
     <PlotStage formula="Margin for each requirement"
-      status={trade.feasible ? 'ALL FIVE CHECKS PASS' : 'CHECKS · ' + failures + ' FAILING'}
+      status={trade.feasible ? 'ALL FIVE CHECKS PASS' : failures + (failures === 1 ? ' CHECK FAILS' : ' CHECKS FAIL')}
       tone={trade.feasible ? 'success' : 'danger'}
       captionLeft={'Binding: ' + trade.binding.label + ' ' + marginText(trade.binding.margin)}
       captionRight={fixed(trade.scienceMinPerDay, 0) + ' min/day science'}>

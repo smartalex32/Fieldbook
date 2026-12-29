@@ -8,19 +8,19 @@ import { disturbanceTorques, dumpingDipole, orbitalPeriodMinutes } from './model
 const microunit = format('µN·m', 1);
 const sourceTones = [tone.violet, tone.blue, tone.amber, tone.teal];
 
-function LeverArmInset({ offVerticalDeg, offset, area, dipole, field }) {
+function LeverArmInset({ offVerticalDeg, offset, area, dipole, field, drag }) {
   const cx = 150;
   const cy = 118;
   const half = 26 + area * 10;
   const theta = offVerticalDeg * Math.PI / 180;
   const d = offset / 0.2 * 56;
-  const cpX = cx + d * Math.cos(theta);
-  const cpY = cy + d * Math.sin(theta);
+  const cpX = cx;
+  const cpY = cy + d;
   const axisLen = half + 26;
   const zx = cx - axisLen * Math.sin(theta);
   const zy = cy + axisLen * Math.cos(theta);
-  const arcR = 46;
-  const momentLen = 10 + dipole / 0.4 * 34;
+  const arcR = 68;
+  const momentLen = dipole / 0.4 * 44;
   const fieldLen = 20 + field / 65 * 44;
   return <Schematic width={320} height={256}
     label={`Spacecraft tilted ${offVerticalDeg} degrees from the local vertical with a ${fixed(offset, 2)} m lever arm between centre of mass and centre of pressure, solar pressure and drag forces, and a residual dipole in the magnetic field`}>
@@ -30,7 +30,7 @@ function LeverArmInset({ offVerticalDeg, offset, area, dipole, field }) {
     {offVerticalDeg > 1 && <>
       <path d={`M${cx} ${cy + arcR} A ${arcR} ${arcR} 0 0 1 ${cx - arcR * Math.sin(theta)} ${cy + arcR * Math.cos(theta)}`}
         fill="none" stroke={tone.violet} strokeWidth="1.4" />
-      <HaloLabel x={cx - (arcR + 14) * Math.sin(theta / 2) - 4} y={cy + (arcR + 14) * Math.cos(theta / 2) + 4} anchor="end" size={11.5} mono fill={tone.violet}>
+      <HaloLabel x={cx - 22} y={20} size={11.5} mono fill={tone.violet}>
         {'θ ' + fixed(offVerticalDeg, 0) + '°'}
       </HaloLabel>
     </>}
@@ -44,14 +44,14 @@ function LeverArmInset({ offVerticalDeg, offset, area, dipole, field }) {
 
     {[-16, 0, 16].map(dy => <Arrow key={'s' + dy} x1={18} y1={cpY + dy} x2={cx - half - 32} y2={cpY + dy} color={tone.amber} width={1.8} head={6.5} />)}
     <HaloLabel x={16} y={cpY - 26} anchor="start" size={11} weight={600} fill={tone.signal}>Sun pressure</HaloLabel>
-    {[-12, 12].map(dy => <Arrow key={'d' + dy} x1={304} y1={cpY + dy} x2={cx + half + 34} y2={cpY + dy} color={tone.cyan} width={1.8} head={6.5} dashed="5 3" />)}
-    <HaloLabel x={304} y={cpY - 22} anchor="end" size={11} weight={600} fill={tone.cyan}>Drag flow</HaloLabel>
+    {drag && [-12, 12].map(dy => <Arrow key={'d' + dy} x1={304} y1={cpY + dy} x2={cx + half + 34} y2={cpY + dy} color={tone.cyan} width={1.8} head={6.5} dashed="5 3" />)}
+    <HaloLabel x={304} y={cpY - 22} anchor="end" size={11} weight={600} fill={tone.cyan}>{drag ? 'Drag flow' : 'No drag'}</HaloLabel>
 
     <circle cx={cx} cy={cy} r="5" fill={tone.ink} />
     <circle cx={cpX} cy={cpY} r="5" fill="none" stroke={tone.danger} strokeWidth="2.2" />
     {d > 8 && <line x1={cx} y1={cy} x2={cpX} y2={cpY} stroke={tone.danger} strokeWidth="1.6" />}
     <HaloLabel x={cx - 8} y={cy - 9} anchor="end" size={11} weight={700} fill={tone.ink}>CM</HaloLabel>
-    <HaloLabel x={cpX + 7} y={cpY - 9} anchor="start" size={11} weight={700} fill={tone.danger}>CP</HaloLabel>
+    <HaloLabel x={cpX + 11} y={cpY + 4} anchor="start" size={11} weight={700} fill={tone.danger}>CP</HaloLabel>
     <HaloLabel x={cx + 8} y={cy + half + 38} anchor="start" size={11} mono fill={tone.danger}>{'d ' + fixed(offset, 2) + ' m'}</HaloLabel>
 
     <Arrow x1={232} y1={26} x2={232 + fieldLen} y2={26} color={tone.violet} width={2} dashed="6 3" />
@@ -80,7 +80,7 @@ function TorqueView() {
     ['Solar pressure', result.solar], ['Aerodynamic', result.aerodynamic],
   ];
   const values = torques.map(([name, value]) => [name, value * 1e6]);
-  const peak = Math.max(1, ...values.map(([, value]) => value));
+  const peak = Math.max(...values.map(([, value]) => value));
   const allZero = values.every(([, value]) => value === 0);
   const largest = allZero ? 'Zero in this case' : values.reduce((best, row) => row[1] > best[1] ? row : best)[0];
   return <Lab scope="Compare the size of each turning effect. The largest bar shows which one to investigate first."
@@ -105,13 +105,13 @@ function TorqueView() {
       ['Sum of magnitudes', microunit(result.total * 1e6)],
       ['Drag torque at twice the density', microunit(doubled.aerodynamic * 1e6), 'signal'],
     ]}
-    assumptions="The estimates use circular orbital velocity, idealised projected areas, a reflectance of 0.3 and a drag coefficient of 2.2. Density and field are supplied independently. Magnitudes ignore changing directions. Use a signed time history to estimate secular momentum."
+    assumptions="The scale adjusts to the largest estimate. Each bar assumes the most effective force direction separately. Tilt affects gravity only. The offset is perpendicular to the force. CM marks the centre of mass and CP the point where the force acts. We assume a circular orbit, reflectance of 0.3 and drag coefficient of 2.2."
     headers={['Source', 'Nominal (µN·m)', 'Twice density (µN·m)']}
     rows={torques.map(([label, value], index) => [label, fixed(value * 1e6, 3), fixed((index === 3 ? doubled.aerodynamic : value) * 1e6, 3)])}>
     <DualStage>
       <PlotStage formula="Turning effects" status={allZero ? 'ALL ZERO' : 'LARGEST · ' + largest.toUpperCase()} tone="primary"
         captionLeft={'Sum ' + microunit(result.total * 1e6)}>
-        <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={peak * 1.1}
+        <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={Math.max(1, peak * 1.1)}
           limit={allZero ? undefined : peak} limitTag="largest" limitLabel={allZero ? undefined : 'Largest displayed estimate'}
           bars={values.map(([name, value], index) => ({
             name, valueTone: name === largest ? tone.ink : tone.muted,
@@ -119,7 +119,7 @@ function TorqueView() {
           }))} />
       </PlotStage>
       <PlotStage formula="Force and offset" status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
-        <LeverArmInset offVerticalDeg={offVerticalDeg} offset={offset} area={area} dipole={dipole} field={field} />
+        <LeverArmInset offVerticalDeg={offVerticalDeg} offset={offset} area={area} dipole={dipole} field={field} drag={densityUnits > 0} />
       </PlotStage>
     </DualStage>
   </Lab>;
@@ -153,12 +153,12 @@ function MomentumView() {
       ['Momentum per orbit', fixed(orbitMin * 60 * torque * 1e-6, 3) + ' N·m·s'],
       ['Ideal dipole for a 10 min unload', fixed(dipole, 2) + ' A·m²', 'primary'],
     ]}
-    assumptions="The ramp shows the requested storage if no momentum is removed. The dipole estimate unloads 80% of the available momentum at constant perpendicular field in 600 seconds. Real field direction, residual disturbances and pointing reduce practical authority."
+    assumptions="The vertical scale adjusts to the torque and limit. The ramp shows the requested storage if no momentum is removed. The dipole estimate unloads 80% of the available momentum at constant perpendicular field in 600 seconds. Real field direction, residual disturbances and pointing reduce practical authority."
     headers={['Time (h)', 'Requested storage (N·m·s)', 'Wheel allowance']}
     rows={ramp.filter((_, index) => index % 10 === 0).map(([time, value]) => [
       fixed(time), fixed(value, 3), value <= limit ? 'Within headroom' : 'Beyond headroom',
     ])}>
-    <PlotStage formula="Momentum stored"
+    <PlotStage formula="Momentum required"
       status={saturationH === null ? 'NEVER SATURATES' : 'SATURATES · ' + fixed(saturationH, 2) + ' h'}
       tone={saturatesInView ? 'danger' : 'success'} captionLeft={'Orbit ' + fixed(orbitMin, 1) + ' min at 550 km'}>
       <Trace label="Undumped accumulated momentum versus the wheel limit" xLabel="Time (h)" yLabel="Momentum (N·m·s)"

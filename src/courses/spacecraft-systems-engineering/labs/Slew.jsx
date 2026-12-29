@@ -53,8 +53,8 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.stroke();
   ctx.restore();
   haloLabel(ctx, colors, '0°', cx + reach * 1.1 + 4, cy + 4, { align: 'left', size: 10 });
-  haloLabel(ctx, colors, 'θ_cmd ' + fixed(targetDeg, 0) + '°', cx + reach * 1.12 * Math.cos(target), cy - reach * 1.12 * Math.sin(target) + (target >= 0 ? -6 : 14),
-    { color: colors.signalInk, size: 10.5, weight: 600 });
+  haloLabel(ctx, colors, 'Aim ' + fixed(targetDeg, 0) + '°', width - 10, 18,
+    { align: 'right', color: colors.signalInk, size: 11, weight: 600 });
 
   ctx.save();
   ctx.fillStyle = colors.wave;
@@ -148,12 +148,12 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.stroke();
   haloLabel(ctx, colors, '−h_max', x0, by + 24, { align: 'left', size: 9.5 });
   haloLabel(ctx, colors, '+h_max', x1, by + 24, { align: 'right', size: 9.5 });
-  haloLabel(ctx, colors, (saturated ? 'SATURATED · ' : 'h_w ') + fixed(wheel, 3) + ' N·m·s', mid, by - 7,
+  haloLabel(ctx, colors, (saturated ? 'Limit ' : 'Wheel ') + fixed(wheel, 3) + ' N·m·s', mid, by - 7,
     { size: 10, color: saturated ? colors.danger : colors.ink, weight: 600 });
 
-  haloLabel(ctx, colors, 'θ ' + fixed(angleDeg, 1) + '°', 10, 18, { align: 'left', size: 11, color: colors.wave, weight: 600 });
-  haloLabel(ctx, colors, 'ω ' + fixed(rateDeg, 2) + ' °/s', 10, 34, { align: 'left', size: 10.5, color: colors.muted });
-  haloLabel(ctx, colors, 'Jω + h_w = 0', 10, height - 12, { align: 'left', size: 10, color: colors.muted });
+  haloLabel(ctx, colors, 'Angle ' + fixed(angleDeg, 1) + '°', 10, 18, { align: 'left', size: 11, color: colors.wave, weight: 600 });
+  haloLabel(ctx, colors, 'Rate ' + fixed(rateDeg, 2) + ' °/s', 10, 34, { align: 'left', size: 10.5, color: colors.muted });
+  haloLabel(ctx, colors, 'Total momentum = 0', 10, height - 12, { align: 'left', size: 10, color: colors.muted });
 }
 
 function SlewBench({ result, view, angleDeg, maxMomentum }) {
@@ -248,7 +248,7 @@ export default function Slew({ view }) {
       ['Peak applied torque', fixed(result.peakTorque, 3) + ' N·m'],
       ['Actuator limits', [result.torqueLimited && 'Torque clipped', result.momentumLimited && 'Momentum saturated'].filter(Boolean).join(' · ') || 'Neither limit reached', limited ? 'signal' : 'success'],
     ]}
-    assumptions="The wheel starts at rest. The rigid body turns about one axis. The controller knows the angle and rate exactly. No outside torque acts."
+    assumptions="The vertical scale adjusts to the turn. The wheel starts at rest. The rigid body turns about one axis. The controller knows the angle and rate exactly. No outside torque acts."
     headers={['Sample time (s)', 'Angle (°)', 'Rate (°/s)', 'Stored momentum (N·m·s)']}
     rows={result.samples.filter(sample => sample[0] % 20 === 0).map(([time, angle, rate, wheel]) =>
       [time, fixed(angle, 3), fixed(rate, 3), fixed(wheel, 3)])}>

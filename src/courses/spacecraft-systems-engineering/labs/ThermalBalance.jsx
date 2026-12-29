@@ -36,20 +36,20 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     <HaloLabel x={158} y={140} size={12} mono fill={nodeTone} halo={tone.plot}>{fixed(celsius, 1) + ' °C'}</HaloLabel>
 
     {heat.solarW > 0.05 && <>
-      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.amber} width={width(heat.solarW)} />
+      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.teal} width={width(heat.solarW)} />
       <HaloLabel x={8} y={106} anchor="start" size={11} mono fill={tone.signal}>{'Solar ' + w1(heat.solarW)}</HaloLabel>
     </>}
     {heat.albedoW > 0.05 && <>
-      <Arrow x1={70} y1={208} x2={114} y2={160} color={tone.lime} width={width(heat.albedoW)} dashed="6 4" />
-      <HaloLabel x={52} y={180} anchor="middle" size={11} mono fill={tone.lime}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
+      <Arrow x1={70} y1={208} x2={114} y2={160} color={tone.teal} width={width(heat.albedoW)} dashed="6 4" />
+      <HaloLabel x={52} y={180} anchor="middle" size={11} mono fill={tone.teal}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
     </>}
     {heat.earthIrW > 0.05 && <>
-      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.violet} width={width(heat.earthIrW)} dashed="2 3" />
-      <HaloLabel x={156} y={214} anchor="start" size={11} mono fill={tone.violet}>{'Earth IR ' + w1(heat.earthIrW)}</HaloLabel>
+      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.teal} width={width(heat.earthIrW)} dashed="2 3" />
+      <HaloLabel x={156} y={214} anchor="start" size={11} mono fill={tone.teal}>{'Earth IR ' + w1(heat.earthIrW)}</HaloLabel>
     </>}
     {heat.internalW > 0.05 && <>
-      <Arrow x1={122} y1={162} x2={122} y2={146} color={tone.cyan} width={Math.min(4, width(heat.internalW))} />
-      <HaloLabel x={206} y={86} anchor="start" size={11} mono fill={tone.cyan}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
+      <Arrow x1={122} y1={162} x2={122} y2={146} color={tone.teal} width={Math.min(4, width(heat.internalW))} />
+      <HaloLabel x={206} y={86} anchor="start" size={11} mono fill={tone.teal}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
     </>}
     {emittedW > 0 && <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} />}
     <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>Emitted</HaloLabel>
@@ -123,16 +123,16 @@ export default function ThermalBalance({ view }) {
       ['Heater estimate at cold limit', fixed(heaterW, 2) + ' W', heaterW > 0 ? 'signal' : undefined],
       ['Nominal decision', celsiusNow > 30 ? 'Increase net heat rejection' : celsiusNow < 0 ? 'Check heater or insulation' : 'Within limits', within ? 'success' : 'danger'],
     ]}
-    assumptions="Earth-facing input assumes nadir view at 550 km and an upper-bound subsolar albedo. The single node cannot resolve gradients or warm-up time. The ±15 K teaching band is illustrative and has no calibrated probability coverage. Deep shadow with zero input uses a 3 K background floor."
+    assumptions="The Earth-facing surface looks straight down from 550 km. The model assumes a uniform temperature and ignores warm-up time. The band extends 15 K either way to illustrate uncertainty. The background sets a lower limit of 3 K. Both axes adjust to the selected coating and heat loads."
     headers={['Term', 'Estimate']}
     rows={[
       ['Direct solar', fixed(heatNow.solarW, 2) + ' W'], ['Reflected sunlight', fixed(heatNow.albedoW, 2) + ' W'],
       ['Earth infrared', fixed(heatNow.earthIrW, 2) + ' W'], ['Internal dissipation', fixed(heatNow.internalW, 2) + ' W'],
-      ['Total absorbed', fixed(heatNow.totalW, 2) + ' W'], ['Equilibrium', kelvin(kelvinNow)],
+      ['Total heat input', fixed(heatNow.totalW, 2) + ' W'], ['Equilibrium', kelvin(kelvinNow)],
     ]}>
     <DualStage>
       <PlotStage formula="Equilibrium temperature" status={status} tone={within ? 'success' : 'danger'}
-        captionLeft={'α/ε ' + fixed(absorptivity / emissivity, 2)} captionRight={'ε ' + fixed(emissivity, 2) + ' · A ' + fixed(radiatingAreaM2, 2) + ' m²'}>
+        captionLeft={'Absorption ratio ' + fixed(absorptivity / emissivity, 2)} captionRight={'Emitting area ' + fixed(radiatingAreaM2, 2) + ' m²'}>
         <Trace label="Single-node temperature estimate versus coating absorptivity at the selected emissivity"
           xLabel="Solar absorptivity / emissivity" yLabel="Equilibrium (°C)"
           xRange={x.domain} yRange={y.domain} xTicks={x.ticks} yTicks={y.ticks}

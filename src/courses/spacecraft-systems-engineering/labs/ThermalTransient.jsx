@@ -26,7 +26,7 @@ export default function ThermalTransient() {
   const heaterEnabled = enabled === 'on';
   const active = heaterEnabled ? withHeater : withoutHeater;
   const timeConstant = radiativeTimeConstant({ ...params, temperatureK: 293.15 });
-  const duty = heaterEnabled
+  const duty = heaterEnabled && heaterPower > 0
     ? flagIntervals(withHeater.samples, sample => sample[2] === 1).map(([from, to]) => ({ from: from / 60, to: to / 60, tone: tone.amber, name: 'Thermostat on' }))
     : [];
   const dutyFraction = heaterEnabled && heaterPower > 0 ? withHeater.heaterAverageW / heaterPower : 0;
@@ -51,14 +51,14 @@ export default function ThermalTransient() {
       ['Average heater draw', fixed(active.heaterAverageW, 2) + ' W', active.heaterAverageW > 0 ? 'signal' : undefined],
       ['Cold-limit decision', minimumMet ? 'Minimum met' : 'Below minimum', minimumMet ? 'success' : 'danger'],
     ]}
-    assumptions="The model updates every ten seconds. Emissivity stays at 0.85. We ignore heat conducted through mounts. The heater switches off four kelvin above its on threshold. Threshold control is evaluated at each step."
+    assumptions="The model updates every ten seconds. The vertical scale adjusts to the temperature range. Emissivity stays at 0.85. We ignore heat conducted through mounts. The heater switches off four kelvin above its on threshold. Threshold control is evaluated at each step."
     headers={['Heat setting', 'Minimum', 'Maximum', 'Average heater (W)']}
     rows={[
       ['Thermostat enabled', celsius(withHeater.minK), celsius(withHeater.maxK), fixed(withHeater.heaterAverageW, 3)],
       ['Heater disabled', celsius(withoutHeater.minK), celsius(withoutHeater.maxK), fixed(withoutHeater.heaterAverageW, 3)],
     ]}>
     <PlotStage formula="Temperature over three orbits" status={status} tone={minimumMet ? 'success' : 'danger'}
-      captionLeft={heaterEnabled ? 'Heater duty ' + percent(dutyFraction) + ' · on below ' + setpointC + ' °C, off above ' + (setpointC + 4) + ' °C' : 'Survival heater disabled'}
+      captionLeft={heaterEnabled ? heaterPower === 0 ? 'No heater power available' : 'Heater duty ' + percent(dutyFraction) + ' · on below ' + setpointC + ' °C, off above ' + (setpointC + 4) + ' °C' : 'Survival heater disabled'}
       captionRight="Amber sunlight · blue eclipse">
       <Trace label="Single-node temperature through three orbits with eclipse, heater duty, the no-heater comparison and the minimum temperature marked"
         xLabel="Time (min)" yLabel="Node temperature (°C)" xRange={[0, periodMin * orbits]}

@@ -99,7 +99,7 @@ export default function Redundancy() {
       ['Selected mission estimate', percent(chosen.reliability), meets ? 'success' : 'danger'],
       ['Reliability decision', meets ? 'Meets illustrative goal' : 'Below illustrative goal', meets ? 'success' : 'danger'],
     ]}
-    assumptions="Identical units fail independently at a steady rate. A separate fault can disable all of them. Switching always works. Operational and environmental changes may invalidate these estimates."
+    assumptions="The vertical scale adjusts to the failure rates. Identical units fail independently at a steady rate. A separate fault can disable all of them. Switching always works. Operational and environmental changes may invalidate these estimates."
     headers={['Scheme', 'Independent group', 'With common cause']}
     rows={schemes.map((scheme, position) => [scheme.label, fixed(results[position].rows[0].reliability * 100, 3) + '%', fixed(results[position].reliability * 100, 3) + '%'])}>
     <DualStage>

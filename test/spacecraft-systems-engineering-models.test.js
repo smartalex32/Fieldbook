@@ -90,6 +90,13 @@ test('energy timeline is exact for piecewise-constant power and exposes deficits
   assert.equal(energyTimeline({ periodMin: 95, eclipseMin: 30, arrayPowerW: 100, sunLoadW: 50, eclipseLoadW: 50, capacityWh: 0 }), null);
 });
 
+test('a small recurring deficit does not count as a full recharge, even when the percentage rounds to 100', () => {
+  const run = energyTimeline({ periodMin: 95.6, eclipseMin: 35.5, arrayPowerW: 88, sunLoadW: 53, eclipseLoadW: 48, capacityWh: 120 });
+  const last = run.sunEndSoc.at(-1);
+  assert.ok(last < 1 && last > 0.9995);
+  assert.equal(run.recharges, false);
+});
+
 test('radiative balance reproduces the blackbody sphere and α/ε scaling', () => {
   const sphere = equilibriumTemperature({ absorbedW: 1361 * Math.PI, emissivity: 1, radiatingAreaM2: 4 * Math.PI });
   near(sphere, (1361 / (4 * 5.670374419e-8)) ** 0.25, 1e-9);
@@ -353,4 +360,14 @@ test('coupled trade rejects impossible input while admitting zero imaging, array
   assert.equal(coupledTrade({ ...base, imagingMinPerOrbit: 0 }).data.generatedGbit, 0);
   assert.equal(coupledTrade({ ...base, contactMinPerDay: 0 }).data.downlinkGbit, 0);
   assert.equal(coupledTrade({ ...base, arrayAreaM2: 0 }).arrayPowerW, 0);
+});
+
+test('exactly perpendicular and vertical orientations both remove the gravity gradient term', () => {
+  for (const offVerticalDeg of [0, 90]) {
+    const torques = disturbanceTorques({
+      altitudeKm: 550, inertiaDifference: 8, offVerticalDeg, residualDipoleAm2: 0, magneticFieldT: 30e-6,
+      sunlitAreaM2: 0.5, reflectance: 0.3, solarOffsetM: 0, density: 0, dragAreaM2: 0.5, dragOffsetM: 0,
+    });
+    assert.equal(torques.total, 0);
+  }
 });

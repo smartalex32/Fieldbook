@@ -195,7 +195,7 @@ export function energyTimeline({
   const finalSoc = energy / capacityWh;
   return {
     samples, minSoc, maxDepthOfDischarge: 1 - minSoc, finalSoc, shuntedWh, depleted, sunEndSoc,
-    recharges: sunEndSoc.length > 0 && sunEndSoc.at(-1) > 0.999,
+    recharges: sunEndSoc.length > 0 && sunEndSoc.at(-1) >= 1 - 1e-12,
   };
 }
 
@@ -420,7 +420,7 @@ export function disturbanceTorques({
   const radiusM = (EARTH_RADIUS_KM + altitudeKm) * 1000;
   const muM = EARTH_MU_KM3_S2 * 1e9;
   const velocity = Math.sqrt(muM / radiusM);
-  const gravityGradient = 3 * muM / (2 * radiusM ** 3) * Math.abs(inertiaDifference) * Math.abs(Math.sin(2 * radians(offVerticalDeg)));
+  const gravityGradient = 3 * muM / (2 * radiusM ** 3) * Math.abs(inertiaDifference) * (offVerticalDeg % 90 === 0 ? 0 : Math.abs(Math.sin(2 * radians(offVerticalDeg))));
   const magnetic = residualDipoleAm2 * magneticFieldT;
   const cosIncidence = Math.abs(incidenceDeg) >= 90 ? 0 : Math.cos(radians(incidenceDeg));
   const solar = SOLAR_IRRADIANCE_W_M2 / SPEED_OF_LIGHT * sunlitAreaM2 * (1 + reflectance) * cosIncidence * solarOffsetM;

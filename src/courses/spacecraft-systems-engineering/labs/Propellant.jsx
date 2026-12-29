@@ -83,7 +83,7 @@ export default function Propellant() {
       ['Mass after this ideal budget', kilograms(initialMassKg - value)],
       ['Propellant decision', within ? 'Within selected allocation' : 'Allocation exceeded', within ? 'success' : 'danger'],
     ]}
-    assumptions="The three curves use fixed illustrative specific impulses. The estimate omits tanks, power processing, integration mass, manoeuvre duration and trajectory losses. Compare class feasibility against civilian mission timing and installed spacecraft resources."
+    assumptions="Each example engine has a fixed specific impulse. Both vertical scales adjust to the mass and allocation. The estimate omits tanks, power processing, integration mass, manoeuvre duration and trajectory losses. Compare class feasibility against civilian mission timing and installed spacecraft resources."
     headers={['Illustrative class', 'Propellant (kg)', 'Propellant fraction']}
     rows={classes.map(([, item]) => {
       const mass = calculate(item.specificImpulseS, deltaV);

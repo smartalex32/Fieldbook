@@ -125,7 +125,7 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
   ctx.fillRect(ex, sy0 - rho, width - 6 - ex, 2 * rho);
   ctx.globalAlpha = 1;
   drawVector(ctx, colors, 6, sy0, ex - chord - 12, sy0, { color: colors.signal, width: 1.6, headSize: 6 });
-  haloLabel(ctx, colors, 'Side view · β tilt', 8, y0 + 15, { align: 'left', color: colors.ink, size: 10.5, weight: 600 });
+  haloLabel(ctx, colors, 'Side view', 8, y0 + 15, { align: 'left', color: colors.ink, size: 10.5, weight: 600 });
 
   ctx.fillStyle = colors.card;
   ctx.strokeStyle = colors.secondary;
@@ -179,7 +179,7 @@ function OrbitBench({ ratio, betaDeg, orbit }) {
   const draw = useCallback(frame => drawOrbitScene(frame, {
     ratio, betaDeg, criticalDeg: orbit.criticalBetaDeg, theta, shadowed,
   }), [ratio, betaDeg, orbit.criticalBetaDeg, theta, shadowed]);
-  return <PlotStage formula="β* = arcsin(R_E / r)" status={shadowed ? 'IN UMBRA' : 'SUNLIT'} tone={shadowed ? 'signal' : 'success'}>
+  return <PlotStage formula="Shadow at the current position" status={shadowed ? 'IN UMBRA' : 'SUNLIT'} tone={shadowed ? 'signal' : 'success'}>
     <LabCanvas draw={draw} className="spacecraft-canvas"
       label={`Orbit plane view at beta ${betaDeg} degrees with the Earth's cylindrical shadow, the eclipse arc and a side view comparing beta with the critical angle ${fixed(orbit.criticalBetaDeg, 1)} degrees`} />
     <div className="spacecraft-stage-foot">
@@ -214,7 +214,7 @@ export default function Eclipse() {
       ['Minimum eclipse battery capacity', battery.capacityWh ? fixed(battery.capacityWh, 1) + ' Wh' : 'Standby sizing only'],
       ['Required sunlit array power', fixed(requiredW, 1) + ' W'],
     ]}
-    assumptions="Orbit and shadow lie in the displayed orbit plane. The spherical model uses the WGS 84 equatorial radius of 6,378.137 km. Penumbra and atmosphere are omitted. Capacity uses 90% discharge efficiency. Array power uses a constant 53.26 W sunlit load and path efficiencies of 85% direct and 65% stored."
+    assumptions="The top view shows where the shadow cuts the orbit plane. Earth is a sphere of radius 6,378.137 km. We ignore partial shadow and the atmosphere. The symbol β means beta, and β* marks the angle where the orbit clears the shadow. Capacity uses 90% discharge efficiency. Array power uses a constant 53.26 W sunlit load and path efficiencies of 85% direct and 65% stored."
     headers={['Model estimate', 'Value']}
     rows={[
       ['Orbital period', minutes(orbit.periodMin)], ['Eclipse', minutes(orbit.eclipseMin)], ['Sunlit', minutes(orbit.sunMin)],
@@ -223,7 +223,7 @@ export default function Eclipse() {
     ]}>
     <DualStage>
       <OrbitBench ratio={ratio} betaDeg={betaDeg} orbit={orbit} />
-      <PlotStage formula="t_ecl = (T/π) arccos(√(h² + 2R_E h) / (r cos β))"
+      <PlotStage formula="Time in shadow"
         status={orbit.eclipseMin ? fixed(orbit.eclipseMin, 1) + ' MIN ECLIPSE' : 'FULL SUN'} tone={orbit.eclipseMin ? 'signal' : 'success'}
         captionLeft={'Period ' + minutes(orbit.periodMin)} captionRight={'β* ' + fixed(orbit.criticalBetaDeg, 1) + '°'}>
         <Trace label="Modelled eclipse duration versus solar beta angle" xLabel="Solar beta magnitude (degrees)" yLabel="Eclipse (min)"

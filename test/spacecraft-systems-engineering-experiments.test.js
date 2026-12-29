@@ -1,14 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
-import { chargeCurve, emission, extensionMicrons, gyroError, linkMargin, lowRuns, panelOutput, recorder, scaledBody, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
+import {
+  chargeCurve,
+  emission,
+  extensionMicrons,
+  gyroError,
+  linkMargin,
+  lowRuns,
+  panelOutput,
+  recorder,
+  scaledBody,
+  shiftMm,
+} from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
 
 test('the balance point follows the battery in either direction', () => {
   for (const x of [-0.2, 0, 0.2]) assert.equal(+shiftMm(x).toFixed(2), 18 * x);
 });
 
 test('one contact drains only the images already on board', () => {
-  for (const [after, peak, end] of [[1,21.6,21.6],[2,14.4,14.4],[3,21.6,7.2],[4,28.8,0]]) {
+  for (const [after, peak, end] of [
+    [1, 21.6, 21.6],
+    [2, 14.4, 14.4],
+    [3, 21.6, 7.2],
+    [4, 28.8, 0],
+  ]) {
     const result = recorder(after);
     assert.equal(result.peak, peak);
     assert.equal(result.end, end);
@@ -42,27 +58,30 @@ test('radiation depends on absolute temperature to the fourth power', () => {
 });
 
 test('a constant bias builds linearly from a perfect fix', () => {
-  assert.equal(gyroError(3,.002), .006);
-  assert.equal(gyroError(10,.002), .02);
-  assert.equal(gyroError(20,.004), .08);
-  assert.equal(gyroError(20,0), 0);
+  assert.equal(gyroError(3, 0.002), 0.006);
+  assert.equal(gyroError(10, 0.002), 0.02);
+  assert.equal(gyroError(20, 0.004), 0.08);
+  assert.equal(gyroError(20, 0), 0);
 });
 
 test('each doubling of the bit rate uses about 3 dB', () => {
-  assert.deepEqual([25,50,100,200].map(rate=>+linkMargin(rate).toFixed(2)), [7.88,4.87,1.86,-1.15]);
+  assert.deepEqual(
+    [25, 50, 100, 200].map(rate => +linkMargin(rate).toFixed(2)),
+    [7.88, 4.87, 1.86, -1.15]
+  );
 });
 
 test('a normal sample breaks the run for every three-sample pattern', () => {
-  for (let mask=0; mask<8; mask++) {
-    const samples=[1,2,4].map(bit=>mask&bit?'low':'normal');
-    const runs=lowRuns(samples);
-    assert.equal(runs[2]===3,mask===7);
-    if(mask===5) assert.deepEqual(runs,[1,0,1]);
+  for (let mask = 0; mask < 8; mask++) {
+    const samples = [1, 2, 4].map(bit => (mask & bit ? 'low' : 'normal'));
+    const runs = lowRuns(samples);
+    assert.equal(runs[2] === 3, mask === 7);
+    if (mask === 5) assert.deepEqual(runs, [1, 0, 1]);
   }
 });
 
 test('area, volume and inertia scale with different powers of length', () => {
-  assert.deepEqual(scaledBody(1),{area:2,volume:.2,inertia:16});
-  assert.deepEqual(scaledBody(.5),{area:.5,volume:.025,inertia:.5});
-  assert.equal(scaledBody(.25).inertia,1/64);
+  assert.deepEqual(scaledBody(1), { area: 2, volume: 0.2, inertia: 16 });
+  assert.deepEqual(scaledBody(0.5), { area: 0.5, volume: 0.025, inertia: 0.5 });
+  assert.equal(scaledBody(0.25).inertia, 1 / 64);
 });

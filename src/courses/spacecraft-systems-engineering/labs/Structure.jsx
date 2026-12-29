@@ -99,7 +99,7 @@ export default function Structure({ view }) {
   const stagePass = stress ? strengthPass : lateralPass;
   const status = stress
     ? 'MoS ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
-    : 'f_lat ' + fixed(result.lateralFrequencyHz, 1) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
+    : 'Lateral ' + fixed(result.lateralFrequencyHz, 2) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
   return <Lab scope="A thin tube supports 100 kg. Check how fast it shakes and whether it can carry the load."
     controls={<>
       <Select name="Illustrative material" value={material} onChange={setMaterial} wide
@@ -123,17 +123,17 @@ export default function Structure({ view }) {
     rows={[
       ['Axial frequency', fixed(result.axialFrequencyHz, 2), 'Hz'], ['Lateral frequency', fixed(result.lateralFrequencyHz, 2), 'Hz'],
       ['Axial stress', fixed(result.axialStressPa / 1e6, 2), 'MPa'], ['Bending stress', fixed(result.bendingStressPa / 1e6, 2), 'MPa'],
-      ['Factored combined stress', fixed(checkedMPa, 2), 'MPa'], ['Typical ' + strengthLabel.toLowerCase() + ' comparison', fixed(strengthMPa, 2), 'MPa'],
+      ['Factored combined stress', fixed(checkedMPa, 2), 'MPa'], ['Assumed ' + strengthLabel.toLowerCase() + ' comparison', fixed(strengthMPa, 2), 'MPa'],
     ]}>
     <DualStage>
-      <PlotStage formula={stress ? 'MS = σ_allow / (FS · σ) − 1' : 'f = (1/2π) √(3EI / mH³)'}
+      <PlotStage formula={stress ? 'Strength margin' : 'First lateral frequency'}
         status={status} tone={stagePass ? 'success' : 'danger'}
-        captionLeft={stress ? 'FS ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : 'Lateral frequency must be at least 25 Hz'}>
-        <BudgetBars label={stress ? 'Factored stress compared with typical ' + strengthLabel.toLowerCase() + ' strength' : 'Lateral frequencies compared with the minimum'}
+        captionLeft={stress ? 'Factor ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : 'Lateral frequency must be at least 25 Hz'}>
+        <BudgetBars label={stress ? 'Factored stress compared with assumed ' + strengthLabel.toLowerCase() + ' strength' : 'Lateral frequencies compared with the minimum'}
           unit={stress ? 'MPa' : 'Hz'} max={stress ? 1.1 * strengthMPa : 45}
           limit={stress ? strengthMPa : MIN_LATERAL_FREQUENCY_HZ}
           limitTag={stress ? strengthLabel + ' ' + fixed(strengthMPa, 0) + ' MPa' : 'At least ' + MIN_LATERAL_FREQUENCY_HZ + ' Hz'}
-          limitLabel={stress ? 'Typical ' + strengthLabel.toLowerCase() + ' comparison' : 'Lateral frequency of at least 25 Hz'}
+          limitLabel={stress ? 'Assumed ' + strengthLabel.toLowerCase() + ' comparison' : 'Lateral frequency of at least 25 Hz'}
           bars={stress ? [
             { name: 'Axial + bending stress', valueText: fixed(result.combinedStressPa / 1e6, 1) + ' MPa', parts: [
               { key: 'axial', label: 'Axial stress', value: result.axialStressPa / 1e6, tone: tone.violet },
@@ -151,7 +151,7 @@ export default function Structure({ view }) {
             ] },
           ]} />
       </PlotStage>
-      <PlotStage formula="I = πR³t · A = 2πRt" status={properties.label} tone="primary">
+      <PlotStage formula="Tube cross-section and bending" status={properties.label} tone="primary">
         <TubeSchematic radius={radius} wall={wall} height={height} axialG={axialG} lateralG={lateralG}
           stress={stress} pass={stagePass} frequency={result.lateralFrequencyHz} />
       </PlotStage>

@@ -8,6 +8,7 @@ const periodMin = 95.6;
 const orbits = 3;
 const watts = format('W');
 const efficiency = 0.9;
+const chargePercent = soc => soc >= 0.9995 && soc < 1 - 1e-12 ? '<100%' : percent(soc);
 
 function Block({ x, y, w, h = 40, title, value, stroke }) {
   return <g>
@@ -34,22 +35,22 @@ function PowerFlow({ arrayPowerW, sunLoadW, eclipseLoadW, capacityWh, nominal })
     <HaloLabel x={12} y={240} anchor="start" size={11} weight={600} mono fill={tone.blue}>ECLIPSE</HaloLabel>
     <line x1={10} x2={310} y1={128} y2={128} stroke={tone.grid} strokeDasharray="3 3" />
 
-    <Block x={10} y={34} w={82} title="Array" value={watts(arrayPowerW)} stroke={tone.amber} />
-    <Block x={119} y={86} w={82} h={84} title="Bus" stroke={tone.teal} />
-    <Block x={228} y={34} w={82} title="Loads" value={watts(sunLoadW)} stroke={tone.violet} />
-    <Block x={228} y={186} w={82} title="Loads" value={watts(eclipseLoadW)} stroke={tone.violet} />
+    <Block x={10} y={34} w={82} title="Array" value={watts(arrayPowerW)} stroke={tone.lime} />
+    <Block x={119} y={86} w={82} h={84} title="Bus" stroke={tone.lime} />
+    <Block x={228} y={34} w={82} title="Loads" value={watts(sunLoadW)} stroke={tone.lime} />
+    <Block x={228} y={186} w={82} title="Loads" value={watts(eclipseLoadW)} stroke={tone.lime} />
     <Block x={10} y={186} w={82} title="Battery" value={fixed(capacityWh, 0) + ' Wh'} stroke={tone.blue} />
 
-    {arrayPowerW > 0 && <Arrow x1={92} y1={54} x2={130} y2={92} color={tone.amber} width={flowWidth(arrayPowerW, scale)} />}
-    <Arrow x1={190} y1={92} x2={228} y2={54} color={tone.violet} width={flowWidth(sunLoadW, scale)} />
-    <Arrow x1={190} y1={164} x2={228} y2={202} color={tone.violet} width={flowWidth(eclipseLoadW, scale)} />
-    {chargeW > 0 && <Arrow x1={130} y1={160} x2={92} y2={196} color={tone.success} width={flowWidth(chargeW, scale)} />}
-    {sunDrawW > 0 && <Arrow x1={70} y1={186} x2={124} y2={140} color={tone.danger} width={flowWidth(sunDrawW, scale)} />}
-    <Arrow x1={92} y1={218} x2={130} y2={168} color={tone.blue} width={flowWidth(eclipseDrawW, scale)} dashed="6 4" />
+    {arrayPowerW > 0 && <Arrow x1={92} y1={54} x2={130} y2={92} color={tone.lime} head={12} width={flowWidth(arrayPowerW, scale)} />}
+    <Arrow x1={190} y1={92} x2={228} y2={54} color={tone.lime} head={12} width={flowWidth(sunLoadW, scale)} />
+    {eclipseLoadW > 0 && <Arrow x1={190} y1={164} x2={228} y2={202} color={tone.lime} head={12} width={flowWidth(eclipseLoadW, scale)} />}
+    {chargeW > 0 && <Arrow x1={130} y1={160} x2={92} y2={196} color={tone.lime} head={12} width={flowWidth(chargeW, scale)} />}
+    {sunDrawW > 0 && <Arrow x1={70} y1={186} x2={124} y2={140} color={tone.lime} head={12} width={flowWidth(sunDrawW, scale)} />}
+    {eclipseDrawW > 0 && <Arrow x1={92} y1={218} x2={130} y2={168} color={tone.lime} head={12} width={flowWidth(eclipseDrawW, scale)} dashed="6 4" />}
 
     <HaloLabel x={160} y={124} size={11} mono fill={tone.ink}>{chargeW > 0 ? '+' + fixed(chargeW, 1) + ' W' : sunDrawW > 0 ? '−' + fixed(sunDrawW, 1) + ' W' : '0 W'}</HaloLabel>
-    <HaloLabel x={160} y={139} size={10.6} weight={500} fill={tone.muted}>to battery</HaloLabel>
-    <HaloLabel x={104} y={246} size={11} mono fill={tone.blue}>{'−' + fixed(eclipseDrawW, 1) + ' W'}</HaloLabel>
+    <HaloLabel x={160} y={139} size={10.6} weight={500} fill={tone.muted}>{sunDrawW > 0 ? "from battery" : chargeW > 0 ? "to battery" : "balanced"}</HaloLabel>
+    <HaloLabel x={104} y={246} size={11} mono fill={tone.blue}>{(eclipseDrawW ? '−' : '') + fixed(eclipseDrawW, 1) + ' W'}</HaloLabel>
     {shunting && <>
       <Arrow x1={160} y1={86} x2={160} y2={50} color={tone.muted} width={1.6} dashed="3 3" />
       <HaloLabel x={160} y={40} size={10.5} weight={600} fill={tone.muted}>shunt</HaloLabel>
@@ -89,13 +90,13 @@ export default function Energy() {
     assumptions="Charge and discharge efficiencies are both 90% nominal. The band tests 85% and 95%. The model omits ageing, temperature and charge-rate limits. An exhausted result means some load was unserved."
     headers={['Stage', 'Nominal charge', '85% efficiency', '95% efficiency']}
     rows={[
-      ...nominal.sunEndSoc.map((soc, index) => ['Sunlight exit ' + (index + 1), percent(soc), percent(low.sunEndSoc[index]), percent(high.sunEndSoc[index])]),
+      ...nominal.sunEndSoc.map((soc, index) => ['Sunlight exit ' + (index + 1), chargePercent(soc), chargePercent(low.sunEndSoc[index]), chargePercent(high.sunEndSoc[index])]),
       ['Minimum charge', percent(nominal.minSoc), percent(low.minSoc), percent(high.minSoc)],
       ['Final charge', percent(nominal.finalSoc), percent(low.finalSoc), percent(high.finalSoc)],
     ]}>
     <DualStage>
       <PlotStage formula="Stored share of full charge" status={badge} tone={limitMet ? 'success' : 'danger'}
-        captionLeft="Strip: amber sunlight · blue eclipse" captionRight={'Orbit ' + periodMin + ' min'}>
+        captionLeft="Amber sunlight · blue eclipse" captionRight={'Orbit ' + periodMin + ' min'}>
         <Trace label="Battery state of charge through three orbits, eclipse intervals and minimum charge limit" xLabel="Time (min)" yLabel="Charge (%)"
           xRange={[0, periodMin * orbits]} yRange={[0, 100]} xTicks={[0, 95.6, 191.2, 286.8]} yTicks={[0, 25, 50, 75, 100]}
           lines={[{ name: '90% efficiency', data: asPercent(nominal) }]}
@@ -105,8 +106,8 @@ export default function Energy() {
           intervals={eclipseIntervals(periodMin, periodMin - eclipseMin, orbits)} intervalLabel="Eclipse intervals" />
       </PlotStage>
       <PlotStage formula="Power available to charge" status={nominal.shuntedWh > 0.01 ? 'SHUNTING SURPLUS' : 'NO SHUNT'}
-        tone={nominal.shuntedWh > 0.01 ? 'primary' : 'signal'} captionLeft="90% efficient in each direction">
-        <PowerFlow arrayPowerW={arrayPowerW} sunLoadW={sunLoadW} eclipseLoadW={eclipseLoadW} capacityWh={capacityWh} nominal={nominal} />
+        tone={nominal.shuntedWh > 0.01 ? 'primary' : 'signal'} captionLeft={eclipseMin > 0 ? '90% efficient in each direction' : 'No eclipse this orbit'}>
+        <PowerFlow arrayPowerW={arrayPowerW} sunLoadW={sunLoadW} eclipseLoadW={eclipseMin > 0 ? eclipseLoadW : 0} capacityWh={capacityWh} nominal={nominal} />
       </PlotStage>
     </DualStage>
   </Lab>;
