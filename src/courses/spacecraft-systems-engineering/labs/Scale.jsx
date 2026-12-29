@@ -5,7 +5,7 @@ import { Slider } from './LabParts.jsx';
 import Experiment from './Experiment.jsx';
 
 export default function Scale() {
-  const [scale, set] = useState(0.5);
+  const [scale, set] = useState(1);
   const { area, volume, inertia } = scaledBody(scale);
   return (
     <Experiment

@@ -1,6 +1,6 @@
 import React from 'react';
 import { cameraCurrent, cameraStart } from '../labs/experiments.js';
-import { Arrow, Battery, c, Camera, Label, Line, Satellite } from './parts.jsx';
+import { Arrow, Battery, c, Camera, Label, Line } from './parts.jsx';
 import { Bars, Box, curve, Dot, Key, Plot } from './plots.jsx';
 
 function Join() {
@@ -151,28 +151,105 @@ function Mark() {
 }
 
 function Units() {
+  const cases = [
+    ['Qualification', 'Prototype', 2],
+    ['Protoflight', 'Flight unit', 1],
+    ['Acceptance', 'Flight unit', 1],
+  ];
   return (
     <>
-      {[0, 1].map(i => (
-        <g key={i} transform={`translate(${104 + 192 * i} 0)`}>
-          <Label x={0} y={29}>
-            {i ? 'Flight unit' : 'Test unit'}
+      <Label x={16} y={24} anchor="start">
+        Random vibration per axis
+      </Label>
+      {cases.map(([name, unit, minutes], i) => (
+        <g key={name} transform={`translate(0 ${62 + i * 87})`}>
+          <Label x={16} y={0} anchor="start">
+            {name}
           </Label>
-          <Camera x={0} y={83} />
-          <Arrow x1={0} y1={116} x2={0} y2={151} />
-          <Satellite x={0} y={185} scale={0.74} />
-          {i === 0 && <Line d="M-83 152v71H83v-71Z" dash="6 4" />}
-          <Label x={0} y={254}>
-            {i ? 'Workmanship' : 'Design limits'}
+          <Label x={16} y={24} anchor="start" size={15}>
+            {unit}
           </Label>
+          <Label x={155} y={0} anchor="start">
+            {i === 2 ? 'Limit' : 'Limit + 3 dB'}
+          </Label>
+          <Label x={382} y={0} anchor="end">
+            {minutes} min
+          </Label>
+          <rect x={155} y={11} width={minutes * 112} height={14} fill={i === 2 ? c.secondary : c.primary} />
         </g>
       ))}
     </>
   );
 }
 
+function ThermalTests() {
+  return (
+    <>
+      <Plot
+        xt={[0, 1, 2, 3, 4]}
+        yt={[-10, 0, 10, 20, 30]}
+        yTitle="Operation in vacuum (°C)"
+        xTitle="Time (hours)"
+        bottom={145}
+        lines={[
+          [
+            [
+              [0, 10],
+              [1, 30],
+              [2, 30],
+              [3, -10],
+              [4, -10],
+            ],
+          ],
+        ]}
+      >
+        {(x, y) => (
+          <>
+            <Dot x={x(1.5)} y={y(30)} />
+            <Dot x={x(3.5)} y={y(-10)} />
+            <Label x={x(1.5)} y={y(30) + 25}>
+              Hot check
+            </Label>
+            <Label x={x(3.5)} y={y(-10) - 19}>
+              Cold check
+            </Label>
+          </>
+        )}
+      </Plot>
+      <g transform="translate(0 232)">
+        <Plot
+          xt={[0, 1, 2, 3, 4]}
+          yt={[10, 15, 20, 25]}
+          yTitle="Thermal balance (°C)"
+          xTitle="Time (hours)"
+          bottom={145}
+          lines={[
+            [
+              [
+                [0, 20],
+                [4, 20],
+              ],
+              c.ink,
+              '5 4',
+            ],
+          ]}
+        >
+          {(x, y) => [12, 16, 18, 18, 18].map((t, i) => <Dot key={i} x={x(i)} y={y(t)} />)}
+        </Plot>
+        <Key y={234} color={c.ink} dash="5 4">
+          Prediction
+        </Key>
+        <Dot x={218} y={229} />
+        <Label x={234} y={234} anchor="start">
+          Measured
+        </Label>
+      </g>
+    </>
+  );
+}
+
 function Sweep() {
-  const response = peak => curve(16, 30, t => 1 + 4 / (1 + ((t - peak) / 0.8) ** 2), 140);
+  const response = (peak) => curve(16, 30, (t) => 1 + 4 / (1 + ((t - peak) / 0.8) ** 2), 140);
   return (
     <>
       <Plot
@@ -211,21 +288,17 @@ function Sweep() {
 function Shift() {
   return (
     <>
-      <rect x="21" y="51" width="197" height="166" rx="46" fill="none" stroke={c.axis} strokeWidth="4" />
-      <Label x={120} y={31}>
-        Vacuum chamber
-      </Label>
-      <Box x={208} y={101} w={20} h={69} color={c.primary} />
-      <Camera x={103} y={130} />
-      <Line d="M139 136H375" dash="6 4" />
-      <Line d="M139 136L375 82" color={c.danger} width={3} />
-      <Label x={316} y={63}>
+      <Line d="M58 123H153M75 123V102M130 123V103" width={4} color={c.ink} />
+      <Camera x={103} y={90} />
+      <Line d="M139 96H375" dash="6 4" />
+      <Line d="M139 96L375 42" color={c.danger} width={3} />
+      <Label x={316} y={23}>
         After · 0.010°
       </Label>
-      <Label x={317} y={164}>
+      <Label x={317} y={124}>
         Before
       </Label>
-      <Label x={200} y={250}>
+      <Label x={200} y={178}>
         Angle enlarged · limit 0.006°
       </Label>
     </>
@@ -238,7 +311,8 @@ export default {
   'pin-match': [235, Pins],
   'inrush-envelope': [365, Limits],
   'verification-mark': [124, Mark],
-  'assembly-integration-and-verification': [275, Units],
+  'assembly-integration-and-verification': [283, Units],
+  'thermal-tests': [487, ThermalTests],
   'sweep-peak': [294, Sweep],
-  'alignment-shift': [272, Shift],
+  'alignment-shift': [199, Shift],
 };

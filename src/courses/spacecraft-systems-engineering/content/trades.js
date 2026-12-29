@@ -44,7 +44,7 @@ const scaling = lesson({
   figureId: 'scale-grid',
   conceptFigures: { 'Use exterior surface deliberately': 'face-use' },
   lab: 'body-scale',
-  labPrompt: 'Start at full size, then halve every length. Compare the shares left for area, volume and inertia.',
+  labPrompt: 'Start at full size. Predict how much inertia will remain, then halve every length. Compare the shares left for area, volume and inertia.',
   labModelNote: 'The cube illustrates the scale factor. The numbers describe an example spacecraft with a 2 m² exterior and 0.20 m³ inside.',
   concepts: [
     ['Area and volume scale differently', 'Area uses two lengths and volume uses three. **Square–cube scaling** says that if every linear dimension scales by a factor, surface area scales with its square and volume with its cube. At uniform density, mass follows volume. Under the same shape and density assumptions, moment of inertia scales with mass times length squared, so it follows the fifth power.'],
@@ -105,7 +105,15 @@ const trade = lesson({
   conceptFigures: { 'Put headroom on a comparable scale': 'binding-bars', 'Use the same energy path in both checks': 'energy-path' },
   concepts: [
     ['Set the goal and preserve all the limits', 'The design goal is imaging time delivered to the ground. Choose imaging minutes, array area, battery capacity and radiator area. The available daily contact is a supplied ground scenario. A model is **feasible** when it passes each of the mass, array, battery, temperature and data checks together.'],
-    ['Put headroom on a comparable scale', 'Headroom is the amount left before reaching a limit. A **normalised margin** expresses distance to a limit relative to a stated scale. The model starts at the 83.355 kg predicted mass from the itemised budget. It holds 79.905 kg fixed and varies the baseline 3.45 kg assigned to the array, battery and adjustable radiator. For minimum mass reserve it divides excess reserve by required reserve. For a maximum depth of discharge it divides unused depth by allowed depth. Temperature headroom uses the width of the allowed range. The **binding constraint** is the one with the smallest normalised margin in this study. Negative margin signals failure. The chosen scales influence which positive margin appears smallest.'],
+    ['Put headroom on a comparable scale', `Headroom is the amount left before reaching a limit. A **normalised margin** expresses distance to a limit relative to a stated scale. The model starts at the 83.355 kg predicted mass from the itemised budget. It holds 79.905 kg fixed and varies the baseline 3.45 kg assigned to the array, battery and adjustable radiator.
+
+- **Mass.** Divide spare reserve by required reserve. The extra 2.145 kg from the mass lesson gives 2.145 ÷ 9.5 ≈ 22.6%. The earlier 12.3% divided all 11.645 kg of remaining mass by the 95 kg allocation.
+- **Array.** Divide available array power by required power and subtract one.
+- **Battery.** Divide unused depth of discharge by allowed depth.
+- **Temperature.** Divide the gap below the upper limit by the width of the allowed temperature range.
+- **Data.** Divide daily downlink capacity by daily production and subtract one. At ten imaging minutes per orbit, 172.8 ÷ 180.66 − 1 ≈ −4.35%.
+
+The **binding constraint** is the one with the smallest normalised margin in this study. Negative margin signals failure. The chosen scales influence which positive margin appears smallest.`],
     ['Use the same energy path in both checks', 'The 48 W base load includes 8 W of payload standby. Sunlit array output passes through a direct path at 85% efficiency. Charging and discharging add factors of 85% and 90%, so array-to-eclipse-load efficiency is 65.025%. The three-orbit trace starts full and may shunt surplus on its first sunlit interval even if later cycles fail to recharge.'],
     ['Use sensitivity to plan the next iteration', '**Sensitivity** describes how much an output changes in response to a changed input. Keep a baseline, change one assumption at a time and record how the constraints move. Then evaluate the chosen combination under a harder case, such as shorter available contact or lower end-of-life output.'],
   ],

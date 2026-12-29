@@ -28,6 +28,7 @@ export const sources = {
   isp: source('NASA Glenn Research Center · Specific Impulse', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/'),
   earth: source('NASA NSSDCA · Earth Fact Sheet', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html'),
   ccsds: source('CCSDS · 133.0-B-2 Space Packet Protocol, §4.1.3', 'https://ccsds.org/Pubs/133x0b2e2.pdf'),
+  fccDisposal: source('US Federal Communications Commission · FCC 22-74, paragraph 18 and Appendix A', 'https://docs.fcc.gov/public/attachments/FCC-22-74A1_Rcd.pdf'),
   orbitalDebris: source('NASA · NASA-STD-8719.14C Process for Limiting Orbital Debris (2021), requirement 4.4-2', 'https://standards.nasa.gov/standard/NASA/NASA-STD-871914'),
   markley: (chapter) => source(`Markley, F. L. and Crassidis, J. L. · Fundamentals of Spacecraft Attitude Determination and Control, Springer (2014), ${chapter}`, 'https://doi.org/10.1007/978-1-4939-0802-8'),
   smad: (chapter) => source(`Wertz, J. R., Everett, D. F. and Puschell, J. J. (eds) · Space Mission Engineering: The New SMAD, Microcosm Press (2011), ${chapter}`),

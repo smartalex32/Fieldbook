@@ -109,15 +109,6 @@ function Dose() {
           [
             [
               [0, 0],
-              [1, 0],
-              [1, 1],
-              [2, 1],
-              [2, 4],
-              [3, 4],
-              [3, 5],
-              [4, 5],
-              [4, 8],
-              [5, 8],
               [5, 10],
             ],
           ],
@@ -167,7 +158,10 @@ function Upset() {
 function Fault() {
   return (
     <>
-      <Battery x={22} y={93} fraction={1} />
+      <Battery x={22} y={93} fraction={0.27} />
+      <Label x={16} y={146} anchor="start">
+        Running low?
+      </Label>
       <Line d="M73 105H180M180 105V51H239M180 105V166H239" width={3} color={c.accent} />
       <Dot x={91} y={105} />
       <Dot x={143} y={105} />
@@ -194,7 +188,7 @@ export function Samples({ samples = ['low', 'low', 'low'], compare = false }) {
   const runs = lowRuns(samples);
   return (
     <>
-      {[0, 1, 2].map(i => (
+      {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(${78 + 122 * i} 0)`}>
           <Label x={0} y={25}>
             {i} s

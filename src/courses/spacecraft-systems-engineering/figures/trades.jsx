@@ -89,13 +89,14 @@ function Matrix() {
               y={84 + i * 57}
               w={90}
               h={52}
-              color={i === 0 && j ? (j === 1 ? c.accent : c.secondary) : c.axis}
+              color={i === j || !j ? c.axis : j === 1 ? c.accent : c.secondary}
             >
-              {i === j ? '·' : i === 0 ? (j === 1 ? 'Draw' : 'Heat') : ''}
+              {i === j ? '·' : j === 2 ? 'Heat' : j === 1 ? (i === 0 ? 'Draw' : 'Heater') : ''}
             </Box>
           ))}
         </g>
       ))}
+      <Line d="M291 141h90v52h-90Z M197 198h90v52h-90Z" width={3} color={c.ink} />
     </>
   );
 }
@@ -138,7 +139,7 @@ function Generation() {
 }
 
 function Margins() {
-  const x = v => 162 + 340 * v;
+  const x = (v) => 162 + 340 * v;
   return (
     <>
       <Key y={28}>6 min</Key>
@@ -165,7 +166,13 @@ function Margins() {
           })}
         </g>
       ))}
-      {[0, 0.2, 0.4, 0.6].map(m => (
+      <Label x={148} y={372} anchor="end">
+        Short
+      </Label>
+      <Label x={176} y={372} anchor="start">
+        Spare
+      </Label>
+      {[0, 0.2, 0.4, 0.6].map((m) => (
         <g key={m}>
           <Line d={`M${x(m)} 41V309`} color={m ? c.axis : c.ink} dash={m ? '3 4' : undefined} />
           <Label x={x(m)} y={335}>
@@ -173,6 +180,12 @@ function Margins() {
           </Label>
         </g>
       ))}
+      <Label x={216} y={170} anchor="start" halo={c.plot}>
+        {(100 * initial.checks[2].margin).toFixed(2)}%
+      </Label>
+      <Label x={176} y={291} anchor="start" halo={c.plot}>
+        −{(-100 * longer.checks[4].margin).toFixed(2)}%
+      </Label>
     </>
   );
 }
@@ -215,13 +228,7 @@ function Review() {
         max={160}
         rows={[initial, longer].map(({ scienceMinPerDay: t }, i) => [(i ? 10 : 6) + ' min per orbit', t, t.toFixed(2) + ' min/day'])}
       />
-      <Hatch
-        x={16 + (368 * usable) / 160}
-        y={89}
-        width={(368 * (longer.scienceMinPerDay - usable)) / 160}
-        height={16}
-        color={c.danger}
-      />
+      <Hatch x={16 + (368 * usable) / 160} y={89} width={(368 * (longer.scienceMinPerDay - usable)) / 160} height={16} color={c.danger} />
       <Line d="M355 108v37H309" color={c.danger} />
       <Label x={299} y={151} anchor="end">
         6.55 min beyond link capacity
@@ -251,7 +258,7 @@ export default {
   'tracing-subsystem-coupling': [271, Matrix],
   'longer-contact': [225, () => <Additional contact />],
   'science-load': [295, Generation],
-  'binding-bars': [355, Margins],
+  'binding-bars': [390, Margins],
   'energy-path': [294, Paths],
   'review-pair': [174, Review],
   'conditional-link': [174, Conditional],

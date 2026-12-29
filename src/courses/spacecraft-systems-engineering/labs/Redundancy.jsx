@@ -10,7 +10,7 @@ const schemes = [
   { label: 'Two of three', rule: '2 of 3', units: 3, needed: 2, tone: tone.teal, pattern: 'dashdot' },
 ];
 
-function BlockDiagram({ scheme, result, goal }) {
+function BlockDiagram({ scheme, result }) {
   const cy = 112;
   const unitH = 34;
   const gap = 10;
@@ -18,46 +18,46 @@ function BlockDiagram({ scheme, result, goal }) {
   const firstY = cy - stack / 2;
   const centres = Array.from({ length: scheme.units }, (_, index) => firstY + index * (unitH + gap) + unitH / 2);
   const unit = result.rows[0];
-  const meets = result.reliability * 100 >= goal;
   const vote = scheme.needed > 1;
   const capped = result.commonCause < 0.9999;
-  return <Schematic width={320} height={238}
-    label={`Reliability block diagram: shared cause at ${percent(result.commonCause)} in series with ${scheme.rule} units at ${percent(unit.unitReliability)} each, giving ${percent(result.reliability)}`}>
-    <HaloLabel x={12} y={20} anchor="start" size={11.5} weight={600} fill={tone.ink}>Series shared path → parallel group</HaloLabel>
-    <circle cx="12" cy={cy} r="4" fill={tone.ink} />
-    <line x1="16" x2="30" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
-    <rect x="30" y={cy - 27} width="88" height="54" rx="5" fill={tone.amber} fillOpacity={capped ? 0.2 : 0.08}
-      stroke={tone.amber} strokeWidth={capped ? 2.4 : 1.6} />
-    <HaloLabel x={74} y={cy - 6} size={12} weight={700} fill={tone.ink} halo={tone.card}>Shared</HaloLabel>
-    <HaloLabel x={74} y={cy + 13} size={11.5} mono fill={tone.signal} halo={tone.card}>{percent(result.commonCause)}</HaloLabel>
-    <line x1="118" x2="142" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
-    {scheme.units > 1 && <>
-      <line x1="142" x2="142" y1={centres[0]} y2={centres.at(-1)} stroke={tone.ink} strokeWidth="1.8" />
-      <line x1="262" x2="262" y1={centres[0]} y2={centres.at(-1)} stroke={tone.ink} strokeWidth="1.8" />
-    </>}
-    {centres.map((centre, index) => <g key={index}>
-      <line x1="142" x2="156" y1={centre} y2={centre} stroke={tone.ink} strokeWidth="1.8" />
-      <rect x="156" y={centre - unitH / 2} width="92" height={unitH} rx="5" fill={scheme.tone} fillOpacity="0.16"
-        stroke={scheme.tone} strokeWidth="1.8" />
-      <HaloLabel x={202} y={centre + 4.5} size={11.5} mono fill={tone.ink} halo={tone.card}>{'Unit ' + percent(unit.unitReliability)}</HaloLabel>
-      <line x1="248" x2="262" y1={centre} y2={centre} stroke={tone.ink} strokeWidth="1.8" />
-    </g>)}
-    {vote ? <>
-      <circle cx="282" cy={cy} r="15" fill={tone.card} stroke={tone.ink} strokeWidth="1.8" />
-      <HaloLabel x={282} y={cy + 4.5} size={11} mono weight={700} fill={tone.ink} halo={tone.card}>2/3</HaloLabel>
-      <line x1="262" x2="267" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
-      <line x1="297" x2="308" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
-    </> : <line x1="262" x2="308" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />}
-    <circle cx="308" cy={cy} r="4" fill={tone.ink} />
-    <HaloLabel x={202} y={firstY - 9} size={11.5} weight={700} fill={scheme.tone}>{scheme.rule}</HaloLabel>
-    <HaloLabel x={202} y={firstY + stack + 18} size={11} mono fill={tone.muted}>{'group ' + percent(result.rows[0].reliability)}</HaloLabel>
-    <HaloLabel x={160} y={212} size={11.5} mono fill={meets ? tone.success : tone.danger}>
-      {'R = ' + percent(result.commonCause) + ' × ' + percent(result.rows[0].reliability) + ' = ' + percent(result.reliability)}
-    </HaloLabel>
-    <HaloLabel x={160} y={230} size={10.5} weight={600} fill={capped ? tone.signal : tone.muted}>
-      {capped ? 'Shared cause caps every rule at ' + percent(result.commonCause) : 'No shared-cause cap'}
-    </HaloLabel>
-  </Schematic>;
+  return <>
+    <Schematic width={320} height={207}
+      label={`Reliability block diagram: shared cause at ${percent(result.commonCause)} in series with ${scheme.rule} units at ${percent(unit.unitReliability)} each, giving ${percent(result.reliability)}`}>
+      <HaloLabel x={12} y={20} anchor="start" size={14} weight={600} fill={tone.ink}>Shared path and unit survival</HaloLabel>
+      <circle cx="12" cy={cy} r="4" fill={tone.ink} />
+      <line x1="16" x2="30" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
+      <rect x="30" y={cy - 27} width="88" height="54" rx="5" fill={tone.amber} fillOpacity={capped ? 0.2 : 0.08}
+        stroke={tone.amber} strokeWidth={capped ? 2.4 : 1.6} />
+      <HaloLabel x={74} y={cy - 6} size={14} weight={700} fill={tone.ink} halo={tone.card}>Shared</HaloLabel>
+      <HaloLabel x={74} y={cy + 13} size={14} mono fill={tone.ink} halo={tone.card}>{percent(result.commonCause)}</HaloLabel>
+      <line x1="118" x2="142" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
+      {scheme.units > 1 && <>
+        <line x1="142" x2="142" y1={centres[0]} y2={centres.at(-1)} stroke={tone.ink} strokeWidth="1.8" />
+        <line x1="262" x2="262" y1={centres[0]} y2={centres.at(-1)} stroke={tone.ink} strokeWidth="1.8" />
+      </>}
+      {centres.map((centre, index) => <g key={index}>
+        <line x1="142" x2="156" y1={centre} y2={centre} stroke={tone.ink} strokeWidth="1.8" />
+        <rect x="156" y={centre - unitH / 2} width="92" height={unitH} rx="5" fill={scheme.tone} fillOpacity="0.16"
+          stroke={scheme.tone} strokeWidth="1.8" />
+        <HaloLabel x={202} y={centre + 4.5} size={14} mono fill={tone.ink} halo={tone.card}>{percent(unit.unitReliability)}</HaloLabel>
+        <line x1="248" x2="262" y1={centre} y2={centre} stroke={tone.ink} strokeWidth="1.8" />
+      </g>)}
+      {vote ? <>
+        <circle cx="282" cy={cy} r="15" fill={tone.card} stroke={tone.ink} strokeWidth="1.8" />
+        <HaloLabel x={282} y={cy + 4.5} size={13} mono weight={700} fill={tone.ink} halo={tone.card}>2/3</HaloLabel>
+        <line x1="262" x2="267" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
+        <line x1="297" x2="308" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />
+      </> : <line x1="262" x2="308" y1={cy} y2={cy} stroke={tone.ink} strokeWidth="1.8" />}
+      <circle cx="308" cy={cy} r="4" fill={tone.ink} />
+      <HaloLabel x={202} y={firstY - 9} size={14} weight={700} fill={scheme.tone}>{scheme.rule}</HaloLabel>
+      <HaloLabel x={202} y={firstY + stack + 18} size={13} mono fill={tone.ink}>{'group ' + percent(unit.reliability)}</HaloLabel>
+    </Schematic>
+    <div className="spacecraft-stage-foot">
+      <div>Shared path × group</div>
+      <div>{percent(result.commonCause)} × {percent(unit.reliability)} ≈ {percent(result.reliability)}</div>
+      <div>{capped ? 'The shared path limits survival to ' + percent(result.commonCause) + '.' : 'No loss in the shared path.'}</div>
+    </div>
+  </>;
 }
 
 export default function Redundancy() {
@@ -95,7 +95,7 @@ export default function Redundancy() {
     </>}
     metrics={[
       ['Single unit survival', percent(chosen.rows[0].unitReliability)],
-      ['Shared path survival', percent(chosen.commonCause), 'signal'],
+      ['Shared path survival', percent(chosen.commonCause)],
       ['Selected mission estimate', percent(chosen.reliability), meets ? 'success' : 'danger'],
       ['Reliability decision', meets ? 'Meets illustrative goal' : 'Below illustrative goal', meets ? 'success' : 'danger'],
     ]}
@@ -112,7 +112,7 @@ export default function Redundancy() {
           limits={[{ name: 'Illustrative 95% goal', value: goal, tone: tone.danger }]} />
       </PlotStage>
       <PlotStage formula="Which units must work?" status={schemes[index].rule.toUpperCase()} tone="primary">
-        <BlockDiagram scheme={schemes[index]} result={chosen} goal={goal} />
+        <BlockDiagram scheme={schemes[index]} result={chosen} />
       </PlotStage>
     </DualStage>
   </Lab>;
