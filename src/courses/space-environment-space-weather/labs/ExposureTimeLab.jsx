@@ -15,7 +15,7 @@ export default function ExposureTimeLab() {
     : weak < strong ? 'The first spell still contributes more particles.' : 'The weaker spell now contributes more particles.';
   return <Lab caption={`${count(strong)} + ${count(weak)} = ${count(total)} particles/cm². ${result} The detector faces the same way throughout. Each rate stays constant during its spell.`}>
     <StagePair>
-      <PlotStage formula="Rate at the detector" status={`${end} s in all`}>
+      <PlotStage formula="Particle flux" status={`${end} s in all`}>
         <Drawing height={230} maxWidth={490} label={`200 particles per cm² per second for 30 seconds, then 50 for ${seconds} seconds.`}>
           {width => <FluxPlot exposure={exposure} width={width} />}
         </Drawing>

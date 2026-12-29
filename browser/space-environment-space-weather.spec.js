@@ -14,12 +14,16 @@ async function checkLab(lab, id, activate) {
   const slider = lab.getByRole('slider');
   const result = lab.locator('.lab-stage-badge').last();
   await expect(result).toHaveText(initial);
+  // Longer readouts must not wrap the header and move the slider during a drag.
+  const sliderOffset = () => slider.evaluate(el => el.getBoundingClientRect().top - el.closest('.experiment').getBoundingClientRect().top);
+  const initialOffset = await sliderOffset();
   for (let i = 0; i < steps; i++) await slider.press('ArrowRight');
   await expect(result).toHaveText(comparison);
   await expect(lab.locator('.lab-caption')).toContainText(id === 'particle-exposure' ? 'contribute equally' : '2.25 times');
   for (const [key, expected] of [['Home', minimum], ['End', maximum]]) {
     await slider.press(key);
     await expect(result).toHaveText(expected);
+    await expect.poll(sliderOffset).toBeCloseTo(initialOffset, 0);
     await expect.poll(() => lab.locator('.system-drawing svg').evaluateAll(labelProblems)).toEqual([]);
   }
   await activate(lab.getByRole('button', { name: 'Reset lab parameters' }));
