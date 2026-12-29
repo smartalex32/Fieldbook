@@ -9,8 +9,9 @@ import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import definition from '../src/courses/verification-validation-accreditation/course.js';
 import {
-  agreement, agreementMargin, classifyAgreement, convergenceStudy, evidenceRecommendation,
-  factorialComparison, numericalBudget, numericalEvidence, pairedComparison,
+  affectedEvidence, agreement, agreementMargin, calibrationRun, classifyAgreement, convergenceStudy, cooling, endpointGap,
+  eulerPath, evidenceRecommendation, factorialComparison, faults, fittedRate, holdoutRun, loggedExcess, numericalBudget,
+  numericalEvidence, pairedComparison, probeAllowance, propagateRanges, runWithFault, screenWeek, twoZoneCooling, weeklyChecks,
 } from '../src/courses/verification-validation-accreditation/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -161,4 +162,67 @@ test('each recommendation gate responds to insufficient or contrary evidence and
   const outOfScope = withGate({ inScope: false, numerical: numericalEvidence.missing, comparison: agreement.inconclusive });
   assert.equal(outOfScope.status, 'Decline as proposed');
   assert.equal(outOfScope.reasons.length, 3);
+});
+
+test('drawn Euler paths agree with the convergence study', () => {
+  for (const { steps, excess } of convergenceStudy(4).runs) close(eulerPath(steps).at(-1)[1], excess);
+  assert.deepEqual(eulerPath(4).slice(0, 3).map(([, value]) => value), [10, 7.5, 5.625]);
+});
+
+test('the two-zone rig gives the worked probe readings and mixes better as the vent opens', () => {
+  const ends = Array.from({ length: 10 }, (_, k) => twoZoneCooling((k + 1) / 10).at(-1));
+  assert.equal(ends[0].centre.toFixed(1), '4.0');
+  assert.equal(ends[0].corner.toFixed(1), '5.2');
+  const gaps = ends.map(({ centre, corner }) => corner - centre);
+  assert.ok(gaps.every((gap, k) => gap > 0 && (k === 0 || gap < gaps[k - 1])));
+  assert.equal(gaps.findIndex(gap => gap <= probeAllowance), 4);
+});
+
+test('each program fault is caught by some check, and a constant fixture misses the wrong record', () => {
+  for (const fault of Object.keys(faults)) {
+    const { knownAnswer, property } = runWithFault(fault, 'cooling');
+    assert.equal(knownAnswer, fault === 'none', fault);
+    assert.equal(property, fault !== 'sign', fault);
+    assert.ok(runWithFault(fault, 'constant').knownAnswer, fault);
+  }
+});
+
+test('the bench log reads 3.8 K at 600 s after the marker', () => {
+  close(loggedExcess(645), 3.8);
+  close(loggedExcess(0), 10);
+  close(loggedExcess(45), 10);
+});
+
+test('propagated runs stay inside the extremes and only the standard error shrinks with more draws', () => {
+  for (const startHalf of [0, 2]) {
+    for (const rateHalf of [0, 0.00025, 0.0005]) {
+      const small = propagateRanges({ startHalf, rateHalf, draws: 25 });
+      const large = propagateRanges({ startHalf, rateHalf, draws: 800 });
+      for (const { ends, lowest, highest } of [small, large]) assert.ok(ends[0] >= lowest - 1e-9 && ends.at(-1) <= highest + 1e-9);
+      close(small.lowest, large.lowest);
+      if (startHalf || rateHalf) assert.ok(large.standardError < small.standardError);
+    }
+  }
+  const example = propagateRanges({ startHalf: 0, rateHalf: 0.00025, draws: 200 });
+  assert.equal(example.lowest.toFixed(2), '3.01');
+  assert.equal(example.highest.toFixed(2), '4.07');
+});
+
+test('the fitted rate matches its own run and misses the kept-back run by 0.5 K', () => {
+  close(endpointGap(calibrationRun, fittedRate), 0);
+  close(endpointGap(holdoutRun, fittedRate), -0.5);
+  close(cooling(600, { start: 12, rate: fittedRate }), 4.8);
+});
+
+test('changes reach only the evidence made with the changed part', () => {
+  assert.deepEqual(affectedEvidence('wording'), []);
+  assert.deepEqual(affectedEvidence('parser'), ['E-11', 'E-13']);
+  assert.deepEqual(affectedEvidence('solver'), ['E-07', 'E-11', 'E-13']);
+});
+
+test('a stricter weekly rule avoids the false alarm and reacts later', () => {
+  assert.ok(weeklyChecks(0.8, 1).review < screenWeek);
+  const reviews = [2, 3, 4].map(needed => weeklyChecks(0.8, needed).review);
+  assert.ok(reviews.every((week, k) => week >= screenWeek && (k === 0 || week >= reviews[k - 1])));
+  for (const needed of [2, 3, 4]) assert.equal(weeklyChecks(0, needed).review, null);
 });

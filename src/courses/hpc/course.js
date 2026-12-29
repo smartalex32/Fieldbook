@@ -8,6 +8,12 @@ import { modelReview, storageReview, kernelReview, parallelReview, decomposition
 import { glossary, reference } from './content/reference.js';
 import equationNotation from './content/equation-notation.js';
 
+const lab = load => name => lazy(() => load().then(module => ({ default: module[name] })));
+const numberLab = lab(() => import('./labs/NumberLabs.jsx'));
+const memoryLab = lab(() => import('./labs/MemoryLabs.jsx'));
+const teamLab = lab(() => import('./labs/TeamLabs.jsx'));
+const evidenceLab = lab(() => import('./labs/EvidenceLabs.jsx'));
+
 export default {
   id: 'hpc',
   equationNotation,
@@ -61,10 +67,22 @@ export default {
     },
   ],
   labs: {
-    'sparse-formats': { title: 'Sparse matrix and SpMV format explorer', Component: lazy(() => import('./labs/SparseLab.jsx')) },
-    'cache-stride': { title: 'Cache blocking and stride trace', Component: lazy(() => import('./labs/CacheLab.jsx')) },
-    'domain-halos': { title: 'Domain decomposition and halo budget', Component: lazy(() => import('./labs/HaloLab.jsx')) },
-    roofline: { title: 'Roofline model explorer', Component: lazy(() => import('./labs/RooflineLab.jsx')) },
+    'heat-steps': { title: 'Take time steps and watch the patch', Component: numberLab('HeatLab') },
+    'sum-rounding': { title: 'Add 0.1 many times', Component: numberLab('SumLab') },
+    'array-addresses': { title: 'Walk through an array in memory', Component: numberLab('AddressLab') },
+    'sparse-formats': { title: 'Sparse matrix and SpMV format explorer', Component: numberLab('SparseLab') },
+    'cache-stride': { title: 'Cache blocking and stride trace', Component: memoryLab('CacheLab') },
+    'blocked-multiply': { title: 'Choose a tile for a matrix product', Component: memoryLab('MultiplyLab') },
+    'lane-branches': { title: 'Split the lanes at a branch', Component: memoryLab('BranchLab') },
+    'row-schedule': { title: 'Share uneven rows between threads', Component: teamLab('ScheduleLab') },
+    'edge-exchange': { title: 'Pass edge values between ranks', Component: teamLab('ExchangeLab') },
+    'domain-halos': { title: 'Domain decomposition and halo budget', Component: teamLab('HaloLab') },
+    'offload-budget': { title: 'Is the trip to the GPU worth it?', Component: teamLab('OffloadLab') },
+    'scaling-test': { title: 'Add ranks to a fixed or growing job', Component: evidenceLab('ScalingLab') },
+    'roofline': { title: 'Roofline model explorer', Component: evidenceLab('RooflineLab') },
+    'chunk-shape': { title: 'Choose the shape of a chunk', Component: evidenceLab('ChunkLab') },
+    'job-placement': { title: 'Place ranks and threads on a node', Component: evidenceLab('JobLab') },
+    'refine-and-check': { title: 'Refine the grid and check the error', Component: evidenceLab('RefineLab') },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

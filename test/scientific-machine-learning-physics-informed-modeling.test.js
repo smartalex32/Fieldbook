@@ -14,6 +14,10 @@ import {
   midpointGp, midpointTraining, surrogateComparison,
 } from '../src/courses/scientific-machine-learning-physics-informed-modeling/labs/surrogate-model.js';
 import { applyOperator, learnedGains } from '../src/courses/scientific-machine-learning-physics-informed-modeling/labs/operator-model.js';
+import { coolingAt, lossAndGradient, network, trainCooling } from '../src/courses/scientific-machine-learning-physics-informed-modeling/labs/network-model.js';
+import {
+  blendedForecast, conditionCheck, costRoutes, differenceSlope, dyeRun, keepFrequencies, motionRun, neighbourRate, routeRuns, sensitivitySteps, splitStudy,
+} from '../src/courses/scientific-machine-learning-physics-informed-modeling/labs/study-models.js';
 
 function close(actual, expected, tolerance = 1e-8) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} within ${tolerance} of ${expected}`);
@@ -243,4 +247,95 @@ test('the capstone prescreen assigns all 100 starts to an accuracy-matched route
   }
   assert.equal(accepted, 80);
   assert.equal(200 + accepted + 5 * (100 - accepted), 380);
+});
+
+test('a point moves towards the average of its neighbours', () => {
+  const peak = neighbourRate([0.8, 1, 0.8]);
+  close(peak.curvature, -40);
+  close(peak.rate, -4);
+  close(peak.next, 0.96);
+  close(neighbourRate([0.6, 0.8, 1]).rate, 0);
+  assert.ok(neighbourRate([0.6, 0.6, 1]).rate > 0);
+});
+
+test('held-out points have neighbours from their own run and held-out runs have none', () => {
+  const points = splitStudy('points', null);
+  assert.equal(points.sameRun, 1);
+  for (let run = 0; run < 10; run++) assert.equal(splitStudy('runs', run).sameRun, 0);
+  assert.ok(splitStudy('runs', 8).error > 1.9 * points.error);
+});
+
+test('the small network has a true gradient and needs the rule to extrapolate', () => {
+  const readings = [[0.2, 0.8], [0.8, 0.5]];
+  const weights = Float64Array.from({ length: 25 }, (_, k) => Math.sin(3 * k + 1) / 2);
+  const { gradient } = lossAndGradient(weights, readings, true);
+  gradient.forEach((slope, k) => {
+    const shifted = by => { const copy = weights.slice(); copy[k] += by; return lossAndGradient(copy, readings, true).loss; };
+    close((shifted(1e-5) - shifted(-1e-5)) / 2e-5, slope, 1e-6);
+  });
+  close(network(weights, 0.7).slope, (network(weights, 0.7001).value - network(weights, 0.6999).value) / 0.0002, 1e-6);
+  const last = mode => trainCooling(mode, 0.03).snapshots.at(-1);
+  const [alone, guided] = [last('readings'), last('both')];
+  assert.ok(alone.loss < 1e-4 && alone.error > 0.2);
+  assert.ok(guided.error < 0.005 && guided.residual < 0.02);
+  assert.ok(Math.abs(network(guided.weights, 2).value - coolingAt(2)) < 0.005);
+});
+
+test('a finite difference loses to bending at long steps and to rounding at short ones', () => {
+  const miss = (n, kind) => Math.abs(differenceSlope(0.5, 10 ** -n, kind).error);
+  close(miss(1, 'forward'), 0.4, 1e-5);
+  assert.ok(miss(4, 'forward') < miss(3, 'forward') && miss(7, 'forward') > miss(1, 'forward'));
+  assert.ok(miss(1, 'centred') < 1e-6);
+});
+
+test('sensitivity through the steps matches the closed form', () => {
+  for (const steps of [1, 2, 4, 10]) {
+    const { rows, check } = sensitivitySteps(0.1, steps);
+    close(rows.at(-1).sensitivity, -2 * steps * 0.8 ** (steps - 1));
+    close(rows.at(-1).sensitivity, check, 0.05);
+  }
+});
+
+test('readings correct a forecast, and a sensor offset stays hidden from its spread', () => {
+  const [honest, biased, blind] = [blendedForecast(0.2, 0.1, 0), blendedForecast(0.2, 0.1, 0.2), blendedForecast(0.2, 0.1, 0, false)];
+  close(honest[0].gain, 0.8);
+  const miss = step => Math.abs(step.updated - step.truth);
+  assert.ok(miss(honest[2]) < 0.02 && miss(biased[2]) > 0.1 && miss(blind[2]) > 0.15);
+  honest.forEach((step, k) => assert.equal(step.updatedSd, biased[k].updatedSd));
+});
+
+test('a wrong rate and a crude solver fail in different ways', () => {
+  const swing = rows => Math.max(...rows.map(({ q }) => Math.abs(q)));
+  const miss = rows => Math.abs(rows.at(-1).q - rows.at(-1).exact);
+  assert.ok(swing(motionRun(0, 0.05, 'euler')) > 0.79);
+  assert.ok(miss(motionRun(0, 0.05, 'midpoint')) < 0.01);
+  close(miss(motionRun(-0.1, 0.05, 'midpoint')), miss(motionRun(-0.1, 0.01, 'midpoint')), 0.01);
+});
+
+test('a coarse grid turns frequency nine into seven', () => {
+  close(keepFrequencies(32, 9).error, 0, 1e-9);
+  const sizes = keepFrequencies(16, 8).parts.map(({ size }) => size);
+  close(sizes[7], 0.35);
+  close(keepFrequencies(16, 8).error, 0.35, 1e-6);
+});
+
+test('a shared transfer keeps the total at every share, and a mismatch does not', () => {
+  const total = row => row.reduce((a, b) => a + b, 0);
+  for (const share of [0, 0.5, 1, 1.2]) dyeRun(share, 0, 6).forEach(row => close(total(row), 8));
+  close(total(dyeRun(0.5, 0.2, 6)[1]), 7.2);
+  close(Math.min(...dyeRun(1.2, 0, 6)[1]), -1.2);
+});
+
+test('pooled errors, break-even and the route limit follow from the same fitted map', () => {
+  const few = conditionCheck(2);
+  assert.ok(few.pooled < 0.03 && few.changed > 0.03);
+  assert.ok(conditionCheck(5).pooled > 0.03);
+  assert.equal(conditionCheck(0).changed, null);
+  const costs = costRoutes(200, 5, 1);
+  assert.equal(costs.meet, 50);
+  assert.equal(costs.solver(50), costs.fitted(50));
+  assert.equal(costRoutes(200, 5, 5).meet, null);
+  const { accepted, failing, needless, cost } = routeRuns(0.4);
+  assert.deepEqual({ accepted, failing, needless, cost }, { accepted: 21, failing: 0, needless: 0, cost: 166 });
+  assert.equal(routeRuns(0.5).failing, 5);
 });

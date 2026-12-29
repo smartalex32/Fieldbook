@@ -8,20 +8,23 @@ export const stochasticInputs = {
   minutes: 12,
   markdown: true,
   prerequisites: ['intended-use', 'discrete-events'],
-  illustration: false,
+  conceptFigures: { 'Separate an option from an input assumption': 'option-or-assumption', 'Generate the inputs before comparing policies': 'draws-to-durations', 'Keep a run replayable and finite': 'seed-replay' },
+  lab: 'draw-a-wave',
+  labPrompt: 'The lab opens on wave 8, where a run of long jobs makes truck 8 wait 80 s with one bay. Choose two bays and check that the draws stay the same while the waits disappear. Then return to one bay and raise the chance of long service to 50%. Truck 8 now has a long job, so why does the longest wait stay at 80 s? Last, try 75% and see the longest wait reach 220 s.',
+  labModelNote: 'The waves use seed 2026 and the baseline spacing of 60 s until you change it. Moving the chance of long service keeps every draw and only moves the dividing line.',
   intuition: 'A regular truck takes 40 s to process. A truck that needs extra sorting takes 100 s. Even with the same number of arrivals, a few long services in a row can create a much longer wait.',
   concepts: [
     {
       title: 'Separate an option from an input assumption',
-      text: 'A **scenario** is a specified set of operating conditions. In the baseline scenario trucks arrive every 60 s, and the probability of a long service is 0.25 for each truck. The number of staffed bays is the option you control. The service probability is an assumption about how frequently arrivals require extra sorting. We can vary that assumption without changing the meaning of the staffing options. The service rules, timings and probabilities here are synthetic.',
+      text: 'A **scenario** is a specified set of operating conditions. In the baseline scenario trucks arrive every 60 s, and the probability of a long service is 0.25 for each truck.\n\nThe number of staffed bays is the option you control. The service probability is an assumption about how frequently arrivals require extra sorting. We can vary that assumption without changing the meaning of the staffing options. The service rules, timings and probabilities here are **synthetic**, which means invented for teaching.',
     },
     {
       title: 'Generate the inputs before comparing policies',
-      text: 'A **stochastic simulation** samples inputs according to probability rules. For each truck, use one **uniform draw**, a number modelled as equally likely to fall in equal-length subintervals of $(0,1)$. If the draw is less than $p$, the dimensionless probability of long service, set its duration to 100 s. Otherwise use 40 s. The baseline assumes that service classes vary independently from truck to truck. Shared loads or a slowdown affecting several vehicles in the same wave could violate that assumption. Generate service durations by vehicle identity so both options face exactly the same inputs.',
+      text: 'A **stochastic simulation** samples inputs according to probability rules. For each truck, use one **uniform draw**, a number modelled as equally likely to fall in equal-length subintervals of $(0,1)$.\n\nIf the draw is less than $p$, the dimensionless probability of long service, set its duration to 100 s. Otherwise use 40 s.\n\nThe baseline assumes that service classes vary independently from truck to truck. Shared loads or a slowdown affecting several vehicles in the same wave could violate that assumption. Generate service durations by vehicle identity so both options face exactly the same inputs.',
     },
     {
       title: 'Keep a run replayable and finite',
-      text: 'A **pseudorandom number generator** uses a deterministic rule to produce numbers that approximate random draws. Its **seed** specifies its starting state. Record the seed, generator and draw order along with the model version and scenario. An experimental run starts with free bays, admits eight trucks at fixed intervals and follows all eight through service completion. Score one **exceedance indicator** for the whole wave, 1 if its longest wait is strictly above 60 s and 0 otherwise. Starting empty describes this finite morning wave. For a continuously operating site, resetting to empty each wave could bias the comparison.',
+      text: 'A **pseudorandom number generator** uses a deterministic rule to produce numbers that approximate random draws. Its **seed** specifies its starting state. Record the seed, generator and draw order along with the model version and scenario.\n\nAn experimental run starts with free bays, admits eight trucks at fixed intervals and follows all eight through service completion. Score one **exceedance indicator** for the whole wave, 1 if its longest wait is strictly above 60 s and 0 otherwise.\n\nStarting empty describes this finite morning wave. For a continuously operating site, resetting to empty each wave could bias the comparison.',
       details: 'To reproduce the lab sequence in code, set a Park–Miller generator’s integer state to the base seed. For each draw, multiply the state by 16807 and keep the remainder after division by 2147483647 as the new state. Divide that state by 2147483647 for the uniform draw. The lab takes eight draws in scheduled arrival order for each wave pair, then continues the same sequence for the next pair.',
     },
   ],
@@ -56,22 +59,23 @@ export const replication = {
   minutes: 13,
   markdown: true,
   prerequisites: ['stochastic-inputs'],
-  illustration: false,
+  intuition: 'Ask ten people how the bus was this morning and you learn more than by asking one person ten times. Each new wave of trucks is a new passenger to ask. Replaying the same wave only repeats an answer you already have.',
+  conceptFigures: { 'Repeat the experimental unit': 'fresh-inputs', 'Pair the options on the same wave': 'paired-waves', 'Report variation in the estimate': 'spread-of-estimates' },
   lab: 'intake-experiment',
   labPrompt: 'Keep seed 2026 and the baseline conditions. Increase Replicated waves from 32 to 256 and compare the final difference and its standard error. Move the seed once and repeat the comparison.',
   labModelNote: 'One estimate compares paired wave outcomes. The running difference can move in either direction as more waves arrive. The standard error assumes approximately independent wave pairs.',
   concepts: [
     {
       title: 'Repeat the experimental unit',
-      text: 'A **replication** is another complete run under the same rules with a fresh set of random inputs. Simulate each wave from the declared initial state. Estimate its scenario’s exceedance probability by counting waves with an exceedance and dividing by the number of waves. Replaying the same seed from the beginning reproduces the same input sequence and is useful for debugging. To estimate variation you need new draws. The lab uses consecutive, non-reused blocks of eight draws from a teaching generator. In larger studies use a generator with documented streams or substreams and verify how they are assigned.',
+      text: 'A **replication** is another complete run under the same rules with a fresh set of random inputs. Simulate each wave from the declared initial state. Estimate its scenario’s exceedance probability by counting waves with an exceedance and dividing by the number of waves.\n\nReplaying the same seed from the beginning reproduces the same input sequence and is useful for debugging. To estimate variation you need new draws.\n\nThe lab uses consecutive, non-reused blocks of eight draws from a teaching generator. In larger studies use a generator with documented streams or substreams and verify how they are assigned.',
     },
     {
       title: 'Pair the options on the same wave',
-      text: 'With **common random numbers**, reuse the same random inputs across options within a replication. Both bay counts see the same sequence of truck durations. Across replications, use new draws. Subtract the paired indicators to estimate the reduction in the exceedance probability. $$D_j=I_{1,j}-I_{2,j},\\qquad \\bar D=\\frac{1}{n}\\sum_{j=1}^n D_j.$$ Here $j$ indexes wave pairs, $I_{1,j}$ and $I_{2,j}$ are the 0-or-1 outcomes for one and two bays, $D_j$ is the dimensionless difference, $n$ counts pairs and $\\bar D$ is the sample mean difference. A positive difference favours the second bay for this metric. Pairing can reduce sampling noise when the outcomes move together because of shared inputs. Keep the same random draw assigned to the same truck in both options.',
+      text: 'With **common random numbers**, reuse the same random inputs across options within a replication. Both bay counts see the same sequence of truck durations. Across replications, use new draws.\n\nSubtract the paired indicators to estimate the reduction in the exceedance probability.\n\n$$D_j=I_{1,j}-I_{2,j},\\qquad \\bar D=\\frac{1}{n}\\sum_{j=1}^n D_j.$$\n\nHere $j$ indexes wave pairs, $I_{1,j}$ and $I_{2,j}$ are the 0-or-1 outcomes for one and two bays, $D_j$ is the dimensionless difference, $n$ counts pairs and $\\bar D$ is the sample mean difference.\n\nA positive difference favours the second bay for this metric. Pairing can reduce sampling noise when the outcomes move together because of shared inputs. Keep the same random draw assigned to the same truck in both options.',
     },
     {
       title: 'Report variation in the estimate',
-      text: 'If you draw another batch of truck waves, the estimated benefit can change. **Monte Carlo sampling uncertainty** is that variation from using a limited number of simulated waves. For approximately independent pairs with the same input model, estimate the **standard error**, the spread expected across repeated estimates, as $$\\mathrm{SE}(\\bar D)=s_D/\\sqrt{n}.$$ Here $s_D$ is the sample standard deviation of the dimensionless differences, measured around their mean using divisor $n-1$. The standard error is also dimensionless. Multiply it by 100 to report percentage points. With similar spread, four times as many runs roughly halves the standard error. A zero sample standard error when all outcomes agree does not establish that rare events are impossible. Numerical error and uncertainty in input assumptions require separate investigation.',
+      text: 'If you draw another batch of truck waves, the estimated benefit can change. **Monte Carlo sampling uncertainty** is that variation from using a limited number of simulated waves.\n\nFor approximately independent pairs with the same input model, estimate the **standard error**, the spread expected across repeated estimates, as\n\n$$\\mathrm{SE}(\\bar D)=s_D/\\sqrt{n}.$$\n\nHere $s_D$ is the sample standard deviation of the dimensionless differences, measured around their mean using divisor $n-1$. The standard error is also dimensionless. Multiply it by 100 to report percentage points.\n\nWith similar spread, four times as many runs roughly halves the standard error.\n\nA zero sample standard error when all outcomes agree does not establish that rare events are impossible. Numerical error and uncertainty in input assumptions require separate investigation.',
     },
   ],
   examples: [{
@@ -118,23 +122,24 @@ export const sensitivity = {
   minutes: 14,
   markdown: true,
   prerequisites: ['step-size', 'replication-and-uncertainty'],
-  illustration: false,
+  intuition: 'You plan a trip that works if the train is on time. Before you book, you ask what happens if it is ten minutes late, and what happens if it is late and it also rains. A decision based on a model deserves the same questions.',
+  conceptFigures: { 'Ask what happens if the assumptions move': 'spacing-sweep', 'Test combinations as well as one change': 'interaction', 'Translate sensitivity into a decision': 'robust-range' },
   lab: 'intake-experiment',
-  labOptions: { initialReplications: 256 },
+  labOptions: { initialReplications: 256, scenarios: true },
   labPrompt: 'At seed 2026, record the one-bay risk with 60 s spacing and 25% long service. Try 45 s spacing, then try 50% long service at each spacing. Track where the 40% staffing rule changes the choice.',
   labModelNote: 'Keeping the seed and count fixed shares the same underlying uniform draws across scenarios. Changing the probability can recategorise the same truck. Treat each estimate as conditional on its scenario.',
   concepts: [
     {
       title: 'Ask what happens if the assumptions move',
-      text: '**Sensitivity analysis** measures how an output responds when model assumptions or inputs change. Start with a baseline and choose alternate settings from operating records, engineering judgement or an explicit stress case. Here, arrivals every 45 s stress the baseline spacing of 60 s, and long-service probability of 0.50 stresses the baseline 0.25. Isolate input sensitivity by using the same algorithm, output measure and sampling plan. Step-size sensitivity instead changes a numerical setting while preserving the modelled system.',
+      text: '**Sensitivity analysis** measures how an output responds when model assumptions or inputs change. Start with a baseline and choose alternate settings from operating records, engineering judgement or an explicit stress case. Here, arrivals every 45 s stress the baseline spacing of 60 s, and long-service probability of 0.50 stresses the baseline 0.25.\n\nIsolate input sensitivity by using the same algorithm, output measure and sampling plan. Step-size sensitivity instead changes a numerical setting while preserving the modelled system.',
     },
     {
       title: 'Test combinations as well as one change',
-      text: 'Change one input at a time to see its effect relative to baseline. Then test key factors jointly. An **interaction** occurs when the effect of changing one factor depends on the level of another. For example, higher long-service probability can matter differently when arrivals are tightly spaced, partly because an already high exceedance probability has less room to rise. A small grid of combinations can expose this dependency. Assess whether the differences are large relative to sampling noise before drawing conclusions. With common draws across scenarios, evaluate scenario differences on paired wave outcomes when quantifying their sampling error.',
+      text: 'Change one input at a time to see its effect relative to baseline. Then test key factors jointly.\n\nAn **interaction** occurs when the effect of changing one factor depends on the level of another. For example, higher long-service probability can matter differently when arrivals are tightly spaced, partly because an already high exceedance probability has less room to rise.\n\nA small grid of combinations can expose this dependency. Assess whether the differences are large relative to sampling noise before drawing conclusions. With common draws across scenarios, evaluate scenario differences on paired wave outcomes when quantifying their sampling error.',
     },
     {
       title: 'Translate sensitivity into a decision',
-      text: 'A decision is **robust** over a range of conditions if the same option still works throughout that range. Apply the same decision rule to all scenarios and identify any reversal or close call. Separate variation between generated waves from limited knowledge of their true input probabilities or correlations. Running more waves can improve precision for a fixed input model. Estimating a poorly known service probability requires additional evidence or an explicit uncertainty range.',
+      text: 'A decision is **robust** over a range of conditions if the same option still works throughout that range. Apply the same decision rule to all scenarios and identify any reversal or close call.\n\nSeparate variation between generated waves from limited knowledge of their true input probabilities or correlations. Running more waves can improve precision for a fixed input model. Estimating a poorly known service probability requires additional evidence or an explicit uncertainty range.',
     },
   ],
   examples: [{

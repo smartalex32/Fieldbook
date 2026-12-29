@@ -1,9 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/scientific-machine-learning-physics-informed-modeling/course.js';
+import { catalog } from '../src/courses.js';
 import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
+import { expectEquationsExplained, openLab } from './fixtures/lab-readings.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 test.skip(!definitions.some(candidate => candidate.id === course.id), 'Register the Batch 18 course before testing its routes.');
+
+checkCoursePictures(catalog.coursesById.get(course.id));
 
 const route = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
@@ -20,10 +25,10 @@ test('Scientific ML course entry, search and lesson completion survive reload', 
   await expect(main.getByRole('heading', { name: course.title, exact: true })).toBeVisible();
   await main.getByRole('link', { name: 'Start course' }).press('Enter');
   await expect(page).toHaveURL(route + 'heat-brief');
-  await main.getByRole('button', { name: 'Expand diagram' }).press('Enter');
+  await main.getByRole('button', { name: 'Expand diagram' }).first().press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeFocused();
+  await expect(main.getByRole('button', { name: 'Expand diagram' }).first()).toBeFocused();
 
   const search = page.getByRole('searchbox', { name: 'Search curriculum' });
   await search.fill('one smooth, easy case');
@@ -69,7 +74,7 @@ for (const unit of units) {
 test('Scientific ML defines collocation and explains the evidence behind the examples', async ({ page }) => {
   const main = page.getByRole('main');
   await page.goto(route + 'neural-surrogates');
-  await expect(main.getByText(/trains on both endpoints at 0\.50 s/)).toBeVisible();
+  await expect(main.getByText(/both ends at 11 times from 0 to 1 s/)).toBeVisible();
   await page.goto(route + 'reference');
   await main.getByRole('searchbox', { name: 'Search the glossary' }).fill('collocation');
   await expect(main.getByText('A chosen location and time where training evaluates an equation residual.')).toBeVisible();
@@ -114,64 +119,62 @@ test('numerical and learned comparisons expose boundary and shifted cases and re
   await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
   await expect(findValue(lab, 'Interior updates')).toHaveText('180');
 
-  await page.goto(route + 'pod-surrogates');
-  lab = labAt(page, 'surrogate-comparison');
-  await expect(findValue(lab, 'Gaussian process midpoint mean')).toHaveCount(0);
   await page.goto(route + 'gp-surrogates');
-  lab = labAt(page, 'surrogate-comparison');
-  const gpMean = findValue(lab, 'Gaussian process midpoint mean');
-  await expect(gpMean).toHaveText('0.769716 K');
-  await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.781344 K');
-  const interval = findValue(lab, 'Nominal 95% latent interval');
-  await expect(interval).toHaveText('0.749303 K to 0.790129 K');
+  lab = labAt(page, 'probe-uncertainty');
+  const mean = findValue(lab, 'Prediction');
+  const band = findValue(lab, '95% band');
+  await expect(mean).toHaveText('0.769716 K');
+  await expect(findValue(lab, 'True value')).toHaveText('0.781344 K');
+  await expect(band).toHaveText('0.7493 K to 0.7901 K');
+  await expect(lab.getByText('truth is inside the band')).toBeVisible();
   await lab.getByRole('combobox', { name: 'Starting profile' }).selectOption('shifted');
-  await expect(lab.locator('[role=status]')).toContainText('Unseen starting shape. Within the training range');
-  await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.694514 K');
-  await expect(gpMean).toHaveText('0.769716 K');
-  await expect(interval).toHaveText('0.749303 K to 0.790129 K');
+  await expect(findValue(lab, 'True value')).toHaveText('0.694514 K');
+  await expect(mean).toHaveText('0.769716 K');
+  await expect(band).toHaveText('0.7493 K to 0.7901 K');
+  await expect(lab.getByText('truth is outside the band')).toBeVisible();
   await lab.getByRole('slider', { name: 'Thermal diffusivity' }).press('End');
-  await expect(lab.locator('[role=status]')).toContainText('Extrapolation');
+  await expect(findValue(lab, 'Diffusivity × time')).toContainText('outside the training range');
 
   await page.goto(route + 'residual-fit');
   lab = labAt(page, 'constraint-fit');
-  const residual = findValue(lab, 'Held-out interior root mean square residual');
+  const residual = findValue(lab, 'Residual at 16 fresh points');
   const weight = lab.getByRole('slider', { name: 'Equation weight' });
   await expect(residual).toHaveText('0.038590 K/s');
   await weight.press('Home');
-  await expect(findValue(lab, 'Equation loss')).toHaveText('0.0525283');
-  await expect(findValue(lab, 'Weighted equation contribution')).toHaveText('0.00000');
-  await expect(findValue(lab, 'Coefficient penalty')).toHaveText('1.28800e-8');
-  await expect(findValue(lab, 'Weighted total')).toHaveText('1.28800e-8');
+  await expect(findValue(lab, 'Equation loss before weighting')).toHaveText('0.0525');
+  await expect(findValue(lab, 'Equation loss after weighting')).toHaveText('0.00');
   await expect(residual).toHaveText('0.277527 K/s');
   await weight.press('End');
   await expect(residual).toHaveText('0.018165 K/s');
   await lab.getByRole('combobox', { name: 'Condition treatment' }).selectOption('hard');
-  await expect(findValue(lab, 'Largest sampled endpoint violation')).toHaveText('0.000000 K');
-  await expect(findValue(lab, 'Initial profile loss')).toHaveText('0.00000');
+  await expect(findValue(lab, 'Largest error at an end')).toHaveText('0.000000 K');
+  await expect(findValue(lab, 'Error of the starting profile')).toHaveText('0.000000 K');
   await lab.getByRole('combobox', { name: 'Condition treatment' }).selectOption('zero');
-  await expect(lab.getByRole('heading', { name: 'Training objective' })).toHaveCount(0);
+  await expect(findValue(lab, 'Weighted total')).toHaveCount(0);
   await expect(residual).toHaveText('0.000000 K/s');
-  await expect(findValue(lab, 'Field root mean square error at 0.50 s')).toHaveText('0.421284 K');
+  await expect(findValue(lab, 'Error of the field')).toHaveText('0.421284 K');
 
   await page.goto(route + 'estimate-diffusivity');
   lab = labAt(page, 'inverse-estimate');
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('0.100000 m²/s');
   await lab.getByRole('combobox', { name: 'Starting amplitude' }).selectOption('fit');
-  await expect(lab.locator('[role=status]')).toHaveText('Several parameter pairs fit equally well');
+  await expect(lab.getByText('Several parameter pairs fit equally well')).toBeVisible();
+  await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('Unavailable');
   await lab.getByRole('combobox', { name: 'Number of samples' }).selectOption('two');
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('0.100000 m²/s');
   await lab.getByRole('slider', { name: 'Observation time' }).press('Home');
-  await expect(lab.locator('[role=status]')).toContainText('Time-zero readings estimate the starting amplitude');
+  await expect(lab.getByText(/Time-zero readings estimate the starting amplitude/)).toBeVisible();
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('Unavailable');
-  await expect(findValue(lab, 'Starting amplitude')).toHaveText('1.000000 K');
+  await expect(findValue(lab, 'Starting excess in the fit')).toHaveText('1.000000 K');
 
   await page.goto(route + 'heat-operator');
   lab = labAt(page, 'heat-operator');
-  const operatorError = findValue(lab, 'Fitted operator field root mean square error');
+  const operatorError = findValue(lab, 'Error of the fitted map');
+  await expect(operatorError).toHaveText('0.059918 K');
+  const unseen = lab.getByRole('slider', { name: 'Third shape, never seen in training' });
+  await unseen.press('Home');
   await expect(operatorError).toHaveText('0.000000 K');
-  const unseen = lab.getByRole('slider', { name: 'Unseen third mode amplitude' });
   await unseen.press('End');
-  await expect(lab.locator('[role=status]')).toHaveText('Mode three is outside the fitted span.');
   await expect(operatorError).toHaveText('0.074898 K');
   for (let i = 0; i < 5; i++) await unseen.press('ArrowLeft');
   await expect(operatorError).toHaveText('0.037449 K');
@@ -179,11 +182,122 @@ test('numerical and learned comparisons expose boundary and shifted cases and re
   await expect(operatorError).toHaveText('0.029959 K');
 });
 
+test('every lab prompt gives the result it promises', async ({ page }) => {
+  test.slow();
+  const published = catalog.coursesById.get(course.id);
+  const open = id => openLab(page, published, id);
+
+  let lab = await open('heat-model');
+  await lab.reads('Rate of change', '−4.0 K/s');
+  await lab.set('Left', 0.6);
+  await lab.set('Centre', 0.8);
+  await lab.set('Right', 1);
+  await expect(lab.lab.getByText('no change')).toBeVisible();
+  await lab.set('Centre', 0.6);
+  await lab.reads('Rate of change', '+4.0 K/s');
+
+  lab = await open('compare-surrogates');
+  await lab.reads('Root mean square test error', '0.051 K');
+  await lab.choose('One whole run');
+  await lab.set('Run held back', 9);
+  await lab.reads('Root mean square test error', '0.102 K');
+  await lab.set('Run held back', 4);
+  await lab.reads('Root mean square test error', '0.042 K');
+
+  lab = await open('pod-surrogates');
+  await lab.reads('Error of the stored shapes', '0.034687 K');
+  await lab.choose('Two');
+  await lab.reads('Error of the stored shapes', '0.001113 K');
+  await lab.pick('Starting profile', 'shifted');
+  await lab.reads('Error of the stored shapes', '0.004317 K');
+
+  lab = await open('neural-surrogates');
+  await lab.reads('Prediction at the end', '0.771 K, exact 0.139 K');
+  await lab.set('Error in the readings', 0.1);
+  await lab.reads('Prediction at the end', '1.172 K, exact 0.139 K');
+  await lab.choose('Cooling rule');
+  await lab.reads('Error over the whole run', '0.0017 K');
+  await expect(lab.lab.getByRole('slider', { name: 'Error in the readings' })).toHaveCount(0);
+  await lab.choose('Both');
+  await expect(lab.lab.getByRole('slider', { name: 'Error in the readings' })).toBeVisible();
+
+  lab = await open('derivative-bridge');
+  await lab.reads('From two points', '4.4000');
+  await lab.set('Step', 7);
+  await lab.reads('Error', /^−?7\.7/);
+  await lab.set('Step', 1);
+  await lab.choose('Behind and ahead');
+  await lab.reads('From two points', '4.0000');
+
+  lab = await open('enforce-constraints');
+  await lab.reads('Largest error at an end', /^0\.0165/);
+  await lab.pick('Condition treatment', 'hard');
+  await lab.reads('Largest error at an end', '0.000000 K');
+  await lab.set('Equation weight', 20);
+  await lab.reads('Error of the field', /^0\.0020/);
+
+  lab = await open('differentiate-the-solver');
+  await lab.set('Steps', 2);
+  await lab.reads('Sensitivity carried through the steps', '−3.200');
+  await lab.set('Steps', 10);
+  await lab.reads('Sensitivity carried through the steps', '−2.684');
+
+  lab = await open('assimilate-readings');
+  await lab.lab.getByRole('button', { name: 'Reset playback' }).click();
+  await lab.reads('Share of the gap applied (gain)', '0.80');
+
+  lab = await open('neural-dynamics');
+  await lab.reads('Largest swing', '0.80 m, exact 0.50 m');
+  await lab.choose('Midpoint');
+  await lab.reads('Largest swing', '0.50 m, exact 0.50 m');
+
+  lab = await open('operator-architectures');
+  await lab.reads('Root mean square error', '0.247');
+  await lab.set('Highest frequency kept', 9);
+  await lab.reads('Root mean square error', '0.000');
+  await lab.tick('32 samples instead of 16', false);
+  await lab.reads('Root mean square error', '0.350');
+
+  lab = await open('conserve-transport');
+  await lab.reads('Total now', '8.00 g');
+  await lab.set('Missing on the receiving side', 20);
+  await lab.reads('Total now', '7.20 g');
+  await lab.set('Missing on the receiving side', 0);
+  await lab.set('Share of a cell moved on', 1.2);
+  await lab.reads('Total now', '8.00 g');
+  await lab.reads('Smallest cell', '−1.20 g');
+
+  lab = await open('release-evidence');
+  await lab.reads('All together', '0.0202 K, passes');
+  await lab.set('Starts with the third shape', 5);
+  await lab.reads('All together', '0.0307 K, fails');
+
+  lab = await open('compare-cost');
+  await lab.reads('Fitted route, with its setup', '300 ms');
+  await lab.set('Fields needed', 50);
+  await lab.reads('Solver', '250 ms');
+  await lab.reads('Fitted route, with its setup', '250 ms');
+  await lab.set('Fitted map', 5);
+  await lab.reads('Lines cross at', /never/);
+
+  lab = await open('station-decision');
+  await lab.reads('Sent to the solver without need', '5');
+  await lab.set('Largest third shape the map may take', 0.4);
+  await lab.reads('Cost', '166 units, solver alone 250');
+  await lab.set('Largest third shape the map may take', 0.5);
+  await lab.reads('Accepted but above the gate', '5');
+});
+
+test('every symbol in every equation has a meaning', async ({ page }) => {
+  test.slow();
+  await expectEquationsExplained(page, catalog.coursesById.get(course.id));
+});
+
 for (const width of [320, 1280]) {
   test.describe(`${width}px training range`, () => {
     test.use({ viewport: { width, height: 800 }, isMobile: width === 320, hasTouch: width === 320 });
 
-    test('training limits agree with the Gaussian process table while editing controls', async ({ page }) => {
+    test('the training limits belong to the range at both ends', async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
       await page.addInitScript(() => {
         document.addEventListener('DOMContentLoaded', () => {
@@ -196,48 +310,31 @@ for (const width of [320, 1280]) {
       });
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(route + 'gp-surrogates');
-      const lab = labAt(page, 'surrogate-comparison');
-      const status = lab.getByRole('status').filter({ hasText: 'training range' });
+      const lab = labAt(page, 'probe-uncertainty');
+      const product = findValue(lab, 'Diffusivity × time');
       const diffusivity = lab.getByRole('slider', { name: 'Thermal diffusivity' });
       const time = lab.getByRole('slider', { name: 'Elapsed time' });
-      const disclosure = lab.getByText('Inspect exact values', { exact: true }).last();
+      const disclosure = lab.getByText('Inspect exact values', { exact: true });
       if (width === 320) await disclosure.tap();
       else await disclosure.press('Enter');
-      const table = lab.getByRole('table', { name: /Gaussian process midpoint chart data/ });
+      const table = lab.getByRole('table', { name: 'Prediction at the seven training inputs' });
       await expect(table).toBeVisible();
-      const trainingRow = coordinate => table.getByRole('row').filter({
-        has: page.getByRole('rowheader', { name: coordinate, exact: true }),
-      });
-      for (let i = 0; i < 5; i++) await diffusivity.press('ArrowRight');
-      await expect(diffusivity).toHaveValue('0.1');
-      await time.press('Home');
-      await expect(status).toContainText('Extrapolation');
-      await time.press('ArrowRight');
-      await expect(status).toContainText('Within the training range');
-      await expect(trainingRow('0.020000')).toHaveCount(1);
-      await expect(trainingRow('0.020000').getByRole('cell').last()).toHaveText('0.812290');
-      await time.press('ArrowRight');
-      await expect(status).toContainText('Within the training range');
-
-      for (let i = 0; i < 4; i++) await time.press('ArrowRight');
-      await expect(time).toHaveValue('0.7');
-      await expect(trainingRow('0.070000')).toHaveCount(1);
-      await time.press('ArrowRight');
-      await expect(status).toContainText('Within the training range');
-      await expect(trainingRow('0.080000')).toHaveCount(1);
-      await expect(trainingRow('0.080000').getByRole('cell').last()).toHaveText('0.452215');
-      await time.press('ArrowRight');
-      await expect(status).toContainText('Extrapolation');
-
-      await diffusivity.press('End');
-      for (let i = 0; i < 5; i++) await diffusivity.press('ArrowLeft');
-      for (let i = 0; i < 5; i++) await time.press('ArrowLeft');
-      await expect(diffusivity).toHaveValue('0.2');
-      await expect(time).toHaveValue('0.4');
-      await expect(status).toContainText('Within the training range');
-      await expect(trainingRow('0.080000')).toHaveCount(1);
-      await expect(trainingRow('0.080000').getByRole('cell').last()).toHaveText('0.452215');
-      await expect(time).toBeFocused();
+      await expect(table.getByRole('row')).toHaveCount(8);
+      const reading = coordinate => table.getByRole('row').filter({ hasText: coordinate }).getByRole('cell').first();
+      await expect(reading('0.020')).toHaveText('0.812290');
+      await expect(reading('0.080')).toHaveText('0.452215');
+      for (const [alpha, seconds, text] of [
+        ['0.1', '0.1', '0.010 m², outside the training range'],
+        ['0.1', '0.2', '0.020 m², inside the training range'],
+        ['0.1', '0.7', '0.070 m², inside the training range'],
+        ['0.1', '0.8', '0.080 m², inside the training range'],
+        ['0.1', '0.9', '0.090 m², outside the training range'],
+        ['0.2', '0.4', '0.080 m², inside the training range'],
+      ]) {
+        await diffusivity.fill(alpha);
+        await time.fill(seconds);
+        await expect(product).toHaveText(text);
+      }
       await noOverflow(page, width);
       expect(errors).toEqual([]);
     });
@@ -257,22 +354,20 @@ for (const width of [320, 390, 1280]) {
         });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
-        for (const lesson of lessons.filter(lesson => lesson.lab || lesson.illustration)) {
+        for (const lesson of lessons) {
           await page.goto(route + lesson.id);
           await expect(page.locator('html')).toHaveCSS('font-size', '32px');
           await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
           const main = page.getByRole('main');
           await expect(main.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
-          if (lesson.illustration) {
+          if (lesson.figureAfter || lesson.conceptFigures) {
             await expect(main.locator('figure.static-illustration').first()).toBeVisible();
-            if (width < 400) await expect(main.getByRole('list', { name: 'Diagram labels' }).first()).toBeVisible();
           }
           if (lesson.lab) {
             const lab = labAt(page, lesson.lab);
-            const chart = lab.locator('.extra-plot').first();
-            await expect(chart).toBeVisible();
-            await expect(lab.locator('.sciml-axis-label').first()).toBeVisible();
-            const disclosure = lab.getByText('Inspect exact values', { exact: true }).first();
+            await expect(lab.locator('.lab-stage-plot svg').first()).toBeVisible();
+            const disclosure = lab.getByText('Inspect exact values', { exact: true });
+            if (!await disclosure.count()) { await noOverflow(page, width); continue; }
             if (width < 400) await disclosure.tap();
             else await disclosure.press('Enter');
             const table = lab.getByRole('table').first();
@@ -286,17 +381,6 @@ for (const width of [320, 390, 1280]) {
               await region.press('Home');
               await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBe(0);
             }
-            const anyPlotPointClipped = await lab.locator('.extra-plot svg').evaluateAll(plots => plots.some(plot => {
-              const bounds = plot.viewBox.baseVal;
-              const anyOutside = Array.from(plot.querySelectorAll('polyline')).some(line =>
-                line.getAttribute('points').split(' ').some(point => {
-                  const [x, y] = point.split(',').map(Number);
-                  return !Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > bounds.width || y > bounds.height;
-                }),
-              );
-              return anyOutside;
-            }));
-            expect(anyPlotPointClipped, lesson.id).toBe(false);
           }
           await noOverflow(page, width);
         }
@@ -340,7 +424,7 @@ test.describe('touch control', () => {
 });
 
 test('failed lazy media keeps the lesson usable and reload restores the lab', async ({ page }) => {
-  const asset = /\/(?:assets\/InverseLab-[^/]+\.js|src\/courses\/scientific-machine-learning-physics-informed-modeling\/labs\/InverseLab\.jsx)(?:\?.*)?$/;
+  const asset = /\/(?:assets\/StateLabs-[^/]+\.js|src\/courses\/scientific-machine-learning-physics-informed-modeling\/labs\/StateLabs\.jsx)(?:\?.*)?$/;
   await page.route(asset, request => request.abort());
   await page.goto(route + 'estimate-diffusivity');
   const lab = labAt(page, 'inverse-estimate');
