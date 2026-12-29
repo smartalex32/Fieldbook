@@ -10,9 +10,9 @@ function Edges({ seconds = false }) {
   const ticks = seconds ? [0, 1, 2] : [0, 4, 8, 12, 16];
   return (
     <>
-      {(seconds ? ['Pulse', 'Time label'] : ['Sensor', 'Recorder']).map((name, i) => (
+      {(seconds ? ['Pulse', 'Label'] : ['Sensor', 'Recorder']).map((name, i) => (
         <g key={name}>
-          <Label x={102} y={57 + 75 * i} anchor="end">
+          <Label x={seconds ? 73 : 102} y={57 + (seconds ? 56 : 75) * i} anchor="end">
             {name}
           </Label>
           {seconds ? (
