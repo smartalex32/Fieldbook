@@ -27,13 +27,16 @@ For **Cartesian coordinates**, write the three distances along perpendicular axe
 Take a circular orbit with position $(7000,0,0)$ km and velocity about $(0,7.55,0)$ km/s. The **radius** runs all the way from the centre. **Altitude** starts at the surface. Using a spherical Earth of radius 6378.137 km gives an altitude of 7000 − 6378.137 = 621.863 km.` },
     { title: 'Acceleration points inward', text: math`At twice the distance, gravity gives a quarter of the acceleration. This **inverse-square law** uses the whole radius. With the craft on the positive $x$ axis, the pull is along $-x$.
 
-In the **two-body model**, only Earth and the craft attract one another. Write Earth’s mass as $m_1$ and the craft’s mass as $m_2$, both in kilograms. Newton’s law of gravity gives the strength of the pull as $Gm_1m_2/r^2$, where $G$ is the gravitational constant and $r$ is the distance between the centres in metres.
+Here we consider only Earth and the craft. In this **two-body model**, divide Earth’s gravitational parameter $\mu$ by the square of the radius $r$ in metres. We use $\mu=3.98600436\times10^{14}$ cubic metres per second squared (m³/s²). This number is also called Earth GM.
+
+At 7000 km from the centre the acceleration is $\mu/r^2\approx8.135$ metres per second squared (m/s²). Over ten seconds the velocity changes by about 81.3 m/s towards Earth. Starting with no inward motion, the average speed in that direction is about half of 81.3 m/s. Multiply by ten seconds to get the 407 metre drop below the tangent. This estimate treats the pull as constant for those ten seconds.`,
+      derivation: math`In the **two-body model**, only Earth and the craft attract one another. Write Earth’s mass as $m_1$ and the craft’s mass as $m_2$, both in kilograms. Newton’s law of gravity gives the strength of the pull as $Gm_1m_2/r^2$, where $G$ is the gravitational constant and $r$ is the distance between the centres in metres.
 
 Divide the force by each mass to find how quickly that body accelerates towards the other. The two accelerations add when we measure how the craft moves relative to Earth. That gives a common factor called the gravitational parameter $\mu=G(m_1+m_2)$. The craft adds so little that we use Earth’s value, often called Earth GM. It is $3.98600436\times10^{14}$ cubic metres per second squared (m³/s²).
 
 Write the position arrow as $\mathbf r$ and its length in metres as $r$. Divide by the length to get an arrow of length one. Reverse it and multiply by the strength $\mu/r^2$ to get the acceleration.
 $$\ddot{\mathbf r}=-\frac{\mu}{r^2}\frac{\mathbf r}{r}.$$
-The two dots mean the rate of change of velocity, measured in metres per second squared (m/s²). Each second the pull changes the velocity by about 8.13 m/s at 7000 km. Treating that pull as constant for ten seconds gives the drop below the tangent from the first lesson. Starting with zero inward speed, the average inward speed is about half of 81.3 m/s. Multiply by ten seconds to get about 407 metres.` },
+The two dots mean the rate of change of velocity, measured in metres per second squared (m/s²).` },
     { title: 'From acceleration to prediction', text: math`One dot means a rate of change with time. Position changes at the velocity $\dot{\mathbf r}=\mathbf v$ in metres per second (m/s). Velocity changes at the acceleration $\dot{\mathbf v}=\ddot{\mathbf r}$. Over a short time, use the velocity to update position and gravity to update velocity. Then calculate the pull again at the new position.
 
 Predicting a state at another time is **propagation**. Here we treat Earth as a sphere and the craft as a point outside it. We leave out air resistance, Earth’s bulge, the Sun, the Moon and thrust.` },

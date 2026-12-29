@@ -34,26 +34,27 @@ function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
   const crossing = hasNode && ascendingCrossing(elements);
   const track = useMemo(() => orbitPath(elements), [elements]);
   const sweep = useMemo(() => showSweep ? sweptArc(elements, phase * RAD, -1 / 20, 0) : [], [elements, phase, showSweep]);
-  // Keep the e = 0.6 ellipse and both open examples on one scale at 7000 km.
-  const extent = size.limit <= 11e6 ? 11e6 : size.limit <= 18e6 ? 18e6
-    : 28e6 * 2 ** Math.max(0, Math.ceil(Math.log2(size.limit / 28e6)));
-  const scale = 120 / extent;
-  const project = view(180, 162, scale, camera?.azimuth, camera?.elevation);
+  // Centre the whole ellipse. Camera motion and phase never set the zoom.
+  const extent = size.far ? (elements.periapsis + size.far) / 2 : size.limit;
+  const scale = 134 / extent;
+  const raw = view(0, 0, scale, camera?.azimuth, camera?.elevation);
+  const [dx, dy] = size.far ? raw(track[0].map((a, i) => (a + track[(track.length - 1) / 2][i]) / 2)) : [0, 0];
+  const project = view(180 - dx, 166 - dy, scale, camera?.azimuth, camera?.elevation);
   const centre = project([0, 0, 0]);
   const point = project(reading.position);
   const earth = EARTH_RADIUS * scale;
-  const tip = project(reading.position.map((value, i) => value + reading.velocity[i] * 26 / scale / reading.speed));
+  const tip = project(reading.position.map((value, i) => value + reading.velocity[i] * 24 / scale / reading.speed));
   const equator = useMemo(() => orbitPath({ periapsis: EARTH_RADIUS, eccentricity: 0 }), []);
-  const node = [Math.cos(raan) * extent, Math.sin(raan) * extent, 0];
+  const node = [Math.cos(raan) * size.limit, Math.sin(raan) * size.limit, 0];
   const title = spatial ? 'Three-dimensional Earth orbit in an orthographic view' : 'Orbit in its own plane';
   const guide = e > 1 ? hyperbolaGuides(elements, extent) : [];
   return <>
-    <svg role="img" aria-label={title} viewBox="0 0 360 338" style={{ width: '100%', maxWidth: 460, alignSelf: 'center' }}>
+    <svg role="img" aria-label={title} viewBox="0 0 360 358" style={{ width: '100%', maxWidth: 460, alignSelf: 'center' }}>
       <desc>{size.category} path with Earth at the focus. The craft is {km(reading.radius)} from the centre. The arrow shows the projected direction of travel.</desc>
-      <clipPath id={clip}><circle cx="180" cy="162" r="147" /></clipPath>
+      <clipPath id={clip}><circle cx="180" cy="166" r="160" /></clipPath>
       <g clipPath={`url(#` + clip + ')'}>
         {guide.map(([a, b], i) => <Line key={i} from={project(a)} to={project(b)} dash="8 4 2 4" color={c.violet} />)}
-        <circle cx="180" cy="162" r={earth} fill={c.secondary} fillOpacity=".09" stroke={c.secondary} strokeWidth="1.5" />
+        <circle cx={centre[0]} cy={centre[1]} r={earth} fill={c.secondary} fillOpacity=".09" stroke={c.secondary} strokeWidth="1.5" />
         {spatial && <Track vectors={equator} project={project} color={c.secondary} width={1.8} dash="5 4" />}
         {hasNode && <Line from={project(node.map(v => -v))} to={project(node)} color={c.muted} dash="4 5" />}
         {sweep.length > 0 && <Sector arc={sweep} project={project} color={c.accent} />}
@@ -68,9 +69,9 @@ function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
           <Arrow x1={point[0]} y1={point[1]} x2={tip[0]} y2={tip[1]} width={3.3} head={10} color={c.accent} />}
         <Dot at={point} surface={lab} r={6.5} />
       </g>
-      {spatial && <Triad x={49} y={52} {...camera} surface={lab} />}
-      <path d="M14 314v10m0-5h60m0-5v10" stroke={c.ink} strokeWidth="1.7" fill="none" />
-      <Label x={88} y={324} anchor="start" halo={lab} size={15}>{km(extent / 2)}</Label>
+      {spatial && <Triad x={47} y={47} {...camera} surface={lab} />}
+      <path d="M14 334v10m0-5h67m0-5v10" stroke={c.ink} strokeWidth="1.7" fill="none" />
+      <Label x={88} y={344} anchor="start" halo={lab} size={15}>{km(extent / 2)}</Label>
     </svg>
     <div style={{ padding: '0.5rem 0.75rem 0.75rem' }}>
       <Legend items={[
@@ -137,11 +138,27 @@ export default function OrbitElementsLab({ spatial = true }) {
           captionLeft={closed ? 'Full circuit' : 'Cut off at ' + km(size.limit)} captionRight={'Radius ' + km(reading.radius)}>
           <OrbitView {...{ elements, size, phase, reading, showSweep }} camera={spatial ? { azimuth, elevation } : null} />
         </PlotStage>
+      </div>
+      <div style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
+        <div className="lab-controls">
+          {spatial && <ControlGroup title="Orbit angles">
+            <Slider name="RAAN" value={raan} min={0} max={360} format={degrees} onChange={stopAndSet(setRaan)} />
+            <Slider name="Inclination" value={inclination} min={0} max={180} format={degrees} onChange={stopAndSet(setInclination)} />
+            <Slider name="Argument of periapsis" value={argument} min={0} max={360} format={degrees} onChange={stopAndSet(setArgument)} />
+          </ControlGroup>}
+          <ControlGroup title="Shape and phase">
+            <Slider name="Eccentricity" value={eccentricity} min={0} max={1.6} step={0.01} format={v => v.toFixed(2)} onChange={changeShape} />
+            <Slider name="True anomaly" value={phase} min={-maxPhase} max={maxPhase} step={closed ? 1 : 'any'} format={degrees} onChange={changePhase} />
+            <Slider name="Periapsis radius" value={periapsis} min={6500} max={14000} step={100} format={v => km(v * 1000)} onChange={stopAndSet(setPeriapsis)} />
+          </ControlGroup>
+        </div>
+        {circularTilt && <p className="lab-caption" role="status">
+          From the node the craft is {degrees((argument + phase + 360) % 360)} around the circle.
+          Its northward coordinate is {km(reading.position[2])}.
+        </p>}
         <PlaybackBar playing={playing} onTogglePlay={() => setPlaying(!playing)} disabled={finished}
           onStep={() => { setPlaying(false); advance(15); }} onReset={() => changePhase(45)}
           stepLabel="+15°" readout={'Phase ' + degrees(phase) + ' · ' + (reading.speed / 1000).toFixed(2) + ' km/s'} />
-      </div>
-      <div style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
         <PlotStage formula="Specific energy" status={energy.toFixed(2) + ' MJ/kg'} statusLive>
           <EnergyGauge energy={energy} />
         </PlotStage>
@@ -150,29 +167,11 @@ export default function OrbitElementsLab({ spatial = true }) {
           : eccentricity === 1 ? 'At zero energy the craft just escapes. Its speed tends to zero far away.'
             : 'Positive energy leaves the craft moving even very far away.'}
           {!closed && ' There is no farthest point. The drawing stops at four times the nearest radius.'}</p>
-        {circularTilt && <p className="lab-caption" role="status">
-          From the node the craft is {degrees((argument + phase + 360) % 360)} around the circle.
-          Its northward coordinate is {km(reading.position[2])}.
-        </p>}
-        <div className="lab-controls">
-          <ControlGroup title="Orbit shape">
-            <Slider name="Periapsis radius" value={periapsis} min={6500} max={14000} step={100} format={v => km(v * 1000)} onChange={stopAndSet(setPeriapsis)} />
-            <Slider name="Eccentricity" value={eccentricity} min={0} max={1.6} step={0.01} format={v => v.toFixed(2)} onChange={changeShape} />
-            <Slider name="True anomaly" value={phase} min={-maxPhase} max={maxPhase} step={closed ? 1 : 'any'} format={degrees} onChange={changePhase} />
-            {closed && <ChipToggle label="Shade the last 1/20 of a lap in time" checked={showSweep} onChange={setShowSweep} />}
-          </ControlGroup>
-          {spatial && <>
-            <ControlGroup title="Orientation">
-              <Slider name="Inclination" value={inclination} min={0} max={180} format={degrees} onChange={stopAndSet(setInclination)} />
-              <Slider name="RAAN" value={raan} min={0} max={360} format={degrees} onChange={stopAndSet(setRaan)} />
-              <Slider name="Argument of periapsis" value={argument} min={0} max={360} format={degrees} onChange={stopAndSet(setArgument)} />
-            </ControlGroup>
-            <ControlGroup title="Camera">
-              <Slider name="Camera azimuth" value={azimuth} min={0} max={360} format={degrees} onChange={setAzimuth} />
-              <Slider name="Camera elevation" value={elevation} min={-90} max={90} format={degrees} onChange={setElevation} />
-            </ControlGroup>
-          </>}
-        </div>
+        {closed && <ChipToggle label="Shade the last 1/20 of a lap in time" checked={showSweep} onChange={setShowSweep} />}
+        {spatial && <ControlGroup title="Camera">
+          <Slider name="Camera azimuth" value={azimuth} min={0} max={360} format={degrees} onChange={setAzimuth} />
+          <Slider name="Camera elevation" value={elevation} min={-90} max={90} format={degrees} onChange={setElevation} />
+        </ControlGroup>}
       </div>
     </div>
     <Metrics items={[
