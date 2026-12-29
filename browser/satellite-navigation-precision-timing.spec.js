@@ -128,17 +128,16 @@ test.describe('Satellite Navigation & Precision Timing', () => {
         for (const lesson of course.lessons.filter(entry => entry.illustration)) {
           await page.goto(route(lesson.id));
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-          const figure = page.locator('.static-illustration');
-          const svg = figure.getByRole('img');
-          await expect(svg).toBeVisible();
-          expect(await svg.evaluate(element => {
+          const figures = page.locator('.static-illustration > svg');
+          await expect(figures).toHaveCount(1 + Object.keys(lesson.conceptFigures ?? {}).length);
+          expect(await figures.evaluateAll(elements => elements.every(element => {
             const { width, height } = element.viewBox.baseVal;
             return [...element.querySelectorAll('text')].every(text => {
               const bounds = text.getBBox();
               return bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width
                 && bounds.y + bounds.height <= height;
             });
-          }), lesson.id).toBe(true);
+          })), lesson.id).toBe(true);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }
       });

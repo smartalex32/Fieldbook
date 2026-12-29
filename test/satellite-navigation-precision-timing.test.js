@@ -211,3 +211,15 @@ test('holdover counts the inclusive limit and passive discrepancies without chan
   }
   assert.equal(timingDecision(0, 2, 'unknown'), null);
 });
+
+import { skyPoint, visibility } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
+
+test('the eastern ridge masks a higher part of the sky and includes the boundary', () => {
+  assert.deepEqual(visibility(90,15), {cutoff:20,margin:-5,visible:false});
+  assert.equal(visibility(270,15).margin,5);
+  assert.equal(visibility(90,20).visible,true);
+  assert.equal(visibility(270,0).visible,false);
+  assert.equal(visibility(90,90).margin,70);
+  assert.deepEqual(skyPoint(100,100,90,90,15),[175,100]);
+  assert.deepEqual(skyPoint(100,100,90,270,90),[100,100]);
+});

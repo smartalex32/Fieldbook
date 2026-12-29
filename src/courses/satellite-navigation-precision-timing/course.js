@@ -65,6 +65,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'sky-mask': { title: 'Test a local horizon', Component: lazy(() => import('./labs/MaskLab.jsx')) },
     'range-clock': { title: 'Compare travel time and receiver clock', Component: lazy(() => import('./labs/RangeClockLab.jsx')) },
     geometry: { title: 'Fit position and receiver clock', Component: lazy(() => import('./labs/GeometryLab.jsx')) },
     corrections: { title: 'Inspect a signed correction budget', Component: lazy(() => import('./labs/CorrectionLab.jsx')) },
