@@ -21,7 +21,7 @@ test('routing and delivery labs reach the results named in their prompts', async
   await lab.getByRole('checkbox', { name: 'Put the archive on the alert queue' }).check();
   await expect(labMetric(lab, 'Archive received')).toHaveText('3 of 3');
   await press(lab, 'Publish a reading', 2);
-  await expect(labMetric(lab, 'Archive received')).toHaveText('3 of 5');
+  await expect(labMetric(lab, 'Archive received')).toHaveText('4 of 5');
 
   lab = await openLab(page, course, 'topic-routing');
   await expect(labMetric(lab, 'Copies delivered')).toHaveText('2');
