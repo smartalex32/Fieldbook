@@ -52,16 +52,14 @@ test('spacecraft coverage, refreshers and media resolve from the isolated course
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   const figures = plan.slice(plan.indexOf('## Static figures'), plan.indexOf('## Technical verification register'));
   const plannedFigures = [...figures.matchAll(/^\| `([a-z0-9-]+)`/gm)].map(match => match[1]);
-  // The original plan lists primary drawings. The visual plan adds two illustrated lessons here.
-  const added = ['requirements-from-science', 'mass-budget-and-margins'];
-  const primary = course.lessons.filter(lesson => lesson.illustration && !added.includes(lesson.id));
-  assert.deepEqual(primary.map(lesson => lesson.id), plannedFigures);
-  const placements = course.lessons.slice(0, 6).flatMap(lesson => lesson.concepts.flatMap(({ title }) => [
+  const visualPlan = readFileSync(new URL('../docs/spacecraft-systems-engineering-visual-plan.md', import.meta.url), 'utf8');
+  const planned = [...visualPlan.matchAll(/^- (?:Keep|Add) `([a-z0-9-]+)` after “([^”]+)”/gm)];
+  const placements = course.lessons.flatMap(lesson => lesson.concepts.flatMap(({ title }) => [
     ...(lesson.figureAfter === title ? [lesson.figureId ?? lesson.id] : []),
     ...[lesson.conceptFigures?.[title] ?? []].flat(),
-  ]));
-  assert.deepEqual(placements, Object.keys(diagrams));
-  assert.equal(placements.length, 12);
+  ].map(id => [id, title])));
+  for (const id of plannedFigures) assert.ok(placements.some(([key]) => key === id), id);
+  assert.deepEqual(placements.filter(([id]) => id in diagrams), planned.slice(0, Object.keys(diagrams).length).map(([, id, title]) => [id, title]));
   for (const component of [course.Illustration, course.Sources, ...Object.values(course.labs).map(lab => lab.Component)]) {
     assert.equal(component.$$typeof, Symbol.for('react.lazy'));
   }

@@ -104,6 +104,8 @@ export default {
   glossary,
   reference,
   labs: {
+    'recorder-queue': { title: 'Move the ground contact', Component: lazy(() => import('./labs/Queue.jsx')) },
+    'battery-offset': { title: 'Slide the battery past the centre mark', Component: lazy(() => import('./labs/Balance.jsx')) },
     'pointing-offset': { title: 'Where does the lake pixel land?', Component: lazy(() => import('./labs/Pointing.jsx')) },
     'mass-power-budget': { title: 'Balance Larkspur Concept’s mass and power budgets', Component: lazy(() => import('./labs/MassPower.jsx')) },
     'structure-frequency': { title: 'Size a launch-load tube', Component: lazy(() => import('./labs/Structure.jsx')) },

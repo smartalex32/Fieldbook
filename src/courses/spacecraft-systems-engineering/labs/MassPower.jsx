@@ -60,7 +60,7 @@ function PowerView() {
   const avg = result.orbitAverageW;
   const limit = 60;
   const within = avg <= limit;
-  return <Lab scope="Input: mode durations and constant loads. Model: orbital-average bus power. Decision: illustrative average allowance."
+  return <Lab scope="Only jobs that run count towards the peak. The jobs take turns."
     controls={<>
       <Slider name="Imaging duration per orbit" min={0} max={24} value={imaging} onChange={setImaging} format={min} />
       <Slider name="Downlink duration per orbit" min={0} max={20} value={downlink} onChange={setDownlink} format={min} />
@@ -76,17 +76,17 @@ function PowerView() {
     assumptions="The orbit has 60 minutes of sunlight and 35.6 minutes of darkness. Loads are constant in each mode. The 60 W line is an illustrative average load allowance. Array conversion losses and recharge are treated in the power unit."
     headers={['Operating mode', 'Minutes', 'Load (W)', 'Energy (Wh)']}
     rows={modes.map(row => [row.name, fixed(row.minutes), fixed(row.powerW, 0), fixed(row.powerW * row.minutes / 60, 2)])}>
-    <PlotStage formula="P̄ = Σ Pₖ tₖ / T_orbit" status={(within ? 'WITHIN ALLOWANCE · ' : 'OVER ALLOWANCE · ') + watts(avg)}
+    <PlotStage formula="Mean load over one orbit" status={(within ? 'WITHIN ALLOWANCE · ' : 'OVER ALLOWANCE · ') + watts(avg)}
       tone={within ? 'success' : 'danger'} captionLeft="Orbit 95.6 min · 60 min sunlit · 35.6 min eclipse"
       captionRight={'Peak ' + watts(result.peakW)}>
       <BudgetBars label="Orbit-average loads and peak compared with the average load allowance" unit="W" max={100} limit={limit}
         limitTag="Allowance 60 W" limitLabel="Average load allowance" bars={[
           { name: 'Orbit-average load', valueTone: within ? tone.success : tone.danger, parts: [
-            { key: 'bus', label: 'Bus average', value: 48 + spareW, tone: tone.teal },
+            { key: 'bus', label: 'Bus average', value: 48 + spareW, tone: tone.amber },
             { key: 'imaging', label: 'Imaging share', value: 42 * imaging / 95.6, tone: tone.lime, estimate: true },
             { key: 'downlink', label: 'Downlink share', value: 30 * downlink / 95.6, tone: tone.violet, estimate: true },
           ] },
-          { name: 'Highest active mode', parts: [{ key: 'peak', label: 'Peak mode load', value: result.peakW, tone: tone.blue }] },
+          { name: 'Highest active mode', parts: [{ key: 'peak', label: 'Peak mode load', value: result.peakW, tone: tone.amber }] },
         ]} />
     </PlotStage>
   </Lab>;

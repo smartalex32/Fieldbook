@@ -5,9 +5,10 @@ import { diagrams } from './content/diagrams.js';
 import lake from './figures/lake.jsx';
 import architecture from './figures/architecture.jsx';
 import budgets from './figures/budgets.jsx';
+import resources from './figures/resources.jsx';
 import './illustration.css';
 
-const drawings = { ...lake, ...architecture, ...budgets };
+const drawings = { ...lake, ...architecture, ...resources, ...budgets };
 
 const W = 450;
 const paths = [

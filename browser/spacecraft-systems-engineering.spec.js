@@ -47,12 +47,14 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await mass.fill('19');
     await expect(predicted).toHaveText('86.955 kg');
     await expect(lab).toContainText('1.455 kg short of the required reserve');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('Reserve below policy');
     await lab.getByRole('combobox', { name: 'Bus option' }).selectOption('redundant');
     await expect(predicted).toHaveText('88.495 kg');
     await mass.press('End');
     await lab.getByRole('slider', { name: 'Mass allocation' }).press('Home');
     await lab.getByRole('slider', { name: 'Required reserve' }).press('End');
     await expect(lab).toContainText('exceeds the launch limit by 24.295 kg');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('Over launch limit');
     await expect(lab).toContainText('43.045 kg above the policy limit');
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(predicted).toHaveText('83.355 kg');

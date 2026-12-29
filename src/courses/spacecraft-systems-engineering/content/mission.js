@@ -229,9 +229,16 @@ const massProperties = lesson({
   prerequisites: [mass.id],
   relevance: 'Optional refresher: [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation) in Physics for Engineers.',
   minutes: 20,
+  intuition: 'Move a heavy book to one end of a tray. Where must you support it?',
+  figureAfter: 'Centre of mass',
+  figureId: 'battery-move',
+  conceptFigures: { 'Moment of inertia': 'inertia-box' },
+  lab: 'battery-offset',
+  labPrompt: 'Move the battery from +0.20 m to −0.20 m. Where must you support the craft now?',
+  labModelNote: 'Positive travel is to the right. The two scales use different units.',
   concepts: [
     ['The envelope limits volume', 'A launcher or dispenser offers a fixed **envelope**, the space the stowed spacecraft must fit inside. A volume budget is usually a layout drawing rather than a number. Solar arrays and antennas often fold inside the envelope at launch and deploy in orbit. Larkspur Concept\'s stowed body is 0.6 m × 0.6 m × 0.8 m.'],
-    ['Centre of mass', math`The **centre of mass** is the mass-weighted average position. Along one axis,
+    ['Centre of mass', math`The **centre of mass** is the point where all the masses balance. Give each position a weight equal to the mass there. Along one axis,
 $$x_{\rm cm} = \frac{\sum_i m_i x_i}{\sum_i m_i}$$
 where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. Launch providers limit how far the centre of mass may sit from the interface axis. An offset centre of mass also makes thrusters create unwanted torques.`],
     ['Moment of inertia', math`The **moment of inertia** $J$ about an axis measures how hard it is to change rotation about that axis, in kg·m². For a point mass at distance $r$, $J = mr^2$. For a uniform box of mass $m$ with side lengths $a$ and $b$ perpendicular to the axis, $J = m(a^2+b^2)/12$. The **parallel-axis theorem** moves an inertia from an axis through the item's own centre of mass to a parallel axis a distance $d$ away: $J = J_{\rm cm} + md^2$. The **principal axes** are the three perpendicular axes about which the inertia has no cross terms. Attitude control works most simply about them.`],
@@ -263,8 +270,12 @@ const power = lesson({
   labPrompt: 'Start at 6 imaging minutes and 4 downlink minutes per orbit. Raise imaging to 12 minutes and compare the change in orbit-average power with the change in peak power.',
   labModelNote: 'Each mode draws constant power in one orbit with a scheduled contact. The eclipse length is the worst case for Larkspur Concept\'s orbit, 35.6 minutes. Conversion losses in the power electronics are not included here. The array-sizing lesson adds them.',
   minutes: 20,
+  intuition: 'Does a kettle use its rated power all day?',
+  figureAfter: 'Power, energy and duty',
+  figureId: 'load-area',
+  conceptFigures: { 'Orbit-average and peak power': 'mean-peak' },
   concepts: [
-    ['Power, energy and duty', math`Power $P$ in watts is the rate of energy use, one joule per second. Energy $E$ is power multiplied by time. Spacecraft budgets usually use watt-hours (Wh), where 1 Wh = 3600 J. A mode that draws $P$ watts for $t$ minutes uses $Pt/60$ Wh. The **duty cycle** of a mode is the fraction of an orbit it runs.`],
+    ['Power, energy and duty', math`Power $P$ in watts is the rate of energy use, one joule per second. Energy $E$ is power multiplied by time. Spacecraft budgets usually use watt-hours (Wh), where 1 Wh = 3600 J. A mode that draws $P$ watts for $t$ minutes uses $Pt/60$ Wh. The **duty fraction** is the share of time a job runs. For example, six minutes of imaging in 95.6 minutes gives a duty fraction of about 0.063.`],
     ['Orbit-average and peak power', math`The **orbit-average power** is total energy per orbit divided by the orbit period:
 $$\bar P = \frac{\sum_k P_k t_k}{\sum_k t_k}$$
 where $P_k$ is mode $k$'s power in watts and $t_k$ its duration in minutes. **Peak power** is the largest instantaneous load. The array supplies average energy, and the battery smooths the peaks. A **power margin** compares the available power with the predicted load.`],
@@ -291,13 +302,20 @@ const data = lesson({
   outcome: 'Calculate daily data generated and downlinked and decide whether the backlog grows.',
   prerequisites: [power.id],
   minutes: 18,
+  intuition: 'Your camera fills before the next upload. Is a good daily total enough?',
+  figureAfter: 'Data generated',
+  figureId: 'image-fill',
+  conceptFigures: { 'Backlog and storage': 'queue-peak' },
+  lab: 'recorder-queue',
+  labPrompt: 'Put the contact after image two, then after image four. Compare the most data stored with the amount still waiting at the end.',
+  labModelNote: 'The radio can send only data already on board. Unused time on this pass cannot carry a later picture.',
   concepts: [
     ['Data generated', math`The payload produces data at a rate $R_p$ in megabits per second (Mbit/s) while imaging. Over an orbit with $t_i$ minutes of imaging, the volume is $60\,t_i R_p$ Mbit. Multiply by orbits per day to get daily volume. One gigabit (Gbit) is 1000 Mbit here, and one byte is 8 bits. Data volumes use decimal prefixes.`],
     ['Downlink capacity is an input', math`The ground segment decides which passes Larkspur Concept gets. That contact time is an **input** to the spacecraft design. With $t_c$ minutes of contact per day at channel rate $R_d$ in Mbit/s and a protocol efficiency $\eta_p$ for framing and retransmission overhead, daily capacity is $60\,t_c R_d \eta_p$ Mbit. Contact time from the ground schedule is the binding external number. The radio's rate is a design choice.`],
     ['Backlog and storage', 'If generation exceeds capacity, the **backlog** of stored, unsent data grows each day. Starting empty, divide storage capacity by daily growth to estimate the number of days to fill. The recorder can fill sooner if several images arrive before the next contact. After that the spacecraft must stop imaging or overwrite data. Housekeeping telemetry, the health data about the spacecraft itself, also competes for the link but is small for Larkspur Concept.'],
   ],
   examples: [
-    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. To send a day’s images takes 108.4 × 1000 / (60 × 90) = 20.1 minutes of usable contact. The schedule offers more than that, but timing matters. Suppose the 256 Gbit recorder already holds 250 Gbit. One imaging session before the first pass brings the total to 250 + 7.2 = 257.2 Gbit. There is no room for the last 1.2 Gbit.'],
+    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. To send a day’s images takes 108.4 × 1000 / (60 × 90) = 20.1 minutes of usable contact. Daily capacity exceeds production. Check the largest queue between contacts as well. Suppose the 256 Gbit recorder already holds 250 Gbit. One imaging session before the first pass brings the total to 250 + 7.2 = 257.2 Gbit. There is no room for the last 1.2 Gbit.'],
   ],
   practice: [
     ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. If all the contact time is usable, how fast does the backlog grow? Estimate the time to fill an empty 256 Gbit recorder from the daily totals.', 'Using the rounded orbit count, generation is 10 × 60 × 20 × 15.05 / 1000 ≈ 180.6 Gbit per day. Capacity stays 172.8 Gbit. The backlog grows by 180.6 − 172.8 = 7.8 Gbit per day. That gives 256 ÷ 7.8 ≈ 33 days. Check the fill level before each pass because the recorder could fill sooner.'],
