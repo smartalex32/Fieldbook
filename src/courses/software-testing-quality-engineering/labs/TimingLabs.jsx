@@ -54,12 +54,13 @@ export function LoadDriver() {
     <PlotStage formula={loop === 'open' ? `one offer every ${interval} s` : 'one client, waits for replies'} status={now.waiting ? `${now.waiting} waiting` : 'No queue'} tone={now.waiting > 1 ? 'danger' : now.waiting ? 'warning' : 'success'}>
       <Drawing height={250} maxWidth={680} label={`After ${time} seconds ${now.offered} requests have been offered, ${now.done} are done and ${now.waiting} wait.`}>
         {width => {
-          const x = second => 30 + second * (width - 44) / 18; const upTo = second => x(Math.min(second, time));
+          const inset = width * 0.05;
+          const x = second => inset + 24 + second * (width - 2 * inset - 36) / 18; const upTo = second => x(Math.min(second, time));
           return <>
             {[0, 3, 6, 9, 12, 15, 18].map(tick => <g key={tick}><path d={`M${x(tick)} 22V214`} stroke={c.grid} /><Label x={x(tick)} y={230} size={13} mono weight={500}>{tick}</Label></g>)}<Label x={x(9)} y={247} size={13} weight={500}>seconds</Label>
-            {requests.map(({ offer, start, finish }, row) => { const y = 26 + row * 31; return <g key={row}><Label x={10} y={y + 18} size={13} weight={600} tone={offer <= time ? c.ink : c.muted}>{'ABCDEF'[row]}</Label>
+            {requests.map(({ offer, start, finish }, row) => { const y = 26 + row * 31; return <g key={row}><Label x={inset + 5} y={y + 18} size={13} weight={600} tone={offer <= time ? c.ink : c.muted}>{'ABCDEF'[row]}</Label>
               {offer <= time && start > offer && <rect x={x(offer)} y={y} width={Math.max(0, upTo(start) - x(offer))} height="25" fill={tone.limit} fillOpacity=".18" stroke={tone.limit} strokeDasharray="4 3" />}{start < time && <rect x={x(start)} y={y} width={upTo(finish) - x(start)} height="25" rx="3" fill={tone.product} fillOpacity=".32" stroke={tone.product} strokeWidth="1.6" />}{offer <= time && <circle cx={x(offer)} cy={y + 12.5} r="5" fill={tone.spec} stroke={c.plot} />}</g>; })}
-            <path d={`M${x(time)} 20V216`} stroke={tone.spec} strokeWidth="2.4" /><Label x={Math.min(width - 22, Math.max(22, x(time)))} y={14} size={13} tone={tone.spec}>{seconds(time)}</Label>
+            <path d={`M${x(time)} 20V216`} stroke={tone.spec} strokeWidth="2.4" /><Label x={Math.min(width - inset - 22, Math.max(inset + 22, x(time)))} y={14} size={13} tone={tone.spec}>{seconds(time)}</Label>
           </>;
         }}
       </Drawing>
@@ -74,7 +75,7 @@ export function LoadDriver() {
       {loop === 'closed' ? 'The client offers the next request only after a reply. However slow the service is, the report shows no queue.'
         : now.done === requests.length && interval < service ? `All six are answered. The slowest reply took ${seconds(now.slowest)}, and only ${seconds(service)} of that was work.`
           : now.waiting ? 'Requests arrive faster than the worker can finish them, and the queue is visible.'
-          : interval >= service ? 'The worker finishes each request before the next one arrives, so no queue forms.' : 'No queue at this moment. Let the time run on.'}
+          : interval >= service ? 'The worker finishes each request by the time the next one arrives, so no queue forms.' : 'No queue at this moment. Let the time run on.'}
     </Result>
   </Bench>;
 }

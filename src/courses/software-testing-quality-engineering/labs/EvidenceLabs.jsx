@@ -49,10 +49,10 @@ export function TraceRetest() {
   const [checked, setChecked] = useState(false);
   const { rows, outdated, extra } = traceResult(change, rerun);
   const old = rows.filter(row => !row.valid).map(row => row.id).join(' and ');
-  const lastPass = row => row.rerun ? 'B8' : !checked ? 'B7' : row.valid ? 'B7, valid' : 'B7, old';
-  return <Bench caption="Each row links a claim to its test and to the build of its last result. The small words are the parts that the test uses. The framed part has changed. All tests passed on B7.">
+  const lastPass = row => !checked ? 'B7' : row.rerun ? 'B8' : row.valid ? 'B7, valid' : 'B7, old';
+  return <Bench caption="Each row links a claim to its test and to the build of its last result. The small words are the parts that the test uses. The framed part has changed. All tests passed on B7. Checking the plan runs the selected tests on B8. In this example they all pass.">
     <PlotStage formula={`${buildChanges[change].toLowerCase()} changed`} status={!checked ? 'Not checked yet' : outdated ? `${outdated} outdated` : 'All results apply'} tone={!checked ? 'primary' : outdated ? 'danger' : 'success'}>
-      <Drawing height={278} maxWidth={600} label={rows.map(row => `${row.id}, ${row.claim}, uses ${row.parts.join(', ')}: ${!checked ? 'last pass on ' + (row.rerun ? 'B8' : 'B7') : row.rerun ? 'passed on B8' : row.valid ? 'result from B7 still applies' : 'outdated'}`).join('. ') + '.'}>
+      <Drawing height={278} maxWidth={600} label={rows.map(row => `${row.id}, ${row.claim}, uses ${row.parts.join(', ')}: ${!checked ? 'last pass on B7' : row.rerun ? 'passed on B8' : row.valid ? 'result from B7 still applies' : 'outdated'}`).join('. ') + '.'}>
         {width => {
           const claim = Math.max(112, width * 0.38); const last = Math.min(150, width * 0.3); const id = Math.min(100, width - claim - last - 40);
           const testX = (8 + claim + width - 8 - last - id) / 2; const lastX = width - 8 - last;
@@ -62,7 +62,7 @@ export function TraceRetest() {
               <path d={`M8 ${y + 15}H${width - 8}`} stroke={checked && row.affected ? tone.limit : c.grid} strokeWidth={checked && row.affected ? 5 : 2} />
               <Cell x={8} y={y} w={claim} h={30} tone={checked && row.affected ? tone.limit : tone.spec} strong={checked && row.affected}>{row.claim}</Cell><Cell x={testX} y={y} w={id} h={30} tone={tone.product}>{row.id}</Cell>
               <Cell x={lastX} y={y} w={last} h={30} tone={colour} strong={checked && row.rerun} dash={checked && !row.valid ? '5 4' : undefined}>{lastPass(row)}</Cell>
-              {row.parts.map((part, slot) => { const x = 14 + slot % 2 * 88; const at = y + 47 + Math.floor(slot / 2) * 21; const hit = part === change; return <g key={part}>{hit && <rect x={x - 5} y={at - 14} width={part.length * 7.4 + 10} height="19" rx="4" fill={tone.limit} fillOpacity=".14" stroke={tone.limit} strokeWidth="1.8" />}<Label x={x} y={at} anchor="start" size={13} weight={hit ? 700 : 500} halo="none">{part}</Label></g>; })}
+              {row.parts.map((part, slot) => { const x = Math.max(14, width * 0.05) + slot % 2 * 88; const at = y + 47 + Math.floor(slot / 2) * 21; const hit = part === change; return <g key={part}>{hit && <rect x={x - 5} y={at - 14} width={part.length * 7.4 + 10} height="19" rx="4" fill={tone.limit} fillOpacity=".14" stroke={tone.limit} strokeWidth="1.8" />}<Label x={x} y={at} anchor="start" size={13} weight={hit ? 700 : 500} halo="none">{part}</Label></g>; })}
             </g>; })}
           </>;
         }}
@@ -73,7 +73,7 @@ export function TraceRetest() {
       <Select name="Changed in B8" value={change} onChange={value => { setChange(value); setRerun([]); setChecked(false); }} options={Object.entries(buildChanges)} />
       {rows.map(row => <ChipToggle key={row.id} label={'Run ' + row.id} checked={row.rerun} onChange={on => { setRerun(toggled(rerun, row.id, on)); setChecked(false); }} />)}
     </ControlGroup>
-    <Result items={[['Outdated results', checked ? String(outdated) : 'not checked'], ['Tests run again', String(rerun.length)], ['Not needed', checked ? String(extra) : 'not checked']]}>
+    <Result items={[['Outdated results', checked ? String(outdated) : 'not checked'], [checked ? 'Tests run again' : 'Tests selected', String(rerun.length)], ['Not needed', checked ? String(extra) : 'not checked']]}>
       {!checked ? 'Tick every test that uses the changed part. Then check your plan.'
         : outdated ? <>A result from B7 no longer counts if its test uses the changed part. Still outdated: <span style={{ whiteSpace: 'nowrap' }}>{old}.</span></>
           : extra ? 'Nothing is outdated, but you also ran a test that does not use the changed part.' : 'You ran exactly the tests that use the changed part. The other results still apply.'}

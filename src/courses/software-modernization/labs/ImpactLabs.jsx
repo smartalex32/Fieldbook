@@ -68,11 +68,13 @@ export function DebtBreakEven() {
   return <Bench caption="Hours of work. The slanted line is the saving after each further change.">
     <PlotStage formula="changes × hours saved" status={saved === cost ? 'Just even' : saved > cost ? `${saved - cost} h gained` : `${cost - saved} h short`} tone={saved >= cost ? 'success' : 'danger'}>
       <Drawing height={250} maxWidth={620} label={`${changes} changes save ${saved} hours. The work costs ${cost} hours.`}>
-        {width => <FigurePlot x={48} y={36} w={width - 68} h={158} xDomain={[0, 12]} yDomain={[0, 80]} xTicks={[0, 4, 8, 12]} yTicks={[0, 20, 40, 60, 80]} yLabel="hours" xLabel="later changes">
+        {width => <FigurePlot x={width * 0.05 + 30} y={36} w={width * 0.9 - 40} h={158} xDomain={[0, 12]} yDomain={[0, 80]} xTicks={[0, 4, 8, 12]} yTicks={[0, 20, 40, 60, 80]} yLabel="hours" xLabel="later changes">
           {(px, py) => <>
+            <path d={`M${px(12) - 100} 20h26`} stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 4" />
+            <Label x={px(12)} y={25} anchor="end" size={13} tone={tone.limit}>work {cost} h</Label>
             <path d={`M${px(0)} ${py(cost)}H${px(12)}`} stroke={tone.limit} strokeWidth="2.4" strokeDasharray="6 4" />
-            <Curve points={[[0, 0], [12, 12 * saving]]} px={px} py={py} tone={tone.next} /><Label x={px(0) + 6} y={py(cost) - 7} anchor="start" size={13} tone={tone.limit}>work {cost} h</Label>
-            <path d={`M${px(changes)} ${py(0)}V${py(saved)}`} stroke={colour} strokeWidth="2" /><circle cx={px(changes)} cy={py(saved)} r="7" fill={colour} />
+            <Curve points={[[0, 0], [12, 12 * saving]]} px={px} py={py} tone={tone.next} />
+            <path d={`M${px(changes)} ${py(0)}V${py(saved)}`} stroke={colour} strokeWidth="2" /><circle cx={px(changes)} cy={py(saved)} r="5" fill={colour} />
           </>}
         </FigurePlot>}
       </Drawing>

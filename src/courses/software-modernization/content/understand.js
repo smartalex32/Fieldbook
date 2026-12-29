@@ -192,7 +192,7 @@ export const behaviour = [
     ],
     questions: [
       practice('The fee should be the text 12.30. The new service returns 12.3, and the comparison turns both into numbers. Does the new service pass?', 'No. Turning the texts into numbers hid the difference. Compare the texts exactly as they were sent and report the difference. If 12.3 should be allowed, the owners of the programs that use the fee must agree to it first.'),
-      practice('Twenty pairs of replies match, but you could read the stored records for only 19 of them. How do you report this?', 'Report 20 matching replies, 19 matching stored records and one stored record that is unknown. If a pass needs both for every case, the whole result is indeterminate.'),
+      practice('Twenty pairs of replies match, and you confirmed that the stored records match for 19 pairs. You could not read the records for the last pair. How do you report this?', 'Report 20 matching replies, 19 matching stored records and one stored record that is unknown. If a pass needs both for every case, the whole result is indeterminate.'),
     ],
     takeaways: 'For every comparison, write down which cases you ran, the exact version of each program, what had to match and what you did when a result was missing.',
     sources: [maintenance, sei('chapters 10 and 11')],

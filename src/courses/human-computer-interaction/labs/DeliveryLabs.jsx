@@ -129,38 +129,46 @@ export function PrototypeLab() {
 
 const palettes = [['#666666', '#222222', 'Dark grey on black'], ['#777777', '#ffffff', 'Grey on white'], ['#f5f5f5', '#222222', 'White on black']];
 
+// Never round a failing pair up to a passing threshold.
+function contrastText(ratio) {
+  const rounded = ratio.toFixed(3);
+  const limit = [3, 4.5].find(value => ratio < value && Number(rounded) >= value);
+  return limit ? '<' + limit : rounded;
+}
+
 function ContrastDrawing({ foreground, background, ratio }) {
-  return <Drawing height={186} maxWidth={560} label={`Text ${foreground} on ${background} has a contrast of ${ratio.toFixed(3)} to 1.`}>
+  return <Drawing height={186} maxWidth={560} label={`Text ${foreground} on ${background} has a contrast of ${contrastText(ratio).replace('<', 'less than ')} to 1.`}>
     {width => {
-      const x = value => 14 + Math.log(value) / Math.log(21) * (width - 28);
+      const x = value => width * (0.05 + 0.9 * Math.log(value) / Math.log(21));
       return <>
         <rect x="10" y="10" width={width - 20} height="56" rx="6" fill={background} stroke={c.axis} />
         <text x={width / 2} y="44" textAnchor="middle" fontSize="16" fontWeight="500" fontFamily="var(--font-sans)" fill={foreground}>North 07 is stale</text>
         <rect x={x(1)} y="112" width={x(21) - x(1)} height="14" fill="none" stroke={c.axis} />
         <rect x={x(4.5)} y="112" width={x(21) - x(4.5)} height="14" fill={tone.good} fillOpacity=".35" />
         {[1, 3, 4.5, 21].map(value => <g key={value}><path d={`M${x(value)} 108V130`} stroke={value === 4.5 ? tone.limit : c.axis} strokeWidth="2" /><Label x={x(value)} y={148} anchor={value === 1 ? 'start' : value === 21 ? 'end' : 'middle'} size={13} mono weight={500}>{value}</Label></g>)}
-        <path d={`M${x(ratio)} 110l-8 -14h16Z`} fill={tone.person} /><Label x={Math.min(width - 60, Math.max(60, x(ratio)))} y={90} size={13} mono tone={tone.person}>{ratio.toFixed(3)}:1</Label>
+        <path d={`M${x(ratio)} 110l-8 -14h16Z`} fill={tone.person} /><Label x={Math.min(width - 60, Math.max(60, x(ratio)))} y={90} size={13} mono tone={tone.person}>{contrastText(ratio)}:1</Label>
         <Label x={width / 2} y={176} size={13} weight={500}>3 for large text, 4.5 for normal text</Label>
       </>;
     }}
   </Drawing>;
 }
 
-function FocusDrawing({ trail }) {
+function FocusDrawing({ trail, focus }) {
   const stops = { open: 'Open details', close: 'Close', refresh: 'Refresh view' };
   const shown = trail.slice(-4);
-  return <Drawing height={216} maxWidth={560} label={trail.length ? 'Focus went to ' + trail.map(stop => stops[stop]).join(', then ') : 'No control has had the focus yet.'}>
+  return <Drawing height={216} maxWidth={560} label={trail.length ? 'Visible keyboard focus went to ' + trail.map(stop => stops[stop]).join(', then ') : 'No button has shown keyboard focus yet.'}>
     {width => {
-      const w = Math.min(120, (width - 50) / 2);
-      const at = { open: [8, 20], refresh: [8, 92], close: [width - w - 18, 56] };
-      const last = trail.at(-1);
+      const inset = width * 0.05;
+      const w = Math.min(120, (width - 2 * inset - 32) / 2);
+      const at = { open: [inset, 20], refresh: [inset, 92], close: [width - w - inset, 56] };
+      const dialogOpen = focus?.stop === 'close';
       return <>
-        <rect x={width - w - 30} y="16" width={w + 26} height="98" rx="8" fill={last === 'close' ? c.surface : 'none'} stroke={last === 'close' ? tone.screen : c.axis} strokeWidth="1.6" strokeDasharray={last === 'close' ? undefined : '5 4'} />
-        <Label x={width - w / 2 - 17} y={40} size={13} weight={500}>{last === 'close' ? 'dialog open' : 'dialog closed'}</Label>
-        {Object.entries(at).map(([stop, [x, y]]) => <Button key={stop} x={x} y={y} w={w} h={34} focus={stop === last} dash={stop === 'close' && last !== 'close' ? '4 3' : undefined}>{stops[stop]}</Button>)}
-        <Label x={8} y={152} anchor="start" size={13} weight={700}>Path of the focus</Label>
-        {shown.length === 0 ? <Label x={8} y={184} anchor="start" size={13} weight={500} tone={c.muted}>press Tab to begin</Label>
-          : shown.map((stop, index) => { const step = (width - 12) / 4; return <g key={index}><Cell x={8 + index * step} y={164} w={step - 6} h={34} tone={tone.person} strong={index === shown.length - 1}>{stop}</Cell></g>; })}
+        <rect x={width - w - inset - 9} y="16" width={w + 18} height="98" rx="8" fill={dialogOpen ? c.surface : 'none'} stroke={dialogOpen ? tone.screen : c.axis} strokeWidth="1.6" strokeDasharray={dialogOpen ? undefined : '5 4'} />
+        <Label x={width - w / 2 - inset} y={40} size={13} weight={500}>{dialogOpen ? 'dialog open' : 'dialog closed'}</Label>
+        {Object.entries(at).map(([stop, [x, y]]) => <Button key={stop} x={x} y={y} w={w} h={34} focus={focus?.visible && stop === focus.stop} dash={stop === 'close' && !dialogOpen ? '4 3' : undefined}>{stops[stop]}</Button>)}
+        <Label x={inset} y={152} anchor="start" size={13} weight={700}>Path of the focus</Label>
+        {shown.length === 0 ? <Label x={inset} y={184} anchor="start" size={13} weight={500} tone={c.muted}>press Tab to begin</Label>
+          : shown.map((stop, index) => { const step = (width - 2 * inset + 6) / 4; return <g key={index}><Cell x={inset + index * step} y={164} w={step - 6} h={34} tone={tone.person} strong={focus?.visible && index === shown.length - 1}>{stop}</Cell></g>; })}
       </>;
     }}
   </Drawing>;
@@ -169,11 +177,11 @@ function FocusDrawing({ trail }) {
 const buttonGap = 4;
 
 function SizeDrawing({ size }) {
-  return <Drawing height={150} maxWidth={420} label={`Two buttons ${size} pixels wide and tall, beside a 24 pixel square.`}>
+  return <Drawing height={150} maxWidth={420} label={`Two square buttons, each ${size} pixels across, with a ${buttonGap} pixel gap. A dashed circle 24 pixels across is centred on each button.`}>
     {width => {
       const left = width / 2 - size - buttonGap / 2;
       return <>
-        {[0, 1].map(index => <g key={index}><rect x={left + index * (size + buttonGap)} y={74 - size / 2} width={size} height={size} rx="3" fill={tone.screen} fillOpacity=".25" stroke={tone.screen} strokeWidth="2" />
+        {[0, 1].map(index => <g key={index}><rect x={left + index * (size + buttonGap)} y={74 - size / 2} width={size} height={size} fill={tone.screen} fillOpacity=".25" stroke={tone.screen} strokeWidth="2" />
           <circle cx={left + index * (size + buttonGap) + size / 2} cy="74" r="12" fill="none" stroke={tone.limit} strokeWidth="1.8" strokeDasharray="3 3" /></g>)}
         <Label x={width / 2} y={20} size={13}>{size} by {size} px, drawn at real size</Label><Label x={width / 2} y={138} size={13} tone={tone.limit}>dashed circle: 24 px across</Label>
       </>;
@@ -187,18 +195,26 @@ export function AccessibilityLab() {
   const [size, setSize] = useState(20);
   const [updates, setUpdates] = useState(0);
   const [trail, setTrail] = useState([]);
+  const [focus, setFocus] = useState(null);
   const dialog = useRef(null);
   const trigger = useRef(null);
   const title = useId();
   const ratio = contrastRatio(foreground, background);
   const target = targetSize(size, buttonGap);
-  // A mouse click also moves the focus, but the browser draws no ring for it.
-  const landed = stop => event => { if (event.target.matches(':focus-visible')) setTrail(path => path.at(-1) === stop ? path : [...path, stop]); };
+  // The path records previous keyboard stops. Only the current button can show a ring.
+  const focusEvents = stop => {
+    const track = event => {
+      const visible = event.currentTarget.matches(':focus-visible');
+      setFocus({ stop, visible });
+      if (visible) setTrail(path => path.at(-1) === stop ? path : [...path, stop]);
+    };
+    return { onFocus: track, onKeyDown: track, onPointerUp: track, onBlur: () => setFocus(null) };
+  };
   const status = { contrast: [ratio >= 4.5 ? 'Normal text passes' : ratio >= 3 ? 'Large text only' : 'Fails', ratio >= 4.5 ? 'success' : ratio >= 3 ? 'signal' : 'danger'],
-    focus: [trail.length ? 'Focus is visible' : 'Use the keyboard', trail.length ? 'success' : 'primary'], size: { size: ['Meets 24 px', 'success'], spacing: ['Passes by spacing', 'success'], close: ['Too small, too close', 'signal'] }[target] }[view];
+    focus: [focus?.visible ? 'Focus is visible' : 'Use the keyboard', focus?.visible ? 'success' : 'primary'], size: { size: ['Meets 24 px', 'success'], spacing: ['Passes by spacing', 'success'], close: ['Too small, too close', 'signal'] }[target] }[view];
   return <Bench caption={{ contrast: 'The line has a logarithmic scale, so equal steps are equal ratios.', focus: 'The drawing follows the real focus of the buttons below. The browser returns the focus when the dialog closes.', size: 'The two buttons are 4 px apart. The size test alone does not decide the criterion, because spacing and other exceptions exist.' }[view]}>
     <PlotStage formula={{ contrast: 'criterion 1.4.3', focus: 'criteria 2.1.2 and 2.4.7', size: 'criterion 2.5.8' }[view]} status={status[0]} tone={status[1]}>
-      {view === 'contrast' ? <ContrastDrawing foreground={foreground} background={background} ratio={ratio} /> : view === 'focus' ? <FocusDrawing trail={trail} /> : <SizeDrawing size={size} />}
+      {view === 'contrast' ? <ContrastDrawing foreground={foreground} background={background} ratio={ratio} /> : view === 'focus' ? <FocusDrawing trail={trail} focus={focus} /> : <SizeDrawing size={size} />}
     </PlotStage>
     <ControlGroup title="Check">
       <Segmented label="What to inspect" value={view} onChange={setView} options={[['contrast', 'Contrast'], ['focus', 'Focus and status'], ['size', 'Target size']]} />
@@ -211,21 +227,21 @@ export function AccessibilityLab() {
     {view === 'contrast' && <Actions>{palettes.map(([text, surface, name]) => <button key={name} type="button" className="button" onClick={() => setPair([text, surface])}>{name}</button>)}</Actions>}
     {view === 'focus' && <>
       <Actions>
-        <button className="button" ref={trigger} type="button" onFocus={landed('open')} onClick={() => dialog.current.showModal()}>Open station details</button>
-        <button className="button" type="button" onFocus={landed('refresh')} onClick={() => setUpdates(updates + 1)}>Refresh view</button>
+        <button className="button" ref={trigger} type="button" {...focusEvents('open')} onClick={() => dialog.current.showModal()}>Open station details</button>
+        <button className="button" type="button" {...focusEvents('refresh')} onClick={() => setUpdates(updates + 1)}>Refresh view</button>
       </Actions>
       <p role="status">{updates > 0 && `Refresh ${updates} complete. Last North 07 observation 09:01 UTC. Data stale.`}</p>
       <dialog className="ux-dialog" ref={dialog} aria-labelledby={title} onClose={() => trigger.current.focus()}>
         <h3 id={title}>North 07 station details</h3>
         <p>Last observation 09:01 UTC. Observation age 180 s.</p>
-        <form method="dialog"><button className="button" onFocus={landed('close')}>Close details</button></form>
+        <form method="dialog"><button className="button" {...focusEvents('close')}>Close details</button></form>
       </dialog>
     </>}
-    <Result items={view === 'contrast' ? [['Contrast', ratio.toFixed(3) + ':1'], ['Normal text', ratio >= 4.5 ? 'Meets 4.5:1' : 'Below 4.5:1'], ['Large text', ratio >= 3 ? 'Meets 3:1' : 'Below 3:1']]
+    <Result items={view === 'contrast' ? [['Contrast', contrastText(ratio) + ':1'], ['Normal text', ratio >= 4.5 ? 'Meets 4.5:1' : 'Below 4.5:1'], ['Large text', ratio >= 3 ? 'Meets 3:1' : 'Below 3:1']]
       : view === 'focus' ? [['Stops visited', trail.length], ['View refreshed', updates + (updates === 1 ? ' time' : ' times')]] : [['Button', `${size} × ${size} px`], ['Minimum', '24 × 24 px or an exception']]}>
-      {view === 'contrast' ? ratio >= 4.5 ? 'This pair passes at level AA for normal and large text.' : ratio >= 3 ? 'This pair is enough for large text only.' + (ratio >= 4.45 ? ` Do not round ${ratio.toFixed(3)} up to 4.5.` : '') : 'This pair is too faint for any text at level AA.'
-        : view === 'focus' ? trail.includes('close') && trail.at(-1) === 'open' ? 'The focus came back to the button that opened the dialog, so you can carry on where you were.' : 'Press Tab to reach the buttons, Enter to press one and Escape to leave the dialog.'
-          : { size: 'Each button contains the 24 px circle, so the size test is met.', spacing: 'The buttons are too small, but the 24 px circles only touch and do not overlap, so the spacing exception applies.', close: 'The circles overlap, so the spacing exception does not apply.' }[target]}
+      {view === 'contrast' ? ratio >= 4.5 ? 'This pair passes at level AA for normal and large text.' : ratio >= 3 ? 'This pair is enough for large text only.' + (ratio >= 4.45 ? ' Use the exact ratio. Rounding up to 4.5 would give the wrong result.' : '') : 'This pair is too faint for any text at level AA.'
+        : view === 'focus' ? focus?.visible && focus.stop === 'open' && trail.at(-2) === 'close' ? 'The focus came back to the button that opened the dialog, so you can carry on where you were.' : 'Press Tab to reach the buttons, Enter to press one and Escape to leave the dialog.'
+          : { size: 'Each button fits a 24 by 24 CSS pixel square. The circles are only for checking spacing.', spacing: 'The buttons are too small, but the 24 px circles only touch and do not overlap, so the spacing exception applies.', close: 'The circles overlap, so the spacing exception does not apply.' }[target]}
     </Result>
   </Bench>;
 }

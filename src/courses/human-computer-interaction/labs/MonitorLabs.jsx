@@ -14,13 +14,14 @@ function StreamDrawing({ view, labels, paused }) {
   return <Drawing height={width => stacked(width) ? 316 : 170} maxWidth={680} label={`Map shows ${streamWind(view.observed)} metres per second. Trend ends at ${at(view.trendEnd)}.` + (labels ? ` The last reading is from ${at(view.observed)} and is ${view.status.toLowerCase()}.` : '')}>
     {width => {
       const narrow = stacked(width);
-      const w = narrow ? width - 16 : (width - 28) / 2;
-      const [tx, ty] = narrow ? [8, 162] : [20 + w, 8];
+      const inset = Math.max(8, width * 0.04 - 6);
+      const w = narrow ? width - 2 * inset : (width - 2 * inset - 12) / 2;
+      const [tx, ty] = narrow ? [inset, 162] : [inset + 12 + w, 8];
       const px = minute => tx + 20 + minute * (w - 40) / 12;
       const py = value => ty + 122 - (value - 8) * 8;
       return <>
-        <Screen x={8} y={8} w={w} h={146} title="Map, North 07"><Label x={8 + w / 2} y={78} size={22} weight={700} halo="none">{streamWind(view.observed)} m/s</Label>
-          {labels ? <><Label x={8 + w / 2} y={104} size={13} weight={500} halo="none">seen {at(view.observed)} UTC</Label><Badge x={8 + w / 2 - 44} y={116} state={view.status} /></> : <Label x={8 + w / 2} y={104} size={13} weight={500} tone={c.muted} halo="none">wind</Label>}</Screen>
+        <Screen x={inset} y={8} w={w} h={146} title="Map, North 07"><Label x={inset + w / 2} y={78} size={22} weight={700} halo="none">{streamWind(view.observed)} m/s</Label>
+          {labels ? <><Label x={inset + w / 2} y={104} size={13} weight={500} halo="none">seen {at(view.observed)} UTC</Label><Badge x={inset + w / 2 - 44} y={116} state={view.status} /></> : <Label x={inset + w / 2} y={104} size={13} weight={500} tone={c.muted} halo="none">wind</Label>}</Screen>
         <Screen x={tx} y={ty} w={w} h={146} title="Trend, North 07">
           {Array.from({ length: view.trendEnd }, (_, index) => <path key={index} d={`M${px(index)} ${py(streamWind(index))}L${px(index + 1)} ${py(streamWind(index + 1))}`} stroke={tone.data} strokeWidth="2.4" />)}
           <circle cx={px(view.trendEnd)} cy={py(streamWind(view.trendEnd))} r="5" fill={tone.data} />
@@ -37,15 +38,17 @@ export function StreamLab() {
   const [pausedAt, setPausedAt] = useState(null);
   const clock = usePlayhead({ duration: 12, rate: 1.5, step: 1 });
   const minute = Math.floor(clock.time + 1e-6);
-  // The clock starts over at the end, and a pause from the last run would then follow the live data.
-  if (pausedAt !== null && minute < pausedAt) setPausedAt(null);
+  const advance = action => {
+    if (clock.time === 12) setPausedAt(null);
+    action();
+  };
   const view = streamView(minute, lastSent, pausedAt);
   const paused = pausedAt !== null;
   return <Bench caption="The status turns to Stale when the last reading is more than 120 s old.">
     <PlotStage formula={'wall clock ' + at(minute)} status={labels ? view.status : 'No times shown'} tone={!labels ? 'primary' : view.status === 'Stale' ? 'signal' : 'success'}>
       <StreamDrawing view={view} labels={labels} paused={paused} />
     </PlotStage>
-    <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onStep={clock.step} onReset={() => { clock.reset(); setPausedAt(null); }} stepLabel="1 min" readout={at(minute)} />
+    <PlaybackBar playing={clock.playing} onTogglePlay={() => advance(clock.toggle)} onStep={() => advance(clock.step)} onReset={() => { clock.reset(); setPausedAt(null); }} stepLabel="1 min" readout={at(minute)} />
     <ControlGroup title="Screen and station">
       <ChipToggle label="Show times and age" checked={labels} onChange={setLabels} />
       <ChipToggle label="Pause the trend" checked={paused} onChange={on => setPausedAt(on ? minute : null)} />

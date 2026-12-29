@@ -92,6 +92,19 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await expect(lab.getByRole('status')).toContainText('Refresh 1 complete');
   });
 
+  test('a failing contrast is never rounded up to the passing threshold', async ({ page }) => {
+    const lab = await openLab(page, course, 'accessibility');
+    await lab.getByRole('button', { name: 'Grey on white' }).click();
+    const text = lab.getByLabel('Text colour');
+    await text.fill('#6f7b5d');
+    await expect(lab.getByRole('img', { name: /less than 4.5 to 1/ })).toBeVisible();
+    await expect(lab.getByText('<4.5:1', { exact: true })).toHaveCount(2);
+    await expect(lab.getByText('Large text only', { exact: true })).toBeVisible();
+    await expect(lab.getByText(/4\.500/)).toHaveCount(0);
+    await text.fill('#767676');
+    await expect(lab.getByText('Normal text passes')).toBeVisible();
+  });
+
   test('a mouse click does not count as visible keyboard focus', async ({ page }) => {
     const lab = await openLab(page, course, 'accessibility');
     await lab.getByRole('radio', { name: 'Focus and status' }).click();
@@ -99,6 +112,18 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await expect(lab.getByText('Use the keyboard')).toBeVisible();
     await page.keyboard.press('Shift+Tab');
     await expect(lab.getByText('Focus is visible')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await expect(lab.getByRole('button', { name: 'Open station details' })).toBeFocused();
+    const refresh = lab.getByRole('button', { name: 'Refresh view' });
+    await refresh.click();
+    await expect(refresh).toBeFocused();
+    await expect(lab.getByText('Use the keyboard')).toBeVisible();
+    await expect(lab.getByText('The focus came back')).toHaveCount(0);
+    await page.keyboard.press('Shift+Tab');
+    await expect(lab.getByText('Focus is visible')).toBeVisible();
+    await page.keyboard.press('Shift+Tab');
+    await expect(lab.getByText('Use the keyboard')).toBeVisible();
   });
 
   test('buttons of 20 px pass by spacing and buttons of 16 px do not', async ({ page }) => {
@@ -109,6 +134,8 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await expect(lab.getByText('Too small, too close')).toBeVisible();
     await lab.getByRole('slider', { name: 'Button size' }).fill('24');
     await expect(lab.getByText('Meets 24 px')).toBeVisible();
+    await expect(lab.getByText('Each button fits a 24 by 24 CSS pixel square.')).toBeVisible();
+    await expect(lab.getByRole('img', { name: /4 pixel gap.*dashed circle/ })).toBeVisible();
   });
 
   test('a station that sends again changes the view only at the next refresh', async ({ page }) => {
@@ -131,18 +158,21 @@ test.describe('human-computer-interaction labs', { tag: '@course:human-computer-
     await expect(lab.locator('dd').last()).toHaveText('Submit button');
   });
 
-  test('a paused trend is released when the clock starts over', async ({ page }) => {
-    const lab = await openLab(page, course, 'stream-clock');
-    const next = lab.getByRole('button', { name: '1 min' });
-    for (let minute = 0; minute < 3; minute += 1) await next.press('Enter');
-    const pause = lab.getByRole('checkbox', { name: 'Pause the trend' });
-    await pause.press('Space');
-    await expect(pause).toBeChecked();
-    for (let minute = 0; minute < 9; minute += 1) await next.press('Enter');
-    await expect(pause).toBeChecked();
-    await lab.locator('.lab-playback-buttons button').first().press('Enter');
-    await expect(pause).not.toBeChecked();
-  });
+  for (const start of [0, 1, 3]) {
+    test(`a trend paused at minute ${start} is released when the clock starts over`, async ({ page }) => {
+      const lab = await openLab(page, course, 'stream-clock');
+      const next = lab.getByRole('button', { name: '1 min' });
+      const pause = lab.getByRole('checkbox', { name: 'Pause the trend' });
+      for (let minute = 0; minute < start; minute += 1) await next.press('Enter');
+      await pause.press('Space');
+      for (let minute = start; minute < 12; minute += 1) await next.press('Enter');
+      await expect(pause).toBeChecked();
+      const restart = start === 3 ? lab.getByRole('button', { name: /^(Play|Pause) playback$/ }) : next;
+      await restart.press('Enter');
+      await expect(pause).not.toBeChecked();
+      await expect(restart).toBeFocused();
+    });
+  }
 
   test('the colour map explains false edges before the silent cells have a cue', async ({ page }) => {
     const lab = await openLab(page, course, 'colour-scale');
@@ -289,6 +319,8 @@ test.describe('software-modernization labs', { tag: '@course:software-modernizat
     await expect(lab.getByText('Borrowers were promised something')).toBeVisible();
     for (const id of ['K41', 'K42']) await lab.getByRole('combobox', { name: id }).selectOption('same');
     await expect(lab.getByText('K43 was never confirmed.')).toBeVisible();
+    await lab.getByRole('combobox', { name: 'K43' }).selectOption('new');
+    await expect(lab.getByRole('img', { name: /K43 is stored once under a different number/ })).toBeVisible();
     await lab.getByRole('combobox', { name: 'K43' }).selectOption('same');
     await expect(lab.getByText('Each loan once')).toBeVisible();
     await lab.getByRole('combobox', { name: 'Work from' }).selectOption('saved');
@@ -349,11 +381,18 @@ test.describe('software-testing-quality-engineering labs', { tag: '@course:softw
     const check = lab.getByRole('button', { name: 'Check the plan' });
     await expect(lab.getByText('B7, old')).toHaveCount(0);
     await lab.getByRole('checkbox', { name: 'Run T-21' }).press('Space');
+    const drawing = lab.getByRole('img');
+    await expect(drawing.getByText('B7', { exact: true })).toHaveCount(4);
+    await expect(drawing).toHaveAccessibleName(/T-21.*last pass on B7/);
+    await expect(drawing).not.toHaveAccessibleName(/B8/);
+    await expect(lab.getByText('Tests selected')).toBeVisible();
     await check.press('Enter');
     await expect(check).toBeFocused();
     await expect(lab.getByText('Still outdated: T-30.')).toBeVisible();
+    await expect(drawing).toHaveAccessibleName(/T-21.*passed on B8/);
     await lab.getByRole('checkbox', { name: 'Run T-30' }).press('Space');
     await expect(lab.getByText('Not checked yet')).toBeVisible();
+    await expect(drawing.getByText('B7', { exact: true })).toHaveCount(4);
     await check.press('Enter');
     await expect(lab.getByText('All results apply')).toBeVisible();
   });
@@ -385,6 +424,8 @@ test.describe('software-testing-quality-engineering labs', { tag: '@course:softw
     await lab.getByRole('radio', { name: 'Open loop' }).click();
     for (let second = 0; second < 2; second += 1) await lab.getByRole('button', { name: '1 s' }).press('Enter');
     await expect(lab.getByText('3 waiting')).toBeVisible();
+    await lab.getByRole('slider', { name: 'Time between offers' }).fill('2');
+    await expect(lab.getByText('by the time the next one arrives')).toBeVisible();
   });
 
   test('the steps of a lost update end at one', async ({ page }) => {

@@ -46,7 +46,7 @@ export const release = [
     ],
     questions: [
       practice('The new TypeScript version turns a chosen 0 into seven days. Otherwise its canary looks healthy. What do you decide?', 'Do not give it more requests. A program that runs well and gives a wrong notice period still breaks the contract. Record the result, correct the program and test the corrected version under its own version number.'),
-      practice('Five compared records of a canary match. For two required cases nobody could see what was stored. What should the gate report?', 'Report five matches and two indeterminate cases, and do not go on yet. Write down how many requests the canary really served. Then get the two missing results from this same version.'),
+      practice('Five compared records of a canary match. For two required cases nobody could see what was stored. What should the gate report?', 'Report five matches and two indeterminate cases, and do not go on yet. Write down how many requests the canary really served. Find the stored results for those same two requests, on the same version and before any later edits. If you cannot recover that evidence, leave the two cases open.'),
     ],
     sources: [maintenance, sei('chapters 3, 10 and 13'), strangler],
   }),
@@ -84,7 +84,7 @@ export const release = [
       ].join('\n\n')),
     ],
     questions: [
-      practice('A router can send all requests back to the old application in one second. But the old application can store only the old format. Why is the switch not enough?', 'The live data now holds values that the old application cannot read, and it would not keep the new format up to date. First translate the data with something you have tested, or repair the new version. Until then, limit who may save.'),
+      practice('A router can send all requests back to the old application in one second. The old application can only read and write the old format. Some live records are already in the new format. Why is the switch not enough?', 'The live data now holds values that the old application cannot read, and it would not keep the new format up to date. First translate the data with something you have tested, or repair the new version. Until then, limit who may save.'),
       practice('Why look in the ledger for K43 before you repeat it?', 'A lost answer does not mean a lost save. If K43 is there, return the stored result. If it is not, run it once under the same number. A tested rule for repeats prevents a second loan.'),
     ],
     sources: [overlap, sei('chapters 8, 10, 13 and 15')],
@@ -110,7 +110,7 @@ export const release = [
       explanation('Assign ownership after removal', 'Remove what existed only for the old route: passwords, keys, scheduled jobs and alerts. A forgotten password is an open door. A forgotten alert wakes somebody for nothing.\n\nUpdate the map and the **runbook**, the written instructions for the people who operate the system. Record who the last users were and when they moved. Keep only the records that your organisation has to keep, and name the person responsible for them.'),
     ],
     examples: [
-      explanation('Wait for the month-end report', 'The old quote route has had no traffic for nine days. A month-end report still reads the amount in the old format and has never run with the new version. Keep its adapter and a way back for now. Run the report on the same data in both versions. Then watch one real month-end run and check the records of who used the old route. Only then remove the temporary routing. Whether the old data format can go is a separate decision.'),
+      explanation('Wait for the month-end report', 'The old quote route has had no traffic for nine days. A month-end report still reads the amount in the old format and has never run with the new version. Keep its adapter and a way back for now. Run the report on the same data in both versions. Watch a real month-end run. Remove the temporary routing only if the new report gives the agreed results and nobody uses the old route, even as a fallback, throughout the agreed period including month-end. Whether the old data format can go is a separate decision.'),
     ],
     questions: [
       practice('All readers now use the new notice column. What must you know before you delete the old one?', 'Check every program that reads or writes it, including scheduled jobs, and compare both columns loan by loan. Look at the records of who still used the old column during the agreed time. Find out how long it must be kept, and test a recovery without it. Then get a written decision from the owners of the data and the service.'),

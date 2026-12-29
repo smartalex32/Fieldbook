@@ -20,15 +20,17 @@ export function OperationLedger() {
   const ok = ledgerOk(rows);
   return <Bench caption="A repeat under the same number is recognised by the service. A new number looks like a new loan.">
     <PlotStage formula={base === 'backup' ? 'data from 09:00' : 'current data'} status={ok ? 'Each loan once' : lost ? `${lost} missing` : twice ? `${twice} stored twice` : 'Number lost'} tone={ok ? 'success' : 'danger'}>
-      <Drawing height={186} maxWidth={620} label={rows.map(({ id, copies }) => `${id} is stored ${copies === 1 ? 'once' : copies === 0 ? 'not at all' : 'twice'}`).join('. ') + '.'}>
+      <Drawing height={186} maxWidth={620} label={rows.map(({ id, copies, underOwnNumber }) =>
+        `The loan for ${id} ${copies === 0 ? 'is missing' : copies === 2 ? 'is stored under both its own number and a new number' : underOwnNumber ? 'is stored once under its own number' : 'is stored once under a different number'}`).join('. ') + '.'}>
         {width => {
           const narrow = width < 400;
-          const start = narrow ? 94 : width * 0.34;
-          const w = (width - start - 14) / 2;
+          const inset = width * 0.05;
+          const start = narrow ? inset + 86 : width * 0.36;
+          const w = (width - start - inset - 6) / 2;
           return <>
-            <Label x={8} y={18} anchor="start" size={13} weight={700}>borrower was told</Label><Label x={narrow ? width - 14 : start} y={18} anchor={narrow ? 'end' : 'start'} size={13} weight={700}>in the ledger</Label>
-            {rows.map((row, index) => { const y = 32 + index * 50; return <g key={row.id}><Label x={8} y={y + (narrow ? 15 : 25)} anchor="start" size={13} mono>{row.id}</Label><Label x={narrow ? 8 : 42} y={y + (narrow ? 33 : 25)} anchor="start" size={13} weight={500} tone={row.id === 'K43' ? tone.limit : tone.good}>{told[row.id]}</Label>
-              {[0, 1].map(slot => { const there = slot < row.copies; const extra = slot === 1 || !row.underOwnNumber; return (slot === 0 || there) && <Cell key={slot} x={start + slot * (w + 6)} y={y} w={w} h={38} tone={!there ? tone.stop : extra ? tone.stop : tone.good} strong={there} dash={there ? undefined : '5 4'}>{!there ? 'nothing' : !extra ? row.id : narrow ? '' : 'new number'}</Cell>; })}{narrow && [0, 1].map(slot => slot < row.copies && (slot === 1 || !row.underOwnNumber) && <Lines key={slot} x={start + slot * (w + 6) + w / 2} y={y + 16} gap={15} halo="none" lines={['new', 'number']} />)}</g>; })}
+            <Label x={inset} y={18} anchor="start" size={13} weight={700}>borrower was told</Label><Label x={narrow ? width - inset : start} y={18} anchor={narrow ? 'end' : 'start'} size={13} weight={700}>in the ledger</Label>
+            {rows.map((row, index) => { const y = 32 + index * 50; return <g key={row.id}><Label x={inset} y={y + (narrow ? 15 : 25)} anchor="start" size={13} mono>{row.id}</Label><Label x={narrow ? inset : inset + 34} y={y + (narrow ? 33 : 25)} anchor="start" size={13} weight={500} tone={row.id === 'K43' ? tone.limit : tone.good}>{told[row.id]}</Label>
+              {[0, 1].map(slot => { const there = slot < row.copies; const extra = slot === 1 || !row.underOwnNumber; return (slot === 0 || there) && <Cell key={slot} x={start + slot * (w + 6)} y={y} w={w} h={38} tone={!there ? tone.stop : extra ? tone.stop : tone.good} strong={there} dash={there ? undefined : '5 4'}>{!there ? 'nothing' : !extra ? row.id : narrow ? undefined : 'new number'}</Cell>; })}{narrow && [0, 1].map(slot => slot < row.copies && (slot === 1 || !row.underOwnNumber) && <Lines key={slot} x={start + slot * (w + 6) + w / 2} y={y + 16} gap={15} halo="none" lines={['new', 'number']} />)}</g>; })}
           </>;
         }}
       </Drawing>

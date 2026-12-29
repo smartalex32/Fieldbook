@@ -42,7 +42,7 @@ export function DensityLab() {
     </ControlGroup>
     <Result items={[['Shown', `${rows.length} of ${stationRows.length}`], ['Cells to scan', rows.length * columns]]}>
       {rows.length === 0 ? 'The message says why the table is empty and offers a way back.'
-        : all ? 'Every value is in view, but only three columns help you decide which station needs attention.' : 'Station, age and status are enough to choose. The rest waits behind “More about”.'}
+        : all ? 'The table includes every column. Scroll sideways if needed. Only three columns help you decide which station needs attention.' : 'Station, age and status are enough to choose. The rest waits behind “More about”.'}
     </Result>
   </Bench>;
 }
