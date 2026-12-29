@@ -4,9 +4,17 @@
 
 ## Visible errors and mismatches
 
-- `labs/models.js:73–82,89–92` and `labs/LoadingLab.jsx:277–280` guard end drafts but report an initial list even past deck contact. In trim mode set hull depth 0.75 m, package height 6.35 m, sideways 1.50 m. Ran pontoonLoading, deckContactAngle and heeledPontoon. GM=0.58 m gives atan(0.10/0.58)=9.7824°, inside the 10° guard but past contact at 9.4623°. Clearance is −8.57 mm. Flag the change of geometry and withhold that local prediction when a corner crosses. Keep the held-angle solution.
-- `labs/LoadingLab.jsx:81,128`. The free-surface statement needs an axis. Splitting the 2 m width quarters transverse correction but leaves the fore-and-aft correction unchanged, since 2×1×2³/12=2×2³/12. In flooding mode the lost waterplane area is weighted by permeability. At permeability zero a 1.5 m compartment removes 0 m² and draft stays 0.50 m. Say “Only the accessible fraction stops excluding water.”
-- `labs/PressureLab.jsx:107–108` still describes a force below the centre at length zero. With area zero the model has zero force and no application point. Replace the takeaway for this case.
+The reproductions below describe the original source at `ea3499c7`. Use `git show ea3499c7:src/courses/hydrostatics-buoyancy-floating-structures/path` for those line numbers. The status at the start of each item records this correction pass. The rest of the plan describes future work.
+
+- **Corrected.** The list estimate now stops when either side reaches the keel or deck. Trim keeps its own limit and tangent relation. [`labs/models.js:73`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/models.js#L73) · [`labs/LoadingLab.jsx:174`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/LoadingLab.jsx#L174) · [`labs/LoadingLab.jsx:277`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/LoadingLab.jsx#L277) · [`labs/LoadingLab.jsx:285`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/LoadingLab.jsx#L285)
+  - Before — `labs/models.js:73–82,89–92` and `labs/LoadingLab.jsx:277–280` guard end drafts but report an initial list even past deck contact. In trim mode set hull depth 0.75 m, package height 6.35 m, sideways 1.50 m. Ran pontoonLoading, deckContactAngle and heeledPontoon. GM=0.58 m gives atan(0.10/0.58)=9.7824°, inside the 10° guard but past contact at 9.4623°. Clearance is −8.57 mm. Flag the change of geometry and withhold that local prediction when a corner crosses. Keep the held-angle solution.
+  - Check — With the stated hull depth, either direction of offset stops at 6.05 m package height and stays outside the estimate at 6.35 m. Trim remains zero.
+- **Corrected.** Specified the sideways correction and the effect of zero permeability. [`labs/LoadingLab.jsx:81`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/LoadingLab.jsx#L81) · [`labs/LoadingLab.jsx:128`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/LoadingLab.jsx#L128)
+  - Before — `labs/LoadingLab.jsx:81,128`. The free-surface statement needs an axis. Splitting the 2 m width quarters transverse correction but leaves the fore-and-aft correction unchanged, since 2×1×2³/12=2×2³/12. In flooding mode the lost waterplane area is weighted by permeability. At permeability zero a 1.5 m compartment removes 0 m² and draft stays 0.50 m. Say “Only the accessible fraction stops excluding water.”
+  - Check — The tank comparison uses transverse moments. At zero permeability the effective waterplane remains 18 m².
+- **Corrected.** The takeaway now follows the zero-force state. [`labs/PressureLab.jsx:107`](../src/courses/hydrostatics-buoyancy-floating-structures/labs/PressureLab.jsx#L107)
+  - Before — `labs/PressureLab.jsx:107–108` still describes a force below the centre at length zero. With area zero the model has zero force and no application point. Replace the takeaway for this case.
+  - Check — Setting panel length to zero removes the diamond and gives no resultant.
 - Scored items. No wrong key established. Do not turn an illustrative requirement into a pass decision.
 
 ## Sequence and shared models
