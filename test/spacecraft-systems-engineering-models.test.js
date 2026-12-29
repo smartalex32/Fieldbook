@@ -134,6 +134,17 @@ test('radiators, heaters and the radiative time constant behave as stated', () =
   assert.equal(thermalTransient({ ...stiff, orbits: 0 }), null);
 });
 
+test('the starting heater exercise warms the node and uses 20.3 minutes of power over three orbits', () => {
+  const node = { periodMin: 95.6, eclipseMin: 35.6, orbits: 3, initialK: 293.15, heatCapacityJ_K: 4000,
+    radiatingAreaM2: 0.15, emissivity: 0.85, absorbedSunW: 72, absorbedEclipseW: 12 };
+  const cold = thermalTransient(node);
+  const heated = thermalTransient({ ...node, heater: { powerW: 35, onBelowK: 283.15, offAboveK: 287.15 } });
+  near(cold.minK - 273.15, 5.0, 0.05);
+  assert.equal(cold.heaterAverageW, 0);
+  near(heated.minK - 273.15, 10.0, 0.05);
+  near(heated.heaterAverageW, 35 * 20.3 / 286.8, 1e-6);
+});
+
 test('thermostat heater holds a node through eclipse and reports its average power', () => {
   const orbit = eclipseGeometry({ altitudeKm: 550, betaDeg: 0 });
   const common = { absorbedSunW: 60, absorbedEclipseW: 5, emissivity: 0.8, radiatingAreaM2: 0.15, heatCapacityJ_K: 2000,

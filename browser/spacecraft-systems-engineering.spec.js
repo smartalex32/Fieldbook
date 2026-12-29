@@ -33,6 +33,17 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await expect(survival).toHaveText('100.0%');
   });
 
+  test('disabling the default heater lowers the minimum temperature and removes its load', async ({ page }) => {
+    const lab = await openLab(page, 'heaters-and-thermal-transients');
+    const minimum = lab.locator('dl div').filter({ hasText: 'Lowest temperature' }).locator('dd');
+    const power = lab.locator('dl div').filter({ hasText: 'Average heater draw' }).locator('dd');
+    await expect(minimum).toHaveText('10.0 °C');
+    await expect(power).toHaveText('2.48 W');
+    await lab.getByRole('combobox', { name: 'Survival heater' }).selectOption('off');
+    await expect(minimum).toHaveText('5.0 °C');
+    await expect(power).toHaveText('0.00 W');
+  });
+
   test('the structure lab uses the selected material’s strength basis', async ({ page }) => {
     const lab = await openLab(page, 'strength-and-margins-of-safety');
     const material = lab.getByRole('combobox', { name: 'Illustrative material' });
