@@ -29,16 +29,25 @@ function Steps() {
 }
 
 function Slopes() {
+  // One normalised step with dy/dt = 1 - 1.4y. Every trial uses the original state.
+  const rate = value => 1 - 1.4 * value;
+  const first = 0, second = rate(first)/2, third = rate(second)/2, last = rate(third);
+  const trial = [first, second, third, last];
+  const points = trial.map((value,i)=>[54 + [0,132,132,264][i], 211 - 187*value]);
   return <>
-    {[60,200,340].map((x,i)=><g key={x}>
-      <Line from={[x,[133,48,66][i]]} to={[x,181]} dash="3 4" />
-      <Label x={x} y={203}>{30*i} s</Label>
-    </g>)}
-    {[[60,144],[200,59],[200,140],[340,77]].map(([x,y],i)=><g key={i}>
-      <Arrow x1={x-23} y1={y+17-i*3} x2={x+23} y2={y-17+i*3} color={c.primary} width={3} />
-      <Dot at={[x,y]} r={4} />
-      <Label x={i===2?248:x} y={y-26}>k{'₁₂₃₄'[i]} × {[1,2,2,1][i]}</Label>
-    </g>)}
+    <Label x={34} y={24} anchor="start">One part of the state</Label>
+    <Line from={[24,39]} to={[24,231]} />
+    <Line from={[24,231]} to={[376,231]} />
+    {[54,186,318].map((x,i)=><Label key={x} x={x} y={257}>{30*i} s</Label>)}
+    {points.slice(1).map((p,i)=><Line key={i} from={points[0]} to={p} dash="5 4" color={c.muted} />)}
+    {points.map(([x,y],i)=>{
+      const dy=23*rate(trial[i])*187/264;
+      return <g key={i}>
+        <Arrow x1={x-23} y1={y+dy} x2={x+23} y2={y-dy} color={c.primary} width={3} />
+        <Dot at={[x,y]} r={4} />
+        <Label x={x+[6,-22,52,0][i]} y={y+[-31,-33,23,-25][i]}>k{'₁₂₃₄'[i]} × {[1,2,2,1][i]}</Label>
+      </g>;
+    })}
   </>;
 }
 
@@ -61,7 +70,22 @@ function Bulge() {
     <Line from={[43,145]} to={[357,145]} />
     <Label x={200} y={23}>Pole</Label>
     <Label x={247} y={134}>Equator</Label>
-    <Label x={200} y={186}>J₂ ≈ 0.001083</Label>
+    <Label x={148} y={175}>J₂</Label>
+    <g transform="translate(0 275)">
+      <Label x={200} y={17}>Eastward orbit · tilt below 90°</Label>
+      <Line from={[26,133]} to={[375,133]} />
+      <ellipse cx="200" cy="133" rx="155" ry="57" transform="rotate(-30 200 133)" stroke={c.primary} strokeWidth="3" fill="none" />
+      <Arrow x1={92} y1={225} x2={92} y2={157} color={c.accent} width={3} />
+      <Arrow x1={308} y1={41} x2={308} y2={110} color={c.accent} width={3} />
+      <Label x={372} y={156} anchor="end">Equator</Label>
+      <Label x={200} y={253}>Ascending node on the equator</Label>
+      <Line from={[31,285]} to={[369,285]} />
+      <Dot at={[285,285]} />
+      <Arrow x1={274} y1={285} x2={127} y2={285} color={c.accent} />
+      <Dot at={[116,285]} color={c.accent} />
+      <Label x={285} y={311}>Now</Label>
+      <Label x={116} y={311}>Later · west</Label>
+    </g>
   </>;
 }
 
@@ -100,7 +124,7 @@ function Light() {
     {[1,2].map(n=>{
       const y=n*87;
       return <g key={n}>
-        {Array.from({length:2*n+1},(_,j)=><Arrow key={j} x1={19} y1={y+(j-n)*13} x2={75} y2={y+(j-n)*13} color={c.accent} head={7} />)}
+        {Array.from({length:3*n},(_,j)=><Arrow key={j} x1={19} y1={y-16*n+(j+0.5)*32/3} x2={75} y2={y-16*n+(j+0.5)*32/3} color={c.accent} head={7} />)}
         <rect x="81" y={y-16*n} width="13" height={32*n} stroke={c.primary} fill={c.primary} fillOpacity=".25" />
         <Label x={108} y={y+6} anchor="start">{n===1?'0.02':'0.04'} m²</Label>
         <Arrow x1={211} y1={y} x2={211+n*79} y2={y} color={c.primary} width={4} />
@@ -111,7 +135,7 @@ function Light() {
 }
 
 export default {
-  'start-date':[173,DateOffset], 'step-count':[195,Steps], 'rk-samples':[222,Slopes],
-  'step-error':[273,Errors], 'bulge-section':[276,Bulge], 'node-sign':[290,Drift],
+  'start-date':[173,DateOffset], 'step-count':[195,Steps], 'rk-samples':[274,Slopes],
+  'step-error':[273,Errors], 'bulge-section':[604,Bulge], 'node-sign':[290,Drift],
   'relative-wind':[235,Wind], 'light-push':[226,Light],
 };

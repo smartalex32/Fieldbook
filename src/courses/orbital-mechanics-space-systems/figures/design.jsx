@@ -63,7 +63,7 @@ function FixedPoint() {
     <Dot at={plot.point([0,0])} color={c.accent} r={6} />
     <Line from={plot.point([0.12,0.9])} to={plot.point([1.04,3.8])} />
     <Label x={plot.x(1.12)} y={plot.y(4.1)} anchor="start">No tilt</Label>
-    <Label x={plot.x(0)} y={plot.y(12)}>20° tilt</Label>
+    <Label x={plot.x(0.5)} y={plot.y(12)}>20° tilt</Label>
   </>;
 }
 

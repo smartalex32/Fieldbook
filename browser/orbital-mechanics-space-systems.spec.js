@@ -94,16 +94,16 @@ for (const width of [320, 1280]) {
       const set = (name, value) => lab.getByRole('slider', { name }).fill(String(value));
       const read = (name, value) => expect(metric(lab, name)).toHaveText(value);
       await page.goto(base + 'orbital-time-of-flight');
-      await read('Helper angle', '1.8135 rad');
+      await read('Helper angle', '1.8135 rad · 103.9°');
       await lab.getByRole('button', { name: '+¼ period', exact: true }).press('Enter');
-      await read('Angle from Earth', '180.0°');
+      await read('Angle from Earth', '3.1416 rad · 180.0°');
       await lab.getByRole('button', { name: 'Reset playback' }).click();
-      await read('Angle from Earth', '0.0°');
+      await read('Angle from Earth', '0.0000 rad · 0.0°');
       await set('Fraction of period', 0.25);
       await set('Eccentricity', 0);
-      await read('Angle from Earth', '90.0°');
+      await read('Angle from Earth', '1.5708 rad · 90.0°');
       await set('Fraction of period', 1);
-      await read('Angle from Earth', '360.0°');
+      await read('Angle from Earth', '6.2832 rad · 360.0°');
 
       await page.goto(base + 'impulsive-manoeuvres');
       await read('First burn', '0.458 km/s');
@@ -127,6 +127,8 @@ for (const width of [320, 1280]) {
 
       await page.goto(base + 'uncertainty-and-validation');
       await read('Combined', '63.25 m');
+      await expect(lab.getByRole('slider', { name: 'Prediction time' })).toHaveAttribute('max', '600');
+      await expect(lab.getByRole('status').filter({hasText: '43.6 m'})).toBeVisible();
       await lab.getByRole('button', { name: 'Play playback' }).press('Enter');
       await lab.getByRole('button', { name: 'Pause playback' }).press('Enter');
       await lab.getByRole('button', { name: 'Reset playback' }).press('Enter');
@@ -177,6 +179,12 @@ test('the enlarged first pass keeps its scale and a missed station falls back to
   const set = (name, v) => lab.getByRole('slider', { name }).fill(String(v));
   await expect(elevation).toContainText('Elapsed time (s)');
   await expect(metric(lab, 'First window')).toHaveText('0.00 s to 264.83 s');
+  await expect(lab).toContainText('Already in view at the start. Contact ends at 264.83 s.');
+  for (const [latitude, peak] of [[10, '41.8° at 143 s'], [20, '21.1° at 287 s']]) {
+    await set('Station latitude', latitude);
+    await expect(lab).toContainText('Peak elevation is '+peak);
+  }
+  await set('Station latitude', 0);
   const ticks = await elevation.locator('text').allTextContents();
   await set('Elevation mask', 30);
   await expect(metric(lab, 'First window')).toHaveText('0.00 s to 128.32 s');

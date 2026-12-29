@@ -25,6 +25,13 @@ function Rotations() {
   const [x1, y1] = project([0, 0, 0]);
   const steps = [{}, { argument: 60 }, { argument: 60, inclination: 30 }, { argument: 60, inclination: 30, raan: 90 }];
   return <>
+    {[[1.35,0,0],[0,1.52,0],[0,0,1.25]].map((v,i)=>{
+      const [x,y]=project(v);
+      return <g key={i}>
+        <Line from={[x1,y1]} to={[x,y]} color={c.muted} dash="4 4" />
+        <Label x={x+[13,0,-13][i]} y={y+[4,-9,3][i]}>{'xyz'[i]}</Label>
+      </g>;
+    })}
     {steps.map(({ argument = 0, inclination = 0, raan = 0 }, i) => {
       const [x2, y2] = project(perifocalToInertial([1, 0, 0], { argument: argument * RAD, inclination: inclination * RAD, raan: raan * RAD }));
       const color = [c.muted, c.secondary, c.violet, c.primary][i];
@@ -47,10 +54,18 @@ function Inverse() {
       <Line from={[x - 80, 151]} to={[x + 80, 151]} />
       <Line from={[x, 151]} to={[x, 41]} dash="4 3" />
       <Arrow x1={x} y1={151} x2={x + 100 * Math.sin(i * RAD)} y2={151 - 100 * Math.cos(i * RAD)} color={c.primary} width={3} />
-      <Label x={x - 9} y={79} anchor="end" fill={c.primary}>Normal</Label>
-      {i > 0 && <Arrow x1={x} y1={151} x2={x + 50} y2={151} color={c.accent} width={3.2} />}
-      <Dot at={[x,151]} color={c.ink} />
-      <Label x={x} y={186}>{i ? 'Node length 0.5' : 'No node'}</Label>
+      <Label x={x - 9} y={58} anchor="end">North</Label>
+      <Label x={x + (i ? 59 : 44)} y={i ? 47 : 80} fill={c.primary}>Normal</Label>
+      <Line from={[x-74,151-74*Math.tan(i*RAD)]} to={[x+74,151+74*Math.tan(i*RAD)]} color={c.secondary} width={2.5} />
+      <Label x={x-51} y={i ? 93 : 131} fill={c.secondary}>Orbit</Label>
+      <Label x={x-42} y={176}>Equator</Label>
+      {i > 0 && <>
+        <Line from={[x+50,65]} to={[x+50,151]} dash="4 3" />
+        <Line from={[x,151]} to={[x+50,151]} color={c.accent} width={4} />
+        <circle cx={x} cy="151" r="9" fill={c.plot} stroke={c.ink} strokeWidth="2" />
+        <path d={'M'+(x-5)+' 146l10 10m0-10l-10 10'} stroke={c.ink} strokeWidth="2" />
+      </>}
+      <Label x={x} y={225}>{i ? 'Horizontal part 0.5' : 'No node'}</Label>
     </g>;
   })}</>;
 }
@@ -102,7 +117,7 @@ function OpenClocks() {
 }
 
 export default {
-  'plane-state': [304, Plane], 'rotate-state': [264, Rotations], 'inverse-state': [206, Inverse],
+  'plane-state': [304, Plane], 'rotate-state': [264, Rotations], 'inverse-state': [246, Inverse],
   'sweep-clock': [311, Sweep],
   'auxiliary-circle': [350, () => <Clock auxiliary reading={ellipseReading((Math.PI / 2 - 0.25) / TAU, 0.25)} />],
   'orbital-time-of-flight': [374, () => <Clock reading={ellipseReading(0.25, 0.25)} />],

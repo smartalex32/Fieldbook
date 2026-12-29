@@ -22,7 +22,9 @@ export default function EclipseReserveLab() {
     <Line from={plot.point([minutes,0])} to={plot.point([minutes,nominal])} color={c.ink} dash="3 3" />
     <Dot at={plot.point([minutes,nominal])} r={6} />
     <Dot at={plot.point([minutes,delivered])} color={c.accent} />
-    <Label x={106} y={330} fill={c.primary}>Installed ━</Label>
-    <Label x={291} y={330} fill={c.accent}>Delivered ┄</Label>
+    <Line from={[32,325]} to={[76,325]} color={c.primary} width={3} />
+    <Label x={87} y={330} anchor="start" fill={c.primary}>Installed</Label>
+    <Line from={[216,325]} to={[260,325]} color={c.accent} width={3} dash="7 4" />
+    <Label x={271} y={330} anchor="start" fill={c.accent}>Delivered</Label>
   </Experiment>;
 }

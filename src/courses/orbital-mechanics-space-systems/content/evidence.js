@@ -44,7 +44,7 @@ Now take two different directions, $(0.6,0.8)$ with a +12 m residual and $(-0.8,
   labModelNote: 'Only height can change here. The lab uses a straight-line approximation near 600 km east and 800 km up. It applies only to small corrections.',
   questions: [
     { prompt: 'Two ground observations have sensitivity rows (1, 0) and (0, 1) and residuals +5 m and −3 m. What position correction can they recover?', answer: 'The independent rows constrain separate coordinates. The correction is (+5 m east, −3 m up).' },
-    { prompt: 'If both ground observations have sensitivity row (1, 0), what component is unobservable?', answer: 'The up correction is unobservable. Weights can reconcile differing east residuals but add no sensitivity to up.' }, { prompt: 'Doubling every observation weight leaves the estimated state unchanged in an unregularised fit. What happens to formal parameter standard deviations under that noise model?', answer: 'They shrink by 1/√2, because the covariance scales with the inverse information. The fit residuals provide an independent check of whether the changed noise assumption is plausible.' },
+    { prompt: 'If both ground observations have sensitivity row (1, 0), what component is unobservable?', answer: 'The up correction is unobservable. Weights can reconcile differing east residuals but add no sensitivity to up.' }, { prompt: 'Doubling every observation weight leaves the estimated state unchanged in a fit that uses only the readings. What happens to formal parameter standard deviations under that noise model?', answer: 'They shrink by 1/√2, because doubling every weight halves each variance. The fit residuals provide an independent check of whether the changed noise assumption is plausible.' },
   ],
   takeaways: 'Trace how measurement type, time, geometry and noise contribute to each estimated degree of freedom.',
   sources: [sources.covariance, sources.estimation],
@@ -64,13 +64,15 @@ export const validation = {
   mainFigure: 'spread-fan',
   conceptFigures: { 'Carry a covariance with its frame and epoch': 'variance-legs', 'Distinguish verification, fit and validation': 'validation-strip' },
   concepts: [
-    { title: 'Propagate a single along-track error first', text: math`The symbol $\delta$ marks an error. Start with a speed error of 0.1 m/s. If it stays constant for 600 seconds the position error grows by 60 m.
+    { title: 'Propagate a single along-track error first', text: math`The symbol $\delta$ marks an error. Start with a speed error of 0.1 m/s. First ignore curvature. The straight-line estimate gives a 60 m lead after 600 seconds.
+
+That estimate works only for the first few minutes. Start on a circle of radius 7000 km. At 200 s the estimate of 20 m is close to the two-body result of 19.4 m. By 600 s it already overstates the lead, 60 m against about 44 m. The extra speed raises the path. The craft slows and eventually falls behind. After one lap of the reference circle it trails by about 1.7 km.
 
 Write $s$ for distance along the orbit, $t$ for elapsed seconds, $\delta s_0$ for the initial position error and $\delta v_0$ for the initial speed error. Over a short interval with constant speed error,
 
 $$\delta s(t)=\delta s_0+t\delta v_0.$$
 
-The symbol $\sigma$ describes typical spread, measured by standard deviation. Independent errors tell us nothing about one another. For independent starting errors, add the variances, the squares of the spreads. A 20 m position spread and 60 m from speed give 400 + 3600 = 4000 m². Its square root is 63.25 m.` },
+The symbol $\sigma$ describes typical spread, measured by standard deviation. Independent errors tell us nothing about one another. For independent starting errors, add the variances, the squares of the spreads. In the straight-line estimate, a 20 m position spread and 60 m from speed give 400 + 3600 = 4000 m². Its square root is 63.25 m.` },
     { title: 'Carry a covariance with its frame and epoch', text: math`A covariance matrix records the variance of each quantity and how pairs of errors vary together. A positive speed error might, for instance, tend to occur with a positive position error. Then the independent calculation would miss part of the spread. Give the frame, units and time for the matrix.`,
       derivation: math`The state transition matrix $\Phi=\partial\mathbf x(t)/\partial\mathbf x(t_0)$ tells how a small error in state $\mathbf x$ at starting time $t_0$ affects the state at time $t$. Begin with covariance $P_0$. Add the covariance $Q$ of independent uncertainty accumulated after the start. With $T$ denoting transpose, the new covariance is
 
@@ -80,12 +82,12 @@ Each entry has the product of its two component units. For a change of frame, th
     { title: 'Describe prediction errors in meaningful directions', text: 'Give errors in three local directions. Radial (R) points out from Earth. Cross-track (N) points along the orbit normal. Take the cross product of N with R to get the transverse or along-track direction (T). This can differ from the direction of travel when the craft is climbing. An error in semimajor axis changes the orbital rate, so the along-track error can grow over time. Report the axes, reference path and elapsed time.' },
     { title: 'Distinguish verification, fit and validation', text: math`Verification checks the calculation against known answers, round trips and smaller steps. To judge the fit, look for a steady bias, errors that follow one another or unexpected scatter in the residuals.
 
-Validation uses independent evidence. Suppose the fit ends at 600 seconds. At 1200 seconds we predict a displacement of 100 m and observe 112 m. That is a +12 m residual on one forecast. Include the reference uncertainty and repeat across many cases to check how often the actual errors fall inside the predicted bounds.` },
+Validation uses independent evidence. In a separate test of a different forecast, suppose the fit ends at 600 seconds. At 1200 seconds we predict a displacement of 100 m and observe 112 m. That is a +12 m residual on one forecast. Include the reference uncertainty and repeat across many cases to check how often the actual errors fall inside the predicted bounds.` },
   ],
-  examples: [{ title: 'A simple along-track extrapolation', text: math`Assume a local constant-velocity error model over 600 s with independent along-track uncertainties $\sigma_s=20$ m and $\sigma_v=0.10$ m/s, and zero process noise. Then $\sigma_{s(t)}=\sqrt{20^2+(600\times0.10)^2}\approx63.25$ m. Real orbital coupling and initial cross-covariance change this approximation.` }],
+  examples: [{ title: 'A straight-line estimate of spread', text: math`Assume a local constant-velocity error model over 600 s with independent along-track uncertainties $\sigma_s=20$ m and $\sigma_v=0.10$ m/s, and zero process noise. Then $\sigma_{s(t)}=\sqrt{20^2+(600\times0.10)^2}\approx63.25$ m. This is the spread in a straight-line model. A curved path changes how speed errors affect position.` }],
   lab: 'drift-spread',
-  labPrompt: 'Move the prediction from now to 600 s. At what time does the contribution from speed catch up with that from the initial position?',
-  labModelNote: 'Starting spreads are 20 m and 0.1 m/s. The model assumes independent errors, constant speed error and no extra acceleration.',
+  labPrompt: 'Move the prediction from now to 600 s. In the straight-line model, at what time does the contribution from speed catch up with that from the initial position?',
+  labModelNote: 'The top plot combines independent spreads of 20 m and 0.1 m/s on a straight line. The lower plot compares a single +0.1 m/s error with and without orbital curvature. At 600 s the lead is about 44 m instead of 60 m. The extra speed raises the orbit. After one reference lap the craft is about 1.7 km behind.',
   questions: [{ prompt: 'A fit has small residuals over one ground pass, but a held-out pass shows a growing range error. What does this tell you?', answer: 'Agreement during the fit leaves uncertainty about prediction. Inspect weak states, timing or force-model errors and compare held-out errors across several geometries and forecast spans.' }],
   takeaways: 'Give the frame and time of the covariance. Test the forecast over the time span that matters to the observer.',
   sources: [sources.covariance, sources.estimation],

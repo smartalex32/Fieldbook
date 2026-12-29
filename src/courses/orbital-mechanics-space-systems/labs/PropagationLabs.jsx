@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
-import { Arrow, c, Dot, Label, Line } from '../figures/parts.jsx';
+import { c, Dot, Label, Line } from '../figures/parts.jsx';
 import { ChipToggle, ControlGroup, LabInstrument, PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Axes, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { compareForces, compareSteps } from './propagation-model.js';
@@ -127,36 +127,46 @@ export function PropagationLab() {
       <Metrics items={[
         ['Actual RK4 step', fixed(step, 2) + ' s'],
         ['Final position separation', finalSep.toFixed(3) + ' m'],
-        ['Relative energy drift', energyDrift.toExponential(2), Math.abs(energyDrift) > 1e-6 ? 'signal' : 'success'],
-        ['Relative angular momentum drift', momentumDrift.toExponential(2), Math.abs(momentumDrift) > 1e-6 ? 'signal' : 'success'],
+        ['Relative energy drift', energyDrift.toExponential(2)],
+        ['Relative angular momentum drift', momentumDrift.toExponential(2)],
       ]} />
     </LabInstrument>
   );
 }
 
 function Effects({ j2, rate, dragMag, srpMag }) {
-  return <svg role="img" aria-label="Mean node motion and initial drag and sunlight accelerations" viewBox="0 0 400 298" style={{ width: '100%', maxWidth: 510, alignSelf: 'center' }}>
-    <Label x={200} y={28}>{j2 ? 'Mean node drift (°/day)' : 'Bulge switched off'}</Label>
-    <Line from={[42,69]} to={[358,69]} />
-    {[-8,-4,0,4,8].map(n=><g key={n}>
-      <Line from={[200+n*19.75,63]} to={[200+n*19.75,75]} />
-      <Label x={200+n*19.75} y={96}>{n}</Label>
-    </g>)}
-    <Line from={[200,69]} to={[200+rate*19.75,69]} color={c.primary} width={6} />
-    <Dot at={[200+rate*19.75,69]} color={c.accent} r={6} />
-    <Label x={42} y={123}>West</Label>
-    <Label x={358} y={123}>East</Label>
-    {[[dragMag, 'Drag'],[srpMag, 'Sunlight']].map(([amount, name], i) => {
-      const y = 182+i*66;
-      const tip = 32 + 334 * Math.sqrt(amount / (i ? 6e-7 : 8e-5));
-      return <g key={name}>
-        <Label x={32} y={y-12} anchor="start">{name}</Label>
-        <Label x={371} y={y-12} anchor="end">{amount ? amount.toExponential(3) : '0'} m/s²</Label>
-        <Line from={[32,y]} to={[366,y]} color={c.grid} width={5} />
-        {amount > 0 && <Arrow x1={32} y1={y} x2={tip} y2={y} color={i ? c.accent : c.primary} width={4} />}
-      </g>;
-    })}
-    <Label x={200} y={283}>Initial magnitudes · separate scales</Label>
+  const x = value => 38 + (Math.log10(value)+8)*81;
+  const top = j2 ? 136 : 0;
+  return <svg role="img" aria-label="Starting accelerations on one logarithmic scale, with mean node drift when enabled"
+    viewBox={'0 0 400 '+(top+211)} style={{ width: '100%', maxWidth: 510, alignSelf: 'center' }}>
+    {j2 && <>
+      <Label x={200} y={28}>Mean node drift (°/day)</Label>
+      <Line from={[42,69]} to={[358,69]} />
+      {[-8,-4,0,4,8].map(n=><g key={n}>
+        <Line from={[200+n*19.75,63]} to={[200+n*19.75,75]} />
+        <Label x={200+n*19.75} y={96}>{n}</Label>
+      </g>)}
+      <Line from={[200,69]} to={[200+rate*19.75,69]} color={c.primary} width={6} />
+      <Dot at={[200+rate*19.75,69]} color={c.accent} r={6} />
+      <Label x={42} y={123}>West</Label>
+      <Label x={358} y={123}>East</Label>
+    </>}
+    <g transform={'translate(0 '+top+')'}>
+      {['10⁻⁸','10⁻⁷','10⁻⁶','10⁻⁵','10⁻⁴'].map((tick,i)=><g key={tick}>
+        <Line from={[38+81*i,44]} to={[38+81*i,141]} color={c.grid} />
+        <Label x={38+81*i} y={164}>{tick}</Label>
+      </g>)}
+      {[[dragMag,'Drag'],[srpMag,'Sunlight']].map(([amount,name],i)=>{
+        const y=53+i*75;
+        return <g key={name}>
+          <Label x={35} y={y-21} anchor="start">{name}</Label>
+          <Label x={365} y={y-21} anchor="end">{amount ? amount.toExponential(3) : '0'} m/s²</Label>
+          <Line from={[38,y]} to={[362,y]} />
+          {amount>0 && <Dot at={[x(amount),y]} r={7} color={i?c.accent:c.primary} />}
+        </g>;
+      })}
+      <Label x={200} y={196}>Acceleration (m/s²) · each step ×10</Label>
+    </g>
   </svg>;
 }
 
@@ -179,7 +189,8 @@ export function PerturbationLab({ air = false }) {
         captionLeft="Compared with central gravity alone" captionRight="Scale follows peak gap">
         <SeparationPlot samples={difference} label="Distance from the central gravity path" />
       </PlotStage>
-      <PlotStage formula="Mean drift" status={rateText} statusLive>
+      <PlotStage formula={j2 ? 'Mean drift' : 'Starting accelerations'}
+        status={j2 ? rateText : dragMag ? 'Drag '+dragMag.toExponential(2)+' m/s²' : srpMag ? 'Light '+srpMag.toExponential(2)+' m/s²' : '0 m/s²'} statusLive>
         <Effects {...{ j2, rate, dragMag, srpMag }} />
       </PlotStage>
     </div>
@@ -199,12 +210,15 @@ export function PerturbationLab({ air = false }) {
     </div>
     <Metrics items={[
       ['Final position separation', formatDistance(finalSep)],
+      ['Largest gap so far', formatDistance(Math.max(...difference.map(sample => sample.separation)))],
       ['Final semimajor axis difference', formatDistance(axisDelta)],
       ['First-order J2 nodal rate', rateText],
       ['Largest initial correction', dominant],
     ]} />
     <p className="lab-caption">Both paths start on the same 500 km circular orbit and use 20 s steps.
-      The arrows compare magnitudes on separate square-root scales. Full length is 8 × 10⁻⁵ m/s² for drag and 6 × 10⁻⁷ m/s² for light.
-      The node rate averages the effect of the bulge over an orbit.</p>
+      On this logarithmic scale a tenfold increase moves a dot one tick right. Zero has no dot.
+      {dragMag > 0 && srpMag > 0 && ' At the start, drag is '+(dragMag/srpMag).toFixed(1)+' times as strong as sunlight.'}
+      {dragMag > 0 && !j2 && !radiation && ' Drag leaves the craft ahead of the drag-free path. Its semimajor axis is '+formatDistance(-axisDelta)+' lower.'}
+      {j2 && ' The node rate averages the effect of the bulge over an orbit.'}</p>
   </LabInstrument>;
 }

@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import { compareForces, compareSteps } from '../src/courses/orbital-mechanics-space-systems/labs/propagation-model.js';
-import { driftSpread, upCorrection, weightedMean } from '../src/courses/orbital-mechanics-space-systems/labs/evidence-model.js';
+import { driftSpread, speedOffsets, upCorrection, weightedMean } from '../src/courses/orbital-mechanics-space-systems/labs/evidence-model.js';
 import { reserve, transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
 import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
@@ -16,7 +16,7 @@ import course from '../src/courses/orbital-mechanics-space-systems/course.js';
 import {
   acceleration, conicState, cross, dot, dragAcceleration, EARTH_RADIUS, EARTH_SPIN, earthFixedPosition,
   eccentricAnomaly, integrate, J2, j2Acceleration, keplerState, maximumDrawnAnomaly, MU, nodalRate,
-  norm, orbitPath, period, projectOrbit, RAD, SOLAR_PRESSURE, specificEnergy, sphericalAngles,
+  norm, orbitPath, peakElevation, period, projectOrbit, RAD, SOLAR_PRESSURE, specificEnergy, sphericalAngles,
   splitGroundTrack, stationElevation, subtract, trackSample, visibilityWindows, wrapSigned,
 } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-model.js';
 
@@ -357,6 +357,26 @@ test('the equatorial pass starts in view and ends sooner as the mask rises', () 
   }
 });
 
+test('peak elevation uses the first visible pass, including an overhead start, and both laps on a miss', () => {
+  const elements = orbitElements((EARTH_RADIUS + 600000) / 1000, 0, 55);
+  const duration = 2 * period(elements.periapsis);
+  for (const [latitude, time, degrees] of [[0,0,90], [10,142.64,41.84], [20,286.96,21.10], [85,null,null]]) {
+    const station = { latitude: latitude * RAD, longitude: 0 };
+    const sample = t => trackSample(elements, station, t);
+    const samples = Array.from({length:481}, (_, i) => sample(duration * i / 480));
+    const [window] = visibilityWindows(samples, t => sample(t).elevation, 10 * RAD);
+    const peak = peakElevation(samples, sample, window);
+    if (time === null) {
+      assert.equal(window, undefined);
+      assert.ok(peak.elevation < 10 * RAD);
+      assert.ok(samples.every(p => p.elevation <= peak.elevation));
+    } else {
+      near(peak.elapsed, time, 0.01);
+      near(peak.elevation / RAD, degrees, 0.01);
+    }
+  }
+});
+
 test('the three maximum steps land on the same final time and recover the displayed metre gaps', () => {
   const initial = conicState(orbitElements(7000, 0.2));
   const duration = period(8750000);
@@ -392,16 +412,20 @@ test('battery input, retained energy and delivery losses balance at both limits'
 test('range fits preserve sign, weight precise observations and combine independent errors', () => {
   for (const m of [-20, -12, 0, 12, 20]) near(0.8 * upCorrection(m), m, 1e-10);
   near(weightedMean([[30, 10], [-10, 20]]), 22, 1e-10);
-  for (const [seconds, expected] of [[0,20],[200,28.28],[600,63.25],[1200,121.66]]) {
+  const offsets = speedOffsets(600);
+  near(offsets[20][1], 19.4, 0.1);
+  near(offsets[60][1], 43.6, 0.1);
+  near(speedOffsets(period(7e6)).at(-1)[1], -1749, 1);
+  for (const [seconds, expected] of [[0,20],[200,28.28],[600,63.25]]) {
     near(driftSpread(seconds).combined, expected, 0.005);
   }
 });
 
-test('all 65 in-flow drawings have a unique place, title and caption', () => {
+test('all 67 in-flow drawings have a unique place, title and caption', () => {
   const ids = indexed.lessons.flatMap(lesson => lesson.concepts.flatMap(({ title }) =>
     title === lesson.figureAfter ? [lesson.mainFigure ?? lesson.id] : lesson.conceptFigures[title] ?? []));
-  assert.equal(ids.length, 65);
-  assert.equal(new Set(ids).size, 65);
+  assert.equal(ids.length, 67);
+  assert.equal(new Set(ids).size, 67);
   assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
   assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 12);
   for (const [title, caption] of Object.values(diagrams)) assert.ok(title && caption);

@@ -30,8 +30,8 @@ export default function Clock({ reading, auxiliary = false }) {
       <Line from={[195, 43]} to={[146, 73]} />
       <Label x={132} y={91} fill={c.primary}>Craft</Label>
     </> : <>
-      <Label x={98} y={21} fill={c.accent}>Clock hand</Label>
-      <Label x={304} y={21} fill={c.violet}>Helper circle</Label>
+      <Label x={98} y={21} fill={c.accent}>Clock hand ●</Label>
+      <Label x={304} y={21} fill={c.violet}>Point on circle ○</Label>
       <Label x={98} y={358} fill={c.ink}>Earth ●</Label>
       <Label x={304} y={358} fill={c.primary}>Craft ●</Label>
     </>}

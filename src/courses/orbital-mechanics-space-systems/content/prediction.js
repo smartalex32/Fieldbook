@@ -21,7 +21,7 @@ For a positive Earth turn $\theta$, rotate the spacecraft’s components back by
 Earth-centred inertial (ECI) and Earth-centred Earth-fixed (ECEF) each describe a family of frames. When sharing data, name the actual frames. Examples include the Geocentric Celestial Reference Frame (GCRF) and a specific version of the International Terrestrial Reference Frame (ITRF).` },
     { title: 'Include the change in the axes when converting velocity', text: math`Try a ground mark that moves east at 465.1 m/s in space. The ground axes carry it east at exactly that speed. Subtract 465.1 m/s and the mark is stationary in the ground frame.
 
-For a spacecraft, first rotate the velocity into the new axes, then subtract the velocity the spinning frame would give a point there. This correction matters for the rate of change of range and for speed relative to moving air.`,
+For a spacecraft, first rotate the velocity into the new axes, then subtract the velocity the spinning frame would give a point there. This correction matters for how quickly the distance to a station changes and for speed relative to moving air.`,
       derivation: math`Let $C$ rotate components from inertial to fixed axes at the same instant. For position $\mathbf r$ and velocity $\mathbf v$, subscripts F and I identify the axes. With a shared origin the position is $\mathbf r_F=C\mathbf r_I$. Differentiating the product gives
 
 $$\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I.$$
@@ -31,7 +31,7 @@ Here $\dot C$ is the change in the matrix per second. For spin about the shared 
 
 Record the station latitude, longitude, date and height above the ellipsoid. Name the datum, the reference used to define the coordinates. A height above mean sea level needs conversion first.` },
   ],
-  examples: [{ title: 'A point carried along by Earth', text: math`At the equator with spin rate $\omega$ and radius $r=6378.137$ km, the speed due to rotation is $\omega r\approx465.1$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.1,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
+  examples: [{ title: 'A point carried along by Earth', text: math`At the equator with spin rate $\omega_E$ and radius $r=6378.137$ km, the speed due to rotation is $\omega_E r\approx465.1$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.1,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
   questions: [{ prompt: 'At a spin angle of 90°, where does an inertial position on +x appear in fixed components?', answer: 'Along −y in fixed coordinates. The axes have turned +90°, so use the −90° component rotation.' }],
   takeaways: 'Give the direction and date of a frame change. Include the motion of the axes when converting velocity.',
   sources: [sources.iers, sources.esa, sources.frames],
@@ -52,7 +52,7 @@ export const time = {
   concepts: [
     { title: 'A timestamp has a scale', text: math`A time scale tells us how to count and label seconds. International Atomic Time (TAI) counts continuously. Terrestrial Time (TT) keeps the same rate. Add 32.184 seconds to the TAI reading to get the TT reading for the same event.
 
-Coordinated Universal Time (UTC) labels civil dates and can include an extra leap second. Convert UTC labels to elapsed seconds with a time library and the leap-second history before calculating motion. Universal Time 1 (UT1) follows Earth’s turn. Published values of UT1 minus UTC connect the two.` },
+Coordinated Universal Time (UTC) labels civil dates and can include an extra leap second. On 30 June 2015 the clock read 23:59:59, then 23:59:60, then 00:00:00 on 1 July. The first and last labels look one second apart but two seconds passed. Convert UTC labels to elapsed seconds with a time library and the leap-second history before calculating motion. Universal Time 1 (UT1) follows Earth’s turn. Published values of UT1 minus UTC connect the two.` },
     { title: 'Account for each motion of Earth’s axes', text: math`Using a rotation time one second too late shifts the map by about 465.1 m at the equator. For precise work we also need to know how the pole moves.
 
 The International Earth Rotation and Reference Systems Service (IERS) gives a rotation $C_{C\leftarrow T}=Q R W$ from terrestrial to celestial coordinates. Read from the right. $W$ allows for the pole moving relative to the ground. $R$ turns Earth using UT1. $Q$ places the pole in space, including a slow change called precession, smaller oscillations called nutation and measured corrections. Transpose the matrix for the reverse rotation at the same instant.
@@ -63,7 +63,7 @@ Earth orientation parameters (EOP) give polar motion, UT1 minus UTC and pole off
   examples: [{ title: 'A one-second spin mismatch', text: math`Hold the spacecraft fixed in space. At Earth’s spin rate $\omega_E$, a UT1 error of $\Delta t=1$ s moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcseconds), about 465.1 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
   questions: [{ prompt: 'A 2016-12-31 UTC timestamp goes from 23:59:59 to 2017-01-01 00:00:00 across an inserted leap second. What elapsed time should a dynamics model receive?', answer: '2 s. The civil label 23:59:60 came in between. Convert both endpoints with a leap-aware time scale.' }],
   takeaways: 'Use UT1 for Earth rotation and a continuous elapsed duration for integration. Record the data used to link them.',
-  sources: [sources.iers, sources.parameters, sources.frames],
+  sources: [sources.leapSeconds, sources.iers, sources.parameters, sources.frames],
 };
 
 export const visibility = {
@@ -81,7 +81,7 @@ export const visibility = {
   concepts: [
     { title: 'Project a propagated position', text: math`The point directly underneath is the **sub-satellite point**. Join these points to draw the ground track. Split the line at the map edge. Going east from +179° to −179° crosses only 2° of longitude.
 
-On a sphere, first rotate the position into the Earth-fixed components $x_F,y_F,z_F$. Measure east longitude $\lambda$ around the equator and geocentric latitude $\phi$ up from it.
+On a sphere, first rotate the position into the Earth-fixed components $x_F,y_F,z_F$. The function atan2(y, x) uses both signs to pick the right quarter of the circle for the direction of (x, y). Measure east longitude $\lambda$ around the equator and geocentric latitude $\phi$ up from it.
 
 $$\lambda=\operatorname{atan2}(y_F,x_F)$$
 
@@ -101,9 +101,9 @@ To find either boundary, subtract the mask from each elevation. Look for a chang
   ],
   examples: [{ title: 'An equatorial circuit misses its old longitude', text: math`For a circular orbit of radius 7000 km, $T\approx5828.5$ s. After one orbit the inertial position returns while Earth turns about $24.35^\circ$ east. The sub-satellite longitude at that point is about $24.35^\circ$ farther west, modulo the longitude wrap.` }],
   lab: 'ground-track',
-  labPrompt: 'Raise the mask from 10° to 30°. How much of the first window remains? Move the station north and watch the elevation curve.',
+  labPrompt: 'Raise the mask from 10° to 30°. How much of the first window remains? Set the mask back to 10° and move the station from 0° to 20° north. When does the highest point come, and how high is it?',
   labModelNote: 'The lab follows two circular orbits over a uniformly spinning sphere. At the start, zero longitude lines up with the inertial x axis. It checks 480 intervals and refines crossings. A short pass between samples can be missed.',
-  questions: [{ prompt: 'At one instant the local range vector in east, north and up is (300, 400, 200) km. Is elevation above a 25° mask?', answer: 'Horizontal range is 500 km and elevation is atan2(200, 500) = 21.8°. This instant is below the mask.' }],
+  questions: [{ prompt: 'At one instant the arrow from the station to the craft in east, north and up is (300, 400, 200) km. Is elevation above a 25° mask?', answer: 'Horizontal range is 500 km and elevation is atan2(200, 500) = 21.8°. This instant is below the mask.' }],
   takeaways: 'Inertial repetition, ground-track repetition and a usable station pass are separate tests.',
   sources: [sources.esa, sources.iers],
 };
@@ -143,7 +143,7 @@ Keep the forces, starting state and comparison time fixed. Check the position ga
   examples: [{ title: 'A convergence check', text: 'Suppose an RK4 trajectory differs from Kepler by 32 m after one orbit at a 60 s step. Fourth-order behaviour would predict roughly 2 m at 30 s and 0.125 m at 15 s, at the same comparison time. A persistent 20 m error across refinement suggests checking initial state, frame and reference, or looking for a dominant non-integration error.' }],
   lab: 'propagation-comparison',
   labPrompt: 'Halve the maximum step twice from 120 s. Read the final gap each time. Increase eccentricity and repeat.',
-  labModelNote: 'Both paths start at periapsis, 7000 km from Earth’s centre. Only point-mass gravity acts. The solver takes enough equal steps to finish exactly one period without exceeding your limit. It measures numerical error against Kepler’s solution.',
+  labModelNote: 'Both paths start at periapsis, 7000 km from Earth’s centre. Only point-mass gravity acts. At eccentricity 0.20 the gap falls by factors of about 21 and then 19. The factor approaches 16 with smaller steps. The solver takes enough equal steps to finish exactly one period without exceeding your limit. It measures numerical error against Kepler’s solution.',
   questions: [{ prompt: 'Two numerical models converge under refinement but stay 800 m apart. What controlled experiment would isolate the force model difference?', answer: 'Start from the same position and velocity, propagate over the same dates in the same frame, and use the same integrator settings. Toggle one force at a time and verify that each comparison is stable under refinement.' }],
   takeaways: 'A convergence result verifies a numerical calculation under its force assumptions. Validate against independent evidence for a physical prediction.',
   sources: [sources.rk, sources.timeOfFlight, sources.forces],
@@ -152,8 +152,8 @@ Keep the forces, starting state and comparison time fixed. Check the position ga
 export const oblateness = {
   id: 'oblateness-and-node-drift',
   title: 'Oblateness and J2 node drift',
-  summary: 'Use the leading non-spherical gravity term to explain precession of the orbital plane.',
-  outcome: 'Estimate the direction and magnitude of secular nodal drift.',
+  summary: 'Use the leading non-spherical gravity term to explain the slow turning of the orbit plane (precession).',
+  outcome: 'Estimate the direction and magnitude of long-term nodal drift.',
   minutes: 14,
   markdown: true,
   prerequisites: ['propagation-methods', 'classical-elements'],
@@ -162,7 +162,7 @@ export const oblateness = {
   mainFigure: 'bulge-section',
   conceptFigures: { 'Use the long-term rate of drift': 'node-sign' },
   concepts: [
-    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth is slightly wider at the equator than from pole to pole. $J_2$ is a number describing the leading effect of that bulge on gravity. It is about 0.001083 and has no units. The extra pull can turn the orbit plane. That moves the ascending node, the northward crossing of the equator.`,
+    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth is slightly wider at the equator than from pole to pole. $J_2$ is a number describing the leading effect of that bulge on gravity. It is about 0.001083 and has no units. The bulge pulls the high parts of a tilted orbit back towards the equator. As the craft moves, the plane swings sideways like the axis of a spinning top. That moves the ascending node, the northward crossing of the equator.`,
       derivation: math`The correction is called zonal because it has the same form at every longitude. Use $J_2=0.00108263$, equatorial radius $R_E=6378137$ m and Earth’s gravitational parameter $\mu$. Measure the position components $x,y,z$ in metres with z north. Let $r$ be the distance from Earth’s centre. The extra acceleration is
 
 $$
@@ -204,7 +204,7 @@ export const nonGravity = {
   mainFigure: 'relative-wind',
   conceptFigures: { 'Photons transfer momentum': 'light-push' },
   concepts: [
-    { title: 'Drag uses velocity through the atmosphere', text: math`Subtract the air’s velocity first. The arrow left over is $\mathbf v_{\mathrm{rel}}$, the craft’s velocity through the air. With the craft at 8000 m/s and air at 500 m/s in the same direction, the relative speed is 7500 m/s. Drag points the other way.
+    { title: 'Drag uses velocity through the atmosphere', text: math`Subtract the air’s velocity first. The arrow left over is $\mathbf v_{\mathrm{rel}}$, the craft’s velocity through the air. With the craft at 8000 m/s and air at 500 m/s in the same direction, the relative speed is 7500 m/s. Drag points the other way. It takes energy from the orbit, so the craft sinks to a lower path. There a lap takes less time, so the craft gradually moves ahead of where it would have been without air.
 
 Use density $\rho$ in kg/m³, drag coefficient $C_D$, exposed area $A$ in m² and mass $m$ in kg. The drag acceleration is
 

@@ -48,18 +48,21 @@ function Sky() {
 
 function Frames() {
   return <>{[0,90].map((a,k) => {
-    const x=94 + k * 205;
-    const start=[x,124], tip=polar(start,68,a);
+    const x=84 + k * 200;
+    const start=[x,124], tip=polar(start,56,a);
     return <g key={a}>
       <Label x={x} y={24}>Turn {a}°</Label>
-      <Globe x={x} y={124} r={68} />
+      <Globe x={x} y={124} r={56} />
       <Line from={[x-73,124]} to={[x+78,124]} dash="5 4" />
       <Line from={[x,201]} to={[x,44]} dash="5 4" />
       <Line from={start} to={tip} color={c.primary} width={4} />
-      <Dot at={tip} r={6} />
+      <Line from={start} to={polar(start,56,a+90)} color={c.primary} width={4} />
+      <Label x={x+(k ? 17 : 60)} y={k?63:111}>x</Label>
+      <Label x={x-(k ? 59 : 15)} y={k?111:63}>y</Label>
+      <Craft at={[x+90,124]} />
       {k===1 && <Turn centre={start} r={41} start={0} end={90} />}
-      <Label x={x} y={229}>{k ? 'Space (0, R)' : 'Space (R, 0)'}</Label>
-      <Label x={x} y={256} fill={c.primary}>Ground (R, 0)</Label>
+      <Label x={x} y={229}>Space (r, 0)</Label>
+      <Label x={x} y={256} fill={c.primary}>{k ? 'Ground (0, −r)' : 'Ground (r, 0)'}</Label>
     </g>;
   })}</>;
 }
@@ -93,6 +96,12 @@ function Rulers() {
     })}
     <Span x1={260} x2={319} y={106} />
     <Label x={289} y={94}>1 s</Label>
+    <Label x={200} y={231}>UTC · 30 June to 1 July 2015</Label>
+    <Line from={[57,264]} to={[343,264]} />
+    {['23:59:59','23:59:60','00:00:00'].map((time,i)=><g key={time}>
+      <Dot at={[57+143*i,264]} color={i===1 ? c.accent : c.primary} />
+      <Label x={57+143*i} y={293}>{time}</Label>
+    </g>)}
   </>;
 }
 
@@ -118,8 +127,8 @@ function Seam() {
     <Line from={plot.point([-180,0])} to={plot.point([-149,8])} color={c.primary} width={3} />
     <Dot at={plot.point([179,-0.26])} />
     <Dot at={plot.point([-179,0.26])} color={c.accent} />
-    <Label x={77} y={124} anchor="start">2 · −179°</Label>
-    <Label x={349} y={82} anchor="end">1 · +179°</Label>
+    <Label x={69} y={124} anchor="start">2 · −179°</Label>
+    <Label x={358} y={82} anchor="end">1 · +179°</Label>
   </>;
 }
 
@@ -152,7 +161,7 @@ function Pass() {
         <Line from={plot.point([0,mask])} to={plot.point([300,mask])} dash="5 4" color={c.accent} />
         <Dot at={point} color={c.accent} />
         <Line from={point} to={[point[0]+14,point[1]-(i?53:42)]} />
-        <Label x={point[0]+14} y={point[1]-(i?61:50)}>{end.toFixed(1)} s</Label>
+        <Label x={point[0]+14} anchor={i?"end":"middle"} y={point[1]-(i?61:50)}>{end.toFixed(1)} s</Label>
         {i===1&&<Label x={51} y={point[1]+4} anchor="end">10</Label>}
       </g>;
     })}
@@ -161,6 +170,6 @@ function Pass() {
 
 export default {
   'spin-shift':[284,Shift], 'sky-line':[243,Sky], 'reference-frames':[276,Frames],
-  'moving-axes':[194,Motion], 'clock-rulers':[215,Rulers], 'meridian-error':[273,Wedge],
+  'moving-axes':[194,Motion], 'clock-rulers':[311,Rulers], 'meridian-error':[273,Wedge],
   'wrap-track':[217,Seam], 'local-sky':[250,Overhead], 'mask-window':[304,Pass],
 };

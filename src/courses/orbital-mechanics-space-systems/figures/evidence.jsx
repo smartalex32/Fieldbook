@@ -75,6 +75,8 @@ function Intersection() {
     <Curve plot={plot} fn={t=>(12-.6*t)/.8} />
     <Curve plot={plot} values={[[-8,-4],[16,28]]} color={c.secondary} dash="7 4" />
     <Dot at={plot.point([4,12])} color={c.accent} r={6} />
+    <Label x={143} y={65} fill={c.primary}>+12 m reading</Label>
+    <Label x={253} y={94} anchor="end" fill={c.secondary}>+4 m reading</Label>
     <Label x={208} y={137}>(4, 12)</Label>
   </>;
 }

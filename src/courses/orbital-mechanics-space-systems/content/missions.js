@@ -61,7 +61,7 @@ A tilted circle moves north and south in the sky. An oval orbit also changes spe
 
 Earth’s equatorial bulge, represented by the gravity coefficient $J_2$, turns the node east for an inclination just above 90°. To repeat the ground track the orbit cycles must also line up with Earth’s turns after allowing for this drift. Check the actual return times separately.` },
   ],
-  examples: [{ title: 'Size a geostationary orbit', text: math`Set period $T$ to 86,164 s. With Earth’s gravitational parameter $\mu$ in km³/s² the orbital radius is $a=[\mu(T/(2\pi))^2]^{1/3}\approx42164$ km from Earth’s centre. Subtract 6378.137 km to get roughly 35,786 km equatorial altitude.` }, { title: 'Select a coastal observing orbit', text: 'A coastal survey needs a short imaging range and comparable sunlight between visits. Compare a candidate low Sun-synchronous orbit with a geostationary platform. Start with the low Sun-synchronous orbit for the shorter range and consistent local solar time. Then test revisit against the chosen coastline and instrument swath, because Sun synchronism alone does not establish revisit. A weather desk that needs nearly continuous wide-region imagery could favour the geostationary platform if the resolution and viewing geometry meet its needs.' }],
+  examples: [{ title: 'Size a geostationary orbit', text: math`Set period $T$ to 86,164 s. With Earth’s gravitational parameter $\mu$ in km³/s² the orbital radius is $a=[\mu(T/(2\pi))^2]^{1/3}\approx42164$ km from Earth’s centre. Subtract 6378.137 km to get roughly 35,786 km equatorial altitude.` }, { title: 'Select a coastal observing orbit', text: 'A coastal survey needs a short imaging range and comparable sunlight between visits. Compare a candidate low Sun-synchronous orbit with a geostationary platform. Start with the low Sun-synchronous orbit for the shorter range and consistent local solar time. Then test revisit against the chosen coastline and the width of ground the instrument images (its swath), because Sun synchronism alone does not establish revisit. A weather desk that needs nearly continuous wide-region imagery could favour the geostationary platform if the resolution and viewing geometry meet its needs.' }],
   questions: [{ prompt: 'What initial inclination would you try for a circular 7000 km radius Sun-synchronous orbit in the J2 rate model?', answer: math`For inclination $i$, use $\cos i=-0.9856/7.195\approx-0.1370$, where 7.195°/day is the magnitude of the rate prefactor. This gives $i\approx97.9^\circ$. Verify local solar time and revisit with a force and frame model suited to the mission.` }],
   takeaways: 'Match the orbit to the observing requirement. Revisit, lighting and station passes involve different geometry.',
   sources: [sources.esa, sources.parameters, sources.j2],
@@ -78,11 +78,12 @@ export const tle = {
   intuition: 'A timetable was printed last week. How far can you trust it today? For an orbit prediction, check the date the numbers describe and how they were fitted.',
   figureAfter: 'Decode the epoch and units first',
   mainFigure: 'tle-digits',
-  conceptFigures: { 'Mean elements belong to the model that fitted them': 'model-time' },
+  conceptFigures: { 'Read the archived Vanguard 1 record': 'vanguard-fields', 'Mean elements belong to the model that fitted them': 'model-time' },
   concepts: [
     { title: 'Decode the epoch and units first', text: math`An epoch is the time the fitted numbers describe. In a two-line element set (TLE), each field has a fixed position. Some fields save space by leaving out the decimal point. For eccentricity put it before all seven digits. The example 0012500 means 0.0012500.
 
 Line 1 gives identifiers, the epoch as a two-digit year and a day of year with a fractional part, and a fitted drag term called BSTAR (B*). Line 2 gives inclination, right ascension of the ascending node (RAAN), eccentricity, argument of periapsis, mean anomaly and mean motion in revolutions per day. Check field widths, matching catalogue numbers and the check digit on each line. Save the original lines, source, epoch and retrieval time.` },
+    { title: 'Read the archived Vanguard 1 record', text: 'Read the two lines below from top to bottom. The first five digits after the line number identify the same object on both lines. In the epoch, 00 means 2000. The rest counts days from 1 January, with day 1 starting at midnight.\n\nCelesTrak reports that the available five-digit catalogue numbers ran out on 11 July 2026. Newly catalogued objects have six-digit numbers starting at 100000. For those objects use formats such as CSV, JSON or XML. These mean elements still go with SGP4.' },
     { title: 'Mean elements belong to the model that fitted them', text: math`At 15 revolutions per day the mean cycle lasts 86,400 ÷ 15 = 5760 seconds. A station pass depends on the whole trajectory and the station location.
 
 The fitted mean elements belong to the Simplified General Perturbations 4 model (SGP4). It selects the near-Earth or deep-space calculation. Putting these numbers straight into Kepler’s equation loses corrections built into the fit. Match the implementation and gravity constants to the reference, commonly WGS-72 for Vallado comparisons.
@@ -90,10 +91,10 @@ The fitted mean elements belong to the Simplified General Perturbations 4 model 
 The output gives position and velocity in the true equator and mean equinox frame (TEME). Use a documented convention to change frames at the output time.` },
     { title: 'Separate algorithm benchmarks from prediction accuracy', text: math`First check the calculation against published SGP4 positions and velocities at matching times and settings. To judge real predictions, compare newer and older records with independent measurements at several times after the epoch. Manoeuvres and changes in air density can shift a prediction. A standard TLE gives no covariance, the table of uncertainties and how they vary together.` },
   ],
-  examples: [{ title: 'Read two synthetic line-2 fields', text: 'An eccentricity field 0012500 decodes to 0.0012500. A mean motion of 15 rev/day suggests a timescale of 86400/15 = 5760 s (96 min). It is a diagnostic conversion of a mean element, with actual position and velocity determined by SGP4.' }],
-  questions: [{ prompt: 'A TEME vector and a vector in the Geocentric Celestial Reference Frame (GCRF) for the same date differ by kilometres. What check comes before concluding either orbit is inaccurate?', answer: 'Transform to a common frame with a documented, same-epoch transform. Also check time scale and units before interpreting the difference.' }],
+  examples: [{ title: 'Decode the Vanguard fields', text: 'The epoch 00179.78495062 means day 179 of 2000, with 0.78495062 of that day gone. The seven digits 1859667 mean eccentricity 0.1859667. In BSTAR, 28098-4 means 0.28098 × 10⁻⁴, or 0.000028098 in inverse Earth radii.' }, { title: 'Read two synthetic line-2 fields', text: 'An eccentricity field 0012500 decodes to 0.0012500. A mean motion of 15 rev/day suggests a timescale of 86400/15 = 5760 s (96 min). It is a diagnostic conversion of a mean element, with actual position and velocity determined by SGP4.' }],
+  questions: [{ prompt: 'Read the inclination and mean motion from line 2 of the Vanguard record. What units go with each?', answer: 'The inclination is 34.2682°. The mean motion is 10.82419157 revolutions per day.' }, { prompt: 'A TEME vector and a vector in the Geocentric Celestial Reference Frame (GCRF) for the same date differ by kilometres. What check comes before concluding either orbit is inaccurate?', answer: 'Transform to a common frame with a documented, same-epoch transform. Also check time scale and units before interpreting the difference.' }],
   takeaways: 'Carry the element epoch, SGP4 version and TEME convention through to the validation record.',
-  sources: [sources.tle, sources.gp, sources.changes],
+  sources: [sources.tle, sources.gpFormats, sources.gp, sources.changes],
 };
 
 export const subsystems = {
@@ -138,11 +139,12 @@ export const environment = {
   intuition: 'A rechargeable lamp wears out after repeated use. How many cycles should a satellite battery survive?',
   figureAfter: 'Exposure depends on the orbit and vehicle',
   mainFigure: 'cycle-ruler',
-  conceptFigures: { 'Turn hazards into quantities and tests': 'cycle-margin' },
+  conceptFigures: { 'Distinguish two effects of radiation': 'radiation-effects', 'Turn hazards into quantities and tests': 'cycle-margin' },
   concepts: [
     { title: 'Exposure depends on the orbit and vehicle', text: math`Exposure counts what reaches a part over time. One eclipse every 96 minutes means 1440 ÷ 96 = 15 battery cycles a day if every lap includes an eclipse. The same schedule heats and cools the spacecraft repeatedly.
 
-Shielding and orientation affect what reaches each part. Radiation can build up a dose or a single particle can upset electronics. In low orbit, individual oxygen atoms can damage exposed materials. Uneven electric charge can cause a discharge. Changes in air density also change drag and orbital lifetime.` },
+Shielding and orientation affect what reaches each part. In low orbit, individual oxygen atoms can damage exposed materials. Uneven electric charge can cause a discharge. Changes in air density also change drag and orbital lifetime.` },
+    { title: 'Distinguish two effects of radiation', text: 'Radiation can gradually damage a part. The slow build-up is called total dose. A single particle can also upset a chip in an instant. This is a single-event effect. A part can pass a total-dose test and still need a way to recover after one upset.' },
     { title: 'Turn hazards into quantities and tests', text: math`A test needs both a level and a duration. Over 180 days our battery would see 2700 cycles. Choose an extra 20% for this example and test 3240 cycles. Set the temperature and how deeply to discharge it each time.
 
 Test operating modes in a vacuum at the hottest and coldest expected temperatures. Estimate radiation behind the shielding and test individual particle effects separately. Check whether the equipment reports faults, restarts and can still do essential jobs after a failure.` },

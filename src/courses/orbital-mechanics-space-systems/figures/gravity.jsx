@@ -78,7 +78,7 @@ function Radius() {
     <Label x={29} y={34}>+y</Label><Label x={377} y={139}>+x</Label>
     <Dot at={[x, 116]} color={c.ink} /><Label x={x} y={141}>Centre</Label>
     <Arrow x1={310} y1={116} x2={310} y2={26} width={3} color={c.accent} head={11} />
-    <Label x={242} y={36} anchor="end">7.55 km/s</Label>
+    <Label x={320} y={36} anchor="start">7.55 km/s</Label>
     <Arrow x1={310} y1={116} x2={195} y2={116} width={3} head={11} />
     <Label x={224} y={101}>Gravity</Label><Dot at={[310, 116]} r={6} />
     <Line from={[310, 124]} to={[310, 215]} dash="3 4" />

@@ -31,12 +31,14 @@ function Image() {
 function Schedule() {
   const x=t=>99+2.9*t;
   return <>
-    <rect x={x(80)} y={30} width={x(86)-x(80)} height="124" fill={c.primary} fillOpacity=".17" />
+    <rect x={x(80)} y={84} width={x(86)-x(80)} height="70" fill={c.primary} fillOpacity=".17" />
     {['Light','Contact'].map((t,i)=><Label key={t} x={84} y={72+66*i} anchor="end">{t}</Label>)}
     <Line from={[99,66]} to={[x(64),66]} color={c.accent} width={24} />
     <Line from={[x(64),66]} to={[x(96),66]} color={c.muted} width={24} />
     <Line from={[99,132]} to={[x(96),132]} />
     <Line from={[x(80),132]} to={[x(86),132]} color={c.primary} width={22} />
+    <Span x1={x(64)} x2={x(96)} y={38} />
+    <Label x={x(32)} y={23}>Sunlight</Label>
     <Label x={x(80)} y={23}>Eclipse</Label>
     <Label x={x(83)} y={111}>80–86</Label>
     {[0,32,64,96].map(t=><g key={t}>
@@ -44,6 +46,55 @@ function Schedule() {
       <Label x={x(t)} y={184}>{t}</Label>
     </g>)}
     <Label x={238} y={212}>Orbit time (min)</Label>
+  </>;
+}
+
+// The same archived Vallado case used by TleCheck in the Orekit workflow.
+const vanguard = [
+  ['1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753', [
+    [2,7,'Catalogue number'],[7,8,'Classification'],[9,17,'Launch identifier'],[18,32,'Epoch'],
+    [33,43,'First rate term'],[44,52,'Second rate term'],[53,61,'BSTAR'],[62,63,'Ephemeris type'],
+    [64,68,'Set number'],[68,69,'Check digit'],
+  ]],
+  ['2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667', [
+    [2,7,'Catalogue number'],[8,16,'Inclination (°)'],[17,25,'Node (°)'],[26,33,'Eccentricity'],
+    [34,42,'Periapsis angle (°)'],[43,51,'Mean anomaly (°)'],[52,63,'Motion (rev/day)'],
+    [63,68,'Revolution number'],[68,69,'Check digit'],
+  ]],
+];
+
+function Record() {
+  return vanguard.map(([line,fields],i)=><g key={i} transform={'translate(0 '+i*343+')'}>
+    <Label x={18} y={26} anchor="start" fill={c.primary}>Line {line[0]} · Vanguard 1</Label>
+    {fields.map(([start,end,name],j)=>{
+      const y=56+j*29;
+      return <g key={name}>
+        <Line from={[18,y+10]} to={[380,y+10]} color={c.grid} />
+        <Label x={20} y={y} anchor="start">{name}</Label>
+        <Label x={378} y={y} anchor="end" fill={c.secondary}>{line.slice(start,end).trim()}</Label>
+      </g>;
+    })}
+  </g>);
+}
+
+function Radiation() {
+  return <>
+    <Label x={106} y={24}>Total dose</Label>
+    <Label x={300} y={24}>One particle</Label>
+    <Line from={[27,48]} to={[27,194]} />
+    <Line from={[27,194]} to={[183,194]} />
+    <Line from={[27,69]} to={[183,69]} color={c.accent} dash="6 4" />
+    <Label x={106} y={58}>Part limit</Label>
+    <Line from={[27,194]} to={[177,79]} color={c.primary} width={4} />
+    <Label x={105} y={222}>Time</Label>
+    <rect x="266" y="98" width="68" height="62" rx="5" fill={c.secondary} fillOpacity=".14" stroke={c.secondary} strokeWidth="2" />
+    {[108,122,136,150].map(y=><g key={y}>
+      <Line from={[255,y]} to={[266,y]} /><Line from={[334,y]} to={[345,y]} />
+    </g>)}
+    <Arrow x1={245} y1={49} x2={296} y2={118} color={c.accent} width={3} />
+    <Dot at={[300,125]} color={c.accent} />
+    <Arrow x1={300} y1={165} x2={300} y2={196} />
+    <Label x={300} y={222}>Restart</Label>
   </>;
 }
 
@@ -129,6 +180,7 @@ function Margin() {
 }
 
 export default {
+  'vanguard-fields':[655,Record], 'radiation-effects':[242,Radiation],
   'store-image':[188,Image], 'sun-contact':[230,Schedule], 'tle-digits':[202,Digits],
   'model-time':[226,Cycles], 'spacecraft-subsystems':[345,Downlink], 'dark-load':[230,Battery],
   'cycle-ruler':[226,()=> <Cycles eclipse />], 'cycle-margin':[161,Margin],

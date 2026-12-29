@@ -230,7 +230,14 @@ Check for a nearly zero vector before dividing by its length.` },
 | $R_x(30^\circ)$ | $(0.500,0.750,0.433)$ | $(-0.866,0.433,0.250)$ |
 | $R_z(90^\circ)$ | $(-0.750,0.500,0.433)$ | $(-0.433,-0.866,0.250)$ |
 
-For the reverse check, use unrounded vectors and take their cross product. The unit normal is $(0.5,0,0.866)$, giving inclination 30° and node direction $+y$, hence RAAN 90°. The eccentricity vector is 0.10 times the final position direction, confirming $\nu=0$ and $e=0.10$. The node’s dot product with the unit periapsis direction is 0.5, and the cross product points along the orbit normal, giving a positive $\omega=60^\circ$. The angular momentum gives $p=7700$ km again, so $a=p/(1-e^2)\approx7777.8$ km. Reconstruct both Cartesian vectors and compare at the same epoch before interpreting a different angle convention as an error.` },
+For the reverse check, use unrounded vectors.
+
+1. Take the cross product of position and velocity. The unit normal $(0.5,0,0.866)$ gives inclination $i=30^\circ$.
+2. The node points along $+y$, so $\Omega=90^\circ$.
+3. The eccentricity vector is 0.10 times the final position direction. That gives $e=0.10$ and $\nu=0$.
+4. The node’s dot product with the unit periapsis direction is 0.5. Their cross product points along the normal, giving $\omega=60^\circ$.
+5. The angular momentum $h$ gives $p=7700$ km and $a=p/(1-e^2)\approx7777.8$ km.
+6. Rebuild both Cartesian vectors and compare at the same epoch. Check the angle convention before deciding there is an error.` },
   { title: 'A perpendicular plane at periapsis', text: math`Take $r_p=7000$ km, $e=0.10$, $\Omega=90^\circ$, $i=90^\circ$, $\omega=\nu=0$. Then $p=7700$ km. The rotation sends the position to $(0,7000,0)$ km and the velocity to $(0,0,7.914)$ km/s. The cross product points along $+x$, so $\hat{\mathbf z}\times\mathbf h$ points along $+y$, recovering the specified ascending node.` }],
   lab: 'orbit-elements',
   labPrompt: 'Set the nearest radius to 7000 km and eccentricity to 0.10. Start with all four orbit angles at zero. Raise the node angle and inclination to 90°. Which axis now carries the velocity?',
@@ -258,7 +265,7 @@ export const anomaly = {
   concepts: [
     { title: 'Advance time on an ellipse', text: math`For eccentricity $e=0.25$ a quarter period from periapsis puts the craft about 117.5° around the orbit. Three angles describe the same instant. Mean anomaly $M$ is the angle on an even clock. Eccentric anomaly $E$ labels the helper circle. True anomaly $\nu$ points from Earth to the craft.
 
-Kepler’s equation connects the first two angles in radians.
+A radian is another unit of angle. A full turn is 2π radians, so a quarter turn is π/2. Kepler’s equation connects the first two angles in radians.
 
 $$M=E-e\sin E$$
 
@@ -267,7 +274,7 @@ At a quarter period $M=2\pi/4=\pi/2$ and $E\approx1.8135$ rad. For any time $t$,
 
 $$x_P=a(\cos E-e),\qquad y_P=a\sqrt{1-e^2}\sin E.$$
 
-At $a=10{,}000$ km our quarter period gives (−4903, 9399) km. The radius is $r=a(1-e\cos E)$ and the direction is $\nu=\operatorname{atan2}(y_P,x_P)$. Keep track of complete turns when measuring elapsed time.`,
+The function atan2(y, x) gives the direction of the point (x, y). It uses both signs to pick the right quarter of the circle. At $a=10{,}000$ km our quarter period gives (−4903, 9399) km. The radius is $r=a(1-e\cos E)$ and the direction is $\nu=\operatorname{atan2}(y_P,x_P)$. Keep track of complete turns when measuring elapsed time.`,
       derivation: math`Newton’s method corrects the current guess $E_k$ by dividing the residual by the slope. The index $k$ counts corrections.
 
 $$E_{k+1}=E_k-\frac{E_k-e\sin E_k-M}{1-e\cos E_k}$$
@@ -285,7 +292,7 @@ For a parabola set $D=\tan(\nu/2)$ and use the radius $p$ at a quarter turn. Bar
 
 $$t-t_p=\tfrac12\sqrt{p^3/\mu}(D+D^3/3).$$` },
   ],
-  examples: [{ title: 'A quarter of an elliptic period', text: math`For $a=10,000$ km, $e=0.25$ and $M_0=0$, a quarter period gives $M=\pi/2$. Starting at $E_0=M$ gives $E_1=1.8208$ rad and convergence near $1.8135$ rad. This puts the spacecraft at $\nu\approx117.5^\circ$ and $r\approx10,600$ km.` }],
+  examples: [{ title: 'A quarter of an elliptic period', text: math`For $a=10,000$ km, $e=0.25$ and $M_0=0$, a quarter period gives $M=\pi/2$. Start at $E_0=M=1.5708$ rad to four decimal places. The clock reads 1.5708 − 0.25 = 1.3208, which is 0.25 short. The slope $1-0.25\cos E$ is 1 there. Add 0.25 to get $E_1=1.8208$ rad. Repeat until the difference is small, reaching $1.8135$ rad. This puts the spacecraft at $\nu\approx117.5^\circ$ and $r\approx10,600$ km.` }],
   lab: 'ellipse-clock',
   labPrompt: 'At a quarter period, set eccentricity to zero and raise it to 0.25. Which point runs ahead? Try three quarters of a period too.',
   labModelNote: 'Earth and the spacecraft are the only bodies. The ellipse has a fixed semimajor axis of 10,000 km. Positions use Earth as the origin.',

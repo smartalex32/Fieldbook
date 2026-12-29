@@ -12,6 +12,7 @@ export default function EllipseClockLab() {
   const f = Math.round(clock.time * 100) / 100;
   const reading = ellipseReading(f, e);
   const { x, y, E, mean, angle } = reading;
+  const both = value => value.toFixed(4)+' rad · '+(value/RAD).toFixed(1)+'°';
   const position = '(' + Math.round(x) + ', ' + Math.round(y) + ') km';
   return <Experiment title="Orbit plane" height={374} status={position}
     description={'Clock, helper circle and craft at ' + position + ' from Earth.'}
@@ -21,7 +22,7 @@ export default function EllipseClockLab() {
       <PlaybackBar playing={clock.playing} onTogglePlay={clock.toggle} onStep={clock.step} onReset={clock.reset} stepLabel="+¼ period" />
     </>}
     result={(Math.abs(E - mean) < 1e-9 ? 'All three directions agree.' : 'The hollow ring on the circle is ' + (E > mean ? 'ahead of' : 'behind') + ' the clock hand. The craft lies directly above or below the ring.') + ' The circle keeps a radius of 10,000 km.'}
-    items={[['Clock angle M', mean.toFixed(4) + ' rad'], ['Helper angle E', E.toFixed(4) + ' rad'], ['Angle from Earth', (angle / RAD).toFixed(1) + '°']]}>
+    items={[['Clock angle M', both(mean)], ['Helper angle E', both(E)], ['Angle from Earth', both(angle)]]}>
     <Clock reading={reading} />
   </Experiment>;
 }

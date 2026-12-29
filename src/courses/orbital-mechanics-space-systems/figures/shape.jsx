@@ -101,19 +101,23 @@ function NodeAngles() {
     <Label x={300} y={22}>Along the hinge</Label>
     <circle cx={top[0]} cy={top[1]} r="62" stroke={c.secondary} strokeWidth="2" strokeDasharray="5 4" fill={c.secondary} fillOpacity=".06" />
     <Line from={top} to={[175, 114]} /><Label x={165} y={135}>+x</Label>
-    <Line from={top} to={polar(top, 98, 35)} color={c.primary} width={2.5} />
-    <Turn centre={top} r={46} start={0} end={35} />
-    <Dot at={polar(top, 62, 35)} /><Dot at={top} color={c.ink} />
-    <Label x={96} y={83}>35°</Label>
+    <Line from={top} to={polar(top, 84, 60)} color={c.primary} width={2.5} />
+    <Turn centre={top} r={46} start={0} end={60} />
+    <Dot at={polar(top, 62, 60)} /><Dot at={top} color={c.ink} />
+    <Label x={66} y={84}>Ω 60°</Label>
     <Label x={99} y={201}>Node direction</Label>
 
     <Line from={[212, 114]} to={[386, 114]} dash="5 4" color={c.secondary} width={2.3} />
-    <Arrow x1={237} y1={170} x2={332} y2={34} head={11} width={3} />
-    <Turn centre={side} r={51} start={0} end={55} />
-    <Dot at={side} color={c.ink} /><Label x={352} y={86}>55°</Label>
-    <Label x={252} y={54}>North ↑</Label>
-    <Label x={301} y={139}>Equator</Label>
-    <Label x={300} y={201}>Tilt</Label>
+    <Line from={polar(side,70,235)} to={polar(side,82,55)} color={c.primary} width={3} />
+    <Line from={side} to={[276,45]} dash="4 3" />
+    <Arrow x1={276} y1={114} x2={217} y2={73} color={c.accent} width={3} />
+    <Turn centre={side} r={41} start={90} end={145} color={c.accent} />
+    <Dot at={side} color={c.ink} />
+    <Label x={225} y={59} fill={c.accent}>h</Label>
+    <Label x={280} y={43}>North</Label>
+    <Label x={363} y={62}>Orbit</Label>
+    <Label x={348} y={137}>Equator</Label>
+    <Label x={274} y={191}>Tilt i = 55°</Label>
 
     <Line from={[12, 216]} to={[388, 216]} color={c.grid} />
     <Label x={200} y={241}>Facing the orbit</Label>
@@ -124,7 +128,7 @@ function NodeAngles() {
     <Turn centre={face} r={64} start={35} end={105} color={c.violet} />
     <Dot at={face} color={c.ink} /><Dot at={at(0)} color={c.accent} />
     <Dot at={at(-35)} color={c.secondary} /><Dot at={at(70)} r={6} />
-    <Label x={258} y={382}>35°</Label><Label x={205} y={325}>70°</Label>
+    <Label x={266} y={383}>ω 35°</Label><Label x={209} y={319}>ν 70°</Label>
     <Label x={304} y={405} anchor="start">Node</Label>
     <Label x={282} y={335} anchor="start">Periapsis</Label>
     <Label x={103} y={281} anchor="end">Craft</Label>

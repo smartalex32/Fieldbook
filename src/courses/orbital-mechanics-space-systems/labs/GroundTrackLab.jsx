@@ -3,7 +3,7 @@ import { HaloLabel, svgColors } from '../../../components/lab/FigureKit.jsx';
 import { ControlGroup, LabInstrument, PlaybackBar, PlotStage, Segmented, usePlayback } from '../../../components/lab/LabBench.jsx';
 import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
 import {
-  EARTH_RADIUS, period, RAD, splitGroundTrack, trackSample, visibilityWindows, wrapSigned,
+  EARTH_RADIUS, peakElevation, period, RAD, splitGroundTrack, trackSample, visibilityWindows, wrapSigned,
 } from './orbit-model.js';
 
 const degrees = value => value + '°';
@@ -95,7 +95,7 @@ export default function GroundTrackLab() {
   const radius = EARTH_RADIUS + altitude * 1000;
   const duration = 2 * period(radius);
 
-  const { firstPass, samples, chunks, windows, elements, station, visibleArcs, footprint } = useMemo(() => {
+  const { peak, firstPass, samples, chunks, windows, elements, station, visibleArcs, footprint } = useMemo(() => {
     const elements = { periapsis: radius, eccentricity: 0, inclination: inclination * RAD };
     const station = { latitude: latitude * RAD, longitude: longitude * RAD };
     const sampleAt = elapsed => trackSample(elements, station, elapsed);
@@ -130,7 +130,8 @@ export default function GroundTrackLab() {
       const trace = Array.from({ length: 151 }, (_, i) => sampleAt(start + (end - start) * i / 150));
       firstPass = { start, end, trace };
     }
-    return { firstPass, elements, station, samples, chunks, windows, visibleArcs, footprint };
+    const peak = peakElevation(samples, sampleAt, windows[0]);
+    return { peak, firstPass, elements, station, samples, chunks, windows, visibleArcs, footprint };
   }, [radius, duration, inclination, latitude, longitude, mask]);
 
   usePlayback({
@@ -296,7 +297,7 @@ export default function GroundTrackLab() {
 
                     {/* Ground station marker (<path> diamond + reticle — NEVER <circle>) */}
                     <path
-                      d={stationDiamondPath(sx, sy, 6)}
+                      d={stationDiamondPath(sx, sy, 12)}
                       fill="var(--lab-signal)"
                       stroke="var(--lab-plot)"
                       strokeWidth="1.5"
@@ -444,7 +445,13 @@ export default function GroundTrackLab() {
       <div className="lab-controls">
         <ControlGroup title="Ground station">
           <Slider name="Elevation mask" value={mask} min={0} max={60} format={degrees} onChange={setMask} />
-          <p className="lab-caption" role="status">{first ? 'First window from ' + first[0].toFixed(2) + ' to ' + first[1].toFixed(2) + ' s.' : 'No pass detected in two orbits.'}</p>
+          <p className="lab-caption" role="status">
+            {first ? <>
+              {first[0] === 0 ? 'Already in view at the start. Contact ends at '+first[1].toFixed(2)+' s.'
+                : 'Contact from '+first[0].toFixed(2)+' to '+first[1].toFixed(2)+' s lasts '+(first[1]-first[0]).toFixed(2)+' s.'}
+              {' Peak elevation is '+(peak.elevation/RAD).toFixed(1)+'° at '+Math.round(peak.elapsed)+' s.'}
+            </> : 'The highest elevation in two orbits is '+(peak.elevation/RAD).toFixed(1)+'°, below the mask.'}
+          </p>
           <Slider name="Station latitude" value={latitude} min={-85} max={85} format={degrees} onChange={setLatitude} />
           <Slider name="Station longitude" value={longitude} min={-180} max={180} format={degrees} onChange={setLongitude} />
         </ControlGroup>
@@ -468,7 +475,9 @@ export default function GroundTrackLab() {
       <Legend items={[
         ['Ground track & elevation', 'var(--lab-wave)', 'solid'],
         ['Above the mask', 'var(--lab-success)', 'solid'],
-        ['Station & elevation mask', 'var(--lab-signal)', 'dashed'],
+        ['Station', 'var(--lab-signal)', 'diamond'],
+        ['Elevation mask', 'var(--lab-signal)', 'dashed'],
+        ['Satellite now · green above, blue below', aboveMask ? 'var(--lab-success)' : 'var(--lab-wave)', 'dot'],
         ['Area in view', color.teal, 'band'],
       ]} />
 

@@ -26,6 +26,29 @@ function EnergyGauge({ energy }) {
   </svg>;
 }
 
+// The camera looks towards Earth. Split a crossing segment at zero camera depth.
+function DepthTrack({ vectors, project, camera, width, color, dash }) {
+  const az = camera.azimuth*RAD, el = camera.elevation*RAD;
+  const depth = ([x,y,z]) => (x*Math.sin(az)-y*Math.cos(az))*Math.cos(el)+z*Math.sin(el);
+  const groups = [[vectors[0]]];
+  for (let i=1;i<vectors.length;i++) {
+    const p=vectors[i-1], q=vectors[i];
+    const a=depth(p), b=depth(q);
+    if ((a<0)!==(b<0)) {
+      const crossing=p.map((v,j)=>v+(q[j]-v)*a/(a-b));
+      groups.at(-1).push(crossing);
+      groups.push([crossing]);
+    }
+    groups.at(-1).push(q);
+  }
+  return groups.map((part,i)=>{
+    const far = (depth(vectors[0])<0) !== Boolean(i%2);
+    return <g key={i} opacity={far ? 0.5 : 1}>
+      <Track vectors={part} project={project} color={color} width={far ? width*0.65 : width} dash={dash} />
+    </g>;
+  });
+}
+
 function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
   const clip = useId();
   const { eccentricity: e, inclination, raan } = elements;
@@ -55,10 +78,10 @@ function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
       <g clipPath={`url(#` + clip + ')'}>
         {guide.map(([a, b], i) => <Line key={i} from={project(a)} to={project(b)} dash="8 4 2 4" color={c.violet} />)}
         <circle cx={centre[0]} cy={centre[1]} r={earth} fill={c.secondary} fillOpacity=".09" stroke={c.secondary} strokeWidth="1.5" />
-        {spatial && <Track vectors={equator} project={project} color={c.secondary} width={1.8} dash="5 4" />}
+        {spatial && <DepthTrack camera={camera} vectors={equator} project={project} color={c.secondary} width={1.8} dash="5 4" />}
         {hasNode && <Line from={project(node.map(v => -v))} to={project(node)} color={c.muted} dash="4 5" />}
         {sweep.length > 0 && <Sector arc={sweep} project={project} color={c.accent} />}
-        <Track vectors={track} project={project} width={3} />
+        {spatial ? <DepthTrack camera={camera} vectors={track} project={project} width={3} /> : <Track vectors={track} project={project} width={3} />}
         <Line from={centre} to={point} color={c.ink} width={1.8} />
         <Dot at={centre} color={c.ink} surface={lab} r={3} />
         {e > 0 && <Dot at={project(track[(track.length - 1) / 2])} color={c.violet} r={4.5} surface={lab} />}
@@ -78,7 +101,7 @@ function OrbitView({ elements, size, phase, reading, camera, showSweep }) {
         ['Craft', c.primary, 'dot'], ['Direction', c.accent, 'solid'], ['Earth', c.secondary, 'open'],
         ...(e > 0 ? [['Nearest', c.violet, 'dot']] : []),
         ...(size.far && e > 0 ? [['Farthest', c.muted, 'dot']] : []),
-        ...(spatial ? [['Equator', c.secondary, 'dashed']] : []),
+        ...(spatial ? [['Equator', c.secondary, 'dashed'], ['Far side · faint', c.muted, 'solid']] : []),
         ...(hasNode ? [['Node line', c.muted, 'dashed']] : []),
         ...(crossing ? [['Northward crossing', c.secondary, 'diamond']] : []),
         ...(e > 1 ? [['Asymptotes', c.violet, 'dashdot']] : []),
@@ -142,13 +165,13 @@ export default function OrbitElementsLab({ spatial = true }) {
       <div style={{ display: 'grid', gap: '0.75rem', minWidth: 0 }}>
         <div className="lab-controls">
           {spatial && <ControlGroup title="Orbit angles">
-            <Slider name="RAAN" value={raan} min={0} max={360} format={degrees} onChange={stopAndSet(setRaan)} />
-            <Slider name="Inclination" value={inclination} min={0} max={180} format={degrees} onChange={stopAndSet(setInclination)} />
-            <Slider name="Argument of periapsis" value={argument} min={0} max={360} format={degrees} onChange={stopAndSet(setArgument)} />
+            <Slider name="RAAN (Ω)" value={raan} min={0} max={360} format={degrees} onChange={stopAndSet(setRaan)} />
+            <Slider name="Inclination (i)" value={inclination} min={0} max={180} format={degrees} onChange={stopAndSet(setInclination)} />
+            <Slider name="Argument of periapsis (ω)" value={argument} min={0} max={360} format={degrees} onChange={stopAndSet(setArgument)} />
           </ControlGroup>}
           <ControlGroup title="Shape and phase">
             <Slider name="Eccentricity" value={eccentricity} min={0} max={1.6} step={0.01} format={v => v.toFixed(2)} onChange={changeShape} />
-            <Slider name="True anomaly" value={phase} min={-maxPhase} max={maxPhase} step={closed ? 1 : 'any'} format={degrees} onChange={changePhase} />
+            <Slider name="True anomaly (ν)" value={phase} min={-maxPhase} max={maxPhase} step={closed ? 1 : 'any'} format={degrees} onChange={changePhase} />
             <Slider name="Periapsis radius" value={periapsis} min={6500} max={14000} step={100} format={v => km(v * 1000)} onChange={stopAndSet(setPeriapsis)} />
           </ControlGroup>
         </div>

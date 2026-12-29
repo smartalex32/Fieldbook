@@ -124,6 +124,22 @@ export function splitGroundTrack(samples) {
   return chunks.filter(chunk => chunk.length > 0);
 }
 
+// Refine the highest sampled elevation within a contact. Without a contact,
+// search the whole run. Keep boundary maxima such as an overhead start.
+export function peakElevation(samples, sampleAt, [start, end] = [samples[0].elapsed, samples.at(-1).elapsed]) {
+  const higher = (a, b) => a.elevation >= b.elevation ? a : b;
+  const inside = samples.filter(p => p.elapsed > start && p.elapsed < end);
+  const best = inside.reduce(higher, higher(sampleAt(start), sampleAt(end)));
+  const step = samples[1].elapsed - samples[0].elapsed;
+  let lo = Math.max(start, best.elapsed - step), hi = Math.min(end, best.elapsed + step);
+  for (let i = 0; i < 32; i++) {
+    const left = lo + (hi - lo) / 3, right = hi - (hi - lo) / 3;
+    if (sampleAt(left).elevation > sampleAt(right).elevation) hi = right;
+    else lo = left;
+  }
+  return higher(best, sampleAt((lo + hi) / 2));
+}
+
 // Only crossings bracketed by the sampling grid are detected.
 export function visibilityWindows(samples, elevationAt, mask) {
   const windows = [];
