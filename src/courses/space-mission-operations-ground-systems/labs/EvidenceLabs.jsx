@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PredictionGrid, predictionHeight, survivingCauses } from '../figures/Recovery.jsx';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import { ChipToggle, ControlGroup, PlotStage } from '../../../components/lab/LabBench.jsx';
 import {
@@ -101,26 +102,27 @@ function BitRuler({ header }) {
 /** Display-only classification of each arrival, following the same counter rules as `sequenceGaps`. */
 function arrivals(counts, modulus = 16384) {
   let latest = counts[0];
-  return counts.slice(1).map(count => {
+  return counts.slice(1).map((count,index) => {
     const step = (count - latest + modulus) % modulus;
     if (step === 0) return { label: 'repeat', tone: signal };
     if (step >= modulus / 2) return { label: 'back-step', tone: signal };
     const wrapped = count < latest;
+    const from = counts[index] === latest ? '' : ' from ' + latest;
     latest = count;
     if (step > 1) return { label: `${step - 1} missing`, tone: danger };
-    return wrapped ? { label: 'wrap +1', tone: wave } : { label: '+1', tone: secondary };
+    return wrapped ? { label: 'wrap', tone: wave } : { label: '+1' + from, tone: secondary };
   });
 }
 
 function SequenceStrip({ counts }) {
   const events = arrivals(counts);
-  return <SectionPlot height={76} label={'Sequence counter arrivals: ' + counts.join(', ') + '. Transitions: ' + events.map(event => event.label).join(', ')}>
+  return <SectionPlot height={106} label={'Sequence counter arrivals: ' + counts.join(', ') + '. Transitions: ' + events.map(event => event.label).join(', ')}>
     {width => {
-      const nodeW = 52;
+      const nodeW = width < 400 ? 43 : 52;
       const left = 12 + nodeW / 2;
       const right = width - 12 - nodeW / 2;
       const step = (right - left) / (counts.length - 1);
-      const cy = 50;
+      const cy = 77;
       return <>
         <T x={12} y={14} tone={ink} weight={650}>Arrival order →</T>
         {events.map((event, index) => {
@@ -129,7 +131,7 @@ function SequenceStrip({ counts }) {
           return <g key={index}>
             <line x1={x1} x2={x2 - 5} y1={cy} y2={cy} stroke={event.tone} strokeWidth="2" />
             <path d={`M${x2} ${cy}l-6 -4v8Z`} fill={event.tone} />
-            <T x={(x1 + x2) / 2} y={cy - 12} anchor="middle" tone={event.tone} weight={700}>{event.label}</T>
+            <T x={(x1 + x2) / 2} y={cy - (width<380 && index===1 ? 41 : 21)} anchor="middle" tone={event.tone} weight={700}>{event.label}</T>
           </g>;
         })}
         {counts.map((count, index) => {
@@ -149,7 +151,7 @@ export function PacketLab({ initialPreset, initialSequence }) {
   const [preset, setPreset] = useState(initialPreset);
   const [hexText, setHex] = useState(packetExamples[initialPreset][1]);
   const [sequence, setSequence] = useState(initialSequence);
-  const header = decodePrimaryHeader(hexText);
+  const header = hexText.replace(/\s/g, '').length > 12 ? { ok: false, error: 'Enter just the six header bytes.' } : decodePrimaryHeader(hexText);
   const counts = sequences[sequence][1];
   const gaps = sequenceGaps(counts);
   const fields = header.ok ? [
@@ -185,7 +187,7 @@ export function PacketLab({ initialPreset, initialSequence }) {
       ['Decoded packet size', header.packetOctets + ' octets'],
       ['Sequence gaps', gaps.missing + ' missing under ordered delivery', gaps.missing ? 'danger' : anomalies ? 'signal' : 'success'],
     ]} />}
-    <Scope>Given synthetic octets · Reference standard field layout · Decision which sequence gaps need investigation.</Scope>
+    <Scope>Read the six example bytes using the standard header fields. Check any gaps before deciding what happened.</Scope>
     <p className="lab-caption">Observed counter example: {counts.join(' → ')}. {gaps.gaps.map(gap =>
       gap.repeated ? 'Repeated ' + gap.after + '.' : gap.reordered ? 'Out-of-order or ambiguous count after ' + gap.after + '.' :
         gap.missing + ' absent after ' + gap.after + '.').join(' ') || 'No gaps or repeats.'} This replay treats backward jumps less than half the counter range as possible reordering. A field value alone cannot establish completeness or a loss cause.</p>
@@ -217,7 +219,7 @@ function ClockPlot({ result, extrapolateHours }) {
   const yTicks = niceTicks(Math.min(0, ...values) * scale, Math.max(0, ...values) * scale, 4);
   const xTicks = niceTicks(0, end, 5).filter(value => value <= end);
   return <Axes fitContainer height={286} yUnit={micro ? 'Time error (µs)' : 'Time error (ms)'}
-    label="Fitted clock time error against fixture truth for each pair, the fitted line, its extrapolation to the horizon and a two-sigma uncertainty envelope"
+    label="Fitted clock time error against the true clock for each pair, the fitted line, its extrapolation to the horizon and a two-sigma uncertainty envelope"
     xLabel="Onboard count (h)" yLabel="Time error" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)}
     xDomain={[0, end]} yDomain={[yTicks[0], yTicks.at(-1)]} yTicks={yTicks}>
     {(x, y, top, bottom, left, right) => {
@@ -229,20 +231,12 @@ function ClockPlot({ result, extrapolateHours }) {
       const horizonError = errorMs(horizon * 3600);
       return <>
         <rect x={x(hours[0])} y={top} width={Math.max(1, x(lastH) - x(hours[0]))} height={bottom - top} fill={wave} fillOpacity=".06" />
-        <T x={x(hours[0]) + 4} y={top + 12} tone={wave} weight={650}>fit interval</T>
         <polygon points={envelope} fill={wave} fillOpacity=".14" />
         {yTicks[0] < 0 && <line x1={left} x2={right} y1={fy(0)} y2={fy(0)} stroke={axis} />}
         <line x1={x(0)} x2={x(lastH)} y1={fy(errorMs(0))} y2={fy(errorMs(lastH * 3600))} stroke={wave} strokeWidth="2.4" />
         <line x1={x(lastH)} x2={horizonX} y1={fy(errorMs(lastH * 3600))} y2={fy(horizonError)} stroke={wave} strokeWidth="2" strokeOpacity=".7" />
         <line x1={horizonX} x2={horizonX} y1={top} y2={bottom} stroke={signal} strokeWidth="1.5" strokeDasharray="5 4" />
         <circle cx={horizonX} cy={fy(horizonError)} r="4.5" fill={signal} stroke={plotFill} strokeWidth="2" />
-        <T x={horizonX > right - 90 ? horizonX - 6 : horizonX + 6} y={top + 12} anchor={horizonX > right - 90 ? 'end' : 'start'} tone={signal} weight={650}>
-          horizon +{extrapolateHours} h
-        </T>
-        <T x={horizonX > right - 90 ? horizonX - 8 : horizonX + 8} y={fy(horizonError) + (horizonError * scale > (yTicks[0] + yTicks.at(-1)) / 2 ? 16 : -8)}
-          anchor={horizonX > right - 90 ? 'end' : 'start'} tone={ink} weight={650}>
-          {micro ? fixed(horizonError * 1000, 0) + ' µs' : fixed(horizonError, 2) + ' ms'}
-        </T>
         {result.rows.map(row => row.used
           ? <circle key={row.count} cx={x(row.count / 3600)} cy={fy(pointMs(row))} r="4" fill={secondary} stroke={plotFill} strokeWidth="1.5" />
           : <rect key={row.count} x={x(row.count / 3600) - 3.5} y={fy(pointMs(row)) - 3.5} width="7" height="7" fill={plotFill} stroke={muted} strokeWidth="1.5" />)}
@@ -268,11 +262,16 @@ function DelayPlot({ rows, correctDelay }) {
           {correctDelay && <path d={`M${cx - 6} ${y(item.path + item.station) - 4}l12 ${y(0) - y(item.path + item.station) + 4}`} stroke={muted} strokeWidth="1" />}
         </g>;
       })}
-      <T x={x(0.4)} y={top + 12} tone={correctDelay ? 'var(--lab-success, var(--green))' : danger} weight={700}>
-        {correctDelay ? 'Removed before fit' : 'Left in fit input'}
-      </T>
     </>}
   </Axes>;
+}
+
+function OpenSquareKey({children}) {
+  return <div className="extra-legend"><span>
+    <svg width="16" height="12" aria-hidden="true">
+      <rect x="4" y="2" width="8" height="8" stroke={muted} strokeWidth="1.5" fill="none"/>
+    </svg>{children}
+  </span></div>;
 }
 
 export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
@@ -282,7 +281,7 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
   const result = clockCorrelation({ pairs, correctDelay, extrapolateHours });
   const errorUs = Math.abs(result.extrapolationErrorMs) * 1000;
   return <OpsLab>
-    <PlotStage formula="t_ref ≈ a + (1 + d) · count"
+    <PlotStage formula="Clock fit"
       status={`Horizon error ${fixed(result.extrapolationErrorMs, 3)} ms`} tone={errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'}
       captionLeft={`${pairs} pairs fitted · drift ${fixed(result.driftPpm, 3)} ppm`}
       captionRight={correctDelay ? 'Delay corrected before fit' : 'Raw arrival times fitted'}>
@@ -291,22 +290,24 @@ export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
         <DelayPlot rows={result.rows} correctDelay={correctDelay} />
       </div>
     </PlotStage>
-    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'], ['Excluded from fit (square)', muted, 'marker'],
-      ['Fitted line and extrapolation', wave], ['±2σ envelope', wave, 'band'], ['Horizon', signal, 'dashed'],
+    <Legend items={[[correctDelay ? 'Delay-corrected pair in fit' : 'Arrival pair in fit', secondary, 'marker'],
+      ['Fitted line and extrapolation', wave], ['Twice the estimated spread', wave, 'band'], ['Horizon', signal, 'dashed'],
       ['Propagation delay', secondary, 'band'], ['Station delay 1.5 ms', signal, 'band']]} />
+    <OpenSquareKey>Excluded from fit</OpenSquareKey>
+    {correctDelay && <p className="lab-caption">Struck-through bars have been subtracted.</p>}
     <Controls>
       <Slider name="Pairs in the fit" min={2} max={12} value={pairs} onChange={setPairs} />
       <Slider name="Extrapolation after last fitted sample (h)" min={0} max={72} value={extrapolateHours} format={value => value + ' h'} onChange={setHours} />
       <ChipToggle label="Correct travel and station delay" checked={correctDelay} onChange={setCorrect} />
     </Controls>
     <Metrics items={[
-      ['Model slope departure', fixed(result.driftPpm, 3) + ' ppm', 'primary'],
-      ['Model offset at count zero', fixed(result.offsetMs, 3) + ' ms'],
-      ['Fit residual (root mean square)', fixed(result.rmsResidualUs, 1) + ' µs', result.rmsResidualUs > 100 ? 'danger' : 'success'],
-      ['Model extrapolation minus fixture truth', fixed(result.extrapolationErrorMs, 3) + ' ms', errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'],
+      ['Slope departure', fixed(result.driftPpm, 3) + ' ppm', 'primary'],
+      ['Offset at count zero', fixed(result.offsetMs, 3) + ' ms'],
+      ['Fit residual (root mean square)', fixed(result.rmsResidualUs, 2) + ' µs', result.rmsResidualUs > 100 ? 'danger' : 'success'],
+      ['Forecast error against the true clock', fixed(result.extrapolationErrorMs, 3) + ' ms', errorUs < 100 ? 'success' : errorUs < 1000 ? 'signal' : 'danger'],
     ]} />
-    <Scope>Given synthetic timestamp pairs with ±50 µs noise · Model constant drift and delay · Decision which pairs and corrections to use.</Scope>
-    <p className="lab-caption">The upper chart compares each input and the fitted line with fixture truth. Its envelope uses the larger of the fit scatter and the fixture’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of fixture truth and must instead test the fit against fresh pairs.</p>
+    <Scope>The simulated clock drifts at a constant rate. Each arrival includes a delay and up to 50 µs of timing noise.</Scope>
+    <p className="lab-caption">The upper chart compares the inputs and fitted line with the known simulation clock. The axes adjust to the time span and error. Read microseconds (µs) or milliseconds (ms) as labelled. Its envelope uses the larger of the fit scatter and the simulation’s timestamp noise, and widens beyond the last fitted pair. Arrival records include propagation and a 1.50 ms station delay. Unused pairs remain visible. Real operators have no direct record of the true clock and must instead test the fit against fresh pairs.</p>
     <Ledger label="Inspect synthetic clock pairs" columns={['Onboard count (s)', 'Range (km)', 'Observed arrival (s)', 'Input to fit (s)', 'Residual (µs)']}
       rows={result.rows.map(row => [row.count, fixed(row.rangeKm, 0), fixed(row.received, 6), fixed(row.estimate, 6),
         row.used ? fixed(row.residualS * 1e6, 1) : 'Excluded'])} />
@@ -319,7 +320,6 @@ const limitWindows = {
   glitch: ['First glitch', 285, 320],
   excursion: ['Sustained excursion', 1090, 1170],
 };
-const isGlitch = minute => minute >= 300 && minute <= 301 || minute === 900;
 
 /** Alarm state per minute: an alert latches from its event until the reading returns to or below the limit. */
 function alarmStates(values, result, yellow, red) {
@@ -338,7 +338,7 @@ function alarmStates(values, result, yellow, red) {
 
 function LimitPlot({ first, last, cursor, yellow, red, result }) {
   const step = last - first;
-  const ticks = niceTicks(first, last, 4).filter(value => value >= first && value <= last);
+  const ticks = first === 0 ? [0, 360, 720, 1080, 1440] : niceTicks(first, last, 3).filter(value => value >= first && value <= last);
   const rows = oneDay.slice(first, last + 1).map((temperature, index) => ({ temperature, minute: index + first }));
   const isVisible = minute => minute >= first && minute <= last;
   const states = alarmStates(oneDay, result, yellow, red);
@@ -349,60 +349,31 @@ function LimitPlot({ first, last, cursor, yellow, red, result }) {
     if (state && lastSpan && lastSpan.state === state && lastSpan.end === minute) lastSpan.end = minute + 1;
     else if (state) spans.push({ state, start: minute, end: minute + 1 });
   }
-  const firstReal = [...result.yellowEvents].find(minute => !isGlitch(minute) && isVisible(minute));
-  const firstAction = [...result.redEvents].find(minute => !isGlitch(minute) && isVisible(minute));
-  const callouts = [
-    ...[...result.yellowEvents, ...result.redEvents].filter(minute => isGlitch(minute) && isVisible(minute))
-      .filter((minute, index, list) => list.indexOf(minute) === index).map(minute => ({ minute, text: 'Glitch', tone: muted })),
-    ...(firstReal !== undefined ? [{ minute: firstReal, text: 'Caution', tone: 'var(--lab-signal-ink, var(--warm))' }] : []),
-    ...(firstAction !== undefined ? [{ minute: firstAction, text: 'Action', tone: danger }] : []),
-  ].sort((a, b) => a.minute - b.minute);
   return <Axes fitContainer height={322} yUnit="Battery temperature (°C)"
-    label="Synthetic battery temperature samples, two high limits, alarms, the inspection cursor, and an alarm-state strip with event callouts"
+    label="Synthetic battery temperature samples, two high limits, alarms, the inspection cursor, and an alarm-state strip at one-minute intervals"
     xLabel="Elapsed time (min)" yLabel="Battery temperature (°C)" xTicks={ticks} compactXTicks={ticks}
     yTicks={[16, 21, 26, 31, 36]} xDomain={[first, last + 1]} yDomain={[11, 36]}>
     {(x, y, top, bottom, left, right) => {
       const stripTop = y(14.6);
       const stripHeight = y(12) - stripTop;
-      const rowsUsed = [];
-      const eventMinutes = [...result.yellowEvents, ...result.redEvents].filter(isVisible);
-      const labelsLeft = eventMinutes.filter(minute => minute > (first + last) / 2).length >= eventMinutes.length / 2;
-      const labelX = labelsLeft ? left + 4 : right - 4;
-      const labelAnchor = labelsLeft ? 'start' : 'end';
-      const placed = callouts.map(callout => {
-        const cx = x(callout.minute);
-        const w = textWidth(callout.text) + 6;
-        let row = 0;
-        while (rowsUsed[row] !== undefined && rowsUsed[row] > cx - w / 2) row++;
-        rowsUsed[row] = cx + w / 2;
-        return { ...callout, cx, row };
-      });
       return <>
         <rect x={left} y={top} width={right - left} height={Math.max(0, y(red) - top)} fill={danger} fillOpacity=".08" />
         <rect x={left} y={y(red)} width={right - left} height={Math.max(0, y(yellow) - y(red))} fill={signal} fillOpacity=".07" />
         <line x1={left} x2={right} y1={y(yellow)} y2={y(yellow)} stroke={signal} strokeWidth="1.6" strokeDasharray="7 4" />
         <line x1={left} x2={right} y1={y(red)} y2={y(red)} stroke={danger} strokeWidth="1.6" strokeDasharray="7 4" />
-        <T x={labelX} y={y(yellow) - y(red) < 15 ? y(yellow) + 14 : y(yellow) - 5} anchor={labelAnchor} tone="var(--lab-signal-ink, var(--warm))" weight={650}>caution {yellow} °C</T>
-        <T x={labelX} y={y(red) - 5} anchor={labelAnchor} tone={danger} weight={650}>action {red} °C</T>
         <line x1={left} x2={right} y1={y(15.4)} y2={y(15.4)} stroke={axis} />
-        <polyline points={trace(rows, x, y, row => row.minute + 0.5, row => row.temperature)} fill="none" stroke={secondary}
+        <polyline points={trace(rows, x, y, row => row.minute, row => row.temperature)} fill="none" stroke={secondary}
           strokeWidth="1.8" strokeLinejoin="round" />
         {rows.filter((_, index) => step < 100 || index % 30 === 0).map(({ minute, temperature }) =>
-          <circle key={minute} cx={x(minute + 0.5)} cy={y(temperature)} r="2.2" fill={secondary} />)}
+          <circle key={minute} cx={x(minute)} cy={y(temperature)} r="2.2" fill={secondary} />)}
         {result.yellowEvents.filter(isVisible).map(minute =>
-          <rect key={minute} x={x(minute + 0.5) - 4} y={y(oneDay[minute]) - 4} width="8" height="8" fill={signal} stroke={ink} strokeWidth="1" />)}
+          <rect key={minute} x={x(minute) - 4} y={y(oneDay[minute]) - 4} width="8" height="8" fill={signal} stroke={ink} strokeWidth="1" />)}
         {result.redEvents.filter(isVisible).map(minute =>
-          <path key={minute} d={`M${x(minute + 0.5)} ${y(oneDay[minute]) - 7}l5.5 9h-11Z`} fill={danger} stroke={ink} strokeWidth="1" />)}
-        <line x1={x(cursor + 0.5)} x2={x(cursor + 0.5)} y1={top} y2={y(15.4)} stroke={ink} strokeWidth="1.2" strokeDasharray="2 3" />
+          <path key={minute} d={`M${x(minute)} ${y(oneDay[minute]) - 7}l5.5 9h-11Z`} fill={danger} stroke={ink} strokeWidth="1" />)}
+        {isVisible(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={y(15.4)} stroke={ink} strokeWidth="1.2" strokeDasharray="2 3" />}
         <rect x={left} y={stripTop} width={right - left} height={stripHeight} fill={grid} fillOpacity=".7" />
-        {spans.map(span => <rect key={span.start} x={x(span.start)} y={stripTop} width={Math.max(2, x(span.end) - x(span.start))} height={stripHeight}
+        {spans.map(span => <rect key={span.start} x={x(span.start)} y={stripTop} width={x(span.end) - x(span.start)} height={stripHeight}
           fill={span.state === 2 ? danger : signal} fillOpacity=".85" />)}
-        <T x={left + 4} y={stripTop + stripHeight / 2 + 3.5} size={9.5} tone={ink} weight={650}>ALARM</T>
-        {placed.map(callout => <g key={callout.text + callout.minute}>
-          <line x1={callout.cx} x2={callout.cx} y1={stripTop - 1} y2={y(16.2) - callout.row * 13 + 2} stroke={callout.tone} strokeWidth="1" />
-          <T x={Math.min(right - 2, Math.max(left + 2, callout.cx))} y={y(16.2) - callout.row * 13}
-            anchor={callout.cx > right - 30 ? 'end' : callout.cx < left + 30 ? 'start' : 'middle'} tone={callout.tone} weight={700}>{callout.text}</T>
-        </g>)}
       </>;
     }}
   </Axes>;
@@ -416,6 +387,12 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
   const [cursor, setCursor] = useState(limitWindows[initialWindow][1]);
   const [, first, last] = limitWindows[window];
   const result = limitReport(oneDay, { yellow, red, persistence });
+  const fromGlitch = minute => (minute >= 300 && minute <= 301) || minute === 900;
+  const cautionGlitches = result.yellowEvents.filter(fromGlitch).length;
+  const actionGlitches = result.redEvents.filter(fromGlitch).length;
+  const missed = Math.max(...oneDay.slice(1100,1160)) <= yellow
+    ? 'The rise stays below this caution limit'
+    : 'Not enough high readings in a row';
   const tableMinutes = [...new Set([first, cursor, last, ...result.yellowEvents, ...result.redEvents])]
     .filter(value => value >= first && value <= last).sort((a, b) => a - b);
   const atCursor = oneDay[cursor];
@@ -423,30 +400,37 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
   return <OpsLab>
     <PlotStage formula={`alert when ${persistence} consecutive sample${persistence > 1 ? 's' : ''} > limit`}
       status={`${clockTime(cursor * 60).slice(0, 5)} · ${fixed(atCursor, 2)} °C`} tone={cursorTone}
-      captionLeft={`${result.yellowEvents.length} caution · ${result.redEvents.length} action · ${result.falseAlarms} from glitches`}
-      captionRight={result.alarmDelayMin === null ? 'Sustained event not detected' : `Sustained event detected after ${result.alarmDelayMin} min`}>
-      <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
+      captionLeft={`Cautions ${result.yellowEvents.length} (${cautionGlitches} from glitches) · Actions ${result.redEvents.length} (${actionGlitches} from glitches)`}
+      captionRight={result.alarmDelayMin === null ? missed : `Delay from first high sample · ${result.alarmDelayMin} min`}>
+      <div className="ops-stage-stack">
+        <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
+        {window === 'day' && <>
+          <p className="lab-caption">First sustained rise · minutes 1096–1115</p>
+          <LimitPlot first={1096} last={1115} cursor={cursor} yellow={yellow} red={red} result={result} />
+        </>}
+      </div>
     </PlotStage>
-    <Legend items={[['Observed samples', secondary], ['Caution limit and alert (square)', signal, 'dashed'],
-      ['Action limit and alert (triangle)', danger, 'dashed'], ['Inspection cursor', ink, 'dotted'], ['Alarm state', danger, 'band']]} />
+    <Legend items={[['Observed samples', secondary], [`Caution ${yellow} °C (square)`, signal, 'dashed'],
+      [`Action ${red} °C (triangle)`, danger, 'dashed'], ['Inspection cursor', ink, 'dotted'], ['Caution active', signal, 'band'], ['Action active', danger, 'band']]} />
     <Controls>
       <Slider name="Persistence (samples)" min={1} max={8} value={persistence} onChange={setPersistence} />
-      <Slider name="Yellow caution (°C)" min={24} max={28} value={yellow} format={value => value + ' °C'} onChange={setYellow} />
-      <Slider name="Red action (°C)" min={29} max={35} value={red} format={value => value + ' °C'} onChange={setRed} />
+      <Slider name="Caution (°C)" min={24} max={28} value={yellow} format={value => value + ' °C'} onChange={setYellow} />
+      <Slider name="Action (°C)" min={29} max={35} value={red} format={value => value + ' °C'} onChange={setRed} />
       <Select name="Telemetry view" options={Object.entries(limitWindows).map(([id, [name]]) => [id, name])}
         value={window} onChange={value => { setWindow(value); setCursor(limitWindows[value][1]); }} />
       <Slider name="Inspect timestamp (min)" min={first} max={last} value={cursor} format={value => clockTime(value * 60)} onChange={setCursor} />
     </Controls>
     <Metrics items={[
       ['Observed at cursor', fixed(atCursor, 2) + ' °C', cursorTone],
-      ['Decision yellow alerts (day)', result.yellowEvents.length, result.yellowEvents.length ? 'signal' : undefined],
-      ['Decision red alerts (day)', result.redEvents.length, result.redEvents.length ? 'danger' : undefined],
-      ['Fixture glitch alerts (day)', result.falseAlarms, result.falseAlarms ? 'danger' : 'success'],
-      ['Decision sustained-event delay', result.alarmDelayMin === null ? 'No caution triggered' : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
+      ['Caution alerts today', result.yellowEvents.length, result.yellowEvents.length ? 'signal' : undefined],
+      ['Action alerts today', result.redEvents.length, result.redEvents.length ? 'danger' : undefined],
+      ['Cautions from glitches', cautionGlitches, cautionGlitches ? 'signal' : 'success'],
+      ['Actions from glitches', actionGlitches, actionGlitches ? 'danger' : 'success'],
+      ['Delay in spotting the real rise', result.alarmDelayMin === null ? missed : result.alarmDelayMin + ' min', result.alarmDelayMin === null ? 'danger' : 'primary'],
     ]} />
-    <Scope>Observed synthetic samples at one-minute intervals · Model seeded ±0.3 °C noise and fixed events · Decision high limits and persistence.</Scope>
-    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. A sustained change starts at minute 1100. The alarm strip latches each alert until the reading returns to its limit.</p>
-    <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Decision']}
+    <Scope>Readings come once a minute with up to 0.3 °C of noise. You choose the limits and how many consecutive high readings trigger an alert.</Scope>
+    <p className="lab-caption">The rules count consecutive valid readings strictly above each threshold. Short excursions at minutes 300–301 and 900 are intentional glitches. The sustained change starts at minute 1100. If a reading dips to the caution limit or below and then climbs again, the same rise can trigger a second caution. Count the delay from its first reading above the caution limit. The alarm strip latches each alert until the reading returns to its limit.</p>
+    <Ledger label="Inspect alerts and selected samples" columns={['Minute', 'Observed temperature (°C)', 'Outcome']}
       rows={tableMinutes.map(minute => [minute, fixed(oneDay[minute], 2),
         [result.yellowEvents.includes(minute) ? 'Caution' : '', result.redEvents.includes(minute) ? 'Action' : ''].filter(Boolean).join(' and ') || 'No new alert'])} />
   </OpsLab>;
@@ -454,7 +438,7 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
 
 const dailyMeans = dailyAverageTemperatures();
 const forecastEnd = 150;
-const dayValue = value => value === null ? 'No upward crossing' : 'Day ' + fixed(value, 1);
+const dayValue = value => value === null ? 'No upward crossing' : 'Day ' + fixed(value, 2);
 
 function TrendPlot({ fit, days, threshold }) {
   const start = dailyMeans.length - days;
@@ -479,10 +463,8 @@ function TrendPlot({ fit, days, threshold }) {
       const crossX = projected ? x(fit.crossingDay) : null;
       return <>
         <rect x={x(59)} y={top} width={x(forecastEnd) - x(59)} height={bottom - top} fill={ink} fillOpacity=".035" />
-        <T x={x(59) + 5} y={top + 12} size={10}>forecast</T>
         <polygon points={bandPoints} fill={wave} fillOpacity=".15" />
         <line x1={left} x2={right} y1={y(threshold)} y2={y(threshold)} stroke={signal} strokeWidth="1.8" strokeDasharray="7 4" />
-        <T x={left + 6} y={y(threshold) - 6} tone="var(--lab-signal-ink, var(--warm))" weight={650}>review {threshold} °C</T>
         <line x1={x(start)} x2={x(59)} y1={y(centre(start))} y2={y(centre(59))} stroke={wave} strokeWidth="2.4" />
         <line x1={x(59)} x2={x(forecastEnd)} y1={y(centre(59))} y2={y(centre(forecastEnd))} stroke={wave} strokeWidth="2" strokeOpacity=".75" />
         {early !== null && late > early && <g>
@@ -491,9 +473,6 @@ function TrendPlot({ fit, days, threshold }) {
         {projected && <g>
           <line x1={crossX} x2={crossX} y1={y(threshold)} y2={bottom} stroke={danger} strokeWidth="1.5" strokeDasharray="4 3" />
           <circle cx={crossX} cy={y(threshold)} r="5" fill={danger} stroke={plotFill} strokeWidth="2" />
-          <T x={crossX > right - 70 ? crossX - 8 : crossX + 8} y={y(threshold) + 18} anchor={crossX > right - 70 ? 'end' : 'start'} tone={danger} weight={700}>
-            day {fixed(fit.crossingDay, 0)}
-          </T>
         </g>}
         {dailyMeans.map((value, index) => index < start
           ? <rect key={index} x={x(index) - 2.5} y={y(value) - 2.5} width="5" height="5" fill={plotFill} stroke={muted} />
@@ -510,24 +489,25 @@ export function TrendLab({ initialDays, initialThreshold }) {
   const crossing = fit.status === 'already-at-or-above' ? 'At or above at latest fitted day' : dayValue(fit.crossingDay);
   const tone = fit.status === 'already-at-or-above' ? 'danger' : fit.status === 'projected' && fit.crossingDay <= forecastEnd ? 'signal' : 'success';
   return <OpsLab>
-    <PlotStage formula={`T(d) = ${fixed(fit.intercept, 2)} + ${fixed(fit.slope, 3)}·d`} status={`Crossing · ${crossing}`} tone={tone}
+    <PlotStage formula={`y = ${fixed(fit.intercept, 2)} + ${fixed(fit.slope, 3)}·x`} status={`Crossing · ${crossing}`} tone={tone}
       captionLeft={`Fitted days ${60 - days}–59`} captionRight="Band: slope ± 2 standard errors">
       <TrendPlot fit={fit} days={days} threshold={threshold} />
     </PlotStage>
-    <Legend items={[['Observed and fitted', secondary, 'marker'], ['Earlier observations (square)', muted, 'marker'],
-      ['Model trend', wave], ['Slope sensitivity band', wave, 'band'], ['Decision threshold', signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
+    <Legend items={[['Observed and fitted', secondary, 'marker'],
+      ['Trend', wave], ['Slope sensitivity band', wave, 'band'], [`Review at ${threshold} °C`, signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
+    <OpenSquareKey>Earlier observations</OpenSquareKey>
     <Controls>
       <Slider name="Days used in fit" min={10} max={60} value={days} format={value => value + ' days'} onChange={setDays} />
       <Slider name="Review threshold (°C)" min={22} max={32} value={threshold} format={value => value + ' °C'} onChange={setThreshold} />
     </Controls>
     <Metrics items={[
-      ['Model slope', fixed(fit.slope, 3) + ' °C/day', 'primary'],
-      ['Model residual spread', fixed(fit.residual, 3) + ' °C'],
-      ['Model crossing', crossing, tone],
-      ['Model slope sensitivity', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
+      ['Slope', fixed(fit.slope, 3) + ' °C/day', 'primary'],
+      ['Residual spread', fixed(fit.residual, 3) + ' °C'],
+      ['Crossing', crossing, tone],
+      ['Range of crossing days', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
     ]} />
-    <Scope>Observed synthetic daily means · Model linear fit with a two-standard-error slope sensitivity · Decision review threshold.</Scope>
-    <p className="lab-caption">Latest observed mean is on day 59. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures, and the thick threshold segment spans its earliest to latest crossing. It omits seasonal and calibration changes.</p>
+    <Scope>The line fits daily averages. The band shows the effect of changing the slope by two standard errors either way.</Scope>
+    <p className="lab-caption">Latest observed mean is on day 59. The temperature scale adjusts to the fit. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures, and the thick threshold segment spans its earliest to latest crossing. It omits seasonal and calibration changes.</p>
     <Ledger label="Inspect daily means and fitted values" columns={['Day', 'Observed mean (°C)', 'Used in fit', 'Fitted mean (°C)']}
       rows={dailyMeans.map((value, day) => [day, fixed(value, 2), day >= 60 - days ? 'Yes' : 'No',
         day >= 60 - days ? fixed(fit.intercept + day * fit.slope, 2) : '—'])} />
@@ -538,129 +518,6 @@ const scenarioOptions = [['pointing', 'Pointing evidence'], ['battery', 'Battery
 const evidenceOptions = [['unknown', 'Unknown'], ['yes', 'Confirmed'], ['no', 'Contradicted']];
 const evidenceLabel = value => value === true ? 'Yes' : value === false ? 'No' : 'Unknown';
 
-// Signal and fault chain from spacecraft power to the ground receiver. `id` matches a model hypothesis.
-const chain = [
-  { key: 'battery', id: 'battery', name: 'Battery', role: 'cell fault' },
-  { key: 'bus', id: null, name: 'Power bus', role: 'load shedding' },
-  { key: 'pointing', id: 'pointing', name: 'Pointing', role: 'attitude error' },
-  { key: 'plan', id: 'plan', name: 'Command load', role: 'short downlink' },
-  { key: 'transmitter', id: 'transmitter', name: 'X-band TX', role: 'output power' },
-  { key: 'station', id: 'station', name: 'Highmoor RX', role: 'receiver fault' },
-];
-const links = [['battery', 'bus'], ['bus', 'pointing'], ['bus', 'plan'], ['bus', 'transmitter'], ['pointing', 'transmitter'], ['plan', 'transmitter']];
-
-function chainLayout(width) {
-  if (width >= 540) {
-    const pad = 14;
-    const gap = 22;
-    const w = Math.min(120, (width - 2 * pad - 4 * gap - 24) / 5);
-    const h = 56;
-    const total = 5 * w + 4 * gap + 24;
-    const x0 = (width - total) / 2;
-    const col = index => x0 + index * (w + gap) + (index === 4 ? 24 : 0);
-    const mid = 104;
-    return {
-      w, h, height: 196, wide: true,
-      at: { battery: [col(0), mid], bus: [col(1), mid], pointing: [col(2), mid - 38], plan: [col(2), mid + 38], transmitter: [col(3), mid], station: [col(4), mid] },
-      craft: [col(0) - 8, 20, col(3) + w + 8 - (col(0) - 8), 168],
-      ground: [col(4) - 8, 20, w + 16, 168],
-    };
-  }
-  const pad = 10;
-  const gap = 10;
-  const half = (width - 2 * pad - 16 - gap) / 2;
-  const single = Math.min(180, width - 2 * pad - 16);
-  const h = 52;
-  const rowY = index => 42 + index * (h + 18) + (index === 4 ? 30 : 0) + h / 2;
-  const centre = (width - single) / 2;
-  return {
-    w: single, h, height: rowY(4) + h / 2 + 16, wide: false, half,
-    at: {
-      battery: [centre, rowY(0)], bus: [centre, rowY(1)], pointing: [pad + 8, rowY(2)], plan: [pad + 8 + half + gap, rowY(2)],
-      transmitter: [centre, rowY(3)], station: [centre, rowY(4)],
-    },
-    craft: [pad, 18, width - 2 * pad, rowY(3) + h / 2 + 10 - 18],
-    ground: [pad, rowY(4) - h / 2 - 10, width - 2 * pad, h + 20],
-  };
-}
-
-function DiagnosisPlot({ consistent, split }) {
-  return <SectionPlot height={width => chainLayout(width).height}
-    label={'Spacecraft-to-ground signal and fault chain. Consistent with current evidence: ' +
-      (consistent.length ? hypotheses.filter(item => consistent.includes(item.id)).map(item => item.label).join(', ') : 'none') + '.'}>
-    {width => {
-      const layout = chainLayout(width);
-      const nodeWidth = key => !layout.wide && (key === 'pointing' || key === 'plan') ? layout.half : layout.w;
-      const centreOf = key => [layout.at[key][0] + nodeWidth(key) / 2, layout.at[key][1]];
-      const edge = (from, to) => {
-        const [ax, ay] = centreOf(from);
-        const [bx, by] = centreOf(to);
-        if (layout.wide) {
-          const x1 = layout.at[from][0] + nodeWidth(from);
-          const x2 = layout.at[to][0];
-          return `M${x1} ${ay}C${(x1 + x2) / 2} ${ay} ${(x1 + x2) / 2} ${by} ${x2 - 6} ${by}`;
-        }
-        const y1 = ay + layout.h / 2;
-        const y2 = by - layout.h / 2;
-        return `M${ax} ${y1}C${ax} ${(y1 + y2) / 2} ${bx} ${(y1 + y2) / 2} ${bx} ${y2 - 6}`;
-      };
-      const [tx, ty] = centreOf('transmitter');
-      const [rx, ry] = centreOf('station');
-      const linkStart = layout.wide ? [layout.at.transmitter[0] + layout.w, ty] : [tx, ty + layout.h / 2];
-      const linkEnd = layout.wide ? [layout.at.station[0] - 6, ry] : [rx, ry - layout.h / 2 - 6];
-      const wavePath = (() => {
-        const [x1, y1] = linkStart;
-        const [x2, y2] = linkEnd;
-        const n = 6;
-        let d = `M${x1} ${y1}`;
-        for (let k = 1; k <= n; k++) {
-          const px = x1 + (x2 - x1) * k / n;
-          const py = y1 + (y2 - y1) * k / n;
-          const off = (k % 2 ? 4 : -4);
-          d += layout.wide ? `Q${x1 + (x2 - x1) * (k - 0.5) / n} ${y1 + off} ${px} ${py}` : `Q${x1 + off} ${y1 + (y2 - y1) * (k - 0.5) / n} ${px} ${py}`;
-        }
-        return d;
-      })();
-      return <>
-        <rect x={layout.craft[0]} y={layout.craft[1]} width={layout.craft[2]} height={layout.craft[3]} rx="10" fill="none" stroke={axis} strokeDasharray="5 4" />
-        <T x={layout.craft[0] + 8} y={layout.craft[1] + 14} size={10} weight={700}>LARKSPUR SPACECRAFT</T>
-        <rect x={layout.ground[0]} y={layout.ground[1]} width={layout.ground[2]} height={layout.ground[3]} rx="10" fill="none" stroke={axis} strokeDasharray="5 4" />
-        <T x={layout.ground[0] + 8} y={layout.ground[1] + 14} size={10} weight={700}>GROUND</T>
-        {links.map(([from, to]) => <g key={from + to}>
-          <path d={edge(from, to)} fill="none" stroke={axis} strokeWidth="1.6" />
-          <path d={layout.wide
-            ? `M${layout.at[to][0]} ${centreOf(to)[1]}l-7 -4v8Z`
-            : `M${centreOf(to)[0]} ${layout.at[to][1] - layout.h / 2}l-4 -7h8Z`} fill={axis} />
-        </g>)}
-        <path d={wavePath} fill="none" stroke={wave} strokeWidth="2" />
-        <path d={layout.wide ? `M${layout.at.station[0]} ${ry}l-7 -4v8Z` : `M${rx} ${ry - layout.h / 2}l-4 -7h8Z`} fill={wave} />
-        <T x={(linkStart[0] + linkEnd[0]) / 2 + (layout.wide ? 0 : 10)} y={layout.wide ? ty - 10 : (linkStart[1] + linkEnd[1]) / 2 + 4}
-          anchor={layout.wide ? 'middle' : 'start'} tone={wave} weight={650}>X-band</T>
-        {chain.map(node => {
-          const [nx, ny] = layout.at[node.key];
-          const w = nodeWidth(node.key);
-          const top = ny - layout.h / 2;
-          const fits = node.id && consistent.includes(node.id);
-          const out = node.id && !fits;
-          const tone = !node.id ? axis : fits ? wave : danger;
-          const hint = node.id && fits && split ? split[node.id] : null;
-          return <g key={node.key}>
-            <rect x={nx} y={top} width={w} height={layout.h} rx="7" fill={fits ? wave : cardFill} fillOpacity={fits ? 0.14 : 1}
-              stroke={tone} strokeWidth={fits ? 2 : 1.2} strokeDasharray={out ? '4 3' : undefined} />
-            <T x={nx + w / 2} y={top + 17} anchor="middle" tone={out ? muted : ink} weight={700}>{node.name}</T>
-            {out && <line x1={nx + w / 2 - textWidth(node.name) / 2 - 2} x2={nx + w / 2 + textWidth(node.name) / 2 + 2} y1={top + 13} y2={top + 13} stroke={danger} strokeWidth="1.4" />}
-            <T x={nx + w / 2} y={top + 32} anchor="middle" size={10} tone={!node.id ? muted : fits ? wave : danger} weight={600}>
-              {!node.id ? 'shared path' : fits ? 'consistent' : 'ruled out'}
-            </T>
-            {hint && <T x={nx + w / 2} y={top + 46} anchor="middle" size={10} tone="var(--lab-signal-ink, var(--warm))" weight={650}>{hint}</T>}
-            {!hint && <T x={nx + w / 2} y={top + 46} anchor="middle" size={10}>{node.role}</T>}
-          </g>;
-        })}
-      </>;
-    }}
-  </SectionPlot>;
-}
-
 export function DiagnosisLab({ initialScenario }) {
   const [scenario, setScenario] = useState(initialScenario);
   const [observations, setObservations] = useState({});
@@ -670,8 +527,6 @@ export function DiagnosisLab({ initialScenario }) {
   const decision = result.consistent.length === 0 ? 'Verify evidence and broaden the candidate set'
     : result.consistent.length === 1 ? 'Seek independent confirmation before recovery'
       : 'Gather discriminating evidence and retain the hold';
-  const split = next ? Object.fromEntries(hypotheses.filter(item => result.consistent.includes(item.id)).map(item =>
-    [item.id, item.expects[next.id] === true ? 'stays if yes' : item.expects[next.id] === false ? 'stays if no' : null])) : null;
   const changeEvidence = (id, value) => setObservations(previous => {
     const changed = { ...previous };
     if (value === 'unknown') delete changed[id];
@@ -684,8 +539,14 @@ export function DiagnosisLab({ initialScenario }) {
       status={count === 0 ? 'No cause survives' : count === 1 ? '1 cause consistent' : `${count} causes consistent`}
       tone={count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'}
       captionLeft={next ? `Suggested next: ${next.label}` : 'No remaining observation splits the candidates'}
-      captionRight="Dashed red = ruled out">
-      <DiagnosisPlot consistent={result.consistent} split={split} />
+      captionRight={next ? `Split · ${count - result.split} and ${result.split}` : decision}>
+      <SectionPlot height={predictionHeight} label={'Remaining explanations · ' + survivingCauses(result.consistent)}>
+        {width => <PredictionGrid width={width} observations={observations} />}
+      </SectionPlot>
+      <div className="ops-prediction-key">
+        <p role="status">Still fits · {survivingCauses(result.consistent)}</p>
+        <p className="lab-caption">Each ring marks an unknown observation. Y predicts yes and N predicts no. A cross marks a contradiction. The dashed row suggests the next test.</p>
+      </div>
     </PlotStage>
     <Controls>
       <Select name="Evidence case" options={scenarioOptions} value={scenario} onChange={value => { setScenario(value); setObservations({}); }} />
@@ -696,9 +557,9 @@ export function DiagnosisLab({ initialScenario }) {
     </Controls>
     <div className="ops-evidence-group">
       <ControlGroup title="Evidence checklist">
-        {evidenceItems.map(item => <div key={item.id} className="ops-evidence" data-suggested={item.id === next?.id || undefined}>
+        {evidenceItems.map((item, i) => <div key={item.id} className="ops-evidence" data-suggested={item.id === next?.id || undefined}>
           {item.id === next?.id && <span className="ops-suggest-tag" aria-hidden="true">Suggested next</span>}
-          <Select name={item.label} options={evidenceOptions}
+          <Select name={`${i + 1}. ${item.label}`} options={evidenceOptions}
             value={observations[item.id] === undefined ? 'unknown' : observations[item.id] ? 'yes' : 'no'}
             onChange={value => changeEvidence(item.id, value)} />
         </div>)}
@@ -706,13 +567,13 @@ export function DiagnosisLab({ initialScenario }) {
     </div>
     <Metrics items={[
       ['Observed claims checked', Object.keys(observations).length + ' of ' + evidenceItems.length],
-      ['Model consistent causes', count, count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'],
-      ['Model suggested discriminator', next?.label ?? 'No remaining split', next ? 'signal' : undefined],
-      ['Decision in the exercise', decision, 'primary'],
+      ['Consistent causes', count, count === 0 ? 'danger' : count === 1 ? 'success' : 'signal'],
+      ['Suggested check', next?.label ?? 'No remaining split', next ? 'signal' : undefined],
+      ['Next step', decision, 'primary'],
     ]} />
-    <Scope>Observed confirmed or contradicted synthetic evidence · Model five single-fault signatures · Decision next test and recovery hold.</Scope>
-    <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly, and each consistent block shows whether it survives a yes or a no. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
-    <Ledger label="Inspect evidence and model signatures" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
+    <Scope>The exercise assumes one fault at a time. Compare each claim with the five predictions before choosing a further test.</Scope>
+    <p className="lab-caption">A manual selection overrides the case for that observation. The suggested test separates the remaining candidates most evenly. The rules omit interacting faults and measurement errors. An explanation that survives needs separate confirmation.</p>
+    <Ledger label="Inspect evidence and predictions" columns={['Observation claim', 'Your evidence', ...hypotheses.map(item => item.label)]}
       rows={evidenceItems.map(item => [item.label, evidenceLabel(observations[item.id]), ...hypotheses.map(hypothesis => evidenceLabel(hypothesis.expects[item.id]))])} />
   </OpsLab>;
 }

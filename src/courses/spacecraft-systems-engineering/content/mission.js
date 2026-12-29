@@ -5,39 +5,75 @@ import { sources as s } from './sources.js';
 
 export const architectureOpening = introduction({
   id: 'mission-architecture-introduction', title: 'What does a science satellite need from its spacecraft?',
-  summary: 'Meet Larkspur Concept, a synthetic lake-monitoring satellite, and name the parts of a spacecraft and the requirements that connect them.',
+  summary: 'Meet the team planning a satellite to measure lake temperatures. Find out what keeps its camera working.',
   preparation: 'You need only the entry skills listed in the course overview. If you want a short overview of orbits and spacecraft first, read [Spacecraft subsystems and mission budgets](#course/orbital-mechanics-space-systems/spacecraft-subsystems) in Orbital Mechanics.',
   figure: true,
+  conceptFigures: { 'Payload, bus and subsystems': 'payload-cutaway' },
   concepts: [
-    ['Larkspur Concept and its science question', 'A team of limnologists, scientists who study lakes, wants to know how fast lake surfaces warm in spring and cool in autumn. They need a temperature for thousands of lakes every few days, which no fleet of boats can provide. They propose **Larkspur Concept**, a small satellite with an imaging radiometer. A radiometer is an instrument that measures how much light or heat radiation arrives from a scene. Larkspur Concept flies about 550 km above Earth in a near-polar orbit and aims to revisit the selected lakes every few days. Coverage and cloud constraints need separate mission analysis.\n\nLarkspur Concept is a synthetic case. Its numbers are plausible for a civilian satellite of about 100 kg, but they describe no real mission.'],
-    ['Payload, bus and subsystems', 'The **payload** is the part of the spacecraft that does the mission\'s job, here the radiometer. Everything else forms the **spacecraft bus**, which keeps the payload alive and working. The bus is divided into **subsystems**, groups of equipment that each provide one service. Structure carries loads. Power collects and stores energy. Thermal control keeps parts within their temperature limits. Attitude control points the spacecraft. Avionics runs the software and stores data. Communications talks to the ground. Some spacecraft also carry propulsion.'],
-    ['Requirements connect them', 'A **requirement** is a statement of what the system must do or be, written so that someone can check it. The science team\'s needs become requirements on the payload. Those requirements in turn place demands on every bus subsystem. A demand for sharper images might mean tighter pointing, a stiffer structure and a more stable temperature. Spacecraft systems engineering is the work of tracing those links and keeping the whole design consistent.'],
-    ['Inputs, estimates and decisions', 'Throughout this course you will see three kinds of statement. An **input** comes from outside the spacecraft design team, such as an orbit chosen by mission analysts or a ground-station schedule. A **model estimate** is what a calculation predicts, such as a temperature. An **engineering decision** is what the team chooses after comparing estimates with requirements, such as making a radiator larger. Keeping them separate shows which numbers you can change and which you must accept.'],
+    ['Larkspur Concept and its science question', math`A team of limnologists, scientists who study lakes, wants to know how fast lake surfaces warm in spring and cool in autumn. They need readings from thousands of lakes every few days. Boats cannot cover them all.
+
+They propose **Larkspur Concept**, a small satellite carrying an **imaging radiometer**. This camera measures the radiation arriving from each part of a scene. The team uses visible light to study water colour and infrared radiation, invisible to our eyes, to estimate surface temperature. All the mission numbers in this course are teaching examples.
+
+The satellite follows a circular path, or **orbit**, about 550 kilometres (km) above Earth. Near-polar means it passes close to both poles. The point directly below it is the **nadir**. The patch the camera sees is its **footprint**. A return over the lake is a **revisit**. Even if the orbit allows a revisit every three days, cloud can hide the water on every pass.`],
+    ['Payload, bus and subsystems', math`The **payload** does the science. The radiometer has a mass of 16 kilograms (kg). Its electronics process the readings and add 2.5 kg. Together they account for 18.5 kg.
+
+The **spacecraft bus** supports the payload. A **subsystem** is a group of parts that work together on one job. For example, solar panels turn sunlight into electricity and a battery stores energy for later. Both belong to the power subsystem. Look for them in the open body below.`],
+    ['Requirements connect them', math`A **requirement** states something the team can check. To place a lake temperature on a map, the team needs to know where the camera was looking. The angle between the true direction and the estimated direction tells us how far apart they are. A whole turn is 360 degrees (°). Even a small fraction of a degree matters from this height.
+
+The team divides the map into squares 60 metres (m) across. One square represents one picture element, or **pixel**. A location error of 60 m can put a reading one pixel away. Repeated errors can vary. Their **spread** describes how far they tend to fall from their average.`],
+    ['Inputs, estimates and decisions', math`The orbit team supplies the 550 km height. That is an **input**. The camera team calculates how far an error in the estimated direction would move a pixel on the map. That is a **model estimate**. Choosing a more precise sensor to stay within the limit is an **engineering decision**.
+
+The choice affects other teams. A new sensor needs space and power, perhaps only when the camera is taking pictures. An **operating mode** says which jobs run together. Spacecraft systems engineers check that all the parts can do those jobs together.`],
   ],
   sources: [s.seh('Chapter 4 System Design Processes'), s.mit('lectures 1–24 overview'), s.soaPlatforms('2.1 Introduction')],
 });
 
 const requirements = lesson({
   id: 'requirements-from-science', title: 'From a science goal to spacecraft requirements',
-  summary: 'Trace a science objective through measurement, instrument and mission requirements, and write a requirement that can be verified.',
-  outcome: 'Turn a science need into a verifiable requirement and name the subsystems it flows to.',
+  summary: 'Connect the location of a lake measurement to a limit on camera direction error.',
+  intuition: 'Can we tell which shore a warm patch belongs to? A good thermometer is little help if its reading lands on the wrong side of the waterline.',
+  outcome: 'Write a requirement the team can check and divide the allowed error between the parts that cause it.',
+  figureAfter: 'Start from the science question',
+  figureId: 'shore-pixel',
+  conceptFigures: { 'Derived requirements flow down': 'aim-budget' },
+  lab: 'pointing-offset',
+  labPrompt: 'Set the angle error to 0.003°, then double it to 0.006°. Watch the centre of the estimated footprint move across the 60 m grid. How close is the shift to one pixel?',
+  labModelNote: 'The camera looks straight down at level ground. Only the estimated direction changes. Errors in the satellite position and the time of the reading would also affect a real map.',
   prerequisites: [architectureOpening.id],
   relevance: 'Optional refresher: [Measurable requirements](#course/systems-engineering/measurable-requirements) in Systems Engineering.',
   minutes: 20,
   concepts: [
-    ['Start from the science question', 'The science team\'s goal is to track how lake surface temperature changes through the year for lakes at least 2 km across. That goal is a **science objective**. It says what the team wants to learn, but not what the spacecraft must do.\n\nThe next step is a **measurement requirement**: surface temperature with an uncertainty of 0.5 K or better, on a ground grid of 60 m, revisiting each lake within 3 days. From this come **instrument requirements** (which infrared bands, how much detector noise) and **mission requirements** (orbit, pointing, data volume, lifetime). A **science traceability matrix** is a table with one row per objective and columns that follow this chain. Every engineering requirement can then be traced back to the science it serves.'],
-    ['Write requirements that can be verified', 'A good requirement states one need, uses "shall", names a measurable quantity with its unit and tolerance, and can be checked. "The radiometer shall be accurate" fails because nobody can test it. "The spacecraft shall know the radiometer line-of-sight direction to within 0.006° (3σ) during imaging" can be checked. Here 3σ means three standard deviations, so about 99.7% of errors should fall inside the limit if they are normally distributed.\n\nEach requirement also names a **verification method**. **Test** measures the item under controlled conditions. **Analysis** uses a validated model. **Inspection** examines the item or its drawings. **Demonstration** operates the item to show that it works. Picking the method early shows whether a requirement can actually be closed.'],
-    ['Derived requirements flow down', 'A requirement on the whole spacecraft produces **derived requirements** on its subsystems. Pointing knowledge depends on the star tracker\'s accuracy, its alignment to the radiometer, thermal distortion of the structure between them and timing errors. The systems engineer gives each contributor an allocation. Independent random contributions are commonly combined as a root sum of squares, the square root of the sum of their squares, and checked against the top-level limit.'],
+    ['Start from the science question', math`The **science objective** is what the team wants to learn. How does surface temperature change through the year on lakes at least 2 kilometres (km) across? A **measurement requirement** puts numbers on what the team needs to observe. For Larkspur Concept the team asks for temperature uncertainty of at most 0.5 kelvin (K), a grid of squares 60 metres (m) across and a revisit within three days. A change of 0.5 K is the same size as a change of 0.5 degrees Celsius.
+
+Each square is one picture element, or pixel. Two neighbouring pixels span 2 × 60 = 120 m. Where a pixel straddles the shore, both land and water contribute to its reading. Even a water-only reading can end up over land if the team assigns it the wrong position.`],
+    ['Write requirements that can be verified', math`The instrument team chooses which ranges of infrared light to measure. It sets a limit on random variation in the detector, the part that converts light into an electrical signal. The mission team checks the orbit and how accurately it can work out the camera direction. A **science traceability matrix** is a table linking each objective to the measurement, the instrument and the mission requirements. Add a column for the evidence that will show each requirement is met.
+
+“The camera shall point well” gives no test. The **line of sight** is the direction the camera looks. **Pointing knowledge** is how well we know that direction. For this example, compare the estimated direction with a trusted reference across the flight path. Use one error reading per image throughout a three-day trial.
+
+The **standard deviation** $\sigma$ (sigma) measures the spread of those errors about their mean, in degrees. Three sigma (3σ) means three times that spread. For a bell-shaped normal distribution centred on zero in one direction, about 99.7% of errors fall within three standard deviations of zero. A persistent offset would shift the whole distribution. Check that offset separately.
+
+Now write the requirement. “During the imaging trial, three times the standard deviation of the direction error across the flight path shall be at most 0.006°.” This allows a standard deviation of 0.006° ÷ 3 = 0.002°. It says how well we know the aim, even if the camera missed its target.
+
+A **verification method** says how to check a requirement. A **test** measures performance under controlled conditions, as in this trial. **Analysis** uses a model checked against evidence. **Inspection** checks hardware or records. A **demonstration** shows a function working, such as switching the camera on.`],
+    ['Derived requirements flow down', math`A limit for the whole spacecraft gives smaller jobs to the subsystems. These are **derived requirements**. A star tracker uses the pattern of stars to measure the spacecraft’s orientation. Its errors, bending as the structure warms and uncertainty in the camera’s alignment all affect pointing knowledge. Each needs a share of the error limit.
+
+Why so little room for error? Imagine a right triangle. The vertical side is the satellite height. The angle at the camera separates the true and estimated directions. The short side on the ground is the map error. The tangent of the angle is the short side divided by the height. Multiply by the height to get the shift.
+
+$$d = h\tan(\delta)$$
+
+Here $d$ is the shift in metres, $h$ is height in metres and $\delta$ is the angle error in degrees. Use degree mode on a calculator. This model assumes flat ground and a view close to straight down.`],
   ],
   examples: [
-    ['Trace pointing knowledge to geolocation', math`A pointing error $\delta$ in degrees at altitude $h$ in kilometres shifts the point seen on the ground by about $h\tan\delta$ when looking straight down. For Larkspur Concept at 550 km and $\delta = 0.006°$, the shift is $550 \times \tan(0.006°) = 550 \times 1.047\times10^{-4} = 0.0576$ km, or 58 m. That is about one 60 m ground pixel. This bounds the pointing contribution at nadir. Orbit knowledge, time tags and camera alignment still need their own allocations. The requirement on knowledge comes from the science, not from the attitude-control team's preference.`],
-    ['Split the knowledge budget', math`Suppose the 0.006° (3σ) limit is shared among three independent contributors: star tracker 0.004°, thermal distortion between tracker and radiometer 0.003° and alignment after calibration 0.002°. The root sum of squares is $\sqrt{0.004^2 + 0.003^2 + 0.002^2} = \sqrt{2.9\times10^{-5}} = 0.0054°$. This is inside 0.006°, leaving 0.0006° of the budget unallocated.`],
+    ['Locate the reading', math`At 550 km the height is 550,000 m. For an error of 0.006°, the shift is $550000 \times \tan(0.006°) \approx 57.6$ m. That is 57.6 ÷ 60 = 0.96 pixel. The pointing estimate alone can put a water reading almost a whole square away. The team still needs to check the satellite position and the time recorded with the image.`],
+    ['Share the error limit', math`Suppose the three-sigma errors in the same direction are 0.004° from the tracker, 0.003° from thermal bending and 0.002° from alignment. Assume independent random errors centred on zero. Their variances, the squares of their standard deviations, add. Because all three use the same multiplier, we can square the three-sigma values, add and take the square root too.
+
+This **root sum of squares** gives $\sqrt{0.004^2 + 0.003^2 + 0.002^2} \approx 0.0054°$. The result is about 0.0006° below 0.006°. If the same heating causes two errors to move together, the independence assumption needs checking.`],
   ],
   practice: [
-    ['At 550 km, Larkspur Concept\'s pointing knowledge degrades to 0.02°. About how far off could a lake\'s position be, and how many 60 m pixels is that?', 'The ground shift is 550 × tan(0.02°) = 550 × 3.49 × 10⁻⁴ = 0.192 km, or 192 m. Divide by 60 m to get about 3.2 pixels. The team would need ground control points or better attitude knowledge to locate small lakes reliably.'],
-    ['Which verification method fits "The radiometer housing shall be painted with the specified black coating on all interior surfaces"?', 'Inspection. Someone can examine the housing or its build records to confirm the coating. No test or model is needed to close it.'],
+    ['At 550 km, the direction estimate is off by 0.02°. How far does the reading move on level ground, in metres and in 60 m pixels?', math`Use the same triangle. $550000 \times \tan(0.02°) \approx 192$ m. Divide by 60 m to get 3.2 pixels. A reading taken near the shore could appear well inland.`],
+    ['How would you verify that the radiometer housing has the specified black coating on all interior surfaces?', 'Use inspection. Check coverage on the housing and match the coating records to the specification. A separate requirement on how much light it absorbs would need further evidence.'],
   ],
-  check: ['Which statement is a verifiable requirement?', [
+  check: ['For cross-track pointing errors sampled throughout one imaging trial and centred on zero, which statement is a verifiable requirement?', [
     'The spacecraft shall have excellent pointing.',
     'The spacecraft shall know the radiometer line of sight to within 0.006° (3σ) while imaging.',
     'The spacecraft should point as accurately as the budget allows.',
@@ -48,22 +84,32 @@ const requirements = lesson({
 
 const payloadBus = lesson({
   id: 'payload-and-bus', title: 'Payload versus spacecraft bus',
-  summary: 'Separate what the payload needs from what the bus provides, and list the interfaces between them.',
+  summary: 'Follow power, heat and data between the camera and its supporting equipment.',
+  intuition: 'Who keeps the camera cool while it takes a picture? Follow the power in and find the route the heat takes out.',
   outcome: 'List the bus services a payload needs and the quantities that cross each interface.',
   prerequisites: [requirements.id],
   relevance: 'Optional refresher: [Spacecraft subsystems and mission budgets](#course/orbital-mechanics-space-systems/spacecraft-subsystems) in Orbital Mechanics.',
   figureAfter: 'The bus serves the payload',
+  conceptFigures: { 'Interfaces carry resources': 'port-flow' },
   minutes: 18,
   concepts: [
-    ['The bus serves the payload', 'Larkspur Concept\'s radiometer cannot generate power, point itself, reject its heat or talk to the ground. The bus does all of that. The **structure** holds everything together through launch. The **electrical power subsystem (EPS)** collects sunlight, stores energy and distributes power. **Thermal control** keeps parts within limits. The **attitude determination and control subsystem (ADCS)** measures and changes the spacecraft\'s orientation. **Command and data handling (C&DH)**, often called avionics, runs the flight software and stores data. **Communications** sends data down and receives commands. An optional **propulsion** subsystem changes the orbit.'],
-    ['Interfaces carry resources', 'An **interface** is a boundary where two parts exchange something. Between payload and bus the exchanges are mechanical (mounting points, mass, stiffness and alignment), electrical (voltage, current and switching), data (rate, format and timing), thermal (heat into the bus or out through a radiator) and pointing (where and how steadily the bus aims the instrument). Each exchange is a resource that some subsystem must supply and someone must account for.'],
-    ['Payload and bus share the margin', 'A larger payload leaves less mass and power for the bus. A bus that is too small cannot support the payload. Spacecraft families often reuse a standard bus with a new payload to save cost and time. The interfaces then become the main design problem: will this payload fit inside the bus\'s existing power, data and pointing capacity?'],
+    ['The bus serves the payload', math`Larkspur Concept’s **payload** is an imaging radiometer and its electronics. It separates light into ranges of wavelengths, called spectral bands. It measures the intensity arriving from each direction in each band. In the infrared, that measurement is called infrared radiance.
+
+The **spacecraft bus** supports the payload. It supplies power and holds the camera steady. It also helps the camera **reject heat**. Heat flows through a conducting strap to a surface called a radiator, which sends energy into space as infrared radiation.
+
+Power is the rate of energy use, measured in watts (W). The electronics draw 8 W while waiting in standby. Imaging adds 42 W, so 50 W enters the payload. Compressed image data leave at 20 megabits per second (Mbit/s). A megabit is a million binary digits. Select a path below to follow it across the boundary.`],
+    ['Interfaces carry resources', math`An **interface** is where two parts meet. At a power plug, the teams agree on voltage, current and when to switch on. At the mounting points, they agree on the forces the structure must carry and how accurately it holds the camera in line. At a data connection they agree on format, timing and rate.
+
+The flight computer and recorder are part of the onboard electronics, called **avionics**. If the recorder starts empty and sends nothing out, one minute of imaging adds 20 Mbit/s × 60 seconds = 1,200 megabits (Mbit). Doubling the time doubles the space needed.`],
+    ['Payload and bus share the margin', math`The **attitude** of a spacecraft is how it is turned. Sensors measure it and the control system adjusts it to aim the camera. A radio receives commands and sends images to Earth. Some spacecraft also use propulsion to change their orbit.
+
+Reusing a bus saves design work if its services can meet the new payload’s demands. Check the power left after the bus runs its own equipment. Check how long the recorder can keep accepting images before the radio gets a chance to send them.`],
   ],
   examples: [
-    ['Larkspur Concept\'s payload demands', 'The radiometer and its electronics have a basic mass of 18.5 kg. They draw 8 W in standby and another 42 W while imaging, for a total of 50 W during imaging. They produce 20 megabits per second (Mbit/s) of compressed data while imaging. The instrument must stay between 0 °C and 30 °C and needs pointing knowledge of 0.006°. Larkspur Concept\'s whole spacecraft has a basic mass of 73.3 kg, so the payload is 18.5 / 73.3 = 25% of the basic mass. The other 75% is bus.'],
+    ['What must the bus provide?', 'Suppose the bus itself uses 40 W. The whole spacecraft needs 40 + 8 = 48 W in standby and 40 + 50 = 90 W while imaging. The bus must also keep the camera between 0 and 30 degrees Celsius (°C). Its estimate of the camera direction must meet the agreed three-sigma limit of 0.006° across the flight path. The instrument and electronics together account for 18.5 kilograms (kg) of the current 73.3 kg spacecraft estimate. That is about 25% by mass.'],
   ],
   practice: [
-    ['A bus can supply 60 W of continuous power. Its own subsystems use 40 W. Can it support Larkspur Concept\'s payload in standby and while imaging?', 'Standby needs 40 + 8 = 48 W, which fits within 60 W. Imaging needs 40 + 8 + 42 = 90 W, which exceeds 60 W by 30 W. The bus can support imaging only if a battery supplies the peak and the array recharges it, which is the topic of the power unit.'],
+    ['A power source supplies 60 W continuously. The bus uses 40 W and the camera needs 8 W in standby plus 42 W when imaging. Which mode needs extra power?', 'Standby uses 40 + 8 = 48 W, leaving 12 W. Imaging uses 48 + 42 = 90 W, a shortage of 30 W. A battery could supply the difference if it can deliver that power for the whole image and recharge between uses.'],
   ],
   check: ['Which of these is a bus service rather than a payload function?', [
     'Measuring the infrared radiance from a lake',
@@ -76,21 +122,31 @@ const payloadBus = lesson({
 
 const modes = lesson({
   id: 'functional-architecture-and-modes', title: 'Functional architecture and operating modes',
-  summary: 'Map spacecraft functions to subsystems and describe the operating modes and transitions, including safe mode.',
-  outcome: 'Draw a mode diagram and say what each mode switches on, points at and protects.',
+  summary: 'Follow a picture from the detector to the radio and see how the power demand changes.',
+  intuition: 'A phone switches from taking photos to sending them. What stays on? A satellite can also store a picture and send it later.',
+  outcome: 'Draw the changes between operating modes and explain which services must survive a fault.',
+  conceptFigures: { 'From functions to subsystems': 'function-path' },
   prerequisites: [payloadBus.id],
   figureAfter: 'Modes group functions in time',
   minutes: 18,
   concepts: [
-    ['From functions to subsystems', 'A **functional architecture** lists what the system must do before deciding which hardware does it. Larkspur Concept must generate power, store energy, determine attitude, control attitude, receive commands, store data, send data down and protect itself. Several subsystems can share one function. Protection, for example, involves software, power switches and thermal heaters. Listing functions first stops a team from forgetting a need that no single subsystem owns.'],
-    ['Modes group functions in time', 'An **operating mode** is a defined configuration of what is powered, where the spacecraft points and which software runs. Larkspur Concept\'s modes are launch (most equipment off), detumble and Sun acquisition after release, standby (Sun-pointing, payload in standby), imaging (pointing at a target lake), downlink (pointing an antenna at a ground station) and safe mode. A **mode transition** is the event that moves the spacecraft between modes. A transition might be a time-tagged command, a ground command or an autonomous trigger.'],
-    ['Safe mode protects the spacecraft', '**Safe mode** is the minimal mode that keeps the spacecraft alive until the ground can diagnose a problem. Larkspur Concept\'s safe mode turns the payload off, points the solar array at the Sun to charge the battery, keeps heaters on thermostats and leaves the command receiver on. It uses the simplest, most trusted sensors and software. A safe mode that depends on the equipment that has just failed provides no protection.'],
+    ['From functions to subsystems', math`A **function** is a job. The **functional architecture** describes the jobs and how they fit together. Start with an image of a lake. A detector turns incoming light into an electrical signal. The camera electronics turn that signal into digital readings and transfer them to the recorder. Later the recorder passes the data to the radio. These two transfers let the camera work when no receiving station is in view.
+
+Now assign the jobs to equipment. A group of parts with a common purpose forms a **subsystem**. One job can involve several subsystems. To protect a cold camera, software reads a temperature sensor and a power switch turns on a heater.`],
+    ['Modes group functions in time', math`An **operating mode** says which jobs run together and where the spacecraft points. Most equipment is off during launch. After release the spacecraft slows its spin, called **detumbling**, then finds the Sun and turns its solar panels towards it. In **standby** it waits with the camera electronics on.
+
+A change of mode is a **transition**. A timed command can start imaging over a lake. Later a ground command can start **downlink**, sending the stored image by radio to a station on Earth. A fault can trigger a protective mode automatically.
+
+For Larkspur Concept the bus uses 40 watts (W). The waiting camera draws another 8 W. Imaging adds 42 W to that 48 W baseline. During downlink the camera waits and the transmitter adds 30 W instead. The example runs these jobs separately.`],
+    ['Safe mode protects the spacecraft', math`In **safe mode**, Larkspur Concept turns off the payload and the high-power transmitter. It aims its panels at the Sun so they can supply more power than the spacecraft uses and recharge the battery. This is called power-positive operation. Temperature switches keep vital parts warm. A receiver listens for commands.
+
+If a pointing sensor fails, the spacecraft needs a way to find the Sun without it. The ground team checks the power supply and pointing before authorising a return to standby.`],
   ],
   examples: [
-    ['Power in each mode', 'Larkspur Concept\'s nominal baseline is 48 W, including 8 W of instrument electronics in standby. Imaging adds another 42 W, for 90 W. Downlink adds a 30 W transmitter in X-band, the radio frequency band selected for the high-rate science link, for 78 W. Safe mode switches off the payload and transmitter. Use the full 48 W baseline as a conservative safe-mode estimate until the recovery loads are measured. The mode table makes peak power visible before anyone sizes an array.'],
+    ['Find the highest demand', 'Standby needs 40 + 8 = 48 W. Imaging needs 48 + 42 = 90 W. Downlink needs 48 + 30 = 78 W. The power supply must handle the 90 W peak. Adding both extra loads would give 120 W, which applies only if the two jobs run together. Check safe mode separately because heaters may switch on during recovery.'],
   ],
   practice: [
-    ['Larkspur Concept separates from its launcher tumbling at 3°/s with its battery 80% charged. Which mode should run first, and why not imaging?', 'Detumble and Sun acquisition. The spacecraft must first stop tumbling and point its array at the Sun so the battery can charge. Imaging needs stable pointing and the most power, so it waits until power and attitude are under control.'],
+    ['After release the spacecraft is spinning at 3 degrees per second. Its battery is 80% charged. Which jobs come before imaging?', 'Slow the spin and find the Sun. The camera needs steady aim and draws the most power. A partly charged battery tells us how much energy is stored, but says nothing about whether the panels can replenish it.'],
   ],
   check: ['What does a well-designed safe mode prioritise?', [
     'Power-positive Sun pointing, thermal survival and the ability to receive commands',
@@ -107,40 +163,59 @@ export const architecture = [architectureOpening, requirements, payloadBus, mode
 
 export const budgetsOpening = introduction({
   id: 'resource-budgets-introduction', title: 'Why does every gram and watt have an owner?',
-  summary: 'See why a spacecraft team keeps shared budgets for mass, volume, power and data, with allowances for growth and a held margin.',
+  summary: 'See why a spacecraft team keeps shared budgets for mass, volume, power and data, and how much it can still use.',
   preparation: 'You will add and multiply measured quantities with units. The power lesson uses watts, watt-hours and the idea that energy is power multiplied by time.',
   figure: true,
+  conceptFigures: { 'Budgets are coupled': 'linked-budget' },
   concepts: [
-    ['A budget is a shared account', 'A launch provider offers Larkspur Concept a ride for at most 95 kg. Every subsystem wants some of that mass. A **budget** is a table that lists each item\'s share of a limited resource and compares the total with the limit, called the **allocation**. Mass, volume, power, energy, data volume, pointing error and even propellant all have budgets.'],
-    ['Estimates grow', 'Early estimates are almost always too low. Brackets, cables and fasteners get added, and parts get redesigned. Teams therefore add a **growth allowance** to each item based on how mature its design is. Separately, the systems engineer holds a **margin**, the part of the allocation that no subsystem has claimed. The margin covers surprises that nobody has predicted yet.'],
-    ['Budgets are coupled', 'Resources depend on each other. More imaging time uses more energy, which needs a larger solar array, which adds mass and changes the spacecraft\'s inertia. This unit builds each budget on its own. The final unit of the course closes them together.'],
+    ['A budget is a shared account', math`A launch provider offers Larkspur Concept a ride for at most 95 kilograms (kg). Every subsystem wants some of that mass. A **budget** lists each team’s share of a limited resource. The **allocation** is the most we may use.
+
+The current estimates add up to 73.3 kg. The teams expect to need another 10.055 kg as parts change. Together that makes 83.355 kg. Only the remaining 11.645 kg is still unassigned. The extra digits let you check the sums in this teaching example.`],
+    ['Estimates grow', math`An early drawing can leave out brackets, cables and screws. Each team adds a **growth allowance** for expected changes to its parts. A new design may need a larger allowance than one that has already flown.
+
+The **system margin** is what remains for the whole spacecraft after including those allowances. A project may require the team to keep a minimum amount of that margin in reserve for surprises.`],
+    ['Budgets are coupled', math`Suppose the team fits a spare circuit board and its power connection. A 10% allowance on 1.4 kg adds 0.14 kg. The team must plan for another 1.54 kg. Running the spare also draws 4 watts (W) of electrical power. These budgets are **coupled** because one change affects both.
+
+Check the room inside the craft as well. A board that fits the mass and power limits still needs a mounting place. The next budget starts with the 16 kg instrument. Its 2.5 kg of electronics have a separate entry.`],
   ],
   sources: [s.seh('§6.7 Technical Assessment, margins'), s.smad('Chapter 14 Spacecraft Design and Sizing')],
 });
 
 const mass = lesson({
   id: 'mass-budget-and-margins', title: 'Mass budgets, growth allowance and margin',
-  summary: 'Build a mass budget with growth allowances by design maturity and test the held margin against the allocation.',
-  outcome: 'Calculate predicted mass and margin, and say what a change in maturity or estimate does to each.',
+  summary: 'Allow for changes to each part and calculate how much mass remains for the whole spacecraft.',
+  intuition: 'Your packed case fits the airline limit. Is there room for things still to come? Allow for the weight of the shoes you still need to pack before deciding how much extra you can bring.',
+  outcome: 'Calculate the predicted mass and decide whether it leaves the required reserve.',
+  figureAfter: 'Three masses for each item',
+  figureId: 'item-growth',
+  conceptFigures: { 'Margin against the allocation': 'mass-policy' },
   prerequisites: [budgetsOpening.id],
   lab: 'mass-power-budget',
   labOptions: { view: 'mass' },
-  labPrompt: 'Start from the default budget with its 95 kg allocation. Change Radiometer maturity from New design (20%) to Existing design (5%) and watch the growth allowance and available reserve. Then set it back to New design (20%) and raise Radiometer basic mass to 19 kg. Does the design still meet the 10% margin policy?',
-  labModelNote: 'Growth allowances here are an illustrative course policy of 5, 10 and 20% by maturity. A real project sets its own allowance table and also tracks the uncertainty of each estimate.',
+  labPrompt: 'At 16 kg, change Radiometer maturity from New design to Existing design. Watch the gap to the policy limit. Return to New design and raise the radiometer to 19 kg. Which limit does it cross?',
+  labModelNote: 'Only the instrument changes when you move the mass slider. Its 2.5 kg electronics stay in a separate row. The optional spare board adds 1.54 kg including growth.',
   minutes: 22,
   concepts: [
-    ['Three masses for each item', math`**Basic mass** is the current best estimate of an item's mass without any allowance. The **mass growth allowance** (MGA) is the extra mass expected as the design matures. It is a percentage that depends on maturity. In this course an **existing** unit already flown uses 5%, a **modified** unit 10% and a **new** design 20%. **Predicted mass** is basic mass plus allowance. For item $i$ with basic mass $m_i$ and allowance fraction $a_i$, predicted mass is $m_i(1+a_i)$ in kilograms.`],
-    ['Margin against the allocation', math`The **allocation** $m_{\rm alloc}$ is the most the spacecraft may weigh, here set by the launch provider. **System margin** is the allocation minus the total predicted mass:
+    ['Three masses for each item', math`Start with the **basic mass**, the best estimate today. For Larkspur Concept’s radiometer it is 16 kilograms (kg). The separate electronics weigh 2.5 kg. Give each its own row.
+
+The **mass growth allowance** covers expected changes. Our example uses 20% for a new design, 10% for a modified design and 5% for an existing design that has flown. The new radiometer gets 16 × 0.20 = 3.2 kg. Its **predicted mass** is 16 + 3.2 = 19.2 kg. The modified electronics get 2.5 × 0.10 = 0.25 kg, bringing them to 2.75 kg.
+
+For any item, multiply its basic mass by one plus its allowance fraction. Write that as $m_i(1+a_i)$. Here $i$ identifies the item, $m_i$ is its basic mass in kilograms and $a_i$ is its growth fraction, such as 0.20 for 20%. The same rule works for a group of items with the same fraction.`],
+    ['Margin against the allocation', math`The launch provider’s **allocation** is 95 kg. The project wants to keep at least 10% of it in reserve. That is 95 × 0.10 = 9.5 kg. The most we can plan to use under this policy is 95 − 9.5 = 85.5 kg.
+
+To find the **system margin**, subtract all the predicted masses from the allocation. The large sigma sign means add up the items.
+
 $$m_{\rm margin} = m_{\rm alloc} - \sum_i m_i(1+a_i)$$
-All masses are in kilograms. Larkspur Concept's project policy requires a margin of at least 10% of the allocation at this stage. Allowance belongs to each subsystem's estimate. Margin belongs to the system and is released only by the systems engineer.`],
-    ['Why the two are kept apart', 'Mixing allowance and margin hides risk. If a subsystem treats the system margin as its own allowance, the project loses the reserve for problems that nobody has foreseen. Reporting basic, allowance, predicted and margin separately shows whether a problem is a known estimate growing or an unknown appearing. As the design matures, allowances shrink and estimates become measured masses.'],
+
+Here $m_{\rm margin}$ is the mass left in kilograms and $m_{\rm alloc}$ is the allocation in kilograms. For each item $i$, use its basic mass $m_i$ in kilograms and growth fraction $a_i$. The margin must cover the required reserve.`],
+    ['Why the two are kept apart', math`A bracket that is likely to get heavier belongs in its team’s estimate. If that team quietly counts on the system margin to cover it, another team may count on the same kilograms. Report growth and margin separately. As hardware becomes available, replace estimates with measured masses and review the allowances.`],
   ],
   examples: [
-    ['Larkspur Concept at its preliminary design review', 'The fourteen items have a basic mass of 73.3 kg. New items total 38.5 kg and add 20%, or 7.70 kg. Modified items total 12.3 kg and add 10%, or 1.23 kg. Existing items total 22.5 kg and add 5%, or 1.125 kg. The allowance is 10.055 kg, so predicted mass is 83.355 kg. Against 95 kg, margin is 11.645 kg, or 12.3% of the allocation. That meets the 10% policy, which requires 9.5 kg.'],
+    ['Check all fourteen items', 'Group the parts by design history. The basic masses add to 38.5 + 12.3 + 22.5 = 73.3 kg. The allowances add to 7.70 + 1.23 + 1.125 = 10.055 kg. The predicted mass is 73.3 + 10.055 = 83.355 kg.\n\nThe margin is 95 − 83.355 = 11.645 kg. Divide by 95 and multiply by 100 to get 12.3% of the allocation. Keeping 9.5 kg in reserve leaves only 11.645 − 9.5 = 2.145 kg for further changes.'],
   ],
   practice: [
-    ['The radiometer\'s basic estimate rises from 16.0 to 19.0 kg and it is still a new design. What are the new predicted mass and margin, and does Larkspur Concept meet the 10% policy?', 'The extra 3.0 kg carries a 20% allowance, so predicted mass rises by 3.6 kg to 86.955 kg. Margin is 95 − 86.955 = 8.045 kg, or 8.5%. That is below 9.5 kg, so Larkspur Concept fails the policy. The team must find mass elsewhere or negotiate the allocation.'],
-    ['A subsystem lead proposes using the system margin instead of a growth allowance on their new star tracker bracket. What is the problem?', 'Margin is for unforeseen problems across the whole system. Spending it on a predictable growth hides a known risk inside the reserve and leaves less for real surprises. The bracket should carry its own allowance.'],
+    ['The new radiometer rises from 16 to 19 kg. The baseline prediction was 83.355 kg. What margin remains against 95 kg, and does it meet the 10% policy?', 'The extra 3 kg carries 20% growth. Add 3 × 1.2 = 3.6 kg to get 86.955 kg. The margin is 95 − 86.955 = 8.045 kg, about 8.5% of 95 kg. The craft still fits the launch limit but falls 9.5 − 8.045 = 1.455 kg short of the required reserve.'],
+    ['A team expects its new star tracker bracket to get heavier. Can it rely on the system margin for that change?', 'Include a growth allowance in the bracket estimate. Otherwise the budget hides a change the team can already foresee. The systems engineer keeps the remaining margin for surprises across the spacecraft.'],
   ],
   check: ['An item has a basic mass of 10 kg and is a modified design with a 10% allowance. What is its predicted mass?', ['10 kg', '11 kg', '12 kg'], 1, 'Predicted mass is basic mass times (1 + allowance), so 10 × 1.10 = 11 kg.'],
   takeaways: 'Predicted mass = basic + allowance. Margin = allocation − predicted mass. Keep them separate.',
@@ -154,21 +229,28 @@ const massProperties = lesson({
   prerequisites: [mass.id],
   relevance: 'Optional refresher: [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation) in Physics for Engineers.',
   minutes: 20,
+  intuition: 'Move a heavy book to one end of a tray. Where must you support it?',
+  figureAfter: 'Centre of mass',
+  figureId: 'battery-move',
+  conceptFigures: { 'Moment of inertia': 'inertia-box' },
+  lab: 'battery-offset',
+  labPrompt: 'Move the battery from +0.20 m to −0.20 m. Where must you support the craft now?',
+  labModelNote: 'Positive travel is to the right. The two scales use different units.',
   concepts: [
     ['The envelope limits volume', 'A launcher or dispenser offers a fixed **envelope**, the space the stowed spacecraft must fit inside. A volume budget is usually a layout drawing rather than a number. Solar arrays and antennas often fold inside the envelope at launch and deploy in orbit. Larkspur Concept\'s stowed body is 0.6 m × 0.6 m × 0.8 m.'],
-    ['Centre of mass', math`The **centre of mass** is the mass-weighted average position. Along one axis,
+    ['Centre of mass', math`The **centre of mass** is the point where all the masses balance. Give each position a weight equal to the mass there. Along one axis,
 $$x_{\rm cm} = \frac{\sum_i m_i x_i}{\sum_i m_i}$$
 where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. Launch providers limit how far the centre of mass may sit from the interface axis. An offset centre of mass also makes thrusters create unwanted torques.`],
-    ['Moment of inertia', math`The **moment of inertia** $J$ about an axis measures how hard it is to change rotation about that axis, in kg·m². For a point mass at distance $r$, $J = mr^2$. For a uniform box of mass $m$ with side lengths $a$ and $b$ perpendicular to the axis, $J = m(a^2+b^2)/12$. The **parallel-axis theorem** moves an inertia from an axis through the item's own centre of mass to a parallel axis a distance $d$ away: $J = J_{\rm cm} + md^2$. The **principal axes** are the three perpendicular axes about which the inertia has no cross terms. Attitude control works most simply about them.`],
+    ['Moment of inertia', math`The **moment of inertia** $J$ about an axis measures how hard it is to change rotation about that axis, in kg·m². For a point mass at distance $r$, $J = mr^2$. For a uniform box of mass $m$ with side lengths $a$ and $b$ perpendicular to the axis, $J = m(a^2+b^2)/12$. The **parallel-axis theorem** moves an inertia from an axis through the item's own centre of mass to a parallel axis a distance $d$ away: $J = J_{\rm cm} + md^2$. The **principal axes** are three perpendicular directions. If the craft spins exactly about one of them, it needs no sideways torque to keep the spin direction steady. For a uniform box they run parallel to its edges through its centre.`],
   ],
   examples: [
     ['Moving the battery', 'Larkspur Concept\'s 1.5 kg battery moves 0.20 m along the x axis in a spacecraft with a predicted mass of 83.4 kg. The centre of mass moves by 1.5 × 0.20 / 83.4 = 0.0036 m, or 3.6 mm. A small shift is still worth tracking, because it moves the line through which thrust and drag act.'],
-    ['Inertia of the body and arrays', 'Use the 83.4 kg predicted mass and assign 1.8 kg to the deployed panels, leaving 81.6 kg for the body approximation. Treat the body as a uniform box. About its long (z) axis the sides perpendicular to the axis are both 0.6 m, so J_z = 81.6 × (0.6² + 0.6²) / 12 = 4.90 kg·m². About the x axis the sides are 0.6 m and 0.8 m, so J_x = 81.6 × (0.6² + 0.8²) / 12 = 6.80 kg·m². Model the deployed panels as point masses 0.8 m from x. They add 1.8 × 0.8² = 1.15 kg·m², so the total about x is 7.95 kg·m².'],
+    ['Inertia of the body and arrays', 'Use the 83.4 kg predicted mass and assign 1.8 kg to the deployed panels, leaving 81.6 kg for the body approximation. Treat the body as a uniform box. About its long (z) axis the sides perpendicular to the axis are both 0.6 m, so J_z = 81.6 × (0.6² + 0.6²) / 12 = 4.90 kg·m². About the x axis the sides are 0.6 m and 0.8 m, so J_x = 81.6 × (0.6² + 0.8²) / 12 = 6.80 kg·m². Deployment increases inertia about an axis only if the mass moves further from that axis. A slide parallel to it leaves the distance unchanged. Model the deployed panels as point masses 0.8 m from the x axis. They add 1.8 × 0.8² = 1.15 kg·m², so the total about x is 7.95 kg·m².'],
   ],
   practice: [
     ['A 2.0 kg instrument box with its own inertia of 0.02 kg·m² is mounted with its centre 0.4 m from the spacecraft\'s rotation axis. What inertia does it add about that axis?', 'Use the parallel-axis theorem: 0.02 + 2.0 × 0.4² = 0.02 + 0.32 = 0.34 kg·m². The offset term dominates, so equipment far from the axis matters most.'],
   ],
-  check: ['A spacecraft deploys two array panels away from its body. What happens to its moment of inertia about an axis through the body?', [
+  check: ['A spacecraft moves two array panels farther from an axis through its body. What happens to its moment of inertia about that axis?', [
     'It decreases, because the panels are light',
     'It increases, because mass moves farther from the axis',
     'It stays the same, because total mass is unchanged',
@@ -179,7 +261,7 @@ where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. L
 
 const power = lesson({
   id: 'power-modes-and-energy', title: 'Power modes and orbit-average energy',
-  summary: 'Turn a mode table into energy per orbit, orbit-average power and peak power, and see why the array is not sized for the peak.',
+  summary: 'Turn a mode table into energy per orbit, orbit-average power and peak power, and see how energy over the whole orbit sets the array size.',
   outcome: 'Calculate energy per orbit and orbit-average power from a mode timeline.',
   prerequisites: [budgetsOpening.id, modes.id],
   relevance: 'Optional refresher: [Current, resistance and power](#course/electrical-engineering-fundamentals/current-resistance-power) in Electrical Engineering Fundamentals.',
@@ -188,18 +270,22 @@ const power = lesson({
   labPrompt: 'Start at 6 imaging minutes and 4 downlink minutes per orbit. Raise imaging to 12 minutes and compare the change in orbit-average power with the change in peak power.',
   labModelNote: 'Each mode draws constant power in one orbit with a scheduled contact. The eclipse length is the worst case for Larkspur Concept\'s orbit, 35.6 minutes. Conversion losses in the power electronics are not included here. The array-sizing lesson adds them.',
   minutes: 20,
+  intuition: 'Does a kettle use its rated power all day?',
+  figureAfter: 'Power, energy and duty',
+  figureId: 'load-area',
+  conceptFigures: { 'Orbit-average and peak power': 'mean-peak' },
   concepts: [
-    ['Power, energy and duty', math`Power $P$ in watts is the rate of energy use, one joule per second. Energy $E$ is power multiplied by time. Spacecraft budgets usually use watt-hours (Wh), where 1 Wh = 3600 J. A mode that draws $P$ watts for $t$ minutes uses $Pt/60$ Wh. The **duty cycle** of a mode is the fraction of an orbit it runs.`],
+    ['Power, energy and duty', math`Power $P$ in watts is the rate of energy use, one joule per second. Energy $E$ is power multiplied by time. Spacecraft budgets usually use watt-hours (Wh), where 1 Wh = 3600 J. A mode that draws $P$ watts for $t$ minutes uses $Pt/60$ Wh. The **duty fraction** is the share of time a job runs. For example, six minutes of imaging in 95.6 minutes gives a duty fraction of about 0.063.`],
     ['Orbit-average and peak power', math`The **orbit-average power** is total energy per orbit divided by the orbit period:
 $$\bar P = \frac{\sum_k P_k t_k}{\sum_k t_k}$$
 where $P_k$ is mode $k$'s power in watts and $t_k$ its duration in minutes. **Peak power** is the largest instantaneous load. The array supplies average energy, and the battery smooths the peaks. A **power margin** compares the available power with the predicted load.`],
     ['When the energy is used matters', 'The same average can be easy or hard to supply. A load in sunlight can be fed straight from the array. A load in eclipse must come from the battery, losing energy in charging and discharging. The next unit sizes the array and battery from the sunlit and eclipse loads separately.'],
   ],
   examples: [
-    ['Larkspur Concept\'s worst-case orbit', 'In an illustrative contact orbit of 95.6 min with a 35.6 min eclipse, the modes are: bus only in sunlight 50.0 min at 48 W, imaging 6.0 min at 90 W, downlink 4.0 min at 78 W and eclipse 35.6 min at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. The battery can support a peak if the array later restores its energy. This example includes one pass and does not assume contact on every orbit.'],
+    ['Larkspur Concept\'s worst-case orbit', 'In an illustrative contact orbit of 95.6 min with a 35.6 min eclipse, the spacecraft spends 50.0 min in sunlit standby at 48 W (40 W bus plus 8 W waiting camera). It then spends 6.0 min imaging at 90 W, 4.0 min transmitting at 78 W and 35.6 min in eclipse at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. The battery can support a peak if the array later restores its energy. This example includes one pass and does not assume contact on every orbit.'],
   ],
   practice: [
-    ['Imaging grows to 10 minutes per orbit, taken from the bus-only sunlit time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],
+    ['Imaging grows to 10 minutes per orbit, taken from the sunlit standby time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],
   ],
   check: ['Why can an array deliver less than the spacecraft’s peak load?', [
     'The spacecraft schedules all peak loads during eclipse',
@@ -216,13 +302,20 @@ const data = lesson({
   outcome: 'Calculate daily data generated and downlinked and decide whether the backlog grows.',
   prerequisites: [power.id],
   minutes: 18,
+  intuition: 'Your camera fills before the next upload. Is a good daily total enough?',
+  figureAfter: 'Data generated',
+  figureId: 'image-fill',
+  conceptFigures: { 'Backlog and storage': 'queue-peak' },
+  lab: 'recorder-queue',
+  labPrompt: 'Put the contact after image two, then after image four. Compare the most data stored with the amount still waiting at the end.',
+  labModelNote: 'The radio can send only data already on board. Unused time on this pass cannot carry a later picture.',
   concepts: [
     ['Data generated', math`The payload produces data at a rate $R_p$ in megabits per second (Mbit/s) while imaging. Over an orbit with $t_i$ minutes of imaging, the volume is $60\,t_i R_p$ Mbit. Multiply by orbits per day to get daily volume. One gigabit (Gbit) is 1000 Mbit here, and one byte is 8 bits. Data volumes use decimal prefixes.`],
     ['Downlink capacity is an input', math`The ground segment decides which passes Larkspur Concept gets. That contact time is an **input** to the spacecraft design. With $t_c$ minutes of contact per day at channel rate $R_d$ in Mbit/s and a protocol efficiency $\eta_p$ for framing and retransmission overhead, daily capacity is $60\,t_c R_d \eta_p$ Mbit. Contact time from the ground schedule is the binding external number. The radio's rate is a design choice.`],
     ['Backlog and storage', 'If generation exceeds capacity, the **backlog** of stored, unsent data grows each day. Starting empty, divide storage capacity by daily growth to estimate the number of days to fill. The recorder can fill sooner if several images arrive before the next contact. After that the spacecraft must stop imaging or overwrite data. Housekeeping telemetry, the health data about the spacecraft itself, also competes for the link but is small for Larkspur Concept.'],
   ],
   examples: [
-    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. To send a day’s images takes 108.4 × 1000 / (60 × 90) = 20.1 minutes of usable contact. The schedule offers more than that, but timing matters. Suppose the 256 Gbit recorder already holds 250 Gbit. One imaging session before the first pass brings the total to 250 + 7.2 = 257.2 Gbit. There is no room for the last 1.2 Gbit.'],
+    ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. To send a day’s images takes 108.4 × 1000 / (60 × 90) = 20.1 minutes of usable contact. Daily capacity exceeds production. Check the largest queue between contacts as well. Suppose the 256 Gbit recorder already holds 250 Gbit. One imaging session before the first pass brings the total to 250 + 7.2 = 257.2 Gbit. There is no room for the last 1.2 Gbit.'],
   ],
   practice: [
     ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. If all the contact time is usable, how fast does the backlog grow? Estimate the time to fill an empty 256 Gbit recorder from the daily totals.', 'Using the rounded orbit count, generation is 10 × 60 × 20 × 15.05 / 1000 ≈ 180.6 Gbit per day. Capacity stays 172.8 Gbit. The backlog grows by 180.6 − 172.8 = 7.8 Gbit per day. That gives 256 ÷ 7.8 ≈ 33 days. Check the fill level before each pass because the recorder could fill sooner.'],

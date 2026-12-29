@@ -51,24 +51,29 @@ function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, pass, f
     <HaloLabel x={cx} y={topY - massH / 2 + 4.5} size={12.5} weight={700} fill={tone.ink} halo={tone.card}>100 kg</HaloLabel>
 
     <Arrow x1={cx} y1={topY - massH - axialLen - 4} x2={cx} y2={topY - massH - 3} color={tone.violet} width={2.4} />
-    <HaloLabel x={cx + 7} y={topY - massH - axialLen / 2} anchor="start" size={12} mono fill={tone.violet}>{'a_z ' + fixed(axialG, 1) + ' g'}</HaloLabel>
+    <HaloLabel x={cx + 7} y={topY - massH - axialLen / 2} anchor="start" size={12} mono fill={tone.violet}>{'Along ' + fixed(axialG, 1) + ' g'}</HaloLabel>
     {lateralLen > 0 && <>
       <Arrow x1={cx - massW / 2 - lateralLen - 4} y1={topY - massH / 2} x2={cx - massW / 2 - 3} y2={topY - massH / 2} color={tone.amber} width={2.4} />
-      <HaloLabel x={cx - massW / 2 - 6} y={topY - massH - 6} anchor="end" size={12} mono fill={tone.signal}>{'a_y ' + fixed(lateralG, 1) + ' g'}</HaloLabel>
+      <HaloLabel x={8} y={topY - massH - 6} anchor="start" size={11} mono fill={tone.signal}>{'Sideways ' + fixed(lateralG, 1) + ' g'}</HaloLabel>
     </>}
 
     <Dimension x1={cx - half - 18} y1={groundY} x2={cx - half - 18} y2={topY} offset={0} label="" />
     <HaloLabel x={cx - half - 24} y={(groundY + topY) / 2 + 4} anchor="end" size={12} mono fill={tone.muted}>{'H ' + fixed(height, 2) + ' m'}</HaloLabel>
 
-    <circle cx={cx} cy={groundY - 3} r="4.5" fill={hot} stroke={tone.plot} strokeWidth="1.5" />
-    {stress && <HaloLabel x={cx - half - 4} y={groundY - 10} anchor="end" size={11.5} mono fill={hot}>σ max</HaloLabel>}
+    {stress && <>
+      {(lateralG ? [1] : [-1, 1]).map(side =>
+        <circle key={side} cx={cx + side * (half - wallPx / 2)} cy={groundY - 4} r="4.5" fill={hot} stroke={tone.plot} strokeWidth="1.5" />)}
+      <HaloLabel x={cx + half + 10} y={groundY - 5} anchor="start" size={11.5} fill={hot}>
+        {lateralG ? 'Peak stress' : 'Same stress all round'}
+      </HaloLabel>
+    </>}
 
     <g transform="translate(262 62)">
       <circle r={ringR} fill="none" stroke={tone.teal} strokeWidth={ringT} />
       <line x1="0" y1="0" x2={ringR * 0.72} y2={-ringR * 0.72} stroke={tone.muted} strokeWidth="1.2" />
       <HaloLabel x={4} y={-4} anchor="start" size={11.5} mono fill={tone.ink}>R</HaloLabel>
       <HaloLabel x={0} y={ringR + 18} size={11.5} mono fill={tone.muted}>{'R ' + fixed(radius * 1000, 0) + ' mm'}</HaloLabel>
-      <HaloLabel x={0} y={ringR + 33} size={11.5} mono fill={tone.muted}>{'t ' + fixed(wall, 1) + ' mm'}</HaloLabel>
+      <HaloLabel x={0} y={ringR + 37} size={11.5} mono fill={tone.muted}>{'t ' + fixed(wall, 1) + ' mm'}</HaloLabel>
       <HaloLabel x={0} y={-ringR - 9} size={11} weight={600} fill={tone.muted}>section</HaloLabel>
     </g>
     <line x1={cx + half + deflection * 0.4 + 4} x2={198} y1={groundY - tubeH * 0.55} y2={groundY - tubeH * 0.55} stroke={tone.blue} strokeWidth="1" strokeDasharray="2 3" />
@@ -98,9 +103,9 @@ export default function Structure({ view }) {
   const strengthPass = result.marginOfSafety >= 0;
   const stagePass = stress ? strengthPass : lateralPass;
   const status = stress
-    ? 'MoS ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
-    : 'f_lat ' + fixed(result.lateralFrequencyHz, 1) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
-  return <Lab scope="Input: 100 kg supported mass and synthetic launch loads. Model: mass on a thin-walled tube. Decision: frequency and strength screens."
+    ? 'Margin ' + (result.marginOfSafety >= 0 ? '+' : '') + fixed(result.marginOfSafety, 2) + (strengthPass ? ' · PASS' : ' · EXCEEDED')
+    : 'Lateral ' + fixed(result.lateralFrequencyHz, 2) + ' Hz' + (lateralPass ? ' · PASS' : ' · BELOW 25 Hz');
+  return <Lab scope="A thin tube supports 100 kg. Check how fast it shakes and whether it can carry the load."
     controls={<>
       <Select name="Illustrative material" value={material} onChange={setMaterial} wide
         choices={Object.entries(MATERIALS).map(([key, value]) => [key, value.label])} />
@@ -118,22 +123,22 @@ export default function Structure({ view }) {
       ['Decisions', (lateralPass ? 'Lateral pass' : 'Lateral below 25 Hz') + ' · ' +
         strengthLabel + (strengthPass ? ' pass' : ' exceeded'), lateralPass && strengthPass ? 'success' : 'danger'],
     ]}
-    assumptions="Rigid mass on a massless, clamped tube for frequency. The illustrative factors are 1.25 against metal yield and 1.5 against composite ultimate strength in the nominal loading direction. Real laminate strength depends on layup, loading direction and failure mode. The lower-modulus case tests sensitivity. No joints, local modes, amplification, buckling or flight allowables."
+    assumptions="The tube is fixed at the base. We ignore its mass when finding the frequency. The illustrative factors are 1.25 against metal yield and 1.5 against composite ultimate strength in the nominal loading direction. Real laminate strength depends on layup, loading direction and failure mode. The lower-modulus case tests sensitivity. The calculation omits joints, local vibration and buckling."
     headers={['Model estimate', 'Value', 'Unit']}
     rows={[
       ['Axial frequency', fixed(result.axialFrequencyHz, 2), 'Hz'], ['Lateral frequency', fixed(result.lateralFrequencyHz, 2), 'Hz'],
       ['Axial stress', fixed(result.axialStressPa / 1e6, 2), 'MPa'], ['Bending stress', fixed(result.bendingStressPa / 1e6, 2), 'MPa'],
-      ['Factored combined stress', fixed(checkedMPa, 2), 'MPa'], ['Typical ' + strengthLabel.toLowerCase() + ' comparison', fixed(strengthMPa, 2), 'MPa'],
+      ['Factored combined stress', fixed(checkedMPa, 2), 'MPa'], ['Assumed ' + strengthLabel.toLowerCase() + ' comparison', fixed(strengthMPa, 2), 'MPa'],
     ]}>
     <DualStage>
-      <PlotStage formula={stress ? 'MS = σ_allow / (FS · σ) − 1' : 'f = (1/2π) √(3EI / mH³)'}
+      <PlotStage formula={stress ? 'Strength margin' : 'First lateral frequency'}
         status={status} tone={stagePass ? 'success' : 'danger'}
-        captionLeft={stress ? 'FS ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : 'Lateral frequency must be at least 25 Hz'}>
-        <BudgetBars label={stress ? 'Factored stress compared with typical ' + strengthLabel.toLowerCase() + ' strength' : 'Lateral frequencies compared with the minimum'}
+        captionLeft={stress ? 'Factor ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : 'Lateral frequency must be at least 25 Hz'}>
+        <BudgetBars label={stress ? 'Factored stress compared with assumed ' + strengthLabel.toLowerCase() + ' strength' : 'Lateral frequencies compared with the minimum'}
           unit={stress ? 'MPa' : 'Hz'} max={stress ? 1.1 * strengthMPa : 45}
           limit={stress ? strengthMPa : MIN_LATERAL_FREQUENCY_HZ}
           limitTag={stress ? strengthLabel + ' ' + fixed(strengthMPa, 0) + ' MPa' : 'At least ' + MIN_LATERAL_FREQUENCY_HZ + ' Hz'}
-          limitLabel={stress ? 'Typical ' + strengthLabel.toLowerCase() + ' comparison' : 'Lateral frequency of at least 25 Hz'}
+          limitLabel={stress ? 'Assumed ' + strengthLabel.toLowerCase() + ' comparison' : 'Lateral frequency of at least 25 Hz'}
           bars={stress ? [
             { name: 'Axial + bending stress', valueText: fixed(result.combinedStressPa / 1e6, 1) + ' MPa', parts: [
               { key: 'axial', label: 'Axial stress', value: result.axialStressPa / 1e6, tone: tone.violet },
@@ -151,7 +156,7 @@ export default function Structure({ view }) {
             ] },
           ]} />
       </PlotStage>
-      <PlotStage formula="I = πR³t · A = 2πRt" status={properties.label} tone="primary">
+      <PlotStage formula="Tube cross-section and bending" status={properties.label} tone="primary">
         <TubeSchematic radius={radius} wall={wall} height={height} axialG={axialG} lateralG={lateralG}
           stress={stress} pass={stagePass} frequency={result.lateralFrequencyHz} />
       </PlotStage>

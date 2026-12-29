@@ -26,7 +26,7 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     label={`Thermal node balance: solar ${w1(heat.solarW)}, albedo ${w1(heat.albedoW)}, Earth infrared ${w1(heat.earthIrW)}, internal ${w1(heat.internalW)} in; ${w1(emittedW)} radiated at ${fixed(celsius, 1)} °C`}>
     <circle cx="26" cy="28" r="14" fill={tone.amber} fillOpacity={inSun ? 0.9 : 0.15} stroke={tone.amber} strokeWidth="1.5" />
     <HaloLabel x={46} y={24} anchor="start" size={11.5} weight={700} fill={tone.ink}>Sun</HaloLabel>
-    <path d="M-20 300 A 140 140 0 0 1 118 242" fill={earthCase ? tone.blue : tone.card} fillOpacity={earthCase ? 0.16 : 0.5}
+    <path d="M-20 260Q25 232 70 220Q110 211 150 232Q200 250 210 280" fill={earthCase ? tone.blue : tone.card} fillOpacity={earthCase ? 0.16 : 0.5}
       stroke={tone.blue} strokeWidth="1.8" />
     <HaloLabel x={14} y={252} anchor="start" size={11.5} weight={700} fill={tone.ink}>Earth</HaloLabel>
 
@@ -36,28 +36,28 @@ function FluxBalance({ heat, emittedW, heaterW, celsius, inSun, earthCase }) {
     <HaloLabel x={158} y={140} size={12} mono fill={nodeTone} halo={tone.plot}>{fixed(celsius, 1) + ' °C'}</HaloLabel>
 
     {heat.solarW > 0.05 && <>
-      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.amber} width={width(heat.solarW)} />
+      <Arrow x1={40} y1={42} x2={114} y2={98} color={tone.teal} width={width(heat.solarW)} head={Math.max(9, 2.2 * width(heat.solarW))} />
       <HaloLabel x={8} y={106} anchor="start" size={11} mono fill={tone.signal}>{'Solar ' + w1(heat.solarW)}</HaloLabel>
     </>}
     {heat.albedoW > 0.05 && <>
-      <Arrow x1={70} y1={208} x2={114} y2={160} color={tone.lime} width={width(heat.albedoW)} dashed="6 4" />
-      <HaloLabel x={52} y={180} anchor="middle" size={11} mono fill={tone.lime}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
+      <Arrow x1={70} y1={220} x2={114} y2={160} color={tone.teal} width={width(heat.albedoW)} head={Math.max(9, 2.2 * width(heat.albedoW))} dashed="6 4" />
+      <HaloLabel x={47} y={171} anchor="middle" size={11} mono fill={tone.teal}>{'Albedo ' + w1(heat.albedoW)}</HaloLabel>
     </>}
     {heat.earthIrW > 0.05 && <>
-      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.violet} width={width(heat.earthIrW)} dashed="2 3" />
-      <HaloLabel x={156} y={214} anchor="start" size={11} mono fill={tone.violet}>{'Earth IR ' + w1(heat.earthIrW)}</HaloLabel>
+      <Arrow x1={150} y1={232} x2={150} y2={168} color={tone.teal} width={width(heat.earthIrW)} head={Math.max(9, 2.2 * width(heat.earthIrW))} dashed="2 3" />
+      <HaloLabel x={156} y={214} anchor="start" size={11} mono fill={tone.teal}>{'Earth IR ' + w1(heat.earthIrW)}</HaloLabel>
     </>}
     {heat.internalW > 0.05 && <>
-      <Arrow x1={122} y1={162} x2={122} y2={146} color={tone.cyan} width={Math.min(4, width(heat.internalW))} />
-      <HaloLabel x={206} y={86} anchor="start" size={11} mono fill={tone.cyan}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
+      <Arrow x1={158} y1={85} x2={158} y2={109} head={10} color={tone.teal} width={Math.min(4, width(heat.internalW))} />
+      <HaloLabel x={121} y={80} anchor="start" size={11} mono fill={tone.teal}>{'Internal ' + w1(heat.internalW)}</HaloLabel>
     </>}
-    <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} />
-    <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>{'εσAT⁴'}</HaloLabel>
+    {emittedW > 0 && <Arrow x1={214} y1={124} x2={306} y2={124} color={tone.teal} width={width(emittedW)} head={Math.max(9, 2.2 * width(emittedW))} />}
+    <HaloLabel x={262} y={112} size={11} mono fill={tone.teal}>Emitted</HaloLabel>
     <HaloLabel x={262} y={146} size={11} mono fill={tone.teal}>{w1(emittedW)}</HaloLabel>
     {heaterW > 0.05 && <>
       <rect x="176" y="150" width="22" height="10" rx="2" fill={tone.amber} />
-      <HaloLabel x={226} y={186} size={11} mono fill={tone.signal}>{'Heater +' + w1(heaterW)}</HaloLabel>
-      <HaloLabel x={226} y={200} size={10.6} weight={500} fill={tone.muted}>to hold 0 °C</HaloLabel>
+      <HaloLabel x={226} y={179} size={11} mono fill={tone.signal}>{'Heater +' + w1(heaterW)}</HaloLabel>
+      <HaloLabel x={226} y={196} size={10.6} weight={500} fill={tone.muted}>to hold 0 °C</HaloLabel>
     </>}
   </Schematic>;
 }
@@ -98,7 +98,7 @@ export default function ThermalBalance({ view }) {
   const within = celsiusNow >= 0 && celsiusNow <= 30;
   const status = (celsiusNow > 30 ? 'HOT · ' : celsiusNow < 0 ? 'COLD · ' : 'WITHIN 0–30 °C · ') + fixed(celsiusNow, 1) + ' °C';
   const emittedW = emissivity * STEFAN_BOLTZMANN * radiatingAreaM2 * kelvinNow ** 4;
-  return <Lab scope={'Reference input: ' + SOLAR_IRRADIANCE_W_M2 + ' W/m² at 1 au. Model: one thermal node with illustrative ±15 K band. Limits: 0–30 °C.'}
+  return <Lab scope={'Sunlight supplies ' + SOLAR_IRRADIANCE_W_M2 + ' W/m² at Earth’s distance from the Sun. Check the estimate against the limits of 0 and 30 °C.'}
     controls={<>
       <ControlGroup title="Surface and environment">
         <Select name="Surface finish" value={finish} onChange={applyFinish}
@@ -123,25 +123,25 @@ export default function ThermalBalance({ view }) {
       ['Heater estimate at cold limit', fixed(heaterW, 2) + ' W', heaterW > 0 ? 'signal' : undefined],
       ['Nominal decision', celsiusNow > 30 ? 'Increase net heat rejection' : celsiusNow < 0 ? 'Check heater or insulation' : 'Within limits', within ? 'success' : 'danger'],
     ]}
-    assumptions="Earth-facing input assumes nadir view at 550 km and an upper-bound subsolar albedo. The single node cannot resolve gradients or warm-up time. The ±15 K teaching band is illustrative and has no calibrated probability coverage. Deep shadow with zero input uses a 3 K background floor."
+    assumptions="The Earth-facing surface looks straight down from 550 km. The model assumes a uniform temperature and ignores warm-up time. The band extends 15 K either way to illustrate uncertainty. The background sets a lower limit of 3 K. Both axes adjust to the selected coating and heat loads."
     headers={['Term', 'Estimate']}
     rows={[
       ['Direct solar', fixed(heatNow.solarW, 2) + ' W'], ['Reflected sunlight', fixed(heatNow.albedoW, 2) + ' W'],
       ['Earth infrared', fixed(heatNow.earthIrW, 2) + ' W'], ['Internal dissipation', fixed(heatNow.internalW, 2) + ' W'],
-      ['Total absorbed', fixed(heatNow.totalW, 2) + ' W'], ['Equilibrium', kelvin(kelvinNow)],
+      ['Total heat input', fixed(heatNow.totalW, 2) + ' W'], ['Equilibrium', kelvin(kelvinNow)],
     ]}>
     <DualStage>
-      <PlotStage formula="T_eq = (Q_abs / εσA)^¼" status={status} tone={within ? 'success' : 'danger'}
-        captionLeft={'α/ε ' + fixed(absorptivity / emissivity, 2)} captionRight={'ε ' + fixed(emissivity, 2) + ' · A ' + fixed(radiatingAreaM2, 2) + ' m²'}>
+      <PlotStage formula="Equilibrium temperature" status={status} tone={within ? 'success' : 'danger'}
+        captionLeft={'Absorption ratio ' + fixed(absorptivity / emissivity, 2)} captionRight={'Emitting area ' + fixed(radiatingAreaM2, 2) + ' m²'}>
         <Trace label="Single-node temperature estimate versus coating absorptivity at the selected emissivity"
           xLabel="Solar absorptivity / emissivity" yLabel="Equilibrium (°C)"
           xRange={x.domain} yRange={y.domain} xTicks={x.ticks} yTicks={y.ticks}
           lines={[{ name: 'One-node estimate', data: sweep, marker: [absorptivity / emissivity, celsiusNow] }]}
-          band={{ label: 'Illustrative ±15 K', lower, upper, tone: tone.teal }}
+          band={{ label: 'Illustrative ±15 K', lower, upper, tone: tone.blue }}
           hBands={[{ from: 0, to: 30, tone: tone.success, name: '0–30 °C allowed range' }]}
           limits={[{ name: '0 °C minimum', value: 0, tone: tone.blue }, { name: '30 °C maximum', value: 30 }]} />
       </PlotStage>
-      <PlotStage formula="εσAT⁴ = Q_sun + Q_alb + Q_IR + Q_int" status={'ABSORBED ' + w1(heatNow.totalW)} tone="primary"
+      <PlotStage formula="Heat into the camera" status={'TOTAL INPUT ' + w1(heatNow.totalW)} tone="primary"
         captionLeft={cases.find(([key]) => key === caseId)[1]}>
         <FluxBalance heat={heatNow} emittedW={emittedW} heaterW={heaterW} celsius={celsiusNow} inSun={inSun} earthCase={earthCases} />
       </PlotStage>

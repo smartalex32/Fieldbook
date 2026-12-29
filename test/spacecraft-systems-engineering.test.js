@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
+import { diagrams } from '../src/courses/spacecraft-systems-engineering/content/diagrams.js';
 import spacecraft from '../src/courses/spacecraft-systems-engineering/course.js';
 
 const planPath = new URL('../docs/spacecraft-systems-engineering-course-plan.md', import.meta.url);
@@ -51,7 +52,32 @@ test('spacecraft coverage, refreshers and media resolve from the isolated course
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   const figures = plan.slice(plan.indexOf('## Static figures'), plan.indexOf('## Technical verification register'));
   const plannedFigures = [...figures.matchAll(/^\| `([a-z0-9-]+)`/gm)].map(match => match[1]);
-  assert.deepEqual(course.lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id), plannedFigures);
+  const visualPlan = readFileSync(new URL('../docs/spacecraft-systems-engineering-visual-plan.md', import.meta.url), 'utf8');
+  const planned = [...visualPlan.matchAll(/^- (?:Keep|Add) `([a-z0-9-]+)` after “([^”]+)”/gm)];
+  const placements = course.lessons.flatMap(lesson => lesson.concepts.flatMap(({ title }) => [
+    ...(lesson.figureAfter === title ? [lesson.figureId ?? lesson.id] : []),
+    ...[lesson.conceptFigures?.[title] ?? []].flat(),
+  ].map(id => [id, title])));
+  for (const id of plannedFigures) assert.ok(placements.some(([key]) => key === id), id);
+  // Reviewed additions to the original sequence, including a separate mechanical alignment check.
+  const additions = new Map([
+    ['fourth-power', ['earth-view', 'Separate the environmental inputs']],
+    ['wheel-limit', ['magnetic-torque', 'Exchange momentum with the environment']],
+    ['radio-spread', ['link-ledger', 'Include receiver noise']],
+    ['sweep-peak', ['thermal-tests', 'Separate operation in vacuum from model correlation']],
+  ]);
+  const expected = planned.flatMap(([, id, title]) => [
+    [id, id === 'alignment-shift' ? 'Check the aim after vibration' : title],
+    ...(additions.has(id) ? [additions.get(id)] : []),
+  ]);
+  assert.deepEqual(placements, expected);
+  assert.deepEqual(Object.keys(diagrams), placements.map(([id]) => id));
+  assert.equal(placements.length, 123);
+  assert.equal(course.lessons.filter(lesson => lesson.lab).length, 26);
+  for (const lesson of course.lessons) {
+    assert.ok(lesson.illustration);
+    assert.ok(lesson.intro || lesson.intuition, lesson.id);
+  }
   for (const component of [course.Illustration, course.Sources, ...Object.values(course.labs).map(lab => lab.Component)]) {
     assert.equal(component.$$typeof, Symbol.for('react.lazy'));
   }

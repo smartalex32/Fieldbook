@@ -243,6 +243,8 @@ export function traceParticle({
   const measuredDriftPeriod = mode === 'dipole' && Math.abs(longitude) > 0.05
     ? 2 * Math.PI * time / Math.abs(longitude) : null;
   return {
+    // Keep up to three unthinned turns for the enlarged projection.
+    initialTurns: raw.slice(0, 1 + Math.ceil(3 * stepsPerGyration * strongest / (uniform ? fieldT : dipoleMagnitude(L, 0)))),
     points, steps, time, lost, capped: steps >= maxSteps,
     maxLatitudeDeg: maxLatitude,
     longitudeTravelledDeg: longitude / deg,
@@ -296,6 +298,13 @@ export function shueMagnetopause(bzNt, pressureNpa) {
 }
 
 export const GEOSTATIONARY_RE = 42164e3 / RE;
+
+// Invert the Shue radius at GEO. The displayed band is an additive radial offset.
+export function crossingAngle(shape, offset = 0) {
+  const target = GEOSTATIONARY_RE - offset;
+  if (shape.r0 >= target) return 0;
+  return Math.acos(2 * (shape.r0 / target) ** (1 / shape.alpha) - 1);
+}
 
 /** Dawn–dusk electric field E_y = v Bs in mV/m (Bs = −Bz when Bz < 0, else 0). */
 export const dawnDuskField = (speedKmS, bzNt) => speedKmS * Math.max(0, -bzNt) * 1e-3;
@@ -481,8 +490,8 @@ export function ionosphericDelay(tecu, frequencyHz) {
  * secondary X-ray term with synthetic coefficients. The curves illustrate those relationships.
  */
 export const REGIMES = Object.freeze({
-  'leo-low': { label: 'LEO 450 km, 51.6° (option A)', electrons: 3, electronScale: 0.55, protons: 0.6, protonScale: 1.5, protonPower: 1, floor: 0.01, letFlux: 3, aoExposed: true, hazards: 'Drag, atomic oxygen, South Atlantic Anomaly protons, debris' },
-  'leo-polar': { label: 'LEO 700 km sun-synchronous (option B)', electrons: 15, electronScale: 0.6, protons: 1.6, protonScale: 1.5, protonPower: 1, floor: 0.02, letFlux: 10, aoExposed: true, hazards: 'Polar-cap solar particles, auroral charging, South Atlantic Anomaly, densest debris band' },
+  'leo-low': { label: 'A · 450 km, 51.6°', electrons: 3, electronScale: 0.55, protons: 0.6, protonScale: 1.5, protonPower: 1, floor: 0.01, letFlux: 3, aoExposed: true, hazards: 'Drag, atomic oxygen, South Atlantic Anomaly protons, debris' },
+  'leo-polar': { label: 'B · 700 km, sun-synchronous', electrons: 15, electronScale: 0.6, protons: 1.6, protonScale: 1.5, protonPower: 1, floor: 0.02, letFlux: 10, aoExposed: true, hazards: 'Polar-cap solar particles, auroral charging, South Atlantic Anomaly, drag, atomic oxygen and debris' },
   meo: { label: 'MEO 20 200 km, 55°', electrons: 6000, electronScale: 0.85, protons: 3, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 35, floor: 0.02, letFlux: 25, aoExposed: false, hazards: 'Outer-belt electrons, internal charging, high total dose' },
   geo: { label: 'GEO 35 786 km', electrons: 1500, electronScale: 0.7, protons: 0.5, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 18, floor: 0.02, letFlux: 28, aoExposed: false, hazards: 'Surface and internal charging, outer-belt electrons, solar particles, magnetopause crossings' },
   interplanetary: { label: 'Interplanetary near 1 au', electrons: 0, electronScale: 1, protons: 4, protonScale: 1, protonPower: 1.3, floor: 0.02, letFlux: 30, aoExposed: false, hazards: 'Unshielded solar particle events and galactic cosmic rays' },
@@ -688,3 +697,35 @@ export function altitudeAtYears(track, years) {
   const [t1, h1] = track[next];
   return h0 + (h1 - h0) * (years - t0) / (t1 - t0);
 }
+
+export const shellHeightKm = (L, latitude) => (L*Math.cos(latitude*deg)**2 - 1)*RE/1000;
+
+export function noseDistances(density=5,speed=400,bz=0) {
+  const p=dynamicPressure(density,speed);
+  return [pressureBalanceStandoff(p),ecssStandoff(density,speed),shueMagnetopause(bz,p*1e9).r0];
+}
+
+export const beltExposure = minutes => 15 * 60 * minutes * 200;
+export const recovery = hours => -100*Math.exp(-hours/7.7);
+
+export const pulseDelayNs = (tecu, ghz) => ionosphericDelay(tecu,ghz*1e9)*1e9/c;
+export const scaledDensity = km => 3*Math.exp(-km/50);
+
+export const layerField = seconds => internalChargingField({
+  seconds, currentDensity:1e-9, resistivity:1e14, relativePermittivity:2.66e-11/CONSTANTS.vacuumPermittivity,
+}).field;
+export const massPercent = mg => 100*mg/2000;
+
+export const warningLead = (speed, processing) => Math.max(0,l1LeadMinutes(speed)-processing);
+
+// Split each bar by actual outcomes, including bins that straddle a deadline.
+export function outcomeBins(values, low, high, threshold, above, horizon) {
+  const matches = values.filter(v=>above?v>threshold:v<threshold);
+  const flagged = histogram(matches,low,high);
+  const stopped = histogram(values.filter(v=>horizon!=null && v>=horizon),low,high);
+  return histogram(values,low,high).map((bin,i)=>({
+    ...bin, matches:flagged[i].count, stopped:stopped[i].count,
+  }));
+}
+
+export const transmissionTest = final => ({loss:90-final,pass:90-final<=5});

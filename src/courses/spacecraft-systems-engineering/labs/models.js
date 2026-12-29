@@ -166,7 +166,10 @@ export function energyTimeline({
   let depleted = false;
   const samples = [[0, energy / capacityWh]];
   const sunEndSoc = [];
+  const sunriseSoc = [];
+  const shuntedWhByOrbit = [];
   for (let orbit = 0; orbit < orbits; orbit += 1) {
+    const previousShuntWh = shuntedWh;
     for (const [inSun, duration] of [[true, sunMin], [false, Math.max(0, eclipseMin)]]) {
       let remaining = duration;
       while (remaining > 1e-12) {
@@ -190,12 +193,14 @@ export function energyTimeline({
         samples.push([time, energy / capacityWh]);
       }
       if (inSun) sunEndSoc.push(energy / capacityWh);
+      else sunriseSoc.push(energy / capacityWh);
     }
+    shuntedWhByOrbit.push(shuntedWh - previousShuntWh);
   }
   const finalSoc = energy / capacityWh;
   return {
-    samples, minSoc, maxDepthOfDischarge: 1 - minSoc, finalSoc, shuntedWh, depleted, sunEndSoc,
-    recharges: sunEndSoc.length > 0 && sunEndSoc.at(-1) > 0.999,
+    samples, minSoc, maxDepthOfDischarge: 1 - minSoc, finalSoc, shuntedWh, shuntedWhByOrbit, depleted, sunEndSoc, sunriseSoc,
+    recharges: sunEndSoc.length > 0 && sunEndSoc.at(-1) >= 1 - 1e-12,
   };
 }
 
@@ -420,7 +425,7 @@ export function disturbanceTorques({
   const radiusM = (EARTH_RADIUS_KM + altitudeKm) * 1000;
   const muM = EARTH_MU_KM3_S2 * 1e9;
   const velocity = Math.sqrt(muM / radiusM);
-  const gravityGradient = 3 * muM / (2 * radiusM ** 3) * Math.abs(inertiaDifference) * Math.abs(Math.sin(2 * radians(offVerticalDeg)));
+  const gravityGradient = 3 * muM / (2 * radiusM ** 3) * Math.abs(inertiaDifference) * (offVerticalDeg % 90 === 0 ? 0 : Math.abs(Math.sin(2 * radians(offVerticalDeg))));
   const magnetic = residualDipoleAm2 * magneticFieldT;
   const cosIncidence = Math.abs(incidenceDeg) >= 90 ? 0 : Math.cos(radians(incidenceDeg));
   const solar = SOLAR_IRRADIANCE_W_M2 / SPEED_OF_LIGHT * sunlitAreaM2 * (1 + reflectance) * cosIncidence * solarOffsetM;
@@ -548,10 +553,10 @@ export const LARKSPUR_MASS_ITEMS = [
 
 /** Larkspur Concept's operating modes in one 95.6 min orbit at the worst-case 35.6 min eclipse. */
 export const LARKSPUR_MODES = [
-  { name: 'Bus, sunlit', powerW: 48, minutes: 50.0, sun: true },
+  { name: 'Standby, sunlit', powerW: 48, minutes: 50.0, sun: true },
   { name: 'Bus and imaging', powerW: 90, minutes: 6.0, sun: true },
   { name: 'Bus and X-band downlink', powerW: 78, minutes: 4.0, sun: true },
-  { name: 'Bus, eclipse', powerW: 48, minutes: 35.6, sun: false },
+  { name: 'Standby, eclipse', powerW: 48, minutes: 35.6, sun: false },
 ];
 
 export const PROPULSION_CLASSES = {

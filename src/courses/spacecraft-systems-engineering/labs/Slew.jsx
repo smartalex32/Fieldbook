@@ -53,8 +53,8 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.stroke();
   ctx.restore();
   haloLabel(ctx, colors, '0°', cx + reach * 1.1 + 4, cy + 4, { align: 'left', size: 10 });
-  haloLabel(ctx, colors, 'θ_cmd ' + fixed(targetDeg, 0) + '°', cx + reach * 1.12 * Math.cos(target), cy - reach * 1.12 * Math.sin(target) + (target >= 0 ? -6 : 14),
-    { color: colors.signalInk, size: 10.5, weight: 600 });
+  haloLabel(ctx, colors, 'Aim ' + fixed(targetDeg, 0) + '°', width - 10, 18,
+    { align: 'right', color: colors.signalInk, size: 11, weight: 600 });
 
   ctx.save();
   ctx.fillStyle = colors.wave;
@@ -83,10 +83,10 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.stroke();
   drawVector(ctx, colors, s, 0, reach, 0, { color: colors.wave, width: 2.6, headSize: 8 });
   ctx.restore();
-  const side = targetDeg > angleDeg ? -1 : 1;
-  const along = reach * 0.74;
-  haloLabel(ctx, colors, 'boresight', cx + along * Math.cos(theta) - side * 13 * Math.sin(theta),
-    cy - along * Math.sin(theta) - side * 13 * Math.cos(theta) + 4, { color: colors.wave, size: 10.5, weight: 600 });
+  const tipX = cx + (reach + 10) * Math.cos(theta);
+  const tipY = cy - reach * Math.sin(theta);
+  haloLabel(ctx, colors, 'Camera aim', tipX, tipY + (tipY > cy + 2 ? 16 : -10),
+    { align: angleDeg < 0 ? 'left' : 'center', color: colors.wave, size: 10.5, weight: 600 });
 
   const bodyMomentum = rateDeg * Math.PI / 180;
   if (Math.abs(rateDeg) > 0.02) {
@@ -96,7 +96,8 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   }
 
   const wx = width * 0.8;
-  const wy = height * 0.6;
+  // Keep the wheel in the half of the drawing opposite the commanded turn.
+  const wy = height * (targetDeg < 0 ? 0.25 : 0.6);
   const rw = Math.min(width * 0.085, height * 0.13);
   const flash = saturated ? 0.55 + 0.45 * Math.sin(time * 1.4) : 1;
   ctx.save();
@@ -146,14 +147,14 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.moveTo(mid + 0.5, by - 3);
   ctx.lineTo(mid + 0.5, by + 13);
   ctx.stroke();
-  haloLabel(ctx, colors, '−h_max', x0, by + 24, { align: 'left', size: 9.5 });
-  haloLabel(ctx, colors, '+h_max', x1, by + 24, { align: 'right', size: 9.5 });
-  haloLabel(ctx, colors, (saturated ? 'SATURATED · ' : 'h_w ') + fixed(wheel, 3) + ' N·m·s', mid, by - 7,
+  haloLabel(ctx, colors, '− limit', x0, by + 24, { align: 'left', size: 9.5 });
+  haloLabel(ctx, colors, '+ limit', x1, by + 24, { align: 'right', size: 9.5 });
+  haloLabel(ctx, colors, (saturated ? 'Limit ' : 'Wheel ') + fixed(wheel, 3) + ' N·m·s', mid, by - 7,
     { size: 10, color: saturated ? colors.danger : colors.ink, weight: 600 });
 
-  haloLabel(ctx, colors, 'θ ' + fixed(angleDeg, 1) + '°', 10, 18, { align: 'left', size: 11, color: colors.wave, weight: 600 });
-  haloLabel(ctx, colors, 'ω ' + fixed(rateDeg, 2) + ' °/s', 10, 34, { align: 'left', size: 10.5, color: colors.muted });
-  haloLabel(ctx, colors, 'Jω + h_w = 0', 10, height - 12, { align: 'left', size: 10, color: colors.muted });
+  haloLabel(ctx, colors, 'Angle ' + fixed(angleDeg, 1) + '°', 10, 18, { align: 'left', size: 11, color: colors.wave, weight: 600 });
+  haloLabel(ctx, colors, 'Rate ' + fixed(rateDeg, 2) + ' °/s', 10, 34, { align: 'left', size: 10.5, color: colors.muted });
+  haloLabel(ctx, colors, 'Total momentum = 0', 10, height - 12, { align: 'left', size: 10, color: colors.muted });
 }
 
 function SlewBench({ result, view, angleDeg, maxMomentum }) {
@@ -189,7 +190,7 @@ function SlewBench({ result, view, angleDeg, maxMomentum }) {
   const band = Math.abs(angleDeg) * 0.02;
   const settled = result.settlingS !== null;
   return <DualStage>
-    <PlotStage formula="τ = −K_p(θ − θ_cmd) − K_d ω" status={saturated ? 'WHEEL SATURATED' : 'h_w ' + percent(maxMomentum > 0 ? Math.abs(wheel) / maxMomentum : 0) + ' OF LIMIT'}
+    <PlotStage formula="Body and wheel" status={saturated ? 'WHEEL SATURATED' : 'WHEEL ' + percent(maxMomentum > 0 ? Math.abs(wheel) / maxMomentum : 0) + ' OF LIMIT'}
       tone={saturated ? 'danger' : 'primary'}>
       <LabCanvas draw={draw} className="spacecraft-canvas"
         label={`Spacecraft body rotated to ${fixed(angle, 1)} degrees toward a ${angleDeg} degree command, with the reaction wheel storing ${fixed(wheel, 3)} newton metre seconds`} />
@@ -198,7 +199,7 @@ function SlewBench({ result, view, angleDeg, maxMomentum }) {
           stepLabel="+5 s" readout={'t ' + fixed(time, 1) + ' / ' + durationS + ' s'} />
       </div>
     </PlotStage>
-    <PlotStage formula={momentum ? 'h_w = −Jω' : 'θ(t) → θ_cmd ± 2%'}
+    <PlotStage formula={momentum ? 'Wheel momentum' : 'Turn and settle'}
       status={momentum
         ? (result.momentumLimited ? 'MOMENTUM SATURATED' : 'WITHIN WHEEL LIMIT')
         : (settled ? 'SETTLED · ' + fixed(result.settlingS, 1) + ' s' : 'NOT SETTLED')}
@@ -232,7 +233,7 @@ export default function Slew({ view }) {
     [inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum],
   );
   const limited = result.torqueLimited || result.momentumLimited;
-  return <Lab scope="Input: inertia, demanded angle and wheel limits. Model: single-axis feedback. Decision: settle within ±2% without exhausting authority."
+  return <Lab scope="Check whether the turn settles within 2% of the requested angle and whether the wheel reaches its limit."
     controls={<>
       <Slider name="Moment of inertia" min={5} max={30} value={inertia} onChange={setInertia} format={format('kg·m²')} />
       <Slider name="Requested angle" min={-60} max={60} value={angleDeg} onChange={setAngle} format={format('°')} />
@@ -248,7 +249,7 @@ export default function Slew({ view }) {
       ['Peak applied torque', fixed(result.peakTorque, 3) + ' N·m'],
       ['Actuator limits', [result.torqueLimited && 'Torque clipped', result.momentumLimited && 'Momentum saturated'].filter(Boolean).join(' · ') || 'Neither limit reached', limited ? 'signal' : 'success'],
     ]}
-    assumptions="One rigid axis, perfect angle and rate sensing, proportional–derivative control and an initially stationary wheel. No flexible modes, environmental torque or cross-axis coupling."
+    assumptions="The vertical scale adjusts to the turn. The wheel starts at rest. The rigid body turns about one axis. The controller knows the angle and rate exactly. No outside torque acts."
     headers={['Sample time (s)', 'Angle (°)', 'Rate (°/s)', 'Stored momentum (N·m·s)']}
     rows={result.samples.filter(sample => sample[0] % 20 === 0).map(([time, angle, rate, wheel]) =>
       [time, fixed(angle, 3), fixed(rate, 3), fixed(wheel, 3)])}>

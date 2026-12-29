@@ -26,7 +26,7 @@ export default function ThermalTransient() {
   const heaterEnabled = enabled === 'on';
   const active = heaterEnabled ? withHeater : withoutHeater;
   const timeConstant = radiativeTimeConstant({ ...params, temperatureK: 293.15 });
-  const duty = heaterEnabled
+  const duty = heaterEnabled && heaterPower > 0
     ? flagIntervals(withHeater.samples, sample => sample[2] === 1).map(([from, to]) => ({ from: from / 60, to: to / 60, tone: tone.amber, name: 'Thermostat on' }))
     : [];
   const dutyFraction = heaterEnabled && heaterPower > 0 ? withHeater.heaterAverageW / heaterPower : 0;
@@ -35,7 +35,7 @@ export default function ThermalTransient() {
   const highs = [active.maxK, ...(heaterEnabled ? [withoutHeater.maxK] : [])].map(value => value - 273.15);
   const y = niceScale(Math.min(-5, ...lows), Math.max(30, ...highs), 5);
   const status = (minimumMet ? 'MINIMUM MET · ' : 'BELOW 0 °C · ') + 'min ' + celsius(active.minK);
-  return <Lab scope="Input: phase heat loads and heat capacity. Model: one node with ideal thermostat. Decision: check the 0 °C minimum and heater load."
+  return <Lab scope="Check whether the temperature stays above 0 °C and how much power the heater needs."
     controls={<>
       <Slider name="Node heat capacity" min={1000} max={10000} step={250} value={heatCapacityJ_K} onChange={setCapacity} format={format('J/K')} />
       <Slider name="Radiating area" min={0.06} max={0.25} step={0.01} value={radiatingAreaM2} onChange={setArea} format={format('m²', 2)} />
@@ -51,15 +51,15 @@ export default function ThermalTransient() {
       ['Average heater draw', fixed(active.heaterAverageW, 2) + ' W', active.heaterAverageW > 0 ? 'signal' : undefined],
       ['Cold-limit decision', minimumMet ? 'Minimum met' : 'Below minimum', minimumMet ? 'success' : 'danger'],
     ]}
-    assumptions="Fourth-order integration at 10 s steps, fixed emissivity 0.85 and no conduction to other nodes. The heater switches off four kelvin above its on threshold. Threshold control is evaluated at each step."
+    assumptions="The model updates every ten seconds. The vertical scale adjusts to the temperature range. Emissivity stays at 0.85. We ignore heat conducted through mounts. The heater switches off four kelvin above its on threshold. Threshold control is evaluated at each step."
     headers={['Heat setting', 'Minimum', 'Maximum', 'Average heater (W)']}
     rows={[
       ['Thermostat enabled', celsius(withHeater.minK), celsius(withHeater.maxK), fixed(withHeater.heaterAverageW, 3)],
       ['Heater disabled', celsius(withoutHeater.minK), celsius(withoutHeater.maxK), fixed(withoutHeater.heaterAverageW, 3)],
     ]}>
-    <PlotStage formula="C dT/dt = Q_in + Q_htr − εσAT⁴" status={status} tone={minimumMet ? 'success' : 'danger'}
-      captionLeft={heaterEnabled ? 'Heater duty ' + percent(dutyFraction) + ' · on below ' + setpointC + ' °C, off above ' + (setpointC + 4) + ' °C' : 'Survival heater disabled'}
-      captionRight="Strip: amber sunlight · blue eclipse">
+    <PlotStage formula="Temperature over three orbits" status={status} tone={minimumMet ? 'success' : 'danger'}
+      captionLeft={heaterEnabled ? heaterPower === 0 ? 'No heater power available' : 'Heater duty ' + percent(dutyFraction) + ' · on below ' + setpointC + ' °C, off above ' + (setpointC + 4) + ' °C' : 'Survival heater disabled'}
+      captionRight="Amber sunlight · blue eclipse">
       <Trace label="Single-node temperature through three orbits with eclipse, heater duty, the no-heater comparison and the minimum temperature marked"
         xLabel="Time (min)" yLabel="Node temperature (°C)" xRange={[0, periodMin * orbits]}
         yRange={y.domain} xTicks={[0, 95.6, 191.2, 286.8]} yTicks={y.ticks}

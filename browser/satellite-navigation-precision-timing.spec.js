@@ -1,5 +1,6 @@
 import { devices, expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
+import { labelProblems } from './fixtures/label-problems.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance, reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
@@ -48,6 +49,25 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await page.getByRole('searchbox', { name: 'Search curriculum' }).fill(uncertainty.title);
     await navigation.getByRole('link', { name: uncertainty.title, exact: true }).press('Enter');
     await expect(page).toHaveURL(route(uncertainty.id));
+  });
+
+  test('the RTK and PPP comparison fits on desktop and scrolls locally on a phone', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(route('rtk-and-ppp'));
+      const box = page.getByRole('group', { name: 'Scrollable lesson table' });
+      await expect(box.getByText('Seconds to minutes')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await box.evaluate(el => el.scrollWidth - el.clientWidth);
+      if (width === 1280) {
+        expect(overflow).toBe(0);
+      } else {
+        expect(overflow).toBeGreaterThan(0);
+        await box.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+        await expect.poll(() => box.evaluate(el => el.scrollLeft)).toBe(overflow);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    }
   });
 
   test('the worked fit, optional geometry calculation and broadcast metadata are readable', async ({ page }) => {
@@ -128,17 +148,11 @@ test.describe('Satellite Navigation & Precision Timing', () => {
         for (const lesson of course.lessons.filter(entry => entry.illustration)) {
           await page.goto(route(lesson.id));
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-          const figure = page.locator('.static-illustration');
-          const svg = figure.getByRole('img');
-          await expect(svg).toBeVisible();
-          expect(await svg.evaluate(element => {
-            const { width, height } = element.viewBox.baseVal;
-            return [...element.querySelectorAll('text')].every(text => {
-              const bounds = text.getBBox();
-              return bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width
-                && bounds.y + bounds.height <= height;
-            });
-          }), lesson.id).toBe(true);
+          const figures = page.locator('.static-illustration > svg');
+          await expect(figures).toHaveCount(1 + Object.keys(lesson.conceptFigures ?? {}).length);
+          // Paired sky plots scale and translate their labels into the outer view.
+          await page.evaluate(() => document.fonts.ready);
+          await expect.poll(() => figures.evaluateAll(labelProblems), lesson.id).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }
       });
@@ -168,10 +182,17 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await geometry.locator('summary').filter({ hasText: 'Inspect exact satellite values' }).press('Enter');
     await expect(geometry.getByRole('rowheader', { name: 'N', exact: true }).locator('..'))
       .toContainText('+2.000000');
+    await geometry.getByRole('slider', { name: 'North measurement mismatch' }).fill('6');
+    await geometry.getByRole('slider', { name: 'Satellite H elevation' }).fill('35');
+    await expect(geometry.locator('p[role="status"]')).toContainText('59.1 m from the known position');
+    await geometry.getByRole('slider', { name: 'Satellite H elevation' }).fill('90');
+    await geometry.getByRole('slider', { name: 'North measurement mismatch' }).fill('8');
     await geometry.getByRole('combobox', { name: 'Observation count' }).selectOption('minimum');
+    await expect(geometry.locator('dl').getByText('No check possible')).toBeVisible();
+    await expect(geometry.locator('dl').getByText('10.3 m', {exact:true})).toBeVisible();
     await expect(geometry.locator('p[role="status"]')).toContainText('no extra observation');
     await geometry.getByRole('slider', { name: 'Satellite H elevation' }).press('Home');
-    await expect(geometry.locator('p[role="status"]')).toContainText('unresolved');
+    await expect(geometry.locator('p[role="status"]')).toContainText('Height and clock cannot be separated');
     await expect(geometry.locator('dl').getByText('3 of 4')).toBeVisible();
     await expect(geometry.getByText('Position DOP')).toHaveCount(0);
     await expect(geometry.getByRole('columnheader', { name: 'Residual (m)' })).toHaveCount(0);
@@ -187,7 +208,14 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await page.setViewportSize({ width: 320, height: 820 });
     await page.goto(route('shared-errors-and-augmentation'));
     const correction = page.getByRole('region', { name: labNames.corrections });
-    await correction.getByRole('slider', { name: 'Estimated common contribution' }).press('End');
+    const estimate = correction.getByRole('slider', { name: 'Estimated common contribution' });
+    const feedback = correction.locator('p[role="status"]');
+    for (const [value, tone, words] of [[6,'success','Only the local'],[8,'primary','by chance'],[0,'primary','leaves +8 m'],[-6,'danger','worse than the raw'],[12,'signal','Overshoot']]) {
+      await estimate.fill(String(value));
+      await expect(feedback).toHaveAttribute('data-tone',tone);
+      await expect(feedback).toContainText(words);
+      await expect(correction.locator('.lab-stage-badge').filter({hasText:/^APPLIED$/})).toHaveAttribute('data-tone',tone);
+    }
     await expect(correction.locator('dl').getByText('-4 m', { exact: true })).toBeVisible();
     await correction.getByRole('combobox', { name: 'Reference evidence' }).selectOption('missing');
     await expect(correction.locator('p[role="status"]')).toContainText('Correction unavailable');
@@ -270,3 +298,72 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await expect(lab.getByRole('slider', { name: 'North measurement mismatch' })).toBeVisible();
   });
 });
+
+for (const width of [320, 1280]) {
+  test('adjustable explanations show boundaries and reset at '+width, {tag:'@course:'+id}, async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({colorScheme:width===320?'dark':'light',reducedMotion:'reduce'});
+    const demo=page.locator('.navigation-example');
+    for (const [lesson,inputs,initial] of [
+      ['fix-overview',[[10,'just touch'],[12,'No point'],[2,'4.90 km']],'4.00 km'],
+      ['range-rows',[[-1,'0.866 m'],[0,'0.000 m'],[-10,'8.660 m'],[10,'-8.660 m']],'-0.866 m'],
+      ['assurance-overview',[[1,'misses'],[2,'interrupts'],[7,'misses'],[9,'misses'],[0,'misses']],'interrupts'],
+    ]){
+      await page.goto(route(lesson));
+      const status=demo.getByRole('status').filter({hasText:/ring|range change|service strips|shells|centres/i});
+      for(const [value,text] of inputs){
+        await demo.getByRole('slider').first().fill(String(value));
+        await expect(status).toContainText(text);
+      }
+      if(lesson==='range-rows'){
+        const elevation=demo.getByRole('slider',{name:'Elevation'});
+        await elevation.press('Home');
+        await expect(status).toContainText('-10.000 m');
+        await elevation.press('End');
+        await expect(status).toContainText('0.000 m');
+      }
+      await demo.getByRole('button',{name:'Reset diagram'}).press('Enter');
+      await expect(status).toContainText(initial);
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
+  test('field numbers follow the controls at '+width, {tag:'@course:'+id}, async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    const lab=page.locator('.experiment');
+    const set=(name,n)=>lab.getByRole('slider',{name}).fill(String(n));
+    const choose=name=>lab.getByRole('radio',{name,exact:true}).press('Space');
+    const read=value=>expect(lab.locator('dl')).toContainText(value);
+    await page.goto(route('satellites-and-visibility'));
+    await read('-5°');
+    await choose('West');
+    await read('+5°');
+    await choose('East');
+    await set('Elevation',20);
+    await read('Keep');
+    await page.goto(route('frames-and-epochs'));
+    await set('Geoid separation',-27.5);
+    await read('147.5 m');
+    await page.goto(route('phase-and-ambiguity'));
+    await set('Whole turns',121);
+    await read('23.0375 m');
+    await read('90.0°');
+    await set('Fraction of a turn',.35);
+    await read('23.0565 m');
+    await page.goto(route('clock-rates-and-scales'));
+    await set('Clock rate difference',-2);
+    await read('-155.0 ns');
+    await page.goto(route('synchronize-stations'));
+    await set('Equipment delay',-8);
+    await read('+41 ns');
+    await page.goto(route('inertial-and-independent-checks'));
+    await set('Time without a fix',20);
+    await read('+4.000 m');
+    await page.goto(route('station-acceptance'));
+    await read('1 of 4 requests');
+    await choose('Second');
+    await read('2 of 4 requests');
+    await read('0 of 1 outside');
+    await read('0 of 2 inside');
+  });
+}
