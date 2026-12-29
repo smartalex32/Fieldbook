@@ -115,12 +115,12 @@ export const staticsLessons = [
     ],
     examples: [{
       title: 'A three-member truss',
-      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At joint A, write the size of the compressive force as F_AC. Its downward component balances the reaction, so \(F_{AC}\sin\theta=6\) kN, so member AC pushes with 10 kN of compression. The horizontal balance gives \(F_{AB}=10(0.8)=8\) kN of tension. The base member AB is stretched. The sloping members are squeezed.`,
+      text: String.raw`A triangular truss spans 4 m between a pin at A and a roller at B. Its apex C is 1.5 m above the base, and a 12 kN load acts down at C. By symmetry the reactions are 6 kN upward at A and at B. Member AC has length \(\sqrt{2^2+1.5^2}=2.5\) m, so its angle to the horizontal has \(\sin\theta=0.6\) and \(\cos\theta=0.8\). At joint A, write the size of the compressive force as \(F_{AC}\). Its downward component balances the reaction, so \(F_{AC}\sin\theta=6\) kN. Member AC pushes with 10 kN of compression. The horizontal balance gives \(F_{AB}=10(0.8)=8\) kN of tension. The base member AB is stretched. The sloping members are squeezed.`,
     }],
     questions: [
       {
         prompt: 'In the example, raise the apex from 1.5 m to 3.0 m while keeping the 4 m span and the 12 kN load. What force acts in member AC?',
-        answer: 'Each reaction is still 6 kN. Member AC now has length sqrt(2² + 3²) = 3.606 m, so sinθ = 3/3.606 = 0.832. Joint A gives F_AC = 6 / 0.832 = 7.21 kN in compression. A taller truss has less compression in the sloping members and less tension in the base (4.0 kN).',
+        answer: 'Each reaction is still 6 kN. Member AC now has length √(2² + 3²) = 3.606 m, so sinθ = 3/3.606 = 0.832. The push in AC is 6 / 0.832 = 7.21 kN in compression. A taller truss has less compression in the sloping members and less tension in the base (4.0 kN).',
       },
       {
         prompt: 'A 10 kN load is placed at the middle of a truss member, halfway between two joints. Why does the two-force-member model fail for that member?',

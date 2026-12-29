@@ -32,15 +32,33 @@ export function line(d, color = grey, width = 2, dash, fill = 'none') {
 }
 export function plate(x, y, w, h, color = blue, opacity = 0.15) {
   return (
-    <rect x={x} y={y} width={w} height={h} stroke={color} strokeWidth={2} fill={color} fillOpacity={opacity} />
+    <rect
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      stroke={color}
+      strokeWidth={2}
+      fill={color}
+      fillOpacity={opacity}
+    />
   );
 }
 export function dot(x, y, r = 5, color = blue, fill = color) {
   return <circle cx={x} cy={y} r={r} stroke={color} fill={fill} strokeWidth={2} />;
 }
 export function arrow(x, y, u, v, color = warm, width = 3) {
+  if (x === u && y === v) return null;
   return (
-    <Arrow x1={x} y1={y} x2={u} y2={v} color={color} width={width} head={Math.min(11, Math.hypot(x - u, y - v))} />
+    <Arrow
+      x1={x}
+      y1={y}
+      x2={u}
+      y2={v}
+      color={color}
+      width={width}
+      head={Math.min(11, Math.hypot(x - u, y - v))}
+    />
   );
 }
 export function span(x, u, y, text) {

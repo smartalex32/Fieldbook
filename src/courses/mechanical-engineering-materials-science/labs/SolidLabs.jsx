@@ -165,7 +165,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
       ? 'Stretching first follows the straight elastic line. Past the proof point some stretch stays after unloading, the curve climbs to the tensile strength, then a neck forms and the engineering stress falls until the bar breaks.'
       : 'A brittle ceramic stays on its steep elastic line and breaks with almost no permanent stretch, so it absorbs little energy before fracture.'}
     notes={[
-      'Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.',
+      'Plot limits follow the chosen material. Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.',
       'The specimen has a 50 mm gauge length. Its stretch and neck are exaggerated so they can be seen; the dashed outline shows the length left after elastic unloading.',
     ]}
     table={{ summary: 'Inspect material benchmark table', caption: 'Benchmark values for the four lab materials',
@@ -390,7 +390,9 @@ export function BeamLab({ kind: initialKind = 'ss-point', section: initialSectio
     ]}
     takeaway="The moment diagram decides where the beam is most stressed, and the section shape decides how big that stress is. A deeper section with material far from the neutral axis gives a larger I, so the same moment causes less stress and less sag. Material stiffness E changes the sag but not the stress."
     notes={[
-      outside && 'This load and section exceed the elastic or small-deflection assumptions. The plots show the linear extrapolation for comparison.',
+      summary.safetyFactor <= 1 && 'The peak stress reaches or exceeds the preset yield strength.',
+      summary.spanRatio < 20 && 'The sag exceeds one twentieth of the span.',
+      outside && 'These plots extend the linear calculation beyond its assumptions for comparison.',
       'Synthetic Euler–Bernoulli beam with a constant cross-section, linear elasticity and small deflections. The model omits self-weight, shear deformation and checks for buckling, joints and fatigue. The warning uses yield and a span/20 large-deflection flag for this exercise.',
     ]}
     table={{ summary: 'Inspect beam table at 11 stations', caption: 'Shear, moment, deflection and peak fibre stress at 11 stations',

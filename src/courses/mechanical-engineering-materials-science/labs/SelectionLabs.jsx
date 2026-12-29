@@ -82,7 +82,8 @@ export function AshbyLab({ index: initialIndex = 'stiff-beam' }) {
       ['Top-ranked material', top.name, 'success'],
       [`Index ${index.symbol} (SI units)`, significant(top.score, 4)],
       ['Materials at or above the line', `${above.length} of ${candidates.length}`],
-      ['Mass vs A36 steel at equal function', top.relativeMass.toFixed(2)],
+      ['Top mass relative to steel', top.relativeMass.toFixed(3)],
+      ['Aluminium mass relative to steel', ranked.find(item => item.id === 'al6061').relativeMass.toFixed(3)],
     ]}
     takeaway={`The index turns a design goal into one number to maximise. Every material on the same sloping guide line gives the same performance, and materials above it do better. The slope changes with the job, which is why a light stiff beam (E^½/ρ) favours different materials from a light stiff tie (E/ρ).`}
     notes={[
@@ -127,7 +128,7 @@ function MeshedBar({ elements, taper, force, result }) {
     return <polygon key={index} points={`${px1},${cy - half(x1)} ${px2},${cy - half(x2)} ${px2},${cy + half(x2)} ${px1},${cy + half(x1)}`}
       fill={tone.amber} fillOpacity={0.12 + 0.5 * share} stroke={tone.ink} strokeWidth={elements > 16 ? 0.8 : 1.4} />;
   };
-  const label = `Tapered bar fixed at the left wall and pulled by a ${force} kilonewton tip force, divided into ${elements} constant-area ${elements === 1 ? 'element' : 'elements'} with ${elements + 1} nodes. Darker elements carry higher stress. The tip area is ${(taper * 100).toFixed(0)} percent of the root area.`;
+  const label = `Bar fixed at the left wall and pulled by a ${force} kilonewton tip force, divided into ${elements} constant-area ${elements === 1 ? 'element' : 'elements'} with ${elements + 1} nodes. ${elements === 1 || taper === 1 ? 'The mesh gives one stress throughout.' : 'Stress increases towards the smaller end.'} The tip area is ${(taper * 100).toFixed(0)} percent of the root area.`;
   return <Schematic width={400} height={212} label={label}>
     <rect x={wall - 16} y={cy - 62} width="16" height="124" fill={tone.grid} stroke={tone.muted} strokeWidth="1.4" />
     {Array.from({ length: 8 }, (_, index) => <line key={index} x1={wall - 16} x2={wall} y1={cy - 58 + index * 16} y2={cy - 66 + index * 16 + 16} stroke={tone.muted} strokeWidth="1.2" />)}
@@ -138,7 +139,7 @@ function MeshedBar({ elements, taper, force, result }) {
     <Text x={tip + 20} y={cy - 12} anchor="middle" size={14} mono fill={tone.signal}>{`F ${force}`}</Text>
     <Text x={tip + 20} y={cy + 24} anchor="middle" size={13} mono fill={tone.signal}>kN</Text>
     <Text x={wall + 4} y={cy - rootHalf - 8} size={13.5} mono fill={tone.muted}>A₀ 1000 mm²</Text>
-    <Text x={tip} y={cy - half(1) - 8} anchor="end" size={13.5} mono fill={tone.muted}>{`A_L ${(taper * 1000).toFixed(0)} mm²`}</Text>
+    <Text x={tip} y={cy - half(1) - 8} anchor="end" size={13.5} mono fill={tone.muted}>{`A₁ ${(taper * 1000).toFixed(0)} mm²`}</Text>
     <Dimension x1={wall} y1={186} x2={tip} y2={186} offset={0} label="" />
     <Text x={(wall + tip) / 2} y={180} anchor="middle" size={14} mono fill={tone.muted}>L = 1 m</Text>
     <Text x={(wall + tip) / 2} y={206} anchor="middle" size={14} weight={600}>{`${elements} ${elements === 1 ? 'element' : 'elements'} · ${elements + 1} nodes`}</Text>
@@ -199,9 +200,9 @@ export function FemLab() {
       ['Exact stress at fixed root', `${exactRootStress.toFixed(1)} MPa`],
     ]}
     takeaway="One element is exact for a uniform bar. For a tapered bar, each element holds one stress, so a coarse mesh turns a smooth stress rise into a staircase and misses the peak. Refining the mesh shrinks the steps and the displacement error falls quickly, which is the evidence that the answer has converged."
-    notes={['One-dimensional steel bar, 1 m long and 1000 mm² at the root, with E = 200 GPa. The area tapers linearly. For this tip-loaded bar each element carries the same force and uses its midpoint area, so its constant stress equals the exact stress there. The exact root stress uses the root area. The plot shows absolute tip error. The readout and table show signed error, with negative values indicating that the mesh underestimates tip displacement.']}
+    notes={['Read the ticks as the vertical scales adjust to the load and taper. One-dimensional steel bar, 1 m long and 1000 mm² at the root, with E = 200 GPa. The area tapers linearly. For this tip-loaded bar each element carries the same force and uses its midpoint area, so its constant stress equals the exact stress there. The exact root stress uses the root area. The plot shows absolute tip error. The readout and table show signed error, with negative values indicating that the mesh underestimates tip displacement.']}
     table={{ summary: 'Inspect convergence table', caption: 'Tip displacement and error at 1 to 32 elements', columns: ['Elements', 'FE tip (mm)', 'Signed error (%)'], rows }}>
-    <PlotStage formula="k_e = E·A_e / ℓ_e · K u = f" status={`${elements} ${elements === 1 ? 'element' : 'elements'}`} captionLeft="Mesh of the tapered bar" captionRight="Darker = higher element stress">
+    <PlotStage formula="k_e = E·A_e / ℓ_e · K u = f" status={`${elements} ${elements === 1 ? 'element' : 'elements'}`} captionLeft="Mesh of the bar" captionRight={elements === 1 || taper === 1 ? 'One stress throughout' : 'Stress rises towards the tip'}>
       <MeshedBar elements={elements} taper={taper} force={force} result={result} />
       <div className="mech-stage-foot">
         <PlaybackBar playing={playing} onTogglePlay={() => {

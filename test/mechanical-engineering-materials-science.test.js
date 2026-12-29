@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords, scoreAssessment } from '../src/learning.js';
+import { reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
 import course from '../src/courses/mechanical-engineering-materials-science/course.js';
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
@@ -12,6 +13,7 @@ import {
   fatigueMaterials, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
   strainEnergyDensity, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
 } from '../src/courses/mechanical-engineering-materials-science/labs/models.js';
+
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} should be within ${tolerance} of ${expected}`);
@@ -234,7 +236,6 @@ test('revised unit scenarios preserve saved scores and pass behaviour', () => {
   }
 });
 
-import { reactions, rotor } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
 
 test('a moving load balances about either support, including at the ends', () => {
   for (const x of [0, 1.5, 3, 4]) {
@@ -252,4 +253,55 @@ test('unbalance has a signed projection and a quadratic amplitude', () => {
   assert.equal(rotor(3000).force, 4 * start.force);
   assert.ok(Math.abs(rotor(1500, 10).horizontal) < 1e-9);
   assert.equal(rotor(1500, 20).horizontal, -start.force);
+});
+
+test('the planned drawings sit beside existing explanations, without duplicate keys', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const ids = lessons.flatMap(lesson => {
+    const titles = lesson.concepts.map(concept => concept.title);
+    for (const title of [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)]) {
+      assert.ok(titles.includes(title), lesson.id + ' / ' + title);
+    }
+    return [lesson.figureId, ...Object.values(lesson.conceptFigures)];
+  });
+  assert.equal(ids.length, 98);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(lessons.filter(item => item.lab).length, 18);
+});
+
+test('a sudden load retains the factor of two and a long column changes the limiting load', () => {
+  near(impact(0), 4);
+  near(impact(10), 8.63325, 0.00001);
+  near(impact(50), 16.28286, 0.00001);
+  const short = column(3);
+  near(short.buckling, 628.584, 0.001);
+  near(short.yieldLoad, 475);
+  near(column(6).buckling, short.buckling / 4);
+  assert.ok(column(6).buckling < short.yieldLoad && short.buckling > short.yieldLoad);
+});
+
+test('tie line endpoints, exponential relaxation and the matrix limit', () => {
+  near(solder(18.3), 1);
+  near(solder(40), 21.9 / 43.6);
+  near(solder(50), 11.9 / 43.6);
+  near(solder(61.9), 0);
+  near(clipForce(0), 1);
+  near(clipForce(500), Math.sqrt(1 / Math.E));
+  near(clipForce(3000), Math.E ** -3);
+  near(ply(0).along, 3.5);
+  near(ply(0).across, 3.5);
+  near(ply(60).along - ply(40).along, 45.3);
+  near(ply(40).across, 5.77475, 0.00001);
+  near(ply(80).along, 184.7);
+});
+
+test('thermal restraint exchanges movement for compression and batch costs cross between whole parts', () => {
+  assert.deepEqual(expansion(0, true), { movement: 0, stress: 0 });
+  near(expansion(40, false).movement, 14.4);
+  near(expansion(40, true).stress, -96);
+  near(expansion(60, true).stress, -144);
+  near(expansion(60, true).movement, 0);
+  for (const [size, expected] of [[1, -39955], [500, -17500], [888, -40], [889, 5], [2000, 50000]]) {
+    assert.equal(quote(size).difference, expected);
+  }
 });

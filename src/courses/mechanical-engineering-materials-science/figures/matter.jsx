@@ -82,7 +82,7 @@ export function relaxation(hours) {
   const fraction = clipForce(hours);
   return (
     <>
-      {line('M127 133H64C-2 133 3 44 64 44H127', blue, 7)}
+      {line('M134 123H64C-2 123 3 54 64 54H134', blue, 7)}
       {plate(103, 57, 39, 63, grey)}
       {arrow(117, 57 - 35 * fraction, 117, 57)}
       {arrow(117, 120 + 35 * fraction, 117, 120)}

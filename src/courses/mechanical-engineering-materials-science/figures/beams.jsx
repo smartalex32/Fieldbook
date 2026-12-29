@@ -51,9 +51,9 @@ export function comparison(length) {
         3,
       )}
       {line('M70 ' + y(yieldLoad) + 'H360', warm, 2.5, '6 4')}
+      {line('M' + x(length) + ' 41V178', grey, 1.6, '3 5')}
       {label(218, 72, 'Euler buckling', blue)}
       {label(304, 118, 'Yield', warm)}
-      {line('M' + x(length) + ' 41V178', grey, 1.6, '3 5')}
       {dot(x(length), y(buckling))}
       {plate(x(length) - 5, y(yieldLoad) - 5, 10, 10, warm, 0.6)}
     </>
@@ -96,7 +96,7 @@ export default {
           ),
         )}
         {label(200, 58, 'Top −0.1%', warm)}
-        {label(200, 131, '0')}
+        {label(200, 119, '0%')}
         {label(200, 192, 'Bottom +0.1%', blue)}
       </>
     ),

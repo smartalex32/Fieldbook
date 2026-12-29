@@ -12,14 +12,6 @@ import { glossary, reference } from './content/reference.js';
 import { serviceLessons, validationLessons } from './content/service.js';
 import { shearLessons, stressStrainLessons } from './content/solid-mechanics.js';
 
-const figureLessons = new Set([
-  'equilibrium-and-free-bodies', 'trusses-and-internal-forces', 'tensile-test-and-stress-strain-curve',
-  'bending-stress-and-section-shape', 'shear-and-moment-diagrams', 'beam-deflection', 'column-buckling',
-  'stress-concentration-and-fracture', 'combined-stress-and-yield-criteria', 'bonding-and-crystal-structures',
-  'defects-slip-and-strengthening', 'phase-diagrams-and-microstructure', 'fatigue-life-and-sn-curves',
-  'finite-element-fundamentals',
-]);
-
 function unit(id, title, lessons) {
   return {
     id,
@@ -27,7 +19,6 @@ function unit(id, title, lessons) {
     lessons: lessons.map(lesson => ({
       ...lesson,
       takeaways: lesson.takeaways?.join(' '),
-      illustration: figureLessons.has(lesson.id),
       knowledgeCheck: lessonChecks[lesson.id],
     })),
     assessment: checks[id],
@@ -82,7 +73,7 @@ const curriculum = withUnitIntroductions([
       ...item,
       lessons: [
         { ...introduction, prerequisites: introduction.prerequisites.filter(id => id !== bridge.id) },
-        { ...bridge, illustration: false },
+        bridge,
         ...lessons,
       ].map(illustrate),
     };
@@ -119,6 +110,14 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'cost': {
+      title: 'Find the first cheaper casting',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.CostLab }))),
+    },
+    'rail': {
+      title: 'Let a heated rail move or restrain it',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.RailLab }))),
+    },
     'fibres': {
       title: 'Change the share of fibres',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.FibreLab }))),

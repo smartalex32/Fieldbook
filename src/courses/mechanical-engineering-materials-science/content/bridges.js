@@ -28,9 +28,10 @@ export const finiteElementBridge = {
   prerequisites: ['hookes-law-and-elastic-constants', 'analysis-and-validation-introduction'],
   relevance: 'Use [Direct linear solvers](#course/numerical-methods/direct-linear-solvers) to refresh how systems of linear equations are represented and solved.',
   markdown: true,
+  intuition: 'Do two springs share one stretch?',
   concepts: [
-    { title: 'Two segments share a joint', text: 'Imagine two springs attached end to end. The connection moves by one amount, whichever spring you look at. Each spring stretches by the difference between its end positions. The left spring pulls one way at the connection and the right spring pulls the other.' },
-    { title: 'Write one balance per free position', text: 'At each free joint, sum the forces from its neighbouring springs and the applied load. Express each spring force using its stiffness and the difference of its end displacements. These force balances give simultaneous equations for the positions.' },
+    { title: 'Two segments share a joint', text: 'Imagine two springs attached end to end. Each joint needs its own force balance. The connection moves by one amount, whichever spring you look at. Each spring stretches by the difference between its end positions. The left spring pulls one way at the connection and the right spring pulls the other.' },
+    { title: 'Write one balance per free position', text: 'At each free joint, sum the forces from its neighbouring springs and the applied load. Express each spring force using its stiffness and the difference of its end displacements. Suppose the spring on the right pulls the middle joint with 8 kN. The spring on the left must pull back with 8 kN. If each takes 80 kN to stretch 1 mm, each stretches by 8 ÷ 80 = 0.1 mm. These force balances give simultaneous equations for the positions.' },
     { title: 'Pin down the known positions', text: 'A fixed end has a known displacement of zero. A free end with a known applied force still has an unknown displacement. Enter the known positions before solving the equations. Otherwise the whole chain could slide without stretching any spring.' },
   ],
   questions: [],

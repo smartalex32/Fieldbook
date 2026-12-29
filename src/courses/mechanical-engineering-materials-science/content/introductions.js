@@ -78,7 +78,7 @@ export default {
     summary: 'Turn a requirement into a ranked shortlist and check what the environment will do to it.',
     preparation: 'Log–log charts use [Exponentials and logarithms](#course/applied-engineering-mathematics/exponentials-and-logarithms). Trade-off reasoning is developed in [Trade studies](#course/systems-engineering/trade-studies).',
     concepts: [
-      ['A requirement becomes a ranking', 'You need a light, stiff arm. Writing the mass as a formula and eliminating the free dimension leaves a single combination of properties to maximise. That is a performance index. Ranking by it is a quick, objective first screen, before cost and manufacture.'],
+      ['A requirement becomes a ranking', 'Which lightweight rail survives a wet site? A hard requirement can rule a material out before ranking. For example, reject any rail over 35 kg. Then compare the remaining rails for stiffness. Writing the mass as a formula and eliminating the free dimension leaves a single combination of properties to maximise. That is a performance index. Ranking by it is a quick, objective first screen, before cost and manufacture.'],
       ['The part must last', 'Materials expand with heat, corrode in damp air and change when welded or cast. A part that passes a strength check on paper can still fail from a joint between two metals or a heat-affected zone. The unit adds these service and process effects to the selection.'],
     ],
   },
@@ -87,7 +87,7 @@ export default {
     summary: 'See how finite element results are built, checked against evidence and used in a design review.',
     preparation: 'Review matrix solving in [Direct linear solvers](#course/numerical-methods/direct-linear-solvers), convergence in [Error and convergence](#course/numerical-methods/error-and-convergence) and the credibility framework in [Verification and validation](#course/modeling-simulation/verification-and-validation).',
     concepts: [
-      ['A model is a set of choices', 'A computer can analyse a complicated part by splitting it into many small elements. The result depends on the mesh, the supports, the loads and the material data. Each is a choice, and each can be wrong without the picture looking wrong.'],
+      ['A model is a set of choices', 'How can you trust a prediction of shelf sag? A support represents a choice about what can move. An end may be free to turn or locked in place. A computer can analyse a complicated part by splitting it into many small elements. The result depends on how the pieces join (the mesh), the supports, the loads and the material data. Each is a choice, and each can be wrong without the picture looking wrong.'],
       ['Evidence earns trust', 'A solver can be correct and the model still wrong. Checks of equilibrium, mesh refinement and hand calculations show that the solution is sound. Comparison with a test shows whether the model fits the real structure. A design review uses both.'],
     ],
   },

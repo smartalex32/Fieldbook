@@ -270,7 +270,9 @@ export default {
     'E_m': 'Matrix modulus, in pascals.',
   },
   'material-selection-indices': {
-    'S': 'In the stiffness calculation, force per unit deflection in newtons per metre. In the strength calculation, section modulus in cubic metres.',
+    'S': 'Beam stiffness, the force per unit deflection in newtons per metre.',
+    'C': 'Number set by where the beam is supported and where the load acts.',
+    'Z': 'Section modulus, the bending moment divided by the extreme fibre stress, in cubic metres.',
     'I': 'Second moment of the square section about its bending axis, in metres to the fourth power.',
     '\\sigma': 'Bending stress at the outer surface, in pascals.',
     'M': 'Bending moment acting on the section, in newton-metres.',

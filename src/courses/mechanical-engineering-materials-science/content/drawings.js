@@ -151,10 +151,50 @@ const placements = {
     ['Strong fibres in a light matrix', 'fibre-cut'],
     ['Rule of mixtures', 'fibre-axes'],
   ],
+  'selection-and-service-introduction': [
+    ['A requirement becomes a ranking', 'rail-gate'],
+    ['The part must last', 'service-loss'],
+  ],
+  'thermal-expansion-and-stress': [
+    ['Free expansion', 'rail-gap'],
+    ['Restraint turns strain into stress', 'rail-clamp'],
+  ],
+  'corrosion-and-degradation': [
+    ['The corrosion cell', 'wet-cell'],
+    ['Defences and their limits', 'loss-faces'],
+  ],
+  'material-selection-indices': [
+    ['Turn a requirement into an index', 'shape-index'],
+    ['Read the chart and rank', 'rank-line'],
+  ],
+  'manufacturing-processes': [
+    ['Process families', 'stock-cut'],
+    ['Cost and volume', 'cost-cross'],
+  ],
+  'analysis-and-validation-introduction': [
+    ['A model is a set of choices', 'support-choice'],
+    ['Evidence earns trust', 'dial-check'],
+  ],
+  'from-springs-to-a-mesh': [
+    ['Two segments share a joint', 'joint-motion'],
+    ['Pin down the known positions', 'fixed-spring'],
+  ],
+  'finite-element-fundamentals': [
+    ['Cut the structure into elements', 'finite-element-fundamentals'],
+    ['Refinement and convergence', 'taper-error'],
+  ],
+  'verification-and-validation-of-structures': [
+    ['Estimate the order of convergence', 'mesh-triplet'],
+    ['Margin of safety', 'margin-span'],
+  ],
+  'hoist-beam-design-review': [
+    ['The case', 'hoist-sections'],
+    ['The checks', 'hoist-limits'],
+    ['What a pass does not show', 'hoist-detail'],
+  ],
 };
 
 export function illustrate(lesson) {
-  if (!placements[lesson.id]) return lesson;
   const [[figureAfter, figureId], ...others] = placements[lesson.id];
   return { ...lesson, illustration: true, figureId, figureAfter, conceptFigures: Object.fromEntries(others) };
 }

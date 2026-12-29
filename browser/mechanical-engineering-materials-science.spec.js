@@ -79,7 +79,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
       await expect(link).toHaveAttribute('href', courseHref(course, intro));
       await link.focus();
       await expect(link).toBeFocused();
-      await page.keyboard.press('Enter');
+      await link.press('Enter');
       await expect(heading).toHaveText(intro.title);
       for (const next of lessons.slice(1, lessons.indexOf(practice) + 1)) {
         await page.getByRole('link', { name: 'Next lesson' }).press('Enter');
@@ -156,7 +156,8 @@ test('beam separates material stiffness, section stress and the probe readout', 
   await expect(metrics.getByText('9.43 mm', { exact: true })).toBeVisible();
   await expect(metrics.getByText('48.8 MPa', { exact: true })).toBeVisible();
   await lab.getByRole('combobox', { name: /Cross-section/ }).selectOption('square');
-  await expect(lab.getByText(/exceed the elastic or small-deflection assumptions/)).toBeVisible();
+  await expect(lab.getByText(/peak stress reaches or exceeds the preset yield strength/)).toBeVisible();
+  await expect(lab.getByText(/sag exceeds one twentieth of the span/)).toBeVisible();
   const probe = lab.getByRole('slider', { name: 'Probe position x/L' });
   await probe.press('Home');
   await expect(metrics.getByText('5.00 kN, 0.00 kN·m, 0.00 mm', { exact: true })).toBeVisible();
@@ -295,4 +296,52 @@ for (const colorScheme of ['light', 'dark']) {
       await page.close();
     }
   });
+}
+
+test('read the cost crossing and a quarter-turn on Mohr’s circle by keyboard', async ({ page }) => {
+  const cost = await openLab(page, 'manufacturing-processes');
+  const batch = cost.getByRole('slider', { name: 'Batch size' });
+  await batch.evaluate(input => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '888');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(cost.locator('.lab-metrics')).toContainText('-40 units');
+  await batch.press('ArrowRight');
+  await expect(cost.locator('.lab-metrics')).toContainText('5 units');
+  await expect(cost.locator('.mech-takeaway')).toContainText('Casting costs 5 units less');
+  const mohr = await openLab(page, 'combined-stress-and-yield-criteria');
+  const turn = mohr.getByRole('slider', { name: /Element rotation/ });
+  await turn.evaluate(input => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '45');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(mohr.locator('.lab-metrics')).toContainText('70.0, -50.0 MPa');
+});
+for (const width of [320, 375, 1280]) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`batch comparison keeps focus at ${width}px in ${colorScheme}`, async ({ browser, baseURL }) => {
+      const page = await browser.newPage({ baseURL, colorScheme, hasTouch: true, reducedMotion: 'reduce', viewport: { width, height: 820 } });
+      try {
+        const lab = await openLab(page, 'manufacturing-processes');
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        const expand = page.getByRole('button', { name: 'Expand diagram' }).last();
+        await expand.tap();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('button', { name: 'Zoom in on diagram' }).tap();
+        await dialog.getByRole('region', { name: 'Expanded diagram' }).press('End');
+        await page.keyboard.press('Escape');
+        await expect(expand).toBeFocused();
+        const slider = lab.getByRole('slider', { name: /Batch size/ });
+        const bounds = await slider.boundingBox();
+        await slider.tap({ position: { x: bounds.width - 3, y: bounds.height / 2 } });
+        await expect(slider).toHaveValue('2000');
+        await expect(lab.locator('.lab-metrics')).toContainText('50000 units');
+        await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
+        await expect(slider).toHaveValue('500');
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      } finally {
+        await page.close();
+      }
+    });
+  }
 }

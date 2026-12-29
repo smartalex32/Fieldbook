@@ -8,7 +8,7 @@ export const stressStrainLessons = [
     outcome: 'Calculate axial stress and strain for a bar in tension or compression, with units.',
     minutes: 11,
     prerequisites: ['trusses-and-internal-forces'],
-    intuition: 'How much does the tie stretch between two pencil marks? Two bars carry the same pull. One is a thin wire and one is a thick rod of the same material. The wire breaks first. Force alone does not say which one is in danger. The force spread over the cross-section does.',
+    intuition: 'How much does the tie stretch between two pencil marks? Two bars carry the same pull. One is a thin wire and one is a thick rod of the same material. As we increase the pull on both, the wire reaches its strength limit first. Force alone does not say which one is in danger. The force spread over the cross-section does.',
     concepts: [
       {
         title: 'Stress is force per area',
@@ -100,7 +100,6 @@ export const stressStrainLessons = [
     labOptions: { material: 'a36' },
     labPrompt: 'Start at 0.200% on A36 steel. Move to 0.325%. Where does the unloading line meet the strain axis? Compare that reading with the applied strain.',
     labModelNote: 'The curves are smooth synthetic shapes that reuse the tabulated modulus, yield strength and tensile strength. Mild steel in a real test often shows a flat yield plateau that this smooth form does not draw. Treat the readings as illustrations of shape and size, not as test data or design allowables.',
-    figureAfter: 'Read the curve',
     intuition: 'How can a testing machine tell when metal starts to stay bent or stretched?',
     concepts: [
       {
@@ -287,7 +286,7 @@ export const shearLessons = [
     concepts: [
       {
         title: 'Stress depends on the plane you cut',
-        text: String.raw`Imagine turning a cut through the material. A principal plane is a cut with only a perpendicular push or pull. In plane stress the faces through the thickness carry no stress. A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
+        text: String.raw`Imagine turning a cut through the material. A principal plane is a cut with only a perpendicular push or pull. Think of a thin sheet pulled along its edges. Its broad front and back faces are free. In plane stress we ignore stresses acting on planes parallel to those faces. A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
       },
       {
         title: 'Comparing with yield',

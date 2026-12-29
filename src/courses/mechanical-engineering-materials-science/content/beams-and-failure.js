@@ -8,7 +8,7 @@ export const beamLessons = [
     outcome: 'Construct V(x) and M(x) for a simply supported beam and locate the maximum moment.',
     minutes: 14,
     prerequisites: ['equilibrium-and-free-bodies', 'trusses-and-internal-forces', 'slopes-and-areas-in-beam-diagrams'],
-    intuition: 'Where will the plank bend hardest? A plank bends most in the middle, and it is most likely to snap there. A diagram of the bending effect along its length shows where it is stressed hardest, before any stress is calculated.',
+    intuition: 'Where will the plank bend hardest? A person stands near one end of a uniform plank supported at both ends. Move the person and the point of greatest bending moment moves too. A graph shows where to check the bending stress.',
     concepts: [
       {
         title: 'Cut the beam and read the cut',
@@ -194,7 +194,6 @@ export const failureLessons = [
     labOptions: { material: 'al6061' },
     labPrompt: 'Double the edge crack from 5 to 10 mm at 150 MPa. Does the tip intensity double? Compare it with the toughness of 30 MPa√m.',
     labModelNote: 'This is linear elastic fracture mechanics for a single through-crack in a wide plate under tension, with an edge crack factor of 1.12. It applies when the plastic zone at the crack tip is small. Toughness values are rounded and depend on thickness, temperature and orientation, so they are illustrations, not design values.',
-    figureAfter: 'A crack concentrates stress',
     intuition: 'Does a tiny crack matter at a modest load?',
     concepts: [
       {

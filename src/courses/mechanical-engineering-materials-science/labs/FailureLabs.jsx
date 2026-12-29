@@ -102,7 +102,7 @@ export function FatigueLab({ material: initialMaterial = 'steel' }) {
     takeaway="Fatigue life depends on how far the stress swings, not just its peak. A notch raises the local swing, and a tensile mean stress makes the same swing more damaging. The Goodman line turns both into one equivalent fully reversed amplitude, which is then read against the S–N curve."
     notes={[
       'Synthetic reference curves for plain specimens at room temperature under constant amplitude. Steel flattens at 10⁶ cycles. The aluminium fit ends at 5 × 10⁸ cycles. The filled diamond marks a finite life. The hollow square shows steel runout at the knee, the triangle marks the short-life boundary, and the hollow circle marks the long-life boundary.',
-      'Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.',
+      'The stress scales adjust to fit the load. Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.',
     ]}
     table={{ summary: 'Inspect S–N values', caption: 'Fully reversed strength at selected lives', columns: ['Cycles N', 'Steel (MPa)', 'Aluminium (MPa)'], rows }}>
     <DualStage>
@@ -157,7 +157,8 @@ function CrackedPlate({ stress, crackMm, geometry, toughness, criticalMm, stopMm
   const criticalX = edge ? left + criticalMm * mm : 200 + criticalMm * mm;
   const stopX = stopMm === undefined ? null : edge ? left + stopMm * mm : 200 + stopMm * mm;
   const label = `${edge ? 'Edge' : 'Centre'} crack in a plate under ${stress} megapascals remote tension. Crack ${edge ? 'length a' : 'half-length a'} is ${crackMm.toFixed(1)} millimetres. Stress intensity ${k.toFixed(1)} megapascal root metres against a toughness of ${toughness}.${fractured ? ' The crack is unstable and the plate fractures.' : ''}`;
-  return <Schematic width={400} height={252} label={label}>
+  return <Schematic width={400} height={298} label={label}>
+    <g transform="translate(0 20)">
     <rect x={left} y={top} width={right - left} height={bottom - top} fill={tone.cyan} fillOpacity="0.1" stroke={tone.ink} strokeWidth="1.8" />
     {[0.1, 0.3, 0.5, 0.7, 0.9].map(share => {
       const x = left + (right - left) * share;
@@ -181,8 +182,9 @@ function CrackedPlate({ stress, crackMm, geometry, toughness, criticalMm, stopMm
     <Dimension x1={edge ? left : 200} y1={cy + 40} x2={end} y2={cy + 40} offset={0} color={tone.ink} label="" />
     <Text x={edge ? left + 4 : 200} y={cy + 60} anchor={edge ? 'start' : 'middle'} size={14} mono>{`a = ${crackMm.toFixed(1)} mm`}</Text>
     {fractured && <Text x={200} y={cy - 18} anchor="middle" fill={tone.danger}>K_I ≥ K_Ic: unstable fracture</Text>}
-    <Text x={left} y={24} size={13.5} weight={500} fill={tone.muted}>{edge ? 'edge crack, Y = 1.12' : 'centre crack, Y = 1.00'}</Text>
-    <Text x={left} y={244} size={13.5} weight={500} fill={tone.muted}>120 mm plate · enlarged gap</Text>
+    </g>
+    <Text x={left} y={20} size={13.5} weight={500} fill={tone.muted}>{edge ? 'edge crack, Y = 1.12' : 'centre crack, Y = 1.00'}</Text>
+    <Text x={left} y={291} size={13.5} weight={500} fill={tone.muted}>120 mm plate · enlarged gap</Text>
   </Schematic>;
 }
 
@@ -264,7 +266,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
     ]}
     takeaway={fracture
       ? 'Stress intensity grows with both the stress and the square root of crack length. When it reaches the material’s toughness the crack grows unstably. At 150 MPa with geometry factor Y = 1, the glass preset reaches this limit at about 0.008 mm. At 10 MPa it takes a 1.79 mm flaw.'
-      : !canGrow ? 'The starting crack already reaches the critical size. No further cycles are needed.' : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Most of the life is spent while the crack is still short, so finding cracks early buys far more inspection time than finding them late.'}
+      : !canGrow ? 'The starting crack already reaches the critical size. No further cycles are needed.' : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Compare the cycles required for equal increases in length near the start and near the end.'}
     notes={['Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration. The plot scales adapt to the selected stress and life. The plate drawing is to scale across a 120 mm width. The crack opening and the dashed plastic-zone rings are exaggerated.']}
     table={{ summary: fracture ? 'Inspect critical crack lengths' : 'Inspect crack growth samples',
       caption: fracture ? 'Critical crack length at the current stress and geometry' : 'Sampled modelled crack length versus cycles',
