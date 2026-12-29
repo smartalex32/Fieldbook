@@ -399,3 +399,18 @@ test('the opening six lessons place every planned diagram beside its concept', (
   }
   assert.deepEqual(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab), ['particle-exposure', 'solar-irradiance']);
 });
+
+test('screening, pitch and drift examples use the same parameters as the instruments', () => {
+  for (const [n, radius] of [[1, 7.43], [4, 3.72], [9, 2.48]]) near(m.debyeLength(n*1e6,1), radius, .005);
+  for (const [pitchDeg, r] of [[90,144],[30,72],[0,0]]) {
+    const gyro = m.gyration({fieldT:1e-7, energyEv:1e4, pitchDeg});
+    near(gyro.gyroradius/1000, r, .5);
+    near(gyro.period,.656,.0005);
+  }
+  near(m.lossCone(4).footLatitudeDeg,59.74,.005);
+  for (const [energyEv, seconds] of [[1e7,63.53],[5e6,126.72]]) {
+    const options={L:4, pitchDeg:90, energyEv};
+    near(m.driftPeriod(options),seconds,.005);
+    assert.ok(m.traceParticle(options).longitudeTravelledDeg<=-360);
+  }
+});

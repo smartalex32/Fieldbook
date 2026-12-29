@@ -91,4 +91,48 @@ export const diagrams = {
     'Which threshold did the peak cross?',
     'The shaded S2 range includes 100 and stops just below 1,000. The example peak of 420 falls inside it. Only protons at or above the stated energy count.',
   ],
+  'sideways-force': [
+    'How a positive charge turns',
+    'The crosses point into the page. The charge moves right and feels an upward force at right angles to its motion.',
+  ],
+  'helix-split': [
+    'Two parts of one velocity',
+    'At 30° the across-field speed is half the total. That part makes the loop while the other part carries it along the field.',
+  ],
+  'charge-cloud': [
+    'Charge in two halves of a sample',
+    'One half has two extra positive charges and the other has two extra negative charges. The whole sample balances.',
+  ],
+  'screen-length': [
+    'The reach of an electric disturbance',
+    'With 1 eV electrons, increasing density from one to four million per cubic metre halves the screening length from 7.43 m to 3.72 m.',
+  ],
+  'gyro-split': [
+    'One turn seen from two directions',
+    'At 90° the side view stays on one vertical line. At 30° the radius halves and the particle travels along the field. The two views use separate scales.',
+  ],
+  'gyro-time': [
+    'The time for a full turn',
+    'Changing pitch from 90° to 30° halves the radius. Both protons complete a turn in 0.656 s.',
+  ],
+  'squeeze-field': [
+    'Tighter loops towards a pole',
+    'As the field grows fourfold, the speed across it doubles but each loop shrinks to half its radius. The spacing is schematic.',
+  ],
+  'mirror-latitude': [
+    'Two turning points on one line',
+    'For 30° pitch at the magnetic equator the field reaches four times its starting value at both white rings. There the motion along the field reverses.',
+  ],
+  'loss-angle': [
+    'Which way leads into the air?',
+    'On L = 4 the shaded cone extends 5.47° from the field direction. A 5° launch reaches 100 km before turning. A 30° launch turns first.',
+  ],
+  'drift-ring': [
+    'Three motions on L = 4',
+    'The small loop travels between mirror points on the left. From above the north pole, the proton also drifts clockwise round Earth on the right.',
+  ],
+  'drift-ruler': [
+    'Two clocks for one proton',
+    'A 10 MeV proton on L = 4 at 90° makes about 445 small loops in the time it takes to drift once round Earth.',
+  ],
 };
