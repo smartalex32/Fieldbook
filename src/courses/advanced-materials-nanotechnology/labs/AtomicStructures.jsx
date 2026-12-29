@@ -59,7 +59,7 @@ export default function AtomicStructures() {
   const { label, sites, share, connection } = atomicStructures[form];
   return <Lab
     controls={<Select name="Structure" value={form} onChange={setForm} options={options} />}
-    scope="Ideal reference geometry. Molecular bonds join a discrete group. Cubic sites are shown in projection, with circles for corners and squares for centres. A site on a corner or face is shared with neighbouring cells, so each token in the ledger is filled by the part inside one cell. Drawn site sizes are schematic."
+    scope="N counts the atoms belonging to one repeat cell. H means hydrogen and O means oxygen. Molecular bonds join a discrete group. Cubic sites are shown in projection, with circles for corners and squares for centres. A site on a corner or face is shared with neighbouring cells, so each token in the ledger is filled by the part inside one cell. Drawn site sizes are schematic."
     metrics={[[ 'Shown sites', sites], ['Counting result', share]]}
     headers={['Reference structure', 'Sites', 'Counting result', 'Connections or shares']}
     rows={[[label, sites, share, connection]]}

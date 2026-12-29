@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
-import { checkCourseExperience } from './fixtures/course-experience.js';
+import { labelProblems } from './fixtures/label-problems.js';
+import { checkCourseExperience, expectLessonFigures } from './fixtures/course-experience.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
 
 const courseId = 'advanced-materials-nanotechnology';
@@ -86,6 +87,12 @@ test.describe('Advanced Materials lab acceptance', () => {
   test('visible chart markers and decision states agree with the independent witnesses', async ({ page }) => {
     await page.goto(base + '/surface-area-at-small-scales');
     const surface = page.getByRole('region', { name: 'Expose surface at fixed volume' });
+    await expect(surface.getByRole('slider', { name: 'Subdivisions per edge' })).toHaveValue('2');
+    await surface.getByRole('slider', { name: 'Separation' }).press('Home');
+    await expect(surface.getByText('6.000e+4 nm²')).toBeVisible();
+    await surface.getByRole('button', { name: /Separate/ }).click();
+    await expect(surface.getByText('1.200e+5 nm²')).toBeVisible();
+    await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('Home');
     await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
     await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('ArrowRight');
     await expect(surface.locator('circle[data-point-label="Selected area gain 2 times"]')).toBeVisible();
@@ -177,6 +184,7 @@ test.describe('Advanced Materials lab acceptance', () => {
   });
 
   test('static figures keep their labels in frame at 320px with enlarged text', async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 320, height: 800 });
     for (const lesson of course.lessons.filter(item => item.illustration)) {
       await page.goto('/' + courseHref(course, lesson));
@@ -185,14 +193,16 @@ test.describe('Advanced Materials lab acceptance', () => {
         await document.fonts.ready;
       });
       const svg = page.locator('.static-illustration > svg');
-      await expect(svg).toBeVisible();
-      const clipped = await svg.evaluate(figure => {
+      await expectLessonFigures(page, lesson);
+      await expect(svg.first()).toBeVisible();
+      await expect.poll(() => svg.evaluateAll(labelProblems)).toEqual([]);
+      const clipped = await svg.evaluateAll(figures => figures.flatMap(figure => {
         const { width, height } = figure.viewBox.baseVal;
         return Array.from(figure.querySelectorAll('text')).filter(text => {
           const box = text.getBBox();
           return box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height;
         }).map(text => text.textContent);
-      });
+      }));
       expect(clipped, lesson.id).toEqual([]);
     }
   });

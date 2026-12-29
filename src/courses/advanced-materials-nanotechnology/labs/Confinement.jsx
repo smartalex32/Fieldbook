@@ -78,7 +78,7 @@ export default function Confinement() {
       <Slider name="Well width" value={index} onChange={setIndex} min={0} max={widths.length - 1} format={i => widths[i] + ' nm'} />
       <Select name="Carrier mass" value={mass} onChange={setMass} options={masses} />
     </>}
-    scope="The ideal hard-wall model gives confinement energies for one carrier of the selected mass. Halving the width multiplies every level by four. The well shows energy relative to level 1. On the log graph, one unit means a factor of ten. Play the clock to see the real part of each wave oscillate. Level 2 cycles four times as fast. Each shaded shape shows relative probability density, which stays fixed even when the line goes flat. Read the energy and spacing in electronvolts below the plot. Finite barriers and electron–hole interactions are outside this model."
+    scope="The reference 0.0259 eV is the thermal energy scale at 300 K. In the formula n counts the level, h is Planck’s constant, m is carrier mass and L is width. Eₙ is the level energy. Halving the width multiplies every level by four. The well shows energy relative to level 1. On the log graph, one unit means a factor of ten. Play the clock to see the real part of each wave oscillate. Level 2 cycles four times as fast. Each shaded shape shows relative probability density, which stays fixed even when the line goes flat. Read the energy and spacing in electronvolts below the plot. Finite barriers and electron–hole interactions are outside this model."
     metrics={[
       ['Ideal level 1', fmt(result.first) + ' eV'], ['Ideal level 2', fmt(result.second) + ' eV'],
       ['Ideal level spacing', fmt(result.spacing) + ' eV'],
@@ -90,7 +90,7 @@ export default function Confinement() {
     })}
   >
     <DualStage>
-      <PlotStage formula="Eₙ = n² h² / (8 m L²)" status={large ? 'Spacing > kT at 300 K' : 'Spacing < kT at 300 K'}
+      <PlotStage formula="Eₙ = n² h² / (8 m L²)" status={large ? 'Gap > 0.0259 eV' : 'Gap < 0.0259 eV'}
         tone={large ? 'success' : 'signal'} captionLeft="Line: real part · shading: probability density">
         <Well width={width} levels={result} phase={clock.time} />
         <div className="materials-stage-foot">

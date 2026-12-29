@@ -67,7 +67,7 @@ function CubeCuts({ edge, divisions, spread }) {
 
 export default function SurfaceScaling() {
   const [edge, setEdge] = useState(100);
-  const [divisions, setDivisions] = useState(1);
+  const [divisions, setDivisions] = useState(2);
   const clock = usePlayhead({ duration: 1, rate: 0.6, step: 0.25, startAtEnd: true, disabled: divisions === 1 });
   const separated = divisions > 1 && clock.time > 0;
   const result = cubeScaling(edge, divisions, separated);
@@ -77,8 +77,9 @@ export default function SurfaceScaling() {
     controls={<>
       <Slider name="Original cube edge" value={edge} onChange={setEdge} min={10} max={10000} step={10} format={format('nm')} />
       <Slider name="Subdivisions per edge" value={divisions} onChange={setDivisions} min={1} max={6} />
+      {divisions > 1 && <Slider name="Separation" value={Math.round(clock.time * 100)} onChange={value => clock.seek(value / 100)} min={0} max={100} step={1} format={v => v + '%'} />}
     </>}
-    scope="Exact geometry for smooth cubes at conserved solid volume. Touching faces are hidden. Any gap exposes all the cut faces in this model. The graph and table predict the result after separation. The area gain depends only on the subdivisions, while area per volume also depends on the piece edge."
+    scope="L is the original edge, n the number of divisions per edge and A the area of all separated pieces. The total volume stays fixed. Touching faces are hidden. Any gap exposes all the cut faces in this model. The graph and table predict the result after separation. The area gain depends only on the subdivisions, while area per volume also depends on the piece edge."
     metrics={[
       ['Pieces', result.pieces], ['Exposed area now', scientific(result.exposedArea) + ' nm²'], ['Piece edge', format('nm', 2)(result.edge)],
       ['Area per volume after separation', scientific(result.ratio) + ' m⁻¹'], ['Gain after separation', divisions + '×'],

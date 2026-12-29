@@ -42,7 +42,7 @@ function placer(cx, cy, scale, wrap) {
     : [cx + site.x * scale, cy + site.y * scale, 1];
 }
 
-function Honeycomb({ form, cx = 180, cy = 150, scale = 1.6, primitive = false }) {
+export function Honeycomb({ form, cx = 180, cy = 150, scale = 1.6, primitive = false }) {
   const tube = form === 'tube';
   const place = placer(cx, cy, scale, tube);
   const missing = form === 'reduced' ? vacancy.id : null;
