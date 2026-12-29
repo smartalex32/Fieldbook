@@ -4,12 +4,20 @@
 
 ## Live errors and misleading results
 
+Corrected in this change. The original findings below refer to `42227862`. Each fix gives the updated lines relative to this course. Checked the affected lessons at 390 and 1280 px in light and dark.
+
 - `figures/local.jsx:31–35,56`. Memory is drawn at exactly 0.78, the threshold, yet labelled “over limit: OOM kill”. Equality shows no overrun. Even beyond it termination depends on pressure. Say “At limit. Further allocation may trigger termination.”
+  - **Corrected.** `figures/local.jsx:56`, `diagrams.js:9`. At 0.78 the bar meets the line. The caption explains why a further allocation can trigger a kill.
 - `figures/local.jsx:115–128` differs from `foundations.js:129–139`. It changes both base tags, omits the build alias and working directory and copies src/ rather than the whole context. Following the pictured instructions would leave build undefined as a local stage. Show the actual inputs and refer to the complete recipe.
+  - **Corrected.** `figures/local.jsx:115–132`, `diagrams.js:21`. Compared the stage name, base tags, working directory, files and output to `foundations.js:129–139` and [Docker’s named stages](https://docs.docker.com/build/building/multi-stage/). The figure summarises that recipe.
 - `figures/local.jsx:189–190,208–216`, `diagrams.js:33` against `foundations.js:265–268,285–295`. The pictured Compose fragment has a scalar ports value instead of a list, loses loopback binding, lacks images and changes the mount to [cache] without a valid absolute target. Use the actual list entries `"127.0.0.1:8080:80"` and `render-cache:/var/cache/nginx`. Label the renderer arrow “manual wget”. Stock nginx has no such automatic upstream.
+  - **Corrected.** `figures/local.jsx:192–219`, `diagrams.js:33`. The settings summary matches `foundations.js:285–295`. The arrow is the separate manual wget check. Compared the list entries with the Compose specification for [ports](https://github.com/compose-spec/compose-spec/blob/main/workload_spec.md#ports) and [volume mounts](https://github.com/compose-spec/compose-spec/blob/main/container_spec.md#volumes).
 - `orchestration.js:17–18`. Plain `kubectl get pods` omits NODE. Pending can also occur after assignment. Use `kubectl get pods -o wide` and inspect NODE, then `kubectl describe pod <actual-name>` for events.
+  - **Corrected.** `orchestration.js:17–18`. Checked [wide output](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/) and [named Pod inspection](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/). Read NODE separately from Pending.
 - `diagrams.js:41` overstates a stable DNS entry. A StatefulSet supplies a stable identity. With the governing headless Service pictured in `figures/cluster.jsx:46`, a replacement’s address normally needs readiness before publication. Also state the claim template assumption.
+  - **Corrected.** `diagrams.js:41`. Checked [Pod DNS readiness](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) and [claim templates](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/). Both assumptions are now explicit.
 - `figures/platform.jsx:88–94` suggests both apps must address localhost for mesh calls. In transparent sidecar mode Pages still calls the renderer’s service name. Label the two local legs “captured outbound” and “delivered inbound”. Explicit local proxy configuration would be a separate example.
+  - **Corrected.** `figures/platform.jsx:87–94`, `diagrams.js:65`. Traced the service name, outbound capture and inbound delivery through the two sidecars.
 
 **Scored items.** No incorrect key found across the two unit checks and project. Keep all choices and answers.
 

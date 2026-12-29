@@ -14,8 +14,8 @@ const placement = unit('control-and-placement', 'Control and placement', [
 | Transition | Observe | What the observation establishes |
 | --- | --- | --- |
 | API accepts the declaration | kubectl get deployment lists pages and shows 0/1 ready | The declaration exists and one replica is desired |
-| Controllers create a Pod | kubectl get pods lists pages-… with Pending status and no node assignment | The Pod exists and awaits placement |
-| Scheduler assigns a node | kubectl describe pod reports a Scheduled event naming worker-a | Placement succeeded |
+| Controllers create a Pod | kubectl get pods -o wide lists pages-… as Pending with no name in the NODE column | The Pod exists and awaits placement |
+| Scheduler assigns a node | kubectl describe pod POD_NAME shows a Scheduled event naming worker-a. Replace POD_NAME with the name from the list | Placement succeeded |
 | Node starts Pages | Pod phase is Running, with 0/1 containers ready | The process started and the readiness signal is still false |
 | Readiness check succeeds | Ready=True on the Pod and the Deployment shows 1/1 ready | This replica can receive ordinary service traffic |
 

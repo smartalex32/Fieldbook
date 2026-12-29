@@ -53,7 +53,7 @@ export function KernelIsolation() {
     <Frame x={208} y={82} w={180} h={170} tone={data} label="CGROUP" dash="0" />
     <Label x={218} y={118} anchor="start" size={13.5} tone={c.muted}>what it can use</Label>
     {gauge(142, 'CPU', 0.95, 'over limit: throttled')}
-    {gauge(206, 'Memory', 0.78, 'over limit: OOM kill')}
+    {gauge(206, 'Memory', 0.78, 'at limit · kill possible')}
     <Route points={[[102, 252], [102, 276]]} tone={kernel} />
     <Route points={[[298, 252], [298, 276]]} tone={data} />
     <Box x={12} y={278} w={376} h={38} lines={['Linux kernel enforces both']} tone={kernel} strong />
@@ -112,7 +112,10 @@ export function ImageLayers() {
   </>;
 }
 
-const buildSteps = [['FROM node:22', 'ok'], ['COPY package*.json', 'ok'], ['RUN npm ci', 'ok'], ['COPY src/ .', 'wait'], ['RUN npm run build', 'wait']];
+const buildSteps = [
+  ['node:22-alpine', 'ok'], ['WORKDIR /app', 'ok'], ['Package + lockfile', 'ok'],
+  ['RUN npm ci', 'ok'], ['COPY . .', 'wait'], ['RUN npm run build', 'wait'],
+];
 
 export function BuildImage() {
   const row = (x, y, w, text, mark, tone) => <g key={text}>
@@ -121,11 +124,11 @@ export function BuildImage() {
     {mark && <Mark x={x + w - 16} y={y + 14} kind={mark} size={6} />}
   </g>;
   return <>
-    <Tag y={18} tone={image}>STAGE 1 · build</Tag>
-    {buildSteps.map(([text, mark], index) => row(12, 26 + index * 36, 200, text, mark, image))}
+    <Tag y={18} tone={image}>STAGE 1 · AS build</Tag>
+    {buildSteps.map(([text, mark], index) => row(12, 26 + index * 30, 200, text, mark, image))}
     <Tag x={228} y={18} tone={run}>STAGE 2 · runtime</Tag>
-    {row(228, 26, 160, 'FROM nginx', null, run)}
-    {row(228, 62, 160, 'COPY --from=build', null, run)}
+    {row(228, 26, 160, 'FROM nginx:alpine', null, run)}
+    {row(228, 62, 160, 'From build stage', null, run)}
     <Route points={[[212, 184], [220, 184], [220, 76], [226, 76]]} tone={run} size={7} />
     <Route points={[[308, 90], [308, 140]]} tone={run} />
     <Label x={316} y={120} anchor="start" size={13.5} tone={run} weight={600}>dist/ only</Label>
@@ -187,32 +190,33 @@ export function PersistentData() {
 }
 
 const composeLines = [
-  ['services:', 0], ['  pages:', 1], ['    ports: 8080:80', 2], ['  renderer:', 3], ['    volumes: [cache]', 4], ['volumes:', 0], ['  cache: {}', 5], ['# default network', 0],
+  ['Both images', 0], ['nginx:alpine', 0], ['pages · ports', 1], ['"127.0.0.1:8080:80"', 2],
+  ['renderer · volumes', 3], ['render-cache', 0], ['mounted at', 0], ['/var/cache/nginx', 5],
 ];
 
 export function ComposeStack() {
   const leaders = { 1: [212, 118], 2: [212, 134], 3: [212, 206], 5: [220, 288] };
   return <>
     <rect x={12} y={12} width={170} height={236} rx="6" fill={c.surfaceMuted} stroke={neutral} strokeWidth="1.5" />
-    <Tag x={22} y={32} tone={c.ink}>compose.yaml</Tag>
+    <Tag x={22} y={32} tone={c.ink}>COMPOSE SETTINGS</Tag>
     {composeLines.map(([line, key], index) => {
       const y = 58 + index * 22;
       const target = leaders[key];
       return <g key={line}>
-        <Label x={22 + (line.length - line.trimStart().length) * 7.5} y={y} anchor="start" size={12.5} mono
-          weight={index === 7 ? 500 : 600} tone={index === 7 ? c.muted : c.ink}>{line.trim()}</Label>
+        <Label x={22} y={y} anchor="start" size={12.5} mono
+          weight={600} tone={c.ink}>{line}</Label>
         {target && <path d={`M182 ${y - 4}L${target[0]} ${target[1]}`} stroke={c.muted} strokeWidth="1.1" strokeDasharray="2 3" fill="none" />}
         {target && <circle cx={182} cy={y - 4} r="2.5" fill={c.muted} />}
       </g>;
     })}
-    <Box x={204} y={12} w={184} h={44} lines={['Browser', 'localhost:8080']} mono />
+    <Box x={204} y={12} w={184} h={44} lines={['Browser', '127.0.0.1:8080']} mono />
     <Frame x={196} y={70} w={196} h={176} tone={run} label="PROJECT NETWORK" />
     <Route points={[[296, 56], [296, 100]]} />
     <Box x={212} y={102} w={164} h={46} lines={['pages', 'publishes 8080 → 80']} strong />
     <Route points={[[296, 148], [296, 182]]} tone={run} />
-    <Label x={304} y={170} anchor="start" size={13.5} tone={run} weight={600}>by name</Label>
+    <Label x={304} y={170} anchor="start" size={13.5} tone={run} weight={600}>manual wget</Label>
     <Box x={212} y={184} w={164} h={46} lines={['renderer', 'no host port']} tone={run} />
     <Route points={[[296, 230], [296, 262]]} tone={data} dash="4 3" />
-    <Drum x={222} y={262} w={148} h={48} lines={['cache volume']} />
+    <Drum x={222} y={262} w={148} h={48} lines={['render-cache']} />
   </>;
 }

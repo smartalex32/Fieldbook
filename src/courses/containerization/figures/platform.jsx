@@ -83,15 +83,15 @@ export function ServiceMesh() {
     <Frame x={214} y={100} w={180} h={174} tone={run} label="RENDERER POD" />
     <Box x={18} y={126} w={156} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
     <Box x={226} y={126} w={156} h={50} lines={['Sidecar proxy', 'identity, policy']} tone={kernel} />
-    <Box x={18} y={216} w={156} h={44} lines={['pages app']} strong />
+    <Box x={18} y={216} w={156} h={44} lines={['pages app', 'calls renderer']} strong />
     <Box x={226} y={216} w={156} h={44} lines={['renderer app']} tone={run} strong />
     <Route points={[[96, 216], [96, 178]]} />
-    <Label x={104} y={202} anchor="start" size={13} tone={c.muted} mono>localhost</Label>
+    <Label x={90} y={200} anchor="end" size={13} tone={c.muted}>outbound</Label>
     <Route points={[[174, 151], [226, 151]]} tone={run} width={3} size={8} />
     <Lock x={200} y={134} />
     <Label x={200} y={174} size={13} mono tone={run} weight={700}>mTLS</Label>
     <Route points={[[304, 176], [304, 214]]} tone={run} />
-    <Label x={312} y={200} anchor="start" size={13} tone={c.muted} mono>localhost</Label>
+    <Label x={312} y={200} anchor="start" size={13} tone={c.muted}>inbound</Label>
     <Label x={200} y={298} size={13.5} tone={c.muted} weight={550}>Sidecar mode. Ambient mode uses a</Label>
     <Label x={200} y={316} size={13.5} tone={c.muted} weight={550}>node-level tunnel instead.</Label>
   </>;
