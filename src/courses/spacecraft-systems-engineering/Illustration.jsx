@@ -12,9 +12,10 @@ import thermal from './figures/thermal.jsx';
 import attitude from './figures/attitude.jsx';
 import avionics from './figures/avionics.jsx';
 import propulsion from './figures/propulsion.jsx';
+import integration from './figures/integration.jsx';
 import './illustration.css';
 
-const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...thermal, ...attitude, ...avionics, ...propulsion, ...budgets };
+const drawings = { ...lake, ...architecture, ...resources, ...structures, ...power, ...thermal, ...attitude, ...avionics, ...propulsion, ...integration, ...budgets };
 
 const W = 450;
 const paths = [
