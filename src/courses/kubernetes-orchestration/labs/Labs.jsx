@@ -5,7 +5,7 @@ import { NetworkStage, ReconciliationStage, RecoveryStage, RolloutStage, Schedul
 import { cedarReleases, cedarRequest } from '../cedar.js';
 import { advanceRecovery, startRecovery } from './recovery.js';
 import { placePod, traceRequest } from './topology.js';
-import { advanceRollout, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
+import { advanceRollout, appendStep, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
 import './labs.css';
 
 function Ledger({ label, headers, rows }) {
@@ -27,9 +27,9 @@ function Ledger({ label, headers, rows }) {
 function TracePlayback({ step, initial, transition }) {
   const [playing, setPlaying] = useState(false);
   const elapsed = useRef(0);
+  const next = transition(step.state);
   const move = () => {
-    const next = transition(step.state);
-    step.advance(() => next);
+    step.advance(transition);
     // Stop after the last distinct event, including a stall or a completed rollout.
     if (transition(next).event === next.event) setPlaying(false);
   };
@@ -40,7 +40,7 @@ function TracePlayback({ step, initial, transition }) {
       move();
     }
   } });
-  return <PlaybackBar playing={playing} stepLabel="Advance one step" readout={'Step ' + step.state.index}
+  return <PlaybackBar playing={playing} disabled={next.event === step.state.event} stepLabel="Advance one step" readout={'Step ' + step.state.index}
     onStep={() => { setPlaying(false); move(); }}
     onReset={() => { setPlaying(false); step.restart(initial); }}
     onTogglePlay={() => { elapsed.current = 0; setPlaying(!playing); }} />;
@@ -53,10 +53,7 @@ function useSteps(initial) {
     trace,
     state,
     restart: next => setTrace([{ ...next, index: 0 }]),
-    advance: transition => setTrace(previous => {
-      const latest = previous.at(-1);
-      return [...previous.slice(-15), { ...transition(latest), index: latest.index + 1 }];
-    }),
+    advance: transition => setTrace(previous => appendStep(previous, transition)),
   };
 }
 
@@ -196,7 +193,7 @@ export function RolloutLab() {
     step.restart(startRollout());
   };
   return <LabInstrument className="cedar-lab">
-    <p><strong>Cedar v1 to v2.</strong> Three available v1 replicas, one allowed surge replica and one physical spare slot at step 0. Changing a setting starts a new trace.</p>
+    <p><strong>Cedar v1 to v2.</strong> Three available v1 replicas, one allowed surge replica and {options.spare} physical spare {options.spare === 1 ? 'slot' : 'slots'} at step 0. Changing a setting starts a new trace.</p>
     <RolloutStage state={step.state} options={options} />
     <TracePlayback key={JSON.stringify(options)} step={step} initial={startRollout()}
       transition={state => advanceRollout(state, options)} />
@@ -208,7 +205,7 @@ export function RolloutLab() {
       <ChipToggle label="Replacement passes readiness" checked={options.passesReadiness} onChange={passesReadiness => changeCase({ passesReadiness })} />
     </ControlGroup>
     <p className="lab-model-note">This serial model gives the candidate a free slot first and retains old copies while that assigned candidate awaits readiness. Without a free slot it can retire an old copy within the selected availability budget.</p>
-    {options.spare === 1 && options.unavailable === 1 && !options.passesReadiness &&
+    {options.spare > 0 && options.unavailable === 1 && !options.passesReadiness &&
       <p><strong>Kubernetes v1.37 contrast.</strong> With a floor of two and one unready new replica, the controller may retire one healthy old replica. Four targeted − two required available − one unavailable new = one permitted retirement. This trace retains all three old copies.</p>}
     <StepReadout {...step} extra={[
       ['Availability floor', rolloutDesired - options.unavailable],
@@ -235,6 +232,12 @@ export function RecoveryLab() {
   const [repair, setRepair] = useState('revert');
   const [responseCase, setResponseCase] = useState('approved');
   const step = useSteps(startRecovery(fault));
+  const restart = next => {
+    setFault(next);
+    setRepair('revert');
+    setResponseCase('approved');
+    step.restart(startRecovery(next));
+  };
   const { diagnosed, repaired, response, release, endpoints } = step.state;
   const request = response ? (response.passed ? 'Passed' : 'Failed') : 'Untested';
   const action = !diagnosed ? 'Inspect evidence' : repaired ? 'Verify request' : 'Apply selected repair';
@@ -243,13 +246,7 @@ export function RecoveryLab() {
     <RecoveryStage state={step.state} />
     <ControlGroup title="Response plan">
       <label className="lab-control">Simulated fault{' '}
-        <select value={fault} onChange={event => {
-          const next = event.target.value;
-          setFault(next);
-          setRepair('revert');
-          setResponseCase('approved');
-          step.restart(startRecovery(next));
-        }}>
+        <select value={fault} onChange={event => restart(event.target.value)}>
           <option value="release">Rejected readiness after release</option>
           <option value="worker">Lost worker</option>
         </select>
@@ -269,6 +266,7 @@ export function RecoveryLab() {
       <button type="button" className="button" aria-disabled={Boolean(response)} onClick={() => {
         if (!response) step.advance(state => advanceRecovery(state, repair, responseCase));
       }}>{action}</button>
+      <button type="button" className="button" onClick={() => restart(fault)}>Replay this fault</button>
     </ControlGroup>
     <StepReadout {...step} evidence={recoveryTraceEvidence} extra={[
       ['Decision', !diagnosed ? 'Observe' : !repaired ? 'Repair' : response ? (response.passed ? 'Verified' : 'Withhold') : 'Verify'],

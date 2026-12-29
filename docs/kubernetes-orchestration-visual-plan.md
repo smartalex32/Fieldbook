@@ -4,12 +4,20 @@
 
 ## Live errors and misleading results
 
+Corrected in this change. The original findings below refer to `42227862`. Each fix gives the updated lines relative to this course. Checked the affected lessons at 390 and 1280 px in light and dark.
+
 - `foundations.js:36–37` calls the intended image pinned but shows only :training. The host is deliberately reserved. Say “This reading example uses a tag. Lesson 10 shows how the real declaration would identify content by digest.” Do not ask learners to pull either placeholder.
+  - **Corrected.** `content/foundations.js:36–37` now distinguishes the reading-only tag from the digest in the Deployment. Compared both strings with the [image reference rules](https://kubernetes.io/docs/concepts/containers/images/).
 - `labs/Stages.jsx:50` against `foundations.js:80,85`. Advance reconciliation once. The third object now exists. “1 missing” beside a created Pod conflates 3−3=0 missing objects with 3−2=1 fewer available than requested. Show both counts.
+  - **Corrected.** `labs/Stages.jsx:21,28,51`, `labs/steps.js:9–12`. The first step now shows three existing, zero missing and a shortfall of one, including in the accessible description.
 - `labs/Labs.jsx:199,204–212`. Set spare to 0 or 2. The introduction still claims one spare at step 0 while the rack has 3 or 5 slots. Derive the sentence from the control. At two spare, one allowed unavailable and failed readiness the same v1.37 caveat as for one spare applies. One surge still limits the target to four. The serial model holds all three old copies, while 4−2−1=1 retirement can be permitted. Show the contrast for both positive settings.
+  - **Corrected.** `labs/Labs.jsx:196,208–209`. Checked the introduction against 0, 1 and 2 slots. With failed readiness and a floor of two, both positive settings now explain the v1.37 controller calculation below.
 - `labs/Labs.jsx:31–46,55–59` and `labs/steps.js:36–57`. Step again after “Rollout complete” or the same blocking event. The state repeats, but the index increases and eventually displaces evidence from the 16-row ledger. End a run at the first repeated event. Preserve an explicit no-action comparison in reconciliation. Twelve advances really do reach three available v2 copies. The following completion message does no more work.
+  - **Corrected.** `labs/Labs.jsx:30–46,56`, `labs/steps.js:1–7`. Play and Step stop before repeated evidence. Tested 24 attempted advances at a stall and after success, API pause and resume, the explicit no-action comparison and completion at step 13 after the last change at 12.
 - `operations.js:93` lists bare `kubectl logs` alongside runnable commands. It needs a resource or selector. Give `kubectl logs -n cedar <pod-name> -c catalogue` with the name substituted from the list, and say previous output exists only if retained.
+  - **Corrected.** `content/operations.js:93`. Named the Pod, namespace and catalogue container. Checked the [kubectl logs syntax and previous instance option](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/) against the container name in the example.
 - `labs/Labs.jsx:244–272` against `cedar-evidence.js:23`. After verification both response selection and further steps are locked. Repeating the same fault with stale data requires switching faults twice or remounting. Add “Replay this fault” to reset evidence without changing the case.
+  - **Corrected.** `labs/Labs.jsx:235–240,269`. Replay resets evidence for the selected fault. Repeated both release and worker cases with approved then stale responses and checked the decision changed from Verified to Withhold.
 
 **Scored items.** No incorrect key identified in the opening, unit or project questions. Preserve all answers.
 

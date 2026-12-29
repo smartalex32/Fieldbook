@@ -1,3 +1,16 @@
+// In these traces a repeated event means a blocked or completed step.
+export function appendStep(trace, transition) {
+  const latest = trace.at(-1);
+  const next = transition(latest);
+  if (next.event === latest.event) return trace;
+  return [...trace.slice(-15), { ...next, index: latest.index + 1 }];
+}
+
+export function replicaCounts({ desired, available, stage }) {
+  const existing = stage === 'missing' ? available : desired;
+  return { existing, missing: desired - existing, shortfall: desired - available };
+}
+
 // The stepper uses integer event indexes. They have no wall-clock duration.
 export function startReconciliation(desired = 3) {
   return { desired, available: 2, stage: 'missing', event: 'Two Cedar Pods are available.' };
