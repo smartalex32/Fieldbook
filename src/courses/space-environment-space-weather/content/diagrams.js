@@ -64,13 +64,14 @@ export const diagrams = {
     'At a steady 400 km/s the gas moves 400 × 3,600 = 1.44 million km in an hour. The same six dots occupy a wider stream.',
   ],
   'arrival-rails': [
-    'One distance, two time scales',
-    'Light takes about 499 seconds. At 400 km/s the wind needs about 374,000 seconds, or 4.33 days. The lower clock counts days.',
+    'Four arrivals on one clock',
+    'Light arrives first. The band marks 20 minutes to three hours for example fast particles. A 1,000 km/s cloud takes 41.6 hours and ordinary wind at 400 km/s takes 4.33 days.',
   ],
   'wind-bars': [
     'Twice the speed gives four times the push',
     'Twice as many protons arrive each second and each carries twice the momentum. Both bars use the same scale.',
   ],
+  'parker-spiral': ['Why the field spirals', 'From above the north pole, the Sun turns anticlockwise. The arrows show straight paths outward. The field line joining the parcels crosses the Sun–Earth direction at about 45° here.'],
   'wind-field': [
     'The field can flip without changing pressure',
     'The horizontal flow stays fixed. The vertical arrows show opposite field directions, so only the sign of the north–south component changes.',

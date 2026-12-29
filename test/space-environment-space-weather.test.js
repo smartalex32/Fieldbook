@@ -394,6 +394,8 @@ test('all lessons place every planned diagram beside its concept', () => {
   const sections = visualPlan.split(/^### [0-9]+\. /m).slice(1);
   for (const [i, lesson] of lessons.entries()) {
     const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([a-z-]+)` after “([^”]+)”/gm)];
+    const extra = lesson.id === 'solar-wind-and-imf' ? [[null, 'parker-spiral', 'Follow a field line from above the Sun']] : [];
+    expected.splice(1, 0, ...extra);
     const actual = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
     assert.deepEqual(
       actual,
@@ -405,7 +407,7 @@ test('all lessons place every planned diagram beside its concept', () => {
     }
   }
   assert.equal(lessons.filter(lesson => lesson.lab).length, 28);
-  assert.equal(Object.keys(diagrams).length, 112);
+  assert.equal(Object.keys(diagrams).length, 113);
 });
 
 test('screening, pitch and drift examples use the same parameters as the instruments', () => {

@@ -34,42 +34,85 @@ function Parcel() {
 }
 
 function Travel() {
+  const x = min => 31 + 84 * Math.log10(min);
   return (
     <>
-      <Mark x={24} y={26} anchor="start">
-        Light · seconds
-      </Mark>
-      <Arrow x1={24} y1={51} x2={24 + (352 * 499) / 600} y2={51} color={c.accent} width={4} />
-      <Mark x={24} y={79}>
-        0
-      </Mark>
-      <Mark x={317} y={79}>
-        499 s
-      </Mark>
-      <Line d="M16 99H187l6 -9 8 18 7 -9H384" color={c.muted} dash="6 4" />
-      <Mark x={24} y={134} anchor="start">
-        Wind at 400 km/s · days
-      </Mark>
-      <Arrow x1={24} y1={158} x2={24 + (352 * transitHours(400)) / 120} y2={158} width={4} />
-      {[0, 1, 2, 3, 4].map(day => (
-        <Mark key={day} x={24 + 70.4 * day} y={183}>
-          {day}
-        </Mark>
+      <Line d="M31 139H367" />
+      {[1, 10, 100, 1000, 10000].map(v => (
+        <g key={v}>
+          <Line d={'M' + x(v) + ' 139v8'} />
+          <Mark x={x(v)} y={168}>
+            {v}
+          </Mark>
+        </g>
       ))}
-      <Mark x={330} y={207}>
-        4.33 days
+      <Mark x={200} y={200}>
+        Minutes · tenfold steps
+      </Mark>
+      {[
+        [499 / 60, 'Light · 499 s', 26],
+        [transitHours(1000) * 60, 'Cloud · 41.6 h', 61],
+        [transitHours(400) * 60, 'Wind · 4.33 d', 99],
+      ].map(([v, s, y], i) => (
+        <g key={s}>
+          <Line d={`M${x(v)} ${y + 9}V139`} color={i ? c.primary : c.accent} />
+          <Dot x={x(v)} y={139} color={i ? c.primary : c.accent} />
+          <Mark x={i ? x(v) + 6 : x(v)} y={y} anchor={i ? 'end' : 'middle'}>
+            {s}
+          </Mark>
+        </g>
+      ))}
+      <Slab x={x(20)} y={113} w={x(180) - x(20)} h={24} color={c.secondary} />
+      <Mark x={x(60)} y={96}>
+        Fast particles
       </Mark>
     </>
   );
 }
 
-export function Flow({ density, speed, width = 400, maximum = 22 }) {
+function Spiral() {
+  const point = (r, a = 1 - r) => [83 + 198 * r * Math.cos(a), 116 - 198 * r * Math.sin(a)];
+  return (
+    <>
+      <Line d="M83 116H380" dash="4 5" />
+      <Line d={'M' + Array.from({ length: 121 }, (_, i) => point(i / 90)).join('L')} color={c.primary} width={3} />
+      {[0.37, 0.68, 1.18].map(r => {
+        const [x, y] = point(r),
+          [u, v] = point(r + 0.21, 1 - r);
+        return (
+          <g key={r}>
+            <Arrow x1={x} y1={y} x2={u} y2={v} color={c.secondary} head={10} />
+            <Dot x={x} y={y} />
+          </g>
+        );
+      })}
+      <Sun x={83} y={116} r={28} />
+      <Line d="M63 81A40 40 0 0 0 54 143" color={c.accent} width={3} />
+      <Arrow x1={54} y1={143} x2={67} y2={154} color={c.accent} head={10} />
+      <EarthGlyph cx={281} cy={116} r={9} label="" />
+      <Mark x={83} y={188}>
+        Sun turns
+      </Mark>
+      <Mark x={291} y={95}>
+        Earth
+      </Mark>
+      <Mark x={240} y={30}>
+        Wind moves out
+      </Mark>
+      <Mark x={234} y={210}>
+        Field trails back
+      </Mark>
+    </>
+  );
+}
+
+export function Flow({ density, speed, width = 400, maximum = 11 }) {
   const pressure = dynamicPressure(density, speed) * 1e9;
   const length = ((width - 60) * speed) / 800;
   return (
     <>
       <Mark x={20} y={21} anchor="start">
-        {density} protons/cm³ · {speed} km/s
+        {density} {density === 1 ? 'proton' : 'protons'}/cm³ · {speed} km/s
       </Mark>
       {Array.from({ length: density }, (_, i) => (
         <Dot key={i} x={23 + (((i * 59) % 101) / 101) * (width - 60)} y={40 + ((i * 17) % 39)} r={3} />
@@ -81,6 +124,15 @@ export function Flow({ density, speed, width = 400, maximum = 22 }) {
       </Mark>
       <Line d={`M20 146H${width - 20}`} color={c.grid} width={4} />
       <Slab x={20} y={137} w={((width - 40) * pressure) / maximum} h={18} color={c.secondary} />
+      <Slab
+        x={20}
+        y={133}
+        w={((width - 40) * dynamicPressure(5, 400) * 1e9) / maximum}
+        h={26}
+        color={c.ink}
+        dash="4 4"
+        opacity={0}
+      />
       <Mark x={20} y={179}>
         0
       </Mark>
@@ -234,6 +286,7 @@ export default {
       />
     ),
   ],
+  'parker-spiral': [238, Spiral],
   'wind-field': [195, Field],
   'front-shell': [247, Front],
   'front-time': [220, Transit],

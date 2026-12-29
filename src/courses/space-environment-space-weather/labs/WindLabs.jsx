@@ -18,7 +18,7 @@ export function WindPressure() {
             name="Proton density"
             value={n}
             min={1}
-            max={20}
+            max={10}
             format={a => a + ' per cm³'}
             onChange={setDensity}
           />
@@ -33,9 +33,13 @@ export function WindPressure() {
           />
         </>
       }
-      caption={`Pressure is ${Number((ratio * 100).toFixed(1))}% of the starting value. Dots represent density and the arrow shows speed. This steady flow includes protons only.`}
+      caption={`Pressure is ${Number((ratio * 100).toFixed(1))}% of the starting value. The dashed outline marks the initial 1.34 nPa. Dots represent density and the arrow shows speed. This steady flow includes protons only.`}
     >
-      <Drawing height={198} maxWidth={540} label={`${n} protons per cubic centimetre moving at ${v} km/s`}>
+      <Drawing
+        height={198}
+        maxWidth={540}
+        label={`${n} ${n === 1 ? 'proton' : 'protons'} per cubic centimetre moving at ${v} km/s`}
+      >
         {width => <Flow density={n} speed={v} width={width} />}
       </Drawing>
     </Experiment>
