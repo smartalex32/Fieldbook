@@ -283,3 +283,39 @@ test('offset includes its initial value and subtracting negative delay increases
   assert.equal(clockOffset(0,5),-35);
   for(const delay of [-20,-8,0,8,20])assert.deepEqual(commonView(delay),{raw:33,corrected:33-delay,spread:5});
 });
+
+import { audit, inertialGap, outage } from '../src/courses/satellite-navigation-precision-timing/labs/assurance.js';
+
+test('a five-minute job excludes its ending minute and a one-minute outage preserves availability',()=>{
+  for(let start=0;start<10;start++){
+    assert.equal(outage(start).interrupted,[2,3,4,5,6].includes(start));
+    near(outage(start).fraction,.9);
+  }
+});
+
+test('drift is signed area and vanishes for either zero input',()=>{
+  near(inertialGap(10,.02).velocity,.2);
+  for(const [seconds,bias,expected] of [[0,.02,0],[10,.02,1],[20,.02,4],[20,0,0],[30,.05,22.5],[30,-.05,-22.5]]){
+    near(inertialGap(seconds,bias).drift,expected);
+  }
+});
+
+test('a missing report counts only in service totals, never in measured error',()=>{
+  for(const [alert,m,f,u] of [[0,1,0,2],[1,1,1,1],[2,0,0,2],[3,1,1,1]]){
+    const {reports,misses,falseAlerts,usable,labelled,mean,rms}=audit(alert);
+    assert.deepEqual([misses,falseAlerts,usable,labelled],[m,f,u,3]);
+    assert.equal(reports[3].status,'Missing');
+    near(mean,80/3);
+    near(rms,Math.sqrt(20200/3));
+  }
+});
+
+test('all 66 diagrams follow their named concepts, with three adjustable introductory diagrams',()=>{
+  const lessons=catalog.coursesById.get(course.id).lessons;
+  const figures=lessons.flatMap(l=>[l.mainFigure,...Object.values(l.conceptFigures)]);
+  assert.equal(figures.length,66);
+  assert.equal(new Set(figures).size,66);
+  const interactive=['shell-intersection','negative-slope','availability-strip'];
+  assert.equal(lessons.filter(l=>l.lab).length,15);
+  for(const id of interactive)assert.ok(lessons.some(l=>l.intro && [l.mainFigure,...Object.values(l.conceptFigures)].includes(id)));
+});

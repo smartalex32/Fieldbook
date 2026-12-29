@@ -269,3 +269,72 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await expect(lab.getByRole('slider', { name: 'North measurement mismatch' })).toBeVisible();
   });
 });
+
+for (const width of [320, 1280]) {
+  test('adjustable explanations show boundaries and reset at '+width, {tag:'@course:'+id}, async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({colorScheme:width===320?'dark':'light',reducedMotion:'reduce'});
+    const demo=page.locator('.navigation-example');
+    for (const [lesson,inputs,initial] of [
+      ['fix-overview',[[10,'just touch'],[12,'No point'],[2,'4.90 km']],'4.00 km'],
+      ['range-rows',[[-1,'0.866 m'],[0,'0.000 m'],[-10,'8.660 m'],[10,'-8.660 m']],'-0.866 m'],
+      ['assurance-overview',[[1,'misses'],[2,'interrupts'],[7,'misses'],[9,'misses'],[0,'misses']],'interrupts'],
+    ]){
+      await page.goto(route(lesson));
+      const status=demo.getByRole('status').filter({hasText:/ring|range change|service strips|shells|centres/i});
+      for(const [value,text] of inputs){
+        await demo.getByRole('slider').first().fill(String(value));
+        await expect(status).toContainText(text);
+      }
+      if(lesson==='range-rows'){
+        const elevation=demo.getByRole('slider',{name:'Elevation'});
+        await elevation.press('Home');
+        await expect(status).toContainText('-10.000 m');
+        await elevation.press('End');
+        await expect(status).toContainText('0.000 m');
+      }
+      await demo.getByRole('button',{name:'Reset diagram'}).press('Enter');
+      await expect(status).toContainText(initial);
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
+  test('field numbers follow the controls at '+width, {tag:'@course:'+id}, async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    const lab=page.locator('.experiment');
+    const set=(name,n)=>lab.getByRole('slider',{name}).fill(String(n));
+    const choose=name=>lab.getByRole('radio',{name,exact:true}).press('Space');
+    const read=value=>expect(lab.locator('dl')).toContainText(value);
+    await page.goto(route('satellites-and-visibility'));
+    await read('-5°');
+    await choose('West');
+    await read('+5°');
+    await choose('East');
+    await set('Elevation',20);
+    await read('Keep');
+    await page.goto(route('frames-and-epochs'));
+    await set('Geoid separation',-27.5);
+    await read('147.5 m');
+    await page.goto(route('phase-and-ambiguity'));
+    await set('Whole turns',121);
+    await read('23.0375 m');
+    await read('90.0°');
+    await set('Fraction of a turn',.35);
+    await read('23.0565 m');
+    await page.goto(route('clock-rates-and-scales'));
+    await set('Clock rate difference',-2);
+    await read('-155.0 ns');
+    await page.goto(route('synchronize-stations'));
+    await set('Equipment delay',-8);
+    await read('+41 ns');
+    await page.goto(route('inertial-and-independent-checks'));
+    await set('Time without a fix',20);
+    await read('+4.000 m');
+    await page.goto(route('station-acceptance'));
+    await read('1 of 4 requests');
+    await choose('Second');
+    await read('2 of 4 requests');
+    await read('0 of 1 outside');
+    await read('0 of 2 inside');
+  });
+}
