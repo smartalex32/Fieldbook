@@ -101,6 +101,7 @@ export function positionEstimate(extraElevationDeg, observationSet, northMismatc
     : peakResidualM > RESIDUAL_WARNING_M + 1e-9 ? 'warning' : 'within-example-threshold';
   return {
     observations: fitted, status, stateM, covarianceDiagonal,
+    knownErrorM: Math.hypot(...stateM.slice(0,3).map((value,i)=>value-referenceStateM[i])),
     rank: factor.rank, residualDegrees: rows.length - factor.rank,
     clockOffsetNs: stateM[3] / CLOCK_RANGE_M_PER_NS,
     pdop: Math.sqrt(covarianceDiagonal[0] + covarianceDiagonal[1] + covarianceDiagonal[2]),
@@ -129,6 +130,30 @@ export function correctionBudget(estimatedCommonM, applyCorrection, referenceAva
     errorTerms, commonM, localM, rawM, appliedM, correctedM: appliedM === null ? null : rawM + appliedM,
     independentSpreadM, rangeStdM: norm(independentSpreadM),
   };
+}
+
+// The example supplies the true errors, which a rover could not measure on its own.
+export function correctionOutcome({ rawM, commonM, appliedM, localM, correctedM }, apply) {
+  const metres = value => (value > 0 ? '+' : '') + value + ' m';
+  if (appliedM === null) return {
+    tone: 'danger', badge: 'UNAVAILABLE',
+    sentence: 'Correction unavailable. Report the range as uncorrected. We know its ' + metres(rawM) + ' error only in this example.',
+  };
+  if (!apply) return { tone: 'primary', badge: 'RAW', sentence: 'No adjustment applied.' };
+  const miss = commonM + appliedM;
+  const grows = Math.abs(correctedM) > Math.abs(rawM);
+  const tone = grows ? 'danger' : correctedM < 0 ? 'signal' : miss === 0 ? 'success' : 'primary';
+  let sentence;
+  if (miss === 0) {
+    sentence = 'The estimate matches the shared ' + metres(commonM) + '. Only the local ' + metres(localM) + ' remains.';
+  } else if (correctedM === 0) {
+    sentence = 'The estimate also cancels the local ' + metres(localM) + ' by chance. That leaves 0 m.';
+  } else {
+    sentence = (miss < 0 ? 'Overshoot. ' : '') + 'The shared part now contributes ' + metres(miss)
+      + '. With the local ' + metres(localM) + ', that leaves ' + metres(correctedM)
+      + (grows ? ', worse than the raw ' + metres(rawM) : '') + '.';
+  }
+  return { tone, badge: 'APPLIED', sentence };
 }
 
 // At most ratePpb ns of time error accumulates per second of this short outage.

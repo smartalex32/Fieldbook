@@ -4,6 +4,9 @@ import { correctionBudget } from '../labs/models.js';
 import { phaseReading } from '../labs/observations.js';
 
 export function Pair({ timing = false }) {
+  const shorter = timing ? 19 : 6;
+  const longer = timing ? 52 : 8;
+  const split = 100 + 234 * shorter / longer;
   return (
     <>
       <Craft at={[200, 30]} />
@@ -16,10 +19,24 @@ export function Pair({ timing = false }) {
           </Label>
         </g>
       ))}
-      <Span x1={104} x2={296} y={181} />
-      <Label x={200} y={158}>
-        {timing ? '33 ns' : '2 m'}
-      </Label>
+      {(timing ? ['A','B'] : ['Base','Rover']).map((name,i) => {
+        const y = 248 + 35*i;
+        const extra = i === (timing ? 0 : 1);
+        return <g key={name}>
+          <Label x={87} y={y+5} anchor="end">{name}</Label>
+          <Line from={[100,y]} to={[split,y]} color={c.primary} width={14} />
+          {extra && <Line from={[split,y]} to={[334,y]} color={c.accent} width={14} />}
+        </g>;
+      })}
+      {timing && <>
+        <Line from={[298,248]} to={[334,248]} color={c.violet} width={14} />
+        <Label x={377} y={307} anchor="end" fill={c.violet}>Equipment · 8 ns</Label>
+        <Label x={198} y={329} fill={c.accent}>Result · 25 ns</Label>
+        <Span x1={split} x2={334} y={350} />
+        <Label x={260} y={377}>33 ns before calibration</Label>
+      </>}
+      <Line from={[split,228]} to={[split,304]} dash="4 3" />
+      {!timing && <Label x={(split+334)/2} y={324}>2 m left</Label>}
     </>
   );
 }
@@ -70,6 +87,7 @@ function Comparison({ distance = false, step = false }) {
             {phaseReading(whole, f).path.toFixed(4)} m
           </Label>
         ) : (
+          <>
           <polyline
             points={Array.from({ length: 51 + 40 * i }, (_, j) => [
               x - 70 + j * 1.6,
@@ -79,6 +97,13 @@ function Comparison({ distance = false, step = false }) {
             strokeWidth="3"
             fill="none"
           />
+          <Dot at={[x+10+64*i,220]} />
+          <path d={'M'+(x-82)+' 240l5-16m0 16l5-16'} stroke={c.ink} strokeWidth="2" />
+          {i===1 && <>
+            <Span x1={x+10} x2={x+74} y={258} />
+            <Label x={x} y={286}>One extra wave</Label>
+          </>}
+          </>
         )}
       </g>
     );
@@ -86,41 +111,61 @@ function Comparison({ distance = false, step = false }) {
 }
 
 function Network() {
-  return (
-    <>
-      <Label x={73} y={33}>
-        One base
-      </Label>
-      <Label x={266} y={33}>
-        Regional network
-      </Label>
-      <path
-        d="M155 145Q146 46 260 63T344 172Q265 228 155 145Z"
-        fill={c.secondary}
-        fillOpacity=".08"
-        stroke={c.secondary}
-        strokeDasharray="6 4"
-        strokeWidth="2"
-      />
-      <Line from={[70, 88]} to={[70, 168]} dash="5 4" />
-      {[
-        [70, 80],
-        [206, 99],
-        [269, 140],
-        [311, 90],
-      ].map(([x, y]) => (
-        <Station key={x} x={x} y={y} />
-      ))}
-      <Dot at={[70, 168]} r={7} />
-      <Dot at={[365, 195]} r={7} />
-      <Label x={70} y={198}>
-        Rover
-      </Label>
-      <Label x={370} y={223} anchor="end">
-        Rover outside
-      </Label>
-    </>
-  );
+  return <>
+    <rect x={15} y={132} width={276} height={168} rx={32} stroke={c.secondary} strokeDasharray="6 4" strokeWidth={2} fill={c.secondary} fillOpacity=".05" />
+    <Craft at={[168,32]} />
+    <Label x={199} y={36} anchor="start">Augmentation</Label>
+    <Arrow x1={88} y1={142} x2={153} y2={47} width={3} />
+    <Label x={65} y={91}>Upload</Label>
+    <Arrow x1={183} y1={46} x2={240} y2={208} width={3} color={c.accent} />
+    <Label x={300} y={86}>Corrections</Label>
+    <Label x={300} y={109}>+ alerts</Label>
+    <Label x={86} y={164}>Processing</Label>
+    {[42,92,142].map(x=><g key={x}>
+      <Station x={x} y={231} />
+      <Arrow x1={x} y1={221} x2={86+(x-92)/2} y2={176} head={9} />
+    </g>)}
+    <Label x={92} y={278}>Monitors</Label>
+    {[246,346].map((x,i)=><g key={x}>
+      <Station x={x} y={224} color={c.primary} />
+      <Label x={x} y={270}>Rover</Label>
+      <Label x={x} y={291}>{i?'outside':'inside'}</Label>
+    </g>)}
+  </>;
+}
+
+function Stale() {
+  return <>
+    <Label x={25} y={24} anchor="start">Range error (m)</Label>
+    <Line from={[64,56]} to={[64,205]} />
+    <Line from={[64,205]} to={[348,205]} />
+    {[6,12].map(n=><Label key={n} x={50} y={210-12*n} anchor="end">+{n}</Label>)}
+    <Line from={[64,61]} to={[336,61]} color={c.accent} dash="6 4" width={3} />
+    <Label x={230} y={48}>Held estimate</Label>
+    <Line from={[64,61]} to={[336,133]} color={c.primary} width={3} />
+    <Dot at={[64,61]} /><Dot at={[336,133]} />
+    <Label x={173} y={145}>Shared error</Label>
+    <Line from={[336,71]} to={[336,123]} />
+    <Label x={346} y={101} anchor="start">6 m</Label>
+    <Label x={64} y={229}>Earlier</Label><Label x={336} y={229}>Now</Label>
+  </>;
+}
+
+function Slip() {
+  return <>
+    <Label x={24} y={25} anchor="start">Phase change (cycles)</Label>
+    <Line from={[68,52]} to={[68,186]} /><Line from={[68,186]} to={[370,186]} />
+    <rect x="146" y="45" width="80" height="140" fill={c.muted} fillOpacity=".12" />
+    <Label x={186} y={102}>Gap</Label>
+    {[0,1].map(n=><g key={n}>
+      <Label x={53} y={161-90*n}>{n}</Label>
+      <Line from={[68+n*158,156-n*90]} to={[146+n*200,156-n*90]} color={c.primary} width={4} />
+    </g>)}
+    <Line from={[146,156]} to={[350,156]} dash="5 4" />
+    <Arrow x1={346} y1={156} x2={346} y2={71} color={c.accent} />
+    <Label x={327} y={116} anchor="end">+0.19 m</Label>
+    <Label x={210} y={216}>Time</Label>
+  </>;
 }
 
 export function Lanes({ rows, label = 'Elapsed time (min)', ticks = [0, 2, 4, 6, 8, 10] }) {
@@ -149,13 +194,13 @@ export function Lanes({ rows, label = 'Elapsed time (min)', ticks = [0, 2, 4, 6,
 const base = correctionBudget(6, true);
 export default {
   'base-pair': [
-    231,
+    344,
     Pair,
     'One satellite, two receivers',
     'The base measures a 6 m excess. Subtract it from the rover’s 8 m excess and 2 m remains at the rover.',
   ],
   'phase-entry': [
-    265,
+    304,
     Comparison,
     'A full wave leaves the pointer unchanged',
     'The two traces show the final turns. The extra whole wave on the right ends at the same quarter turn.',
@@ -178,22 +223,20 @@ export default {
     'The base estimates +6 m. Applying −6 m once leaves +2 m at the rover.',
   ],
   'stale-shift': [
-    170,
-    () => (
-      <Sticks
-        rows={[6, 12].map((v) => ['Use +' + v + ' m', correctionBudget(v, true).correctedM])}
-        ticks={[-4, -2, 0, 2, 4]}
-        unit="Remaining error (m)"
-      />
-    ),
+    248,
+    Stale,
     'An estimate can overshoot',
-    'Subtracting 12 m from the same 8 m excess leaves the rover 4 m short.',
+    'The shared error falls to +6 m. The local +2 m makes +8 m at the rover. Subtracting the old +12 m estimate leaves −4 m.',
   ],
   'regional-net': [
-    244,
+    324,
     Network,
     'Check the service boundary',
     'A single nearby base can share a local estimate. The three monitors support a region, but the second rover is outside the dashed service boundary.',
+  ],
+  'cycle-slip': [
+    238, Slip, 'One lost cycle',
+    'Hold the path fixed. The receiver loses tracking in the gap and resumes one whole cycle higher. For this wavelength the jump is 0.19 m.',
   ],
   'phase-dial': [
     251,
@@ -225,19 +268,19 @@ export default {
       />
     ),
     'Two stretches of usable link',
-    'The rover logs ten minutes. The base link covers eight, with a two-minute gap that breaks continuity.',
+    'For two minutes the rover has no fresh base data, so the live answer ages. The rover keeps tracking. Losing the satellite signal could also restart the cycle count.',
   ],
   'ppp-span': [
     207,
     () => (
       <Lanes
         rows={[
-          ['Station', [[0, 10]]],
-          ['Products', [[0, 8]], c.secondary],
-        ]}
+          ['Station', [[0, 5]]],
+          ['Products', [[0, 4]], c.secondary],
+        ]} label="Elapsed time (h)" ticks={[0,1,2,3,4,5]}
       />
     ),
     'A recording outlasts its products',
-    'Precise orbit and clock data stop at minute eight. The final two minutes lack coverage even if the earlier fit had settled.',
+    'Precise orbit and clock data stop after four hours. The final hour lacks coverage even if the earlier fit had settled.',
   ],
 };

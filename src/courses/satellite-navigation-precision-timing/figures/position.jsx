@@ -27,13 +27,20 @@ function Shells({ values: [distance] }) {
         <>
           <Line from={[200 - half, 111]} to={[200, 111 - r * 16]} color={c.primary} width={2} />
           <Line from={[200, 111]} to={[200, 111 - r * 16]} color={c.accent} width={3} />
+          {r>0 && <>
+            <Line from={[110,27]} to={[200-half/2,111-r*8]} color={c.primary} />
+            <Line from={[278,27]} to={[200,111-r*8]} color={c.accent} />
+            <Label x={110} y={20} fill={c.primary}>5 km</Label>
+            <Label x={278} y={20} fill={c.accent}>{r.toFixed(2)} km</Label>
+            <Label x={200} y={254}>Half · {distance/2} km</Label>
+          </>}
           {[-1, 1].map((side) => (
             <Dot key={side} at={[200, 111 + side * 16 * r]} color={c.accent} r={6} />
           ))}
         </>
       )}
       <Span x1={200 - half} x2={200 + half} y={209} />
-      <Label x={200} y={234}>
+      <Label x={200} y={231}>
         Centres · {distance} km
       </Label>
       {[-1, 1].map((side, i) => (
@@ -69,6 +76,52 @@ function Shells({ values: [distance] }) {
       </Label>
     </>
   );
+}
+
+function ShiftedArcs() {
+  const length = 117;
+  const extra = 36;
+  return <>
+    {[-90,30,150].map((angle,i)=>{
+      const a = angle*Math.PI/180;
+      const centre = [200+length*Math.cos(a),165+length*Math.sin(a)];
+      const at = (r,turn=0)=>[centre[0]-r*Math.cos(a+turn),centre[1]-r*Math.sin(a+turn)];
+      const arc = r=>'M'+at(r,-0.54)+'A'+r+' '+r+' 0 0 1 '+at(r,0.54);
+      const color = [c.primary,c.secondary,c.violet][i];
+      const [x,y]=centre;
+      return <g key={angle}>
+        <Dot at={centre} color={color} />
+        <Label x={x} y={y+(i?27:-17)}>{'ABC'[i]}</Label>
+        <Line from={centre} to={at(length,0.4)} color={c.muted} />
+        <path d={arc(length)} stroke={color} strokeWidth={2.5} strokeDasharray="6 4" fill="none" />
+        <path d={arc(length+extra)} stroke={color} strokeWidth={3} fill="none" />
+        <Line from={at(length,0.4)} to={at(length+extra,0.4)} color={c.accent} width={6} />
+      </g>;
+    })}
+    <Dot at={[200,165]} color={c.ink} r={5} />
+    <Line from={[77,303]} to={[113,303]} color={c.accent} width={6} />
+    <Label x={125} y={308} anchor="start">+29.98 m on each ray</Label>
+  </>;
+}
+
+function SquaredMisses({ values:[level] }) {
+  const y = value => 150-20*value;
+  return <>
+    {[[4,'North and south'],[0,'East and west']].map(([mean,label],i)=>{
+      const x=20+i*194;
+      const side=Math.abs(level-mean)*20;
+      const color=i?c.secondary:c.primary;
+      return <g key={label}>
+        <Label x={x+82} y={23} fill={color}>{label}</Label>
+        <Line from={[x,y(mean)]} to={[x+164,y(mean)]} color={color} width={3} />
+        {[0,1].map(n=><rect key={n} x={x+1+82*n} y={Math.min(y(mean),y(level))} width={side} height={side}
+          stroke={color} fill={color} strokeWidth="2" fillOpacity=".25" />)}
+        <Label x={x+82} y={201}>2 × {(level-mean)**2} m²</Label>
+      </g>;
+    })}
+    <Line from={[14,y(level)]} to={[386,y(level)]} dash="5 4" color={c.accent} width={3} />
+    <Label x={200} y={239}>Total · {2*(level**2+(4-level)**2)} m²</Label>
+  </>;
 }
 
 function Coordinates() {
@@ -293,17 +346,13 @@ export default {
     [{ name: 'Centre separation', min: 2, max: 12, initial: 6, unit: ' km' }],
   ],
   'all-shells': [
-    235,
-    () => (
-      <Sticks
-        rows={['A', 'B', 'C', 'D'].map((id) => [id, referenceStateM[3]])}
-        ticks={[0, 10, 20, 30]}
-        unit="Added radius (m)"
-        digits={2}
-      />
-    ),
-    'One fast clock stretches all four ranges',
-    'An advance of 100 ns adds 29.98 m to every radius. Three position coordinates and one clock offset must be found together.',
+    328, ShiftedArcs, 'One fast clock stretches every range',
+    'The solid arcs miss a common point. Remove the same 29.98 m from each radius and the dashed arcs meet. A flat map needs three ranges to find two coordinates and a clock offset. Space needs four.',
+  ],
+  'squared-misses': [
+    263, SquaredMisses, 'Find the smallest total area',
+    level=>'After adding 8 m to north, the pair means differ by 4 m. The dashed fit sits '+level+' m above the east–west mean. Each square shows one miss squared. Halfway gives the smallest total, 16 m².',
+    [{name:'Fit above east–west mean', min:0, max:4, initial:2, unit:' m'}],
   ],
   'local-global': [
     300,
@@ -315,7 +364,7 @@ export default {
     378,
     HeightStack,
     'One mark above two surfaces',
-    'The geoid lies 27.5 m above the ellipsoid here. Subtracting 27.5 m from 120 m leaves 92.5 m. The vertical gaps are exaggerated.',
+    'The geoid lies 27.5 m above the ellipsoid here. Subtracting 27.5 m from 120 m leaves 92.5 m. Both heights share one vertical scale. The surfaces are drawn flat here.',
   ],
   'time-labels': [
     193,
@@ -407,8 +456,8 @@ export default {
   'rank-pair': [
     275,
     () => <FitSky elevation={30} />,
-    'Two satellites in one direction',
-    'H surrounds N at 30°. Every ray loses 1 m for a 2 m rise. Adding 1 m of clock range cancels that change on every ray.',
+    'Five satellites at one elevation',
+    'H surrounds N at 30°. Every ray loses 1 m for a 2 m rise. Adding 1 m of clock range cancels that change on every ray. Moving H to another bearing at 30° would not help.',
   ],
   'dop-bars': [
     239,

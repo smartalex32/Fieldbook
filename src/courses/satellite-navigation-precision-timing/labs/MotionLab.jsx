@@ -45,7 +45,7 @@ export default function MotionLab({ seconds, bias }) {
           : drift < 0
             ? 'Area below zero gives westward drift.'
             : 'Area above zero gives eastward drift.') +
-        ' The vertical scale follows the bias. The position ruler widens beyond 5 m of drift.'
+        ' The velocity scale stays fixed from −1.5 to +1.5 m/s. The position ruler widens beyond 5 m of drift.'
       }
       items={[
         ['Velocity error', signed(velocity, 2) + ' m/s'],

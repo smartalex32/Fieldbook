@@ -5,7 +5,7 @@ import { catalog } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords } from '../src/learning.js';
 import course from '../src/courses/satellite-navigation-precision-timing/course.js';
 import {
-  correctionBudget, holdoverBudget, positionEstimate, rangeReading, timingDecision,
+  correctionBudget, correctionOutcome, holdoverBudget, positionEstimate, rangeReading, timingDecision,
 } from '../src/courses/satellite-navigation-precision-timing/labs/models.js';
 import { audit, inertialGap, outage } from '../src/courses/satellite-navigation-precision-timing/labs/assurance.js';
 import {
@@ -163,6 +163,26 @@ test('a redundant north observation can trigger a consistency warning without pr
   }
 });
 
+test('correction feedback distinguishes a match, chance cancellation, overshoot and lost evidence', () => {
+  for (const [estimate, tone, sentence] of [
+    [6, 'success', /shared \+6 m.*local \+2 m/],
+    [8, 'primary', /by chance.*0 m/],
+    [12, 'signal', /Overshoot.*-4 m/],
+    [0, 'primary', /leaves \+8 m/],
+    [-6, 'danger', /\+14 m.*worse than the raw \+8 m/],
+  ]) {
+    const outcome = correctionOutcome(correctionBudget(estimate, true), true);
+    assert.equal(outcome.tone, tone);
+    assert.equal(outcome.badge, 'APPLIED');
+    assert.match(outcome.sentence, sentence);
+  }
+  const missing = correctionOutcome(correctionBudget(6, true, false), true);
+  assert.equal(missing.badge, 'UNAVAILABLE');
+  assert.equal(missing.tone, 'danger');
+  assert.match(missing.sentence, /uncorrected.*only in this example/);
+  assert.equal(correctionOutcome(correctionBudget(6, false), false).badge, 'RAW');
+});
+
 test('reference estimates subtract with a sign and leave uncertainty in a separate budget', () => {
   const before = correctionBudget(6, false);
   assert.equal(before.rawM, 8);
@@ -245,6 +265,8 @@ test('lowering H worsens dilution and the alarm uses a strict comparison', () =>
   near(mid.gdop,3.93497,5e-6);
   const limit = positionEstimate(90,'redundant',6);
   near(limit.peakResidualM,1.5);
+  near(positionEstimate(35,'redundant',6).knownErrorM,59.055696,1e-6);
+  near(positionEstimate(90,'minimum',8).knownErrorM,10.3,0.05);
   assert.equal(limit.status,'within-example-threshold');
   const four = positionEstimate(90,'minimum',8);
   [16.61880215,-12.61880215,13,37.9792458].forEach((v,i)=>near(four.stateM[i],v));
@@ -304,11 +326,11 @@ test('a missing report counts only in service totals, never in measured error',(
   }
 });
 
-test('all 66 diagrams follow their named concepts, with three adjustable introductory diagrams',()=>{
+test('all 70 diagrams follow their named concepts, with three adjustable introductory diagrams',()=>{
   const lessons=catalog.coursesById.get(course.id).lessons;
   const figures=lessons.flatMap(l=>[l.mainFigure,...Object.values(l.conceptFigures)]);
-  assert.equal(figures.length,66);
-  assert.equal(new Set(figures).size,66);
+  assert.equal(figures.length,70);
+  assert.equal(new Set(figures).size,70);
   const interactive=['shell-intersection','negative-slope','availability-strip'];
   assert.equal(lessons.filter(l=>l.lab).length,15);
   for(const id of interactive)assert.ok(lessons.some(l=>l.intro && [l.mainFigure,...Object.values(l.conceptFigures)].includes(id)));

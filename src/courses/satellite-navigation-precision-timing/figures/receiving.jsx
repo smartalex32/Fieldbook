@@ -242,7 +242,7 @@ export function Trip({ flight = 70, progress = 1 }) {
       <Ruler x={x} ticks={[0, 30, 60, 90]} y={98} label="One-way time (ms)" />
       <Line from={[x(flight * progress), 69]} to={[x(flight * progress), 98]} dash="4 3" color={c.accent} />
       <Label x={200} y={182}>
-        {(rangeReading(flight, 0).geometricM / 1000).toFixed(5)} km
+        {(rangeReading(flight, 0).geometricM / 1000).toLocaleString('en-GB',{minimumFractionDigits:5,maximumFractionDigits:5})} km
       </Label>
     </>
   );

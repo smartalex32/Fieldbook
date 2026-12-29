@@ -5,6 +5,8 @@ import { rangeReading } from './models.js';
 import { ExactValues, PlaybackBar, signed, Slider, unit } from './views.jsx';
 import Experiment from './Experiment.jsx';
 
+const distance = (value, digits) => value.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' m';
+
 export default function RangeClockLab({ flightMs, offsetNs }) {
   const [flight, setFlight] = useState(flightMs);
   const [offset, setOffset] = useState(offsetNs);
@@ -14,8 +16,8 @@ export default function RangeClockLab({ flightMs, offsetNs }) {
     offset === 0
       ? 'Both clocks agree.'
       : offset > 0
-        ? 'The receiver reads late, so the apparent path is longer.'
-        : 'The receiver reads early, so the apparent path is shorter.';
+        ? 'The receiver clock is ahead, so it writes a later arrival time and the path seems longer.'
+        : 'The receiver clock is behind, so it writes an earlier arrival time and the path seems shorter.';
   return (
     <>
       <Experiment
@@ -50,9 +52,9 @@ export default function RangeClockLab({ flightMs, offsetNs }) {
           effect + ' The arrival ruler shows the final reading for this trip in a vacuum with an exact satellite clock.'
         }
         items={[
-          ['Geometric range', reading.geometricM.toFixed(2) + ' m'],
+          ['Geometric range', distance(reading.geometricM, 2)],
           ['Clock contribution', signed(reading.clockM, 4) + ' m'],
-          ['Pseudorange', reading.observedM.toFixed(4) + ' m'],
+          ['Pseudorange', distance(reading.observedM, 4)],
         ]}
       >
         <Trip flight={flight} progress={clock.time} />
@@ -65,9 +67,9 @@ export default function RangeClockLab({ flightMs, offsetNs }) {
         rows={[
           ['One-way flight', flight + ' ms'],
           ['Receiver offset', signed(offset) + ' ns'],
-          ['Geometric range', reading.geometricM.toFixed(6) + ' m'],
+          ['Geometric range', distance(reading.geometricM, 6)],
           ['Clock contribution', signed(reading.clockM, 7) + ' m'],
-          ['Synthetic pseudorange', reading.observedM.toFixed(7) + ' m'],
+          ['Synthetic pseudorange', distance(reading.observedM, 7)],
         ]}
       />
     </>

@@ -33,10 +33,9 @@ function Service({ values: [start] }) {
 }
 
 export function Drift({ bias = 0.02, time = 10, area = false, live = false }) {
-  const scale = live ? Math.max(0.2, Math.abs(bias) * 30) : 0.2;
   const plot = axes(
     live ? [0, 5, 10, 15, 20, 25, 30] : [0, 2, 4, 6, 8, 10],
-    live ? [-scale, -scale / 2, 0, scale / 2, scale] : [0, 0.05, 0.1, 0.15, 0.2],
+    live ? [-1.5,-0.75,0,0.75,1.5] : [0, 0.05, 0.1, 0.15, 0.2],
     73,
     369,
     49,
@@ -104,36 +103,36 @@ function Sources() {
 }
 
 function Conflict() {
-  const x = (t) => 119 + t * 5;
-  return (
-    <>
-      {['Receiver', 'Logger'].map((name, i) => (
-        <g key={name}>
-          <Label x={100} y={63 + 77 * i} anchor="end">
-            {name}
-          </Label>
-          <Line
-            from={[119, 58 + i * 77]}
-            to={[x(45), 58 + i * 77]}
-            width={3}
-            dash={i ? '6 4' : undefined}
-            color={i ? c.secondary : c.primary}
-          />
-          <Dot at={[119, 58 + i * 77]} color={i ? c.secondary : c.primary} />
-        </g>
-      ))}
-      <Label x={119} y={29}>
-        Last accepted
-      </Label>
-      <Line from={[119, 68]} to={[119, 124]} dash="4 4" />
-      <Dot at={[344, 58]} />
-      <path d="M336 127l16 16m0 -16 -16 16" stroke={c.accent} strokeWidth="4" />
-      <Label x={344} y={97}>
-        Conflict
-      </Label>
-      <Ruler x={x} ticks={[0, 15, 30, 45]} label="Time (s)" y={172} />
-    </>
-  );
+  return <>
+    <Label x={32} y={25} anchor="start">Time offset · schematic</Label>
+    <Line from={[40,45]} to={[40,186]} />
+    <Line from={[40,186]} to={[365,186]} />
+    <circle cx={95} cy={116} r={10} stroke={c.secondary} strokeWidth={3} fill="none" />
+    <Dot at={[95,116]} />
+    <Label x={95} y={92}>Agree</Label>
+    <Dot at={[252,66]} />
+    <circle cx={252} cy={161} r={9} stroke={c.secondary} strokeWidth={3} fill="none" />
+    <Label x={233} y={71} anchor="end">Receiver</Label>
+    <Label x={233} y={166} anchor="end">Logger</Label>
+    <path d="M266 66h10v95h-10" stroke={c.muted} strokeWidth="2" fill="none" />
+    <Label x={283} y={118} anchor="start">Disagree</Label>
+    <Label x={95} y={215}>0 s</Label>
+    <Label x={252} y={215}>45 s</Label>
+  </>;
+}
+
+function Innovation() {
+  const x=v=>48+50*(v-99);
+  return <>
+    <Label x={x(101)} y={27}>Predicted · 101 m</Label>
+    <Label x={x(104)} y={57}>Fix · 104 m</Label>
+    <rect x={x(100)} y="76" width="100" height="44" fill={c.secondary} fillOpacity=".2" />
+    <Line from={[x(99),98]} to={[x(105),98]} />
+    <Arrow x1={x(101)} y1={98} x2={x(104)-8} y2={98} color={c.accent} width={3} />
+    <Dot at={[x(101),98]} /><Dot at={[x(104),98]} color={c.accent} />
+    <Label x={x(101)} y={147}>Spread · ±1 m</Label>
+    <Ruler x={x} ticks={[99,100,101,102,103,104,105]} y={174} label="East position (m)" />
+  </>;
 }
 
 function Recovery() {
@@ -290,6 +289,10 @@ export default {
     'Distance is the area under the line',
     'The triangle has base 10 s and height 0.20 m/s. Half their product gives 1 m of position drift.',
   ],
+  'innovation': [
+    245, Innovation, 'Check a new fix against the prediction',
+    'At the same time and in the same frame, the fix is 3 m farther east than predicted. That is three times the expected spread of the difference. Inspect it before accepting the update.',
+  ],
   'shared-source': [
     224,
     Sources,
@@ -300,7 +303,7 @@ export default {
     245,
     Conflict,
     'One disagreement at 45 seconds',
-    'The station accepted the first update. The later receiver report conflicts with the independent check. Neither record identifies the cause.',
+    'The station accepted the first update. The later receiver report conflicts with the independent check. Neither record identifies the cause. Only the two observed instants are shown.',
   ],
   'withhold-mark': [
     207,

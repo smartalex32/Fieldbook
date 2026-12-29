@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, c, Craft, Dot, Label, Line, Ruler, Span, Station, Sticks } from './parts.jsx';
+import { Arrow, c, Craft, Dot, Label, Line, Ruler, Span, Station } from './parts.jsx';
 import { axes, Curve, Grid } from './plots.jsx';
 import { Pair } from './corrections.jsx';
 import { checkedClockObservations, holdoverBudget } from '../labs/models.js';
@@ -48,12 +48,13 @@ function Edges({ seconds = false }) {
 }
 
 export function RateTrace({ rate = 2, time = 60, short = false }) {
+  const wide = Math.abs(rate)>2;
   const plot = short
     ? axes([0, 17.5, 30, 45, 60], [-50, 0, 50, 100])
-    : axes([0, 30, 60, 90, 120], [-650, -350, 0, 300, 600]);
+    : axes([0, 30, 60, 90, 120], wide ? [-700,-350,0,350,700] : [-300,-150,0,150,300]);
   return (
     <>
-      <Grid plot={plot} vertical="Offset (ns)" horizontal="Time (s)" />
+      <Grid plot={plot} vertical={wide ? "Offset (ns) · wider scale" : "Offset (ns)"} horizontal="Time (s)" />
       <Curve plot={plot} fn={(t) => clockOffset(t, rate)} />
       <Line
         from={plot.point([time, clockOffset(time, rate)])}
@@ -61,7 +62,7 @@ export function RateTrace({ rate = 2, time = 60, short = false }) {
         color={c.accent}
         dash="5 3"
       />
-      {short && <Dot at={plot.point([17.5, 0])} color={c.secondary} r={6} />}
+      {rate > 0 && <Dot at={plot.point([35/rate, 0])} color={c.secondary} r={6} />}
       <Dot at={plot.point([time, clockOffset(time, rate)])} color={c.accent} r={7} />
     </>
   );
@@ -90,12 +91,10 @@ function OneWay({ timing = false }) {
         <>
           <path d="M252 174v22h94v-42" fill="none" stroke={c.accent} strokeWidth="3" />
           <path d="M325 145h18v-28h15v28h25" fill="none" stroke={c.secondary} strokeWidth="3" />
-          <Label x={296} y={223}>
-            Cable
-          </Label>
-          <Label x={222} y={48}>
-            29.979 m · 100 ns
-          </Label>
+          <Label x={231} y={222}>Cable delay, still to remove</Label>
+          <Label x={216} y={63}>Path removed</Label>
+          <Label x={123} y={162}>Clock ahead · 100 ns</Label>
+          <Label x={123} y={186}>(29.979 m)</Label>
         </>
       ) : (
         <>
@@ -122,19 +121,56 @@ function OneWay({ timing = false }) {
   );
 }
 
+function Leap() {
+  return <>
+    <Line from={[316,17]} to={[316,60]} color={c.accent} width={3} />
+    <Line from={[316,87]} to={[316,157]} color={c.accent} width={3} />
+    {['Continuous counter','UTC at a leap second'].map((name,i)=>{
+      const y=52+i*97;
+      return <g key={name}>
+        <Label x={26} y={y-25} anchor="start">{name}</Label>
+        <Line from={[28,y]} to={[372,y]} />
+        {(i ? ['23:59:59','23:59:60','00:00:00'] : ['23:59:59','00:00:00','00:00:01']).map((time,j)=><g key={time}>
+          <Dot at={[84+j*116,y]} color={j===2?c.accent:c.primary} />
+          <Label x={84+j*116} y={y+26}>{time}</Label>
+        </g>)}
+      </g>;
+    })}
+  </>;
+}
+
+function Threshold() {
+  const x=t=>75+(t-90)*10;
+  return <>
+    <Label x={x(100)} y={26}>Limit</Label>
+    <Line from={[x(100),36]} to={[x(100),152]} dash="6 4" color={c.accent} width={3} />
+    {[40,41].map((seconds,i)=>{
+      const y=62+55*i;
+      const {usable,allowanceNs} = holdoverBudget(seconds,2);
+      return <g key={seconds}>
+        <Label x={57} y={y+5} anchor="end">{seconds} s</Label>
+        <Line from={[75,y]} to={[275,y]} color={c.grid} />
+        <Dot at={[x(allowanceNs),y]} r={7} color={usable?c.primary:c.accent} />
+        <Label x={292} y={y+5} anchor="start">{usable?'Accept':'Withhold'}</Label>
+      </g>;
+    })}
+    <Ruler x={x} ticks={[90,95,100,105,110]} y={151} label="Allowance (ns) · enlarged" />
+  </>;
+}
+
 function OrbitClock() {
   return (
     <>
       <Label x={200} y={29}>
-        Rate effects · direction only
+        GPS clock · daily change
       </Label>
-      <Arrow x1={200} y1={62} x2={351} y2={62} width={3} head={12} />
-      <Arrow x1={200} y1={113} x2={49} y2={113} width={3} head={12} color={c.accent} />
+      <Arrow x1={210} y1={62} x2={363} y2={62} width={3} head={12} />
+      <Arrow x1={210} y1={113} x2={186.2} y2={113} width={3} head={12} color={c.accent} />
       <Label x={182} y={68} anchor="end">
-        Gravity · faster
+        Gravity · +45 µs
       </Label>
       <Label x={221} y={118} anchor="start">
-        Motion · slower
+        Motion · −7 µs
       </Label>
       {[1, 2].map((d) => (
         <g key={d}>
@@ -161,8 +197,8 @@ export function Calibration({ delay = 8 }) {
       </Label>
       <Line from={[40, 56]} to={[358, 56]} />
       <Dot at={[x(raw), 56]} r={7} />
-      <Line from={[x(raw), 67]} to={[x(raw), 117]} dash="4 4" />
-      <Arrow
+      <Line from={[x(raw), 97]} to={[x(raw), 117]} dash="4 4" />
+      {delay!==0 && <Arrow
         x1={x(raw)}
         y1={117}
         x2={x(corrected)}
@@ -170,8 +206,8 @@ export function Calibration({ delay = 8 }) {
         color={c.accent}
         width={3}
         head={Math.min(11, 5 * Math.abs(delay))}
-      />
-      <Dot at={[x(corrected), 117]} color={c.accent} />
+      />}
+      <Label x={18} y={89} anchor="start">Remove equipment · {delay>0?'+':''}{delay} ns</Label>
       <Line from={[x(corrected), 123]} to={[x(corrected), 163]} dash="4 4" />
       <Span x1={x(corrected - spread)} x2={x(corrected + spread)} y={169} color={c.secondary} />
       <Dot at={[x(corrected), 169]} color={c.secondary} r={7} />
@@ -245,11 +281,15 @@ export default {
     'The watch is right for an instant',
     'A clock that starts 35 ns behind and gains 2 ns each second catches up at 17.5 s. It is 85 ns ahead at 60 s.',
   ],
+  'leap-second': [
+    208, Leap, 'One instant, two clock labels',
+    'Start both example counters together at 23:59:59. UTC inserts a second before midnight. The continuous counter keeps going. The vertical line passes through two labels for the same instant.',
+  ],
   'orbit-rate': [
     251,
     OrbitClock,
     'Opposing effects on an unadjusted clock',
-    'The net gain for the example orbit is about 38 microseconds a day, or 76 in two days. The arrows show direction only.',
+    'The net gain for the example orbit is about 38 microseconds a day, or 76 in two days. The arrow lengths compare the two daily changes.',
   ],
   'one-way': [
     248,
@@ -258,7 +298,7 @@ export default {
     'A remaining clock range of 29.979 m represents about 100 ns. The cable adds its own delay before the output pulse.',
   ],
   'common-difference': [
-    235,
+    398,
     () => <Pair timing />,
     'Two views at one instant',
     'Subtracting 19 ns from 52 ns cancels the shared clock. Removing the extra 8 ns at A leaves 25 ns.',
@@ -267,7 +307,7 @@ export default {
     247,
     () => <Edges seconds />,
     'Pair each pulse with its second',
-    'The rising edge marks the boundary. The label tells us which second began. Independent uncertainties of 3 and 4 ns combine to 5 ns.',
+    'The rising edge marks the boundary. The label tells us which second began.',
   ],
   'clock-coast': [
     276,
@@ -282,19 +322,7 @@ export default {
     'The allowance grows by 2 ns each second. The 80 ns margin lasts 40 seconds, including the instant the blue lines reach the dashed limits.',
   ],
   'clock-status': [
-    172,
-    () => (
-      <Sticks
-        rows={[
-          ['40 s', 100],
-          ['41 s', 102, c.accent],
-        ]}
-        ticks={[0, 30, 60, 90, 120]}
-        right={296}
-        unit="Allowance (ns)"
-        signed={false}
-      />
-    ),
+    235, Threshold,
     'The first tick outside the limit',
     'The station accepts 100 ns at 40 s. One second later the allowance is 102 ns, so the station withholds the timestamp.',
   ],

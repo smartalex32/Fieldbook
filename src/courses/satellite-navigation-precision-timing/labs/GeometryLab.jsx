@@ -5,18 +5,19 @@ import {
   ExactValues, Lab, Legend, Metrics, PlotStage, Select, signed, Slider, StatusBanner, unit, useMeasuredWidth,
 } from './views.jsx';
 
-const states = {
-  unresolved: 'Position and clock unresolved. At equal elevations, height and clock range have the same effect across all observations.',
-  'no-redundancy': 'Four independent observations. The fit has no extra observation for a residual warning.',
-  warning: 'Residual warning. The peak observed-minus-fitted residual exceeds the example threshold.',
-  'within-example-threshold': 'The redundant fit is within the example residual threshold.',
-};
+function integrityMessage(result, elevation) {
+  const error = result.knownErrorM.toFixed(1)+' m from the known position.';
+  if (!result.residualDegrees) return 'All four residuals are zero. There is no extra observation for a check. The fit is '+error;
+  const warning = result.status === 'warning';
+  const screen = warning ? 'Residual warning. The peak exceeds 1.50 m.' : 'The residuals pass the 1.50 m screen.';
+  return screen+' The fit is '+error+(elevation<=40 ? ' H is close to the others in elevation, so a small disagreement can move height a long way.' : '');
+}
 
 const tones = {
   unresolved: 'danger',
   'no-redundancy': 'signal',
   warning: 'danger',
-  'within-example-threshold': 'success',
+  'within-example-threshold': 'primary',
 };
 
 // Keep this exact mapping: zenith at the centre, the horizon 96 units out in a 260 by 260 view.
@@ -61,60 +62,32 @@ function Sky({ observations, mismatch }) {
   </figure>;
 }
 
-// Plan-view east/north spread ellipse plus a logarithmic Up gauge from the covariance diagonal.
+// With H at 30° use the opposite cardinal pairs alone for the two horizontal estimates.
+const overhead = positionEstimate(90,'redundant',0).covarianceDiagonal.map(Math.sqrt);
 function SpreadPanel({ result }) {
-  const resolved = result.status !== 'unresolved';
-  const [eastQ, northQ, upQ, clockQ] = resolved ? result.covarianceDiagonal : [0, 0, 0, 0];
-  const sigma = [eastQ, northQ, upQ, clockQ].map(Math.sqrt);
-  const scale = 38;
-  const cx = 92;
-  const cy = 128;
-  const gaugeX = 214;
-  const gaugeTop = 40;
-  const gaugeBottom = 214;
-  const logMin = Math.log10(0.5);
-  const logMax = Math.log10(25);
-  const gaugeY = value => gaugeBottom - (Math.log10(Math.min(25, Math.max(0.5, value))) - logMin)
-    / (logMax - logMin) * (gaugeBottom - gaugeTop);
-  return <figure className="station-figure station-square">
-    <svg viewBox="0 0 260 260" role="img"
-      aria-label={resolved
-        ? 'Horizontal spread ellipse and vertical spread gauge. East multiplier ' + sigma[0].toFixed(2)
-          + ', north ' + sigma[1].toFixed(2) + ', up ' + sigma[2].toFixed(2) + '.'
-        : 'Spread view unavailable because the geometry is rank deficient.'}>
-      <text className="station-note" x="14" y="20">Horizontal spread</text>
-      {[1, 2].map(ring => <circle key={ring} cx={cx} cy={cy} r={ring * scale} className="station-ring-minor" />)}
-      <path className="station-gridline" opacity={resolved ? 1 : 0} d={`M${cx - 2.3 * scale} ${cy}H${cx + 2.3 * scale}M${cx} ${cy - 2.3 * scale}V${cy + 2.3 * scale}`} />
-      <text className="station-tick" x={cx + 2.3 * scale - 2} y={cy - 5} textAnchor="end">E</text>
-      <text className="station-tick" x={cx + 6} y={cy - 2.3 * scale + 10}>N</text>
-      <text className="station-ring-label" x={cx + scale * Math.SQRT1_2 + 2} y={cy + scale * Math.SQRT1_2 + 10}>1</text>
-      <text className="station-ring-label" x={cx + 2 * scale * Math.SQRT1_2 + 2} y={cy + 2 * scale * Math.SQRT1_2 + 8}>2</text>
-      {resolved
-        ? <>
-          <ellipse cx={cx} cy={cy} rx={sigma[0] * scale} ry={sigma[1] * scale}
-            fill="var(--chart-blue)" fillOpacity="0.16" stroke="var(--chart-blue)" strokeWidth="2" />
-          <text className="station-tag" x={cx} y={cy + 2.3 * scale + 16} textAnchor="middle">
-            E {sigma[0].toFixed(2)} · N {sigma[1].toFixed(2)}
-          </text>
-        </>
-        : <text className="station-flag" x={cx} y={cy + 4} textAnchor="middle">RANK DEFICIENT</text>}
-      <text className="station-note" x={gaugeX} y="20" textAnchor="middle">Up</text>
-      <rect x={gaugeX - 9} y={gaugeTop} width="18" height={gaugeBottom - gaugeTop} rx="4"
-        fill="var(--lab-track, var(--line))" opacity="0.55" />
-      {[0.5, 1, 2, 5, 10, 25].map(tick => <g key={tick}>
-        <line className="station-axis" x1={gaugeX - 13} x2={gaugeX - 9} y1={gaugeY(tick)} y2={gaugeY(tick)} />
-        <text className="station-ring-label" x={gaugeX - 16} y={gaugeY(tick) + 3.5} textAnchor="end">{tick}</text>
+  const [ref,width] = useMeasuredWidth(320,260);
+  const x = value => 52+(width-100)*value/20;
+  const sigma = result.covarianceDiagonal?.map(Math.sqrt) ?? [Math.sqrt(2/3), Math.sqrt(2/3), null, null];
+  return <figure className="station-figure" ref={ref}>
+    <svg viewBox={'0 0 '+width+' 260'} role="img" aria-label="Position and clock spread for one metre of independent range scatter">
+      <text className="station-note" x="10" y="21">Position or clock spread (m)</text>
+      <text className="station-note" x="10" y="39">for 1 m of range scatter</text>
+      {[0,5,10,15,20].map(n=><g key={n}>
+        <line className="station-gridline" x1={x(n)} x2={x(n)} y1={54} y2={211} />
+        <text className="station-tick" x={x(n)} y={228} textAnchor="middle">{n}</text>
       </g>)}
-      {resolved
-        ? <>
-          <rect x={gaugeX - 9} y={gaugeY(sigma[2])} width="18" height={gaugeBottom - gaugeY(sigma[2])} rx="4"
-            fill={sigma[2] > 5 ? 'var(--lab-signal)' : 'var(--chart-primary)'} opacity="0.85" />
-          <line x1={gaugeX - 14} x2={gaugeX + 14} y1={gaugeY(sigma[3])} y2={gaugeY(sigma[3])}
-            stroke="var(--chart-violet)" strokeWidth="2" strokeDasharray="4 2" />
-          <text className="station-tag" x={gaugeX} y={gaugeBottom + 18} textAnchor="middle">Up {sigma[2].toFixed(2)}</text>
-          <text className="station-note" x={gaugeX} y={gaugeBottom + 34} textAnchor="middle">clock {sigma[3].toFixed(2)}</text>
-        </>
-        : <text className="station-flag" x={gaugeX} y={gaugeBottom + 18} textAnchor="middle">Unresolved</text>}
+      {['East','North','Up','Clock'].map((label,i)=>{
+        const y=73+40*i;
+        return <g key={label}>
+          <text className="station-tag" x={45} y={y+4} textAnchor="end">{label}</text>
+          {sigma[i] !== null ? <>
+            <rect x={52} y={y-7} width={x(sigma[i])-52} height={14} fill="var(--chart-blue)" />
+            <line x1={x(overhead[i])} x2={x(overhead[i])} y1={y-13} y2={y+13} stroke="var(--lab-ink)" strokeWidth={2} strokeOpacity=".62" />
+            <text className="station-tag" x={width-5} y={y+4} textAnchor="end">{sigma[i].toFixed(2)}</text>
+          </> : <text className="station-note" x={64} y={y+4}>No unique value</text>}
+        </g>;
+      })}
+      <text className="station-note" x={10} y={252}>Vertical marks show H at 90°</text>
     </svg>
   </figure>;
 }
@@ -191,16 +164,16 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
   const showFit = mode !== 'geometry';
   const over = resolved && result.peakResidualM > RESIDUAL_WARNING_M + 1e-9;
 
-  const primary = [['Rank', result.rank + ' of 4', result.rank === 4 ? 'success' : 'danger']];
+  const primary = showGeometry ? [['Rank', result.rank + ' of 4', resolved ? 'primary' : 'danger']] : [];
   const secondary = [];
   if (resolved && showGeometry) {
     primary.push(['Position DOP', result.pdop.toFixed(5), result.pdop > 6 ? 'signal' : 'primary'],
       ['Geometry DOP', result.gdop.toFixed(5)]);
   }
   if (resolved && integrity) {
-    primary.push(['Peak residual magnitude', result.peakResidualM.toFixed(3) + ' m', over ? 'danger' : 'success']);
-    secondary.push(['Residual degrees of freedom', String(result.residualDegrees)],
-      ['Root-mean-square residual', result.rmsResidualM.toFixed(3) + ' m']);
+    primary.push(['Peak residual magnitude', result.residualDegrees ? result.peakResidualM.toFixed(3) + ' m' : 'No check possible', over ? 'danger' : 'primary'],
+      ['Known position error (invented readings only)', result.knownErrorM.toFixed(1)+' m']);
+    secondary.push(['Spare observations', String(result.residualDegrees)]);
   }
   if (resolved && showFit) {
     const [east, north, up, clock] = result.stateM;
@@ -209,7 +182,11 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
       ['Fit · receiver offset', signed(result.clockOffsetNs, 2) + ' ns']);
   }
 
-  const tone = tones[result.status];
+  const tone = integrity || !resolved ? tones[result.status] : 'primary';
+  const message = !resolved ? 'Height and clock cannot be separated. East and north are still found.'
+    : integrity ? integrityMessage(result,elevation)
+      : showFit ? 'Up is '+signed(result.stateM[2],2)+' m. Clock range is '+signed(result.stateM[3],2)+' m. Both change by '+signed(mismatch/2,2)+' m from the clean fit.'
+        : 'H is '+elevation+'° above the horizon. Position dilution is '+result.pdop.toFixed(3)+'.';
   const badge = !resolved ? 'RANK DEFICIENT' : integrity
     ? (result.status === 'no-redundancy' ? 'NO REDUNDANCY' : over ? 'WARNING' : 'WITHIN SCREEN')
     : 'PDOP ' + result.pdop.toFixed(2);
@@ -217,8 +194,8 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
 
   return <Lab
     visual={<div className="lab-dual-stage">
-      <PlotStage formula="Local sky" status={resolved ? 'rank 4 of 4' : 'rank 3 of 4'}
-        tone={resolved ? 'success' : 'danger'} captionLeft="Zenith centre · horizon rim"
+      <PlotStage formula="Local sky" status={!showGeometry ? '5 readings, 4 unknowns' : resolved ? 'rank 4 of 4' : 'rank 3 of 4'}
+        tone={resolved ? 'primary' : 'danger'} captionLeft="Zenith centre · horizon rim"
         captionRight={showFit ? fitNote : 'H elevation ' + elevation + '°'}>
         <Sky observations={result.observations} mismatch={showFit ? mismatch : 0} />
       </PlotStage>
@@ -228,7 +205,7 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
           <ResidualPanel result={result} screen={integrity} />
         </PlotStage>
         : <PlotStage formula="Spread multipliers" status={badge} tone={resolved ? (result.pdop > 6 ? 'signal' : 'primary') : 'danger'}
-          captionLeft="Log scale for Up" captionRight="Dashed clock line">
+          captionLeft="Linear scale · 0 to 20 m">
           <SpreadPanel result={result} />
         </PlotStage>}
     </div>}
@@ -240,7 +217,7 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
       {integrity && <Select name="Observation count" value={set} onChange={setObservationSet}
         options={[['redundant', 'Five observations'], ['minimum', 'Four observations']]} />}
     </>}
-    status={<StatusBanner tone={tone}>{!resolved || integrity ? states[result.status] : mode === 'fit' ? 'Up is '+signed(result.stateM[2],2)+' m. Clock range is '+signed(result.stateM[3],2)+' m. Both change by '+signed(mismatch/2,2)+' m from the clean fit.' : 'H is '+elevation+'° above the horizon. Position dilution is '+result.pdop.toFixed(3)+'.'}</StatusBanner>}
+    status={<StatusBanner tone={tone}>{message}</StatusBanner>}
     metrics={<>
       <Metrics items={primary} />
       {secondary.length > 0 && <div className="station-secondary"><Metrics items={secondary} /></div>}
@@ -249,7 +226,7 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
       ['Cardinal satellite', 'var(--chart-blue)', 'marker'],
       ['Satellite H', 'var(--chart-primary)', 'diamond'],
       ...(showFit ? [['Mismatched observation', 'var(--lab-danger)', 'dotted']] : []),
-      ...(integrity ? [['Residual screen', 'var(--chart-warning)', 'dashed']] : showFit ? [['Residual', 'var(--chart-blue)', 'band']] : [['Horizontal spread', 'var(--chart-blue)', 'band']]),
+      ...(integrity ? [['Residual screen', 'var(--chart-warning)', 'dashed']] : showFit ? [['Residual', 'var(--chart-blue)', 'band']] : [['Spread', 'var(--chart-blue)', 'band']]),
     ]} />
     <ExactValues title="Inspect exact satellite values"
       columns={['Satellite', 'Bearing', 'Elevation', 'East slope', 'North slope', 'Up slope', 'Clock slope', 'Observed difference (m)',
@@ -261,6 +238,6 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
     {showGeometry && resolved && <ExactValues title="Inspect normalised covariance diagonal"
       columns={['State', 'Variance multiplier']} rows={['East', 'North', 'Up', 'Clock range']
         .map((name, index) => [name, result.covarianceDiagonal[index].toFixed(6)])} />}
-    <p className="lab-caption">Cardinal observations are filled circles and satellite H is a hollow diamond. When H and north share an elevation, the outline surrounds the north circle. {showFit ? 'Each bar is one satellite’s observed-minus-fitted residual.' : 'The ellipse and gauge show square roots of the normalised covariance diagonal, so they ignore correlations.'} The table gives the four signed slopes for each row and its rounded readings. All readings are invented for one place and time. The fit uses fixed line-of-sight rows, equal independent range variance and a single clock. {integrity ? 'The ' + RESIDUAL_WARNING_M.toFixed(2) + ' m threshold is an illustrative consistency screen. A small residual does not establish accuracy or integrity.' : 'Test field accuracy against a compatible independent reference.'}</p>
+    <p className="lab-caption">Cardinal observations are filled circles and satellite H is a hollow diamond. When H and north share an elevation, the outline surrounds the north circle. {showFit ? 'Each bar is one satellite’s observed-minus-fitted residual.' : 'The bars show square roots of the variance multipliers. With H at 90°, Up is √5 ≈ 2.24 m. When all elevations match, the horizontal bars use only the opposite cardinal pairs.'} The table gives the four signed slopes for each row and its rounded readings. All readings are invented for one place and time. The fit uses fixed line-of-sight rows, equal independent range variance and a single clock. {integrity ? 'The ' + RESIDUAL_WARNING_M.toFixed(2) + ' m threshold is an illustrative consistency screen. A small residual does not establish accuracy or integrity.' : 'Test field accuracy against a compatible independent reference.'}</p>
   </Lab>;
 }

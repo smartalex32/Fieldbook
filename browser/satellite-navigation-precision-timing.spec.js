@@ -163,10 +163,17 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await geometry.locator('summary').filter({ hasText: 'Inspect exact satellite values' }).press('Enter');
     await expect(geometry.getByRole('rowheader', { name: 'N', exact: true }).locator('..'))
       .toContainText('+2.000000');
+    await geometry.getByRole('slider', { name: 'North measurement mismatch' }).fill('6');
+    await geometry.getByRole('slider', { name: 'Satellite H elevation' }).fill('35');
+    await expect(geometry.locator('p[role="status"]')).toContainText('59.1 m from the known position');
+    await geometry.getByRole('slider', { name: 'Satellite H elevation' }).fill('90');
+    await geometry.getByRole('slider', { name: 'North measurement mismatch' }).fill('8');
     await geometry.getByRole('combobox', { name: 'Observation count' }).selectOption('minimum');
+    await expect(geometry.locator('dl').getByText('No check possible')).toBeVisible();
+    await expect(geometry.locator('dl').getByText('10.3 m', {exact:true})).toBeVisible();
     await expect(geometry.locator('p[role="status"]')).toContainText('no extra observation');
     await geometry.getByRole('slider', { name: 'Satellite H elevation' }).press('Home');
-    await expect(geometry.locator('p[role="status"]')).toContainText('unresolved');
+    await expect(geometry.locator('p[role="status"]')).toContainText('Height and clock cannot be separated');
     await expect(geometry.locator('dl').getByText('3 of 4')).toBeVisible();
     await expect(geometry.getByText('Position DOP')).toHaveCount(0);
     await expect(geometry.getByRole('columnheader', { name: 'Residual (m)' })).toHaveCount(0);
@@ -182,7 +189,14 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await page.setViewportSize({ width: 320, height: 820 });
     await page.goto(route('shared-errors-and-augmentation'));
     const correction = page.getByRole('region', { name: labNames.corrections });
-    await correction.getByRole('slider', { name: 'Estimated common contribution' }).press('End');
+    const estimate = correction.getByRole('slider', { name: 'Estimated common contribution' });
+    const feedback = correction.locator('p[role="status"]');
+    for (const [value, tone, words] of [[6,'success','Only the local'],[8,'primary','by chance'],[0,'primary','leaves +8 m'],[-6,'danger','worse than the raw'],[12,'signal','Overshoot']]) {
+      await estimate.fill(String(value));
+      await expect(feedback).toHaveAttribute('data-tone',tone);
+      await expect(feedback).toContainText(words);
+      await expect(correction.locator('.lab-stage-badge').filter({hasText:/^APPLIED$/})).toHaveAttribute('data-tone',tone);
+    }
     await expect(correction.locator('dl').getByText('-4 m', { exact: true })).toBeVisible();
     await correction.getByRole('combobox', { name: 'Reference evidence' }).selectOption('missing');
     await expect(correction.locator('p[role="status"]')).toContainText('Correction unavailable');

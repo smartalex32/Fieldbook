@@ -44,7 +44,7 @@ const questions = {
   'assurance-review': [
     item('drift', 'inertial-and-independent-checks', 'A maintained acceleration bias stays constant and the gap triples. How does its isolated position drift change?',
       ['It grows threefold.', 'It grows sixfold.', 'It grows ninefold.', 'It stays constant.'], 2, 'Velocity error grows in proportion to time and its integrated position error grows with time squared.'),
-    item('recovery', 'passive-resilience', 'A receiver marks itself valid after a gap. Which observation supports restoring synchronized timestamps?',
+    item('recovery', 'passive-resilience', 'Which observation best supports restoring synchronized timestamps?',
       ['Repeated agreement with a second logger driven by the same receiver', 'A single matching reading from an approved independent time reference', 'Repeated low position residuals with the recovered satellite observations', 'Sustained agreement with an approved independent time reference'], 3, 'Verify recovery of the service the instrument uses before accepting fresh receiver updates.'),
     item('alerts', 'station-acceptance', 'An independently measured 60 ns error triggers a warning under an inclusive 100 ns requirement. How should that labelled case be counted?',
       ['A missed alert', 'A false alert', 'A detected exceedance', 'A correct decision to leave the alert clear'], 1, 'The independent error is inside the allowed magnitude, so the alert is false for this stated requirement.'),

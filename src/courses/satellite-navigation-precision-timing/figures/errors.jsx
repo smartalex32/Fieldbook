@@ -31,7 +31,7 @@ function Clouds({ model = false }) {
                 <Dot key={d} at={[x(mean + d), y]} r={d === 0 ? 8 : 5} color={i ? c.secondary : c.primary} />
               ))
             )}
-            <Label x={x(mean)} y={y - 18}>
+            <Label x={x(mean)+(i?8:0)} anchor={i?"start":"middle"} y={y - 18}>
               {model && i ? '±1 m' : mean + ' m'}
             </Label>
           </g>
@@ -186,7 +186,7 @@ export default {
     252,
     Reflection,
     'Two paths to one antenna',
-    'The reflected copy mixes with the direct signal. Here that adds 2 m of bias, taking the reading from +6 to +8 m.',
+    'The reflected copy mixes with the direct signal. Here that adds 2 m of bias, taking the reading from +6 to +8 m. The satellite is drawn far too close. In reality both incoming rays are almost parallel.',
   ],
   'variance-squares': [
     207,
