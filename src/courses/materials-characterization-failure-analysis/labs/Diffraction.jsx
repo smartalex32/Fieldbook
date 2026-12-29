@@ -38,8 +38,8 @@ function Goniometer({ twoTheta, scanning }) {
     <Text x={cx + 70} y={cy - 4} anchor="start" size={13} mono fill={scattered}>{'2θ ' + number(twoTheta, 1) + '°'}</Text>
     <rect x={cx - 70} y={cy} width="140" height="14" fill="var(--chart-secondary)" fillOpacity="0.3" stroke={tone.axis} strokeWidth="1.4" />
     {[0, 1, 2].map(k => <line key={k} x1={cx - 64} x2={cx + 64} y1={cy + 3 + k * 4} y2={cy + 3 + k * 4} stroke="var(--chart-secondary)" strokeWidth="1" />)}
-    <Text x={cx} y={cy + 36} size={13}>powder specimen</Text>
-    <Text x={cx} y={cy + 54} size={12} weight={500} fill={tone.muted}>planes of spacing d</Text>
+    <Text x={cx - 64} y={cy + 36} size={13}>powder specimen</Text>
+    <Text x={cx - 64} y={cy + 54} size={12} weight={500} fill={tone.muted}>planes of spacing d</Text>
     <g transform={`translate(${tube[0]} ${tube[1]}) rotate(${deg})`}>
       <rect x="-26" y="-11" width="30" height="22" rx="3" fill={tone.card} stroke={xray} strokeWidth="2" />
     </g>
@@ -153,11 +153,12 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
             {reference.map(line => {
               if (!raman && line.index === 1 && line.candidate === 'B') return null;
               const label = !raman && line.index === 1 ? 'A/B' : line.candidate;
-              const labelHeight = raman && line.candidate === 'B' ? 0.45 : 0.32;
+              const labelHeight = line.index === 1 ? 0.84 : 0.68;
+              const labelOffset = line.index === 1 ? (line.candidate === 'A' ? -19 : 16) : 0;
               return <g key={line.candidate + line.index}>
                 <line x1={x(line.nominal)} x2={x(line.nominal)} y1={y(0)} y2={y(0.25)}
                   stroke={line.candidate === 'A' ? muted : secondary} strokeWidth="2.4" />
-                <Tag x={x(line.nominal)} y={y(labelHeight)} fill={line.candidate === 'A' ? 'var(--text)' : secondary}>{label}</Tag>
+                <Tag x={x(line.nominal) + labelOffset} y={y(labelHeight)} fill={line.candidate === 'A' ? 'var(--text)' : secondary}>{label}</Tag>
               </g>;
             })}
             {scanning && <line x1={x(scanX)} x2={x(scanX)} y1={top} y2={bottom} stroke="var(--text)" strokeOpacity="0.6" strokeDasharray="4 3" />}

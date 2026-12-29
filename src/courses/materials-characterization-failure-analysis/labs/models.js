@@ -41,6 +41,11 @@ export function braggAngle(spacingNm, wavelength = wavelengthNm, order = 1) {
   return argument <= 1 ? 2 * Math.asin(argument) * 180 / Math.PI : null;
 }
 
+// Unit-height peak at zero. Width is the full distance between the half-height points.
+export function gaussian(distance, width) {
+  return Math.exp(-4 * Math.LN2 * (distance / width) ** 2);
+}
+
 const patternModes = {
   diffraction: { start: 35, end: 70, step: 0.1, width: 0.4, baseline: 0.035,
     lines: { A: [0.2027, 0.1500].map(spacing => braggAngle(spacing)),
@@ -62,7 +67,7 @@ export function phasePattern({ mode = 'diffraction', mixture = 'A', width, offse
   const values = Array.from({ length: Math.round((config.end - config.start) / config.step) + 1 }, (_, index) => {
     const x = decimals(config.start + index * config.step, 2);
     const intensity = lines.reduce((total, line) => total + line.height *
-      Math.exp(-4 * Math.LN2 * ((x - line.centre) / fwhm) ** 2), config.baseline);
+      gaussian(x - line.centre, fwhm), config.baseline);
     return [x, intensity];
   });
   return { lines, values, baseline: config.baseline, fwhm, shift, candidates };

@@ -27,6 +27,41 @@ const placements = {
     ['Look through a thin specimen', 'transmission-and-force-microscopy'],
     ['Trace the surface', 'terrace-step'],
   ],
+  'read-a-pattern': [
+    ['Ask what varies', 'pattern-axes'],
+    ['Separate background and matches', 'blank-gap'],
+  ],
+  'crystal-planes-and-wave-paths': [
+    ['Follow one extra path', 'crystal-planes-and-wave-paths'],
+    ['Watch what the instrument labels', 'detector-arc'],
+  ],
+  'x-ray-diffraction': [
+    ['Predict an allowed angle', 'bragg-angle'],
+    ['Compare a pattern of lines', 'phase-lines'],
+    ['Check position and width independently', 'width-check'],
+  ],
+  'raman-and-infrared': [
+    ['Follow the energy that changes', 'photon-shift'],
+    ['Compare matched blanks and references', 'blank-spectrum'],
+  ],
+  'elemental-x-ray-spectroscopy': [
+    ['Measure energies emitted from a volume', 'interaction-volume'],
+    ['Retain background and overlapping lines', 'overlap-count'],
+    ['Separate elemental presence from identity', 'joint-cut'],
+  ],
+  'what-heating-reveals': [
+    ['Specify the temperature history', 'heat-ramp'],
+    ['Separate heat flow from mass', 'two-signals'],
+  ],
+  'differential-scanning-calorimetry': [
+    ['Compare a sample with a reference', 'twin-pans'],
+    ['Distinguish a step from a peak', 'step-peak'],
+    ['Turn area into energy', 'thermal-area'],
+  ],
+  'thermogravimetric-analysis': [
+    ['Track mass under a declared programme', 'mass-steps'],
+    ['Keep the denominator and atmosphere', 'residue-pair'],
+  ],
 };
 export function illustrate(lesson) {
   if (!placements[lesson.id]) return lesson;

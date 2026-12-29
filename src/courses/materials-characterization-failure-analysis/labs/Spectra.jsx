@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
 import {
-  Arrow, DualStage, Lab, Plot, PlotStage, Schematic, Select, Tag, Text, number, primary, secondary, tone,
+  Arrow, DualStage, Lab, Plot, PlotStage, Schematic, Select, Text, number, primary, secondary, tone,
 } from './LabParts.jsx';
 import { filmSpectrum } from './models.js';
 
@@ -69,14 +69,12 @@ export default function Spectra({ mode = 'raman' }) {
           yTicks: [0, 0.2, 0.4, 0.6, 0.8] }}
           series={[{ name: 'Supported film', values: rows.map(item => [item.x, item.specimen]) },
             { name: 'Bare support', tone: secondary, kind: 'reference', values: rows.map(item => [item.x, item.blank]) }]}
-          caption="Dots show the supported film. Squares show the bare-support readings. The vertical rule marks the selected pair.">
+          caption="Dots show the supported film. Squares show the bare-support readings. The dashed rule selects a pair. The short solid bar beside it spans their difference.">
           {(x, y, top, bottom) => <>
             {rows.map(item => <rect key={item.x} x={x(item.x) - 3.5} y={y(item.blank) - 3.5} width="7" height="7" fill={secondary} />)}
             <line x1={x(selected.x)} x2={x(selected.x)} y1={top} y2={bottom} stroke="var(--text)" strokeDasharray="2 4" />
-            <line x1={x(selected.x) + 7} x2={x(selected.x) + 7} y1={y(selected.blank)} y2={y(selected.specimen)}
+            <line x1={x(selected.x) + (selected.x > 1750 ? -7 : 7)} x2={x(selected.x) + (selected.x > 1750 ? -7 : 7)} y1={y(selected.blank)} y2={y(selected.specimen)}
               stroke="var(--chart-warning)" strokeWidth="3" />
-            <Tag x={x(selected.x) + (selected.x > 1750 ? -12 : 12)} y={(y(selected.blank) + y(selected.specimen)) / 2 + 4}
-              anchor={selected.x > 1750 ? 'end' : 'start'} fill="var(--chart-warning)">difference</Tag>
           </>}
         </Plot>
       </PlotStage>

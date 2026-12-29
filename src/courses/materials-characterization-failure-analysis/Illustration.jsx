@@ -1,4 +1,5 @@
 import evidence from './figures/evidence.jsx';
+import patterns from './figures/patterns.jsx';
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { AngleArc, Arrow, Dimension, HaloLabel, svgColors as c } from '../../components/lab/FigureKit.jsx';
@@ -202,7 +203,7 @@ function Previous({ lesson }) {
   </StaticFigure>;
 }
 
-const figures={...evidence};
+const figures={...evidence, ...patterns};
 export default function Illustration({lesson,figure=lesson.figureId}){
 if(!figure)return <Previous lesson={lesson}/>;
 const {title,caption,viewBox,body}=figures[figure];
