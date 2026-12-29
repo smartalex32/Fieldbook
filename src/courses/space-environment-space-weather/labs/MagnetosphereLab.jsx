@@ -1,4 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { Noses } from '../figures/Boundary.jsx';
+import { Drawing } from './Experiment.jsx';
+import { noseDistances } from './models.js';
 import LabCanvas from '../../../components/lab/LabCanvas.jsx';
 import {
   crisp, drawDimension, drawEarthDisc, drawVector, graticule, haloLabel,
@@ -179,7 +182,7 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
 
   // Standoff dimension r0 below the Sun-Earth line
   const dimY = earthY + Math.max(24, geoR * 0.42);
-  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, `r₀ ${number(shape.r0)} R_E`, {
+  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, `r₀ ${shape.r0.toFixed(2)} R_E`, {
     color: colors.wave, headSize: 5,
   });
 
@@ -221,18 +224,18 @@ function Standoff() {
   };
   const pressure = dynamicPressure(density, speed);
   const pressureNpa = pressure * 1e9;
-  const dipoleNose = number(pressureBalanceStandoff(pressure)) + ' Earth radii';
-  const ecssNose = number(ecssStandoff(density, speed)) + ' Earth radii';
+  const dipoleNose = pressureBalanceStandoff(pressure).toFixed(2) + ' Earth radii';
+  const ecssNose = ecssStandoff(density, speed).toFixed(2) + ' Earth radii';
   const shape = shueMagnetopause(bz, pressureNpa);
   const low = shape.r0 - 0.8;
   const high = shape.r0 + 0.8;
   const g = kp >= 5 ? 'G' + (kp - 4) : 'Below G1';
 
   const statusBadge = high < GEOSTATIONARY_RE
-    ? ['GEO EXPOSED', 'danger']
+    ? ['NOSE INSIDE GEO', 'danger']
     : low < GEOSTATIONARY_RE
-      ? ['GEO MARGINAL', 'signal']
-      : ['GEO SHIELDED', 'success'];
+      ? ['BAND REACHES GEO', 'signal']
+      : ['NOSE OUTSIDE GEO', 'success'];
 
   const exposure = high < GEOSTATIONARY_RE
     ? 'Nose inside geostationary orbit across band'
@@ -248,16 +251,16 @@ function Standoff() {
   return (
     <LabInstrument>
       <PlotStage
-        formula="r₀ ∝ P_dyn^(−1/6)"
+        formula="Sunward nose"
         status={statusBadge[0]}
         tone={statusBadge[1]}
         captionLeft="Sunward Shue boundary · ±0.8 R_E band · bow shock & sheath"
-        captionRight={`r₀ = ${number(shape.r0)} R_E vs GEO 6.62 R_E`}
+        captionRight={`r₀ = ${shape.r0.toFixed(2)} R_E vs GEO 6.62 R_E`}
       >
         <LabCanvas
           draw={drawScene}
           className="lab-canvas"
-          label={`Sunward magnetopause at ${number(shape.r0)} Earth radii with bow shock, magnetosheath, plus or minus 0.8 Earth radii sensitivity band, Earth, and geostationary orbit at 6.62 Earth radii`}
+          label={`Sunward magnetopause at ${shape.r0.toFixed(2)} Earth radii with bow shock, magnetosheath, plus or minus 0.8 Earth radii sensitivity band, Earth, and geostationary orbit at 6.62 Earth radii`}
         />
       </PlotStage>
 
@@ -268,6 +271,9 @@ function Standoff() {
         ['GEO orbit (6.62 R_E)', chart.physical, 'dashed'],
       ]} />
 
+      <Drawing height={237} maxWidth={520} label="Three models on one scale from zero to 17 Earth radii">
+        {width=><Noses width={width} values={noseDistances(density,speed,bz)} max={17}/>}
+      </Drawing>
       <Controls>
         <Select
           name="Synthetic wind preset"
@@ -291,7 +297,7 @@ function Standoff() {
         ['Physics · dynamic pressure', number(pressureNpa) + ' nPa', 'primary'],
         ['Physics · dipole pressure balance', dipoleNose],
         ['ECSS · pressure-only fit', ecssNose],
-        ['Empirical · Shue nose', number(shape.r0) + ' ± 0.8 Earth radii', statusBadge[1]],
+        ['Empirical · Shue nose', shape.r0.toFixed(2) + ' ± 0.8 Earth radii', statusBadge[1]],
         ['Decision screen', exposure, statusBadge[1]],
       ]} />
 

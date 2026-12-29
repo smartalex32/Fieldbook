@@ -13,7 +13,9 @@ import wind from './figures/Wind.jsx';
 
 import plasma from './figures/Plasma.jsx';
 
-const drawings = { ...plasma, ...wind, ...flares, ...orientation, ...solar };
+import boundary from './figures/Boundary.jsx';
+
+const drawings = { ...boundary, ...plasma, ...wind, ...flares, ...orientation, ...solar };
 
 const boxRoleStyle = {
   model: { stroke: c.primary, strokeDasharray: '6 4', fill: c.surface },

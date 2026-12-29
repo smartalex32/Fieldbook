@@ -135,4 +135,40 @@ export const diagrams = {
     'Two clocks for one proton',
     'A 10 MeV proton on L = 4 at 90° makes about 445 small loops in the time it takes to drift once round Earth.',
   ],
+  'nose-section': [
+    'The sunward boundary',
+    'The wind crosses the bow shock before reaching the magnetopause. Its nose can lie about ten Earth radii from the centre. Distances are schematic.',
+  ],
+  'flow-tail': [
+    'Flow past the flanks',
+    'Wind passes above and below the obstacle. The tail stretches away from the Sun, far beyond this view.',
+  ],
+  'axes-earth': [
+    'Two different equators',
+    'In this cut through Earth, each equator is at right angles to its own axis. The tilt between the two axes is about 9.2°.',
+  ],
+  'shell-radius': [
+    'A radius measured from the centre',
+    'At 45° the orange radius is twice Earth’s radius. Only half of that distance lies above the surface.',
+  ],
+  'nose-balance': [
+    'How far the nose moves',
+    'Wind pressure and magnetic pressure balance at the solid curve. Four times the wind pressure brings the nose about one fifth closer, to the dashed curve.',
+  ],
+  'nose-three': [
+    'Three estimates for one wind',
+    'The largest and smallest estimates differ by about 1.1 Earth radii for the same wind and zero north–south field.',
+  ],
+  'geo-cross': [
+    'A crossing near noon',
+    'A satellite can lie outside the compressed boundary near the nose while other parts of the same orbit remain inside. The boundary here is illustrative.',
+  ],
+  'join-lines': [
+    'Field lines change partners',
+    'Follow the arrows. After reconnection the two upper ends connect to each other, as do the two lower ends.',
+  ],
+  'south-field': [
+    'Reversing the field in the wind',
+    'At 600 km/s the northward example contributes zero. The southward example gives 6 mV/m.',
+  ],
 };

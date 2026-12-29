@@ -414,3 +414,13 @@ test('screening, pitch and drift examples use the same parameters as the instrum
     assert.ok(m.traceParticle(options).longitudeTravelledDeg<=-360);
   }
 });
+
+test('one shell and three nose estimates use Earth-centred distances', () => {
+  near(m.shellHeightKm(4,0),19113,.001);
+  near(m.shellHeightKm(4,45),6371,.001);
+  assert.ok(m.shellHeightKm(4,55)>0);
+  for(const [v,expected] of [[400,[10.08,11.15,10.90]],[800,[8,8.85,8.83]]]){
+    m.noseDistances(5,v).forEach((r,i)=>near(r,expected[i],.005));
+  }
+  assert.deepEqual([-20,-10,0,10,20].map(b=>m.dawnDuskField(600,b)),[12,6,0,0,0]);
+});

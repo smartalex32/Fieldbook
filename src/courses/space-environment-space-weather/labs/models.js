@@ -688,3 +688,10 @@ export function altitudeAtYears(track, years) {
   const [t1, h1] = track[next];
   return h0 + (h1 - h0) * (years - t0) / (t1 - t0);
 }
+
+export const shellHeightKm = (L, latitude) => (L*Math.cos(latitude*deg)**2 - 1)*RE/1000;
+
+export function noseDistances(density=5,speed=400,bz=0) {
+  const p=dynamicPressure(density,speed);
+  return [pressureBalanceStandoff(p),ecssStandoff(density,speed),shueMagnetopause(bz,p*1e9).r0];
+}
