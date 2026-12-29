@@ -1,0 +1,49 @@
+.security-lab .lab-segmented button,
+.security-lab .lab-chip-toggle,
+.security-lab .button {
+  min-block-size: 2.75rem;
+}
+
+/* Controls keep their own height and share a bottom line. A choice between named options gets its own row. */
+.security-lab .lab-control-group-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.security-lab .lab-control-group-body > * {
+  flex: 1 1 min(180px, 100%);
+}
+
+.security-lab .lab-control-group-body > .lab-chip-toggle {
+  max-inline-size: 24rem;
+}
+
+.security-lab .lab-control-group-body > .lab-segmented-field {
+  flex-basis: 100%;
+}
+
+.security-lab .lab-segmented {
+  justify-self: start;
+}
+
+.security-lab .security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.security-lab .security-result {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Keeps a focused control clear of the sticky lesson bar. */
+.security-lab :is(button, input, select) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+/* Colour keys keep the same distance from the frame as the drawing below them. */
+.security-lab .lab-stage-plot .extra-legend {
+  padding: 0.5rem 0.75rem 0;
+}

@@ -1,0 +1,5 @@
+.perf-lab .lab-segmented button,
+.perf-lab .lab-chip-toggle,
+.perf-lab .button {
+  min-block-size: 2.75rem;
+}

@@ -84,13 +84,16 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
   if (now < arrival) {
     return { target, before, after, correction: 'pending', replayTicks: null, position: now,
       authorityPosition: authoritative.at(-1).position, correctionDistance: null,
-      effectCount: 0, duplicateEffects: 0, cancelledMoves: 0, converged: null };
+      effectCount: 0, duplicateEffects: 0, cancelledMoves: 0, converged: null,
+      traces: { authoritative, shown: motionTrace(initial, now, null), corrected: [] } };
   }
 
   const speculative = motionTrace(initial, arrival, null);
   const checkpoint = speculative.find(state => state.tick === 2);
   const canRestore = arrival - checkpoint.tick <= 6;
-  const correctedTrace = canRestore ? motionTrace(checkpoint, arrival, 3) : authoritative.slice(0, arrival + 1);
+  // A complete state needs the same time on the way, so the newest one that can have arrived is that of tick 3.
+  const restored = canRestore ? checkpoint : authoritative[arrival - delay];
+  const correctedTrace = motionTrace(restored, arrival, canRestore ? 3 : null);
   const corrected = correctedTrace.at(-1);
   const present = motionTrace(corrected, now, null).at(-1);
   const confirmed = authoritative.at(-1);
@@ -98,32 +101,46 @@ export function transportTrace(now, delay, buffer, deduplicate = true) {
   const confirmedEffects = motionEffects(authoritative);
   const confirmedIds = new Set(confirmedEffects.map(event => event.id));
   const cancelledMoves = motionEffects(speculative).filter(event => !confirmedIds.has(event.id)).length;
-  const deliveries = [...motionEffects(correctedTrace), ...confirmedEffects]
+  const deliveries = [...motionEffects(canRestore ? correctedTrace : authoritative), ...confirmedEffects]
     .filter(event => event.kind === 'stop').map(event => event.id);
   const effectCount = deduplicate ? new Set(deliveries).size : deliveries.length;
   return { target, before, after, correction: canRestore ? 'replayed' : 'resynchronised',
-    replayTicks: canRestore ? arrival - checkpoint.tick : null,
+    replayTicks: canRestore ? arrival - checkpoint.tick : null, restoredTick: restored.tick,
     position: present.position, authorityPosition: confirmed.position,
     correctionDistance: speculative.at(-1).position - corrected.position, effectCount, cancelledMoves,
     duplicateEffects: deliveries.length - effectCount,
-    converged: present.position === confirmed.position && present.moving === confirmed.moving };
+    converged: present.position === confirmed.position && present.moving === confirmed.moving,
+    traces: { authoritative, shown: speculative, corrected: motionTrace(restored, now, canRestore ? 3 : null) } };
 }
 
 export function frameCost(cpu, gpu) {
   return { serial: cpu + gpu, idealPeriod: Math.max(cpu, gpu) };
 }
 
-const pairs = count => count < 2 ? 0 : count * (count - 1) / 2;
+/** Pictures that pass through two stages in turn. A stage works on one picture at a time. Returns the spans of both stages in ms. */
+export function pipeline(stages) {
+  let free = 0;
+  let done = 0;
+  return stages.map(({ cpu, gpu }) => {
+    const first = [free, free + cpu];
+    const start = Math.max(first[1], done);
+    done = start + gpu;
+    free = start;
+    return { cpu: first, gpu: [start, done] };
+  });
+}
+
+export const frameBudget = 1000 / 60;
 
 // Predicted CPU/GPU work, in ms. With ideal overlap, steady throughput follows the slower stage.
-export function budgetEstimate(cpuLoad, gpuLoad, chunks) {
+export function budgetEstimate(cpuLoad, gpuLoad) {
   const samples = [0, 0.8, 0.3, 0.2, 1.2, 0.5, 2.4, 0.9].map((jitter, index) => {
     const cpu = 3 + 0.12 * cpuLoad + jitter;
     const gpu = 2 + 0.14 * gpuLoad + (index % 3) * 0.4;
     return { cpu, gpu, frame: frameCost(cpu, gpu).idealPeriod };
   });
   const peak = samples.reduce((slowest, sample) => sample.frame > slowest.frame ? sample : slowest);
-  const misses = samples.filter(sample => sample.frame > 1000 / 60).length;
-  const balancedPairs = 8 * pairs(Math.floor(cpuLoad / 8)) + (cpuLoad % 8) * Math.floor(cpuLoad / 8);
-  return { samples, peak, misses, allPairs: pairs(cpuLoad), balancedPairs, memory: 16 + 6 * chunks };
+  const average = stage => samples.reduce((sum, sample) => sum + sample[stage], 0) / samples.length;
+  return { samples, peak, slower: average('cpu') >= average('gpu') ? 'CPU' : 'GPU', misses: samples.filter(sample => sample.frame > frameBudget).length,
+    mean: samples.reduce((sum, sample) => sum + sample.frame, 0) / samples.length };
 }

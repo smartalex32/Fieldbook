@@ -1,11 +1,14 @@
 import { devices, expect, test } from '@playwright/test';
+import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 const id = 'engineering-economics';
 const path = lesson => `/#course/${id}/${lesson}`;
 const metric = (lab, title) => lab.getByText(title, { exact: true }).locator('xpath=following-sibling::dd');
 
 checkCourseExperience(id, { checkConsole: true });
+checkCoursePictures(catalog.coursesById.get(id));
 
 test('discount timing and multiple return roots change the visible economics', async ({ page }) => {
   await page.goto(path('discount-and-compound'));
@@ -17,7 +20,7 @@ test('discount timing and multiple return roots change the visible economics', a
   await discount.getByRole('slider', { name: 'Annual discount rate' }).press('Home');
   await expect(metric(discount, 'Present value')).toHaveText('120.00');
   await discount.locator('summary').filter({ hasText: 'Inspect the discount ledger' }).press('Enter');
-  await expect(discount.getByRole('table', { name: 'Inspect the discount ledger' }).getByRole('row', { name: '0 20.00 1.0000 20.00' })).toBeVisible();
+  await expect(discount.getByRole('region', { name: 'Inspect the discount ledger' }).getByRole('row', { name: '0 20.00 1.0000 20.00' })).toBeVisible();
   await discount.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(metric(discount, 'Present value')).toHaveText('101.51');
 
@@ -26,7 +29,7 @@ test('discount timing and multiple return roots change the visible economics', a
   await expect(metric(profile, 'IRR in 0% to 40%')).toHaveText('10.0% and 20.0%');
   await expect(metric(profile, 'NPV at chosen rate')).toHaveText('0.19');
   await profile.getByRole('slider', { name: 'Annual discount rate' }).press('End');
-  await expect(metric(profile, 'NPV at chosen rate')).toHaveText('-3.06');
+  await expect(metric(profile, 'NPV at chosen rate')).toHaveText('−3.06');
   await profile.getByRole('combobox', { name: 'Cash-flow case' }).selectOption('conventional');
   await expect(metric(profile, 'IRR in 0% to 40%')).not.toContainText(' and ');
 });
@@ -72,7 +75,7 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
 
     await page.goto(path('keeping-or-replacing'));
     const replacement = page.getByRole('region', { name: 'Compare defender and challenger costs' });
-    await expect(metric(replacement, 'First-year defender minus challenger')).toHaveText('-1.11');
+    await expect(metric(replacement, 'First-year defender minus challenger')).toHaveText('−1.11');
     await replacement.getByRole('slider', { name: 'Annual discount rate' }).press('Home');
     await expect(metric(replacement, 'First-year defender minus challenger')).toHaveText('0.00 · equal, retain');
     await expect(metric(replacement, 'First year defender costs more')).toHaveText('2');

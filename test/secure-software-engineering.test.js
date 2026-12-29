@@ -68,6 +68,7 @@ test('directed diagram edges match the boundary ledger', () => {
     assert.equal(flowViews[viewId].flows.length, entries.length);
     for (const [flowId, from, to, crossing] of entries) {
       const flow = describeFlow(viewId, flowId);
+      assert.ok([flow.origin.id, flow.destination.id].includes(flow.checkAt), flowId);
       assert.deepEqual([flow.origin.id, flow.destination.id, flow.crossesBoundary], [from, to, crossing]);
       assert.ok(flow.check.length > 12);
     }

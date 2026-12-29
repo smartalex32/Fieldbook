@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLearnerSession } from '../../../learning-store/LearnerSession.jsx';
 import { mockQuestions } from '../content/mock-exam.js';
 import { assembleForm, scoreForm } from './exam-model.js';
+import { DomainMap, ProgressMap } from './ExamMap.jsx';
 import { saveExamReadiness } from './readiness.js';
 import './study.css';
 
@@ -30,6 +31,7 @@ function ExamResults({ answers, expired, timed, onRetry }) {
       <h3 tabIndex={-1} ref={heading}>Practice result</h3>
       {expired && <p>Your time ended and the form was scored.</p>}
       <p role="status"><strong>{correct} of {form.length} correct</strong> · {unanswered} unanswered.</p>
+      <DomainMap form={form} answers={answers} />
       <dl className="security-evidence" aria-label="Result by domain">
         {byDomain.map(({ title, number, score, total }) => (
           <div key={number}>
@@ -128,6 +130,7 @@ function ExamSession({ timed, onRetry }) {
           </div>
         </>
       )}
+      <ProgressMap form={form} answers={answers} position={position} />
     </div>
   );
 }
@@ -139,6 +142,7 @@ export default function PracticeExam() {
   return (
     <div className="security-study">
       <p>{form.length} original questions across all five domains. Review explanations after submitting.</p>
+      <DomainMap form={form} />
       <p>Timed practice gives {form.length} minutes. Stay on this lesson until you finish to keep your current attempt.</p>
       <div className="security-actions">
         <button type="button" className="button button-primary" onClick={() => setMode('timed')}>Start timed</button>

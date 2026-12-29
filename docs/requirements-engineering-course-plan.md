@@ -10,22 +10,22 @@ The 505-minute estimate includes 315 minutes across 16 lessons, 15 minutes for e
 
 | Unit | Lesson ID | Prior lessons | Source IDs | Media |
 | --- | --- | --- | --- | --- |
-| Lifecycle and elicitation | `req-needs-vs-requirements` | — | REQ-01, REQ-03, REQ-07, REQ-08 | — |
-| Lifecycle and elicitation | `req-stakeholder-analysis-elicitation` | Needs vs. requirements | REQ-03, REQ-07, REQ-08 | — |
-| Lifecycle and elicitation | `req-conops-operational-scenarios` | Stakeholder elicitation | REQ-03, REQ-08 | — |
-| Authoring | `req-iso29148-gtwr-quality` | Needs vs. requirements | REQ-01, REQ-02, REQ-03 | LAB-REQ-01 |
-| Authoring | `req-ears-syntax-patterns` | Statement quality, operational scenarios | REQ-02, REQ-05 | LAB-REQ-01 |
-| Authoring | `req-nonfunctional-quality-attributes` | Statement quality | REQ-08, REQ-09 | — |
-| Architecture and trace | `req-decomposition-allocation-icds` | Quality scenarios | REQ-03, REQ-07 | Breakdown figure |
-| Architecture and trace | `req-specification-structures` | Decomposition and interfaces | REQ-01, REQ-03, REQ-08 | — |
-| Architecture and trace | `req-bidirectional-traceability-rtm` | Decomposition, specifications | REQ-03, REQ-07, REQ-08 | Trace figure, LAB-REQ-02 |
-| Decision and change | `req-prioritization-tradeoffs` | Elicitation, decomposition | REQ-04, REQ-08, REQ-10, REQ-11 | LAB-REQ-04 |
-| Decision and change | `req-verification-validation-acceptance` | Trace, quality scenarios | REQ-03, REQ-08, REQ-12 | — |
-| Decision and change | `req-baselines-change-control` | Trace, prioritization, V&V | REQ-03, REQ-07 | LAB-REQ-02 |
-| Governance and delivery | `req-quality-metrics-reviews` | Statement quality, change control | REQ-02, REQ-03, REQ-07 | — |
-| Governance and delivery | `req-agile-regulated-workflows` | V&V, change control | REQ-01, REQ-04, REQ-08, REQ-13 | — |
-| Governance and delivery | `req-testing-ci-cd-evidence` | V&V, change control, iterative workflows | REQ-03, REQ-08, REQ-14, REQ-15 | Executable Node boundary example |
-| Model-based requirements | `req-mbse-sysmlv2-integration` | Trace, change control, release evidence | REQ-06, REQ-07, REQ-16 | Reuse LAB-REQ-02 for release link analysis |
+| Lifecycle and elicitation | `req-needs-vs-requirements` | — | REQ-01, REQ-03, REQ-07, REQ-08 | 3 figures |
+| Lifecycle and elicitation | `req-stakeholder-analysis-elicitation` | Needs vs. requirements | REQ-03, REQ-07, REQ-08 | 3 figures |
+| Lifecycle and elicitation | `req-conops-operational-scenarios` | Stakeholder elicitation | REQ-03, REQ-08 | 4 figures, LAB-REQ-06 |
+| Authoring | `req-iso29148-gtwr-quality` | Needs vs. requirements | REQ-01, REQ-02, REQ-03 | 3 figures, LAB-REQ-01 |
+| Authoring | `req-ears-syntax-patterns` | Statement quality, operational scenarios | REQ-02, REQ-05 | 3 figures, LAB-REQ-01 |
+| Authoring | `req-nonfunctional-quality-attributes` | Statement quality | REQ-08, REQ-09 | 3 figures, LAB-REQ-05 |
+| Architecture and trace | `req-decomposition-allocation-icds` | Quality scenarios | REQ-03, REQ-07 | 3 figures |
+| Architecture and trace | `req-specification-structures` | Decomposition and interfaces | REQ-01, REQ-03, REQ-08 | 3 figures |
+| Architecture and trace | `req-bidirectional-traceability-rtm` | Decomposition, specifications | REQ-03, REQ-07, REQ-08 | 3 figures, LAB-REQ-02 |
+| Decision and change | `req-prioritization-tradeoffs` | Elicitation, decomposition | REQ-04, REQ-08, REQ-10, REQ-11 | 3 figures, LAB-REQ-04 |
+| Decision and change | `req-verification-validation-acceptance` | Trace, quality scenarios | REQ-03, REQ-08, REQ-12 | 3 figures |
+| Decision and change | `req-baselines-change-control` | Trace, prioritization, V&V | REQ-03, REQ-07 | 3 figures, LAB-REQ-02 |
+| Governance and delivery | `req-quality-metrics-reviews` | Statement quality, change control | REQ-02, REQ-03, REQ-07 | 3 figures |
+| Governance and delivery | `req-agile-regulated-workflows` | V&V, change control | REQ-01, REQ-04, REQ-08, REQ-13 | 3 figures |
+| Governance and delivery | `req-testing-ci-cd-evidence` | V&V, change control, iterative workflows | REQ-03, REQ-08, REQ-14, REQ-15 | 4 figures, executable Node boundary example |
+| Model-based requirements | `req-mbse-sysmlv2-integration` | Trace, change control, release evidence | REQ-06, REQ-07, REQ-16 | 3 figures, LAB-REQ-02 |
 
 ## Sources and coverage
 
@@ -71,11 +71,17 @@ All 15 proposed lesson IDs are retained. A dedicated software evidence lesson ke
 
 LAB-REQ-01 checks visible prompts rather than a conformance score or normative rule IDs. LAB-REQ-02 follows a typed static graph for link repair and change review. LAB-REQ-03 is represented through a validated SysML v2 exemplar and the same trace lab. It does not introduce a second parser or imply standards conformance. LAB-REQ-04 is an added prioritization exercise. The learner repairs two links in the validated SysML specimen. Native derivation authoring through the library, tool certification, transformation, API integration, temporal logic and domain assurance cases are deferred. The editorial duration reflects the authored lessons, six short reviews and capstone rather than the projected handoff hours.
 
+## Figures
+
+Drawings sit directly after the concept they explain. Titles and captions are in `content/diagrams.js`, and the drawings are in `figures/`. They follow station North 07 and its 120 second freshness limit through every lesson and use the domain colour map in [ProjectFigure](../src/components/lab/ProjectFigure.jsx). Freshness labels always carry the word as well as a colour. The Kano curves, the stakeholder positions and the counts in the metrics lesson are invented examples and their captions say so.
+
 ## Lab evidence
 
 | Handoff and manifest IDs | Model and limits | Checked contrast |
 | --- | --- | --- |
 | LAB-REQ-01, `lab-req-01` | Selected lexical patterns and timing/state prompts. These prompts do not grade domain correctness or conformance. | Initial timing and state drafts each raise four prompts. The two worked rewrites raise none. An empty draft and a joined action get distinct feedback. |
+| LAB-REQ-05, `lab-req-05` | Eight fixed times, an inclusive limit and the nearest-rank percentile. An unfinished update counts as a miss and sorts last. | Opens at 2.0 s and the 75th percentile: 6 of 8 pass and rank 6 reads 2.0 s. A 1.4 s limit passes 4. The 95th percentile reads 3.4 s, or has no value once the slowest update never finishes. |
+| LAB-REQ-06, `lab-req-06` | One simulated clock from 100 s to 240 s, readings taken at 100 s and 224 s, the second arriving at 225 s, and a limit of 120 s or 90 s. | Opens at 221 s, one second past the limit. 220 s is Current, 221 s is Stale, 225 s is Current at age 1 s, and a missing time is Unknown. |
 | LAB-REQ-02, `lab-req-02` | Breadth-first traversal of a 17-node fixed graph. Orphans lack a transitive path to an approved need over rationale edges. Verification coverage requires a direct planned check. | SYS-01 has one upstream and eleven downstream records. Removing the operator link leaves five transitive orphans without changing planned coverage. Removing the SW-01 to T-01 link leaves just SW-01 without a planned check. |
 | LAB-REQ-04, `lab-req-04` | Greedy feasible bundles ranked by delay points per person-day, with binding items reserved before scoring. The fixture has only direct dependencies. | Four days cannot cover five binding days. At eight days the third item is diagnostics. At 11 days and 20 export delay points, the optional bundle selects the history filter before export. All 240 feasible slider combinations preserve effort and dependency invariants. |
 
@@ -105,6 +111,9 @@ For T-01, start with acquisition at 100,000 ms. The Node fixture produces Curren
 For proposal C-07, compare keeping the original cutoff to using 90 seconds during an explicitly identified review mode. The release owner asks the operator to confirm the need and both software and interface owners to assess effects. If approved, add mode selection and transition criteria, record the new model and rule revisions, verify 89, 90 and 91 seconds in the new mode and preserve tests for the still-applicable 120-second mode. Attach renewed display and operator evidence for the changed workflow. Preserve B-01 evidence with its original version and criteria.
 
 ## Verification and reviews
+
+- 2026-12-24, visual and plain-English rebuild. Replaced two box diagrams with 50 drawings, rebuilt the three labs on the shared lab kit and added LAB-REQ-05 and LAB-REQ-06. Every lesson now opens with an everyday example. Split dense paragraphs and defined premise, migration, degraded mode, triangulate, precondition, postcondition, fixture, estimator, schema and cost of delay at first use. Questions and answers are unchanged.
+- 2026-12-25, independent review fixes. SW-01 has one revision history: revision 3 says 120 s and revision 4 says 90 s. Change impact, old evidence and shared-cause drawings agree with the trace lab and the text. The rewrite lab says which limit its sentence sets, the ageing lab shows a reading on its way, and the trace lab outlines records with a gap. The rewrite lab now reads limits such as “no longer than 2 seconds” and does not take the age of a reading for a limit. Questions and answers are unchanged.
 
 - Author verification, Codex, 2026-12-03. Verified lesson and source ID mapping, standalone routes, math rendering, all interactive model boundaries, and numerical examples and scored keys against the stated policies. T-01 runs on Node v26.14.0. The documented job command produces JUnit XML and returns nonzero for a deliberate equality defect. The YAML was parsed locally. GitLab server execution and promotion are outside this example.
 - The SysML v2 exemplar passed syntax and model validation with sysmlv2-tool v1.2.0 using the SysML v2 Release `2026-01` standard library on OpenJDK 21.0.13.1. Checked the interpretation against OMG formal/2026-03-02. The check covers this small textual model, not a verification-case execution, other tools, API interchange or language conformance. [Validator release](https://github.com/Fabi303/sysmlv2tool/releases/tag/v1.2.0) [Model library](https://github.com/Systems-Modeling/SysML-v2-Release/tree/2026-01/sysml.library)

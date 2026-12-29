@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import course from '../src/courses/technical-leadership/course.js';
+import { checkCoursePictures } from './fixtures/sensing-pictures.js';
 
 const base = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
 const main = page => page.getByRole('main');
 const title = page => main(page).getByRole('heading', { level: 1 });
 const lab = (page, name) => main(page).getByRole('region', { name, exact: true });
+
+checkCoursePictures(course);
 
 async function fits(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -141,7 +144,7 @@ for (const width of [320, 390, 1280]) {
           await expect(title(page)).toHaveText(lesson.title);
           await expect(main(page).locator('#concepts').getByRole('heading', { level: 3 }).first()).toBeVisible();
           if (lesson.illustration !== false) {
-            const region = main(page).locator('figure.static-illustration');
+            const region = main(page).locator('figure.static-illustration').first();
             const expand = region.getByRole('button', { name: 'Expand diagram' });
             await expect(region.getByRole('img').first()).toBeVisible();
             if (touch) await expand.tap();
@@ -168,7 +171,7 @@ for (const width of [320, 390, 1280]) {
             await option.selectOption('direct');
             await expect(status).toContainText('E-18 · Hold technical entry');
             await expect(review.getByText('182 of 200 match')).toBeVisible();
-            await expect(review.getByText('Recovery evidence is missing.')).toBeVisible();
+            await expect(review.getByRole('status').getByText('Recovery evidence is missing.')).toBeVisible();
             await packet.selectOption('change');
             await expect(status).toContainText('E-20 · Hold technical entry');
             await expect(review.getByText('The receiver receipts do not reconcile.')).toHaveCount(0);

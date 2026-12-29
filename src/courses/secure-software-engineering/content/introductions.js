@@ -1,5 +1,7 @@
 export default {
   'protection-requirements': {
+    intuition: 'When a neighbour asks you to look after their house, you ask what matters: the plants, the cat, the open window. Without that answer you might guard the wrong thing. Software security starts with the same question.',
+    conceptFigures: { 'Begin with a consequence': 'wrong-level', 'Notice where trust changes': 'who-knows-what' },
     title: 'What needs protection in Cedar Watch?',
     summary: 'Follow a reading, an acknowledgement and an export to identify what the application must protect.',
     preparation: 'Start with HTTP requests and responses and the idea of a shared database. [Security+](#course/security-plus/overview) provides a refresher before discussing trade-offs.',
@@ -9,6 +11,8 @@ export default {
     ],
   },
   'input-and-browser': {
+    intuition: 'A letter can pass through many hands: a clerk copies it, another files it, a third reads it aloud. Each of them can make a different mistake with it. Text that someone types into a form has a similar journey.',
+    conceptFigures: { 'Each boundary has its own contract': 'value-journey', 'A request can exercise another privilege': 'borrowed-reach' },
     title: 'Where does untrusted data go?',
     summary: 'Trace submitted values from a form to storage, display and outbound services.',
     preparation: 'Bring the data-flow sketch from Protection requirements. It helps to recognise how the browser sends a form and how a server renders text.',
@@ -18,6 +22,8 @@ export default {
     ],
   },
   'processing-and-data': {
+    intuition: 'You accept a small folded tent, and at home it fills the whole room. Or you and a friend both take the last ticket at the same moment. Trouble can start after you have said yes.',
+    conceptFigures: { 'Parsing consumes resources': 'unpacked-size', 'The world can change between two steps': 'both-saw-pending' },
     title: 'What can go wrong after a request is accepted?',
     summary: 'Follow an accepted request through parsing, concurrent changes and logging.',
     preparation: 'Bring type and size contracts from the input unit. This unit adds numeric ranges, simultaneous requests and rules about what may appear in a log.',
@@ -27,6 +33,8 @@ export default {
     ],
   },
   'identity-and-access': {
+    intuition: 'At a library, your card shows who you are. It does not mean that you may take home every book or open the archive. Those are separate decisions, and they can change tomorrow.',
+    conceptFigures: { 'A sign-in supplies an identity': 'visit-pass', 'The action and object still need a decision': 'three-questions' },
     title: 'Who may do what with which record?',
     summary: 'Separate proving identity, retaining a session and authorising one action on one object.',
     preparation: 'Bring HTTP requests and the trust-boundary diagram. Review the [Applied Cryptography course](#course/applied-cryptography/overview) before the token and service-identity lesson if signatures are new.',
@@ -36,6 +44,8 @@ export default {
     ],
   },
   'delivery-and-release': {
+    intuition: 'A cake depends on the flour, the oven and the recipe. If it goes wrong, you want to know which flour was used. And a cake that was fine in your kitchen can still melt at a summer party. Software has ingredients and a place where it runs, too.',
+    conceptFigures: { 'A build combines many inputs': 'many-inputs', 'A release also makes a placement decision': 'same-build-two-places' },
     title: 'What evidence follows a release?',
     summary: 'Follow a build from source and dependencies to a running service with local permissions.',
     preparation: 'Bring the earlier control requirements and a basic understanding of building and deploying an application. [DevSecOps and CI/CD](#course/devsecops-ci-cd/overview) covers the operational pipeline.',
@@ -45,6 +55,8 @@ export default {
     ],
   },
   'verification-and-response': {
+    intuition: 'A fire door that closed last year may stick today. That is why someone tries it every month and writes down the result. Security rules need the same routine.',
+    conceptFigures: { 'Write the expected behaviour first': 'member-leaves', 'Follow a finding through resolution': 'finding-to-fix' },
     title: 'How do we know a control keeps working?',
     summary: 'Turn a security requirement into evidence that can be checked after every change.',
     preparation: 'Bring the earlier control requirements, tests and release evidence. Read a short statement of a control and identify the expected result before selecting a test.',

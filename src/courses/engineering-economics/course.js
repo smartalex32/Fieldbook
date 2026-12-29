@@ -27,8 +27,12 @@ const curriculum = [
   },
 ];
 
-const loadLabs = () => import('./labs/EconomicsLabs.jsx');
-const lab = (title, component) => ({ title, Component: lazy(() => loadLabs().then(module => ({ default: module[component] }))) });
+const lab = (title, component, load) => ({ title, Component: lazy(() => load().then(module => ({ default: module[component] }))) });
+const loadTime = () => import('./labs/TimeLabs.jsx');
+const loadWorth = () => import('./labs/WorthLabs.jsx');
+const loadOwnership = () => import('./labs/OwnershipLabs.jsx');
+const loadAccounting = () => import('./labs/AccountingLabs.jsx');
+const loadUncertainty = () => import('./labs/UncertaintyLabs.jsx');
 const minutes = curriculum.flatMap(group => group.units).reduce((total, item) =>
   total + item.assessment.minutes + item.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0), capstone.minutes);
 
@@ -53,10 +57,21 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
-    'discount-ledger': lab('Compare the timing of receipts', 'DiscountLedgerLab'),
-    'return-profile': lab('Inspect an NPV profile and its roots', 'ReturnProfileLab'),
-    'pump-life-cycle': lab('Compare pump life-cycle ledgers', 'LifeCycleLab'),
-    'defender-replacement': lab('Compare defender and challenger costs', 'ReplacementLab'),
-    'energy-switch': lab('Find the pump cost switching price', 'EnergySwitchLab'),
+    'discount-ledger': lab('Compare the timing of receipts', 'DiscountLedgerLab', loadTime),
+    'changing-series': lab('Value payments that grow', 'ChangingSeriesLab', loadTime),
+    'price-basis': lab('Match the rate to the money', 'PriceBasisLab', loadTime),
+    'npv-build': lab('Build a net present value', 'NpvBuildLab', loadWorth),
+    'return-profile': lab('Inspect an NPV profile and its roots', 'ReturnProfileLab', loadWorth),
+    'break-even': lab('Find the sales that cover the costs', 'BreakEvenLab', loadWorth),
+    'pump-life-cycle': lab('Compare pump life-cycle ledgers', 'LifeCycleLab', loadOwnership),
+    'study-window': lab('Cover the same years of service', 'StudyWindowLab', loadOwnership),
+    'defender-replacement': lab('Compare defender and challenger costs', 'ReplacementLab', loadOwnership),
+    'economic-life': lab('Find the cheapest year to replace', 'EconomicLifeLab', loadOwnership),
+    'book-value': lab('Share a cost over its life', 'BookValueLab', loadAccounting),
+    'tax-year': lab('See what a deduction is worth', 'TaxYearLab', loadAccounting),
+    'energy-switch': lab('Find the pump cost switching price', 'EnergySwitchLab', loadUncertainty),
+    'scenario-mix': lab('Weigh three possible outcomes', 'ScenarioLab', loadUncertainty),
+    'pump-duty': lab('Compare pumps over a real year', 'DutyLab', loadUncertainty),
+    'platform-move': lab('Follow the cost of a platform move', 'MigrationLab', loadUncertainty),
   },
 };

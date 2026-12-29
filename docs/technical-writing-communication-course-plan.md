@@ -124,6 +124,18 @@ Unit check `briefing-check` tests the approval request and its preservation unde
 
 ## Labs
 
+Seven short labs use the pure functions in [models.js](../src/courses/technical-writing-communication/labs/models.js). None scores a person or a text.
+
+| Lesson | Lab | What changes | Verification witness |
+| --- | --- | --- | --- |
+| `audience-and-explanations` | Reach the action in time | Position of the action, reading time | 114 words at 240 a minute need 28.5 s |
+| `requirements-handoff` | Change one word of the rule | Stop event, readings judged, limit | Run B1 passes on its 18 s average and fails on every reading |
+| `design-docs` | Share one link | Sending order, backlog, traffic | Four readings of 3 s return after 12 s or 27 s |
+| `evidence-diagrams` | Draw a missing time | Four ways to treat ID 44 | Averages of 16.3 s, 12.3 s and 19.8 s, or none |
+| `reports-and-uncertainty` | Test a time against the limit | Recorded time, error bound | 19 s ± 1 s is in time and 19.5 s ± 1 s is unresolved |
+| `pilot-proposal` | Open the gate to the pilot | Slowest readings, agreed limit, runs done | Any unresolved result keeps the gate shut |
+| `decision-presentation` | See what four successes can show | Successes in a row | Four allow a true rate of 47%, and 59 are needed for 95% |
+
 `parkline-revision`, Parkline claim revision, in `revision-lab`. Select the matched normal-load evidence or add the separate busy-load run, select the audience and commit one of the proposed revisions. Reveal the documented timing result, the original claim paired with the learner's revision and a reasoned example for the named reader. The baseline and candidate remain labelled by configuration and load. Show exact required readings and all raw observations with units and conditions.
 
 Synthetic ledger B1 (current design, normal load) is 9, 14, 22 and 27 s. Q1 (queue, normal load) is 8, 11, 13 and 15 s. Q2 (queue, busy load) is 12, 17, 20 s and no acknowledgement by the 30 s end of an operational log. The inclusive deadline is 20 s and the stipulated error bound for an observed elapsed time is ±1 s. B1 gives two confirmed timely and two definitely late. Q1 gives four confirmed timely. Q2 gives two confirmed timely, one unresolved and one absent. A missing acknowledgement has no numeric elapsed time. The busy run adds a limit to a claim and supplies no matched busy-load baseline or evidence of production reliability. It cannot establish the cause of the missing acknowledgement.
@@ -131,6 +143,10 @@ Synthetic ledger B1 (current design, normal load) is 9, 14, 22 and 27 s. Q1 (que
 Keep case state deterministic. Use native controls, retain focus after evaluation and reset to a reproducible initial state. Use the shared lab and figure cards. Compare the original and revised passages in the same reading order in a paired desktop grid and a single phone column. Put the audience and decision above the comparison. Give figures readable labels, captions and text equivalents. Each result table must fit, or use a named horizontal region with Left, Right, Home and End navigation. Verify 320 and 1,280 px, both themes, keyboard, touch, reduced motion, enlarged text, section jumps and zoomed figures.
 
 The seven original-and-revised worked examples use the same reading order as the lab. They pair short passages at desktop width and stack them on phones or with enlarged text. The shared case context comes first and the longer method, results or rationale follows the pair.
+
+## Drawings
+
+Every lesson opens with an everyday comparison and has a drawing beside each concept that a picture can explain, 38 in all. The revision lab draws the selected runs above their ledger. The captions are in [diagrams.js](../src/courses/technical-writing-communication/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/technical-writing-communication/figures).
 
 ## Future candidates
 

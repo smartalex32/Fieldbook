@@ -80,3 +80,12 @@ export function buildLedger(scope, includeRecords) {
   for (const row of rows) counts[row.finding.status] += 1;
   return { rows, counts };
 }
+
+/** Whether the review and the check of a release each do what the rule asks: yes, no or open. */
+export function recordMarks(release) {
+  const { review, check, exception, skip } = release;
+  const accepted = review?.qualified && review.independent && review.decision === 'Accepted' && appliesBeforeRelease(review, release);
+  const channel = !exception || (exception.state === 'Approved' && appliesBeforeRelease(exception, release));
+  const passed = check?.retained && check.outcome === 'Passed' && appliesBeforeRelease(check, release);
+  return { review: skip ? 'no' : accepted && channel ? 'yes' : 'open', check: passed ? 'yes' : 'open' };
+}

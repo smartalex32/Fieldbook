@@ -8,7 +8,6 @@ export const scored = (id, prompt, choices, correct, explanation, lessonId) => (
 export function lesson({ check, ...content }) {
   return {
     markdown: true,
-    illustration: false,
     ...content,
     knowledgeCheck: {
       id: content.id + '-check',

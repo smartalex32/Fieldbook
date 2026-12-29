@@ -3,6 +3,7 @@ export const glossary = [
   [['Decision rights', 'decision right'], 'The agreed authority to make or approve a specific choice within a defined scope.'],
   [['Decision owner'], 'The person or body authorised to decide within the stated remit and keep the decision and its review triggers current.'],
   [['Pilot charter'], 'An agreement recording the scope and authority for a limited live trial.'],
+  [['Technical entry'], 'The technical lead’s agreement that a tested build is sound enough to be put forward for the pilot. It does not switch anything on.'],
   [['Mandatory condition'], 'A limit or requirement an option must meet to be eligible for the decision at hand.'],
   [['Review trigger', 'review triggers'], 'An observed event, result or change that requires a decision’s owner to revisit it.'],
   [['Interface contract'], 'An agreement defining what crosses a system boundary and how each side interprets and handles it.'],

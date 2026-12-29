@@ -50,3 +50,33 @@ export async function sealStationMessage(provider = globalThis.crypto) {
     }
   };
 }
+
+/** Messages used by the tag lab. The key is an invented teaching value. */
+export const tagMessages = { sent: 'A|7|294 K', changed: 'A|7|295 K', old: 'A|6|293 K' };
+
+/** First four bytes of the HMAC-SHA-256 tag of each message. */
+export async function shortTags(subtle = globalThis.crypto.subtle) {
+  const key = await subtle.importKey('raw', utf8.encode('example-key'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const tags = await Promise.all(Object.values(tagMessages).map(text => subtle.sign('HMAC', key, utf8.encode(text))));
+  return Object.fromEntries(Object.keys(tagMessages).map((name, index) => [name, hex(new Uint8Array(tags[index], 0, 4)).match(/../g)]));
+}
+
+export const signedRecords = {
+  untouched: '{"station":"A","sequence":7,"kelvin":294}',
+  changed: '{"station":"A","sequence":7,"kelvin":394}',
+  spaces: '{"station": "A", "sequence": 7, "kelvin": 294}',
+};
+
+/** Checks each delivery under the registered key of station A. `stranger` has the right bytes, signed by another key. */
+export async function verifyDeliveries(subtle = globalThis.crypto.subtle) {
+  const algorithm = { name: 'ECDSA', namedCurve: 'P-256' };
+  const scheme = { name: 'ECDSA', hash: 'SHA-256' };
+  const [station, stranger] = await Promise.all([0, 1].map(() => subtle.generateKey(algorithm, false, ['sign', 'verify'])));
+  const original = utf8.encode(signedRecords.untouched);
+  const [signature, otherSignature] = await Promise.all([station, stranger].map(pair => subtle.sign(scheme, pair.privateKey, original)));
+  const check = (used, text) => subtle.verify(scheme, station.publicKey, used, utf8.encode(text));
+  const [untouched, changed, spaces, foreign] = await Promise.all([
+    check(signature, signedRecords.untouched), check(signature, signedRecords.changed), check(signature, signedRecords.spaces), check(otherSignature, signedRecords.untouched),
+  ]);
+  return { untouched, changed, spaces, stranger: foreign };
+}
