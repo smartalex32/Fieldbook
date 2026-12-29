@@ -2,9 +2,9 @@
 
 24 lessons. Drawings 4 → 48. Lessons with a lab 7 → 15.
 
-## Live corrections
+## Corrections made after the visual review
 
-- `continuous.js:80` “same example” follows the scalar exercise at line 79. Its stationary point is 2, with residual 4−2=2. The supplied answer uses (0,0) and 3−0−0=3. Ask explicitly about the two-load worked example. Also say “cost increase” for 7.26−6=1.26 at line 77.
+- **Corrected**. The unscored question now names the two-load constraint and the example calls the higher cost an increase. Original finding at `continuous.js:80` “same example” follows the scalar exercise at line 79. Its stationary point is 2, with residual 4−2=2. The supplied answer uses (0,0) and 3−0−0=3. Ask explicitly about the two-load worked example. Also say “cost increase” for 7.26−6=1.26 at line 77.
 
 **Scored items**. That question is unscored. No incorrect scored key identified.
 
