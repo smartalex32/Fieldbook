@@ -43,12 +43,11 @@ function QuarterTurn() {
     <Track vectors={arc} project={project} width={3.4} />
     <Dot at={centre} color={c.ink} />
     <Label x={150} y={194}>Earth’s centre</Label>
-      <Arrow x1={289} y1={170} x2={289} y2={80} width={3} color={c.accent} head={11} />
-      <Arrow x1={165} y1={46} x2={75} y2={46} width={3} color={c.accent} head={11} />
-      <Dot at={start} /><Dot at={end} />
-      <Label x={117} y={28}>7.55 km/s</Label><Label x={302} y={122} anchor="start">7.55 km/s</Label>
-      <Label x={296} y={195}>0°</Label>
-
+    <Arrow x1={289} y1={170} x2={289} y2={80} width={3} color={c.accent} head={11} />
+    <Arrow x1={165} y1={46} x2={75} y2={46} width={3} color={c.accent} head={11} />
+    <Dot at={start} /><Dot at={end} />
+    <Label x={117} y={28}>7.55 km/s</Label><Label x={302} y={122} anchor="start">7.55 km/s</Label>
+    <Label x={296} y={195}>0°</Label>
   </>;
 }
 

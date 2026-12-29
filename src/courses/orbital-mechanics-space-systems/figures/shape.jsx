@@ -54,7 +54,7 @@ function Hinge() {
   return <>
     {[0, 55].map(tilt => {
       const elements = orbitElements(82, 0.28, tilt);
-      const corners = [[-155000, -118000], [135000, -118000], [135000, 118000], [-155000, 118000]];
+      const corners = [[-155000, -118000], [124000, -118000], [124000, 118000], [-155000, 118000]];
       const color = tilt ? c.primary : c.secondary;
       const dash = tilt ? undefined : '6 4';
       return <g key={tilt}>
@@ -67,7 +67,7 @@ function Hinge() {
     <Dot at={[200, 157]} color={c.ink} />
     <Label x={284} y={23}>Tilted 55°</Label>
     <Label x={365} y={126}>Hinge</Label>
-    <Label x={365} y={228}>Flat 0°</Label>
+    <Label x={365} y={218}>Flat 0°</Label>
   </>;
 }
 

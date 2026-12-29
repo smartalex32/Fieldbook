@@ -17,7 +17,7 @@ export const gravity = {
     'Acceleration points inward': 'radius-law',
   },
   concepts: [
-    { title: 'A position needs a velocity', text: math`Imagine two possible flights past the same point, 7000 kilometres (km) from Earth’s centre. One heads north at 7.55 kilometres per second (km/s), the other south at the same speed. A second later the two possible positions are about 15.1 km apart.
+    { title: 'A position needs a velocity', text: math`Two spacecraft at the same position can have different futures. Imagine two possible flights past a point 7000 kilometres (km) from Earth’s centre. At the equator one heads north at 7.55 kilometres per second (km/s), the other south at the same speed. A second later the two possible positions are about 15.1 km apart.
 
 A **vector** is an arrow with a length and a direction. The position vector points from the centre to the craft. The velocity vector tells you how fast and which way it travels. Together they give the **state**. Record the **epoch**, the instant when both apply, with the date, time and the time scale used by the clock.` },
     { title: 'Read the Earth-centred sketch', text: math`Choose a **frame**, an origin and three directions called axes. Here the origin is Earth’s centre. Our axes stay lined up with distant stars while Earth turns. We treat this frame as **inertial**, so we can use Newton’s laws without correcting for rotating axes.
@@ -27,11 +27,13 @@ For **Cartesian coordinates**, write the three distances along perpendicular axe
 Take a circular orbit with position $(7000,0,0)$ km and velocity about $(0,7.55,0)$ km/s. The **radius** runs all the way from the centre. **Altitude** starts at the surface. Using a spherical Earth of radius 6378.137 km gives an altitude of 7000 − 6378.137 = 621.863 km.` },
     { title: 'Acceleration points inward', text: math`At twice the distance, gravity gives a quarter of the acceleration. This **inverse-square law** uses the whole radius. With the craft on the positive $x$ axis, the pull is along $-x$.
 
-In the **two-body model**, only Earth and the craft attract one another. Call their masses $m_1$ and $m_2$ in kilograms. Multiply their sum by the gravitational constant $G$ to get the gravitational parameter $\mu=G(m_1+m_2)$. The craft adds so little that we use Earth’s value, often called Earth GM. It is $3.98600436\times10^{14}$ cubic metres per second squared (m³/s²).
+In the **two-body model**, only Earth and the craft attract one another. Write Earth’s mass as $m_1$ and the craft’s mass as $m_2$, both in kilograms. Newton’s law of gravity gives the strength of the pull as $Gm_1m_2/r^2$, where $G$ is the gravitational constant and $r$ is the distance between the centres in metres.
+
+Divide the force by each mass to find how quickly that body accelerates towards the other. The two accelerations add when we measure how the craft moves relative to Earth. That gives a common factor called the gravitational parameter $\mu=G(m_1+m_2)$. The craft adds so little that we use Earth’s value, often called Earth GM. It is $3.98600436\times10^{14}$ cubic metres per second squared (m³/s²).
 
 Write the position arrow as $\mathbf r$ and its length in metres as $r$. Divide by the length to get an arrow of length one. Reverse it and multiply by the strength $\mu/r^2$ to get the acceleration.
 $$\ddot{\mathbf r}=-\frac{\mu}{r^2}\frac{\mathbf r}{r}.$$
-The two dots mean the rate of change of velocity, measured in metres per second squared (m/s²).` },
+The two dots mean the rate of change of velocity, measured in metres per second squared (m/s²). Each second the pull changes the velocity by about 8.13 m/s at 7000 km. Treating that pull as constant for ten seconds gives the drop below the tangent from the first lesson. Starting with zero inward speed, the average inward speed is about half of 81.3 m/s. Multiply by ten seconds to get about 407 metres.` },
     { title: 'From acceleration to prediction', text: math`One dot means a rate of change with time. Position changes at the velocity $\dot{\mathbf r}=\mathbf v$ in metres per second (m/s). Velocity changes at the acceleration $\dot{\mathbf v}=\ddot{\mathbf r}$. Over a short time, use the velocity to update position and gravity to update velocity. Then calculate the pull again at the new position.
 
 Predicting a state at another time is **propagation**. Here we treat Earth as a sphere and the craft as a point outside it. We leave out air resistance, Earth’s bulge, the Sun, the Moon and thrust.` },
@@ -54,7 +56,7 @@ export const energy = {
   minutes: 14,
   markdown: true,
   prerequisites: ['gravity-and-state'],
-  intuition: 'Can a fast throw leave Earth for good? Imagine throwing sideways high above the atmosphere. As the object climbs, gravity slows it. Will it run out of speed and turn back?',
+  intuition: 'Can a fast throw leave Earth for good? Imagine throwing sideways high above the atmosphere. As the object climbs, gravity slows it. Will it keep climbing, or start coming back towards Earth?',
   figureAfter: 'Specific energy is energy per unit mass',
   mainFigure: 'energy-ledger',
   conceptFigures: {
