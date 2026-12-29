@@ -59,7 +59,14 @@ test('spacecraft coverage, refreshers and media resolve from the isolated course
     ...[lesson.conceptFigures?.[title] ?? []].flat(),
   ].map(id => [id, title])));
   for (const id of plannedFigures) assert.ok(placements.some(([key]) => key === id), id);
-  assert.deepEqual(placements.filter(([id]) => id in diagrams), planned.slice(0, Object.keys(diagrams).length).map(([, id, title]) => [id, title]));
+  assert.deepEqual(placements, planned.map(([, id, title]) => [id, title]));
+  assert.deepEqual(Object.keys(diagrams), placements.map(([id]) => id));
+  assert.equal(placements.length, 119);
+  assert.equal(course.lessons.filter(lesson => lesson.lab).length, 26);
+  for (const lesson of course.lessons) {
+    assert.ok(lesson.illustration);
+    assert.ok(lesson.intro || lesson.intuition, lesson.id);
+  }
   for (const component of [course.Illustration, course.Sources, ...Object.values(course.labs).map(lab => lab.Component)]) {
     assert.equal(component.$$typeof, Symbol.for('react.lazy'));
   }
