@@ -7,6 +7,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
+import { driftSpread, upCorrection, weightedMean } from '../src/courses/orbital-mechanics-space-systems/labs/evidence-model.js';
 import { reserve, transfer } from '../src/courses/orbital-mechanics-space-systems/labs/mission-model.js';
 import { ascendingCrossing, ellipseReading, circularDrop, energyTerms, orbitElements, orbitReading, orbitSize, sweptArc } from '../src/courses/orbital-mechanics-space-systems/labs/orbit-geometry.js';
 import { diagrams } from '../src/courses/orbital-mechanics-space-systems/content/diagrams.js';
@@ -384,4 +385,22 @@ test('battery input, retained energy and delivery losses balance at both limits'
     near(nominal * 0.72, delivered, 1e-12);
   }
   assert.equal(reserve(32).nominal.toFixed(2), '33.33');
+});
+
+test('range fits preserve sign, weight precise observations and combine independent errors', () => {
+  for (const m of [-20, -12, 0, 12, 20]) near(0.8 * upCorrection(m), m, 1e-10);
+  near(weightedMean([[30, 10], [-10, 20]]), 22, 1e-10);
+  for (const [seconds, expected] of [[0,20],[200,28.28],[600,63.25],[1200,121.66]]) {
+    near(driftSpread(seconds).combined, expected, 0.005);
+  }
+});
+
+test('all 65 in-flow drawings have a unique place, title and caption', () => {
+  const ids = indexed.lessons.flatMap(lesson => lesson.concepts.flatMap(({ title }) =>
+    title === lesson.figureAfter ? [lesson.mainFigure ?? lesson.id] : lesson.conceptFigures[title] ?? []));
+  assert.equal(ids.length, 65);
+  assert.equal(new Set(ids).size, 65);
+  assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 12);
+  for (const [title, caption] of Object.values(diagrams)) assert.ok(title && caption);
 });

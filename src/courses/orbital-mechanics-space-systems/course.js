@@ -72,6 +72,8 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'range-fit': { title: 'Fit a height correction', Component: lazy(() => import('./labs/RangeFitLab.jsx')) },
+    'drift-spread': { title: 'Track the prediction spread', Component: lazy(() => import('./labs/DriftSpreadLab.jsx')) },
     'eclipse-reserve': { title: 'Size the eclipse battery', Component: lazy(() => import('./labs/EclipseReserveLab.jsx')) },
     'transfer-cost': { title: 'Compare the two burns', Component: lazy(() => import('./labs/TransferCostLab.jsx')) },
     'ellipse-clock': { title: 'Follow the three angles', Component: lazy(() => import('./labs/EllipseClockLab.jsx')) },

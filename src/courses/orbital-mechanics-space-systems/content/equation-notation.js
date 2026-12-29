@@ -233,7 +233,10 @@ export default {
     "T": "Matrix or vector transpose.",
     "δx_0": "Correction to the estimated reference state.",
     "δ": "Small correction applied to the following state coordinate.",
-    "u": "Up component in the local station coordinate system."
+    "u": "Up component in the local station coordinate system.",
+    "j": "Index of the reading being compared.",
+    "x": "Scalar correction along the orbit in metres.",
+    "e": "East component of the position correction in metres."
   },
   "uncertainty-and-validation": {
     "δ": "Small perturbation or error in the following quantity.",
@@ -252,6 +255,7 @@ export default {
     "σ_s(t)": "Propagated along-track position standard deviation, in metres.",
     "Φ": "State transition Jacobian from the reference epoch to time t.",
     "Q": "Covariance contributed by process noise.",
-    "J": "Jacobian of the coordinate transformation."
+    "J": "Jacobian of the coordinate transformation.",
+    "σ": "Standard deviation, measured in the same units as the quantity whose spread it describes."
   }
 };
