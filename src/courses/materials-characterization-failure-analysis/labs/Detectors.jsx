@@ -52,7 +52,7 @@ function Chamber({ view }) {
       </>}
     <Text x={52} y={196} anchor="start" size={12.5} weight={600} fill={tone.muted}>specimen</Text>
     {optical
-      ? <Text x={180} y={212} size={13} fill={tone.signal}>signal from the surface</Text>
+      ? <Text x={180} y={228} size={13} fill={tone.signal}>signal from the surface</Text>
       : <>
         <Text x={232} y={192} anchor="start" size={12.5} fill={se}>SE: top few nm</Text>
         <Text x={232} y={232} anchor="start" size={12.5} fill={bse}>BSE: deeper</Text>

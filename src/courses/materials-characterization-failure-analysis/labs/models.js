@@ -220,3 +220,11 @@ export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, l
         : 'Retention gate met. Production evidence and release approval remain pending.',
   };
 }
+
+// Independent standard uncertainties on the same thickness scale, in micrometres.
+export function filmBand(calibration) {
+  const reading = 0.12;
+  const centre = 4.18;
+  const combined = Math.hypot(reading, calibration);
+  return { reading, calibration, combined, centre, low: centre - combined, high: centre + combined };
+}

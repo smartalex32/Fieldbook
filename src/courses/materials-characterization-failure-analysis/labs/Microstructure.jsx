@@ -145,7 +145,7 @@ export default function Microstructure({ field = 'A', overlay = 'annotated', sam
     headers={['Section record', 'Full grid points', 'Full grid marked', 'Field width', 'Preparation']}
     rows={parts.map(part => [part.id, part.voidCells ? '100' : 'Excluded', part.voidCells?.length ?? 'Unavailable',
       part.widthUm == null ? 'Unavailable' : part.widthUm + ' µm', 'Polished synthetic C-04 laminate section, equal-area grid'])}
-    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn dark pixel area has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. Play the scan to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
+    interpretation="Count grid centres that land on the assigned openings. Their fraction estimates area on the sampled planes. The drawn area of each mark has no role in the count. The ratio is unitless, so it survives a missing length scale on the same equal-area grid. Play the scan to count one row at a time. A second field, if selected, counts in full. The table shows the completed counts.">
     <DualStage>
       <PlotStage formula="A_A ≈ P_P = marked ÷ points" status={active.widthUm ? 'Field 240 µm wide' : active.voidCells ? 'Length scale missing' : 'Unreadable'}
         tone={active.widthUm ? 'primary' : active.voidCells ? 'signal' : 'danger'} captionLeft="Synthetic polished section">

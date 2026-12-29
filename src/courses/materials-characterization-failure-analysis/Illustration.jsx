@@ -1,3 +1,4 @@
+import evidence from './figures/evidence.jsx';
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import { AngleArc, Arrow, Dimension, HaloLabel, svgColors as c } from '../../components/lab/FigureKit.jsx';
@@ -192,11 +193,18 @@ const diagrams = {
   ],
 };
 
-export default function Illustration({ lesson }) {
+function Previous({ lesson }) {
   const diagram = diagrams[lesson.id];
   if (!diagram) return null;
   const [title, caption, Drawing] = diagram;
   return <StaticFigure fitPhone title={title} caption={caption} viewBox="0 0 420 222">
     <Drawing />
   </StaticFigure>;
+}
+
+const figures={...evidence};
+export default function Illustration({lesson,figure=lesson.figureId}){
+if(!figure)return <Previous lesson={lesson}/>;
+const {title,caption,viewBox,body}=figures[figure];
+ return <StaticFigure fitPhone title={title} caption={caption} viewBox={viewBox}>{body()}</StaticFigure>;
 }

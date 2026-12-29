@@ -1,3 +1,4 @@
+import { illustrate } from './content/drawings.js';
 import { lazy } from 'react';
 import { assessments, capstone } from './content/assessments.js';
 import { evidence, images } from './content/evidence-and-images.js';
@@ -8,7 +9,7 @@ import { investigation } from './content/investigation.js';
 import { glossary, notation, reference } from './content/reference.js';
 
 function unit(id, title, lessons) {
-  return { id, title, lessons, assessment: assessments[id] };
+  return { id, title, lessons: lessons.map(illustrate), assessment: assessments[id] };
 }
 
 const curriculum = [
@@ -67,6 +68,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'uncertainty': { title: 'Compare the two sources of uncertainty', Component: lazy(() => import('./labs/Uncertainty.jsx')) },
     microstructure: { title: 'Sample prepared microstructure fields', Component: lazy(() => import('./labs/Microstructure.jsx')) },
     detectors: { title: 'Compare detector views of one section', Component: lazy(() => import('./labs/Detectors.jsx')) },
     diffraction: { title: 'Compare overlapping material patterns', Component: lazy(() => import('./labs/Diffraction.jsx')) },
