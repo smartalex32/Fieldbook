@@ -125,7 +125,7 @@ export function Helix({ width = 400, y = 76, pitch = 30, phase = 0.125, sign = 1
     <>
       <Line d={'M' + width * 0.4 + ' ' + y + 'H' + (width - 12)} dash="5 4" />
       <Arrow x1={width - 24} y1={y} x2={width - 10} y2={y} head={8} color={c.axis} />
-      <Line d={orbitPath(edge)} color={c.primary} width={2.5} />
+      <circle cx={end} cy={y} r={r} fill="none" stroke={c.primary} strokeWidth={2.5} />
       {reference && (
         <circle
           cx={end}
@@ -349,24 +349,25 @@ function Cone() {
         <Line
           d={orbitPath(t => {
             const a = (t * mirrorLatitude(30) * Math.PI) / 180;
-            return [70 + 268 * Math.cos(a) ** 3, -268 * Math.cos(a) ** 2 * Math.sin(a)];
+            // Offset the returning track slightly so both journeys remain visible from the equator.
+            return [80 + 268 * Math.cos(a) ** 3, -268 * Math.cos(a) ** 2 * Math.sin(a) - 8 * t];
           })}
           color={c.primary}
           width={4}
         />
-        <Dot x={70 + 268 * Math.cos((mirrorLatitude(30) * Math.PI) / 180) ** 3} y={-103} hollow r={6} />
+        <Dot x={80 + 268 * Math.cos((mirrorLatitude(30) * Math.PI) / 180) ** 3} y={-111} hollow r={6} />
         <Dot x={104.2} y={-58.7} color={c.danger} r={6} />
         <Mark x={248} y={23}>
           Equator
         </Mark>
-        <Line d="M291 18L338 8" dash="4 4" />
+        <Line d="M291 18L350 8" dash="4 4" />
         <Mark x={249} y={-129}>
           30° turns at 33.2°
         </Mark>
-        <Mark x={124} y={-39} anchor="start" fill={c.danger}>
+        <Mark x={138} y={-39} anchor="start" fill={c.danger}>
           5° reaches 100 km
         </Mark>
-        <Mark x={150} y={-15} anchor="start">
+        <Mark x={164} y={-15} anchor="start">
           at 59.7°
         </Mark>
       </g>

@@ -114,24 +114,24 @@ function Heat() {
         Ultraviolet
       </Mark>
       {[0, 1, 2].map(i => (
-        <Arrow key={i} x1={179 + 22 * i} y1={12} x2={241 + 17 * i} y2={58 - i * 5} color={c.primary} head={10} />
+        <Arrow key={i} x1={166 + 19 * i} y1={12} x2={225 + 15 * i} y2={66 - i * 6} color={c.primary} head={10} />
       ))}
-      <Mark x={307} y={25}>
+      <Mark x={268} y={18}>
         Particles
       </Mark>
       <ellipse
-        cx={316}
-        cy={57}
+        cx={285}
+        cy={48}
         rx={34}
         ry={8}
         stroke={c.violet}
         fill="none"
         strokeWidth={2.5}
-        transform="rotate(22 316 57)"
+        transform="rotate(22 285 48)"
       />
-      <Arrow x1={300} y1={43} x2={316} y2={49} color={c.violet} head={7} />
-      <Line d="M351 66L374 57" color={c.violet} />
-      <Mark x={379} y={45} anchor="end" fill={c.violet}>
+      <Arrow x1={270} y1={35} x2={292} y2={42} color={c.violet} head={12} />
+      <Line d="M316 60L325 50" color={c.violet} />
+      <Mark x={395} y={51} anchor="end" fill={c.violet}>
         Currents
       </Mark>
     </>
@@ -228,8 +228,8 @@ function Tube() {
       <path d="M52 78Q165 -27 296 131L230 213Q146 97 86 164Z" fill={c.secondary} fillOpacity=".16" />
       <g transform="translate(89 181) rotate(-29)">
         <Slab x={0} y={-14} w={257} h={28} />
-        {Array.from({ length: 10 }, (_, i) => (
-          <Dot key={i} x={14 + (i === 9 ? 225 : 19 * i)} y={i % 2 ? 6 : -6} r={2.5} />
+        {[14, 91, 101, 111, 121, 131, 141, 151, 161, 239].map((x, i) => (
+          <Dot key={x} x={x} y={i % 2 ? 6 : -6} r={2.5} />
         ))}
       </g>
       <EarthGlyph cx={63} cy={204} r={32} label="" />

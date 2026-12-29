@@ -127,3 +127,24 @@ test(
     await expect(drift).not.toContainText('Full turn in');
   },
 );
+
+test('The gyro circle halves at 30° and doubles at half field', { tag: '@course:' + course.id }, async ({ page }) => {
+  const lesson = course.lessons.find(l => l.lab === 'particle-motion' && l.labOptions.mode === 'uniform');
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = page.locator('.experiment');
+  const current = lab.locator('circle:has(+ circle[stroke-dasharray])');
+  const radius = async () => Number(await current.getAttribute('r'));
+  const start = await radius();
+  expect(start).toBeGreaterThan(0);
+  const pitch = lab.getByRole('slider', { name: /Pitch angle/ });
+  for (let i = 0; i < 12; i++) await pitch.press('ArrowLeft');
+  expect(await radius()).toBeCloseTo(start / 2);
+  await pitch.press('End');
+  const field = lab.getByRole('slider', { name: /Field strength/ });
+  for (let i = 0; i < 5; i++) await field.press('ArrowLeft');
+  expect(await radius()).toBeCloseTo(start * 2);
+  await field.press('Home');
+  await lab.getByRole('slider', { name: /Kinetic energy/ }).press('End');
+  await expect(lab).toContainText('Scale · 1/32 of starting size');
+  expect(await radius()).toBeLessThanOrEqual(start * 2);
+});

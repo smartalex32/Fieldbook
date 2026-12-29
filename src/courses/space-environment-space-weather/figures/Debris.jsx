@@ -40,7 +40,7 @@ function Tracks() {
       ))}
       <Slab x={24} y={129} w={352} h={56} color={c.secondary} opacity={0.1} />
       {Array.from({ length: 34 }, (_, i) => (
-        <Dot key={i} x={35 + ((i * 97) % 330)} y={136 + ((i * 29) % 41)} r={2} color={c.secondary} />
+        <Dot key={i} x={35 + ((i * 97) % 330)} y={135 + ((i * 29) % 47) * 0.9} r={2} color={c.secondary} />
       ))}
       <Mark x={200} y={210}>
         Possible encounters

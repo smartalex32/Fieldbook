@@ -75,9 +75,14 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
             const py = y(altitudeKm);
             const px2 = x(Math.max(-15.8, Math.min(-8.2, logRho2)));
             const py2 = y(h2);
-            const labelRight = px < right - 68;
-            const labelX = px + (labelRight ? 18 : -18);
             const labelY = (py + py2) / 2;
+            // Allow the entire label height to clear both profiles and the sensitivity band.
+            const nearby = points => points.filter(([, h]) => Math.abs(y(h) - labelY) <= 18).map(([log]) => x(log));
+            const rightEdge = Math.max(px, ...nearby(upper)) + 10;
+            const leftEdge = Math.min(px, ...nearby(lower), ...nearby(quiet)) - 10;
+            const labelRight = rightEdge + 70 <= right;
+            const labelX = labelRight ? rightEdge : leftEdge;
+            const room = labelRight || leftEdge - 70 >= left;
             return (
               <>
                 <Band lower={lower} upper={upper} x={x} y={y} fill={chart.nominal} opacity={0.18} />
@@ -94,10 +99,14 @@ function ProfilePlot({ f107, ap, altitudeKm, density, factor, preset, scaleHeigh
                 />
                 <circle cx={px2} cy={py2} r="3" fill={chart.decision} />
                 <circle cx={px} cy={py} r="4.8" fill={chart.decision} stroke="var(--lab-plot)" strokeWidth={1.5} />
-                <path d={`M${px} ${labelY}H${labelX + (labelRight ? -4 : 4)}`} stroke={chart.decision} />
-                <text x={labelX} y={labelY + 4} textAnchor={labelRight ? 'start' : 'end'} fill={chart.decision}>
-                  H = {Math.round(scaleHeightKm)} km
-                </text>
+                {room && (
+                  <>
+                    <path d={`M${px} ${labelY}H${labelX + (labelRight ? -4 : 4)}`} stroke={chart.decision} />
+                    <text x={labelX} y={labelY + 4} textAnchor={labelRight ? 'start' : 'end'} fill={chart.decision}>
+                      H = {Math.round(scaleHeightKm)} km
+                    </text>
+                  </>
+                )}
               </>
             );
           }}
@@ -139,6 +148,7 @@ function drawShrinkingOrbit({ ctx, width, height, colors }, { altitudeKm, finalA
   ctx.fillStyle = colors.danger;
   ctx.globalAlpha = 0.16;
   ctx.fill();
+  ctx.globalAlpha = 1;
 
   // 150 km stop ring
   ctx.strokeStyle = colors.danger;

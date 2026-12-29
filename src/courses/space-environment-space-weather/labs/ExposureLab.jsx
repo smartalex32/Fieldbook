@@ -441,7 +441,9 @@ function Oxygen() {
                 {REFERENCE_KAPTON_UM <= end && (
                   <>
                     <line x1={x(0)} x2={x(years)} y1={y(REFERENCE_KAPTON_UM)} y2={y(REFERENCE_KAPTON_UM)} stroke={chart.danger} strokeWidth={1.5} strokeDasharray="5 3" />
-                    <text x={recession.recessionUm < 250 ? x(0) + 5 : x(years) - 5} y={y(REFERENCE_KAPTON_UM) - 6} textAnchor={recession.recessionUm < 250 ? "start" : "end"} fill={chart.danger}>125 µm foil</text>
+                    {recession.recessionUm < 2 * REFERENCE_KAPTON_UM && (
+                      <text x={x(0) + 5} y={y(REFERENCE_KAPTON_UM) - 6} fill={chart.danger}>125 µm foil</text>
+                    )}
                   </>
                 )}
                 <Curve points={rows} x={x} y={y} stroke={chart.nominal} width={2.4} />

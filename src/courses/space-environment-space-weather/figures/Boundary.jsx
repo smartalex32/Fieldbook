@@ -179,10 +179,11 @@ function Crossing() {
       <Mark x={230} y={108} fill={c.secondary}>
         Inside
       </Mark>
-      <Mark x={167} y={19} anchor="end">
+      <Mark x={167} y={19} anchor="end" fill={c.primary}>
         Boundary
       </Mark>
-      <Mark x={261} y={278}>
+      <Line d="M270 226L301 257" color={c.secondary} />
+      <Mark x={390} y={278} anchor="end" fill={c.secondary}>
         Orbit · 6.62 Earth radii
       </Mark>
     </>

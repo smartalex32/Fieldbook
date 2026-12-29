@@ -50,7 +50,9 @@ function Uniform() {
 
   const initialRadius = gyration({ energyEv: 1e4, fieldT: 1e-7 }).gyroradius;
   const radius = exact.gyroradius / initialRadius;
-  const scale = ratio => 41 * Math.log1p(60 * ratio) / Math.log1p(60 * 51);
+  // Keep a common linear scale up to twice the starting radius, then halve both drawings together.
+  const divisor = 2 ** Math.ceil(Math.log2(Math.max(1, radius / 2)));
+  const scale = ratio => (20 * ratio) / divisor;
   const turn = pitch === 0 ? 'Straight motion' : species === 'proton' ? 'Clockwise' : 'Anticlockwise';
   return (
     <LabInstrument>
@@ -61,7 +63,7 @@ function Uniform() {
         captionRight={'Advance ' + formatAlongFieldKm(alongKm)}
       >
         <Drawing
-          height={216}
+          height={239}
           maxWidth={500}
           label={turn + ' viewed with the field pointing towards you. The side view has the field pointing right.'}
         >
@@ -87,6 +89,9 @@ function Uniform() {
               </Mark>
               <Mark x={width / 2} y={196} size={13} fill={c.secondary}>
                 Dashed · initial 144 km
+              </Mark>
+              <Mark x={width / 2} y={220} size={13}>
+                {divisor === 1 ? 'Starting scale' : `Scale · 1/${divisor} of starting size`}
               </Mark>
             </>
           )}
@@ -153,8 +158,9 @@ function Uniform() {
 
       <ModelNote>
         The field points towards you in the end view and right in the side view. Both dots follow the same
-        particle. The arrow shows its turn. The dashed circle marks the initial proton radius. Both radii share one
-        fixed logarithmic scale with a small offset to include zero. Compare distances using the numbers. The side view scales the advance separately. The field is
+        particle. The badge gives its turning direction. The dashed circle marks the initial proton radius. Both radii use
+        the same linear scale. Beyond twice the initial radius, both shrink by the stated factor to fit.
+        Very small circles can hide behind the dot. Read the radius above the controls. The side view scales the advance separately. The field is
         uniform and there are no collisions. The table samples three periods numerically.
       </ModelNote>
 
