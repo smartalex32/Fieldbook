@@ -12,6 +12,98 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     return lab;
   }
 
+  test('the angle moves one estimated pixel while the true footprint stays fixed', async ({ page }) => {
+    const lab = await openLab(page, 'requirements-from-science');
+    const slider = lab.getByRole('slider', { name: 'Angle error' });
+    const map = lab.getByRole('img', { name: /estimated centre/ });
+    const position = () => map.locator('circle').getAttribute('cx').then(Number);
+    const trueCentre = 96;
+    const pixelWidth = 104;
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('57.6 m shift');
+    expect((await position() - trueCentre) / pixelWidth).toBeCloseTo(0.96, 3);
+    await slider.fill('0.003');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('28.8 m shift');
+    expect((await position() - trueCentre) / pixelWidth).toBeCloseTo(0.48, 3);
+    await slider.press('Home');
+    await expect(lab).toContainText('The two centres coincide.');
+    expect(await position()).toBe(trueCentre);
+    await slider.press('End');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('115.2 m shift');
+    await expect(lab).toContainText('moved clear of the true one');
+    expect((await position() - trueCentre) / pixelWidth).toBeCloseTo(1.92, 3);
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
+    await expect(slider).toHaveValue('0.006');
+  });
+
+  test('the mass bench distinguishes a reserve shortfall from exceeding the launch limit', async ({ page }) => {
+    const lab = await openLab(page, 'mass-budget-and-margins');
+    const mass = lab.getByRole('slider', { name: 'Radiometer basic mass' });
+    const maturity = lab.getByRole('combobox', { name: 'Radiometer maturity' });
+    const predicted = lab.locator('dl div').filter({ hasText: 'Predicted mass' }).locator('dd');
+    await expect(predicted).toHaveText('83.355 kg');
+    await maturity.selectOption('existing');
+    await expect(predicted).toHaveText('80.955 kg');
+    await maturity.selectOption('new');
+    await mass.fill('19');
+    await expect(predicted).toHaveText('86.955 kg');
+    await expect(lab).toContainText('1.455 kg short of the required reserve');
+    await lab.getByRole('combobox', { name: 'Bus option' }).selectOption('redundant');
+    await expect(predicted).toHaveText('88.495 kg');
+    await mass.press('End');
+    await lab.getByRole('slider', { name: 'Mass allocation' }).press('Home');
+    await lab.getByRole('slider', { name: 'Required reserve' }).press('End');
+    await expect(lab).toContainText('exceeds the launch limit by 24.295 kg');
+    await expect(lab).toContainText('43.045 kg above the policy limit');
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+    await expect(predicted).toHaveText('83.355 kg');
+    await expect(lab.locator('.lab-stage-badge[role=status]')).toHaveText('Reserve policy met');
+  });
+
+  for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
+    test(`mission drawings stay legible and expand in reading order at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      for (const lesson of course.lessons.slice(0, 6)) {
+        await page.goto('/' + courseHref(course, lesson));
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+        const drawings = page.locator('main .static-illustration');
+        await expect(drawings).toHaveCount(2);
+        if (lesson.lab) await expect(page.locator('.spacecraft-controls')).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const collisions = await page.locator('main svg[role=img]').evaluateAll(images => {
+          const problems = [];
+          for (const image of images) {
+            const frame = image.getBoundingClientRect();
+            const seen = [];
+            for (const label of image.querySelectorAll('text')) {
+              const box = label.getBoundingClientRect();
+              if (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom) {
+                problems.push(label.textContent);
+              }
+              for (const [other, rect] of seen) {
+                if (rect.right > box.left && box.right > rect.left && rect.bottom > box.top && box.bottom > rect.top) {
+                  problems.push([label.textContent, other]);
+                }
+              }
+              seen.push([label.textContent, box]);
+            }
+          }
+          return problems;
+        });
+        expect(collisions, lesson.id).toEqual([]);
+        for (const drawing of await drawings.all()) {
+          const expand = drawing.getByRole('button', { name: 'Expand diagram' });
+          await expand.press('Enter');
+          await drawing.getByRole('button', { name: 'Zoom in on diagram' }).press('Enter');
+          await drawing.getByRole('region', { name: 'Expanded diagram' }).press('End');
+          await page.keyboard.press('Escape');
+          await expect(drawing.locator('.figure-zoom')).toHaveCount(0);
+          await expect(expand).toBeFocused();
+        }
+      }
+    });
+  }
+
   test('signed slews preserve overshoot and reset restores the forward slew', async ({ page }) => {
     const lab = await openLab(page, 'rigid-body-attitude-dynamics');
     const requested = lab.getByRole('slider', { name: 'Requested angle' });
@@ -87,7 +179,7 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await expect(power).toBeChecked();
     await expect(power).toBeFocused();
 
-    const expand = main.getByRole('button', { name: 'Expand diagram' });
+    const expand = main.locator('figure').filter({ hasText: 'Across the payload boundary' }).getByRole('button', { name: 'Expand diagram' });
     await expand.press('Enter');
     await page.getByRole('button', { name: 'Zoom in on diagram' }).press('Enter');
     await page.getByRole('region', { name: 'Expanded diagram' }).press('ArrowRight');
