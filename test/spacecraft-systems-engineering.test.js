@@ -59,9 +59,19 @@ test('spacecraft coverage, refreshers and media resolve from the isolated course
     ...[lesson.conceptFigures?.[title] ?? []].flat(),
   ].map(id => [id, title])));
   for (const id of plannedFigures) assert.ok(placements.some(([key]) => key === id), id);
-  assert.deepEqual(placements, planned.map(([, id, title]) => [id, title]));
+  // Reviewed additions to the original sequence.
+  const additions = new Map([
+    ['fourth-power', ['earth-view', 'Separate the environmental inputs']],
+    ['wheel-limit', ['magnetic-torque', 'Exchange momentum with the environment']],
+    ['radio-spread', ['link-ledger', 'Include receiver noise']],
+  ]);
+  const expected = planned.flatMap(([, id, title]) => [
+    [id, title],
+    ...(additions.has(id) ? [additions.get(id)] : []),
+  ]);
+  assert.deepEqual(placements, expected);
   assert.deepEqual(Object.keys(diagrams), placements.map(([id]) => id));
-  assert.equal(placements.length, 119);
+  assert.equal(placements.length, 122);
   assert.equal(course.lessons.filter(lesson => lesson.lab).length, 26);
   for (const lesson of course.lessons) {
     assert.ok(lesson.illustration);

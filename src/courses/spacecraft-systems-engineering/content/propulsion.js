@@ -43,7 +43,7 @@ const deltaV = lesson({
   prerequisites: [thrust.id],
   relevance: 'Optional refreshers [Exponentials and logarithms](#course/applied-engineering-mathematics/exponentials-and-logarithms) and [Impulsive manoeuvres](#course/orbital-mechanics-space-systems/impulsive-manoeuvres).',
   lab: 'propellant-budget',
-  labPrompt: 'Start at 95 kg and a 50 m/s budget. Change the specific impulse from 220 to 60 seconds and compare the curves. Set the budget to zero and check the limiting case.',
+  labPrompt: 'Start at 95 kg and a 50 m/s budget. Switch the propulsion class from monopropellant (220 s) to cold gas (60 s) and compare the curves. Set the supplied mission delta-v to zero and check the limiting case.',
   labModelNote: 'The model uses externally supplied delta-v and ideal constant exhaust velocity. Tank, power processing and trajectory effects are outside its mass estimate.',
   intuition: 'How much of the launch mass will be used up?',
   figureAfter: 'Mass decreases during a push',

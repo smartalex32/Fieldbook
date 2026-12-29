@@ -84,7 +84,7 @@ const comms = lesson({
   intuition: 'Why does a distant radio need a slower download?',
   figureAfter: 'Account for spreading',
   figureId: 'radio-spread',
-  conceptFigures: { 'Compare bit energy with the required value': 'link-waterfall' },
+  conceptFigures: { 'Include receiver noise': 'link-ledger', 'Compare bit energy with the required value': 'link-waterfall' },
   lab: 'bit-rate',
   labPrompt: 'Double the bit rate from 50 to 100 Mbit/s, then try 200. At which setting does the margin go negative?',
   labModelNote: 'A negative margin means the energy per bit falls below the receiver requirement.',

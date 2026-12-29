@@ -83,10 +83,10 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.stroke();
   drawVector(ctx, colors, s, 0, reach, 0, { color: colors.wave, width: 2.6, headSize: 8 });
   ctx.restore();
-  const side = targetDeg > angleDeg ? -1 : 1;
-  const along = reach * 0.74;
-  haloLabel(ctx, colors, 'boresight', cx + along * Math.cos(theta) - side * 13 * Math.sin(theta),
-    cy - along * Math.sin(theta) - side * 13 * Math.cos(theta) + 4, { color: colors.wave, size: 10.5, weight: 600 });
+  const tipX = cx + (reach + 10) * Math.cos(theta);
+  const tipY = cy - reach * Math.sin(theta);
+  haloLabel(ctx, colors, 'Camera aim', tipX, tipY + (tipY > cy + 2 ? 16 : -10),
+    { color: colors.wave, size: 10.5, weight: 600 });
 
   const bodyMomentum = rateDeg * Math.PI / 180;
   if (Math.abs(rateDeg) > 0.02) {
@@ -146,8 +146,8 @@ function drawSlew({ ctx, width, height, colors }, { angleDeg, targetDeg, rateDeg
   ctx.moveTo(mid + 0.5, by - 3);
   ctx.lineTo(mid + 0.5, by + 13);
   ctx.stroke();
-  haloLabel(ctx, colors, '−h_max', x0, by + 24, { align: 'left', size: 9.5 });
-  haloLabel(ctx, colors, '+h_max', x1, by + 24, { align: 'right', size: 9.5 });
+  haloLabel(ctx, colors, '− limit', x0, by + 24, { align: 'left', size: 9.5 });
+  haloLabel(ctx, colors, '+ limit', x1, by + 24, { align: 'right', size: 9.5 });
   haloLabel(ctx, colors, (saturated ? 'Limit ' : 'Wheel ') + fixed(wheel, 3) + ' N·m·s', mid, by - 7,
     { size: 10, color: saturated ? colors.danger : colors.ink, weight: 600 });
 

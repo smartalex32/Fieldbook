@@ -4,6 +4,7 @@ const source = (label, url) => (url ? { label, url } : { label });
 const soaBase = 'https://www.nasa.gov/smallsat-institute/sst-soa/';
 
 export const sources = {
+  msis: source('NRLMSIS 2.1 · global mean density estimates from the Space Environment course using pymsis', 'https://swxtrec.github.io/pymsis/'),
   atmosphere: source('ECSS · ECSS-E-ST-10-04C, Table G-4, JB-2006 atmospheric densities', 'https://www.spenvis.oma.be/ecss/e_st_10_04c/ecss_18_09_04.htm'),
   mit: (topic) => source(`MIT OpenCourseWare · 16.851 Satellite Engineering (Fall 2003), calendar: ${topic}`, 'https://ocw.mit.edu/courses/16-851-satellite-engineering-fall-2003/pages/calendar/'),
   soaIndex: source('NASA · State-of-the-Art of Small Spacecraft Technology (2026)', soaBase),

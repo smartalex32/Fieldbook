@@ -95,7 +95,7 @@ function TorqueView() {
         <Slider name="Residual magnetic dipole" min={0} max={0.4} step={0.01} value={dipole} onChange={setDipole} format={format('A·m²', 2)} />
       </ControlGroup>
       <ControlGroup title="Solar pressure and drag">
-        <Slider name="Air density at this altitude" min={0} max={10} step={0.01} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 2)} />
+        <Slider name="Air density at this altitude" min={0} max={4} step={0.01} value={densityUnits} onChange={setDensity} format={format('× 10⁻¹² kg/m³', 2)} />
         <Slider name="Projected solar and drag area" min={0.1} max={1.6} step={0.1} value={area} onChange={setArea} format={format('m²', 1)} />
         <Slider name="Solar and drag lever arm" min={0} max={0.20} step={0.01} value={offset} onChange={setOffset} format={format('m', 2)} />
       </ControlGroup>

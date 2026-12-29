@@ -1,32 +1,36 @@
 import React from 'react';
 import { Arrow, Board, c, Hatch, Label, Line } from './parts.jsx';
 import { Bars, Box, curve, Dot, Key, Plot } from './plots.jsx';
-import { absorbedHeat, equilibriumTemperature } from '../labs/models.js';
+import { absorbedHeat, equilibriumTemperature, nadirViewFactor } from '../labs/models.js';
 import { emission } from '../labs/experiments.js';
 
 const heat = c.secondary;
-const phase = inSun => absorbedHeat({ inSun, absorptivity: 0.3, emissivity: 0.8, sunAreaM2: 0.045, earthAreaM2: 0.05, internalW: 12 });
+const phase = (inSun) => absorbedHeat({ inSun, absorptivity: 0.3, emissivity: 0.8, sunAreaM2: 0.045, earthAreaM2: 0.05, internalW: 12 });
 const hot = phase(true);
 const dark = phase(false);
-const equilibrium = absorbedW => equilibriumTemperature({ absorbedW, emissivity: 0.8, radiatingAreaM2: 0.16 }) - 273.15;
+const equilibrium = (absorbedW) => equilibriumTemperature({ absorbedW, emissivity: 0.8, radiatingAreaM2: 0.16 }) - 273.15;
 
 function Paths() {
   return (
     <>
       <circle cx={48} cy={52} r={24} fill={c.warning} />
-      <Box x={195} y={94} w={158} h={119} color={heat} />
-      <Board x={241} y={108} />
-      <Arrow x1={306} y1={129} x2={336} y2={129} color={heat} />
-      <Label x={274} y={180}>
+      <Box x={179} y={94} w={137} h={119} color={heat} />
+      <Board x={202} y={108} />
+      <Arrow x1={267} y1={129} x2={300} y2={129} color={heat} />
+      <Label x={248} y={180}>
         Inside · 12 W
       </Label>
-      <Arrow x1={72} y1={54} x2={194} y2={104} color={heat} width={4} />
+      <Arrow x1={72} y1={54} x2={179} y2={104} color={heat} width={4} head={14} />
       <Label x={100} y={42} anchor="start">
         Direct · {hot.solarW.toFixed(2)} W
       </Label>
+      <Arrow x1={316} y1={122} x2={388} y2={122} color={heat} width={4} head={14} />
+      <Label x={385} y={79} anchor="end">
+        Radiated to space
+      </Label>
       <Arrow x1={48} y1={79} x2={48} y2={244} color={c.warning} />
       <path d="M8 257Q200 201 392 257V300H8Z" fill={c.primary} opacity=".19" />
-      <Arrow x1={50} y1={244} x2={193} y2={133} color={heat} dashed="7 4" />
+      <Arrow x1={50} y1={244} x2={179} y2={133} color={heat} dashed="7 4" />
       <Label x={63} y={126} anchor="start">
         Reflected
       </Label>
@@ -41,13 +45,42 @@ function Paths() {
   );
 }
 
+function EarthView() {
+  const factor = nadirViewFactor(550);
+  const radius = 85;
+  const distance = radius / Math.sqrt(factor);
+  const dy = distance * (1 - factor);
+  const dx = radius * Math.sqrt(1 - factor);
+  return [true, false].map((towards, i) => (
+    <g key={i} transform={`translate(${102 + i * 196} 123)`}>
+      <Label x={0} y={-96}>
+        {towards ? 'Facing Earth' : 'Facing away'}
+      </Label>
+      <circle cy={distance} r={radius} stroke={c.primary} fill={c.primary} fillOpacity=".14" />
+      <Label x={0} y={distance + 6}>
+        Earth
+      </Label>
+      <g transform={towards ? '' : 'scale(1 -1)'}>
+        {[-1, 1].map((sign) => (
+          <Line key={sign} d={`M0 0L${sign * dx * 2.3} ${dy * 2.3}`} color={heat} dash="5 3" />
+        ))}
+        <Arrow x1={0} y1={1} x2={0} y2={51} color={heat} head={12} width={3} />
+        <path d="M-21 0H21" stroke={c.ink} strokeWidth="6" />
+      </g>
+      <Label x={0} y={209}>
+        View factor {towards ? factor.toFixed(2) : '0'}
+      </Label>
+    </g>
+  ));
+}
+
 function Band() {
-  const x = t => 36 + (t + 50) * 3.6;
+  const x = (t) => 36 + (t + 50) * 3.6;
   return (
     <>
       <Box x={x(0)} y={72} w={108} h={49} color={heat} />
       <Line d="M36 97H360" />
-      {[-50, -25, 0, 30, 40].map(t => (
+      {[-50, -25, 0, 30, 40].map((t) => (
         <g key={t}>
           <Line d={`M${x(t)} 92v10`} />
           <Label x={x(t)} y={145}>
@@ -143,7 +176,7 @@ export function Radiation({ temperature = 300, cross = false }) {
       ) : (
         <>
           <Box x={27} y={262} w={17} h={53} color={heat} />
-          {[270, 288, 306].map(y => (
+          {[270, 288, 306].map((y) => (
             <Arrow key={y} x1={46} y1={y} x2={46 + watts * 1.35} y2={y} color={heat} head={Math.min(8, watts * 0.6)} />
           ))}
           <Label x={380} y={292} anchor="end">
@@ -180,7 +213,7 @@ function Insulation() {
       <Label x={118} y={29}>
         Foil layers
       </Label>
-      {[0, 8, 16, 24].map(i => (
+      {[0, 8, 16, 24].map((i) => (
         <Line key={i} d={`M218 ${48 + i}H${27 + i}V${207 - i}H218`} color={c.axis} width={2} />
       ))}
       <Board x={80} y={104} />
@@ -190,7 +223,7 @@ function Insulation() {
         60 W
       </Label>
       <Box x={243} y={51} w={17} h={151} color={heat} />
-      {[76, 126, 176].map(y => (
+      {[76, 126, 176].map((y) => (
         <Arrow key={y} x1={263} y1={y} x2={347} y2={y} color={heat} />
       ))}
       <Label x={186} y={163}>
@@ -246,7 +279,7 @@ function Vessels() {
 }
 
 function Cooling() {
-  const gap = t => 20 * Math.exp(-t);
+  const gap = (t) => 20 * Math.exp(-t);
   return (
     <Plot
       xt={[0, 1, 2, 3, 4]}
@@ -255,7 +288,7 @@ function Cooling() {
       yTitle="Gap to equilibrium (K)"
       lines={[[curve(0, 4, gap), heat]]}
     >
-      {(x, y) => [0, 1, 2].map(t => <Dot key={t} x={x(t)} y={y(gap(t))} color={heat} />)}
+      {(x, y) => [0, 1, 2].map((t) => <Dot key={t} x={x(t)} y={y(gap(t))} color={heat} />)}
     </Plot>
   );
 }
@@ -295,7 +328,7 @@ function Heater() {
             ],
             heat,
           ],
-          ...[10, 14].map(t => [
+          ...[10, 14].map((t) => [
             [
               [0, t],
               [30, t],
@@ -321,6 +354,7 @@ function Heater() {
 }
 
 export default {
+  'earth-view': [350, EarthView],
   'thermal-control-introduction': [316, Paths],
   'safe-band': [201, Band],
   'plate-absorption': [237, Absorption],

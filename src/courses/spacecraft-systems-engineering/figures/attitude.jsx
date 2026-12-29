@@ -30,19 +30,69 @@ function Opposed({ values = false }) {
 function Feedback() {
   return (
     <>
-      <Opposed />
-      <Label x={18} y={287} anchor="start">
-        Measured 29°
-      </Label>
-      <Arrow x1={151} y1={281} x2={250} y2={281} />
-      <Label x={201} y={303}>
-        +1°
-      </Label>
-      <Label x={382} y={287} anchor="end">
+      <Box x={63} y={87} w={121} h={70} />
+      <circle cx={124} cy={122} r={23} stroke={c.primary} fill="none" strokeWidth="3" />
+      <Line d="M114 122H134M124 112V132" color={c.primary} />
+      <Arrow x1={177} y1={114} x2={296} y2={92} head={12} width={3} />
+      <Arrow x1={177} y1={114} x2={266} y2={36} color={c.accent} dashed="6 4" head={12} width={3} />
+      <Label x={277} y={29} anchor="start">
         Target 30°
       </Label>
+      <Label x={229} y={134} anchor="start">
+        Measured 29°
+      </Label>
+      <Label x={78} y={45}>
+        Gap enlarged
+      </Label>
+      <Line d="M124 157V186H76V210" color={c.primary} />
+      <Label x={76} y={235}>
+        Star sensor
+      </Label>
+      <Arrow x1={129} y1={229} x2={244} y2={229} head={11} />
+      <Label x={308} y={235}>
+        Computer
+      </Label>
+      <Arrow x1={308} y1={246} x2={308} y2={303} head={11} />
+      <Label x={293} y={280} anchor="end">
+        Error +1°
+      </Label>
+      <Label x={308} y={329}>
+        Wheel
+      </Label>
+      <Arrow x1={267} y1={323} x2={113} y2={323} head={11} />
+      <Label x={76} y={329}>
+        Body
+      </Label>
+      <Arrow x1={76} y1={306} x2={76} y2={246} head={11} />
     </>
   );
+}
+
+function Magnetic() {
+  return [false, true].map((parallel, i) => (
+    <g key={i} transform={`translate(${70 + i * 196} 142)`}>
+      <Label x={27} y={-112}>
+        {parallel ? 'Parallel' : 'Perpendicular'}
+      </Label>
+      <Arrow x1={0} y1={0} x2={104} y2={0} head={13} width={3} />
+      <Label x={105} y={-13} fill={c.primary}>
+        B
+      </Label>
+      <Arrow x1={0} y1={parallel ? -40 : 0} x2={parallel ? 90 : 0} y2={parallel ? -40 : -80} head={13} width={3} color={c.accent} />
+      <Label x={parallel ? 89 : -19} y={parallel ? -56 : -75} fill={c.accent}>
+        m
+      </Label>
+      {!parallel && (
+        <>
+          <circle r="14" stroke={c.ink} strokeWidth="2" fill={c.plot} />
+          <Line d="M-8 -8L8 8M-8 8L8 -8" width={3} color={c.ink} />
+        </>
+      )}
+      <Label x={29} y={48}>
+        {parallel ? 'Zero torque' : 'Into the page'}
+      </Label>
+    </g>
+  ));
 }
 
 function Roll() {
@@ -120,7 +170,8 @@ function Stop() {
 }
 
 function Response() {
-  const angle = t => (t < 10 ? 16.5 * (1 - Math.cos((Math.PI * t) / 10)) : 30 + 3 * Math.exp(-((t - 10) ** 2) / 30));
+  const settled = 10 + Math.sqrt(30 * Math.log(3));
+  const angle = (t) => (t < 10 ? 16.5 * (1 - Math.cos((Math.PI * t) / 10)) : 30 + 3 * Math.exp(-((t - 10) ** 2) / 30));
   return (
     <>
       <Plot
@@ -140,9 +191,21 @@ function Response() {
           ],
         ]}
       >
-        {(x, y) => <Dot x={x(10)} y={y(33)} />}
+        {(x, y) => (
+          <>
+            <rect x={x(0)} width={x(25) - x(0)} y={y(31)} height={y(29) - y(31)} fill={c.secondary} opacity=".35" />
+            <Dot x={x(10)} y={y(33)} />
+            <Label x={x(9)} y={y(33) - 12}>
+              Peak 33°
+            </Label>
+            <Line d={`M${x(settled)} ${y(31)}V184`} color={c.secondary} dash="5 4" width={3} />
+            <Label x={x(settled) + 8} y={142} anchor="start">
+              {settled.toFixed(1)} s
+            </Label>
+          </>
+        )}
       </Plot>
-      <Key y={271}>Peak 33°</Key>
+      <Key y={271}>Body angle</Key>
       <Key x={189} y={271} color={c.ink} dash="6 4">
         Target 30°
       </Key>
@@ -182,8 +245,26 @@ function Gains() {
         yt={[-0.3, -0.15, 0, 0.15, 0.3]}
         yTitle="Requested torque (N·m)"
         xTitle="Rate (milliradians/s)"
-        lines={[[curve(0, 60, () => (kp * Math.PI) / 6)], [curve(0, 60, t => (-kd * t) / 1000), c.accent, '6 4']]}
+        lines={[
+          [curve(0, 60, () => (kp * Math.PI) / 6)],
+          [curve(0, 60, (t) => (-kd * t) / 1000), c.accent, '6 4'],
+          [curve(0, 60, (t) => (kp * Math.PI) / 6 - (kd * t) / 1000), c.secondary],
+          [
+            [
+              [0, 0.05],
+              [60, 0.05],
+            ],
+            c.ink,
+            '3 4',
+          ],
+        ]}
       />
+      <Key y={305} color={c.secondary}>
+        Sum
+      </Key>
+      <Key x={190} y={305} color={c.ink} dash="3 4">
+        Motor limit
+      </Key>
       <Key y={272}>30° error</Key>
       <Key x={190} y={272} color={c.accent} dash="6 4">
         Braking term
@@ -195,7 +276,7 @@ function Gains() {
 function Offset() {
   return (
     <>
-      {[0, 1].map(i => (
+      {[0, 1].map((i) => (
         <g key={i} transform={`translate(0 ${i * 134})`}>
           <Box x={126} y={20} w={149} h={110} />
           <Dot x={200} y={75} />
@@ -203,6 +284,11 @@ function Offset() {
           <Line d={`M126 ${75 - 39 * i}H274`} dash="4 3" />
           {i === 1 && (
             <>
+              <Line d="M169 76A31 31 0 0 0 231 76" color={c.accent} width={3} />
+              <Arrow x1={170} y1={85} x2={169} y2={65} head={12} width={3} color={c.accent} />
+              <Label x={334} y={103}>
+                clockwise
+              </Label>
               <Line d="M200 36V70" color={c.primary} />
               <Label x={211} y={60} anchor="start">
                 0.08 m
@@ -299,7 +385,7 @@ export function Drift({ gap = 10, bias = 0.002, camera = false }) {
         xTitle="Seconds since last fix"
         yTitle="Error (degrees)"
         lines={[
-          [curve(0, 20, t => gyroError(t, bias))],
+          [curve(0, 20, (t) => gyroError(t, bias))],
           [
             [
               [0, 0.006],
@@ -322,8 +408,12 @@ export function Drift({ gap = 10, bias = 0.002, camera = false }) {
           </g>
           <Line d="M122 394V309" dash="5 4" color={c.ink} width={2} />
           <Camera x={122} y={419} />
-          <Label x={104} y={325} anchor="end">True</Label>
-          <Label x={248} y={326} fill={c.primary}>Estimated</Label>
+          <Label x={104} y={325} anchor="end">
+            True
+          </Label>
+          <Label x={248} y={326} fill={c.primary}>
+            Estimated
+          </Label>
           <Label x={380} y={381} anchor="end">
             Angle ×750
           </Label>
@@ -335,13 +425,14 @@ export function Drift({ gap = 10, bias = 0.002, camera = false }) {
 
 export default {
   'attitude-control-introduction': [276, () => <AimTriangle angleDeg={0.006} offset={pointingOffset(0.006)} />],
-  'aim-loop': [320, Feedback],
+  'aim-loop': [352, Feedback],
+  'magnetic-torque': [215, Magnetic],
   'camera-roll': [240, Roll],
   'jitter-track': [273, Jitter],
   'turn-stop': [253, Stop],
   'response-mark': [290, Response],
   'slew-triangle': [251, SlewTime],
-  'brake-gain': [292, Gains],
+  'brake-gain': [325, Gains],
   'offset-force': [284, Offset],
   'momentum-ramp': [292, Ramp],
   'attitude-sensors': [285, Stars],

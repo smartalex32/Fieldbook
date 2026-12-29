@@ -10,7 +10,18 @@ function Decay() {
       <Line d="M10 112Q200 -8 390 112" color={c.primary} width={3} />
       <Line d="M10 166Q200 46 390 166" color={c.accent} width={3} dash="6 4" />
       <Satellite x={200} y={52} scale={0.55} />
-      <Arrow x1={200} y1={72} x2={200} y2={104} color={c.accent} />
+      <Arrow x1={138} y1={52} x2={31} y2={52} color={c.accent} head={13} width={3} />
+      <Arrow x1={262} y1={52} x2={369} y2={52} head={13} width={3} />
+      <Label x={81} y={34}>
+        Drag
+      </Label>
+      <Label x={320} y={34}>
+        Travel
+      </Label>
+      <Line d="M279 66h14M286 66v54M279 120h14" color={c.ink} />
+      <Label x={287} y={162}>
+        1 km lower
+      </Label>
       <Label x={200} y={233}>
         Earth
       </Label>
@@ -49,9 +60,11 @@ function Budget() {
 function Exhaust() {
   return (
     <>
-      <g transform="translate(200 110) rotate(90)">
-        <Satellite x={0} y={0} scale={0.87} />
-      </g>
+      <Box x={173} y={77} w={63} h={66} />
+      <Label x={146} y={166}>
+        Nozzle
+      </Label>
+      <Line d="M146 146V128" />
       <path d="M173 104l-42 -15v42l42 -15Z" fill={c.accent} opacity=".3" stroke={c.accent} strokeWidth="2" />
       <Arrow x1={129} x2={22} y1={110} y2={110} color={c.accent} head={14} width={4} />
       <Arrow x1={238} x2={378} y1={110} y2={110} head={14} width={4} />
@@ -77,7 +90,11 @@ function Flow() {
       <Bars
         y={44}
         max={0.5}
-        rows={[220, 1500].map(t => [t + ' s', 1000 / exhaustVelocity(t), (1000 / exhaustVelocity(t)).toFixed(3) + ' g/s'])}
+        rows={[220, 1500].map((t) => [
+          'Specific impulse ' + (t === 1500 ? '1,500' : '220') + ' s',
+          1000 / exhaustVelocity(t),
+          (1000 / exhaustVelocity(t)).toFixed(3) + ' g/s',
+        ])}
       />
     </>
   );
@@ -155,7 +172,7 @@ function Rocket() {
         xTitle="Velocity change (m/s)"
         yTitle="Propellant (kg)"
         lines={[
-          [curve(0, 100, v => mass(220, v))],
+          [curve(0, 100, (v) => mass(220, v))],
           [
             [
               [0, 3],

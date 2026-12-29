@@ -68,7 +68,7 @@ function Memory() {
         Processor
       </Label>
       <Arrow x1={134} y1={70} x2={230} y2={70} doubleEnded />
-      {[0, 1, 2].map(i => (
+      {[0, 1, 2].map((i) => (
         <Box key={i} x={236 + 37 * i} y={43} w={27} h={53} color={c.primary} />
       ))}
       <Label x={286} y={123}>
@@ -107,7 +107,7 @@ function Window() {
         Allowed
       </Box>
       <Line d="M42 107H354" />
-      {[0, 1, 2, 3].map(i => (
+      {[0, 1, 2, 3].map((i) => (
         <g key={i}>
           <Line d={`M${42 + i * 104} 107v9`} />
           <Label x={42 + 104 * i} y={139}>
@@ -164,7 +164,7 @@ function Header() {
       <Label x={171} y={26}>
         Primary header · 6 bytes
       </Label>
-      {['Packet ID', 'Sequence', 'Length'].map((name, i) => (
+      {['Version + ID', 'Sequence', 'Length'].map((name, i) => (
         <g key={name}>
           <Box x={18 + 102 * i} y={61} w={102} h={45} color={c.primary}>
             {name}
@@ -210,7 +210,7 @@ function Spread() {
       <path d="M40 180L272 31A276 276 0 0 1 315 156Z" fill={c.primary} opacity=".1" />
       <Line d="M40 180L272 31M40 180L315 156" dash="4 4" />
       <Dot x={40} y={180} />
-      {[0.5, 1].map(f => (
+      {[0.5, 1].map((f) => (
         <g key={f} transform={`translate(40 180) scale(${f})`}>
           <Line d="M232 -149A276 276 0 0 1 275 -24" width={4 / f} color={c.primary} />
         </g>
@@ -229,6 +229,50 @@ function Spread() {
       </Label>
       <Label x={305} y={308}>
         Area ×4
+      </Label>
+    </>
+  );
+}
+
+function Ledger() {
+  const terms = [
+    ['Transmitted EIRP', 20],
+    ['Path loss', -176.74],
+    ['Other losses', -2],
+    ['Receiver G/T', 16],
+    ['Boltzmann term', 228.6],
+  ];
+  return (
+    <>
+      <Label x={12} y={25} anchor="start">
+        Link term
+      </Label>
+      <Label x={264} y={25} anchor="end">
+        Change
+      </Label>
+      <Label x={386} y={25} anchor="end">
+        Total
+      </Label>
+      {terms.map(([name, value], i) => {
+        const total = terms.slice(0, i + 1).reduce((sum, [, term]) => sum + term, 0);
+        return (
+          <g key={name} transform={`translate(0 ${66 + i * 43})`}>
+            <Line d="M12 -25H386" color={c.grid} />
+            <Label x={12} y={0} anchor="start">
+              {name}
+            </Label>
+            <Label x={264} y={0} anchor="end" fill={value > 0 ? c.primary : c.accent}>
+              {value > 0 ? '+' : '−'}
+              {Math.abs(value).toFixed(2)}
+            </Label>
+            <Label x={386} y={0} anchor="end">
+              {total.toFixed(2)}
+            </Label>
+          </g>
+        );
+      })}
+      <Label x={200} y={282}>
+        Carrier to noise density · 85.86 dB-Hz
       </Label>
     </>
   );
@@ -276,6 +320,7 @@ export function Margin({ rate = 100, graph = false }) {
 }
 
 export default {
+  'link-ledger': [302, Ledger],
   'stored-pass': [338, Stored],
   'critical-path': [236, Priority],
   'memory-map': [250, Memory],

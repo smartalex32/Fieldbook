@@ -17,7 +17,7 @@ function TankGauge({ fractions, selected, budgetFraction, masses, initialMassKg 
   const bottom = 186;
   const y = value => bottom - (bottom - top) * value * 100 / scale.domain[1];
   const budgetY = y(budgetFraction);
-  return <Schematic width={320} height={250}
+  return <Schematic width={320} height={278}
     label={`Propellant share of a ${initialMassKg} kg wet spacecraft for three propulsion classes against a ${percent(budgetFraction)} allocation`}>
     <HaloLabel x={12} y={18} anchor="start" size={11.5} weight={600} fill={tone.ink}>Propellant share of wet mass, mₚ / m₀</HaloLabel>
     {scale.ticks.map(tick => <g key={tick}>
@@ -43,7 +43,8 @@ function TankGauge({ fractions, selected, budgetFraction, masses, initialMassKg 
       </g>;
     })}
     <line x1={50} x2={308} y1={budgetY} y2={budgetY} stroke={tone.amber} strokeWidth="2" strokeDasharray="8 3 2 3" />
-    <HaloLabel x={308} y={budgetY - 6} anchor="end" size={10.5} mono fill={tone.signal}>{'allocation ' + percent(budgetFraction)}</HaloLabel>
+    <line x1={56} x2={96} y1={260} y2={260} stroke={tone.amber} strokeWidth="2" strokeDasharray="8 3 2 3" />
+    <HaloLabel x={106} y={264} anchor="start" size={12} mono fill={tone.signal}>{'allocation ' + percent(budgetFraction)}</HaloLabel>
   </Schematic>;
 }
 

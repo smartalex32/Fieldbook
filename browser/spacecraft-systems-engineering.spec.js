@@ -230,4 +230,33 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await page.keyboard.press('Escape');
     await expect(equation).toBeFocused();
   });
+
+  test('unused energy in orbit one does not hide a later recharge failure', async ({ page }) => {
+    const lab = await openLab(page, 'orbit-energy-balance');
+    const array = lab.getByRole('slider', { name: 'Array power at the bus' });
+    await array.fill('85');
+    await expect(lab).toContainText('NOT FULLY RECHARGED');
+    await expect(lab.getByText('Not used', { exact: true })).toHaveCount(0);
+    await expect(lab.locator('.spacecraft-stage-foot').filter({ hasText: 'Daylight end' })).toContainText('97.6%');
+    await expect(lab.locator('.spacecraft-stage-foot').filter({ hasText: 'Next sunrise' })).toContainText('68.9%');
+    await array.fill('53');
+    await lab.getByRole('slider', { name: 'Eclipse duration' }).fill('0');
+    await expect(lab).toContainText('NO SURPLUS');
+  });
+
+  test('doubling density doubles the drag bar without rescaling the other torques', async ({ page }) => {
+    const lab = await openLab(page, 'disturbance-torques');
+    const density = lab.getByRole('slider', { name: 'Air density at this altitude' });
+    await expect(density).toHaveValue('0.42');
+    await expect(density).toHaveAttribute('max', '4');
+    const bars = lab.getByRole('img', { name: /Four estimated disturbance/ }).locator('g > rect[height="22"]');
+    await expect(bars).toHaveCount(4);
+    const widths = () => bars.evaluateAll(rects => rects.map(rect => rect.width.baseVal.value));
+    const before = await widths();
+    await density.fill('0.84');
+    const after = await widths();
+    expect(after.slice(0, 3)).toEqual(before.slice(0, 3));
+    expect(after[3]).toBeCloseTo(before[3] * 2);
+    await expect(lab).toContainText('LARGEST · GRAVITY GRADIENT');
+  });
 });
