@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
-import { extensionMicrons, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
+import { chargeCurve, extensionMicrons, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
 
 test('the balance point follows the battery in either direction', () => {
   for (const x of [-0.2, 0, 0.2]) assert.equal(+shiftMm(x).toFixed(2), 18 * x);
@@ -21,4 +21,16 @@ test('free thermal mismatch reverses on cooling', () => {
     const mismatch = extensionMicrons(MATERIALS.aluminium, delta) - extensionMicrons(MATERIALS.titanium, delta);
     assert.equal(+mismatch.toFixed(1), 5.92 * delta);
   }
+});
+
+test('projected area halves at 60 degrees and vanishes edge on', () => {
+  assert.equal(panelOutput(0).areaM2.toFixed(3), '0.389');
+  assert.equal(panelOutput(60).areaM2.toFixed(3), '0.779');
+  assert.equal(panelOutput(90).areaM2, Infinity);
+  assert.equal(panelOutput(90).eolPerArea, 0);
+});
+
+test('the smaller array ends the third night with less stored energy', () => {
+  assert.equal(chargeCurve(94).at(-1)[1].toFixed(2), '88.36');
+  assert.equal(chargeCurve(85).at(-1)[1].toFixed(2), '82.67');
 });

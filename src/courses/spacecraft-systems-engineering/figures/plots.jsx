@@ -52,3 +52,8 @@ export function Box({ x, y, w, h, color = c.axis, children, dash }) {
 export function Dot({ x, y, color = c.primary }) {
   return <circle cx={x} cy={y} r="5" fill={c.plot} stroke={color} strokeWidth="3" />;
 }
+
+export const curve = (start, end, fn, steps = 80) => Array.from({ length: steps + 1 }, (_, i) => {
+  const t = start + i * (end - start) / steps;
+  return [t, fn(t)];
+});

@@ -200,7 +200,7 @@ export default function Eclipse() {
   const minutes = format('min', 2);
   const ratio = (EARTH_RADIUS_KM + altitudeKm) / EARTH_RADIUS_KM;
   const y = niceScale(0, 40, 4);
-  return <Lab scope="Input: circular altitude, solar beta and bus load. Model: spherical Earth and parallel sunlight. Decision: eclipse battery provision."
+  return <Lab scope="Find how much battery capacity a circular orbit needs in darkness. The sunlight travels in parallel rays."
     controls={<>
       <Slider name="Orbit altitude" min={350} max={1200} step={50} value={altitudeKm} onChange={setAltitude} format={format('km')} />
       <Slider name="Solar beta magnitude" min={0} max={90} value={betaDeg} onChange={setBeta} format={format('°')} />

@@ -29,7 +29,7 @@ function PowerFlow({ arrayPowerW, sunLoadW, eclipseLoadW, capacityWh, nominal })
   const scale = Math.max(80, arrayPowerW, sunLoadW, eclipseDrawW);
   const shunting = nominal.shuntedWh > 0.01;
   return <Schematic width={320} height={256}
-    label={`Power flow: array ${fixed(arrayPowerW, 0)} W to the bus, ${fixed(sunLoadW, 0)} W to loads in sunlight, battery ${chargeW > 0 ? 'charging at ' + fixed(chargeW, 1) + ' W' : 'discharging'} and supplying ${fixed(eclipseDrawW, 1)} W in eclipse`}>
+    label={`Power flow: array ${fixed(arrayPowerW, 0)} W to the bus, ${fixed(sunLoadW, 0)} W to loads in sunlight, battery ${chargeW > 0 ? 'charging at ' + fixed(chargeW, 1) + ' W if space permits' : sunDrawW > 0 ? 'supplying the difference' : 'idle'} and supplying ${fixed(eclipseDrawW, 1)} W in eclipse`}>
     <HaloLabel x={12} y={20} anchor="start" size={11} weight={600} mono fill={tone.signal}>SUNLIGHT</HaloLabel>
     <HaloLabel x={12} y={240} anchor="start" size={11} weight={600} mono fill={tone.blue}>ECLIPSE</HaloLabel>
     <line x1={10} x2={310} y1={128} y2={128} stroke={tone.grid} strokeDasharray="3 3" />
@@ -71,7 +71,7 @@ export default function Energy() {
   const limitMet = !nominal.depleted && nominal.minSoc >= 0.70;
   const decision = nominal.depleted ? 'Battery supply exhausted' : nominal.minSoc < 0.70 ? 'Discharge limit exceeded' : 'Discharge limit met';
   const badge = 'DoD ' + percent(nominal.maxDepthOfDischarge) + (nominal.depleted ? ' · DEPLETED' : limitMet ? ' · PASS' : ' · OVER 30%');
-  return <Lab scope="Input: phase durations, available power and battery capacity. Model: charge trace with efficiency sensitivity. Limit: 30% allowed discharge."
+  return <Lab scope="Watch the battery through three orbits. The team aims to use at most 30% of a full charge."
     controls={<>
       <Slider name="Available array power" min={0} max={150} value={arrayPowerW} onChange={setArray} format={watts} />
       <Slider name="Sunlit load" min={15} max={80} value={sunLoadW} onChange={setSun} format={watts} />
@@ -94,7 +94,7 @@ export default function Energy() {
       ['Final charge', percent(nominal.finalSoc), percent(low.finalSoc), percent(high.finalSoc)],
     ]}>
     <DualStage>
-      <PlotStage formula="SoC(t) = E(t) / C · DoD = 1 − SoC_min" status={badge} tone={limitMet ? 'success' : 'danger'}
+      <PlotStage formula="Stored share of full charge" status={badge} tone={limitMet ? 'success' : 'danger'}
         captionLeft="Strip: amber sunlight · blue eclipse" captionRight={'Orbit ' + periodMin + ' min'}>
         <Trace label="Battery state of charge through three orbits, eclipse intervals and minimum charge limit" xLabel="Time (min)" yLabel="Charge (%)"
           xRange={[0, periodMin * orbits]} yRange={[0, 100]} xTicks={[0, 95.6, 191.2, 286.8]} yTicks={[0, 25, 50, 75, 100]}
@@ -104,8 +104,8 @@ export default function Energy() {
           orbits={{ periodMin, sunMin: periodMin - eclipseMin, count: orbits }}
           intervals={eclipseIntervals(periodMin, periodMin - eclipseMin, orbits)} intervalLabel="Eclipse intervals" />
       </PlotStage>
-      <PlotStage formula="P_chg = η(P_array − P_load)" status={nominal.shuntedWh > 0.01 ? 'SHUNTING SURPLUS' : 'NO SHUNT'}
-        tone={nominal.shuntedWh > 0.01 ? 'primary' : 'signal'} captionLeft="η = 90% charge and discharge">
+      <PlotStage formula="Power available to charge" status={nominal.shuntedWh > 0.01 ? 'SHUNTING SURPLUS' : 'NO SHUNT'}
+        tone={nominal.shuntedWh > 0.01 ? 'primary' : 'signal'} captionLeft="90% efficient in each direction">
         <PowerFlow arrayPowerW={arrayPowerW} sunLoadW={sunLoadW} eclipseLoadW={eclipseLoadW} capacityWh={capacityWh} nominal={nominal} />
       </PlotStage>
     </DualStage>

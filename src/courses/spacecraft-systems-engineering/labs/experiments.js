@@ -1,3 +1,4 @@
+import { solarArraySizing, energyTimeline } from './models.js';
 // Displacements from the initial balance point. All other masses stay put.
 export const shiftMm = offsetM => 1000 * 1.5 * offsetM / 83.4;
 
@@ -16,3 +17,12 @@ export function recorder(after) {
 }
 
 export const extensionMicrons = (material, deltaK) => 0.4 * material.expansionPerK * 1e6 * deltaK;
+
+export function panelOutput(incidenceDeg = 0, years = 5) {
+  return solarArraySizing({ sunLoadW: 53.26, eclipseLoadW: 48, eclipseMin: 35.61, sunMin: 60.04, incidenceDeg, years });
+}
+
+export function chargeCurve(arrayPowerW) {
+  return energyTimeline({ periodMin: 95.6, eclipseMin: 35.6, sunLoadW: 53, eclipseLoadW: 48, capacityWh: 120, arrayPowerW })
+    .samples.map(([t,fraction]) => [t,120*fraction]);
+}
