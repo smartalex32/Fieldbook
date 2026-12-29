@@ -412,8 +412,6 @@ function Storm() {
                 <rect x={x(12)} y={y(0)} width={x(cloudEnd) - x(12)} height={y(bz) - y(0)} fill={chart.danger} fillOpacity={0.2} />
               )}
               <Curve points={bzSeries} x={x} y={y} stroke={bz < 0 ? chart.danger : chart.physical} width={2} />
-              <text x={(x(6) + x(12)) / 2} y={top + 12} textAnchor="middle" fill={chart.decision}>Sheath</text>
-              <text x={(x(12) + x(cloudEnd)) / 2} y={top + 12} textAnchor="middle" fill={chart.violet}>Cloud</text>
             </>
           )}
         </Plot>
@@ -482,7 +480,7 @@ function Storm() {
         ['Empirical · closest nose', number(model.closest.standoff) + ' Earth radii at hour ' + number(model.closest.hour), model.closest.standoff < GEOSTATIONARY_RE ? 'danger' : 'primary'],
       ]} />
 
-      <ModelNote>The Burton model starts from quiet wind. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded band shows how the result changes when cloud Bz shifts by ±2 nT. NOAA uses Kp for its G scale. This model estimates Dst and cannot give a G level.</ModelNote>
+      <ModelNote>The Burton model starts from quiet wind. The Dst axis adjusts to fit the storm. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded band shows how the result changes when cloud Bz shifts by ±2 nT. NOAA uses Kp for its G scale. This model estimates Dst and cannot give a G level.</ModelNote>
 
       <ExactValues
         title="Inspect synthetic drivers and storm response"

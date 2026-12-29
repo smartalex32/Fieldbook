@@ -44,7 +44,7 @@ function Levels(){
 }
 
 function Dst(){
-  const model=burtonStorm({driver:syntheticCmeDriver(),hours:48,stepHours:.25});
+  const model=burtonStorm({driver:syntheticCmeDriver({}),hours:48,stepHours:.25});
   return <Graph x={[0,6,12,24,36,48]} y={[-500,-250,0,100]} bottom="Hours from start" top="Simulated Dst (nT)"
     line={model.series.map(p=>[p.hour,p.dst])} at={[model.closest,model.minimum].map(p=>[p.hour,p.dst])}/>;
 }
