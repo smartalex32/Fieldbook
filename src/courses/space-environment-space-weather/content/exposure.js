@@ -6,7 +6,7 @@ export const atmosphere = [
     ['Put an orbit inside a thin gas', 'Why is a satellite slowed by air so thin we call it space? The thermosphere is a region of the upper atmosphere where temperature generally rises with height as the gas absorbs energy from sunlight. It is thin enough for satellites to orbit inside it. A spacecraft moving through the gas transfers momentum to it and loses orbital energy. Neutral atoms have no net electric charge. Count them separately from free electrons. Kittiwake A flies at 450 km and B at 700 km.', 'gas-section'],
     ['Separate neutral gas and free electrons', 'The thermosphere describes temperature and neutral gas. The ionosphere describes free electrons and ions. They overlap. The neutral mass matters for drag, while free electrons can delay or scatter a radio signal.'],
     ['Heat changes conditions at a fixed height', 'Heating slows the fall in density with height. Extra heat during strong solar activity or a geomagnetic disturbance can raise the density Kittiwake sees at its altitude. Its drag estimate needs both atmospheric state and the area presented to the flow. At 450 km the example global means rise from 1.770 to 8.526 in units of 10⁻¹² kg/m³, a factor of 4.82.', 'hot-profile'],
-  ], [standard('§§7–8'), s.drag], true),
+  ], [standard('§§7–8'), s.drag]),
   lesson({
     id: 'thermosphere-structure-and-scale-height', title: 'Thermosphere structure and scale height', summary: 'Use an exponential profile locally and explain why scale height changes.',
     prerequisites: ['upper-atmosphere-introduction'], minutes: 20,
@@ -51,7 +51,7 @@ export const atmosphere = [
   }),
   lesson({
     id: 'ionosphere-and-radio-propagation', title: 'The ionosphere and radio propagation', summary: 'Use electron content to calculate group delay and identify where it leaves out signal fades.',
-    prerequisites: ['upper-atmosphere-introduction', 'flares-and-radio-blackouts'], minutes: 20, figure: true,
+    prerequisites: ['upper-atmosphere-introduction', 'flares-and-radio-blackouts'], minutes: 20,
     lab: 'pulse-delay', labPrompt: 'Keep the column at 10 TECU. Double the frequency from 1 to 2 GHz and compare arrival times.',
     concepts: [
       ['Follow electrons along the ray', 'Why can two radio frequencies report different distances to one satellite? Solar radiation creates free electrons. Collision rates, chemistry and sunlight give the ionosphere its D, E and F regions. The F region often contains the electron-density maximum. The critical frequency of a layer is the highest frequency returned by that layer at vertical incidence in a simple unmagnetised model. Total electron content counts electrons along the ray in a column one square metre across. Ten groups of 10¹⁶ electrons give 10¹⁷ in that column.', 'electron-tube'],
@@ -100,7 +100,7 @@ export const radiation = [
   }),
   lesson({
     id: 'single-event-effects', title: 'Single-event effects', summary: 'Compute an event rate from a tested cross-section and a particle spectrum.',
-    prerequisites: ['total-ionizing-dose-and-displacement-damage'], minutes: 20, figure: true,
+    prerequisites: ['total-ionizing-dose-and-displacement-damage'], minutes: 20,
     lab: 'exposure', mode: 'events', labPrompt: 'Keep orbit A and raise the linear energy transfer threshold from 5 to 10 MeV cm²/mg. See which bins still contribute to the total event rate and how the total changes.',
     concepts: [
       ['Compare track charge with a circuit threshold', 'How often might one memory cell flip? A single-event effect (SEE) occurs when a particle or secondary track deposits enough charge to disturb a device. The charge needed to change a stored state is its critical charge. A single-event upset changes a bit or state. A transient is a momentary pulse. Latchup creates a sustained high-current path and can damage a part without protection. Imagine two pulses reaching 0.8 and 1.2 times the critical charge.', 'charge-pulse'],
@@ -121,7 +121,7 @@ export const materials = [
   ], [standard('§§8.2 and 11'), s.charging, s.ao]),
   lesson({
     id: 'spacecraft-charging', title: 'Surface and internal charging', summary: 'Use current balance and a dielectric charging time to distinguish two failure paths.',
-    prerequisites: ['materials-introduction', 'plasma-fundamentals'], minutes: 20, figure: true,
+    prerequisites: ['materials-introduction', 'plasma-fundamentals'], minutes: 20,
     lab: 'layer-charge', labPrompt: 'Compare the field after one time constant of 2660 s with the field after two, at 5320 s.',
     concepts: [
       ['Balance currents at a surface', 'Why might insulation store charge long after a disturbance? Current is charge moving per second. A mismatch changes stored charge. When more negative charge arrives than leaves, the surface potential can become negative relative to the plasma. Ions, electrons, photoelectrons released by sunlight and secondary electrons all contribute. In eclipse the photoelectron current disappears. Different materials can reach different potentials and discharge across a gap. If three electrons arrive while two leave, one extra electron remains.', 'surface-arrows'],
@@ -136,7 +136,7 @@ export const materials = [
   }),
   lesson({
     id: 'vacuum-outgassing-and-contamination', title: 'Vacuum, outgassing and contamination', summary: 'Interpret a materials screening result and trace how a film reaches an optic.',
-    prerequisites: ['spacecraft-charging'], figure: true,
+    prerequisites: ['spacecraft-charging'],
     lab: 'cold-plate', labPrompt: 'Reduce collected mass from 3 to 2 mg. Does the sample still exceed the collector limit?',
     concepts: [
       ['Follow molecules between surfaces', 'Where does the smell from a new adhesive go in a vacuum? Outgassing means molecules leave a material. Some can settle on a cooler surface. In free-molecular flow the typical distance between gas collisions is large relative to the hardware. Molecules leaving adhesives or coatings can fly directly to another surface. Outgassing is release of molecules from a material. A colder optic can collect a film that scatters light or reduces transmission. If a 2 g sample loses 12 mg and a cold plate catches 3 mg, it catches a quarter of the loss.', 'collector-view'],
@@ -164,7 +164,7 @@ export const materials = [
   }),
   lesson({
     id: 'thermal-cycling-and-material-degradation', title: 'Thermal cycling and material degradation', summary: 'Estimate constrained stress and identify what a cycling test must reproduce.',
-    prerequisites: ['atomic-oxygen-and-ultraviolet'], figure: true,
+    prerequisites: ['atomic-oxygen-and-ultraviolet'],
     relevance: 'Review [thermal expansion and stress](#course/mechanical-engineering-materials-science/thermal-expansion-and-stress) for the mechanics of a constrained joint.',
     concepts: [
       ['Follow a joint from sunlight to eclipse', 'Why does a glued joint crack after repeated heating? A thermal cycle is a repeated swing in temperature. A board and its attached hardware can expand by different amounts. The coefficient of thermal expansion gives fractional length change per kelvin. When the two parts are bonded, mismatch can strain solder, adhesive or coatings. Expansion mismatch is how much more one layer would stretch if free. Over 100 mm a difference of 20 millionths per kelvin and a 50 K swing give a gap of 0.1 mm.', 'joint-slip'],
@@ -199,7 +199,7 @@ export const debris = [
   }),
   lesson({
     id: 'impact-protection-and-debris-mitigation', title: 'Impact protection and debris mitigation', summary: 'Relate encounter energy to test conditions and distinguish protection from prevention.',
-    prerequisites: ['meteoroid-and-debris-flux'], figure: true,
+    prerequisites: ['meteoroid-and-debris-flux'],
     concepts: [
       ['Calculate energy for a stated encounter', 'How much energy can a grain carry at orbital speeds? Relative speed is how fast the objects move past each other. Impact energy is half the mass times the square of relative speed. At fixed material density, a sphere’s mass scales with diameter cubed. Energy helps compare cases. Penetration also depends on angle, projectile properties and the target structure.', 'grain-size'],
       ['Spread an impact before it reaches a wall', 'A Whipple shield uses a thin outer bumper separated from a rear wall. At hypervelocity, the bumper can break the projectile into a spreading cloud. The rear wall must withstand that cloud. A ballistic limit describes the projectile conditions the tested construction can withstand.', 'spaced-wall'],

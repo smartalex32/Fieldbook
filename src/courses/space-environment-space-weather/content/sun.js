@@ -71,7 +71,7 @@ export const solarActivity = [
   }),
   lesson({
     id: 'flares-and-radio-blackouts', title: 'Solar flares and radio blackouts', summary: 'Convert a GOES X-ray reading to a flare class and interpret the radio impact.',
-    prerequisites: ['solar-structure-and-radiation'], figure: true,
+    prerequisites: ['solar-structure-and-radiation'],
     lab: 'flare-peak', labPrompt: 'Start at M5. Select M1, then M5 and X1. Watch the marker move between the radio blackout thresholds.',
     concepts: [
       ['Light arrives first', 'A distant radio station fades on a sunny afternoon. What changed above the transmitter? A solar flare is a sudden brightening as the Sun’s magnetic field releases energy. Its X-rays can make the upper air absorb more of a radio signal. Its light crosses the Sun–Earth distance in about 8 minutes. The Geostationary Operational Environmental Satellites (GOES) measure the peak X-ray irradiance in the band from 0.1 to 0.8 nanometres (nm) used for flare classes.'],
@@ -92,7 +92,7 @@ export const solarWind = [
   ], [s.wind, s.cme, s.sep]),
   lesson({
     id: 'solar-wind-and-imf', title: 'The solar wind and interplanetary magnetic field', summary: 'Compute solar-wind pressure and distinguish it from magnetic direction.',
-    prerequisites: ['solar-wind-introduction'], figure: true,
+    prerequisites: ['solar-wind-introduction'],
     lab: 'wind-pressure', labPrompt: 'Double the density from 5 to 10 and halve the speed to 200 km/s. Compare the pressure with the starting value.',
     concepts: [
       ['Use the flow that arrives at Earth', 'Would twice as many slower particles push harder? Slow solar wind often travels near 400 km/s. Fast streams from coronal holes, regions where magnetic field lines open out into space, can travel around 500–800 km/s. A fast stream can catch up with slow wind and compress it. When the compression pattern turns around with the Sun, it is called a co-rotating interaction region.'],
@@ -106,7 +106,7 @@ export const solarWind = [
   }),
   lesson({
     id: 'coronal-mass-ejections', title: 'Coronal mass ejections and their arrival', summary: 'Estimate a cloud’s travel time and identify what arrival alone leaves uncertain.',
-    prerequisites: ['solar-wind-and-imf'], figure: true,
+    prerequisites: ['solar-wind-and-imf'],
     lab: 'cloud-time', labPrompt: 'Try 800 and 1,200 km/s. How many hours earlier does the faster cloud arrive?',
     concepts: [
       ['Recognise the cloud and the material ahead', 'A weather front is heading this way. When should we start watching? A coronal mass ejection (CME) carries plasma and magnetic field into the solar wind. A sufficiently fast CME can drive a shock, a sudden jump in pressure and density ahead of the cloud. Compressed material between shock and ejecta is the sheath. A cloud with a strong field that rotates smoothly as it passes is one kind of ejection, called a magnetic cloud.', 'front-shell'],
@@ -120,7 +120,7 @@ export const solarWind = [
   }),
   lesson({
     id: 'energetic-particles-and-cosmic-rays', title: 'Solar energetic particles and galactic cosmic rays', summary: 'Distinguish transient proton events from the persistent cosmic-ray background.',
-    prerequisites: ['coronal-mass-ejections'], figure: true,
+    prerequisites: ['coronal-mass-ejections'],
     concepts: [
       ['Watch the event population', 'A particle counter jumps. Which particles did it count? Here we count protons with at least 10 megaelectronvolts (MeV) of energy each. One MeV is a million electronvolts. A proton flux unit (pfu) means one proton per square centimetre per second per steradian. A steradian measures the spread of directions the detector accepts. One pfu is 10,000 protons per square metre per second per steradian. In our example a burst adds 400 pfu to a background of 20 pfu. Solar energetic particles (SEPs) include protons, electrons and heavier ions. They can be accelerated near a flare and at shocks driven by an ejection. A magnetic connection to the source affects when particles reach Earth. At Earth, high-latitude orbits can give particles greater access to the spacecraft.', 'particle-pop'],
       ['Read the proton threshold with its energy band', 'The National Oceanic and Atmospheric Administration (NOAA) uses a solar radiation storm scale from S1 to S5. Compare only measurements with the same energy cut. The five lower boundaries are 10, 100, 1,000, 10,000 and 100,000 pfu.', 'proton-ruler'],

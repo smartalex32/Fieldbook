@@ -53,7 +53,7 @@ export const plasma = [
   }),
   lesson({
     id: 'drift-shells-and-trapping', title: 'Bounce, drift and trapped populations', summary: 'Separate the three time scales and explain drift around Earth.',
-    prerequisites: ['magnetic-mirrors-and-loss-cones'], minutes: 20, figure: true,
+    prerequisites: ['magnetic-mirrors-and-loss-cones'], minutes: 20,
     lab: 'particle-motion', mode: 'drift', labPrompt: 'Start with a 10 MeV proton at 90° on the L = 4 field line. Lower energy to 5 MeV. Compare the estimated times and check whether each trace completed its turn.',
     concepts: [
       ['Follow a centre that moves', 'How can a particle circle the whole Earth while making much smaller loops? The guiding centre is the moving centre of the small circle traced by a charge. Its slow sideways motion is called drift. It also moves along the field as the particle bounces. Unequal turning on the strong and weak sides of the circle, and curvature of the field line, also move the guiding centre sideways. Over many bounces the centre drifts around Earth. On L = 4 the crossing radius is four times 6371 km, or 25,484 km.', 'drift-ring'],
@@ -71,10 +71,10 @@ export const magnetosphere = [
   introduction('magnetosphere-introduction', 'Where does Earth’s magnetic shield end?', 'Locate the boundaries around Earth in the solar wind.', [
     ['Start on the sunward side', 'What diverts the stream of charged particles around Earth? The magnetosphere is the region where Earth’s magnetic field controls much of the motion of charged particles. Incoming solar wind slows and compresses at the bow shock. It then flows through the magnetosheath, the region between the shock and the magnetopause. The magnetopause separates the region ruled by Earth’s field from the surrounding flow. The point nearest the Sun is the nose. Ten Earth radii from the centre is about 63,710 km.', 'nose-section'],
     ['Follow the flow around Earth', 'The wind pushes the dayside boundary inward and stretches the nightside into a long magnetotail. The boundary moves. A satellite on a fixed orbit can sample different plasma regions when the wind changes.', 'flow-tail'],
-  ], [standard('Annex E.4'), s.wind], true),
+  ], [standard('Annex E.4'), s.wind]),
   lesson({
     id: 'geomagnetic-dipole-and-l-shells', title: 'The geomagnetic dipole and L-shells', summary: 'Use magnetic latitude and L to describe a field line and recognise departures from a dipole.',
-    prerequisites: ['magnetosphere-introduction', 'magnetic-mirrors-and-loss-cones'], figure: true,
+    prerequisites: ['magnetosphere-introduction', 'magnetic-mirrors-and-loss-cones'],
     lab: 'field-line', labPrompt: 'Take the point to the equator and follow L = 4 up to 45°. How much height does it lose?',
     concepts: [
       ['Start with a tilted magnetic axis', 'Why can two places at the same height see different particle populations? A dipole is the field pattern of a small magnet. The International Geomagnetic Reference Field (IGRF) describes Earth’s main field with a dipole and additional terms. The 2025 dipole part gives an equatorial surface strength of about 29.7 µT and an axis tilted about 9.2° from the rotation axis. Magnetic latitude is measured from the magnetic equator. Geographic latitude starts at the equator set by Earth’s spin axis. A microtesla (µT) is one millionth of a tesla.', 'axes-earth'],
@@ -103,7 +103,7 @@ export const magnetosphere = [
   }),
   lesson({
     id: 'reconnection-and-energy-input', title: 'Reconnection and energy input', summary: 'Explain why sustained southward field can energise geospace.',
-    prerequisites: ['magnetopause-and-pressure-balance'], figure: true,
+    prerequisites: ['magnetopause-and-pressure-balance'],
     lab: 'southward', labPrompt: 'With the wind at 600 km/s, move Bz from −10 to +10 nT. Where does the driving field reach zero?',
     concepts: [
       ['Change which field lines connect', 'Two equally fast winds reach Earth. Why can one transfer more energy? Reconnection rearranges which regions magnetic field lines connect. Magnetic flux measures how much field passes through a surface. A southward interplanetary magnetic field can oppose the northward dayside field near the nose and favour reconnection. Part of Earth’s magnetic flux then connects to the solar wind.', 'join-lines'],
@@ -138,7 +138,7 @@ export const storms = [
   }),
   lesson({
     id: 'radiation-belts-and-the-south-atlantic-anomaly', title: 'Radiation belts and the South Atlantic Anomaly', summary: 'Connect particle populations and orbit geometry to radiation-model inputs.',
-    prerequisites: ['geomagnetic-storms-and-indices', 'drift-shells-and-trapping'], figure: true,
+    prerequisites: ['geomagnetic-storms-and-indices', 'drift-shells-and-trapping'],
     lab: 'belt-visits', labPrompt: 'Double each visit from four to eight minutes. How many particles cross each square centimetre over a day?',
     concepts: [
       ['Find populations with different origins', 'Why does an instrument see a burst over the same part of Earth on repeated laps? A radiation belt is a region where Earth’s field traps energetic particles. The inner belt contains energetic protons and electrons. Some trapped protons come from the decay of neutrons created by cosmic rays in the atmosphere. The outer belt contains many energetic electrons that can be replenished, accelerated or lost during disturbed conditions. A slot between belts often has fewer electrons because wave interactions scatter them.', 'belt-slice'],

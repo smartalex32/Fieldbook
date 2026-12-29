@@ -718,3 +718,5 @@ export function outcomeBins(values, low, high, threshold, above, horizon) {
     ...bin, matches:flagged[i].count, stopped:stopped[i].count,
   }));
 }
+
+export const transmissionTest = final => ({loss:90-final,pass:90-final<=5});

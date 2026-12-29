@@ -403,4 +403,48 @@ export const diagrams = {
     'How many exceed the limit?',
     'In this separate 200-run example the last three columns cross the eight-year limit. That is 30 out of 200, or 15%. The lab uses 160 runs.',
   ],
+  'phase-strip': [
+    'A separate allowance after science',
+    'Three science years plus up to five years for disposal give an eight-year outer limit in this example.',
+  ],
+  'proof-line': [
+    'A requirement still needs evidence',
+    'The estimate and the required dose are known. The open marker sits off the scale because there is no test result yet.',
+  ],
+  'regime-orbits': [
+    'Four orbital heights',
+    'The break changes scale. Only 250 km separates the two low paths. The two distant examples differ by 15,586 km.',
+  ],
+  'trade-axes': [
+    'Which option has the higher exposure?',
+    'Each pair uses its own lower value as one. A meets denser gas. B receives the larger annual dose behind the same shield.',
+  ],
+  'phase-dose': [
+    'Build up the science exposure',
+    'At 700 km behind 2.5 mm of aluminium, option B adds about 0.853 krad(Si) each year. Three years give about 2.56 krad(Si).',
+  ],
+  'spec-mark': [
+    'Apply the allowance once',
+    'The hatched allowance adds another 2.56 krad(Si) to the estimate. Send 5.12 krad(Si) as the requirement and record the factor already used.',
+  ],
+  'beam-test': [
+    'Repeat the same measurement',
+    'At the same wavelength 90 of 100 units pass before exposure and 87 afterwards. The input stays fixed.',
+  ],
+  'pass-line': [
+    'Compare the loss with the allowed change',
+    'The three-point loss sits two percentage points inside the five-point limit for this sample.',
+  ],
+  'life-gates': [
+    'Two ways to miss the time window',
+    'A stops 1.48 years before science ends. B runs about 58.7 years beyond the eight-year limit. The axis skips most of that interval.',
+  ],
+  'dose-pair': [
+    'One check both options clear',
+    'The dashed marker is a 30 krad(Si) rating. Both requirements fit below it, leaving the lifetime question open.',
+  ],
+  'decision-gap': [
+    'What would have to change?',
+    'The dashed segments mark actions still to demonstrate. A needs help staying up for three years. B needs a way down within the following five.',
+  ],
 };

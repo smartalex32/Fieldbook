@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'optics': { title: 'Test the optical coating', Component: lazy(() => import('./labs/QualificationLabs.jsx').then(m => ({ default: m.Optics }))) },
     'lead-time': { title: 'Budget the warning time', Component: lazy(() => import('./labs/ForecastLabs.jsx').then(m => ({ default: m.LeadTime }))) },
     'hit-chance': { title: 'From expected count to chance', Component: lazy(() => import('./labs/DebrisLabs.jsx').then(m => ({ default: m.HitChance }))) },
     'cold-plate': { title: 'Read the cold plate', Component: lazy(() => import('./labs/MaterialsLabs.jsx').then(m => ({ default: m.ColdPlate }))) },

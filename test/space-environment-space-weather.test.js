@@ -28,10 +28,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
   assert.deepEqual(lessons.map(lesson => lesson.id), outline.map(([, id]) => id));
   assert.equal(lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 6 * units.length + 60, course.overview.minutes);
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 37);
-  const originalFigures = outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id);
-  const illustrated = lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id);
-  const planned = new Set([...originalFigures, ...lessons.filter(l => l.figureAfter).map(l => l.id)]);
-  assert.deepEqual(illustrated, outline.map(([_, id]) => id).filter(id => planned.has(id)));
+  assert.ok(lessons.every(lesson=>lesson.illustration && lesson.figureAfter));
   const sourceRegister = plan.slice(plan.indexOf('## Sources'), plan.indexOf('### Cited, not retrieved'));
   const symbolTable = plan.slice(plan.indexOf('## Symbols'), plan.indexOf('## Visual direction'));
   const seen = new Set();
@@ -384,10 +381,10 @@ test('a steady Sun spreads the same power over a larger area', () => {
   near(density(450) / density(700), 34.706, 0.001);
 });
 
-test('the opening six lessons place every planned diagram beside its concept', () => {
+test('all lessons place every planned diagram beside its concept', () => {
   const visualPlan = readFileSync(new URL('../docs/space-environment-space-weather-visual-plan.md', import.meta.url), 'utf8');
-  const lessons = course.curriculum[0].units.flatMap(unit => unit.lessons).slice(0, 6);
-  const sections = visualPlan.split(/^### [0-9]+\. /m).slice(1, 7);
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const sections = visualPlan.split(/^### [0-9]+\. /m).slice(1);
   for (const [i, lesson] of lessons.entries()) {
     const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([a-z-]+)` after “([^”]+)”/gm)];
     const actual = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
@@ -397,7 +394,8 @@ test('the opening six lessons place every planned diagram beside its concept', (
       assert.ok(diagrams[id].every(text => text.length));
     }
   }
-  assert.deepEqual(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab), ['particle-exposure', 'solar-irradiance']);
+  assert.equal(lessons.filter(lesson => lesson.lab).length,28);
+  assert.equal(Object.keys(diagrams).length,112);
 });
 
 test('screening, pitch and drift examples use the same parameters as the instruments', () => {
@@ -482,4 +480,9 @@ test('warning time, mixed deadline bins and censored runs',()=>{
     assert.equal(sum(bins,'stopped'),e.capped);
     if(startKm===700)assert.equal(e.capped,64);
   }
+});
+
+test('one inclusive optical limit and four independent orbit doses',()=>{
+  for (const t of [70,84,85,87,90]) assert.deepEqual(m.transmissionTest(t),{loss:90-t,pass:t>=85});
+  for (const [id,dose] of [['meo',1039.63],['geo',171.22]]) near(m.annualDose(id,2.5).total*3,dose,.005);
 });
