@@ -5,10 +5,11 @@ export function item(id, lessonId, prompt, choices, correct, explanation) {
 }
 
 /** Explanation-only unit opening: no questions, labs, worked examples or scored checks. */
-export function introduction({ id, title, summary, preparation, concepts, sources, figure = false, minutes = 5 }) {
+export function introduction({ id, title, summary, preparation, concepts, conceptFigures, sources, figure = false, minutes = 5 }) {
   return {
     id, title, summary, intro: true, minutes, markdown: true,
     illustration: figure,
+    ...(conceptFigures ? { conceptFigures } : {}),
     ...(figure ? { figureAfter: concepts[0][0] } : {}),
     relevance: preparation,
     concepts: concepts.map(([heading, text]) => ({ title: heading, text })),

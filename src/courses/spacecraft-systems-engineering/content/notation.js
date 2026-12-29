@@ -1,6 +1,9 @@
 export default {
   'requirements-from-science': {
-    '\\delta': 'Pointing angle error in degrees.', h: 'Altitude in kilometres.',
+    '\\sigma': 'Standard deviation of direction errors across the flight path, in degrees.',
+    '\\delta': 'Angle between the true and estimated directions, in degrees.',
+    h: 'Height above the lake in metres.',
+    d: 'Distance the estimated position shifts on the map, in metres.',
   },
   'mass-budget-and-margins': {
     i: 'Index identifying one budget item.',

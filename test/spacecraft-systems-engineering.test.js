@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
+import { diagrams } from '../src/courses/spacecraft-systems-engineering/content/diagrams.js';
 import spacecraft from '../src/courses/spacecraft-systems-engineering/course.js';
 
 const planPath = new URL('../docs/spacecraft-systems-engineering-course-plan.md', import.meta.url);
@@ -51,7 +52,16 @@ test('spacecraft coverage, refreshers and media resolve from the isolated course
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   const figures = plan.slice(plan.indexOf('## Static figures'), plan.indexOf('## Technical verification register'));
   const plannedFigures = [...figures.matchAll(/^\| `([a-z0-9-]+)`/gm)].map(match => match[1]);
-  assert.deepEqual(course.lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id), plannedFigures);
+  // The original plan lists primary drawings. The visual plan adds two illustrated lessons here.
+  const added = ['requirements-from-science', 'mass-budget-and-margins'];
+  const primary = course.lessons.filter(lesson => lesson.illustration && !added.includes(lesson.id));
+  assert.deepEqual(primary.map(lesson => lesson.id), plannedFigures);
+  const placements = course.lessons.slice(0, 6).flatMap(lesson => lesson.concepts.flatMap(({ title }) => [
+    ...(lesson.figureAfter === title ? [lesson.figureId ?? lesson.id] : []),
+    ...[lesson.conceptFigures?.[title] ?? []].flat(),
+  ]));
+  assert.deepEqual(placements, Object.keys(diagrams));
+  assert.equal(placements.length, 12);
   for (const component of [course.Illustration, course.Sources, ...Object.values(course.labs).map(lab => lab.Component)]) {
     assert.equal(component.$$typeof, Symbol.for('react.lazy'));
   }

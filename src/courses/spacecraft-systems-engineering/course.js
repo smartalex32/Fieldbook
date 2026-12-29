@@ -104,6 +104,7 @@ export default {
   glossary,
   reference,
   labs: {
+    'pointing-offset': { title: 'Where does the lake pixel land?', Component: lazy(() => import('./labs/Pointing.jsx')) },
     'mass-power-budget': { title: 'Balance Larkspur Concept’s mass and power budgets', Component: lazy(() => import('./labs/MassPower.jsx')) },
     'structure-frequency': { title: 'Size a launch-load tube', Component: lazy(() => import('./labs/Structure.jsx')) },
     'eclipse-geometry': { title: 'Find the eclipse from altitude and beta angle', Component: lazy(() => import('./labs/Eclipse.jsx')) },
