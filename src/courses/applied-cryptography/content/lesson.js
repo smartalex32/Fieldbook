@@ -8,7 +8,7 @@ export function lesson({ sourceKeys, concepts, examples, questions, check, ...co
   return {
     minutes: 15,
     markdown: true,
-    illustration: Boolean(content.figureAfter),
+    illustration: Boolean(content.figureAfter || content.conceptFigures),
     ...content,
     concepts: concepts.map(([title, text, derivation]) => ({ title, text, derivation })),
     examples: examples.map(([title, text]) => ({ title, text })),

@@ -8,8 +8,12 @@ export const accountabilityLessons = [
     intro: true,
     minutes: 6,
     prerequisites: ['safety-release-decisions'],
-    illustration: false,
-    intuition: 'A fictional library can replace its ageing parcel lockers or repair them. The replacement uses less electricity at the library. Its manufacture and disposal happen elsewhere. A new routing feature could help staff, but patrons whose parcels are delayed will also need a way to get help.',
+    intuition: 'Buying a dog takes an afternoon. Walking it, feeding it and paying the vet go on for years, and often somebody else in the house does part of the work. Engineering decisions also last longer than the day they are made.\n\nA fictional library can replace its ageing parcel lockers or repair them. The replacement uses less electricity at the library. Its manufacture and disposal happen elsewhere. A new routing feature could help staff, but patrons whose parcels are delayed will also need a way to get help.',
+    figureAfter: 'Compare the same service across a useful boundary',
+    conceptFigures: {
+      'Ask who can contest the outcome': 'a-way-back',
+      'Decide when the evidence must be reviewed again': 'crosses-the-line',
+    },
     concepts: [
       {
         title: 'Compare the same service across a useful boundary',
@@ -34,8 +38,12 @@ export const accountabilityLessons = [
     outcome: 'Write a bounded environmental comparison with an evidence request and a condition that would change the preference.',
     minutes: 16,
     prerequisites: ['decisions-outlive-release'],
-    illustration: false,
-    intuition: 'Fictional Amber Library estimates that replacing its parcel lockers would save operating electricity. Repairing the lockers leaves more work for maintainers and keeps the existing equipment in use. The buyer also has an unverified claim that the old units will be recycled.',
+    intuition: 'Tidying a room by pushing everything into the hall makes the room look better. The hall now has the mess. Something similar can happen when a new machine saves energy where you can see it.\n\nFictional Amber Library estimates that replacing its parcel lockers would save operating electricity. Repairing the lockers leaves more work for maintainers and keeps the existing equipment in use. The buyer also has an unverified claim that the old units will be recycled.',
+    figureAfter: 'Read an improvement together with any shifted burden',
+    conceptFigures: {
+      'Write the service and the boundary first': 'same-number-of-lockers',
+      'Make uncertainty actionable': 'years-decide',
+    },
     concepts: [
       {
         title: 'Write the service and the boundary first',
@@ -59,6 +67,9 @@ export const accountabilityLessons = [
       ],
       text: 'Keep repair under consideration if it can safely provide the same service. Ask procurement to verify the supplier boundary, maintenance plan and handling route before claiming a net improvement. Record who will check actual uptime and energy after the choice.',
     }],
+    lab: 'locker-energy',
+    labPrompt: 'Read the totals after five years, then after ten. Next, give the repair parts some electricity of their own and see how the meeting point moves. Which estimate would you check first?',
+    labModelNote: 'Every year uses the same electricity, and both options give the same service. Electricity is only one burden. The lab does not cover emissions, waste or the safety of repairs.',
     questions: [
       { prompt: 'The replacement supplies only half the accessible compartments assumed in the repair option. Can you use the current five-year electricity total to choose?', answer: 'Redefine an equivalent service and account for the additional compartments or revised configuration. Keep the estimate for its actual scope and compare effects on the patrons who would otherwise lose access.' },
       { prompt: 'A buyer offers a verified recovery route, but repairers report repeated unsafe access during maintenance. What should be reopened?', answer: 'Reassess whether the repair option can operate within safe conditions. Record what the recovery route resolves for replacement and who verifies it. Compare remaining feasible options against equivalent service, energy and affected people.' },
@@ -72,8 +83,12 @@ export const accountabilityLessons = [
     outcome: 'Specify who benefits, who may be harmed, a usable fallback and an observable reason to stop the trial.',
     minutes: 19,
     prerequisites: ['decisions-outlive-release', 'design-for-privacy'],
-    illustration: false,
-    intuition: 'Fictional Amber Library evaluates artificial intelligence (AI) to route parcel assistance requests. In a replay, a test that runs past requests through the tool, people who use the main language often reach the right queue. Errors for a smaller language group may cause missed collection windows. Staff want the time savings so they can handle the backlog.',
+    intuition: 'A town reports that its buses are on time 97 days out of 100. If you live on the one route that is always late, that figure does not describe your mornings. An average can hide the people a service fails.\n\nFictional Amber Library evaluates artificial intelligence (AI) to route parcel assistance requests. In a replay, a test that runs past requests through the tool, people who use the main language often reach the right queue. Errors for a smaller language group may cause missed collection windows. Staff want the time savings so they can handle the backlog.',
+    figureAfter: 'Compare outcomes for the people exposed',
+    conceptFigures: {
+      'Define the action and its consequences': 'wrong-queue',
+      'Specify intervention, appeal and review before rollout': 'real-review',
+    },
     concepts: [
       {
         title: 'Define the action and its consequences',
@@ -81,17 +96,20 @@ export const accountabilityLessons = [
       },
       {
         title: 'Compare outcomes for the people exposed',
-        text: 'A subgroup is a subset with a shared characteristic relevant to the question. Compare an error count with the number of cases checked in that group. Report both counts and rates. A pooled rate can hide concentration of error, and a small sample can leave the true operating rate uncertain. Check the reliability of the human-labelled comparison, the staff judgements of the correct queue that the model is scored against, and use only the group data authorised for evaluation.',
+        text: 'A subgroup is a subset with a shared characteristic relevant to the question. Compare an error count with the number of cases checked in that group. Report both counts and rates.\n\nA pooled rate can hide concentration of error, and a small sample can leave the true operating rate uncertain.\n\nCheck the reliability of the human-labelled comparison, the staff judgements of the correct queue that the model is scored against, and use only the group data authorised for evaluation.',
       },
       {
         title: 'Specify intervention, appeal and review before rollout',
-        text: 'A meaningful human review requires time, relevant evidence, authority to change the action and a workable fallback. Recourse is a route for someone affected to question an outcome and get a correction where warranted. In the National Institute of Standards and Technology’s voluntary Artificial Intelligence Risk Management Framework, Govern sets responsibilities, Map describes context, Measure examines risks and Manage prioritises and responds to them. Translate those functions into named owners and conditions suited to your case.',
+        text: 'A meaningful human review requires time, relevant evidence, authority to change the action and a workable fallback. Recourse is a route for someone affected to question an outcome and get a correction where warranted.\n\nIn the National Institute of Standards and Technology’s voluntary Artificial Intelligence Risk Management Framework, Govern sets responsibilities, Map describes context, Measure examines risks and Manage prioritises and responds to them. Translate those functions into named owners and conditions suited to your case.',
       },
     ],
     examples: [{
       title: 'Read the routing trial by group',
       text: 'The replay misroutes 8 of 400 main-language requests (2%) and 6 of 30 additional-language requests (20%). The combined 14 of 430 is about 3.3%. The smaller denominator and replay conditions limit the inference, but the observed gap matters to the people waiting for help. Keep manual routing for live requests. Ask the service lead to approve a shadow trial, where model suggestions are recorded for evaluation and people still receive the manual decision, only after authorised data and staffing controls are in place. Agree on evidence required before any live change and give patrons a staffed correction route.',
     }],
+    lab: 'group-errors',
+    labPrompt: 'Check more main-language requests and watch the rate for everyone together. Did the service improve for the second group? Then check more additional-language requests and see what narrows.',
+    labModelNote: 'The main-language error rate is set to 2%. Both groups are rounded to whole requests, so a small test can miss the rate you aimed for. The interval covers chance in the sample. It does not cover a test that differs from real use.',
     questions: [
       { prompt: 'The chart shows a lower overall error rate after testing twice as many main-language requests. The additional-language error count and sample size are unchanged. What should you report?', answer: 'Report both sets of group counts and rates. A larger share of low-error cases can lower the aggregate while the observed error rate for people in the other group stays the same. Keep the separate evidence gap visible in the decision.' },
       { prompt: 'A policy calls a review human-led, but staff have no time to see the underlying request and cannot change the queue. What needs to change before live operation?', answer: 'Give staff access to the necessary evidence, enough time, clear override authority and a fallback. Test whether people can use the review channel and receive corrections. Keep the live decision on hold while those controls are unverified.' },
@@ -105,10 +123,14 @@ export const accountabilityLessons = [
     outcome: 'Produce an accountable record and revise it when a control or assumption changes.',
     minutes: 19,
     prerequisites: ['declare-and-manage-conflicts', 'coordinate-a-disclosure', 'compare-environmental-burdens', 'govern-ai-in-use'],
-    illustration: false,
     markdown: true,
     relevance: 'Optional preparation. Read [how to write a reviewable investigation record and reopening rule](#course/root-cause-analysis/write-the-investigation-record). A causal finding explains what the evidence supports. This lesson uses that finding to decide what should happen next.',
-    intuition: 'Amber Library has an artificial intelligence (AI) routing replay and a locker replacement estimate. The service director needs two separate decisions. A small shadow evaluation might help resolve uncertainty about the routing tool, while the capital decision depends on maintenance and end-of-use evidence.',
+    intuition: 'You find a note in your own handwriting that says “do not use the back burner”. You no longer know why. If it also said what you saw, you could decide whether it still matters.\n\nAmber Library has an artificial intelligence (AI) routing replay and a locker replacement estimate. The service director needs two separate decisions. A small shadow evaluation might help resolve uncertainty about the routing tool, while the capital decision depends on maintenance and end-of-use evidence.',
+    figureAfter: 'Define when to stop, revisit or close',
+    conceptFigures: {
+      'Write the finding and decision as separate claims': 'finding-and-decision',
+      'Specify what each person owns': 'who-owns-what',
+    },
     concepts: [
       {
         title: 'Write the finding and decision as separate claims',

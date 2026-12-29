@@ -5,7 +5,7 @@ import benchmarkUrl from './examples/benchmark.js?url&no-inline';
 import colonyUrl from './examples/colony.js?url&no-inline';
 import demoUrl from './examples/headless-demo.js?url&no-inline';
 import geometryUrl from './examples/hex-world.js?url&no-inline';
-import './labs/lab.css';
+import './labs/labs.css';
 
 const sourcesStart = plan.indexOf('## Sources');
 const coverageStart = plan.indexOf('## Coverage map');

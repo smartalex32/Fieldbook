@@ -5,6 +5,7 @@ import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
 import { labMetric, openLab } from './fixtures/picture-checks.js';
 import { checkCoursePictures } from './fixtures/sensing-pictures.js';
+import { eachEquation } from './fixtures/each-equation.js';
 
 const id = 'synthetic-aperture-radar-imaging';
 const course = courses.find(entry => entry.id === id);
@@ -77,7 +78,7 @@ test.describe('Synthetic aperture radar', () => {
     for (const lesson of course.lessons) {
       await page.goto(route(lesson.id));
       const equations = main.locator('#concepts .equation-trigger.equation-display');
-      for (const equation of await equations.all()) {
+      for await (const equation of eachEquation(page, equations)) {
         await equation.press('Enter');
         const definitions = page.getByRole('tooltip');
         await expect(definitions.getByRole('term').first()).toBeVisible();
@@ -91,7 +92,7 @@ test.describe('Synthetic aperture radar', () => {
     const equations = main.locator('.equation-trigger');
     await expect(main.locator('.equation-trigger').first()).toBeVisible();
     expect(await equations.count()).toBeGreaterThanOrEqual(course.reference.equations.length);
-    for (const equation of await equations.all()) {
+    for await (const equation of eachEquation(page, equations)) {
       await equation.press('Enter');
       const definitions = page.getByRole('tooltip');
       await expect(definitions.getByRole('term').first()).toBeVisible();

@@ -99,14 +99,35 @@ Prerequisites are the minimum earlier concepts used in each lesson. F indicates 
 
 The course has 19 lessons for a total of **384 min**, including 294 min of lesson work, 30 min of unit checks and 60 min of capstone work. The last unit has four lessons to give compliance evidence its own worked example.
 
-## Labs
+## Drawings and labs
 
-| Lab | Controls and starting observation | Limit and contrast |
+Every lesson opens with an everyday comparison and has three drawings and one lab. Captions are in `content/diagrams.js` and drawings in `figures/`. Calculations are in `labs/models.js` and `labs/delivery-models.js`.
+
+The colours have the same meaning as in Applied Cryptography: orange is unchecked data, blue is the system’s own parts, violet is a credential, green is allowed, red is refused or lost, amber is a rule, limit or time, and grey is unused.
+
+| Lesson | Lab | Opens with |
 | --- | --- | --- |
-| Pipeline | Job ordering and eligible runner count. With two runners and stage barriers, 18 min elapse. | Removing artificial dependencies yields 15 min with the same two runners. Unlimited eligibility gives a 14 min DAG critical path. Durations are fixed, starts use listed order for ties, and queue delay from other pipelines is excluded. |
-| Dependency | Connectivity, cached downloads, exact mirror snapshot and advisory age. A cold cache plus complete mirror still produces an eligible build. | A warm cache cannot fill a missing approved mirror input. A valid build with advisory data older than the exercise policy of seven days is held. The model uses facts about inputs, no packages or scans. |
-| Deployment | Traffic fraction, next-release error percentage, schema compatibility and rollback request. A healthy 10% canary stays within its service limit. | On breach, the lab shows a rollback only while the previous image can read current state. Fixed traffic/statistics model omits sampling variance, migration mechanics and delayed effects. |
-| Failure | Fault and available evidence layers. The default case shows stale observations at ingest. | Add build, admission and runtime records and localise missing inputs, refused admission, incompatible state or unreachable ingest. Exclusive faults and known records replace real diagnostics. |
+| `delivery-lifecycle` | `install-release`: the day of installation and the day of release | Installed Monday, on from Wednesday |
+| `git-integration` | `combined-check`: branch alone, merged result and merge train | Branch alone, green |
+| `continuous-practices` | `release-trigger`: how long changes wait and how many go out together | An operator, Tuesday and Thursday |
+| `pipeline-graphs` | `pipeline`: job order, dependencies and runner slots | Stage barriers, 2 slots, 18 min |
+| `build-inputs` | `dependency`: mirror, cache and outside source | Complete mirror, cold cache |
+| `test-evidence` | `test-scope`: which test covers a planted fault | Wrong conversion, unit test |
+| `release-artifacts` | `keep-for-rollback`: how long each copy is kept | Needed on day 60, not published |
+| `container-pipeline` | `image-platform`: tag, index and platform image | Station asks by tag, arm64 not tested |
+| `environment-promotion` | `deploy-queue`: two overlapping installations | 4 min at once, older version stays |
+| `configuration-and-secrets` | `credential-lifetime`: how long a copied credential works | 10 min, copied in minute 5 |
+| `deployment-recovery` | `deployment`: canary share, error rates and rollback | 10% of requests, 2% errors |
+| `gitops-reconciliation` | `reconcile`: changes by hand and in the record | Record and station agree on B |
+| `defensive-checks` | `scan-gate`: three reports behind green jobs | One finding and one missing report |
+| `software-inventory` | `advisory-match`: what a list recorded during the build and an image list show | encoder-lib 2.3, build list |
+| `signing-and-provenance` | `admission-check`: six checks in order | Held at the builder |
+| `restricted-delivery` | `dependency`, with the age of the advisory data | 3 days old, may go on |
+| `release-observability` | `failure`: four cases and their records | Case A, no record open |
+| `delivery-metrics` | `lead-time`: waiting time and pipeline time | 50 + 15 + 25 = 90 min |
+| `release-evidence` | `release-sample`: records looked at in one quarter | 1 of 40 |
+
+The times, limits and versions are examples. No lab contacts a runner, a registry or a cluster.
 
 ## Notation and measurement
 

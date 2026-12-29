@@ -81,15 +81,32 @@ The two independent syllabus anchors below were opened on 9 December 2026. Cours
 | Sensitivity and decisions under uncertainty | `test-what-could-change` (intro), `sensitivity-and-switching`, `scenario-economics` | Start from the comparable lifecycle ledgers. Sensitivity varies one parameter before the scenario exercise changes grouped assumptions. |
 | Engineering recommendation | `make-the-evidence-reusable` (intro), `infrastructure-and-energy`, `software-investment`, `investment-evidence`, then the course capstone | Infrastructure and software examples use engineering constraints and uncertainty checks already introduced. The last practice records assumptions, boundaries and monitoring triggers. |
 
-## Models and graphical explanations
+## Drawings
 
-| Relationship | Planned illustration or lab | Verification witness |
-| --- | --- | --- |
-| Cash-flow dates and time-value equivalence | Signed timeline figure and discount ledger lab with rate and timing controls. | Six annual receipts of 20 at 5% have present value 101.5138. If paid at the start of each period, the value is 106.5895. |
-| Discount rate and root ambiguity | NPV profile lab with ordinary and nonconventional flows. Distinguish root markers from the chosen discount rate. | The flow [−100, 230, −132] has roots at 10% and 20%. At 15% its NPV is positive. A low NPV at a chosen rate diagnoses the decision independently of a headline IRR. |
-| Service life, replacement and residual credits | Lifecycle ledger lab and defender/challenger lab. Show mutually exclusive alternatives with a common service requirement. | On the eight-year fixture at 5%, the two costs are 247.4619 and 232.1456. The challenger has a five-year annual cost of 22.3585. The defender's first two marginal costs are 21.25 and 24.95. |
-| Cost uncertainty and crossing | Decision-margin profile with price multiplier and documented economic switch. Separate probability and scenario interpretation. | At 5%, the two life cycle designs tie when the energy-price multiplier is approximately 0.6050. At 1.0 the efficient alternative saves approximately 15.3163 in present-value terms. |
-| Evidence from other engineering domains | Contextual illustrations for ledger boundaries, equipment replacement, depreciation and service-equivalent software delivery. | A model must keep excluded service and accounting changes visible in its comparison notes. |
+Every lesson opens with an everyday comparison and has two or three drawings beside the concepts they explain, 77 in all. The captions are in [diagrams.js](../src/courses/engineering-economics/content/diagrams.js) and the drawings are in the [figures folder](../src/courses/engineering-economics/figures/). One colour keeps one meaning in every drawing and lab. The list is in the comment in [parts.jsx](../src/courses/engineering-economics/figures/parts.jsx). All amounts are invented examples, and the drawings use the same functions as the labs where a number is calculated.
+
+## Labs
+
+Introductory lessons have no lab. The formulas are in [models.js](../src/courses/engineering-economics/labs/models.js).
+
+| Lesson | Lab | Opening settings | Verification witness |
+| --- | --- | --- | --- |
+| `discount-and-compound` | Compare the timing of receipts | 5%, six receipts of 20 at year end | 101.51 today, or 106.59 when each receipt moves to the start of its year |
+| `uniform-and-changing-series` | Value payments that grow | First payment 4, 1 added each year, 5% | 4, 5 and 6 at 10% are worth 12.28 |
+| `price-basis-and-rates` | Match the rate to the money | Prices rise 3%, nominal rate 8%, ten years | Both correct routes agree at every setting. Over one year they give 95.37. |
+| `net-present-value-and-annual-worth` | Build a net present value | Pay 100, receive 60 twice, 5% | 11.56, or 6.22 a year |
+| `internal-rate-of-return` | Inspect an NPV profile and its roots | Closing obligation, 15% | Roots at 10% and 20%, and 0.19 at 15% |
+| `benefit-cost-and-break-even` | Find the sales that cover the costs | Fixed 50, price 9, unit cost 4, 14 sold | Break-even at 10 units |
+| `build-life-cycle-cost` | Compare pump life-cycle ledgers | Eight years, 5% | 247.46 and 232.15 |
+| `unequal-lives` | Cover the same years of service | Eight years, unit B lasts ten and costs 80 | Two units at 40 cost 72.91 today |
+| `keeping-or-replacing` | Compare defender and challenger costs | 5%, new pump 70 | 21.25 and 24.95 against 22.36 a year |
+| `economic-life` | Find the cheapest year to replace | Price 60, 70% of value kept, upkeep 6 growing by 3 | Year five, 23.74 a year |
+| `depreciation-and-book-value` | Share a cost over its life | Ten years, residual 10, 20% share | 73 after three years and 64 after two |
+| `tax-cash-flow` | See what a deduction is worth | Savings 80, deduction 30, 25% | 12.50 tax and a gain of 7.50 |
+| `sensitivity-and-switching` | Find the pump cost switching price | Base price, 5% | Tie at 0.605 of the base price |
+| `scenario-economics` | Weigh three possible outcomes | 25% chance of −4, 50% of 12, 25% of 28 | Average 12 with a 25% chance of a loss |
+| `infrastructure-and-energy` | Compare pumps over a real year | 1,000 hours at full flow, 3,000 at low flow, 0.15 a kWh | 44,000 and 36,500 kWh |
+| `software-investment` | Follow the cost of a platform move | Move 90, saving 30, one shared year, four years | −2.67 today |
 
 ### Amberwater capstone
 
@@ -101,6 +118,6 @@ The [Batch 12 visual decisions](batch-12/visual-design.md#engineering-economics)
 
 ## Registered integration evidence
 
-The Engineering practice catalog registers 28 lessons in eight units, with five labs, six figure placements, 39 glossary entries and 31 scored questions across 13 assessments. Study time is 568 minutes including eight unit reviews and the capstone. The integrated course links four optional preparation lessons for powers and rates, engineering trade studies, uncertainty, and infrastructure costs.
+The Engineering practice catalog registers 28 lessons in eight units, with 16 labs, 77 drawings, 41 glossary entries and 31 scored questions across 13 assessments. Study time is 568 minutes including eight unit reviews and the capstone. The integrated course links four optional preparation lessons for powers and rates, engineering trade studies, uncertainty, and infrastructure costs.
 
 The full PostgreSQL-backed Node run passed 704 tests without skips at the first registration. Type checking, the production build and 18 course browser checks in Chromium and WebKit passed. The two engines exercised 320 and 1,280 px in both themes, 200% text, keyboard reset and touch. The focused cases checked year-zero receipts, two IRR roots, the year-six renewal, comparable ledgers and the 0.605 energy-price switch. The Impeccable detector reported no findings in the checked course files. The reviewed revision has 41 glossary entries. Five focused Node checks and all 18 production browser checks passed after the changes, including first-year equality and keyboard access to both ends of a wide ledger. Human subject-matter approval is pending.

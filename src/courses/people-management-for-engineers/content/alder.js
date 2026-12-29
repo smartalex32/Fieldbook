@@ -1,4 +1,4 @@
-export const authority = 'At Alder, Mira manages work assignments and support. Inez owns technical acceptance and operational readiness. Ari owns shared delivery commitments and approves borrowed staffing. Rowan is the People partner, a human resources adviser who helps route formal concerns. The approved hiring authority owns selection and offers. A separate reporting channel handles concerns involving the manager.';
+export const authority = 'At Alder, Mira manages work assignments and support. Inez owns technical acceptance and operational readiness.\n\nAri owns shared delivery commitments and approves borrowed staffing. Rowan is the People partner, a human resources adviser who helps route formal concerns. The approved hiring authority owns selection and offers. A separate reporting channel handles concerns involving the manager.';
 
 export const handoffs = {
   expectation: 'The day-1 work agreement requires a verification link in each handoff before review. Inez can approve an alternate evidence path.',
@@ -18,4 +18,4 @@ export const workload = {
 
 export const starter = 'Niko can identify when to stop and whom to contact in a paired sandbox rehearsal. In the next rehearsal, the runbook link fails and Niko asks Devon for help. There is no observed independent recovery rehearsal yet. Devon can pair again after the link is fixed. Inez decides operational readiness using the local checklist.';
 
-export const report = 'After speaking up about a stale build-status signal, an engineer reports that a colleague suggested speaking up could cost them future on-call assignments. This is a report of a concern. The case supplies no determination about the allegation.';
+export const report = 'After speaking up about a stale build-status signal, an engineer reports that a colleague suggested speaking up could cost them future on-call assignments, the periods when somebody must be ready to answer an alarm. This is a report of a concern. The case supplies no determination about the allegation.';

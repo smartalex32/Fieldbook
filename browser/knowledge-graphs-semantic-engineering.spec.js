@@ -4,6 +4,7 @@ import { checkCourseExperience, expectLessonFigures } from './fixtures/course-ex
 import { labelProblems } from './fixtures/label-problems.js';
 import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
+import { eachEquation } from './fixtures/each-equation.js';
 
 const id = 'knowledge-graphs-semantic-engineering';
 const course = catalog.coursesById.get(id);
@@ -258,7 +259,7 @@ test.describe('Knowledge Graphs', () => {
           await enlargeText(page);
           const equations = main.locator('.equation-trigger.equation-display');
           await expect(equations.first()).toBeVisible();
-          for (const equation of await equations.all()) {
+          for await (const equation of eachEquation(page, equations)) {
             await equation.press('Enter');
             const definitions = page.getByRole('tooltip');
             await expect(definitions.getByRole('term').first()).toBeVisible();

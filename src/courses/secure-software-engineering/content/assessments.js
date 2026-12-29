@@ -97,12 +97,12 @@ export const capstone = {
   title: 'Case review · Cedar Watch release R42',
   description: 'Build a traceable release decision for the two-tenant monitoring app. The scored choices check interpretation. Use the evidence ledger and criteria to review the project separately.',
   task: [
-    'You are reviewing **Cedar Watch R42** for North and South Stations. Viewers read, operators also acknowledge alerts, and an authorised approver other than the requester decides an export. The export worker uses one approved archive. Review the release using the course’s five local labs.',
+    'You are reviewing **Cedar Watch R42** for North and South Stations. Viewers read, operators also acknowledge alerts, and an authorised approver other than the requester decides an export. The export worker uses one approved archive. Review the release using the course’s local labs.',
     '',
     '1. Trace queue delivery and the destination flow in the DFD. Mark the zone change, trusted job facts, current authority and safe behaviour if policy is unavailable.',
     '2. Record results for 32 samples at 128 bytes and at 127 bytes. In the state lab, run Jules first with Lee using the original snapshot. Then reverse the order with the second operator using the refreshed version.',
     '3. Check Morgan and Riley on North export approval under active membership. Repeat a North read on the South alert and a North read with inactive membership. Identify the first denying rule for each denial.',
-    '4. Compare the sealed packet and mixed-digest packet. Give the release decision, name the evidence owner and say what deployed check or human decision remains.',
+    '4. In the release evidence lab, compare “All four fit” with “Mixed artifact digests”. Give the release decision, name the evidence owner and say what deployed check or human decision remains.',
     '5. A synthetic advisory now applies to a dependency reached by approved exports. Explain how to confirm the affected deployment, contain scope, assign remediation, monitor the fix and coordinate communications.',
     '',
     '| Requirement | Method and input | Candidate and scope | Expected and observed result | Limitation and owner |',
@@ -113,7 +113,7 @@ export const capstone = {
     '| CW-04 Approved exports | Record requester and approver decisions | | | |',
     '| CW-05 Runtime release evidence | Compare the two release packets | | | |',
     '',
-    'For self-review after recording your results, compare these model outputs. The exact-size batch passes and the short batch fails. Each run commits one acknowledgement at version 5. The other operator gets either “Stale version” or “Already acknowledged”. The model denies Morgan’s self-approval and allows Riley’s approval. Cross-tenant and inactive access are denied. The sealed packet meets the model policy. The mixed packet is held for a deployment check bound to R42. These references are fixture expectations.',
+    'For self-review after recording your results, compare these model outputs. The exact-size batch passes and the short batch fails. Each run commits one acknowledgement at version 5. The other operator gets either “Stale version” or “Already acknowledged”. The model denies Morgan’s self-approval and allows Riley’s approval. Cross-tenant and inactive access are denied. “All four fit” meets the model policy. “Mixed artifact digests” is held for a deployment check bound to R42. These references are fixture expectations.',
   ].join('\n'),
   criteria: [
     'Label both export flows and name their validating service, independent network enforcement and safe failure outcome.',

@@ -5,7 +5,7 @@ export const pilotRequirement = {
 };
 
 export const roleCard = [
-  '**Mara, technical lead.** Decides which design to recommend and may approve technical entry to a one-gallery pilot under the charter. Maintains the technical record and reopens it when a stated trigger occurs.',
+  '**Mara, technical lead.** Decides which design to recommend and may approve technical entry to a one-gallery pilot under the charter. Technical entry means Mara agrees that the tested build is sound enough to be put forward for the pilot. It does not switch anything on. Nadia decides that. Mara also maintains the technical record and reopens it when a stated trigger occurs.',
   '**Ivo, Collections Data steward.** Owns the archive importer. Challenges evidence and must approve any change to the accepted archive contract. Directs his team’s implementation when work is agreed.',
   '**Nadia, Gallery Operations lead.** Confirms evidence from the rollback rehearsal, reserves the operating window and authorises or withholds live pilot activation. Owns the operating hold and recovery response.',
   '**Leena, engineering manager.** Confirms engineering availability and resolves staffing conflicts. Holds formal employment and performance responsibilities.',
