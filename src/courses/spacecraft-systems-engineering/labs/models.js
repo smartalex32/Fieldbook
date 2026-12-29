@@ -446,6 +446,10 @@ export const MATERIALS = {
 /** Specific stiffness E/ρ in m²/s². */
 export const specificStiffness = material => material.modulusPa / material.density;
 
+/** Illustrative launcher requirement for Larkspur Concept. */
+export const MIN_LATERAL_FREQUENCY_HZ = 25;
+export const meetsLateralFrequency = frequencyHz => frequencyHz >= MIN_LATERAL_FREQUENCY_HZ;
+
 /** Natural frequency of a single mass on a spring: f = √(k/m) / 2π. */
 export function springFrequency({ stiffnessN_M, massKg }) {
   return Math.sqrt(stiffnessN_M / massKg) / (2 * Math.PI);
