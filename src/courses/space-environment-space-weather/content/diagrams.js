@@ -251,4 +251,44 @@ export const diagrams = {
     'A late pulse and a weak pulse',
     'The middle group has shifted in time. In the last group the peaks stay in place but their strengths change. The pulse shapes are schematic.',
   ],
+  'chip-track': [
+    'A particle crosses one memory cell',
+    'The particle leaves charge along its track. One cell changes from 1 to 0 while the neighbouring cell keeps its value.',
+  ],
+  'shield-path': [
+    'A second path to the chip',
+    'A particle slowing in the 2.5 mm shield can create an X-ray that reaches the silicon. The thickness is 0.25 cm.',
+  ],
+  'dose-unit': [
+    'One joule shared over different masses',
+    'When the same energy is spread over twice the mass the absorbed dose halves.',
+  ],
+  'shield-column': [
+    'How much metal lies in the way?',
+    'The face-on path crosses 0.675 g/cm² of aluminium. A slanting particle passes through more metal in the same sheet.',
+  ],
+  'shield-dose': [
+    'Where extra shielding helps most',
+    'For option B the example curve falls fastest through the first few millimetres. At 2.5 mm the dot gives about 2.56 krad(Si) in three years.',
+  ],
+  'trapped-charge': [
+    'A shift in switching voltage',
+    'Positive charge trapped in the oxide can shift the voltage where current begins to rise. The curves show a possible change in current, with no calibrated scale.',
+  ],
+  'moved-atom': [
+    'One atom out of place',
+    'Eight of the original nine sites still hold atoms. The open ring marks the vacancy left by the displaced atom.',
+  ],
+  'dose-gate': [
+    'How much room remains?',
+    'A 30 krad(Si) rating exceeds the 5.12 krad(Si) requirement by 24.88 krad(Si). This checks cumulative ionising dose alone.',
+  ],
+  'charge-pulse': [
+    'Which pulse crosses the threshold?',
+    'The dashed line is the critical charge. The first pulse peaks at 0.8 times that value and the second at 1.2 times it.',
+  ],
+  'bin-sum': [
+    'Only one bin contributes',
+    'Multiply each flux per cm² per day by its own area in cm² per device. The first product vanishes despite the larger flux. Multiply the sum by 365.25 for a year.',
+  ],
 };

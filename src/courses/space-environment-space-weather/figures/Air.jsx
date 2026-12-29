@@ -87,7 +87,7 @@ function Face(){
 }
 
 function Decay(){
-  const low=orbitalLifetime(),high=orbitalLifetime({startKm:700});
+  const low=orbitalLifetime({}),high=orbitalLifetime({startKm:700});
   return <Graph x={[0,10,30,50,70]} y={[150,450,700]} top="Height (km)" bottom="Years from start" line={high.track} at={[[high.years,150]]}>
     {(x,y)=><>
       <Line d={'M'+low.track.map(([t,h])=>x(t)+' '+y(h)).join('L')} width={3} color={c.secondary}/>

@@ -439,3 +439,16 @@ test('density and radio comparisons reproduce both heights and arrival markers',
   }
   for(const [n,f,delay] of [[10,1,13.44],[10,2,3.36],[0,.5,0],[50,.5,268.85]]) near(m.pulseDelayNs(n,f),delay,.01);
 });
+
+test('device threshold changes leave the incident bins fixed',()=>{
+  for(const [threshold,rate] of [[5,.00047987],[10,.00022341],[100,0]]){
+    const r=m.singleEventRate({device:{threshold}});
+    assert.equal(r.bins.length,120);
+    near(r.perYear,rate,1e-8);
+  }
+  for(const [regime,total] of [['leo-low',.80054],['leo-polar',2.55767]]){
+    const r=m.doseMargin({regime,shieldMm:2.5,years:3});
+    near(r.dose,total,.00001);
+    near(r.required,2*total,.00002);
+  }
+});
