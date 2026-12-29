@@ -7,6 +7,10 @@ import course from '../src/courses/satellite-navigation-precision-timing/course.
 import {
   correctionBudget, holdoverBudget, positionEstimate, rangeReading, timingDecision,
 } from '../src/courses/satellite-navigation-precision-timing/labs/models.js';
+import { audit, inertialGap, outage } from '../src/courses/satellite-navigation-precision-timing/labs/assurance.js';
+import {
+  clockOffset, commonView, coverageMinutes, markHeight, northProjection, phaseReading, ringRadius, skyPoint, visibility,
+} from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
 
 const near = (value, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(value - expected) <= tolerance, value + ' differs from ' + expected);
@@ -212,8 +216,6 @@ test('holdover counts the inclusive limit and passive discrepancies without chan
   assert.equal(timingDecision(0, 2, 'unknown'), null);
 });
 
-import { skyPoint, visibility } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
-
 test('the eastern ridge masks a higher part of the sky and includes the boundary', () => {
   assert.deepEqual(visibility(90,15), {cutoff:20,margin:-5,visible:false});
   assert.equal(visibility(270,15).margin,5);
@@ -223,8 +225,6 @@ test('the eastern ridge masks a higher part of the sky and includes the boundary
   assert.deepEqual(skyPoint(100,100,90,90,15),[175,100]);
   assert.deepEqual(skyPoint(100,100,90,270,90),[100,100]);
 });
-
-import { markHeight, northProjection, ringRadius } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
 
 test('shell tangency, signed geoid separation and opposite moves have different limits', () => {
   near(ringRadius(2),Math.sqrt(24));
@@ -262,8 +262,6 @@ test('correction signs are independent of spread and of evidence availability', 
   near(positionEstimate(90,'redundant',0).pdop*13,32.7159492,1e-6);
 });
 
-import { coverageMinutes, phaseReading } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
-
 test('whole cycles change distance without moving the dial, while coverage can be split',()=>{
   for(const [whole,part,path] of [[118,0,22.42],[120,.25,22.8475],[121,.25,23.0375],[121,.35,23.0565],[122,.99,23.3681]]){
     near(phaseReading(whole,part).path,path);
@@ -273,8 +271,6 @@ test('whole cycles change distance without moving the dial, while coverage can b
   assert.equal(coverageMinutes([[0,8]]),8);
 });
 
-import { clockOffset, commonView } from '../src/courses/satellite-navigation-precision-timing/labs/observations.js';
-
 test('offset includes its initial value and subtracting negative delay increases the clock difference',()=>{
   assert.deepEqual([2,0,-2].map(rate=>clockOffset(60,rate)),[85,-35,-155]);
   assert.equal(clockOffset(17.5,2),0);
@@ -283,8 +279,6 @@ test('offset includes its initial value and subtracting negative delay increases
   assert.equal(clockOffset(0,5),-35);
   for(const delay of [-20,-8,0,8,20])assert.deepEqual(commonView(delay),{raw:33,corrected:33-delay,spread:5});
 });
-
-import { audit, inertialGap, outage } from '../src/courses/satellite-navigation-precision-timing/labs/assurance.js';
 
 test('a five-minute job excludes its ending minute and a one-minute outage preserves availability',()=>{
   for(let start=0;start<10;start++){

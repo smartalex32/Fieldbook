@@ -8,7 +8,7 @@ const documents = [
   ['Curriculum and cases', [
     '## Coverage map',
     '| Stage | Curriculum coverage |\n| --- | --- |\n| Receiving and fitting | Colorado ASEN 5090 topics 1–4 and UN modules I, II and V |\n| Errors and correction methods | UN module III and the relevant parts of modules VIII and IX |\n| Clocks and station decisions | Colorado topic 5 and UN modules I, VI, VII and IX, with NIST timing and resilience guidance |',
-    'The course covers survey and environmental instrumentation, then moves to a synthetic capstone. Orbit propagation, filter design, embedded hardware and field data standards are further study. The course diagrams are original and the measurements and alerts are fixed teaching fixtures.',
+    'The course covers survey and environmental instrumentation, then moves to a synthetic capstone. Orbit propagation, filter design, embedded hardware and field data standards are further study. The course diagrams are original and the measurements and alerts are invented teaching examples.',
     links(s.colorado, s.un, s.constellations),
   ].join('\n\n')],
   ['Public navigation references and editions', [

@@ -1,5 +1,6 @@
 import { devices, expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
+import { labelProblems } from './fixtures/label-problems.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance, reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
@@ -130,14 +131,9 @@ test.describe('Satellite Navigation & Precision Timing', () => {
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
           const figures = page.locator('.static-illustration > svg');
           await expect(figures).toHaveCount(1 + Object.keys(lesson.conceptFigures ?? {}).length);
-          expect(await figures.evaluateAll(elements => elements.every(element => {
-            const { width, height } = element.viewBox.baseVal;
-            return [...element.querySelectorAll('text')].every(text => {
-              const bounds = text.getBBox();
-              return bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width
-                && bounds.y + bounds.height <= height;
-            });
-          })), lesson.id).toBe(true);
+          // Paired sky plots scale and translate their labels into the outer view.
+          await page.evaluate(() => document.fonts.ready);
+          await expect.poll(() => figures.evaluateAll(labelProblems), lesson.id).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }
       });

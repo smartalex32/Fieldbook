@@ -100,8 +100,9 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
     <Legend items={[
       ['Allowance', 'var(--chart-primary)', 'dashed'],
       ['100 ns requirement', 'var(--chart-warning)', 'dashdot'],
-      ['Check inside bound', 'var(--lab-success)', 'marker'],
-      ['Check exceeds bound', 'var(--lab-danger)', 'marker'],
+      ['Check inside bound', 'var(--lab-success)', 'square'],
+      ['Check exceeds bound', 'var(--lab-danger)', 'square'],
+      ['Selected allowance', 'var(--chart-primary)', 'open'],
       ['Growth fan', 'var(--chart-primary)', 'band'],
     ]} />
     <ExactValues title="Inspect exact clock values" columns={['Quantity', 'Value']} rows={[
@@ -114,6 +115,6 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
     <ExactValues title="Read the frozen independent clock checks" columns={['Elapsed time', 'Observed offset', 'Comparison with the model']}
       rows={timing.checked.map(point => [point.elapsedS + ' s', signed(point.offsetNs) + ' ns',
         (point.elapsedS > elapsed ? 'Future check. ' : '') + (point.withinBound ? 'Inside or at bound' : 'Exceeds bound')])} />
-    <p className="lab-caption">The dashed line and hollow point show a magnitude allowance under a bounded rate error, and the shaded fan is its growth above the initial allowance. The dash-dot line marks the inclusive timestamp requirement and the red marker shows where the allowance reaches it. The two squares are magnitudes of fixed synthetic observations from an independent clock. A hollow square is a check later than the selected time. This example needs comparable independent evidence to confirm performance at any other time.</p>
+    <p className="lab-caption">The dashed line gives the allowance at each time. The hollow circle marks the selected time. The shaded area shows growth above the initial 20 ns. The dash-dot line marks the inclusive timestamp requirement and the red marker shows where the allowance reaches it. The two squares are magnitudes of fixed synthetic observations from an independent clock. A hollow square is a check later than the selected time. This example needs comparable independent evidence to confirm performance at any other time.</p>
   </Lab>;
 }

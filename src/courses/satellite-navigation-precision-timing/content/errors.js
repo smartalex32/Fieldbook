@@ -66,7 +66,7 @@ export const errors = [
     },
     title: 'Budget spread separately from signed error',
     summary: 'A survey team needs to understand both where its readings land and how widely they vary.',
-    outcome: 'Combine independent uncertainty components and recognize a shared bias that the calculation leaves out.',
+    outcome: 'Combine independent uncertainty components and recognise a shared bias that the calculation leaves out.',
     prerequisites: ['range-errors', 'geometry-and-dop'],
     relevance: 'Optional refresher on fitting with one set of readings and checking with another. [Fit and check a calibration](#course/instrumentation-measurement-science/fit-and-check-calibration)',
     sources: [s.geometry, s.measurements],

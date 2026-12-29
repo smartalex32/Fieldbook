@@ -247,7 +247,7 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
     </>}>
     <Legend items={[
       ['Cardinal satellite', 'var(--chart-blue)', 'marker'],
-      ['Satellite H', 'var(--chart-primary)'],
+      ['Satellite H', 'var(--chart-primary)', 'diamond'],
       ...(showFit ? [['Mismatched observation', 'var(--lab-danger)', 'dotted']] : []),
       ...(integrity ? [['Residual screen', 'var(--chart-warning)', 'dashed']] : showFit ? [['Residual', 'var(--chart-blue)', 'band']] : [['Horizontal spread', 'var(--chart-blue)', 'band']]),
     ]} />
@@ -261,6 +261,6 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
     {showGeometry && resolved && <ExactValues title="Inspect normalised covariance diagonal"
       columns={['State', 'Variance multiplier']} rows={['East', 'North', 'Up', 'Clock range']
         .map((name, index) => [name, result.covarianceDiagonal[index].toFixed(6)])} />}
-    <p className="lab-caption">Cardinal observations are filled circles and satellite H is a hollow diamond. When H and north share an elevation, the outline surrounds the north circle. {showFit ? 'Each bar is one satellite’s observed-minus-fitted residual.' : 'The ellipse and gauge show square roots of the normalised covariance diagonal, so they ignore correlations.'} The table gives the four signed slopes for each row and its rounded readings. The observations are synthetic range differences near one station and at one reception epoch. The fit uses fixed line-of-sight rows, equal independent range variance and a single clock. {integrity ? 'The ' + RESIDUAL_WARNING_M.toFixed(2) + ' m threshold is an illustrative consistency screen. A small residual does not establish accuracy or integrity.' : 'Test field accuracy against a compatible independent reference.'}</p>
+    <p className="lab-caption">Cardinal observations are filled circles and satellite H is a hollow diamond. When H and north share an elevation, the outline surrounds the north circle. {showFit ? 'Each bar is one satellite’s observed-minus-fitted residual.' : 'The ellipse and gauge show square roots of the normalised covariance diagonal, so they ignore correlations.'} The table gives the four signed slopes for each row and its rounded readings. All readings are invented for one place and time. The fit uses fixed line-of-sight rows, equal independent range variance and a single clock. {integrity ? 'The ' + RESIDUAL_WARNING_M.toFixed(2) + ' m threshold is an illustrative consistency screen. A small residual does not establish accuracy or integrity.' : 'Test field accuracy against a compatible independent reference.'}</p>
   </Lab>;
 }

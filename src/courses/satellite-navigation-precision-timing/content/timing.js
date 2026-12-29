@@ -115,7 +115,7 @@ Let \(U_0\) be the starting magnitude allowance in nanoseconds, \(r\) a maximum 
     example: ['Forty seconds under the chosen conditions', 'The station starts at a 20 ns magnitude allowance. Testing supplies a maximum rate error of 2 parts per billion for this run. Thirty seconds add up to 60 ns, for a total of 80 ns. At 40 s the allowance reaches 100 ns, which meets the inclusive requirement. At 41 s the allowance is 102 ns, so the timing service should degrade or switch to a verified independent reference.'],
     practice: [
       ['At 4 parts per billion with the same 20 ns initial allowance, how long can the model stay within 100 ns?', 'The margin is 100 − 20 = 80 ns. Divide by 4 ns/s to get 20 s, including the boundary.'],
-      ['The local clock is still within its allowance and a new receiver timestamp disagrees with an independent clock. What should happen?', 'Keep the new report out of normal synchronized service. Mark the quality state, retain observations and compare with the approved independent reference before resuming.'],
+      ['The local clock is still within its allowance and a new receiver timestamp disagrees with an independent clock. What should happen?', 'Keep the new report out of normal synchronised service. Mark the quality state, retain observations and compare with the approved independent reference before resuming.'],
     ],
     check: ['With a 20 ns starting allowance and 2 ns/s rate bound, what does the model report after 41 seconds?', ['A magnitude allowance of 82 ns', 'A magnitude allowance of 62 ns', 'A signed clock offset of +102 ns', 'A magnitude allowance of 102 ns'], 3, 'The allowance is 20 + 2 × 41 = 102 ns. It exceeds the 100 ns requirement and gives no sign.'],
   }),
