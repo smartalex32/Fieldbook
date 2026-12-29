@@ -145,7 +145,10 @@ export const forces = [
   },
   {
     id: 'work-energy-power',
-    intuition: 'Two hoists raise the same sampler through the same distance. They transfer the same energy in an ideal lift, but the faster hoist must supply it at a greater rate.',
+    lab: 'lift',
+    labPrompt: 'Halve the lift time from 4 s to 2 s. Compare the input and useful power. Then raise efficiency to 100%. Where does the lost power go?',
+    labModelNote: 'At 75% efficiency the motor supplies 98 W over 4 s and 196 W over 2 s. A real motor can need more power while starting.',
+    intuition: 'Why does a faster hoist need a bigger motor? Two hoists raise the same sampler through the same distance. They transfer the same energy in an ideal lift, but the faster hoist must supply it at a greater rate.',
     title: 'Work, energy and power',
     summary: 'Calculate lift energy, frictional losses and the rate at which a station drive must supply them.',
     outcome: 'Build a signed energy budget and calculate average and instantaneous power.',
@@ -154,11 +157,11 @@ export const forces = [
     concepts: [
       {
         title: 'Force along motion does work',
-        text: String.raw`A force transfers energy by work \(W=\int \mathbf F\cdot d\mathbf r\). Here \(W\) is in joules (J), force \(\mathbf F\) is in N and the displacement increment \(d\mathbf r\) is in m. A constant force does \(Fd\cos\theta\) of work over distance \(d\) at angle \(\theta\) to the displacement. A stationary support can exert a force while doing zero mechanical work.`,
+        text: String.raw`Only the part of a pull along the movement counts towards work. Multiply this part by the distance moved. The dot between the vectors picks out that component. The integral adds the work of many small moves to give \(W=\int \mathbf F\cdot d\mathbf r\). Here \(W\) is in joules (J), force \(\mathbf F\) is in N and the displacement increment \(d\mathbf r\) is in m. A constant force does \(Fd\cos\theta\) of work over distance \(d\) at angle \(\theta\) to the displacement. A stationary support can exert a force while doing zero mechanical work.`,
       },
       {
         title: 'Choose where you track energy',
-        text: String.raw`Net work on a particle equals the change in kinetic energy \(K=\tfrac12mv^2\) (J), with mass \(m\) in kg and speed \(v\) in m/s. Include Earth in the system to track a near-surface gravitational potential change \(mg\Delta y\) (J), where \(\Delta y\) is height change in m. A linear spring with stiffness in N/m stores half the stiffness times the squared displacement in J. Include the rubbing surfaces to trace lost mechanical energy to internal energy. Keep gravitational work and the equivalent change in gravitational potential energy on their appropriate sides of the ledger.`,
+        text: String.raw`Kinetic energy is energy of motion. Net work on a particle equals the change in kinetic energy \(K=\tfrac12mv^2\) (J), with mass \(m\) in kg and speed \(v\) in m/s. Include Earth in the system to track a near-surface gravitational potential change \(mg\Delta y\) (J), where \(\Delta y\) is height change in m. A linear spring with stiffness in N/m stores half the stiffness times the squared displacement in J. Include the rubbing surfaces to trace lost mechanical energy to internal energy. Keep gravitational work and the equivalent change in gravitational potential energy on their appropriate sides of the ledger.`,
       },
       {
         title: 'Power is a rate',
@@ -174,7 +177,7 @@ export const forces = [
   },
   {
     id: 'impulse-and-collisions',
-    intuition: 'A moving cart hits a heavier cart. Draw a boundary around both carts to see what the impact can change inside that pair and what would require an outside push.',
+    intuition: 'Why does one trolley stop when it bumps another? A moving cart hits a heavier cart. Draw a boundary around both carts to see what the impact can change inside that pair and what would require an outside push.',
     title: 'Momentum, impulse and collisions',
     summary: 'Predict the signed departure speeds of two carts and calculate the energy that leaves their translational motion.',
     outcome: 'Combine momentum conservation with restitution and interpret the energy budget.',
@@ -182,23 +185,23 @@ export const forces = [
     prerequisites: ['work-energy-power'],
     figureAfter: 'Track the two-cart system',
     lab: 'collisions',
-    labPrompt: 'Set target mass equal to incoming mass. Compare restitution 1 and 0, then make the target heavier and look for rebound.',
+    labPrompt: 'Keep the incoming speed at 3 m/s. Set target mass to 4 kg and restitution to 0.5. Which cart stops? Then raise restitution to 1 and check the direction.',
     labModelNote: 'A negative departure velocity means the incoming cart rebounds. The retained energy describes translational motion of both carts.',
     concepts: [
       {
         title: 'Impulse changes momentum',
-        text: String.raw`Linear momentum is \(\mathbf p=m\mathbf v\) in kg·m/s. The impulse \(\mathbf J=\int \mathbf F\,dt\) in N·s is the area under a force-time curve and equals change in momentum. An average 100 N contact over 0.02 s supplies 2 N·s, as does an average 20 N over 0.10 s. A compliant stop can spread impulse over a longer time. Peak force additionally depends on the shape of the force history.`,
+        text: String.raw`Multiply mass m in kilograms by velocity v in metres per second. The result is linear momentum, \(\mathbf p=m\mathbf v\) in kg·m/s. Add the net force F in newtons over short time intervals dt in seconds. The impulse \(\mathbf J=\int \mathbf F\,dt\) in N·s is the area under a force-time curve and equals change in momentum. An average 100 N contact over 0.02 s supplies 2 N·s, as does an average 20 N over 0.10 s. A compliant stop can spread impulse over a longer time. Peak force additionally depends on the shape of the force history.`,
       },
       {
         title: 'Track the two-cart system',
-        text: String.raw`When external impulse is negligible, the total signed momentum before and after contact is the same. For masses \(m_1,m_2\) in kg, the centre-of-mass speed \(v_{\rm cm}=(m_1u_1+m_2u_2)/(m_1+m_2)\) (m/s) stays constant, where \(u_1,u_2\) are signed incoming velocities in m/s. During contact the opposing forces transfer momentum within the system.`,
+        text: String.raw`When external impulse is negligible, the total signed momentum before and after contact is the same. Moment of inertia measures how hard it is to change the spin about this axis. A radian (rad) measures angle and a full turn covers 2π radians. For masses \(m_1,m_2\) in kg, the centre-of-mass velocity \(v_{\rm cm}=(m_1u_1+m_2u_2)/(m_1+m_2)\) (m/s) stays constant, where \(u_1,u_2\) are signed incoming velocities in m/s. During contact the opposing forces transfer momentum within the system.`,
       },
       {
         title: 'Use restitution to connect the outgoing speeds',
-        text: String.raw`For one-dimensional contact with \(u_1>u_2\), the coefficient of restitution is \(e=(v_2-v_1)/(u_1-u_2)\), with signed outgoing velocities \(v_1,v_2\) in m/s. With \(e=1\), this isolated two-body model conserves kinetic energy. With \(e=0\), the carts leave contact at the same speed. Intermediate values account for energy going into deformation, sound or heat. Measure \(e\) for the relevant speed and bumper pair.`,
+        text: String.raw`Restitution compares how fast the gap opens afterwards with how fast it closed before. For one-dimensional contact with \(u_1>u_2\), the coefficient of restitution is \(e=(v_2-v_1)/(u_1-u_2)\), with signed outgoing velocities \(v_1,v_2\) in m/s. With \(e=1\), this isolated two-body model conserves kinetic energy. With \(e=0\), the carts leave contact at the same speed. Intermediate values account for energy going into deformation, sound or heat. Measure \(e\) for the relevant speed and bumper pair.`,
       },
     ],
-    examples: [{ title: 'A cart meets a heavier cart', text: 'A 2 kg cart at +3 m/s meets a stationary 4 kg cart with restitution 0.5. The two constraints are 2v₁ + 4v₂ = 6 in kg·m/s and v₂ − v₁ = 1.5 m/s. The solution is v₁ = 0 m/s and v₂ = 1.5 m/s. Translational kinetic energy falls from 9 J to 4.5 J.' }],
+    examples: [{ title: 'A cart meets a heavier cart', text: 'A 2 kg cart at +3 m/s meets a stationary 4 kg cart with restitution 0.5. The two constraints are 2v₁ + 4v₂ = 6 in kg·m/s and v₂ − v₁ = 1.5 m/s. Substitute v₂ = v₁ + 1.5 into the first equation. In these units, 6v₁ + 6 = 6. So v₁ = 0 m/s and v₂ = 1.5 m/s. Translational kinetic energy falls from 9 J to 4.5 J.' }],
     questions: [{ prompt: 'If the two carts instead stick together, what is their common speed and combined kinetic energy?', answer: 'The combined 6 kg carries 6 kg·m/s at +1.0 m/s. Its kinetic energy is ½(6 kg)(1.0 m/s)² = 3 J. The remaining 6 J left translational motion.' }],
     sources: [physics(1, 9, 'Impulse, conservation, collisions and centre of mass')],
   },
@@ -207,7 +210,10 @@ export const forces = [
 export const rotation = [
   {
     id: 'rigid-body-rotation',
-    intuition: 'A tie holds up a bracket on the mast. Moving the tie closer to the pivot can require a stronger pull, even when the wind load stays the same.',
+    lab: 'tie',
+    labPrompt: 'Move the tie from 0.40 m to 0.80 m. How does its force change? Watch the pin force as well.',
+    labModelNote: 'A tie farther from the pin needs less force to provide the same turning effect. The pin must still keep the arm from moving vertically.',
+    intuition: 'Can a short tie hold a long arm still? A tie holds up a bracket on the mast. Moving the tie closer to the pivot can require a stronger pull, even when the wind load stays the same.',
     title: 'Torque and rigid-body rotation',
     summary: 'Use lever arms, angular acceleration and moment of inertia to screen a mast bracket.',
     outcome: 'Calculate a signed torque and reason about how the rotation axis changes inertia.',
@@ -234,7 +240,7 @@ export const rotation = [
   },
   {
     id: 'angular-momentum-and-gravity',
-    intuition: 'A spinning test rig speeds up when its weights move inward. The weights change how the mass is spread around the axis. Check whether an outside turning force changes the total spin quantity.',
+    intuition: 'Why does pulling in your arms speed up a swivel chair? Choose a line through the chair as the spin axis. A spinning test rig speeds up when its weights move inward. The weights change how the mass is spread around the axis. Check whether an outside turning force changes the total spin quantity.',
     title: 'Angular momentum and gravity',
     summary: 'Predict a spin rate after mass moves and choose between local gravity and an inverse-square model.',
     outcome: 'Apply angular momentum conservation about a specified axis and evaluate the constant-gravity approximation.',
@@ -243,7 +249,7 @@ export const rotation = [
     concepts: [
       {
         title: 'Track the chosen axis',
-        text: String.raw`A particle with momentum \(\mathbf p\) (kg·m/s) at offset \(\mathbf r\) (m) has angular momentum \(\mathbf L=\mathbf r\times\mathbf p\) (kg·m²/s). Net external torque about a fixed inertial origin equals \(d\mathbf L/dt\). For a rigid body spinning about a fixed axis the component along the axis is \(I\omega\). If external torque along it vanishes, a configuration change that decreases \(I\) increases \(\omega\). Actuator work can still change the rotational energy \(\tfrac12 I\omega^2\) (J).`,
+        text: String.raw`Angular momentum measures motion around a chosen point or axis. A particle with momentum \(\mathbf p\) (kg·m/s) at offset \(\mathbf r\) (m) has angular momentum \(\mathbf L=\mathbf r\times\mathbf p\) (kg·m²/s). Net external torque about a fixed inertial origin equals \(d\mathbf L/dt\). For a rigid body spinning about a fixed axis the component along the axis is \(I\omega\). If external torque along it vanishes, a configuration change that decreases \(I\) increases \(\omega\). Actuator work can still change the rotational energy \(\tfrac12 I\omega^2\) (J).`,
       },
       {
         title: 'A central force has zero central torque',
@@ -251,7 +257,7 @@ export const rotation = [
       },
       {
         title: 'Pick a scale for constant gravity',
-        text: String.raw`Near the surface, local altitude change \(h\) (m) is often tiny compared with Earth's radius \(R_E\) (m). The field ratio is \(g(R_E+h)/g(R_E)=(1+h/R_E)^{-2}\), approximately \(1-2h/R_E\) for small \(h/R_E\). The corresponding near-surface potential change is \(mg h\) (J) using local \(g\). Latitude and location can matter earlier than altitude across a short mast.`,
+        text: String.raw`Near the surface, local altitude change \(h\) (m) is often tiny compared with Earth's radius \(R_E\) (m). The field ratio is \(g(R_E+h)/g(R_E)=(1+h/R_E)^{-2}\), approximately \(1-2h/R_E\) for small \(h/R_E\). The corresponding near-surface potential change is \(mg h\) (J) using local \(g\). For h/R of 0.01 the estimate gives 0.9800 against 0.9803 exactly to four decimals. At 0.1 it gives 0.8 against 0.8264, already over 3% low. Use the exact ratio when that error matters. Latitude and location can matter earlier than altitude across a short mast.`,
       },
     ],
     examples: [{ title: 'A changing test rotor', text: 'A nearly torque-free rig spins at 4 rad/s with axial inertia 0.50 kg·m². Moving two contained weights inward reduces inertia to 0.40 kg·m², so the maintained 2.0 kg·m²/s gives 5 rad/s. Rotational energy rises from 4 J to 5 J. The adjustment mechanism supplies the difference.' },
@@ -262,19 +268,19 @@ export const rotation = [
   },
   {
     id: 'oscillator-response',
-    intuition: 'One tap can start a pump mount vibrating. A repeated push can keep it moving. Compare those two cases before choosing a mount.',
+    intuition: 'Why does a shelf rattle at one motor speed? One tap can start a pump mount vibrating. A repeated push can keep it moving. Compare those two cases before choosing a mount.',
     title: 'Oscillations, damping and resonance',
     summary: 'Distinguish the motion after a tap from the response to repeated forcing.',
     outcome: 'Estimate a natural frequency and compare the undamped frequency with the peak of the driven displacement response.',
     minutes: 16,
     prerequisites: ['rigid-body-rotation', 'work-energy-power'],
     lab: 'oscillator',
-    labPrompt: 'Set drive frequency equal to the natural frequency. Increase the damping ratio and read the gain. Then move the drive below the natural frequency and compare it with the plotted peak.',
+    labPrompt: 'Keep both frequencies at 5 Hz and reduce the damping ratio to 0.10. Watch gain rise from 3.33 to 5. Does the lag change?',
     labModelNote: 'Compare the forced displacement peak with the natural frequency. If the predicted displacement nears the mount’s travel limit, check whether the linear model still applies.',
     concepts: [
       {
         title: 'A restoring force sets a natural frequency',
-        text: String.raw`A bracket moved a small distance from equilibrium may act like a mass \(m\) (kg) on a spring with stiffness \(k\) (N/m). The spring force \(-kx\) opposes displacement \(x\) (m). Without losses and driving, \(m\ddot x+kx=0\) gives simple harmonic motion at angular frequency \(\omega_n=\sqrt{k/m}\) in rad/s and frequency \(f_n=\omega_n/(2\pi)\) in Hz. A small-angle pendulum instead has \(\omega_n\approx\sqrt{g/\ell}\) for length \(\ell\) (m).`,
+        text: String.raw`One complete swing is one cycle, or 2π radians of phase. One hertz (Hz) means one cycle per second. A bracket moved a small distance from equilibrium may act like a mass \(m\) (kg) on a spring with stiffness \(k\) (N/m). The spring force \(-kx\) opposes displacement \(x\) (m). Two dots over x mean acceleration. Without losses and driving, \(m\ddot x+kx=0\) gives simple harmonic motion at angular frequency \(\omega_n=\sqrt{k/m}\) in rad/s and frequency \(f_n=\omega_n/(2\pi)\) in Hz. A small-angle pendulum instead has \(\omega_n\approx\sqrt{g/\ell}\) for length \(\ell\) (m).`,
       },
       {
         title: 'Damping changes the free response',
@@ -282,7 +288,7 @@ export const rotation = [
       },
       {
         title: 'Driving produces a frequency-dependent response',
-        text: String.raw`A force \(F_0\cos(\omega t)\) of amplitude \(F_0\) (N) drives the oscillator at \(\omega\) (rad/s). After the transient decays, divide displacement amplitude by \(F_0/k\) (m) to get gain \([ (1-r^2)^2+(2\zeta r)^2 ]^{-1/2}\), with \(r=\omega/\omega_n\). For \(0<\zeta<1/\sqrt2\), the displacement peak occurs at \(r=\sqrt{1-2\zeta^2}\). Increasing damping reduces and broadens the peak. The frequency of the decaying free motion is a different quantity.`,
+        text: String.raw`Gain compares the size of a steady vibration with the bend from a steady push. A force \(F_0\cos(\omega t)\) of amplitude \(F_0\) (N) drives the oscillator at \(\omega\) (rad/s). After the initial motion dies away, divide displacement amplitude by \(F_0/k\) (m) to get gain \([ (1-r^2)^2+(2\zeta r)^2 ]^{-1/2}\), with \(r=\omega/\omega_n\). For \(0<\zeta<1/\sqrt2\), the displacement peak occurs at \(r=\sqrt{1-2\zeta^2}\). Increasing damping reduces and broadens the peak. The frequency of the decaying free motion is a different quantity.`,
       },
     ],
     examples: [{ title: 'Screen a 5 Hz pump disturbance', text: 'A mount of 2 kg with stiffness 2,000 N/m has natural frequency √(2,000/2)/(2π) ≈ 5.03 Hz. At drive ratio 1 with damping ratio 0.10, the gain is 5. A 2 N drive gives 1 mm of static displacement and about 5 mm of steady vibration. Check that this displacement stays within the linear range.' }],

@@ -89,6 +89,14 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    tie: {
+      title: 'Where to attach a tie',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.TieLab }))),
+    },
+    lift: {
+      title: 'Power for a two-metre lift',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.LiftLab }))),
+    },
     forces: {
       title: 'Breakaway force and sliding',
       Component: lazy(() => import('./labs/MechanicsLabs.jsx').then(module => ({ default: module.ForcesLab }))),

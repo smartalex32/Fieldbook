@@ -13,8 +13,8 @@ export default {
     summary: 'Look at where a force acts and how a displaced part responds over time.',
     preparation: 'Use the force and energy ideas from Forces and balances. Angles and their rates of change become useful in the rotation and oscillator lessons.',
     concepts: [
-      ['Where a load acts matters', 'Pull near a hatch hinge and it barely turns. Pull with the same force at the handle and the hatch can turn more easily. Torque describes this turning effect. Moving mass farther from the axis also makes a body harder to spin up under the same torque.'],
-      ['A mount can store and lose energy', 'A flexible mount pushes back when a pump moves from its resting position. A push can start a back-and-forth motion. Damping removes mechanical energy, and repeated pushes timed with that motion can sustain a large response. The unit compares these effects in a simple model.'],
+      ['Where a load acts matters', 'Why put a handle far from a hinge? Pull near a hatch hinge and it barely turns. Pull with the same force at the handle and the hatch can turn more easily. Torque describes this turning effect. Moving mass farther from the axis also makes a body harder to spin up under the same torque.'],
+      ['A mount can store and lose energy', 'A flexible mount pushes back when a pump moves from its resting position. A push can start a back-and-forth motion. Damping takes mechanical energy out of each swing. Repeated pushes timed with that motion can sustain a large response. The unit compares these effects in a simple model.'],
     ],
   },
   fluids: {

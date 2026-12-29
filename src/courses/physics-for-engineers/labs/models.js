@@ -85,3 +85,52 @@ export function oscillatorPhase(naturalHz, dampingRatio, driveHz) {
   const ratio = driveHz / naturalHz;
   return Math.atan2(2 * dampingRatio * ratio, 1 - ratio ** 2) * 180 / Math.PI;
 }
+
+// Average powers in watts for the 15 kg sampler raised 2 m without a speed change.
+export function liftPower(seconds, efficiencyPercent) {
+  const useful = 15 * gravity * 2 / seconds;
+  const input = useful * 100 / efficiencyPercent;
+  return { useful, input, waste: input - useful };
+}
+
+// Vertical forces on a weightless arm in newtons. Positive pivot reaction points up.
+export function tieForces(armMetres) {
+  const tension = 32 * 1.25 / armMetres;
+  return { tension, pivot: 32 - tension };
+}
+
+// Pressure in kPa for still water of density 1,000 kg/m³.
+export function probePressure(depthMetres, airKpa) {
+  const excess = gravity * depthMetres;
+  return { excess, absolute: airKpa + excess };
+}
+
+// Speed relative to full size. Fluid properties and local gravity are unchanged.
+export function modelSpeeds(lengthFraction) {
+  return { reynolds: 1 / lengthFraction, froude: Math.sqrt(lengthFraction) };
+}
+
+// Reversible lower bound for removing 58 W from a space at 290 K.
+export function cooler(hotKelvin) {
+  const work = 58 * (hotKelvin - 290) / 290;
+  return { work, rejected: 58 + work };
+}
+
+// Pressure amplitude relative to its maximum. Position runs from 0 to 1.
+// Both pipes are open at the left. The right end can be closed.
+export function pipeModes(lengthMetres, closed) {
+  return [1, 2].map(n => {
+    const halfWaves = closed ? n - 0.5 : n;
+    return {
+      frequency: halfWaves * 340 / (2 * lengthMetres),
+      amplitude: fraction => Math.sin(Math.PI * halfWaves * fraction),
+      nodes: Array.from({ length: Math.floor(halfWaves)+1 }, (_,i) => i / halfWaves),
+    };
+  });
+}
+
+// Excess temperature (K) at elapsed seconds over one 600 s time constant.
+export const exactCooling = seconds => 10 * Math.exp(-seconds / 600);
+export function coolingSteps(count) {
+  return Array.from({length: count+1}, (_,i) => [600*i/count, 10*(1-1/count)**i]);
+}

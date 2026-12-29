@@ -3,7 +3,8 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 import motion from './figures/motion.jsx';
 import Legacy from './Legacy.jsx';
 
-const drawings = { ...motion };
+import rotation from './figures/rotation.jsx';
+const drawings = { ...rotation, ...motion };
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
   if (!drawings[figure]) return <Legacy lesson={lesson} />;
