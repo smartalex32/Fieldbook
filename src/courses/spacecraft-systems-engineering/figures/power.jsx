@@ -2,7 +2,7 @@ import React from 'react';
 import { EarthGlyph } from '../../../components/lab/FigureKit.jsx';
 import { Arrow, Battery, Board, Camera, c, Hatch, Label, Line } from './parts.jsx';
 import { Bars, Box, curve, Dot, Key, Plot } from './plots.jsx';
-import { chargeCurve, panelOutput } from '../labs/experiments.js';
+import { cameraStart, chargeCurve, panelOutput } from '../labs/experiments.js';
 import { eclipseGeometry, EARTH_RADIUS_KM } from '../labs/models.js';
 
 const orbit = eclipseGeometry({ altitudeKm: 550, betaDeg: 0 });
@@ -72,26 +72,37 @@ function Daylight() {
 }
 
 function Beta() {
+  const radius = 47;
+  const reach = (radius * (EARTH_RADIUS_KM + 550)) / EARTH_RADIUS_KM;
   return (
     <>
-      {[0, 60, orbit.criticalBetaDeg].map((angle, i) => (
-        <g key={i} transform={`translate(${76 + 124 * i} 140)`}>
-          <Line d="M-52 0H52" />
-          <circle r="9" fill={c.plot} stroke={c.primary} strokeWidth="2" />
-          <g transform={`rotate(${-angle})`}>
-            <Arrow x1={i ? 93 : 52} y1={0} x2={12} y2={0} color={wire} width={3} />
-          </g>
-          <Label x={0} y={36}>
-            {+angle.toFixed(2)}°
-          </Label>
-        </g>
-      ))}
-      <Key y={27} color={wire}>
+      <Arrow x1={18} y1={23} x2={69} y2={23} color={wire} width={3} head={12} />
+      <Label x={81} y={28} anchor="start">
         Sunlight
-      </Key>
-      <Key x={177} y={27} color={c.axis}>
+      </Label>
+      <Key x={211} y={28} color={c.ink}>
         Orbit plane
       </Key>
+      {[0, 60, 75].map((angle, i) => {
+        const clear = angle > orbit.criticalBetaDeg;
+        return (
+          <g key={angle} transform={`translate(${64 + i * 131} 109)`}>
+            <rect x="0" y={-radius} width="65" height={radius * 2} fill={c.primary} opacity=".2" />
+            <Line d="M0 -47H65M0 47H65" dash="4 2" color={c.primary} />
+            <circle r={radius} fill={c.plot} stroke={c.axis} strokeWidth="2" />
+            <g transform={`rotate(${-angle})`}>
+              <Line d={`M${-reach} 0H${reach}`} color={c.ink} width={3} />
+              <circle cx={reach} r="4" fill={clear ? wire : c.primary} />
+            </g>
+            <Label x={0} y={82}>
+              {angle}°
+            </Label>
+            <Label x={0} y={106}>
+              {clear ? 'Clear' : 'In shadow'}
+            </Label>
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -103,7 +114,7 @@ function Shadow() {
   return (
     <>
       <rect x={174} y={148 - R} width={210} height={2 * R} fill={c.axis} opacity=".13" />
-      {[79, 148, 217].map(y => (
+      {[79, 148, 217].map((y) => (
         <Arrow key={y} x1={8} x2={50} y1={y} y2={y} color={wire} />
       ))}
       <circle cx="174" cy="148" r={r} fill="none" stroke={wire} strokeWidth="3" />
@@ -131,10 +142,10 @@ function ShadowMinutes() {
         yt={[0, 10, 20, 30, 40]}
         yTitle="Eclipse (min)"
         xTitle="Beta angle (degrees)"
-        lines={[[curve(0, 90, betaDeg => eclipseGeometry({ altitudeKm: 550, betaDeg }).eclipseMin, 360)]]}
+        lines={[[curve(0, 90, (betaDeg) => eclipseGeometry({ altitudeKm: 550, betaDeg }).eclipseMin, 360)]]}
       >
         {(x, y) =>
-          [0, 60, orbit.criticalBetaDeg].map(betaDeg => (
+          [0, 60, orbit.criticalBetaDeg].map((betaDeg) => (
             <Dot key={betaDeg} x={x(betaDeg)} y={y(eclipseGeometry({ altitudeKm: 550, betaDeg }).eclipseMin)} />
           ))
         }
@@ -152,13 +163,7 @@ function Split() {
         106.46 W from the array
       </Label>
       <rect x="16" y="49" width={(368 * direct) / (direct + recharge)} height="36" fill={wire} opacity=".7" />
-      <Hatch
-        x={16 + (368 * direct) / (direct + recharge)}
-        y={49}
-        width={(368 * recharge) / (direct + recharge)}
-        height={36}
-        color={wire}
-      />
+      <Hatch x={16 + (368 * direct) / (direct + recharge)} y={49} width={(368 * recharge) / (direct + recharge)} height={36} color={wire} />
       {[direct, recharge].map((v, i) => (
         <g key={i} transform={`translate(${116 + i * 193} 0)`}>
           <Arrow x1={0} x2={0} y1={88} y2={126} color={wire} />
@@ -181,9 +186,9 @@ function Fade() {
       yt={[260, 280, 300, 320]}
       xTitle="Years in service"
       yTitle="Power per square metre (W/m²)"
-      lines={[[curve(0, 5, t => panelOutput(0, t).eolPerArea), wire]]}
+      lines={[[curve(0, 5, (t) => panelOutput(0, t).eolPerArea), wire]]}
     >
-      {(x, y) => [0, 5].map(i => <Dot key={i} x={x(i)} y={y(panelOutput(0, i).eolPerArea)} color={wire} />)}
+      {(x, y) => [0, 5].map((i) => <Dot key={i} x={x(i)} y={y(panelOutput(0, i).eolPerArea)} color={wire} />)}
     </Plot>
   );
 }
@@ -197,7 +202,7 @@ export function PanelTilt({ angle }) {
         Width facing the Sun
       </Label>
       <Line d={`M${200 - half} 58v-9h${2 * half}v9`} color={wire} width={3} />
-      {[-1, -0.5, 0, 0.5, 1].map(t => (
+      {[-1, -0.5, 0, 0.5, 1].map((t) => (
         <Arrow key={t} x1={200 + t * 116} x2={200 + t * 116} y1={66} y2={92} color={wire} />
       ))}
       <path d={`M${200 - half} 96h${2 * half}V${220 - rise}L${200 - half} ${220 + rise}Z`} fill={wire} opacity=".15" />
@@ -255,7 +260,7 @@ function Branch() {
       <Line d="M182 204H232" dash="4 4" />
       {[78, 204].map((y, i) => (
         <g key={y}>
-          {[128, 182].map(x => (
+          {[128, 182].map((x) => (
             <Dot key={x} x={x} y={y} color={wire} />
           ))}
           <Label x={152} y={y + (i ? 36 : -18)}>
@@ -281,25 +286,15 @@ function Pulse() {
     <>
       <Plot
         xt={[0, 10, 20, 30, 40, 50]}
-        yt={[0, 0.5, 1, 1.5, 2]}
+        yt={[0, 0.5, 1, 1.5, 2, 2.5]}
         xTitle="Time (ms)"
         yTitle="Camera current (A)"
         lines={[
+          [cameraStart(50), wire],
           [
             [
-              [0, 0],
-              [5, 0],
-              [5, 2],
-              [15, 2],
-              [15, 1.5],
-              [50, 1.5],
-            ],
-            wire,
-          ],
-          [
-            [
-              [0, 1.6],
-              [50, 1.6],
+              [0, 1.9],
+              [50, 1.9],
             ],
             c.ink,
             '6 4',
@@ -310,7 +305,7 @@ function Pulse() {
         Current
       </Key>
       <Key y={267} x={169} color={c.ink} dash="6 4">
-        1.6 A threshold
+        1.9 A threshold
       </Key>
     </>
   );
@@ -322,8 +317,8 @@ function Recharge({ compare = false }) {
   return (
     <>
       <Plot xt={[0, 95.6, 191.2, 286.8]} yt={[80, 90, 100, 110, 120]} yTitle="Stored energy (Wh)" xTitle="Time (min)" lines={lines}>
-        {x =>
-          [60, 155.6, 251.2].map(t => <rect key={t} x={x(t)} y={49} width={x(35.6) - x(0)} height={135} fill={c.axis} opacity=".12" />)
+        {(x) =>
+          [60, 155.6, 251.2].map((t) => <rect key={t} x={x(t)} y={49} width={x(35.6) - x(0)} height={135} fill={c.axis} opacity=".12" />)
         }
       </Plot>
       <Key y={269} color={wire}>
@@ -345,7 +340,7 @@ function Recharge({ compare = false }) {
 export default {
   'electrical-power-introduction': [268, Supply],
   'power-check': [222, Daylight],
-  'beta-section': [195, Beta],
+  'beta-section': [232, Beta],
   'sunlight-and-eclipse': [294, Shadow],
   'shadow-minutes': [250, ShadowMinutes],
   'split-sun': [200, Split],

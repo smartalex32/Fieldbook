@@ -1,93 +1,105 @@
 import React from 'react';
-import { Arrow, c, Label, Line, LoadArrow, Hatch } from './parts.jsx';
+import { Arrow, c, Label, Line, LoadArrow, Hatch, Panels } from './parts.jsx';
 import { Bars, Box, Dot, Key, Plot } from './plots.jsx';
 import { MATERIALS, specificStiffness, springFrequency } from '../labs/models.js';
 import { extensionMicrons } from '../labs/experiments.js';
 
-function Mount({ force = false }) {
+function Mount() {
   return (
     <>
       <Hatch x={79} y={187} width={240} height={16} color={c.axis} />
       <Line d="M100 184h32V92H113V76H257V92H238V184H270" width={6} color={c.ink} />
       <path d="M121 41Q185 101 249 41" fill="none" stroke={c.primary} strokeWidth="7" />
-      {force ? (
-        <>
-          <Label x={185} y={138}>
-            95 kg
-          </Label>
-          <LoadArrow x={298} y={174} dx={0} dy={-125} />
-          <Label x={310} y={107} anchor="start">
-            6 g up
-          </Label>
-          {[128, 242].map(x => (
-            <LoadArrow key={x} x={x} y={267} dx={0} dy={-62} color={c.primary} />
-          ))}
-          <Label x={185} y={294}>
-            Total support force · 5.59 kN
-          </Label>
-        </>
-      ) : (
-        <>
-          <LoadArrow x={185} y={100} dx={0} dy={81} />
-          <LoadArrow x={245} y={120} dx={27} dy={0} />
-          <Label x={185} y={28}>
-            Mirror
-          </Label>
-          <Label x={173} y={152} anchor="end">
-            6 g
-          </Label>
-          <Label x={282} y={125} anchor="start">
-            2 g
-          </Label>
-          <Label x={18} y={121} anchor="start">
-            Bracket
-          </Label>
-          <Line d="M92 116H130" />
-          <Label x={200} y={230}>
-            Mounting base
-          </Label>
-        </>
-      )}
+      {[132, 238].map((x) => (
+        <Arrow key={x} x1={x} y1={92} x2={x} y2={186} head={12} width={3} color={c.primary} />
+      ))}
+      <LoadArrow x={185} y={71} dx={0} dy={86} />
+      <LoadArrow x={185} y={71} dx={135} dy={0} />
+      <Label x={185} y={28}>
+        Mirror
+      </Label>
+      <Line d="M188 137H273" dash="3 4" color={c.accent} />
+      <Label x={281} y={142} anchor="start">
+        Load 6 g
+      </Label>
+      <Label x={336} y={60}>
+        2 g
+      </Label>
+      <Label x={18} y={121} anchor="start">
+        Bracket
+      </Label>
+      <Line d="M92 116H130" />
+      <Label x={200} y={230}>
+        Mounting base
+      </Label>
+    </>
+  );
+}
+
+function Support() {
+  return (
+    <>
+      <g transform="translate(156 117)">
+        <Panels />
+        <rect x="-45" y="-66" width="90" height="132" fill={c.plot} stroke={c.ink} strokeWidth="3" />
+        <Label x={0} y={5}>
+          95 kg
+        </Label>
+      </g>
+      <Hatch x={60} y={183} width={192} height={16} color={c.axis} />
+      <LoadArrow x={311} y={179} dx={0} dy={-121} />
+      <Label x={302} y={31}>
+        Acceleration 6 g
+      </Label>
+      {[122, 190].map((x) => (
+        <LoadArrow key={x} x={x} y={257} dx={0} dy={-57} color={c.primary} />
+      ))}
+      <Label x={200} y={289}>
+        Support force · 5.59 kN
+      </Label>
     </>
   );
 }
 
 const samples = (count, fn) => Array.from({ length: count + 1 }, (_, i) => [i, fn(i)]);
 
-function Return() {
+function BracketMotion() {
+  const traces = [
+    ['Steady push', (t) => Math.min(1, t / 15)],
+    ['Rough road', (t) => Math.sin((t * Math.PI) / 14)],
+    ['One bump', (t) => Math.sin((t * Math.PI) / 12) * Math.exp(-t / 32)],
+  ];
   return (
     <>
-      <Line d="M30 111H370" />
-      {[68, 200, 332].map((x, i) => (
-        <g key={x}>
-          <Line d={`M${x} 110V26`} dash="4 3" />
-          <Line d={`M${x} 110q0 -50 ${[38, 0, 20][i]} -84`} width={6} color={i === 2 ? c.accent : c.primary} />
-          <Label x={x} y={138}>
-            {['Loaded', 'Springs back', 'Stays bent'][i]}
+      <Label x={176} y={24} anchor="start">
+        Tip displacement
+      </Label>
+      {traces.map(([name, wave], i) => (
+        <g key={name} transform={`translate(0 ${81 + i * 112})`}>
+          <Label x={78} y={-35}>
+            {name}
           </Label>
+          <Line d="M36 33H120M78 33V-21" dash="4 3" />
+          <Line d="M78 33Q78 5 100 -21" width={5} color={c.primary} />
+          {i > 0 && <Line d="M78 33Q78 5 56 -21" dash="5 3" color={c.primary} />}
+          <Dot x={100} y={-21} />
+          <Line d="M158 -34V34M158 0H382" dash="4 3" />
+          <Line
+            d={
+              'M' +
+              samples(120, wave)
+                .map(([t, v]) => [158 + t * 1.85, -31 * v].join(' '))
+                .join('L')
+            }
+            width={3}
+            color={c.primary}
+          />
         </g>
       ))}
-      <g transform="translate(0 152)">
-        <Plot
-          xt={[0, 1, 2, 3]}
-          yt={[-1, 0, 1]}
-          bottom={145}
-          xTitle="Time after release (s)"
-          yTitle="Tip movement (mm)"
-          lines={[
-            [samples(120, i => Math.cos((i * Math.PI) / 20) * Math.exp(-i / 27)).map(([i, v]) => [i / 40, v])],
-            [
-              [
-                [0, 1],
-                [0.3, 0.5],
-                [3, 0.5],
-              ],
-              c.accent,
-              '6 4',
-            ],
-          ]}
-        />
-      </g>
+      <Arrow x1={158} y1={358} x2={380} y2={358} />
+      <Label x={266} y={384}>
+        Time
+      </Label>
     </>
   );
 }
@@ -95,23 +107,24 @@ function Return() {
 function Inputs() {
   const waves = [
     () => 0.65,
-    i => Math.sin((i * Math.PI) / 20),
-    i => 0.4 * Math.sin(i * 1.8) + 0.48 * Math.cos(i * 0.64),
-    i => (i < 32 ? 0 : Math.cos((i - 32) * 0.8) * Math.exp(-(i - 32) / 8)),
+    (i) => Math.sin((i * Math.PI) / 20),
+    (i) => 0.45 * Math.cos(i * 0.52) + 0.25 * Math.sin(i * 1.6) + 0.23 * Math.sin(i * 0.19),
+    (i) => 0.4 * Math.sin(i * 1.8) + 0.48 * Math.cos(i * 0.64),
+    (i) => (i < 32 ? 0 : Math.cos((i - 32) * 0.8) * Math.exp(-(i - 32) / 8)),
   ];
   return (
     <>
-      {['Steady', 'Vibration', 'Sound', 'Shock'].map((name, i) => (
+      {['Steady', 'Sine vibration', 'Random vibration', 'Sound', 'Shock'].map((name, i) => (
         <g key={name} transform={`translate(0 ${43 + i * 62})`}>
           <Label x={16} y={5} anchor="start">
             {name}
           </Label>
-          <Line d="M116 0H380" dash="3 4" />
+          <Line d="M166 0H382" dash="3 4" />
           <Line
             d={
               'M' +
               samples(120, waves[i])
-                .map(([t, v]) => [116 + t * 2.2, -22 * v].join(' '))
+                .map(([t, v]) => [166 + t * 1.8, -22 * v].join(' '))
                 .join('L')
             }
             width={2.4}
@@ -119,12 +132,12 @@ function Inputs() {
           />
         </g>
       ))}
-      <Line d="M138 79V71H226V79" color={c.ink} />
-      <Label x={240} y={79} anchor="start">
+      <Line d="M184 79V71H256V79" color={c.ink} />
+      <Label x={267} y={79} anchor="start">
         40 ms
       </Label>
-      <Arrow x1={116} y1={268} x2={380} y2={268} />
-      <Label x={248} y={293}>
+      <Arrow x1={166} y1={330} x2={382} y2={330} />
+      <Label x={274} y={355}>
         Time
       </Label>
     </>
@@ -139,7 +152,7 @@ function Oscillation() {
         yt={[-1, 0, 1]}
         yTitle="Tip movement (mm)"
         xTitle="Time (ms)"
-        lines={[[samples(160, i => Math.cos((Math.PI * i) / 40)).map(([i, v]) => [(i * 89.2) / 160, v])]]}
+        lines={[[samples(160, (i) => Math.cos((Math.PI * i) / 40)).map(([i, v]) => [(i * 89.2) / 160, v])]]}
       />
       <Arrow x1={62} x2={214} y1={59} y2={59} doubleEnded color={c.ink} />
       <Label x={138} y={89}>
@@ -160,7 +173,7 @@ function Oscillation() {
 }
 
 function Frequency() {
-  const f = k => springFrequency({ massKg: 100, stiffnessN_M: k * 1e6 });
+  const f = (k) => springFrequency({ massKg: 100, stiffnessN_M: k * 1e6 });
   return (
     <>
       <Plot
@@ -169,7 +182,7 @@ function Frequency() {
         yTitle="Frequency (Hz)"
         xTitle="Stiffness (million N/m)"
         lines={[
-          [samples(100, i => f(i / 25)).map(([i, v]) => [i / 25, v])],
+          [samples(100, (i) => f(i / 25)).map(([i, v]) => [i / 25, v])],
           [
             [
               [0, 25],
@@ -193,7 +206,7 @@ function Frequency() {
 function Failures() {
   return (
     <>
-      {[0, 1].map(i => (
+      {[0, 1].map((i) => (
         <g key={i} transform={`translate(${93 + i * 192} 0)`}>
           <LoadArrow x={0} y={18} dx={0} dy={72} />
           <Label x={15} y={55} anchor="start">
@@ -203,11 +216,7 @@ function Failures() {
           <Label x={-42} y={82}>
             2 g
           </Label>
-          <Line
-            d={i ? 'M-24 94h48Q-6 151-6 219h-48Q-54 151-24 94Z' : 'M-24 94h48v39l-21 15 21 14v57h-48Z'}
-            color={c.primary}
-            width={4}
-          />
+          <Line d={i ? 'M-24 94h48Q-6 151-6 219h-48Q-54 151-24 94Z' : 'M-24 94h48v39l-21 15 21 14v57h-48Z'} color={c.primary} width={4} />
           <Hatch x={-67} y={222} width={130} height={13} color={c.axis} />
           <Label x={0} y={262}>
             {i ? 'Lasting bend' : 'Local buckle'}
@@ -295,9 +304,9 @@ export function Joint({ delta = 25 }) {
 
 export default {
   'bracket-load': [248, Mount],
-  'bracket-bend': [362, Return],
-  'base-force': [311, () => <Mount force />],
-  'launch-loads': [310, Inputs],
+  'bracket-bend': [400, BracketMotion],
+  'base-force': [311, Support],
+  'launch-loads': [372, Inputs],
   'spring-wave': [375, Oscillation],
   'height-frequency': [288, Frequency],
   'tube-fail': [281, Failures],

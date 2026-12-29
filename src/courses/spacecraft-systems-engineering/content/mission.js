@@ -73,7 +73,7 @@ This **root sum of squares** gives $\sqrt{0.004^2 + 0.003^2 + 0.002^2} \approx 0
     ['At 550 km, the direction estimate is off by 0.02°. How far does the reading move on level ground, in metres and in 60 m pixels?', math`Use the same triangle. $550000 \times \tan(0.02°) \approx 192$ m. Divide by 60 m to get 3.2 pixels. A reading taken near the shore could appear well inland.`],
     ['How would you verify that the radiometer housing has the specified black coating on all interior surfaces?', 'Use inspection. Check coverage on the housing and match the coating records to the specification. A separate requirement on how much light it absorbs would need further evidence.'],
   ],
-  check: ['Which statement is a verifiable requirement?', [
+  check: ['For cross-track pointing errors sampled throughout one imaging trial and centred on zero, which statement is a verifiable requirement?', [
     'The spacecraft shall have excellent pointing.',
     'The spacecraft shall know the radiometer line of sight to within 0.006° (3σ) while imaging.',
     'The spacecraft should point as accurately as the budget allows.',
@@ -241,7 +241,7 @@ const massProperties = lesson({
     ['Centre of mass', math`The **centre of mass** is the point where all the masses balance. Give each position a weight equal to the mass there. Along one axis,
 $$x_{\rm cm} = \frac{\sum_i m_i x_i}{\sum_i m_i}$$
 where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. Launch providers limit how far the centre of mass may sit from the interface axis. An offset centre of mass also makes thrusters create unwanted torques.`],
-    ['Moment of inertia', math`The **moment of inertia** $J$ about an axis measures how hard it is to change rotation about that axis, in kg·m². For a point mass at distance $r$, $J = mr^2$. For a uniform box of mass $m$ with side lengths $a$ and $b$ perpendicular to the axis, $J = m(a^2+b^2)/12$. The **parallel-axis theorem** moves an inertia from an axis through the item's own centre of mass to a parallel axis a distance $d$ away: $J = J_{\rm cm} + md^2$. The **principal axes** are the three perpendicular axes about which the inertia has no cross terms. Attitude control works most simply about them.`],
+    ['Moment of inertia', math`The **moment of inertia** $J$ about an axis measures how hard it is to change rotation about that axis, in kg·m². For a point mass at distance $r$, $J = mr^2$. For a uniform box of mass $m$ with side lengths $a$ and $b$ perpendicular to the axis, $J = m(a^2+b^2)/12$. The **parallel-axis theorem** moves an inertia from an axis through the item's own centre of mass to a parallel axis a distance $d$ away: $J = J_{\rm cm} + md^2$. The **principal axes** are three perpendicular directions. If the craft spins exactly about one of them, it needs no sideways torque to keep the spin direction steady. For a uniform box they run parallel to its edges through its centre.`],
   ],
   examples: [
     ['Moving the battery', 'Larkspur Concept\'s 1.5 kg battery moves 0.20 m along the x axis in a spacecraft with a predicted mass of 83.4 kg. The centre of mass moves by 1.5 × 0.20 / 83.4 = 0.0036 m, or 3.6 mm. A small shift is still worth tracking, because it moves the line through which thrust and drag act.'],
@@ -250,7 +250,7 @@ where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. L
   practice: [
     ['A 2.0 kg instrument box with its own inertia of 0.02 kg·m² is mounted with its centre 0.4 m from the spacecraft\'s rotation axis. What inertia does it add about that axis?', 'Use the parallel-axis theorem: 0.02 + 2.0 × 0.4² = 0.02 + 0.32 = 0.34 kg·m². The offset term dominates, so equipment far from the axis matters most.'],
   ],
-  check: ['A spacecraft deploys two array panels away from its body. What happens to its moment of inertia about an axis through the body?', [
+  check: ['A spacecraft moves two array panels farther from an axis through its body. What happens to its moment of inertia about that axis?', [
     'It decreases, because the panels are light',
     'It increases, because mass moves farther from the axis',
     'It stays the same, because total mass is unchanged',
@@ -261,7 +261,7 @@ where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. L
 
 const power = lesson({
   id: 'power-modes-and-energy', title: 'Power modes and orbit-average energy',
-  summary: 'Turn a mode table into energy per orbit, orbit-average power and peak power, and see why the array is not sized for the peak.',
+  summary: 'Turn a mode table into energy per orbit, orbit-average power and peak power, and see how energy over the whole orbit sets the array size.',
   outcome: 'Calculate energy per orbit and orbit-average power from a mode timeline.',
   prerequisites: [budgetsOpening.id, modes.id],
   relevance: 'Optional refresher: [Current, resistance and power](#course/electrical-engineering-fundamentals/current-resistance-power) in Electrical Engineering Fundamentals.',
@@ -282,10 +282,10 @@ where $P_k$ is mode $k$'s power in watts and $t_k$ its duration in minutes. **Pe
     ['When the energy is used matters', 'The same average can be easy or hard to supply. A load in sunlight can be fed straight from the array. A load in eclipse must come from the battery, losing energy in charging and discharging. The next unit sizes the array and battery from the sunlit and eclipse loads separately.'],
   ],
   examples: [
-    ['Larkspur Concept\'s worst-case orbit', 'In an illustrative contact orbit of 95.6 min with a 35.6 min eclipse, the modes are: bus only in sunlight 50.0 min at 48 W, imaging 6.0 min at 90 W, downlink 4.0 min at 78 W and eclipse 35.6 min at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. The battery can support a peak if the array later restores its energy. This example includes one pass and does not assume contact on every orbit.'],
+    ['Larkspur Concept\'s worst-case orbit', 'In an illustrative contact orbit of 95.6 min with a 35.6 min eclipse, the spacecraft spends 50.0 min in sunlit standby at 48 W (40 W bus plus 8 W waiting camera). It then spends 6.0 min imaging at 90 W, 4.0 min transmitting at 78 W and 35.6 min in eclipse at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. The battery can support a peak if the array later restores its energy. This example includes one pass and does not assume contact on every orbit.'],
   ],
   practice: [
-    ['Imaging grows to 10 minutes per orbit, taken from the bus-only sunlit time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],
+    ['Imaging grows to 10 minutes per orbit, taken from the sunlit standby time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],
   ],
   check: ['Why can an array deliver less than the spacecraft’s peak load?', [
     'The spacecraft schedules all peak loads during eclipse',

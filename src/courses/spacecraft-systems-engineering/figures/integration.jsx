@@ -1,4 +1,5 @@
 import React from 'react';
+import { cameraCurrent, cameraStart } from '../labs/experiments.js';
 import { Arrow, Battery, c, Camera, Label, Line, Satellite } from './parts.jsx';
 import { Bars, Box, curve, Dot, Key, Plot } from './plots.jsx';
 
@@ -8,21 +9,28 @@ function Join() {
       <g transform="translate(59 116) rotate(-90)">
         <Battery x={0} y={0} fraction={1} />
       </g>
-      <Line d="M71 67V40H316V66M71 118V150H316V119" color={c.accent} width={3} />
+      <Line d="M71 67V40H316V66M71 116V150H316V115" color={c.accent} width={3} />
       <Camera x={316} y={90} />
       <Arrow x1={144} y1={40} x2={249} y2={40} color={c.accent} width={3} head={13} />
       <Label x={196} y={26}>
-        1.5 A
+        {cameraCurrent.toFixed(2)} A
       </Label>
       <Label x={71} y={186}>
         28 V supply
       </Label>
       <Label x={316} y={186}>
-        42 W load
+        50 W load
       </Label>
-      <Line d="M201 74V122" dash="5 3" />
-      <Label x={201} y={102} halo={c.plot}>
+      <Line d="M201 32V163" dash="5 3" />
+      {[40, 150].map((y) => (
+        <Dot key={y} x={201} y={y} color={c.accent} />
+      ))}
+      <Label x={187} y={101} anchor="end">
         Connector
+      </Label>
+      <Arrow x1={248} y1={150} x2={144} y2={150} head={13} color={c.accent} width={3} />
+      <Label x={197} y={187}>
+        {cameraCurrent.toFixed(2)} A
       </Label>
     </>
   );
@@ -46,20 +54,8 @@ function Evidence() {
           yt={[0, 1, 2, 3]}
           bottom={165}
           xTitle="Time (ms)"
-          yTitle="3 · Connected current (A)"
-          lines={[
-            [
-              [
-                [0, 0],
-                [20, 0],
-                [20, 2.5],
-                [75, 2.5],
-                [75, 1.5],
-                [200, 1.5],
-              ],
-              c.accent,
-            ],
-          ]}
+          yTitle="3 · Current at switch-on (A)"
+          lines={[[cameraStart(200), c.accent]]}
         />
       </g>
     </>
@@ -69,24 +65,18 @@ function Evidence() {
 function Pins() {
   return (
     <>
-      {[0, 1].map(i => (
+      {[0, 1].map((i) => (
         <g key={i} transform={`translate(${104 + i * 192} 110)`}>
           <Label x={0} y={-78}>
             {i ? 'Socket face' : 'Plug face'}
           </Label>
           <circle r="62" fill="none" stroke={c.axis} strokeWidth="3" />
           <Line d="M-9 -60v12H9v-12" />
-          {[1, 2].map(n => {
+          {[1, 2].map((n) => {
             const x = (n === 1 ? -26 : 26) * (i ? -1 : 1);
             return (
               <g key={n}>
-                <circle
-                  cx={x}
-                  r="15"
-                  fill={i ? c.plot : c.surfaceMuted}
-                  stroke={n === 1 ? c.accent : c.primary}
-                  strokeWidth={i ? 4 : 2}
-                />
+                <circle cx={x} r="15" fill={i ? c.plot : c.surfaceMuted} stroke={n === 1 ? c.accent : c.primary} strokeWidth={i ? 4 : 2} />
                 <Label x={x} y={6}>
                   {n}
                 </Label>
@@ -129,18 +119,18 @@ function Limits() {
           xTitle="Time since start (ms)"
           yTitle="Start current (A)"
           lines={[
+            [cameraStart(200), c.accent],
             [
               [
                 [0, 2.5],
                 [100, 2.5],
-                [100, 1.5],
-                [200, 1.5],
               ],
-              c.accent,
+              c.ink,
+              '6 4',
             ],
           ]}
         >
-          {(x, y) => <Dot x={x(100)} y={y(2.5)} color={c.accent} />}
+          {(x, y) => <Dot x={x(100)} y={y(2.5)} color={c.ink} />}
         </Plot>
       </g>
     </>
