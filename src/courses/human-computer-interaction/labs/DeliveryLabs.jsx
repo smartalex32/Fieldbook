@@ -130,14 +130,14 @@ export function PrototypeLab() {
 const palettes = [['#666666', '#222222', 'Dark grey on black'], ['#777777', '#ffffff', 'Grey on white'], ['#f5f5f5', '#222222', 'White on black']];
 
 // Never round a failing pair up to a passing threshold.
-function contrastText(ratio) {
+function contrastText(ratio, below = '<') {
   const rounded = ratio.toFixed(3);
   const limit = [3, 4.5].find(value => ratio < value && Number(rounded) >= value);
-  return limit ? '<' + limit : rounded;
+  return limit ? below + limit : rounded;
 }
 
 function ContrastDrawing({ foreground, background, ratio }) {
-  return <Drawing height={186} maxWidth={560} label={`Text ${foreground} on ${background} has a contrast of ${contrastText(ratio).replace('<', 'less than ')} to 1.`}>
+  return <Drawing height={186} maxWidth={560} label={`Text ${foreground} on ${background} has a contrast of ${contrastText(ratio, 'less than ')} to 1.`}>
     {width => {
       const x = value => width * (0.05 + 0.9 * Math.log(value) / Math.log(21));
       return <>
