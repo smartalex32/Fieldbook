@@ -4,11 +4,16 @@ import { Graph } from './plots.jsx';
 import { burtonStorm, recovery, syntheticCmeDriver } from '../labs/models.js';
 
 function Front() {
+  const { series } = burtonStorm({ driver: syntheticCmeDriver({}), hours: 30, stepHours: 0.25 });
+  const x = t => 30 + (t * 340) / 30;
+  const y = dst => 117 - (dst * 50) / Math.abs(Math.min(...series.map(row => row.dst)));
   return (
     <>
       <Mark x={30} y={24} anchor="start">
         Wind
       </Mark>
+      <Slab x={98} y={68} w={68} h={110} opacity={0.06} color={c.accent} />
+      <Slab x={166} y={68} w={136} h={110} opacity={0.06} />
       <Slab x={98} y={37} w={68} h={30} color={c.accent} />
       <Slab x={166} y={37} w={136} h={30} />
       <Mark x={132} y={57}>
@@ -17,11 +22,11 @@ function Front() {
       <Mark x={234} y={57}>
         Cloud
       </Mark>
-      <Mark x={30} y={97} anchor="start">
-        Magnetic response
+      <Mark x={30} y={94} anchor="start">
+        Dst (nT)
       </Mark>
-      <Line d="M30 126H97L99 110Q126 153 166 154T302 171Q336 141 370 137" color={c.secondary} width={3} />
-      {[0, 6, 12, 24, 30].map(v => (
+      <Line d={'M' + series.map(({ hour, dst }) => [x(hour), y(dst)]).join('L')} color={c.secondary} width={3} />
+      {[0, 6, 12, 18, 24, 30].map(v => (
         <g key={v}>
           <Line d={'M' + (30 + (v * 340) / 30) + ' 181v6'} />
           <Mark x={30 + (v * 340) / 30} y={206}>

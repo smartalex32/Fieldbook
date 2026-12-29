@@ -166,7 +166,7 @@ export const diagrams = {
   ],
   'join-lines': [
     'Field lines change partners',
-    'Follow the arrows. After reconnection the two upper ends connect to each other, as do the two lower ends.',
+    'The wind’s field points south and Earth’s points north, so they can join. Each new line has one end in the wind and one at Earth.',
   ],
   'south-field': [
     'Reversing the field in the wind',
@@ -174,7 +174,7 @@ export const diagrams = {
   ],
   'storm-front': [
     'Compression and the later response',
-    'In this sketch compressed wind arrives at hour 6 and a magnetic cloud follows at hour 12. The field near Earth is still recovering after the cloud passes at hour 24.',
+    'The lower curve shows the model disturbance index (Dst) in nanoteslas. Compressed wind arrives at hour 6 and a magnetic cloud follows at hour 12. The field near Earth is still recovering after the cloud passes at hour 24.',
   ],
   'index-time': [
     'One report or three?',

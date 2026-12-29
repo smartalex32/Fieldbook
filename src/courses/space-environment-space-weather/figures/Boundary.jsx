@@ -149,7 +149,7 @@ export function Noses({ width = 400, values = noseDistances(), max = 12 }) {
         ['Balance', 'ECSS', 'Shue'][i],
         v,
         v.toFixed(2),
-        [c.primary, c.accent, c.secondary][i],
+        [c.violet, c.muted, c.primary][i],
       ])}
     />
   );
@@ -195,6 +195,20 @@ function Connect() {
       <Mark x={98} y={23}>
         Before
       </Mark>
+      <Sun x={21} y={119} r={14} />
+      <EarthGlyph cx={178} cy={119} r={12} label="" />
+      <Mark x={58} y={222} fill={c.primary}>
+        Wind
+      </Mark>
+      <Mark x={58} y={242} fill={c.primary}>
+        (south)
+      </Mark>
+      <Mark x={143} y={222} fill={c.accent}>
+        Earth
+      </Mark>
+      <Mark x={143} y={242} fill={c.accent}>
+        (north)
+      </Mark>
       <Mark x={300} y={23}>
         After
       </Mark>
@@ -220,7 +234,7 @@ export function Coupling({ width = 400, fields = [10, -10] }) {
       width={width}
       max={12}
       units="Driving field (mV/m)"
-      rows={fields.map(b => [b + ' nT', Number(dawnDuskField(600, b).toFixed(1))])}
+      rows={fields.map(b => [String(b).replace('-', '−') + ' nT', Number(dawnDuskField(600, b).toFixed(1))])}
     />
   );
 }
@@ -234,7 +248,7 @@ export default {
     () => (
       <>
         <Meridian current={45} showRadii />
-        <Mark x={304} y={27}>
+        <Mark x={53} y={27}>
           L = 4
         </Mark>
       </>
@@ -243,6 +257,6 @@ export default {
   'nose-balance': [225, Balance],
   'nose-three': [237, Noses],
   'geo-cross': [298, Crossing],
-  'join-lines': [211, Connect],
+  'join-lines': [257, Connect],
   'south-field': [170, Coupling],
 };
