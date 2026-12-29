@@ -189,7 +189,7 @@ function SlewBench({ result, view, angleDeg, maxMomentum }) {
   const band = Math.abs(angleDeg) * 0.02;
   const settled = result.settlingS !== null;
   return <DualStage>
-    <PlotStage formula="τ = −K_p(θ − θ_cmd) − K_d ω" status={saturated ? 'WHEEL SATURATED' : 'h_w ' + percent(maxMomentum > 0 ? Math.abs(wheel) / maxMomentum : 0) + ' OF LIMIT'}
+    <PlotStage formula="Body and wheel" status={saturated ? 'WHEEL SATURATED' : 'WHEEL ' + percent(maxMomentum > 0 ? Math.abs(wheel) / maxMomentum : 0) + ' OF LIMIT'}
       tone={saturated ? 'danger' : 'primary'}>
       <LabCanvas draw={draw} className="spacecraft-canvas"
         label={`Spacecraft body rotated to ${fixed(angle, 1)} degrees toward a ${angleDeg} degree command, with the reaction wheel storing ${fixed(wheel, 3)} newton metre seconds`} />
@@ -198,7 +198,7 @@ function SlewBench({ result, view, angleDeg, maxMomentum }) {
           stepLabel="+5 s" readout={'t ' + fixed(time, 1) + ' / ' + durationS + ' s'} />
       </div>
     </PlotStage>
-    <PlotStage formula={momentum ? 'h_w = −Jω' : 'θ(t) → θ_cmd ± 2%'}
+    <PlotStage formula={momentum ? 'Wheel momentum' : 'Turn and settle'}
       status={momentum
         ? (result.momentumLimited ? 'MOMENTUM SATURATED' : 'WITHIN WHEEL LIMIT')
         : (settled ? 'SETTLED · ' + fixed(result.settlingS, 1) + ' s' : 'NOT SETTLED')}
@@ -232,7 +232,7 @@ export default function Slew({ view }) {
     [inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum],
   );
   const limited = result.torqueLimited || result.momentumLimited;
-  return <Lab scope="Input: inertia, demanded angle and wheel limits. Model: single-axis feedback. Decision: settle within ±2% without exhausting authority."
+  return <Lab scope="Check whether the turn settles within 2% of the requested angle and whether the wheel reaches its limit."
     controls={<>
       <Slider name="Moment of inertia" min={5} max={30} value={inertia} onChange={setInertia} format={format('kg·m²')} />
       <Slider name="Requested angle" min={-60} max={60} value={angleDeg} onChange={setAngle} format={format('°')} />
@@ -248,7 +248,7 @@ export default function Slew({ view }) {
       ['Peak applied torque', fixed(result.peakTorque, 3) + ' N·m'],
       ['Actuator limits', [result.torqueLimited && 'Torque clipped', result.momentumLimited && 'Momentum saturated'].filter(Boolean).join(' · ') || 'Neither limit reached', limited ? 'signal' : 'success'],
     ]}
-    assumptions="One rigid axis, perfect angle and rate sensing, proportional–derivative control and an initially stationary wheel. No flexible modes, environmental torque or cross-axis coupling."
+    assumptions="The wheel starts at rest. The rigid body turns about one axis. The controller knows the angle and rate exactly. No outside torque acts."
     headers={['Sample time (s)', 'Angle (°)', 'Rate (°/s)', 'Stored momentum (N·m·s)']}
     rows={result.samples.filter(sample => sample[0] % 20 === 0).map(([time, angle, rate, wheel]) =>
       [time, fixed(angle, 3), fixed(rate, 3), fixed(wheel, 3)])}>

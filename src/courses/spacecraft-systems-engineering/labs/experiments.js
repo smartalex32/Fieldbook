@@ -28,3 +28,5 @@ export function chargeCurve(arrayPowerW) {
 }
 
 export const emission = kelvin => 0.8 * STEFAN_BOLTZMANN * 0.2 * kelvin ** 4;
+
+export const gyroError = (seconds, biasDegPerS) => seconds * biasDegPerS;

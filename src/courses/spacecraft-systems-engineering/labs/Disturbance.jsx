@@ -83,7 +83,7 @@ function TorqueView() {
   const peak = Math.max(1, ...values.map(([, value]) => value));
   const allZero = values.every(([, value]) => value === 0);
   const largest = allZero ? 'Zero in this case' : values.reduce((best, row) => row[1] > best[1] ? row : best)[0];
-  return <Lab scope="Input: orbital environment, geometry and offsets. Model: idealised disturbance magnitudes. Decision: investigate the dominant contributor."
+  return <Lab scope="Compare the size of each turning effect. The largest bar shows which one to investigate first."
     controls={<>
       <ControlGroup title="Orbit and gravity gradient">
         <Slider name="Orbit altitude" min={350} max={1200} step={50} value={altitudeKm} onChange={setAltitude} format={format('km')} />
@@ -109,7 +109,7 @@ function TorqueView() {
     headers={['Source', 'Nominal (µN·m)', 'Twice density (µN·m)']}
     rows={torques.map(([label, value], index) => [label, fixed(value * 1e6, 3), fixed((index === 3 ? doubled.aerodynamic : value) * 1e6, 3)])}>
     <DualStage>
-      <PlotStage formula="Σ|τ| = τ_gg + τ_mag + τ_sp + τ_aero" status={'LARGEST · ' + largest.toUpperCase()} tone="primary"
+      <PlotStage formula="Turning effects" status={allZero ? 'ALL ZERO' : 'LARGEST · ' + largest.toUpperCase()} tone="primary"
         captionLeft={'Sum ' + microunit(result.total * 1e6)}>
         <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={peak * 1.1}
           limit={allZero ? undefined : peak} limitTag="largest" limitLabel={allZero ? undefined : 'Largest displayed estimate'}
@@ -118,7 +118,7 @@ function TorqueView() {
             parts: [{ key: name, value, tone: sourceTones[index], estimate: name !== largest }],
           }))} />
       </PlotStage>
-      <PlotStage formula="τ_sp, τ_aero ∝ F · d" status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
+      <PlotStage formula="Force and offset" status={'LEVER ARM ' + fixed(offset, 2) + ' m'} tone={offset > 0 ? 'signal' : 'success'}>
         <LeverArmInset offVerticalDeg={offVerticalDeg} offset={offset} area={area} dipole={dipole} field={field} />
       </PlotStage>
     </DualStage>
@@ -138,7 +138,7 @@ function MomentumView() {
   const y = niceScale(0, Math.max(limit * 1.2, ramp.at(-1)[1] * 1.05), 5);
   const saturationH = secondsToSaturation === null ? null : secondsToSaturation / 3600;
   const saturatesInView = saturationH !== null && saturationH <= plotTime;
-  return <Lab scope="Input: supplied signed mean torque and magnetic field magnitude. Model: constant disturbance on one axis. Limit: wheel headroom."
+  return <Lab scope="A steady torque fills the wheel. Check how long the remaining capacity lasts."
     controls={<>
       <ControlGroup title="Secular disturbance and wheel">
         <Slider name="Mean secular torque magnitude" min={0} max={100} step={1} value={torque} onChange={setTorque} format={microunit} />
@@ -158,7 +158,7 @@ function MomentumView() {
     rows={ramp.filter((_, index) => index % 10 === 0).map(([time, value]) => [
       fixed(time), fixed(value, 3), value <= limit ? 'Within headroom' : 'Beyond headroom',
     ])}>
-    <PlotStage formula="H(t) = τ̄ t · t_sat = H_max / τ̄"
+    <PlotStage formula="Momentum stored"
       status={saturationH === null ? 'NEVER SATURATES' : 'SATURATES · ' + fixed(saturationH, 2) + ' h'}
       tone={saturatesInView ? 'danger' : 'success'} captionLeft={'Orbit ' + fixed(orbitMin, 1) + ' min at 550 km'}>
       <Trace label="Undumped accumulated momentum versus the wheel limit" xLabel="Time (h)" yLabel="Momentum (N·m·s)"
