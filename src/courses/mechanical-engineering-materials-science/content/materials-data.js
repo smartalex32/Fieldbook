@@ -1,6 +1,6 @@
 // Representative material values for teaching. Stress is in MPa, modulus in GPa, density in kg/m³ and
 // expansion in 10⁻⁶ per kelvin. Moduli of aluminium and steel follow OpenStax Table 12.1 to its stated
-// precision. A36 yield and tensile range follow ASTM A36. Ti-6Al-4V yield and tensile strength follow
+// precision. A36 values are example assumptions. Ti-6Al-4V yield and tensile strength follow
 // annealed-bar mill data. Alumina strength is a flexural value. Hardening exponents, fracture strains
 // and the remaining entries are rounded teaching values, so treat them as illustrations. They are not
 // design allowables. Check the governing specification for any real component.

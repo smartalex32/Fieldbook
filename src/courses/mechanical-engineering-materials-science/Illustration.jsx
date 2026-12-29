@@ -1,3 +1,4 @@
+import stress from './figures/stress.jsx';
 import loads from './figures/loads.jsx';
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
@@ -47,33 +48,6 @@ function FixedEdge({ x, y, half = 20, up = false }) {
 }
 
 const figures = {
-  'tensile-test-and-stress-strain-curve': {
-    title: 'Anatomy of a tensile stress–strain curve',
-    caption: 'A ductile metal (solid) starts with elastic slope E. The 0.2% offset line meets the curve at the proof point. Necking begins at the ultimate tensile strength (UTS), the peak engineering stress. A brittle ceramic (dashed) is steeper and ends early. The shaded triangle represents elastic energy.',
-    viewBox: '0 0 400 270',
-    body: () => <>
-      <Arrow x1={44} y1={226} x2={44} y2={20} color={structure} width={2} head={8} />
-      <Arrow x1={44} y1={226} x2={390} y2={226} color={structure} width={2} head={8} />
-      <path d="M44 226L74 156L74 226Z" fill={secondary} fillOpacity="0.24" stroke="none" />
-      <Line d="M44 226L74 156C80 142 88 136 96 134C140 104 200 68 250 66C290 66 312 80 330 108" tone={primary} width={4} />
-      <Line d="M44 226L82 62" tone={rose} width={3} dash="8 4" />
-      <Line d="M56 226L108 105" tone={accent} width={2.4} dash="3 3" />
-      <circle cx="96" cy="134" r="6" fill={c.plot} stroke={primary} strokeWidth="3" />
-      <rect x="245" y="61" width="10" height="10" fill={primary} />
-      <path d="M330 100l8 8l-8 8l-8 -8z" fill={primary} />
-      <circle cx="82" cy="62" r="5.5" fill={rose} />
-      <T x={104} y={150}>0.2% proof point</T>
-      <T x={250} y={48} anchor="middle">UTS · necking starts</T>
-      <T x={316} y={82} anchor="start" size={14} weight={500}>necking</T>
-      <T x={334} y={130} anchor="start" size={14}>fracture</T>
-      <T x={90} y={72} fill={rose}>brittle ceramic</T>
-      <Muted x={80} y={206}>slope E</Muted>
-      <Muted x={56} y={244} anchor="start">0.2%</Muted>
-      <Muted x={50} y={16}>Stress</Muted>
-      <Muted x={390} y={250} anchor="end">Engineering strain</Muted>
-      <Muted x={40} y={244} anchor="end">0</Muted>
-    </>,
-  },
   'bending-stress-and-section-shape': {
     title: 'Linear bending stress across a beam section',
     caption: 'In elastic bending the stress is zero at the neutral axis and grows in proportion to distance from it. For a sagging moment the top is in compression and the bottom in tension. The peak stress M·c/I is at the outer fibres, a distance c from the neutral axis.',
@@ -191,36 +165,6 @@ const figures = {
       <T x={200} y={74} anchor="middle" mono size={14}>K_I = Yσ√(πa)</T>
       <Muted x={8} y={136}>plate</Muted>
     </>,
-  },
-  'combined-stress-and-yield-criteria': {
-    title: 'The same stress state on two orientations of an element',
-    caption: 'At left, an element shows σx, σy and τxy. At right, the element is turned to the principal planes, where the shear is zero and the normal stresses are σ1 and σ2. Mohr’s circle in the lab links the two.',
-    viewBox: '0 0 400 250',
-    body: () => {
-      const element = (dashed, rotate, shear) => <>
-        <rect x="-34" y="-34" width="68" height="68" fill={primary} fillOpacity="0.12" stroke={primary} strokeWidth="3" strokeDasharray={dashed ? '8 4' : undefined} transform={`rotate(${rotate})`} />
-        {[[1, 0, secondary], [-1, 0, secondary], [0, -1, accent], [0, 1, accent]].map(([ux, uy, tone]) => {
-          const a = rotate * Math.PI / 180;
-          const rx = ux * Math.cos(a) - uy * Math.sin(a);
-          const ry = ux * Math.sin(a) + uy * Math.cos(a);
-          const reach = uy ? (shear ? 66 : 58) : 72;
-          return <Arrow key={`${ux}${uy}`} x1={rx * 38} y1={ry * 38} x2={rx * reach} y2={ry * reach} color={tone} width={3} head={10} />;
-        })}
-        {shear && <>
-          <Arrow x1={44} y1={22} x2={44} y2={-22} color={warning} width={2.4} head={8} dashed="5 3" />
-          <Arrow x1={-22} y1={-44} x2={22} y2={-44} color={warning} width={2.4} head={8} dashed="5 3" />
-        </>}
-      </>;
-      return <>
-        <g transform="translate(100 120)">{element(false, 0, true)}</g>
-        <T x={176} y={114}>σx</T><T x={108} y={46}>σy</T><T x={150} y={96} size={14} fill={warning}>τxy</T>
-        <g transform="translate(298 120)">{element(true, -19, false)}</g>
-        <T x={364} y={88} anchor="start">σ1</T><T x={262} y={50} anchor="end">σ2</T>
-        <Muted x={100} y={222} anchor="middle">x–y orientation</Muted>
-        <Muted x={298} y={222} anchor="middle">principal orientation θp</Muted>
-        <Muted x={298} y={242} anchor="middle">no shear on these faces</Muted>
-      </>;
-    },
   },
   'bonding-and-crystal-structures': {
     title: 'Body-centred and face-centred cubic unit cells',
@@ -364,7 +308,7 @@ const figures = {
 };
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
-  const drawing = loads[figure] ?? figures[figure];
+  const drawing = stress[figure] ?? loads[figure] ?? figures[figure];
   return <StaticFigure fitPhone title={drawing.title} caption={drawing.caption} viewBox={drawing.viewBox}>
     {drawing.body()}
   </StaticFigure>;

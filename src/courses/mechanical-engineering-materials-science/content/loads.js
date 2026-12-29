@@ -188,19 +188,22 @@ export const dynamicsLessons = [
     outcome: 'Calculate idealised sudden-load and falling-weight responses and compare a forcing frequency with the natural frequency.',
     minutes: 14,
     prerequisites: ['inertial-and-rotating-loads'],
-    intuition: 'Lower a crate onto a shelf slowly and the shelf bends a little. Drop it from a hand’s height and the shelf bends much more and may crack. The weight is the same. The difference is that the shelf has to stop the crate’s motion as well as hold it.',
+    intuition: 'Why does dropping a toolbox dent a shelf? Lower a crate onto a shelf slowly and the shelf bends a little. Drop it from a hand’s height and the shelf bends much more and may crack. The weight is the same. The difference is that the shelf has to stop the crate’s motion as well as hold it.',
+    lab: 'drop',
+    labPrompt: 'Reduce the gap from 10 mm to zero. Does the first peak fall to the gentle deflection of 2 mm?',
+    labModelNote: 'The weight starts from rest. Treat the shelf as a massless linear spring. Ignore damping and follow contact only to the first peak.',
     concepts: [
       {
         title: 'A suddenly applied load doubles the deflection',
-        text: String.raw`Model the structure as a linear spring of stiffness \(k\) (N/m), so its deflection grows in proportion to the force. A weight \(W\) (N) placed gently deflects it by \(\delta_{st}=W/k\) (m). If the same weight is released from contact with zero speed, energy balance gives a peak deflection of \(2\delta_{st}\). The structure briefly carries about twice the weight, then swings back and forth about the static position. In practice damping settles it there.`,
+        text: String.raw`Assume the load arrives all at once and stays. Ignore damping, the loss of energy as the structure moves. Model the structure as a linear spring of stiffness \(k\) (N/m), so its deflection grows in proportion to the force. A weight \(W\) (N) placed gently deflects it by \(\delta_{st}=W/k\) (m). If the same weight is released from contact with zero speed, energy balance gives a peak deflection of \(2\delta_{st}\). The structure briefly carries about twice the weight, then swings back and forth about the static position. In practice damping settles it there.`,
       },
       {
         title: 'A falling weight and the impact factor',
-        text: String.raw`If the weight falls through a height \(h\) (m) before it lands, the peak deflection is \(\delta_{max}=n\,\delta_{st}\), with impact factor \[n=1+\sqrt{1+\frac{2h}{\delta_{st}}}.\] Setting \(h=0\) recovers the sudden-load factor of 2. The factor rises quickly with drop height and falls as the structure gets more flexible, since a softer support increases \(\delta_{st}\). The model ignores the structure's own mass and energy lost in the contact, so it overestimates the force.`,
+        text: String.raw`If the weight falls through a height \(h\) (m) before it lands, the peak deflection is \(\delta_{max}=n\,\delta_{st}\), with impact factor \[n=1+\sqrt{1+\frac{2h}{\delta_{st}}}.\] Setting \(h=0\) recovers the sudden-load factor of 2. The factor rises quickly with drop height and falls as the structure gets more flexible, since a softer support increases \(\delta_{st}\). The model ignores the structure's own mass and energy lost in the contact, so treat this as an ideal first peak. Real contact forces can differ.`,
       },
       {
         title: 'Natural frequency and resonance',
-        text: String.raw`A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. Damping is anything that drains energy from the motion, such as friction. The damping ratio \(\zeta\) is a dimensionless measure of it, with 1 meaning just enough to stop oscillation. In a lightly damped linear system the peak motion at resonance is about \(1/(2\zeta)\) times the static deflection. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
+        text: String.raw`One full swing back to the starting point is a cycle. A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. Damping is anything that drains energy from the motion, such as friction. The damping ratio \(\zeta\) is a dimensionless measure of it, with 1 meaning just enough to stop oscillation. In a lightly damped linear system the peak motion at resonance is about \(1/(2\zeta)\) times the static deflection. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
       },
     ],
     examples: [{

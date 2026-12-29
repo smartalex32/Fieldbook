@@ -11,3 +11,8 @@ export function rotor(rpm, milliseconds = 0) {
   const force = 2 * 0.05 * speed ** 2;
   return { force, angle, horizontal: force * Math.cos(angle) };
 }
+
+// First peak in mm. The static deflection under the same weight is 2 mm.
+export function impact(gap) {
+  return 2 * (1 + Math.sqrt(1 + gap));
+}

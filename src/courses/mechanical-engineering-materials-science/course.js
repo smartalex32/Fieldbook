@@ -119,6 +119,10 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'drop': {
+      title: 'Drop a weight onto a shelf',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ImpactLab }))),
+    },
     'spin': {
       title: 'Follow the pull on a bearing',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.SpinLab }))),

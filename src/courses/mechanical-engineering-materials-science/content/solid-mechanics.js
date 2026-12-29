@@ -8,7 +8,7 @@ export const stressStrainLessons = [
     outcome: 'Calculate axial stress and strain for a bar in tension or compression, with units.',
     minutes: 11,
     prerequisites: ['trusses-and-internal-forces'],
-    intuition: 'Two bars carry the same pull. One is a thin wire and one is a thick rod. The wire breaks first. Force alone does not say which one is in danger. The force spread over the cross-section does.',
+    intuition: 'How much does the tie stretch between two pencil marks? Two bars carry the same pull. One is a thin wire and one is a thick rod of the same material. The wire breaks first. Force alone does not say which one is in danger. The force spread over the cross-section does.',
     concepts: [
       {
         title: 'Stress is force per area',
@@ -16,7 +16,7 @@ export const stressStrainLessons = [
       },
       {
         title: 'Strain is relative stretch',
-        text: String.raw`A bar of original length \(L_0\) (m) that stretches by \(\Delta L\) (m) has engineering strain \[\varepsilon=\frac{\Delta L}{L_0}.\] Strain has no unit. A strain of \(10^{-3}\) is 0.1%, or 1000 microstrain (µε). Strain tells how much the material itself deforms, whatever the bar’s length. Two bars of different length, stretched by the same fraction, have equal strain.`,
+        text: String.raw`Gauge length is the starting distance between two marks. A bar of original length \(L_0\) (m) that stretches by \(\Delta L\) (m) has engineering strain \[\varepsilon=\frac{\Delta L}{L_0}.\] Strain has no unit. A strain of \(10^{-3}\) is 0.1%, or 1000 microstrain (µε). Strain tells how much the material itself deforms, whatever the bar’s length. Two bars of different length, stretched by the same fraction, have equal strain.`,
       },
       {
         title: 'Why stress, not force, sets the limit',
@@ -25,7 +25,7 @@ export const stressStrainLessons = [
     ],
     examples: [{
       title: 'The truss base member',
-      text: String.raw`Member AB of the truss in the earlier lesson carries 8 kN in tension and has a cross-section of 400 mm². Its stress is \(\sigma=8000\ \text{N}/400\ \text{mm}^2=20\) MPa. If a gauge on its 1000 mm length records an extension of 0.02 mm, then \(\varepsilon=0.02/1000=2\times10^{-5}\), or 20 µε.`,
+      text: String.raw`Member AB of the truss in the earlier lesson carries 8 kN in tension and has a cross-section of 400 mm². Its stress is \(\sigma=8000\ \text{N}/400\ \text{mm}^2=20\) MPa. Suppose two marks 100 mm apart move 0.01 mm further apart, then \(\varepsilon=0.01/100=10^{-4}\), or 100 µε.`,
     }],
     questions: [
       {
@@ -52,7 +52,7 @@ export const stressStrainLessons = [
     outcome: 'Use σ = Eε to find an extension and a lateral contraction, and compute a shear modulus from E and ν.',
     minutes: 14,
     prerequisites: ['normal-stress-and-strain'],
-    intuition: 'A steel bar and an aluminium bar of the same size carry the same pull. The aluminium one stretches nearly three times as much, and neither is close to breaking. The difference is stiffness, which belongs to the material.',
+    intuition: 'Will a stronger bar also stretch less? A steel bar and an aluminium bar of the same size carry the same pull. The aluminium one stretches nearly three times as much, and neither is close to breaking. The difference is stiffness, which belongs to the material.',
     concepts: [
       {
         title: 'Young’s modulus links stress and strain',
@@ -60,7 +60,7 @@ export const stressStrainLessons = [
       },
       {
         title: 'Poisson’s ratio and the shear modulus',
-        text: String.raw`A bar pulled along its axis also narrows. Poisson’s ratio \(\nu\) is the ratio of lateral contraction to axial extension, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction. \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
+        text: String.raw`Most bars narrow when pulled. The sideways strain is negative when the lengthwise strain is positive. The minus sign makes the ratio positive in this case. Poisson’s ratio \(\nu\) is the negative ratio of sideways strain to lengthwise strain, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction. \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
       },
       {
         title: 'Stiffness is not strength',
@@ -98,9 +98,10 @@ export const stressStrainLessons = [
     prerequisites: ['hookes-law-and-elastic-constants'],
     lab: 'stress-strain',
     labOptions: { material: 'a36' },
-    labPrompt: 'With A36 steel selected, compare the strain at the reported 0.2% proof point with the permanent strain at the starting 0.2% applied strain. Raise strain past the proof point and follow the permanent set. Switch to 6061-T6 aluminium and compare the yield stress, tensile strength and toughness readings. Last, choose the alumina ceramic and note where its curve ends.',
+    labPrompt: 'Start at 0.200% on A36 steel. Move to 0.325%. Where does the unloading line meet the strain axis? Compare that reading with the applied strain.',
     labModelNote: 'The curves are smooth synthetic shapes that reuse the tabulated modulus, yield strength and tensile strength. Mild steel in a real test often shows a flat yield plateau that this smooth form does not draw. Treat the readings as illustrations of shape and size, not as test data or design allowables.',
     figureAfter: 'Read the curve',
+    intuition: 'How can a testing machine tell when metal starts to stay bent or stretched?',
     concepts: [
       {
         title: 'What the test does',
@@ -117,7 +118,7 @@ export const stressStrainLessons = [
     ],
     examples: [{
       title: 'Reading A36 steel',
-      text: String.raw`ASTM A36 structural steel has a minimum yield strength of 250 MPa (36 ksi, thousand pounds per square inch) and a tensile strength range of 400–550 MPa (58–80 ksi). For a 100 mm² specimen, a synthetic 250 MPa proof stress gives a proof load of \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
+      text: String.raw`For our A36 example assume yield at 250 MPa and a tensile strength range of 400–550 MPa. A real product needs its own specification and test evidence. For a 100 mm² specimen, a synthetic 250 MPa proof stress gives a proof load of \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
     }],
     questions: [
       {
@@ -146,8 +147,9 @@ export const stressStrainLessons = [
     prerequisites: ['tensile-test-and-stress-strain-curve'],
     lab: 'stress-strain',
     labOptions: { material: 'al6061', strain: 0.05, showTrue: true, showUnload: true },
-    labPrompt: 'With 6061-T6 selected, set strain near 4% and read the permanent strain. Switch the true-curve overlay off and on, and note how far the true curve rises above the engineering curve. Select Ti-6Al-4V and repeat. Which metal keeps more of its strain as permanent set at the same strain?',
+    labPrompt: 'Read the permanent strain for 6061-T6 aluminium at 5%. Switch to A36 steel without moving the strain control. Which keeps more stretch?',
     labModelNote: 'Unloading follows a line of slope E from the current point. The model ignores time effects and the hysteresis loops of cyclic loading. True stress is plotted only up to the uniform strain, because necking makes the stress in the specimen non-uniform afterwards.',
+    intuition: 'How much longer is a stretched strip after release?',
     concepts: [
       {
         title: 'Elastic recovery and permanent set',
@@ -159,7 +161,7 @@ export const stressStrainLessons = [
       },
       {
         title: 'True stress, true strain and necking',
-        text: String.raw`The engineering curve divides by the original area, so it understates the stress in a thinning specimen. In uniform deformation before necking, approximating plastic flow as constant-volume, the true stress and strain are \[\sigma_T=\sigma(1+\varepsilon),\qquad \varepsilon_T=\ln(1+\varepsilon).\] Necking starts at the ultimate strength, where hardening can no longer offset the loss of area. After that, the true stress in the neck keeps rising while the engineering stress falls. Designers use the engineering curve for load limits and the true curve for forming and finite-element material models.`,
+        text: String.raw`A neck is a short region that narrows faster than the rest. The engineering curve divides by the original area, so it understates the stress in a thinning specimen. In uniform deformation before necking, approximating plastic flow as constant-volume, the true stress and strain are \[\sigma_T=\sigma(1+\varepsilon),\qquad \varepsilon_T=\ln(1+\varepsilon).\] Necking starts at the ultimate strength, where hardening can no longer offset the loss of area. After that, the true stress in the neck keeps rising while the engineering stress falls. Designers use the engineering curve for load limits and the true curve for forming and finite-element material models.`,
       },
     ],
     examples: [{
@@ -194,7 +196,7 @@ export const shearLessons = [
     outcome: 'Calculate average shear and bearing stress for a bolt in single or double shear.',
     minutes: 12,
     prerequisites: ['hookes-law-and-elastic-constants'],
-    intuition: 'Two plates are joined by one bolt, and a pull tries to slide them apart. The bolt could snip across its section like scissors, or the plate could crush where the bolt presses on it. Each failure has its own stress.',
+    intuition: 'Why sandwich a lug between two plates? Two plates are joined by one bolt, and a pull tries to slide them apart. The bolt could snip across its section like scissors, or the plate could crush where the bolt presses on it. Each failure has its own stress.',
     concepts: [
       {
         title: 'Shear stress acts along the surface',
@@ -206,7 +208,7 @@ export const shearLessons = [
       },
       {
         title: 'Bearing stress',
-        text: String.raw`The bolt also presses on the plate’s hole. The bearing stress is the force divided by the projected area, the hole diameter \(d\) (m) times the plate thickness \(t\) (m): \(\sigma_b=F/(dt)\). It is a contact stress between bolt and plate. A connection can fail by bolt shear, plate bearing or plate tearing near an edge. Each needs its own check, and codes add detailing rules for spacing and edge distance.`,
+        text: String.raw`The bolt also presses on the wall of the hole. Imagine its rectangular shadow on that wall. The bearing stress is the force divided by the projected area, the hole diameter \(d\) (m) times the plate thickness \(t\) (m): \(\sigma_b=F/(dt)\). It is a contact stress between bolt and plate. A connection can fail by bolt shear, plate bearing or plate tearing near an edge. Each needs its own check, and codes add detailing rules for spacing and edge distance.`,
       },
     ],
     examples: [{
@@ -234,11 +236,11 @@ export const shearLessons = [
     outcome: 'Calculate the maximum shear stress and the angle of twist for a solid or hollow shaft.',
     minutes: 14,
     prerequisites: ['shear-stress-and-connections', 'inertial-and-rotating-loads'],
-    intuition: 'A drive shaft carries power from a motor to a pump. It is twisted by the torque it transmits. The outer surface is stretched in shear the most. Hollow tubes carry torque well because the middle of a solid shaft does little work.',
+    intuition: 'Where does a drive shaft feel the most shear? A drive shaft carries power from a motor to a pump. It is twisted by the torque it transmits. The outer surface is stretched in shear the most. Hollow tubes carry torque well because the middle of a solid shaft does little work.',
     concepts: [
       {
         title: 'The torsion formula',
-        text: String.raw`For a straight circular shaft in pure torsion, the shear strain grows in proportion to the distance \(r\) from the centre. In the elastic range, \[\tau=\frac{Tr}{J},\] where \(T\) is the torque in N·m, \(r\) is the radius to the point in m, and \(J\) is the polar second moment of area in m⁴. For a solid shaft of diameter \(d\), \(J=\pi d^4/32\). For a hollow shaft with outer and inner diameters \(D\) and \(d\), \(J=\pi(D^4-d^4)/32\). The maximum stress is at the outer surface.`,
+        text: String.raw`For a straight circular shaft in pure torsion, the shear strain grows in proportion to the distance \(r\) from the centre. In the elastic range, \[\tau=\frac{Tr}{J},\] where \(T\) is the torque in N·m, \(r\) is the radius to the point in m, and \(J\) is the polar second moment of area in m⁴. It weights each small area by the square of its distance from the spin axis. For a solid shaft of diameter \(d\), \(J=\pi d^4/32\). For a hollow shaft with outer and inner diameters \(D\) and \(d\), \(J=\pi(D^4-d^4)/32\). The maximum stress is at the outer surface.`,
       },
       {
         title: 'Angle of twist',
@@ -279,13 +281,13 @@ export const shearLessons = [
     minutes: 18,
     prerequisites: ['torsion-of-circular-shafts', 'yield-hardening-and-necking'],
     lab: 'mohr',
-    labPrompt: 'Start with sigma-x = 80 MPa, sigma-y = −20 MPa and tau = 40 MPa. Read the principal stresses. Rotate the element by the principal angle and watch the shear stress fall to zero. Then set tau to zero and compare the von Mises and Tresca readings with the biggest principal stress.',
-    labModelNote: 'The model is plane stress, with no stress through the thickness, for a linear elastic isotropic material. The circle uses the convention that positive shear on the x face is plotted downward. Yield criteria compare the stress state with a uniaxial yield strength. They do not model fracture of brittle materials.',
-    figureAfter: 'Stress depends on the plane you cut',
+    labPrompt: 'Turn the element anticlockwise to 45°. How far does the round marker turn? Compare the new normal and shear stresses with the starting pair of 80 and 40 MPa.',
+    labModelNote: 'The model is plane stress, with no stress through the thickness, for a linear elastic isotropic material. The circle uses the convention that positive shear on the x face is plotted upwards. Yield criteria compare the stress state with a uniaxial yield strength. They do not model fracture of brittle materials.',
+    intuition: 'Can turning a cut remove shear?',
     concepts: [
       {
         title: 'Stress depends on the plane you cut',
-        text: String.raw`A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
+        text: String.raw`Imagine turning a cut through the material. A principal plane is a cut with only a perpendicular push or pull. In plane stress the faces through the thickness carry no stress. A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
       },
       {
         title: 'Comparing with yield',

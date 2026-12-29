@@ -70,8 +70,8 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
         {points.map((point, index) => <g key={index}>
           {point.description && <title>{point.description}</title>}
           <Marker shape={point.shape} x={x(point.x)} y={y(point.y)} tone={point.tone} hollow={point.hollow} />
-          {point.label && <text x={point.labelBelow ? Math.min(x(point.x), right - 9) : x(point.x) + 8}
-            textAnchor={point.labelBelow ? 'middle' : 'start'} y={y(point.y) + (point.labelBelow ? 24 : -8)} className="plot-label"
+          {point.label && <text x={point.labelBelow ? Math.min(x(point.x), right - 9) : x(point.x) + (point.labelRight ? 16 : 8)}
+            textAnchor={point.labelBelow ? 'middle' : 'start'} y={y(point.y) + (point.labelBelow ? 24 : point.labelRight ? 24 : -8)} className="plot-label"
             paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3" strokeLinejoin="round">{point.label}</text>}
         </g>)}
       </>}

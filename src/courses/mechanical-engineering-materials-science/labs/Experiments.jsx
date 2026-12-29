@@ -107,3 +107,16 @@ export function SpinLab() {
     </Bench>
   );
 }
+
+import { fall } from '../figures/stress.jsx';
+import { impact } from './experiments.js';
+
+export function ImpactLab(){
+ const [gap,set]=useState(10);
+ const peak=impact(gap);
+ return <Bench title="Peak travel" height={240}
+ controls={<Slider name="Drop gap" min={0} max={50} step={1} value={gap} onChange={set} format={v=>v+' mm'}/>}
+ rows={[['Peak sag',peak.toFixed(2)+' mm'],['Gentle sag','2 mm'],['Impact factor',(peak/2).toFixed(2)]]}
+ result={gap?'The box gains speed before contact. The peak exceeds twice the gentle sag.':'Without a gap the weight still arrives suddenly. The first peak is twice the gentle sag.'}
+ note="The straight dashed shelf marks first contact. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass.">{fall(gap)}</Bench>
+}

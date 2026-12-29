@@ -24,8 +24,8 @@ export default {
     summary: 'Learn the two quantities that let a test on a small specimen describe a large structure.',
     preparation: 'Review unit conversion and scaling in [Units and scaling](#course/applied-engineering-mathematics/units-and-scaling) and the idea of a slope in [Rates and derivatives](#course/applied-engineering-mathematics/rates-and-derivatives).',
     concepts: [
-      ['Compare by stress and strain', 'A thick rod and a thin wire made from the same steel can carry different forces at yield. In idealised axial tension their yield stresses are about the same. Stress is that force per area. Strain is the stretch as a fraction of the original length. A material test records both, so we can compare specimens with different starting dimensions.'],
-      ['One graph, many properties', 'Pull a metal bar until it breaks and plot stress against strain. The steep start shows stiffness. The bend shows where it stops springing back. The peak shows its strength, and the length of the curve shows how much it stretches before it breaks. The unit builds up to reading all of these from one plot. Test conditions and specimen shape matter when comparing results.'],
+      ['Compare by stress and strain', 'Why can a thin strap break under the same weight? Spread the same pull over less area and each square millimetre carries more. Yield means the material starts to change shape permanently. Stress is force per area, measured here in newtons per square millimetre. Strain is the stretch as a fraction of the original length. A material test records both, so we can compare specimens with different starting dimensions.'],
+      ['One graph, many properties', 'Pull a metal bar until it breaks and plot stress against strain. The steep start shows stiffness. The bend shows where it stops springing back. The peak shows its strength, and the strain at the end shows how much it stretches before it breaks. The unit builds up to reading all of these from one plot. Test conditions and specimen shape matter when comparing results.'],
     ],
   },
   'shear-torsion-combined': {
@@ -33,7 +33,7 @@ export default {
     summary: 'Extend stress to forces that slide material and to states with several stresses at once.',
     preparation: 'Torque and power come from [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation). The rotation of an element uses the trigonometry and components in [Vectors and projections](#course/applied-engineering-mathematics/vectors-and-projections).',
     concepts: [
-      ['Not all stress pulls', 'A bolt joining two plates that pull apart sideways feels the plates trying to slide past each other across it. It is loaded like paper between the blades of scissors. That kind of stress is shear. A shaft carrying a motor\'s torque is also loaded in shear, with the outside of the shaft most stressed.'],
+      ['Not all stress pulls', 'Why do scissors slide their blades past each other? A bolt joining two plates that pull apart sideways feels the plates trying to slide past each other across it. It is loaded like paper between the blades of scissors. Shear acts along the cut. A shaft carrying a motor\'s torque is also loaded in shear, with the outside of the shaft most stressed.'],
       ['Many stresses at one point', 'Real parts carry pressure, bending and torque together. At a small piece of material the stress depends on the direction you look. One orientation has the largest pull and no shear. Finding it lets you compare a complicated state with the single yield strength a tensile test gives.'],
     ],
   },

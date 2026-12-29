@@ -93,7 +93,7 @@ function TensileSpecimen({ material, strain, maximum, state, showUnload }) {
       <Arrow x1={gripRight + 52} y1={cy + 58} x2={Math.min(396, gripRight + 52 + arrowLength * 0.5)} y2={cy + 58} color={tone.amber} width={2.6} head={9} />
     </>}
     <Text x={200} y={196} anchor="middle" mono>{`σ = F/A₀ = ${significant(state.carriedStress)} MPa`}</Text>
-    <Text x={200} y={216} anchor="middle" size={13.5} weight={500} fill={tone.muted}>{`stretch drawn ×${Math.round(magnification)} · ε = ${(strain * 100).toFixed(material.ductile ? 1 : 3)}%`}</Text>
+    <Text x={200} y={216} anchor="middle" size={13.5} weight={500} fill={tone.muted}>{`stretch drawn ×${Math.round(magnification)} · ε = ${(strain * 100).toFixed(3)}%`}</Text>
   </Schematic>;
 }
 
@@ -105,9 +105,9 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const [showOffset, setShowOffset] = useState(initialUnload);
   const material = materials[materialId];
   const maximum = material.fractureStrain;
-  const steps = Math.ceil(maximum / (material.ductile ? 0.001 : 0.00001));
+  const steps = Math.ceil(maximum / (materialId === 'a36' ? 0.00025 : material.ductile ? 0.001 : 0.00001));
   const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
-  const applied = sliderValue / steps * maximum;
+  const applied = maximum * sliderValue / steps;
   const playback = useSweep({ value: Math.min(strain, maximum), setValue: setStrain, from: 0, to: maximum, seconds: 8, steps: 12 });
   const state = tensileState(material, applied);
   const curve = tensileCurve(material, 200).map(([u, v]) => [u * 100, v]);
@@ -119,7 +119,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   }
   const topStress = Math.max(...curve.map(point => point[1]));
   const xTicks = niceTicks(0, maximum * 100, 5);
-  const yTicks = niceTicks(0, topStress * 1.05, 5);
+  const yTicks = niceTicks(0, topStress * (1 + (material.uniformStrain ?? 0)), 5);
   const series = [{ data: curve, tone: tone.lime, name: 'Engineering curve' }];
   if (showTrue && material.ductile) series.push({ data: trueCurve(material).map(([u, v]) => [u * 100, v]), tone: tone.teal, dash: '6 4', name: 'True curve to necking' });
   if (showOffset && material.ductile) {
@@ -137,17 +137,17 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const fractured = state.regime === 'Fractured';
   const statusTone = fractured ? 'danger' : state.regime.startsWith('At or above') ? 'signal' : 'success';
   const stage = fractured ? 'Fractured' : material.ductile && applied > material.uniformStrain ? 'Necking'
-    : state.regime.startsWith('At or above') ? 'Plastic' : 'Elastic';
+    : state.regime.startsWith('At or above') ? 'Plastic' : material.ductile ? 'Below proof' : 'Elastic';
   const keyPoints = material.ductile ? [
-    { x: proofStrain * 100, y: material.yield, tone: tone.blue, shape: 'circle', hollow: true, label: 'proof' },
-    { x: material.uniformStrain * 100, y: material.tensile, tone: tone.lime, shape: 'square', hollow: true, label: 'UTS' },
+    { x: proofStrain * 100, y: material.yield, tone: tone.blue, shape: 'circle', hollow: true, label: 'proof', labelRight: true },
+    { x: material.uniformStrain * 100, y: material.tensile, tone: tone.lime, shape: 'square', hollow: true, label: 'peak', labelBelow: true },
   ] : [];
   return <MechLab
     controls={<>
       <Select name="Material" value={materialId} onChange={setMaterialId} choices={labMaterials.map(id => [id, materials[id].name])} />
       <Slider name="Applied engineering strain" value={sliderValue} min={0} max={steps} step={1}
         onChange={value => setStrain(value / steps * maximum)}
-        format={value => (value / steps * maximum * 100).toFixed(material.ductile ? 1 : 3) + '%'} />
+        format={value => (value / steps * maximum * 100).toFixed(3) + '%'} />
       <div className="mech-wide mech-chips">
         <ChipToggle label="Overlay true stress–strain up to necking" checked={material.ductile && showTrue} disabled={!material.ductile} onChange={setShowTrue} />
         <ChipToggle label="Show the 0.2% offset line and the unloading path" checked={material.ductile && showOffset} disabled={!material.ductile} onChange={setShowOffset} />
@@ -166,7 +166,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
       : 'A brittle ceramic stays on its steep elastic line and breaks with almost no permanent stretch, so it absorbs little energy before fracture.'}
     notes={[
       'Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.',
-      'The specimen has a 50 mm gauge length. Its stretch and neck are exaggerated so they can be seen; the dashed amber outline shows the length left after elastic unloading.',
+      'The specimen has a 50 mm gauge length. Its stretch and neck are exaggerated so they can be seen; the dashed outline shows the length left after elastic unloading.',
     ]}
     table={{ summary: 'Inspect material benchmark table', caption: 'Benchmark values for the four lab materials',
       columns: ['Material', 'E (GPa)', 'σy (MPa)', 'σu (MPa)', 'Fracture strain', 'Toughness (MJ/m³)'], rows }}>
@@ -175,16 +175,25 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
         <TensileSpecimen material={material} strain={applied} maximum={maximum} state={state} showUnload={showOffset && material.ductile} />
         <div className="mech-stage-foot">
           <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}
-            stepLabel="Stretch" readout={`Run the test · ε ${(applied * 100).toFixed(material.ductile ? 1 : 3)}%`} />
+            stepLabel="Stretch" readout={`Run the test · ε ${(applied * 100).toFixed(3)}%`} />
         </div>
       </PlotStage>
       <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
         captionLeft="Engineering stress against strain" captionRight={material.name}>
-        <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
+        <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(3)} percent. Loading state: ${state.regime}.`}
           xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
           series={series} points={[...keyPoints, { x: applied * 100, y: state.stress, tone: tone.amber, shape: 'diamond' }]} />
       </PlotStage>
     </DualStage>
+    {showOffset && materialId === 'a36' && applied <= 0.005 && <PlotStage formula="First 0.5% of strain · enlarged" status={`Set ${(state.plasticStrain * 100).toFixed(3)}%`}>
+      <LabPlot label="A36 proof construction and current unloading intercept on a magnified strain axis"
+        xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={[0, 0.2, 0.325, 0.5]} yTicks={[0, 100, 200, 300]}
+        series={[
+          { data: Array.from({length:101}, (_, i) => [i / 200, tensileState(material, i / 20000).stress]), tone: tone.lime, name: 'Loading' },
+          { data: [[0.2, 0], [0.35, 300]], tone: tone.blue, dash: '3 4', name: 'Proof line' },
+          { data: [[applied * 100, state.stress], [state.plasticStrain * 100, 0]], tone: tone.amber, dash: '8 4', name: 'Unloading' },
+        ]} points={[{x: state.plasticStrain * 100, y: 0, tone: tone.amber, shape: 'diamond'}]} />
+    </PlotStage>}
   </MechLab>;
 }
 
@@ -427,7 +436,7 @@ function StressElement({ theta, sx, sy, txy }) {
   const ey = [-s, -c];
   const point = (u, v) => [cx + u * ex[0] + v * ey[0], cy + u * ex[1] + v * ey[1]];
   const corners = [point(-half, -half), point(half, -half), point(half, half), point(-half, half)];
-  const length = value => 10 + Math.min(1, Math.abs(value) / 150) * 38;
+  const length = value => 9 + Math.abs(value) / 250 * 34;
   const normal = (axis, sign, value, colour, name) => {
     if (Math.abs(value) < 0.5) return null;
     const dir = axis === 'x' ? ex : ey;
@@ -476,19 +485,19 @@ function StressElement({ theta, sx, sy, txy }) {
 function MohrCircle({ sigmaX, sigmaY, tau, state }) {
   const size = 340;
   const middle = size / 2;
-  const reach = Math.max(100, Math.abs(state.centre) + state.radius);
-  const ticks = niceTicks(-reach, reach, 4);
-  const extent = Math.max(Math.abs(ticks[0]), ticks.at(-1));
-  const scale = (middle - 34) / extent;
+  // Largest possible absolute principal stress in the input domain is 250 MPa.
+  const ticks = [-250, -125, 0, 125, 250];
+  const extent = 250;
+  const scale = (middle - 39) / extent;
   const px = value => middle + value * scale;
-  const py = value => middle - 6 + value * scale;
-  const label = `Mohr's circle with centre ${state.centre.toFixed(1)} megapascals and radius ${state.radius.toFixed(1)}. Principal stresses ${state.sigma1.toFixed(1)} and ${state.sigma2.toFixed(1)} megapascals. Horizontal axis is normal stress and the vertical axis is shear stress, positive downward.`;
+  const py = value => middle - 6 - value * scale;
+  const label = `Mohr's circle with centre ${state.centre.toFixed(1)} megapascals and radius ${state.radius.toFixed(1)}. Principal stresses ${state.sigma1.toFixed(1)} and ${state.sigma2.toFixed(1)} megapascals. Horizontal axis is normal stress and the vertical axis is shear stress, positive upward.`;
   const shown = ticks.filter(tick => Math.abs(tick) <= extent);
   return <Schematic width={size} height={size} label={label}>
     {shown.map(tick => <g key={tick}>
       <line x1={px(tick)} x2={px(tick)} y1={py(-extent)} y2={py(extent)} stroke={tone.grid} />
       <line y1={py(tick)} y2={py(tick)} x1={px(-extent)} x2={px(extent)} stroke={tone.grid} />
-      {tick !== 0 && <Text x={px(tick)} y={py(extent) + 18} anchor="middle" size={12.5} weight={500} mono fill={tone.muted}>{tick}</Text>}
+      {tick !== 0 && <Text x={px(tick)} y={py(-extent) + 23} anchor="middle" size={12.5} weight={500} mono fill={tone.muted}>{tick}</Text>}
       {tick !== 0 && <Text x={px(-extent) - 4} y={py(tick) + 4} anchor="end" size={12.5} weight={500} mono fill={tone.muted}>{tick}</Text>}
     </g>)}
     <line x1={px(-extent)} x2={px(extent)} y1={py(0)} y2={py(0)} stroke={tone.axis} strokeWidth="1.6" />
@@ -502,17 +511,12 @@ function MohrCircle({ sigmaX, sigmaY, tau, state }) {
     <rect x={px(state.sigmaYPrime) - 6} y={py(-state.tauPrime) - 6} width="12" height="12" fill={tone.plot} stroke={tone.blue} strokeWidth="2.6" />
     {[state.sigma1, state.sigma2].map((value, index) => <path key={index}
       d={`M${px(value)} ${py(0) - 8}l8 8l-8 8l-8 -8z`} fill={tone.teal} />)}
-    <Text x={px(sigmaX) + 9} y={py(tau) - 9} size={14} fill={tone.muted}>X</Text>
-    <Text x={px(sigmaY) + 9} y={py(-tau) + 18} size={14} fill={tone.muted}>Y</Text>
-    <Text x={px(state.sigmaXPrime) - 10} anchor="end" y={py(state.tauPrime) + (state.tauPrime > 0 ? 20 : -10)} size={14} fill={tone.blue}>X′</Text>
-    <Text x={px(state.sigma1) + 8} y={py(0) - 10} size={14} fill={tone.teal}>σ1</Text>
-    <Text x={px(state.sigma2) - 8} y={py(0) - 10} anchor="end" size={14} fill={tone.teal}>σ2</Text>
     <Text x={px(extent)} y={336} anchor="end" size={13} weight={550} fill={tone.ink}>σ (MPa)</Text>
-    <Text x={px(-extent)} y={18} size={13} weight={550} fill={tone.ink}>τ (MPa, down +)</Text>
+    <Text x={px(-extent)} y={18} size={13} weight={550} fill={tone.ink}>τ (MPa, up +)</Text>
   </Schematic>;
 }
 
-// A plane-stress element and its Mohr circle. Positive shear is plotted downward, as in most textbooks.
+// A plane-stress element and its Mohr circle. Positive shear is plotted upward.
 export function MohrLab() {
   const [sigmaX, setSigmaX] = useState(80);
   const [sigmaY, setSigmaY] = useState(-20);
@@ -525,7 +529,7 @@ export function MohrLab() {
     ['τmax in plane', state.tauMax.toFixed(2)], ['Principal angle (°)', state.principalAngle?.toFixed(2) ?? 'Any angle'], ['σx′', state.sigmaXPrime.toFixed(2)],
     ['τx′y′', state.tauPrime.toFixed(2)], ['von Mises', state.vonMises.toFixed(2)], ['Tresca', state.tresca.toFixed(2)],
   ];
-  const onPrincipal = Math.abs(state.tauPrime) < 0.5;
+  const onPrincipal = Math.abs(state.tauPrime) < 1e-9;
   return <MechLab
     controls={<>
       <Slider name="Normal stress σx" value={sigmaX} min={-150} max={150} step={5} onChange={setSigmaX} format={value => value + ' MPa'} />
@@ -541,11 +545,11 @@ export function MohrLab() {
       ['von Mises σvm (Tresca)', `${state.vonMises.toFixed(1)} (${state.tresca.toFixed(1)}) MPa`],
     ]}
     takeaway="Turning the element does not change the stress state, only how it is split between normal and shear stress on the faces. Every orientation is a point on one circle. At the principal angle the shear on the faces is zero and the normal stresses reach their largest and smallest values."
-    notes={['Plane stress with no stress through the thickness, in a linear elastic isotropic material. The circle point X shows the x face and Y the y face. Rotating the element by θ turns the blue diameter by 2θ. The von Mises and Tresca values compare with a uniaxial yield strength of ductile metal. They do not predict brittle fracture.']}
+    notes={['Plane stress with no stress through the thickness, in a linear elastic isotropic material. The round marker follows the x face and the square follows the y face. Diamonds mark zero shear. Turning the element anticlockwise by θ turns the diameter clockwise by 2θ. At zero radius all faces are principal. The von Mises and Tresca values compare with a uniaxial yield strength of ductile metal. They do not predict brittle fracture.']}
     table={{ summary: 'Inspect stress transformation values', caption: 'Values behind the circle at the current inputs', columns: ['Quantity', 'Value (MPa unless stated)'], rows }}>
     <DualStage>
       <PlotStage formula="σx′ = C + R·cos(2θ − 2θp)" status={onPrincipal ? 'Principal planes · τ = 0' : `θ = ${theta.toFixed(1)}°`} tone={onPrincipal ? 'success' : 'primary'}
-        captionLeft="Element turned by θ" captionRight="Arrow length ∝ stress">
+        captionLeft="Element turned by θ" captionRight="Short arrows enlarged">
         <StressElement theta={theta} sx={state.sigmaXPrime} sy={state.sigmaYPrime} txy={state.tauPrime} />
         <div className="mech-stage-foot">
           <PlaybackBar playing={playback.playing} onTogglePlay={playback.toggle} onStep={playback.step} onReset={playback.reset}

@@ -75,3 +75,58 @@ export function supports(y, left = 50, right = 350) {
     </>
   );
 }
+
+// Plot coordinates are data values. Tick lists include both ends of each axis.
+export function plot(xTitle, yTitle, xTicks, yTicks, render) {
+  const map = (a, b, ticks) => (v) => a + ((b - a) * (v - ticks[0])) / (ticks.at(-1) - ticks[0]);
+  const x = map(70, 360, xTicks),
+    y = map(178, 41, yTicks);
+  return (
+    <>
+      {label(28, 22, yTitle, ink, 'start')}
+      {label(215, 229, xTitle)}
+      {repeat(yTicks.length, (i) => (
+        <>
+          {line('M70 ' + y(yTicks[i]) + 'H360', c.grid, 1.3)}
+          {label(61, y(yTicks[i]) + 5, yTicks[i], grey, 'end', 15)}
+        </>
+      ))}
+      {repeat(xTicks.length, (i) => (
+        <>
+          {line('M' + x(xTicks[i]) + ' 178v5')}
+          {label(x(xTicks[i]), 202, xTicks[i], grey, 'middle', 15)}
+        </>
+      ))}
+      {line('M70 41V178H360')}
+      {render(x, y)}
+    </>
+  );
+}
+
+export function pair(render, spacing = 196) {
+  return repeat(2, (i) => <g transform={'translate(' + (102 + spacing * i) + ' 0)'}>{render(i)}</g>);
+}
+
+export function bars(rows, limit, max, unit) {
+  return (
+    <>
+      {repeat(rows.length, (i) => {
+        const [name, value] = rows[i],
+          y = 30 + 68 * i;
+        return (
+          <>
+            {label(22, y, name, ink, 'start')}
+            {label(376, y, value + ' ' + unit, ink, 'end')}
+            {plate(22, y + 10, (354 * value) / max, 18, i ? teal : blue, 0.32)}
+          </>
+        );
+      })}
+      {limit !== null && (
+        <>
+          {line('M' + (22 + (354 * limit) / max) + ' 34v' + (68 * rows.length - 36), warm, 2.5, '6 4')}
+          {label(200, 68 * rows.length + 20, 'Limit ' + limit + ' ' + unit, warm)}
+        </>
+      )}
+    </>
+  );
+}

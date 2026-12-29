@@ -94,7 +94,7 @@ test('figures and sources expose the corrected assumptions', async ({ page }) =>
   await page.emulateMedia({ colorScheme: 'dark' });
   const base = '/#course/' + id + '/';
   const main = page.getByRole('main');
-  const figure = main.locator('.static-illustration');
+  const figure = main.locator('.static-illustration').first();
 
   await page.goto(base + 'column-buckling');
   const columnDiagram = figure.getByRole('img', { name: 'Buckled shapes and effective-length factors' });
@@ -169,8 +169,8 @@ test('tensile and selection controls expose distinct outcomes', async ({ page })
   await expect(tensile.locator('.lab-metrics')).toContainText('0.09%');
   await expect(tensile.getByText('Elastic unloading path (dashed)')).toBeVisible();
   const strain = tensile.getByRole('slider', { name: 'Applied engineering strain' });
-  await strain.press('ArrowRight');
-  await strain.press('ArrowRight');
+  for (let i = 0; i < 5; i++) await strain.press('ArrowRight');
+  await expect(strain).toHaveAttribute('aria-valuetext', /0.325%/);
   await expect(tensile.locator('.lab-metrics')).toContainText('At or above the 0.2% proof point');
   const trueCurve = tensile.getByRole('checkbox', { name: /Overlay true stress/ });
   await trueCurve.press('Space');
