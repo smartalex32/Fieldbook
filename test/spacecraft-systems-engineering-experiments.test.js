@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
-import { chargeCurve, emission, extensionMicrons, gyroError, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
+import { chargeCurve, emission, extensionMicrons, gyroError, linkMargin, panelOutput, recorder, shiftMm } from '../src/courses/spacecraft-systems-engineering/labs/experiments.js';
 
 test('the balance point follows the battery in either direction', () => {
   for (const x of [-0.2, 0, 0.2]) assert.equal(+shiftMm(x).toFixed(2), 18 * x);
@@ -46,4 +46,8 @@ test('a constant bias builds linearly from a perfect fix', () => {
   assert.equal(gyroError(10,.002), .02);
   assert.equal(gyroError(20,.004), .08);
   assert.equal(gyroError(20,0), 0);
+});
+
+test('each doubling of the bit rate uses about 3 dB', () => {
+  assert.deepEqual([25,50,100,200].map(rate=>+linkMargin(rate).toFixed(2)), [7.88,4.87,1.86,-1.15]);
 });

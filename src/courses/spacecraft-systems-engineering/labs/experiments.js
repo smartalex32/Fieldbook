@@ -30,3 +30,6 @@ export function chargeCurve(arrayPowerW) {
 export const emission = kelvin => 0.8 * STEFAN_BOLTZMANN * 0.2 * kelvin ** 4;
 
 export const gyroError = (seconds, biasDegPerS) => seconds * biasDegPerS;
+
+// Use the lesson's rounded carrier-to-noise density (85.86 dB-Hz).
+export const linkMargin = rateMbps => 85.86 - 10 * Math.log10(rateMbps * 1e6) - 4;

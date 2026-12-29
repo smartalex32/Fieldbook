@@ -104,6 +104,7 @@ export default {
   glossary,
   reference,
   labs: {
+    'bit-rate': { title: 'Trade bit rate for link margin', Component: lazy(() => import('./labs/BitRate.jsx')) },
     'gyro-bias': { title: 'Bridge a gap between star fixes', Component: lazy(() => import('./labs/Gyro.jsx')) },
     'plate-emission': { title: 'Halve the absolute temperature', Component: lazy(() => import('./labs/Emission.jsx')) },
     'panel-tilt': { title: 'Turn the panel away from the Sun', Component: lazy(() => import('./labs/Tilt.jsx')) },
