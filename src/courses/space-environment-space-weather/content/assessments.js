@@ -97,7 +97,7 @@ export const capstone = {
     'Both orbit cases use reproducible settings, model names, units and a common comparison basis.',
     'The recommendation accounts separately for science duration and a disposal case starting from mission end.',
     'The dose comparison states material, shielding, design factor and part rating. It keeps single-event and charging evidence distinct.',
-    'The report labels observations and synthetic inputs, describes uncertainty and censored lifetime values, and identifies the highest-priority missing evidence.',
+    'The report labels observations and synthetic inputs, describes uncertainty and censored lifetimes (runs stopped before the full lifetime was known), and identifies the highest-priority missing evidence.',
     'Each handoff includes a concrete action, trigger or test and the evidence needed to close it.',
   ],
   questions: items([

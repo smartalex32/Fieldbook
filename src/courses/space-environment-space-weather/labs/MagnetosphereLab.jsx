@@ -1,9 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { Noses } from '../figures/Boundary.jsx';
+import { Drawing } from './Experiment.jsx';
+import { noseDistances, crossingAngle } from './models.js';
 import LabCanvas from '../../../components/lab/LabCanvas.jsx';
 import {
   crisp, drawDimension, drawEarthDisc, drawVector, graticule, haloLabel,
 } from '../../../components/lab/canvasKit.js';
-import { LabInstrument, PlotStage, ToneScale } from '../../../components/lab/LabBench.jsx';
+import { LabInstrument, PlotStage } from '../../../components/lab/LabBench.jsx';
 import {
   burtonStorm, dynamicPressure, ecssStandoff, GEOSTATIONARY_RE, pressureBalanceStandoff,
   shueMagnetopause, stormClass, syntheticCmeDriver,
@@ -13,36 +16,17 @@ import {
 } from './views.jsx';
 
 const presets = {
-  quiet: [5, 400, 0, 2],
-  stream: [12, 550, -5, 6],
-  sheath: [25, 750, -12, 8],
-  compression: [30, 800, -20, 9],
+  quiet: [5, 400, 0],
+  stream: [12, 550, -5],
+  sheath: [25, 750, -12],
+  compression: [30, 800, -20],
 };
-
-const scaleRows = [
-  ['G1', 'Kp 5', 'Geomagnetic storm'],
-  ['G2', 'Kp 6', 'Geomagnetic storm'],
-  ['G3', 'Kp 7', 'Geomagnetic storm'],
-  ['G4', 'Kp 8 through 9−', 'Geomagnetic storm'],
-  ['G5', 'Kp 9', 'Geomagnetic storm'],
-  ['S1–S5', '10 to 100,000 pfu', 'Protons ≥10 MeV'],
-  ['R1–R5', 'M1 to X20', 'Peak X-ray irradiance'],
-];
-
-const noaaGScale = [
-  ['Below G1', 'Below G1', 'success'],
-  ['G1', 'G1 · Kp 5', 'primary'],
-  ['G2', 'G2 · Kp 6', 'primary'],
-  ['G3', 'G3 · Kp 7', 'signal'],
-  ['G4', 'G4 · Kp 8', 'signal'],
-  ['G5', 'G5 · Kp 9', 'danger'],
-];
 
 function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, high, pressureNpa }) {
   // Choose Earth-radius scale so even high standoff (~16 RE) + bow shock fits nicely
-  const earthX = width * 0.62;
+  const earthX = width * 0.66;
   const earthY = height * 0.52;
-  const maxSunwardRe = Math.max(15.5, high * 1.32 + 3.2);
+  const maxSunwardRe = 24;
   const pxPerRe = Math.min((earthX - 24) / maxSunwardRe, (height * 0.44) / 14.5);
   const xOf = re => earthX + re * pxPerRe;
   const yOf = re => earthY - re * pxPerRe;
@@ -130,7 +114,8 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
     ctx.lineWidth = 4;
     ctx.globalAlpha = 0.85;
     ctx.beginPath();
-    ctx.arc(earthX, earthY, geoR, Math.PI - 0.62, Math.PI + 0.62);
+    const angle = crossingAngle(shape, exposed ? 0 : low - shape.r0);
+    ctx.arc(earthX, earthY, geoR, Math.PI - angle, Math.PI + angle);
     ctx.stroke();
   }
   ctx.restore();
@@ -146,60 +131,21 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
     align: 'left', color: colors.ink, size: 10, weight: 600,
   });
 
-  // Solar-wind dynamic pressure vectors (ρv²) pushing from left
-  const windTipX = Math.max(46, xOf(-shape.r0 * 1.28) - 8);
-  const windStartX = Math.max(10, windTipX - 38);
-  if (windTipX - windStartX >= 18) {
-    for (const dy of [-34, 0, 34]) {
-      drawVector(ctx, colors, windStartX, earthY + dy, windTipX, earthY + dy, {
-        color: colors.signal,
-        width: dy === 0 ? 2 : 1.5,
-        headSize: dy === 0 ? 6 : 5,
-      });
-    }
-    haloLabel(ctx, colors, 'ρv²', (windStartX + windTipX) * 0.5, earthY - 42, {
-      color: colors.signalInk, size: 10.5, weight: 650,
-    });
-  }
-
-  // Magnetospheric magnetic pressure vector (B²/2μ₀) pushing sunward inside nose
+  // Both pressures act at the same nose, on opposite sides.
   const noseX = xOf(-shape.r0);
-  if (earthX - noseX > 46) {
-    const magStartX = earthX - Math.min(earthR + 8, (earthX - noseX) * 0.25);
-    const magEndX = noseX + 10;
-    drawVector(ctx, colors, magStartX, earthY - 14, Math.max(magEndX, magStartX - 38), earthY - 14, {
-      color: colors.wave,
-      width: 1.8,
-      headSize: 5.5,
-      label: 'B²/2μ₀',
-      labelDx: 8,
-      labelDy: -8,
-    });
-  }
-
+  const start = Math.max(6, noseX - 62);
+  drawVector(ctx, colors, start, earthY, noseX - 1, earthY, { color: colors.signal, width: 2, headSize: 6 });
+  drawVector(ctx, colors, earthX - earthR - 3, earthY, noseX + 1, earthY, { color: colors.wave, width: 2, headSize: 6 });
   // Standoff dimension r0 below the Sun-Earth line
   const dimY = earthY + Math.max(24, geoR * 0.42);
-  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, `r₀ ${number(shape.r0)} R_E`, {
+  drawDimension(ctx, colors, noseX, dimY, earthX, dimY, '', {
     color: colors.wave, headSize: 5,
   });
 
-  // Labels for Bow shock, Sheath, GEO
-  const bowTop = bowPts[12];
-  haloLabel(ctx, colors, 'Bow shock', Math.max(44, bowTop[0] - 8), Math.max(18, bowTop[1] - 4), {
-    align: 'right', color: colors.signalInk, size: 10, weight: 600,
-  });
-  const sheathX = (bowPts[20][0] + mpPts[20][0]) * 0.5;
-  const sheathY = (bowPts[20][1] + mpPts[20][1]) * 0.5;
-  if (sheathY > 22 && sheathY < height - 22) {
-    haloLabel(ctx, colors, 'Sheath', sheathX, sheathY, {
-      color: colors.muted, size: 9.5, weight: 600,
-    });
-  }
-
   // GEO label in bottom-right
-  const geoLabelX = Math.min(width - 10, earthX + geoR * 0.85);
-  const geoLabelY = Math.min(height - 14, earthY + geoR * 0.82 + 12);
-  haloLabel(ctx, colors, exposed ? 'GEO (noon exposed)' : 'GEO (6.6 R_E)', geoLabelX, geoLabelY, {
+  const geoLabelX = earthX + 13;
+  const geoLabelY = Math.min(height - 14, earthY + geoR + 18);
+  haloLabel(ctx, colors, 'GEO', geoLabelX, geoLabelY, {
     align: 'right',
     color: exposed ? colors.danger : marginal ? colors.signalInk : colors.secondary,
     size: 10,
@@ -207,32 +153,31 @@ function drawMagnetopauseScene({ ctx, width, height, colors }, { shape, low, hig
   });
 
   // Pressure callout in top-right
-  haloLabel(ctx, colors, `P_dyn = ${number(pressureNpa)} nPa`, width - 12, 18, {
+  haloLabel(ctx, colors, `Wind ${number(pressureNpa)} nPa`, width - 12, 18, {
     align: 'right', color: colors.muted, size: 10,
   });
 }
 
 function Standoff() {
   const [preset, setPreset] = useState('quiet');
-  const [[density, speed, bz, kp], setWind] = useState(presets.quiet);
+  const [[density, speed, bz], setWind] = useState(presets.quiet);
   const update = (index) => (value) => {
     setPreset('custom');
     setWind(wind => wind.with(index, value));
   };
   const pressure = dynamicPressure(density, speed);
   const pressureNpa = pressure * 1e9;
-  const dipoleNose = number(pressureBalanceStandoff(pressure)) + ' Earth radii';
-  const ecssNose = number(ecssStandoff(density, speed)) + ' Earth radii';
+  const dipoleNose = pressureBalanceStandoff(pressure).toFixed(2) + ' Earth radii';
+  const ecssNose = ecssStandoff(density, speed).toFixed(2) + ' Earth radii';
   const shape = shueMagnetopause(bz, pressureNpa);
   const low = shape.r0 - 0.8;
   const high = shape.r0 + 0.8;
-  const g = kp >= 5 ? 'G' + (kp - 4) : 'Below G1';
 
   const statusBadge = high < GEOSTATIONARY_RE
-    ? ['GEO EXPOSED', 'danger']
+    ? ['NOSE INSIDE GEO', 'danger']
     : low < GEOSTATIONARY_RE
-      ? ['GEO MARGINAL', 'signal']
-      : ['GEO SHIELDED', 'success'];
+      ? ['BAND REACHES GEO', 'signal']
+      : ['NOSE OUTSIDE GEO', 'success'];
 
   const exposure = high < GEOSTATIONARY_RE
     ? 'Nose inside geostationary orbit across band'
@@ -248,26 +193,32 @@ function Standoff() {
   return (
     <LabInstrument>
       <PlotStage
-        formula="r₀ ∝ P_dyn^(−1/6)"
+        formula="Sunward nose"
         status={statusBadge[0]}
         tone={statusBadge[1]}
-        captionLeft="Sunward Shue boundary · ±0.8 R_E band · bow shock & sheath"
-        captionRight={`r₀ = ${number(shape.r0)} R_E vs GEO 6.62 R_E`}
+        captionLeft="Shue boundary with bow shock and sheath"
+        captionRight={`Nose at ${shape.r0.toFixed(2)} Earth radii`}
       >
         <LabCanvas
           draw={drawScene}
           className="lab-canvas"
-          label={`Sunward magnetopause at ${number(shape.r0)} Earth radii with bow shock, magnetosheath, plus or minus 0.8 Earth radii sensitivity band, Earth, and geostationary orbit at 6.62 Earth radii`}
+          label={`Sunward magnetopause at ${shape.r0.toFixed(2)} Earth radii with bow shock, magnetosheath, plus or minus 0.8 Earth radii sensitivity band, Earth, and geostationary orbit at 6.62 Earth radii`}
         />
       </PlotStage>
 
       <Legend items={[
         ['Shue magnetopause', chart.nominal, 'solid'],
-        ['±0.8 R_E sensitivity', chart.nominal, 'band'],
+        ['Wind pressure →', chart.decision], ['← Field pressure', chart.nominal],
+        ...(shape.r0 < GEOSTATIONARY_RE ? [['GEO outside the boundary', chart.danger]]
+          : low < GEOSTATIONARY_RE ? [['GEO possibly outside', chart.decision]] : []),
+        ['±0.8 Earth radii', chart.nominal, 'band'],
         ['Bow shock', chart.decision, 'dashed'],
-        ['GEO orbit (6.62 R_E)', chart.physical, 'dashed'],
+        ['GEO (6.62 Earth radii)', chart.physical, 'dashed'],
       ]} />
 
+      <Drawing height={237} maxWidth={520} label="Three models on one scale from zero to 17 Earth radii">
+        {width=><Noses width={width} values={noseDistances(density,speed,bz)} max={17}/>}
+      </Drawing>
       <Controls>
         <Select
           name="Synthetic wind preset"
@@ -284,33 +235,26 @@ function Standoff() {
         <Slider name="Proton density" value={density} onChange={update(0)} min={1} max={40} format={unit('cm⁻³')} />
         <Slider name="Wind speed" value={speed} onChange={update(1)} min={300} max={1000} step={25} format={unit('km/s')} />
         <Slider name="North–south field Bz" value={bz} onChange={update(2)} min={-30} max={20} format={unit('nT')} />
-        <Slider name="Synthetic planetary Kp" value={kp} onChange={update(3)} min={0} max={9} format={unit('Kp')} />
       </Controls>
 
       <Metrics items={[
         ['Physics · dynamic pressure', number(pressureNpa) + ' nPa', 'primary'],
         ['Physics · dipole pressure balance', dipoleNose],
         ['ECSS · pressure-only fit', ecssNose],
-        ['Empirical · Shue nose', number(shape.r0) + ' ± 0.8 Earth radii', statusBadge[1]],
+        ['Empirical · Shue nose', shape.r0.toFixed(2) + ' ± 0.8 Earth radii', statusBadge[1]],
         ['Decision screen', exposure, statusBadge[1]],
       ]} />
 
-      <div>
-        <p className="lab-segmented-label" style={{ margin: '0 0 6px' }}>Geomagnetic storm scale for synthetic Kp</p>
-        <ToneScale items={noaaGScale} activeId={g} label="NOAA geomagnetic storm scale" />
-      </div>
-
-      <ModelNote>The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing. Kp is a separate scenario input. Pressure and the fitted nose do not determine a geomagnetic storm level.</ModelNote>
+      <ModelNote>All three bars run from zero to 17 Earth radii. The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing.</ModelNote>
 
       <ExactValues
-        title="Inspect standoff estimates and space weather scale inputs"
+        title="Inspect standoff estimates"
         columns={['Quantity', 'Input or result', 'Basis']}
         rows={[
           ['Dipole balance', dipoleNose, 'Physics approximation'],
           ['ECSS balance', ecssNose, 'Pressure-only fit'],
           ['Shue band', number(low) + '–' + number(high) + ' Earth radii', 'Empirical fit and teaching allowance'],
-          ['GEO orbit radius', number(GEOSTATIONARY_RE, 4) + ' Earth radii', 'Reference geometry'],
-          ...scaleRows,
+          ['GEO orbit radius', number(GEOSTATIONARY_RE) + ' Earth radii', 'Reference geometry'],
         ]}
       />
     </LabInstrument>
@@ -380,11 +324,11 @@ function Storm() {
   return (
     <LabInstrument>
       <PlotStage
-        formula="dDst*/dt = Q(E_y) − Dst*/τ"
+        formula="Storm response"
         status={`Minimum Dst ${number(minDst)} nT`}
         tone={stormTone}
         captionLeft="Linked solar-wind Bz driver (top) and Burton Dst response (bottom)"
-        captionRight={`Example Dst band · ${stormClass(minDst)}`}
+        captionRight={`Illustrative Dst band · ${stormClass(minDst)}`}
       >
         <Plot
           label="Synthetic solar-wind north-south magnetic field Bz driver over 48 hours"
@@ -406,8 +350,6 @@ function Storm() {
                 <rect x={x(12)} y={y(0)} width={x(cloudEnd) - x(12)} height={y(bz) - y(0)} fill={chart.danger} fillOpacity={0.2} />
               )}
               <Curve points={bzSeries} x={x} y={y} stroke={bz < 0 ? chart.danger : chart.physical} width={2} />
-              <text x={(x(6) + x(12)) / 2} y={top + 12} textAnchor="middle" fill={chart.decision}>Sheath</text>
-              <text x={(x(12) + x(cloudEnd)) / 2} y={top + 12} textAnchor="middle" fill={chart.violet}>Cloud</text>
             </>
           )}
         </Plot>
@@ -476,7 +418,7 @@ function Storm() {
         ['Empirical · closest nose', number(model.closest.standoff) + ' Earth radii at hour ' + number(model.closest.hour), model.closest.standoff < GEOSTATIONARY_RE ? 'danger' : 'primary'],
       ]} />
 
-      <ModelNote>The Burton model starts from quiet wind. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded band shows how the result changes when cloud Bz shifts by ±2 nT. NOAA uses Kp for its G scale. This model estimates Dst and cannot give a G level.</ModelNote>
+      <ModelNote>The Burton model starts from quiet wind. The Dst axis adjusts to fit the storm. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded band shows how the result changes when cloud Bz shifts by ±2 nT. NOAA uses Kp for its G scale. This model estimates Dst and cannot give a G level.</ModelNote>
 
       <ExactValues
         title="Inspect synthetic drivers and storm response"

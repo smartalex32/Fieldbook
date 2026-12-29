@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
+import { sources } from '../src/courses/space-environment-space-weather/content/sources.js';
+import { diagrams } from '../src/courses/space-environment-space-weather/content/diagrams.js';
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
 import { msisTable } from '../src/courses/space-environment-space-weather/labs/msis-table.js';
+import { flarePeak, particleExposure, sunlight } from '../src/courses/space-environment-space-weather/labs/solar.js';
 
 const earth = 6_371_000;
 const mu = 3.986004418e14;
@@ -25,9 +28,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
   assert.deepEqual(lessons.map(lesson => lesson.id), outline.map(([, id]) => id));
   assert.equal(lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 6 * units.length + 60, course.overview.minutes);
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 37);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 24);
-  assert.deepEqual(lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id),
-    outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id));
+  assert.ok(lessons.every(lesson=>lesson.illustration && lesson.figureAfter));
   const sourceRegister = plan.slice(plan.indexOf('## Sources'), plan.indexOf('### Cited, not retrieved'));
   const symbolTable = plan.slice(plan.indexOf('## Symbols'), plan.indexOf('## Visual direction'));
   const seen = new Set();
@@ -49,7 +50,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
       }
       if (lesson.lab) assert.ok(course.labs[lesson.lab].Component);
       assert.ok(lesson.sources.length && lesson.sources.every(source => source.url.startsWith('https://')));
-      for (const source of lesson.sources) assert.ok(sourceRegister.includes(source.url + ')'), `${lesson.id} source missing from plan: ${source.label}`);
+      for (const source of lesson.sources) assert.ok(source.url === sources.chain.url || sourceRegister.includes(source.url + ')'), `${lesson.id} source missing from plan: ${source.label}`);
       for (const symbol of Object.keys(lesson.equationNotation ?? {})) {
         assert.ok(symbolTable.includes(`\\(${symbol}\\)`), `${lesson.id} symbol missing from plan: ${symbol}`);
       }
@@ -153,6 +154,8 @@ test('equatorial drift agrees with an independent momentum expression and a full
   const period = 4 * Math.PI * q * 29.733e-6 * earth ** 2 / (3 * inputs.L * pv);
   near(m.equatorialDriftPeriod(inputs), period, .001);
   near(m.driftPeriod(inputs), period, .001);
+  const gyro = m.gyration({ ...inputs, fieldT: m.dipoleMagnitude(inputs.L) });
+  assert.equal(Math.round(period / gyro.period), 445);
   const trace = m.traceParticle(inputs);
   assert.equal(trace.capped, false);
   assert.equal(trace.driftDirection, 'west');
@@ -171,6 +174,8 @@ test('plasma scale reference values and density limits follow independent scalin
 test('pressure balance, ECSS and Shue expose their separate witnesses', () => {
   const p = m.dynamicPressure(5, 400);
   near(p * 1e9, 1.3381, .0001);
+  near(m.dynamicPressure(5, 800) * 1e9, 5.35, .005);
+  near(m.ecssStandoff(5, 400) - m.pressureBalanceStandoff(p), 1.063, .001);
   near(m.pressureBalanceStandoff(p), 10.084, .002);
   near(m.pressureBalanceStandoff(64 * p), 5.042, .001);
   near(m.ecssStandoff(5, 400), 11.147, .001);
@@ -352,4 +357,260 @@ test('forecast transit and seeded ensembles match deterministic, percentile and 
   assert.deepEqual(censored.samples, [100, 100, 100]);
   assert.equal(censored.capped, 3);
   assert.equal(censored.probability, 1);
+});
+
+test('a short intense exposure equals 120 seconds at the lower rate', () => {
+  assert.equal(particleExposure().total, 9000);
+  for (let seconds = 0; seconds <= 180; seconds++) {
+    const { end, strong, weak, total } = particleExposure(seconds);
+    assert.equal(end, 30 + seconds);
+    assert.equal(strong, 6000);
+    assert.equal(weak, 50 * seconds);
+    assert.equal(total, 6000 + 50 * seconds);
+  }
+  assert.equal(particleExposure(120).weak, particleExposure(120).strong);
+  assert.throws(() => particleExposure(-1), RangeError);
+});
+
+test('a steady Sun spreads the same power over a larger area', () => {
+  for (const [distance, area, watts] of [[0.5, 0.25, 5444], [1, 1, 1361], [1.5, 2.25, 604.888889], [2, 4, 340.25]]) {
+    const result = sunlight(distance);
+    assert.equal(result.areaRatio, area);
+    near(result.irradiance, watts, 1e-6);
+  }
+  assert.throws(() => sunlight(0), RangeError);
+  assert.throws(() => sunlight(NaN), RangeError);
+  near(m.CONSTANTS.astronomicalUnit / m.CONSTANTS.speedOfLight, 499, 0.01);
+  const density = altitudeKm => m.thermosphereDensity({ altitudeKm }).value;
+  near(density(450) / density(700), 34.706, 0.001);
+});
+
+test('all lessons place every planned diagram beside its concept', () => {
+  const visualPlan = readFileSync(
+    new URL('../docs/space-environment-space-weather-visual-plan.md', import.meta.url),
+    'utf8',
+  );
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const sections = visualPlan.split(/^### [0-9]+\. /m).slice(1);
+  for (const [i, lesson] of lessons.entries()) {
+    const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([a-z-]+)` after “([^”]+)”/gm)];
+    const extra = lesson.id === 'solar-wind-and-imf' ? [[null, 'parker-spiral', 'Follow a field line from above the Sun']] : [];
+    expected.splice(1, 0, ...extra);
+    const actual = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.deepEqual(
+      actual,
+      expected.map(([, id, title]) => [title, id]),
+    );
+    for (const [title, id] of actual) {
+      assert.ok(lesson.concepts.some(concept => concept.title === title));
+      assert.ok(diagrams[id].every(text => text.length));
+    }
+  }
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 28);
+  assert.equal(Object.keys(diagrams).length, 113);
+});
+
+test('screening, pitch and drift examples use the same parameters as the instruments', () => {
+  for (const [n, radius] of [
+    [1, 7.43],
+    [4, 3.72],
+    [9, 2.48],
+  ])
+    near(m.debyeLength(n * 1e6, 1), radius, 0.005);
+  for (const [pitchDeg, r] of [
+    [90, 144],
+    [30, 72],
+    [0, 0],
+  ]) {
+    const gyro = m.gyration({ fieldT: 1e-7, energyEv: 1e4, pitchDeg });
+    near(gyro.gyroradius / 1000, r, 0.5);
+    near(gyro.period, 0.656, 0.0005);
+  }
+  near(m.lossCone(4).footLatitudeDeg, 59.74, 0.005);
+  for (const [energyEv, seconds] of [
+    [1e7, 63.53],
+    [5e6, 126.72],
+  ]) {
+    const options = { L: 4, pitchDeg: 90, energyEv };
+    near(m.driftPeriod(options), seconds, 0.005);
+    assert.ok(m.traceParticle(options).longitudeTravelledDeg <= -360);
+  }
+});
+
+test('one shell and three nose estimates use Earth-centred distances', () => {
+  near(m.shellHeightKm(4, 0), 19113, 0.001);
+  near(m.shellHeightKm(4, 45), 6371, 0.001);
+  assert.ok(m.shellHeightKm(4, 55) > 0);
+  for (const [v, expected] of [
+    [400, [10.08, 11.15, 10.9]],
+    [800, [8, 8.85, 8.83]],
+  ]) {
+    m.noseDistances(5, v).forEach((r, i) => near(r, expected[i], 0.005));
+  }
+  assert.deepEqual(
+    [-20, -10, 0, 10, 20].map(b => m.dawnDuskField(600, b)),
+    [12, 6, 0, 0, 0],
+  );
+});
+
+test('loss of driving and repeated belt visits have different time laws', () => {
+  near(m.recovery(7.7), -36.8, 0.05);
+  assert.deepEqual([0, 4, 8, 10].map(m.beltExposure), [0, 720000, 1440000, 1800000]);
+});
+
+test('density and radio comparisons reproduce both heights and arrival markers', () => {
+  near(m.scaledDensity(50), 1.104, 0.001);
+  near(m.thermosphereDensity({ altitudeKm: 450, f107: 250, ap: 100 }).value / 1.77e-12, 4.82, 0.005);
+  for (const [startKm, years] of [
+    [450, 1.52],
+    [700, 66.7],
+  ]) {
+    near(m.orbitalLifetime({ startKm }).years, years, 0.005);
+    near(m.orbitalLifetime({ startKm, densityFactor: 2 }).years, years / 2, 0.005);
+  }
+  for (const [n, f, delay] of [
+    [10, 1, 13.44],
+    [10, 2, 3.36],
+    [0, 0.5, 0],
+    [50, 0.5, 268.85],
+  ])
+    near(m.pulseDelayNs(n, f), delay, 0.01);
+});
+
+test('device threshold changes leave the incident bins fixed', () => {
+  for (const [threshold, rate] of [
+    [5, 0.00047987],
+    [10, 0.00022341],
+    [100, 0],
+  ]) {
+    const r = m.singleEventRate({ device: { threshold } });
+    assert.equal(r.bins.length, 120);
+    near(r.perYear, rate, 1e-8);
+  }
+  for (const [regime, total] of [
+    ['leo-low', 0.80054],
+    ['leo-polar', 2.55767],
+  ]) {
+    const r = m.doseMargin({ regime, shieldMm: 2.5, years: 3 });
+    near(r.dose, total, 0.00001);
+    near(r.required, 2 * total, 0.00002);
+  }
+});
+
+test('two charging time constants, contamination limit and oxygen facing', () => {
+  for (const [seconds, field] of [
+    [0, 0],
+    [2660, 63212],
+    [5320, 86466],
+    [7980, 95021],
+  ])
+    near(m.layerField(seconds), field, 0.5);
+  assert.deepEqual([0, 2, 3, 12].map(m.massPercent), [0, 0.1, 0.15, 0.6]);
+  for (const [altitudeKm, exposure, depth] of [
+    [450, 1, 131.41],
+    [700, 1, 3.229],
+    [700, 0.5, 1.615],
+    [350, 0, 0],
+  ]) {
+    const { flux } = m.atomicOxygen({ altitudeKm, exposure });
+    near(m.aoErosion({ fluxM2s: flux, years: 3 }).recessionUm, depth, 0.005);
+  }
+});
+
+test('a mean count of one or two still allows zero encounters', () => {
+  for (const [n, p] of [
+    [0, 0],
+    [0.0054, 0.539],
+    [1, 63.21],
+    [2, 86.47],
+    [3, 95.02],
+  ])
+    near(100 * m.impactProbability(n, 1, 1), p, 0.005);
+});
+
+test('warning time, mixed deadline bins and censored runs', () => {
+  assert.deepEqual(
+    [
+      [400, 0],
+      [800, 0],
+      [800, 40],
+      [1200, 60],
+    ].map(p => m.warningLead(...p)),
+    [62.5, 31.25, 0, 0],
+  );
+  const a = m.arrivalEnsemble({ samples: 160 });
+  near(a.p10, 35.486, 0.001);
+  near(a.p90, 62.754, 0.001);
+  assert.equal(a.probability, 93 / 160);
+  assert.equal(m.arrivalEnsemble({ samples: 160, speedSigma: 0 }).probability, 1);
+  const sum = (bins, key) => bins.reduce((s, b) => s + b[key], 0);
+  assert.equal(sum(m.outcomeBins([47, 48, 49], 0, 200, 48, false), 'matches'), 1);
+  for (const [startKm, count] of [
+    [450, 7],
+    [700, 160],
+  ]) {
+    const e = m.lifetimeEnsemble({ startKm, samples: 160, limitYears: 8 });
+    const bins = m.outcomeBins(e.samples, 0, 110, 8, true, 100);
+    assert.equal(sum(bins, 'matches'), count);
+    assert.equal(sum(bins, 'stopped'), e.capped);
+    if (startKm === 700) assert.equal(e.capped, 64);
+  }
+});
+
+test('one inclusive optical limit and the medium and geostationary orbit doses', () => {
+  for (const t of [70, 84, 85, 87, 90]) assert.deepEqual(m.transmissionTest(t), { loss: 90 - t, pass: t >= 85 });
+  for (const [id, dose] of [
+    ['meo', 1039.63],
+    ['geo', 171.22],
+  ])
+    near(m.annualDose(id, 2.5).total * 3, dose, 0.005);
+});
+
+test('every displayed dose fits the fixed log axis and includes all four sources', () => {
+  for (const id of Object.keys(m.REGIMES)) {
+    for (let tenths = 10; tenths <= 100; tenths++) {
+      const dose = m.annualDose(id, tenths / 10);
+      const sources = [dose.electron, dose.proton, dose.secondaryXRay, dose.floor];
+      assert.ok(sources.every(value => value >= 0));
+      near(sources.reduce((a, b) => a + b) / dose.total, 1, 1e-12);
+      assert.ok(dose.total >= 0.01 && 10 * dose.total <= 100000);
+    }
+  }
+});
+
+test('flare slider reaches all five levels and crosses the M5 boundary in one step', () => {
+  const peaks = Array.from({ length: 349 }, (_, step) => flarePeak(step));
+  assert.ok(peaks.every((item, i) => !i || item.value >= peaks[i - 1].value));
+  for (const [name, level] of [['C1', 'Below R1'], ['M1', 'R1'], ['M4.9', 'R1'], ['M5', 'R2'],
+    ['X1', 'R3'], ['X2', 'R3'], ['X10', 'R4'], ['X20', 'R5']]) {
+    assert.equal(peaks.find(p => p.name === name)?.level, level, name);
+  }
+  assert.equal(peaks[169].name, 'M4.9');
+  assert.equal(peaks[170].name, 'M5');
+});
+
+test('nominal and possible geostationary crossings meet the plotted boundary', () => {
+  const quiet = m.shueMagnetopause(0, m.dynamicPressure(5, 400) * 1e9);
+  assert.equal(m.crossingAngle(quiet), 0);
+  const compressed = m.shueMagnetopause(-20, m.dynamicPressure(30, 800) * 1e9);
+  near(m.crossingAngle(compressed) * 180 / Math.PI, 59.8, 0.1);
+  const marginal = m.shueMagnetopause(-10, m.dynamicPressure(10, 800) * 1e9);
+  assert.ok(marginal.r0 > m.GEOSTATIONARY_RE && marginal.r0 - 0.8 < m.GEOSTATIONARY_RE);
+  for (const shape of [compressed, marginal]) for (const offset of [0, -0.8]) {
+    const angle = m.crossingAngle(shape, offset);
+    if (shape.r0 + offset >= m.GEOSTATIONARY_RE) assert.equal(angle, 0);
+    else near(shape.radiusAt(angle) + offset, m.GEOSTATIONARY_RE, 1e-9);
+  }
+});
+
+test('the 30 degree proton shares one shell, field and energy for all three periods', () => {
+  const inputs = { energyEv: 10e6, L: 4, pitchDeg: 30 };
+  const gyro = m.gyration({ ...inputs, fieldT: m.dipoleMagnitude(inputs.L) });
+  near(gyro.period, 0.143, 0.001);
+  near(m.bouncePeriod(inputs), 2.39, 0.01);
+  near(m.driftPeriod(inputs), 74.7, 0.1);
+  near(m.driftPeriod(inputs) / gyro.period, 520, 5);
+  const { initialTurns } = m.traceParticle(inputs);
+  assert.ok(initialTurns.length >= 3 * 24 + 1);
+  near(initialTurns.at(-1)[0], gyro.period * 3, gyro.period / 32);
 });

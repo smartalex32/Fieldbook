@@ -94,13 +94,33 @@ test('revised choice indexes invalidate prior scores and retain lesson completio
 
 test('course media follows the outline and lazy-loads away from the catalog', () => {
   const labLessons = lessons.filter(lesson => lesson.lab);
-  assert.equal(labLessons.length, 11);
+  assert.equal(labLessons.length, 20);
   assert.deepEqual(new Set(Object.keys(course.labs)), new Set(labLessons.map(lesson => lesson.lab)));
   for (const lesson of labLessons) {
     assert.ok(Object.keys(lesson.labOptions).length && lesson.labPrompt && lesson.labModelNote, lesson.id);
     assert.equal(course.labs[lesson.lab].Component.$$typeof, Symbol.for('react.lazy'));
   }
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 15);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 45);
   assert.equal(course.Illustration.$$typeof, Symbol.for('react.lazy'));
   assert.equal(course.Sources.$$typeof, Symbol.for('react.lazy'));
+});
+
+test('all planned drawings and the review additions follow the concepts named in the visual plan', () => {
+  const document = readFileSync(new URL('../docs/space-mission-operations-ground-systems-visual-plan.md', import.meta.url), 'utf8');
+  const sections = document.split(/^### \d+\. /m).slice(1);
+  assert.equal(sections.length, lessons.length);
+  const ids = new Set();
+  for (const [i, lesson] of lessons.entries()) {
+    const expected = [...sections[i].matchAll(/^- (?:Replace|Add) `([\w-]+)` after “(.+?)”\. /gm)]
+      .map(([, id, after]) => [after, id]);
+    if (lesson.id === 'link-during-a-pass') expected.splice(1, 0, ['Keep the decibel ledger', 'link-ledger']);
+    if (lesson.id === 'end-of-life-operations') expected.splice(1, 0, ['Work from the approved disposal plan', 'disposal-orbits']);
+    const positions = [[lesson.figureAfter, lesson.figureId], ...Object.entries(lesson.conceptFigures)];
+    assert.deepEqual(positions, expected, lesson.id);
+    for (const [after, id] of positions) {
+      assert.ok(lesson.concepts.some(section => section.title === after), after);
+      ids.add(id);
+    }
+  }
+  assert.equal(ids.size, 95);
 });

@@ -3,6 +3,7 @@ const ecss = 'https://ecss.nl/standard/ecss-e-st-10-04c-rev-1-space-environment-
 export const standard = (section) => ({ label: `ECSS-E-ST-10-04C Rev.1, Space environment, ${section}`, url: ecss });
 
 export const sources = {
+  chain: { label: 'NASA, Mattie Anastopulos, Chains of Events, slide 2', url: 'https://assets.science.nasa.gov/content/dam/science/hpd/heat/fhe-presentations/2_SWERV_ChainOfEvents_Anastopulos.pptx.pdf#page=2' },
   sun: { label: 'NASA Science, Sun: Facts, Structure and Atmosphere', url: 'https://science.nasa.gov/sun/facts/' },
   cycle: { label: 'NASA and NOAA, Sun reaches maximum phase in 11-year solar cycle', url: 'https://science.nasa.gov/science-research/heliophysics/nasa-noaa-sun-reaches-maximum-phase-in-11-year-solar-cycle/' },
   f107: { label: 'NOAA SWPC, F10.7 cm Radio Emissions', url: swpc + '/phenomena/f107-cm-radio-emissions' },
