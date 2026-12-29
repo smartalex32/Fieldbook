@@ -71,6 +71,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'hit-chance': { title: 'From expected count to chance', Component: lazy(() => import('./labs/DebrisLabs.jsx').then(m => ({ default: m.HitChance }))) },
     'cold-plate': { title: 'Read the cold plate', Component: lazy(() => import('./labs/MaterialsLabs.jsx').then(m => ({ default: m.ColdPlate }))) },
     'layer-charge': { title: 'Charge an insulating layer', Component: lazy(() => import('./labs/MaterialsLabs.jsx').then(m => ({ default: m.LayerCharge }))) },
     'pulse-delay': { title: 'Time two radio pulses', Component: lazy(() => import('./labs/AirLabs.jsx').then(m => ({ default: m.PulseDelay }))) },

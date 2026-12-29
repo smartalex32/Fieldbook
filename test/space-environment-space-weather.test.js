@@ -461,3 +461,7 @@ test('two charging time constants, contamination limit and oxygen facing',()=>{
     near(m.aoErosion({fluxM2s:flux,years:3}).recessionUm,depth,.005);
   }
 });
+
+test('a mean count of one or two still allows zero encounters',()=>{
+  for(const [n,p] of [[0,0],[.0054,.539],[1,63.21],[2,86.47],[3,95.02]]) near(100*m.impactProbability(n,1,1),p,.005);
+});

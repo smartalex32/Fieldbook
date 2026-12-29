@@ -339,4 +339,32 @@ export const diagrams = {
     'Same swing, different time at the top',
     'Follow the dashed descent after a one-minute hold or the solid descent after ten minutes. Both tests use a 50 K change.',
   ],
+  'origin-arcs': [
+    'Equal size, different origins',
+    'The incoming grain is natural. The orbiting fragment came from human activity. Both are drawn much larger than their example diameter.',
+  ],
+  'tracked-cloud': [
+    'A track and a population',
+    'The upper marks give predicted positions one minute apart for one object. Below, the dots represent a population without individual predictions.',
+  ],
+  'area-time': [
+    'Three years of exposure',
+    'The same face meets the stream for three years. Multiply 0.90 m² by three years to get the area and time to use with the flux.',
+  ],
+  'hit-prob': [
+    'The chance of at least one impact',
+    'The small example lies close to zero. Even with an expected count of one, the chance of at least one hit is only 63.21%.',
+  ],
+  'grain-size': [
+    'A millimetre of aluminium',
+    'A sphere of mass 1.41 mg moving at 10 km/s relative to the wall carries about 71 joules of kinetic energy.',
+  ],
+  'spaced-wall': [
+    'What the gap does',
+    'The front sheet can break up a grain. Fragments then spread across a wider patch before meeting the rear wall.',
+  ],
+  'passivation-time': [
+    'Two separate checks at retirement',
+    'This example keeps energy available through the last manoeuvre. Confirm the resulting orbit and check the remaining stored energy separately.',
+  ],
 };
