@@ -1,3 +1,4 @@
+import { placeFigures } from './content/figures.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import introductions from './content/introductions.js';
@@ -51,7 +52,7 @@ export default {
       'Combine dimensional checks, numerical convergence and experimental uncertainty in a reproducible design review.',
     ],
   },
-  curriculum: withUnitIntroductions([
+  curriculum: placeFigures(withUnitIntroductions([
     {
       id: 'foundations',
       title: 'Foundations',
@@ -81,7 +82,7 @@ export default {
         unit('engineering-evidence', 'Engineering evidence', evidence, checks.evidence),
       ],
     },
-  ], introductions),
+  ], introductions)),
   capstone,
   glossary,
   reference,

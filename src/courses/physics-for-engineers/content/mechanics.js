@@ -11,7 +11,7 @@ export const measurement = [
     concepts: [
       {
         title: 'What the instrument sees',
-        text: 'After a storm, Cedar Research Station needs to know whether the river still covers its intake. A submerged probe measures pressure. A rise in pressure could mean deeper water, or it could reflect a change in air pressure. The instrument gives a reading. A physical model tells us what that reading implies about the river.',
+        text: 'Can the pump still draw water after a storm? At Cedar Research Station the pipe opening, or intake, must stay under water. A probe under the surface measures pressure, the force that the water exerts on each square metre. A rise in pressure could mean deeper water, or it could reflect a change in air pressure. The instrument gives a reading. A physical model tells us what that reading implies about the river.',
       },
       {
         title: 'Where the model applies',
@@ -19,7 +19,7 @@ export const measurement = [
       },
       {
         title: 'What counts as evidence',
-        text: 'A staff gauge is a graduated ruler fixed to the bank. Comparing its reading with the pressure estimate checks whether the model fits an observation made a different way. Throughout the course, the station team makes a prediction, checks its units and limits, and decides what to measure separately before relying on it.',
+        text: 'A staff gauge is a ruler fixed to the bank. Its zero may be higher than the probe. Before comparing heights, measure both from the same zero. Comparing its reading with the pressure estimate checks whether the model fits an observation made a different way. Throughout the course, the station team makes a prediction, checks its units and limits, and decides what to measure separately before relying on it.',
       },
     ],
     questions: [],
@@ -32,28 +32,28 @@ export const measurement = [
     outcome: 'Convert a pressure reading to SI and distinguish a unit conversion from a dimensional check.',
     minutes: 11,
     prerequisites: ['measure-and-model'],
-    intuition: 'The station logger reports in kilopascals, while the intake drawing uses millimetres. The numbers must represent the same physical quantities before a calculation can combine them.',
+    intuition: 'How hard does the river push on a small inspection cover? The instrument records a pressure difference in kilopascals. The drawing gives the width and height in millimetres. Convert both before multiplying.',
     concepts: [
       {
         title: 'Measure in a consistent system',
-        text: 'The International System of Units (SI) has seven base units. Mechanics and thermal models here mostly use metre (m), kilogram (kg), second (s), kelvin (K) and mole (mol). Electric current uses ampere (A), and luminous intensity uses candela (cd). A newton (N) is one kg·m/s² and a pascal (Pa) is one N/m². The prefix kilo multiplies a unit by 1,000, while milli divides it by 1,000. Square or cube the conversion factor for area or volume.',
+        text: 'The International System of Units (SI) has seven base units. Mechanics and thermal models here mostly use metre (m), kilogram (kg), second (s), kelvin (K) and mole (mol). Electric current uses ampere (A), and luminous intensity uses candela (cd). A newton (N) measures force. One newton gives a kilogram an acceleration of one metre per second each second. A pascal (Pa) measures pressure and equals one N/m². The prefix kilo multiplies a unit by 1,000, while milli divides it by 1,000. For area, convert both lengths. For volume, convert all three. A square 10 mm on each side is one square centimetre (cm²).',
       },
       {
         title: 'Check dimensions before calculating',
-        text: String.raw`A dimension describes the kind of quantity, irrespective of the chosen unit. Let \(M,L,T\) denote mass, length and time dimensions. Pressure has dimension \(ML^{-1}T^{-2}\). Water density \(\rho\) in kg/m³, local gravitational acceleration \(g\) in m/s² and water depth \(d\) in m give the same dimension in \(\rho gd\). Agreement we can check this way still leaves numerical factors and model assumptions to establish.`,
+        text: String.raw`Dimensions tell us what kind of quantity we have. Both edges are lengths, whether measured in millimetres or metres. Pressure times area gives force because the square metres cancel. Let \(M,L,T\) denote mass, length and time dimensions. Pressure has dimension \(ML^{-1}T^{-2}\). Water density \(\rho\) in kg/m³, local gravitational acceleration \(g\) in m/s² and water depth \(d\) in m give the same dimension in \(\rho gd\). Matching dimensions cannot tell us whether we missed a factor of two or used the wrong model.`,
       },
       {
         title: 'Carry resolution and the sign',
         text: 'A gauge pressure is measured relative to a reference, usually the surrounding air. An offset of −0.30 kPa is −300 Pa. Preserve the sign and keep enough digits internally so conversions do not dominate rounding. A 0.01 kPa display increment is 10 Pa. Calibration, drift and repeatability also affect what the display can establish.',
       },
     ],
-    examples: [{ title: 'Align the logger with the drawing', text: 'A 40 mm × 60 mm inspection plate has area (0.040 m)(0.060 m) = 0.0024 m². A uniform 12 kPa pressure difference acts normally across it with force (12,000 N/m²)(0.0024 m²) ≈ 29 N.' }],
+    examples: [{ title: 'Align the logger with the drawing', text: 'A 40 mm × 60 mm inspection plate has area (0.040 m)(0.060 m) = 0.0024 m². A uniform 12 kPa pressure difference acts at right angles to it with force (12,000 N/m²)(0.0024 m²) = 28.8 N.' }],
     questions: [{ prompt: 'A calculation multiplies 24 kPa by 400 mm². Find the result in newtons.', answer: '24 kPa is 24,000 N/m². Since each millimetre is 0.001 m, 400 mm² is 0.000400 m². Multiply to get 9.6 N.' }],
     sources: [si, physics(1, 1, 'Conversions and dimensional analysis')],
   },
   {
     id: 'vectors-and-kinematics',
-    intuition: 'The station hoist is rising but slowing down. Its velocity points up while its acceleration points down. Keeping the directions explicit makes both statements fit the same record.',
+    intuition: 'A winch slows as a bucket nears the top. Is the bucket still rising? Velocity tells us how fast and in which direction it moves. Acceleration tells us how that velocity changes. They can point in opposite directions.',
     title: 'Vectors and motion',
     summary: 'Choose axes and read position, displacement, velocity and acceleration on a motion record.',
     outcome: 'Resolve a velocity into components and interpret the slope of a velocity plot.',
@@ -67,11 +67,11 @@ export const measurement = [
       },
       {
         title: 'From position to acceleration',
-        text: String.raw`Position \(x\) (m) locates an object along an axis. Displacement \(\Delta x\) (m) is final position minus initial position. Average velocity is \(\Delta x/\Delta t\) (m/s) over elapsed time \(\Delta t\) (s). Instantaneous velocity is the slope \(v_x=dx/dt\) at one instant. Acceleration \(a_x=dv_x/dt\) (m/s²) is the slope of velocity. Speed is the magnitude of velocity, so it stays nonnegative during a reversal.`,
+        text: String.raw`Position \(x\) (m) locates an object along an axis. Displacement \(\Delta x\) (m) is final position minus initial position. Average velocity is \(\Delta x/\Delta t\) (m/s) over elapsed time \(\Delta t\) (s). Zoom in on the position graph. The slope over a very short time gives the velocity now. In the limit, this instantaneous velocity is the slope \(v_x=dx/dt\) at one instant. Acceleration \(a_x=dv_x/dt\) (m/s²) is the slope of velocity. Speed is the magnitude of velocity, so it stays nonnegative during a reversal.`,
       },
       {
         title: 'Use a slope or an area',
-        text: String.raw`For constant \(a_x\), the velocity line rises or falls by \(a_x t\) in time \(t\) (s). Its signed area gives displacement \(v_{x,0}t+\tfrac12a_xt^2\), where \(v_{x,0}\) (m/s) is initial velocity. Use an integral or a sum of short steps when acceleration changes. A body moving at constant speed along a circle of radius \(r\) (m) has inward acceleration of magnitude \(v^2/r\) because the velocity direction changes.`,
+        text: String.raw`At a steady 0.2 m/s for 2 s, a bucket rises 0.4 m. That is the area of a rectangle on a velocity graph. If the speed falls steadily from 0.6 to 0.2 m/s, add the triangle above the rectangle to get the whole trapezium. For constant \(a_x\), the velocity line rises or falls by \(a_x t\) in time \(t\) (s). Its signed area gives displacement \(v_{x,0}t+\tfrac12a_xt^2\), where \(v_{x,0}\) (m/s) is initial velocity. For changing acceleration, sum narrow strips. The limit as their widths shrink to zero is an integral. A body moving at constant speed along a circle of radius \(r\) (m) has inward acceleration of magnitude \(v^2/r\) because the velocity direction changes.`,
       },
     ],
     examples: [{ title: 'A hoist slows into its upper limit', text: 'A hoist moving upward at 0.60 m/s slows uniformly to 0.20 m/s in 2 s. Its acceleration is −0.20 m/s² and its upward displacement is (0.40 m/s)(2 s) = 0.80 m. Negative acceleration and positive velocity coexist.' }],
@@ -83,27 +83,27 @@ export const measurement = [
   },
   {
     id: 'projectile-trajectories',
-    intuition: 'A survey marker tossed off the deck travels forward while it falls. Follow the horizontal and vertical parts separately to find where it lands.',
+    intuition: 'Drop one marker and throw another sideways from the same height at the same instant. Which hits first? Follow the horizontal and vertical parts separately to find where it lands.',
     title: 'Model a short free-flight trajectory',
     summary: 'Predict peak height and landing for a tossed survey marker using component motion.',
     outcome: 'Solve a constant-gravity trajectory and check the time and height reference.',
     minutes: 13,
     prerequisites: ['vectors-and-kinematics'],
     lab: 'trajectory',
-    labPrompt: 'Hold speed and release height fixed. Move launch angle to 0°, 45° and 90°. Compare the peak height and landing range.',
+    labPrompt: 'Set launch speed to 4 m/s and release height to 1.225 m. Compare the landing marks at 0° and 90°. Which toss travels 2 m along the ground?',
     labModelNote: 'A vertical launch has zero horizontal range. With a positive release height, the angle that maximises range falls below 45° at fixed nonzero speed.',
     concepts: [
       {
         title: 'Two motions with one clock',
-        text: String.raw`Let a marker leave a platform at height \(y_0\) (m) and speed \(v_0\) (m/s) at angle \(\theta\) above horizontal. Neglect air forces and use \(g=9.8\) m/s² downward. With horizontal origin at release and \(t\) in seconds, \[x=v_0t\cos\theta,\qquad y=y_0+v_0t\sin\theta-\tfrac12gt^2.\] Both coordinates describe the same moment. Horizontal velocity is constant while vertical velocity falls by \(g\) each second.`,
+        text: String.raw`Let a marker leave a platform at height \(y_0\) (m) and speed \(v_0\) (m/s) at angle \(\theta\) above horizontal. Neglect air forces and use \(g=9.8\) m/s² downward. Measure horizontal distance x from release and height y above the ground, both in metres. With \(t\) in seconds, \[x=v_0t\cos\theta,\qquad y=y_0+v_0t\sin\theta-\tfrac12gt^2.\] Both coordinates describe the same moment. Horizontal velocity is constant while vertical velocity falls by \(g\) each second.`,
       },
       {
         title: 'Choose the physical event',
-        text: String.raw`At the peak, \(v_y=v_0\sin\theta-gt\) (m/s) is zero. Acceleration remains \(-g\). Landing at \(y=0\) uses the nonnegative falling-branch root \(t_{\rm land}=(v_0\sin\theta+\sqrt{(v_0\sin\theta)^2+2gy_0})/g\) in seconds. For a launch from ground level the other root describes release. Multiplying the landing time by horizontal velocity gives range in metres.`,
+        text: String.raw`At the peak, \(v_y=v_0\sin\theta-gt\) (m/s) is zero. Acceleration remains \(-g\). The height equation can give two times. Choose the time when the marker is coming down to ground level. Landing at \(y=0\) uses the nonnegative falling-branch root \(t_{\rm land}=(v_0\sin\theta+\sqrt{(v_0\sin\theta)^2+2gy_0})/g\) in seconds. For a launch from ground level the other root describes release. Multiplying the landing time by horizontal velocity gives range in metres.`,
       },
       {
         title: 'Check the approximation',
-        text: 'A dense marker over a short path is a better match than a light ribbon in gusting wind. Keep the level of the station deck and the river datum distinct. Video frames can test whether horizontal displacement grows at a constant rate. A persistent deviation may also come from camera angle or poor timing.',
+        text: 'A dense marker over a short path is a better match than a light ribbon in gusting wind. Check which height marks zero on the drawing. Video frames can test whether horizontal displacement grows at a constant rate. A persistent deviation may also come from camera angle or poor timing.',
       },
     ],
     examples: [{ title: 'Horizontal toss from the deck', text: 'A 4 m/s horizontal toss from 1.225 m lands after √(2 × 1.225 m / 9.8 m/s²) = 0.50 s. It travels 2.0 m horizontally. Its falling speed at landing is (9.8 m/s²)(0.50 s) = 4.9 m/s.' }],
@@ -115,7 +115,7 @@ export const measurement = [
 export const forces = [
   {
     id: 'forces-and-friction',
-    intuition: 'Pull gently on a crate and it stays put. Pull harder and it slides. To find the changeover, compare the pull with the greatest friction the deck can supply.',
+    intuition: 'A rope tightens before the crate starts sliding. What balances that first pull? To find the changeover, compare the pull with the greatest friction the deck can supply.',
     title: 'Newton’s laws, free-body diagrams and friction',
     summary: 'Draw the forces on a station crate and predict whether a pull makes it move.',
     outcome: 'Determine the breakaway threshold, then calculate slide acceleration under a horizontal pull.',
@@ -123,12 +123,12 @@ export const forces = [
     prerequisites: ['vectors-and-kinematics'],
     figureAfter: 'Isolate one object',
     lab: 'forces',
-    labPrompt: 'With mass at 10 kg and static friction coefficient at 0.50, increase Pull through 49 N. Compare the motion status and net force on each side.',
+    labPrompt: 'Keep the 10 kg crate and coefficient of 0.50. Try a pull of 49 N, then 60 N. When does the crate move? Compare friction with the pull.',
     labModelNote: 'At the threshold the crate can still be at rest. A cable tilted upward would reduce the contact force and lower the threshold.',
     concepts: [
       {
         title: 'Isolate one object',
-        text: String.raw`A free-body diagram draws each external force on the chosen object. A crate on a level deck has weight \(mg\) (N) downward and normal force \(N\) (N), a supporting contact force perpendicular to the deck. Dust and surface contact contribute friction along the deck. Newton’s third law pairs the cable’s pull on the crate with an equal, opposite pull from the crate on the cable. The forces act on different objects, so include only the pull on the crate here.`,
+        text: String.raw`A free-body diagram draws each external force on the chosen object. Let m be mass in kilograms and g the acceleration due to gravity, here 9.8 m/s². A crate on a level deck has weight \(mg\) (N) downward and normal force \(N\) (N), a supporting contact force perpendicular to the deck. Friction acts along the deck to oppose sliding or the tendency to slide. Newton’s third law pairs the cable’s pull on the crate with an equal, opposite pull from the crate on the cable. The forces act on different objects, so include only the pull on the crate here.`,
       },
       {
         title: 'Apply Newton’s laws by component',
@@ -136,7 +136,7 @@ export const forces = [
       },
       {
         title: 'Static friction adjusts up to a limit',
-        text: String.raw`The static friction magnitude satisfies \(0\le f_s\le\mu_sN\). The dimensionless \(\mu_s\) specifies the largest supportable ratio before sliding. During sliding, the simple dry-friction model uses \(f_k=\mu_kN\) opposite relative motion, with dimensionless kinetic coefficient \(\mu_k\). A measured coefficient depends on the materials and condition, so a dry-deck value deserves a wet-deck check.`,
+        text: String.raw`Static friction can match a small pull. Its largest possible value is a limit. Its size in newtons satisfies \(0\le f_s\le\mu_sN\). The dimensionless \(\mu_s\) specifies the largest supportable ratio before sliding. During sliding, kinetic friction in newtons follows \(f_k=\mu_kN\) opposite relative motion, with dimensionless kinetic coefficient \(\mu_k\). A measured coefficient depends on the materials and condition, so a dry-deck value deserves a wet-deck check.`,
       },
     ],
     examples: [{ title: 'From rest to slide', text: 'For 10 kg and g = 9.8 m/s², N = 98 N. With μs = 0.50 a 30 N pull is balanced by 30 N of static friction. At 60 N the crate slides. If μk = 0.375, the net forward force is 60 N − 36.75 N = 23.25 N and the acceleration is 2.325 m/s².' }],

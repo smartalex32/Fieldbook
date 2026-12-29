@@ -4,7 +4,7 @@ export default {
     summary: 'Follow a push, a lift and a cart impact to see three ways to describe a change in motion.',
     preparation: 'Bring the distinction between velocity and acceleration from Measurement and motion. Refresh vector components before drawing angled forces.',
     concepts: [
-      ['Draw a boundary around the object', 'A station cart can have a cable pulling forward, the ground pushing up on its wheels and gravity pulling down. A free-body diagram marks the forces that other objects exert on the cart. The combined force determines how the cart’s velocity changes. A supported cart can have several sizable forces even while it sits still.'],
+      ['Draw a boundary around the object', 'Where do you push a loaded trolley? First decide what moves with it. Include the wheels inside the boundary. The ground pushes up on them while gravity pulls the trolley down. In these examples each kilogram weighs 9.8 newtons (N). A free-body diagram marks the forces that other objects exert on the cart. The combined force determines how the cart’s velocity changes. A supported cart can have several large forces even while it sits still.'],
       ['Choose what to track', 'During a lift, track how the force acts across a height to describe the energy transferred. During a brief impact, track how the force acts across time to describe the change in momentum. Momentum depends on how much mass is moving, how fast it moves and in which direction.'],
     ],
   },

@@ -23,7 +23,7 @@ function Ground({ x, y, width }) {
 const trackMetres = 1;
 
 function CrateScene({ mass, pull, result, travel }) {
-  const scale = 84 / Math.max(result.normal, pull, 1);
+  const scale = 84 / 294;
   const deck = 178;
   const metre = 100;
   const crateX = 16 + travel * metre;
@@ -36,10 +36,10 @@ function CrateScene({ mass, pull, result, travel }) {
       weight={index ? 500 : 650} fill={fill} mono={index > 0}>{line}</Label>)}
   </g>;
   const arrows = [
-    { value: result.normal, dx: 0, dy: -1, tone: tone.teal, text: ['Normal', fixed(result.normal, 0) + ' N'] },
-    { value: result.normal, dx: 0, dy: 1, tone: tone.muted, text: ['Weight', fixed(result.normal, 0) + ' N'] },
+    { value: result.normal, dx: 0, dy: -1, tone: tone.teal, text: ['Normal', fixed(result.normal, 1) + ' N'] },
+    { value: result.normal, dx: 0, dy: 1, tone: tone.muted, text: ['Weight', fixed(result.normal, 1) + ' N'] },
     { value: pull, dx: 1, dy: 0, tone: tone.blue, text: ['Pull', pull + ' N'] },
-    { value: result.friction, dx: -1, dy: 0, tone: tone.amber, text: ['Friction', fixed(result.friction, 0) + ' N'] },
+    { value: result.friction, dx: -1, dy: 0, tone: tone.amber, text: ['Friction', fixed(result.friction, 2) + ' N'] },
   ];
   return <Schematic height={262}
     label={`Crate of ${mass} kilograms on a level deck pulled with ${pull} newtons. ${result.sliding ? 'It slides' : 'It stays at rest'}. The free-body diagram shows normal force and weight of ${fixed(result.normal, 1)} newtons, pull ${pull} newtons and friction ${fixed(result.friction, 1)} newtons on one scale.`}>
@@ -56,7 +56,7 @@ function CrateScene({ mass, pull, result, travel }) {
     <Label x={190} y={middle - 14} anchor="end" size={14.5} fill={tone.blue}>pull</Label>
     {result.sliding && <Arrow x1={crateX + 6} y1={deck - crateH - 18} x2={crateX + 46} y2={deck - crateH - 18} color={tone.ink} width={2} />}
     <Label x={12} y={79} anchor="start" size={14} weight={550}
-      fill={result.sliding ? tone.ink : tone.muted}>{result.sliding ? 'sliding' : 'held by friction'}</Label>
+      fill={result.sliding ? tone.ink : tone.muted}>{result.sliding ? 'sliding' : pull === 0 ? 'no pull' : 'held by friction'}</Label>
 
     <line x1="206" x2="206" y1="36" y2="246" stroke={tone.grid} strokeWidth="1" />
     <Label x={216} y={24} anchor="start" size={15}>Forces on the crate</Label>
@@ -67,12 +67,12 @@ function CrateScene({ mass, pull, result, travel }) {
         : dy > 0 ? [fbd[0] + 10, 201, 'start']
           : dx > 0 ? [394, fbd[1] - 34, 'end'] : [214, fbd[1] + 26, 'start'];
       return <g key={text[0]}>
-        {length >= 4 && <Arrow x1={fbd[0]} y1={fbd[1]} x2={tip[0]} y2={tip[1]} color={stroke} width={2.8} head={10} />}
+        {length >= 1 && <Arrow x1={fbd[0]} y1={fbd[1]} x2={tip[0]} y2={tip[1]} color={stroke} width={2.8} head={Math.min(10,length*.7)} />}
         {tag(text, at[0], at[1], at[2], stroke)}
       </g>;
     })}
-    <circle cx={fbd[0]} cy={fbd[1]} r="5.5" fill={tone.ink} />
-    <Label x={300} y={256} size={13.5} weight={500} fill={tone.muted}>one scale for all arrows</Label>
+    <circle cx={fbd[0]} cy={fbd[1]} r="2" fill={tone.ink} />
+    <Label x={300} y={256} size={13.5} weight={500} fill={tone.muted}>fixed force scale</Label>
   </Schematic>;
 }
 
@@ -96,9 +96,9 @@ export function ForcesLab() {
     </>}
     metrics={[
       ['Crate motion', result.sliding ? 'Sliding' : 'At rest', result.sliding ? 'signal' : 'success'],
-      ['Breakaway threshold', `${result.breakaway.toFixed(1)} N`],
-      ['Opposing friction', `${result.friction.toFixed(1)} N`],
-      ['Acceleration', `${result.acceleration.toFixed(2)} m/s²`],
+      ['Breakaway threshold', `${result.breakaway.toFixed(2)} N`],
+      ['Opposing friction', `${result.friction.toFixed(2)} N`],
+      ['Acceleration', `${result.acceleration.toFixed(3)} m/s²`],
     ]}
     takeaway="Below the breakaway threshold, friction grows to match the pull and nothing moves. Above it, friction drops to its smaller kinetic value and the unbalanced force accelerates the crate."
     notes="Each selected pull starts with the crate at rest on a level surface. The horizontal pull is the only driving force. Kinetic friction is 75% of the static limit. Playback shows the first metre of travel in real time, or slowed when the crate is fast.">
@@ -160,11 +160,13 @@ export function TrajectoryLab() {
   const ts = niceScale(0, Math.max(0.5, projectile(speed, 90, height).time), 4);
   const vMax = Math.max(1, Math.sqrt(speed ** 2 + 2 * gravity * height));
   const vs = niceScale(-vMax, vMax, 4);
+  const arrowSeconds = Math.min(0.3, vx ? (xs.domain[1]-now[0])/vx : Infinity,
+    vy < 0 ? now[1]/-vy : vy > 0 ? (ys.domain[1]-now[1])/vy : Infinity);
   return <Bench
     controls={<>
       <Slider name="Launch speed" value={speed} min={0} max={16} step={0.1} onChange={setSpeed} format={value => `${value} m/s`} />
       <Slider name="Launch angle" value={angle} min={0} max={90} onChange={setAngle} format={value => `${value}°`} />
-      <Slider name="Release height" value={height} min={0} max={3} step={releaseHeightStep} onChange={setHeight} format={value => `${value} m`} />
+      <Slider name="Release height" value={height} min={0} max={3} step={releaseHeightStep} onChange={setHeight} format={value => `${Number(value.toFixed(3))} m`} />
     </>}
     metrics={[
       ['Flight time', `${shot.time.toFixed(2)} s`],
@@ -173,7 +175,7 @@ export function TrajectoryLab() {
       ['Maximum-range angle', speed > 0 ? `${best.toFixed(1)}°` : 'No horizontal motion'],
     ]}
     takeaway="Horizontal speed stays constant. With upwards positive, vertical velocity falls by 9.8 m/s each second. For a non-zero launch speed, releasing above the landing plane puts the best angle for range below 45°."
-    notes="Constant downward gravity at 9.8 m/s², with level ground and no drag or wind. The axes use different scales. The axes rescale only with speed and height, so angle changes share one frame. The arrow at the moving marker shows the velocity over the next 0.3 s on the same axes.">
+    notes="Constant downward gravity at 9.8 m/s², with level ground and no drag or wind. The axes use different scales. The axes rescale only with speed and height, so angle changes share one frame. The arrow shows the current velocity scaled to 0.3 s. It shortens near the edge of the chart.">
     <StagePair>
       <PlotStage formula="y = h + v sinθ·t − ½gt²" status={`RANGE ${fixed(shot.range, 2)} m`}
         captionLeft={`t ${fixed(t, 2)} s of ${fixed(shot.time, 2)} s`} captionRight="Axes not equal">
@@ -190,7 +192,7 @@ export function TrajectoryLab() {
           ]}
           overlay={(x, y) => <g>
             {height > 0 && <line x1={x(0)} x2={x(0)} y1={y(0)} y2={y(height)} stroke={tone.ink} strokeWidth="4" strokeLinecap="round" />}
-            {shot.time > 0 && <Arrow x1={x(now[0])} y1={y(now[1])} x2={x(now[0] + vx * 0.3)} y2={y(now[1] + vy * 0.3)}
+            {arrowSeconds > 0 && shot.time > 0 && <Arrow x1={x(now[0])} y1={y(now[1])} x2={x(now[0] + vx * arrowSeconds)} y2={y(now[1] + vy * arrowSeconds)}
               color={tone.violet} width={2.2} head={8} />}
             <circle cx={x(now[0])} cy={y(now[1])} r="6.5" fill={tone.ink} stroke={tone.plot} strokeWidth="2" />
           </g>} />
