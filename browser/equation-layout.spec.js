@@ -141,3 +141,11 @@ for (const [width, scheme] of [[320, 'light'], [1280, 'dark']]) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test('a squared change keeps its delta and explains it as one quantity', async ({ page }) => {
+  await page.goto('/#course/scientific-machine-learning-physics-informed-modeling/heat-baselines');
+  await page.locator('main .equation-trigger').filter({ has: page.locator('annotation', { hasText: '\\Delta x^2' }) }).press('Enter');
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toContainText('Grid spacing in metres.');
+  await expect(tooltip).not.toContainText('unavailable');
+});

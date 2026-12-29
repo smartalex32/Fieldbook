@@ -202,7 +202,7 @@ export function LessonText({ children, definitions = true }) {
         else if (type === 'code') result.push(<code key={key} className="lesson-code">{value}</code>);
         else if (type === 'strong') result.push(<strong key={key}>{render(inner)}</strong>);
         else result.push(
-          <Suspense key={key} fallback={null}>
+          <Suspense key={key} fallback={<span hidden data-loading />}>
             <LessonEquation math={value} displayMode={displayMode}
               source={children} offset={offset} interactive={definitions} />
           </Suspense>,

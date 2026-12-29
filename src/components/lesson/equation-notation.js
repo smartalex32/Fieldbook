@@ -83,8 +83,10 @@ export function notationKey(source) {
     .replace(/\\([a-zA-Z]+)\s*/g, (command, name) => greek[name]
       ?? ({ varepsilon: 'ϵ', vartheta: 'ϑ', varphi: 'φ', varrho: 'ϱ', varsigma: 'ς',
         prime: '′', ell: 'ℓ', imath: 'ı', jmath: 'ȷ' }[name]
-      ?? (/^(?:math[a-z]+|text|operatorname|boldsymbol|bm)$/.test(name) ? '' : command.trim())))
-    .replace(/\\[,;:! ]|[{}\s]/g, '')
+      ?? (/^(?:math[a-z]+|text|operatorname|boldsymbol|bm)$/.test(name) ? ''
+        : Object.hasOwn(functions, name) ? name : command.trim())))
+    // KaTeX writes an invisible mark (U+2061) after names such as max.
+    .replace(/\\[,;:! ]|[{}\s\u2061]/g, '')
     .replace(/'/g, '′')
     .replace(/−/g, '-')
     .replace(/[ϵϑϕϱ]/g, char => ({ ϵ: 'ε', ϑ: 'θ', ϕ: 'φ', ϱ: 'ρ' })[char]);
@@ -176,6 +178,13 @@ function readTerms(root, names) {
     }
     return null;
   }
+  /** Splits a squared quantity such as x² or x_i² into the quantity and its power. */
+  function withoutPower(element) {
+    const parts = [...element.children];
+    if (element.localName === 'msup') return { quantity: parts[0], power: parts[1] };
+    if (element.localName === 'msubsup') return { quantity: row(parts.slice(0, 2), 'msub'), power: parts[2] };
+    return { quantity: element };
+  }
   function visit(element) {
     const children = [...element.children];
     const [first, second] = children;
@@ -249,10 +258,12 @@ function readTerms(root, names) {
       const part = children[index];
       const next = children[index + 1];
       if (part.localName === 'mi' && part.textContent === 'Δ'
-        && /^(?:mi|msub)$/.test(next?.localName)) {
-        const base = identifier(next);
+        && /^(?:mi|msub|mover|msup|msubsup)$/.test(next?.localName)) {
+        const { quantity, power } = withoutPower(next);
+        const base = identifier(quantity);
         if (base) {
-          add('Δ' + base, row([part, next]), 'change', base);
+          add('Δ' + base, row([part, quantity]), 'change', base);
+          if (power) visit(power);
           index++;
         } else {
           visit(part);

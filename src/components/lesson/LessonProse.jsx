@@ -10,7 +10,7 @@ export default function LessonProse({ text, markdown }) {
     ));
   }
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<span hidden data-loading />}>
       <LessonMarkdown text={text} />
     </Suspense>
   );
