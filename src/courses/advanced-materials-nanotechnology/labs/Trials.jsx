@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
-import { Lab, PlotStage, Schematic, format } from './LabParts.jsx';
+import { Lab, PlotStage, Schematic, Select, format } from './LabParts.jsx';
 import { Convention, Tiles, HeatPaths } from '../figures/carbon.jsx';
-import { filmStrip, sheetConvention, supportLoss } from './models.js';
+import { FilterPlot } from '../figures/manufacturing.jsx';
+import { filterTest, filmStrip, sheetConvention, supportLoss } from './models.js';
 
 function Trial({ title, height, metrics, scope, children, controls, headers, rows }) {
   const reading = metrics.map((pair) => pair.join(' ')).join('. ');
@@ -103,6 +104,47 @@ export function Supports() {
       })}
     >
       <HeatPaths count={count} />
+    </Trial>
+  );
+}
+
+export function Filter() {
+  const [value, set] = useState('0');
+  const angle = Number(value);
+  const { desired, glare, margin } = filterTest(angle);
+  return (
+    <Trial
+      title="Filled dots show this angle"
+      height={392}
+      controls={
+        <Select
+          name="External angle"
+          value={value}
+          onChange={set}
+          options={[
+            ['0', '0°'],
+            ['30', '30°'],
+          ]}
+        />
+      }
+      metrics={[
+        ['Signal at 550 nm', desired + '%'],
+        ['Glare at 470 nm', glare + '%'],
+        ['Smaller margin', (margin > 0 ? '+' : '') + margin + ' points'],
+      ]}
+      scope={
+        (margin < 0
+          ? 'Glare exceeds its limit by ' + -margin + ' percentage points. The desired signal still passes.'
+          : 'Both requirements are met. Glare has the smaller margin.') +
+        ' Read the solid dots against the dashed ticks. Rings show the other measurement. Only two angles were tested.'
+      }
+      headers={['External angle', '550 nm (%)', '470 nm (%)', 'Smaller margin (points)']}
+      rows={[0, 30].map((a) => {
+        const r = filterTest(a);
+        return [a + '°', r.desired, r.glare, r.margin];
+      })}
+    >
+      <FilterPlot angle={angle} />
     </Trial>
   );
 }

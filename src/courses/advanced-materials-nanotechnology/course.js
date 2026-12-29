@@ -84,6 +84,7 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    filter: { title: 'Test the window at two angles', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Filter }))) },
     supports: { title: 'Follow heat through the supports', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Supports }))) },
     squares: { title: 'Count squares along a film', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Squares }))) },
     thickness: { title: 'Change the reporting thickness', Component: lazy(() => import('./labs/Trials.jsx').then(module => ({ default: module.Thickness }))) },

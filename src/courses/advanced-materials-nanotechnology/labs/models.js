@@ -139,3 +139,10 @@ export function supportLoss(count) {
   const supports = 20 * 0.015 * count;
   return { insulation, supports, total: insulation + supports };
 }
+
+export function filterTest(angle) {
+  if (angle !== 0 && angle !== 30) throw new RangeError('Only 0° and 30° were measured.');
+  const desired = angle === 0 ? 90 : 82;
+  const glare = angle === 0 ? 8 : 23;
+  return { desired, glare, margin: Math.min(desired - 80, 10 - glare) };
+}
