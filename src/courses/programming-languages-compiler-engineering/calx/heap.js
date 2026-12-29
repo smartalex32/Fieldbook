@@ -54,7 +54,7 @@ export function markSweep(scenario) {
     colour[root] = 'grey';
     grey.push(root);
   }
-  snapshot(`Mark roots grey: ${scenario.roots.join(', ')}.`);
+  snapshot(scenario.roots.length ? `Mark roots grey: ${scenario.roots.join(', ')}.` : 'There are no roots, so nothing is marked.');
   while (grey.length) {
     const id = grey.pop();
     markingWork += 1;
@@ -79,30 +79,34 @@ export function referenceCounting(scenario, dropRoot = scenario.roots[0]) {
   const counts = Object.fromEntries(ordered(scenario).map((id) => [id, 0]));
   for (const id of ordered(scenario)) for (const ref of scenario.objects[id].refs) counts[ref] += 1;
   for (const root of scenario.roots) counts[root] += 1;
-  const steps = [{ text: `Counts include references from roots and objects: ${Object.entries(counts).map(([id, count]) => `${id}=${count}`).join(', ')}.`, counts: { ...counts }, freed: [] }];
+  const steps = [{ text: `Counts include references from roots and objects: ${Object.entries(counts).map(([id, count]) => `${id}=${count}`).join(', ')}.`, counts: { ...counts }, freed: [], dropped: false }];
   const freed = [];
   const queue = [];
   // Reclaim objects that start with a zero reference count.
   for (const id of ordered(scenario)) if (counts[id] === 0) queue.push(id);
-  const release = (id, reason) => {
+  let dropped = false;
+  const record = text => steps.push({ text, counts: { ...counts }, freed: [...freed], dropped });
+  const release = (id) => {
     freed.push(id);
-    steps.push({ text: `${id} reaches zero (${reason}) and is freed.`, counts: { ...counts }, freed: [...freed] });
-    for (const ref of scenario.objects[id].refs) {
+    const { refs } = scenario.objects[id];
+    for (const ref of refs) {
       counts[ref] -= 1;
       if (counts[ref] === 0) queue.push(ref);
     }
+    record(`The count of ${id} is 0. ${id} is freed${refs.length ? `, so ${refs.map(ref => `${ref} falls to ${counts[ref]}`).join(' and ')}` : ''}.`);
   };
-  while (queue.length) release(queue.shift(), 'no remaining references');
+  while (queue.length) release(queue.shift());
   if (dropRoot) {
     counts[dropRoot] -= 1;
-    steps.push({ text: `The program drops root ${dropRoot}; its count falls to ${counts[dropRoot]}.`, counts: { ...counts }, freed: [...freed] });
+    dropped = true;
+    record(`The program drops root ${dropRoot}; its count falls to ${counts[dropRoot]}.`);
     if (counts[dropRoot] === 0) queue.push(dropRoot);
-    while (queue.length) release(queue.shift(), 'last reference removed');
+    while (queue.length) release(queue.shift());
   }
   const roots = scenario.roots.filter(id => id !== dropRoot);
   const unreachable = markSweep({ ...scenario, roots }).freed;
   const leaked = unreachable.filter(id => !freed.includes(id));
-  steps.push({ text: leaked.length ? `Unreachable but still allocated: ${leaked.join(', ')}. Their counts never reached zero.` : 'Every unreachable object was freed.', counts: { ...counts }, freed: [...freed] });
+  record(leaked.length ? `Unreachable but still allocated: ${leaked.join(', ')}. Their counts never reached zero.` : 'Every unreachable object was freed.');
   return { steps, freed, leaked };
 }
 
@@ -128,7 +132,7 @@ export function copying(scenario) {
   }
   const left = ordered(scenario).filter((id) => !forwarded.has(id));
   const words = toSpace.reduce((sum, id) => sum + scenario.objects[id].size, 0);
-  steps.push({ text: `Flip spaces. ${left.join(', ') || 'Nothing'} stayed behind and is reclaimed at once; live data is compact in ${words} words.`, toSpace: [...toSpace], scan });
+  steps.push({ text: `Flip spaces. ${left.length ? `${left.join(', ')} stayed behind and ${left.length > 1 ? 'are' : 'is'} reclaimed at once` : 'Nothing stayed behind'}. Live data is compact in ${words} words.`, toSpace: [...toSpace], scan });
   return { steps, live: [...toSpace], freed: left, copiedWords: words };
 }
 

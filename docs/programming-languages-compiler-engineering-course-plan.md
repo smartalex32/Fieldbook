@@ -108,10 +108,10 @@ Turn language rules and characters into a syntax tree with source positions.
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `what-a-language-decides` · What does a programming language decide for you? (opening) | Start with one line of code → Separate the language from its implementations → Meet Calx | Entry skills | Figure | 6 |
-| `paradigms` · Compare programming paradigms | Commands that change state → Functions that return new values → Declaring what is wanted | `what-a-language-decides` | — | 18 |
-| `syntax-and-semantics` · Separate syntax from semantics | Form is syntax → Meaning is semantics → Calx makes its edge cases explicit | `paradigms` | — | 18 |
-| `compiler-pipeline` · Follow a program through a compiler | Front end: from text to checked meaning → Middle and back end: from meaning to an executable form → Compile, interpret or transpile | `syntax-and-semantics` | Figure | 18 |
+| `what-a-language-decides` · What does a programming language decide for you? (opening) | Start with one line of code → Separate the language from its implementations → Meet Calx | Entry skills | Figure | F what-a-language-decides, two-implementations, followed-program |
+| `paradigms` · Compare programming paradigms | Commands that change state → Functions that return new values → Declaring what is wanted | `what-a-language-decides` | — | F paradigms, new-lists, ask-for-the-result |
+| `syntax-and-semantics` · Separate syntax from semantics | Form is syntax → Meaning is semantics → Calx makes its edge cases explicit | `paradigms` | — | F syntax-and-semantics, form-first, wrap-around, towards-zero; L arithmetic |
+| `compiler-pipeline` · Follow a program through a compiler | Front end: from text to checked meaning → Middle and back end: from meaning to an executable form → Compile, interpret or transpile | `syntax-and-semantics` | Figure | F compiler-pipeline, shared-middle, when-translated; L stages |
 
 Cumulative assessment **Review languages and implementations** (`languages-review`).
 
@@ -119,11 +119,11 @@ Cumulative assessment **Review languages and implementations** (`languages-revie
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `characters-to-tokens` · Why read words before sentences? (opening) | Characters carry too little meaning → Positions travel with tokens → Rules for words, then rules for sentences | `compiler-pipeline` | — | 6 |
-| `lexical-analysis` · Tokenise source text | Describe each token class with a regular expression → Break ties with longest match and priority → Report lexical errors and continue | `characters-to-tokens` | `syntax` lab | 18 |
-| `context-free-grammars` · Write rules for nested structure (bridge) | Productions name the parts of a phrase → Derivations build parse trees → Ambiguity and how grammars encode precedence | `lexical-analysis` | Figure | 9 |
-| `top-down-parsing` · Predict with FIRST and FOLLOW | FIRST and FOLLOW summarise what can come next → An LL(1) table makes each choice from one token → Rewrite grammars that are not LL(1) | `context-free-grammars` | `parsing` lab | 18 |
-| `bottom-up-parsing` · Shift and reduce with an LR table | Shift tokens, reduce handles → Items and states decide when to reduce → Conflicts reveal grammar problems | `top-down-parsing` | `parsing` lab | 18 |
+| `characters-to-tokens` · Why read words before sentences? (opening) | Characters carry too little meaning → Positions travel with tokens → Rules for words, then rules for sentences | `compiler-pipeline` | — | F characters-to-tokens, where-it-starts, flat-and-nested |
+| `lexical-analysis` · Tokenise source text | Describe each token class with a regular expression → Break ties with longest match and priority → Report lexical errors and continue | `characters-to-tokens` | `syntax` lab | F lexical-analysis, longest-wins, skip-and-go-on; L syntax |
+| `context-free-grammars` · Write rules for nested structure (bridge) | Productions name the parts of a phrase → Derivations build parse trees → Ambiguity and how grammars encode precedence | `lexical-analysis` | Figure | F context-free-grammars, rule-by-rule, two-readings |
+| `top-down-parsing` · Predict with FIRST and FOLLOW | FIRST and FOLLOW summarise what can come next → An LL(1) table makes each choice from one token → Rewrite grammars that are not LL(1) | `context-free-grammars` | `parsing` lab | F top-down-parsing, begins-and-follows, never-reads; L parsing |
+| `bottom-up-parsing` · Shift and reduce with an LR table | Shift tokens, reduce handles → Items and states decide when to reduce → Conflicts reveal grammar problems | `top-down-parsing` | `parsing` lab | F bottom-up-parsing, dot-in-rule, both-fit; L parsing |
 
 Cumulative assessment **Review tokens and grammars** (`scanning-review`).
 
@@ -131,10 +131,10 @@ Cumulative assessment **Review tokens and grammars** (`scanning-review`).
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `from-tokens-to-trees` · Why do compilers build trees? (opening) | Structure is the useful part → Grammars for recognising, trees for working | `bottom-up-parsing` | — | 6 |
-| `recursive-descent` · Hand-write a recursive-descent parser | One function per nonterminal → Precedence climbing for binary operators → Unary operators and parentheses | `from-tokens-to-trees`, `top-down-parsing` | `syntax` lab | 18 |
-| `abstract-syntax-trees` · Design the abstract syntax tree | Parse trees and abstract syntax trees → Choose node kinds and keep positions → Desugar convenient syntax | `recursive-descent` | Figure, `syntax` lab | 18 |
-| `syntax-errors` · Report and recover from syntax errors | Say what was expected and what was found → Panic-mode recovery → Avoid cascades | `abstract-syntax-trees` | `syntax` lab | 18 |
+| `from-tokens-to-trees` · Why do compilers build trees? (opening) | Structure is the useful part → Grammars for recognising, trees for working | `bottom-up-parsing` | — | F from-tokens-to-trees, functions-build-tree |
+| `recursive-descent` · Hand-write a recursive-descent parser | One function per nonterminal → Precedence climbing for binary operators → Unary operators and parentheses | `from-tokens-to-trees`, `top-down-parsing` | `syntax` lab | F recursive-descent, calls-nest, parentheses-restart; L syntax |
+| `abstract-syntax-trees` · Design the abstract syntax tree | Parse trees and abstract syntax trees → Choose node kinds and keep positions → Desugar convenient syntax | `recursive-descent` | Figure, `syntax` lab | F abstract-syntax-trees, node-card, else-if-rewritten; L syntax |
+| `syntax-errors` · Report and recover from syntax errors | Say what was expected and what was found → Panic-mode recovery → Avoid cascades | `abstract-syntax-trees` | `syntax` lab | F syntax-errors, point-at-fault, one-fault-many-messages; L syntax |
 
 Cumulative assessment **Review parsers and syntax trees** (`trees-review`).
 
@@ -146,11 +146,11 @@ Resolve meaning, execute the tree and lower the program to a representation for 
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `what-a-name-refers-to` · What does a name refer to? (opening) | The same spelling, different variables → Facts that travel with a binding → Static checks before running | `syntax-errors` | — | 6 |
-| `scopes-and-symbol-tables` · Resolve names with scopes and symbol tables | A scope is a region where a declaration is visible → Symbol tables as a stack of maps → Static scoping and its alternatives | `what-a-name-refers-to` | `types` lab | 18 |
-| `type-systems` · What a type system promises (bridge) | A type classifies values and allowed operations → When checks happen and what they guarantee → Ways to relate types | `scopes-and-symbol-tables` | — | 9 |
-| `type-checking` · Check types with inference rules | Judgements and environments → Calx’s rules → Checking statements and returns | `type-systems` | `types` lab | 18 |
-| `type-inference` · Infer types by unification | Type variables stand for unknown types → Unification solves the constraints → Generalisation in Hindley–Milner | `type-checking` | `types` lab | 18 |
+| `what-a-name-refers-to` · What does a name refer to? (opening) | The same spelling, different variables → Facts that travel with a binding → Static checks before running | `syntax-errors` | — | F what-a-name-refers-to, facts-on-a-name, checked-without-running |
+| `scopes-and-symbol-tables` · Resolve names with scopes and symbol tables | A scope is a region where a declaration is visible → Symbol tables as a stack of maps → Static scoping and its alternatives | `what-a-name-refers-to` | `types` lab | F scopes-and-symbol-tables, where-visible, text-or-caller; L types |
+| `type-systems` · What a type system promises (bridge) | A type classifies values and allowed operations → When checks happen and what they guarantee → Ways to relate types | `scopes-and-symbol-tables` | — | F type-systems, before-or-during, name-or-shape |
+| `type-checking` · Check types with inference rules | Judgements and environments → Calx’s rules → Checking statements and returns | `type-systems` | `types` lab | F type-checking, look-up-type, every-path-returns; L types |
+| `type-inference` · Infer types by unification | Type variables stand for unknown types → Unification solves the constraints → Generalisation in Hindley–Milner | `type-checking` | `types` lab | F type-inference, clues-in-code, any-type-fits; L inference |
 
 Cumulative assessment **Review names, scopes and types** (`names-review`).
 
@@ -158,9 +158,9 @@ Cumulative assessment **Review names, scopes and types** (`names-review`).
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `running-a-program` · What does it mean to run a program? (opening) | Meaning, carried out → State an interpreter must keep → Running must stay bounded | `type-inference` | — | 6 |
-| `tree-walking-interpreters` · Evaluate a syntax tree | Evaluate expressions recursively → Execute statements and carry control → Traps, limits and the reference semantics | `running-a-program`, `syntax-and-semantics` | `interpreter` lab | 18 |
-| `stack-frames` · Lay out stack frames for calls | An activation record per call → Calls and returns follow last-in, first-out order → Calling conventions | `tree-walking-interpreters` | Figure, `interpreter` lab | 18 |
+| `running-a-program` · What does it mean to run a program? (opening) | Meaning, carried out → State an interpreter must keep → Running must stay bounded | `type-inference` | — | F running-a-program, three-things-to-keep, stop-at-budget |
+| `tree-walking-interpreters` · Evaluate a syntax tree | Evaluate expressions recursively → Execute statements and carry control → Traps, limits and the reference semantics | `running-a-program`, `syntax-and-semantics` | `interpreter` lab | F tree-walking-interpreters, return-leaves, one-yardstick; L interpreter |
+| `stack-frames` · Lay out stack frames for calls | An activation record per call → Calls and returns follow last-in, first-out order → Calling conventions | `tree-walking-interpreters` | Figure, `interpreter` lab | F stack-frames, inside-a-frame, agreed-places; L interpreter |
 
 Cumulative assessment **Review interpreters and stack frames** (`execution-review`).
 
@@ -168,11 +168,11 @@ Cumulative assessment **Review interpreters and stack frames** (`execution-revie
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `why-an-ir` · Why use an intermediate representation? (opening) | Trees hide the order of work → Control flow as a graph → One form for many analyses | `stack-frames` | — | 6 |
-| `three-address-code` · Lower to three-address code and basic blocks | Three-address instructions → Lower control flow into blocks → Basic blocks and the CFG | `why-an-ir` | `ir` lab | 18 |
-| `dominance` · Find the blocks that must run first (bridge) | Every path passes through a dominator → Immediate dominators form a tree → Dominance frontiers mark where paths meet | `three-address-code` | Figure | 9 |
-| `static-single-assignment` · Build static single assignment form | One definition per name → Phi functions merge versions → Place phis at frontiers, then rename | `dominance` | Figure, `ir` lab | 18 |
-| `llvm-ir` · Read LLVM IR | Modules, functions and typed values → Blocks, branches and phi → Undefined behaviour and poison | `static-single-assignment` | `ir` lab | 18 |
+| `why-an-ir` · Why use an intermediate representation? (opening) | Trees hide the order of work → Control flow as a graph → One form for many analyses | `stack-frames` | — | F why-an-ir, small-graph, one-shape |
+| `three-address-code` · Lower to three-address code and basic blocks | Three-address instructions → Lower control flow into blocks → Basic blocks and the CFG | `why-an-ir` | `ir` lab | F three-address-code, three-places, and-branches; L ir |
+| `dominance` · Find the blocks that must run first (bridge) | Every path passes through a dominator → Immediate dominators form a tree → Dominance frontiers mark where paths meet | `three-address-code` | Figure | F dominance, dominator-tree, where-it-ends |
+| `static-single-assignment` · Build static single assignment form | One definition per name → Phi functions merge versions → Place phis at frontiers, then rename | `dominance` | Figure, `ir` lab | F static-single-assignment, new-name-each-time, loop-header-phis; L ir |
+| `llvm-ir` · Read LLVM IR | Modules, functions and typed values → Blocks, branches and phi → Undefined behaviour and poison | `static-single-assignment` | `ir` lab | F llvm-ir, value-and-block, three-ways-out; L ir |
 
 Cumulative assessment **Review intermediate representations** (`representations-review`).
 
@@ -184,10 +184,10 @@ Preserve behaviour across optimisation, targets and runtimes, then verify a lang
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `what-optimisers-may-change` · What may an optimiser change? (opening) | Same behaviour, less work → Evidence before rewriting | `llvm-ir` | — | 6 |
-| `dataflow-analysis` · Solve dataflow equations | Facts flow along edges → Transfer functions and joins → Iterate to a fixed point | `what-optimisers-may-change`, `static-single-assignment` | Figure | 18 |
-| `local-optimisations` · Fold constants and remove dead code | Constant folding and algebraic identities → Constant and copy propagation in SSA → Dead-code elimination | `dataflow-analysis` | `ir` lab | 18 |
-| `global-optimisations` · Share and hoist work across blocks | Value numbering finds repeated computations → Loop-invariant code motion → Inlining and stronger propagation | `local-optimisations` | `ir` lab | 18 |
+| `what-optimisers-may-change` · What may an optimiser change? (opening) | Same behaviour, less work → Evidence before rewriting | `llvm-ir` | — | F what-optimisers-may-change, may-it-go |
+| `dataflow-analysis` · Solve dataflow equations | Facts flow along edges → Transfer functions and joins → Iterate to a fixed point | `what-optimisers-may-change`, `static-single-assignment` | Figure | F dataflow-analysis, needed-later, through-one-block; L liveness |
+| `local-optimisations` · Fold constants and remove dead code | Constant folding and algebraic identities → Constant and copy propagation in SSA → Dead-code elimination | `dataflow-analysis` | `ir` lab | F local-optimisations, fold-one, keep-what-is-used; L ir |
+| `global-optimisations` · Share and hoist work across blocks | Value numbering finds repeated computations → Loop-invariant code motion → Inlining and stronger propagation | `local-optimisations` | `ir` lab | F global-optimisations, same-key, call-replaced; L ir |
 
 Cumulative assessment **Review optimisation** (`optimisation-review`).
 
@@ -195,11 +195,11 @@ Cumulative assessment **Review optimisation** (`optimisation-review`).
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `choosing-an-execution-target` · Virtual machine or machine code? (opening) | A virtual machine is a simple target → Machine code is fast but specific → This unit’s path | `global-optimisations` | Figure | 6 |
-| `bytecode-vm` · Run a stack-based bytecode VM | Stack bytecode and its encoding → The dispatch loop → Keeping values on the stack | `choosing-an-execution-target` | `vm` lab | 18 |
-| `jit-and-aot` · Choose AOT, JIT or tiered execution | Ahead of time or just in time → Counters choose what to compile → Speculation and deoptimisation | `bytecode-vm` | `vm` lab | 18 |
-| `register-allocation` · Allocate registers and spill | Instruction selection comes first → Live intervals and linear scan → Graph colouring and coalescing | `jit-and-aot`, `dataflow-analysis` | `registers` lab | 18 |
-| `webassembly-and-transpilers` · Emit WebAssembly or another language | A structured stack machine → Validation and the binary format → Transpiling while preserving meaning | `register-allocation` | `targets` lab | 18 |
+| `choosing-an-execution-target` · Virtual machine or machine code? (opening) | A virtual machine is a simple target → Machine code is fast but specific → This unit’s path | `global-optimisations` | Figure | F choosing-an-execution-target, decode-each |
+| `bytecode-vm` · Run a stack-based bytecode VM | Stack bytecode and its encoding → The dispatch loop → Keeping values on the stack | `choosing-an-execution-target` | `vm` lab | F bytecode-vm, pointer-moves, leave-it-on-top; L vm |
+| `jit-and-aot` · Choose AOT, JIT or tiered execution | Ahead of time or just in time → Counters choose what to compile → Speculation and deoptimisation | `bytecode-vm` | `vm` lab | F jit-and-aot, start-or-speed, guard-fails; L tiers |
+| `register-allocation` · Allocate registers and spill | Instruction selection comes first → Live intervals and linear scan → Graph colouring and coalescing | `jit-and-aot`, `dataflow-analysis` | `registers` lab | F register-allocation, one-covers-two, never-together; L registers |
+| `webassembly-and-transpilers` · Emit WebAssembly or another language | A structured stack machine → Validation and the binary format → Transpiling while preserving meaning | `register-allocation` | `targets` lab | F webassembly-and-transpilers, check-types-once, back-to-32-bits; L targets |
 
 Cumulative assessment **Review virtual machines and code generation** (`back-ends-review`).
 
@@ -207,10 +207,10 @@ Cumulative assessment **Review virtual machines and code generation** (`back-end
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `where-values-live` · Where do values live while a program runs? (opening) | Three places for data → Freeing is the hard part → Policies to compare | `webassembly-and-transpilers` | — | 6 |
-| `manual-and-counted-memory` · Free memory by ownership or by counting | Manual management and its hazards → Ownership → Reference counting | `where-values-live` | `gc` lab | 18 |
-| `tracing-collection` · Trace and reclaim unreachable objects | Roots and reachability → Mark-sweep with three colours → Copying collection | `manual-and-counted-memory` | `gc` lab | 18 |
-| `generational-collection` · Collect young objects more often | The generational hypothesis → Write barriers and remembered sets → Incremental and concurrent collection | `tracing-collection` | `gc` lab | 18 |
+| `where-values-live` · Where do values live while a program runs? (opening) | Three places for data → Freeing is the hard part → Policies to compare | `webassembly-and-transpilers` | — | F where-values-live, when-to-free |
+| `manual-and-counted-memory` · Free memory by ownership or by counting | Manual management and its hazards → Ownership → Reference counting | `where-values-live` | `gc` lab | F manual-and-counted-memory, dangling-pointer, one-owner; L gc |
+| `tracing-collection` · Trace and reclaim unreachable objects | Roots and reachability → Mark-sweep with three colours → Copying collection | `manual-and-counted-memory` | `gc` lab | F tracing-collection, reach-from-root, copy-side-by-side; L gc |
+| `generational-collection` · Collect young objects more often | The generational hypothesis → Write barriers and remembered sets → Incremental and concurrent collection | `tracing-collection` | `gc` lab | F generational-collection, most-die-young, black-to-white; L gc |
 
 Cumulative assessment **Review runtime memory and garbage collection** (`runtime-review`).
 
@@ -218,10 +218,10 @@ Cumulative assessment **Review runtime memory and garbage collection** (`runtime
 
 | Lesson | Concept order | Preparation | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `languages-for-a-purpose` · When should you build a language? (opening) | Small languages are everywhere → Reuse before you build | `generational-collection` | — | 6 |
-| `domain-specific-languages` · Design a domain-specific language | Internal or external → Design the smallest useful semantics → Implement it safely | `languages-for-a-purpose`, `recursive-descent`, `type-checking` | — | 18 |
-| `compiler-infrastructure` · Build on LLVM, WebAssembly and language servers | LLVM as a shared middle and back end → Multi-level IRs and portable targets → Editor support through a protocol | `domain-specific-languages`, `llvm-ir`, `webassembly-and-transpilers` | — | 18 |
-| `testing-compilers` · Test a compiler | Oracles and differential testing → Generated programs → Validation and verification | `compiler-infrastructure` | `vm` lab | 18 |
+| `languages-for-a-purpose` · When should you build a language? (opening) | Small languages are everywhere → Reuse before you build | `generational-collection` | — | F languages-for-a-purpose, what-is-left-to-build |
+| `domain-specific-languages` · Design a domain-specific language | Internal or external → Design the smallest useful semantics → Implement it safely | `languages-for-a-purpose`, `recursive-descent`, `type-checking` | — | F domain-specific-languages, inside-or-outside, only-what-is-allowed; L alert |
+| `compiler-infrastructure` · Build on LLVM, WebAssembly and language servers | LLVM as a shared middle and back end → Multi-level IRs and portable targets → Editor support through a protocol | `domain-specific-languages`, `llvm-ir`, `webassembly-and-transpilers` | — | F compiler-infrastructure, step-down, one-server-many-editors; L parts |
+| `testing-compilers` · Test a compiler | Oracles and differential testing → Generated programs → Validation and verification | `compiler-infrastructure` | `vm` lab | F testing-compilers, shrink-case, one-run-or-all; L differential |
 
 Cumulative assessment **Review language engineering** (`engineering-review`).
 
@@ -229,15 +229,23 @@ Cumulative assessment **Review language engineering** (`engineering-review`).
 
 | Lab | What learners change and inspect | Model boundaries |
 | --- | --- | --- |
-| `syntax` | Select/edit Calx, switch tokens/parse trace/tree, inspect source spans and the equivalent token table and tree. | ASCII identifiers; comments may contain Unicode. Up to 4,000 UTF-16 code units, 1,500 source tokens and 60 nesting levels. Lexer and parser each cap diagnostics at 20. The parse trace shows at most 400 events. Large trees use a bounded text view. |
-| `parsing` | Predictive LL(1) and simple LR (SLR) tables over expression grammar variants. Step through shifts, reductions and conflicts. | Uses small fixed grammar tables with configurable input (40 tokens, 400 parser steps). Calx itself uses recursive descent and precedence climbing. |
-| `types` | Change or edit the preset, follow a node and its scope chain, and inspect symbols and unification constraints. | Monomorphic `int`/`bool` types, first-order named functions, no classes or closures. The node and constraint ledgers are capped at 400 entries each. |
-| `interpreter` | Change a named integer input and follow evaluation order, results, output and call depth. | Uses a 50,000-evaluation budget, at most 64 nested calls and 100 output lines. The lab shows up to 200 trace entries. |
-| `ir` | Compare three-address, SSA and LLVM-style views, toggle six passes, compare static and executed IR operations, and inspect before/after listings and pass logs. | Both IR runs use the same input (10 for each named parameter). Counts include block terminators and executed phis. Passes stop after at most six rounds. Timing and speed depend on the eventual target. |
-| `vm` | Change the same source or named input, toggle optimisation, step through instructions, read the local slots, operand stack and result. JIT mode also varies an illustrative hotness threshold. | 256 VM instructions, 64 nested calls, 256 operand values and 100 output lines. Budget stops are incomplete runs. Hotness is measured from a completed or bounded run; there is no native JIT in the lab. |
-| `registers` | Vary the register budget and view intervals, spill loads and stores, IR and simulated machine code; compare the result with the interpreter. | One conservative interval per name, private register file per frame, two scratch registers, fixed input 5, and a bounded simulator. |
-| `targets` | Compare WebAssembly text, transpiled JavaScript, and LLVM-style SSA before/after passes. | Lab renders text. Only fixed, terminating or promptly trapping WebAssembly fixtures run in Node, with two output-only imports. A mixed top-level return uses a WebAssembly presence flag and value. The LLVM sketch shows typed structure and identifies where production lowering needs trap checks for zero divisors and signed division overflow, a defined zero for the signed remainder corner case, and an optional-return ABI. |
-| `gc` | Change a synthetic reference graph, select counting, tracing, copying or minor collection, and step through reachability and reclamation. | Word sizes are fixture units. The model illustrates serial snapshots and a remembered set. It does not represent Calx allocations, write-barrier cost or collector pause times. |
+| `arithmetic` | Two numbers and an operation, on a number line. Shows the exact result and the one Calx keeps. Opens on 2147483647 + 1. | Values from a fixed list. The line is not to scale for results that leave the range. |
+| `stages` | One program through text, tokens, tree, types, intermediate code, optimised code, bytecode and result. Opens on the tokens of `const-fold`. `type-err` stops at the checker. | Every stage is the real output of the Calx compiler. `sum-loop` runs with input 5. |
+| `syntax` | Edit Calx and step through tokens, open parser rules or the tree, with the place in the text marked. | ASCII identifiers; comments may contain Unicode. Up to 4,000 UTF-16 code units, 1,500 source tokens and 60 nesting levels. At most 20 lexer and 20 parser errors, and 400 trace steps. A tree that is too wide becomes an indented list around the current node. |
+| `parsing` | Input, stack and rules at every step of an LL(1) or SLR(1) parse, or the table cells with more than one action. | Small fixed grammars, 40 tokens and 400 steps. Calx itself uses recursive descent and precedence climbing. |
+| `types` | Open scopes, or the tree with the types found so far, at each visited node. | `int` and `bool` only, first-order named functions, no classes or closures. At most 400 nodes and 400 equations. |
+| `inference` | One type equation at a time, with the groups of equal types. Three programs: solved, a clash, never settled. | The equations come from the real checker. No type parameters. |
+| `interpreter` | The expression tree of the current statement with its values, and the pile of calls. | 50,000 evaluations, 64 nested calls and 100 output lines. The lab steps through the first 200 values. |
+| `ir` | The control-flow graph as three-address code, SSA or after six passes, or LLVM text. Marks phis and changed lines. Counts instructions written and run. | Both runs use input 10. Counts include block ends and executed phis. At most six rounds. |
+| `liveness` | Block visits from last to first, with the values needed on entry and at the end. Three programs. | Code before SSA. The tests compare the final sets with those used by the register allocator. |
+| `vm` | Code with a pointer, the operand stack and the named values after each instruction. | 256 instructions, 64 nested calls, 256 operands and 100 output lines. A budget stop is an incomplete run. |
+| `tiers` | Total time against calls for interpreting, compiling first and compiling when busy. Opens on 12 calls and a threshold of 8. | Invented costs: 10, 2 and 60 units. Nothing is compiled in the browser. |
+| `registers` | Lifetimes as bars with their register or memory, and the machine code with its trips to memory. Opens on `licm-loop` with 3 registers. | One interval per name, a register file per call, two scratch registers, input 5 and a bounded simulator. |
+| `targets` | The same program as WebAssembly text, JavaScript or LLVM text, with control and 32-bit rules marked. | Text only. Fixed WebAssembly fixtures run in the Node tests. A mixed top-level return uses a presence flag and value. The LLVM text names where a real compiler needs checks for division. |
+| `gc` | Heap objects and references for counting, mark-sweep, copying and collection of young objects, one step at a time. | Sizes are example units. One thread, and no allocation during a collection. |
+| `alert` | The truth of every part of one alert rule, and the time it has held. Opens on cpu 95 for 3 minutes. | One fixed rule in an invented language. |
+| `parts` | Translators for 1 to 5 languages and 1 to 5 machines, with and without a shared form. | Counts lines only. Translators differ in size. |
+| `differential` | Results of the interpreter and of an engine with a fault for inputs −3 to 3. Three programs and three faults. | The faults are put into a copy of the intermediate code for this lab only. |
 
 ### Calx behaviour and notation
 

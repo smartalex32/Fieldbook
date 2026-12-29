@@ -28,31 +28,39 @@ export function modelGrowth(size) {
   };
 }
 
-export function modelMemory(count, layout, lineCapacity, pattern) {
-  const cache = new Set();
-  let fills = 0;
-  let accesses = 0;
+/** Records written by append number `k` when the array starts with one slot and doubles: older copies and the new one. */
+export const appendWrites = k => ({ copies: k > 1 && Number.isInteger(Math.log2(k - 1)) ? k - 1 : 0, own: 1 });
 
-  function read(address) {
+/** Every read of a walk over `count` records: which line it needs, whether the cache had it and what the cache holds next. */
+export function traceMemory(count, layout, lineCapacity, pattern) {
+  const cache = new Set();
+  const reads = [];
+  const read = (address, record, part) => {
     const line = Math.floor(address / 64);
-    accesses++;
-    if (!cache.delete(line)) fills++;
+    const hit = cache.delete(line);
     cache.add(line);
     if (cache.size > lineCapacity) cache.delete(cache.values().next().value);
-  }
-
+    reads.push({ record, part, line, hit, cache: [...cache] });
+  };
   const indexWidth = 8;
   const payloadBase = Math.ceil((count * indexWidth) / 64) * 64;
   const lanes = pattern === 'strided' ? 8 : 1;
   for (let offset = 0; offset < lanes; offset++) {
     for (let i = offset; i < count; i += lanes) {
-      read(i * indexWidth);
-      if (layout === 'scattered') read(payloadBase + i * 64);
+      read(i * indexWidth, i, 'packed');
+      if (layout === 'scattered') read(payloadBase + i * 64, i, 'payload');
     }
   }
+  return reads;
+}
+
+export function modelMemory(count, layout, lineCapacity, pattern) {
+  const reads = traceMemory(count, layout, lineCapacity, pattern);
+  const fills = reads.filter(read => !read.hit).length;
+  const payloadBase = Math.ceil((count * 8) / 64) * 64;
   return {
-    accesses, fills, hits: accesses - fills,
+    accesses: reads.length, fills, hits: reads.length - fills,
     allocations: count ? (layout === 'packed' ? 1 : count + 1) : 0,
-    reservedBytes: layout === 'packed' ? count * indexWidth : payloadBase + count * 64,
+    reservedBytes: layout === 'packed' ? count * 8 : payloadBase + count * 64,
   };
 }

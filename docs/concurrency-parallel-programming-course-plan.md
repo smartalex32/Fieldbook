@@ -54,35 +54,45 @@ The 18 lessons total 423 minutes. Add 45 minutes for six unit reviews with revis
 
 | Lesson | Outcome | Earlier lessons | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `conc-concurrency-vs-parallelism` | Classify execution and trace CPU dispatch and waiting. | Entry background | Figure, execution timeline lab | 18 |
-| `conc-scaling-laws-amdahl-gustafson` | Compute speedup for fixed and scaled work and mean occupancy. | `conc-concurrency-vs-parallelism` | Scaling lab | 24 |
-| `conc-threads-virtual-coroutines` | Identify who schedules work and what resources remain occupied. | `conc-concurrency-vs-parallelism` | Figure | 19 |
-| `conc-mutual-exclusion-primitives` | Preserve a two-field invariant and assign permits. | `conc-threads-virtual-coroutines` | Figure | 23 |
-| `conc-races-deadlocks-liveness` | Trace lost updates and distinguish wait cycles from other progress failures. | `conc-mutual-exclusion-primitives` | Interleaving lab | 25 |
-| `conc-condition-variables-monitors` | Recheck a wait predicate and define close-and-drain. | `conc-races-deadlocks-liveness` | Figure | 22 |
-| `conc-message-passing-backpressure` | Assign ownership and overflow handling to a bounded stage. | `conc-condition-variables-monitors`, `conc-scaling-laws-amdahl-gustafson` | Figure, queue lab | 24 |
-| `conc-async-event-loops` | Trace browser task and microtask execution and diagnose CPU blocking. | `conc-threads-virtual-coroutines` | Event loop lab | 25 |
-| `conc-structured-concurrency` | Define cancellation and join behaviour for child work. | `conc-async-event-loops`, `conc-races-deadlocks-liveness` | Figure | 26 |
-| `conc-python-gil-free-threading` | Select a Python execution model and compare matched baselines. | `conc-threads-virtual-coroutines`, `conc-mutual-exclusion-primitives` | Code and trace practice | 20 |
-| `conc-parallel-decomposition-patterns` | Bound elapsed time with a dependency graph and safe reduction. | `conc-scaling-laws-amdahl-gustafson`, `conc-message-passing-backpressure` | Figure, work/span lab preset | 24 |
-| `conc-work-stealing-thread-pools` | Repair unavailable worker dependencies and set up a benchmark. | `conc-parallel-decomposition-patterns`, `conc-python-gil-free-threading` | Figure | 26 |
-| `conc-cpu-caches-false-sharing` | Predict two-counter line invalidations. | `conc-work-stealing-thread-pools`, `conc-mutual-exclusion-primitives` | Cache layout lab | 23 |
-| `conc-memory-models-happens-before` | Prove a one-shot payload publication is ordered. | `conc-cpu-caches-false-sharing`, `conc-races-deadlocks-liveness` | Figure | 28 |
-| `conc-lock-free-atomics-aba` | Trace CAS and distinguish progress from reclamation. | `conc-memory-models-happens-before` | Figure | 24 |
-| `conc-simd-vectorization` | Map independent numerical operations to SIMD lanes and validate tails. | `conc-parallel-decomposition-patterns`, `conc-cpu-caches-false-sharing` | Figure | 22 |
-| `conc-gpu-simt-architecture` | Account for branch divergence, coalescing and transfers. | `conc-simd-vectorization` | Figure | 22 |
-| `conc-testing-sanitizers-determinism` | Capture a replay and qualify dynamic detection evidence. | `conc-memory-models-happens-before`, `conc-structured-concurrency`, `conc-work-stealing-thread-pools` | Interleaving lab, counter preset | 28 |
+| `conc-concurrency-vs-parallelism` | Classify execution and trace CPU dispatch and waiting. | Entry background | F conc-concurrency-vs-parallelism, process-and-threads, overlap-or-together, block-or-overlap; L execution-timeline | 18 |
+| `conc-scaling-laws-amdahl-gustafson` | Compute speedup for fixed and scaled work and mean occupancy. | `conc-concurrency-vs-parallelism` | F conc-scaling-laws-amdahl-gustafson, fixed-ceiling, larger-batch, work-in-flight; L scaling | 24 |
+| `conc-threads-virtual-coroutines` | Identify who schedules work and what resources remain occupied. | `conc-concurrency-vs-parallelism` | F conc-threads-virtual-coroutines, loop-turns, two-budgets | 19 |
+| `conc-mutual-exclusion-primitives` | Preserve a two-field invariant and assign permits. | `conc-threads-virtual-coroutines` | F conc-mutual-exclusion-primitives, four-permits, publish-snapshot; L pair | 23 |
+| `conc-races-deadlocks-liveness` | Trace lost updates and distinguish wait cycles from other progress failures. | `conc-mutual-exclusion-primitives` | F conc-races-deadlocks-liveness, lost-update, lost-progress; L interleavings | 25 |
+| `conc-condition-variables-monitors` | Recheck a wait predicate and define close-and-drain. | `conc-races-deadlocks-liveness` | F conc-condition-variables-monitors, monitor-room, close-and-drain; L monitor | 22 |
+| `conc-message-passing-backpressure` | Assign ownership and overflow handling to a bounded stage. | `conc-condition-variables-monitors`, `conc-scaling-laws-amdahl-gustafson` | F conc-message-passing-backpressure, one-owner, burst-budget, freshest-or-every; L queue | 24 |
+| `conc-async-event-loops` | Trace browser task and microtask execution and diagnose CPU blocking. | `conc-threads-virtual-coroutines` | F conc-async-event-loops, result-handle, click-waits; L event-loop | 25 |
+| `conc-structured-concurrency` | Define cancellation and join behaviour for child work. | `conc-async-event-loops`, `conc-races-deadlocks-liveness` | F conc-structured-concurrency, ask-then-end, late-answer; L scope | 26 |
+| `conc-python-gil-free-threading` | Select a Python execution model and compare matched baselines. | `conc-threads-virtual-coroutines`, `conc-mutual-exclusion-primitives` | F conc-python-gil-free-threading, cost-of-sending, matched-runs; L runtime | 20 |
+| `conc-parallel-decomposition-patterns` | Bound elapsed time with a dependency graph and safe reduction. | `conc-scaling-laws-amdahl-gustafson`, `conc-message-passing-backpressure` | F conc-parallel-decomposition-patterns, pipeline-overlap, tile-edges, weighted-mean; L span | 24 |
+| `conc-work-stealing-thread-pools` | Repair unavailable worker dependencies and set up a benchmark. | `conc-parallel-decomposition-patterns`, `conc-python-gil-free-threading` | F conc-work-stealing-thread-pools, pool-and-queue, steal-far-end, core-time; L pool | 26 |
+| `conc-cpu-caches-false-sharing` | Predict two-counter line invalidations. | `conc-work-stealing-thread-pools`, `conc-mutual-exclusion-primitives` | F conc-cpu-caches-false-sharing, line-together, separate-lines; L cache-layout | 23 |
+| `conc-memory-models-happens-before` | Prove a one-shot payload publication is ordered. | `conc-cpu-caches-false-sharing`, `conc-races-deadlocks-liveness` | F conc-memory-models-happens-before, flag-without-order, both-read-zero; L publish | 28 |
+| `conc-lock-free-atomics-aba` | Trace CAS and distinguish progress from reclamation. | `conc-memory-models-happens-before` | F conc-lock-free-atomics-aba, check-then-swap, two-attempts, who-finishes; L peak | 24 |
+| `conc-simd-vectorization` | Map independent numerical operations to SIMD lanes and validate tails. | `conc-parallel-decomposition-patterns`, `conc-cpu-caches-false-sharing` | F conc-simd-vectorization, four-lanes, tail-of-two, sum-order; L lanes | 22 |
+| `conc-gpu-simt-architecture` | Account for branch divergence, coalescing and transfers. | `conc-simd-vectorization` | F conc-gpu-simt-architecture, neighbour-columns, old-and-new-grid, whole-trip; L offload | 22 |
+| `conc-testing-sanitizers-determinism` | Capture a replay and qualify dynamic detection evidence. | `conc-memory-models-happens-before`, `conc-structured-concurrency`, `conc-work-stealing-thread-pools` | F conc-testing-sanitizers-determinism, every-offer, quiet-run; L interleavings | 28 |
 
 ## Labs and handoff dispositions
 
-| Handoff | Implementation and discriminating checks |
+| Lab | What it runs, and where it opens |
 | --- | --- |
-| Added execution timeline | Lab ID `execution-timeline`. One round-robin millisecond at a time, fixed A/B jobs, 1 or 2 cores, no dispatch cost. One core overlaps CPU with I/O wait. Two cores also overlap CPU work. |
-| LAB-CONC-01, scaling and queueing | Lab ID `scaling`. Fixed p and scaled s are controlled separately. Baseline-normalised overhead is α(N−1), preserving S(1)=1. At p=0.90 and N=16 the default fixed speedup is 6.4× and its ideal ceiling is 10×. Little's Law reports a stable-boundary mean. The decomposition preset reuses the controls and compares work per core with span. |
-| LAB-CONC-02, deadlock and interleaving | Lab ID `interleavings`. Finite abstract operations, scheduler choices and undo. A, B, A shows a single edge. A, B, A, B closes the cycle with opposite lock order. Exhaustively explore all enabled schedules under either lock policy in the finite model. Counter mode shows split operations and atomic repair. |
-| LAB-CONC-03, event loop | Lab ID `event-loop`. One scripted task source and no paint tick. A manual trace can be reversed with the slider. Default and nested promise reactions finish before the timer; the blocking parse keeps the active task occupied. |
-| LAB-CONC-04, cache lines | Lab ID `cache-layout`. Alternating writes reach Modified/Invalid states. Starts cold, with N−1 cross-invalidations on the shared line for N≥1; separated lines yield zero. This is an event count. Throughput and other MESI transitions require different experiments. |
-| Added queue experiment | Lab ID `queue`. One-second ticks with service first and no hidden pending retries. Trace shows what a capacity change does to admission and rejects. Capstone uses the same default fixture. |
+| `execution-timeline` | One or two cores, 1 to 5 ms of work in thread B. Opens on one core after 5 ms. One millisecond at a time, with no dispatch cost. |
+| `scaling` | Three questions: same batch, larger batch, work in flight. Opens on the same batch, 16 cores, 90% divisible and no extra cost. The overhead is α(N−1), so one core keeps a speedup of 1. Little's Law gives a mean for a steady boundary. |
+| `pair` | Four writer and reader steps with no lock, a lock for each field, or one lock for both. Opens after the order R, W, W, R without a lock, which shows a mean that no set of samples has. |
+| `interleavings` | Finite steps, free choice of the next thread and undo. Opens after A and B have each taken one lock. The tests explore every enabled schedule for both lock orders. The testing lesson opens on the counter after both threads have read 0. |
+| `monitor` | One producer and two consumers. A consumer that wakes either looks again or takes at once. Opens after step 6, before C1 takes the only packet. |
+| `queue` | One-second ticks with service first and no hidden retries. Opens with 8 places, 6 offers and 4 writes each second, after 4 s. The capstone uses the same numbers. |
+| `event-loop` | One scripted task source and no paint. Promise reactions finish before the timer. The long parse keeps the thread. |
+| `scope` | North fails and South works. Three policies: stop and wait, stop without waiting, do nothing. Opens at a failure after 300 ms and a clean-up of 200 ms. |
+| `runtime` | Four equal tasks in threads with the lock, threads without it, or processes. Opens on two threads with the lock and 20 ms of calculation. Turns of 5 ms, and no other overhead except the sending cost for processes. |
+| `span` | A greedy schedule of a small task graph on 1 to 4 cores, beside the two lower bounds. Opens on two tiles and one core. |
+| `pool` | Parents that wait for a child on their own worker, or free it. Opens on two workers and two parents, which gets stuck. |
+| `cache-layout` | Two cores write in turn. The line is Modified or Invalid. It starts cold, so N writes to a shared line take a copy away N−1 times. An event count, not a speed. |
+| `publish` | The happens-before links of one publication, with release and acquire or relaxed order, and a reader that looks early. |
+| `peak` | Compare-and-swap or a plain store on one shared maximum, in any order of steps. Opens after A has read 20 and B has stored 25. |
+| `lanes` | 1 to 32 readings in 1, 2, 4 or 8 lanes, with separate arrays or an array of records. Counts instructions and loads. |
+| `offload` | CPU 5 ms a round. GPU 0.8 ms a round plus 3 ms to send and 2 ms to return, once or in every round. Opens on one round. |
 
 The handoff narrative counts seven units but enumerates six. The manifest follows the six named units and all 18 handoff lesson IDs. It includes 36 formative questions, 18 unit review questions, eight cumulative capstone questions and a project rubric. The project and cumulative questions use the existing untimed assessment route. A separate timed exam is deferred. The four original lab ideas are retained as pure models, with visible bounds on what their results establish.
 

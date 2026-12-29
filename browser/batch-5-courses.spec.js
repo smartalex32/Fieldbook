@@ -41,8 +41,7 @@ test('concurrency-parallel-programming identifies a wait cycle and undoes a step
   const lab = page.getByRole('region', { name: 'Choose an interleaving' });
   const stepA = lab.getByRole('button', { name: 'Step A' });
   const stepB = lab.getByRole('button', { name: 'Step B' });
-  await stepA.press('Enter');
-  await stepB.press('Enter');
+  // The lab opens with one lock taken by each thread.
   await stepA.press('Enter');
   await expect(lab.getByRole('status')).toContainText('Can step: B');
   await stepB.press('Enter');
@@ -52,9 +51,8 @@ test('concurrency-parallel-programming identifies a wait cycle and undoes a step
   await lab.getByRole('button', { name: 'Undo step' }).press('Enter');
   await expect(stepB).toBeEnabled();
   await lab.getByRole('combobox', { name: 'Protocol' }).selectOption('ordered');
-  await stepA.press('Enter');
-  await stepB.press('Enter');
-  await stepA.press('Enter');
+  // The steps A, B, A are kept: A now holds both locks and B waits until A frees them.
+  await expect(stepB).toBeDisabled();
   await stepA.press('Enter');
   await expect(stepB).toBeEnabled();
   await expect(lab.getByRole('status')).toContainText('Can step: B');

@@ -16,7 +16,7 @@ export const checkpoints = {
   search: {
     id: 'search-boundary-check', title: 'Check the lower-bound contract',
     questions: [
-      question('duplicate', 'search-and-elementary-sorts', 'What zero-based index is the lower bound of 3 in [1, 3, 3, 6]?', ['1', '2', '3'], 0, 'The first index with a value at least 3 is index 1. Equality moves the right boundary toward the first match.'),
+      question('duplicate', 'search-and-elementary-sorts', 'What zero-based index is the lower bound of 3 in [1, 3, 3, 6]?', ['1', '2', '3'], 0, 'The first index with a value at least 3 is index 1. Equality moves the right boundary towards the first match.'),
     ],
   },
   paths: {

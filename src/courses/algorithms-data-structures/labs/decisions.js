@@ -17,8 +17,8 @@ export function traceDecisions(items, capacity, evaluation) {
   const chosen = new Set();
   const steps = [];
 
-  function capture(message, active = null, witness = []) {
-    steps.push({ message, active, witness, table: table.map((row) => [...row]) });
+  function capture(message, active = null, witness = [], sources = []) {
+    steps.push({ message, active, witness, sources, table: table.map((row) => [...row]) });
   }
 
   function solve(i, c) {
@@ -28,7 +28,7 @@ export function traceDecisions(items, capacity, evaluation) {
     const take = item.cost <= c ? item.value + solve(i - 1, c - item.cost) : -Infinity;
     table[i][c] = Math.max(skip, take);
     if (take > skip) chosen.add(`${i}:${c}`);
-    capture(`With ${i} items and ${c} slots, ${take > skip ? 'take' : 'skip'} ${item.name}. Best value ${table[i][c]}.`, [i, c]);
+    capture(`With ${i} items and ${c} slots, ${take > skip ? 'take' : 'skip'} ${item.name}. Best value ${table[i][c]}.`, [i, c], [], [[i - 1, c, take <= skip], ...(item.cost <= c ? [[i - 1, c - item.cost, take > skip]] : [])]);
     return table[i][c];
   }
 

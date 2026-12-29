@@ -6,13 +6,15 @@ import { disassemble, runBytecode, vmLimits } from '../src/courses/programming-l
 import { grammars, ll1Table, parseLL, parseLR, slrAutomaton, tokenizeExpression } from '../src/courses/programming-languages-compiler-engineering/calx/grammar.js';
 import { copying, heapScenarios, markSweep, minorCollection, referenceCounting } from '../src/courses/programming-languages-compiler-engineering/calx/heap.js';
 import { countInstructions, runModule } from '../src/courses/programming-languages-compiler-engineering/calx/ir.js';
+import { interpret } from '../src/courses/programming-languages-compiler-engineering/calx/interpret.js';
 import { limits, tokenize, tokenCategory } from '../src/courses/programming-languages-compiler-engineering/calx/lexer.js';
 import { showExpression } from '../src/courses/programming-languages-compiler-engineering/calx/parser.js';
-import { allPasses, buildIR, bytecodeFor, frontEnd, machineFor, runEverywhere } from '../src/courses/programming-languages-compiler-engineering/calx/pipeline.js';
+import { allPasses, buildIR, bytecodeFor, frontEnd, lowered, machineFor, runEverywhere } from '../src/courses/programming-languages-compiler-engineering/calx/pipeline.js';
 import { presets } from '../src/courses/programming-languages-compiler-engineering/calx/presets.js';
-import { runMachine } from '../src/courses/programming-languages-compiler-engineering/calx/regalloc.js';
+import { liveness, runMachine } from '../src/courses/programming-languages-compiler-engineering/calx/regalloc.js';
 import { toLlvm, transpileToJs } from '../src/courses/programming-languages-compiler-engineering/calx/targets.js';
 import { compileWasm, encodeModule, toWat } from '../src/courses/programming-languages-compiler-engineering/calx/wasm.js';
+import { alertRule, arithmetic, compareEngines, inferencePrograms, inferenceSteps, livenessSteps, routes, stagesOf, tierTimes } from '../src/courses/programming-languages-compiler-engineering/labs/models.js';
 
 const outcome = ({ result, output, error }) => ({ result, output, error });
 const complete = (result, output = []) => ({ result: String(result), output, error: null });
@@ -98,6 +100,8 @@ test('Calx parses grouping and recovers, then rejects invalid types and scopes a
     assert.deepEqual(result.errors.map(error => [error.stage, error.line, error.col]), [[stage, line, col]]);
     assert.equal(bytecodeFor(code).compiled, undefined);
   }
+  const mismatch = frontEnd(presets['type-err'].source).checked.walk.find(entry => entry.type === 'error');
+  assert.deepEqual([mismatch.found, mismatch.node.expectedType], ['bool', 'int']);
   const recovered = frontEnd(presets['syntax-errors'].source);
   assert.equal(recovered.checked, null);
   assert.deepEqual(recovered.errors.map(error => error.line), [1, 2]);
@@ -164,7 +168,7 @@ for (const [name, source, inputs, expected] of witnesses) {
     const { front, results } = runEverywhere(source, inputs, names);
     assert.equal(front.ok, true, JSON.stringify(front.errors));
     for (const [engine, result] of Object.entries(results)) assert.deepEqual(outcome(result), expected, engine);
-    for (const registers of [1, 3, 4, 6]) {
+    for (const registers of [1, 3, 4, 5, 6]) {
       const machine = machineFor(source, names, allPasses, registers);
       assert.deepEqual(outcome(runMachine(machine.functions, { inputs })), expected, `${registers} registers`);
     }
@@ -257,6 +261,12 @@ test('collector policies distinguish a cycle, a marked list and a remembered edg
   const cycle = heapScenarios.cycle;
   assert.ok(referenceCounting(cycle).freed.includes('A'));
   assert.deepEqual(referenceCounting(cycle).leaked, ['C', 'D']);
+  const counted = referenceCounting(cycle).steps;
+  assert.deepEqual(counted.map(({ dropped }) => dropped), [false, false, true, true, true, true]);
+  assert.equal(counted[1].text, 'The count of E is 0. E is freed, so C falls to 1.');
+  assert.equal(counted[1].counts.C, 1);
+  assert.equal(markSweep({ ...cycle, roots: [] }).steps[1].text, 'There are no roots, so nothing is marked.');
+  assert.match(copying(cycle).steps.at(-1).text, /C, D, E stayed behind and are reclaimed at once/);
   assert.deepEqual(markSweep({ ...cycle, roots: [] }).freed, ['A', 'B', 'C', 'D', 'E']);
   assert.deepEqual(referenceCounting({ ...cycle, roots: ['A', 'C'] }).leaked, []);
   const list = heapScenarios['list-and-garbage'];
@@ -265,4 +275,95 @@ test('collector policies distinguish a cycle, a marked list and a remembered edg
   const generations = heapScenarios.generations;
   assert.ok(!minorCollection(generations, { rememberedSet: true }).freed.includes('Y3'));
   assert.ok(minorCollection(generations, { rememberedSet: false }).freed.includes('Y3'));
+});
+
+test('liveness steps settle on the sets that register allocation uses', () => {
+  for (const [name, passes] of [['sum-loop', 3], ['abs-branch', 2]]) {
+    const { source, inputs } = presets[name];
+    const [fn] = lowered(source, inputs).module.functions;
+    const steps = livenessSteps(fn);
+    const { liveIn, liveOut } = liveness(fn);
+    const last = steps.at(-1);
+    assert.equal(last.pass, passes, name);
+    for (const { label } of fn.blocks) {
+      assert.deepEqual([...last.sets[label].in].sort(), [...liveIn.get(label)].sort(), `${name} ${label} in`);
+      assert.deepEqual([...last.sets[label].out].sort(), [...liveOut.get(label)].sort(), `${name} ${label} out`);
+    }
+  }
+  const [loop] = lowered(presets['sum-loop'].source, ['n']).module.functions;
+  const learns = livenessSteps(loop).filter(({ pass, added }) => pass === 2 && added.includes('n'));
+  assert.deepEqual(learns.map(({ block }) => block), ['B2']);
+});
+
+test('type equations merge groups, find the clash and leave an unused parameter open', () => {
+  const inferred = inferenceSteps(inferencePrograms.inferred.source);
+  assert.deepEqual(inferred.errors, []);
+  assert.deepEqual(inferred.steps.at(-1).groups.map(group => group.filter(name => !/^t/.test(name))).filter(({ length }) => length !== 1), []);
+  const clash = inferenceSteps(inferencePrograms.clash.source);
+  assert.deepEqual(clash.steps.filter(step => step.clash).map(({ line, left, right }) => [line, left, right]), [[4, 'int', 'bool']]);
+  assert.match(clash.errors[0].message, /expected bool, found int/);
+  const unknown = inferenceSteps(inferencePrograms.unknown.source);
+  assert.deepEqual(unknown.steps.at(-1).groups.filter(group => group.every(name => /^t/.test(name))), [['t1', 't2']]);
+  assert.match(unknown.errors[0].message, /Cannot infer/);
+});
+
+test('arithmetic keeps, wraps, cuts or traps as Calx does', () => {
+  const [low, high] = [-(2 ** 31), 2 ** 31 - 1];
+  const pick = ({ value, wrapped, cut, reason }) => [value, wrapped, cut, Boolean(reason)];
+  assert.deepEqual(pick(arithmetic('+', high, 1)), [low, true, false, false]);
+  assert.deepEqual(pick(arithmetic('/', -7, 2)), [-3, false, true, false]);
+  assert.deepEqual([[1, 3], [-7, 2], [1, low], [6, 3]].map(([a, b]) => arithmetic('/', a, b).rounded), [true, false, true, false]);
+  assert.deepEqual(pick(arithmetic('/', low, -1)), [null, false, false, true]);
+  assert.deepEqual(pick(arithmetic('/', 7, 0)), [null, false, false, true]);
+  assert.deepEqual(pick(arithmetic('*', high, high)), [1, true, false, false]);
+  assert.deepEqual(pick(arithmetic('*', 7, 3)), [21, false, false, false]);
+});
+
+test('stages follow a program to its result and stop at the first failing stage', () => {
+  const small = stagesOf(presets['const-fold'].source);
+  assert.equal(small.stoppedAt, null);
+  assert.equal(small.run.result, '28');
+  const texts = module => module.functions.flatMap(({ blocks }) => blocks.flatMap(({ instrs }) => instrs.map(({ dst }) => dst)));
+  assert.ok(texts(small.module).some(name => /dead/.test(name)));
+  assert.equal(texts(small.optimised).length, 0);
+  assert.deepEqual(['type-err', 'syntax-errors'].map(name => stagesOf(presets[name].source).stoppedAt), [3, 2]);
+  assert.equal(stagesOf('let a = 2ok;').stoppedAt, 1);
+});
+
+test('tier, alert and differential models match the numbers in their labs', () => {
+  assert.deepEqual(tierTimes(12, 8).at(-1), { interpreted: 120, ahead: 84, counted: 148 });
+  assert.deepEqual(tierTimes(40, 8).at(-1), { interpreted: 400, ahead: 140, counted: 204 });
+  assert.equal(tierTimes(40, 30).at(-1).counted, 380);
+  assert.deepEqual(tierTimes(3, 8).at(-1), { interpreted: 30, ahead: 66, counted: 30 });
+
+  assert.deepEqual([[95, 3, false], [95, 5, false], [95, 5, true], [90, 10, false]].map(values => alertRule(...values).alarm), [false, true, false, false]);
+
+  const differs = (program, fault) => compareEngines(program, fault, [-3, -2, -1, 0, 1, 2, 3]).filter(({ same }) => !same).map(({ n }) => n);
+  assert.deepEqual(differs('divide', 'drop-division'), [0]);
+  assert.deepEqual(differs('divide', 'swap-subtraction'), []);
+  assert.deepEqual(differs('absolute', 'swap-subtraction'), [-3, -2, -1]);
+  assert.deepEqual(differs('countdown', 'less-or-equal'), [0, 1, 2, 3]);
+});
+
+test('interpreter steps hold the frames and values that the lab draws', () => {
+  const front = frontEnd(presets.factorial.source, ['n']);
+  const run = interpret(front.program, { inputs: { n: 3 }, traceLimit: 200 });
+  assert.equal(Math.max(...run.trace.map(({ frames }) => frames.length)), 4);
+  const product = run.trace.find(({ node }) => node.op === '*');
+  assert.equal(product.value, '2');
+  assert.deepEqual(product.frames.map(({ owner }) => owner), [null, 'fact', 'fact']);
+  const guard = interpret(frontEnd(presets['short-circuit'].source, ['n']).program, { inputs: { n: 0 }, traceLimit: 200 });
+  assert.ok(!guard.trace.some(({ node }) => node.op === '/'));
+});
+
+test('jump lanes of a control-flow graph never share a stretch', () => {
+  const [fn] = lowered('if (x < 0) { if (x < -1) { print 1; } else { print 2; } } return x;', ['x']).module.functions;
+  const { edges } = routes(fn);
+  assert.ok(edges.every(({ back }) => !back));
+  const sided = edges.filter(({ side }) => side);
+  for (const [k, a] of sided.entries()) for (const b of sided.slice(k + 1)) {
+    if (a.side === b.side && a.lane === b.lane) assert.ok(Math.max(a.from, a.to) < Math.min(b.from, b.to) || Math.max(b.from, b.to) < Math.min(a.from, a.to));
+  }
+  const back = routes(lowered(presets['sum-loop'].source, ['n']).module.functions[0]).edges.filter(edge => edge.back);
+  assert.deepEqual(back.map(({ start, end }) => [start, end]), [['B2', 'B1']]);
 });

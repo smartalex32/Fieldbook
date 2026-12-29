@@ -89,4 +89,3 @@ export const presets = {
   },
 };
 
-export const presetChoices = (ids) => ids.map((id) => [id, presets[id].title]);

@@ -12,7 +12,7 @@ function review(id, title, questions) {
 
 export const checks = {
   semantics: check('calx-semantics-check', 'Check Calx’s edge cases', [
-    question('remainder', 'syntax-and-semantics', 'What does `-9 % 4` evaluate to in Calx?', ['−1', '3', '1'], 0, 'Division truncates toward zero, so −9 / 4 is −2. The remainder satisfies −9 = (−2)(4) + r, so r = −1, with the sign of the dividend.'),
+    question('remainder', 'syntax-and-semantics', 'What does `-9 % 4` evaluate to in Calx?', ['−1', '3', '1'], 0, 'Division truncates towards zero, so −9 / 4 is −2. The remainder satisfies −9 = (−2)(4) + r, so r = −1, with the sign of the dividend.'),
   ]),
   shiftReduce: check('shift-reduce-check', 'Check a shift-reduce decision', [
     question('follow', 'bottom-up-parsing', 'In state 9 of the lesson’s SLR expression grammar, the items are `E → E + T •` and `T → T • * F`. The next token is `)`. What does the parser do?', ['Shift `)`', 'Report a syntax error', 'Reduce by `E → E + T`'], 2, '`)` is in FOLLOW(E), and the only item that can move over `)` is absent, so the table reduces by E → E + T.'),
@@ -112,7 +112,7 @@ export const capstone = {
     '',
     'Use the existing sum-loop as a control case before adding your feature. With input 5 it prints nothing and returns 15. The unoptimised VM executes 75 instructions. Record the preset or full source text, inputs, configuration, printed lines, return value and any trap so someone else can reproduce each row.',
     '',
-    'Then build a differential test. For at least five programs and three inputs each, include a trap and use your feature inside a loop. Compare the interpreter, lowered IR, SSA before and after optimization, out-of-SSA IR, bytecode before and after optimization, and the simulated register machine. Record exact output, results and traps. Mark a budget stop as incomplete and follow it with a shorter case that completes. Attach the WebAssembly listing as a target example.',
+    'Then build a differential test. For at least five programs and three inputs each, include a trap and use your feature inside a loop. Compare the interpreter, lowered IR, SSA before and after optimisation, out-of-SSA IR, bytecode before and after optimisation, and the simulated register machine. Record exact output, results and traps. Mark a budget stop as incomplete and follow it with a shorter case that completes. Attach the WebAssembly listing as a target example.',
   ].join('\n'),
   criteria: [
     'The grammar change is unambiguous and its precedence and associativity are stated.',
