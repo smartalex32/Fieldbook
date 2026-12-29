@@ -9,9 +9,10 @@ export const beamDiagramBridge = {
   prerequisites: ['equilibrium-and-free-bodies', 'beams-and-columns-introduction'],
   relevance: 'Review [Accumulation and balance](#course/applied-engineering-mathematics/accumulation-and-balance) for signed areas and [Rates and derivatives](#course/applied-engineering-mathematics/rates-and-derivatives) for slopes.',
   markdown: true,
+  intuition: 'What does the area under a load drawing mean?',
   concepts: [
     { title: 'Height, slope and units', text: 'A graph of shear along a beam plots force at each cut. A horizontal segment means the force is constant. A sloping segment means shear is changing along the span. Its slope measures change in force per metre, so it has the same units as a distributed load.' },
-    { title: 'A signed area records a change', text: 'Multiply shear in kilonewtons by a distance in metres. The product has the units of bending moment. A positive area under the shear graph increases the moment and a negative area decreases it. If the shear slopes in a straight line, use the area of a trapezoid.' },
+    { title: 'A signed area records a change', text: 'Count rectangles below zero as negative. Multiply shear in kilonewtons by a distance in metres. The product has the units of bending moment. A positive area under the shear graph increases the moment and a negative area decreases it. If the shear slopes in a straight line, use the area of a trapezoid.' },
     { title: 'A jump marks a concentrated load', text: 'At a point force the internal shear just before the load differs from the shear just after it. Draw both values at that position. A jump has zero width, so the bending moment stays continuous through the point force.' },
   ],
   questions: [],

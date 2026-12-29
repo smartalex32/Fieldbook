@@ -237,7 +237,7 @@ function BeamElevation({ kind, span, load, position, probe, summary }) {
   const fixedMoment = cantilever ? Math.abs(summary.moment(0)) : 0;
   const probeX = at(probe);
   const label = `Beam elevation: ${loadCases[kind]}, ${span.toFixed(1)} metre span, ${load} kilonewton ${uniform ? 'total distributed load' : 'load'}. Reactions ${reactionA.toFixed(2)}${cantilever ? ` kilonewtons and a fixed-end moment of ${fixedMoment.toFixed(2)} kilonewton-metres` : ` and ${reactionB.toFixed(2)} kilonewtons`}. The deflected shape is exaggerated ${Math.round(magnification)} times. The probe is at ${(probe * span).toFixed(2)} metres.`;
-  return <Schematic width={400} height={230} label={label}>
+  return <Schematic width={400} height={260} label={label}>
     <defs><Hatch id={hatch} /></defs>
     <line x1={left} x2={right} y1={y0} y2={y0} stroke={tone.muted} strokeWidth="1.4" strokeDasharray="5 4" />
     <polyline points={shape} fill="none" stroke={tone.lime} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
@@ -273,9 +273,9 @@ function BeamElevation({ kind, span, load, position, probe, summary }) {
       <Text x={left + 8} y={y0 + 108} anchor="start" size={14} mono fill={tone.teal}>{`R_A ${reactionA.toFixed(2)} kN`}</Text>
       <Text x={right - 8} y={y0 + 108} anchor="end" size={14} mono fill={tone.teal}>{`R_B ${reactionB.toFixed(2)} kN`}</Text>
     </>}
-    <Dimension x1={left} y1={222} x2={right} y2={222} offset={0} label="" />
-    <Text x={200} y={216} anchor="middle" size={14} mono fill={tone.muted}>{`L = ${span.toFixed(1)} m`}</Text>
-    <Text x={uniform || loadFraction < 0.5 ? right : left} y={20} anchor={uniform || loadFraction < 0.5 ? 'end' : 'start'} size={13} weight={500} fill={tone.muted}>{`sag drawn ×${Math.round(magnification).toLocaleString('en-GB')}`}</Text>
+    <Dimension x1={left} y1={249} x2={right} y2={249} offset={0} label="" />
+    <Text x={200} y={242} anchor="middle" size={14} mono fill={tone.muted}>{`L = ${span.toFixed(1)} m`}</Text>
+    <Text x={uniform || loadFraction < 0.5 ? right : left} y={20} anchor={uniform || loadFraction < 0.5 ? 'end' : 'start'} size={13} weight={500} fill={tone.muted}>{`sag scale ×${significant(magnification)}`}</Text>
   </Schematic>;
 }
 

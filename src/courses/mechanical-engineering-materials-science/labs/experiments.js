@@ -16,3 +16,10 @@ export function rotor(rpm, milliseconds = 0) {
 export function impact(gap) {
   return 2 * (1 + Math.sqrt(1 + gap));
 }
+
+import { eulerLoad } from './models.js';
+
+// Pinned length in metres. Return ideal limits in kN for the classroom tube.
+export function column(length) {
+ return { buckling:eulerLoad({modulus:200,inertia:2.866e-6,length})/1000,yieldLoad:250*1900/1000 };
+}

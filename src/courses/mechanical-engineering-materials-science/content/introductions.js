@@ -42,7 +42,7 @@ export default {
     summary: 'Follow bending from the diagram of internal forces to stress, deflection and column failure.',
     preparation: 'Areas under diagrams are integrals. Review them in [Accumulation and balance](#course/applied-engineering-mathematics/accumulation-and-balance). Bring the equilibrium skills from the Statics unit.',
     concepts: [
-      ['Where a beam is stressed most', 'A plank across a gap sags and is most likely to break at the middle. The bending effect changes along the length, and a diagram of it shows where to look. The unit starts by drawing that diagram, then turns it into stress and sag.'],
+      ['Where a beam is stressed most', 'Why is a shelf stiffer on edge? A plank resting on two ends sags under a central load. The top shortens and the bottom stretches. The neutral line between them does neither. The bending effect changes along the length, and a diagram of it shows where to look. The unit starts by drawing that diagram, then turns it into stress and sag.'],
       ['Shape counts as much as material', 'Stand a plank on its edge and it barely bends. A deep, hollow section carries load with little material. A long, thin strut loaded along its length can fail another way. It bows sideways and collapses suddenly while the material is still far from crushing. The last lesson explains that stability limit.'],
     ],
   },
@@ -51,8 +51,8 @@ export default {
     summary: 'Meet the three ways parts fail below their static strength: cracks, repeated loading and slow flow.',
     preparation: 'Statistical scatter is introduced in [Variation and uncertainty](#course/probability-statistics-data-analysis/variation-and-uncertainty). Growth rates use [Rates and derivatives](#course/applied-engineering-mathematics/rates-and-derivatives). The fatigue chart uses [Exponentials and logarithms](#course/applied-engineering-mathematics/exponentials-and-logarithms). Each equal step on its cycle axis means ten times as many cycles.',
     concepts: [
-      ['A small flaw can win', 'A bar with a scratch can break at a load a clean bar survives. A sharp crack concentrates stress at its tip, and some materials cannot blunt it. Fracture mechanics asks how large a crack can be before it runs.'],
-      ['Repetition and heat', 'A paperclip bent back and forth snaps after a few bends, though one bend does nothing. That is fatigue. A lead pipe left under load sags slowly over years. That is creep. This unit compares both effects and introduces the evidence needed to interpret a life estimate.'],
+      ['A small flaw can win', 'Why can a scratched bracket break early? A bar with a scratch can break at a load a clean bar survives. The scratch interrupts the path through which the material carries load. A sharp crack concentrates stress at its tip, and some materials cannot blunt it. Fracture mechanics asks how large a crack can be before it runs.'],
+      ['Repetition and heat', 'A paperclip bent back and forth snaps after a few bends, even if it survives the first. That is fatigue. A lead pipe left under load sags slowly over years. That is creep. This unit compares both effects and introduces the evidence needed to interpret a life estimate.'],
     ],
   },
   'atoms-to-microstructure': {

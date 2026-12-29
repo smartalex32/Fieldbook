@@ -230,16 +230,22 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
   const kTone = k >= material.toughness ? 'danger' : k >= 0.7 * material.toughness ? 'signal' : 'success';
   return <MechLab
     controls={<>
-      <Segmented label="View" value={mode} onChange={setMode} options={[['fracture', 'Stress intensity'], ['growth', 'Crack growth']]} />
-      <Select name="Material" value={materialId} onChange={setMaterialId} choices={Object.entries(toughMaterials).map(([id, item]) => [id, item.name])} />
-      <Select name="Crack geometry factor Y" value={geometry} onChange={setGeometry} parse={Number}
+      <Segmented label="View" value={mode} onChange={value => {
+        crackSweep.reset();
+        lifeSweep.reset();
+        if (value === 'growth') setMaterialId('steel');
+        setMode(value);
+      }} options={[['fracture', 'Stress intensity'], ['growth', 'Crack growth']]} />
+      {fracture ? <Select name="Material" value={materialId} onChange={setMaterialId} choices={Object.entries(toughMaterials).map(([id, item]) => [id, item.name])} /> : <p className="lab-caption">Only the steel has a fitted growth curve.</p>}
+      <Select name="Crack geometry factor Y" value={geometry} onChange={value => { lifeSweep.reset(); setGeometry(value); }} parse={Number}
         choices={[[1, 'Central crack · 1.00'], [1.12, 'Edge crack · 1.12']]} />
       {fracture ? <>
         <Slider name="Remote tensile stress σ" value={stress} min={10} max={400} step={5} onChange={setStress} format={value => value + ' MPa'} />
         <Slider name="Crack length a" value={crack} min={0.1} max={30} step={0.1} onChange={setCrack} format={value => value.toFixed(1) + ' mm'} />
       </> : <>
-        <Slider name="Stress range Δσ (R = 0)" value={range} min={20} max={300} step={5} onChange={setRange} format={value => value + ' MPa'} />
-        <Slider name="Starting crack length a0" value={initial} min={0.2} max={10} step={0.1} onChange={setInitial} format={value => value.toFixed(1) + ' mm'} />
+        <Slider name="Stress range Δσ (R = 0)" value={range} min={20} max={300} step={5} onChange={value => { lifeSweep.reset(); setRange(value); }} format={value => value + ' MPa'} />
+        <Slider name="Starting crack length a0" value={initial} min={0.2} max={10} step={0.1} onChange={value => { lifeSweep.reset(); setInitial(value); }} format={value => value.toFixed(1) + ' mm'} />
+        {canGrow && <Slider name="Share of growth cycles" value={Math.round(progress * 100)} min={0} max={100} step={1} onChange={value => setProgress(value / 100)} format={value => value + '%'} />}
         <p className="lab-caption mech-wide">The stress ratio is R = σmin/σmax. Here R = 0, so the peak stress equals the stress range.</p>
       </>}
     </>}
@@ -258,12 +264,12 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
     ]}
     takeaway={fracture
       ? 'Stress intensity grows with both the stress and the square root of crack length. When it reaches the material’s toughness the crack grows unstably. At 150 MPa with geometry factor Y = 1, the glass preset reaches this limit at about 0.008 mm. At 10 MPa it takes a 1.79 mm flaw.'
-      : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Most of the life is spent while the crack is still short, so finding cracks early buys far more inspection time than finding them late.'}
-    notes={['Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration. The plate drawing is to scale across a 120 mm width; the crack opening and the dashed plastic-zone rings are exaggerated.']}
+      : !canGrow ? 'The starting crack already reaches the critical size. No further cycles are needed.' : 'A small crack grows slowly at first and then faster and faster, because each increase in length raises ΔK. Most of the life is spent while the crack is still short, so finding cracks early buys far more inspection time than finding them late.'}
+    notes={['Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration. The plot scales adapt to the selected stress and life. The plate drawing is to scale across a 120 mm width. The crack opening and the dashed plastic-zone rings are exaggerated.']}
     table={{ summary: fracture ? 'Inspect critical crack lengths' : 'Inspect crack growth samples',
       caption: fracture ? 'Critical crack length at the current stress and geometry' : 'Sampled modelled crack length versus cycles',
       columns: fracture ? ['Material', 'K_Ic (MPa√m)', 'a_c (mm)'] : ['Cycles', 'Crack length (mm)'],
-      rows: fracture ? rows : growth.filter((_, index) => index % 4 === 0).map(([x, y]) => [significant(x * 1e5), y.toFixed(2)]) }}>
+      rows: fracture ? rows : !canGrow ? [[0, initial.toFixed(2)]] : growth.filter((_, index) => index % 4 === 0).map(([x, y]) => [significant(x * 1e5), y.toFixed(2)]) }}>
     {fracture ? <DualStage>
       <PlotStage formula="K_I = Yσ√(πa)" status={k >= material.toughness ? 'Fracture predicted' : `${(k / material.toughness * 100).toFixed(0)}% of K_Ic`} tone={kTone}
         captionLeft="Plate under remote tension" captionRight={material.name}>
@@ -298,7 +304,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
           yTicks={niceTicks(0, Math.max(finalMm, initial) * 1.1, 4)}
           series={growth.length ? [{ data: growth, tone: tone.lime, name: 'Paris-law growth' }] : []}
           hlines={[{ y: finalMm, tone: tone.amber }]} extraLegend={[['Stopping length', tone.amber, 'dashed']]}
-          points={canGrow ? [{ x: playCycles / 1e5, y: playMm, tone: tone.amber, shape: 'diamond' }] : []} />
+          points={[{ x: playCycles / 1e5, y: playMm, tone: tone.amber, shape: 'diamond' }]} />
           : <p className="lab-caption mech-stage-message">Paris constants are set only for the steel. Select the high-strength steel to see crack growth.</p>}
       </PlotStage>
     </DualStage>}

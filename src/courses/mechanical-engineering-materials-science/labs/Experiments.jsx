@@ -120,3 +120,16 @@ export function ImpactLab(){
  result={gap?'The box gains speed before contact. The peak exceeds twice the gentle sag.':'Without a gap the weight still arrives suddenly. The first peak is twice the gentle sag.'}
  note="The straight dashed shelf marks first contact. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass.">{fall(gap)}</Bench>
 }
+
+import { comparison } from '../figures/beams.jsx';
+import { column } from './experiments.js';
+
+export function ColumnLab(){
+ const [length,set]=useState(3);
+ const {buckling,yieldLoad}=column(length);
+ return <Bench title="Euler load" height={245}
+ controls={<Slider name="Pinned length" min={2} max={6} step={0.05} value={length} onChange={set} format={v=>v.toFixed(2)+' m'}/>}
+ rows={[['Buckling',buckling.toFixed(1)+' kN'],['Yield',yieldLoad+' kN']]}
+ result={buckling>yieldLoad?'The tube would yield before it reached the elastic buckling load.':'Sideways buckling gives the lower ideal limit.'}
+ note="The round marker follows the Euler curve. The square stays at the yield load for 1900 mm² of steel at 250 MPa. Real columns may fail below both limits.">{comparison(length)}</Bench>
+}

@@ -1,3 +1,4 @@
+import beams from './figures/beams.jsx';
 import stress from './figures/stress.jsx';
 import loads from './figures/loads.jsx';
 import React from 'react';
@@ -48,78 +49,9 @@ function FixedEdge({ x, y, half = 20, up = false }) {
 }
 
 const figures = {
-  'bending-stress-and-section-shape': {
-    title: 'Linear bending stress across a beam section',
-    caption: 'In elastic bending the stress is zero at the neutral axis and grows in proportion to distance from it. For a sagging moment the top is in compression and the bottom in tension. The peak stress M·c/I is at the outer fibres, a distance c from the neutral axis.',
-    viewBox: '0 0 400 240',
-    body: () => <>
-      <Muted x={85} y={226} anchor="middle">section</Muted>
-      <rect x="60" y="40" width="50" height="160" fill={primary} fillOpacity="0.18" stroke={primary} strokeWidth="2.5" />
-      <Line d="M36 120H390" tone={structure} width={1.6} dash="6 4" />
-      <T x={128} y={112}>neutral axis, σ = 0</T>
-      <Dimension x1={46} y1={120} x2={46} y2={40} offset={0} label="" />
-      <T x={40} y={84} anchor="end" mono size={14}>c</T>
-      <line x1="280" x2="280" y1="32" y2="208" stroke={c.ink} strokeWidth="1.8" />
-      <path d="M280 40H200L280 120Z" fill={accent} fillOpacity="0.24" stroke={accent} strokeWidth="2.4" />
-      <path d="M280 200H360L280 120Z" fill={warning} fillOpacity="0.24" stroke={warning} strokeWidth="2.4" />
-      {[0.25, 0.6].map(share => <g key={share}>
-        <Arrow x1={280} y1={40 + share * 80} x2={280 - 80 * (1 - share)} y2={40 + share * 80} color={accent} width={2} head={7} />
-        <Arrow x1={280} y1={200 - share * 80} x2={280 + 80 * (1 - share)} y2={200 - share * 80} color={warning} width={2} head={7} />
-      </g>)}
-      <T x={196} y={30} anchor="end" fill={accent}>compression</T>
-      <T x={392} y={220} anchor="end" fill={warning}>tension</T>
-      <T x={290} y={30} anchor="start" mono size={14}>−M·c/I</T>
-      <T x={270} y={226} anchor="end" mono size={14}>+M·c/I</T>
-      <Muted x={128} y={160} mono>σ = −M·y/I</Muted>
-    </>,
-  },
-  'shear-and-moment-diagrams': {
-    title: 'Sign convention for internal shear and bending moment',
-    caption: 'Cut a beam and keep the left piece. Positive shear V acts downward on the cut face of the left piece. Positive moment M sags the beam, with the top fibres in compression and the bottom in tension. The strain profile is linear and crosses zero at the neutral axis.',
-    viewBox: '0 0 400 240',
-    body: () => <>
-      <rect x="40" y="92" width="170" height="46" fill={primary} fillOpacity="0.12" stroke={primary} strokeWidth="3" />
-      <Line d="M210 80V150" tone={structure} width={1.6} dash="5 4" />
-      <Muted x={210} y={72} anchor="middle">cut</Muted>
-      <Arrow x1={220} y1={104} x2={220} y2={166} color={warning} width={3.2} head={11} />
-      <T x={228} y={170} fill={warning}>V</T>
-      <Arrow x1={80} y1={196} x2={80} y2={144} color={secondary} width={3.2} head={11} />
-      <T x={90} y={196} fill={secondary}>left reaction</T>
-      <path d="M232 132C258 128 262 98 244 92" fill="none" stroke={accent} strokeWidth="3" />
-      <Arrow x1={248} y1={92} x2={236} y2={92} color={accent} width={3} head={10} />
-      <T x={266} y={104} fill={accent}>M</T>
-      <Muted x={266} y={124}>sagging</Muted>
-      <Muted x={48} y={84}>top: compression</Muted>
-      <Muted x={48} y={158}>bottom: tension</Muted>
-      <Line d="M364 72V158M334 115H396" tone={structure} width={1.4} dash="4 4" />
-      <Line d="M342 80L386 150" tone={secondary} width={3} />
-      <Muted x={396} y={60} anchor="end">strain profile</Muted>
-      <Muted x={396} y={182} anchor="end" mono>ε = −y/ρ</Muted>
-      <Muted x={338} y={98} anchor="end">−</Muted>
-      <Muted x={390} y={140} anchor="start">+</Muted>
-    </>,
-  },
-  'beam-deflection': {
-    title: 'Deflected shape of a simply supported beam',
-    caption: 'The beam bends with curvature magnitude |M|/(EI). The deflection is drawn exaggerated against the dashed straight beam. Midspan deflection for a central point load is PL³/(48EI), so span, load and EI each have a direct effect.',
-    viewBox: '0 0 400 230',
-    body: () => <>
-      <Line d="M50 84H350" tone={structure} width={1.6} dash="6 4" />
-      <Line d="M50 84C110 136 290 136 350 84" tone={primary} width={6} />
-      <Pin x={50} y={89} /><Roller x={350} y={89} />
-      <Arrow x1={200} y1={20} x2={200} y2={118} color={warning} width={3.2} head={11} />
-      <T x={210} y={36} fill={warning}>P</T>
-      <Dimension x1={226} y1={84} x2={226} y2={123} offset={0} color={accent} label="" />
-      <T x={236} y={110} fill={accent} mono size={14}>δ = PL³/(48EI)</T>
-      <Dimension x1={50} y1={176} x2={350} y2={176} offset={0} label="" />
-      <Muted x={200} y={170} anchor="middle" mono>span L</Muted>
-      <Muted x={200} y={204} anchor="middle" mono>EI·w″ = −M  (w positive down)</Muted>
-      <Muted x={200} y={224} anchor="middle">deflection exaggerated</Muted>
-    </>,
-  },
   'column-buckling': {
     title: 'Buckled shapes and effective-length factors',
-    caption: 'The solid lines show exaggerated buckled shapes and the dashed lines show the original axes. A pin (triangle) holds the end in place while allowing rotation. A fixed end (hatched) holds position and rotation. The free tip of the cantilever moves sideways. End restraint sets the effective length KL: the stiffer the ends, the shorter KL and the higher the buckling load.',
+    caption: 'The solid lines show enlarged sideways movement from the dashed axes. For the pinned example, length divided by radius of gyration gives 3 ÷ 0.03884 ≈ 77. A sideways shape becomes possible at the critical load. A pin (triangle) holds the end in place while allowing rotation. A fixed end (hatched) holds position and rotation. The free tip of the cantilever moves sideways. End restraint sets the effective length KL: the stiffer the ends, the shorter KL and the higher the buckling load.',
     viewBox: '0 0 400 324',
     body: () => <>
       {[
@@ -139,31 +71,6 @@ const figures = {
       </g>)}
       <Muted x={20} y={22}>P</Muted>
       <Muted x={200} y={311} anchor="middle">Shapes exaggerated · arrows: axial load P</Muted>
-    </>,
-  },
-  'stress-concentration-and-fracture': {
-    title: 'A through-crack in a plate under tension',
-    caption: 'Remote stress σ acts on a plate with a central crack of length 2a. Near each tip the stress is concentrated, and the stress intensity factor K_I = Yσ√(πa) measures it. The dashed rings mark the small plastic zones assumed by linear fracture mechanics.',
-    viewBox: '0 0 400 260',
-    body: () => <>
-      <rect x="90" y="54" width="220" height="150" fill={c.surfaceMuted} fillOpacity="0.6" stroke={structure} strokeWidth="2.4" />
-      <path d="M160 129Q200 119 240 129Q200 139 160 129Z" fill={c.plot} stroke={primary} strokeWidth="3" />
-      <circle cx="243" cy="129" r="11" fill={warning} fillOpacity="0.15" stroke={warning} strokeWidth="2" strokeDasharray="4 3" />
-      <circle cx="157" cy="129" r="11" fill={warning} fillOpacity="0.15" stroke={warning} strokeWidth="2" strokeDasharray="4 3" />
-      {[120, 165, 210, 255, 290].map(x => <g key={x}>
-        <Arrow x1={x} y1={48} x2={x} y2={18} color={secondary} width={3} head={10} />
-        <Arrow x1={x} y1={210} x2={x} y2={240} color={secondary} width={3} head={10} />
-      </g>)}
-      <Arrow x1={200} y1={122} x2={200} y2={104} color={accent} width={2.4} head={8} />
-      <Arrow x1={200} y1={136} x2={200} y2={154} color={accent} width={2.4} head={8} />
-      <T x={320} y={30} fill={secondary}>σ</T><T x={320} y={244} fill={secondary}>σ</T>
-      <Dimension x1={160} y1={168} x2={240} y2={168} offset={0} label="" />
-      <T x={200} y={188} anchor="middle" mono size={14}>2a</T>
-      <Line d="M254 122L292 92" tone={warning} width={1.4} />
-      <T x={296} y={92} anchor="start" size={14} fill={warning}>plastic zone</T>
-      <Muted x={200} y={100} anchor="middle">mode I opening</Muted>
-      <T x={200} y={74} anchor="middle" mono size={14}>K_I = Yσ√(πa)</T>
-      <Muted x={8} y={136}>plate</Muted>
     </>,
   },
   'bonding-and-crystal-structures': {
@@ -255,31 +162,6 @@ const figures = {
       </>;
     },
   },
-  'fatigue-life-and-sn-curves': {
-    title: 'A stress cycle and the S–N curve',
-    caption: 'At left, a constant-amplitude cycle with mean σm and amplitude σa, half the range. At right, schematic S–N curves on logarithmic cycles: steel (solid) flattens at its endurance limit, and aluminium (dashed) keeps falling.',
-    viewBox: '0 0 400 270',
-    body: () => <>
-      <Line d="M24 36V214M24 126H150" tone={structure} width={2} />
-      <Line d="M24 126C38 46 52 46 66 126S94 206 108 126S136 46 150 126" tone={primary} width={3.5} />
-      <Line d="M24 62H150M24 190H150" tone={structure} width={1.3} dash="4 4" />
-      <Dimension x1={80} y1={126} x2={80} y2={62} offset={0} color={warning} label="" />
-      <T x={86} y={100} size={14} fill={warning}>σa</T>
-      <T x={154} y={67} size={14}>σmax</T>
-      <T x={154} y={195} size={14}>σmin</T>
-      <T x={154} y={131} size={14}>σm</T>
-      <Muted x={24} y={236}>time</Muted>
-      <Muted x={24} y={26}>stress</Muted>
-      <Line d="M216 36V214H392" tone={structure} width={2} />
-      <Line d="M216 64C246 74 282 110 316 150C344 150 370 150 392 150" tone={primary} width={4} />
-      <Line d="M216 84C252 104 296 140 324 168C346 184 370 194 392 198" tone={secondary} width={3.5} dash="9 5" />
-      <T x={392} y={140} anchor="end" size={14}>steel: limit</T>
-      <T x={250} y={200} anchor="start" size={14} fill={secondary}>aluminium: no knee</T>
-      <Muted x={220} y={236}>cycles N (log)</Muted>
-      <Muted x={220} y={26}>stress amplitude</Muted>
-      <Muted x={200} y={262} anchor="middle">Schematic, not to scale</Muted>
-    </>,
-  },
   'finite-element-fundamentals': {
     title: 'A tapered bar divided into four elements',
     caption: 'The bar is cut into four elements joined at five nodes. Node 0 is fixed and a force F acts at the tip. Each element acts as a spring of stiffness EA/ℓ. The assembled equations Ku = f give the displacement of every node.',
@@ -308,7 +190,7 @@ const figures = {
 };
 
 export default function Illustration({ lesson, figure = lesson.figureId ?? lesson.id }) {
-  const drawing = stress[figure] ?? loads[figure] ?? figures[figure];
+  const drawing = beams[figure] ?? stress[figure] ?? loads[figure] ?? figures[figure];
   return <StaticFigure fitPhone title={drawing.title} caption={drawing.caption} viewBox={drawing.viewBox}>
     {drawing.body()}
   </StaticFigure>;

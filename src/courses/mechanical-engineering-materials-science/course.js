@@ -119,6 +119,10 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    'buckling': {
+      title: 'Compare buckling and yielding',
+      Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ColumnLab }))),
+    },
     'drop': {
       title: 'Drop a weight onto a shelf',
       Component: lazy(() => import('./labs/Experiments.jsx').then(module => ({ default: module.ImpactLab }))),

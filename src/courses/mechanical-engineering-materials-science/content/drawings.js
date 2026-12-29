@@ -65,6 +65,52 @@ const placements = {
     ['Stress depends on the plane you cut', 'combined-stress-and-yield-criteria'],
     ['Comparing with yield', 'yield-marker'],
   ],
+  'beams-and-columns-introduction': [
+    ['Where a beam is stressed most', 'shelf-fibres'],
+    ['Shape counts as much as material', 'edge-turn'],
+  ],
+  'slopes-and-areas-in-beam-diagrams': [
+    ['A signed area records a change', 'area-step'],
+    ['A jump marks a concentrated load', 'jump-step'],
+  ],
+  'shear-and-moment-diagrams': [
+    ['Cut the beam and read the cut', 'cut-result'],
+    ['Build a diagram from the left', 'shear-and-moment-diagrams'],
+  ],
+  'bending-stress-and-section-shape': [
+    ['Strain varies linearly across the depth', 'stress-wedge'],
+    ['The second moment of area', 'bending-stress-and-section-shape'],
+  ],
+  'beam-deflection': [
+    ['Moment makes curvature', 'bend-slope'],
+    ['Standard cases', 'beam-deflection'],
+  ],
+  'column-buckling': [
+    ['Failure by instability', 'column-buckling'],
+    ['Which limit governs', 'column-race'],
+  ],
+  'fracture-fatigue-creep-introduction': [
+    ['A small flaw can win', 'flaw-path'],
+    ['Repetition and heat', 'cycle-time'],
+  ],
+  'stress-concentration-and-fracture': [
+    ['Notches raise local stress', 'hole-rim'],
+    ['A crack concentrates stress', 'stress-concentration-and-fracture'],
+    ['Fracture toughness and critical crack length', 'critical-mark'],
+  ],
+  'fatigue-life-and-sn-curves': [
+    ['Cycles, amplitude and the S–N curve', 'cycle-gap'],
+    ['Endurance limit, mean stress and notches', 'fatigue-life-and-sn-curves'],
+    ['Variable loading and Miner’s rule', 'life-slices'],
+  ],
+  'crack-growth-and-damage-tolerance': [
+    ['Cracks grow a little each cycle', 'growth-rate'],
+    ['Cycles to grow from a0 to ac', 'end-crack'],
+  ],
+  'creep-and-relaxation': [
+    ['Three stages and relaxation', 'creep-traces'],
+    ['Time–temperature trade-off', 'hot-life'],
+  ],
 };
 
 export function illustrate(lesson) {
