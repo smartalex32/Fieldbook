@@ -114,18 +114,13 @@ export default {
   },
   capstone,
   labs: {
-    'intake-trace': {
-      title: 'Trace the intake queue',
-      Component: lazy(() => import('./labs/IntakeTrace.jsx')),
-    },
-    'tank-step-size': {
-      title: 'Compare step sizes in tank drawdown',
-      Component: lazy(() => import('./labs/TankStepSize.jsx')),
-    },
-    'intake-experiment': {
-      title: 'Replicate the intake experiment',
-      Component: lazy(() => import('./labs/IntakeExperiment.jsx')),
-    },
+    'same-count': { title: 'Two lines that look the same', Component: lazy(() => import('./labs/QueueLabs.jsx').then(module => ({ default: module.SameCountLab }))) },
+    'intake-trace': { title: 'Trace the intake queue', Component: lazy(() => import('./labs/QueueLabs.jsx').then(module => ({ default: module.IntakeTraceLab }))) },
+    'tank-balance': { title: 'Fill and drain the tank', Component: lazy(() => import('./labs/TankLabs.jsx').then(module => ({ default: module.TankBalanceLab }))) },
+    'tank-step-size': { title: 'Compare step sizes in tank drawdown', Component: lazy(() => import('./labs/TankLabs.jsx').then(module => ({ default: module.StepSizeLab }))) },
+    'draw-a-wave': { title: 'Turn draws into a wave of trucks', Component: lazy(() => import('./labs/ExperimentLabs.jsx').then(module => ({ default: module.WaveLab }))) },
+    'intake-experiment': { title: 'Replicate the intake experiment', Component: lazy(() => import('./labs/ExperimentLabs.jsx').then(module => ({ default: module.IntakeExperimentLab }))) },
+    'outlet-check': { title: 'Tune the model, then test it', Component: lazy(() => import('./labs/TankLabs.jsx').then(module => ({ default: module.OutletCheckLab }))) },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

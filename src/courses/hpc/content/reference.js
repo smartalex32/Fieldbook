@@ -64,7 +64,7 @@ export const reference = {
     { title: 'Byte offset in a dense view', text: String.raw`\(i s_y+j s_x\) B for zero-based row \(i\) and column \(j\) with byte strides \(s_y,s_x\).`, lessonId: dense.id },
     { title: 'Global face payload', text: String.raw`\(H=2Nw[(p_x-1)+(p_y-1)]\) values for fixed boundaries, equal blocks and face-only messages. \(N\) is the grid side and \(w\) the halo width in cells; \(p_x,p_y\) count blocks. Multiply by bytes per value.`, lessonId: decomposition.id },
     { title: 'Strong and weak efficiency', text: String.raw`\(E_{\mathrm{strong}}=T_1/(pT_p)\) at fixed global work. \(E_{\mathrm{weak}}=T_1/T_p\) at fixed local work. \(p\) counts workers and \(T_p\) is elapsed seconds for the matched region.`, lessonId: scaling.id },
-    { title: 'Bandwidth and compute roof', text: String.raw`\(P \le \min(P_{\mathrm{peak}},IB_{\mathrm{peak}})\) in FLOP/s; \(I=F/Q\) FLOP/B for \(F\) operations and \(Q\) bytes at the chosen interface. \(I^*=P_{\mathrm{peak}}/B_{\mathrm{peak}}\) FLOP/B with \(B_{\mathrm{peak}}\) in B/s.`, lessonId: roofline.id },
+    { title: 'Bandwidth and compute roof', text: String.raw`\(P \le \min(P_{\mathrm{peak}},IB_{\mathrm{peak}})\) in FLOP/s; \(I=F/Q\) FLOP/B for \(F\) operations and \(Q\) bytes at the chosen interface. \(I_{\mathrm{ridge}}=P_{\mathrm{peak}}/B_{\mathrm{peak}}\) FLOP/B with \(B_{\mathrm{peak}}\) in B/s.`, lessonId: roofline.id },
     { title: 'Order after halving spacing', text: String.raw`\(q=\log_2(e_h/e_{h/2})\), dimensionless, with errors in the same norm and units at a common physical time. \(h\) denotes grid spacing in metres.`, lessonId: verification.id },
   ],
 };
