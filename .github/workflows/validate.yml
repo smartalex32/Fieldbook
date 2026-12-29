@@ -115,7 +115,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.browser == 'full' || needs.scope.outputs.browser == 'specs'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     outputs:
       shard_1: ${{ matrix.shard == 1 && steps.browser_tests.outcome || '' }}
       shard_2: ${{ matrix.shard == 2 && steps.browser_tests.outcome || '' }}
@@ -125,10 +125,14 @@ jobs:
       shard_6: ${{ matrix.shard == 6 && steps.browser_tests.outcome || '' }}
       shard_7: ${{ matrix.shard == 7 && steps.browser_tests.outcome || '' }}
       shard_8: ${{ matrix.shard == 8 && steps.browser_tests.outcome || '' }}
+      shard_9: ${{ matrix.shard == 9 && steps.browser_tests.outcome || '' }}
+      shard_10: ${{ matrix.shard == 10 && steps.browser_tests.outcome || '' }}
+      shard_11: ${{ matrix.shard == 11 && steps.browser_tests.outcome || '' }}
+      shard_12: ${{ matrix.shard == 12 && steps.browser_tests.outcome || '' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.browser == 'specs' && '[1]' || '[1,2,3,4,5,6,7,8]') }}
+        shard: ${{ fromJSON(needs.scope.outputs.browser == 'specs' && '[1]' || '[1,2,3,4,5,6,7,8,9,10,11,12]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -200,21 +204,27 @@ jobs:
           BROWSER_SHARD_6: ${{ needs.browser.outputs.shard_6 }}
           BROWSER_SHARD_7: ${{ needs.browser.outputs.shard_7 }}
           BROWSER_SHARD_8: ${{ needs.browser.outputs.shard_8 }}
+          BROWSER_SHARD_9: ${{ needs.browser.outputs.shard_9 }}
+          BROWSER_SHARD_10: ${{ needs.browser.outputs.shard_10 }}
+          BROWSER_SHARD_11: ${{ needs.browser.outputs.shard_11 }}
+          BROWSER_SHARD_12: ${{ needs.browser.outputs.shard_12 }}
           CODEQL_RESULT: ${{ needs.codeql.result }}
           CODEQL_JAVASCRIPT: ${{ needs.codeql.outputs.javascript_typescript }}
           CODEQL_ACTIONS: ${{ needs.codeql.outputs.actions }}
         run: |
-          printf 'Scope: %s (browser: %s, CodeQL: %s)\nChecks: %s\nBrowser: %s (shards: %s, %s, %s, %s, %s, %s, %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
+          printf 'Scope: %s (browser: %s, CodeQL: %s)\nChecks: %s\nBrowser: %s (shards: %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
             "$SCOPE_RESULT" "$BROWSER_MODE" "$NEED_CODEQL" "$CHECKS_RESULT" "$BROWSER_RESULT" \
             "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" "$BROWSER_SHARD_3" "$BROWSER_SHARD_4" \
             "$BROWSER_SHARD_5" "$BROWSER_SHARD_6" "$BROWSER_SHARD_7" "$BROWSER_SHARD_8" \
+            "$BROWSER_SHARD_9" "$BROWSER_SHARD_10" "$BROWSER_SHARD_11" "$BROWSER_SHARD_12" \
             "$CODEQL_RESULT" "$CODEQL_JAVASCRIPT" "$CODEQL_ACTIONS"
           [[ "$SCOPE_RESULT" == success && "$CHECKS_RESULT" == success ]]
           case "$BROWSER_MODE" in
             full)
               [[ "$BROWSER_RESULT" == success ]]
               for shard in "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" "$BROWSER_SHARD_3" "$BROWSER_SHARD_4" \
-                "$BROWSER_SHARD_5" "$BROWSER_SHARD_6" "$BROWSER_SHARD_7" "$BROWSER_SHARD_8"; do
+                "$BROWSER_SHARD_5" "$BROWSER_SHARD_6" "$BROWSER_SHARD_7" "$BROWSER_SHARD_8" \
+                "$BROWSER_SHARD_9" "$BROWSER_SHARD_10" "$BROWSER_SHARD_11" "$BROWSER_SHARD_12"; do
                 [[ "$shard" == success ]]
               done
               ;;

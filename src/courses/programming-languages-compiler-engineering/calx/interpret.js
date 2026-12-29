@@ -1,19 +1,15 @@
 // Tree-walking interpreter for a checked Calx program. It is the reference semantics that the
 // other engines are tested against. Fuel, call depth and output limits make every run finish.
 
+import { bare } from './parser.js';
 import { CalxTrap, binary, show, unary } from './semantics.js';
 
 export const interpreterLimits = { fuel: 50000, callDepth: 64, output: 100 };
 
+// Text of an expression for a step message, cut when it is long.
 function describe(node) {
-  switch (node.kind) {
-    case 'Int': case 'Bool': return String(node.value);
-    case 'Name': return node.name;
-    case 'Unary': return `${node.op} operand`;
-    case 'Binary': return `left ${node.op} right`;
-    case 'Call': return `${node.callee}(${node.args.length ? '…' : ''})`;
-    default: return node.kind;
-  }
+  const text = bare(node);
+  return text.length > 30 ? `${text.slice(0, 29)}…` : text;
 }
 
 class ReturnSignal {
@@ -29,8 +25,15 @@ export function interpret(program, { inputs = {}, fuel = interpreterLimits.fuel,
   const trace = [];
   let nesting = 0;
   let traceTruncated = false;
+  // For the trace only: open frames with the slots written so far, and the expressions being evaluated.
+  const open = [];
+  const roots = [];
   const record = (node, value) => {
-    if (trace.length < traceLimit) trace.push({ nesting, depth, line: node.line, col: node.col, label: describe(node), value: show(value) });
+    if (trace.length < traceLimit) trace.push({
+      nesting, depth, line: node.line, col: node.col, label: describe(node), value: show(value), node,
+      root: roots.at(-1).node, values: [...roots.at(-1).values], printed: output.length,
+      frames: open.map(({ owner, frame, written }) => ({ owner, values: [...frame], written: [...written] })),
+    });
     else if (traceLimit > 0) traceTruncated = true;
   };
 
@@ -43,8 +46,22 @@ export function interpret(program, { inputs = {}, fuel = interpreterLimits.fuel,
     nesting += 1;
     const value = evaluateNode(node, frame);
     nesting -= 1;
+    if (traceLimit > 0) roots.at(-1).values.push([node, show(value)]);
     record(node, value);
     return value;
+  }
+
+  // Evaluates a whole expression of a statement, so the trace can show which one is in progress.
+  function whole(node, frame) {
+    roots.push({ node, values: [] });
+    const value = evaluate(node, frame);
+    roots.pop();
+    return value;
+  }
+
+  function store(slot, value, frame) {
+    frame[slot] = value;
+    open.at(-1).written.add(slot);
   }
 
   function evaluateNode(node, frame) {
@@ -73,22 +90,22 @@ export function interpret(program, { inputs = {}, fuel = interpreterLimits.fuel,
   function execute(node, frame) {
     tick();
     switch (node.kind) {
-      case 'Let': frame[node.slot] = evaluate(node.init, frame); return;
-      case 'Assign': frame[node.slot] = evaluate(node.value, frame); return;
+      case 'Let': store(node.slot, whole(node.init, frame), frame); return;
+      case 'Assign': store(node.slot, whole(node.value, frame), frame); return;
       case 'Print': {
-        const printed = evaluate(node.value, frame);
+        const printed = whole(node.value, frame);
         if (output.length >= interpreterLimits.output) throw new CalxTrap(`Output limit of ${interpreterLimits.output} lines reached.`);
         output.push(show(printed));
         return;
       }
-      case 'ExprStmt': evaluate(node.expr, frame); return;
-      case 'Return': throw new ReturnSignal(evaluate(node.value, frame));
+      case 'ExprStmt': whole(node.expr, frame); return;
+      case 'Return': throw new ReturnSignal(whole(node.value, frame));
       case 'If':
-        if (evaluate(node.cond, frame)) execute(node.then, frame);
+        if (whole(node.cond, frame)) execute(node.then, frame);
         else if (node.else) execute(node.else, frame);
         return;
       case 'While':
-        while (evaluate(node.cond, frame)) execute(node.body, frame);
+        while (whole(node.cond, frame)) execute(node.body, frame);
         return;
       case 'Block':
         for (const statement of node.statements) execute(statement, frame);
@@ -103,10 +120,11 @@ export function interpret(program, { inputs = {}, fuel = interpreterLimits.fuel,
     if (depth > interpreterLimits.callDepth) throw new CalxTrap(`Call depth limit of ${interpreterLimits.callDepth} frames reached.`);
     const frame = new Array(fn.slots).fill(0);
     args.forEach((value, index) => { frame[index] = value; });
+    open.push({ owner: fn.name, frame, written: new Set(args.keys()) });
     try {
       for (const statement of fn.body.statements) execute(statement, frame);
     } catch (signal) {
-      if (signal instanceof ReturnSignal) { depth -= 1; return signal.value; }
+      if (signal instanceof ReturnSignal) { depth -= 1; open.pop(); return signal.value; }
       throw signal;
     }
     throw new Error(`Function ${fn.name} ended without returning.`);
@@ -114,6 +132,7 @@ export function interpret(program, { inputs = {}, fuel = interpreterLimits.fuel,
 
   const frame = new Array(program.slots).fill(0);
   (program.inputs ?? []).forEach((name, index) => { frame[index] = inputs[name] ?? 0; });
+  open.push({ owner: null, frame, written: new Set((program.inputs ?? []).keys()) });
   let value = null;
   let error = null;
   try {

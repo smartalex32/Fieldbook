@@ -8,6 +8,14 @@ import course from '../src/courses/algorithms-data-structures/course.js';
 import lowerBoundSource from '../src/courses/algorithms-data-structures/examples/lower-bound.js';
 import { collisionOperations, deletedSlot, traceCollisions } from '../src/courses/algorithms-data-structures/labs/collisions.js';
 import { modelGrowth, modelMemory } from '../src/courses/algorithms-data-structures/labs/cost.js';
+import { traceBounds } from '../src/courses/algorithms-data-structures/labs/bounds.js';
+import { huffman, traceMatch } from '../src/courses/algorithms-data-structures/labs/matching.js';
+import { cableEdges, relayEdges, traceFlow, traceSpanning } from '../src/courses/algorithms-data-structures/labs/networks.js';
+import { fewestMisses, pageTraces, tracePaging } from '../src/courses/algorithms-data-structures/labs/paging.js';
+import { addToRing, removeFromRing, ringFrom, traceHeap } from '../src/courses/algorithms-data-structures/labs/queues.js';
+import { buildFenwick, buildSegments, fenwickBlock, prefixPath, querySegments, updatePath } from '../src/courses/algorithms-data-structures/labs/ranges.js';
+import { firstCopies, longestWindow, traceScan, traceWindow } from '../src/courses/algorithms-data-structures/labs/scans.js';
+import { bloomState, falseAlarms, idealFalseAlarms, sensorKeys } from '../src/courses/algorithms-data-structures/labs/summaries.js';
 import { decisionItems, tieItems, traceDecisions } from '../src/courses/algorithms-data-structures/labs/decisions.js';
 import { orderFixtures, traceOrder } from '../src/courses/algorithms-data-structures/labs/ordering.js';
 import { routeFixtures, traceRoutes } from '../src/courses/algorithms-data-structures/labs/routes.js';
@@ -27,7 +35,7 @@ test('the standalone lesson order, prerequisites, media and timed study match th
   assert.equal(units.length, 8);
   assert.equal(lessons.length, 38);
   assert.equal(lessons.filter(({ intro }) => intro).length, 14);
-  assert.equal(lessons.filter(({ illustration }) => illustration).length, 6);
+  assert.equal(lessons.filter(({ illustration }) => illustration).length, 38);
   assert.equal(lessons.reduce((sum, { minutes }) => sum + minutes, 200), course.overview.minutes);
   for (const unit of units) {
     const [intro, ...rest] = unit.lessons;
@@ -178,6 +186,11 @@ test('tree insertion and deletion preserve key order, height and AVL balance', (
   assert.deepEqual(traceTrees(treeFixtures.inside, 'avl').at(-1).repairs, ['rotate left at 10', 'rotate right at 30']);
   assert.deepEqual(traceTrees(treeFixtures.deletion, 'avl', 40).at(-1).repairs, ['rotate right at 30']);
   assert.match(traceTrees(treeFixtures.deletion, 'bst', 30).at(-1).message, /successor 40/);
+  const turns = traceTrees(treeFixtures.inside, 'avl', null, true);
+  assert.deepEqual(turns.slice(3).map(({ message }) => message), ['Insert 20. One side of 30 is now two levels taller than the other.', 'Rotate left at 10.', 'Rotate right at 30.']);
+  assert.equal(turns[3].root.left.right.key, 20);
+  assert.deepEqual(turns.at(-1).root, traceTrees(treeFixtures.inside, 'avl').at(-1).root);
+  for (const keys of Object.values(treeFixtures)) for (const key of [null, ...keys]) assert.deepEqual(traceTrees(keys, 'avl', key, true).at(-1).root, traceTrees(keys, 'avl', key).at(-1).root);
 });
 
 test('traversal handles cycles and unreachable vertices, and weighted paths match a tiny exhaustive oracle', () => {
@@ -267,6 +280,7 @@ test('memoisation and tabulation agree with subset enumeration and tie handling'
 test('operation counts match direct copies, uneven recursion and cache reuse limits', () => {
   assert.deepEqual(modelGrowth(0).levels, []);
   assert.equal(modelGrowth(1).mergeWork, 0);
+  assert.deepEqual([1, 2, 3].map(size => modelGrowth(size).triangular), [0, 1, 3]);
   assert.deepEqual(modelGrowth(5).levels, [
     { calls: 1, bases: 0, work: 5 }, { calls: 2, bases: 0, work: 5 },
     { calls: 4, bases: 3, work: 2 }, { calls: 2, bases: 2, work: 0 },
@@ -281,4 +295,102 @@ test('operation counts match direct copies, uneven recursion and cache reuse lim
   assert.equal(modelMemory(32, 'packed', 4, 'strided').fills, 4);
   assert.equal(modelMemory(32, 'scattered', 2, 'sequential').allocations, 33);
   assert.equal(modelMemory(8, 'scattered', 1, 'sequential').fills, 16);
+});
+
+test('the drawings and labs agree with exhaustive answers for the new models', () => {
+  for (const batch of [[], [8, 8, 3], [18, 23, 18, 5, 23]]) {
+    const right = traceScan(batch, 'correct');
+    assert.ok(right.every(({ holds }) => holds));
+    assert.deepEqual(right.at(-1).output, firstCopies(batch));
+    assert.equal(right.at(-1).left, 0);
+  }
+  assert.equal(traceScan([8, 8, 3], 'unchecked').at(-1).holds, false);
+  const stuck = traceScan([8, 8, 3], 'stuck');
+  assert.ok(stuck.every(({ holds }) => holds) && stuck.at(-1).left > 0);
+  const retries = traceScan([18, 23, 18, 5, 23], 'stuck').slice(-3);
+  assert.deepEqual(retries.map(({ comparisons, left }) => [comparisons, left]), [[2, 3], [3, 3], [4, 3]]);
+  assert.deepEqual(traceScan([8, 3, 3], 'stuck').slice(-3).map(step => step.comparisons), [3, 5, 7]);
+
+  let ring = ringFrom(4, 3, 2);
+  assert.deepEqual(ring.slots, [2, null, null, 1]);
+  ring = addToRing(ring);
+  assert.equal(ring.slots[1], 3);
+  ring = addToRing(addToRing(ring));
+  assert.equal(ring.length, 4);
+  assert.equal(removeFromRing(ring).front, 0);
+
+  for (const keys of [[6, 2, 8, 4, 7, 1], [8, 7, 6, 4, 2, 1], [1, 2, 4, 6, 7, 8]]) {
+    const steps = traceHeap(keys, 6);
+    assert.deepEqual(steps.at(-1).removed, [...keys].sort((a, b) => a - b));
+  }
+
+  const entries = [3, 1, 4, 2, 5, 0, 6, 2];
+  const tree = buildFenwick(entries);
+  const nodes = buildSegments(entries);
+  for (let from = 0; from <= 8; from++) for (let to = from; to <= 8; to++) {
+    const wanted = entries.slice(from, to).reduce((a, b) => a + b, 0);
+    const part = count => prefixPath(count).reduce((sum, i) => sum + tree[i], 0);
+    assert.equal(part(to) - part(from), wanted);
+    assert.equal(querySegments(nodes, from, to).sum, wanted);
+  }
+  for (let entry = 1; entry <= 8; entry++) {
+    const holding = tree.map((_, i) => i).filter(i => i && fenwickBlock(i)[0] <= entry && entry <= i);
+    assert.deepEqual(updatePath(entry, 8), holding);
+  }
+
+  for (let budget = 0; budget <= 12; budget++) {
+    const samples = [2, 1, 4, 1, 1, 3];
+    const last = traceWindow(samples, budget).at(-1);
+    assert.equal(last.best[1] - last.best[0], longestWindow(samples, budget));
+    assert.ok(last.moves <= 2 * samples.length);
+  }
+  const rescued = traceWindow([6, -2, -1, 1, 4, -3], 5).at(-1).best;
+  assert.ok(rescued[1] - rescued[0] < longestWindow([6, -2, -1, 1, 4, -3], 5));
+});
+
+test('network, search, matching, filter and paging models agree with exhaustive answers', () => {
+  assert.equal(traceFlow(relayEdges, true).at(-1).total, 2);
+  assert.equal(traceFlow(relayEdges, true).at(-1).cut, 2);
+  assert.equal(traceFlow(relayEdges, false).at(-1).total, 1);
+
+  for (let direct = 1; direct <= 9; direct++) {
+    const edges = cableEdges.map(([a, b, cost]) => [a, b, a + b === 'AC' ? direct : cost]);
+    let least = Infinity;
+    for (let mask = 0; mask < 2 ** edges.length; mask++) {
+      const chosen = edges.filter((_, k) => mask >> k & 1);
+      const reached = new Set(['A']);
+      for (let round = 0; round < 5; round++) for (const [a, b] of chosen) if (reached.has(a) || reached.has(b)) reached.add(a).add(b);
+      if (reached.size === 5) least = Math.min(least, chosen.reduce((sum, [, , cost]) => sum + cost, 0));
+    }
+    assert.equal(traceSpanning(edges, 'kruskal').at(-1).cost, least);
+    assert.equal(traceSpanning(edges, 'prim').at(-1).cost, least);
+  }
+
+  for (let capacity = 0; capacity <= 9; capacity++) {
+    const items = [...decisionItems].reverse();
+    const pruned = traceBounds(items, capacity, true);
+    const full = traceBounds(items, capacity, false);
+    assert.equal(pruned.best, full.best);
+    assert.equal(pruned.best, traceDecisions(decisionItems, capacity, 'table').at(-1).table.at(-1).at(-1));
+    assert.ok(pruned.nodes.length <= full.nodes.length);
+  }
+
+  for (const [text, pattern] of [['ABABABCABABC', 'ABABC'], ['AAAAAAAAAAAB', 'AAAAB'], ['CBDCABDBCABC', 'ABC']]) {
+    const places = [...text].map((_, k) => k).filter(k => text.startsWith(pattern, k));
+    assert.deepEqual(traceMatch(text, pattern, 'kmp').at(-1).found, places);
+    assert.deepEqual(traceMatch(text, pattern, 'restart').at(-1).found, places);
+  }
+  assert.deepEqual(huffman({ A: 5, B: 2, C: 1, D: 1 }).codes, { B: '00', C: '010', D: '011', A: '1' });
+
+  for (const hashes of [1, 2, 3, 4]) for (const key of sensorKeys) assert.equal(bloomState(sensorKeys, hashes, 32, key).maybe, true);
+  for (const hashes of [1, 2, 3, 4]) for (let n = 1; n <= 24; n += 1) assert.ok(Math.abs(falseAlarms(sensorKeys.slice(0, n), hashes, 32) - idealFalseAlarms(n, hashes, 32)) < 0.09);
+  const six = sensorKeys.slice(0, 6);
+  assert.equal(bloomState(six, 2, 32, 'e19').maybe, false);
+  assert.ok(sensorKeys.slice(6).some(key => bloomState(six, 2, 32, key).maybe));
+
+  for (const requests of Object.values(pageTraces)) for (const slots of [1, 2, 3]) {
+    const best = fewestMisses(requests, slots);
+    assert.equal(tracePaging(requests, slots, 'farthest').at(-1).misses, best);
+    assert.ok(tracePaging(requests, slots, 'lru').at(-1).misses >= best);
+  }
 });

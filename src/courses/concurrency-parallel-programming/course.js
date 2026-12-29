@@ -9,6 +9,15 @@ import {
 } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
+function loadLab(title, loadModule, name) {
+  return { title, Component: lazy(() => loadModule().then(module => ({ default: module[name] }))) };
+}
+
+const loadAsync = () => import('./labs/AsyncLabs.jsx');
+const loadExecution = () => import('./labs/ExecutionLabs.jsx');
+const loadHardware = () => import('./labs/HardwareLabs.jsx');
+const loadShared = () => import('./labs/SharedLabs.jsx');
+
 const curriculum = [
   {
     id: 'foundations', title: 'Execution and coordination',
@@ -66,12 +75,22 @@ export default {
   reference,
   capstone,
   labs: {
-    'execution-timeline': { title: 'Trace CPU and I/O work', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.ExecutionLab }))) },
-    scaling: { title: 'Explore scaling and occupancy', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.ScalingLab }))) },
-    interleavings: { title: 'Choose an interleaving', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.InterleavingLab }))) },
-    queue: { title: 'Bound an observation queue', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.QueueLab }))) },
-    'event-loop': { title: 'Step a browser event loop', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.EventLoopLab }))) },
-    'cache-layout': { title: 'Compare two counter layouts', Component: lazy(() => import('./labs/Labs.jsx').then(module => ({ default: module.CacheLab }))) },
+    'execution-timeline': loadLab('Trace CPU and I/O work', loadExecution, 'ExecutionLab'),
+    scaling: loadLab('Explore scaling and occupancy', loadExecution, 'ScalingLab'),
+    pair: loadLab('Read a pair while it changes', loadShared, 'PairLab'),
+    interleavings: loadLab('Choose an interleaving', loadShared, 'InterleavingLab'),
+    monitor: loadLab('Wake two consumers for one packet', loadShared, 'MonitorLab'),
+    queue: loadLab('Bound an observation queue', loadAsync, 'QueueLab'),
+    'event-loop': loadLab('Step a browser event loop', loadAsync, 'EventLoopLab'),
+    scope: loadLab('Stop one task when another fails', loadAsync, 'ScopeLab'),
+    runtime: loadLab('Run Python work in threads or processes', loadExecution, 'RuntimeLab'),
+    span: loadLab('Place dependent tasks on cores', loadExecution, 'SpanLab'),
+    pool: loadLab('Run parents and children in one pool', loadExecution, 'PoolLab'),
+    'cache-layout': loadLab('Compare two counter layouts', loadHardware, 'CacheLab'),
+    publish: loadLab('Publish data behind a flag', loadHardware, 'PublishLab'),
+    peak: loadLab('Keep a shared peak', loadShared, 'PeakLab'),
+    lanes: loadLab('Fill vector lanes', loadHardware, 'LanesLab'),
+    offload: loadLab('Send a filter to the GPU', loadHardware, 'OffloadLab'),
   },
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

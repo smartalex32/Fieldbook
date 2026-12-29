@@ -26,53 +26,63 @@ function rotateLeft(root) {
   return branch(pivot.key, branch(root.key, root.left, pivot.left), pivot.right);
 }
 
-export function traceTrees(keys, strategy, deleteKey) {
+/** Trees after each insertion and deletion. With `turns`, the unbalanced tree and the tree after each rotation are steps too. */
+export function traceTrees(keys, strategy, deleteKey, turns = false) {
   const steps = [{ root: null, message: 'Start with an empty tree.' }];
   let root = null;
   let repairs = [];
+  let frames = [];
 
-  function repair(node) {
-    if (strategy !== 'avl') return node;
+  /** `whole` puts a repaired subtree back below its ancestors. */
+  function repair(node, whole) {
+    if (strategy !== 'avl' || Math.abs(balance(node)) < 2) return node;
+    if (!frames.length) frames.push({ root: whole(node), message: `One side of ${node.key} is now two levels taller than the other.` });
+    const turn = (side, at, next) => {
+      repairs.push(`rotate ${side} at ${at}`);
+      frames.push({ root: whole(next), message: `Rotate ${side} at ${at}.` });
+      return next;
+    };
     if (balance(node) > 1) {
       if (balance(node.left) < 0) {
-        repairs.push(`rotate left at ${node.left.key}`);
-        node = branch(node.key, rotateLeft(node.left), node.right);
+        node = turn('left', node.left.key, branch(node.key, rotateLeft(node.left), node.right));
       }
-      repairs.push(`rotate right at ${node.key}`);
-      return rotateRight(node);
+      return turn('right', node.key, rotateRight(node));
     }
-    if (balance(node) < -1) {
-      if (balance(node.right) > 0) {
-        repairs.push(`rotate right at ${node.right.key}`);
-        node = branch(node.key, node.left, rotateRight(node.right));
-      }
-      repairs.push(`rotate left at ${node.key}`);
-      return rotateLeft(node);
+    if (balance(node.right) > 0) {
+      node = turn('right', node.right.key, branch(node.key, node.left, rotateRight(node.right)));
     }
-    return node;
+    return turn('left', node.key, rotateLeft(node));
   }
 
-  function insert(node, key) {
+  const itself = tree => tree;
+  const besideRight = (node, whole) => left => whole(branch(node.key, left, node.right));
+  const besideLeft = (node, whole) => right => whole(branch(node.key, node.left, right));
+
+  function insert(node, key, whole = itself) {
     if (node === null) return branch(key);
-    if (key < node.key) return repair(branch(node.key, insert(node.left, key), node.right));
-    if (key > node.key) return repair(branch(node.key, node.left, insert(node.right, key)));
+    if (key < node.key) return repair(branch(node.key, insert(node.left, key, besideRight(node, whole)), node.right), whole);
+    if (key > node.key) return repair(branch(node.key, node.left, insert(node.right, key, besideLeft(node, whole))), whole);
     return node;
   }
 
-  function remove(node, key) {
+  function remove(node, key, whole = itself) {
     if (node === null) return null;
-    if (key < node.key) return repair(branch(node.key, remove(node.left, key), node.right));
-    if (key > node.key) return repair(branch(node.key, node.left, remove(node.right, key)));
+    if (key < node.key) return repair(branch(node.key, remove(node.left, key, besideRight(node, whole)), node.right), whole);
+    if (key > node.key) return repair(branch(node.key, node.left, remove(node.right, key, besideLeft(node, whole))), whole);
     if (!node.left || !node.right) return node.left ?? node.right;
     let next = node.right;
     while (next.left) next = next.left;
     repairs.push(`replace ${key} with its successor ${next.key}`);
-    return repair(branch(next.key, node.left, remove(node.right, next.key)));
+    return repair(branch(next.key, node.left, remove(node.right, next.key, besideLeft({ ...node, key: next.key }, whole))), whole);
   }
 
   function capture(message) {
-    steps.push({ root, repairs, message: repairs.length ? `${message} Then ${repairs.join(', ')}.` : message });
-    repairs = [];
+    if (turns && frames.length) {
+      const replaced = repairs.find(text => text.startsWith('replace'));
+      const opening = replaced ? `${message} Then ${replaced}.` : message;
+      frames.forEach((frame, k) => steps.push({ root: frame.root, repairs: [], message: k ? frame.message : `${opening} ${frame.message}` }));
+    } else steps.push({ root, repairs, message: repairs.length ? `${message} Then ${repairs.join(', ')}.` : message });
+    [repairs, frames] = [[], []];
   }
 
   for (const key of keys) {

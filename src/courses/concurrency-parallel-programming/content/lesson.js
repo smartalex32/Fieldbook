@@ -9,7 +9,7 @@ export function lesson({ sourceKeys, checks, takeaways, ...content }) {
   const entries = values => values.map(([title, text]) => ({ title, text }));
   return {
     markdown: true,
-    illustration: false,
+    illustration: Boolean(content.figureAfter),
     ...content,
     takeaways: takeaways.map(text => '- ' + text).join('\n'),
     concepts: entries(content.concepts),

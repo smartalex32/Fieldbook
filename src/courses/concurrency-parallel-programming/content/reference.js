@@ -11,7 +11,7 @@ export const glossary = [
   [['Invariant', 'invariants'], 'A condition maintained at externally observable boundaries.'],
   [['Critical section', 'critical sections'], 'Code accessing a shared invariant under a common protection rule.'],
   [['Mutex', 'mutexes'], 'A primitive allowing at most one owner at a time to enter protected code.'],
-  [['Semaphore', 'semaphores'], 'A synchronizer that controls acquisition and release of a count of permits.'],
+  [['Semaphore', 'semaphores'], 'A synchroniser that controls acquisition and release of a count of permits.'],
   [['Monitor', 'monitors'], 'A mutual-exclusion boundary with associated state and coordination for waiting on state changes.'],
   [['Data race', 'data races'], 'Conflicting memory accesses without the protection required by a particular language memory model.'],
   [['Race condition', 'race conditions'], 'A violation of intended behaviour that depends on timing or event order.'],
@@ -49,7 +49,7 @@ export const reference = {
     { title: 'Choose a coordination primitive', text: 'Guard a compound invariant with one shared protection rule. Use permits for capacity, predicate loops for conditions, and an atomic update for a suitable individual value.', lessonId: 'conc-mutual-exclusion-primitives' },
     { title: 'Check a wait graph', text: 'Draw an edge from the blocked participant to the owner. With one owner per mutex and no forced release, a cycle is deadlock. Acquire mutexes in a common global order to prevent cycles.', lessonId: 'conc-races-deadlocks-liveness' },
     { title: 'Control ownership and lifetime', text: 'Bound buffers and upstream retries, record admission outcomes, propagate cancellation, and join children before releasing their resources.', lessonId: 'conc-structured-concurrency' },
-    { title: 'Verify memory publication', text: 'Trace the ordinary write, the synchronizing operations, and the ordinary read. Verify that the reader acquires the actual publication.', lessonId: 'conc-memory-models-happens-before' },
+    { title: 'Verify memory publication', text: 'Trace the ordinary write, the synchronising operations, and the ordinary read. Verify that the reader acquires the actual publication.', lessonId: 'conc-memory-models-happens-before' },
     { title: 'Benchmark and replay', text: 'Use matched inputs and output checks for speed tests. Save the initial state and the exact step choices for a deterministic failure replay.', lessonId: 'conc-testing-sanitizers-determinism' },
   ],
   equations: [

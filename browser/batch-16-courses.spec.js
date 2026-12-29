@@ -35,3 +35,14 @@ test('the health lab keeps its diagnosis hidden until the learner asks for it', 
   await expect(lab.locator('.lab-metrics')).toContainText('node N12');
   await expect(lab.locator('.edge-event')).toContainText('Only the reading is old');
 });
+
+test('the Dst trace does not assign a NOAA G level', { tag: '@course:space-environment-space-weather' }, async ({ page }) => {
+  await page.goto('/#course/space-environment-space-weather/geomagnetic-storms-and-indices');
+  const lab = page.getByRole('region', { name: 'Compress the magnetosphere', exact: true });
+  const minimum = lab.locator('.lab-stage-badge');
+  await expect(minimum).toHaveText('Minimum Dst -469 nT');
+  await expect(lab).not.toContainText(/G[1-5]/);
+  await lab.getByRole('slider', { name: 'Cloud field Bz' }).press('End');
+  await expect(minimum).toHaveText('Minimum Dst -66.8 nT');
+  await expect(lab).not.toContainText(/G[1-5]/);
+});

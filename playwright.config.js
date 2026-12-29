@@ -6,6 +6,8 @@ const origin = 'http://127.0.0.1:' + port;
 
 export default defineConfig({
   testDir: './browser',
+  // CI machines vary: the same long journey takes 4 s here and can pass 30 s there.
+  timeout: process.env.CI ? 60_000 : 30_000,
   use: { baseURL: origin },
   webServer: {
     command: 'npm run dev -- --port ' + port + ' --strictPort',

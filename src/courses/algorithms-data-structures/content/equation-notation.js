@@ -91,7 +91,14 @@ export default {
     "V": "Number of vertices in the graph.",
     "E": "Number of edges in the graph.",
   },
+  "range-indexes": {
+    "\\operatorname{lowbit}": "The value of the lowest 1 bit in the binary form of an index. For 12, which is 1100, it is 4.",
+  },
+  "stream-summaries": {
+    "ε": "Allowed error of the estimate, as a fraction of the total stream weight.",
+  },
   "flows-and-cuts": {
+    "f": "Flow already sent along the edge.",
     "c": "Capacity of the edge in the chosen flow units.",
     "V": "Number of vertices in the network graph.",
     "E": "Number of edges in the network graph.",
@@ -103,6 +110,7 @@ export default {
     "E": "Number of edges in the graph.",
   },
   "matching-and-coding": {
+    "m": "Length of the pattern in symbols.",
     "n": "Length of the text being searched in symbols.",
   },
   "practice-and-performance": {

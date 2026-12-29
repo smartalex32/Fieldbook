@@ -446,6 +446,10 @@ export const MATERIALS = {
 /** Specific stiffness E/ρ in m²/s². */
 export const specificStiffness = material => material.modulusPa / material.density;
 
+/** Illustrative launcher requirement for Larkspur Concept. */
+export const MIN_LATERAL_FREQUENCY_HZ = 25;
+export const meetsLateralFrequency = frequencyHz => frequencyHz >= MIN_LATERAL_FREQUENCY_HZ;
+
 /** Natural frequency of a single mass on a spring: f = √(k/m) / 2π. */
 export function springFrequency({ stiffnessN_M, massKg }) {
   return Math.sqrt(stiffnessN_M / massKg) / (2 * Math.PI);
@@ -723,7 +727,7 @@ export function coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radia
     { key: 'array', label: 'Array power', value: arrayPowerW, limit: array.requiredW, unit: 'W', margin: arrayPowerW / array.requiredW - 1 },
     { key: 'battery', label: 'Depth of discharge', value: energy.maxDepthOfDischarge, limit: c.maxDepthOfDischarge, unit: '', margin: 1 - energy.maxDepthOfDischarge / c.maxDepthOfDischarge },
     { key: 'thermal', label: 'Instrument temperature', value: payloadK, limit: c.payloadMaxK, unit: 'K', margin: (c.payloadMaxK - payloadK) / (c.payloadMaxK - c.payloadMinK) },
-    { key: 'data', label: 'Daily data downlinked', value: data.downlinkGbit, limit: data.generatedGbit, unit: 'Gbit', margin: data.generatedGbit > 0 ? data.downlinkGbit / data.generatedGbit - 1 : Infinity },
+    { key: 'data', label: 'Daily downlink capacity', value: data.downlinkGbit, limit: data.generatedGbit, unit: 'Gbit', margin: data.generatedGbit > 0 ? data.downlinkGbit / data.generatedGbit - 1 : Infinity },
   ].map(check => ({ ...check, pass: check.margin >= 0 }));
   const binding = checks.reduce((low, check) => (check.margin < low.margin ? check : low));
   return {

@@ -26,6 +26,7 @@ export function check(program, { inputs = [] } = {}) {
   const walk = [];
   let constraintsTruncated = false;
   let nextVariable = 0;
+  const variables = [];
   const parent = new Map();
 
   const fail = (node, message, stage = 'names') => {
@@ -33,7 +34,7 @@ export function check(program, { inputs = [] } = {}) {
   };
 
   // Type variables live in a union-find forest. `find` returns the representative type.
-  const fresh = (hint) => ({ tag: 'var', id: ++nextVariable, hint });
+  const fresh = (hint) => { nextVariable += 1; variables.push({ name: `t${nextVariable}`, hint }); return { tag: 'var', id: nextVariable, hint }; };
   const find = (type) => {
     let current = type;
     while (current.tag === 'var' && parent.has(current.id)) current = parent.get(current.id);
@@ -47,12 +48,13 @@ export function check(program, { inputs = [] } = {}) {
     const a = find(left);
     const b = find(right);
     const entry = `${reason}: ${show(a)} = ${show(b)}`;
-    if (constraints.length < checkLimits.constraints) constraints.push({ line: node.line, col: node.col, text: entry });
+    if (constraints.length < checkLimits.constraints) constraints.push({ line: node.line, col: node.col, text: entry, reason, left: show(a), right: show(b) });
     else constraintsTruncated = true;
     if (a === b || (a.tag !== 'var' && a.tag === b.tag)) return true;
     if (a.tag === 'var') { parent.set(a.id, b); return true; }
     if (b.tag === 'var') { parent.set(b.id, a); return true; }
     node.invalidType = true;
+    node.expectedType = b.tag;
     fail(node, `Type mismatch in ${reason}: expected ${b.tag}, found ${a.tag}.`, 'types');
     return false;
   };
@@ -293,12 +295,13 @@ export function check(program, { inputs = [] } = {}) {
 
   return {
     ok: errors.length === 0,
-    walk: walk.map((entry) => ({ ...entry, label: entry.label ?? describeExpression(entry.node), type: entry.node.invalidType ? 'error' : entry.node.ty ?? 'unknown' })),
+    walk: walk.map((entry) => ({ ...entry, label: entry.label ?? describeExpression(entry.node), type: entry.node.invalidType ? 'error' : entry.node.ty ?? 'unknown', found: entry.node.ty })),
     resultType: program.resultType,
     errors,
     symbols: symbols.map((symbol) => ({ ...symbol, type: show(symbol.type) })),
     constraints,
     constraintsTruncated,
+    variables,
     signatures,
   };
 }

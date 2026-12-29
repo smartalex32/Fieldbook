@@ -6,6 +6,7 @@ import { formatInstruction } from './ir.js';
 
 const runtime = [
   '// Calx int arithmetic wraps to 32 bits. Division truncates and traps on a zero divisor.',
+  'const $print = value => console.log(String(value));',
   'const $div = (a, b) => { if (b === 0 || (a === -2147483648 && b === -1)) throw new Error("Calx trap"); return (a / b) | 0; };',
   'const $rem = (a, b) => { if (b === 0) throw new Error("Calx trap"); return (a % b) | 0; };',
 ];
@@ -152,8 +153,8 @@ export function toLlvm(module) {
     }
     lines.push('}');
     if (traps) lines.push(
-      '; Calx traps on a zero divisor. LLVM sdiv and srem are undefined in that case.',
-      '; LLVM also leaves INT_MIN with divisor -1 undefined for both operations.',
+      '; Calx traps on a zero divisor. LLVM gives sdiv and srem no meaning in that case.',
+      '; LLVM also gives INT_MIN with divisor -1 no meaning in both operations.',
       '; For that pair Calx division must trap and Calx remainder must return zero.',
       '; Production lowering needs explicit branches before the raw LLVM operations.',
     );
