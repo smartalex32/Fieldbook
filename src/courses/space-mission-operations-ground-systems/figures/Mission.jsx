@@ -72,9 +72,9 @@ function Phases() {
           <Label x={20} y={12} anchor="start">
             {name}
           </Label>
-          <Bar x={80} y={0} w={48} color={c.muted} />
-          <Bar x={128} y={0} w={252} />
-          <Label x={104} y={-12}>
+          <Bar x={80} y={0} w={i ? 48 : 192} color={c.muted} />
+          <Bar x={i ? 128 : 272} y={0} w={i ? 252 : 108} />
+          <Label x={i ? 104 : 176} y={-12}>
             D
           </Label>
           {i ? (
@@ -88,7 +88,7 @@ function Phases() {
               </Label>
             </>
           ) : (
-            <Label x={254} y={-12}>
+            <Label x={326} y={-12}>
               Phase E
             </Label>
           )}

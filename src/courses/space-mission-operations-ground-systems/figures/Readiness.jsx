@@ -115,17 +115,20 @@ function Release() {
 export function Guards({ width = 400, plan = true, station = true, age = null }) {
   const { ready } = guardCheck(plan, station, age);
   return (
-    <Events
-      width={width}
-      items={['Plan', 'Station', 'Age'].map((s, i) => [
-        s,
-        i === 2 ? (age === null ? 'Unknown' : age + ' min') : ready[i] ? 'Ready' : 'Missing',
-        ready[i] ? 'decision' : 'open',
-      ])}
-    />
+    <>
+      {['Plan','Station','Age'].map((name,i)=>{
+        const states=[plan ? 'Approved' : 'Missing',station ? 'Ready' : 'Unavailable',age === null ? 'Unknown' : age + ' min'];
+        const y=24+i*39;
+        return <g key={name}>
+          <Dot x={25} y={y} open={!ready[i]} color={ready[i]?c.secondary:c.accent} r={7}/>
+          <Label x={43} y={y+5} anchor="start">{name}</Label>
+          <Label x={width-20} y={y+5} anchor="end">{states[i]}</Label>
+        </g>
+      })}
+    </>
   );
 }
-export function Age({ width = 400, age = 7 }) {
+export function Age({ width = 400, age = 7, station = true }) {
   const x = v => 24 + (v * (width - 48)) / 10;
   return (
     <>
@@ -137,9 +140,9 @@ export function Age({ width = 400, age = 7 }) {
       {age !== null && <Dot x={x(age)} y={56} r={7} />}
       <Ruler x={x} values={[0, 2, 4, 6, 8, 10]} y={81} width={width} label="Minutes since reading" />
       <Label x={width / 2} y={167}>
-        Reception continues
+        {station ? 'Reception continues' : 'No reception'}
       </Label>
-      <Arrow x1={24} y1={190} x2={width - 24} y2={190} color={c.secondary} head={10} />
+      {station ? <Arrow x1={24} y1={190} x2={width - 24} y2={190} color={c.secondary} head={10} /> : <Label x={width/2} y={192}>Station unavailable</Label>}
     </>
   );
 }

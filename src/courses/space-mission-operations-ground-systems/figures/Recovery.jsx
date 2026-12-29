@@ -157,7 +157,7 @@ export function Checks({ width = 400, passes = 1, approved = true }) {
       width={width}
       items={['Prior', 'Latest', 'Approval'].map((name, i) => {
         const ok = i === 2 ? approved : passes >= 2 - i;
-        return [name, ok ? 'Valid' : 'Missing', ok ? 'decision' : 'open'];
+        return [name, ok ? (i === 2 ? 'Granted' : 'Valid') : 'Missing', ok ? 'decision' : 'open'];
       })}
     />
   );

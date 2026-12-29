@@ -9,7 +9,7 @@ export const diagrams = {
   ],
   'phase-strip': [
     'Where launch falls',
-    'On the NASA rail the early checks, commissioning and regular work all fit inside Phase E. The European rail separates commissioning from routine use.',
+    'NASA Phase D continues through checkout in orbit. ECSS Phase E starts at launch and separates commissioning (E1) from routine use (E2).',
   ],
   'staffing-strip': [
     'Who needs to be on shift?',
@@ -333,7 +333,7 @@ export const diagrams = {
   ],
   'auto-gates': [
     'Two out of three checks',
-    'The plan and the station are ready. The open ring marks missing evidence about the age of the sample. The next step stays on hold.',
+    'The plan is approved and the station is ready. The open ring marks missing evidence about the age of the sample. The next step stays on hold.',
   ],
   'age-rule': [
     'Keep listening during a hold',

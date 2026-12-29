@@ -10,12 +10,15 @@ export function GuardLab({ initialAge }) {
   const age = known ? minutes : null;
   const { eligible, ready } = guardCheck(plan, station, age);
   const count = ready.filter(Boolean).length;
+  const reasons = ['plan missing', 'station unavailable', known ? 'sample too old' : 'sample time missing']
+    .filter((_, i) => !ready[i]);
+  const reception = station ? 'Reception continues.' : 'No reception without a station.';
   return (
     <CaseLab
       title="Uplink"
       reading={eligible ? 'Eligible' : 'Hold'}
       height={341}
-      label={`${count} of 3 checks passed · reception continues`}
+      label={`${count} of 3 checks passed · ${reception}`}
       controls={
         <>
           <Segmented
@@ -48,13 +51,13 @@ export function GuardLab({ initialAge }) {
           />
         </>
       }
-      note={`${count} of 3 checks passed. ${!known ? 'The sample time is missing.' : minutes > 2 ? 'Age exceeds the limit by ' + (minutes - 2) + ' min.' : 'Age meets the two-minute rule.'}`}
+      note={`${count} of 3 checks passed. ${eligible ? 'Eligible for uplink.' : 'Hold for ' + reasons.join(', ') + '.'} ${reception}`}
     >
       {width => (
         <>
           <Guards width={width} age={age} plan={plan} station={station} />
           <g transform="translate(0 128)">
-            <Age width={width} age={age} />
+            <Age width={width} age={age} station={station} />
           </g>
         </>
       )}
