@@ -1,5 +1,9 @@
 import { solarArraySizing, energyTimeline, STEFAN_BOLTZMANN } from './models.js';
 
+// Current at a 28 V interface, in amperes. Times are milliseconds since switch-on.
+export const cameraCurrent = 50 / 28;
+export const cameraStart = end => [[0, 2], [10, 2], [10, cameraCurrent], [end, cameraCurrent]];
+
 // Displacements from the initial balance point. All other masses stay put.
 export const shiftMm = offsetM => (1000 * 1.5 * offsetM) / 83.4;
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATERIALS } from '../src/courses/spacecraft-systems-engineering/labs/models.js';
 import {
+  cameraCurrent, cameraStart,
   chargeCurve,
   emission,
   extensionMicrons,
@@ -84,4 +85,12 @@ test('area, volume and inertia scale with different powers of length', () => {
   assert.deepEqual(scaledBody(1), { area: 2, volume: 0.2, inertia: 16 });
   assert.deepEqual(scaledBody(0.5), { area: 0.5, volume: 0.025, inertia: 0.5 });
   assert.equal(scaledBody(0.25).inertia, 1 / 64);
+});
+
+test('each switch and connector trace uses the full imaging load after a ten millisecond pulse', () => {
+  assert.equal(cameraCurrent.toFixed(2), '1.79');
+  assert.equal(cameraCurrent, (42 + 8) / 28);
+  for (const end of [50, 200]) {
+    assert.deepEqual(cameraStart(end), [[0, 2], [10, 2], [10, cameraCurrent], [end, cameraCurrent]]);
+  }
 });

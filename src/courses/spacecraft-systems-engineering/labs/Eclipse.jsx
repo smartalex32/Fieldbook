@@ -4,7 +4,7 @@ import { drawEarthDisc, drawVector, graticule, haloLabel } from '../../../compon
 import {
   DualStage, Lab, PlaybackBar, PlotStage, Slider, Trace, fixed, format, niceScale, percent, tone, usePlayhead,
 } from './LabParts.jsx';
-import { EARTH_RADIUS_KM, batteryCapacity, eclipseCurve, eclipseGeometry, solarArraySizing } from './models.js';
+import { EARTH_RADIUS_KM, eclipseCurve, eclipseGeometry } from './models.js';
 
 /** True when a point at orbit angle theta (0 = anti-Sun) lies inside the ideal cylindrical umbra. */
 function inUmbra(theta, ratio, betaRad) {
@@ -13,7 +13,7 @@ function inUmbra(theta, ratio, betaRad) {
   return u > 0 && v * v + u * u * Math.sin(betaRad) ** 2 < 1;
 }
 
-function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, criticalDeg, theta, shadowed }) {
+function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, criticalDeg, theta }) {
   const beta = betaDeg * Math.PI / 180;
   const mainH = Math.round(height * 0.64);
   const cx = width * 0.4;
@@ -56,14 +56,14 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
   });
   haloLabel(ctx, colors, 'Sunlight', 8, cy - 0.62 * R - 8, { align: 'left', color: colors.signalInk, size: 10.5, weight: 600 });
 
-  ctx.strokeStyle = colors.secondary;
+  ctx.strokeStyle = colors.signal;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
 
   // Eclipse arc along the orbit.
-  ctx.strokeStyle = colors.signal;
+  ctx.strokeStyle = colors.wave;
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   let open = false;
@@ -87,13 +87,16 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
     haloLabel(ctx, colors, 'Umbra', Math.min(width - 8, cx + r + 10), cy + 4, { align: 'left', color: colors.wave, size: 10.5, weight: 600 });
   }
 
+  if (ratio * Math.sin(beta) < 1) {
+    haloLabel(ctx, colors, 'Dark arc', cx + r + 14, cy + 4, { align: 'left', size: 11, color: colors.wave });
+  }
   // Spacecraft with solar wings, drawn along the orbit tangent.
   const sx = cx + r * Math.cos(theta);
   const sy = cy - r * Math.sin(theta);
   ctx.save();
   ctx.translate(sx, sy);
   ctx.rotate(-theta);
-  ctx.fillStyle = shadowed ? colors.muted : colors.wave;
+  ctx.fillStyle = colors.ink;
   ctx.strokeStyle = colors.surface;
   ctx.lineWidth = 1.5;
   ctx.fillRect(-2, -11, 4, 22);
@@ -155,7 +158,7 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
   ctx.stroke();
   const far = [ex + chord * Math.cos(beta), sy0 - chord * Math.sin(beta)];
   const farShadowed = ratio * Math.sin(beta) < 1;
-  ctx.fillStyle = farShadowed ? colors.signal : colors.success;
+  ctx.fillStyle = farShadowed ? colors.wave : colors.signal;
   ctx.beginPath();
   ctx.arc(far[0], far[1], 4, 0, Math.PI * 2);
   ctx.fill();
@@ -168,7 +171,7 @@ function drawOrbitScene({ ctx, width, height, colors }, { ratio, betaDeg, critic
   haloLabel(ctx, colors, 'β', ex + (chord + 20) * Math.cos(beta / 2), sy0 - (chord + 20) * Math.sin(beta / 2) + 4,
     { size: 11, color: colors.ink, weight: 600 });
   haloLabel(ctx, colors, farShadowed ? 'anti-Sun point in shadow' : 'orbit clears the shadow', width - 8, height - 8,
-    { align: 'right', size: 10, color: farShadowed ? colors.signalInk : colors.success, weight: 600 });
+    { align: 'right', size: 10, color: farShadowed ? colors.wave : colors.signalInk, weight: 600 });
 }
 
 function OrbitBench({ ratio, betaDeg, orbit }) {
@@ -177,8 +180,8 @@ function OrbitBench({ ratio, betaDeg, orbit }) {
   const theta = Math.PI + 2 * Math.PI * playhead.time / period;
   const shadowed = inUmbra(theta, ratio, betaDeg * Math.PI / 180);
   const draw = useCallback(frame => drawOrbitScene(frame, {
-    ratio, betaDeg, criticalDeg: orbit.criticalBetaDeg, theta, shadowed,
-  }), [ratio, betaDeg, orbit.criticalBetaDeg, theta, shadowed]);
+    ratio, betaDeg, criticalDeg: orbit.criticalBetaDeg, theta,
+  }), [ratio, betaDeg, orbit.criticalBetaDeg, theta]);
   return <PlotStage formula="Shadow at the current position" status={shadowed ? 'IN UMBRA' : 'SUNLIT'} tone={shadowed ? 'signal' : 'success'}>
     <LabCanvas draw={draw} className="spacecraft-canvas"
       label={`Orbit plane view at beta ${betaDeg} degrees with the Earth's cylindrical shadow, the eclipse arc and a side view comparing beta with the critical angle ${fixed(orbit.criticalBetaDeg, 1)} degrees`} />
@@ -192,34 +195,25 @@ function OrbitBench({ ratio, betaDeg, orbit }) {
 export default function Eclipse() {
   const [altitudeKm, setAltitude] = useState(550);
   const [betaDeg, setBeta] = useState(0);
-  const [eclipseLoadW, setLoad] = useState(48);
-  const [allowedPercent, setAllowed] = useState(30);
   const orbit = eclipseGeometry({ altitudeKm, betaDeg });
-  const battery = batteryCapacity({ eclipseLoadW, eclipseMin: orbit.eclipseMin, depthOfDischarge: allowedPercent / 100 });
-  const { requiredW } = solarArraySizing({ ...orbit, eclipseLoadW, sunLoadW: 53.26 });
   const minutes = format('min', 2);
   const ratio = (EARTH_RADIUS_KM + altitudeKm) / EARTH_RADIUS_KM;
   const y = niceScale(0, 40, 4);
-  return <Lab scope="Find how much battery capacity a circular orbit needs in darkness. The sunlight travels in parallel rays."
+  return <Lab scope="Find how long a circular orbit spends in Earth’s shadow."
     controls={<>
       <Slider name="Orbit altitude" min={350} max={1200} step={50} value={altitudeKm} onChange={setAltitude} format={format('km')} />
       <Slider name="Solar beta magnitude" min={0} max={90} value={betaDeg} onChange={setBeta} format={format('°')} />
-      <Slider name="Eclipse load" min={0} max={60} value={eclipseLoadW} onChange={setLoad} format={format('W')} />
-      <Slider name="Allowed depth of discharge" min={15} max={50} value={allowedPercent} onChange={setAllowed} format={value => value + '%'} />
     </>}
     metrics={[
       ['Modelled eclipse', orbit.eclipseMin ? minutes(orbit.eclipseMin) + ' · ' + percent(orbit.eclipseFraction) : 'Full sun (0 min eclipse)', orbit.eclipseMin ? 'signal' : 'success'],
-      ['Sunlit recharge window', minutes(orbit.sunMin)],
+      ['Time in sunlight', minutes(orbit.sunMin)],
       ['Critical beta angle', fixed(orbit.criticalBetaDeg, 2) + '°', 'primary'],
-      ['Minimum eclipse battery capacity', battery.capacityWh ? fixed(battery.capacityWh, 1) + ' Wh' : 'Standby sizing only'],
-      ['Required sunlit array power', fixed(requiredW, 1) + ' W'],
     ]}
-    assumptions="The top view shows where the shadow cuts the orbit plane. Earth is a sphere of radius 6,378.137 km. We ignore partial shadow and the atmosphere. The symbol β means beta, and β* marks the angle where the orbit clears the shadow. Capacity uses 90% discharge efficiency. Array power uses a constant 53.26 W sunlit load and path efficiencies of 85% direct and 65% stored."
+    assumptions="The top view shows where the shadow cuts the orbit plane. Earth is a sphere of radius 6,378.137 km. We ignore partial shadow and the atmosphere. The symbol β means beta, and β* marks the angle where the orbit clears the shadow."
     headers={['Model estimate', 'Value']}
     rows={[
       ['Orbital period', minutes(orbit.periodMin)], ['Eclipse', minutes(orbit.eclipseMin)], ['Sunlit', minutes(orbit.sunMin)],
-      ['Eclipse energy at load', fixed(battery.eclipseEnergyWh, 2) + ' Wh'], ['Battery energy drawn', fixed(battery.drawnWh, 2) + ' Wh'],
-      ['Required sunlit output', fixed(requiredW, 2) + ' W'],
+      ['Critical beta angle', fixed(orbit.criticalBetaDeg, 2) + '°'],
     ]}>
     <DualStage>
       <OrbitBench ratio={ratio} betaDeg={betaDeg} orbit={orbit} />

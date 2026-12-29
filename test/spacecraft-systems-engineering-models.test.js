@@ -371,3 +371,17 @@ test('exactly perpendicular and vertical orientations both remove the gravity gr
     assert.equal(torques.total, 0);
   }
 });
+
+test('the first full orbit can reject power while the next two fail to recharge', () => {
+  const run = energyTimeline({ periodMin: 95.6, eclipseMin: 35.6, arrayPowerW: 85, sunLoadW: 53, eclipseLoadW: 48, capacityWh: 120 });
+  const charge = samples => samples.map(value => +(100 * value).toFixed(1));
+  assert.deepEqual(charge(run.sunEndSoc), [100, 97.6, 95.3]);
+  assert.deepEqual(charge(run.sunriseSoc), [73.6, 71.3, 68.9]);
+  assert.deepEqual(run.shuntedWhByOrbit.map(value => +value.toFixed(2)), [32, 0, 0]);
+  assert.equal(run.recharges, false);
+  near(run.shuntedWh, 32, 1e-9);
+  const continuous = energyTimeline({ periodMin: 95.6, eclipseMin: 0, arrayPowerW: 53, sunLoadW: 53, eclipseLoadW: 48, capacityWh: 120 });
+  assert.deepEqual(continuous.sunriseSoc, continuous.sunEndSoc);
+  assert.deepEqual(continuous.shuntedWhByOrbit, [0, 0, 0]);
+  assert.equal(continuous.recharges, true);
+});

@@ -82,7 +82,7 @@ function PowerView() {
       <BudgetBars label="Orbit-average loads and peak compared with the average load allowance" unit="W" max={100} limit={limit}
         limitTag="Allowance 60 W" limitLabel="Average load allowance" bars={[
           { name: 'Orbit-average load', valueTone: within ? tone.success : tone.danger, parts: [
-            { key: 'bus', label: 'Bus average', value: 48 + spareW, tone: tone.lime },
+            { key: 'bus', label: 'Standby', value: 48 + spareW, tone: tone.lime },
             { key: 'imaging', label: 'Imaging share', value: 42 * imaging / 95.6, tone: tone.lime, estimate: true },
             { key: 'downlink', label: 'Downlink share', value: 30 * downlink / 95.6, tone: tone.lime, outline: true },
           ] },
