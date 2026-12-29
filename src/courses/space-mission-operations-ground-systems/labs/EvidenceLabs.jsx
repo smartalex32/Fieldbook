@@ -308,7 +308,6 @@ const limitWindows = {
   glitch: ['First glitch', 285, 320],
   excursion: ['Sustained excursion', 1090, 1170],
 };
-const isGlitch = minute => minute >= 300 && minute <= 301 || minute === 900;
 
 /** Alarm state per minute: an alert latches from its event until the reading returns to or below the limit. */
 function alarmStates(values, result, yellow, red) {
@@ -327,7 +326,7 @@ function alarmStates(values, result, yellow, red) {
 
 function LimitPlot({ first, last, cursor, yellow, red, result }) {
   const step = last - first;
-  const ticks = niceTicks(first, last, 4).filter(value => value >= first && value <= last);
+  const ticks = first === 0 ? [0, 360, 720, 1080, 1440] : niceTicks(first, last, 3).filter(value => value >= first && value <= last);
   const rows = oneDay.slice(first, last + 1).map((temperature, index) => ({ temperature, minute: index + first }));
   const isVisible = minute => minute >= first && minute <= last;
   const states = alarmStates(oneDay, result, yellow, red);
@@ -338,60 +337,31 @@ function LimitPlot({ first, last, cursor, yellow, red, result }) {
     if (state && lastSpan && lastSpan.state === state && lastSpan.end === minute) lastSpan.end = minute + 1;
     else if (state) spans.push({ state, start: minute, end: minute + 1 });
   }
-  const firstReal = [...result.yellowEvents].find(minute => !isGlitch(minute) && isVisible(minute));
-  const firstAction = [...result.redEvents].find(minute => !isGlitch(minute) && isVisible(minute));
-  const callouts = [
-    ...[...result.yellowEvents, ...result.redEvents].filter(minute => isGlitch(minute) && isVisible(minute))
-      .filter((minute, index, list) => list.indexOf(minute) === index).map(minute => ({ minute, text: 'Glitch', tone: muted })),
-    ...(firstReal !== undefined ? [{ minute: firstReal, text: 'Caution', tone: 'var(--lab-signal-ink, var(--warm))' }] : []),
-    ...(firstAction !== undefined ? [{ minute: firstAction, text: 'Action', tone: danger }] : []),
-  ].sort((a, b) => a.minute - b.minute);
   return <Axes fitContainer height={322} yUnit="Battery temperature (°C)"
-    label="Synthetic battery temperature samples, two high limits, alarms, the inspection cursor, and an alarm-state strip with event callouts"
+    label="Synthetic battery temperature samples, two high limits, alarms, the inspection cursor, and an alarm-state strip at one-minute intervals"
     xLabel="Elapsed time (min)" yLabel="Battery temperature (°C)" xTicks={ticks} compactXTicks={ticks}
     yTicks={[16, 21, 26, 31, 36]} xDomain={[first, last + 1]} yDomain={[11, 36]}>
     {(x, y, top, bottom, left, right) => {
       const stripTop = y(14.6);
       const stripHeight = y(12) - stripTop;
-      const rowsUsed = [];
-      const eventMinutes = [...result.yellowEvents, ...result.redEvents].filter(isVisible);
-      const labelsLeft = eventMinutes.filter(minute => minute > (first + last) / 2).length >= eventMinutes.length / 2;
-      const labelX = labelsLeft ? left + 4 : right - 4;
-      const labelAnchor = labelsLeft ? 'start' : 'end';
-      const placed = callouts.map(callout => {
-        const cx = x(callout.minute);
-        const w = textWidth(callout.text) + 6;
-        let row = 0;
-        while (rowsUsed[row] !== undefined && rowsUsed[row] > cx - w / 2) row++;
-        rowsUsed[row] = cx + w / 2;
-        return { ...callout, cx, row };
-      });
       return <>
         <rect x={left} y={top} width={right - left} height={Math.max(0, y(red) - top)} fill={danger} fillOpacity=".08" />
         <rect x={left} y={y(red)} width={right - left} height={Math.max(0, y(yellow) - y(red))} fill={signal} fillOpacity=".07" />
         <line x1={left} x2={right} y1={y(yellow)} y2={y(yellow)} stroke={signal} strokeWidth="1.6" strokeDasharray="7 4" />
         <line x1={left} x2={right} y1={y(red)} y2={y(red)} stroke={danger} strokeWidth="1.6" strokeDasharray="7 4" />
-        <T x={labelX} y={y(yellow) - y(red) < 15 ? y(yellow) + 14 : y(yellow) - 5} anchor={labelAnchor} tone="var(--lab-signal-ink, var(--warm))" weight={650}>caution {yellow} °C</T>
-        <T x={labelX} y={y(red) - 5} anchor={labelAnchor} tone={danger} weight={650}>action {red} °C</T>
         <line x1={left} x2={right} y1={y(15.4)} y2={y(15.4)} stroke={axis} />
-        <polyline points={trace(rows, x, y, row => row.minute + 0.5, row => row.temperature)} fill="none" stroke={secondary}
+        <polyline points={trace(rows, x, y, row => row.minute, row => row.temperature)} fill="none" stroke={secondary}
           strokeWidth="1.8" strokeLinejoin="round" />
         {rows.filter((_, index) => step < 100 || index % 30 === 0).map(({ minute, temperature }) =>
-          <circle key={minute} cx={x(minute + 0.5)} cy={y(temperature)} r="2.2" fill={secondary} />)}
+          <circle key={minute} cx={x(minute)} cy={y(temperature)} r="2.2" fill={secondary} />)}
         {result.yellowEvents.filter(isVisible).map(minute =>
-          <rect key={minute} x={x(minute + 0.5) - 4} y={y(oneDay[minute]) - 4} width="8" height="8" fill={signal} stroke={ink} strokeWidth="1" />)}
+          <rect key={minute} x={x(minute) - 4} y={y(oneDay[minute]) - 4} width="8" height="8" fill={signal} stroke={ink} strokeWidth="1" />)}
         {result.redEvents.filter(isVisible).map(minute =>
-          <path key={minute} d={`M${x(minute + 0.5)} ${y(oneDay[minute]) - 7}l5.5 9h-11Z`} fill={danger} stroke={ink} strokeWidth="1" />)}
-        <line x1={x(cursor + 0.5)} x2={x(cursor + 0.5)} y1={top} y2={y(15.4)} stroke={ink} strokeWidth="1.2" strokeDasharray="2 3" />
+          <path key={minute} d={`M${x(minute)} ${y(oneDay[minute]) - 7}l5.5 9h-11Z`} fill={danger} stroke={ink} strokeWidth="1" />)}
+        {isVisible(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={y(15.4)} stroke={ink} strokeWidth="1.2" strokeDasharray="2 3" />}
         <rect x={left} y={stripTop} width={right - left} height={stripHeight} fill={grid} fillOpacity=".7" />
-        {spans.map(span => <rect key={span.start} x={x(span.start)} y={stripTop} width={Math.max(2, x(span.end) - x(span.start))} height={stripHeight}
+        {spans.map(span => <rect key={span.start} x={x(span.start)} y={stripTop} width={x(span.end) - x(span.start)} height={stripHeight}
           fill={span.state === 2 ? danger : signal} fillOpacity=".85" />)}
-        <T x={left + 4} y={stripTop + stripHeight / 2 + 3.5} size={9.5} tone={ink} weight={650}>ALARM</T>
-        {placed.map(callout => <g key={callout.text + callout.minute}>
-          <line x1={callout.cx} x2={callout.cx} y1={stripTop - 1} y2={y(16.2) - callout.row * 13 + 2} stroke={callout.tone} strokeWidth="1" />
-          <T x={Math.min(right - 2, Math.max(left + 2, callout.cx))} y={y(16.2) - callout.row * 13}
-            anchor={callout.cx > right - 30 ? 'end' : callout.cx < left + 30 ? 'start' : 'middle'} tone={callout.tone} weight={700}>{callout.text}</T>
-        </g>)}
       </>;
     }}
   </Axes>;
@@ -414,10 +384,16 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
       status={`${clockTime(cursor * 60).slice(0, 5)} · ${fixed(atCursor, 2)} °C`} tone={cursorTone}
       captionLeft={`${result.yellowEvents.length} caution · ${result.redEvents.length} action · ${result.falseAlarms} from glitches`}
       captionRight={result.alarmDelayMin === null ? 'Sustained event not detected' : `Sustained event detected after ${result.alarmDelayMin} min`}>
-      <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
+      <div className="ops-stage-stack">
+        <LimitPlot first={first} last={last} cursor={cursor} yellow={yellow} red={red} result={result} />
+        {window === 'day' && <>
+          <p className="lab-caption">First sustained rise · minutes 1096–1111</p>
+          <LimitPlot first={1096} last={1111} cursor={cursor} yellow={yellow} red={red} result={result} />
+        </>}
+      </div>
     </PlotStage>
-    <Legend items={[['Observed samples', secondary], ['Caution limit and alert (square)', signal, 'dashed'],
-      ['Action limit and alert (triangle)', danger, 'dashed'], ['Inspection cursor', ink, 'dotted'], ['Alarm state', danger, 'band']]} />
+    <Legend items={[['Observed samples', secondary], [`Caution ${yellow} °C (square)`, signal, 'dashed'],
+      [`Action ${red} °C (triangle)`, danger, 'dashed'], ['Inspection cursor', ink, 'dotted'], ['Caution active', signal, 'band'], ['Action active', danger, 'band']]} />
     <Controls>
       <Slider name="Persistence (samples)" min={1} max={8} value={persistence} onChange={setPersistence} />
       <Slider name="Yellow caution (°C)" min={24} max={28} value={yellow} format={value => value + ' °C'} onChange={setYellow} />
@@ -443,7 +419,7 @@ export function LimitsLab({ initialPersistence, initialCaution, initialAction, i
 
 const dailyMeans = dailyAverageTemperatures();
 const forecastEnd = 150;
-const dayValue = value => value === null ? 'No upward crossing' : 'Day ' + fixed(value, 1);
+const dayValue = value => value === null ? 'No upward crossing' : 'Day ' + fixed(value, 2);
 
 function TrendPlot({ fit, days, threshold }) {
   const start = dailyMeans.length - days;
@@ -468,10 +444,8 @@ function TrendPlot({ fit, days, threshold }) {
       const crossX = projected ? x(fit.crossingDay) : null;
       return <>
         <rect x={x(59)} y={top} width={x(forecastEnd) - x(59)} height={bottom - top} fill={ink} fillOpacity=".035" />
-        <T x={x(59) + 5} y={top + 12} size={10}>forecast</T>
         <polygon points={bandPoints} fill={wave} fillOpacity=".15" />
         <line x1={left} x2={right} y1={y(threshold)} y2={y(threshold)} stroke={signal} strokeWidth="1.8" strokeDasharray="7 4" />
-        <T x={left + 6} y={y(threshold) - 6} tone="var(--lab-signal-ink, var(--warm))" weight={650}>review {threshold} °C</T>
         <line x1={x(start)} x2={x(59)} y1={y(centre(start))} y2={y(centre(59))} stroke={wave} strokeWidth="2.4" />
         <line x1={x(59)} x2={x(forecastEnd)} y1={y(centre(59))} y2={y(centre(forecastEnd))} stroke={wave} strokeWidth="2" strokeOpacity=".75" />
         {early !== null && late > early && <g>
@@ -480,9 +454,6 @@ function TrendPlot({ fit, days, threshold }) {
         {projected && <g>
           <line x1={crossX} x2={crossX} y1={y(threshold)} y2={bottom} stroke={danger} strokeWidth="1.5" strokeDasharray="4 3" />
           <circle cx={crossX} cy={y(threshold)} r="5" fill={danger} stroke={plotFill} strokeWidth="2" />
-          <T x={crossX > right - 70 ? crossX - 8 : crossX + 8} y={y(threshold) + 18} anchor={crossX > right - 70 ? 'end' : 'start'} tone={danger} weight={700}>
-            day {fixed(fit.crossingDay, 0)}
-          </T>
         </g>}
         {dailyMeans.map((value, index) => index < start
           ? <rect key={index} x={x(index) - 2.5} y={y(value) - 2.5} width="5" height="5" fill={plotFill} stroke={muted} />
@@ -499,12 +470,12 @@ export function TrendLab({ initialDays, initialThreshold }) {
   const crossing = fit.status === 'already-at-or-above' ? 'At or above at latest fitted day' : dayValue(fit.crossingDay);
   const tone = fit.status === 'already-at-or-above' ? 'danger' : fit.status === 'projected' && fit.crossingDay <= forecastEnd ? 'signal' : 'success';
   return <OpsLab>
-    <PlotStage formula={`T(d) = ${fixed(fit.intercept, 2)} + ${fixed(fit.slope, 3)}·d`} status={`Crossing · ${crossing}`} tone={tone}
+    <PlotStage formula={`y = ${fixed(fit.intercept, 2)} + ${fixed(fit.slope, 3)}·x`} status={`Crossing · ${crossing}`} tone={tone}
       captionLeft={`Fitted days ${60 - days}–59`} captionRight="Band: slope ± 2 standard errors">
       <TrendPlot fit={fit} days={days} threshold={threshold} />
     </PlotStage>
-    <Legend items={[['Observed and fitted', secondary, 'marker'], ['Earlier observations (square)', muted, 'marker'],
-      ['Model trend', wave], ['Slope sensitivity band', wave, 'band'], ['Decision threshold', signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
+    <Legend items={[['Observed and fitted', secondary, 'marker'], ['Earlier observations', muted, 'square'],
+      ['Model trend', wave], ['Slope sensitivity band', wave, 'band'], [`Review at ${threshold} °C`, signal, 'dashed'], ['Crossing day', danger, 'dotted']]} />
     <Controls>
       <Slider name="Days used in fit" min={10} max={60} value={days} format={value => value + ' days'} onChange={setDays} />
       <Slider name="Review threshold (°C)" min={22} max={32} value={threshold} format={value => value + ' °C'} onChange={setThreshold} />
@@ -516,7 +487,7 @@ export function TrendLab({ initialDays, initialThreshold }) {
       ['Model slope sensitivity', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
     ]} />
     <Scope>Observed synthetic daily means · Model linear fit with a two-standard-error slope sensitivity · Decision review threshold.</Scope>
-    <p className="lab-caption">Latest observed mean is on day 59. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures, and the thick threshold segment spans its earliest to latest crossing. It omits seasonal and calibration changes.</p>
+    <p className="lab-caption">Latest observed mean is on day 59. The temperature scale adjusts to the fit. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures, and the thick threshold segment spans its earliest to latest crossing. It omits seasonal and calibration changes.</p>
     <Ledger label="Inspect daily means and fitted values" columns={['Day', 'Observed mean (°C)', 'Used in fit', 'Fitted mean (°C)']}
       rows={dailyMeans.map((value, day) => [day, fixed(value, 2), day >= 60 - days ? 'Yes' : 'No',
         day >= 60 - days ? fixed(fit.intercept + day * fit.slope, 2) : '—'])} />

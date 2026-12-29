@@ -243,4 +243,36 @@ export const diagrams = {
     'What makes a new revision?',
     'The first two sends carry the same revision B. Revision C has its own identity. The agency ends up with two distinct revisions.',
   ],
+  'old-sample': [
+    'Is either reading recent enough?',
+    'At minute 7 the older sample is seven minutes old. Only the sample from minute 6 meets the two-minute rule.',
+  ],
+  'time-zoom': [
+    'One minute out of sixty',
+    'One minute at 32 °C and 59 at 20 °C average just 20.2 °C. The enlarged trace shows how long the spike lasted.',
+  ],
+  'settle-window': [
+    'Waiting for temperatures to settle',
+    'A reading one minute after the switch leaves nine minutes before the settled rule applies. Record it while you wait.',
+  ],
+  'mode-limit': [
+    'One reading against two limits',
+    'At 27 °C the reading is 5 °C below the imaging limit but 2 °C above the safe-mode limit. The dashed mark shows the reading.',
+  ],
+  'threshold-stair': [
+    'Which samples count?',
+    'The dashed line marks 26 °C. Minute 1 is the first high sample. The next reading drops below the line.',
+  ],
+  'run-counter': [
+    'Restart the count after a dip',
+    'The count returns to zero at minute 2. The next three high readings give an alert at minute 5, two minutes after the rise.',
+  ],
+  'trend-line': [
+    'Day of crossing or days to go?',
+    'The dot on day 59 marks the end of the record. At 0.06 °C per day the line reaches 26 °C on day 100, another 41 days away.',
+  ],
+  'slope-pivot': [
+    'Two rates through one point',
+    'From day 54.5 at 23.27 °C the steeper solid line gains 0.07 °C a day and reaches 26 °C on day 93.5. The dotted line gains 0.05 °C a day and arrives on day 109.1.',
+  ],
 };

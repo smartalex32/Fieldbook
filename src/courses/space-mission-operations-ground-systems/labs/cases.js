@@ -26,3 +26,9 @@ export function deliveryHistory(received, next) {
   const sends = received && next === 'B' ? ['B'] : ['B', next];
   return { sends, stored: new Set(sends).size };
 }
+
+export function modeCheck(safe, elapsed) {
+  const limit = safe ? 25 : 32;
+  const wait = Math.max(0, 10 - elapsed);
+  return { limit, wait, reading: wait ? 'Pending' : 27 > limit ? 'Caution' : 'Clear' };
+}

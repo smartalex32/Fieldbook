@@ -9,7 +9,9 @@ import Planning from './figures/Planning.jsx';
 import Tracking from './figures/Tracking.jsx';
 import Packets from './figures/Packets.jsx';
 import Products from './figures/Products.jsx';
+import Health from './figures/Health.jsx';
 const drawings = {
+  ...Health,
   ...Products,
   ...Packets,
   ...Tracking,
