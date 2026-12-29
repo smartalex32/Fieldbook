@@ -87,7 +87,7 @@ export default function CoupledTrade() {
   const trade = coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay });
   if (!trade) return <p role="status">Choose a positive battery and radiator size and an imaging duration within sunlight.</p>;
   const failures = trade.checks.filter(check => !check.pass).length;
-  return <Lab scope="Inputs: orbit, instrument needs and supplied contact scenario. Model: five coupled resource checks. Decision: a feasible imaging schedule."
+  return <Lab scope="Inputs: orbit, instrument needs and supplied contact scenario. Model: five coupled resource checks. Decision: does the proposed imaging time fit these budgets?"
     controls={<>
       <Slider name="Imaging per orbit" min={0} max={20} value={imagingMinPerOrbit} onChange={setImaging} format={format('min')} />
       <Slider name="Solar array area" min={0.24} max={0.75} step={0.01} value={arrayAreaM2} onChange={setArray} format={format('m²', 2)} />
@@ -102,7 +102,7 @@ export default function CoupledTrade() {
       ['Planned science time', fixed(trade.scienceMinPerDay, 1) + ' min/day', 'primary'],
       ['Continuous heater estimate', fixed(trade.heaterW, 2) + ' W'],
     ]}
-    assumptions="Input scenario uses a 550 km circular orbit with 35.6 min worst-case eclipse. Instrument heating is an orbit-average, one-node estimate. The 48 W base load includes 8 W of payload standby. Both power checks use 85% direct-path, 85% charge and 90% discharge efficiency. The battery starts full and is followed for three orbits. Bars are capped at ±100%; the table preserves exact margins. Contact availability and confirmation are external."
+    assumptions="Input scenario uses a 550 km circular orbit with 35.6 min worst-case eclipse. Instrument heating is an orbit-average, one-node estimate. The 48 W base load includes 8 W of payload standby. Both power checks use 85% direct-path, 85% charge and 90% discharge efficiency. The battery starts full and is followed for three orbits. Bars are capped at ±100%; the table preserves exact margins. The data check uses daily totals. Confirm the contacts and check recorder fill between them separately."
     headers={['Check', 'Model or supply', 'Limit or demand', 'Margin', 'Decision']}
     rows={trade.checks.map(check => [
       check.label, shownValue(check, check.value), shownValue(check, check.limit),

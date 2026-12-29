@@ -18,7 +18,7 @@ export default function ThermalTransient() {
   const [absorbedEclipseW, setEclipse] = useState(12);
   const [heaterPower, setHeater] = useState(35);
   const [enabled, setEnabled] = useState('on');
-  const [setpointC, setSetpoint] = useState(2);
+  const [setpointC, setSetpoint] = useState(10);
   const params = { heatCapacityJ_K, radiatingAreaM2, absorbedSunW, absorbedEclipseW, periodMin, eclipseMin, orbits, emissivity: 0.85, initialK: 293.15 };
   const heater = { powerW: heaterPower, onBelowK: setpointC + 273.15, offAboveK: setpointC + 277.15 };
   const withHeater = thermalTransient({ ...params, heater });

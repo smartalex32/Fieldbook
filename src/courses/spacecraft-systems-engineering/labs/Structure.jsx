@@ -2,13 +2,13 @@ import React, { useId, useState } from 'react';
 import {
   Arrow, BudgetBars, Dimension, DualStage, HaloLabel, Lab, PlotStage, Schematic, Select, Slider, fixed, format, tone,
 } from './LabParts.jsx';
-import { MATERIALS, tubeStructure } from './models.js';
+import { MATERIALS, MIN_LATERAL_FREQUENCY_HZ, meetsLateralFrequency, tubeStructure } from './models.js';
 
 const metre = format('m', 2);
 const mm = format('mm', 1);
 const g = format('g', 1);
 
-function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, mos, frequency }) {
+function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, pass, frequency }) {
   const hatch = useId().replace(/:/g, '');
   const groundY = 236;
   const tubeH = 60 + (height - 0.5) / 0.6 * 90;
@@ -26,7 +26,6 @@ function TubeSchematic({ radius, wall, height, axialG, lateralG, stress, mos, fr
   });
   const axialLen = 12 + axialG * 3.4;
   const lateralLen = lateralG > 0 ? 14 + lateralG * 8 : 0;
-  const pass = mos >= 0;
   const hot = pass ? tone.success : tone.danger;
   const ringR = 26;
   const ringT = 2.5 + (wall - 0.8) / 3.2 * 5;
@@ -95,7 +94,7 @@ export default function Structure({ view }) {
   const conservative = tubeStructure({ ...design, material: { ...properties, modulusPa: properties.modulusPa * 0.9 } });
   const stress = view === 'stress';
   const checkedMPa = result.combinedStressPa * factorOfSafety / 1e6;
-  const lateralPass = result.lateralFrequencyHz >= 25;
+  const lateralPass = meetsLateralFrequency(result.lateralFrequencyHz);
   const strengthPass = result.marginOfSafety >= 0;
   const stagePass = stress ? strengthPass : lateralPass;
   const status = stress
@@ -113,7 +112,7 @@ export default function Structure({ view }) {
     </>}
     metrics={[
       ['Lateral frequency estimate', fixed(result.lateralFrequencyHz, 2) + ' Hz', lateralPass ? 'success' : 'danger'],
-      ['Lateral frequency at 10% lower modulus', fixed(conservative.lateralFrequencyHz, 2) + ' Hz', conservative.lateralFrequencyHz >= 25 ? 'primary' : 'signal'],
+      ['Lateral frequency at 10% lower modulus', fixed(conservative.lateralFrequencyHz, 2) + ' Hz', meetsLateralFrequency(conservative.lateralFrequencyHz) ? 'primary' : 'signal'],
       ['Tube mass estimate', fixed(result.tubeMassKg, 2) + ' kg'],
       [strengthLabel + ' margin of safety', fixed(result.marginOfSafety, 2), strengthPass ? 'success' : 'danger'],
       ['Decisions', (lateralPass ? 'Lateral pass' : 'Lateral below 25 Hz') + ' · ' +
@@ -129,12 +128,12 @@ export default function Structure({ view }) {
     <DualStage>
       <PlotStage formula={stress ? 'MS = σ_allow / (FS · σ) − 1' : 'f = (1/2π) √(3EI / mH³)'}
         status={status} tone={stagePass ? 'success' : 'danger'}
-        captionLeft={stress ? 'FS ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : '25 Hz minimum lateral frequency'}>
+        captionLeft={stress ? 'FS ' + factorOfSafety + ' on ' + strengthLabel.toLowerCase() : 'Lateral frequency must be at least 25 Hz'}>
         <BudgetBars label={stress ? 'Factored stress compared with typical ' + strengthLabel.toLowerCase() + ' strength' : 'Lateral frequencies compared with the minimum'}
           unit={stress ? 'MPa' : 'Hz'} max={stress ? 1.1 * strengthMPa : 45}
-          limit={stress ? strengthMPa : 25}
-          limitTag={stress ? strengthLabel + ' ' + fixed(strengthMPa, 0) + ' MPa' : 'Minimum 25 Hz'}
-          limitLabel={stress ? 'Typical ' + strengthLabel.toLowerCase() + ' comparison' : 'Minimum lateral frequency'}
+          limit={stress ? strengthMPa : MIN_LATERAL_FREQUENCY_HZ}
+          limitTag={stress ? strengthLabel + ' ' + fixed(strengthMPa, 0) + ' MPa' : 'At least ' + MIN_LATERAL_FREQUENCY_HZ + ' Hz'}
+          limitLabel={stress ? 'Typical ' + strengthLabel.toLowerCase() + ' comparison' : 'Lateral frequency of at least 25 Hz'}
           bars={stress ? [
             { name: 'Axial + bending stress', valueText: fixed(result.combinedStressPa / 1e6, 1) + ' MPa', parts: [
               { key: 'axial', label: 'Axial stress', value: result.axialStressPa / 1e6, tone: tone.violet },
@@ -154,7 +153,7 @@ export default function Structure({ view }) {
       </PlotStage>
       <PlotStage formula="I = πR³t · A = 2πRt" status={properties.label} tone="primary">
         <TubeSchematic radius={radius} wall={wall} height={height} axialG={axialG} lateralG={lateralG}
-          stress={stress} mos={stress ? result.marginOfSafety : result.lateralFrequencyHz - 25} frequency={result.lateralFrequencyHz} />
+          stress={stress} pass={stagePass} frequency={result.lateralFrequencyHz} />
       </PlotStage>
     </DualStage>
   </Lab>;

@@ -371,25 +371,20 @@ function Storm() {
 
   const minDst = model.minimum.dst;
   const stormTone = minDst <= -250 ? 'danger' : minDst <= -100 ? 'signal' : minDst <= -50 ? 'primary' : 'success';
-  const stormBadge = minDst <= -250 ? 'G4–G5 SUPER-STORM'
-    : minDst <= -100 ? 'G2–G3 INTENSE'
-      : minDst <= -50 ? 'G1 MODERATE'
-        : 'BELOW G1';
-
   const thresholds = [
-    [-50, '−50 nT (G1)', chart.nominal],
-    [-100, '−100 nT (G2)', chart.decision],
-    [-250, '−250 nT (G4)', chart.danger],
+    [-50, '−50 nT', chart.nominal],
+    [-100, '−100 nT', chart.decision],
+    [-250, '−250 nT', chart.danger],
   ].filter(([level]) => level >= yMin + 10 && level <= yMax - 10);
 
   return (
     <LabInstrument>
       <PlotStage
         formula="dDst*/dt = Q(E_y) − Dst*/τ"
-        status={stormBadge}
+        status={`Minimum Dst ${number(minDst)} nT`}
         tone={stormTone}
         captionLeft="Linked solar-wind Bz driver (top) and Burton Dst response (bottom)"
-        captionRight={`Min Dst ${number(minDst)} nT · ${stormClass(minDst)}`}
+        captionRight={`Example Dst band · ${stormClass(minDst)}`}
       >
         <Plot
           label="Synthetic solar-wind north-south magnetic field Bz driver over 48 hours"
@@ -418,7 +413,7 @@ function Storm() {
         </Plot>
 
         <Plot
-          label="Modelled Dst over time with shaded sheath and magnetic cloud intervals, storm thresholds, and a band for cloud field uncertainty"
+          label="Modelled Dst in nanoteslas over time with shaded sheath and magnetic cloud intervals, example Dst thresholds and a band for cloud field uncertainty"
           xLabel="Hours from start"
           yUnit="Dst (nT)"
           xDomain={[0, 48]}
@@ -434,11 +429,14 @@ function Storm() {
               <rect x={x(12)} y={top} width={x(cloudEnd) - x(12)} height={bottom - top} fill={chart.violet} fillOpacity={0.14} />
               <line x1={x(0)} x2={x(48)} y1={y(0)} y2={y(0)} stroke="var(--lab-axis)" strokeWidth={1} />
               {thresholds.map(([level, label, col]) => {
-                const labelY = level === -100 ? y(level) + 12 : y(level) - 4;
+                // The −50 and −100 nT lines are too close for both labels to sit above a line.
+                const onLine = level !== -100;
+                const labelY = y(level) + (onLine ? 3 : 12);
+                const lineStart = x(0) + (onLine ? label.length * 7 + 8 : 0);
                 return (
                   <g key={level}>
-                    <line x1={x(0)} x2={x(48)} y1={y(level)} y2={y(level)} stroke={col} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.85} />
-                    <text x={x(47.2)} y={labelY} textAnchor="end" fill={col}>{label}</text>
+                    <line x1={lineStart} x2={x(48)} y1={y(level)} y2={y(level)} stroke={col} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.85} />
+                    <text x={x(0) + 4} y={labelY} fill={col}>{label}</text>
                   </g>
                 );
               })}
@@ -478,7 +476,7 @@ function Storm() {
         ['Empirical · closest nose', number(model.closest.standoff) + ' Earth radii at hour ' + number(model.closest.hour), model.closest.standoff < GEOSTATIONARY_RE ? 'danger' : 'primary'],
       ]} />
 
-      <ModelNote>The Burton model starts from quiet wind. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded curve band reruns the model with cloud Bz shifted by ±2 nT. This is a sensitivity case; a storm alert needs observation-based indices.</ModelNote>
+      <ModelNote>The Burton model starts from quiet wind. A compressed sheath arrives from hour 6 to 12, then the magnetic cloud passes from hour 12 to hour {cloudEnd}. The shaded band shows how the result changes when cloud Bz shifts by ±2 nT. NOAA uses Kp for its G scale. This model estimates Dst and cannot give a G level.</ModelNote>
 
       <ExactValues
         title="Inspect synthetic drivers and storm response"

@@ -37,10 +37,10 @@ const stiffness = lesson({
   outcome: 'Estimate a natural frequency and compare it with a supplied launcher interface requirement.',
   prerequisites: [loads.id],
   lab: 'structure-frequency',
-  labPrompt: 'Start at the default design and record its lateral frequency. Reduce the height of the centre of mass from 0.80 m to 0.65 m. Does the estimate now clear 25 Hz?',
+  labPrompt: 'Start at the default design and record its lateral frequency. Reduce the height of the centre of mass from 0.80 m to 0.65 m. Is the estimate now at least 25 Hz?',
   labModelNote: 'The massless tube and single supported mass omit joints, local modes and launcher interaction.',
   concepts: [
-    ['Displace a mass and let it go', 'Larkspur Concept’s launcher asks for a first lateral frequency above 25 Hz in this case. A flexible support acts like a spring. **Stiffness** is force divided by the displacement it causes. The **natural frequency** is how fast the supported mass oscillates when nudged and released. The lowest such pattern of motion is the **fundamental mode**.'],
+    ['Displace a mass and let it go', 'Larkspur Concept’s launcher asks for a first lateral frequency of at least 25 Hz in this case. A flexible support acts like a spring. **Stiffness** is force divided by the displacement it causes. The **natural frequency** is how fast the supported mass oscillates when nudged and released. The lowest such pattern of motion is the **fundamental mode**.'],
     ['A spring estimate', math`A heavier mass responds more slowly. A stiffer support pulls it back faster. The single-spring estimate is $f_n=\sqrt{k/m}/(2\pi)$, where $f_n$ is frequency in hertz, $k$ is stiffness in N/m and $m$ is mass in kg. For a long tube fixed at one end, the sideways stiffness is $k=3EI/L^3$. Here $E$ is elastic modulus in pascals (Pa), $I$ is the section’s second moment of area in m⁴ and $L$ is height in m. Moving the mass nearer the base has a strong effect because height is cubed.`],
     ['Frequency is an interface check', 'If a launcher motion and a spacecraft mode occur at similar frequencies, the response can grow. This exchange of motion is **dynamic coupling**. A frequency requirement screens designs early. A model or test that includes attachments and load paths is needed to substantiate the estimate.'],
   ],
@@ -57,7 +57,7 @@ const strength = lesson({
   prerequisites: [stiffness.id],
   relevance: 'Optional refresher [Structural loads and safety](#course/mechanical-engineering-materials-science/structural-loads-and-safety).',
   lab: 'structure-frequency', labOptions: { view: 'stress' },
-  labPrompt: 'Compare the default yield and frequency decisions. Increase wall thickness until the lateral frequency clears 25 Hz and compare the increase in tube mass.',
+  labPrompt: 'Compare the default yield and frequency decisions. Increase wall thickness until the lateral frequency is at least 25 Hz and compare the increase in tube mass.',
   labModelNote: 'The example uses typical material values and an illustrative factor. Buckling and connection failures need separate analyses.',
   concepts: [
     ['Different ways a tube can fail', 'The tube may be flexible but stay elastic, which means it springs back after the load leaves. If stress reaches **yield**, the metal starts to deform permanently. At higher loads it may break. A thin wall under compression can also **buckle**, which means its shape suddenly collapses sideways even though the material has not yielded.'],
