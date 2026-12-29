@@ -10,7 +10,8 @@ import {
   assessTwoTanks, exactGapMetres, runTwoTanks, tankHorizonSeconds, tankStepsSeconds,
 } from '../src/courses/distributed-simulation/examples/two-tanks.mjs';
 import {
-  federationTrace, renderCart, staleAfterMs, synchronizationWindow,
+  basinRun, cartSpeedAt, crossings, deliverMessages, federationTrace, feeder, grantTrace, pacedRun, polledCrossings,
+  renderCart, reportedCart, solveFeeder, staleAfterMs, synchronizationWindow, tickTime,
 } from '../src/courses/distributed-simulation/labs/models.js';
 
 const catalog = createCatalog([definition]);
@@ -41,8 +42,7 @@ test('the standalone distributed simulation manifest resolves lessons, labs and 
   }
 
   assert.deepEqual([...new Set(course.lessons.flatMap(({ lab }) => lab ?? []))], Object.keys(course.labs));
-  assert.deepEqual(course.lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id),
-    ['hla-object-models', 'synthetic-co-simulation']);
+  for (const lesson of course.lessons) assert.ok(lesson.figureAfter || Object.keys(lesson.conceptFigures ?? {}).length, lesson.id);
   for (const unit of units) {
     const { assessment } = catalog.resolveRoute(base + '/assessment/' + unit.assessment.id);
     assert.equal(assessment.scope, 'Unit assessment');
@@ -200,4 +200,73 @@ test('the documented tank CLI emits reproducible CSV and reports separate oracle
   assert.equal(unsupported.status, 1);
   assert.match(unsupported.stderr, /Usage/);
   assert.equal(unsupported.stdout, '');
+});
+
+test('a paced run waits when early and never recovers lost time when each step is too slow', () => {
+  assert.ok(pacedRun(2, 0.4).every(({ late, shown, due }) => late === 0 && shown === due));
+  const slow = pacedRun(2, 0.7);
+  near(slow.at(-1).shown, 7);
+  near(slow.at(-1).late, 2);
+  assert.ok(slow.every(({ late }, k) => k === 0 || late > slow[k - 1].late));
+});
+
+test('polling finds each crossing at the first tick on or after it', () => {
+  assert.deepEqual(polledCrossings(1).map(({ seen }) => seen), [3, 5, 5, 8]);
+  for (const step of [0.5, 1, 2, 4]) for (const { time, seen, delay } of polledCrossings(step)) {
+    assert.ok(crossings.includes(time) && delay >= -1e-9 && delay < step);
+    near(seen / step, Math.round(seen / step));
+  }
+});
+
+test('the reported cart error stays near its threshold and looser rules send no more reports', () => {
+  assert.equal(cartSpeedAt(8), 0);
+  const counts = [0.1, 0.25, 0.5, 1, 2].map(threshold => {
+    const { path, reports, largestError } = reportedCart(threshold, 4);
+    assert.ok(largestError >= threshold - 0.05 && largestError < threshold + 0.07 || threshold === 2, `${threshold}: ${largestError}`);
+    near(path.at(-1).position, 16.5, 1e-6);
+    return reports.length;
+  });
+  assert.ok(counts.every((count, k) => k === 0 || count <= counts[k - 1]), counts.join());
+});
+
+test('time-stamp order never hands over a later stamp first and never delivers before arrival', () => {
+  assert.deepEqual(deliverMessages(150, false).log, [3, 5, 4, 6]);
+  assert.deepEqual(deliverMessages(300, false).log, [3, 5, 6, 4]);
+  for (const extra of [0, 150, 300, 400]) {
+    const { log, messages } = deliverMessages(extra, true);
+    assert.deepEqual(log, [3, 4, 5, 6]);
+    assert.ok(messages.every(({ arrival, delivery }) => delivery >= arrival));
+  }
+});
+
+test('a feeder that refuses early grants learns of the charger only at 8 s', () => {
+  assert.deepEqual(grantTrace(4, false).steps.map(({ feeder: time }) => time), [0, 0, 4, 8]);
+  const refused = grantTrace(4, true);
+  assert.equal(refused.seenAt, 8);
+  assert.equal(refused.late, 4);
+});
+
+test('the feeder loop reaches the exact voltage, and fails when no voltage exists', () => {
+  for (const method of ['jacobi', 'ordered']) {
+    const { sweeps, converged } = solveFeeder(20, method);
+    assert.ok(converged);
+    // V² − 240 V + 0.2 P = 0 has this larger root.
+    near(sweeps.at(-1).voltage, (feeder.source + Math.sqrt(feeder.source ** 2 - 4 * feeder.resistance * 20000)) / 2, 0.15);
+    assert.equal(solveFeeder(80, method).converged, false); // 240²/(4 × 0.2) = 72 kW is the most the cable can carry.
+  }
+  assert.ok(solveFeeder(60, 'ordered').sweeps.length < solveFeeder(60, 'jacobi').sweeps.length);
+});
+
+test('a replay matches only with the recorded start and the recorded request order', () => {
+  const original = basinRun({ sameOrder: true, sameStart: true });
+  assert.deepEqual(basinRun({ sameOrder: true, sameStart: true }), original);
+  assert.deepEqual([[true, true], [true, false], [false, true], [false, false]].map(([sameOrder, sameStart]) => basinRun({ sameOrder, sameStart }).alarm), [11, null, 7, 12]);
+});
+
+test('all-to-all messages limit the speed-up that neighbours keep', () => {
+  assert.equal(tickTime(8, 'all').deliveries, 56);
+  assert.equal(tickTime(8, 'near').deliveries, 16);
+  near(tickTime(1, 'all').speedup, 1);
+  assert.ok(tickTime(16, 'all').speedup < tickTime(4, 'all').speedup);
+  assert.ok(tickTime(16, 'near').speedup > tickTime(8, 'near').speedup);
 });

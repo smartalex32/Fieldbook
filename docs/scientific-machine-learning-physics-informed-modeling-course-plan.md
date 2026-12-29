@@ -70,7 +70,7 @@ The two independent curriculum anchors are the MIT course notes index and ETH's 
 | Unit and lesson ID | Opening case, teaching order and outcome | Earlier preparation and media |
 | --- | --- | --- |
 | Heat reference · `heat-brief` (6 min, reading) | A station needs a settling estimate. Tell a first-principles model, a fitted model and a hybrid apart. | Entry, strip figure |
-| `heat-model` (14 min, bridge) | The centre cools first in a sketch. Interpret curvature, diffusivity, initial condition, boundary condition and the partial differential equation. | heat-brief |
+| `heat-model` (14 min) | The centre cools first in a sketch. Interpret curvature, diffusivity, initial condition, boundary condition and the partial differential equation. | heat-brief, Warm or cool lab |
 | `heat-baselines` (22 min) | Check a displayed 0.61 K at the midpoint. Compare the exact sine decay, a centred difference and a stable time step, then refine. | heat-brief, heat-model, Heat reference lab. Review connects assumptions, error and refinement. |
 
 ### Applied · Fit approximations and use constraints
@@ -78,45 +78,61 @@ The two independent curriculum anchors are the MIT course notes index and ETH's 
 | Unit and lesson ID | Opening case, teaching order and outcome | Earlier preparation and media |
 | --- | --- | --- |
 | Fast approximations · `surrogate-brief` (6 min, reading) | A repeated sweep is costly. Explain surrogate, training and inference before choosing a model. | heat-baselines |
-| `compare-surrogates` (14 min, bridge) | Neighbouring pixels from a run appear in both splits. Assign whole profiles and regimes, then compute an error on shared outputs. | surrogate-brief |
+| `compare-surrogates` (14 min) | Neighbouring pixels from a run appear in both splits. Assign whole profiles and regimes, then compute an error on shared outputs. | surrogate-brief, Hold back lab |
 | `pod-surrogates` (22 min) | Two repeating warm shapes can replace a grid. Project a snapshot, rank covariance modes, fit a separate coefficient law and check truncation. | surrogate-brief, compare-surrogates, Surrogate comparison lab |
-| `gp-surrogates` (20 min) | A query between known cooling runs needs an error bar. Read covariance, length scale and posterior variance, then probe a shifted regime. | compare-surrogates, pod-surrogates, Surrogate comparison lab |
-| `neural-surrogates` (18 min) | A coordinate network fits sensors without seeing the equation. Compare point and whole-profile predictors, fit a seeded network and check held-out error. | compare-surrogates. Review distinguishes fit, projection and uncertainty. |
+| `gp-surrogates` (20 min) | A query between known cooling runs needs an error bar. Read covariance, length scale and posterior variance, then probe a shifted regime. | compare-surrogates, pod-surrogates, Probe with a band lab |
+| `neural-surrogates` (18 min) | A coordinate network fits sensors without seeing the equation. Compare point and whole-profile predictors, fit a seeded network and check held-out error. | compare-surrogates, Train a small network lab. Review distinguishes fit, projection and uncertainty. |
 | Physical constraints · `constraints-brief` (6 min, reading) | Two smooth lines fit one probe. Explain three independent checks on the predicted strip. | heat-model |
-| `derivative-bridge` (13 min, bridge) | Move the time on a predicted curve and measure how slope changes. Trace forward and reverse automatic differentiation. | constraints-brief, heat-model |
+| `derivative-bridge` (13 min) | Move the time on a predicted curve and measure how slope changes. Trace forward and reverse automatic differentiation. | constraints-brief, heat-model, Two slopes lab |
 | `residual-fit` (21 min) | A cold field solves the interior equation but misses initial heat. Compare residual and solution error, choose collocation and fit weighted rows. | constraints-brief, derivative-bridge, Constraint lab |
 | `enforce-constraints` (20 min) | The end mounts cannot be warm. Compare penalties and exact initial/endpoint construction, recheck holdout error. | residual-fit, Constraint lab. Review traces residual, conditions and reference. |
 | Estimate from readings · `inverse-brief` (6 min, reading) | Future cooling is uncertain because the material's diffusivity is unknown. Explain forward and inverse questions. | heat-baselines |
 | `estimate-diffusivity` (22 min) | A reading is 0.50 K at 0.70 s. Invert decay, bound an estimate and check why time zero gives no information. | inverse-brief, heat-baselines, Inverse lab |
-| `differentiate-the-solver` (18 min) | The fitted parameter changes an earlier numerical step. Carry a slope through the solver and check it with two perturbations. | derivative-bridge, estimate-diffusivity |
-| `assimilate-readings` (16 min) | A new noisy reading comes in while the station runs. Forecast, calculate a gain and update state with measurement variance. | estimate-diffusivity. Review separates a gradient, a parameter and a state. |
+| `differentiate-the-solver` (18 min) | The fitted parameter changes an earlier numerical step. Carry a slope through the solver and check it with two perturbations. | derivative-bridge, estimate-diffusivity, Sensitivity lab |
+| `assimilate-readings` (16 min) | A new noisy reading comes in while the station runs. Forecast, calculate a gain and update state with measurement variance. | estimate-diffusivity, Correct a forecast lab. Review separates a gradient, a parameter and a state. |
 
 ### Advanced · Reuse and verify learned models
 
 | Unit and lesson ID | Opening case, teaching order and outcome | Earlier preparation and media |
 | --- | --- | --- |
 | Dynamics and operators · `operator-brief` (6 min, reading) | Each start-up heats a different part of the strip. Preview learned rates and profile-to-profile maps. | heat-model |
-| `neural-dynamics` (19 min) | An instrument mount rings after a nudge. Fit or embed a rate, integrate it, and reason about phase and drift. | operator-brief, differentiate-the-solver |
+| `neural-dynamics` (19 min) | An instrument mount rings after a nudge. Fit or embed a rate, integrate it, and reason about phase and drift. | operator-brief, differentiate-the-solver, Rate to motion lab |
 | `heat-operator` (22 min) | A new heat pattern arrives as a full input. Fit mode gains on several profiles, then expose an unseen mode. | operator-brief, pod-surrogates, Operator lab |
-| `operator-architectures` (18 min) | One workflow receives irregular output coordinates and another uses full grids. Compare branch/trunk and Fourier mixing, with resolution and transfer limits. | heat-operator, neural-surrogates |
-| `conserve-transport` (17 min) | A tracer disappears between cells of a closed channel. Exchange a shared flux and audit the total inventory. | heat-baselines, operator-architectures. Review distinguishes fixed-input, operator and conservation claims. |
+| `operator-architectures` (18 min) | One workflow receives irregular output coordinates and another uses full grids. Compare branch/trunk and Fourier mixing, with resolution and transfer limits. | heat-operator, neural-surrogates, Keep frequencies lab |
+| `conserve-transport` (17 min) | A tracer disappears between cells of a closed channel. Exchange a shared flux and audit the total inventory. | heat-baselines, operator-architectures, Move dye lab. Review distinguishes fixed-input, operator and conservation claims. |
 | Engineering release · `release-brief` (6 min, reading) | The team must choose a default and fallback. Decide what evidence justifies each. | compare-surrogates |
-| `release-evidence` (18 min) | A smaller test error hides a new physical regime. Compare code checks, reference error, held-out conditions, uncertainty and measurements. | release-brief, enforce-constraints, heat-operator |
-| `compare-cost` (17 min) | A fast prediction required an expensive fit. Separate generation, fit and prediction, and calculate a break-even workload. | release-evidence, heat-baselines |
-| `station-decision` (20 min) | Approve or decline an approximation for synthetic station sweeps. Reproduce a result and write scoped acceptance and fallback. | compare-cost, assimilate-readings, conserve-transport. Unit review precedes capstone. |
+| `release-evidence` (18 min) | A smaller test error hides a new physical regime. Compare code checks, reference error, held-out conditions, uncertainty and measurements. | release-brief, enforce-constraints, heat-operator, Errors by kind lab |
+| `compare-cost` (17 min) | A fast prediction required an expensive fit. Separate generation, fit and prediction, and calculate a break-even workload. | release-evidence, heat-baselines, Break-even lab |
+| `station-decision` (20 min) | Approve or decline an approximation for synthetic station sweeps. Reproduce a result and write scoped acceptance and fallback. | compare-cost, assimilate-readings, conserve-transport, Choose a limit lab. Unit review precedes capstone. |
 
 ## Labs and figures
 
-| Asset | Learner action and comparison | Assumptions and accessibility |
-| --- | --- | --- |
-| Strip figure | Locate both temperature-controlled mounts, the midpoint probe and the position axis | Schematic with equivalent caption |
-| Heat reference | Compare exact and explicit difference profiles while changing grid and elapsed time | One mode, uniform interior, stable steps. Label absolute error and count interior updates. |
-| Surrogate comparison | Change diffusivity, elapsed time, retained rank and profile family; inspect POD and Gaussian process estimates alongside exact and numerical profiles | Fixed seeded training snapshots and midpoint samples, matched grid comparison. Show midpoint posterior uncertainty separately. |
-| Constraint fit | Change residual weight and conditions; compare fitted and zero-field cases against analytical reference | Transparent linear-in-coefficients heat trial fit. Neither a benchmark nor a neural net. Separate runnable neural example demonstrates automatic differentiation. |
-| Inverse estimate | Change observation time and deterministic synthetic measurement noise; inspect the loss over diffusivity and a no-information case | One known initial amplitude, fixed ends; report weak sensitivity separately from measurement noise. |
-| Operator comparison | Add a mode left out of training and compare the output to exact and ordinary numerical results | Reduced diagonal fit over a fixed physical interval, diffusivity and time. DeepONet and Fourier neural operators appear as concepts beside the reproducible fitted example. |
+Every lesson has two or three drawings beside its concepts, 68 in total. The captions are in `content/diagrams.js` and the drawings in `figures/`. `figures/parts.jsx` records one meaning for each colour: exact answer, solver, learned model, start, reading and error. A line pattern, shape or label repeats it. Captions name every invented value as an example.
 
-Use PlotKit and theme tokens with a labelled, non-colour distinction and exact sample tables for every plot. Use native controls and disclosure. Values and actions must remain reachable at 320 and 1280 px in both themes, with enlarged text, keyboard and touch, and reduced motion. Final figure/lab styling follows the integration design handoff.
+Labs open with the case that their prompt starts from. Every result is computed in the browser.
+
+| Lab | Opening case and comparison | Assumptions |
+| --- | --- | --- |
+| Warm or cool a point | 0.8, 1.0 and 0.8 K give −4.0 K/s. A straight slope gives zero, and a dip gets warmer. | 0.1 m spacing, 0.10 m²/s, one held rate |
+| Heat reference | 0.50 s, 0.10 m²/s, 10 intervals. At 20 intervals the midpoint error falls to a quarter and the updates grow from 180 to 1,520. | One sine shape, stable steps |
+| Hold back points or runs | Single points give 0.051 K. Holding back run 9 gives 0.102 K. | Ten synthetic starts, average of the four most similar samples |
+| Surrogate comparison | 0.11 m²/s, 0.50 s, one stored shape, 0.0347 K. Two shapes give 0.0011 K. A third shape in the start cannot be shown. | Seven exact training profiles |
+| Probe with a band | 0.05 m²/s, 0.50 s, truth inside the band. A changed start leaves the band where it was. | Fixed kernel, seven noisy readings |
+| Train a small network | Three readings, off by up to 0.03 K. Both or the cooling rule alone reach 2 s correctly. | A real network with 25 weights, 1,500 passes, fixed starting weights |
+| Two slopes | (2t)² at t = 0.5 with a step of 0.1. The error is smallest near 10⁻⁴ and grows again below it. | 32-bit numbers |
+| Constraint fit | Weight 1, soft penalties. Used twice: `residual-fit` shows the residual, `enforce-constraints` shows the start and the ends. | Least-squares trial fit, not a network. One reading that is 0.09 K too high |
+| Inverse estimate | One reading at 0.70 s with a known start. An unknown start leaves 91 equal fits, and time zero gives no diffusivity. | Synthetic reading, seeded error |
+| Sensitivity | 0.10 m²/s and 4 steps give −4.10 K per m²/s, checked by two extra runs. | One amplitude, factor 2 s/m² per step |
+| Correct a forecast | A forecast that starts 0.3 K too low, with eight readings. A fixed sensor offset misleads it without widening the band. | Scalar Kalman update, invented errors |
+| Rate to motion | Exact rate and Euler steps of 0.05 s, where the swings grow to 0.80 m. Then a wrong rate with a good solver. | Undamped mount, 2 rad/s |
+| Operator comparison | 0.7, 0.1 and 0.8 K of three shapes. The fitted map is off by 0.060 K and the grid by 0.001 K. | One gain per shape, fixed material and time |
+| Keep frequencies | Frequencies 1, 3 and 9 on 32 samples with 0 to 3 kept. On 16 samples the ripple appears at 7. | Kept frequencies pass unchanged |
+| Move dye | Half of each cell moves on, total 8.00 g. A loss on one side changes the total. A share above 1 makes a cell negative. | Closed channel, made-up rule |
+| Errors by kind | 2 changed starts in 20 pass together at 0.020 K and fail separately at 0.060 K. | Errors of the fitted heat operator |
+| Break-even | 200 ms once, then 1 ms against 5 ms, 100 fields. The totals meet at 50. | Assigned times, equal quality not checked |
+| Choose a limit | Limit 0.30 K. 0.40 K accepts 21 starts without a failure, and 0.50 K accepts 5 wrong answers. | 50 synthetic starts, 1 and 5 cost units |
+
+`browser/scientific-machine-learning-physics-informed-modeling.spec.js` follows the lab prompts and sweeps the controls. Exact sample tables stay available below the field labs.
 
 ## Independent witnesses and data provenance
 
@@ -154,7 +170,7 @@ Compared the parent visual specification at `c0f127d7` with the implementation. 
 - S1 spans the heat reference and surrogate labs. The heat reference uses even interval choices so the exact midpoint comparison is a grid node in every preset. It retains the shared half-second refinement witnesses and uses a separate numerical-error plot. The surrogate extension uses two spatial modes in training, an unseen third mode and an interpolated, data-fitted reduced model. A second lesson reveals Gaussian process latent and new-observation uncertainty as distinct readouts.
 - S2 fits a quadratic-in-time heat trial family in a small least-squares solve instead of inspecting stipulated linear decay coefficients. Estimated curves, an independent interior residual, initial and endpoint errors and an exact profile comparison are all visible. The zero field gives zero residual and fails the initial profile. The runnable CPU neural example supplies the separate automatic-differentiation case.
 - S3 keeps the independently verified 0.50 K at 0.70 s example in the reading, and a seeded probe around the same setting in the lab. The lab can switch between known and fitted amplitude and use a second sample at twice the first time. It profiles the amplitude for each trial diffusivity and counts equivalent grid fits within `1e-12 K²`. Seed 42 with zero noise, first sample 0.70 s and one unknown-amplitude reading gives 91 equal fits on the grid. Two readings give 1 K and 0.10 m²/s, and time zero gives no diffusivity estimate. Independent sensitivity and assimilation witnesses remain in the reading.
-- The preparation bridges are explanation-only, with worked reasoning inside the concepts. Each technical lesson has a worked example and independent revealable practice. The Sources view uses navigable course links and exposes runnable code, with repository-relative planning links kept in this plan.
+- The two bridges and the evaluation lesson were explanation-only at first. They now have a lab, a worked example, practice and a knowledge check. Each technical lesson has a worked example and independent revealable practice. The Sources view uses navigable course links and exposes runnable code, with repository-relative planning links kept in this plan.
 
 ## Author validation and handoff
 

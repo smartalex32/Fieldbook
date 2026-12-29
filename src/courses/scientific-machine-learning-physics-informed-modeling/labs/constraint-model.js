@@ -92,6 +92,9 @@ export function fitConstraints(weight, conditions) {
   );
   return {
     x: checkGrid, exact, fitted, observed: reading, objective,
+    fittedStart: checkGrid.map(x => evaluation(x, 0, 'value')),
+    // Residual at the middle of the strip from 0 to 1 s.
+    residualTrack: checkGrid.map(t => evaluation(0.5, t, 'residual')),
     residualSlice: checkGrid.map(x => evaluation(x, time, 'residual')),
     equationError: rms(residual),
     fieldError: rmsError(fitted, exact),
