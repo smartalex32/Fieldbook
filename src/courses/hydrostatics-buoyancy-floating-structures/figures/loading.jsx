@@ -119,7 +119,7 @@ function Strips(){
 function Incline({trim=false}){
   const r = pontoonLoading({...loadingDefaults,transverse:trim?0:1.5,longitudinal:trim?2.7:0});
   const slope = trim ? Math.tan(r.trimAngle*Math.PI/180)*3 : Math.tan(r.list*Math.PI/180);
-  const dy=150*slope;
+  const dy=(trim ? 100 : 150)*slope;
   return <>
     <Label x={200} y={26}>{trim?'Load 2.7 m towards bow':'Load 1.5 m right'}</Label>
     <Box x={50} y={55} w={300} h={120}/>
@@ -160,9 +160,9 @@ export default {
   'tether-pull':[240,()=> <Camera tether/>,'Choose the side that can pull','A rope can pull only towards its anchor. The mass difference of 1.25 kg requires 1.25 × 9.81 ≈ 12.26 N upwards in fresh water and downwards in denser water.'],
   'surface-cut':[212,Plane,'A cut at the surface and the space below','The waterplane covers 18 m². Multiply by the 0.50 m draft of this straight-sided box to get the 9 m³ it displaces.'],
   'top-load':[266,()=> <Heights compare/>,'Less room between G and M','Raise the package by 1.50 m. The combined weight rises by 0.10 m while the hull and the waterline stay the same. The gap to M falls from 0.90 to 0.80 m.'],
-  'outer-strips':[217,Strips,'Distance counts twice','Compare the centres of two narrow strips of equal area. Doubling their distance from the axis from 0.5 to 1 m multiplies the weight per unit area by 1²/0.5² = 4.'],
+  'outer-strips':[217,Strips,'Distance counts twice','Compare the centres of two narrow strips of equal area. Doubling their distance from the axis from 0.5 to 1 m multiplies each strip’s contribution to the second moment by 1²/0.5² = 4.'],
   'height-stack':[266,Heights,'Build the height one step at a time','B is 0.25 m above the keel. Add 13.5 m⁴ divided by 9 m³ to find M at 1.75 m. Subtract the 0.85 m height of G to leave 0.90 m.'],
-  'list-cut':[223,Incline,'The waterline climbs on the loaded side','Viewed in hull coordinates, the waterline tilts above the dashed starting level on the right. G moves 0.10 m right. The local slope is 0.10/0.90. Its inverse tangent gives 6.34°.'],
+  'list-cut':[223,Incline,'The waterline climbs on the loaded side','Viewed in hull coordinates, the waterline tilts above the dashed starting level on the right. G moves 0.10 m right. The local slope is 0.10/0.90. Its inverse tangent gives a first estimate of 6.34°. Using the actual wet shape gives about 6.28°.'],
   'trim-profile':[223,()=> <Incline trim/>,'One end gains what the other loses','In the hull view the bow is on the right. G shifts forward by 600 × 2.7/9,000 = 0.18 m. Each end changes by 3 × 0.18/5.4 = 0.10 m. Vertical distances are enlarged.'],
   'ballast-depth':[250,()=> <Ledger ballastMass={1000}/>,'A lower weight and a deeper draft','Add 1,000 kg at 0.15 m. The combined height becomes (7,650 + 150)/10,000 = 0.78 m. The draft grows to 10,000/18,000 ≈ 0.556 m.'],
   'ballast-and-free-surface':[268,Tanks,'Liquid runs towards the low side','The dashed line moves with the tank. The water stays level and fills a wedge on the right. For a 2 m long tank the initial sideways correction is 1,000 × (2 × 2³/12)/10,000 ≈ 0.1333 m. Tilt is exaggerated.'],

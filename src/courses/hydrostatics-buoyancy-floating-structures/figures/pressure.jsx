@@ -84,11 +84,20 @@ function Triangle({ hinge = false }) {
 
 function Slope() {
   return <>
-    <Water y={30} h={185} />
+    <Line d="M14 30H83V115L230.22 200H386V260H14Z" color={c.primary} fill={c.primary} opacity={0.10} />
+    <Line d="M14 30H83" color={c.primary} width={3}/>
+    {[0.15, 0.39, 0.63, 0.87].map(t => {
+      // Wet side below the slope, as in the pressure bench.
+      const length = 34 * (1 + t);
+      const dx = length / 2;
+      const dy = -length * Math.cos(Math.PI / 6);
+      return <Push key={t} x={83 + 147.22*t - dx} y={115 + 85*t - dy} dx={dx} dy={dy} color={c.cyan}/>;
+    })}
+    <Label x={57} y={220}>Water</Label><Label x={193} y={73}>Air</Label>
     <Line d="M83 30V115H327M157 115A74 74 0 0 1 147.09 152" dash="4 4" />
     <Line d="M83 115L230.22 200" width={6} color={c.ink} />
     <Label x={48} y={79}>1 m</Label><Label x={185} y={143}>30°</Label>
-    <Label x={93} y={187}>2 m hatch</Label>
+    <Label x={287} y={232}>2 m hatch</Label>
     <Line d="M156.61 157.5H344V30" color={c.secondary} dash="5 4" />
     <Label x={292} y={82}>1.50 m</Label>
     <Dot x={156.61} y={157.5} /><Label x={305} y={183}>Mid-depth</Label>
@@ -119,7 +128,7 @@ export default {
   'depth-ruler': [220, Depth, 'Only the vertical drop counts', 'The cable drops half a metre for each metre of its length. Four metres at 30° below horizontal gives 4 × sin(30°) = 2 m of depth and 19.62 kPa above air pressure.'],
   'column-pair': [264, Tube, 'Two water levels measure one pressure difference', 'The gas presses the water down on the left. The extra height on the open side balances that push. Divide 19,620 Pa by 9,810 Pa per metre to recover the 2 m difference.'],
   'loads-on-plane-surfaces': [253, Triangle, 'The lower strips push harder', 'The arrow lengths show pressure. Its average is half the bottom reading. For a face 1 m wide and 2 m tall, the total push is ½ × 19.62 × 2 = 19.62 kN.'],
-  'tilt-hatch': [230, Slope, 'A metre along the hatch drops only half a metre', 'The top is 1 m down. Halfway along the hatch the depth is 1.5 m. Multiply 9.81 × 1.5 by the full 2 m² of hatch to find 29.43 kN.'],
+  'tilt-hatch': [273, Slope, 'A metre along the hatch drops only half a metre', 'Water pushes at right angles to the underside. The top is 1 m down and the midpoint is 1.5 m down. Multiply 9.81 × 1.5 by the full 2 m² of hatch to find 29.43 kN.'],
   'gate-arm': [226, () => <Triangle hinge />, 'One push that gives the same turn', 'For this 2 m gate, put the single force two thirds of the way down. The moment is 19.62 × 4/3 = 26.16 kN·m. A push at the midpoint would give only 19.62 kN·m.'],
   'gate-centres': [234, Centres, 'More uniform pressure brings the force closer to halfway', 'The dashed line marks the middle of each 2 m gate. Lowering the gate adds the same pressure everywhere. The single push moves from 0.333 m below the middle to only 0.083 m below it.'],
 };
