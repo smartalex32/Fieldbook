@@ -242,6 +242,7 @@ export default {
   'phase-diagrams-and-microstructure': {
     'C_R': 'Composition of the phase at the right end of the tie line, in per cent by mass.',
     'W_L': 'Mass fraction of the left-hand phase.',
+    'W_{\\alpha}': 'Mass fraction of the alloy in the alpha phase.',
     'W_R': 'Mass fraction of the right-hand phase.',
     'C_0': 'Overall composition, in weight percent.',
   },

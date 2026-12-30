@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { courseHref } from '../src/catalog.js';
+import { assessmentHref, courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { openCourseUnits } from './fixtures/course-navigation.js';
@@ -8,6 +8,38 @@ const id = 'mechanical-engineering-materials-science';
 
 test.describe.configure({ mode: 'parallel' });
 checkCourseExperience(id, { checkConsole: true });
+
+test('scored feedback shows subscripts and defines them on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  const course = catalog.coursesById.get(id);
+  for (const [name, count] of [
+    ['equilibrium-and-free-bodies-knowledge-check', 2],
+    ['column-buckling-knowledge-check', 1],
+    ['stress-concentration-and-fracture-knowledge-check', 3],
+    ['phase-diagrams-and-microstructure-knowledge-check', 1],
+    ['beams-and-columns-check', 1],
+    ['fracture-fatigue-creep-check', 1],
+  ]) {
+    const assessment = course.assessments.get(name);
+    const lesson = assessment.scope === 'Knowledge check' && assessment.owner;
+    await page.goto('/' + (lesson ? courseHref(course, lesson) : assessmentHref(course, assessment)));
+    const form = page.locator(lesson ? '#knowledge-check form' : '.assessment-form');
+    for (const [index, question] of assessment.questions.entries()) {
+      await form.locator('fieldset').nth(index).getByRole('radio').nth(question.correct).check();
+    }
+    await form.getByRole('button', { name: 'Check answers' }).click();
+    const feedback = form.locator('.assessment-feedback');
+    await expect(feedback.locator('.equation-trigger math msub'), name).toHaveCount(count);
+    for (const symbol of await feedback.locator('.equation-trigger').all()) {
+      await symbol.click();
+      const terms = page.locator('.equation-legend');
+      await expect(terms).toBeVisible();
+      await expect(terms).not.toContainText('Definition unavailable.');
+      await page.keyboard.press('Escape');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
 
 async function openLab(page, lessonId) {
   const course = catalog.coursesById.get(id);
