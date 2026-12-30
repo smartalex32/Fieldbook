@@ -81,7 +81,7 @@ export function QueryLab() {
   const direct = scanSensors(sensorPoints, point, nearest ? null : halfWidth);
   const tied = nearest && matches.length > 1;
   return <Lab formula={nearest ? 'Nearest sensors' : 'Closed range'} status={tied ? 'Nearest tie' : matches.length + ' found'}
-    finding={cellsOnly ? "At the origin A, B and C each give 8 m². D gives " + squared + " m². Closest at the centre: " + owners + "." : tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
+    finding={tied ? 'The dashed distances are equal. A nearest search must keep every sensor at that distance.'
       : nearest ? (result.squaredDistance === 0 ? 'The square query lies directly on the nearest sensor.' : 'The nearest sensor is joined to the square query by a dashed line.')
         : 'Every sensor on or inside the square counts. ' + (matches.length ? 'Rings show the returned sensors.' : 'The search found no matches.')}
     legend={[['Tested', c.primary, 'dot'], ['Skipped', c.muted, 'dot']]}

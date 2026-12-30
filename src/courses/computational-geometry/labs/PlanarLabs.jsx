@@ -43,6 +43,7 @@ export function PredicateLab() {
   >
     <Schematic width={340} height={266} label={turn + ' turn. C lies ' + value.toFixed(3) + ' ' + unit + ' along the signed normal.'}>
       <Label x={12} y={21} anchor="start">Signed distance ({unit})</Label>
+      <Label x={324} y={21} anchor="end">Band ±{band} nm</Label>
       {ticks.map(d => <g key={d}>
         <line x1={44} x2={316} y1={y(d)} y2={y(d)} stroke={c.grid} />
         <Label x={35} y={y(d) + 5} anchor="end" mono>{d}</Label>
@@ -168,10 +169,10 @@ export function HullLab() {
       <Slider name="Free site x (m)" value={px} min={-4} max={4} onChange={setX} />
     </>}
     items={[
-      ['Input records', points.length], ['Hull vertices', hull.length],
+      ['Input records', points.length], ['Hull vertices', hull.length], ['Distinct sites', new Set(points.map(p => p.join())).size],
       ['Hull footprint', hull.length < 3 ? '0 m²' : Number(twiceArea(hull)) / 2 + ' m²'],
     ]}
-    note="Monotone chain omits duplicate coordinates and interior collinear edge points. The square marker is the movable site."
+    note="Monotone chain omits duplicate coordinates and interior collinear edge points. The square marker is the movable site. In the duplicate preset, a dashed ring marks the repeated corner."
   >
     <Plane label={`Convex hull with ${hull.length} extreme vertices. P at (${movable.join(', ')}) m is ${extreme ? 'an extreme point' : 'inside the hull or along an edge'}.`} domain={[-5, 5]} ticks={[-4, -2, 0, 2, 4]}>
       {(x, y) => <g>
@@ -179,6 +180,7 @@ export function HullLab() {
           ? <polygon points={polygonPoints(hull, x, y)} fill={c.primary} fillOpacity=".18" stroke={c.primary} strokeWidth="2" />
           : <Segment points={hull} x={x} y={y} />}
         {points.map((point, i) => <Mark key={i} point={point} x={x} y={y} tone={c.muted} />)}
+        {mode === 'duplicates' && <circle cx={x(3)} cy={y(2)} r="9" fill="none" stroke={c.muted} strokeDasharray="3 2" />}
         {hull.map((point, i) => <Mark point={point} key={i} x={x} y={y} />)}
         {extreme && <circle cx={x(movable[0])} cy={y(movable[1])} r={8} fill="none" stroke={c.primary} strokeWidth={2} />}
         <Mark point={movable} x={x} y={y} label="P" tone={c.secondary} square />

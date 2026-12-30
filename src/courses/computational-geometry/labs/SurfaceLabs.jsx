@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Arrow, svgColors as c } from '../../../components/lab/FigureKit.jsx';
 import { Lab, Mark, Plane, Segment, Select, Slider, polygonPoints } from './GeometryLab.jsx';
+import { saddleCorners, saddleValues } from './constructions.js';
 import { cellContour, meshInspection, sampleCircle, terrainMesh } from './surfaces.js';
 
 const tileVertices = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [1.5, 0.5, 0.5]];
@@ -9,8 +10,7 @@ const tileFaces = {
   reversed: [[0, 1, 2], [0, 3, 2]],
   third: [[0, 1, 2], [0, 2, 3], [0, 2, 4]],
 };
-const saddleCorners = [[0, 0], [1, 0], [1, 1], [0, 1]];
-const saddleValues = [2, -1, 3, -6];
+
 
 function EdgeDirections({ faces, x, y }) {
   // The shared edge joins 0 and 2. Separate the arrows so a reversal is visible.
@@ -32,15 +32,16 @@ export function MeshLab({ initialMode = 'incidence' }) {
   const terrain = terrainMesh(subdivisions, diagonal);
   const vertices = generating ? terrain.vertices : winding === 'third' ? tileVertices : tileVertices.slice(0, 4);
   const faces = generating ? terrain.faces : tileFaces[winding];
-  const { incidence, normals, projectedArea } = meshInspection(vertices, faces);
+  const { incidence, normals, projectedArea, surfaceArea } = meshInspection(vertices, faces);
   const edgeState = incidence.nonManifold ? 'Three incident faces' : incidence.reversed ? 'Same direction' : 'Opposite directions';
-  return <Lab formula={generating ? 'z = xy / (2 m)' : 'Shared edge 0–2'}
+  return <Lab formula={generating ? 'z = xy / (2 m)' : 'Shared edge AC'}
     status={generating ? faces.length + ' triangles' : edgeState}
     tone={incidence.nonManifold || incidence.reversed ? 'signal' : 'primary'}
     finding={generating
-      ? 'At the marked midpoint of the first cell the mesh gives ' + terrain.midpointHeight.toFixed(3) + ' m. Switching diagonals changes this height while the projected area stays fixed.'
-      : incidence.nonManifold ? 'Three faces use edge 0–2. A single pair of twins cannot represent all three.'
-        : incidence.reversed ? 'Both faces travel from 2 to 0. The second normal now points down.'
+      ? 'At (1, 1) m the mesh gives ' + terrain.midpointHeight.toFixed(3) + ' m. ' +
+        (subdivisions % 2 ? 'The diagonal sets this estimate. Compare it with the true height of 0.5 m.' : 'The centre is a sampled vertex. Both diagonals give the true height.')
+      : incidence.nonManifold ? 'Three faces use edge AC. A single pair of twins cannot represent all three.'
+        : incidence.reversed ? 'Both faces travel from C to A. The second normal now points down.'
           : 'The two arrows travel in opposite directions along the same edge. Both face normals point up.'}
     controls={<>
       <Select name="Mesh task" value={mode} onChange={setMode}
@@ -58,11 +59,12 @@ export function MeshLab({ initialMode = 'incidence' }) {
       ['Shared edges, same direction', incidence.reversed], ['Non-manifold edges', incidence.nonManifold],
       ...(generating
         ? [['Projected area (approx.)', projectedArea.toFixed(3) + ' m²'],
-          ['First cell midpoint height (approx.)', terrain.midpointHeight.toFixed(3) + ' m']]
+          ['Surface area', surfaceArea.toFixed(3) + ' m²'],
+          ['Tile centre height', terrain.midpointHeight.toFixed(3) + ' m']]
         : [['Face normal z signs', normals.map(normal => normal ? String(Math.sign(normal[2])) : 'Unavailable').join(', ')]]),
     ]}
     note={generating
-      ? 'Each shared vertex has one grid ID. Both diagonal patterns tile the same 2 m × 2 m footprint, while the interpolation of z = xy / (2 m) can differ. Incidence counts use IDs; coordinates, normals and projected area are floating-point constructions.'
+      ? 'The ring marks the centre. Each shared vertex has one grid identifier. Both diagonal patterns tile the same 2 m × 2 m footprint, while the interpolation of z = xy / (2 m) can differ. Incidence counts use IDs; coordinates, normals and projected area are floating-point constructions.'
       : 'Plan view of two base triangles. A dashed face runs clockwise. A third triangular flap can attach to the same diagonal, creating an edge with three incident faces. Edge topology uses vertex IDs; face normals use coordinate arithmetic.'}
   >
     <Plane label={(generating ? 'Generated terrain' : 'Face incidence') + ' with ' + faces.length + ' faces, '
@@ -73,10 +75,11 @@ export function MeshLab({ initialMode = 'incidence' }) {
           fill={i % 2 ? c.secondary : c.primary} fillOpacity={i % 2 ? .15 : .07}
           stroke={normals[i]?.[2] < 0 ? c.accent : i % 2 ? c.secondary : c.primary}
           strokeWidth="2" strokeDasharray={normals[i]?.[2] < 0 ? '5 3' : undefined} />)}
-        {generating ? <Mark x={x} y={y} point={[1 / subdivisions, 1 / subdivisions]} square tone={c.accent} />
+        {generating ? <Mark x={x} y={y} point={[1, 1]} square tone={c.accent} />
           : <EdgeDirections x={x} y={y} faces={faces} />}
         {vertices.map((point, i) => <Mark key={i} point={point} x={x} y={y}
-          label={generating ? undefined : String(i)} tone={c.muted} />)}
+          label={generating ? undefined : "ABCDE"[i]} tone={c.muted} />)}
+        {generating && <circle cx={x(1)} cy={y(1)} r={8} fill="none" stroke={c.accent} strokeWidth="2"/>}
       </g>}
     </Plane>
   </Lab>;
@@ -117,8 +120,8 @@ export function FieldLab({ initialField = 'circle' }) {
         ['Segments', result.segments.length],
         ['Saddle tie position', result.saddle ? result.saddle.map(value => value.toFixed(3)).join(', ') + ' m' : 'No tie']]}
     note={circle
-      ? 'The dashed circle is analytic. Solid pieces separate samples below the level from samples at or above it. The plot omits isolated points and merges identical flat segments from neighbouring cells.'
-      : 'Labels show samples. The letters a, b, c and d are the samples minus the level, starting at bottom left and moving anticlockwise. Pairing uses the exact sign of ac − bd for these numbers. Crossing positions are approximate.'}
+      ? 'The dashed circle is analytic. Solid pieces separate samples below the level from samples at or above it. A feature hidden entirely between samples can disappear. The plot omits isolated points and merges identical flat segments from neighbouring cells.'
+      : 'Labels show samples. The letters a, b, c and d are the samples minus the level, starting at bottom left and moving anticlockwise. Pairing uses the exact sign of ac − bd for these numbers. Crossing positions are approximate. This rule handles one square, not all possible cube cases.'}
   >
     <Plane label={circle ? 'Circle level set with ' + result.segments.length + ' sampled segments' : 'Single bilinear field cell at level ' + level}
       domain={circle ? [-3.3, 3.3] : [-0.25, 1.25]} ticks={circle ? [-3, -2, -1, 0, 1, 2, 3] : [0, 0.25, 0.5, 0.75, 1]}>

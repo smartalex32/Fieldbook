@@ -27,9 +27,9 @@ test('course manifest matches the committed preparation sequence and unit review
   const units = course.curriculum.flatMap(group => group.units);
   assert.equal(units.length, 8);
   assert.equal(indexed.lessons.length, 33);
-  assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 12);
-  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 13);
-  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 10);
+  assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 33);
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 17);
+  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 14);
   assert.equal(indexed.assessments.size, 12);
   assert.deepEqual(indexed.lessons.filter(lesson => lesson.knowledgeCheck).map(lesson => lesson.id), [
     'robust-orientation', 'convex-hulls', 'collision-stages',
@@ -356,4 +356,60 @@ test('marching squares interpolates crossings and resolves an off-centre saddle'
   assert.equal(cellContour(corners, [1 + epsilon, -1, 1 - epsilon, -1], 0).topology, 'pair-03');
   assert.equal(cellContour(corners, [0, 0, 0, 0], 0).topology, 'no-crossing');
   assert.equal(cellContour(corners, [1, 2, NaN, 4], 0), null);
+});
+
+import { doorway, gapProfile, plots, quadratic, quarterCircle, rail, sitesAt, triangleAreas } from '../src/courses/computational-geometry/labs/constructions.js';
+import { scanSensors } from '../src/courses/computational-geometry/labs/spatial.js';
+
+test('all inline drawings have unique names and attach to an actual concept', () => {
+  const ids = [];
+  for (const lesson of course.curriculum.flatMap(g => g.units.flatMap(u => u.lessons))) {
+    const anchors = { [lesson.figureAfter]:lesson.mainFigure, ...lesson.conceptFigures };
+    for (const [title, id] of Object.entries(anchors)) {
+      assert.ok(lesson.concepts.some(c => c.title === title), lesson.id+' '+title);
+      ids.push(id);
+    }
+  }
+  assert.equal(ids.length,67);
+  assert.equal(new Set(ids).size,67);
+});
+
+test('rail limits, rectangle contact and the strict doorway rule', () => {
+  for (const x of [-2,-1,0,2,4,5,6]) {
+    const brute = Math.min(...[0,1,2,3,4].map(i=>Math.hypot(x-i,3)));
+    close(rail(x).length,brute);
+  }
+  assert.deepEqual([0,2,4,5].map(x=>plots(x).area),[8,4,0,0]);
+  assert.equal(plots(4).kind,'Shared edge');
+  assert.equal(plots(5).kind,'Disjoint');
+  assert.deepEqual([0,10,15,20].map(x=>doorway(x).spare),[.3,.1,0,-.1]);
+  assert.equal(doorway(15).kind,'Touching');
+});
+
+test('independent polynomial and circular arc checks, and measured joins', () => {
+  for (let i=0;i<=20;i++) {
+    const t=i/20;
+    const {point:[x,y]}=quadratic(t);
+    close(x,4*t);
+    close(y,4*t*(1-t));
+    close(Math.hypot(...quarterCircle(t)),1);
+  }
+  assert.deepEqual([-1,0,1].map(gapProfile),[0,.2,0]);
+  assert.deepEqual(triangleAreas([[0,0],[4,0],[0,4]],[1,1]).weights,[.5,.25,.25]);
+});
+
+test('a fixed terrain probe and independent nearest and range scans', () => {
+  for(const n of [1,2,3,4]) for(const d of ['rising','falling']) {
+    const {vertices,faces,midpointHeight}=terrainMesh(n,d);
+    const delta=n%2 ? .5/n**2 : 0;
+    close(midpointHeight,.5+(d==='rising'?delta:-delta));
+    const {surfaceArea,projectedArea}=meshInspection(vertices,faces);
+    close(projectedArea,4);
+    assert.ok(surfaceArea>4);
+  }
+  for(const h of [0,1,2,3]) {
+    const sites=sitesAt(h);
+    assert.deepEqual(scanSensors(sites,[0,0],null),h<2?[3]:h===2?[0,1,2,3]:[0,1,2]);
+    assert.deepEqual(scanSensors(sites,[0,0],1),[]);
+  }
 });

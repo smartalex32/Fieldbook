@@ -73,7 +73,7 @@ export function Areas({base=6,depth=3,point=[2,1],heights=[1,4,7]}){
     {p.shape([point,corners[(i+1)%3],corners[(i+2)%3]],[blue,orange,teal][i],.22)}
   </g>)}
   {corners.map((v,i)=><g key={i}>{p.dot(v,'ABC'[i]+' · '+heights[i]+' m',0,i===2?-18:20,blue)}</g>)}
-  {p.dot(point,'P · '+value+' m',43,0)}{label(296,34,'Areas (m²)')}{label(296,58,parts.join(' + '))}</>;
+  {p.dot(point,'P · '+Number(value.toFixed(3))+' m',-4,-23)}{label(296,34,'Areas (m²)')}{label(296,58,parts.join(' + '))}</>;
 }
 
 export function Boundary({height=4,y=2}){
@@ -94,10 +94,10 @@ function Products(){
 
 function IntegerGrid(){
   const p=plane(148,155,88);
-  return <>{p.grid(-1,0,3,1)}{p.line([[-1.2,-.2],[.2,1.2]],grey,true)}
+  return <>{p.grid(-1,0,3,1)}{p.line([[-.2,-.2],[1.2,1.2]],grey,true)}
     {p.arrow([1,1],[0,0])}{p.dot([1,1],'B (n, n − 1)',0,-21,blue)}
     {p.dot([0,0],'C (n − 1, n − 2)',0,24)}
-    {p.text([.5,.5],'1 m west',69,7)}{p.text([.5,.5],'1 m south',69,29)}
+    {p.text([.5,.5],'1 m west',82,7)}{p.text([.5,.5],'1 m south',82,29)}
     {label(200,213,'Last metre of each axis · n = 10⁹')}</>;
 }
 

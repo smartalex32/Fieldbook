@@ -1,0 +1,51 @@
+import React from 'react';
+import { doorway } from '../labs/constructions.js';
+import { Areas, Boundary, Tetrahedron } from './foundations.jsx';
+import { blue, grey, label, orange, plane, teal } from './parts.jsx';
+
+export function Door({margin=10,bare=false}){
+ const {width,inset,spare}=doorway(margin);
+ const p=plane(200,148,146);
+ return <>{[-1,1].map(sign=><g key={sign}>
+ {p.box(sign===1?.7:-1.21,-.46,.51,.92,grey,.12)}
+ {p.line([[sign*.7,-.46],[sign*.7,.46]],grey,false,5)}</g>)}
+ {p.ring([0,0],.55,blue,false,.15)}{p.ring([0,0],inset,orange,true)}
+ {!bare&&p.box(-Math.abs(spare)/2,-.75,Math.abs(spare),1.5,spare<0?orange:teal,.32)}
+ {p.line([[-.7,.86],[.7,.86]],grey,false,1.5)}
+ {p.text([0,.86],width.toFixed(2)+' m opening')}
+ {p.text([0,.32],'Disk · 1.10 m')}{label(200,282,bare?'Bare gap · 0.30 m':(spare<0?'Overlap':'Centre strip')+' · '+Math.abs(spare).toFixed(2)+' m')}</>;
+}
+
+function Check(){
+ const p=plane(200,135,157);
+ return <>{p.box(-.65,-.47,1.3,1.16,orange,.08,true)}{label(200,17,'Required width · 1.30 m')}
+ {[120,130,140].map((w,i)=>{
+ const {width,spare}=doorway(10,w),y=.49-.44*i;
+ return <g key={w}>{p.line([[-width/2,y],[width/2,y]],blue,false,6)}
+ {p.text([-.96,y],width.toFixed(2)+' m')}{p.text([.97,y],(spare>0?'+':'')+spare.toFixed(2)+' m')}</g>;
+ })}</>;
+}
+
+export default {
+ 'door-fit':['How much space is left?','The bare disk leaves 1.40 − 1.10 = 0.30 m. The dashed circle adds 0.10 m on each side. That leaves just 0.10 m to spare.',307,()=> <Door bare/>],
+ 'door-check':['Three tests for a doorway','Subtract 1.30 m from each opening. A negative result means the disk and allowances cannot fit. At zero they just touch. A strict no-contact rule admits only the last case.',238,Check],
+ 'robot-band':['Where may the centre travel?','Set aside 0.55 + 0.10 = 0.65 m on each side. The centre strip is 1.40 − 2 × 0.65 = 0.10 m wide. Staying in the middle leaves 0.05 m spare on each side.',307,Door],
+ 'robot-navigation':['Two crossings on a three-cell route','The centre path crosses the openings at 1 and 2 m in a 3 m corridor. The cells connect. Check each opening against the required width before approving the route.',209,()=>{
+ const p=plane(38,161,108);
+ return <>{[0,1,2].map(i=><g key={i}>{p.box(i,0,1,1,i%2?teal:blue)}
+ {p.text([i+.5,.78],'Cell '+(i+1))}</g>)}
+ {p.arrow([.12,.45],[2.87,.45],orange)}
+ {[1,2].map(x=><g key={x}>{p.line([[x,.22],[x,.7]],teal,true,5)}
+ {p.dot([x,.45])}{p.text([x,0],x+' m',0,21)}</g>)}</>;
+ }],
+ 'map-boundary':['A parcel can cover a point on its edge','The 4 m by 3 m parcel covers 12 m². The point (4, 1) m is on the boundary. Its distance from that edge is 4 − 4 = 0 m, so a strict interior test fails.',242,()=> <Boundary height={3} y={1}/>],
+ 'ray-order':['A box too far away','The current hit is 3 m along the ray. The next box starts at 5 m. If it contains the whole object, no hit inside it can improve the result by arriving first.',182,()=>{
+ const p=plane(29,93,48);
+ return <>{p.box(5,-1,1.7,2,grey,.09,true)}{p.ring([3.5,0],.5,teal)}
+ {p.arrow([0,0],[7.3,0])}{p.dot([0,0],'0 m',0,20,blue)}{p.dot([3,0],'Hit · 3 m',0,46)}
+ {p.dot([5,0],'5 m',24,22,grey)}{p.line([[3,.65],[5,.65]],orange,true)}
+ {p.text([4,.65],'2 m',0,-20)}{p.text([5.85,1],'Box',0,-17)}</>;
+ }],
+ 'plane-check':['Check the height two ways','At P (1, 1) m the three area shares are 4/8, 2/8 and 2/8. Weight the corner heights to get 1 + 1.5 + 1 = 3.5 m. The plane gives 2 + 1 + 0.5 = 3.5 m too.',250,()=> <Areas base={4} depth={4} point={[1,1]} heights={[2,6,4]}/>],
+ 'volume-check':['Check the order of the corners','The three perpendicular edges give 4 × 4 × 3 ÷ 6 = +8 m³ in the order A, B, C, apex. Swap B and C to get −8 m³. Only the orientation changes.',204,()=> <Tetrahedron base={4} depth={4} height={3}/>],
+};

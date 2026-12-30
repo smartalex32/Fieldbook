@@ -71,6 +71,14 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    blend: {
+      title: 'Build a curve from straight steps',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.BlendLab }))),
+    },
+    doorway: {
+      title: 'Reserve space on both sides',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.DoorLab }))),
+    },
     overlay: { title: 'Slide one plot past another', Component: lazy(() => import('./labs/OverlayLab.jsx')) },
     rail: { title: 'Find the closest fixing', Component: lazy(() => import('./labs/RailLab.jsx')) },
     predicate: {
