@@ -2,7 +2,7 @@ import React from 'react';
 import { across, chain } from '../labs/cases.js';
 import { twoClusterMesh } from '../labs/fixtures.js';
 import { bfsDistances, degrees } from '../labs/graph-core.js';
-import { blue, label, Mesh, Net, pair, Path, teal } from './parts.jsx';
+import { blue, label, Mesh, orange, Net, pair, Path, teal } from './parts.jsx';
 
 function Stops({ east = false }) {
   return (

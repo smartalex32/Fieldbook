@@ -63,8 +63,12 @@ function Explorer({ fixture, onFixture, focus, initialSource }) {
     if (route) {
       const paired = fixture.id === 'konigsberg' && v === 'Island';
       const side = u === 'North' ? 1 : -1;
-      if (paired) return { bend: (index % 2 ? 60 : -60) * side, labelY: 7 };
-      if (u === 'Island' && v === 'East') return { bend: index === 5 ? -34 : 34, labelY: 7 };
+      if (paired) return { bend: (index % 2 ? 60 : -60) * side, labelX: index % 2 ? 11 : 27, labelY: 7 };
+      if (u === 'Island' && v === 'East') return { bend: index === 5 ? -34 : 34, labelX: 46, labelY: index === 5 ? -14 : 28 };
+      if (fixture.id === 'konigsberg') {
+        if (v === 'South') return { ...curve, labelX: -29, labelY: 7 };
+        return {labelY: u === 'North' ? -17 : 31};
+      }
       return { ...curve, labelY: 7 };
     }
     if (failure?.removed(u, v, index)) return { ...curve, opacity: 0.16 };
