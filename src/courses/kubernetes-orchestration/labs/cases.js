@@ -38,8 +38,9 @@ export function bookedRoom(booked, measured) {
 // Three equal 500 mCPU requests. Use whole percentage points before rounding replicas.
 export function recommend(use, target, maximum) {
   const percent = Math.floor((100 * 3 * use) / 1500);
-  const raw = Math.ceil((3 * percent) / target);
-  return { percent, raw, capped: Math.min(raw, maximum), maximum, target };
+  const exact = (3 * percent) / target;
+  const raw = Math.ceil(exact);
+  return { percent, exact, raw, capped: Math.min(raw, maximum), maximum, target };
 }
 
 export function storage(reader, delayed, size) {

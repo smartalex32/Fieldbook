@@ -5,6 +5,7 @@ const placements = {
     'Describe the result you want to keep': 'missing-reader',
   },
   'read-api-objects': {
+    'Confirm the destination': 'context-scope',
     'Read the identity before the intent': 'manifest-indent',
     'Keep matching and ownership separate': 'label-sieve',
     'Inspect before submitting': 'dry-difference',
@@ -37,6 +38,7 @@ const placements = {
   },
   'schedule-a-pod': {
     'Filter before ranking': 'east-west-ledger',
+    'Read filters and preferences': 'filter-score',
     'Explain a result from the rejected nodes': 'west-only',
   },
   'roll-a-deployment': {

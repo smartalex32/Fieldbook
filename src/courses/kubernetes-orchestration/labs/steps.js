@@ -45,14 +45,15 @@ export function startRollout() {
 export function advanceRollout(state, { spare, unavailable, passesReadiness }) {
   const { old, updated, candidate, desired, available } = state;
   const floor = desired - unavailable;
+  // One unavailable new Pod contributes to the target count but cannot protect the floor.
+  if (candidate && old > 0 && available > floor) {
+    return { ...state, old: old - 1, available: available - 1,
+      event: 'Controller retires one old Pod within the availability budget, freeing a slot.' };
+  }
   // A pending Pod object contributes to the surge budget, but consumes no physical slot.
   if (candidate === 'Pending') {
     if (old + updated < desired + spare) {
       return { ...state, candidate: 'Assigned', event: 'Scheduler assigns the v2 candidate to a free slot.' };
-    }
-    if (old && available > floor) {
-      return { ...state, old: old - 1, available: available - 1,
-        event: 'Controller retires one old Pod within the availability budget, freeing a slot.' };
     }
     return { ...state, event: 'Blocked by placement capacity. Retiring an old Pod would breach the availability floor.' };
   }

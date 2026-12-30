@@ -1,4 +1,5 @@
 export const glossary = [
+  [['Reader', 'Readers'], 'One running copy of Cedar. It reads the search index to answer a catalogue request.'],
   [['Pod', 'Pods'], 'A Kubernetes execution unit that places one or more containers together on a single node.'],
   [['Control plane'], 'The cluster components that expose the Kubernetes API, persist state, make placement decisions and run controllers.'],
   [['Reconciliation', 'reconcile'], 'Repeatedly compare observed state with desired state and act to narrow the difference.'],

@@ -65,7 +65,10 @@ test('the course follows the planned order, preparation, media and assessment ta
   assert.deepEqual(labIds, new Set(Object.keys(course.labs)));
   const visualPlan = readFileSync(new URL('../docs/kubernetes-orchestration-visual-plan.md', import.meta.url), 'utf8');
   const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
-  assert.deepEqual(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]), plannedFigures);
+  const drawings = lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)].flat());
+  const additions = ['context-scope', 'filter-score'];
+  assert.deepEqual(drawings.filter(id => !additions.includes(id)), plannedFigures);
+  assert.deepEqual(drawings.filter(id => additions.includes(id)), additions);
   assert.equal(labIds.size, 16);
   const coverage = plan.split('## Coverage map')[1].split('## Outline')[0];
   for (const match of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(ids.has(match[1]), match[1]);
@@ -175,7 +178,12 @@ test('rollout distinguishes an unscheduled surge Pod, an unready surge Pod, and 
   assert.equal(unready.at(-1).available, 3);
   assert.deepEqual(relaxed.slice(0, 5).map(state => state.available), [3, 3, 2, 2, 3]);
   assert.deepEqual([relaxed.at(-1).old, relaxed.at(-1).updated], [0, 3]);
-  assert.deepEqual([relaxedUnready.at(-1).old, relaxedUnready.at(-1).candidate, relaxedUnready.at(-1).available], [3, 'Unready', 3]);
+  assert.deepEqual([relaxedUnready.at(-1).old, relaxedUnready.at(-1).candidate, relaxedUnready.at(-1).available], [2, 'Unready', 2]);
+  for (const passesReadiness of [false, true]) {
+    const withRoom = rolloutTrace({ spare: 1, unavailable: 1, passesReadiness }, 12);
+    assert.deepEqual(withRoom.slice(0, 4).map(s => s.available), [3, 3, 2, 2]);
+    assert.equal(withRoom.at(-1).updated, passesReadiness ? 3 : 0);
+  }
 });
 
 test('each repair changes the expected revision or placement and verifies a separate response', () => {
@@ -272,6 +280,8 @@ test('Cedar matching, handoffs and CPU bookings measure distinct states', () => 
   for (const use of [0, 200, 2000]) assert.equal(bookedRoom(1400, use).remaining, -150);
   assert.equal(bookedRoom(1250, 0).remaining, 0);
   assert.deepEqual([400, 425, 429].map(use => recommend(use, 60, 5).capped), [4, 5, 5]);
+  assert.equal(recommend(425, 60, 5).exact, 4.25);
+  assert.equal(recommend(429, 60, 5).exact, 4.25);
   assert.equal(recommend(429, 60, 3).percent, 85);
   assert.equal(recommend(600, 40, 8).raw, 9);
   assert.equal(recommend(600, 40, 8).capped, 8);

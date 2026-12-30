@@ -23,20 +23,26 @@ export function ReconciliationStage({ state, apiReachable }) {
   const matched = available === desired;
   const next = matched ? actions.length : reconciliationStages.indexOf(stage);
   const flow = apiReachable ? c.primary : c.muted;
-  return <Stage height={492} formula="Desired − available = shortfall"
+  return <Stage height={594} formula="Desired − existing = missing"
     status={apiReachable ? matched ? 'Target met' : 'Reconciling' : 'API unavailable'}
     tone={!apiReachable ? 'danger' : matched ? 'success' : 'primary'}
     label={`Target ${desired}, ${existing} Pods exist, ${missing} missing. ${available} available, shortfall ${shortfall}. ${!apiReachable ? 'The API is unreachable.' : matched ? 'No action needed.' : 'Next action: ' + actions[next] + '.'}`}
     captionLeft={apiReachable ? 'The outline marks the current counts. Faded columns show steps still to come.' : 'The loop pauses. Faded steps have not happened. Running Pods keep serving.'}>
-    <Station x={18} y={14} w={150} name="Desired" detail={desired + ' Pods'} color={c.violet} />
-    <Station x={232} y={14} w={150} name="Available" detail={available + ' Pods'} color={c.secondary} />
-    <Arrow x1={93} y1={69} x2={93} y2={123} color={flow} />
-    <Arrow x1={307} y1={123} x2={307} y2={69} color={flow} dashed="5 3" />
-    <Label x={81} y={101} anchor="end" color={flow}>Act</Label>
-    <Label x={320} y={101} anchor="start" color={flow}>Observe</Label>
-    <Arrow x1={229} y1={41} x2={171} y2={41} color={flow} dashed="5 3" />
-    <Label x={200} y={102} color={flow}>Control loop</Label>
-    {!apiReachable && <><Block x={93} y={96} /><Block x={307} y={96} /></>}
+    <Station x={10} y={12} w={150} name="Desired" detail={desired + ' Pods'} color={c.violet} />
+    <Station x={240} y={12} w={150} name="Existing" detail={existing + ' Pods'} color={flow} />
+    <Arrow x1={85} y1={67} x2={151} y2={104} color={flow} />
+    <Arrow x1={315} y1={67} x2={249} y2={104} color={flow} />
+    <Station x={114} y={106} w={172} name="Controller" detail={apiReachable ? 'Create ' + missing : 'Paused'} color={flow} />
+    <Zone x={14} y={190} w={372} h={34} color={apiReachable ? c.violet : c.danger} />
+    <Label x={200} y={212}>API server</Label>
+    <g opacity={missing || !apiReachable ? 1 : .36}>
+      <Arrow x1={130} y1={161} x2={66} y2={243} color={flow} />
+      <Label x={49} y={177} color={flow}>Act</Label>
+    </g>
+    <Arrow x1={337} y1={243} x2={337} y2={67} color={flow} dashed="5 3" />
+    <Label x={329} y={180} color={flow} anchor="end">Observe</Label>
+    {!apiReachable && <><Block x={94} y={207} /><Block x={337} y={207} /></>}
+    <g transform="translate(0 120)">
     <Zone x={18} y={124} w={364} h={80} color={c.axis} />
     {[0, 1, 2].map(index => {
       const x = 200 + (index - (desired - 1) / 2) * 120;
@@ -46,11 +52,12 @@ export function ReconciliationStage({ state, apiReachable }) {
         <Label x={x} y={195}>{ready ? 'available' : stage}</Label>
       </g>;
     })}
-    <Label x={200} y={239} color={flow} size={17}>
+    <Label x={200} y={228} color={flow} size={17}>
       {!apiReachable ? 'Waiting for the API' : matched ? 'No further action' : actors[next] + ' → ' + actions[next]}
     </Label>
-    <Label x={200} y={262} size={14} color={c.muted}>{`${existing} Pods · ${missing} missing · ${shortfall} short of availability target`}</Label>
-    <g transform="translate(0 279)"><ReaderTracks cursor={desired === 2 ? 0 : next} history={desired === 2 ? [[2,2,2,2]] : undefined} /></g>
+    <Label x={200} y={250} size={14} color={c.muted}>{`${available} available · ${shortfall} short of availability target`}</Label>
+    </g>
+    <g transform="translate(0 381)"><ReaderTracks cursor={desired === 2 ? 0 : next} history={desired === 2 ? [[2,2,2,2]] : undefined} /></g>
   </Stage>;
 }
 
@@ -78,7 +85,7 @@ export function SchedulingStage({ placement, cpu, memory, location }) {
   return <Stage height={358} formula="Free = allocatable − requested" status={placement.selected || 'Pending'}
     tone={placement.selected ? 'success' : 'danger'}
     label={placement.nodes.map(node => `${node.name}: ${node.spareCpu} mCPU and ${node.spareMemory} MiB free. ${node.exclusions.join(' ') || 'Eligible.'}`).join(' ')}
-    captionLeft="Each vertical tick marks that resource’s limit. Both requests must fit on the same eligible worker.">
+    captionLeft="Each vertical tick marks what the worker can give to Pods. Both requests must fit on the same eligible worker.">
     {placement.nodes.map((node, index) => {
       const why = location !== 'any' && node.name !== location ? 'Location excluded'
         : node.exclusions.length ? 'Does not fit' : placement.selected === node.name ? 'Selected' : 'Also fits';
@@ -145,10 +152,11 @@ export function RolloutStage({ state, options }) {
   const occupied = old + updated + Number(assigned);
   const blocked = candidate === 'Unready' || (candidate === 'Pending' && occupied === capacity && available === floor);
   const ceiling = desired + rolloutSurge;
-  return <Stage height={290} formula={`Floor ${floor} available · ceiling ${ceiling} Pods`}
+  return <Stage height={316} formula={`Floor ${floor} available · ceiling ${ceiling} Pods`}
     status={blocked ? 'Blocked' : updated === desired && !old ? 'Complete' : 'Updating'} tone={blocked ? 'danger' : 'primary'}
     label={`${old} available v1, ${updated} available v2. Candidate: ${candidate || 'none'}. ${occupied} of ${capacity} physical slots occupied.`}
     captionLeft="A pending candidate counts against the surge budget before it occupies a worker slot.">
+    <Label x={200} y={306} color={options.passesReadiness ? c.secondary : c.danger}>{options.passesReadiness ? 'Replacement will pass readiness' : 'Replacement will fail readiness'}</Label>
     <Label x={16} y={27} anchor="start">Pod objects</Label>
     <Label x={384} y={27} anchor="end" color={c.muted}>{old + updated + Number(Boolean(candidate))} / {ceiling}</Label>
     {Array.from({ length: ceiling }, (_, i) => {

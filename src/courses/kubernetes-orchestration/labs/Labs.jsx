@@ -184,15 +184,15 @@ export function RolloutLab() {
     <TracePlayback key={JSON.stringify(options)} step={step} initial={startRollout()}
       transition={state => advanceRollout(state, options)} />
     <ControlGroup title="Update policy">
-      <Slider name="Physical spare slots" value={options.spare} min={0} max={2}
+      <Slider name="Physical spare slots" value={options.spare} min={0} max={1}
         format={value => value + (value === 1 ? ' Pod slot' : ' Pod slots')} onChange={spare => changeCase({ spare })} />
       <Slider name="Allowed unavailable" value={options.unavailable} min={0} max={1}
         format={value => value + (value === 1 ? ' replica' : ' replicas')} onChange={unavailable => changeCase({ unavailable })} />
       <ChipToggle label="Replacement passes readiness" checked={options.passesReadiness} onChange={passesReadiness => changeCase({ passesReadiness })} />
     </ControlGroup>
-    <p className="lab-model-note">This serial model gives the candidate a free slot first and retains old copies while that assigned candidate awaits readiness. Without a free slot it can retire an old copy within the selected availability budget.</p>
-    {options.spare > 0 && options.unavailable === 1 && !options.passesReadiness &&
-      <p><strong>Kubernetes v1.37 contrast.</strong> With a floor of two and one unready new replica, the controller may retire one healthy old replica. Four targeted − two required available − one unavailable new = one permitted retirement. This trace retains all three old copies.</p>}
+    <p className="lab-model-note">{options.unavailable
+      ? 'Four targeted copies minus two required available minus one new copy still waiting leaves room to retire one old copy.'
+      : 'All three must stay available. The old copy waits for a ready replacement before retiring.'}</p>
     <StepReadout {...step} extra={[
       ['Availability floor', rolloutDesired - options.unavailable],
       ['Surge budget', rolloutSurge],

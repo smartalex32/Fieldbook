@@ -78,31 +78,36 @@ function Nested() {
 }
 
 function Control() {
-  return (
-    <>
-      {label(82, 24, 'Controller')}
-      {label(310, 24, 'Scheduler')}
-      {command(82, 32, 82, 91)}
-      {command(310, 32, 310, 91)}
-      {label(95, 63, 'Create', c.primary, 'start')}
-      {label(296, 63, 'Bind East', c.primary, 'end')}
-      {zone(25, 94, 350, 43, c.violet)}
-      {label(200, 120, 'API server · Pod record')}
-      {command(43, 94, 43, 34)}
-      {command(350, 94, 350, 34)}
-      {command(185, 139, 185, 188)}
-      {command(284, 188, 284, 139)}
-      {label(172, 169, 'Assignment', c.primary, 'end')}
-      {label(297, 169, 'Status', c.primary, 'start')}
-      {zone(160, 190, 230, 105)}
-      {label(275, 214, 'worker-east · kubelet')}
-      {command(275, 221, 275, 239)}
-      {pod(275, 265, 'A', 'ready')}
-      {device(42, 265, 'laptop')}
-      {arrow(70, 265, 249, 265)}
-      {label(130, 250, 'Search', c.accent)}
-    </>
-  );
+  return <>
+    {label(75, 22, 'Controller')}
+    {label(314, 22, 'Scheduler')}
+    {command(34, 98, 34, 33)}
+    {label(44, 70, 'Watch', c.primary, 'start')}
+    {command(140, 33, 140, 98)}
+    {label(153, 70, '1 Create', c.primary, 'start')}
+    {command(250, 98, 250, 33)}
+    {label(262, 52, '3 Watch', c.primary, 'start')}
+    {command(365, 33, 365, 98)}
+    {label(352, 87, '4 Bind', c.primary, 'end')}
+    {zone(18, 100, 364, 40, c.violet)}
+    {label(200, 125, 'API server · Pod record')}
+    {command(65, 140, 65, 200)}
+    {label(78, 179, '2 Save', c.primary, 'start')}
+    {disc(65, 226)}
+    {label(65, 270, 'etcd')}
+    {command(175, 140, 175, 204)}
+    {label(188, 166, '5 Watch', c.primary, 'start')}
+    {command(357, 204, 357, 140)}
+    {label(344, 190, '7 Status', c.primary, 'end')}
+    {zone(149, 206, 240, 150)}
+    {label(269, 232, 'worker-east · kubelet')}
+    {command(271, 240, 271, 291)}
+    {label(283, 271, '6 Start', c.primary, 'start')}
+    {pod(271, 319, 'A', 'ready')}
+    {device(57, 319, 'laptop')}
+    {arrow(85, 319, 247, 319)}
+    {label(133, 305, 'Search', c.accent)}
+  </>;
 }
 
 export const workloads = {
@@ -131,6 +136,27 @@ export const workloads = {
         {check(340, 134, false)}
       </>
     ),
+  ],
+  'context-scope': [
+    'Which cedar-demo will you see?',
+    'The context chooses lab-east and the user. The -n cedar flag picks a namespace inside that cluster. The same Pod name also exists in lab-west. Nodes belong to the whole cluster.',
+    299,
+    () => <>
+      {label(101, 21, 'Current context', c.primary)}
+      {command(101, 29, 101, 59)}
+      {['lab-east', 'lab-west'].map((name,i) => <g key={name} transform={`translate(${i*197} 0)`}>
+        {zone(8, 62, 187, 226, i ? c.axis : c.primary)}
+        {label(101, 86, name)}
+        {zone(20, 126, 163, 110, i ? c.axis : c.secondary)}
+        {label(101, 147, 'cedar')}
+        {pod(101, 180, 'A')}
+        {label(101, 222, 'cedar-demo')}
+        {device(56, 261, 'server')}
+        {label(127, 266, 'Node')}
+      </g>)}
+      {label(91, 113, '-n cedar', c.secondary, 'end')}
+      {arrow(104, 93, 104, 124, c.secondary)}
+    </>,
   ],
   'manifest-indent': [
     'How to read the indents',
@@ -180,8 +206,8 @@ export const workloads = {
   ],
   'trace-control-plane': [
     'Who records the next step?',
-    'The controller requests a Pod. The scheduler records its assignment. Both watch the API. The worker reports back. The solid search path crosses none of these management steps.',
-    309,
+    'The controller, scheduler and kubelet all watch the API. 1. The controller requests a Pod. 2. The server saves it in etcd. 3–4. The scheduler sees the Pod and records its assignment. 5–7. The kubelet sees the assignment, starts the container and reports status. A search takes a separate path.',
+    366,
     Control,
   ],
   'pull-interruption': [
@@ -209,8 +235,9 @@ export const workloads = {
     () => (
       <>
         {page(53, 44)}
-        {label(92, 50, 'Pod template · target 3', c.primary, 'start')}
-        {command(311, 43, 311, 82)}
+        {label(92, 50, 'ReplicaSet · target 3', c.primary, 'start')}
+        {line('M70 25V10H311V49', c.primary, '5 4')}
+        {command(311, 49, 311, 85)}
         {['Ready', 'Ready', 'Created'].map((s, i) => (
           <g key={i}>
             {pod(89 + i * 111, 110, 'ABC'[i], i === 2 ? 'waiting' : 'ready')}
@@ -262,7 +289,7 @@ export const workloads = {
         {['Startup', 'Readiness', 'Liveness'].map((s, i) => (
           <g key={s}>
             {label(10, 59 + i * 49, s, c.ink, 'start')}
-            {line('M110 ' + (54 + i * 49) + (i ? 'H222' : 'H138'), c.grid)}
+            {line((i ? 'M153 ' : 'M110 ') + (54 + i * 49) + (i ? 'H222' : 'H138'), c.grid)}
             {check(i ? 242 : 153, 54 + i * 49, i !== 1)}
             {label(i ? 265 : 177, 59 + i * 49, ['Pass', 'Withhold', 'Keep running'][i], c.ink, 'start')}
           </g>

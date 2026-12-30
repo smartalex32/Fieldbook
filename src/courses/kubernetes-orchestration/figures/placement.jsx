@@ -1,5 +1,5 @@
 import React from 'react';
-import { c, label, line, bar, dot, pod, zone, check, command } from './parts.jsx';
+import { c, label, line, bar, dot, pod, zone, check, command, arrow, gates } from './parts.jsx';
 import { bookedRoom, recommend } from '../labs/cases.js';
 import { placePod } from '../labs/topology.js';
 
@@ -14,7 +14,7 @@ export function Quiet({ data = bookedRoom(1400, 200) }) {
       {bar(x(booked), 48, 750 * 0.13, 27, c.violet)}
       {remaining < 0 && bar(280, 48, -remaining * 0.13, 27, c.danger, 0.6)}
       {line('M280 35V91', c.ink, '3 3')}
-      {label(280, 110, '2,000 limit')}
+      {label(280, 110, '2,000 allocatable')}
       {line('M20 133H280')}
       {dot(x(measured), 133, c.accent, 7)}
       {label(20, 162, 'Measured ' + measured + ' mCPU', c.accent, 'start')}
@@ -65,6 +65,7 @@ export function LedgerRails({ nodes = placePod({ cpu: 0, memory: 0, location: 'a
             })}
             {ask > 0 && bar(end - spare * scale, y, ask * scale, 22, c.secondary)}
             {ask > spare && bar(end, y, (ask - spare) * scale, 22, c.danger, 0.7)}
+            {ask > 0 && label(end - spare * scale + Math.min(ask,spare) * scale / 2, y + 16, 'New', c.ink, 'middle', 14)}
             {line('M' + end + ' ' + (y - 4) + 'v30', c.ink, '3 2')}
             {label(390, y + 16, spare + (j ? ' MiB' : ' mCPU'), c.ink, 'end')}
           </g>
@@ -77,7 +78,7 @@ export function LedgerRails({ nodes = placePod({ cpu: 0, memory: 0, location: 'a
 export function Stair({ data = recommend(400, 60, 3), fixed = false }) {
   const { target, maximum, percent, raw, capped } = data;
   const x = (v) => 40 + v * 2.74,
-    y = (v) => 204 - v * 17;
+    y = (v) => 204 - v * 16;
   const steps = Array.from({ length: 121 }, (_, u) => Math.ceil((3 * u) / target));
   return (
     <>
@@ -89,7 +90,10 @@ export function Stair({ data = recommend(400, 60, 3), fixed = false }) {
           {line('M40 ' + y(n) + 'H371', c.grid)}
         </g>
       ))}
+      {fixed && bar(x(54), 44, x(66)-x(54), 160, c.secondary, .12)}
       {line('M40 42V204H372')}
+      {line('M40 204L' + x(120) + ' ' + y(360 / target), c.warning, '4 3')}
+      {!fixed && label(199, 46, 'Before rounding: ' + (data.exact === +data.exact.toFixed(2) ? '' : '≈ ') + +data.exact.toFixed(2), c.warning)}
       {line('M40 ' + y(maximum) + 'H375', c.violet, '5 4')}
       {line(
         'M40 204' +
@@ -105,9 +109,11 @@ export function Stair({ data = recommend(400, 60, 3), fixed = false }) {
         <g key={n}>{label(x(n), 225, n)}</g>
       ))}
       {label(204, 250, 'Use as % of requests')}
+      {!fixed && line('M' + x(percent) + ' ' + y(data.exact) + 'V' + y(raw), c.accent, undefined, 3)}
       {dot(x(percent), y(raw), c.accent, 7)}
       {fixed ? (
         <>
+          {label(204, 40, '54–66% · hold by default', c.secondary)}
           {dot(x(85), y(5), c.accent, 7)}
           {label(167, 83, '80% → 4')}
           {label(309, 83, '85% → 5')}
@@ -147,9 +153,9 @@ export const placement = {
         ))}
         {[3, 2].map((n, i) => (
           <g key={n}>
-            {label(14, 101 + 49 * i, 'Bench ' + (i + 1), c.ink, 'start')}
+            {label(14, 101 + 49 * i, n + ' free', c.ink, 'start')}
             {Array.from({ length: n }, (_, j) => (
-              <g key={j}>{bar(140 + 50 * j, 76 + i * 49, 50, 32)}</g>
+              <g key={j}>{zone(140 + 50 * j, 76 + i * 49, 47, 32, c.primary, true)}</g>
             ))}
           </g>
         ))}
@@ -220,25 +226,30 @@ export const placement = {
     Quiet,
   ],
   'throttle-wait': [
-    'When a process must wait',
-    'In this example one core offers 100 milliseconds per period. A 500 mCPU limit allows 50 ms. Of 80 ms wanted, 30 ms must wait. Memory pressure can instead end the process.',
-    149,
-    () => (
-      <>
-        {label(20, 24, 'One core · 100 ms', c.ink, 'start')}
-        {bar(20, 50, 360, 42, c.axis, 0.06)}
-        {bar(20, 50, 180, 42, c.secondary)}
-        {bar(200, 50, 108, 42, c.warning, 0.1)}
-        {Array.from({ length: 9 }, (_, i) => (
-          <g key={i}>{line('M' + (202 + i * 11) + ' 91l16 -40', c.warning)}</g>
-        ))}
-        {label(110, 77, 'Run')}
-        {label(254, 77, 'Deferred')}
-        {[0, 50, 80, 100].map((n) => (
-          <g key={n}>{label(20 + n * 3.6, 120, n)}</g>
-        ))}
-      </>
-    ),
+    'A time allowance and a memory cap',
+    'One thread starts at the beginning of a 100 ms period. A 500 mCPU limit gives it 50 ms per period. It waits until the next period for its last 30 ms. The 80 ms job finishes at 130 ms instead of 80 ms. Separately, a container that runs out of memory can be killed.',
+    237,
+    () => <>
+      {label(20, 22, 'Time (ms)', c.ink, 'start')}
+      {label(200, 22, 'New period', c.violet)}
+      {bar(20, 47, 360, 37, c.axis, .04)}
+      {bar(20, 47, 90, 37, c.secondary)}
+      {bar(110, 47, 90, 37, c.warning)}
+      {bar(200, 47, 54, 37, c.secondary)}
+      {line('M200 28V92', c.violet, '4 3')}
+      {label(65, 71, 'Run')}
+      {label(155, 71, 'Wait')}
+      {label(227, 71, 'Run')}
+      {label(268, 71, 'Done', c.secondary, 'start')}
+      {[0,50,100,130,200].map(n => <g key={n}>{label(20+n*1.8, 110, n)}</g>)}
+      {line('M10 131H390', c.axis)}
+      {label(18, 162, 'Memory', c.ink, 'start')}
+      {label(203, 162, 'Limit')}
+      {bar(20, 178, 183, 33, c.danger)}
+      {line('M203 168V222', c.ink)}
+      {check(239, 195, false)}
+      {label(264, 200, 'OOM killed', c.danger, 'start')}
+    </>,
   ],
   'sum-request': [
     'One Pod brings two bookings',
@@ -247,7 +258,8 @@ export const placement = {
     () => (
       <>
         {zone(8, 10, 384, 153, c.primary)}
-        {label(200, 35, 'Helper + reader')}
+        {label(60, 35, 'Helper', c.primary)}
+        {label(185, 35, 'Reader', c.violet)}
         {[
           [250, 500, 'mCPU'],
           [128, 384, 'MiB'],
@@ -269,9 +281,34 @@ export const placement = {
     245,
     LedgerRails,
   ],
+  'filter-score': [
+    'Which node can take this Pod?',
+    'The Pod needs West and 500 mCPU. It tolerates the archive taint on A, but A is in East. B has a different NoSchedule taint. C has only 250 mCPU free. Only D and E get scores. E wins under this example policy.',
+    331,
+    () => <>
+      {pod(35, 38, 'P')}
+      {label(76, 31, 'West · 500 mCPU', c.ink, 'start')}
+      {label(76, 54, 'Tolerates archive', c.violet, 'start')}
+      {label(41, 94, 'Node')}
+      {label(154, 94, 'Filter')}
+      {label(298, 94, 'Score')}
+      {['East', 'Other taint', '250 mCPU', 'Fits', 'Fits'].map((s,i) => {
+        const y=124+44*i;
+        return <g key={i}>
+          {zone(12, y-16, 54, 32)}
+          {label(39, y+5, 'ABCDE'[i])}
+          {label(140, y+5, s)}
+          {gates(210, y, i>2)}
+          {i>2 && bar(241,y-12,i===3?52:104,24,i===3?c.axis:c.secondary)}
+          {i>2 && label(264,y+5,i===3?40:80)}
+          {i===4 && check(371,y)}
+        </g>;
+      })}
+    </>,
+  ],
   'west-only': [
     'Two reasons to wait',
-    'The outlined addition needs 750 mCPU and 512 MiB. East fits but fails the location test. West is short by 250 mCPU. The numbers show room before placement.',
+    'The green block is the new Pod. It needs 750 mCPU and 512 MiB. The red part is what does not fit. East fits but fails the location test. West is short by 250 mCPU. The numbers show room before placement.',
     245,
     () => <LedgerRails nodes={placePod({ cpu: 750, memory: 512, location: 'West' }).nodes} cpu={750} memory={512} />,
   ],
@@ -297,20 +334,21 @@ export const placement = {
   'quarter-rounding': [
     'Two directions for rounding',
     'A quarter of three is 0.75. Round down for unavailability and up for surge. Keep three available and target at most four during this update.',
-    160,
-    () => (
-      <>
-        {line('M40 70H360M40 61V80M360 61V80')}
-        {dot(280, 70, c.violet, 7)}
-        {label(280, 43, '0.75')}
-        {label(40, 103, '0')}
-        {label(360, 103, '1')}
-        {command(269, 60, 43, 60)}
-        {command(291, 60, 358, 60)}
-        {label(10, 135, 'Available ≥ 3 − 0', c.ink, 'start')}
-        {label(390, 135, 'Target ≤ 3 + 1', c.ink, 'end')}
-      </>
-    ),
+    216,
+    () => <>
+      {label(12, 23, 'Unavailable rounds down', c.primary, 'start', 14)}
+      {label(390, 23, 'Surge rounds up', c.violet, 'end', 14)}
+      {line('M40 86H360M40 81V94M360 81V94')}
+      {dot(280, 86, c.ink, 6)}
+      {label(280, 54, '0.75')}
+      {arrow(271, 70, 40, 70, c.primary)}
+      {arrow(289, 70, 360, 70, c.violet)}
+      {label(40, 113, '0', c.primary)}
+      {label(360, 113, '1', c.violet)}
+      {[53,132,211,344].map((x,i)=><g key={x}>{pod(x,152,i===3?'v2':'v1',i===3?'waiting':'ready')}</g>)}
+      {label(132,201,'Keep 3')}
+      {label(344,201,'+1 surge')}
+    </>,
   ],
   'stall-pair': [
     'Four objects, only three available',
@@ -346,23 +384,32 @@ export const placement = {
   ],
   'replica-stair': [
     'Rounding before the cap',
-    'With three readers and a 60% target, the steps show the uncapped count at each whole percentage. The dotted maximum of three would stop both increases.',
+    'With three readers and a 60% target, the steps show the uncapped count at each whole percentage. The slope shows the result before rounding. The dashed maximum of three would stop both increases. The shaded 54% to 66% band marks where default tolerance would hold at three. The steps show the formula alone.',
     263,
     () => <Stair fixed />,
   ],
   'node-gap': [
-    'A fourth reader needs a machine',
-    'Four requested copies compete for three occupied places. One must wait for room or a change in capacity.',
-    145,
-    () => (
-      <>
-        {zone(12, 33, 265, 81)}
-        {label(144, 22, 'Three occupied slots')}
-        {label(335, 22, 'Waiting')}
-        {[56, 144, 232, 335].map((x, i) => (
-          <g key={x}>{pod(x, 73, i + 1, i === 3 ? 'waiting' : 'ready')}</g>
-        ))}
-      </>
-    ),
+    'More copies, bigger requests or another machine?',
+    'Compare three changes. Horizontal scaling adds a fourth Pod that must wait. Vertical scaling raises the request for one copy from 250 to 500 mCPU. A node autoscaler can add a suitable machine for the waiting Pod.',
+    325,
+    () => <>
+      {label(91, 22, 'Before')}
+      {label(300, 22, 'After')}
+      {[0,1,2].map(i => <g key={i} transform={`translate(0 ${i*98})`}>
+        {label(200, 50, ['More copies', 'More mCPU per copy', 'Another node'][i])}
+        {arrow(178, 89, 213, 89)}
+        {[0,1].map(j => <g key={j} transform={`translate(${j*208} 0)`}>
+          {i===1 ? <>
+            {bar(14,71,j?146:73,34,c.violet)}
+            {label(49,94,j?500:250)}
+          </> : <>
+            {zone(7,62,127,54)}
+            {[0,1,2].map(n => <g key={n}>{pod(28+42*n,89,n+1)}</g>)}
+            {i===2 && j===1 && zone(139,62,48,54,c.secondary)}
+            {(i===2||j===1) && pod(163,89,4,i===2&&j===1?'placed':'waiting')}
+          </>}
+        </g>)}
+      </g>)}
+    </>,
   ],
 };

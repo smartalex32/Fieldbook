@@ -61,7 +61,7 @@ export function Match() {
     matches = pods.filter((p) => p.matches);
   return (
     <Case
-      title="Both labels must match"
+      title={tier === 'any' ? 'app=' + app : 'app=' + app + ',tier=' + tier}
       height={197}
       summary={
         matches.length
@@ -121,26 +121,24 @@ export function Ratio() {
     [target, setTarget] = useState(60),
     [max, setMax] = useState(5);
   const data = recommend(use, target, max);
+  const shown = Number(data.exact.toFixed(2));
+  const value = (shown === data.exact ? '= ' : '≈ ') + shown;
   return (
     <Case
       title="Three readers at 500 mCPU each"
       height={263}
       summary={
-        'Round 3 × ' +
-        data.percent +
-        ' ÷ ' +
-        target +
-        ' up to ' +
-        data.raw +
-        '. ' +
+        `3 × ${data.percent} ÷ ${target} ${value}` +
+        (data.exact === data.raw ? ', already whole. ' : ', rounded up to ' + data.raw + '. ') +
         (data.raw > max ? 'The maximum cuts that to ' + max + '.' : 'The maximum allows that count.')
       }
       items={[
         ['New target', data.capped + (data.capped === 1 ? ' copy' : ' copies')],
         ['Utilisation', data.percent + '%'],
+        ['Before rounding', value],
         ['Before cap', data.raw],
       ]}
-      note="The dot follows the uncapped steps. When the maximum binds, a second dot marks the capped result. All three readers report. No tolerance, missing samples or timing rules."
+      note="The sloping line gives the result before rounding. The dot follows the uncapped steps. When the maximum binds, a second dot marks the capped result. All three readers report. No tolerance, missing samples or timing rules."
       controls={
         <>
           <Slider name="Use per reader" value={use} onChange={setUse} min={100} max={600} step={5} format={cpu} />

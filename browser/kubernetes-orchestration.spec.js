@@ -150,8 +150,8 @@ test('placement and rollout explain physical and readiness blocks', async ({ pag
   for (let index = 0; index < 4; index++) await advance.press('Enter');
   await expect(status).toContainText('Blocked by readiness');
   await expect(page.locator('.lab-metrics')).toContainText('Availability floor2');
-  await expect(page.locator('.lab-metrics')).toContainText('Available replicas3');
-  await expect(page.getByText(/Four targeted − two required available/)).toBeVisible();
+  await expect(page.locator('.lab-metrics')).toContainText('Available replicas2');
+  await expect(page.locator('.lab-metrics')).toContainText('Occupied slots3 / 4');
   await page.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   for (let index = 0; index < 12; index++) await advance.press('Enter');
   await expect(page.locator('.lab-metrics')).toContainText('Old / new available0 / 3');
