@@ -1,5 +1,5 @@
 import { tree } from '../figures/discrete.jsx';
-import { pipes, route } from '../figures/networks.jsx';
+import { pipes, route, routeName } from '../figures/networks.jsx';
 import { courts, tariffs } from '../figures/time.jsx';
 import { bills, waits, chance } from '../figures/choices.jsx';
 import { branch, flow, fastest, rounds, storage, kits, queue, acceptChance } from './illustrations.js';
@@ -72,10 +72,10 @@ export default {
         title: 'Travel from A',
         status: n === 6 ? time + ' min' : 'Settled ' + from,
         view: route(c, n),
-        height: 275,
+        height: n === 6 && routes.length > 1 ? 315 : 296,
         result:
           n === 6
-            ? routes.join(' and ') +
+            ? routes.map(routeName).join(' and ') +
               (routes.length > 1 ? ' tie at ' : ' takes ') +
               time +
               ' minutes. Going through C reaches B in ' +
