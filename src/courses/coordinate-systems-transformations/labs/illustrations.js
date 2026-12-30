@@ -31,3 +31,8 @@ export function swept(lambda, spin, radius) {
 }
 export const equatorialTravel = (seconds) => wgs84.semiMajorM * wgs84.nominalSpinRadPerSecond * seconds;
 export const screen = ([x, y], ox, oy, unit) => [ox + unit * x, oy - unit * y];
+
+// Spherical teaching model. The half-angle identity avoids cancellation on short arcs.
+export function tangentDrop(distanceM, radiusM = 6371000) {
+  return 2 * radiusM * Math.sin(distanceM / (2 * radiusM)) ** 2;
+}

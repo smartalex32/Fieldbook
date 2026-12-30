@@ -266,3 +266,13 @@ test('global rounding loses centimetres and the equator moves about 465 metres p
   near(equatorialTravel(1),465.10108489755,1e-7);
   near(swept(0,Math.PI/2,7).at(-1),[0,7]);
 });
+
+test('a tangent frame measures a drop at constant spherical height', async () => {
+  const { tangentDrop } = await import('../src/courses/coordinate-systems-transformations/labs/illustrations.js');
+  const r = 6371000;
+  for (const length of [0, 10000, 20000, 1000000]) {
+    assert.ok(Math.abs(tangentDrop(length) - (r - r * Math.cos(length / r))) < 1e-8);
+  }
+  assert.ok(Math.abs(tangentDrop(10000) - 7.84806) < 1e-5);
+  assert.ok(1e12 / (2 * r) - tangentDrop(1000000) > 150);
+});

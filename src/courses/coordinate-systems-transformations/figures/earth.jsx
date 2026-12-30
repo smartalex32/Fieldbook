@@ -1,7 +1,7 @@
 import React from 'react';
-import { blue, teal, orange, grey, ink, text, dot, line, arrow, path, group } from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, dot, line, arrow, path, group, chart } from './parts.jsx';
 import { geodeticToEcef, wgs84 } from '../labs/earth.js';
-import { arc, swept, screen } from '../labs/illustrations.js';
+import { arc, swept, screen, tangentDrop } from '../labs/illustrations.js';
 const [x, , z] = geodeticToEcef(Math.PI / 4, 0, 0, { semiMajorM: 149, flattening: 0.32 });
 const fixed = geodeticToEcef(0, 0, 20);
 const orbit = swept(0, 3600 * wgs84.nominalSpinRadPerSecond, 149).map((p) => screen(p, 85, 168, 1));
@@ -108,6 +108,27 @@ export default {
           ),
         ),
         text(168, 202, 'Distance from anchor'),
+      ),
+  ],
+  'tangent-drop': [
+    'The surface falls away from the local plane',
+    'Travel along a sphere of radius 6371 km at constant height. Relative to the starting plane, the surface drops 7.85 m in 10 km and 31.39 m in 20 km. The vertical scale is enlarged.',
+    276,
+    () =>
+      chart('Surface distance (km)', [0, 5, 10, 15, 20], 'Local up (m)', [-35, -25, -15, -5, 0], (x, y, trace) =>
+        group(
+          line(x(0), y(0), x(20), y(0), grey, '5 4'),
+          text(282, 26, 'Tangent plane'),
+          trace(Array.from({ length: 101 }, (_, k) => [k / 5, -tangentDrop(k * 200)])),
+          [10, 20].map((k) =>
+            group(
+              line(x(k), y(0), x(k), y(-tangentDrop(k * 1000)), teal, '5 3'),
+              dot(x(k), y(-tangentDrop(k * 1000))),
+            ),
+          ),
+          text(151, 139, '7.85 m', teal),
+          text(306, 195, '31.39 m', teal),
+        ),
       ),
   ],
   'axis-swap': [

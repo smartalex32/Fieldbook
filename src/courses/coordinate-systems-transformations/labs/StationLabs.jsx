@@ -94,9 +94,9 @@ export function UncertaintyLab() {
   ]} takeaway={isotropic ? 'Equal spreads give a circle. Turning it leaves the covariance unchanged at every yaw.'
     : aligned ? 'The principal axes line up with east and north, so the cross term vanishes.'
     : `The tilted ellipse gives a ${cross > 0 ? 'positive' : 'negative'} east–north covariance. The two variances still add to ${(sigmaX ** 2 + sigmaY ** 2).toFixed(3)} m².`}
-    notes="The sensor errors are independent and yaw is known exactly. Each contour is centred on its own mean at squared Mahalanobis distance 1. Both scales stay fixed so spreads can be compared across settings.">
+    notes="The sensor errors are independent and yaw is known exactly. Each contour sits one standard deviation from its centre along each principal axis. Both scales stay fixed so spreads can be compared across settings.">
     <StagePair>
-      <PlotStage formula="Σ′ = RΣRᵀ" status={isotropic ? 'Isotropic' : yaw + '° yaw'}>
+      <PlotStage formula="Σ′ = RΣRᵀ" status={yaw + '° yaw'} captionLeft="The dot follows the sensor’s positive x direction even when the two spreads are equal.">
         <Axes label="Position-error contours from sensor and rotated world covariance" xLabel="First error component (m)"
           yUnit="Second error component (m)" xTicks={ticks} yTicks={ticks}
           xDomain={domain} yDomain={domain} square fitContainer>
@@ -104,6 +104,8 @@ export function UncertaintyLab() {
             {[[rotated, tone.lime], [original, tone.teal]].map(([contour, color], i) =>
               <polygon key={color} points={contour.map(([east, north]) => x(east) + ',' + y(north)).join(' ')}
                 fill={color} fillOpacity=".10" stroke={color} strokeWidth="2.5" strokeDasharray={i ? '5 4' : undefined} />)}
+            <line x1={x(0)} y1={y(0)} x2={x(rotated[0][0])} y2={y(rotated[0][1])} stroke={tone.ink} strokeWidth="2" />
+            <circle cx={x(rotated[0][0])} cy={y(rotated[0][1])} fill={tone.ink} r="4" />
             {!isotropic && [0, 16].map(i => <line key={i} x1={x(rotated[i][0])} y1={y(rotated[i][1])}
               x2={x(-rotated[i][0])} y2={y(-rotated[i][1])} stroke={tone.lime} strokeWidth="1.5" />)}
           </>}

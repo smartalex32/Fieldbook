@@ -3,7 +3,7 @@ import { Bench, Playback, Trace, tone } from '../../../components/lab/Apparatus.
 import { ChipToggle, PlotStage, Segmented, StagePair, StatusBanner } from '../../../components/lab/LabBench.jsx';
 import { Axes, Slider } from '../../../components/lab/PlotKit.jsx';
 import { eulerRotation, radians, transpose, yawPaths } from './geometry.js';
-import SpatialPlot, { Key, tuple } from './SpatialPlot.jsx';
+import SpatialPlot, { Components, Key, tuple } from './SpatialPlot.jsx';
 import { useTimeline } from './useTimeline.js';
 
 const axisColors = [tone.lime, tone.teal, tone.blue];
@@ -104,6 +104,12 @@ export function InterpolationLab() {
           markers={traces.map(({ key, tone }, i) => ({ at: [fraction, current[key][0]], tone, r: i ? 4 : 7 }))} />
       </PlotStage>
     </StagePair>
+    <PlotStage formula="Stored end quaternion" status={negative ? 'Sign flipped' : 'Original sign'}
+      captionLeft="A turn about z leaves the x and y entries zero. The markers show the signed values before interpolation aligns the endpoints.">
+      <Components label="Scalar and z components of the stored endpoint before SLERP aligns signs"
+        limit={1} unit="Quaternion components" digits={3}
+        rows={[[ 'Scalar w', endQuaternion[0], tone.blue ], [ 'Axis z', endQuaternion[3], tone.teal ]]} />
+    </PlotStage>
     <Playback playhead={clock} readout={'Fraction ' + fraction.toFixed(2)} />
   </Bench>;
 }

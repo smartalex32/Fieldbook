@@ -5,7 +5,15 @@ import { Bench, Playback, tone } from '../../../components/lab/Apparatus.jsx';
 import { PlotStage } from '../../../components/lab/LabBench.jsx';
 import { Axes, Slider } from '../../../components/lab/PlotKit.jsx';
 import { add, degrees, radians } from './geometry.js';
-import { ecefToEnu, ecefToToyInertial, enuToNed, geodeticToEcef, station, wgs84 } from './earth.js';
+import {
+  ecefToEnuBasis,
+  ecefToEnu,
+  ecefToToyInertial,
+  enuToNed,
+  geodeticToEcef,
+  station,
+  wgs84,
+} from './earth.js';
 import { Components, Key, tuple } from './SpatialPlot.jsx';
 import { useTimeline } from './useTimeline.js';
 
@@ -22,6 +30,7 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
   const phi = radians(latitude);
   const lambda = radians(longitude);
   const origin = geodeticToEcef(phi, lambda, height);
+  const basis = ecefToEnuBasis(phi, lambda);
   const enu = ecefToEnu(add(origin, [0, probe, 0]), origin, phi, lambda);
   const inertial = ecefToToyInertial(origin, hours * 3600);
   const equatorialRadiusKm = wgs84.semiMajorM / 1000;
@@ -112,7 +121,12 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
                 ) +
                 ' m.'
       }
-      notes="The map looks down the north spin axis. The ring marks the WGS 84 equator. The model uses a fixed ellipsoid. The height view magnifies the distance along the normal."
+      notes={
+        'The map looks down the north spin axis. The ring marks the WGS 84 equator.' +
+        (sky
+          ? ' The dashed arrow turns around the fixed axis.'
+          : ' The direction bars show the components of a one-metre step.')
+      }
     >
       <div
         style={{
@@ -223,6 +237,35 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
               </svg>
             </PlotStage>
           )
+        )}
+        {!sky && (
+          <PlotStage
+            formula={local ? 'Direction of ECEF +Y' : 'Direction of local up'}
+            status="1 m step"
+            captionLeft={
+              local
+                ? 'Multiply each bar by the probe length. A negative down component means upward motion.'
+                : 'Multiply each bar by the signed height to find the change in that component.'
+            }
+          >
+            <Components
+              label={
+                local ? 'North, east and down for one metre along ECEF Y' : 'ECEF change for one metre of height'
+              }
+              limit={1}
+              digits={3}
+              unit={local ? 'NED components (m)' : 'ECEF components (m)'}
+              rows={
+                local
+                  ? ['North', 'East', 'Down'].map((name, i) => [
+                      name,
+                      enuToNed(basis.map((row) => row[1]))[i],
+                      tone.teal,
+                    ])
+                  : ['X', 'Y', 'Z'].map((name, i) => [name, basis[2][i], tone.teal])
+              }
+            />
+          </PlotStage>
         )}
       </div>
       {sky && <Playback playhead={clock} readout={hours.toFixed(2) + ' h since alignment'} />}

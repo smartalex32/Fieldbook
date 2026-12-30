@@ -51,7 +51,7 @@ export const localEarth = {
   mainFigure: 'local-delta',
   figureAfter: 'Local coordinates start with a named anchor',
   conceptFigures: {
-    'North–east–down reorders and reverses axes': 'axis-swap',
+    'North–east–down reorders and reverses axes': ['axis-swap', 'tangent-drop'],
   },
   concepts: [
     { title: 'Local coordinates start with a named anchor', text: math`Subtract the anchor first. Project the small arrow left over onto east, north and up. For east–north–up (ENU), choose an anchor at geodetic latitude $\phi_0$, longitude $\lambda_0$, and ellipsoidal height $h_0$. Compute its Earth-centred, Earth-fixed (ECEF) position $p_0$ in metres in the same reference frame and coordinate epoch as the input position $p$. The local vectors are projections of $p-p_0$, since the anchor must map to zero.` },
@@ -64,7 +64,7 @@ c_\phi c_\lambda&c_\phi s_\lambda&s_\phi\end{bmatrix}.
 $$
 
 The rows are the local east, north and up basis directions written in ECEF. Then $p_{ENU}=R(p-p_0)$ in metres and the reverse is $p=p_0+R^Tp_{ENU}$. A vector already expressed as an ECEF displacement only needs $R$.` },
-    { title: 'North–east–down reorders and reverses axes', text: math`A north–east–down (NED) system with the same anchor takes $(E,N_{local},U)\mapsto(N_{local},E,-U)$, in metres. Swapping two axes and reversing one sign preserves right-handedness. The local plane is tangent. In a spherical approximation with radius 6371 km, a point 10 km away at equal height sits about 7.8 m below the tangent plane. The small-offset relation is distance squared divided by twice the radius. For the normal at a geographic pole use the pipeline's declared reference meridian to define east and north.` },
+    { title: 'North–east–down reorders and reverses axes', text: math`A north–east–down (NED) system with the same anchor takes $(E,N_{local},U)\mapsto(N_{local},E,-U)$, in metres. Swapping two axes and reversing one sign preserves right-handedness. The local plane is tangent. In a spherical approximation with radius 6371 km, a point 10 km away at equal height sits about 7.8 m below the tangent plane. Measure distance along the surface. For a short arc, the drop is approximately distance squared divided by twice the radius. The exact spherical drop is the radius times one minus the cosine of the angle swept out at the centre. Divide arc length by radius for that angle in radians. At 1000 km the estimate gives 78.48 km and the exact drop is about 78.32 km. The 160 m difference matters if the job needs metre accuracy. For the normal at a geographic pole use the pipeline's declared reference meridian to define east and north.` },
   ],
   lab: 'earth',
   labOptions: { view: 'local' },
