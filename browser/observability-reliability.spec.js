@@ -93,5 +93,9 @@ test('optional fallback changes outcomes while the all-request percentile stays 
   await expect(metric(lab, 'Good readings')).toHaveText('100 of 100');
   await expect(metric(lab, 'Missing map overlays')).toHaveText('20');
   await expect(metric(lab, 'Rank 95')).toHaveText('80 ms');
-  await expect(lab).toContainText('overlay_unavailable');
+    await expect(lab).toContainText('overlay_unavailable');
+  await expect(metric(lab, 'Correlated event')).toHaveText('overlay unavailable');
+  await lab.getByRole('combobox', { name: 'Inspect span' }).selectOption('handler');
+  await expect(metric(lab, 'Correlated event')).toHaveText('metadata failed');
+  await expect(lab).toContainText('Handler 503');
 });

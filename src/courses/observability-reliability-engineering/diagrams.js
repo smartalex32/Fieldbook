@@ -187,6 +187,10 @@ export const diagrams = {
     title: 'Two ways to spend 280 milliseconds',
     caption: 'Preparation takes 210 milliseconds in the first row and ten in the second. The metadata call takes 60 and 260 respectively. Returning the reading adds ten to each.',
   },
+    'incident-clock': {
+    title: 'Protect users while diagnosis continues',
+    caption: 'In this example, 20 in 100 readings arrive late after the update. The team detects the delay at minute three and starts rolling back at seven. By minute twelve it has confirmed recovery. It confirms the cause at minute twenty.',
+  },
   'warm-reader': {
     title: 'Alive while warming up',
     caption: 'Startup succeeds at five seconds. The reader stays alive and becomes ready for traffic at twenty. The fifteen second gap needs no restart.',
@@ -201,7 +205,7 @@ export const diagrams = {
   },
   'browser-shift': {
     title: 'Separate the browser and edge populations',
-    caption: 'Across release v42 the median browser delay rises by 160 milliseconds. The edge p95 stays at 90. These are different measures and cannot be subtracted to locate the delay.',
+    caption: 'Across release v42 the median browser delay rises by 160 milliseconds. The edge p95 is 90 at both checks. The dots give no timing information between those checks. These are different measures and cannot be subtracted to locate the delay.',
   },
   'post-collection': {
     title: 'Four samples at 50 requests per second',
@@ -213,7 +217,7 @@ export const diagrams = {
   },
   'throttled-periods': {
     title: 'A busy container on a quiet machine',
-    caption: 'Each strip has its own denominator. The container uses 99% of its limit and hits a restriction in 45% of periods. The whole machine averages 30% use.',
+    caption: 'The solid segment is time running. The three example periods show what happens when the thread uses the whole allowance or finishes early. Across the full sample, 45% of periods are throttled. The rest use about 11 milliseconds each. That gives roughly 150 millicores, 75% of the limit. The whole node averages 30% use.',
   },
   'task-peak': {
     title: 'Which task used the most memory?',

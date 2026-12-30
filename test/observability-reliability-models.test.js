@@ -264,6 +264,20 @@ test('every planned drawing and lab is attached to its named concept or lesson',
   const lessons = createCatalog([course]).coursesById.get(course.id).lessons;
   const plan = readFileSync(new URL('../docs/observability-reliability-engineering-visual-plan.md', import.meta.url), 'utf8');
   const planned = Array.from(plan.matchAll(/^- (?:Keep|Replace|Add) `([\w-]+)` after “([^”]+)”/gm), m => [m[1], m[2]]);
+    // Review added mechanisms beside the relevant evidence and split the queue lesson.
+  const at = id => planned.findIndex(([name]) => name === id);
+  const insert = (id, name, title = planned[at(id)][1]) => planned.splice(at(id), 0, [name, title]);
+  insert('selection-bias', 'sampling-time');
+  insert('absent-rate', 'trace-exemplar');
+  planned.splice(at('absent-rate'), 1);
+  insert('trace-exemplar', 'absent-rate', planned[at('pooled-latency')][1]);
+  insert('waiting-room', 'page-window', planned[at('nested-burn')][1]);
+  insert('stable-work', 'retry-timing');
+  planned[at('stable-work')][1] = 'Count work inside a steady system';
+  insert('replay-point', 'replica-deletion');
+  insert('same-latency', 'incident-clock');
+  planned.splice(at('same-latency'), 1);
+  insert('incident-clock', 'same-latency', planned[at('handler-gap')][1]);
   const positions = [];
   const ids = [];
   for (const lesson of lessons) {
@@ -282,7 +296,7 @@ test('every planned drawing and lab is attached to its named concept or lesson',
     if (lesson.lab) assert.ok(course.labs[lesson.lab] && lesson.labPrompt);
   }
   assert.deepEqual(positions, planned);
-  assert.equal(ids.length, 55);
+  assert.equal(ids.length, 61);
   assert.deepEqual(ids.sort(), Object.keys(diagrams).sort());
   assert.equal(lessons.filter(l => l.lab).length, 15);
 });

@@ -231,37 +231,47 @@ export function Controlled() {
   );
 }
 export function BrowserShift() {
+  const y = (v) => 228 - v * 0.49;
   return (
     <>
-      <Label x={12} y={18} anchor="start">
-        07:55
+      <Label x={12} y={19} anchor="start">
+        Delay in milliseconds
       </Label>
-      <Label x={200} y={18}>
+      <Label x={386} y={19} anchor="end">
         08:00 · v42
       </Label>
-      <Label x={388} y={18} anchor="end">
-        08:05
-      </Label>
-      <Line d="M200 27V212" dash="3 4" />
-      {[
-        [180, 340],
-        [90, 90],
-      ].map(([a, b], i) => (
-        <g key={a} transform={`translate(0 ${i * 98})`}>
-          <Label x={12} y={52} anchor="start">
-            {i ? 'Edge p95' : 'Browser median'}
+      <Line d="M216 29V232" dash="4 4" />
+      <Line d="M45 32V228H388" />
+      {[0, 100, 200, 300, 400].map((v) => (
+        <g key={v}>
+          <Label x={37} y={y(v) + 5} anchor="end" size={13}>
+            {v}
           </Label>
-          <Line d={`M56 ${126 - 0.19 * a}L344 ${126 - 0.19 * b}`} tone={i ? c.secondary : c.primary} width={3} />
-          {[a, b].map((v, j) => (
-            <g key={j}>
-              <Dot x={56 + 288 * j} y={126 - 0.19 * v} tone={i ? c.secondary : c.primary} />
-              <Label x={56 + 288 * j} y={148 - 0.19 * v}>
-                {v} ms
-              </Label>
-            </g>
-          ))}
+          <Line d={`M45 ${y(v)}h6`} />
         </g>
       ))}
+      {[180, 340].map((v, i) => (
+        <g key={v} transform={`translate(${i ? 318 : 123} 0)`}>
+          <Dot x={0} y={y(v)} />
+          <Label x={0} y={y(v) - 13} tone={c.primary}>
+            Browser · {v}
+          </Label>
+          <Dot x={0} y={y(90)} tone={c.secondary} open />
+          <Label x={0} y={y(90) + 24} tone={c.secondary}>
+            Edge · 90
+          </Label>
+          <Label x={0} y={250}>
+            {i ? '08:05' : '07:55'}
+          </Label>
+        </g>
+      ))}
+      <Line d={`M246 ${y(340)}h-10V${y(180)}h10`} tone={c.primary} />
+      <Label x={256} y={y(260) + 5} anchor="start" tone={c.primary}>
+        +160 ms
+      </Label>
+      <Label x={200} y={278}>
+        Browser median · edge p95
+      </Label>
     </>
   );
 }
@@ -329,20 +339,39 @@ export function Timeout() {
 export function Throttle() {
   return (
     <>
-      {['Container · 198 of 200 millicores', 'Throttled · 45 of 100 periods', 'Node · 30% processor use'].map(
-        (s, i) => (
-          <g key={s} transform={`translate(0 ${70 * i})`}>
-            <Label x={12} y={20} anchor="start">
-              {s}
-            </Label>
-            <Label x={388} y={20} anchor="end">
-              {[99, 45, 30][i]}%
-            </Label>
-            <Bar y={32} w={376} tone={c.axis} fill={0.06} />
-            <Bar y={32} w={3.76 * [99, 45, 30][i]} tone={[c.primary, c.warning, c.secondary][i]} />
-          </g>
-        ),
-      )}
+      <Label x={12} y={21} anchor="start">
+        One thread · 20 ms to run every 100 ms
+      </Label>
+      {['Busy', 'Quiet', 'Busy'].map((name, i) => (
+        <g key={i} transform={`translate(0 ${43 + 55 * i})`}>
+          <Label x={12} y={21} anchor="start">
+            {name}
+          </Label>
+          <Bar x={82} y={0} w={300} h={30} tone={c.axis} fill={0.04} />
+          <Bar x={82} y={0} w={i === 1 ? 33 : 60} h={30} fill={0.65} />
+          {i !== 1 && <Bar x={142} y={0} w={240} h={30} tone={c.warning} dash="5 3" />}
+          <Label x={258} y={21}>
+            {i === 1 ? 'Idle after 11 ms' : 'Throttled · 80 ms'}
+          </Label>
+          <Line d="M142 -6V36" tone={c.ink} width={2} />
+        </g>
+      ))}
+      {[0, 20, 50, 100].map((t) => (
+        <Label key={t} x={82 + 3 * t} y={211}>
+          {t}
+        </Label>
+      ))}
+      <Label x={222} y={235}>
+        Milliseconds into each period
+      </Label>
+      <Label x={12} y={268} anchor="start">
+        Whole node · average processor use
+      </Label>
+      <Bar y={281} w={376} tone={c.axis} fill={0.04} />
+      <Bar y={281} w={376 * 0.3} tone={c.secondary} fill={0.6} />
+      <Label x={240} y={298}>
+        Unused capacity
+      </Label>
     </>
   );
 }
@@ -489,6 +518,56 @@ export function FastErrors() {
       })}
       <Label x={200} y={249}>
         Fastest to slowest · rank 1 to 100
+      </Label>
+    </>
+  );
+}
+
+export function Incident() {
+  const x = (t) => 52 + t * 16;
+  const y = (p) => 200 - p * 5;
+  const events = [
+    [0, 'Update'],
+    [3, 'Detected'],
+    [7, 'Roll back'],
+    [12, 'Recovery confirmed'],
+    [20, 'Cause confirmed'],
+  ];
+  return (
+    <>
+      <Label x={12} y={19} anchor="start">
+        Late readings in each minute
+      </Label>
+      <Line d="M52 78V200H372" />
+      {[0, 10, 20].map((p) => (
+        <Label key={p} x={46} y={y(p) + 5} anchor="end" size={14}>
+          {p}%
+        </Label>
+      ))}
+      <Line d="M52 200V100H164V125H180V155H196V180H212V200H372" width={3} tone={c.primary} />
+      {events.map(([t, s], i) => {
+        const top = [52, 77, 52, 155, 129][i];
+        const bottom = i < 3 ? 100 : 200;
+        return (
+          <g key={s}>
+            <Line d={`M${x(t)} ${top + 7}V${bottom}`} tone={c.axis} dash="4 3" />
+            <Dot x={x(t)} y={bottom} tone={i < 2 ? c.warning : c.secondary} />
+            <Label
+              x={x(t) + (i === 3 ? 8 : 0)}
+              y={top}
+              anchor={i === 4 ? 'end' : i === 3 ? 'start' : 'middle'}
+              size={14}
+            >
+              {s}
+            </Label>
+            <Label x={x(t)} y={222}>
+              {t}
+            </Label>
+          </g>
+        );
+      })}
+      <Label x={200} y={248}>
+        Minutes since the update
       </Label>
     </>
   );
