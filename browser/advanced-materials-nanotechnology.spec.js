@@ -87,14 +87,16 @@ test.describe('Advanced Materials lab acceptance', () => {
   test('visible chart markers and decision states agree with the independent witnesses', async ({ page }) => {
     await page.goto(base + '/surface-area-at-small-scales');
     const surface = page.getByRole('region', { name: 'Expose surface at fixed volume' });
-    await expect(surface.getByRole('slider', { name: 'Subdivisions per edge' })).toHaveValue('2');
+    await expect(surface.getByRole('slider', { name: 'Pieces along each edge' })).toHaveValue('2');
     await surface.getByRole('slider', { name: 'Separation' }).press('Home');
+    await expect(surface.getByText('Pieces touching')).toBeVisible();
+    await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
     await expect(surface.getByText('6.000e+4 nm²')).toBeVisible();
     await surface.getByRole('button', { name: /Separate/ }).click();
     await expect(surface.getByText('1.200e+5 nm²')).toBeVisible();
-    await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('Home');
+    await surface.getByRole('slider', { name: 'Pieces along each edge' }).press('Home');
     await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
-    await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('ArrowRight');
+    await surface.getByRole('slider', { name: 'Pieces along each edge' }).press('ArrowRight');
     await expect(surface.locator('circle[data-point-label="Selected area gain 2 times"]')).toBeVisible();
     await expect(surface.getByText('1.200e+8 m⁻¹')).toBeVisible();
 
@@ -106,13 +108,15 @@ test.describe('Advanced Materials lab acceptance', () => {
     await penalty.press('ArrowRight');
     await expect(transport.locator('circle[data-point-label="Selected thermal total 700 K/W"]')).toBeVisible();
     await expect(transport.getByText('30.0 mΩ')).toBeVisible();
+    await expect(transport.getByText('×1.50')).toBeVisible();
+    await expect(transport.getByText('×1.17')).toBeVisible();
 
     await page.goto(base + '/composite-load-sharing');
     const composite = page.getByRole('region', { name: 'Compare composite load sharing' });
     const metrics = composite.locator('.lab-metrics');
     await expect(metrics.getByText('49.80 GPa', { exact: true })).toHaveCount(2);
-    await expect(composite.getByRole('img', { name: /Estimate 49.80 GPa compared/ })).toBeVisible();
-    await expect(composite.getByText('4.92 GPa', { exact: true })).toBeVisible();
+    await expect(composite.getByRole('img', { name: /Process estimate 49.80 GPa/ })).toBeVisible();
+    await expect(metrics.getByText('4.92 GPa', { exact: true })).toBeVisible();
     const baseline = composite.locator('circle[data-point-label="Selected process estimate 49.80 GPa"]');
     await expect(baseline).toBeVisible();
     const initialY = await baseline.getAttribute('cy');
@@ -127,7 +131,7 @@ test.describe('Advanced Materials lab acceptance', () => {
     await composite.getByRole('slider', { name: 'Reinforcement modulus' }).press('Home');
     await transfer.press('Home');
     await expect(metrics.getByText('2.60 GPa', { exact: true })).toBeVisible();
-    await expect(composite.getByRole('img', { name: /Estimate 2.60 GPa compared/ })).toBeVisible();
+    await expect(composite.getByRole('img', { name: /Process estimate 2.60 GPa/ })).toBeVisible();
     await expect(composite.getByText(/falls below the perfectly bonded solid comparison/)).toBeVisible();
     const fibre = composite.getByRole('slider', { name: 'Fibre volume in the solids' });
     await fibre.press('End');
@@ -222,7 +226,7 @@ test('materials prompts change visible values and reset on a narrow phone', asyn
   await page.setViewportSize({ width: 375, height: 820 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   for (const [id, initial, next, action, index = 0] of [
-    ['thickness', '125.37 GPa', '84.00 GPa', 33],
+    ['thickness', '1015 GPa', '680 GPa', 33],
     ['squares', '90.00 Ω', '45.00 Ω', 'End', 1],
     ['supports', '1.00 W', '0.40 W', 'Home'],
     ['filter', '+2 points', '-13 points', '30'],
@@ -257,14 +261,19 @@ test('materials prompts change visible values and reset on a narrow phone', asyn
 test('counting and phase steps keep the complete result distinct from the current step', async ({ page }) => {
   const lab = page.locator('.experiment');
   await page.goto(base + '/bonds-and-repeat-cells');
-  await expect(lab.getByText('All site types counted')).toBeVisible();
+  await expect(lab.getByText('Nothing counted yet')).toBeVisible();
   await lab.getByRole('combobox').selectOption('face');
   await lab.getByRole('button', { name: 'Reset playback' }).press('Enter');
   const step = lab.getByRole('button', { name: 'Count next' });
+  const metrics = lab.locator('.lab-metrics');
+  await expect(metrics).toContainText('Counting…');
+  await expect(lab).not.toContainText('4 atoms per conventional cell');
   await step.press('Enter');
+  await expect(metrics).toContainText('Counting…');
   await expect(lab.getByRole('img', { name: /Running total 1 atom per cell/ })).toBeVisible();
   await step.press('Enter');
   await expect(lab.getByRole('img', { name: /Running total 4 atoms per cell/ })).toBeVisible();
+  await expect(metrics).toContainText('4 atoms per conventional cell');
   for (const structure of ['body', 'simple', 'graphene']) {
     await lab.getByRole('combobox').selectOption(structure);
     await expect.poll(() => lab.locator('svg:visible').evaluateAll(labelProblems)).toEqual([]);
@@ -282,9 +291,25 @@ test('counting and phase steps keep the complete result distinct from the curren
 
   await page.goto(base + '/quantum-confinement');
   const well = lab.getByRole('img', { name: /Hard-wall well/ });
+  const markers = lab.locator('[data-point-label^="Selected level"]');
+  await expect(markers).toHaveCount(2);
+  const spacing = () => markers.evaluateAll(points =>
+    Math.abs(points[0].cy.baseVal.value - points[1].cy.baseVal.value));
+  const initialSpacing = await spacing();
+  await lab.getByRole('slider', { name: 'Well width' }).press('Home');
+  await expect.poll(spacing).toBeCloseTo(4 * initialSpacing);
   const density = well.locator('polygon').first();
   const profile = await density.getAttribute('points');
-  for (let i = 0; i < 4; i++) await lab.getByRole('button', { name: 'Advance phase' }).press('Enter');
+  const next = lab.getByRole('button', { name: 'Advance phase' });
+  const second = well.locator('polyline').last();
+  const initial = await second.getAttribute('points');
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(lab).toContainText('Level 1 phase 45°');
+  await expect(second).not.toHaveAttribute('points', initial);
+  await expect(density).toHaveAttribute('points', profile);
+  await next.press('Enter');
+  await next.press('Enter');
   await expect(lab).toContainText('Level 1 phase 90°');
   await expect(density).toHaveAttribute('points', profile);
   const heights = await well.locator('polyline').first().evaluate(line =>

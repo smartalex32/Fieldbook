@@ -6,11 +6,11 @@ import { FilterPlot } from '../figures/manufacturing.jsx';
 import { Mass, Years, BreakEven } from '../figures/service.jsx';
 import { electrodeCapacity, panelEnergy, filterTest, filmStrip, sheetConvention, supportLoss } from './models.js';
 
-function Trial({ title, height, metrics, scope, children, controls, headers, rows }) {
+function Trial({ tone, status, title, height, metrics, scope, children, controls, headers, rows }) {
   const reading = metrics.map((pair) => pair.join(' ')).join('. ');
   return (
     <Lab {...{ metrics, scope, controls, headers, rows }}>
-      <PlotStage formula={title} status={metrics.at(-1).join(' · ')}>
+      <PlotStage formula={title} tone={tone} status={status ?? metrics.at(-1).join(' · ')}>
         <Schematic width={400} height={height} label={title + '. ' + reading + '. ' + scope}>
           {children}
         </Schematic>
@@ -25,7 +25,7 @@ export function Thickness() {
   return (
     <Trial
       title="Same sheet and load"
-      height={285}
+      height={305}
       controls={
         <Slider
           name="Reporting thickness"
@@ -39,8 +39,8 @@ export function Thickness() {
       }
       metrics={[
         ['Sheet stiffness', '340 N/m'],
-        ['Equivalent modulus', format('GPa', 2)(modulus)],
-        ['Breaking stress', format('GPa', 2)(strength)],
+        ['Breaking stress', format('GPa')(strength)],
+        ['Equivalent modulus', format('GPa')(modulus)],
       ]}
       scope="Each bar starts at zero. Dashed marks keep the original 0.335 nm result in view. Dividing the same force per width by a larger thickness gives a smaller value in pascals. The sheet has not changed."
       headers={['Thickness (nm)', 'Modulus (GPa)', 'Breaking stress (GPa)']}
@@ -116,7 +116,9 @@ export function Filter() {
   return (
     <Trial
       title="Filled dots show this angle"
-      height={392}
+      tone={margin < 0 ? 'signal' : 'success'}
+      status={margin < 0 ? 'Glare limit missed by ' + -margin + ' points' : 'Both limits met'}
+      height={452}
       controls={
         <Select
           name="External angle"
@@ -137,7 +139,7 @@ export function Filter() {
         (margin < 0
           ? 'Glare exceeds its limit by ' + -margin + ' percentage points. The desired signal still passes.'
           : 'Both requirements are met. Glare has the smaller margin.') +
-        ' Read the solid dots against the dashed ticks. Rings show the other measurement. Only two angles were tested.'
+        ' Read the solid dots against the dashed ticks. Rings show the other measurement. These are teaching values at two external angles.'
       }
       headers={['External angle', '550 nm (%)', '470 nm (%)', 'Smaller margin (points)']}
       rows={[0, 30].map((a) => {
