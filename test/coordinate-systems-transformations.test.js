@@ -247,3 +247,22 @@ test('SLERP and raw traces sample the same instant across the display boundary',
   near(full.paths[50].short, [-1, 0, 0]);
   near(full.paths[50].raw, [1, 0, 0]);
 });
+
+import { turn, hinge, stored, equatorialTravel, swept } from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
+
+test('an active turn and a change of ruler use opposite signs', () => {
+  near(turn(90),[[-1,2],[1,-2]]);
+  for (const angle of [-180,0,180]) near(...turn(angle));
+  for (let a=-180;a<=180;a++) {
+    const [x,y,z]=hinge(a);
+    near(x+y,1);
+    near(Math.hypot(x-.5,y-.5,z),Math.SQRT1_2);
+    near(z,-Math.sin(radians(a))/Math.SQRT2);
+  }
+});
+test('global rounding loses centimetres and the equator moves about 465 metres per second',()=>{
+  near([.02,.25,.26,.75,1].map(d=>stored(d)[0]),[0,0,.5,1,1]);
+  near(stored(.02)[1],.02,1e-8);
+  near(equatorialTravel(1),465.10108489755,1e-7);
+  near(swept(0,Math.PI/2,7).at(-1),[0,7]);
+});

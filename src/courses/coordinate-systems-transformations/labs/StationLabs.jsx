@@ -81,7 +81,7 @@ export function UncertaintyLab() {
   const isotropic = sigmaX === sigmaY;
   const cross = covariance[0][1];
   const aligned = Math.abs(cross) < 1e-10;
-  const span = Math.max(sigmaX, sigmaY);
+  const span = 4;
   const ticks = [-span, 0, span];
   const domain = [-1.12 * span, 1.12 * span];
   return <Bench controls={<>
@@ -94,7 +94,7 @@ export function UncertaintyLab() {
   ]} takeaway={isotropic ? 'Equal spreads give a circle. Turning it leaves the covariance unchanged at every yaw.'
     : aligned ? 'The principal axes line up with east and north, so the cross term vanishes.'
     : `The tilted ellipse gives a ${cross > 0 ? 'positive' : 'negative'} east–north covariance. The two variances still add to ${(sigmaX ** 2 + sigmaY ** 2).toFixed(3)} m².`}
-    notes="The sensor errors are independent and yaw is known exactly. Each contour is centred on its own mean at squared Mahalanobis distance 1. Both scales adjust to the larger sensor spread and stay fixed as yaw changes.">
+    notes="The sensor errors are independent and yaw is known exactly. Each contour is centred on its own mean at squared Mahalanobis distance 1. Both scales stay fixed so spreads can be compared across settings.">
     <StagePair>
       <PlotStage formula="Σ′ = RΣRᵀ" status={isotropic ? 'Isotropic' : yaw + '° yaw'}>
         <Axes label="Position-error contours from sensor and rotated world covariance" xLabel="First error component (m)"

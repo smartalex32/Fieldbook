@@ -8,9 +8,14 @@ export const frames = {
   summary: 'Name the origin, axes and representation that give a position its meaning.',
   minutes: 12,
   outcome: 'Distinguish a point, a displacement and a coordinate tuple, and explain why two observers can describe the same point differently.',
-  intuition: 'The town map puts a water intake 14 m east of its survey mark. A technician at a mast 10 m east of that mark measures the same intake 4 m east. Both readings are useful when their origins travel with them.',
+  intuition: 'Two crews describe the same valve from different starting points.',
+  mainFigure: 'coordinates-and-frames',
+  figureAfter: 'A frame fixes what the numbers refer to',
+  conceptFigures: {
+    'Points and directions behave differently': 'point-pair',
+  },
   concepts: [
-    { title: 'A frame fixes what the numbers refer to', text: 'A **reference frame** says where to start measuring and which directions count as positive. A Cartesian coordinate system assigns signed distances along perpendicular axes to a point in that frame. A local frame makes a nearby measurement convenient. A global frame provides a shared reference across a wider survey. A frame can be global for a station project even if it is local to the whole Earth.' },
+    { title: 'A frame fixes what the numbers refer to', text: 'A frame supplies the zero point and positive directions. Write its name beside the numbers. A **reference frame** says where to start measuring and which directions count as positive. A Cartesian coordinate system assigns signed distances along perpendicular axes to a point in that frame. A local frame makes a nearby measurement convenient. A global frame provides a shared reference across a wider survey. A frame can be global for a station project even if it is local to the whole Earth.' },
     { title: 'Points and directions behave differently', text: 'A position column gives the offsets from a chosen origin to a point. Move the origin and those numbers can change even though the point does not move. Subtract two positions expressed in the same frame to obtain their displacement. Shifting the origin changes both positions by the same amount, so their displacement is unchanged. Rotating the axes changes the components of both positions and displacements.' },
     { title: 'Declare handedness before taking cross products', text: math`At this station, use $+x$ east, $+y$ north and $+z$ up. Curl the fingers of your right hand from east toward north. Your thumb points up, which makes the three axes a right-handed frame. The cross product expresses the same rule algebraically by taking two directions and giving a perpendicular direction whose sign depends on their order. Write the coordinates down a column, use metres, and label the frame on each point as in $p_W$ for a point in the station world frame $W$. A pixel row increasing downward belongs to a different convention.` },
   ],
@@ -29,12 +34,16 @@ export const polar = {
   minutes: 13,
   markdown: true,
   intuition: 'A rotating water-level sensor reports how far away a return lies and where it was looking. The station map needs east and north offsets.',
+  mainFigure: 'polar-shadow',
+  figureAfter: 'Project the radius onto two axes',
+  conceptFigures: {
+    'Compasses measure from north': 'north-arc',
+  },
   concepts: [
-    { title: 'Project the radius onto two axes', text: math`Polar coordinates give a nonnegative radius $r$ in metres and an angle $\theta$ measured counterclockwise from $+x$ towards $+y$. For a point in the first quadrant, draw a right triangle from the origin to the point with the radius as the hypotenuse. Cosine gives the fraction of the hypotenuse along the adjacent side, and sine gives the fraction along the opposite side. Multiplying those fractions by $r$ gives $x=r\cos\theta$ and $y=r\sin\theta$, both in metres. As the angle turns through other quadrants, the sine and cosine signs give the signed offsets. For a 0° heading, the entire radius lies along $+x$, so the offsets are $(r,0)$.` },
+    { title: 'Project the radius onto two axes', text: math`Use both signs to find the quarter of the plane. At the origin every direction reaches the same point when the radius is zero. Polar coordinates give a nonnegative radius $r$ in metres and an angle $\theta$ measured counterclockwise from $+x$ towards $+y$. For a point in the first quadrant, draw a right triangle from the origin to the point with the radius as the hypotenuse. Cosine gives the fraction of the hypotenuse along the adjacent side, and sine gives the fraction along the opposite side. Multiplying those fractions by $r$ gives $x=r\cos\theta$ and $y=r\sin\theta$, both in metres. As the angle turns through other quadrants, the sine and cosine signs give the signed offsets. For a 0° heading, the entire radius lies along $+x$, so the offsets are $(r,0)$.` },
     { title: 'Recover the quadrant and handle the origin', text: math`Use $r=\operatorname{hypot}(x,y)$ and $\theta=\operatorname{atan2}(y,x)$, where $x,y$ are in metres. The hypot function computes the Euclidean length. The two-argument arctangent atan2 returns the horizontal angle (azimuth), keeping the quadrant. Common software returns it in radians. This course reports a signed azimuth on the branch from $-\pi$ to $+\pi$ with equivalent endpoints. When $r=0$, any angle names the origin. Carry an unknown angle in the inverse result. A single-argument arctangent of $y/x$ loses the quadrant and fails to represent the vertical axis cleanly.` },
     { title: 'Compasses measure from north', text: math`Compass bearing $\beta$ is clockwise from north, often displayed from 0° inclusive to 360° exclusive. When $x$ is east and $y$ is north, $\theta=90^\circ-\beta$ modulo 360°. Convert degrees to radians once at the trigonometry boundary. A 30° compass bearing becomes a 60° mathematical azimuth.` },
   ],
-  illustration: false,
   lab: 'planar',
   labPrompt: 'Set azimuth to 135°, then move the radius to zero. Watch the Cartesian signs and see which inverse result becomes undefined.',
   labModelNote: 'Planar angles share the same origin and axes. Bearing is undefined at zero radius, even while the input slider retains an angle.',
@@ -52,13 +61,17 @@ export const spatial = {
   prerequisites: ['cartesian-and-polar'],
   minutes: 14,
   markdown: true,
-  intuition: 'A weather sensor looks up at a reflector. Its line-of-sight range exceeds the distance measured on the ground.',
+  intuition: 'How much of a sloping range lies along the ground?',
+  mainFigure: 'ground-radius',
+  figureAfter: 'Cylindrical coordinates keep the planar radius',
+  conceptFigures: {
+    'Spherical coordinates use slant range': 'slant-range',
+  },
   concepts: [
-    { title: 'Cylindrical coordinates keep the planar radius', text: math`Cylindrical coordinates $(r,\theta,z)$ add the Cartesian height $z$ in metres to the horizontal polar pair. Then $(x,y,z)=(r\cos\theta,r\sin\theta,z)$. For a tank shell, one value of $r$ describes the wall while both the azimuth and height vary.` },
+    { title: 'Cylindrical coordinates keep the planar radius', text: math`Use a right triangle twice. Find the distance along the ground first. Measure elevation upwards from the horizon. Cylindrical coordinates $(r,\theta,z)$ add the Cartesian height $z$ in metres to the horizontal polar pair. Then $(x,y,z)=(r\cos\theta,r\sin\theta,z)$. For a tank shell, one value of $r$ describes the wall while both the azimuth and height vary.` },
     { title: 'Spherical coordinates use slant range', text: math`This course uses $(\rho,\theta,\epsilon)$, where $\rho$ is nonnegative slant range in metres, $\theta$ is azimuth from $+x$ toward $+y$, and elevation $\epsilon$ is measured upwards from the horizontal, from −90° to +90°. First recover the cylindrical pair $r=\rho\cos\epsilon$ and $z=\rho\sin\epsilon$, in metres. Polar angle measured down from $+z$ is $\pi/2-\epsilon$ in radians, a convention used in some calculus references.` },
     { title: 'An axis leaves azimuth undetermined', text: math`Recover $r=\operatorname{hypot}(x,y)$, $\rho=\operatorname{hypot}(r,z)$ and $\epsilon=\operatorname{atan2}(z,r)$ from Cartesian metres. At $r=0$ the azimuth is undefined. With $z\ne0$ the elevation is still ±90°. At the origin both angles are undefined. Finite-precision code may need a tolerance tied to position resolution when recognising an axis.` },
   ],
-  illustration: false,
   lab: 'spatial',
   labPrompt: 'Hold range at 10 m and compare 0°, 30° and 90° elevation. Turn the view azimuth to inspect the ground projection and observe that the point stays directly above the origin at 90°, the zenith direction.',
   labModelNote: 'The SVG is an orthographic view of a three-dimensional model. The projection is for visual inspection. Use the metric readouts for coordinates.',
@@ -76,11 +89,20 @@ export const bases = {
   minutes: 19,
   markdown: true,
   intuition: 'Rotating a mast arrow while the map stays fixed and rotating the map axes while the arrow stays fixed both produce new numbers. Predict which way each change goes.',
+  mainFigure: 'basis-columns',
+  figureAfter: 'Read each column as a basis direction',
+  conceptFigures: {
+    'Track what moves': 'basis-and-rotation',
+  },
+  lab: 'turn-ruler',
+  labOptions: { mode: 'turn-ruler' },
+  labPrompt: 'Turn back to 0° and then to 180°. When do the two coordinate pairs agree?',
+  labModelNote: 'Both origins stay together. Angles are positive anticlockwise. The dashed arrow shows the original pair in each diagram.',
   concepts: [
-    { title: 'Read each column as a basis direction', text: math`A basis gives the directions used to describe a vector. In the site's Cartesian frame, an arrow with components $(2,1,0)$ m is 2 m along the first basis direction and 1 m along the second. This basis is orthonormal because its directions have unit length and are perpendicular. Put the three basis axes of frame $B$, expressed in frame $A$, in the columns of the dimensionless matrix $R_{A\leftarrow B}$. Then $v_A=R_{A\leftarrow B}v_B$ expresses the same arrow in frame $A$. Reading the product by columns, $(1,0,0)^T$ selects the first column of the matrix.
+    { title: 'Read each column as a basis direction', text: math`Think of the dot product as a signed shadow. For a unit direction, multiply matching components and add to find the distance along it. A basis gives the directions used to describe a vector. In the site's Cartesian frame, an arrow with components $(2,1,0)$ m is 2 m along the first basis direction and 1 m along the second. This basis is orthonormal because its directions have unit length and are perpendicular. Put the three basis axes of frame $B$, expressed in frame $A$, in the columns of the dimensionless matrix $R_{A\leftarrow B}$. Then $v_A=R_{A\leftarrow B}v_B$ expresses the same arrow in frame $A$. Reading the product by columns, $(1,0,0)^T$ selects the first column of the matrix.
 
 Reading a matrix–vector product by rows gives the same result. Multiply each entry of one row by the matching component of the vector, then add the products to get one output component. That sum is the dot product of the row and the vector. The superscript $T$ is the transpose. It turns the written row $(1,0,0)$ into a column and, on a matrix, turns each column into the corresponding row. For more practice, see [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models).` },
-    { title: 'Track what moves', text: math`A **passive change of basis** measures the same arrow on a different set of axes. An **active rotation** turns the arrow while the measuring axes stay fixed. If frame $B$ was made by turning $A$ by $+90^\circ$ about $z$, passive $B\to A$ multiplies by $R_z(+90^\circ)$, while passive $A\to B$ uses $R_z(-90^\circ)$. The same $R_z(+90^\circ)$ actively turns a vector by +90° in a fixed frame. About $z$, write
+    { title: 'Track what moves', text: math`Either move the arrow or move the ruler. Point to what stayed put before reading the numbers. A **passive change of basis** measures the same arrow on a different set of axes. An **active rotation** turns the arrow while the measuring axes stay fixed. If frame $B$ was made by turning $A$ by $+90^\circ$ about $z$, passive $B\to A$ multiplies by $R_z(+90^\circ)$, while passive $A\to B$ uses $R_z(-90^\circ)$. The same $R_z(+90^\circ)$ actively turns a vector by +90° in a fixed frame. About $z$, write
 
 $$
 R_z(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}.
@@ -107,7 +129,6 @@ Here $F$ is the reflection and $I$ is the identity matrix, which leaves a vector
 
 Try the right-hand rule on the mapped axes. The turned $x$ and $y$ still give the turned $+z$. For the reflection, east and north still give up, but the map supplies down as its third axis. The determinant is a number that records signed volume scaling. For the turn it is $(0\cdot0-(-1)\cdot1)\cdot1=+1$. For the reflection the three diagonal entries multiply to $-1$. A proper rotation passes both checks, $R^TR=I$ and $\det R=+1$. A general invertible change of basis can also change lengths, so its inverse need not equal its transpose.` },
   ],
-  figureAfter: 'Track what moves',
   examples: [{ title: 'Read a fixed vector on a turned grid', text: math`Let frame $B$ be turned +90° about $z$ from $A$. Its north-facing first axis and west-facing second axis both lie in the original horizontal plane. For a fixed arrow $(2,1,0)$ m in $A$, the reverse map $R^T$ takes the dot products $0(2)+1(1)+0(0)=1$ and $-1(2)+0(1)+0(0)=-2$. With the vertical component unchanged, the $B$ coordinates are $(1,-2,0)$ m. An active +90° turn in the fixed $A$ frame instead carries the original 2 m east component to north and the 1 m north component to west, giving $(-1,2,0)$ m.` }],
   questions: [{ prompt: 'The axes of B expressed in A are +y, −x and +z. What are the coordinates in A of a vector (3, 2, 1) m expressed in B?', answer: 'The basis-column sum is 3(+y) + 2(−x) + 1(+z), or (−2, 3, 1) m in A.' }, { prompt: 'Frame B\'s +x axis points along +y in A, and B\'s +y axis points along −x in A. What simple test catches the use of the transposed rotation when mapping B to A?', answer: 'Map the unit +x vector of B. It must give +y in A. The transposed rotation gives −y.' }],
   takeaways: 'Label source and destination, check basis vectors, and use the transpose only for an orthogonal map.',
@@ -121,9 +142,15 @@ export const rigid = {
   prerequisites: ['basis-and-rotation'],
   minutes: 16,
   markdown: true,
-  intuition: 'A sensor is offset from the mast hinge. Turning the mast swings the sensor origin itself. Adding translations without rotating them would place measurements at the wrong position.',
+  intuition: 'A camera sits away from the pivot. Does a sight direction get the same offset as the camera?',
+  mainFigure: 'offset-switch',
+  figureAfter: 'The offset belongs to the destination frame',
+  conceptFigures: {
+    'Follow the frame labels from right to left': 'homogeneous-transforms',
+    'Reverse the translation in the reverse basis': 'reverse-map',
+  },
   concepts: [
-    { title: 'The offset belongs to the destination frame', text: math`Write $p_A=R_{A\leftarrow B}p_B+t_{A\leftarrow B}$. The dimensionless rotation maps components from $B$ to $A$ and $t_{A\leftarrow B}$ is the location of the origin of $B$, in metres in $A$. A rigid map preserves distances and proper handedness. Its homogeneous matrix is
+    { title: 'The offset belongs to the destination frame', text: math`For a point two metres ahead, turn the two-metre step first. Then add the camera position. An extra coordinate acts like a switch, one for a point and zero for a direction. Write $p_A=R_{A\leftarrow B}p_B+t_{A\leftarrow B}$. The dimensionless rotation maps components from $B$ to $A$ and $t_{A\leftarrow B}$ is the location of the origin of $B$, in metres in $A$. A rigid map preserves distances and proper handedness. Its homogeneous matrix is
 
 $$
 T_{A\leftarrow B}=\begin{bmatrix}R_{A\leftarrow B}&t_{A\leftarrow B}\\0&1\end{bmatrix}.
@@ -133,7 +160,6 @@ Append a dimensionless 1 to a point for this affine map. Append 0 to a direction
     { title: 'Follow the frame labels from right to left', text: math`With column vectors, $T_{A\leftarrow C}=T_{A\leftarrow B}T_{B\leftarrow C}$. Multiplication yields $R_{A\leftarrow B}R_{B\leftarrow C}$ and $t_{A\leftarrow C}=R_{A\leftarrow B}t_{B\leftarrow C}+t_{A\leftarrow B}$. Each offset has units of metres. Rotate the inner offset before adding it so the sum is expressed in $A$.` },
     { title: 'Reverse the translation in the reverse basis', text: math`To undo $p_A=Rp_B+t$, subtract $t$ and apply $R^T$: $p_B=R^T(p_A-t)$. The inverse homogeneous matrix therefore has rotation $R^T$ and offset $-R^Tt$. Reversing a chain also reverses the edge order.` },
   ],
-  figureAfter: 'Follow the frame labels from right to left',
   examples: [{ title: 'Verify a transform on the origin and an axis', text: 'Take a +90° z turn followed by a (5, 0, 0) m offset. The source origin maps to (5, 0, 0) m. A source point at (2, 0, 0) m maps to (5, 2, 0) m, while its displacement from the source origin maps to (0, 2, 0) m. For a second edge, place C’s origin at (1, 0, 0) m in B with aligned axes. Compose C → B → A to obtain A coordinates (5, 1, 0) m for the C origin. Adding the C offset after the B-to-A turn without rotating it would give (6, 0, 0) m. The inverse offset for the B-to-A map is (0, 5, 0) m and the inverse sends (5, 2, 0) m back to (2, 0, 0) m.' }],
   questions: [{ prompt: 'A sensor origin is (2, 0, 1) m in the body. The body-to-world map turns +90° about z and has offset (3, 4, 0) m. Where does the sensor origin land?', answer: 'Treat the sensor origin as a point in the body frame. Its rotated components are (0, 2, 1) m. Adding the body origin gives (3, 6, 1) m in world coordinates.' }],
   applications: 'Validate every edge with an origin and a directional probe. Verify inverse round trips with a tolerance in metres, and include a known reference point so mutually reversed maps cannot hide a convention error.',
