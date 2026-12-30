@@ -160,7 +160,7 @@ function Reroute() {
   ));
 }
 
-function Roads() {
+function DepotCut() {
   return (
     <>
       {line([200, 36], [200, 174], grey, true)}
@@ -210,7 +210,7 @@ export default {
     'How many boxes can cross?',
     'Every box going from depot D to shop S crosses the dashed cut. The two crossing roads can carry at most eight boxes per hour together.',
     226,
-    Roads,
+    DepotCut,
   ],
   'undo-shipment': [
     'Cancel a booking to ship one more crate',
