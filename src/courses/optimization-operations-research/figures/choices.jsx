@@ -187,7 +187,7 @@ export default {
   ],
   'paired-queue-error': [
     'How far did the simulation miss by?',
-    'The 24 pairs give a mean saving of 0.25643 h per job. The short bar extends one standard error (0.00525 h) each way. The exact saving is about 1.22 standard errors below the estimate.',
+    'The 24 pairs give a mean saving of 0.25643 h per job. The short bar extends one standard error (0.00525 h) each way. The exact saving is about 1.2 standard errors below the estimate.',
     220,
     () => {
       const { exact, estimate, low, high } = queueComparison(0.25643, 0.00525);
