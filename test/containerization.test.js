@@ -18,8 +18,10 @@ test('the authoring outline matches the curriculum, media and coverage map in or
       assert.ok(seen.has(match[1]), `${id} relies on ${match[1]} before it is taught`);
     }
     assert.equal(Boolean(diagrams[id]), media === 'Figure', id);
-    assert.equal(Boolean(lesson.illustration), media === 'Figure', id);
-    assert.equal(Boolean(lesson.lab), media === 'Lab', id);
+        const figures = [lesson.primaryFigure ?? (lesson.illustration ? id : null), ...Object.values(lesson.conceptFigures).flat()].filter(Boolean);
+    for (const key of figures) assert.ok(diagrams[key], key);
+    if (media === 'Figure') assert.ok(figures.includes(id), id);
+    if (media === 'Lab') assert.ok(lesson.lab, id);
     assert.ok(lesson.sources.length && lesson.questions.length >= 2, id);
     seen.add(id);
   }
@@ -76,3 +78,19 @@ test('the pull schedule and rollout stepper agree with the first-move budgets', 
   }
   assert.deepEqual(simulateRollout(3, 1, 0).steps.map(step => step.old + step.fresh), [3, 2, 3, 2, 3, 2, 3]);
 });
+
+test('local exercises distinguish a tie, a hidden directory and a detached volume',async()=>{
+ const {drain,folder,cache,tunnel,markers}=await import('../src/courses/containerization/models.js')
+ assert.equal(drain(8,5).cut,3)
+ assert.equal(drain(8,8).cut,0)
+ assert.equal(drain(8,10).spare,2)
+ assert.equal(drain(12,0).done,0)
+ assert.deepEqual(folder(true,true),{stored:60,a:0,b:60,hidden:true})
+ assert.equal(folder(false,false).b,0)
+ assert.deepEqual(['None','Source','Lockfile'].map(edit=>cache(edit).reused),[4,2,0])
+ assert.equal(tunnel(1450,1450).spare,-50)
+ assert.equal(tunnel(1450,1400).spare,0)
+ assert.deepEqual(['Stop','Replace','Host loss'].map(e=>markers(e,true).local),[2,1,0])
+ assert.ok(markers('Replace',false).detached)
+ assert.equal(markers('Replace',false).local,0)
+})

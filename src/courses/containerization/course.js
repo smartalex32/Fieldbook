@@ -22,9 +22,9 @@ export default {
       'Choose a delivery and recovery model with observable evidence.',
     ],
     prerequisites: [
-      { label: 'Be ready to read a command with arguments, follow an HTTP request and response, and recognise a service port such as 8080. Linux and Computer Networking are optional background.' },
+      { label: 'Be ready to read a command with arguments, follow a Hypertext Transfer Protocol (HTTP) request and response, and recognise a service port such as 8080. Linux and Computer Networking are optional background.' },
       { label: 'Optional security refresher: network and system primer', courseId: 'security-plus', lessonId: 'network-and-system-primer' },
-      { label: 'Optional execution — use a running Docker Engine and shell for the container and image commands, plus Docker Compose and curl for the local Pages stack. Applying the Kubernetes manifest requires kubectl and access to a cluster such as kind or minikube. In-page labs and supplied traces run in the browser.' },
+      { label: 'For optional exercises, use a running Docker Engine and shell for the container and image commands, plus Docker Compose and curl for the local Pages stack. Applying the Kubernetes manifest requires kubectl and access to a cluster such as kind or minikube. In-page labs and supplied traces run in the browser.' },
     ],
   },
   reference: {
@@ -41,7 +41,12 @@ export default {
     orchestration, operations, platforms,
   ],
   glossary,
-  labs: {
+    labs: {
+    'drain-window': { title: 'Finish a request before shutdown', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.DrainLab }))) },
+    'layer-view': { title: 'Hide a folder or leave it out', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.LayerLab }))) },
+    'cache-boundary': { title: 'Find the first changed input', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.CacheLab }))) },
+    'tunnel-budget': { title: 'Fit a packet inside the tunnel', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.TunnelLab }))) },
+    'file-lifetime': { title: 'Follow four saved markers', Component: lazy(() => import('./LocalLabs.jsx').then(m => ({ default: m.FileLab }))) },
     pull: { title: 'Estimate a registry pull', Component: lazy(() => import('./PullLab.jsx')) },
     placement: { title: 'Place a Pod', Component: lazy(() => import('./PlacementLab.jsx')) },
     rollout: { title: 'Budget a rolling update', Component: lazy(() => import('./RolloutLab.jsx')) },

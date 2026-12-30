@@ -12,7 +12,7 @@ const nodes = [
 ];
 
 export function checkPlacement(cpu, memory, requiredZone) {
-  return nodes.map(node => {
+  return nodes.map((node) => {
     const reasons = [];
     if (requiredZone && node.zone !== requiredZone) reasons.push('zone');
     if (cpu > node.cpu) reasons.push('CPU');
@@ -57,9 +57,45 @@ export function simulateRollout(replicas, unavailable, spareSlots) {
     if (old === 0 && fresh === replicas) return { steps, complete: true, slots, floor };
     const active = old + fresh;
     if (active > replicas && old > 0) steps.push({ old: old - 1, fresh, action: 'Remove old' });
-    else if (fresh < replicas && active < replicas + 1 && active < slots) steps.push({ old, fresh: fresh + 1, action: 'Start new' });
+    else if (fresh < replicas && active < replicas + 1 && active < slots)
+      steps.push({ old, fresh: fresh + 1, action: 'Start new' });
     else if (old > 0 && active - 1 >= floor) steps.push({ old: old - 1, fresh, action: 'Remove old' });
     else return { steps, complete: false, slots, floor };
   }
   return { steps, complete: false, slots, floor };
+}
+
+// Seconds after the stop signal. A completion exactly on the deadline wins.
+export function drain(work, grace) {
+  return {
+    work,
+    grace,
+    done: Math.min(work, grace),
+    cut: Math.max(0, work - grace),
+    spare: Math.max(0, grace - work),
+  };
+}
+export function folder(included, hidden) {
+  const stored = included ? 60 : 0;
+  return { stored, a: hidden ? 0 : stored, b: stored, hidden };
+}
+export function cache(edit) {
+  const reused = { None: 4, Source: 2, Lockfile: 0 }[edit];
+  return { reused, rerun: 4 - reused };
+}
+export const headers = [
+  ['IPv4', 20],
+  ['UDP', 8],
+  ['VXLAN', 8],
+  ['Ethernet', 14],
+];
+export function tunnel(outer, inner) {
+  const overhead = headers.reduce((sum, [, bytes]) => sum + bytes, 0);
+  return { outer, inner, overhead, spare: outer - overhead - inner };
+}
+export function markers(event, reattach) {
+  const privateFile = event === 'Stop';
+  const detached = event === 'Replace' && !reattach;
+  const mounted = privateFile || (event === 'Replace' && reattach);
+  return { event, privateFile, detached, mounted, local: Number(privateFile) + Number(mounted) };
 }

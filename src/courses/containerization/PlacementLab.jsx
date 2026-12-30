@@ -146,6 +146,7 @@ export default function PlacementLab() {
         <select value={zone} onChange={event => setZone(event.target.value)}>
           <option value="">Any zone</option>
           <option value="East">Zone East only</option>
+          <option value="West">Zone West only</option>
         </select>
       </label>
     </Controls>

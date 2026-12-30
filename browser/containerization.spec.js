@@ -70,10 +70,10 @@ for (const { width, theme } of viewports) {
       await expect(page.locator('#concepts')).toBeVisible();
       await expect(page.locator('#practice')).toBeVisible();
       await expect(page.locator('.katex-error')).toHaveCount(0);
-      if (lesson.illustration) await expect(page.locator('.static-illustration svg')).toBeVisible();
+      if (lesson.illustration) await expect(page.locator('.static-illustration > svg')).toHaveCount(1 + Object.values(lesson.conceptFigures).flat().length);
       if (lesson.lab) {
         const lab = page.getByRole('region', { name: course.labs[lesson.lab].title });
-        await expect(lab.getByRole('slider').first()).toBeVisible();
+        await expect(lab.locator('input, select').first()).toBeVisible();
       }
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id })
         .toBe(width);

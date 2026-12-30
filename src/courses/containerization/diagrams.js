@@ -1,52 +1,99 @@
-// Titles and captions for each lesson figure. The drawings live in figures/ and are keyed by the same lesson IDs.
 export const diagrams = {
   'what-is-a-container': {
-    title: 'Two copies of one image',
-    caption: 'The same read-only image starts two containers. Each container adds its own writable layer and runs its own Pages process. Both processes make system calls to the same host kernel.',
+    title: 'Two edits to one starting file',
+    caption: 'Both processes start with Draft. The private copies hold Letter and Report. The image still says Draft.',
+  },
+  'guest-cutaway': {
+    title: 'Which kernel runs Pages?',
+    caption: 'Both apps use Linux. On the Mac they share the Linux kernel inside the virtual machine.',
+  },
+  'pid-window': {
+    title: 'Two views of process 1',
+    caption: 'The host distinguishes processes 421 and 506. Each is the first process in its own namespace.',
   },
   'kernel-isolation': {
-    title: 'Separate views and budgets',
-    caption: 'Namespaces decide what the process can see, such as process IDs, network interfaces and mounts. A control group decides what it can use. Over its CPU limit a process is throttled. The memory gauge is at the limit. If the process asks for more and the kernel cannot free enough memory, it may kill a process.',
+    title: 'Waiting for processor time',
+    caption: 'Of 80 milliseconds requested, 50 run now and 30 wait. Memory is exactly at its limit. A further allocation could lead to termination if the kernel cannot free enough memory.',
+  },
+  'user-map': {
+    title: 'Which account owns the file?',
+    caption: 'In this mapping, user 0 inside corresponds to ordinary host user 1000. The process gains no host administrator rights from that number.',
   },
   'runtime-stack': {
-    title: 'One Linux execution stack',
-    caption: 'A Docker request passes from the client to the engine and then to containerd over their APIs. containerd starts a shim, which runs runc. runc sets up namespaces and cgroups, starts the Pages process and exits. The shim stays as the process’s parent.',
+    title: 'Which helper stays?',
+    caption: 'Follow the dashed calls down to Pages at event 5. In this example runc exits at 6. Of the two helpers, only the shim stays with Pages.',
+  },
+  'bundle-edge': {
+    title: 'A launch needs a prepared bundle',
+    caption: 'An empty host fetches the image once. A host with the bundle ready can skip that fetch. Both supply the same files and settings for one launch.',
+  },
+  'echo-life': {
+    title: 'A result survives the process',
+    caption: 'After exit, the process has gone. You can still read the saved message and status 0 until removal. Hollow dots mean there is no record yet or it has gone.',
+  },
+  'shutdown-window': {
+    title: 'When the grace period ends',
+    caption: 'The server gets five seconds to finish eight seconds of work. The stripes show the three seconds that would be cut off.',
   },
   'image-layers': {
-    title: 'Two private layers over shared content',
-    caption: 'Both containers read the same image layers, stored once on disk. When container A first edits app.conf, the file is copied up into A’s writable layer. Container B still reads the original.',
+    title: 'Where each read ends',
+    caption: 'A reads its edit. B bypasses its own unrelated files. Counting 100 mebibytes once and two private layers of 5 gives 110 mebibytes stored.',
+  },
+  'buried-directory': {
+    title: 'Hidden bytes still occupy space',
+    caption: 'A hides the directory. B can still read all 60 MiB from the shared layer. A deletion in a later build layer works the same way for the old bytes.',
   },
   'build-an-image': {
-    title: 'A dependency cache and two stages',
-    caption: 'The full Dockerfile names stage 1 build. In /app it copies package.json and package-lock.json and installs dependencies before copying the rest of the build context. After a source edit, those first steps are reused from the cache and only the later steps run again. Stage 2 copies only the built files onto the web-server base.',
+    title: 'Where a source edit breaks reuse',
+    caption: 'In the build stage the first two operations can reuse saved results. The stripes mark the two that run again. The final export is separate.',
+  },
+  'stage-sieve': {
+    title: 'What crosses into the serving stage?',
+    caption: 'Only the compiled files in dist/ cross. The compiler and sources stay behind. The web server comes from the new base.',
+  },
+  'platform-fork': {
+    title: 'Two builds behind one name',
+    caption: 'The laptop selects the arm64 manifest. The other branch targets an x86-64 processor.',
+  },
+  'cached-transfer': {
+    title: 'Only missing layers travel',
+    caption: 'Widths show compressed size. The two dashed layers save 60 MiB of transfers. The remaining 30 MiB take one second.',
+  },
+  'detection-fork': {
+    title: 'Recognition before compilation',
+    caption: 'This builder requires a particular project file. It recognises two projects and stops before compiling C.',
+  },
+  'build-location': {
+    title: 'Same recipe, different machines',
+    caption: 'Both workers can keep the Java library layer and replace just the application layer. The build location is a separate choice.',
   },
   'network-traffic': {
-    title: 'Published and internal connections',
-    caption: 'The browser reaches Pages through the published host port 127.0.0.1:8080, which maps to port 80 inside the container. Pages connects to db:5432 across the bridge network. Internal DNS resolves db to the database container’s address. The database port is not published to the host.',
+    title: 'Two connections, one published port',
+    caption: 'A browser on the host reaches Pages. Pages opens its own connection to db:5432. Its loopback stays inside Pages, where no database listens.',
+  },
+  'tunnel-cutaway': {
+    title: 'One frame inside a routed packet',
+    caption: 'The sending host wraps the frame. The receiving host unwraps it. The bridges at the ends see the original Ethernet addresses.',
+  },
+  'header-space': {
+    title: 'How much of the packet is left?',
+    caption: 'The four headers occupy 20 + 8 + 8 + 14 = 50 bytes. Subtract 50 from 1,500 to leave 1,450 bytes for the inner packet.',
+  },
+  'volume-return': {
+    title: 'One of two markers returns',
+    caption: 'The private marker goes with the old container. Mounting pgdata again gives the replacement access to the saved marker.',
   },
   'persistent-data': {
-    title: 'Three lifetimes for working files',
-    caption: 'Removing the old container discards writes in its writable layer. The named volume outlives the container and the replacement mounts it again. The backup copy is taken earlier and stored apart, so it can restore data if the volume itself is lost.',
+    title: 'Which copy can be restored?',
+    caption: 'Restore the separate copy made at minute zero. The change at minute eight is absent. Up to ten minutes of changes are at risk when the host fails.',
   },
   'compose-a-stack': {
-    title: 'A front end and an internal peer',
-    caption: 'Both services join the project network. Only pages publishes a host port ("127.0.0.1:8080:80"). The exercise runs wget inside pages to contact renderer by name. The web server does not forward browser requests automatically. The renderer mounts render-cache:/var/cache/nginx.',
+    title: 'A separate test across the bridge',
+    caption: 'Only pages publishes a host port. The manual wget command inside pages calls renderer by name. The web server does not forward automatically. The renderer mounts render-cache at /var/cache/nginx.',
   },
-  'cluster-control-loop': {
-    title: 'From desired state to a worker node',
-    caption: 'Every component works through the API server, which stores state in etcd. (1) A client submits the Deployment. (2) Controllers create the Pod. (3) The scheduler binds it to a node. (4) The kubelet starts the container through the runtime. (5) A passing readiness probe marks the Pod Ready.',
-  },
-  'stateful-workloads': {
-    title: 'Persistent identity and storage',
-    caption: 'Each StatefulSet replica keeps its name. With the headless Service shown here, DNS normally publishes a replacement Pod’s address once it is ready. A claim template gives each replica its own storage claim. Each claim binds to a volume backed by a disk in one zone. The database itself must replicate data between replicas.',
-  },
-  'service-discovery': {
-    title: 'A stable name and replaceable backends',
-    caption: 'The client looks up the Service name and gets a virtual address. Forwarding rules send each connection to an address listed as ready in the EndpointSlice. Pod C fails its readiness probe, so it gets no traffic.',
-  },
-  'ingress-and-gateway': {
-    title: 'A shared listener, separate routes',
-    caption: 'Public DNS sends the client to the gateway’s address. The platform team owns the HTTPS listener and its certificate. App teams own routes that match a path and send traffic to their Service, which still needs ready endpoints.',
+  'renderer-marker': {
+    title: 'Two containers read one volume',
+    caption: 'The first renderer writes preview-v2. Its replacement reads that same marker. A separate web request tests whether it can serve a page.',
   },
   'delivery-pipeline': {
     title: 'One digest in both environments',
@@ -67,5 +114,21 @@ export const diagrams = {
   'isolation-options': {
     title: 'Where application requests go',
     caption: 'A container’s system calls go straight to the shared host kernel, separated by namespaces and cgroups. A VM-backed workload calls its own guest kernel, which reaches the host through hardware virtualisation.',
+  },
+  'cluster-control-loop': {
+    title: 'From desired state to a worker node',
+    caption: 'Every component works through the API server, which stores state in etcd. (1) A client submits the Deployment. (2) Controllers create the Pod. (3) The scheduler binds it to a node. (4) The kubelet starts the container through the runtime. (5) A passing readiness probe marks the Pod Ready.',
+  },
+  'stateful-workloads': {
+    title: 'Persistent identity and storage',
+    caption: 'Each StatefulSet replica keeps its name. With the headless Service shown here, DNS normally publishes a replacement Pod’s address once it is ready. A claim template gives each replica its own storage claim. Each claim binds to a volume backed by a disk in one zone. The database itself must replicate data between replicas.',
+  },
+  'service-discovery': {
+    title: 'A stable name and replaceable backends',
+    caption: 'The client looks up the Service name and gets a virtual address. Forwarding rules send each connection to an address listed as ready in the EndpointSlice. Pod C fails its readiness probe, so it gets no traffic.',
+  },
+  'ingress-and-gateway': {
+    title: 'A shared listener, separate routes',
+    caption: 'Public DNS sends the client to the gateway’s address. The platform team owns the HTTPS listener and its certificate. App teams own routes that match a path and send traffic to their Service, which still needs ready endpoints.',
   },
 };
