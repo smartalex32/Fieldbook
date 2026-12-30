@@ -29,6 +29,25 @@ test.describe('Hydrostatics and floating structures', () => {
     }
   });
 
+  test('halving the vertical panel halves both dimensions of the pressure triangle', async ({ page }) => {
+    await page.goto(route('loads-on-plane-surfaces'));
+    const panel = page.getByRole('img', { name: /^Flat panel/ });
+    const triangle = panel.locator('polygon').first();
+    const size = () => triangle.evaluate(node => {
+      const { width, height } = node.getBBox();
+      return { width, height };
+    });
+    const before = await size();
+    const length = page.getByRole('slider', { name: 'Length along panel' });
+    await expect(length).toHaveValue('2');
+    for (let step = 0; step < 4; step++) await length.press('ArrowLeft');
+    await expect(length).toHaveValue('1');
+    const after = await size();
+    expect(after.height / before.height).toBeCloseTo(0.5);
+    expect(after.width / before.width).toBeCloseTo(0.5);
+    await expect(panel).toContainText('9.81 kPa');
+  });
+
   test('known held heel reaches the curve and the section table', async ({ page }) => {
     await page.goto(route('submerged-section-geometry'));
     const lab = page.getByRole('region', { name: 'Heel the sealed pontoon', exact: true });
@@ -174,6 +193,8 @@ test.describe('Hydrostatics and floating structures', () => {
     for (let step = 0; step < 80; step++) await ballast.press('ArrowRight');
     await expect(ballast).toHaveValue('4000');
     await expect(metric('Upright draft')).toHaveText('0.722 m');
+    await expect(lab).toContainText('The bow would need to sink 0.11 m but only 0.03 m is dry.');
+    await expect(lab).toContainText('The right side would need to sink');
     for (const label of ['Estimated trim angle (bow down positive)', 'Estimated bow draft', 'Estimated stern draft']) {
       await expect(metric(label)).toHaveText('Outside local estimate');
     }
@@ -184,6 +205,21 @@ test.describe('Hydrostatics and floating structures', () => {
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(metric('Estimated bow draft')).toHaveText('0.500 m');
     await expect(profile.locator('line[stroke-dasharray]')).toHaveCount(1);
+  });
+
+  test('the last trim prompt explains deck contact with the load centred across the beam', async ({ page }) => {
+    await page.goto(route('heel-and-trim'));
+    const lab = page.getByRole('region', { name: 'Load the research pontoon', exact: true });
+    const position = lab.getByRole('slider', { name: 'Package towards bow' });
+    await position.press('End');
+    for (let step = 0; step < 6; step++) await position.press('ArrowLeft');
+    await expect(position).toHaveValue('2.7');
+    await lab.getByRole('slider', { name: 'Hull depth' }).press('Home');
+    const ballast = lab.getByRole('slider', { name: 'Ballast mass' });
+    for (let step = 0; step < 80; step++) await ballast.press('ArrowRight');
+    await expect(lab).toContainText('The bow would need to sink 0.10 m but only 0.03 m is dry.');
+    await expect(lab).toContainText('The load is centred across the beam.');
+    await expect(lab).not.toContainText('The right side would need to sink');
   });
 
   test('gravity and metacentre labels remain distinct at zero initial stiffness', async ({ page }) => {
