@@ -63,3 +63,52 @@ test(
     }
   },
 );
+
+test('damping changes the paused travel limits and the piston tracks the mass through a cycle',
+  { tag: '@course:physics-for-engineers' }, async ({ page }) => {
+    await page.goto('/#course/physics-for-engineers/oscillator-response');
+    const lab = page.locator('.experiment');
+    const damping = lab.getByRole('slider', { name: 'Damping ratio' });
+    await expect(lab.getByText('±3.33×')).toBeVisible();
+    await damping.press('ArrowLeft');
+    await expect(lab.getByText('±5.00×')).toBeVisible();
+    await damping.press('Home');
+    const rod = lab.locator('[data-part="piston-and-rod"]');
+    const step = lab.getByRole('button', { name: 'Step', exact: true });
+    const position = () => rod.evaluate(path => {
+      const { x, width } = path.getBBox();
+      return { x, width };
+    });
+    const centre = await position();
+    await step.press('Enter');
+    await step.press('Enter');
+    const right = await position();
+    for (let i = 0; i < 4; i++) await step.press('Enter');
+    const left = await position();
+    expect(left.x).toBeGreaterThan(48);
+    expect(left.x).toBeLessThan(centre.x);
+    expect(right.x).toBeGreaterThan(centre.x);
+    expect(right.x).toBeLessThan(132);
+    expect(left.width).toBeCloseTo(centre.width);
+    expect(right.width).toBeCloseTo(centre.width);
+  });
+
+test('doubling heat capacity preserves the original trace and a larger temperature gap halves cooling COP',
+  { tag: '@course:physics-for-engineers' }, async ({ page }) => {
+    await page.goto('/#course/physics-for-engineers/thermal-transients');
+    const lab = page.locator('.experiment');
+    const traces = lab.locator('polyline');
+    await expect(traces).toHaveCount(2);
+    const capacity = lab.getByRole('slider', { name: 'Heat capacity' });
+    const original = await traces.first().getAttribute('points');
+    await expect(traces.last()).toHaveAttribute('points', original);
+    for (let i = 0; i < 6; i++) await capacity.press('ArrowRight');
+    await expect(lab.locator('.lab-metrics')).toContainText('7.87 K');
+    await expect(traces.first()).not.toHaveAttribute('points', original);
+    await expect(traces.last()).toHaveAttribute('points', original);
+
+    await page.goto('/#course/physics-for-engineers/entropy-and-machines');
+    await expect(lab.locator('.lab-metrics')).toContainText('14.50');
+    await lab.getByRole('slider', { name: 'Hot side' }).press('End');
+    await expect(lab.locator('.lab-metrics')).toContainText('7.25');
+  });

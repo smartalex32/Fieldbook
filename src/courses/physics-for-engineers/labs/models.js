@@ -88,7 +88,7 @@ export function oscillatorPhase(naturalHz, dampingRatio, driveHz) {
 // Average powers in watts for the 15 kg sampler raised 2 m without a speed change.
 export function liftPower(seconds, efficiencyPercent) {
   const useful = (15 * gravity * 2) / seconds;
-  const input = (useful * 100) / efficiencyPercent;
+  const input = useful / (efficiencyPercent / 100);
   return { useful, input, waste: input - useful };
 }
 

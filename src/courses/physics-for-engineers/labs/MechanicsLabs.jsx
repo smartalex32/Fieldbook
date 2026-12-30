@@ -359,7 +359,7 @@ function OscillatorScene({ gain, lagDegrees, phase, drive }) {
     <path d={`M${wall} ${springY}H${wall + 14}M${massX - 14} ${springY}H${massX}`} stroke={tone.blue} strokeWidth="2.3" />
     <path d={`M${wall} ${damperY}H${wall + 14}M${wall + 14} ${damperY - 11}H${cylinderEnd}M${wall + 14} ${damperY + 11}H${cylinderEnd}M${wall + 14} ${damperY - 11}V${damperY + 11}`}
       fill="none" stroke={tone.amber} strokeWidth="2.3" />
-    <path d={`M${piston} ${damperY - 8}V${damperY + 8}M${piston} ${damperY}H${massX}`} stroke={tone.amber} strokeWidth="2.3" />
+    <path data-part="piston-and-rod" d={`M${piston} ${damperY - 8}V${damperY + 8}M${piston} ${damperY}H${massX}`} stroke={tone.amber} strokeWidth="2.3" />
     <Label x={wall + 4} y={springY - 18} anchor="start" size={14} fill={tone.blue}>spring</Label>
     <Label x={wall + 4} y={damperY + 32} anchor="start" size={14} fill={tone.amber}>damper</Label>
     {drive > 0 && <g>

@@ -68,7 +68,9 @@ export function Gauge({ depth = 7.8 / 9.8, air = 100 }) {
       {[absolute, excess].map((v, i) => (
         <g key={i} transform={`translate(286 ${i * 127})`}>
           {label(0, 21, i ? 'Above air' : 'Absolute')}
-          {path('M-60 91A60 60 0 0 1 60 91', ink, 2)}
+          {path('M-60 91A60 60 0 0 1 60 91M-65 91h10M55 91h10', ink, 2)}
+          {label(-70, 96, '0', ink, 'end')}
+          {label(70, 96, '130', ink, 'start')}
           {arrow(0, 91, -53 * Math.cos((Math.PI * v) / 130), 91 - 53 * Math.sin((Math.PI * v) / 130), i ? teal : warm)}
           {dot(0, 91, ink, 3)}
           {label(0, 111, Number(v.toFixed(2)) + ' kPa')}
@@ -237,7 +239,7 @@ function Regimes() {
             <g transform={`translate(0 ${52 + j * 16})`}>
               {i
                 ? path(
-                    `M26 0c52 ${j%2?6:-4} 60 ${j%2?-25:40} 96 3c44 ${j%2?-16:25} 75 ${j%2?4:-7} 117 -3c40 ${j%2?7:-7} 76 ${j%2?-24:25} 111 0`,
+                    `M26 0c52 ${j % 2 ? 6 : -4} 60 ${j % 2 ? -25 : 40} 96 3c44 ${j % 2 ? -16 : 25} 75 ${j % 2 ? 4 : -7} 117 -3c40 ${j % 2 ? 7 : -7} 76 ${j % 2 ? -24 : 25} 111 0`,
                     j % 2 ? teal : blue,
                     2,
                   )

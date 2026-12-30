@@ -269,8 +269,8 @@ test('every physics concept figure has a unique key and an adjacent explanation'
 test('a shorter lift doubles power and a longer arm reduces tie load', () => {
   assert.deepEqual(liftPower(4, 75), { input: 98, useful: 73.5, waste: 24.5 });
   assert.deepEqual(liftPower(2, 75), { input: 196, useful: 147, waste: 49 });
-  for (const time of [2, 4, 8]) {
-    near(liftPower(time, 100).waste, 0);
+  for (let time = 2; time <= 8; time += 0.5) {
+    assert.equal(liftPower(time, 100).waste, 0);
     near(liftPower(time, 50).input * time, 588);
   }
   for (const arm of [0.2, 0.4, 0.8, 1]) {
