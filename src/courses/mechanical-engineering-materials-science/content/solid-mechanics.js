@@ -238,7 +238,7 @@ export const shearLessons = [
     outcome: 'Calculate the maximum shear stress and the angle of twist for a solid or hollow shaft.',
     minutes: 14,
     prerequisites: ['shear-stress-and-connections', 'inertial-and-rotating-loads'],
-    intuition: 'Where does a drive shaft feel the most shear? A drive shaft carries power from a motor to a pump. It is twisted by the torque it transmits. The outer surface is stretched in shear the most. Hollow tubes carry torque well because the middle of a solid shaft does little work.',
+    intuition: 'Where does a drive shaft feel the most shear? A drive shaft carries power from a motor to a pump. It is twisted by the torque it transmits. The outer surface shears the most. Hollow tubes carry torque well because the middle of a solid shaft does little work.',
     concepts: [
       {
         title: 'The torsion formula',
@@ -283,13 +283,17 @@ export const shearLessons = [
     minutes: 18,
     prerequisites: ['torsion-of-circular-shafts', 'yield-hardening-and-necking'],
     lab: 'mohr',
-    labPrompt: 'Turn the element anticlockwise to 45°. How far does the round marker turn? Compare the new normal and shear stresses with the starting pair of 80 and 40 MPa.',
+    labPrompt: 'Turn the element anticlockwise to 45°. How far does the round marker turn? Compare the new normal and shear stresses with the starting pair of 80 and 40 MPa. Then choose Turn to principal to remove shear.',
     labModelNote: 'The model is plane stress, with no stress through the thickness, for a linear elastic isotropic material. The circle uses the convention that positive shear on the x face is plotted upwards. Yield criteria compare the stress state with a uniaxial yield strength. They do not model fracture of brittle materials.',
     intuition: 'Can turning a cut remove shear?',
     concepts: [
       {
         title: 'Stress depends on the plane you cut',
         text: String.raw`Imagine turning a cut through the material. A principal plane is a cut with only a perpendicular push or pull. Think of a thin sheet pulled along its edges. Its broad front and back faces are free. In plane stress we ignore stresses acting on planes parallel to those faces. A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
+      },
+      {
+        title: 'How to turn away the shear',
+        text: 'Equal shear stresses act on neighbouring faces. Their turning effects cancel, so the piece does not spin. Plot normal stress to the right and positive shear upwards. Turn the element anticlockwise by an angle θ and the marker turns clockwise by twice that angle. At the starting point (80, 40) MPa, measure from the centre at (30, 0). The rise is 40 and the run is 50. Inverse tangent gives the angle from that ratio, arctan(40/50) = 38.7°. Turn the element by half this angle, about 19.3°, to reach zero shear.',
       },
       {
         title: 'Comparing with yield',

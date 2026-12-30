@@ -1,6 +1,6 @@
 import React from 'react';
 import { hoist, results, options } from '../content/case.js';
-import { expansion, quote } from '../labs/experiments.js';
+import { midspanShape, expansion, quote } from '../labs/experiments.js';
 import {
   arrow,
   blue,
@@ -286,8 +286,7 @@ export default {
           )}
           {line(
             trace(60, (t) => {
-              const a = 2 * Math.min(t, 1 - t);
-              return [50 + 300 * t, 59 + (i ? 12 * a * a * (3 - 2 * a) : 24 * a * (3 - a))];
+              return [50 + 300 * t, 59 + (i ? 12 : 48) * midspanShape(t, Boolean(i))];
             }),
             blue,
             4,

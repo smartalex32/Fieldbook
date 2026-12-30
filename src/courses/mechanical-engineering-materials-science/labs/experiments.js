@@ -20,9 +20,9 @@ export function impact(gap) {
 }
 
 // Pinned length in metres. Return ideal limits in kN for the classroom tube.
-export function column(length) {
+export function column(length, effectiveFactor = 1) {
   return {
-    buckling: eulerLoad({ modulus: 200, inertia: 2.866e-6, length }) / 1000,
+    buckling: eulerLoad({ modulus: 200, inertia: 2.866e-6, length, effectiveFactor }) / 1000,
     yieldLoad: (250 * 1900) / 1000,
   };
 }
@@ -53,9 +53,23 @@ export function responseRatio(ratio, damping) {
 // Normalised central point load, with x expressed as a fraction of span.
 export function midspanShape(x, fixed = false) {
   const a = 2 * Math.min(x, 1 - x);
-  return fixed ? a ** 2 * (3 - 2 * a) : a * (3 - a ** 2) / 2;
+  return fixed ? a ** 2 * (3 - 2 * a) : (a * (3 - a ** 2)) / 2;
 }
 export function midspanSlope(x) {
   const a = 2 * Math.min(x, 1 - x);
   return Math.sign(0.5 - x) * 3 * (1 - a ** 2);
+}
+
+// First buckling modes from the fixed or pinned base (s = 0) to the top (s = 1).
+export function buckledOffset(s, k) {
+  if (k === 1) return Math.sin(Math.PI * s);
+  if (k === 0.5) return (1 - Math.cos(2 * Math.PI * s)) / 2;
+  if (k === 2) return 1 - Math.cos((Math.PI * s) / 2);
+  const root = 4.493409457909064; // first positive non-zero solution of tan(x) = x
+  return (1 - Math.cos(root * s) + Math.sin(root * s) / root - s) / 1.399;
+}
+
+export function bendAt(x) {
+  const q = (x - 200) / 167;
+  return { y: 122.5 - 65.5 * q * q, slope: (-131 * q) / 167 };
 }

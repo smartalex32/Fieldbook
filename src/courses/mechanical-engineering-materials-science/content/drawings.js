@@ -64,11 +64,13 @@ const placements = {
   ],
   'torsion-of-circular-shafts': [
     ['The torsion formula', 'shaft-radius'],
+    ['Angle of twist', 'shaft-twist'],
     ['Hollow shafts and limits of the formula', 'hollow-core'],
   ],
   'combined-stress-and-yield-criteria': [
     ['Stress depends on the plane you cut', 'combined-stress-and-yield-criteria'],
     ['Comparing with yield', 'yield-marker'],
+    ['Thin-walled pressure vessels', 'pressure-cuts'],
   ],
   'beams-and-columns-introduction': [
     ['Where a beam is stressed most', 'shelf-fibres'],
@@ -85,13 +87,15 @@ const placements = {
   'bending-stress-and-section-shape': [
     ['Strain varies linearly across the depth', 'stress-wedge'],
     ['The second moment of area', 'bending-stress-and-section-shape'],
+    ['Efficient shapes and their limits', 'equal-sections'],
   ],
   'beam-deflection': [
     ['Moment makes curvature', 'bend-slope'],
     ['Standard cases', 'beam-deflection'],
   ],
   'column-buckling': [
-    ['Failure by instability', 'column-buckling'],
+    ['Failure by instability', 'strut-bow'],
+    ['Euler’s critical load', 'column-buckling'],
     ['Which limit governs', 'column-race'],
   ],
   'fracture-fatigue-creep-introduction': [

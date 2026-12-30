@@ -1,6 +1,6 @@
 import React from 'react';
 import { beamResponse, criticalCrackLength, stressIntensity, parisCycles } from '../labs/models.js';
-import { column } from '../labs/experiments.js';
+import { column, buckledOffset, bendAt } from '../labs/experiments.js';
 import {
   arrow,
   blue,
@@ -41,19 +41,48 @@ function shear(shade) {
     </>
   ));
 }
-export function comparison(length) {
-  const { buckling, yieldLoad } = column(length);
-  return plot('Pinned length (m)', 'Load (kN)', [2, 3, 4, 5, 6], [0, 475, 1000, 1500], (x, y) => (
+export function strut(length, k, bows) {
+  const h = length * 31;
+  return (
+    <>
+      {line('M99 221v' + -h, grey, 2, '4 4')}
+      {line(
+        trace(80, (t) => [99 + (bows ? 35 * buckledOffset(t, k) : 0), 221 - t * h]),
+        bows ? blue : warm,
+        6,
+      )}
+      {k === 1 ? dot(99, 221, 6, grey, c.plot) : plate(72, 222, 54, 9, grey, 0.6)}
+      {k === 0.5 ? plate(72, 212 - h, 54, 9, grey, 0.6) : k !== 2 && dot(99, 221 - h, 6, grey, c.plot)}
+      {arrow(99 + (bows && k === 2 ? 35 : 0), 193 - h, 99 + (bows && k === 2 ? 35 : 0), 210 - h)}
+      {label(46, 129, length + ' m')}
+      {label(263, 86, 'Effective length')}
+      {label(263, 115, (length * k).toFixed(2) + ' m')}
+      {label(263, 172, bows ? 'Buckle first' : 'Yield first', bows ? blue : warm)}
+      {label(263, 198, 'K = ' + k)}
+    </>
+  );
+}
+export function comparison(length, k = 1) {
+  const { buckling, yieldLoad } = column(length, k);
+  const ticks =
+    k === 0.5
+      ? [0, 1000, 3000, 6000]
+      : k === 0.7
+        ? [0, 1000, 2000, 3000]
+        : k === 2
+          ? [0, 150, 300, 475, 600]
+          : [0, 475, 1000, 1500];
+  return plot('Length (m)', 'Load (kN)', [2, 3, 4, 5, 6], ticks, (x, y) => (
     <>
       {line(
-        trace(100, (t) => [x(2 + 4 * t), y(column(2 + 4 * t).buckling)]),
+        trace(100, (t) => [x(2 + 4 * t), y(column(2 + 4 * t, k).buckling)]),
         blue,
         3,
       )}
       {line('M70 ' + y(yieldLoad) + 'H360', warm, 2.5, '6 4')}
       {line('M' + x(length) + ' 41V178', grey, 1.6, '3 5')}
-      {label(218, 72, 'Euler buckling', blue)}
-      {label(304, 118, 'Yield', warm)}
+      {label(235, k === 2 ? 97 : 67, 'Euler', blue)}
+      {label(303, k === 2 ? 49 : 119, 'Yield', warm)}
       {dot(x(length), y(buckling))}
       {plate(x(length) - 5, y(yieldLoad) - 5, 10, 10, warm, 0.6)}
     </>
@@ -78,6 +107,53 @@ function crack(edge, width) {
 const centre = beamResponse({ kind: 'ss-point', span: 4, load: 10, modulus: 200, inertia: 2e-5 });
 const limit = criticalCrackLength(30, 150, 1.12) * 1000;
 export default {
+  'strut-bow': drawing(
+    'A sideways bow under a straight push',
+    'Compare a pinned strut before instability and at its buckling load. A small disturbance can now bend the strut sideways. The movement is enlarged.',
+    252,
+    () =>
+      pair((j) => (
+        <>
+          {label(0, 22, j ? 'At buckling' : 'Below buckling')}
+          {arrow(0, 33, 0, 63)}
+          {line('M0 70V211', grey, 2, '5 5')}
+          {line(
+            trace(70, (t) => [j ? 35 * buckledOffset(t, 1) : 0, 70 + 141 * t]),
+            blue,
+            5,
+          )}
+          {dot(0, 70)}
+          {dot(0, 211)}
+          {arrow(0, 242, 0, 217)}
+        </>
+      )),
+  ),
+  'equal-sections': drawing(
+    'Same area, different bending stiffness',
+    'Each cut contains 2900 mm² and uses the same scale. The horizontal dashed line is the bending axis. Moving material into the flanges increases the second moment of area I.',
+    298,
+    () => (
+      <>
+        {label(200, 25, 'Second moment I (cm⁴)')}
+        {plate(35, 115, Math.sqrt(2900), Math.sqrt(2900))}
+        {plate(135, 107, 70, 70)}
+        {plate(147.64, 119.64, 44.72, 44.72, grey, 0)}
+        <rect x="148" y="120" width="44" height="44" fill={c.plot} />
+        {plate(255, 42, 100, 10)}
+        {plate(302.5, 52, 5, 180)}
+        {plate(255, 232, 100, 10)}
+        {line('M20 142H381', grey, 1.5, '5 5')}
+        {label(209, 55, 'Flange')}
+        {line('M240 49H254')}
+        {label(268, 99, 'Web')}
+        {line('M288 95H301')}
+        {label(62, 272, 'Solid 70')}
+        {label(170, 272, 'Box 167')}
+        {label(305, 272, 'I-beam 2050')}
+      </>
+    ),
+  ),
+
   'shelf-fibres': drawing(
     'Which layers change length?',
     'In this magnified example the top shortens by 0.1% and the bottom lengthens by 0.1%. The dashed neutral line between them keeps its length.',
@@ -90,14 +166,14 @@ export default {
         {repeat(3, (i) =>
           line(
             `M${52 - i * 10.5} ${45 + i * 32}q${147 + 10.5 * i} 100 ${294 + i * 21} 0`,
-            [warm, grey, blue][i],
+            [blue, grey, warm][i],
             3,
             i === 1 ? '6 4' : undefined,
           ),
         )}
-        {label(200, 58, 'Top −0.1%', warm)}
+        {label(200, 58, 'Top −0.1%', blue)}
         {label(200, 119, '0%')}
-        {label(200, 192, 'Bottom +0.1%', blue)}
+        {label(200, 192, 'Bottom +0.1%', warm)}
       </>
     ),
   ),
@@ -183,9 +259,9 @@ export default {
         {plate(38, 31, 80, 160)}
         {line('M20 111H376', grey, 2, '5 4')}
         {line('M245 31V191M156 31L334 191', blue, 2)}
-        {repeat(9, (i) => arrow(245, 31 + i * 20, 245 + (i - 4) * 22.25, 31 + i * 20, i < 4 ? warm : teal))}
-        {label(310, 37, '−37.5 MPa', warm)}
-        {label(196, 193, '+37.5 MPa', teal)}
+        {repeat(9, (i) => arrow(245, 31 + i * 20, 245 + (i - 4) * 22.25, 31 + i * 20, i < 4 ? blue : warm))}
+        {label(310, 37, '−37.5 MPa', blue)}
+        {label(196, 193, '+37.5 MPa', warm)}
         {label(181, 104, 'Zero')}
         {label(78, 215, '200 mm deep')}
       </>
@@ -218,10 +294,24 @@ export default {
     202,
     () => (
       <>
-        {line('M33 57Q200 188 367 57', blue, 5)}
-        {line('M42 74L198 131M202 131L358 74', warm, 2.5, '6 4')}
-        {dot(122, 108)}
-        {dot(278, 108)}
+        {line(
+          trace(100, (t) => {
+            const x = 33 + t * 334;
+            return [x, bendAt(x).y];
+          }),
+          blue,
+          5,
+        )}
+        {repeat(2, (j) => {
+          const x = j ? 278 : 122;
+          const { y, slope } = bendAt(x);
+          return (
+            <>
+              {line(`M${x - 78} ${y - 78 * slope}L${x + 78} ${y + 78 * slope}`, warm, 2.5, '6 4')}
+              {dot(x, y)}
+            </>
+          );
+        })}
         {span(122, 278, 61, '1 m')}
         {label(200, 174, 'Tangents at two cuts', warm)}
       </>
@@ -250,7 +340,7 @@ export default {
   ),
   'column-race': drawing(
     'Which load is lower?',
-    'Doubling length from 3 to 6 m cuts the Euler load from 629 to 157 kN. The yield load stays at 250 × 1900 = 475 000 N. The lower of these ideal limits changes.',
+    'At 3 m compare the pinned Euler load with the yield load of 250 × 1900 = 475 000 N. The lower one governs.',
     242,
     () => comparison(3),
   ),

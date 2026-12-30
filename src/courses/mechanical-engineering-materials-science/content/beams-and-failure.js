@@ -74,7 +74,7 @@ export const beamLessons = [
       },
       {
         prompt: 'Two beams use the same amount of steel. One is a solid square and the other is a wide-flange I-section. Which gives the lower peak stress for the same moment, and why?',
-        answer: 'The I-section. It places its area far from the neutral axis, so its second moment of area and section modulus are much larger. The stress σ = M/S is lower in proportion. In the lab’s equal-area set the I-beam has about 29 times the solid square’s second moment of area.',
+        answer: 'The I-section. It places its area far from the neutral axis, so its second moment of area and section modulus are much larger. The stress σ = M/S is lower in proportion. In the next lesson’s lab three sections have the same area. The I-beam there has about 29 times the solid square’s second moment of area.',
       },
       {
         prompt: 'A designer rotates a rectangular beam 90° so its long side is horizontal, to fit a ceiling. What happens to stress and stiffness?',
@@ -94,7 +94,7 @@ export const beamLessons = [
     prerequisites: ['bending-stress-and-section-shape'],
     lab: 'beam',
     labOptions: { kind: 'ss-point', section: 'wide', material: 'steel' },
-    labPrompt: 'Halve the span from 4 to 2 m with the central load unchanged. By what factor does the sag fall? Follow the values because the plot scales adjust.',
+    labPrompt: 'Halve the span from 4 to 2 m with the central load unchanged. By what factor does the sag fall? Compare the solid curve with the dashed starting curve.',
     labModelNote: 'The beam is elastic, straight and prismatic, loads act vertically, and deflections are small. Shear deformation is neglected, so short deep beams deflect more than shown. The sections have equal area, 0.0029 m². The lab does not check local buckling, shear, fatigue or the support details.',
     intuition: 'Can a beam stay strong but sag too far?',
     concepts: [
@@ -142,16 +142,16 @@ export const beamLessons = [
     prerequisites: ['beam-deflection'],
     intuition: 'Why does a long ruler bow when pushed end to end? Press down on the ends of a ruler. For a while it stays straight. Then it suddenly bows to the side and cannot carry more. The ruler’s material was nowhere near crushing. The geometry became unstable.',
     lab: 'buckling',
-    labPrompt: 'Double the pinned length from 3 to 6 m. Which line now sits lower at the marker?',
+    labPrompt: 'Double the pinned length from 3 to 6 m. Which line now sits lower at the marker? Then fix both ends and compare the shape.',
     labModelNote: 'Use a straight steel tube with an elastic modulus of 200 GPa and a second moment of area of 2.866 million mm⁴. Ignore residual stress and inelastic buckling.',
     concepts: [
       {
         title: 'Failure by instability',
-        text: 'A short, stocky steel column can yield in compression. Effective length is the length of a pinned column with the same elastic buckling load. A slender one fails earlier, by buckling. At the critical load the column is on a knife edge. It can stay straight, and a small sideways nudge grows into a large bow. The failure is sudden and can happen well below the yield stress. Buckling is a stability limit, a property of the member’s length, section and end supports.',
+        text: 'A short, stocky steel column can yield in compression. A slender one fails earlier, by buckling. At the critical load the column is on a knife edge. It can stay straight, and a small sideways nudge grows into a large bow. The failure is sudden and can happen well below the yield stress. Buckling is a stability limit, a property of the member’s length, section and end supports.',
       },
       {
         title: 'Euler’s critical load',
-        text: String.raw`For an ideal elastic column, pinned at both ends, the critical load is \[P_{cr}=\frac{\pi^2EI}{(KL)^2},\] with \(E\) in Pa, \(I\) in m⁴ for the weaker bending axis, length \(L\) in m and effective-length factor \(K\) (dimensionless). \(K=1\) for pinned ends, 0.5 for both fixed, about 0.7 for fixed and pinned and 2 for a cantilever column. Dividing by the area, \(\sigma_{cr}=\pi^2E/(KL/r)^2\), where \(r=\sqrt{I/A}\) is the radius of gyration and \(KL/r\) is the slenderness ratio.`,
+        text: String.raw`Effective length is the length of a pinned column with the same elastic buckling load. For an ideal elastic column, the critical load is \[P_{cr}=\frac{\pi^2EI}{(KL)^2},\] with \(E\) in Pa, \(I\) in m⁴ for the weaker bending axis, length \(L\) in m and effective-length factor \(K\) (dimensionless). \(K=1\) for pinned ends, 0.5 for both fixed, about 0.7 for fixed and pinned and 2 for a cantilever column. Dividing by the area, \(\sigma_{cr}=\pi^2E/(KL/r)^2\), where \(r=\sqrt{I/A}\) is the radius of gyration and \(KL/r\) is the slenderness ratio.`,
       },
       {
         title: 'Which limit governs',

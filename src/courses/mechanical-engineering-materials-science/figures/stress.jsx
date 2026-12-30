@@ -59,24 +59,33 @@ export function fall(gap) {
     </>
   );
 }
-function stressFace(combined) {
-  return (
+function stressPair() {
+  return pair((j) => (
     <>
-      {plate(78, 69, 109, 109)}
-      {line('M187 69V178', teal, 5)}
-      {arrow(190, 123, 310, 123, blue)}
-      {arrow(190, 123, 190, 63, warm)}
-      {label(257, 145, '80 MPa', blue)}
-      {label(181, 46, '40 MPa', warm)}
-      {combined ? (
-        <>
-          {line('M190 123L310 63', teal, 3, '5 4')}
-          {dot(310, 63, 4, teal)}
-          {label(340, 46, '89.4 MPa', teal)}
-        </>
-      ) : null}
+      {label(0, 22, j ? 'Turn 19.3°' : 'Start')}
+      <g transform={'translate(0 107) rotate(' + (j ? -state.principalAngle : 0) + ')'}>
+        {plate(-32, -32, 64, 64)}
+        {repeat(2, (k) => {
+          const q = k ? 1 : -1;
+          return (
+            <>
+              {arrow(44 * q, 0, (j ? 80 : 75) * q, 0, warm)}
+              {arrow(0, (j ? 64 : 57) * q, 0, 42 * q, blue)}
+              {!j && (
+                <>
+                  {arrow(q * 36, q * 20, q * 36, -q * 20, teal, 2)}
+                  {arrow(20 * q, q * 36, -20 * q, q * 36, teal, 2)}
+                </>
+              )}
+            </>
+          );
+        })}
+      </g>
+      {label(0, 207, j ? 'Pull 94.0' : 'Pull 80', warm)}
+      {label(0, 230, j ? 'Push 34.0' : 'Push 20', blue)}
+      {label(0, 253, j ? 'No shear' : 'Shear 40', teal)}
     </>
-  );
+  ));
 }
 function bolt(double) {
   const a = double ? 3 : 2;
@@ -178,6 +187,52 @@ export function recovery(strain, state, reload = false) {
   );
 }
 export default {
+  'shaft-twist': drawing(
+    'Follow a line on the shaft',
+    'The dashed line was straight before the 95.5 N·m torque. The free end turns by 0.23°, enlarged here. At the same angle a point farther from the axis travels farther.',
+    247,
+    () => (
+      <>
+        {plate(22, 44, 20, 126, grey, 0.5)}
+        {plate(42, 64, 242, 86, blue)}
+        {line('M42 107H284', grey, 2, '5 4')}
+        {line('M42 107L284 80', teal, 4)}
+        {dot(284, 107, 43, blue, c.plot)}
+        {line('M284 107H327', grey, 2, '5 4')}
+        {line('M284 107L317 80', teal, 3)}
+        {line('M305 107A21 21 0 0 0 300 94', warm)}
+        {line('M332 149A64 64 0 0 0 332 65', warm, 3)}
+        {arrow(337, 72, 330, 62)}
+        {label(271, 32, 'Torque 95.5 N·m', warm)}
+        {label(78, 25, 'Held')}
+        {label(332, 187, '0.23°', teal)}
+        {span(42, 284, 221, '0.8 m')}
+      </>
+    ),
+  ),
+  'pressure-cuts': drawing(
+    'Two cuts through a closed cylinder',
+    'Left, look along the pipe after a lengthwise cut. Pressure lifts the half shell. Two wall edges carry hoop tension. Right, cut across the pipe. The whole ring carries the cap thrust. Radius 500 mm, thickness 6 mm, pressure 1.2 MPa. Wall thickness enlarged.',
+    252,
+    () => (
+      <>
+        {label(97, 24, 'Lengthwise')}
+        {label(302, 24, 'Across')}
+        {line('M27 139A70 70 0 0 1 167 139', blue, 10)}
+        {line('M27 139H167', grey, 2, '5 5')}
+        {arrow(27, 144, 27, 187)}
+        {arrow(167, 144, 167, 187)}
+        {repeat(3, (j) => arrow(66 + j * 31, 140, 66 + j * 31, 90, teal))}
+        {line('M241 64H358V166H241', blue, 10)}
+        {arrow(240, 64, 203, 64)}
+        {arrow(240, 166, 203, 166)}
+        {repeat(3, (j) => arrow(290, 87 + j * 27, 351, 87 + j * 27, teal))}
+        {label(97, 218, 'Hoop 100 MPa', warm)}
+        {label(302, 218, 'Axial 50 MPa', warm)}
+      </>
+    ),
+  ),
+
   'reload-steel': drawing(
     'The next pull follows the unloading line',
     'First load A36 beyond the 250 MPa proof stress to 5%. Release to 4.808%. Reloading retraces the elastic path until plastic flow resumes near 383.5 MPa. The enlarged arrows are separated for clarity.',
@@ -473,10 +528,10 @@ export default {
     ),
   ),
   'stress-tile': drawing(
-    'Two stresses on the right face',
-    'The pull acts across the face and shear acts along it. Their combined force per area, called traction, is √(80² + 40²) = 89.4 MPa. Other faces are omitted.',
-    202,
-    () => stressFace(true),
+    'The same point seen on two cuts',
+    'Stresses in MPa. Start with 80 pulling, 20 pressing on the other faces and 40 sliding. Turn anticlockwise by 19.3°. The shear disappears and only pull and push remain.',
+    271,
+    stressPair,
   ),
   'bolt-planes': drawing(
     'One bolt, one or two shear planes',
@@ -485,21 +540,23 @@ export default {
     () => pair(bolt),
   ),
   'bolt-shadow': drawing(
-    'The projected contact area',
-    'Imagine flattening the view of the bolt onto a screen. Use its 12 mm width and the 8 mm plate thickness. The nominal bearing pressure is 15 000 ÷ 96 = 156.25 MPa.',
-    200,
+    'Which area carries the bearing load?',
+    'Look along the 15 kN push. Project the curved contact onto a flat rectangle. Diameter times thickness gives 12 × 8 = 96 mm² and 15 000 ÷ 96 = 156.25 MPa average bearing stress.',
+    225,
     () => (
       <>
-        {plate(22, 72, 151, 64, grey)}
-        {plate(50, 40, 96, 130)}
-        {plate(50, 72, 96, 64, teal, 0.35)}
-        {arrow(178, 104, 230, 104)}
-        {plate(248, 72, 96, 64, teal, 0.35)}
-        {span(248, 344, 53, '12 mm')}
-        {label(296, 110, '96 mm²')}
-        {label(371, 108, '8 mm')}
-        {label(98, 27, 'Bolt')}
-        {label(297, 166, 'Shadow')}
+        {label(93, 25, 'Top view')}
+        {plate(21, 47, 147, 126, grey)}
+        {dot(111, 110, 45, grey, c.plot)}
+        {dot(120, 110, 36, blue, c.surfaceMuted)}
+        {arrow(26, 110, 109, 110)}
+        {label(62, 89, '15 kN', warm)}
+        {line('M179 110H228', grey)}
+        {label(306, 25, 'Along the force')}
+        {plate(244, 75, 108, 72, blue)}
+        {span(244, 352, 182, '12 mm')}
+        {label(299, 117, '8 mm')}
+        {label(99, 201, 'Bolt on wall')}
       </>
     ),
   ),
@@ -541,34 +598,36 @@ export default {
       )),
   ),
   'combined-stress-and-yield-criteria': drawing(
-    'A face and its point on Mohr’s circle',
-    'On the right face the normal stress is 80 MPa and shear is +40 MPa. The other normal stress is −20 MPa. With centre 30 and radius √4100 = 64.03 MPa the zero-shear crossings are −34.03 and 94.03 MPa.',
-    250,
+    'Turn the face and follow its marker',
+    'All stresses in MPa. The radius from the centre at 30 to (80, 40) turns 38.7° clockwise to reach 94.0. The opposite face reaches −34.0. The physical element turns half as far anticlockwise.',
+    488,
     () => (
       <>
-        {plate(40, 88, 76, 76)}
-        {arrow(116, 126, 180, 126, blue)}
-        {arrow(116, 126, 116, 94)}
-        {arrow(78, 72, 78, 88, teal)}
-        {label(78, 58, '−20')}
-        {label(149, 89, '+40', warm)}
-        {label(153, 148, '80', blue)}
-        {label(91, 196, 'Stress (MPa)')}
-        {line('M204 125H390M260 33V209', grey, 1.4)}
-        {dot(290, 125, state.radius, blue, 'none')}
-        {line('M290 125L340 85', warm, 2.5)}
-        {dot(340, 85, 5, warm)}
-        {dot(290, 125, 3)}
-        {label(315, 23, 'Shear (MPa)')}
-        {label(294, 148, '30')}
-        {label(340, 55, '(80, 40)')}
-        {label(296, 231, 'Normal (MPa)')}
+        {stressPair()}
+        <g transform="translate(0 260)">
+          {label(27, 27, 'Shear (MPa)', grey, 'start')}
+          {line('M35 115H380M164 43V190')}
+          {dot(200, 115, state.radius * 1.2, blue, 'none')}
+          {line('M200 115L260 67', warm, 3)}
+          {dot(260, 67, 5, warm)}
+          {line('M232 89.4A41 41 0 0 1 241 115', teal, 2)}
+          {arrow(241, 105, 241, 115, teal, 2)}
+          {label(318, 61, '(80, 40)', warm)}
+          {label(320, 94, '38.7°', teal)}
+          {dot(200, 115, 4)}
+          {label(200, 141, '30')}
+          {dot(200 - 1.2 * state.radius, 115, 5, teal)}
+          {dot(200 + 1.2 * state.radius, 115, 5, teal)}
+          {label(92, 142, '−34.0', teal)}
+          {label(309, 142, '94.0', teal)}
+          {label(200, 213, 'Normal stress (MPa)')}
+        </g>
       </>
     ),
   ),
   'yield-marker': drawing(
     'Compare like with like',
-    'The combined von Mises value is √(80² + 20² + 1600 + 3 × 40²) = 114.89 MPa. This is below the assumed 250 MPa yield stress for a ductile metal.',
+    'The combined von Mises value is √(80² − 80 × (−20) + (−20)² + 3 × 40²) = 114.89 MPa. This is below the assumed 250 MPa yield stress for a ductile metal.',
     170,
     () =>
       bars(

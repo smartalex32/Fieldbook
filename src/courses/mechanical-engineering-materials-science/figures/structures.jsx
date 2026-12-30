@@ -1,3 +1,5 @@
+import { buckledOffset } from '../labs/experiments.js';
+import { trace } from './parts.jsx';
 import { Arrow, HaloLabel, svgColors as c } from '../../../components/lab/FigureKit.jsx';
 
 // Drawings are 400 units wide so 15-unit labels stay legible on a phone. Every path pairs colour with a
@@ -67,7 +69,7 @@ export default {
   'column-buckling': {
     title: 'Buckled shapes and effective-length factors',
     caption:
-      'The solid lines show enlarged sideways movement from the dashed axes. For the pinned example, length divided by radius of gyration gives 3 ÷ 0.03884 ≈ 77. A sideways shape becomes possible at the critical load. A pin (triangle) holds the end in place while allowing rotation. A fixed end (hatched) holds position and rotation. The free tip of the cantilever moves sideways. End restraint sets the effective length KL: the stiffer the ends, the shorter KL and the higher the buckling load.',
+      'The curves show the first buckling shapes with sideways motion enlarged. A pin allows rotation. A fixed end prevents it. Multiply length by the factor K to compare with a pinned column.',
     viewBox: '0 0 400 324',
     body: () => (
       <>
@@ -78,7 +80,7 @@ export default {
             factor: 'K = 1',
             top: 'pin',
             bottom: 'pin',
-            d: 'M0 0C17 27 32 53 32 80S17 133 0 160',
+            d: trace(80, (t) => [42 * buckledOffset(1 - t, 1), 160 * t]),
           },
           {
             x: 138,
@@ -86,7 +88,7 @@ export default {
             factor: 'K ≈ 0.7',
             top: 'pin',
             bottom: 'fixed',
-            d: 'M0 0C23 24 42 48 42 72C42 107 0 128 0 160',
+            d: trace(80, (t) => [42 * buckledOffset(1 - t, 0.7), 160 * t]),
           },
           {
             x: 236,
@@ -94,7 +96,7 @@ export default {
             factor: 'K = 0.5',
             top: 'fixed',
             bottom: 'fixed',
-            d: 'M0 0C0 39 42 41 42 80S0 121 0 160',
+            d: trace(80, (t) => [42 * buckledOffset(1 - t, 0.5), 160 * t]),
           },
           {
             x: 330,
@@ -103,7 +105,7 @@ export default {
             top: 'free',
             bottom: 'fixed',
             tip: 42,
-            d: 'M42 0C20 53 0 105 0 160',
+            d: trace(80, (t) => [42 * buckledOffset(1 - t, 2), 160 * t]),
           },
         ].map(({ x, name, factor, top, bottom, tip = 0, d }) => (
           <g key={name} transform={`translate(${x} 58)`}>
@@ -252,7 +254,11 @@ export default {
               {temperature}
             </Muted>
           ))}
-          <Line d={`M${px(0)} ${py(327)}L${px(61.9)} ${py(183)}L${px(100)} ${py(232)}`} tone={primary} width={4} />
+          <Line
+            d={`M${px(0)} ${py(327)}L${px(61.9)} ${py(183)}L${px(100)} ${py(232)}`}
+            tone={primary}
+            width={4}
+          />
           <Line
             d={`M${px(0)} ${py(327)}L${px(18.3)} ${py(183)}M${px(97.8)} ${py(183)}L${px(100)} ${py(232)}`}
             tone={primary}
@@ -298,7 +304,16 @@ export default {
           <Muted x={56} y={18}>
             temperature (°C)
           </Muted>
-          <rect x="20" y="266" width="360" height="104" rx="6" fill="none" stroke={structure} strokeWidth="1.5" />
+          <rect
+            x="20"
+            y="266"
+            width="360"
+            height="104"
+            rx="6"
+            fill="none"
+            stroke={structure}
+            strokeWidth="1.5"
+          />
           <T x={34} y={290} size={14}>
             Limiting tie line at 183 °C, approached from above
           </T>

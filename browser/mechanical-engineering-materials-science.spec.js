@@ -97,9 +97,9 @@ test('figures and sources expose the corrected assumptions', async ({ page }) =>
   const figure = main.locator('.static-illustration').first();
 
   await page.goto(base + 'column-buckling');
-  const columnDiagram = figure.getByRole('img', { name: 'Buckled shapes and effective-length factors' });
+  const columnDiagram = main.getByRole('img', { name: 'Buckled shapes and effective-length factors' });
   await expect(columnDiagram).toBeVisible();
-  await expect(figure.getByText(/A fixed end.*holds position and rotation/)).toBeVisible();
+  await expect(main.getByText(/A pin allows rotation. A fixed end prevents it/)).toBeVisible();
   const modes = await columnDiagram.locator('path[stroke-width="5"]').evaluateAll(paths => paths.map(path => {
     const length = path.getTotalLength();
     const top = path.getPointAtLength(0).x;

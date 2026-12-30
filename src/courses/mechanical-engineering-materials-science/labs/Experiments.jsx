@@ -4,7 +4,7 @@ import { MechLab, PlotStage, Schematic, Select } from './LabParts.jsx';
 import { reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from './experiments.js';
 import { plank, spin } from '../figures/loads.jsx';
 import { fall } from '../figures/stress.jsx';
-import { comparison } from '../figures/beams.jsx';
+import { comparison, strut } from '../figures/beams.jsx';
 import { lever, relaxation, fibres } from '../figures/matter.jsx';
 import { rail, costs } from '../figures/service.jsx';
 
@@ -149,21 +149,36 @@ export function ImpactLab() {
 
 export function ColumnLab() {
   const [length, set] = useState(3);
-  const { buckling, yieldLoad } = column(length);
+  const [ends, setEnds] = useState('1');
+  const k = Number(ends);
+  const { buckling, yieldLoad } = column(length, k);
   return (
     <Bench
       title="Euler load"
-      height={245}
+      height={490}
       controls={
-        <Slider
-          name="Pinned length"
-          min={2}
-          max={6}
-          step={0.05}
-          value={length}
-          onChange={set}
-          format={(v) => v.toFixed(2) + ' m'}
-        />
+        <>
+          <Select
+            name="End supports"
+            value={ends}
+            onChange={setEnds}
+            choices={[
+              ['1', 'Pin and pin'],
+              ['0.7', 'Fixed and pin'],
+              ['0.5', 'Both fixed'],
+              ['2', 'Fixed and free'],
+            ]}
+          />
+          <Slider
+            name="Column length"
+            min={2}
+            max={6}
+            step={0.05}
+            value={length}
+            onChange={set}
+            format={(v) => v.toFixed(2) + ' m'}
+          />
+        </>
       }
       rows={[
         ['Buckling', buckling.toFixed(1) + ' kN'],
@@ -174,9 +189,10 @@ export function ColumnLab() {
           ? 'The tube would yield before it reached the elastic buckling load.'
           : 'Sideways buckling gives the lower ideal limit.'
       }
-      note="The round marker follows the Euler curve. The square stays at the yield load for 1900 mm² of steel at 250 MPa. Real columns may fail below both limits."
+      note="Height follows length. Sideways motion is enlarged. The vertical scale changes with the supports. The round marker follows the Euler curve. The square stays at the yield load for 1900 mm² of steel at 250 MPa. Real columns may fail below both limits."
     >
-      {comparison(length)}
+      {strut(length, k, buckling < yieldLoad)}
+      <g transform="translate(0 246)">{comparison(length, k)}</g>
     </Bench>
   );
 }

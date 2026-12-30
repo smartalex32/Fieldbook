@@ -112,7 +112,14 @@ export function plot(xTitle, yTitle, xTicks, yTicks, render) {
       {repeat(xTicks.length, (i) => (
         <>
           {line('M' + x(xTicks[i]) + ' 178v5')}
-          {label(x(xTicks[i]), 202, xTicks[i], grey, 'middle', 15)}
+          {label(
+            x(xTicks[i]),
+            202,
+            xTicks[i],
+            grey,
+            i === 0 && String(xTicks[i]).length >= 4 ? 'start' : 'middle',
+            15,
+          )}
         </>
       ))}
       {line('M70 41V178H360')}

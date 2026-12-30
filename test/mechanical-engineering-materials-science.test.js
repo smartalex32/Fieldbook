@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import { passedUnitAssessment, readLearningRecords, scoreAssessment } from '../src/learning.js';
-import { reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
+import { midspanShape, midspanSlope, buckledOffset, bendAt, responseRatio, reactions, rotor, impact, column, solder, clipForce, ply, expansion, quote } from '../src/courses/mechanical-engineering-materials-science/labs/experiments.js';
 import course from '../src/courses/mechanical-engineering-materials-science/course.js';
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
@@ -262,9 +262,9 @@ test('the planned drawings sit beside existing explanations, without duplicate k
     for (const title of [lesson.figureAfter, ...Object.keys(lesson.conceptFigures)]) {
       assert.ok(titles.includes(title), lesson.id + ' / ' + title);
     }
-    return [lesson.figureId, ...Object.values(lesson.conceptFigures)];
+    return [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()];
   });
-  assert.equal(ids.length, 103);
+  assert.equal(ids.length, 107);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(item => item.lab).length, 18);
 });
@@ -316,5 +316,23 @@ test('the last tensile slider step breaks every preset and the preceding step ca
     assert.equal(tensileState(material, last.applied).carriedStress, 0);
     const previous = tensileControl(material, (steps - 1) / steps * maximum);
     assert.ok(tensileState(material, previous.applied).carriedStress > 0);
+  }
+});
+
+test('beam slopes follow the shapes and the supports change the first buckling mode', () => {
+  const h = 1e-5;
+  for (const x of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+    near(midspanSlope(x), (midspanShape(x + h) - midspanShape(x - h)) / (2 * h), 1e-8);
+  }
+  for (const x of [33, 117, 200, 283, 367]) {
+    near(bendAt(x).slope, (bendAt(x + h).y - bendAt(x - h).y) / (2 * h), 1e-7);
+  }
+  near(midspanShape(0.5, true), 1);
+  near(midspanShape(0.25), 0.6875);
+  near(responseRatio(1, 0.05), 10);
+  for (const factor of [0.5, 0.7, 1, 2]) {
+    near(column(6, factor).buckling, column(6).buckling / factor ** 2);
+    near(buckledOffset(0, factor), 0);
+    near(buckledOffset(1, factor), factor === 2 ? 1 : 0, 1e-8);
   }
 });
