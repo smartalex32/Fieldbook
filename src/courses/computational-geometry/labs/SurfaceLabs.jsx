@@ -8,7 +8,7 @@ const tileVertices = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [1.5, 0.5, 0.5
 const tileFaces = {
   consistent: [[0, 1, 2], [0, 2, 3]],
   reversed: [[0, 1, 2], [0, 3, 2]],
-  third: [[0, 1, 2], [0, 2, 3], [0, 2, 4]],
+  third: [[0, 1, 2], [0, 2, 3], [0, 4, 2]],
 };
 
 
@@ -78,7 +78,7 @@ export function MeshLab({ initialMode = 'incidence' }) {
         {generating ? <Mark x={x} y={y} point={[1, 1]} square tone={c.accent} />
           : <EdgeDirections x={x} y={y} faces={faces} />}
         {vertices.map((point, i) => <Mark key={i} point={point} x={x} y={y}
-          label={generating ? undefined : "ABCDE"[i]} tone={c.muted} />)}
+          below={generating && point[1] === 0} label={generating ? subdivisions === 1 ? point[2] + " m" : undefined : "ABCDE"[i]} tone={c.muted} />)}
         {generating && <circle cx={x(1)} cy={y(1)} r={8} fill="none" stroke={c.accent} strokeWidth="2"/>}
       </g>}
     </Plane>
