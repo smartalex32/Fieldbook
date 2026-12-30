@@ -12,7 +12,7 @@ const placements = {
   'vectors-and-kinematics': {
     figureId: 'vectors-and-kinematics',
     figureAfter: 'Components inherit the frame',
-    conceptFigures: { 'Use a slope or an area': 'hoist-area' },
+    conceptFigures: { 'From position to acceleration': 'hoist-slope', 'Use a slope or an area': 'hoist-area' },
   },
   'projectile-trajectories': {
     figureId: 'paired-drop',
@@ -52,12 +52,18 @@ const placements = {
   'angular-momentum-and-gravity': {
     figureId: 'spin-rig',
     figureAfter: 'Track the chosen axis',
-    conceptFigures: { 'A central force has zero central torque': 'radial-torque' },
+    conceptFigures: {
+      'Pick a scale for constant gravity': 'gravity-height',
+      'A central force has zero central torque': 'radial-torque',
+    },
   },
   'oscillator-response': {
     figureId: 'spring-sag',
     figureAfter: 'A restoring force sets a natural frequency',
-    conceptFigures: { 'Driving produces a frequency-dependent response': 'resonant-bend' },
+    conceptFigures: {
+      'Damping changes the free response': 'damped-release',
+      'Driving produces a frequency-dependent response': 'resonant-bend',
+    },
   },
   'fluids-introduction': {
     figureId: 'bag-load',

@@ -10,6 +10,8 @@ import {
   coolingSteps,
   exactCooling,
   liftPower,
+  gravityAtHeight,
+  mountRelease,
   modelSpeeds,
   pipeModes,
   probePressure,
@@ -128,6 +130,30 @@ test('lesson formulas and the equation sheet retain valid KaTeX delimiters', () 
   }
 });
 
+test('release starts at rest and only the underdamped mount crosses zero', () => {
+  for (const ratio of [0.1, 0.5, 1]) {
+    near(mountRelease(ratio, 0), 1);
+    near(mountRelease(ratio, 1e-7), 1);
+    if (ratio < 1) {
+      const halfPeriod = Math.PI / Math.sqrt(1000 * (1 - ratio ** 2));
+      near(mountRelease(ratio, halfPeriod), -Math.exp(-ratio * Math.sqrt(1000) * halfPeriod));
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const next = mountRelease(1, (i + 1) / 100);
+    assert.ok(next > 0 && next < mountRelease(1, i / 100));
+  }
+});
+
+test('the straight gravity estimate starts close but misses by over 3% at a tenth of a radius', () => {
+  near(gravityAtHeight(0.01).exact, 0.9802960494);
+  near(gravityAtHeight(0.01).estimate, 0.98);
+  const { exact, estimate } = gravityAtHeight(0.1);
+  near(exact, 100 / 121);
+  near(estimate, 0.8);
+  assert.ok(1 - estimate / exact > 0.03);
+});
+
 test('forces balance to breakaway and follow the kinetic branch above it', () => {
   const atLimit = crateForces(10, 49, 0.5);
   assert.equal(atLimit.sliding, false);
@@ -235,8 +261,8 @@ test('every physics concept figure has a unique key and an adjacent explanation'
     for (const name of names) assert.ok(lesson.concepts.some(c => c.title === name), name);
     figures.push(lesson.figureId, ...Object.values(lesson.conceptFigures));
   }
-  assert.equal(figures.length, 72);
-  assert.equal(new Set(figures).size, 72);
+  assert.equal(figures.length, 75);
+  assert.equal(new Set(figures).size, 75);
   assert.equal(Object.keys(course.labs).length, 16);
 });
 

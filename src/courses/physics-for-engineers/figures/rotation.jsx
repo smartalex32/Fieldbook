@@ -17,37 +17,48 @@ import {
   Curve,
   samples,
 } from './parts.jsx';
-import { cartCollision, oscillatorGain, tieForces, liftPower } from '../labs/models.js';
+import { mountRelease, gravityAtHeight, cartCollision, oscillatorGain, tieForces, liftPower } from '../labs/models.js';
 
 function Lift() {
   return (
     <>
-      {path('M35 24H260M135 24V62', ink, 4)}
-      {[0, 1].map((i) => (
-        <g key={i} transform={`translate(135 ${62 + 114 * i})`}>
-          {path('M-33 0L-24 40H24L33 0ZM-33 0Q0 -48 33 0', blue, 2, i ? '5 3' : undefined, blue)}
-          {label(0, 25, i ? 'Start' : '15 kg')}
+      {path('M34 18H367', ink, 4)}
+      {repeat(2, (i) => (
+        <g transform={`translate(${i ? 286 : 91} ${i ? 105 : 201})`}>
+          {path('M0 -24V' + (i ? -87 : -183), ink)}
+          {path('M-35 0L-25 40H25L35 0ZM-35 0Q0 -48 35 0', blue, 2, undefined, blue)}
+          {label(0, 26, '15 kg')}
+          {label(0, i ? 158 : 62, i ? 'Finish' : 'Start')}
         </g>
       ))}
-      {guide('M170 62H295M170 176H295')}
-      {span(282, 62, 282, 176)}
-      {label(296, 125, '2 m', ink, 'start')}
-      {arrow(59, 178, 59, 74, warm)}
-      {label(59, 59, '147 N', warm)}
+      {guide('M132 201H207M193 105H245')}
+      {span(200, 105, 200, 201)}
+      {label(211, 159, '2 m', ink, 'start')}
+      {arrow(286, 81, 286, 29, teal, 4)}
+      {arrow(286, 145, 286, 197, warm, 4)}
+      {label(302, 54, '147 N', teal, 'start')}
+      {label(302, 185, '147 N', warm, 'start')}
     </>
   );
 }
 function Rates() {
   return (
     <>
-      {[4, 2].map((t, i) => (
-        <g key={t} transform={`translate(${24 + 190 * i} 0)`}>
-          {path('M0 24V174H160')}
-          {bar(0, 174 - liftPower(t, 100).useful, 40 * t, liftPower(t, 100).useful, i ? teal : blue, 0.35)}
-          {label(t * 20, 153, liftPower(t, 100).useful + ' W')}
-          {label(t * 20, 198, t + ' s')}
-        </g>
-      ))}
+      {label(24, 22, 'Power (W)', ink, 'start')}
+      {[4, 2].map((t, i) => {
+        const power = liftPower(t, 100).useful;
+        return (
+          <g key={t} transform={`translate(${24 + 190 * i} 0)`}>
+            {path('M0 38V208H160')}
+            {bar(0, 208 - power, 40 * t, power, i ? teal : blue, 0.35)}
+            {label(t * 20, 198 - power, power + ' W')}
+            {label(t * 20, 177, '294 J')}
+            {label(0, 230, '0')}
+            {label(t * 40, 230, t)}
+            {label(80, 255, 'Time (s)')}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -134,8 +145,7 @@ export function Arm({ distance }) {
         <>
           {arrow(x, 134, x, 134 - tension * 0.55, blue)}
           {arrow(58, 134, 58, 134 - pivot * 0.55, teal)}
-          {label(20, 25, 'Tie', blue, 'start')}
-          {label(20, 48, tension.toFixed(1) + ' N', blue, 'start')}
+          {label(x + 10, 122 - tension * 0.275, 'Tie · ' + tension.toFixed(1) + ' N', blue, 'start')}
           {label(70, 207, 'Pin ' + Math.abs(pivot).toFixed(1) + ' N ↓', teal, 'start')}
           {path(`M58 116H${x - 3}M58 110V122`, ink, 1.5)}
           {label(140, 174, 'Tie at ' + distance.toFixed(2) + ' m')}
@@ -152,6 +162,18 @@ export function Arm({ distance }) {
     </>
   );
 }
+function turn(rate) {
+  // Both rotors turn for half a second. The arrowhead follows the tangent.
+  const half = rate * 0.25,
+    x = 64 * Math.sin(half),
+    y = -64 * Math.cos(half);
+  return (
+    <>
+      {path(`M${x} ${y}A64 64 0 0 0 ${-x} ${y}`, teal, 3)}
+      {arrow(-x + 18 * Math.cos(half), y - 18 * Math.sin(half), -x, y, teal)}
+    </>
+  );
+}
 function Spin() {
   return (
     <>
@@ -163,8 +185,7 @@ function Spin() {
           {[-1, 1].map((sign) => (
             <g key={sign}>{dot(sign * (i ? 38 : 62), 0, blue, 12)}</g>
           ))}
-          {path('M-56 -30A64 64 0 0 1 56 -30', teal, 3)}
-          {arrow(56, -30, 61, -17, teal)}
+          {turn(i ? 5 : 4)}
           {label(0, 42, (i ? 5 : 4) + ' rad/s')}
           {label(0, 104, (i ? '0.40' : '0.50') + ' kg·m²')}
         </g>
@@ -224,15 +245,110 @@ function Bend() {
     </>
   );
 }
+function Gravity() {
+  return (
+    <>
+      <Chart
+        xTicks={[0, 0.1, 0.2]}
+        yTicks={[0.6, 0.7, 0.8, 0.9, 1]}
+        yDomain={[0.6, 1]}
+        yLabel="Gravity ÷ surface gravity"
+        xLabel="Height ÷ Earth radius"
+      >
+        {(x, y) => (
+          <>
+            <Curve points={samples((h) => gravityAtHeight(h).exact, 0, 0.2)} px={x} py={y} />
+            {path('M54 40L370 188', warm, 2, '7 4')}
+            {[0.01, 0.1].map((h) => (
+              <g key={h}>
+                {dot(x(h), y(gravityAtHeight(h).exact), blue, 4)}
+                {dot(x(h), y(gravityAtHeight(h).estimate), warm, 3, 'none')}
+              </g>
+            ))}
+            {label(291, 68, 'Exact', blue)}
+            {label(131, 157, 'Straight line', warm)}
+          </>
+        )}
+      </Chart>
+      {label(74, 255, 'Height ratio')}
+      {label(203, 255, 'Exact', blue)}
+      {label(321, 255, 'Estimate', warm)}
+      {[0.01, 0.1].map((h, i) => (
+        <g key={h} transform={`translate(0 ${281 + i * 25})`}>
+          {label(74, 0, h)}
+          {label(203, 0, gravityAtHeight(h).exact.toFixed(4), blue)}
+          {label(321, 0, gravityAtHeight(h).estimate.toFixed(4), warm)}
+        </g>
+      ))}
+    </>
+  );
+}
+function Release() {
+  return (
+    <>
+      <Chart
+        xTicks={[0, 0.1, 0.2, 0.3, 0.4]}
+        yTicks={[-1, -0.5, 0, 0.5, 1]}
+        yDomain={[-1, 1]}
+        xLabel="Time since release (s)"
+        yLabel="Displacement (mm)"
+      >
+        {(x, y) => (
+          <>
+            {path('M54 114H370', ink, 1)}
+            <Curve
+              points={samples((t) => Math.exp(-0.1 * Math.sqrt(1000) * t) / Math.sqrt(0.99), 0, 0.4)}
+              px={x}
+              py={y}
+              tone={ink}
+              dash="4 5"
+              width={1.5}
+            />
+            {[0.1, 0.5, 1].map((ratio, i) => (
+              <Curve
+                key={ratio}
+                points={samples((t) => mountRelease(ratio, t), 0, 0.4, 160)}
+                px={x}
+                py={y}
+                tone={[blue, teal, warm][i]}
+                dash={i === 1 ? '8 3' : undefined}
+              />
+            ))}
+            {label(297, 49, 'Envelope')}
+            {label(336, 173, 'Rest · 0')}
+          </>
+        )}
+      </Chart>
+      {['0.10 · repeated swings', '0.50 · smaller overshoot', '1.00 · critical damping'].map((text, i) => (
+        <g key={text} transform={`translate(0 ${254 + i * 25})`}>
+          {path('M52 0H104', [blue, teal, warm][i], 3, i === 1 ? '8 3' : undefined)}
+          {label(116, 5, text, ink, 'start')}
+        </g>
+      ))}
+    </>
+  );
+}
 export default {
+  'gravity-height': [
+    322,
+    Gravity,
+    'Gravity weakens more slowly than the straight line predicts',
+    'At one hundredth of Earth’s radius above the surface the two marks almost coincide. At a tenth, the estimate is more than 3% low.',
+  ],
+  'damped-release': [
+    324,
+    Release,
+    'Release the same mount from 1 mm',
+    'The 2 kg mass on a 2,000 N/m spring starts at rest. Each number is a damping ratio. The dotted envelope touches the upper crests at 0.10. Only the critically damped curve here stays above zero throughout.',
+  ],
   'lift-height': [
-    235,
+    278,
     Lift,
     'The bucket gains height',
-    'At steady speed the rope pulls up with 15 × 9.8 = 147 N. Moving the bucket up 2 m transfers 147 × 2 = 294 joules (J).',
+    'At steady speed the rope pulls up with 15 × 9.8 = 147 N. Over 2 m the rope does +294 joules (J) of work. The 147 N weight does −294 J. The bucket gains height at unchanged speed.',
   ],
   'lift-rate': [
-    215,
+    268,
     Rates,
     'Equal energy in half the time',
     'Each shaded area gives power times time. Both are 294 J. Halving the width from 4 s to 2 s doubles the height from 73.5 W to 147 W.',
@@ -241,13 +357,13 @@ export default {
     240,
     Carts,
     'Two equal carts exchange velocities',
-    'In this elastic collision the first cart stops. Its 2 × 3 = 6 kg·m/s of momentum passes to the other cart. A dot without an arrow means zero velocity.',
+    'No kinetic energy is lost here. This is called an elastic collision. The first cart stops. Its 2 × 3 = 6 kg·m/s of momentum passes to the other cart. A dot without an arrow means zero velocity.',
   ],
   'unequal-carts': [
     240,
     () => <Carts mass={4} />,
-    'A heavier target moves more slowly',
-    'With restitution 0.5 the 4 kg target carries all 6 kg·m/s at 1.5 m/s. Its kinetic energy is ½ × 4 × 1.5² = 4.5 J, half the starting energy.',
+    'Half the kinetic energy leaves the motion',
+    'This pair has a heavier target and a less springy bumper than the last pair. With restitution 0.5 the 4 kg target carries all 6 kg·m/s at 1.5 m/s. Its kinetic energy is ½ × 4 × 1.5² = 4.5 J, half the starting energy.',
   ],
   'door-sweep': [
     234,
@@ -277,7 +393,7 @@ export default {
     220,
     Spin,
     'Slide the weights towards the axis',
-    'The radii are schematic. With no outside torque, both arrangements carry 0.50 × 4 = 0.40 × 5 = 2 kg·m²/s of angular momentum.',
+    'In half a second the rotors turn anticlockwise through 2 and 2.5 radians. The radii are schematic. With no outside torque, both arrangements carry 0.50 × 4 = 0.40 × 5 = 2 kg·m²/s of angular momentum.',
   ],
   'radial-torque': [
     230,

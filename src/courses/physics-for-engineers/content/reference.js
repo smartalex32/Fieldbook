@@ -11,7 +11,7 @@ export const glossary = [
   [['Moment of inertia'], 'A rigid body’s distribution of mass about a chosen axis, weighted by squared perpendicular distance.'],
   [['Angular momentum'], 'The rotational momentum about a specified origin or axis. Its rate of change equals net external torque about that origin.'],
   [['Simple harmonic motion'], 'Sinusoidal free motion produced by a restoring force proportional to displacement in an undamped model.'],
-  [['Damping ratio'], 'The actual viscous damping divided by the critical value for a linear oscillator.'],
+  [['Damping ratio'], 'Viscous damping divided by the least damping that lets a displaced linear oscillator return from rest without overshooting.'],
   [['Buoyant force', 'buoyancy'], 'The net fluid pressure force on an immersed body. In a static fluid its upward magnitude equals displaced fluid weight.'],
   [['Control volume'], 'A specified region whose contents and boundary flows are tracked in a balance.'],
   [['Reynolds number'], 'A dimensionless ratio of inertial to viscous effects for a defined density, speed, length and viscosity.'],

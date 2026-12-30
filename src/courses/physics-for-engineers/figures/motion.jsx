@@ -1,6 +1,24 @@
 import React from 'react';
 import { projectile, crateForces } from '../labs/models.js';
-import { c, blue, teal, warm, ink, repeat, label, path, dot, arrow, span, guide, bar, Chart, cart } from './parts.jsx';
+import {
+  c,
+  blue,
+  teal,
+  warm,
+  ink,
+  repeat,
+  label,
+  path,
+  dot,
+  arrow,
+  span,
+  guide,
+  bar,
+  Chart,
+  Curve,
+  samples,
+  cart,
+} from './parts.jsx';
 
 function Bank() {
   return (
@@ -89,6 +107,27 @@ function Components() {
     </>
   );
 }
+function Slope() {
+  return (
+    <>
+      <Chart xTicks={[0, 1, 2]} yTicks={[0, 0.4, 0.8, 1.2]} xLabel="Time (s)" yLabel="Height above start (m)">
+        {(x, y) => (
+          <>
+            <Curve points={samples((t) => 0.6 * t - 0.1 * t * t, 0, 2)} px={x} py={y} width={3} />
+            {path('M54 188L370 40', warm, 2, '8 4')}
+            {path('M54 188L370 ' + y(0.8), teal, 2, '3 4')}
+            {dot(54, 188)}
+            {dot(370, y(0.8))}
+            {label(168, 57, 'Start · 0.6 m/s', warm)}
+            {label(275, 157, 'Average · 0.4 m/s', teal)}
+            {label(95, 90, 'Hoist', blue)}
+            {path('M113 95L164 133', blue, 1.5)}
+          </>
+        )}
+      </Chart>
+    </>
+  );
+}
 function Hoist() {
   return (
     <Chart xTicks={[0, 1, 2]} yTicks={[0, 0.2, 0.4, 0.6]} xLabel="Time (s)" yLabel="Upward velocity (m/s)">
@@ -135,16 +174,18 @@ function Drops() {
 function Impact() {
   return (
     <>
-      {guide('M74 42H307')}
-      {arrow(109, 42, 229, 42, teal)}
-      {arrow(229, 42, 229, 189, teal)}
-      {arrow(109, 42, 229, 189, blue, 4)}
-      {dot(109, 42, warm)}
-      {label(169, 26, '+4 m/s', teal)}
-      {label(247, 120, '−4.9 m/s', teal, 'start')}
-      {label(104, 149, 'Velocity', blue)}
-      {label(104, 169, 'at impact', blue)}
-      {label(200, 221, 'Landing point · 2 m from release')}
+      {path('M14 17Q91 17 141 78', warm, 2.4, '5 4')}
+      {path('M12 78H388', ink, 2)}
+      {label(86, 106, 'Landing point', warm)}
+      {label(86, 128, '2 m from release')}
+      {arrow(141, 78, 241, 78, teal)}
+      {arrow(241, 78, 241, 200.5, teal)}
+      {arrow(141, 78, 241, 200.5, blue, 4)}
+      {dot(141, 78, warm)}
+      {label(194, 61, '+4 m/s', teal)}
+      {label(255, 145, '−4.9 m/s', teal, 'start')}
+      {label(139, 188, 'Velocity', blue)}
+      {label(139, 209, 'at impact', blue)}
     </>
   );
 }
@@ -188,7 +229,7 @@ function Crate() {
       {arrow(200, 108, 200, 108 + normal, warm)}
       {arrow(263, 108, 293, 108)}
       {arrow(137, 144, 137 - friction, 144, warm)}
-      {label(211, 29, 'Support · 98 N', teal)}
+      {label(211, 29, 'Normal force · 98 N', teal)}
       {label(217, 208, 'Weight · 98 N', warm, 'start')}
       {label(321, 88, 'Pull · 30 N', blue)}
       {label(92, 170, 'Friction · 30 N', warm)}
@@ -251,6 +292,12 @@ export default {
     'One velocity, two directions',
     'The legs give simultaneous components. The diagonal has length √(3² + 4²) = 5 m/s and points arctan(4/3) = 53.1° above horizontal.',
   ],
+  'hoist-slope': [
+    240,
+    Slope,
+    'The slope gives the speed of the rising hoist',
+    'The tangent at the start climbs 0.6 m per second. The dotted line joins the two ends of the curved path on this graph. Its slope gives the average velocity, 0.8 m in 2 s or 0.4 m/s.',
+  ],
   'hoist-area': [
     240,
     Hoist,
@@ -266,8 +313,8 @@ export default {
   'impact-vector': [
     238,
     Impact,
-    'The throw ends on a downward slant',
-    'At 0.50 s the forward component still measures 4 m/s. Gravity has added 9.8 × 0.50 = 4.9 m/s downwards. The diagonal combines the two.',
+    'Velocity at ground contact',
+    'The dashed path ends at the dot. The velocity triangle starts there. Its arrows measure velocity in m/s, not distance. At 0.50 s the forward component still measures 4 m/s. Gravity has added 9.8 × 0.50 = 4.9 m/s downwards. The diagonal combines the two.',
   ],
   'cart-contact': [
     234,

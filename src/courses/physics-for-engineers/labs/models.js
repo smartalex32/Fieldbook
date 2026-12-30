@@ -133,3 +133,16 @@ export const exactCooling = (seconds) => 10 * Math.exp(-seconds / 600);
 export function coolingSteps(count) {
   return Array.from({ length: count + 1 }, (_, i) => [(600 * i) / count, 10 * (1 - 1 / count) ** i]);
 }
+
+// Displacement relative to the release position, with zero initial speed.
+// The 2 kg mount and 2,000 N/m spring give a natural angular frequency of √1000.
+export function mountRelease(ratio, seconds) {
+  const t = Math.sqrt(1000) * seconds;
+  if (ratio === 1) return (1 + t) * Math.exp(-t);
+  const f = Math.sqrt(1 - ratio ** 2);
+  return Math.exp(-ratio * t) * (Math.cos(f * t) + ratio * Math.sin(f * t) / f);
+}
+
+export function gravityAtHeight(fraction) {
+  return { exact: (1 + fraction) ** -2, estimate: 1 - 2 * fraction };
+}

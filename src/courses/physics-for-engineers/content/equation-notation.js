@@ -9,8 +9,7 @@ export default {
     "y": "Position along the y axis, in metres.",
     "t": "Elapsed time, in seconds.",
     "a_x": "Acceleration along x, in m/s².",
-    "v_x,0": "Initial velocity along x, in m/s.",
-    "r": "Turning radius of circular motion, in metres."
+    "v_x,0": "Initial velocity along x, in m/s."
   },
   "projectile-trajectories": {
     "g": "Magnitude of gravitational acceleration, about 9.8 m/s² near Earth's surface.",

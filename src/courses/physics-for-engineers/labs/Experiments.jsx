@@ -54,7 +54,7 @@ export function LiftLab() {
       ]}
       takeaway={
         waste
-          ? 'The motor draws enough power for the lift and the losses. Only the useful part raises the load.'
+          ? 'The motor draws enough power for the lift and the losses. Only the useful part raises the load. The lost part mostly warms the motor and gears.'
           : 'All input power raises the load at this ideal setting.'
       }
       notes="Average power for a 15 kg load rising 2 m at constant speed. Efficiency is the useful share of the input. Starting surges are omitted."
@@ -62,7 +62,7 @@ export function LiftLab() {
       {label(29, 30, 'Input · ' + watts(input), blue, 'start')}
       {bar(29, 43, input * 1.12, 26)}
       {label(29, 101, 'Useful', teal, 'start')}
-      {label(363, 101, 'Lost', warm, 'end')}
+      {waste > 0 && label(Math.max(95, 29 + useful * 1.12), 101, 'Lost', warm, 'start')}
       {bar(29, 112, useful * 1.12, 26, teal)}
       {bar(29 + useful * 1.12, 112, waste * 1.12, 26, warm)}
       {guide(`M${29 + input * 1.12} 43V72M${29 + input * 1.12} 108V144`)}

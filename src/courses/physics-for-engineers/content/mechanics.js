@@ -62,15 +62,15 @@ export const measurement = [
     concepts: [
       {
         title: 'Components inherit the frame',
-        text: String.raw`A quantity with size alone is a scalar. A mass of 5 kg is one example. A vector also has a direction. Fix an origin, choose \(+x\) down the bank and \(+y\) upward, and measure angle \(\theta\) anticlockwise from \(+x\). A velocity of magnitude \(v\) in m/s then has components \(v_x=v\cos\theta\) and \(v_y=v\sin\theta\), both in m/s. Changing the axes changes the components but describes the same motion.`,
+        text: String.raw`A quantity with size alone is a scalar. A mass of 5 kg is one example. A vector also has a direction. Fix an origin, choose \(+x\) horizontally to the right and \(+y\) straight up, and measure angle \(\theta\) anticlockwise from \(+x\). A velocity of magnitude \(v\) in m/s then has components \(v_x=v\cos\theta\) and \(v_y=v\sin\theta\), both in m/s. Changing the axes changes the components but describes the same motion.`,
       },
       {
         title: 'From position to acceleration',
-        text: String.raw`Position \(x\) (m) locates an object along an axis. Displacement \(\Delta x\) (m) is final position minus initial position. Average velocity is \(\Delta x/\Delta t\) (m/s) over elapsed time \(\Delta t\) (s). Zoom in on the position graph. The slope over a very short time gives the velocity now. In the limit, this instantaneous velocity is the slope \(v_x=dx/dt\) at one instant. Acceleration \(a_x=dv_x/dt\) (m/s²) is the slope of velocity. Speed is the magnitude of velocity, so it stays nonnegative during a reversal.`,
+        text: String.raw`Position \(x\) (m) locates an object along an axis. Displacement \(\Delta x\) (m) is final position minus initial position. Average velocity is \(\Delta x/\Delta t\) (m/s) over elapsed time \(\Delta t\) (s). For the hoist below, take x along the upward track. As the bucket slows, its position graph flattens. Join two points to find the average velocity. The line that just touches the curve and follows its direction there is a tangent. Its slope gives the velocity now. In the limit, this instantaneous velocity is the slope \(v_x=dx/dt\) at one instant. Acceleration \(a_x=dv_x/dt\) (m/s²) is the slope of velocity. Speed is the magnitude of velocity, so it stays nonnegative during a reversal.`,
       },
       {
         title: 'Use a slope or an area',
-        text: String.raw`At a steady 0.2 m/s for 2 s, a bucket rises 0.4 m. That is the area of a rectangle on a velocity graph. If the speed falls steadily from 0.6 to 0.2 m/s, add the triangle above the rectangle to get the whole trapezium. For constant \(a_x\), the velocity line rises or falls by \(a_x t\) in time \(t\) (s). Its signed area gives displacement \(v_{x,0}t+\tfrac12a_xt^2\), where \(v_{x,0}\) (m/s) is initial velocity. For changing acceleration, sum narrow strips. The limit as their widths shrink to zero is an integral. A body moving at constant speed along a circle of radius \(r\) (m) has inward acceleration of magnitude \(v^2/r\) because the velocity direction changes.`,
+        text: String.raw`At a steady 0.2 m/s for 2 s, a bucket rises 0.4 m. That is the area of a rectangle on a velocity graph. If the speed falls steadily from 0.6 to 0.2 m/s, add the triangle above the rectangle to get the whole trapezium. For constant \(a_x\), the velocity line rises or falls by \(a_x t\) in time \(t\) (s). Its signed area gives displacement \(v_{x,0}t+\tfrac12a_xt^2\), where \(v_{x,0}\) (m/s) is initial velocity. For changing acceleration, sum narrow strips. The limit as their widths shrink to zero is an integral.`,
       },
     ],
     examples: [{ title: 'A hoist slows into its upper limit', text: 'A hoist moving upward at 0.60 m/s slows uniformly to 0.20 m/s in 2 s. Its acceleration is −0.20 m/s² and its upward displacement is (0.40 m/s)(2 s) = 0.80 m. Negative acceleration and positive velocity coexist.' }],
@@ -144,8 +144,8 @@ export const forces = [
   {
     id: 'work-energy-power',
     lab: 'lift',
-    labPrompt: 'Halve the lift time from 4 s to 2 s. Compare the input and useful power. Then raise efficiency to 100%. Where does the lost power go?',
-    labModelNote: 'At 75% efficiency the motor supplies 98 W over 4 s and 196 W over 2 s. A real motor can need more power while starting.',
+    labPrompt: 'Halve the lift time from 4 s to 2 s and compare the input and useful power. What might the lost part turn into? Then raise efficiency to 100% and watch it vanish.',
+    labModelNote: 'At 75% efficiency the motor draws 98 W over 4 s and 196 W over 2 s. It delivers 73.5 W and 147 W respectively to the load. A real motor can need more power while starting.',
     intuition: 'Why does a faster hoist need a bigger motor? Two hoists raise the same sampler through the same distance. They transfer the same energy in an ideal lift, but the faster hoist must supply it at a greater rate.',
     title: 'Work, energy and power',
     summary: 'Calculate lift energy, frictional losses and the rate at which a station drive must supply them.',
@@ -159,14 +159,14 @@ export const forces = [
       },
       {
         title: 'Choose where you track energy',
-        text: String.raw`Kinetic energy is energy of motion. Net work on a particle equals the change in kinetic energy \(K=\tfrac12mv^2\) (J), with mass \(m\) in kg and speed \(v\) in m/s. Include Earth in the system to track a near-surface gravitational potential change \(mg\Delta y\) (J), where \(\Delta y\) is height change in m. A linear spring with stiffness in N/m stores half the stiffness times the squared displacement in J. Include the rubbing surfaces to trace lost mechanical energy to internal energy. Keep gravitational work and the equivalent change in gravitational potential energy on their appropriate sides of the ledger.`,
+        text: String.raw`Kinetic energy is energy of motion. Net work on a particle equals the change in kinetic energy \(K=\tfrac12mv^2\) (J), with mass \(m\) in kg and speed \(v\) in m/s. Include Earth in the system to track a near-surface gravitational potential change \(mg\Delta y\) (J), where \(\Delta y\) is height change in m. A linear spring with stiffness in N/m stores half the stiffness times the squared displacement in J. Include the rubbing surfaces to trace lost mechanical energy to internal energy. Count gravity once, either as work or as a change in potential energy.`,
       },
       {
         title: 'Power is a rate',
         text: String.raw`Average power is \(W/\Delta t\) in watts (W, meaning J/s). Instantaneous mechanical power is \(\mathbf F\cdot\mathbf v\) in W, where \(\mathbf v\) is velocity in m/s. A motor can need a higher rating than the average lifting power if the motion accelerates sharply or if conversion has losses.`,
       },
     ],
-    examples: [{ title: 'Raise a sampler', text: 'A 15 kg sampler rises 2.0 m in 4.0 s with the same start and end speed. The ideal lift transfers (15 kg)(9.8 m/s²)(2.0 m) = 294 J, or 73.5 W on average. At a constant 75% conversion efficiency, the mean input is 98 W.' }],
+    examples: [{ title: 'Raise a sampler', text: 'A 15 kg sampler rises 2.0 m in 4.0 s at constant speed. The rope does +294 J of work. Gravity does −294 J because it pulls against the motion. Net work is zero, so the speed stays the same. The ideal lift transfers (15 kg)(9.8 m/s²)(2.0 m) = 294 J, or 73.5 W on average. At a constant 75% conversion efficiency, the mean input is 98 W.' }],
     questions: [
       { prompt: 'A crate slides 3.0 m at steady speed against 20 N of friction while a horizontal pull keeps it moving. How much work does the pull do?', answer: 'The pull balances friction, so it does (20 N)(3.0 m) = 60 J of positive work.' },
       { prompt: 'A crate slides 3.0 m at steady speed against 20 N of friction while a horizontal pull keeps it moving. What is the change in the crate\'s kinetic energy?', answer: 'The speed is unchanged, so there is no change. The +60 J from the pull and −60 J from friction give zero net work.' },
@@ -210,7 +210,7 @@ export const rotation = [
     lab: 'tie',
     labPrompt: 'Move the tie from 0.40 m to 0.80 m. How does its force change? Watch the pin force as well.',
     labModelNote: 'A tie farther from the pin needs less force to provide the same turning effect. The pin must still keep the arm from moving vertically.',
-    intuition: 'Can a short tie hold a long arm still? A tie holds up a bracket on the mast. Moving the tie closer to the pivot can require a stronger pull, even when the wind load stays the same.',
+    intuition: 'Can a short tie hold a long arm still? A tie holds up a bracket on the mast. Moving the tie closer to the pivot can require a stronger pull, even when the instrument weight stays the same.',
     title: 'Torque and rigid-body rotation',
     summary: 'Use lever arms, angular acceleration and moment of inertia to screen a mast bracket.',
     outcome: 'Calculate a signed torque and reason about how the rotation axis changes inertia.',
@@ -230,7 +230,7 @@ export const rotation = [
         text: 'A motionless bracket needs zero net external force and zero net torque. Taking moments about a pin eliminates forces whose lines of action pass through it. A bracket can resist net force and still rotate if the torque balance fails. Screening a rigid bracket leaves stress, deflection, fatigue and attachment integrity for a structural assessment.',
       },
     ],
-    examples: [{ title: 'Read a bracket moment', text: 'A 32 N wind load perpendicular to the projected arm and 1.25 m from the pivot imposes 40 N·m. A tie with a 0.40 m perpendicular lever arm needs 100 N to balance this moment. The pin takes the residual force through its own reaction.' }],
+    examples: [{ title: 'Move the axis', text: 'Fix two 1 kg masses 0.40 m apart on a light rod. Spin it about an axis perpendicular to the rod through its midpoint. Each mass is 0.20 m from the axis, giving 2 × 1 × 0.20² = 0.080 kg·m². Move the axis through one mass. Its contribution vanishes, but the other is now 0.40 m away. The total doubles to 1 × 0.40² = 0.160 kg·m².' }, { title: 'Read a bracket moment', text: 'A 32 N instrument hangs 1.25 m from the pivot on a horizontal arm. It gives a clockwise moment of 40 N·m. A tie with a 0.40 m perpendicular lever arm needs 100 N to balance this moment. The pin takes the residual force through its own reaction.' }],
     questions: [{ prompt: 'Two 1 kg masses move from 0.20 m to 0.40 m from the same axis. How does their combined inertia change?', answer: 'It increases from 2(1 kg)(0.20 m)² = 0.080 kg·m² to 0.320 kg·m². Doubling radius quadruples each mass contribution.' }],
     sources: [physics(1, 10, 'Fixed-axis rotation'), physics(1, 12, 'Static equilibrium')],
   },
@@ -249,7 +249,7 @@ export const rotation = [
       },
       {
         title: 'A central force has zero central torque',
-        text: String.raw`For a spherical mass \(M\) (kg), a point outside its surface experiences inward acceleration \(g=GM/r^2\) (m/s²), where \(G\) is the gravitational constant in m³/(kg·s²) and \(r\) (m) is distance from the centre. A body of mass \(m\) (kg) moving in a circle at speed \(v\) (m/s) needs a net inward force \(mv^2/r\) (N). Equating that force to gravity alone gives the circular orbit speed \(v=\sqrt{GM/r}\). The force line passes through the centre, so central torque vanishes and angular momentum is conserved in the ideal two-body model.`,
+        text: String.raw`For a spherical mass \(M\) (kg), a point outside its surface experiences inward acceleration \(g=GM/r^2\) (m/s²), where \(G\) is the gravitational constant in m³/(kg·s²) and \(r\) (m) is distance from the centre. A turn changes the direction of velocity even at constant speed. For a circle of radius \(r\), the acceleration points inwards and has size \(v^2/r\). At 2 m/s on a 1 m radius it is 4 m/s². A body of mass \(m\) (kg) moving in a circle at speed \(v\) (m/s) needs a net inward force \(mv^2/r\) (N). Equating that force to gravity alone gives the circular orbit speed \(v=\sqrt{GM/r}\). The force line passes through the centre, so central torque vanishes and angular momentum is conserved in the ideal two-body model.`,
       },
       {
         title: 'Pick a scale for constant gravity',
@@ -280,7 +280,7 @@ export const rotation = [
       },
       {
         title: 'Damping changes the free response',
-        text: String.raw`A damper resists motion. A linear viscous damper adds the opposing force \(-b\dot x\), with \(b\) in N·s/m and velocity \(\dot x\) in m/s. The damping ratio \(\zeta=b/(2\sqrt{km})\) is dimensionless. When \(0<\zeta<1\), free oscillations decay with envelope \(\exp(-\zeta\omega_n t)\) at time \(t\) (s) and frequency \(\omega_n\sqrt{1-\zeta^2}\) in rad/s. Critical damping at \(\zeta=1\) separates oscillatory from nonoscillatory free solutions.`,
+        text: String.raw`Pull the mount aside and let go. A damper resists motion and takes energy out of each swing. A linear viscous damper adds the opposing force \(-b\dot x\), with \(b\) in N·s/m and velocity \(\dot x\) in m/s. The damping ratio \(\zeta=b/(2\sqrt{km})\) is dimensionless. When \(0<\zeta<1\), the mount swings past rest. An envelope is a curve that touches the shrinking peaks. Its size falls in proportion to \(\exp(-\zeta\omega_n t)\) at time \(t\) (s). The swing has angular frequency \(\omega_n\sqrt{1-\zeta^2}\) in rad/s. Critical damping at \(\zeta=1\) is the least damping that stops the released mount swinging past rest. Greater damping slows its return.`,
       },
       {
         title: 'Driving produces a frequency-dependent response',
