@@ -373,10 +373,18 @@ export function Loops() {
       </Label>
       <Route
         points={[
-          [200, 334],
-          [200, 366],
+          [275, 334],
+          [275, 366],
         ]}
         dash="5 4"
+      />
+      <Route
+        points={[
+          [230, 391],
+          [245, 391],
+        ]}
+        tone={data}
+        size={6}
       />
       {[125, 200, 275].map((x, i) => (
         <Drum
@@ -982,37 +990,56 @@ export function Pilot() {
 export function Options() {
   return (
     <>
-      {['Pilot · one host', 'Public · managed services', 'Regulated · two zones'].map((s, i) => (
-        <g key={s} transform={`translate(0 ${i * 155})`}>
-          <Frame x={10} y={6} w={380} h={143} label={s} />
-          {(i === 2 ? ['Zone A', 'Zone B'] : i ? ['Endpoint', 'Queue worker'] : ['Host', 'Same host']).map(
-            (site, j) => (
-              <g key={site} transform={`translate(${j * 183} 0)`}>
-                <Box
-                  x={19}
-                  y={36}
-                  w={178}
-                  h={53}
-                  lines={[site, i === 2 ? 'Web + renderer' : j ? 'Renderer' : 'Web']}
-                  tone={run}
-                />
-                <Label x={108} y={110} size={14}>
-                  {i === 2 ? 'Data replica' : j ? 'Separate backup' : i ? 'Managed database' : 'Local volume'}
-                </Label>
-              </g>
-            ),
-          )}
-          <Label x={200} y={136} size={14}>
-            {
-              [
-                'Host lost · restore the backup',
-                'Host lost · platform replaces work',
-                'Zone lost · peer and backup remain',
-              ][i]
-            }
+      {['Pilot · one host', 'Public · managed services'].map((label, i) => (
+        <g key={label} transform={`translate(0 ${i * 190})`}>
+          <Frame x={8} y={6} w={250} h={144} label={label} labelAnchor="middle" />
+          <Box x={17} y={36} w={106} h={48} lines={i ? ['Web', 'Endpoint'] : ['Web']} tone={run} />
+          <Box x={133} y={36} w={116} h={48} lines={i ? ['Renderer', 'Queue worker'] : ['Renderer']} tone={run} />
+          <Drum x={18} y={93} w={230} h={48} lines={[i ? 'Managed database' : 'Local volume']} />
+          <Route
+            points={[
+              [249, 117],
+              [288, 117],
+            ]}
+            tone={data}
+          />
+          <Drum x={290} y={77} w={102} h={73} lines={[i ? 'Separate' : 'Off-host', 'backup']} />
+          <Label x={200} y={172}>
+            {i ? 'Worker lost · platform replaces it' : 'Host lost · restore from backup'}
           </Label>
         </g>
       ))}
+      <g transform="translate(0 380)">
+        <Label x={8} y={17} anchor="start">
+          Regulated · two zones
+        </Label>
+        {['Zone A', 'Zone B'].map((label, i) => (
+          <g key={label} transform={`translate(${i * 136} 0)`}>
+            <Frame x={8} y={28} w={114} h={147} label={label} labelAnchor="middle" />
+            <Box x={15} y={56} w={100} h={51} lines={['Web', 'Renderer']} tone={run} />
+            <Drum x={15} y={116} w={100} h={50} lines={['Data replica']} />
+          </g>
+        ))}
+        <Route
+          points={[
+            [116, 141],
+            [150, 141],
+          ]}
+          tone={data}
+          start
+        />
+        <Route
+          points={[
+            [252, 141],
+            [288, 141],
+          ]}
+          tone={data}
+        />
+        <Drum x={290} y={101} w={102} h={73} lines={['Separate', 'backup']} />
+        <Label x={200} y={198}>
+          Zone lost · other zone and backup remain
+        </Label>
+      </g>
     </>
   );
 }

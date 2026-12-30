@@ -297,7 +297,7 @@ export const diagrams = {
   },
   'platform-choices': {
     title: 'What survives a failure?',
-    caption: 'The pilot depends on a separate backup. A public service can replace a failed instance if durable work survives. The regulated design keeps web, renderer and data in both zones. Test the remaining capacity and recovery from a separate backup.',
+    caption: 'The pilot’s backup sits outside the host. The public service can replace a failed worker if its queue survives. The regulated design keeps the web service, renderer and data in both zones, with a backup outside both. Test the remaining capacity and practise restoring the backup.',
   },
   'pilot-paths': {
     title: 'Three paths through the pilot',

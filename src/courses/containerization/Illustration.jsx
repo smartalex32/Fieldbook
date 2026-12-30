@@ -160,7 +160,7 @@ const figures = {
   'workflow-move': [Move, 298],
   'ownership-cut': [Owners, 298],
   'cold-request': [Cold, 233],
-  'platform-choices': [Options, 474],
+  'platform-choices': [Options, 590],
   'pilot-paths': [Pilot, 390],
   'batch-drain': [Queue, 259],
 };

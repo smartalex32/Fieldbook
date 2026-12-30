@@ -43,7 +43,7 @@ function PlacementDrawing({ nodes, cpu, memory, zone }) {
     {width => {
       const narrow = width < 420;
       const x0 = 68;
-      const x1 = width - 106;
+      const x1 = width - 118; // Leave room for “1024 MiB free” and the zone border.
       let y = 40;
       const podLabel = `${cpu} m · ${memory} MiB · ${zone ? zone + ' only' : 'any zone'}`;
       return <>
