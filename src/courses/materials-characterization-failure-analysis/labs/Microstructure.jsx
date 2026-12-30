@@ -10,7 +10,14 @@ const CELL = FIELD / 10;
 const OX = 16;
 const OY = 36;
 const opening = 'var(--lab-ink, var(--text))';
-const mark = 'var(--chart-primary)';
+// The thin rim keeps the cross legible even where an arm extends beyond a pore.
+function Hit({ x, y }) {
+  const cross = 'M-5 -5l10 10m0-10-10 10';
+  return <g transform={`translate(${x} ${y})`} strokeLinecap="round">
+    <path d={cross} stroke={opening} strokeWidth="5" />
+    <path d={cross} stroke={tone.plot} strokeWidth="2.8" />
+  </g>;
+}
 
 /** Polished section with an equal-area 10 × 10 grid; the scan reveals marked centres row by row. */
 function Field({ active, annotated, rows, marked }) {
@@ -48,10 +55,10 @@ function Field({ active, annotated, rows, marked }) {
         const x = OX + (index % 10 + 0.5) * CELL;
         const y = OY + (row + 0.5) * CELL;
         return active.voidCells.includes(index)
-          ? <path key={index} d={`M${x - 5} ${y - 5}l10 10m0-10-10 10`} stroke={mark} strokeWidth="2.6" strokeLinecap="round" />
+          ? <Hit key={index} x={x} y={y} />
           : <rect key={index} x={x - 1.4} y={y - 1.4} width="2.8" height="2.8" fill={tone.muted} />;
       })}
-      {scanned < 10 && <rect x={OX} y={OY + scanned * CELL} width={FIELD} height={CELL} fill="none" stroke={mark} strokeWidth="2" />}
+      {scanned < 10 && <rect x={OX} y={OY + scanned * CELL} width={FIELD} height={CELL} fill="none" stroke="var(--chart-primary)" strokeWidth="2" />}
     </>}
     {active.widthUm
       ? <g>
@@ -60,7 +67,7 @@ function Field({ active, annotated, rows, marked }) {
       </g>
       : <Text x={OX} y={OY + FIELD + 22} anchor="start" size={13} fill={tone.danger}>scale bar missing</Text>}
     <g transform="translate(232 54)">
-      <path d="M2 -9l10 10m0-10-10 10" stroke={mark} strokeWidth="2.6" strokeLinecap="round" />
+      <Hit x={7} y={-4} />
       <Text x={20} y={-1} anchor="start" size={12.5}>on opening</Text>
       <rect x={5.5} y={18.5} width="3" height="3" fill={tone.muted} />
       <Text x={20} y={25} anchor="start" size={12.5}>on solid</Text>

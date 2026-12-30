@@ -17,7 +17,7 @@ import {
   tone,
   usePlayhead,
 } from './LabParts.jsx';
-import { phasePattern, wavelengthNm } from './models.js';
+import { phasePattern, powderGrains, wavelengthNm } from './models.js';
 
 const offsets = [-0.4, 0.4];
 const mixtures = [
@@ -29,7 +29,9 @@ const xray = 'var(--chart-blue)';
 const scattered = 'var(--chart-primary)';
 
 /** θ–2θ diffractometer: tube and detector move together around a flat powder specimen. */
-function Goniometer({ twoTheta, scanning, peak }) {
+function Goniometer({ twoTheta, scanning, candidates, peak }) {
+  const grains = powderGrains(candidates, peak);
+  const contributing = grains.filter(grain => grain.active).map(grain => grain.candidate).join(' and ');
   const theta = ((twoTheta / 2) * Math.PI) / 180;
   const cx = 180;
   const cy = 196;
@@ -45,8 +47,8 @@ function Goniometer({ twoTheta, scanning, peak }) {
   return (
     <Schematic
       width={360}
-      height={371}
-      label={`Diffractometer at 2θ ${number(twoTheta, 1)} degrees. The tube and detector each sit θ ${number(deg, 1)} degrees above the specimen surface. ${peak ? 'Aligned grains at ' + peak.spacing + ' nm contribute.' : 'No peak selected.'}`}
+      height={384}
+      label={`Diffractometer at 2θ ${number(twoTheta, 1)} degrees. The tube and detector each sit θ ${number(deg, 1)} degrees above the specimen surface. ${peak ? 'Aligned grains from ' + contributing + ' at ' + peak.spacing.toFixed(4) + ' nm contribute.' : 'No peak selected.'}`}
     >
       <path d={arc(r, 8, 172)} fill="none" stroke={tone.axis} strokeWidth="1.2" strokeDasharray="3 4" />
       <line
@@ -75,7 +77,7 @@ function Goniometer({ twoTheta, scanning, peak }) {
         width={2.6}
       />
       <path d={arc(44, 180 - deg, 180)} fill="none" stroke={tone.signal} strokeWidth="1.8" />
-      <Text x={cx - 58} y={cy - 8} anchor="end" size={13} mono fill={tone.signal}>
+      <Text x={cx - 68} y={cy - 5} anchor="end" size={13} mono fill={tone.signal}>
         θ
       </Text>
       <path d={arc(62, -deg, deg)} fill="none" stroke={scattered} strokeWidth="1.8" />
@@ -87,11 +89,11 @@ function Goniometer({ twoTheta, scanning, peak }) {
       <Text x={116} y={244}>
         Powder grains · enlarged
       </Text>
-      {[35, 0, -42, 64, 0, 26, -30, 0, 52].map((tilt, i) => {
-        const active = peak && tilt === 0;
-        const spacing = active ? peak.spacing * 32 : 5;
+      {grains.map(({ id, candidate, tilt, spacing, active }, i) => {
+        const x = cx + 36 * (i - (grains.length - 1) / 2);
         return (
-          <g key={i} transform={`translate(${36 + 36 * i} 273)`}>
+          <g key={id} transform={`translate(${x} 273)`}>
+            <title>{`Grain ${id} · ${candidate} · ${spacing.toFixed(4)} nm · tilt ${tilt}°`}</title>
             <path
               d="M-17 -13L-7 -23L16 -18L17 15L5 23L-17 18Z"
               fill={active ? scattered : tone.axis}
@@ -102,19 +104,21 @@ function Goniometer({ twoTheta, scanning, peak }) {
               {[-2, -1, 0, 1, 2].map((j) => (
                 <path
                   key={j}
-                  d={`M-11 ${spacing * j}h22`}
+                  d={`M-11 ${32 * spacing * j}h22`}
                   stroke={active ? scattered : tone.muted}
                   strokeWidth={active ? 2.6 : 1.5}
                 />
               ))}
             </g>
+            <Text x={0} y={40} fill={active ? scattered : tone.muted}>{candidate}</Text>
+            {active && <path d="M-8 45h16" stroke={scattered} strokeWidth="3" />}
           </g>
         );
       })}
-      <Text x={180} y={325}>
-        {peak ? 'Only highlighted grains add in step here' : 'Between peaks · no strong reflection'}
+      <Text x={180} y={342}>
+        {peak ? 'Grains in step · ' + contributing : 'Between peaks · no strong reflection'}
       </Text>
-      <Text x={180} y={348} fill={tone.muted}>
+      <Text x={180} y={365} fill={tone.muted}>
         {peak
           ? 'Parallel planes · d = ' + peak.spacing.toFixed(4) + ' nm'
           : 'Step to the next line to see its spacing'}
@@ -144,12 +148,10 @@ function Goniometer({ twoTheta, scanning, peak }) {
           strokeWidth="2"
         />
       </g>
-      <Text x={Math.max(48, tube[0])} y={tube[1] - 35} size={13}>
-        X-ray tube
-      </Text>
-      <Text x={Math.min(312, detector[0])} y={detector[1] - 35} size={13}>
-        detector
-      </Text>
+      <Text x={48} y={72} size={13}>X-ray tube</Text>
+      <line x1={48} y1={80} x2={tube[0] - 12} y2={tube[1] - 24} stroke={tone.muted} />
+      <Text x={312} y={72} size={13}>detector</Text>
+      <line x1={312} y1={80} x2={detector[0] + 12} y2={detector[1] - 24} stroke={tone.muted} />
       <Text x={16} y={24} anchor="start" size={12.5} weight={500} fill={tone.muted}>
         {'λ = ' + wavelengthNm + ' nm · nλ = 2d sin θ'}
       </Text>
@@ -231,6 +233,7 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
   const coordinate = (value) => value.toFixed(3) + ' °';
   const scanX = 35 + clock.time;
   const scanning = scanX < 70;
+  const signal = model.intensity(scanX);
   const nextPeak = model.peaks.find((l) => l.centre > scanX + 1e-6) ?? (scanning ? null : model.peaks[0]);
   const peak = model.peaks.find((l) => Math.abs(l.centre - scanX) <= model.fwhm / 2);
   const controls = (
@@ -284,11 +287,11 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
         'Simulated component height',
       ]}
       rows={rows}
-      interpretation="Each peak comes from grains with matching plane spacing and orientation. In this symmetric scan their reflecting planes lie parallel to the surface. The enlarged sketch highlights them within half a line width of a peak. The two close-ups show the full prediction, even during a scan. The diagram shows the physical angle. The instrument adds its zero offset to that angle on the scan. The dashed vertical marks stay at the reference angles. A common offset shifts every peak together. Use the second lines to distinguish A and B."
+      interpretation="Each grain keeps its phase, plane spacing and tilt as the angle changes. The underlined letters show which grains scatter waves in step. In this scan their planes must be parallel to the surface and have the matching spacing. The letters light up within half a line width of each peak. A and B share the 0.2027 nm spacing. Their second spacings differ. The two close-ups show the full prediction, even during a scan. The diagram shows the physical angle. The instrument adds its zero offset to that angle on the scan. The dashed vertical marks stay at the reference angles. A common offset shifts every peak together. Use the second lines to distinguish A and B."
     >
       <DualStage>
         <PlotStage formula="nλ = 2d sin θ" status="θ–2θ scan" captionLeft="Instrument geometry, schematic">
-          <Goniometer twoTheta={scanX - model.shift} scanning={scanning} peak={peak} />
+          <Goniometer twoTheta={scanX - model.shift} scanning={scanning} candidates={model.candidates} peak={peak} />
           <div className="characterization-stage-foot">
             <PlaybackBar
               playing={clock.playing}
@@ -343,7 +346,7 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
               ' The baseline is 0.035 with zero random noise. Reference sticks mark positions. Their heights are assigned for display.'
             }
           >
-            {(x, y, top, bottom) => (
+            {(x, y, _top, bottom) => (
               <>
                 {reference.map((line) => {
                   if (line.index === 1 && line.candidate === 'B') return null;
@@ -371,15 +374,11 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
                   );
                 })}
                 {scanning && (
-                  <line
-                    x1={x(scanX)}
-                    x2={x(scanX)}
-                    y1={top}
-                    y2={bottom}
-                    stroke="var(--text)"
-                    strokeOpacity="0.6"
-                    strokeDasharray="4 3"
-                  />
+                  <g>
+                    <line x1={x(scanX)} x2={x(scanX)} y1={y(Math.max(0.4, signal))} y2={bottom}
+                      stroke="var(--text)" strokeOpacity="0.6" strokeDasharray="4 3" />
+                    <circle cx={x(scanX)} cy={y(signal)} r="3.5" fill={tone.ink} />
+                  </g>
                 )}
               </>
             )}

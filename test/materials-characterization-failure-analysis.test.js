@@ -6,7 +6,7 @@ import course from '../src/courses/materials-characterization-failure-analysis/c
 import {
   creepStrain, loadingStress, proofPoint, energyBin, cycleExtremes, filmBand, gaussian, openingValue, projection,
   braggAngle, dossier, echoDepth, engineeringCurve, fatigueSummary, filmSpectrum, massLoss,
-  microstructure, phasePattern, retention, specificEnergy, thermalScan,
+  microstructure, phasePattern, powderGrains, retention, specificEnergy, thermalScan,
 } from '../src/courses/materials-characterization-failure-analysis/labs/models.js';
 
 const plan = readFileSync(new URL('../docs/materials-characterization-failure-analysis-course-plan.md', import.meta.url), 'utf8');
@@ -124,6 +124,27 @@ test('Bragg geometry has a shared line, distinct second lines and an unsupported
   near(pattern.lines[0].centre, 45.06981001456);
   near(pattern.lines[1].height, 0.25);
   assert.equal(phasePattern({ offset: 1 }).shift, 0);
+});
+
+test('only grains with the right phase, spacing and tilt light up at a powder peak', () => {
+  const fixed = powderGrains(['A', 'B']);
+  assert.equal(fixed.length, 9);
+  assert.ok(fixed.every(grain => !grain.active));
+  for (const [mixture, expected] of [
+    ['both', [[2, 7], [5], [8]]], ['A', [[2], [5]]], ['B', [[7], [8]]],
+  ]) {
+    for (const offset of [-0.4, 0, 0.4]) {
+      const { candidates, peaks } = phasePattern({ mixture, offset });
+      const specimen = fixed.filter(grain => candidates.includes(grain.candidate));
+      assert.deepEqual(peaks.map(peak => {
+        const grains = powderGrains(candidates, peak);
+        assert.deepEqual(grains.map(grain => ({ ...grain, active: false })), specimen);
+        const lit = grains.filter(grain => grain.active);
+        assert.ok(lit.every(grain => grain.tilt === 0 && grain.spacing === peak.spacing));
+        return lit.map(grain => grain.id);
+      }), expected);
+    }
+  }
 });
 
 test('pattern broadening, matched spectral blank and invalid selection behave predictably', () => {

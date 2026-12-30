@@ -106,7 +106,7 @@ const placements = {
   'radiographic-inspection': [
     ['Follow what reaches the detector', 'path-loss'],
     ['Separate projection from depth', 'radiographic-inspection'],
-    ['Use a witness for image quality', 'wire-image'],
+    ['Check image quality with a known object', 'wire-image'],
   ],
   'compare-delamination-evidence': [
     ['Distinguish likely geometries', 'ply-gaps'],

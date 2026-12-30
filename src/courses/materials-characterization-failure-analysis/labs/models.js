@@ -46,6 +46,21 @@ export function gaussian(distance, width) {
 
 const spacings = { A: [0.2027, 0.1500], B: [0.2027, 0.1450] };
 
+// Each grain shows one family of planes. The first spacing occurs in both
+// phases, so a shared peak can select grains from either phase.
+const powder = [
+  ['A', 1, 35], ['A', 1, 0], ['B', 2, -42], ['A', 2, 64], ['A', 2, 0],
+  ['B', 1, 26], ['B', 1, 0], ['B', 2, 0], ['A', 2, 52],
+].map(([candidate, line, tilt], i) => ({
+  id: i + 1, candidate, spacing: spacings[candidate][line - 1], tilt,
+}));
+
+export function powderGrains(candidates, peak) {
+  return powder.filter(grain => candidates.includes(grain.candidate)).map(grain => ({
+    ...grain, active: grain.tilt === 0 && grain.spacing === peak?.spacing,
+  }));
+}
+
 export function phasePattern({ mixture = 'A', width, offset = 0 } = {}) {
   const fwhm = between(width, 0.2, 1) ? width : 0.4;
   const shift = between(offset, -0.4, 0.4) ? offset : 0;

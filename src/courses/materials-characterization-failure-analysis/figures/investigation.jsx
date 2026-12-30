@@ -240,7 +240,7 @@ export default {
   ),
   'feature-inset': drawing(
     'From a fracture face to a microscopic feature',
-    'The two marked sites on preserved A-12 show fine striation-like lines and dimples. The whole-face dimples are enlarged symbols. Cleavage and grain-boundary faces are comparisons from other breaks. All scale bars are illustrative.',
+    'The two marked sites on preserved A-12 show fine striation-like lines and dimples. The entire striation close-up fits inside one beach mark. The whole-face dimples are enlarged symbols. Cleavage and grain-boundary faces are comparisons from other breaks. All scale bars are illustrative.',
     585,
     () => (
       <>
@@ -257,13 +257,7 @@ export default {
           <g transform={`translate(${102 + 196 * (i % 2)} ${i < 2 ? 184 : 397})`}>
             {label(0, 12, ['Striations', 'Dimples', 'Cleavage facets', 'Grain boundaries'][i])}
             {plate(-78, 28, 156, 105, grey, 0.06)}
-            {i === 0 && (
-              <>
-                {repeat(12, (j) =>
-                  line('M' + (-59 + j * 10) + ' 31q18 47 0 99', blue, j === 0 || j === 11 ? 4 : 1.4),
-                )}
-              </>
-            )}
+            {i === 0 && repeat(12, (j) => line('M' + (-59 + j * 10) + ' 28q18 50 0 105', blue, 1.4))}
             {i === 1 &&
               repeat(12, (j) => (
                 <g

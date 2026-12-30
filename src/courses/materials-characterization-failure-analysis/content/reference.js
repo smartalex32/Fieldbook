@@ -15,7 +15,7 @@ export const glossary = [
   term('Bragg’s law', 'The diffraction condition that the extra path between waves scattered by adjacent planes equals a whole number of wavelengths.'),
   term('Calibration', 'Comparison against a reference to relate an instrument response to an estimated quantity.'),
   term('Channelling', 'Electrons travelling along certain directions in a crystal can pass between atom rows with fewer large deflections. This changes the electron signal.', 'Channeling'),
-  term('Stress intensity', 'A measure of the strength of the stress field near a sharp crack. In the opening example it is the crack driving value, in MPa√m.'),
+  term('Stress intensity', 'A measure of the strength of the stress field near a sharp crack, in MPa√m. The opening load and crack length both affect it.', 'Crack driving value'),
   term('Cleavage', 'A type of fracture in which a crack advances along particular crystal planes.'),
   term('Contrast', 'A difference in image brightness or colour that helps distinguish features.'),
   term('Couplant', 'A material that carries sound across the gap between an ultrasonic probe and a part.'),

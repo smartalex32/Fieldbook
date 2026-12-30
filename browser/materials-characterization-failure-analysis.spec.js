@@ -45,9 +45,21 @@ test.describe('Materials characterization application', () => {
     await width.press('End');
     await expect(width).toHaveValue('1');
     await expect(pattern.getByRole('img',{name:/Peak shift \+0.4/})).toHaveCount(2);
-    for(const spacing of ['0.2027','0.1500','0.1450']) {
-      await pattern.getByRole('button',{ name:'Advance scan' }).click();
-      await expect(pattern.getByText('Parallel planes · d = '+spacing+' nm')).toBeVisible();
+    const powder = pattern.getByRole('img', { name: /^Diffractometer/ });
+    const planes = () => powder.locator('g[transform^="rotate"] path').evaluateAll(paths =>
+      paths.map(path => [path.parentElement.getAttribute('transform'), path.getAttribute('d')]));
+    const fixed = await planes();
+    expect(fixed).toHaveLength(45);
+    for (const [spacing, phases] of [['0.2027', 'A and B'], ['0.1500', 'A'], ['0.1450', 'B']]) {
+      await pattern.getByRole('button', { name: 'Advance scan' }).click();
+      await expect(powder.getByText('Parallel planes · d = ' + spacing + ' nm')).toBeVisible();
+      await expect(powder.getByText('Grains in step · ' + phases, { exact: true })).toBeVisible();
+      expect(await planes()).toEqual(fixed);
+    }
+    for (const phase of ['A', 'B']) {
+      await pattern.getByRole('combobox', { name: 'Candidate mixture' }).selectOption(phase);
+      await expect(powder.getByText(phase, { exact: true })).toHaveCount(phase === 'A' ? 5 : 4);
+      await expect(powder.getByText(phase === 'A' ? 'B' : 'A', { exact: true })).toHaveCount(0);
     }
 
     await page.goto(route('differential-scanning-calorimetry'));
