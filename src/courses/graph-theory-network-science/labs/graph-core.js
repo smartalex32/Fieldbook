@@ -182,10 +182,10 @@ export function eulerStatus(graph) {
   return { odd, connected, status };
 }
 
-// Greedy colouring in largest-degree-first order: an upper bound on the chromatic number.
-export function greedyColoring(graph) {
+// By default the lab visits higher-degree vertices first. A timetable may specify its own order.
+export function greedyColoring(graph, visitOrder) {
   const { out } = adjacency({ ...graph, directed: false });
-  const order = [...graph.nodes].sort((a, b) => out.get(b).length - out.get(a).length || a.localeCompare(b));
+  const order = visitOrder ?? [...graph.nodes].sort((a, b) => out.get(b).length - out.get(a).length || a.localeCompare(b));
   const colour = {};
   for (const u of order) {
     const used = new Set(out.get(u).map(([v]) => colour[v]).filter(c => c !== undefined));

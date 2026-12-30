@@ -153,7 +153,7 @@ function Odd() {
 function Timetables() {
   return ['ABCD', 'ADBC'].map((order, i) => {
     const edges = chain('ABCD');
-    const { colour, count } = greedyColoring(makeGraph([...order], edges));
+    const { colour, count } = greedyColoring(makeGraph([...'ABCD'], edges), order);
     const y = i * 117;
     return (
       <g key={order}>

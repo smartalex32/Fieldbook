@@ -375,6 +375,12 @@ test('degree-adjusted sweep checks both endpoint cuts and the middle of a path',
   assert.deepEqual(cuts.map(cut => cut.conductance), [1, 1/3, 1]);
 });
 
+test('first available slots depend on booking order for the same path', () => {
+  const exams = makeGraph([...'ABCD'], chain('ABCD'));
+  assert.deepEqual(greedyColoring(exams, 'ABCD'), { colour: { A: 0, B: 1, C: 0, D: 1 }, count: 2 });
+  assert.deepEqual(greedyColoring(exams, 'ADBC'), { colour: { A: 0, D: 0, B: 1, C: 2 }, count: 3 });
+});
+
 test('a backward residual step cancels AB while doubling the flow into T', () => {
   const { booked, change, after } = rerouteCrate();
   assert.deepEqual(booked, ['SA', 'AB', 'BT']);
