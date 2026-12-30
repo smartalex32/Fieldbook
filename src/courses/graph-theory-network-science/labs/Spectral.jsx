@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { linkBend } from './link-routing.js';
 import { format } from './graph-core.js';
 import { families, minimumSize, spectralGraph, spectralSummary } from './spectral-model.js';
 import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
@@ -28,18 +29,21 @@ export default function Spectral({ initialFamily = 'barbell', componentsOnly = f
           'Shapes identify components. With multiple zero modes there is no unique second direction.'}>
         <GraphView label={side ? "Graph with circle and square sign groups. Dashed edges cross the split." : "Graph grouped by connected component."}
           nodes={graph.nodes} positions={graph.positions} edges={graph.edges.map(([u, v]) => [u, v])} group={group}
-          edgeStyle={(u, v) => side && side[u] !== side[v] ? { stroke: 'var(--chart-primary)', strokeWidth: 3, strokeDasharray: '7 4' } : {}} />
+          edgeStyle={(u, v) => ({bend: linkBend(graph.positions,u,v), ...(side && side[u] !== side[v] ? { stroke: 'var(--chart-primary)', strokeWidth: 3, strokeDasharray: '7 4' } : {})})} />
       </PlotStage>
       <PlotStage formula={normalized ? 'Normalised Laplacian' : 'L = D − A'} status={(normalized ? 'ν₂ = ' : 'λ₂ = ') + format(result.lambda2, 6)}
-        captionLeft="The diamond is the second eigenvalue. Count the points on the zero line to count components.">
+        captionLeft="The diamond is the second eigenvalue. Only filled marks are zero. Count them to count components.">
         <Axes label="Ascending Laplacian eigenvalues, with a diamond at the second eigenvalue" fitContainer height={240}
           xLabel="Eigenvalue index" yUnit="Eigenvalue" xTicks={[1, 2, graph.nodes.length].filter((tick, i, ticks) => ticks.indexOf(tick) === i)}
-          xDomain={[0.5, graph.nodes.length + 0.5]} yTicks={[0, high / 2, high]} yDomain={[0, high + 0.25]}>
-          {(x, y) => result.values.map((value, i) => <g key={i}>
+          xDomain={[0.5, graph.nodes.length + 0.5]} yTicks={[0, high / 2, high]} yDomain={[-high * 0.08, high + 0.35]}>
+          {(x, y) => <>
+            <text x={x((graph.nodes.length+1)/2)} y={y(high*0.9)} fontSize={13} textAnchor="middle" fill="currentColor"
+              stroke="var(--plot)" strokeWidth={5} paintOrder="stroke">{result.zeroCount} at zero</text>
+            {result.values.map((value, i) => <g key={i}>
             <line x1={x(i + 1)} x2={x(i + 1)} y1={y(0)} y2={y(value)} stroke={i === 1 ? "var(--chart-primary)" : "var(--chart-secondary)"} strokeWidth={2} />
-            {i === 1 ? <path transform={`translate(${x(i + 1)} ${y(value)})`} d="M0 -6 6 0 0 6 -6 0Z" fill="var(--chart-primary)" stroke="var(--plot)" />
-              : <circle cx={x(i + 1)} cy={y(value)} r={3.5} fill="var(--chart-secondary)" />}
-          </g>)}
+            {i === 1 ? <path transform={`translate(${x(i + 1)} ${y(value)})`} d="M0 -6 6 0 0 6 -6 0Z" fill={i < result.zeroCount ? "var(--chart-primary)" : "var(--plot)"} stroke="var(--chart-primary)" strokeWidth={2} />
+              : <circle cx={x(i + 1)} cy={y(value)} r={4} stroke="var(--chart-secondary)" strokeWidth={2} fill={i < result.zeroCount ? "var(--chart-secondary)" : "var(--plot)"} />}
+          </g>)}</>}
         </Axes>
       </PlotStage>
     </StagePair>

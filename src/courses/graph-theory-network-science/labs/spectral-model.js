@@ -45,8 +45,10 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
       const name = String.fromCharCode(65 + b) + (i + 1);
       nodes.push(name);
       planted[name] = b;
-      const angle = (2 * Math.PI * i) / k + (b === 0 ? 0 : Math.PI);
-      positions[name] = [centre[0] + 70 * Math.cos(angle), centre[1] + 70 * Math.sin(angle) * 0.85];
+      // Put the first three connectors on the facing side in matching rows.
+      const slot = i % 2 ? (i+1)/2 : -i/2;
+      const angle = 2 * Math.PI * slot / k;
+      positions[name] = [centre[0] + (b === 0 ? 70 : -70) * Math.cos(angle), centre[1] + 70 * Math.sin(angle) * 0.85];
       for (let j = 0; j < i; j++) edges.push([String.fromCharCode(65 + b) + (j + 1), name]);
     }
   }
@@ -81,7 +83,7 @@ export function spectralSweep(graph) {
 export function spectralSummary(graph, normalized = false) {
   const { values, vectors } = symmetricEigen(laplacian(graph, normalized));
   const zeroCount = values.filter(value => Math.abs(value) < 1e-8).length;
-  const groups = components(graph);
+  const groups = components(graph).map(members => graph.nodes.filter(node => members.includes(node)));
   const lambda2 = values[1] ?? 0;
   if (groups.length !== 1 || graph.nodes.length < 2) {
     return { values, lambda2, zeroCount, groups, vector: null, side: null, cutEdges: null, conductance: null, modularity: null };

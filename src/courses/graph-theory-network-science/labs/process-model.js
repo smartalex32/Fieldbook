@@ -9,6 +9,14 @@ const path = {
 
 export const processFixtures = [twoClusterMesh, path];
 
+export const splitMesh = {
+  ...twoClusterMesh,
+  name: 'Mesh without D–E',
+  edges: twoClusterMesh.edges.filter(([a,b]) => a !== 'D' || b !== 'E'),
+};
+
+export const clockPosition = phase => ((phase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
 export const processModes = {
   walk: 'Random walk', consensus: 'Average consensus', sir: 'Susceptible–infectious–recovered',
   cascade: 'Threshold cascade', synchrony: 'Kuramoto phases',

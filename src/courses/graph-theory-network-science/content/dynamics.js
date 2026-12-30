@@ -28,7 +28,7 @@ export const dynamics = [
       ['Compare time stepping and gossip', math`For a connected graph with at least two vertices and a synchronous step of duration $h$ seconds, use $x^{(t+1)}=(I-haL)x^{(t)}$, where $t$ counts updates and $I$ is the identity matrix. If $0<ha<1/\Delta$ with maximum degree $\Delta$, each update is a convex average with positive weight on the old self reading. This supports convergence for a connected graph. **Gossip** instead chooses a link and replaces its two readings by their average. Repeated independent choices with positive probability for each link eventually reach consensus on a finite connected graph. Timing and rate depend on the selection rule.`],
     ],
     lab: 'process', labOptions: { initialMode: 'consensus' },
-    labPrompt: 'Go back to step zero and advance once. Compare A and the mean. Switch from the mesh to the path at the same step.',
+    labPrompt: 'On the mesh, compare the spread at steps 1 and 24. At step 24 turn off Keep link D–E. How do the two halves compare now?',
     worked: ['Two sensors reach a shared value', 'Begin at 10 °C and 14 °C. A gossip update on their only link replaces both readings by (10+14)/2 = 12 °C. Under continuous coupling at 1 per second, the difference shrinks as 4 exp(−2t) °C, since each end changes in the opposite direction and the Laplacian eigenvalue is 2.'],
     transfer: ['A slower mesh mode', 'For the example mesh the second Laplacian eigenvalue is about 0.2907. At coupling 1 per second, the slow-mode time constant is 1/0.2907 ≈ 3.44 seconds. A partition that disconnects it gives a second zero eigenvalue, allowing different means on each side.'],
     exercises: [

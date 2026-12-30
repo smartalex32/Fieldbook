@@ -3,6 +3,7 @@ import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/Lab
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { centralityBars, centralityRows, layoutPositions, measures } from './centrality-model.js';
 import { centralityFixtures } from './fixtures.js';
+import { linkBend } from './link-routing.js';
 import { format } from './graph-core.js';
 import { DataTable, GraphView, ScoreBars, Select } from './lab-kit.jsx';
 
@@ -16,15 +17,16 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
   const graph = centralityFixtures.find(entry => entry.id === fixtureId);
   const result = centralityBars(graph, measure, alpha);
   const { scores, bars: ranking } = result;
+  const positions = layoutPositions(graph, layout, scores);
   const maximum = ranking[0][1];
   const winners = ranking.filter(([, value]) => Math.abs(value - maximum) < 1e-8).map(([node]) => node);
   const node = graph.nodes[index];
   return <LabInstrument className="graph-lab">
     <StagePair>
       <PlotStage formula={graph.directed ? 'Directed network' : 'Undirected network'} status={'Inspect ' + node}
-        captionLeft="The ring marks the inspected vertex. Squares are tied for first or lead alone.">
+        captionLeft={'The ring marks the inspected vertex. Squares are tied for first or lead alone.' + (layout === 'radial' ? ' Higher scores sit closer to the centre.' : '')}>
         <GraphView label={`Network. The ring marks ${node}. Leaders: ${winners.join(', ')}.`} nodes={graph.nodes}
-          edges={graph.edges} positions={layoutPositions(graph, layout, scores)} directed={graph.directed} selected={node}
+          edges={graph.edges} positions={positions} edgeStyle={(u,v)=>({bend:linkBend(positions,u,v,graph.directed)})} directed={graph.directed} selected={node}
           group={Object.fromEntries(winners.map(id => [id, 1]))} />
       </PlotStage>
       <PlotStage formula={measures[measure].label} status={winners.length > 1 ? winners.length + ' tied' : winners[0] + ' leads'}

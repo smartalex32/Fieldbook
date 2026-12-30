@@ -3,7 +3,7 @@ import { LabInstrument, PlotStage, StagePair, PlaybackBar, usePlayback } from '.
 import { Axes, Legend, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { degrees, format } from './graph-core.js';
 import { Arrow, HaloLabel } from '../../../components/lab/FigureKit.jsx';
-import { meanPhaseArrow, orderParameter, processFixtures, processModes, processSeries } from './process-model.js';
+import { clockPosition, splitMesh, meanPhaseArrow, orderParameter, processFixtures, processModes, processSeries } from './process-model.js';
 import { ChartLines, DataTable, GraphView, Select, Toggle, tones } from './lab-kit.jsx';
 
 const steps = 24;
@@ -13,7 +13,7 @@ const keys = {
   consensus: 'Each ring runs from 10 to 14 °C. Watch the readings approach their common mean.',
   sir: 'Circles are susceptible, squares are infectious and diamonds are recovered. Letters identify vertices.',
   cascade: 'Squares are active and circles are waiting. Count active neighbours before advancing one step.',
-  synchrony: 'Each dot marks a phase, anticlockwise from the right. The large circle puts them on one clock. Its arrow is their average.',
+  synchrony: 'Each dot marks a phase in radians from 0 up to 2π, anticlockwise from the right. The large circle puts them on one clock. Its arrow is their average.',
 };
 const percent = value => `${Math.round(value * 100)}%`;
 const stateCount = (values, state) => values.filter(value => value === state).length;
@@ -21,7 +21,7 @@ const mean = values => values.reduce((sum, value) => sum + value, 0) / values.le
 const spread = values => Math.max(...values) - Math.min(...values);
 
 const notes = {
-  walk: 'A walker moves uniformly among neighbours on a fixed undirected graph. A lazy step holds half the probability at its current vertex. The table shows the undirected degree-based stationary weights.',
+  walk: 'A walker moves uniformly among neighbours on a fixed undirected graph. A lazy step holds half the probability at its current vertex. Distance from stationarity is the share of probability that would have to move to match the stationary weights. Zero means it has settled.',
   consensus: 'Synchronous averaging moves each reading by half the sum of neighbour differences divided by maximum degree. The time axis counts updates.',
   sir: 'A repeatable teaching example on a fixed graph. All updates use the previous step. Each infectious neighbour attempts transmission once per step. The slider gives the chance for one attempt. Transmissibility counts the chance over the whole infectious period. Infectious vertices recover with probability 35% per step. New infections start transmitting on the next step.',
   cascade: 'Activation is synchronous and permanent. The initial active vertex is A. A vertex adopts when its fraction of active neighbours meets the threshold.',
@@ -51,7 +51,9 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
   const [seed, setSeed] = useState(4);
   const [threshold, setThreshold] = useState(0.5);
   const [coupling, setCoupling] = useState(1);
-  const fixture = processFixtures.find(entry => entry.id === id);
+  const [linked, setLinked] = useState(true);
+  const mesh = mode === 'consensus' && id === 'mesh';
+  const fixture = mesh && !linked ? splitMesh : processFixtures.find(entry => entry.id === id);
   const { history, stationary, stepSeconds } = useMemo(
     () => processSeries({ fixture, mode, lazy, infection, seed, threshold, coupling, steps }),
     [fixture, mode, lazy, infection, seed, threshold, coupling],
@@ -64,13 +66,13 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
   const stateLabel = {
     walk: 'Probability', consensus: 'Reading (°C)', sir: 'State', cascade: 'Status', synchrony: 'Phase (radians)',
   }[mode];
-  const viewValue = value => mode === 'sir' ? sirLabels[value] : mode === 'cascade' ? (value ? 'Active' : 'Waiting') : format(value, 4);
+  const viewValue = value => mode === 'sir' ? sirLabels[value] : mode === 'cascade' ? (value ? 'Active' : 'Waiting') : format(mode === 'synchrony' ? clockPosition(value) : value, 4);
   const series = processReadouts(mode, history, stationary);
 
   return <LabInstrument className="graph-lab">
     <StagePair>
       <PlotStage formula={mode === 'sir' ? 'SIR' : processModes[mode]} status={'Step ' + step + ' / ' + steps}
-        captionLeft={keys[mode]}>
+        captionLeft={fixture === splitMesh ? 'Rings run from 10 to 14 °C. Each half now approaches its own mean.' : keys[mode]}>
         <GraphView label={`${fixture.name} at step ${step}. Vertex readings are available in the table.`}
           nodes={fixture.nodes} positions={fixture.positions} edges={fixture.edges}
           group={discrete ? byVertex : {}} overlay={node => discrete ? null : <Reading mode={mode} value={byVertex[node]} />} />
@@ -78,7 +80,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       </PlotStage>
       <PlotStage formula="History" status={mode === 'synchrony' ? format(step * stepSeconds) + ' s' : 'Step ' + step}
         captionLeft="Hollow markers show the start. Filled dots and the network show the selected step.">
-        <ProcessPlot series={series} step={step} mode={mode} count={values.length} />
+        <div><ProcessPlot series={series} step={step} mode={mode} count={values.length} /></div>
       </PlotStage>
     </StagePair>
     <PlaybackBar playing={playing} onTogglePlay={() => {
@@ -89,6 +91,7 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       <Select name="Network" value={id} onChange={value => { seek(step); setFixture(value); }}
         options={processFixtures.map(entry => [entry.id, entry.name.split(' (')[0]])} />
       <Slider name="Time step (updates)" min={0} max={steps} value={step} onChange={seek} />
+      {mesh && <Toggle checked={linked} onChange={setLinked}>Keep link D–E</Toggle>}
       {mode === 'walk' && <Toggle checked={lazy} onChange={setLazy}>Lazy walk</Toggle>}
       {mode === 'sir' && <>
         <Slider name="Infection chance (per neighbour per step)" min={0} max={1} step={0.05} value={infection} format={percent} onChange={setInfection} />
@@ -104,11 +107,15 @@ export default function Process({ initialMode = 'walk', initialFixture = 'mesh' 
       'The average arrow had length ' + format(orderParameter(history[0]), 5) + ' at the start. Its length now is ' + format(orderParameter(values), 5) + '.'}</p>
     <Metrics items={[
       ...series.map(({ label, data }) => [label, format(data[step][1], 5)]),
+      ...(mode === 'walk' ? [['Probability sum',format(values.reduce((a,b)=>a+b,0),5)]] : []),
+      ...(mesh ? [['A to D mean (°C)',format(mean(values.slice(0,4)),4)],['E to H mean (°C)',format(mean(values.slice(4)),4)]] : []),
       ...(mode === 'sir' ? [[ 'Ever infected (vertices)', values.length - stateCount(values, 0) ],
         ['Degree moment ratio', format(degreeMomentRatio)]] : []),
       ...(mode === 'synchrony' ? [['Elapsed time (seconds)', format(step * stepSeconds)]] : []),
     ]} />
-    <p className="lab-model-note">{notes[mode]}</p>
+    <p className="lab-model-note">{notes[mode]} {mode === 'walk' && (id === 'path'
+      ? lazy ? 'On this path the lazy walk approaches zero distance.' : 'On this path the ordinary walk stays 0.5 away from step 2.'
+      : 'On the mesh the distance falls to ' + format(series[0].data.at(-1)[1],3) + ' by step 24.')}</p>
     <DataTable label="Vertex values at this step" columns={['Vertex', 'Start', stateLabel, ...(mode === 'walk' ? ['Stationary weight'] : [])]}
       rows={fixture.nodes.map((node, i) => [node, viewValue(history[0][i]), viewValue(values[i]), ...(mode === 'walk' ? [format(stationary[i], 4)] : [])])} />
     <DataTable label="Process history" columns={['Step', ...series.map(entry => entry.label)]}
@@ -125,7 +132,6 @@ function processReadouts(mode, history, stationary) {
   return [
     make('Distance from stationarity', values => values.reduce((sum, value, i) => sum + Math.abs(value - stationary[i]), 0) / 2),
     make('Probability at A', values => values[0], 1),
-    make('Probability sum', values => values.reduce((sum, value) => sum + value, 0), 2),
   ];
 }
 

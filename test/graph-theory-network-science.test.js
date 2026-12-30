@@ -15,7 +15,7 @@ import {
   bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
   degrees, distanceSummary, eulerStatus, greedyColoring, laplacian, makeGraph, modularity, symmetricEigen,
 } from '../src/courses/graph-theory-network-science/labs/graph-core.js';
-import { meanPhaseArrow, orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
+import { clockPosition, splitMesh, meanPhaseArrow, orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
 import {
   barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, expressRing, measure, ringLatticeClustering, wattsStrogatz,
 } from '../src/courses/graph-theory-network-science/labs/random-model.js';
@@ -208,7 +208,7 @@ test('path, barbell and mesh verify exact spectral and modularity witnesses', ()
     const summary = spectralSummary(disconnected, normalized);
     assert.equal(summary.lambda2, 0);
     assert.equal(summary.zeroCount, 2);
-    assert.deepEqual(summary.groups.map(group => group.slice().sort()), [['A1', 'A2', 'A3', 'A4'], ['B1', 'B2', 'B3', 'B4']]);
+    assert.deepEqual(summary.groups, [['A1', 'A2', 'A3', 'A4'], ['B1', 'B2', 'B3', 'B4']]);
     assert.equal(summary.side, null);
     assert.equal(summary.vector, null);
   }
@@ -426,6 +426,13 @@ test('conflicts use two then three slots and the mesh reroutes after either fail
   assert.deepEqual(sizes('D'), [3,4]);
   assert.deepEqual(sizes('5',true), [8]);
   assert.deepEqual(sizes('D',true), [7]);
+});
+
+test('breaking the mesh preserves each half’s mean and phases wrap onto the clock', () => {
+  const {history} = processSeries({fixture:splitMesh,mode:'consensus',steps:24});
+  const last = history.at(-1);
+  last.forEach((reading,i)=>near(reading,i<4 ? 12.25 : 13.25,0.001));
+  near(clockPosition(7*1.55),7*1.55-2*Math.PI);
 });
 
 test('a bridge walk consumes every parallel edge exactly once when possible', () => {

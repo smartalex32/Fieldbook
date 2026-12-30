@@ -96,14 +96,18 @@ export function Cliques({ vector = false, isolated = false }) {
 }
 
 function Alternation() {
-  const { history, stationary } = processSeries({ fixture: makeGraph(['A', 'B'], [['A', 'B']]), mode: 'walk', steps: 2 });
+  const { history, stationary } = processSeries({
+    fixture: makeGraph(['A', 'B'], [['A', 'B']]),
+    mode: 'walk',
+    steps: 5,
+  });
   const visits = history.map(([a], i) => [i, a]);
   return (
     <Plot
-      curves={[visits, visits.map(([t]) => [t, stationary[0]])]}
-      xmax={2}
+      curves={[[], visits.map(([t]) => [t, stationary[0]])]}
+      xmax={5}
       ymax={1}
-      ticks={[0, 1, 2]}
+      ticks={[0, 1, 2, 3, 4, 5]}
       levels={[0, 0.5, 1]}
       unit="Probability at A"
       xUnit="Step"
@@ -111,9 +115,12 @@ function Alternation() {
       {(x, y) => (
         <>
           {visits.map(([step, value]) => (
-            <g key={step}>{dot(x(step), y(value), blue)}</g>
+            <g key={step}>
+              {line([x(step), y(0)], [x(step), y(value)], blue, false, 3)}
+              {dot(x(step), y(value), blue)}
+            </g>
           ))}
-          {label(212, 99, 'Steady share', teal)}
+          {label(340, 101, 'Half', teal)}
         </>
       )}
     </Plot>
@@ -121,7 +128,7 @@ function Alternation() {
 }
 
 function Parcel() {
-  const { history } = processSeries({ fixture: processFixtures[1], mode: 'walk', steps: 2 });
+  const { history } = processSeries({ fixture: processFixtures[1], mode: 'walk', steps: 5 });
   return history.map((values, i) => (
     <g key={i}>
       {label(49, 44 + i * 93, 'Step ' + i)}
@@ -140,13 +147,21 @@ function Parcel() {
 function Sweep() {
   const graph = makeGraph([...'ABCD'], chain('ABCD'));
   return spectralSweep(graph).map(({ left, crossing, smaller }, i) => {
-    const x = 92 + 108 * i, y = 34 + 96 * i;
+    const x = 92 + 108 * i,
+      y = 34 + 118 * i;
     return (
       <g key={i}>
-        <Net pos={row('ABCD', y)} edges={graph.edges} squares={left}
-          style={(a, b) => left.includes(a) !== left.includes(b) ? { tone: orange, bold: true } : {}} />
+        <Net
+          pos={row('ABCD', y)}
+          edges={graph.edges}
+          squares={left}
+          style={(a, b) => (left.includes(a) !== left.includes(b) ? { tone: orange, bold: true } : {})}
+        />
         {line([x, y - 22], [x, y + 22], teal, true, 3)}
-        {label(200, y + 43, 'Conductance = ' + crossing + ' / ' + smaller)}
+        {Object.values(row('ABCD', y)).map(([x], j) => (
+          <g key={j}>{label(x, y + 34, ['1', '½', '−½', '−1'][j])}</g>
+        ))}
+        {label(200, y + 67, 'Conductance = ' + crossing + ' / ' + smaller)}
       </g>
     );
   });
@@ -155,33 +170,51 @@ function Sweep() {
 export default {
   'sweep-path': [
     'Move the cut one stop at a time',
-    'The adjusted coordinates put the stops in path order. Add one square to the left side at each step. Every cut crosses one link, but the middle cut has three ends on each side and gives the lowest ratio.',
-    289,
+    'Sorting these numbers from highest to lowest puts the stops in path order. Add one square to the left side at each step. Every cut crosses one link, but the middle cut has three ends on each side and gives the lowest ratio.',
+    360,
     Sweep,
   ],
   'relay-row': [
     'A row selects the readings to add',
-    'B receives from A and C. Match the row (1, 0, 1) to readings (1, 3, 2). The total at B is 1 × 1 + 0 × 3 + 1 × 2 = 3 signal units.',
+    'B receives from A and C. Match the row (1, 0, 1) to readings (1, 5, 2). The total at B is 1 × 1 + 0 × 5 + 1 × 2 = 3 signal units.',
     201,
     () => (
       <>
-        <Path edges={['AB', 'CB']} directed values={[1, 3, 2]} rings={['B']} />
+        <Path edges={['AB', 'CB']} directed values={[1, 5, 2]} rings={['B']} />
         {label(200, 21, 'Readings in signal units')}
-        <Matrix rows={[[1, 0, 1]]} columns={['A', 'B', 'C']} names={['B']} x={169} y={173} step={34} activeRow={0} />
+        <Matrix rows={[[1, 0, 1]]} columns={['A', 'B', 'C']} names={['B']} x={94} y={173} step={34} activeRow={0} />
+        {arrow([187, 173], [221, 173])}
+        <rect x="233" y="154" width="146" height="36" rx="5" stroke={teal} fill={teal} fillOpacity=".1" />
+        {label(306, 173, 'Total at B = 3')}
       </>
     ),
   ],
   'preserved-shape': [
-    'Swapping equal readings',
-    'Both relays start at 2 units. Each takes the other reading. The new pair (2, 2) equals the old pair multiplied by one.',
-    174,
-    () =>
-      pair((i) => (
-        <>
-          {label(100, 20, i ? 'After' : 'Before')}
-          <Path nodes="AB" x0={39} x1={161} y={80} values={[2, 2]} />
-        </>
-      )),
+    'Does a swap scale both entries alike?',
+    'The first pair stays fixed. The second pair changes sign. The third pair has no single multiplier, so it is not an eigenvector of the swap.',
+    304,
+    () => (
+      <>
+        {label(61, 20, 'Before')}
+        {label(198, 20, 'After')}
+        {label(307, 20, 'Multiplier')}
+        {[
+          [2, 2, '× 1'],
+          [1, -1, '× −1'],
+          [3, 1, 'None'],
+        ].map(([a, b, text], i) => (
+          <g key={i} transform={`translate(0 ${i * 89 + 53})`}>
+            {label(61, 0, a)}
+            {label(61, 37, b)}
+            {label(198, 0, b)}
+            {label(198, 37, a)}
+            {arrow([81, 0], [176, 37], teal)}
+            {arrow([81, 37], [176, 0], blue)}
+            {label(307, 18, text)}
+          </g>
+        ))}
+      </>
+    ),
   ],
   'adjacency-and-incidence': [
     'Read row 3 across the table',
@@ -314,7 +347,7 @@ export default {
   ],
   'alternating-walk': [
     'An alternating walk misses the steady share',
-    'On a single link the parcel switches ends every step. Starting at A gives probabilities 1, 0, 1. Half at each end would be stationary, but the walk never settles there.',
+    'On a single link the parcel switches ends every step. Starting at A gives probabilities 1, 0, 1, 0, 1, 0 at A. Half at each end would be stationary, but the walk never settles there.',
     264,
     Alternation,
   ],
