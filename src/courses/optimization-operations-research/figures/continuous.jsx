@@ -1,6 +1,6 @@
 import { HaloLabel } from '../../../components/lab/FigureKit.jsx';
 import React from 'react';
-import { blue, teal, orange, grey, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
+import { blue, teal, orange, grey, red, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
 
 import { curve } from '../labs/illustrations.js';
 import { contourPath, descend, surfaces } from '../labs/objective-model.js';
@@ -27,6 +27,35 @@ export default {
           [1, 2, 3].map((a) => dot(x(a), y(loadCost(a)))),
           text(211, 65, 'Chord · 9', teal),
           text(213, 152, 'Cost · 6', blue),
+        ),
+      ),
+  ],
+  'disk-test': [
+    'Does the whole segment fit?',
+    'Green shows the allowed points. Inside the disk, every segment between allowed points fits. Outside the disk, the endpoints (−1, 0) and (1, 0) still fit because the rim is included. Their midpoint falls in the forbidden hole.',
+    233,
+    () =>
+      group(
+        [100, 300].map((cx, i) =>
+          group(
+            text(cx, 24, i ? 'On or outside' : 'On or inside'),
+            i === 1 && box(cx - 88, 34, 176, 156, teal),
+            <circle
+              cx={cx}
+              cy={112}
+              r={63}
+              stroke={teal}
+              strokeWidth={2}
+              fill={i ? 'var(--plot)' : teal}
+              fillOpacity={i ? 1 : 0.18}
+            />,
+            line(cx - 63, 112, cx + 63, 112, i ? red : blue, undefined, 3),
+            dot(cx - 63, 112, teal, 6),
+            dot(cx + 63, 112, teal, 6),
+            dot(cx, 112, i ? red : blue, 6),
+            text(cx, 143, '(0, 0)', i ? red : blue),
+            text(cx, 216, i ? 'Midpoint fails' : 'Midpoint fits', i ? red : teal),
+          ),
         ),
       ),
   ],
@@ -107,19 +136,35 @@ export default {
   ],
   'balanced-normals': [
     'Two slopes balance at the boundary',
-    'At split (2, 1) the cost slope (4, 4) and the rule slope multiplied by four, (−4, −4), cancel. The rule has zero slack, so four times the slack is zero.',
-    260,
+    'At split (2, 1) the cost slope (4, 4) and the rule slope multiplied by four, (−4, −4), cancel. The rule has zero slack. Cost falls towards the lower left, where the rule forbids the move. Arrows show direction on a common scale.',
+    286,
     () =>
       group(
-        line(92, 23, 311, 242, grey),
-        arrow(200, 131, 292, 39),
-        arrow(200, 131, 108, 223, orange),
-        dot(200, 131),
-        text(200, 104, '(2, 1)'),
-        text(323, 24, 'Cost (4, 4)', blue),
-        text(91, 247, 'Rule (−4, −4)', orange),
-        text(83, 130, 'x + y = 3'),
-        text(231, 249, 'Load units'),
+        path(
+          [
+            [48, 18],
+            [373, 18],
+            [373, 246],
+            [276, 246],
+            [48, 18],
+          ],
+          'none',
+          undefined,
+          teal,
+        ),
+        line(48, 18, 276, 246, grey),
+        arrow(48, 246, 374, 246, grey),
+        arrow(48, 246, 48, 12, grey),
+        text(27, 24, 'y'),
+        text(378, 267, 'x'),
+        arrow(200, 170, 264, 106),
+        arrow(200, 170, 136, 234, orange),
+        dot(200, 170),
+        text(200, 144, '(2, 1)'),
+        text(304, 91, 'Cost (4, 4)', blue),
+        text(113, 271, 'Rule (−4, −4)', orange),
+        text(112, 151, 'x + y = 3'),
+        text(258, 48, 'Allowed · x + y ≥ 3', teal),
       ),
   ],
 };

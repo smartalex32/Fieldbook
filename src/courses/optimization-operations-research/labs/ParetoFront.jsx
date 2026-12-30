@@ -45,8 +45,8 @@ export default function ParetoFront() {
     caption="Both scores are normalised; lower is better"
     legend={[
       ['Efficient design (circle)', color.lime, 'marker'],
-      ['Dominated design (cross)', color.blue],
-      ['Selected (outer ring)', 'var(--text)'],
+      ['Dominated design (cross)', color.blue, 'cross'],
+      ['Selected (outer ring)', 'var(--text)', 'open'],
       ['Region dominated by the front', color.blue, 'band'],
       capped ? ['Emissions cap (dashed)', color.amber, 'dashed'] : ['Weighted-score line (dashed)', color.amber, 'dashed'],
       ['A–C line (dotted)', color.muted, 'dotted'],
@@ -109,7 +109,7 @@ export default function ParetoFront() {
               {front.has(id)
                 ? <circle cx={px} cy={py} r="6" fill={color.lime} stroke="var(--plot)" />
                 : <path d={`M${px - 5} ${py - 5}l10 10m-10 0l10 -10`} stroke={color.blue} strokeWidth="2.4" strokeLinecap="round" />}
-              <Tag x={px + (id === 'B' ? -12 : 10)} y={py + (id === 'B' ? 16 : -7)}
+              <Tag x={px + (id === 'B' ? -12 : 10)} y={py - 7}
                 anchor={id === 'B' ? 'end' : 'start'} size={13}>{id}</Tag>
             </g>;
           })}

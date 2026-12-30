@@ -93,8 +93,9 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
     legend={[
       ['Contours of equal cost', color.blue],
       ['Descent path, numbered iterates', color.lime, 'marker'],
-      ['Last iterate (ringed)', color.lime, 'marker'],
-      ...model.stationary.map(({ kind }) => [kind === 'global' ? 'Global minimum (square)' : kind === 'local' ? 'Local minimum (triangle)' : 'Saddle (cross)', stationaryStyle[kind].tone]),
+      ['Last iterate (ringed)', color.lime, <circle cx="8" cy="8" r="6" fill={color.lime} stroke="var(--text)" strokeWidth="2" />],
+      ...model.stationary.map(({ kind }) => [kind === 'global' ? 'Global minimum (square)' : kind === 'local' ? 'Local minimum (triangle)' : 'Saddle (cross)', stationaryStyle[kind].tone,
+        <StationaryMark key={kind} kind={kind} cx={8} cy={8} />]),
       ...(left ? [['Rejected step (dashed)', color.rose, 'dashed']] : []),
     ]}
     finding={finding}
@@ -121,13 +122,15 @@ export default function ObjectiveSearch({ initialSurface = 'wells' }) {
       xTicks={[-1.5, -1, -0.5, 0, 0.5, 1, 1.5]} compactXTicks={[-1.5, -0.5, 0.5, 1.5]} yTicks={[-1, -0.5, 0, 0.5, 1]}>
       {(x, y, top, bottom, left, right) => {
         const pixels = result.path.map(([a, b]) => [x(a), y(b)]);
-        const place = plotLabels(left, right, top, bottom, pixels, pixels.slice(1).map((p, i) => [pixels[i], p]));
+        const rejected = proposal && exitPoint(end, proposal);
+        const segments = pixels.slice(1).map((p, i) => [pixels[i], p]);
+        if (rejected) segments.push([pixels.at(-1), [x(rejected[0]), y(rejected[1])]]);
+        const place = plotLabels(left, right, top, bottom, pixels, segments);
         const stationary = model.stationary.map(({ point: [a, b], kind }) => {
           const { label, tone, dx, dy, anchor } = stationaryStyle[kind];
           const tag = place(label, [[x(a) + dx, y(b) + dy, anchor], [x(a), y(b) + dy], [x(a), y(b) - 13]]);
           return { a, b, kind, tone, label, tag };
         });
-        const rejected = proposal && exitPoint(end, proposal);
         const numbered = [];
         pixels.forEach(([px, py], i) => {
           if (i !== 0 && i !== pixels.length - 1 && i % 5) return;

@@ -13,7 +13,13 @@ export function OptLab({ formula, status, tone, caption, legend, finding, contro
   return <LabInstrument className="opt-lab">
     <PlotStage formula={formula} status={status} tone={tone} captionLeft={caption}>
       {children}
-      {legend && <Legend items={legend} />}
+      {legend && <Legend items={legend.filter(([, , sample]) => !React.isValidElement(sample))} />}
+      {legend?.some(([, , sample]) => React.isValidElement(sample)) && <div className="extra-legend">
+        {legend.map(([name, , sample]) => React.isValidElement(sample) && <span key={name}>
+          <svg className="extra-legend-swatch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">{sample}</svg>
+          {name}
+        </span>)}
+      </div>}
     </PlotStage>
     <p className="opt-finding" aria-live="polite" aria-atomic="true">{finding}</p>
     <div className="opt-controls">{controls}</div>
