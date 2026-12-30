@@ -167,25 +167,25 @@ export function Claim() {
   return (
     <Case
       title="One reader and a 10 GiB claim"
-      height={238}
+      height={257}
       summary={
         data.empty
-          ? 'The new disc fits in ' + reader + ' but has no index.'
+          ? 'The new disc fits in ' + reader + ' but is empty. The old index is still in East.'
           : data.fits
             ? 'The existing index is in reach.'
             : 'The existing index stays in East. More space cannot move it.'
       }
       items={[
         ['Eligible nodes', Number(data.fits)],
-        ['Above minimum', data.size - 10 + ' GiB'],
-        ['Index', data.empty ? 'Absent' : data.zone],
+        ['Selected disc', data.size + ' GiB'],
+        ['Old index', 'East'],
       ]}
-      note="R is the reader. A delayed claim gets a new volume beside the reader. Assume enough supply and no other filters. Each size is an alternative disc, with no resizing or data migration."
+      note="R is the reader. In this example, a delayed claim gets a new 10 GiB volume beside the reader. Assume enough supply and no other filters. Each size is an alternative disc, with no resizing or data migration."
       controls={
         <>
           <Choice name="Reader" value={reader} onChange={setReader} options={['East', 'West']} />
           <Choice name="Storage" value={type} onChange={setType} options={['Existing East', 'New delayed']} />
-          <Choice name="Disc size (GiB)" value={size} onChange={setSize} options={['10', '20', '40']} />
+          <Choice name="Old disc size (GiB)" value={size} onChange={setSize} options={['10', '20', '40']} />
         </>
       }
     >
@@ -205,7 +205,9 @@ export function Grants() {
         !data.old
           ? 'Every reader has switched. The old grant is unnecessary here.'
           : (data.old === 1 ? 'One reader still uses the old grant. ' : data.old + ' readers still use the old grant. ') +
-            (data.valid ? 'Their reads depend on the overlap.' : 'Their reads fail.')
+            (data.old === 1
+              ? data.valid ? 'Its read depends on the overlap.' : 'Its read fails.'
+              : data.valid ? 'Their reads depend on the overlap.' : 'Their reads fail.')
       }
       items={[
         ['Successful reads', data.passing + ' of 3'],

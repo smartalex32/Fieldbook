@@ -66,7 +66,7 @@ test('the course follows the planned order, preparation, media and assessment ta
   const visualPlan = readFileSync(new URL('../docs/kubernetes-orchestration-visual-plan.md', import.meta.url), 'utf8');
   const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
   const drawings = lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)].flat());
-  const additions = ['context-scope', 'filter-score'];
+  const additions = ['context-scope', 'filter-score', 'reclaim-disc'];
   assert.deepEqual(drawings.filter(id => !additions.includes(id)), plannedFigures);
   assert.deepEqual(drawings.filter(id => additions.includes(id)), additions);
   assert.equal(labIds.size, 16);
@@ -289,7 +289,11 @@ test('Cedar matching, handoffs and CPU bookings measure distinct states', () => 
 
 test('Cedar checks placement, credentials and both ends of each connection', () => {
   assert.equal(storage('West', false, 40).fits, false);
-  assert.deepEqual(storage('West', true, 10), { zone: 'West', size: 10, reader: 'West', fits: true, empty: true });
+  for (const reader of ['West','East']) {
+    for (const oldSize of [10,20,40]) {
+      assert.deepEqual(storage(reader, true, oldSize), { zone: reader, oldSize, size: 10, reader, fits: true, empty: true });
+    }
+  }
   assert.equal(storage('East', false, 9).fits, false);
   for (let count=0; count<=3; count++) {
     assert.equal(rotate(count, false).passing, count);

@@ -43,9 +43,10 @@ export function recommend(use, target, maximum) {
   return { percent, exact, raw, capped: Math.min(raw, maximum), maximum, target };
 }
 
-export function storage(reader, delayed, size) {
+export function storage(reader, delayed, oldSize) {
+  const size = delayed ? 10 : oldSize;
   const zone = delayed ? reader : 'East';
-  return { zone, size, reader, fits: zone === reader && size >= 10, empty: delayed };
+  return { zone, oldSize, size, reader, fits: zone === reader && size >= 10, empty: delayed };
 }
 
 export function rotate(switched, valid) {

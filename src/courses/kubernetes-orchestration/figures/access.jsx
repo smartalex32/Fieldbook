@@ -34,26 +34,33 @@ function Candidates({ edge }) {
 }
 
 export function Location({ data = storage('West', false, 20) }) {
-  const { reader, zone: site, fits, size, empty } = data;
-  return (
-    <>
-      {['East', 'West'].map((name, i) => (
-        <g key={name}>
-          {zone(10 + 195 * i, 10, 185, 216)}
-          {label(102 + 195 * i, 34, name)}
-          {name === reader && pod(102 + i * 195, 75, 'R')}
-          {name === site && (
-            <>
-              {disc(102 + i * 195, 163)}
-              {label(102 + i * 195, 211, size + ' GiB · ' + (empty ? 'empty' : 'index'))}
-            </>
-          )}
-        </g>
-      ))}
-      {arrow(reader === 'West' ? 297 : 102, 100, site === 'West' ? 297 : 102, 137)}
-      {check(reader === site ? (reader === 'West' ? 330 : 135) : 200, 118, fits)}
-    </>
-  );
+  const { reader, fits, oldSize, empty } = data;
+  const together = empty && reader === 'East';
+  const oldX = together ? 57 : 102;
+  const readerX = reader === 'West' ? 297 : together ? 149 : 102;
+  return <>
+    {['East', 'West'].map((name,i) => <g key={name}>
+      {zone(10 + 195*i, 10, 185, 236)}
+      {label(102 + 195*i, 34, name)}
+    </g>)}
+    {pod(readerX, 72, 'R', fits ? 'placed' : 'waiting')}
+    {fits ? <>
+      {arrow(readerX, 98, readerX, 135)}
+      {check(readerX+30, 117)}
+    </> : <>
+      {arrow(readerX, 98, 212, 117)}
+      {line('M189 121L102 136', c.axis, '4 4')}
+      {check(200, 119, false)}
+    </>}
+    {disc(oldX, 161)}
+    {label(oldX, 206, 'Old · index', c.ink, 'middle', 14)}
+    {label(oldX, 230, oldSize + ' GiB')}
+    {empty && <>
+      {disc(readerX, 161, c.secondary)}
+      {label(readerX, 206, 'New · empty', c.ink, 'middle', 14)}
+      {label(readerX, 230, '10 GiB')}
+    </>}
+  </>;
 }
 
 export function Restore({ later = false }) {
@@ -88,22 +95,22 @@ export function Restore({ later = false }) {
 export const access = {
   'retained-name': [
     'One name across a replacement',
-    'Cedar’s name stays fixed. The old backend at 192.0.2.11 gives way to a replacement at 192.0.2.14. These are example addresses.',
-    174,
-    () => (
-      <>
-        {device(51, 84, 'laptop')}
-        {label(51, 128, 'cedar')}
-        {['Before', 'After'].map((s, i) => (
-          <g key={s}>
-            {arrow(76, 84, 189, 49 + i * 78)}
-            {label(125, 40 + i * 96, s)}
-            {pod(214, 49 + i * 78, i ? 'B' : 'A', 'ready')}
-            {label(269, 54 + i * 78, '192.0.2.' + (i ? 14 : 11), c.ink, 'start')}
-          </g>
-        ))}
-      </>
-    ),
+    'The client still calls Service cedar at the same address. Before replacement it reaches Pod A at 192.0.2.11. Afterwards Pod B answers at 192.0.2.14. These addresses are examples.',
+    199,
+    () => <>
+      {device(36, 96, 'laptop')}
+      {label(36, 141, 'Client')}
+      {arrow(63, 96, 123, 96)}
+      {device(151, 96, 'router')}
+      {label(151, 57, 'Service cedar')}
+      {label(151, 141, 'Fixed address')}
+      {['Before', 'After'].map((name,i) => <g key={name} opacity={i?1:.65}>
+        {arrow(180,96,296,40+96*i)}
+        {label(229,32+113*i,name)}
+        {pod(323,40+96*i,i?'B':'A','ready')}
+        {label(323,82+96*i,'192.0.2.'+(i?14:11))}
+      </g>)}
+    </>,
   ],
   'retained-index': [
     'What comes back after replacement?',
@@ -185,24 +192,29 @@ export const access = {
   ],
   'gateway-split': [
     'One listener, two route owners',
-    'One GatewayClass governs the Gateway. Two HTTPRoutes share its listener and choose different Services. Each Service accepts port 80.',
-    195,
-    () => (
-      <>
-        {label(93, 24, 'GatewayClass')}
-        {command(93, 32, 93, 73)}
-        {device(93, 102, 'gateway')}
-        {label(93, 150, 'Gateway · 443')}
-        {['/catalogue', '/status'].map((s, i) => (
-          <g key={s}>
-            {arrow(122, 102, 300, 46 + 100 * i)}
-            {label(207, 59 + 100 * i, s)}
-            {device(333, 46 + 100 * i, 'router')}
-            {label(333, 86 + 100 * i, i ? 'status:80' : 'cedar:80')}
-          </g>
-        ))}
-      </>
-    ),
+    'The infrastructure team supplies a GatewayClass. The site team sets up a Gateway listening on port 443. Each application team attaches an HTTPRoute that points to its Service on port 80.',
+    334,
+    () => <>
+      {zone(9,8,382,65,c.violet)}
+      {label(104,44,'Infrastructure team')}
+      {page(225,40,c.violet)}
+      {label(319,45,'GatewayClass')}
+      {command(225,74,225,99)}
+      {zone(9,101,382,66,c.primary)}
+      {label(105,139,'Site team')}
+      {device(225,134,'gateway')}
+      {label(320,139,'Gateway · 443')}
+      {zone(9,192,382,132,c.secondary)}
+      {label(200,315,'Application teams')}
+      {['/catalogue','/status'].map((path,i) => <g key={path}>
+        {arrow(225,164,105+190*i,205)}
+        {page(105+190*i,230)}
+        {label(105+190*i,272,'HTTPRoute '+path)}
+        {arrow(126+190*i,230,146+190*i,230)}
+        {device(171+190*i,230,'router')}
+        {label(105+190*i,293,i?'status:80':'cedar:80')}
+      </g>)}
+    </>,
   ],
   'missing-turn': [
     'Only the outside request fails',
@@ -236,13 +248,13 @@ export const access = {
         {page(98, 79)}
         {label(98, 123, 'Claim · 10 GiB')}
         {line('M118 79H278', c.violet, '5 4')}
-        {label(208, 67, 'Bound')}
+        {label(232, 67, 'Bound')}
         {page(300, 79, c.violet)}
         {label(300, 38, 'Volume · 20 GiB')}
         {command(300, 104, 300, 142)}
         {pod(98, 170, 'R')}
         {arrow(121, 170, 271, 170)}
-        {label(204, 158, 'Mount')}
+        {label(232, 158, 'Mount')}
         {disc(300, 170)}
         {label(300, 213, 'Backing store')}
       </>
@@ -251,7 +263,7 @@ export const access = {
   'east-volume': [
     'Plenty of space in the wrong place',
     'Reader R must run in West. The existing disc attaches only in East. No node meets both rules. A fresh West disc could fit, but would start empty.',
-    238,
+    257,
     Location,
   ],
   'readers-share': [
@@ -272,6 +284,24 @@ export const access = {
         ))}
       </>
     ),
+  ],
+  'reclaim-disc': [
+    'What survives claim deletion?',
+    'With Retain the volume is Released and still holds the index. An administrator must prepare it before a new claim can use it. With Delete the volume and disc are removed if the driver supports it.',
+    255,
+    () => ['Retain','Delete'].map((name,i) => <g key={name} transform={`translate(0 ${126*i})`}>
+      {label(200, 21, i ? 'Delete · if supported by the driver' : 'Retain · manual recovery')}
+      {page(52,63)}
+      {check(66,49,false)}
+      {label(52,111,'Claim gone')}
+      {command(81,63,171,63)}
+      {page(197,63,c.violet)}
+      {label(197,111,i?'Volume gone':'Released')}
+      {line('M216 63H308',c.axis,'4 3')}
+      {disc(337,63)}
+      {i===1 && <>{check(211,49,false)}{check(356,49,false)}</>}
+      {label(337,111,i?'Disc gone':'Index kept')}
+    </g>),
   ],
   'numbered-return': [
     'A replacement keeps its own claim',

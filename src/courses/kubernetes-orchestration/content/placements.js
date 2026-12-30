@@ -69,6 +69,7 @@ const placements = {
     'Ask for storage through a claim': 'bind-persistent-data',
     'Consider the attachable location': 'east-volume',
     'Plan for shared reads': 'readers-share',
+    'Record reclaim and restore separately': 'reclaim-disc',
   },
   'protect-stateful-data': {
     'Keep each member recognisable': 'numbered-return',
@@ -84,8 +85,7 @@ const placements = {
   },
   'authorise-identities': {
     'Make three decisions at distinct gates': 'authorise-identities',
-    'Bind only the required verbs and resources': 'monitor-scope',
-    'Use a distinct workload identity': 'outside-namespace',
+    'Bind only the required verbs and resources': ['monitor-scope', 'outside-namespace'],
   },
   'isolate-pod-traffic': {
     'Determine the direction for each Pod': 'incoming-gate',

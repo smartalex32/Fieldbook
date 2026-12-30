@@ -8,7 +8,7 @@ export function Rotation({ data = rotate(2, true) }) {
       {label(13, 26, 'New', c.ink, 'start')}
       {bar(172, 11, 208, 20, c.secondary)}
       {label(13, 61, 'Old', c.ink, 'start')}
-      {bar(75, 46, data.valid ? 228 : 97, 20, c.violet)}
+      {bar(75, 46, data.valid ? 228 : 145, 20, c.violet)}
       {line('M246 4V86', c.ink, '4 4')}
       {label(246, 101, 'Check now')}
       {[73, 200, 327].map((x, i) => {
@@ -58,30 +58,52 @@ export function Paths({ rows = connections(true, 'Backup only'), single = false 
   );
 }
 function Privileges({ scope = false }) {
-  const names = scope ? ['cedar', 'oak'] : ['Get Deployment', 'Update Deployment', 'Get Secret'];
-  return (
-    <>
-      {pod(54, 104, 'M')}
-      {label(54, 149, 'Monitor')}
-      {!scope && (
-        <>
-          {zone(187, 11, 202, 191, c.violet, true)}
-          {label(288, 35, 'cedar')}
-        </>
-      )}
-      {names.map((s, i) => {
-        const y = scope ? 50 + i * 102 : 66 + i * 53;
-        return (
-          <g key={s}>
-            {command(77, 103, 188, y)}
-            {check(166, y + (i === 0 ? 7 : i === 1 && !scope ? 0 : -8), !i)}
-            {scope && zone(193, y - 35, 196, 73, c.violet, true)}
-            {label(290, y + 5, scope ? s + ' · Get Deployment' : s)}
-          </g>
-        );
-      })}
-    </>
-  );
+  if (scope) return <>
+    {page(66,37,c.violet)}
+    {label(104,33,'ClusterRole',c.violet,'start')}
+    {label(104,54,'get deployments',c.ink,'start')}
+    {command(66,62,66,119)}
+    {['cedar','oak'].map((name,i) => <g key={name} transform={`translate(${i*195} 0)`}>
+      {zone(10,84,185,216,c.violet,true)}
+      {label(147,110,name)}
+      {i===0 ? page(66,145) : zone(48,122,36,46,c.axis,true)}
+      {label(103,190,i?'No binding':'RoleBinding')}
+      {pod(45,235,'M')}
+      {label(57,280,'Monitor')}
+      {i ? <>
+        {command(67,235,96,235)}
+        {check(107,235,false)}
+        {line('M118 235H139',c.axis,'4 4')}
+      </> : <>
+        {command(66,235,134,235)}
+        {check(101,235)}
+      </>}
+      {page(157,235)}
+      {label(148,280,i?'Denied':'Read')}
+    </g>)}
+  </>;
+  return <>
+    {zone(8,9,384,295,c.violet,true)}
+    {label(200,31,'cedar namespace')}
+    {pod(65,77,'M')}
+    {line('M87 77H177M219 77H309',c.violet,'5 3')}
+    {page(199,77,c.violet)}
+    {page(330,77)}
+    {label(67,121,'Monitor')}
+    {label(198,121,'RoleBinding')}
+    {label(329,121,'Role')}
+    {label(330,143,'get deployments',c.primary,'middle',14)}
+    {['Get Deployment','Update Deployment','Get Secret'].map((name,i) => {
+      const y=171+49*i;
+      return <g key={name}>
+        {label(23,y+5,name,c.ink,'start')}
+        {command(209,y,i?260:337,y)}
+        {i>0 && line(`M284 ${y}H340`,c.axis,'4 3')}
+        {check(272,y,!i)}
+        {page(365,y)}
+      </g>;
+    })}
+  </>;
 }
 export const defence = {
   'separate-inputs': [
@@ -177,14 +199,14 @@ export const defence = {
   ],
   'monitor-scope': [
     'One action within the grant',
-    'The binding links the monitor to a role in cedar. Only reading a Deployment passes. Updating it and reading a Secret are denied if there are no other grants.',
-    215,
+    'M stands for the monitor account. The binding links the monitor to a role in cedar. Only reading a Deployment passes. Updating it and reading a Secret are denied if there are no other grants.',
+    314,
     Privileges,
   ],
   'outside-namespace': [
     'The same action in two namespaces',
     'Both requests ask to read a Deployment. Only the cedar binding grants it. The reusable ClusterRole supplies the rule and the binding sets its scope.',
-    208,
+    310,
     () => <Privileges scope />,
   ],
   'incoming-gate': [
@@ -209,7 +231,8 @@ export const defence = {
           <g key={owner} transform={'translate(0 ' + i * 92 + ')'}>
             {pod(59, 39, 'R')}
             {label(59, 82, 'User 10001')}
-            {arrow(84, 39, 270, 39)}
+            {arrow(84, 39, i ? 270 : 178, 39)}
+            {!i && line('M201 39H270', c.axis, '4 4')}
             {check(189, 39, i === 1)}
             {line('M276 25h20l9 8h30v26h-59Z', c.violet)}
             {label(302, 82, 'Owner ' + owner)}
@@ -220,37 +243,33 @@ export const defence = {
   ],
   'warn-enforce': [
     'Same rule, different response',
-    'Under this single admission check the first request creates a Pod with a warning. Enforcing the same rule rejects the second request.',
-    172,
-    () => (
-      <>
-        {['Warn', 'Enforce'].map((s, i) => (
-          <g key={s} transform={'translate(0 ' + i * 80 + ')'}>
-            {page(34, 45)}
-            {command(57, 45, i ? 160 : 305, 45)}
-            {label(172, 23, s)}
-            {gates(172, 45, !i)}
-            {pod(333, 45, i ? '–' : 'A', i ? 'missing' : 'waiting')}
-            {label(246, 74, i ? 'Rejected' : 'Warning')}
-          </g>
-        ))}
-      </>
-    ),
+    'A request for a privileged container breaks the Baseline rule. Warn admits the Pod with a warning. Enforce rejects it. The dashed outline shows the Pod that was never created.',
+    195,
+    () => ['Warn','Enforce'].map((s,i) => <g key={s} transform={`translate(0 ${i*96})`}>
+      {label(172,16,s)}
+      {page(34,48)}
+      {command(57,48,i?159:306,48)}
+      {gates(172,48,i?false:null)}
+      {!i && label(172,54,'!',c.warning,'middle',18)}
+      {i===1 && line('M185 48H310',c.axis,'5 4')}
+      {pod(333,48,i?'–':'A',i?'missing':'placed')}
+      {label(172,87,i?'Breaks rule · rejected':'Breaks rule · admitted',i?c.danger:c.warning)}
+    </g>),
   ],
   'identity-planes': [
     'One user number, two host views',
-    'The first process keeps user identifier 10001. In the second example the host adds 100000 to get 110001. This mapping leaves the kubelet’s own privileges unchanged.',
+    'The first process keeps user identifier 10001. For example, a Pod mapped to a range starting at 65536 translates user 10001 to host user 75537. The kubelet chooses a range for each Pod. This mapping leaves the kubelet’s own privileges unchanged.',
     189,
     () => (
       <>
         {zone(10, 10, 153, 164)}
         {label(86, 36, 'In the Pod')}
         {label(326, 36, 'On the host')}
-        {[10001, 110001].map((n, i) => (
+        {[10001, 75537].map((n, i) => (
           <g key={n}>
             {label(84, 79 + i * 64, '10001')}
             {arrow(123, 74 + i * 64, 274, 74 + i * 64, c.primary)}
-            {label(201, 65 + i * 64, i ? '+100000' : 'Unchanged')}
+            {label(220, 65 + i * 64, i ? '+65536' : 'Unchanged')}
             {label(322, 79 + i * 64, n)}
           </g>
         ))}

@@ -108,26 +108,33 @@ export function SchedulingStage({ placement, cpu, memory, location }) {
 
 export function NetworkStage({ route }) {
   const { matched, ready } = route;
-  // Follow only the data path. The selector and EndpointSlice inform forwarding.
-  const playhead = usePlayhead({ duration: ready ? 2 : 1, rate: 0.6, step: 1 });
+  // DNS returns an address to the client. Only then does the client send the request.
+  const playhead = usePlayhead({ duration: ready ? 4 : 3, rate: 0.6, step: 1 });
   const t = playhead.time;
-  const secondLeg = t > 1;
-  const [startX, startY, endX, endY] = secondLeg ? [305, 248, 147, 286] : [95, 160, 218, 221];
-  const distance = (t - Number(secondLeg)) * (endY - startY + Math.abs(endX - startX));
+  const leg = Math.min(Math.floor(t), ready ? 3 : 2);
+  const progress = leg === 0 ? (t < 0.5 ? t * 2 : (t - 0.5) * 2) : t - leg;
+  const [startX, startY, endX, endY] = [
+    t < .5 ? [94, 31, 141, 31] : [141, 54, 94, 54], [53, 72, 53, 106], [95, 160, 218, 221], [305, 248, 147, 286],
+  ][leg];
+  const distance = progress * (endY - startY + Math.abs(endX - startX));
   const x = startX + Math.sign(endX - startX) * Math.max(0, distance - (endY - startY));
   const y = Math.min(endY, startY + distance);
-  const readout = t < 1 ? 'Service address · port 80' : !ready ? 'Stopped at forwarding'
-    : t === 2 ? 'Pod B · port 8080' : 'Forward to Pod B';
+  const readout = t < 1 ? 'Look up cedar' : t < 2 ? 'DNS answer at client'
+    : t < 3 ? 'Service address · port 80' : !ready ? 'Stopped at forwarding'
+    : t === 4 ? 'Pod B · port 8080' : 'Forward to Pod B';
   return <>
     <Stage height={318} formula="Service port 80 → Pod port 8080"
-      status={ready ? 'Forwarded' : 'No ready backend'} tone={ready ? 'success' : 'danger'}
-      label={ready ? 'The Service forwards a request to one of two ready Pods.' : route.firstFailedCheck + ' failed. Neither Pod receives traffic.'}
-      captionLeft="Dashed arrows show DNS and backend information. The request follows the solid path.">
-      <Station x={10} y={12} w={170} name="Cluster DNS" detail="Resolves cedar" />
-      <Station x={220} y={12} w={170} name="Selector" detail={matched ? 'app=cedar' : 'app=cedr'} color={matched ? c.violet : c.danger} />
-      <Arrow x1={95} y1={68} x2={95} y2={104} color={c.violet} dashed="5 4" />
-      <Arrow x1={305} y1={68} x2={305} y2={104} color={c.violet} dashed="5 4" />
-      {!matched && <Block x={305} y={86} />}
+      status={ready ? 'Ready route' : 'No ready backend'} tone={ready ? 'success' : 'danger'}
+      label={readout + '. ' + (ready ? 'The Service can forward to one of two ready Pods.' : route.firstFailedCheck + ' failed. Neither Pod receives traffic.')}
+      captionLeft="The client asks cluster DNS for the address. Dashed arrows carry answers and settings. Solid arrows show the request path.">
+      <Station x={6} y={15} w={86} name="Client" detail="cedar" />
+      <Station x={143} y={15} w={105} name="Cluster DNS" detail="Address" color={c.violet} />
+      <Arrow x1={94} y1={31} x2={141} y2={31} color={c.violet} dashed="5 4" />
+      <Arrow x1={141} y1={54} x2={94} y2={54} color={c.violet} dashed="5 4" />
+      <Station x={265} y={15} w={129} name="Selector" detail={matched ? 'app=cedar' : 'app=cedr'} color={matched ? c.violet : c.danger} />
+      <Arrow x1={53} y1={70} x2={53} y2={104} color={c.accent} width={3} />
+      <Arrow x1={330} y1={70} x2={330} y2={matched ? 104 : 78} color={c.violet} dashed="5 4" />
+      {!matched && <><Block x={330} y={87} /><path d="M330 98V104" stroke={c.axis} strokeDasharray="2 2" /></>}
       <Station x={10} y={106} w={170} name="Service" detail="ClusterIP · 80" />
       <Station x={220} y={106} w={170} name="EndpointSlice" detail={`${matched} matched · ${ready} ready`} color={ready ? c.violet : c.danger} />
       <Arrow x1={305} y1={162} x2={305} y2={192} color={c.violet} dashed="5 4" />
@@ -138,7 +145,7 @@ export function NetworkStage({ route }) {
       {ready ? <Arrow x1={170} y1={286} x2={147} y2={286} color={c.accent} width={3} /> : <Block x={305} y={266} />}
       {[0, 1].map(i => <Pod key={i} x={52 + i * 74} y={286} dashed={!matched} color={ready ? c.secondary : matched ? c.danger : c.muted} mark={i ? 'B' : 'A'} />)}
       <Label x={227} y={309} size={14} color={ready ? c.primary : c.muted}>{ready ? '8080 · one reply' : 'No request'}</Label>
-      <circle cx={x} cy={y} r={7} fill={ready || t < 1 ? c.accent : c.danger} stroke={c.plot} strokeWidth="2" />
+      <circle cx={x} cy={y} r={7} fill={ready || t < 3 ? c.accent : c.danger} stroke={c.plot} strokeWidth="2" />
     </Stage>
     <Playback playhead={playhead} readout={readout} stepLabel="Next hop" />
   </>;
