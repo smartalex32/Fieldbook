@@ -216,30 +216,37 @@ export function Bundle() {
       <Route
         points={[
           [91, 71],
-          [91, 133],
+          [91, 105],
+          [200, 105],
         ]}
+        end={false}
       />
-      <Label x={102} y={94} anchor="start" size={14}>
-        Fetch
-      </Label>
-      <Label x={102} y={112} anchor="start" size={14}>
-        &amp; unpack
+      <Label x={102} y={86} anchor="start" size={14}>
+        Fetch and unpack
       </Label>
       <Frame x={213} y={12} w={174} h={58} label="Prepared host" labelAnchor="middle" />
       <Label x={300} y={54}>
-        Files ready
+        Bundle ready
       </Label>
       <Route
         points={[
           [300, 71],
-          [300, 133],
+          [300, 105],
+          [200, 105],
         ]}
+        end={false}
         dash="4 4"
         tone={run}
       />
-      <Label x={310} y={108} anchor="start" size={14}>
+      <Label x={310} y={94} anchor="start" size={14}>
         Reuse
       </Label>
+      <Route
+        points={[
+          [200, 105],
+          [200, 133],
+        ]}
+      />
       <Frame x={12} y={135} w={376} h={89} label="Runtime bundle" labelAnchor="middle" tone={image} />
       <Sheet x={21} y={168} w={174}>
         Root files
@@ -249,7 +256,9 @@ export function Bundle() {
       </Sheet>
       <Route
         points={[
-          [92, 225],
+          [200, 225],
+          [200, 236],
+          [92, 236],
           [92, 248],
         ]}
         tone={run}
@@ -403,21 +412,24 @@ export function BuildLayers() {
         ]}
         tone={fault}
       />
-      <Label x={329} y={53}>
-        Final view
+      <Label x={329} y={38} size={14}>
+        Folder in
       </Label>
-      <Label x={329} y={75} tone={fault}>
+      <Label x={329} y={57} size={14}>
+        final view
+      </Label>
+      <Label x={329} y={79} tone={fault}>
         0 MiB
-      </Label>
+      </Label>{' '}
       <Route
         points={[
           [243, 119],
-          [328, 119],
-          [328, 139],
+          [323, 119],
+          [323, 139],
         ]}
         tone={data}
       />
-      <Drum x={264} y={141} w={128} h={69} lines={['Stored', '60 MiB']} />
+      <Drum x={252} y={141} w={142} h={69} lines={['Folder still stored', '60 MiB']} />
     </>
   );
 }
@@ -613,48 +625,68 @@ export function Location() {
       <Sheet x={76} y={6} w={248}>
         One build recipe
       </Sheet>
-      {[0, 1].map((i) => (
-        <g key={i} transform={`translate(${i * 194} 0)`}>
-          <Route
-            points={[
-              [103, 48],
-              [103, 71],
-            ]}
-          />
-          <Frame x={9} y={72} w={188} h={222} label={i ? 'Remote worker' : 'Local workers'} labelAnchor="middle" />
-          {[57, 149].map((x, j) => (
-            <g key={x}>
-              <Device x={x} y={131} kind="laptop" label={j ? 'B' : 'A'} />
-              <Route
-                points={
-                  i
-                    ? [
-                        [x, 178],
-                        [x, 192],
-                        [103, 192],
-                        [103, 212],
-                      ]
-                    : [
-                        [x, 178],
-                        [x, 212],
-                      ]
-                }
-                tone={data}
-              />
-              {!i && <Drum x={x - 40} y={214} w={80} h={66} lines={[j ? 'Cache B' : 'Cache A', 'Libraries']} />}
-            </g>
-          ))}
-          {!!i && <Drum x={26} y={214} w={154} h={66} lines={['Shared cache', 'Libraries']} />}
-          <Route
-            points={[
-              [103, 296],
-              [103, 326],
-            ]}
-            tone={run}
-          />
-        </g>
+      {[104, 296].map((x) => (
+        <Route
+          key={x}
+          points={[
+            [x, 49],
+            [x, 77],
+          ]}
+        />
       ))}
-      <Drum x={43} y={327} w={314} h={60} tone={image} lines={['Same image in the registry']} />
+      <Label x={104} y={96}>
+        Build on each laptop
+      </Label>
+      <Label x={296} y={96}>
+        Send both builds
+      </Label>
+      {[0, 1].map((i) => {
+        const x = 57 + 94 * i,
+          remote = 249 + 94 * i,
+          name = i ? 'B' : 'A';
+        return (
+          <g key={name}>
+            <Frame x={x - 44} y={108} w={88} h={229} />
+            <Device x={x} y={138} kind="laptop" label={`Laptop ${name}`} />
+            <Route
+              points={[
+                [x, 182],
+                [x, 255],
+              ]}
+              tone={data}
+            />
+            <Drum x={x - 39} y={257} w={78} h={67} lines={[`Cache ${name}`, 'Libraries']} />
+            <Route
+              points={[
+                [x, 339],
+                [x, 364],
+              ]}
+              tone={run}
+            />
+            <Device x={remote} y={138} kind="laptop" label={`Laptop ${name}`} />
+            <Route
+              points={[
+                [remote, 180],
+                [remote, 190],
+                [i ? 376 : 216, 190],
+                [i ? 376 : 216, 234],
+                [i ? 317 : 275, 234],
+              ]}
+            />
+          </g>
+        );
+      })}
+      <Frame x={205} y={199} w={182} h={138} label="Remote worker" labelAnchor="middle" />
+      <Device x={296} y={236} kind="server" tone={run} />
+      <Drum x={223} y={257} w={146} h={67} lines={['Shared cache', 'Libraries']} />
+      <Route
+        points={[
+          [296, 339],
+          [296, 364],
+        ]}
+        tone={run}
+      />
+      <Drum x={21} y={365} w={358} h={60} tone={image} lines={['Same image in the registry']} />
     </>
   );
 }

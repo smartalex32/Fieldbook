@@ -102,7 +102,7 @@ const figures = {
   'platform-fork': [PlatformFork, 170],
   'cached-transfer': [Transfer, 165],
   'detection-fork': [Detection, 202],
-  'build-location': [Location, 397],
+  'build-location': [Location, 436],
   'network-traffic': [Network, 258],
   'tunnel-cutaway': [Tunnel, 195],
   'header-space': [HeaderSpace, 196],

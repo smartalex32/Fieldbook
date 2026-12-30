@@ -41,7 +41,7 @@ export const diagrams = {
   },
   'buried-directory': {
     title: 'Hidden bytes still occupy space',
-    caption: 'Read upwards from the base. The deletion marker hides the folder. The image still stores all 60 MiB and a host missing that layer must download it. Sizes here ignore compression.',
+    caption: 'Read upwards from the base. The deletion marker hides the folder. The image still stores all 60 MiB and a host missing that layer must download it. The figures count only the folder, before compression. They exclude the base layer.',
   },
   'build-an-image': {
     title: 'Where a source edit breaks reuse',
@@ -65,7 +65,7 @@ export const diagrams = {
   },
   'build-location': {
     title: 'Same recipe, different machines',
-    caption: 'With separate local caches, each laptop builds the library layer once. A remote worker can reuse that layer across both builds. Either route can publish the same image.',
+    caption: 'With separate local caches, each laptop builds the library layer once. On the right, both laptops send the work to one remote server. Its shared cache lets the second build reuse the first build’s library layer. Either route can publish the same image.',
   },
   'network-traffic': {
     title: 'Two connections, one published port',
@@ -156,7 +156,7 @@ export const diagrams = {
     caption: 'Each row is a worker. Each numbered task takes 30 seconds. Four waves finish in 120 seconds. The dashed line marks that three-worker finish.',
   },
   'cleanup-overlap': {
-    title: 'Two policies for the second start',
+    title: 'Three policies for the second start',
     caption: 'A 75-minute run overlaps the next hourly start by 15 minutes if both can run. Forbid blocks the start at minute 60 but may allow a late start if the deadline permits. Replace ends the first run at 60 and starts the new one.',
   },
   'agent-coverage': {
