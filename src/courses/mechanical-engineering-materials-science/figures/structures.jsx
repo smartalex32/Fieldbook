@@ -80,7 +80,7 @@ export default {
             factor: 'K = 1',
             top: 'pin',
             bottom: 'pin',
-            d: trace(80, (t) => [42 * buckledOffset(1 - t, 1), 160 * t]),
+            d: trace(320, (t) => [42 * buckledOffset(1 - t, 1), 160 * t]),
           },
           {
             x: 138,
@@ -88,7 +88,7 @@ export default {
             factor: 'K ≈ 0.7',
             top: 'pin',
             bottom: 'fixed',
-            d: trace(80, (t) => [42 * buckledOffset(1 - t, 0.7), 160 * t]),
+            d: trace(320, (t) => [42 * buckledOffset(1 - t, 0.7), 160 * t]),
           },
           {
             x: 236,
@@ -96,7 +96,7 @@ export default {
             factor: 'K = 0.5',
             top: 'fixed',
             bottom: 'fixed',
-            d: trace(80, (t) => [42 * buckledOffset(1 - t, 0.5), 160 * t]),
+            d: trace(320, (t) => [42 * buckledOffset(1 - t, 0.5), 160 * t]),
           },
           {
             x: 330,
@@ -105,7 +105,7 @@ export default {
             top: 'free',
             bottom: 'fixed',
             tip: 42,
-            d: trace(80, (t) => [42 * buckledOffset(1 - t, 2), 160 * t]),
+            d: trace(320, (t) => [42 * buckledOffset(1 - t, 2), 160 * t]),
           },
         ].map(({ x, name, factor, top, bottom, tip = 0, d }) => (
           <g key={name} transform={`translate(${x} 58)`}>

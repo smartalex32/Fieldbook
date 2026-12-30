@@ -1,4 +1,4 @@
-import { polymerTable, solderDiagram, steelDiagram, alumina, ashbyData, astmE399, crystalData, ironCarbon, mit3032, mit3091, mit311, phaseDiagrams, roylance, structuralSteel, titanium } from './sources.js';
+import { kaiserTube, polymerTable, solderDiagram, steelDiagram, alumina, ashbyData, astmE399, crystalData, ironCarbon, mit3032, mit3091, mit311, phaseDiagrams, roylance, structuralSteel, titanium } from './sources.js';
 
 export const structureLessons = [
   {
@@ -223,7 +223,7 @@ export const classLessons = [
     ],
     takeaways: ['Alloys trade strength, density, corrosion resistance and cost.', 'E/ρ is nearly equal for steel, aluminium and titanium.', 'Use the specification, not a typical value, to design.'],
     related: ['material-selection-indices', 'composites'],
-    sources: [ashbyData, titanium, structuralSteel],
+    sources: [ashbyData, titanium, structuralSteel, kaiserTube],
   },
   {
     id: 'polymers-and-viscoelasticity',

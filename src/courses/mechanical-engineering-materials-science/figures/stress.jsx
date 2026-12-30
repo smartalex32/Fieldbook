@@ -24,13 +24,15 @@ import {
 
 export function fall(gap) {
   const travel = impact(gap);
+  // The small central foot bears on the sagging shelf at a single point.
+  const box = (base, colour, dash) =>
+    line('M58 ' + (base - 8) + 'v-15h52v15H87l-3 8 -3 -8Z', colour, 2, dash);
   return (
     <>
-      {label(83, 21, 'Before', blue)}
-      {plate(58, 125 - gap * 1.7, 52, 21, blue)}
+      {label(84, 23, 'Before · gap ' + gap + ' mm', blue)}
+      {box(146 - 1.7 * gap, blue)}
       {line('M24 146H144', blue, 3)}
       {gap > 0 && line('M119 ' + (146 - 1.7 * gap) + 'h12m-6 0V146h6', warm, 2)}
-      {label(83, 44, 'Gap ' + gap + ' mm', warm)}
       <g opacity=".82">
         {line(
           trace(80, (t) => [24 + 120 * t, 146 + 1.7 * travel * midspanShape(t)]),
@@ -38,9 +40,9 @@ export function fall(gap) {
           3,
           '5 3',
         )}
-        {line('M58 ' + (146 + 1.7 * travel) + 'h52v-21H58Z', teal, 2, '4 3')}
+        {box(146 + 1.7 * travel, teal, '4 3')}
       </g>
-      {line('M84 146V' + (146 + 1.7 * travel), warm, 2)}
+      {line('M84 146H49m6 0v' + 1.7 * travel + 'h29', warm, 1.5)}
       {label(84, 199, 'First peak', teal)}
       {label(84, 221, 'Sag ' + travel.toFixed(2) + ' mm', warm)}
       {line('M202 40V178H370')}
@@ -329,7 +331,7 @@ export default {
   ),
   'drop-gap': drawing(
     'Fall before contact, then sag',
-    'The box falls 50 mm before touching the shelf. The shelf then moves 2 × (1 + √51) = 16.28 mm at the centre. Solid outlines show release. The dashed box rests on the dashed shelf at the first peak. The dashed graph line marks gentle loading.',
+    'The box falls 50 mm before touching the shelf. The shelf then moves 2 × (1 + √51) = 16.28 mm at the centre. Solid outlines show release. The foot of the dashed box touches the dashed shelf at the first peak. The dashed graph line marks gentle loading.',
     239,
     () => fall(50),
   ),

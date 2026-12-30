@@ -212,7 +212,7 @@ export function planeStress(sigmaX, sigmaY, tauXY, thetaDegrees = 0) {
     principalAngle,
     sigmaXPrime: centre + half * Math.cos(2 * theta) + tauXY * Math.sin(2 * theta),
     sigmaYPrime: centre - half * Math.cos(2 * theta) - tauXY * Math.sin(2 * theta),
-    tauPrime: -half * Math.sin(2 * theta) + tauXY * Math.cos(2 * theta),
+    tauPrime: thetaDegrees === principalAngle ? 0 : -half * Math.sin(2 * theta) + tauXY * Math.cos(2 * theta),
     // Plane stress with σz = 0.
     vonMises: Math.sqrt(sigmaX ** 2 - sigmaX * sigmaY + sigmaY ** 2 + 3 * tauXY ** 2),
     tresca: Math.max(Math.abs(centre + radius - (centre - radius)), Math.abs(centre + radius), Math.abs(centre - radius)),
@@ -286,11 +286,16 @@ export function parisCycles({ range, initial, final, geometry = 1, coefficient =
 
 export const indices = {
   'stiff-tie': { name: 'Stiff, light tie', symbol: 'E/ρ', axis: 'modulus', exponent: 1, score: (m) => m.modulus * 1e9 / m.density },
-  'stiff-beam': { name: 'Stiff, light beam', symbol: 'E^½/ρ', axis: 'modulus', exponent: 0.5, score: (m) => (m.modulus * 1e9) ** 0.5 / m.density },
-  'stiff-plate': { name: 'Stiff, light plate', symbol: 'E^⅓/ρ', axis: 'modulus', exponent: 1 / 3, score: (m) => (m.modulus * 1e9) ** (1 / 3) / m.density },
+  'stiff-beam': { name: 'Stiff, light beam', symbol: '√E/ρ', axis: 'modulus', exponent: 0.5, score: (m) => (m.modulus * 1e9) ** 0.5 / m.density },
+  'stiff-plate': { name: 'Stiff, light plate', symbol: '∛E/ρ', axis: 'modulus', exponent: 1 / 3, score: (m) => (m.modulus * 1e9) ** (1 / 3) / m.density },
   'strong-tie': { name: 'Strong, light tie', symbol: 'σ/ρ', axis: 'strength', exponent: 1, score: (m) => m.strength * 1e6 / m.density },
-  'strong-beam': { name: 'Strong, light beam', symbol: 'σ^⅔/ρ', axis: 'strength', exponent: 2 / 3, score: (m) => (m.strength * 1e6) ** (2 / 3) / m.density },
+  'strong-beam': { name: 'Strong, light beam', symbol: '∛(σ²)/ρ', axis: 'strength', exponent: 2 / 3, score: (m) => (m.strength * 1e6) ** (2 / 3) / m.density },
 };
+
+// Scale the fraction first so that the 100% setting always includes the best score.
+export function indexThreshold(best, threshold) {
+  return best * (threshold / 100);
+}
 
 // Rank candidates by an index. The mass of a component that meets the requirement scales as 1/index with
 // the other design variables fixed, so the mass relative to a reference material is index_ref / index.
@@ -391,10 +396,11 @@ export function leverRule(overall, left, right) {
   return (right - overall) / (right - left);
 }
 
-// Scale the integer control before multiplying so the final step is exactly 1.
+// Keep the rounded control and the displayed strain in step. The last step is the exact fracture strain.
 export function tensileControl(material, strain) {
   const maximum = material.fractureStrain;
   const steps = Math.ceil(maximum / (material.id === 'a36' ? 0.00025 : material.ductile ? 0.001 : 0.00001));
   const sliderValue = Math.min(steps, Math.round(strain / maximum * steps));
-  return { maximum, steps, sliderValue, applied: (sliderValue / steps) * maximum };
+  const fromStep = value => value === steps ? maximum : maximum * value / steps;
+  return { maximum, steps, sliderValue, fromStep, applied: fromStep(sliderValue) };
 }

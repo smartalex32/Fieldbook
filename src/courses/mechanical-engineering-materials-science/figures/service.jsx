@@ -80,7 +80,7 @@ export function costs(batch) {
       <>
         {line('M70 178L360 41', blue, 3)}
         {line('M70 ' + y(40) + 'L360 ' + y(50), teal, 3, '7 5')}
-        {line('M' + x(batch) + ' 41V178', grey, 1.5, '4 5')}
+        {line('M' + x(batch) + ' ' + y(Math.max(machine, cast) / 1000) + 'V178', grey, 1.5, '4 5')}
         {label(240, 55, 'Machining', blue)}
         {label(299, 147, 'Casting', teal)}
         {dot(x(batch), y(machine / 1000), 6, blue, c.plot)}
@@ -119,23 +119,148 @@ function spring(fixed, bar) {
     </>
   );
 }
-function hoistBars(key, limit, scale, unit, y) {
-  return (
-    <g transform={'translate(0 ' + y + ')'}>
-      {label(26, 22, key === 'mass' ? 'Mass (kg)' : 'Sag (mm)', grey, 'start')}
-      {label(363, 22, 'Limit ' + limit.toFixed(key === 'mass' ? 0 : 2) + ' ' + unit, warm, 'end')}
-      {repeat(3, (i) => (
-        <>
-          {label(32, 54 + i * 30, results[i].id)}
-          {plate(52, 39 + i * 30, results[i][key] * scale, 17, blue, 0.32)}
-          {label(366, 54 + i * 30, results[i][key].toFixed(1), undefined, 'end')}
-        </>
-      ))}
-      {line('M' + (52 + limit * scale) + ' 32v92', warm, 2.5, '5 4')}
-    </g>
-  );
-}
 export default {
+  'hoist-inputs': drawing(
+    'Inputs for the three beams',
+    'Use A36 for A and 6061-T6 for B and C. The two fatigue rows pair each fully reversed stress amplitude in MPa with its cycle count. These are the teaching values used in the calculations.',
+    284,
+    () => (
+      <>
+        {label(219, 26, 'A36', blue)}
+        {label(331, 26, '6061-T6', teal)}
+        {repeat(6, (j) => {
+          const y = 64 + j * 35;
+          return (
+            <>
+              {line('M13 ' + (y - 23) + 'H387', c.grid, 1.5)}
+              {label(
+                18,
+                y,
+                ['E (GPa)', 'ρ (kg/m³)', 'Yield (MPa)', 'Ultimate (MPa)', 'S–N start', 'S–N end'][j],
+                grey,
+                'start',
+              )}
+              {repeat(2, (k) => {
+                const o = options[k],
+                  f = o.fatigue;
+                const value = [
+                  o.modulus,
+                  o.density,
+                  o.yield,
+                  f.tensile,
+                  Math.round(f.baseStress) + ' at 10³',
+                  Math.round(f.slopeStress) + ' at ' + (k ? '5×10⁸' : '10⁶'),
+                ][j];
+                return label(k ? 331 : 219, y, value, k ? teal : blue, 'middle', 15);
+              })}
+            </>
+          );
+        })}
+        {label(200, 273, 'S–N rows give MPa at a cycle count')}
+      </>
+    ),
+  ),
+  'model-test': drawing(
+    'Two different checks on one prediction',
+    'Verification compares the fine mesh with the limiting result of the same equations. Validation compares the bracket’s predicted movement with a physical test under the same load and support conditions.',
+    331,
+    () => (
+      <>
+        {repeat(3, (j) => (
+          <g transform={'translate(0 ' + j * 119 + ')'}>
+            {plate(24, 13, 10, 65, grey)}
+            {line('M34 38H158', grey, 1.5, '4 4')}
+            {line(
+              trace(50, (t) => [34 + 124 * t, 38 + (j === 0 ? 0 : (23 * t * t * (3 - t)) / 2)]),
+              j === 2 ? teal : blue,
+              5,
+            )}
+            {arrow(158, 9, 158, j ? 58 : 36)}
+            {j === 1 &&
+              repeat(7, (i) => {
+                const t = i / 6;
+                return dot(34 + 124 * t, 38 + (23 * t * t * (3 - t)) / 2, 3, blue, c.plot);
+              })}
+            {j === 2 && (
+              <>
+                {dot(158, 23, 14, teal, c.plot)}
+                {line('M158 23l6 -6M158 37V59', teal, 2)}
+              </>
+            )}
+            {label(280, 34, ['Model equations', 'Fine mesh', 'Load test'][j])}
+            {label(280, 60, ['Limit 6.82 mm', 'Sag 6.79 mm', 'Measure sag'][j])}
+          </g>
+        ))}
+        {arrow(88, 68, 88, 124, blue)}
+        {label(246, 105, 'Verification · same model', blue)}
+        {arrow(88, 187, 88, 243, teal)}
+        {label(246, 224, 'Validation · real bracket', teal)}
+      </>
+    ),
+  ),
+  'rivet-area': drawing(
+    'Which metal loses more thickness?',
+    'Aluminium is the anode in both wet joints. Electrons flow through the metals to the steel cathode. A small aluminium rivet supplies a large cathode, so loss concentrates on the rivet. With the metals reversed, loss spreads across the plate.',
+    301,
+    () =>
+      pair((i) => (
+        <>
+          {label(0, 24, i ? 'Steel rivet' : 'Aluminium rivet')}
+          {label(0, 48, i ? 'Cathode' : 'Anode', i ? teal : warm)}
+          {plate(-85, 70, 170, 53, blue, 0.09)}
+          {label(0, 90, 'Sea water', blue)}
+          {plate(-85, 123, 170, 73, i ? warm : teal, 0.13)}
+          {line('M-27 108H27V123H12V196H-12V123H-27Z', i ? teal : warm, 2, undefined, c.plot)}
+          {repeat(i ? 6 : 3, (j) => {
+            const x = i ? [-74, -53, -34, 34, 53, 74][j] : -15 + 15 * j;
+            return line(
+              'M' + (x - 4) + ' ' + (i ? 123 : 108) + 'l4 ' + (i ? 4 : 10) + ' 4 -' + (i ? 4 : 10),
+              warm,
+              2.5,
+            );
+          })}
+          {arrow(i ? 66 : 0, 159, i ? 0 : 66, 159, blue, 2.7)}
+          {label(42, 148, 'e⁻', blue)}
+          {label(0, 221, i ? 'Aluminium plate' : 'Steel plate')}
+          {label(0, 244, i ? 'Anode' : 'Cathode', i ? warm : teal)}
+          {label(0, 280, i ? 'Spread loss' : 'Local loss', warm)}
+        </>
+      )),
+  ),
+  'growing-joint': drawing(
+    'A hot plate stretches its bolt',
+    'Compare equal starting lengths. For a 1 m length heated by 40 K, free growth is 0.96 mm in aluminium and 0.48 mm in steel. The clamped growth lies between them. The gaps and changes of length are enlarged.',
+    321,
+    () =>
+      pair((i) => {
+        const top = i ? 86 : 122;
+        return (
+          <>
+            {label(0, 24, i ? 'After heating' : 'Before heating')}
+            {plate(-70, 212, 140, 21, grey, 0.4)}
+            {plate(-66, top, 132, 212 - top, teal, 0.21)}
+            {plate(-9, top, 18, 223 - top, blue, 0.95)}
+            {plate(-29, top - 14, 58, 14, blue, 0.9)}
+            {label(-36, 163, 'Al', teal)}
+            {line('M8 190H21',blue,1.7)}
+            {label(42, 196, 'Steel', blue)}
+            {i && (
+              <>
+                {line('M-75 122H75', grey, 1.5, '4 4')}
+                {line('M-74 74H-32M30 98H76', grey, 1.5, '4 4')}
+                {arrow(-62, 122, -62, 74, teal)}
+                {arrow(63, 122, 63, 98, blue)}
+                {arrow(0, 160, 0, 112, warm)}
+                {label(0, 58, 'Bolt stretches', warm)}
+              </>
+            )}
+            {label(0, 258, i ? 'Free plate +0.96 mm' : 'Plate and bolt', teal, 'middle', 15)}
+            {label(0, 284, i ? 'Free bolt +0.48 mm' : 'Same grip length', blue, 'middle', 15)}
+          </>
+        );
+      }),
+  ),
+
   'rail-gate': drawing(
     'Apply the mass limit first',
     'The lighter rail leaves 35 − 29 = 6 kg to spare. The heavier one exceeds the same limit by 9.7 kg. Check stiffness and durability separately.',
@@ -171,7 +296,7 @@ export default {
   ),
   'wet-cell': drawing(
     'Follow charge under a drop',
-    'At the anode an iron atom enters the water as an ion with two positive charges. Two electrons travel through the metal to the cathode. Moving ions carry current in the water.',
+    'At the anode an iron atom enters the water as an ion with two positive charges. Two electrons travel through the metal to the cathode. Oxygen dissolved in the water takes up the electrons there. Moving ions carry current in the water.',
     243,
     () => (
       <>
@@ -180,6 +305,8 @@ export default {
         {arrow(124, 144, 124, 83, warm)}
         {label(150, 77, 'Fe²⁺', warm)}
         {arrow(287, 139, 287, 98, teal)}
+        {label(226, 100, 'O₂', blue)}
+        {arrow(226, 106, 243, 139, blue)}
         {label(256, 89, 'OH⁻', teal)}
         {label(202, 49, 'Water')}
         {label(90, 166, 'Anode')}
@@ -197,49 +324,56 @@ export default {
     () => corrosion(11),
   ),
   'shape-index': drawing(
-    'Double both dimensions',
-    'Each side doubles. Area grows by 2² = 4 while bending inertia grows by 2⁴ = 16. With length and material fixed, bending stiffness grows faster than mass.',
-    224,
+    'Two square beams with the same bending stiffness',
+    'For the same span and load, the side ratio is the fourth root of 200 ÷ 69, about 1.30. Squaring gives 1.70 times the area. Multiply by 2700 ÷ 7850 for the mass ratio. A wider aluminium square matches the steel beam at 59% of the mass.',
+    257,
     () =>
-      pair((i) => (
-        <>
-          {plate(i ? -66 : -33, i ? 33 : 66, i ? 132 : 66, i ? 132 : 66)}
-          {i === 1 && line('M0 33V165M-66 99H66', grey, 2, '4 4')}
-          {label(0, 22, i ? 'Side 2b' : 'Side b')}
-          {label(0, 195, i ? 'Area ×4' : 'Area ×1')}
-          {label(0, 217, i ? 'Inertia ×16' : 'Inertia ×1')}
-        </>
-      )),
+      pair((i) => {
+        const side = i ? (200 / 69) ** 0.25 : 1,
+          area = side ** 2,
+          mass = i ? (area * 2700) / 7850 : 1;
+        return (
+          <>
+            {label(0, 24, i ? 'Aluminium' : 'Steel')}
+            {plate(-45 * side, 102 - 45 * side, 90 * side, 90 * side, i ? teal : blue, 0.27)}
+            {span(-45 * side, 45 * side, 114, 'Side ' + side.toFixed(2))}
+            {label(0, 201, 'Area ' + area.toFixed(2))}
+            {label(0, 232, 'Mass ' + mass.toFixed(2), i ? teal : blue)}
+          </>
+        );
+      }),
   ),
   'rank-line': drawing(
-    'Compare beam stiffness per mass',
-    'Both axes are logarithmic. The dashed line has the steel index of about 57 in SI units. Aluminium lies above it at 97. Divide the square root of modulus in pascals by density in kg/m³.',
-    246,
+    'Follow a line of equal beam index',
+    'The dashed line has the steel index of about 57 in SI units. Aluminium lies above it at 97. Ten times the density needs 100 times the modulus to keep this index fixed. The two scales are unequal, so the line looks shallower than slope 2.',
+    285,
     () => {
-      const x = (d) => 62 + 293 * Math.log10(d / 1000),
-        y = (e) => 187 - (146 * Math.log10(e / 2)) / 2.25;
+      const x = (d) => 64 + 280 * Math.log10(d / 1000),
+        y = (e) => 208 - 65 * Math.log10(e / 2),
+        guide = (d) => 200 * (d / 7850) ** 2;
+      const base = y(guide(1000)),
+        top = y(guide(10000));
       return (
         <>
-          {line('M62 35V187H355')}
-          {label(180, 22, 'Modulus (GPa) · log scale')}
-          {line(
-            trace(40, (t) => {
-              const d = 1000 * 10 ** t;
-              return [x(d), y(200 * (d / 7850) ** 2)];
-            }),
-            grey,
-            2,
-            '6 4',
-          )}
-          {dot(x(2700), y(69), 6, teal)}
-          {dot(x(7850), y(200))}
-          {label(140, 70, 'Aluminium', teal)}
-          {label(277, 43, 'Steel', blue)}
-          {label(45, y(200) + 5, '200', grey, 'end')}
-          {label(45, y(69) + 5, '69', grey, 'end')}
-          {label(62, 207, '1000')}
-          {label(355, 207, '10 000')}
-          {label(205, 233, 'Density (kg/m³) · log scale')}
+          {label(204, 22, 'Modulus (GPa) · log scale')}
+          {line('M64 36V208H344')}
+          {[10, 100].map((e) => (
+            <g key={e}>
+              {label(54, y(e) + 5, e, grey, 'end')}
+              {line('M64 ' + y(e) + 'H344', c.grid, 1)}
+            </g>
+          ))}
+          {line('M64 ' + base + 'H344V' + top, grey, 2)}
+          {line('M64 ' + base + 'L344 ' + top, blue, 3, '7 5')}
+          {label(204, base - 8, '×10 across')}
+          <g transform="translate(370 126) rotate(-90)">{label(0, 0, '×100 up')}</g>
+          {dot(x(2700), y(69), 5, teal)}
+          {dot(x(7850), y(200), 5, blue)}
+          {label(145, 89, 'Aluminium 69', teal)}
+          {label(255, 57, 'Steel 200', blue)}
+          {label(64, 231, '1000')}
+          {label(344, 231, '10 000')}
+          {label(204, 264, 'Density (kg/m³) · log scale')}
         </>
       );
     },
@@ -354,7 +488,7 @@ export default {
   ),
   'mesh-triplet': drawing(
     'Halve the mesh size twice',
-    'The two increases are 6.71 − 6.40 = 0.31 mm and 6.79 − 6.71 = 0.08 mm. Their ratio is 3.875. Smaller steps alone cannot verify the supports.',
+    'The two increases are 6.71 − 6.40 = 0.31 mm and 6.79 − 6.71 = 0.08 mm. Their ratio is 3.875. Smaller steps cannot show that the supports match the real structure. That needs validation.',
     241,
     () =>
       plot('Number of halvings', 'Tip sag (mm)', [0, 1, 2], [6.4, 6.6, 6.8], (x, y) => (
@@ -414,13 +548,44 @@ export default {
     ),
   ),
   'hoist-limits': drawing(
-    'Check mass and sag separately',
-    'A exceeds the 35 kg limit. B exceeds the sag limit of 3000 ÷ 360 = 8.33 mm. Only C meets both. Check strength and fatigue before taking it forward.',
-    274,
+    'Check all four limits for each option',
+    'A exceeds the mass limit. B sags too far. Only C passes all four checks. Life is in millions of lifts. A stays below the steel knee and C exceeds the aluminium fit range. These are model outcomes.',
+    291,
     () => (
       <>
-        {hoistBars('mass', hoist.massLimit, 5.5, 'kg', 0)}
-        {hoistBars('deflection', 3000 / hoist.deflectionDivisor, 13.7, 'mm', 136)}
+        {repeat(4, (j) => {
+          const x = [76, 161, 248, 341][j];
+          return (
+            <>
+              {label(x, 23, ['Factor', 'Sag', 'Mass', 'Life'][j])}
+              {label(x, 47, ['≥ 2', '≤ 8.33 mm', '≤ 35 kg', '≥ 2 M'][j], grey, 'middle', 14)}
+              {repeat(3, (i) => {
+                const r = results[i],
+                  pass = r.passes[['strength', 'stiffness', 'mass', 'fatigue'][j]],
+                  y = 64 + 65 * i;
+                const life =
+                  r.cycles === Infinity
+                    ? 'Knee'
+                    : r.fatigueStatus === 'Above the modelled cycle range'
+                      ? '>500 M'
+                      : (r.cycles / 1e6).toFixed(1) + ' M';
+                return (
+                  <>
+                    {j === 0 && label(18, y + 33, r.id)}
+                    {plate(x - 40, y, 80, 57, pass ? teal : warm, 0.08)}
+                    {label(
+                      x,
+                      y + 22,
+                      [r.factor.toFixed(2), r.deflection.toFixed(2), r.mass.toFixed(1), life][j],
+                    )}
+                    {label(x, y + 45, pass ? 'Pass' : 'Fail', pass ? teal : warm)}
+                  </>
+                );
+              })}
+            </>
+          );
+        })}
+        {label(200, 280, 'M = million lifts')}
       </>
     ),
   ),

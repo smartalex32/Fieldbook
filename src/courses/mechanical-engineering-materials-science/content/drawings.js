@@ -173,13 +173,15 @@ const placements = {
   'thermal-expansion-and-stress': [
     ['Free expansion', 'rail-gap'],
     ['Restraint turns strain into stress', 'rail-clamp'],
+    ['Mismatch and gradients', 'growing-joint'],
   ],
   'corrosion-and-degradation': [
     ['The corrosion cell', 'wet-cell'],
+    ['Common forms', 'rivet-area'],
     ['Defences and their limits', 'loss-faces'],
   ],
   'material-selection-indices': [
-    ['Turn a requirement into an index', 'shape-index'],
+    ['Beam and strength indices', 'shape-index'],
     ['Read the chart and rank', 'rank-line'],
   ],
   'manufacturing-processes': [
@@ -200,10 +202,12 @@ const placements = {
   ],
   'verification-and-validation-of-structures': [
     ['Estimate the order of convergence', 'mesh-triplet'],
+    ['Verification and validation are different questions', 'model-test'],
     ['Margin of safety', 'margin-span'],
   ],
   'hoist-beam-design-review': [
     ['The case', 'hoist-sections'],
+    ['The case', 'hoist-inputs'],
     ['The checks', 'hoist-limits'],
     ['What a pass does not show', 'hoist-detail'],
   ],

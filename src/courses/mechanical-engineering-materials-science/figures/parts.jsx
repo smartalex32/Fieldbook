@@ -142,7 +142,14 @@ export function bars(rows, limit, max, unit) {
           <>
             {label(22, y, name, ink, 'start')}
             {label(376, y, value + ' ' + unit, ink, 'end')}
-            {plate(22, y + 10, (354 * value) / max, 18, i ? teal : blue, 0.32)}
+            {plate(
+              22,
+              y + 10,
+              (354 * value) / max,
+              18,
+              limit === null ? (i ? teal : blue) : value > limit ? warm : blue,
+              0.32,
+            )}
           </>
         );
       })}

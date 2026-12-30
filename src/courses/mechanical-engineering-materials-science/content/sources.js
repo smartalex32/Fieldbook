@@ -125,8 +125,8 @@ export const asce7 = {
   url: 'https://www.asce.org/publications-and-news/asce-7',
 };
 export const eurocodes = {
-  label: 'European Commission JRC · Eurocodes portal, EN 1990 Basis of structural design',
-  url: 'https://eurocodes.jrc.ec.europa.eu/',
+  label: 'BSI · BS EN 1990:2002+A1:2005, Eurocode. Basis of structural design',
+  url: 'https://knowledge.bsigroup.com/products/eurocode-basis-of-structural-design',
 };
 export const corrosionCost = {
   label: 'AMPP · IMPACT Study, International Measures of Prevention, Application, and Economics of Corrosion Technologies',
@@ -168,4 +168,13 @@ export const steelDiagram = {
 export const growthThreshold = {
   label: 'Nippon Steel · Fatigue of railway axles, measured thresholds at zero stress ratio',
   url: 'https://www.nipponsteel.com/en/tech/report/nssmc/pdf/105-10.pdf#page=5',
+};
+
+export const kaiserTube = {
+  label: 'Kaiser Aluminum · Tube and Pipe Alloy 6061, typical mechanical properties',
+  url: 'https://online.kaiseraluminum.com/depot/PublicProductInformation/Document/1071/Kaiser_Aluminum_6061_Pipe_Tube.pdf#page=1',
+};
+export const galvanicSeries = {
+  label: 'NASA Kennedy Space Center · Forms of corrosion, galvanic series and dissimilar metals',
+  url: 'https://public.ksc.nasa.gov/corrosion/forms-of-corrosion/',
 };

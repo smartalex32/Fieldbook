@@ -105,7 +105,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const [showTrue, setShowTrue] = useState(initialTrue);
   const [showOffset, setShowOffset] = useState(initialUnload);
   const material = materials[materialId];
-  const { maximum, steps, sliderValue, applied } = tensileControl(material, strain);
+  const { maximum, steps, sliderValue, fromStep, applied } = tensileControl(material, strain);
   const playback = useSweep({ value: Math.min(strain, maximum), setValue: setStrain, from: 0, to: maximum, seconds: 8, steps: 12 });
   const state = tensileState(material, applied);
   const curve = tensileCurve(material, 200).map(([u, v]) => [u * 100, v]);
@@ -144,8 +144,8 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
     controls={<>
       <Select name="Material" value={materialId} onChange={setMaterialId} choices={labMaterials.map(id => [id, materials[id].name])} />
       <Slider name="Applied engineering strain" value={sliderValue} min={0} max={steps} step={1}
-        onChange={value => setStrain(value / steps * maximum)}
-        format={value => (value / steps * maximum * 100).toFixed(3) + '%'} />
+        onChange={value => setStrain(fromStep(value))}
+        format={value => (fromStep(value) * 100).toFixed(3) + '%'} />
       <div className="mech-wide mech-chips">
         <ChipToggle label="Overlay true stress–strain up to necking" checked={material.ductile && showTrue} disabled={!material.ductile} onChange={setShowTrue} />
         <ChipToggle label="Show the 0.2% offset line and the unloading path" checked={material.ductile && showOffset} disabled={!material.ductile} onChange={setShowOffset} />
@@ -177,7 +177,7 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
             stepLabel="Stretch" readout={`Run the test · ε ${(applied * 100).toFixed(3)}%`} />
         </div>
       </PlotStage>
-      <PlotStage formula={material.ductile ? 'σ_true = σ(1 + ε) to necking' : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
+      <PlotStage formula={material.ductile ? <>σ<sub>true</sub> = σ(1 + ε) to necking</> : 'σ = Eε until fracture'} status={`${fractured ? 'Last intact: ' : ''}${significant(state.stress)} MPa`} tone={statusTone}
         captionLeft="Engineering stress against strain" captionRight={material.name}>
         <LabPlot label={`Stress against strain for ${material.name}. ${fractured ? 'The last intact stress was' : 'Engineering stress is'} ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(3)} percent. Loading state: ${stage}.`}
           xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}

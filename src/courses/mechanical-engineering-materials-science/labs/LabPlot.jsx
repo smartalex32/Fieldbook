@@ -50,7 +50,7 @@ function Marker({ shape, x, y, tone, hollow }) {
 // A line chart with optional markers, vertical guides and halo-backed labels. Colours come from PlotKit tokens.
 // Inside a PlotStage the chart fits its container (one viewBox unit per CSS pixel) and puts the
 // y unit above the axis, so tick labels stay legible at 320 px.
-export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels, yTickLabels,
+export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], bands = [], xTicks, yTicks, compactXTicks, xTickLabels, yTickLabels, lastTickOffset = 0,
   xLabel, yLabel, height = 262, overlay, extraLegend = [] }) {
   const named = series.filter(line => line.name);
   const legend = [...named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone, line.dash ? 'dashed' : 'solid']), ...extraLegend];
@@ -69,7 +69,7 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
         </g>)}
         {xTickLabels && xTicks.map((tick, index) => <g key={tick} className={compactXTicks && !compactXTicks.includes(tick) ? 'wide-axis-tick' : undefined}>
           <line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
-          <text x={x(tick)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>
+          <text x={x(tick) + (index === xTicks.length - 1 ? lastTickOffset : 0)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>
         </g>)}
         {vlines.map((line, index) => <line key={'v' + index} x1={x(line.x)} x2={x(line.x)} y1={top} y2={bottom}
           stroke={line.tone} strokeWidth="1.8" strokeDasharray={line.dash ?? '6 4'} />)}

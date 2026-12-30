@@ -10,7 +10,7 @@ import { results, resultsText } from '../src/courses/mechanical-engineering-mate
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
 import {
   assembleAndSolve, beamResponse, beamSummary, compositeModulus, criticalCrackLength, eulerLoad, fatigueLife,
-  fatigueMaterials, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
+  fatigueMaterials, indexThreshold, indices, leverRule, minerDamage, parisCycles, planeStress, rankMaterials, sectionProperties,
   strainEnergyDensity, tensileControl, strengthAtLife, stressIntensity, taperedBar, tensileState, trueCurve,
 } from '../src/courses/mechanical-engineering-materials-science/labs/models.js';
 
@@ -81,6 +81,10 @@ test('tensile presets meet offset, true conversion, unloading and brittle endpoi
       assert.deepEqual(trueCurve(material), []);
     }
   }
+  const atProof = tensileControl(materials.a36, 0.00325);
+  assert.equal(atProof.sliderValue, 13);
+  assert.equal(tensileState(materials.a36, atProof.applied).regime, 'At or above the 0.2% proof point');
+  assert.equal(tensileState(materials.a36, atProof.fromStep(12)).regime, 'Below the 0.2% proof point');
   const beforeProof = tensileState(materials.a36, 0.002);
   assert.equal(beforeProof.regime, 'Below the 0.2% proof point');
   near(beforeProof.stress, 224, 0.5);
@@ -173,6 +177,10 @@ test('critical crack length inverts intensity and Paris growth follows the fixed
 test('material selectors reproduce ratios and the capstone keeps all four screen outcomes', () => {
   for (const key of Object.keys(indices)) {
     const ranked = rankMaterials(candidates, key);
+    const threshold = indexThreshold(ranked[0].score, 100);
+    assert.equal(threshold, ranked[0].score);
+    assert.ok(ranked.some(item => indices[key].score(item) >= threshold));
+    assert.ok(ranked.every(item => item.relativeMass >= 0.03 && item.relativeMass <= 30));
     near(ranked.find(item => item.id === 'a36').relativeMass, 1);
     assert.ok(ranked.every((item, index) => index === 0 || item.score <= ranked[index - 1].score));
   }
@@ -264,7 +272,7 @@ test('the planned drawings sit beside existing explanations, without duplicate k
     }
     return [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()];
   });
-  assert.equal(ids.length, 115);
+  assert.equal(ids.length, 119);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(item => item.lab).length, 18);
 });
@@ -308,13 +316,13 @@ test('thermal restraint exchanges movement for compression and batch costs cross
 
 test('the last tensile slider step breaks every preset and the preceding step carries load', () => {
   for (const material of Object.values(materials)) {
-    const { maximum, steps } = tensileControl(material, 0);
-    const last = tensileControl(material, (steps / steps) * maximum);
+    const { maximum, steps, fromStep } = tensileControl(material, 0);
+    const last = tensileControl(material, fromStep(steps));
     assert.equal(last.sliderValue, steps);
     assert.equal(last.applied, maximum);
     assert.equal(tensileState(material, last.applied).regime, 'Fractured');
     assert.equal(tensileState(material, last.applied).carriedStress, 0);
-    const previous = tensileControl(material, (steps - 1) / steps * maximum);
+    const previous = tensileControl(material, fromStep(steps - 1));
     assert.ok(tensileState(material, previous.applied).carriedStress > 0);
   }
 });

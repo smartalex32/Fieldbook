@@ -62,6 +62,8 @@ export function midspanSlope(x) {
 
 // First buckling modes from the fixed or pinned base (s = 0) to the top (s = 1).
 export function buckledOffset(s, k) {
+  if (s === 0) return 0;
+  if (s === 1) return k === 2 ? 1 : 0;
   if (k === 1) return Math.sin(Math.PI * s);
   if (k === 0.5) return (1 - Math.cos(2 * Math.PI * s)) / 2;
   if (k === 2) return 1 - Math.cos((Math.PI * s) / 2);

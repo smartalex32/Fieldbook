@@ -176,14 +176,22 @@ test('tensile and selection controls expose distinct outcomes', async ({ page })
   const trueCurve = tensile.getByRole('checkbox', { name: /Overlay true stress/ });
   await trueCurve.press('Space');
   await expect(tensile.getByText('True curve to necking (dashed)')).toHaveCount(0);
-  await tensile.getByRole('combobox', { name: 'Material' }).selectOption('alumina');
-  await tensile.getByRole('slider', { name: 'Applied engineering strain' }).press('End');
-  await expect(tensile.locator('.lab-metrics')).toContainText('Fractured');
+  for (const preset of ['a36', 'al6061', 'ti64', 'alumina']) {
+    await tensile.getByRole('combobox', { name: 'Material' }).selectOption(preset);
+    await strain.press('End');
+    await expect(tensile.locator('.lab-metrics')).toContainText('Fractured');
+    await strain.press('ArrowLeft');
+    await expect(tensile.locator('.lab-metrics')).not.toContainText('Fractured');
+  }
 
   const materials = await openLab(page, 'material-selection-indices');
   await materials.getByRole('slider', { name: /Guide-line index/ }).press('End');
-  await expect(materials.locator('.lab-metrics')).toContainText('1 of 8');
-  await materials.getByRole('combobox', { name: 'Performance index' }).selectOption('stiff-tie');
+  for (const index of ['stiff-beam', 'stiff-plate', 'strong-tie', 'strong-beam', 'stiff-tie']) {
+    await materials.getByRole('combobox', { name: 'Performance index' }).selectOption(index);
+    await expect(materials.locator('.lab-metrics')).toContainText('1 of 8');
+    await expect(materials.getByRole('img', { name: /^Material chart/ })).toHaveAccessibleName(/1 of 8 materials/);
+  }
+  await expect(materials.locator('.mech-takeaway')).toContainText('0.997');
   await expect(materials.locator('.lab-metrics').getByText('Alumina', { exact: true })).toBeVisible();
   await materials.getByRole('combobox', { name: 'Performance index' }).selectOption('strong-tie');
   await materials.getByText('Inspect material property table').press('Enter');
@@ -268,6 +276,15 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await expect(fem.getByRole('columnheader', { name: 'Signed error (%)' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
+    await fem.getByRole('slider', { name: /Tip area/ }).press('End');
+    await fem.getByRole('slider', { name: 'Number of elements' }).press('End');
+    await expect(metric('Signed tip error')).toHaveText('0.000%');
+    await expect(fem.getByText('No error to plot')).toBeVisible();
+    const plate = await openLab(page, 'stress-concentration-and-fracture');
+    await plate.getByRole('slider', { name: /Crack length/ }).press('Home');
+    await plate.getByRole('slider', { name: /Remote tensile stress/ }).press('End');
+    await expect(plate.locator('.lab-metrics')).toContainText('Yield stress reached');
+    await expect(plate.locator('.lab-metrics')).not.toContainText('Below fracture toughness');
     const crack = await openLab(page, 'crack-growth-and-damage-tolerance');
     const range = crack.getByRole('slider', { name: /Stress range/ });
     await expect(crack.getByText(/The stress ratio is R = σmin\/σmax/)).toBeVisible();
@@ -276,6 +293,8 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     for (let step = 0; step < 10; step += 1) await range.press('ArrowRight');
     await expect(crack.locator('.lab-metrics')).toContainText('28.2 mm (critical length)');
     await expect(crack.locator('.lab-metrics')).toContainText('2.8 × 10⁵');
+    await range.press('Home');
+    await expect(crack.locator('.lab-metrics')).toContainText('Below the range where this growth law applies');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
@@ -318,6 +337,9 @@ test('read the cost crossing and a quarter-turn on Mohr’s circle by keyboard',
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await expect(mohr.locator('.lab-metrics')).toContainText('70.0, -50.0 MPa');
+  await mohr.getByRole('button', { name: 'Turn to principal' }).press('Enter');
+  await expect(mohr.locator('.lab-metrics')).toContainText('94.0, 0.0 MPa');
+  await expect(mohr.getByText('Principal planes · τ = 0')).toBeVisible();
 });
 for (const width of [320, 375, 1280]) {
   for (const colorScheme of ['light', 'dark']) {

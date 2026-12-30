@@ -140,7 +140,7 @@ export function ImpactLab() {
           ? 'The box gains speed before contact. The peak exceeds twice the gentle sag.'
           : 'Without a gap the weight still arrives suddenly. The first peak is twice the gentle sag.'
       }
-      note="Solid outlines show the release. Dashed outlines show the first peak after contact. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass."
+      note="Solid outlines show the release. At the first peak the dashed box presses on the shelf through its central foot. The dashed line on the graph marks 2 mm. This energy balance ignores losses and shelf mass."
     >
       {fall(gap)}
     </Bench>
@@ -310,6 +310,8 @@ export function RailLab() {
     [support, lock] = useState('free');
   const fixed = support === 'fixed';
   const { movement, stress } = expansion(temperature, fixed);
+  const movementRow = ['Extension', movement.toFixed(2) + ' mm'];
+  const stressRow = ['Stress', stress.toFixed(1) + ' MPa'];
   return (
     <Bench
       title={fixed ? 'Ends locked' : 'One end free'}
@@ -336,10 +338,7 @@ export function RailLab() {
           />
         </>
       }
-      rows={[
-        ['Extension', movement.toFixed(2) + ' mm'],
-        ['Stress', stress.toFixed(1) + ' MPa'],
-      ]}
+      rows={fixed ? [stressRow, movementRow] : [movementRow, stressRow]}
       result={
         !temperature
           ? 'There is no expansion to resist.'
