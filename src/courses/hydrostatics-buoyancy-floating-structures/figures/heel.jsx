@@ -142,7 +142,7 @@ function Arms({start=false,shift=false}){
     {full&&<Line d={path(angles.filter(a=>a<=40),deep)+'V248Z'} color={c.primary} fill={c.primary} opacity={.19}/>}
     {start&&<>
       <Line d={path(angles,a=>.9*a*Math.PI/180)} color={c.secondary} dash="3 5" width={3}/>
-      <Label x={284} y={51} fill={c.secondary}>GM × radians</Label>
+      <Label x={304} y={41} fill={c.secondary}>GM × radians</Label>
     </>}
     {[0,1].map(i=>{
       const setting={...loadingDefaults,transverse:shift&&i?1.5:0,hullDepth:!shift&&i?.75:1.2};
@@ -155,13 +155,13 @@ function Arms({start=false,shift=false}){
         <Line d={'M'+(i?220:53)+(full?' 482h30':' 368h30')} color={color} dash={i?'6 5':undefined} width={3}/>
         <Label x={i?259:92} y={full?487:373} anchor="start">{(shift?['Centred','Shifted']:['1.20 m','0.75 m'])[i]}</Label>
         {start && <>
-          <Line d={'M'+x(contact)+' 88V248'} color={color} dash="3 4"/>
+          <Line d={'M'+x(contact)+' 76V248'} color={color} dash="3 4"/>
           <Dot x={x(contact)} y={y(arm(contact))} color={color}/>
-          <Label x={x(contact)} y={87} fill={color}>{contact.toFixed(2)}°</Label>
+          <Label x={x(contact)} y={69} fill={color}>{contact.toFixed(2)}°</Label>
         </>}
         {full&&<>
           <Dot x={x(peak)} y={y(arm(peak))} color={color}/>
-          <Label x={x(peak)} y={y(arm(peak))-13} fill={color}>{arm(peak).toFixed(3)} m</Label>
+          <Label x={x(peak)} y={y(arm(peak))+(i?26:-13)} fill={color}>{arm(peak).toFixed(3)} m</Label>
           <Dot x={x(zero)} y={248} color={color}/>
           <Label x={x(zero)+(i?18:8)} y={i?225:233} fill={color}>{zero}°</Label>
           <Push x={60} y={i?437:460} dx={x(zero)-60} both color={color}/>

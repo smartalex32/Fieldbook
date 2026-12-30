@@ -57,14 +57,17 @@ export default function TwoSections() {
         <path d={'M' + (bX - 5) + ' ' + mY + 'h10m-5 -5v10'} stroke={ink.exact} strokeWidth="2" />
         <Mark x={gX - 10} y={gY + 5} anchor="end">G</Mark>
         {angle > 0 && <Mark x={bX + 9} y={gY + 5}>Z</Mark>}
-        <Mark x={bX + 10} y={bY + 6}>{angle ? 'B′' : 'B'}</Mark>
+        {angle ? <>
+          <path d={'M'+bX+' '+bY+'L247 163'} stroke={ink.water} />
+          <Mark x={247} y={184} anchor="middle">B′</Mark>
+        </> : <Mark x={bX + 10} y={bY + 6}>B</Mark>}
         <Mark x={bX + 10} y={mY + 5}>M</Mark>
         <Mark x={kX - 9} y={kY + 19} anchor="end">K</Mark>
         <Arrow from={[gX,gY+6]} to={[gX,gY+49]} tone={ink.model}/>
         {angle > 0 && <>
-          <path d="M74 75L139 104M330 157L274 124" stroke={ink.hull}/>
+          <path d="M74 75L139 104M337 162L274 124" stroke={ink.hull}/>
           <Mark x={71} y={67} anchor="middle">Comes out</Mark>
-          <Mark x={332} y={176} anchor="middle">Goes under</Mark>
+          <Mark x={331} y={184} anchor="middle">Goes under</Mark>
         </>}
         <Mark x={centre} y={211} anchor="middle">{angle ? name + ' · ' + angle + '°' : name}</Mark>
       </g></g>;

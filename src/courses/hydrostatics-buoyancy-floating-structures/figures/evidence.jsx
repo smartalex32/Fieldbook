@@ -41,7 +41,7 @@ function Quadrature({curved=false}){
       <Line d={`M${x(position)} ${205-area*96}V205`} dash="3 4"/>
       <Dot x={x(position)} y={205-area*96}/>
       <Label x={x(position)} y={230}>{position} m</Label>
-      {curved&&<Label x={x(position)+(1-i)*22} y={163}>×{i===1?4:1}</Label>}
+      {curved&&<Label x={x(position)+(i===2?-22:22)} y={163}>×{i===1?4:1}</Label>}
     </g>)}
     <Label x={209} y={260}>Position from middle</Label>
   </>;
@@ -73,7 +73,7 @@ function Layers({volume=false}){
 function Basin(){
   return <>
     <Label x={200} y={23}>Prediction · 0.500 m</Label>
-    <Line d="M158 34V195" color={c.accent} dash="4 4"/>
+    <Line d="M158 30V39M158 68V98M158 130V183" color={c.accent} dash="4 4"/>
     <Label x={210} y={60}>A agrees · 0.510 ± 0.020 m</Label>
     <Box x={106} y={73} w={208} h={18} color={c.secondary}/><Dot x={210} y={82}/>
     <Label x={210} y={121}>B falls outside · 0.520 ± 0.005 m</Label>
@@ -135,15 +135,16 @@ function Platforms(){
     <Box x={326} y={53} w={37} h={218}/>
     <Hatch x={327} y={232} w={35} h={38} color={c.accent}/>
     <Line d="M20 103H119M154 103H174M238 103H258M326 103H363" color={c.primary} width={6}/>
-    {[[70,84,119],[206,79,170],[344,213,187]].map(([x,g,b])=><g key={x}>
-      <Dot x={x} y={g} color={c.accent}/><Label x={x-17} y={g+5}>G</Label>
-      <Dot x={x} y={b}/><Label x={x+17} y={b+5}>B</Label>
+    {[[70,84,119,53,87],[206,79,170,189,206],[344,213,187,307,307]].map(([x,g,b,gLabel,bLabel])=><g key={x}>
+      {x === 344 && <Line d="M318 213H344M318 187H344"/>}
+      <Dot x={x} y={g} color={c.accent}/><Label x={gLabel} y={g+5}>G</Label>
+      <Dot x={x} y={b}/><Label x={bLabel} y={bLabel === x ? b-12 : b+5}>B</Label>
     </g>)}
     <Label x={70} y={165}>Waterplane</Label>
     <Line d="M30 148L34 106" color={c.primary}/>
-    <Line d="M183 227L165 202M257 247L329 249"/>
+    <Line d="M183 227L165 202M292 264L329 253"/>
     <Label x={151} y={243}>Submerged pontoons</Label>
-    <Label x={269} y={269}>Low ballast</Label>
+    <Label x={233} y={269}>Low ballast</Label>
   </>;
 }
 

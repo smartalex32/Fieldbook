@@ -59,7 +59,7 @@ function Corners() {
       const [x,y]=project(p);
       return <g key={i}>
         <circle cx={x} cy={y} r="6" stroke={c.secondary} strokeWidth="3" fill={p[1]<=section.waterline?c.secondary:c.plot}/>
-        <Label x={x+(i<2?-18:18)} y={y+(i===2?16:6)}>{i+1}</Label>
+        <Label x={x+[-18,-5,18,19][i]} y={y+[6,26,18,-4][i]}>{i+1}</Label>
       </g>;
     })}
     {section.wetHull.filter(p=>p[1]===section.waterline).map(p=>{

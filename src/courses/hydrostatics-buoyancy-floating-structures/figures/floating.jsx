@@ -39,9 +39,9 @@ function Draft() {
       <rect x="-91" y="33" width="182" height="182" fill={c.primary} opacity=".10"/>
       <Line d={'M-65 33V40l-5 4 10 4-5 4V'+y+'H65V52l5-4-10-4 5-4V33'} color={c.ink} width={3} />
       <Line d="M-91 58h182M-91 178h182" dash="3 4" />
-      <Label x={0} y={63}>0.480 m</Label>
+      <Label x={0} y={49}>0.480 m</Label>
       <Label x={0} y={i?y-10:166}>{draft.toFixed(3)} m</Label>
-      {i && <Label x={0} y={184}>0.500 m</Label>}
+      {i && <Label x={0} y={201}>0.500 m</Label>}
     </>;
   }}</Pair>;
 }

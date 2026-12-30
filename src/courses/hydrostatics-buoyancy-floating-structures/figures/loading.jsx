@@ -8,7 +8,7 @@ function Ledger({ ballastMass = 0, register = false }) {
   return <>
     <Water x={20} y={y(draft)} w={212} h={210-y(draft)}/>
     <Box x={35} y={84} w={182} h={126}/>
-    <Line d="M126 47V210" dash="4 4" />
+    <Line d={ballastMass ? 'M126 47V158M126 182V210' : 'M126 47V210'} dash="4 4" />
     <Box x={103} y={33} w={46} h={28} color={c.accent}/>
     <Line d="M103 61V84M149 61V84"/>
     <Line d="M149 47H244M188 126L235 139H245" dash="4 4"/>
@@ -65,8 +65,8 @@ function Camera({ tether = false }) {
         <Label x={20} anchor="start" y={i?194:59}>12.26 N</Label>
         <Label x={27} anchor="start" y={i?215:79}>{i?'down':'up'}</Label>
       </>:<>
-        <Push x={-57} y={81} dy={94} both color={c.axis}/>
-        <Label x={-57} y={134}>1 m</Label><Label x={0} y={65}>0.10 m²</Label>
+        <Push x={-72} y={81} dy={94} both color={c.axis}/>
+        <Label x={-47} y={134}>1 m</Label><Label x={0} y={65}>0.10 m²</Label>
         <Label x={0} y={207}>{result.displacedMass} kg displaced</Label>
       </>}
     </>;
