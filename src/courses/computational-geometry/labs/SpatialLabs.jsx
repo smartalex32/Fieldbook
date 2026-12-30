@@ -384,14 +384,13 @@ function TestAxis({ result, offset, x, y }) {
   const rotated = result.axis === 'Short axis';
   const along = (d) => (rotated ? [-0.8 * d, 0.6 * d] : [d, 0]);
   const [a, b] = result.intervalsMetres;
-  const axisLabel = rotated ? along(3.9) : along(-1);
   return (
     <>
       <Segment points={[along(-1.45), along(4.55)]} x={x} y={y} tone={c.ink} width={1.25} dashed />
       {[a[1], b[0]].map((d, i) => (
         <Mark key={i} point={along(d)} x={x} y={y} tone={c.accent} />
       ))}
-      <HaloLabel x={x(axisLabel[0])} y={rotated ? y(3.55) : y(1.65)} className="geometry-label">
+      <HaloLabel x={x(rotated ? -2.1 : -1)} y={rotated ? y(3.55) : y(1.65)} className="geometry-label">
         {result.axis}
       </HaloLabel>
       {[0, offset].map((d, i) => {
