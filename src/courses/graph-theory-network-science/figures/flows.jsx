@@ -1,5 +1,5 @@
 import React from 'react';
-import { across, column, pairs, row, traffic } from '../labs/cases.js';
+import { across, column, cycle, pairs, ring, row, traffic } from '../labs/cases.js';
 import { flowLab, matchingLab, rerouteCrate } from '../labs/flow-model.js';
 import { blue, grey, label, line, Mesh, Net, orange, pair, teal } from './parts.jsx';
 
@@ -85,7 +85,17 @@ function Crates({ cut = false }) {
   return (
     <>
       {cut && (
-        <rect x={7} y={11} width={169} height={225} rx={25} fill={blue} fillOpacity={0.09} stroke={blue} strokeDasharray="5 4" />
+        <rect
+          x={7}
+          y={11}
+          width={169}
+          height={225}
+          rx={25}
+          fill={blue}
+          fillOpacity={0.09}
+          stroke={blue}
+          strokeDasharray="5 4"
+        />
       )}
       <Net
         pos={{ S: [37, 123], A: [140, 40], B: [140, 202], C: [258, 89], T: [357, 165] }}
@@ -137,17 +147,71 @@ function Reroute() {
   return [booked, change, after].map((active, i) => (
     <g key={i} transform={'translate(0 ' + i * 145 + ')'}>
       {label(200, 17, ['First booking · 1 crate/h', 'Change · cancel A to B', 'New bookings · 2 crates/h'][i])}
-      <Net pos={{ S: [38, 84], A: [200, 52], B: [200, 117], T: [362, 84] }}
-        edges={i === 1 ? change : roads} directed
+      <Net
+        pos={{ S: [38, 84], A: [200, 52], B: [200, 117], T: [362, 84] }}
+        edges={i === 1 ? change : roads}
+        directed
         style={(u, v) => ({
           tone: u + v === 'BA' ? orange : active.includes(u + v) ? teal : grey,
           dashed: !active.includes(u + v),
-        })} />
+        })}
+      />
     </g>
   ));
 }
 
+function Roads() {
+  return (
+    <>
+      {line([200, 36], [200, 174], grey, true)}
+      {label(200, 16, 'Cut')}
+      <Net
+        pos={{ D: [41, 106], A: [121, 60], B: [121, 151], C: [279, 60], E: [279, 151], S: [359, 106] }}
+        edges={['DA', 'DB', 'AC', 'BE', 'CS', 'ES']}
+        directed
+        style={(u, v, j) => (j === 2 || j === 3 ? { tone: teal } : {})}
+      />
+      {label(41, 65, 'Depot')}
+      {label(359, 65, 'Shop')}
+      {label(157, 37, '5', teal)}
+      {label(157, 129, '3', teal)}
+      {label(200, 203, '5 + 3 = 8 boxes per hour')}
+    </>
+  );
+}
+function Ramsey() {
+  return (
+    <>
+      {label(200, 20, 'A knows B, C and D')}
+      <Net
+        pos={{ A: [200, 108], B: [200, 55], C: [90, 150], D: [310, 150] }}
+        r={14}
+        edges={['AB', 'AC', 'AD', 'BC', 'CD', 'DB']}
+        style={(u, v, i) => (i < 3 ? { tone: teal, bold: true } : { dashed: true })}
+      />
+      {pair((i) => (
+        <>
+          {label(100, 204, i ? 'Strangers' : 'Acquaintances')}
+          <Net pos={ring('ABCDE', 100, 305, 73)} edges={cycle(i ? 'ACEBD' : 'ABCDE')} r={14} />
+        </>
+      ))}
+    </>
+  );
+}
+
 export default {
+  'ramsey-six': [
+    'Which three people form a group?',
+    'Above, any dashed pair who know each other make a triangle with A. If none do, B, C and D are strangers to one another. Below, neither the five-person cycle nor its complement has a triangle.',
+    404,
+    Ramsey,
+  ],
+  'road-cut': [
+    'How many boxes can cross?',
+    'Every box going from depot D to shop S crosses the dashed cut. The two crossing roads can carry at most eight boxes per hour together.',
+    226,
+    Roads,
+  ],
   'undo-shipment': [
     'Cancel a booking to ship one more crate',
     'Each road carries at most one crate per hour. Dashed roads are empty. Follow S to B, undo A to B, then add A to T. The two final routes go via A and via B.',
@@ -162,7 +226,7 @@ export default {
   ],
   'shared-gate': [
     'How many different jobs are available?',
-    'All three workers together can reach only J1 and J2. Even if every job goes to someone, 3 − 2 = 1 worker must wait.',
+    'The rings mark the only jobs these three workers can do, J1 and J2. Even if every job goes to someone, 3 − 2 = 1 worker must wait.',
     257,
     () => <Cover short />,
   ],
@@ -231,7 +295,7 @@ export default {
   ],
   'timetable-bounds': [
     'How many slots might be saved?',
-    'Four classes conflict in every pair. They require at least four slots. A valid timetable using six leaves a gap of 6 − 4 = 2. It might still be optimal.',
+    'Four classes conflict in every pair. They require at least four slots. A valid timetable using six leaves a gap of 6 − 4 = 2. The conflicts of E and F are not drawn, so this picture alone cannot tell whether they could share a slot.',
     241,
     () => (
       <>

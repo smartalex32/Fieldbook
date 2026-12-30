@@ -106,6 +106,6 @@ export const dynamics = [
       ['A three-state rank test has two independent columns. Is the model controllable?', 'No. It needs rank 3. Two independent directions cannot span the three-state space.'],
     ],
     check: ['Which check is still necessary after finding a perfect state matching?', ['Every state is reachable from an input', 'Every state has the same phase angle', 'Every state has the same number of links'], 0, 'Matching covers the generic rank part. Inputs still need a directed route to all states.'],
-    sources: [cornell('§21.5'), paper('Arenas et al., Synchronization in complex networks', '10.1016/j.physrep.2008.09.002'), paper('Liu, Slotine and Barabási, Controllability of complex networks', '10.1038/nature10011'), paper('Pequito et al., Structural controllability and observability, §2', '10.1155/2014/676313')],
+    sources: [cornell('§21.5'), paper('Arenas et al., Synchronization in complex networks', '10.1016/j.physrep.2008.09.002'), paper('Liu, Slotine and Barabási, Controllability of complex networks', '10.1038/nature10011'), paper('Zufiria et al., Mathematical Foundations for Efficient Structural Controllability and Observability Analysis of Complex Systems, §§2, 3.1.1 and 3.2', '10.1155/2014/676313')],
   }),
 ];
