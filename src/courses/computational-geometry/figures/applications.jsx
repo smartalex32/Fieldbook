@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { doorway } from '../labs/constructions.js';
 import { Areas, Boundary, Tetrahedron } from './foundations.jsx';
 import { blue, grey, label, orange, plane, teal } from './parts.jsx';
 
 export function Door({ margin = 10, bare = false }) {
+  const clip = useId();
   const { width, inset, spare } = doorway(margin);
   const p = plane(200, 148, 146);
   return (
@@ -24,23 +25,24 @@ export function Door({ margin = 10, bare = false }) {
       ))}
       {p.ring([0, 0], 0.55, blue, false, 0.15)}
       {p.ring([0, 0], inset, orange, true)}
-      {!bare && p.box(-Math.abs(spare) / 2, -0.75, Math.abs(spare), 1.5, spare < 0 ? orange : teal, 0.32)}
-      {p.line(
-        [
-          [-0.7, 0.86],
-          [0.7, 0.86],
-        ],
-        grey,
-        false,
-        1.5,
-      )}
-      {p.text([0, 0.86], width.toFixed(2) + ' m opening')}
-      {p.text([0, 0.32], 'Disk · 1.10 m')}
-      {label(
-        200,
-        282,
-        bare ? 'Bare gap · 0.30 m' : (spare < 0 ? 'Overlap' : 'Centre strip') + ' · ' + Math.abs(spare).toFixed(2) + ' m',
-      )}
+      {!bare && spare > 0 && p.box(-spare / 2, -0.75, spare, 1.5, teal, 0.32)}
+      {!bare && spare === 0 && p.line([[0, -0.75], [0, 0.75]], orange, true)}
+      {spare < 0 && <>
+        <defs><clipPath id={clip}>
+          <rect x={0} y={0} width={200 - 146 * width / 2} height={290} />
+          <rect x={200 + 146 * width / 2} y={0} width={100} height={290} />
+        </clipPath></defs>
+        <circle cx={200} cy={148} r={146 * inset} clipPath={`url(#${clip})`} fill={orange} />
+        {label(200, 267, 'Overlap · ' + (-spare / 2).toFixed(2) + ' m each side', orange)}
+      </>}
+      {p.line([[-0.7, 0.8], [0.7, 0.8]], grey, false, 1.5)}
+      {[-0.7, 0.7].map(x => <g key={x}>{p.line([[x, 0.76], [x, 0.84]], grey)}</g>)}
+      {label(200, 15, width.toFixed(2) + ' m opening')}
+      {label(59, 137, 'Disk', blue)}
+      {label(59, 159, '1.10 m', blue)}
+      {p.line([[-0.85, -0.17], [-0.45, -0.17]], blue, false, 1.5)}
+      {label(200, 290, bare ? 'Bare gap · 0.30 m' : spare > 0 ? 'Centre strip · ' + spare.toFixed(2) + ' m' :
+        spare === 0 ? 'Contact only · 0.00 m' : 'No centre strip')}
     </>
   );
 }
