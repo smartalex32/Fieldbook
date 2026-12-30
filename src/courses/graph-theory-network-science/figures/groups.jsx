@@ -135,7 +135,7 @@ export default {
     202,
     () => (
       <>
-        <Path y={50} directed style={(u, v, i) => ({ tone: i ? orange : blue, text: i ? '5 min' : '8 min', dy: -23 })} />
+        <Path y={50} directed style={(u, v, i) => ({ tone: i ? orange : blue, text: i ? 'at minute 5' : 'at minute 8', dy: -23 })} />
         {line([40, 139], [360, 139])}
         {[0, 5, 8, 10].map((v) => (
           <g key={v}>

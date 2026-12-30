@@ -2,7 +2,7 @@ import React from 'react';
 import { hubBrokerCentre, smallWeb, twoClusterMesh } from '../labs/fixtures.js';
 import { clustering } from '../labs/graph-core.js';
 import { measures, rank } from '../labs/centrality-model.js';
-import { blue, label, line, Mesh, meshPos, Net, Path, teal } from './parts.jsx';
+import { blue, ink, label, line, Mesh, meshPos, Net, Path, teal } from './parts.jsx';
 
 function Leaders() {
   const scores = ['degree', 'closeness', 'betweenness'].map((key) => rank(measures[key].score(hubBrokerCentre))[0]);
@@ -22,7 +22,11 @@ function Leaders() {
       <Net pos={pos} edges={hubBrokerCentre.edges} rings={scores.map(([v]) => v)} />
       {scores.map(([v, value], i) => (
         <g key={v}>
-          {label(200, 263 + i * 27, v + ' · ' + ['Degree', 'Closeness', 'Route credit'][i] + ' = ' + Number(value.toFixed(5)))}
+          {label(
+            200,
+            263 + i * 27,
+            v + ' · ' + ['Degree', 'Closeness', 'Betweenness'][i] + ' = ' + Number(value.toFixed(5)),
+          )}
         </g>
       ))}
     </>
@@ -33,7 +37,11 @@ function Split() {
   const pos = { A: [200, 31], B: [41, 113], C: [200, 195], D: [359, 113] };
   return (
     <>
-      <Net pos={pos} edges={['BA', 'AD', 'BC', 'CD']} style={(u, v, i) => ({ tone: i < 2 ? blue : teal, dashed: i >= 2 })} />
+      <Net
+        pos={pos}
+        edges={['BA', 'AD', 'BC', 'CD']}
+        style={(u, v, i) => ({ tone: i < 2 ? blue : teal, dashed: i >= 2 })}
+      />
       {label(200, 83, 'Via A · ½')}
       {label(200, 144, 'Via C · ½')}
     </>
@@ -75,12 +83,75 @@ function Triangles() {
           opacity=".22"
         />
       ))}
-      <Mesh values={Object.fromEntries(Object.entries(local).map(([v, x]) => [v, x === 1 ? '1' : x > 0.5 ? '⅔' : '⅓']))} />
+      <Mesh
+        values={Object.fromEntries(Object.entries(local).map(([v, x]) => [v, x === 1 ? '1' : x > 0.5 ? '⅔' : '⅓']))}
+      />
+    </>
+  );
+}
+
+function EigenMesh() {
+  const scores = measures.eigenvector.score(twoClusterMesh);
+  const sum = scores.B + scores.C + scores.E;
+  return (
+    <>
+      <Mesh rings={['D']} style={(a, b) => (a === 'D' || b === 'D' ? { tone: teal, bold: true } : {})} />
+      {Object.entries(meshPos).map(([v, [x, y]]) => (
+        <g key={v}>{label(x, y + (y > 110 ? 36 : -36), scores[v].toFixed(4))}</g>
+      ))}
+      {label(200, 240, 'B + C + E ≈ ' + sum.toFixed(3))}
+      {label(200, 268, '≈ ' + (sum / scores.D).toFixed(2) + ' × ' + scores.D.toFixed(4) + ' at D')}
+    </>
+  );
+}
+
+function HubRoles() {
+  return (
+    <>
+      {label(91, 21, 'Hubs')}
+      {label(309, 21, 'Authorities')}
+      <Net
+        pos={{ A: [91, 70], B: [91, 163], C: [309, 70], D: [309, 163] }}
+        directed
+        edges={['AC', 'AD', 'BC']}
+        squares={['C', 'D']}
+        colours={{ C: teal, D: teal }}
+        rings={['A', 'C']}
+      />
+      {label(91, 209, 'A points to both')}
+      {label(309, 209, 'Both point to C')}
+    </>
+  );
+}
+function Distances() {
+  return (
+    <>
+      {label(200, 22, 'Hops from B')}
+      <Path nodes="ABCD" rings={['B']} values={[1, 0, 1, 2]} />
+      {label(200, 151, 'Degree 2 · Closeness 3 ÷ 4 = 0.75')}
     </>
   );
 }
 
 export default {
+  'degree-closeness': [
+    'Local links and all the distances',
+    'B has two neighbours. To reach the three other stops takes 1 + 1 + 2 = 4 hops in total. Divide three by four for closeness.',
+    175,
+    Distances,
+  ],
+  'hub-roles': [
+    'Outgoing and incoming links',
+    'Read the arrows from hubs to authorities. A links to both authorities. C receives links from both hubs. The two roles reward different pages.',
+    233,
+    HubRoles,
+  ],
+  'eigen-mesh': [
+    'How much comes from the neighbours of D?',
+    'Add the scores at B, C and E along the heavy links. Their sum is about 2.81 times the score at D. The same multiplier works at every vertex.',
+    294,
+    EigenMesh,
+  ],
   'contact-count': [
     'Two people tie for the most calls',
     'Each link is one call. B and C each take part in two calls. The counts 1 + 2 + 2 + 1 give six ends for three calls.',
@@ -119,7 +190,7 @@ export default {
         <Path nodes="AB" x0={129} x1={310} directed y={47} style={() => ({ tone: blue })} />
         {['Start', 'Follow', 'Restart'].map((v, i) => (
           <g key={i}>
-            {label(50, 100 + 48 * i, v)}
+            {label(68, 100 + 48 * i, v, ink, 'end')}
             {[
               [0.5, 0.5],
               [0.25, 0.75],
@@ -152,7 +223,13 @@ export default {
     'Only AB, BC and AC are reachable. They cover three of six pairs. Their mean distance is (1 + 1 + 2) ÷ 3 = 4/3 hops. D adds no zero-length route.',
     161,
     () => (
-      <Path nodes="ABCD" edges={['AB', 'BC']} squares={['D']} values={['0 hops', '1 hop', '2 hops', 'No route']} rings={['A']} />
+      <Path
+        nodes="ABCD"
+        edges={['AB', 'BC']}
+        squares={['D']}
+        values={['0 hops', '1 hop', '2 hops', 'No route']}
+        rings={['A']}
+      />
     ),
   ],
 };

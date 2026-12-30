@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { communityLab, degreePairs } from './community-model.js';
+import { communityLab, degreePairs, meanNeighbourDegrees } from './community-model.js';
 import { format } from './graph-core.js';
 import { DataTable, GraphView, tones } from './lab-kit.jsx';
 
@@ -12,6 +12,9 @@ export default function Community({ motifs = false }) {
   const [seed, setSeed] = useState(6);
   const result = useMemo(() => communityLab({ pIn, pOut, resolution, seed }), [pIn, pOut, resolution, seed]);
   const { graph, community } = result;
+  const interpretation = pIn === 1 && pOut === 1 ? 'Every pair is linked. There is no division to find.'
+    : pIn === pOut ? 'Links ignore the blocks. Any patterns in the links arise by chance.'
+    : pOut > pIn ? 'Links favour different blocks.' : 'Links favour the same block. Look for dense squares along the diagonal.';
   const score = value => graph.edges.length ? format(value, 5) : 'Not defined';
   const ordered = [...graph.nodes].sort((a, b) => community[a] - community[b] || a.localeCompare(b));
   const positions = Object.fromEntries(graph.nodes.map((node, i) => [node, [36 + 54 * (i % 10), 58 + Math.floor(i / 10) * 129]]));
@@ -43,16 +46,16 @@ export default function Community({ motifs = false }) {
       <Slider name="Seed (integer)" min={1} max={40} value={seed} onChange={setSeed} />
     </div>
     <p className="lab-caption">{motifs ? 'This draw has ' + result.triangles + ' triangles. ' + (result.assortativity == null ? 'There is no variation in degrees at edge ends to compare.' : 'Degree correlation is ' + format(result.assortativity, 5) + '.') : graph.edges.length
-      ? `Both partitions agree on ${format(100 * result.agreement, 1)}% of vertex pairs in this draw. Look for dense squares along the diagonal.`
+      ? interpretation
       : 'There are no links. Each vertex stands alone and the blank matrix carries no evidence for grouping.'}</p>
     <Metrics items={motifs ? [
       ['Triangle count', result.triangles], ['Degree correlation', result.assortativity == null ? 'No variation' : format(result.assortativity, 5)],
     ] : [
       ['Detected groups', result.detectedCount], ['Detected modularity', score(result.detectedQ)],
       ['Planted modularity', score(result.plantedQ)], ['Singleton modularity', score(result.singletonQ)],
-      ['Pair agreement', format(result.agreement, 5)],
+      ['Pair agreement', format(100*result.agreement, 1)+'%'], ['Expected by chance',format(100*result.chance,1)+'%'],
     ]} />
-    <p className="lab-model-note">Three groups of ten sites. Each pair gets one independent chance of a link. {motifs ? 'Each triangle counts once. Changing the seed redraws the links and can change degrees. This comparison does not hold degrees fixed.' : 'A fixed-order Louvain search proposes groups. Pair agreement counts pairs grouped together by both partitions or apart in both. Modularity needs at least one link. The search can miss the highest score.'}</p>
+    <p className="lab-model-note">Three groups of ten sites. Each pair gets one independent chance of a link. {motifs ? 'Each triangle counts once. Changing the seed redraws the links and can change degrees. This comparison does not hold degrees fixed.' : 'A fixed-order Louvain search proposes groups. Pair agreement counts pairs grouped together by both partitions or apart in both. For the chance comparison, shuffle memberships while keeping group sizes. Many small groups can raise agreement simply because most pairs are apart. Modularity needs at least one link. The search can miss the highest score.'}</p>
     {motifs ? <DataTable label="Degrees across each link" columns={['Degree pair', 'Ordered pairs']}
       rows={degreePairs(graph).map(({ x, y, count }) => [x + ' to ' + y, count])} /> : <DataTable label="Community memberships" columns={['Vertex', 'Planted block', 'Detected group']}
       rows={graph.nodes.map(node => [node, graph.planted[node] + 1, community[node] + 1])} />}
@@ -61,6 +64,11 @@ export default function Community({ motifs = false }) {
 
 function MotifPlots({ result: { graph, triangles, assortativity } }) {
   const pairs = degreePairs(graph);
+  const means = meanNeighbourDegrees(pairs);
+  const ticks = pairs.every(p=>p.x<=12) ? [0,4,8,12] : [0,10,20,30];
+  const domain = [0,ticks.at(-1)];
+  const maxCount = Math.max(1,...pairs.map(p=>p.count));
+  const radius = count => 8*Math.sqrt(count/Math.max(12,maxCount));
   // Keep the same unit for the two prompted draws. Bundle dense draws so
   // that even the complete graph (4,060 triangles) fits on a small screen.
   const unit = triangles <= 100 ? 1 : triangles <= 1000 ? 10 : 50;
@@ -80,15 +88,19 @@ function MotifPlots({ result: { graph, triangles, assortativity } }) {
       </svg>
     </PlotStage>
     <PlotStage formula="Degree pairs" status={assortativity == null ? 'No variation' : 'r = ' + format(assortativity, 5)}
-      captionLeft={pairs.length ? 'Count each link both ways. Repeated pairs share a dot. The diagonal joins equal degrees.' :
+      captionLeft={pairs.length ? 'Count each link both ways. Dot area counts pairs. The line joins mean second degrees at each first degree.' :
         'There are no links, so there are no degree pairs to compare.'}>
       <Axes label="Degrees at opposite ends of each link" fitContainer height={240} xLabel="First degree" yUnit="Second degree"
-        xTicks={[0, 10, 20, 30]} yTicks={[0, 10, 20, 30]} xDomain={[0, 30]} yDomain={[0, 30]}>
+        xTicks={ticks} yTicks={ticks} xDomain={domain} yDomain={domain}>
         {(x, y) => <>
-          <line x1={x(0)} y1={y(0)} x2={x(30)} y2={y(30)} stroke="var(--muted)" strokeDasharray="4 4" />
-          {pairs.map(p => <circle key={p.x + '-' + p.y} cx={x(p.x)} cy={y(p.y)} r={3} fill={tones[1]} />)}
+          {pairs.map(p => <circle key={p.x + '-' + p.y} cx={x(p.x)} cy={y(p.y)} r={radius(p.count)} fillOpacity={0.54} fill={tones[1]} />)}
+          <polyline fill="none" stroke={tones[0]} strokeWidth="2.5" points={means.map(([a,b])=>[x(a),y(b)].join(',')).join(' ')}/>
+          {means.map(([a,b])=><circle key={a} cx={x(a)} cy={y(b)} r={3} fill={tones[0]}/>)}
         </>}
       </Axes>
+      {!!pairs.length && <div className="extra-legend">{[...new Set([Math.ceil(maxCount/4), maxCount])].map(n=><span key={n}>
+        <svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r={radius(n)} fillOpacity={0.54} fill={tones[1]}/></svg>
+        {n} {n===1?'pair':'pairs'}</span>)}</div>}
     </PlotStage>
   </StagePair>;
 }

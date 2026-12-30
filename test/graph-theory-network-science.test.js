@@ -380,7 +380,7 @@ test('all graph drawings follow a named concept and the lesson keeps its own lab
       ids.push(...[figure].flat());
     }
   }
-  assert.equal(ids.length, 105);
+  assert.equal(ids.length, 108);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
   assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),
@@ -493,11 +493,13 @@ test('seeded draws match the claims at both ends of each comparison', () => {
   const changed = measure(wattsStrogatz(40,4,.1,12));
   near(changed.averagePath / ring.averagePath, .628, .001);
   near(changed.clustering / ring.clustering, .602, .001);
-  assert.deepEqual([12,13].map(seed => measure(barabasiAlbert(40,2,seed)).maxDegree), [12,14]);
+  assert.deepEqual([12,14].map(seed => {const draw = measure(barabasiAlbert(40,2,seed)); return [draw.maxDegree,draw.m]}), [[12,76],[20,76]]);
   const community = (seed,pOut=.07,resolution=1) => communityLab({seed,pOut,resolution,pIn:.65});
   assert.deepEqual([6,7].map(seed => community(seed).triangles), [85,88]);
   assert.equal(community(6,.65,2).detectedCount,22);
   near(community(6,.65).agreement,.55862,.00001);
+  near(community(6,.65).chance,.569,.0006);
+  near(community(6,.65,2).chance,.680,.0006);
 });
 
 test('the express route replaces just one of eighty links and the close-up shows three neighbour pairs', () => {

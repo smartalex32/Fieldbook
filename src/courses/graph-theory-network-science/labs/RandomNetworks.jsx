@@ -5,11 +5,20 @@ import { format } from './graph-core.js';
 import {
   barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, measure, poissonCcdf, wattsStrogatz, wsSweep,
 } from './random-model.js';
-import { ChartLines, DataTable, GraphView, ScoreBars, circlePositions, tones } from './lab-kit.jsx';
+import { ChartLines, DataTable, GraphView, ScoreBars, Select, circlePositions, tones } from './lab-kit.jsx';
 
 const generators = [
   ['er', 'Erdős–Rényi'], ['ws', 'Watts–Strogatz'], ['ba', 'Barabási–Albert'],
 ];
+
+function ringLink(u, v, n, k) {
+  // Vertex indices increase clockwise. Bow longer local links inward.
+  const step = (Number(v.slice(1)) - Number(u.slice(1)) + n) % n;
+  const distance = Math.min(step, n-step);
+  if (distance > k/2) return {stroke:'var(--chart-primary)',strokeDasharray:'7 3',strokeWidth:2.5,opacity:1};
+  const bend = distance === 1 || n > 60 ? 0 : (step < n/2 ? 1 : -1)*(distance-1)*26;
+  return {bend,strokeWidth:n <=60 ? 2 : 1.25,opacity:0.85};
+}
 
 function ratioFinding(result, ring) {
   const distance = result.averagePath / ring.averagePath;
@@ -21,6 +30,7 @@ function ratioFinding(result, ring) {
 
 export default function RandomNetworks({ initialModel = 'er', statisticsOnly = false }) {
   const model = initialModel;
+  const [scale, setScale] = useState('linear');
   const [n, setSize] = useState(40);
   const [mean, setMean] = useState(2);
   const [k, setDegree] = useState(4);
@@ -46,10 +56,10 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
   return <LabInstrument className="graph-lab">
     <StagePair>
       <PlotStage formula={statisticsOnly ? "Independent pairs" : generators.find(([key]) => key === model)[1]} status={result.m + ' edges'}
-        captionLeft={result.m ? `Seed ${seed} · ${n} vertices in ${result.componentCount} connected ${result.componentCount === 1 ? 'component' : 'components'}.` :
+        captionLeft={result.m ? `Seed ${seed} · ${n} vertices in ${result.componentCount} connected ${result.componentCount === 1 ? 'component' : 'components'}.` + (ring ? ' Dashed links span more than ' + k/2 + ' ring steps and act as shortcuts.' : '') :
           'All vertices are isolated. No distinct pair has a path, so no mean distance can be measured.'}>
         <GraphView label={`Seeded graph draw in circular vertex order with ${result.m} edges`} nodes={graph.nodes}
-          positions={circlePositions(graph.nodes, 280, 130, 230, 133)} edges={graph.edges.map(([u, v]) => [u, v])} compact />
+          positions={circlePositions(graph.nodes, 280, 130, 230, 133)} edgeStyle={ring ? (u,v)=>ringLink(u,v,n,k) : undefined} edges={graph.edges.map(([u, v]) => [u, v])} compact />
       </PlotStage>
        {statisticsOnly ? <PlotStage formula="Pairs of vertices" status={reachable + ' of ' + pairTotal}
         captionLeft="Each bar is a share of all distinct pairs. Mean distance counts only the pairs with a path.">
@@ -58,7 +68,7 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
         ]}/>
       </PlotStage> : model === 'er' ? <ErSweep data={sweep} mean={mean} share={result.giantFraction} /> :
         model === 'ws' ? <WsSweep data={sweep} rewire={rewire} /> :
-          <DegreeTail observed={observed} reference={reference} high={n-1} maximum={result.maxDegree} />}
+          <DegreeTail log={scale === 'log'} observed={observed} reference={reference} high={n-1} maximum={result.maxDegree} />}
     </StagePair>
     <div className="graph-controls">
       <Slider name="Graph size (vertices)" min={20} max={120} step={10} value={n} onChange={setSize} />
@@ -68,6 +78,7 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
         <Slider name="Initial ring degree (neighbours)" min={4} max={8} step={2} value={k} onChange={setDegree} />
         <Slider name="Rewiring (probability)" min={0} max={1} step={0.01} value={rewire} format={value => format(value, 2)} onChange={setRewire} />
       </>}
+      {model === 'ba' && <Select name="Tail axes" value={scale} onChange={setScale} options={[[ 'linear','Linear' ],['log','Log-log']]}/>}
       {model === 'ba' && <Slider name="New edges per vertex" min={1} max={5} value={m} onChange={setNewEdges} />}
     </div>
     {ring && <>
@@ -131,9 +142,45 @@ function WsSweep({ data, rewire }) {
   </PlotStage>;
 }
 
-function DegreeTail({ observed, reference, high, maximum }) {
+function LogTail({observed, reference, high, maximum}) {
+  const log = Math.log10;
+  const floor = Math.min(0.01,1/(high+1));
+  // Clip at the lower plot edge instead of flattening tiny Poisson values.
+  const points = data => {
+    const line = [];
+    for (const [degree, share] of data.slice(1)) {
+      if (share < floor) {
+        const [x,y] = line.at(-1);
+        if (share > 0) line.push([x+(log(degree)-x)*(log(floor)-y)/(log(share)-y),log(floor)]);
+        break;
+      }
+      line.push([log(degree),log(share)]);
+    }
+    return line;
+  };
+  return <Axes label="Degree tail on logarithmic axes" fitContainer height={235}
+    xLabel="Degree threshold" yUnit="Share at or above" xTicks={[]} yTicks={[]}
+    xDomain={[0,log(high)]} yDomain={[log(floor),0]}>
+    {(x,y,top,bottom)=><>
+      {[1,2,5,10,high].map(d=><g key={d}>
+        <line className="gridline" x1={x(log(d))} x2={x(log(d))} y1={top} y2={bottom}/>
+        <text x={x(log(d))} y={bottom+18} textAnchor={d===high?'end':'middle'}>{d}</text>
+      </g>)}
+      {[1,.1,.01].map(s=><g key={s}>
+        <line className="gridline" x1={x(0)} x2={x(log(high))} y1={y(log(s))} y2={y(log(s))}/>
+        <text x={x(0)-5} y={y(log(s))+4} textAnchor="end">{s}</text>
+      </g>)}
+      <line x1={x(log(maximum))} x2={x(log(maximum))} y1={top} y2={bottom} stroke="var(--muted)" strokeDasharray="4 4"/>
+      <ChartLines x={x} y={y} series={[{label:'Observed',data:points(observed)},{label:'Poisson',data:points(reference),index:1}]}/>
+      <circle cx={x(log(maximum))} cy={y(log(observed.at(-1)[1]))} r={5} fill={tones[0]}/>
+    </>}
+  </Axes>
+}
+
+function DegreeTail({ log, observed, reference, high, maximum }) {
   return <PlotStage formula="Degree tail" status={'Max degree ' + maximum}
-    captionLeft="Each point counts the share at or above the degree threshold. The vertical line marks the maximum. The Poisson comparison uses the same mean.">
+    captionLeft={'The vertical line marks the maximum. The Poisson comparison uses the same mean.' + (log ? ' Equal distances on each axis show equal ratios. Zero values are omitted.' : ' Each point counts the share at or above that degree.')}>
+    {log ? <LogTail {...{observed,reference,high,maximum}}/> :
     <Axes label="Degree tail for preferential attachment and comparable Poisson reference" fitContainer height={235}
       xLabel="Degree threshold" yUnit="Fraction at or above" xTicks={[0, Math.floor(high / 2), high]}
       xDomain={[0, high]} yTicks={[0, 0.5, 1]} yDomain={[0, 1]}>
@@ -143,7 +190,7 @@ function DegreeTail({ observed, reference, high, maximum }) {
       <ChartLines x={x} y={y} series={[
         { label: 'Observed', data: observed }, { label: 'Poisson', data: reference, index: 1 },
       ]} /></>}
-    </Axes>
+    </Axes>}
     <Legend items={[[ 'Observed', tones[0], 'solid' ], [ 'Poisson', tones[1], 'dashed' ]]} />
   </PlotStage>;
 }

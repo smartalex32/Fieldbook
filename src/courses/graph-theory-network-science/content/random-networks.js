@@ -75,7 +75,7 @@ export const randomNetworks = [
       ['Read the tail against a reference', 'A **heavy tail** places more probability on very large values than an exponentially decaying reference such as Poisson. A complementary cumulative distribution function (CCDF) plots the fraction with degree at least each threshold. A power law looks approximately straight on logarithmic axes, but many finite distributions can look similar. Certain heavy-tailed networks have very short typical distances. The rate depends on the model and exponent, so short paths do not identify a growth mechanism.'],
     ],
     lab: 'random-graph', labOptions: { initialModel: 'ba' },
-    labPrompt: 'Change seed 12 to 13. How far does the observed degree tail reach now? Check the edge count as well.',
+    labPrompt: 'Select Log-log and compare the observed tail with the dashed Poisson curve. Change seed 12 to 14. How far does the tail reach now? Does the edge count change?',
     worked: ['Count a growing graph', 'Start with a four-vertex complete graph of 6 edges and add 16 vertices with 3 edges each. At 20 vertices the graph has 6+16×3=54 edges and mean degree 108/20=5.4. A simulator using a different seed graph can have a different edge count.'],
     transfer: ['Compare two arrival times', 'In the continuous approximation with two new edges per arrival, a vertex arriving at step 4 has degree about 2√(100/4)=10 after 100 additions. One arriving at step 25 has about 2√(100/25)=4. These are model approximations.'],
     exercises: [

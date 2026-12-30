@@ -28,7 +28,7 @@ export const mesoscale = [
       ['Check group quality against the study question', 'The **resolution limit** is the tendency of modularity at a given scale to merge some small dense groups in a larger network. Try several resolutions and seeds and compare stability. This lab keeps the search order fixed. Changing its seed generates new links. A **z-score** subtracts the reference mean from a statistic and divides by the reference standard deviation. Build that reference by repeating the same search on null draws. Use the rank or raw spread if the standard deviation is zero or the distribution is skewed. Labels from an independent source can help, if they measure a comparable grouping.'],
     ],
     lab: 'community',
-    labPrompt: 'Raise the between-block probability to 0.65. Then set resolution to 2. Do the detected groups still match the three original groups?',
+    labPrompt: 'Raise the between-block probability to 0.65. Then set resolution to 2. At each setting, compare pair agreement with chance. Is there evidence for the three planted groups?',
     worked: ['Split a barbell into two cliques', 'Each side contains 6 of the 13 edges and has 13 of the 26 link ends. At resolution 1, each contribution is 6/13−(13/26)². Doubling gives 11/26 ≈ 0.4231. The score describes this partition. It does not certify that it maximises the score.'],
     transfer: ['Change the resolution in the same graph', 'At resolution 2 the same split scores 2×(6/13−2×(1/2)²) = −1/13. Putting every vertex in one group now gives 1−2 = −1. Compare candidate scores at the same resolution.'],
     exercises: [
@@ -51,7 +51,7 @@ export const mesoscale = [
       ['Count a pattern and rerun the count on a null', 'A **network motif** is a small connection pattern found more frequently than expected under a stated null. A directed feed-forward pattern has arrows A→B, B→C and A→C. Decide whether the count allows extra edges among the same vertices. Randomise links while preserving relevant degrees or link types, then repeat exactly the same counting rule. The lab’s triangle display is a raw count and needs a null comparison before a motif claim.'],
     ],
     lab: 'community', labOptions: { motifs: true },
-    labPrompt: 'Change seed 6 to 7 without changing either probability. Compare the number of triangles and the correlation between degrees at opposite ends.',
+    labPrompt: 'Change seed 6 to 7 without changing either probability. Compare the triangle counts. Does the mean line rise as clearly in the second draw? Check the degree correlation.',
     worked: ['Extreme degree mixing', 'In a four-leaf star every edge has degrees 4 and 1. Including both orientations gives equally many (4,1) and (1,4) pairs. The endpoint mean on each side is 2.5. Every pair has opposite deviations of magnitude 1.5, yielding correlation −1.'],
     transfer: ['Turn a triangle count into evidence', 'Suppose the observed triangle count is 17. Twenty degree-preserving draws have mean 11 and standard deviation 3. The observed excess is 6, giving a z-score of 2. Check the exact simulated distribution and repeat with more draws before interpreting tails.'],
     exercises: [
