@@ -330,7 +330,8 @@ export function Events({ steps, rows, active }) {
           <path
             d={`M${88 + i * dx} 30v${rows.length * 42}`}
             stroke={active === i ? image : c.grid}
-            strokeWidth={active === i ? 2.6 : 1.4}
+            strokeOpacity={active === i ? 0.13 : 1}
+            strokeWidth={active === i ? 42 : 1.4}
           />
         </g>
       ))}
@@ -347,9 +348,13 @@ export function Events({ steps, rows, active }) {
               ) : m == null ? (
                 <Dot x={0} y={0} open tone={neutral} r={4} />
               ) : (
-                <Label x={0} y={5} size={14} tone={m === 'v2' ? run : c.ink}>
-                  {m}
-                </Label>
+                <>
+                  {' '}
+                  <rect x={-16} y={-10} width={32} height={20} fill={c.plot} rx={4} />
+                  <Label x={0} y={5} size={14} tone={m === 'v2' ? run : c.ink}>
+                    {m}
+                  </Label>
+                </>
               )}
             </g>
           ))}

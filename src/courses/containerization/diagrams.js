@@ -103,6 +103,10 @@ export const diagrams = {
     title: 'The target survives a host loss',
     caption: 'The shared record still asks for three copies of version one. Only two remain. A controller requests one replacement.',
   },
+  'api-watch': {
+    title: 'Who acts on the shared record?',
+    caption: 'Dashed arrows show watches for changes at the API server. A controller requests a Pod. The scheduler assigns it to node A. The kubelet sees the assignment, asks the manager to start the container and reports back. Controllers can then check the result.',
+  },
   'cluster-control-loop': {
     title: 'Five observations of one copy',
     caption: 'Node A is worker-a in the supplied record. The Pod exists before it has a node. Only the last column shows one ready container out of one.',
@@ -113,7 +117,7 @@ export const diagrams = {
   },
   'shared-socket': {
     title: 'Two listeners share one address',
-    caption: 'The main server reaches its helper on local port 81. Port 80 on the same address and protocol is already in use here.',
+    caption: 'The main server reaches its helper on local port 81. If the helper also tried port 80 on the same address and protocol, it would fail because Pages already holds it.',
   },
   'probe-tracks': {
     title: 'Alive throughout, ready for five seconds',
@@ -125,7 +129,7 @@ export const diagrams = {
   },
   'two-rulers': {
     title: 'Fill both resources together',
-    caption: 'Eight requests fit by processor time, four by memory. The stripes show four Pods using all memory but only half the processor allowance.',
+    caption: 'Eight requests fit by processor time, four by memory. The stripes show four Pods reserving all the memory but only half the processor capacity.',
   },
   'placement-pair': {
     title: 'Which machines pass both tests?',
@@ -137,7 +141,7 @@ export const diagrams = {
   },
   'version-turn': {
     title: 'Four copies across two versions',
-    caption: 'Three old copies plus one new copy can still serve four shares of work if all are ready.',
+    caption: 'The Deployment lowers one ReplicaSet count and raises the other. Three old copies plus one new copy can still serve four shares of work if all are ready.',
   },
   'rollout-band': {
     title: 'One extra copy is still starting',
@@ -149,11 +153,11 @@ export const diagrams = {
   },
   'conversion-waves': {
     title: 'Three workers convert twelve documents',
-    caption: 'Each row is a worker. Each numbered task takes 30 seconds. Four waves finish in 120 seconds.',
+    caption: 'Each row is a worker. Each numbered task takes 30 seconds. Four waves finish in 120 seconds. The dashed line marks that three-worker finish.',
   },
   'cleanup-overlap': {
     title: 'Two policies for the second start',
-    caption: 'A 75-minute run overlaps the next hourly start by 15 minutes if both can run. Forbid skips that scheduled start while the earlier Job is active.',
+    caption: 'A 75-minute run overlaps the next hourly start by 15 minutes if both can run. Forbid blocks the start at minute 60 but may allow a late start if the deadline permits. Replace ends the first run at 60 and starts the new one.',
   },
   'agent-coverage': {
     title: 'A new node needs an agent',
@@ -185,7 +189,7 @@ export const diagrams = {
   },
   'tunnel-check': {
     title: 'Two ways to check a page',
-    caption: 'In the cluster a connection to port 8080 goes through Service forwarding to port 80. A local forward selects one Pod and bypasses those forwarding rules.',
+    caption: 'In the cluster a connection to port 8080 goes through Service forwarding to port 80. The local forward travels through the API server to one Pod and bypasses those forwarding rules.',
   },
   'ingress-and-gateway': {
     title: 'Two paths share one entrance',
@@ -201,7 +205,7 @@ export const diagrams = {
   },
   'pending-scale': {
     title: 'Six suggested, five slots',
-    caption: 'Each square holds one copy. The sixth, shown as a hollow circle, waits. A request for more copies cannot create another machine.',
+    caption: 'Each square holds one copy. The sixth, shown as a hollow circle, waits. The Pod autoscaler does not add machines. A separate node autoscaler could.',
   },
   'delivery-pipeline': {
     title: 'One tested image in both environments',

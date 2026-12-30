@@ -100,14 +100,14 @@ export function markers(event, reattach) {
   return { event, reattach, privateFile, detached, mounted, local: Number(privateFile) + Number(mounted) };
 }
 
-// Start with a ready container. Stop observing at the first action.
+// Start with a ready container. Only a restart ends the current run.
 export function checks(fault, count) {
   const failed = fault !== 'Healthy';
   const action = failed && count >= 3;
   return {
     fault,
     count,
-    tested: failed ? Math.min(count, 3) : count,
+    tested: fault === 'Liveness' ? Math.min(count, 3) : count,
     eligible: action ? 0 : 1,
     restarts: Number(action && fault === 'Liveness'),
   };
@@ -119,7 +119,7 @@ export function packing(cpu, memory) {
 }
 export function waves(jobs, workers) {
   const rounds = Math.ceil(jobs / workers);
-  return { jobs, workers, rounds, seconds: 30 * rounds, empty: rounds * workers - jobs };
+  return { jobs, workers, rounds, referenceRounds: Math.ceil(jobs / 3), seconds: 30 * rounds, empty: rounds * workers - jobs };
 }
 // Minutes 1, 2 and 3 stand for projection, reload and Pod replacement.
 export function setting(source, minute) {

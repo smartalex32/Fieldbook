@@ -135,6 +135,8 @@ test('placement, readiness and time distinguish starting from serving', async ()
   );
   assert.equal(checks('Readiness', 2).eligible, 1);
   assert.equal(checks('Readiness', 3).eligible, 0);
+  assert.equal(checks('Readiness', 4).tested, 4);
+  assert.equal(checks('Readiness', 4).eligible, 0);
   assert.equal(checks('Liveness', 4).tested, 3);
   assert.equal(checks('Liveness', 3).restarts, 1);
   assert.deepEqual(
@@ -146,6 +148,8 @@ test('placement, readiness and time distinguish starting from serving', async ()
     [120, 90, 90],
   );
   assert.equal(waves(12, 5).empty, 3);
+  for (const n of [3, 4, 5]) assert.equal(waves(12, n).referenceRounds, 4);
+  assert.equal(waves(24, 1).seconds, 720);
   assert.equal(setting('File', 1).input, 'v2');
   assert.equal(setting('File', 1).app, 'v1');
   assert.equal(setting('File', 2).app, 'v2');
@@ -210,7 +214,11 @@ test('each planned visual occurs once after its concept and every lesson has an 
     ['renderer-marker', 'Read the service and storage declarations'],
     ['renderer-ready', 'Started and ready mean different things'],
   );
+  planned.splice(planned.findIndex(([id]) => id === 'desired-gap') + 1, 0, [
+    'api-watch',
+    'Carry out the work on the node',
+  ]);
   assert.deepEqual(seen, planned);
-  assert.equal(Object.keys(diagrams).length, 73);
+  assert.equal(Object.keys(diagrams).length, 74);
   assert.equal(lessons.filter((l) => l.lab).length, 20);
 });

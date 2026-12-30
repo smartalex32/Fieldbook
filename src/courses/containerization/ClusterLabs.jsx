@@ -14,9 +14,9 @@ export function ProbeLab() {
       Drawing={ProbeGate}
       height={163}
       reading={({ eligible, restarts, tested, count }) =>
-        `Eligible copies: ${eligible}. Restarts triggered: ${restarts}. ${tested < count ? 'The third failure ends the run. Check four is skipped.' : 'Hollow dots are untested.'}`
+        `Eligible copies: ${eligible}. Restarts triggered: ${restarts}. ${restarts ? (count === 4 ? 'The third failure ends this run. Check four is skipped.' : 'The third failure ends this run.') : !eligible ? 'Checks continue. A later success can return the Pod to traffic.' : tested < 4 ? 'Hollow dots are untested.' : 'All four checks passed.'}`
       }
-      note="Start ready after startup. Each threshold is three failures in a row. Stop at the first action. Assume immediate endpoint changes and an Always restart policy."
+      note="Start ready after startup. Each threshold is three failures in a row. A liveness restart ends this run. Readiness checks continue. Assume immediate endpoint changes and an Always restart policy."
     />
   );
 }
@@ -31,7 +31,7 @@ export function PackingLab() {
       Drawing={Packing}
       height={220}
       reading={({ byCpu, byMemory, count }) =>
-        `Processor space fits ${byCpu} copies and memory fits ${byMemory}. Only ${count} fit both limits.`
+        `Processor space fits ${byCpu} copies and memory fits ${byMemory}. ${count} fit when both requests must be met.`
       }
       note="An empty node has 2,000 millicores and 2,048 mebibytes available. Every Pod has identical requests. No further placement rules apply."
     />
@@ -43,11 +43,11 @@ export function WavesLab() {
       controls={[range('Documents', 12, 1, 24), range('Parallel workers', 3, 1, 6)]}
       calculate={waves}
       Drawing={Waves}
-      height={(m) => 70 + 31 * m.workers}
+      height={(m) => 94 + 31 * m.workers}
       reading={({ seconds, rounds, empty }) =>
         `${rounds} × 30 s = ${seconds} s. Unused places in the final wave: ${empty}.`
       }
-      note="Each row is a worker. The time axis ends at the last wave and changes with the work. Each document takes 30 seconds without retries or startup delay."
+      note="Each row is a worker. The dashed line marks the finish with three workers for this many documents. The axis extends only for a longer run. Empty outlines mark idle places. Each document takes 30 seconds without retries or startup delay."
     />
   );
 }

@@ -25,16 +25,116 @@ import { checkPlacement, packing, waves, setting, endpoints, scale } from '../mo
 export function Gap() {
   return (
     <>
-      <Label x={13} y={38} anchor="start">
-        Requested
+      <Label x={200} y={21}>
+        Requested · 3 copies of v1
       </Label>
-      <Copies x={176} y={14} n={3} step={75} />
-      <Label x={13} y={104} anchor="start">
-        After loss
+      {['A', 'B', 'C'].map((n, i) => (
+        <g key={n} transform={`translate(${i * 131} 0)`}>
+          <Frame x={12} y={39} w={112} h={86} label={'Host ' + n} labelAnchor="middle" />
+          <Copies x={51} y={74} n={1} />
+          {i === 2 && <path d="M16 43L120 121M120 43L16 121" stroke={fault} strokeWidth={3} />}
+        </g>
+      ))}
+      <Label x={200} y={149}>
+        2 left · 1 missing
       </Label>
-      <Copies x={176} y={80} n={3} filled={2} step={75} />
-      <Label x={343} y={141}>
-        1 missing
+    </>
+  );
+}
+export function Reconcile() {
+  return (
+    <>
+      <Frame x={120} y={115} w={160} h={141} label="API server" labelAnchor="middle" tone={image} />
+      <Drum x={143} y={163} w={114} h={70} lines={['etcd', 'Stored state']} />
+      <Label x={200} y={18}>
+        1 · Submit target
+      </Label>
+      <Route
+        points={[
+          [200, 25],
+          [200, 113],
+        ]}
+      />
+      <Box x={8} y={40} w={128} lines={['Controller']} />
+      <Box x={264} y={40} w={128} lines={['Scheduler']} />
+      <Route
+        points={[
+          [149, 114],
+          [149, 62],
+          [138, 62],
+        ]}
+        dash="4 4"
+      />
+      <Route
+        points={[
+          [251, 114],
+          [251, 62],
+          [262, 62],
+        ]}
+        dash="4 4"
+      />
+      <Route
+        points={[
+          [35, 85],
+          [35, 150],
+          [118, 150],
+        ]}
+        tone={run}
+      />
+      <Route
+        points={[
+          [365, 85],
+          [365, 150],
+          [282, 150],
+        ]}
+        tone={run}
+      />
+      <Label x={62} y={177}>
+        2 · Create
+      </Label>
+      <Label x={62} y={197}>
+        Pod
+      </Label>
+      <Label x={340} y={177}>
+        3 · Bind
+      </Label>
+      <Label x={340} y={197}>
+        to A
+      </Label>
+      <Frame x={10} y={307} w={380} h={121} label="Node A" />
+      <Route
+        points={[
+          [165, 257],
+          [165, 333],
+        ]}
+        dash="4 4"
+      />
+      <Route
+        points={[
+          [235, 334],
+          [235, 257],
+        ]}
+        tone={run}
+      />
+      <Label x={151} y={282} anchor="end">
+        4 · See assignment
+      </Label>
+      <Label x={248} y={282} anchor="start">
+        5 · Report status
+      </Label>
+      <Box x={130} y={335} w={140} h={34} lines={['Kubelet']} />
+      <Route
+        points={[
+          [200, 370],
+          [200, 388],
+        ]}
+        tone={kernel}
+      />
+      <Label x={210} y={386} size={13} anchor="start">
+        CRI
+      </Label>
+      <Label x={200} y={410}>
+        Manager starts the container
       </Label>
     </>
   );
@@ -48,7 +148,7 @@ export function ControlLoop() {
         ['Pod', [null, true, true, true, true]],
         ['Node A', [null, null, true, true, true]],
         ['Started', [null, null, null, true, true]],
-        ['Ready', [null, '0/1', '0/1', '0/1', '1/1']],
+        ['Ready', ['0/1', '0/1', '0/1', '0/1', '1/1']],
       ]}
     />
   );
@@ -107,8 +207,9 @@ export function Socket() {
       <Label x={200} y={142}>
         localhost:81
       </Label>
-      <Cross x={200} y={76} />
-      <Label x={200} y={103} size={13}>
+      <rect x={259} y={11} width={114} height={34} rx={6} stroke={fault} strokeDasharray="4 3" fill="none" />
+      <Cross x={354} y={28} />
+      <Label x={302} y={33} size={13}>
         80 busy
       </Label>
     </>
@@ -142,7 +243,15 @@ export function ProbeGate({ model }) {
         ])}
       />
       <Label x={200} y={145}>
-        {eligible ? 'Still serving' : restarts ? 'Restart requested' : 'Remove from traffic'}
+        {eligible
+          ? 'Still serving'
+          : restarts
+            ? model.count === 4
+              ? 'Restart · fourth check skipped'
+              : 'Restart requested'
+            : model.count === 4
+              ? 'Still out · check 4 failed'
+              : 'Remove from traffic'}
       </Label>
     </>
   );
@@ -260,15 +369,18 @@ export function Fragment() {
 export function Version() {
   return (
     <>
-      <Label x={200} y={20}>
-        Deployment · target 4
-      </Label>
-      {['Before', 'One replaced'].map((s, i) => (
-        <g key={s} transform={`translate(0 ${45 + 70 * i})`}>
-          <Label x={12} y={23} anchor="start">
-            {s}
+      <Frame x={6} y={7} w={388} h={221} label="Deployment · target 4" labelAnchor="middle" />
+      {['Old ReplicaSet · v1', 'New ReplicaSet · v2'].map((s, i) => (
+        <g key={s} transform={`translate(${i * 188} 0)`}>
+          <Frame x={16} y={41} w={180} h={174} tone={i ? run : image} label={s} labelAnchor="middle" />
+          <Label x={106} y={91}>
+            Before · {i ? 0 : 4}
           </Label>
-          <Copies x={146} y={0} n={4} step={64} fresh={i} />
+          {!i && <Copies n={4} x={27} y={100} step={41} />}
+          <Label x={106} y={159}>
+            After · {i ? 1 : 3}
+          </Label>
+          <Copies n={i ? 1 : 3} fresh={i} x={i ? 89 : 48} y={169} step={41} />
         </g>
       ))}
     </>
@@ -316,8 +428,9 @@ export function Canary() {
   );
 }
 export function Waves({ model = waves(12, 3) }) {
-  const { jobs, rounds, workers, seconds } = model;
-  const width = 320 / rounds;
+  const { jobs, rounds, workers, seconds, referenceRounds } = model;
+  const width = 320 / Math.max(rounds, referenceRounds);
+  const refX = 54 + width * referenceRounds;
   return (
     <>
       <Label x={200} y={20}>
@@ -350,10 +463,14 @@ export function Waves({ model = waves(12, 3) }) {
           })}
         </g>
       ))}
+      <path d={`M${refX} 29v${workers * 31 + 2}`} stroke={data} strokeWidth={2} strokeDasharray="4 3" />
+      <Label x={refX} y={77 + workers * 31} anchor={refX > 228 ? 'end' : 'start'} size={14}>
+        3 workers · {referenceRounds * 30} s
+      </Label>
       <Label x={54} y={54 + workers * 31} anchor="start">
         0 s
       </Label>
-      <Label x={374} y={54 + workers * 31} anchor="end">
+      <Label x={54 + width * rounds} y={54 + workers * 31} anchor="end">
         {seconds} s
       </Label>
     </>
@@ -372,6 +489,13 @@ export function Cleanup() {
           { label: 'First', spans: [{ from: 0, to: 75 }] },
           { label: 'Allow', spans: [{ from: 60, to: 135, tone: run }] },
           { label: 'Forbid', spans: [] },
+          {
+            label: 'Replace',
+            spans: [
+              { from: 0, to: 60 },
+              { from: 60, to: 135, tone: run },
+            ],
+          },
         ]}
       />
       <Cross x={88 + (280 * 60) / 135} y={112} />
@@ -431,38 +555,48 @@ export function Claim() {
 export function Stateful() {
   return (
     <>
-      <Label x={200} y={20}>
+      <Label x={200} y={19}>
         StatefulSet db · headless Service db
       </Label>
+      <Label x={200} y={47}>
+        Replication
+      </Label>
+      <Route
+        points={[
+          [139, 101],
+          [139, 58],
+          [261, 58],
+          [261, 101],
+        ]}
+        start
+        tone={run}
+        dash="4 3"
+      />
       {[0, 1].map((i) => (
         <g key={i} transform={`translate(${210 * i} 0)`}>
-          <Frame x={8} y={43} w={174} h={201} label={i ? 'Zone B' : 'Zone A'} />
-          <Box x={22} y={74} w={146} h={34} lines={['db-' + i]} tone={run} />
+          <Frame x={8} y={73} w={174} h={213} />
+          <Label x={i ? 143 : 47} y={93}>
+            Zone {i ? 'B' : 'A'}
+          </Label>
+          <Box x={22} y={102} w={146} h={34} lines={['db-' + i]} tone={run} />
           <Route
             points={[
-              [95, 109],
-              [95, 173],
+              [95, 137],
+              [95, 158],
             ]}
             tone={data}
           />
-          <Label x={95} y={151}>
-            data-db-{i}
-          </Label>
-          <Drum x={28} y={174} w={134} h={53} lines={['10 GiB']} />
+          <Box x={22} y={159} w={146} h={34} lines={['data-db-' + i]} tone={data} />
+          <Route
+            points={[
+              [95, 194],
+              [95, 216],
+            ]}
+            tone={data}
+          />
+          <Drum x={28} y={217} w={134} h={53} lines={['10 GiB']} />
         </g>
       ))}
-      <Route
-        points={[
-          [169, 91],
-          [231, 91],
-        ]}
-        tone={run}
-        dash="4 3"
-        start
-      />
-      <Label x={200} y={129}>
-        Application replication
-      </Label>
     </>
   );
 }
@@ -490,22 +624,27 @@ export function Settings({ model = setting('File', 2) }) {
 export function Identities() {
   return (
     <>
-      <Device kind="server" x={55} y={97} label="Worker" />
-      {['Registry', 'Database', 'Cluster'].map((s, i) => (
+      <Frame x={6} y={6} w={130} h={252} label="Worker node" />
+      <Box x={16} y={46} w={110} h={58} lines={['Kubelet', 'and runtime']} />
+      <Frame x={16} y={126} w={110} h={113} label="Pages Pod" tone={run} />
+      <rect x={28} y={157} width={86} height={58} rx={23} stroke={run} fill={run} fillOpacity={0.1} />
+      <Label x={71} y={191}>
+        Pages
+      </Label>
+      {['Registry', 'Database', 'Cluster API'].map((s, i) => (
         <g key={s}>
           <Route
             points={[
-              [79, 97],
-              [131, 30 + 70 * i],
-              [272, 30 + 70 * i],
+              [i ? 114 : 127, [75, 169, 204][i]],
+              [148, 75 + 74 * i],
+              [280, 75 + 74 * i],
             ]}
-            dash="5 4"
-            tone={kernel}
+            tone={[image, data, kernel][i]}
           />
-          <Label x={202} y={21 + 70 * i} size={14}>
-            {['Image pull', 'Query', 'Service account'][i]}
+          <Label x={209} y={64 + 74 * i} size={14}>
+            {['Pull credential', 'Database key', 'Service account'][i]}
           </Label>
-          <Box x={275} y={10 + 70 * i} w={115} h={40} lines={[s]} />
+          <Box x={281} y={53 + 74 * i} w={111} lines={[s]} tone={[image, data, kernel][i]} />
         </g>
       ))}
     </>
@@ -520,7 +659,7 @@ export function Service({ model }) {
       <Label x={200} y={20}>
         pages:8080 → 10.96.0.15
       </Label>
-      <Box x={10} y={51} w={114} h={48} lines={['Service', selector]} />
+      <Box x={10} y={51} w={141} h={48} lines={['Service pages', `app=${selector}`]} />
       <Label x={267} y={55}>
         Pods · app=pages
       </Label>
@@ -593,41 +732,50 @@ export function Forward() {
       <Label x={14} y={22} anchor="start">
         Cluster client · pages:8080
       </Label>
-      <Box x={12} y={35} w={126} h={42} lines={['Service']} />
-      <Label x={14} y={161} anchor="start">
+      <Box x={12} y={35} w={102} h={42} lines={['Service']} />
+      <Label x={14} y={156} anchor="start">
         Local port 8080
       </Label>
-      <Box x={12} y={174} w={126} h={42} lines={['kubectl']} />
+      <Box x={12} y={174} w={102} h={42} lines={['kubectl']} />
+      <Box x={147} y={174} w={112} h={42} lines={['API server']} tone={kernel} />
       {[0, 1].map((i) => (
-        <Box key={i} x={255} y={35 + i * 139} w={133} h={42} lines={[i ? 'Pod B:80' : 'Pod A:80']} tone={run} />
+        <Box key={i} x={287} y={35 + i * 139} w={105} h={42} lines={[i ? 'Pod B:80' : 'Pod A:80']} tone={run} />
       ))}
       <Route
         points={[
-          [139, 56],
-          [253, 56],
+          [115, 56],
+          [286, 56],
         ]}
         tone={exchangeTone.request}
       />
       <Route
         points={[
-          [139, 67],
-          [196, 67],
-          [196, 181],
-          [253, 181],
+          [115, 68],
+          [168, 68],
+          [168, 119],
+          [339, 119],
+          [339, 173],
         ]}
         tone={exchangeTone.request}
         dash="5 4"
       />
+      <Label x={253} y={108}>
+        or Pod B
+      </Label>
       <Route
         points={[
-          [139, 204],
-          [253, 204],
+          [115, 195],
+          [146, 195],
         ]}
         tone={kernel}
       />
-      <Label x={292} y={129} size={14}>
-        Alternative
-      </Label>
+      <Route
+        points={[
+          [260, 195],
+          [286, 195],
+        ]}
+        tone={kernel}
+      />
     </>
   );
 }
@@ -710,11 +858,14 @@ export function IngressGateway() {
           [102, 102],
         ]}
       />
-      <Frame x={6} y={76} w={388} h={96} tone={data} label="GATEWAY · platform team" labelAnchor="middle" />
-      <Box x={20} y={104} w={170} h={54} lines={['Listener :443', 'HTTPS, TLS cert']} tone={data} strong />
-      <Label x={206} y={136} anchor="start" size={13.5} tone={c.muted} weight={550}>
-        matches host + path
+      <Frame x={6} y={76} w={388} h={96} tone={data} />
+      <Label x={292} y={117}>
+        Gateway
       </Label>
+      <Label x={292} y={140}>
+        Platform team
+      </Label>
+      <Box x={20} y={104} w={170} h={54} lines={['Listener :443', 'HTTPS, TLS cert']} tone={data} strong />
       <Route
         points={[
           [105, 158],
@@ -723,24 +874,29 @@ export function IngressGateway() {
       />
       <Route
         points={[
-          [190, 148],
-          [295, 148],
+          [190, 151],
+          [196, 151],
+          [196, 179],
+          [295, 179],
           [295, 214],
         ]}
       />
-      <Frame x={6} y={188} w={388} h={92} tone={image} label="HTTPROUTES · app teams" labelAnchor="middle" />
-      <Box x={20} y={216} w={170} h={50} lines={['path /', '→ pages']} mono />
-      <Box x={210} y={216} w={170} h={50} lines={['path /render', '→ render']} mono />
+      <Frame x={6} y={188} w={388} h={92} tone={image} label="HTTPRoutes · apps" labelAnchor="middle" />
+      <Label x={200} y={273} size={13}>
+        Matches host + path
+      </Label>{' '}
+      <Box x={20} y={216} w={170} h={40} lines={['path /', '→ pages']} mono />
+      <Box x={210} y={216} w={170} h={40} lines={['path /render', '→ render']} mono />
       <Route
         points={[
-          [105, 266],
+          [105, 257],
           [105, 302],
         ]}
         tone={run}
       />
       <Route
         points={[
-          [295, 266],
+          [295, 257],
           [295, 302],
         ]}
         tone={run}
