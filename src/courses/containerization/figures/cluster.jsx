@@ -31,8 +31,8 @@ export function Gap() {
       {['A', 'B', 'C'].map((n, i) => (
         <g key={n} transform={`translate(${i * 131} 0)`}>
           <Frame x={12} y={39} w={112} h={86} label={'Host ' + n} labelAnchor="middle" />
-          <Copies x={51} y={74} n={1} />
-          {i === 2 && <path d="M16 43L120 121M120 43L16 121" stroke={fault} strokeWidth={3} />}
+          <Copies x={51} y={74} n={1} filled={i === 2 ? 0 : 1} />
+          {i === 2 && <path d="M46 71L90 113M90 71L46 113" stroke={fault} strokeWidth={3} />}
         </g>
       ))}
       <Label x={200} y={149}>
@@ -262,7 +262,7 @@ export function Cpu() {
       x={92}
       w={282}
       domain={[0, 100]}
-      ticks={[0, 25, 50, 75, 100]}
+      ticks={[0, 50, 100]}
       unit="Milliseconds in one period"
       tracks={[
         {
