@@ -155,7 +155,7 @@ export function Useful() {
           {[80, 150, 180].map((d) => (
             <Dot x={x(d)} y={y(Math.min(d, 160))} key={d} tone={c.secondary} />
           ))}
-          <Label x={x(80)} y={y(80) - 14}>
+          <Label x={x(80)} y={y(80) - 24}>
             80
           </Label>
           <Label x={x(150) - 22} y={y(150) - 14}>

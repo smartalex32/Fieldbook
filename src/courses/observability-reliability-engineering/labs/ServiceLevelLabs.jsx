@@ -41,7 +41,7 @@ function Cycle({ up, down, availability }) {
         const mid = (left + finish) / 2;
         return (
           <>
-            <T x={Math.max(71, mid)} y={20} anchor="middle" tone={ink} weight={650}>
+            <T x={Math.max(63, mid)} size={11} y={20} anchor="middle" tone={ink} weight={650}>
               Mean cycle · {hours(total)}
             </T>
             {total > 0 && <path d={`M${left} 39v-9H${finish}v9`} stroke={axis} fill="none" strokeWidth={1.6} />}

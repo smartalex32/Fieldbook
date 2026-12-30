@@ -128,7 +128,8 @@ export function Gauge() {
       <Label x={258} y={71} tone={c.primary}>
         Counter · taken
       </Label>
-      <Label x={144} y={124} tone={c.secondary}>
+      <Line d="M124 18h40" tone={c.secondary} dash="6 4" width={3} />
+      <Label x={174} y={23} anchor="start" tone={c.secondary}>
         UpDownCounter · busy
       </Label>
     </>
@@ -156,7 +157,7 @@ export function Reset() {
           ].map(([a, b]) => (
             <Dot key={a} x={x(a)} y={y(b)} />
           ))}
-          <Label x={205} y={50} anchor="end">
+          <Label x={228} y={64} anchor="start">
             520
           </Label>
           <Label x={225} y={113} anchor="start">

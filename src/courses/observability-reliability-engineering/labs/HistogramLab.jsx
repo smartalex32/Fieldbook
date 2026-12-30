@@ -159,7 +159,11 @@ function CumulativePanel({ result, coarse, onTime }) {
           height: 260,
           left: 40,
           top: 36,
-          x: { domain: [0, 500], ticks: msTicks, title: 'Upper bound "le" (ms)' },
+          x: {
+            domain: [0, 500],
+            ticks: [0, 100, 250, 500].map((value) => [value, String(value)]),
+            title: 'Upper bound "le" (ms)',
+          },
           y: {
             domain: [0, 100],
             ticks: [0, 25, 50, 75, 100].map((value) => [value, String(value)]),

@@ -308,7 +308,7 @@ export function Retention() {
                 dash={i ? '6 3' : undefined}
               />
               <Dot x={x(7)} y={y(v)} tone={i ? c.secondary : c.primary} />
-              <Label x={370} y={y(v) + (i ? 40 : 29)} anchor="end">
+              <Label x={370} y={y(v) + (i ? 22 : 20)} anchor="end">
                 {i ? 250 : 500} B · {v} GB
               </Label>
             </g>

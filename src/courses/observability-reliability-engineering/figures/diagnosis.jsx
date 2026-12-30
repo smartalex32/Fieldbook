@@ -537,7 +537,7 @@ export function Incident() {
     [0, 'Update'],
     [3, 'Detected'],
     [7, 'Roll back'],
-    [12, 'Recovery confirmed'],
+    [12, 'Recovered'],
     [20, 'Cause confirmed'],
   ];
   return (
