@@ -25,9 +25,16 @@ export function LayerLab() {
     <Experiment
       Drawing={Buried}
       height={183}
-      controls={[choice('Include folder in base', 'Yes', 'No', 'Yes'), choice('Hide in A', 'Yes', 'No', 'Yes')]}
+      controls={[
+        choice('Include folder in base', 'Yes', 'No', 'Yes'),
+        { ...choice('Hide in A', 'Yes', 'No', 'Yes'), enabled: ([base]) => base === 'Yes' },
+      ]}
       calculate={(base, hide) => folder(base === 'Yes', hide === 'Yes')}
-      reading={({ stored, a, b }) => `The base holds ${stored} MiB. A sees ${a} MiB and B sees ${b} MiB.`}
+      reading={({ stored, a, b }) =>
+        !stored
+          ? 'There is nothing to hide. Neither container sees a folder.'
+          : `The base holds ${stored} MiB. A sees ${a} MiB and B sees ${b} MiB.`
+      }
       note="Only the folder counts towards storage. Ignore compression, other files and the size of any deletion marker."
     />
   );
@@ -43,7 +50,7 @@ export function CacheLab() {
       reading={({ reused, rerun }) =>
         `Reuse ${reused} of four saved results. ${rerun ? `Run again from step ${reused + 1}.` : 'No step needs to run again.'}`
       }
-      note="The base, instructions and other inputs stay fixed. All previous results are available. This chain excludes independent branches and final export."
+      note="The base, instructions and other inputs stay fixed. All previous results are available. Independent steps can still reuse their results. The later copy of dist/ into the serving stage also runs again if the compiled files change."
     />
   );
 }
@@ -75,13 +82,13 @@ export function FileLab() {
       height={208}
       controls={[
         choice('Last event', 'Replace', 'Stop', 'Replace', 'Host loss'),
-        choice('Reattach on replacement', 'Yes', 'No', 'Yes'),
+        { ...choice('Reattach on replacement', 'Yes', 'No', 'Yes'), enabled: ([event]) => event === 'Replace' },
       ]}
       calculate={(event, v) => markers(event, v === 'Yes')}
-      reading={({ local, detached, event, reattach }) =>
-        `Local markers available to the next start: ${local}. ${detached ? 'The hollow circle marks one detached volume. ' : ''}One external copy survives. ${event === 'Replace' ? '' : reattach ? 'Replacement plan: mount the volume again.' : 'Replacement plan: leave the volume detached.'}`
+      reading={({ local, detached, event }) =>
+        `Local markers available to the next start: ${local}. ${detached ? 'The hollow circle marks one detached volume. ' : ''}One external copy survives. ${event === 'Stop' ? 'The same container can start again with its volume.' : event === 'Host loss' ? 'The volume is gone. Restore the external copy onto new storage.' : ''}`
       }
-      note="Stop keeps the container. Replacement removes it. Host loss destroys all local storage. The external copy is separate."
+      note="With no mount at /tmp, files written there belong to the private layer. Stop keeps the container. Replacement removes it. Host loss destroys all local storage. The external copy is separate."
     />
   );
 }

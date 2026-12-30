@@ -77,7 +77,7 @@ export function drain(work, grace) {
 }
 export function folder(included, hidden) {
   const stored = included ? 60 : 0;
-  return { stored, a: hidden ? 0 : stored, b: stored, hidden };
+  return { stored, a: hidden ? 0 : stored, b: stored, hidden: included && hidden };
 }
 export function cache(edit) {
   const reused = { None: 4, Source: 2, Lockfile: 0 }[edit];

@@ -114,6 +114,7 @@ test('local exercises distinguish a tie, a hidden directory and a detached volum
   assert.equal(drain(12, 0).done, 0);
   assert.deepEqual(folder(true, true), { stored: 60, a: 0, b: 60, hidden: true });
   assert.equal(folder(false, false).b, 0);
+  assert.equal(folder(false, true).hidden, false);
   assert.deepEqual(
     ['None', 'Source', 'Lockfile'].map((edit) => cache(edit).reused),
     [4, 2, 0],
@@ -201,7 +202,15 @@ test('each planned visual occurs once after its concept and every lesson has an 
     m[1],
     m[2],
   ]);
+  // Review separated the volume exercise from the new health-check timeline.
+  planned.splice(
+    planned.findIndex(([id]) => id === 'compose-a-stack'),
+    2,
+    ['compose-a-stack', 'Declare the parts together'],
+    ['renderer-marker', 'Read the service and storage declarations'],
+    ['renderer-ready', 'Started and ready mean different things'],
+  );
   assert.deepEqual(seen, planned);
-  assert.equal(Object.keys(diagrams).length, 72);
+  assert.equal(Object.keys(diagrams).length, 73);
   assert.equal(lessons.filter((l) => l.lab).length, 20);
 });

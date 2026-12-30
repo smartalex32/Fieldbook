@@ -16,20 +16,20 @@ export const diagrams = {
     caption: 'Of 80 milliseconds requested, 50 run now and 30 wait. Memory is exactly at its limit. A further allocation could lead to termination if the kernel cannot free enough memory.',
   },
   'user-map': {
-    title: 'Which account owns the file?',
-    caption: 'In this mapping, user 0 inside corresponds to ordinary host user 1000. The process gains no host administrator rights from that number.',
+    title: 'Who is user 0 on the host?',
+    caption: 'In this mapping, user 0 inside corresponds to ordinary host user 1000. The process gains no host superuser rights from that number.',
   },
   'runtime-stack': {
     title: 'Which helper stays?',
-    caption: 'Follow the dashed calls down to Pages at event 5. In this example runc exits at 6. Of the two helpers, only the shim stays with Pages.',
+    caption: 'Follow the dashed calls down to Pages at event 5. In this example runc exits at 6. Of the two helpers, only the shim stays with Pages. The client leaves too because this is a detached start (docker run -d). Without -d the client stays connected to show output.',
   },
   'bundle-edge': {
     title: 'A launch needs a prepared bundle',
-    caption: 'An empty host fetches the image once. A host with the bundle ready can skip that fetch. Both supply the same files and settings for one launch.',
+    caption: 'An empty host fetches the image once. A host with the bundle ready can skip that fetch. The manager prepares both root files and settings for runc, which launches Pages.',
   },
   'echo-life': {
     title: 'A result survives the process',
-    caption: 'After exit, the process has gone. You can still read the saved message and status 0 until removal. Hollow dots mean there is no record yet or it has gone.',
+    caption: 'After exit, the process has gone. You can still read the saved message and status 0 until removal. Hollow dots mean there is no record yet. Crosses mean it has gone.',
   },
   'shutdown-window': {
     title: 'When the grace period ends',
@@ -37,15 +37,15 @@ export const diagrams = {
   },
   'image-layers': {
     title: 'Where each read ends',
-    caption: 'A reads its edit. B bypasses its own unrelated files. Counting 100 mebibytes once and two private layers of 5 gives 110 mebibytes stored.',
+    caption: 'The dashed arrow copies the whole 5 MiB file before A edits it. A reads its copy. B still reads the original. Counting 100 mebibytes once and two private layers of 5 gives 110 mebibytes stored.',
   },
   'buried-directory': {
     title: 'Hidden bytes still occupy space',
-    caption: 'A hides the directory. B can still read all 60 MiB from the shared layer. A deletion in a later build layer works the same way for the old bytes.',
+    caption: 'Read upwards from the base. The deletion marker hides the folder. The image still stores all 60 MiB and a host missing that layer must download it. Sizes here ignore compression.',
   },
   'build-an-image': {
     title: 'Where a source edit breaks reuse',
-    caption: 'In the build stage the first two operations can reuse saved results. The stripes mark the two that run again. The final export is separate.',
+    caption: 'In the build stage the first two operations can reuse saved results. The stripes mark the two that run again. The later copy of dist/ into the serving stage also runs again if the compiled files change. That copy is outside this drawing.',
   },
   'stage-sieve': {
     title: 'What crosses into the serving stage?',
@@ -65,7 +65,7 @@ export const diagrams = {
   },
   'build-location': {
     title: 'Same recipe, different machines',
-    caption: 'Both workers can keep the Java library layer and replace just the application layer. The build location is a separate choice.',
+    caption: 'With separate local caches, each laptop builds the library layer once. A remote worker can reuse that layer across both builds. Either route can publish the same image.',
   },
   'network-traffic': {
     title: 'Two connections, one published port',
@@ -85,7 +85,7 @@ export const diagrams = {
   },
   'persistent-data': {
     title: 'Which copy can be restored?',
-    caption: 'Restore the separate copy made at minute zero. The change at minute eight is absent. Up to ten minutes of changes are at risk when the host fails.',
+    caption: 'Restore the separate copy made at minute zero. The volume moves to v2 at minute eight. The backup stays at v1. The private row tracks a separate file. Up to ten minutes of changes are at risk when the host fails.',
   },
   'compose-a-stack': {
     title: 'A separate test across the bridge',
@@ -94,6 +94,10 @@ export const diagrams = {
   'renderer-marker': {
     title: 'Two containers read one volume',
     caption: 'The first renderer writes preview-v2. Its replacement reads that same marker. A separate web request tests whether it can serve a page.',
+  },
+  'renderer-ready': {
+    title: 'When can Pages start?',
+    caption: 'Dots mark starts. With the default dependency, Pages starts at about zero seconds. Three checks fail while the dictionary loads. With the health condition, Pages waits for the first pass at 20 seconds. The bars show running time in this example.',
   },
   'desired-gap': {
     title: 'The target survives a host loss',

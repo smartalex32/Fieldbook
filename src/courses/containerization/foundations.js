@@ -36,7 +36,7 @@ const execution = unit('execution', 'Processes and runtimes', [
     concepts: [
       ['One kernel, different views', 'Two Pages containers can each see their own main process as process number 1. A Linux **namespace** gives related processes their own view of a kernel resource. The process identifier (PID) namespace changes which processes are visible and how they are numbered. A mount namespace changes which file systems are visible. A network namespace can give each container separate interfaces, routes, and port numbers.'],
       ['Resource use has a separate control', 'A **control group** (cgroup) measures what processes use and can set limits. Suppose a program wants 80 milliseconds (ms) of processor time in a 100 ms period. With only 50 ms allowed, it must wait for the other 30 ms. Memory is measured separately. One mebibyte (MiB) is 1,048,576 bytes. For instance, suppose two containers share a machine. The kernel can cap the memory available to one group or limit how much processor time it consumes over an interval. Reaching a memory limit alone does not mean the process will stop.'],
-      ['Permissions still matter', 'Containers that share a kernel also share exposure to defects in it. A **user namespace** maps user identifiers between the container and host, so the identity that appears to be the superuser inside can map to an ordinary identity outside. **Rootless** tools run the engine or container management process without host superuser privileges, using mechanisms such as user namespaces. Host files or devices deliberately shared with a container can still increase what its processes can reach.'],
+      ['Permissions still matter', 'Containers that share a kernel also share exposure to defects in it. A **user namespace** maps user identifiers between the container and host, so the identity that appears to be the superuser (administrator) inside can map to an ordinary identity outside. **Rootless** tools run the engine or container management process without host superuser privileges, using mechanisms such as user namespaces. Host files or devices deliberately shared with a container can still increase what its processes can reach.'],
     ],
     practice: [
       ['Two containers listen on port 8000 at the same time without conflict. Which isolation control makes this possible?', 'Separate network namespaces give the containers different network stacks and independently usable port numbers.'],
@@ -91,7 +91,7 @@ docker rm pages-demo
 \`\`\`
 
 An exit status of zero means that this command reports success. A failed service can still print useful startup logs. A command such as \`docker exec\` starts a new process in a running container and needs the requested executable to exist in the image.`],
-      ['Stopping needs cooperation', 'A **signal** is a message to a process. The engine sends the configured stop signal (normally SIGTERM, a request to terminate) before it forcibly stops it after a grace period. A server can use that interval to stop accepting work and finish requests. A shell wrapper that fails to forward the termination signal can prevent the server from receiving it. A launch command in exec form lists the program and its arguments directly, avoiding a wrapper. An init helper can also forward signals and collect exited child processes.'],
+      ['Stopping needs cooperation', 'A **signal** is a message to a process. The engine sends the configured stop signal (normally SIGTERM, a request to terminate) before it forcibly stops it after a grace period. A server can use that interval to stop accepting work and finish requests. A shell wrapper that fails to forward the termination signal can prevent the server from receiving it. A launch command in exec form lists the program and its arguments directly, avoiding a wrapper. Linux treats process 1 specially. Without a handler for SIGTERM, a program running as PID 1 ignores that signal even when launched directly. Docker then kills it at the end of the grace period, by default 10 seconds for Linux containers. The program can handle SIGTERM itself, or an init helper can run as PID 1 and pass signals to the program. The server still needs shutdown logic to finish active requests.'],
     ],
     practice: [
       ['A report command prints its result and exits with status 0. It no longer appears in the running-container list. What should you check?', 'Check the stopped-container list, its logs and its exit status. It completed the expected one-off work, so a restart would run the job again.'],
@@ -119,7 +119,7 @@ const artifacts = unit('artefacts', 'Build and distribute images', [
     lab: { id: 'layer-view', prompt: 'Show the folder in A, then hide it again. Can B still see it? Leave it out of the base next.' },
     concepts: [
       ['An image records filesystem changes', 'Suppose Pages adds its code on top of a base image containing system libraries. An image **layer** describes a filesystem change, such as adding or removing paths. The image also has configuration describing how to run it. Engines can share unchanged layer contents between images, which reduces repeated storage and transfer.'],
-      ['A writable view sits on top', 'A layered filesystem such as OverlayFS combines the image and a private writable layer. The merged view shows the topmost visible version of each path. Suppose the shared base uses 100 mebibytes (MiB) and each of two private layers uses 5 MiB. They occupy 100 + 5 + 5 = 110 MiB before any storage overhead. An edited lower-layer file is copied to the upper layer on first write under typical OverlayFS file-copy semantics. A deletion hides the lower entry with a marker called a **whiteout**. Container A’s changes are visible in A’s merged view while container B still reads its own view. A tiny overwrite can still trigger a large first copy, so a mounted volume can be a better home for a frequently updated large file.'],
+      ['A writable view sits on top', 'A layered filesystem such as OverlayFS combines the image and a private writable layer. The merged view shows the topmost visible version of each path. Suppose the shared base uses 100 mebibytes (MiB) and each of two private layers uses 5 MiB. The base includes a 5 MiB file called app.conf. A edits it without changing its size. B writes 5 MiB of unrelated files. They occupy 100 + 5 + 5 = 110 MiB before any storage overhead. An edited lower-layer file is copied to the upper layer on first write under typical OverlayFS file-copy semantics. A deletion hides the lower entry with a marker called a **whiteout**. Container A’s changes are visible in A’s merged view while container B still reads its own view. A tiny overwrite can still trigger a large first copy, so a mounted volume can be a better home for a frequently updated large file.'],
       ['Deleting a file in a later layer', 'Suppose a build adds a 60 MiB directory and later deletes it. The final filesystem view hides the directory, but the earlier layer still contains its bytes. Data you want to exclude from distribution must stay out of the distributed layer history. Keeping build-only material in a separate stage can make the final image both smaller and easier to review.'],
     ],
     practice: [
@@ -159,7 +159,7 @@ Change the marker to Pages v2 and build with tag \`fieldbook-pages:v2\`. Run the
     lab: { id: 'cache-boundary', prompt: 'Switch the edit from source to lockfile. Which step runs first?' },
     concepts: [
       ['A recipe with inputs', 'A **Dockerfile** describes the inputs and instructions for building an image. The **build context** is the set of files the builder can access for instructions such as COPY. A .dockerignore file excludes paths like local build output or credentials. FROM picks a base, RUN executes a build-time command, and CMD supplies runtime defaults. A successful build does not start a persistent service.'],
-      ['Separate the dependency inputs', `A **lockfile** records chosen package versions. The **cache** holds saved build results. This recipe assumes a Node.js app with matching package files, no local \`node_modules\` in the context and a build script that writes to \`dist/\`, the first stage can install dependencies and compile static pages. The second stage serves just the compiled files.
+      ['Separate the dependency inputs', `A **lockfile** records chosen package versions. The **cache** holds saved build results. This recipe assumes a Node.js app with matching package files, no local \`node_modules\` in the context and a build script that writes to \`dist/\`. The first stage installs dependencies and compiles static pages. The second stage serves just the compiled files.
 
 \`\`\`dockerfile
 FROM node:22-alpine AS build
@@ -173,7 +173,9 @@ FROM nginx:alpine
 COPY --from=build /app/dist/ /usr/share/nginx/html/
 \`\`\`
 
-BuildKit executes a graph of operations linked by their inputs. It can evaluate independent work in parallel and use the graph to identify reusable results. Docker Buildx is a client that can select and configure builders. The cache can supply a result when the instruction and its relevant inputs match. Changing only the file modification time does not invalidate a COPY. Copying the lockfile before the rest of the source lets an ordinary source edit reuse the dependency install. Changing the lockfile instead makes the first package copy run again.`],
+BuildKit, the part of Docker that carries out builds, can reuse a cached result when the instruction and its relevant inputs match. Changing only the file modification time does not invalidate a COPY. Copying the lockfile before the rest of the source lets an ordinary source edit reuse the dependency install. When a step has to run again, later steps that depend on its new result run again too. Changing the lockfile makes the first package copy run again, so all four steps in this chain run.
+
+BuildKit tracks which operations depend on each other. It can run independent work in parallel. Docker Buildx is a client that can select and configure builders.`],
       ['Control what reaches the image', 'A **multi-stage build** copies selected outputs into a final stage. Here the final image inherits the web server and compiled files, leaving the compiler behind. A **digest** is a fingerprint of exact contents. The readable base tags are convenient during development. A release can pin reviewed base digests and update those pins through a tested process. BuildKit secret mounts provide temporary build inputs without deliberately adding the secret to an image layer, but a build command can still write that value into an output file.'],
       ['Make two builds comparable', 'A reproducible build aims to produce identical output from the same inputs. Pin the base image digest, dependency versions and build tools. Even when versions match, file timestamps or an uncontrolled download can change the bytes. BuildKit can use SOURCE_DATE_EPOCH to normalise timestamps. Rebuild with the same inputs and compare digests for the same platform to test the result.'],
     ],
@@ -297,7 +299,7 @@ The four headers add up to 50 bytes. Assume no IPv4 options or extra virtual net
     lab: { id: 'file-lifetime', prompt: 'Stop Pages, replace it, then lose the host. Which marker survives each step?' },
     concepts: [
       ['Reuse the image and keep the data somewhere durable', 'Deleting a container removes its private writable layer. A **mount** attaches storage at a path visible to the process. Docker **volumes** are managed by the engine independently of the container lifecycle. Replacing Pages’ database container can preserve its files when the replacement uses the same volume. A typical local volume still depends on the host disk.'],
-      ['Host coupling and temporary data', 'A **bind mount** exposes a particular path in the host environment. Mounting a source directory is convenient for live edits, while dependence on a precise path and its permissions makes the same setup less portable. A temporary filesystem (**tmpfs**) mount holds temporary data in memory-backed storage and does not preserve it on container stop. Mounting over a path hides the image files already present at that location.'],
+      ['Host coupling and temporary data', 'A **bind mount** exposes a particular path in the host environment. Mounting a source directory is convenient for live edits, while dependence on a precise path and its permissions makes the same setup less portable. A temporary filesystem (**tmpfs**) mount holds temporary data in memory-backed storage and does not preserve it on container stop. Mounting over a path hides the image files already there. Docker makes one exception by default. A new, empty volume first receives a copy of the image files at that path. A bind mount does not.'],
       ['Persistence is one piece of recovery', 'A volume can outlive a container without surviving loss of the host. A **backup** is a separate copy intended for restoration. For a database, use an application-aware backup or a coordinated snapshot so related writes form a consistent recovery point. Test a restore onto replacement storage and check that the recovered application can read the result.'],
     ],
     practice: [
@@ -337,12 +339,13 @@ docker compose down
 The host request should show the front-end page. The request from Pages should reach the internal renderer. Record the renderer response and check that the replacement container still reads \`preview-v2\`. The marker tests the named volume's lifetime. A reboot or host replacement requires separate recovery evidence. Compose down keeps the volume.`,
     figure: true,
     intuition: 'The front door opens. Can the person at reception reach the print room?',
-    figureAfter: 'Read the service and storage declarations',
+    figureAfter: 'Declare the parts together',
     conceptFigures: {
-      'Started and ready mean different things': 'renderer-marker',
+      'Read the service and storage declarations': 'renderer-marker',
+      'Started and ready mean different things': 'renderer-ready',
     },
     concepts: [
-      ['Declare the parts together', 'Docker Compose reads a file describing **services**, or runnable application components, plus their networks and mounts. This example uses nginx for the Pages front end and a separate nginx process as a stand-in for an internal rendering service. Compose puts them on a project network and gives the renderer the hostname renderer. Only the front end is published to the host.'],
+      ['Declare the parts together', 'Docker Compose reads a file describing **services**, or runnable application components, plus their networks and mounts. This example uses nginx for the Pages front end and a separate nginx process as a stand-in for an internal rendering service. Compose puts them on a project network and gives the renderer the hostname renderer. Only the front end is published to the host. The exercise uses wget, a command that fetches a web page, to test the internal connection.'],
       ['Read the service and storage declarations', `With Docker Engine 28 or later and port 8080 free, run \`docker compose up -d\` from the directory containing this \`compose.yaml\`. The browser can use http://127.0.0.1:8080. A client inside the project network can resolve \`renderer\`. To create a real front-end-to-renderer call, configure the application or reverse proxy to use that name.
 
 \`\`\`yaml
@@ -359,8 +362,27 @@ volumes:
   render-cache:
 \`\`\`
 
-The example keeps nginx’s cache directory in a named volume to demonstrate the mount. nginx in this example does not generate previews.`],
-      ['Started and ready mean different things', 'Starting the renderer process only establishes that it launched. Being **ready** means it can accept useful work. Compose can gate startup on a configured health check with a service dependency. A resilient client still needs timeouts and retries because a dependency can become unavailable after launch. Compose gives a repeatable single-engine environment. A deployment that must recover after an entire host fails needs another mechanism.'],
+The example keeps nginx’s cache directory in a named volume to demonstrate the mount. nginx in this example does not generate previews. In the exercise, you write a small file called a marker into that directory. Its contents tell you whether the replacement renderer can still read the same volume.`],
+      ['Started and ready mean different things', `Starting a process only means it launched. Being **ready** means it can do useful work. Suppose the renderer needs 20 seconds to load a dictionary. By default, Compose waits only for a declared dependency to be running. The simple exercise file above declares no dependency, so either service can start first.
+
+Here is a separate Compose example. Under \`pages\`, \`depends_on\` names the renderer as a dependency. The condition \`service_healthy\` makes Compose wait for a successful health check before starting Pages.
+
+\`\`\`yaml
+services:
+  pages:
+    image: nginx:alpine
+    depends_on:
+      renderer:
+        condition: service_healthy
+  renderer:
+    image: nginx:alpine
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 6
+\`\`\`
+
+The renderer runs the test inside its own container. It quietly fetches the local nginx page and discards the response. Docker waits five seconds between checks. Six consecutive failures mark the container unhealthy. This assumes the image contains wget. The stock nginx page tests only web service. A real renderer should answer successfully only once its dictionary is loaded. Keep timeouts and bounded retries in Pages for later failures.`],
     ],
     practice: [
       ['The team leaves the renderer without a published port. Which clients can still reach it?', 'Project-network clients can still call renderer:80 as long as the renderer listens there. The host lacks a direct published mapping to that service.'],

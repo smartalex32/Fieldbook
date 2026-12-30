@@ -145,7 +145,7 @@ export function UserMap() {
       </Label>
       <Bar x={12} y={34} w={154} h={42} tone={kernel} />
       <Label x={89} y={60}>
-        0 · administrator
+        0 · superuser
       </Label>
       <Route
         points={[
@@ -162,7 +162,7 @@ export function UserMap() {
       <path d="M89 78V106H208" strokeDasharray="4 4" stroke={neutral} fill="none" strokeWidth="2" />
       <Cross x={210} y={106} />
       <Label x={307} y={111}>
-        0 · administrator
+        0 · superuser
       </Label>
     </>
   );
@@ -212,33 +212,69 @@ export function RuntimeStack() {
 export function Bundle() {
   return (
     <>
-      <Drum x={10} y={9} w={148} h={63} lines={['Cold host', '1 fetch']} />
-      <Drum x={242} y={9} w={148} h={63} lines={['Prepared host', '0 fetches']} />
-      {[84, 316].map((x) => (
-        <Route
-          key={x}
-          points={[
-            [x, 72],
-            [x, 108],
-          ]}
-        />
-      ))}
-      <Frame x={12} y={91} w={376} h={86} tone={image} label="Bundle" labelAnchor="middle" />
-      <Sheet x={22} y={119} w={170}>
+      <Drum x={15} y={6} w={152} h={64} lines={['Registry image']} tone={image} />
+      <Route
+        points={[
+          [91, 71],
+          [91, 133],
+        ]}
+      />
+      <Label x={102} y={94} anchor="start" size={14}>
+        Fetch
+      </Label>
+      <Label x={102} y={112} anchor="start" size={14}>
+        &amp; unpack
+      </Label>
+      <Frame x={213} y={12} w={174} h={58} label="Prepared host" labelAnchor="middle" />
+      <Label x={300} y={54}>
+        Files ready
+      </Label>
+      <Route
+        points={[
+          [300, 71],
+          [300, 133],
+        ]}
+        dash="4 4"
+        tone={run}
+      />
+      <Label x={310} y={108} anchor="start" size={14}>
+        Reuse
+      </Label>
+      <Frame x={12} y={135} w={376} h={89} label="Runtime bundle" labelAnchor="middle" tone={image} />
+      <Sheet x={21} y={168} w={174}>
         Root files
       </Sheet>
-      <Sheet x={208} y={119} w={170}>
+      <Sheet x={205} y={168} w={174}>
         Start settings
       </Sheet>
       <Route
         points={[
-          [200, 178],
-          [200, 203],
+          [92, 225],
+          [92, 248],
         ]}
         tone={run}
       />
-      <Label x={200} y={222}>
-        One Pages launch
+      <Box x={30} y={249} w={124} lines={['runc']} tone={kernel} />
+      <Route
+        points={[
+          [155, 271],
+          [224, 271],
+        ]}
+        tone={run}
+      />
+      <rect
+        x={225}
+        y={249}
+        width={158}
+        height={44}
+        rx={22}
+        stroke={run}
+        strokeWidth={2}
+        fill={run}
+        fillOpacity={0.12}
+      />
+      <Label x={304} y={276}>
+        Pages process
       </Label>
     </>
   );
@@ -250,7 +286,7 @@ export function Echo() {
       rows={[
         ['Process', [true, true, false, false, false]],
         ['Log', [null, true, true, true, false]],
-        ['Status', [null, null, '0', '0', null]],
+        ['Status', [null, null, '0', '0', false]],
       ]}
     />
   );
@@ -286,34 +322,102 @@ export function Drain({ model = drain(8, 5) }) {
 export function Layers() {
   return (
     <>
-      <Sheet y={147}>Shared base · app.conf · 100 MiB</Sheet>
-      {[0, 1].map((i) => (
-        <g key={i} transform={`translate(${i * 196} 0)`}>
-          <Label x={102} y={20}>
-            {i ? 'B · original' : 'A · edited'}
-          </Label>
-          <Sheet x={12} y={69} w={180} tone={data}>
-            {i ? 'Other files' : 'app.conf'} · 5 MiB
-          </Sheet>
-          <Route
-            points={
-              i
-                ? [
-                    [102, 30],
-                    [194, 45],
-                    [194, 134],
-                    [102, 134],
-                    [102, 154],
-                  ]
-                : [
-                    [102, 30],
-                    [102, 77],
-                  ]
-            }
-            tone={i ? image : data}
-          />
-        </g>
-      ))}
+      <Label x={200} y={20}>
+        Private writable layers
+      </Label>
+      <Label x={101} y={49}>
+        A reads its edit
+      </Label>
+      <Label x={296} y={49}>
+        B reads original
+      </Label>
+      <Route
+        points={[
+          [100, 56],
+          [100, 80],
+        ]}
+        tone={data}
+      />
+      <Route
+        points={[
+          [296, 56],
+          [296, 65],
+          [202, 65],
+          [202, 127],
+          [376, 127],
+          [376, 177],
+        ]}
+      />
+      <Sheet x={12} y={74} w={180} tone={data}>
+        app.conf · 5 MiB
+      </Sheet>
+      <Sheet x={212} y={74} w={180} tone={data}>
+        Other files · 5 MiB
+      </Sheet>
+      <Frame
+        x={10}
+        y={179}
+        w={380}
+        h={88}
+        tone={image}
+        label="Shared base · 100 MiB in total"
+        labelAnchor="middle"
+      />
+      <Sheet x={20} y={210} w={170}>
+        app.conf · 5 MiB
+      </Sheet>
+      <Sheet x={210} y={210} w={170}>
+        Other files · 95 MiB
+      </Sheet>
+      <Route
+        points={[
+          [43, 216],
+          [43, 116],
+        ]}
+        tone={data}
+        dash="4 3"
+      />
+      <Label x={55} y={159} anchor="start">
+        Copy on first write
+      </Label>
+    </>
+  );
+}
+export function BuildLayers() {
+  return (
+    <>
+      <Frame x={10} y={8} w={229} h={200} label="Image layers" tone={image} />
+      <Sheet x={22} y={40} w={205} tone={fault}>
+        3 · Delete marker
+      </Sheet>
+      <Sheet x={22} y={96} w={205} tone={data}>
+        2 · Add folder · 60 MiB
+      </Sheet>
+      <Sheet x={22} y={152} w={205}>
+        1 · Base
+      </Sheet>
+      <Route
+        points={[
+          [243, 60],
+          [264, 60],
+        ]}
+        tone={fault}
+      />
+      <Label x={329} y={53}>
+        Final view
+      </Label>
+      <Label x={329} y={75} tone={fault}>
+        0 MiB
+      </Label>
+      <Route
+        points={[
+          [243, 119],
+          [328, 119],
+          [328, 139],
+        ]}
+        tone={data}
+      />
+      <Drum x={264} y={141} w={128} h={69} lines={['Stored', '60 MiB']} />
     </>
   );
 }
@@ -506,24 +610,51 @@ export function Detection() {
 export function Location() {
   return (
     <>
-      {['Local worker', 'Remote worker'].map((s, i) => (
-        <g key={s} transform={`translate(${196 * i} 0)`}>
-          <Frame x={10} y={8} w={184} h={166} label={s} />
+      <Sheet x={76} y={6} w={248}>
+        One build recipe
+      </Sheet>
+      {[0, 1].map((i) => (
+        <g key={i} transform={`translate(${i * 194} 0)`}>
           <Route
             points={[
-              [102, 38],
-              [102, 62],
+              [103, 48],
+              [103, 71],
             ]}
-            dash="4 4"
           />
-          <Sheet x={21} w={160} y={56} tone={data}>
-            New app code
-          </Sheet>
-          <Sheet x={21} w={160} y={104}>
-            Same libraries
-          </Sheet>
+          <Frame x={9} y={72} w={188} h={222} label={i ? 'Remote worker' : 'Local workers'} labelAnchor="middle" />
+          {[57, 149].map((x, j) => (
+            <g key={x}>
+              <Device x={x} y={131} kind="laptop" label={j ? 'B' : 'A'} />
+              <Route
+                points={
+                  i
+                    ? [
+                        [x, 178],
+                        [x, 192],
+                        [103, 192],
+                        [103, 212],
+                      ]
+                    : [
+                        [x, 178],
+                        [x, 212],
+                      ]
+                }
+                tone={data}
+              />
+              {!i && <Drum x={x - 40} y={214} w={80} h={66} lines={[j ? 'Cache B' : 'Cache A', 'Libraries']} />}
+            </g>
+          ))}
+          {!!i && <Drum x={26} y={214} w={154} h={66} lines={['Shared cache', 'Libraries']} />}
+          <Route
+            points={[
+              [103, 296],
+              [103, 326],
+            ]}
+            tone={run}
+          />
         </g>
       ))}
+      <Drum x={43} y={327} w={314} h={60} tone={image} lines={['Same image in the registry']} />
     </>
   );
 }
@@ -562,7 +693,7 @@ function Bridge({ compose = false }) {
         tone={exchangeTone.request}
       />
       <Label x={200} y={170} size={14}>
-        {compose ? 'Manual wget' : 'New connection'}
+        {compose ? 'wget' : 'TCP'}
       </Label>
       {compose ? (
         <>
@@ -662,7 +793,7 @@ export function Lifetime({ model }) {
       <Label x={330} y={20}>
         {event}
       </Label>
-      {['Temporary files', 'Private layer', 'Local volume', 'External copy'].map((s, i) => (
+      {['tmpfs (memory)', 'Private layer', 'Local volume', 'External copy'].map((s, i) => (
         <g key={s} transform={`translate(0 ${46 + 45 * i})`}>
           <Label x={10} y={6} anchor="start">
             {s}
@@ -732,7 +863,7 @@ export function Persistence() {
       rows={[
         ['Minute', ['0', '8', '9', '9½', '10']],
         ['Private', [true, true, true, false, false]],
-        ['Volume', [true, true, true, true, false]],
+        ['Volume', ['v1', 'v2', 'v2', 'v2', false]],
         ['Backup', ['v1', 'v1', 'v1', 'v1', 'v1']],
       ]}
     />
@@ -748,5 +879,47 @@ export function Marker() {
         ['Volume', ['v2', 'v2', 'v2', 'v2']],
       ]}
     />
+  );
+}
+
+export function Readiness() {
+  const x = (s) => 143 + s * 10;
+  return (
+    <>
+      {['Renderer', 'Health check', 'Pages · default', 'Pages · gated'].map((s, i) => (
+        <Label key={s} x={8} y={47 + 44 * i} anchor="start">
+          {s}
+        </Label>
+      ))}
+      <Bar x={143} y={28} w={200} h={28} tone={data} hatched />
+      <Bar x={343} y={28} w={44} h={28} tone={run} />
+      <Label x={243} y={20} size={14}>
+        Loading dictionary
+      </Label>
+      <Label x={364} y={20} size={14}>
+        Ready
+      </Label>
+      {[5, 10, 15, 20].map((s) => (
+        <Mark key={s} x={x(s)} y={86} kind={s === 20 ? 'ok' : 'no'} />
+      ))}
+      {[0, 20].map((s, i) => (
+        <g key={s}>
+          <Bar x={x(s)} y={118 + 44 * i} w={387 - x(s)} h={24} tone={run} />
+          <Dot x={x(s)} y={130 + 44 * i} />
+        </g>
+      ))}
+      <path d="M143 206H387" stroke={neutral} strokeWidth={2} />
+      {[0, 5, 10, 15, 20].map((s) => (
+        <g key={s}>
+          <path d={`M${x(s)} 202v9`} stroke={neutral} />
+          <Label x={x(s)} y={229}>
+            {s}
+          </Label>
+        </g>
+      ))}
+      <Label x={205} y={254}>
+        Seconds since renderer started
+      </Label>
+    </>
   );
 }

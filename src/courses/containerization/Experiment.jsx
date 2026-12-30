@@ -23,7 +23,7 @@ export function Experiment({ controls, calculate, Drawing, height, reading, note
         </svg>
       </PlotStage>
       <Controls>
-        {controls.map(({ name, min, max, unit, step, options }, i) => {
+        {controls.map(({ name, min, max, unit, step, options, enabled }, i) => {
           const value = values[i];
           const change = (v) => {
             const next = values.with(i, v);
@@ -32,7 +32,7 @@ export function Experiment({ controls, calculate, Drawing, height, reading, note
           return options ? (
             <label key={name} className="lab-control extra-control">
               <span>{name}</span>
-              <select value={value} onChange={(e) => change(e.target.value)}>
+              <select disabled={enabled && !enabled(values)} value={value} onChange={(e) => change(e.target.value)}>
                 {options.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
