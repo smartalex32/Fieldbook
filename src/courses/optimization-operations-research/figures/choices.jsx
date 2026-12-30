@@ -246,12 +246,14 @@ export default {
     () =>
       chart('Choices or visits', [1, 2, 3, 4], 'Number of possibilities', [0, 8, 16, 24], (x, y) =>
         group(
-          [1, 2, 3, 4].map((n) =>
-            group(
-              box(x(n) + (n === 1 ? 0 : -8), y(2 ** n), 8, y(0) - y(2 ** n), blue),
-              box(x(n) + (n === 1 ? 8 : 0), y(orders(n)), 8, y(0) - y(orders(n)), teal),
-            ),
-          ),
+          [1, 2, 3, 4].map((n) => {
+            const width = 8;
+            const left = Math.max(x(1), Math.min(x(n) - width, x(4) - 2 * width));
+            return group(
+              box(left, y(2 ** n), width, y(0) - y(2 ** n), blue),
+              box(left + width, y(orders(n)), width, y(0) - y(orders(n)), teal),
+            );
+          }),
           text(145, 64, 'Subsets', blue),
           text(149, 89, 'Orders', teal),
         ),
