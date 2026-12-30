@@ -1,4 +1,4 @@
-import { adjacency, degrees, eulerStatus, makeGraph } from './graph-core.js';
+import { adjacency, components, degrees, eulerStatus, makeGraph } from './graph-core.js';
 
 // Enumerate all spanning trees of the three-building network. Lengths in metres.
 export function cableTrees(ac) {
@@ -66,21 +66,32 @@ export function messages(end) {
 // Hierholzer's walk. Track edge indices so even identical bridges are distinct.
 export function trail(graph) {
   const { connected, odd } = eulerStatus(graph);
-  if (!connected || odd.length > 2) return [];
+  if (!connected || odd.length > 2) return { path: [], order: [] };
   const stack = [odd[0] ?? graph.edges[0]?.[0]],
     used = new Set(),
-    path = [];
+    incoming = [], order = [], path = [];
   while (stack.length) {
     const u = stack.at(-1);
     const index = graph.edges.findIndex(([a, b], i) => !used.has(i) && (a === u || b === u));
-    if (index === -1) path.push(stack.pop());
-    else {
+    if (index === -1) {
+      path.push(stack.pop());
+      if (incoming.length) order.push(incoming.pop());
+    } else {
+      incoming.push(index);
       const [a, b] = graph.edges[index];
       stack.push(a === u ? b : a);
       used.add(index);
     }
   }
-  return path.reverse();
+  return { path: path.reverse(), order: order.reverse() };
+}
+
+// Use edge indices so removing one parallel crossing leaves the other intact.
+export function afterRemoval(graph, key) {
+  const nodes = graph.nodes.filter(node => node !== key);
+  const removed = (u, v, i) => u === key || v === key || key === String(i);
+  const edges = graph.edges.filter(([u,v], i) => !removed(u, v, i));
+  return { removed, groups: components(makeGraph(nodes, edges)) };
 }
 
 export const chain = (nodes) =>

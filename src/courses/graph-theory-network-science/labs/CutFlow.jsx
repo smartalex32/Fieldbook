@@ -62,11 +62,15 @@ function Matching() {
   const chosen = (u, v) => result.matching.some(([a, b]) => a === u && b === v);
   return <>
     <PlotStage formula="Workers → jobs" status={result.size + ' of 4 matched'} tone={result.perfect ? 'success' : 'signal'}
-      captionLeft="Solid links are assignments. Dashed links are other eligible pairs. Squares mark a minimum cover. Rings mark unmatched vertices.">
+      captionLeft="Solid links are assignments. Dashed links are other eligible pairs. Circles are workers, squares are jobs. Rings mark a minimum cover. Free means unmatched.">
       <GraphView label="Technician–job graph. Heavy solid links mark the chosen assignments."
         nodes={workerJobs.nodes} positions={workerJobs.positions} edges={result.edges}
-        overlay={node => !result.matching.flat().includes(node) && <circle r={27} fill="none" stroke="var(--chart-primary)" strokeWidth={2.5} />}
-        group={Object.fromEntries(result.cover.map(node => [node, 1]))}
+        overlay={node => <>
+          {result.cover.includes(node) && <circle r={29} fill="none" stroke="var(--chart-primary)" strokeWidth={3}/>}
+          {!result.matching.flat().includes(node) && <text x={node.startsWith('W') ? -62 : 62} y={7}
+            fill="currentColor" textAnchor="middle" fontSize={22}>free</text>}
+        </>}
+        group={Object.fromEntries(workerJobs.nodes.map(node => [node, Number(node.startsWith('J'))]))}
         edgeStyle={(u, v) => chosen(u, v) ? { stroke: 'var(--chart-secondary)', strokeWidth: 6 } : { strokeDasharray: '6 5' }} />
     </PlotStage>
     <div className="graph-controls">

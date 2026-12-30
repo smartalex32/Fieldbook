@@ -41,7 +41,7 @@ export function circlePositions(nodes, cx = 280, cy = 130, rx = 200, ry = 98) {
   }));
 }
 
-function NodeShape({ shape, ...style }) {
+export function NodeShape({ shape, ...style }) {
   if (shape === 1) return <rect x={-21} y={-21} width={42} height={42} rx={4} {...style} />;
   if (shape === 2) return <path d="M0 -27 26 0 0 27 -26 0Z" {...style} />;
   if (shape === 3) return <path d="M0 -25 21 -12 21 12 0 25 -21 12 -21 -12Z" {...style} />;
@@ -49,7 +49,7 @@ function NodeShape({ shape, ...style }) {
 }
 
 export function GraphMarks({
-  nodes, edges, positions, directed = false, group = {}, selected, marks = {}, edgeStyle, compact = false, overlay,
+  nodes, edges, positions, directed = false, group = {}, selected, marks = {}, edgeStyle, compact = false, overlay, faded,
 }) {
   const arrow = useId();
   const copies = new Map();
@@ -88,14 +88,14 @@ export function GraphMarks({
           strokeWidth={style.strokeWidth ?? (compact ? 1.25 : 2.7)} strokeDasharray={style.strokeDasharray}
           markerEnd={directed ? `url(#${arrow})` : undefined} />
         {label !== undefined && <HaloLabel x={(x1 + 2 * midX + x2) / 4 + (style.labelX ?? 0)}
-          y={(y1 + 2 * midY + y2) / 4 + (style.labelY ?? -10)} size={22} strokeWidth={6}>{label}</HaloLabel>}
+          y={(arch === undefined ? (y1 + 2 * midY + y2) / 4 : (y1 + offset + 3 * arch) / 4) + (style.labelY ?? -10)} size={22} strokeWidth={6}>{label}</HaloLabel>}
       </g>;
     })}
     {nodes.map(node => {
       const [x, y] = positions[node];
       const category = group[node];
       const tone = category === undefined ? c.primary : tones[category % tones.length];
-      return <g key={node} transform={`translate(${x} ${y})`}>
+      return <g key={node} opacity={faded === node ? 0.32 : 1} transform={`translate(${x} ${y})`}>
         {compact ? <circle r={nodes.length > 80 ? 3 : 5} fill={tone} stroke={c.plot} strokeWidth={0.8} /> : <>
           {selected === node && <circle r={29} fill="none" stroke={c.ink} strokeWidth={2.5} strokeDasharray="5 4" />}
           <NodeShape shape={category} fill={c.plot} stroke={tone} strokeWidth={3} />

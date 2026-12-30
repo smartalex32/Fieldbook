@@ -4,12 +4,12 @@ import test from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
-import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
+import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, centralityBars, centralityRows, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, degreePairs, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
-  bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
+  bridgesOfKonigsberg, exams, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
 import {
   bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
@@ -395,8 +395,8 @@ test('degree-adjusted sweep checks both endpoint cuts and the middle of a path',
 
 test('first available slots depend on booking order for the same path', () => {
   const exams = makeGraph([...'ABCD'], chain('ABCD'));
-  assert.deepEqual(greedyColoring(exams, 'ABCD'), { colour: { A: 0, B: 1, C: 0, D: 1 }, count: 2 });
-  assert.deepEqual(greedyColoring(exams, 'ADBC'), { colour: { A: 0, D: 0, B: 1, C: 2 }, count: 3 });
+  assert.deepEqual(greedyColoring(exams, 'ABCD'), { order: 'ABCD', colour: { A: 0, B: 1, C: 0, D: 1 }, count: 2 });
+  assert.deepEqual(greedyColoring(exams, 'ADBC'), { order: 'ADBC', colour: { A: 0, D: 0, B: 1, C: 2 }, count: 3 });
 });
 
 test('a backward residual step cancels AB while doubling the flow into T', () => {
@@ -415,12 +415,27 @@ test('three cable choices include ties and traffic counts both congested roads',
   assert.deepEqual([traffic(false).minutes, traffic(true).minutes, traffic(true).fixedRoute], [65, 80, 85]);
 });
 
+test('conflicts use two then three slots and the mesh reroutes after either failure', () => {
+  const {nodes, edges, optional} = exams;
+  assert.equal(greedyColoring(makeGraph(nodes,edges)).count, 2);
+  assert.equal(greedyColoring(makeGraph(nodes,[...edges,...optional])).count, 3);
+  const mesh = twoClusterMesh;
+  const sizes = (key, extra = false) => afterRemoval(makeGraph(mesh.nodes,
+    extra ? [...mesh.edges,mesh.optional[0]] : mesh.edges), key).groups.map(g=>g.length);
+  assert.deepEqual(sizes('5'), [4,4]);
+  assert.deepEqual(sizes('D'), [3,4]);
+  assert.deepEqual(sizes('5',true), [8]);
+  assert.deepEqual(sizes('D',true), [7]);
+});
+
 test('a bridge walk consumes every parallel edge exactly once when possible', () => {
   const { nodes, edges, optional } = bridgesOfKonigsberg;
-  assert.deepEqual(trail(makeGraph(nodes, edges)), []);
+  assert.deepEqual(trail(makeGraph(nodes, edges)), { path: [], order: [] });
   for (const extra of [optional.slice(0, 1), optional]) {
     const remaining = [...edges, ...extra];
-    const walk = trail(makeGraph(nodes, remaining));
+    const {path: walk, order} = trail(makeGraph(nodes, remaining));
+    assert.equal(new Set(order).size, remaining.length);
+    chain(walk).forEach(([u,v],i)=>assert.deepEqual([...remaining[order[i]]].sort(),[u,v].sort()));
     assert.equal(walk.length, remaining.length + 1);
     for (const [u, v] of chain(walk)) {
       const index = remaining.findIndex(([a,b]) => a === u && b === v || a === v && b === u);

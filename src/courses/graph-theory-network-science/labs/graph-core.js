@@ -176,7 +176,7 @@ export function eulerStatus(graph) {
   const connected = components({ ...graph, nodes: withEdges }).length <= 1;
   let status;
   if (!connected) status = 'No Euler trail (edges are disconnected)';
-  else if (odd.length === 0) status = 'Euler circuit exists';
+  else if (odd.length === 0) status = 'Euler tour exists';
   else if (odd.length === 2) status = 'Euler trail exists (between the two odd vertices)';
   else status = 'No Euler trail (' + odd.length + ' odd vertices)';
   return { odd, connected, status };
@@ -193,7 +193,7 @@ export function greedyColoring(graph, visitOrder) {
     while (used.has(c)) c += 1;
     colour[u] = c;
   }
-  return { colour, count: graph.nodes.length ? Math.max(...Object.values(colour)) + 1 : 0 };
+  return { colour, order, count: graph.nodes.length ? Math.max(...Object.values(colour)) + 1 : 0 };
 }
 
 // Seeded Mulberry32 generator: identical seeds give identical graphs.

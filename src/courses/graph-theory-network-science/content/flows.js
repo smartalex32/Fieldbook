@@ -72,7 +72,7 @@ export const flows = [
       ['Paths certify resistance to removal', 'Menger’s theorem says that for two distinct vertices the maximum number of paths that share no edges equals the minimum size of a separating edge cut. For nonadjacent vertices the vertex version counts paths with no shared internal vertices and separators excluding the endpoints. When reporting either number, state whether edges or interior vertices can fail.'],
     ],
     lab: 'graph-explorer', labOptions: { focus: 'cuts' },
-    labPrompt: 'Find D–E. Add A–H and compare the results of removing each single link or station.',
+    labPrompt: 'Remove D–E, then D. How large are the remaining groups? Add A–H and repeat both tests.',
     worked: ['One link between clusters', 'In the mesh, D–E is the only crossing edge, so it is a bridge. Removing D disconnects A, B and C from E, F, G and H. Removing E gives the corresponding separation on the other side. Since the original graph is connected, both its vertex and edge connectivity equal 1.'],
     transfer: ['Two cycles share a middle switch', 'Join triangles A–B–C–A and C–D–E–C at C. Every edge is on a cycle, so there is no bridge. Two incident edges can isolate A, giving edge connectivity 2. Removing C alone disconnects the two sides, giving vertex connectivity 1.'],
     exercises: [

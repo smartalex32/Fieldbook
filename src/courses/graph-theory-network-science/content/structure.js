@@ -72,7 +72,7 @@ export const structure = [
       ['Hamilton cycles visit vertices', math`A **Hamiltonian cycle** visits each vertex exactly once before closing. In a simple undirected graph with $n\ge3$ vertices, Dirac’s theorem guarantees such a cycle if every degree is at least $n/2$. Here $n$ is a count. This condition is sufficient. For example, a cycle on six vertices is Hamiltonian even though each degree is 2. A proposed cycle can be checked in polynomial time, so this decision problem belongs to nondeterministic polynomial time (NP). The problem is **NP-complete** because every problem in NP can be reduced to it in polynomial time.`],
     ],
     lab: 'graph-explorer', labOptions: { focus: 'trail', initialFixture: 'konigsberg' },
-    labPrompt: 'Add North–South. Where must an open trail start and end? Follow the suggested trail.',
+    labPrompt: 'Add North–South. Where must an open trail start and end? Follow the numbered links, then add Island–East. What changes?',
     worked: ['Seven bridges of Königsberg', 'Treat each land mass as a vertex and each river crossing as a separate edge. The degrees are 3, 5, 3 and 3. Four odd degrees rule out an Euler trail. Adding North–South changes two degrees from 3 to 4, leaving the Island and East as the two ends of a possible trail.'],
     transfer: ['Six stops with many connections', 'A simple graph has six vertices and minimum degree 3. Since 3 equals half the vertex count, Dirac’s condition guarantees a Hamiltonian cycle. It gives no parity verdict for an Euler tour.'],
     exercises: [
@@ -115,8 +115,8 @@ export const structure = [
       ['Two colours and odd cycles', 'A graph is bipartite exactly when it has no odd cycle. Two colours must alternate around every cycle, which fails for odd length. In the other direction, colour each vertex by even or odd distance from a component root. An edge between equal parities, together with the two root paths after their last shared vertex, would give an odd cycle.'],
       ['Know what general bounds say', math`The four-colour theorem guarantees four colours for every simple planar graph. Another bound uses the largest eigenvalue $\mu_{\max}$ of its adjacency matrix, a number describing a direction that the matrix scales. The Wilf bound gives $\chi(G)\le1+\mu_{\max}$. The matrix unit explains how to get this number. A particular greedy order can use more colours than the optimum.`],
     ],
-    lab: 'graph-explorer', labOptions: { focus: 'colour', initialFixture: 'workers' },
-    labPrompt: 'Add W1–W2. Find the three-way conflict. How many slots does the greedy schedule use?',
+    lab: 'graph-explorer', labOptions: { focus: 'colour', initialFixture: 'exams' },
+    labPrompt: 'Each link means the two exams share a student. Add Art–Chemistry. Which three exams now need separate slots? Follow the visiting order to check the timetable.',
     worked: ['A triangle with one extra conflict', 'A, B and C conflict pairwise. D conflicts only with A. The triangle requires 3 colours. Give D the colour of B to produce a valid 3-colouring, so the minimum is 3.'],
     transfer: ['An even cycle of exams', 'For six exams arranged in one cycle, alternate two slots as you walk around the cycle. The closing edge joins different slots. One slot cannot serve any adjacent pair, so two is optimal.'],
     exercises: [
