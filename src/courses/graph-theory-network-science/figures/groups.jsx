@@ -151,7 +151,7 @@ export default {
   ],
   'hub-switch': [
     'Allow time to change platforms',
-    'The bus arrives at minute 12. A four-minute walk gets you there at 16. Seven minutes would put you there at 19, one minute late.',
+    'The bus arrives at minute 12. Allow four minutes on foot and you reach the train at 16. Seven minutes would put you there at 19, one minute late.',
     260,
     () => <Timetable transfer={4} />,
   ],

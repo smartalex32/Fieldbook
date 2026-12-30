@@ -69,7 +69,7 @@ export const queries = [
     outcome: 'Classify a convex box pair and distinguish discrete contact from swept contact.',
     minutes: 21, prerequisites: ['nearest-and-range-queries', 'projection-and-closest-points'],
     lab: 'collision',
-    labPrompt: 'Use Aligned boxes at a centre offset of 2 m to get contact. Switch to Rotated boxes and compare the broad-phase candidate and exact result at the 1 m default. Move the offset to 0.5 m to find contact.',
+    labPrompt: 'Use Aligned boxes at a centre offset of 2 m to get contact. Switch to Rotated boxes and compare the broad-phase candidate and exact result at the 1 m default. Set Centre offset to 0.5 m to find contact.',
     mainFigure: 'broad-box', figureAfter: 'Conservative bounds generate candidates',
     conceptFigures: { 'Keep sampled time separate from continuous motion': 'swept-crate', 'A separating axis witnesses disjointness': 'short-gap' },
     ideas: [

@@ -240,7 +240,7 @@ export default {
   ],
   'splice-tour': [
     'Join two closed walks at B',
-    'Walk A–B–C–A. At B, take the extra loop B–D–E–B before continuing to C. The numbers give the order of all six crossings.',
+    'Follow A–B–C–A. At B, take the extra loop B–D–E–B before continuing to C. The numbers give the order of all six crossings.',
     206,
     () => (
       <Net

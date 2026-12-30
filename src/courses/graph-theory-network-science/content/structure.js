@@ -9,7 +9,7 @@ export const structure = [
     mainFigure: 'map-rename', figureAfter: 'Find what survives relabelling',
     conceptFigures: { 'What counts as evidence?': 'loop-witness' },
     ideas: [
-      ['Find what survives relabelling', 'On a three-stop line, only the middle station touches two tracks. That stays true when the map turns sideways. An **invariant** is a property that stays the same when vertex names change. Edge count and the sorted list of degrees stay the same. Matching counts can leave room for different wiring, so a complete match pairs each vertex and checks every edge.'],
+      ['Find what survives relabelling', 'On a three-stop line, only the middle station touches two tracks. That stays true when the map turns sideways. An **invariant** is a property that stays the same when vertex names change. Edge count and the sorted list of degrees stay the same. Equal counts can leave room for different wiring, so a complete match pairs each vertex and checks every edge.'],
       ['What counts as evidence?', 'A **certificate** is evidence that can be checked against the graph. The order of vertices on a cycle is a certificate that the cycle exists. A **counterexample** is one valid case where a general claim fails. A pair of graphs with the same degree list but different numbers of connected components defeats “degree lists identify every graph”.'],
       ['Expect different kinds of tests', `Imagine a round trip that must visit every site exactly once before returning home. Given a route, you can quickly check each link and tick off the sites. For arbitrary networks, nobody knows a method that always finds such a trip or rules it out quickly as the network grows.`],
     ],
@@ -119,7 +119,7 @@ export const structure = [
     lab: 'graph-explorer', labOptions: { focus: 'colour', initialFixture: 'exams' },
     labPrompt: 'Each link means the two exams share a student. Add Art–Chemistry. Which three exams now need separate slots? Follow the visiting order to check the timetable.',
     worked: ['A triangle with one extra conflict', 'A, B and C conflict pairwise. D conflicts only with A. The triangle requires 3 colours. Give D the colour of B to produce a valid 3-colouring, so the minimum is 3.'],
-    transfer: ['An even cycle of exams', 'For six exams arranged in one cycle, alternate two slots as you walk around the cycle. The closing edge joins different slots. One slot cannot serve any adjacent pair, so two is optimal.'],
+    transfer: ['An even cycle of exams', 'For six exams arranged in one cycle, alternate two slots as you go round the cycle. The closing edge joins different slots. One slot cannot serve any adjacent pair, so two is optimal.'],
     exercises: [
       ['A simple graph has maximum degree 5. What upper bound does the basic greedy argument give?', 'At most 5 colours can be blocked by already coloured neighbours at any step. Six colours suffice.'],
       ['A graph contains a five-cycle. Can two colours suffice?', 'No. Alternating around the cycle forces the start and the last vertex to have the same colour despite their edge.'],

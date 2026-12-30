@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
 import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
@@ -25,6 +26,18 @@ import { spectralGraph, spectralSummary, spectralSweep } from '../src/courses/gr
 const near = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
+
+test('lesson symbols use authored definitions instead of fragments inferred from prose', () => {
+  const { courses: [indexed] } = createCatalog([course]);
+  const builtins = new Set(['∑', 'sin', 'ln', 'e', 'differential:d']);
+  for (const { where, tex, id, explanation } of courseEquationTerms(indexed)) {
+    const lesson = indexed.lessonsById.get(where);
+    if (!lesson || builtins.has(id)) continue;
+    assert.ok(Object.values(lesson.equationNotation ?? {}).includes(explanation), [where, tex, id, explanation].join(' '));
+  }
+  assert.match(indexed.lessonsById.get('random-walks-markov').equationNotation.P_uv, /to v.*at u/);
+  assert.match(indexed.lessonsById.get('synchrony-controllability').equationNotation['\\dot x'], /per second/);
+});
 
 test('course matches the planned order, assessments and lazy interfaces', () => {
   const plan = readFileSync(new URL('../docs/graph-theory-network-science-course-plan.md', import.meta.url), 'utf8');

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computational-geometry/course.js';
 import {
@@ -16,6 +17,18 @@ const floor = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]];
 const bowTie = [[0, 0], [4, 4], [0, 4], [4, 0]];
 const exampleSites = [[-2, -2], [2, -2], [2, 2], [-2, 2]];
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, actual + ' ≠ ' + expected);
+
+test('lesson symbols use authored definitions instead of fragments inferred from prose', () => {
+  const { courses: [indexed] } = indexCatalog([course]);
+  const builtins = new Set(['cos', 'sin', 'log']);
+  for (const { where, tex, id, explanation } of courseEquationTerms(indexed)) {
+    const lesson = indexed.lessonsById.get(where);
+    if (!lesson || builtins.has(id)) continue;
+    assert.ok(Object.values(lesson.equationNotation ?? {}).includes(explanation), [where, tex, id, explanation].join(' '));
+  }
+  assert.match(indexed.lessonsById.get('nearest-and-range-queries').equationNotation.P, /query point.*metres/i);
+  assert.match(indexed.lessonsById.get('area-volume-barycentrics').equationNotation.Z, /fourth vertex.*metres/);
+});
 
 test('course manifest matches the committed preparation sequence and unit review contract', () => {
   const { courses: [indexed] } = indexCatalog([course]);
