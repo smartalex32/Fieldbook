@@ -11,7 +11,7 @@ export const quantities = [
     outcome: 'Predict the force direction on a charge and calculate the change in its energy across a voltage difference.',
     intuition: 'Why does a charged comb pull on tiny scraps? The comb slightly separates opposite charges inside each scrap. The nearer charges feel a stronger pull than the push on the farther ones.',
     figureId: 'charge-field-voltage', figureAfter: 'Read the field at a patch',
-    conceptFigures: { 'Voltage between two points': 'volt-work', 'Connect flux to a closed surface': 'flux-skin' },
+    conceptFigures: { 'Charge and electric force': 'charge-direction', 'Voltage between two points': 'volt-work', 'Connect flux to a closed surface': 'flux-skin' },
     concepts: [
       ['Charge and electric force', String.raw`Electric charge $q$, measured in coulombs (C), is a property of matter. Charge is conserved, so the total in an isolated system stays the same. Like signs repel and opposite signs attract. A **conductor** contains mobile charge carriers. An **insulator** strongly restricts their motion. Charges in an isolated conductor can redistribute without entering or leaving it.
 
@@ -59,7 +59,7 @@ An equipotential joins points at the same potential. Moving a charge along it ch
       explanation: 'With the passive sign convention the referenced current is −20 mA. The component delivers 80 mW.',
     },
     lab: 'ohm',
-    labPrompt: 'Double resistance. Follow the dot and power.',
+    labPrompt: 'Double resistance. Watch the orange graph point and the power.',
     labModelNote: 'The source holds its voltage at any displayed load and the resistor stays at a fixed temperature.',
     takeaways: 'Choose polarity and current references before applying Ohm’s law or computing power.',
     sources: [physics('Ch. 9 §§9.1–9.5 Current, Resistance and Power', '9-introduction')],
@@ -160,14 +160,14 @@ export const linearNetworks = [
     outcome: 'Construct Thévenin and Norton equivalents and explain how linear superposition applies.',
     intuition: 'Can a complicated supply look like one battery and a resistor? A port is the pair of terminals where the load connects.',
     figureId: 'source-equivalents', figureAfter: 'Use the port’s voltage and current behaviour',
-    conceptFigures: { 'Determine equivalent resistance': 'port-line' },
+    conceptFigures: { 'Calculate the effect of one independent source at a time': 'source-sum', 'Determine equivalent resistance': 'port-line' },
     concepts: [
       ['Calculate the effect of one independent source at a time', 'An ideal voltage source holds a voltage. An ideal current source holds a current. Each independent source has its own setting. In a linear circuit we can add the effects of these sources. This rule is called superposition. Calculate each voltage or current response with one independent source active, then add the signed responses. In the drawing, replace a zero-volt source by a wire and a zero-current source by a gap. Keep dependent sources, whose value is set by another circuit quantity, in each calculation. Power depends on the product of voltage and current, so calculate it after adding the responses.'],
       ['Use the port’s voltage and current behaviour', String.raw`A **port** is a pair of terminals. A resistive linear one-port with a finite positive equivalent resistance can be represented by an ideal voltage source $V_{\rm th}$ in series with $R_{\rm th}$ (Thévenin) or a current source $I_{\rm N}$ in parallel with $R_{\rm th}$ (Norton). Here $V_{\rm th}$ is the open-circuit voltage in volts and $I_{\rm N}=V_{\rm th}/R_{\rm th}$ is the current delivered to a modelled short, in amperes. These quantities describe the terminals, while internal branch currents may differ between models.`],
       ['Determine equivalent resistance', 'For a network of resistors and independent sources, zero those sources and look into the port. If dependent sources are present, keep them active, zero only the independent sources, and calculate voltage divided by current at the port by applying a known test voltage in the model. The computed short-circuit condition is a mathematical boundary. Physical shorting can exceed a source’s ratings.'],
     ],
     example: ['Replace the 10 kΩ divider', 'Equal 10 kΩ legs across 5 V give $V_{\\rm th}=2.5$ V. Zero the supply and both legs appear in parallel from the port, giving $R_{\\rm th}=5$ kΩ. Divide 2.5 V by 5 kΩ to get the Norton current of 0.50 mA. Add a 10 kΩ load to the Thévenin model and get $2.5\\,\\mathrm V(10/15)=1.67\\,\\mathrm V$, matching the original circuit.'],
-    practice: [['A node connects through equal resistors to 6 V and 2 V sources, both referenced to 0 V. Calculate the node voltage by superposition.', 'When each inactive source becomes a short, the two equal resistors divide the remaining source voltage by two. Contributions are 3 V and 1 V, so their signed sum is 4 V.']],
+    practice: [['A node connects through equal resistors to 8 V and 4 V sources, both referenced to 0 V. Calculate the node voltage by superposition.', 'When each inactive source becomes a short, the two equal resistors divide the remaining source voltage by two. Contributions are 4 V and 2 V, so their signed sum is 6 V.']],
     check: {
       prompt: 'An equivalent has 3 V open circuit and delivers 1 mA into a modelled short. What output resistance does it have?',
       choices: ['1 kΩ', '3 kΩ', '0.33 kΩ'],

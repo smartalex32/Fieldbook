@@ -3,7 +3,7 @@ import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/electrical-engineering-fundamentals/course.js';
 import {
-  divider, firstOrderStep, ohmicLoad, rcLowPass, seriesRlcFilter,
+  cornerRatios, divider, firstOrderStep, ohmicLoad, rcLowPass, seriesRlcFilter,
   fork, transformer, limiter, sampledTone, switchDrive, halfPowerEdges,
   seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower,
 } from '../src/courses/electrical-engineering-fundamentals/labs/models.js';
@@ -135,7 +135,7 @@ test('series RLC resistor output agrees at resonance and both half-power points'
   assert.ok(atOmega(1e6 * omega0).magnitude < 1e-6);
 });
 
-test('all 58 circuits and traces follow the named concepts', () => {
+test('all 69 circuits and traces follow the named concepts', () => {
   const [indexed] = indexCatalog([course]).courses;
   const drawings = new Set();
   for (const lesson of indexed.lessons) {
@@ -147,7 +147,7 @@ test('all 58 circuits and traces follow the named concepts', () => {
       drawings.add(id);
     }
   }
-  assert.equal(drawings.size, 58);
+  assert.equal(drawings.size, 69);
   assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 16);
 });
 
@@ -203,4 +203,37 @@ test('the plotted bandwidth markers enclose the resonance at every selectable re
     assert.ok(low > 0 && low < centre && centre < high && high < 5 * centre);
     for (const hz of [low, high]) close(seriesRlcFilter(hz, r, .01, .0001).magnitude ** 2, .5);
   }
+});
+
+test('corner control spans three decades and includes each worked frequency ratio', () => {
+  assert.equal(cornerRatios[0], 0.1);
+  assert.equal(cornerRatios.at(-1), 100);
+  for (const value of [.5,1,10,12.5]) assert.ok(cornerRatios.includes(value));
+  for (let i=1;i<cornerRatios.length;i++) {
+    close(Math.log10(cornerRatios[i]/cornerRatios[i-1]), .1, .01);
+  }
+  const db = ratio => 20*Math.log10(rcLowPass(ratio/(2*Math.PI*.04),400,.0001).magnitude);
+  close(db(10)-db(100), 19.96, .005);
+});
+
+test('fixed response windows include the peak at low resistance and show the slow tail at high resistance', () => {
+  close(firstOrderStep(.010,50*.0001,0,1),.864665,.000001);
+  close(seriesRlcStep(.025,seriesRlcParameters(50,.01,.0001)),.994,.001);
+  for (let r=5;r<=50;r++) {
+    const params = seriesRlcParameters(r,.01,.0001);
+    assert.ok(1+seriesRlcOvershoot(params)<1.6);
+    for (let t=0;t<=25;t+=.1) {
+      const value=seriesRlcStep(t/1000,params);
+      assert.ok(value>=-1e-12 && value<1.6);
+    }
+  }
+});
+
+test('correction preserves active power and halves the supply current at 5 V', () => {
+  const before = sinusoidalPower(5,.4,60);
+  const after = sinusoidalPower(5,.2,0);
+  close(before.active,1);
+  close(after.active,before.active);
+  close(after.reactive,0);
+  close(after.apparent,before.apparent/2);
 });

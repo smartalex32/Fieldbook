@@ -29,7 +29,7 @@ export const network = {
   conceptFigures: { 'Two ways to follow the drawing': 'walk-loops' },
   concepts: [
     { title: 'One wire can have many bends', text: 'A circuit drawing records connections. In the ideal wire model, a long bent line and a short straight line joining the same terminals mean the same thing. All points joined by ideal wire form one node and share one potential. A component between two nodes belongs to a branch. A fork gives current more than one path.' },
-    { title: 'Two ways to follow the drawing', text: 'At a fork, current can divide and later rejoin. Charge conservation connects what enters and leaves. A loop is a route along branches that returns to its starting node. Walking a loop through a battery and two resistors encounters a rise in potential and two drops. On arrival at the starting node the potential has its original value.' },
+    { title: 'Two ways to follow the drawing', text: 'At a fork, current can divide and later rejoin. Charge conservation connects what enters and leaves. A loop is a route along branches that returns to its starting node. Walking the left loop meets one rise at the battery and one equal drop at the resistor. On arrival at the starting node the potential has its original value.' },
     { title: 'What makes a network linear?', text: 'In an ideal network of fixed resistors, doubling the applied voltage doubles every branch current. Contributions from separate sources can also be added. These two properties make the network linear. They allow a complicated collection of branches to be described by its behaviour at a single pair of terminals.' },
   ],
   sources: [mit('L1–3, lumped circuits, basic analysis and superposition'), physics('§10.3 Kirchhoff’s rules', '10-3-kirchhoffs-rules')],
@@ -62,7 +62,7 @@ export const cycles = {
   prerequisites: ['current-resistance-power'],
   intuition: 'What does a repeating microphone trace tell us? A cycle finishes when height and direction both repeat.',
   figureId: 'repeat-ticks', figureAfter: 'A trace that comes back to its start',
-  conceptFigures: { 'Keeping the angle as well as the height': 'angle-hand' },
+  conceptFigures: { 'Three features of the trace': 'trace-features', 'Keeping the angle as well as the height': 'angle-hand' },
   concepts: [
     { title: 'A trace that comes back to its start', text: 'Direct voltage can hold a constant polarity. Alternating voltage reverses polarity. In a resistor it drives alternating current (AC). A steady battery voltage drives direct current (DC) in one direction. A sinusoid is one particular smooth repeating shape. Starting at zero, it rises to a positive peak, crosses zero going down, reaches a negative peak and returns to zero going up. That whole journey makes one cycle.' },
     { title: 'Three features of the trace', text: 'For a sinusoid centred on zero, amplitude is the height from zero to a peak. Period is the time from one positive peak to the next. Frequency counts complete cycles in a second and is measured in hertz. Two sinusoids can share their frequency and amplitude while reaching their peaks at different times. The fraction of a cycle separating their peaks gives their relative phase. One quarter of a cycle is a right angle, or 90 degrees.' },

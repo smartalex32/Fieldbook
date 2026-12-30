@@ -12,12 +12,13 @@ export const energyStorage = [
     relevance: 'Before the switching sequence, review how to read slopes and exponential responses in [First-order balances](#course/applied-engineering-mathematics/first-order-balances).',
     intuition: 'What remains in a coil as the switch moves? Energy remains in the magnetic field. The coil current cannot jump if the voltage stays finite.',
     figureId: 'plate-energy', figureAfter: 'The capacitor stores energy in an electric field',
-    conceptFigures: { 'Read current from a charge ramp': 'charge-ramp', 'The inductor stores energy in a magnetic field': 'capacitors-inductors' },
+    conceptFigures: { 'Read current from a charge ramp': 'charge-ramp', 'The inductor stores energy in a magnetic field': 'coil-field', 'What survives a switch change': 'capacitors-inductors' },
     concepts: [
       ['The capacitor stores energy in an electric field', String.raw`A **capacitor** holds equal and opposite charge on two conductors separated by an insulator. Its capacitance $C$ in farads (F) relates plate charge $q$ in coulombs to voltage $v_C$ in volts by $q=Cv_C$. For constant $C$, current $i_C=C\,dv_C/dt$ enters the positive terminal. With finite current, the voltage cannot jump. At constant voltage the ideal capacitor draws zero current. Stored energy is $W_C=Cv_C^2/2$ joules.`],
       ['Read current from a charge ramp', String.raw`A ramp is a straight rise or fall on a graph. Its slope gives the change per second. Over a 2 ms interval a meter reports the charge on the positive plate rising from 10 µC to 16 µC. The charge slope is $6\,\mathrm{\mu C}/(2\,\mathrm{ms})=3$ mA. A positive result means current enters the terminal labelled positive. For $C=100$ µF the +6 µC increase means a voltage rise of $6\,\mathrm{\mu C}/(100\,\mathrm{\mu F})=0.06$ V, or +30 V/s. Multiplying that voltage slope by $C$ gives the same +3 mA. A falling charge ramp gives negative current under the same convention.`],
       ['Geometry and connection change capacitance', String.raw`For wide parallel plates of area $A$ in square metres separated by $d$ metres, $C\approx\epsilon A/d$ neglecting edge fields. A **dielectric** is an insulator whose positive and negative charges shift slightly apart in a field. Its permittivity $\epsilon$ in F/m measures how it affects capacitance. Many common insulators increase capacitance compared with air. Parallel capacitors share voltage and their charges add, so capacitances add. Series capacitors with an initially neutral shared node have equal charge magnitudes and voltage drops that add, so reciprocal capacitances add.`],
       ['The inductor stores energy in a magnetic field', String.raw`An **inductor** links current to magnetic flux, a measure of magnetic field crossing its turns. The ideal constant-inductance law is $v_L=L\,di_L/dt$, with $L$ in henries (H), voltage in volts and current in amperes. Current cannot jump with finite voltage. The voltage is zero at constant current. Stored energy is $W_L=Li_L^2/2$ joules. Real components can have resistance in the winding. At high currents a magnetic core may saturate, so more current adds little extra magnetic field. Then $L$ can change.`],
+      ['What survives a switch change', 'Suppose the switch changes which path supplies a circuit. A finite current cannot move charge onto the capacitor in zero time. Its voltage therefore starts at the value it had before the change. A finite voltage across the coil likewise leaves its current unchanged at that instant. The new circuit sets what happens next.'],
     ],
     example: ['Compare two stored energies', 'A 100 µF capacitor at 5 V stores $100\\times10^{-6}\\,\\mathrm F(5\\,\\mathrm V)^2/2=1.25$ mJ. A 10 mH inductor at 0.20 A stores $0.010\\,\\mathrm H(0.20\\,\\mathrm A)^2/2=0.20$ mJ. Immediately after an ordinary switch event the capacitor still has 5 V and the inductor still carries 0.20 A.'],
     practice: [['An ideal 10 µF capacitor receives 2 mA for 5 ms. How much does its voltage change?', 'The charge added is $(2\\,\\mathrm{mA})(5\\,\\mathrm{ms})=10\\,\\mathrm{\\mu C}$. Dividing by 10 µF gives +1 V for current entering the positive terminal.']],
@@ -28,7 +29,7 @@ export const energyStorage = [
       explanation: 'A current jump would require an impulse of voltage. Its voltage and power can change immediately.',
     },
     takeaways: 'Remember which quantity is continuous: capacitor voltage or inductor current. That state sets the initial condition.',
-    sources: [physics('Ch. 8 Capacitance', '8-introduction'), physics('Ch. 14 §§14.1–14.3 Inductance and Energy', '14-introduction'), mit('Lecture 13 and Recitation 13 Energy Storage')],
+    sources: [physics('Ch. 8 Capacitance', '8-introduction'), physics('Ch. 14 §§14.1–14.3 Inductance and Energy', '14-introduction'), mit('Lecture 12, capacitors and first-order systems')],
   }),
   lesson({
     id: 'rc-rl-transients',
@@ -58,7 +59,7 @@ Here $t$ and the time constant $\tau$ are in seconds. The state $x$ is voltage i
     lab: 'transients',
     labPrompt: 'Change 10 to 20 Ω in RC. Repeat in RL. Which rise slows?',
     labModelNote: 'The lab starts at 10 Ω, a thousandth of the worked example’s 10 kΩ. The RC time constant is now 1 ms. Each plot shows a fraction of its own final voltage or current.',
-    sources: [physics('§10.5 RC Circuits', '10-5-rc-circuits'), physics('Ch. 14 §14.4 RL Circuits', '14-introduction'), mit('Lectures 13–14 First-order Circuits')],
+    sources: [physics('§10.5 RC Circuits', '10-5-rc-circuits'), physics('Ch. 14 §14.4 RL Circuits', '14-introduction'), mit('Lecture 12, capacitors and first-order systems')],
     takeaways: 'Use the post-switch resistance and both endpoints. A time constant specifies a fraction of error remaining.',
   }),
   lesson({
@@ -70,12 +71,14 @@ Here $t$ and the time constant $\tau$ are in seconds. The state $x$ is voltage i
     outcome: 'Classify damping from series R, L and C and predict qualitative step-response behaviour.',
     intuition: 'Why can voltage overshoot its eventual value? Energy passes back and forth between the coil and capacitor while the resistor removes some.',
     figureId: 'ring-path', figureAfter: 'Two elements exchange stored energy',
-    conceptFigures: { 'Three responses to a step': 'ring-peaks' },
+    conceptFigures: { 'What the starting current does': 'initial-slope', 'Three responses to a step': 'ring-peaks' },
     concepts: [
       ['Two elements exchange stored energy', 'In a lossless inductor–capacitor (LC) loop, current transfers energy from the capacitor’s electric field to the inductor’s magnetic field and back. With both elements present, an initial capacitor voltage and initial inductor current are required. Resistance removes energy from the exchange. The swings die away. This loss is called damping. One complete swing covers 2π radians. Angular frequency counts radians per second.'],
-      ['The loop sets the damping threshold', String.raw`Let R be resistance in ohms, L inductance in henries and C capacitance in farads. For a series resistor–inductor–capacitor (RLC) circuit driven by voltage $v_s$, choose loop current $i$ entering each element’s positive terminal, as in the charge-ramp example. The loop voltage law is $v_s=Ri+L\,di/dt+v_C$. Substitute $i=C\,dv_C/dt$ into the resistance term and differentiate it to get $di/dt=C\,d^2v_C/dt^2$ in the inductor term. That gives
+      ['The resistance that stops ringing', String.raw`Let $R$ be resistance in ohms, $L$ inductance in henries and $C$ capacitance in farads. In a series RLC circuit the critical resistance is $R_{\rm crit}=2\sqrt{L/C}$. Below this threshold a step from rest makes the voltage ring. With 10 mH and 100 µF divide 0.010 by 0.0001 to get 100. Twice its square root gives the threshold of 20 Ω.`],
+      ['What the starting current does', String.raw`A prime on capacitor voltage means its slope in V/s. The signs 0− and 0+ mean just before and just after switching. The capacitor keeps its starting voltage. The coil keeps its starting current and that current sets the slope, $v_C'(0^+)=i_L(0^-)/C$. Even when the final voltage is lower, positive current entering the positive plate makes the voltage rise at first. With 0.20 A entering 100 µF the initial slope is 2000 V/s, or 2 V/ms.`],
+      ['Where the threshold comes from', String.raw`For a series resistor–inductor–capacitor (RLC) circuit driven by voltage $v_s$, choose loop current $i$ entering each element’s positive terminal, as in the charge-ramp example. The loop voltage law is $v_s=Ri+L\,di/dt+v_C$. Substitute $i=C\,dv_C/dt$ into the resistance term and differentiate it to get $di/dt=C\,d^2v_C/dt^2$ in the inductor term. That gives
 $$LC\,v_C''+RC\,v_C'+v_C=v_s.$$
-A single prime means the local slope of the voltage trace in V/s. A double prime means the rate at which that slope itself changes, in V/s². A rising trace that bends towards the horizontal has a positive slope and a negative second derivative. The signs 0− and 0+ mark the instants just before and after switching. Initial capacitor voltage fixes $v_C(0^+)$ and initial inductor current fixes the starting slope $v_C'(0^+)=i_L(0^-)/C$. A positive initial current raises the capacitor voltage first even if the final source voltage is lower. The circuit without resistance would oscillate at the natural angular frequency $\omega_0=1/\sqrt{LC}$ in radians per second. Resistance sets the decay parameter $\alpha=R/(2L)$ in inverse seconds. Comparing them is equivalent to comparing $R$ with $R_{\rm crit}=2\sqrt{L/C}$ in ohms for this series topology.`],
+A single prime means the local slope of the voltage trace in V/s. A double prime means the rate at which that slope itself changes, in V/s². A rising trace that bends towards the horizontal has a positive slope and a negative second derivative. The circuit without resistance would oscillate at the natural angular frequency $\omega_0=1/\sqrt{LC}$ in radians per second. Resistance sets the decay parameter $\alpha=R/(2L)$ in inverse seconds. Comparing them is equivalent to comparing $R$ with $R_{\rm crit}=2\sqrt{L/C}$ in ohms for this series topology.`],
       ['Three responses to a step', 'Below critical resistance, a sudden voltage step from rest makes the capacitor voltage swing past its final value. The swings slow relative to the lossless circuit. This is an underdamped response. At critical damping it approaches the final value without oscillation and as quickly as a non-oscillatory response in this ideal family. Above critical resistance the response is overdamped. It approaches the final value more slowly without overshoot. A trace that overshoots might also be driven by a different topology, so establish the circuit before inferring resistance.'],
     ],
     example: ['A switched resonant network', 'With $L=10$ mH and $C=100$ µF, $R_{\\rm crit}=2\\sqrt{0.010/0.000100}\\,\\Omega=20\\,\\Omega$ and $\\omega_0=1000$ rad/s. A series 10 Ω gives $\\alpha=500$ s⁻¹ and an oscillatory response. Increasing total R to 30 Ω makes it overdamped.'],
@@ -90,10 +93,10 @@ A single prime means the local slope of the voltage trace in V/s. A double prime
     },
     lab: 'transients',
     labOptions: { initialMode: 'rlc' },
-    labPrompt: 'Raise resistance to 20 then 40 Ω. Compare peaks.',
+    labPrompt: 'Raise resistance to 20 then 40 Ω. Compare each rise with the dashed critical curve.',
     labModelNote: 'The source steps from 0 to 5 V. The inductor and capacitor start with zero stored energy.',
     takeaways: 'The series RLC threshold and the capacitor’s initial slope follow from KVL and current continuity.',
-    sources: [physics('§14.6 RLC Series Circuits', '14-6-rlc-series-circuits'), mit('Lectures 16–17 Damped Second-order Circuits')],
+    sources: [physics('§14.6 RLC Series Circuits', '14-6-rlc-series-circuits'), mit('Lecture 15, second-order systems')],
   }),
 ];
 
@@ -124,10 +127,10 @@ export const sinusoidal = [
       explanation: 'Current reaches corresponding peaks later, so its phase is −30° relative to voltage.',
     },
     lab: 'phasors',
-    labPrompt: 'Move lag to 90°. Compare peaks.',
-    labModelNote: 'The plots show each waveform divided by its own peak. The voltage and current controls report their RMS amplitudes.',
+    labPrompt: 'Double the RMS voltage. Then set lag to 90° and compare peak times.',
+    labModelNote: 'Voltage uses a fixed scale in volts. The dashed current trace shows timing only. Its peak is set to one on a separate scale.',
     takeaways: 'RMS sets amplitude and phase sets timing. A phasor calculation assumes a common frequency.',
-    sources: [physics('Ch. 15 §§15.1–15.2 AC Sources and Simple Circuits', '15-introduction'), mit('Lecture 18 Sinusoidal Steady State')],
+    sources: [physics('Ch. 15 §§15.1–15.2 AC Sources and Simple Circuits', '15-introduction'), mit('Lecture 16, sinusoidal steady state')],
   }),
   lesson({
     id: 'impedance',
@@ -154,10 +157,11 @@ export const sinusoidal = [
       explanation: 'Lower frequency increases capacitive reactance magnitude, so a larger share of the source appears across the capacitor.',
     },
     lab: 'frequency-response',
+    labOptions: { ratioOnly: true },
     labPrompt: 'Try frequency ratios 0.1 then 10. Follow gain and phase.',
     labModelNote: 'Gain is output amplitude divided by input amplitude. Phase gives the output angle relative to the input. A ratio of 1 selects the corner frequency, where the capacitor and resistor have equal impedance magnitudes. The lab uses 400 Ω and 100 µF with no output load.',
     takeaways: 'Check the sign of reactance and the expected low- and high-frequency limits before trusting a complex result.',
-    sources: [physics('Ch. 15 §§15.2–15.3 Simple and Series RLC AC Circuits', '15-introduction'), mit('Lecture 19 Impedance Methods')],
+    sources: [physics('Ch. 15 §§15.2–15.3 Simple and Series RLC AC Circuits', '15-introduction'), mit('Lecture 17, the impedance model')],
   }),
   lesson({
     id: 'resonance-frequency-response',
@@ -168,9 +172,9 @@ export const sinusoidal = [
     outcome: 'Compute a one-pole cutoff and the resonance and bandwidth of a series RLC resistor-output filter.',
     intuition: 'Which tone gets through a tuned circuit? Cancellation here means equal and opposite voltage arrows.',
     figureId: 'cancel-reactance', figureAfter: 'Cancellation at series resonance',
-    conceptFigures: { 'Choose which frequencies the output keeps': 'band-edges' },
+    conceptFigures: { 'Read gain and phase by frequency': 'gain-decade', 'Choose which frequencies the output keeps': 'band-edges' },
     concepts: [
-      ['Read gain and phase by frequency', String.raw`The **frequency response** $H(f)=\underline V_o/\underline V_s$ is the complex output-to-input voltage ratio at frequency $f$ in hertz. A decibel (dB) scale turns equal gain ratios into equal steps. The gain in decibels is $20\log_{10}|H|$, and its angle is the phase shift relative to input. For a series resistor–capacitor (RC) low-pass measured across the capacitor, $H=1/(1+j\omega RC)$. At $f_c=1/(2\pi RC)$ Hz, gain is $1/\sqrt2$ (−3.01 dB) and phase is −45°. This filter has one time constant, so we call it a one-pole filter. At ten times the cutoff the voltage gain is about one tenth (−20.04 dB). From the cutoff to that point the drop is 20.04 − 3.01 = 17.03 dB. Far above the cutoff, each tenfold rise in frequency costs nearly 20 dB.`],
+      ['Read gain and phase by frequency', String.raw`The **frequency response** $H(f)=\underline V_o/\underline V_s$ is the complex output-to-input voltage ratio at frequency $f$ in hertz. A decibel (dB) scale turns equal gain ratios into equal steps. The gain in decibels is $20\log_{10}|H|$, and its angle is the phase shift relative to input. For a series resistor–capacitor (RC) low-pass measured across the capacitor, $H=1/(1+j\omega RC)$. At $f_c=1/(2\pi RC)$ Hz, gain is $1/\sqrt2$ (−3.01 dB) and phase is −45°. This filter has one time constant, so we call it a one-pole filter. At ten times the cutoff the voltage gain is about one tenth (−20.04 dB). From the cutoff to that point the drop is 20.04 − 3.01 = 17.03 dB. Far above the cutoff, each tenfold rise in frequency costs nearly 20 dB. This tenfold step is called a decade. On a logarithmic frequency axis, every decade has the same width.`],
       ['Cancellation at series resonance', String.raw`A series RLC impedance is $R+j(\omega L-1/(\omega C))$. At $\omega_0=1/\sqrt{LC}$ rad/s, the reactances cancel and the source sees $R$ in ohms. Current is then maximal for a fixed voltage and the voltage across the resistor equals the source voltage. Individual reactive voltages need not be small. Equal magnitudes with opposite phases can sum to zero even when each exceeds the supply.`],
       ['Choose which frequencies the output keeps', String.raw`For the series circuit with output across $R$, the **half-power** points occur when the net reactance magnitude equals $R$. The difference between those frequencies is $\Delta f=R/(2\pi L)$ in hertz. The dimensionless quality factor is $Q_f=f_0/\Delta f$ where $f_0=\omega_0/(2\pi)$. A smaller series resistance narrows that passband and increases capacitor or inductor voltage at resonance. Selecting a different output element changes the transfer function and may move its peak.`],
     ],
@@ -189,6 +193,6 @@ export const sinusoidal = [
     labPrompt: 'Raise resistance to 20 Ω. Compare peak and width.',
     labModelNote: 'This is the resistor-output band-pass of a series RLC network. The sweep scales frequency by resonance or cutoff.',
     takeaways: 'Identify the measured element before naming a passband or interpreting a peak.',
-    sources: [physics('§15.5 Resonance in an AC Circuit', '15-5-resonance-in-an-ac-circuit'), mit('Lecture 20 Filters and Q Factor')],
+    sources: [physics('§15.5 Resonance in an AC Circuit', '15-5-resonance-in-an-ac-circuit'), mit('Lecture 18, filters')],
   }),
 ];

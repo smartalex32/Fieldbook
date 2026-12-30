@@ -57,21 +57,49 @@ export default {
   'plate-charge': [198,Field,'Separation without a net gain of charge', 'Capacitance measures stored charge per volt. A 100 microfarad (µF) capacitor at 5 V separates 100 × 5 = 500 microcoulombs (µC). The two charges sum to zero.'],
   'fade-shape': [247, Exponential,'One discharge interval always removes the same fraction', 'Start at 5 V. Each time constant leaves about 36.8% of what was there. The voltage falls to 1.84 V and then 0.677 V. The second drop is smaller because it starts from less.'],
   'plate-energy': [232,()=><Field energy />,'The electric field stores the energy', 'The arrows point across the insulating gap from positive to negative. Half the capacitance times voltage squared gives ½ × 100 × 5² = 1250 microjoules (µJ), or 1.25 mJ.'],
-  'charge-ramp': [247, ()=><Scope yName="Voltage (V)" xMax={10} yMax={5} xs={[0,5,10]} ys={[0,2.5,5]}>
+  'charge-ramp': [247, ()=><Scope yName="Positive plate charge (µC)" xMax={2} yMin={8} yMax={16} xs={[0,1,2]} ys={[8,10,13,16]}>
+    {(x,y)=><>
+      {line('M67 147H369V42',green,2,'6 4')}
+      {line('M67 147L369 42',blue,3)}
+      {dot(x(0),y(10))}{dot(x(2),y(16))}
+      {label(158,73,'Slope · 3 mA',blue)}
+      {label(219,171,'2 ms',green)}{label(333,113,'6 µC',green)}
+    </>}
+  </Scope>, 'The slope of charge against time gives current', 'Charge rises from 10 to 16 µC in 2 ms. Dividing the rise by the time gives 3 µC per millisecond, or 3 mA into the positive plate.'],
+  'coil-field': [242, () => <>
+    {label(200,22,'Magnetic field',green)}
+    {repeat(2,i=><g transform={i?'translate(0 234) scale(1 -1)':undefined}>
+      {line('M69 109H331C398 109 386 42 292 42H108C14 42 2 109 69 109Z',green,2)}
+      {arrow(177,109,47,0,green)}{arrow(224,42,-47,0,green)}
+    </g>)}
+    {repeat(6,i=><g transform={'translate('+(98+i*41)+' 0)'}>
+      {line('M0 72C-19 72 -19 162 0 162',blue,2,'4 4')}
+      {line('M0 72C19 72 19 162 0 162',blue,3)}
+      {arrow(14,102,0,30,blue)}
+    </g>)}
+    {arrow(52,208,0,26,blue)}{label(215,227,'Current down the near side',blue)}
+  </>, 'The magnetic field loops back outside the coil', 'The six turns carry current down the near side and up the hidden side. The field points right through the turns and returns to the left outside them. Increasing the current strengthens the field in this ideal coil.'],
+  'capacitors-inductors': [270, () => <>
+    {repeat(2,i=><g transform={'translate('+(i*196)+' 0)'}>
+      {label(102,23,i?'Just after':'Just before')}
+      <Switch from={[46,66]} to={[160,66]} closed={!!i} />
+      <Capacitor from={[42,106]} to={[162,106]} plate={36} color={blue}/>
+      {label(68,111,'+')}{label(135,111,'−')}
+      {label(102,147,'100 µF · 5 V',blue)}
+      {arrow(63,177,80,0,green)}
+      <Inductor from={[35,211]} to={[169,211]} radius={10} color={green}/>
+      {label(102,248,'10 mH · 0.20 A',green)}
+    </g>)}
+  </>, 'What carries over when the switch moves?', 'These are component readings at the instant of switching. With finite current the capacitor stays at 5 V and stores 1.25 mJ. With finite voltage the coil current stays at 0.20 A and its energy is 0.20 mJ.'],
+  'initial-slope': [247, ()=><Scope yName="Initial voltage change (V)" xMax={0.2} yMax={0.4} xs={[0,0.1,0.2]} ys={[0,0.2,0.4]}>
     {(x,y)=><>
       {line('M67 182L369 42',blue,3)}
-      {line('M67 182H369V42',green,2,'6 4')}
-      {dot(x(5),y(2.5))}{label(162,67,'500 V/s',blue)}{label(286,157,'10 ms',green)}
+      {line('M67 182H218V112',green,2,'5 4')}
+      {dot(x(.1),y(.2))}
+      {label(153,69,'2 V/ms',blue)}{label(278,148,'0.20 V',green)}
+      {label(142,171,'0.10 ms',green)}
     </>}
-  </Scope>, 'A straight ramp needs a constant current', 'The rise is 5 V in 0.010 s. Multiply the slope of 500 V/s by 0.0001 farad to get 0.05 A, or 50 mA. A steeper rise needs more current.'],
-  'capacitors-inductors': [209, () => <>
-    <Capacitor from={[28,86]} to={[171,86]} plate={63} color={blue}/>
-    <Inductor from={[228,86]} to={[372,86]} radius={10} color={green}/>
-    {label(100,29,'100 µF')}{label(300,29,'10 mH')}
-    {label(71,65,'+')}{label(128,65,'−')}{arrow(249,51,101,0,green)}
-    {label(100,153,'Voltage · 5 V',blue)}{label(300,153,'Current · 0.20 A',green)}
-    {label(100,187,'1.25 mJ')}{label(300,187,'0.20 mJ')}
-  </>, 'What carries over when the switch moves?', 'With finite currents the capacitor voltage is continuous. With finite voltages the coil current is continuous. The coil stores ½ × 10 × 0.20² = 0.20 mJ. The capacitor stores 1.25 mJ.'],
+  </Scope>, 'Starting current sets the first slope', 'This straight line is the tangent at the switch, extended to show its slope. At 0.20 A into 100 µF it rises 0.20 V per 0.10 ms. The actual voltage bends as the current changes.'],
   'switch-state': [224,SeriesLoop,'Close a switch on an uncharged capacitor', 'The capacitor starts at zero volts, leaving all 5 V across 10 kΩ. The current starts at 0.50 mA. When the capacitor reaches 5 V no voltage remains across the resistor.'],
   'rise-state': [247, ()=><Exponential rise />,'Mark the distance still to go', 'For 10 kΩ and 100 µF the time constant is 1 s. After 1 s the capacitor has gained 5 × (1 − 1/e) ≈ 3.16 V. The remaining 1.84 V is the same as in the discharge example.'],
   'ring-path': [225, ()=><SeriesLoop ring />,'One loop stores energy in two places', 'The coil stores magnetic energy and the capacitor stores electric energy. The two-headed arrow indicates exchange, while resistance R dissipates energy. For 0.010 H and 0.0001 F the natural angular frequency is one divided by the square root of their product, or 1000 rad/s.'],

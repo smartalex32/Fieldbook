@@ -1,24 +1,18 @@
 import React from 'react';
-import { Scope, Capacitor, Source, Resistor, Inductor, Joint, Switch, Diode, label, line, arrow, dot, box, repeat, curve, blue, axis, amber, green } from './parts.jsx';
+import { Scope, Capacitor, Source, Resistor, Inductor, Joint, Switch, Diode, label, line, arrow, dot, box, repeat, curve, blue, axis, amber, green, ink } from './parts.jsx';
 import { Samples } from './experiments.jsx';
 
 
 const stepMv = 3300 / 4096;
 const sine = t => 2 - Math.cos(2*Math.PI*t);
 
-function Sensor({ margin = false }) {
+function Sensor() {
   return <Scope yName="Voltage (V)" xMax={500} yMax={3.3} xs={[0,250,500]} ys={[0,1,2,3]}>
     {(x,y)=><>
       {line(curve(120,t=>[x(500*t),y(sine(t))]),blue,3)}
-      {label(margin?195:250,23,margin?'1 to 3 V':'Output · 1 to 3 V',blue)}
-      {margin ? <>
-        {line('M67 '+y(3.2)+'H369',amber,2,'6 5')}
-        {label(317,23,'3.2 V limit',amber)}{line('M317 31V46',amber,1.5)}
-        {dot(x(250),y(3))}
-      </> : <>
-        {line(curve(120,t=>[x(500*t),y(sine(t)/10)]),green,3,'6 4')}
-        {label(217,147,'Sensor · 0.10 to 0.30 V',green)}
-      </>}
+      {label(250,23,'Output · 1 to 3 V',blue)}
+      {line(curve(120,t=>[x(500*t),y(sine(t)/10)]),green,3,'6 4')}
+      {label(217,147,'Sensor · 0.10 to 0.30 V',green)}
     </>}
   </Scope>;
 }
@@ -71,7 +65,37 @@ export default {
     {line('M63 243H99',axis,3)}{label(38,247,'0 V')}
     {arrow(275,208,-64,0,green)}{label(268,237,'0.30 V back',green)}
   </>, 'Trace the return to the minus input', 'The feedback divider takes 10 / (90 + 10) of 3 V, giving 0.30 V at the minus input. In the linear range the gain is 1 + 90 / 10 = 10.'],
-  'swing-margin': [247, ()=><Sensor margin />,'Compare the highest output with the swing limit', 'The example peak reaches 3 V at 250 ms. The amplifier can reach 3.2 V, leaving 0.2 V of upward margin. The 3.3 V converter span is a separate limit.'],
+  'swing-margin': [306, ()=><>
+    <Scope yName="Output (V)" xMax={500} yMax={4} xs={[0,250,500]} ys={[0,1,2,3.2,4]}>
+      {(x,y)=><>
+        {line('M67 '+y(3.2)+'H369',amber,1.8,'4 5')}
+        {line(curve(160,t=>[x(500*t),y(sine(t))]),blue,3)}
+        {line(curve(160,t=>[x(500*t),y(1.2*sine(t))]),green,2,'4 4')}
+        {line(curve(160,t=>[x(500*t),y(Math.min(3.2,1.2*sine(t)))]),green,3)}
+        {label(216,35,'3.6 V ideal',green)}
+        {label(220,110,'3 V',blue)}
+        {label(327,59,'3.2 V',amber)}
+      </>}
+    </Scope>
+    {line('M56 263h44',blue,3)}{label(157,269,'Gain 10',blue)}
+    {line('M224 263h44',green,3)}{label(323,269,'Gain 12',green)}
+    {label(200,296,'Dashed peak without clipping',green)}
+  </>, 'Where the peak flattens', 'At 250 ms, gain 10 gives 3 V and leaves 0.2 V of margin. Gain 12 would give 3.6 V. The 3.2 V swing limit cuts off the top of that wave. The 3.3 V converter span is a separate limit.'],
+  'logic-switches': [286, () => <>
+    {repeat(2,i=><g transform={'translate('+(i*194)+' 0)'}>
+      {label(102,23,i?'High input':'Low input')}
+      {line('M42 58H113M42 237H165M74 138H165V156')}
+      <Switch from={[74,58]} to={[74,138]} closed={!i} color={i?axis:blue} />
+      <Switch from={[74,138]} to={[74,237]} closed={!!i} color={i?green:axis} />
+      <Capacitor from={[165,156]} to={[165,237]} color={green}/>
+      <Joint x={74} y={138} />
+      {label(76,49,'3.3 V')}{label(25,243,'0 V')}
+      {label(141,126,i?'Falls':'Rises')}
+      {label(100,272,i?'Discharging':'Charging',i?green:blue)}
+      {i?arrow(144,155,-51,0,green):arrow(96,155,49)}
+      {arrow(52,i?160:74,0,51,i?green:blue)}
+    </g>)}
+  </>, 'An inverter uses one path at a time', 'A low input closes the upper switch. Current from the supply charges the output capacitance. A high input closes the lower switch instead. The capacitor discharges towards 0 V.'],
   'logic-bands': [205, () => <>
     {label(198,23,'Receiver input (V)')}
     {box(25,73,84,53,blue)}{box(109,73,126,53,axis)}{box(235,73,136.5,53,green)}
@@ -92,11 +116,33 @@ export default {
   'code-step': [247, ()=><Scope yName="Code number" xName="Input (mV)" xMax={4*stepMv} yMax={4} xs={[0,.806,1.61,2.42,3.22]} ys={[0,1,2,3]}>
     {(x,y)=><>
       {line('M67 182H'+x(stepMv)+'V147H'+x(2*stepMv)+'V112H'+x(3*stepMv)+'V77H369',blue,3)}
-      {dot(x(1),147,green)}{dot(x(1.4),147,green)}{label(184,93,'Same code',green)}
+      {dot(x(1),147,green)}{dot(x(1.4),147,green)}{dot(x(1.5*stepMv),147,amber,4)}
+      {line('M'+x(1.5*stepMv)+' 142V72H151',amber,1.5)}
+      {label(140,60,'Middle · 1.21',amber)}
+      {line('M'+x(1.4)+' 140V96',green,1.5)}{label(195,85,'1.40',green)}
+      {arrow(x(1.5*stepMv),118,x(1.4-1.5*stepMv)-x(0),0,blue,true)}
+      {label(283,157,'Gap · 0.19 mV',blue)}
     </>}
-  </Scope>, 'Magnify the first four of 4096 codes', 'A 12-bit converter over 3.3 V has steps of 3300 / 4096 ≈ 0.806 mV. In this example each bin starts at its lower boundary. Inputs of 1.0 and 1.4 mV both give code 1.'],
+  </Scope>, 'Magnify the first four of 4096 codes', 'A 12-bit converter over 3.3 V has steps of 3300 / 4096 ≈ 0.806 mV. In this example each bin starts at its lower boundary. Inputs of 1.0 and 1.4 mV both give code 1. Using its midpoint of 1.21 mV for the 1.4 mV input gives an error of about 0.19 mV.'],
   'folded-tone': [247,Samples,'Two different tones pass through every dot', 'At 80 Hz the samples come every 12.5 ms. A 50 Hz cosine and a 30 Hz cosine agree at those instants because 80 − 50 = 30. Filter out unwanted tones before sampling.'],
   'adc-dac': [247, ()=><Held dac />,'Hold a level and smooth the steps', 'In a 12-bit, 3.3 V digital-to-analogue converter the difference from code 1 to 3 is two steps, about 1.61 mV. The dashed curve illustrates smoothing. Its exact shape depends on the reconstruction filter.'],
+  'reservoir-ripple': [342, () => <>
+    {label(16,23,'Rectified voltage (V)',ink,'start')}
+    {line('M66 39V134H369')}
+    {label(45,50,'5')}{label(45,140,'0')}
+    {line(curve(200,t=>[66+300*t,134-89*Math.abs(Math.cos(2*Math.PI*t))]),blue,3)}
+    {line('M66 45L216 49V45L366 49V45',green,3)}
+    {label(68,156,'0')}{label(216,156,'10')}{label(366,156,'20')}
+    {label(214,184,'Capacitor voltage · enlarged (V)',green)}
+    {line('M66 199V281H369')}
+    {label(34,211,'5.00')}{label(34,273,'4.79')}
+    {line('M66 205L216 268V205L366 268V205',green,3)}
+    {line('M66 205H366',axis,1.5,'4 4')}
+    {arrow(196,205,0,54,amber,true)}
+    {label(126,267,'0.21 V',amber)}
+    {label(68,302,'0')}{label(216,302,'10')}{label(366,302,'20')}
+    {label(216,330,'Time (ms)')}
+  </>, 'The capacitor supplies the load between peaks', 'For a 5 V peak, the enlarged scale starts above zero. A 10 mA load on 470 µF loses about 0.21 V over 10 ms, leaving about 4.79 V. This first estimate uses the entire peak interval for discharge and ignores the short recharge time.'],
   'regulator-loss': [175, () => <>
     {label(200,27,'Input · 5 V × 80 mA = 400 mW')}
     {box(20,56,360*delivered,60,green)}{box(20+360*delivered,56,360*(1-delivered),60,amber)}

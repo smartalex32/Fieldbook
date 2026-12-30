@@ -72,6 +72,10 @@ export function sinusoidalPower(voltageRms, currentRms, lagDegrees) {
   return { apparent, active: apparent * factor, reactive: apparent * Math.sin(lag), factor };
 }
 
+// Ten approximately equal logarithmic steps per decade, including the worked ratios.
+export const cornerRatios = [0.1, 0.125, 0.16, 0.2, 0.25, 0.315, 0.4, 0.5, 0.63, 0.8,
+  1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8, 10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100];
+
 // The two frequency-response functions accept hertz, with SI component values.
 export function rcLowPass(frequencyHz, resistance, capacitance) {
   const ratio = 2 * Math.PI * frequencyHz * resistance * capacitance;

@@ -42,14 +42,14 @@ export function Scope({ xName = 'Time (ms)', yName, xMax, yMax, yMin = 0, xs, ys
   const x = n => 67 + 302*n/xMax;
   const y = n => 182 - 140*(n-yMin)/(yMax-yMin);
   return <>
-    {yName && label(14,23,yName,axis,'start')}
+    {yName && label(14,23,yName,ink,'start')}
     {line('M67 39V182H370')}
     {yMin<0 && line('M67 '+y(0)+'H369',axis,1.3)}
     {(xs ?? [0,xMax]).map(n=><g key={n}>
       {line('M'+x(n)+' 183v5')}{label(x(n),207,n)}
     </g>)}
     {(ys ?? [yMin,yMax]).map(n=><g key={n}>
-      {line('M61 '+y(n)+'h6')}{label(53,y(n)+6,n,axis,'end')}
+      {line('M61 '+y(n)+'h6')}{label(53,y(n)+6,n,ink,'end')}
     </g>)}
     {label(215,235,xName)}
     {children(x,y)}

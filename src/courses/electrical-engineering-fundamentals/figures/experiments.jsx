@@ -1,4 +1,5 @@
 import React from 'react';
+import { Arrow } from '../../../components/lab/FigureKit.jsx';
 import { fork, transformer, limiter, sampledTone, switchDrive } from '../labs/models.js';
 import { Source, Resistor, Inductor, Joint, Diode, Scope, label, line, dot, arrow, repeat, curve, blue, green, amber, axis } from './parts.jsx';
 
@@ -11,13 +12,13 @@ export function Fork({ state: { first, second, total, kilohms } = fork(2) }) {
     <Resistor from={[170,55]} to={[170,202]} />
     <Resistor from={[296,55]} to={[296,202]} />
     <Joint x={170} y={55} /><Joint x={170} y={202} />
-    {label(79,170,'6 V')}{label(105,22,fmt(total)+' mA',blue)}{arrow(50,39,total*9)}
+    {label(79,170,'6 V')}{label(105,22,fmt(total)+' mA',blue)}<Arrow x1={53} y1={39} x2={148} y2={39} color={blue} width={total} head={14} />
     {label(179,41,'X')}{label(171,230,'0 V return')}
     {repeat(2,i=>{
       const x=i?296:170, current=i?second:first;
       return <>
         {label(x-46,133,(i?kilohms:1)+' kΩ')}
-        {arrow(x+20,71,0,current*9,green)}{label(x+47,171,fmt(current)+' mA',green)}
+        <Arrow x1={x+20} y1={71} x2={x+20} y2={146} color={green} width={current} head={12} />{label(x+47,171,fmt(current)+' mA',green)}
       </>;
     })}
   </>;
@@ -29,7 +30,7 @@ export function Windings({ state: { secondary, turns, outputCurrent, inputCurren
     {line('M46 57H166M46 190H166M234 57H348M234 190H348')}
     <Inductor from={[166,190]} to={[166,57]} turns={turns} radius={5} color={blue} />
     <Inductor from={[234,57]} to={[234,190]} turns={2} radius={5} color={green} />
-    {line('M194 48V201M206 48V201',axis,4)}
+    {line('M194 48V201M206 48V201',axis,4)}{label(200,32,'Core')}
     <Joint x={150} y={70} color={blue} /><Joint x={250} y={70} color={green} />
     <Resistor from={[348,57]} to={[348,190]} />
     {label(105,128,'12 V')}{label(292,128,fmt(secondary)+' V')}{label(348,222,'4 Ω')}

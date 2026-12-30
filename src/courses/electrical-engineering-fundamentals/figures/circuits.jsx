@@ -36,8 +36,10 @@ function Plates({ work = false }) {
     {label(60,24,'+4 V')}{label(341,24,'0 V')}
     {repeat(4,i=><>{label(39,65+28*i,'+',blue)}{label(361,65+28*i,'−',green)}</>)}
     {work ? <>
-      {arrow(338,100,-276,0,green)}{dot(319,100,green,13)}{label(319,106,'+')}
-      {label(200,77,'Move +1 µC',green)}{label(200,135,'Energy rises by 4 µJ')}
+      {arrow(200,96,-134,0,green)}{arrow(200,96,99,0,blue)}
+      {dot(200,96,axis,13)}{label(200,102,'+')}
+      {label(130,72,'Move +1 µC',green)}{label(261,72,'Force',blue)}
+      {label(200,137,'Energy rises by 4 µJ')}
     </> : <>
       {repeat(3,i=>arrow(83,65+36*i,225))}
       {line('M141 47V153',green,6)}{line('M209 83H283',amber,6)}
@@ -51,24 +53,25 @@ const port = divider(5,10000,10000);
 const load = ohmicLoad(5,1000);
 
 export default {
-  'what-is-a-circuit': [286, () => <>
+  'what-is-a-circuit': [246, () => <>
     {repeat(2,i=><g transform={'translate('+(i*198)+' 0)'}>
       <Source from={[34,152]} to={[34,63]} />
       <Switch from={[34,63]} to={[164,63]} closed={!i} />
       {line('M164 63V88M164 126V152H34')}
       <Lamp x={164} y={107} />
       {label(99,24,i?'Contact lifted':'Contact closed')}
-      {label(82,113,'5 V')}{label(151,178,'100 Ω')}
-      {label(98,207,i?'0 mA':'50 mA',blue)}
+      {label(82,113,'5 V')}{label(135,139,'100 Ω')}
       {i ? <>
-        {label(99,238,'5 V across gap')}
-        {label(99,266,'No steady flow')}
+        {label(99,183,'5 V across gap')}
+        {label(99,218,'0 mA',blue)}
       </> : <>
-        {arrow(91,232,-58)}{label(103,238,'Current',blue,'start')}
-        {arrow(33,260,58,0,green)}{label(103,266,'Electrons',green,'start')}
+        {arrow(62,48,72)}{arrow(192,82,0,48)}
+        {arrow(97,168,-55)}{label(105,174,'Current',blue,'start')}
+        {arrow(42,193,55,0,green)}{label(105,199,'Electrons',green,'start')}
+        {label(98,230,'50 mA',blue)}
       </>}
     </g>)}
-  </>, 'Follow the wire back to the battery', 'Suppose a 5 volt (V) battery drives a lamp with resistance 100 ohms (Ω). The complete path carries 5 / 100 = 0.05 amperes, or 50 milliamperes (mA). In the bottom wire, conventional current runs left towards the negative terminal. Electrons drift right. Lift the contact and the current stops. The 5 V now appears across the gap.'],
+  </>, 'Follow the wire back to the battery', 'Suppose a 5 volt (V) battery drives a lamp with resistance 100 ohms (Ω). The complete path carries 5 / 100 = 0.05 amperes, or 50 milliamperes (mA). Current runs right at the top and down through the lamp. In the bottom wire, conventional current runs left towards the negative terminal. Electrons drift right. Lift the contact and the current stops. The 5 V now appears across the gap.'],
   'meter-homes': [218, () => <>
     <Source from={[50,174]} to={[50,60]} />
     {line('M50 60H114M152 60H340V97M340 135V174H50M235 60V97M235 135V174')}
@@ -79,6 +82,20 @@ export default {
     {label(133,25,'50 mA',green)}{label(340,39,'5 V',green)}
     {label(104,122,'5 V')}{label(185,122,'Lamp')}{label(192,202,'Return wire')}
   </>, 'One meter lies in the path and one spans the lamp', 'The ideal ammeter A counts current through the lamp. The voltmeter V compares its two ends without drawing current. The lamp receives 5 × 0.05 = 0.25 watts (W).'],
+  'charge-direction': [213, () => <>
+    {line('M47 38V188M353 38V188',axis,6)}
+    {label(47,24,'+4 V')}{label(353,24,'0 V')}
+    {arrow(75,54,250,0,green)}{label(200,44,'Electric field',green)}
+    {repeat(2,i=>{
+      const y=105+62*i;
+      return <>
+        <circle cx="200" cy={y} r="15" stroke={blue} strokeWidth="2" fill="none" />
+        {label(200,y+5,i?'−':'+',blue)}
+        {arrow(i?182:218,y,i?-101:101)}
+        {label(i?130:268,y-12,'Force',blue)}
+      </>;
+    })}
+  </>, 'Reverse the charge and the force reverses', 'Compare two separate tests between the same plates. The field points towards 0 V. A positive charge feels a force to the right, a negative charge to the left.'],
   'charge-field-voltage': [218,Plates,'Which patch does the field cross?', 'Voltage falls from 4 V to zero in 0.002 m. The uniform field is 4 / 0.002 = 2000 V/m to the right. It crosses the upright patch head-on and runs along the horizontal one. The patches are shown edge on.'],
   'volt-work': [218,()=><Plates work />,'Move positive charge against the field', 'A microcoulomb (µC) is one millionth of a coulomb. Moving +1 µC from zero to 4 V raises its potential energy by 1 × 4 = 4 microjoules (µJ). Moving back releases that energy.'],
   'flux-skin': [220, () => <>
@@ -127,7 +144,7 @@ export default {
     {repeat(3,i=><>{dot(40+i*160,52)}{dot(40+i*160,i===2?94:137)}{label(40+i*160,31,'6 V')}</>)}
     {label(200,163,'Same three taps · 6 V each')}
   </>, 'Bends do not split an ideal wire into nodes', 'Each dot is 6 V above the same reference. A meter across any two dots on either version reads 6 − 6 = 0 V.'],
-  'walk-loops': [229, ()=><Mesh simple />,'Two windows in a network of three branches', 'One source and two resistors join the same two nodes. Trace the left and right windows clockwise. The outer route combines those two walks. There are 3 − 2 + 1 = 2 independent loops.'],
+  'walk-loops': [229, ()=><Mesh simple />,'Two windows in a network of three branches', 'One source and two resistors join the same two nodes. Trace the left and right windows clockwise. The outer route combines those two walks.'],
   kirchhoff: [246,Fork,'The full 6 V reaches both branches', 'Trace the wire straight from the positive terminal to X. A 1 kΩ branch draws 6 mA and a 2 kΩ branch draws 3 mA. Their sum, 9 mA, enters the fork.'],
   'voltage-walk': [195, () => <>
     {line('M35 143H101V56H275V143H366',blue,3)}
@@ -137,6 +154,25 @@ export default {
   </>, 'Walk from the return through either branch', 'Follow the circuit from left to right on this potential trace. Rise by 6 V at the source, then drop 6 V through either resistor. Both routes give 0 + 6 − 6 = 0 V.'],
   'node-solve': [231,Mesh,'A resistor now sits between the source and X', 'The pair of 2 kΩ paths acts like 1 kΩ. The upper 1 kΩ resistor now takes half the supply. Relative to the return, X is at 6 × 1 / (1 + 1) = 3 V.'],
   'nodal-mesh': [231, ()=><Mesh currents />,'Subtract the two clockwise currents on the shared branch', 'The left mesh sends 3 mA down the middle 2 kΩ resistor. The right mesh sends 1.5 mA up it. The net 1.5 mA flows down, giving 3 V from X to the return. The outer right resistor is also 2 kΩ.'],
+  'source-sum': [375, () => <>
+    {repeat(3,i=><g transform={'translate(0 '+(i*123)+')'}>
+      <Resistor from={[37,33]} to={[164,33]} />
+      <Resistor from={[164,33]} to={[291,33]} />
+      <Joint x={164} y={33} />
+      {line('M37 104H291')}
+      {repeat(2,j=>{
+        const x=j?291:37;
+        const off=i===2-j;
+        return <>
+          {off?line('M'+x+' 33V104',green,3):<Source from={[x,104]} to={[x,33]} />}
+          {label(x+(j?-53:53),75,off?'Wire':j?'2 V':'6 V',off?green:blue)}
+        </>;
+      })}
+      {label(164,22,[4,3,1][i]+' V',blue)}
+      {label(164,93,'0 V')}
+      {label(349,58,i?'Only':'Both')}{label(349,81,['sources','6 V','2 V'][i])}
+    </g>)}
+  </>, 'Add the two contributions to the centre voltage', 'The resistors are equal. Replace the inactive voltage source with a wire. Half of 6 V reaches the centre in the second circuit and half of 2 V in the third. Together they give 3 V + 1 V = 4 V.'],
   'source-equivalents': [223, () => <>
     <Source from={[32,165]} to={[32,56]} /><Resistor from={[32,56]} to={[172,56]} />
     {line('M32 165H172M232 56H375M232 165H375M232 56V90M232 130V165')}
@@ -144,7 +180,7 @@ export default {
     {arrow(232,123,0,-26)}
     <Resistor from={[325,56]} to={[325,165]} /><Joint x={325} y={56}/><Joint x={325} y={165}/>
     {label(102,30,'5 kΩ')}{label(324,30,'5 kΩ')}
-    {label(104,116,'2.5 V')}{label(277,157,'0.5 mA')}
+    {label(104,116,'2.5 V')}{label(283,116,'0.5 mA')}
     {repeat(2,i=><>{dot(172+203*i,56)}{dot(172+203*i,165,green)}</>)}
     {label(100,204,'Thévenin')}{label(297,204,'Norton')}
   </>, 'Two ways to represent the same port', 'The upper dot is positive relative to the lower dot. The left port gives 2.5 V open. On the right, 2.5 V / 5 kΩ = 0.5 mA through the parallel resistance gives the same open voltage.'],
