@@ -159,7 +159,7 @@ function Fold() {
         {p.shape(i ? [a, b, d] : [a, b, c])}
         {p.shape(i ? [b, c, d] : [a, c, d], teal)}
         {p.line(i ? [b, d] : [a, c], orange)}
-        {p.dot(midpoint, i ? '0 m' : '1 m', 25, i ? 17 : 0)}
+        {p.dot(midpoint, i ? '0 m' : '1 m', i ? 0 : 26, i ? -18 : 0)}
         {p.dot(c, '2 m', 30, 0, teal)}
         {p.dot(a, '0 m', 0, 16, blue)}
         {p.dot(b, '0 m', 0, 18, blue)}
@@ -250,8 +250,8 @@ function HalfEdges() {
       {p.box(0, 0, 1, 1, grey, 0.05)}
       {p.arrow([0.04, 0.13], [0.87, 0.96], teal)}
       {p.arrow([0.96, 0.87], [0.13, 0.04], orange)}
-      {p.arrow([0, 0], [1, 0], blue)}
-      {p.arrow([1, 1], [0, 1], grey)}
+      {p.arrow([0, 0], [0.9, 0], blue)}
+      {p.arrow([1, 1], [0.1, 1], grey)}
       {['A', 'B', 'C', 'D'].map((v, i) => (
         <g key={v}>{p.dot(rectangle(0, 0, 1, 1)[i], v, i === 0 || i === 3 ? -15 : 15, i < 2 ? 12 : -12, grey)}</g>
       ))}
@@ -339,7 +339,17 @@ export default {
               strokeWidth="3"
               fill="none"
             />
-            {p.dot([0, 0], i ? '1.1°' : '45°', 10, -26)}
+            {i === 1 &&
+              p.line(
+                [
+                  [0.1, 0.27],
+                  [0.39, 0.05],
+                ],
+                orange,
+                false,
+                1.5,
+              )}
+            {p.dot([0, 0], i ? '1.1°' : '45°', 1, -34)}
             {p.dot([1, height])}
             {p.text([1, 0], '2 m base', 0, 22)}
           </>

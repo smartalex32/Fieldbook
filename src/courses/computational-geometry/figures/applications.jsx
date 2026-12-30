@@ -45,7 +45,7 @@ export function Door({ margin = 10, bare = false }) {
             </clipPath>
           </defs>
           <circle cx={200} cy={148} r={146 * inset} clipPath={`url(#${clip})`} fill={orange} />
-          {label(200, 267, 'Overlap · ' + (-spare / 2).toFixed(2) + ' m each side', orange)}
+          {label(200, 271, 'Overlap · ' + (-spare / 2).toFixed(2) + ' m each side', orange)}
         </>
       )}
       {p.line(
@@ -82,7 +82,7 @@ export function Door({ margin = 10, bare = false }) {
       )}
       {label(
         200,
-        290,
+        296,
         bare
           ? 'Bare gap · 0.30 m'
           : spare > 0
@@ -129,7 +129,7 @@ function MapUnits() {
     const p = plane(i ? 60 : 49, 197, i ? 1 : 30);
     return i ? (
       <>
-        {label(100, 22, '60° north')}
+        {label(100, 22, '60° to 61° N')}
         {p.shape(
           [
             [0, 0],
@@ -139,7 +139,7 @@ function MapUnits() {
           ],
           teal,
         )}
-        {p.text([36, 144], '54 km', 0, -15)}
+        {p.text([36, 144], '54 km', 0, 16)}
         {p.text([36, 0], '56 km', 0, 17)}
         {p.text([72, 72], '111 km', 33, 0)}
         {p.text([35, 72], '1° × 1°')}

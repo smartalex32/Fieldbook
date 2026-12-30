@@ -400,8 +400,8 @@ function Normal() {
       )}
       {p.dot([2, 0], '(3, 2)', 0, 23)}
       {p.dot([2, 1], '(3, 3)')}
-      {p.text([2, 1], '1 · off the line', 27, 0, undefined, 'start')}
-      {p.text([2, 0], '0 · on the line', 27, 23, undefined, 'start')}
+      {p.text([2, 1], '1 · off the line', 45, 0, undefined, 'start')}
+      {p.text([2, 0], '0 · on the line', 45, 23, undefined, 'start')}
       {label(341, 133, 'y = 2')}
     </>
   );
@@ -432,7 +432,7 @@ function Steps() {
         teal,
         true,
       )}
-      {p.dot([0.5, 0.25], 'Inside', 36, 3)}
+      {p.dot([0.5, 0.25], 'Inside', -43, 18)}
       {p.dot([0.75, 0.75], 'Outside', 47, 0)}
       {p.text([0.75, 0.75], '¾ + ¾ > 1', 57, 24)}
     </>
@@ -671,7 +671,7 @@ export default {
           {p.text([6, 0], 'B', 15, 14)}
           {p.text([0, 3], 'C', -16, -9)}
           {p.text([3, 0], 'U = (6, 0)', 0, 20)}
-          {p.text([0, 3], 'W = (0, 3)', 0, -22)}
+          {p.text([0, 3], 'W = (0, 3)', 53, -22)}
           {p.text([1.6, 1], '9 m²')}
         </>
       );

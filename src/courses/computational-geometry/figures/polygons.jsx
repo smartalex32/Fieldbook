@@ -1,5 +1,5 @@
 import React from 'react';
-import { blend, floor, plots, rectangle, sitesAt } from '../labs/constructions.js';
+import { blend, floor, plots, rectangle, sitesAt, surveyWall } from '../labs/constructions.js';
 import { convexHull, quadrilateralDelaunay, triangulateEars, twiceArea, voronoiCells } from '../labs/planar.js';
 import { blue, grey, label, orange, pair, plane, teal } from './parts.jsx';
 
@@ -252,18 +252,12 @@ function Reflected() {
   });
 }
 
-export function SurveyWall({ split = false }) {
+export function SurveyWall({ toleranceCm = 15, showTolerance = false }) {
   const p = plane(32, 120, 420);
-  const samples = [
-    [0, 0],
-    [0.2, 0.06],
-    [0.4, 0.12],
-    [0.6, 0.06],
-    [0.8, 0],
-  ];
-  const chosen = split ? [samples[0], samples[2], samples[4]] : [samples[0], samples[4]];
+  const { samples, chosen, split } = surveyWall(toleranceCm);
   return (
     <>
+      {showTolerance && toleranceCm > 0 && p.box(0, 0, 0.8, toleranceCm / 100, teal, 0.18, false, 0)}
       {p.line(samples, grey)}
       {p.line([samples[0], samples[4]], grey, true)}
       {p.line([[0.4, 0], samples[2]], orange, true)}

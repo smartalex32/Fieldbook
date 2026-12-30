@@ -15,6 +15,16 @@ export const floor = [
 ];
 export const square = rectangle(-3, -3, 6, 6);
 export const hole = rectangle(-1, -1, 2, 2);
+// The samples form two straight sides, so at most one split is needed.
+// Keep centimetres until after the comparison at the tolerance boundary.
+export function surveyWall(toleranceCm) {
+  const heights = [0, 6, 12, 6, 0];
+  const samples = heights.map((h, i) => [i / 5, h / 100]);
+  const split = toleranceCm < heights[2];
+  const chosen = split ? [samples[0], samples[2], samples[4]] : [samples[0], samples[4]];
+  return { samples, chosen, split, remainingGap: split ? 0 : heights[2] / 100 };
+}
+
 export const sitesAt = (height) => [
   [-2, -2],
   [2, -2],

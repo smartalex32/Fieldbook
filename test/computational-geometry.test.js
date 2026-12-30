@@ -387,7 +387,7 @@ test('marching squares interpolates crossings and resolves an off-centre saddle'
   assert.equal(cellContour(corners, [1, 2, NaN, 4], 0), null);
 });
 
-import { doorway, gapProfile, plots, quadratic, quarterCircle, rail, sitesAt, triangleAreas } from '../src/courses/computational-geometry/labs/constructions.js';
+import { doorway, gapProfile, plots, quadratic, quarterCircle, rail, sitesAt, surveyWall, triangleAreas } from '../src/courses/computational-geometry/labs/constructions.js';
 import { scanSensors } from '../src/courses/computational-geometry/labs/spatial.js';
 
 test('all inline drawings have unique names and attach to an actual concept', () => {
@@ -401,6 +401,16 @@ test('all inline drawings have unique names and attach to an actual concept', ()
   }
   assert.equal(ids.length,86);
   assert.equal(new Set(ids).size,86);
+});
+
+test('the five-point wall loses its peak at exactly twelve centimetres', () => {
+  for (let cm = 0; cm <= 20; cm++) {
+    const { samples, chosen, remainingGap } = surveyWall(cm);
+    assert.equal(chosen.length, cm < 12 ? 3 : 2);
+    assert.equal(samples.length, 5);
+    assert.ok(remainingGap <= cm / 100);
+    assert.equal(remainingGap, cm < 12 ? 0 : 0.12);
+  }
 });
 
 test('rail limits, rectangle contact and the strict doorway rule', () => {

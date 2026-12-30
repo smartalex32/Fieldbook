@@ -244,7 +244,7 @@ function Cube() {
           <>
             {label(100, 195, i ? 'Gap' : 'Match')}
             {q.box(0, 0, 1, 1, grey, 0.04)}
-            {i === 1 && q.shape([a, b, c, d], orange, 0.2)}
+            {i === 1 && q.shape([a, b, c, d], orange, 0.2, false, 0)}
             {q.line([a, b], blue, false, 5)}
             {q.line([c, d], blue, false, 5)}
             {q.line([a, i ? d : b], orange, true)}
@@ -321,7 +321,7 @@ export default {
           )}
           {p.line(sample(quarterCircle))}
           {p.line([[0, 0], quarterCircle(0.5)], teal)}
-          {p.dot(quarterCircle(0.5), 't = 0.5', 53, 12)}
+          {p.dot(quarterCircle(0.5), 't = 0.5', -47, -3)}
           {p.dot([0, 1], '(0, 1)', -37, 0, grey)}
           {p.dot([1, 1], '(1, 1)', 31, 0, grey)}
           {p.dot([1, 0], '(1, 0)', 31, 0, grey)}

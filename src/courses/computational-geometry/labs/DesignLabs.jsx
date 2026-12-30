@@ -2,13 +2,12 @@ import React, { useState } from 'react';
 import { Door } from '../figures/applications.jsx';
 import { Profile } from '../figures/fields.jsx';
 import { Lab, Slider } from './GeometryLab.jsx';
-import { doorway, quadratic } from './constructions.js';
-
+import { doorway, quadratic, surveyWall } from './constructions.js';
 import { SurveyWall } from '../figures/polygons.jsx';
 
 export function SimplifyLab() {
   const [cm, setCm] = useState(10);
-  const split = cm < 12;
+  const { split, chosen, remainingGap } = surveyWall(cm);
   const finding = split
     ? 'The peak is too far from the shortcut. Both halves are straight, so no more splits are needed.'
     : 'Every sample lies within the tolerance. One segment can replace the wall.';
@@ -28,13 +27,13 @@ export function SimplifyLab() {
         />
       }
       items={[
-        ['Points kept', split ? '3 of 5' : '2 of 5'],
-        ['Largest gap after simplification', split ? '0 m' : '0.12 m'],
+        ['Points kept', chosen.length + ' of 5'],
+        ['Largest gap after simplification', remainingGap + ' m'],
       ]}
-      note="The dashed line joins the two ends. Compare the survey above with the retained wall below. A gap equal to the tolerance is allowed."
+      note="Shading above the dashed shortcut shows the tolerance. Compare the survey with the retained wall below. A gap equal to the tolerance is allowed."
     >
       <svg viewBox="0 0 400 260" role="img" aria-label={finding}>
-        <SurveyWall split={split} />
+        <SurveyWall toleranceCm={cm} showTolerance />
       </svg>
     </Lab>
   );

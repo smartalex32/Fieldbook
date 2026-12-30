@@ -92,7 +92,7 @@ export function FieldLab({ initialField = 'circle' }) {
   const level = levelStep / 4;
   const circle = field === 'circle';
   const result = circle ? sampleCircle(resolution, level) : cellContour(saddleCorners, saddleValues, level);
-  const cornerLabels = saddleValues.map(value => value.toString());
+  const cornerLabels = saddleValues.map(value => value.toString().replace('-', '−'));
   const pairing = { saddle: 'Four branches meet', 'pair-01': 'Bottom joins right', 'pair-03': 'Bottom joins left' };
   // These preset values and quarter steps are exact in binary64. The model decides connectivity.
   const difference = (saddleValues[0] - level) * (saddleValues[2] - level)
@@ -133,7 +133,7 @@ export function FieldLab({ initialField = 'circle' }) {
           <Arrow x1={x(0)} x2={x(result.expectedRadius)} y1={y(0)} y2={y(0)} color={c.primary} head={8} />
         </> : <>
           <polygon points={polygonPoints(saddleCorners, x, y)} fill="none" stroke={c.muted} />
-          {saddleCorners.map((point, i) => <Mark key={i} point={point} x={x} y={y} label={cornerLabels[i]} below={i < 2} square />)}
+          {saddleCorners.map((point, i) => <Mark key={i} point={point} x={x} y={y} label={cornerLabels[i]} below={i < 2} dx={point[0] ? 10 : -10} square />)}
         </>}
         {result.segments.map((points, i) => <Segment key={i} points={points} x={x} y={y} tone={c.secondary} />)}
         {!circle && result.segments.flat().filter(([px, py]) => px === 0 || px === 1 || py === 0 || py === 1)

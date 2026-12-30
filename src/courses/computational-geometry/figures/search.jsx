@@ -171,7 +171,7 @@ function Boxes({ project = false }) {
       {p.text([0, 0], 'A', -9, 15)}
       {p.text([-0.8, 0.6], 'B', 10, -15)}
       {p.arrow([-0.2, 0.15], [-0.6, 0.45], orange)}
-      {label(77, 16, 'Short axis')}
+      {label(52, 16, 'Short axis')}
     </>
   );
 }
