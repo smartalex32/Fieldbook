@@ -18,7 +18,8 @@ export function Timetable({ transfer }) {
       {line([x(arrival), 62], [x(arrival), 120], grey, true)}
       {line([x(arrival), 120], [x(ready), 120], tone, false, 6)}
       {dot(x(ready), 120, tone, 8)}
-      {label(x(ready), 94, 'Ready ' + ready, tone)}
+      {label(x(ready) + (ready === 18 ? -12 : ready === 12 ? 11 : 0), 94, 'Ready ' + ready, tone,
+        ready <= 14 || ready === 19 || ready === 20 ? 'start' : 'end')}
       {line([44, 161], [356, 161])}
       {[12, 14, 16, 18, 20, 22].map((v) => (
         <g key={v}>

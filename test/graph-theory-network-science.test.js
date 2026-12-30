@@ -6,7 +6,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
 import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
-import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
+import { communityLab, degreePairs, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
 import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
   bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
@@ -278,6 +278,17 @@ test('random models are seeded, bounded and distinguish theoretical counts from 
   const disconnected = measure(makeGraph(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C']]));
   near(disconnected.averagePath, 4 / 3);
   near(disconnected.reachableFraction, 0.5);
+});
+
+test('degree pairs retain both orientations, ties and the two requested motif draws', () => {
+  const edge = makeGraph(['A', 'B'], [['A', 'B']]);
+  assert.deepEqual(degreePairs(edge), [{ x: 1, y: 1, count: 2 }]);
+  for (const [seed, count, r] of [[6, 85, 0.34478], [7, 88, -0.02391]]) {
+    const { graph, triangles, assortativity } = communityLab({ pIn: 0.65, pOut: 0.07, resolution: 1, seed });
+    assert.equal(triangles, count);
+    assert.equal(Number(assortativity.toFixed(5)), r);
+    assert.equal(degreePairs(graph).reduce((sum, pair) => sum + pair.count, 0), graph.edges.length * 2);
+  }
 });
 
 test('community search respects seeds, empty graphs and the singleton baseline', () => {

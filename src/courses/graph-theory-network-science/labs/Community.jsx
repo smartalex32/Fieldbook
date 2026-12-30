@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/LabBench.jsx';
-import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
-import { communityLab } from './community-model.js';
+import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { communityLab, degreePairs } from './community-model.js';
 import { format } from './graph-core.js';
 import { DataTable, GraphView, tones } from './lab-kit.jsx';
 
@@ -24,7 +24,7 @@ export default function Community({ motifs = false }) {
   }
   const groupLabels = Object.fromEntries(graph.nodes.map(node => [node, String(community[node] + 1)]));
   return <LabInstrument className="graph-lab">
-    <StagePair>
+    {motifs ? <MotifPlots result={result} /> : <StagePair>
       <PlotStage formula="3 planted blocks" status={graph.edges.length + ' edges'}
         captionLeft="Each row is a planted block. Numbers identify detected groups. Dashed links cross between them.">
         <GraphView label="Planted groups in three rows. Numbers show detected communities."
@@ -35,7 +35,7 @@ export default function Community({ motifs = false }) {
         captionLeft="Rows and columns follow detected groups. A square marks a link and dashed lines separate groups.">
         <CommunityMatrix graph={graph} ordered={ordered} labels={community} />
       </PlotStage>
-    </StagePair>
+    </StagePair>}
     <div className="graph-controls">
       <Slider name="Within-block probability" min={0} max={1} step={0.01} value={pIn} onChange={setIn} />
       <Slider name="Between-block probability" min={0} max={1} step={0.01} value={pOut} onChange={setOut} />
@@ -52,10 +52,45 @@ export default function Community({ motifs = false }) {
       ['Planted modularity', score(result.plantedQ)], ['Singleton modularity', score(result.singletonQ)],
       ['Pair agreement', format(result.agreement, 5)],
     ]} />
-    <p className="lab-model-note">Three equal planted blocks, independent undirected unit edges and a fixed-order Louvain-style search. {motifs ? 'Each triangle counts once. Changing the seed redraws the links and can change degrees. This comparison does not hold degrees fixed.' : 'Pair agreement counts pairs grouped together by both partitions or apart in both. Modularity needs at least one link. The search can miss the highest score.'}</p>
-    <DataTable label="Community memberships" columns={['Vertex', 'Planted block', 'Detected group']}
-      rows={graph.nodes.map(node => [node, graph.planted[node] + 1, community[node] + 1])} />
+    <p className="lab-model-note">Three groups of ten sites. Each pair gets one independent chance of a link. {motifs ? 'Each triangle counts once. Changing the seed redraws the links and can change degrees. This comparison does not hold degrees fixed.' : 'A fixed-order Louvain search proposes groups. Pair agreement counts pairs grouped together by both partitions or apart in both. Modularity needs at least one link. The search can miss the highest score.'}</p>
+    {motifs ? <DataTable label="Degrees across each link" columns={['Degree pair', 'Ordered pairs']}
+      rows={degreePairs(graph).map(({ x, y, count }) => [x + ' to ' + y, count])} /> : <DataTable label="Community memberships" columns={['Vertex', 'Planted block', 'Detected group']}
+      rows={graph.nodes.map(node => [node, graph.planted[node] + 1, community[node] + 1])} />}
   </LabInstrument>;
+}
+
+function MotifPlots({ result: { graph, triangles, assortativity } }) {
+  const pairs = degreePairs(graph);
+  // Keep the same unit for the two prompted draws. Bundle dense draws so
+  // that even the complete graph (4,060 triangles) fits on a small screen.
+  const unit = triangles <= 100 ? 1 : triangles <= 1000 ? 10 : 50;
+  const full = Math.floor(triangles / unit);
+  const remainder = triangles % unit;
+  return <StagePair>
+    <PlotStage formula="Triangle count" status={triangles + ' triangles'}
+      captionLeft={full ? 'Each triangle mark stands for ' + unit + (unit === 1 ? ' triangle.' : ' triangles.') +
+        (remainder ? ' Add the ' + remainder + ' left over.' : '') : 'No three vertices are all linked.'}>
+      <svg className="graph-view" viewBox="0 0 260 234" role="img" aria-label={triangles + ' distinct triangles'}>
+        {Array.from({ length: 100 }, (_, i) => <path key={i} d="M0 -8 L9 7 H-9 Z"
+          transform={`translate(${18 + i % 10 * 25} ${14 + Math.floor(i / 10) * 20})`}
+          stroke={i < full ? tones[0] : 'var(--line)'} fill={i < full ? tones[0] : 'none'} />)}
+        <text x={130} y={224} fontSize={14} textAnchor="middle" fill="var(--text)">
+          {unit === 1 ? triangles + ' of 100 marks' : full + ' × ' + unit + ' + ' + remainder + ' = ' + triangles}
+        </text>
+      </svg>
+    </PlotStage>
+    <PlotStage formula="Degree pairs" status={assortativity == null ? 'No variation' : 'r = ' + format(assortativity, 5)}
+      captionLeft={pairs.length ? 'Count each link both ways. Repeated pairs share a dot. The diagonal joins equal degrees.' :
+        'There are no links, so there are no degree pairs to compare.'}>
+      <Axes label="Degrees at opposite ends of each link" fitContainer height={240} xLabel="First degree" yUnit="Second degree"
+        xTicks={[0, 10, 20, 30]} yTicks={[0, 10, 20, 30]} xDomain={[0, 30]} yDomain={[0, 30]}>
+        {(x, y) => <>
+          <line x1={x(0)} y1={y(0)} x2={x(30)} y2={y(30)} stroke="var(--muted)" strokeDasharray="4 4" />
+          {pairs.map(p => <circle key={p.x + '-' + p.y} cx={x(p.x)} cy={y(p.y)} r={3} fill={tones[1]} />)}
+        </>}
+      </Axes>
+    </PlotStage>
+  </StagePair>;
 }
 
 function CommunityMatrix({ graph, ordered, labels }) {

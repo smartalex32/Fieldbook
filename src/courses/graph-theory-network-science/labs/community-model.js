@@ -1,4 +1,4 @@
-import { clustering, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
+import { clustering, degrees, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
 
 // Planted partition (stochastic block model): blocks of equal size, link probability
 // pIn inside a block and pOut between blocks.
@@ -115,6 +115,22 @@ export function randIndex(nodes, first, second) {
     }
   }
   return pairs ? agree / pairs : 1;
+}
+
+// Each undirected link supplies both ordered degree pairs, including two
+// identical observations when its endpoints have the same degree.
+export function degreePairs(graph) {
+  const degree = degrees(graph);
+  const counts = new Map();
+  for (const [u, v] of graph.edges) {
+    for (const [a, b] of [[u, v], [v, u]]) {
+      const x = degree[a].total, y = degree[b].total;
+      const key = x + ',' + y;
+      if (!counts.has(key)) counts.set(key, { x, y, count: 0 });
+      counts.get(key).count++;
+    }
+  }
+  return [...counts.values()];
 }
 
 // Count triangles after collapsing direction and multiplicity and dropping loops.

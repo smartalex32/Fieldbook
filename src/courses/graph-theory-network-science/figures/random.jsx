@@ -218,7 +218,7 @@ export default {
   ],
   'age-curves': [
     'Time to collect more links',
-    'The smooth approximation starts each arrival at degree two. At network size 100 it predicts 2√(100/4) = 10 for the early site and 2√(100/25) = 4 for the later one. Actual degrees change in steps.',
+    'The smooth approximation starts each arrival at degree two. After 100 arrivals it predicts 2√(100/4) = 10 for the early site and 2√(100/25) = 4 for the later one. Actual degrees change in steps.',
     267,
     () => (
       <Plot
@@ -228,12 +228,12 @@ export default {
         ticks={[0, 25, 50, 75, 100]}
         levels={[0, 2, 4, 6, 8, 10]}
         unit="Estimated degree"
-        xUnit="Network size"
+        xUnit="Arrivals"
       >
         {(x, y) => (
           <>
             {label(180, 65, 'Joined at 4', blue)}
-            {label(258, 164, 'Joined at 25', teal)}
+            {label(258, 176, 'Joined at 25', teal)}
             {dot(x(100), y(10), blue)}
             {dot(x(100), y(4), teal)}
           </>
@@ -249,7 +249,7 @@ export default {
   ],
   'tail-sample': [
     'Only eight points inform the tail',
-    'Each mark is one site, ordered by degree. Just 8 of 600, about 1.33%, exceed the chosen threshold. A fit there says little about the other 592 sites.',
+    'Each mark is one site, ordered by degree. Just 8 of 600, about 1.33%, reach the chosen threshold. A fit there says little about the other 592 sites.',
     241,
     () => (
       <>
@@ -258,7 +258,7 @@ export default {
         ))}
         {label(200, 23, '600 sites · 40 per row')}
         {line([307, 189], [378, 189], orange)}
-        {label(317, 215, '8 above cut-off')}
+        {label(317, 215, '8 in the tail')}
       </>
     ),
   ],

@@ -29,6 +29,7 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
 
   const sweep = useMemo(() => model === 'er' && !statisticsOnly ? erSweep(n, seed) : model === 'ws' ? wsSweep(n, k, seed) : null, [model, n, seed, k, statisticsOnly]);
   const ring = useMemo(() => model === 'ws' ? measure(wattsStrogatz(n, k, 0, seed)) : null, [model,n,k,seed]);
+  const ratioLimit = ring ? Math.max(2, Math.ceil(result.clustering / ring.clustering), Math.ceil(result.averagePath / ring.averagePath)) : 2;
   const pairTotal = n * (n-1) / 2;
   const reachable = Math.round(result.reachableFraction * pairTotal);
   const observed = model === 'ba' ? ccdf(result.histogram, n) : null;
@@ -61,7 +62,12 @@ export default function RandomNetworks({ initialModel = 'er', statisticsOnly = f
       </>}
       {model === 'ba' && <Slider name="New edges per vertex" min={1} max={5} value={m} onChange={setNewEdges} />}
     </div>
-    {ring && <p aria-live="polite">Relative to this ring, clustering is {format(result.clustering/ring.clustering,4)} times its starting value and mean distance is {format(result.averagePath/ring.averagePath,4)} times its starting value.</p>}
+    {ring && <>
+      <p>Ratios at the selected probability. The starting ring is 1. A full bar is {ratioLimit}.</p>
+      <ScoreBars label="Ratios to the original ring" maximum={ratioLimit}
+        rows={[['Clustering', result.clustering / ring.clustering], ['Distance', result.averagePath / ring.averagePath]]
+          .map(([name, ratio]) => [name, ratio, format(ratio, 4)])} />
+    </>}
     {model === 'ba' && <p>The starting star has {m} links. The largest degree in this draw is {result.maxDegree}. A short tail cannot establish a power law.</p>}
     <Metrics items={[
       ['Edges in this draw', result.m], [model === 'er' ? 'Expected edges' : 'Fixed edge count', format(expected)],
