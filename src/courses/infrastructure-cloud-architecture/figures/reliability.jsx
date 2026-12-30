@@ -20,7 +20,11 @@ export function Pools({ data = poolMargin(2, true, 90) }) {
           ))}
         </g>
       ))}
-      {path([31, 101, 191].map((top, i) => 'M' + x(demand) + ' ' + top + 'V' + [43, 132, 207][i]).join(''), c.ink, '4 4')}
+      {path(
+        [31, 101, 191].map((top, i) => 'M' + x(demand) + ' ' + top + 'V' + [36, 132, 207][i]).join(''),
+        c.ink,
+        '4 4',
+      )}
     </>
   );
 }
@@ -49,7 +53,9 @@ function Clocks({ limits = false }) {
       {[-25, 0, 58 + 1 / 3].map((n, i) => (
         <g key={i}>
           {dot(x(n), 102, [c.violet, c.danger, c.secondary][i])}
-          {text(x(n), 137, ['Copy', 'Outage', 'Verified'][i])}
+          {limits && i === 0
+            ? text(25, 137, 'Copy', c.ink, 'start')
+            : text(x(n), 137, ['Copy', 'Outage', 'Verified'][i])}
         </g>
       ))}
     </>
@@ -95,7 +101,8 @@ export const reliability = {
     185,
     () => (
       <>
-        {path('M200 10V73M86 103V73H314V103', c.warning, undefined, 3)}
+        {path('M200 10V36', c.warning, undefined, 3)}
+        {path('M200 56V73M86 98V73H314V98', c.muted, '4 4')}
         {text(180, 33, 'Power', c.ink, 'end')}
         {mark(200, 46, false)}
         {[86, 314].map((x, i) => (
@@ -185,9 +192,38 @@ export const reliability = {
       </>
     ),
   ],
+  'slow-tail': [
+    'How long did the slowest requests take?',
+    'These 20 example times are sorted from shortest to longest. Eighteen are 0.1 seconds each. The last two are 2 seconds each. The dashed line shows the mean of 0.29 seconds.',
+    255,
+    () => (
+      <>
+        {text(12, 23, 'Seconds', c.ink, 'start')}
+        {text(372, 23, 'Slowest two', c.warning, 'end')}
+        {path('M43 39V186H389')}
+        {[0, 1, 2].map((n) => (
+          <g key={n}>
+            {text(31, 191 - n * 70, n, c.ink, 'end')}
+            {path('M43 ' + (186 - n * 70) + 'H390', c.grid)}
+          </g>
+        ))}
+        {Array.from({ length: 20 }, (_, i) => {
+          const h = i < 18 ? 7 : 140;
+          return <g key={i}>{bar(48 + 17 * i, 186 - h, 12, h, i < 18 ? c.primary : c.warning)}</g>;
+        })}
+        {path('M43 165.7H389', c.violet, '4 4')}
+        {text(176, 149, 'Average · 0.29 s', c.violet)}
+        {text(185, 97, '18 at 0.1 s', c.primary)}
+        {[1, 5, 10, 15, 18, 20].map((n) => (
+          <g key={n}>{text(54 + (n - 1) * 17, 211, n)}</g>
+        ))}
+        {text(216, 241, 'Request in sorted order')}
+      </>
+    ),
+  ],
   'missing-minute': [
     'An unknown second and an idle one',
-    'Two of the three seconds have readings. The third records zero completions. The missing second could have any count, so the line breaks.',
+    'Two of the three seconds have readings. The third records zero completions. The missing second could have any count, so its place is left open with a question mark.',
     185,
     () => (
       <>

@@ -70,7 +70,8 @@ function RecoveryTimeline({ interval, linkRate, result }) {
         <rect x={zero} y={axisY - 70} width={x(Math.min(fixedMinutes, rightEdge)) - zero} height="22" rx="2" fill={muted} fillOpacity=".22" stroke={muted} />
         <T x={(zero + x(fixedMinutes)) / 2} y={axisY - 55} anchor="middle" tone={ink} size={11} weight={600}>{width < 320 ? '45' : width < 680 ? '45 min' : 'Fixed 45 min'}</T>
         <rect x={x(fixedMinutes)} y={axisY - 70} width={Math.max(2, x(transferEnd) - x(fixedMinutes))} height="22" rx="2"
-          fill={transfer === null ? `url(#${hatch})` : wave} fillOpacity={transfer === null ? 0.5 : 0.3} stroke={transfer === null ? danger : wave} />
+          fill={transfer === null ? 'none' : wave} fillOpacity=".3" stroke={transfer === null ? danger : wave}
+          strokeDasharray={transfer === null ? '5 4' : undefined} />
         <T {...transferLabel} y={axisY - 34} tone={transfer === null ? danger : wave} size={11} weight={650}>{transferText}</T>
         {result.restoreMinutes !== null && result.restoreMinutes > rightEdge && <T x={right} y={axisY - 78} anchor="end" tone={rtoTone} weight={650}>restored at +{fixed(result.restoreMinutes, 0)} →</T>}
         {result.restoreMinutes !== null && result.restoreMinutes <= rightEdge && <g>
@@ -198,8 +199,10 @@ export function RecoveryLab() {
       ['Capacity shortfall', quantity(result.shortfall, 'requests/s'), result.shortfall > 0 ? 'danger' : 'success'],
     ]} /></div>
     <Takeaway>{siteLoss
-      ? 'The backup interval and copy delay set the maximum age. The timeline groups the 45 minutes of other work together, including checks after transfer. The restore path affects how long users wait. Fixing one does not fix the other.'
-      : `The surviving pools supply ${result.survivingCapacity} requests/s. ${result.shortfall ? 'At least two must remain to serve all 90 requests/s.' : 'They can carry the offered load if the route and queue also work.'}`}</Takeaway>
+      ? `The newest usable copy can be ${result.dataAgeMinutes} min old. That ${result.meetsPoint ? 'meets' : 'exceeds'} the 30 min limit. ` +
+        (result.restoreMinutes === null ? 'No link is available to restore it.' :
+          `Transfer and the other 45 min of work take ${quantity(result.restoreMinutes, 'min')}. That ${result.meetsTime ? 'meets' : 'exceeds'} the 90 min limit.`)
+      : `${scenario === 'normal' ? 'All pools together supply' : 'After the failure the site can supply'} ${result.survivingCapacity} requests/s. ${result.shortfall ? 'At least two must remain to serve all 90 requests/s.' : 'They can carry the offered load if the route and queue also work.'}`}</Takeaway>
     <p className="lab-caption">Each pool can supply 60 requests/s. Site recovery assumes 120 GB to restore, 45 min for detection, setup and validation, and 5 min until a copy can be recovered.</p>
   </SystemLab>;
 }

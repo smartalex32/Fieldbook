@@ -33,6 +33,8 @@ export const glossary = [
   [['Hybrid cloud', 'hybrid deployment'], 'A deployment joining distinct cloud environments, or in broader usage an owned environment and a public cloud.'],
   [['Cloud region', 'region', 'regions'], 'A provider-defined geographical grouping of cloud infrastructure. Check the region and zone boundaries of the particular service.'],
   [['Availability zone', 'availability zones'], 'A provider-defined infrastructure and workload-placement boundary within a region.'],
+  [['Wide-area network', 'WAN'], 'A network that links sites over a distance.'],
+  [['Tail latency'], 'The long waits near the slow end of a sorted list of response times.'],
   [['DNS', 'Domain Name System'], 'A distributed naming system that returns records such as network addresses for hostnames.'],
   [['Load balancer'], 'A component that distributes traffic to selected backends, often based on health.'],
   [['CDN', 'content delivery network'], 'A distributed service that can answer cacheable requests close to users.'],

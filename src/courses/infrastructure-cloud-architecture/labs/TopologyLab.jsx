@@ -174,7 +174,7 @@ export function TopologyLab() {
     <p role="status" className="system-status" data-tone={animating ? 'primary' : block ? 'danger' : 'success'}>
       {animating ? 'Follow each check as it happens.' : block ? 'First block · ' + block.label : 'The application reads the tile and the client receives it.'}
     </p>
-    <Takeaway>{shown.filter(hop => hop.status === 'Passed').length} passed, {shown.filter(hop => hop.status === 'Blocked').length} blocked, {shown.filter(hop => hop.status === 'Pending' || hop.status === 'Not reached').length} untested. A block hides the result of later checks.</Takeaway>
+    <Takeaway>{shown.filter(hop => hop.status === 'Passed').length} passed, {shown.filter(hop => hop.status === 'Blocked').length} blocked, {shown.filter(hop => hop.status === 'Pending' || hop.status === 'Not reached').length} untested. {animating ? 'More checks remain.' : block && blockedIndex < hops.length - 1 ? 'The block hides the result of later checks.' : block ? 'The request reaches storage but the read is denied.' : 'The tile makes the return trip.'}</Takeaway>
     <Ledger label="Archive request hops" columns={['Hop', 'Check', 'Status']}
       rows={shown.map((hop, index) => [index + 1, hop.label, hop.status])} />
     <p className="lab-caption">The downward path lists checks in order. Name lookup comes before the web request. On success the archive replies to the app, which returns the tile through the load balancer to the browser. Addresses and ports are examples.</p>

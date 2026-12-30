@@ -24,7 +24,7 @@ test('the course plan, prerequisite order and learner routes agree', () => {
   const visualPlan = readFileSync(new URL('../docs/infrastructure-cloud-architecture-visual-plan.md', import.meta.url), 'utf8');
   const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
   const drawings = lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]);
-  const additions = ['battery-gap', 'host-stacks', 'core-turns', 'zone-scope', 'route-prefix', 'identity-check', 'drift-count'];
+  const additions = ['battery-gap', 'host-stacks', 'core-turns', 'zone-scope', 'route-prefix', 'identity-check', 'drift-count', 'slow-tail', 'gpu-space'];
   assert.deepEqual(drawings.filter(id => !additions.includes(id)), plannedFigures);
   assert.deepEqual(drawings.filter(id => additions.includes(id)), additions);
   assert.equal(lessons.filter(l => l.lab).length, 13);
@@ -194,6 +194,8 @@ test('remote finish, raw buffer and location rules stay separate', () => {
   assert.equal(race(0.4, 0).finish, 40);
   assert.equal(race(0.5, 0).finish, 34);
   assert.equal(race(0.5, 1).margin, 0);
+  assert.equal(race(0.3, 20).finish, 70);
+  assert.equal(race(0.5, 0).margin, 1);
   assert.equal(race(0.1, 20).finish, 150);
   assert.deepEqual([180, 210, 300].map(t => buffer(t, 720).unmet), [0, 120, 480]);
   assert.equal(buffer(210, 840).unmet, 0);

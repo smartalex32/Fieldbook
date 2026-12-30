@@ -98,6 +98,7 @@ const placements = {
   },
   'observe-and-size': {
     'Tie signals to customer work and resources': 'queue-slope',
+    'Look at the slowest responses': 'slow-tail',
     'Choose a boundary and denominator': 'missing-minute',
   },
   'location-and-economics-introduction': {
@@ -110,6 +111,7 @@ const placements = {
   },
   'specialised-compute': {
     'Place tightly coupled work as a connected allocation': 'synchronised-work',
+    'Check what fits in device memory': 'gpu-space',
     'Compare procurement and scheduling risk': 'staging-deadline',
   },
   'restricted-and-hybrid': {

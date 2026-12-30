@@ -115,6 +115,11 @@ export function CostLab() {
   const [transferGB, setTransferGB] = useState(2000);
   const result = estimateMonthlyCost(burstHours, transferGB);
   const cheapest = lowestCostOptions(result);
+  const compare = (name, cost) => {
+    const gap = cost - result.owned;
+    return gap === 0 ? name + ' matches the owned price.' :
+      name + ' costs ' + credit(Math.abs(gap)) + (gap < 0 ? ' less' : ' more') + ' than owned.';
+  };
   return <SystemLab>
     <PlotStage formula="rented slot-h × 0.40 cr + billed GB × 0.08 cr + fixed cost"
       status={`Lowest · ${cheapest.map(key => optionNames[key]).join(' + ')} ${fixed(result[cheapest[0]], 0)} cr`} tone="primary"
@@ -136,7 +141,7 @@ export function CostLab() {
       ['Hybrid', credit(result.hybrid), cheapest.includes('hybrid') ? 'success' : undefined],
       ['Billable transfer charge', credit(result.transfer)],
     ]} /></div>
-    <Takeaway>Transfer adds the same charge to cloud and hybrid, so it only changes how they compare with owned capacity. Burst hours change the gap between cloud and hybrid.</Takeaway>
+    <Takeaway>{compare('Hybrid', result.hybrid)} {compare('Cloud', result.cloud)} Both include {credit(result.transfer)} for transfer.</Takeaway>
     <p className="lab-caption">The baseline uses {result.baselineSlotHours} slot-h in a 720 h window. Cloud-only rents {result.cloudBurstSlotHours} slot-h for the burst. Hybrid rents {result.hybridBurstSlotHours} slot-h and serves the other half with spare local slots. Both rented options use the same billed transfer assumption. Credits are fictional.</p>
   </SystemLab>;
 }

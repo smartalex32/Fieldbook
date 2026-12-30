@@ -218,10 +218,10 @@ export function RaceLab() {
             ? 'Both finish at 35 minutes.'
             : 'A further ' + minutes(data.margin) + ' of waiting would bring the two finishes level.'
       }
-      note="Only approved derived data can travel. Each byte has eight bits. The plot spans all settings, from zero to 150 minutes. Excludes output transfer and validation."
+      note="Only approved derived data can travel. Each byte has eight bits. The plot spans all settings, from zero to 75 minutes. Excludes output transfer and validation."
       controls={
         <>
-          <Slider name="Link rate (Gbit/s)" min={0.1} max={1} step={0.1} value={rate} onChange={setRate} />
+          <Slider name="Link rate (Gbit/s)" min={0.3} max={1} step={0.1} value={rate} onChange={setRate} />
           <Slider name="Queue wait (min)" min={0} max={20} value={wait} onChange={setWait} />
         </>
       }
@@ -289,7 +289,7 @@ export function StormLab() {
               ? 'Four tiles wait as allowed. All four raw shares stay local.'
               : 'Four tiles would wait but the deadline requires all eight immediately.'
       }
-      note="Cylinders represent raw work and squares represent tile jobs. A cross marks a forbidden proposal or broken link. Recovery assumptions stay fixed. This test cannot predict waiting time or approve a real transfer."
+      note="Cylinders represent raw work and squares represent tile jobs. A cross marks a forbidden proposal or broken link. Backups still reach the second site over a separate link in this example. This test cannot predict waiting time or approve a real transfer."
       controls={
         <>
           <Choice name="Design" options={['Owned', 'Hybrid', 'Cloud']} value={design} onChange={setDesign} />

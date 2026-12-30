@@ -160,14 +160,26 @@ function Cluster({ lost = false }) {
       {[100, 300].map((x, i) => (
         <g key={i}>
           {frame(x - 88, 134, 176, 136, !i && lost ? c.danger : c.axis)}
-          {text(x+20, 156, i ? 'Zone B' : 'Zone A')}
-          {frame(x-81,165,162,97,!i&&lost?c.muted:c.primary)}
-          {text(x+(i?30:-41),187,'Node',!i&&lost?c.muted:c.primary)}
-          {!i && !lost && device(113,184,'server',c.violet)}
+          {text(x + 20, 156, i ? 'Zone B' : 'Zone A')}
+          {frame(x - 81, 165, 162, 97, !i && lost ? c.muted : c.primary)}
+          {text(x + (i ? 30 : -41), 187, 'Node', !i && lost ? c.muted : c.primary)}
+          {!i && !lost && device(113, 184, 'server', c.violet)}
           {[0, 1].map((j) => (
             <g key={j}>
-              {frame(x - 75 + 80 * j, 210, 68, 44, (i && j) || (!i && lost) ? c.axis : c.primary, (i && j) || (!i && lost) ? '4 4' : undefined)}
-              {text(x - 41 + 80 * j, 238, i && j ? 'Free' : !i && lost ? 'Lost' : 'Pod ' + (2 * i + j + 1), !i&&lost?c.muted:c.ink)}
+              {frame(
+                x - 75 + 80 * j,
+                210,
+                68,
+                44,
+                (i && j) || (!i && lost) ? c.axis : c.primary,
+                (i && j) || (!i && lost) ? '4 4' : undefined,
+              )}
+              {text(
+                x - 41 + 80 * j,
+                238,
+                i && j ? 'Free' : !i && lost ? 'Lost' : 'Pod ' + (2 * i + j + 1),
+                !i && lost ? c.muted : c.ink,
+              )}
               {!i && lost && mark(x - 14 + 80 * j, 212, false)}
             </g>
           ))}
@@ -176,8 +188,8 @@ function Cluster({ lost = false }) {
       ))}
       {!lost && (
         <>
-          {arrow(125, 197,139,209,c.violet,'5 3')}
-          {text(161, 195, 'Start', c.violet,'middle',13)}
+          {arrow(125, 197, 139, 209, c.violet, '5 3')}
+          {text(161, 195, 'Start', c.violet, 'middle', 13)}
         </>
       )}
       {path('M235 95V111H259', c.accent)}
@@ -353,11 +365,15 @@ export const cloud = {
         {text(42, 138, 'Worker')}
         {['Read input', 'Read raw', 'Write result'].map((s, i) => (
           <g key={s}>
-            {i===1 ? <>
-              {arrow(68,92,186,94,c.danger)}
-              {path('M210 94H230',c.axis,'4 4')}
-            </> : arrow(68, 92, 219, 33 + i * 61)}
-            {mark(198, i === 1 ? 94 : 21 + 72*i, i !== 1)}
+            {i === 1 ? (
+              <>
+                {arrow(68, 92, 186, 94, c.danger)}
+                {path('M210 94H230', c.axis, '4 4')}
+              </>
+            ) : (
+              arrow(68, 92, 219, 33 + i * 61)
+            )}
+            {mark(198, i === 1 ? 94 : 21 + 72 * i, i !== 1)}
             {disc(247, 33 + i * 61)}
             {text(282, 38 + i * 61, s, c.ink, 'start')}
           </g>
@@ -447,20 +463,24 @@ export const cloud = {
           <g key={s} transform={'translate(' + i * 199 + ' 0)'}>
             {frame(10, 12, 181, 191)}
             {text(100, 36, s)}
-            {device(47, 71,'chip')}
-            {text(47,110,'App')}
-            {arrow(70,71,112,71)}
-            {text(148,77,'/tiles')}
-            {i ? arrow(148,87,148,135,c.secondary) : <>
-              {path('M148 87V101',c.danger)}
-              {mark(148,111,false)}
-              {path('M148 122V136',c.axis,'4 4')}
-            </>}
-            {device(47,153)}
+            {device(47, 71, 'chip')}
+            {text(47, 110, 'App')}
+            {arrow(70, 71, 112, 71)}
+            {text(148, 77, '/tiles')}
+            {i ? (
+              arrow(148, 87, 148, 135, c.secondary)
+            ) : (
+              <>
+                {path('M148 87V101', c.danger)}
+                {mark(148, 111, false)}
+                {path('M148 122V136', c.axis, '4 4')}
+              </>
+            )}
+            {device(47, 153)}
             {path('M65 153H130', c.primary)}
-            {disc(148,153)}
-            {text(47,189,'Host')}
-            {text(148,189,'Drive A')}
+            {disc(148, 153)}
+            {text(47, 189, 'Host')}
+            {text(148, 189, 'Drive A')}
           </g>
         ))}
       </>
@@ -549,25 +569,27 @@ export const cloud = {
             {text(70 + 131 * i, 25, s)}
             {[0, 1, 2].map((j) => (
               <g key={j}>
-                {bar(12 + 131 * i + 40 * j, 45, 36, 39, (i===1 ? j>0 : i===0) ? c.primary : c.secondary)}
-                {text(30 + i * 131 + 40 * j, 69, (i===1 ? j>0 : i===0) ? 'v1' : 'v2')}
+                {bar(12 + 131 * i + 40 * j, 45, 36, 39, (i === 1 ? j > 0 : i === 0) ? c.primary : c.secondary)}
+                {text(30 + i * 131 + 40 * j, 69, (i === 1 ? j > 0 : i === 0) ? 'v1' : 'v2')}
               </g>
             ))}
           </g>
         ))}
-        {arrow(161,86,101,172,c.secondary)}
-        {[201,241].map((x,i)=><g key={x}>
-          {arrow(x,86,x+58,147,c.primary)}
-          {mark(x+65,155,false)}
-          {path('M'+(x+73)+' 163l9 10',c.axis,'3 3')}
-        </g>)}
-        {text(56,123,'Reads',c.secondary)}
-        {text(343,123,'Blocked',c.danger)}
-        {bar(14,175,190,48,c.secondary,.12)}
-        {text(109,204,'Kept columns')}
-        {bar(204,175,182,48,c.danger,.12)}
-        {text(281,204,'Old column')}
-        {mark(363,198,false)}
+        {arrow(161, 86, 101, 172, c.secondary)}
+        {[201, 241].map((x, i) => (
+          <g key={x}>
+            {arrow(x, 86, x + 58, 147, c.primary)}
+            {mark(x + 65, 155, false)}
+            {path('M' + (x + 73) + ' 163l9 10', c.axis, '3 3')}
+          </g>
+        ))}
+        {text(56, 123, 'Reads', c.secondary)}
+        {text(343, 123, 'Blocked', c.danger)}
+        {bar(14, 175, 190, 48, c.secondary, 0.12)}
+        {text(109, 204, 'Kept columns')}
+        {bar(204, 175, 182, 48, c.danger, 0.12)}
+        {text(281, 204, 'Old column')}
+        {mark(363, 198, false)}
       </>
     ),
   ],
