@@ -1,7 +1,8 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, path, group, chart } from './parts.jsx';
-import { geodeticToEcef, wgs84 } from '../labs/earth.js';
-import { arc, swept, screen, tangentDrop } from '../labs/illustrations.js';
+import { geodeticToEcef, wgs84, ecefToEnuBasis } from '../labs/earth.js';
+import { add, identity, scale } from '../labs/geometry.js';
+import { arc, swept, screen, tangentDrop, picture, anchorDifference, localGlobe } from '../labs/illustrations.js';
 const [x, , z] = geodeticToEcef(Math.PI / 4, 0, 0, { semiMajorM: 149, flattening: 0.32 });
 const fixed = geodeticToEcef(0, 0, 20);
 const orbit = swept(0, 3600 * wgs84.nominalSpinRadPerSecond, 149).map((p) => screen(p, 85, 168, 1));
@@ -28,6 +29,69 @@ export function heightScale(height) {
       ? group(line(330, detail(0), 330, detail(height), blue, undefined, 4), dot(330, detail(height)))
       : arrow(330, 130, 330, detail(height > 50 ? 50 : 0), orange),
     text(200, 256, inRange ? 'Height · ' + height + ' m' : height + ' m lies outside the detail view'),
+  );
+}
+function globe() {
+  const { axes, anchor, corners, equator } = localGlobe();
+  const at = (v) => picture(v, 148, 222, 120, 55, 14);
+  const tip = at(anchor);
+  return group(
+    <circle cx="148" cy="222" r="120" stroke={grey} fill={blue} fillOpacity=".045" />,
+    path(equator.map(at), grey, '4 4', undefined, 1.5),
+    identity.map((axis, i) => {
+      const [x, y] = at(scale(axis, 1.28));
+      return group(
+        arrow(148, 222, ...at(scale(axis, 1.1)), grey),
+        text(x + (i === 2 ? -17 : 0), y + 7, ['X', 'Y', 'Z'][i]),
+      );
+    }),
+    dot(148, 222, ink),
+    line(148, 222, ...tip, orange, '4 3'),
+    path([...corners, corners[0]].map(at), teal, undefined, teal, 1.5),
+    axes.map((axis, i) => arrow(...tip, ...at(add(anchor, scale(axis, 0.74))), [blue, teal, orange][i])),
+    dot(...tip, ink),
+    text(303, 152, 'East', blue),
+    text(171, 65, 'North', teal),
+    text(264, 108, 'Up', orange),
+    text(105, 269, 'Centre'),
+    text(218, 28, 'Anchor at 40° N, 0° longitude'),
+    line(260, 177, 304, 186, teal),
+    text(345, 180, 'Tangent', teal),
+    text(345, 201, 'plane', teal),
+  );
+}
+
+function difference() {
+  const { anchor, enlarged } = anchorDifference();
+  const at = (v) => picture(v, 52, 146, 215 / wgs84.semiMajorM, 20);
+  const start = at(anchor),
+    end = at(enlarged);
+  return group(
+    arrow(52, 146, ...start, teal),
+    arrow(52, 146, ...end),
+    arrow(...start, ...end, orange),
+    dot(52, 146, ink),
+    text(66, 124, 'Centre'),
+    text(250, 203, 'Anchor', teal),
+    text(310, 67, 'Point', blue),
+    text(339, 131, 'Difference', orange),
+    text(200, 28, 'Gap enlarged ×400 000'),
+    text(200, 237, 'Point − anchor = (2, 4, 6) m', orange),
+  );
+}
+function swapAxes() {
+  const [east, north, up] = ecefToEnuBasis(0, 0);
+  const at = (v) => picture(v, 182, 163, 133, 42);
+  return group(
+    arrow(182, 163, ...at(east)),
+    arrow(182, 163, ...at(north), teal),
+    arrow(182, 163, ...at(up), orange),
+    arrow(182, 163, ...at(scale(up, -1)), orange, true),
+    dot(182, 163, ink),
+    text(319, 107, 'East +Y', blue),
+    text(182, 26, 'North +Z', teal),
+    text(286, 225, 'Up +X', orange),
+    text(71, 107, 'Down −X', orange),
   );
 }
 export default {
@@ -96,19 +160,15 @@ export default {
   ],
   'local-delta': [
     'Subtract the anchor before rotating',
-    'At the equator and prime meridian, subtract (a, 0, 0) from (a + 2, 4, 6) m. The Earth radius a cancels. The difference is (2, 4, 6) m.',
-    217,
-    () =>
-      group(
-        ['X', 'Y', 'Z'].map((a, i) =>
-          group(
-            text(36, 47 + i * 61, a),
-            arrow(83, 42 + i * 61, 83 + 39 * [2, 4, 6][i], 42 + i * 61),
-            text(350, 47 + i * 61, [2, 4, 6][i] + ' m'),
-          ),
-        ),
-        text(168, 202, 'Distance from anchor'),
-      ),
+    'At the equator and prime meridian, subtract (a, 0, 0) from (a + 2, 4, 6) m. The two position arrows start at Earth’s centre. Their tips would coincide at this scale, so only the difference is enlarged.',
+    257,
+    difference,
+  ],
+  'anchor-axes': [
+    'Local axes start at the anchor',
+    'The grey Earth-fixed axes start at the centre. On this sphere east and north lie in the flat patch touching the globe. Up is perpendicular to it. On an ellipsoid use the surface normal for up.',
+    359,
+    globe,
   ],
   'tangent-drop': [
     'The surface falls away from the local plane',
@@ -133,23 +193,13 @@ export default {
   ],
   'axis-swap': [
     'Swap horizontal axes and reverse the vertical',
-    'At this anchor east follows Y, north follows Z and up follows X. East, north, up of (4, 6, 2) m becomes north, east, down of (6, 4, −2) m.',
-    245,
-    () =>
-      group(
-        arrow(165, 135, 319, 135),
-        arrow(165, 135, 165, 34, teal),
-        arrow(165, 135, 81, 194, orange),
-        arrow(165, 135, 249, 76, orange, true),
-        text(313, 161, 'East +Y'),
-        text(165, 24, 'North +Z'),
-        text(76, 221, 'Up +X'),
-        text(310, 68, 'Down −X'),
-      ),
+    'At 0° latitude and longitude, east follows Y, north follows Z and up follows X. East, north, up of (4, 6, 2) m becomes north, east, down of (6, 4, −2) m.',
+    247,
+    swapAxes,
   ],
   'fixed-vs-sky': [
     'Same station, one hour later',
-    'Longitude stays zero. In the simplified sky frame the equator turns through 3600 × 0.00007292115 = 0.262516 radians, about 15°.',
+    'Longitude stays zero. In the simplified sky frame the equator turns about fixed +Z through 3600 × 0.00007292115 = 0.262516 radians, about 15°.',
     231,
     () =>
       group(

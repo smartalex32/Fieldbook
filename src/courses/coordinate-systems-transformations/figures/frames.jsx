@@ -1,6 +1,6 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, path, group } from './parts.jsx';
-import { arc, radial, screen, ruler } from '../labs/illustrations.js';
+import { arc, radial, screen, ruler, picture, turnedAxes, reflectedAxes } from '../labs/illustrations.js';
 import { applyTransform, scale, axisRotation, inverseRigid, rigidTransform } from '../labs/geometry.js';
 
 const map = rigidTransform(axisRotation('Z', Math.PI / 2), [5, 0, 0]);
@@ -43,7 +43,75 @@ export function rotation(angle) {
     ),
   );
 }
+function hand() {
+  const at = (v) => picture(v, 175, 157, 142, 38, 34);
+  const curl = Array.from({ length: 41 }, (_, i) => at([...radial((i * 90) / 40, 0.63), 0]));
+  return group(
+    arrow(175, 157, ...at([1, 0, 0])),
+    arrow(175, 157, ...at([0, 1, 0]), teal),
+    arrow(175, 157, ...at([0, 0, 1]), orange),
+    path(curl, orange, undefined, undefined, 2),
+    arrow(...curl.at(-5), ...curl.at(-1), orange),
+    dot(175, 157, ink),
+    text(315, 230, 'East · x', blue),
+    text(292, 82, 'North · y', teal),
+    text(116, 44, 'Up · z', orange),
+    text(308, 151, 'Curl', orange),
+    text(103, 77, 'Thumb', orange),
+  );
+}
+
+function compareHands() {
+  return group(
+    [turnedAxes, reflectedAxes].map((axes, i) => {
+      const x = 100 + 200 * i;
+      const at = (p) => picture(p, x, 139, 78);
+      return group(
+        text(x, 25, i ? 'Reflect in ground' : 'Turn about +z'),
+        axes.map((p, j) => {
+          const colour = [blue, teal, orange][j];
+          const [a, b] = at(scale(p, 1.3));
+          return group(arrow(x, 139, ...at(p), colour), text(a, b + 5, ['x', 'y', 'z'][j], colour));
+        }),
+        dot(x, 139, ink),
+        text(x, 269, i ? 'Determinant −1' : 'Determinant +1'),
+      );
+    }),
+  );
+}
+
+function post() {
+  const at = (v) => picture(v, 46, 194, 21, 28, 30);
+  const origin = at([0, 0, 0]),
+    east = at([6, 0, 0]),
+    foot = at([6, 8, 0]),
+    top = at([6, 8, 5]);
+  return group(
+    path([origin, east, foot], grey, '4 4'),
+    arrow(...origin, ...foot),
+    line(...foot, ...top, teal, undefined, 6),
+    dot(...foot),
+    text(94, 250, '6 m east'),
+    text(251, 210, '8 m north'),
+    text(131, 144, '10 m', blue),
+    text(283, 95, '5 m up', teal),
+    text(247, 34, 'Top'),
+  );
+}
+
 export default {
+  'right-hand': [
+    'Curl from east to north',
+    'Use the fixed station axes. Point your right fingers east and curl them north. Your thumb points up. This is the positive sense of a turn about +z.',
+    248,
+    hand,
+  ],
+  'rotation-or-reflection': [
+    'Which map keeps the right hand?',
+    'On the left a quarter turn about fixed +z sends x north and y west. Their cross product still points along z. On the right the reflection keeps x and y in place but sends z down.',
+    290,
+    compareHands,
+  ],
   'coordinates-and-frames': [
     'One valve, two origins',
     'Looking down, the valve is 14 m east of the site origin and 4 m east of the mast. North stays 2 m and height stays 1 m.',
@@ -123,28 +191,8 @@ export default {
   'ground-radius': [
     'A taller post keeps the same foot',
     'Moving 6 m east and 8 m north puts the foot 10 m from the origin. Raise the post by 5 m and its horizontal radius stays 10 m.',
-    244,
-    () =>
-      group(
-        path(
-          [
-            [55, 206],
-            [166, 206],
-            [285, 120],
-            [55, 206],
-          ],
-          grey,
-          '4 4',
-        ),
-        arrow(55, 206, 285, 120),
-        line(285, 120, 285, 37, teal, null, 6),
-        dot(285, 120),
-        text(111, 230, '6 m east'),
-        text(280, 185, '8 m north'),
-        text(130, 148, '10 m'),
-        text(332, 85, '5 m up'),
-        text(281, 24, 'Top'),
-      ),
+    274,
+    post,
   ],
   'slant-range': [
     'Drop a perpendicular to the ground',
@@ -171,7 +219,7 @@ export default {
   ],
   'basis-columns': [
     'Turn both unit steps by 90°',
-    'The first step points up to (0, 1) and the second points left to (−1, 0). Write these two pairs as columns, in that order.',
+    'Turn about fixed +z. The first step points up to (0, 1) and the second points left to (−1, 0). Write these two pairs as columns, in that order.',
     237,
     () =>
       group(
@@ -194,7 +242,7 @@ export default {
   ],
   'offset-switch': [
     'Only the point gets the translation',
-    'Turning the 2 m step puts it along positive y. The direction keeps (0, 2). The point gains 5 m along x and ends at (5, 2) m.',
+    'Turning the 2 m step 90° about fixed +z puts it along positive y. The direction keeps (0, 2). The point gains 5 m along x and ends at (5, 2) m.',
     226,
     () =>
       group(
@@ -210,7 +258,7 @@ export default {
   ],
   'homogeneous-transforms': [
     'Turn the offset before adding it',
-    'The origin of C lies 1 m along the x axis of B. In A that step points up. Adding it to (5, 0) gives (5, 1) m. The dashed step skips the turn.',
+    'B is turned 90° about the fixed z axis of A. The origin of C lies 1 m along the x axis of B. In A that step points up. Adding it to (5, 0) gives (5, 1) m. The dashed step skips the turn.',
     225,
     () =>
       group(
@@ -226,7 +274,7 @@ export default {
   ],
   'reverse-map': [
     'Reverse the two operations',
-    'Subtract (5, 0) m and turn clockwise by 90°. The original point is (2, 0) m. Expressed in the reverse frame the inverse translation is (0, 5) m.',
+    'Subtract (5, 0) m and turn clockwise by 90° about fixed +z. The original point is (2, 0) m. Expressed in the reverse frame the inverse translation is (0, 5) m.',
     222,
     () =>
       group(

@@ -115,10 +115,11 @@ export default {
     R: 'Rotation from Earth-fixed displacements to east, north and up at the anchor. Its rows are the three local unit directions.',
   },
   'earth-rotation-and-epochs': {
+    Z: 'Fixed northward spin axis shared by both frames in the model.',
     v_I: 'Velocity expressed in the inertial frame, in metres per second.',
-    '\\dotR': 'Time derivative of the frame rotation. It contributes velocity even for an Earth-fixed point.',
+    '\\dotR': 'How fast each entry of the rotation matrix changes with time, per second.',
     R: 'Time-dependent rotation from the Earth-fixed frame to the toy inertial frame.',
-    'Δt': 'Elapsed time in seconds since the frames were aligned at the toy epoch.',
+    'Δt': 'Elapsed time in seconds since the alignment epoch, when both sets of axes coincided.',
     p_I: 'Target position expressed in the toy inertial frame, in metres.',
     R_z: 'Rotation about the shared positive z-axis.',
     'ω': 'Nominal Earth spin rate used in the toy model, in radians per second.',
@@ -129,7 +130,7 @@ export default {
     a: 'Equatorial radius of the reference ellipsoid in metres.',
   },
   'sensor-body-world-chains': {
-    t: 'Time or observation epoch associated with the transform.',
+    t: 'Observation time used for this transform.',
     W: 'World or site reference frame.',
     B: 'Platform body reference frame.',
     S: 'Local sensor reference frame.',

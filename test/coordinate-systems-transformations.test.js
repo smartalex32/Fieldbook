@@ -249,7 +249,10 @@ test('SLERP and raw traces sample the same instant across the display boundary',
   near(full.paths[50].raw, [1, 0, 0]);
 });
 
-import { turn, ruler, hinge, picture, pinTip, orderProbe, stored, equatorialTravel, swept } from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
+import {
+  turn, ruler, hinge, picture, pinTip, orderProbe, stored, equatorialTravel, swept,
+  turnedAxes, reflectedAxes, localGlobe, anchorDifference, storedQuarterTurn, secondTurn,
+} from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
 
 test('an active turn and a change of ruler use opposite signs', () => {
   near(turn(90),[[-1,2],[1,-2]]);
@@ -332,4 +335,43 @@ test('ruler projections add to the fixed tip and the dropped lines are perpendic
     near(readings, applyMatrix(axisRotation('Z', radians(-angle)), [2, 1, 0]).slice(0, 2));
   }
   near(ruler(90).feet, [[0, 1], [2, 0]]);
+});
+
+test('the illustrated frames, moving hinges and quaternion agree on positive turns', () => {
+  checkCamera(identity, 38, 34); // right hand
+  checkCamera(identity, 28, 30); // raised post
+  checkCamera(identity, 20); // anchor subtraction
+  checkCamera(turnedAxes, 38);
+  checkCamera(reflectedAxes, 38, 24, -1);
+  near(turnedAxes, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]);
+  near(transpose(quaternionRotation(storedQuarterTurn)), turnedAxes);
+  for (const moving of [true, false]) {
+    const [first, hingeAxis] = turnedAxes;
+    near(secondTurn(moving, 0), first);
+    for (let angle = 0; angle <= 90; angle++) {
+      const turn = axisAngleRotation(moving ? hingeAxis : identity[1], radians(angle));
+      near(secondTurn(moving, angle), applyMatrix(turn, first));
+    }
+    for (const sequence of ['ZYX', 'XYZ', 'ZXZ']) {
+      const triad = transpose(eulerRotation(sequence, [40, 90, 15].map(radians), moving));
+      checkCamera(triad, 38);
+      if (moving && sequence === 'ZYX') near(triad[0], [0, 0, -1]);
+    }
+  }
+  near(secondTurn(true, 90), [0, 0, -1]);
+  near(secondTurn(false, 90), [0, 1, 0]);
+});
+
+test('the globe and local frames preserve the tangent plane and the right-hand rule', () => {
+  const { axes, anchor, corners } = localGlobe();
+  checkCamera(identity, 55, 14);
+  checkCamera(axes, 55, 14);
+  near(anchor, [Math.cos(radians(40)), 0, Math.sin(radians(40))]);
+  for (const corner of corners) near(dot(subtract(corner, anchor), anchor), 0);
+  const [east, north, up] = ecefToEnuBasis(0, 0);
+  checkCamera([east, north, up], 42);
+  checkCamera([north, east, scale(up, -1)], 42);
+  const example = anchorDifference();
+  near(subtract(example.point, example.anchor), [2, 4, 6]);
+  near(subtract(example.enlarged, example.anchor), [8e5, 1.6e6, 2.4e6]);
 });

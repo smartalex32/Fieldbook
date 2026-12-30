@@ -76,7 +76,7 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
               }}
             />
           )}
-          {local && <Slider name="ECEF +Y probe (m)" min={0} max={100} value={probe} onChange={setProbe} />}
+          {local && <Slider name="ECEF +Y probe (m)" min={0} max={20} value={probe} onChange={setProbe} />}
           {sky && (
             <Slider
               name="Elapsed time since alignment (h)"
@@ -90,12 +90,12 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
         </>
       }
       metrics={[
-        ['Anchor ECEF (m)', tuple(origin, 1)],
-        ...(sky ? [['Anchor toy inertial (m)', tuple(inertial, 1)]] : []),
+        ['Anchor ECEF', tuple(origin, 1) + ' m'],
+        ...(sky ? [['Anchor toy inertial', tuple(inertial, 1) + ' m']] : []),
         ...(local
           ? [
-              ['Probe east, north, up (m)', tuple(enu)],
-              ['Probe north, east, down (m)', tuple(enuToNed(enu))],
+              ['Probe east, north, up', tuple(enu) + ' m'],
+              ['Probe north, east, down', tuple(enuToNed(enu)) + ' m'],
             ]
           : []),
         ['Geocentric latitude', geocentric.toFixed(3) + '°'],
@@ -111,7 +111,7 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
           : pole
             ? 'The anchor is on the spin axis. Longitude no longer changes its position.'
             : sky
-              ? `The anchor stays fixed on Earth. Its sky coordinates turn through ${degrees(spin).toFixed(2)}° around Z while Z stays at ${origin[2].toFixed(1)} m.`
+              ? `The anchor stays fixed on Earth. Its sky coordinates turn through ${degrees(spin).toFixed(2)}° around fixed +Z while Z stays at ${origin[2].toFixed(1)} m.`
               : 'At this latitude and longitude, moving ' +
                 height +
                 ' m along the surface normal changes X, Y and Z by ' +
@@ -219,7 +219,7 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
           >
             <Components
               label="Local east, north and up components of the ECEF +Y displacement"
-              limit={100}
+              limit={20}
               rows={['East', 'North', 'Up'].map((name, i) => [name, enu[i], tone.blue])}
               unit="Local displacement (m)"
             />
@@ -268,7 +268,7 @@ export default function EarthLab({ initialHours = 0, view = 'height' }) {
           </PlotStage>
         )}
       </div>
-      {sky && <Playback playhead={clock} readout={hours.toFixed(2) + ' h since alignment'} />}
+      {sky && <Playback playhead={clock} readout={hours.toFixed(2) + ' h since alignment epoch'} />}
     </Bench>
   );
 }

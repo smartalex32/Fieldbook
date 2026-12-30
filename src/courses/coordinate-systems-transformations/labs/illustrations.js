@@ -1,15 +1,18 @@
 import {
   applyMatrix,
+  add,
   dot,
   scale,
   eulerRotation,
+  transpose,
+  axisAngleQuaternion,
   axisAngleRotation,
   axisRotation,
   radians,
   cartesianFromCylindrical,
   project,
 } from './geometry.js';
-import { wgs84 } from './earth.js';
+import { ecefToEnuBasis, geodeticToEcef, wgs84 } from './earth.js';
 
 export const radial = (angle, r = 1) => cartesianFromCylindrical(r, radians(angle), 0).slice(0, 2);
 export const arc = (x, y, r, a, b) =>
@@ -51,4 +54,38 @@ export const screen = ([x, y], ox, oy, unit) => [ox + unit * x, oy - unit * y];
 // Spherical teaching model. The half-angle identity avoids cancellation on short arcs.
 export function tangentDrop(distanceM, radiusM = 6371000) {
   return 2 * radiusM * Math.sin(distanceM / (2 * radiusM)) ** 2;
+}
+
+// Rows here list the images of the original x, y and z unit directions.
+export const turnedAxes = transpose(axisRotation('Z', Math.PI / 2));
+export const reflectedAxes = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, -1],
+];
+export function secondTurn(moving, angle) {
+  return applyMatrix(eulerRotation('ZY', [Math.PI / 2, radians(angle)], moving), [1, 0, 0]);
+}
+export const storedQuarterTurn = axisAngleQuaternion([0, 0, 1], Math.PI / 2);
+
+// On the teaching sphere, up and the radius coincide. East and north span
+// the tangent plane, so its four corners have the same projection on up.
+export function localGlobe() {
+  const axes = ecefToEnuBasis(radians(40), 0);
+  const [east, north, anchor] = axes;
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([e, n]) => add(anchor, add(scale(east, e * 0.51), scale(north, n * 0.39))));
+  const equator = Array.from({ length: 101 }, (_, i) => [...radial(i * 3.6), 0]);
+  return { axes, anchor, corners, equator };
+}
+
+export function anchorDifference() {
+  const anchor = geodeticToEcef(0, 0, 0);
+  const delta = [2, 4, 6];
+  const magnification = 400000;
+  return { anchor, point: add(anchor, delta), enlarged: add(anchor, scale(delta, magnification)) };
 }

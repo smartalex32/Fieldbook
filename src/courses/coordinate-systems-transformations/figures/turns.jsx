@@ -1,7 +1,16 @@
 import React from 'react';
 import { blue, teal, orange, grey, text, dot, line, arrow, path, group } from './parts.jsx';
-import { arc, hinge, pinTip, picture, screen } from '../labs/illustrations.js';
-import { applyMatrix, eulerRotation, yawPaths } from '../labs/geometry.js';
+import {
+  arc,
+  hinge,
+  pinTip,
+  picture,
+  screen,
+  secondTurn,
+  storedQuarterTurn,
+  turnedAxes,
+} from '../labs/illustrations.js';
+import { scale, yawPaths, eulerRotation, transpose, radians } from '../labs/geometry.js';
 
 export function pin(angle) {
   const end = pinTip(angle);
@@ -26,36 +35,75 @@ export function pin(angle) {
     ),
   );
 }
+function hinges() {
+  return group(
+    [true, false].map((moving, i) => {
+      const x = 100 + 200 * i;
+      const at = (p) => picture(p, x, 142, 74);
+      const axis = moving ? turnedAxes[1] : [0, 1, 0];
+      const trace = Array.from({ length: 41 }, (_, k) => at(secondTurn(moving, (90 * k) / 40)));
+      return group(
+        text(x, 24, moving ? 'Moving axes' : 'Fixed axes'),
+        text(x, 54, moving ? 'Hinge along −x' : 'Hinge along +y', teal),
+        line(...at(scale(axis, -1.35)), ...at(scale(axis, 1.35)), teal, '5 4'),
+        arrow(x, 142, ...at(scale(axis, 1.55)), teal),
+        arrow(x, 142, ...trace[0]),
+        text(x + 39, 94, '+y', blue),
+        moving
+          ? group(
+              path(trace, orange),
+              arrow(...trace[13], ...trace[18], orange),
+              arrow(x, 142, ...trace.at(-1), orange),
+            )
+          : dot(...trace[0], blue),
+        text(x, 245, moving ? 'Ends at −z' : 'Stays at +y', moving ? orange : blue),
+      );
+    }),
+  );
+}
+function halfAngle() {
+  const [w, , , z] = storedQuarterTurn;
+  const [x, y] = screen([w, z], 284, 151, 86);
+  return group(
+    text(91, 26, 'Physical · 90°'),
+    text(284, 26, 'Stored · 45°'),
+    arrow(57, 171, 159, 171, grey, true),
+    arrow(57, 171, 57, 69),
+    path(arc(57, 171, 50, 0, 90), orange),
+    text(42, 58, '+y'),
+    text(158, 193, '+x'),
+    text(112, 120, '90°', orange),
+    path(arc(284, 151, 86, 0, 360), grey, '4 4', undefined, 1.5),
+    arrow(192, 151, 380, 151, grey),
+    arrow(284, 240, 284, 55, grey),
+    text(247, 60, 'Axis z'),
+    text(350, 233, 'Scalar w'),
+    line(x, 151, x, y, teal, '4 4'),
+    line(284, y, x, y, teal, '4 4'),
+    arrow(284, 151, x, y, teal),
+    dot(x, y, teal),
+    text(253, y + 20, z.toFixed(3), teal),
+    text(318, 177, w.toFixed(3), teal),
+    text(200, 270, '(w, x, y, z) = (0.707, 0, 0, 0.707)'),
+  );
+}
+const [lastHinge] = transpose(eulerRotation('ZYX', [40, 90, 15].map(radians), true));
 const { paths } = yawPaths(170, -170, false);
 export default {
   'moving-turns': [
     'The second axis can move with the camera',
-    'Starting along x, turn 90° about z and 90° about y. The moving-axis sequence ends at −z. The fixed-axis sequence ends at +y. The two unit tips are √2 apart.',
-    274,
-    () =>
-      group(
-        arrow(200, 138, ...picture([1, 0, 0]), grey, true),
-        [true, false].map((intrinsic, i) =>
-          arrow(
-            200,
-            138,
-            ...picture(applyMatrix(eulerRotation('ZYX', [Math.PI / 2, Math.PI / 2, 0], intrinsic), [1, 0, 0])),
-            i ? teal : blue,
-          ),
-        ),
-        text(311, 83, 'Fixed +y', teal),
-        text(315, 188, 'Start +x'),
-        text(200, 254, 'Moving −z', blue),
-      ),
+    'Start along +x. First turn +90° about +z. Both arrows now point along +y. The second +90° turn uses the moving y axis on the left and the fixed y axis on the right. A vector along the hinge stays still.',
+    267,
+    hinges,
   ],
   'lock-axes': [
     'Two controls share one axis line',
-    'At a 90° middle turn in intrinsic ZYX, the last x axis points along negative z. Both 40° − 15° and 60° − 35° give the same remaining 25° turn.',
+    'With moving axes and a 90° middle turn in intrinsic ZYX, the last x axis points along negative z. Both 40° − 15° and 60° − 35° give the same remaining 25° turn.',
     228,
     () =>
       group(
-        arrow(143, 113, 143, 25),
-        arrow(143, 113, 143, 201, teal),
+        arrow(143, 113, ...picture([0, 0, 1], 143, 113, 96)),
+        arrow(143, 113, ...picture(lastHinge, 143, 113, 96), teal),
         dot(143, 113),
         text(83, 36, 'First +z', blue),
         text(80, 199, 'Last +x', teal),
@@ -96,25 +144,13 @@ export default {
   ],
   'half-turn-code': [
     'Store half the physical angle',
-    'A 90° turn about z uses 45° in the quaternion. The scalar and z entries are both √0.5. Their squares add to one.',
-    222,
-    () =>
-      group(
-        [90, 45].map((a, i) => {
-          const x = 63 + 181 * i;
-          return group(
-            line(x, 158, x + 111, 158),
-            path(arc(x, 158, 53, 0, a), orange),
-            arrow(x, 158, ...arc(x, 158, 99, 0, a).at(-1), i ? teal : blue),
-            text(x + 34, 28, i ? 'Stored' : 'Physical'),
-            text(x + 55, 190, a + '°'),
-          );
-        }),
-      ),
+    'A 90° turn about fixed +z uses 45° on the unit circle. The horizontal and vertical components are both √0.5, about 0.707. The other two components are zero.',
+    292,
+    halfAngle,
   ],
   'yaw-crossing': [
     'A short turn across the angle cut',
-    'From 170° to −170° the short turn covers 20°. Subtract the printed labels and the path covers 340° the other way. The middle headings differ by half a turn.',
+    'About fixed +z, from 170° to −170° the short turn covers 20°. Subtract the printed labels and the path covers 340° the other way. The middle headings differ by half a turn.',
     256,
     () =>
       group(
