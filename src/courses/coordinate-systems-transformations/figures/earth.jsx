@@ -55,7 +55,7 @@ function globe() {
     text(264, 108, 'Up', orange),
     text(105, 269, 'Centre'),
     text(218, 28, 'Anchor at 40° N, 0° longitude'),
-    line(260, 177, 304, 186, teal),
+    line(250, 172, 304, 186, teal),
     text(345, 180, 'Tangent', teal),
     text(345, 201, 'plane', teal),
   );
