@@ -50,7 +50,7 @@ export default function Centrality({ initialFixture = 'mesh', initialMeasure = '
       ...(measure === 'pagerank' ? [[ 'Probability sum', format(Object.values(scores).reduce((sum, value) => sum + value, 0), 6) ],
         [ 'Iterations', result.iterations ]] : []),
     ]} />
-    <p className="lab-model-note">Unit edges. Directed degree, closeness and harmonic use incoming edges or paths. {measure === 'pagerank' ? 'Bars run from zero to one. PageRank uses uniform jumps and redistributes a dead end equally. It stops within 10⁻¹⁰ per vertex or after 200 steps.' : 'Bars run from zero to the highest score in this view.'} {measure === 'eigenvector' && 'Eigenvector scores ignore direction.'}</p>
+    <p className="lab-model-note">Unit edges. Directed degree, closeness and harmonic use incoming edges or paths. {measure === 'pagerank' ? 'Bars run from zero to one. PageRank uses uniform jumps and redistributes a dead end equally. Iteration stops when the mean absolute change falls below 10⁻¹⁰ or after 200 steps.' : 'Bars run from zero to the highest score in this view.'} {measure === 'eigenvector' && 'Eigenvector scores ignore direction and their squares sum to one.'}</p>
     <DataTable label="Scores for this network" columns={['Vertex', ...choices.map(([,entry]) => entry.label)]}
       rows={centralityRows(graph, alpha, choices)} />
   </LabInstrument>;

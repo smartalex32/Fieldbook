@@ -1,4 +1,4 @@
-import { components, laplacian, makeGraph, modularity, symmetricEigen } from './graph-core.js';
+import { components, degrees, laplacian, makeGraph, modularity, symmetricEigen } from './graph-core.js';
 
 // Spectral family generators. Every graph has at most 14 vertices.
 export const families = {
@@ -58,6 +58,24 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
     }
   }
   return { ...makeGraph(nodes, edges), positions, planted };
+}
+
+// Sweep all nonempty proper prefixes in the degree-adjusted eigenvector order.
+export function spectralSweep(graph) {
+  const { vector } = spectralSummary(graph, true);
+  if (!vector) return [];
+  const degree = degrees(graph);
+  const order = graph.nodes.map((v, i) => ({ v, score: vector[i] / Math.sqrt(degree[v].total) }))
+    .sort((a, b) => a.score - b.score).map(({ v }) => v);
+  const left = new Set();
+  let volume = 0;
+  return order.slice(0, -1).map(v => {
+    left.add(v);
+    volume += degree[v].total;
+    const crossing = graph.edges.filter(([a, b]) => left.has(a) !== left.has(b)).length;
+    const smaller = Math.min(volume, 2 * graph.edges.length - volume);
+    return { left: [...left], smaller, crossing, conductance: crossing / smaller };
+  });
 }
 
 export function spectralSummary(graph, normalized = false) {

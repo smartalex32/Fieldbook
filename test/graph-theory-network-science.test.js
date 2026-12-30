@@ -4,11 +4,10 @@ import test from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
-import { rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import { cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
 import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
 import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
-import { cutCapacity, flowLab, matchingLab, maxFlow } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
+import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
   bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
@@ -21,7 +20,7 @@ import {
   barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, expressRing, measure, ringLatticeClustering, wattsStrogatz,
 } from '../src/courses/graph-theory-network-science/labs/random-model.js';
 import { resilienceExperiment, survivors } from '../src/courses/graph-theory-network-science/labs/resilience-model.js';
-import { spectralGraph, spectralSummary } from '../src/courses/graph-theory-network-science/labs/spectral-model.js';
+import { spectralGraph, spectralSummary, spectralSweep } from '../src/courses/graph-theory-network-science/labs/spectral-model.js';
 
 const near = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 const units = course.curriculum.flatMap(group => group.units);
@@ -348,11 +347,17 @@ test('all graph drawings follow a named concept and the lesson keeps its own lab
       ids.push(...[figure].flat());
     }
   }
-  assert.equal(ids.length, 97);
+  assert.equal(ids.length, 98);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
   assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),
     ['walk', 'consensus', 'sir', 'cascade', 'synchrony']);
+});
+
+test('degree-adjusted sweep checks both endpoint cuts and the middle of a path', () => {
+  const cuts = spectralSweep(makeGraph([...'ABCD'], chain('ABCD')));
+  assert.deepEqual(cuts.map(cut => cut.left.join('')), ['A', 'AB', 'ABC']);
+  assert.deepEqual(cuts.map(cut => cut.conductance), [1, 1/3, 1]);
 });
 
 test('a backward residual step cancels AB while doubling the flow into T', () => {

@@ -2,7 +2,7 @@ import React from 'react';
 import { chain, cycle, row } from '../labs/cases.js';
 import { adjacencyMatrix, laplacian, makeGraph } from '../labs/graph-core.js';
 import { processFixtures, processSeries } from '../labs/process-model.js';
-import { spectralGraph, spectralSummary } from '../labs/spectral-model.js';
+import { spectralGraph, spectralSummary, spectralSweep } from '../labs/spectral-model.js';
 import { arrow, blue, dot, grey, label, line, Matrix, Net, orange, pair, Path, Plot, teal } from './parts.jsx';
 
 function Adjacency() {
@@ -138,7 +138,28 @@ function Parcel() {
   ));
 }
 
+function Sweep() {
+  const graph = makeGraph([...'ABCD'], chain('ABCD'));
+  return spectralSweep(graph).map(({ left, crossing, smaller }, i) => {
+    const x = 92 + 108 * i, y = 34 + 96 * i;
+    return (
+      <g key={i}>
+        <Net pos={row('ABCD', y)} edges={graph.edges} squares={left}
+          style={(a, b) => left.includes(a) !== left.includes(b) ? { tone: orange, bold: true } : {}} />
+        {line([x, y - 22], [x, y + 22], teal, true, 3)}
+        {label(200, y + 43, 'Conductance = ' + crossing + ' / ' + smaller)}
+      </g>
+    );
+  });
+}
+
 export default {
+  'sweep-path': [
+    'Move the cut one stop at a time',
+    'The adjusted coordinates put the stops in path order. Add one square to the left side at each step. Every cut crosses one link, but the middle cut has three ends on each side and gives the lowest ratio.',
+    289,
+    Sweep,
+  ],
   'relay-row': [
     'A row selects the readings to add',
     'B receives from A and C. Match the row (1, 0, 1) to readings (1, 3, 2). The total at B is 1 × 1 + 0 × 3 + 1 × 2 = 3 signal units.',

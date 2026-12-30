@@ -3,7 +3,7 @@ import { LabInstrument, PlotStage, StagePair } from '../../../components/lab/Lab
 import { Axes, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { format } from './graph-core.js';
 import { families, minimumSize, spectralGraph, spectralSummary } from './spectral-model.js';
-import { DataTable, GraphView, Select, Toggle } from './lab-kit.jsx';
+import { DataTable, GraphView, ScoreBars, Select, Toggle } from './lab-kit.jsx';
 
 export default function Spectral({ initialFamily = 'barbell', componentsOnly = false }) {
   const [family, setFamily] = useState(initialFamily);
@@ -12,6 +12,8 @@ export default function Spectral({ initialFamily = 'barbell', componentsOnly = f
   const [normalized, setNormalized] = useState(false);
   const graph = spectralGraph({ family, size, bridges });
   const result = spectralSummary(graph, normalized);
+  const ordinary = normalized ? spectralSummary(graph) : result;
+  const scaled = !normalized && !componentsOnly ? spectralSummary(graph, true) : result;
   const high = normalized ? 2 : 10;
   const { groups } = result;
   const side = componentsOnly ? null : result.side;
@@ -28,7 +30,7 @@ export default function Spectral({ initialFamily = 'barbell', componentsOnly = f
           nodes={graph.nodes} positions={graph.positions} edges={graph.edges.map(([u, v]) => [u, v])} group={group}
           edgeStyle={(u, v) => side && side[u] !== side[v] ? { stroke: 'var(--chart-primary)', strokeWidth: 3, strokeDasharray: '7 4' } : {}} />
       </PlotStage>
-      <PlotStage formula={normalized ? 'Normalised Laplacian' : 'L = D − A'} status={'λ₂ = ' + format(result.lambda2, 6)}
+      <PlotStage formula={normalized ? 'Normalised Laplacian' : 'L = D − A'} status={(normalized ? 'ν₂ = ' : 'λ₂ = ') + format(result.lambda2, 6)}
         captionLeft="The diamond is the second eigenvalue. Count the points on the zero line to count components.">
         <Axes label="Ascending Laplacian eigenvalues, with a diamond at the second eigenvalue" fitContainer height={240}
           xLabel="Eigenvalue index" yUnit="Eigenvalue" xTicks={[1, 2, graph.nodes.length].filter((tick, i, ticks) => ticks.indexOf(tick) === i)}
@@ -41,6 +43,11 @@ export default function Spectral({ initialFamily = 'barbell', componentsOnly = f
         </Axes>
       </PlotStage>
     </StagePair>
+    {!componentsOnly && <>
+      <p className="lab-caption">Compare the two second eigenvalues on the same scale. A full bar is 2. The outlined row matches the spectrum.</p>
+      <ScoreBars label="Second eigenvalues" maximum={2} selected={normalized ? 'Normalised' : 'Ordinary'}
+        rows={[['Ordinary', ordinary.lambda2, format(ordinary.lambda2, 6)], ['Normalised', scaled.lambda2, format(scaled.lambda2, 6)]]} />
+    </>}
     <div className="graph-controls">
       <Select name="Graph family" value={family} onChange={setFamily} options={Object.entries(families).map(([key, entry]) => [key, key === 'barbell' ? 'Two cliques' : key === 'three' ? 'Three clusters' : entry.label])} />
       {family !== 'three' && <Slider name={family === 'barbell' ? 'Cluster size (vertices)' : 'Half the graph size (vertices)'}
