@@ -135,3 +135,68 @@ test('recovery and queue feedback change at the exact limits', async ({ page }) 
   await page.locator('.lab-reset').click();
   await expect(status).toContainText('20 min');
 });
+
+test('prompt states distinguish missing inputs, readiness and a release signed by another identity', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  const drawing = page.locator('.experiment svg[role=img]').first();
+  const reading = page.locator('.experiment p[role=status]');
+  await page.goto(base + '/image-layers');
+  await page.getByLabel('Include folder in base').selectOption('No');
+  await expect(page.getByLabel('Hide in A')).toBeDisabled();
+  await expect(drawing.getByText('No marker')).toHaveCount(2);
+  await page.goto(base + '/persistent-data');
+  await page.getByLabel('Last event').selectOption('Host loss');
+  await expect(page.getByLabel('Reattach on replacement')).toBeDisabled();
+  await expect(reading).toContainText('Restore the external copy');
+  await page.goto(base + '/pods-and-probes');
+  await page.getByRole('slider', { name: 'Consecutive checks' }).press('End');
+  await expect(drawing).toContainText('check 4 failed');
+  await expect(reading).toContainText('Checks continue');
+  await page.getByLabel('Failing check').selectOption('Liveness');
+  await expect(drawing).toContainText('fourth check skipped');
+  await page.getByLabel('Failing check').selectOption('Healthy');
+  await expect(reading).toContainText('All four checks passed');
+  await page.goto(base + '/artifact-trust');
+  await page.getByLabel('Build record', { exact: true }).selectOption('D');
+  await expect(drawing).toContainText('Release D');
+  await page.getByLabel('Signed by').selectOption('Unknown');
+  await expect(drawing).toContainText('Block D · unexpected signer');
+  await expect(reading).toContainText('Digest matches: 3');
+});
+
+test('lab comparisons preserve the reference time, count pending copies and announce queue scale changes', async ({
+  page,
+}) => {
+  const drawing = page.locator('.experiment svg[role=img]').first();
+  await page.goto(base + '/jobs-and-node-agents');
+  const workers = page.getByRole('slider', { name: 'Parallel workers' });
+  const finish = () =>
+    drawing
+      .locator('text')
+      .filter({ hasText: /^(90|120) s$/ })
+      .getAttribute('x');
+  await expect(drawing).toContainText('3 workers · 120 s');
+  const initial = Number(await finish());
+  await workers.press('ArrowRight');
+  await expect(drawing).toContainText('90 s');
+  const shorter = Number(await finish());
+  expect(shorter).toBeLessThan(initial);
+  await workers.press('ArrowRight');
+  expect(Number(await finish())).toBe(shorter);
+  await expect(drawing).toContainText('3 workers · 120 s');
+  await page.goto(base + '/scaling-and-capacity');
+  await page.getByRole('slider', { name: 'Processor use' }).press('ArrowRight');
+  await expect(drawing).toContainText('2 waiting');
+  const slots = page.getByRole('slider', { name: 'Total slots' });
+  await slots.press('ArrowRight');
+  await slots.press('ArrowRight');
+  await expect(drawing).toContainText('0 waiting');
+  await page.goto(base + '/choose-a-stack');
+  const arrivals = page.getByRole('slider', { name: 'Arrivals' });
+  for (let i = 0; i < 5; i++) await arrivals.press('ArrowRight');
+  await expect(drawing).toContainText('Scale · 0 to 600');
+  await arrivals.press('ArrowRight');
+  await expect(drawing).toContainText('Scale · 0 to 1800');
+});
