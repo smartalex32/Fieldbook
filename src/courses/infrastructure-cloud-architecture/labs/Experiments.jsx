@@ -35,13 +35,14 @@ export function Tiles() {
   const [input, setInput] = useState(100),
     [processor, setProcessor] = useState(8);
   const data = tileRate(input, processor);
+  const rateLabel = (rate) => rate + (rate === 1 ? ' tile/s' : ' tiles/s');
   return (
     <Experiment
       title="20 MB per tile"
       height={265}
       items={[
-        ['Output', data.rate + ' tiles/s'],
-        ['Input can feed', data.fromInput + ' tiles/s'],
+        ['Output', rateLabel(data.rate)],
+        ['Input can feed', rateLabel(data.fromInput)],
         ['Limits meet', data.knee + ' MB/s'],
       ]}
       reading={

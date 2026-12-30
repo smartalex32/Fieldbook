@@ -42,6 +42,7 @@ test.describe(course.id, () => {
     await expect(lab).toContainText('Before switching, check for tiles written since the copy');
     await page.goto(base + 'architecture-decision');
     await expect(metrics).toContainText('Pass');
+    await expect(lab.locator('.lab-stage-plot')).toContainText('4 tiles can wait');
     await choose('Tiles may wait', 'No');
     await expect(metrics).toContainText('Fail');
     await expect(lab.locator('.lab-stage-plot')).toContainText('4 tiles miss the deadline');

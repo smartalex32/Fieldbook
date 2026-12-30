@@ -28,6 +28,7 @@ function breakdown(result) {
 
 // At 720 burst hours and 20,000 GB the largest bill is 5,296 credits.
 const max = 5600;
+const labelHalo = { paintOrder: 'stroke', stroke: plotFill, strokeWidth: 4, strokeLinejoin: 'round' };
 
 function CostBars({ result, cheapest }) {
   const parts = breakdown(result);
@@ -50,7 +51,7 @@ function CostBars({ result, cheapest }) {
           let start = 0;
           return <g key={key}>
             {narrow
-              ? <T x={left} y={y - 6} tone={ink} weight={650}>{optionNames[key]}</T>
+              ? <T {...labelHalo} x={left} y={y - 6} tone={ink} weight={650}>{optionNames[key]}</T>
               : <T x={left - 8} y={y + 18} anchor="end" tone={ink} weight={650}>{optionNames[key]}</T>}
             {items.map(([part, name, value]) => {
               const x0 = x(start);
@@ -63,7 +64,7 @@ function CostBars({ result, cheapest }) {
                 <title>{`${name}: ${credit(value)}`}</title>
               </g>;
             })}
-            <T x={x(result[key]) + 6} y={y + 18} tone={cheapest.includes(key) ? ink : muted} weight={cheapest.includes(key) ? 700 : 550}>{fixed(result[key], 0)}{cheapest.includes(key) ? ' ✓' : ''}</T>
+            <T {...labelHalo} x={x(result[key]) + 6} y={y + 18} tone={cheapest.includes(key) ? ink : muted} weight={cheapest.includes(key) ? 700 : 550}>{fixed(result[key], 0)}{cheapest.includes(key) ? ' ✓' : ''}</T>
           </g>;
         })}
       </>;
@@ -92,15 +93,15 @@ function TransferSensitivity({ burstHours, transferGB, result }) {
         {frame}
         {['owned', 'cloud', 'hybrid'].map(key => <path key={key} d={lineFor(key)} stroke={optionTones[key]} strokeWidth={key === 'owned' ? 2 : 2.6}
           strokeDasharray={key === 'owned' ? '7 4' : key === 'hybrid' ? '9 3 2 3' : undefined} fill="none" />)}
+        <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['cloud', 'hybrid'].map(key => {
           const gb = crossing(key);
           if (gb < 0 || gb > maxTransfer) return null;
           return <g key={key}>
             <circle cx={sx(gb)} cy={sy(atZero.owned)} r="4.5" fill={plotFill} stroke={optionTones[key]} strokeWidth="2" />
-            <T x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -31 : 39)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
+            <T {...labelHalo} x={sx(gb)} y={sy(atZero.owned) + (key === 'cloud' ? -31 : 39)} anchor={sx(gb) < box.left + 24 ? 'start' : 'middle'} tone={optionTones[key]} weight={650} size={11}>{fixed(gb, 0)}</T>
           </g>;
         })}
-        <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".5" strokeDasharray="2 3" />
         {['owned', 'cloud', 'hybrid'].map(key => <circle key={key} cx={px} cy={sy(result[key])} r="4" fill={optionTones[key]} stroke={plotFill} strokeWidth="1.8" />)}
         <T x={box.right + 5} y={sy(atMax.cloud) + (atMax.cloud >= atMax.hybrid ? -5 : 12)} tone={wave} weight={650}>cloud</T>
         <T x={box.right + 5} y={sy(atMax.hybrid) + (atMax.hybrid > atMax.cloud ? -5 : 12)} tone={violet} weight={650}>hybrid</T>

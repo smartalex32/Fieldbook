@@ -186,7 +186,7 @@ export const economics = {
   ],
   'gpu-space': [
     'How many sessions fit in a 16 GB GPU?',
-    'These sizes are invented. After 11 GB for the model weights and 1 GB for the software, two sessions of 1.5 GB leave 1 GB free. A third would exceed the limit by 0.5 GB.',
+    'These sizes are invented. After 11 GB for the model weights and 1 GB for the software, sessions A and B use 1.5 GB each and leave 1 GB free. Adding session C would exceed the limit by 0.5 GB.',
     245,
     () => (
       <>
@@ -204,7 +204,7 @@ export const economics = {
             {Array.from({ length: n }, (_, j) => (
               <g key={j}>
                 {bar(265 + j * 30, 13, 30, 32, c.secondary)}
-                {text(280 + j * 30, 35, '1.5', c.ink, 'middle', 13)}
+                {text((j === 2 ? 275 : 280) + j * 30, 35, 'ABC'[j], c.ink, 'middle', 13)}
               </g>
             ))}
             {i ? (
@@ -218,7 +218,7 @@ export const economics = {
           </g>
         ))}
         {text(112, 224, 'Software · 1 GB', c.violet)}
-        {text(285, 224, 'Each session · 1.5 GB', c.secondary)}
+        {text(285, 224, 'A, B, C · 1.5 GB each', c.secondary)}
       </>
     ),
   ],
@@ -288,7 +288,7 @@ export const economics = {
 };
 const quotes = estimateMonthlyCost(60, 2000);
 function Quotes({ compare = false }) {
-  const x = (n) => 107 + n * 0.105;
+  const x = (n) => 107 + n * 0.095;
   return (
     <>
       {['cloud', 'hybrid', 'owned'].map((key, i) => {
@@ -296,10 +296,10 @@ function Quotes({ compare = false }) {
         return (
           <g key={key}>
             {text(11, 45 + i * 53, ['Cloud', 'Hybrid', 'Owned'][i], c.ink, 'start')}
-            {bar(107, 25 + i * 53, value * 0.105, 27, i ? c.secondary : c.axis)}
+            {bar(107, 25 + i * 53, x(value) - x(0), 27, i ? c.secondary : c.axis)}
             {text(162, 45 + i * 53, value + ' cr')}
             {mark(x(value) + 13, 39 + i * 53, i > 0)}
-            {!i && text(309, 44, '4 raw outside', c.danger, 'start', 13)}
+            {!i && text(306, 44, '4 raw outside', c.danger, 'start', 13)}
           </g>
         );
       })}
@@ -313,7 +313,7 @@ function Quotes({ compare = false }) {
   );
 }
 export function Storm({ data = storm('Hybrid', false, true) }) {
-  const { local, remote, connected, canWait, delayed } = data;
+  const { local, remote, connected, passes, delayed } = data;
   return (
     <>
       {text(103, 26, 'Local · ' + local)}
@@ -349,13 +349,15 @@ export function Storm({ data = storm('Hybrid', false, true) }) {
         201,
         252,
         local === 0
-          ? 'Raw placement forbidden'
+          ? connected
+            ? 'Raw placement forbidden'
+            : 'Raw outside · all 12 unreachable'
           : delayed
-            ? canWait
+            ? passes
               ? '4 tiles can wait'
               : '4 tiles miss the deadline'
             : '4 raw slots · 8 tile jobs',
-        local === 0 || (delayed && !canWait) ? c.danger : c.ink,
+        local === 0 || (delayed && !passes) ? c.danger : c.ink,
       )}
     </>
   );
