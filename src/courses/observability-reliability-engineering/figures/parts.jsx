@@ -44,8 +44,8 @@ export function Axis({ xMax, yMax, xTicks, yTicks, xTitle, yTitle, children }) {
       </Label>
       {yTicks.map((v) => (
         <g key={v}>
-          <Label x={50} y={y(v) + 5} anchor="end">
-            {v}
+          <Label x={52} y={y(v) + 5} size={v >= 1000 ? 13 : 15} anchor="end">
+            {v.toLocaleString('en')}
           </Label>
           <Line d={`M60 ${y(v)}H370`} tone={v === 0 ? c.axis : c.grid} width={1.4} />
         </g>
@@ -54,7 +54,7 @@ export function Axis({ xMax, yMax, xTicks, yTicks, xTitle, yTitle, children }) {
         <g key={v}>
           <Line d={`M${x(v)} 180v5`} />
           <Label x={x(v)} y={202}>
-            {v}
+            {v.toLocaleString('en')}
           </Label>
         </g>
       ))}

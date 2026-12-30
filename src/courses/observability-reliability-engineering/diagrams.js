@@ -61,11 +61,19 @@ export const diagrams = {
   },
   'collect-and-sample': {
     title: 'Three streams into storage',
-    caption: 'Points, log records and spans flow through separate enabled pipelines. Three of five trace queue segments hold 12,000 spans. Each cylinder stands for a destination.',
+    caption: 'The reading service sends a point, a log record and a span through three Collector pipelines. Each receives, processes and queues records for export to its store. Here each trace queue segment holds 4,000 spans. Three filled segments mean 12,000 waiting.',
   },
   'export-fill': {
     title: 'A full queue at ten seconds',
     caption: 'The dashed vertical line marks export restarting at 12 seconds. Arrivals have already exceeded the 20,000-span ceiling by 4,000. Sending 2,000 per second just matches new arrivals.',
+  },
+  'sampling-time': {
+    title: 'When can a sampler see the failure?',
+    caption: 'Both requests fail at 100 milliseconds. At the start, the head sampler keeps A and drops B. Only A reaches the tail sampler. After waiting 150 milliseconds, it can see the failed call in A and keep the trace. B is already gone.',
+  },
+  'trace-exemplar': {
+    title: 'From one slow measurement to its log',
+    caption: 'One of the six slow measurements has an exemplar. Its trace ID opens a 350 millisecond request. A database call accounts for 300 milliseconds. Find the log with both trace T and span B.',
   },
   'selection-bias': {
     title: 'Failures dominate the selected sample',
@@ -81,7 +89,7 @@ export const diagrams = {
   },
   'raw-retention': {
     title: 'Seven days at 100 records per second',
-    caption: 'With 500 bytes per record, storage grows by 4.32 gigabytes a day. The dashed line uses half as many bytes and reaches half the volume.',
+    caption: 'With 500 bytes per record, storage grows by 4.32 gigabytes a day. The dashed line uses half as many bytes and reaches half the volume. After day seven, old data expires as fast as new data arrives.',
   },
   'interrupted-shift': {
     title: 'Two outages of equal length',

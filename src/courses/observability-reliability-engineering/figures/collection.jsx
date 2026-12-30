@@ -1,42 +1,61 @@
 import React from 'react';
-import { Arrow, Axis, Bar, c, Dot, Label, Line } from './parts.jsx';
+import { Arrow, Axis, Bar, c, Cross, Dot, Label, Line } from './parts.jsx';
 import { exportQueue, pooled, offlineQueue } from '../labs/models.js';
 
 export function Pipeline() {
   return (
     <>
-      <Label x={184} y={20}>
-        Collector pipelines
+      <Label x={10} y={19} anchor="start">
+        Reading service · SDK emits
       </Label>
-      {['Metrics', 'Logs', 'Traces'].map((s, i) => (
-        <g key={s} transform={`translate(0 ${52 + i * 71})`}>
-          <Label x={48} y={-13}>
-            {s}
-          </Label>
-          {i === 0 && [0, 1, 2, 3].map((j) => <Dot key={j} x={19 + j * 19} y={[13, 6, 10, 1][j]} />)}
-          {i === 1 &&
-            [32, 50, 45].map((n, j) => <Line key={n} d={`M20 ${j * 8}h${n}`} tone={c.secondary} width={4} />)}
-          {i === 2 &&
-            [0, 1, 2].map((j) => <Bar key={j} x={12 + 10 * j} y={8 * j} w={68 - 20 * j} h={5} tone={c.violet} />)}
-          <Arrow x1={87} x2={119} y1={7} y2={7} color={c.axis} />
-          <Bar x={121} y={-12} w={165} h={40} tone={[c.primary, c.secondary, c.violet][i]} dash="4 4" fill={0.04} />
-          {i < 2 ? (
-            <Label x={204} y={13}>
-              {i ? 'Filter log fields' : 'Group samples'}
+      <rect x={12} y={28} width={376} height={74} rx={8} fill="none" stroke={c.axis} strokeWidth={2} />
+      <rect x={12} y={135} width={376} height={239} rx={8} fill="none" stroke={c.axis} strokeWidth={2} />
+      <Label x={25} y={160} anchor="start">
+        Collector
+      </Label>
+      {['Point', 'Log record', 'Span'].map((name, i) => {
+        const x = 77 + 123 * i,
+          tone = [c.primary, c.secondary, c.violet][i];
+        return (
+          <g key={name} transform={`translate(${x} 0)`}>
+            <Label x={0} y={52}>
+              {name}
             </Label>
-          ) : (
-            [0, 1, 2, 3, 4].map((j) => (
-              <Bar key={j} x={130 + j * 30} y={-4} w={26} h={25} tone={c.violet} fill={j < 3 ? 0.6 : 0} />
-            ))
-          )}
-          <Arrow x1={289} x2={321} y1={7} y2={7} color={c.axis} />
-          <path d="M327 -3v26q29 14 60 0V-3" fill="none" stroke={c.axis} strokeWidth="2" />
-          <ellipse cx={357} cy={-3} rx={30} ry={8} stroke={c.axis} fill={c.plot} />
-        </g>
-      ))}
-      <Label x={200} y={247}>
-        Trace queue · 4,000 spans per segment
-      </Label>
+            {i === 0 ? (
+              <Dot x={0} y={76} />
+            ) : i === 1 ? (
+              [0, 1, 2].map((j) => <Line key={j} d={`M-23 ${68 + j * 8}h${j === 2 ? 30 : 46}`} tone={tone} />)
+            ) : (
+              <Bar x={-30} y={70} w={60} h={12} tone={tone} />
+            )}
+            <Arrow x1={0} x2={0} y1={93} y2={130} color={tone} />
+            <Line d="M-47 171L-26 186H26L47 171" tone={tone} />
+            <Label x={0} y={210}>
+              Receive
+            </Label>
+            <Arrow x1={0} x2={0} y1={218} y2={235} color={tone} />
+            <Label x={0} y={254}>
+              {['Group', 'Filter', 'Batch'][i]}
+            </Label>
+            <Arrow x1={0} x2={0} y1={262} y2={279} color={tone} />
+            {[0, 1, 2, 3, 4].map((j) => (
+              <Bar key={j} x={-48 + 20 * j} y={284} w={16} h={22} tone={tone} fill={j < 3 - (i % 2) ? 0.58 : 0} />
+            ))}
+            <Label x={0} y={327}>
+              Queue
+            </Label>
+            <Label x={0} y={357}>
+              Export
+            </Label>
+            <Arrow x1={0} x2={0} y1={363} y2={397} color={tone} />
+            <path d="M-52 414v35q52 18 104 0V414" fill="none" stroke={tone} strokeWidth={2} />
+            <ellipse cx={0} cy={414} rx={52} ry={10} stroke={tone} strokeWidth={2} fill={c.plot} />
+            <Label x={0} y={446}>
+              {['Metrics', 'Logs', 'Traces'][i]}
+            </Label>
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -73,11 +92,81 @@ export function BufferPlot({ model = exportQueue(12, 2000), offline = false }) {
         )}
       </Axis>
       <Label x={200} y={254}>
-        Lost by {end} {offline ? 'min' : 's'} · {Number(losses(end).toFixed(2))} {offline ? 'MB' : 'spans'}
+        Lost by {end} {offline ? 'min' : 's'} · {Number(losses(end).toFixed(2)).toLocaleString('en')}{' '}
+        {offline ? 'MB' : 'spans'}
       </Label>
     </>
   );
 }
+export function Sampling() {
+  return (
+    <>
+      <Label x={14} y={20} anchor="start">
+        Head · choose at the start
+      </Label>
+      <Label x={14} y={170} anchor="start">
+        Tail · buffer the spans that arrive
+      </Label>
+      {[0, 1].map((i) => (
+        <g key={i} transform={`translate(0 ${i * 150})`}>
+          {['A', 'B'].map((trace, j) => {
+            const y = 58 + j * 51;
+            return (
+              <g key={trace}>
+                <Label x={19} y={y + 5}>
+                  {trace}
+                </Label>
+                {i && j ? (
+                  <>
+                    <Line d={`M80 ${y}H350`} dash="3 5" />
+                    <Label x={214} y={y - 11}>
+                      Dropped upstream · no spans
+                    </Label>
+                  </>
+                ) : (
+                  <>
+                    <Bar
+                      x={80}
+                      y={y - 6}
+                      w={180}
+                      h={12}
+                      tone={j ? c.axis : c.primary}
+                      dash={j ? '4 4' : undefined}
+                    />
+                    {i === 1 && (
+                      <>
+                        <Bar x={107} y={y + 12} w={120} h={7} tone={c.secondary} />
+                        <Line d={`M260 ${y}H350`} dash="4 4" />
+                      </>
+                    )}
+                    <Cross x={260} y={y} />
+                    <Label x={260} y={y - 16}>
+                      Failure
+                    </Label>
+                    <Dot x={i ? 350 : 80} y={y} tone={j ? c.danger : c.secondary} open={!!j} />
+                    <Label x={i ? 350 : 80} y={y - 16}>
+                      {j ? 'Drop' : 'Keep'}
+                    </Label>
+                  </>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      ))}
+      <Line d="M80 282H350" />
+      {[0, 50, 100, 150].map((t) => (
+        <Label key={t} x={80 + 1.8 * t} y={304}>
+          {t}
+        </Label>
+      ))}
+      <Label x={200} y={330}>
+        Milliseconds since request start
+      </Label>
+    </>
+  );
+}
+
 export function Bias() {
   return (
     <>
@@ -87,7 +176,7 @@ export function Bias() {
       ].map(([s, a, b], i) => (
         <g key={s} transform={`translate(0 ${i * 95})`}>
           <Label x={12} y={20} anchor="start">
-            {s} · {a + b}
+            {s} · {(a + b).toLocaleString('en')}
           </Label>
           <Bar y={36} w={(376 * a) / (a + b)} tone={c.danger} />
           <Bar x={12 + (376 * a) / (a + b)} y={36} w={(376 * b) / (a + b)} tone={c.secondary} />
@@ -95,10 +184,39 @@ export function Bias() {
             100 failures
           </Label>
           <Label x={388} y={79} anchor="end">
-            {b} successes
+            {b.toLocaleString('en')} successes
           </Label>
         </g>
       ))}
+    </>
+  );
+}
+export function Exemplar() {
+  return (
+    <>
+      <Label x={14} y={21} anchor="start">
+        Six waits above 250 and up to 500 ms
+      </Label>
+      <Bar x={16} y={36} w={368} h={36} tone={c.axis} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <Dot key={i} x={50 + i * 60} y={54} r={8} open={i !== 2} tone={i === 2 ? c.accent : c.axis} />
+      ))}
+      <Arrow x1={170} x2={170} y1={75} y2={118} color={c.accent} />
+      <Label x={184} y={101} anchor="start">
+        Exemplar · trace T
+      </Label>
+      <Label x={16} y={142} anchor="start">
+        Trace T · 350 ms
+      </Label>
+      <Bar x={16} y={155} w={350} h={13} />
+      <Bar x={36} y={177} w={300} h={22} tone={c.violet} />
+      <Label x={186} y={193}>
+        Database span B · 300 ms
+      </Label>
+      <Arrow x1={186} x2={186} y1={204} y2={237} color={c.violet} />
+      <Label x={200} y={260}>
+        Log · T / B · slow database read
+      </Label>
     </>
   );
 }
@@ -167,11 +285,11 @@ export function Absent() {
 export function Retention() {
   return (
     <Axis
-      xMax={7}
+      xMax={10}
       yMax={32}
-      xTicks={[0, 1, 2, 3, 4, 5, 6, 7]}
+      xTicks={[0, 2, 4, 6, 7, 8, 10]}
       yTicks={[0, 8, 16, 24, 32]}
-      xTitle="Days before expiry"
+      xTitle="Days stored"
       yTitle="Raw gigabytes"
     >
       {(x, y) => (
@@ -179,13 +297,13 @@ export function Retention() {
           {[30.24, 15.12].map((v, i) => (
             <g key={v}>
               <Line
-                d={`M60 180L370 ${y(v)}`}
+                d={`M60 180L${x(7)} ${y(v)}H370`}
                 tone={i ? c.secondary : c.primary}
                 width={3}
                 dash={i ? '6 3' : undefined}
               />
-              <Dot x={370} y={y(v)} tone={i ? c.secondary : c.primary} />
-              <Label x={343} y={y(v) + (i ? 26 : -9)} anchor="end">
+              <Dot x={x(7)} y={y(v)} tone={i ? c.secondary : c.primary} />
+              <Label x={370} y={y(v) + (i ? 40 : 29)} anchor="end">
                 {i ? 250 : 500} B · {v} GB
               </Label>
             </g>

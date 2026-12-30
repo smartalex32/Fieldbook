@@ -18,7 +18,7 @@ import {
   Parallel,
   Shifted,
 } from './figures/signals.jsx';
-import { Pipeline, BufferPlot, Bias, Sources, Absent, Retention } from './figures/collection.jsx';
+import { Pipeline, Sampling, Exemplar, BufferPlot, Bias, Sources, Absent, Retention } from './figures/collection.jsx';
 import {
   Shift,
   Diagnosis,
@@ -76,7 +76,9 @@ const figures = {
   'nested-lookup': [Nested, 220],
   'parallel-finish': [Parallel, 262],
   'shifted-join': [Shifted, 262],
-  'collect-and-sample': [Pipeline, 263],
+  'collect-and-sample': [Pipeline, 471],
+  'sampling-time': [Sampling, 344],
+  'trace-exemplar': [Exemplar, 275],
   'export-fill': [BufferPlot, 271],
   'selection-bias': [Bias, 187],
   'pooled-latency': [Sources, 166],

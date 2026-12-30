@@ -13,7 +13,7 @@ export const telemetry = [
     figureAfter: 'Follow the data from code to storage',
     conceptFigures: {
       'Make collection failure visible': 'export-fill',
-      'Sample traces for the intended question': 'selection-bias',
+      'Sample traces for the intended question': ['sampling-time', 'selection-bias'],
     },
     lab: 'export-buffer',
     labPrompt: 'After twelve seconds offline, export resumes at the arrival rate. Double the export rate. When does the queue empty?',
@@ -37,12 +37,14 @@ export const telemetry = [
     prerequisites: ['collect-and-sample', 'latency-distributions'],
     intuition: 'A chart is blank this morning. Did nobody visit, or did the recorder stop?',
     conceptFigures: {
-      'Read one filtered series, then pool the instances': 'pooled-latency',
-      'Follow the evidence from aggregate to event': 'absent-rate',
-      'Size for investigations and audit deletion': 'raw-retention',
+      'Read one filtered series, then pool the instances': ['pooled-latency', 'absent-rate'],
+      'Follow the evidence from aggregate to event': 'trace-exemplar',
+
     },
+    primaryFigure: 'raw-retention',
+    figureAfter: 'Size for investigations and audit deletion',
     lab: 'pool-sources',
-    labPrompt: 'Hide the second instance. What can you still report about the whole service?',
+    labPrompt: 'Set B coverage to Missing, then to Idle. When can you still report the whole service?',
     concepts: [
       { title: 'Give each signal a destination', text: 'A **scrape** is a scheduled collection of measurements. Prometheus reads metrics from a service, stores time series and answers questions written in Prometheus Query Language (PromQL). A dashboard such as Grafana asks stores for results. It can link a metric to a log search in Loki or retrieve a trace by identifier from Tempo. The Collector can route each signal to a different store. Set how long each store keeps it.' },
       { title: 'Read one filtered series, then pool the instances', text: `Reuse the latency histogram with 100 requests in a 5 min (300 s) window, 94 at or below 250 ms and six slower. Two instances of \`readings-api\` served them. The label \`le\` means less than or equal to. Here 250 ms equals 0.25 seconds. The \`le="0.25"\` bucket counts requests at or below 0.25 s, and the \`_count\` series counts all requests. Start with one filtered series per instance and take its per-second rate (increase divided by 300 s). The table shortens names by leaving out \`reading_duration_seconds\` and the shared service label. Rates are rounded. Use the counts for the arithmetic.
@@ -65,7 +67,7 @@ Now ask what the denominator is doing. Two windows below give no share. The slow
 | Slow service | 1 | 40 ÷ 300 per second | 4 of 40 = 10% | Traffic is present and few requests meet 250 ms |
 
 A zero denominator makes the ratio undefined. A missing series leaves it unobserved. Report both separately from a measured low share.` },
-      { title: 'Follow the evidence from aggregate to event', text: 'Assume the example service exports these exact series and labels. The function `rate` estimates change per second over the last five minutes, written `[5m]`. The function `sum` adds those rates. For a classic histogram named `reading_duration_seconds`, the expression `sum(rate(reading_duration_seconds_bucket{service="readings-api",le="0.25"}[5m])) / sum(rate(reading_duration_seconds_count{service="readings-api"}[5m]))` estimates the recent share at or below 250 ms. All in-scope sources need that exact 0.25 s bucket and aligned sample coverage. Check scrape health before interpreting an empty or zero denominator. A latency-and-correctness objective additionally needs evidence of success. For a pooled 95th percentile, query `histogram_quantile(0.95, sum by (le) (rate(reading_duration_seconds_bucket{service="readings-api"}[5m])))`. A complete classic histogram includes a +Inf bucket. Preserve the bucket-bound label `le` so the function can estimate from the combined counts. Native histogram queries aggregate composite samples without grouping by `le`. Narrow by release or route. An exemplar is a saved example that may link a measurement to a trace. Open it if available. Join a log using the trace identifier. Label no traffic, scrape failures and absent samples distinctly.' },
+      { title: 'Follow the evidence from aggregate to event', text: 'Assume the service exports this classic histogram in seconds. Here `rate` estimates the change per second over five minutes (`[5m]`). Use `sum` to add the rates across instances.\n\n```promql\nsum(rate(reading_duration_seconds_bucket{service="readings-api",le="0.25"}[5m]))\n/\nsum(rate(reading_duration_seconds_count{service="readings-api"}[5m]))\n```\n\nThis divides the rate of readings within 250 ms by the rate of all readings. Both instances need the same 0.25 s bound and complete coverage. Check success separately.\n\n```promql\nhistogram_quantile(0.95, sum by (le) (\n  rate(reading_duration_seconds_bucket{service="readings-api"}[5m])\n))\n```\n\nThis estimates the pooled 95th percentile. Keep the upper bound `le` as you sum, including the final +Inf bucket. Native histograms store buckets together and need no grouping by `le`.\n\nIn this example Prometheus assumes six slow requests are spread evenly from 250 to 500 ms. Rank 95 lies one place past 94. In milliseconds the estimate is 250 + 250 × 1/6 ≈ 292, although every slow request took 350 ms.\n\nNarrow the search by release or route. An **exemplar** is a saved measurement that may link to a trace. Follow its trace identifier and find the slow span.\n\nLook for a log record with the same trace and span identifiers. It can tell you what happened during that call.' },
       { title: 'Size for investigations and audit deletion', text: 'Choose how long to keep raw records and how long to keep summaries. At 100 events/s and 500 B/event, a day requires 4.32 GB raw using 86,400 s, before indexing, compression or replication. Seven days require 30.24 GB raw. Choose access roles, field allowlists, deletion rules and expiry tests. Remove unnecessary fields before any copy exists. Budget ingestion, active series, storage and query work as well as application overhead.' },
     ],
     questions: [

@@ -34,7 +34,7 @@ function queueReading({ queued, lost, clear, drain }, unit, time) {
       : clear === 0
         ? 'The queue stays empty.'
         : `It empties ${Number(clear.toFixed(2))} ${time} after restart.`;
-  return `At restart, ${Number(queued.toFixed(2))} ${unit} waiting and ${Number(lost.toFixed(2))} ${unit} lost. ${when}`;
+  return `At restart, ${Number(queued.toFixed(2)).toLocaleString('en')} ${unit} waiting and ${Number(lost.toFixed(2)).toLocaleString('en')} ${unit} lost. ${when}`;
 }
 export function ExportLab() {
   return (
