@@ -31,7 +31,9 @@ test('probability curriculum implements the plan and exposes its course routes',
     assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')));
     const visual = visuals[index];
     assert.ok(visual.includes('`' + lesson.id + '`'));
-    assert.equal(1 + Object.keys(lesson.conceptFigures).length, visual.match(/ after “/g).length);
+    const expected = [...visual.matchAll(/^- .*?`([\w-]+)` after “/gm)].map(match => match[1]);
+    if (lesson.id === 'tests-and-decisions') expected.push('ten-trial-power');
+    assert.deepEqual([lesson.mainFigure, ...Object.values(lesson.conceptFigures).flat()], expected, lesson.id);
     assert.equal(Boolean(lesson.lab), /\*\*(New lab|Reuse)/.test(visual));
     if (lesson.lab) {
       assert.ok(lesson.labPrompt && lesson.labModelNote);
