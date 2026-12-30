@@ -1,5 +1,5 @@
 import React from 'react';
-import { laminarSpeed, pipeFlow, stagnationRatios, boundaryLayer, cylinderSurface } from '../labs/flow-models.js';
+import { laminarSpeed, pipeFlow, stagnationRatios, blasiusSpeed, boundaryLayer, cylinderSurface } from '../labs/flow-models.js';
 import { label, line, arrow, dot, box, repeat, curve, blue, green, axis, amber, violet } from './parts.jsx';
 
 function Profile({ x, flat = false }) {
@@ -80,22 +80,33 @@ export default {
   'darcy-line': [253,Drop,'Check which friction factor the equation uses', 'For this 10 m line with 50 mm bore, length divided by diameter is 200. With dynamic pressure 500 Pa, Darcy loss is 0.025 × 200 × 500 = 2500 Pa. The Fanning factor for the same pipe is one quarter as large.'],
   'fitting-steps': [253,()=><Drop elbows />,'Each elbow adds a local drop', 'Two example elbows each add 0.4 × 500 = 200 Pa. Together with 2500 Pa along the straight pipe that gives 2900 Pa. The separate 3 m lab has no elbows.'],
   'external-case-briefing': [190, () => <>
-    {line('M95 155H382',axis,6)}{line('M95 155Q114 116 382 86V155Z',blue,2,null,blue)}
+    {line('M95 155H382',axis,6)}{line(curve(48,t=>[95+287*t*t,155-69*t])+'V155Z',blue,2,null,blue)}
     {label(176,24,'Freestream · 0.50 m/s')}{arrow(22,47,114)}
-    {repeat(5,i=>arrow(241,155-i*27,114*(i>=3 ? 1 : (i/3)*(2-i/3))))}
+    {repeat(6,i=>arrow(238.5,155-i*69/Math.SQRT2/3,114*blasiusSpeed(5*i/3)))}
+    {label(165,149,'Slowed layer',blue)}
     {label(201,182,'Plate · 0 m/s')}
-  </>, 'Choose the incoming reference outside the slowed water', 'The undisturbed flow moves at 0.50 m/s. Water touching the stationary plate has zero speed. The entire 0.50 m/s change takes place close to the surface.'],
+  </>, 'Choose the incoming reference outside the slowed water', 'The undisturbed flow moves at 0.50 m/s. Water touching the stationary plate has zero speed. At the upper edge of the shaded layer the speed has reached about 99% of the incoming speed. The vertical scale is enlarged.'],
   'wake-check': [226, Layer,'Enlarge the thin layer next to the plate', 'At 0.20 m in this example the layer is about 3.16 mm thick. That is 3.16 / 200 ≈ 1.58% of the length. The vertical scale is enlarged so the slowed region is visible.'],
   'layer-grow': [226, ()=><Layer two />,'Four times as far along gives twice the thickness', 'For steady laminar water at 0.50 m/s, multiply the square root of viscosity (0.000001 m²/s) times distance divided by speed by five. Thickness grows from 1.58 to 3.16 mm. The vertical scale is enlarged.'],
-  'wall-layers-and-separation': [235, () => <>
-    {repeat(3,i=><g transform={'translate('+(133*i)+' 0)'}>
-      {label(67,22,['Attached','Zero slope','Reversed'][i])}
-      {line('M14 169H121',axis,4)}{line('M48 44V169',axis,1.6,'5 4')}
-      {line(['M48 169Q111 113 111 44','M48 169Q48 113 111 44','M48 169Q14 117 111 44'][i],blue,3)}
-      {arrow(48,146,[21,4,-10][i],0,i===2?amber:green)}
-      {label(67,196,['+50 s⁻¹','0 s⁻¹','−10 s⁻¹'][i])}{label(67,221,['0.05 Pa','0 Pa','−0.01 Pa'][i])}
-    </g>)}
-  </>, 'Look at the slope right at the wall', 'Each curve shows downstream speed horizontally against height. Water at the wall is still. Just above it the last profile runs backwards. Multiply the stated wall slopes by 0.001 Pa·s to find the signed shear stresses. These sketches show possible states under a pressure rise.'],
+  'wall-layers-and-separation': [324, () => <>
+    {label(200,22,'Downstream velocity (m/s)')}{arrow(321,16,55,0,axis)}
+    {repeat(3,i=>{
+      // t is distance above the wall in mm. The first derivative fixes wall shear.
+      const offset = t => 1500 * [.050*t, .040*t*t, -.010*t + .014*t**4][i];
+      return <g transform={'translate('+(132*i)+' 0)'}>
+        {label(67,51,['Attached','Separating','Reversed'][i])}
+        {line('M15 197H123',axis,4)}{line('M41 86V197',axis,1.6,'5 4')}
+        {line('M41 82H116M41 79V85M116 79V85',axis,1.2)}
+        {label(41,73,'0')}{label(112,73,'0.05')}
+        {line(curve(48,t=>[41+offset(t),197-108*t]),blue,3)}
+        {dot(41+offset(.5),143,i===2?amber:green,4)}
+        {arrow(i===2?100:34,300,i===2?-66:66,0,i===2?amber:green)}
+        {label(67,222,['+50 s⁻¹','0 s⁻¹','−10 s⁻¹'][i])}
+        {label(67,246,['0.05 Pa','0 Pa','−0.01 Pa'][i])}
+      </g>;
+    })}
+    {label(200,278,'Flow direction at each dot · 0.5 mm')}
+  </>, 'Read the velocity just above the wall', 'Each curve starts at the wall and ends 1 mm above it. The dashed line marks zero velocity. In the last profile the dot lies to its left, so the water there moves upstream. The numbers below each wall give the velocity gradient there and the shear stress it produces in water of viscosity 0.001 Pa·s. These are example profiles as pressure rises downstream.'],
   'pressure-ring': [184, () => <>
     <circle cx="293" cy="92" r="74" fill="none" stroke={axis} strokeWidth="4" />
     {arrow(293,92,74,0,green)}{dot(293,92,green)}{label(315,76,'0.05 m')}

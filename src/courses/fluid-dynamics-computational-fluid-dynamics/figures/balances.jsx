@@ -82,7 +82,7 @@ export default {
   'nozzle-sections': [237,Slot,'The same volume crosses both sections', 'At the inlet, 0.002 m² × 0.30 m/s gives 0.0006 m³/s. Divide by the exit area of 0.001 m² to get 0.60 m/s. In a slot of constant depth, half the height gives half the area.'],
   'tiny-cell': [159, () => <>
     {box(157,16,84,116,green)}{arrow(20,73,150)}{arrow(230,73,145)}
-    {label(83,48,'0.60 kg/s')}{label(312,48,'0.58 kg/s')}{label(200,110,'+0.02',green)}
+    {label(83,48,'0.60 kg/s')}{label(312,48,'0.58 kg/s')}{label(200,99,'+0.02',green)}{label(200,121,'kg/s',green)}
   </>, 'A small mismatch changes storage', 'This example allows storage. Each second 0.60 − 0.58 = 0.02 kg accumulates. A fixed cell full of constant-density water would need balanced flows.'],
   'bend-turn': [212, () => <Bend force />, 'The speed stays the same as the arrow turns', 'At 0.2 kg/s the change from (2, 0) to (0, 2) m/s requires a net force on the water of (−0.4, +0.4) N. The water pushes back. Account for pressure at the cuts before finding the wall load.'],
   'speed-pressure': [164, () => <>

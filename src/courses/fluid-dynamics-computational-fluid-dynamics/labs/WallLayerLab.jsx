@@ -37,7 +37,7 @@ function PlateBench({ fluid, speed, distance, reynolds }) {
   const exaggeration = lift / ((right - left) / 0.5);
   return <Schematic height={250} label={'Side view of a smooth plate with the 99 percent layer edge growing downstream and the velocity profile at ' +
     distance.toFixed(2) + ' m'}>
-    {[70, 102, 134].map(y => <Arrow key={y} x1={8} y1={y - 54} x2={36} y2={y - 54} color={ink.fluid} width={1.8} head={6.5} />)}
+    {[70, 102, 134].map(y => <Arrow key={y} x1={8} y1={y - 54} x2={56} y2={y - 54} color={ink.fluid} width={1.8} head={6.5} />)}
     <Tag x={8} y={102} anchor="start" size={13} fill={ink.muted}>U</Tag>
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L')} fill="none" stroke={ink.tracer} strokeWidth="2.2" strokeDasharray="6 4" />
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L') + `L${right} ${wall}L${left} ${wall}Z`} fill={ink.tracer} fillOpacity="0.1" />
@@ -49,8 +49,8 @@ function PlateBench({ fluid, speed, distance, reynolds }) {
     {probeHeights.map(fraction => {
       const height = thickness * fraction;
       const u = blasiusSpeed(5 * fraction);
-      return <Arrow key={fraction} x1={station} y1={wall - height} x2={station + 4 + 44 * u} y2={wall - height}
-        color={ink.reference} width={1.4} head={5.5} />;
+      return <Arrow key={fraction} x1={station} y1={wall - height} x2={station + 48 * u} y2={wall - height}
+        color={ink.reference} width={1.4} head={Math.min(5.5, 24 * u)} />;
     })}
     <rect x={left} y={wall} width={right - left} height="7" fill={ink.wall} />
     <path d={`M${left} ${wall}l-6 7h6`} fill={ink.wall} />
@@ -80,7 +80,7 @@ function PlateProfile() {
       <PlotStage formula="u/U = F′(η) · η = y √(U / ν x)" status={'δ ' + thicknessMm.toFixed(2) + ' mm'} tone={screened ? 'signal' : 'primary'}>
         <Chart label="Laminar Blasius velocity versus height and its approximate 99 percent thickness"
           xLabel="Speed fraction u/U" yLabel="Height (mm)" xDomain={[0, 1]} yDomain={[0, maxHeight]}
-          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={[0, thicknessTick, maxHeight]}>
+          xTicks={[0, 0.25, 0.5, 0.75, 1]} yTicks={thicknessTick < 0.12 * maxHeight ? [0, maxHeight] : [0, thicknessTick, maxHeight]}>
           {(x, y) => <>
             <PlotLine name="Approximate 99% thickness" x={x} y={y} tone="limit" points={[[0, thicknessMm], [1, thicknessMm]]} />
             <PlotLine name="Blasius similarity" x={x} y={y} points={samples(0, maxHeight, 161)

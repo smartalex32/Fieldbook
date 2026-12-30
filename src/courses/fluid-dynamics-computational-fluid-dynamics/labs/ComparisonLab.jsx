@@ -27,7 +27,9 @@ const experiments = {
   'grid-cost': {
     name: 'Refinement per axis', unit: '×', initial: 2, solve: refinement, View: Cube,
     read: s => [['Cells', s.cells, 'cells'], ['Five fields', s.megabytes, 'MB'], ['Updates per original update', s.updates, '×']],
-    explain: s => 'Each old cell becomes ' + s.ratio ** 3 + ' cells. Multiply by the step count factor of ' + s.ratio + ' to get ' + s.updates + ' times the work.',
+    explain: s => s.ratio === 1
+      ? 'The original grid has two million cells. Both the cell count and the number of time steps stay unchanged.'
+      : 'Each old cell becomes ' + s.ratio ** 3 + ' cells. Multiply by the step count factor of ' + s.ratio + ' to get ' + s.updates + ' times the work.',
     limit: 'Start with two million cells and five 8-byte values per cell. Assume constant work per update and a time step proportional to cell width. Storage excludes overhead.',
   },
   'flap-motion': {
