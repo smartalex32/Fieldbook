@@ -253,14 +253,14 @@ export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, l
   const timing = !composite || count < 2 ? null : count === 2
     ? hasPreloadMap ? 'U1 records a response before loading.' : 'Awaiting the opposite-face inspection.'
     : hasPreloadMap ? 'U1 and O1 record responses before the 10:20 load.' : 'O1 still records a response before the 10:20 load.';
-  const active = records.at(-1);
+  const active = composite && count === 3 ? compositeRecords.opposite : records.at(-1);
   const mapDepth = composite && count >= 2 && hasPreloadMap ? echoDepth(echoDelays.available).depth : null;
   return { active, mapDepth, title: entry.title, alternatives: entry.alternatives, followup: entry.followup, records, retention: measured,
     areaChange: finalCompositeStage && hasPreloadMap ? postLoadAreaMm2 - baselineAreaMm2 : null,
     timing: finalCompositeStage ? timing + ' The later cut establishes local separation at 11:35. Its start time and cause remain open.' : timing,
     disposition: !finalCompositeStage || measured == null ? 'Release decision pending.'
-      : measured < retentionGate ? 'Hold. Retention is below the teaching gate.'
-        : 'Retention gate met. Production evidence and release approval remain pending.',
+      : measured < retentionGate ? 'Hold. Retention is below the teaching gate. Keep the C-17 pieces as evidence and hold other plates from lot L-08.'
+        : 'Retention gate met. Keep the cut pieces as evidence. Hold other plates from lot L-08. Production evidence and release approval remain pending.',
   };
 }
 

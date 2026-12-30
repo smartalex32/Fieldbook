@@ -109,7 +109,7 @@ export const images = [
     prerequisites: ['optical-microscopy'],
     intuition: 'Why does a ridge light up when you change detectors? A connector ridge is bright in one detector view. The adjoining patch stands out in another.',
     concepts: [
-      ['Scan and collect one signal at a time', 'A scan visits one position at a time. A scanning electron microscope (SEM) moves a focused electron beam across a specimen and records a detector signal at each position. Secondary electrons (SE) escape near the surface and often emphasise edges and relief. Backscattered electrons (BSE) are incident electrons deflected back out of the specimen. Atomic number counts the protons in an atom. The fraction of electrons that return often increases with average atomic number on a flat polished surface, but local slope and crystal orientation can also change brightness.'],
+      ['Scan and collect one signal at a time', 'A scan visits one position at a time. A scanning electron microscope (SEM) moves a focused electron beam across a specimen and records a detector signal at each position. Secondary electrons (SE) escape near the surface and often emphasise edges and relief. Backscattered electrons (BSE) are incident electrons deflected back out of the specimen. Atomic number counts the protons in an atom. The fraction of electrons that return often increases with average atomic number on a flat polished surface, but local slope and crystal orientation can also change brightness. Along some crystal directions, electrons can travel between rows of atoms with fewer large deflections. This effect is called channelling.'],
       ['Match field, scale and history', 'Start with an optical map, then record the electron detector and location on that map. Compare the same field in both detector views. An electrically insulating surface can charge under the beam. A conductive coating or a different instrument mode can reduce charging, but the added coating can contribute its own signal. A reference or blank with the same preparation helps identify that contribution.'],
       ['Follow up by measuring a different property', 'Keep a ridge outlined by shape separate from a patch assigned by brightness. If an elemental explanation matters, measure the X-ray energies emitted by the specimen at matched regions. If a missing interface is suspected, compare intact images and an independent section. Neither route turns a bright feature into an automatic material label.'],
     ],
@@ -123,7 +123,7 @@ export const images = [
       ['What has to accompany a picture of an insulating film coated for imaging?', 'Record the coating, detector, specimen and field IDs, orientation and scale. The coating can affect contrast and elemental signals.'],
     ],
     check: ['On a flat section, a bright backscattered patch supports which initial statement?', ['The bright region has a higher atomic number at every viewing angle.', 'Composition or crystal orientation could affect the contrast.', 'The patch is topography because the section was polished flat.'], 1, 'Backscattering responds to atomic number and can also change with orientation and slope.'],
-    sources: [sources.iitm, sources.backscatter, sources.eds],
+    sources: [sources.iitm, sources.backscatter, sources.escape, sources.eds],
   }),
   lesson({
     id: 'transmission-and-force-microscopy',

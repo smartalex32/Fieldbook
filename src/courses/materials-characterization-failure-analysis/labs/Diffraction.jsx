@@ -284,11 +284,11 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
         'Simulated component height',
       ]}
       rows={rows}
-      interpretation="Each peak comes from grains with matching plane spacing and orientation. In this symmetric scan their reflecting planes lie parallel to the surface. The enlarged sketch highlights them within half a line width of a peak. The two close-ups show the full prediction, even during a scan. The dashed vertical marks stay at the reference angles. A common offset shifts every peak together. Use the second lines to distinguish A and B."
+      interpretation="Each peak comes from grains with matching plane spacing and orientation. In this symmetric scan their reflecting planes lie parallel to the surface. The enlarged sketch highlights them within half a line width of a peak. The two close-ups show the full prediction, even during a scan. The diagram shows the physical angle. The instrument adds its zero offset to that angle on the scan. The dashed vertical marks stay at the reference angles. A common offset shifts every peak together. Use the second lines to distinguish A and B."
     >
       <DualStage>
         <PlotStage formula="nλ = 2d sin θ" status="θ–2θ scan" captionLeft="Instrument geometry, schematic">
-          <Goniometer twoTheta={scanX} scanning={scanning} peak={peak} />
+          <Goniometer twoTheta={scanX - model.shift} scanning={scanning} peak={peak} />
           <div className="characterization-stage-foot">
             <PlaybackBar
               playing={clock.playing}
@@ -300,7 +300,7 @@ export default function Diffraction({ mixture = 'A', offset = 0, widthDeg = 0.4 
             />
           </div>
         </PlotStage>
-        <PlotStage formula="Copper X-rays · first order" status="Shared line is ambiguous" tone="signal">
+        <PlotStage formula="X-rays · first order" status="Shared line is ambiguous" tone="signal">
           <Plot
             height={256}
             axes={{

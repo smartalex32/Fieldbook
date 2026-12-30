@@ -70,16 +70,17 @@ function plateView(mode) {
       {label(150, 23, 'Probe')}
       {label(69, 45, 'A')}
       {label(69, 207, 'B')}
-      {line('M94 131H288', teal, 4)}
-      {arrow(132, 59, 132, 126, teal)}
-      {arrow(165, 126, 165, 59, teal)}
-      {label(214, 98, depth + ' mm', teal)}
+      {line('M50 181H350', teal, 3)}
+      {line('M94 131H288', warm, 4)}
+      {arrow(132, 59, 132, 126, warm)}
+      {arrow(165, 126, 165, 59, warm)}
+      {label(214, 98, depth + ' mm', warm)}
       {mode === 'opposite' ? (
         <>
           {plate(227, 181, 70, 23, grey, 0.28)}
-          {arrow(248, 179, 248, 135, warm)}
-          {arrow(276, 135, 276, 179, warm)}
-          {label(196, 163, '10 mm', warm)}
+          {arrow(248, 179, 248, 135, blue)}
+          {arrow(276, 135, 276, 179, blue)}
+          {label(196, 163, '10 mm', blue)}
           {label(264, 228, 'Probe on B')}
         </>
       ) : (
@@ -133,29 +134,35 @@ export default {
     () => plateView('one'),
   ),
   'echo-wall': drawing(
-    'Compare two arrivals on one clock',
-    'C-17 schematic. The return from 15 mm arrives at 10 µs. The wall at 25 mm gives 2 × 25 ÷ 3 = 16.67 µs. Peak heights are illustrative.',
+    'Compare the surface pulse and two echoes',
+    'C-17 schematic. The return from 15 mm arrives at 10 µs. The wall at 25 mm gives 2 × 25 ÷ 3 = 16.67 µs. Part of the beam passes beside the reflector to reach the wall. The surface pulse can hide early echoes. Its shaded interval and the peak heights are illustrative.',
     339,
     () => (
       <>
         {plate(51, 52, 305, 116, grey)}
-        {plate(119, 32, 155, 20, blue)}
-        {arrow(140, 54, 140, 119, teal)}
-        {arrow(161, 119, 161, 54, teal)}
-        {line('M88 121.6H185', teal, 4)}
-        {arrow(226, 55, 226, 165, blue)}
-        {arrow(249, 165, 249, 55, blue)}
+        {plate(119, 32, 155, 20, teal)}
+        {arrow(140, 54, 140, 119, warm)}
+        {arrow(161, 119, 161, 54, warm)}
+        {line('M88 121.6H185', warm, 4)}
+        {arrow(226, 55, 226, 165, teal)}
+        {arrow(249, 165, 249, 55, teal)}
         {label(202, 23, 'Face A · Probe')}
-        {label(93, 109, '15 mm', teal)}
-        {label(302, 155, '25 mm', blue)}
+        {label(93, 109, '15 mm', warm)}
+        {label(302, 155, '25 mm', teal)}
+        {line('M51 168H356', teal, 3)}
+        {plate(49, 243, 43, 37, grey, 0.16)}
         {line('M49 211V280H369')}
-        {label(116, 203, 'Relative signal')}
+        {line('M49 280V229L63 280', blue, 3)}
+        {label(62, 222, 'Surface', blue)}
+        {label(140, 259, 'Hard to see', grey, 'middle', 14)}
+        {line('M103 262L75 270', grey, 1.5)}
+        {label(116, 196, 'Relative signal')}
         {repeat(2, (i) => {
           const x = 49 + 16 * (i ? wall : echoDelays.available);
           return (
             <>
-              {line('M' + (x - 13) + ' 280l13 -45 13 45', i ? blue : teal, 3)}
-              {label(x, 222, i ? 'Wall' : 'Echo', i ? blue : teal)}
+              {line('M' + (x - 13) + ' 280l13 -45 13 45', i ? teal : warm, 3)}
+              {label(x, 222, i ? 'Wall' : 'Echo', i ? teal : warm)}
               {label(x, 303, i ? '16.67' : '10')}
             </>
           );
@@ -215,28 +222,66 @@ export default {
         {projectionView(0, 100, 113, 0.77)}
         {projectionView(30, 294, 113, 0.77)}
         {label(100, 213, '0° · 0 mm')}
-        {label(298, 213, '30° · 5 mm')}
+        {label(262, 213, '30° · 5 mm')}
+      </>
+    ),
+  ),
+  'wire-image': drawing(
+    'Which wire disappears?',
+    'Teaching example on a 10 mm plate. The wire diameters are enlarged. The 0.2 mm wire is just visible in the image. The 0.1 mm wire is lost. This check alone cannot predict crack visibility.',
+    250,
+    () => (
+      <>
+        {pair((i) => (
+          <>
+            {label(0, 24, i ? 'Image' : 'Wires on part')}
+            {plate(-80, 40, 160, 143, grey, 0.14)}
+            {[0.4, 0.3, 0.2, 0.1].map((v, j) => (
+              <g key={j}>
+                {(!i || j !== 3) && (
+                  <line
+                    x1={-57 + 38 * j}
+                    x2={-57 + 38 * j}
+                    y1="56"
+                    y2="167"
+                    stroke={i ? ink : blue}
+                    strokeWidth={v * 24}
+                    opacity={i ? 0.9 - j * 0.29 : 1}
+                  />
+                )}
+                {label(-57 + 38 * j, 204, v, i && j === 3 ? warm : ink)}
+              </g>
+            ))}
+          </>
+        ))}
+        {label(200, 235, 'Wire diameter (mm)')}
       </>
     ),
   ),
   'ply-gaps': drawing(
-    'Follow the crack relative to the layers',
-    'Schematic laminate sections. A separation follows one interface without crossing it. The transverse crack on the right crosses three interfaces. These shapes can give different inspection signals.',
-    215,
+    'Where does the material change?',
+    'Four schematic sections through the same laminate design. Look for a split along a ply boundary, a gap at the insert, many small voids or a trapped foreign piece. A single echo cannot identify which is present.',
+    330,
     () =>
-      pair((i) => (
-        <>
-          {label(0, 26, i ? 'Across layers' : 'Between layers')}
-          {repeat(4, (j) => plate(-78, 47 + 30 * j, 156, 30, j % 2 ? blue : teal))}
-          {line(
-            i ? 'M-8 47L1 79L-9 94L11 120L2 146' : 'M-57 107Q-5 94 57 107Q-5 119 -57 107Z',
-            warm,
-            3,
-            null,
-            c.plot,
-          )}
-          {label(0, 196, i ? '3 crossed' : '0 crossed')}
-        </>
+      repeat(4, (i) => (
+        <g transform={`translate(${102 + 196 * (i % 2)} ${Math.floor(i / 2) * 164})`}>
+          {label(0, 24, ['Delamination', 'Disbond', 'Porosity', 'Inclusion'][i])}
+          {repeat(4, (j) => plate(-81, 42 + j * 20, 162, 20, j % 2 ? blue : teal))}
+          {plate(38, 42, 36, 80, grey, 0.66)}
+          {i === 0 && line('M-70 82Q-32 66 25 82Q-32 96 -70 82Z', warm, 2, null, c.plot)}
+          {i === 1 && line('M38 44Q21 82 38 119Z', warm, 2, null, c.plot)}
+          {i === 2 &&
+            [
+              [-40, 55],
+              [2, 72],
+              [-14, 89],
+              [-46, 105],
+              [19, 110],
+              [-64, 80],
+            ].map(([x, y]) => <g key={x}>{dot(x, y, 5, warm, c.plot)}</g>)}
+          {i === 3 && line('M-60 67L-22 56L9 79L-17 93L-48 86Z', warm, 2, null, warm)}
+          {label(0, 148, ['Between plies', 'At the insert', 'Small voids', 'Foreign piece'][i])}
+        </g>
       )),
   ),
   'compare-delamination-evidence': drawing(

@@ -52,7 +52,7 @@ test.describe('Materials characterization application', () => {
 
     await page.goto(route('differential-scanning-calorimetry'));
     const heat = page.getByRole('region', { name: 'Compare heat flow and mass change' });
-    await expect(heat.getByText('24 J/g')).toBeVisible();
+    await expect(heat.getByText('24 J/g', { exact:true })).toBeVisible();
     await expect(heat.getByText('18%')).toBeVisible();
     await heat.getByRole('combobox', { name: 'Heating record' }).selectOption('second');
     await expect(heat.getByText('0 J/g')).toBeVisible();
@@ -90,6 +90,10 @@ test.describe('Materials characterization application', () => {
     await expect(echo.getByRole('row', { name: /Recorded echo 16⅔ µs/ })).toBeVisible();
     await echo.getByRole('combobox', { name: 'Echo evidence' }).selectOption('late');
     await expect(echo.locator('p[role=status]')).toContainText('outside the section');
+    await expect(echo.locator('p[role=status]')).toContainText('No echo appears at 10 µs');
+    const arrival = await echo.getByText('Late',{exact:true}).boundingBox();
+    const wall = await echo.getByText('Wall',{exact:true}).boundingBox();
+    expect(arrival.x).toBeGreaterThan(wall.x);
     await expect(echo.getByRole('row', { name: /Recorded echo 20 µs/ })).toBeVisible();
     await expect(echo.getByRole('definition').filter({ hasText: /^Unavailable$/ })).toBeVisible();
   });
@@ -121,11 +125,14 @@ test.describe('Materials characterization application', () => {
     await step.press('ArrowRight');
     await expect(opposite).toContainText(/09:50.*Face B.*10 mm from B.*matched sound insert/);
     const loadTimes = table.getByRole('cell', { exact: true, name: '10:20' });
-    await expect(loadTimes).toHaveCount(2);
+    await expect(loadTimes).toHaveCount(1);
+    await expect(lab.locator('.evidence-record')).toContainText('10 mm from B');
+    await lab.getByRole('button', { name: /C-18-L1/ }).press('Enter');
+    await expect(lab.locator('.evidence-record')).toContainText('320 kN');
     await expect(table.getByRole('cell', { exact: true, name: '11:35' })).toHaveCount(0);
     await expect(lab.locator('p[role=status]')).toHaveCount(0);
     await step.press('End');
-    await expect(table.getByRole('cell', { exact: true, name: /^(10:20|11:35)$/ })).toHaveText(['10:20', '10:20', '11:35', '11:35']);
+    await expect(table.getByRole('cell', { exact: true, name: /^(10:20|10:40|11:05|11:35)$/ })).toHaveText(['10:20', '10:40', '11:05', '11:35']);
     await expect(lab.getByText('67.5% / 90%', { exact: true })).toBeVisible();
     await expect(lab.getByText('+36 mm²', { exact: true })).toBeVisible();
     await expect(lab.locator('p[role=status]')).toContainText('Hold.');
@@ -144,6 +151,7 @@ test.describe('Materials characterization application', () => {
     await expect(lab.getByText(/Hold the return and companion units/).first()).toBeVisible();
     await lab.getByRole('combobox', { name: 'Case file' }).selectOption('aerospace');
     await expect(table.getByText(/Hold the bracket/)).toBeVisible();
+    await expect(lab.getByText('Retention / teaching gate')).toHaveCount(0);
     await expect(scan).toHaveCount(0);
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
     await expect(step).toHaveValue('1');
@@ -190,7 +198,18 @@ test.describe('Materials characterization application', () => {
       await page.goto(route(lesson.id));
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       if (lesson.lab === 'dossier') {
-        await main.getByRole('slider', { name: 'Evidence step' }).press('ArrowRight');
+        const step = main.getByRole('slider', { name: 'Evidence step' });
+        for (const key of ['Home','ArrowRight','ArrowRight','End']) {
+          await step.press(key);
+          expect(await step.evaluate(slider => {
+            const control = slider.closest('label');
+            const frame = control.getBoundingClientRect();
+            return [slider,control.querySelector('output')].every(item=>{
+              const box=item.getBoundingClientRect();
+              return box.left>=frame.left-1 && box.right<=frame.right+1 && item.scrollWidth<=item.clientWidth+1;
+            });
+          })).toBe(true);
+        }
       }
       const marks = main.locator('svg[role="img"]:visible');
       await expect(marks.first()).toBeVisible();

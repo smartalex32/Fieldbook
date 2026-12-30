@@ -11,7 +11,7 @@ export const echoMessages = {
   localised: 'In-section indication. Reflector identity is open.',
   missing: 'No echo delay recorded. Depth is unavailable.',
   wall: 'Arrival overlaps the back wall. A separate depth is unavailable.',
-  outside: 'The inferred path falls outside the section. In-part depth is unavailable.',
+  outside: 'The inferred path falls outside the section. In-part depth is unavailable. No echo appears at 10 µs, so this trace alone does not show a repeat.',
   invalid: 'Invalid input. Depth is unavailable.',
 };
 
@@ -80,7 +80,7 @@ export function EchoPlot({ echo }) {
             <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
               stroke={status === 'localised' ? primary : warning} strokeWidth="2.5" />
             <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
-            <Tag x={status === 'outside' ? x(back)-7 : x(delay)-7} y={y(status === 'outside' ? 0.77 : 0.54)} anchor="end">{status === 'outside' ? 'Late return' : 'Echo'}</Tag>
+            <Tag x={x(delay)} y={y(0.76)} fill={status==='outside'?warning:primary}>{status === 'outside' ? 'Late' : 'Echo'}</Tag>
           </g>}
         </>}
       </Plot>

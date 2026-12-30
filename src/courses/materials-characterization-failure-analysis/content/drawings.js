@@ -106,6 +106,7 @@ const placements = {
   'radiographic-inspection': [
     ['Follow what reaches the detector', 'path-loss'],
     ['Separate projection from depth', 'radiographic-inspection'],
+    ['Use a witness for image quality', 'wire-image'],
   ],
   'compare-delamination-evidence': [
     ['Distinguish likely geometries', 'ply-gaps'],
@@ -114,22 +115,26 @@ const placements = {
   ],
   'investigate-with-the-piece-intact': [
     ['Record what changed and when', 'event-line'],
-    ['Put different claims in different records', 'record-match'],
+    ['Put different claims in different records', 'connector-claims'],
   ],
   'corrosion-and-degradation': [
     ['Check the conditions for corrosion', 'washer-pairs'],
-    ['Measure retained function after exposure', 'pit-profile'],
+    ['Separate residue from a changed material', 'pit-profile'],
+    ['Measure retained function after exposure', 'wet-film'],
   ],
   'fractography-and-failure-surfaces': [
     ['Locate candidate origins at low magnification', 'fractography-and-failure-surfaces'],
     ['Read local features and limits', 'feature-inset'],
+    ['Challenge the origin and its cause', 'record-match'],
   ],
   'trace-the-root-cause': [
     ['Build a time-ordered evidence table', 'record-order'],
-    ['Ask what the alternatives predict', 'map-withheld'],
+    ['Keep a place for missing evidence', 'map-withheld'],
+    ['Ask what the alternatives predict', 'predict-echo'],
   ],
   'qualification-decision': [
     ['Qualify the method for its intended use', 'reference-target'],
+    ['Count what the method finds', 'detection-curve'],
     ['Check the material against independent requirements', 'load-gate'],
     ['Choose a disposition with uncertainty', 'release-gap'],
   ],

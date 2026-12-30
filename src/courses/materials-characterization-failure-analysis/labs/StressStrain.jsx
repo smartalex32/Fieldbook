@@ -28,7 +28,7 @@ function Coupon({ section, length, selected }) {
     <Arrow x1={right + 47} y1={80} x2={right + 47 + reach} y2={80} color={primary} width={2.8} />
     <path d={`M${rest} 50v65`} stroke={tone.muted} strokeWidth="1.8" strokeDasharray="4 4" />
     {[left, right].map(x => <path key={x} d={`M${x} 56v48`} stroke={tone.ink} strokeWidth="2.3" />)}
-    <Text x={180} y={14}>{section} mm²</Text>
+    <Text x={16} y={28} anchor="start">Area · {section} mm²</Text>
     <Text x={16} y={139} anchor="start" fill={primary}>{forceKn} kN</Text>
     <Text x={344} y={139} anchor="end" fill={secondary}>Extension · {extensionMm} mm</Text>
     <Text x={180} y={168} fill={tone.muted}>Dashed mark · original right gauge line</Text>

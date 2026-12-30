@@ -68,7 +68,7 @@ The middle row has the highest recorded engineering stress, about 1,039 MPa, at 
       ['Two records both read 50 on different hardness scales. What information allows a comparison?', 'Identify the scales, force and specimen conditions. Use a supported conversion for that material or repeat the test on a common scale.'],
     ],
     check: ['Which evidence compares impact response across two bracket lots?', ['A Charpy test on matched notched coupons at the same temperature.', 'A hardness test on matched coupons at the same temperature.', 'A tensile test on matched smooth coupons at the same temperature.'], 0, 'Matching notch and test temperature isolates the lot comparison for this impact test.'],
-    sources: [sources.iitg, sources.hardness, sources.impact, sources.damage],
+    sources: [sources.iitg, sources.hardness, sources.rockwell, sources.striker, sources.impact, sources.damage],
   }),
   lesson({
     id: 'fracture-toughness',

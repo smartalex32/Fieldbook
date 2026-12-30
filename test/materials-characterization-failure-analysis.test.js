@@ -25,7 +25,7 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   assert.equal(lessons.filter(lesson => lesson.illustration).length, 30);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 13);
   const drawings = lessons.flatMap(lesson => [lesson.figureId, ...Object.values(lesson.conceptFigures).flat()]);
-  assert.equal(drawings.length, 77);
+  assert.equal(drawings.length, 82);
   assert.equal(new Set(drawings).size, drawings.length);
   for (const lesson of lessons) {
     const headings = lesson.concepts.map(concept => concept.title);
@@ -213,8 +213,8 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   const throughLoad = [...throughOpposite, 'C-17-L1', 'C-18-L1'];
   assert.deepEqual(ids(dossier('composite', 3)), throughLoad);
   const loaded = dossier('composite', 3);
-  assert.equal(loaded.active, loaded.records.at(-1));
-  assert.equal(loaded.active[1], '10:20');
+  assert.equal(loaded.active[0], 'C-17-O1');
+  assert.equal(loaded.records.at(-1)[1], '10:40');
   assert.equal(loaded.mapDepth, 15);
   assert.equal(dossier('composite', 1).mapDepth, null);
   assert.equal(dossier('composite', 3, false).mapDepth, null);
@@ -223,6 +223,7 @@ test('dossier reveals records in acquisition order and preserves O1 when the U1 
   const withdrawn = dossier('composite', 4, false);
   assert.deepEqual(ids(full), finalIds);
   assert.deepEqual(ids(withdrawn), finalIds);
+  assert.deepEqual(full.records.slice(4,8).map(r=>r[1]),['10:20','10:40','11:05','11:35']);
   assert.equal(full.areaChange, 36);
   assert.equal(withdrawn.areaChange, null);
   assert.equal(withdrawn.retention, full.retention);

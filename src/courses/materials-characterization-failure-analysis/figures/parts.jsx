@@ -106,7 +106,8 @@ export function pair(render, spacing = 196) {
   return repeat(2, (i) => <g transform={'translate(' + (102 + spacing * i) + ' 0)'}>{render(i)}</g>);
 }
 
-export function bars(rows, limit, max, unit) {
+export function bars(rows, limit, max, unit, limitName = 'Limit') {
+  const length = (value) => ((limit === null ? 354 : 276) * value) / max;
   return (
     <>
       {repeat(rows.length, (i) => {
@@ -115,13 +116,19 @@ export function bars(rows, limit, max, unit) {
         return (
           <>
             {label(22, y, name, ink, 'start')}
-            {label(376, y, value + ' ' + unit, ink, 'end')}
-            {plate(22, y + 10, (354 * value) / max, 18, i ? teal : blue, 0.32)}
-            {limit !== null && line('M' + (22 + (354 * limit) / max) + ' ' + (y + 5) + 'v28', warm, 3)}
+            {plate(22, y + 10, length(value), 18, i ? teal : blue, 0.32)}
+            {limit === null
+              ? label(376, y, value + ' ' + unit, ink, 'end')
+              : label(30 + length(value), y + 25, value + ' ' + unit, ink, 'start', 14)}
           </>
         );
       })}
-      {limit !== null && <>{label(200, 68 * rows.length + 20, 'Limit ' + limit + ' ' + unit, warm)}</>}
+      {limit !== null && (
+        <>
+          {line('M' + (22 + length(limit)) + ' 21V' + (68 * rows.length + 4), warm, 3, '6 4')}
+          {label(22 + length(limit), 68 * rows.length + 30, limitName + ' ' + limit + ' ' + unit, warm)}
+        </>
+      )}
     </>
   );
 }

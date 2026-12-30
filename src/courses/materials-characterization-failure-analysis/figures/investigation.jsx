@@ -13,6 +13,7 @@ import {
   span,
   repeat,
   plot,
+  trace,
   pair,
   label,
   drawing,
@@ -94,9 +95,38 @@ export default {
         [load, 'Load'],
       ]),
   ),
+  'connector-claims': drawing(
+    'Which claims can you check on the connector?',
+    'E-17 stopped giving readings. The dull contacts are an observation. Check for actual metal loss and check the seal against the assembly record before assigning a cause.',
+    323,
+    () => (
+      <>
+        {plate(121, 99, 158, 123, grey, 0.13)}
+        {plate(141, 118, 118, 84, teal, 0.12)}
+        {repeat(4, (i) => (
+          <>
+            {line('M' + (157 + i * 28) + ' 99V70H' + (156 + i * 28), blue, 4)}
+            {plate(151 + i * 28, 134, 12, 50, grey, 0.48)}
+          </>
+        ))}
+        {line('M134 111H266V209H134Z', warm, 2, '5 4')}
+        {line('M151 168l5 4 3 -6 4 2', warm, 3)}
+        {line('M82 52V71H145M311 52V141H249M83 261V171H146M319 261V204H269', ink, 1.8)}
+        {label(83, 22, 'Symptom', grey)}
+        {label(83, 44, 'Readings stop')}
+        {label(309, 22, 'Observation', grey)}
+        {label(309, 44, 'Dull contacts')}
+        {label(89, 280, 'Mechanism to test', grey)}
+        {label(89, 304, 'Metal lost?', warm)}
+        {label(306, 280, 'Root cause to test', grey)}
+        {label(306, 304, 'Seal missing?', warm)}
+        {label(200, 245, 'E-17')}
+      </>
+    ),
+  ),
   'record-match': drawing(
     'Match the two sides of the break',
-    'A-12 faces turned to the same orientation. The edge pit and surviving bands line up. Rubbing hides part of the second face. A missing mark there cannot rule out a match.',
+    'The image of the second A-12 face is mirrored so the two can be compared directly. Dimples are enlarged symbols. The edge pit and surviving bands line up. Rubbing hides part of the second face. A missing mark there cannot rule out a match.',
     219,
     () =>
       pair((i) => (
@@ -110,8 +140,8 @@ export default {
   ),
   'washer-pairs': drawing(
     'Change the electrical path alone',
-    'Sections through two wet joints. A sleeve and spacer isolate the bolt from the washer. A test wire joins the two metals on the right. Keep the liquid and gap geometry the same.',
-    236,
+    'Sections through two wet joints. A sleeve and spacer isolate the bolt from the washer. A test wire joins the two metals on the right. Keep the liquid and gap geometry the same. In this teaching liquid, extra loss on the aluminium washer would support a galvanic effect.',
+    286,
     () =>
       pair((i) => (
         <>
@@ -125,15 +155,31 @@ export default {
           {line(i ? 'M0 88V56H61V127' : 'M0 88V56H21M42 56H61V127', ink, 3)}
           {dot(21, 56, 3, ink)}
           {dot(42, 56, 3, ink)}
-          {label(0, 108, 'Bolt')}
-          {label(0, 216, 'Washer', blue)}
-          {line('M28 194L47 170', blue, 2)}
+          <rect x="-51" y="118" width="102" height="8" fill={grey} />
+          {label(0, 108, 'Steel bolt')}
+          {i ? (
+            <>
+              {line('M-66 129L-62 148L-51 136L-43 145L-34 129', warm, 2, null, c.plot)}
+              {line('M-53 149L-67 191', warm)}
+              {label(0, 209, 'Extra loss?', warm)}
+              {label(0, 234, 'Expected if galvanic', warm, 'middle', 15)}
+            </>
+          ) : (
+            <>
+              {line('M-75 121L-88 136V187H-58', grey, 1.5)}
+              {label(-52, 209, 'Liquid', teal)}
+              {line('M17 151L35 190', grey)}
+              {label(41, 209, 'Sleeve')}
+            </>
+          )}
+          {line('M65 169H86V249L39 254', blue)}
+          {label(0, 275, 'Aluminium washer', blue)}
         </>
       )),
   ),
   'pit-profile': drawing(
     'Measure from the original surface',
-    'Illustrative profile across a washer. The deposit reaches 20 µm above zero. The pit reaches 20 µm below. The 40 µm difference includes both. Only the 20 µm below zero measures local loss.',
+    'Illustrative profile across a washer with a wide, shallow pit. Height is stretched about 47 times relative to distance along the surface. The deposit reaches 20 µm above zero. The pit reaches 20 µm below. The 40 µm difference includes both. Only the 20 µm below zero measures local loss.',
     241,
     () =>
       plot('Position (mm)', 'Height (µm)', [0, 1, 2, 3, 4], [-20, 0, 20], (x, y) => (
@@ -148,9 +194,37 @@ export default {
         </>
       )),
   ),
+  'wet-film': drawing(
+    'Does the polymer recover after drying?',
+    'Illustrative stiffness as a percentage of each dry starting value. Both films soften to 60% when wet. After drying one returns to 100% and the other reaches only 75%. A persistent loss needs investigation.',
+    253,
+    () => (
+      <>
+        {label(22, 22, 'Stiffness (% of starting value)', ink, 'start')}
+        {line('M49 43V182H380')}
+        {[0, 60, 75, 100].map((v) => (
+          <g key={v}>
+            {label(39, 187 - 1.3 * v, v, grey, 'end', 14)}
+            {line('M49 ' + (182 - 1.3 * v) + 'H380', c.grid, 1.3)}
+          </g>
+        ))}
+        {['Dry', 'Wet', 'Dried'].map((name, i) => (
+          <g key={name}>
+            {label(104 + i * 110, 204, name)}
+            {repeat(2, (j) => {
+              const v = i === 0 ? 100 : i === 1 ? 60 : j ? 75 : 100;
+              return plate(72 + i * 110 + j * 36, 182 - 1.3 * v, 28, 1.3 * v, j ? warm : teal, 0.52);
+            })}
+          </g>
+        ))}
+        {label(105, 236, 'Film 1 · recovers', teal)}
+        {label(294, 236, 'Film 2 · stays soft', warm)}
+      </>
+    ),
+  ),
   'fractography-and-failure-surfaces': drawing(
     'Follow three bands towards the edge',
-    'Synthetic bracket A-12. The arcs share a centre near the pit. Compare the other face and the load record before deciding where the crack started.',
+    'Synthetic bracket A-12. The beach marks share a centre near the pit. The dimples are enlarged symbols. Compare the other face and the load record before deciding where the crack started.',
     273,
     () => (
       <>
@@ -165,34 +239,63 @@ export default {
     ),
   ),
   'feature-inset': drawing(
-    'Check local marks against the whole face',
-    'Sketches at different magnifications. Curved bands and tiny hollows come from different regions of the preserved face. The rubbed area limits comparison. The marks alone give no confirmed cycle count.',
-    368,
+    'From a fracture face to a microscopic feature',
+    'The two marked sites on preserved A-12 show fine striation-like lines and dimples. The whole-face dimples are enlarged symbols. Cleavage and grain-boundary faces are comparisons from other breaks. All scale bars are illustrative.',
+    585,
     () => (
       <>
-        <g transform="translate(102 0)">{fractureFace()}</g>
-        <g transform="translate(298 0)">{fractureFace(true)}</g>
-        {label(102, 25, 'A-12 · Preserved')}
-        {label(298, 25, 'Matching face')}
-        {plate(46, 81, 56, 46, blue, 0)}
-        {plate(112, 81, 56, 46, teal, 0)}
-        {line('M74 128L83 215', blue, 1.6, '5 4')}
-        {line('M140 128L284 215', teal, 1.6, '5 4')}
-        {pair((i) => (
-          <>
-            {plate(-66, 216, 132, 108, i ? teal : blue, 0.06)}
-            <svg
-              x={-66}
-              y={216}
-              width={132}
-              height={108}
-              viewBox={i ? '10 81 56 46' : '-56 81 56 46'}
-              overflow="hidden"
-            >
-              {fractureFace()}
-            </svg>
-            {label(0, 350, i ? 'Dimples' : 'Bands', i ? teal : blue)}
-          </>
+        <g transform="translate(200 -8)">{fractureFace()}</g>
+        {label(199, 22, 'A-12 · preserved face')}
+        {line('M35 105H85', ink, 4)}
+        {label(60, 91, '5 mm')}
+        {plate(164, 81, 18, 28, blue, 0)}
+        {plate(224, 83, 28, 26, teal, 0)}
+        {line('M164 109L102 175', blue, 1.7, '5 4')}
+        {line('M252 109L298 175', teal, 1.7, '5 4')}
+        {label(200, 373, 'Other breaks')}
+        {repeat(4, (i) => (
+          <g transform={`translate(${102 + 196 * (i % 2)} ${i < 2 ? 184 : 397})`}>
+            {label(0, 12, ['Striations', 'Dimples', 'Cleavage facets', 'Grain boundaries'][i])}
+            {plate(-78, 28, 156, 105, grey, 0.06)}
+            {i === 0 && (
+              <>
+                {repeat(12, (j) =>
+                  line('M' + (-59 + j * 10) + ' 31q18 47 0 99', blue, j === 0 || j === 11 ? 4 : 1.4),
+                )}
+              </>
+            )}
+            {i === 1 &&
+              repeat(12, (j) => (
+                <g
+                  transform={`translate(${-58 + 37 * (j % 4) + 5 * (j % 2)} ${46 + 34 * Math.floor(j / 4)})`}
+                >
+                  {dot(0, 0, 14, teal, c.plot)}
+                  {line('M-9 0Q-4 15 8 6', teal, 3)}
+                </g>
+              ))}
+            {i === 2 &&
+              repeat(3, (j) => (
+                <g transform={'translate(' + (-76 + j * 50) + ' 0)'}>
+                  {line('M0 48L32 31L49 47V111L17 128L0 115Z', blue, 2, null, c.surfaceMuted)}
+                  {line('M0 70L18 84L48 65M0 78L18 92L48 73M18 84V127', blue, 1.6)}
+                </g>
+              ))}
+            {i === 3 &&
+              repeat(6, (j) => (
+                <g transform={`translate(${-50 + 50 * (j % 3)} ${55 + 50 * Math.floor(j / 3)})`}>
+                  {line(
+                    'M-24 -8Q-17 -29 5 -24Q27 -21 24 7Q21 27 -5 23Q-28 20 -24 -8Z',
+                    teal,
+                    2,
+                    null,
+                    c.surfaceMuted,
+                  )}
+                  {line('M-14 -8Q-4 -18 7 -12', grey, 1.4)}
+                </g>
+              ))}
+            {line('M-54 155H-14', ink, 4)}
+            {label(27, 160, '5 µm')}
+          </g>
         ))}
       </>
     ),
@@ -215,8 +318,43 @@ export default {
     () => (
       <>
         {mapComparison(false)}
-        {label(200, 241, 'With U1     60 − 24 = 36 mm²', teal)}
-        {label(200, 277, 'Without U1     60 − ? = ?', grey)}
+        {label(200, 241, 'With U1: 60 − 24 = 36 mm²', teal)}
+        {label(200, 277, 'Without U1: 60 − ? = unknown', grey)}
+      </>
+    ),
+  ),
+  'predict-echo': drawing(
+    'Which scan separates the explanations?',
+    'Predictions for detectable features under matching conditions. The first column asks what a scan before handling would show if it covered the site. The original C-17 scan missed it. Ordinary insert geometry should also give an echo on sound C-18.',
+    292,
+    () => (
+      <>
+        {plate(125, 12, 100, 266, teal, 0.08)}
+        {['Before', 'Before', 'Sound'].map((name, i) => (
+          <g key={i}>
+            {label(175 + 83 * i, 36, name)}
+            {label(175 + 83 * i, 57, ['handling', 'load', 'C-18'][i])}
+          </g>
+        ))}
+        {repeat(3, (i) => (
+          <g transform={'translate(0 ' + (104 + i * 68) + ')'}>
+            {line('M12 -34H388', grey, 1.2)}
+            {label(15, -4, ['Made with', 'Handling', 'Insert'][i], ink, 'start')}
+            {label(15, 16, ['a flaw', 'damage', 'geometry'][i], ink, 'start')}
+            {repeat(3, (j) => {
+              const expected = i === 2 || j === 1 || (i === 0 && j === 0);
+              return i === 0 && j === 0 ? (
+                <>
+                  {label(175, -15, 'Echo if', teal, 'middle', 14)}
+                  {label(175, 5, 'the scan', teal, 'middle', 14)}
+                  {label(175, 25, 'covers it', teal, 'middle', 14)}
+                </>
+              ) : (
+                label(175 + j * 83, 6, expected ? 'Echo' : 'No echo', expected ? teal : ink, 'middle', 15)
+              );
+            })}
+          </g>
+        ))}
       </>
     ),
   ),
@@ -237,6 +375,33 @@ export default {
         </>
       )),
   ),
+  'detection-curve': drawing(
+    'How often does a flaw show up?',
+    'Illustrative trials with ten flaws of each size. Solid points show the fraction found. The curve illustrates a possible underlying trend. The numbers below the axis count misses. Nine of ten at 3 mm reaches 90% in this sample. That alone establishes no confidence bound.',
+    290,
+    () => (
+      <>
+        {plot('Flaw size (mm)', 'Found (%)', [1, 2, 3, 4], [0, 50, 100], (x, y) => (
+          <>
+            {line('M70 ' + y(90) + 'H360', warm, 2, '6 4')}
+            {label(103, 81, '90%', warm)}
+            {line(
+              trace(160, (t) => [x(1 + 3 * t), y(100 / (1 + Math.pow(9, 1 - 3 * t)))]),
+              teal,
+              3,
+            )}
+            {[1, 2, 3, 4].map((v, i) => (
+              <g key={v}>
+                {dot(x(v), y([10, 50, 90, 100][i]), 5, teal)}
+                {label(x(v), 267, [9, 5, 1, 0][i], warm)}
+              </g>
+            ))}
+          </>
+        ))}
+        {label(6, 267, 'Missed', warm, 'start', 14)}
+      </>
+    ),
+  ),
   'load-gate': drawing(
     'How far below the required load?',
     'Synthetic compression results. The gate is 90% of 320 kN, or 288 kN. C-17 falls short by 72 kN. The 304 kN trial is a separate alternative.',
@@ -251,6 +416,7 @@ export default {
         gate,
         referenceLoadKn,
         'kN',
+        'Gate',
       ),
   ),
   'release-gap': drawing(
