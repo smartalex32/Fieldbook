@@ -38,7 +38,7 @@ export default function AlertLab() {
     ]}
     takeaway={prevalence === 0 ? 'With no faults, every alert is false.' :
       prevalence === 100 ? 'With no healthy checks, every alert is genuine. One fault in ten still goes undetected.' :
-      'Only ' + count(alerts) + ' checks trigger alerts. Of those, ' + count(trueAlerts) +
+      'Expect ' + count(alerts) + ' alerts. Of those, ' + count(trueAlerts) +
       ' come from faults and ' + count(falseAlerts) + ' from healthy checks.'}
     notes="These are expected counts. The alert rates stay fixed at 90% for faults and 5% for healthy checks. The first bar divides all checks by health. The second uses only alerts.">
     <StagePair>

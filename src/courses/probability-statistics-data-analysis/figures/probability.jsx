@@ -206,12 +206,12 @@ export default {
     229,
     () =>
       group(
-        line(200, 26, 200, 211, grey, '4 4'),
         [1, 9, 36].map((n, i) => {
           const width = 12 / Math.sqrt(n);
           return group(
             text(200, 33 + i * 71, n + (n === 1 ? ' lamp · ±' : ' lamps · ±') + width + ' s'),
             line(200 - 13 * width, 54 + i * 71, 200 + 13 * width, 54 + i * 71, blue, null, 9),
+            line(200, 42 + i * 71, 200, 67 + i * 71, ink),
           );
         }),
       ),

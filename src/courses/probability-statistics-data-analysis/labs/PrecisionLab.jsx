@@ -14,8 +14,8 @@ export default function PrecisionLab() {
   const spread = 100 * proportionStandardError(sampleSize, p);
   const lo = Math.max(0, eventRate - spread);
   const hi = Math.min(100, eventRate + spread);
-  // Keep the same scale for the 10 vs 40 comparison and make changes explicit.
-  const max = Math.max(...masses) > 0.4 ? 80 : 40;
+  // At five trials and 5% (or 95%), the largest possible bar is 0.95⁵.
+  const max = 80;
   const skewed = Math.min(p, 1 - p) * sampleSize < 5 && p !== 0.5;
   return <Bench controls={<>
       <Slider name="Sample size (trials)" value={sampleSize} min={5} max={80} step={5} onChange={setSampleSize} />
@@ -29,7 +29,7 @@ export default function PrecisionLab() {
     ]}
     takeaway={skewed ? 'The longer tail points ' + (p < 0.5 ? 'right' : 'left') + '. A symmetric normal approximation can misrepresent these exact masses.' :
       'The band extends one standard error either side of the mean. Quadrupling the sample size halves that error at fixed probability.'}
-    notes="The trials are independent with one common event probability. Each bar gives the exact probability of a reachable proportion. The band stops at 0% or 100% if needed. The vertical scale doubles when a bar exceeds 40%.">
+    notes="The trials are independent with one common event probability. Each bar gives the exact probability of a reachable proportion. The band stops at 0% or 100% if needed. The probability scale stays fixed at 0–80%.">
     <PlotStage formula="SE = √(p(1 − p)/n)" status={'Mass scale 0–' + max + '%'}
       captionLeft={'Mean ' + percent(eventRate) + ' · visible band ' + lo.toFixed(1) + '–' + hi.toFixed(1) + '%'}>
       <Axes fitContainer label={'Exact distribution for ' + sampleSize + ' trials at ' + percent(eventRate) + ' event probability'}

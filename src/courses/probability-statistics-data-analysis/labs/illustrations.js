@@ -29,3 +29,9 @@ export const adjusted = (percent) => [70, 65].map((r) => r + percent / 4);
 export const interaction = (closed) => closed - 48 - (46 - 52);
 export const pairCount = (d) => Math.ceil((28.02 / d) ** 2);
 export const rejectionChance = (n) => 1 - 0.95 ** n;
+
+// The ten-trial rule rejects for nine or ten passes, whatever the true pass rate.
+export const tenTrialPower = (p) =>
+  binomialMasses(10, p)
+    .slice(9)
+    .reduce((sum, v) => sum + v, 0);

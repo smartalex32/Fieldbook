@@ -1,6 +1,6 @@
 import React from 'react';
 import { blue, teal, orange, grey, ink, text, dot, line, arrow, box, path, group, chart } from './parts.jsx';
-import { sample, budget, passes, series } from '../labs/illustrations.js';
+import { sample, budget, passes, series, tenTrialPower } from '../labs/illustrations.js';
 import { masses } from './probability.jsx';
 export function floorPlot(n) {
   return chart(
@@ -13,7 +13,7 @@ export function floorPlot(n) {
         trace(sample(budget, 1, 100, 198)),
         line(x(1), y(0.2), x(100), y(0.2), teal, '5 4'),
         text(271, 150, 'Shared · 0.20 mm', teal),
-        dot(x(n), y(budget(n)), orange, 8),
+        dot(x(n), y(budget(n)), orange, 5),
       ),
   );
 }
@@ -127,6 +127,31 @@ export default {
     'Nine passes can occur in ten ways and ten passes in one way. Their combined chance is 11/1024, about 1.07%.',
     270,
     () => masses(passes, 'Passes out of ten', 0.25, 9),
+  ],
+  'ten-trial-power': [
+    'Keep the rule and change the true pass rate',
+    'Each point gives the chance of nine or ten passes among ten independent trials. At 50% a rejection is a false alarm. At 90% it detects the improvement.',
+    276,
+    () =>
+      chart(
+        'True pass rate (%)',
+        [0, 25, 50, 75, 100],
+        'Chance of rejection (%)',
+        [0, 25, 50, 75, 100],
+        (x, y, trace) =>
+          group(
+            trace(sample((p) => 100 * tenTrialPower(p / 100), 0, 100)),
+            [50, 90].map((p) =>
+              group(
+                line(x(p), y(0), x(p), y(100 * tenTrialPower(p / 100)), grey, '3 3'),
+                dot(x(p), y(100 * tenTrialPower(p / 100))),
+              ),
+            ),
+            text(183, 89, 'Power · 73.6%'),
+            line(253, 85, x(90) - 10, y(100 * tenTrialPower(0.9)), orange),
+            text(168, 184, 'False alarm · 1.07%'),
+          ),
+      ),
   ],
   'tank-pairs': [
     'Subtract within each tank',

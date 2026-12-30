@@ -126,7 +126,7 @@ export default {
             text(200, 41 + i * 84, (i ? 'New reading' : 'Mean') + ' · ±' + w.toFixed(2) + ' mV'),
           );
         }),
-        line(200, 52, 200, 174, grey, '4 4'),
+        [69, 153].map((y) => line(200, y - 17, 200, y + 17, ink)),
       ),
   ],
   'workload-reversal': [
@@ -177,7 +177,8 @@ export default {
         ].map((order, i) =>
           group(
             text(44, 51 + i * 74, 'Day ' + (i + 1)),
-            arrow(87, 46 + i * 74, 361, 46 + i * 74, grey),
+            arrow(87, 65 + i * 74, 361, 65 + i * 74, grey),
+            [124, 209, 294].map((x) => dot(x, 65 + i * 74, grey, 4)),
             order.map((s, j) => text(124 + j * 170, 51 + i * 74, s, s === 'A' ? blue : teal)),
             text(209, 51 + i * 74, 'Reset'),
           ),

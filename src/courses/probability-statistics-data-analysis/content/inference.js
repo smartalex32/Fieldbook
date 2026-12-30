@@ -109,6 +109,7 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     figureAfter: 'Specify the reference before looking',
     conceptFigures: {
       'Count outcomes at least as extreme': 'pass-tail',
+      'Interpret the decision with its cost and estimate': 'ten-trial-power',
     },
     lab: 'test-tail',
     labOptions: { mode: 'test-tail' },
@@ -125,7 +126,9 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
       },
       {
         title: 'Interpret the decision with its cost and estimate',
-        text: String.raw`Rejecting a true null is a **Type I error**. A valid level-$\alpha$ procedure limits its probability to $\alpha$ under the null. Failing to reject at a specified alternative is a **Type II error**. **Power** is the chance of rejecting at that alternative. A p-value is neither the probability the null is true nor an effect size. Report the estimate, an interval and the practical threshold. A large p-value can reflect wide uncertainty, so failing to reject alone does not establish equivalence. A two-sided interval and a two-sided test agree about rejecting values when they use matching methods and levels, as with the Wilson and score pair.`,
+        text: String.raw`Rejecting a true null is a **Type I error**. A valid level-$\alpha$ procedure limits its probability to $\alpha$ under the null. Failing to reject at a specified alternative is a **Type II error**. **Power** is the chance of rejecting at that alternative. A p-value is neither the probability the null is true nor an effect size. Report the estimate, an interval and the practical threshold. A large p-value can reflect wide uncertainty, so failing to reject alone does not establish equivalence. A two-sided interval and a two-sided test agree about rejecting values when they use matching methods and levels, as with the Wilson and score pair.
+
+Use a fixed rule for the ten trials. Reject for nine or ten passes. At a true pass rate of 50%, the rule rejects about 1.07% of the time. Including eight would raise that chance to 5.47%, above our 5% limit. At a true pass rate of 90%, the same rule rejects about 73.6% of the time. That last percentage is the power for this particular improvement.`,
       },
     ],
     examples: [{ title: 'Exact one-sided test with ten trials', text: String.raw`Suppose 9 of 10 independent trials pass against the reference $p_0=0.50$ and the planned alternative $p\gt0.50$. The tail sums 9 and 10 passes, giving $(\binom{10}{9}+\binom{10}{10})/2^{10}=11/1024\approx0.0107$. Reject at $\alpha=0.05$. The estimate is 90%. Use its uncertainty to decide whether performance meets a specific operating requirement.` }],

@@ -159,7 +159,9 @@ export const probability = [
     concepts: [
       {
         title: 'Conditioning changes the denominator',
-        text: String.raw`In the probability of a fault given an alert, read the vertical bar as “among the checks that alerted”. A **conditional probability** answers a question within a subgroup. In $P(A\mid B)=P(A\cap B)/P(B)$, event $B$ is the subgroup and $A$ is the event of interest. The denominator must be positive. Rearranging gives the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$. **Independence** means the joint probability equals the product of the individual probabilities. For a positive $P(B)$, independence means learning $B$ leaves $P(A)$ unchanged.`,
+        text: String.raw`In the probability of a fault given an alert, read the vertical bar as “among the checks that alerted”. A **conditional probability** answers a question within a subgroup. In $P(A\mid B)=P(A\cap B)/P(B)$, event $B$ is the subgroup and $A$ is the event of interest. The denominator must be positive. Rearranging gives the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$. **Independence** means the joint probability equals the product of the individual probabilities. For a positive $P(B)$, independence means learning $B$ leaves $P(A)$ unchanged.
+
+**Mutually exclusive** events cannot happen together. A check cannot both sound an alert and stay quiet. If both outcomes have positive chances, learning that one happened rules the other out, so they are dependent. In contrast, suppose an unrelated display independently flashes on half of all checks. It still flashes on half the checks with an alert in the long run.`,
       },
       {
         title: 'Reverse the condition using the total alert rate',

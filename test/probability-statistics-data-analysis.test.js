@@ -187,3 +187,11 @@ test('exposure, calibration and sample size respond to the planned contrasts', (
   assert.deepEqual([38,42,46].map(interaction),[-4,0,4]);
   assert.deepEqual([2,4,8].map(pairCount),[197,50,13]);
 });
+
+test('the same ten-trial decision rule gives different false alarm and detection rates', async () => {
+  const { tenTrialPower } = await import('../src/courses/probability-statistics-data-analysis/labs/illustrations.js');
+  assert.equal(tenTrialPower(0), 0);
+  assert.equal(tenTrialPower(1), 1);
+  assert.ok(Math.abs(tenTrialPower(0.5) - 11 / 1024) < 1e-12);
+  assert.ok(Math.abs(tenTrialPower(0.9) - (10 * 0.1 * 0.9 ** 9 + 0.9 ** 10)) < 1e-12);
+});
