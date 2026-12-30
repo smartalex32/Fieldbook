@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import course from '../src/courses/fluid-dynamics-computational-fluid-dynamics/course.js';
-import { balance, dispersion, flap, nozzle, refinement } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/comparison-models.js';
+import { balance, dispersion, flap, nozzle, probeTrace, refinement } from '../src/courses/fluid-dynamics-computational-fluid-dynamics/labs/comparison-models.js';
 
 test('each flow diagram follows an existing heading and each lesson has at least two', () => {
   const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
@@ -12,10 +12,11 @@ test('each flow diagram follows an existing heading and each lesson has at least
     assert.ok(entries.length >= 2);
     for (const [heading, id] of entries) {
       assert.ok(titles.includes(heading), heading);
-      ids.push(id);
+      ids.push(...[id].flat());
     }
   }
-  assert.equal(new Set(ids).size, 68);
+  assert.equal(ids.length, 80);
+  assert.equal(new Set(ids).size, ids.length);
   assert.equal(lessons.filter(lesson => lesson.lab).length, 16);
 });
 
@@ -61,4 +62,21 @@ test('both upper-surface observations retain their signed coefficient and experi
   assert.match(example.text, /0\.00873362 it is −5\.24068/);
   assert.match(example.text, /0\.515284 it is −0\.543461/);
   assert.match(example.text, /6 million and 2\.88 million/);
+});
+
+test('the fixed probe first reaches a tenth of peak, then peaks before the mean time', () => {
+  const { first, peak, mean, concentration } = probeTrace();
+  assert.ok(Math.abs(concentration(first) / concentration(peak) - 0.1) < 1e-10);
+  assert.ok(first < peak && peak < mean);
+  assert.equal(peak.toFixed(1), '19.8');
+  assert.equal(mean.toFixed(1), '20.3');
+  assert.ok(concentration(peak) > Math.max(concentration(peak - .01), concentration(peak + .01)));
+  let total = 0, moment = 0;
+  for (let i = 1; i <= 6000; i++) {
+    const t = i / 100;
+    const c = concentration(t);
+    total += c;
+    moment += c * t;
+  }
+  assert.ok(Math.abs(moment / total - mean) < 1e-7);
 });

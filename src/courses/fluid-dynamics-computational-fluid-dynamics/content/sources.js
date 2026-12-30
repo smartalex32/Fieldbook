@@ -1,4 +1,7 @@
 export const sources = {
+  entry: { label: 'Purdue University · Pipe flows, entrance length', url: 'https://engineering.purdue.edu/~wassgren/teaching/ME30900/NotesAndReading/PipeFlows_Introduction_LectureNotes.pdf#page=2' },
+  wallResolution: { label: 'SimScale · Wall conditions and first-cell placement', url: 'https://www.simscale.com/docs/simulation-setup/boundary-conditions/wall/' },
+  wallRange: { label: 'Ansys Discovery · Results variables, Wall Yplus', url: 'https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/discovery/UDA/user_manual/results/topics/c_results_variables.html' },
   fluids: { label: 'MIT 2.06 Fluid Dynamics · Course description', url: 'https://ocw.mit.edu/courses/2-06-fluid-dynamics-spring-2013/' },
   calendar: { label: 'MIT 2.06 Fluid Dynamics · Calendar, lectures 1 and 5–12', url: 'https://ocw.mit.edu/courses/2-06-fluid-dynamics-spring-2013/pages/calendar/' },
   numerics: { label: 'Technical University of Denmark · Computational Fluid Dynamics, objectives and content', url: 'https://lifelonglearning.dtu.dk/en/civil-and-mechanical-engineering/single-course/computational-fluid-dynamics/' },

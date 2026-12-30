@@ -83,6 +83,7 @@ export default {
     'flap-motion': { title: 'Measure the remaining gap', Component: lazy(() => import('./labs/ComparisonLab.jsx')) },
     'flow-traces': { title: 'Compare three flow lines', Component: lazy(() => import('./labs/FlowTracesLab.jsx')) },
     'pipe-profile': { title: 'Read a developed pipe', Component: lazy(() => import('./labs/PipeLab.jsx')) },
+    'gas-ratios': { title: 'Bring a gas to rest', Component: lazy(() => import('./labs/WallLayerLab.jsx')) },
     'wall-layer': { title: 'Measure an attached wall layer', Component: lazy(() => import('./labs/WallLayerLab.jsx')) },
     'cylinder-flow': { title: 'Sample flow around an ideal cylinder', Component: lazy(() => import('./labs/CylinderLab.jsx')) },
     'method-comparison': { title: 'Compare three discretisations', Component: lazy(() => import('./labs/DiscretizationLab.jsx')) },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { diffusionProfile, pressureSequences } from '../labs/discrete-models.js';
 import { Cube, Flap, Work } from './comparisons.jsx';
-import { label, line, dot, arrow, box, repeat, blue, green, amber, axis, Pipe } from './parts.jsx';
+import { label, line, dot, arrow, box, repeat, blue, green, amber, axis, ink, Pipe } from './parts.jsx';
 
 function Comparison({ tolerance = false }) {
   return <>
@@ -25,7 +25,7 @@ function RefinementPlot({ pressure = false }) {
   const x = i => 68+292/2**i;
   const y = n => 166-(pressure?n-10:n*5)*290;
   return <>
-    {label(13,21,pressure?'Pressure loss (Pa)':'Error (m/s)',axis,'start')}
+    {label(13,21,pressure?'Pressure loss (Pa)':'Error (m/s)',ink,'start')}
     {line('M68 35V166H373')}
     {pressure && <>{line('M68 166Q214 166 360 50',green,2,'5 5')}{dot(68,166,green)}{label(35,172,'10')}</>}
     {!pressure&&label(43,172,'0')}
@@ -51,7 +51,27 @@ export default {
   </>, 'Solving the rows accurately still leaves a profile error', 'Read the two scales separately. With four intervals the largest scaled difference-row imbalance is below 10⁻¹⁴ m/s. The root mean square error against the sine profile is about 0.01746 m/s.'],
   'order-trace': [238,RefinementPlot,'Read from coarse to fine, right to left', 'Each halving of spacing cuts this example error by four. Since 2² = 4 the observed order is two. Only the finest of these grids meets 0.010 m/s.'],
   'pressure-limit': [238, ()=><RefinementPlot pressure />,'Extrapolate to zero spacing', 'The synthetic drops are 10.4, 10.1 and 10.025 Pa. The changes shrink by a factor of four, so subtract 0.075 / (4 − 1) from 10.025 Pa. The projected limit is 10 Pa.'],
-  'tap-pair': [200, ()=><Pipe a="Tap A" b="Tap B" flow="Water" span="Same 3 m span" />,'Compare like with like at the same taps', 'Match the positions, flow rate and bore. If the measured drop is 20 Pa and the prediction is 19.2 Pa, the measured drop is 0.8 Pa higher.'],
+  'tap-pair': [357, () => <>
+    <Pipe a="Tap A" b="Tap B" flow="Water" span="Same 3 m span" />
+    {repeat(3,i=><>
+      {label(101,226+54*i,['Formula','Solver','Gauge'][i],ink,'end')}
+      {dot(122,220+54*i,[green,blue,amber][i])}
+      {label(177,226+54*i,['19.2 Pa','19.2 Pa','20.0 Pa'][i])}
+    </>)}
+    {repeat(2,i=><>
+      {line('M223 '+(220+i*54)+'h12v54h-12')}
+      {label(247,252+i*54,i?'Validation':'Verification',i?amber:green,'start')}
+    </>)}
+  </>, 'Compare the three drops over the same span', 'Suppose the solver matches the 19.2 Pa formula to the precision shown. That checks the calculation. The illustrative gauge reads 0.8 Pa higher. Testing the physical model also requires uncertainty estimates.'],
+  'held-out-run': [231, () => <>
+    {repeat(2,i=><g transform={'translate(0 '+i*108+')'}>
+      {label(105,23,i?'Run 2 · held out':'Run 1 · calibration')}
+      {line('M22 38V96H186')}{line('M27 90Q70 83 111 65T180 45',green,2.5)}
+      {repeat(5,j=>dot(38+32*j,[87,83,64,59,44][j]+(i?6:0),blue))}
+      {arrow(196,69,44)}{label(314,64,i?'Test the':'Fit the')}
+      {label(314,87,i?'same curve':'curve')}
+    </g>)}
+  </>, 'Save a run to test the fitted model', 'The dots show pressure drop vertically as flow speed increases from left to right. The curve predicts pressure drop. Set the model inputs with run 1, then keep them fixed when comparing with run 2. These runs are illustrative.'],
   'uncertainty-span': [192, () => <>
     {label(241,26,'Tolerance · 1 Pa',amber)}
     {line('M241 38V133',amber,3,'6 4')}{box(87,84,230,24,blue)}
@@ -60,7 +80,21 @@ export default {
     {label(200,183,'Measured minus predicted (Pa)')}
   </>, 'One combined standard uncertainty reaches past tolerance', 'The square root of 0.3² + 0.5² is 0.583 Pa for independent contributions. The gap is 0.8 / 0.583 ≈ 1.37 such units. The span from 0.217 to 1.383 Pa crosses 1 Pa.'],
   'benchmark-pipe': [199, ()=><Pipe a="32 Pa" b="0 Pa" flow="0.10 m/s" span="1 m · bore 10 mm" />,'Rebuild the reference for the shorter pipe', 'For developed laminar flow the pressure drop is 32 × 0.001 × 1 × 0.10 / 0.010² = 32 Pa. This separate benchmark uses a zero gauge outlet. The bore is enlarged here.'],
-  'reported-gap': [188,Comparison,'Enlarge the fine-grid difference', 'SimScale reports 31.86 Pa on the fine grid. Relative to the 32 Pa analytical loss this is 100 × 0.14 / 32 = 0.4375% low. The two coarser values lie above the reference.'],
+  'reported-gap': [307, () => <>
+    {label(18,23,'Pressure loss (Pa)',ink,'start')}
+    {line('M60 43V234H378')}
+    {line('M54 65H66M54 125H66')}{label(31,71,'32.6')}{label(31,131,'32.3')}
+    {line('M60 185H377',green,2.5,'6 4')}{label(31,191,'32.0',green)}{label(141,206,'Formula',green)}
+    {line('M79.6 67L160.2 121.2L352.6 213',blue,2.5)}
+    {repeat(3,i=>{
+      const x=60+200*([.435,.838,1.8][i]-.337);
+      const y=185-200*([32.59,32.319,31.86][i]-32);
+      return <>{dot(x,y)}{label(x,256,['0.435','0.838','1.8'][i])}
+        {label(x+(i===2?-12:18),i===2?159:y-14,['+1.84%','+1.00%','−0.44%'][i],blue)}
+        {i===2 && line('M353 165V207',blue,1.5,'3 4')}</>;
+    })}
+    {label(205,289,'Cells (millions)')}
+  </>, 'A small final gap can follow a change of sign', 'The reported pressure drops are 32.59, 32.319 and 31.86 Pa. SimScale’s first two values exceed the 32 Pa reference. The third falls below it. One small difference cannot establish the rate of convergence.'],
   'chord-mark': [228, () => <>
     {arrow(21,22,82)}{label(140,28,'Flow')}{label(285,28,'Incidence 10°')}
     <g transform="rotate(10 200 114)">
@@ -75,7 +109,31 @@ export default {
     {label(171,211,'Chord from nose to tail')}
   </>, 'Compare two points on the upper surface', 'Each label gives distance from the nose as a percentage of chord length, then the pressure coefficient. The more negative value near the nose means lower pressure there. The points were digitised from a photocopy of the tunnel results at Reynolds number 2.88 million. The outline is schematic.'],
   'grid-cube': [236,Cube,'Bisect each dimension of one old cell', 'One field takes 2 million × 8 bytes = 16 MB. Five fields need 80 MB. Two divisions along each of three axes give eight times as many cells and 640 MB before overhead.'],
-  'work-bars': [234,Work,'Count the cell updates for the same physical duration', 'Eight times as many cells and twice as many steps give 16 times as many updates. Elapsed time still depends on the computer and the cost of each update.'],
+  'work-bars': [309,Work,'Four workers save time but use more worker-seconds', 'Each bar spans the time worked by one worker. Four workers take 40 s instead of 120 s. Speedup is 120 / 40 = 3 and efficiency is 3 / 4 = 75%. Combined time grows from 120 to 160 worker-seconds.'],
+  'feedback-path': [300, () => <>
+    {repeat(2,i=><g transform={'translate(0 '+i*111+')'}>
+      {label(200,20,i?'Two-way · recompute the flow':'One-way · keep the load fixed')}
+      {arrow(19,63,68)}{label(53,92,'Flow')}
+      {line('M129 70H211',axis,5)}{arrow(170,36,0,29,amber)}{label(170,92,'Load')}
+      {arrow(220,63,39,0,axis)}
+      {line('M277 42Q331 42 377 71',blue,5)}{label(330,92,'Bend')}
+    </g>)}
+    {line('M342 213V233H58V212',green,2)}{arrow(58,233,0,-25,green)}
+    {label(201,258,'Narrower gap changes the flow',green)}
+    {label(201,282,'and gives a new load',green)}
+  </>, 'Which calculation uses the bent shape?', 'A one-way calculation ends with the bend. A two-way calculation sends that new shape back into the flow calculation, which may change the load.'],
+  'added-mass': [275, () => <>
+    {line('M35 32H320',axis,2,'5 4')}{line('M35 17V154',axis,6)}
+    {line('M35 32C130 32 225 58 320 84V152H35Z',blue,1,null,blue)}
+    {line('M35 32C130 32 225 58 320 84',axis,5)}
+    {arrow(312,37,0,41,amber)}{label(192,22,'Flap moves down',amber)}
+    {repeat(4,i=>arrow(185+38*i,89,0,12+i*10,blue))}
+    {label(106,112,'Added mass',blue)}
+    {label(200,182,'Repeat within one time step')}
+    {label(67,231,'Fluid')}{label(338,231,'Structure')}
+    {arrow(110,216,173)}{label(196,208,'Force',blue)}
+    {arrow(283,239,-173,0,green)}{label(196,262,'Motion',green)}
+  </>, 'The flap also accelerates nearby water', 'The water that moves with the flap adds inertia. Exchange force and motion again within the same time step until the two predictions agree closely enough.'],
   'flap-gap': [238,Flap,'Compare the movement with the opening', 'A steady 2 N force divided by stiffness 400 N/m gives 0.005 m of motion. That takes 5 / 20 = 25% of the original gap, enough to investigate feedback on the load.'],
   'interface-work': [208, () => <>
     {line('M23 92H379',axis,5)}{line('M23 153H379',axis,2,'6 5')}

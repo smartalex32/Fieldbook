@@ -1,6 +1,6 @@
 import React from 'react';
 import { laminarSpeed, pipeFlow, stagnationRatios, blasiusSpeed, boundaryLayer, cylinderSurface } from '../labs/flow-models.js';
-import { label, line, arrow, dot, box, repeat, curve, blue, green, axis, amber, violet } from './parts.jsx';
+import { label, line, arrow, dot, box, repeat, curve, blue, green, axis, ink, amber, violet } from './parts.jsx';
 
 function Profile({ x, flat = false }) {
   const speed = f => flat ? .02 : laminarSpeed(.02,f);
@@ -25,12 +25,14 @@ function Layer({ two = false }) {
 function Drop({ elbows = false }) {
   return <>
     {line('M70 38V215H368')}
-    {label(15,22,'Cumulative loss (Pa)',axis,'start')}
+    {label(15,22,'Cumulative loss (Pa)',ink,'start')}
     {line(elbows?'M70 215L160 170V158L280 98V86L370 41':'M70 215L370 65',blue,3)}
     {elbows ? <>{label(126,142,'+200')}{label(245,71,'+200')}{label(327,38,'2900')}
       {line('M160 170V158M280 98V86',amber,5)}</> :
-      <>{label(322,62,'2500')}{label(178,64,'Darcy 0.025',green)}{label(178,91,'Fanning 0.00625',violet)}
-        {line('M95 71H261',green,4)}{line('M95 99H136.5',violet,4)}</>}
+      <>{label(322,62,'2500')}{label(200,277,'Same pipe, two factor names')}
+        {line('M178 292V353')}{line('M178 302H362',green,7)}{line('M178 338H224',violet,7)}
+        {label(165,308,'Darcy 0.025',green,'end')}{label(165,344,'Fanning 0.00625',violet,'end')}
+        {label(200,379,'4 × 0.00625 = 0.025')}</>}
     {label(54,229,'0')}{label(364,238,'10')}{label(215,240,'Length (m)')}
   </>;
 }
@@ -71,14 +73,24 @@ export default {
     {repeat(5,i=>arrow(66,35+i*32.5,4000*laminarSpeed(.02,i/2-1)))}
     {label(89,24,'Wall · 0 m/s')}{label(283,71,'Halfway · 0.03')}{label(304,106,'Centre · 0.04')}{label(200,193,'Axial speed (m/s)')}
   </>, 'Fastest at the centre, still at the wall', 'Multiply 0.04 m/s by one minus the squared radius fraction. Fractions 0, 0.5 and 1 give 0.04, 0.03 and 0 m/s.'],
-  'tap-line': [198, () => <>
-    {label(14,24,'Gauge pressure (Pa)',axis,'start')}{line('M70 37V141H365')}
-    {line('M70 45L350 121',blue,3)}{dot(70,45)}{dot(350,121)}
-    {label(38,50,'30')}{label(38,126,'10.8')}{label(70,163,'0')}{label(350,163,'3')}
-    {label(265,61,'−6.4 Pa/m',blue)}{label(212,186,'Distance (m)')}
+  'double-bore': [296, () => <>
+    {label(200,23,'Bore 10 mm · 0.020 m/s · 19.2 Pa')}
+    {box(37,39,202,22,blue)}{arrow(50,50,95)}{label(311,55,'Start')}
+    {repeat(2,i=><g transform={'translate(0 '+(i*104)+')'}>
+      {label(200,101,i?'Same flow · 0.005 m/s':'Same speed · 0.020 m/s')}
+      {box(37,115,202,44,blue)}{arrow(50,137,i?23.75:95)}
+      {label(311,142,i?'1.2 Pa':'4.8 Pa',green)}
+      {label(138,181,'20 mm')}
+    </g>)}
+  </>, 'Double the bore under two different conditions', 'In the same 3 m span at fixed speed, loss falls to one quarter. At fixed flow the area quadruples and the speed also falls to a quarter. Together these changes cut the loss to one sixteenth.'],
+  'tap-line': [225, () => <>
+    {label(14,24,'Gauge pressure (Pa)',ink,'start')}{line('M70 37V165H365')}
+    {line('M70 45L350 121.8',blue,3)}{dot(70,45)}{dot(350,121.8)}
+    {label(38,50,'30')}{label(38,126,'10.8')}{label(38,170,'0')}{label(70,187,'0')}{label(350,187,'3')}
+    {label(265,61,'−6.4 Pa/m',blue)}{label(212,213,'Distance (m)')}
   </>, 'A uniform pressure gradient across the developed span', 'With illustrative gauge readings 30 and 10.8 Pa, the slope is (10.8 − 30) / 3 = −6.4 Pa/m. The speed profile stays the same as pressure falls.'],
-  'darcy-line': [253,Drop,'Check which friction factor the equation uses', 'For this 10 m line with 50 mm bore, length divided by diameter is 200. With dynamic pressure 500 Pa, Darcy loss is 0.025 × 200 × 500 = 2500 Pa. The Fanning factor for the same pipe is one quarter as large.'],
-  'fitting-steps': [253,()=><Drop elbows />,'Each elbow adds a local drop', 'Two example elbows each add 0.4 × 500 = 200 Pa. Together with 2500 Pa along the straight pipe that gives 2900 Pa. The separate 3 m lab has no elbows.'],
+  'darcy-line': [393,Drop,'Check which friction factor the equation uses', 'For this 10 m line with 50 mm bore, length divided by diameter is 200. With dynamic pressure 500 Pa, Darcy loss is 0.025 × 200 × 500 = 2500 Pa. The Fanning factor for the same pipe is one quarter as large.'],
+  'fitting-steps': [253,()=><Drop elbows />,'Each elbow adds a local drop', 'Two example elbows each add 0.4 × 500 = 200 Pa. Together with 2500 Pa along the straight pipe that gives 2900 Pa. The lab uses a different pipe. Set combined K to 0.8 to include both fittings.'],
   'external-case-briefing': [190, () => <>
     {line('M95 155H382',axis,6)}{line(curve(48,t=>[95+287*t*t,155-69*t])+'V155Z',blue,2,null,blue)}
     {label(176,24,'Freestream · 0.50 m/s')}{arrow(22,47,114)}
@@ -86,13 +98,24 @@ export default {
     {label(165,149,'Slowed layer',blue)}
     {label(201,182,'Plate · 0 m/s')}
   </>, 'Choose the incoming reference outside the slowed water', 'The undisturbed flow moves at 0.50 m/s. Water touching the stationary plate has zero speed. At the upper edge of the shaded layer the speed has reached about 99% of the incoming speed. The vertical scale is enlarged.'],
-  'wake-check': [226, Layer,'Enlarge the thin layer next to the plate', 'At 0.20 m in this example the layer is about 3.16 mm thick. That is 3.16 / 200 ≈ 1.58% of the length. The vertical scale is enlarged so the slowed region is visible.'],
+  'wake-check': [259, () => <>
+    {label(199,24,'Separation points · illustrative')}
+    <circle cx="148" cy="131" r="61" stroke={axis} strokeWidth="3" fill="none"/>
+    {repeat(3,i=>arrow(12,85+i*46,52))}
+    {repeat(2,i=><g transform={i?'translate(0 262) scale(1 -1)':undefined}>
+      {line('M79 131A69 69 0 0 1 172 66L169 74A61 61 0 0 0 87 131Z',green,2,null,green)}
+      {line('M172 66Q251 92 375 81',blue,2,'6 4')}
+      {dot(172,66,amber)}{line('M172 66L197 41',amber)}
+    </g>)}
+    {label(148,136,'Housing')}{label(298,119,'Slow wake')}
+    {arrow(322,145,-55,0,amber)}{label(203,247,'Flow turns back inside the wake')}
+  </>, 'The wall layer leaves a round housing', 'The thin shaded layer follows the front of the housing. Beyond the marked points it leaves the wall. Water in the wake can flow backwards. This sketch uses illustrative separation points. Their positions depend on Reynolds number and roughness.'],
   'layer-grow': [226, ()=><Layer two />,'Four times as far along gives twice the thickness', 'For steady laminar water at 0.50 m/s, multiply the square root of viscosity (0.000001 m²/s) times distance divided by speed by five. Thickness grows from 1.58 to 3.16 mm. The vertical scale is enlarged.'],
   'wall-layers-and-separation': [324, () => <>
     {label(200,22,'Downstream velocity (m/s)')}{arrow(321,16,55,0,axis)}
     {repeat(3,i=>{
       // t is distance above the wall in mm. The first derivative fixes wall shear.
-      const offset = t => 1500 * [.050*t, .040*t*t, -.010*t + .014*t**4][i];
+      const offset = t => 1500 * [.040*t + .010*t*t, .040*t*t, -.010*t + .004*t*t + .010*t**4][i];
       return <g transform={'translate('+(132*i)+' 0)'}>
         {label(67,51,['Attached','Separating','Reversed'][i])}
         {line('M15 197H123',axis,4)}{line('M41 86V197',axis,1.6,'5 4')}
@@ -101,17 +124,33 @@ export default {
         {line(curve(48,t=>[41+offset(t),197-108*t]),blue,3)}
         {dot(41+offset(.5),143,i===2?amber:green,4)}
         {arrow(i===2?100:34,300,i===2?-66:66,0,i===2?amber:green)}
-        {label(67,222,['+50 s⁻¹','0 s⁻¹','−10 s⁻¹'][i])}
-        {label(67,246,['0.05 Pa','0 Pa','−0.01 Pa'][i])}
+        {label(67,222,['+40 s⁻¹','0 s⁻¹','−10 s⁻¹'][i])}
+        {label(67,246,['0.04 Pa','0 Pa','−0.01 Pa'][i])}
       </g>;
     })}
     {label(200,278,'Flow direction at each dot · 0.5 mm')}
   </>, 'Read the velocity just above the wall', 'Each curve starts at the wall and ends 1 mm above it. The dashed line marks zero velocity. In the last profile the dot lies to its left, so the water there moves upstream. The numbers below each wall give the velocity gradient there and the shear stress it produces in water of viscosity 0.001 Pa·s. These are example profiles as pressure rises downstream.'],
-  'pressure-ring': [184, () => <>
-    <circle cx="293" cy="92" r="74" fill="none" stroke={axis} strokeWidth="4" />
-    {arrow(293,92,74,0,green)}{dot(293,92,green)}{label(315,76,'0.05 m')}
-    {arrow(25,92,144)}{label(111,39,'Undisturbed water')}{label(105,70,'0.50 m/s')}{label(105,126,'Scale · 125 Pa')}
-  </>, 'Measure pressure relative to the incoming water', 'At density 1000 kg/m³ the dynamic pressure is ½ × 1000 × 0.50² = 125 Pa. Divide a surface pressure difference by this scale to obtain the pressure coefficient.'],
+  'pressure-ring': [256, () => <>
+    {label(47,23,'Cₚ')}{label(144,23,'Pressure (Pa)')}
+    {line('M74 50V226')}{repeat(5,i=><>{line('M67 '+(50+44*i)+'h14')}{label(43,56+44*i,1-i)}</>)}
+    {label(122,56,'+125',green)}{label(122,100,'0',blue)}{label(122,232,'−375')}
+    <circle cx="311" cy="147" r="62" stroke={axis} strokeWidth="3" fill="none"/>
+    {line('M155 50H249V147',green,2,'5 4')}{dot(249,147,green)}
+    {arrow(153,94,68)}{label(200,120,'Stream',blue)}{label(299,153,'Front',green)}
+    {label(278,233,'U = 0.50 m/s')}
+  </>, 'Measure pressure relative to the incoming water', 'At density 1000 kg/m³ the dynamic pressure is ½ × 1000 × 0.50² = 125 Pa. Divide the pressure difference from the incoming stream by 125 Pa. In this ideal example the water stops at the front, giving a rise of 125 Pa and a coefficient of 1.'],
+  'force-directions': [287, () => <>
+    {arrow(53,29,94)}{label(251,35,'Incoming flow')}
+    <circle cx="99" cy="149" r="46" stroke={axis} strokeWidth="3" fill="none"/>
+    {repeat(3,i=><>{arrow(10,129+20*i,42,0,amber)}{arrow(163,129+20*i,-16,0,amber)}</>)}
+    {label(49,89,'High')}{label(149,89,'Low')}{arrow(91,149,81,0,green)}
+    {label(99,226,'Pressure drag',green)}
+    {line('M215 151Q228 100 383 151Q265 174 215 151Z',axis,3,null,blue)}
+    {repeat(3,i=><>{arrow(249+i*44,210,0,-44,amber)}{arrow(249+i*44,104,0,15,amber)}</>)}
+    {arrow(311,151,0,-89,green)}{label(268,69,'Lift',green)}
+    {label(286,237,'Higher below')}
+    {label(198,273,'Short arrows · weaker pressure',amber)}
+  </>, 'Unequal pressure can push along or across the flow', 'A high front pressure and low wake pressure give a downstream force. Higher pressure underneath the second body produces upward lift. The long green arrows show the net forces.'],
   'cylinder-flanks': [243, () => <>
     <circle cx="188" cy="120" r="64" fill="none" stroke={axis} strokeWidth="3" />
     {repeat(2,i=><>{dot(188,56+128*i)}{arrow(114,45+150*i,148)}
@@ -137,7 +176,7 @@ export default {
     {repeat(3,i=>{const x=32+335*[20/343,.8,1][i];return <>
       {line('M'+x+' 75V103',blue,3)}{label(x,64,['20','274.4','343'][i])}
     </>})}
-    {label(77,131,'Mach 0.058')}{label(261,131,'Mach 0.8')}{label(354,154,'Sound')}
+    {label(77,131,'Mach 0.058')}{label(300,131,'Mach 0.8')}{label(383,154,'Mach 1 · sound',ink,'end')}
   </>, 'Divide speed by the local sound speed', 'Using 343 m/s as the rounded sound speed gives 20 / 343 ≈ 0.058 and 274.4 / 343 = 0.8. The reference changes with the air temperature.'],
   'gas-rise': [203, () => <>
     {label(200,25,'At rest ÷ in flight (unitless)')}
@@ -145,6 +184,6 @@ export default {
       {box(134,56+i*69,r*135,28,i?green:blue)}{label(68,76+i*69,i?'Pressure':'Temperature')}
       {label(134+r*135,47+i*69,r.toFixed(3),i?green:blue)}
     </>})}
-    {line('M269 42V166',axis,2,'5 5')}{label(269,188,'1 · unchanged')}
+    {line('M269 54V166',axis,2,'5 5')}{label(269,188,'1 · unchanged')}
   </>, 'Bring ideal air to rest from Mach 0.8', 'Without heat exchange or losses, the absolute temperature ratio is 1 + 0.2 × 0.8² = 1.128. Raising this to the power 3.5 gives the larger pressure ratio, about 1.524.'],
 };
