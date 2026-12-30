@@ -25,7 +25,7 @@ function ceilings(fixture, inFlight, sizeKB) {
 }
 
 const tones = { ops: signal, inFlight: violet, bytes: secondary };
-const dashes = { ops: '7 4', inFlight: '3 3', bytes: '9 3 2 3' };
+const dashes = { ops: '7 7', inFlight: '3 11', bytes: '9 3 2 3' };
 
 function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
   const unit = bytes ? 'MB/s' : 'ops/s';
@@ -53,8 +53,9 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
       return <>
         {frame}
         <path d={envelope + `L${box.right} ${box.bottom}L${box.left} ${box.bottom}Z`} fill={wave} fillOpacity=".1" />
-        {Object.keys(tones).map(key => <path key={key} d={line(key)} fill="none" stroke={tones[key]} strokeWidth="1.8" strokeDasharray={dashes[key]} />)}
-        <path d={envelope} fill="none" stroke={wave} strokeWidth="3" strokeLinejoin="round" />
+        <path d={envelope} fill="none" stroke={wave} strokeWidth="6" strokeOpacity=".36" strokeLinejoin="round" />
+        {Object.keys(tones).map(key => <path key={key} d={line(key)} fill="none" stroke={tones[key]} strokeWidth="2.2"
+          strokeDasharray={dashes[key]} strokeDashoffset={key === 'inFlight' ? -9 : 0} />)}
         <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".35" strokeDasharray="2 3" />
         <circle cx={px} cy={py} r="5.5" fill={wave} stroke={plotFill} strokeWidth="2.5" />
         <T x={box.right} y={14} anchor="end" tone={wave} weight={650}>{quantity(+fixed(current, current < 10 ? 2 : 0), unit)}</T>

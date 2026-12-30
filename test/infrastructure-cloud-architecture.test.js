@@ -23,7 +23,10 @@ test('the course plan, prerequisite order and learner routes agree', () => {
   assert.deepEqual(plannedRows.map(([, id]) => id), lessons.map(lesson => lesson.id));
   const visualPlan = readFileSync(new URL('../docs/infrastructure-cloud-architecture-visual-plan.md', import.meta.url), 'utf8');
   const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
-  assert.deepEqual(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]), plannedFigures);
+  const drawings = lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]);
+  const additions = ['battery-gap', 'host-stacks', 'core-turns'];
+  assert.deepEqual(drawings.filter(id => !additions.includes(id)), plannedFigures);
+  assert.deepEqual(drawings.filter(id => additions.includes(id)), additions);
   assert.equal(lessons.filter(l => l.lab).length, 13);
   const seen = new Set();
   for (const [index, lesson] of lessons.entries()) {

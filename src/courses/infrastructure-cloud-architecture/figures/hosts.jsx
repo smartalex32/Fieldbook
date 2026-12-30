@@ -124,9 +124,10 @@ export const hosts = {
         {device(142, 46, 'chip', c.secondary)}
         {arrow(171, 46, 220, 46)}
         {device(248, 46, 'chip')}
-        {arrow(276, 46, 326, 46)}
+        {path('M268 46H280', c.accent)}
         {disc(354, 46)}
-        {tile(367, 27)}
+        {tile(299, 46)}
+        {arrow(319, 46, 334, 46)}
         {['Drive', 'Memory', 'Processor', 'Drive'].map((s, i) => (
           <g key={i}>{text([44, 142, 248, 354][i], 91, s)}</g>
         ))}
@@ -167,7 +168,7 @@ export const hosts = {
   ],
   'servers-and-bottlenecks': [
     'How data reaches a core',
-    'Trace one 20 MB tile from the drive through memory to one of eight cores. At 100 MB/s the input can feed 100 ÷ 20 = 5 tiles each second.',
+    'First the I/O controller transfers a 20 MB tile from the drive into RAM through the edge of the CPU package. Then one of the eight cores reads the tile over the same memory bus. At 100 MB/s the input can feed 100 ÷ 20 = 5 tiles each second.',
     311,
     ServerBoard,
   ],
@@ -196,9 +197,32 @@ export const hosts = {
       </>
     ),
   ],
+  'battery-gap': [
+    'Who supplies the racks during a power cut?',
+    'In this invented example the utility supply stops at 5 seconds. The battery carries the entire load for 15 seconds while the generator starts. The generator takes over at 20 seconds.',
+    224,
+    () => <>
+      {text(223, 21, '15 s on battery', c.violet)}
+      {path('M151 44V33H295V44', c.violet)}
+      {[151, 295].map(x => <g key={x}>{path('M'+x+' 46V177', c.axis, '4 4')}</g>)}
+      {['Utility', 'UPS', 'Generator'].map((label,i) => <g key={label}>
+        {text(10, 70+i*44, label, c.ink, 'start')}
+        {path('M103 '+(65+i*44)+'H391', c.grid)}
+      </g>)}
+      {bar(103, 52, 48, 26)}
+      {bar(151, 96, 144, 26, c.violet)}
+      {bar(151, 140, 144, 26, c.muted, .03, '5 3')}
+      {text(223,158,'Starting',c.muted)}
+      {bar(295, 140, 96, 26, c.secondary)}
+      {text(343,158,'Supplying')}
+      {path('M103 177H391')}
+      {[0,5,10,15,20,25,30].map(t => <g key={t}>{text(103+9.6*t,196,t)}</g>)}
+      {text(247,218,'Seconds')}
+    </>,
+  ],
   'data-centre-dependencies': [
     'Trace both cables back',
-    'The panel supplies both racks. Losing it leaves zero powered racks. Both rack switches also depend on one upstream switch.',
+    'The failed panel cuts both feeds. All eight servers and both rack switches lose power. The upstream switch still has power, but both racks have gone silent.',
     310,
     DataCentre,
   ],
@@ -221,11 +245,53 @@ export const hosts = {
       </>
     ),
   ],
+  'host-stacks': [
+    'Which layer runs on the hardware?',
+    'Read upwards from each physical machine. Bare metal runs an operating system directly. Type 1 puts a hypervisor there instead. Type 2 needs a host operating system underneath the hypervisor.',
+    211,
+    () => <>
+      {['Bare metal','Type 1','Type 2'].map((name,i) => {
+        const x=70+i*130;
+        return <g key={name}>
+          {text(x,21,name)}
+          {bar(x-59,163,118,40,c.muted)}
+          {device(x-37,183,'server',c.ink)}
+          {text(x+19,188,'Hardware',c.ink,'middle',14)}
+          {i!==1 && <>{bar(x-59,121,118,37,c.secondary)}{text(x,145,i?'Host OS':'OS')}</>}
+          {i>0 && <g transform={'translate('+x+' '+(i===1?121:79)+')'}>
+            {bar(-59,0,118,37,c.violet)}
+            {text(0,24,'Hypervisor')}
+            {[-30,30].map(dx=><g key={dx}>{bar(dx-28,-42,56,37)}{text(dx,-18,'Guest')}</g>)}
+          </g>}
+        </g>
+      })}
+    </>,
+  ],
   'virtualisation-and-placement': [
     'Separate guests, one outside path',
-    'Each guest has a kernel and a virtual network adapter. Both adapters reach the same virtual switch. Cutting its physical uplink removes both guests’ outside path.',
+    'Each guest has a kernel and a virtual network adapter. Both adapters reach the same virtual switch. Cutting the physical uplink disconnects both guests from the outside. The dashed outline marks the shared host. Losing the host stops both guests.',
     339,
     Virtualisation,
+  ],
+  'core-turns': [
+    'Sixteen virtual processors share eight cores',
+    'Each letter represents one vCPU of that guest. With just A and B busy, all eight run. When C and D join, eight wait while the others run. Swapping groups each turn gives equal shares here.',
+    240,
+    () => <>
+      {text(112,23,'8 physical cores')}
+      {text(304,23,'Waiting')}
+      {[['Only A and B busy','AAAABBBB',''],['All busy · first turn','AAAABBBB','CCCCDDDD'],['All busy · next turn','CCCCDDDD','AAAABBBB']].map(([label,run,wait],i)=>
+        <g key={label} transform={'translate(0 '+(i*68+47)+')'}>
+          {text(14,0,label,c.ink,'start')}
+          {[run,wait].map((jobs,j)=><g key={j}>
+            {Array.from(jobs,(name,k)=><g key={k}>
+              {bar(14+192*j+k*23,9,20,29,j?c.muted:c.primary,j?0:.23,j?'4 3':undefined)}
+              {text(24+192*j+k*23,29,name)}
+            </g>)}
+          </g>)}
+          {!wait && text(298,30,'None',c.muted)}
+        </g>)}
+    </>,
   ],
   'guest-reserve': [
     'How a fifth guest crosses the limit',
@@ -324,8 +390,8 @@ export const hosts = {
   ],
   'mirror-stripe': [
     'Remove the second drive',
-    'Mirroring keeps both pages on the first drive. Simple striping leaves only page A. Both examples lose drive two.',
-    191,
+    'Drive 2 fails in all three cases. The mirror still has both pages. The stripe loses B. The third drive holds a check value so B can be rebuilt. This simple sum illustrates recovery. Real bitwise parity takes one block of space per group.',
+    337,
     () => (
       <>
         {['Mirror', 'Stripe'].map((s, i) => (
@@ -342,6 +408,16 @@ export const hosts = {
             {text(105 + 190 * i, 170, i ? '1 of 2 pages' : '2 of 2 pages')}
           </g>
         ))}
+        {path('M20 185H380',c.grid)}
+        {text(200,209,'Parity · simple sum for illustration')}
+        {['A = 5','B lost','Check = 8'].map((v,i)=><g key={v}>
+          {disc(63+137*i,242,i===1?c.muted:c.violet)}
+          {i===1 && mark(200,242,false)}
+          {text(63+137*i,279,v)}
+        </g>)}
+        {arrow(83,242,177,242,c.secondary)}
+        {arrow(317,242,223,242,c.secondary)}
+        {text(200,312,'Rebuild B · 8 − 5 = 3',c.secondary)}
       </>
     ),
   ],

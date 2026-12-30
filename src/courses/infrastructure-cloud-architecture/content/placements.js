@@ -10,11 +10,14 @@ const placements = {
     'Size the working set as well as the processor': 'memory-fit',
   },
   'data-centre-dependencies': {
+    'Facilities supply the conditions for operation': 'battery-gap',
     'Draw independent paths and shared dependencies': 'data-centre-dependencies',
     'Distinguish spare capacity and safe maintenance': 'feed-margin',
   },
   'virtualisation-and-placement': {
+    'Compare bare metal with full virtualisation': 'host-stacks',
     'Trace the guest and its virtual network': 'virtualisation-and-placement',
+    'Share eight physical cores': 'core-turns',
     'Reserve by resource and placement': 'guest-reserve',
   },
   'data-infrastructure-introduction': {

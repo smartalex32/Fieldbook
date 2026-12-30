@@ -127,8 +127,8 @@ function ServerBoard() {
           width="17"
           height="17"
           rx="2"
-          fill={compute}
-          fillOpacity=".45"
+          fill={index === 7 ? c.accent : compute}
+          fillOpacity={index === 7 ? 1 : .45}
         />
       ))}
       <Label x={74} y={124} weight={700}>
@@ -170,12 +170,11 @@ function ServerBoard() {
       <Label x={298} y={106} anchor="start" size={13} weight={500} tone={c.muted}>
         4 modules
       </Label>
-      <Arrow x1={132} y1={100} x2={228} y2={100} color={data} width={3} doubleEnded />
-      <Label x={180} y={92} size={13.5} tone={data}>
-        memory bus
-      </Label>
-      {/* I/O */}
-      <Arrow x1={74} y1={154} x2={74} y2={194} color={control} width={3} doubleEnded />
+      <Wire d="M130 97H232" tone={neutral} width={24} />
+      <Label x={180} y={54} size={13.5} tone={data}>Memory bus</Label>
+      <Label x={180} y={77} size={14} tone={c.accent}>2 · Read</Label>
+      <Label x={180} y={132} size={14} tone={c.accent}>1 · Store</Label>
+      <Wire d="M74 152V196" tone={neutral} width={10} />
       <Label x={84} y={179} anchor="start" size={13.5} tone={control}>
         Data bus
       </Label>
@@ -187,7 +186,7 @@ function ServerBoard() {
       <Label x={226} y={232} size={13} weight={650}>
         Drive
       </Label>
-      <Arrow x1={138} y1={219} x2={180} y2={219} color={control} width={2.4} doubleEnded />
+      <Wire d="M136 219H182" tone={neutral} width={10} />
       <rect x="304" y="196" width="66" height="46" rx="4" fill={c.surface} stroke={c.ink} strokeWidth="1.4" />
       <rect x="370" y="207" width="18" height="24" rx="2" fill={c.surfaceMuted} stroke={c.ink} strokeWidth="1.4" />
       <Label x={337} y={224} weight={700}>
@@ -195,12 +194,13 @@ function ServerBoard() {
       </Label>
       <Wire d="M74 242V258H337V244" tone={control} width={2.4} />
       <Head x={337} y={244} dir="up" tone={control} />
-      <Wire d="M226 199V132H207V104" tone={c.accent} width={3} />
-      <Arrow x1={207} y1={104} x2={234} y2={104} color={c.accent} width={3} />
-      <Arrow x1={232} y1={72} x2={120} y2={72} color={c.accent} width={3} />
-      <Label x={238} y={179} anchor="start" tone={c.accent}>
-        100 MB/s
-      </Label>
+      <Arrow x1={182} y1={219} x2={137} y2={219} color={c.accent} width={3} />
+      <Wire d="M74 196V148H126V103H232" tone={c.accent} width={3} />
+      <Head x={74} y={160} dir="up" tone={c.accent} />
+      <Head x={232} y={103} dir="right" tone={c.accent} />
+      <Arrow x1={232} y1={91} x2={116} y2={91} color={c.accent} width={3} />
+      <Wire d="M159 211V190H192" tone={c.accent} width={1.5} />
+      <Label x={198} y={194} size={14} tone={c.accent} anchor="start">100 MB/s</Label>
       <Label x={200} y={295}>
         20 MB per tile · drive to memory to core
       </Label>
@@ -209,6 +209,7 @@ function ServerBoard() {
 }
 
 function Rack({ x, y, label, feed }) {
+  const off = c.muted;
   return (
     <g>
       <rect x={x} y={y} width="110" height="112" rx="4" fill={c.surface} stroke={c.ink} strokeWidth="1.6" />
@@ -220,12 +221,12 @@ function Rack({ x, y, label, feed }) {
             width="90"
             height="13"
             rx="2"
-            fill={compute}
+            fill={off}
             fillOpacity=".18"
-            stroke={compute}
+            stroke={off}
             strokeWidth="1"
           />
-          <circle cx={x + 92} cy={y + 16.5 + unit * 18} r="2" fill={compute} />
+          <circle cx={x + 92} cy={y + 16.5 + unit * 18} r="2" fill={off} />
         </g>
       ))}
       <rect
@@ -234,9 +235,9 @@ function Rack({ x, y, label, feed }) {
         width="90"
         height="16"
         rx="2"
-        fill={control}
+        fill={off}
         fillOpacity=".25"
-        stroke={control}
+        stroke={off}
         strokeWidth="1.2"
       />
       <HaloLabel x={x + 55} y={y + 97} size={13} weight={650} fill={c.ink} strokeWidth={0}>
@@ -245,7 +246,7 @@ function Rack({ x, y, label, feed }) {
       <Label x={x + 55} y={y + 132}>
         {label}
       </Label>
-      <Label x={x + 47} y={y - 14} anchor="end" size={13} tone={power} weight={600}>
+      <Label x={x + 47} y={y - 14} anchor="end" size={13} tone={off} weight={600}>
         {feed}
       </Label>
     </g>
@@ -281,33 +282,14 @@ function DataCentre() {
         by A and B
       </Label>
       <Cross x={281} y={51} size={11} />
-      <Wire d="M200 80V96M95 96H305M95 96V142M305 96V142" tone={power} width={2.4} />
-      <Head x={95} y={142} tone={power} />
-      <Head x={305} y={142} tone={power} />
+      <Wire d="M200 80V96M95 96H305M95 96V146M305 96V146" tone={c.muted} dash="5 4" />
+      <Cross x={95} y={143} />
+      <Cross x={305} y={143} />
       <Rack x={40} y={150 - 4} label="Rack A" feed="feed A" />
       <Rack x={250} y={150 - 4} label="Rack B" feed="feed B" />
-      <rect
-        x="154"
-        y="218"
-        width="92"
-        height="40"
-        rx="6"
-        fill={control}
-        fillOpacity=".14"
-        stroke={fault}
-        strokeWidth="1.8"
-        strokeDasharray="5 3"
-      />
-      <HaloLabel x={200} y={243} size={14} weight={650} fill={c.ink} strokeWidth={0}>
-        Upstream
-      </HaloLabel>
-      <Wire d="M140 238H154M246 238H260" tone={control} width={2.4} />
-      <Tag x={200} y={274} anchor="middle" tone={control}>
-        NETWORK
-      </Tag>
-      <Label x={200} y={294} size={13} tone={fault} weight={650}>
-        one shared uplink
-      </Label>
+      <Box x={156} y={209} w={88} h={53} lines={['Upstream', 'switch']} tone={control} size={14} />
+      <Wire d="M140 238H156M244 238H260" tone={c.muted} dash="3 3" />
+      <Label x={200} y={299} tone={fault}>0 of 2 racks powered</Label>
     </>
   );
 }
@@ -375,6 +357,7 @@ function Virtualisation() {
         strokeDasharray="5 3"
       />
 
+      <Label x={144} y={204} tone={fault} size={14}>Shared by both VMs</Label>
       <rect
         x="12"
         y="210"
