@@ -40,7 +40,13 @@ export default {
       {arrow(289,173,67)}
     </g>)}
     {label(200,252,'When does the dye arrive?')}
-    {box(45,275,310,44,blue)}{repeat(20,i=>dot(85+24*Math.sin(i),297+14*Math.cos(2*i),violet,3))}
+    {box(45,275,310,44,blue)}
+    <ellipse cx="85" cy="297" rx="27" ry="16" fill={violet} opacity=".16"/>
+    {repeat(30,i=>{
+      const radius = Math.sqrt((i+.5)/30);
+      const angle = i*Math.PI*(3-Math.sqrt(5));
+      return dot(85+25*radius*Math.cos(angle),297+14*radius*Math.sin(angle),violet,2.4);
+    })}
     {arrow(144,297,74)}{line('M322 261V296',axis,4)}{dot(322,296,green)}{label(278,301,'Probe')}
   </>, 'Three questions at the water station', 'The taps compare pressures. The lines round the housing show flow direction. The downstream probe records the passage of a dye patch.'],
   'pressure-zeros': [291, () => <>

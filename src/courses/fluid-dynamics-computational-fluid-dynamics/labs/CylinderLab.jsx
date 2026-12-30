@@ -75,6 +75,7 @@ function FieldBench({ speed, angle, particles }) {
     })}
     <Tag x={centre[0]} y={centre[1] + 5} size={14} mono>{angle + '°'}</Tag>
     <Tag x={centre[0]} y={271} size={14} fill={ink.suction}>Suction over the shoulders</Tag>
+    <path d="M74 274L156 146M326 274L244 146" stroke={ink.reference} strokeWidth="1.3" strokeDasharray="4 3" fill="none"/>
     <Tag x={toX(-1)-10} y={292} anchor="end" size={15} fill={ink.reference}>Front · 180°</Tag>
     <Tag x={toX(1)+10} y={292} anchor="start" size={15} fill={ink.reference}>Rear · 0°</Tag>
   </Schematic>;

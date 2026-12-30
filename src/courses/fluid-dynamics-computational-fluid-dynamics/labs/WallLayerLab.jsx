@@ -29,24 +29,21 @@ function PlateBench({ fluid, speed, distance }) {
   const count = Math.max(2, Math.min(8, Math.floor(thickness / 7)));
   const probeHeights = samples(1 / count, 1, count);
   const transitionAt = 5e5 * nu / speed;
-  // Keep the entire reading above the sloping edge and to one side of the transition line.
-  const screen = transitionAt <= .5 ? px(transitionAt) : Infinity;
-  let leftEdge = station > 250 ? station - 103 : station + 6;
-  if (screen >= leftEdge - 5 && screen < leftEdge + 105) {
-    leftEdge = screen > 210 ? screen - 108 : screen + 9;
-  }
-  const labelY = edge(Math.min(.5, (leftEdge + 99 - left) * .5 / (right - left))) - 17;
+  // Leave a gap in the transition guide where it would cross the station reading.
+  const screen = px(transitionAt);
+  const nearReading = Math.abs(screen - station) < 65;
   const exaggeration = lift / ((right - left) / 0.5);
   return <Schematic height={250} label={'Side view of a smooth plate with the 99 percent layer edge growing downstream and the velocity profile at ' +
     distance.toFixed(2) + ' m'}>
-    {[70, 102, 134].map(y => <Arrow key={y} x1={8} y1={y - 54} x2={56} y2={y - 54} color={ink.fluid} width={1.8} head={6.5} />)}
-    <Tag x={8} y={102} anchor="start" size={13} fill={ink.muted}>U</Tag>
+    {[72, 94, 116].map(y => <Arrow key={y} x1={8} y1={y} x2={56} y2={y} color={ink.fluid} width={1.8} head={6.5} />)}
+    <Tag x={8} y={138} anchor="start" size={13} fill={ink.muted}>U</Tag>
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L')} fill="none" stroke={ink.tracer} strokeWidth="2.2" strokeDasharray="6 4" />
     <path d={'M' + plateStations.map(x => px(x) + ' ' + edge(x)).join('L') + `L${right} ${wall}L${left} ${wall}Z`} fill={ink.tracer} fillOpacity="0.1" />
     {transitionAt <= 0.5 && <>
-      <path d={`M${px(transitionAt)} ${wall}V44`} stroke={ink.limit} strokeWidth="2" strokeDasharray="8 3 2 3" />
-      <Tag x={Math.min(px(transitionAt), 300)} y={36} size={13} fill={ink.limit}>Transition screen</Tag>
+      <path d={`M${screen} ${wall}V${nearReading ? 70 : 35}`} stroke={ink.limit} strokeWidth="2" strokeDasharray="8 3 2 3" />
+      <Tag x={Math.min(screen, 318)} y={25} size={13} fill={ink.limit}>Transition screen</Tag>
     </>}
+    <line x1={station} x2={station} y1="64" y2={wall - thickness - 14} stroke={ink.tracer} strokeWidth="1.2" />
     <path d={`M${station} ${wall}V${wall - thickness - 14}`} stroke={ink.muted} strokeDasharray="2 3" />
     {probeHeights.map(fraction => {
       const height = thickness * fraction;
@@ -57,7 +54,7 @@ function PlateBench({ fluid, speed, distance }) {
     <rect x={left} y={wall} width={right - left} height="7" fill={ink.wall} />
     <path d={`M${left} ${wall}l-6 7h6`} fill={ink.wall} />
     <Tag x={station} y={wall + 26}>{'x ' + distance.toFixed(2) + ' m'}</Tag>
-    <Tag x={leftEdge} y={labelY} anchor="start" size={14} mono fill={ink.tracer}>{'δ₉₉ ' + (1000 * thickness / lift).toFixed(2) + ' mm'}</Tag>
+    <Tag x={station} y={56} size={14} mono fill={ink.tracer}>{'δ₉₉ ' + (1000 * thickness / lift).toFixed(2) + ' mm'}</Tag>
     <Tag x={left} y={wall + 46} anchor="start" size={13} fill={ink.muted}>{'Leading edge · heights × ' + exaggeration.toFixed(0)}</Tag>
 
   </Schematic>;

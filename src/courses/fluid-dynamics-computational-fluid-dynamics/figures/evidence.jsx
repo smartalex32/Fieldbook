@@ -66,8 +66,8 @@ export default {
   'held-out-run': [231, () => <>
     {repeat(2,i=><g transform={'translate(0 '+i*108+')'}>
       {label(105,23,i?'Run 2 · held out':'Run 1 · calibration')}
-      {line('M22 38V96H186')}{line('M27 90Q70 83 111 65T180 45',green,2.5)}
-      {repeat(5,j=>dot(38+32*j,[87,83,64,59,44][j]+(i?6:0),blue))}
+      {line('M22 38V96H186')}{line('M27 90Q110 86 180 39',green,2.5)}
+      {repeat(5,j=>dot(38+32*j,(i?[87,89,73,68,54]:[88,83,78,62,50])[j],blue))}
       {arrow(196,69,44)}{label(314,64,i?'Test the':'Fit the')}
       {label(314,87,i?'same curve':'curve')}
     </g>)}

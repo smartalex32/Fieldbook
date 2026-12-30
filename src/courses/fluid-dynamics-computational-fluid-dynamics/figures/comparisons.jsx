@@ -90,9 +90,9 @@ export function Work() {
 export function Flap({ state: { travel, clearance } = flap(400) }) {
   const tip = 52 + 7 * travel;
   return <>
-    {line('M21 29V192H385',axis,5)}{line('M21 52H250',axis,2,'6 4')}
+    {line('M21 29V75M21 192H385',axis,5)}{line('M21 52H250',axis,2,'6 4')}
     {label(110, 32, 'Unloaded flap')}
-    {arrow(42,155,80)}{label(78,141,'Flow',blue)}
+    {arrow(21,155,92)}{label(67,141,'Flow',blue)}
     {line('M21 52C97.33 52 173.67 '+(52+3.5*travel)+' 250 '+tip,blue,6)}
     {arrow(250, tip-55, 0, 50, amber)}{label(286, tip-24, '2 N',amber)}
     {arrow(324, tip, 0, 192-tip, green,true)}{line('M256 '+tip+'H342',green,1.5,'3 4')}

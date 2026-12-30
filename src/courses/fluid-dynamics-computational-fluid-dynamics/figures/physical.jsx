@@ -142,7 +142,7 @@ export default {
   'force-directions': [287, () => <>
     {arrow(53,29,94)}{label(251,35,'Incoming flow')}
     <circle cx="99" cy="149" r="46" stroke={axis} strokeWidth="3" fill="none"/>
-    {repeat(3,i=><>{arrow(10,129+20*i,42,0,amber)}{arrow(163,129+20*i,-16,0,amber)}</>)}
+    {repeat(2,i=><>{arrow(13,132+34*i,42,0,amber)}{arrow(159,132+34*i,-16,0,amber)}</>)}
     {label(49,89,'High')}{label(149,89,'Low')}{arrow(91,149,81,0,green)}
     {label(99,226,'Pressure drag',green)}
     {line('M215 151Q228 100 383 151Q265 174 215 151Z',axis,3,null,blue)}
