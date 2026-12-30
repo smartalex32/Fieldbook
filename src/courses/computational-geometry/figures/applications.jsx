@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { doorway } from '../labs/constructions.js';
 import { Areas, Boundary, Tetrahedron } from './foundations.jsx';
-import { blue, grey, label, orange, plane, teal } from './parts.jsx';
+import { blue, grey, label, minus, orange, pair, plane, teal } from './parts.jsx';
 
 export function Door({ margin = 10, bare = false }) {
   const clip = useId();
@@ -68,7 +68,7 @@ function Check() {
               6,
             )}
             {p.text([-0.96, y], width.toFixed(2) + ' m')}
-            {p.text([0.97, y], (spare > 0 ? '+' : '') + spare.toFixed(2) + ' m')}
+            {p.text([0.97, y], (spare > 0 ? '+' : '') + minus(spare.toFixed(2)) + ' m')}
           </g>
         );
       })}

@@ -122,7 +122,7 @@ export default {
       Component: lazy(() => import('./labs/SurfaceLabs.jsx').then(module => ({ default: module.MeshLab }))),
     },
     field: {
-      title: 'Signed distance and sampled contours',
+      title: 'Trace a contour from samples',
       Component: lazy(() => import('./labs/SurfaceLabs.jsx').then(module => ({ default: module.FieldLab }))),
     },
   },

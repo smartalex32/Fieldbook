@@ -133,12 +133,12 @@ export function FieldLab({ initialField = 'circle' }) {
           <Arrow x1={x(0)} x2={x(result.expectedRadius)} y1={y(0)} y2={y(0)} color={c.primary} head={8} />
         </> : <>
           <polygon points={polygonPoints(saddleCorners, x, y)} fill="none" stroke={c.muted} />
-          {saddleCorners.map((point, i) => <Mark key={i} point={point} x={x} y={y} label={cornerLabels[i]} square />)}
+          {saddleCorners.map((point, i) => <Mark key={i} point={point} x={x} y={y} label={cornerLabels[i]} below={i < 2} square />)}
         </>}
         {result.segments.map((points, i) => <Segment key={i} points={points} x={x} y={y} tone={c.secondary} />)}
         {!circle && result.segments.flat().filter(([px, py]) => px === 0 || px === 1 || py === 0 || py === 1)
           .map((point, i) => <Mark key={i} x={x} y={y} point={point} tone={c.accent} />)}
-        {!circle && result.saddle && <Mark point={result.saddle} x={x} y={y} label="Tie" tone={c.accent} />}
+        {!circle && result.saddle && <Mark point={result.saddle} x={x} y={y} label="Tie" dx={21} below tone={c.accent} />}
       </g>}
     </Plane>
   </Lab>;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { controls, quadratic, quarterCircle, rectangle, saddleCorners, saddleValues, sample } from '../labs/constructions.js';
 import { cellContour, circleDistance } from '../labs/surfaces.js';
-import { blue, grey, label, orange, plane, teal } from './parts.jsx';
+import { blue, grey, label, minus, orange, pair, plane, teal } from './parts.jsx';
 
 export function Profile({ t = 0.5, steps = true, lab = false }) {
   const p = plane(42, 207, 79),
@@ -65,9 +65,10 @@ function Field({ distance = false }) {
       {[0, 1, 2].map((x) => (
         <g key={x}>
           {p.dot([x, 0], x + ' m', x === 1 ? 20 : 0, 21)}
-          {p.text([x, 0], distance ? circleDistance(x, 0, 1) + ' m' : x * x - 1 + ' m²', x === 1 ? 20 : 0, -23)}
+          {p.text([x, 0], distance ? (x===2?'+':'')+minus(circleDistance(x, 0, 1)) + ' m' : minus(x*x-1) + ' m²', x === 1 ? 20 : 0, -23)}
         </g>
       ))}
+      {label(300,49,distance?'Signed distance':'Squared rule')}
       {label(148, 226, 'Radius 1 m', teal)}
       {label(298, 182, 'Position along x')}
     </>
@@ -82,7 +83,7 @@ function Saddle() {
       <g key={level}>
         {p.shape(saddleCorners, grey, 0.04)}
         {saddleCorners.map((v, j) => (
-          <g key={j}>{p.text(v, saddleValues[j], 0, v[1] ? -15 : 15)}</g>
+          <g key={j}>{p.text(v, minus(saddleValues[j]), 0, v[1] ? -15 : 15)}</g>
         ))}
         {segments.map((line, j) => (
           <g key={j}>
@@ -92,17 +93,105 @@ function Saddle() {
           </g>
         ))}
         {saddle && p.ring(saddle, 0.09, blue)}
-        {p.text([0.5, 1], 'Level ' + level, 0, -44)}
+        {p.text([0.5, 1], 'Level ' + minus(level), 0, -44)}
         {p.text([0.5, 0], ['To right', 'Four meet', 'To left'][i], 0, 48)}
       </g>
     );
   });
 }
 
+// The middle control of seven moves vertically. Both curves have x = 5t.
+// Open quadratic knots 0,0,0,1,2,3,4,5,5,5 put this control over [1,4].
+function Influence(){
+ return pair(i=>{
+ const p=plane(20,170,32)
+ const curve=sample(t=>{
+ const x=5*t, d=Math.abs(x-2.5)
+ const weight=i?(d<.5?.75-d*d:.5*Math.max(0,1.5-d)**2):20*t**3*(1-t)**3
+ return [x,3.5*weight]
+ })
+ return <>
+ {label(100,22,i?'B-spline':'Bézier')}
+ {i===1&&p.box(1,-.12,3,3.96,teal,.12,true)}
+ {p.line([[0,0],[5,0]],grey,true)}
+ {p.line(curve,blue)}
+ {p.arrow([2.5,0],[2.5,3.5],orange,true)}
+ {p.dot([2.5,3.5])}
+ {(i?[0,.5,1.5,2.5,3.5,4.5,5]:[0,5/6,10/6,2.5,20/6,25/6,5]).map(x=><g key={x}>{p.dot([x,0],undefined,0,0,grey)}</g>)}
+ {i?[0,1,2,3,4,5].map(x=><g key={x}>{p.text([x,0],x,0,23)}</g>):label(100,194,'Whole interval')}
+ {i===1&&label(100,218,'Knot positions')}
+ </>
+ })
+}
+
+function Combinations(){
+ const clip=React.useId()
+ return pair(i=>{
+ const p=plane(82,108,60)
+ return <>
+ {label(100,20,i?'Intersection':'Union')}
+ <clipPath id={clip+i}><circle cx="82" cy="108" r="60"/></clipPath>
+ <g clipPath={i?'url(#'+clip+i+')':undefined}><circle cx="118" cy="108" r="60" fill={teal} opacity=".3"/></g>
+ {!i&&<circle cx="82" cy="108" r="60" fill={teal} opacity=".3"/>}
+ {p.ring([0,0],1,blue,false,0)}
+ {p.ring([.6,0],1,grey,true,0)}
+ {p.dot([-.8,0],'P',14,-15)}
+ {label(100,194,i?'max = +0.4 m':'min = −0.2 m')}
+ {label(100,217,i?'Outside':'Inside')}
+ </>
+ })
+}
+
+function Corner(){
+ const p=plane(165,194,37)
+ return <>
+ {p.box(-2.5,-1,2.5,1,teal)}
+ {p.line([[0,0],[0,4],[3,4]],grey,true)}
+ {p.line([[0,0],[3,4]],orange)}
+ {p.dot([3,4],'(3, 4)',32,0)}
+ {p.dot([0,0],'Corner',35,21)}
+ {p.text([0,2],'4 m',-23)}
+ {p.text([1.5,4],'3 m',0,-20)}
+ {p.text([1.5,2],'5 m',33)}
+ </>
+}
+
+function Cube(){
+ const p=plane(125,153,99)
+ const back=[[0,0],[1,0],[1,1],[0,1]]
+ const front=back.map(([x,y])=>[x+.46,y+.31])
+ return <>
+ {p.shape(back,blue,.05)}
+ {p.shape(front,blue,.05)}
+ {back.map((a,i)=><g key={i}>{p.line([a,front[i]],grey)}</g>)}
+ {p.shape([[0,.5],[.5,0],[.23,.155]],orange,.65)}
+ {p.dot([0,0],'−1',-22,5)}
+ {p.dot([1,0],'+1',19,4,blue)}
+ {p.dot([0,1],'+1',-22,4,blue)}
+ {p.dot(front[0],'+1',21,-12,blue)}
+ {pair(i=>{
+ const q=plane(44,334,111)
+ const a=[0,.5],b=[.5,1],c=[1,.5],d=[.5,0]
+ return <>
+ {label(100,195,i?'Gap':'Match')}
+ {q.box(0,0,1,1,grey,.04)}
+ {i===1&&q.shape([a,b,c,d],orange,.2)}
+ {q.line([a,b],blue,false,5)}{q.line([c,d],blue,false,5)}
+ {q.line([a,i?d:b],orange,true)}{q.line([c,i?b:d],orange,true)}
+ {[a,b,c,d].map((v,j)=><g key={j}>{q.dot(v,undefined,0,0,grey)}</g>)}
+ </>
+ })}
+ </>
+}
+
 export default {
+  'cube-pairing': ['Match the cut across a shared face', 'With one −1 corner and seven +1 corners the zero surface cuts three edges halfway. Join the crossings to form a triangle. Below, two cubes trace the same shared face in solid and dashed lines. Different pairings leave a gap.', 355, Cube],
+  'corner-distance': ['How far to the corner?', 'The shaded region continues left and down. The larger of the two separate readings is 4 m. The shortest trip to the region covers the diagonal, 5 m.', 253, Corner],
+  'combined-fields': ['One point, two answers', 'Both disks have radius 1 m. P is 0.8 m from the solid circle’s centre and 1.4 m from the dashed circle’s centre. The signed readings are −0.2 and +0.4 m. The shading shows what each rule keeps.', 238, Combinations],
+  'local-influence': ['Lift one handle by the same amount', 'The grey dots start on a line. Lifting the middle one changes the Bézier curve everywhere between the ends. The quadratic B-spline changes only between knots 1 and 4, inside the shading.', 240, Influence],
   'handle-lift': [
     'The handle sits above the curve',
-    'At halfway the middle control has weight 2 × 0.5² = 0.5. A handle 2 m high pulls the curve up by 1 m.',
+    'At halfway the curve reaches 1 m, half the height of the 2 m handle. The handle pulls the curve towards it without touching it.',
     277,
     () => <Profile steps={false} />,
   ],
@@ -120,7 +209,7 @@ export default {
   ],
   'rational-arc': [
     'A circular corner from three weighted controls',
-    'Use weights 1, √0.5 and 1. Halfway along the parameter both coordinates equal (1 + √2) ÷ (2 + √2) ≈ 0.7071 m. Their squares add to 1 m².',
+    'Use weights 1, √0.5 and 1. At t = 0.5 both coordinates equal (1 + √2) ÷ (2 + √2) ≈ 0.7071 m. Their squares add to 1 m².',
     261,
     () => {
       const p = plane(96, 217, 178);
@@ -137,7 +226,7 @@ export default {
           )}
           {p.line(sample(quarterCircle))}
           {p.line([[0, 0], quarterCircle(0.5)], teal)}
-          {p.dot(quarterCircle(0.5), 'Halfway', 87, 0)}
+          {p.dot(quarterCircle(0.5), 't = 0.5', 53, 12)}
           {p.dot([0, 1], '(0, 1)', -37, 0, grey)}
           {p.dot([1, 1], '(1, 1)', 31, 0, grey)}
           {p.dot([1, 0], '(1, 0)', 31, 0, grey)}

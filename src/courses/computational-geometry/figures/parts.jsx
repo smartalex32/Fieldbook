@@ -6,6 +6,7 @@ export const blue = c.primary,
   teal = c.secondary,
   orange = c.accent,
   grey = c.muted;
+export const minus = (value) => String(value).replace(/^-/, '−');
 export const label = (x, y, text, fill = c.ink, anchor = 'middle') => (
   <HaloLabel x={x} y={y} size={15} baseline="middle" anchor={anchor} fill={fill}>
     {text}
