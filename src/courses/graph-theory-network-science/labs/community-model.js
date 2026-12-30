@@ -1,4 +1,4 @@
-import { clustering, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
+import { clustering, degrees, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
 
 // Planted partition (stochastic block model): blocks of equal size, link probability
 // pIn inside a block and pOut between blocks.
@@ -117,6 +117,45 @@ export function randIndex(nodes, first, second) {
   return pairs ? agree / pairs : 1;
 }
 
+// Each undirected link supplies both ordered degree pairs, including two
+// identical observations when its endpoints have the same degree.
+export function degreePairs(graph) {
+  const degree = degrees(graph);
+  const counts = new Map();
+  for (const [u, v] of graph.edges) {
+    for (const [a, b] of [[u, v], [v, u]]) {
+      const x = degree[a].total, y = degree[b].total;
+      const key = x + ',' + y;
+      if (!counts.has(key)) counts.set(key, { x, y, count: 0 });
+      counts.get(key).count++;
+    }
+  }
+  return [...counts.values()];
+}
+
+export function meanNeighbourDegrees(pairs) {
+  const totals = new Map();
+  for (const {x, y, count} of pairs) {
+    const row = totals.get(x) ?? {sum: 0, count: 0};
+    row.sum += y*count;
+    row.count += count;
+    totals.set(x, row);
+  }
+  return [...totals].sort(([a],[b])=>a-b).map(([x,row])=>[x,row.sum/row.count]);
+}
+
+// Randomly permuting one partition preserves each group's size. A random
+// pair agrees when both partitions put it together, or both put it apart.
+export function chanceAgreement(nodes, first, second) {
+  const same = labels => {
+    const sizes = new Map();
+    for (const node of nodes) sizes.set(labels[node], (sizes.get(labels[node]) ?? 0) + 1);
+    return [...sizes.values()].reduce((sum, n)=>sum+n*(n-1),0)/(nodes.length*(nodes.length-1));
+  };
+  const a = same(first), b = same(second);
+  return a*b + (1-a)*(1-b);
+}
+
 // Count triangles after collapsing direction and multiplicity and dropping loops.
 export function triangleCount(graph) {
   return clustering(graph).triangles;
@@ -133,6 +172,7 @@ export function communityLab({ pIn, pOut, resolution, seed }) {
     detectedQ: modularity(graph, community, resolution),
     plantedQ: modularity(graph, graph.planted, resolution),
     singletonQ: modularity(graph, singletons, resolution),
+    chance: chanceAgreement(graph.nodes, community, graph.planted),
     agreement: randIndex(graph.nodes, community, graph.planted),
     assortativity: degreeAssortativity(graph),
     triangles: triangleCount(graph),

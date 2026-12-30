@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import React from 'react';
 import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -9,7 +10,7 @@ import remarkMath from 'remark-math';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/coordinate-systems-transformations/course.js';
 import {
-  add, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
+  add, cameraCoordinates, dot, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
   cartesianFromCylindrical, cartesianFromSpherical, eulerRotation, identity, inverseRigid, multiply, polarJacobian, project,
   quaternionRotation, radians, rigidTransform, scale, slerp, subtract, transformCovariance, transpose, yawPaths,
 } from '../src/courses/coordinate-systems-transformations/labs/geometry.js';
@@ -17,7 +18,7 @@ import {
   ecefToEnu, ecefToEnuBasis, ecefToToyInertial, enuToNed, geodeticToEcef, station, wgs84,
 } from '../src/courses/coordinate-systems-transformations/labs/earth.js';
 import {
-  covarianceContour, stationChain, yawCovariance,
+  covarianceContour, mastPlan, stationChain, yawCovariance,
 } from '../src/courses/coordinate-systems-transformations/labs/station.js';
 
 function near(actual, expected, tolerance = 1e-10) {
@@ -246,4 +247,155 @@ test('SLERP and raw traces sample the same instant across the display boundary',
   const full = yawPaths(-180, 180, false);
   near(full.paths[50].short, [-1, 0, 0]);
   near(full.paths[50].raw, [1, 0, 0]);
+});
+
+import {
+  turn, ruler, hinge, picture, pinTip, orderProbe, stored, equatorialTravel, swept,
+  turnedAxes, reflectedAxes, localGlobe, anchorDifference, storedQuarterTurn, secondTurn,
+} from '../src/courses/coordinate-systems-transformations/labs/illustrations.js';
+
+test('an active turn and a change of ruler use opposite signs', () => {
+  near(turn(90),[[-1,2],[1,-2]]);
+  for (const angle of [-180,0,180]) near(...turn(angle));
+  for (let a=-180;a<=180;a++) {
+    const [x,y,z]=hinge(a);
+    near(x+y,1);
+    near(Math.hypot(x-.5,y-.5,z),Math.SQRT1_2);
+    near(z,-Math.sin(radians(a))/Math.SQRT2);
+  }
+});
+test('global rounding loses centimetres and the equator moves about 465 metres per second',()=>{
+  near([.02,.25,.26,.75,1].map(d=>stored(d)[0]),[0,0,.5,1,1]);
+  near(stored(.02)[1],.02,1e-8);
+  near(equatorialTravel(1),465.10108489755,1e-7);
+  near(swept(0,Math.PI/2,7).at(-1),[0,7]);
+});
+
+test('a tangent frame measures a drop at constant spherical height', async () => {
+  const { tangentDrop } = await import('../src/courses/coordinate-systems-transformations/labs/illustrations.js');
+  const r = 6371000;
+  for (const length of [0, 10000, 20000, 1000000]) {
+    assert.ok(Math.abs(tangentDrop(length) - (r - r * Math.cos(length / r))) < 1e-8);
+  }
+  assert.ok(Math.abs(tangentDrop(10000) - 7.84806) < 1e-5);
+  assert.ok(1e12 / (2 * r) - tangentDrop(1000000) > 150);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(indexed);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'axis-angle' && term.key === 'v′');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /rotated vector/i);
+});
+
+function cross([a, b, c], [d, e, f]) {
+  return [b * f - c * e, c * d - a * f, a * e - b * d];
+}
+
+// A screen alone loses depth. The signed area of two projected arrows (with
+// SVG y reversed) must equal the towards-viewer component of their cross product.
+function checkCamera(axes, view, elevation = 24, handedness = 1) {
+  const camera = axes.map(v => cameraCoordinates(v, view, elevation));
+  const pixels = axes.map(v => picture(v, 0, 0, 1, view, elevation));
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    const k = (i + 2) % 3;
+    const [x, y] = pixels[i];
+    const [u, v] = pixels[j];
+    near(cross(camera[i], camera[j]), scale(camera[k], handedness));
+    near(y * u - x * v, handedness * camera[k][2]);
+    const positive = applyMatrix(axisAngleRotation(axes[k], Math.PI / 2), axes[i]);
+    near(positive, scale(axes[j], handedness));
+    near(picture(positive, 0, 0, 1, view, elevation), scale(pixels[j], handedness));
+  }
+}
+
+test('the camera preserves handedness and positive quarter turns in every spatial view', () => {
+  for (let view = -180; view <= 180; view++) checkCamera(identity, view);
+  checkCamera(identity, 135, 0);
+  checkCamera(identity, 0, 90);
+  near(pinTip(0), [100, 131]);
+  near(pinTip(90), [188, 219]);
+  near(pinTip(-90), [188, 43]);
+  near(orderProbe('XZ'), [0, 0, 1]);
+  near(orderProbe('ZX'), [-1, 0, 0]);
+});
+
+test('ruler projections add to the fixed tip and the dropped lines are perpendicular', () => {
+  for (let angle = -180; angle <= 180; angle++) {
+    const { axes, readings, fixed, feet } = ruler(angle);
+    near(fixed, [2, 1]);
+    near(add(...feet), fixed);
+    near(axes[0][0] * axes[1][1] - axes[0][1] * axes[1][0], 1);
+    axes.forEach((axis, i) => near(dot(subtract(fixed, feet[i]), axis), 0));
+    near(readings, applyMatrix(axisRotation('Z', radians(-angle)), [2, 1, 0]).slice(0, 2));
+  }
+  near(ruler(90).feet, [[0, 1], [2, 0]]);
+});
+
+test('the illustrated frames, moving hinges and quaternion agree on positive turns', () => {
+  checkCamera(identity, 38, 34); // right hand
+  checkCamera(identity, 28, 30); // raised post
+  checkCamera(identity, 20); // anchor subtraction
+  checkCamera(turnedAxes, 38);
+  checkCamera(reflectedAxes, 38, 24, -1);
+  near(turnedAxes, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]);
+  near(transpose(quaternionRotation(storedQuarterTurn)), turnedAxes);
+  for (const moving of [true, false]) {
+    const [first, hingeAxis] = turnedAxes;
+    near(secondTurn(moving, 0), first);
+    for (let angle = 0; angle <= 90; angle++) {
+      const turn = axisAngleRotation(moving ? hingeAxis : identity[1], radians(angle));
+      near(secondTurn(moving, angle), applyMatrix(turn, first));
+    }
+    for (const sequence of ['ZYX', 'XYZ', 'ZXZ']) {
+      const triad = transpose(eulerRotation(sequence, [40, 90, 15].map(radians), moving));
+      checkCamera(triad, 38);
+      if (moving && sequence === 'ZYX') near(triad[0], [0, 0, -1]);
+    }
+  }
+  near(secondTurn(true, 90), [0, 0, -1]);
+  near(secondTurn(false, 90), [0, 1, 0]);
+});
+
+test('the globe and local frames preserve the tangent plane and the right-hand rule', () => {
+  const { axes, anchor, corners } = localGlobe();
+  checkCamera(identity, 55, 14);
+  checkCamera(axes, 55, 14);
+  near(anchor, [Math.cos(radians(40)), 0, Math.sin(radians(40))]);
+  for (const corner of corners) near(dot(subtract(corner, anchor), anchor), 0);
+  const [east, north, up] = ecefToEnuBasis(0, 0);
+  checkCamera([east, north, up], 42);
+  checkCamera([north, east, scale(up, -1)], 42);
+  const example = anchorDifference();
+  near(subtract(example.point, example.anchor), [2, 4, 6]);
+  near(subtract(example.enlarged, example.anchor), [8e5, 1.6e6, 2.4e6]);
+});
+
+test('the two mast plans follow yaw but keep the same local scale when the base moves', () => {
+  checkCamera(identity, 0, 0);
+  const plan = (bodyEastM, bodyYaw, mountYaw = 0, reach = 4) => mastPlan(stationChain({
+    pointSensorM: [reach, 0, 1], mountYawRad: radians(mountYaw), bodyYawRad: radians(bodyYaw), bodyEastM,
+  }));
+  near(plan(10, 0).sensor, [1, 0, 2]);
+  near(plan(10, 0).tip, [5, 0, 3]);
+  near(plan(10, 90).sensor, [0, 1, 2]);
+  near(plan(10, 90).tip, [0, 5, 3]);
+  for (const east of [0, 10, 12]) {
+    for (const yaw of [-180, -90, 0, 90, 180]) {
+      for (const mounting of [-180, 0, 45, 180]) {
+        for (const reach of [0, 4, 8]) {
+          const { base, sensor, tip } = plan(east, yaw, mounting, reach);
+          near(base, [east, 3, 0]);
+          near(Math.hypot(...sensor.slice(0, 2)), 1);
+          near(Math.hypot(...subtract(tip, sensor).slice(0, 2)), reach);
+          assert.ok(Math.hypot(...tip.slice(0, 2)) < 10);
+        }
+      }
+    }
+  }
 });

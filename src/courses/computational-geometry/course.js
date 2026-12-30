@@ -71,6 +71,20 @@ export default {
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
+    blend: {
+      title: 'Build a curve from straight steps',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.BlendLab }))),
+    },
+    simplify: {
+      title: 'Straighten the surveyed wall',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.SimplifyLab }))),
+    },
+    doorway: {
+      title: 'Reserve space on both sides',
+      Component: lazy(() => import('./labs/DesignLabs.jsx').then(module => ({ default: module.DoorLab }))),
+    },
+    overlay: { title: 'Slide one plot past another', Component: lazy(() => import('./labs/OverlayLab.jsx')) },
+    rail: { title: 'Find the closest fixing', Component: lazy(() => import('./labs/RailLab.jsx')) },
     predicate: {
       title: 'Exact turn and near-band distance',
       Component: lazy(() => import('./labs/PlanarLabs.jsx').then(module => ({ default: module.PredicateLab }))),
@@ -108,7 +122,7 @@ export default {
       Component: lazy(() => import('./labs/SurfaceLabs.jsx').then(module => ({ default: module.MeshLab }))),
     },
     field: {
-      title: 'Signed distance and sampled contours',
+      title: 'Trace a contour from samples',
       Component: lazy(() => import('./labs/SurfaceLabs.jsx').then(module => ({ default: module.FieldLab }))),
     },
   },

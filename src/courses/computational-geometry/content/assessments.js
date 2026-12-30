@@ -46,8 +46,8 @@ export const reviews = {
       ['Seven', 'Eight', 'Nine'], 0, 'Remove ears until one triangle remains. The triangle count is nine minus two.'],
     ['touch', 'clip-and-overlay', 'Two polygons share one edge and no area. What does regularised area intersection preserve?',
       ['The entire shared edge', 'Only the two edge endpoints', 'No output region'], 2, 'Regularisation retains the closure of the intersection’s interior. This intersection has no interior in the plane.'],
-    ['offset', 'offset-and-simplify', 'What is the forbidden centre set for translating a nonsymmetric footprint K around an obstacle A?',
-      ['The sum of A and K', 'The sum of A and reflected K', 'The intersection of A and K'], 1, 'Contact means centre + footprint point = obstacle point, so centre = obstacle point − footprint point.'],
+    ['offset', 'offset-and-simplify', 'What is the forbidden reference-point set for translating a nonsymmetric footprint K around an obstacle A?',
+      ['The sum of A and K', 'The sum of A and reflected K', 'The intersection of A and K'], 1, 'Contact means reference-point position + footprint point = obstacle point, so reference-point position = obstacle point − footprint point.'],
   ]),
   proximity: assessment('review-proximity', 'Check sites, cells and Delaunay edges', [
     ['bisector', 'voronoi-cells', 'Sites at (−3, 2) and (1, 2) m have which bisector?',

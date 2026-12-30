@@ -86,10 +86,9 @@ export function clipSegment([x1, y1], [x2, y2], [xmin, xmax], [ymin, ymax]) {
 }
 
 /** Horizontal display floor drawn on a log axis. */
-export function Floor({ x, y, left, right, value = FLOOR, text = 'display floor 10⁻¹⁶' }) {
+export function Floor({ y, left, right, value = FLOOR }) {
   return <g>
     <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke={tone.muted} strokeWidth="1.4" strokeDasharray="2 3" />
-    <Label x={right - 4} y={y(value) - 6} anchor="end" size={11.5} weight={550} fill={tone.muted} mono>{text}</Label>
   </g>;
 }
 

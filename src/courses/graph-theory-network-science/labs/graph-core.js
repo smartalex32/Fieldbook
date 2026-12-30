@@ -46,6 +46,19 @@ export function bfsDistances(graph, source, { out } = adjacency(graph)) {
   return distance;
 }
 
+// Follow one descending sequence of breadth-first levels back to the source.
+export function shortestRoute(graph, source, target) {
+  const distance = bfsDistances(graph, source);
+  if (!Number.isFinite(distance[target])) return [];
+  const incoming = adjacency(graph).in;
+  const route = [target];
+  while (route.at(-1) !== source) {
+    const end = route.at(-1);
+    route.push(incoming.get(end).find(([u]) => distance[u] === distance[end] - 1)[0]);
+  }
+  return route.reverse();
+}
+
 // Components of the undirected reading (weak components for a directed graph).
 export function components(graph) {
   const undirected = { ...graph, directed: false };
@@ -163,16 +176,16 @@ export function eulerStatus(graph) {
   const connected = components({ ...graph, nodes: withEdges }).length <= 1;
   let status;
   if (!connected) status = 'No Euler trail (edges are disconnected)';
-  else if (odd.length === 0) status = 'Euler circuit exists';
+  else if (odd.length === 0) status = 'Euler tour exists';
   else if (odd.length === 2) status = 'Euler trail exists (between the two odd vertices)';
   else status = 'No Euler trail (' + odd.length + ' odd vertices)';
   return { odd, connected, status };
 }
 
-// Greedy colouring in largest-degree-first order: an upper bound on the chromatic number.
-export function greedyColoring(graph) {
+// By default the lab visits higher-degree vertices first. A timetable may specify its own order.
+export function greedyColoring(graph, visitOrder) {
   const { out } = adjacency({ ...graph, directed: false });
-  const order = [...graph.nodes].sort((a, b) => out.get(b).length - out.get(a).length || a.localeCompare(b));
+  const order = visitOrder ?? [...graph.nodes].sort((a, b) => out.get(b).length - out.get(a).length || a.localeCompare(b));
   const colour = {};
   for (const u of order) {
     const used = new Set(out.get(u).map(([v]) => colour[v]).filter(c => c !== undefined));
@@ -180,7 +193,7 @@ export function greedyColoring(graph) {
     while (used.has(c)) c += 1;
     colour[u] = c;
   }
-  return { colour, count: graph.nodes.length ? Math.max(...Object.values(colour)) + 1 : 0 };
+  return { colour, order, count: graph.nodes.length ? Math.max(...Object.values(colour)) + 1 : 0 };
 }
 
 // Seeded Mulberry32 generator: identical seeds give identical graphs.

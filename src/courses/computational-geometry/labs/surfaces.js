@@ -22,7 +22,11 @@ export function terrainMesh(subdivisions, diagonal) {
       else faces.push([a, b, d], [b, c, d]);
     }
   }
-  const midpointHeight = diagonal === 'rising' ? vertices[stride + 1][2] / 2 : 0;
+  // The tile centre (1,1) is a vertex on even grids and a diagonal midpoint on odd grids.
+  const low = Math.floor(subdivisions / 2);
+  const high = subdivisions - low;
+  const z = (x,y) => vertices[y * stride + x][2];
+  const midpointHeight = diagonal === 'rising' ? (z(low,low)+z(high,high))/2 : (z(low,high)+z(high,low))/2;
   return { vertices, faces, midpointHeight };
 }
 
@@ -34,11 +38,13 @@ export function meshInspection(vertices, faces) {
         && [...face].every(index => Number.isInteger(index) && index >= 0 && index < vertices.length))) return null;
   const edges = new Map();
   let projectedArea = 0;
+  let surfaceArea = 0;
   const normals = faces.map(face => {
     const [a, b, c] = face.map(index => vertices[index]);
     const normal = cross(subtract(b, a), subtract(c, a));
     const length = Math.hypot(...normal);
     projectedArea += normal[2] / 2;
+    surfaceArea += length / 2;
     face.forEach((start, index) => {
       const end = face[(index + 1) % face.length];
       const key = [Math.min(start, end), Math.max(start, end)].join(',');
@@ -54,7 +60,7 @@ export function meshInspection(vertices, faces) {
     else if (directions[0] !== directions[1]) incidence.shared += 1;
     else incidence.reversed += 1;
   }
-  return { normals, incidence, projectedArea };
+  return { normals, incidence, projectedArea, surfaceArea };
 }
 
 export function circleDistance(x, y, radius) {

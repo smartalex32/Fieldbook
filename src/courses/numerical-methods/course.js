@@ -69,7 +69,11 @@ export default {
   reference,
   capstone,
   labs: {
-    'root-comparison': { title: 'Compare bisection, Newton and secant', Component: lazy(() => import('./labs/Roots.jsx')) },
+    'clock-spacing': { title: 'Add one second to a long count', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'trapezia': { title: 'Refine the flow estimate', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'local-budget': { title: 'Try a step against its allowance', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'offset-steps': { title: 'Follow four adjustments', Component: lazy(() => import('./labs/Experiment.jsx')) },
+    'root-comparison': { title: 'Close in on the root', Component: lazy(() => import('./labs/Roots.jsx')) },
     'linear-convergence': { title: 'Compare residual and solution error', Component: lazy(() => import('./labs/Linear.jsx')) },
     'interpolation-comparison': { title: 'Inspect interpolation between samples', Component: lazy(() => import('./labs/Interpolation.jsx')) },
     'difference-error': { title: 'Explore the derivative error curve', Component: lazy(() => import('./labs/Differences.jsx')) },

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
@@ -10,8 +11,11 @@ import { createCatalog } from '../src/catalog.js';
 import { scoreAssessment } from '../src/learning.js';
 import definition from '../src/courses/numerical-methods/course.js';
 import {
-  compareRoots, decayComparison, differenceErrors, diffuseRod, jacobiTrace, makeInterpolants, rungeValue,
+  compareRoots, sensorCandidate, decayComparison, differenceErrors, diffuseRod, endpointProfile, jacobiTrace, makeInterpolants, rungeValue,
 } from '../src/courses/numerical-methods/labs/models.js';
+import {
+  adaptiveDrain, levelTangent, valleyPath, valleyScore, waterLevel,
+} from '../src/courses/numerical-methods/labs/illustrations.js';
 
 const catalog = createCatalog([definition]);
 const course = catalog.coursesById.get(definition.id);
@@ -47,7 +51,7 @@ test('the standalone catalog matches the plan, media and assessment sequence', (
     if (lesson.illustration) assert.ok(lesson.concepts.some(({ title }) => title === lesson.figureAfter), lesson.id);
   }
   assert.deepEqual(labs, new Set(Object.keys(course.labs)));
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 4);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 17);
 
   for (const group of definition.curriculum) {
     for (const unit of group.units) {
@@ -213,4 +217,127 @@ test('the continuous rod references include the short wave and obey both fixed e
   const exponent = -0.01 * Math.PI ** 2 * 3.4375;
   close(rod.exactAt(x), Math.sin(Math.PI * x) * Math.exp(exponent) + 0.0001 * Math.exp(49 * exponent));
   for (const node of rod.profile) close(rod.exactAt(node.x), node.exact);
+});
+
+import { allowance, clock, descent, diffuse, stages, temperatures, trapezia } from '../src/courses/numerical-methods/labs/illustrations.js';
+
+test('clock ties, panel excess and tolerance equality hold at the slider settings', () => {
+  assert.deepEqual([22,23,24,25,26].map(e => clock(e).offset), [1,1,0,0,0]);
+  for (const n of [1,2,4,8]) close(trapezia(n).volume, 8/3+4/(3*n*n));
+  assert.deepEqual([10,20,30].map(v=>.003/allowance(v)),[1.5,1,.75]);
+});
+
+test('staged updates retain the old row and compare the same disturbance', () => {
+  assert.deepEqual(stages(.5).slopes, [-1,-.75,-.8125,-.59375]);
+  close(stages(.5).next,decayComparison(1,8).rk4);
+  assert.deepEqual(diffuse(temperatures),[0,3,5,3,0]);
+  for (const n of [8,16,32]) {
+    const stable=diffuseRod(n,false,true);
+    const large=diffuseRod(n,true);
+    for (const {x} of stable.profile) close(stable.initialAt(x),large.initialAt(x));
+    assert.ok(stable.error<.0025);
+  }
+  for(const step of [0,.2,.25,.5,.6]) descent(step).forEach((x,i)=>close(x,3-3*(1-4*step)**i));
+});
+
+test('the interpolation plot includes every knot and the specified probe near the edge', async () => {
+  const { interpolationProfile } = await import('../src/courses/numerical-methods/labs/models.js');
+  const errors = [];
+  for (const count of [2, 4, 6, 8, 10, 12, 14]) {
+    const { nodes, profile } = interpolationProfile(count);
+    for (const node of nodes) {
+      const row = profile.find(point => point.x === node.x);
+      for (const method of ['linear', 'polynomial', 'spline']) assert.equal(row[method], node.value);
+    }
+    const edge = profile.find(row => Math.abs(row.x - 0.9) < 1e-12);
+    if (count === 6 || count === 12) errors.push(Math.abs(edge.polynomial - edge.exact));
+  }
+  assert.ok(errors[1] > errors[0]);
+});
+
+test('equation pop-ups give complete definitions in the lesson context', () => {
+  const terms = courseEquationTerms(course);
+  for (const { where, key, explanation } of terms) {
+    assert.ok(explanation?.trim(), where + ' ' + key);
+    assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
+  }
+  const matches = terms.filter(term => term.where === 'adaptive-time-stepping' && term.key === 'i');
+  assert.ok(matches.length);
+  for (const term of matches) assert.match(term.explanation, /state component/i);
+});
+
+test('the fixed sensor guess loses its residual as the second pivot vanishes', () => {
+  for (const c of [0.6, 0.9, 0.95, 0.99, 1, 1.1]) {
+    const check = sensorCandidate(c);
+    close(check.error, 0.5);
+    close(check.relativeResidual, Math.abs(1 + c - (0.5 + 1.5 * c)) / (1 + c));
+    close(check.pivot, 1 - c*c);
+    if (c === 1) assert.equal(check.condition, Infinity);
+    else close(check.condition * check.relativeResidual, 0.5);
+  }
+  assert.ok(jacobiTrace(0.6, 32).trace.at(-1).relativeResidual > 1e-9);
+});
+
+test('the Newton and water-level diagrams match the steps in the text', () => {
+  const { trace } = compareRoots(2, 2);
+  close(trace[1].newton, 1.5);
+  close(trace[2].newton, 17 / 12);
+  close(compareRoots(2.5, 1).trace[1].newton, 1.65);
+  close(compareRoots(0.1, 1).trace[1].newton, 10.05);
+  close(waterLevel(4), 1.03);
+  close(waterLevel(6), 1.07);
+  close(waterLevel(5), levelTangent(5));
+  close((waterLevel(6) - waterLevel(4)) / 2, levelTangent(6) - levelTangent(5));
+});
+
+test('the adaptive tank retries from the same state and accepts only steps within budget', () => {
+  const { accepted, rejected } = adaptiveDrain();
+  assert.deepEqual(rejected, [[0.5, 0.5625]]);
+  assert.deepEqual(accepted[0], [0, 1]);
+  close(accepted[1][0], 0.16);
+  close(accepted[1][1], 0.8464);
+  for (let i = 1; i < accepted.length; i++) {
+    const [start, level] = accepted[i - 1];
+    const [end, next] = accepted[i];
+    const step = end - start;
+    assert.ok(step > 0 && level > 0.04);
+    close(next, level * (1 - step / 2) ** 2);
+    assert.ok(Math.abs(next - level * (1 - step)) <= 0.01);
+  }
+  assert.ok(accepted.at(-1)[1] <= 0.04);
+  assert.ok(accepted.at(-1)[0] - accepted.at(-2)[0] > accepted[1][0]);
+});
+
+test('the endpoint plot covers every control setting and shows fourth-order convergence', () => {
+  for (let rate = 0.25; rate <= 6; rate += 0.25) {
+    const { rows, low, high } = endpointProfile(rate);
+    assert.equal(rows.length, 57);
+    rows.forEach(({ steps, forward, rk4 }, i) => {
+      assert.equal(steps, i + 8);
+      for (const value of [forward, rk4]) assert.ok(value > low && value < high);
+    });
+  }
+  const { rows } = endpointProfile(1);
+  close(10 ** (rows[24].rk4 - rows[56].rk4), 16, 1);
+});
+
+test('the added wave is the difference between two numerical runs, separate from total error', () => {
+  for (const n of [8, 16, 32]) {
+    const seeded = diffuseRod(n, true);
+    const plain = diffuseRod(n, true, false);
+    const wave = seeded.profile.map(({ value }, i) => Math.abs(value - plain.profile[i].value));
+    close(seeded.waveSize, Math.max(...wave), 1e-9);
+    assert.notEqual(seeded.waveSize, seeded.error);
+    close(plain.waveSize, 0);
+  }
+});
+
+test('the two downhill paths settle in different valleys of the same score', () => {
+  for (const [start, minimum, score] of [[-1.75, -1, 27], [2.65, 2, 0]]) {
+    const path = valleyPath(start);
+    assert.equal(path.length, 13);
+    close(path.at(-1), minimum, 0.001);
+    close(valleyScore(minimum), score);
+    for (let i = 1; i < path.length; i++) assert.ok(valleyScore(path[i]) <= valleyScore(path[i - 1]));
+  }
 });

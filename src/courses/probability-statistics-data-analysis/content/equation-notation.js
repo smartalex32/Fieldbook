@@ -18,7 +18,7 @@ export default {
   "conditional-probability": {
     "P": "Probability function.",
     "c": "Event complement marker, meaning the event does not occur.",
-    "A": "Event of interest, the alert in the diagnostic example.",
+    "A": "A is the event of interest given B in the general rule. In the fault example, A means an alert. Conditioning on A restricts the count to checks with alerts.",
     "B": "Event used to restrict the reference population.",
     "F": "Actual fault event."
   },
@@ -43,8 +43,8 @@ export default {
     "f_X": "Probability density of the continuous variable.",
     "x": "Value at which the probability or transformation is evaluated.",
     "z": "Standardised distance of x from the mean, in standard deviations.",
-    "a": "Lower and upper bounds of the uniform distribution.",
-    "b": "Lower and upper bounds of the uniform distribution.",
+    "a": "Lower endpoint of the uniform distribution, in observation units.",
+    "b": "Upper endpoint of the uniform distribution, in observation units.",
     "Z": "Standard normal random variable."
   },
   "rates-and-waiting": {
@@ -57,7 +57,8 @@ export default {
     "a": "Argument of the exponential.",
     "e": "Base of the natural exponential.",
     "X": "Random event count in the stated interval.",
-    "x": "Generic exponent when writing the exponential function as a power of e."
+    "x": "Generic exponent when writing the exponential function as a power of e.",
+    "Δt": "Short time interval, measured in the same time units as the arrival rate uses."
   },
   "sampling-distributions": {
     "SE": "Standard error, the standard deviation of the statistic across samples.",
@@ -100,7 +101,8 @@ export default {
     "p": "Unknown population success probability.",
     "s": "Sample standard deviation.",
     "n": "Number of independent observations or trials.",
-    "α": "Tail probability excluded by the confidence level, divided across tails for a two-sided interval."
+    "α": "Tail probability excluded by the confidence level, divided across tails for a two-sided interval.",
+    "p_upper": "One-sided upper confidence bound for the event probability after zero events."
   },
   "tests-and-decisions": {
     "n": "Number of observations or independent trials.",
@@ -111,42 +113,48 @@ export default {
     "p": "True pass probability.",
     "p_0": "Pass probability specified under the null.",
     "z": "Standardised test statistic for a sample proportion.",
-    "α": "Chosen significance level bounding the probability of a Type I error under the null."
+    "α": "Chosen significance level bounding the probability of a Type I error under the null.",
+    "\\hatp": "Proportion of observed trials that passed."
   },
   "comparing-means": {
-    "d_i": "Difference between paired observations for pair i.",
-    "x_Ai": "Observation i from condition A or B.",
-    "x_Bi": "Observation i from condition A or B.",
-    "v_A": "Estimated variance of the corresponding sample mean.",
-    "v_B": "Estimated variance of the corresponding sample mean.",
+    "d_i": "Reading under A minus the reading under B for pair i.",
+    "x_Ai": "Reading under condition A for pair i.",
+    "x_Bi": "Reading under condition B for pair i.",
+    "v_A": "Estimated variance of the sample mean for group A.",
+    "v_B": "Estimated variance of the sample mean for group B.",
     "ν": "Welch–Satterthwaite approximate degrees of freedom.",
     "\\bard": "Sample mean of the paired differences.",
     "s_d": "Sample standard deviation of the paired differences.",
-    "n_A": "Sample size for the indicated independent group.",
-    "n_B": "Sample size for the indicated independent group.",
+    "n_A": "Number of observations in group A.",
+    "n_B": "Number of observations in group B.",
     "t": "Student's t scale, with a star marking the critical quantile.",
-    "\\barx_A": "Mean of the sample from group A or B.",
-    "\\barx_B": "Mean of the sample from group A or B."
+    "\\barx_A": "Sample mean for group A.",
+    "\\barx_B": "Sample mean for group B.",
+    "n": "Number of independent pairs.",
+    "s": "Sample standard deviation within a group.",
+    "s_A": "Sample standard deviation for group A.",
+    "s_B": "Sample standard deviation for group B."
   },
   "categorical-inference": {
     "\\hatp_pool": "Common proportion estimated from the pooled samples under equal proportions.",
-    "k_A": "Success count for group A or B.",
-    "k_B": "Success count for group A or B.",
-    "n_A": "Number of observations in group A or B.",
-    "n_B": "Number of observations in group A or B.",
+    "k_A": "Number of successes in group A.",
+    "k_B": "Number of successes in group B.",
+    "n_A": "Number of observations in group A.",
+    "n_B": "Number of observations in group B.",
     "SE": "Standard error of the estimated difference.",
     "S": "Standard error of the estimated difference.",
-    "\\hatp_A": "Sample success proportion for group A or B.",
-    "\\hatp_B": "Sample success proportion for group A or B.",
+    "\\hatp_A": "Observed proportion of successes in group A.",
+    "\\hatp_B": "Observed proportion of successes in group B.",
     "χ": "Chi, whose square denotes the categorical discrepancy statistic.",
     "n": "Number of observations overall.",
     "O": "Observed count in the category or cell.",
     "E": "Expected count in the category or cell under the reference model.",
-    "R": "Number of rows or columns in the contingency table.",
-    "C": "Number of rows or columns in the contingency table.",
+    "R": "Number of rows in the contingency table.",
+    "C": "Number of columns in the contingency table.",
     "z": "Standard normal scale, with a star marking the critical quantile.",
     "j": "Category index.",
-    "J": "Number of categories in the fit test."
+    "J": "Number of categories in the fit test.",
+    "p_j": "Probability assigned to category j by the reference model."
   },
   "least-squares": {
     "b_0": "Estimated intercept, the fitted response at zero predictor.",
@@ -154,7 +162,13 @@ export default {
     "i": "Index of calibration reading.",
     "\\haty_i": "Fitted response at the predictor for reading i.",
     "e_i": "Residual, observed response minus fitted response.",
-    "S_xx": "Sum of squared deviations of predictor values from their mean."
+    "S_xx": "Sum of squared deviations of predictor values from their mean.",
+    "x": "Predictor on the horizontal axis, here the load in newtons.",
+    "y": "Measured response on the vertical axis, here the reading in millivolts.",
+    "x_i": "Predictor for observation i, here the applied load in newtons.",
+    "y_i": "Observed response for reading i, here in millivolts.",
+    "\\barx": "Mean of the predictor values, here in newtons.",
+    "\\bary": "Mean of the observed responses, here in millivolts."
   },
   "regression-diagnostics": {
     "i": "Observation index.",
@@ -171,14 +185,16 @@ export default {
     "\\haty": "Response predicted by the fitted line."
   },
   "adjusted-regression": {
-    "g": "Binary group indicator in the adjusted model.",
+    "g": "Line indicator, 0 for A and 1 for B.",
     "p": "Event probability in the logistic model.",
     "e": "Base of the natural exponential.",
     "\\haty": "Model-fitted response.",
-    "b_0": "Fitted baseline intercept.",
-    "b_1": "Fitted coefficient multiplying the predictor.",
-    "b_2": "Fitted group intercept adjustment.",
-    "b_3": "Fitted predictor-by-group interaction coefficient."
+    "b_0": "Fitted value at zero predictor for the reference line, or the log-odds at zero in the logistic model.",
+    "b_1": "Fitted change per unit of the predictor for the reference line, measured in log-odds for logistic regression.",
+    "b_2": "Fitted time for B minus that for A at the reference temperature, in seconds.",
+    "b_3": "Slope for B minus that for A, in seconds per degree Celsius.",
+    "x": "Predictor value. In the duration model it is the temperature in degrees Celsius relative to 20 °C.",
+    "a": "Positive input to the natural logarithm."
   },
   "factorial-experiments": {
     "g": "Index of an experimental group.",
@@ -199,7 +215,8 @@ export default {
     "β": "Probability of failing to reject under the chosen alternative.",
     "Δ": "Effect size to detect, in the same units as the response.",
     "σ": "Assumed population standard deviation.",
-    "n": "Approximate number of independent observations needed.",
-    "m": "Number of comparisons in the family."
+    "n": "Approximate number of independent observations needed. For paired differences, count complete pairs.",
+    "m": "Number of comparisons in the family.",
+    "q": "Probability to the left of the chosen point on the standard normal curve."
   }
 };

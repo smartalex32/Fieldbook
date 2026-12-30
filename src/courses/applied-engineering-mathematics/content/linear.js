@@ -11,8 +11,12 @@ export const linearModels = [
     outcome: 'Compute a signed component and a moment using a declared coordinate frame.',
     minutes: 14,
     prerequisites: ['engineering-functions'],
+    intuition: 'How much of a sideways pull acts along a sloping brace? The rest pulls across it. Where you attach the rope also changes how hard it turns the bracket.',
+    mainFigure: 'vectors-and-projections',
     figureAfter: 'A dot product extracts a signed component',
-    intuition: 'A maintenance load pulls on a walkway bracket. The component along a brace and the turning effect about the base describe different demands.',
+    conceptFigures: {
+      'A moment measures the turning effect of a force': 'bracket-turn',
+    },
     concepts: [
       {
         title: 'Coordinates depend on a frame',
@@ -22,7 +26,7 @@ The magnitude of $\mathbf r=(r_x,r_y,r_z)$ is $\sqrt{r_x^2+r_y^2+r_z^2}$. A **un
       },
       {
         title: 'A dot product extracts a signed component',
-        text: math`The **dot product** multiplies matching components and adds. In an orthonormal frame, $\mathbf F\cdot\widehat{\mathbf r}$ is the signed component of a force $\mathbf F$ along the unit direction $\widehat{\mathbf r}$. Its unit is the unit of force. A negative component means the load acts partly opposite the chosen direction. Multiply that scalar by $\widehat{\mathbf r}$ to get the vector projection.
+        text: math`A brace runs 3 m across and 4 m up, so its length is 5 m. Divide both steps by five to get a direction arrow one unit long. A negative component points back along the brace. The **dot product** multiplies matching components and adds. With perpendicular axes that use the same scale, $\mathbf F\cdot\widehat{\mathbf r}$ is the signed component of a force $\mathbf F$ along the unit direction $\widehat{\mathbf r}$. Its unit is the unit of force. A negative component means the load acts partly opposite the chosen direction. Multiply that scalar by $\widehat{\mathbf r}$ to get the vector projection.
 
 More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$, where $\theta$ is the angle between nonzero vectors. For force and displacement this gives work in joules when force is in newtons and displacement in metres and the force stays constant.`,
       },
@@ -52,13 +56,21 @@ More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$,
     summary: 'Represent coupled measurements or balances as a matrix and test whether the equations determine the unknowns.',
     outcome: 'Solve a small coupled system by elimination and use the residual and rank to interpret the result.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['vectors-and-projections'],
-    intuition: 'Two connected platforms share a load. Pushing on one moves both. A separate equation for each platform must include that coupling.',
+    intuition: 'Push one of two linked decks and both move. How hard would you have to hold the second one to keep it still?',
+    mainFigure: 'deck-stiffness',
+    figureAfter: 'Rows are equations and columns are effects',
+    conceptFigures: {
+      'Eliminate variables while preserving solutions': 'deck-intersection',
+    },
     concepts: [
       {
         title: 'Rows are equations and columns are effects',
-        text: math`A **matrix** is an ordered table of coefficients. In $\mathbf A\mathbf x=\mathbf b$ each row of $\mathbf A$ gives one equation for the unknowns in the column vector $\mathbf x$. Each column gives the pattern in outputs $\mathbf b$ produced by one unit of the corresponding input. An $m\times n$ matrix maps $n$ input components to $m$ output components. Each product in a row must have that row's output units. The **transpose** $\mathbf A^T$ swaps rows and columns. A product of two matrices represents doing the right-hand mapping first, then the left-hand mapping.`,
+        text: math`Move one deck a millimetre and hold the other still. Record the two forces you need. Repeat with the other deck. Stand each pair upright to make a column. A **matrix** is an ordered table of coefficients. In $\mathbf A\mathbf x=\mathbf b$ each row of $\mathbf A$ gives one equation for the unknowns in the column vector $\mathbf x$. Each column gives the pattern in outputs $\mathbf b$ produced by one unit of the corresponding input.
+
+An $m\times n$ matrix maps $n$ input components to $m$ output components. Each product in a row must have that row's output units. The **transpose** $\mathbf A^T$ swaps rows and columns. A superscript T on a row therefore turns it into a column.
+
+A product of two matrices represents doing the right-hand mapping first, then the left-hand mapping. Order matters. Start with a pair of readings, 3 mm and 1 mm. Double the first, then swap them, and you get 1 mm and 6 mm. Swap first, then double the new first reading, and you get 2 mm and 3 mm.`,
       },
       {
         title: 'Eliminate variables while preserving solutions',
@@ -68,11 +80,11 @@ For a square matrix, the **determinant** is zero exactly when the mapping is **s
       },
       {
         title: 'Check in the original equations',
-        text: math`The **residual** $\mathbf b-\mathbf A\mathbf x$ is the part of the measured or requested output left after subtracting the model prediction. Its entries inherit the output units. Near-zero residuals verify the algebra against those equations. Physical checks ask separately whether the chosen equations, loads and boundaries describe the structure. Two observations of the same linear combination may leave a transfer effect unidentifiable even when they agree exactly.`,
+        text: math`The **residual** $\mathbf b-\mathbf A\mathbf x$ is the part of the measured or requested output left after subtracting the model prediction. Its entries inherit the output units. Near-zero residuals verify the algebra against those equations. Physical checks ask separately whether the chosen equations, loads and boundaries describe the structure. Two readings of the same combination, such as x + y twice, can agree exactly and still leave x and y unknown separately.`,
       },
     ],
     examples: [
-      { title: 'Displacements of two linked platforms', text: math`Use $\mathbf K\mathbf u=\mathbf F$ with stiffness rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, displacement $\mathbf u=(u_1,u_2)^T$ in millimetres, and load $\mathbf F=(8,0)^T\ \mathrm{kN}$. The second row gives $u_1=3u_2$. Substitution into the first gives $8u_2=8$ with coefficient $8\ \mathrm{kN/mm}$ and right-hand side $8\ \mathrm{kN}$, hence $u_2=1\ \mathrm{mm}$ and $u_1=3\ \mathrm{mm}$. The predicted forces are $(9-1,-3+3)=(8,0)\ \mathrm{kN}$. This idealised stiffness is linear in displacement within the exercise's operating range.` },
+      { title: 'Displacements of two linked platforms', text: math`Each ground spring has stiffness 2 kN/mm. The link between the decks has stiffness 1 kN/mm. Moving deck 1 by 1 mm works against its ground spring and the link, so the required force is 2 + 1 = 3 kN. The link pushes deck 2, so −1 kN holds it still. Swap the roles of the decks to get the second column. Use $\mathbf K\mathbf u=\mathbf F$ with stiffness rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, displacement $\mathbf u=(u_1,u_2)^T$ in millimetres, and load $\mathbf F=(8,0)^T\ \mathrm{kN}$. The second row gives $u_1=3u_2$. Substitution into the first gives $8u_2=8$ with coefficient $8\ \mathrm{kN/mm}$ and right-hand side $8\ \mathrm{kN}$, hence $u_2=1\ \mathrm{mm}$ and $u_1=3\ \mathrm{mm}$. The predicted forces are $(9-1,-3+3)=(8,0)\ \mathrm{kN}$. This idealised stiffness is linear in displacement within the exercise's operating range.` },
     ],
     questions: [
       { prompt: 'The two platforms in the stiffness example each receive 4 kN. What displacement vector follows?', answer: math`Symmetry gives $u_1=u_2$. Either row then gives $(3-1)u_1=4$ in consistent $\mathrm{kN/mm}$ and $\mathrm{kN}$, so both move $2\ \mathrm{mm}$. Substitution returns $4\ \mathrm{kN}$ in each row.` },
@@ -90,16 +102,20 @@ For a square matrix, the **determinant** is zero exactly when the mapping is **s
     summary: 'Fit a calibration line by squaring the prediction errors and making their sum as small as possible.',
     outcome: 'Interpret a fitted slope, intercept and residuals in their measurement units.',
     minutes: 16,
-    illustration: false,
     prerequisites: ['matrix-models'],
     lab: 'sensor-fit',
     labPrompt: 'Set the high-depth reading offset to 0 mm, then to +30 mm. Watch how one reading changes all three residuals. Add the residuals, then multiply each by its reference depth and add again. Both sums should be zero to rounding.',
     labModelNote: 'The plot subtracts the ideal reading (1000 mm per metre of depth) from both observations and predictions so the errors are visible. The fit is computed in the original millimetre readings.',
-    intuition: 'A water-level probe is checked at three known depths. The outputs nearly lie on a line. You need a repeatable way to select the line and see how well the model describes the checks.',
+    intuition: 'One depth reading looks high. Should you shift the whole calibration line, tilt it or leave it alone?',
+    mainFigure: 'depth-line',
+    figureAfter: 'A fitted line is a family of possible readings',
+    conceptFigures: {
+      'Find the closest achievable reading vector': ['residual-squares', 'reading-plane'],
+    },
     concepts: [
       {
         title: 'A fitted line is a family of possible readings',
-        text: math`Use $y=\beta_0+\beta_1 h$ for indicated depth $y$ in millimetres and reference depth $h$ in metres. Offset $\beta_0$ is in millimetres and gain $\beta_1$ is in millimetres per metre. Put a 1 and the reference depth in each row of a **design matrix** $\mathbf A$. Its two columns describe the reading patterns caused by offset and gain. With more observations than adjustable coefficients, there are more equations than unknowns. Such a system is **overdetermined**.`,
+        text: math`At 2 metres a perfect sensor reads 2000 millimetres. Compare each reading with the line you want to test. A hat over a symbol marks a fitted value. Use $y=\beta_0+\beta_1 h$ for indicated depth $y$ in millimetres and reference depth $h$ in metres. Offset $\beta_0$ is in millimetres and gain $\beta_1$ is in millimetres per metre. Put a 1 and the reference depth in each row of a **design matrix** $\mathbf A$. Its two columns describe the reading patterns caused by offset and gain. With more observations than adjustable coefficients, there are more equations than unknowns. Such a system is **overdetermined**.`,
       },
       {
         title: 'Find the closest achievable reading vector',
@@ -112,6 +128,8 @@ For a square matrix, the **determinant** is zero exactly when the mapping is **s
 | 2 | 2030 | 2000 | 30 | 2025 | 5 |
 
 The ideal line has squared error $0^2+0^2+30^2=900\ \mathrm{mm^2}$. The adjusted line gives $5^2+(-10)^2+5^2=150\ \mathrm{mm^2}$, so it fits these readings better. The squared error measures the size of the misses without allowing opposite signs to cancel.
+
+Treat the three readings as one point. Changing the offset and gain moves the prediction over a flat sheet of possible points, called the space spanned by the columns. The closest point is where a line at right angles to the sheet reaches the readings.
 
 In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf y-\mathbf A\boldsymbol\beta\|^2$, the sum of squared reading residuals in $\mathrm{mm^2}$. The predicted vector $\mathbf A\widehat{\boldsymbol\beta}$ is the projection onto the space spanned by the columns of $\mathbf A$. The leftover $\mathbf e=\mathbf y-\mathbf A\widehat{\boldsymbol\beta}$ is perpendicular to every column, so $\mathbf A^T\mathbf e=0$. For this straight-line fit, let $\bar h$ and $\bar y$ be sample means. Compute $\widehat\beta_1=\sum(h_i-\bar h)(y_i-\bar y)/\sum(h_i-\bar h)^2$, then $\widehat\beta_0=\bar y-\widehat\beta_1\bar h$. The numerator is in metre-millimetres and the denominator in square metres, giving gain in millimetres per metre. The two columns are independent when the reference depths include at least two distinct values. If every depth is the same, the model can fit an indicated value there, but offset and gain cannot be determined separately.`,
         derivation: math`For any coefficient change $\delta\boldsymbol\beta$, the residual becomes $\mathbf e-\mathbf A\delta\boldsymbol\beta$. When $\mathbf e$ is perpendicular to the columns, the squared length splits into $\|\mathbf e\|^2+\|\mathbf A\delta\boldsymbol\beta\|^2$. Every change can only add squared error. The condition also yields $\mathbf A^T\mathbf A\widehat{\boldsymbol\beta}=\mathbf A^T\mathbf y$, called the normal equations.`,
@@ -139,23 +157,30 @@ In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf 
     id: 'eigenvectors-and-modes',
     title: 'Eigenvectors and coupled modes',
     summary: 'Identify load patterns that a coupled stiffness matrix scales without mixing their shapes.',
-    outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to in-phase and opposing loads.',
+    outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to loads acting together or in opposite directions.',
     minutes: 14,
     prerequisites: ['matrix-models'],
-    figureAfter: 'Two shapes describe a symmetric pair',
-    intuition: 'The linked platforms are easier to move together than to pull in opposite directions. The connector stretches only when their motions differ.',
+    intuition: 'Why do linked platforms move together more easily? Look at the spring between them as their spacing changes.',
+    mainFigure: 'same-line',
+    figureAfter: 'A matrix can leave a direction intact',
+    conceptFigures: {
+      'Two shapes describe a symmetric pair': 'eigenvectors-and-modes',
+      'Read zero stiffness in context': 'free-pair',
+    },
     concepts: [
       {
         title: 'A matrix can leave a direction intact',
-        text: math`An **eigenvector** is a nonzero direction that a matrix can scale without mixing it with other directions. The platform pair moving together is one such direction. In symbols, its vector $\mathbf v$ satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
+        text: math`Try a movement pattern and calculate the forces. If the pair of numbers comes back simply scaled, the pattern is an eigenvector. The factor is its eigenvalue. An **eigenvector** is a nonzero direction that a matrix can scale without mixing it with other directions. The platform pair moving together is one such direction. In symbols, its vector $\mathbf v$ satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.
+
+For the linked decks, measure stiffness in kN/mm. The determinant is (3 − λ)² − 1. It vanishes when 3 − λ is 1 or −1, so λ is 2 or 4 kN/mm. Putting λ = 2 into the first row gives equal displacements, u₁ = u₂. Putting λ = 4 gives opposite displacements, u₁ = −u₂.`,
       },
       {
         title: 'Two shapes describe a symmetric pair',
-        text: math`For the platform stiffness with rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, the shape $(1,1)^T$ has eigenvalue $2\ \mathrm{kN/mm}$. Both platforms move together. The shape $(1,-1)^T$ has eigenvalue $4\ \mathrm{kN/mm}$. Their opposite movement changes the connector’s length and needs more force per unit amplitude. These **modes** are independent response shapes. For a symmetric real stiffness matrix one can choose mutually perpendicular eigenvectors spanning the space. A load resolved into those shapes gives a displacement along each shape by dividing its load coefficient by the corresponding stiffness.`,
+        text: math`For the platform stiffness with rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, the shape $(1,1)^T$ has eigenvalue $2\ \mathrm{kN/mm}$. Both platforms move together. The link stays the same length, so only the ground springs contribute, giving 2 kN/mm. The shape $(1,-1)^T$ has eigenvalue $4\ \mathrm{kN/mm}$. Moving 1 mm each in opposite directions changes the length of the link by 2 mm. The link adds 2 kN to the 2 kN from each ground spring, giving 4 kN/mm. These **modes** are independent response shapes. For a symmetric real stiffness matrix one can choose mutually perpendicular eigenvectors spanning the space. A load resolved into those shapes gives a displacement along each shape by dividing its load coefficient by the corresponding stiffness.`,
       },
       {
         title: 'Read zero stiffness in context',
-        text: math`A stiffness matrix is **positive definite** when $\mathbf u^T\mathbf K\mathbf u>0$ for every nonzero displacement $\mathbf u$. For a real symmetric matrix this is equivalent to all eigenvalues being positive. The product has units of force times length and equals twice the stored elastic energy in the linear spring model. A zero eigenvalue can flag rigid motion, an unrestrained direction in which the assembly stores no elastic energy. To predict vibration frequencies, the stiffness must be paired with inertia. A stiffness eigenvalue measures force per length.`,
+        text: math`A stiffness matrix is **positive definite** when $\mathbf u^T\mathbf K\mathbf u>0$ for every nonzero displacement $\mathbf u$. For a real symmetric matrix this is equivalent to all eigenvalues being positive. The product has units of force times length and equals twice the stored elastic energy in the linear spring model. A zero eigenvalue can flag rigid motion, an unrestrained direction in which the assembly stores no elastic energy. Remove both ground springs. Only the link remains, with stiffness rows (1, −1) and (−1, 1) in kN/mm. The movement (1, 1) mm gives (0, 0) kN, so its eigenvalue is zero. To predict vibration frequencies, the stiffness must be paired with inertia. A stiffness eigenvalue measures force per length.`,
       },
     ],
     examples: [

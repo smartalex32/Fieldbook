@@ -33,17 +33,23 @@ export function compareRoots(start, iterations) {
 
 // A = [[1,c],[c,1]] with x = (1,1). The start (0.5,1.5) has error along (1,-1).
 // In the supported range c > 0, the right-hand side has infinity norm 1 + c.
+export function sensorCandidate(coupling, first = 0.5) {
+  const error = Math.abs(1 - first);
+  const residual = Math.abs(1 - coupling) * error;
+  const relativeResidual = residual / (1 + coupling);
+  const condition = coupling === 1 ? Infinity : (1 + coupling) / Math.abs(1 - coupling);
+  return { first, residual, relativeResidual, error, condition, pivot: 1 - coupling ** 2 };
+}
+
 export function jacobiTrace(coupling, sweeps) {
   const rhs = 1 + coupling;
   let first = 0.5;
   const trace = [];
   for (let sweep = 0; sweep <= sweeps; sweep++) {
-    const error = Math.abs(1 - first);
-    const residual = Math.abs(1 - coupling) * error;
-    trace.push({ sweep, first, residual, relativeResidual: residual / rhs, error });
+    trace.push({ sweep, ...sensorCandidate(coupling, first) });
     first = rhs - coupling * (2 - first);
   }
-  return { trace, condition: coupling === 1 ? Infinity : (1 + coupling) / Math.abs(1 - coupling) };
+  return { trace, condition: trace[0].condition };
 }
 
 // Equally spaced nodes on [-1,1] and noiseless values of the Runge function.
@@ -129,13 +135,13 @@ export function decayComparison(rate, steps) {
 
 // A 1 m rod with α = 0.01 m²/s, homogeneous fixed-temperature ends and initial sin(πx) K.
 // Large time steps add a high-frequency sine mode, included in that run's exact benchmark.
-export function diffuseRod(intervals, largeStep = false) {
+export function diffuseRod(intervals, largeStep = false, seeded = largeStep) {
   const diffusivity = 0.01;
   const duration = 3.4375;
   const spacing = 1 / intervals;
   const steps = intervals ** 2 / (largeStep ? 16 : 8);
   const mu = diffusivity * duration / steps / spacing ** 2;
-  const seed = largeStep ? 1e-4 : 0;
+  const seed = seeded ? 1e-4 : 0;
   const highMode = (intervals - 1) * Math.PI;
   const interior = Array.from({ length: intervals - 1 }, (_, index) => (index + 1) * spacing);
   const initialAt = x => x === 0 || x === 1 ? 0 : Math.sin(Math.PI * x) + seed * Math.sin(highMode * x);
@@ -151,5 +157,29 @@ export function diffuseRod(intervals, largeStep = false) {
   }
   const profile = state.map((value, i) => ({ x: i * spacing, value, exact: exactAt(i * spacing) }));
   const error = Math.max(...profile.map(({ value, exact: benchmark }) => Math.abs(value - benchmark)));
-  return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length };
+  // The added sine has grid index intervals - 1 and unit peak at an interior point.
+  const waveFactor = 1 - 4 * mu * Math.cos(Math.PI / (2 * intervals)) ** 2;
+  const waveSize = seed * Math.abs(waveFactor) ** steps;
+  return { profile, initialAt, exactAt, duration, error, mu, steps, spacing, updates: steps * interior.length, waveSize };
+}
+
+// Include actual knots as well as the common comparison grid. Otherwise a drawn
+// segment can miss a zero-error point when the panel count does not divide 400.
+export function interpolationProfile(intervals) {
+  const { nodes, sample } = makeInterpolants(intervals);
+  const grid = Array.from({ length: 401 }, (_, i) => i / 200 - 1);
+  const positions = [...new Set([...grid, ...nodes.map(node => node.x)])].sort((a, b) => a - b);
+  return { nodes, profile: positions.map(x => ({ x, exact: rungeValue(x), ...sample(x) })) };
+}
+
+export function endpointProfile(rate) {
+  const rows = Array.from({ length: 57 }, (_, i) => {
+    const steps = i + 8;
+    const end = decayComparison(rate, steps).trace.at(-1);
+    return { steps, forward: Math.log10(Math.abs(end.forward - end.exact)), rk4: Math.log10(Math.abs(end.rk4 - end.exact)) };
+  });
+  const errors = rows.flatMap(({forward, rk4}) => [forward, rk4]);
+  const low = Math.floor(Math.min(...errors) - 0.15);
+  const high = Math.ceil(Math.max(...errors) + 0.4);
+  return { rows, low, high };
 }

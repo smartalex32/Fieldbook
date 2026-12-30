@@ -41,6 +41,16 @@ export const bridgesOfKonigsberg = {
   positions: { North: [200, 40], Island: [200, 130], East: [440, 130], South: [200, 220] },
 };
 
+export const exams = {
+  id: 'exams',
+  name: 'Exams sharing a student',
+  directed: false,
+  nodes: ['Art', 'Biology', 'Chemistry', 'Drama'],
+  edges: [['Art', 'Biology'], ['Biology', 'Chemistry'], ['Chemistry', 'Drama']],
+  optional: [['Art', 'Chemistry']],
+  positions: { Art: [65, 210], Biology: [200, 42], Chemistry: [325, 210], Drama: [485, 95] },
+};
+
 export const explorerFixtures = [twoClusterMesh, dependencyGraph, workerJobs, bridgesOfKonigsberg];
 
 // A small directed web for PageRank, with one dangling page (E has no outgoing links).

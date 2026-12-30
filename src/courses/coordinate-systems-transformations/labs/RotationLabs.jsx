@@ -3,7 +3,7 @@ import { Bench, Playback, Trace, tone } from '../../../components/lab/Apparatus.
 import { ChipToggle, PlotStage, Segmented, StagePair, StatusBanner } from '../../../components/lab/LabBench.jsx';
 import { Axes, Slider } from '../../../components/lab/PlotKit.jsx';
 import { eulerRotation, radians, transpose, yawPaths } from './geometry.js';
-import SpatialPlot, { Key, tuple } from './SpatialPlot.jsx';
+import SpatialPlot, { Components, Key, tuple } from './SpatialPlot.jsx';
 import { useTimeline } from './useTimeline.js';
 
 const axisColors = [tone.lime, tone.teal, tone.blue];
@@ -79,7 +79,7 @@ export function InterpolationLab() {
     ['Raw blend yaw', current.yaw.toFixed(1) + '°'],
   ]} takeaway={span === 180 ? 'At a half turn two equally short paths tie. The endpoints alone cannot select one.'
     : `SLERP turns through ${shortSpan}° and the raw yaw blend through ${span}°. Reversing the quaternion sign preserves the physical orientation.`}
-    notes="Both turns are about +z. The square marks the start and the ring marks the end. Each spoke shows the current heading. The graph tracks its x component.">
+    notes="Both turns are about fixed +z. The square marks the start and the ring marks the end. Each spoke shows the current heading. The graph tracks its x component.">
     <StagePair>
       <PlotStage formula="Yaw paths" status={shortSpan + '° vs ' + span + '°'}>
         <Axes label="Yaw interpolation comparison using projections of the rotated +x axis" xLabel="x component" yUnit="y component"
@@ -104,6 +104,12 @@ export function InterpolationLab() {
           markers={traces.map(({ key, tone }, i) => ({ at: [fraction, current[key][0]], tone, r: i ? 4 : 7 }))} />
       </PlotStage>
     </StagePair>
+    <PlotStage formula="Stored end quaternion" status={negative ? 'Sign flipped' : 'Original sign'}
+      captionLeft="A turn about fixed +z leaves the x and y entries zero. The markers show the signed values before interpolation aligns the endpoints.">
+      <Components label="Scalar and z components of the stored endpoint before SLERP aligns signs"
+        limit={1} unit="Quaternion components" digits={3}
+        rows={[[ 'Scalar w', endQuaternion[0], tone.blue ], [ 'Axis z', endQuaternion[3], tone.teal ]]} />
+    </PlotStage>
     <Playback playhead={clock} readout={'Fraction ' + fraction.toFixed(2)} />
   </Bench>;
 }

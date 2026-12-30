@@ -114,6 +114,8 @@ for (const [width, theme] of [[320, 'dark'], [1280, 'light']]) {
       const [intro, firstPractice] = lessons;
       await page.goto(base + firstPractice.id);
       await expect(lessonHeading(page)).toHaveText(firstPractice.title);
+      // Let the lesson's scheduled focus change finish before using the sidebar.
+      await page.evaluate(() => new Promise(requestAnimationFrame));
       await (await openCourseUnits(page)).getByRole('link', { name: intro.title, exact: true }).press('Enter');
       await expect(lessonHeading(page)).toHaveText(intro.title);
       await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
@@ -144,6 +146,7 @@ for (const [width, theme] of [[320, 'dark'], [1280, 'light']]) {
       await zoom.press('End');
       await expect.poll(() => zoom.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
       await page.keyboard.press('Escape');
+      await expect(main.getByRole('region', { name: 'Expanded diagram', includeHidden: true })).toHaveCount(0);
       await expect(open).toBeFocused();
     }
   });

@@ -2,28 +2,42 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/graph-theory-network-science/course.js';
-import { betweenness, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
-import { communityLab, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
-import { cutCapacity, flowLab, matchingLab, maxFlow } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
+import { afterRemoval, cableTrees, chain, connection, degreeGrowth, messages, onwardContacts, packageSnapshot, pairs, refinementTree, relaxation, resolutionLines, traffic, trail } from '../src/courses/graph-theory-network-science/labs/cases.js';
+import { betweenness, centralityBars, centralityRows, eigenvector, harmonic, layoutPositions, measures, pagerank, rank } from '../src/courses/graph-theory-network-science/labs/centrality-model.js';
+import { communityLab, degreePairs, meanNeighbourDegrees, triangleCount } from '../src/courses/graph-theory-network-science/labs/community-model.js';
+import { cutCapacity, flowLab, matchingLab, maxFlow, rerouteCrate } from '../src/courses/graph-theory-network-science/labs/flow-model.js';
 import {
-  bridgesOfKonigsberg, centralityFixtures, dependencyGraph, hubBrokerCentre, twoClusterMesh, workerJobs,
+  bridgesOfKonigsberg, exams, centralityFixtures, dependencyGraph, hubBrokerCentre, smallWeb, twoClusterMesh, workerJobs,
 } from '../src/courses/graph-theory-network-science/labs/fixtures.js';
 import {
-  bfsDistances, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
+  bfsDistances, shortestRoute, bipartition, bridgesAndCutVertices, clustering, condensation, degreeAssortativity,
   degrees, distanceSummary, eulerStatus, greedyColoring, laplacian, makeGraph, modularity, symmetricEigen,
 } from '../src/courses/graph-theory-network-science/labs/graph-core.js';
-import { orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
+import { clockPosition, splitMesh, meanPhaseArrow, orderParameter, processFixtures, processSeries } from '../src/courses/graph-theory-network-science/labs/process-model.js';
 import {
-  barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, measure, ringLatticeClustering, wattsStrogatz,
+  barabasiAlbert, ccdf, erdosRenyi, erSweep, expectedEdges, expressRing, measure, ringLatticeClustering, wattsStrogatz,
 } from '../src/courses/graph-theory-network-science/labs/random-model.js';
 import { resilienceExperiment, survivors } from '../src/courses/graph-theory-network-science/labs/resilience-model.js';
-import { spectralGraph, spectralSummary } from '../src/courses/graph-theory-network-science/labs/spectral-model.js';
+import { spectralGraph, spectralSummary, spectralSweep } from '../src/courses/graph-theory-network-science/labs/spectral-model.js';
 
 const near = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
+
+test('lesson symbols use authored definitions instead of fragments inferred from prose', () => {
+  const { courses: [indexed] } = createCatalog([course]);
+  const builtins = new Set(['∑', 'sin', 'ln', 'e', 'differential:d']);
+  for (const { where, tex, id, explanation } of courseEquationTerms(indexed)) {
+    const lesson = indexed.lessonsById.get(where);
+    if (!lesson || builtins.has(id)) continue;
+    assert.ok(Object.values(lesson.equationNotation ?? {}).includes(explanation), [where, tex, id, explanation].join(' '));
+  }
+  assert.match(indexed.lessonsById.get('random-walks-markov').equationNotation.P_uv, /to v.*at u/);
+  assert.match(indexed.lessonsById.get('synchrony-controllability').equationNotation['\\dot x'], /per second/);
+});
 
 test('course matches the planned order, assessments and lazy interfaces', () => {
   const plan = readFileSync(new URL('../docs/graph-theory-network-science-course-plan.md', import.meta.url), 'utf8');
@@ -102,6 +116,11 @@ test('synthetic mesh conserves edge ends and confirms shortest paths, cut vertic
   const graph = makeGraph(twoClusterMesh.nodes, twoClusterMesh.edges);
   assert.equal(Object.values(degrees(graph)).reduce((sum, degree) => sum + degree.total, 0), 22);
   assert.equal(distanceSummary(graph).diameter, 5);
+  const shortcut = makeGraph(graph.nodes, [...graph.edges, ['A', 'H']]);
+  assert.deepEqual(shortestRoute(shortcut, 'A', 'H'), ['A', 'H']);
+  assert.deepEqual(shortestRoute(shortcut, 'B', 'G'), ['B', 'D', 'E', 'G']);
+  assert.equal(distanceSummary(shortcut).diameter, 3);
+  assert.deepEqual(shortestRoute({ ...shortcut, directed: true }, 'H', 'A'), []);
   assert.equal(bfsDistances(graph, 'A').H, 5);
   assert.deepEqual(bridgesAndCutVertices(graph), { bridges: [['D', 'E']], cutVertices: ['D', 'E'] });
   const joined = makeGraph(graph.nodes, [...graph.edges, ['A', 'H']]);
@@ -202,7 +221,7 @@ test('path, barbell and mesh verify exact spectral and modularity witnesses', ()
     const summary = spectralSummary(disconnected, normalized);
     assert.equal(summary.lambda2, 0);
     assert.equal(summary.zeroCount, 2);
-    assert.deepEqual(summary.groups.map(group => group.slice().sort()), [['A1', 'A2', 'A3', 'A4'], ['B1', 'B2', 'B3', 'B4']]);
+    assert.deepEqual(summary.groups, [['A1', 'A2', 'A3', 'A4'], ['B1', 'B2', 'B3', 'B4']]);
     assert.equal(summary.side, null);
     assert.equal(summary.vector, null);
   }
@@ -224,6 +243,54 @@ test('spectral layouts and tied centrality scores leave room for labelled vertic
     const { scores } = pagerank(graph, 0);
     for (const value of Object.values(scores)) near(value, 1 / graph.nodes.length);
     check(layoutPositions(graph, 'radial', scores));
+  }
+});
+
+test('eigenvector scores count the reciprocal web link once and agree with the simple adjacency matrix', () => {
+  const scores = eigenvector(smallWeb);
+  const matrix = [
+    [0, 1, 1, 0, 0],
+    [1, 0, 1, 0, 0],
+    [1, 1, 0, 1, 0],
+    [0, 0, 1, 0, 1],
+    [0, 0, 0, 1, 0],
+  ];
+  const leading = symmetricEigen(matrix).vectors.at(-1);
+  smallWeb.nodes.forEach((node, i) => near(scores[node], Math.abs(leading[i])));
+  near(scores.A, scores.B);
+  near(Math.hypot(...Object.values(scores)), 1);
+});
+
+test('the radial layout follows the score bars clockwise from the top', () => {
+  for (const graph of centralityFixtures) {
+    for (const key of Object.keys(measures)) {
+      for (const alpha of key === 'pagerank' ? [0, 0.5, 0.85, 0.95] : [0.85]) {
+        const { scores, bars } = centralityBars(graph, key, alpha);
+        const points = layoutPositions(graph, 'radial', scores);
+        const angle = ([x, y]) => Math.atan2(x - 280, 130 - y);
+        const clockwise = bars.map(([id]) => (angle(points[id]) + 2 * Math.PI) % (2 * Math.PI));
+        near(clockwise[0], 0);
+        assert.ok(clockwise.slice(1).every((angle, i) => angle > clockwise[i]), graph.id + ' ' + key);
+      }
+    }
+  }
+});
+
+test('each centrality table value agrees with its bar at every tested damping on all three networks', () => {
+  assert.equal(centralityFixtures.length, 3);
+  for (const graph of centralityFixtures) {
+    for (const alpha of [0, 0.85, 0.95]) {
+      const choices = Object.entries(measures);
+      const rows = centralityRows(graph, alpha, choices);
+      assert.equal(rows.length, graph.nodes.length);
+      for (const [column, [key]] of choices.entries()) {
+        const { bars } = centralityBars(graph, key, alpha);
+        const byId = new Map(bars.map(([id, , text]) => [id, text]));
+        for (const [id, ...cells] of rows) {
+          assert.equal(cells[column], byId.get(id), graph.id + ' ' + key + ' at ' + id + ' damping ' + alpha);
+        }
+      }
+    }
   }
 });
 
@@ -274,6 +341,17 @@ test('random models are seeded, bounded and distinguish theoretical counts from 
   near(disconnected.reachableFraction, 0.5);
 });
 
+test('degree pairs retain both orientations, ties and the two requested motif draws', () => {
+  const edge = makeGraph(['A', 'B'], [['A', 'B']]);
+  assert.deepEqual(degreePairs(edge), [{ x: 1, y: 1, count: 2 }]);
+  for (const [seed, count, r] of [[6, 85, 0.34478], [7, 88, -0.02391]]) {
+    const { graph, triangles, assortativity } = communityLab({ pIn: 0.65, pOut: 0.07, resolution: 1, seed });
+    assert.equal(triangles, count);
+    assert.equal(Number(assortativity.toFixed(5)), r);
+    assert.equal(degreePairs(graph).reduce((sum, pair) => sum + pair.count, 0), graph.edges.length * 2);
+  }
+});
+
 test('community search respects seeds, empty graphs and the singleton baseline', () => {
   const params = { pIn: 1, pOut: 0, resolution: 1, seed: 6 };
   const result = communityLab(params);
@@ -309,6 +387,10 @@ test('process witnesses distinguish mixing, conserved readings, seeded spread an
   assert.deepEqual(processSeries({ fixture, mode: 'cascade', threshold: 0.5 }).history[3], [1, 1, 1, 1]);
   assert.deepEqual(processSeries({ fixture, mode: 'cascade', threshold: 0.75 }).history.at(-1), [1, 0, 0, 0]);
   near(orderParameter([0, Math.PI]), 0);
+  const arrow = meanPhaseArrow([0, Math.PI / 2]);
+  near(arrow.x, 0.5);
+  near(arrow.y, 0.5);
+  near(arrow.length, Math.SQRT1_2);
   near(orderParameter([2, 2, 2]), 1);
   for (const row of processSeries({ fixture, mode: 'synchrony', coupling: 4 }).history) {
     assert.ok(orderParameter(row) >= 0 && orderParameter(row) <= 1);
@@ -326,4 +408,172 @@ test('both removal curves are reproducible and never gain surviving vertices', (
     assert.ok(curve.every((value, i) => i === 0 || value <= curve[i - 1]));
   }
   assert.deepEqual(survivors(result.graph, result.rankedOrder, 48).edges, []);
+});
+
+test('all graph drawings follow a named concept and the lesson keeps its own lab mode', () => {
+  const ids = [];
+  for (const lesson of lessons) {
+    const titles = lesson.concepts.map(concept => concept.title);
+    assert.equal(lesson.illustration, true);
+    assert.ok(titles.includes(lesson.figureAfter), lesson.id);
+    ids.push(lesson.mainFigure);
+    assert.ok(Object.keys(lesson.conceptFigures).length > 0, lesson.id);
+    for (const [title, figure] of Object.entries(lesson.conceptFigures)) {
+      assert.ok(titles.includes(title), title);
+      ids.push(...[figure].flat());
+    }
+  }
+  assert.equal(ids.length, 111);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(lessons.filter(lesson => lesson.lab).length, 29);
+  assert.deepEqual(lessons.filter(l => l.lab === 'process').map(l => l.labOptions.initialMode),
+    ['walk', 'consensus', 'sir', 'cascade', 'synchrony']);
+});
+
+test('degree-adjusted sweep checks both endpoint cuts and the middle of a path', () => {
+  const cuts = spectralSweep(makeGraph([...'ABCD'], chain('ABCD')));
+  assert.deepEqual(cuts.map(cut => cut.left.join('')), ['A', 'AB', 'ABC']);
+  assert.deepEqual(cuts.map(cut => cut.conductance), [1, 1/3, 1]);
+});
+
+test('first available slots depend on booking order for the same path', () => {
+  const exams = makeGraph([...'ABCD'], chain('ABCD'));
+  assert.deepEqual(greedyColoring(exams, 'ABCD'), { order: 'ABCD', colour: { A: 0, B: 1, C: 0, D: 1 }, count: 2 });
+  assert.deepEqual(greedyColoring(exams, 'ADBC'), { order: 'ADBC', colour: { A: 0, D: 0, B: 1, C: 2 }, count: 3 });
+});
+
+test('a backward residual step cancels AB while doubling the flow into T', () => {
+  const { booked, change, after } = rerouteCrate();
+  assert.deepEqual(booked, ['SA', 'AB', 'BT']);
+  assert.deepEqual(change, ['SB', 'BA', 'AT']);
+  assert.deepEqual(after.sort(), ['AT', 'BT', 'SA', 'SB']);
+});
+
+test('three cable choices include ties and traffic counts both congested roads', () => {
+  for (let length = 1; length <= 10; length++) {
+    const { minimum, winners } = cableTrees(length);
+    assert.equal(minimum, 10 + length - Math.max(6, length));
+    assert.equal(winners.length, length === 6 ? 2 : 1);
+  }
+  assert.deepEqual([traffic(false).minutes, traffic(true).minutes, traffic(true).fixedRoute], [65, 80, 85]);
+});
+
+test('colour refinement labels every tree vertex by its degree before comparing the centres', () => {
+  for (const longArm of [false, true]) {
+    const { edges, marks, neighbours } = refinementTree(longArm);
+    for (const node of 'ABCDEF') {
+      assert.equal(marks[node], edges.filter(([u, v]) => u === node || v === node).length, node);
+    }
+    assert.deepEqual(Object.values(marks).sort(), [1, 1, 1, 2, 2, 3]);
+    assert.deepEqual(neighbours, longArm ? [1, 1, 2] : [1, 2, 2]);
+  }
+});
+
+test('conflicts use two then three slots and the mesh reroutes after either failure', () => {
+  const {nodes, edges, optional} = exams;
+  assert.equal(greedyColoring(makeGraph(nodes,edges)).count, 2);
+  assert.equal(greedyColoring(makeGraph(nodes,[...edges,...optional])).count, 3);
+  const mesh = twoClusterMesh;
+  const sizes = (key, extra = false) => afterRemoval(makeGraph(mesh.nodes,
+    extra ? [...mesh.edges,mesh.optional[0]] : mesh.edges), key).groups.map(g=>g.length);
+  assert.deepEqual(afterRemoval(mesh, '').groups, [mesh.nodes]);
+  assert.deepEqual(afterRemoval(mesh, '5').groups, [['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H']]);
+  assert.deepEqual(sizes('5'), [4,4]);
+  assert.deepEqual(sizes('D'), [3,4]);
+  assert.deepEqual(sizes('5',true), [8]);
+  assert.deepEqual(sizes('D',true), [7]);
+});
+
+test('breaking the mesh preserves each half’s mean and phases wrap onto the clock', () => {
+  const {history} = processSeries({fixture:splitMesh,mode:'consensus',steps:24});
+  const last = history.at(-1);
+  last.forEach((reading,i)=>near(reading,i<4 ? 12.25 : 13.25,0.001));
+  near(clockPosition(7*1.55),7*1.55-2*Math.PI);
+});
+
+test('a bridge walk consumes every parallel edge exactly once when possible', () => {
+  const { nodes, edges, optional } = bridgesOfKonigsberg;
+  assert.deepEqual(trail(makeGraph(nodes, edges)), { path: [], order: [] });
+  for (const extra of [optional.slice(0, 1), optional]) {
+    const remaining = [...edges, ...extra];
+    const {path: walk, order} = trail(makeGraph(nodes, remaining));
+    assert.equal(new Set(order).size, remaining.length);
+    chain(walk).forEach(([u,v],i)=>assert.deepEqual([...remaining[order[i]]].sort(),[u,v].sort()));
+    assert.equal(walk.length, remaining.length + 1);
+    for (const [u, v] of chain(walk)) {
+      const index = remaining.findIndex(([a,b]) => a === u && b === v || a === v && b === u);
+      assert.ok(index >= 0);
+      remaining.splice(index, 1);
+    }
+    assert.equal(remaining.length, 0);
+  }
+});
+
+test('connection equality counts and a single graph layer cannot carry a reading two hops', () => {
+  for (let t = 0; t <= 10; t++) {
+    assert.equal(connection(t).boards, t <= 6);
+    assert.equal(connection(t).spare, 6 - t);
+  }
+  for (let end = 0; end <= 8; end++) {
+    const {output} = messages(end);
+    near(output[0], 1);
+    near(output[1], (2 + end) / Math.sqrt(6));
+    near(output[2], end / 2);
+  }
+  assert.deepEqual([true, false].map(complete => packageSnapshot(complete).reached), [3, 2]);
+});
+
+test('samples in the age, resolution, relaxation and removal diagrams match independent values', () => {
+  assert.deepEqual([4, 25].map(start => degreeGrowth(start).at(-1)[1]), [10, 4]);
+  const [two, one] = resolutionLines();
+  near(two[50][1], 11/26);
+  near(two.at(-1)[1], -1/13);
+  near(one.at(-1)[1], -1);
+  near(relaxation(2, 4, 2)[25][1], 4 / Math.E);
+  near(relaxation(.290725, 1, 1/.290725).at(-1)[1], 1 / Math.E);
+  near(onwardContacts(4)[0][1], 3);
+  near(onwardContacts(4).at(-1)[1], 0);
+  assert.equal(pairs('ABCDE').length, 10);
+  assert.equal(pairs(Array.from({ length: 20 }, (_,i) => i)).length, 190);
+});
+
+test('seeded draws match the claims at both ends of each comparison', () => {
+  assert.deepEqual([1, 2, 4].map(c => {
+    const {m, giantFraction} = measure(erdosRenyi(40,c/39,12));
+    return [m, giantFraction];
+  }), [[21,.2],[43,.725],[92,1]]);
+  const ring = measure(wattsStrogatz(40,4,0,12));
+  const initial = measure(wattsStrogatz(40,4,.1,22));
+  near(initial.averagePath / ring.averagePath, .68, .01);
+  near(initial.clustering / ring.clustering, .90, .01);
+  const changed = measure(wattsStrogatz(40,4,.1,12));
+  near(changed.averagePath / ring.averagePath, .628, .001);
+  near(changed.clustering / ring.clustering, .602, .001);
+  assert.deepEqual([12,14].map(seed => {const draw = measure(barabasiAlbert(40,2,seed)); return [draw.maxDegree,draw.m]}), [[12,76],[20,76]]);
+  const community = (seed,pOut=.07,resolution=1) => communityLab({seed,pOut,resolution,pIn:.65});
+  assert.deepEqual([6,7].map(seed => community(seed).triangles), [85,88]);
+  assert.equal(community(6,.65,2).detectedCount,22);
+  near(community(6,.65).agreement,.55862,.00001);
+  // 3 groups of 10 give 135 same-group pairs out of 435. The detected
+  // groups have sizes (8,12,10), then three triples, two pairs and singles.
+  const expected = n => (135*n + 300*(435-n))/435**2;
+  near(community(6,.65).chance,expected(28+66+45));
+  near(community(6,.65,2).chance,expected(3*3+2));
+  const means = seed => meanNeighbourDegrees(degreePairs(community(seed).graph)).map(([,mean])=>mean);
+  near(means(6)[0],6.25);
+  near(means(6).at(-1),7.82222222);
+  near(Math.min(...means(7)),6.5);
+  near(Math.max(...means(7)),43/6);
+});
+
+test('the express route replaces just one of eighty links and the close-up shows three neighbour pairs', () => {
+  for (const shortcut of [false, true]) {
+    const { nodes, links, detail } = expressRing(shortcut);
+    const graph = makeGraph(nodes, links);
+    assert.equal(links.length, 80);
+    assert.equal(detail.filter(edge => !edge.includes('v0')).length, 3);
+    assert.equal(detail.some(([a, b]) => a === 'v0' && b === 'v2'), !shortcut);
+    assert.equal(bfsDistances(graph, 'v0').v20, shortcut ? 1 : 10);
+    if (!shortcut) near(clustering(graph).local.v0, 0.5);
+  }
 });

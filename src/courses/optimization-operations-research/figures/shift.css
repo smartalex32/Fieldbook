@@ -1,0 +1,7 @@
+/* Keep all four columns of the shift table visible on narrow phones. */
+@media (max-width: 390px) {
+  .concept-list article:has(.opt-shift-hours) .lesson-table :is(th, td) {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}

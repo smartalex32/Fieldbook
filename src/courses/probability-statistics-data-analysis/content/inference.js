@@ -9,6 +9,15 @@ export const inference = [
     minutes: 14,
     prerequisites: ['sampling-distributions'],
     intuition: 'Repeated measurements of a 100 mm reference give readings clustered tightly around 101 mm. Reporting more digits on the average would leave the shared offset.',
+    mainFigure: 'offset-cluster',
+    figureAfter: 'Repeatability and bias answer different questions',
+    conceptFigures: {
+      'Combine uncertainty contributions on a common scale': 'budget-floor',
+    },
+    lab: 'repeat-budget',
+    labOptions: { mode: 'repeat-budget' },
+    labPrompt: 'Try one reading and then 100. Which part remains even with many repeats?',
+    labModelNote: 'Independent noise has standard deviation 0.30 mm. One independent calibration error of standard uncertainty 0.20 mm affects every reading.',
     concepts: [
       {
         title: 'Repeatability and bias answer different questions',
@@ -16,11 +25,13 @@ export const inference = [
       },
       {
         title: 'Combine uncertainty contributions on a common scale',
-        text: String.raw`A **standard uncertainty** expresses one source of uncertainty as a standard deviation. Putting each source on the same scale lets you combine their contributions under the assumptions below. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
+        text: String.raw`A **standard uncertainty** expresses one source of uncertainty as a standard deviation. For independent errors, add the squares of their contributions and take the square root. In the triangle below, the repeat readings contribute 0.10 mm and calibration contributes 0.20 mm. The long side gives the combined standard uncertainty, $\sqrt{0.10^2+0.20^2}=\sqrt{0.01+0.04}\approx0.224$ mm.
+
+Now suppose two gauges drift upwards together as the room warms. Their errors have positive correlation, so adding their squares alone would underestimate the uncertainty of the sum. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
 
 $$u_c=\sqrt{u_1^2+u_2^2+2\rho u_1u_2}.$$
 
-Here $u_c$ is the combined standard uncertainty in the input units. Correlation is a dimensionless measure of linear co-movement from −1 to 1. The cross term is twice the **covariance**, which measures how two quantities vary together in product units. Zero covariance gives root-sum-of-squares. For a difference, the cross term changes sign. For nonlinear measurements the corresponding sensitivity calculation usually uses a local linear approximation.`,
+Here $u_c$ is the combined standard uncertainty in the input units. Correlation is a dimensionless measure of linear co-movement from −1 to 1. The cross term is twice the **covariance**, which measures how two quantities vary together in product units. Zero covariance gives root-sum-of-squares. For a difference, the cross term changes sign. For nonlinear measurements the corresponding sensitivity calculation usually uses a local linear approximation. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate.`,
         derivation: String.raw`For a smooth measurement function $y=f(x_1,x_2)$, the first-order expansion gives $dy\approx a_1dx_1+a_2dx_2$ with $a_i=\partial f/\partial x_i$ evaluated at the input estimates. Taking the variance gives $u_c^2\approx a_1^2u_1^2+a_2^2u_2^2+2a_1a_2\operatorname{Cov}(x_1,x_2)$. Each coefficient has units of output per input, so every term has squared output units. For a linear sum or difference the propagation identity is exact.`,
       },
       {
@@ -40,7 +51,12 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
     minutes: 16,
     prerequisites: ['variation-and-uncertainty'],
     intuition: 'A workshop measures 16 components and estimates a mean width of 10.00 mm. How far from that estimate could the process mean reasonably be?',
+    mainFigure: 'confidence-intervals',
     figureAfter: 'Confidence describes a procedure',
+    conceptFigures: {
+      'Use Student’s t when estimating spread': 'width-margin',
+      'Use a score interval for a proportion': 'zero-failures',
+    },
     concepts: [
       {
         title: 'Confidence describes a procedure',
@@ -48,9 +64,9 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
       },
       {
         title: 'Use Student’s t when estimating spread',
-        text: String.raw`First check what each row records. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
+        text: String.raw`First check what each recorded result is. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
 
-For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
+For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For 16 readings, only 15 deviations can vary freely. The last must bring the total to zero, so use the row for 15 degrees of freedom. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
 
 | Degrees of freedom $\nu$ | $t^*$ for 97.5% to the left |
 | ---: | ---: |
@@ -90,11 +106,21 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     outcome: 'Specify a test direction, calculate a tail probability and explain what the result supports.',
     minutes: 14,
     prerequisites: ['confidence-intervals'],
-    intuition: 'A trial suggests a change is real, but the improvement could still be too small to justify replacing the current process.',
+    intuition: 'A supplier says half the parts pass inspection. If that is true, how often would nine or more pass out of ten?',
+    mainFigure: 'null-counts',
+    figureAfter: 'Specify the reference before looking',
+    conceptFigures: {
+      'Count outcomes at least as extreme': 'pass-tail',
+      'Interpret the decision with its cost and estimate': 'ten-trial-power',
+    },
+    lab: 'test-tail',
+    labOptions: { mode: 'test-tail' },
+    labPrompt: 'Lower the observed count to eight. Which two outcomes would you miss by counting exactly eight? Explain why they matter for the 5% decision.',
+    labModelNote: 'Ten independent trials each have a 50% chance of passing under the claim. The upper tail was chosen in advance.',
     concepts: [
       {
         title: 'Specify the reference before looking',
-        text: String.raw`A **null hypothesis** $H_0$ specifies a reference claim, such as a pass probability $p=p_0=0.50$. An **alternative hypothesis** $H_1$ gives the direction or departures the test is designed to detect, such as $p\gt0.50$. A **test statistic** summarises the data for that comparison. With independent trials of common probability, the count itself has a known binomial distribution under $H_0$. Set the direction and a significance level $\alpha$, such as 0.05, before seeing the data. For a composite null such as $p\le0.50$, the upper tail is largest at $p=0.50$.`,
+        text: String.raw`Decide in advance whether high counts alone would challenge the claim or whether low counts would too. A **null hypothesis** $H_0$ specifies a reference claim, such as a pass probability $p=p_0=0.50$. An **alternative hypothesis** $H_1$ gives the direction or departures the test is designed to detect, such as $p\gt0.50$. A **test statistic** summarises the data for that comparison. With independent trials of common probability, the count itself has a known binomial distribution under $H_0$. Set the direction and a significance level $\alpha$, such as 0.05, before seeing the data. For a composite null such as $p\le0.50$, the upper tail is largest at $p=0.50$.`,
       },
       {
         title: 'Count outcomes at least as extreme',
@@ -102,7 +128,9 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
       },
       {
         title: 'Interpret the decision with its cost and estimate',
-        text: String.raw`Rejecting a true null is a **Type I error**. A valid level-$\alpha$ procedure limits its probability to $\alpha$ under the null. Failing to reject at a specified alternative is a **Type II error**. **Power** is the chance of rejecting at that alternative. A p-value is neither the probability the null is true nor an effect size. Report the estimate, an interval and the practical threshold. A large p-value can reflect wide uncertainty, so failing to reject alone does not establish equivalence. A two-sided interval and a two-sided test agree about rejecting values when they use matching methods and levels, as with the Wilson and score pair.`,
+        text: String.raw`Rejecting a true null is a **Type I error**. A valid level-$\alpha$ procedure limits its probability to $\alpha$ under the null. Failing to reject at a specified alternative is a **Type II error**. **Power** is the chance of rejecting at that alternative. A p-value is neither the probability the null is true nor an effect size. Report the estimate, an interval and the practical threshold. A large p-value can reflect wide uncertainty, so failing to reject alone does not establish equivalence. A two-sided interval and a two-sided test agree about rejecting values when they use matching methods and levels, as with the Wilson and score pair.
+
+Use a fixed rule for the ten trials. Reject for nine or ten passes. At a true pass rate of 50%, the rule rejects about 1.07% of the time. Including eight would raise that chance to 5.47%, above our 5% limit. At a true pass rate of 90%, the same rule rejects about 73.6% of the time. That last percentage is the power for this particular improvement.`,
       },
     ],
     examples: [{ title: 'Exact one-sided test with ten trials', text: String.raw`Suppose 9 of 10 independent trials pass against the reference $p_0=0.50$ and the planned alternative $p\gt0.50$. The tail sums 9 and 10 passes, giving $(\binom{10}{9}+\binom{10}{10})/2^{10}=11/1024\approx0.0107$. Reject at $\alpha=0.05$. The estimate is 90%. Use its uncertainty to decide whether performance meets a specific operating requirement.` }],
@@ -117,10 +145,15 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     minutes: 15,
     prerequisites: ['tests-and-decisions'],
     intuition: 'Two probes measure each of nine tanks. The tanks differ substantially in temperature, while the probes’ differences within a tank are modest.',
+    mainFigure: 'tank-pairs',
+    figureAfter: 'A pair becomes one observation',
+    conceptFigures: {
+      'Independent groups contribute two sources of variation': 'paired-width',
+    },
     concepts: [
       {
         title: 'A pair becomes one observation',
-        text: String.raw`**Paired data** link two readings on the same unit or on deliberately matched units. Define each signed difference $d_i=x_{Ai}-x_{Bi}$ in measurement units and apply the one-sample t procedure to the differences, $\bar d\pm t^*s_d/\sqrt n$. Here $n$ counts independent pairs, $\bar d$ is the mean difference and $s_d$ is its sample standard deviation. Check skew and outliers in the differences and assess dependence among pairs. A paired design can remove shared shifts and reduce noise. An order effect can still contaminate the contrast if one method always goes first.`,
+        text: String.raw`Subtract probe B from probe A on every tank. Nine independent tanks give nine differences. **Paired data** link two readings on the same unit or on deliberately matched units. Define each signed difference $d_i=x_{Ai}-x_{Bi}$ in measurement units and apply the one-sample t procedure to the differences, $\bar d\pm t^*s_d/\sqrt n$. Here $n$ counts independent pairs, $\bar d$ is the mean difference and $s_d$ is its sample standard deviation. Check skew and outliers in the differences and assess dependence among pairs. A paired design can remove shared shifts and reduce noise. An order effect can still contaminate the contrast if one method always goes first.`,
       },
       {
         title: 'Independent groups contribute two sources of variation',
@@ -131,7 +164,10 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
         text: 'An interval excluding zero supports a difference under a matching two-sided test. Whether the difference is worth acting on depends on the plausible range relative to the required improvement. A difference between self-selected groups can also reflect baseline conditions. Random assignment addresses such confounding by balancing influences in expectation.',
       },
     ],
-    examples: [{ title: 'Compare two probes on nine tanks', text: 'If A − B averages 5 °C and the sample standard deviation of differences is 3 °C, the standard error is 3/√9 = 1 °C. Using t* = 2.306 at 8 degrees of freedom gives [2.69, 7.31] °C for the mean difference under independent, approximately normal tank differences.' }],
+    examples: [{ title: 'Compare two probes on nine tanks', text: 'If A − B averages 5 °C and the sample standard deviation of differences is 3 °C, the standard error is 3/√9 = 1 °C. Using t* = 2.306 at 8 degrees of freedom gives [2.69, 7.31] °C for the mean difference under independent, approximately normal tank differences.' },
+      { title: 'Compare two independent sets of runs', text: String.raw`Take nine independent runs on each of two machines. The mean times are 25 s on A and 19 s on B. Their sample standard deviations are 3 s and 6 s. Assume independent groups and approximately normal times. The estimated difference is 6 s.
+
+The variance contributions are $3^2/9=1$ s² and $6^2/9=4$ s². The standard error is $\sqrt{1+4}\approx2.24$ s. Welch’s formula gives $\nu=25/(1/8+16/8)\approx11.8$ degrees of freedom. For 95% confidence, $t^*\approx2.18$. The margin is $2.18\sqrt5\approx4.9$ s, so the interval runs from 1.1 to 10.9 s.` }],
     questions: [{ prompt: 'Separate independent groups of 16 jobs have mean durations 23 s and 20 s, each with sample standard deviation 4 s. Use Welch’s 95% critical value 2.042. What interval estimates the first mean minus the second?', answer: 'The difference is 3 s. Each variance contribution is 4²/16 = 1 s², so the standard error is √2 s. The degrees of freedom are 30. The interval is 3 ± 2.042√2 s, approximately [0.11, 5.89] s under the independent-group model and appropriate distribution conditions.' }],
     sources: [openIntro('§§7.2–7.3, Paired and independent means', '262–277'), nist('§7.3.1, Comparing two means', 'prc/section3/prc31.htm')],
   },
@@ -143,14 +179,26 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     minutes: 15,
     prerequisites: ['tests-and-decisions'],
     intuition: 'Two lines have different rejection rates. A separate audit asks whether three defect categories occur in the proportions promised by a process model.',
+    mainFigure: 'reject-bars',
+    figureAfter: 'Two proportions give a difference in percentage points',
+    conceptFigures: {
+      'Check a promised mix of categories': 'defect-counts',
+      'Compare a whole table with expected counts': 'shift-mosaic',
+    },
     concepts: [
       {
         title: 'Two proportions give a difference in percentage points',
-        text: String.raw`For independent groups, with counts $k_A,k_B$ out of $n_A,n_B$, compare $\hat p_A-\hat p_B$. The **pooled proportion** $\hat p_{\rm pool}=(k_A+k_B)/(n_A+n_B)$ estimates a common rate under the null of equal proportions. For the large-sample test, divide the difference by $\sqrt{\hat p_{\rm pool}(1-\hat p_{\rm pool})(1/n_A+1/n_B)}$ and read a standard normal tail. In a simple large-sample interval, estimate each group's variation separately, using $SE=\sqrt{\hat p_A(1-\hat p_A)/n_A+\hat p_B(1-\hat p_B)/n_B}$. The interval is difference $\pm z^*SE$. All terms are proportions or dimensionless counts. A common teaching check for the approximation is at least ten expected events and non-events per group for the test, and ten observed of each per group for this simple interval. For sparse independent data use an appropriate exact test and a score-based or other suitable difference interval.`,
+        text: String.raw`Going from 12 to 24 rejects per hundred means 12 more per hundred. Relative to the original rate it means twice as many. Pool the two rates for the test only under the claim that they are equal. For independent groups, with counts $k_A,k_B$ out of $n_A,n_B$, compare $\hat p_A-\hat p_B$. The **pooled proportion** $\hat p_{\rm pool}=(k_A+k_B)/(n_A+n_B)$ estimates a common rate under the null of equal proportions. For the large-sample test, divide the difference by $\sqrt{\hat p_{\rm pool}(1-\hat p_{\rm pool})(1/n_A+1/n_B)}$ and read a standard normal tail. In a simple large-sample interval, estimate each group's variation separately, using $SE=\sqrt{\hat p_A(1-\hat p_A)/n_A+\hat p_B(1-\hat p_B)/n_B}$. The interval is difference $\pm z^*SE$. All terms are proportions or dimensionless counts. A common teaching check for the approximation is at least ten expected events and non-events per group for the test, and ten observed of each per group for this simple interval. For sparse independent data use an appropriate exact test and a score-based or other suitable difference interval.`,
+      },
+      {
+        title: 'Check a promised mix of categories',
+        text: String.raw`A **chi-square test** compares observed cell counts $O$ with expected counts $E$ under a reference model, using $\chi^2=\sum (O-E)^2/E$. This statistic is dimensionless and larger values give more evidence against the null. A **goodness-of-fit test** uses $E=n p_j$ in category $j$, where $p_j$ is a probability fixed in advance. With $J$ categories it has $J-1$ degrees of freedom when no probabilities were fitted.
+
+A supplier predicts that scratches, dents and cracks account for 50%, 30% and 20% of defects. In 100 independently sampled defects, expect 50, 30 and 20. The audit finds 40, 35 and 25. Square the gaps and divide by the expected counts. Adding $100/50+25/30+25/20$ gives about 4.08. The promised shares were fixed, so use $3-1=2$ degrees of freedom. If the supplier’s shares are right, the chance of a total this large or larger is about 0.13. This audit gives little evidence against the promised shares.`,
       },
       {
         title: 'Compare a whole table with expected counts',
-        text: String.raw`A **chi-square test** compares observed cell counts $O$ with expected counts $E$ under a reference model, using $\chi^2=\sum (O-E)^2/E$. This statistic is dimensionless and larger values give more evidence against the null. A **goodness-of-fit test** uses $E=n p_j$ in category $j$, where $p_j$ is a probability fixed in advance. With $J$ categories it has $J-1$ degrees of freedom when no probabilities were fitted. A **test of independence** uses $E=(\text{row total})(\text{column total})/n$ and $(R-1)(C-1)$ degrees of freedom for $R$ rows and $C$ columns. It asks whether row and column variables are associated. Use independent observations counted once in mutually exclusive cells. The textbook approximation uses expected counts of at least five in each cell. Paired binary outcomes or sparse tables need a method suited to their design.`,
+        text: String.raw`A **test of independence** uses $E=(\text{row total})(\text{column total})/n$ and $(R-1)(C-1)$ degrees of freedom for $R$ rows and $C$ columns. It asks whether row and column variables are associated. Use independent observations counted once in mutually exclusive cells. The textbook approximation uses expected counts of at least five in each cell. Paired binary outcomes or sparse tables need a method suited to their design.`,
       },
     ],
     examples: [

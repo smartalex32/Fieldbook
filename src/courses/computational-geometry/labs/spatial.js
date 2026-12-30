@@ -41,9 +41,16 @@ export function queryPointTree(root, point, halfWidth = 0) {
   const hits = [];
   const nearestVisited = [];
   const rangeVisited = [];
+  const nearestSkipped = [];
+  const rangeSkipped = [];
 
   function searchNearest(node) {
-    if (!node || boxDistanceSquared(node, point) > best) return;
+    if (!node) return;
+    const lower = boxDistanceSquared(node,point);
+    if (lower > best) {
+      nearestSkipped.push({node, lower, best});
+      return;
+    }
     nearestVisited.push(node.id);
     const squared = distanceSquared(node.point, point);
     if (squared < best) {
@@ -57,8 +64,12 @@ export function queryPointTree(root, point, halfWidth = 0) {
   }
 
   function searchRange(node) {
-    if (!node || axes.some(axis => node.max[axis] < point[axis] - halfWidth
-        || node.min[axis] > point[axis] + halfWidth)) return;
+    if (!node) return;
+    if (axes.some(axis => node.max[axis] < point[axis] - halfWidth
+        || node.min[axis] > point[axis] + halfWidth)) {
+      rangeSkipped.push({node});
+      return;
+    }
     rangeVisited.push(node.id);
     if (axes.every(axis => Math.abs(node.point[axis] - point[axis]) <= halfWidth)) hits.push(node.id);
     node.children.forEach(searchRange);
@@ -71,7 +82,7 @@ export function queryPointTree(root, point, halfWidth = 0) {
     hits: hits.sort((a, b) => a - b),
     squaredDistance: nearest.length ? best : null,
     nearestVisited,
-    rangeVisited,
+    rangeVisited, nearestSkipped, rangeSkipped,
   };
 }
 
@@ -112,4 +123,12 @@ export function collisionFixture(mode, offsetSteps) {
     intervalsMetres: intervals.map(interval => interval.map(value => value / unitsPerMetre)),
     axis: (rotated ? ['Long axis', 'Short axis'] : ['x axis', 'y axis'])[index],
   };
+}
+
+// Exhaustive comparison with the tree. A null half-width requests all nearest ties.
+export function scanSensors(sensors, [x,y], halfWidth) {
+  const distances = sensors.map(([u,v]) => halfWidth === null
+    ? Math.hypot(u-x,v-y) : Math.max(Math.abs(u-x),Math.abs(v-y)));
+  const limit = halfWidth ?? Math.min(...distances);
+  return distances.flatMap((distance,i) => distance <= limit ? [i] : []);
 }

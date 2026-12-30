@@ -9,16 +9,28 @@ const path = {
 
 export const processFixtures = [twoClusterMesh, path];
 
+export const splitMesh = {
+  ...twoClusterMesh,
+  name: 'Mesh without D–E',
+  edges: twoClusterMesh.edges.filter(([a,b]) => a !== 'D' || b !== 'E'),
+};
+
+export const clockPosition = phase => ((phase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
 export const processModes = {
   walk: 'Random walk', consensus: 'Average consensus', sir: 'Susceptible–infectious–recovered',
   cascade: 'Threshold cascade', synchrony: 'Kuramoto phases',
 };
 
-export function orderParameter(phases) {
+export function meanPhaseArrow(phases) {
   if (!phases.length) return null;
   const meanCos = phases.reduce((sum, phase) => sum + Math.cos(phase), 0) / phases.length;
   const meanSin = phases.reduce((sum, phase) => sum + Math.sin(phase), 0) / phases.length;
-  return Math.min(1, Math.hypot(meanCos, meanSin));
+  return { x: meanCos, y: meanSin, length: Math.min(1, Math.hypot(meanCos, meanSin)) };
+}
+
+export function orderParameter(phases) {
+  return meanPhaseArrow(phases)?.length ?? null;
 }
 
 export function processSeries({

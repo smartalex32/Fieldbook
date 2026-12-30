@@ -1,3 +1,4 @@
+import { Halvings } from './MethodViews.jsx';
 import React, { useState } from 'react';
 import { PlotStage, Segmented, StagePair } from '../../../components/lab/LabBench.jsx';
 import { Slider } from '../../../components/lab/PlotKit.jsx';
@@ -26,7 +27,9 @@ function openSteps(method, start, trace) {
 }
 
 function ResidualCurve({ trace, start, method, iterations }) {
-  const steps = openSteps(method, start, trace).slice(0, Math.min(3, iterations));
+  const updates = openSteps(method, start, trace);
+  const leavesPlot = updates[0].next > X_RANGE[1];
+  const steps = updates.slice(0, leavesPlot ? 1 : Math.min(3, iterations));
   const last = trace.at(-1);
   const { color, shape } = style[method];
   const rowGap = Math.min(0.62, 4 / (trace.length));
@@ -60,7 +63,7 @@ function ResidualCurve({ trace, start, method, iterations }) {
           const towards = method === 'newton' ? from : anchor;
           const line = Number.isFinite(next) ? clipSegment(towards, [next, 0], X_RANGE, Y_RANGE) : null;
           const lineFrom = method === 'newton' ? null : clipSegment(anchor, from, X_RANGE, Y_RANGE);
-          if (line?.[2]) offLabels.push([line[1], `x${subscript(k + 1)} = ${next.toFixed(2)} m`]);
+          if (line?.[2]) offLabels.push([line[1], `x${subscript(k + (method === 'secant' ? 2 : 1))} = ${next.toFixed(2)} m`]);
           return <g key={k}>
             {drop && <line x1={x(drop[0][0])} y1={y(drop[0][1])} x2={x(drop[1][0])} y2={y(drop[1][1])} stroke={color} strokeWidth="1.3" strokeDasharray="2 3" />}
             {lineFrom && <line x1={x(lineFrom[0][0])} y1={y(lineFrom[0][1])} x2={x(lineFrom[1][0])} y2={y(lineFrom[1][1])} stroke={color} strokeWidth="2" />}
@@ -70,10 +73,11 @@ function ResidualCurve({ trace, start, method, iterations }) {
         {[...(method === 'secant' ? [start] : []), ...steps.map(step => step.from[0]), ...steps.map(step => step.next)]
           .filter((value, index, list) => Number.isFinite(value) && list.indexOf(value) === index && inside([value, 0]))
           .map((value, index) => <Shape key={index} x={x(value)} y={y(0)} shape={shape} color={color} size={4.6} hollow={index > 0} />)}
-        {inside([start, 0]) && <Label x={x(start)} y={y(0) + 22} size={12.5} fill={color} mono>x₀</Label>}
-        {offLabels.map(([[px, py], text], index) => <OffScale key={text} x={box.right - 7} y={y(py)} dir="right" color={color}
-          label={text} anchor="end" dx={-6} dy={index ? 20 : -12} />)}
-        <Label x={x(Math.SQRT2) + 5} y={box.bottom - 8} anchor="start" size={12} weight={550} fill={tone.muted} mono>root √2</Label>
+        {inside([start, 0]) && <Label x={x(start) + (start < 1.4 ? 0 : 16)} y={y(0) + (start < 1.4 ? -15 : 22)} size={12.5} fill={color} mono>x₀</Label>}
+        {offLabels.map(([[, py], text]) => <OffScale key={text} x={box.right - 7} y={y(py)} dir="right" color={color}
+          label={text} anchor="end" dx={-6} dy={20} />)}
+        <Label x={x(Math.SQRT2) + (leavesPlot ? -7 : 5)} y={leavesPlot ? y(1.65) : box.bottom - 8}
+          anchor={leavesPlot ? 'end' : 'start'} size={12} weight={550} fill={tone.muted} mono>root √2</Label>
       </g>;
     }} />;
 }
@@ -86,10 +90,10 @@ function Convergence({ trace, exact, iterations }) {
     ['newton', row => error(row.newton)],
     ['secant', row => error(row.secant)],
   ].map(([key, read]) => ({ key, ...style[key], data: trace.map(row => [row.iteration, logError(read(row))]) }));
-  const ticks = Array.from({ length: iterations + 1 }, (_, index) => index);
+  const ticks = Array.from({ length: 11 }, (_, index) => index);
   return <Trace label="Log₁₀ position error for each method and the bisection bound by completed update"
-    xLabel="Completed updates n" yLabel="log₁₀ |error| (m)" xRange={[0, iterations]} yRange={[FLOOR, 2]}
-    xTicks={ticks} compactXTicks={[0, Math.floor(iterations / 2), iterations]} yTicks={[-16, -12, -8, -4, 0]} height={290}
+    xLabel="Completed updates n" yLabel="log₁₀ |error| (m)" xRange={[0, 10]} yRange={[FLOOR, 2]}
+    xTicks={ticks} compactXTicks={[0, 5, 10]} yTicks={[-16, -12, -8, -4, 0]} height={290}
     cursor={iterations}
     lines={series.map(({ data, color, pattern, key }) => ({ data, tone: color, pattern, width: key === 'bound' ? 2 : 2.4}))}
     overlay={(x, y, box) => <g>
@@ -100,11 +104,12 @@ function Convergence({ trace, exact, iterations }) {
     </g>} />;
 }
 
-export default function Roots({ initialIterations = 4, initialMethod = 'newton' }) {
-  const [start, setStart] = useState(1.5);
+export default function Roots({ bracketOnly = false, initialIterations = 4, initialMethod = 'newton' }) {
+  const [start, setStart] = useState(2.5);
   const [iterations, setIterations] = useState(initialIterations);
   const [method, setMethod] = useState(initialMethod);
   const { exact, trace } = compareRoots(start, iterations);
+  if (bracketOnly) return <Halvings {...{trace, iterations, setIterations, exact}} />;
   const last = trace.at(-1);
   const error = estimate => Math.abs(estimate - exact);
   const bound = ({ upper, lower }) => (upper - lower) / 2;
@@ -113,11 +118,11 @@ export default function Roots({ initialIterations = 4, initialMethod = 'newton' 
   const bisectionError = error(last.midpoint);
   const ratio = bound(last) / Math.max(bisectionError, 1e-300);
   const newtonError = error(last.newton);
-  const takeaway = `After ${iterations} halvings the bracket guarantees the midpoint lies within ${sci(bound(last))} m of the root; `
-    + `its actual error is ${sci(bisectionError)} m, ${ratio >= 1.05 ? `${ratio.toFixed(1)} times smaller than the bound` : 'right at the bound'}. `
+  const takeaway = `After ${iterations} halvings the bracket guarantees the midpoint lies within ${sci(bound(last))} m of the root. `
+    + `Its actual error is ${sci(bisectionError)} m, ${ratio >= 1.05 ? `${ratio.toFixed(1)} times smaller than the bound` : 'close to the bound'}. `
     + (leaves
       ? `Newton's first tangent from ${start.toFixed(2)} m overshoots to ${firstNewton.toFixed(2)} m, outside the [1, 2] m bracket. After ${iterations} updates the error is ${sci(newtonError)} m.`
-      : `Newton's first update stays inside the bracket at ${firstNewton.toFixed(3)} m and its error after ${iterations} updates is ${newtonError < 1e-16 ? 'at the display floor' : sci(newtonError) + ' m'}${newtonError < bisectionError ? ', below the bisection error' : ''}.`);
+      : `Newton's first update lands inside the bracket at ${firstNewton.toFixed(3)} m and its error after ${iterations} updates is ${newtonError < 1e-16 ? 'at the display floor' : sci(newtonError) + ' m'}${newtonError < bisectionError ? ', below the bisection error' : ''}.`);
 
   return <NumericLab
     controls={[
@@ -137,7 +142,7 @@ export default function Roots({ initialIterations = 4, initialMethod = 'newton' 
       ['Secant final error', `${error(last.secant).toExponential(3)} m`],
     ]}
     takeaway={takeaway}
-    notes="The exact depth is √2 m for the ideal positive-depth calibration. Bisection always starts at [1, 2] m. The secant starts at the Newton start and 0.5 m above it. The curve view draws the first three open updates; iterates beyond 3 m are marked at the edge with their values. Values at or below 10⁻¹⁶ m sit on the display floor as hollow markers.">
+    notes="The exact depth is √2 m for the ideal positive-depth calibration. Bisection always starts at [1, 2] m. The secant starts at the Newton start and 0.5 m above it. The curve view draws up to three open updates. If the first update goes beyond 3 m, the curve view stops at its edge arrow. The error plot continues. Values at or below 10⁻¹⁶ m sit on the display floor as hollow markers.">
     <StagePair>
       <PlotStage formula="f(x) = x² − 2" status={leaves ? `NEWTON x₁ ${firstNewton.toFixed(2)} m · OUTSIDE [1, 2]` : `BRACKET [${last.lower}, ${last.upper}] m`}
         tone={leaves ? 'signal' : 'primary'} captionLeft="Shaded: current bracket" captionRight={`midpoint ${last.midpoint.toFixed(4)} m`}>

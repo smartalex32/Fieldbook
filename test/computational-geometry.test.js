@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
+import { courseEquationTerms } from './fixtures/equation-terms.js';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/computational-geometry/course.js';
 import {
-  containmentTrace, convexHull, hullFixture, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
+  cellJunctions, minimumMeshAngle, containmentTrace, convexHull, hullFixture, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
   segmentIntersection, triangulateEars, twiceArea, voronoiCells,
 } from '../src/courses/computational-geometry/labs/planar.js';
 import { buildPointTree, collisionFixture, queryPointTree } from '../src/courses/computational-geometry/labs/spatial.js';
@@ -17,6 +18,18 @@ const bowTie = [[0, 0], [4, 4], [0, 4], [4, 0]];
 const exampleSites = [[-2, -2], [2, -2], [2, 2], [-2, 2]];
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, actual + ' ≠ ' + expected);
 
+test('lesson symbols use authored definitions instead of fragments inferred from prose', () => {
+  const { courses: [indexed] } = indexCatalog([course]);
+  const builtins = new Set(['cos', 'sin', 'log']);
+  for (const { where, tex, id, explanation } of courseEquationTerms(indexed)) {
+    const lesson = indexed.lessonsById.get(where);
+    if (!lesson || builtins.has(id)) continue;
+    assert.ok(Object.values(lesson.equationNotation ?? {}).includes(explanation), [where, tex, id, explanation].join(' '));
+  }
+  assert.match(indexed.lessonsById.get('nearest-and-range-queries').equationNotation.P, /query point.*metres/i);
+  assert.match(indexed.lessonsById.get('area-volume-barycentrics').equationNotation.Z, /fourth vertex.*metres/);
+});
+
 test('course manifest matches the committed preparation sequence and unit review contract', () => {
   const { courses: [indexed] } = indexCatalog([course]);
   const plan = readFileSync(new URL('../docs/computational-geometry-course-plan.md', import.meta.url), 'utf8');
@@ -27,9 +40,9 @@ test('course manifest matches the committed preparation sequence and unit review
   const units = course.curriculum.flatMap(group => group.units);
   assert.equal(units.length, 8);
   assert.equal(indexed.lessons.length, 33);
-  assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 12);
-  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 13);
-  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 10);
+  assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 33);
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 18);
+  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 15);
   assert.equal(indexed.assessments.size, 12);
   assert.deepEqual(indexed.lessons.filter(lesson => lesson.knowledgeCheck).map(lesson => lesson.id), [
     'robust-orientation', 'convex-hulls', 'collision-stages',
@@ -89,6 +102,19 @@ test('capstone scores agree with an independent portal and terrain calculation',
   assert.match(keyed.portal, /only centre position touches/);
   assert.equal(keyed.wide, '0.20 m');
   assert.equal(keyed.height, '3.5 m');
+});
+
+test('the first rounding example pairs exact cancellation with two products that round to the same value', () => {
+  const { courses: [indexed] } = indexCatalog([course]);
+  const lesson = indexed.lessonsById.get('numbers-and-decisions');
+  assert.equal(lesson.mainFigure, 'close-products');
+  assert.equal(lesson.conceptFigures[lesson.figureAfter], 'rounded-products');
+  const n = 1_000_000_000n;
+  const product = n * (n - 2n);
+  assert.equal((n - 1n) ** 2n, product + 1n);
+  assert.equal(product % 128n, 0n);
+  assert.equal(2 ** (Math.floor(Math.log2(Number(product))) - 52), 128);
+  assert.equal(Number(product + 1n), Number(product));
 });
 
 test('exact clockwise turn survives cancellation and a 1 nm near band', () => {
@@ -228,6 +254,21 @@ test('cocircular sites offer two diagonals but the chosen triangulation has only
   assert.equal(quadrilateralDelaunay([a, b, a, b]), null);
 });
 
+test('cell junctions coalesce exactly when both mesh minimum angles agree', () => {
+  for (const h of [0,1,2,3]) {
+    const sites = sitesAt(h);
+    const corners = cellJunctions(voronoiCells(sites,-4,4),4);
+    assert.equal(corners.length, h === 2 ? 1 : 2);
+    const ac = minimumMeshAngle(sites,[0,2]);
+    const bd = minimumMeshAngle(sites,[1,3]);
+    if (h === 2) {
+      close(ac,45);
+      close(bd,45);
+      close(Math.hypot(...corners[0]),0);
+    } else assert.ok(h < 2 ? ac < bd : ac > bd);
+  }
+});
+
 test('clipped Voronoi cells reproduce the analytic bisectors and reject duplicate sites', () => {
   const cells = voronoiCells(exampleSites, -4, 4);
   assert.equal(cells.length, 4);
@@ -261,6 +302,20 @@ test('k-d tree results match an independent direct scan for ranges, ties and dup
   assert.equal(queryPointTree(null, [0, 0]).squaredDistance, null);
   assert.equal(buildPointTree([[0, NaN]]), null);
   assert.equal(queryPointTree(tree, [0, 0], -1), null);
+});
+
+test('a skip records the outer box and its bound before descending into children', () => {
+  const sensors = [[-2,0],[2,0],[-3,2],[3,3],[0,-3],[-4,-4],[4,-3],[1,4]];
+  const tree = buildPointTree(sensors);
+  const result = queryPointTree(tree,[0,0],2);
+  assert.equal(result.nearestVisited[0],7);
+  const group = result.nearestSkipped.find(({node}) => node.id === 4);
+  assert.equal(group.lower,9);
+  assert.equal(group.best,4);
+  for (const skipped of [result.nearestSkipped,result.rangeSkipped]) {
+    assert.ok(skipped.some(({node}) => node.id === 4));
+    assert.ok(!skipped.some(({node}) => node.id === 5));
+  }
 });
 
 test('rotated bounding boxes can be candidates with an exact half-metre gap', () => {
@@ -356,4 +411,70 @@ test('marching squares interpolates crossings and resolves an off-centre saddle'
   assert.equal(cellContour(corners, [1 + epsilon, -1, 1 - epsilon, -1], 0).topology, 'pair-03');
   assert.equal(cellContour(corners, [0, 0, 0, 0], 0).topology, 'no-crossing');
   assert.equal(cellContour(corners, [1, 2, NaN, 4], 0), null);
+});
+
+import { doorway, gapProfile, plots, quadratic, quarterCircle, rail, sitesAt, surveyWall, triangleAreas } from '../src/courses/computational-geometry/labs/constructions.js';
+import { scanSensors } from '../src/courses/computational-geometry/labs/spatial.js';
+
+test('all inline drawings have unique names and attach to an actual concept', () => {
+  const ids = [];
+  for (const lesson of course.curriculum.flatMap(g => g.units.flatMap(u => u.lessons))) {
+    const anchors = [[lesson.figureAfter, lesson.mainFigure], ...Object.entries(lesson.conceptFigures)];
+    for (const [title, id] of anchors) {
+      assert.ok(lesson.concepts.some(c => c.title === title), lesson.id+' '+title);
+      ids.push(...[id].flat());
+    }
+  }
+  assert.equal(ids.length,86);
+  assert.equal(new Set(ids).size,86);
+});
+
+test('the five-point wall loses its peak at exactly twelve centimetres', () => {
+  for (let cm = 0; cm <= 20; cm++) {
+    const { samples, chosen, remainingGap } = surveyWall(cm);
+    assert.equal(chosen.length, cm < 12 ? 3 : 2);
+    assert.equal(samples.length, 5);
+    assert.ok(remainingGap <= cm / 100);
+    assert.equal(remainingGap, cm < 12 ? 0 : 0.12);
+  }
+});
+
+test('rail limits, rectangle contact and the strict doorway rule', () => {
+  for (const x of [-2,-1,0,2,4,5,6]) {
+    const brute = Math.min(...[0,1,2,3,4].map(i=>Math.hypot(x-i,3)));
+    close(rail(x).length,brute);
+  }
+  assert.deepEqual([0,2,4,5].map(x=>plots(x).area),[8,4,0,0]);
+  assert.equal(plots(4).kind,'Shared edge');
+  assert.equal(plots(5).kind,'Disjoint');
+  assert.deepEqual([0,10,15,20].map(x=>doorway(x).spare),[.3,.1,0,-.1]);
+  assert.equal(doorway(15).kind,'Touching');
+});
+
+test('independent polynomial and circular arc checks, and measured joins', () => {
+  for (let i=0;i<=20;i++) {
+    const t=i/20;
+    const {point:[x,y]}=quadratic(t);
+    close(x,4*t);
+    close(y,4*t*(1-t));
+    close(Math.hypot(...quarterCircle(t)),1);
+  }
+  assert.deepEqual([-1,0,1].map(gapProfile),[0,.2,0]);
+  assert.deepEqual(triangleAreas([[0,0],[4,0],[0,4]],[1,1]).weights,[.5,.25,.25]);
+});
+
+test('a fixed terrain probe and independent nearest and range scans', () => {
+  for(const n of [1,2,3,4]) for(const d of ['rising','falling']) {
+    const {vertices,faces,midpointHeight}=terrainMesh(n,d);
+    const delta=n%2 ? .5/n**2 : 0;
+    close(midpointHeight,.5+(d==='rising'?delta:-delta));
+    const {surfaceArea,projectedArea}=meshInspection(vertices,faces);
+    close(projectedArea,4);
+    assert.ok(surfaceArea>4);
+  }
+  for(const h of [0,1,2,3]) {
+    const sites=sitesAt(h);
+    assert.deepEqual(scanSensors(sites,[0,0],null),h<2?[3]:h===2?[0,1,2,3]:[0,1,2]);
+    assert.deepEqual(scanSensors(sites,[0,0],1),[]);
+  }
 });

@@ -2,6 +2,23 @@
 // Capacities are in units per hour. The course uses the result as a certified value,
 // and Algorithms & Data Structures owns the algorithm itself.
 
+import { makeGraph, shortestRoute } from './graph-core.js';
+
+// Each road can carry one crate per hour. Reverse every booked road to find
+// the possible cancellations, then toggle bookings along one residual path.
+export function rerouteCrate() {
+  const booked = ['SA', 'AB', 'BT'];
+  const spare = ['SB', 'AT'];
+  const residual = [...spare, ...booked.map(([u, v]) => v + u)];
+  const route = shortestRoute(makeGraph([...'SABT'], residual, true), 'S', 'T');
+  const change = route.slice(1).map((v, i) => route[i] + v);
+  const after = [
+    ...booked.filter(([u, v]) => !change.includes(v + u)),
+    ...spare.filter(uv => change.includes(uv)),
+  ];
+  return { roads: [...booked, ...spare], booked, change, after };
+}
+
 export const flowNetwork = {
   nodes: ['S', 'A', 'B', 'C', 'T'],
   arcs: [['S', 'A', 5], ['S', 'B', 4], ['A', 'B', 2], ['A', 'C', 3], ['B', 'C', 2], ['B', 'T', 3], ['C', 'T', 6]],

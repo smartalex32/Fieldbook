@@ -2,19 +2,20 @@ import React from 'react';
 import { useState } from 'react';
 import { Axes, color, Slider } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup } from '../../../components/lab/LabBench.jsx';
+import { Schematic } from '../../../components/lab/Apparatus.jsx';
 import { jobs, searchSchedule } from './schedule-model.js';
 import { Arrow, OptLab, Tag } from './OptLab.jsx';
+import { jobTones as tones } from '../figures/job-tones.js';
 
-const tones = { A: color.lime, B: color.teal, C: color.blue };
 const hours = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const statusView = {
-  'Optimal by enumeration': ['Proven optimal: every start tuple checked', 'success'],
+  'Optimal by enumeration': ['Proven optimal: all start combinations checked', 'success'],
   'Optimal by lower bound': ['Proven optimal: finish meets the lower bound', 'success'],
   'Feasible, budget reached': ['Budget stopped: feasible, not proven', 'signal'],
   'Budget reached without a witness': ['Budget stopped: no schedule yet', 'signal'],
   'Infeasible by lower bound': ['Infeasible: lower bound passes the deadline', 'danger'],
-  'Infeasible by enumeration': ['Infeasible: every start tuple fails', 'danger'],
+  'Infeasible by enumeration': ['Infeasible: all start combinations fail', 'danger'],
 };
 
 function JobBar({ job, x, y, rowHeight }) {
@@ -48,14 +49,14 @@ export default function ScheduleSearch() {
     finding = `No schedule can finish by hour ${deadline}. ${releaseB + 2 === ruleBound ? `B cannot start before hour ${releaseB} and takes 2 h` : roomCount === 1 ? 'One room must run all 7 h of work in sequence' : 'A then C takes 5 h'}, so every schedule ends at hour ${ruleBound} or later. The bound settles the question without any search.`;
   } else if (!best) {
     finding = status === 'Infeasible by enumeration'
-      ? `All ${candidateCount} start tuples were checked and none fits the rooms, precedence and deadline.`
-      : `The search checked ${checked} of ${candidateCount} start tuples and has not found a feasible schedule yet. That is missing evidence, not proof of infeasibility.`;
+      ? `All ${candidateCount} start combinations were checked and none fits the rooms, precedence and deadline.`
+      : `The search checked ${checked} of ${candidateCount} start combinations and has not found a feasible schedule yet. That is missing evidence, not proof of infeasibility.`;
   } else if (proven) {
     finding = status === 'Optimal by lower bound'
-      ? `The schedule ends at hour ${best.finish}, equal to the lower bound, so no schedule can finish earlier. The search stopped after ${checked} of ${candidateCount} tuples because the bound proves optimality.`
-      : `Every one of the ${candidateCount} start tuples was checked, so finishing at hour ${best.finish} is optimal.`;
+      ? `The budget stopped the search after ${checked} of ${candidateCount} start combinations. The best schedule already meets the lower bound of hour ${best.finish}, so it is still proved optimal.`
+      : `Every one of the ${candidateCount} start combinations was checked, so finishing at hour ${best.finish} is optimal.`;
   } else {
-    finding = `The best schedule found ends at hour ${best.finish}, but the lower bound is hour ${certifiedBound}. With ${checked} of ${candidateCount} tuples checked, a ${gap} h gap remains: a better schedule may exist. Feasible is not the same as optimal.`;
+    finding = `The best schedule found ends at hour ${best.finish}, but the lower bound is hour ${certifiedBound}. With ${checked} of ${candidateCount} start combinations checked, a ${gap} h gap remains: a better schedule may exist. Feasible is not the same as optimal.`;
   }
 
   return <OptLab
@@ -64,6 +65,7 @@ export default function ScheduleSearch() {
     caption="Whole-hour starts · rooms are interchangeable"
     legend={[
       ...jobs.map(({ id, name, duration }) => [`${id} · ${name}, ${duration} h${id === 'B' ? ' (dashed)' : id === 'C' ? ' (dotted)' : ''}`, tones[id], 'band']),
+      ...(best && best.finish !== deadline ? [['Finish (solid)', 'var(--text)']] : []),
       ['Deadline (dashed)', color.amber, 'dashed'],
       ['B release (dotted)', color.teal, 'dotted'],
       ...(gap > 0 ? [['Lower bound to finish gap', color.rose, 'band']] : []),
@@ -81,7 +83,7 @@ export default function ScheduleSearch() {
     </>}
     metrics={[
       ['Search status', status, tone],
-      ['Start tuples checked', `${checked} / ${candidateCount} (${share}%)`],
+      ['Start combinations checked', `${checked} / ${candidateCount} (${share}%)`],
       ['Best finish (h)', best?.finish ?? '—'],
       ['Lower bound (h)', certifiedBound],
       ['Absolute gap (h)', gap ?? '—', gap > 0 ? 'signal' : undefined],
@@ -119,10 +121,19 @@ export default function ScheduleSearch() {
           <Tag x={x(deadline) + (deadline >= 6 ? -5 : 5)} y={top + 12} anchor={deadline >= 6 ? 'end' : 'start'} tone={color.amber} size={11}>
             {best?.finish === deadline ? `finish = deadline ${deadline}` : `deadline ${deadline}`}
           </Tag>
-          {best && best.finish !== deadline && <Tag x={x(best.finish) - 5} y={top + 26} anchor="end" size={11}>finish {best.finish}</Tag>}
           {best && gap > 0 && <Tag x={(x(certifiedBound) + x(best.finish)) / 2} y={bottom - 6} tone={color.rose} size={11}>gap {gap} h</Tag>}
         </>;
       }}
     </Axes>
+    <Schematic width={332} height={100} label={`Budget ${budget} candidates. Checked ${checked} of ${candidateCount} possible start combinations.`}>
+      <Tag x={10} y={14} anchor="start" size={13}>Start combinations · scale 0 to 450</Tag>
+      {[['Possible', candidateCount, color.blue], ['Budget', budget, color.teal], ['Checked', checked, color.lime]].map(([name, count, colour], i) =>
+        <g key={name} transform={`translate(0 ${33 + i * 25})`}>
+          <Tag x={10} y={5} anchor="start" size={13}>{name}</Tag>
+          <rect x={82} y={-5} width={200} height={10} fill="var(--muted)" opacity={0.12} />
+          <rect x={82} y={-5} width={200 * count / 450} height={10} fill={colour} />
+          <Tag x={322} y={5} anchor="end" size={13}>{count}</Tag>
+        </g>)}
+    </Schematic>
   </OptLab>;
 }

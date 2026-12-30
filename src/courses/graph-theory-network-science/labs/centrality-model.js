@@ -1,4 +1,4 @@
-import { adjacency, bfsDistances, degrees } from './graph-core.js';
+import { adjacency, bfsDistances, degrees, format } from './graph-core.js';
 
 // Unweighted Brandes betweenness. Undirected scores count each unordered pair once,
 // matching NetworkX betweenness_centrality(G, normalized=False).
@@ -81,11 +81,16 @@ export function pagerank(graph, alpha = 0.85, tolerance = 1e-10) {
 // Eigenvector centrality of the undirected reading, by power iteration on (A + I),
 // which has the same leading eigenvector as A and avoids oscillation on bipartite graphs.
 export function eigenvector(graph, tolerance = 1e-12) {
-  const { out } = adjacency({ ...graph, directed: false });
+  // A pair of opposite arrows contributes one neighbour at each end.
+  const neighbours = new Map(graph.nodes.map(node => [node, new Set()]));
+  for (const [u, v] of graph.edges) {
+    neighbours.get(u).add(v);
+    neighbours.get(v).add(u);
+  }
   let x = Object.fromEntries(graph.nodes.map(node => [node, 1]));
   for (let step = 0; step < 1000; step++) {
     const next = Object.fromEntries(graph.nodes.map(node => [node, x[node]]));
-    for (const u of graph.nodes) for (const [v] of out.get(u)) next[u] += x[v];
+    for (const u of graph.nodes) for (const v of neighbours.get(u)) next[u] += x[v];
     const norm = Math.hypot(...Object.values(next)) || 1;
     for (const node of graph.nodes) next[node] /= norm;
     const change = graph.nodes.reduce((sum, node) => sum + Math.abs(next[node] - x[node]), 0);
@@ -100,9 +105,20 @@ export const measures = {
   closeness: { label: 'Closeness', question: 'How few steps connect this vertex with others?', score: closeness },
   harmonic: { label: 'Harmonic closeness', question: 'Closeness that tolerates unreachable vertices', score: harmonic },
   betweenness: { label: 'Betweenness', question: 'How many shortest routes pass through?', score: betweenness },
-  eigenvector: { label: 'Eigenvector', question: 'Connected to well-connected vertices?', score: eigenvector },
+  eigenvector: { label: 'Eigenvector', question: 'Connected to well-connected vertices?', score: graph => eigenvector(graph) },
   pagerank: { label: 'PageRank', question: 'Where does a random surfer spend time?', score: (graph, alpha) => pagerank(graph, alpha).scores },
 };
+
+export function centralityBars(graph, measure, alpha) {
+  const result = measure === 'pagerank' ? pagerank(graph, alpha) : { scores: measures[measure].score(graph) };
+  const bars = rank(result.scores).map(([id, value]) => [id, value, format(value, 6)]);
+  return { ...result, bars };
+}
+
+export function centralityRows(graph, alpha, choices) {
+  const scores = choices.map(([,entry]) => entry.score(graph, alpha));
+  return graph.nodes.map(node => [node, ...scores.map(score => format(score[node], 6))]);
+}
 
 export function rank(scores) {
   return Object.entries(scores).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));

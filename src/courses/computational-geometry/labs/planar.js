@@ -214,6 +214,27 @@ export function quadrilateralDelaunay(sites) {
     : [side > 0 ? second.diagonal : first.diagonal] };
 }
 
+// For four convex sites the diagonal partitions the boundary into two triangles.
+// atan2 of the cross and dot products also handles obtuse angles.
+export function minimumMeshAngle(sites,diagonal){
+ const faces=sites.flatMap((_,i)=>diagonal.includes(i)?[]:[[...diagonal,i]])
+ return Math.min(...faces.flatMap(face=>face.map((id,i)=>{
+ const vector=j=>sites[face[(i+j)%3]].map((v,k)=>v-sites[id][k])
+ const [x,y]=vector(1), [u,v]=vector(2)
+ return Math.atan2(Math.abs(x*v-y*u),x*u+y*v)*180/Math.PI
+ })))
+}
+
+// An interior vertex of the clipped diagram is shared by at least three sites.
+export function cellJunctions(cells,limit){
+ const points=[]
+ for(const [x,y] of cells.flat()){
+ if(Math.max(Math.abs(x),Math.abs(y))>=limit-1e-9)continue
+ if(!points.some(([u,v])=>Math.hypot(x-u,y-v)<1e-9))points.push([x,y])
+ }
+ return points
+}
+
 // Clipped display geometry. Intersections interpolate in binary64.
 export function voronoiCells(sites, min, max) {
   if (!Array.isArray(sites) || ![...sites].every(isGridPoint) || !Number.isFinite(min)

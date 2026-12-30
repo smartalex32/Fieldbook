@@ -33,14 +33,14 @@ export function polygonPoints(points, x, y) {
   return points.map(([px, py]) => x(px) + ',' + y(py)).join(' ');
 }
 
-export function Mark({ point, x, y, label, tone = svgColors.primary, square = false, below = false, hollow = false }) {
+export function Mark({ point, x, y, label, tone = svgColors.primary, square = false, dx = 0, below = false, hollow = false }) {
   const cx = x(point[0]);
   const cy = y(point[1]);
   return <g>
     {square
       ? <rect x={cx - 4} y={cy - 4} width="8" height="8" fill={tone} />
       : <circle cx={cx} cy={cy} r="3.25" stroke={tone} strokeWidth={1.5} fill={hollow ? svgColors.plot : tone} />}
-    {label && <HaloLabel x={cx} y={cy + (below ? 20 : -10)} className="geometry-label">{label}</HaloLabel>}
+    {label && <HaloLabel x={cx + dx} y={cy + (below ? 20 : -10)} className="geometry-label">{label}</HaloLabel>}
   </g>;
 }
 
