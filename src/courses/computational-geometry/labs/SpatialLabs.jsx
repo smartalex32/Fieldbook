@@ -104,7 +104,7 @@ export function QueryLab() {
       ['Direct scan of all eight', direct.map(id => 'S' + (id + 1)).join(', ') || 'None'],
       ...(nearest ? [['Nearest squared distance', result.squaredDistance + ' m²']] : []),
     ]}
-    note="This integer point k-d tree keeps all nearest ties and includes the boundary of its square range. The square marks the query. Dashes outline skipped groups. A box around one point is enlarged for visibility. Compare its squared distance with the best value when skipped."
+    note={nearest ? "The square marks the query. Dashed boxes have padding so you can see single points. The search skips a box when its squared distance exceeds the best squared distance so far. It keeps ties." : "The range includes its edges. Dashed boxes show groups outside the square. Each has padding so you can see single points."}
   >
     <Plane label={(nearest ? 'Nearest query' : 'Closed range query') + ' returns ' + matches.length + ' sensors'}
       domain={[-7, 7]} ticks={[-6, -3, 0, 3, 6]}>

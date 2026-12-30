@@ -26,23 +26,71 @@ export function Door({ margin = 10, bare = false }) {
       {p.ring([0, 0], 0.55, blue, false, 0.15)}
       {p.ring([0, 0], inset, orange, true)}
       {!bare && spare > 0 && p.box(-spare / 2, -0.75, spare, 1.5, teal, 0.32)}
-      {!bare && spare === 0 && p.line([[0, -0.75], [0, 0.75]], orange, true)}
-      {spare < 0 && <>
-        <defs><clipPath id={clip}>
-          <rect x={0} y={0} width={200 - 146 * width / 2} height={290} />
-          <rect x={200 + 146 * width / 2} y={0} width={100} height={290} />
-        </clipPath></defs>
-        <circle cx={200} cy={148} r={146 * inset} clipPath={`url(#${clip})`} fill={orange} />
-        {label(200, 267, 'Overlap · ' + (-spare / 2).toFixed(2) + ' m each side', orange)}
-      </>}
-      {p.line([[-0.7, 0.8], [0.7, 0.8]], grey, false, 1.5)}
-      {[-0.7, 0.7].map(x => <g key={x}>{p.line([[x, 0.76], [x, 0.84]], grey)}</g>)}
+      {!bare &&
+        spare === 0 &&
+        p.line(
+          [
+            [0, -0.75],
+            [0, 0.75],
+          ],
+          orange,
+          true,
+        )}
+      {spare < 0 && (
+        <>
+          <defs>
+            <clipPath id={clip}>
+              <rect x={0} y={0} width={200 - (146 * width) / 2} height={290} />
+              <rect x={200 + (146 * width) / 2} y={0} width={100} height={290} />
+            </clipPath>
+          </defs>
+          <circle cx={200} cy={148} r={146 * inset} clipPath={`url(#${clip})`} fill={orange} />
+          {label(200, 267, 'Overlap · ' + (-spare / 2).toFixed(2) + ' m each side', orange)}
+        </>
+      )}
+      {p.line(
+        [
+          [-0.7, 0.8],
+          [0.7, 0.8],
+        ],
+        grey,
+        false,
+        1.5,
+      )}
+      {[-0.7, 0.7].map((x) => (
+        <g key={x}>
+          {p.line(
+            [
+              [x, 0.76],
+              [x, 0.84],
+            ],
+            grey,
+          )}
+        </g>
+      ))}
       {label(200, 15, width.toFixed(2) + ' m opening')}
       {label(59, 137, 'Disk', blue)}
       {label(59, 159, '1.10 m', blue)}
-      {p.line([[-0.85, -0.17], [-0.45, -0.17]], blue, false, 1.5)}
-      {label(200, 290, bare ? 'Bare gap · 0.30 m' : spare > 0 ? 'Centre strip · ' + spare.toFixed(2) + ' m' :
-        spare === 0 ? 'Contact only · 0.00 m' : 'No centre strip')}
+      {p.line(
+        [
+          [-0.85, -0.17],
+          [-0.45, -0.17],
+        ],
+        blue,
+        false,
+        1.5,
+      )}
+      {label(
+        200,
+        290,
+        bare
+          ? 'Bare gap · 0.30 m'
+          : spare > 0
+            ? 'Centre strip · ' + spare.toFixed(2) + ' m'
+            : spare === 0
+              ? 'Contact only · 0.00 m'
+              : 'No centre strip',
+      )}
     </>
   );
 }
@@ -76,46 +124,96 @@ function Check() {
   );
 }
 
-function MapUnits(){
- return pair(i=>{
- const p=plane(i?60:49,197,i?1:30)
- return i?<>
- {label(100,22,'60° north')}
- {p.shape([[0,0],[72,0],[70,144],[2,144]],teal)}
- {p.text([36,144],'54 km',0,-15)}
- {p.text([36,0],'56 km',0,17)}
- {p.text([72,72],'111 km',33,0)}
- {p.text([35,72],'1° × 1°')}
- </>:<>
- {label(100,22,'EPSG:32632')}
- {p.shape([[0,0],[3,0],[3,4]])}
- {p.dot([0,0],'A',-15,3)}
- {p.dot([3,4],'B',0,-18)}
- {p.text([1.5,0],'3 m',0,18)}
- {p.text([3,2],'4 m',24)}
- {p.text([1.5,2],'5 m',-24,-9)}
- </>
- })
+function MapUnits() {
+  return pair((i) => {
+    const p = plane(i ? 60 : 49, 197, i ? 1 : 30);
+    return i ? (
+      <>
+        {label(100, 22, '60° north')}
+        {p.shape(
+          [
+            [0, 0],
+            [72, 0],
+            [70, 144],
+            [2, 144],
+          ],
+          teal,
+        )}
+        {p.text([36, 144], '54 km', 0, -15)}
+        {p.text([36, 0], '56 km', 0, 17)}
+        {p.text([72, 72], '111 km', 33, 0)}
+        {p.text([35, 72], '1° × 1°')}
+      </>
+    ) : (
+      <>
+        {label(100, 22, 'EPSG:32632')}
+        {p.shape([
+          [0, 0],
+          [3, 0],
+          [3, 4],
+        ])}
+        {p.dot([0, 0], 'A', -15, 3)}
+        {p.dot([3, 4], 'B', 0, -18)}
+        {p.text([1.5, 0], '3 m', 0, 18)}
+        {p.text([3, 2], '4 m', 24)}
+        {p.text([1.5, 2], '5 m', -24, -9)}
+      </>
+    );
+  });
 }
 
-function Seams(){
- return pair(i=>{
- const p=plane(100,155,58)
- return <>
- {label(100,20,i?'Unmatched':'Conforming')}
- {p.shape([[-1.4,1],[0,0],[0,2]])}
- {p.shape([[0,0],[1.4,1],[0,2]],teal)}
- {i===1&&<>{p.line([[0,1],[1.4,1]],teal)}{p.dot([0,1])}</>}
- {p.dot([0,0],undefined,0,0,grey)}
- {p.dot([0,2],undefined,0,0,grey)}
- {label(100,181,i?'Extra corner':'Same endpoints')}
- </>
- })
+function Seams() {
+  return pair((i) => {
+    const p = plane(100, 155, 58);
+    return (
+      <>
+        {label(100, 20, i ? 'Unmatched' : 'Conforming')}
+        {p.shape([
+          [-1.4, 1],
+          [0, 0],
+          [0, 2],
+        ])}
+        {p.shape(
+          [
+            [0, 0],
+            [1.4, 1],
+            [0, 2],
+          ],
+          teal,
+        )}
+        {i === 1 && (
+          <>
+            {p.line(
+              [
+                [0, 1],
+                [1.4, 1],
+              ],
+              teal,
+            )}
+            {p.dot([0, 1])}
+          </>
+        )}
+        {p.dot([0, 0], undefined, 0, 0, grey)}
+        {p.dot([0, 2], undefined, 0, 0, grey)}
+        {label(100, 181, i ? 'Extra corner' : 'Same endpoints')}
+      </>
+    );
+  });
 }
 
 export default {
-  'cell-seams': ['Check both sides of a seam', 'Here are two surface patches from a volume mesh. On the right one side has a corner partway along the edge of its neighbour. Split the neighbouring edge too and update the adjoining cells.', 205, Seams],
-  'map-units': ['Metres and degrees', 'A is (500000, 5100000) m and B is (500003, 5100004) m. Their grid distance is 5 m. On a sphere of radius 6371 km a cell from 60° to 61° north narrows towards the pole. Ground lengths are rounded.', 242, MapUnits],
+  'cell-seams': [
+    'Check both sides of a seam',
+    'Here are two surface patches from a volume mesh. On the right one side has a corner partway along the edge of its neighbour. Split the neighbouring edge too and update the adjoining cells.',
+    205,
+    Seams,
+  ],
+  'map-units': [
+    'Metres and degrees',
+    'A is (500000, 5100000) m and B is (500003, 5100004) m. Their grid distance is 5 m. On a sphere of radius 6371 km a cell from 60° to 61° north narrows towards the pole. Ground lengths are rounded.',
+    242,
+    MapUnits,
+  ],
   'door-fit': [
     'How much space is left?',
     'The bare disk leaves 1.40 − 1.10 = 0.30 m. The dashed circle adds 0.10 m on each side. That leaves just 0.10 m to spare.',
@@ -139,27 +237,69 @@ export default {
     'Start, Middle and Goal connect on the map. P1 leaves 0.10 m spare. At P2 the 1.30 m opening exactly matches the disk and margins. Contact is forbidden, so the route stops there.',
     246,
     () => {
-      const p = plane(35,128,55);
-      return <>
-      {['Start','Middle','Goal'].map((name,i)=><g key={name}>
-       {p.box(2*i,-1.35,2,2.7,i===1?teal:blue,.09)}
-       {p.text([2*i+1,1],name)}
-      </g>)}
-      {p.arrow([.5,0],[3.9,0],orange)}
-      {[.7,.65].map((half,i)=>{
-       const x=2+2*i
-       return <g key={x}>
-        {p.line([[x,-1.35],[x,-half]],grey,false,5)}
-        {p.line([[x,half],[x,1.35]],grey,false,5)}
-        {p.line([[x,-half],[x,half]],teal,true,3)}
-        {p.text([x,1.35],'P'+(i+1)+' · '+(half*2).toFixed(2)+' m',0,-24)}
-       </g>
-      })}
-      {p.dot([2,0])}
-      {[-1,1].map(s=><g key={s}>{p.line([[3.87,s*.13],[4.13,-s*.13]],orange,false,4)}</g>)}
-      {p.text([4.93,0],'Blocked')}
-      {label(200,226,'Required width · 1.30 m')}
-      </>
+      const p = plane(35, 128, 55);
+      return (
+        <>
+          {['Start', 'Middle', 'Goal'].map((name, i) => (
+            <g key={name}>
+              {p.box(2 * i, -1.35, 2, 2.7, i === 1 ? teal : blue, 0.09)}
+              {p.text([2 * i + 1, 1], name)}
+            </g>
+          ))}
+          {p.arrow([0.5, 0], [3.9, 0], orange)}
+          {[0.7, 0.65].map((half, i) => {
+            const x = 2 + 2 * i;
+            return (
+              <g key={x}>
+                {p.line(
+                  [
+                    [x, -1.35],
+                    [x, -half],
+                  ],
+                  grey,
+                  false,
+                  5,
+                )}
+                {p.line(
+                  [
+                    [x, half],
+                    [x, 1.35],
+                  ],
+                  grey,
+                  false,
+                  5,
+                )}
+                {p.line(
+                  [
+                    [x, -half],
+                    [x, half],
+                  ],
+                  teal,
+                  true,
+                  3,
+                )}
+                {p.text([x, 1.35], 'P' + (i + 1) + ' · ' + (half * 2).toFixed(2) + ' m', 0, -24)}
+              </g>
+            );
+          })}
+          {p.dot([2, 0])}
+          {[-1, 1].map((s) => (
+            <g key={s}>
+              {p.line(
+                [
+                  [3.87, s * 0.13],
+                  [4.13, -s * 0.13],
+                ],
+                orange,
+                false,
+                4,
+              )}
+            </g>
+          ))}
+          {p.text([4.93, 0], 'Blocked')}
+          {label(200, 226, 'Required width · 1.30 m')}
+        </>
+      );
     },
   ],
   'map-boundary': [
@@ -206,6 +346,6 @@ export default {
     'Check the order of the corners',
     'The three perpendicular edges give 4 × 4 × 3 ÷ 6 = +8 m³ in the order A, B, C, apex. Swap B and C to get −8 m³. Only the orientation changes.',
     214,
-    () => pair(i=><Tetrahedron base={4} depth={4} height={3} order={i+1}/>),
+    () => pair((i) => <Tetrahedron base={4} depth={4} height={3} order={i + 1} />),
   ],
 };

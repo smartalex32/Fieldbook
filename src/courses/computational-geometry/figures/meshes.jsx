@@ -25,58 +25,34 @@ function Tile({ mode }) {
         <>
           {p.arrow([0.8, 0.71], [0.29, 0.2])}
           {p.arrow([0.2, 0.29], [0.71, 0.8], teal)}
-          {mode === 'walk' ? (
-            [
-              [a, b],
-              [b, c],
-              [c, d],
-              [d, a],
-            ].map(([start, end], i) => (
-              <g key={i}>{p.arrow(blend(start, end, 0.15), blend(start, end, 0.75), i < 2 ? blue : teal)}</g>
-            ))
-          ) : (
-            <>
-              {p.text([0.78, 0.23], 'C → A')}
-              {p.text([0.22, 0.77], 'A → C')}
-            </>
-          )}
-          {label(200, 235, mode === 'walk' ? 'Four outer steps' : 'One diagonal · two uses')}
+          {[
+            [a, b],
+            [b, c],
+            [c, d],
+            [d, a],
+          ].map(([start, end], i) => (
+            <g key={i}>{p.arrow(blend(start, end, 0.15), blend(start, end, 0.75), i < 2 ? blue : teal)}</g>
+          ))}
+          {label(200, 235, 'Four outer steps')}
         </>
       )}
     </>
   );
 }
 
-function Normals({ samples = false }) {
+function Normals() {
   return pair((i) => {
     const p = plane(35, 180, 129);
-    const pts = samples
-      ? [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-        ]
-      : i
-        ? [
-            [0, 0],
-            [0, 1],
-            [1, 1],
-          ]
-        : [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-          ];
-    const ring = i && samples ? [pts[0], pts[2], pts[1]] : pts;
-    const centre = [0, 1].map((j) => pts.reduce((s, v) => s + v[j] / 3, 0));
+    const ring = [[0, 0], i ? [0, 1] : [1, 0], [1, 1]];
+    const centre = [0, 1].map((j) => ring.reduce((s, v) => s + v[j] / 3, 0));
     return (
       <>
-        {label(100, 20, i ? 'Clockwise' : 'Anticlockwise')}
+        {label(100, 20, i ? 'Clockwise' : 'Counterclockwise')}
         {p.shape(ring, i ? teal : blue)}
         {ring.map((v, j) => (
           <g key={j}>
             {p.arrow(blend(v, ring[(j + 1) % 3], 0.12), blend(v, ring[(j + 1) % 3], 0.77), i ? teal : blue)}
-            {p.dot(v, samples ? 'ABC'[pts.indexOf(v)] : (i ? 'ADC' : 'ABC')[j], v[0] ? 14 : -14, 0)}
+            {p.dot(v, (i ? 'ADC' : 'ABC')[j], v[0] ? 14 : -14, 0)}
           </g>
         ))}
         {p.ring(centre, 0.112, orange)}
@@ -169,84 +145,140 @@ function Gap() {
   );
 }
 
-function Fold(){
- return pair(i=>{
- const p=plane(100,216,1)
- const a=[0,0],b=[79,35],c=[0,158],d=[-79,35]
- const midpoint=i?[0,35]:[0,79]
- return <>
- {label(100,20,i?'Valley':'Ridge')}
- {p.shape(i?[a,b,d]:[a,b,c])}
- {p.shape(i?[b,c,d]:[a,c,d],teal)}
- {p.line(i?[b,d]:[a,c],orange)}
- {p.dot(midpoint,i?'0 m':'1 m',25,i?17:0)}
- {p.dot(c,'2 m',30,0,teal)}
- {p.dot(a,'0 m',0,16,blue)}
- {p.dot(b,'0 m',0,18,blue)}
- {p.dot(d,'0 m',0,18,blue)}
- </>
- })
+function Fold() {
+  return pair((i) => {
+    const p = plane(100, 216, 1);
+    const a = [0, 0],
+      b = [79, 35],
+      c = [0, 158],
+      d = [-79, 35];
+    const midpoint = i ? [0, 35] : [0, 79];
+    return (
+      <>
+        {label(100, 20, i ? 'Valley' : 'Ridge')}
+        {p.shape(i ? [a, b, d] : [a, b, c])}
+        {p.shape(i ? [b, c, d] : [a, c, d], teal)}
+        {p.line(i ? [b, d] : [a, c], orange)}
+        {p.dot(midpoint, i ? '0 m' : '1 m', 25, i ? 17 : 0)}
+        {p.dot(c, '2 m', 30, 0, teal)}
+        {p.dot(a, '0 m', 0, 16, blue)}
+        {p.dot(b, '0 m', 0, 18, blue)}
+        {p.dot(d, '0 m', 0, 18, blue)}
+      </>
+    );
+  });
 }
 
-function Collapse(){
- return pair(i=>{
- const p=plane(100,109,34)
- const a=i?[0,0]:[-.9,0],b=i?a:[.9,0]
- const top=[0,1.8],bottom=[0,-1.8],left=[-2.3,0],right=[2.3,0]
- return <>
- {label(100,20,i?'After':'Before')}
- {p.shape([top,left,bottom,a])}
- {p.shape([top,right,bottom,b])}
- {p.line([left,a])}{p.line([b,right])}
- {!i&&<>{p.shape([top,a,b],orange)}{p.shape([a,b,bottom],orange)}{p.dot(b)}</>}
- {p.dot(a)}
- {label(100,201,i?'One vertex':'Two vertices')}
- {p.line([[-2.1,-5.2],[2.1,-5.2]],grey,true)}
- {p.shape([[-1.4,-5.2],[1.4,-5.2],[0,i?-6.4:-4]],i?orange:teal)}
- {p.dot([0,i?-6.4:-4])}
- {p.arrow([1.8,-4],[1.8,-6.4],orange)}
- {label(100,353,i?'Flipped · reject':'Neighbour')}
- </>
- })
+function Collapse() {
+  return pair((i) => {
+    const p = plane(100, 109, 34);
+    const a = i ? [0, 0] : [-0.9, 0],
+      b = i ? a : [0.9, 0];
+    const top = [0, 1.8],
+      bottom = [0, -1.8],
+      left = [-2.3, 0],
+      right = [2.3, 0];
+    return (
+      <>
+        {label(100, 20, i ? 'After' : 'Before')}
+        {p.shape([top, left, bottom, a])}
+        {p.shape([top, right, bottom, b])}
+        {p.line([left, a])}
+        {p.line([b, right])}
+        {!i && (
+          <>
+            {p.shape([top, a, b], orange)}
+            {p.shape([a, b, bottom], orange)}
+            {p.dot(b)}
+          </>
+        )}
+        {p.dot(a)}
+        {label(100, 201, i ? 'One vertex' : 'Two vertices')}
+        {p.line(
+          [
+            [-2.1, -5.2],
+            [2.1, -5.2],
+          ],
+          grey,
+          true,
+        )}
+        {p.shape(
+          [
+            [-1.4, -5.2],
+            [1.4, -5.2],
+            [0, i ? -6.4 : -4],
+          ],
+          i ? orange : teal,
+        )}
+        {p.dot([0, i ? -6.4 : -4])}
+        {p.arrow([1.8, -4], [1.8, -6.4], orange)}
+        {label(100, 353, i ? 'Flipped · reject' : 'Neighbour')}
+      </>
+    );
+  });
 }
 
-function Scanner(){
- const p=plane(193,132,37)
- return <>
- {p.box(-.5,2.1,1,.6,blue)}
- {p.text([0,2.4],'Scanner',62,0)}
- {p.line([[-4.4,0],[4.4,0]],grey)}
- {[-4,-3,-2,-1,0,1,2,3,4].map((x,i)=><g key={x}>{p.dot([x,[.1,-.1,-.1,.1,0,.1,-.1,-.1,.1][i]],undefined,0,0,blue)}</g>)}
- {p.arrow([0,0],[0,1.8],teal)}
- {p.arrow([0,0],[0,-1.8],orange,true)}
- {p.text([0,1.1],'Towards scanner',88)}
- {p.text([0,-1.1],'Other direction',85)}
- {p.text([-3,0],'Fitted line',0,24)}
- </>
+function Scanner() {
+  const p = plane(193, 132, 37);
+  return (
+    <>
+      {p.box(-0.5, 2.1, 1, 0.6, blue)}
+      {p.text([0, 2.4], 'Scanner', 62, 0)}
+      {p.line(
+        [
+          [-4.4, 0],
+          [4.4, 0],
+        ],
+        grey,
+      )}
+      {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((x, i) => (
+        <g key={x}>{p.dot([x, [0.1, -0.1, -0.1, 0.1, 0, 0.1, -0.1, -0.1, 0.1][i]], undefined, 0, 0, blue)}</g>
+      ))}
+      {p.arrow([0, 0], [0, 1.8], teal)}
+      {p.arrow([0, 0], [0, -1.8], orange, true)}
+      {p.text([0, 1.1], 'Towards scanner', 88)}
+      {p.text([0, -1.1], 'Other direction', 85)}
+      {p.text([-3, 0], 'Fitted line', 0, 24)}
+    </>
+  );
 }
 
-function HalfEdges(){
- const p=plane(48,201,150)
- return <>
- {p.box(0,0,1,1,grey,.05)}
- {p.arrow([.04,.13],[.87,.96],teal)}
- {p.arrow([.96,.87],[.13,.04],orange)}
- {p.arrow([0,0],[1,0],blue)}
- {p.arrow([1,1],[0,1],grey)}
- {['A','B','C','D'].map((v,i)=><g key={v}>{p.dot(rectangle(0,0,1,1)[i],v,i===0||i===3?-15:15,i<2?12:-12,grey)}</g>)}
- {label(123,24,'Next of 1')}
- {label(241,67,'1   A → C',teal,'start')}
- {label(241,101,'2   Twin C → A',orange,'start')}
- {label(241,135,'3   Next A → B',blue,'start')}
- {label(122,226,'3',blue)}
- {label(75,121,'1',teal)}
- {label(169,131,'2',orange)}
- </>
+function HalfEdges() {
+  const p = plane(48, 201, 150);
+  return (
+    <>
+      {p.box(0, 0, 1, 1, grey, 0.05)}
+      {p.arrow([0.04, 0.13], [0.87, 0.96], teal)}
+      {p.arrow([0.96, 0.87], [0.13, 0.04], orange)}
+      {p.arrow([0, 0], [1, 0], blue)}
+      {p.arrow([1, 1], [0, 1], grey)}
+      {['A', 'B', 'C', 'D'].map((v, i) => (
+        <g key={v}>{p.dot(rectangle(0, 0, 1, 1)[i], v, i === 0 || i === 3 ? -15 : 15, i < 2 ? 12 : -12, grey)}</g>
+      ))}
+      {label(123, 24, 'Next of 1')}
+      {label(241, 67, '1   A → C', teal, 'start')}
+      {label(241, 101, '2   Twin C → A', orange, 'start')}
+      {label(241, 135, '3   Next A → B', blue, 'start')}
+      {label(122, 226, '3', blue)}
+      {label(75, 121, '1', teal)}
+      {label(169, 131, '2', orange)}
+    </>
+  );
 }
 
 export default {
-  'edge-collapse': ['Test the neighbours before merging', 'Top row · merging the two dots removes the two triangles on their edge. Bottom row · a different merge moves a corner across the opposite edge. The triangle turns over, so reject that move.', 380, Collapse],
-  'terrain-fold': ['Same heights, different folds', 'The orange diagonal joins heights 0 and 2 m on the left and two zeros on the right. At the centre one fold gives 1 m and the other 0 m. The actual ground is at 0.5 m.', 256, Fold],
+  'edge-collapse': [
+    'Test the neighbours before merging',
+    'Top row · merging the two dots removes the two triangles on their edge. Bottom row · a different merge moves a corner across the opposite edge. The triangle turns over, so reject that move.',
+    380,
+    Collapse,
+  ],
+  'terrain-fold': [
+    'Same heights, different folds',
+    'The orange diagonal joins heights 0 and 2 m on the left and two zeros on the right. At the centre one fold gives 1 m and the other 0 m. The actual ground is at 0.5 m.',
+    256,
+    Fold,
+  ],
   'shared-ids': [
     'Give the seam the same names',
     'The two triangles list six corners in all. Reusing A and C leaves four distinct vertices. Equal coordinates alone do not tell the file to join the panels.',
@@ -301,8 +333,13 @@ export default {
               orange,
               true,
             )}
-            <path d={i?'M 72 137 A 48 48 0 0 0 71.99 136.04':'M 56 137 A 32 32 0 0 0 46.63 114.37'} stroke={orange} strokeWidth="3" fill="none"/>
-            {p.dot([0,0],i?'1.1°':'45°',10,-26)}
+            <path
+              d={i ? 'M 72 137 A 48 48 0 0 0 71.99 136.04' : 'M 56 137 A 32 32 0 0 0 46.63 114.37'}
+              stroke={orange}
+              strokeWidth="3"
+              fill="none"
+            />
+            {p.dot([0, 0], i ? '1.1°' : '45°', 10, -26)}
             {p.dot([1, height])}
             {p.text([1, 0], '2 m base', 0, 22)}
           </>

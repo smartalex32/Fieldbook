@@ -121,7 +121,7 @@ export function FieldLab({ initialField = 'circle' }) {
         ['Saddle tie position', result.saddle ? result.saddle.map(value => value.toFixed(3)).join(', ') + ' m' : 'No tie']]}
     note={circle
       ? 'The dashed circle is analytic. Solid pieces separate samples below the level from samples at or above it. A feature hidden entirely between samples can disappear. The plot omits isolated points and merges identical flat segments from neighbouring cells.'
-      : 'Labels show samples. The letters a, b, c and d are the samples minus the level, starting at bottom left and moving anticlockwise. Pairing uses the exact sign of ac − bd for these numbers. Crossing positions are approximate. This rule handles one square, not all possible cube cases.'}
+      : 'Labels show samples. The letters a, b, c and d are the samples minus the level, starting at bottom left and moving counterclockwise. Pairing uses the exact sign of ac − bd for these numbers. Crossing positions are approximate. This rule handles one square, not all possible cube cases.'}
   >
     <Plane label={circle ? 'Circle level set with ' + result.segments.length + ' sampled segments' : 'Single bilinear field cell at level ' + level}
       domain={circle ? [-3.3, 3.3] : [-0.25, 1.25]} ticks={circle ? [-3, -2, -1, 0, 1, 2, 3] : [0, 0.25, 0.5, 0.75, 1]}>

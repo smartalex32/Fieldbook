@@ -45,7 +45,16 @@ export function plane(ox, oy, scale) {
   }
   const box = (x, y, w, h, ...args) => shape(rectangle(x, y, w, h), ...args);
   const arrow = ([x, y], [u, v], tone = blue, dashed = false) => (
-    <Arrow x1={X(x)} y1={Y(y)} x2={X(u)} y2={Y(v)} color={tone} width={2.4} head={11} dashed={dashed ? '5 4' : undefined} />
+    <Arrow
+      x1={X(x)}
+      y1={Y(y)}
+      x2={X(u)}
+      y2={Y(v)}
+      color={tone}
+      width={2.4}
+      head={11}
+      dashed={dashed ? '5 4' : undefined}
+    />
   );
   const ring = ([x, y], r, tone = blue, dashed = false, opacity = 0.06) => (
     <circle
