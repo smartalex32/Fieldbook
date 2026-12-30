@@ -27,7 +27,7 @@ const hopsPerSecond = 1.4;
 function layout(width) {
   const lineX = 34;
   const clientY = 30;
-  const hopY = index => 92 + index * 62;
+  const hopY = index => 92 + index * 69;
   return { lineX, clientY, hopY, labelX: 62, right: width - 12, height: hopY(5) + 44 };
 }
 
@@ -36,6 +36,7 @@ function Boundary({ x, y, width, height, label, dash, tone = axis, labelX, ancho
   return <g>
     <rect x={x} y={y} width={width} height={height} rx="8" fill={tone} fillOpacity=".05" stroke={tone}
       strokeWidth="1.3" strokeDasharray={dash} />
+    <rect x={labelX - 3 - (anchor === 'end' ? 121 : 0)} y={y - 7} width={anchor === 'end' ? 127 : Math.min(width - 51, label.length * 6.4 + 7)} height={14} fill={plotFill} />
     <T x={labelX} y={y + 4} anchor={anchor} size={11} weight={650} tone={muted}>{label}</T>
   </g>;
 }
@@ -54,7 +55,7 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
   const blocked = hops.findIndex(hop => hop.status === 'Blocked');
   const summary = hops.map((hop, index) => `${hopDrawing[index].title}: ${hop.status}`).join('; ');
   return <SectionPlot height={width => layout(width).height}
-    label={`Archive request path from the client through DNS, the load balancer, the route table, the security group, the tile application and the archive permission. ${summary}.`}>
+    label={`Archive request path from the client through DNS, the load balancer, the route table, the security group, the tile application and the archive permission. ${summary}.${hops.at(-1).status === "Passed" ? " The reply goes back through the application and load balancer to the client." : ""}`}>
     {width => {
       const { lineX, clientY, hopY, labelX, right } = layout(width);
       const wide = width >= 430;
@@ -62,13 +63,13 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
       // The packet rides just above the hop it has reached, so the hop code stays readable.
       const packetY = yAt(progress) - 22;
       const delivered = hops.at(-1).status === 'Passed';
-      const vpcTop = hopY(1) - 34;
+      const vpcTop = hopY(1) - 41;
       const vpcBottom = hopY(4) + 30;
       return <>
         <Boundary x={8} y={vpcTop} width={right - 4} height={vpcBottom - vpcTop} label="Two linked networks" labelX={right - 10} anchor="end" />
         <Boundary x={16} y={hopY(1) - 22} width={right - 20} height={44} label="Public subnet" labelX={lineX + 24} dash="5 3" />
         <Boundary x={16} y={hopY(3) - 22} width={right - 20} height={hopY(4) - hopY(3) + 44} label="Private app subnet" labelX={lineX + 24} dash="5 3" />
-        <Boundary x={8} y={hopY(5) - 26} width={right - 4} height={52} label="Regional object storage" labelX={lineX + 24} tone={signal} dash="2 3" />
+        <Boundary x={8} y={hopY(5) - 30} width={right - 4} height={56} label="Regional object storage" labelX={lineX + 24} tone={signal} dash="2 3" />
 
         {/* Path segments: travelled by the packet, waiting, or cut off by an earlier block. */}
         {[-1, 0, 1, 2, 3, 4].map(from => {
@@ -105,7 +106,10 @@ function TopologyDrawing({ hops, stopIndex, progress }) {
         })}
 
         {delivered && <>
-          <path d={`M19 ${hopY(5)}H4V30H17m-6-5 6 5-6 5`} fill="none" stroke={success} strokeWidth="2.2" />
+          {[[5, 4], [4, 1], [1, -1]].map(([from, to]) => {
+            const y = to < 0 ? clientY : hopY(to) + 6;
+            return <path key={from} d={`M19 ${hopY(from) - 6}H3V${y}H17m-6-5 6 5-6 5`} fill="none" stroke={success} strokeWidth="2.2" />;
+          })}
           <T x={labelX} y={62} tone={success} weight={650}>Tile returned</T>
         </>}
         {/* Keep the marker beside the path while it passes each code. */}
@@ -142,7 +146,7 @@ export function TopologyLab() {
   const readout = atHop < 0 ? 'Leaving the client' : `Hop ${atHop + 1} of 6 · ${hopDrawing[atHop].title}`;
 
   return <SystemLab>
-    <PlotStage formula="first failing check stops the request" status={animating ? 'Tracing request' : block ? `Blocked at ${hopDrawing[blockedIndex].title.toLowerCase()}` : 'Tile delivered'}
+    <PlotStage formula="first failing check stops the request" status={animating ? 'Tracing request' : block ? `Blocked at ${hopDrawing[blockedIndex].title}` : 'Tile delivered'}
       tone={animating ? 'primary' : block ? 'danger' : 'success'} captionLeft="Cache miss · healthy load balancer" captionRight="Return traffic allowed">
       <TopologyDrawing hops={shown}
         stopIndex={stopIndex} progress={progress} />
@@ -173,6 +177,6 @@ export function TopologyLab() {
     <Takeaway>{shown.filter(hop => hop.status === 'Passed').length} passed, {shown.filter(hop => hop.status === 'Blocked').length} blocked, {shown.filter(hop => hop.status === 'Pending' || hop.status === 'Not reached').length} untested. A block hides the result of later checks.</Takeaway>
     <Ledger label="Archive request hops" columns={['Hop', 'Check', 'Status']}
       rows={shown.map((hop, index) => [index + 1, hop.label, hop.status])} />
-    <p className="lab-caption">The downward path lists checks in order. Name lookup comes before the web request. The upward arrow shows a successful reply. Addresses and ports are examples.</p>
+    <p className="lab-caption">The downward path lists checks in order. Name lookup comes before the web request. On success the archive replies to the app, which returns the tile through the load balancer to the browser. Addresses and ports are examples.</p>
   </SystemLab>;
 }

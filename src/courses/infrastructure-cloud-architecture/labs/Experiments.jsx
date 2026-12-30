@@ -110,7 +110,7 @@ export function ZonesLab() {
       ]}
       reading={
         data.reachable
-          ? 'All ' + data.live + ' surviving workers have a path to the queue.'
+          ? lost === 'None' ? 'All 6 workers have a path to the queue.' : 'All ' + data.live + ' surviving workers have a path to the queue.'
           : 'Three workers remain in B but none can take work. There is no second queue.'
       }
       note="The two-zone option represents a tested service that survives either loss. The drawing shows logical access, without replication delay or backlog."
@@ -147,7 +147,7 @@ export function PlanLab() {
         (!data.replace
           ? 'It still reads the original volume.'
           : data.tiles
-            ? 'The replacement holds a verified copy.'
+            ? 'The replacement holds a verified copy. Before switching, check for tiles written since the copy, a tested way back and who approves the change.'
             : 'The replacement is empty. Stop and review the data plan.')
       }
       note="A solid line shows the proposed route. Either route works. A verified copy contains all twelve tiles. This previews a plan without executing it or predicting provider behaviour."

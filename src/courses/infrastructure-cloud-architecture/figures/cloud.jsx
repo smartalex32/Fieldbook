@@ -154,17 +154,21 @@ function Cluster({ lost = false }) {
         <>
           {arrow(91, 35, 91, 72, c.violet, '5 4')}
           {text(91, 93, 'Assign node')}
-          {arrow(91, 103, 91, 137, c.violet, '5 4')}
+          {arrow(60, 103, 60, 165, c.violet, '5 4')}
         </>
       )}
       {[100, 300].map((x, i) => (
         <g key={i}>
-          {frame(x - 88, 134, 176, 126, !i && lost ? c.danger : c.axis)}
-          {text(x, 159, i ? 'Zone B' : 'Zone A')}
+          {frame(x - 88, 134, 176, 136, !i && lost ? c.danger : c.axis)}
+          {text(x+20, 156, i ? 'Zone B' : 'Zone A')}
+          {frame(x-81,165,162,97,!i&&lost?c.muted:c.primary)}
+          {text(x+(i?30:-41),187,'Node',!i&&lost?c.muted:c.primary)}
+          {!i && !lost && device(113,184,'server',c.violet)}
           {[0, 1].map((j) => (
             <g key={j}>
-              {frame(x - 75 + 80 * j, 198, 68, 44, (i && j) || (!i && lost) ? c.axis : c.primary, (i && j) || (!i && lost) ? '4 4' : undefined)}
-              {text(x - 41 + 80 * j, 226, i && j ? 'Free' : 'Pod ' + (2 * i + j + 1))}
+              {frame(x - 75 + 80 * j, 210, 68, 44, (i && j) || (!i && lost) ? c.axis : c.primary, (i && j) || (!i && lost) ? '4 4' : undefined)}
+              {text(x - 41 + 80 * j, 238, i && j ? 'Free' : !i && lost ? 'Lost' : 'Pod ' + (2 * i + j + 1), !i&&lost?c.muted:c.ink)}
+              {!i && lost && mark(x - 14 + 80 * j, 212, false)}
             </g>
           ))}
           {!i && lost && mark(170, 152, false)}
@@ -172,12 +176,12 @@ function Cluster({ lost = false }) {
       ))}
       {!lost && (
         <>
-          {arrow(100, 166, 139, 198, c.violet, '5 3')}
-          {text(65, 184, 'Start', c.violet)}
+          {arrow(125, 197,139,209,c.violet,'5 3')}
+          {text(161, 195, 'Start', c.violet,'middle',13)}
         </>
       )}
-      {path('M235 95V111H213V220', c.accent)}
-      {arrow(213, 220, 224, 220)}
+      {path('M235 95V111H259', c.accent)}
+      {arrow(259, 111, 259, 209)}
     </>
   );
 }
@@ -339,27 +343,6 @@ export const cloud = {
       </>
     ),
   ],
-  'two-identities': [
-    'Who makes each request?',
-    'The operator changes the worker version once. The running worker uses its own identity for all three reads.',
-    163,
-    () => (
-      <>
-        {device(46, 75, 'laptop')}
-        {arrow(73, 75, 169, 75, c.violet, '5 4')}
-        {text(121, 56, '1 change')}
-        {device(197, 75)}
-        {[53, 75, 97].map((y) => (
-          <g key={y}>{arrow(227, y, 321, y)}</g>
-        ))}
-        {text(274, 35, '3 reads')}
-        {disc(350, 75)}
-        {['Operator', 'Worker', 'Input'].map((s, i) => (
-          <g key={s}>{text([46, 197, 350][i], 131, s)}</g>
-        ))}
-      </>
-    ),
-  ],
   'worker-evidence': [
     'Three results to check',
     'The worker reads approved inputs and writes results. Its attempt to read raw files is denied as intended. All three outcomes match the policy.',
@@ -370,8 +353,11 @@ export const cloud = {
         {text(42, 138, 'Worker')}
         {['Read input', 'Read raw', 'Write result'].map((s, i) => (
           <g key={s}>
-            {arrow(68, 92, 219, 33 + i * 61)}
-            {mark(198, 41 + 54 * i, i !== 1)}
+            {i===1 ? <>
+              {arrow(68,92,186,94,c.danger)}
+              {path('M210 94H230',c.axis,'4 4')}
+            </> : arrow(68, 92, 219, 33 + i * 61)}
+            {mark(198, i === 1 ? 94 : 21 + 72*i, i !== 1)}
             {disc(247, 33 + i * 61)}
             {text(282, 38 + i * 61, s, c.ink, 'start')}
           </g>
@@ -453,18 +439,28 @@ export const cloud = {
   ],
   'provision-config': [
     'One drive, two operations',
-    'Provisioning makes an empty drive available. Configuration mounts that same drive at /tiles, where the application can use it.',
-    163,
+    'Drive A is attached in both cases. Mounting gives its filesystem a folder path that programs can open. Only the second app reaches drive A through /tiles.',
+    215,
     () => (
       <>
         {['Attached', 'Mounted'].map((s, i) => (
           <g key={s} transform={'translate(' + i * 199 + ' 0)'}>
-            {frame(10, 12, 181, 139)}
+            {frame(10, 12, 181, 191)}
             {text(100, 36, s)}
-            {device(47, 85)}
-            {path('M70 85H128', c.primary)}
-            {disc(151, 85)}
-            {text(101, 132, i ? '/tiles · drive A' : 'Empty drive A')}
+            {device(47, 71,'chip')}
+            {text(47,110,'App')}
+            {arrow(70,71,112,71)}
+            {text(148,77,'/tiles')}
+            {i ? arrow(148,87,148,135,c.secondary) : <>
+              {path('M148 87V101',c.danger)}
+              {mark(148,111,false)}
+              {path('M148 122V136',c.axis,'4 4')}
+            </>}
+            {device(47,153)}
+            {path('M65 153H130', c.primary)}
+            {disc(148,153)}
+            {text(47,189,'Host')}
+            {text(148,189,'Drive A')}
           </g>
         ))}
       </>
@@ -510,13 +506,13 @@ export const cloud = {
   ],
   'containers-and-orchestration': [
     'Three Pods across four places',
-    'The scheduler assigns the second Pod to A and the node starts it. Dashed arrows show those actions. A client’s request follows the Service to a ready Pod in B.',
+    'The scheduler assigns the second Pod to the node in zone A and the node starts it. Dashed arrows show those actions. A client’s request follows the Service to a ready Pod in B.',
     277,
     Cluster,
   ],
   'surviving-endpoint': [
     'The name stays, two endpoints disappear',
-    'Only Pod 3 in zone B survives. Its node has one free spot. That can replace one of the two lost readers.',
+    'Only Pod 3 in zone B survives. Its node has one free spot. That leaves room to replace one of the two lost Pods.',
     277,
     () => <Cluster lost />,
   ],
@@ -544,8 +540,8 @@ export const cloud = {
   ],
   'mixed-readers': [
     'One table during a staged release',
-    'The first group has three old readers. The middle group mixes versions. If a column disappears, the old readers can fail. Restoring three programs brings back zero deleted columns.',
-    195,
+    'The solid paths show what each worker in the mixed group tries to read. Both v1 workers need the deleted column. Only v2 can read everything it needs. Rolling back the programs cannot bring back that column.',
+    245,
     () => (
       <>
         {['Start', 'Mixed', 'Updated'].map((s, i) => (
@@ -553,20 +549,25 @@ export const cloud = {
             {text(70 + 131 * i, 25, s)}
             {[0, 1, 2].map((j) => (
               <g key={j}>
-                {bar(12 + 131 * i + 40 * j, 45, 36, 39, j < [3, 2, 0][i] ? c.primary : c.secondary)}
-                {text(30 + i * 131 + 40 * j, 69, j < [3, 2, 0][i] ? 'v1' : 'v2')}
+                {bar(12 + 131 * i + 40 * j, 45, 36, 39, (i===1 ? j>0 : i===0) ? c.primary : c.secondary)}
+                {text(30 + i * 131 + 40 * j, 69, (i===1 ? j>0 : i===0) ? 'v1' : 'v2')}
               </g>
             ))}
           </g>
         ))}
-        {path('M70 90V128M200 90V128M332 90V128', c.axis, '4 3')}
-        {bar(14, 128, 372, 45, c.axis, 0.1)}
-        {text(100, 157, 'Shared table')}
-        {bar(235, 128, 151, 45, c.danger, 0.12)}
-        {text(307, 157, 'Old column')}
-        {mark(363, 150, false)}
-        {mark(161, 89, false)}
-        {mark(201, 89, false)}
+        {arrow(161,86,101,172,c.secondary)}
+        {[201,241].map((x,i)=><g key={x}>
+          {arrow(x,86,x+58,147,c.primary)}
+          {mark(x+65,155,false)}
+          {path('M'+(x+73)+' 163l9 10',c.axis,'3 3')}
+        </g>)}
+        {text(56,123,'Reads',c.secondary)}
+        {text(343,123,'Blocked',c.danger)}
+        {bar(14,175,190,48,c.secondary,.12)}
+        {text(109,204,'Kept columns')}
+        {bar(204,175,182,48,c.danger,.12)}
+        {text(281,204,'Old column')}
+        {mark(363,198,false)}
       </>
     ),
   ],

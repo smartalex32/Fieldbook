@@ -48,14 +48,17 @@ const placements = {
   },
   'regions-zones': {
     'Scope each dependency': 'queue-map',
+    'Apply the provider vocabulary per service': 'zone-scope',
     'Use geographic separation with an explicit reason': 'orphan-workers',
   },
   'cloud-network-topology': {
     'Draw entry and service paths': 'edge-return',
-    'Read addresses, routes and filters in order': 'return-gate',
+    'Match an address to a route': 'route-prefix',
+    'Check filters in both directions': 'return-gate',
     'Map intent across providers': 'subnet-scope',
   },
   'delivery-and-identity': {
+    'Authorise an actor to perform an action': 'identity-check',
     'Separate user, workload and control-plane access': 'two-identities',
     'Verify access from the actual execution environment': 'worker-evidence',
   },
@@ -69,6 +72,7 @@ const placements = {
   },
   'infrastructure-as-code': {
     'Separate provisioning from configuration': 'provision-config',
+    'Describe the target or describe the steps': 'drift-count',
     'Plan changes against state and drift': 'plan-surprise',
   },
   'containers-and-orchestration': {

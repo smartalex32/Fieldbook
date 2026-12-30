@@ -128,7 +128,7 @@ function ServerBoard() {
           height="17"
           rx="2"
           fill={index === 7 ? c.accent : compute}
-          fillOpacity={index === 7 ? 1 : .45}
+          fillOpacity={index === 7 ? 1 : 0.45}
         />
       ))}
       <Label x={74} y={124} weight={700}>
@@ -171,9 +171,15 @@ function ServerBoard() {
         4 modules
       </Label>
       <Wire d="M130 97H232" tone={neutral} width={24} />
-      <Label x={180} y={54} size={13.5} tone={data}>Memory bus</Label>
-      <Label x={180} y={77} size={14} tone={c.accent}>2 · Read</Label>
-      <Label x={180} y={132} size={14} tone={c.accent}>1 · Store</Label>
+      <Label x={180} y={54} size={13.5} tone={data}>
+        Memory bus
+      </Label>
+      <Label x={180} y={77} size={14} tone={c.accent}>
+        2 · Read
+      </Label>
+      <Label x={180} y={132} size={14} tone={c.accent}>
+        1 · Store
+      </Label>
       <Wire d="M74 152V196" tone={neutral} width={10} />
       <Label x={84} y={179} anchor="start" size={13.5} tone={control}>
         Data bus
@@ -200,7 +206,9 @@ function ServerBoard() {
       <Head x={232} y={103} dir="right" tone={c.accent} />
       <Arrow x1={232} y1={91} x2={116} y2={91} color={c.accent} width={3} />
       <Wire d="M159 211V190H192" tone={c.accent} width={1.5} />
-      <Label x={198} y={194} size={14} tone={c.accent} anchor="start">100 MB/s</Label>
+      <Label x={198} y={194} size={14} tone={c.accent} anchor="start">
+        100 MB/s
+      </Label>
       <Label x={200} y={295}>
         20 MB per tile · drive to memory to core
       </Label>
@@ -289,7 +297,9 @@ function DataCentre() {
       <Rack x={250} y={150 - 4} label="Rack B" feed="feed B" />
       <Box x={156} y={209} w={88} h={53} lines={['Upstream', 'switch']} tone={control} size={14} />
       <Wire d="M140 238H156M244 238H260" tone={c.muted} dash="3 3" />
-      <Label x={200} y={299} tone={fault}>0 of 2 racks powered</Label>
+      <Label x={200} y={299} tone={fault}>
+        0 of 2 racks powered
+      </Label>
     </>
   );
 }
@@ -357,7 +367,9 @@ function Virtualisation() {
         strokeDasharray="5 3"
       />
 
-      <Label x={144} y={204} tone={fault} size={14}>Shared by both VMs</Label>
+      <Label x={144} y={204} tone={fault} size={14}>
+        Shared by both VMs
+      </Label>
       <rect
         x="12"
         y="210"
