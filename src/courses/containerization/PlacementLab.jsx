@@ -18,16 +18,15 @@ function CapacityBar({ y, x0, x1, label, free, request, scale, unit, hatch, dimm
   const x = value => x0 + (x1 - x0) * Math.min(value, scale) / scale;
   const short = request > free;
   const text = `${free} ${unit} free`;
-  const textEnd = Math.max(x(free), x(request)) + 6;
-  const inside = textEnd + text.length * 7 > x1;
-  return <g opacity={dimmed ? 0.55 : 1}>
-    <T x={x0 - 8} y={y + 11} anchor="end" tone={ink} size={11.5} weight={600}>{label}</T>
+  return <g>
+    <g opacity={dimmed ? 0.55 : 1}>
     <rect x={x0} y={y} width={x1 - x0} height={14} rx="3" fill={grid} />
     <rect x={x0} y={y} width={x(free) - x0} height={14} rx="3" fill={secondary} fillOpacity="0.3" stroke={secondary} strokeWidth="1.2" />
     {short && <rect x={x(free)} y={y} width={x(request) - x(free)} height={14} fill={`url(#${hatch})`} stroke={danger} strokeWidth="1.2" />}
     <rect x={x0} y={y - 3} width={x(request) - x0} height={20} rx="3" fill="none" stroke={wave} strokeWidth="1.8" strokeDasharray="5 3" />
-    <T x={inside ? x1 - 4 : textEnd} y={y + 11} anchor={inside ? 'end' : 'start'} size={11.5}
-      tone={short ? danger : muted} weight={short ? 650 : 550}>{text}</T>
+    </g>
+    <T x={x0 - 8} y={y + 11} anchor="end" tone={ink} size={11.5} weight={600}>{label}</T>
+    <T x={x1 + 10} y={y + 11} size={11.5} tone={ink} weight={600}>{text}</T>
   </g>;
 }
 
@@ -35,7 +34,7 @@ function PlacementDrawing({ nodes, cpu, memory, zone }) {
   const hatch = useId();
   const zones = ['East', 'West'];
   const frameHeight = zoneName => 28 + nodes.filter(node => node.zone === zoneName).length * rowHeight;
-  const height = 40 + zones.reduce((sum, zoneName) => sum + frameHeight(zoneName) + 10, 0) + 100;
+  const height = 40 + zones.reduce((sum, zoneName) => sum + frameHeight(zoneName) + 10, 0) + 116;
   const eligibleZone = node => !node.reasons.includes('zone');
   const largest = Math.max(...nodes.filter(eligibleZone).map(node => node.cpu));
   return <FitDrawing height={height}
@@ -43,8 +42,8 @@ function PlacementDrawing({ nodes, cpu, memory, zone }) {
       nodes.map(node => `${node.name} in ${node.zone}: ${node.cpu} m and ${node.memory} MiB free, ${node.reasons.length ? 'blocked by ' + node.reasons.join(' and ') : 'eligible'}.`).join(' ')}>
     {width => {
       const narrow = width < 420;
-      const x0 = 74;
-      const x1 = width - 16;
+      const x0 = 68;
+      const x1 = width - 118; // Leave room for “1024 MiB free” and the zone border.
       let y = 40;
       const podLabel = `${cpu} m · ${memory} MiB · ${zone ? zone + ' only' : 'any zone'}`;
       return <>
@@ -90,7 +89,7 @@ function PlacementDrawing({ nodes, cpu, memory, zone }) {
           const total = nodes.reduce((sum, node) => sum + node.cpu, 0);
           const sx = value => 12 + (width - 24) * value / total;
           let start = 0;
-          const top = y + 22;
+          const top = y + 38;
           return <g>
             <T x={12} y={y + 10} tone={ink} size={11.5} weight={700}>SPARE CPU, ALL NODES</T>
             <T x={width - 12} y={y + 10} anchor="end" size={11.5}>{`sum ${total.toLocaleString('en')} m`}</T>
@@ -102,12 +101,12 @@ function PlacementDrawing({ nodes, cpu, memory, zone }) {
                 <rect x={sx(from) + 1} y={top} width={sx(start) - sx(from) - 2} height={20} rx="3"
                   fill={eligibleZone(node) ? secondary : `url(#${hatch})`} fillOpacity={eligibleZone(node) ? 0.28 : 1}
                   stroke={fits ? secondary : danger} strokeWidth="1.3" />
-                <T x={(sx(from) + sx(start)) / 2} y={top + 14} anchor="middle" tone={ink} size={11} weight={650}>
+                <T x={(sx(from) + sx(start)) / 2} y={top - 5} anchor="middle" tone={ink} size={11} weight={650}>
                   {sx(start) - sx(from) > 74 ? `${node.name.replace('Node ', '')} · ${node.cpu} m` : node.name.replace('Node ', '')}
                 </T>
               </g>;
             })}
-            <line x1={sx(Math.min(cpu, total))} x2={sx(Math.min(cpu, total))} y1={top - 4} y2={top + 26} stroke={wave} strokeWidth="2" />
+            <line x1={sx(Math.min(cpu, total))} x2={sx(Math.min(cpu, total))} y1={top} y2={top + 26} stroke={wave} strokeWidth="2" />
             <T x={sx(Math.min(cpu, total))} y={top + 40} anchor={cpu / total > 0.7 ? 'end' : 'start'} tone={wave} size={11.5} weight={650}>
               {`request ${cpu} m`}
             </T>
@@ -146,6 +145,7 @@ export default function PlacementLab() {
         <select value={zone} onChange={event => setZone(event.target.value)}>
           <option value="">Any zone</option>
           <option value="East">Zone East only</option>
+          <option value="West">Zone West only</option>
         </select>
       </label>
     </Controls>
@@ -159,7 +159,7 @@ export default function PlacementLab() {
         {node.cpu} m CPU and {node.memory} MiB free. {node.reasons.length ? `Blocked by ${shortfall(node, cpu, memory)}.` : 'Eligible.'}
       </li>)}
     </ul>
-    <p className="lab-caption"><strong>Takeaway.</strong> The sum of spare CPU can be far larger than the request while no single node has room. The CPU, the memory and the zone rule must all fit on the same node.</p>
+    <p className="lab-caption"><strong>Takeaway.</strong> {eligible.length ? `${eligible.join(', ')} ${eligible.length===1?'passes':'pass'} all three checks.` : 'The cluster has enough spare CPU in total, but no single node passes all three checks.'} The CPU, the memory and the zone rule must all fit on the same node.</p>
     <Scope>This snapshot filters on CPU, memory and the selected zone. Real scheduling also applies other placement rules, changing node state and scoring among the nodes that pass.</Scope>
   </ContainerLab>;
 }
