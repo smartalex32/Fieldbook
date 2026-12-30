@@ -85,7 +85,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     },
     lab: 'common-mix',
     labOptions: { mode: 'common-mix' },
-    labPrompt: 'Try all low workload. Does the lead change when both lines do the same mix?',
+    labPrompt: 'Try all low workload. Use the matched and overall rates to explain how changing the mix can reverse the lead.',
     labModelNote: 'The rates within each group stay fixed. This comparison alone cannot establish cause.',
     concepts: [
       {
@@ -173,7 +173,7 @@ export const experiments = [
     },
     lab: 'fan-effect',
     labOptions: { mode: 'fan-effect' },
-    labPrompt: 'Raise the closed high-speed mean to 42 °C. What happens to the slopes?',
+    labPrompt: 'Raise the closed high-speed mean to 42 °C. How large is the gap between enclosures at each speed, and why can that gap remain when the interaction is zero?',
     labModelNote: 'Only four means are shown. Without independent repeats this cannot test whether a difference exceeds random variation.',
     concepts: [
       {
@@ -212,7 +212,7 @@ export const experiments = [
     },
     lab: 'pair-target',
     labOptions: { mode: 'pair-target' },
-    labPrompt: 'Halve the target from 4 s to 2 s. How many complete pairs will you need?',
+    labPrompt: 'Halve the target from 4 s to 2 s. If you expect to lose ten pairs, how many should you recruit for the smaller target?',
     labModelNote: 'This normal approximation assumes independent differences with standard deviation 10 s, 80% power and a two-sided 5% test. It allows for no lost pairs.',
     concepts: [
       {

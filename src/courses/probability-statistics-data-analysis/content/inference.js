@@ -113,7 +113,7 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
     },
     lab: 'test-tail',
     labOptions: { mode: 'test-tail' },
-    labPrompt: 'Lower the observed count to eight. Does the chance of that many passes or more cross 5%?',
+    labPrompt: 'Lower the observed count to eight. Which two outcomes would you miss by counting exactly eight? Explain why they matter for the 5% decision.',
     labModelNote: 'Ten independent trials each have a 50% chance of passing under the claim. The upper tail was chosen in advance.',
     concepts: [
       {

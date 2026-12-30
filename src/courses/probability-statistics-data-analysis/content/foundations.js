@@ -191,7 +191,7 @@ export const probability = [
     },
     lab: 'late-count',
     labOptions: { mode: 'late-count' },
-    labPrompt: 'Change the chance of delay to 50%. Is there still one tallest bar?',
+    labPrompt: 'Change the chance of delay to 50%. Use the two tallest bars to find the chance of two or three delays altogether.',
     labModelNote: 'Each of five jobs has the same chance of delay. A shared power failure would break independence.',
     concepts: [
       {
@@ -232,7 +232,7 @@ export const models = [
     },
     lab: 'fill-tail',
     labOptions: { mode: 'fill-tail' },
-    labPrompt: 'Lower the limit to 500 mL and then 494 mL. Which side gains area?',
+    labPrompt: 'Lower the limit to 500 mL and then 494 mL. What fraction of fills lies between those two limits?',
     labModelNote: 'The normal model has mean 500 mL and standard deviation 3 mL. Its tails extend beyond the picture. A real process may have heavier tails.',
     concepts: [
       {
