@@ -285,7 +285,9 @@ test('equation pop-ups give complete definitions in the lesson context', () => {
     assert.ok(explanation?.trim(), where + ' ' + key);
     assert.doesNotMatch(explanation, /[\uE000-\uF8FF]|^(?:In |Of |Own )|(?:-| of| at| about| with| only needs)\.$/u, where + ' ' + key);
   }
-  const matches = terms.filter(term => term.where === 'second-order-response' && term.key === '\\ddotu');
-  assert.ok(matches.length);
-  for (const term of matches) assert.match(term.explanation, /acceleration in metres per second squared/i);
+  for (const lesson of ['rates-and-derivatives', 'second-order-response']) {
+    const definitions = new Map(terms.filter(term => term.where === lesson).map(term => [term.key, term.explanation]));
+    assert.match(definitions.get('\\dotu'), /velocity.*metres per second\.$/i);
+    assert.match(definitions.get('\\ddotu'), /acceleration.*metres per second squared\.$/i);
+  }
 });

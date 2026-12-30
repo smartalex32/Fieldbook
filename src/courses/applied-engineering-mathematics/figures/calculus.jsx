@@ -111,7 +111,7 @@ function volume(net) {
             box(x(55), y(0.3), x(65) - x(55), y(0) - y(0.3), orange, 0.55),
             line(x(60), y(0.3), x(30), 86, orange),
             text(106, 70, '10 s slice', orange),
-            text(164, 191, '36 m³'),
+            text(158, 191, '36 m³'),
             text(255, 185, '54 m³'),
           ),
     ),

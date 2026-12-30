@@ -38,7 +38,7 @@ The **chain rule** multiplies rates when one quantity changes through another. F
       },
       {
         title: 'Differentiate a rate to learn how it changes',
-        text: math`A **second derivative** tells you how fast the first rate changes. If speed rises by 2 m/s every second along a straight line, the acceleration is 2 m/s² in the direction of travel. For position parameterised by time, $u'(t)$ is velocity in $\mathrm{m/s}$ and $\ddot u(t)$ is acceleration in $\mathrm{m/s^2}$. The two dots mean the second derivative with respect to time, also written u″. For motion with two coordinate functions $x(t)$ and $y(t)$, differentiate both to get the velocity components. The track slope $dy/dx=(dy/dt)/(dx/dt)$ exists locally when $dx/dt\ne0$. A vertical path segment can have a well-defined velocity even though this slope is undefined.`,
+        text: math`A **second derivative** tells you how fast the first rate changes. If speed rises by 2 m/s every second along a straight line, the acceleration is 2 m/s² in the direction of travel. For a position $u(t)$ in metres, one dot means the first derivative with respect to time. This gives the velocity $\dot u(t)$ in $\mathrm{m/s}$. Two dots mean the second time derivative, the acceleration $\ddot u(t)$ in $\mathrm{m/s^2}$. You may also see these derivatives written as u′ and u″. For motion with two coordinate functions $x(t)$ and $y(t)$, differentiate both to get the velocity components. The track slope $dy/dx=(dy/dt)/(dx/dt)$ exists locally when $dx/dt\ne0$. A vertical path segment can have a well-defined velocity even though this slope is undefined.`,
       },
     ],
     examples: [

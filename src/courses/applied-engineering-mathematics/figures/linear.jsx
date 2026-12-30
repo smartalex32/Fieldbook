@@ -152,7 +152,7 @@ export default {
           teal,
         ),
         text(221, 115, 'Readings a line can produce', teal),
-        line(61, 155, 176, 155, teal, '4 4'),
+        line(76, 155, 176, 155, teal, '4 4'),
         path(
           [
             [106, 155],
