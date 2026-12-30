@@ -119,7 +119,7 @@ export default {
       {dot(x(1),147,green)}{dot(x(1.4),147,green)}{dot(x(1.5*stepMv),147,amber,4)}
       {line('M'+x(1.5*stepMv)+' 142V72H151',amber,1.5)}
       {label(140,60,'Middle · 1.21',amber)}
-      {line('M'+x(1.4)+' 140V96',green,1.5)}{label(195,85,'1.40',green)}
+      {line('M'+x(1.4)+' 140V93h12',green,1.5)}{label(x(1.4)+4,85,'1.40',green,'start')}
       {arrow(x(1.5*stepMv),118,x(1.4-1.5*stepMv)-x(0),0,blue,true)}
       {label(283,157,'Gap · 0.19 mV',blue)}
     </>}

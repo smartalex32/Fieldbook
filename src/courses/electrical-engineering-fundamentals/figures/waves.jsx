@@ -158,11 +158,11 @@ export default {
       {arrow(24,76,0,111,blue,true)}
       {line('M24 76H95M24 187H35',axis,1.4,'4 4')}
       {arrow(i?117:124,i?85:78,i?61:0,i?100:72,green,true)}
-      {label(101,239,i?'Branch · 10.4 V':'Branch · 6 V',green)}
-      {label(101,266,'Line pair · 10.4 V',blue)}
+      {label(101,239,i?'Branch · 8.7 V':'Branch · 5 V',green)}
+      {label(101,266,'Line pair · 8.7 V',blue)}
       {label(101,304,'Line current')}
       {label(101,329,i?'1.73 × branch':'Same as branch',blue)}
     </g>)}
-  </>, 'Measure across one branch and between two lines', 'The blue double arrow spans two line terminals. The green arrow spans one branch. In star, 6 V per branch gives 6 × √3 ≈ 10.4 V between lines. In delta each branch takes the full line voltage. The short blue arrow marks incoming line current.'],
+  </>, 'Measure across one branch and between two lines', 'The blue double arrow spans two line terminals. The green arrow spans one branch. In star, 5 V per branch gives 5 × √3 ≈ 8.7 V between lines. In delta each branch takes the full line voltage. The short blue arrow marks incoming line current.'],
   'ac-power': [247, ()=><Phase three />,'Three equal peaks at different times', 'A balanced set divides one cycle into three equal parts, 360° / 3 = 120°. The dots mark successive peaks at 0, 6.67 and 13.33 ms in a 20 ms cycle. The labels give each delay from the first peak.'],
 };
