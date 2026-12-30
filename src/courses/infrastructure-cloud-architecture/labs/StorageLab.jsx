@@ -38,7 +38,7 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
     label={`${bytes ? 'Byte rate' : 'Operation rate'} against request size on logarithmic axes. The achievable envelope is the lowest of the operation, in-flight and byte-path ceilings. At ${requestKB} kB it is ${quantity(current, unit)}.`}>
     {width => {
       const { frame, sx, sy, box } = chartFrame({
-        width, height: 238, left: 46,
+        width, height: 238, left: 46, top: width < 320 ? 42 : 24,
         x: { domain: [1, 256], log: true, ticks: width < 420 ? narrowSizeTicks : sizeTicks, title: width < 420 ? 'Size in kB (log scale)' : 'Request size (log scale)' },
         y: { domain: yDomain, log: true, ticks: yTicks, title: unit + ' (log scale)' },
       });
@@ -50,7 +50,6 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
       }).join('');
       const px = sx(requestKB);
       const py = sy(current);
-      const anchor = px > box.right - 110 ? 'end' : 'start';
       return <>
         {frame}
         <path d={envelope + `L${box.right} ${box.bottom}L${box.left} ${box.bottom}Z`} fill={wave} fillOpacity=".1" />
@@ -58,7 +57,7 @@ function CeilingPlot({ fixture, inFlight, requestKB, result, bytes }) {
         <path d={envelope} fill="none" stroke={wave} strokeWidth="3" strokeLinejoin="round" />
         <line x1={px} x2={px} y1={box.top} y2={box.bottom} stroke={ink} strokeOpacity=".35" strokeDasharray="2 3" />
         <circle cx={px} cy={py} r="5.5" fill={wave} stroke={plotFill} strokeWidth="2.5" />
-        <T x={px + (anchor === 'end' ? -9 : 9)} y={Math.max(box.top + 12, py - 9)} anchor={anchor} tone={ink} weight={650}>{quantity(+fixed(current, current < 10 ? 2 : 0), unit)}</T>
+        <T x={box.right} y={14} anchor="end" tone={wave} weight={650}>{quantity(+fixed(current, current < 10 ? 2 : 0), unit)}</T>
       </>;
     }}
   </SectionPlot>;
