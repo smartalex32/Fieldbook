@@ -61,17 +61,19 @@ export default {
   </>, 'One combined standard uncertainty reaches past tolerance', 'The square root of 0.3² + 0.5² is 0.583 Pa for independent contributions. The gap is 0.8 / 0.583 ≈ 1.37 such units. The span from 0.217 to 1.383 Pa crosses 1 Pa.'],
   'benchmark-pipe': [199, ()=><Pipe a="32 Pa" b="0 Pa" flow="0.10 m/s" span="1 m · bore 10 mm" />,'Rebuild the reference for the shorter pipe', 'For developed laminar flow the pressure drop is 32 × 0.001 × 1 × 0.10 / 0.010² = 32 Pa. This separate benchmark uses a zero gauge outlet. The bore is enlarged here.'],
   'reported-gap': [188,Comparison,'Enlarge the fine-grid difference', 'SimScale reports 31.86 Pa on the fine grid. Relative to the 32 Pa analytical loss this is 100 × 0.14 / 32 = 0.4375% low. The two coarser values lie above the reference.'],
-  'chord-mark': [219, () => <>
+  'chord-mark': [228, () => <>
+    {arrow(21,22,82)}{label(140,28,'Flow')}{label(285,28,'Incidence 10°')}
     <g transform="rotate(10 200 114)">
       {line('M40 114C40 80 172 99 360 114C172 129 40 148 40 114Z',axis,2,null,blue)}
       {line('M40 114H360',axis,1.5,'5 5')}
-      {line('M204.89 100V172M40 114V172M360 114V172',green,1.5,'4 4')}
-      {arrow(40,166,320,0,axis,true)}{dot(204.89,100,green,6)}
+      {line('M204.89 100.70V169M40 114V169M360 114V169',green,1.5,'4 4')}
+      {arrow(40,164,320,0,axis,true)}
+      {dot(42.795,106.47,green)}{dot(204.89,100.70,green)}
     </g>
-    {arrow(20,46,85)}{label(65,28,'Flow')}{label(120,76,'10°')}
-    {line('M208 100L233 54',green)}{label(277,36,'Upper surface',green)}
-    {label(202,202,'51.53% of chord')}
-  </>, 'Locate a transcribed upper-surface point', 'At 10° incidence, measure along the chord from the rounded nose. The fraction 0.515284 is about 51.53%. The transcribed pressure coefficient of −0.543461 awaits a check against the original file. The section shape is schematic.'],
+    {line('M46.5 79L63 64M207 102L243 64',green)}
+    {label(95,57,'0.87% · −5.24',green)}{label(284,57,'51.53% · −0.54',green)}
+    {label(171,211,'Chord from nose to tail')}
+  </>, 'Compare two points on the upper surface', 'Each label gives distance from the nose as a percentage of chord length, then the pressure coefficient. The more negative value near the nose means lower pressure there. The points were digitised from a photocopy of the tunnel results at Reynolds number 2.88 million. The outline is schematic.'],
   'grid-cube': [236,Cube,'Bisect each dimension of one old cell', 'One field takes 2 million × 8 bytes = 16 MB. Five fields need 80 MB. Two divisions along each of three axes give eight times as many cells and 640 MB before overhead.'],
   'work-bars': [234,Work,'Count the cell updates for the same physical duration', 'Eight times as many cells and twice as many steps give 16 times as many updates. Elapsed time still depends on the computer and the cost of each update.'],
   'flap-gap': [238,Flap,'Compare the movement with the opening', 'A steady 2 N force divided by stiffness 400 N/m gives 0.005 m of motion. That takes 5 / 20 = 25% of the original gap, enough to investigate feedback on the load.'],

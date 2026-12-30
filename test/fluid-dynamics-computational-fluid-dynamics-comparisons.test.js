@@ -52,3 +52,13 @@ test('refinement counts bytes separately from work and the static flap stays cle
   assert.deepEqual([1,2,4].map(r => refinement(r).updates), [1,16,256]);
   assert.deepEqual([200,400,800,1000].map(k => flap(k).clearance), [10,15,17.5,18]);
 });
+
+test('both upper-surface observations retain their signed coefficient and experimental conditions', () => {
+  const lesson = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons))
+    .find(item => item.conceptFigures['Match the conditions before reading the comparison'] === 'chord-mark');
+  const example = lesson.examples.find(item => item.title.includes('10°'));
+  assert.match(example.text, /CP_Gregory_expdata\.dat.*alpha=10/);
+  assert.match(example.text, /0\.00873362 it is −5\.24068/);
+  assert.match(example.text, /0\.515284 it is −0\.543461/);
+  assert.match(example.text, /6 million and 2\.88 million/);
+});
