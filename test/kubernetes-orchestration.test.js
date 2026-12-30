@@ -63,7 +63,9 @@ test('the course follows the planned order, preparation, media and assessment ta
   }
 
   assert.deepEqual(labIds, new Set(Object.keys(course.labs)));
-  assert.equal(new Set(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)])).size, 75);
+  const visualPlan = readFileSync(new URL('../docs/kubernetes-orchestration-visual-plan.md', import.meta.url), 'utf8');
+  const plannedFigures = [...visualPlan.matchAll(/^- (?:Keep|Replace|Add) .([a-z-]+). after /gm)].map(match => match[1]);
+  assert.deepEqual(lessons.flatMap(l => [l.mainFigure, ...Object.values(l.conceptFigures)]), plannedFigures);
   assert.equal(labIds.size, 16);
   const coverage = plan.split('## Coverage map')[1].split('## Outline')[0];
   for (const match of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(ids.has(match[1]), match[1]);

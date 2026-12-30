@@ -124,7 +124,7 @@ export const defence = {
   ],
   'reload-tracks': [
     'When the new setting takes effect',
-    'The file arrives one minute after the change. The program reads it at minute two. A process that took its setting at startup waits one more minute for replacement. These times are illustrative.',
+    'The file arrives one minute after the change. The program reads it at minute two. A process that took its setting at startup waits one more minute for replacement. The tick marks the replacement taking the new value. These times are examples.',
     203,
     () => (
       <>
@@ -141,7 +141,7 @@ export const defence = {
             {bar(117, 49 + 41 * i, (i + 1) * 80, 22, c.violet)}
             {bar(197 + 80 * i, 49 + 41 * i, 180 - 80 * i, 22, c.secondary)}
             {label(150, 65 + 41 * i, 'Old')}
-            {label(207 + 80 * i, 65 + 41 * i, i === 2 ? '✓' : 'New')}
+            {label(i === 2 ? 367 : 228 + 80 * i, 65 + 41 * i, i === 2 ? '✓' : 'New')}
           </g>
         ))}
       </>

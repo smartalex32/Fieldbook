@@ -27,7 +27,7 @@ export function ReconciliationStage({ state, apiReachable }) {
     status={apiReachable ? matched ? 'Target met' : 'Reconciling' : 'API unavailable'}
     tone={!apiReachable ? 'danger' : matched ? 'success' : 'primary'}
     label={`Target ${desired}, ${existing} Pods exist, ${missing} missing. ${available} available, shortfall ${shortfall}. ${!apiReachable ? 'The API is unreachable.' : matched ? 'No action needed.' : 'Next action: ' + actions[next] + '.'}`}
-    captionLeft={apiReachable ? 'The loop checks the target again after each action.' : 'The loop pauses. Running Pods keep serving.'}>
+    captionLeft={apiReachable ? 'The outline marks the current counts. Faded columns show steps still to come.' : 'The loop pauses. Faded steps have not happened. Running Pods keep serving.'}>
     <Station x={18} y={14} w={150} name="Desired" detail={desired + ' Pods'} color={c.violet} />
     <Station x={232} y={14} w={150} name="Available" detail={available + ' Pods'} color={c.secondary} />
     <Arrow x1={93} y1={69} x2={93} y2={123} color={flow} />
@@ -125,10 +125,10 @@ export function NetworkStage({ route }) {
       <Station x={220} y={106} w={170} name="EndpointSlice" detail={`${matched} matched · ${ready} ready`} color={ready ? c.violet : c.danger} />
       <Arrow x1={305} y1={162} x2={305} y2={192} color={c.violet} dashed="5 4" />
       <Station x={220} y={194} w={170} name="Forwarding" detail={ready ? 'Pick a ready Pod' : 'No eligible Pod'} color={ready ? c.secondary : c.danger} />
-      <path d="M95 160V222" stroke={c.primary} strokeWidth="3" />
-      <Arrow x1={95} y1={221} x2={218} y2={221} color={c.primary} width={3} />
-      <path d="M305 248V286H170" fill="none" stroke={ready ? c.primary : c.axis} strokeWidth="2.5" strokeDasharray={ready ? undefined : '3 4'} />
-      {ready ? <Arrow x1={170} y1={286} x2={147} y2={286} width={3} /> : <Block x={305} y={266} />}
+      <path d="M95 160V222" stroke={c.accent} strokeWidth="3" />
+      <Arrow x1={95} y1={221} x2={218} y2={221} color={c.accent} width={3} />
+      <path d="M305 248V286H170" fill="none" stroke={ready ? c.accent : c.axis} strokeWidth="2.5" strokeDasharray={ready ? undefined : '3 4'} />
+      {ready ? <Arrow x1={170} y1={286} x2={147} y2={286} color={c.accent} width={3} /> : <Block x={305} y={266} />}
       {[0, 1].map(i => <Pod key={i} x={52 + i * 74} y={286} dashed={!matched} color={ready ? c.secondary : matched ? c.danger : c.muted} mark={i ? 'B' : 'A'} />)}
       <Label x={227} y={309} size={14} color={ready ? c.primary : c.muted}>{ready ? '8080 · one reply' : 'No request'}</Label>
       <circle cx={x} cy={y} r={7} fill={ready || t < 1 ? c.accent : c.danger} stroke={c.plot} strokeWidth="2" />

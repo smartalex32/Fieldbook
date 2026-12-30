@@ -38,7 +38,7 @@ function Choice({ name, value, options, onChange }) {
 function Case({ title, height, summary, items, note, controls, children }) {
   return (
     <LabInstrument className="cedar-lab">
-      <PlotStage formula={title} status={String(items[0][1])} statusLive>
+      <PlotStage formula={title} status={items[0].join(' · ')} statusLive>
         <svg role="img" className="cedar-diagram" viewBox={'0 0 400 ' + height} aria-label={summary}>
           {children}
         </svg>
@@ -136,7 +136,7 @@ export function Ratio() {
         (data.raw > max ? 'The maximum cuts that to ' + max + '.' : 'The maximum allows that count.')
       }
       items={[
-        ['New target', data.capped + ' copies'],
+        ['New target', data.capped + (data.capped === 1 ? ' copy' : ' copies')],
         ['Utilisation', data.percent + '%'],
         ['Before cap', data.raw],
       ]}
@@ -206,8 +206,7 @@ export function Grants() {
       summary={
         !data.old
           ? 'Every reader has switched. The old grant is unnecessary here.'
-          : data.old +
-            ' still use the old grant. ' +
+          : (data.old === 1 ? 'One reader still uses the old grant. ' : data.old + ' readers still use the old grant. ') +
             (data.valid ? 'Their reads depend on the overlap.' : 'Their reads fail.')
       }
       items={[

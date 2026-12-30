@@ -57,27 +57,29 @@ export function Location({ data = storage('West', false, 20) }) {
 }
 
 export function Restore({ later = false }) {
-  const loss = later ? 7 : 12,
-    end = later ? 18 : 20,
-    x = 45 + (310 * loss) / end;
+  // Use the same 10:00–10:23 scale for both drills, including the whole ten-minute age window.
+  const at = minute => 45 + 310 * minute / 23;
+  const copy = later ? 5 : 0;
+  const end = later ? 23 : 20;
+  const x = at(12);
   return (
     <>
       {line('M45 84H355')}
-      {arrow(x - 4, 57, 45, 57, c.violet)}
-      {arrow(x + 4, 57, 355, 57, c.secondary)}
-      {label((x + 45) / 2, 37, loss + ' min old', c.violet)}
-      {label((x + 355) / 2, 37, end - loss + ' min', c.secondary)}
+      {arrow(x - 4, 57, at(copy), 57, c.violet)}
+      {arrow(x + 4, 57, at(end), 57, c.secondary)}
+      {label((x + at(copy)) / 2, 37, 12 - copy + ' min old', c.violet)}
+      {label((x + at(end)) / 2, 37, end - 12 + ' min', c.secondary)}
       {['Copy', 'Loss', later ? 'Verified' : 'Reopen'].map((s, i) => {
-        const at = [45, x, 355][i];
+        const position = [at(copy), x, at(end)][i];
         return (
           <g key={s}>
-            {dot(at, 84, [c.violet, c.danger, c.secondary][i], 7)}
-            {label(at, 116, ['10:0' + (later ? 5 : 0), '10:12', later ? '10:23' : '10:20'][i])}
-            {label(at, 141, s)}
+            {dot(position, 84, [c.violet, c.danger, c.secondary][i], 7)}
+            {label(position, 116, ['10:0' + (later ? 5 : 0), '10:12', later ? '10:23' : '10:20'][i])}
+            {label(position, 141, s)}
           </g>
         );
       })}
-      {bar(x - (310 * 10) / end, 74, (310 * 10) / end, 20, c.primary, 0.08)}
+      {bar(at(2), 74, x - at(2), 20, c.primary, 0.08)}
       {label(200, 178, 'Age limit · 10 min before loss')}
     </>
   );
@@ -131,9 +133,9 @@ export const access = {
     () => (
       <>
         {device(47, 112, 'laptop')}
-        {command(47, 83, 47, 33)}
-        {label(81, 29, 'Name lookup · cedar', c.primary, 'start')}
-        {command(254, 24, 254, 77)}
+        {command(38, 83, 38, 33)}
+        {label(44, 26, 'Name lookup · cedar', c.primary, 'start')}
+        {command(60, 34, 60, 83)}
         {arrow(74, 112, 193, 112)}
         {label(134, 99, 'cedar:80')}
         {device(220, 112, 'router')}

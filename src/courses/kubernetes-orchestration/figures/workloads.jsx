@@ -39,9 +39,8 @@ export function ReaderTracks({ history = readerHistory(), cursor }) {
         return (
           <g key={name}>
             {label(9, y + 5, name, c.ink, 'start')}
-            {line('M108 ' + y + 'H375', c.grid)}
             {history.map((counts, i) => (
-              <g key={i}>
+              <g key={i} opacity={i > cursor ? 0.58 : 1}>
                 {bar(107 + i * 61, y - 12, 42, 24, counts[j] === 3 ? c.secondary : c.axis, 0.15)}
                 {label(128 + i * 61, y + 5, counts[j])}
               </g>
@@ -263,7 +262,7 @@ export const workloads = {
         {['Startup', 'Readiness', 'Liveness'].map((s, i) => (
           <g key={s}>
             {label(10, 59 + i * 49, s, c.ink, 'start')}
-            {line('M110 ' + (54 + i * 49) + 'H379', c.grid)}
+            {line('M110 ' + (54 + i * 49) + (i ? 'H222' : 'H138'), c.grid)}
             {check(i ? 242 : 153, 54 + i * 49, i !== 1)}
             {label(i ? 265 : 177, 59 + i * 49, ['Pass', 'Withhold', 'Keep running'][i], c.ink, 'start')}
           </g>

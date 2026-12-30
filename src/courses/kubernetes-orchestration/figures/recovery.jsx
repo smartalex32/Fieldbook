@@ -148,10 +148,10 @@ export const recovery = {
         {['Event', 'Restart', 'Logs', 'Sample'].map((s, i) => (
           <g key={s}>
             {label(9, 32 + i * 38, s, c.ink, 'start')}
-            {line('M94 ' + (27 + i * 38) + 'H369', c.grid)}
+            {i !== 2 && line('M94 ' + (27 + i * 38) + 'H369', c.grid)}
             {i === 2 ? (
               <>
-                {line('M94 103H314', c.axis, '4 4')}
+                {line('M94 103H156M233 103H314', c.axis, '4 4')}
                 {bar(314, 94, 55, 18, c.secondary)}
                 {label(194, 108, 'Missing')}
               </>
@@ -265,13 +265,13 @@ export const recovery = {
   'rack-votes': [
     'Lose the first rack',
     'With three voters a majority needs two. Separate racks leave two connected voters. Pairing two in rack one leaves a lone survivor.',
-    386,
+    496,
     () => (
       <>
         {[false, true].map((paired, i) => (
-          <g key={i} transform={'translate(0 ' + i * 193 + ')'}>
+          <g key={i} transform={'translate(0 ' + i * 248 + ')'}>
             {label(200, 20, paired ? 'Paired · one survivor' : 'Separate · two survivors')}
-            <g transform="translate(48 23) scale(.76)">
+            <g transform="translate(0 23)">
               <Racks data={voters(paired, 1)} />
             </g>
           </g>
