@@ -127,7 +127,7 @@ function Drain() {
       {text(301, 102, 'Arrivals', c.accent)}
       {text(12, 144, 'Waiting', c.ink, 'start')}
       {path('M99 154V235H369')}
-      {path('M234 113V235', c.axis, '4 4')}
+      {path('M234 113V128M234 158V235', c.axis, '4 4')}
       {path('M99 235L234 161L324 235H369', c.secondary, undefined, 3)}
       {[0, 30, 50, 60].map((t) => (
         <g key={t}>

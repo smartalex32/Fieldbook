@@ -42,8 +42,9 @@ function CostBars({ result, cheapest }) {
       const rowY = index => (narrow ? 26 : 14) + index * (narrow ? 58 : 50);
       const tickValues = [0, max / 2, max];
       return <>
+        <line x1={left} x2={right} y1={170} y2={170} stroke={muted} />
         {tickValues.map(value => <g key={value}>
-          <line x1={x(value)} x2={x(value)} y1={6} y2={176} stroke="var(--lab-grid, var(--chart-grid))" />
+          <line x1={x(value)} x2={x(value)} y1={170} y2={176} stroke={muted} />
           <T x={x(value)} y={190} anchor={value === 0 ? 'start' : value === max ? 'end' : 'middle'} size={11}>{fixed(value, 0)} cr</T>
         </g>)}
         {Object.entries(parts).map(([key, items], index) => {
@@ -51,7 +52,7 @@ function CostBars({ result, cheapest }) {
           let start = 0;
           return <g key={key}>
             {narrow
-              ? <T {...labelHalo} x={left} y={y - 6} tone={ink} weight={650}>{optionNames[key]}</T>
+              ? <T x={left} y={y - 6} tone={ink} weight={650}>{optionNames[key]}</T>
               : <T x={left - 8} y={y + 18} anchor="end" tone={ink} weight={650}>{optionNames[key]}</T>}
             {items.map(([part, name, value]) => {
               const x0 = x(start);
@@ -64,7 +65,7 @@ function CostBars({ result, cheapest }) {
                 <title>{`${name}: ${credit(value)}`}</title>
               </g>;
             })}
-            <T {...labelHalo} x={x(result[key]) + 6} y={y + 18} tone={cheapest.includes(key) ? ink : muted} weight={cheapest.includes(key) ? 700 : 550}>{fixed(result[key], 0)}{cheapest.includes(key) ? ' ✓' : ''}</T>
+            <T x={x(result[key]) + 6} y={y + 18} tone={cheapest.includes(key) ? ink : muted} weight={cheapest.includes(key) ? 700 : 550}>{fixed(result[key], 0)}{cheapest.includes(key) ? ' ✓' : ''}</T>
           </g>;
         })}
       </>;

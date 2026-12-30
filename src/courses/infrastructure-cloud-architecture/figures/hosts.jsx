@@ -96,7 +96,7 @@ function Protection() {
           {i < 2 && path('M316 ' + (43 + i * 49) + 'H359', c.danger, undefined, 5)}
         </g>
       ))}
-      {path('M316 28V116', c.danger, '4 4')}
+      {path('M316 28V100', c.danger, '4 4')}
       {text(316, 20, 'Bad write', c.danger)}
       {[0, 10, 20, 30].map((t) => (
         <g key={t}>
@@ -108,7 +108,7 @@ function Protection() {
       {arrow(x(20), 187, x(20), 211, c.secondary)}
       {disc(x(20), 237)}
       {text(232, 244, 'Restore minute 20', c.ink, 'end')}
-      {text(316, 118, '25', c.danger)}
+      {text(316, 121, '25', c.danger)}
     </>
   );
 }
@@ -211,7 +211,7 @@ export const hosts = {
         {['Utility', 'UPS', 'Generator'].map((label, i) => (
           <g key={label}>
             {text(10, 70 + i * 44, label, c.ink, 'start')}
-            {path('M103 ' + (65 + i * 44) + 'H391', c.grid)}
+            {path('M103 ' + (65 + i * 44) + (i === 2 ? 'H151' : 'H391'), c.grid)}
           </g>
         ))}
         {bar(103, 52, 48, 26)}

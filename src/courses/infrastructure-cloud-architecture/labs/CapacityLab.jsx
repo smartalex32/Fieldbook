@@ -107,7 +107,7 @@ function Timeline({ demand, startup, result, time }) {
         <g>
           {top.frame}
           <rect x={sx(0)} y={top.box.top} width={Math.max(0, startX - sx(0))} height={top.box.bottom - top.box.top} fill={signal} fillOpacity=".08" />
-          {startX - sx(0) > 155 && <T x={startX - 4} y={top.box.top + 12} anchor="end" tone={signal} size={11} weight={600}>{result.readyReplicas > initialWorkers ? 'workers starting' : 'observation interval'}</T>}
+          {startX - sx(0) > 155 && <T x={top.box.right} y={top.box.top - 10} anchor="end" tone={signal} size={11} weight={600}>{result.readyReplicas > initialWorkers ? 'workers starting' : 'observation interval'}</T>}
           {result.requestedReplicas > result.readyReplicas && <line x1={startX} x2={sx(horizon)} y1={top.sy(result.requestedReplicas * workerRate)}
             y2={top.sy(result.requestedReplicas * workerRate)} stroke={violet} strokeWidth="1.6" strokeDasharray="2 3" />}
           <line x1={sx(0)} x2={sx(horizon)} y1={top.sy(demand)} y2={top.sy(demand)} stroke={signal} strokeWidth="2.2" strokeDasharray="7 4" />
@@ -129,7 +129,8 @@ function Timeline({ demand, startup, result, time }) {
           </g>}
           {clearsAt !== null && clearsAt > startup && clearsAt <= horizon && <g>
             <line x1={sx(clearsAt)} x2={sx(clearsAt)} y1={bottom.box.top} y2={bottom.box.bottom} stroke={wave} strokeDasharray="3 3" />
-            <T x={sx(clearsAt) + 4} y={bottom.box.bottom - 6} tone={wave} weight={650}>clear</T>
+            <line x1={sx(clearsAt)} x2={bottom.box.right} y1={bottom.box.bottom - 10} y2={bottom.box.bottom - 10} stroke={wave} strokeDasharray="3 3" />
+            <T x={bottom.box.right + 5} y={bottom.box.bottom - 6} tone={wave} weight={650}>clear</T>
           </g>}
           {clearsAt !== null && clearsAt > horizon && <T x={bottom.box.right} y={bottom.box.top + 12} anchor="end" tone={wave} weight={650}>clears at {quantity(clearsAt, 's')} →</T>}
           {clearsAt === null && <T x={width - 6} y={bottom.box.top + 12} anchor="end" tone={danger} size={11} weight={650}>Still queued</T>}

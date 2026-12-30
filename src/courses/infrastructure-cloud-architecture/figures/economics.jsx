@@ -84,7 +84,7 @@ function Crossing() {
               color,
               [undefined, '7 4', '3 3'][i],
             )}
-            {text([132, 300, 121][i], [159, 38, 77][i], ['Cloud', 'Hybrid', 'Owned'][i], color)}
+            {text([132, 300, 121][i], [141, 38, 77][i], ['Cloud', 'Hybrid', 'Owned'][i], color)}
           </g>
         );
       })}

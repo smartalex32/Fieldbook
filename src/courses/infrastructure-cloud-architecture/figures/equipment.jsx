@@ -480,8 +480,8 @@ function StorageInterfaces() {
         fixed-size blocks
       </Label>
       {/* File: a directory tree. */}
-      <Wire d="M156 130V202M156 152H170M156 202H170M180 162V186M180 174H192" tone={data} width={1.6} />
-      <Label x={150} y={134} anchor="start" size={13} mono weight={650}>
+      <Wire d="M156 140V202M156 152H170M156 202H170M180 162V186M180 174H192" tone={data} width={1.6} />
+      <Label x={156} y={134} anchor="middle" size={13} mono weight={650}>
         /
       </Label>
       <Label x={172} y={157} anchor="start" size={13} mono weight={650}>

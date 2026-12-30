@@ -21,7 +21,7 @@ export function Pools({ data = poolMargin(2, true, 90) }) {
         </g>
       ))}
       {path(
-        [31, 101, 191].map((top, i) => 'M' + x(demand) + ' ' + top + 'V' + [36, 132, 207][i]).join(''),
+        [31, 101, 191].map((top, i) => 'M' + x(demand) + ' ' + top + 'V' + [34, 122, 207][i]).join(''),
         c.ink,
         '4 4',
       )}
@@ -184,7 +184,7 @@ export const reliability = {
           return (
             <g key={t}>
               {dot(95 + t * 9, 212 - (92 * n) / 1200)}
-              {text(94 + t * 9, 192 - (92 * n) / 1200, n)}
+              {text(t === 0 ? 76 : 95 + t * 9, t === 0 ? 217 : 192 - (92 * n) / 1200, n)}
               {text(95 + t * 9, 241, t + ' s')}
             </g>
           );
