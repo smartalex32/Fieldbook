@@ -13,7 +13,7 @@ function schedule(rooms, proof = false) {
         text(x((start + end) / 2), 61 + (room - 1) * 54, id),
       ),
     ),
-    rooms === 1 && group(line(6, 108, 70, 108, red), line(78, 96, 366, 124, red), line(78, 124, 366, 96, red)),
+    rooms === 1 && group(line(78, 96, 366, 124, red), line(78, 124, 366, 96, red)),
     proof && group(text(38, 167, 'Bound'), box(x(0), 150, 42 * Math.max(chain, workBound), 21, teal)),
     line(x(finish), 24, x(finish), 184, orange, '4 4'),
     Array.from({ length: 8 }, (_, i) => text(x(i), 204, i)),

@@ -10,7 +10,8 @@ export const shift = (capacity = 8, minimum = 0, inspectionValue = 3, maxRepairs
   evaluateMix({ capacity, minimum, inspectionValue, maxRepairs });
 export const hours = (x, y) => [2 * x + y, x + 2 * y];
 export const reward = (x, y) => 3 * x + 2 * y;
-export const shiftScores = (lo, hi) => curve(lo, hi, hi - lo, (b) => shift(b).score);
+export const shiftScores = (lo, hi, minimum = 0, value = 3, cap = 8) =>
+  curve(lo, hi, hi - lo, (b) => shift(b, minimum, value, cap).score).filter(([, score]) => score !== null);
 export const pivotWalk = () => [[0, 0], [Math.min(8 / 2, 8), 0], shift().maximizers[0]];
 export const upgrades = (x, y) => ({ x, y, units: 2 * x + 2 * y, score: 4 * x + 3 * y });
 export const candidates = [0, 1].flatMap((y) => [0, 1].map((x) => upgrades(x, y)));

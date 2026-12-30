@@ -78,13 +78,13 @@ export function waits(rates) {
       const q = queue(r),
         y = 71 + 84 * i;
       return group(
-        text(32, y - 10, r + ' jobs/h', ink, 'start'),
+        text(32, y - 15, r + ' jobs/h', ink, 'start'),
         q
           ? group(
               box(x(0), y, 5.6 * q.wait, 22, blue),
               box(x(q.wait), y, 5.6 * q.service, 22, teal),
               line(x(12), y - 8, x(12), y + 31, orange, '4 3', 3),
-              text(360, y + 47, +q.wait.toFixed(2) + ' wait + ' + +q.service.toFixed(2) + ' service', ink, 'end'),
+              text(360, y + 44, +q.wait.toFixed(2) + ' wait + ' + +q.service.toFixed(2) + ' service', ink, 'end'),
             )
           : group(arrow(32, y + 10, 364, y + 10, red), text(196, y + 47, 'No finite steady mean', red)),
       );
@@ -224,8 +224,8 @@ export default {
         group(
           [1, 2, 3, 4].map((n) =>
             group(
-              box(x(n) - 8, y(2 ** n), 8, y(0) - y(2 ** n), blue),
-              box(x(n), y(orders(n)), 8, y(0) - y(orders(n)), teal),
+              box(x(n) + (n === 1 ? 0 : -8), y(2 ** n), 8, y(0) - y(2 ** n), blue),
+              box(x(n) + (n === 1 ? 8 : 0), y(orders(n)), 8, y(0) - y(orders(n)), teal),
             ),
           ),
           text(145, 64, 'Subsets', blue),

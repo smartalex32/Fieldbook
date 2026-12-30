@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Axes, color, Slider } from '../../../components/lab/PlotKit.jsx';
 import { ControlGroup } from '../../../components/lab/LabBench.jsx';
 import { bindingRows, evaluateMix, largestTotal, regionShape } from './linear-model.js';
+import { shiftScores } from './illustrations.js';
 import { Arrow, OptLab, Tag, clipLine, num, plotLabels } from './OptLab.jsx';
 
 const domain = [0, 8];
@@ -90,12 +91,13 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
 
   if (fit && score !== null) {
     status = shapeStatus[shape]?.[0] ?? 'Feasible area';
+    tone = 'success';
     finding = 'The limits allow up to ' + num(maximumTotal) + ' batches. The minimum is ' + num(minimum) + '. ' +
       (shape === 'segment' ? 'Every point between ' + point(vertices[0]) + ' and ' + point(vertices[1]) + ' fits.' :
       shape === 'point' ? 'Only ' + point(vertices[0]) + ' fits.' : 'For example, ' + point(vertices[0]) + ' meets every limit.');
   }
   const magnify = minimum === 0 && maxRepairs === 8 && inspectionValue === 3;
-  const scoreSeries = price ? Array.from({length:19},(_,i)=>[i,scoreAt(i)]).filter(([,v])=>v!==null) : [];
+  const points = price ? shiftScores(12, 18, minimum, inspectionValue, maxRepairs) : [];
 
   return <OptLab
     formula={fit ? "Check all limits together" : `max ${num(inspectionValue)}x + 2y · x + 2y ≤ ${capacity} h`}
@@ -119,10 +121,9 @@ export default function FeasibleRegion({ initialCapacity = 8, mode = "score" }) 
         <Slider name="Value of one inspection batch" min={1} max={6} step={0.5} value={inspectionValue} onChange={setInspectionValue} />
       </ControlGroup>}
     </>}
-    after={price && <Axes label="Best score by instrument capacity, enlarged from hour 12 onward" xLabel="Instrument hours (detail)" yUnit={magnify ? "Score (points, enlarged)" : "Score (points, full range)"}
+    after={price && <Axes fitContainer label="Best score by instrument capacity, enlarged from hour 12 onward" xLabel="Instrument hours (detail)" yUnit={magnify ? "Score (points, enlarged)" : "Score (points, full range)"}
       xDomain={[12,18]} xTicks={[12,14,16,18]} yDomain={magnify?[14,17]:[0,24]} yTicks={magnify?[14,15,16,17]:[0,8,16,24]}>
       {(x,y) => {
-        const points=scoreSeries.filter(([b])=>b>=12);
         return <>
           <polyline points={points.map(([b,v])=>[x(b),y(v)].join(',')).join(' ')} stroke={color.blue} strokeWidth="3" fill="none" />
           {points.map(([b,v])=><circle key={b} cx={x(b)} cy={y(v)} r={b===capacity?7:3} fill={b===capacity?color.amber:color.blue} />)}

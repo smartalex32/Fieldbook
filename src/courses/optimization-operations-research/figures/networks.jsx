@@ -1,14 +1,22 @@
 import React from 'react';
-import { blue, teal, orange, grey, ink, text, line, arrow, group } from './parts.jsx';
+import { blue, teal, orange, grey, ink, text, line, group } from './parts.jsx';
 
+import { Arrow } from '../../../components/lab/LabParts.jsx';
 import { flow, fastest } from '../labs/illustrations.js';
 function link([x, y], [u, v], tone, width = 3) {
   const length = Math.hypot(u - x, v - y),
     dx = (16 * (u - x)) / length,
     dy = (16 * (v - y)) / length;
   return group(
-    line(x + dx, y + dy, u - dx, v - dy, tone, undefined, width),
-    arrow(x + dx, y + dy, u - dx, v - dy, tone),
+    <Arrow
+      x1={x + dx}
+      y1={y + dy}
+      x2={u - dx}
+      y2={v - dy}
+      color={tone}
+      width={width}
+      head={Math.max(13, 2 * width)}
+    />,
   );
 }
 function nodes(positions) {
@@ -26,13 +34,13 @@ export function pipes(capacity, only = false) {
     !only &&
       group(
         capacity >= 4 && line(104, 42, 104, 231, orange, '5 4', 3),
-        capacity <= 4 && line(76, 208, 324, 62, orange, '5 4', 3),
+        capacity <= 4 && line(100, 194, 300, 76, orange, '5 4', 3),
       ),
     ['SA', 'SB', 'AT', 'BT'].map(([a, b], i) => {
       const [f, c] = arcs[i];
       return group(
         link(pos[a], pos[b], only ? blue : f ? teal : grey, only ? 3 : 1 + 2 * f),
-        text(i < 2 ? 81 : 319, i % 2 ? 214 : 63, only ? c : f + ' / ' + c),
+        text(i < 2 ? 62 : 338, i % 2 ? 214 : 63, only ? c : f + ' / ' + c),
       );
     }),
     nodes(pos),
@@ -121,7 +129,7 @@ export default {
         lanes(0, 'all'),
         text(299, 38, 'Tonnes × price'),
         ['AX · 2 × 1', 'AY · 1 × 4', 'BX · 0 × 3', 'BY · 2 × 2'].map((v, i) => text(294, 75 + 37 * i, v)),
-        text(101, 228, 'Grey · unused'),
+        text(101, 228, 'B to X · unused'),
       ),
   ],
   'unit-matching': [
