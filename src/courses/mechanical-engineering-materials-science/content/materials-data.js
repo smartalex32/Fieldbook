@@ -1,6 +1,7 @@
 // Representative material values for teaching. Stress is in MPa, modulus in GPa, density in kg/m³ and
-// expansion in 10⁻⁶ per kelvin. Moduli of aluminium and steel follow OpenStax Table 12.1 to its stated
-// precision. A36 yield and tensile range follow ASTM A36. Ti-6Al-4V yield and tensile strength follow
+// expansion in 10⁻⁶ per kelvin. OpenStax Table 12.1 gives 200 GPa for steel and 70 GPa for aluminium.
+// The 69 GPa used for 6061-T6 is a teaching value. Kaiser lists 276 and 310 MPa for T6 tube.
+// A36 values are example assumptions. Ti-6Al-4V yield and tensile strength follow
 // annealed-bar mill data. Alumina strength is a flexural value. Hardening exponents, fracture strains
 // and the remaining entries are rounded teaching values, so treat them as illustrations. They are not
 // design allowables. Check the governing specification for any real component.
@@ -28,7 +29,7 @@ export const materials = {
 };
 
 // Candidates for the selection lab. `strength` is yield for metals, fibre-direction tensile strength for the
-// unidirectional composite, and flexural strength for ceramics.
+// unidirectional composite, flexural strength for ceramics, nylon yield and an assumed low bending strength along the grain for oak.
 export const candidates = [
   { id: 'a36', name: 'A36 steel', family: 'Steel', density: 7850, modulus: 200, strength: 250 },
   { id: 'al6061', name: '6061-T6 aluminium', family: 'Aluminium', density: 2700, modulus: 69, strength: 276 },

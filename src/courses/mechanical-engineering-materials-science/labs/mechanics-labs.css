@@ -196,3 +196,6 @@
 .mech-notes .lab-caption {
   margin: 0;
 }
+
+/* Stress symbols and SI prefixes are case-sensitive. */
+.mech-lab .extra-metrics dt { text-transform: none; }

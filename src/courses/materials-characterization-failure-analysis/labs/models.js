@@ -6,14 +6,12 @@ const between = (value, low, high) => Number.isFinite(value) && value >= low && 
 const positive = value => Number.isFinite(value) && value > 0;
 const decimals = (value, digits) => Number(value.toFixed(digits));
 
-const voidCells = {
-  A: [11, 12, 22, 36, 45, 46, 55, 87],
-  B: [3, 4, 13, 14, 17, 26, 27, 38, 39, 45, 46, 47, 48, 55, 56, 57, 62, 72, 84, 94],
-};
+import { section } from './sections.js';
+
 const fields = {
-  A: { id: 'C-04-A', voidCells: voidCells.A, widthUm: 240 },
-  B: { id: 'C-04-B', voidCells: voidCells.B, widthUm: 240 },
-  unscaled: { id: 'C-04-A copy', voidCells: voidCells.A, widthUm: null },
+  A: { id: 'C-04-A', ...section('A'), widthUm: 240 },
+  B: { id: 'C-04-B', ...section('B'), widthUm: 240 },
+  unscaled: { id: 'C-04-A copy', ...section('A'), widthUm: null },
   unusable: { id: 'C-04-X', voidCells: null, widthUm: null },
 };
 
@@ -41,31 +39,52 @@ export function braggAngle(spacingNm, wavelength = wavelengthNm, order = 1) {
   return argument <= 1 ? 2 * Math.asin(argument) * 180 / Math.PI : null;
 }
 
-const patternModes = {
-  diffraction: { start: 35, end: 70, step: 0.1, width: 0.4, baseline: 0.035,
-    lines: { A: [0.2027, 0.1500].map(spacing => braggAngle(spacing)),
-      B: [0.2027, 0.1450].map(spacing => braggAngle(spacing)) } },
-  raman: { start: 300, end: 900, step: 2, width: 8, baseline: 0.035,
-    lines: { A: [400, 600], B: [410, 800] } },
-};
+// Unit-height peak at zero. Width is the full distance between the half-height points.
+export function gaussian(distance, width) {
+  return Math.exp(-4 * Math.LN2 * (distance / width) ** 2);
+}
 
-export function phasePattern({ mode = 'diffraction', mixture = 'A', width, offset = 0 } = {}) {
-  const spectral = mode === 'raman';
-  const config = patternModes[spectral ? 'raman' : 'diffraction'];
-  const fwhm = between(width, spectral ? 4 : 0.2, spectral ? 24 : 1) ? width : config.width;
-  const shift = !spectral && between(offset, -0.4, 0.4) ? offset : 0;
+const spacings = { A: [0.2027, 0.1500], B: [0.2027, 0.1450] };
+
+// Each grain shows one family of planes. The first spacing occurs in both
+// phases, so a shared peak can select grains from either phase.
+const powder = [
+  ['A', 1, 35], ['A', 1, 0], ['B', 2, -42], ['A', 2, 64], ['A', 2, 0],
+  ['B', 1, 26], ['B', 1, 0], ['B', 2, 0], ['A', 2, 52],
+].map(([candidate, line, tilt], i) => ({
+  id: i + 1, candidate, spacing: spacings[candidate][line - 1], tilt,
+}));
+
+export function powderGrains(candidates, peak) {
+  return powder.filter(grain => candidates.includes(grain.candidate)).map(grain => ({
+    ...grain, active: grain.tilt === 0 && grain.spacing === peak?.spacing,
+  }));
+}
+
+export function phasePattern({ mixture = 'A', width, offset = 0 } = {}) {
+  const fwhm = between(width, 0.2, 1) ? width : 0.4;
+  const shift = between(offset, -0.4, 0.4) ? offset : 0;
   const candidates = mixture === 'both' ? ['A', 'B'] : [mixture === 'B' ? 'B' : 'A'];
-  const lines = candidates.flatMap(candidate => config.lines[candidate].map((nominal, index) => ({
-    candidate, index: index + 1, nominal, centre: nominal + shift,
-    height: (index === 0 ? 1 : 0.5) / candidates.length,
-  })));
-  const values = Array.from({ length: Math.round((config.end - config.start) / config.step) + 1 }, (_, index) => {
-    const x = decimals(config.start + index * config.step, 2);
-    const intensity = lines.reduce((total, line) => total + line.height *
-      Math.exp(-4 * Math.LN2 * ((x - line.centre) / fwhm) ** 2), config.baseline);
-    return [x, intensity];
+  const lines = candidates.flatMap(candidate => spacings[candidate].map((spacing, index) => {
+    const nominal = braggAngle(spacing);
+    return { candidate, spacing, index: index + 1, nominal, centre: nominal + shift,
+      height: (index === 0 ? 1 : 0.5) / candidates.length };
+  }));
+  const baseline = 0.035;
+  const intensity = x => lines.reduce((sum, line) =>
+    sum + line.height * gaussian(x - line.centre, fwhm), baseline);
+  const values = Array.from({ length: 351 }, (_, i) => {
+    const x = (350+i)/10;
+    return [x, intensity(x)];
   });
-  return { lines, values, baseline: config.baseline, fwhm, shift, candidates };
+  const peaks = lines.filter((line,i) => line.index === 2 || !i);
+  return { lines, peaks, values, baseline, fwhm, shift, candidates, intensity };
+}
+
+export function energyBin(bin) {
+  const a = 30 * gaussian(bin-3,1.35);
+  const b = 40 * gaussian(bin-3.5,1);
+  return {a,b,background:10,total:10+a+b};
 }
 
 const filmRecords = {
@@ -124,6 +143,39 @@ export function engineeringCurve(areaMm2 = 20, gaugeMm = 50) {
     maxStressMpa: Math.max(...rows.map(row => row.stressMpa)) };
 }
 
+// Mode I, wide plate. Convert the edge length from millimetres to metres for MPa√m.
+export function openingValue(lengthMm, stressMpa) {
+  return 1.12 * stressMpa * Math.sqrt(Math.PI * lengthMm / 1000);
+}
+
+// Illustrative loading branch. Strain is in percent, stress in MPa.
+// At 0.09% the slope changes continuously from 2000 MPa per percentage point.
+export function loadingStress(percent) {
+  return percent <= 0.09 ? 2000 * percent : 240 - 60 * Math.exp(-(percent - 0.09) / 0.03);
+}
+
+export function proofPoint() {
+  let low = 0.2, high = 0.33;
+  for (let i=0; i<48; i++) {
+    const mid=(low+high)/2;
+    if (loadingStress(mid) > (mid - 0.2)*2000) low=mid;
+    else high=mid;
+  }
+  return {percent:low, stress:loadingStress(low)};
+}
+
+// Constant slope between the two recorded readings, continuous at each join.
+export function creepStrain(hours) {
+  const steady = 0.002 + (hours-10)*0.00003;
+  return steady - 0.000009 * Math.max(10-hours,0)**2 + 0.000017 * Math.max(hours-30,0)**2;
+}
+
+export function cycleExtremes(amplitude, ratio = 0.1) {
+  const high = 2 * amplitude / (1 - ratio);
+  const low = high * ratio;
+  return { high, low, mean: (high + low) / 2 };
+}
+
 const fatigueCases = {
   120: [[800000, 'failure'], [1000000, 'runout'], [1000000, 'runout']],
   180: [[200000, 'failure'], [300000, 'failure'], [400000, 'failure']],
@@ -132,7 +184,7 @@ const fatigueCases = {
 export function fatigueSummary(amplitudeMpa = 120, records) {
   const group = Object.hasOwn(fatigueCases, amplitudeMpa) ? amplitudeMpa : 120;
   const input = records ?? fatigueCases[group];
-  const rows = input.map(([cycles, status], index) => ({ id: 'A-F' + group + '-' + (index + 1), cycles, status }))
+  const rows = input.map(([cycles, status], index) => ({ id: 'B-F' + group + '-' + (index + 1), cycles, status }))
     .filter(({ cycles, status }) => Number.isSafeInteger(cycles) && cycles > 0 && ['failure', 'runout'].includes(status));
   const failures = rows.filter(row => row.status === 'failure').map(row => row.cycles).sort((a, b) => a - b);
   const complete = rows.length > 0 && rows.length === failures.length;
@@ -141,6 +193,12 @@ export function fatigueSummary(amplitudeMpa = 120, records) {
     rows, omitted: input.length - rows.length, failures: failures.length,
     median: complete ? (failures[hi] + failures[Math.ceil(failures.length / 2) - 1]) / 2 : null,
   };
+}
+
+// The centres lie on the original ray. Resolve their separation perpendicular to the new ray.
+export function projection(angle) {
+  const radians = angle * Math.PI / 180;
+  return { spacing: 10 * Math.sin(radians), along: 10 * Math.cos(radians) };
 }
 
 export const echoDelays = { available: 10, missing: null, wall: 50 / 3, late: 20 };
@@ -210,13 +268,21 @@ export function dossier(caseId = 'composite', stage = 1, hasPreloadMap = true, l
   const timing = !composite || count < 2 ? null : count === 2
     ? hasPreloadMap ? 'U1 records a response before loading.' : 'Awaiting the opposite-face inspection.'
     : hasPreloadMap ? 'U1 and O1 record responses before the 10:20 load.' : 'O1 still records a response before the 10:20 load.';
-  const active = records.at(-1);
+  const active = composite && count === 3 ? compositeRecords.opposite : records.at(-1);
   const mapDepth = composite && count >= 2 && hasPreloadMap ? echoDepth(echoDelays.available).depth : null;
   return { active, mapDepth, title: entry.title, alternatives: entry.alternatives, followup: entry.followup, records, retention: measured,
     areaChange: finalCompositeStage && hasPreloadMap ? postLoadAreaMm2 - baselineAreaMm2 : null,
     timing: finalCompositeStage ? timing + ' The later cut establishes local separation at 11:35. Its start time and cause remain open.' : timing,
     disposition: !finalCompositeStage || measured == null ? 'Release decision pending.'
-      : measured < retentionGate ? 'Hold. Retention is below the teaching gate.'
-        : 'Retention gate met. Production evidence and release approval remain pending.',
+      : measured < retentionGate ? 'Hold. Retention is below the teaching gate. Keep the C-17 pieces as evidence and hold other plates from lot L-08.'
+        : 'Retention gate met. Keep the cut pieces as evidence. Hold other plates from lot L-08. Production evidence and release approval remain pending.',
   };
+}
+
+// Independent standard uncertainties on the same thickness scale, in micrometres.
+export function filmBand(calibration) {
+  const reading = 0.12;
+  const centre = 4.18;
+  const combined = Math.hypot(reading, calibration);
+  return { reading, calibration, combined, centre, low: centre - combined, high: centre + combined };
 }

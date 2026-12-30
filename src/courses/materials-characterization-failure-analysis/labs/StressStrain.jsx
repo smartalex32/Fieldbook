@@ -7,13 +7,13 @@ const choices = { areas: [10, 15, 20, 25, 30], lengths: [25, 50, 75] };
 
 function Coupon({ section, length, selected }) {
   const { forceKn, extensionMm } = selected;
-  const half = 7 + section / 3;
+  const half = 0.6 * section;
   const left = 180 - length;
   const rest = 180 + length;
   const right = rest + extensionMm * 70;
   const reach = forceKn * 6;
   return <Schematic height={180}
-    label={`Tensile specimen with ${section} mm² original section and ${length} mm original gauge. At ${forceKn} kN the gauge extends by ${extensionMm} mm.`}>
+    label={`A-T1 tensile specimen with ${section} mm² original section and ${length} mm original gauge. At ${forceKn} kN the gauge extends by ${extensionMm} mm.`}>
     <Dimension x1={left} y1={80 - half} x2={rest} y2={80 - half} offset={half - 43} size={14} label={length + ' mm'} />
     <path d={`M${left - 44} 53h21Q${left - 15} ${80 - half} ${left} ${80 - half}H${right}
       Q${right + 15} ${80 - half} ${right + 23} 53h21v54h-21
@@ -28,7 +28,7 @@ function Coupon({ section, length, selected }) {
     <Arrow x1={right + 47} y1={80} x2={right + 47 + reach} y2={80} color={primary} width={2.8} />
     <path d={`M${rest} 50v65`} stroke={tone.muted} strokeWidth="1.8" strokeDasharray="4 4" />
     {[left, right].map(x => <path key={x} d={`M${x} 56v48`} stroke={tone.ink} strokeWidth="2.3" />)}
-    <Text x={180} y={85}>{section} mm²</Text>
+    <Text x={16} y={28} anchor="start">Area · {section} mm²</Text>
     <Text x={16} y={139} anchor="start" fill={primary}>{forceKn} kN</Text>
     <Text x={344} y={139} anchor="end" fill={secondary}>Extension · {extensionMm} mm</Text>
     <Text x={180} y={168} fill={tone.muted}>Dashed mark · original right gauge line</Text>
@@ -68,8 +68,8 @@ export default function StressStrain({ area = 20, gauge = 50, row = 1 }) {
     rows={rows.map((record, idx) => [idx === rows.length - 1 ? '6 · Final recorded' : String(idx + 1),
       record.forceKn, record.extensionMm, number(record.stressMpa, 6), number(record.strain, 9)])}
     interpretation="One synthetic force–extension record stays fixed. Changing the original section or gauge changes its reported engineering curve. This sparse record supports an illustrative slope and a maximum, with no reported yield value or material allowable.">
-    <PlotStage formula="Tensile specimen" status={`Row ${index + 1} of ${rows.length}`}
-      captionLeft="Pull arrows scale with load. Extension is exaggerated and width indicates original area.">
+    <PlotStage formula="A-T1 · Tensile specimen" status={`Row ${index + 1} of ${rows.length}`}
+      captionLeft="Pull arrows scale with load. Extension is exaggerated. Width scales with area and thickness stays the same.">
       <Coupon section={section} length={length} selected={selected} />
     </PlotStage>
     <DualStage>
@@ -80,7 +80,7 @@ export default function StressStrain({ area = 20, gauge = 50, row = 1 }) {
           <Plot axes={axesConfig}
             series={[{ name: axesConfig.label, tone: graphIndex ? secondary : undefined, values: rows.map(convert[graphIndex]), legend: false }]}
             caption={graphIndex ? 'Engineering values. A ring links to the same selected record.' : 'Recorded force and extension. A ring marks the selected row.'}>
-            {(x, y) => <circle cx={x(sx)} cy={y(sy)} r="7" fill="none" stroke="var(--text)" strokeWidth="2"
+            {(x, y) => <circle cx={x(sx)} cy={y(sy)} r={index===0?4.5:7} fill="none" stroke="var(--text)" strokeWidth="2"
               data-point-label={'Row ' + (index + 1) + ': ' + (graphIndex ? number(sy) + ' MPa' : sy + ' kN')} />}
           </Plot>
         </PlotStage>;

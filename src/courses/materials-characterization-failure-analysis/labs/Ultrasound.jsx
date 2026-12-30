@@ -11,7 +11,7 @@ export const echoMessages = {
   localised: 'In-section indication. Reflector identity is open.',
   missing: 'No echo delay recorded. Depth is unavailable.',
   wall: 'Arrival overlaps the back wall. A separate depth is unavailable.',
-  outside: 'The inferred path falls outside the section. In-part depth is unavailable.',
+  outside: 'The inferred path falls outside the section. In-part depth is unavailable. No echo appears at 10 µs, so this trace alone does not show a repeat.',
   invalid: 'Invalid input. Depth is unavailable.',
 };
 
@@ -43,9 +43,9 @@ export function EchoPlot({ echo }) {
   return <DualStage>
     <PlotStage formula="Depth = speed × time ÷ 2" status={statusLabel[status]} tone={depth == null ? 'signal' : 'primary'}
       captionLeft="Section through the plate. Paths are drawn side by side to show both directions.">
-      <Schematic height={266} label={`Normal pulse from face A through a ${compositeEcho.thickness} mm plate. ${depth == null ? echoMessages[status] : 'Separate return at ' + depth + ' mm.'}`}>
+      <Schematic width={386} height={266} label={`Normal pulse from face A through a ${compositeEcho.thickness} mm plate. ${depth == null ? echoMessages[status] : 'Separate return at ' + depth + ' mm.'}`}>
         <rect x="38" y={top} width="278" height={bottom - top} fill={tone.primary} fillOpacity=".08" stroke={tone.axis} strokeWidth="1.5" />
-        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M38 ${top + (i + 1) * 15}h278`} stroke={tone.axis} opacity=".25" />)}
+        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${(i + 1) * compositeEcho.thickness / 10 === depth ? 96 : 38} ${top + (i + 1) * 15}H316`} stroke={tone.axis} opacity=".25" />)}
         <path d="M169 0v16" stroke={tone.axis} strokeWidth="4" />
         <rect x="96" y="16" width="146" height="44" rx="6" fill={tone.card} stroke={tone.axis} strokeWidth="2" />
         <rect x="96" y="58" width="146" height="9" fill={tone.primary} fillOpacity=".6" />
@@ -58,8 +58,8 @@ export function EchoPlot({ echo }) {
           <PulsePath x={128} depth={depth} time={clock.time} color={primary} />
           <Text x={90} y={top + depth * (bottom - top) / compositeEcho.thickness + 5} anchor="end" fill={primary}>{depth} mm</Text>
         </>}
-        <Arrow x1={282} y1={top + 3} x2={282} y2={bottom - 3} doubleEnded color={tone.axis} width={1.5} />
-        <Text x={282} y={147}>{compositeEcho.thickness} mm</Text>
+        <Arrow x1={328} y1={top + 3} x2={328} y2={bottom - 3} doubleEnded color={tone.axis} width={1.5} />
+        <Text x={356} y={147}>{compositeEcho.thickness} mm</Text>
         <Text x={180} y={243} fill={wallTone}>Face B · back wall</Text>
       </Schematic>
       <div className="characterization-stage-foot">
@@ -70,17 +70,17 @@ export function EchoPlot({ echo }) {
     <PlotStage formula="Pulse-echo A-scan" status={compositeEcho.speed + ' mm/µs'} captionLeft="The dashed cursor tracks the pulse clock.">
       <Plot axes={{ label: 'Synthetic pulse-echo timings for a 25 mm plate. ' + echoMessages[status],
         xLabel: 'Corrected time (µs)', yLabel: 'Illustrative height', xDomain: [0, 24], yDomain: [0, 1.1],
-        xTicks: [0, 6, 12, 18, 24], yTicks: [0, 0.5, 1] }}
+        xTicks: [0, 12, 24], yTicks: [0, 0.5, 1] }}
         caption="Mark heights are assigned for illustration. Wall gives the predicted back-wall time. A filled dot marks a separate arrival in time. Wall + return marks coincident timing at 16⅔ µs.">
         {(x, y) => <>
           <path d={`M${x(clock.time)} ${y(0)}V${y(1.1)}`} stroke={tone.muted} strokeDasharray="3 3" strokeWidth="1.6" />
           <line x1={x(back)} x2={x(back)} y1={y(0)} y2={y(0.9)} stroke={wallTone} strokeWidth="2.5" />
-          <Tag x={x(back)} y={y(1.02)} fill={wallTone}>{status === 'wall' ? 'Wall + return' : 'Wall'}</Tag>
+          <Tag x={x(back) + 3} y={y(1.02)} fill={wallTone}>{status === 'wall' ? 'Wall + return' : 'Wall'}</Tag>
           {delay != null && status !== 'wall' && <g>
             <line x1={x(delay)} x2={x(delay)} y1={y(0)} y2={y(0.65)}
               stroke={status === 'localised' ? primary : warning} strokeWidth="2.5" />
             <circle cx={x(delay)} cy={y(0.65)} r="4" fill={status === 'localised' ? primary : warning} />
-            <Tag x={x(delay)} y={y(0.53)} anchor={status === 'outside' ? 'end' : 'middle'}>{status === 'outside' ? 'Late return' : 'Echo'}</Tag>
+            <Tag x={x(delay)} y={y(0.76)} fill={status==='outside'?warning:primary}>{status === 'outside' ? 'Late' : 'Echo'}</Tag>
           </g>}
         </>}
       </Plot>

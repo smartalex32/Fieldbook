@@ -23,6 +23,8 @@ export default {
   },
   'inertial-and-rotating-loads': {
     'T': 'Tension in a cable, in newtons.',
+    'Q': 'Torque transmitted by the shaft in newton-metres.',
+    'F': 'Force in newtons.',
     'm': 'Mass, in kilograms.',
     'g': 'Gravitational acceleration, 9.81 m/s².',
     'a': 'Upward acceleration, in m/s².',
@@ -268,7 +270,9 @@ export default {
     'E_m': 'Matrix modulus, in pascals.',
   },
   'material-selection-indices': {
-    'S': 'In the stiffness calculation, force per unit deflection in newtons per metre. In the strength calculation, section modulus in cubic metres.',
+    'S': 'Tie or beam stiffness, the force per unit displacement in newtons per metre.',
+    'C': 'Number set by where the beam is supported and where the load acts.',
+    'Z': 'Section modulus, the bending moment divided by the extreme fibre stress, in cubic metres.',
     'I': 'Second moment of the square section about its bending axis, in metres to the fourth power.',
     '\\sigma': 'Bending stress at the outer surface, in pascals.',
     'M': 'Bending moment acting on the section, in newton-metres.',
@@ -315,6 +319,11 @@ export default {
     '\\text{MS}': 'Margin of safety, dimensionless.',
   },
   'hoist-beam-design-review': {
+    'b': 'Slope of the fitted line on logarithmic stress and cycle axes, dimensionless.',
+    'N': 'Estimated number of lifts to fatigue failure.',
+    '\\sigma_y': 'Yield stress of the selected metal, in megapascals.',
+    '\\sigma': 'Peak bending stress, in megapascals after conversion from pascals.',
+    'M': 'Maximum bending moment, in newton-metres.',
     'E': 'Young’s modulus, the stress needed per unit of elastic strain, in pascals.',
     'K_f': 'Factor that multiplies the stress amplitude to allow for a notch in the beam. It has no units.',
     'P': 'Illustrative peak mid-span point load, in newtons.',

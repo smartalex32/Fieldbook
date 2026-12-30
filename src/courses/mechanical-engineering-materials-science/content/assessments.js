@@ -87,7 +87,7 @@ export const checks = {
     id: 'dynamics-check',
     title: 'Check inertial and impact loading',
     questions: [
-      item('hoist-tension', 'inertial-and-rotating-loads', 'A 800 kg load is lifted with an upward acceleration of 0.5 m/s² (g = 9.81 m/s²). What is the cable tension?',
+      item('hoist-tension', 'inertial-and-rotating-loads', 'An 800 kg load is lifted with an upward acceleration of 0.5 m/s² (g = 9.81 m/s²). What is the cable tension?',
         ['7848 N', '8248 N', '8648 N'], 1,
         'T = m(g + a) = 800(9.81 + 0.5) = 8248 N. The 7848 N value is the static weight.'),
       item('sudden-load', 'impact-and-vibration', 'A 5 kN weight is suddenly applied, with no initial speed, to a linear elastic structure. What is the largest force the structure briefly feels?',
@@ -200,7 +200,7 @@ export const capstone = {
   id: 'hoist-beam-screening-project',
   title: 'Workshop hoist beam design review',
   description: 'Screen three beam options with stress, stiffness, mass and fatigue limits and identify which one passes the synthetic screen.',
-  task: `Use the case in [Review a workshop hoist beam](#course/mechanical-engineering-materials-science/hoist-beam-design-review). Work by hand, in a spreadsheet or a notebook. Prepare a table and an evidence summary.
+  task: `Use the case in [Review a workshop hoist beam](#course/mechanical-engineering-materials-science/hoist-beam-design-review). Use the table under “The case” for the teaching inputs and stress–life points. Work by hand, in a spreadsheet or a notebook. Prepare a table and an evidence summary.
 
 1. For each of the three options compute the design load (${Math.round(hoist.designLoad)} N), the beam weight per metre, the mid-span moment, the peak bending stress, the factor of safety on yield, the mid-span deflection as a span fraction, the beam mass and the fatigue outcome. Use span ${hoist.span} m, a factor of safety of at least ${hoist.minimumFactor}, a deflection of at most span/${hoist.deflectionDivisor}, a mass of at most ${hoist.massLimit} kg and ${hoist.requiredCycles.toLocaleString('en-GB')} lifts. Use a fatigue notch factor of ${hoist.notchFactor} on the stress amplitude at the illustrative mid-span detail with the Goodman correction.
 2. Mark each screen pass or fail and give one sentence for each failed screen. Explain why a stronger aluminium alloy does not repair option B.
