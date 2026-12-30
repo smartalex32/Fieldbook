@@ -197,7 +197,7 @@ function offsetMoves() {
       group(
         dot(x(v), y(objective(v)), [ink, teal, orange][i]),
         text(
-          x(v) + [10, 0, -9][i],
+          x(v) + [10, 0, -26][i],
           y(objective(v)) - [15, 27, 17][i],
           +objective(v).toFixed(1),
           [ink, teal, orange][i],
@@ -206,12 +206,13 @@ function offsetMoves() {
       ),
     ),
     text(262, 247, 'Offset'),
-    line(63, 223, 63, 353, grey, '3 4'),
+    line(63, 255, 63, 353, grey, '3 4'),
     targets.map((v, i) => {
       const base = 296 + i * 55,
         color = i ? orange : teal;
       return group(
-        line(x(v), y(objective(v)) + 7, x(v), base, grey, '3 5', 1),
+        i === 1 && line(x(v), y(objective(v)) + 7, x(v), 223, grey, '3 5', 1),
+        line(x(v), 255, x(v), base, grey, '3 5', 1),
         arrow(x(0), base, x(v), base, color, i),
         text((x(v) + 63) / 2, base - 11, i ? 'Factor 0.6' : 'Factor 0.25', color),
       );
@@ -239,7 +240,7 @@ function valleys() {
           );
         }),
         text(130, 176, 'Local · 27', orange),
-        text(238, 221, 'Global · 0', teal),
+        text(215, 221, 'Global · 0', teal),
       ),
     215,
   );

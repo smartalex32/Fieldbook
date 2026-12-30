@@ -141,13 +141,15 @@ export default function Linear({ direct = false, initialCoupling = 0.6 }) {
 function DirectCheck({ coupling, system }) {
   const candidate = sensorCandidate(coupling);
   const { condition, relativeResidual, error, pivot } = candidate;
+  // Centre the readouts in the half of the plot away from the cursor.
+  const labelAt = coupling >= 0.85 ? 0.725 : 0.975;
   const singular = coupling === 1;
   return <NumericLab
     controls={[system]}
     metrics={[
       ['Second pivot', pivot.toFixed(4)],
       ['Condition number (∞ norm)', singular ? 'Singular' : condition.toFixed(1)],
-      ['Final relative residual / error', relativeResidual.toExponential(2) + ' / ' + error.toExponential(2)],
+      ['Relative residual / error', relativeResidual.toExponential(2) + ' / ' + error.toExponential(2)],
     ]}
     takeaway={'The relative residual is ' + relativeResidual.toFixed(4) + '. The largest coordinate error from (1, 1) stays at 0.5. ' +
       (singular ? 'Both rows now describe the same line. Every point on it solves the system.' : 'A small miss in the equations can hide a large error in the answer.')}
@@ -172,8 +174,10 @@ function DirectCheck({ coupling, system }) {
           overlay={(x,y)=><>
             <Shape x={x(coupling)} y={y(error)} color={tone.amber} shape="square" size={5}/>
             <Shape x={x(coupling)} y={y(relativeResidual)} color={tone.blue} hollow={singular} size={5}/>
-            <Label x={x(0.85)} y={y(0.41)} fill={tone.amber}>Forward error · 0.5</Label>
-            <Label x={x(0.85)} y={y(0.18)} fill={tone.blue}>{singular?'Zero residual':'Residual · '+relativeResidual.toFixed(4)}</Label>
+            <Label x={x(labelAt)} y={y(0.44)} fill={tone.amber}>Forward error</Label>
+            <Label x={x(labelAt)} y={y(0.38)} fill={tone.amber}>{error.toFixed(1)}</Label>
+            <Label x={x(labelAt)} y={y(0.27)} fill={tone.blue}>Residual</Label>
+            <Label x={x(labelAt)} y={y(0.22)} fill={tone.blue}>{singular ? '0' : relativeResidual.toFixed(4)}</Label>
           </>} />
       </PlotStage>
     </StagePair>

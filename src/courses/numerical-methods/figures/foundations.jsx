@@ -87,7 +87,7 @@ function distance(sweeps) {
       dot(x(1), y(1), teal, 7),
       trace.map(({ first }, i) => dot(x(first), y(2 - first), [orange, violet, ink][i], 6)),
       text(296, 78, 'Target (1, 1)', teal),
-      text(144, 167, 'Start (0.5, 1.5)', orange),
+      text(144, 167, sweeps === 0 ? 'Guess (0.5, 1.5)' : 'Start (0.5, 1.5)', orange),
     ),
   );
 }
